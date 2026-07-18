@@ -38,7 +38,7 @@ export interface EventSetCenter extends TBaseMessage<"setCenter"> {
 const setCenter: TGameHandlerAction<EventSetCenter> = gameAction<
   EventSetCenter
 >("setCenter", (data: EventSetCenter, _ctx: TGameHandlerContext) => {
-  gobalGameState.setCenter(data.x, data.y);
+  gobalGameState.playerState.setCenter(data.x, data.y);
 });
 
 // -------------------------------------

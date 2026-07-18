@@ -42,8 +42,8 @@ export const drawHoverOverlay = (
   _ctx: DrawContext,
 ) => {
   // Directly use these coordinates without additional transformation
-  const xx = Math.round(_ctx.gameState.mouseWorldX);
-  const yy = Math.round(_ctx.gameState.mouseWorldY);
+  const xx = Math.round(_ctx.gameState.playerUIState.mouseWorldX);
+  const yy = Math.round(_ctx.gameState.playerUIState.mouseWorldY);
 
   // Bounds check
   const size = _ctx.conf.mapGridSize;
@@ -89,8 +89,8 @@ export const drawHoverOverlayPoint = (
     y: Math.round(_ctx.gameState.save.p0.y),
   };
   const p1 = {
-    x: Math.round(_ctx.gameState.mouseWorldX),
-    y: Math.round(_ctx.gameState.mouseWorldY),
+    x: Math.round(_ctx.gameState.playerUIState.mouseWorldX),
+    y: Math.round(_ctx.gameState.playerUIState.mouseWorldY),
   };
 
   // Bounds check

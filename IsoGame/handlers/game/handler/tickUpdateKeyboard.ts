@@ -52,5 +52,5 @@ export const tickUpdateKeyboard = (
       ? Math.round(_stt.playerState.yf)
       : _stt.playerState.yf;
 
-  _stt.setXY(_stt.playerState.xf, _stt.playerState.yf);
+  _stt.playerState.setXY(_stt.playerState.xf, _stt.playerState.yf);
 };

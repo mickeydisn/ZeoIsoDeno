@@ -26,6 +26,22 @@ export class PlayerState {
 
   inventory: Potion[] = [];
   activePotionId: string | null = null;
+
+  public setCenter(x: number, y: number) {
+    this.x = x;
+    this.y = y;
+    this.xf = x;
+    this.yf = y;
+  }
+  public setXY(xf: number, yf: number) {
+    const x = Math.round(xf);
+    const y = Math.round(yf);
+    if (this.x != x && this.x != y) {
+      console.log("UPDATE XY");
+    }
+    this.x = x;
+    this.y = y;
+  }
 }
 
 // ----------------------------------------------------------------------------

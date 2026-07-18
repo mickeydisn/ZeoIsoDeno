@@ -63,7 +63,7 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
 
   // deno-lint-ignore no-constant-condition
   if (true) {
-    gobalGameState.setCenter(0, 0);
+    gobalGameState.playerState.setCenter(0, 0);
 
     // ENTITY
     range(0, 20).forEach(() => {

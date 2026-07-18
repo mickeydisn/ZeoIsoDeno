@@ -1,14 +1,14 @@
 import { TypeKeysActionUpdate } from "@iso-web/js/main/keyboad.ts";
 import { toolRegistry } from "@iso-game/tools/toolRegistry.ts";
 
-import { City } from "../../../map/generator/city/city.ts";
-import { TBaseMessage } from "../../../etc/handlers/type.ts";
+import { City } from "@iso-game/map/generator/city/city.ts";
+import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
 import {
   gameAction,
   TGameHandlerAction,
   TGameHandlerContext,
-} from "../contexts.ts";
-import { gobalGameState } from "../states/gameState.ts";
+} from "@iso-game/handlers/game/contexts.ts";
+import { gobalGameState } from "@iso-game/handlers/game/states/gameState.ts";
 import { tickUpdateKeyboard } from "@iso-game/handlers/game/handler/tickUpdateKeyboard.ts";
 
 // -------------------------------------
@@ -51,7 +51,7 @@ export interface EventMouseScreen extends TBaseMessage<"mouseMove"> {
 const mouseMove: TGameHandlerAction<EventMouseScreen> = gameAction<
   EventMouseScreen
 >("mouseMove", (data: EventMouseScreen, _ctx: TGameHandlerContext) => {
-  gobalGameState.setMouseScreen(
+  gobalGameState.playerUIState.setMouseScreen(
     _ctx.gameloop.canvasMapDrawer._drawCtx,
     data.x as number,
     data.y as number,
@@ -71,14 +71,16 @@ const mouseClick: TGameHandlerAction<EventMouseClick> = gameAction<
   _ctx: TGameHandlerContext,
 ) => {
   const tilesMatrix = _ctx.gameloop.canvasMapDrawer._drawCtx.tilesMatrix;
-  gobalGameState.setMouseScreen(
+  gobalGameState.playerUIState.setMouseScreen(
     _ctx.gameloop.canvasMapDrawer._drawCtx,
     data.x as number,
     data.y as number,
   );
-  const x = gobalGameState.mouseWorldX + gobalGameState.playerState.x -
+  const x = gobalGameState.playerUIState.mouseWorldX +
+    gobalGameState.playerState.x -
     tilesMatrix.size / 2;
-  const y = gobalGameState.mouseWorldY + gobalGameState.playerState.y -
+  const y = gobalGameState.playerUIState.mouseWorldY +
+    gobalGameState.playerState.y -
     tilesMatrix.size / 2;
 
   console.log("Mouse Click Worker x:", x, "y:", y);
