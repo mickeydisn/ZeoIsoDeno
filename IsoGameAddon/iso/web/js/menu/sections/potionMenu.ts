@@ -31,17 +31,6 @@ let gameWorker: Worker;
 let barContainerEl: HTMLElement | null = null;
 
 // ============================================================================
-// WORKER HELPERS
-// ============================================================================
-
-function syncInventoryToWorker(): void {
-  gameWorker.postMessage({
-    action: "syncInventory",
-    inventory: gobalGameState.playerState.inventory,
-  });
-}
-
-// ============================================================================
 // REFRESH – called externally by potionDBSynced handler (mainMessage.ts)
 // ============================================================================
 
@@ -59,7 +48,6 @@ function mountCraftCard(container: HTMLElement): void {
   container.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:8px;padding:8px;color:#fff;font-family:monospace;">
       <strong style="font-size:1rem;">Craft Potion</strong>
-      <p style="font-size:0.85rem;opacity:0.7;margin:0;">Create a new potion by combining actions.</p>
       <button id="btn-open-craft" style="padding:8px 16px;border:none;border-radius:4px;background:#4a7;color:#fff;cursor:pointer;font-weight:bold;align-self:flex-start;">Open Craft Dialog</button>
     </div>
   `;
@@ -76,7 +64,6 @@ function mountInventoryCard(container: HTMLElement): void {
   container.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:8px;padding:8px;color:#fff;font-family:monospace;">
       <strong style="font-size:1rem;">Potion Inventory</strong>
-      <p style="font-size:0.85rem;opacity:0.7;margin:0;">View, manage and reorder your crafted potions.</p>
       <button id="btn-open-list" style="padding:8px 16px;border:none;border-radius:4px;background:#57a;color:#fff;cursor:pointer;font-weight:bold;align-self:flex-start;">Open Inventory</button>
     </div>
   `;
@@ -99,25 +86,6 @@ function mountUsePotionCard(container: HTMLElement): void {
   wrapper.style.cssText =
     "display:flex;flex-direction:column;gap:6px;padding:4px 8px;color:#fff;font-family:monospace;";
 
-  // Label row
-  const labelRow = document.createElement("div");
-  labelRow.style.cssText =
-    "display:flex;justify-content:space-between;align-items:center;";
-
-  const title = document.createElement("strong");
-  title.style.cssText = "font-size:0.9rem;";
-  title.textContent = "🧪 Quick Potions";
-
-  const invBtn = document.createElement("button");
-  invBtn.textContent = "📦 Inventory";
-  invBtn.title = "Open full inventory to reorder potions";
-  invBtn.style.cssText =
-    "padding:3px 10px;border:none;border-radius:4px;background:#57a;color:#fff;cursor:pointer;font-size:0.75rem;font-weight:bold;";
-
-  labelRow.appendChild(title);
-  labelRow.appendChild(invBtn);
-  wrapper.appendChild(labelRow);
-
   // Quick-bar row
   barContainerEl = document.createElement("div");
   barContainerEl.id = "potion-quick-bar";
@@ -129,12 +97,6 @@ function mountUsePotionCard(container: HTMLElement): void {
 
   // Initial render
   renderPotionBar(barContainerEl, gameWorker, BAR_SLOTS);
-
-  // Inventory button
-  invBtn.addEventListener("click", async () => {
-    await openPotionListDialog(gameWorker);
-    await refreshPotionSelect();
-  });
 }
 
 // ============================================================================

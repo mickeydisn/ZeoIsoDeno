@@ -12,7 +12,6 @@ async function _getBlobUrlFromAsset(
   assetId: string,
 ): Promise<string | null> {
   _ctx.toolState.assetStates.setActiveAssetId(assetId);
-  toolRegistry.setActiveAssetId(assetId);
   const assetLoader = _ctx.gameloop.assetLoader;
   if (assetLoader && assetId) {
     try {

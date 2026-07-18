@@ -18,7 +18,7 @@ export const usePotionTool = defineTool<"use_potion", ToolConfigBrush>(
   "🧪",
   "structure",
   async (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    const potionId = toolRegistry.getActivePotionId();
+    const potionId = _ctx.toolState.potionStates.getActivePotionId();
     if (!potionId) {
       return { success: false, reason: "No active potion set" };
     }
@@ -26,7 +26,7 @@ export const usePotionTool = defineTool<"use_potion", ToolConfigBrush>(
     const inventory = gobalGameState.playerState.inventory;
     const idx = inventory.findIndex((p) => p.id === potionId);
     if (idx === -1) {
-      toolRegistry.setActivePotionId(null);
+      _ctx.toolState.potionStates.setActivePotionId(null);
       console.warn(
         `Potion with id ${potionId} not found in inventory. Clearing active potion.`,
         inventory,
@@ -37,7 +37,7 @@ export const usePotionTool = defineTool<"use_potion", ToolConfigBrush>(
     const potion = inventory[idx];
     if (potion.remainingUses <= 0) {
       inventory.splice(idx, 1);
-      toolRegistry.setActivePotionId(null);
+      _ctx.toolState.potionStates.setActivePotionId(null);
       return { success: false, reason: "Potion has no remaining uses" };
     }
 

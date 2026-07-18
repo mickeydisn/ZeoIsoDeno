@@ -13,20 +13,6 @@ export class ToolRegistry {
   /** Dispatch table built once from the registry */
   private index: Map<string, AnyToolAction> = new Map();
   private activeTool: AnyToolAction | null = null;
-  private brushSize: number = 1;
-  private activeColor: [number, number, number] = [128, 128, 128]; // Default gray
-  private activeAssetId: string | null = null;
-
-  // Potion state
-  private activePotionId: string | null = null;
-
-  // Building configuration state
-  // private activeBuildingConfigId: string = "WcBuildConf_GraveA";
-  private activeBuildingConfigId: string = "WcBuildConf_LabPipeA";
-  // private activeBuildingConfigId: string = "WcBuildConf_GraveA";
-  // private activeBuildingConfigId: string = "WcBuildConf_HouseA";
-
-  private buildingGrowLoop: number = 20;
 
   public static getInstance(): ToolRegistry {
     return ToolRegistry.instance ??= new ToolRegistry();
@@ -44,7 +30,6 @@ export class ToolRegistry {
       this.activeTool = null;
     } else {
       this.activeTool = tool;
-      this.brushSize = 1;
     }
   }
 
@@ -58,14 +43,6 @@ export class ToolRegistry {
     return this.activeTool?.key ?? null;
   }
 
-  setBrushSize(size: number): void {
-    this.brushSize = size;
-  }
-
-  getBrushSize(): number {
-    return this.brushSize;
-  }
-
   // ----------------------------------------------
   // ----------------------------------------------
 
@@ -75,64 +52,16 @@ export class ToolRegistry {
     _ctx: TGameHandlerContext,
   ): Record<string, unknown> | void {
     console.log(
-      `Executing tool at (${x}, ${y}) with brush size ${this.brushSize}`,
+      `Executing tool at (${x}, ${y}) with brush size`,
     );
     if (this.activeTool) {
       return this.activeTool.execute(
-        { x: x, y: y, brushSize: this.brushSize },
+        { x: x, y: y },
         _ctx,
       );
     }
   }
   // ----------------------------------------------
-
-  setActiveColor(r: number, g: number, b: number): void {
-    this.activeColor = [r, g, b];
-  }
-
-  getActiveColor(): [number, number, number] {
-    return this.activeColor;
-  }
-
-  setActiveAssetId(assetId: string): void {
-    this.activeAssetId = assetId;
-  }
-
-  getActiveAssetId(): string | null {
-    return this.activeAssetId;
-  }
-
-  // ----------------------------------------------
-
-  // Potion state methods
-  setActivePotionId(potionId: string | null): void {
-    this.activePotionId = potionId;
-  }
-
-  getActivePotionId(): string | null {
-    return this.activePotionId;
-  }
-
-  // ----------------------------------------------
-
-  // Building configuration methods
-  setBuildingConfig(id: string): void {
-    this.activeBuildingConfigId = id;
-  }
-
-  getBuildingConfigId(): string {
-    return this.activeBuildingConfigId;
-  }
-
-  setBuildingParams(growLoop: number): void {
-    this.buildingGrowLoop = growLoop;
-  }
-
-  getBuildingParams(): { growLoop: number } {
-    return {
-      growLoop: this.buildingGrowLoop,
-    };
-  }
 }
 
 export const toolRegistry = ToolRegistry.getInstance();

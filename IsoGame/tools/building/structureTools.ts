@@ -1,10 +1,6 @@
-import {
-  defineTool,
-  ToolConfigBrush,
-  ToolContext,
-} from "@iso-game/tools/type.ts";
-import { toolRegistry } from "@iso-game/tools/toolRegistry.ts";
+import { defineTool, ToolConfigBrush } from "@iso-game/tools/type.ts";
 import { WcBuildActions } from "@iso-game/map/generator/wcBuilding2/wcBuildAction.ts";
+import { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
 
 /**
  * Place Building Tool
@@ -16,10 +12,10 @@ export const placeBuildingTool = defineTool<"place_building", ToolConfigBrush>(
   "Place Building",
   "🏠",
   "structure",
-  (conf: ToolConfigBrush, _ctx: ToolContext) => {
+  (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
     // Get current building configuration from tool registry
-    const configId = toolRegistry.getBuildingConfigId();
-    const params = toolRegistry.getBuildingParams();
+    const configId = _ctx.toolState.buildingStates.getBuildingConfigId();
+    const params = _ctx.toolState.buildingStates.getBuildingParams();
 
     console.log(
       `Place Building: config=${configId}, growLoop=${params.growLoop}, pos=(${conf.x}, ${conf.y})`,

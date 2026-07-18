@@ -11,7 +11,8 @@ export const BlockLayerTool = defineTool<"block_layer", ToolConfigBrush>(
   "❌",
   "layer",
   (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    if (conf.brushSize <= 1) {
+    const bsize = _ctx.toolState.tileStates.getBrushSize();
+    if (bsize <= 1) {
       tilesActions.doAction(cmd.setBlocked({
         x: conf.x,
         y: conf.y,
@@ -22,7 +23,7 @@ export const BlockLayerTool = defineTool<"block_layer", ToolConfigBrush>(
         x: conf.x,
         y: conf.y,
         isBlock: true,
-        size: conf.brushSize,
+        size: bsize,
       }));
     }
   },
@@ -33,7 +34,8 @@ export const UnBlockLayerTool = defineTool<"unblock_layer", ToolConfigBrush>(
   "❎",
   "layer",
   (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    if (conf.brushSize <= 1) {
+    const bsize = _ctx.toolState.tileStates.getBrushSize();
+    if (bsize <= 1) {
       tilesActions.doAction(cmd.setBlocked({
         x: conf.x,
         y: conf.y,
@@ -44,7 +46,7 @@ export const UnBlockLayerTool = defineTool<"unblock_layer", ToolConfigBrush>(
         x: conf.x,
         y: conf.y,
         isBlock: false,
-        size: conf.brushSize,
+        size: bsize,
       }));
     }
   },
@@ -56,7 +58,8 @@ export const FriseLayerTool = defineTool<"frise_layer", ToolConfigBrush>(
   "❄️",
   "layer",
   (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    if (conf.brushSize <= 1) {
+    const bsize = _ctx.toolState.tileStates.getBrushSize();
+    if (bsize <= 1) {
       tilesActions.doAction(cmd.setFrise({
         x: conf.x,
         y: conf.y,
@@ -67,7 +70,7 @@ export const FriseLayerTool = defineTool<"frise_layer", ToolConfigBrush>(
         x: conf.x,
         y: conf.y,
         isFrise: true,
-        size: conf.brushSize,
+        size: bsize,
       }));
     }
   },
@@ -79,7 +82,8 @@ export const UnFriseLayerTool = defineTool<"unfrise_layer", ToolConfigBrush>(
   "☀️",
   "layer",
   (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    if (conf.brushSize <= 1) {
+    const bsize = _ctx.toolState.tileStates.getBrushSize();
+    if (bsize <= 1) {
       tilesActions.doAction(cmd.setFrise({
         x: conf.x,
         y: conf.y,
@@ -90,7 +94,7 @@ export const UnFriseLayerTool = defineTool<"unfrise_layer", ToolConfigBrush>(
         x: conf.x,
         y: conf.y,
         isFrise: false,
-        size: conf.brushSize,
+        size: bsize,
       }));
     }
   },

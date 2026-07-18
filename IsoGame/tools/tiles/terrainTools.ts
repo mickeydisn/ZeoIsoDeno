@@ -12,7 +12,8 @@ export const raiseTerrainTool = defineTool<"raise_terrain", ToolConfigBrush>(
   "⬆️",
   "terrain",
   (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    if (conf.brushSize <= 1) {
+    const bsize = _ctx.toolState.tileStates.getBrushSize();
+    if (bsize <= 1) {
       tilesActions.doAction(cmd.lvlUp({
         x: conf.x,
         y: conf.y,
@@ -23,7 +24,7 @@ export const raiseTerrainTool = defineTool<"raise_terrain", ToolConfigBrush>(
         x: conf.x,
         y: conf.y,
         lvl: 1,
-        size: conf.brushSize,
+        size: bsize,
       }));
     }
   },
@@ -35,7 +36,8 @@ export const lowerTerrainTool = defineTool<"lower_terrain", ToolConfigBrush>(
   "⬇️",
   "terrain",
   (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    if (conf.brushSize <= 1) {
+    const bsize = _ctx.toolState.tileStates.getBrushSize();
+    if (bsize <= 1) {
       tilesActions.doAction(cmd.lvlUp({
         x: conf.x,
         y: conf.y,
@@ -46,7 +48,7 @@ export const lowerTerrainTool = defineTool<"lower_terrain", ToolConfigBrush>(
         x: conf.x,
         y: conf.y,
         lvl: -1,
-        size: conf.brushSize,
+        size: bsize,
       }));
     }
   },
@@ -58,10 +60,11 @@ export const flattenTool = defineTool<"flatten", ToolConfigBrush>(
   "⏹️",
   "terrain",
   (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
+    const bsize = _ctx.toolState.tileStates.getBrushSize();
     tilesActions.doAction(cmd.lvlFlatSquare({
       x: conf.x,
       y: conf.y,
-      size: conf.brushSize,
+      size: bsize,
     }));
   },
 );
@@ -72,10 +75,11 @@ export const smoothTool = defineTool<"smooth", ToolConfigBrush>(
   "〰️",
   "terrain",
   (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
+    const bsize = _ctx.toolState.tileStates.getBrushSize();
     tilesActions.doAction(cmd.lvlAvgSquare({
       x: conf.x,
       y: conf.y,
-      size: conf.brushSize,
+      size: bsize,
     }));
   },
 );
@@ -86,10 +90,11 @@ export const byStepTool = defineTool<"lvlByStep", ToolConfigBrush>(
   "📶",
   "terrain",
   (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
+    const bsize = _ctx.toolState.tileStates.getBrushSize();
     tilesActions.doAction(cmd.lvlByStep({
       x: conf.x,
       y: conf.y,
-      size: conf.brushSize,
+      size: bsize,
     }));
   },
 );
@@ -104,6 +109,7 @@ export const plateauTool = defineTool<"plateau", ToolConfigBrush>(
   "🏔️",
   "terrain",
   (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
+    const bsize = _ctx.toolState.tileStates.getBrushSize();
     const fm = FactoryMap.getInstance();
     if (plateauTargetLevel === null) {
       // First click: store target level
@@ -116,14 +122,14 @@ export const plateauTool = defineTool<"plateau", ToolConfigBrush>(
       tilesActions.doAction(cmd.lvlFlatSquare({
         x: conf.x,
         y: conf.y,
-        size: conf.brushSize,
+        size: bsize,
       }));
       // Then set all tiles in area to target level
       tilesActions.doAction(cmd.lvlUpSquare({
         x: conf.x,
         y: conf.y,
         lvl: plateauTargetLevel - fm.getTile(conf.x, conf.y).lvl,
-        size: conf.brushSize,
+        size: bsize,
       }));
 
       console.log(`Plateau: Flattened to level ${plateauTargetLevel}`);

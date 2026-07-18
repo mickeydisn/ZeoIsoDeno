@@ -13,7 +13,6 @@ async function _getBlobUrlFromAsset(
   assetId: string,
 ): Promise<string | null> {
   _ctx.toolState.assetStates.setActiveAssetId(assetId);
-  toolRegistry.setActiveAssetId(assetId);
   const assetLoader = _ctx.gameloop.assetLoader;
   if (assetLoader && assetId) {
     try {
@@ -42,7 +41,6 @@ export const setBuildingConfig: TGameHandlerAction<EventSetBuildingConfig> =
     (data: EventSetBuildingConfig, _ctx: TGameHandlerContext) => {
       console.log("setBuildingConfig received:", data.configId);
       _ctx.toolState.buildingStates.setBuildingConfig(data.configId);
-      toolRegistry.setBuildingConfig(data.configId);
     },
   );
 
@@ -58,7 +56,6 @@ export const setBuildingParams: TGameHandlerAction<EventSetBuildingParams> =
     (data: EventSetBuildingParams, _ctx: TGameHandlerContext) => {
       console.log("setBuildingParams received:", data.growLoop, data.endLoop);
       _ctx.toolState.buildingStates.setBuildingParams(data.growLoop);
-      toolRegistry.setBuildingParams(data.growLoop);
     },
   );
 
@@ -76,7 +73,6 @@ export const setActiveTool: TGameHandlerAction<EventSetActiveTool> = gameAction<
   // If a potionId is provided, set it on the registry so the use_potion tool can read it
   if (data.potionId !== undefined) {
     _ctx.toolState.potionStates.setActivePotionId(data.toolId);
-    toolRegistry.setActivePotionId(data.potionId);
   }
 });
 
@@ -88,7 +84,6 @@ export const setBrushSize: TGameHandlerAction<EventSetBrushSize> = gameAction<
   EventSetBrushSize
 >("setBrushSize", (data: EventSetBrushSize, _ctx: TGameHandlerContext) => {
   _ctx.toolState.tileStates.setBrushSize(data.size);
-  toolRegistry.setBrushSize(data.size);
 });
 
 // -------------------------------------
@@ -103,7 +98,6 @@ export const setColor: TGameHandlerAction<EventSetColor> = gameAction<
   "setColor",
   (data: EventSetColor, _ctx: TGameHandlerContext) => {
     _ctx.toolState.tileStates.setActiveColor(data.r, data.g, data.b);
-    toolRegistry.setActiveColor(data.r, data.g, data.b);
   },
 );
 

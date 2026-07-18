@@ -16,7 +16,7 @@ export const assetPickerTool = defineTool<"asset_picker", ToolConfigBrush>(
   (_conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
     // Asset picker doesn't execute on click - it shows the asset browser
     // The actual placement is done by placeAssetTool
-    const activeAsset = toolRegistry.getActiveAssetId();
+    const activeAsset = _ctx.toolState.assetStates.getActiveAssetId();
     console.log(`Asset Picker active with asset: ${activeAsset}`);
     return { activeAsset };
   },
@@ -28,7 +28,7 @@ export const placeAssetTool = defineTool<"place_asset", ToolConfigBrush>(
   "🖼️",
   "asset",
   (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    const assetId = toolRegistry.getActiveAssetId();
+    const assetId = _ctx.toolState.assetStates.getActiveAssetId();
     console.log(
       `Place Asset tool called with asset${assetId}, x: ${conf.x}, y: ${conf.y}`,
     );
@@ -51,10 +51,11 @@ export const clearItemsTool = defineTool<"clear_items", ToolConfigBrush>(
   "🧹",
   "asset",
   (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
+    const bsize = _ctx.toolState.tileStates.getBrushSize();
     tilesActions.doAction(cmd.clearItemSquare({
       x: conf.x,
       y: conf.y,
-      size: conf.brushSize,
+      size: bsize,
     }));
   },
 );

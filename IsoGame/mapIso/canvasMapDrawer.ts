@@ -104,6 +104,7 @@ export class CanvasMapDrawers {
 
       frameCount: 0,
       currentDiplayBox: [],
+      toolState: _ctx.toolState,
     } as DrawContext;
 
     console.log("=== GameContext- Init");
