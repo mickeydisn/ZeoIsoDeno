@@ -85,15 +85,6 @@ export class GameWorker {
 
       this.world.tick();
       //this.canvasMapDrawer.direction = gameState.direction;
-      /*
-      drawUpdate(
-        this.renderHandler.ctx,
-        gobalGameState.x,
-        gobalGameState.y,
-        (gobalGameState.xf - gobalGameState.x) / gobalGameState.isoConf.tileScaleMod,
-        (gobalGameState.yf - gobalGameState.y) / gobalGameState.isoConf.tileScaleMod,
-      );
-      */
 
       this.canvasMapDrawer.drawUpdate(
         gobalGameState.x,
