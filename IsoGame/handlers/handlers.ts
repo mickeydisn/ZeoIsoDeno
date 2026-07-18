@@ -8,10 +8,8 @@ import {
 import { MessageHandler } from "@iso-game/etc/handlers/messageHandler.ts";
 import { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
 import { TScreenHandlerContext } from "@iso-game/handlers/screen/contexts.ts";
-import { TRenderHandlerContext } from "@iso-game/handlers/render/contexts.ts";
-import { gameHandlers } from "@iso-game/handlers/game/handlers.ts";
-import { screenHandlers } from "@iso-game/handlers/screen/handlers.ts";
-import { renderHandlers } from "@iso-game/handlers/render/handlers.ts";
+import { gameHandlers } from "./game/index.ts";
+import { screenHandlers } from "./screen/index.ts";
 
 // ────────────────────────────────────────────
 
@@ -42,7 +40,7 @@ export type TGameIncomingMessages = IncomingMessages<TGameHandlerIndex>;
 export class GameMessageHandler extends MessageHandler<
   TGameHandlerContext,
   TGameHandlerIndex,
-  TGameIncomingMessages | TScreenIncomingMessages | TRenderIncomingMessages
+  TGameIncomingMessages | TScreenIncomingMessages
 > {}
 
 // ────────────────────────────────────────────
@@ -66,29 +64,5 @@ export type TScreenIncomingMessages = IncomingMessages<TScreenHandlerIndex>;
 export class ScreenMessageHandler extends MessageHandler<
   TScreenHandlerContext,
   TScreenHandlerIndex,
-  TGameIncomingMessages | TScreenIncomingMessages | TRenderIncomingMessages
-> {}
-
-// ────────────────────────────────────────────
-// Render HANDLERS
-// ────────────────────────────────────────────
-
-export const indexRenderHandler = buildHandlerIndexes<
-  TRenderHandlerContext,
-  typeof renderHandlers
->(renderHandlers);
-
-const RENDER_HANDLER_REGISTRY = buildHandlerRegistry(renderHandlers);
-export const msgToRender = buildMsgMap(RENDER_HANDLER_REGISTRY);
-
-export type TRenderHandlerIndex = IndexedHandlers<
-  TRenderHandlerContext,
-  typeof renderHandlers
->;
-export type TRenderIncomingMessages = IncomingMessages<TRenderHandlerIndex>;
-
-export class RenderMessageHandler extends MessageHandler<
-  TRenderHandlerContext,
-  TRenderHandlerIndex,
-  TGameIncomingMessages | TScreenIncomingMessages | TRenderIncomingMessages
+  TGameIncomingMessages | TScreenIncomingMessages
 > {}

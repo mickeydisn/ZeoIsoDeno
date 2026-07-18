@@ -1,6 +1,5 @@
 import { AnyToolAction } from "@iso-game/tools/type.ts";
 import { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
-import { TOOL_ACTION_REGISTRY } from "@iso-game/tools/register.ts";
 
 export class ToolState {
   tileStates!: ToolStateTile;

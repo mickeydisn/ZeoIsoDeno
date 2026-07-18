@@ -3,7 +3,7 @@ import { DrawContext, IsoConfig } from "@iso-game/mapIso/render/type.ts";
 export const CANVAS_WIDTH = 1600;
 export const CANVAS_HEIGHT = 800;
 
-const PLAYER_SPEED = 0.25; // Base speed in tiles per tick, modulated by tileScaleMod
+export const PLAYER_SPEED = 0.25; // Base speed in tiles per tick, modulated by tileScaleMod
 
 export interface PotionActionEntry {
   func: string;

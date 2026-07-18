@@ -1,4 +1,4 @@
-import { initScreenHandler } from "@iso-game/handlers/screen/handler/initScreenHandler.ts";
+import { initScreenHandler } from "./handler/index.ts";
 
 // ──────────────────────
 //

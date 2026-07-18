@@ -1,5 +1,4 @@
-import { ScreenMessageHandler } from "../../../../../IsoGame/handlers/handlers.ts";
-
+import { ScreenMessageHandler } from "@iso-game/handlers/handlers.ts";
 
 const keyCheck: Record<string, boolean> = {};
 const keyBind = {
@@ -12,8 +11,6 @@ const keyBind = {
 type TypeKeysAction = keyof typeof keyBind;
 
 export type TypeKeysActionUpdate = Partial<Record<TypeKeysAction, number>>;
-
-
 
 // Main thread (e.g., main.ts)
 export const initKeyBoard = (gameWorker: Worker) => {
@@ -45,7 +42,6 @@ export const initKeyBoard = (gameWorker: Worker) => {
   setInterval(updatePlayerPosition, 16 * 2); // Update at ~60 FPS
 };
 
-
 /* */
 // ============================================================================
 // CREATE SHARE ELEMENT
@@ -57,37 +53,37 @@ export const initCanvas = (handlers: ScreenMessageHandler) => {
     "map-image",
   ) as HTMLCanvasElement;
 
-  // Sync Canva with the worker 
+  // Sync Canva with the worker
   const offscreen = canvasImageMap.transferControlToOffscreen();
   handlers.sendDataSync({
-    action: "setOffScreenCanvas", canvas: offscreen,
+    action: "setOffScreenCanvas",
+    canvas: offscreen,
   }, [offscreen]);
   /*
-  // Sync Canva with the worker 
+  // Sync Canva with the worker
   handlers.sendDataSync({
     action: "setOffScreenRender", canvas: offscreen,
   }, [offscreen]);
   */
 
   // Mouse tracking - send raw coordinates to worker
-  canvasImageMap.addEventListener('mousemove', (e) => {
+  canvasImageMap.addEventListener("mousemove", (e) => {
     const rect = canvasImageMap.getBoundingClientRect();
     handlers.send({
       action: "mouseMove",
       x: Math.floor(e.clientX - rect.left),
-      y: Math.floor(e.clientY - rect.top)
+      y: Math.floor(e.clientY - rect.top),
     });
   });
 
   // Mouse tracking - send raw coordinates to worker
-  canvasImageMap.addEventListener('click', (e) => {
+  canvasImageMap.addEventListener("click", (e) => {
     const rect = canvasImageMap.getBoundingClientRect();
     console.log("Mouse Click");
     handlers.send({
       action: "mouseClick",
       x: Math.floor(e.clientX - rect.left),
-      y: Math.floor(e.clientY - rect.top)
+      y: Math.floor(e.clientY - rect.top),
     });
   });
-
 };

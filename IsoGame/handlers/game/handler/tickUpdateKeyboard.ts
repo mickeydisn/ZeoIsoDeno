@@ -1,7 +1,9 @@
-import { GameState } from "@iso-game/handlers/game/states/gameState.ts";
-import { TypeKeysActionUpdate } from "@iso-game/handlers/render/states/renderStateType.ts";
-import { PLAYER_SPEED } from "@iso-game/handlers/render/states/renderState.ts";
+import {
+  GameState,
+  PLAYER_SPEED,
+} from "@iso-game/handlers/game/states/gameState.ts";
 import { directionVector } from "@iso-game/mapIso/render/utils/renderUtils.ts";
+import { TypeKeysActionUpdate } from "@iso-web/js/main/keyboad.ts";
 
 export const tickUpdateKeyboard = (
   _stt: GameState,
