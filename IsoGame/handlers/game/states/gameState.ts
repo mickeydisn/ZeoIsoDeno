@@ -1,5 +1,8 @@
 import { DrawContext, IsoConfig } from "@iso-game/mapIso/render/type.ts";
-import { PlayerState } from "@iso-game/handlers/game/states/payerState.ts";
+import {
+  PlayerState,
+  PlayerUIState,
+} from "@iso-game/handlers/game/states/payerState.ts";
 
 export const CANVAS_WIDTH = 1600;
 export const CANVAS_HEIGHT = 800;
@@ -19,6 +22,7 @@ export class GameState {
   constructor() {}
 
   playerState: PlayerState = new PlayerState();
+  playerUIState: PlayerUIState = new PlayerUIState();
 
   isoConf: IsoConfig = {
     mapGridSize: 40,
@@ -32,13 +36,21 @@ export class GameState {
   setIsoConf(isoConf: IsoConfig) {
     this.isoConf = isoConf;
   }
-
-  // --
-  x: number = 0;
-  y: number = 0;
-  xf: number = 0;
-  yf: number = 0;
-  direction: string = "NE";
+  public setCenter(x: number, y: number) {
+    this.playerState.x = x;
+    this.playerState.y = y;
+    this.playerState.xf = x;
+    this.playerState.yf = y;
+  }
+  public setXY(xf: number, yf: number) {
+    const x = Math.round(xf);
+    const y = Math.round(yf);
+    if (this.playerState.x != x && this.playerState.x != y) {
+      console.log("UPDATE XY");
+    }
+    this.playerState.x = x;
+    this.playerState.y = y;
+  }
 
   keyboard = {
     up: 0, // vecD.x =  1 // NE
@@ -56,22 +68,6 @@ export class GameState {
   };
 
   private _lastMouseUpdate: number = 0;
-
-  public setCenter(x: number, y: number) {
-    this.x = x;
-    this.y = y;
-    this.xf = x;
-    this.yf = y;
-  }
-  public setXY(xf: number, yf: number) {
-    const x = Math.round(xf);
-    const y = Math.round(yf);
-    if (this.x != x && this.x != y) {
-      console.log("UPDATE XY");
-    }
-    this.x = x;
-    this.y = y;
-  }
 
   //-----------------------
 

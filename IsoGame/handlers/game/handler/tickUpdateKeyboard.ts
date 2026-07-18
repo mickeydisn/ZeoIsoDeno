@@ -18,12 +18,12 @@ export const tickUpdateKeyboard = (
   );
 
   // Direction .
-  _stt.direction = vecD.toDirection() || _stt.direction;
+  _stt.playerState.direction = vecD.toDirection() || _stt.playerState.direction;
 
   const vecDSpeed = vecD.toVecDistance(speed);
 
-  const offX = _stt.xf - _stt.x;
-  const offY = _stt.yf - _stt.y;
+  const offX = _stt.playerState.xf - _stt.playerState.x;
+  const offY = _stt.playerState.yf - _stt.playerState.y;
 
   /*
          TODO , need to manage the OFFSET Properly :
@@ -34,21 +34,23 @@ export const tickUpdateKeyboard = (
         */
 
   if (vecD.x == 0 && vecD.y == 0) {
-    _stt.xf = _stt.x;
-    _stt.yf = _stt.y;
+    _stt.playerState.xf = _stt.playerState.x;
+    _stt.playerState.yf = _stt.playerState.y;
     return;
   }
 
   // if move :
-  _stt.xf += vecDSpeed.x;
-  _stt.yf += vecDSpeed.y;
+  _stt.playerState.xf += vecDSpeed.x;
+  _stt.playerState.yf += vecDSpeed.y;
 
-  _stt.xf = Math.abs(_stt.xf - Math.round(_stt.xf)) < .001
-    ? Math.round(_stt.xf)
-    : _stt.xf;
-  _stt.yf = Math.abs(_stt.yf - Math.round(_stt.yf)) < .001
-    ? Math.round(_stt.yf)
-    : _stt.yf;
+  _stt.playerState.xf =
+    Math.abs(_stt.playerState.xf - Math.round(_stt.playerState.xf)) < .001
+      ? Math.round(_stt.playerState.xf)
+      : _stt.playerState.xf;
+  _stt.playerState.yf =
+    Math.abs(_stt.playerState.yf - Math.round(_stt.playerState.yf)) < .001
+      ? Math.round(_stt.playerState.yf)
+      : _stt.playerState.yf;
 
-  _stt.setXY(_stt.xf, _stt.yf);
+  _stt.setXY(_stt.playerState.xf, _stt.playerState.yf);
 };

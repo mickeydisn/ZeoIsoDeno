@@ -21,15 +21,15 @@ export const toolClick: TGameHandlerAction<EventToolClick> = gameAction<
   EventToolClick
 >("toolClick", async (data: EventToolClick, _ctx: TGameHandlerContext) => {
   const x = data.gridX !== undefined
-    ? data.gridX + gobalGameState.x - 1
+    ? data.gridX + gobalGameState.playerState.x - 1
     : data.x !== undefined
     ? data.x
-    : gobalGameState.x;
+    : gobalGameState.playerState.x;
   const y = data.gridY !== undefined
-    ? data.gridY + gobalGameState.y - 1
+    ? data.gridY + gobalGameState.playerState.y - 1
     : data.y !== undefined
     ? data.y
-    : gobalGameState.y;
+    : gobalGameState.playerState.y;
 
   const _result = toolRegistry.executeAt(x, y, _ctx);
 

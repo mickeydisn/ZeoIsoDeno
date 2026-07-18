@@ -29,10 +29,12 @@ export const drawPlayer = (
   // draw of .
   items.push({
     t: "Svg",
-    key: "astronautB_" + _ctx.gameState.direction,
+    key: "astronautB_" + _ctx.gameState.playerState.direction,
     off: {
-      x: (_ctx.gameState.xf - _ctx.gameState.x) / _ctx.conf.mapGridMod,
-      y: (_ctx.gameState.yf - _ctx.gameState.y) / _ctx.conf.mapGridMod,
+      x: (_ctx.gameState.playerState.xf - _ctx.gameState.playerState.x) /
+        _ctx.conf.mapGridMod,
+      y: (_ctx.gameState.playerState.yf - _ctx.gameState.playerState.y) /
+        _ctx.conf.mapGridMod,
     },
   });
 

@@ -17,8 +17,8 @@ export interface EventQueryInfoCell extends TBaseMessage<"query_infoCell"> {
 const query_infoCell: TGameHandlerAction<EventQueryInfoCell> = gameAction<
   EventQueryInfoCell
 >("query_infoCell", (data: EventQueryInfoCell, _ctx: TGameHandlerContext) => {
-  const x = data.x !== undefined ? data.x : gobalGameState.x;
-  const y = data.y !== undefined ? data.y : gobalGameState.y;
+  const x = data.x !== undefined ? data.x : gobalGameState.playerState.x;
+  const y = data.y !== undefined ? data.y : gobalGameState.playerState.y;
   const tile = FactoryMap.getInstance().getTile(x, y);
   return tile.toJsonInfo();
 });

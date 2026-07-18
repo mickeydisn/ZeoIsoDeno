@@ -76,9 +76,9 @@ const mouseClick: TGameHandlerAction<EventMouseClick> = gameAction<
     data.x as number,
     data.y as number,
   );
-  const x = gobalGameState.mouseWorldX + gobalGameState.x -
+  const x = gobalGameState.mouseWorldX + gobalGameState.playerState.x -
     tilesMatrix.size / 2;
-  const y = gobalGameState.mouseWorldY + gobalGameState.y -
+  const y = gobalGameState.mouseWorldY + gobalGameState.playerState.y -
     tilesMatrix.size / 2;
 
   console.log("Mouse Click Worker x:", x, "y:", y);

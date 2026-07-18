@@ -70,8 +70,10 @@ export const drawTile = (
     _drawTileBack(_ctx, p, currentlvl, color, diffLvlSE, diffLvlSW);
   };
 
-  let offx = (gobalGameState.xf - gobalGameState.x) / _ctx.conf.mapGridMod;
-  let offy = (gobalGameState.yf - gobalGameState.y) / _ctx.conf.mapGridMod;
+  let offx = (gobalGameState.playerState.xf - gobalGameState.playerState.x) /
+    _ctx.conf.mapGridMod;
+  let offy = (gobalGameState.playerState.yf - gobalGameState.playerState.y) /
+    _ctx.conf.mapGridMod;
   // offx = offx > 0 ? offx : 1 + offx;
   // offy = offy >= 0 ? offy : 1 + offy ;
   offx = 0.5 + offx / 2;

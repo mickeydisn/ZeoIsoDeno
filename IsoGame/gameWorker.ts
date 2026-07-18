@@ -86,11 +86,11 @@ export class GameWorker {
       this.world.tick();
 
       this.canvasMapDrawer.drawUpdate(
-        gobalGameState.x,
-        gobalGameState.y,
-        (gobalGameState.xf - gobalGameState.x) /
+        gobalGameState.playerState.x,
+        gobalGameState.playerState.y,
+        (gobalGameState.playerState.xf - gobalGameState.playerState.x) /
           gobalGameState.isoConf.mapGridMod,
-        (gobalGameState.yf - gobalGameState.y) /
+        (gobalGameState.playerState.yf - gobalGameState.playerState.y) /
           gobalGameState.isoConf.mapGridMod,
       );
     }
