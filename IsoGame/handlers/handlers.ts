@@ -4,12 +4,12 @@ import {
   buildMsgMap,
   IncomingMessages,
   IndexedHandlers,
-} from "@iso-game/etc/handlers/types/handlerCmd.ts";
+} from "../etc/handlers/handlerCmd.ts";
 import { MessageHandler } from "@iso-game/etc/handlers/messageHandler.ts";
 import { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
 import { TScreenHandlerContext } from "@iso-game/handlers/screen/contexts.ts";
-import { gameHandlers } from "./game/index.ts";
-import { screenHandlers } from "./screen/index.ts";
+import { gameHandlers } from "@iso-game/handlers/game/index.ts";
+import { screenHandlers } from "@iso-game/handlers/screen/index.ts";
 
 // ────────────────────────────────────────────
 

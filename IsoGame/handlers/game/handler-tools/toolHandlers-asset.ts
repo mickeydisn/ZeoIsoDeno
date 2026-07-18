@@ -1,4 +1,4 @@
-import { TBaseMessage } from "@iso-game/etc/handlers/types/type.ts";
+import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
 import { toolRegistry } from "@iso-game/tools/toolRegistry.ts";
 import {
   gameAction,

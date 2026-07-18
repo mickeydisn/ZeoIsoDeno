@@ -3,7 +3,7 @@ import {
   TBaseMessage,
   THandlerAction,
   THandlerContext,
-} from "@iso-game/etc/handlers/types/type.ts";
+} from "@iso-game/etc/handlers/type.ts";
 
 // ────────────────────────────────────────────
 // CONTEXT

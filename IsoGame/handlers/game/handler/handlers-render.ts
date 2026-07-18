@@ -1,6 +1,6 @@
 import { gobalGameState } from "../states/gameState.ts";
 
-import { TBaseMessage } from "../../../etc/handlers/types/type.ts";
+import { TBaseMessage } from "../../../etc/handlers/type.ts";
 import {
   gameAction,
   TGameHandlerAction,

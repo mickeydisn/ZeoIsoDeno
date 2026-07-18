@@ -1,4 +1,5 @@
 import { DrawContext, IsoConfig } from "@iso-game/mapIso/render/type.ts";
+import { PlayerState } from "@iso-game/handlers/game/states/payerState.ts";
 
 export const CANVAS_WIDTH = 1600;
 export const CANVAS_HEIGHT = 800;
@@ -10,21 +11,6 @@ export interface PotionActionEntry {
   config: Record<string, unknown>;
 }
 
-export interface Potion {
-  id: string;
-  name: string;
-  icon: string;
-  actions: PotionActionEntry[];
-  remainingUses: number;
-  createdAt: number;
-}
-
-export interface PlayerState {
-  username: string;
-  inventory: Potion[];
-  activePotionId: string | null;
-}
-
 export class GameState {
   private static instance: GameState;
   public static getInstance(): GameState {
@@ -32,11 +18,7 @@ export class GameState {
   }
   constructor() {}
 
-  playerState: PlayerState = {
-    username: "mickey-test",
-    inventory: [],
-    activePotionId: null,
-  };
+  playerState: PlayerState = new PlayerState();
 
   isoConf: IsoConfig = {
     mapGridSize: 40,

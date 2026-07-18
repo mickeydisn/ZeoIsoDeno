@@ -1,5 +1,5 @@
 import { TileInfo } from "@iso-game/map/object/tile.ts";
-import { TBaseMessage } from "@iso-game/etc/handlers/types/type.ts";
+import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
 import {
   handleAssetGroups,
   handleAssetPreview,

@@ -6,7 +6,7 @@ import {
   TBaseMessage,
   THandlerAction,
   THandlerContext,
-} from "@iso-game/etc/handlers/types/type.ts";
+} from "@iso-game/etc/handlers/type.ts";
 import { World } from "@iso-game/word.ts";
 import { GameWorker } from "../../gameWorker.ts";
 import { ToolState } from "@iso-game/handlers/game/states/toolState.ts";

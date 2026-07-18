@@ -1,4 +1,4 @@
-import { TBaseMessage } from "@iso-game/etc/handlers/types/type.ts";
+import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
 import { InfoCardManager } from "@iso-web/js/menu/infoCard.ts";
 import {
   screenAction,

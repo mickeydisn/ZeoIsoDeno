@@ -2,7 +2,7 @@ import { toolRegistry } from "@iso-game/tools/toolRegistry.ts";
 
 import { gobalGameState } from "../states/gameState.ts";
 
-import { TBaseMessage } from "@iso-game/etc/handlers/types/type.ts";
+import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
 import { mapDB } from "@iso-game/map/persistence/db/mapWebDatabase.ts";
 import {
   gameAction,

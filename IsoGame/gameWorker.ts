@@ -84,7 +84,6 @@ export class GameWorker {
       // console.log("Draw");
 
       this.world.tick();
-      //this.canvasMapDrawer.direction = gameState.direction;
 
       this.canvasMapDrawer.drawUpdate(
         gobalGameState.x,

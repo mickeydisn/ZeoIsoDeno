@@ -2,7 +2,7 @@ import { TypeKeysActionUpdate } from "@iso-web/js/main/keyboad.ts";
 import { toolRegistry } from "@iso-game/tools/toolRegistry.ts";
 
 import { City } from "../../../map/generator/city/city.ts";
-import { TBaseMessage } from "../../../etc/handlers/types/type.ts";
+import { TBaseMessage } from "../../../etc/handlers/type.ts";
 import {
   gameAction,
   TGameHandlerAction,

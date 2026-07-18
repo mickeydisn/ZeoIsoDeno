@@ -7,19 +7,20 @@ function createCanvas(width: number, height: number): Canvas {
   return new OffscreenCanvas(width, height) as Canvas;
 }
 
-import { Isomer } from "./utils/iso/isomer.ts";
-import { TilesMatrixAvg } from "../map/object/tilesMatrix.ts";
-import { World } from "../word.ts";
-import { AssetLoaderOpti } from "./asset/assetLoaderOpti.ts";
-import { IsometricProjector } from "./utils/simpleIso/IsometricProjector.ts";
+import { Isomer } from "@iso-game/mapIso/utils/iso/isomer.ts";
+import { TilesMatrixAvg } from "@iso-game/map/object/tilesMatrix.ts";
+import { World } from "@iso-game/word.ts";
+import { AssetLoaderOpti } from "@iso-game/mapIso/asset/assetLoaderOpti.ts";
+import { IsometricProjector } from "@iso-game/mapIso/utils/simpleIso/IsometricProjector.ts";
 import {
   DEFAULT_ISO_CONFIG,
   DrawContext,
-  MapGridLaout,
-} from "./render/type.ts";
-import { drawTile } from "./render/drawTile.ts";
-import { drawPlayer } from "./render/drawPlayer.ts";
-import { _drawTileItem } from "./render/utils/drawTileUtils.ts";
+  IsoConfig,
+  IsoConfigOption,
+} from "@iso-game/mapIso/render/type.ts";
+import { drawTile } from "@iso-game/mapIso/render/drawTile.ts";
+import { drawPlayer } from "@iso-game/mapIso/render/drawPlayer.ts";
+import { _drawTileItem } from "@iso-game/mapIso/render/utils/drawTileUtils.ts";
 import { drawHoverOverlay } from "@iso-game/mapIso/render/drawHoverOverlay.ts";
 import { msgToScreen } from "@iso-game/handlers/handlers.ts";
 import { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
@@ -27,7 +28,7 @@ import {
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
   gobalGameState,
-} from "../handlers/game/states/gameState.ts";
+} from "@iso-game/handlers/game/states/gameState.ts";
 
 // --- Main Drawer Class ---
 export class CanvasMapDrawers {
@@ -44,7 +45,7 @@ export class CanvasMapDrawers {
     _ctx: TGameHandlerContext,
     width: number,
     height: number,
-    conf: MapGridLaout,
+    conf: IsoConfigOption,
     assetLoadder: AssetLoaderOpti,
     canvas?: Canvas,
   ) {
@@ -52,7 +53,7 @@ export class CanvasMapDrawers {
     this.world = _ctx.world;
 
     // Use mapGridSize instead of mapGridSize
-    const drawConf: MapGridLaout = {
+    const drawConf: IsoConfig = {
       ...DEFAULT_ISO_CONFIG,
       ...conf,
       mapGridSize: conf.mapGridSize ||
@@ -94,7 +95,6 @@ export class CanvasMapDrawers {
       handler: _ctx.handler,
       isomer: isomer,
       isoProject: isoProject,
-
       assetLoader: assetLoadder,
       canvasCtx: canvasCtx,
 

@@ -1,6 +1,5 @@
 // deno-lint-ignore-file no-explicit-any
-import { GameWorker } from "../../../gameWorker.ts";
-import { MessageHandler } from "../messageHandler.ts";
+import { MessageHandler } from "@iso-game/etc/handlers/messageHandler.ts";
 
 // -------------------------------------
 

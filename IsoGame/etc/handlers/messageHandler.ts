@@ -1,6 +1,8 @@
-import { IncomingMessages, IndexedHandlers } from "./types/handlerCmd.ts";
-import { TBaseMessage, THandlerContext } from "./types/type.ts";
-
+import {
+  IncomingMessages,
+  IndexedHandlers,
+} from "@iso-game/etc/handlers/handlerCmd.ts";
+import { TBaseMessage, THandlerContext } from "@iso-game/etc/handlers/type.ts";
 
 // ----
 
@@ -16,9 +18,10 @@ export class MessageHandler<
   TCtx extends THandlerContext,
   TIndexHander extends IndexedHandlers<TCtx>,
   TOut extends TBaseMessage<string>,
-  TIncoming extends IncomingMessages<TIndexHander> = IncomingMessages<TIndexHander>,
+  TIncoming extends IncomingMessages<TIndexHander> = IncomingMessages<
+    TIndexHander
+  >,
 > {
-
   worker: TCtx["worker"];
   pendingResponses: Map<string, (response: any) => void> = new Map();
   ctx: TCtx;
@@ -30,7 +33,7 @@ export class MessageHandler<
     this.worker = _ctx.worker;
     this.ctx = { ..._ctx, handler: this } as unknown as TCtx;
 
-    this.worker.onmessage = (event: { data: TIncoming; }) => {
+    this.worker.onmessage = (event: { data: TIncoming }) => {
       this.handleIncoming(event.data);
       // const action: string = event.data.action;
       // this.handlers.get(action)?.(event.data);
@@ -77,14 +80,15 @@ export class MessageHandler<
       const result = await handler(message, this.ctx);
       if (pingId && result) {
         this.worker.postMessage({ type: "response", pingId, result: result });
-        return true
+        return true;
       }
     } else {
-      console.warn(`[MessageHandler] No handler for type "${JSON.stringify(message)}"`);
-      return false
+      console.warn(
+        `[MessageHandler] No handler for type "${JSON.stringify(message)}"`,
+      );
+      return false;
     }
   }
-
 }
 
 // Message dispatcher (optional: with response promises)

@@ -54,11 +54,7 @@ export interface IsoConfig {
   showIsBuilding: boolean;
 }
 
-/** @deprecated Use `IsoConfig` instead */
-export type MapGridLaout = IsoConfig;
-
-/** @deprecated Use `IsoConfig` with partial fields instead */
-export type MapGridLaoutOption = Partial<IsoConfig>;
+export type IsoConfigOption = Partial<IsoConfig>;
 
 export const DEFAULT_ISO_CONFIG: IsoConfig = {
   mapGridSize: 40,
@@ -71,4 +67,4 @@ export const DEFAULT_ISO_CONFIG: IsoConfig = {
 };
 
 /** @deprecated Use `DEFAULT_ISO_CONFIG` instead */
-export const MapGridLaoutDefault = DEFAULT_ISO_CONFIG;
+export const IsoConfigDefault = DEFAULT_ISO_CONFIG;
