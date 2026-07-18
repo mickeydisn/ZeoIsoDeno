@@ -38,6 +38,56 @@ buildingConfigRegistry.set("grave_a", {
   createConfig: (options) => new WcBuildConf_GraveA(options),
 });
 
+buildingConfigRegistry.set("house_a", {
+  id: "house_a",
+  name: "House",
+  description:
+    "A small house with fence, entrance, and wall segments. Organic growth with rooms and corridors.",
+  defaultGrowLoop: 20,
+  defaultEndLoop: 100,
+  createConfig: (options) => new WcBuildConf_HouseA(options),
+});
+
+buildingConfigRegistry.set("manor_a", {
+  id: "manor_a",
+  name: "Manor",
+  description:
+    "A larger manor building with fence, platform, and manor walls. Expansive organic growth pattern.",
+  defaultGrowLoop: 25,
+  defaultEndLoop: 120,
+  createConfig: (options) => new WcBuildConf_ManorA(options),
+});
+
+buildingConfigRegistry.set("lab_border_a", {
+  id: "lab_border_a",
+  name: "Lab Border",
+  description:
+    "A laboratory with border walls, fence, and corridor sections. Structured organic growth.",
+  defaultGrowLoop: 20,
+  defaultEndLoop: 100,
+  createConfig: (options) => new WcBuildConf_LabBorderA(options),
+});
+
+buildingConfigRegistry.set("lab_pipe_a", {
+  id: "lab_pipe_a",
+  name: "Lab Pipe",
+  description:
+    "A laboratory with pipe structures, fence, and corridor sections. Industrial organic growth.",
+  defaultGrowLoop: 20,
+  defaultEndLoop: 100,
+  createConfig: (options) => new WcBuildConf_LabPipeA(options),
+});
+
+buildingConfigRegistry.set("rlab_a", {
+  id: "rlab_a",
+  name: "Research Lab",
+  description:
+    "A research laboratory with advanced structures, fence, and corridor sections. Complex organic growth patterns.",
+  defaultGrowLoop: 25,
+  defaultEndLoop: 120,
+  createConfig: (options) => new WcBuildConf_RLabA(options),
+});
+
 /**
  * Get list of all available building configurations
  * @returns Array of building config info (id, name, description, defaults)

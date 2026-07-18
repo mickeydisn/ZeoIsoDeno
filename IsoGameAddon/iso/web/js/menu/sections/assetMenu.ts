@@ -1,15 +1,168 @@
-// Main thread (e.g., main.ts)
+/**
+ * Asset Menu Tab definition.
+ *
+ * Two sub-tools:
+ *   - Clean Asset  (brush size + tool activation)
+ *   - Add Asset    (asset selection + preview with mount cards)
+ *
+ * Dialog extracted to ../dialogs/assetDialog.ts.
+ */
 
 import { MessageHandler } from "../../../../../../IsoGame/etc/handlers/messageHandler.ts";
-import { DialogManager } from "../dialog.ts";
 import { MenuTab } from "../headMenu.ts";
 
+import {
+  initAssetDialog,
+  setAssetGroups,
+  openAssetDialog,
+} from "../dialogs/assetDialog.ts";
+
 // ============================================================================
-// CONFIG
+// MODULE STATE
+// ============================================================================
+
+let gameWorker: Worker;
+let assetImageSelectedID: string | null = null;
+let assetDirectionSelected: string = "_NE";
+let assetImagePreviewEl: HTMLElement | null = null;
+
+// ============================================================================
+// CSS (exported for headMenu)
+// ============================================================================
+
+export const assetCssClass = /*css*/ `
+  #dialog-tool-asset {
+    display: grid;
+    grid-template-columns: 1fr 5fr;
+    height: 100%;
+  }
+  #dialog-tool-asset-group-list {
+    display: flex;
+    overflow: scroll;
+  }
+  #dialog-tool-asset-image-list {
+    display: flex;
+    overflow: scroll;
+  }
+`;
+
+// ============================================================================
+// CARD MOUNT FUNCTIONS
+// ============================================================================
+
+function mountAssetListCard(container: HTMLElement): void {
+  container.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:8px;padding:8px;color:#fff;font-family:monospace;">
+      <strong style="font-size:1rem;">Select Asset</strong>
+      <label id="assetImageListSelect" style="padding:6px 10px;background:#333;border-radius:4px;cursor:pointer;font-size:0.9rem;">
+        ${assetImageSelectedID || 'Click to select...'}
+      </label>
+    </div>
+  `;
+
+  const label = container.querySelector("#assetImageListSelect");
+  label?.addEventListener("click", () => {
+    openAssetDialog(() => {
+      // Re-render after selection
+      if (assetImagePreviewEl) {
+        gameWorker.postMessage({ action: "setActiveTool", toolId: "place_asset" });
+      }
+    });
+    // Update label after selection — the dialog close callback handles it
+  });
+
+  assetImageListEl = container;
+}
+
+function mountAssetPreviewCard(container: HTMLElement): void {
+  container.innerHTML = `
+    <div id="selectedAssetPreview" style="display:flex;flex-direction:column;gap:4px;padding:8px;color:#fff;font-family:monospace;">
+      <strong style="font-size:1rem;">Preview</strong>
+      <div class="asset-empty" style="opacity:0.5;font-size:0.8rem;">Select an asset from the list</div>
+    </div>
+  `;
+  assetImagePreviewEl = container.querySelector("#selectedAssetPreview");
+
+  // Rotation on click
+  assetImagePreviewEl?.addEventListener("click", () => {
+    const directions = ["_NE", "_SE", "_SW", "_NW"];
+    const idx = directions.indexOf(assetDirectionSelected);
+    if (idx !== -1) {
+      assetDirectionSelected = directions[(idx + 1) % directions.length];
+    }
+    if (assetImageSelectedID) {
+      gameWorker.postMessage({
+        action: "setActiveAsset",
+        assetId: assetImageSelectedID + assetDirectionSelected,
+      });
+    }
+  });
+}
+
+let assetImageListEl: HTMLElement | null = null;
+
+// ============================================================================
+// EXTERNAL HANDLERS
+// ============================================================================
+
+export function initAssetGroups(
+  init_gameWorker: Worker,
+  init_handlers: MessageHandler<any, any, any>,
+): void {
+  gameWorker = init_gameWorker;
+  initAssetDialog(init_gameWorker, init_handlers);
+}
+
+export function handleAssetGroups(
+  groups: Array<{ group: string; imgType: string; images: string[] }>,
+): void {
+  setAssetGroups(groups);
+
+  if (groups.length > 0) {
+    assetImageSelectedID = groups[0].images[0] || null;
+  }
+
+  // Update the label if it exists
+  if (assetImageListEl) {
+    const label = assetImageListEl.querySelector("#assetImageListSelect");
+    if (label) {
+      label.textContent = assetImageSelectedID || 'Click to select...';
+    }
+  }
+}
+
+export function handleAssetPreview(blobUrl: string): void {
+  if (!assetImagePreviewEl) return;
+
+  const oldImg = assetImagePreviewEl.querySelector("img");
+  if (oldImg && oldImg.src.startsWith("blob:")) {
+    URL.revokeObjectURL(oldImg.src);
+  }
+
+  assetImagePreviewEl.innerHTML =
+    `<img src="${blobUrl}" class="asset-preview-img" alt="Asset Preview">`;
+}
+
+export function renderAssetImageList(): void {
+  // Update the label if it exists
+  if (assetImageListEl) {
+    const label = assetImageListEl.querySelector("#assetImageListSelect");
+    if (label) {
+      label.textContent = assetImageSelectedID || 'Click to select...';
+    }
+  }
+}
+
+// ============================================================================
+// MENU TAB FACTORY
+// ============================================================================
+
 export const assetMenuTab = (
-  gameWorker: Worker,
+  gw: Worker,
   _init_handlers: MessageHandler<any, any, any>,
 ) => {
+  gameWorker = gw;
+
   return {
     id: "Struct",
     icon: "🧩",
@@ -17,12 +170,6 @@ export const assetMenuTab = (
       {
         id: "clean_asset",
         icon: "🧹",
-        callback_select: () => {
-          gameWorker.postMessage({
-            action: "setActiveTool",
-            toolId: "clear_items",
-          });
-        },
         params: [
           {
             id: "brushSize",
@@ -39,6 +186,12 @@ export const assetMenuTab = (
             },
           },
         ],
+        callback_select: () => {
+          gameWorker.postMessage({
+            action: "setActiveTool",
+            toolId: "clear_items",
+          });
+        },
       },
       {
         id: "add_asset",
@@ -53,304 +206,15 @@ export const assetMenuTab = (
           {
             id: "assetsList2",
             type: "div",
-            mount: (container) => {
-              container.innerHTML = `
-                <div id="assetImageList">  
-                  <div class="asset-empty">Loading assets...</div>
-                </div>
-              `;
-            },
+            mount: mountAssetListCard,
           },
           {
             id: "assetBox2",
             type: "div",
-            mount: (container) => {
-              container.innerHTML = `
-                <div id="selectedAssetPreview">  
-                  <div class="asset-empty">Loading assets...</div>
-                </div>
-              `;
-            },
+            mount: mountAssetPreviewCard,
           },
         ],
       },
     ],
   } as MenuTab;
 };
-
-// ============================================================================
-// GLOBAL
-let assetGroups: Array<{ group: string; images: string[] }> = [];
-let assetGroupSelected: { group: string; images: string[] } | null = null;
-let assetImageSelectedID: string | null = null;
-let assetDirectionSelected: string = "_NE";
-let gameWorker: Worker;
-let handlers: MessageHandler<any, any, any>;
-let assetImageListEl: HTMLElement | null = null;
-let assetImageEl: HTMLElement | null = null;
-
-// ============================================================================
-// UTILS
-function rotateDirection() {
-  // const directions = ["_N", "_NE", "_E", "_SE", "_S", "_SW", "_W", "_NW"];
-  const directions = ["_NE", "_SE", "_SW", "_NW"];
-  const idx = directions.indexOf(assetDirectionSelected);
-  if (idx === -1) return "_NE"; // If not found, return original
-  const newIdx = (idx + 1) % directions.length;
-  assetDirectionSelected = directions[newIdx];
-}
-
-function setAssetGroupSelected(id: string) {
-  const group = assetGroups.find((g) => g.group === id);
-  assetGroupSelected = group || null;
-}
-
-// ============================================================================
-// INIT
-export function initAssetGroups(
-  init_gameWorker: Worker,
-  init_handlers: MessageHandler<any, any, any>,
-): void {
-  gameWorker = init_gameWorker;
-  handlers = init_handlers;
-  const toolMenuEl = document.getElementById("section-Struct");
-  if (!toolMenuEl) return;
-  assetImageListEl = toolMenuEl.querySelector("#assetImageList") as HTMLElement;
-  assetImageEl = toolMenuEl.querySelector(
-    "#selectedAssetPreview",
-  ) as HTMLElement;
-
-  assetImageEl.addEventListener("click", () => {
-    rotateDirection();
-    if (assetImageSelectedID) {
-      gameWorker.postMessage({
-        action: "setActiveAsset",
-        assetId: assetImageSelectedID + assetDirectionSelected,
-      });
-    }
-  });
-}
-
-// ============================================================================
-// HANDEL
-export function handleAssetGroups(
-  groups: Array<{ group: string; imgType: string; images: string[] }>,
-): void {
-  if (!assetImageListEl) return;
-
-  console.log("===============Received asset groups:", groups);
-  assetGroups = groups;
-  if (groups.length <= 0) {
-    assetImageListEl.innerHTML =
-      `<div class="asset-empty">No assets found</div>`;
-    return;
-  }
-  assetGroupSelected = groups[0];
-  assetImageSelectedID = groups[0].images[0] || null;
-
-  renderAssetImageList();
-}
-
-export function handleAssetPreview(blobUrl: string): void {
-  if (!assetImageEl) return;
-  console.log("Handling asset preview with blob URL:", blobUrl);
-  // Revoke old blob URL to prevent memory leaks
-  const oldImg = assetImageEl.querySelector("img");
-  if (oldImg && oldImg.src.startsWith("blob:")) {
-    URL.revokeObjectURL(oldImg.src);
-  }
-  // Update preview with new image
-  assetImageEl.innerHTML =
-    `<img src="${blobUrl}" class="asset-preview-img" alt="Asset Preview">`;
-}
-
-// ============================================================================
-// RENDERERS
-
-export const assetCssClass = /*css*/ `
-
-#dialog-tool-asset {
-  display: grid;
-  grid-template-columns: 1fr 5fr;
-  height: 100%;
-
-  #dialog-tool-asset-group-list {
-    display: flex;
-    overflow: scroll;
-  }
-
-
-  #dialog-tool-asset-image-list {
-    display: flex;
-    overflow: scroll;
-  }
-
-}
-
-`;
-
-function _renderGroupList(el: HTMLElement, call: () => void): void {
-  // 1. Set the content
-  el.innerHTML = `
-        <ul>
-          ${
-    assetGroups.map((group) => `
-            <li class="group-item" data-group-name="${group.group}">
-              <button class="select-btn">${group.group} (${group.images.length})</button>
-            </li>
-          `).join("")
-  }
-        </ul>
-      `;
-
-  // 3. Query all the buttons that were just added to the DOM
-  const lis = el.querySelectorAll("li.group-item");
-
-  // 4. Loop through and attach a specific listener to each
-  lis?.forEach((li) => {
-    li.addEventListener("click", (e) => {
-      // Find the parent LI to get the data attribute
-      const groupName =
-        (e.currentTarget as HTMLElement).getAttribute("data-group-name") || "";
-      console.log("Selected Group:", groupName);
-      setAssetGroupSelected(groupName);
-      call();
-    });
-  });
-}
-
-function _renderImagesList(el: HTMLElement, call: () => void): void {
-  if (!assetGroupSelected) return;
-
-  // 1. Set the content
-  el.innerHTML = `
-    <ul>
-        ${
-    assetGroupSelected.images.map((image, _idx) => `
-        <li class="images-item" data-image-name="${image}">
-          <button class="select-btn">${image}</button>
-        </li>
-      `).join("")
-  }
-    </ul>
-  `;
-
-  let currentBlobUrl: string | null = null;
-  const dialogMgr = DialogManager.getInstance();
-
-  // 3. Query all the buttons that were just added to the DOM
-  const li_list = dialogMgr.getElement()?.querySelectorAll("li.images-item");
-
-  // 4. Loop through and attach a specific listener to each
-  li_list?.forEach((item) => {
-    const imageName = item?.getAttribute("data-image-name") || "";
-    item.innerHTML = `<span>${imageName}</span>`;
-
-    handlers.sendMessageWithResponse({
-      action: "getAsset",
-      assetId: imageName + "_NE",
-    }).then((data) => {
-      console.log("----------------------------", data);
-      // @ts-ignore result is in
-      const newUrl = data?.result?.blobUrl;
-
-      const img = new Image();
-
-      img.onload = () => {
-        // 🔥 cleanup AFTER new one is loaded
-        if (currentBlobUrl) {
-          URL.revokeObjectURL(currentBlobUrl);
-        }
-        currentBlobUrl = newUrl;
-      };
-
-      img.src = newUrl;
-      img.classList.add("asset-preview-img");
-      //  class="" alt="Asset Preview"
-      item.innerHTML = "";
-      item.appendChild(img);
-    });
-
-    item.addEventListener("click", (e) => {
-      // Find the parent LI to get the data attribute
-      console.log("Selected Image:", imageName);
-      assetImageSelectedID = imageName;
-      gameWorker.postMessage({
-        action: "setActiveAsset",
-        assetId: assetImageSelectedID + "_NE",
-      });
-      call();
-    });
-  });
-}
-
-// ============================================================================
-// RENDERERS
-
-export function renderAssetImageList(): void {
-  if (!assetImageListEl) return;
-
-  // IF No Groups
-  if (assetGroups.length === 0) {
-    assetImageListEl.innerHTML = `
-      <div class="asset-empty">Loading assets...</div>
-    `;
-    return;
-  }
-
-  // IF NO Group Selected
-  if (!assetGroupSelected) {
-    assetGroupSelected = assetGroups[0];
-    assetImageListEl.innerHTML =
-      '<div class="asset-empty">Select a group</div>';
-    return;
-  }
-
-  // IF NO Image Selected
-  const image = assetGroupSelected.images.find((i) =>
-    i === assetImageSelectedID
-  );
-  if (!image) {
-    assetImageSelectedID = assetGroupSelected.images[0];
-    gameWorker.postMessage({
-      action: "setActiveAsset",
-      assetId: assetImageSelectedID + "_NE",
-    });
-  }
-  // Set Label
-  assetImageListEl.innerHTML = `
-      <label id="assetImageListSelect">${assetImageSelectedID}</label>
-    `;
-  // ---------------
-  // Set Click
-  assetImageListEl.querySelector("label")?.addEventListener("click", () => {
-    const dialogMgr = DialogManager.getInstance();
-    // 2. Open the dialog
-    dialogMgr.open();
-    dialogMgr.setContent(`
-        <div id="dialog-tool-asset">
-          <div id="dialog-tool-asset-group-list"></div>
-          <div id="dialog-tool-asset-image-list"></div>
-        </div>
-        `);
-    const elGroup = dialogMgr.getElement()?.querySelector(
-      "#dialog-tool-asset-group-list",
-    ) as HTMLElement;
-    _renderGroupList(elGroup, () => {
-      const elImages = dialogMgr.getElement()?.querySelector(
-        "#dialog-tool-asset-image-list",
-      ) as HTMLElement;
-      _renderImagesList(elImages, () => {
-        dialogMgr.close();
-      });
-      renderAssetImageList();
-    });
-
-    const elImages = dialogMgr.getElement()?.querySelector(
-      "#dialog-tool-asset-image-list",
-    ) as HTMLElement;
-    _renderImagesList(elImages, () => {
-      dialogMgr.close();
-    });
-  });
-}
