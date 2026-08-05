@@ -70,7 +70,7 @@ const getFullBuildingConfigHandler: TGameHandlerAction<
         faceLinks: config.faceLinks,
         startTileOptions: config.startTileOptions,
         listTileOptions: config.listTileOptions,
-        listFaceKey: config.listFaceKey,
+        listFaceKey: config.__TILE_LIST_RAW,
       },
     };
   },

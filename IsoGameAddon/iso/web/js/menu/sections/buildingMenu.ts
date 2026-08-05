@@ -10,18 +10,19 @@
  * Dialogs extracted to ../dialogs/buildingDialog.ts.
  */
 
-import { MenuTab } from "../headMenu.ts";
-import { MessageHandler } from "../../../../../../IsoGame/etc/handlers/messageHandler.ts";
+import { MenuTab } from "@iso-web/js/menu/headMenu.ts";
+import { MessageHandler } from "@iso-game/etc/handlers/messageHandler.ts";
 
+import { openJsonDialog } from "../dialogs/building/buildingDialogConfig.ts";
+
+import { openAssetDialog } from "../dialogs/building/buildingDialog3.ts";
 import {
   getGrowSizeValue,
   getSelectedBuildingId,
   getSelectedBuildingName,
   initBuildingDialog,
-  openAssetDialog,
-  openBuildingDialog,
-  openJsonDialog,
-} from "../dialogs/buildingDialog.ts";
+} from "@iso-web/js/menu/dialogs/building/states.ts";
+import { openBuildingDialog } from "@iso-web/js/menu/dialogs/building/buildingDialogSelect.ts";
 
 // ============================================================================
 // MODULE STATE
@@ -169,9 +170,15 @@ export const buildingMenuTab = (
       callback_select: () => {
         const currentId = getSelectedBuildingId();
         if (currentId) {
-          gameWorker.postMessage({ action: "setBuildingConfig", configId: currentId });
+          gameWorker.postMessage({
+            action: "setBuildingConfig",
+            configId: currentId,
+          });
         }
-        gameWorker.postMessage({ action: "setActiveTool", toolId: "place_building" });
+        gameWorker.postMessage({
+          action: "setActiveTool",
+          toolId: "place_building",
+        });
       },
       params: [
         { id: "place_card", type: "div" as const, mount: mountPlaceCard },
@@ -183,7 +190,10 @@ export const buildingMenuTab = (
           step: 5,
           default: getGrowSizeValue(),
           callback_change: (value: number | string) => {
-            gameWorker.postMessage({ action: "setBuildingParams", growLoop: Number(value) });
+            gameWorker.postMessage({
+              action: "setBuildingParams",
+              growLoop: Number(value),
+            });
           },
         },
       ],

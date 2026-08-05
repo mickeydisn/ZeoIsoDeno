@@ -62,13 +62,18 @@ function mountAssetListCard(container: HTMLElement): void {
 
   const label = container.querySelector("#assetImageListSelect");
   label?.addEventListener("click", () => {
-    openAssetDialog(() => {
+    openAssetDialog((imageName) => {
+      // Update the selected asset ID and reset direction
+      if (imageName) {
+        assetImageSelectedID = imageName;
+        assetDirectionSelected = "_NE";
+      }
       // Re-render after selection
+      renderAssetImageList();
       if (assetImagePreviewEl) {
         gameWorker.postMessage({ action: "setActiveTool", toolId: "place_asset" });
       }
     });
-    // Update label after selection — the dialog close callback handles it
   });
 
   assetImageListEl = container;
@@ -120,6 +125,7 @@ export function handleAssetGroups(
 
   if (groups.length > 0) {
     assetImageSelectedID = groups[0].images[0] || null;
+    assetDirectionSelected = "_NE";
   }
 
   // Update the label if it exists

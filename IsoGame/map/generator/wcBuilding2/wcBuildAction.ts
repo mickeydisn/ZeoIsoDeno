@@ -9,6 +9,7 @@ import { WcBuildFactoryGenarator } from "./wcBuildFactory.ts";
 import { WcBuildConf_RLabA } from "./conf/buildConf_RLabA.ts";
 import { WcBuildConf_GraveA } from "./conf/buildConf_GraveA.ts";
 import { WcBuildConf_LabPipeA } from "./conf/buildConf_LabPipeA.ts";
+import { getBuildingConfigEntry } from "@iso-game/tools/building/buildingConfigRegistry.ts";
 
 /* -----------------*/
 
@@ -83,13 +84,16 @@ export class WcBuildActions {
     this.index = {
       // doFunction: this.doFunction.bind(this),
       "createBuilding": (conf: TypeWcBuildsActionConfig_createBuilding) => {
+        const entry = getBuildingConfigEntry(conf.buildingType);
+        if (!entry) return;
+
         const typeBuildingConf: typeof WcAbstractBuildConf =
           indexBuildingConfigClass[conf.buildingType];
 
         console.log(Object.keys(indexBuildingConfigClass));
         console.log("", conf.buildingType, typeBuildingConf);
 
-        const buildingConf = new typeBuildingConf({
+        const buildingConf = entry.createConfig({
           growLoopCount: conf.growLoopCount ? conf.growLoopCount : 50,
           endLoopMax: conf.endLoopMax ? conf.endLoopMax : 200,
         });

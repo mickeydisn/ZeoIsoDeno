@@ -40,7 +40,7 @@ export function setAssetGroups(
 // INTERNAL: group list renderer
 // ============================================================================
 
-function renderGroupList(el: HTMLElement, onImageSelect: () => void): void {
+function renderGroupList(el: HTMLElement, onImageSelect: (imageName: string) => void): void {
   el.innerHTML = `
     <ul>
       ${
@@ -59,7 +59,7 @@ function renderGroupList(el: HTMLElement, onImageSelect: () => void): void {
         (e.currentTarget as HTMLElement).getAttribute("data-group-name") || "";
       const group = assetGroups.find((g) => g.group === groupName);
       assetGroupSelected = group || null;
-      onImageSelect();
+      onImageSelect(assetGroupSelected?.images[0] || "");
     });
   });
 }
@@ -68,7 +68,7 @@ function renderGroupList(el: HTMLElement, onImageSelect: () => void): void {
 // INTERNAL: images list renderer
 // ============================================================================
 
-function renderImagesList(el: HTMLElement, onSelect: () => void): void {
+function renderImagesList(el: HTMLElement, onSelect: (imageName: string) => void): void {
   if (!assetGroupSelected) return;
 
   el.innerHTML = `
@@ -111,7 +111,7 @@ function renderImagesList(el: HTMLElement, onSelect: () => void): void {
         action: "setActiveAsset",
         assetId: imageName + "_NE",
       });
-      onSelect();
+      onSelect(imageName);
     });
   });
 }
@@ -121,7 +121,7 @@ function renderImagesList(el: HTMLElement, onSelect: () => void): void {
 // ============================================================================
 
 export function openAssetDialog(
-  onSelect: () => void,
+  onSelect: (imageName: string) => void,
 ): void {
   const dialogMgr = DialogManager.getInstance();
   dialogMgr.open();
@@ -135,22 +135,22 @@ export function openAssetDialog(
   const elGroup = dialogMgr.getElement()?.querySelector(
     "#dialog-tool-asset-group-list",
   ) as HTMLElement;
-  renderGroupList(elGroup, () => {
+  renderGroupList(elGroup, (imageName) => {
     const elImages = dialogMgr.getElement()?.querySelector(
       "#dialog-tool-asset-image-list",
     ) as HTMLElement;
-    renderImagesList(elImages, () => {
+    renderImagesList(elImages, (selectedImageName) => {
       dialogMgr.close();
-      onSelect();
+      onSelect(selectedImageName);
     });
   });
 
   const elImages = dialogMgr.getElement()?.querySelector(
     "#dialog-tool-asset-image-list",
   ) as HTMLElement;
-  renderImagesList(elImages, () => {
+  renderImagesList(elImages, (selectedImageName) => {
     dialogMgr.close();
-    onSelect();
+    onSelect(selectedImageName);
   });
 }
 

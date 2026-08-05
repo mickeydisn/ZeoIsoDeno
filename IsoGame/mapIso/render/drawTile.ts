@@ -121,6 +121,26 @@ export const drawTile = (
       "rgba(255, 0, 0, 0.2)",
     );
   }
+  // ----------------------
+  // Block
+  if (_ctx.conf.showIsBuilding && metaTile.wcBuild) {
+    drawSurfaceFlat(
+      _ctx,
+      xx,
+      yy,
+      currentlvl + .2 * LVL_DISPLAY_SCALE,
+      "rgba(255, 0, 0, 0.5)",
+    );
+  }
+  if (_ctx.conf.showIsBuilding && metaTile.cityNode) {
+    drawSurfaceFlat(
+      _ctx,
+      xx,
+      yy,
+      currentlvl + .5 * LVL_DISPLAY_SCALE,
+      "rgba(0, 0, 255, 0.5)",
+    );
+  }
 
   // ----------------------
   // ITEMS

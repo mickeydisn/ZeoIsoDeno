@@ -3,10 +3,10 @@
  * Flow: Memory -> WebPersistence (IndexedDB) -> RemotePersistence (SQLite)
  */
 
-import { mapWebPersistence } from "../map/mapWebPersistence.ts";
-import { mapServerPersistence } from "../map/mapServerPersistence.ts";
-import { potionServerPersistence } from "../user/potionServerPersistence.ts";
-import { Chunk } from "../../object/chunk.ts";
+import { mapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
+import { mapServerPersistence } from "@iso-game/map/persistence/map/mapServerPersistence.ts";
+import { potionServerPersistence } from "@iso-game/map/persistence/user/potionServerPersistence.ts";
+import { Chunk } from "@iso-game/map/object/chunk.ts";
 import type { Potion } from "../../../handlers/game/states/gameState.ts";
 
 export class MapSyncManager {
