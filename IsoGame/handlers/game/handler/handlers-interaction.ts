@@ -2,6 +2,7 @@ import { TypeKeysActionUpdate } from "@iso-web/js/main/keyboad.ts";
 import { toolRegistry } from "@iso-game/tools/toolRegistry.ts";
 
 import { City } from "@iso-game/map/generator/city/city.ts";
+import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
 import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
 import {
   gameAction,
@@ -56,6 +57,23 @@ const mouseMove: TGameHandlerAction<EventMouseScreen> = gameAction<
     data.x as number,
     data.y as number,
   );
+
+  // Compute world coordinates and send tile info back to screen
+  const drawCtx = _ctx.gameloop.canvasMapDrawer?._drawCtx;
+  if (!drawCtx?.tilesMatrix) return;
+
+  const x = gobalGameState.playerUIState.mouseWorldX +
+    gobalGameState.playerState.x -
+    drawCtx.tilesMatrix.size / 2;
+  const y = gobalGameState.playerUIState.mouseWorldY +
+    gobalGameState.playerState.y -
+    drawCtx.tilesMatrix.size / 2;
+
+  const tile = FactoryMap.getInstance().getTileNoGen(x, y);
+  _ctx.handler.send({
+    action: "tileInfo",
+    tile: tile.toJsonInfo(),
+  });
 });
 
 // -------------------------------------

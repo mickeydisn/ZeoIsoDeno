@@ -73,10 +73,47 @@ const config_tag: MenuTab[] = [
         type: "div",
         mount: (container) => {
           container.innerHTML = `
-              <div id="infoCell">  
-                <div class="inspect-empty">Hover over the map to see cell info...</div>
-              </div>
-            `;
+            <div id="infoCell">  
+              <div class="inspect-empty">Hover over the map to see cell info...</div>
+            </div>
+            <style>
+              #infoCell {
+                display: flex;
+                font-family: monospace;
+                font-size: 0.85rem;
+                color: #fff;
+                min-width: 220px;
+              }
+              #infoCell .inspect-empty {
+                opacity: 0.5;
+                font-size: 0.8rem;
+              }
+              #infoCell .inspect-info {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+              }
+              #infoCell .inspect-row {
+                display: flex;
+                gap: 6px;
+                align-items: baseline;
+              }
+              #infoCell .inspect-label {
+                opacity: 0.6;
+                min-width: 60px;
+              }
+              #infoCell .inspect-value {
+                font-weight: bold;
+              }
+              #infoCell .inspect-section {
+                margin-top: 4px;
+                padding-top: 4px;
+                border-top: 1px solid rgba(255,255,255,0.15);
+                opacity: 0.8;
+                font-weight: bold;
+              }
+            </style>
+          `;
         },
       },
     ],

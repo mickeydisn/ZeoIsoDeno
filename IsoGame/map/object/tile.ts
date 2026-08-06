@@ -8,6 +8,13 @@ import { RecordRawItem } from "../factory/factoryTileGenerator.ts";
 import { RawTile } from "./tileRaw.ts";
 import { AXE_DIRECTION, AXE_DIRECTION2 } from "./const.ts";
 
+export type TileEntityInfo = {
+  name: string;
+  assetkey: string;
+  direction: string;
+  lvl: number;
+};
+
 export type TileInfo = {
   x: number;
   y: number;
@@ -16,6 +23,14 @@ export type TileInfo = {
   isBlock: boolean;
   isFrise: boolean;
   wcBuildTile: WcBuildTileInfo | null;
+  items: RecordRawItem[];
+  genItems: RecordRawItem[];
+  entities: TileEntityInfo[];
+  biome: string;
+  fHydro: number;
+  fTemp: number;
+  peakType: string;
+  peakValue: number;
   // cityNode: this.cityNode?.toJson() ?? null,
   // items: this.items,
 };
@@ -61,8 +76,20 @@ export class Tile extends RawTile {
       isBlock: this.isBlock,
       isFrise: this.isFrise,
       wcBuildTile: this.wcBuild?.toJsonInfo() ?? null,
+      items: this.items,
+      genItems: this.genItems,
+      entities: this.entities.map((e) => ({
+        name: e.name,
+        assetkey: e.assetkey,
+        direction: e.direction,
+        lvl: e.lvl,
+      })),
+      biome: this.rawBiome.name,
+      fHydro: this.fHydro,
+      fTemp: this.fTemp,
+      peakType: this.peakType,
+      peakValue: this.peakValue,
       // cityNode: this.cityNode?.toJson() ?? null,
-      // items: this.items,
     };
   }
   // ---

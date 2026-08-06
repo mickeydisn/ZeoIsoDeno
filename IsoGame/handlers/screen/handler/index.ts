@@ -1,6 +1,7 @@
 import {
   FPS,
   infoCardPositions,
+  tileInfo,
 } from "@iso-game/handlers/screen/handler/handler-tiles.ts";
 import {
   assetGroups,
@@ -20,6 +21,7 @@ export const initScreenHandler = [
   assetGroups,
   assetPreview,
   infoCardPositions,
+  tileInfo,
   toolExecuted,
   potionDBSynced,
 ] as const;

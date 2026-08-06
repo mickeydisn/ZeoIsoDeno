@@ -2,6 +2,7 @@ import { World } from "@iso-game/word.ts";
 import { CanvasMapDrawers } from "@iso-game/mapIso/canvasMapDrawer.ts";
 import { AssetLoaderOpti } from "@iso-game/mapIso/asset/assetLoaderOpti.ts";
 import { gobalGameState } from "@iso-game/handlers/game/states/gameState.ts";
+import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
 
 import {
   GameMessageHandler,
@@ -93,9 +94,32 @@ export class GameWorker {
         (gobalGameState.playerState.yf - gobalGameState.playerState.y) /
           gobalGameState.isoConf.mapGridMod,
       );
+
+      // Periodically send tile info for the hovered cell (every ~16 ticks)
+      if (this.framId % 16 == 0) {
+        this.sendHoveredTileInfo();
+      }
     }
     requestAnimationFrame(this.updateFram.bind(this));
     // setTimeout(this.updateFram.bind(this), 1);
+  }
+
+  private sendHoveredTileInfo() {
+    const drawCtx = this.canvasMapDrawer?._drawCtx;
+    if (!drawCtx?.tilesMatrix) return;
+
+    const x = gobalGameState.playerUIState.mouseWorldX +
+      gobalGameState.playerState.x -
+      drawCtx.tilesMatrix.size / 2;
+    const y = gobalGameState.playerUIState.mouseWorldY +
+      gobalGameState.playerState.y -
+      drawCtx.tilesMatrix.size / 2;
+
+    const tile = FactoryMap.getInstance().getTileNoGen(x, y);
+    this.gameHandler.send({
+      action: "tileInfo",
+      tile: tile.toJsonInfo(),
+    });
   }
 }
 
