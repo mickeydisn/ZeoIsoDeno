@@ -27,6 +27,7 @@ export const BlockLayerTool = defineTool<"block_layer", ToolConfigBrush>(
       }));
     }
   },
+  true,
 );
 export const UnBlockLayerTool = defineTool<"unblock_layer", ToolConfigBrush>(
   "unblock_layer",
@@ -50,6 +51,7 @@ export const UnBlockLayerTool = defineTool<"unblock_layer", ToolConfigBrush>(
       }));
     }
   },
+  true,
 );
 
 export const FriseLayerTool = defineTool<"frise_layer", ToolConfigBrush>(
@@ -74,6 +76,7 @@ export const FriseLayerTool = defineTool<"frise_layer", ToolConfigBrush>(
       }));
     }
   },
+  true,
 );
 
 export const UnFriseLayerTool = defineTool<"unfrise_layer", ToolConfigBrush>(
@@ -98,6 +101,7 @@ export const UnFriseLayerTool = defineTool<"unfrise_layer", ToolConfigBrush>(
       }));
     }
   },
+  true,
 );
 export const layerTools = [
   BlockLayerTool,

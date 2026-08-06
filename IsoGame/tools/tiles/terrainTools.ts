@@ -28,6 +28,7 @@ export const raiseTerrainTool = defineTool<"raise_terrain", ToolConfigBrush>(
       }));
     }
   },
+  true,
 );
 
 export const lowerTerrainTool = defineTool<"lower_terrain", ToolConfigBrush>(
@@ -52,6 +53,7 @@ export const lowerTerrainTool = defineTool<"lower_terrain", ToolConfigBrush>(
       }));
     }
   },
+  true,
 );
 
 export const flattenTool = defineTool<"flatten", ToolConfigBrush>(
@@ -67,21 +69,7 @@ export const flattenTool = defineTool<"flatten", ToolConfigBrush>(
       size: bsize,
     }));
   },
-);
-
-export const smoothTool = defineTool<"smooth", ToolConfigBrush>(
-  "smooth",
-  "Smooth",
-  "〰️",
-  "terrain",
-  (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    const bsize = _ctx.toolState.tileStates.getBrushSize();
-    tilesActions.doAction(cmd.lvlAvgSquare({
-      x: conf.x,
-      y: conf.y,
-      size: bsize,
-    }));
-  },
+  true,
 );
 
 export const byStepTool = defineTool<"lvlByStep", ToolConfigBrush>(
@@ -97,6 +85,23 @@ export const byStepTool = defineTool<"lvlByStep", ToolConfigBrush>(
       size: bsize,
     }));
   },
+  true,
+);
+
+export const smoothTool = defineTool<"smooth", ToolConfigBrush>(
+  "smooth",
+  "Smooth",
+  "〰️",
+  "terrain",
+  (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
+    const bsize = _ctx.toolState.tileStates.getBrushSize();
+    tilesActions.doAction(cmd.lvlAvgSquare({
+      x: conf.x,
+      y: conf.y,
+      size: bsize,
+    }));
+  },
+  true,
 );
 
 // Plateau tool uses two-click interaction
@@ -138,6 +143,7 @@ export const plateauTool = defineTool<"plateau", ToolConfigBrush>(
       _plateauStartPos = null;
     }
   },
+  true,
 );
 
 export function resetPlateauState() {

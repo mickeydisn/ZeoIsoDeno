@@ -41,6 +41,7 @@ export type ToolAction<K extends string, C extends BaseToolConfig> = {
   name: string;
   icon: string;
   category: ToolCategory;
+  usesBrushSize?: boolean;
   execute(conf: C, ctx: TGameHandlerContext): void;
 };
 
@@ -60,12 +61,14 @@ export function defineTool<K extends string, C extends BaseToolConfig>(
   icon: string,
   category: ToolCategory,
   execute: (conf: C, ctx: TGameHandlerContext) => void,
+  usesBrushSize: boolean = false,
 ): ToolAction<K, C> {
   return {
     key,
     name,
     icon,
     category,
+    usesBrushSize,
     execute,
   };
 }

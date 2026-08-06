@@ -65,6 +65,10 @@ export class ToolStateTile {
     this.brushSize = size;
   }
 
+  resetBrushSize(): void {
+    this.brushSize = 1;
+  }
+
   getBrushSize(): number {
     return this.brushSize;
   }

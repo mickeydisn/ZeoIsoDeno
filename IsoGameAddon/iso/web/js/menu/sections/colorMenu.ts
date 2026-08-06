@@ -9,6 +9,7 @@ export const colorMenuTab = (gameWorker: Worker) => {
     sub: [
       { 
         id: "paint", icon: "🫟" ,
+        usesBrushSize: true,
         params: [
           { id: "colorPicker", type: "color", default: "#ff0000" , 
             callback_change: (value) => {
@@ -27,6 +28,7 @@ export const colorMenuTab = (gameWorker: Worker) => {
       },
       { 
         id: "paintClear", icon: "🪣" ,
+        usesBrushSize: true,
         params: [],
         callback_select: () => {
           gameWorker.postMessage({action: "setActiveTool", toolId: "clear_color"});
@@ -34,6 +36,7 @@ export const colorMenuTab = (gameWorker: Worker) => {
       },
       { 
         id: "ColorSmooth", icon: "🌀" ,
+        usesBrushSize: true,
         params: [],
         callback_select: () => {
           gameWorker.postMessage({action: "setActiveTool", toolId: "smooth_color"});
@@ -41,6 +44,7 @@ export const colorMenuTab = (gameWorker: Worker) => {
       },
       { 
         id: "ColorRandom", icon: "🎲" , 
+        usesBrushSize: true,
         params: [
           { id: "brushStrength", type: "range", min: 0, max: 1, step: 0.01, default: 0.5, callback_change: () => {} },
         ],

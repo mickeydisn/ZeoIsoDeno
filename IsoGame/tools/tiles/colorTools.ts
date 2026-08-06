@@ -28,6 +28,7 @@ export const paintColorTool = defineTool<"paint_color", ToolConfigBrush>(
       );
     }
   },
+  true,
 );
 
 export const clearColorTool = defineTool<"clear_color", ToolConfigBrush>(
@@ -45,6 +46,7 @@ export const clearColorTool = defineTool<"clear_color", ToolConfigBrush>(
       );
     }
   },
+  true,
 );
 
 export const smoothColorTool = defineTool<"smooth_color", ToolConfigBrush>(
@@ -64,6 +66,7 @@ export const smoothColorTool = defineTool<"smooth_color", ToolConfigBrush>(
       );
     }
   },
+  true,
 );
 
 export const randomShadeTool = defineTool<"random_shade", ToolConfigBrush>(
@@ -94,6 +97,7 @@ export const randomShadeTool = defineTool<"random_shade", ToolConfigBrush>(
       );
     }
   },
+  true,
 );
 
 export const colorPickerTool = defineTool<"color_picker", ToolConfigBrush>(

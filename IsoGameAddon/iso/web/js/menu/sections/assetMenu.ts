@@ -176,6 +176,7 @@ export const assetMenuTab = (
       {
         id: "clean_asset",
         icon: "🧹",
+        usesBrushSize: true,
         params: [
           {
             id: "brushSize",

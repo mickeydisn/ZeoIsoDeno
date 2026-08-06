@@ -10,6 +10,7 @@ export const terrainMenuTab = (gameWorker: Worker) => {
       {
         id: "raise_terrain",
         icon: "⬆️",
+        usesBrushSize: true,
         callback_select: () => {
           gameWorker.postMessage({
             action: "setActiveTool",
@@ -20,6 +21,7 @@ export const terrainMenuTab = (gameWorker: Worker) => {
       {
         id: "lower_terrain",
         icon: "⬇️",
+        usesBrushSize: true,
         callback_select: () => {
           gameWorker.postMessage({
             action: "setActiveTool",
@@ -31,6 +33,7 @@ export const terrainMenuTab = (gameWorker: Worker) => {
       {
         id: "byStep",
         icon: "📶",
+        usesBrushSize: true,
         callback_select: () => {
           gameWorker.postMessage({
             action: "setActiveTool",
@@ -41,6 +44,7 @@ export const terrainMenuTab = (gameWorker: Worker) => {
       {
         id: "flatten",
         icon: "⏹️",
+        usesBrushSize: true,
         callback_select: () => {
           gameWorker.postMessage({
             action: "setActiveTool",
@@ -51,6 +55,7 @@ export const terrainMenuTab = (gameWorker: Worker) => {
       {
         id: "smooth",
         icon: "↔️",
+        usesBrushSize: true,
         callback_select: () => {
           gameWorker.postMessage({ action: "setActiveTool", toolId: "smooth" });
         },
@@ -58,6 +63,7 @@ export const terrainMenuTab = (gameWorker: Worker) => {
       {
         id: "plateau",
         icon: "↕️",
+        usesBrushSize: true,
         callback_select: () => {
           gameWorker.postMessage({
             action: "setActiveTool",
@@ -68,6 +74,7 @@ export const terrainMenuTab = (gameWorker: Worker) => {
       {
         id: "frise_layer",
         icon: "❄️",
+        usesBrushSize: true,
         callback_select: () => {
           gameWorker.postMessage({
             action: "setActiveTool",
@@ -78,6 +85,7 @@ export const terrainMenuTab = (gameWorker: Worker) => {
       {
         id: "unfrise_layer",
         icon: "☀️",
+        usesBrushSize: true,
         callback_select: () => {
           gameWorker.postMessage({
             action: "setActiveTool",
@@ -89,6 +97,7 @@ export const terrainMenuTab = (gameWorker: Worker) => {
       {
         id: "block_layer",
         icon: "❌",
+        usesBrushSize: true,
         callback_select: () => {
           gameWorker.postMessage({
             action: "setActiveTool",
@@ -99,6 +108,7 @@ export const terrainMenuTab = (gameWorker: Worker) => {
       {
         id: "unblock_layer",
         icon: "❎",
+        usesBrushSize: true,
         callback_select: () => {
           gameWorker.postMessage({
             action: "setActiveTool",

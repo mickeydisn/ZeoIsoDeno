@@ -74,6 +74,11 @@ export const setActiveTool: TGameHandlerAction<EventSetActiveTool> = gameAction<
   if (data.potionId !== undefined) {
     _ctx.toolState.potionStates.setActivePotionId(data.toolId);
   }
+  // Reset brush size to 1 when the selected tool doesn't use it
+  const activeTool = _ctx.toolState.getActive();
+  if (activeTool && !activeTool.usesBrushSize) {
+    _ctx.toolState.tileStates.resetBrushSize();
+  }
 });
 
 // -------------------------------------

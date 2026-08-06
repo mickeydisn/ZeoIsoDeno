@@ -58,6 +58,7 @@ export const clearItemsTool = defineTool<"clear_items", ToolConfigBrush>(
       size: bsize,
     }));
   },
+  true,
 );
 
 export const assetTools = [

@@ -22,6 +22,7 @@ export interface SubTool {
   id: string;
   icon: string;
   display?: DisplayState;
+  usesBrushSize?: boolean;
   callback_select?: () => void;
   params?: ParamConfig[];
 }
@@ -688,6 +689,24 @@ export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
 
     const section = document.getElementById(`section-${tab.id}`)!;
     const activeSub = tab.sub?.[activeSubIdx] ?? null;
+
+    // If the selected tool doesn't use brush size, reset the brush size slider to 1
+    if (activeSub && !activeSub.usesBrushSize) {
+      const brushInput = section.querySelector<HTMLInputElement>(
+        '[data-param-id="brushSize"] input',
+      );
+      if (brushInput) {
+        brushInput.value = "1";
+        const readout = section.querySelector<HTMLElement>(
+          '[data-param-id="brushSize"] .hm-param-value',
+        );
+        if (readout) readout.textContent = "1";
+        gameWorker.postMessage({
+          action: "setBrushSize",
+          size: 1,
+        });
+      }
+    }
 
     activeSub?.callback_select?.();
     fireVisibleParams(section, tab, activeSub?.id ?? null);
