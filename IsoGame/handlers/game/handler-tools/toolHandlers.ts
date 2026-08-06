@@ -18,6 +18,17 @@ import {
   syncInventory,
 } from "@iso-game/handlers/game/handler-tools/toolHandlers-potion.ts";
 import { setIsoConfigLayer } from "@iso-game/handlers/game/handler/handlers-view.ts";
+import {
+  createItemsBoxHandler,
+  selectItemsBox,
+  placeItemsBox,
+  getItemsBoxAtTile,
+  updateItemsBox,
+  removeItemsBoxFromTile,
+  setSelectingTile,
+  itemsBoxOverlayClick,
+  clearItemsBoxAtTile,
+} from "@iso-game/handlers/game/handler-tools/toolHandlers-itemsBox.ts";
 
 export const toolHandlers = [
   // action handlers
@@ -35,6 +46,16 @@ export const toolHandlers = [
   syncInventory,
   savePotion,
   deletePotion,
+  // itemsBox handlers
+  createItemsBoxHandler,
+  selectItemsBox,
+  placeItemsBox,
+  getItemsBoxAtTile,
+  updateItemsBox,
+  removeItemsBoxFromTile,
+  setSelectingTile,
+  itemsBoxOverlayClick,
+  clearItemsBoxAtTile,
   // view handlers
   setIsoConfigLayer,
 ] as const;

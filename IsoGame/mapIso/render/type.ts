@@ -33,6 +33,10 @@ export type DrawContext = {
     x: number;
     y: number;
     distance: number;
+    title?: string;
+    itemsBoxId?: string;
+    tileX?: number;
+    tileY?: number;
   }[];
 
   toolState: ToolState; // Placeholder for the actual tool state type
@@ -63,7 +67,7 @@ export const DEFAULT_ISO_CONFIG: IsoConfig = {
   mapGridSize: 40,
   mapGridTileScale: 1.4,
   mapGridMod: 1,
-  showTileBox: false,
+  showTileBox: true,
   showIsFrise: true,
   showIsBlock: true,
   showIsBuilding: true,

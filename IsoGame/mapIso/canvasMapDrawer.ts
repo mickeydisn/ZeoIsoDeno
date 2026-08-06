@@ -21,7 +21,10 @@ import {
 import { drawTile } from "@iso-game/mapIso/render/drawTile.ts";
 import { drawPlayer } from "@iso-game/mapIso/render/drawPlayer.ts";
 import { _drawTileItem } from "@iso-game/mapIso/render/utils/drawTileUtils.ts";
-import { drawHoverOverlay } from "@iso-game/mapIso/render/drawHoverOverlay.ts";
+import {
+  drawHoverOverlay,
+  drawHoverOverlayCurrent,
+} from "@iso-game/mapIso/render/drawHoverOverlay.ts";
 import { msgToScreen } from "@iso-game/handlers/handlers.ts";
 import { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
 import {
@@ -175,5 +178,6 @@ export class CanvasMapDrawers {
     // this.drawHoverOverlay();
     // drawGridOverlay(this._drawCtx);
     drawHoverOverlay(this._drawCtx);
+    drawHoverOverlayCurrent(this._drawCtx);
   }
 }

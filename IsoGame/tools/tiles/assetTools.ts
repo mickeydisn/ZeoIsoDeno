@@ -5,6 +5,8 @@ import { toolRegistry } from "@iso-game/tools/toolRegistry.ts";
 
 import { cmd } from "@iso-game/map/action/builder/cmd.ts";
 import { TilesActions } from "@iso-game/map/action/tilesActions.ts";
+import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
+import { mapSyncManager } from "@iso-game/map/persistence/db/mapSyncManager.ts";
 
 const tilesActions = TilesActions.getInstance();
 
@@ -61,8 +63,30 @@ export const clearItemsTool = defineTool<"clear_items", ToolConfigBrush>(
   true,
 );
 
+export const placeItemsBoxTool = defineTool<"place_itemsbox", ToolConfigBrush>(
+  "place_itemsbox",
+  "Place ItemsBox",
+  "📦",
+  "asset",
+  (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
+    const box = _ctx.toolState.itemsBoxStates.getSelectedItemsBox();
+    if (!box) {
+      console.log("No ItemsBox selected!");
+      return;
+    }
+    const tile = FactoryMap.getInstance().getTile(conf.x, conf.y);
+    tile.itemsBox = box;
+    const chunk = tile.getChuck;
+    if (chunk) {
+      mapSyncManager.markChunkDirty(chunk);
+    }
+    console.log(`Placed ItemsBox "${box.title}" at (${conf.x}, ${conf.y})`);
+  },
+);
+
 export const assetTools = [
   assetPickerTool,
   placeAssetTool,
   clearItemsTool,
+  placeItemsBoxTool,
 ];

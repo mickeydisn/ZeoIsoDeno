@@ -63,6 +63,7 @@ export function defineTool<K extends string, C extends BaseToolConfig>(
   execute: (conf: C, ctx: TGameHandlerContext) => void,
   usesBrushSize: boolean = false,
 ): ToolAction<K, C> {
+  typeof key;
   return {
     key,
     name,

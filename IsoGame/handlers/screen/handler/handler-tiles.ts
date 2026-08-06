@@ -31,12 +31,17 @@ export interface EventInfoCardPositions
     x: number;
     y: number;
     distance: number;
+    title?: string;
+    itemsBoxId?: string;
+    tileX?: number;
+    tileY?: number;
   }[];
 }
 export const infoCardPositions: TScreenHandlerAction<EventInfoCardPositions> =
   screenAction<EventInfoCardPositions>(
     "infoCardPositions",
     (data: EventInfoCardPositions, _ctx: TScreenHandlerContext) => {
+      InfoCardManager.getInstance().setWorker(_ctx.worker);
       InfoCardManager.getInstance().updateAllPos(data.cards);
       // console.warn("==> infoCardPosition", data);
     },
@@ -93,6 +98,16 @@ export const tileInfo: TScreenHandlerAction<EventTileInfo> = screenAction<
         ).join("")
       : "";
 
+    // ItemsBox on the tile
+    const itemsBoxInfo = tile.itemsBox
+      ? `<div class="inspect-section">ItemsBox:</div>` +
+        `<div class="inspect-row"><span class="inspect-label">Title:</span> <span class="inspect-value">${tile.itemsBox.title}</span></div>` +
+        `<div class="inspect-row"><span class="inspect-label">Type:</span> <span class="inspect-value">${tile.itemsBox.type}</span></div>` +
+        (tile.itemsBox.content?.text
+          ? `<div class="inspect-row" style="flex-wrap:wrap;"><span class="inspect-label">Text:</span> <span class="inspect-value">${tile.itemsBox.content.text}</span></div>`
+          : "")
+      : "";
+
     infoCell.innerHTML = `
       <div class="inspect-info">
         <div class="inspect-row"><span class="inspect-label">Position:</span> <span class="inspect-value">(${tile.x}, ${tile.y})</span></div>
@@ -130,6 +145,9 @@ export const tileInfo: TScreenHandlerAction<EventTileInfo> = screenAction<
     </div>
     <div class="inspect-info">
         ${entitiesInfo}
+      </div>
+    <div class="inspect-info">
+        ${itemsBoxInfo}
       </div>
     `;
   },

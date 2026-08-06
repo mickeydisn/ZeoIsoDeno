@@ -122,7 +122,7 @@ const initCanvasMap: TGameHandlerAction<EventInitCanvasMap> = gameAction<
     mapGridSize: data.mapConf.mapGridSize ?? 40,
     mapGridTileScale: data.mapConf.mapGridTileScale ?? 1.2,
     mapGridMod: data.mapConf.mapGridMod ?? 1,
-    showTileBox: data.mapConf.showTileBox ?? false,
+    showTileBox: data.mapConf.showTileBox ?? true,
     showIsFrise: data.mapConf.showIsFrise ?? true,
     showIsBlock: data.mapConf.showIsBlock ?? true,
     showIsBuilding: data.mapConf.showIsBuilding ?? true,

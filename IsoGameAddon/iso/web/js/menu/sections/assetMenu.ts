@@ -1,11 +1,12 @@
 /**
  * Asset Menu Tab definition.
  *
- * Two sub-tools:
+ * Sub-tools:
  *   - Clean Asset  (brush size + tool activation)
  *   - Add Asset    (asset selection + preview with mount cards)
+ *   - ItemsBox     (create/edit/pick/place items boxes on tiles)
  *
- * Dialog extracted to ../dialogs/assetDialog.ts.
+ * Dialogs extracted to ../dialogs/.
  */
 
 import { MessageHandler } from "../../../../../../IsoGame/etc/handlers/messageHandler.ts";
@@ -13,9 +14,14 @@ import { MenuTab } from "../headMenu.ts";
 
 import {
   initAssetDialog,
-  setAssetGroups,
   openAssetDialog,
+  setAssetGroups,
 } from "../dialogs/assetDialog.ts";
+import {
+  initItemsBoxDialog,
+  openItemsBoxDialog,
+} from "../dialogs/itemsBoxDialog.ts";
+import type { ItemsBox } from "../../../../../../IsoGame/map/object/itemsBox.ts";
 
 // ============================================================================
 // MODULE STATE
@@ -25,6 +31,9 @@ let gameWorker: Worker;
 let assetImageSelectedID: string | null = null;
 let assetDirectionSelected: string = "_NE";
 let assetImagePreviewEl: HTMLElement | null = null;
+let itemsBoxSelected: ItemsBox | null = null;
+let itemsBoxSelectingFromMap: boolean = true; // default to pick mode
+let itemsBoxCardEl: HTMLElement | null = null;
 
 // ============================================================================
 // CSS (exported for headMenu)
@@ -47,7 +56,7 @@ export const assetCssClass = /*css*/ `
 `;
 
 // ============================================================================
-// CARD MOUNT FUNCTIONS
+// ASSET CARD MOUNT FUNCTIONS
 // ============================================================================
 
 function mountAssetListCard(container: HTMLElement): void {
@@ -55,7 +64,7 @@ function mountAssetListCard(container: HTMLElement): void {
     <div style="display:flex;flex-direction:column;gap:8px;padding:8px;color:#fff;font-family:monospace;">
       <strong style="font-size:1rem;">Select Asset</strong>
       <label id="assetImageListSelect" style="padding:6px 10px;background:#333;border-radius:4px;cursor:pointer;font-size:0.9rem;">
-        ${assetImageSelectedID || 'Click to select...'}
+        ${assetImageSelectedID || "Click to select..."}
       </label>
     </div>
   `;
@@ -63,15 +72,16 @@ function mountAssetListCard(container: HTMLElement): void {
   const label = container.querySelector("#assetImageListSelect");
   label?.addEventListener("click", () => {
     openAssetDialog((imageName) => {
-      // Update the selected asset ID and reset direction
       if (imageName) {
         assetImageSelectedID = imageName;
         assetDirectionSelected = "_NE";
       }
-      // Re-render after selection
       renderAssetImageList();
       if (assetImagePreviewEl) {
-        gameWorker.postMessage({ action: "setActiveTool", toolId: "place_asset" });
+        gameWorker.postMessage({
+          action: "setActiveTool",
+          toolId: "place_asset",
+        });
       }
     });
   });
@@ -88,7 +98,6 @@ function mountAssetPreviewCard(container: HTMLElement): void {
   `;
   assetImagePreviewEl = container.querySelector("#selectedAssetPreview");
 
-  // Rotation on click
   assetImagePreviewEl?.addEventListener("click", () => {
     const directions = ["_NE", "_SE", "_SW", "_NW"];
     const idx = directions.indexOf(assetDirectionSelected);
@@ -107,6 +116,87 @@ function mountAssetPreviewCard(container: HTMLElement): void {
 let assetImageListEl: HTMLElement | null = null;
 
 // ============================================================================
+// ITEMSBOX CARD MOUNT
+// ============================================================================
+
+function mountItemsBoxCard(container: HTMLElement): void {
+  itemsBoxCardEl = container;
+  renderItemsBoxCard();
+}
+
+function renderItemsBoxCard(): void {
+  if (!itemsBoxCardEl) return;
+
+  const modeLabel = itemsBoxSelectingFromMap ? "🔴 Pick Mode" : "🟢 Place Mode";
+
+  itemsBoxCardEl.innerHTML = `
+    <div style="display:flex;flex-direction:row;gap:8px;padding:8px;color:#fff;font-family:monospace;min-width:240px;">
+      <strong style="font-size:1rem;">📦 ItemsBox</strong>
+      <div id="itemsbox-selected" style="padding:6px 10px;background:#333;border-radius:4px;font-size:0.9rem;display:flex;justify-content:center;font-weight:bold;">
+        ${itemsBoxSelected?.title || "No box selected"}
+      </div>
+      <div style="display:flex;flex-direction:row;gap:4px;justify-content:center;">
+        <span id="itemsbox-mode" style="padding:4px 8px;border-radius:4px;font-size:0.8rem;background:${
+    itemsBoxSelectingFromMap ? "#a75" : "#65a"
+  };">${modeLabel}</span>
+      </div>
+      <div style="display:flex;flex-direction:row;gap:4px;flex-wrap:wrap;">
+        <button id="itemsbox-create" style="flex:1;padding:6px 8px;border:none;border-radius:4px;background:#4a7;color:#fff;cursor:pointer;font-size:0.8rem;">➕ Create</button>
+        <button id="itemsbox-edit" style="flex:1;padding:6px 8px;border:none;border-radius:4px;background:#57a;color:#fff;cursor:pointer;font-size:0.8rem;">✏️ Edit</button>
+        <button id="itemsbox-clear" style="flex:1;padding:6px 8px;border:none;border-radius:4px;background:#c33;color:#fff;cursor:pointer;font-size:0.8rem;">🗑️ Clear</button>
+        <button id="itemsbox-toggle" style="flex:1;padding:6px 8px;border:none;border-radius:4px;background:${
+    itemsBoxSelectingFromMap ? "#a75" : "#65a"
+  };color:#fff;cursor:pointer;font-size:0.8rem;">${
+    itemsBoxSelectingFromMap ? "➡️ Switch to Place" : "🎯 Switch to Pick"
+  }</button>
+      </div>
+    </div>
+  `;
+
+  itemsBoxCardEl.querySelector("#itemsbox-create")?.addEventListener(
+    "click",
+    () => openItemsBoxDialog(),
+  );
+  itemsBoxCardEl.querySelector("#itemsbox-edit")?.addEventListener(
+    "click",
+    () => {
+      if (itemsBoxSelected) {
+        openItemsBoxDialog(itemsBoxSelected);
+      }
+    },
+  );
+  itemsBoxCardEl.querySelector("#itemsbox-toggle")?.addEventListener(
+    "click",
+    () => {
+      itemsBoxSelectingFromMap = !itemsBoxSelectingFromMap;
+      gameWorker.postMessage({
+        action: "setSelectingTile",
+        value: itemsBoxSelectingFromMap,
+      });
+      // When switching to place mode, also activate the place tool
+      if (!itemsBoxSelectingFromMap) {
+        gameWorker.postMessage({
+          action: "setActiveTool",
+          toolId: "place_itemsbox",
+        });
+      }
+      renderItemsBoxCard();
+    },
+  );
+  itemsBoxCardEl.querySelector("#itemsbox-clear")?.addEventListener(
+    "click",
+    () => {
+      // Send a clear itemsbox command (removes box from current/selected tile)
+      gameWorker.postMessage({
+        action: "clearItemsBoxAtTile",
+        x: 0,
+        y: 0,
+      });
+    },
+  );
+}
+
+// ============================================================================
 // EXTERNAL HANDLERS
 // ============================================================================
 
@@ -116,6 +206,7 @@ export function initAssetGroups(
 ): void {
   gameWorker = init_gameWorker;
   initAssetDialog(init_gameWorker, init_handlers);
+  initItemsBoxDialog(init_gameWorker);
 }
 
 export function handleAssetGroups(
@@ -128,11 +219,10 @@ export function handleAssetGroups(
     assetDirectionSelected = "_NE";
   }
 
-  // Update the label if it exists
   if (assetImageListEl) {
     const label = assetImageListEl.querySelector("#assetImageListSelect");
     if (label) {
-      label.textContent = assetImageSelectedID || 'Click to select...';
+      label.textContent = assetImageSelectedID || "Click to select...";
     }
   }
 }
@@ -150,13 +240,38 @@ export function handleAssetPreview(blobUrl: string): void {
 }
 
 export function renderAssetImageList(): void {
-  // Update the label if it exists
   if (assetImageListEl) {
     const label = assetImageListEl.querySelector("#assetImageListSelect");
     if (label) {
-      label.textContent = assetImageSelectedID || 'Click to select...';
+      label.textContent = assetImageSelectedID || "Click to select...";
     }
   }
+}
+
+// ============================================================================
+// ITEMSBOX EXTERNAL HANDLERS
+// ============================================================================
+
+export function handleItemsBoxCreated(box: ItemsBox): void {
+  itemsBoxSelected = box;
+  itemsBoxSelectingFromMap = false;
+  renderItemsBoxCard();
+}
+
+export function handleItemsBoxUpdated(box: ItemsBox): void {
+  itemsBoxSelected = box;
+  renderItemsBoxCard();
+}
+
+export function handleItemsBoxPicked(box: ItemsBox): void {
+  itemsBoxSelected = box;
+  itemsBoxSelectingFromMap = false;
+  renderItemsBoxCard();
+}
+
+export function handleItemsBoxOverlayOpen(box: ItemsBox): void {
+  itemsBoxSelected = box;
+  openItemsBoxDialog(box);
 }
 
 // ============================================================================
@@ -219,6 +334,23 @@ export const assetMenuTab = (
             id: "assetBox2",
             type: "div",
             mount: mountAssetPreviewCard,
+          },
+        ],
+      },
+      {
+        id: "itemsBox",
+        icon: "📦",
+        callback_select: () => {
+          gameWorker.postMessage({
+            action: "setActiveTool",
+            toolId: "place_itemsbox",
+          });
+        },
+        params: [
+          {
+            id: "itemsBoxCard",
+            type: "div",
+            mount: mountItemsBoxCard,
           },
         ],
       },

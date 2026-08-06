@@ -1,18 +1,23 @@
 import { AnyToolAction } from "@iso-game/tools/type.ts";
 import { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
+import { ItemsBox } from "../../../map/object/itemsBox.ts";
 
 export class ToolState {
+  tileSelectStates!: ToolStateSelectTile;
   tileStates!: ToolStateTile;
   assetStates!: ToolStateAsset;
   potionStates!: ToolStatePotion;
+  itemsBoxStates!: ToolStateItemsBox;
   buildingStates!: ToolStateBuilding;
 
   constructor(TOOL_ACTION_REGISTRY: AnyToolAction[]) {
     this.initRegistry(TOOL_ACTION_REGISTRY);
 
+    this.tileSelectStates = new ToolStateSelectTile();
     this.tileStates = new ToolStateTile();
     this.assetStates = new ToolStateAsset();
     this.potionStates = new ToolStatePotion();
+    this.itemsBoxStates = new ToolStateItemsBox();
     this.buildingStates = new ToolStateBuilding();
   }
 
@@ -49,11 +54,22 @@ export class ToolState {
     _ctx: TGameHandlerContext,
   ): Record<string, unknown> | void {
     console.log(
-      `Executing tool at (${x}, ${y}) `,
+      `------------------Executing tool at (${x}, ${y}) `,
     );
+    this.tileSelectStates.click(x, y);
     if (this.activeTool) {
       return this.activeTool.execute({ x: x, y: y }, _ctx);
     }
+  }
+}
+
+export class ToolStateSelectTile {
+  current = { x: 0, y: 0 };
+  last = { x: 0, y: 0 };
+
+  click(x: number, y: number) {
+    this.last = this.current;
+    this.current = { x: x, y: y };
   }
 }
 
@@ -103,6 +119,27 @@ export class ToolStatePotion {
 
   getActivePotionId(): string | null {
     return this.activePotionId;
+  }
+}
+
+export class ToolStateItemsBox {
+  private selectedItemsBox: ItemsBox | null = null;
+  private isSelectingTile: boolean = false;
+
+  setSelectedItemsBox(box: ItemsBox | null): void {
+    this.selectedItemsBox = box;
+  }
+
+  getSelectedItemsBox(): ItemsBox | null {
+    return this.selectedItemsBox;
+  }
+
+  setSelectingTile(val: boolean): void {
+    this.isSelectingTile = val;
+  }
+
+  isSelectingFromMap(): boolean {
+    return this.isSelectingTile;
   }
 }
 

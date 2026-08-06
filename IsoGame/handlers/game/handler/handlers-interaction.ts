@@ -103,6 +103,20 @@ const mouseClick: TGameHandlerAction<EventMouseClick> = gameAction<
 
   console.log("Mouse Click Worker x:", x, "y:", y);
 
+  // If in "pick from map" mode, select the ItemsBox from the clicked tile
+  if (_ctx.toolState.itemsBoxStates.isSelectingFromMap()) {
+    const tile = FactoryMap.getInstance().getTile(x, y);
+    if (tile.itemsBox) {
+      _ctx.toolState.itemsBoxStates.setSelectedItemsBox(tile.itemsBox);
+      _ctx.toolState.itemsBoxStates.setSelectingTile(false);
+      _ctx.handler.send({
+        action: "itemsBoxPicked",
+        box: tile.itemsBox,
+      });
+    }
+    return;
+  }
+
   const result = toolRegistry.executeAt(x, y, _ctx);
 
   // Forward result data for persistence (potion data, etc.)

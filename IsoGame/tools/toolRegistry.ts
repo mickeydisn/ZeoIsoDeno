@@ -54,6 +54,7 @@ export class ToolRegistry {
     console.log(
       `Executing tool at (${x}, ${y}) with brush size`,
     );
+    _ctx.toolState.tileSelectStates.click(x, y);
     if (this.activeTool) {
       return this.activeTool.execute(
         { x: x, y: y },

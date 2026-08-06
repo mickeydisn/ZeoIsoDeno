@@ -1,4 +1,5 @@
 import { CityEntity } from "../../entity/cityEntity.ts";
+import { ItemsBox } from "./itemsBox.ts";
 import {
   WcBuildTile,
   WcBuildTileInfo,
@@ -31,6 +32,7 @@ export type TileInfo = {
   fTemp: number;
   peakType: string;
   peakValue: number;
+  itemsBox?: ItemsBox;
   // cityNode: this.cityNode?.toJson() ?? null,
   // items: this.items,
 };
@@ -50,7 +52,7 @@ export class Tile extends RawTile {
   entities: CityEntity[] = [];
   temporatyItems: any[] = [];
 
-  itemsBox?: string;
+  itemsBox?: ItemsBox;
   cityNode?: any;
   wcBuild?: WcBuildTile;
 
@@ -61,9 +63,6 @@ export class Tile extends RawTile {
     this._currentLvl = this.genLvl2;
     this._currentColor = this.genColor;
     this.items = this.genItems;
-    if (Math.random() < .01) {
-      this.itemsBox = "Hello";
-    }
     // this.lvlGen();
   }
 
@@ -89,6 +88,7 @@ export class Tile extends RawTile {
       fTemp: this.fTemp,
       peakType: this.peakType,
       peakValue: this.peakValue,
+      itemsBox: this.itemsBox,
       // cityNode: this.cityNode?.toJson() ?? null,
     };
   }
@@ -138,7 +138,10 @@ export class Tile extends RawTile {
 
   clearItem() {
     if (this.isFrise) return;
-    if (!this.isFrise) this.items.splice(0, this.items.length);
+    if (!this.isFrise) {
+      this.items.splice(0, this.items.length);
+      this.itemsBox = undefined;
+    }
   }
   clearTemporatyItem() {
     this.temporatyItems.splice(0, this.temporatyItems.length);
@@ -152,9 +155,10 @@ export class Tile extends RawTile {
     const isBlockDirty = this.isBlock !== false;
     const isFriseDirty = this.isFrise !== false;
     const isItemsDirty = !this._itemsEqual(this.items, this.genItems);
+    const isItemsBoxDirty = this.itemsBox !== undefined;
 
     return isLvlDirty || isColorDirty || isBlockDirty || isFriseDirty ||
-      isItemsDirty;
+      isItemsDirty || isItemsBoxDirty;
   }
 
   /**
@@ -177,6 +181,9 @@ export class Tile extends RawTile {
     if (this.isFrise !== false) delta.isFrise = this.isFrise;
     if (!this._itemsEqual(this.items, this.genItems)) {
       delta.items = this.items;
+    }
+    if (this.itemsBox !== undefined) {
+      delta.itemsBox = this.itemsBox;
     }
 
     if (Object.keys(delta).length === 0) return null;
@@ -213,6 +220,9 @@ export class Tile extends RawTile {
     if (data.items !== undefined) {
       this.items = data.items;
     }
+    if (data.itemsBox !== undefined) {
+      this.itemsBox = data.itemsBox;
+    }
     // Do NOT modify gen* baselines here — they need to stay as the original
     // generated reference for dirty detection and clearLvl()/clearColor().
   }
@@ -223,6 +233,7 @@ export class Tile extends RawTile {
     this.isBlock = data.isBlock;
     this.isFrise = data.isFrise;
     this.items = data.items ?? [];
+    this.itemsBox = data.itemsBox;
   }
 
   toJsonSave() {
@@ -238,6 +249,7 @@ export class Tile extends RawTile {
       isBlock: this.isBlock,
       isFrise: this.isFrise,
       items: this.items ?? [],
+      itemsBox: this.itemsBox,
     };
   }
 

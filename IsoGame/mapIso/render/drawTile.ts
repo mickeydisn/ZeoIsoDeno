@@ -111,7 +111,7 @@ export const drawTile = (
     );
   }
   // ----------------------
-  // Block
+  // showIsBlock
   if (_ctx.conf.showIsBlock && metaTile.isBlock) {
     drawSurfaceFlat(
       _ctx,
@@ -122,7 +122,7 @@ export const drawTile = (
     );
   }
   // ----------------------
-  // Block
+  // showIsBuilding
   if (_ctx.conf.showIsBuilding && metaTile.wcBuild) {
     drawSurfaceFlat(
       _ctx,
@@ -165,14 +165,14 @@ export const drawTile = (
   }
 
   // ----------------------
-  // Handle Box Node
+  // Handle ItemsBox
   if (
     _ctx.conf.showTileBox &&
     _ctx.conf.mapGridSize <= 40 &&
     _ctx.conf.mapGridMod == 1 &&
     metaTile.itemsBox
   ) {
-    // console.log("==> drawTile: itemsBox", metaTile.itemsBox);
+    // Show a marker asset on the tile
     items.push({ t: "Svg", key: "statue_column_NE#C100_H60" });
 
     const dist_x = Math.abs((size / 2) - (xx + 1.5) + offx);
@@ -182,10 +182,14 @@ export const drawTile = (
     dist_factor = dist_factor > .95 ? 1 : dist_factor;
     const p = _ctx.isoProject.tileToScreen(new PointIso(xx, yy, currentlvl));
     _ctx.currentDiplayBox.push({
-      cardId: `tileCard_${metaTile.x}_${metaTile.y}`,
+      cardId: `tileCard_${metaTile.x}_${metaTile.y}_${metaTile.itemsBox.id}`,
       x: p.x,
       y: p.y - 32,
       distance: dist_factor,
+      title: metaTile.itemsBox.title,
+      itemsBoxId: metaTile.itemsBox.id,
+      tileX: metaTile.x,
+      tileY: metaTile.y,
     });
   }
 
