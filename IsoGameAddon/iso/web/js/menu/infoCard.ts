@@ -49,13 +49,18 @@ export class InfoCardManager {
       tileY?: number;
     } = {},
   ) {
-    const elmCard = document.createElement("card");
+    const elmCard = document.createElement("div");
+    elmCard.classList.add("infocard-el");
     this.dialog?.appendChild(elmCard);
     elmCard.id = cardId;
     elmCard.style.left = `${x}px`;
     elmCard.style.top = `${y}px`;
     elmCard.style.display = "grid";
     elmCard.style.cursor = "pointer";
+    elmCard.style.position = "absolute";
+    elmCard.style.zIndex = "10";
+    elmCard.style.pointerEvents = "auto";
+    elmCard.style.transform = "translate(-50%, -50%)";
 
     // Store metadata on the element for click handling
     if (meta.itemsBoxId) {
@@ -64,17 +69,19 @@ export class InfoCardManager {
       elmCard.dataset.tileY = String(meta.tileY ?? 0);
     }
 
+    // Collapse multi-line titles to a single line for the compact overlay
+    const displayTitle = (meta.title || cardId).replace(/\n/g, " ");
     elmCard.innerHTML = `
-     <div class="itemsbox-card">${meta.title || cardId}</div>
+     <div class="itemsbox-card">${displayTitle}</div>
     `;
     (elmCard.children[0] as HTMLElement).style.zoom = `${0.001}`;
 
-    // Click on overlay — trigger itemsbox edit or forward to tile click
+    // Click on overlay — trigger itemsbox view dialog or forward to tile click
     elmCard.addEventListener("click", (e) => {
       e.stopPropagation();
       e.preventDefault();
 
-      // If this is an ItemsBox card, notify the worker to open the editor
+      // If this is an ItemsBox card, notify the worker to open the viewer
       if (elmCard.dataset.itemsBoxId && this.worker) {
         this.worker.postMessage({
           action: "itemsBoxOverlayClick",
@@ -85,7 +92,9 @@ export class InfoCardManager {
       }
 
       // Otherwise forward to canvas area to trigger a regular tile click
-      const canvasMap = document.getElementById("map-image") as HTMLCanvasElement;
+      const canvasMap = document.getElementById(
+        "map-image",
+      ) as HTMLCanvasElement;
       const canvasRect = canvasMap.getBoundingClientRect();
       const screenX = e.clientX - canvasRect.left;
       const screenY = e.clientY - canvasRect.top;
@@ -111,15 +120,7 @@ export class InfoCardManager {
   animateTitle(elm: HTMLElement, title: string) {
     const inner = elm.querySelector(".itemsbox-card") as HTMLElement;
     if (!inner) return;
-
-    // Create individual letter spans with staggered animation
-    const letters = title.split("");
-    inner.innerHTML = letters.map((ch, i) =>
-      `<span class="itemsbox-letter" style="animation-delay:${i * 0.15}s">${
-        ch === " " ? "&nbsp;" : ch
-      }</span>`
-    ).join("");
-
+    inner.innerHTML = `<pre class="itemsbox-letter" >${title}</pre>`;
     // Zoom to visible scale
     inner.style.zoom = "1";
 
@@ -139,19 +140,12 @@ export class InfoCardManager {
           border: 1px solid #ffd700;
           border-radius: 4px;
           padding: 2px 6px;
-          font-size: 14px;
-          white-space: nowrap;
+          white-space: wrap;
+          font-size: 1.2rem;
+          align-items: center;
+          justify-content: left;
           user-select: none;
-          pointer-events: none;
-        }
-        .itemsbox-letter {
-          display: inline-block;
-          opacity: 0;
-          animation: itemsbox-letter-in 0.3s forwards;
-        }
-        @keyframes itemsbox-letter-in {
-          from { opacity: 0; transform: translateY(-8px); }
-          to   { opacity: 1; transform: translateY(0); }
+          pointer-events: auto;
         }
       `;
       document.head.appendChild(style);

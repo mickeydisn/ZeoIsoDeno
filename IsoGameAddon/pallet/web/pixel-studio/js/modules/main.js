@@ -25,8 +25,27 @@ import * as toolDehalo from './tools/tool-dehalo.js';
 import * as toolDust from './tools/tool-dust.js';
 import * as toolHolefill from './tools/tool-holefill.js';
 import * as toolAAClean from './tools/tool-aaclean.js';
+import * as toolRemoveAlpha from './tools/tool-removealpha.js';
+import * as toolHRD from './tools/tool-hrd.js';
+import * as toolPixelCluster from './tools/tool-pixelcluster.js';
+import * as toolOutlineUnify from './tools/tool-outlineunify.js';
+import * as toolLuminanceRamp from './tools/tool-luminanceramp.js';
+import * as toolLightDirection from './tools/tool-lightdirection.js';
 import { createPipelineItem, createAddToolButton, readItemParams } from './interface.js';
 import { runPipeline, gatherPipelineFromDOM } from './process.js';
+
+// --- Tool Categories ---
+
+const CATEGORY_ORDER = ['color', 'clean', 'enhance', 'effect'];
+const CATEGORY_LABELS = {
+    color: '🎨 Couleur',
+    clean: '🧹 Nettoyage',
+    enhance: '✨ Amélioration',
+    effect: '⚡ Effet'
+};
+
+// --- Auto Render state ---
+let autoRender = true;
 
 // --- Tool Registry ---
 // Each tool exports: id, meta, defaults, ui(params), apply(imgData, params, context)
@@ -46,7 +65,13 @@ const TOOLS = [
     toolDehalo,
     toolDust,
     toolHolefill,
-    toolAAClean
+    toolAAClean,
+    toolRemoveAlpha,
+    toolHRD,
+    toolPixelCluster,
+    toolOutlineUnify,
+    toolLuminanceRamp,
+    toolLightDirection
 ];
 
 // Build lookup map: toolId → tool module
@@ -90,8 +115,26 @@ function init() {
     // Setup pipeline save/load
     setupPipelineSaveLoad();
 
-    // Listen for pipeline changes
-    document.addEventListener('pipeline-change', processImage);
+    // Listen for pipeline changes (only auto-process when auto render is ON)
+    document.addEventListener('pipeline-change', () => {
+        if (autoRender) processImage();
+    });
+
+    // Auto render checkbox
+    const cbAutoRender = document.getElementById('cbAutoRender');
+    if (cbAutoRender) {
+        cbAutoRender.addEventListener('change', (e) => {
+            autoRender = e.target.checked;
+            if (autoRender) processImage();
+        });
+    }
+
+    // Run pipeline button (always processes, regardless of auto render)
+    const btnRunPipeline = document.getElementById('btnRunPipeline');
+    if (btnRunPipeline) {
+        btnRunPipeline.addEventListener('click', processImage);
+    }
+
     document.addEventListener('add-tool', (e) => {
         addToolToPipeline(e.detail.toolId);
     });
@@ -104,9 +147,64 @@ function init() {
  */
 function buildAddToolsUI() {
     addToolsContainer.innerHTML = '';
+
+    // Group tools by category
+    const byCat = {};
     TOOLS.forEach(t => {
-        const btn = createAddToolButton(t);
-        addToolsContainer.appendChild(btn);
+        const cat = t.meta.category || 'other';
+        if (!byCat[cat]) byCat[cat] = [];
+        byCat[cat].push(t);
+    });
+
+    // Render categories in a defined order, then any remaining
+    const orderedCats = [
+        ...CATEGORY_ORDER,
+        ...Object.keys(byCat).filter(c => !CATEGORY_ORDER.includes(c))
+    ];
+
+    orderedCats.forEach(cat => {
+        const tools = byCat[cat];
+        if (!tools || tools.length === 0) return;
+
+        // Category section wrapper
+        const catSection = document.createElement('div');
+        catSection.className = 'category-section';
+
+        // Category header (clickable to collapse/expand)
+        const catHeader = document.createElement('div');
+        catHeader.className = 'category-header';
+        catHeader.style.cursor = 'pointer';
+        catHeader.style.userSelect = 'none';
+
+        const collapseBtn = document.createElement('span');
+        collapseBtn.className = 'cat-collapse';
+        collapseBtn.textContent = '▼ ';
+        catHeader.appendChild(collapseBtn);
+
+        const catLabel = document.createElement('span');
+        catLabel.textContent = CATEGORY_LABELS[cat] || cat;
+        catHeader.appendChild(catLabel);
+
+        // Category body (holds the tool buttons)
+        const catBody = document.createElement('div');
+        catBody.className = 'category-body';
+
+        tools.forEach(t => {
+            const btn = createAddToolButton(t);
+            catBody.appendChild(btn);
+        });
+
+        catSection.appendChild(catHeader);
+        catSection.appendChild(catBody);
+        addToolsContainer.appendChild(catSection);
+
+        // Toggle collapse/expand
+        let collapsed = false;
+        catHeader.addEventListener('click', () => {
+            collapsed = !collapsed;
+            catBody.style.display = collapsed ? 'none' : '';
+            collapseBtn.textContent = collapsed ? '▲ ' : '▼ ';
+        });
     });
 }
 
@@ -199,7 +297,7 @@ function serializePipeline() {
         el.querySelectorAll('.p-input').forEach(input => {
             params[input.getAttribute('data-key')] = input.value;
         });
-        items.push({ type, params });
+        items.push({ type, params, active: el.dataset.active === 'true' });
     });
     return { pipeline: items };
 }
@@ -218,7 +316,7 @@ function deserializePipeline(data) {
             console.warn(`Unknown tool type: ${item.type}`);
             return;
         }
-        const pipelineItem = createPipelineItem(tool, item.params);
+        const pipelineItem = createPipelineItem(tool, item.params, item.active);
         pipelineContainer.appendChild(pipelineItem);
     });
 

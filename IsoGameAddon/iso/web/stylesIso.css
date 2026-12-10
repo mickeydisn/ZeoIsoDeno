@@ -52,15 +52,15 @@ pre {
 }
 
 dialog {
-    background-color: #3A3A3AAA;
+    /* background-color: #3A3A3AAA; */
+    background: none;
     border:none;
     padding: 0;
-    padding-top: calc(var(--menu-back-hieght) + var(--menu-back-border-hieght) + .5rem);
-    padding-bottom: calc(var(--menu-back-hieght) + var(--menu-back-border-hieght) + .5rem);
+    margin-top: calc(var(--menu-back-hieght) + var(--menu-back-border-hieght) + .5rem);
+    margin-bottom: calc(var(--menu-back-hieght) + var(--menu-back-border-hieght) + .5rem);
     height: calc(100vh - 2 * calc(var(--menu-back-hieght) + var(--menu-back-border-hieght) + .5rem));
     width: var( --menu-back-width);
     z-index: 1;
-    
 
     justify-content: center;
     align-items: flex-start;
@@ -73,6 +73,9 @@ dialog {
       justify-content: center;
       align-content: flex-start;
       gap: 1.6rem;
+    }
+    > div {
+      background-color: #3A3A3AAA;
     }
 
      ul > li {
@@ -827,35 +830,46 @@ display: grid;
 #infoCardLayerAbsolute {
     position: absolute;
     top: 0px;
+    left: 0px;
+    width: 100%;
     height: 100%;
+    pointer-events: none;
+    z-index: 5;
 }
 
 #infoCardLayer {
-  position: relative;
-  width: 0px;
-  height: 0px;
-  border: 1px solid #FFF;
-  display: flex;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 
-  card {
+  .infocard-el {
     position: absolute;
-    width: 2px;
-    height: 2px;
-    border: 1px solid #FF0;
-    border-radius: 2px;
+    width: auto;
+    height: auto;
     display: grid;
     align-content: center;
     justify-content: center;
- 
-    div {
-      width: calc(10vw - 1rem);
-      height: calc(10vw - 1rem);
-      padding: 1rem;
-
-      border: 2px solid #333;
-      background: #2229;
-      border-radius: 1rem;
+    pointer-events: auto;
+    cursor: pointer;
+    z-index: 10;
+    transform: translate(-50%, -50%);
+    
+    .itemsbox-card {
+      font-family: monospace;
+      font-weight: bold;
+      color: #ffd700;
+      background: rgba(0, 0, 0, 0.7);
+      border: 1px solid #ffd700;
+      border-radius: 4px;
+      padding: 4px 8px;
+      white-space: nowrap;
+      font-size: 1.2rem;
+      user-select: none;
+      min-width: 60px;
+      text-align: left;
     }
-
   }
 }

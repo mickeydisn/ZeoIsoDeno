@@ -178,6 +178,6 @@ export class CanvasMapDrawers {
     // this.drawHoverOverlay();
     // drawGridOverlay(this._drawCtx);
     drawHoverOverlay(this._drawCtx);
-    drawHoverOverlayCurrent(this._drawCtx);
+    // drawHoverOverlayCurrent(this._drawCtx);
   }
 }

@@ -58,8 +58,8 @@ body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:
 
 /* COMPOSE PANEL */
 .compose-layout { display:grid; grid-template-columns:210px 1fr; flex:1; overflow:hidden; }
-.compose-controls { background:var(--panel); border-right:1px solid var(--border); padding:10px; overflow-y:auto; display:flex; flex-direction:column; gap:7px; }
-.compose-canvas-wrap { background:#111; overflow:auto; padding:16px; position:relative; }
+.compose-controls { background:var(--panel); border-right:1px solid var(--border); padding:10px; overflow-y:auto; display:flex; flex-direction:column; gap:7px; height:100%; min-height:0; }
+.compose-canvas-wrap { background:#111; overflow:auto; padding:16px; position:relative; height:100%; min-height:0; }
 #mainCanvas { image-rendering:pixelated; display:block; user-select:none; }
 
 /* TRASH */
@@ -274,6 +274,8 @@ body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:
           </div>
           <label class="checkbox-row"><input type="checkbox" id="showGridCheck" checked> Grille</label>
           <label class="checkbox-row"><input type="checkbox" id="showTilesCheck" checked> Tiles iso</label>
+          <label class="checkbox-row"><input type="checkbox" id="showTilesUpCheck"> TilesUp iso</label>
+          <div class="ctrl-group"><label class="ctrl-label">Distance du bas</label><input type="number" class="ctrl-input" id="tilesUpDistanceInput" min="0" max="300" value="78"></div>
           <hr class="ctrl-sep">
           <div class="hint-box">
             <b>Clic</b> — sélectionner<br>
@@ -287,6 +289,13 @@ body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:
             &nbsp;&nbsp;↳ case dragged = devant<br>
             &nbsp;&nbsp;↳ résultat aplati dans la case drop
           </div>
+          <hr class="ctrl-sep">
+          <div class="sec-title">🖼️ Calques (192×224)</div>
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;">📁 Charger calques
+            <input type="file" id="overlayInput" accept="image/png" multiple style="display:none">
+          </label>
+          <div id="overlayStrip" style="display:flex;flex-wrap:wrap;gap:4px;margin:4px 0;"></div>
+          <div id="overlayEmpty" style="font-size:.68em;color:var(--muted);margin-bottom:4px;">Aucun calque chargé</div>
           <hr class="ctrl-sep">
           <div id="spriteControls" style="display:none;">
             <div class="sec-title">Case sélectionnée</div>
@@ -345,6 +354,10 @@ body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:
               </div>
             </div>
             <button class="btn btn-danger btn-full btn-sm" id="cmpHscbResetBtn" style="margin-top:2px;">↺ Reset couleurs</button>
+            <hr class="ctrl-sep">
+            <div class="sec-title">Calque sur case</div>
+            <select id="overlayAssignSelect" class="ctrl-input" style="font-size:.7em;"></select>
+            <button class="btn btn-warn btn-sm btn-full" id="overlayRemoveBtn" style="margin-top:3px;">✖ Retirer calque</button>
             <hr class="ctrl-sep">
             <button class="btn btn-danger btn-full btn-sm" id="clearSpriteBtn">🗑 Vider case</button>
             <button class="btn btn-primary btn-full btn-sm" id="resetSpriteBtn">↺ Reset</button>
@@ -467,15 +480,11 @@ body { font-family:'Segoe UI',system-ui,sans-serif; background:var(--bg); color:
 
 <canvas id="dragGhost"></canvas>
 
-<script>
+<script type="module">
 // ════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════
-const FINAL_W = 192, FINAL_H = 224;
-const DEFAULT_COLS = 4;
-const TILE_W = 128, TILE_H = 64;
-const TILE_PAD_F = 4, TILE_PAD_C = 6;
-const SP_W = 192, SP_H = 224;
+import { FINAL_W, FINAL_H, DEFAULT_COLS, TILE_W, TILE_H, TILE_PAD_F, TILE_PAD_C, TILE_PAD_X, SP_W, SP_H } from './editor/constants.js';
 
 // ════════════════════════════════════════════════════════
 //  STATE
@@ -491,10 +500,23 @@ let fixScale = 1;
 let fixHscb = { hue:0, sat:0, con:0, bri:0 }; // global color adjustments for fix step
 
 // composer
-let workspace = []; // [{row,col,imgData,imgDataURL,offsetX,offsetY,scale,flipH,mirrorSide,hue,sat,con,bri}]
+let workspace = []; // [{row,col,imgData,imgDataURL,overlayImgDataURL,offsetX,offsetY,scale,flipH,mirrorSide,hue,sat,con,bri}]
 // mirrorSide: 0=none, 1=mirror-left (right half mirrors from left), 2=mirror-right (left half mirrors from right)
 let selectedCell = null;
+let selectedOverlayId = null; // calque currently selected from the overlay menu
 let compRows = 1, compCols = DEFAULT_COLS;
+
+// overlay images (192x224 fixed layer on top of cells, merged on save)
+let overlayImages = []; // [{id, name, dataURL, img}]
+
+// Create a default empty (transparent) 192×224 overlay available from the start
+function createEmptyOverlay() {
+    const c = document.createElement('canvas'); c.width = SP_W; c.height = SP_H;
+    const ctx = c.getContext('2d'); ctx.clearRect(0, 0, SP_W, SP_H);
+    const img = new Image(); img.src = c.toDataURL('image/png');
+    return { id: -1, name: 'Vide (par défaut)', dataURL: img.src, img };
+}
+overlayImages.push(createEmptyOverlay());
 
 // normal drag (offset X/Y inside cell)
 let normalDrag = null; // {sp, startMouseX, startMouseY, startOffsetX, startOffsetY}
@@ -552,6 +574,8 @@ const mainCanvas      = $('mainCanvas');
 const mCtx            = mainCanvas.getContext('2d');
 const showGridChk     = $('showGridCheck');
 const showTilesChk    = $('showTilesCheck');
+const showTilesUpChk  = $('showTilesUpCheck');
+const tilesUpDistInput= $('tilesUpDistanceInput');
 const spriteControls  = $('spriteControls');
 const selectedInfo    = $('selectedInfo');
 const sprXSlider      = $('spriteXSlider');
@@ -562,6 +586,12 @@ const sprSSlider      = $('spriteScaleSlider');
 const sprSInput       = $('spriteScaleInput');
 const trashZone       = $('trashZone');
 const dragGhost       = $('dragGhost');
+// overlay DOM
+const overlayInput    = $('overlayInput');
+const overlayStrip    = $('overlayStrip');
+const overlayEmpty    = $('overlayEmpty');
+const overlayAssignSelect = $('overlayAssignSelect');
+const overlayRemoveBtn  = $('overlayRemoveBtn');
 
 // ════════════════════════════════════════════════════════
 //  TABS
@@ -982,10 +1012,15 @@ fixNextBtn.addEventListener('click', () => { if (currentAssetIdx<assets.length-1
 function resetComposer() {
     mainCanvas.style.display='none'; composeEmpty.style.display='flex';
     composeApplyBtn.disabled=true; composeNextBtn.disabled=true;
-    workspace=[]; selectedCell=null; spriteControls.style.display='none';
+    workspace=[]; selectedCell=null; selectedOverlayId=null; spriteControls.style.display='none';
+    overlayImages = [];
+    overlayImages.push(createEmptyOverlay());
+    renderOverlayStrip();
+    updateOverlayAssignUI();
 }
 
 function loadComposer(fixDataURL, savedParams) {
+    selectedOverlayId = null;
     const img=new Image();
     img.onload=()=>{
         composeEmpty.style.display='none'; mainCanvas.style.display='block';
@@ -995,6 +1030,25 @@ function loadComposer(fixDataURL, savedParams) {
 
         if (savedParams && savedParams.sprites) {
             compRows=savedParams.rows||nR;
+            // Preload overlay images referenced by saved sprites
+            const overlayUrls = [...new Set(savedParams.sprites.filter(s=>s.overlayImgDataURL).map(s=>s.overlayImgDataURL))];
+            let overlayLoaded = 0;
+            if (overlayUrls.length) {
+                overlayUrls.forEach(url => {
+                    const img = new Image();
+                    img.onload = () => {
+                        overlayImages.push({ id: Date.now(), name: 'overlay_'+overlayLoaded, dataURL: url, img });
+                        if (++overlayLoaded === overlayUrls.length) {
+                            renderOverlayStrip();
+                            updateOverlayAssignUI();
+                        }
+                    };
+                    img.src = url;
+                });
+            } else {
+                renderOverlayStrip();
+                updateOverlayAssignUI();
+            }
             workspace=[];
             for (let r=0;r<compRows;r++) for (let c=0;c<compCols;c++) {
                 const sp=savedParams.sprites.find(s=>s.row===r&&s.col===c)||null;
@@ -1009,13 +1063,17 @@ function loadComposer(fixDataURL, savedParams) {
                     const srcR=sp.srcRow, srcC=sp.srcCol||0;
                     if (srcR<nR&&srcC<nC) cellCanvas=extractCell(img,srcR,srcC,nC,nR);
                 }
-                workspace.push({row:r,col:c, imgData:cellCanvas, imgDataURL:sp?sp.imgDataURL||null:null, offsetX:sp?sp.offsetX||0:0, offsetY:sp?sp.offsetY||0:0, scale:sp?sp.scale||1:1, flipH:sp?sp.flipH||false:false, mirrorSide:sp?sp.mirrorSide||0:0, hue:sp?sp.hue||0:0, sat:sp?sp.sat||0:0, con:sp?sp.con||0:0, bri:sp?sp.bri||0:0});
+                workspace.push({row:r,col:c, imgData:cellCanvas, imgDataURL:sp?sp.imgDataURL||null:null, overlayImgDataURL:sp?sp.overlayImgDataURL||null:null, offsetX:sp?sp.offsetX||0:0, offsetY:sp?sp.offsetY||0:0, scale:sp?sp.scale||1:1, flipH:sp?sp.flipH||false:false, mirrorSide:sp?sp.mirrorSide||0:0, hue:sp?sp.hue||0:0, sat:sp?sp.sat||0:0, con:sp?sp.con||0:0, bri:sp?sp.bri||0:0});
             }
         } else {
+            overlayImages = [];
+            overlayImages.push(createEmptyOverlay());
+            renderOverlayStrip();
+            updateOverlayAssignUI();
             compRows=nR; workspace=[];
             for (let r=0;r<nR;r++) for (let c=0;c<nC;c++) {
                 const cell=extractCell(img,r,c,nC,nR);
-                workspace.push({row:r,col:c,imgData:cell,imgDataURL:null,offsetX:0,offsetY:0,scale:1,flipH:false,mirrorSide:0,hue:0,sat:0,con:0,bri:0});
+                workspace.push({row:r,col:c,imgData:cell,imgDataURL:null,overlayImgDataURL:null,offsetX:0,offsetY:0,scale:1,flipH:false,mirrorSide:0,hue:0,sat:0,con:0,bri:0});
             }
         }
         resizeMC(); render();
@@ -1052,8 +1110,24 @@ function drawIsoTileC(tc,x,y) {
     tc.beginPath(); tc.moveTo(cx,by-TILE_H); tc.lineTo(cx+TILE_W/2,by-TILE_H/2); tc.lineTo(cx,by); tc.lineTo(cx-TILE_W/2,by-TILE_H/2); tc.closePath(); tc.fill(); tc.stroke();
 }
 
+// ═══ TilesUp iso — tuile rouge décalée vers le haut depuis le bas de la case ═══
+function drawIsoTileCUp(tc,x,y,distance=78) {
+    const cx=x+SP_W/2-2, by=y+SP_H-TILE_PAD_C-distance;
+    tc.fillStyle='rgba(255,90,90,.18)'; tc.strokeStyle='rgba(255,90,90,.85)'; tc.lineWidth=2;
+    tc.beginPath(); tc.moveTo(cx,by-TILE_H); tc.lineTo(cx+TILE_W/2,by-TILE_H/2); tc.lineTo(cx,by); tc.lineTo(cx-TILE_W/2,by-TILE_H/2); tc.closePath(); tc.fill(); tc.stroke();
+}
+
 function renderSprite(tc,sp,dx,dy) {
-    if (!sp.imgData) return;
+    if (!sp.imgData) {
+        // Empty cell: still draw overlay if assigned
+        if (sp.overlayImgDataURL) {
+            const ov = overlayImages.find(o => o.dataURL === sp.overlayImgDataURL);
+            if (ov && ov.img) {
+                tc.drawImage(ov.img, dx, dy, SP_W, SP_H);
+            }
+        }
+        return;
+    }
     tc.save();
     if (sp.mirrorSide) {
         // Step 1: render full sprite (offset+scale+flipH) into intermediate canvas
@@ -1093,6 +1167,13 @@ function renderSprite(tc,sp,dx,dy) {
         applyHSCB(mc, sp.hue||0, sp.sat||0, sp.con||0, sp.bri||0);
         tc.drawImage(mc, dx, dy);
     }
+    // Draw fixed overlay layer on top (192x224, no transform, merges on save)
+    if (sp.overlayImgDataURL) {
+        const ov = overlayImages.find(o => o.dataURL === sp.overlayImgDataURL);
+        if (ov && ov.img) {
+            tc.drawImage(ov.img, dx, dy, SP_W, SP_H);
+        }
+    }
     tc.restore();
 }
 
@@ -1105,6 +1186,10 @@ function render() {
         for (let c=0;c<=compCols;c++){mCtx.beginPath();mCtx.moveTo(c*SP_W,0);mCtx.lineTo(c*SP_W,mainCanvas.height);mCtx.stroke();}
     }
     if (showTilesChk.checked) workspace.forEach(sp=>drawIsoTileC(mCtx,sp.col*SP_W,sp.row*SP_H));
+    if (showTilesUpChk.checked) {
+        const d = parseInt(tilesUpDistInput.value) || 78;
+        workspace.forEach(sp=>drawIsoTileCUp(mCtx,sp.col*SP_W,sp.row*SP_H,d));
+    }
     if (selectedCell) {
         mCtx.strokeStyle='#667eea'; mCtx.lineWidth=3;
         mCtx.strokeRect(selectedCell.col*SP_W+1,selectedCell.row*SP_H+1,SP_W-2,SP_H-2);
@@ -1140,6 +1225,16 @@ mainCanvas.addEventListener('mousedown', e => {
     // select
     selectedCell=sp||null;
     spriteControls.style.display=sp?'block':'none';
+
+    // If a calque is selected from the menu, apply it to this cell (inverted workflow)
+    if (sp && selectedOverlayId !== null) {
+        const ov = overlayImages.find(o => o.id === selectedOverlayId);
+        if (ov) {
+            sp.overlayImgDataURL = ov.dataURL;
+            updateOverlayAssignUI();
+        }
+    }
+
     if (sp) {
         selectedInfo.textContent=`R${row+1} C${col+1}`;
         sprXSlider.value=sprXInput.value=sp.offsetX;
@@ -1295,7 +1390,7 @@ document.addEventListener('mouseup', e => {
 // ════════════════════════════════════════════════════════
 $('addRowBtn').addEventListener('click', () => {
     if (!mainCanvas.width) return;
-    for (let c=0;c<compCols;c++) workspace.push({row:compRows,col:c,imgData:null,imgDataURL:null,offsetX:0,offsetY:0,scale:1,flipH:false,mirrorSide:0});
+    for (let c=0;c<compCols;c++) workspace.push({row:compRows,col:c,imgData:null,imgDataURL:null,overlayImgDataURL:null,offsetX:0,offsetY:0,scale:1,flipH:false,mirrorSide:0});
     compRows++; resizeMC(); render();
 });
 $('removeRowBtn').addEventListener('click', () => {
@@ -1316,6 +1411,8 @@ syncSliders(sprYSlider,sprYInput,updateSel);
 syncSliders(sprSSlider,sprSInput,updateSel);
 showGridChk.addEventListener('change',render);
 showTilesChk.addEventListener('change',render);
+showTilesUpChk.addEventListener('change',render);
+tilesUpDistInput.addEventListener('input',render);
 $('flipHBtn').addEventListener('click',()=>{ if(selectedCell){selectedCell.flipH=!selectedCell.flipH;render();}});
 $('mirrorLBtn').addEventListener('click',()=>{ if(!selectedCell)return; selectedCell.mirrorSide=selectedCell.mirrorSide===1?0:1; render(); });
 $('mirrorRBtn').addEventListener('click',()=>{ if(!selectedCell)return; selectedCell.mirrorSide=selectedCell.mirrorSide===2?0:2; render(); });
@@ -1350,6 +1447,63 @@ $('cmpHscbResetBtn').addEventListener('click',()=>{
 $('clearSpriteBtn').addEventListener('click',()=>{if(!selectedCell)return;selectedCell.imgData=null;selectedCell.imgDataURL=null;selectedCell.offsetX=0;selectedCell.offsetY=0;selectedCell.scale=1;selectedCell.flipH=false;selectedCell.mirrorSide=0;selectedCell.hue=0;selectedCell.sat=0;selectedCell.con=0;selectedCell.bri=0;setCmpHscbUI(selectedCell);render();});
 $('resetSpriteBtn').addEventListener('click',()=>{if(!selectedCell)return;selectedCell.offsetX=0;selectedCell.offsetY=0;selectedCell.scale=1;selectedCell.flipH=false;selectedCell.mirrorSide=0;selectedCell.hue=0;selectedCell.sat=0;selectedCell.con=0;selectedCell.bri=0;sprXSlider.value=sprXInput.value=0;sprYSlider.value=sprYInput.value=0;sprSSlider.value=sprSInput.value=1;setCmpHscbUI(selectedCell);render();});
 
+// ═════════════════════════════════════════════════════════
+//  COMPOSER — KEYBOARD NAVIGATION (Étape 2)
+// ═════════════════════════════════════════════════════════
+// Arrow keys (no Shift): Offset X/Y on selected cell
+// Shift + Up/Down: Scale on selected cell
+// Shift + Left/Right: move selected cell to adjacent cell
+function moveSelection(dCol, dRow) {
+    if (!selectedCell) return;
+    const targetRow = selectedCell.row + dRow;
+    const targetCol = selectedCell.col + dCol;
+    if (targetRow < 0 || targetRow >= compRows || targetCol < 0 || targetCol >= compCols) return;
+    const sp = getWS(targetRow, targetCol);
+    if (!sp) return;
+    selectedCell = sp;
+    spriteControls.style.display = 'block';
+    selectedInfo.textContent = `R${targetRow+1} C${targetCol+1}`;
+    sprXSlider.value = sprXInput.value = sp.offsetX;
+    sprYSlider.value = sprYInput.value = sp.offsetY;
+    sprSSlider.value = sprSInput.value = sp.scale;
+    setCmpHscbUI(sp);
+    render();
+}
+
+document.addEventListener('keydown', e => {
+    if (currentTab !== 'compose') return;
+    const tag = document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!selectedCell) return;
+
+    let changed = false;
+
+    if (e.key === 'ArrowLeft' && !e.shiftKey) {
+        selectedCell.offsetX -= 1; changed = true; e.preventDefault();
+    } else if (e.key === 'ArrowRight' && !e.shiftKey) {
+        selectedCell.offsetX += 1; changed = true; e.preventDefault();
+    } else if (e.key === 'ArrowUp' && !e.shiftKey) {
+        selectedCell.offsetY -= 1; changed = true; e.preventDefault();
+    } else if (e.key === 'ArrowDown' && !e.shiftKey) {
+        selectedCell.offsetY += 1; changed = true; e.preventDefault();
+    } else if (e.key === 'ArrowUp' && e.shiftKey) {
+        selectedCell.scale = Math.min(2, parseFloat((selectedCell.scale + 0.01).toFixed(2))); changed = true; e.preventDefault();
+    } else if (e.key === 'ArrowDown' && e.shiftKey) {
+        selectedCell.scale = Math.max(0.1, parseFloat((selectedCell.scale - 0.01).toFixed(2))); changed = true; e.preventDefault();
+    } else if (e.key === 'ArrowLeft' && e.shiftKey) {
+        moveSelection(-1, 0); e.preventDefault(); return;
+    } else if (e.key === 'ArrowRight' && e.shiftKey) {
+        moveSelection(1, 0); e.preventDefault(); return;
+    } else {
+        return;
+    }
+
+    sprXSlider.value = sprXInput.value = selectedCell.offsetX;
+    sprYSlider.value = sprYInput.value = selectedCell.offsetY;
+    sprSSlider.value = sprSInput.value = selectedCell.scale;
+    render();
+});
+
 function buildComposeExport(){
     const exp=document.createElement('canvas'); exp.width=mainCanvas.width; exp.height=mainCanvas.height;
     const ec=exp.getContext('2d'); ec.imageSmoothingEnabled=false;
@@ -1358,7 +1512,8 @@ function buildComposeExport(){
 }
 
 composeApplyBtn.addEventListener('click',()=>{
-    // Always snapshot current raw imgData → imgDataURL (so HSCB stays editable, image is always fresh)
+    // Only store sprite data + calque reference — do NOT bake/merge calque into imgData here.
+    // The calque overlay is drawn at render/export time via renderSprite().
     workspace.forEach(sp=>{
         if (sp.imgData) sp.imgDataURL = sp.imgData.toDataURL('image/png');
     });
@@ -1370,6 +1525,7 @@ composeApplyBtn.addEventListener('click',()=>{
         sprites:workspace.map(sp=>({
             row:sp.row, col:sp.col,
             imgDataURL:sp.imgDataURL||null,
+            overlayImgDataURL:sp.overlayImgDataURL||null,
             offsetX:sp.offsetX, offsetY:sp.offsetY,
             scale:sp.scale, flipH:sp.flipH, mirrorSide:sp.mirrorSide,
             hue:sp.hue||0, sat:sp.sat||0, con:sp.con||0, bri:sp.bri||0
@@ -1380,6 +1536,103 @@ composeApplyBtn.addEventListener('click',()=>{
     setTimeout(()=>composeApplyBtn.textContent='✅ Valider composition',1500);
 });
 composeNextBtn.addEventListener('click',()=>{if(currentAssetIdx<assets.length-1)selectAsset(currentAssetIdx+1);});
+
+// ════════════════════════════════════════════════════════
+//  OVERLAY IMAGES (fixed 192×224 layer on top of cells)
+// ════════════════════════════════════════════════════════
+
+overlayInput.addEventListener('change', e => {
+    const files = Array.from(e.target.files); if (!files.length) return;
+    let n = 0;
+    files.forEach(file => {
+        const r = new FileReader();
+        r.onload = ev => {
+            const img = new Image();
+            img.onload = () => {
+                overlayImages.push({ id: Date.now() + n, name: file.name, dataURL: ev.target.result, img });
+                renderOverlayStrip();
+                updateOverlayAssignUI();
+                if (++n === files.length) overlayInput.value = '';
+            };
+            img.src = ev.target.result;
+        };
+        r.readAsDataURL(file);
+    });
+    overlayInput.value = '';
+});
+
+function renderOverlayStrip() {
+    overlayStrip.innerHTML = '';
+    overlayEmpty.style.display = overlayImages.length ? 'none' : 'block';
+    overlayImages.forEach((ov, idx) => {
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'border:2px solid var(--border); border-radius:4px; overflow:hidden; width:48px; height:56px; position:relative; cursor:pointer;';
+        const c = document.createElement('canvas'); c.width = 48; c.height = 56;
+        c.getContext('2d').imageSmoothingEnabled = false;
+        c.getContext('2d').drawImage(ov.img, 0, 0, 48, 56);
+        wrap.appendChild(c);
+        const name = document.createElement('div');
+        name.style.cssText = 'position:absolute; bottom:0; left:0; right:0; background:rgba(0,0,0,.7); color:#fff; font-size:10px; padding:1px 2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center;';
+        name.textContent = ov.name.length > 8 ? ov.name.slice(0,8)+'…' : ov.name;
+        wrap.appendChild(name);
+        wrap.title = ov.name;
+        wrap.addEventListener('click', () => {
+            // Select this calque from the menu
+            selectedOverlayId = ov.id;
+            updateOverlayStripSelection();
+            // If a cell is already selected, apply the calque to it (existing workflow)
+            if (selectedCell) {
+                selectedCell.overlayImgDataURL = ov.dataURL;
+                updateOverlayAssignUI();
+                render();
+            }
+        });
+        overlayStrip.appendChild(wrap);
+    });
+}
+
+function updateOverlayAssignUI() {
+    overlayAssignSelect.innerHTML = '<option value="">— Aucun calque —</option>';
+    overlayImages.forEach(ov => {
+        const o = document.createElement('option'); o.value = ov.dataURL; o.textContent = ov.name;
+        overlayAssignSelect.appendChild(o);
+    });
+    if (selectedCell && selectedCell.overlayImgDataURL) {
+        overlayAssignSelect.value = selectedCell.overlayImgDataURL;
+    } else {
+        overlayAssignSelect.value = '';
+    }
+}
+
+function updateOverlayStripSelection() {
+    // highlight the thumbnail whose overlay id matches selectedOverlayId
+    const children = overlayStrip.children;
+    for (let i = 0; i < children.length; i++) {
+        const wrap = children[i];
+        const ov = overlayImages[i];
+        if (ov && ov.id === selectedOverlayId) {
+            wrap.style.outline = '2px solid #667eea';
+            wrap.style.outlineOffset = '1px';
+        } else {
+            wrap.style.outline = 'none';
+        }
+    }
+}
+
+overlayAssignSelect.addEventListener('change', e => {
+    if (!selectedCell) return;
+    selectedCell.overlayImgDataURL = e.target.value || null;
+    render();
+});
+
+overlayRemoveBtn.addEventListener('click', () => {
+    if (!selectedCell) return;
+    selectedCell.overlayImgDataURL = null;
+    overlayAssignSelect.value = '';
+    selectedOverlayId = null;
+    updateOverlayStripSelection();
+    render();
+});
 
 // ════════════════════════════════════════════════════════
 //  MASK — ENGINE

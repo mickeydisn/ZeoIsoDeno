@@ -17,7 +17,8 @@ export function runPipeline(imgData, pipelineItems) {
     const context = {};
 
     for (let i = 0; i < pipelineItems.length; i++) {
-        const { tool, params } = pipelineItems[i];
+        const { tool, params, active } = pipelineItems[i];
+        if (active === false) continue; // filter disabled by user
         try {
             tool.apply(imgData, params, context);
         } catch (err) {
@@ -48,7 +49,7 @@ export function gatherPipelineFromDOM(container, toolRegistry) {
             params[input.getAttribute('data-key')] = input.value;
         });
 
-        items.push({ tool, params });
+        items.push({ tool, params, active: el.dataset.active !== 'false' });
     });
 
     return items;

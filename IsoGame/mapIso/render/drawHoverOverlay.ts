@@ -40,7 +40,7 @@ export const _drawHoverOverlayTile = (
     5,
     height,
   );
-  drawShapePaths(_ctx, shape2, color); // Display hover coordinates for debugging
+  // drawShapePaths(_ctx, shape2, color); // Display hover coordinates for debugging
 };
 
 /**

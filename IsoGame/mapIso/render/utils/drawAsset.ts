@@ -11,7 +11,7 @@ const ASSET_HEIGHT = 224 / 2; // 192 Assuming asset height includes transparent 
 const TILE_2D_WIDTH = ASSET_WIDTH; // 224
 
 const ASSET_OFFSET_X = -TILE_2D_WIDTH / 2; // (-ASSET_WIDTH / 2) + (ASSET_WIDTH / 4); // (-64) + (32) = -32 (The original code used -127+64 which is -63, let's use the actual center)
-const ASSET_OFFSET_Y = -ASSET_HEIGHT + 1; // (-ASSET_HEIGHT) + (ASSET_WIDTH / 2) - 1; // (-172) + 64 - 1 = -109 (Aligning the visual base, using ASSET_HEIGHT as the full image height)
+const ASSET_OFFSET_Y = -ASSET_HEIGHT + 4; // (-ASSET_HEIGHT) + (ASSET_WIDTH / 2) - 8/2; // (-172) + 64 - 4 = -106 (Aligning the visual base, using ASSET_HEIGHT as the full image height)
 
 /** Draws an isometric asset (image/svg) on the tile. */
 export const drawAsset = (

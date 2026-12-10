@@ -95,6 +95,30 @@ export const updateItemsBox: TGameHandlerAction<EventUpdateItemsBox> = gameActio
   EventUpdateItemsBox
 >("updateItemsBox", (data: EventUpdateItemsBox, _ctx: TGameHandlerContext) => {
   _ctx.toolState.itemsBoxStates.setSelectedItemsBox(data.box);
+
+  // Update all tiles that reference this ItemsBox ID
+  const fm = FactoryMap.getInstance();
+  const dirtyChunks = new Set<any>();
+
+  for (const [cx, row] of fm.chunkIndex) {
+    for (const [cy, chunk] of row) {
+      for (let i = 0; i < chunk.size; i++) {
+        for (let j = 0; j < chunk.size; j++) {
+          const tile = chunk.matrix[i][j];
+          if (tile.itemsBox && tile.itemsBox.id === data.box.id) {
+            tile.itemsBox = data.box;
+            dirtyChunks.add(chunk);
+          }
+        }
+      }
+    }
+  }
+
+  // Mark affected chunks dirty for persistence
+  dirtyChunks.forEach((chunk) => {
+    mapSyncManager.markChunkDirty(chunk);
+  });
+
   _ctx.handler.send({
     action: "itemsBoxUpdated",
     box: data.box,

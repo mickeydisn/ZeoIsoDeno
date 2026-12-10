@@ -203,6 +203,8 @@
                     <button class="action-btn btn-secondary" onclick="addAction('quant')">+ Palette Normalizer</button>
                     <button class="action-btn btn-secondary" onclick="addAction('dither')">+ Merger / Dither</button>
                     <button class="action-btn btn-secondary" onclick="addAction('pixel')">+ Pixel Art Render</button>
+                    <button class="action-btn btn-secondary" onclick="addAction('contrast')">+ Contraste</button>
+                    <button class="action-btn btn-secondary" onclick="addAction('hdr')">+ HDR</button>
                 </div>
                 <button class="action-btn btn-secondary" onclick="addAction('outline')" style="width: 100%; margin-top: 6px; background: #c05c04;">+ Suppr. Contours / Isolés</button>
             </div>
@@ -296,6 +298,15 @@
                     <option value="2px">Supprimer petits blocs (2px)</option>
                     <option value="3px">Supprimer blocs moyens (3px)</option>
                 </select>
+            `,
+            contrast: () => `
+                <div class="item-header"><span>Filtre: Contraste</span><button class="btn-remove" onclick="this.closest('.pipeline-item').remove(); updatePipeline();">X</button></div>
+                <label>Contraste <span class="label-val" data-val="amount">0</span></label><input type="range" class="p-input" data-key="amount" min="-100" max="100" value="0">
+            `,
+            hdr: () => `
+                <div class="item-header"><span>Filtre: HDR</span><button class="btn-remove" onclick="this.closest('.pipeline-item').remove(); updatePipeline();">X</button></div>
+                <label>Exposition <span class="label-val" data-val="exposure">0</span></label><input type="range" class="p-input" data-key="exposure" min="-3" max="3" step="0.1" value="0">
+                <label>Gamma <span class="label-val" data-val="gamma">1.0</span></label><input type="range" class="p-input" data-key="gamma" min="0.1" max="3" step="0.1" value="1.0">
             `
         };
 
@@ -388,6 +399,12 @@
                 } 
                 else if (type === 'outline') {
                     applyOutlineCleaner(imgData, params.cleanMode);
+                }
+                else if (type === 'contrast') {
+                    applyContrast(imgData, parseFloat(params.amount));
+                }
+                else if (type === 'hdr') {
+                    applyHDR(imgData, parseFloat(params.exposure), parseFloat(params.gamma));
                 }
                 else if (type === 'pixel') {
                     imgData = applyPixelation(imgData, parseInt(params.size), params.algo);
@@ -543,6 +560,33 @@
                         data[idx] = 0; data[idx+1] = 0; data[idx+2] = 0; data[idx+3] = 0;
                     }
                 }
+            }
+        }
+
+        function applyContrast(imgData, amount) {
+            const d = imgData.data;
+            const factor = (259 * (amount + 255)) / (255 * (259 - amount));
+            for (let i = 0; i < d.length; i += 4) {
+                if (d[i+3] < 128) continue;
+                d[i]   = Math.min(255, Math.max(0, factor * (d[i]   - 128) + 128));
+                d[i+1] = Math.min(255, Math.max(0, factor * (d[i+1] - 128) + 128));
+                d[i+2] = Math.min(255, Math.max(0, factor * (d[i+2] - 128) + 128));
+            }
+        }
+
+        function applyHDR(imgData, exposure, gamma) {
+            const d = imgData.data;
+            const ev = Math.pow(2, exposure);
+            const invGamma = 1.0 / gamma;
+            for (let i = 0; i < d.length; i += 4) {
+                if (d[i+3] < 128) continue;
+                // Exposure + Reinhard tone mapping + gamma
+                let r = (d[i]   / 255) * ev; r = r / (1 + r); r = Math.pow(r, invGamma);
+                let g = (d[i+1] / 255) * ev; g = g / (1 + g); g = Math.pow(g, invGamma);
+                let b = (d[i+2] / 255) * ev; b = b / (1 + b); b = Math.pow(b, invGamma);
+                d[i]   = Math.round(r * 255);
+                d[i+1] = Math.round(g * 255);
+                d[i+2] = Math.round(b * 255);
             }
         }
 

@@ -20,6 +20,7 @@ import {
 import {
   initItemsBoxDialog,
   openItemsBoxDialog,
+  openItemsBoxViewDialog,
 } from "../dialogs/itemsBoxDialog.ts";
 import type { ItemsBox } from "../../../../../../IsoGame/map/object/itemsBox.ts";
 
@@ -127,26 +128,25 @@ function mountItemsBoxCard(container: HTMLElement): void {
 function renderItemsBoxCard(): void {
   if (!itemsBoxCardEl) return;
 
-  const modeLabel = itemsBoxSelectingFromMap ? "🔴 Pick Mode" : "🟢 Place Mode";
+  const modeLabel = itemsBoxSelectingFromMap ? "🎯 Pick" : "📍 Place";
+  const modeColor = itemsBoxSelectingFromMap ? "#a75" : "#4a7";
 
   itemsBoxCardEl.innerHTML = `
-    <div style="display:flex;flex-direction:row;gap:8px;padding:8px;color:#fff;font-family:monospace;min-width:240px;">
-      <strong style="font-size:1rem;">📦 ItemsBox</strong>
-      <div id="itemsbox-selected" style="padding:6px 10px;background:#333;border-radius:4px;font-size:0.9rem;display:flex;justify-content:center;font-weight:bold;">
+    <div style="display:flex;flex-direction:row;gap:8px;padding:8px;color:#fff;font-family:monospace;min-width:220px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <strong style="font-size:1rem;">📦 ItemsBox</strong>
+        <span id="itemsbox-mode" style="padding:3px 10px;border-radius:12px;font-size:0.75rem;background:${modeColor};">${modeLabel}</span>
+      </div>
+      <div id="itemsbox-selected" style="padding:8px 10px;background:#333;border-radius:4px;font-size:0.9rem;text-align:center;font-weight:bold;white-space:pre-wrap;word-break:break-word;min-height:20px;">
         ${itemsBoxSelected?.title || "No box selected"}
       </div>
-      <div style="display:flex;flex-direction:row;gap:4px;justify-content:center;">
-        <span id="itemsbox-mode" style="padding:4px 8px;border-radius:4px;font-size:0.8rem;background:${
-    itemsBoxSelectingFromMap ? "#a75" : "#65a"
-  };">${modeLabel}</span>
-      </div>
-      <div style="display:flex;flex-direction:row;gap:4px;flex-wrap:wrap;">
-        <button id="itemsbox-create" style="flex:1;padding:6px 8px;border:none;border-radius:4px;background:#4a7;color:#fff;cursor:pointer;font-size:0.8rem;">➕ Create</button>
+      <div style="display:flex;flex-direction:row;gap:4px;">
+        <button id="itemsbox-create" style="flex:1;padding:6px 8px;border:none;border-radius:4px;background:#4a7;color:#fff;cursor:pointer;font-size:0.8rem;">➕ New</button>
         <button id="itemsbox-edit" style="flex:1;padding:6px 8px;border:none;border-radius:4px;background:#57a;color:#fff;cursor:pointer;font-size:0.8rem;">✏️ Edit</button>
         <button id="itemsbox-clear" style="flex:1;padding:6px 8px;border:none;border-radius:4px;background:#c33;color:#fff;cursor:pointer;font-size:0.8rem;">🗑️ Clear</button>
-        <button id="itemsbox-toggle" style="flex:1;padding:6px 8px;border:none;border-radius:4px;background:${
-    itemsBoxSelectingFromMap ? "#a75" : "#65a"
-  };color:#fff;cursor:pointer;font-size:0.8rem;">${
+      </div>
+      <div style="display:flex;flex-direction:row;gap:4px;">
+        <button id="itemsbox-toggle" style="flex:1;padding:6px 8px;border:none;border-radius:4px;background:${modeColor};color:#fff;cursor:pointer;font-size:0.8rem;">${
     itemsBoxSelectingFromMap ? "➡️ Switch to Place" : "🎯 Switch to Pick"
   }</button>
       </div>
@@ -271,7 +271,7 @@ export function handleItemsBoxPicked(box: ItemsBox): void {
 
 export function handleItemsBoxOverlayOpen(box: ItemsBox): void {
   itemsBoxSelected = box;
-  openItemsBoxDialog(box);
+  openItemsBoxViewDialog(box);
 }
 
 // ============================================================================

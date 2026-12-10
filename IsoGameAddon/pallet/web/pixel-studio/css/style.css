@@ -193,9 +193,57 @@ h1 {
 /* ---- Add Actions Grid ---- */
 
 .add-actions-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* ---- Category sections (collapsible groups) ---- */
+
+.category-section {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.15);
+}
+
+.category-header {
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0;
+    padding: 6px 10px;
+    border: none;
+    border-bottom: 1px solid var(--border-color);
+    background: rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
     gap: 6px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.category-header:hover {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.cat-collapse {
+    font-size: 10px;
+    flex: none;
+}
+
+.category-body {
+    padding: 6px 10px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.category-body .action-btn {
+    width: 100%;
 }
 
 /* ---- Form Controls ---- */
@@ -284,6 +332,78 @@ canvas {
     border-radius: 4px;
 }
 
+/* ---- Range stepper (- / +) ---- */
+
+.range-stepper {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+}
+
+.btn-step {
+    flex: none;
+    width: 24px;
+    min-width: 24px;
+    height: 24px;
+    padding: 0;
+    background: #555;
+    border: 1px solid #777;
+    color: #fff;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-step:hover {
+    background: #666;
+}
+
+.btn-step:active {
+    background: #444;
+}
+
+/* ---- Active / inactive filter toggle ---- */
+
+.item-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-toggle {
+    flex: none;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: bold;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    background: #444;
+    color: #888;
+}
+
+.btn-toggle.active {
+    background: var(--accent-color);
+    color: #fff;
+}
+
+.btn-toggle:hover {
+    filter: brightness(1.2);
+}
+
+/* Dimmed inactive filter item (still editable, just skipped during processing) */
+
+.pipeline-item.inactive {
+    opacity: 0.6;
+    filter: grayscale(0.35);
+    border-left-color: #555;
+}
+
 /* ---- Empty State ---- */
 
 .empty-state {
@@ -292,4 +412,63 @@ canvas {
     text-align: center;
     padding: 20px;
     font-style: italic;
+}
+
+/* ---- Category headers (Add filters section) ---- (legacy, overridden by category-section styles) */
+
+.category-header {
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 0;
+    padding: 6px 10px;
+    border: none;
+    border-bottom: 1px solid var(--border-color);
+    background: rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+}
+
+/* ---- Minimize / collapsible body ---- */
+
+.item-body {
+    margin-top: 6px;
+}
+
+.btn-min {
+    flex: none;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-weight: bold;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    background: #444;
+    color: #888;
+    margin-left: auto;
+}
+
+.btn-min:hover {
+    background: #555;
+    color: #fff;
+}
+
+/* ---- Render controls (Auto render + Run) ---- */
+
+.render-controls {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+}
+
+.render-controls .action-btn {
+    margin-top: 0;
+    width: 100%;
 }

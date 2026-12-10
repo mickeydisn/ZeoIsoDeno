@@ -5,7 +5,7 @@
 // ════════════════════════════════════════════════════════
 import { state } from '../state.js';
 import { SP_W, SP_H, TILE_W, TILE_H } from '../constants.js';
-import { drawIsoTileC } from '../utils/iso.js';
+import { drawIsoTileC, drawIsoTileCUp } from '../utils/iso.js';
 import { selectAsset, getAsset } from '../app.js';
 import { bakeCompose } from '../pipeline/pipelineRenderer.js';
 import { applyHSCB } from '../utils/hscb.js';
@@ -109,6 +109,10 @@ export function render() {
         for (let c = 0; c <= state.compCols; c++) { mCtx.beginPath(); mCtx.moveTo(c*SP_W, 0); mCtx.lineTo(c*SP_W, $('mainCanvas').height); mCtx.stroke(); }
     }
     if ($('showTilesCheck').checked) state.workspace.forEach(sp => drawIsoTileC(mCtx, sp.col * SP_W, sp.row * SP_H));
+    if ($('showTilesUpCheck') && $('showTilesUpCheck').checked) {
+        const dist = parseInt($('tilesUpDistanceInput').value) || 78;
+        state.workspace.forEach(sp => drawIsoTileCUp(mCtx, sp.col * SP_W, sp.row * SP_H, dist));
+    }
     if (state.selectedCell) { mCtx.strokeStyle = '#667eea'; mCtx.lineWidth = 3; mCtx.strokeRect(state.selectedCell.col*SP_W+1, state.selectedCell.row*SP_H+1, SP_W-2, SP_H-2); }
 }
 
@@ -195,6 +199,8 @@ function updateSel() {
 export function bindComposeEvents() {
     $('showGridCheck').addEventListener('change', render);
     $('showTilesCheck').addEventListener('change', render);
+    $('showTilesUpCheck').addEventListener('change', render);
+    $('tilesUpDistanceInput').addEventListener('input', render);
     syncSliders($('spriteXSlider'), $('spriteXInput'), updateSel);
     syncSliders($('spriteYSlider'), $('spriteYInput'), updateSel);
     syncSliders($('spriteScaleSlider'), $('spriteScaleInput'), updateSel);
