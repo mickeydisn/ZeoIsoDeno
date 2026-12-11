@@ -10,6 +10,7 @@ FenceWallDoor_
 */
 export const asset_fences: TypeAssetGroupConfig = {
   "src": "./img/asset-opti/structure/fences.png",
+  "mgroup": "Structur",
   "group": "Fences",
   "images": list_to_asset([
     // Plein

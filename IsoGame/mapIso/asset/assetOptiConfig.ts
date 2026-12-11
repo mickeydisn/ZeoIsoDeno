@@ -1,8 +1,4 @@
 import { asset_AstroBase } from "./conf/structure/asset_AstroBase.ts";
-import {
-  asset_AstroBase3,
-  asset_AstroBase5,
-} from "./conf/structure/asset_AstroBase2.ts";
 import { asset_AstroPlatform } from "./conf/items/asset_AstroPlatform.ts";
 import { asset_AstroRocket } from "./conf/items/asset_AstroRocket.ts";
 import { asset_ItemGrave } from "./conf/items/asset_ItemGrave.ts";
@@ -32,6 +28,20 @@ import { asset_Gemini2_G3_1 } from "@iso-game/mapIso/asset/conf/items-single/ass
 import { asset_Gemini2_G4_1 } from "@iso-game/mapIso/asset/conf/items-single/asset_gemini2_G4.ts";
 import { asset_Gemini2_G5_1 } from "@iso-game/mapIso/asset/conf/items-single/asset_gemini2_G5.ts";
 import { asset_Gemini2_G6_1 } from "@iso-game/mapIso/asset/conf/items-single/asset_gemini2_G6.ts";
+import {
+  asset_Base_RoofCorner,
+  asset_Base_RoofInnerCorner,
+  asset_Base_RoofSlop,
+  asset_Base_TunnelCorner,
+  asset_Base_TunnelDoor,
+  asset_Base_TunnelPath,
+  asset_Base_TunnelTJoin,
+  asset_Base_TunnelXJoin,
+  asset_Base_Wall,
+  asset_Base_WallCorner,
+  asset_Base_WallCube,
+  asset_Base_WallDoor,
+} from "./conf/structure/asset_AstroBase3.ts";
 
 export type TypeAssetImageConfig = {
   label: string;
@@ -40,6 +50,7 @@ export type TypeAssetImageConfig = {
 };
 export type TypeAssetGroupConfig = {
   src: string;
+  mgroup: string;
   group: string;
   images: TypeAssetImageConfig[];
   imgHeight: number;
@@ -57,15 +68,25 @@ export const assetOptiConfig: TypeAssetGroupConfig[] = [
   // ---------------
   // structure
   asset_AstroBase,
-  // ---------------
-  // asset_AstroBase2,
-  asset_AstroBase3,
-  asset_AstroBase,
-  asset_AstroBase5,
   asset_Town1,
   asset_Town2,
   asset_Wall,
   asset_fences,
+  // ---------------
+  // asset_AstroBase3,
+  asset_Base_TunnelPath,
+  asset_Base_TunnelDoor,
+  asset_Base_TunnelCorner,
+  asset_Base_TunnelTJoin,
+  asset_Base_TunnelXJoin,
+  asset_Base_Wall,
+  asset_Base_WallDoor,
+  asset_Base_WallCorner,
+  asset_Base_WallCube,
+  asset_Base_RoofSlop,
+  asset_Base_RoofInnerCorner,
+  asset_Base_RoofCorner,
+
   // ---------------
   // items
   asset_ItemTech,

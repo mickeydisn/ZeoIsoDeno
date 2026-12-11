@@ -3,6 +3,7 @@ import { list_to_asset } from "../../assetUtils.ts";
 
 export const asset_Wall: TypeAssetGroupConfig = {
   "src": "./img/asset-opti/structure/Wall.png",
+  "mgroup": "Structur",
   "group": "Wall",
   "images": list_to_asset([
     "fence_simpleLow",

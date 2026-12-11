@@ -2,6 +2,7 @@ import { TypeAssetGroupConfig } from "../../assetOptiConfig.ts";
 
 export const asset_Grok5: TypeAssetGroupConfig = {
   "src": "./img/asset-opti/items-single/grok-clean-1.png",
+  "mgroup": "2xItems",
   "group": "Grok-Clean-1",
   "images": [
     { "top": 0., "label": "GrokClean1_01" },

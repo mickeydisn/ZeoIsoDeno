@@ -3,6 +3,7 @@ import { list_to_asset } from "../../assetUtils.ts";
 
 export const asset_ItemTech: TypeAssetGroupConfig = {
   "src": "./img/asset-opti/items/ItemTech.png",
+  "mgroup": "4xItems",
   "group": "ItemTech",
   "images": list_to_asset([
     "barrels_rail",

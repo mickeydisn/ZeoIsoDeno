@@ -12,7 +12,8 @@ import { MessageHandler } from "../../../../../../IsoGame/etc/handlers/messageHa
 let gameWorker: Worker;
 let handlers: MessageHandler<any, any, any>;
 
-let assetGroups: Array<{ group: string; images: string[] }> = [];
+let assetGroups: Array<{ mgroup: string; group: string; images: string[] }> =
+  [];
 let assetGroupSelected: { group: string; images: string[] } | null = null;
 
 // ============================================================================
@@ -28,7 +29,9 @@ export function initAssetDialog(
 }
 
 export function setAssetGroups(
-  groups: Array<{ group: string; imgType: string; images: string[] }>,
+  groups: Array<
+    { mgroup: string; group: string; imgType: string; images: string[] }
+  >,
 ): void {
   assetGroups = groups;
   if (groups.length > 0) {
@@ -40,8 +43,26 @@ export function setAssetGroups(
 // INTERNAL: group list renderer
 // ============================================================================
 
-function renderGroupList(el: HTMLElement, onImageSelect: (imageName: string) => void): void {
+function renderGroupList(
+  el: HTMLElement,
+  onImageSelect: (imageName: string) => void,
+): void {
+  const mGroup = [...new Set(assetGroups.map((g) => g.mgroup))].sort();
+
+  const s = `
+    <ul>
+      ${
+    mGroup.map((mgroup) => `
+        <li class="group-item" data-mgroup-name="${mgroup}">
+          <button class="select-btn">${mgroup} </button>
+        </li>
+      `).join("")
+  }
+    </ul>
+  `;
+
   el.innerHTML = `
+    ${s}
     <ul>
       ${
     assetGroups.map((group) => `
@@ -68,7 +89,10 @@ function renderGroupList(el: HTMLElement, onImageSelect: (imageName: string) => 
 // INTERNAL: images list renderer
 // ============================================================================
 
-function renderImagesList(el: HTMLElement, onSelect: (imageName: string) => void): void {
+function renderImagesList(
+  el: HTMLElement,
+  onSelect: (imageName: string) => void,
+): void {
   if (!assetGroupSelected) return;
 
   el.innerHTML = `

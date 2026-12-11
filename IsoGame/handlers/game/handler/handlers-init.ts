@@ -44,6 +44,7 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   // Send asset groups to main thread for asset browser
   // deno-lint-ignore no-explicit-any
   const assetGroups = _ctx.gameloop.assetLoader.assetList.map((g: any) => ({
+    mgroup: g.mgroup,
     group: g.group,
     imgType: g.imgType,
     // deno-lint-ignore no-explicit-any

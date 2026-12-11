@@ -3,6 +3,7 @@ import { list_to_asset } from "../../assetUtils.ts";
 
 export const asset_AstroBase: TypeAssetGroupConfig = {
   "src": "./img/asset-opti/structure/AstroBase.png",
+  "mgroup": "Structur",
   "group": "AstroBase",
   "images": list_to_asset([
     "corridor_open",

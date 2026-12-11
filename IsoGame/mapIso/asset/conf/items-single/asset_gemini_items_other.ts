@@ -2,6 +2,7 @@ import { TypeAssetGroupConfig } from "../../assetOptiConfig.ts";
 
 export const asset_Gemini_ItemOther: TypeAssetGroupConfig = {
   "src": "./img/asset-opti/items-single/gemini-items-other.png",
+  "mgroup": "2xItems",
   "group": "Gemini_ItemOther",
   "images": [
     { "top": 0., "label": "Gemini_ItemOther_01" },

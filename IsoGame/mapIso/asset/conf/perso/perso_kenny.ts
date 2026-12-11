@@ -2,6 +2,7 @@ import { TypeAssetGroupConfig } from "../../assetOptiConfig.ts";
 
 export const asset_persoKenny: TypeAssetGroupConfig = {
   "src": "./img/asset-opti/perso/MyPerso2.png",
+  "mgroup": "8xUser",
   "group": "MyPerso2",
   "imgHeight": 224,
   "imgWidth": 192,

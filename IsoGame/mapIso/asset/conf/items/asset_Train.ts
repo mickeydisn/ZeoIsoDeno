@@ -3,6 +3,7 @@ import { list_to_asset } from "../../assetUtils.ts";
 
 export const asset_Train: TypeAssetGroupConfig = {
   "src": "./img/asset-opti/items/Train.png",
+  "mgroup": "4xItems",
   "group": "Train",
   "images": list_to_asset([
     "monorail_trainFront",

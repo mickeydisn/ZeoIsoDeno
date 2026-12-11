@@ -3,6 +3,7 @@ import { list_to_asset } from "../../assetUtils.ts";
 
 export const asset_ItemOther: TypeAssetGroupConfig = {
   "src": "./img/asset-opti/items/ItemOther.png",
+  "mgroup": "4xItems",
   "group": "ItemOther",
   "images": list_to_asset([
     "crate",

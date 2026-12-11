@@ -2,6 +2,7 @@ import { TypeAssetGroupConfig } from "../../assetOptiConfig.ts";
 
 export const asset_persoUserAstro: TypeAssetGroupConfig = {
   "src": "./img/asset-opti/perso/UserAstro.png",
+  "mgroup": "8xUser",
   "group": "UserAstro",
   "imgType": "8axes",
   "images": [

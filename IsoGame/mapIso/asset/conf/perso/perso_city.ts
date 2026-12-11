@@ -2,6 +2,7 @@ import { TypeAssetGroupConfig } from "../../assetOptiConfig.ts";
 
 export const asset_persoCity: TypeAssetGroupConfig = {
   "src": "./img/asset-opti/perso/perso-3-anim-city.png",
+  "mgroup": "8xUser",
   "group": "PersoCity",
   "imgHeight": 224,
   "imgWidth": 192,

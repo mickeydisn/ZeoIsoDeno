@@ -3,6 +3,7 @@ import { list_to_asset } from "../../assetUtils.ts";
 
 export const asset_NatureRock: TypeAssetGroupConfig = {
   "src": "./img/asset-opti/environement/NatureRock.png",
+  "mgroup": "4xEnvItems",
   "group": "NatureRock",
   "images": list_to_asset([
     "rock_largeA",

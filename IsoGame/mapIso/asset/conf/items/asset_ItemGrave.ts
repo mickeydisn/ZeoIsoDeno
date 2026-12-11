@@ -3,6 +3,7 @@ import { list_to_asset } from "../../assetUtils.ts";
 
 export const asset_ItemGrave: TypeAssetGroupConfig = {
   "src": "./img/asset-opti/items/ItemGrave.png",
+  "mgroup": "4xItems",
   "group": "ItemGrave",
   "images": list_to_asset([
     "gravestoneDecorative",

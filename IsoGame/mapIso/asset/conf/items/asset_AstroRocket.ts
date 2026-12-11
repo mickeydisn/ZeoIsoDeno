@@ -3,6 +3,7 @@ import { list_to_asset } from "../../assetUtils.ts";
 
 export const asset_AstroRocket: TypeAssetGroupConfig = {
   "src": "./img/asset-opti/items/AstroRocket.png",
+  "mgroup": "4xItems",
   "group": "AstroRocket",
   "images": list_to_asset([
     "rocket_fuelB",

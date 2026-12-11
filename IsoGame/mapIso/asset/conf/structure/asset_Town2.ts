@@ -3,6 +3,7 @@ import { list_to_asset } from "../../assetUtils.ts";
 
 export const asset_Town2: TypeAssetGroupConfig = {
   "src": "./img/asset-opti/structure/Town2.png",
+  "mgroup": "Structur",
   "group": "Town2",
   "images": list_to_asset([
     "wallWoodArchTopDetail",

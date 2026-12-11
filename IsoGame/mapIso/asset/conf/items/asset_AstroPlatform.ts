@@ -3,6 +3,7 @@ import { list_to_asset } from "../../assetUtils.ts";
 
 export const asset_AstroPlatform: TypeAssetGroupConfig = {
   "src": "./img/asset-opti/items/AstroPlatform.png",
+  "mgroup": "4xItems",
   "group": "AstroPlatform",
   "images": list_to_asset([
     "platform_center",

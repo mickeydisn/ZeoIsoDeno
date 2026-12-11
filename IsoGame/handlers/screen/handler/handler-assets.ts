@@ -14,6 +14,7 @@ import {
 
 export interface EventAssetGroups extends TBaseMessage<"assetGroups"> {
   groups: Array<{
+    mgroup: string;
     group: string;
     imgType: string;
     images: string[];

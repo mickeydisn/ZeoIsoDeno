@@ -3,6 +3,7 @@ import { list_to_asset } from "../../assetUtils.ts";
 
 export const asset_NatureTree: TypeAssetGroupConfig = {
   "src": "./img/asset-opti/environement/NatureTree.png",
+  "mgroup": "4xEnvItems",
   "group": "NatureTree",
   "scall": true,
   "images": list_to_asset([
