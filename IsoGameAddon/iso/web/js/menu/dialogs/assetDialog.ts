@@ -47,40 +47,81 @@ function renderGroupList(
   el: HTMLElement,
   onImageSelect: (imageName: string) => void,
 ): void {
-  const mGroup = [...new Set(assetGroups.map((g) => g.mgroup))].sort();
+  // Build mgroup -> groups map
+  const mGroupMap = new Map<
+    string,
+    Array<{ group: string; images: string[] }>
+  >();
+  for (const g of assetGroups) {
+    const list = mGroupMap.get(g.mgroup) ?? [];
+    list.push({ group: g.group, images: g.images });
+    mGroupMap.set(g.mgroup, list);
+  }
+  const mGroups = [...mGroupMap.keys()].sort();
 
   const s = `
-    <ul>
-      ${
-    mGroup.map((mgroup) => `
-        <li class="group-item" data-mgroup-name="${mgroup}">
-          <button class="select-btn">${mgroup} </button>
+    <ul class="asset-mgroup-list">
+      ${mGroups
+        .map(
+          (mgroup, i) => `
+        <li class="asset-mgroup-item">
+          <input
+            type="checkbox"
+            id="asset-mgroup-cb-${i}"
+            class="asset-mgroup-cb"
+            data-mgroup-name="${mgroup}"
+          />
+          <label for="asset-mgroup-cb-${i}" class="asset-mgroup-label">
+            ${mgroup}
+          </label>
+          <ul class="asset-group-sub-list">
+            ${mGroupMap
+              .get(mgroup)!
+              .map(
+                (group) => `
+              <li class="asset-group-item" data-mgroup-name="${mgroup}" data-group-name="${group.group}">
+                <button class="select-btn" type="button">
+                  ${group.group} (${group.images.length})
+                </button>
+              </li>
+            `
+              ).join("")}
+          </ul>
         </li>
-      `).join("")
-  }
+      `
+        )
+        .join("")}
     </ul>
   `;
 
-  el.innerHTML = `
-    ${s}
-    <ul>
-      ${
-    assetGroups.map((group) => `
-        <li class="group-item" data-group-name="${group.group}">
-          <button class="select-btn">${group.group} (${group.images.length})</button>
-        </li>
-      `).join("")
-  }
-    </ul>
-  `;
+  el.innerHTML = s;
 
-  el.querySelectorAll("li.group-item").forEach((li) => {
+  // select a group inside an mgroup
+  el.querySelectorAll("li.asset-group-item").forEach((li) => {
     li.addEventListener("click", (e) => {
+      const mgroupName =
+        (e.currentTarget as HTMLElement).dataset.mgroupName || "";
       const groupName =
         (e.currentTarget as HTMLElement).getAttribute("data-group-name") || "";
-      const group = assetGroups.find((g) => g.group === groupName);
+      const group = assetGroups.find(
+        (g) => g.mgroup === mgroupName && g.group === groupName,
+      );
       assetGroupSelected = group || null;
       onImageSelect(assetGroupSelected?.images[0] || "");
+    });
+  });
+
+  // hidden checkbox trick: only one mgroup open at a time, all closed by default
+  el.querySelectorAll<HTMLInputElement>("input.asset-mgroup-cb").forEach(
+    (cb) => {
+    cb.addEventListener("change", () => {
+      if (cb.checked) {
+        el.querySelectorAll<HTMLInputElement>(
+          "input.asset-mgroup-cb",
+        ).forEach((other) => {
+          if (other !== cb) other.checked = false;
+        });
+      }
     });
   });
 }

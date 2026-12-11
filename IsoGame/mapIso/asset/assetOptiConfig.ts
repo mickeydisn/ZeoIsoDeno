@@ -28,6 +28,7 @@ import { asset_Gemini2_G3_1 } from "@iso-game/mapIso/asset/conf/items-single/ass
 import { asset_Gemini2_G4_1 } from "@iso-game/mapIso/asset/conf/items-single/asset_gemini2_G4.ts";
 import { asset_Gemini2_G5_1 } from "@iso-game/mapIso/asset/conf/items-single/asset_gemini2_G5.ts";
 import { asset_Gemini2_G6_1 } from "@iso-game/mapIso/asset/conf/items-single/asset_gemini2_G6.ts";
+import { asset_ItemBlob } from "@iso-game/mapIso/asset/conf/items-single-2/asset_items-blob.ts";
 import {
   asset_Base_RoofCorner,
   asset_Base_RoofInnerCorner,
@@ -86,7 +87,9 @@ export const assetOptiConfig: TypeAssetGroupConfig[] = [
   asset_Base_RoofSlop,
   asset_Base_RoofInnerCorner,
   asset_Base_RoofCorner,
-
+  // ---------------
+  // asset_item-single-2,
+  asset_ItemBlob,
   // ---------------
   // items
   asset_ItemTech,

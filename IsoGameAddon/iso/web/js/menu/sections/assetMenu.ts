@@ -48,7 +48,80 @@ export const assetCssClass = /*css*/ `
   }
   #dialog-tool-asset-group-list {
     display: flex;
-    overflow: scroll;
+    flex-direction: column;
+    overflow: auto;
+    gap: 4px;
+  }
+  #dialog-tool-asset-group-list .asset-mgroup-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #dialog-tool-asset-group-list .asset-mgroup-item {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  /* hide the real checkbox — its label does the toggling */
+  #dialog-tool-asset-group-list input.asset-mgroup-cb {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    margin: 0;
+    width: 0;
+    height: 0;
+  }
+  /* mgroup header */
+  #dialog-tool-asset-group-list label.asset-mgroup-label {
+    display: block;
+    padding: 6px 10px;
+    background: #4a4a4a;
+    color: #fff;
+    border: 1px solid #555;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 0.85rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  #dialog-tool-asset-group-list label.asset-mgroup-label:hover {
+    background: #5a5a5a;
+  }
+  /* sub list: closed by default, open when its checkbox is checked */
+  #dialog-tool-asset-group-list .asset-group-sub-list {
+    display: none;
+    list-style: none;
+    margin: 2px 0 0 0;
+    padding: 0 0 0 10px;
+    border-left: 2px solid #666;
+  }
+  #dialog-tool-asset-group-list input.asset-mgroup-cb:checked ~ .asset-group-sub-list {
+    display: block;
+  }
+  #dialog-tool-asset-group-list .asset-group-item {
+    list-style: none;
+    padding: 1px 0;
+    margin: 0;
+  }
+  #dialog-tool-asset-group-list .asset-group-item .select-btn {
+    width: 100%;
+    text-align: left;
+    background: #2a2a2a;
+    border: 1px solid #444;
+    color: #ccc;
+    padding: 3px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: monospace;
+  }
+  #dialog-tool-asset-group-list .asset-group-item .select-btn:hover {
+    background: #3a3a3a;
+    color: #fff;
+    border-color: #777;
   }
   #dialog-tool-asset-image-list {
     display: flex;
@@ -210,7 +283,12 @@ export function initAssetGroups(
 }
 
 export function handleAssetGroups(
-  groups: Array<{ group: string; imgType: string; images: string[] }>,
+  groups: Array<{
+    mgroup: string;
+    group: string;
+    imgType: string;
+    images: string[];
+  }>,
 ): void {
   setAssetGroups(groups);
 

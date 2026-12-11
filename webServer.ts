@@ -12,10 +12,8 @@ import * as esbuild from "npm:esbuild@0.20.2";
 import { editorRouter } from "./IsoGameAddon/editor/server.ts";
 
 import { serveStatic as StaticRouterIso } from "./IsoGameAddon/iso/web/serveIso.ts";
-import { serveStatic as serveStaticAsset } from "./IsoGameAddon/assets-manager/web/serveStatic.ts";
 import { serveStatic as serveStaticEditor } from "./IsoGameAddon/editor/web/serveEditor.ts";
 import { serveStatic as serveStaticPallet } from "./IsoGameAddon/pallet/web/servePallet.ts";
-import { assetsManagerRouter } from "./IsoGameAddon/assets-manager/server.ts";
 import { mapRouter } from "./IsoGame/map/persistence/map/mapRouter.ts";
 import { userRouter } from "./IsoGame/map/persistence/user/userRouter.ts";
 
@@ -76,9 +74,6 @@ app.use(async (ctx: Context, next) => {
   await next();
 });
 
-app.use(assetsManagerRouter.routes());
-app.use(assetsManagerRouter.allowedMethods());
-
 // Persistance
 app.use(mapRouter.routes());
 app.use(mapRouter.allowedMethods());
@@ -102,7 +97,6 @@ app.use(isoStaticRouter.allowedMethods());
 
 // /assets-manager/
 const assetStaticRouter = new Router();
-assetStaticRouter.get("/assets-manager/(.*)", serveStaticAsset);
 app.use(assetStaticRouter.routes());
 app.use(assetStaticRouter.allowedMethods());
 
