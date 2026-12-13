@@ -60,27 +60,7 @@ export class FrameCache {
 
 type RGB = [number, number, number];
 
-const LAND: [number, RGB][] = [
-  [0, [62, 88, 50]],
-  [0.45, [104, 118, 66]],
-  [0.75, [138, 120, 84]],
-  [1, [186, 178, 160]],
-];
-const WATER: RGB = [40, 70, 96];
-const ROCK: RGB = [70, 70, 64];
 const FRISE: RGB = [226, 165, 58];
-
-function landColor(t: number): RGB {
-  for (let i = 1; i < LAND.length; i++) {
-    const [t1, c1] = LAND[i];
-    if (t <= t1) {
-      const [t0, c0] = LAND[i - 1];
-      const u = (t - t0) / (t1 - t0 || 1);
-      return [c0[0] + (c1[0] - c0[0]) * u, c0[1] + (c1[1] - c0[1]) * u, c0[2] + (c1[2] - c0[2]) * u];
-    }
-  }
-  return LAND[LAND.length - 1][1];
-}
 
 /** Distinct colours for building types, by their place in the type list. */
 export function typeColor(index: number): RGB {
@@ -111,16 +91,13 @@ export function paintFrame(
   typeIndex: Map<number, number>,
   out: Uint8ClampedArray,
 ): void {
-  const { size, water, block } = result.terrain;
-  const relief = Math.max(1, result.input.terrain.relief);
+  const { size, water, rgb } = result.terrain;
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const i = y * size + x;
-      let c: RGB;
+      // Ground: the tile colour of the map generator.
+      let c: RGB = [rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]];
       const lvl = frame.lvl[i];
-      if (water[i]) c = WATER;
-      else if (block[i]) c = ROCK;
-      else c = landColor(Math.max(0, Math.min(1, lvl / relief)));
 
       if (layers.roads && frame.color[i] !== -1) {
         const p = frame.color[i];
@@ -138,7 +115,7 @@ export function paintFrame(
 
       let shade = 1;
       if (layers.relief && x > 0 && y > 0 && !water[i]) {
-        shade = Math.max(0.65, Math.min(1.35, 1 + (lvl - frame.lvl[i - size - 1]) * 0.09));
+        shade = Math.max(0.65, Math.min(1.35, 1 + (lvl - frame.lvl[i - size - 1]) * 0.06));
       }
       const o = i * 4;
       out[o] = c[0] * shade;

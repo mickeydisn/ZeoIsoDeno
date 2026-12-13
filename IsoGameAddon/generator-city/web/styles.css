@@ -39,9 +39,10 @@ code { font-family: var(--mono); font-size: 11px; background: var(--surface-2); 
 .cfg-actions { flex-wrap: nowrap; gap: 6px; }
 .cfg-actions button { flex: 1; padding: 0 4px; min-width: 0; }
 
-.seed-row { display: flex; align-items: flex-end; gap: 6px; }
-.seed-row .field { flex: 1; }
-.seed-row input { width: 100%; }
+.map-link { flex: none; align-self: flex-end; }
+.origin-row .field { flex: 1; min-width: 0; }
+.move-pad { display: flex; gap: 2px; align-self: flex-end; }
+.move-pad button { min-width: 0; padding: 0 7px; }
 .tgrid { display: grid; grid-template-columns: max-content 1fr 44px; gap: 4px 8px; align-items: center; margin-top: 8px; }
 .tgrid label { color: var(--muted); font-size: 12px; }
 .tgrid input[type="range"] { width: 100%; }
@@ -68,34 +69,8 @@ code { font-family: var(--mono); font-size: 11px; background: var(--surface-2); 
 .variant .hint { font-size: 10px; }
 
 /* ---------- 4. stage ---------- */
-.stage-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 16px;
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--line);
-}
-.layers { display: flex; flex-wrap: wrap; gap: 0 12px; }
-.layers .check { min-height: 28px; font-size: 12px; gap: 5px; }
+/* The map canvas, its bar and hover line: lib/css/mapView.css. */
 .legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); }
-.zoom { display: flex; gap: 4px; margin-left: auto; }
-.zoom button { min-width: 30px; }
-
-.canvas-wrap { position: relative; flex: 1; min-height: 200px; overflow: hidden; background: var(--bg); }
-.canvas-wrap canvas { position: absolute; inset: 0; display: block; cursor: crosshair; touch-action: none; }
-.canvas-wrap canvas.is-panning { cursor: grabbing; }
-
-.hover-line {
-  min-height: 24px;
-  padding: 4px 12px;
-  font-size: 11px;
-  color: var(--muted);
-  border-top: 1px solid var(--line);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 /* ---------- 5. replay ---------- */
 .replay { padding: 4px 12px 10px; border-top: 1px solid var(--line); background: var(--surface); }

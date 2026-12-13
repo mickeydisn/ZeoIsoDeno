@@ -29,6 +29,9 @@ import {
 } from "../../lib/engine/generator/city/model.ts";
 import type { SimResult } from "../../lib/engine/generator/city/sim/run.ts";
 import { DEFAULT_TERRAIN, TERRAIN_RANGES, type TerrainParams } from "../../lib/engine/generator/city/sim/terrain.ts";
+import { defaultMapConf } from "../../lib/engine/generator/map/conf.ts";
+import { loadMap } from "../../lib/engine/generator/map/model.ts";
+import type { MapConf } from "../../lib/engine/generator/map/types.ts";
 import { SimClient } from "./simClient.ts";
 import { pathOf, refreshRow, renderInspector } from "./ui/inspector.ts";
 import { DEFAULT_LAYERS, type Layers } from "./ui/render.ts";
@@ -87,6 +90,8 @@ export class CityApp {
 
   private configs = new Map<string, LoadedConf>();
   private knownTypes: BuildingType[] = [];
+  /** Map configs of IsoConf/generator-map/, for the preview map. */
+  private maps = new Map<string, MapConf>();
   private prefs = loadPrefs();
   private open = new Set(this.prefs.open);
   private result: SimResult | null = null;
@@ -115,7 +120,7 @@ export class CityApp {
     this.inspectorRoot.classList.toggle("show-help", this.prefs.help);
     this.replay.speedSel.value = this.prefs.speed;
     this.restoreOpen(document.body);
-    renderTerrain(this.terrainRoot, this.prefs.terrain, this.prefs.start);
+    this.renderTerrain();
     renderStats(this.statsRoot, null, "");
     warnBeforeUnload(() => [...this.configs.values()].some(isDirty));
     window.addEventListener("hashchange", () => {
@@ -130,6 +135,8 @@ export class CityApp {
     try {
       const state = await fetchState();
       this.knownTypes = state.buildingTypes;
+      this.maps = new Map(Object.entries(state.maps ?? {}).map(([name, files]) => [name, loadMap(files).conf]));
+      this.renderTerrain();
       this.configs = new Map(Object.entries(state.configs).map(([name, text]) => [name, loadConfText(text)]));
       const fromHash = decodeURIComponent(location.hash.slice(1));
       const name = [fromHash, this.prefs.current, TEMPLATE].find((n) => n && this.configs.has(n)) ??
@@ -332,7 +339,7 @@ export class CityApp {
     const c = this.current;
     if (!c) return;
     try {
-      const out = await this.sim.run([{ conf: structuredClone(c.conf), terrain: { ...this.prefs.terrain }, start: this.prefs.start }]);
+      const out = await this.sim.run([{ conf: structuredClone(c.conf), map: this.mapConf(), terrain: { ...this.prefs.terrain }, start: this.prefs.start }]);
       if (!out) return; // replaced by a newer run
       this.result = out[0];
       this.simError = "";
@@ -345,16 +352,25 @@ export class CityApp {
     renderStats(this.statsRoot, this.result, this.simError);
   }
 
+  /** The preview map's config (the game's values when the name is unknown). */
+  private mapConf(): MapConf {
+    return this.maps.get(this.prefs.terrain.map) ?? defaultMapConf();
+  }
+
+  private renderTerrain(): void {
+    renderTerrain(this.terrainRoot, this.prefs.terrain, this.prefs.start, [...this.maps.keys()]);
+  }
+
   private setStart(start: { x: number; y: number } | null): void {
     this.prefs.start = start;
-    renderTerrain(this.terrainRoot, this.prefs.terrain, start);
+    this.renderTerrain();
     this.savePrefs();
     this.scheduleSim(0);
   }
 
   private setTerrain(patch: Partial<TerrainParams>, rerender = true): void {
     this.prefs.terrain = clampTerrain({ ...this.prefs.terrain, ...patch }, this.prefs.terrain);
-    if (rerender) renderTerrain(this.terrainRoot, this.prefs.terrain, this.prefs.start);
+    if (rerender) this.renderTerrain();
     this.savePrefs();
     this.scheduleSim();
   }
@@ -364,10 +380,14 @@ export class CityApp {
     if (!c) return;
     const root = byId("variations");
     root.innerHTML = `<p class="hint">Running…</p>`;
-    const seed = this.prefs.terrain.seed;
-    const inputs = Array.from({ length: 6 }, (_, i) => ({
+    // The six squares around the preview map.
+    const t = this.prefs.terrain;
+    const map = this.mapConf();
+    const around = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1]];
+    const inputs = around.map(([dx, dy]) => ({
       conf: structuredClone(c.conf),
-      terrain: { ...this.prefs.terrain, seed: seed + i + 1 },
+      map,
+      terrain: { ...t, x: t.x + dx * t.size, y: t.y + dy * t.size },
       start: this.prefs.start,
     }));
     try {
@@ -401,24 +421,26 @@ export class CityApp {
       const el = ev.target as HTMLInputElement;
       const key = el.dataset.t as keyof TerrainParams | undefined;
       if (!key) return;
+      if (key === "map") return this.setTerrain({ map: el.value }, true);
       const value = typedNum(el.value, { min: TERRAIN_RANGES[key].min, max: TERRAIN_RANGES[key].max }, this.prefs.terrain[key]);
       const out = document.getElementById(`t-${key}-v`);
       if (out) out.textContent = String(value);
       this.setTerrain({ [key]: value }, false);
     });
     this.terrainRoot.addEventListener("click", (ev) => {
-      const act = (ev.target as Element).closest<HTMLElement>("[data-act]")?.dataset.act;
-      const seed = this.prefs.terrain.seed;
-      if (act === "seed-prev") this.setTerrain({ seed: Math.max(0, seed - 1) });
-      else if (act === "seed-next") this.setTerrain({ seed: seed + 1 });
-      else if (act === "seed-random") this.setTerrain({ seed: Math.floor(Math.random() * 100000) });
-      else if (act === "start-centre") this.setStart(null);
+      const btn = (ev.target as Element).closest<HTMLElement>("[data-act]");
+      const act = btn?.dataset.act;
+      const t = this.prefs.terrain;
+      if (act === "move") {
+        const half = Math.round(t.size / 2);
+        this.setTerrain({ x: t.x + Number(btn!.dataset.dx) * half, y: t.y + Number(btn!.dataset.dy) * half });
+      } else if (act === "start-centre") this.setStart(null);
     });
 
     byId("btnVariations").addEventListener("click", () => void this.variations());
     byId("variations").addEventListener("click", (ev) => {
-      const v = (ev.target as Element).closest<HTMLElement>("[data-seed]");
-      if (v) this.setTerrain({ seed: +v.dataset.seed! });
+      const v = (ev.target as Element).closest<HTMLElement>("[data-x]");
+      if (v) this.setTerrain({ x: +v.dataset.x!, y: +v.dataset.y! });
     });
 
     // <details> toggle does not bubble: listen in the capture phase.

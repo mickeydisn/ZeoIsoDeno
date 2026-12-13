@@ -1,43 +1,43 @@
 /**
- * Preview terrain for the city simulator: a square height map made of value
- * noise, lakes (blocked tiles under the water line) and scattered rocks
- * (blocked tiles). Pure and seeded: the same params give the same terrain.
+ * Terrain of the city simulator.
+ *
+ *  - mapTerrain: the preview map, a square of the game's world made by the
+ *    Map Generator's engine (lib/engine/generator/map) from a map config:
+ *    same levels, water and colours as the game (no tile is blocked there).
+ *  - makeTestTerrain: a seeded value-noise map with lakes and rocks (blocked
+ *    tiles), for the pathfinder tests.
  */
+import { generateRegion } from "../../map/generate.ts";
+import type { MapConf } from "../../map/types.ts";
 
+/** The preview map: a square of the world, from a map config of IsoConf/generator-map/. */
 export interface TerrainParams {
-  seed: number;
+  /** Map config name (IsoConf/generator-map/<map>/). */
+  map: string;
+  /** World tile of the map's top-left corner. */
+  x: number;
+  y: number;
   /** Width and height in tiles. */
   size: number;
-  /** Highest level. The pathfinder refuses steps of more than 2 levels. */
-  relief: number;
-  /** Size of the hills, in tiles. */
-  scale: number;
-  /** Part of the land under water (blocked), 0..0.6. */
-  water: number;
-  /** Chance of a rock (blocked tile) on each tile, 0..0.2. */
-  rocks: number;
   /** Tiles covered by one building (the game grows a real building there). */
   buildSize: number;
 }
 
 export const DEFAULT_TERRAIN: TerrainParams = {
-  seed: 1,
+  map: "default",
+  x: -130,
+  y: -130,
   size: 260,
-  relief: 24,
-  scale: 48,
-  water: 0.12,
-  rocks: 0.01,
   buildSize: 14,
 };
 
+type NumKey = Exclude<keyof TerrainParams, "map">;
+
 /** Ranges for the UI and for clamping stored values. */
-export const TERRAIN_RANGES: Record<keyof TerrainParams, { min: number; max: number; step: number }> = {
-  seed: { min: 0, max: 2 ** 31 - 1, step: 1 },
+export const TERRAIN_RANGES: Record<NumKey, { min: number; max: number; step: number }> = {
+  x: { min: -1e6, max: 1e6, step: 1 },
+  y: { min: -1e6, max: 1e6, step: 1 },
   size: { min: 60, max: 400, step: 10 },
-  relief: { min: 0, max: 120, step: 1 },
-  scale: { min: 8, max: 200, step: 1 },
-  water: { min: 0, max: 0.6, step: 0.01 },
-  rocks: { min: 0, max: 0.2, step: 0.01 },
   buildSize: { min: 1, max: 80, step: 1 },
 };
 
@@ -45,12 +45,27 @@ export interface Terrain {
   size: number;
   /** Level of each tile (index y * size + x). */
   lvl: Float32Array;
-  /** 1 = blocked (water or rock). */
+  /** 1 = blocked (the pathfinder refuses it). */
   block: Uint8Array;
-  /** 1 = water (also blocked), for the colours only. */
+  /** 1 = water, for the colours and the tile info. */
   water: Uint8Array;
   /** Per-tile random 0..1, the game's tile.rFlore. */
   rFlore: Float32Array;
+  /** Ground colour of each tile (rgb, 3 per tile). */
+  rgb: Uint8Array;
+}
+
+/** Seed of the building shapes for a preview map (stands in for the game's building generator). */
+export const terrainSeed = (p: TerrainParams): number => (Math.imul(p.x | 0, 73856093) ^ Math.imul(p.y | 0, 19349663)) >>> 0;
+
+/** The preview map from the map generator: the game's tile levels (smoothed), water and colours. */
+export function mapTerrain(map: MapConf, p: TerrainParams): Terrain {
+  const r = generateRegion(map, { x: p.x, y: p.y, size: p.size, step: 1 });
+  const n = p.size * p.size;
+  const water = new Uint8Array(n);
+  const fLvl = r.fields.fLvl;
+  for (let i = 0; i < n; i++) if (fLvl[i] < map.world.waterLvl) water[i] = 1;
+  return { size: p.size, lvl: r.fields.lvl, block: new Uint8Array(n), water, rFlore: r.fields.rFlore, rgb: r.rgb };
 }
 
 /** Integer hash of (x, y, seed) to 0..1. */
@@ -94,7 +109,25 @@ function fbm(x: number, y: number, seed: number): number {
   return sum / norm;
 }
 
-export function makeTerrain(p: TerrainParams): Terrain {
+// ---------- test terrain ----------
+
+export interface TestTerrainParams {
+  seed: number;
+  size: number;
+  /** Highest level. The pathfinder refuses steps of more than 2 levels. */
+  relief: number;
+  /** Size of the hills, in tiles. */
+  scale: number;
+  /** Part of the land under water (blocked), 0..0.6. */
+  water: number;
+  /** Chance of a rock (blocked tile) on each tile, 0..0.2. */
+  rocks: number;
+}
+
+export const TEST_TERRAIN: TestTerrainParams = { seed: 1, size: 120, relief: 24, scale: 48, water: 0.12, rocks: 0.01 };
+
+/** Value-noise map with lakes and rocks (blocked tiles), grey-green by level: for the tests. */
+export function makeTestTerrain(p: TestTerrainParams): Terrain {
   const n = p.size * p.size;
   const height = new Float32Array(n);
   for (let y = 0; y < p.size; y++) {
@@ -110,6 +143,7 @@ export function makeTerrain(p: TerrainParams): Terrain {
   const block = new Uint8Array(n);
   const water = new Uint8Array(n);
   const rFlore = new Float32Array(n);
+  const rgb = new Uint8Array(n * 3);
   for (let i = 0; i < n; i++) {
     const x = i % p.size, y = (i / p.size) | 0;
     const hgt = height[i];
@@ -122,6 +156,8 @@ export function makeTerrain(p: TerrainParams): Terrain {
       if (hash01(x, y, p.seed ^ 0x5bd1e995) < p.rocks) block[i] = 1;
     }
     rFlore[i] = hash01(x, y, p.seed ^ 0x27d4eb2d);
+    const g = water[i] ? 0 : 0.4 + 0.6 * (lvl[i] / Math.max(1, p.relief));
+    rgb.set(water[i] ? [40, 70, 96] : block[i] ? [70, 70, 64] : [90 * g, 120 * g, 70 * g], i * 3);
   }
-  return { size: p.size, lvl, block, water, rFlore };
+  return { size: p.size, lvl, block, water, rFlore, rgb };
 }

@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
- * Variations: the same config on the next seeds, as thumbnails. A click
- * takes that seed.
+ * Variations: the same config on other places of the world, as
+ * thumbnails. A click moves the preview map there.
  */
 import { esc } from "../../../lib/web/dom.ts";
 import type { SimResult } from "../../../lib/engine/generator/city/sim/run.ts";
@@ -21,12 +21,14 @@ export function renderVariations(root: HTMLElement, results: SimResult[]): void 
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "variant";
-    btn.dataset.seed = String(r.input.terrain.seed);
-    btn.title = `Use seed ${r.input.terrain.seed}`;
+    const t = r.input.terrain;
+    btn.dataset.x = String(t.x);
+    btn.dataset.y = String(t.y);
+    btn.title = `Move the preview map to (${t.x}, ${t.y})`;
     btn.append(canvas);
     btn.insertAdjacentHTML(
       "beforeend",
-      `<span class="mono">seed ${esc(r.input.terrain.seed)}</span>
+      `<span class="mono">${esc(t.x)}, ${esc(t.y)}</span>
        <span class="hint">${s.roads + s.crossings + s.connects} roads · ${s.buildings} bld${
         s.idleRoadSteps ? ` · <b class="warn">${s.idleRoadSteps} idle</b>` : ""
       }</span>`,

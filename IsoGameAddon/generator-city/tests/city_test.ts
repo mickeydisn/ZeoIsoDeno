@@ -27,8 +27,10 @@ import {
   unknownBuildTypes,
 } from "../../lib/engine/generator/city/model.ts";
 import { PathFactory } from "../../lib/engine/generator/city/sim/path.ts";
-import { runSimulation, type SimInput } from "../../lib/engine/generator/city/sim/run.ts";
-import { DEFAULT_TERRAIN, makeTerrain, rng } from "../../lib/engine/generator/city/sim/terrain.ts";
+import { runOnTerrain, runSimulation, type SimInput } from "../../lib/engine/generator/city/sim/run.ts";
+import { DEFAULT_TERRAIN, makeTestTerrain, mapTerrain, rng, TEST_TERRAIN } from "../../lib/engine/generator/city/sim/terrain.ts";
+import { defaultMapConf } from "../../lib/engine/generator/map/conf.ts";
+import { generateRegion } from "../../lib/engine/generator/map/generate.ts";
 import { type SimTile, SimWorld } from "../../lib/engine/generator/city/sim/world.ts";
 import { FrameCache } from "../web/ui/render.ts";
 
@@ -133,8 +135,9 @@ Deno.test("model: names, colours, building types, terrain clamp", () => {
   assertEquals(hexToRgb("blue"), null);
   assertEquals(unknownBuildTypes(defaultCityConf(), ["lab_border_a"]), ["WcBuildConf_LabBorderA", "WcBuildConf_RLabA"]);
   assertEquals(unknownBuildTypes(defaultCityConf(), []), []);
-  const t = clampTerrain({ size: 9999, seed: 3.7, water: -1 }, DEFAULT_TERRAIN);
-  assertEquals([t.size, t.seed, t.water], [400, 4, 0]);
+  const t = clampTerrain({ size: 9999, x: 3.7, map: "../x" }, DEFAULT_TERRAIN);
+  assertEquals([t.size, t.x, t.y, t.map], [400, 4, DEFAULT_TERRAIN.y, "default"]);
+  assertEquals(clampTerrain({ map: "islands" }, DEFAULT_TERRAIN).map, "islands");
 });
 
 // ---------- simulator ----------
@@ -171,7 +174,7 @@ function originalPath(world: SimWorld, a: SimTile, b: SimTile, axeCount: number)
 }
 
 Deno.test("sim: the heap pathfinder finds the game's exact paths", () => {
-  const world = new SimWorld(makeTerrain({ ...DEFAULT_TERRAIN, size: 80, seed: 7, rocks: 0.08, relief: 30 }));
+  const world = new SimWorld(makeTestTerrain({ ...TEST_TERRAIN, size: 80, seed: 7, rocks: 0.08, relief: 30 }));
   const random = rng(11);
   let found = 0;
   for (let k = 0; k < 60; k++) {
@@ -189,18 +192,34 @@ Deno.test("sim: the heap pathfinder finds the game's exact paths", () => {
   assert(found > 20, `only ${found} paths found: test map too blocked`);
 });
 
-const input = (seed = 1): SimInput => ({ conf: defaultCityConf(), terrain: { ...DEFAULT_TERRAIN, seed }, start: null });
+const MAP = defaultMapConf();
+const input = (dx = 0): SimInput => ({
+  conf: defaultCityConf(),
+  map: MAP,
+  terrain: { ...DEFAULT_TERRAIN, x: DEFAULT_TERRAIN.x + dx },
+  start: null,
+});
+
+Deno.test("sim: the preview map is the map generator's terrain (the game's tiles)", () => {
+  const p = { ...DEFAULT_TERRAIN, size: 64 };
+  const t = mapTerrain(MAP, p);
+  const r = generateRegion(MAP, { x: p.x, y: p.y, size: 64, step: 1 });
+  assertEquals(t.lvl, r.fields.lvl);
+  assertEquals(t.rgb, r.rgb);
+  for (let i = 0; i < t.water.length; i++) assertEquals(t.water[i], r.fields.fLvl[i] < MAP.world.waterLvl ? 1 : 0);
+  assertEquals(t.block.filter((b) => b).length, 0);
+});
 
 Deno.test("sim: same input, same city; the default config grows roads and buildings", () => {
-  const a = runSimulation(input(1));
-  const b = runSimulation(input(1));
+  const a = runSimulation(input(0));
+  const b = runSimulation(input(0));
   assertEquals(a.steps.map((s) => [s.kind, s.from, s.to]), b.steps.map((s) => [s.kind, s.from, s.to]));
   assertEquals({ ...a.stats, ms: 0 }, { ...b.stats, ms: 0 });
   assert(a.stats.roads > 5, `roads: ${a.stats.roads}`);
   assert(a.stats.buildings > 5, `buildings: ${a.stats.buildings}`);
   assertEquals(a.steps.filter((s) => s.loop >= 0 && s.section !== "mainBuilding" && s.kind !== "connect").length, a.input.conf.count);
   assertNotEquals(
-    JSON.stringify(runSimulation(input(2)).steps.map((s) => s.to)),
+    JSON.stringify(runSimulation(input(-260)).steps.map((s) => s.to)),
     JSON.stringify(a.steps.map((s) => s.to)),
   );
 });
@@ -209,14 +228,19 @@ Deno.test("sim: no road step -> only the start node; a blocked start moves to a 
   const conf = defaultCityConf();
   conf.count = 0;
   conf.mainBuilding.count = 0;
-  const r = runSimulation({ conf, terrain: { ...DEFAULT_TERRAIN, size: 60 }, start: { x: 5, y: 5 } });
+  const terrain = makeTestTerrain({ ...TEST_TERRAIN, size: 60, water: 0.3 });
+  const blocked = terrain.block.indexOf(1);
+  assert(blocked >= 0, "test map has no blocked tile");
+  const want = { x: blocked % 60, y: Math.floor(blocked / 60) };
+  const r = runOnTerrain({ ...input(), conf, start: want }, terrain, 1);
   assertEquals(r.steps.length, 0);
   assertEquals(r.nodes.length, 1);
   assertEquals(r.terrain.block[r.start.y * r.terrain.size + r.start.x], 0);
+  assertNotEquals(r.start, want);
 });
 
 Deno.test("replay: a frame is the same going forward or back", () => {
-  const r = runSimulation(input(3));
+  const r = runSimulation(input(130));
   const k = Math.floor(r.steps.length / 2);
   const fresh = new FrameCache(r).at(k);
   const cache = new FrameCache(r);

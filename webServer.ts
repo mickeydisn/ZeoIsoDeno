@@ -16,6 +16,7 @@ import { buildingRouter } from "./IsoGameAddon/generator-building/serveBuilding.
 import { composerRouter } from "./IsoGameAddon/asset-composer/serveComposer.ts";
 import { sheetEditorRouter } from "./IsoGameAddon/asset-sheet-editor/serveSheetEditor.ts";
 import { toolsCityRouter } from "./IsoGameAddon/generator-city/serveToolsCity.ts";
+import { mapGeneratorRouter } from "./IsoGameAddon/generator-map/serveMapGenerator.ts";
 import { assetManagerRouter } from "./IsoGameAddon/asset-manager/serveAssetManager.ts";
 import { homeRouter } from "./IsoGameAddon/home/serveHome.ts";
 import { assetConfigRouter } from "./IsoGame/mapIso/asset/assetConfigFiles.ts";
@@ -125,6 +126,8 @@ app.use(sheetEditorRouter.routes());
 app.use(sheetEditorRouter.allowedMethods());
 app.use(toolsCityRouter.routes());
 app.use(toolsCityRouter.allowedMethods());
+app.use(mapGeneratorRouter.routes());
+app.use(mapGeneratorRouter.allowedMethods());
 
 console.log(`Server running on http://localhost:${port}`);
 

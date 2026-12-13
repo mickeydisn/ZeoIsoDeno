@@ -1,0 +1,34 @@
+/* =====================================================================
+   Map canvas of lib/web/mapView.ts (City Config Editor, Map Generator).
+   In a .main column:
+     .map-bar    toggles (.map-layers), a legend, the zoom buttons (.map-zoom)
+     .map-wrap   holds the canvas; fills the column
+     .map-hover  one line about the tile under the pointer
+   ===================================================================== */
+.map-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.map-layers { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.map-layers .check { min-height: 28px; font-size: 12px; gap: 5px; }
+.map-zoom { display: flex; gap: 4px; margin-left: auto; }
+.map-zoom button { min-width: 30px; }
+
+.map-wrap { position: relative; flex: 1; min-height: 200px; overflow: hidden; background: var(--bg); }
+.map-wrap canvas { position: absolute; inset: 0; display: block; cursor: crosshair; touch-action: none; }
+.map-wrap canvas.is-panning { cursor: grabbing; }
+
+.map-hover {
+  min-height: 24px;
+  padding: 4px 12px;
+  font-size: 11px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

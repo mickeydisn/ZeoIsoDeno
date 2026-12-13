@@ -1,14 +1,19 @@
 /**
- * One simulation: terrain + config + start -> every step of the city and
- * its stats. Pure (no DOM): runs in the web worker and in the tests.
+ * One simulation: map config + preview square + city config + start ->
+ * every step of the city and its stats. The terrain comes from the Map
+ * Generator's engine, like the game's tiles. Pure (no DOM): runs in the web
+ * worker and in the tests.
  */
 import { type CityConf, cityParamOf } from "../../../../../../IsoGame/map/generator/city/cityConf.ts";
 import { type CityNodeInfo, type CityStep, SimCity } from "./city.ts";
-import { makeTerrain, type Terrain, type TerrainParams } from "./terrain.ts";
+import type { MapConf } from "../../map/types.ts";
+import { mapTerrain, type Terrain, type TerrainParams, terrainSeed } from "./terrain.ts";
 import { SimWorld } from "./world.ts";
 
 export interface SimInput {
   conf: CityConf;
+  /** The map config named by terrain.map (IsoConf/generator-map/). */
+  map: MapConf;
   terrain: TerrainParams;
   /** Start tile; null = the free tile nearest the map centre. */
   start: { x: number; y: number } | null;
@@ -61,8 +66,12 @@ export function nearestFree(t: Terrain, x: number, y: number): { x: number; y: n
 }
 
 export function runSimulation(input: SimInput): SimResult {
+  return runOnTerrain(input, mapTerrain(input.map, input.terrain), terrainSeed(input.terrain));
+}
+
+/** The city on a given terrain (the tests use makeTestTerrain). */
+export function runOnTerrain(input: SimInput, terrain: Terrain, seed: number): SimResult {
   const t0 = performance.now();
-  const terrain = makeTerrain(input.terrain);
   const half = Math.floor(terrain.size / 2);
   const want = input.start ?? { x: half, y: half };
   const start = nearestFree(
@@ -71,7 +80,7 @@ export function runSimulation(input: SimInput): SimResult {
     Math.max(0, Math.min(terrain.size - 1, want.y)),
   );
   const world = new SimWorld(terrain);
-  const city = new SimCity(world, start.x, start.y, cityParamOf(input.conf), input.terrain.buildSize, input.terrain.seed);
+  const city = new SimCity(world, start.x, start.y, cityParamOf(input.conf), input.terrain.buildSize, seed);
   const run = city.run();
   const ms = performance.now() - t0;
 

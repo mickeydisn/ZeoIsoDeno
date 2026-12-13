@@ -1,5 +1,6 @@
 /** fetch() wrappers of the API of configFiles.ts. */
 import { fetchJson, jsonBody } from "../../lib/web/http.ts";
+import type { MapFiles } from "../../lib/engine/generator/map/types.ts";
 
 const API = "./api";
 
@@ -11,6 +12,8 @@ export interface BuildingType {
 export interface ServerState {
   configs: Record<string, string>;
   buildingTypes: BuildingType[];
+  /** Map configs for the preview map (IsoConf/generator-map/<name>/<file>.json). */
+  maps: Record<string, Partial<MapFiles>>;
 }
 
 export const fetchState = (): Promise<ServerState> => fetchJson(`${API}/state`, { cache: "no-store" });

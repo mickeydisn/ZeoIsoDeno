@@ -115,10 +115,11 @@ export function unknownBuildTypes(conf: CityConf, known: readonly string[]): str
 
 export function clampTerrain(p: Partial<TerrainParams>, fallback: TerrainParams): TerrainParams {
   const out = { ...fallback };
-  for (const key of Object.keys(TERRAIN_RANGES) as (keyof TerrainParams)[]) {
+  for (const key of Object.keys(TERRAIN_RANGES) as (keyof typeof TERRAIN_RANGES)[]) {
     const r = TERRAIN_RANGES[key];
     out[key] = clampNum(p[key], { min: r.min, max: r.max, integer: r.step >= 1 }, fallback[key]);
   }
+  out.map = typeof p.map === "string" && ASSET_CONF_NAME.test(p.map) ? p.map : fallback.map;
   return out;
 }
 

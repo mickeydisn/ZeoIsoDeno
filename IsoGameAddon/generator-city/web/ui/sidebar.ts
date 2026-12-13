@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /**
- * Left column: the config files, the preview map, the result of the last run.
+ * Left column: the config files, the preview map (a square of the world
+ * from a Map Generator config), the result of the last run.
  */
 import { esc } from "../../../lib/web/dom.ts";
 import { isDirty, type LoadedConf } from "../../../lib/engine/generator/city/model.ts";
@@ -19,23 +20,31 @@ export function renderConfigList(root: HTMLElement, configs: Map<string, LoadedC
   }).join("") || `<p class="hint">No config.</p>`;
 }
 
-const TERRAIN_FIELDS: { key: keyof TerrainParams; label: string; hint: string }[] = [
+const TERRAIN_FIELDS: { key: "size" | "buildSize"; label: string; hint: string }[] = [
   { key: "size", label: "Map size", hint: "Width and height in tiles. The city reaches 140 tiles from its centre." },
-  { key: "relief", label: "Relief", hint: "Highest level. Roads cannot climb more than 2 levels per tile." },
-  { key: "scale", label: "Hill size", hint: "Size of the hills, in tiles." },
-  { key: "water", label: "Water", hint: "Part of the map under water (blocked)." },
-  { key: "rocks", label: "Rocks", hint: "Chance of a rock (blocked tile) on each tile." },
   { key: "buildSize", label: "Building tiles", hint: "Tiles covered by one building. The game grows a real building there." },
 ];
 
-export function renderTerrain(root: HTMLElement, t: TerrainParams, start: { x: number; y: number } | null): void {
+/** The preview map: a square of the world made by the Map Generator from a map config. */
+export function renderTerrain(root: HTMLElement, t: TerrainParams, start: { x: number; y: number } | null, maps: string[]): void {
   const r = TERRAIN_RANGES;
+  const names = maps.includes(t.map) ? maps : [t.map, ...maps];
   root.innerHTML = `
-    <div class="seed-row">
-      <label class="field">Seed <input type="number" id="t-seed" data-t="seed" min="0" max="${r.seed.max}" step="1" value="${t.seed}"></label>
-      <button type="button" data-act="seed-prev" title="Previous seed">−</button>
-      <button type="button" data-act="seed-next" title="Next seed">+</button>
-      <button type="button" data-act="seed-random" title="Random seed">Random</button>
+    <div class="field-row">
+      <label class="field" title="Map config of IsoConf/generator-map/: the same terrain as the Map Generator">Map
+        <select id="t-map" data-t="map">${names.map((n) => `<option${n === t.map ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
+      </label>
+      <a class="btn map-link" href="../generator-map/#${encodeURIComponent(t.map)}" title="Open this map config in the Map Generator">Edit</a>
+    </div>
+    <div class="field-row origin-row">
+      <label class="field" title="World tile of the top-left corner">x <input type="number" id="t-x" data-t="x" step="1" value="${t.x}"></label>
+      <label class="field" title="World tile of the top-left corner">y <input type="number" id="t-y" data-t="y" step="1" value="${t.y}"></label>
+      <div class="move-pad" title="Move by half the map">
+        <button type="button" data-act="move" data-dx="-1" data-dy="0">←</button>
+        <button type="button" data-act="move" data-dx="0" data-dy="-1">↑</button>
+        <button type="button" data-act="move" data-dx="0" data-dy="1">↓</button>
+        <button type="button" data-act="move" data-dx="1" data-dy="0">→</button>
+      </div>
     </div>
     <div class="tgrid">
       ${
@@ -50,7 +59,7 @@ export function renderTerrain(root: HTMLElement, t: TerrainParams, start: { x: n
       <span>Start <b class="mono">${start ? `(${start.x}, ${start.y})` : "centre"}</b></span>
       <button type="button" data-act="start-centre" ${start ? "" : "disabled"}>Centre</button>
     </div>
-    <p class="hint">Click the map to move the start. Preview only: not saved in the config.</p>`;
+    <p class="hint">The game's terrain from x, y (Map Generator engine). Click the map to move the start. Preview only: not saved in the config.</p>`;
 }
 
 export function renderStats(root: HTMLElement, r: SimResult | null, error: string): void {

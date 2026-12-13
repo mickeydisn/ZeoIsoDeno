@@ -1,7 +1,9 @@
 /**
  * City config files: the JSON files of IsoConf/generator-city/ (format: cityConf.ts).
  *
- *   GET    /generator-city/api/state          -> { configs: { name: text }, buildingTypes: [{ id, name }] }
+ *   GET    /generator-city/api/state          -> { configs: { name: text }, buildingTypes: [{ id, name }],
+ *                                             maps: { name: { world: text, ... } } }  (the preview map's configs:
+ *                                             IsoConf/generator-map/, read by the Map Generator's configFiles.ts)
  *   PUT    /generator-city/api/configs/:name  -> check, then write the body in the stable format
  *                                            (?new=1: 409 if the file exists)
  *   DELETE /generator-city/api/configs/:name  -> delete the file (not default.json)
@@ -14,6 +16,7 @@ import { exists, fail } from "../lib/server/files.ts";
 import { ASSET_CONF_NAME, CITY_CONF_DIR } from "../../IsoConf/Constant.ts";
 import { defaultCityConf, formatCityConf } from "../../IsoGame/map/generator/city/cityConf.ts";
 import { parseBuildingRegistry, prepareConfig } from "../lib/engine/generator/city/model.ts";
+import { readMapConfigs } from "../generator-map/configFiles.ts";
 
 export const TOOLS_CITY_API = "/generator-city/api";
 export const CONFIG_DIR = pathFrom(import.meta.url, `../../${CITY_CONF_DIR}`);
@@ -60,7 +63,7 @@ function nameParam(ctx: Context & { params: { name?: string } }): string | null 
 /** Adds the API routes. Register before mountWebApp's static route. */
 export function addConfigRoutes(router: Router): void {
   router.get(`${TOOLS_CITY_API}/state`, async (ctx) => {
-    ctx.response.body = { configs: await readConfigs(), buildingTypes: await readBuildingTypes() };
+    ctx.response.body = { configs: await readConfigs(), buildingTypes: await readBuildingTypes(), maps: await readMapConfigs() };
   });
 
   router.put(`${TOOLS_CITY_API}/configs/:name`, async (ctx) => {

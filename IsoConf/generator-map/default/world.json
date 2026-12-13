@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "description": "The game's terrain (IsoGame/map/factory).",
+  "seed": "mickey",
+  "frequencyScale": 5.2,
+  "noiseBase": 0.015625,
+  "zoom": 1,
+  "grain": 0,
+  "waterLvl": 64,
+  "mountLvl": 196,
+  "chunkSize": 32,
+  "chunkBorder": 2,
+  "smoothPasses": 2
+}

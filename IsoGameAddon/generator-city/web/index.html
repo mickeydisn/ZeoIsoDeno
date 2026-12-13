@@ -6,6 +6,7 @@
   <title>City Config Editor</title>
   <link rel="stylesheet" href="./lib/css/theme.css">
   <link rel="stylesheet" href="./lib/css/base.css">
+  <link rel="stylesheet" href="./lib/css/mapView.css">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./main.ts"></script>
 </head>
@@ -21,7 +22,7 @@
     <div class="top-row">
       <div class="brand">
         <h1>City Config Editor</h1>
-        <p>Roads and buildings of the city generator, grown on a preview map. Saves to IsoConf/generator-city/.</p>
+        <p>Roads and buildings of the city generator, grown on the game's terrain (Map Generator). Saves to IsoConf/generator-city/.</p>
       </div>
       <div class="actions">
         <button type="button" id="btnReload" title="Read the config files again">Reload</button>
@@ -51,7 +52,7 @@
       </details>
 
       <details class="insp-sec disclose" data-open="terrain" open>
-        <summary><h2>Preview map</h2></summary>
+        <summary><h2>Preview map</h2><span class="hint">IsoConf/generator-map/</span></summary>
         <div class="inspector-body" id="terrainBox"></div>
       </details>
 
@@ -61,18 +62,18 @@
       </details>
 
       <details class="insp-sec disclose" data-open="variations">
-        <summary><h2>Variations</h2><span class="hint">same config, other seeds</span></summary>
+        <summary><h2>Variations</h2><span class="hint">same config, other places</span></summary>
         <div class="inspector-body">
-          <div class="btn-row"><button type="button" id="btnVariations">Try the next 6 seeds</button></div>
+          <div class="btn-row"><button type="button" id="btnVariations">Try the 6 places around</button></div>
           <div id="variations" class="variants"></div>
         </div>
       </details>
     </aside>
 
     <main class="main stage">
-      <div class="stage-bar">
-        <div class="layers" id="layers">
-          <label class="check" title="Light and shadow from the levels"><input type="checkbox" data-layer="relief"> Relief</label>
+      <div class="map-bar">
+        <div class="map-layers" id="layers">
+          <label class="check" title="Light and shadow from the levels, over the map generator's tile colours"><input type="checkbox" data-layer="relief"> Relief</label>
           <label class="check" title="Tile colours painted by roads and paths"><input type="checkbox" data-layer="roads"> Roads</label>
           <label class="check" title="Tiles covered by buildings, one colour per type"><input type="checkbox" data-layer="buildings"> Buildings</label>
           <label class="check" title="Frise tiles: locked, no road can start on them"><input type="checkbox" data-layer="frise"> Frise</label>
@@ -85,14 +86,14 @@
           <span><i class="k k-connectRoad"></i>connect</span>
           <span><i class="k k-mainBuilding"></i>building</span>
         </div>
-        <div class="zoom">
+        <div class="map-zoom">
           <button type="button" id="zoomOut" title="Zoom out">−</button>
           <button type="button" id="zoomFit" title="Whole map (double-click the map)">Fit</button>
           <button type="button" id="zoomIn" title="Zoom in">+</button>
         </div>
       </div>
-      <div class="canvas-wrap"><canvas id="map"></canvas></div>
-      <div class="hover-line mono" id="hoverInfo">Drag to pan, wheel to zoom, click to move the start.</div>
+      <div class="map-wrap"><canvas id="map"></canvas></div>
+      <div class="map-hover mono" id="hoverInfo">Drag to pan, wheel to zoom, click to move the start.</div>
       <div class="replay">
         <div class="row">
           <button type="button" id="rpFirst" title="Empty map (Home)">⏮</button>

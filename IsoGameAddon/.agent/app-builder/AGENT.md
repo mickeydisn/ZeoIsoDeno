@@ -14,6 +14,7 @@ Reference apps, best one to copy first:
 | Building Config Editor | `/generator-building/` | `IsoGameAddon/generator-building/` | A long side menu of `.insp-sec` sections next to a board, a generator with golden tests (`lib/engine/generator/building/`) |
 | Sheet Editor | `/asset-sheet-editor/` | `IsoGameAddon/asset-sheet-editor/` | **The model for the side menus** (section 6). One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save renders only the changed PNG (`lib/engine/asset/sheet/`) |
 | City Config Editor | `/generator-city/` | `IsoGameAddon/generator-city/` | **The model for the header** (section 4). A game generator ported to run on a preview map in a web worker, a replay of its steps, fields made from a spec shared with the game (`lib/engine/generator/city/`) |
+| Map Generator | `/generator-map/` | `IsoGameAddon/generator-map/` | A config **folder** of several files (one per step), a game generator ported with a golden test against the game, every intermediate layer shown on the shared map view (`lib/web/mapView.ts`), a worker that caches its first step (`lib/engine/generator/map/`) |
 
 `IsoGameAddon/game-iso/` (the game page) and `IsoGameAddon/tools-old/` (older tools)
 are older and don't follow this pattern. Don't use them as models.
@@ -48,7 +49,8 @@ IsoGameAddon/lib/
       sheet/           Sheet Editor model: model (modifiers), types, pixels
     generator/
       building/        types, config/ (model, normalize, graph checks, compose), generate/ (the solver) (+ tests/, golden/)
-      city/            model (config edits, prepareConfig), sim/ (city simulator, preview terrain)
+      city/            model (config edits, prepareConfig), sim/ (city simulator, preview terrain from map/)
+      map/             types, conf (defaults, field specs, checks, format), generate (the game's terrain), layers, model (+ tests/)
   server/webApp.ts     shared server side of the apps (section 3)
   server/files.ts      exists, readPngSize, fail: helpers of every configFiles.ts
   web/                 shared browser UI helpers and CSS (sections 5, 6)
@@ -141,7 +143,7 @@ app.use(myAppRouter.allowedMethods());
 
 Standalone ports already taken: 8081 (main server), 8082 (asset-composer),
 8083 (asset-manager), 8084 (generator-building), 8085 (asset-sheet-editor),
-8086 (generator-city), 8087 (home). The next free one is 8088.
+8086 (generator-city), 8087 (home), 8088 (generator-map). The next free one is 8089.
 
 ### API: `configFiles.ts`
 
@@ -253,6 +255,7 @@ Import these with relative paths (`../../lib/web/dom.ts` from `web/`,
 | `idb.ts` | `createKvStore(db)`: IndexedDB key/value store, e.g. to remember a folder handle. For simple UI preferences (selection, zoom, filter), `localStorage` under one key per app is enough. |
 | `zip.ts` | `zipStore(entries)`: an uncompressed zip Blob, for exports. |
 | `icons.ts` | Inline SVG icons that use `currentColor` (`gripIcon`). Add new icons here, not in an app. |
+| `mapView.ts` | The map canvas of the generator apps: an image of one pixel per tile (`setImage(w, h, paint)`), drag to pan, wheel to zoom, double-click to fit, a hover square, `onPick`, `onHover`, and an `overlay(ctx, { sx, sy, scale })` hook. Styles in `css/mapView.css` (`.map-bar`, `.map-layers`, `.map-zoom`, `.map-wrap`, `.map-hover`): link it in the page after `base.css`. Used by the City Config Editor and the Map Generator: draw any tile map with it. |
 
 Pure helpers shared with the engine live in `lib/engine/`, not here:
 
@@ -332,6 +335,8 @@ IsoConf/
   asset-sheet-editor/  Sheet Editor configs: one per folder of img/asset-gen (<dir>.json)
   generator-building/  building generator configs (generator-building app)
   generator-city/      City Config Editor: one CityPathParam per city style (<name>.json)
+  generator-map/       Map Generator: one folder per map style (<name>/world.json, noise.json,
+                       relief.json, biomes.json, items.json); default/ holds the game's values
 ```
 
 The asset pipeline across the three tools:
@@ -421,15 +426,47 @@ the Asset Manager's Source section has a "Row Composer" link. Deep links:
 - Each road or building is a recorded step with the tiles it changed
   (`Journal`); the replay rebuilds any step from the terrain (`FrameCache`).
   Runs in `web/worker.ts` (latest request wins, `simClient.ts`).
+- **Preview map**: a square of the world (origin x, y and size) made by the
+  Map Generator's engine from a map config of `IsoConf/generator-map/`
+  (`mapTerrain` in `sim/terrain.ts`): the game's levels, water and colours.
+  `GET /api/state` also returns the map configs (`readMapConfigs` of
+  `generator-map/configFiles.ts`). `makeTestTerrain` (lakes and rocks) is
+  for the pathfinder tests only.
 - The preview map, start, layers and replay speed are browser preferences
   (`localStorage` "tools-city"), not part of the config.
+
+### Map Generator
+
+- **Config** `IsoConf/generator-map/<name>/`: one file per step of the
+  terrain, types in `lib/engine/generator/map/types.ts`:
+  `world` (seed, frequency scale, zoom, grain, water and mountain levels,
+  chunks, smoothing), `noise` (octaves, big noise and fold of each noise
+  layer), `relief` (peaks, level curve, breaks/levels and the band segments
+  of each relief type), `biomes` (saturation, special biomes, 8×8 climate
+  matrix, biome list with colour expressions of `lvl` and `flore`), `items`
+  (flora rules). `conf.ts` holds the game's defaults (read from
+  `IsoGame/map/factory/data/`), the field specs, the checks and the format;
+  `default/` cannot be deleted and is written from the defaults when missing.
+  Save sends every file and the server rewrites only the changed ones.
+- **Generator** (`generate.ts`): `IsoGame/map/factory` driven by the config,
+  same formulas and float order (FactoryTileRawGenerator, FactoryTileGenerator,
+  ChunkGen smoothing chunk by chunk). `tests/map_test.ts` checks the default
+  config against the game's `RawTile` and `Chunk`: **when the game's factory
+  changes, port the change here** (and to `conf.ts` defaults). The game does
+  not read these files yet.
+- A region keeps every intermediate field (`MapRegion`); `layers.ts` lists
+  the layers by step (Noise, Relief, Biomes, Items, Map) that the app shows.
+  `web/worker.ts` keeps the noise step (`NoiseCache`): edits of relief,
+  biomes or items skip it.
+- The preview area (origin, size, tiles per sample), shown layer, overlays and
+  pinned tile are browser preferences (`localStorage` "generator-map").
 
 ### `IsoConf/Constant.ts`
 
 This is the single place for values that more than one part of the project
 needs: `SERVER_PORT`, `CONF_DIR`, `ASSET_CONF_DIR`, `BUILDING_CONF_DIR`,
-`COMPOSER_CONF_DIR`, `SHEET_EDITOR_CONF_DIR`, `CITY_CONF_DIR` (and the file
-versions `SHEET_EDITOR_CONF_VERSION`, `CITY_CONF_VERSION`), `ASSET_DIRECTORY_PATH` (`img/asset-opti`),
+`COMPOSER_CONF_DIR`, `SHEET_EDITOR_CONF_DIR`, `CITY_CONF_DIR`, `MAP_CONF_DIR` (and the file
+versions `SHEET_EDITOR_CONF_VERSION`, `CITY_CONF_VERSION`, `MAP_CONF_VERSION`), `ASSET_DIRECTORY_PATH` (`img/asset-opti`),
 `ASSET_GEN_DIRECTORY_PATH` (`img/asset-gen`, the composer's sources),
 `ASSET_FIXED_SUFFIX` (`_fixed`),
 `ASSET_CONFIG_URL`, `ASSET_CONF_NAME`, `ASSET_CONF_VERSION`, the cell size
@@ -482,7 +519,7 @@ These are the behaviours users rely on in the existing apps:
 deno test -A IsoGameAddon/<app>/tests IsoGameAddon/lib   # lib covers lib/tests and every lib/engine/**/tests
 deno check IsoGameAddon/<app>/web/main.ts IsoGameAddon/<app>/serve<App>.ts
 # before you finish, check every app, the engine and the tests together:
-deno check IsoGameAddon/*/web/main.ts IsoGameAddon/*/serve*.ts IsoGameAddon/generator-city/web/worker.ts \
+deno check IsoGameAddon/*/web/main.ts IsoGameAddon/*/serve*.ts IsoGameAddon/*/web/worker.ts \
   IsoGameAddon/lib IsoGameAddon/*/tests webServer.ts
 deno run -A IsoGameAddon/<app>/serve<App>.ts     # standalone, then open http://localhost:<port>/<mount>/
 ```

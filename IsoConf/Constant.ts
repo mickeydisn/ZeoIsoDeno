@@ -31,6 +31,15 @@ export const CITY_CONF_DIR = `${CONF_DIR}/generator-city`;
 /** Version written in every IsoConf/generator-city/*.json file. */
 export const CITY_CONF_VERSION = 1;
 
+/**
+ * Map generator configs (Map Generator app): one folder per map style, with
+ * one JSON file per step of the terrain (world, noise, relief, biomes, items).
+ * default/ holds the game's values (IsoGame/map/factory).
+ */
+export const MAP_CONF_DIR = `${CONF_DIR}/generator-map`;
+/** Version written in every IsoConf/generator-map/<name>/*.json file. */
+export const MAP_CONF_VERSION = 1;
+
 /** Asset PNG sheets. A config's `src` is relative to this folder. */
 export const ASSET_DIRECTORY_PATH = "img/asset-opti";
 /**

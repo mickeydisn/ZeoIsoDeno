@@ -3,10 +3,10 @@
   "folder": "img",
   "input_path": "asset-gen/perso",
   "output_path": "asset-opti/perso",
-  "image_scale": 0.5,
-  "active_group": "MyPerso2",
-  "show_tiles": true,
-  "show_tiles_up": true,
+  "image_scale": 0.75,
+  "active_group": "UserAstro",
+  "show_tiles": false,
+  "show_tiles_up": false,
   "tiles_up_distance": 78,
   "sheets": {
     "MyPerso2.png": {

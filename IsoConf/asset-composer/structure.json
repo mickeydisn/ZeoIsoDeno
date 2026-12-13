@@ -3,10 +3,10 @@
   "folder": "img",
   "input_path": "asset-gen/structure",
   "output_path": "asset-opti/structure",
-  "image_scale": 1.1,
-  "active_group": "Town2",
-  "show_tiles": true,
-  "show_tiles_up": true,
+  "image_scale": 0.75,
+  "active_group": "AstroBase4",
+  "show_tiles": false,
+  "show_tiles_up": false,
   "tiles_up_distance": 87,
   "sheets": {
     "AstroBase-raw.png": {
