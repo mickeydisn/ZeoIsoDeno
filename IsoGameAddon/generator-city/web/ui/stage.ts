@@ -3,8 +3,8 @@
  * The map canvas: tiles of the current replay step, the city graph over
  * them, pan (drag), zoom (wheel), and a click that moves the city start.
  */
-import { CITY_RADIUS } from "../sim/city.ts";
-import type { SimResult } from "../sim/run.ts";
+import { CITY_RADIUS } from "../../../lib/engine/generator/city/sim/city.ts";
+import type { SimResult } from "../../../lib/engine/generator/city/sim/run.ts";
 import { buildingTypeIndex, type Frame, FrameCache, type Layers, paintFrame } from "./render.ts";
 import type { CitySectionKey } from "../../../../IsoGame/map/generator/city/cityConf.ts";
 

@@ -1,7 +1,9 @@
 import { assertEquals } from "@std/assert";
 import { crc32, zipStore } from "../web/zip.ts";
-import { clampNum, typedNum } from "../web/num.ts";
+import { clampNum, typedNum } from "../engine/core/num.ts";
 import { cleanRel, filesIn, safeFileName } from "../web/fsAccess.ts";
+import { isPng, pngHeaderSize } from "../engine/core/png.ts";
+import { readPngSize } from "../server/files.ts";
 
 Deno.test("crc32 matches the reference value", () => {
   assertEquals(crc32(new TextEncoder().encode("123456789")), 0xcbf43926);
@@ -42,7 +44,7 @@ Deno.test("path helpers", () => {
 });
 
 Deno.test("fixedSheet: names and the sheets the Row Composer reads", async () => {
-  const { fixedName, isFixedName, originalName, sourceSheets } = await import("../web/fixedSheet.ts");
+  const { fixedName, isFixedName, originalName, sourceSheets } = await import("../engine/asset/fixedSheet.ts");
   assertEquals(fixedName("a.png"), "a_fixed.png");
   assertEquals(isFixedName("a_fixed.PNG"), true);
   assertEquals(isFixedName("a.png"), false);
@@ -52,4 +54,26 @@ Deno.test("fixedSheet: names and the sheets the Row Composer reads", async () =>
     { name: "b.png", file: "b.png", fixed: false },
     { name: "c.png", file: "c_fixed.png", fixed: true },
   ]);
+});
+
+Deno.test("pngHeaderSize reads the IHDR size, null for anything else", () => {
+  const head = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 192, 0, 0, 1, 0xc0]);
+  assertEquals(isPng(head), true);
+  assertEquals(pngHeaderSize(head), { width: 192, height: 448 });
+  assertEquals(pngHeaderSize(head.subarray(0, 20)), null);
+  assertEquals(isPng(new TextEncoder().encode("not a png")), false);
+  assertEquals(pngHeaderSize(new Uint8Array(24)), null);
+});
+
+Deno.test("readPngSize reads a file's header; null if it is not a PNG", async () => {
+  const dir = await Deno.makeTempDir();
+  try {
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 2, 0, 0, 0, 3, 8, 6]);
+    await Deno.writeFile(`${dir}/a.png`, png);
+    await Deno.writeTextFile(`${dir}/b.png`, "x");
+    assertEquals(await readPngSize(`${dir}/a.png`), { width: 2, height: 3 });
+    assertEquals(await readPngSize(`${dir}/b.png`), null);
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+  }
 });

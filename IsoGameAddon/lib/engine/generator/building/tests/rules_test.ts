@@ -1,15 +1,15 @@
 /**
  * Unit tests for the reviewed generator rules.
  *
- *   deno test --allow-read IsoGameAddon/generator-building/tests/
+ *   deno test --allow-read IsoGameAddon/lib/engine/generator/building/tests/
  */
-import { assert, assertEquals } from "jsr:@std/assert@1";
-import { LayerGraph } from "../web/config/layerGraph.ts";
-import { createDefaultConfig } from "../web/config/defaultConfig.ts";
-import { normalizeConfig } from "../web/config/normalize.ts";
-import { generateLayout } from "../web/generator/generator.ts";
-import { Solver } from "../web/generator/solver.ts";
-import type { BuildingConfig } from "../web/types.ts";
+import { assert, assertEquals } from "@std/assert";
+import { LayerGraph } from "../config/layerGraph.ts";
+import { createDefaultConfig } from "../config/defaultConfig.ts";
+import { normalizeConfig } from "../config/normalize.ts";
+import { generateLayout } from "../generate/generator.ts";
+import { Solver } from "../generate/solver.ts";
+import type { BuildingConfig } from "../types.ts";
 
 /** Config whose only content is its cross-layer links. */
 function graphOf(links: [string, string][]): BuildingConfig {

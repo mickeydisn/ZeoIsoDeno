@@ -1,10 +1,10 @@
 /** "Config" card: id, name and the phase list (grow / close, run in order). */
-import type { BuildingConfig, ClosePhase, GrowBias, GrowPhase, Phase } from "../../types.ts";
+import type { BuildingConfig, ClosePhase, GrowBias, GrowPhase, Phase } from "../../../../lib/engine/generator/building/types.ts";
 import type { EditorContext } from "../../state.ts";
-import { orderedLayers } from "../../config/model.ts";
-import { LayerGraph } from "../../config/layerGraph.ts";
-import { DEFAULT_CLOSE_MARGIN, DEFAULT_CLOSE_REPAIRS, DEFAULT_NULL_BOOST } from "../../config/normalize.ts";
-import { addClosePhase, addGrowPhase, movePhase, removePhase } from "../../config/mutations.ts";
+import { orderedLayers } from "../../../../lib/engine/generator/building/config/model.ts";
+import { LayerGraph } from "../../../../lib/engine/generator/building/config/layerGraph.ts";
+import { DEFAULT_CLOSE_MARGIN, DEFAULT_CLOSE_REPAIRS, DEFAULT_NULL_BOOST } from "../../../../lib/engine/generator/building/config/normalize.ts";
+import { addClosePhase, addGrowPhase, movePhase, removePhase } from "../../../../lib/engine/generator/building/config/mutations.ts";
 import { dataNum, delegate, esc } from "../../../../lib/web/dom.ts";
 
 const BIASES: [GrowBias, string, string][] = [

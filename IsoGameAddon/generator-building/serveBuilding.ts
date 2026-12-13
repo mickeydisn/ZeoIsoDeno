@@ -4,7 +4,7 @@
  * plus the config files API of configFiles.ts.
  *
  * In webServer.ts:  app.use(buildingRouter.routes());
- * Alone:            deno run -A IsoGameAddon/generator-building/serveBuilding.ts  (port 8083)
+ * Alone:            deno run -A IsoGameAddon/generator-building/serveBuilding.ts  (port 8084)
  */
 import { Router } from "https://deno.land/x/oak/mod.ts";
 import { mountWebApp, pathFrom, serveStandalone } from "../lib/server/webApp.ts";
@@ -19,5 +19,5 @@ addConfigRoutes(buildingRouter);
 mountWebApp(buildingRouter, { mount: BUILDING_MOUNT, webDir: pathFrom(import.meta.url, "./web") });
 
 if (import.meta.main) {
-  await serveStandalone(buildingRouter, Number(Deno.env.get("PORT") ?? 8083), BUILDING_MOUNT);
+  await serveStandalone(buildingRouter, Number(Deno.env.get("PORT") ?? 8084), BUILDING_MOUNT);
 }

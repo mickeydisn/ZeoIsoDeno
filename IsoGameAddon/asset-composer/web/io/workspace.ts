@@ -9,7 +9,7 @@
  */
 import { createKvStore } from "../../../lib/web/idb.ts";
 import { filesIn, naturalCompare } from "../../../lib/web/fsAccess.ts";
-import { CONF_API, CONF_FILE, IDB_NAME, SOURCES_API } from "../constants.ts";
+import { CONF_API, CONF_FILE, IDB_NAME, SOURCES_API } from "../../../lib/engine/asset/composer/constants.ts";
 import type { SheetEntry } from "./library.ts";
 
 const isPng = (name: string) => name.toLowerCase().endsWith(".png");

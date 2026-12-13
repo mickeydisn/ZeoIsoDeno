@@ -5,8 +5,8 @@
  */
 import { CITY_SECTIONS } from "../../../../IsoGame/map/generator/city/cityConf.ts";
 import { byId, esc } from "../../../lib/web/dom.ts";
-import type { CityStep } from "../sim/city.ts";
-import type { SimResult } from "../sim/run.ts";
+import type { CityStep } from "../../../lib/engine/generator/city/sim/city.ts";
+import type { SimResult } from "../../../lib/engine/generator/city/sim/run.ts";
 
 const sectionLabel = (key: string) => CITY_SECTIONS.find((s) => s.key === key)?.label ?? key;
 

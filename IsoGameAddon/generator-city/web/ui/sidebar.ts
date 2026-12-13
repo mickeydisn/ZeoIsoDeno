@@ -3,9 +3,9 @@
  * Left column: the config files, the preview map, the result of the last run.
  */
 import { esc } from "../../../lib/web/dom.ts";
-import { isDirty, type LoadedConf } from "../model.ts";
-import type { SimResult } from "../sim/run.ts";
-import { TERRAIN_RANGES, type TerrainParams } from "../sim/terrain.ts";
+import { isDirty, type LoadedConf } from "../../../lib/engine/generator/city/model.ts";
+import type { SimResult } from "../../../lib/engine/generator/city/sim/run.ts";
+import { TERRAIN_RANGES, type TerrainParams } from "../../../lib/engine/generator/city/sim/terrain.ts";
 
 export function renderConfigList(root: HTMLElement, configs: Map<string, LoadedConf>, current: string): void {
   root.innerHTML = [...configs.entries()].map(([name, c]) => {

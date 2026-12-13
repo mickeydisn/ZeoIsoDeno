@@ -1,12 +1,12 @@
 /** HTML <option> list builders for edge-label selects. */
-import type { BuildingConfig, EdgeLabel } from "../types.ts";
+import type { BuildingConfig, EdgeLabel } from "../../../lib/engine/generator/building/types.ts";
 import {
   allLabels,
   edgeTypeOf,
   labelsOfLayer,
   layerOf,
   orderedLayers,
-} from "../config/model.ts";
+} from "../../../lib/engine/generator/building/config/model.ts";
 import { esc } from "../../../lib/web/dom.ts";
 
 const selected = (on: boolean) => (on ? " selected" : "");

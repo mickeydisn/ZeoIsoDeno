@@ -4,9 +4,9 @@
  * confirm in place). Save writes into the open file; New saves the current
  * config into a new file. default.json is opened at start and cannot be deleted.
  */
-import type { BuildingConfig } from "../../types.ts";
+import type { BuildingConfig } from "../../../../lib/engine/generator/building/types.ts";
 import type { EditorContext } from "../../state.ts";
-import { normalizeConfig } from "../../config/normalize.ts";
+import { normalizeConfig } from "../../../../lib/engine/generator/building/config/normalize.ts";
 import { delegate, esc } from "../../../../lib/web/dom.ts";
 
 const API = "./api/configs";

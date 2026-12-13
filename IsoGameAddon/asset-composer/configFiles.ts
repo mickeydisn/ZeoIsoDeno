@@ -19,7 +19,7 @@
  * Names are restricted to [A-Za-z0-9_-]; paths cannot leave their root.
  *
  * Fixed sheets: in img/asset-gen, <name>.png is read from <name>_fixed.png
- * when the Sheet Editor wrote one (lib/web/fixedSheet.ts). The list and the
+ * when the Sheet Editor wrote one (lib/engine/asset/fixedSheet.ts). The list and the
  * configs only show <name>.png.
  *
  * Asset configs: the config <dir>.json of img/asset-gen/<dir> has
@@ -28,11 +28,16 @@
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../lib/server/webApp.ts";
-import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH, COMPOSER_CONF_DIR } from "../../IsoConf/Constant.ts";
+import { exists, fail, readPngSize } from "../lib/server/files.ts";
+import { ASSET_GEN_DIRECTORY_PATH, COMPOSER_CONF_DIR } from "../../IsoConf/Constant.ts";
 import { readAssetConfFiles } from "../../IsoGame/mapIso/asset/assetConfigFiles.ts";
-import { sourceSheets } from "../lib/web/fixedSheet.ts";
-import { NOT_USED } from "./web/constants.ts";
-import { inferLayout, layoutGeometry, unitCount } from "./web/model/layout.ts";
+import { sourceSheets } from "../lib/engine/asset/fixedSheet.ts";
+import { NOT_USED } from "../lib/engine/asset/composer/constants.ts";
+import { inferLayout, layoutGeometry, unitCount } from "../lib/engine/asset/composer/layout.ts";
+import { assetPaths, type ConfigSummary, folderOf, joinPath as join, summarize } from "../lib/engine/asset/composer/summary.ts";
+import { cleanRel } from "../lib/engine/core/path.ts";
+
+export { assetPaths, type ConfigSummary, summarize };
 
 export const CONFIG_DIR = pathFrom(import.meta.url, `../../${COMPOSER_CONF_DIR}`);
 /** The repository root: `folder` is relative to it. */
@@ -40,61 +45,6 @@ export const REPO_ROOT = pathFrom(import.meta.url, "../..").replace(/\/$/, "");
 
 const NAME = /^[A-Za-z0-9_-]{1,64}$/;
 const pathOf = (name: string) => `${CONFIG_DIR}/${name}.json`;
-
-/** "a\\b/./../c/" -> "a/b/c": a relative path that cannot leave its root. */
-export function cleanRel(path: unknown): string {
-  return String(path ?? "")
-    .replace(/\\/g, "/")
-    .split("/")
-    .filter((part) => part && part !== "." && part !== "..")
-    .join("/");
-}
-
-const join = (...parts: string[]) => parts.filter(Boolean).join("/");
-
-async function exists(path: string): Promise<boolean> {
-  try {
-    await Deno.stat(path);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/** The `folder` of a parsed config, cleaned. */
-const folderOf = (parsed: unknown): string =>
-  cleanRel((parsed as { folder?: unknown } | null)?.folder);
-
-/** A config of IsoConf/composer/, as the menu lists it. */
-export interface ConfigSummary {
-  name: string;
-  /** Working folder, relative to the repository root. */
-  folder: string;
-  /** <folder>/<input_path>: where the source sheets are. */
-  source: string;
-  /** <folder>/<output_path>: where the export goes. */
-  target: string;
-  /** The groups and their row counts (NOT_USED first). */
-  groups: { name: string; rows: number }[];
-}
-
-export function summarize(name: string, parsed: unknown): ConfigSummary {
-  const raw = (parsed && typeof parsed === "object" ? parsed : {}) as Record<string, unknown>;
-  const folder = folderOf(raw);
-  const groups = (Array.isArray(raw.groups) ? raw.groups : [])
-    .map((g: { name?: unknown; rows?: unknown }) => ({
-      name: String(g?.name ?? ""),
-      rows: Array.isArray(g?.rows) ? g.rows.length : 0,
-    }))
-    .filter((g) => g.name);
-  return {
-    name,
-    folder,
-    source: join(folder, cleanRel(raw.input_path)),
-    target: join(folder, cleanRel(raw.output_path)),
-    groups,
-  };
-}
 
 export async function listConfigs(): Promise<ConfigSummary[]> {
   const list: ConfigSummary[] = [];
@@ -112,37 +62,11 @@ export async function listConfigs(): Promise<ConfigSummary[]> {
 
 // ---------- asset configs (img/asset-gen/<dir>) ----------
 
-/** "a/b/c" and "a/b/d/e" -> ["a/b", "c", "d/e"]. */
-function splitCommon(a: string, b: string): [string, string, string] {
-  const pa = a.split("/"), pb = b.split("/");
-  let n = 0;
-  while (n < pa.length - 1 && n < pb.length - 1 && pa[n] === pb[n]) n++;
-  return [pa.slice(0, n).join("/"), pa.slice(n).join("/"), pb.slice(n).join("/")];
-}
-
-/** folder, input_path and output_path of the config of img/asset-gen/<dir>. */
-export function assetPaths(dir: string): { folder: string; input_path: string; output_path: string } {
-  const [folder, gen, opti] = splitCommon(cleanRel(ASSET_GEN_DIRECTORY_PATH), cleanRel(ASSET_DIRECTORY_PATH));
-  return { folder, input_path: join(gen, dir), output_path: join(opti, dir) };
-}
-
-/** Width and height of a PNG, from its IHDR chunk. */
+/** Width and height of a PNG, from its IHDR chunk; throws if the file is not a PNG. */
 export async function pngSize(path: string): Promise<{ width: number; height: number }> {
-  const file = await Deno.open(path);
-  try {
-    const head = new Uint8Array(24);
-    let read = 0;
-    while (read < 24) {
-      const n = await file.read(head.subarray(read));
-      if (n === null) break;
-      read += n;
-    }
-    const view = new DataView(head.buffer);
-    if (read < 24 || view.getUint32(12) !== 0x49484452) throw new Error(`${path}: not a PNG`);
-    return { width: view.getUint32(16), height: view.getUint32(20) };
-  } finally {
-    file.close();
-  }
+  const size = await readPngSize(path);
+  if (!size) throw new Error(`${path}: not a PNG`);
+  return size;
 }
 
 /** The PNG names directly in `dir`, sorted. */
@@ -249,11 +173,6 @@ export async function createAssetConfig(dir: string): Promise<boolean> {
   const config = await newAssetConfig(dir);
   await Deno.writeTextFile(pathOf(dir), JSON.stringify(config, null, 2) + "\n", { createNew: true });
   return true;
-}
-
-function fail(ctx: Context, status: number, message: string): void {
-  ctx.response.status = status;
-  ctx.response.body = { error: message };
 }
 
 type NamedContext = Context & { params: { name?: string } };

@@ -8,7 +8,7 @@
  * onto the trash, empty it.
  */
 import { byId } from "../../../lib/web/dom.ts";
-import { CELL_H, CELL_W, scopeMods, sheetGrid } from "../model.ts";
+import { CELL_H, CELL_W, scopeMods, sheetGrid } from "../../../lib/engine/asset/sheet/model.ts";
 import { CellRenderer, drawCellGuides } from "../render.ts";
 import type { CellPos } from "../types.ts";
 import type { AppContext } from "./context.ts";

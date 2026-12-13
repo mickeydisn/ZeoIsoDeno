@@ -7,9 +7,9 @@
  */
 import { h } from "../../../lib/web/dom.ts";
 import { gripIcon } from "../../../lib/web/icons.ts";
-import { CELL_H, CELL_W, NOT_USED } from "../constants.ts";
-import { cellsOf, normalizeCell, rowKey, sheetOf } from "../model/config.ts";
-import { layoutGeometry, layoutOf } from "../model/layout.ts";
+import { CELL_H, CELL_W, NOT_USED } from "../../../lib/engine/asset/composer/constants.ts";
+import { cellsOf, normalizeCell, rowKey, sheetOf } from "../../../lib/engine/asset/composer/config.ts";
+import { layoutGeometry, layoutOf } from "../../../lib/engine/asset/composer/layout.ts";
 import type { RowSlice } from "../types.ts";
 import type { ComposerContext } from "./context.ts";
 

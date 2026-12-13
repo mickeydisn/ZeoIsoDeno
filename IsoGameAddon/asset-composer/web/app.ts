@@ -27,9 +27,9 @@ import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../../../IsoConf
 import { fetchAssetConfig } from "../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
 import { isTyping, setStatusLine } from "../../lib/web/dom.ts";
 import { errorText, safeFileName } from "../../lib/web/fsAccess.ts";
-import { clampNum } from "../../lib/web/num.ts";
-import { RANGE, SAVE_DELAY_MS } from "./constants.ts";
-import { addGroup, EditError, showGroup } from "./model/groups.ts";
+import { clampNum } from "../../lib/engine/core/num.ts";
+import { RANGE, SAVE_DELAY_MS } from "../../lib/engine/asset/composer/constants.ts";
+import { addGroup, EditError, showGroup } from "../../lib/engine/asset/composer/groups.ts";
 import {
   contentKey,
   createState,
@@ -38,7 +38,7 @@ import {
   reconcile,
   serialize,
   sheetOf,
-} from "./model/config.ts";
+} from "../../lib/engine/asset/composer/config.ts";
 import {
   inferLayout,
   isLayout,
@@ -48,7 +48,7 @@ import {
   layoutOf,
   relayoutSheet,
   unitCount,
-} from "./model/layout.ts";
+} from "../../lib/engine/asset/composer/layout.ts";
 import { SheetLibrary } from "./io/library.ts";
 import { createSourceConfig, listServerConfigs, listSourceDirs, Workspace } from "./io/workspace.ts";
 import { changedJobs, exportJobs, exportSignatures, renderGroupPng } from "./io/exporter.ts";
@@ -103,7 +103,7 @@ export class ComposerApp implements ComposerContext {
     this.bindKeyboard();
     this.syncForm();
     this.render();
-    addEventListener("beforeunload", (event) => {
+    window.addEventListener("beforeunload", (event) => {
       if (this.dirty || this.saveTimer !== undefined) event.preventDefault();
     });
     void Promise.all([this.refreshMenu(), this.loadAssetTypes()]).then(() => this.restore(hash));

@@ -14,7 +14,7 @@
  * Rows are not listed: the stage shows them.
  */
 import { h } from "../../../lib/web/dom.ts";
-import { NOT_USED } from "../constants.ts";
+import { NOT_USED } from "../../../lib/engine/asset/composer/constants.ts";
 import type { ServerConfig, SourceDir } from "../io/workspace.ts";
 import type { ComposerContext } from "./context.ts";
 

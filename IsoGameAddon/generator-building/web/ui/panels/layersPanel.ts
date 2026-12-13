@@ -2,10 +2,10 @@
  * Left column: edge-type colors, and one card per layer (color, name, tiles,
  * inner links, edges + weights). Cards start closed.
  */
-import type { BuildingConfig, TileDef } from "../../types.ts";
-import { LayerGraph } from "../../config/layerGraph.ts";
-import { EdgeGraph, NULL_EDGE } from "../../config/edgeGraph.ts";
-import { edgeWeights, type EdgeWeights } from "../../config/edgeWeights.ts";
+import type { BuildingConfig, TileDef } from "../../../../lib/engine/generator/building/types.ts";
+import { LayerGraph } from "../../../../lib/engine/generator/building/config/layerGraph.ts";
+import { EdgeGraph, NULL_EDGE } from "../../../../lib/engine/generator/building/config/edgeGraph.ts";
+import { edgeWeights, type EdgeWeights } from "../../../../lib/engine/generator/building/config/edgeWeights.ts";
 import type { EditorContext, EditorState } from "../../state.ts";
 import {
   allLabels,
@@ -15,8 +15,8 @@ import {
   layerOf,
   orderedLayers,
   tileLayer,
-} from "../../config/model.ts";
-import { edgeColor, layerColor } from "../../config/colors.ts";
+} from "../../../../lib/engine/generator/building/config/model.ts";
+import { edgeColor, layerColor } from "../../../../lib/engine/generator/building/config/colors.ts";
 import {
   addEdge,
   addInnerLink,
@@ -30,11 +30,11 @@ import {
   setLinkEnd,
   setTileEdge,
   setTileEmpty,
-} from "../../config/mutations.ts";
+} from "../../../../lib/engine/generator/building/config/mutations.ts";
 import { data, dataNum, dataPair, delegate, esc } from "../../../../lib/web/dom.ts";
 import { layerLabelOptions, UNDEFINED_EDGE } from "../options.ts";
 import { renderTileRow } from "./tileRow.ts";
-import { FIXED_LAYER, renameLayer } from "../../config/compose.ts";
+import { FIXED_LAYER, renameLayer } from "../../../../lib/engine/generator/building/config/compose.ts";
 import { parseRef, refKey } from "../graph/layerGraphPanel.ts";
 
 function renderEdgeTypeColors(cfg: BuildingConfig): string {

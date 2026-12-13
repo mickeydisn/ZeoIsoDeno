@@ -9,11 +9,11 @@ Reference apps, best one to copy first:
 
 | App | Mount | Folder | Shows how to |
 | --- | --- | --- | --- |
-| Asset Manager | `/asset-manager/` | `IsoGameAddon/asset-manager/` | One JSON per group in `IsoConf/assets/`, a list / view / inspector layout, a pure model with tests |
-| Row Composer | `/asset-composer/` | `IsoGameAddon/asset-composer/` | Server configs only, Save renders only the changed PNG, left-column tabs, an inspector that follows what the stage shows |
-| Building Config Editor | `/generator-building/` | `IsoGameAddon/generator-building/` | A side menu made of `details.card` sections, a generator with golden tests |
-| Sheet Editor | `/asset-sheet-editor/` | `IsoGameAddon/asset-sheet-editor/` | One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save renders only the changed PNG |
-| City Config Editor | `/generator-city/` | `IsoGameAddon/generator-city/` | A game generator ported to run on a preview map in a web worker, a replay of its steps, fields made from a spec shared with the game |
+| Asset Manager | `/asset-manager/` | `IsoGameAddon/asset-manager/` | One JSON per group in `IsoConf/assets/`, a list / view / inspector layout, a pure model with tests (`lib/engine/asset/manager/`) |
+| Row Composer | `/asset-composer/` | `IsoGameAddon/asset-composer/` | Server configs only, Save renders only the changed PNG, left-column tabs, an inspector that follows what the stage shows (`lib/engine/asset/composer/`) |
+| Building Config Editor | `/generator-building/` | `IsoGameAddon/generator-building/` | A side menu made of `details.card` sections, a generator with golden tests (`lib/engine/generator/building/`) |
+| Sheet Editor | `/asset-sheet-editor/` | `IsoGameAddon/asset-sheet-editor/` | One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save renders only the changed PNG (`lib/engine/asset/sheet/`) |
+| City Config Editor | `/generator-city/` | `IsoGameAddon/generator-city/` | A game generator ported to run on a preview map in a web worker, a replay of its steps, fields made from a spec shared with the game (`lib/engine/generator/city/`) |
 
 `IsoGameAddon/game-iso/` (the game page) and `IsoGameAddon/tools-old/` (older tools)
 are older and don't follow this pattern. Don't use them as models.
@@ -25,7 +25,55 @@ code, not an app.
 
 ---
 
-## 1. Folder layout of an app
+## 1. Engine and interface
+
+Code is split in two:
+
+- **Engine**, `IsoGameAddon/lib/engine/`: the data model, config logic and
+  generators. Pure TypeScript: no DOM, no `Deno.*`, no `fetch`, no oak. It
+  runs in the browser, in a web worker, on the server and in tests, and any
+  app (or the game) can import it.
+- **Interface**, `IsoGameAddon/<app>/`: the server (routes, file IO), the
+  page, the panels, canvas rendering, browser storage.
+
+```
+IsoGameAddon/lib/
+  engine/
+    core/              num.ts (clampNum, NumRange), path.ts (cleanRel, safeFileName, naturalCompare, errorText),
+                       png.ts (isPng, pngHeaderSize)
+    asset/
+      fixedSheet.ts    <name>_fixed.png naming
+      composer/        Row Composer model: constants, types, layout, config, groups, summary (+ tests/)
+      manager/         Asset Manager model: model, types
+      sheet/           Sheet Editor model: model (modifiers), types, pixels
+    generator/
+      building/        types, config/ (model, normalize, graph checks, compose), generate/ (the solver) (+ tests/, golden/)
+      city/            model (config edits, prepareConfig), sim/ (city simulator, preview terrain)
+  server/webApp.ts     shared server side of the apps (section 3)
+  server/files.ts      exists, readPngSize, fail: helpers of every configFiles.ts
+  web/                 shared browser UI helpers and CSS (sections 5, 6)
+  tests/               tests of lib/web, lib/server/files.ts and lib/engine/core
+```
+
+Rules:
+
+- The engine never imports from an app folder, from `lib/web/` or from
+  `lib/server/`. It may import `IsoConf/Constant.ts` and the game's shared
+  config modules under `IsoGame/` (e.g. `cityConf.ts`, `assetOptiConfig.ts`).
+- Group the engine by domain (`asset/`, `generator/`, later `map/`, `tile/`),
+  one folder per domain, with its `types.ts` next to its code. A domain's
+  pure tests go in its `tests/` folder.
+- Code that needs a canvas, the DOM or the file system stays in the app
+  (e.g. `asset-sheet-editor/web/render.ts`, `asset-composer/web/render/`,
+  `asset-composer/web/io/`, every `configFiles.ts`). If part of it is pure
+  (validation, formatting), move that part to the engine.
+- Write a new pure function in the engine first, then call it from the app.
+- **Types.** Engine `types.ts` holds what engine code uses. Types only an app
+  needs (its API state, loaded images, the selection) go in the app's
+  `web/types.ts`, which starts with `export * from "<engine types.ts>"`. App
+  code (`web/`, `configFiles.ts`, tests) imports its own `web/types.ts`.
+
+## 2. Folder layout of an app
 
 ```
 IsoGameAddon/<app>/
@@ -36,18 +84,20 @@ IsoGameAddon/<app>/
     styles.css         this app's styles only (layout, its components)
     main.ts            browser entry: `new XxxApp().start(); mountAppNav("<app>");`
     app.ts             state, loading, saving, keyboard shortcuts
-    model.ts           pure functions on the data (no DOM): the code to test
     api.ts             fetch() wrappers of the app's API
-    types.ts
+    types.ts           `export * from` the engine types + the app's own (API state, selection)
     ui/*.ts            one file per panel (list, view, inspector, ...)
-  tests/
-    model_test.ts      deno test
+  tests/               tests that need configFiles.ts, the app's io or real IsoConf files
+IsoGameAddon/lib/engine/<domain>/<app-model>/
+  model.ts             pure functions on the data (no DOM): the code to test
+  types.ts
+  tests/model_test.ts
 ```
 
-Keep the DOM out of `model.ts`. Render functions in `ui/` read the state and
+Keep the DOM out of the engine. Render functions in `ui/` read the state and
 call back into `app.ts`. They don't save anything themselves.
 
-## 2. Server side
+## 3. Server side
 
 ### Router: `serve<App>.ts`
 
@@ -62,7 +112,7 @@ addConfigRoutes(myAppRouter);                 // API routes FIRST
 mountWebApp(myAppRouter, { mount: MYAPP_MOUNT, webDir: pathFrom(import.meta.url, "./web") });
 
 if (import.meta.main) {
-  await serveStandalone(myAppRouter, Number(Deno.env.get("PORT") ?? 8084), MYAPP_MOUNT);
+  await serveStandalone(myAppRouter, Number(Deno.env.get("PORT") ?? 8088), MYAPP_MOUNT);
 }
 ```
 
@@ -72,7 +122,9 @@ if (import.meta.main) {
   `./lib/css/theme.css`.
 - `<mount>/*` from `web/*`. A `.ts` file is bundled with esbuild **on each
   request**, so `./main.ts` arrives as one ES module with its imports, including
-  `lib/web/*.ts` and `IsoConf/Constant.ts`. There is no build step.
+  `lib/web/*.ts`, `lib/engine/**` and `IsoConf/Constant.ts`. There is no build
+  step. A web worker is bundled the same way: `new Worker(new URL("./worker.ts",
+  import.meta.url), { type: "module" })` (see `generator-city/web/simClient.ts`).
 - `<mount>` redirects to `<mount>/`, so relative URLs resolve.
 
 Register API routes **before** `mountWebApp`: its static route matches every
@@ -88,12 +140,19 @@ app.use(myAppRouter.allowedMethods());
 ```
 
 Standalone ports already taken: 8081 (main server), 8082 (asset-composer),
-8083 (asset-manager), 8085 (asset-sheet-editor), 8086 (generator-city), 8087 (home).
+8083 (asset-manager), 8084 (generator-building), 8085 (asset-sheet-editor),
+8086 (generator-city), 8087 (home). The next free one is 8088.
 
 ### API: `configFiles.ts`
 
-Conventions used by the asset-manager and the composer:
+Conventions used by every app:
 
+- Use `lib/server/files.ts` (`exists`, `readPngSize`, `fail`) and
+  `cleanRel` from `lib/engine/core/path.ts`. Don't copy them into the app.
+  Validation and formatting that need no file go in the engine (e.g.
+  `prepareConfig` in `lib/engine/generator/city/model.ts`, `summarize` in
+  `lib/engine/asset/composer/summary.ts`); `configFiles.ts` keeps the routes
+  and the reads and writes.
 - URLs are under `<mount>/api/...`: `GET /api/state` or `/api/configs`,
   `PUT /api/configs/:name` (`?new=1` returns 409 if the file exists),
   `DELETE /api/configs/:name`.
@@ -110,7 +169,7 @@ Conventions used by the asset-manager and the composer:
 - Build absolute paths with `pathFrom(import.meta.url, "../../" + XXX_CONF_DIR)`.
   Don't use `Deno.cwd()`.
 
-## 3. The header and the app menu
+## 4. The header and the app menu
 
 Every app uses the same header, the `.shell` grid from `base.css`:
 
@@ -167,7 +226,7 @@ Every app uses the same header, the `.shell` grid from `base.css`:
   `APP_LINKS` shows up there too. A new section needs an entry in
   `SECTION_INFO` of `home/web/main.ts`. The menu's first link is `HOME_LINK`.
 
-## 4. Shared browser code: `IsoGameAddon/lib/web/`
+## 5. Shared browser code: `IsoGameAddon/lib/web/`
 
 Import these with relative paths (`../../lib/web/dom.ts` from `web/`,
 `../../../lib/web/dom.ts` from `web/ui/`).
@@ -175,19 +234,26 @@ Import these with relative paths (`../../lib/web/dom.ts` from `web/`,
 | File | Use it for |
 | --- | --- |
 | `dom.ts` | `h(tag, props, ...children)` builds elements (`class`, `dataset`, `attrs`, `style`; other props are set as properties). `byId<T>(id)` throws if the element is missing. `esc()` escapes for innerHTML. `delegate(root, type, {selector: handler})` binds one listener that survives re-renders. `data/dataNum/dataPair` read `data-*`. `isTyping()` tells keyboard shortcuts to back off while an input has focus. `writeIdle(input, v)` sets an input's value unless it has focus. `setStatusLine(el, msg, "error"?)`. `downloadBlob/downloadText`. |
-| `appNav.ts` | The header's app menu (section 3). |
-| `num.ts` | `clampNum(value, {min,max,step?}, fallback)`, `typedNum`, `round2`, for every number typed by the user. |
-| `fsAccess.ts` | Local folder access (Chromium File System Access, with an `<input webkitdirectory>` read-only fallback). `pickDirectory`, `getDir`, `listFiles`, `readTextFile`, `writeFile`, `cleanRel`, `safeFileName`, `naturalCompare`, `errorText`. Use it only when the app works on a folder the server doesn't own. Otherwise go through the API. |
+| `appNav.ts` | The header's app menu (section 4). |
+| `fsAccess.ts` | Local folder access (Chromium File System Access, with an `<input webkitdirectory>` read-only fallback). `pickDirectory`, `getDir`, `listFiles`, `readTextFile`, `writeFile`, and re-exports the path helpers of `lib/engine/core/path.ts`. Use it only when the app works on a folder the server doesn't own. Otherwise go through the API. |
 | `idb.ts` | `createKvStore(db)`: IndexedDB key/value store, e.g. to remember a folder handle. For simple UI preferences (selection, zoom, filter), `localStorage` under one key per app is enough. |
 | `zip.ts` | `zipStore(entries)`: an uncompressed zip Blob, for exports. |
-| `fixedSheet.ts` | `fixedName`, `isFixedName`, `originalName`, `sourceSheets`: the `<name>_fixed.png` of img/asset-gen, read in place of `<name>.png` (pure: browser and server). |
 | `icons.ts` | Inline SVG icons that use `currentColor` (`gripIcon`). Add new icons here, not in an app. |
+
+Pure helpers shared with the engine live in `lib/engine/`, not here:
+
+| File | Use it for |
+| --- | --- |
+| `lib/engine/core/num.ts` | `clampNum(value, {min,max,step?}, fallback)`, `typedNum`, `round2`, for every number typed by the user. |
+| `lib/engine/core/path.ts` | `cleanRel`, `safeFileName`, `naturalCompare`, `errorText`. |
+| `lib/engine/asset/fixedSheet.ts` | `fixedName`, `isFixedName`, `originalName`, `sourceSheets`: the `<name>_fixed.png` of img/asset-gen, read in place of `<name>.png` (browser and server). |
 
 Before you write a helper in an app, check whether one of these does the job.
 If the helper is generic and a second app could use it, put it in `lib/web`
-and add a test to `lib/tests/core_test.ts`.
+(needs the DOM) or `lib/engine/core` (pure), and add a test to
+`lib/tests/core_test.ts`.
 
-## 5. Shared CSS: `lib/web/css/`
+## 6. Shared CSS: `lib/web/css/`
 
 `theme.css` holds the **design tokens** only (dark olive surfaces, amber accent):
 
@@ -224,7 +290,7 @@ collapsing to one column on narrow screens) and its own components. The
 **Gotcha:** a class that sets `display` overrides the `hidden` attribute. When
 you hide such elements with `hidden`, add `.thing[hidden] { display: none; }`.
 
-## 6. Configuration: `IsoConf/`
+## 7. Configuration: `IsoConf/`
 
 ```
 IsoConf/
@@ -254,7 +320,7 @@ the Asset Manager's Source section has a "Row Composer" link. Deep links:
 
 - **Sources.** The PNGs of `img/asset-gen/<dir>/`, never the `*_fixed.png`
   ones. They are already cut in 192×224 cells (the Sheet Editor does not cut).
-- **Modifiers** (`web/model.ts`): shift X/Y, scale, flip H, mirror one half
+- **Modifiers** (`lib/engine/asset/sheet/model.ts`): shift X/Y, scale, flip H, mirror one half
   onto the other, colours (hue, saturation, contrast, light). They apply at
   three scopes, the tabs of the Modifiers section: the whole sheet, the
   selected row, the selected cell. A cell gets sheet, then row, then cell:
@@ -274,7 +340,7 @@ the Asset Manager's Source section has a "Row Composer" link. Deep links:
   replaced when its sheet is edited here.
 - **Row Composer link.** In `img/asset-gen`, the composer lists `<name>.png`
   once and reads `<name>_fixed.png` in its place when it exists
-  (`lib/web/fixedSheet.ts`, used by `asset-composer/configFiles.ts`). Configs
+  (`lib/engine/asset/fixedSheet.ts`, used by `asset-composer/configFiles.ts`). Configs
   never name a `_fixed` file. The Sources tab marks such files "fixed".
 
 ### Row Composer
@@ -282,7 +348,7 @@ the Asset Manager's Source section has a "Row Composer" link. Deep links:
 - **Layouts.** Each sheet has a layout, the Asset Manager's `imgType`
   (`default`, `8axes`, `perso`; labels in `ASSET_IMG_TYPES` of
   `assetOptiConfig.ts`). A composer row is one asset of that layout
-  (`asset-composer/web/model/layout.ts`, built on the game's `assetImageCells`). A
+  (`lib/engine/asset/composer/layout.ts`, built on the game's `assetImageCells`). A
   new sheet takes the layout the Asset Manager gives its export, else one
   guessed from its width. A group holds one layout (`_NOT_USED_` takes any).
 - **Left column, two tabs.**
@@ -316,7 +382,7 @@ the Asset Manager's Source section has a "Row Composer" link. Deep links:
   (`CITY_SECTIONS`: label, kind, range, hint, `unused`), `checkCityConf` and
   `formatCityConf`; the app's inspector, its server and the tests all use
   them. `default.json` (the game's defaults) cannot be deleted.
-- **Simulator** (`web/sim/`): a port of `City`, `GraphTileNode`, `NodeMap`
+- **Simulator** (`lib/engine/generator/city/sim/`): a port of `City`, `GraphTileNode`, `NodeMap`
   and `PathFactory` on a seeded preview terrain (`SimWorld` stands in for
   FactoryMap, Tile, TilesActions and WcBuildActions). Same logic and sort
   order as the game; `tests/city_test.ts` checks the pathfinder against the
@@ -331,7 +397,8 @@ the Asset Manager's Source section has a "Row Composer" link. Deep links:
 
 This is the single place for values that more than one part of the project
 needs: `SERVER_PORT`, `CONF_DIR`, `ASSET_CONF_DIR`, `BUILDING_CONF_DIR`,
-`COMPOSER_CONF_DIR`, `SHEET_EDITOR_CONF_DIR`, `CITY_CONF_DIR`, `ASSET_DIRECTORY_PATH` (`img/asset-opti`),
+`COMPOSER_CONF_DIR`, `SHEET_EDITOR_CONF_DIR`, `CITY_CONF_DIR` (and the file
+versions `SHEET_EDITOR_CONF_VERSION`, `CITY_CONF_VERSION`), `ASSET_DIRECTORY_PATH` (`img/asset-opti`),
 `ASSET_GEN_DIRECTORY_PATH` (`img/asset-gen`, the composer's sources),
 `ASSET_FIXED_SUFFIX` (`_fixed`),
 `ASSET_CONFIG_URL`, `ASSET_CONF_NAME`, `ASSET_CONF_VERSION`, the cell size
@@ -361,7 +428,7 @@ needs: `SERVER_PORT`, `CONF_DIR`, `ASSET_CONF_DIR`, `BUILDING_CONF_DIR`,
 - The game reads asset configs once, at start. After a save in a tool, reload
   the game.
 
-## 7. App behaviour conventions
+## 8. App behaviour conventions
 
 These are the behaviours users rely on in the existing apps:
 
@@ -378,25 +445,34 @@ These are the behaviours users rely on in the existing apps:
   or update in place.
 - Draw big images lazily (IntersectionObserver) and cache decoded bitmaps.
 
-## 8. Tests and checks
+## 9. Tests and checks
 
 ```sh
-deno test -A IsoGameAddon/<app>/tests IsoGameAddon/lib/tests
+deno test -A IsoGameAddon/<app>/tests IsoGameAddon/lib   # lib covers lib/tests and every lib/engine/**/tests
 deno check IsoGameAddon/<app>/web/main.ts IsoGameAddon/<app>/serve<App>.ts
+# before you finish, check every app, the engine and the tests together:
+deno check IsoGameAddon/*/web/main.ts IsoGameAddon/*/serve*.ts IsoGameAddon/generator-city/web/worker.ts \
+  IsoGameAddon/lib IsoGameAddon/*/tests webServer.ts
 deno run -A IsoGameAddon/<app>/serve<App>.ts     # standalone, then open http://localhost:<port>/<mount>/
 ```
 
-- Test `model.ts` (pure) and the server's validate and format functions.
+- Listen on `window.addEventListener(...)` or `document.addEventListener(...)`,
+  never a bare `addEventListener(...)`: when `deno check` also checks a web
+  worker (`/// <reference lib="webworker" />`, e.g. generator-city), bare calls
+  get the worker's `Event` type and `event.key` stops type-checking.
+- Test the engine model (pure, in `lib/engine/<domain>/.../tests/`) and the
+  server's validate and format functions.
 - Add one test that loads the real `IsoConf/<folder>/*.json` files and checks
   that they still validate (see `asset-manager/tests/model_test.ts`).
 - Then open the app in a browser on the main server (`deno task start`,
   http://localhost:8081/<mount>/) and use the app menu to check that the other
   apps still open.
 
-## 9. Checklist for a new app
+## 10. Checklist for a new app
 
-1. Create `IsoGameAddon/<app>/` following section 1. Copy `index.html` and
-   `main.ts` from `asset-manager/web/` and rename.
+1. Create `IsoGameAddon/<app>/` following section 2, and its engine part in
+   `lib/engine/<domain>/` (section 1). Copy `index.html` and `main.ts` from
+   `asset-manager/web/` and rename.
 2. Add a config folder constant to `IsoConf/Constant.ts` if the app saves files.
    Create the folder.
 3. Write `configFiles.ts` (API, validation, stable formatting) and `serve<App>.ts`.
@@ -404,4 +480,4 @@ deno run -A IsoGameAddon/<app>/serve<App>.ts     # standalone, then open http://
 5. Add the app to `APP_LINKS` in `lib/web/appNav.ts`, and call
    `mountAppNav("<id>")` in `main.ts`.
 6. Use `theme.css` and `base.css` classes, with only layout in `styles.css`.
-7. Write tests and run section 8.
+7. Write tests and run section 9.

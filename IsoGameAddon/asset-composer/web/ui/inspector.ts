@@ -12,11 +12,11 @@
 import { ASSET_DIRECTORY_PATH } from "../../../../IsoConf/Constant.ts";
 import { appHref } from "../../../lib/web/appNav.ts";
 import { h, writeIdle } from "../../../lib/web/dom.ts";
-import { fixedName } from "../../../lib/web/fixedSheet.ts";
-import { clampNum, typedNum } from "../../../lib/web/num.ts";
-import { CELL_H, NOT_USED, RANGE } from "../constants.ts";
-import { cellsOf, normalizeCell } from "../model/config.ts";
-import { deleteGroup, moveRow, renameGroup } from "../model/groups.ts";
+import { fixedName } from "../../../lib/engine/asset/fixedSheet.ts";
+import { clampNum, typedNum } from "../../../lib/engine/core/num.ts";
+import { CELL_H, NOT_USED, RANGE } from "../../../lib/engine/asset/composer/constants.ts";
+import { cellsOf, normalizeCell } from "../../../lib/engine/asset/composer/config.ts";
+import { deleteGroup, moveRow, renameGroup } from "../../../lib/engine/asset/composer/groups.ts";
 import {
   groupLayouts,
   isLayout,
@@ -25,7 +25,7 @@ import {
   layoutLabel,
   LAYOUTS,
   layoutOf,
-} from "../model/layout.ts";
+} from "../../../lib/engine/asset/composer/layout.ts";
 import type { ComposerContext } from "./context.ts";
 
 /** Value of the layout select when the group is empty or mixed. */

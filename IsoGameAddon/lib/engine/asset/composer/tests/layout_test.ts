@@ -1,9 +1,9 @@
 /** Sheet layouts: geometry (same as the game's), guesses, re-cutting a sheet, one layout per group. */
 import { assertEquals, assertThrows } from "@std/assert";
-import { createState, normalizeCell, parseConfig, reconcile, serialize } from "../web/model/config.ts";
-import { addGroup, LayoutError, moveRow } from "../web/model/groups.ts";
-import { groupLayouts, inferLayout, layoutGeometry, layoutOf, relayoutSheet, unitCount } from "../web/model/layout.ts";
-import type { ComposerState } from "../web/types.ts";
+import { createState, normalizeCell, parseConfig, reconcile, serialize } from "../config.ts";
+import { addGroup, LayoutError, moveRow } from "../groups.ts";
+import { groupLayouts, inferLayout, layoutGeometry, layoutOf, relayoutSheet, unitCount } from "../layout.ts";
+import type { ComposerState } from "../types.ts";
 
 const blank = () => normalizeCell(null);
 const refs = (s: ComposerState, name: string) =>

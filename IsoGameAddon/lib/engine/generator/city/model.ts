@@ -1,7 +1,7 @@
 /**
  * Pure functions on city configs (no DOM): edits, defaults, names, checks.
  */
-import { ASSET_CONF_NAME } from "../../../IsoConf/Constant.ts";
+import { ASSET_CONF_NAME } from "../../../../../IsoConf/Constant.ts";
 import {
   CITY_COUNT_FIELD,
   CITY_SECTIONS,
@@ -11,8 +11,8 @@ import {
   checkCityConf,
   defaultCityConf,
   formatCityConf,
-} from "../../../IsoGame/map/generator/city/cityConf.ts";
-import { clampNum } from "../../lib/web/num.ts";
+} from "../../../../../IsoGame/map/generator/city/cityConf.ts";
+import { clampNum } from "../../core/num.ts";
 import { TERRAIN_RANGES, type TerrainParams } from "./sim/terrain.ts";
 
 export type FieldPath = { section: CitySectionKey | null; key: string };
@@ -120,4 +120,30 @@ export function clampTerrain(p: Partial<TerrainParams>, fallback: TerrainParams)
     out[key] = clampNum(p[key], { min: r.min, max: r.max, integer: r.step >= 1 }, fallback[key]);
   }
   return out;
+}
+
+// ---------- config files (the server reads and writes them) ----------
+
+/** `{ id, name }` of each `buildingConfigRegistry.set("id", { ... name: "..." })`. */
+export function parseBuildingRegistry(source: string): { id: string; name: string }[] {
+  const out: { id: string; name: string }[] = [];
+  const re = /buildingConfigRegistry\.set\(\s*"([^"]+)",\s*\{[\s\S]*?\bname:\s*"([^"]*)"/g;
+  for (const m of source.matchAll(re)) out.push({ id: m[1], name: m[2] });
+  return out;
+}
+
+/**
+ * The text to write for a request body, or an error message. The body must
+ * be a complete, valid config: nothing is fixed silently on the server.
+ */
+export function prepareConfig(body: string): { text: string } | { error: string } {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(body);
+  } catch (e) {
+    return { error: `invalid JSON: ${(e as Error).message}` };
+  }
+  const { conf, problems } = checkCityConf(raw);
+  if (problems.length) return { error: problems.join("; ") };
+  return { text: formatCityConf(conf) };
 }

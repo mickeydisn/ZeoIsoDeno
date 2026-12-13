@@ -11,8 +11,8 @@
  * AppContext they call back into.
  */
 import { byId, isTyping, setStatusLine } from "../../lib/web/dom.ts";
-import { clampNum } from "../../lib/web/num.ts";
-import { fixedName } from "../../lib/web/fixedSheet.ts";
+import { clampNum } from "../../lib/engine/core/num.ts";
+import { fixedName } from "../../lib/engine/asset/fixedSheet.ts";
 import { deleteFixed, fetchState, putConfig, putFixed, SheetCache } from "./api.ts";
 import {
   copyCell,
@@ -32,7 +32,7 @@ import {
   sheetModsEmpty,
   sheetSignature,
   swapCells,
-} from "./model.ts";
+} from "../../lib/engine/asset/sheet/model.ts";
 import { renderSheet } from "./render.ts";
 import type { CellPos, Mirror, Mods, Scope } from "./types.ts";
 import type { AppContext, AppState, Current, DirEntry, SheetFilter } from "./ui/context.ts";
@@ -78,7 +78,7 @@ export class SheetEditorApp implements AppContext {
     if (dir && file && /^\d+$/.test(row ?? "")) this.linkedRow = Number(row);
     this.bindHeader();
     this.bindKeys();
-    addEventListener("beforeunload", (event) => {
+    window.addEventListener("beforeunload", (event) => {
       if (this.state.dirs.some((d) => this.isDirDirty(d))) event.preventDefault();
     });
     void this.load();
@@ -421,7 +421,7 @@ export class SheetEditorApp implements AppContext {
   }
 
   private bindKeys(): void {
-    addEventListener("keydown", (e) => {
+    window.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
         (document.activeElement as HTMLElement | null)?.blur();

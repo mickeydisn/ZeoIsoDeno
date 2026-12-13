@@ -4,12 +4,12 @@
  * names the links that cause unresolved cells. Blamed links get a "disable"
  * button.
  */
-import type { BuildingConfig } from "../../types.ts";
+import type { BuildingConfig } from "../../../../lib/engine/generator/building/types.ts";
 import type { EditorContext } from "../../state.ts";
-import type { GenerateOptions } from "../../generator/generator.ts";
-import { checkGraph, type GraphIssue } from "../../config/graphCheck.ts";
-import { type Link, type LinkTestReport, linkName, type SampleStats, testLinks } from "../../generator/linkTest.ts";
-import { findLink, setLinkEnabled } from "../../config/mutations.ts";
+import type { GenerateOptions } from "../../../../lib/engine/generator/building/generate/generator.ts";
+import { checkGraph, type GraphIssue } from "../../../../lib/engine/generator/building/config/graphCheck.ts";
+import { type Link, type LinkTestReport, linkName, type SampleStats, testLinks } from "../../../../lib/engine/generator/building/generate/linkTest.ts";
+import { findLink, setLinkEnabled } from "../../../../lib/engine/generator/building/config/mutations.ts";
 import { dataNum, delegate, esc } from "../../../../lib/web/dom.ts";
 
 const ICON = { error: "✖", warn: "⚠", info: "ℹ" };

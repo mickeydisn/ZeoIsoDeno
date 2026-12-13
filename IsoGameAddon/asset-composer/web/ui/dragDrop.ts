@@ -7,8 +7,8 @@
  *  - a group of the open config onto another one: reorders the groups;
  *  - a group onto the stage: shows it.
  */
-import { moveRow, reorderGroup } from "../model/groups.ts";
-import { rowKey } from "../model/config.ts";
+import { moveRow, reorderGroup } from "../../../lib/engine/asset/composer/groups.ts";
+import { rowKey } from "../../../lib/engine/asset/composer/config.ts";
 import type { ComposerContext } from "./context.ts";
 import type { StageView } from "./stage.ts";
 

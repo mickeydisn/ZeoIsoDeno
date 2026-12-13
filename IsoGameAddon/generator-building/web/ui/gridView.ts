@@ -3,10 +3,10 @@
  * bounds, and an optional highlighted cell. Built either from the final
  * result or from the trace, up to a replay step.
  */
-import type { Face, Point } from "../types.ts";
-import type { CellType, GeneratedCell, GenerationSuccess, TraceEvent } from "../generator/generator.ts";
-import { ALL_X, cellKey, parseCellKey } from "../generator/faces.ts";
-import { tileLayer } from "../config/model.ts";
+import type { Face, Point } from "../../../lib/engine/generator/building/types.ts";
+import type { CellType, GeneratedCell, GenerationSuccess, TraceEvent } from "../../../lib/engine/generator/building/generate/generator.ts";
+import { ALL_X, cellKey, parseCellKey } from "../../../lib/engine/generator/building/generate/faces.ts";
+import { tileLayer } from "../../../lib/engine/generator/building/config/model.ts";
 
 export interface ViewCell {
   x: number;

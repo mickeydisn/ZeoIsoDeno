@@ -5,15 +5,15 @@
  * The cut layout (rows, columns, directions) is the game's own
  * (assetOptiConfig.ts), so what is shown here is what the game loads.
  */
-import { ASSET_CONF_NAME, ASSET_CONF_VERSION } from "../../../IsoConf/Constant.ts";
-import { safeFileName } from "../../lib/web/fsAccess.ts";
+import { ASSET_CONF_NAME, ASSET_CONF_VERSION } from "../../../../../IsoConf/Constant.ts";
+import { safeFileName } from "../../core/path.ts";
 import {
   assetCellSize,
   assetImageCells,
   assetImageRow,
   assetRowSpan,
   type TypeAssetCell,
-} from "../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
+} from "../../../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
 import type {
   ConfEntry,
   SheetFilter,

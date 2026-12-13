@@ -2,10 +2,10 @@
  * Replay card: walks the generation trace one event at a time. Step k shows
  * the grid after the first k events; the last step is the live result.
  */
-import type { BuildingConfig, Phase } from "../types.ts";
+import type { BuildingConfig, Phase } from "../../../lib/engine/generator/building/types.ts";
 import type { EditorContext } from "../state.ts";
-import type { GenerationSuccess } from "../generator/generator.ts";
-import { INIT_PHASE } from "../generator/trace.ts";
+import type { GenerationSuccess } from "../../../lib/engine/generator/building/generate/generator.ts";
+import { INIT_PHASE } from "../../../lib/engine/generator/building/generate/trace.ts";
 import { byId, esc } from "../../../lib/web/dom.ts";
 import { describeEvent } from "./gridView.ts";
 

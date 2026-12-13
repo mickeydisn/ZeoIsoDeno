@@ -2,8 +2,8 @@
  * The map at a replay step, and its pixels (one pixel per tile). No DOM:
  * the stage puts the pixels in an ImageData.
  */
-import type { SimResult } from "../sim/run.ts";
-import type { Journal } from "../sim/world.ts";
+import type { SimResult } from "../../../lib/engine/generator/city/sim/run.ts";
+import type { Journal } from "../../../lib/engine/generator/city/sim/world.ts";
 
 export interface Layers {
   relief: boolean;

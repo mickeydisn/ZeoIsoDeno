@@ -1,4 +1,4 @@
-import type { NumRange } from "../../lib/web/num.ts";
+import type { NumRange } from "../../core/num.ts";
 
 /** Cell geometry. A row (asset) is 1 or 2 bands of 224px by 4 or 8 cells of 192px (model/layout.ts). */
 export const ROW_H = 224;

@@ -2,10 +2,10 @@
  * Composer state: defaults, normalization, and the conf-composer.json format.
  * Pure (no DOM): tested by composer/tests.
  */
-import { clampNum } from "../../../lib/web/num.ts";
-import { cleanRel } from "../../../lib/web/fsAccess.ts";
-import { COLS, DEFAULT_OUTPUT, DEFAULT_TILES_UP, NOT_USED, RANGE } from "../constants.ts";
-import type { CellParams, ComposerConfigFile, ComposerState, RowRef, SheetParams } from "../types.ts";
+import { clampNum } from "../../core/num.ts";
+import { cleanRel } from "../../core/path.ts";
+import { COLS, DEFAULT_OUTPUT, DEFAULT_TILES_UP, NOT_USED, RANGE } from "./constants.ts";
+import type { CellParams, ComposerConfigFile, ComposerState, RowRef, SheetParams } from "./types.ts";
 import { isLayout, layoutGeometry, layoutOf } from "./layout.ts";
 
 type Loose = Record<string, unknown>;

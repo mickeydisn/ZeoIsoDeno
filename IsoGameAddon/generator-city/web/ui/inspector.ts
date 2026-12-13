@@ -13,7 +13,7 @@ import {
 } from "../../../../IsoGame/map/generator/city/cityConf.ts";
 import { esc } from "../../../lib/web/dom.ts";
 import type { BuildingType } from "../api.ts";
-import { type FieldPath, getField, isDefault, rgbToHex, unknownBuildTypes } from "../model.ts";
+import { type FieldPath, getField, isDefault, rgbToHex, unknownBuildTypes } from "../../../lib/engine/generator/city/model.ts";
 import { cssRgb, typeColor } from "./render.ts";
 
 export const fieldId = (p: FieldPath) => `f-${p.section ?? "top"}-${p.key}`;

@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** Left column: every sheet, by folder, with how the configs use it. */
 import { byId, h } from "../../../lib/web/dom.ts";
-import { isDirty, itemCount, itemMatches, itemStatus, outsideCount } from "../model.ts";
+import { isDirty, itemCount, itemMatches, itemStatus, outsideCount } from "../../../lib/engine/asset/manager/model.ts";
 import type { SheetItem, SheetStatus } from "../types.ts";
 import type { AppContext } from "./context.ts";
 

@@ -11,8 +11,8 @@ import type {
   CityPathParamSection,
   CityPathParamSection_Building,
   CityPathParamSectionGrow,
-} from "../../../../IsoGame/map/generator/city/pathConfig.ts";
-import type { CitySectionKey } from "../../../../IsoGame/map/generator/city/cityConf.ts";
+} from "../../../../../../IsoGame/map/generator/city/pathConfig.ts";
+import type { CitySectionKey } from "../../../../../../IsoGame/map/generator/city/cityConf.ts";
 import { CityNode } from "./graph.ts";
 import { PathFactory } from "./path.ts";
 import { type Journal, newJournal, type SimTile, type SimWorld, type TileAction } from "./world.ts";

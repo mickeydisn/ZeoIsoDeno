@@ -1,10 +1,10 @@
 /** Computed edge weights, edge graph distances and the format-3 migration. */
-import { assert, assertEquals } from "jsr:@std/assert@1";
-import { createDefaultConfig } from "../web/config/defaultConfig.ts";
-import { normalizeConfig } from "../web/config/normalize.ts";
-import { edgeWeights } from "../web/config/edgeWeights.ts";
-import { EdgeGraph, NULL_EDGE } from "../web/config/edgeGraph.ts";
-import type { BuildingConfig } from "../web/types.ts";
+import { assert, assertEquals } from "@std/assert";
+import { createDefaultConfig } from "../config/defaultConfig.ts";
+import { normalizeConfig } from "../config/normalize.ts";
+import { edgeWeights } from "../config/edgeWeights.ts";
+import { EdgeGraph, NULL_EDGE } from "../config/edgeGraph.ts";
+import type { BuildingConfig } from "../types.ts";
 
 const cfg = () => normalizeConfig(createDefaultConfig());
 

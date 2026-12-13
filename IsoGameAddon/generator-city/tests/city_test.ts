@@ -3,7 +3,7 @@
  *
  *   deno test -A IsoGameAddon/generator-city/tests
  */
-import { assert, assertEquals, assertNotEquals } from "jsr:@std/assert@1";
+import { assert, assertEquals, assertNotEquals } from "@std/assert";
 import {
   checkCityConf,
   CITY_SECTIONS,
@@ -11,23 +11,25 @@ import {
   formatCityConf,
 } from "../../../IsoGame/map/generator/city/cityConf.ts";
 import { DEFAULT_CITY_PARAM } from "../../../IsoGame/map/generator/city/pathConfig.ts";
-import { CONFIG_DIR, parseBuildingRegistry, prepareConfig } from "../configFiles.ts";
+import { CONFIG_DIR } from "../configFiles.ts";
 import {
   clampTerrain,
   hexToRgb,
   isDefault,
   isDirty,
   loadConfText,
+  parseBuildingRegistry,
+  prepareConfig,
   resetSection,
   rgbToHex,
   setField,
   uniqueName,
   unknownBuildTypes,
-} from "../web/model.ts";
-import { PathFactory } from "../web/sim/path.ts";
-import { runSimulation, type SimInput } from "../web/sim/run.ts";
-import { DEFAULT_TERRAIN, makeTerrain, rng } from "../web/sim/terrain.ts";
-import { type SimTile, SimWorld } from "../web/sim/world.ts";
+} from "../../lib/engine/generator/city/model.ts";
+import { PathFactory } from "../../lib/engine/generator/city/sim/path.ts";
+import { runSimulation, type SimInput } from "../../lib/engine/generator/city/sim/run.ts";
+import { DEFAULT_TERRAIN, makeTerrain, rng } from "../../lib/engine/generator/city/sim/terrain.ts";
+import { type SimTile, SimWorld } from "../../lib/engine/generator/city/sim/world.ts";
 import { FrameCache } from "../web/ui/render.ts";
 
 // ---------- config format ----------

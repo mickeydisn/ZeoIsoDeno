@@ -8,20 +8,20 @@
  * - hover a port or a list row: the matching links are highlighted;
  * - click a layer: open its card in the left column.
  */
-import type { BuildingConfig } from "../../types.ts";
+import type { BuildingConfig } from "../../../../lib/engine/generator/building/types.ts";
 import type { EditorContext } from "../../state.ts";
-import { layerOf, tileLayer } from "../../config/model.ts";
-import { edgeColor, layerColor } from "../../config/colors.ts";
-import { LayerGraph } from "../../config/layerGraph.ts";
+import { layerOf, tileLayer } from "../../../../lib/engine/generator/building/config/model.ts";
+import { edgeColor, layerColor } from "../../../../lib/engine/generator/building/config/colors.ts";
+import { LayerGraph } from "../../../../lib/engine/generator/building/config/layerGraph.ts";
 import {
   addLink,
   deleteLink,
   type LinkRef,
   setLinkEnabled,
   setLinkEnd,
-} from "../../config/mutations.ts";
+} from "../../../../lib/engine/generator/building/config/mutations.ts";
 import { esc } from "../../../../lib/web/dom.ts";
-import { allLinks } from "../../config/mutations.ts";
+import { allLinks } from "../../../../lib/engine/generator/building/config/mutations.ts";
 import { labelOptions } from "../options.ts";
 import { type GraphLayout, innerPath, layoutLayerGraph, linkPath, nodeMeta, PORT_W } from "./layerGraphLayout.ts";
 

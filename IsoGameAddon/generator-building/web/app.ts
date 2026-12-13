@@ -3,8 +3,8 @@
  * render -> generate -> draw cycle.
  */
 import { createInitialState, type EditorContext, type EditorState } from "./state.ts";
-import { normalizeConfig } from "./config/normalize.ts";
-import { generateLayout } from "./generator/generator.ts";
+import { normalizeConfig } from "../../lib/engine/generator/building/config/normalize.ts";
+import { generateLayout } from "../../lib/engine/generator/building/generate/generator.ts";
 import { byId } from "../../lib/web/dom.ts";
 import { drawGrid } from "./ui/gridCanvas.ts";
 import { GeneratorPanel } from "./ui/generatorPanel.ts";

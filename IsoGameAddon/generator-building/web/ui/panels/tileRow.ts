@@ -2,9 +2,9 @@
  * One tile in a layer. Closed: picture, weight, edges and depth.
  * Open: compass of edge selects, flags and delete.
  */
-import type { BuildingConfig, TileDef } from "../../types.ts";
-import { tileLayer } from "../../config/model.ts";
-import { edgeColor, layerColor } from "../../config/colors.ts";
+import type { BuildingConfig, TileDef } from "../../../../lib/engine/generator/building/types.ts";
+import { tileLayer } from "../../../../lib/engine/generator/building/config/model.ts";
+import { edgeColor, layerColor } from "../../../../lib/engine/generator/building/config/colors.ts";
 import { esc } from "../../../../lib/web/dom.ts";
 import { tileEdgeOptions } from "../options.ts";
 

@@ -12,6 +12,7 @@
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../lib/server/webApp.ts";
+import { exists, fail } from "../lib/server/files.ts";
 import { BUILDING_CONF_DIR } from "../../IsoConf/Constant.ts";
 
 export const CONFIG_DIR = pathFrom(import.meta.url, `../../${BUILDING_CONF_DIR}`);
@@ -21,26 +22,12 @@ export const TEMPLATE_NAME = "default";
 const NAME = /^[A-Za-z0-9_-]{1,64}$/;
 const pathOf = (name: string) => `${CONFIG_DIR}/${name}.json`;
 
-async function exists(path: string): Promise<boolean> {
-  try {
-    await Deno.stat(path);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export async function listConfigs(): Promise<string[]> {
   const names: string[] = [];
   for await (const e of Deno.readDir(CONFIG_DIR)) {
     if (e.isFile && e.name.endsWith(".json")) names.push(e.name.slice(0, -5));
   }
   return names.sort((a, b) => (a === TEMPLATE_NAME ? -1 : b === TEMPLATE_NAME ? 1 : a.localeCompare(b)));
-}
-
-function fail(ctx: Context, status: number, message: string): void {
-  ctx.response.status = status;
-  ctx.response.body = { error: message };
 }
 
 /** The :name param, or null after answering 400. */

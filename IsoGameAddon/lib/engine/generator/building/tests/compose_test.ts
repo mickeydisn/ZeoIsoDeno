@@ -1,13 +1,13 @@
 /**
  * Composing configs: rename a layer, import layers of a preset file.
  *
- *   deno test --allow-read IsoGameAddon/generator-building/tests/
+ *   deno test --allow-read IsoGameAddon/lib/engine/generator/building/tests/
  */
-import { assert, assertEquals } from "jsr:@std/assert@1";
-import { createDefaultConfig } from "../web/config/defaultConfig.ts";
-import { normalizeConfig } from "../web/config/normalize.ts";
-import { checkGraph } from "../web/config/graphCheck.ts";
-import { allLabels, layerOf, orderedLayers, tileLayer } from "../web/config/model.ts";
+import { assert, assertEquals } from "@std/assert";
+import { createDefaultConfig } from "../config/defaultConfig.ts";
+import { normalizeConfig } from "../config/normalize.ts";
+import { checkGraph } from "../config/graphCheck.ts";
+import { allLabels, layerOf, orderedLayers, tileLayer } from "../config/model.ts";
 import {
   applyImport,
   type ImportOptions,
@@ -15,11 +15,11 @@ import {
   planImport,
   renameLayer,
   suggestPrefix,
-} from "../web/config/compose.ts";
-import { generateLayout } from "../web/generator/generator.ts";
-import type { BuildingConfig } from "../web/types.ts";
+} from "../config/compose.ts";
+import { generateLayout } from "../generate/generator.ts";
+import type { BuildingConfig } from "../types.ts";
 
-const CONF = new URL("../../../IsoConf/buildings/", import.meta.url);
+const CONF = new URL("../../../../../../IsoConf/buildings/", import.meta.url);
 const file = (name: string): BuildingConfig =>
   normalizeConfig(JSON.parse(Deno.readTextFileSync(new URL(`${name}.json`, CONF))));
 const builtIn = (): BuildingConfig => normalizeConfig(createDefaultConfig());

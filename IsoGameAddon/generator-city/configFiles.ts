@@ -10,8 +10,10 @@
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../lib/server/webApp.ts";
+import { exists, fail } from "../lib/server/files.ts";
 import { ASSET_CONF_NAME, CITY_CONF_DIR } from "../../IsoConf/Constant.ts";
-import { checkCityConf, defaultCityConf, formatCityConf } from "../../IsoGame/map/generator/city/cityConf.ts";
+import { defaultCityConf, formatCityConf } from "../../IsoGame/map/generator/city/cityConf.ts";
+import { parseBuildingRegistry, prepareConfig } from "../lib/engine/generator/city/model.ts";
 
 export const TOOLS_CITY_API = "/generator-city/api";
 export const CONFIG_DIR = pathFrom(import.meta.url, `../../${CITY_CONF_DIR}`);
@@ -21,15 +23,6 @@ export const TEMPLATE_NAME = "default";
 const REGISTRY = pathFrom(import.meta.url, "../../IsoGame/tools/building/buildingConfigRegistry.ts");
 
 const pathOf = (name: string) => `${CONFIG_DIR}/${name}.json`;
-
-async function exists(path: string): Promise<boolean> {
-  try {
-    await Deno.stat(path);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 /** Every config file as text, by name. Creates the folder and default.json if missing. */
 export async function readConfigs(): Promise<Record<string, string>> {
@@ -49,41 +42,12 @@ export async function readConfigs(): Promise<Record<string, string>> {
   return out;
 }
 
-/** `{ id, name }` of each `buildingConfigRegistry.set("id", { ... name: "..." })`. */
-export function parseBuildingRegistry(source: string): { id: string; name: string }[] {
-  const out: { id: string; name: string }[] = [];
-  const re = /buildingConfigRegistry\.set\(\s*"([^"]+)",\s*\{[\s\S]*?\bname:\s*"([^"]*)"/g;
-  for (const m of source.matchAll(re)) out.push({ id: m[1], name: m[2] });
-  return out;
-}
-
 export async function readBuildingTypes(): Promise<{ id: string; name: string }[]> {
   try {
     return parseBuildingRegistry(await Deno.readTextFile(REGISTRY));
   } catch {
     return [];
   }
-}
-
-/**
- * The text to write for a request body, or an error message. The body must
- * be a complete, valid config: nothing is fixed silently on the server.
- */
-export function prepareConfig(body: string): { text: string } | { error: string } {
-  let raw: unknown;
-  try {
-    raw = JSON.parse(body);
-  } catch (e) {
-    return { error: `invalid JSON: ${(e as Error).message}` };
-  }
-  const { conf, problems } = checkCityConf(raw);
-  if (problems.length) return { error: problems.join("; ") };
-  return { text: formatCityConf(conf) };
-}
-
-function fail(ctx: Context, status: number, message: string): void {
-  ctx.response.status = status;
-  ctx.response.body = { error: message };
 }
 
 function nameParam(ctx: Context & { params: { name?: string } }): string | null {

@@ -4,8 +4,8 @@
  * done: GroupNameError for a name that cannot be used, LayoutError for a row
  * whose layout differs from its target group's.
  */
-import { BAD_NAME_CHARS, NOT_USED } from "../constants.ts";
-import type { ComposerState } from "../types.ts";
+import { BAD_NAME_CHARS, NOT_USED } from "./constants.ts";
+import type { ComposerState } from "./types.ts";
 import { notUsed } from "./config.ts";
 import { groupLayout, layoutLabel, layoutOf } from "./layout.ts";
 

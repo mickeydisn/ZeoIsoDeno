@@ -22,8 +22,8 @@ import {
   sheetSignature,
   syncSheets,
   validateConfig,
-} from "../web/model.ts";
-import { adjustColours } from "../web/pixels.ts";
+} from "../../lib/engine/asset/sheet/model.ts";
+import { adjustColours } from "../../lib/engine/asset/sheet/pixels.ts";
 import { CONF_ABS, GEN_ABS, sourceFiles } from "../configFiles.ts";
 
 Deno.test("normalizeMods: snake and camel case, clamped, defaults", () => {

@@ -3,7 +3,7 @@
  * Configs use the legacy loop fields on purpose: normalizeConfig must keep
  * converting them, so these scenarios also cover old saved configs.
  */
-import { createDefaultConfig } from "../web/config/defaultConfig.ts";
+import { createDefaultConfig } from "../config/defaultConfig.ts";
 
 // deno-lint-ignore no-explicit-any
 type LegacyEdit = (cfg: any) => void;

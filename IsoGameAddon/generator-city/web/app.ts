@@ -10,7 +10,7 @@ import {
   formatCityConf,
 } from "../../../IsoGame/map/generator/city/cityConf.ts";
 import { byId, downloadText, isTyping, setStatusLine } from "../../lib/web/dom.ts";
-import { typedNum } from "../../lib/web/num.ts";
+import { typedNum } from "../../lib/engine/core/num.ts";
 import { type BuildingType, deleteConfig, fetchState, saveConfig } from "./api.ts";
 import {
   clampTerrain,
@@ -26,9 +26,9 @@ import {
   resetSection,
   setField,
   uniqueName,
-} from "./model.ts";
-import type { SimResult } from "./sim/run.ts";
-import { DEFAULT_TERRAIN, TERRAIN_RANGES, type TerrainParams } from "./sim/terrain.ts";
+} from "../../lib/engine/generator/city/model.ts";
+import type { SimResult } from "../../lib/engine/generator/city/sim/run.ts";
+import { DEFAULT_TERRAIN, TERRAIN_RANGES, type TerrainParams } from "../../lib/engine/generator/city/sim/terrain.ts";
 import { SimClient } from "./simClient.ts";
 import { pathOf, refreshRow, renderInspector } from "./ui/inspector.ts";
 import { DEFAULT_LAYERS, type Layers } from "./ui/render.ts";

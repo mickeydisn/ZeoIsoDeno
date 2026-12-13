@@ -26,7 +26,7 @@ import {
   slotCount,
   slotRows,
   useAllRows,
-} from "../web/model.ts";
+} from "../../lib/engine/asset/manager/model.ts";
 import type { SheetInfo, TypeAssetGroupConfig } from "../web/types.ts";
 import {
   formatAssetConf,

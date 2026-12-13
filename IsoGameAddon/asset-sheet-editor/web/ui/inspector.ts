@@ -9,9 +9,9 @@
  */
 import { byId, h, writeIdle } from "../../../lib/web/dom.ts";
 import { appHref } from "../../../lib/web/appNav.ts";
-import { typedNum, type NumRange } from "../../../lib/web/num.ts";
-import { fixedName } from "../../../lib/web/fixedSheet.ts";
-import { cellKey, isDefaultMods, MIRRORS, modCounts, RANGE, scopeMods, sheetGrid, sheetModsEmpty } from "../model.ts";
+import { typedNum, type NumRange } from "../../../lib/engine/core/num.ts";
+import { fixedName } from "../../../lib/engine/asset/fixedSheet.ts";
+import { cellKey, isDefaultMods, MIRRORS, modCounts, RANGE, scopeMods, sheetGrid, sheetModsEmpty } from "../../../lib/engine/asset/sheet/model.ts";
 import type { Mirror, Mods, Scope } from "../types.ts";
 import type { AppContext } from "./context.ts";
 

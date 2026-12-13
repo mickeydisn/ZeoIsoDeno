@@ -16,7 +16,7 @@ import {
   setImgType,
   slotCount,
   useAllRows,
-} from "../model.ts";
+} from "../../../lib/engine/asset/manager/model.ts";
 import type { ConfEntry, SheetItem } from "../types.ts";
 import type { AppContext } from "./context.ts";
 

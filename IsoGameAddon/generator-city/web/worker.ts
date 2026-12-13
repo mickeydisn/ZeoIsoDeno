@@ -4,7 +4,7 @@
  *   in:  { id, inputs: SimInput[] }
  *   out: { id, results: SimResult[] } | { id, error }
  */
-import { runSimulation, type SimInput } from "./sim/run.ts";
+import { runSimulation, type SimInput } from "../../lib/engine/generator/city/sim/run.ts";
 
 self.onmessage = (ev: MessageEvent<{ id: number; inputs: SimInput[] }>) => {
   const { id, inputs } = ev.data;

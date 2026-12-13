@@ -2,7 +2,7 @@ import { byId } from "../../../lib/web/dom.ts";
 import type { SheetLibrary } from "../io/library.ts";
 import type { RowPainter } from "../render/rowPainter.ts";
 import type { CellRef, ComposerState, RowSel } from "../types.ts";
-import type { Layout } from "../model/layout.ts";
+import type { Layout } from "../../../lib/engine/asset/composer/layout.ts";
 
 /** Every element of index.html the views use. */
 export function getElements() {

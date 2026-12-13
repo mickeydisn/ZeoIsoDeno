@@ -9,9 +9,9 @@
  * AppContext they call back into.
  */
 import { byId, isTyping, setStatusLine } from "../../lib/web/dom.ts";
-import { clampNum } from "../../lib/web/num.ts";
+import { clampNum } from "../../lib/engine/core/num.ts";
 import { deleteConfig, fetchComposerConfigs, fetchState, putConfig, SheetCache } from "./api.ts";
-import { entryFromFile, isDirty, markSaved, newConfig, sheetItems } from "./model.ts";
+import { entryFromFile, isDirty, markSaved, newConfig, sheetItems } from "../../lib/engine/asset/manager/model.ts";
 import type { AppContext, AppState, RenderOptions } from "./ui/context.ts";
 import { SheetListView } from "./ui/sheetList.ts";
 import { SheetView } from "./ui/sheetView.ts";
@@ -47,7 +47,7 @@ export class AssetManagerApp implements AppContext {
     const hash = decodeURIComponent(location.hash.slice(1));
     if (hash) this.state.selected = hash;
     this.bindHeader();
-    addEventListener("beforeunload", (event) => {
+    window.addEventListener("beforeunload", (event) => {
       if (this.state.entries.some(isDirty)) event.preventDefault();
     });
     void this.load();
@@ -195,7 +195,7 @@ export class AssetManagerApp implements AppContext {
     });
     byId("btnSaveAll").addEventListener("click", () => void this.saveAll());
 
-    addEventListener("keydown", (event) => {
+    window.addEventListener("keydown", (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
         event.preventDefault();
         // Commit the field being typed in first (its change event).

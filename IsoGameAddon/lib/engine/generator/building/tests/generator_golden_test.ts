@@ -1,17 +1,17 @@
 /**
  * Golden tests: fixed configs + seeds -> stats and a hash of every cell.
  *
- *   deno test --allow-read --allow-write IsoGameAddon/generator-building/tests/
+ *   deno test --allow-read --allow-write IsoGameAddon/lib/engine/generator/building/tests/
  *
  * After an intended behavior change, rewrite the snapshot with:
  *
- *   UPDATE_GOLDEN=1 deno test --allow-read --allow-write --allow-env IsoGameAddon/generator-building/tests/
+ *   UPDATE_GOLDEN=1 deno test --allow-read --allow-write --allow-env IsoGameAddon/lib/engine/generator/building/tests/
  */
-import { assertEquals } from "jsr:@std/assert@1";
-import { normalizeConfig } from "../web/config/normalize.ts";
-import type { BuildingConfig } from "../web/types.ts";
-import { generateLayout } from "../web/generator/generator.ts";
-import { faceKey } from "../web/generator/faces.ts";
+import { assertEquals } from "@std/assert";
+import { normalizeConfig } from "../config/normalize.ts";
+import type { BuildingConfig } from "../types.ts";
+import { generateLayout } from "../generate/generator.ts";
+import { faceKey } from "../generate/faces.ts";
 import { SCENARIOS, scenarioConfig } from "./scenarios.ts";
 
 const GOLDEN = new URL("./golden/generator.json", import.meta.url);

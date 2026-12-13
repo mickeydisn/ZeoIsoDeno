@@ -3,8 +3,8 @@
  * the sheet grid, and the IsoConf/sheet-editor/<dir>.json format.
  * Pure (no DOM): used by the browser, the server (configFiles.ts) and the tests.
  */
-import { ASSET_CELL_H, ASSET_CELL_W, SHEET_EDITOR_CONF_VERSION } from "../../../IsoConf/Constant.ts";
-import { clampNum, type NumRange } from "../../lib/web/num.ts";
+import { ASSET_CELL_H, ASSET_CELL_W, SHEET_EDITOR_CONF_VERSION } from "../../../../../IsoConf/Constant.ts";
+import { clampNum, type NumRange } from "../../core/num.ts";
 import type { CellPos, DirConfig, Layer, Mirror, Mods, Scope, SheetMods } from "./types.ts";
 
 export const CELL_W = ASSET_CELL_W;

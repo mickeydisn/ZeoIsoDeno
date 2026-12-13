@@ -26,51 +26,14 @@ import {
   validateAssetConf,
 } from "../../IsoGame/mapIso/asset/assetConfigFiles.ts";
 import type { TypeAssetGroupConfig } from "../../IsoGame/mapIso/asset/assetOptiConfig.ts";
+import { exists, fail, readPngSize } from "../lib/server/files.ts";
+import { cleanRel } from "../lib/engine/core/path.ts";
+import type { SheetInfo } from "../lib/engine/asset/manager/types.ts";
 
 export const API = "/asset-manager/api";
 
-/** A PNG sheet of the asset folder; `path` is relative to it. */
-export interface SheetInfo {
-  path: string;
-  width: number;
-  height: number;
-}
-
-/** "a\\b/./../c/" -> "a/b/c": a relative path that cannot leave its root. */
-function cleanRel(path: unknown): string {
-  return String(path ?? "")
-    .replace(/\\/g, "/")
-    .split("/")
-    .filter((part) => part && part !== "." && part !== "..")
-    .join("/");
-}
-
-async function exists(path: string): Promise<boolean> {
-  try {
-    await Deno.stat(path);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/** Width and height from the PNG header (IHDR), without decoding the image. */
-async function pngSize(path: string): Promise<{ width: number; height: number }> {
-  const file = await Deno.open(path);
-  try {
-    const head = new Uint8Array(24);
-    let read = 0;
-    while (read < 24) {
-      const n = await file.read(head.subarray(read));
-      if (n === null) break;
-      read += n;
-    }
-    const view = new DataView(head.buffer);
-    return read === 24 ? { width: view.getUint32(16), height: view.getUint32(20) } : { width: 0, height: 0 };
-  } finally {
-    file.close();
-  }
-}
+/** Width and height from the PNG header, 0 x 0 if the file is not a PNG. */
+const pngSize = async (path: string) => (await readPngSize(path)) ?? { width: 0, height: 0 };
 
 /** Every PNG under the asset folder, recursively, sorted by path. */
 export async function listSheets(dir = ASSET_IMG_ABS, prefix = ""): Promise<SheetInfo[]> {
@@ -84,11 +47,6 @@ export async function listSheets(dir = ASSET_IMG_ABS, prefix = ""): Promise<Shee
     }
   }
   return sheets.sort((a, b) => a.path.localeCompare(b.path));
-}
-
-function fail(ctx: Context, status: number, message: string): void {
-  ctx.response.status = status;
-  ctx.response.body = { error: message };
 }
 
 type NamedContext = Context & { params: { name?: string } };

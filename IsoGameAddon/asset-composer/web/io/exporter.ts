@@ -4,8 +4,8 @@
  * size of its layout (768x224, 1536x224 or 768x448).
  */
 import { safeFileName } from "../../../lib/web/fsAccess.ts";
-import { NOT_USED } from "../constants.ts";
-import { cellsOf, sheetOf } from "../model/config.ts";
+import { NOT_USED } from "../../../lib/engine/asset/composer/constants.ts";
+import { cellsOf, sheetOf } from "../../../lib/engine/asset/composer/config.ts";
 import type { RowPainter } from "../render/rowPainter.ts";
 import type { ComposerState, RowSlice } from "../types.ts";
 import type { SheetLibrary } from "./library.ts";

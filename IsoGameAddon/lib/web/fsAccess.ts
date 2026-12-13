@@ -1,9 +1,14 @@
 /**
  * File System Access helpers (Chromium: read/write a local folder), with the
- * <input webkitdirectory> fallback (read-only) and path utilities.
+ * <input webkitdirectory> fallback (read-only). The path helpers live in
+ * lib/engine/core/path.ts and are re-exported here.
  *
  * The handle types are declared here: the DOM lib does not have them all.
  */
+
+import { cleanRel, errorText, naturalCompare, safeFileName } from "../engine/core/path.ts";
+
+export { cleanRel, errorText, naturalCompare, safeFileName };
 
 export type PermissionMode = { mode: "read" | "readwrite" };
 
@@ -40,24 +45,6 @@ export function pickDirectory(): Promise<DirHandle> {
   if (!picker) return Promise.reject(new Error("showDirectoryPicker is not supported"));
   return picker({ mode: "readwrite" });
 }
-
-/** "a\\b/./../c/" -> "a/b/c": a relative path that cannot leave its root. */
-export function cleanRel(path: unknown): string {
-  return String(path ?? "")
-    .replace(/\\/g, "/")
-    .split("/")
-    .filter((part) => part && part !== "." && part !== "..")
-    .join("/");
-}
-
-/** A file name without characters Windows or macOS refuse, at most 80 chars. */
-export function safeFileName(name: string, fallback = "file"): string {
-  return (name.replace(/[\\/:*?"<>|]/g, "_").replace(/\s+/g, " ").trim() || fallback).slice(0, 80);
-}
-
-/** Sorts names like a file browser: "row2" before "row10", case ignored. */
-export const naturalCompare = (a: string, b: string): number =>
-  a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
 
 /** The sub-folder `rel` of `root` (created when `create`). */
 export async function getDir(root: DirHandle, rel: string, create = false): Promise<DirHandle> {
@@ -121,6 +108,3 @@ export function filesIn(
   }
   return out.sort((a, b) => naturalCompare(a.name, b.name));
 }
-
-/** Error text for a status line. */
-export const errorText = (error: unknown): string => (error as Error)?.message ?? String(error);

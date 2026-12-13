@@ -5,9 +5,9 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { assetPaths, listSources, newAssetConfig, pngSize, REPO_ROOT, summarize } from "../configFiles.ts";
-import { parseConfig } from "../web/model/config.ts";
-import { NOT_USED } from "../web/constants.ts";
-import { layoutGeometry, layoutOf, unitCount } from "../web/model/layout.ts";
+import { parseConfig } from "../../lib/engine/asset/composer/config.ts";
+import { NOT_USED } from "../../lib/engine/asset/composer/constants.ts";
+import { layoutGeometry, layoutOf, unitCount } from "../../lib/engine/asset/composer/layout.ts";
 import { ASSET_GEN_DIRECTORY_PATH } from "../../../IsoConf/Constant.ts";
 
 Deno.test("assetPaths: img/asset-gen/<dir> -> img/asset-opti/<dir>, one working folder", () => {

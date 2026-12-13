@@ -4,7 +4,7 @@
  * (same API as composer-3.1.html).
  */
 import type { ComposerApp } from "./app.ts";
-import { blankCells, parseConfig, serialize } from "./model/config.ts";
+import { blankCells, parseConfig, serialize } from "../../lib/engine/asset/composer/config.ts";
 
 async function samplePng(blob: Blob, x: number, y: number) {
   const bitmap = await createImageBitmap(blob);

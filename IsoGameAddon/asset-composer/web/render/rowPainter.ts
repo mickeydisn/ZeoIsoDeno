@@ -5,10 +5,10 @@
  * cell params. Guides (cell frames, directions, iso tiles, selection) are for
  * the stage only.
  */
-import { CELL_H, CELL_W, GUIDE, ROW_H, TILE } from "../constants.ts";
+import { CELL_H, CELL_W, GUIDE, ROW_H, TILE } from "../../../lib/engine/asset/composer/constants.ts";
 import type { CellParams, LoadedSheet, SheetParams } from "../types.ts";
-import { normalizeCell } from "../model/config.ts";
-import { type Layout, layoutGeometry } from "../model/layout.ts";
+import { normalizeCell } from "../../../lib/engine/asset/composer/config.ts";
+import { type Layout, layoutGeometry } from "../../../lib/engine/asset/composer/layout.ts";
 
 export interface Guides {
   showTiles: boolean;

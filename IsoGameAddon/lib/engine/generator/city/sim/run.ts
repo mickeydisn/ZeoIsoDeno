@@ -2,7 +2,7 @@
  * One simulation: terrain + config + start -> every step of the city and
  * its stats. Pure (no DOM): runs in the web worker and in the tests.
  */
-import { type CityConf, cityParamOf } from "../../../../IsoGame/map/generator/city/cityConf.ts";
+import { type CityConf, cityParamOf } from "../../../../../../IsoGame/map/generator/city/cityConf.ts";
 import { type CityNodeInfo, type CityStep, SimCity } from "./city.ts";
 import { makeTerrain, type Terrain, type TerrainParams } from "./terrain.ts";
 import { SimWorld } from "./world.ts";

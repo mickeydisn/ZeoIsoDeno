@@ -1,15 +1,15 @@
 /**
  * Graph check (instant) and link test (generation based).
  *
- *   deno test --allow-read IsoGameAddon/generator-building/tests/
+ *   deno test --allow-read IsoGameAddon/lib/engine/generator/building/tests/
  */
-import { assert, assertEquals } from "jsr:@std/assert@1";
-import { createDefaultConfig } from "../web/config/defaultConfig.ts";
-import { normalizeConfig } from "../web/config/normalize.ts";
-import { checkGraph, endlessWalls } from "../web/config/graphCheck.ts";
-import { judge, linkName, type SampleStats, testLinks } from "../web/generator/linkTest.ts";
-import { createTile } from "../web/config/tileFactory.ts";
-import type { BuildingConfig } from "../web/types.ts";
+import { assert, assertEquals } from "@std/assert";
+import { createDefaultConfig } from "../config/defaultConfig.ts";
+import { normalizeConfig } from "../config/normalize.ts";
+import { checkGraph, endlessWalls } from "../config/graphCheck.ts";
+import { judge, linkName, type SampleStats, testLinks } from "../generate/linkTest.ts";
+import { createTile } from "../config/tileFactory.ts";
+import type { BuildingConfig } from "../types.ts";
 
 const builtIn = (): BuildingConfig => normalizeConfig(createDefaultConfig());
 const texts = (cfg: BuildingConfig, level: string) =>

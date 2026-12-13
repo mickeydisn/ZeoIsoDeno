@@ -21,7 +21,7 @@ import {
   sheetCols,
   slotCells,
   slotRows,
-} from "../model.ts";
+} from "../../../lib/engine/asset/manager/model.ts";
 import type { SheetItem, TypeAssetGroupConfig } from "../types.ts";
 import type { AppContext } from "./context.ts";
 

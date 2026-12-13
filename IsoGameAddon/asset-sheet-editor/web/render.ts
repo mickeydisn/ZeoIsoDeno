@@ -8,8 +8,8 @@
  * onto the other (cut at the cell centre). Nothing leaves its cell.
  * Guides (iso tile, grid, selection) are for the stage only.
  */
-import { CELL_H, CELL_W, cellLayers, combineMods, effectiveMods, hasColour, isDefaultMods, parseKey, sheetGrid } from "./model.ts";
-import { adjustColours } from "./pixels.ts";
+import { CELL_H, CELL_W, cellLayers, combineMods, effectiveMods, hasColour, isDefaultMods, parseKey, sheetGrid } from "../../lib/engine/asset/sheet/model.ts";
+import { adjustColours } from "../../lib/engine/asset/sheet/pixels.ts";
 import type { CellPos, Mods, SheetMods } from "./types.ts";
 
 /** Iso tile guide: a 128x64 diamond at the bottom of each cell (as in the Row Composer). */
