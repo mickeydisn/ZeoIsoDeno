@@ -14,28 +14,28 @@ export const SERVER_PORT = 8081;
 /** Configuration root. */
 export const CONF_DIR = "IsoConf";
 /** Asset sheet configs: one JSON file per asset group (one PNG sheet). */
-export const ASSET_CONF_DIR = `${CONF_DIR}/assets`;
+export const ASSET_CONF_DIR = `${CONF_DIR}/asset-manager`;
 /** Building generator configs. */
-export const BUILDING_CONF_DIR = `${CONF_DIR}/buildings`;
+export const BUILDING_CONF_DIR = `${CONF_DIR}/generator-building`;
 /** Row Composer configs. */
-export const COMPOSER_CONF_DIR = `${CONF_DIR}/composer`;
+export const COMPOSER_CONF_DIR = `${CONF_DIR}/asset-composer`;
 /** Sheet Editor configs: one <dir>.json per folder of ASSET_GEN_DIRECTORY_PATH. */
-export const SHEET_EDITOR_CONF_DIR = `${CONF_DIR}/sheet-editor`;
-/** Version written in every IsoConf/sheet-editor/*.json file. */
+export const SHEET_EDITOR_CONF_DIR = `${CONF_DIR}/asset-sheet-editor`;
+/** Version written in every IsoConf/asset-sheet-editor/*.json file. */
 export const SHEET_EDITOR_CONF_VERSION = 1;
 /**
  * City generator configs (City Config Editor): one JSON per city style, the
  * CityPathParam of IsoGame/map/generator/city/pathConfig.ts plus a version.
  */
-export const CITY_CONF_DIR = `${CONF_DIR}/cities`;
-/** Version written in every IsoConf/cities/*.json file. */
+export const CITY_CONF_DIR = `${CONF_DIR}/generator-city`;
+/** Version written in every IsoConf/generator-city/*.json file. */
 export const CITY_CONF_VERSION = 1;
 
 /** Asset PNG sheets. A config's `src` is relative to this folder. */
 export const ASSET_DIRECTORY_PATH = "img/asset-opti";
 /**
  * Source sheets of the Row Composer. Each folder <dir> of it has a config
- * IsoConf/composer/<dir>.json that cuts its rows into groups and exports one
+ * IsoConf/asset-composer/<dir>.json that cuts its rows into groups and exports one
  * PNG per group into ASSET_DIRECTORY_PATH/<dir>/.
  */
 export const ASSET_GEN_DIRECTORY_PATH = "img/asset-gen";
@@ -48,7 +48,7 @@ export const ASSET_FIXED_SUFFIX = "_fixed";
 
 // ---------- asset configs ----------
 
-/** Version written in every IsoConf/assets/*.json file. */
+/** Version written in every IsoConf/asset-manager/*.json file. */
 export const ASSET_CONF_VERSION = 1;
 /** GET: every asset group config, merged (used by the game's asset loader). */
 export const ASSET_CONFIG_URL = "/api/asset-config";
