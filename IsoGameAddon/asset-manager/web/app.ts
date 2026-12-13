@@ -8,10 +8,10 @@
  * AssetManagerApp owns the state and the views (ui/*), and implements the
  * AppContext they call back into.
  */
-import { byId, isTyping, setStatusLine } from "../../lib/web/dom.ts";
+import { byId, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../lib/web/dom.ts";
 import { clampNum } from "../../lib/engine/core/num.ts";
 import { deleteConfig, fetchComposerConfigs, fetchState, putConfig, SheetCache } from "./api.ts";
-import { entryFromFile, isDirty, markSaved, newConfig, sheetItems } from "../../lib/engine/asset/manager/model.ts";
+import { entryFromFile, isDirty, markSaved, newConfig, revert, sheetItems } from "../../lib/engine/asset/manager/model.ts";
 import type { AppContext, AppState, RenderOptions } from "./ui/context.ts";
 import { SheetListView } from "./ui/sheetList.ts";
 import { SheetView } from "./ui/sheetView.ts";
@@ -47,9 +47,7 @@ export class AssetManagerApp implements AppContext {
     const hash = decodeURIComponent(location.hash.slice(1));
     if (hash) this.state.selected = hash;
     this.bindHeader();
-    window.addEventListener("beforeunload", (event) => {
-      if (this.state.entries.some(isDirty)) event.preventDefault();
-    });
+    warnBeforeUnload(() => this.state.entries.some(isDirty));
     void this.load();
   }
 
@@ -113,6 +111,9 @@ export class AssetManagerApp implements AppContext {
     const saveAll = byId<HTMLButtonElement>("btnSaveAll");
     saveAll.disabled = !dirty;
     saveAll.textContent = dirty ? `Save all (${dirty})` : "Save all";
+    const entry = this.currentEntry();
+    byId<HTMLButtonElement>("btnSave").disabled = !entry || !isDirty(entry);
+    byId<HTMLButtonElement>("btnRevert").disabled = !entry || !isDirty(entry) || entry.file === null;
   }
 
   createConfig(): void {
@@ -194,6 +195,11 @@ export class AssetManagerApp implements AppContext {
       void this.load();
     });
     byId("btnSaveAll").addEventListener("click", () => void this.saveAll());
+    byId("btnSave").addEventListener("click", () => {
+      const entry = this.currentEntry();
+      if (entry && isDirty(entry)) void this.saveEntry(entry);
+    });
+    byId("btnRevert").addEventListener("click", () => this.edit((e) => revert(e), { rows: true }));
 
     window.addEventListener("keydown", (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
@@ -227,15 +233,13 @@ export class AssetManagerApp implements AppContext {
 
   private saveUi(): void {
     const { selected, filter, scale } = this.state;
-    localStorage.setItem(STORE_KEY, JSON.stringify({ selected, filter, scale }));
+    writeLocal(STORE_KEY, { selected, filter, scale });
   }
 
   private restoreUi(): void {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORE_KEY) ?? "{}");
-      if (typeof saved.selected === "string") this.state.selected = saved.selected;
-      if (typeof saved.filter === "string") this.state.filter = saved.filter;
-      if (typeof saved.scale === "number") this.state.scale = clampNum(saved.scale, { ...SCALE }, 0.5);
-    } catch { /* defaults */ }
+    const saved = readLocal(STORE_KEY);
+    if (typeof saved.selected === "string") this.state.selected = saved.selected;
+    if (typeof saved.filter === "string") this.state.filter = saved.filter as SheetFilter;
+    if (typeof saved.scale === "number") this.state.scale = clampNum(saved.scale, { ...SCALE }, 0.5);
   }
 }

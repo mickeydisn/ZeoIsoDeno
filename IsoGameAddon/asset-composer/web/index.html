@@ -11,7 +11,8 @@
 </head>
 <body>
 <!--
-  Header (guides, view zoom, Save) over three columns:
+  Header: title and the file actions, then a row with the view settings and the status;
+  over three columns:
   configs and groups (ui/groupList.ts) | stage (ui/stage.ts) |
   group, row and cell (ui/inspector.ts).
 -->
@@ -22,17 +23,8 @@
         <h1>Row Composer</h1>
         <p>One asset per row, cut by the sheet layout. Fix the sheets in the Sheet Editor, then nudge each cell.</p>
       </div>
-      <div class="actions" id="guides" title="Guides are drawn on the stage only, never exported">
-        <label class="check"><input type="checkbox" id="showTiles" checked> Tile iso</label>
-        <label class="check"><input type="checkbox" id="showTilesUp" checked> Tile up</label>
-        <label class="field inline">Up
-          <input id="tilesUpDistance" type="number" min="0" max="300" step="1" value="78">
-        </label>
-      </div>
       <div class="actions">
-        <label class="field inline">View
-          <input id="imageScale" type="number" min="0.05" max="8" step="0.05" value="1" inputmode="decimal">
-        </label>
+        <button type="button" id="btnReload" title="Read the open config and its sheets again">Reload</button>
         <button type="button" class="primary" id="btnSave" disabled
           title="Saves the config and renders again the PNG whose rows changed (Ctrl+S)">Save</button>
         <button type="button" id="btnForce" disabled
@@ -42,6 +34,16 @@
       </div>
     </div>
     <div class="top-row">
+      <div class="params" id="guides" title="Guides are drawn on the stage only, never exported">
+        <label class="field inline">View
+          <input id="imageScale" type="number" min="0.05" max="8" step="0.05" value="1" inputmode="decimal">
+        </label>
+        <label class="check"><input type="checkbox" id="showTiles" checked> Tile iso</label>
+        <label class="check"><input type="checkbox" id="showTilesUp" checked> Tile up</label>
+        <label class="field inline">Up
+          <input id="tilesUpDistance" type="number" min="0" max="300" step="1" value="78">
+        </label>
+      </div>
       <div class="status" id="status" role="status" aria-live="polite">Loading the configs…</div>
     </div>
   </header>

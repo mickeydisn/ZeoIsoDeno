@@ -43,8 +43,8 @@ function renderEdgeTypeColors(cfg: BuildingConfig): string {
       `<label><input type="color" data-ec="${esc(t)}" value="${cfg.edgeColor[t]}"> ${esc(t)}</label>`
     )
     .join("");
-  return `<details class="card" data-open="edgeTypes"><summary>Edge types <span class="hint">color by type</span></summary>
-    <div class="card-b row">${inputs}</div></details>`;
+  return `<details class="insp-sec disclose" data-open="edgeTypes"><summary><h2>Edge types</h2><span class="hint">color by type</span></summary>
+    <div class="inspector-body inline-body">${inputs}</div></details>`;
 }
 
 /** Values shared by every layer card of one render. */
@@ -115,9 +115,9 @@ function renderLayer(cfg: BuildingConfig, layer: string, ctx: LayerContext): str
     .sort((a, b) => a.d - b.d || a.i - b.i);
   const tileRows = tiles.map(({ t, i, d }) => renderTileRow(cfg, t, i, d)).join("");
 
-  return `<details class="card layer" data-open="layer:${y}" style="--layer:${layerColor(cfg, layer)}">
-    <summary>${y} <span class="hint">depth ${ctx.depth[layer] ?? "-"} · ${own.length} edges · ${tiles.length} tiles</span></summary>
-    <div class="card-b">
+  return `<details class="insp-sec disclose layer" data-open="layer:${y}" style="--layer:${layerColor(cfg, layer)}">
+    <summary><h2>${y}</h2><span class="hint">depth ${ctx.depth[layer] ?? "-"} · ${own.length} edges · ${tiles.length} tiles</span></summary>
+    <div class="inspector-body">
     <div class="row"><label>layer color <input type="color" data-lcol="${y}" value="${
     layerColor(cfg, layer)
   }"></label>${
@@ -143,7 +143,7 @@ export function renderLayersPanel(state: EditorState): string {
   const { cfg } = state;
   const ctx = layerContext(cfg);
   return renderEdgeTypeColors(cfg) +
-    `<h4 class="section-t">Layers <span class="hint">by depth in the link graph, from X</span></h4>` +
+    `<div class="panel-h"><h2>Layers</h2><p class="hint">by depth in the link graph, from X</p></div>` +
     orderedLayers(cfg).map((l) => renderLayer(cfg, l, ctx)).join("");
 }
 

@@ -1,4 +1,5 @@
 /** fetch() wrappers of the API of configFiles.ts. */
+import { fetchJson, jsonBody } from "../../lib/web/http.ts";
 
 const API = "./api";
 
@@ -12,26 +13,14 @@ export interface ServerState {
   buildingTypes: BuildingType[];
 }
 
-async function answer<T>(res: Response): Promise<T> {
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((body as { error?: string }).error ?? `${res.status} ${res.statusText}`);
-  return body as T;
-}
-
-export async function fetchState(): Promise<ServerState> {
-  return answer(await fetch(`${API}/state`, { cache: "no-store" }));
-}
+export const fetchState = (): Promise<ServerState> => fetchJson(`${API}/state`, { cache: "no-store" });
 
 /** Saves `text`; `create` refuses to replace an existing file. Returns the text written. */
 export async function saveConfig(name: string, text: string, create = false): Promise<string> {
-  const res = await fetch(`${API}/configs/${encodeURIComponent(name)}${create ? "?new=1" : ""}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: text,
-  });
-  return (await answer<{ text: string }>(res)).text;
+  const url = `${API}/configs/${encodeURIComponent(name)}${create ? "?new=1" : ""}`;
+  return (await fetchJson<{ text: string }>(url, jsonBody("PUT", text))).text;
 }
 
 export async function deleteConfig(name: string): Promise<void> {
-  await answer(await fetch(`${API}/configs/${encodeURIComponent(name)}`, { method: "DELETE" }));
+  await fetchJson(`${API}/configs/${encodeURIComponent(name)}`, { method: "DELETE" });
 }

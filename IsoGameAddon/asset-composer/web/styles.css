@@ -1,32 +1,14 @@
 /* =====================================================================
-   Row Composer layout. Tokens, controls, header, panels: lib/css.
-   1. header   2. workspace grid   3. groups   4. stage & rows
-   5. inspector   6. narrow screens
+   Row Composer. Tokens, controls, header, workspace columns and their
+   sections (.insp-sec): lib/css/base.css. Here only what is the app's own.
+   1. header   2. groups   3. stage & rows   4. inspector
    ===================================================================== */
 
 /* ---------- 1. header ---------- */
 #composer { --scale: 1; }
-.field.inline { flex-direction: row; align-items: center; gap: 8px; }
-#imageScale { width: 76px; }
-#tilesUpDistance { width: 64px; }
-#guides { gap: 12px; }
 #btnSave { min-width: 96px; }
-.status { flex: 1; min-height: 1.2em; color: var(--muted); font-size: 12px; align-self: center; }
-.status.error { color: var(--danger); }
 
-/* ---------- 2. workspace grid ---------- */
-.workspace {
-  display: grid;
-  grid-template-columns: 280px minmax(0, 1fr) 272px;
-  grid-template-areas: "side stage adjust";
-  min-height: 0;
-}
-.sidebar, .main, .inspector { min-height: 0; display: flex; flex-direction: column; }
-.sidebar { grid-area: side; background: var(--surface); border-right: 1px solid var(--line); }
-.main { grid-area: stage; }
-.inspector { grid-area: adjust; background: var(--surface); border-left: 1px solid var(--line); overflow: auto; }
-
-/* ---------- 3. menu: configs and groups (classes: lib/css/base.css) ---------- */
+/* ---------- 2. menu: configs and groups (classes: lib/css/base.css) ---------- */
 #groupList { flex: 1; min-height: 0; overflow: auto; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px; }
 #groupList .menu-item[data-live] { cursor: grab; }
 .menu-item.is-pinned .name { color: var(--muted); font-family: var(--mono); font-size: 12px; }
@@ -46,9 +28,7 @@
 #sourceList button { display: flex; justify-content: space-between; gap: 8px; }
 #sourceList .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ---------- 4. stage & rows ---------- */
-.stage-h { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; padding: 12px 16px; border-bottom: 1px solid var(--line); }
-.stage-h h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+/* ---------- 3. stage & rows ---------- */
 #stage { overflow: auto; padding: 14px 16px 28px; display: flex; flex-direction: column; gap: 12px; }
 
 .row {
@@ -94,18 +74,8 @@
   touch-action: none;
 }
 
-/* ---------- 5. inspector: collapsible Group and Cell sections ---------- */
-.insp-sec > summary { padding: 12px 12px 8px; }
-.insp-sec > summary h2 { margin: 0; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.insp-sec > summary .hint { margin-left: auto; }
-.insp-sec + .insp-sec { border-top: 1px solid var(--line); }
-.inspector [hidden] { display: none; }
-.inspector-body { padding: 0 12px 16px; display: flex; flex-direction: column; gap: 8px; }
-.inspector-body.flush { padding: 0; }
-.inspector-body[hidden] { display: none; }
-.inspector .danger, #btnAssetLayout { align-self: flex-start; min-height: 36px; }
-.inspector .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.inspector .btn-row [hidden] { display: none; }
+/* ---------- 4. inspector: Group, Row and Cell sections ---------- */
+#btnAssetLayout { align-self: flex-start; }
 #groupTarget { margin: 0; word-break: break-all; }
 #groupLayout { margin: 0; }
 .info { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; margin: 0; font-size: 12px; }
@@ -114,16 +84,3 @@
 .info dd.warn { color: var(--danger); }
 #groupLayout:empty { display: none; }
 #groupLayout.warn { color: var(--danger); }
-
-/* ---------- 6. narrow screens ---------- */
-@media (max-width: 980px) {
-  .workspace {
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(220px, 1fr) minmax(132px, 26vh) minmax(150px, 32vh);
-    grid-template-areas: "stage" "side" "adjust";
-    overflow: hidden;
-  }
-  .sidebar { border-right: 0; border-top: 1px solid var(--line); }
-  .inspector { border-left: 0; border-top: 1px solid var(--line); }
-  #composer { --control-h: 44px; }
-}

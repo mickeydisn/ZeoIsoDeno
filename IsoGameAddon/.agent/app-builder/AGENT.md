@@ -11,9 +11,9 @@ Reference apps, best one to copy first:
 | --- | --- | --- | --- |
 | Asset Manager | `/asset-manager/` | `IsoGameAddon/asset-manager/` | One JSON per group in `IsoConf/assets/`, a list / view / inspector layout, a pure model with tests (`lib/engine/asset/manager/`) |
 | Row Composer | `/asset-composer/` | `IsoGameAddon/asset-composer/` | Server configs only, Save renders only the changed PNG, left-column tabs, an inspector that follows what the stage shows (`lib/engine/asset/composer/`) |
-| Building Config Editor | `/generator-building/` | `IsoGameAddon/generator-building/` | A side menu made of `details.card` sections, a generator with golden tests (`lib/engine/generator/building/`) |
-| Sheet Editor | `/asset-sheet-editor/` | `IsoGameAddon/asset-sheet-editor/` | One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save renders only the changed PNG (`lib/engine/asset/sheet/`) |
-| City Config Editor | `/generator-city/` | `IsoGameAddon/generator-city/` | A game generator ported to run on a preview map in a web worker, a replay of its steps, fields made from a spec shared with the game (`lib/engine/generator/city/`) |
+| Building Config Editor | `/generator-building/` | `IsoGameAddon/generator-building/` | A long side menu of `.insp-sec` sections next to a board, a generator with golden tests (`lib/engine/generator/building/`) |
+| Sheet Editor | `/asset-sheet-editor/` | `IsoGameAddon/asset-sheet-editor/` | **The model for the side menus** (section 6). One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save renders only the changed PNG (`lib/engine/asset/sheet/`) |
+| City Config Editor | `/generator-city/` | `IsoGameAddon/generator-city/` | **The model for the header** (section 4). A game generator ported to run on a preview map in a web worker, a replay of its steps, fields made from a spec shared with the game (`lib/engine/generator/city/`) |
 
 `IsoGameAddon/game-iso/` (the game page) and `IsoGameAddon/tools-old/` (older tools)
 are older and don't follow this pattern. Don't use them as models.
@@ -192,24 +192,37 @@ Every app uses the same header, the `.shell` grid from `base.css`:
         <p>One line on what it edits and where it saves.</p>
       </div>
       <div class="actions">
-        <label class="field">View <input id="viewScale" type="number" value="1"></label>
         <button type="button" id="btnReload">Reload</button>
-        <button type="button" class="primary" id="btnSaveAll" disabled>Save all</button>
+        <button type="button" id="btnRevert" disabled>Revert</button>
+        <button type="button" id="btnSaveAll" disabled>Save all</button>
+        <button type="button" class="primary" id="btnSave" disabled>Save</button>
+        <button type="button" id="btnForce" disabled>Force</button>
       </div>
     </div>
     <div class="top-row">
+      <div class="params">
+        <label class="field inline">View <input id="viewScale" type="number" value="1"></label>
+        <label class="check"><input type="checkbox" id="showGrid"> Grid</label>
+      </div>
       <div class="status" id="status" role="status" aria-live="polite">Loading…</div>
     </div>
   </header>
-  <div class="workspace"> <aside class="sidebar">…</aside> <main>…</main> <aside class="inspector">…</aside> </div>
+  <div class="workspace">
+    <aside class="sidebar">…</aside> <section class="main">…</section> <aside class="inspector">…</aside>
+  </div>
 </div>
 </body>
 ```
 
-- `.brand` holds the title (`h1`) and a one-line hint (`p`). `margin-right: auto`
-  pushes `.actions` to the right. Use a second `.top-row` for paths, zoom and the
-  status line.
-- At most one `.primary` button per group of actions: the main action.
+- **First row: the title and the file actions only.** `.brand` holds the title
+  (`h1`) and a one-line hint (`p`); `margin-right: auto` pushes `.actions` to the
+  right. `.actions` holds buttons, always in this order, leaving out the ones the
+  app doesn't have: **Reload · Revert · Save all · Save · Force · Force all**.
+  Save (current item, Ctrl+S) is the `.primary` one; when an app has no single
+  current item, Save all is.
+- **Second row: everything else.** The app's own settings (view zoom, guides,
+  "original" toggles) go in a `.params` group, then the `#status` line fills the
+  rest of the row. Never put inputs or checkboxes in `.actions`.
 - **App menu.** In `main.ts`, call `mountAppNav("<app id>")` from
   `lib/web/appNav.ts`. It puts a grid button before the title. The button opens
   a floating list of every app, with the current app highlighted. The list
@@ -233,7 +246,8 @@ Import these with relative paths (`../../lib/web/dom.ts` from `web/`,
 
 | File | Use it for |
 | --- | --- |
-| `dom.ts` | `h(tag, props, ...children)` builds elements (`class`, `dataset`, `attrs`, `style`; other props are set as properties). `byId<T>(id)` throws if the element is missing. `esc()` escapes for innerHTML. `delegate(root, type, {selector: handler})` binds one listener that survives re-renders. `data/dataNum/dataPair` read `data-*`. `isTyping()` tells keyboard shortcuts to back off while an input has focus. `writeIdle(input, v)` sets an input's value unless it has focus. `setStatusLine(el, msg, "error"?)`. `downloadBlob/downloadText`. |
+| `dom.ts` | `h(tag, props, ...children)` builds elements (`class`, `dataset`, `attrs`, `style`; other props are set as properties). `byId<T>(id)` throws if the element is missing. `esc()` escapes for innerHTML. `delegate(root, type, {selector: handler})` binds one listener that survives re-renders. `data/dataNum/dataPair` read `data-*`. `isTyping()` tells keyboard shortcuts to back off while an input has focus. `writeIdle(input, v)` sets an input's value unless it has focus. `setStatusLine(el, msg, "error"?)`. `downloadBlob/downloadText`. `readLocal(key)` / `writeLocal(key, value)`: the app's preferences in localStorage (never throws). `warnBeforeUnload(() => dirty)`. `rememberFolders(root)`: which `details[data-folder]` of a side menu the user opened or closed, across re-renders. |
+| `http.ts` | The API client side of every app: `fetchJson<T>(url, init?)` throws the server's `{ error }` message (else the HTTP status); `jsonBody(method, body)` builds a JSON request; `okOrThrow(res)` for non-JSON answers (blobs, text). `BitmapCache`: decoded images by URL, loaded once. Don't write a `call()` / `answer()` helper in an app's `api.ts`. |
 | `appNav.ts` | The header's app menu (section 4). |
 | `fsAccess.ts` | Local folder access (Chromium File System Access, with an `<input webkitdirectory>` read-only fallback). `pickDirectory`, `getDir`, `listFiles`, `readTextFile`, `writeFile`, and re-exports the path helpers of `lib/engine/core/path.ts`. Use it only when the app works on a folder the server doesn't own. Otherwise go through the API. |
 | `idb.ts` | `createKvStore(db)`: IndexedDB key/value store, e.g. to remember a folder handle. For simple UI preferences (selection, zoom, filter), `localStorage` under one key per app is enough. |
@@ -270,7 +284,9 @@ An app may override `--control-h`, `--control-pad` or `--font-size` in its own
 
 | Class | What |
 | --- | --- |
-| `.shell`, `.top`, `.top-row`, `.brand`, `.actions` | Page grid and header |
+| `.shell`, `.top`, `.top-row`, `.brand`, `.actions`, `.params`, `.status` (+ `.error`, `.warn`), `.field.inline` | Page grid and header (section 4) |
+| `.workspace`, `.sidebar`, `.main`, `.inspector`, `.stage-h` | The three columns under the header (stacked under 1100px). Widths: `--side-w`, `--insp-w` on `.workspace` |
+| `.insp-sec` + `.inspector-body` (`.flush`), `.btn-row`, `dl.stats` | **Side menu sections, left and right** (below) |
 | `.app-nav*`, `.app-link*` | App menu (from `appNav.ts`) |
 | `button` / `.btn`, `.primary`, `.danger`, `.danger.solid`, `.ico` | Buttons; every `<button>` is already styled |
 | `.field` (label above its control), `.field-row`, `.check` (checkbox and text) | Form controls |
@@ -280,12 +296,27 @@ An app may override `--control-h`, `--control-pad` or `--font-size` in its own
 | `.list-tools`, `.folder` (+ `.is-current`), `.folder-items`, `.menu-item` (+ `.is-active`, `.is-drop`, `.name`), `.badge` (`.used`, `.partial`, `.empty`, `.unused`), `.dirty-dot` | Side menu of folders and items: the Asset Manager sheet list and the Row Composer group menu. Reuse it for any left-column list |
 | `.hint`, `.mono`, `.count`, `.empty`, `.accent`, `.is-drop`, `.is-dragging`, `.checker` (transparent-pixel backdrop) | Helpers |
 
-App `styles.css` holds only the app's layout (in the asset-manager and the
-composer, `.workspace` is a 3-column grid of `.sidebar | main | .inspector`,
-collapsing to one column on narrow screens) and its own components. The
-`.status` line (with `.status.error`) is still defined in each app's
-`styles.css`; copy it from `asset-manager/web/styles.css` (moving it to
-`base.css` would be a good cleanup).
+**Side menus (the Sheet Editor model).** Both columns, `.sidebar` and
+`.inspector`, are made of the same sections, flush, separated by a line:
+
+```html
+<details class="insp-sec disclose" open>
+  <summary><h2>Modifiers</h2><span class="hint">right-aligned note</span></summary>
+  <div class="inspector-body">
+    <div class="field-row"><label class="field">X <input type="number"></label></div>
+    <div class="btn-row"><button type="button">Apply</button></div>
+  </div>
+</details>
+```
+
+A left column that is a list starts with `.panel-h`, then `.list-tools` and the
+`.folder` / `.menu-item` list (Sheet Editor, Asset Manager). Don't use `.card`
+in a side menu: `.card` is for boxes on a stage or board (the Building editor's
+layer graph and result).
+
+App `styles.css` holds only the app's own components and, if needed, the
+column widths (`.workspace { --side-w: 300px; --insp-w: 360px; }`). Don't copy
+the workspace, section, status or stage-h rules into an app.
 
 **Gotcha:** a class that sets `display` overrides the `hidden` attribute. When
 you hide such elements with `hidden`, add `.thing[hidden] { display: none; }`.
@@ -366,8 +397,8 @@ the Asset Manager's Source section has a "Row Composer" link. Deep links:
     a group.
   - Showing another group or file opens that section and closes the Cell
     section; selecting a cell opens Cell.
-- **Header.** The guides (iso tile, raised tile and its distance) sit next to
-  View and Save.
+- **Header.** Reload, Save, Force and Force all on the title row; View and the
+  guides (iso tile, raised tile and its distance) on the second row.
 - **Save** writes the config, then renders again only the PNG whose rows, cell
   or sheet params changed since the config was opened or last saved
   (`changedJobs` in `io/exporter.ts`). View settings (zoom, shown group,

@@ -18,6 +18,7 @@ import {
 import { labelsOfLayer, layerOf, tileLayer } from "../../../../lib/engine/generator/building/config/model.ts";
 import { layerColor } from "../../../../lib/engine/generator/building/config/colors.ts";
 import { data, delegate, esc } from "../../../../lib/web/dom.ts";
+import { fetchJson } from "../../../../lib/web/http.ts";
 import { labelOptions } from "../options.ts";
 
 const API = "./api/configs";
@@ -94,9 +95,7 @@ export class ImportPanel {
     this.sourceCfg = null;
     this.message = "";
     if (name) {
-      const res = await fetch(`${API}/${name}`);
-      if (!res.ok) throw new Error(`${name}.json: ${res.status} ${res.statusText}`);
-      this.sourceCfg = normalizeConfig(await res.json());
+      this.sourceCfg = normalizeConfig(await fetchJson(`${API}/${name}`));
       this.opts = { layers: importableLayers(this.sourceCfg), prefix: "", attach: {}, phases: false };
       this.prefixTyped = false;
       this.suggest();
@@ -206,7 +205,7 @@ export class ImportPanel {
     const el = this.root.querySelector<HTMLElement>("#im-undo-row");
     if (!el) return;
     const undo = this.ctx.state.undo;
-    el.innerHTML = `${this.message ? `<div class="status">${esc(this.message)}</div>` : ""}${
+    el.innerHTML = `${this.message ? `<div class="msg-box">${esc(this.message)}</div>` : ""}${
       undo
         ? `<div class="row"><button id="im-undo" title="back to the config before this import (edits made since are lost)">Undo ${
           esc(undo.label)

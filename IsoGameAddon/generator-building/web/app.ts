@@ -39,7 +39,7 @@ export class EditorApp implements EditorContext {
     bindConfigPanel(this.configRoot, this);
     bindLayersPanel(this.leftRoot, this);
     this.importer.bind(this);
-    bindLayerGraph(document.querySelector<HTMLElement>(".app")!, this);
+    bindLayerGraph(document.querySelector<HTMLElement>(".workspace")!, this);
     // <details> toggle does not bubble: listen in the capture phase.
     document.body.addEventListener("toggle", (ev) => {
       const d = ev.target as HTMLDetailsElement;

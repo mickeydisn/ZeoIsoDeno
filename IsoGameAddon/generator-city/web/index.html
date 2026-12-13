@@ -37,11 +37,11 @@
 
   <div class="workspace">
     <aside class="sidebar">
-      <details class="card" data-open="files" open>
-        <summary>Configs <span class="hint">IsoConf/cities/</span></summary>
-        <div class="card-b">
+      <details class="insp-sec disclose" data-open="files" open>
+        <summary><h2>Configs</h2><span class="hint">IsoConf/cities/</span></summary>
+        <div class="inspector-body">
           <div id="configList" class="cfg-list"></div>
-          <div class="row cfg-actions">
+          <div class="btn-row cfg-actions">
             <button type="button" id="btnNew" title="New config from the game's defaults">New</button>
             <button type="button" id="btnDuplicate" title="Copy this config">Duplicate</button>
             <button type="button" id="btnRename" title="Rename this config's file">Rename</button>
@@ -50,26 +50,26 @@
         </div>
       </details>
 
-      <details class="card" data-open="terrain" open>
-        <summary>Preview map</summary>
-        <div class="card-b" id="terrainBox"></div>
+      <details class="insp-sec disclose" data-open="terrain" open>
+        <summary><h2>Preview map</h2></summary>
+        <div class="inspector-body" id="terrainBox"></div>
       </details>
 
-      <details class="card" data-open="stats" open>
-        <summary>Result</summary>
-        <div class="card-b" id="statsBox"></div>
+      <details class="insp-sec disclose" data-open="stats" open>
+        <summary><h2>Result</h2></summary>
+        <div class="inspector-body" id="statsBox"></div>
       </details>
 
-      <details class="card" data-open="variations">
-        <summary>Variations <span class="hint">same config, other seeds</span></summary>
-        <div class="card-b">
-          <div class="row"><button type="button" id="btnVariations">Try the next 6 seeds</button></div>
+      <details class="insp-sec disclose" data-open="variations">
+        <summary><h2>Variations</h2><span class="hint">same config, other seeds</span></summary>
+        <div class="inspector-body">
+          <div class="btn-row"><button type="button" id="btnVariations">Try the next 6 seeds</button></div>
           <div id="variations" class="variants"></div>
         </div>
       </details>
     </aside>
 
-    <main class="stage">
+    <main class="main stage">
       <div class="stage-bar">
         <div class="layers" id="layers">
           <label class="check" title="Light and shadow from the levels"><input type="checkbox" data-layer="relief"> Relief</label>

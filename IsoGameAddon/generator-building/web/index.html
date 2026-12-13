@@ -11,44 +11,53 @@
 </head>
 <body>
 <!--
-  App header over two columns, each scrolling on its own: the side menu (config, checks,
-  generator, layers) and the main view (layer graph, result).
-  Every section is a <details class="card">: the summary is the card header,
-  the panels render only the card body.
+  Header: title and the file actions (ui/panels/filesPanel.ts), then the status line;
+  over two columns: the side menu (config, checks, generator, links, layers) and the
+  board (layer graph, result), each scrolling on its own.
+  Side menu sections are <details class="insp-sec disclose"> (lib/css/base.css);
+  the panels render only the section body.
 -->
 <div class="shell">
 <header class="top">
   <div class="top-row">
     <div class="brand">
       <h1>Building Config Editor</h1>
-      <p>Edge types, layers and tiles; grow a layout from a start tile, then replay it.</p>
+      <p>Edge types, layers and tiles; grow a layout from a start tile, then replay it. Saves to IsoConf/buildings/.</p>
+    </div>
+    <div class="actions">
+      <button type="button" id="btnReload" title="Read the file list and the open file again">Reload</button>
+      <button type="button" id="btnRevert" disabled title="Back to the saved file">Revert</button>
+      <button type="button" class="primary" id="btnSave" disabled title="Save the config into the open file (Ctrl+S)">Save</button>
     </div>
   </div>
+  <div class="top-row">
+    <div class="status" id="status" role="status" aria-live="polite">Loading…</div>
+  </div>
 </header>
-<div class="app">
-  <aside class="col side">
+<div class="workspace no-insp">
+  <aside class="sidebar">
     <!-- ui/panels/filesPanel.ts -->
-    <details class="card" open>
-      <summary>Config files <span class="hint">IsoConf/buildings/</span></summary>
-      <div id="filebox" class="card-b"></div>
+    <details class="insp-sec disclose" open>
+      <summary><h2>Config files</h2><span class="hint">IsoConf/buildings/</span></summary>
+      <div id="filebox" class="inspector-body"></div>
     </details>
 
     <!-- ui/panels/configPanel.ts -->
-    <details class="card" open>
-      <summary>Config <span class="hint">phases, run in order</span></summary>
-      <div id="cfgbox" class="card-b"></div>
+    <details class="insp-sec disclose" open>
+      <summary><h2>Config</h2><span class="hint">phases, run in order</span></summary>
+      <div id="cfgbox" class="inspector-body"></div>
     </details>
 
     <!-- ui/panels/checkPanel.ts -->
-    <details class="card" open>
-      <summary>Graph check</summary>
-      <div id="checkbox" class="card-b"></div>
+    <details class="insp-sec disclose" open>
+      <summary><h2>Graph check</h2></summary>
+      <div id="checkbox" class="inspector-body"></div>
     </details>
 
     <!-- ui/generatorPanel.ts -->
-    <details class="card" open>
-      <summary>Generate</summary>
-      <div class="card-b">
+    <details class="insp-sec disclose" open>
+      <summary><h2>Generate</h2></summary>
+      <div class="inspector-body">
         <div class="form">
           <label for="seed">Seed</label>
           <div class="row">
@@ -74,7 +83,7 @@
             <button id="clr" title="remove every blocked cell">Clear blocked</button>
           </div>
         </div>
-        <div id="stat" class="status"></div>
+        <div id="stat" class="msg-box"></div>
         <p class="hint">Grows from the start tile, then runs the phases in order. Blocked cells are frise
           (X X X X); the start has a yellow outline.</p>
       </div>
@@ -86,13 +95,13 @@
     <div id="left" class="stack"></div>
 
     <!-- ui/panels/importPanel.ts -->
-    <details class="card" open>
-      <summary>Add from preset <span class="hint">layers of any file of IsoConf/buildings/</span></summary>
-      <div id="importbox" class="card-b"></div>
+    <details class="insp-sec disclose" open>
+      <summary><h2>Add from preset</h2><span class="hint">layers of any file of IsoConf/buildings/</span></summary>
+      <div id="importbox" class="inspector-body"></div>
     </details>
   </aside>
 
-  <main class="col main">
+  <main class="main board">
     <!-- ui/graph/layerGraphPanel.ts -->
     <details class="card" open>
       <summary>Layer graph</summary>

@@ -9,7 +9,7 @@ import {
   defaultCityConf,
   formatCityConf,
 } from "../../../IsoGame/map/generator/city/cityConf.ts";
-import { byId, downloadText, isTyping, setStatusLine } from "../../lib/web/dom.ts";
+import { byId, downloadText, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../lib/web/dom.ts";
 import { typedNum } from "../../lib/engine/core/num.ts";
 import { type BuildingType, deleteConfig, fetchState, saveConfig } from "./api.ts";
 import {
@@ -61,7 +61,7 @@ function loadPrefs(): Prefs {
     open: ["files", "terrain", "stats", "mainRoad", "crossingRoad"],
   };
   try {
-    const p = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}") as Partial<Prefs>;
+    const p = readLocal(PREFS_KEY) as Partial<Prefs>;
     return {
       current: typeof p.current === "string" ? p.current : base.current,
       terrain: clampTerrain(p.terrain ?? {}, base.terrain),
@@ -117,9 +117,7 @@ export class CityApp {
     this.restoreOpen(document.body);
     renderTerrain(this.terrainRoot, this.prefs.terrain, this.prefs.start);
     renderStats(this.statsRoot, null, "");
-    window.addEventListener("beforeunload", (ev) => {
-      if ([...this.configs.values()].some(isDirty)) ev.preventDefault();
-    });
+    warnBeforeUnload(() => [...this.configs.values()].some(isDirty));
     window.addEventListener("hashchange", () => {
       const name = decodeURIComponent(location.hash.slice(1));
       if (name && name !== this.prefs.current && this.configs.has(name)) this.openConfig(name);
@@ -611,6 +609,6 @@ export class CityApp {
 
   private savePrefs(): void {
     this.prefs.open = [...this.open];
-    localStorage.setItem(PREFS_KEY, JSON.stringify(this.prefs));
+    writeLocal(PREFS_KEY, this.prefs);
   }
 }

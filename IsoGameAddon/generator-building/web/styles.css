@@ -1,6 +1,7 @@
 /* =====================================================================
-   Building Config Editor. Tokens, controls, header, cards: lib/css.
-   1. density   2. base   3. layout & scroll   4. cards   5. helpers
+   Building Config Editor. Tokens, controls, header, workspace columns and
+   their sections (.insp-sec): lib/css/base.css. Here only the app's own.
+   1. density   2. base   3. layout & scroll   4. sections & cards   5. helpers
    6. panels (files, config, check, generate, links, layers, tiles,
       layer graph, result)
    ===================================================================== */
@@ -40,47 +41,43 @@ canvas {
 }
 
 /* ---------- 3. layout & scroll ----------
-   Below the header, the side menu and the main view each scroll on their
-   own. On narrow screens they stack and the page scrolls instead. */
-.app {
-  display: grid;
-  grid-template-columns: minmax(380px, 520px) 1fr;
-  min-height: 0;
+   Two columns under the header: the side menu (.sidebar, lib/css) and the
+   board (layer graph, result), each scrolling on its own. */
+.workspace.no-insp {
+  --side-w: minmax(380px, 480px);
+  grid-template-columns: var(--side-w) minmax(0, 1fr);
+  grid-template-areas: "side main";
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
-
-.col {
-  display: flex;
-  flex-direction: column;
+.sidebar { scrollbar-gutter: stable; }
+.board {
+  --card-bg: var(--surface);
   gap: var(--gap);
-  min-width: 0;
-  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-gutter: stable;
   padding: 12px;
 }
-/* Like the composer: surface side panel holding bg cards; bg stage holding surface cards. */
-.side { --card-bg: var(--bg); background: var(--surface); border-right: 1px solid var(--line); }
-.main { --card-bg: var(--surface); }
 
 /* Containers filled by the panels: their children join the column. */
 #linkbox, .stack { display: contents; }
 
-@media (max-width: 860px) {
-  .shell { height: auto; }
-  .app { grid-template-columns: 1fr; }
-  .col { overflow: visible; }
-  .side { border-right: 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 1100px) {
+  .workspace.no-insp {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(320px, 1fr) minmax(220px, 45vh);
+    grid-template-areas: "main" "side";
+  }
 }
 
-/* ---------- 4. cards (core .card) ---------- */
+/* ---------- 4. sections & cards ---------- */
+.inspector-body > h4:first-child { margin-top: 0; }
+.inspector-body.inline-body { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.inspector-body.tight { gap: 2px; }
+/* Layer section: colored left edge, the name as typed. */
+.insp-sec.layer { border-left: 4px solid var(--layer, var(--line)); }
+.insp-sec.layer > summary h2 { text-transform: none; letter-spacing: 0; font-family: var(--mono); font-size: 13px; color: var(--text); }
 .card > summary { padding: 7px 10px; }
 .card-b { padding: 8px 10px 10px; }
-.card-b > h4:first-child { margin-top: 0; }
-/* Layer card: colored left edge. */
-.card.layer { border-left: 6px solid var(--layer, var(--line)); }
-.section-t { margin: 6px 2px 0; }
 
 /* ---------- 5. helpers ---------- */
 .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
@@ -98,15 +95,15 @@ canvas {
 }
 .form > .row { margin: 2px 0; }
 
-/* Status lines (generate, files). */
-.status {
+/* Message boxes (generate, import). */
+.msg-box {
   margin-top: 8px;
   padding: 6px 8px;
   border-radius: 6px;
   background: var(--surface-2);
   font: 11px/1.5 var(--mono);
 }
-.status:empty { display: none; }
+.msg-box:empty { display: none; }
 
 /* ---------- 6. panels ---------- */
 
@@ -125,7 +122,6 @@ canvas {
 .cf-list li:hover { background: var(--hover); }
 .cf-list li.cur { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 600; }
 .cf-act { display: flex; gap: 4px; align-items: center; }
-#cf-status { margin-top: 2px; }
 
 /* Config phases */
 .phase { border-left: 3px solid var(--line); padding: 2px 0 4px 8px; margin-bottom: 6px; }

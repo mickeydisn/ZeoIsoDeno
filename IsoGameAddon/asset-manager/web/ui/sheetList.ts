@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** Left column: every sheet, by folder, with how the configs use it. */
-import { byId, h } from "../../../lib/web/dom.ts";
+import { byId, h, rememberFolders } from "../../../lib/web/dom.ts";
 import { isDirty, itemCount, itemMatches, itemStatus, outsideCount } from "../../../lib/engine/asset/manager/model.ts";
 import type { SheetItem, SheetStatus } from "../types.ts";
 import type { AppContext } from "./context.ts";
@@ -15,21 +15,14 @@ const STATUS_TEXT: Record<SheetStatus, string> = {
 
 export class SheetListView {
   private readonly root = byId("sheetList");
-  /** Folders the user closed (all are open by default). */
-  private readonly closed = new Set<string>();
+  /** Folders the user opened or closed (all are open by default). */
+  private readonly toggled = rememberFolders(this.root);
 
   constructor(private readonly ctx: AppContext) {
     this.root.addEventListener("click", (event) => {
       const item = (event.target as Element).closest<HTMLElement>("[data-path]");
       if (item) ctx.select(item.dataset.path!);
     });
-    this.root.addEventListener("toggle", (event) => {
-      const details = event.target as HTMLDetailsElement;
-      const folder = details.dataset.folder;
-      if (folder === undefined) return;
-      if (details.open) this.closed.delete(folder);
-      else this.closed.add(folder);
-    }, true);
   }
 
   render(): void {
@@ -50,7 +43,7 @@ export class SheetListView {
         h("summary", null, folder || "(root)", h("span", { class: "count" }, list.length)),
         h("div", { class: "folder-items" }, ...list.map((item) => this.itemNode(item))),
       );
-      details.open = !this.closed.has(folder) || list.some((i) => i.path === state.selected);
+      details.open = (this.toggled.get(folder) ?? true) || list.some((i) => i.path === state.selected);
       return details;
     });
     this.root.replaceChildren(

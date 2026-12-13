@@ -13,7 +13,7 @@
  *  - in-memory sheets (debug API) are listed first.
  * Rows are not listed: the stage shows them.
  */
-import { h } from "../../../lib/web/dom.ts";
+import { h, rememberFolders } from "../../../lib/web/dom.ts";
 import { NOT_USED } from "../../../lib/engine/asset/composer/constants.ts";
 import type { ServerConfig, SourceDir } from "../io/workspace.ts";
 import type { ComposerContext } from "./context.ts";
@@ -46,8 +46,8 @@ const byKind = (sourceRoot: string) => (a: ServerConfig, b: ServerConfig) =>
 export class GroupMenuView {
   private readonly root: HTMLElement;
   private readonly sources: HTMLElement;
-  /** Folders the user closed (all are open by default). */
-  private readonly closed = new Set<string>();
+  /** Folders the user opened or closed (all are open by default). */
+  private readonly toggled: Map<string, boolean>;
 
   constructor(
     private readonly ctx: ComposerContext,
@@ -64,13 +64,7 @@ export class GroupMenuView {
       const item = target.closest<HTMLElement>("[data-group]");
       if (item) ctx.openGroup(item.dataset.config!, item.dataset.group!);
     });
-    this.root.addEventListener("toggle", (event) => {
-      const details = event.target as HTMLDetailsElement;
-      const key = details.dataset.folder;
-      if (key === undefined) return;
-      if (details.open) this.closed.delete(key);
-      else this.closed.add(key);
-    }, true);
+    this.toggled = rememberFolders(this.root);
     ctx.els.groupSearch.addEventListener("input", () => this.render());
   }
 
@@ -151,7 +145,7 @@ export class GroupMenuView {
       ),
       h("div", { class: "folder-items" }, ...folder.groups.map((g) => this.itemNode(folder, g))),
     );
-    details.open = !this.closed.has(key) || folder.live;
+    details.open = (this.toggled.get(key) ?? true) || folder.live;
     return details;
   }
 

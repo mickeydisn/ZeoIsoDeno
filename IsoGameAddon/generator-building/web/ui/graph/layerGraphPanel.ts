@@ -123,8 +123,8 @@ export function renderLinkList(cfg: BuildingConfig, selected: LinkRef | null): s
       </div>`;
     })
     .join("");
-  return `<details class="card" data-open="links"><summary>Links between layers <span class="hint">${cross.length} · by depth from X</span></summary>
-    <div class="card-b">${rows || `<div class="hint">No link yet.</div>`}</div></details>`;
+  return `<details class="insp-sec disclose" data-open="links"><summary><h2>Links between layers</h2><span class="hint">${cross.length} · by depth from X</span></summary>
+    <div class="inspector-body tight">${rows || `<div class="hint">No link yet.</div>`}</div></details>`;
 }
 
 export function renderLayerGraph(cfg: BuildingConfig, selected: LinkRef | null): string {

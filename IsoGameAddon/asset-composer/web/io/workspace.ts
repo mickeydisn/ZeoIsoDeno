@@ -8,6 +8,7 @@
  * The last server config is remembered (IndexedDB) to open it next time.
  */
 import { createKvStore } from "../../../lib/web/idb.ts";
+import { fetchJson, okOrThrow } from "../../../lib/web/http.ts";
 import { filesIn, naturalCompare } from "../../../lib/web/fsAccess.ts";
 import { CONF_API, CONF_FILE, IDB_NAME, SOURCES_API } from "../../../lib/engine/asset/composer/constants.ts";
 import type { SheetEntry } from "./library.ts";
@@ -41,41 +42,21 @@ export interface SourceDir {
 
 /** The configs of IsoConf/composer/ ([] when the server has no API). */
 export async function listServerConfigs(): Promise<ServerConfig[]> {
-  try {
-    const res = await fetch(CONF_API);
-    return res.ok ? await res.json() : [];
-  } catch {
-    return [];
-  }
+  return await fetchJson<ServerConfig[]>(CONF_API).catch(() => []);
 }
 
 /** The folders of img/asset-gen ([] when the server has no API). */
 export async function listSourceDirs(): Promise<SourceDir[]> {
-  try {
-    const res = await fetch(SOURCES_API);
-    return res.ok ? (await res.json()).dirs : [];
-  } catch {
-    return [];
-  }
+  return await fetchJson<{ dirs: SourceDir[] }>(SOURCES_API).then((r) => r.dirs ?? [], () => []);
 }
 
 /** Creates IsoConf/composer/<dir>.json for img/asset-gen/<dir> (one group per sheet). */
 export async function createSourceConfig(dir: string): Promise<void> {
-  const res = await fetch(`${SOURCES_API}/${encodeURIComponent(dir)}`, { method: "POST" });
-  if (!res.ok) {
-    const body = await res.json().catch(() => null);
-    throw new Error(body?.error ?? `${res.status} ${res.statusText}`);
-  }
+  await okOrThrow(await fetch(`${SOURCES_API}/${encodeURIComponent(dir)}`, { method: "POST" }));
 }
 
-async function api(path: string, init?: RequestInit): Promise<Response> {
-  const res = await fetch(`${CONF_API}/${path}`, init);
-  if (!res.ok) {
-    const body = await res.json().catch(() => null);
-    throw new Error(body?.error ?? `${res.status} ${res.statusText}`);
-  }
-  return res;
-}
+const api = async (path: string, init?: RequestInit): Promise<Response> =>
+  okOrThrow(await fetch(`${CONF_API}/${path}`, init));
 
 export class Workspace {
   /** Server config name (mode "server"). */

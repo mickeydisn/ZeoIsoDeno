@@ -129,3 +129,43 @@ export function setStatusLine(el: HTMLElement, message: string, kind?: "error"):
   el.textContent = message;
   el.classList.toggle("error", kind === "error");
 }
+
+/** The JSON object stored under `key` in localStorage ({} when absent or unreadable). */
+export function readLocal(key: string): Record<string, unknown> {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) ?? "{}");
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Stores `value` as JSON under `key` in localStorage (ignored when storage is off or full). */
+export function writeLocal(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch { /* private mode, quota */ }
+}
+
+/** Asks the browser to confirm leaving the page while `isDirty()` is true. */
+export function warnBeforeUnload(isDirty: () => boolean): void {
+  window.addEventListener("beforeunload", (event) => {
+    if (isDirty()) event.preventDefault();
+  });
+}
+
+/**
+ * Remembers the folders of a side menu the user opened or closed: each
+ * `<details data-folder="key">` toggled under `root`. The menu re-renders,
+ * then sets `details.open = memory.get(key) ?? <its default>`.
+ */
+export function rememberFolders(root: HTMLElement): Map<string, boolean> {
+  const toggled = new Map<string, boolean>();
+  // <details> toggle does not bubble: listen in the capture phase.
+  root.addEventListener("toggle", (event) => {
+    const details = event.target as HTMLDetailsElement;
+    const key = details.dataset?.folder;
+    if (key !== undefined) toggled.set(key, details.open);
+  }, true);
+  return toggled;
+}

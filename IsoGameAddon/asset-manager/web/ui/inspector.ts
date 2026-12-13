@@ -12,7 +12,6 @@ import {
   isDirty,
   outsideCount,
   resetLabels,
-  revert,
   setImgType,
   slotCount,
   useAllRows,
@@ -211,14 +210,8 @@ export class InspectorView {
       )]),
       this.section("file", "File", dirty ? "unsaved" : "", [
         h("p", { class: "hint mono" }, `${state.confDir}/${config.group}.json`),
-        h(
-          "div",
-          { class: "btn-row" },
-          h("button", { type: "button", class: "primary", dataset: { action: "save" }, disabled: !dirty }, "Save"),
-          h("button", { type: "button", dataset: { action: "revert" }, disabled: !dirty || entry.file === null }, "Revert"),
-        ),
         h("button", { type: "button", class: "danger", dataset: { action: "delete" } }, entry.file ? "Delete config" : "Discard config"),
-        h("p", { class: "hint" }, "Ctrl+S saves this config. The game reads the configs when it starts."),
+        h("p", { class: "hint" }, "Save and Revert (header) act on this config; Ctrl+S saves it. The game reads the configs when it starts."),
       ]),
     ];
   }
@@ -242,11 +235,6 @@ export class InspectorView {
           ctx.edit((e) => resetLabels(e.config));
         }
         return;
-      case "save":
-        if (entry) void ctx.saveEntry(entry);
-        return;
-      case "revert":
-        return ctx.edit((e) => revert(e), { rows: true });
       case "delete":
         if (entry && confirm(`Delete the config "${entry.config.group}"? The sheet stays.`)) {
           void ctx.deleteEntry(entry);

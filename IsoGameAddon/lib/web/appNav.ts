@@ -88,8 +88,7 @@ export function mountAppNav(current: string): void {
     attrs: atHome ? { "aria-current": "page" } : {},
   },
     h("span", { class: "app-link-name" }, HOME_LINK.name),
-    h("span", { class: "app-link-hint" }, HOME_LINK.hint),
-    h("span", { class: "app-link-path mono" }, HOME_LINK.path)));
+    h("span", { class: "app-link-hint" }, HOME_LINK.hint)));
   for (const section of APP_SECTIONS) {
     menu.append(h("div", { class: "app-nav-sec" }, section));
     for (const app of APP_LINKS.filter((a) => a.section === section)) {
@@ -100,8 +99,7 @@ export function mountAppNav(current: string): void {
         attrs: isCurrent ? { "aria-current": "page" } : {},
       },
         h("span", { class: "app-link-name" }, app.name),
-        h("span", { class: "app-link-hint" }, app.hint),
-        h("span", { class: "app-link-path mono" }, app.path)));
+        h("span", { class: "app-link-hint" }, app.hint)));
     }
   }
 

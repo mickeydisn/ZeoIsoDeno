@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** Left column: the source sheets of each folder of img/asset-gen, with what is modified. */
-import { byId, h } from "../../../lib/web/dom.ts";
+import { byId, h, rememberFolders } from "../../../lib/web/dom.ts";
 import { fixedName } from "../../../lib/engine/asset/fixedSheet.ts";
 import { modCounts, sheetModsEmpty } from "../../../lib/engine/asset/sheet/model.ts";
 import type { SheetFile } from "../types.ts";
@@ -9,17 +9,13 @@ import type { AppContext, DirEntry } from "./context.ts";
 export class FileListView {
   private readonly root = byId("fileList");
   /** Folders the user opened or closed (else: open when it holds the sheet shown). */
-  private readonly toggled = new Map<string, boolean>();
+  private readonly toggled = rememberFolders(this.root);
 
   constructor(private readonly ctx: AppContext) {
     this.root.addEventListener("click", (event) => {
       const item = (event.target as Element).closest<HTMLElement>(".menu-item[data-file]");
       if (item) ctx.select(item.dataset.dir!, item.dataset.file!);
     });
-    this.root.addEventListener("toggle", (event) => {
-      const details = event.target as HTMLDetailsElement;
-      if (details.dataset.folder !== undefined) this.toggled.set(details.dataset.folder, details.open);
-    }, true);
   }
 
   private matches(entry: DirEntry, file: SheetFile): boolean {

@@ -1,13 +1,15 @@
 /**
- * "Config files" card, first of the side menu: the JSON files of IsoConf/buildings/
+ * "Config files" section, first of the side menu: the JSON files of IsoConf/buildings/
  * (served by configFiles.ts), one row each with Open and Delete (asks to
- * confirm in place). Save writes into the open file; New saves the current
- * config into a new file. default.json is opened at start and cannot be deleted.
+ * confirm in place); New saves the current config into a new file.
+ * default.json is opened at start and cannot be deleted.
+ * Also drives the header: Reload, Revert, Save (Ctrl+S) and the status line.
  */
 import type { BuildingConfig } from "../../../../lib/engine/generator/building/types.ts";
 import type { EditorContext } from "../../state.ts";
 import { normalizeConfig } from "../../../../lib/engine/generator/building/config/normalize.ts";
-import { delegate, esc } from "../../../../lib/web/dom.ts";
+import { byId, delegate, esc, isTyping, warnBeforeUnload } from "../../../../lib/web/dom.ts";
+import { fetchJson } from "../../../../lib/web/http.ts";
 
 const API = "./api/configs";
 /** Opened at start; cannot be deleted (see configFiles.ts). */
@@ -16,12 +18,7 @@ const NAME = /^[A-Za-z0-9_-]{1,64}$/;
 
 const toJson = (cfg: BuildingConfig) => JSON.stringify(cfg, null, 2);
 
-async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API}${path}`, init);
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body?.error ?? `${res.status} ${res.statusText}`);
-  return body as T;
-}
+const api = <T>(path: string, init?: RequestInit): Promise<T> => fetchJson<T>(`${API}${path}`, init);
 
 export class FilesPanel {
   private files: string[] = [];
@@ -32,6 +29,9 @@ export class FilesPanel {
   /** File whose Delete is waiting for "Yes". */
   private confirming = "";
   private ctx!: EditorContext;
+  private readonly statusEl = byId("status");
+  private readonly btnSave = byId<HTMLButtonElement>("btnSave");
+  private readonly btnRevert = byId<HTMLButtonElement>("btnRevert");
 
   /** `onList` gets the file names after each refresh (the import card lists them too). */
   constructor(
@@ -43,13 +43,22 @@ export class FilesPanel {
   async start(ctx: EditorContext): Promise<void> {
     this.ctx = ctx;
     this.bind();
+    warnBeforeUnload(() => !!this.current && this.dirty);
     this.render();
     try {
       await this.refreshList();
       if (this.files.includes(TEMPLATE_NAME)) await this.load(TEMPLATE_NAME);
     } catch (e) {
-      this.status(`file list unavailable: ${(e as Error).message}`, true);
+      this.status(`File list unavailable: ${(e as Error).message}`, "error");
     }
+  }
+
+  /** Reads the file list and the open file again (asks first to drop unsaved changes). */
+  private async reload(): Promise<void> {
+    if (this.current && this.dirty && !confirm(`Drop the unsaved changes of ${this.current}.json?`)) return;
+    await this.refreshList();
+    if (this.current && this.files.includes(this.current)) await this.load(this.current);
+    else this.update(this.ctx.state.cfg);
   }
 
   private render(): void {
@@ -72,28 +81,29 @@ export class FilesPanel {
       })
       .join("");
     this.root.innerHTML = `<ul class="cf-list">${rows || `<li class="small">No file.</li>`}</ul>
-      <div class="row">
-        <button id="cf-save" class="primary"${this.current ? "" : " disabled"} title="save the current config into the open file">Save${
-      this.current ? ` ${esc(this.current)}.json` : ""
-    }</button>
+      <div class="btn-row">
         <button id="cf-new" title="save the current config into a new file">New…</button>
-      </div>
-      <div id="cf-status" class="small"></div>`;
+      </div>`;
     this.update(this.ctx.state.cfg);
   }
 
-  /** Refreshes the saved / unsaved status. */
+  /** Refreshes the header: Save / Revert and the saved / unsaved status. */
   update(cfg: BuildingConfig): void {
-    if (!this.current) return this.status("not saved to a file");
     const dirty = toJson(cfg) !== this.savedJson;
-    this.status(dirty ? `${this.current}.json · unsaved changes` : `${this.current}.json · saved`, dirty);
+    // With no open file, Save asks for a name (New…).
+    this.btnSave.disabled = !!this.current && !dirty;
+    this.btnSave.title = this.current
+      ? `Save the config into ${this.current}.json (Ctrl+S)`
+      : "Save the config into a new file (Ctrl+S)";
+    this.btnRevert.disabled = !this.current || !dirty;
+    if (!this.current) return this.status("Not saved to a file.", "warn");
+    this.status(dirty ? `${this.current}.json · unsaved changes` : `${this.current}.json · saved`, dirty ? "warn" : undefined);
   }
 
-  private status(text: string, warn = false): void {
-    const el = this.root.querySelector<HTMLElement>("#cf-status");
-    if (!el) return;
-    el.textContent = text;
-    el.classList.toggle("warn", warn);
+  private status(text: string, kind?: "error" | "warn"): void {
+    this.statusEl.textContent = text;
+    this.statusEl.classList.toggle("error", kind === "error");
+    this.statusEl.classList.toggle("warn", kind === "warn");
   }
 
   private get dirty(): boolean {
@@ -149,7 +159,23 @@ export class FilesPanel {
   }
 
   private bind(): void {
-    const run = (job: () => Promise<void>) => job().catch((e) => alert((e as Error).message));
+    const run = (job: () => Promise<void>) => job().catch((e) => this.status((e as Error).message, "error"));
+    const save = () => run(() => this.current ? this.save(this.current) : this.create());
+    byId("btnReload").addEventListener("click", () => run(() => this.reload()));
+    this.btnSave.addEventListener("click", save);
+    this.btnRevert.addEventListener("click", () => {
+      if (this.current && confirm(`Back to the saved ${this.current}.json? The changes since are lost.`)) {
+        run(() => this.load(this.current));
+      }
+    });
+    window.addEventListener("keydown", (ev) => {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s") {
+        ev.preventDefault();
+        // Commit the field being typed in first (its change event).
+        if (isTyping()) (document.activeElement as HTMLElement).blur();
+        save();
+      }
+    });
     delegate(this.root, "click", {
       "[data-cf-open]": (el) =>
         run(async () => {
@@ -168,7 +194,6 @@ export class FilesPanel {
         this.confirming = "";
         this.render();
       },
-      "#cf-save": () => run(() => this.current ? this.save(this.current) : this.create()),
       "#cf-new": () => run(() => this.create()),
     });
   }

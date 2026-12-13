@@ -104,14 +104,14 @@ export function renderInspector(root: HTMLElement, v: InspectorView): void {
     const rows = s.fields.map((f) =>
       f.kind === "list" ? buildList(conf, f, v.knownTypes) : row(conf, f, { section: s.key, key: f.key })
     ).join("");
-    return `<details class="card sec-${s.key}" data-open="${s.key}" ${v.open.has(s.key) ? "open" : ""}>
-      <summary><span class="sec-dot"></span>${esc(s.label)}
+    return `<details class="insp-sec disclose sec-${s.key}" data-open="${s.key}" ${v.open.has(s.key) ? "open" : ""}>
+      <summary><span class="sec-dot"></span><h2>${esc(s.label)}</h2>
         ${changed ? `<span class="badge partial" title="Differs from the game's defaults">edited</span>` : ""}
       </summary>
-      <div class="card-b">
-        <p class="hint sec-hint">${esc(s.hint)}</p>
+      <div class="inspector-body">
+        <p class="hint">${esc(s.hint)}</p>
         <div class="fields">${rows}</div>
-        <div class="row end"><button type="button" data-act="reset-section" data-section="${s.key}">Reset to game defaults</button></div>
+        <div class="btn-row"><button type="button" data-act="reset-section" data-section="${s.key}">Reset to game defaults</button></div>
       </div>
     </details>`;
   }).join("");
@@ -124,21 +124,21 @@ export function renderInspector(root: HTMLElement, v: InspectorView): void {
 
   root.innerHTML = `
     <div class="panel-h"><h2>${esc(v.name)}.json</h2><p class="hint">IsoConf/cities/</p></div>
-    <div class="insp-body">
+    <div class="inspector-body insp-head">
       ${problems}
       <label class="field">Description
         <textarea id="f-description" rows="2" placeholder="What this city style is for">${esc(conf.description)}</textarea>
       </label>
       <div class="fields top-fields">${row(conf, CITY_COUNT_FIELD, { section: null, key: "count" })}</div>
-      ${sections}
-      <details class="card" data-open="json" ${v.open.has("json") ? "open" : ""}>
-        <summary>JSON <span class="hint">as it will be saved</span></summary>
-        <div class="card-b">
-          <div class="row"><button type="button" data-act="copy-json">Copy</button><button type="button" data-act="download-json">Download</button></div>
-          <pre id="jsonView" class="json"></pre>
-        </div>
-      </details>
     </div>
+    ${sections}
+    <details class="insp-sec disclose" data-open="json" ${v.open.has("json") ? "open" : ""}>
+      <summary><h2>JSON</h2><span class="hint">as it will be saved</span></summary>
+      <div class="inspector-body">
+        <div class="btn-row"><button type="button" data-act="copy-json">Copy</button><button type="button" data-act="download-json">Download</button></div>
+        <pre id="jsonView" class="json"></pre>
+      </div>
+    </details>
     <datalist id="buildTypes">${v.knownTypes.map((k) => `<option value="${esc(k.id)}">${esc(k.name)}</option>`).join("")}</datalist>`;
 }
 

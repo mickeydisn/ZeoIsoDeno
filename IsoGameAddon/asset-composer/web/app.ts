@@ -25,7 +25,7 @@
  */
 import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../../../IsoConf/Constant.ts";
 import { fetchAssetConfig } from "../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
-import { isTyping, setStatusLine } from "../../lib/web/dom.ts";
+import { isTyping, setStatusLine, warnBeforeUnload } from "../../lib/web/dom.ts";
 import { errorText, safeFileName } from "../../lib/web/fsAccess.ts";
 import { clampNum } from "../../lib/engine/core/num.ts";
 import { RANGE, SAVE_DELAY_MS } from "../../lib/engine/asset/composer/constants.ts";
@@ -103,9 +103,7 @@ export class ComposerApp implements ComposerContext {
     this.bindKeyboard();
     this.syncForm();
     this.render();
-    window.addEventListener("beforeunload", (event) => {
-      if (this.dirty || this.saveTimer !== undefined) event.preventDefault();
-    });
+    warnBeforeUnload(() => this.dirty || this.saveTimer !== undefined);
     void Promise.all([this.refreshMenu(), this.loadAssetTypes()]).then(() => this.restore(hash));
   }
 
@@ -461,6 +459,15 @@ export class ComposerApp implements ComposerContext {
     this.status(`No config in IsoConf/composer/. Create one from a folder of ${ASSET_GEN_DIRECTORY_PATH} in the menu.`);
   }
 
+  /** Reads the open config, its sheets and the menu again (asks first to drop unsaved changes). */
+  private async reload(): Promise<void> {
+    if (this.dirty && !confirm(`${this.workspace.configName} has unsaved changes. Drop them and read it again?`)) return;
+    // Only a quiet save of the view settings can be pending here: keep it.
+    await this.flushSave();
+    if (this.workspace.writable) await this.boot();
+    await this.refreshMenu();
+  }
+
   /** Loads in-memory files (debug API). */
   async loadFiles(files: Map<string, File>, name: string): Promise<void> {
     this.workspace.useFileMap(files, name);
@@ -573,6 +580,7 @@ export class ComposerApp implements ComposerContext {
       });
     saveFirst(els.groupLink, "the Asset Manager");
     saveFirst(els.rowLink, "the Sheet Editor");
+    els.btnReload.addEventListener("click", () => void this.reload().catch((error) => this.status(errorText(error), "error")));
     els.btnSave.addEventListener("click", () => void this.saveAll());
     els.btnForce.addEventListener("click", () => void this.saveAll(true));
     els.btnForceAll.addEventListener("click", () => void this.forceAll());

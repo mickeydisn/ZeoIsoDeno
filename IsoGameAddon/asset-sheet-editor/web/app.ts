@@ -10,7 +10,7 @@
  * SheetEditorApp owns the state and the views (ui/*), and implements the
  * AppContext they call back into.
  */
-import { byId, isTyping, setStatusLine } from "../../lib/web/dom.ts";
+import { byId, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../lib/web/dom.ts";
 import { clampNum } from "../../lib/engine/core/num.ts";
 import { fixedName } from "../../lib/engine/asset/fixedSheet.ts";
 import { deleteFixed, fetchState, putConfig, putFixed, SheetCache } from "./api.ts";
@@ -78,9 +78,7 @@ export class SheetEditorApp implements AppContext {
     if (dir && file && /^\d+$/.test(row ?? "")) this.linkedRow = Number(row);
     this.bindHeader();
     this.bindKeys();
-    window.addEventListener("beforeunload", (event) => {
-      if (this.state.dirs.some((d) => this.isDirDirty(d))) event.preventDefault();
-    });
+    warnBeforeUnload(() => this.state.dirs.some((d) => this.isDirDirty(d)));
     void this.load();
   }
 
@@ -481,17 +479,15 @@ export class SheetEditorApp implements AppContext {
 
   private saveUi(): void {
     const { selected, scale, filter, guides } = this.state;
-    localStorage.setItem(STORE_KEY, JSON.stringify({ selected, scale, filter, guides }));
+    writeLocal(STORE_KEY, { selected, scale, filter, guides });
   }
 
   private restoreUi(): void {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORE_KEY) ?? "{}");
-      const sel = saved.selected;
-      if (sel && typeof sel.dir === "string" && typeof sel.file === "string") this.state.selected = sel;
-      if (typeof saved.scale === "number") this.state.scale = clampNum(saved.scale, SCALE, 1);
-      if (typeof saved.filter === "string") this.state.filter = saved.filter;
-      if (saved.guides && typeof saved.guides === "object") Object.assign(this.state.guides, saved.guides);
-    } catch { /* defaults */ }
+    const saved = readLocal(STORE_KEY);
+    const sel = saved.selected as { dir?: unknown; file?: unknown } | null | undefined;
+    if (sel && typeof sel.dir === "string" && typeof sel.file === "string") this.state.selected = { dir: sel.dir, file: sel.file };
+    if (typeof saved.scale === "number") this.state.scale = clampNum(saved.scale, SCALE, 1);
+    if (typeof saved.filter === "string") this.state.filter = saved.filter as typeof this.state.filter;
+    if (saved.guides && typeof saved.guides === "object") Object.assign(this.state.guides, saved.guides);
   }
 }

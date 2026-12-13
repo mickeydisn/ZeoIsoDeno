@@ -1,7 +1,7 @@
 /* =====================================================================
    IsoGameAddon base styles and components. Needs theme.css first.
    1. base   2. controls   3. app shell (header)   4. panels
-   5. disclosure & card   6. helpers
+   5. disclosure & card   6. helpers   7. workspace & side sections
    ===================================================================== */
 
 /* ---------- 1. base ---------- */
@@ -122,6 +122,16 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .brand h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
 .brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* Second header row: the app's own settings (view zoom, guides), then the status line.
+   <div class="top-row"><div class="params">…</div><div class="status" id="status"></div></div> */
+.params { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.params .check { min-height: var(--control-h); }
+.params input[type="number"] { width: 72px; }
+.status { flex: 1; min-width: 200px; min-height: 1.2em; color: var(--muted); font-size: 12px; align-self: center; }
+.status.error { color: var(--danger); }
+.status.warn { color: var(--warn); }
+/* A .field with its label beside the control: <label class="field inline">View <input></label> */
+.field.inline { flex-direction: row; align-items: center; gap: 8px; }
 
 /* App menu (lib/web/appNav.ts): a button before the title, the list of apps
    floats under it. */
@@ -158,8 +168,6 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 }
 .app-link {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 8px;
   padding: 7px 10px;
   border-radius: var(--radius-sm);
   border-left: 3px solid transparent;
@@ -170,8 +178,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .app-link.is-current { border-left-color: var(--accent); background: var(--surface-2); }
 .app-link-name { font-weight: 600; }
 .app-link.is-current .app-link-name { color: var(--accent); }
-.app-link-hint { grid-column: 1; color: var(--muted); font-size: 12px; }
-.app-link-path { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--muted); font-size: 11px; }
+.app-link-hint { color: var(--muted); font-size: 12px; }
 .app-link-home { margin-bottom: 2px; }
 
 /* ---------- 4. panels ---------- */
@@ -313,4 +320,72 @@ details > summary { cursor: pointer; }
     linear-gradient(-45deg, transparent 75%, #191c14 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* ---------- 7. workspace & side sections ----------
+   Three columns under the header (the Sheet Editor layout):
+     <div class="workspace">
+       <aside class="sidebar">…</aside>      left menu
+       <section class="main">…</section>     stage
+       <aside class="inspector">…</aside>    right menu
+     </div>
+   Apps set the column widths with --side-w / --insp-w.
+   Both menus hold the same sections:
+     <details class="insp-sec disclose" open>
+       <summary><h2>Title</h2><span class="hint">…</span></summary>
+       <div class="inspector-body">…</div>
+     </details>
+   or, for a list (Sheet Editor sheets), a .panel-h, a .list-tools and .folder items. */
+.workspace {
+  --side-w: 280px;
+  --insp-w: 300px;
+  display: grid;
+  grid-template-columns: var(--side-w) minmax(0, 1fr) var(--insp-w);
+  grid-template-areas: "side main conf";
+  min-height: 0;
+}
+.sidebar, .main, .inspector { min-height: 0; display: flex; flex-direction: column; }
+.sidebar, .inspector { background: var(--surface); overflow: auto; overscroll-behavior: contain; }
+.sidebar { grid-area: side; border-right: 1px solid var(--line); }
+.main { grid-area: main; min-width: 0; }
+.inspector { grid-area: conf; border-left: 1px solid var(--line); }
+.sidebar > *, .inspector > * { flex: none; }
+
+/* Title row over the stage: <div class="stage-h"><h2>name</h2><p class="hint">…</p></div> */
+.stage-h { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.stage-h h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; font-family: var(--mono); }
+
+.insp-sec { border-bottom: 1px solid var(--line); }
+.insp-sec > summary { padding: 12px 12px 8px; }
+.insp-sec > summary:hover h2 { color: var(--text); }
+.insp-sec > summary h2 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.insp-sec > summary .hint { margin-left: auto; min-width: 0; font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.insp-sec > summary .badge { margin-left: auto; }
+.insp-sec .tabs { padding-top: 0; margin-bottom: 10px; }
+.inspector-body { padding: 0 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+.inspector-body.flush { padding: 0; }
+.inspector-body .hint { margin: 0; }
+.inspector-body .field input:not([type="checkbox"]):not([type="radio"]), .inspector-body .field select { width: 100%; }
+.inspector-body .field-row { align-items: flex-end; }
+.inspector-body a.btn { white-space: normal; text-align: center; padding-block: 6px; }
+.inspector-body .danger { align-self: flex-start; }
+.btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn-row > button { flex: none; }
+/* Key / value list: <dl class="stats"><dt>Size</dt><dd>192×224</dd></dl> */
+dl.stats { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; font-size: 12px; }
+dl.stats dt { color: var(--muted); }
+dl.stats dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+.sidebar [hidden], .inspector [hidden], .btn-row [hidden], .inspector-body[hidden] { display: none; }
+
+/* Narrow screens: stage, then the left menu, then the right one. */
+@media (max-width: 1100px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(260px, 1fr) minmax(150px, 28vh) minmax(180px, 36vh);
+    grid-template-areas: "main" "side" "conf";
+    overflow: hidden;
+  }
+  .sidebar { border-right: 0; border-top: 1px solid var(--line); }
+  .inspector { border-left: 0; border-top: 1px solid var(--line); }
+  :root { --control-h: 44px; }
 }

@@ -77,3 +77,44 @@ Deno.test("readPngSize reads a file's header; null if it is not a PNG", async ()
     await Deno.remove(dir, { recursive: true });
   }
 });
+
+Deno.test("fetchJson: JSON answer, server { error } message, HTTP status fallback", async () => {
+  const { fetchJson, jsonBody } = await import("../web/http.ts");
+  const real = globalThis.fetch;
+  const answers: Record<string, Response> = {
+    "/ok": new Response(JSON.stringify({ a: 1 }), { status: 200 }),
+    "/bad": new Response(JSON.stringify({ error: "Bad name" }), { status: 400 }),
+    "/gone": new Response("not json", { status: 404, statusText: "Not Found" }),
+  };
+  let sent: RequestInit | undefined;
+  globalThis.fetch = ((url: string, init?: RequestInit) => {
+    sent = init;
+    return Promise.resolve(answers[url]);
+  }) as typeof fetch;
+  try {
+    assertEquals(await fetchJson("/ok", jsonBody("PUT", { b: 2 })), { a: 1 });
+    assertEquals(sent?.method, "PUT");
+    assertEquals(sent?.body, '{"b":2}');
+    assertEquals(jsonBody("PUT", "raw").body, "raw", "a string body is sent as is");
+    await fetchJson("/bad").then(() => assertEquals("resolved", "rejected"), (e) => assertEquals(e.message, "Bad name"));
+    await fetchJson("/gone").then(() => assertEquals("resolved", "rejected"), (e) => assertEquals(e.message, "404 Not Found"));
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+Deno.test("readLocal / writeLocal round-trip, {} for missing or bad JSON", async () => {
+  const { readLocal, writeLocal } = await import("../web/dom.ts");
+  const key = "isogameaddon-test-" + crypto.randomUUID();
+  try {
+    assertEquals(readLocal(key), {});
+    writeLocal(key, { a: 1, b: [2] });
+    assertEquals(readLocal(key), { a: 1, b: [2] });
+    localStorage.setItem(key, "{oops");
+    assertEquals(readLocal(key), {});
+    localStorage.setItem(key, "[1,2]");
+    assertEquals(readLocal(key), {});
+  } finally {
+    localStorage.removeItem(key);
+  }
+});

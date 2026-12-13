@@ -10,6 +10,7 @@ export function getElements() {
   return {
     root: byId("composer"),
     // header
+    btnReload: byId<HTMLButtonElement>("btnReload"),
     btnSave: byId<HTMLButtonElement>("btnSave"),
     btnForce: byId<HTMLButtonElement>("btnForce"),
     btnForceAll: byId<HTMLButtonElement>("btnForceAll"),
