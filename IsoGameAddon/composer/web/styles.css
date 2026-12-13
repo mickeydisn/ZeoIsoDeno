@@ -1,0 +1,125 @@
+/* =====================================================================
+   Row Composer layout. Tokens, controls, header, panels: core/css.
+   1. header   2. workspace grid   3. groups   4. stage & rows
+   5. inspector   6. narrow screens
+   ===================================================================== */
+
+/* ---------- 1. header ---------- */
+#composer { --scale: 1; }
+.top .field input[type="text"] { width: 180px; max-width: 46vw; }
+.folder-name {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.status { flex: 1; min-height: 1.2em; color: var(--muted); font-size: 12px; align-self: center; }
+.status.error { color: var(--danger); }
+
+/* ---------- 2. workspace grid ---------- */
+.workspace {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 272px;
+  grid-template-areas: "side stage adjust";
+  min-height: 0;
+}
+.sidebar, .main, .inspector { min-height: 0; display: flex; flex-direction: column; }
+.sidebar { grid-area: side; background: var(--surface); border-right: 1px solid var(--line); }
+.main { grid-area: stage; }
+.inspector { grid-area: adjust; background: var(--surface); border-left: 1px solid var(--line); overflow: auto; }
+
+/* ---------- 3. groups ---------- */
+#addForm { display: flex; gap: 8px; padding: 10px 12px; }
+#addForm input { flex: 1; min-width: 0; }
+#groupList { overflow: auto; padding: 0 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+
+details.group { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+details.group.is-active { border-color: var(--accent); }
+details.group > summary { padding: 8px; }
+.gname {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  justify-content: flex-start;
+  background: transparent;
+  border: 0;
+  padding: 6px 4px;
+  cursor: grab;
+}
+.group-body { padding: 0 10px 10px 28px; display: flex; flex-direction: column; gap: 8px; }
+.group-body .danger { align-self: flex-start; min-height: 36px; }
+.rename { width: 100%; }
+.mini-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); font-family: var(--mono); }
+.mini-row b { color: var(--text); font-weight: 600; }
+
+/* ---------- 4. stage & rows ---------- */
+.stage-h { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.stage-h h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+#stage { overflow: auto; padding: 14px 16px 28px; display: flex; flex-direction: column; gap: 12px; }
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.row.is-insert { box-shadow: inset 0 2px 0 var(--accent); }
+.row-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.grip {
+  width: 36px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: grab;
+  flex: none;
+}
+.meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.meta .file { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta .dims { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+.move { max-width: 160px; }
+
+.shot {
+  overflow: auto;
+  width: max-content;
+  max-width: 100%;
+  line-height: 0;
+  border-radius: 6px;
+}
+.shot canvas {
+  width: calc(var(--pxw) * var(--scale));
+  height: calc(var(--pxh) * var(--scale));
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* ---------- 5. inspector ---------- */
+.inspector-body { padding: 0 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+.inspector-body.flush { padding: 0; }
+.inspector-body[hidden] { display: none; }
+.inspector .danger { align-self: flex-start; min-height: 36px; }
+
+/* ---------- 6. narrow screens ---------- */
+@media (max-width: 980px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(220px, 1fr) minmax(132px, 26vh) minmax(150px, 32vh);
+    grid-template-areas: "stage" "side" "adjust";
+    overflow: hidden;
+  }
+  .sidebar { border-right: 0; border-top: 1px solid var(--line); }
+  .inspector { border-left: 0; border-top: 1px solid var(--line); }
+  .top .field input[type="text"] { width: 140px; }
+  #composer { --control-h: 44px; }
+  .row-bar { flex-wrap: wrap; }
+  .move { max-width: none; flex: 1 1 140px; }
+}

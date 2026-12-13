@@ -40,7 +40,7 @@ export const serveStatic = async (context: Context) => {
     } catch (error) {
       console.error("Editor TS build error:", error);
       context.response.status = 500;
-      context.response.body = `Failed to compile TypeScript: ${error.message}`;
+      context.response.body = `Failed to compile TypeScript: ${(error as Error).message}`;
       return;
     }
   }

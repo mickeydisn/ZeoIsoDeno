@@ -188,6 +188,9 @@ function itemsFace(fullConfig: Record<any, any> | null): HTMLElement {
 function itemOneFace(face: WcConfTile) {
   const faceItem = document.createElement("div");
 
+  const boxColor = face.color
+    ? `rgb( ${face.color[0]}, ${face.color[1]}, ${face.color[2]})`
+    : "#333";
   const boxShadowColor = face.isFrise
     ? "box-shadow: inset 0em 0em  0px  2px #009;"
     : "";
@@ -195,7 +198,10 @@ function itemOneFace(face: WcConfTile) {
       display: flex;
       flex-direction: column;
       padding:2rem;
-      background:#222;
+      justify-content: flex-end;
+      align-items: center;
+      overflow: hidden;
+      background:${boxColor};
       border-radius:4px;
       font-size:0.75rem;
       opacity:0.8;
@@ -203,16 +209,17 @@ function itemOneFace(face: WcConfTile) {
       height: 6rem;
       position: relative;
       border:2px solid ${face.allowMove ? "#0000" : "#900"};
+      transform: scaleY(0.6667) rotate(45deg);
       ${boxShadowColor}
     `;
 
   // ----------------------------
   const faceLinkColor = (faceKey: string) => {
-    if (faceKey.indexOf("_l") > 0) return "#f90";
-    if (faceKey.indexOf("_r") > 0) return "#0f9";
-    if (faceKey.indexOf("_in") > 0) return "#666";
-    if (faceKey.indexOf("_out") > 0) return "#BBB";
-    return "#7cf";
+    if (faceKey.indexOf("_l") > 0) return "#666";
+    if (faceKey.indexOf("_r") > 0) return "#BBB";
+    if (faceKey.indexOf("_in") > 0) return "#0f9";
+    if (faceKey.indexOf("_out") > 0) return "#f90";
+    return "#960";
   };
 
   const faceBoxStyle = `
@@ -226,7 +233,7 @@ function itemOneFace(face: WcConfTile) {
   const face0Style = `
       background:${faceLinkColor(face.face[0] || "")};
       height:100%;
-      width:1.5em;
+      width:.5em;
       top: 0px;
       left: 5px;
       -webkit-writing-mode: vertical-lr;
@@ -234,7 +241,7 @@ function itemOneFace(face: WcConfTile) {
 
   const face1Style = `
       background:${faceLinkColor(face.face[1] || "")};
-      height:1.5em;
+      height:.5em;
       width: 100%;
       top: 5px;
       left: 0px;
@@ -243,7 +250,7 @@ function itemOneFace(face: WcConfTile) {
   const face2Style = `
       background:${faceLinkColor(face.face[2] || "")};
       height:100%;
-      width:1.5em;
+      width:.5em;
       top: 0px;
       right: 5px;
       -webkit-writing-mode: vertical-lr;
@@ -251,7 +258,7 @@ function itemOneFace(face: WcConfTile) {
 
   const face3Style = `
       background:${faceLinkColor(face.face[3] || "")};
-      height:1.5em;
+      height:.5em;
       width: 100%;
       bottom: 5px;
       left: 0px;
@@ -279,7 +286,6 @@ function itemOneFace(face: WcConfTile) {
   faceItem.innerHTML = `
       ${facesBox}
       <span style="${faceBoxStyle} color:#afa; top: 5px; right: 5px;">${face.weight}</span>
-      <span style="color:#aaf;">Color: ${face.color ?? ""}</span>
       ${assetImg}
     `;
 

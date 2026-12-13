@@ -1,0 +1,372 @@
+{
+  "id": "preset-corridor",
+  "name": "preset-corridor",
+  "description": "Corridor layer C: paths, corners and joins (eq). Attached to X by out and outD.",
+  "version": 3,
+  "phases": [
+    {
+      "kind": "grow",
+      "count": 20,
+      "target": "C",
+      "bias": "radial",
+      "targetFirst": true
+    },
+    {
+      "kind": "close",
+      "maxSteps": 300,
+      "select": "nearestToNull",
+      "margin": 2,
+      "repairs": 50
+    }
+  ],
+  "faceLinkWeight": {
+    "X": 0,
+    "C_out": 128,
+    "C_outD": 128,
+    "C_eq": 128
+  },
+  "edgeFactor": {
+    "X": 0,
+    "C_out": 1,
+    "C_outD": 1,
+    "C_eq": 1
+  },
+  "faceLinks": [
+    [
+      "X",
+      "X"
+    ],
+    [
+      "C_eq",
+      "C_eq"
+    ],
+    [
+      "X",
+      "C_out"
+    ],
+    [
+      "X",
+      "C_outD"
+    ]
+  ],
+  "startTileOptions": [],
+  "listTileOptions": [],
+  "listFaceKey": [
+    {
+      "face": [
+        "X",
+        null,
+        null,
+        null
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "X1"
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        null,
+        null
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "X2"
+    },
+    {
+      "face": [
+        "X",
+        null,
+        "X",
+        null
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "X2opp"
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        "X",
+        null
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "X3"
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        "X",
+        "X"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "X4"
+    },
+    {
+      "face": [
+        "C_out",
+        "C_out",
+        "C_out",
+        "C_out"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5aa0d6",
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "C",
+      "name": "CorridorSingle"
+    },
+    {
+      "face": [
+        "C_eq",
+        "C_out",
+        "C_out",
+        "C_out"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5aa0d6",
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "C",
+      "name": "CorridorEnd"
+    },
+    {
+      "face": [
+        "C_eq",
+        "C_out",
+        "C_outD",
+        "C_out"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5aa0d6",
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "C",
+      "name": "CorridorDoor"
+    },
+    {
+      "face": [
+        "C_eq",
+        "C_out",
+        "C_eq",
+        "C_out"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5aa0d6",
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "C",
+      "name": "CorridorPath"
+    },
+    {
+      "face": [
+        "C_out",
+        "C_out",
+        "C_eq",
+        "C_eq"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5aa0d6",
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "C",
+      "name": "CorridorCorner"
+    },
+    {
+      "face": [
+        "C_eq",
+        "C_eq",
+        "C_eq",
+        "C_out"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5aa0d6",
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "C",
+      "name": "CorridorTJoin"
+    },
+    {
+      "face": [
+        "C_eq",
+        "C_eq",
+        "C_eq",
+        "C_eq"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5aa0d6",
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "C",
+      "name": "CorridorCrossJoin"
+    }
+  ],
+  "layerColor": {
+    "X": "#5c6b7a",
+    "C": "#5aa0d6"
+  },
+  "edgeColor": {
+    "out": "#d9534f",
+    "outD": "#a64ca6",
+    "eq": "#ce453b"
+  },
+  "growLoopCount": 20,
+  "endLoopMax": 300
+}

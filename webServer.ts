@@ -9,11 +9,11 @@ import {
 } from "https://deno.land/x/oak/mod.ts";
 import { denoPlugins } from "jsr:@luca/esbuild-deno-loader@^0.11.1";
 import * as esbuild from "npm:esbuild@0.20.2";
-import { editorRouter } from "./IsoGameAddon/editor/server.ts";
 
 import { serveStatic as StaticRouterIso } from "./IsoGameAddon/iso/web/serveIso.ts";
-import { serveStatic as serveStaticEditor } from "./IsoGameAddon/editor/web/serveEditor.ts";
 import { serveStatic as serveStaticPallet } from "./IsoGameAddon/pallet/web/servePallet.ts";
+import { buildingRouter } from "./IsoGameAddon/building/serveBuilding.ts";
+import { composerRouter } from "./IsoGameAddon/composer/serveComposer.ts";
 import { mapRouter } from "./IsoGame/map/persistence/map/mapRouter.ts";
 import { userRouter } from "./IsoGame/map/persistence/user/userRouter.ts";
 
@@ -80,10 +80,6 @@ app.use(mapRouter.allowedMethods());
 app.use(userRouter.routes());
 app.use(userRouter.allowedMethods());
 
-// IMPORTANT: Mount editor API routes FIRST so they take precedence over static serving
-app.use(editorRouter.routes());
-app.use(editorRouter.allowedMethods());
-
 // Then mount the main router
 app.use(router.routes());
 app.use(router.allowedMethods());
@@ -100,19 +96,18 @@ const assetStaticRouter = new Router();
 app.use(assetStaticRouter.routes());
 app.use(assetStaticRouter.allowedMethods());
 
-// /editor/
-const editorStaticRouter = new Router();
-editorStaticRouter.get("/editor/(.*)", serveStaticEditor);
-
-app.use(editorStaticRouter.routes());
-app.use(editorStaticRouter.allowedMethods());
-
 // /pallet/
 const palletStaticRouter = new Router();
 palletStaticRouter.get("/pallet/(.*)", serveStaticPallet);
 
 app.use(palletStaticRouter.routes());
 app.use(palletStaticRouter.allowedMethods());
+
+// /building/  (Building Config Editor)
+app.use(buildingRouter.routes());
+app.use(buildingRouter.allowedMethods());
+app.use(composerRouter.routes());
+app.use(composerRouter.allowedMethods());
 
 console.log(`Server running on http://localhost:${port}`);
 

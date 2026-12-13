@@ -1,0 +1,98 @@
+/**
+ * Shared server side of the IsoGameAddon web apps (building, composer, ...).
+ *
+ * `mountWebApp(router, { mount, webDir })` serves:
+ *   <mount>            -> redirect to <mount>/
+ *   <mount>/core/*     -> IsoGameAddon/core/web/*   (shared css, ...)
+ *   <mount>/*          -> <webDir>/*                (index.html by default)
+ * Any `.ts` file is bundled with esbuild on request, so the browser loads
+ * `<mount>/main.ts` as one ES module (imports of core/web/*.ts included).
+ *
+ * Register an app's API routes on the router BEFORE calling mountWebApp:
+ * the static route matches every path under <mount>/.
+ */
+import { Application, type Context, Router, send } from "https://deno.land/x/oak/mod.ts";
+import { denoPlugins } from "jsr:@luca/esbuild-deno-loader@^0.11.1";
+import * as esbuild from "npm:esbuild@0.20.2";
+
+/** Absolute path of a file or folder, relative to the calling module. */
+export function pathFrom(moduleUrl: string, rel: string): string {
+  return decodeURIComponent(new URL(rel, moduleUrl).pathname);
+}
+
+/** IsoGameAddon/core/web: the shared browser files. */
+export const CORE_WEB_DIR = pathFrom(import.meta.url, "../web");
+
+/** Bundles one browser entry point (and its imports) into an ES module. */
+export async function bundleTs(entry: string): Promise<string> {
+  const result = await esbuild.build({
+    plugins: [...denoPlugins()],
+    entryPoints: [entry],
+    write: false,
+    bundle: true,
+    format: "esm",
+  });
+  return result.outputFiles[0].text;
+}
+
+/** Sends `rel` from `root`: bundled if it is a .ts file, as is otherwise. */
+async function sendFile(ctx: Context, root: string, rel: string, label: string): Promise<void> {
+  const file = rel || "index.html";
+  if (file.split("/").includes("..")) {
+    ctx.response.status = 400;
+    return;
+  }
+  if (file.endsWith(".ts")) {
+    try {
+      ctx.response.headers.set("Content-Type", "application/javascript");
+      ctx.response.body = await bundleTs(`${root}/${file}`);
+      ctx.response.status = 200;
+    } catch (error) {
+      console.error(`${label} TS build error:`, error);
+      ctx.response.status = 500;
+      ctx.response.body = `Failed to compile TypeScript: ${(error as Error).message}`;
+    }
+    return;
+  }
+  try {
+    await send(ctx, file, { root, index: "index.html" });
+  } catch {
+    ctx.response.status = 404;
+    ctx.response.body = `${label}: file not found`;
+  }
+}
+
+export interface WebAppOptions {
+  /** URL prefix, e.g. "/composer". */
+  mount: string;
+  /** Absolute path of the app's web folder. */
+  webDir: string;
+}
+
+/** Adds the static routes of a web app (and of core) to `router`. */
+export function mountWebApp(router: Router, { mount, webDir }: WebAppOptions): Router {
+  const label = mount.replace(/^\//, "");
+  const corePrefix = new RegExp(`^${mount}/core/?`);
+  const appPrefix = new RegExp(`^${mount}/?`);
+
+  router.get(`${mount}/core/(.*)`, (ctx) =>
+    sendFile(ctx, CORE_WEB_DIR, ctx.request.url.pathname.replace(corePrefix, ""), "core"));
+  router.get(`${mount}/(.*)`, (ctx) =>
+    sendFile(ctx, webDir, ctx.request.url.pathname.replace(appPrefix, ""), label));
+  // Oak matches `${mount}` for `${mount}/` too: only redirect the bare path,
+  // so relative URLs (./main.ts) resolve under `${mount}/`.
+  router.get(mount, async (ctx) => {
+    if (ctx.request.url.pathname === mount) ctx.response.redirect(`${mount}/`);
+    else await sendFile(ctx, webDir, "", label);
+  });
+  return router;
+}
+
+/** Runs one router on its own server (for `deno run` of a single app). */
+export async function serveStandalone(router: Router, port: number, mount: string): Promise<void> {
+  const app = new Application();
+  app.use(router.routes());
+  app.use(router.allowedMethods());
+  console.log(`${mount.slice(1)}: http://localhost:${port}${mount}/`);
+  await app.listen({ port });
+}

@@ -1,0 +1,357 @@
+{
+  "id": "preset-house",
+  "name": "preset-house",
+  "description": "House layer H: walls (l/r), doors (outD), inside (eq). Attached to X by out and outD.",
+  "version": 3,
+  "phases": [
+    {
+      "kind": "grow",
+      "count": 20,
+      "target": "H",
+      "bias": "radial",
+      "targetFirst": true
+    },
+    {
+      "kind": "close",
+      "maxSteps": 300,
+      "select": "nearestToNull",
+      "margin": 2,
+      "repairs": 50
+    }
+  ],
+  "faceLinkWeight": {
+    "X": 0,
+    "H_out": 128,
+    "H_outD": 128,
+    "H_l": 128,
+    "H_r": 128,
+    "H_eq": 128
+  },
+  "edgeFactor": {
+    "X": 0,
+    "H_out": 1,
+    "H_outD": 1,
+    "H_l": 1,
+    "H_r": 1,
+    "H_eq": 1
+  },
+  "faceLinks": [
+    [
+      "X",
+      "X"
+    ],
+    [
+      "H_l",
+      "H_r"
+    ],
+    [
+      "H_eq",
+      "H_eq"
+    ],
+    [
+      "X",
+      "H_out"
+    ],
+    [
+      "X",
+      "H_outD"
+    ]
+  ],
+  "startTileOptions": [],
+  "listTileOptions": [],
+  "listFaceKey": [
+    {
+      "face": [
+        "X",
+        null,
+        null,
+        null
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "X1"
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        null,
+        null
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "X2"
+    },
+    {
+      "face": [
+        "X",
+        null,
+        "X",
+        null
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "X2opp"
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        "X",
+        null
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "X3"
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        "X",
+        "X"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "X4"
+    },
+    {
+      "face": [
+        "H_out",
+        "H_out",
+        "H_out",
+        "H_out"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#c97b5a",
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseSingle"
+    },
+    {
+      "face": [
+        "H_out",
+        "H_out",
+        "H_r",
+        "H_l"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#c97b5a",
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseCorner"
+    },
+    {
+      "face": [
+        "H_eq",
+        "H_eq",
+        "H_l",
+        "H_r"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#c97b5a",
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseCornerInner"
+    },
+    {
+      "face": [
+        "H_eq",
+        "H_l",
+        "H_out",
+        "H_r"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#c97b5a",
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseWall"
+    },
+    {
+      "face": [
+        "H_eq",
+        "H_l",
+        "H_outD",
+        "H_r"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#c97b5a",
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseWallDoor"
+    },
+    {
+      "face": [
+        "H_eq",
+        "H_eq",
+        "H_eq",
+        "H_eq"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#c97b5a",
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseIn"
+    }
+  ],
+  "layerColor": {
+    "X": "#5c6b7a",
+    "H": "#c97b5a"
+  },
+  "edgeColor": {
+    "out": "#d9534f",
+    "outD": "#a64ca6",
+    "l": "#e0a030",
+    "r": "#4a90d9",
+    "eq": "#ce453b"
+  },
+  "growLoopCount": 20,
+  "endLoopMax": 300
+}
