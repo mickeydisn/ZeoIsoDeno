@@ -4,8 +4,8 @@
  * (Config, Source, Rows, File). Each section remembers whether it is open across renders.
  */
 import { ASSET_IMG_TYPES } from "../../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
-import { appHref } from "../../../core/web/appNav.ts";
-import { byId, h } from "../../../core/web/dom.ts";
+import { appHref } from "../../../lib/web/appNav.ts";
+import { byId, h } from "../../../lib/web/dom.ts";
 import {
   composerSource,
   groupNameError,
@@ -94,7 +94,7 @@ export class InspectorView {
       "a",
       {
         class: "btn",
-        href: appHref(`/composer/#${encodeURIComponent(link.config)}/${encodeURIComponent(link.group)}`),
+        href: appHref(`/asset-composer/#${encodeURIComponent(link.config)}/${encodeURIComponent(link.group)}`),
         title: `Row Composer: group "${link.group}" of IsoConf/composer/${link.config}.json`,
       },
       `Row Composer: ${link.config} › ${link.group}`,

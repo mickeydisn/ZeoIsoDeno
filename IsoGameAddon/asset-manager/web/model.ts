@@ -6,7 +6,7 @@
  * (assetOptiConfig.ts), so what is shown here is what the game loads.
  */
 import { ASSET_CONF_NAME, ASSET_CONF_VERSION } from "../../../IsoConf/Constant.ts";
-import { safeFileName } from "../../core/web/fsAccess.ts";
+import { safeFileName } from "../../lib/web/fsAccess.ts";
 import {
   assetCellSize,
   assetImageCells,

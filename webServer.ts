@@ -10,13 +10,14 @@ import {
 import { denoPlugins } from "jsr:@luca/esbuild-deno-loader@^0.11.1";
 import * as esbuild from "npm:esbuild@0.20.2";
 
-import { serveStatic as StaticRouterIso } from "./IsoGameAddon/iso/web/serveIso.ts";
-import { serveStatic as serveStaticPallet } from "./IsoGameAddon/pallet/web/servePallet.ts";
-import { buildingRouter } from "./IsoGameAddon/building/serveBuilding.ts";
-import { composerRouter } from "./IsoGameAddon/composer/serveComposer.ts";
-import { sheetEditorRouter } from "./IsoGameAddon/sheet-editor/serveSheetEditor.ts";
-import { toolsCityRouter } from "./IsoGameAddon/tools-city/serveToolsCity.ts";
+import { serveStatic as StaticRouterIso } from "./IsoGameAddon/game-iso/web/serveIso.ts";
+import { serveStatic as serveStaticPallet } from "./IsoGameAddon/tools-old/web/servePallet.ts";
+import { buildingRouter } from "./IsoGameAddon/generator-building/serveBuilding.ts";
+import { composerRouter } from "./IsoGameAddon/asset-composer/serveComposer.ts";
+import { sheetEditorRouter } from "./IsoGameAddon/asset-sheet-editor/serveSheetEditor.ts";
+import { toolsCityRouter } from "./IsoGameAddon/generator-city/serveToolsCity.ts";
 import { assetManagerRouter } from "./IsoGameAddon/asset-manager/serveAssetManager.ts";
+import { homeRouter } from "./IsoGameAddon/home/serveHome.ts";
 import { assetConfigRouter } from "./IsoGame/mapIso/asset/assetConfigFiles.ts";
 import { SERVER_PORT } from "./IsoConf/Constant.ts";
 import { mapRouter } from "./IsoGame/map/persistence/map/mapRouter.ts";
@@ -93,9 +94,13 @@ app.use(userRouter.allowedMethods());
 app.use(router.routes());
 app.use(router.allowedMethods());
 
-// /iso/
+// /  and /home/  (home page: every app, by section)
+app.use(homeRouter.routes());
+app.use(homeRouter.allowedMethods());
+
+// /game-iso/
 const isoStaticRouter = new Router();
-isoStaticRouter.get("/iso/(.*)", StaticRouterIso);
+isoStaticRouter.get("/game-iso/(.*)", StaticRouterIso);
 
 app.use(isoStaticRouter.routes());
 app.use(isoStaticRouter.allowedMethods());
@@ -104,14 +109,14 @@ app.use(isoStaticRouter.allowedMethods());
 app.use(assetManagerRouter.routes());
 app.use(assetManagerRouter.allowedMethods());
 
-// /pallet/
+// /tools-old/
 const palletStaticRouter = new Router();
-palletStaticRouter.get("/pallet/(.*)", serveStaticPallet);
+palletStaticRouter.get("/tools-old/(.*)", serveStaticPallet);
 
 app.use(palletStaticRouter.routes());
 app.use(palletStaticRouter.allowedMethods());
 
-// /building/  (Building Config Editor)
+// /generator-building/  (Building Config Editor)
 app.use(buildingRouter.routes());
 app.use(buildingRouter.allowedMethods());
 app.use(composerRouter.routes());

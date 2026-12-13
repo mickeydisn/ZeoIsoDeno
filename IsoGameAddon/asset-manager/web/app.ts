@@ -8,8 +8,8 @@
  * AssetManagerApp owns the state and the views (ui/*), and implements the
  * AppContext they call back into.
  */
-import { byId, isTyping, setStatusLine } from "../../core/web/dom.ts";
-import { clampNum } from "../../core/web/num.ts";
+import { byId, isTyping, setStatusLine } from "../../lib/web/dom.ts";
+import { clampNum } from "../../lib/web/num.ts";
 import { deleteConfig, fetchComposerConfigs, fetchState, putConfig, SheetCache } from "./api.ts";
 import { entryFromFile, isDirty, markSaved, newConfig, sheetItems } from "./model.ts";
 import type { AppContext, AppState, RenderOptions } from "./ui/context.ts";

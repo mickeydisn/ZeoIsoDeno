@@ -29,7 +29,7 @@ export interface ComposerConfig {
 
 /** The Row Composer configs ([] when the composer is not served here). */
 export const fetchComposerConfigs = (): Promise<ComposerConfig[]> =>
-  call<ComposerConfig[]>("GET", "/composer/api/configs").catch(() => []);
+  call<ComposerConfig[]>("GET", "/asset-composer/api/configs").catch(() => []);
 
 /** Writes `<config.group>.json`. `create`: fail if the file exists. */
 export const putConfig = (config: TypeAssetGroupConfig, create: boolean): Promise<unknown> =>

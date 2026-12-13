@@ -3,7 +3,7 @@
  *
  * A file is a CityPathParam (pathConfig.ts) plus `version` and an optional
  * `description`. This module is pure and browser-safe: the City Config Editor
- * (IsoGameAddon/tools-city), its server and the game share it, so they read
+ * (IsoGameAddon/generator-city), its server and the game share it, so they read
  * and write the same format.
  *
  *   checkCityConf(raw)   -> { conf, problems }  (conf always usable: missing or

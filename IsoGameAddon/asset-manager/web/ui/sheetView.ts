@@ -7,7 +7,7 @@
  * Slots are rebuilt when the sheet, layout or zoom change; otherwise they are
  * updated in place (inputs keep focus). Cells are drawn when scrolled into view.
  */
-import { byId, h } from "../../../core/web/dom.ts";
+import { byId, h } from "../../../lib/web/dom.ts";
 import { assetCellSize, assetRowSpan } from "../../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
 import {
   defaultLabel,

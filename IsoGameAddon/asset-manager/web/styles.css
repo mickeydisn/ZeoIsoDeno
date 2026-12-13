@@ -1,5 +1,5 @@
 /* =====================================================================
-   Asset Manager layout. Tokens, controls, header, panels: core/css.
+   Asset Manager layout. Tokens, controls, header, panels: lib/css.
    1. header   2. workspace grid   3. sheet list   4. rows & cells
    5. inspector   6. narrow screens
    ===================================================================== */
@@ -21,7 +21,7 @@
 .main { grid-area: main; }
 .inspector { grid-area: conf; background: var(--surface); border-left: 1px solid var(--line); overflow: auto; }
 
-/* ---------- 3. sheet list (menu classes: core/css/base.css) ---------- */
+/* ---------- 3. sheet list (menu classes: lib/css/base.css) ---------- */
 .list-tools select { width: 118px; }
 #sheetList { overflow: auto; padding: 0 12px 16px; display: flex; flex-direction: column; gap: 6px; }
 .badge.missing, .badge.over { color: var(--danger); }

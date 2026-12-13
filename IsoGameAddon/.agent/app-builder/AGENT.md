@@ -10,13 +10,18 @@ Reference apps, best one to copy first:
 | App | Mount | Folder | Shows how to |
 | --- | --- | --- | --- |
 | Asset Manager | `/asset-manager/` | `IsoGameAddon/asset-manager/` | One JSON per group in `IsoConf/assets/`, a list / view / inspector layout, a pure model with tests |
-| Row Composer | `/composer/` | `IsoGameAddon/composer/` | Server configs only, Save renders only the changed PNG, left-column tabs, an inspector that follows what the stage shows |
-| Building Config Editor | `/building/` | `IsoGameAddon/building/` | A side menu made of `details.card` sections, a generator with golden tests |
-| Sheet Editor | `/sheet-editor/` | `IsoGameAddon/sheet-editor/` | One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save renders only the changed PNG |
-| City Config Editor | `/tools-city/` | `IsoGameAddon/tools-city/` | A game generator ported to run on a preview map in a web worker, a replay of its steps, fields made from a spec shared with the game |
+| Row Composer | `/asset-composer/` | `IsoGameAddon/asset-composer/` | Server configs only, Save renders only the changed PNG, left-column tabs, an inspector that follows what the stage shows |
+| Building Config Editor | `/generator-building/` | `IsoGameAddon/generator-building/` | A side menu made of `details.card` sections, a generator with golden tests |
+| Sheet Editor | `/asset-sheet-editor/` | `IsoGameAddon/asset-sheet-editor/` | One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save renders only the changed PNG |
+| City Config Editor | `/generator-city/` | `IsoGameAddon/generator-city/` | A game generator ported to run on a preview map in a web worker, a replay of its steps, fields made from a spec shared with the game |
 
-`IsoGameAddon/iso/` (the game page) and `IsoGameAddon/pallet/` (older tools)
+`IsoGameAddon/game-iso/` (the game page) and `IsoGameAddon/tools-old/` (older tools)
 are older and don't follow this pattern. Don't use them as models.
+
+**Naming.** An app's folder, its mount and its app-menu id are the same name,
+with a prefix for its kind: `game-` (the game), `asset-` (the asset pipeline),
+`generator-` (generator configs), `tools-` (other tools). `lib/` is the shared
+code, not an app.
 
 ---
 
@@ -48,7 +53,7 @@ call back into `app.ts`. They don't save anything themselves.
 
 ```ts
 import { Router } from "https://deno.land/x/oak/mod.ts";
-import { mountWebApp, pathFrom, serveStandalone } from "../core/server/webApp.ts";
+import { mountWebApp, pathFrom, serveStandalone } from "../lib/server/webApp.ts";
 import { addConfigRoutes } from "./configFiles.ts";
 
 export const MYAPP_MOUNT = "/my-app";
@@ -61,13 +66,13 @@ if (import.meta.main) {
 }
 ```
 
-`mountWebApp` (in `core/server/webApp.ts`) serves:
+`mountWebApp` (in `lib/server/webApp.ts`) serves:
 
-- `<mount>/core/*` from `IsoGameAddon/core/web/*`. This is how `index.html` loads
-  `./core/css/theme.css`.
+- `<mount>/lib/*` from `IsoGameAddon/lib/web/*`. This is how `index.html` loads
+  `./lib/css/theme.css`.
 - `<mount>/*` from `web/*`. A `.ts` file is bundled with esbuild **on each
   request**, so `./main.ts` arrives as one ES module with its imports, including
-  `core/web/*.ts` and `IsoConf/Constant.ts`. There is no build step.
+  `lib/web/*.ts` and `IsoConf/Constant.ts`. There is no build step.
 - `<mount>` redirects to `<mount>/`, so relative URLs resolve.
 
 Register API routes **before** `mountWebApp`: its static route matches every
@@ -82,8 +87,8 @@ app.use(myAppRouter.routes());
 app.use(myAppRouter.allowedMethods());
 ```
 
-Standalone ports already taken: 8081 (main server), 8082 (composer),
-8083 (asset-manager), 8085 (sheet-editor), 8086 (tools-city).
+Standalone ports already taken: 8081 (main server), 8082 (asset-composer),
+8083 (asset-manager), 8085 (asset-sheet-editor), 8086 (generator-city), 8087 (home).
 
 ### API: `configFiles.ts`
 
@@ -114,8 +119,8 @@ Every app uses the same header, the `.shell` grid from `base.css`:
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My App</title>
-  <link rel="stylesheet" href="./core/css/theme.css">
-  <link rel="stylesheet" href="./core/css/base.css">
+  <link rel="stylesheet" href="./lib/css/theme.css">
+  <link rel="stylesheet" href="./lib/css/base.css">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./main.ts"></script>
 </head>
@@ -147,19 +152,25 @@ Every app uses the same header, the `.shell` grid from `base.css`:
   status line.
 - At most one `.primary` button per group of actions: the main action.
 - **App menu.** In `main.ts`, call `mountAppNav("<app id>")` from
-  `core/web/appNav.ts`. It puts a grid button before the title. The button opens
+  `lib/web/appNav.ts`. It puts a grid button before the title. The button opens
   a floating list of every app, with the current app highlighted. The list
   closes on Escape, on a click outside it, and when a link is followed. The
   HTML needs nothing extra. The menu needs a `header.top .brand` in the page.
 - **Adding an app to the menu.** Add an entry to `APP_LINKS` in `appNav.ts`,
-  with `id`, `name`, `path`, `hint` and `section` ("Game" or "Tools"). The `id`
-  is the value passed to `mountAppNav`. When an app runs standalone on another
-  port, `appHref()` points the other links to the main server.
+  with `id`, `name`, `path`, `hint` and `section` (one of `APP_SECTIONS`:
+  "Game", "Assets", "Generators", "Old tools", the folder prefixes). The `id`
+  is the app's folder name, the value passed to `mountAppNav`. When an app
+  runs standalone on another port, `appHref()` points the other links to the
+  main server.
+- **Home page** (`IsoGameAddon/home/`, served at `/` and `/home/`): a card per
+  `APP_LINKS` entry, by section, with keys 1..n to open them. A new app in
+  `APP_LINKS` shows up there too. A new section needs an entry in
+  `SECTION_INFO` of `home/web/main.ts`. The menu's first link is `HOME_LINK`.
 
-## 4. Shared browser code: `IsoGameAddon/core/web/`
+## 4. Shared browser code: `IsoGameAddon/lib/web/`
 
-Import these with relative paths (`../../core/web/dom.ts` from `web/`,
-`../../../core/web/dom.ts` from `web/ui/`).
+Import these with relative paths (`../../lib/web/dom.ts` from `web/`,
+`../../../lib/web/dom.ts` from `web/ui/`).
 
 | File | Use it for |
 | --- | --- |
@@ -173,10 +184,10 @@ Import these with relative paths (`../../core/web/dom.ts` from `web/`,
 | `icons.ts` | Inline SVG icons that use `currentColor` (`gripIcon`). Add new icons here, not in an app. |
 
 Before you write a helper in an app, check whether one of these does the job.
-If the helper is generic and a second app could use it, put it in `core/web`
-and add a test to `core/tests/core_test.ts`.
+If the helper is generic and a second app could use it, put it in `lib/web`
+and add a test to `lib/tests/core_test.ts`.
 
-## 5. Shared CSS: `core/web/css/`
+## 5. Shared CSS: `lib/web/css/`
 
 `theme.css` holds the **design tokens** only (dark olive surfaces, amber accent):
 
@@ -219,7 +230,7 @@ you hide such elements with `hidden`, add `.thing[hidden] { display: none; }`.
 IsoConf/
   Constant.ts     app constants (paths, port, URLs, sheet geometry)
   assets/         one JSON per asset group (one PNG sheet), read by the game, edited by asset-manager
-  buildings/      building generator configs (building app)
+  buildings/      building generator configs (generator-building app)
   composer/       Row Composer configs: one per folder of img/asset-gen (<dir>.json),
                   plus any other working folder (e.g. 2026-base.json)
   sheet-editor/   Sheet Editor configs: one per folder of img/asset-gen (<dir>.json)
@@ -237,7 +248,7 @@ img/asset-opti/<dir>/*.png --Asset Manager (IsoConf/assets/<group>.json)-->  the
 Each composer group exports to one sheet with the same name. Each app links
 to the other: the composer's Group section has an "Asset Manager" link, and
 the Asset Manager's Source section has a "Row Composer" link. Deep links:
-`/composer/#<config>/<group>` and `/asset-manager/#<dir>/<sheet>.png`.
+`/asset-composer/#<config>/<group>` and `/asset-manager/#<dir>/<sheet>.png`.
 
 ### Sheet Editor
 
@@ -263,7 +274,7 @@ the Asset Manager's Source section has a "Row Composer" link. Deep links:
   replaced when its sheet is edited here.
 - **Row Composer link.** In `img/asset-gen`, the composer lists `<name>.png`
   once and reads `<name>_fixed.png` in its place when it exists
-  (`core/web/fixedSheet.ts`, used by `composer/configFiles.ts`). Configs
+  (`lib/web/fixedSheet.ts`, used by `asset-composer/configFiles.ts`). Configs
   never name a `_fixed` file. The Sources tab marks such files "fixed".
 
 ### Row Composer
@@ -271,7 +282,7 @@ the Asset Manager's Source section has a "Row Composer" link. Deep links:
 - **Layouts.** Each sheet has a layout, the Asset Manager's `imgType`
   (`default`, `8axes`, `perso`; labels in `ASSET_IMG_TYPES` of
   `assetOptiConfig.ts`). A composer row is one asset of that layout
-  (`composer/web/model/layout.ts`, built on the game's `assetImageCells`). A
+  (`asset-composer/web/model/layout.ts`, built on the game's `assetImageCells`). A
   new sheet takes the layout the Asset Manager gives its export, else one
   guessed from its width. A group holds one layout (`_NOT_USED_` takes any).
 - **Left column, two tabs.**
@@ -370,7 +381,7 @@ These are the behaviours users rely on in the existing apps:
 ## 8. Tests and checks
 
 ```sh
-deno test -A IsoGameAddon/<app>/tests IsoGameAddon/core/tests
+deno test -A IsoGameAddon/<app>/tests IsoGameAddon/lib/tests
 deno check IsoGameAddon/<app>/web/main.ts IsoGameAddon/<app>/serve<App>.ts
 deno run -A IsoGameAddon/<app>/serve<App>.ts     # standalone, then open http://localhost:<port>/<mount>/
 ```
@@ -390,7 +401,7 @@ deno run -A IsoGameAddon/<app>/serve<App>.ts     # standalone, then open http://
    Create the folder.
 3. Write `configFiles.ts` (API, validation, stable formatting) and `serve<App>.ts`.
 4. Mount the router in `webServer.ts`.
-5. Add the app to `APP_LINKS` in `core/web/appNav.ts`, and call
+5. Add the app to `APP_LINKS` in `lib/web/appNav.ts`, and call
    `mountAppNav("<id>")` in `main.ts`.
 6. Use `theme.css` and `base.css` classes, with only layout in `styles.css`.
 7. Write tests and run section 8.

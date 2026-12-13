@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZeoIso</title>
+  <link rel="stylesheet" href="/home/lib/css/theme.css">
+  <link rel="stylesheet" href="/home/lib/css/base.css">
+  <link rel="stylesheet" href="/home/styles.css">
+  <script type="module" src="/home/main.ts"></script>
+</head>
+<body>
+<div class="home">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <h1>ZeoIso</h1>
+        <p>The isometric game and its tools, on the dev server.</p>
+      </div>
+      <div class="actions" id="topActions"></div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow" id="serverLine">Dev server</p>
+        <h2 class="hero-title">Build the <span class="accent">iso</span> world.</h2>
+        <p class="hero-lead">
+          Play the map, run the generators that lay out its cities and buildings,
+          and take images through the asset pipeline into the game.
+        </p>
+        <div class="hero-actions" id="heroActions"></div>
+      </div>
+      <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+    </section>
+
+    <div id="sections"></div>
+  </main>
+
+  <footer class="foot">
+    <span>Configs live in <span class="mono">IsoConf/</span></span>
+    <span>Press <kbd>1</kbd>–<kbd id="lastKey">8</kbd> to open an app</span>
+  </footer>
+</div>
+</body>
+</html>
