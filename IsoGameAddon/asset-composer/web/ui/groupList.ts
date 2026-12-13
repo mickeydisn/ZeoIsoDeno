@@ -3,7 +3,7 @@
  * Left column: the menu of configs and their groups, in the style of the
  * Asset Manager's sheet list (lib/css/base.css: .folder, .menu-item, .badge).
  *
- *  - one folder per config of IsoConf/composer/ (for the asset configs, one
+ *  - one folder per config of IsoConf/asset-composer/ (for the asset configs, one
  *    per folder of img/asset-gen), its groups inside with their row count;
  *  - the open config's groups come from the live state (drop targets for
  *    rows, draggable onto the stage or to reorder); the others from the server
@@ -97,7 +97,7 @@ export class GroupMenuView {
           {
             type: "button",
             dataset: { create: s.dir },
-            title: `Creates IsoConf/composer/${s.dir}.json: one group per sheet of ${root}/${s.dir}, ` +
+            title: `Creates IsoConf/asset-composer/${s.dir}.json: one group per sheet of ${root}/${s.dir}, ` +
               `exported into its asset-opti folder`,
           },
           h("span", { class: "name" }, `+ ${s.dir}`),
@@ -122,7 +122,7 @@ export class GroupMenuView {
       folders.push({
         config: c.name,
         label: c.name,
-        title: `IsoConf/composer/${c.name}.json\n${c.source || "(folder)"} -> ${c.target || "(folder)"}`,
+        title: `IsoConf/asset-composer/${c.name}.json\n${c.source || "(folder)"} -> ${c.target || "(folder)"}`,
         live: isLive,
         groups: isLive ? live() : c.groups,
       });

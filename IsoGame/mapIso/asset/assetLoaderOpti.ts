@@ -34,7 +34,7 @@ export class AssetLoaderOpti {
 
   /**
    * Creates a loader and loads its sheets: `assetList`, or every config of
-   * IsoConf/assets (fetched from the server).
+   * IsoConf/asset-manager (fetched from the server).
    */
   static async create(
     assetList?: TypeAssetGroupConfig[],

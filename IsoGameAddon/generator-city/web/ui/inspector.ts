@@ -123,7 +123,7 @@ export function renderInspector(root: HTMLElement, v: InspectorView): void {
     : "";
 
   root.innerHTML = `
-    <div class="panel-h"><h2>${esc(v.name)}.json</h2><p class="hint">IsoConf/cities/</p></div>
+    <div class="panel-h"><h2>${esc(v.name)}.json</h2><p class="hint">IsoConf/generator-city/</p></div>
     <div class="inspector-body insp-head">
       ${problems}
       <label class="field">Description

@@ -126,7 +126,7 @@ export class CityApp {
   }
 
   private async load(): Promise<void> {
-    setStatusLine(this.status, "Loading IsoConf/cities/…");
+    setStatusLine(this.status, "Loading IsoConf/generator-city/…");
     try {
       const state = await fetchState();
       this.knownTypes = state.buildingTypes;
@@ -211,7 +211,7 @@ export class CityApp {
     try {
       c.savedText = await saveConfig(name, formatCityConf(c.conf));
       c.problems = [];
-      setStatusLine(this.status, `Saved IsoConf/cities/${name}.json`);
+      setStatusLine(this.status, `Saved IsoConf/generator-city/${name}.json`);
       if (name === this.prefs.current) this.renderInspector();
       this.afterEdit();
       return true;
@@ -266,7 +266,7 @@ export class CityApp {
       this.configs.set(name, loadConfText(text));
       this.sortConfigs();
       this.openConfig(name);
-      setStatusLine(this.status, `${what} IsoConf/cities/${name}.json`);
+      setStatusLine(this.status, `${what} IsoConf/generator-city/${name}.json`);
       return true;
     } catch (e) {
       setStatusLine(this.status, `${name}.json not created: ${(e as Error).message}`, "error");
@@ -310,7 +310,7 @@ export class CityApp {
 
   private async remove(): Promise<void> {
     const name = this.prefs.current;
-    if (name === TEMPLATE || !confirm(`Delete IsoConf/cities/${name}.json?`)) return;
+    if (name === TEMPLATE || !confirm(`Delete IsoConf/generator-city/${name}.json?`)) return;
     try {
       await deleteConfig(name);
       this.configs.delete(name);

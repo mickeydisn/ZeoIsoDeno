@@ -1,10 +1,10 @@
 /**
  * Sheet Editor API: the source sheets of img/asset-gen/<dir>/ (never the
- * _fixed ones), their modifiers in IsoConf/sheet-editor/<dir>.json, and the
+ * _fixed ones), their modifiers in IsoConf/asset-sheet-editor/<dir>.json, and the
  * <name>_fixed.png the browser renders from them.
  *
  *   GET    /asset-sheet-editor/api/state                -> { root, confDir, dirs: [{ dir, files, config, added, missing }] }
- *                                                   (creates or completes IsoConf/sheet-editor/<dir>.json:
+ *                                                   (creates or completes IsoConf/asset-sheet-editor/<dir>.json:
  *                                                   one entry per PNG of the folder, new files included)
  *   GET    /asset-sheet-editor/api/image?dir=&file=     -> a source PNG
  *   PUT    /asset-sheet-editor/api/configs/:dir         -> save (validated, then formatted: model.ts)
@@ -56,7 +56,7 @@ export async function sourceFiles(dir: string): Promise<SheetFile[]> {
 
 /**
  * The config of img/asset-gen/<dir> with an entry for each of `files`:
- * IsoConf/sheet-editor/<dir>.json is created, or rewritten when new files
+ * IsoConf/asset-sheet-editor/<dir>.json is created, or rewritten when new files
  * were found. A file that cannot be parsed is left untouched.
  */
 export async function syncConfig(dir: string, files: string[]): Promise<Omit<SourceDir, "files">> {

@@ -1,5 +1,5 @@
 /**
- * "Config files" section, first of the side menu: the JSON files of IsoConf/buildings/
+ * "Config files" section, first of the side menu: the JSON files of IsoConf/generator-building/
  * (served by configFiles.ts), one row each with Open and Delete (asks to
  * confirm in place); New saves the current config into a new file.
  * default.json is opened at start and cannot be deleted.

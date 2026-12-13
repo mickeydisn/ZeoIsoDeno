@@ -152,7 +152,7 @@ Deno.test("config files: validate and format", () => {
   assertEquals(formatAssetConf(conf({ images: [] })).endsWith(`"images": []\n}\n`), true);
 });
 
-Deno.test("IsoConf/assets: every file valid, labels unique", async () => {
+Deno.test("IsoConf/asset-manager: every file valid, labels unique", async () => {
   const files = await readAssetConfFiles();
   assertNotEquals(files.length, 0);
   for (const f of files) assertEquals(validateAssetConf(f.name, f.config), [], f.name);

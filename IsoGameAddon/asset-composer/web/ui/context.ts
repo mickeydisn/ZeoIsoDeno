@@ -79,7 +79,7 @@ export interface ComposerContext {
   selectedRow: RowSel | null;
   /** True once a config (or debug files) is open, even if it has no PNG. */
   hasSource(): boolean;
-  /** The open config of IsoConf/composer/, or null (browser folder or nothing). */
+  /** The open config of IsoConf/asset-composer/, or null (browser folder or nothing). */
   currentConfig(): string | null;
   /** Name of the open config or debug files, for the menu. */
   workspaceName(): string;

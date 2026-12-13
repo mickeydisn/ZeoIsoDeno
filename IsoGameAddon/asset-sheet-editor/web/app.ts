@@ -3,7 +3,7 @@
  * Sheet Editor: modifiers (shift, scale, flip, mirror, colours) on the source
  * sheets of img/asset-gen, on a whole sheet, one row or one cell. The sheets
  * are already cut in 192x224 cells. Saving a folder writes
- * IsoConf/sheet-editor/<dir>.json and, for each sheet that changed, renders
+ * IsoConf/asset-sheet-editor/<dir>.json and, for each sheet that changed, renders
  * <name>_fixed.png next to the source (or removes it when the sheet has no
  * modifier left). The Row Composer reads the _fixed file in place of the source.
  *

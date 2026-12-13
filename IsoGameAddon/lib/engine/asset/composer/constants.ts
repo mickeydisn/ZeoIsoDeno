@@ -14,7 +14,7 @@ export const TILE = { w: 128, h: 64, padBottom: 2, padX: -2 } as const;
 export const NOT_USED = "_NOT_USED_";
 /** Config file name of in-memory sheets (debug API). */
 export const CONF_FILE = "conf-composer.json";
-/** Server API of the configs of IsoConf/composer/ (configFiles.ts). */
+/** Server API of the configs of IsoConf/asset-composer/ (configFiles.ts). */
 export const CONF_API = "/asset-composer/api/configs";
 /** Server API of the source folders of img/asset-gen (configFiles.ts). */
 export const SOURCES_API = "/asset-composer/api/sources";

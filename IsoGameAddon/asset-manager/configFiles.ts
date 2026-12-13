@@ -1,6 +1,6 @@
 /**
  * Asset Manager API: the PNG sheets of ASSET_DIRECTORY_PATH and their configs
- * in IsoConf/assets/ (one <group>.json per sheet).
+ * in IsoConf/asset-manager/ (one <group>.json per sheet).
  *
  *   GET    /asset-manager/api/state                  -> { imageDir, confDir, images, configs }
  *   GET    /asset-manager/api/image?path=            -> a PNG of the asset folder

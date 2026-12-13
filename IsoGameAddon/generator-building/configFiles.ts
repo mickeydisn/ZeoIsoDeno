@@ -1,5 +1,5 @@
 /**
- * Building config files: the JSON files of IsoConf/buildings/.
+ * Building config files: the JSON files of IsoConf/generator-building/.
  *
  *   GET  /generator-building/api/configs        -> ["default", ...]  (names, no .json)
  *   GET  /generator-building/api/configs/:name  -> the file

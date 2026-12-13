@@ -59,7 +59,7 @@ Deno.test("newAssetConfig: perso sheets get the Asset Manager's layout", async (
   const { dirs } = await listSources();
   if (!dirs.some((d) => d.dir === "perso")) return;
   const state = parseConfig(await newAssetConfig("perso"))!;
-  // IsoConf/assets: MyPerso2 is 8axes, perso-3-anim-city (PersoCity) is perso.
+  // IsoConf/asset-manager: MyPerso2 is 8axes, perso-3-anim-city (PersoCity) is perso.
   if (state.sheets["MyPerso2.png"]) assertEquals(layoutOf(state, "MyPerso2.png"), "8axes");
   if (state.sheets["perso-3-anim-city.png"]) assertEquals(layoutOf(state, "perso-3-anim-city.png"), "perso");
 });

@@ -1,5 +1,5 @@
 /**
- * City config files: the JSON files of IsoConf/cities/ (format: cityConf.ts).
+ * City config files: the JSON files of IsoConf/generator-city/ (format: cityConf.ts).
  *
  *   GET    /generator-city/api/state          -> { configs: { name: text }, buildingTypes: [{ id, name }] }
  *   PUT    /generator-city/api/configs/:name  -> check, then write the body in the stable format

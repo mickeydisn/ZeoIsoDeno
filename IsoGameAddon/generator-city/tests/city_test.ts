@@ -85,7 +85,7 @@ Deno.test("server: prepareConfig refuses anything checkCityConf would fix", () =
   assert("error" in res && res.error.includes("mainRoad.alphaStep"));
 });
 
-Deno.test("real IsoConf/cities/*.json files read without problems", async () => {
+Deno.test("real IsoConf/generator-city/*.json files read without problems", async () => {
   let n = 0;
   for await (const e of Deno.readDir(CONFIG_DIR)) {
     if (!e.isFile || !e.name.endsWith(".json")) continue;
@@ -95,7 +95,7 @@ Deno.test("real IsoConf/cities/*.json files read without problems", async () => 
     assertEquals(formatCityConf(conf), text, `${e.name} is not in the stable format`);
     n++;
   }
-  assert(n >= 1, "no config in IsoConf/cities/");
+  assert(n >= 1, "no config in IsoConf/generator-city/");
 });
 
 Deno.test("server: the game's building registry ids are found", async () => {

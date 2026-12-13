@@ -1,5 +1,5 @@
 /**
- * Composer config files: the JSON files of IsoConf/composer/.
+ * Composer config files: the JSON files of IsoConf/asset-composer/.
  *
  * Each file is a conf-composer.json (version 2) plus `folder`: the working
  * folder, relative to the repository root (e.g. "img/save/2026/base").
@@ -7,7 +7,7 @@
  *
  *   GET  /asset-composer/api/configs                  -> [{ name, folder, source, target, groups }, ...]
  *   GET  /asset-composer/api/sources                  -> the folders of img/asset-gen and their config
- *   POST /asset-composer/api/sources/:dir             -> create IsoConf/composer/<dir>.json for
+ *   POST /asset-composer/api/sources/:dir             -> create IsoConf/asset-composer/<dir>.json for
  *                                                 img/asset-gen/<dir> (409 if it exists)
  *   GET /asset-composer/api/configs/:name            -> the file
  *   PUT /asset-composer/api/configs/:name            -> save the body (JSON with a `folder`)
@@ -167,7 +167,7 @@ export async function listSources(): Promise<{ root: string; dirs: SourceDirSumm
   return { root, dirs: dirs.sort((a, b) => a.dir.localeCompare(b.dir)) };
 }
 
-/** Writes IsoConf/composer/<dir>.json for img/asset-gen/<dir>; false if it exists. */
+/** Writes IsoConf/asset-composer/<dir>.json for img/asset-gen/<dir>; false if it exists. */
 export async function createAssetConfig(dir: string): Promise<boolean> {
   if (await exists(pathOf(dir))) return false;
   const config = await newAssetConfig(dir);

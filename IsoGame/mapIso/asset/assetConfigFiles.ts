@@ -1,5 +1,5 @@
 /**
- * Server side (Deno) of the asset configs: the JSON files of IsoConf/assets/,
+ * Server side (Deno) of the asset configs: the JSON files of IsoConf/asset-manager/,
  * one per asset group (one PNG sheet of ASSET_DIRECTORY_PATH).
  *
  *   GET ASSET_CONFIG_URL -> every config, sorted by mgroup then group
@@ -19,7 +19,7 @@ import type { TypeAssetGroupConfig } from "./assetOptiConfig.ts";
 /** The repository root (absolute, no trailing slash). */
 export const REPO_ROOT = decodeURIComponent(new URL("../../../", import.meta.url).pathname)
   .replace(/\/$/, "");
-/** Absolute path of IsoConf/assets. */
+/** Absolute path of IsoConf/asset-manager. */
 export const ASSET_CONF_ABS = `${REPO_ROOT}/${ASSET_CONF_DIR}`;
 /** Absolute path of the asset PNG folder. */
 export const ASSET_IMG_ABS = `${REPO_ROOT}/${ASSET_DIRECTORY_PATH}`;

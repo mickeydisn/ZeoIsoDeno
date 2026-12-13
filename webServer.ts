@@ -80,7 +80,7 @@ app.use(async (ctx: Context, next) => {
   await next();
 });
 
-// Asset configs (IsoConf/assets), for the game's asset loader
+// Asset configs (IsoConf/asset-manager), for the game's asset loader
 app.use(assetConfigRouter.routes());
 app.use(assetConfigRouter.allowedMethods());
 

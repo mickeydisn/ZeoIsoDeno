@@ -45,7 +45,7 @@ export interface SheetMods {
   layers: Record<string, Layer[]>;
 }
 
-/** IsoConf/sheet-editor/<dir>.json: the modified sheets of img/asset-gen/<dir>. */
+/** IsoConf/asset-sheet-editor/<dir>.json: the modified sheets of img/asset-gen/<dir>. */
 export interface DirConfig {
   version: number;
   dir: string;

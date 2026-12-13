@@ -13,7 +13,7 @@ export const joinPath = (...parts: string[]): string => parts.filter(Boolean).jo
 export const folderOf = (parsed: unknown): string =>
   cleanRel((parsed as { folder?: unknown } | null)?.folder);
 
-/** A config of IsoConf/composer/, as the menu lists it. */
+/** A config of IsoConf/asset-composer/, as the menu lists it. */
 export interface ConfigSummary {
   name: string;
   /** Working folder, relative to the repository root. */

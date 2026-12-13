@@ -94,7 +94,7 @@ export class InspectorView {
       {
         class: "btn",
         href: appHref(`/asset-composer/#${encodeURIComponent(link.config)}/${encodeURIComponent(link.group)}`),
-        title: `Row Composer: group "${link.group}" of IsoConf/composer/${link.config}.json`,
+        title: `Row Composer: group "${link.group}" of IsoConf/asset-composer/${link.config}.json`,
       },
       `Row Composer: ${link.config} › ${link.group}`,
     ));

@@ -147,7 +147,7 @@ Deno.test("adjustColours: no-op at zero, light, hue shift, transparent untouched
   assertEquals(grey[0] === grey[1] && grey[1] === grey[2], true);
 });
 
-Deno.test("the real IsoConf/sheet-editor configs still validate, and sources skip _fixed files", async () => {
+Deno.test("the real IsoConf/asset-sheet-editor configs still validate, and sources skip _fixed files", async () => {
   try {
     for await (const e of Deno.readDir(CONF_ABS)) {
       if (!e.name.endsWith(".json")) continue;

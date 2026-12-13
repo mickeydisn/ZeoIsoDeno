@@ -9,7 +9,7 @@ Reference apps, best one to copy first:
 
 | App | Mount | Folder | Shows how to |
 | --- | --- | --- | --- |
-| Asset Manager | `/asset-manager/` | `IsoGameAddon/asset-manager/` | One JSON per group in `IsoConf/assets/`, a list / view / inspector layout, a pure model with tests (`lib/engine/asset/manager/`) |
+| Asset Manager | `/asset-manager/` | `IsoGameAddon/asset-manager/` | One JSON per group in `IsoConf/asset-manager/`, a list / view / inspector layout, a pure model with tests (`lib/engine/asset/manager/`) |
 | Row Composer | `/asset-composer/` | `IsoGameAddon/asset-composer/` | Server configs only, Save renders only the changed PNG, left-column tabs, an inspector that follows what the stage shows (`lib/engine/asset/composer/`) |
 | Building Config Editor | `/generator-building/` | `IsoGameAddon/generator-building/` | A long side menu of `.insp-sec` sections next to a board, a generator with golden tests (`lib/engine/generator/building/`) |
 | Sheet Editor | `/asset-sheet-editor/` | `IsoGameAddon/asset-sheet-editor/` | **The model for the side menus** (section 6). One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save renders only the changed PNG (`lib/engine/asset/sheet/`) |
@@ -326,20 +326,20 @@ you hide such elements with `hidden`, add `.thing[hidden] { display: none; }`.
 ```
 IsoConf/
   Constant.ts     app constants (paths, port, URLs, sheet geometry)
-  assets/         one JSON per asset group (one PNG sheet), read by the game, edited by asset-manager
-  buildings/      building generator configs (generator-building app)
-  composer/       Row Composer configs: one per folder of img/asset-gen (<dir>.json),
-                  plus any other working folder (e.g. 2026-base.json)
-  sheet-editor/   Sheet Editor configs: one per folder of img/asset-gen (<dir>.json)
-  cities/         City Config Editor: one CityPathParam per city style (<name>.json)
+  asset-manager/       one JSON per asset group (one PNG sheet), read by the game, edited by asset-manager
+  asset-composer/      Row Composer configs: one per folder of img/asset-gen (<dir>.json),
+                       plus any other working folder (e.g. 2026-base.json)
+  asset-sheet-editor/  Sheet Editor configs: one per folder of img/asset-gen (<dir>.json)
+  generator-building/  building generator configs (generator-building app)
+  generator-city/      City Config Editor: one CityPathParam per city style (<name>.json)
 ```
 
 The asset pipeline across the three tools:
 
 ```
-img/asset-gen/<dir>/<name>.png --Sheet Editor (IsoConf/sheet-editor/<dir>.json)--> img/asset-gen/<dir>/<name>_fixed.png
-img/asset-gen/<dir>/*.png  --Row Composer (IsoConf/composer/<dir>.json)-->  img/asset-opti/<dir>/<group>.png
-img/asset-opti/<dir>/*.png --Asset Manager (IsoConf/assets/<group>.json)-->  the game
+img/asset-gen/<dir>/<name>.png --Sheet Editor (IsoConf/asset-sheet-editor/<dir>.json)--> img/asset-gen/<dir>/<name>_fixed.png
+img/asset-gen/<dir>/*.png  --Row Composer (IsoConf/asset-composer/<dir>.json)-->  img/asset-opti/<dir>/<group>.png
+img/asset-opti/<dir>/*.png --Asset Manager (IsoConf/asset-manager/<group>.json)-->  the game
 ```
 
 Each composer group exports to one sheet with the same name. Each app links
@@ -358,7 +358,7 @@ the Asset Manager's Source section has a "Row Composer" link. Deep links:
   shifts and colours add, scales multiply, flips toggle, the closest mirror
   wins. Render order of a cell (`web/render.ts`): shift and scale around the
   centre, flip, colours, mirror; nothing leaves its cell.
-- **Config** `IsoConf/sheet-editor/<dir>.json`: `{ version, dir, sheets: { "<name>.png":
+- **Config** `IsoConf/asset-sheet-editor/<dir>.json`: `{ version, dir, sheets: { "<name>.png":
   { sheet, rows: { "<row>": … }, cells: { "<row>:<col>": … } } } }`, only the keys
   that differ from the defaults, one modifier per line (`formatConfig`).
   Every PNG of the folder has an entry, modified or not. Each load (`GET
@@ -407,7 +407,7 @@ the Asset Manager's Source section has a "Row Composer" link. Deep links:
 
 ### City Config Editor
 
-- **Config** `IsoConf/cities/<name>.json`: the game's `CityPathParam`
+- **Config** `IsoConf/generator-city/<name>.json`: the game's `CityPathParam`
   (`IsoGame/map/generator/city/pathConfig.ts`) plus `version` and
   `description`. `cityConf.ts` next to it holds the field spec
   (`CITY_SECTIONS`: label, kind, range, hint, `unused`), `checkCityConf` and
@@ -437,7 +437,7 @@ versions `SHEET_EDITOR_CONF_VERSION`, `CITY_CONF_VERSION`), `ASSET_DIRECTORY_PAT
 
 - It must stay **browser-safe**: no `Deno.*` and no imports. The game's web
   worker, the browser apps and the server all import it.
-- A new config folder gets a constant here (`MYAPP_CONF_DIR = \`${CONF_DIR}/my-app\``).
+- A new config folder gets a constant here (`MYAPP_CONF_DIR = \`${CONF_DIR}/my-app\``). The folder has the app's name.
   Use the constant on the server and in the app.
 - Paths are relative to the repository root, which is also the web root of
   `webServer.ts`.

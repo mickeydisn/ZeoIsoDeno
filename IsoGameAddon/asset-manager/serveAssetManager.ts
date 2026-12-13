@@ -3,7 +3,7 @@
  *
  * Static files + TS bundling (lib/server/webApp.ts), plus the API of
  * configFiles.ts: the PNG sheets of img/asset-opti and their configs in
- * IsoConf/assets/.
+ * IsoConf/asset-manager/.
  *
  * In webServer.ts:  app.use(assetManagerRouter.routes());
  * Alone:            deno run -A IsoGameAddon/asset-manager/serveAssetManager.ts  (port 8083)

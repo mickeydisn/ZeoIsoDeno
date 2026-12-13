@@ -3,7 +3,7 @@
  *
  * Static files + TS bundling (lib/server/webApp.ts), plus the API of
  * configFiles.ts: the source sheets of img/asset-gen, their modifiers in
- * IsoConf/sheet-editor/, and the <name>_fixed.png written from them.
+ * IsoConf/asset-sheet-editor/, and the <name>_fixed.png written from them.
  *
  * In webServer.ts:  app.use(sheetEditorRouter.routes());
  * Alone:            deno run -A IsoGameAddon/asset-sheet-editor/serveSheetEditor.ts  (port 8085)

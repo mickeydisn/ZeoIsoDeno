@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * Asset Manager: lists the PNG sheets of the asset folder, shows which ones
- * the configs (IsoConf/assets/<group>.json) use, and edits those configs:
+ * the configs (IsoConf/asset-manager/<group>.json) use, and edits those configs:
  * which rows are assets, their labels (or default names), the layout and
  * directions. Each config is saved on its own file.
  *

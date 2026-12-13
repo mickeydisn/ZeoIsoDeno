@@ -1,5 +1,5 @@
 /**
- * City generator config files: IsoConf/cities/<name>.json.
+ * City generator config files: IsoConf/generator-city/<name>.json.
  *
  * A file is a CityPathParam (pathConfig.ts) plus `version` and an optional
  * `description`. This module is pure and browser-safe: the City Config Editor

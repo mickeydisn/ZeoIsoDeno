@@ -1,6 +1,6 @@
 /**
  * Sheet Editor model: modifiers, how the sheet / row / cell levels combine,
- * the sheet grid, and the IsoConf/sheet-editor/<dir>.json format.
+ * the sheet grid, and the IsoConf/asset-sheet-editor/<dir>.json format.
  * Pure (no DOM): used by the browser, the server (configFiles.ts) and the tests.
  */
 import { ASSET_CELL_H, ASSET_CELL_W, SHEET_EDITOR_CONF_VERSION } from "../../../../../IsoConf/Constant.ts";

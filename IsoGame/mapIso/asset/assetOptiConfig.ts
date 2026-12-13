@@ -1,7 +1,7 @@
 /**
  * Asset sheet configuration: types, cell layout, and loading.
  *
- * The configs live in IsoConf/assets/<group>.json, one file per PNG sheet
+ * The configs live in IsoConf/asset-manager/<group>.json, one file per PNG sheet
  * (edited with IsoGameAddon/asset-manager). The server merges them at
  * ASSET_CONFIG_URL (assetConfigFiles.ts).
  *

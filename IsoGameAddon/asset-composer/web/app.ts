@@ -7,7 +7,7 @@
  * ComposerApp owns the state and the views (ui/*), and implements the
  * ComposerContext they call back into.
  *
- * The configs of IsoConf/composer/ are listed in the left menu; the asset
+ * The configs of IsoConf/asset-composer/ are listed in the left menu; the asset
  * configs read img/asset-gen/<dir> and export into img/asset-opti/<dir>.
  * Deep link: /asset-composer/#<config>/<group>.
  *
@@ -208,7 +208,7 @@ export class ComposerApp implements ComposerContext {
       await createSourceConfig(dir);
       await this.refreshMenu();
       await this.switchTo(dir, null);
-      this.status(`Created IsoConf/composer/${dir}.json: one group per sheet of ${ASSET_GEN_DIRECTORY_PATH}/${dir}.`);
+      this.status(`Created IsoConf/asset-composer/${dir}.json: one group per sheet of ${ASSET_GEN_DIRECTORY_PATH}/${dir}.`);
     })().catch((error) => this.status(`Could not create ${dir}.json: ${errorText(error)}`, "error"));
   }
 
@@ -311,7 +311,7 @@ export class ComposerApp implements ComposerContext {
     this.groups.render();
   }
 
-  /** #<config>/<group> while a config of IsoConf/composer/ is open. */
+  /** #<config>/<group> while a config of IsoConf/asset-composer/ is open. */
   private syncHash(): void {
     const server = this.workspace.server;
     if (this.workspace.mode === "none") return;
@@ -456,7 +456,7 @@ export class ComposerApp implements ComposerContext {
     const remembered = await this.workspace.remembered();
     const config = remembered && names.includes(remembered) ? remembered : names[0];
     if (config) return await this.switchTo(config, null);
-    this.status(`No config in IsoConf/composer/. Create one from a folder of ${ASSET_GEN_DIRECTORY_PATH} in the menu.`);
+    this.status(`No config in IsoConf/asset-composer/. Create one from a folder of ${ASSET_GEN_DIRECTORY_PATH} in the menu.`);
   }
 
   /** Reads the open config, its sheets and the menu again (asks first to drop unsaved changes). */
@@ -528,7 +528,7 @@ export class ComposerApp implements ComposerContext {
   }
 
   /**
-   * Opens each config of IsoConf/composer/ in turn, saves it and renders
+   * Opens each config of IsoConf/asset-composer/ in turn, saves it and renders
    * all its PNG again; then opens the config that was open.
    */
   private async forceAll(): Promise<void> {

@@ -1,5 +1,5 @@
 /**
- * "Add from preset" card: import layers of any file of IsoConf/buildings/ into
+ * "Add from preset" card: import layers of any file of IsoConf/generator-building/ into
  * the current config (see config/compose.ts). Pick the file, tick its layers,
  * give a prefix (needed only when a name is taken), choose where its X links
  * attach, then Import. Undo restores the config as it was before the import.

@@ -2,7 +2,7 @@
  * Serve the Row Composer: /asset-composer/* -> IsoGameAddon/asset-composer/web/*.
  *
  * Static files + TS bundling, plus the config API (configFiles.ts): the
- * configs live in IsoConf/composer/, each naming its working folder. The
+ * configs live in IsoConf/asset-composer/, each naming its working folder. The
  * browser saves a config and writes its PNG through this API only.
  *
  * In webServer.ts:  app.use(composerRouter.routes());

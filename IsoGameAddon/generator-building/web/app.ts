@@ -52,7 +52,7 @@ export class EditorApp implements EditorContext {
     this.replay.bind(this);
     this.checks.bind(this);
     this.rerender();
-    // Then default.json from IsoConf/buildings/ replaces the built-in config.
+    // Then default.json from IsoConf/generator-building/ replaces the built-in config.
     void this.files.start(this);
   }
 
