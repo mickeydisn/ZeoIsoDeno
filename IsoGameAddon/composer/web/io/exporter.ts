@@ -1,7 +1,10 @@
 /// <reference lib="dom" />
-/** Export: one PNG per group (rows stacked, 768 x 224 each), NOT_USED skipped. */
+/**
+ * Export: one PNG per group, NOT_USED skipped. Rows are stacked, each the
+ * size of its layout (768x224, 1536x224 or 768x448).
+ */
 import { safeFileName } from "../../../core/web/fsAccess.ts";
-import { NOT_USED, ROW_H, ROW_W } from "../constants.ts";
+import { NOT_USED } from "../constants.ts";
 import { cellsOf, sheetOf } from "../model/config.ts";
 import type { RowPainter } from "../render/rowPainter.ts";
 import type { ComposerState, RowSlice } from "../types.ts";
@@ -29,6 +32,26 @@ export function exportJobs(state: ComposerState, library: SheetLibrary): ExportJ
   return jobs;
 }
 
+/**
+ * What each PNG is made of (file name -> rows, cell and sheet params): a PNG
+ * whose signature changed must be rendered again.
+ */
+export function exportSignatures(jobs: ExportJob[], state: ComposerState): Map<string, string> {
+  return new Map(jobs.map((job) => {
+    const files = [...new Set(job.rows.map((r) => r.file))].sort();
+    return [job.filename, JSON.stringify({
+      rows: job.rows.map((r) => [r.file, r.index, cellsOf(state, r.file, r.index)]),
+      sheets: files.map((f) => [f, sheetOf(state, f)]),
+    })];
+  }));
+}
+
+/** The jobs whose PNG differs from `saved` (signatures of the last save). */
+export function changedJobs(jobs: ExportJob[], state: ComposerState, saved: Map<string, string>): ExportJob[] {
+  const now = exportSignatures(jobs, state);
+  return jobs.filter((job) => saved.get(job.filename) !== now.get(job.filename));
+}
+
 /** The group image as PNG, without guides. */
 export async function renderGroupPng(
   rows: RowSlice[],
@@ -37,18 +60,21 @@ export async function renderGroupPng(
   painter: RowPainter,
 ): Promise<Blob> {
   const canvas = document.createElement("canvas");
-  canvas.width = ROW_W;
-  canvas.height = ROW_H * rows.length;
+  canvas.width = Math.max(...rows.map((r) => r.width));
+  canvas.height = rows.reduce((sum, r) => sum + r.height, 0);
   const ctx = canvas.getContext("2d")!;
   ctx.imageSmoothingEnabled = false;
-  rows.forEach((row, i) => {
+  let y = 0;
+  for (const row of rows) {
     painter.draw(ctx, {
       sheet: library.sheets.get(row.file),
       index: row.index,
+      layout: row.layout,
       sheetParams: sheetOf(state, row.file),
       cells: cellsOf(state, row.file, row.index),
-    }, 0, i * ROW_H);
-  });
+    }, 0, y);
+    y += row.height;
+  }
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("Could not encode PNG");
   return blob;

@@ -1,5 +1,5 @@
 /**
- * Building config files: the JSON files of IsoGameAddon/configuration/buildings/.
+ * Building config files: the JSON files of IsoConf/buildings/.
  *
  *   GET  /building/api/configs        -> ["default", ...]  (names, no .json)
  *   GET  /building/api/configs/:name  -> the file
@@ -12,8 +12,9 @@
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../core/server/webApp.ts";
+import { BUILDING_CONF_DIR } from "../../IsoConf/Constant.ts";
 
-export const CONFIG_DIR = pathFrom(import.meta.url, "../configuration/buildings");
+export const CONFIG_DIR = pathFrom(import.meta.url, `../../${BUILDING_CONF_DIR}`);
 /** Loaded when the editor starts; cannot be deleted. */
 export const TEMPLATE_NAME = "default";
 

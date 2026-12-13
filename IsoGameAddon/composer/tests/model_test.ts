@@ -115,3 +115,10 @@ Deno.test("moveRow inserts at a position and ignores no-op moves", () => {
   assertEquals(refs(s, NOT_USED), ["a.png#2", "a.png#0", "a.png#1"]);
   assertEquals(moveRow(s, "a.png", 9, NOT_USED), false, "unknown row");
 });
+
+Deno.test("folder: kept for server configs, left out when empty", () => {
+  const s = parseConfig({ version: 2, folder: "img\\save/../2026/base/", input_path: "in" })!;
+  assertEquals(s.folder, "img/save/2026/base");
+  assertEquals(serialize(s).folder, "img/save/2026/base");
+  assertEquals("folder" in serialize(createState()), false);
+});

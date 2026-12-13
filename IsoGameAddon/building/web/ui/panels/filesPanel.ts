@@ -1,5 +1,5 @@
 /**
- * "Config files" card, first of the side menu: the JSON files of configuration/buildings/
+ * "Config files" card, first of the side menu: the JSON files of IsoConf/buildings/
  * (served by configFiles.ts), one row each with Open and Delete (asks to
  * confirm in place). Save writes into the open file; New saves the current
  * config into a new file. default.json is opened at start and cannot be deleted.

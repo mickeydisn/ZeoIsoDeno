@@ -1,0 +1,6166 @@
+{
+  "version": 2,
+  "folder": "img",
+  "input_path": "asset-gen/structure",
+  "output_path": "asset-opti/structure",
+  "image_scale": 1.1,
+  "active_group": "Town2",
+  "show_tiles": true,
+  "show_tiles_up": true,
+  "tiles_up_distance": 87,
+  "sheets": {
+    "AstroBase-raw.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "AstroBase.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "AstroBase2.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "AstroBase3.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "AstroBase4.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "AstroBase5.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "fences.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Town1.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Town2.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Wall.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    }
+  },
+  "groups": [
+    {
+      "name": "_NOT_USED_",
+      "rows": []
+    },
+    {
+      "name": "_ERROR_",
+      "rows": [
+        {
+          "file": "Town2.png",
+          "index": 46,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 37,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 45,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase5.png",
+          "index": 8,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase.png",
+          "index": 14,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase-raw.png",
+          "index": 14,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AstroBase-raw",
+      "rows": [
+        {
+          "file": "AstroBase-raw.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase-raw.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase-raw.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase-raw.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase-raw.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase-raw.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase-raw.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase-raw.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase-raw.png",
+          "index": 8,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase-raw.png",
+          "index": 9,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase-raw.png",
+          "index": 10,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase-raw.png",
+          "index": 11,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase-raw.png",
+          "index": 12,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase-raw.png",
+          "index": 13,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AstroBase",
+      "rows": [
+        {
+          "file": "AstroBase.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase.png",
+          "index": 8,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase.png",
+          "index": 9,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase.png",
+          "index": 10,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase.png",
+          "index": 11,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase.png",
+          "index": 12,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase.png",
+          "index": 13,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AstroBase2",
+      "rows": [
+        {
+          "file": "AstroBase2.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase2.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase2.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase2.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase2.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase2.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase2.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase2.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AstroBase3",
+      "rows": [
+        {
+          "file": "AstroBase3.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase3.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase3.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase3.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase3.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase3.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase3.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase3.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AstroBase4",
+      "rows": [
+        {
+          "file": "AstroBase4.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase4.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase4.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase4.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase4.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase4.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase4.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase4.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "AstroBase5",
+      "rows": [
+        {
+          "file": "AstroBase5.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase5.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase5.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase5.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase5.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase5.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase5.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "AstroBase5.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fences",
+      "rows": [
+        {
+          "file": "fences.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 8,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 9,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 10,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 11,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 12,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 13,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 14,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 15,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 16,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 17,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 18,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 19,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 20,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 21,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 22,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 23,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 24,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 25,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 26,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 27,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 28,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 29,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 30,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 31,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 32,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 33,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 34,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 35,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 36,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "fences.png",
+          "index": 37,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Town1",
+      "rows": [
+        {
+          "file": "Town1.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 8,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 9,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 10,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 11,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 12,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 13,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 14,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 15,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 16,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 17,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 18,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 19,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 20,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 21,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 22,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 23,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 24,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 25,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 26,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 27,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 28,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 29,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 30,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 31,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 32,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 33,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 34,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 35,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 36,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 37,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 38,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 39,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 40,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 41,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 42,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 43,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town1.png",
+          "index": 44,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Town2",
+      "rows": [
+        {
+          "file": "Town2.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 8,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 9,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 10,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 11,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 12,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 13,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 14,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 15,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 16,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 17,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 18,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 19,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 20,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 21,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 22,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 23,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 24,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 25,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 26,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 27,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 28,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 29,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 30,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 31,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 32,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 33,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 34,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 35,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 36,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 37,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 38,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 39,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 40,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 41,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 42,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 43,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 44,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Town2.png",
+          "index": 45,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wall",
+      "rows": [
+        {
+          "file": "Wall.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 8,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 9,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 10,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 11,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 12,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 13,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 14,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 15,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 16,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 17,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 18,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 19,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 20,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 21,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 22,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 23,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 24,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 25,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 26,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 27,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 28,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 29,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 30,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 31,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 32,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 33,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 34,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 35,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall.png",
+          "index": 36,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

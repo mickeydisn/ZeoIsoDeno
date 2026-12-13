@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "group": "ItemPilar",
+  "mgroup": "4xItems",
+  "src": "items/ItemPilar.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"statue_column"},
+    {"row":1,"label":"statue_ring"},
+    {"row":2,"label":"statue_obelisk"},
+    {"row":3,"label":"pillarSquare"},
+    {"row":4,"label":"statue_head"},
+    {"row":5,"label":"pillarObelisk"},
+    {"row":6,"label":"statue_block"},
+    {"row":7,"label":"pillarLarge"},
+    {"row":8,"label":"borderPillar"},
+    {"row":9,"label":"pillarSmall"},
+    {"row":10,"label":"statue_columnDamaged"},
+    {"row":11,"label":"columnLarge"}
+  ]
+}

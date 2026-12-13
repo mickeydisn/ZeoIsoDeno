@@ -1,0 +1,4692 @@
+{
+  "version": 2,
+  "folder": "img",
+  "input_path": "asset-gen/banana3",
+  "output_path": "asset-opti/banana3",
+  "image_scale": 0.5,
+  "active_group": "Wall",
+  "show_tiles": true,
+  "show_tiles_up": true,
+  "tiles_up_distance": 78,
+  "sheets": {
+    "Gemini_Generated_Image_3be5cl3be5cl3be5.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_8rq0w98rq0w98rq0.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_67y1y767y1y767y1.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_324cc5324cc5324c.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_a5dh36a5dh36a5dh.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_avc9u3avc9u3avc9.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_b5jyiub5jyiub5jy.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_c9i8czc9i8czc9i8.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_exrkfkexrkfkexrk.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_gxbi3cgxbi3cgxbi.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_ho5aajho5aajho5a.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_isii7jisii7jisii.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_jd16wajd16wajd16.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_kocraekocraekocr.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_l4ye92l4ye92l4ye.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_q6nftdq6nftdq6nf.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_q8z5t9q8z5t9q8z5.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_r1quc6r1quc6r1qu.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_rxhqpcrxhqpcrxhq.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_s2ogxss2ogxss2og.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_t2ln5mt2ln5mt2ln.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_t3n02t3n02t3n02t.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_tsgaoftsgaoftsga.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_u0sa1au0sa1au0sa.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_w0axjw0axjw0axjw.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_y4c9e6y4c9e6y4c9.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated_Image_z2gutjz2gutjz2gu.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "Gemini_Generated-Composed.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    }
+  },
+  "groups": [
+    {
+      "name": "_NOT_USED_",
+      "rows": []
+    },
+    {
+      "name": "_ERROR_",
+      "rows": [
+        {
+          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_8rq0w98rq0w98rq0.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_8rq0w98rq0w98rq0.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_a5dh36a5dh36a5dh.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_a5dh36a5dh36a5dh.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_a5dh36a5dh36a5dh.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_a5dh36a5dh36a5dh.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_avc9u3avc9u3avc9.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_avc9u3avc9u3avc9.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_t2ln5mt2ln5mt2ln.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_a5dh36a5dh36a5dh.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_y4c9e6y4c9e6y4c9.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_gxbi3cgxbi3cgxbi.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_jd16wajd16wajd16.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_8rq0w98rq0w98rq0.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_l4ye92l4ye92l4ye.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_l4ye92l4ye92l4ye.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_l4ye92l4ye92l4ye.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_l4ye92l4ye92l4ye.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "_Dup",
+      "rows": [
+        {
+          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_avc9u3avc9u3avc9.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_y4c9e6y4c9e6y4c9.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_y4c9e6y4c9e6y4c9.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_s2ogxss2ogxss2og.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "index": 8,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_a5dh36a5dh36a5dh.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_kocraekocraekocr.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_rxhqpcrxhqpcrxhq.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "_Fixable",
+      "rows": [
+        {
+          "file": "Gemini_Generated_Image_r1quc6r1quc6r1qu.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fences",
+      "rows": [
+        {
+          "file": "Gemini_Generated_Image_67y1y767y1y767y1.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_67y1y767y1y767y1.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_67y1y767y1y767y1.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_67y1y767y1y767y1.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_67y1y767y1y767y1.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_67y1y767y1y767y1.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_b5jyiub5jyiub5jy.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_b5jyiub5jyiub5jy.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_b5jyiub5jyiub5jy.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_b5jyiub5jyiub5jy.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_b5jyiub5jyiub5jy.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_b5jyiub5jyiub5jy.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_ho5aajho5aajho5a.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_ho5aajho5aajho5a.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_ho5aajho5aajho5a.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_ho5aajho5aajho5a.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_ho5aajho5aajho5a.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_ho5aajho5aajho5a.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_isii7jisii7jisii.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_isii7jisii7jisii.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_isii7jisii7jisii.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_isii7jisii7jisii.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_isii7jisii7jisii.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_isii7jisii7jisii.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_t3n02t3n02t3n02t.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_t3n02t3n02t3n02t.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_t3n02t3n02t3n02t.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_t3n02t3n02t3n02t.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_t3n02t3n02t3n02t.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_t3n02t3n02t3n02t.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Other",
+      "rows": [
+        {
+          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "index": 8,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_kocraekocraekocr.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_t2ln5mt2ln5mt2ln.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_avc9u3avc9u3avc9.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TunnelPath",
+      "rows": [
+        {
+          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": -1,
+              "offset_y": 3,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_avc9u3avc9u3avc9.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_q8z5t9q8z5t9q8z5.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_kocraekocraekocr.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_s2ogxss2ogxss2og.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_kocraekocraekocr.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_s2ogxss2ogxss2og.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_s2ogxss2ogxss2og.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_t2ln5mt2ln5mt2ln.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_kocraekocraekocr.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_y4c9e6y4c9e6y4c9.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_y4c9e6y4c9e6y4c9.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "index": 9,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_q8z5t9q8z5t9q8z5.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_q8z5t9q8z5t9q8z5.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_q8z5t9q8z5t9q8z5.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_q8z5t9q8z5t9q8z5.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_q8z5t9q8z5t9q8z5.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_y4c9e6y4c9e6y4c9.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TunnelDoor",
+      "rows": [
+        {
+          "file": "Gemini_Generated_Image_avc9u3avc9u3avc9.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_kocraekocraekocr.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_t2ln5mt2ln5mt2ln.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TunnelCorner",
+      "rows": [
+        {
+          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_8rq0w98rq0w98rq0.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_8rq0w98rq0w98rq0.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_8rq0w98rq0w98rq0.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TunnelTJoin",
+      "rows": [
+        {
+          "file": "Gemini_Generated_Image_gxbi3cgxbi3cgxbi.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_gxbi3cgxbi3cgxbi.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_jd16wajd16wajd16.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_gxbi3cgxbi3cgxbi.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_jd16wajd16wajd16.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_jd16wajd16wajd16.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_gxbi3cgxbi3cgxbi.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_jd16wajd16wajd16.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_jd16wajd16wajd16.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_gxbi3cgxbi3cgxbi.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TunnelXJoin",
+      "rows": [
+        {
+          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wall",
+      "rows": [
+        {
+          "file": "Gemini_Generated_Image_z2gutjz2gutjz2gu.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_z2gutjz2gutjz2gu.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_q6nftdq6nftdq6nf.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_z2gutjz2gutjz2gu.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_z2gutjz2gutjz2gu.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_q6nftdq6nftdq6nf.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_q6nftdq6nftdq6nf.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_q6nftdq6nftdq6nf.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_q6nftdq6nftdq6nf.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_z2gutjz2gutjz2gu.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_q6nftdq6nftdq6nf.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_z2gutjz2gutjz2gu.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "WallDoor",
+      "rows": [
+        {
+          "file": "Gemini_Generated_Image_324cc5324cc5324c.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_324cc5324cc5324c.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_324cc5324cc5324c.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_324cc5324cc5324c.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_324cc5324cc5324c.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_324cc5324cc5324c.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "WallCorner",
+      "rows": [
+        {
+          "file": "Gemini_Generated_Image_l4ye92l4ye92l4ye.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_l4ye92l4ye92l4ye.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_r1quc6r1quc6r1qu.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_r1quc6r1quc6r1qu.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_r1quc6r1quc6r1qu.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_r1quc6r1quc6r1qu.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_r1quc6r1quc6r1qu.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "WallCube",
+      "rows": [
+        {
+          "file": "Gemini_Generated_Image_tsgaoftsgaoftsga.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_tsgaoftsgaoftsga.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_tsgaoftsgaoftsga.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_tsgaoftsgaoftsga.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_tsgaoftsgaoftsga.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_tsgaoftsgaoftsga.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "index": 9,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RoofSlop",
+      "rows": [
+        {
+          "file": "Gemini_Generated_Image_exrkfkexrkfkexrk.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_w0axjw0axjw0axjw.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_w0axjw0axjw0axjw.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_exrkfkexrkfkexrk.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_exrkfkexrkfkexrk.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_exrkfkexrkfkexrk.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_w0axjw0axjw0axjw.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_w0axjw0axjw0axjw.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_exrkfkexrkfkexrk.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_exrkfkexrkfkexrk.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_w0axjw0axjw0axjw.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_w0axjw0axjw0axjw.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RoofCorner",
+      "rows": [
+        {
+          "file": "Gemini_Generated_Image_u0sa1au0sa1au0sa.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_u0sa1au0sa1au0sa.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_rxhqpcrxhqpcrxhq.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_rxhqpcrxhqpcrxhq.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_rxhqpcrxhqpcrxhq.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_u0sa1au0sa1au0sa.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_u0sa1au0sa1au0sa.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_u0sa1au0sa1au0sa.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_rxhqpcrxhqpcrxhq.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_rxhqpcrxhqpcrxhq.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_u0sa1au0sa1au0sa.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "RoofInnerCorner",
+      "rows": [
+        {
+          "file": "Gemini_Generated-Composed.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated-Composed.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated-Composed.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated-Composed.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

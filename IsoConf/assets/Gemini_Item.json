@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "group": "Gemini_Item",
+  "mgroup": "2xItems",
+  "src": "items-single/gemini-items.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"Gemini_Item_01"},
+    {"row":1,"label":"Gemini_Item_02"},
+    {"row":2,"label":"Gemini_Item_03"},
+    {"row":3,"label":"Gemini_Item_04"},
+    {"row":4,"label":"Gemini_Item_05"},
+    {"row":5,"label":"Gemini_Item_06"},
+    {"row":6,"label":"Gemini_Item_07"},
+    {"row":7,"label":"Gemini_Item_08"},
+    {"row":8,"label":"Gemini_Item_09"},
+    {"row":9,"label":"Gemini_Item_10"},
+    {"row":10,"label":"Gemini_Item_11"},
+    {"row":11,"label":"Gemini_Item_12"},
+    {"row":12,"label":"Gemini_Item_13"},
+    {"row":13,"label":"Gemini_Item_14"},
+    {"row":14,"label":"Gemini_Item_15"}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "group": "RoofCorner",
+  "mgroup": "banana3",
+  "src": "banana3/RoofCorner.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"RoofCorner_000"},
+    {"row":1,"label":"RoofCorner_001"},
+    {"row":2,"label":"RoofCorner_002"},
+    {"row":3,"label":"RoofCorner_003"},
+    {"row":4,"label":"RoofCorner_004"},
+    {"row":5,"label":"RoofCorner_005"},
+    {"row":6,"label":"RoofCorner_006"},
+    {"row":7,"label":"RoofCorner_007"},
+    {"row":8,"label":"RoofCorner_008"},
+    {"row":9,"label":"RoofCorner_009"},
+    {"row":10,"label":"RoofCorner_010"}
+  ]
+}

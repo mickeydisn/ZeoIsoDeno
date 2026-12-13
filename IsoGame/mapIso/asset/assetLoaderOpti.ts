@@ -3,11 +3,14 @@ type CanvasType = OffscreenCanvas; // | import("jsr:@gfx/canvas@0.5.6").Canvas;
 // type ImageType = ImageBitmap; // | import("jsr:@gfx/canvas@0.5.6").Image;
 
 import {
-  assetOptiConfig,
-  assetPersoConfig,
+  assetCellSize,
+  assetImageCells,
+  assetSrcPath,
+  fetchAssetConfig,
   TypeAssetGroupConfig,
   TypeAssetImageConfig,
 } from "./assetOptiConfig.ts";
+import { ASSET_CELL_H, ASSET_CELL_W } from "../../../IsoConf/Constant.ts";
 import { canvasFilterStrToValue, colorVariation } from "./assetUtils.ts";
 
 export type TypeAsset = {
@@ -15,6 +18,10 @@ export type TypeAsset = {
   label: string;
   cimage: OffscreenCanvas;
 };
+
+/** Absolute origin, so URLs resolve the same in the web worker. */
+const originUrl = (): string =>
+  typeof self !== "undefined" && self.location ? self.location.origin : "";
 
 export class AssetLoaderOpti {
   assetList: TypeAssetGroupConfig[];
@@ -25,15 +32,15 @@ export class AssetLoaderOpti {
     this.assetList = [];
   }
 
-  // Static method to create an instance and handle async loading
+  /**
+   * Creates a loader and loads its sheets: `assetList`, or every config of
+   * IsoConf/assets (fetched from the server).
+   */
   static async create(
     assetList?: TypeAssetGroupConfig[],
   ): Promise<AssetLoaderOpti> {
     const loader = new AssetLoaderOpti();
-    await loader.loadAssetFiles(
-      assetList ? assetList : [...assetOptiConfig, ...assetPersoConfig],
-    ); // Load the assets after instantiation
-
+    await loader.loadAssetFiles(assetList ?? await fetchAssetConfig(originUrl()));
     return loader;
   }
 
@@ -50,18 +57,13 @@ export class AssetLoaderOpti {
       return createImageBitmap(await response.blob()); // No <img>, direct GPU data
     }
 
-    // Use absolute path from origin to ensure correct resolution in web worker context
-    const baseUrl = typeof self !== "undefined" && self.location
-      ? self.location.origin
-      : "";
+    const baseUrl = originUrl();
 
     const promises = this.assetList.map(
       async (assetInfo: TypeAssetGroupConfig): Promise<void> => {
         this.countLoad++;
         try {
-          // Remove leading "./" from src and build absolute path
-          const cleanSrc = assetInfo.src.replace(/^\.\//, "");
-          const url = `${baseUrl}/${cleanSrc}`;
+          const url = `${baseUrl}/${assetSrcPath(assetInfo.src)}`;
           console.log(`Loading asset: ${url}`);
           const image: ImageBitmap = await loadImage(url);
           this.loadAssetImage(assetInfo, image);
@@ -74,184 +76,30 @@ export class AssetLoaderOpti {
     await Promise.all(promises);
   }
 
-  // Function to create a canvas and draw an image on it
-  private createCanvasContext(image: ImageBitmap) {
-    const canvas = new OffscreenCanvas(image.width, image.height); // Create a canvas with the same dimensions as the image
-    const ctx = canvas.getContext("2d"); // Get the 2d drawing context
-    if (ctx == null) return;
-    const drawableImage = image as unknown as CanvasImageSource;
-
-    // Draw the image on the canvas
-    ctx.drawImage(drawableImage, 0, 0); // Draw the image at position (0, 0)
-
-    return ctx; // Return the context
-  }
-
+  /** Cuts every image of the group into its cells: `<label>_<DIR>`. */
   private loadAssetImage(
     assetInfo: TypeAssetGroupConfig,
     sourceImg: ImageBitmap,
   ): void {
-    const imgType = assetInfo.imgType || "default";
+    const { w, h } = assetCellSize(assetInfo);
 
-    if (imgType === "perso") {
-      this.loadAssetImagePerso(assetInfo, sourceImg);
-    } else {
-      this.loadAssetImageImage(assetInfo, sourceImg);
-    }
-  }
+    const cutImage = (col: number, row: number) => {
+      const destCanvas = new OffscreenCanvas(ASSET_CELL_W, ASSET_CELL_H);
+      const ctx = destCanvas.getContext("2d", { willReadFrequently: true });
+      if (ctx == null) return destCanvas;
+      ctx.drawImage(sourceImg, w * col, h * row, w, h, 0, 0, w, h);
+      return destCanvas;
+    };
 
-  private loadAssetImageImage(
-    assetInfo: TypeAssetGroupConfig,
-    sourceImg: ImageBitmap,
-  ): void {
-    // "imgHeight": 224,
-    // "imgWidth": 192,
-    const imgWidth = assetInfo.imgWidth | 256 - 64;
-    const imgHeight = assetInfo.imgHeight | 256 - 32;
-    const scall = assetInfo.scall ? .7 : 1;
-    const imgType = assetInfo.imgType || "default";
-
-    assetInfo.images.map((info: TypeAssetImageConfig, idx: number) => {
-      const __cutImage = (wId: number, hId: number) => {
-        const destCanvas = new OffscreenCanvas(192, 224);
-        const ctx = destCanvas.getContext("2d", { willReadFrequently: true });
-        if (ctx == null) return destCanvas;
-
-        // Draw the cut portion of the source image onto the destination canvas
-        ctx.drawImage(
-          sourceImg,
-          imgWidth * wId, //  + Math.floor(imgWidth * ((1 - scall) / 2)),
-          imgHeight * hId, // + Math.floor(imgHeight * (1 - scall)),
-          Math.floor(imgWidth), // * scall),
-          imgHeight,
-          0,
-          0, //  + (assetInfo.scall ? 32 : 0),
-          imgWidth,
-          imgHeight, // Math.floor(imgHeight / scall),
-        );
-        // dest.ctx.drawImage(cutImg,0, 0, dest.width, dest.height);
-        return destCanvas;
-      };
-
-      this.assetTree[info.label + "_NE"] = {
-        "group": assetInfo.group,
-        "label": info.label + "_NE",
-        "cimage": __cutImage(0, idx),
-      };
-      this.assetTree[info.label + "_NW"] = {
-        "group": assetInfo.group,
-        "label": info.label + "_NW",
-        "cimage": __cutImage(1, idx),
-      };
-      this.assetTree[info.label + "_SW"] = {
-        "group": assetInfo.group,
-        "label": info.label + "_SW",
-        "cimage": __cutImage(2, idx),
-      };
-      this.assetTree[info.label + "_SE"] = {
-        "group": assetInfo.group,
-        "label": info.label + "_SE",
-        "cimage": __cutImage(3, idx),
-      };
-
-      if (info["8axes"]) {
-        this.assetTree[info.label + "_N"] = {
+    assetInfo.images.forEach((info: TypeAssetImageConfig, idx: number) => {
+      for (const cell of assetImageCells(assetInfo.imgType, info, idx)) {
+        const label = `${info.label}_${cell.dir}`;
+        this.assetTree[label] = {
           "group": assetInfo.group,
-          "label": info.label + "_N",
-          "cimage": __cutImage(4, idx),
-        };
-        this.assetTree[info.label + "_W"] = {
-          "group": assetInfo.group,
-          "label": info.label + "_W",
-          "cimage": __cutImage(5, idx),
-        };
-        this.assetTree[info.label + "_S"] = {
-          "group": assetInfo.group,
-          "label": info.label + "_S",
-          "cimage": __cutImage(6, idx),
-        };
-        this.assetTree[info.label + "_E"] = {
-          "group": assetInfo.group,
-          "label": info.label + "_E",
-          "cimage": __cutImage(7, idx),
+          "label": label,
+          "cimage": cutImage(cell.col, cell.row),
         };
       }
-    });
-  }
-
-  private loadAssetImagePerso(
-    assetInfo: TypeAssetGroupConfig,
-    sourceImg: ImageBitmap,
-  ): void {
-    // "imgHeight": 224,
-    // "imgWidth": 192,
-    const imgWidth = assetInfo.imgWidth | 256 - 64;
-    const imgHeight = assetInfo.imgHeight | 256 - 32;
-    const scall = assetInfo.scall ? .7 : 1;
-
-    assetInfo.images.map((info: TypeAssetImageConfig, idx: number) => {
-      const __cutImage = (wId: number, hId: number) => {
-        const destCanvas = new OffscreenCanvas(192, 224);
-        const ctx = destCanvas.getContext("2d", { willReadFrequently: true });
-        if (ctx == null) return destCanvas;
-
-        // Draw the cut portion of the source image onto the destination canvas
-        ctx.drawImage(
-          sourceImg,
-          imgWidth * wId, //  + Math.floor(imgWidth * ((1 - scall) / 2)),
-          imgHeight * hId, // + Math.floor(imgHeight * (1 - scall)),
-          Math.floor(imgWidth), // * scall),
-          imgHeight,
-          0,
-          0, //  + (assetInfo.scall ? 32 : 0),
-          imgWidth,
-          imgHeight, // Math.floor(imgHeight / scall),
-        );
-        // dest.ctx.drawImage(cutImg,0, 0, dest.width, dest.height);
-        return destCanvas;
-      };
-
-      this.assetTree[info.label + "_N"] = {
-        "group": assetInfo.group,
-        "label": info.label + "_N",
-        "cimage": __cutImage(0, idx * 2),
-      };
-      this.assetTree[info.label + "_S"] = {
-        "group": assetInfo.group,
-        "label": info.label + "_S",
-        "cimage": __cutImage(1, idx * 2),
-      };
-      this.assetTree[info.label + "_E"] = {
-        "group": assetInfo.group,
-        "label": info.label + "_E",
-        "cimage": __cutImage(2, idx * 2),
-      };
-      this.assetTree[info.label + "_W"] = {
-        "group": assetInfo.group,
-        "label": info.label + "_W",
-        "cimage": __cutImage(3, idx * 2),
-      };
-
-      this.assetTree[info.label + "_NW"] = {
-        "group": assetInfo.group,
-        "label": info.label + "_NW",
-        "cimage": __cutImage(0, idx * 2 + 1),
-      };
-      this.assetTree[info.label + "_SW"] = {
-        "group": assetInfo.group,
-        "label": info.label + "_SW",
-        "cimage": __cutImage(1, idx * 2 + 1),
-      };
-      this.assetTree[info.label + "_SE"] = {
-        "group": assetInfo.group,
-        "label": info.label + "_SE",
-        "cimage": __cutImage(2, idx * 2 + 1),
-      };
-      this.assetTree[info.label + "_NE"] = {
-        "group": assetInfo.group,
-        "label": info.label + "_NE",
-        "cimage": __cutImage(3, idx * 2 + 1),
-      };
     });
   }
 

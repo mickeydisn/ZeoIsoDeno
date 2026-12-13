@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "group": "WallDoor",
+  "mgroup": "banana3",
+  "src": "banana3/WallDoor.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"WallDoor_000"},
+    {"row":1,"label":"WallDoor_001"},
+    {"row":2,"label":"WallDoor_002"},
+    {"row":3,"label":"WallDoor_003"},
+    {"row":4,"label":"WallDoor_004"},
+    {"row":5,"label":"WallDoor_005"}
+  ]
+}

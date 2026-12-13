@@ -1,18 +1,22 @@
 /**
  * Serve the Row Composer: /composer/* -> IsoGameAddon/composer/web/*.
  *
- * The composer has no server API: it reads and writes the working folder in
- * the browser (File System Access), so this is static files + TS bundling.
+ * Static files + TS bundling, plus the config API (configFiles.ts): the
+ * configs live in IsoConf/composer/, each naming its working folder. The
+ * browser saves a config and writes its PNG through this API only.
  *
  * In webServer.ts:  app.use(composerRouter.routes());
  * Alone:            deno run -A IsoGameAddon/composer/serveComposer.ts  (port 8082)
  */
 import { Router } from "https://deno.land/x/oak/mod.ts";
 import { mountWebApp, pathFrom, serveStandalone } from "../core/server/webApp.ts";
+import { addConfigRoutes } from "./configFiles.ts";
 
 export const COMPOSER_MOUNT = "/composer";
 
-export const composerRouter = mountWebApp(new Router(), {
+export const composerRouter = new Router();
+addConfigRoutes(composerRouter);
+mountWebApp(composerRouter, {
   mount: COMPOSER_MOUNT,
   webDir: pathFrom(import.meta.url, "./web"),
 });

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "group": "RoofSlop",
+  "mgroup": "banana3",
+  "src": "banana3/RoofSlop.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"RoofSlop_000"},
+    {"row":1,"label":"RoofSlop_001"},
+    {"row":2,"label":"RoofSlop_002"},
+    {"row":3,"label":"RoofSlop_003"},
+    {"row":4,"label":"RoofSlop_004"},
+    {"row":5,"label":"RoofSlop_005"},
+    {"row":6,"label":"RoofSlop_006"},
+    {"row":7,"label":"RoofSlop_007"},
+    {"row":8,"label":"RoofSlop_008"},
+    {"row":9,"label":"RoofSlop_009"},
+    {"row":10,"label":"RoofSlop_010"},
+    {"row":11,"label":"RoofSlop_011"}
+  ]
+}

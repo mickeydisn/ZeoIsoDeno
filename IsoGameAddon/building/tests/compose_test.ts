@@ -19,7 +19,7 @@ import {
 import { generateLayout } from "../web/generator/generator.ts";
 import type { BuildingConfig } from "../web/types.ts";
 
-const CONF = new URL("../../configuration/buildings/", import.meta.url);
+const CONF = new URL("../../../IsoConf/buildings/", import.meta.url);
 const file = (name: string): BuildingConfig =>
   normalizeConfig(JSON.parse(Deno.readTextFileSync(new URL(`${name}.json`, CONF))));
 const builtIn = (): BuildingConfig => normalizeConfig(createDefaultConfig());

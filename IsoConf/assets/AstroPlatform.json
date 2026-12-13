@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "group": "AstroPlatform",
+  "mgroup": "4xItems",
+  "src": "items/AstroPlatform.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"platform_center"},
+    {"row":1,"label":"platform_small"},
+    {"row":2,"label":"structure_closed"},
+    {"row":3,"label":"platform_corner"},
+    {"row":4,"label":"platform_cornerOpen"},
+    {"row":5,"label":"platform_side"},
+    {"row":6,"label":"platform_high"},
+    {"row":7,"label":"platform_low"},
+    {"row":8,"label":"platform_cornerRound"},
+    {"row":9,"label":"structure"},
+    {"row":10,"label":"platform_smallDiagonal"},
+    {"row":11,"label":"platform_end"},
+    {"row":12,"label":"structure_diagonal"},
+    {"row":13,"label":"supports_high"},
+    {"row":14,"label":"platform_straight"},
+    {"row":15,"label":"structure_detailed"},
+    {"row":16,"label":"supports_low"},
+    {"row":17,"label":"platform_cornerDot"},
+    {"row":18,"label":"platform_centerA"}
+  ]
+}

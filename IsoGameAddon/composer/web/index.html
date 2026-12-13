@@ -11,91 +11,114 @@
 </head>
 <body>
 <!--
-  Header (folder, paths, view zoom) over three columns:
-  groups (ui/groupList.ts) | stage (ui/stage.ts) | adjust (ui/inspector.ts).
+  Header (guides, view zoom, Save) over three columns:
+  configs and groups (ui/groupList.ts) | stage (ui/stage.ts) |
+  group, row and cell (ui/inspector.ts).
 -->
 <div id="composer" class="shell">
   <header class="top">
     <div class="top-row">
       <div class="brand">
         <h1>Row Composer</h1>
-        <p>224px rows, four 192px cells. Sheet scale first, then nudge each cell.</p>
+        <p>One asset per row, cut by the sheet layout. Fix the sheets in the Sheet Editor, then nudge each cell.</p>
+      </div>
+      <div class="actions" id="guides" title="Guides are drawn on the stage only, never exported">
+        <label class="check"><input type="checkbox" id="showTiles" checked> Tile iso</label>
+        <label class="check"><input type="checkbox" id="showTilesUp" checked> Tile up</label>
+        <label class="field inline">Up
+          <input id="tilesUpDistance" type="number" min="0" max="300" step="1" value="78">
+        </label>
       </div>
       <div class="actions">
-        <button type="button" class="primary" id="btnOpenFolder">
-          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h6l2 2h10v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7z"/></svg>
-          Open folder
-        </button>
-        <button type="button" id="btnReadFolder">Read folder</button>
-        <input id="folderInput" type="file" accept=".png,.json,image/png,application/json" webkitdirectory multiple hidden>
-        <span class="folder-name" id="folderName">No folder</span>
-      </div>
-      <div class="actions">
-        <button type="button" id="btnSave">Save conf-composer.json</button>
-        <button type="button" class="primary" id="btnExport">Export groups</button>
+        <label class="field inline">View
+          <input id="imageScale" type="number" min="0.05" max="8" step="0.05" value="1" inputmode="decimal">
+        </label>
+        <button type="button" class="primary" id="btnSave" disabled
+          title="Saves the config and renders again the PNG whose rows changed (Ctrl+S)">Save</button>
+        <button type="button" id="btnForce" disabled
+          title="Saves the config and renders again every PNG of it, changed or not">Force</button>
+        <button type="button" id="btnForceAll" disabled
+          title="Opens each config of IsoConf/composer/ in turn, saves it and renders again all its PNG">Force all</button>
       </div>
     </div>
     <div class="top-row">
-      <label class="field">Input path
-        <input id="inputPath" type="text" placeholder="subfolder, or empty" autocomplete="off" spellcheck="false">
-      </label>
-      <label class="field">Output path
-        <input id="outputPath" type="text" value="export" autocomplete="off" spellcheck="false">
-      </label>
-      <label class="field">View
-        <input id="imageScale" type="number" min="0.05" max="8" step="0.05" value="1" inputmode="decimal">
-      </label>
-      <div class="status" id="status" role="status" aria-live="polite">Choose a working folder to begin.</div>
+      <div class="status" id="status" role="status" aria-live="polite">Loading the configs…</div>
     </div>
   </header>
 
   <div class="workspace">
     <aside class="sidebar">
-      <div class="panel-h"><h2>Groups</h2><p class="hint" id="modeHint"></p></div>
-      <form id="addForm">
+      <div class="list-tools">
+        <input id="groupSearch" type="search" placeholder="Search config, group" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="groupList" aria-label="Configs and groups"></div>
+      <form id="addForm" title="Adds a group to the open config">
         <input id="newGroup" type="text" maxlength="80" placeholder="New group name" autocomplete="off">
         <button type="submit">Add</button>
       </form>
-      <div id="groupList"></div>
+      <div id="sourceList" hidden></div>
     </aside>
 
     <section class="main" id="main">
       <div class="stage-h">
         <h2 id="stageTitle">_NOT_USED_</h2>
-        <p class="hint">Drop a group here to show it. Click a cell to move it. Drag the grip to move the row.</p>
+        <p class="hint">Drop a group here to show it. Click the grip to select a row, a cell to select and move it. Drag the grip onto a group to move the row.</p>
       </div>
       <div id="stage"></div>
     </section>
 
     <aside class="inspector" id="inspector">
-      <div class="panel-h"><h2>Adjust</h2><p class="hint" id="selLabel">No cell</p></div>
-      <div class="inspector-body">
-        <p class="hint" id="selEmpty">Click a cell. Arrows move it. Shift and up or down scales it. Shift and left or right selects the next cell.</p>
-        <div id="selPanel" class="inspector-body flush" hidden>
-          <p class="sec">Sheet</p>
-          <p class="hint" id="sheetFile"></p>
-          <div class="field-row">
-            <label class="field">Scale <input id="sheetScale" type="number" min="0.1" max="5" step="0.01" value="1"></label>
-            <label class="field">X <input id="sheetX" type="number" min="-500" max="500" step="1" value="0"></label>
-            <label class="field">Y <input id="sheetY" type="number" min="-500" max="500" step="1" value="0"></label>
+      <details class="insp-sec disclose" id="groupSec" open>
+        <summary><h2>Group</h2><span class="hint" id="groupRows"></span></summary>
+        <div class="inspector-body">
+          <label class="field">Name
+            <input id="groupName" type="text" maxlength="80" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">Layout
+            <select id="groupLayoutSel" title="How the sheets are cut: one asset per row, as in the Asset Manager"></select>
+          </label>
+          <p class="hint" id="groupLayout"></p>
+          <button type="button" id="btnAssetLayout" hidden>Use the Asset Manager layout</button>
+          <div class="inspector-body flush">
+            <p class="hint mono" id="groupTarget"></p>
+            <div class="btn-row">
+              <a class="btn" id="groupLink" href="#" hidden title="Open the exported sheet in the Asset Manager">Asset Manager</a>
+              <button type="button" class="danger" id="btnDeleteGroup">Delete group</button>
+            </div>
           </div>
-          <button type="button" class="danger" id="btnResetSheet">Reset sheet</button>
-          <p class="sec">Cell</p>
-          <div class="field-row">
-            <label class="field">X <input id="cellX" type="number" min="-400" max="400" step="1" value="0"></label>
-            <label class="field">Y <input id="cellY" type="number" min="-400" max="400" step="1" value="0"></label>
-            <label class="field">Scale <input id="cellScale" type="number" min="0.1" max="3" step="0.01" value="1"></label>
-          </div>
-          <button type="button" class="danger" id="btnResetCell">Reset cell</button>
         </div>
-        <p class="sec">Guides</p>
-        <label class="check"><input type="checkbox" id="showTiles" checked> Tile iso</label>
-        <label class="check"><input type="checkbox" id="showTilesUp" checked> Tile up</label>
-        <label class="field">Up distance
-          <input id="tilesUpDistance" type="number" min="0" max="300" step="1" value="78">
-        </label>
-        <p class="hint">Sheet scale and shift apply to every row of that file, then each cell can move and scale on its own. Guides are not exported.</p>
-      </div>
+      </details>
+      <details class="insp-sec disclose" id="rowSec">
+        <summary><h2>Row</h2><span class="hint" id="rowLabel">No row</span></summary>
+        <div class="inspector-body">
+          <p class="hint" id="rowEmpty">Click the grip of a row (or one of its cells) to select it.</p>
+          <div id="rowPanel" class="inspector-body flush" hidden>
+            <dl class="info" id="rowInfo"></dl>
+            <label class="field">Group
+              <select id="rowGroup" title="Move the row to another group"></select>
+            </label>
+            <div class="btn-row">
+              <a class="btn" id="rowLink" href="#" title="Open the source sheet of this row in the Sheet Editor">Sheet Editor</a>
+            </div>
+          </div>
+        </div>
+      </details>
+      <details class="insp-sec disclose" id="cellSec">
+        <summary><h2>Cell</h2><span class="hint" id="selLabel">No cell</span></summary>
+        <div class="inspector-body">
+          <p class="hint" id="selEmpty">Click a cell. Arrows move it. Shift and up or down scales it. Shift and left or right selects the next cell.</p>
+          <div id="selPanel" class="inspector-body flush" hidden>
+            <p class="hint" id="sheetFile"></p>
+            <div class="field-row">
+              <label class="field">X <input id="cellX" type="number" min="-400" max="400" step="1" value="0"></label>
+              <label class="field">Y <input id="cellY" type="number" min="-400" max="400" step="1" value="0"></label>
+              <label class="field">Scale <input id="cellScale" type="number" min="0.1" max="3" step="0.01" value="1"></label>
+            </div>
+            <button type="button" class="danger" id="btnResetCell">Reset cell</button>
+          </div>
+          <p class="hint">Each cell moves and scales on its own. Fix the whole sheet in the Sheet Editor (Row section).</p>
+        </div>
+      </details>
     </aside>
   </div>
 </div>

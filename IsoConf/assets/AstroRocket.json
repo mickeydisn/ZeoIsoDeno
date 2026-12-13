@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "group": "AstroRocket",
+  "mgroup": "4xItems",
+  "src": "items/AstroRocket.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"rocket_fuelB"},
+    {"row":1,"label":"rocket_sidesA"},
+    {"row":2,"label":"rocket_finsA"},
+    {"row":3,"label":"rocket_baseB"},
+    {"row":4,"label":"rocket_topA"},
+    {"row":5,"label":"rocket_sidesB"},
+    {"row":6,"label":"rocket_fuelA"},
+    {"row":7,"label":"rocket_topB"},
+    {"row":8,"label":"rocket_finsB"},
+    {"row":9,"label":"rocket_baseA"}
+  ]
+}

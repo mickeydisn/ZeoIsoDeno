@@ -1,0 +1,75 @@
+/**
+ * App constants shared by the game (IsoGame), the tools (IsoGameAddon) and
+ * the server. Browser-safe: no Deno API here, the game worker imports it.
+ *
+ * Paths are relative to the repository root (= the web root of webServer.ts).
+ */
+
+// ---------- server ----------
+
+export const SERVER_PORT = 8081;
+
+// ---------- folders ----------
+
+/** Configuration root. */
+export const CONF_DIR = "IsoConf";
+/** Asset sheet configs: one JSON file per asset group (one PNG sheet). */
+export const ASSET_CONF_DIR = `${CONF_DIR}/assets`;
+/** Building generator configs. */
+export const BUILDING_CONF_DIR = `${CONF_DIR}/buildings`;
+/** Row Composer configs. */
+export const COMPOSER_CONF_DIR = `${CONF_DIR}/composer`;
+/** Sheet Editor configs: one <dir>.json per folder of ASSET_GEN_DIRECTORY_PATH. */
+export const SHEET_EDITOR_CONF_DIR = `${CONF_DIR}/sheet-editor`;
+/** Version written in every IsoConf/sheet-editor/*.json file. */
+export const SHEET_EDITOR_CONF_VERSION = 1;
+/**
+ * City generator configs (City Config Editor): one JSON per city style, the
+ * CityPathParam of IsoGame/map/generator/city/pathConfig.ts plus a version.
+ */
+export const CITY_CONF_DIR = `${CONF_DIR}/cities`;
+/** Version written in every IsoConf/cities/*.json file. */
+export const CITY_CONF_VERSION = 1;
+
+/** Asset PNG sheets. A config's `src` is relative to this folder. */
+export const ASSET_DIRECTORY_PATH = "img/asset-opti";
+/**
+ * Source sheets of the Row Composer. Each folder <dir> of it has a config
+ * IsoConf/composer/<dir>.json that cuts its rows into groups and exports one
+ * PNG per group into ASSET_DIRECTORY_PATH/<dir>/.
+ */
+export const ASSET_GEN_DIRECTORY_PATH = "img/asset-gen";
+/**
+ * The Sheet Editor writes <name>_fixed.png next to each <name>.png of
+ * ASSET_GEN_DIRECTORY_PATH it modifies. The Row Composer then reads the fixed
+ * file in place of the original, under the original name.
+ */
+export const ASSET_FIXED_SUFFIX = "_fixed";
+
+// ---------- asset configs ----------
+
+/** Version written in every IsoConf/assets/*.json file. */
+export const ASSET_CONF_VERSION = 1;
+/** GET: every asset group config, merged (used by the game's asset loader). */
+export const ASSET_CONFIG_URL = "/api/asset-config";
+/** A config file name (and asset group name): letters, digits, _ and -. */
+export const ASSET_CONF_NAME = /^[A-Za-z0-9_-]{1,64}$/;
+
+// ---------- asset sheet geometry ----------
+
+/** One cell of a sheet: one view of an asset. */
+export const ASSET_CELL_W = 192;
+export const ASSET_CELL_H = 224;
+
+/**
+ * Directions of the cells, by sheet layout (`imgType`):
+ *  - default: one row per asset, columns NE NW SW SE, then N W S E when
+ *    the image has `"8axes": true`;
+ *  - perso: two rows per asset (first row, then the next one).
+ */
+export const ASSET_DIRS_4 = ["NE", "NW", "SW", "SE"] as const;
+export const ASSET_DIRS_8_EXTRA = ["N", "W", "S", "E"] as const;
+export const ASSET_DIRS_PERSO = [
+  ["N", "S", "E", "W"],
+  ["NW", "SW", "SE", "NE"],
+] as const;

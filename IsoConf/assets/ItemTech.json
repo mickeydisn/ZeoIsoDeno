@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "group": "ItemTech",
+  "mgroup": "4xItems",
+  "src": "items/ItemTech.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"barrels_rail"},
+    {"row":1,"label":"satelliteDish_large"},
+    {"row":2,"label":"barrels"},
+    {"row":3,"label":"machine_barrel"},
+    {"row":4,"label":"gate_simple"},
+    {"row":5,"label":"satelliteDish"},
+    {"row":6,"label":"machine_generator"},
+    {"row":7,"label":"gate_complex"},
+    {"row":8,"label":"machine_wirelessCable"},
+    {"row":9,"label":"machine_generatorLarge"},
+    {"row":10,"label":"satelliteDish_detailed"},
+    {"row":11,"label":"machine_wireless"},
+    {"row":12,"label":"machine_barrelLarge"}
+  ]
+}

@@ -40,3 +40,16 @@ Deno.test("path helpers", () => {
   assertEquals(filesIn(files, "", png).map((e) => e.name), ["x.png"]);
   assertEquals(filesIn(files, "sub", png).map((e) => e.name), ["y.png"]);
 });
+
+Deno.test("fixedSheet: names and the sheets the Row Composer reads", async () => {
+  const { fixedName, isFixedName, originalName, sourceSheets } = await import("../web/fixedSheet.ts");
+  assertEquals(fixedName("a.png"), "a_fixed.png");
+  assertEquals(isFixedName("a_fixed.PNG"), true);
+  assertEquals(isFixedName("a.png"), false);
+  assertEquals(originalName("a_fixed.png"), "a.png");
+  assertEquals(sourceSheets(["b.png", "a_fixed.png", "a.png", "c_fixed.png"]), [
+    { name: "a.png", file: "a_fixed.png", fixed: true },
+    { name: "b.png", file: "b.png", fixed: false },
+    { name: "c.png", file: "c_fixed.png", fixed: true },
+  ]);
+});

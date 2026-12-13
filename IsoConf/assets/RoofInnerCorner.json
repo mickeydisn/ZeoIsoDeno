@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "group": "RoofInnerCorner",
+  "mgroup": "banana3",
+  "src": "banana3/RoofInnerCorner.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"RoofInnerCorner_000"},
+    {"row":1,"label":"RoofInnerCorner_001"},
+    {"row":2,"label":"RoofInnerCorner_002"},
+    {"row":3,"label":"RoofInnerCorner_003"}
+  ]
+}

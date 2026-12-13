@@ -1,12 +1,13 @@
 /// <reference lib="dom" />
 /**
  * Drag and drop (HTML5 DnD):
- *  - a row (its grip) onto a group in the list: moves it there;
- *  - a row onto the stage: reorders it in the shown group;
- *  - a group name onto another group: reorders the groups;
- *  - a group name onto the stage: shows it.
+ *  - a row (its grip) onto a group of the open config in the menu: moves it there;
+ *  - a row onto the stage: reorders it in the shown group (not when the
+ *    stage shows a file);
+ *  - a group of the open config onto another one: reorders the groups;
+ *  - a group onto the stage: shows it.
  */
-import { moveRow, reorderGroup, showGroup } from "../model/groups.ts";
+import { moveRow, reorderGroup } from "../model/groups.ts";
 import { rowKey } from "../model/config.ts";
 import type { ComposerContext } from "./context.ts";
 import type { StageView } from "./stage.ts";
@@ -49,20 +50,22 @@ export function bindDragDrop(ctx: ComposerContext, stage: StageView): void {
   });
 
   // ---- group list ----
+  // Only the groups of the open config ([data-live]) take drops.
+  const liveItem = (event: Event) => (event.target as Element).closest<HTMLElement>(".menu-item[data-live]");
   els.groupList.addEventListener("dragover", (event) => {
-    const group = (event.target as Element).closest(".group");
+    const group = liveItem(event);
     if (!group || !payload) return;
     event.preventDefault();
     els.groupList.querySelectorAll(".is-drop").forEach((n) => n.classList.remove("is-drop"));
     group.classList.add("is-drop");
   });
   els.groupList.addEventListener("drop", (event) => {
-    const group = (event.target as Element).closest<HTMLElement>(".group");
+    const group = liveItem(event);
     const p = read(event);
     if (!group || !p) return;
     event.preventDefault();
     event.stopPropagation();
-    const target = group.dataset.name!;
+    const target = group.dataset.group!;
     if (p.kind === "row" && p.from !== target) {
       ctx.edit(() => moveRow(state, p.file, p.index, target));
     } else if (p.kind === "group") {
@@ -88,7 +91,7 @@ export function bindDragDrop(ctx: ComposerContext, stage: StageView): void {
     if (!p) return;
     event.preventDefault();
     els.main.classList.remove("is-drop");
-    if (p.kind === "group") ctx.edit(() => showGroup(state, p.name), { resetScroll: true });
+    if (p.kind === "group") ctx.openGroup("", p.name);
     else {
       const at = stage.indexAt(event.clientY, rowKey(p.file, p.index));
       ctx.edit(() => moveRow(state, p.file, p.index, state.activeGroup, at));

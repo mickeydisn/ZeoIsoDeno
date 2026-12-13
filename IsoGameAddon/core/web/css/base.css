@@ -50,6 +50,7 @@ input[type="color"] {
 /* Every button is a .btn; the class stays for links styled as buttons. */
 button, .btn {
   display: inline-flex;
+  text-decoration: none;
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -122,9 +123,127 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
+/* App menu (core/web/appNav.ts): a button before the title, the list of apps
+   floats under it. */
+.brand.with-nav { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.brand.with-nav > .app-nav { grid-row: 1 / span 2; align-self: center; }
+.app-nav { position: relative; }
+.app-nav-btn { width: var(--control-h); padding: 0; }
+.app-nav-btn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.app-nav-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 300px;
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+}
+.app-nav-menu[hidden] { display: none; }
+.app-nav-sec {
+  padding: 8px 10px 2px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.app-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid transparent;
+  color: var(--text);
+  text-decoration: none;
+}
+.app-link:hover, .app-link:focus-visible { background: var(--hover); outline: none; }
+.app-link.is-current { border-left-color: var(--accent); background: var(--surface-2); }
+.app-link-name { font-weight: 600; }
+.app-link.is-current .app-link-name { color: var(--accent); }
+.app-link-hint { grid-column: 1; color: var(--muted); font-size: 12px; }
+.app-link-path { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--muted); font-size: 11px; }
+
 /* ---------- 4. panels ---------- */
 .panel-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 12px 12px 0; }
 .panel-h h2 { margin: 0; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+/* ---------------------------------------------------------------------
+   Side menu: folders of items, as in the Asset Manager sheet list and the
+   Row Composer group menu.
+     <div class="list-tools"><input type="search"> ...</div>
+     <details class="folder disclose [is-current]">
+       <summary>name <span class="dirty-dot"></span> <span class="count">3</span></summary>
+       <div class="folder-items">
+         <button class="menu-item [is-active]"><span class="name">..</span><span class="badge used">12</span></button>
+   --------------------------------------------------------------------- */
+.list-tools { display: flex; gap: 8px; padding: 10px 12px; }
+.list-tools input { flex: 1; min-width: 0; }
+
+.folder > summary { padding: 6px 2px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+.folder > summary .count { margin-left: auto; }
+.folder.is-current > summary { color: var(--accent); }
+.folder-items { display: flex; flex-direction: column; gap: 2px; padding: 2px 0 6px 14px; }
+.folder-items > .hint { margin: 0; }
+.folder-items > button:not(.menu-item) { align-self: flex-start; }
+
+.menu-item {
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 8px;
+  border-color: transparent;
+  background: transparent;
+  font-weight: 500;
+  text-align: left;
+}
+.menu-item:hover:not(:disabled) { border-color: var(--line); background: var(--hover); }
+.menu-item.is-active { border-color: var(--accent); background: var(--surface-2); }
+.menu-item.is-drop { box-shadow: inset 0 0 0 2px var(--accent); }
+.menu-item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* Count or status badge: <span class="badge used">12/20</span> */
+.badge {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  border-radius: 999px;
+  padding: 1px 7px;
+  border: 1px solid currentColor;
+}
+.badge.used { color: var(--ok); }
+.badge.partial { color: var(--accent); }
+/* .badge.empty: beats the .empty message style further down. */
+.badge.empty, .badge.unused { color: var(--muted); padding: 1px 7px; max-width: none; }
+.dirty-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+
+/* Tabs over a column: <div class="tabs" role="tablist"><button role="tab" aria-selected="true">..</button></div>
+   The panels are shown/hidden with [hidden]. */
+.tabs { display: flex; gap: 2px; padding: 8px 12px 0; border-bottom: 1px solid var(--line); }
+.tabs > button {
+  flex: 1;
+  min-height: 34px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.tabs > button:hover { color: var(--text); background: var(--hover); }
+.tabs > button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+
 /* Small uppercase section title inside a panel. */
 .sec { margin: 6px 0 0; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 

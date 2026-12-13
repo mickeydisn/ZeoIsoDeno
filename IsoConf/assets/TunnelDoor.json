@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "group": "TunnelDoor",
+  "mgroup": "banana3",
+  "src": "banana3/TunnelDoor.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"TunnelDoor_000"},
+    {"row":1,"label":"TunnelDoor_001"},
+    {"row":2,"label":"TunnelDoor_002"},
+    {"row":3,"label":"TunnelDoor_003"}
+  ]
+}

@@ -1,13 +1,15 @@
 /// <reference lib="dom" />
 /**
- * Center: the rows of the shown group as canvases. Click a cell to select
- * it, drag it to move it; "Move to…" sends the row to another group.
+ * Center: the rows (assets) of the shown group, as canvases, each the size of
+ * its layout, centered in its box with only a grip: click the grip to select
+ * the row (Row section), drag it onto a group to move the row. Click a cell to
+ * select it (and its row), drag it to shift it.
  */
 import { h } from "../../../core/web/dom.ts";
 import { gripIcon } from "../../../core/web/icons.ts";
-import { CELL_H, CELL_W, COLS, NOT_USED, ROW_H, ROW_W } from "../constants.ts";
+import { CELL_H, CELL_W, NOT_USED } from "../constants.ts";
 import { cellsOf, normalizeCell, rowKey, sheetOf } from "../model/config.ts";
-import { moveRow } from "../model/groups.ts";
+import { layoutGeometry, layoutOf } from "../model/layout.ts";
 import type { RowSlice } from "../types.ts";
 import type { ComposerContext } from "./context.ts";
 
@@ -23,8 +25,8 @@ interface CellDrag {
   moved: boolean;
 }
 
-const EMPTY_TEXT = "Open a folder of PNGs. Each sheet is cut into 224px rows, and each row into four 192px " +
-  "cells. Click a cell to scale or shift the sheet, then nudge that cell. The iso tile and the raised " +
+const EMPTY_TEXT = "Pick a group in the menu. Each sheet is cut into rows by its layout (one asset per row: " +
+  "4 or 8 cells of 192×224, perso on two bands). Click a cell to select its row (Row section: open its sheet in the Sheet Editor) and nudge that cell. The iso tile and the raised " +
   `tile are guides only. ${NOT_USED} is not exported.`;
 
 export class StageView {
@@ -48,6 +50,7 @@ export class StageView {
     const { state, library, els } = this.ctx;
     const scroll = resetScroll ? 0 : this.stage.scrollTop;
     const active = state.groups.find((g) => g.name === state.activeGroup) ?? state.groups[0];
+    const node = (row: RowSlice | undefined) => row ? [this.rowNode(row, active.name)] : [];
     els.stageTitle.textContent = active.name;
 
     if (!library.size && !this.ctx.hasSource()) {
@@ -58,18 +61,14 @@ export class StageView {
         : "This group is empty. Drop rows on it in the list.";
       this.stage.replaceChildren(h("p", { class: "empty" }, text));
     } else {
-      this.stage.replaceChildren(
-        ...active.rows.flatMap((ref) => {
-          const row = library.row(ref.file, ref.index);
-          return row ? [this.rowNode(row)] : [];
-        }),
-      );
+      this.stage.replaceChildren(...active.rows.flatMap((ref) => node(library.row(ref.file, ref.index))));
     }
+    this.markSelected();
     this.stage.scrollTop = scroll;
   }
 
-  private rowNode(row: RowSlice): HTMLElement {
-    const { state } = this.ctx;
+  /** One row: its grip (select, drag onto a group) and its canvas, centered. */
+  private rowNode(row: RowSlice, group: string): HTMLElement {
     const key = rowKey(row.file, row.index);
     const label = `${row.file} row ${row.index}`;
 
@@ -77,39 +76,31 @@ export class StageView {
       type: "button",
       class: "grip",
       draggable: true,
-      title: "Drag onto a group",
-      dataset: { drag: JSON.stringify({ kind: "row", file: row.file, index: row.index, from: state.activeGroup }) },
-      attrs: { "aria-label": "Drag " + label },
+      title: `${label}. Click to select the row, drag onto a group to move it.`,
+      dataset: { drag: JSON.stringify({ kind: "row", file: row.file, index: row.index, from: group }) },
+      attrs: { "aria-label": "Select or drag " + label },
     }, gripIcon());
 
+    const geometry = layoutGeometry(row.layout);
     const canvas = h("canvas", {
-      width: ROW_W,
-      height: ROW_H,
+      width: row.width,
+      height: row.height,
       dataset: { key, file: row.file, index: String(row.index) },
-      style: { "--pxw": ROW_W + "px", "--pxh": ROW_H + "px" },
-      attrs: { "aria-label": label + ", four cells" },
+      style: { "--pxw": row.width + "px", "--pxh": row.height + "px" },
+      attrs: { "aria-label": `${label}, ${geometry.cells.length} cells` },
     });
     this.paint(canvas);
 
-    const srcH = Math.min(ROW_H, row.sheetH - row.index * ROW_H);
-    const dims = `sheet ${row.sheetW}×${row.sheetH}  ·  row ${row.index}  ·  4×${CELL_W}×${CELL_H}` +
-      (srcH < ROW_H ? `  ·  source ${srcH}px` : "");
+    return h("article", { class: "row", dataset: { key } }, grip, h("div", { class: "shot checker" }, canvas));
+  }
 
-    const move = h(
-      "select",
-      { class: "move", dataset: { move: JSON.stringify([row.file, row.index]) }, attrs: { "aria-label": "Move " + label } },
-      h("option", { value: "" }, "Move to…"),
-      ...state.groups
-        .filter((g) => g.name !== state.activeGroup)
-        .map((g) => h("option", { value: g.name }, g.name)),
-    );
-
-    return h(
-      "article",
-      { class: "row", dataset: { key } },
-      h("div", { class: "row-bar" }, grip, h("div", { class: "meta" }, h("div", { class: "file" }, row.file), h("div", { class: "dims" }, dims)), move),
-      h("div", { class: "shot checker" }, canvas),
-    );
+  /** Outlines the selected row. */
+  private markSelected(): void {
+    const row = this.ctx.selectedRow;
+    const key = row ? rowKey(row.file, row.index) : "";
+    for (const node of this.stage.querySelectorAll<HTMLElement>(".row")) {
+      node.classList.toggle("is-selected", node.dataset.key === key);
+    }
   }
 
   /** Draws one stage canvas with its guides. */
@@ -124,6 +115,7 @@ export class StageView {
     painter.draw(ctx, {
       sheet: library.sheets.get(file),
       index,
+      layout: layoutOf(state, file),
       sheetParams: sheetOf(state, file),
       cells: cellsOf(state, file, index),
     }, 0, 0, {
@@ -169,26 +161,47 @@ export class StageView {
     const rows = this.canvases();
     let rowI = rows.findIndex((c) => c.dataset.file === sel.file && Number(c.dataset.index) === sel.index);
     if (rowI < 0) rowI = 0;
+    const count = (canvas?: HTMLCanvasElement) =>
+      canvas ? layoutGeometry(layoutOf(this.ctx.state, canvas.dataset.file!)).cells.length : 0;
     let col = sel.col + dir;
-    if (col < 0) [rowI, col] = [rowI - 1, COLS - 1];
-    if (col >= COLS) [rowI, col] = [rowI + 1, 0];
+    if (col < 0) [rowI, col] = [rowI - 1, count(rows[rowI - 1]) - 1];
+    if (col >= count(rows[rowI])) [rowI, col] = [rowI + 1, 0];
     const canvas = rows[rowI];
     if (!canvas) return;
     this.select(canvas.dataset.file!, Number(canvas.dataset.index), col);
     canvas.closest(".row")?.scrollIntoView({ block: "nearest" });
   }
 
+  /** Selects cell `col` of a row, and the row. */
   select(file: string, index: number, col: number): void {
     this.ctx.selection = { file, index, col };
+    this.ctx.selectedRow = { file, index };
+    this.selectionChanged();
+  }
+
+  /** Selects a row only (no cell). */
+  selectRow(file: string, index: number): void {
+    this.ctx.selection = null;
+    this.ctx.selectedRow = { file, index };
+    this.selectionChanged();
+  }
+
+  private selectionChanged(): void {
     this.onSelect();
+    this.markSelected();
     this.repaint();
   }
 
+  /** The cell (index in the layout) under the pointer. */
   private colAt(event: PointerEvent, canvas: HTMLCanvasElement): number {
     const rect = canvas.getBoundingClientRect();
-    if (rect.width <= 0) return 0;
+    if (rect.width <= 0 || rect.height <= 0) return 0;
+    const { cols, bands, cells } = layoutGeometry(layoutOf(this.ctx.state, canvas.dataset.file!));
     const x = ((event.clientX - rect.left) / rect.width) * canvas.width;
-    return Math.max(0, Math.min(COLS - 1, Math.floor(x / CELL_W)));
+    const y = ((event.clientY - rect.top) / rect.height) * canvas.height;
+    const col = Math.max(0, Math.min(cols - 1, Math.floor(x / CELL_W)));
+    const band = Math.max(0, Math.min(bands - 1, Math.floor(y / CELL_H)));
+    return Math.max(0, cells.findIndex((c) => c.col === col && c.band === band));
   }
 
   private bind(): void {
@@ -235,11 +248,11 @@ export class StageView {
     stage.addEventListener("pointerup", end);
     stage.addEventListener("pointercancel", end);
 
-    stage.addEventListener("change", (event) => {
-      const select = (event.target as Element).closest<HTMLSelectElement>("[data-move]");
-      if (!select?.value) return;
-      const [file, index] = JSON.parse(select.dataset.move!) as [string, number];
-      ctx.edit(() => moveRow(ctx.state, file, Number(index), select.value));
+    stage.addEventListener("click", (event) => {
+      const grip = (event.target as Element).closest?.<HTMLElement>(".grip[data-drag]");
+      if (!grip) return;
+      const { file, index } = JSON.parse(grip.dataset.drag!) as { file: string; index: number };
+      this.selectRow(file, Number(index));
     });
   }
 }

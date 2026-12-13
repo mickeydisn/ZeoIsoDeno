@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "group": "ItemPilar_2",
+  "mgroup": "banana3-items",
+  "src": "banana3-items/ItemPilar.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"ItemPilar_2_000"},
+    {"row":1,"label":"ItemPilar_2_001"},
+    {"row":2,"label":"ItemPilar_2_002"},
+    {"row":3,"label":"ItemPilar_2_003"},
+    {"row":4,"label":"ItemPilar_2_004"},
+    {"row":5,"label":"ItemPilar_2_005"},
+    {"row":6,"label":"ItemPilar_2_006"},
+    {"row":7,"label":"ItemPilar_2_007"},
+    {"row":8,"label":"ItemPilar_2_008"},
+    {"row":9,"label":"ItemPilar_2_009"},
+    {"row":10,"label":"ItemPilar_2_010"}
+  ]
+}

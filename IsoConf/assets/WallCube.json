@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "group": "WallCube",
+  "mgroup": "banana3",
+  "src": "banana3/WallCube.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"WallCube_000"},
+    {"row":1,"label":"WallCube_001"},
+    {"row":2,"label":"WallCube_002"},
+    {"row":3,"label":"WallCube_003"},
+    {"row":4,"label":"WallCube_004"},
+    {"row":5,"label":"WallCube_005"},
+    {"row":6,"label":"WallCube_006"}
+  ]
+}

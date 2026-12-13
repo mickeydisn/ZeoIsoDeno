@@ -1,8 +1,9 @@
 /// <reference lib="dom" />
-/** The loaded sheets (decoded PNGs) and the rows cut from them. */
+/** The loaded sheets (decoded PNGs) and the rows (assets) cut from them by their layout. */
 import { errorText } from "../../../core/web/fsAccess.ts";
-import { ROW_H, ROW_W } from "../constants.ts";
+import { ROW_H } from "../constants.ts";
 import { rowKey } from "../model/config.ts";
+import { type Layout, layoutGeometry, unitCount } from "../model/layout.ts";
 import type { LoadedSheet, RowSlice, SheetImage } from "../types.ts";
 
 export interface SheetEntry {
@@ -26,7 +27,7 @@ async function decodeImage(file: File): Promise<SheetImage> {
   }
 }
 
-/** Rows of a sheet: every full 224px band, or one row if the sheet is shorter. */
+/** Rows of a default-layout sheet: every full 224px band, or one row if the sheet is shorter. */
 export function rowCount(sheetH: number): number {
   return sheetH >= ROW_H ? Math.floor(sheetH / ROW_H) : sheetH > 0 ? 1 : 0;
 }
@@ -61,25 +62,35 @@ export class SheetLibrary {
     this.sheets.clear();
   }
 
-  /** Replaces the library with `entries`. Returns the rows found and the decode failures. */
-  async load(entries: SheetEntry[]): Promise<{ rows: RowSlice[]; failures: string[] }> {
+  /** Replaces the sheets with `entries` (decoded, not cut yet: see cut()). Returns the decode failures. */
+  async load(entries: SheetEntry[]): Promise<string[]> {
     this.clear();
-    const rows: RowSlice[] = [];
     const failures: string[] = [];
     for (const entry of entries) {
       try {
         const image = await decodeImage(entry.file);
         const { width, height } = image;
         this.sheets.set(entry.name, { file: entry.name, image, width, height });
-        for (let index = 0; index < rowCount(height); index++) {
-          const slice = { file: entry.name, index, width: ROW_W, height: ROW_H, sheetW: width, sheetH: height };
-          this.rows.set(rowKey(entry.name, index), slice);
-          rows.push(slice);
-        }
       } catch (error) {
         failures.push(entry.name + ": " + errorText(error));
       }
     }
-    return { rows, failures };
+    return failures;
+  }
+
+  /** Cuts every sheet into rows by its layout. Returns all the rows. */
+  cut(layoutOf: (file: string) => Layout): RowSlice[] {
+    this.rows.clear();
+    const rows: RowSlice[] = [];
+    for (const sheet of this.sheets.values()) {
+      const layout = layoutOf(sheet.file);
+      const { width, height } = layoutGeometry(layout);
+      for (let index = 0; index < unitCount(sheet.height, layout); index++) {
+        const slice = { file: sheet.file, index, layout, width, height, sheetW: sheet.width, sheetH: sheet.height };
+        this.rows.set(rowKey(sheet.file, index), slice);
+        rows.push(slice);
+      }
+    }
+    return rows;
   }
 }

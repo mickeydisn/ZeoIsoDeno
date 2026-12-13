@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "description": "The game's DEFAULT_CITY_PARAM (IsoGame/map/generator/city/pathConfig.ts).",
+  "count": 40,
+  "mainRoad": {
+    "length": 18,
+    "minDist": 15,
+    "crossDist": 20,
+    "alphaStep": 5,
+    "extend": true,
+    "fareKeep": 3,
+    "fareDepthLimit": 2,
+    "powerCost": 1,
+    "powerIter": 10,
+    "color": [64, 64, 64],
+    "color2": [46, 46, 46]
+  },
+  "crossingRoad": {
+    "powerCondition": 3,
+    "length": 18,
+    "minDist": 14,
+    "crossDist": 20,
+    "alphaStep": 4,
+    "extend": false,
+    "fareKeep": 1,
+    "fareDepthLimit": 3,
+    "powerCost": -2,
+    "powerIter": 5,
+    "color": [64, 64, 64],
+    "color2": [50, 50, 64]
+  },
+  "connectRoad": {
+    "length": 20,
+    "minDist": 12,
+    "powerCost": 1,
+    "powerIter": 10,
+    "color": [64, 64, 64],
+    "color2": [50, 64, 50]
+  },
+  "mainBuilding": {
+    "count": 60,
+    "buildList": [
+      "WcBuildConf_LabBorderA",
+      "WcBuildConf_RLabA"
+    ],
+    "length": 8,
+    "minDist": 2,
+    "crossDist": 0,
+    "alphaStep": 4,
+    "extend": false,
+    "fareKeep": 4,
+    "fareDepthLimit": 3,
+    "powerCondition": 3,
+    "powerCost": -1000,
+    "powerIter": 0,
+    "color": [255, 255, 255],
+    "color2": [64, 64, 64]
+  }
+}

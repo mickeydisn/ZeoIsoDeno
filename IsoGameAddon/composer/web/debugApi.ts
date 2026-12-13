@@ -27,6 +27,8 @@ export function installDebugApi(app: ComposerApp): void {
       scale: app.state.imageScale,
       groups: app.state.groups.map((g) => ({ name: g.name, rows: g.rows.map((r) => r.file + "#" + r.index) })),
     }),
+    /** The export of group `name` (PNG), or null. */
+    exportBlob: (name: string) => app.groupPng(name),
     /** Size and top-left pixel of the export of group `name`. */
     async exportSize(name: string) {
       const blob = await app.groupPng(name);

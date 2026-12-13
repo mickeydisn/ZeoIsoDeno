@@ -1,7 +1,8 @@
 import { byId } from "../../../core/web/dom.ts";
 import type { SheetLibrary } from "../io/library.ts";
 import type { RowPainter } from "../render/rowPainter.ts";
-import type { CellRef, ComposerState } from "../types.ts";
+import type { CellRef, ComposerState, RowSel } from "../types.ts";
+import type { Layout } from "../model/layout.ts";
 
 /** Every element of index.html the views use. */
 export function getElements() {
@@ -9,37 +10,48 @@ export function getElements() {
   return {
     root: byId("composer"),
     // header
-    btnOpenFolder: byId<HTMLButtonElement>("btnOpenFolder"),
-    btnReadFolder: byId<HTMLButtonElement>("btnReadFolder"),
     btnSave: byId<HTMLButtonElement>("btnSave"),
-    btnExport: byId<HTMLButtonElement>("btnExport"),
-    folderInput: input("folderInput"),
-    folderName: byId("folderName"),
-    inputPath: input("inputPath"),
-    outputPath: input("outputPath"),
+    btnForce: byId<HTMLButtonElement>("btnForce"),
+    btnForceAll: byId<HTMLButtonElement>("btnForceAll"),
     imageScale: input("imageScale"),
     status: byId("status"),
     // groups
-    modeHint: byId("modeHint"),
+    groupSearch: input("groupSearch"),
     addForm: byId<HTMLFormElement>("addForm"),
     newGroup: input("newGroup"),
     groupList: byId("groupList"),
+    sourceList: byId("sourceList"),
     // stage
     main: byId("main"),
     stage: byId("stage"),
     stageTitle: byId("stageTitle"),
-    // inspector
+    // inspector: group
+    groupSec: byId<HTMLDetailsElement>("groupSec"),
+    groupLayoutSel: byId<HTMLSelectElement>("groupLayoutSel"),
+    btnAssetLayout: byId<HTMLButtonElement>("btnAssetLayout"),
+    groupRows: byId("groupRows"),
+    groupName: input("groupName"),
+    groupTarget: byId("groupTarget"),
+    groupLayout: byId("groupLayout"),
+    groupLink: byId<HTMLAnchorElement>("groupLink"),
+    btnDeleteGroup: byId<HTMLButtonElement>("btnDeleteGroup"),
+    // inspector: row (link to the Sheet Editor)
+    rowSec: byId<HTMLDetailsElement>("rowSec"),
+    rowLabel: byId("rowLabel"),
+    rowEmpty: byId("rowEmpty"),
+    rowPanel: byId("rowPanel"),
+    rowInfo: byId("rowInfo"),
+    rowGroup: byId<HTMLSelectElement>("rowGroup"),
+    rowLink: byId<HTMLAnchorElement>("rowLink"),
+    // inspector: cell
+    cellSec: byId<HTMLDetailsElement>("cellSec"),
     selLabel: byId("selLabel"),
     selEmpty: byId("selEmpty"),
     selPanel: byId("selPanel"),
     sheetFile: byId("sheetFile"),
-    sheetScale: input("sheetScale"),
-    sheetX: input("sheetX"),
-    sheetY: input("sheetY"),
     cellX: input("cellX"),
     cellY: input("cellY"),
     cellScale: input("cellScale"),
-    btnResetSheet: byId<HTMLButtonElement>("btnResetSheet"),
     btnResetCell: byId<HTMLButtonElement>("btnResetCell"),
     showTiles: input("showTiles"),
     showTilesUp: input("showTilesUp"),
@@ -60,19 +72,56 @@ export interface ComposerContext {
   readonly state: ComposerState;
   readonly library: SheetLibrary;
   readonly painter: RowPainter;
+  /** The selected cell (null: none, or only a row is selected). */
   selection: CellRef | null;
-  /** True once a folder (or files) was given, even if it has no PNG. */
+  /** The selected row: the row of the selected cell, or a row picked by its grip. */
+  selectedRow: RowSel | null;
+  /** True once a config (or debug files) is open, even if it has no PNG. */
   hasSource(): boolean;
+  /** The open config of IsoConf/composer/, or null (browser folder or nothing). */
+  currentConfig(): string | null;
+  /** Name of the open config or debug files, for the menu. */
+  workspaceName(): string;
+  /** img/asset-gen: the folders of the asset configs. */
+  sourceRoot(): string;
+  /** Content changes (groups, rows, params) not saved yet. */
+  isDirty(): boolean;
+  /** The export file of a group, relative to the repository root when known. */
+  exportPath(group: string): string;
+  /**
+   * The layout the Asset Manager reads the export of `group` with (imgType of
+   * its config), or null when no Asset Manager config reads it.
+   */
+  assetLayout(group: string): Layout | null;
+  /**
+   * Gives group `group` the layout `layout`: its sheets are cut again; their
+   * rows keep their groups, here and in other groups.
+   */
+  setGroupLayout(group: string, layout: Layout): void;
+  /**
+   * The folder of the open config's sheets in img/asset-gen (the Sheet
+   * Editor's folder), or null when they are read from elsewhere.
+   */
+  sourceDir(): string | null;
+  /** True when sheet `file` is read from its <name>_fixed.png (Sheet Editor). */
+  isFixed(file: string): boolean;
+  /** Shows `group` of config `config` ("" or the open one: no switch). */
+  openGroup(config: string, group: string): void;
+  /** Creates the config of img/asset-gen/<dir>, then opens it. */
+  createConfig(dir: string): void;
   /** Rebuilds the group list, the stage and the inspector. */
   render(options?: RenderOptions): void;
   /**
    * Runs a model edit; when it returns true, renders and saves. A thrown
-   * GroupNameError goes to the status line.
+   * EditError goes to the status line.
    */
   edit(change: () => boolean, options?: RenderOptions): void;
-  /** Sheet or cell params changed: repaint the rows of `file`, refresh the marks, save. */
+  /** Sheet or cell params changed: repaint the rows of `file`, save. */
   paramsChanged(file: string): void;
-  /** Schedules the save of the config. */
+  /**
+   * After a change: marks the config unsaved, or (view settings only)
+   * schedules a quiet save of the config.
+   */
   save(): void;
   status(message: string, kind?: "error"): void;
 }

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "dir": "perso",
+  "sheets": {
+    "MyPerso2.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "perso-3-anim-city.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "perso-3-anim-nud.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "perso-3-city.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "perso-3-other.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "UserAstro.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    }
+  }
+}

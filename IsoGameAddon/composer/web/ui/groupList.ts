@@ -1,119 +1,184 @@
 /// <reference lib="dom" />
-/** Left column: the groups (show, rename, delete) and their rows. */
+/**
+ * Left column: the menu of configs and their groups, in the style of the
+ * Asset Manager's sheet list (core/css/base.css: .folder, .menu-item, .badge).
+ *
+ *  - one folder per config of IsoConf/composer/ (for the asset configs, one
+ *    per folder of img/asset-gen), its groups inside with their row count;
+ *  - the open config's groups come from the live state (drop targets for
+ *    rows, draggable onto the stage or to reorder); the others from the server
+ *    listing; a click opens the config and shows the group;
+ *  - the folders of img/asset-gen with no config yet get a "Create" button
+ *    each, at the bottom of the column (#sourceList);
+ *  - in-memory sheets (debug API) are listed first.
+ * Rows are not listed: the stage shows them.
+ */
 import { h } from "../../../core/web/dom.ts";
 import { NOT_USED } from "../constants.ts";
-import { rowTuned } from "../model/config.ts";
-import { deleteGroup, renameGroup, showGroup } from "../model/groups.ts";
-import type { Group } from "../types.ts";
+import type { ServerConfig, SourceDir } from "../io/workspace.ts";
 import type { ComposerContext } from "./context.ts";
 
-const tunedMark = () => h("span", { class: "tuned" }, " tuned");
+/** What the menu lists besides the live state (ComposerApp keeps it). */
+export interface MenuData {
+  configs: ServerConfig[];
+  sources: SourceDir[];
+}
 
-export class GroupListView {
+interface MenuGroup {
+  name: string;
+  rows: number;
+}
+
+interface MenuFolder {
+  /** Config name; "" for in-memory sheets. */
+  config: string;
+  label: string;
+  title: string;
+  live: boolean;
+  groups: MenuGroup[];
+}
+
+/** The asset configs (source in img/asset-gen) first, then the others. */
+const byKind = (sourceRoot: string) => (a: ServerConfig, b: ServerConfig) =>
+  Number(!a.source.startsWith(sourceRoot)) - Number(!b.source.startsWith(sourceRoot)) ||
+  a.name.localeCompare(b.name);
+
+export class GroupMenuView {
   private readonly root: HTMLElement;
+  private readonly sources: HTMLElement;
+  /** Folders the user closed (all are open by default). */
+  private readonly closed = new Set<string>();
 
-  constructor(private readonly ctx: ComposerContext) {
+  constructor(
+    private readonly ctx: ComposerContext,
+    private readonly data: () => MenuData,
+  ) {
     this.root = ctx.els.groupList;
-    this.bind();
+    this.sources = ctx.els.sourceList;
+    this.sources.addEventListener("click", (event) => {
+      const create = (event.target as Element).closest<HTMLElement>("[data-create]");
+      if (create) ctx.createConfig(create.dataset.create!);
+    });
+    this.root.addEventListener("click", (event) => {
+      const target = event.target as Element;
+      const item = target.closest<HTMLElement>("[data-group]");
+      if (item) ctx.openGroup(item.dataset.config!, item.dataset.group!);
+    });
+    this.root.addEventListener("toggle", (event) => {
+      const details = event.target as HTMLDetailsElement;
+      const key = details.dataset.folder;
+      if (key === undefined) return;
+      if (details.open) this.closed.delete(key);
+      else this.closed.add(key);
+    }, true);
+    ctx.els.groupSearch.addEventListener("input", () => this.render());
   }
 
   render(): void {
-    const open = new Set(
-      [...this.root.querySelectorAll<HTMLElement>("details[open]")].map((node) => node.dataset.name),
+    const { ctx } = this;
+    const query = ctx.els.groupSearch.value.trim().toLowerCase();
+    const nodes = this.folders()
+      .map((folder) => {
+        if (!query || folder.label.toLowerCase().includes(query)) return folder;
+        return { ...folder, groups: folder.groups.filter((g) => g.name.toLowerCase().includes(query)) };
+      })
+      .filter((folder) => !query || folder.groups.length || folder.label.toLowerCase().includes(query))
+      .map((folder) => this.folderNode(folder));
+    this.root.replaceChildren(
+      ...(nodes.length ? nodes : [h("p", { class: "empty" }, query ? "No group matches." : "No config.")]),
     );
-    this.root.replaceChildren(...this.ctx.state.groups.map((g) => this.groupNode(g, open.has(g.name))));
+    this.renderSources();
   }
 
-  private groupNode(group: Group, open: boolean): HTMLDetailsElement {
-    const { state, library } = this.ctx;
-    const active = group.name === state.activeGroup;
-    const summary = h(
-      "summary",
-      null,
-      h("button", {
-        type: "button",
-        class: "gname",
-        draggable: true,
-        title: "Show this group, or drag it onto the stage",
-        dataset: { show: group.name, drag: JSON.stringify({ kind: "group", name: group.name }) },
-      }, group.name),
-      h("span", { class: "count" }, group.rows.length),
-    );
-
-    const body = h("div", { class: "group-body" });
-    if (group.name !== NOT_USED) {
-      body.append(
-        h("input", {
-          type: "text",
-          class: "rename",
-          value: group.name,
-          dataset: { rename: group.name },
-          attrs: { "aria-label": "Rename " + group.name },
-        }),
-        h("button", { type: "button", class: "danger", dataset: { delete: group.name } }, "Delete group"),
-      );
-    }
-    if (!group.rows.length) body.append(h("div", { class: "hint" }, "Drop rows here."));
-    for (const ref of group.rows) {
-      const row = library.row(ref.file, ref.index);
-      body.append(h(
-        "div",
-        { class: "mini-row", dataset: { file: ref.file, index: String(ref.index) } },
-        h("b", null, `${ref.file} · row ${ref.index}`),
+  /** One "Create" button per folder of img/asset-gen with no config. */
+  private renderSources(): void {
+    const root = this.ctx.sourceRoot();
+    const missing = this.data().sources.filter((s) => !s.config);
+    this.sources.hidden = !missing.length;
+    this.sources.replaceChildren(
+      h("p", { class: "sec" }, `${root} without config`),
+      ...missing.map((s) =>
         h(
-          "span",
-          { class: "size" },
-          row ? `${row.sheetW}×${row.sheetH}` : "",
-          rowTuned(state, ref.file, ref.index) && tunedMark(),
-        ),
-      ));
-    }
+          "button",
+          {
+            type: "button",
+            dataset: { create: s.dir },
+            title: `Creates IsoConf/composer/${s.dir}.json: one group per sheet of ${root}/${s.dir}, ` +
+              `exported into its asset-opti folder`,
+          },
+          h("span", { class: "name" }, `+ ${s.dir}`),
+          h("span", { class: "badge empty" }, s.sheets),
+        )
+      ),
+    );
+  }
 
+  private folders(): MenuFolder[] {
+    const { ctx } = this;
+    const { configs } = this.data();
+    const live = (): MenuGroup[] => ctx.state.groups.map((g) => ({ name: g.name, rows: g.rows.length }));
+    const current = ctx.currentConfig();
+    const folders: MenuFolder[] = [];
+    if (ctx.hasSource() && current === null) {
+      folders.push({ config: "", label: ctx.workspaceName(), title: "In-memory sheets", live: true, groups: live() });
+    }
+    const sourceRoot = ctx.sourceRoot();
+    for (const c of [...configs].sort(byKind(sourceRoot))) {
+      const isLive = c.name === current;
+      folders.push({
+        config: c.name,
+        label: c.name,
+        title: `IsoConf/composer/${c.name}.json\n${c.source || "(folder)"} -> ${c.target || "(folder)"}`,
+        live: isLive,
+        groups: isLive ? live() : c.groups,
+      });
+    }
+    return folders;
+  }
+
+  private folderNode(folder: MenuFolder): HTMLDetailsElement {
+    const key = folder.config || "(in memory)";
+    const exported = folder.groups.filter((g) => g.name !== NOT_USED).length;
     const details = h(
       "details",
-      { class: "group disclose" + (active ? " is-active" : ""), dataset: { name: group.name } },
-      summary,
-      body,
+      { class: "folder disclose" + (folder.live ? " is-current" : ""), dataset: { folder: key } },
+      h(
+        "summary",
+        { attrs: { title: folder.title } },
+        folder.label,
+        folder.live && this.ctx.isDirty() && h("span", { class: "dirty-dot", title: "Not saved" }),
+        h("span", { class: "count" }, exported),
+      ),
+      h("div", { class: "folder-items" }, ...folder.groups.map((g) => this.itemNode(folder, g))),
     );
-    details.open = open;
+    details.open = !this.closed.has(key) || folder.live;
     return details;
   }
 
-  /** Updates the "tuned" marks without rebuilding the list (inputs keep focus). */
-  refreshTuned(): void {
-    for (const line of this.root.querySelectorAll<HTMLElement>(".mini-row[data-file]")) {
-      const size = line.querySelector(".size");
-      if (!size) continue;
-      const on = rowTuned(this.ctx.state, line.dataset.file!, Number(line.dataset.index));
-      const mark = size.querySelector(".tuned");
-      if (on && !mark) size.append(tunedMark());
-      else if (!on && mark) mark.remove();
-    }
-  }
-
-  private bind(): void {
-    const { ctx, root } = this;
-    root.addEventListener("click", (event) => {
-      const target = event.target as Element;
-      const show = target.closest<HTMLElement>("[data-show]");
-      if (show) {
-        event.preventDefault();
-        ctx.edit(() => showGroup(ctx.state, show.dataset.show!), { resetScroll: true });
-        return;
-      }
-      const remove = target.closest<HTMLElement>("[data-delete]");
-      const name = remove?.dataset.delete;
-      if (name && confirm(`Delete group "${name}"? Its rows return to ${NOT_USED}.`)) {
-        ctx.edit(() => deleteGroup(ctx.state, name), { resetScroll: true });
-      }
-    });
-    root.addEventListener("change", (event) => {
-      const input = (event.target as Element).closest<HTMLInputElement>("[data-rename]");
-      if (!input) return;
-      const oldName = input.dataset.rename!;
-      let renamed = false;
-      ctx.edit(() => (renamed = renameGroup(ctx.state, oldName, input.value)));
-      if (!renamed) input.value = oldName;
-    });
+  private itemNode(folder: MenuFolder, group: MenuGroup): HTMLButtonElement {
+    const notUsed = group.name === NOT_USED;
+    const active = folder.live && group.name === this.ctx.state.activeGroup;
+    const status = notUsed ? (group.rows ? "partial" : "empty") : group.rows ? "used" : "empty";
+    const title = notUsed
+      ? `Rows in no group: not exported${folder.live ? "" : `\nClick to open ${folder.label}`}`
+      : `${group.rows} row${group.rows === 1 ? "" : "s"} -> ${group.name}.png${
+        folder.live ? "\nDrop rows here. Drag onto the stage to show, or onto a group to reorder." : `\nClick to open ${folder.label}`
+      }`;
+    return h(
+      "button",
+      {
+        type: "button",
+        class: "menu-item" + (active ? " is-active" : "") + (notUsed ? " is-pinned" : ""),
+        draggable: folder.live,
+        title,
+        dataset: {
+          config: folder.config,
+          group: group.name,
+          ...(folder.live ? { live: "", drag: JSON.stringify({ kind: "group", name: group.name }) } : {}),
+        },
+      },
+      h("span", { class: "name" }, group.name),
+      h("span", { class: `badge ${status}` }, group.rows),
+    );
   }
 }

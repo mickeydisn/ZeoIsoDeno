@@ -1,133 +1,166 @@
 /// <reference lib="dom" />
 /**
- * The working folder. Two modes:
- *  - "dir":   a folder opened with showDirectoryPicker. The config is saved
- *             into it and the export is written to <output path>/.
- *  - "files": a folder read with <input webkitdirectory>, read-only. The
- *             config and the export are downloaded.
- * The opened folder handle is remembered (IndexedDB) to reconnect next time.
+ * The open config. Two modes:
+ *  - "server": a config of IsoConf/composer/ (server API, configFiles.ts).
+ *              The config names the folder; the server reads the sheets and
+ *              writes the export into <folder>/<output path>/.
+ *  - "files":  in-memory sheets (debug API), read-only.
+ * The last server config is remembered (IndexedDB) to open it next time.
  */
 import { createKvStore } from "../../../core/web/idb.ts";
-import {
-  type DirHandle,
-  filesFromInput,
-  filesIn,
-  getDir,
-  listFiles,
-  pickDirectory,
-  readTextFile,
-  writeFile,
-} from "../../../core/web/fsAccess.ts";
-import { CONF_FILE, IDB_NAME } from "../constants.ts";
+import { filesIn, naturalCompare } from "../../../core/web/fsAccess.ts";
+import { CONF_API, CONF_FILE, IDB_NAME, SOURCES_API } from "../constants.ts";
 import type { SheetEntry } from "./library.ts";
 
 const isPng = (name: string) => name.toLowerCase().endsWith(".png");
 const store = createKvStore(IDB_NAME);
-const HANDLE_KEY = "dir";
+const SERVER_KEY = "server";
+
+/** A config of IsoConf/composer/ (configFiles.ts ConfigSummary). */
+export interface ServerConfig {
+  name: string;
+  /** Working folder, relative to the repository root. */
+  folder: string;
+  /** Folder of the source sheets, relative to the repository root. */
+  source: string;
+  /** Folder of the export, relative to the repository root. */
+  target: string;
+  groups: { name: string; rows: number }[];
+}
+
+/** A folder of img/asset-gen and the config that reads it. */
+export interface SourceDir {
+  dir: string;
+  sheets: number;
+  /** PNG names, sorted (never a _fixed one: it is read in place of its original). */
+  files: string[];
+  /** The files read from their _fixed.png (Sheet Editor). */
+  fixed: string[];
+  config: string | null;
+}
+
+/** The configs of IsoConf/composer/ ([] when the server has no API). */
+export async function listServerConfigs(): Promise<ServerConfig[]> {
+  try {
+    const res = await fetch(CONF_API);
+    return res.ok ? await res.json() : [];
+  } catch {
+    return [];
+  }
+}
+
+/** The folders of img/asset-gen ([] when the server has no API). */
+export async function listSourceDirs(): Promise<SourceDir[]> {
+  try {
+    const res = await fetch(SOURCES_API);
+    return res.ok ? (await res.json()).dirs : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Creates IsoConf/composer/<dir>.json for img/asset-gen/<dir> (one group per sheet). */
+export async function createSourceConfig(dir: string): Promise<void> {
+  const res = await fetch(`${SOURCES_API}/${encodeURIComponent(dir)}`, { method: "POST" });
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.error ?? `${res.status} ${res.statusText}`);
+  }
+}
+
+async function api(path: string, init?: RequestInit): Promise<Response> {
+  const res = await fetch(`${CONF_API}/${path}`, init);
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new Error(body?.error ?? `${res.status} ${res.statusText}`);
+  }
+  return res;
+}
 
 export class Workspace {
-  /** Folder with write access. */
-  dir: DirHandle | null = null;
-  /** Remembered folder waiting for the user to grant access again. */
-  pending: DirHandle | null = null;
-  /** Read-only files by relative path. */
+  /** Server config name (mode "server"). */
+  server: string | null = null;
+  /** Read-only files by relative path (debug API). */
   files: Map<string, File> | null = null;
-  name = "No folder";
+  name = "No config";
 
-  get mode(): "dir" | "files" | "none" {
-    return this.dir ? "dir" : this.files ? "files" : "none";
+  get mode(): "server" | "files" | "none" {
+    return this.server ? "server" : this.files ? "files" : "none";
   }
 
   get writable(): boolean {
-    return !!this.dir;
+    return !!this.server;
   }
 
-  /** Opens a folder for writing: reconnects the remembered one if possible, else asks. */
-  async open(): Promise<void> {
-    if (this.pending?.requestPermission) {
-      if ((await this.pending.requestPermission({ mode: "readwrite" })) === "granted") {
-        this.useDir(this.pending);
-        return;
-      }
-    }
-    const dir = await pickDirectory();
-    this.useDir(dir);
-    await store.set(HANDLE_KEY, dir);
+  /** The config file name, for messages. */
+  get configName(): string {
+    return this.server ? `${this.server}.json` : CONF_FILE;
   }
 
-  /** Uses the files of an <input webkitdirectory> (read-only mode). */
-  useFiles(list: FileList): void {
-    const { root, files } = filesFromInput(list);
-    this.dir = null;
-    this.pending = null;
-    this.files = files;
-    this.name = root || "selected files";
+  /** Uses a config of IsoConf/composer/, remembered for next time. */
+  async useServer(name: string): Promise<void> {
+    this.files = null;
+    this.server = name;
+    this.name = `IsoConf/composer/${name}.json`;
+    await store.set(SERVER_KEY, name).catch(() => {/* private mode */});
   }
 
-  /** Uses in-memory files (tests and the debug API). */
+  /** Uses in-memory files (debug API). */
   useFileMap(files: Map<string, File>, name: string): void {
-    this.dir = null;
-    this.pending = null;
+    this.server = null;
     this.files = files;
     this.name = name;
   }
 
-  private useDir(dir: DirHandle): void {
-    this.dir = dir;
-    this.pending = null;
-    this.files = null;
-    this.name = dir.name;
+  /** The config opened last time, if any. */
+  async remembered(): Promise<string | null> {
+    try {
+      return (await store.get<string>(SERVER_KEY)) ?? null;
+    } catch {
+      return null; // private mode
+    }
   }
 
-  /**
-   * Reconnects the remembered folder: "granted" (ready), "prompt" (call open()
-   * from a click), or null (nothing remembered or not supported).
-   */
-  async restore(): Promise<"granted" | "prompt" | null> {
-    try {
-      const handle = await store.get<DirHandle>(HANDLE_KEY);
-      if (!handle?.queryPermission) return null;
-      const permission = await handle.queryPermission({ mode: "readwrite" });
-      if (permission === "granted") {
-        this.useDir(handle);
-        return "granted";
-      }
-      if (permission === "prompt") {
-        this.pending = handle;
-        this.name = handle.name || "previous folder";
-        return "prompt";
-      }
-    } catch { /* private mode or a stale handle */ }
-    return null;
+  /** The URL path of a file of the server config's folder. */
+  private serverFile(rel: string, verb: "file" | "list" = "file"): string {
+    return `${encodeURIComponent(this.server!)}/${verb}?path=${encodeURIComponent(rel)}`;
   }
 
   /** The PNG sheets directly inside `inputPath`. */
   async listSheets(inputPath: string): Promise<SheetEntry[]> {
-    if (this.dir) {
-      const handles = await listFiles(await getDir(this.dir, inputPath), isPng);
-      return await Promise.all(handles.map(async (h) => ({ name: h.name, file: await h.getFile() })));
+    if (this.server) {
+      const names: string[] = await (await api(this.serverFile(inputPath, "list"))).json();
+      names.sort(naturalCompare);
+      return await Promise.all(names.map(async (name) => {
+        const blob = await (await api(this.serverFile(inputPath ? `${inputPath}/${name}` : name))).blob();
+        return { name, file: new File([blob], name, { type: "image/png" }) };
+      }));
     }
     if (this.files) return filesIn(this.files, inputPath, isPng);
     return [];
   }
 
-  /** The text of conf-composer.json, or null when there is none. */
+  /** The text of the config, or null when there is none. */
   async readConfig(): Promise<string | null> {
-    if (this.dir) return await readTextFile(this.dir, CONF_FILE);
+    if (this.server) return await (await api(encodeURIComponent(this.server))).text();
     const file = this.files?.get(CONF_FILE);
     return file ? await file.text() : null;
   }
 
-  /** Saves conf-composer.json into the folder ("dir" mode only). */
+  /** Saves the config on the server. */
   async writeConfig(text: string): Promise<void> {
-    if (!this.dir) throw new Error("The folder is read-only");
-    await writeFile(this.dir, CONF_FILE, text);
+    if (!this.server) throw new Error("No config is open");
+    await api(encodeURIComponent(this.server), { method: "PUT", body: text });
   }
 
-  /** Writes files into `outputPath` ("dir" mode only). */
+  /** Writes files into <folder>/<outputPath>/ on the server. */
   async writeOutput(outputPath: string, files: { name: string; data: Blob }[]): Promise<void> {
-    if (!this.dir) throw new Error("The folder is read-only");
-    const out = await getDir(this.dir, outputPath, true);
-    for (const file of files) await writeFile(out, file.name, file.data);
+    if (!this.server) throw new Error("No config is open");
+    for (const file of files) {
+      await api(this.serverFile(outputPath ? `${outputPath}/${file.name}` : file.name), {
+        method: "PUT",
+        body: file.data,
+      });
+    }
   }
 }

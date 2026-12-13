@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "dir": "structure",
+  "sheets": {
+    "AstroBase-raw.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "AstroBase.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "AstroBase2.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "AstroBase3.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "AstroBase4.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "AstroBase5.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "fences.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Town1.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Town2.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Wall.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    }
+  }
+}

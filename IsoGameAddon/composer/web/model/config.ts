@@ -6,12 +6,14 @@ import { clampNum } from "../../../core/web/num.ts";
 import { cleanRel } from "../../../core/web/fsAccess.ts";
 import { COLS, DEFAULT_OUTPUT, DEFAULT_TILES_UP, NOT_USED, RANGE } from "../constants.ts";
 import type { CellParams, ComposerConfigFile, ComposerState, RowRef, SheetParams } from "../types.ts";
+import { isLayout, layoutGeometry, layoutOf } from "./layout.ts";
 
 type Loose = Record<string, unknown>;
 const asRecord = (raw: unknown): Loose => (raw && typeof raw === "object" ? raw as Loose : {});
 
 export function createState(): ComposerState {
   return {
+    folder: "",
     inputPath: "",
     outputPath: DEFAULT_OUTPUT,
     imageScale: 1,
@@ -31,6 +33,7 @@ export function normalizeSheet(raw: unknown): SheetParams {
     scale: clampNum(r.scale, RANGE.sheetScale, 1),
     offsetX: clampNum(r.offset_x ?? r.offsetX, RANGE.sheetOffset, 0),
     offsetY: clampNum(r.offset_y ?? r.offsetY, RANGE.sheetOffset, 0),
+    ...(isLayout(r.layout) ? { layout: r.layout } : {}),
   };
 }
 
@@ -44,11 +47,14 @@ export function normalizeCell(raw: unknown): CellParams {
   };
 }
 
-/** Exactly COLS normalized cells from whatever `prev` holds. */
-export function normalizeCells(prev: unknown): CellParams[] {
+/** Exactly `count` (default: COLS) normalized cells from whatever `prev` holds. */
+export function normalizeCells(prev: unknown, count: number = COLS): CellParams[] {
   const list = Array.isArray(prev) ? prev : [];
-  return Array.from({ length: COLS }, (_, col) => normalizeCell(list[col]));
+  return Array.from({ length: count }, (_, col) => normalizeCell(list[col]));
 }
+
+/** Cells of a row of `file`, by the sheet's layout. */
+export const cellCount = (state: ComposerState, file: string): number => layoutGeometry(layoutOf(state, file)).cells.length;
 
 export const blankCells = (): CellParams[] => normalizeCells(null);
 
@@ -72,11 +78,12 @@ export function findRow(state: ComposerState, file: string, index: number): RowR
   return null;
 }
 
-/** The (mutable) cells of a row; repaired to COLS cells if needed. */
+/** The (mutable) cells of a row; repaired to the layout's cell count if needed. */
 export function cellsOf(state: ComposerState, file: string, index: number): CellParams[] {
+  const count = cellCount(state, file);
   const row = findRow(state, file, index);
-  if (!row) return blankCells();
-  if (!Array.isArray(row.cells) || row.cells.length !== COLS) row.cells = normalizeCells(row.cells);
+  if (!row) return normalizeCells(null, count);
+  if (!Array.isArray(row.cells) || row.cells.length !== count) row.cells = normalizeCells(row.cells, count);
   return row.cells;
 }
 
@@ -105,10 +112,11 @@ export function serialize(state: ComposerState, liveFiles: Iterable<string> = []
   const sheets: ComposerConfigFile["sheets"] = {};
   for (const file of files) {
     const s = normalizeSheet(state.sheets[file]);
-    sheets[file] = { scale: s.scale, offset_x: s.offsetX, offset_y: s.offsetY };
+    sheets[file] = { scale: s.scale, offset_x: s.offsetX, offset_y: s.offsetY, ...(s.layout ? { layout: s.layout } : {}) };
   }
   return {
     version: 2,
+    ...(state.folder ? { folder: state.folder } : {}),
     input_path: state.inputPath,
     output_path: state.outputPath,
     image_scale: state.imageScale,
@@ -122,7 +130,8 @@ export function serialize(state: ComposerState, liveFiles: Iterable<string> = []
       rows: group.rows.map((row) => ({
         file: row.file,
         index: row.index,
-        cells: normalizeCells(row.cells).map((c) => ({ offset_x: c.offsetX, offset_y: c.offsetY, scale: c.scale })),
+        cells: normalizeCells(row.cells, cellCount(state, row.file))
+          .map((c) => ({ offset_x: c.offsetX, offset_y: c.offsetY, scale: c.scale })),
       })),
     })),
   };
@@ -136,6 +145,7 @@ export function parseConfig(parsed: unknown): ComposerState | null {
   if (!parsed || typeof parsed !== "object") return null;
   const raw = parsed as Loose;
   const state = createState();
+  state.folder = cleanRel(raw.folder);
   state.inputPath = cleanRel(raw.input_path);
   state.outputPath = cleanRel(raw.output_path) || DEFAULT_OUTPUT;
   const scale = Number(raw.image_scale);
@@ -159,7 +169,7 @@ export function parseConfig(parsed: unknown): ComposerState | null {
       const row = asRecord(r);
       const index = Number(row.index);
       if (typeof row.file !== "string" || !Number.isInteger(index) || index < 0) continue;
-      rows.push({ file: row.file, index, cells: normalizeCells(row.cells) });
+      rows.push({ file: row.file, index, cells: normalizeCells(row.cells, cellCount(state, row.file)) });
     }
     groups.push({ name, rows });
   }
@@ -188,7 +198,7 @@ export function reconcile(state: ComposerState, scanned: { file: string; index: 
   }
   for (const row of scanned) {
     if (!seen.has(rowKey(row.file, row.index))) {
-      notUsed(state).rows.push({ file: row.file, index: row.index, cells: blankCells() });
+      notUsed(state).rows.push({ file: row.file, index: row.index, cells: normalizeCells(null, cellCount(state, row.file)) });
     }
   }
   if (!state.groups.some((g) => g.name === state.activeGroup)) state.activeGroup = NOT_USED;
@@ -196,4 +206,20 @@ export function reconcile(state: ComposerState, scanned: { file: string; index: 
   for (const file of Object.keys(state.sheets)) {
     if (!liveFiles.has(file)) delete state.sheets[file];
   }
+}
+
+/**
+ * The config without its view settings (zoom, shown group, guides): two
+ * states with the same key export the same PNGs and save the same content.
+ */
+export function contentKey(state: ComposerState, liveFiles: Iterable<string> = []): string {
+  const {
+    image_scale: _scale,
+    active_group: _active,
+    show_tiles: _tiles,
+    show_tiles_up: _up,
+    tiles_up_distance: _distance,
+    ...content
+  } = serialize(state, liveFiles);
+  return JSON.stringify(content);
 }

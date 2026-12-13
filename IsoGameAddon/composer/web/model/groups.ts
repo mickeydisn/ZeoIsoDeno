@@ -1,12 +1,17 @@
 /**
  * Group edits. Pure (no DOM): each returns true when the state changed, and
- * throws GroupNameError for a name that cannot be used.
+ * throws an EditError (shown in the status line) for an edit that cannot be
+ * done: GroupNameError for a name that cannot be used, LayoutError for a row
+ * whose layout differs from its target group's.
  */
 import { BAD_NAME_CHARS, NOT_USED } from "../constants.ts";
 import type { ComposerState } from "../types.ts";
 import { notUsed } from "./config.ts";
+import { groupLayout, layoutLabel, layoutOf } from "./layout.ts";
 
-export class GroupNameError extends Error {}
+export class EditError extends Error {}
+export class GroupNameError extends EditError {}
+export class LayoutError extends EditError {}
 
 const NAME_RULE = `Use a new name, not ${NOT_USED}, and no / \\ : * ? " < > |.`;
 
@@ -49,7 +54,8 @@ export function renameGroup(state: ComposerState, oldName: string, newName: stri
 
 /**
  * Moves a row into group `toName`, at `insertAt` (end when omitted).
- * `insertAt` counts the target rows without the moving one.
+ * `insertAt` counts the target rows without the moving one. A group exports
+ * one sheet, so its rows share a layout (NOT_USED takes any): LayoutError.
  */
 export function moveRow(
   state: ComposerState,
@@ -62,6 +68,13 @@ export function moveRow(
   const from = state.groups.find((g) => g.rows.some(isRow));
   const to = state.groups.find((g) => g.name === toName);
   if (!from || !to) return false;
+  const layout = layoutOf(state, file);
+  const target = from === to ? layout : groupLayout(state, toName);
+  if (to.name !== NOT_USED && target && target !== layout) {
+    throw new LayoutError(
+      `${file} is "${layoutLabel(layout)}", ${toName} is "${layoutLabel(target)}": a group holds one layout.`,
+    );
+  }
   const fromIndex = from.rows.findIndex(isRow);
   if (from === to && (insertAt === undefined ? fromIndex === from.rows.length - 1 : insertAt === fromIndex)) {
     return false;

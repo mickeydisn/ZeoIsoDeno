@@ -14,6 +14,11 @@ import { serveStatic as StaticRouterIso } from "./IsoGameAddon/iso/web/serveIso.
 import { serveStatic as serveStaticPallet } from "./IsoGameAddon/pallet/web/servePallet.ts";
 import { buildingRouter } from "./IsoGameAddon/building/serveBuilding.ts";
 import { composerRouter } from "./IsoGameAddon/composer/serveComposer.ts";
+import { sheetEditorRouter } from "./IsoGameAddon/sheet-editor/serveSheetEditor.ts";
+import { toolsCityRouter } from "./IsoGameAddon/tools-city/serveToolsCity.ts";
+import { assetManagerRouter } from "./IsoGameAddon/asset-manager/serveAssetManager.ts";
+import { assetConfigRouter } from "./IsoGame/mapIso/asset/assetConfigFiles.ts";
+import { SERVER_PORT } from "./IsoConf/Constant.ts";
 import { mapRouter } from "./IsoGame/map/persistence/map/mapRouter.ts";
 import { userRouter } from "./IsoGame/map/persistence/user/userRouter.ts";
 
@@ -59,7 +64,7 @@ router.get("/img/(.*)", serveStatic2);
 // Editor static file router — serves /editor/* web files
 
 const app = new Application();
-const port = 8081;
+const port = SERVER_PORT;
 
 // Middleware to add required headers
 app.use(async (ctx: Context, next) => {
@@ -73,6 +78,10 @@ app.use(async (ctx: Context, next) => {
   );
   await next();
 });
+
+// Asset configs (IsoConf/assets), for the game's asset loader
+app.use(assetConfigRouter.routes());
+app.use(assetConfigRouter.allowedMethods());
 
 // Persistance
 app.use(mapRouter.routes());
@@ -91,10 +100,9 @@ isoStaticRouter.get("/iso/(.*)", StaticRouterIso);
 app.use(isoStaticRouter.routes());
 app.use(isoStaticRouter.allowedMethods());
 
-// /assets-manager/
-const assetStaticRouter = new Router();
-app.use(assetStaticRouter.routes());
-app.use(assetStaticRouter.allowedMethods());
+// /asset-manager/  (Asset sheet configs editor)
+app.use(assetManagerRouter.routes());
+app.use(assetManagerRouter.allowedMethods());
 
 // /pallet/
 const palletStaticRouter = new Router();
@@ -108,6 +116,10 @@ app.use(buildingRouter.routes());
 app.use(buildingRouter.allowedMethods());
 app.use(composerRouter.routes());
 app.use(composerRouter.allowedMethods());
+app.use(sheetEditorRouter.routes());
+app.use(sheetEditorRouter.allowedMethods());
+app.use(toolsCityRouter.routes());
+app.use(toolsCityRouter.allowedMethods());
 
 console.log(`Server running on http://localhost:${port}`);
 

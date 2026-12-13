@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "dir": "environement",
+  "sheets": {
+    "NatureFlower.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "NatureRock.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "NatureTree.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "group": "UserAstro",
+  "mgroup": "8xUser",
+  "src": "perso/UserAstro.png",
+  "imgType": "8axes",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"astronautA-1","8axes":true},
+    {"row":1,"label":"astronautA-3","8axes":true},
+    {"row":2,"label":"astronautA-2","8axes":true}
+  ]
+}
