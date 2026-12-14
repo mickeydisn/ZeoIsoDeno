@@ -5,13 +5,18 @@
  *
  * The generator is the engine's port of IsoGame/map/factory
  * (lib/engine/generator/map); the City Config Editor grows its cities on
- * the same terrain, drawn by the same map view (lib/web/mapView.ts).
+ * the same terrain.
+ *
+ * The map is endless: it is cut in blocks of BLOCK × BLOCK samples, generated
+ * by a pool of workers (genClient.ts), nearest the centre of the screen first,
+ * and only inside the "Map size" area around it. Blocks that leave that area
+ * are dropped; after an edit the old blocks stay shown until their new ones
+ * arrive. The pixel size sets the zoom and the tiles per sample.
  */
 import { byId, downloadText, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../lib/web/dom.ts";
-import { MapView, type MapViewTransform } from "../../lib/web/mapView.ts";
 import { typedNum } from "../../lib/engine/core/num.ts";
 import { checkColorExpr, defaultMapConf, formatMapFile, formatMapFiles, NOISE_INFO } from "../../lib/engine/generator/map/conf.ts";
-import { countClasses, layerOf, STEP_LAYER, stepOfLayer } from "../../lib/engine/generator/map/layers.ts";
+import { countClasses, fieldRange, layerOf, STEP_LAYER, stepOfLayer } from "../../lib/engine/generator/map/layers.ts";
 import {
   dirtyFiles,
   getIn,
@@ -27,29 +32,42 @@ import {
   uniqueName,
 } from "../../lib/engine/generator/map/model.ts";
 import { deleteConfig, fetchState, saveConfig } from "./api.ts";
-import { GenClient } from "./genClient.ts";
+import { type GenJob, GenPool } from "./genClient.ts";
 import {
+  BLOCK,
   DEFAULT_OVERLAYS,
   type InspectorTab,
   MAP_FILES,
   type MapConf,
   type MapFileKey,
   type MapRegion,
-  type MapRegionRequest,
   type NoiseKey,
   type Overlays,
+  type PreviewArea,
+  pixelScale,
+  pixelStep,
 } from "./types.ts";
 import { refreshMarks, renderInspector } from "./ui/inspector.ts";
-import { itemColor } from "./ui/paint.ts";
-import { paintLayer } from "./ui/paint.ts";
+import { itemColor, joinRegions, levelRange, paintLayer } from "./ui/paint.ts";
 import { nextLayer, renderPipeline } from "./ui/pipeline.ts";
-import { PREVIEW_SIZES, PREVIEW_STEPS, renderConfigList, renderLegend, renderPreview, renderStats, renderTile } from "./ui/sidebar.ts";
+import {
+  type LoadInfo,
+  PIXEL_STEPS,
+  PREVIEW_SIZES,
+  renderConfigList,
+  renderLegend,
+  renderPreview,
+  renderStats,
+  renderTile,
+  syncPreview,
+} from "./ui/sidebar.ts";
+import { WorldView, type WorldTransform } from "./ui/worldView.ts";
 
 const PREFS_KEY = "generator-map";
 
 interface Prefs {
   current: string;
-  region: MapRegionRequest;
+  area: PreviewArea;
   layer: string;
   /** The shown layer follows the open tab and section of the inspector. */
   follow: boolean;
@@ -63,13 +81,33 @@ interface Prefs {
   jsonFile: MapFileKey;
 }
 
-const DEFAULT_REGION: MapRegionRequest = { x: -128, y: -128, size: 256, step: 1 };
+const DEFAULT_AREA: PreviewArea = { x: 0, y: 0, size: 512, pixel: 2 };
+
+/** A loaded block: samples of world tiles [bx, bx + 1) × [by, by + 1) times BLOCK * step. */
+interface Block {
+  key: string;
+  bx: number;
+  by: number;
+  step: number;
+  region: MapRegion;
+  /** The config it was generated with, and its version. */
+  conf: MapConf;
+  confId: number;
+  canvas: HTMLCanvasElement;
+  /** What its pixels show (layer, shade, colour ranges): painted again when it changes. */
+  painted: string;
+}
+
+const blockKey = (step: number, bx: number, by: number) => `${step}:${bx}:${by}`;
+
+/** Fields the stats and legends read, besides the shown layer's. */
+const SUMMARY_FIELDS = ["fLvl", "lvl", "genLvl", "genLvl2"] as const;
 const TABS: InspectorTab[] = ["world", "noise", "relief", "biomes", "items", "json"];
 
 function loadPrefs(): Prefs {
   const base: Prefs = {
     current: MAP_TEMPLATE,
-    region: { ...DEFAULT_REGION },
+    area: { ...DEFAULT_AREA },
     layer: "final",
     follow: true,
     overlays: { ...DEFAULT_OVERLAYS },
@@ -81,15 +119,15 @@ function loadPrefs(): Prefs {
     jsonFile: "world",
   };
   const p = readLocal(PREFS_KEY) as Partial<Prefs>;
-  const r = (p.region ?? {}) as Partial<MapRegionRequest>;
+  const a = (p.area ?? {}) as Partial<PreviewArea>;
   const int = (v: unknown, fb: number) => typedNum(String(v ?? ""), { min: -1e6, max: 1e6, integer: true }, fb);
   return {
     current: typeof p.current === "string" ? p.current : base.current,
-    region: {
-      x: int(r.x, base.region.x),
-      y: int(r.y, base.region.y),
-      size: PREVIEW_SIZES.includes(r.size as number) ? r.size as number : base.region.size,
-      step: PREVIEW_STEPS.includes(r.step as number) ? r.step as number : base.region.step,
+    area: {
+      x: int(a.x, base.area.x),
+      y: int(a.y, base.area.y),
+      size: PREVIEW_SIZES.includes(a.size as number) ? a.size as number : base.area.size,
+      pixel: clampPixel(int(a.pixel, base.area.pixel)),
     },
     layer: typeof p.layer === "string" ? layerOf(p.layer).key : base.layer,
     follow: p.follow ?? base.follow,
@@ -101,6 +139,12 @@ function loadPrefs(): Prefs {
     itemFilter: typeof p.itemFilter === "string" ? p.itemFilter : "",
     jsonFile: (MAP_FILES as readonly string[]).includes(p.jsonFile as string) ? p.jsonFile as MapFileKey : base.jsonFile,
   };
+}
+
+/** A pixel size: whole, -256 .. 64, never 0 or -1 (both mean 1). */
+function clampPixel(n: number): number {
+  const v = Math.max(-256, Math.min(64, Math.round(n)));
+  return v === 0 || v === -1 ? 1 : v;
 }
 
 export class MapApp {
@@ -118,18 +162,37 @@ export class MapApp {
   private configs = new Map<string, LoadedMap>();
   private prefs = loadPrefs();
   private open = new Set(this.prefs.open);
-  /** Last generated region, and the config it was made with (its biome and item indexes). */
-  private region: MapRegion | null = null;
-  private regionConf: MapConf | null = null;
+  /** Loaded blocks, by blockKey. Blocks of another pixel size stay under the new ones until those are all loaded. */
+  private blocks = new Map<string, Block>();
+  /** Blocks being generated, and those that failed, with the config version asked. */
+  private inflight = new Map<string, number>();
+  private failed = new Map<string, number>();
+  /** The config the blocks are generated with now, and its version. */
+  private genConf: MapConf | null = null;
+  private confId = 0;
+  /** The loaded blocks of the newest config put together (stats, legend, colour ranges), and that config. */
+  private summary: MapRegion | null = null;
+  private summaryConf: MapConf | null = null;
+  private summaryTimer = 0;
+  /** Colour ranges of the shown layer over the summary: blocks are painted again when they change. */
+  private rangesSig = "";
   private genError = "";
   private genTimer = 0;
+  private prefsTimer = 0;
+  /** World tile under the pointer. */
   private hover: { x: number; y: number } | null = null;
-  private readonly gen = new GenClient();
-  private readonly view = new MapView(byId<HTMLCanvasElement>("map"), {
+  private readonly pool = new GenPool({ next: () => this.nextJob(), done: (job, r, err) => this.blockDone(job, r, err) });
+  private readonly view = new WorldView(byId<HTMLCanvasElement>("map"), {
+    draw: (ctx, t) => this.drawMap(ctx, t),
     onPick: (x, y) => this.pin(x, y),
     onHover: (t) => this.onHover(t),
-    overlay: (ctx, at) => this.drawOverlay(ctx, at),
+    onMove: () => this.onMove(),
+    onZoom: (dir, px, py) => this.zoom(dir, px, py),
   });
+
+  private get step(): number {
+    return pixelStep(this.prefs.area.pixel);
+  }
 
   private get current(): LoadedMap | undefined {
     return this.configs.get(this.prefs.current);
@@ -147,7 +210,9 @@ export class MapApp {
     byId<HTMLInputElement>("followToggle").checked = this.prefs.follow;
     this.inspectorRoot.classList.toggle("show-help", this.prefs.help);
     this.restoreOpen(document.body);
-    renderPreview(this.previewRoot, this.prefs.region);
+    const a = this.prefs.area;
+    this.view.setView(a.x, a.y, pixelScale(a.pixel));
+    renderPreview(this.previewRoot, a);
     renderStats(this.statsRoot, null, null, "");
     this.renderLayerUi();
     warnBeforeUnload(() => [...this.configs.values()].some(isDirty));
@@ -361,44 +426,165 @@ export class MapApp {
 
   // ---------- generation ----------
 
+  /** A new config version after an edit: every block is generated again (the old ones stay shown meanwhile). */
   private scheduleGen(delay = 120): void {
     clearTimeout(this.genTimer);
-    this.genTimer = window.setTimeout(() => void this.generate(), delay);
-  }
-
-  private async generate(): Promise<void> {
-    const c = this.current;
-    if (!c) return;
-    const conf = structuredClone(c.conf);
-    try {
-      const region = await this.gen.generate(conf, { ...this.prefs.region });
-      if (!region) return; // replaced by a newer request
-      this.region = region;
-      this.regionConf = conf;
+    this.genTimer = window.setTimeout(() => {
+      const c = this.current;
+      if (!c) return;
+      this.genConf = structuredClone(c.conf);
+      this.confId++;
+      this.failed.clear();
       this.genError = "";
-      this.paint();
-      this.updateItemCounts();
-    } catch (e) {
-      this.genError = `Generation failed: ${(e as Error).message.split("\n")[0]}`;
-      console.error(e);
-    }
-    renderStats(this.statsRoot, this.region, this.regionConf, this.genError);
-    this.renderTileInfo();
+      this.pool.kick();
+      this.updateStats();
+    }, delay);
   }
 
-  private paint(): void {
-    const r = this.region, conf = this.regionConf;
-    if (!r || !conf) return;
+  /** Blocks of the current pixel size in the "Map size" area and on screen, nearest the centre first. */
+  private wanted(): { key: string; bx: number; by: number }[] {
+    const t = this.view.transform;
+    if (!t.w || !t.h) return [];
+    const step = this.step, span = BLOCK * step;
+    const { x: cx, y: cy } = this.view.centre;
+    const half = (this.prefs.area.size * step) / 2;
+    const x0 = Math.max(cx - half, t.wx(0)), x1 = Math.min(cx + half, t.wx(t.w));
+    const y0 = Math.max(cy - half, t.wy(0)), y1 = Math.min(cy + half, t.wy(t.h));
+    if (x0 >= x1 || y0 >= y1) return [];
+    const out: { key: string; bx: number; by: number; d: number }[] = [];
+    for (let by = Math.floor(y0 / span); by * span < y1; by++) {
+      for (let bx = Math.floor(x0 / span); bx * span < x1; bx++) {
+        const d = Math.hypot((bx + 0.5) * span - cx, (by + 0.5) * span - cy);
+        out.push({ key: blockKey(step, bx, by), bx, by, d });
+      }
+    }
+    return out.sort((p, q) => p.d - q.d);
+  }
+
+  /** Called by the pool when a worker is free. */
+  private nextJob(): GenJob | null {
+    const conf = this.genConf;
+    if (!conf) return null;
+    const step = this.step, span = BLOCK * step;
+    for (const w of this.wanted()) {
+      if (this.blocks.get(w.key)?.confId === this.confId) continue;
+      if (this.inflight.get(w.key) === this.confId || this.failed.get(w.key) === this.confId) continue;
+      this.inflight.set(w.key, this.confId);
+      return { key: w.key, confId: this.confId, conf, req: { x: w.bx * span, y: w.by * span, size: BLOCK, step } };
+    }
+    return null;
+  }
+
+  private blockDone(job: GenJob, region: MapRegion | null, error?: string): void {
+    if (this.inflight.get(job.key) === job.confId) this.inflight.delete(job.key);
+    if (!region) {
+      this.failed.set(job.key, job.confId);
+      if (job.confId === this.confId) this.genError = `Generation failed: ${(error ?? "").split("\n")[0]}`;
+      if (error) console.error(error);
+      this.updateStats();
+      return;
+    }
+    const old = this.blocks.get(job.key);
+    if (old && old.confId > job.confId) return;
+    const [step, bx, by] = job.key.split(":").map(Number);
+    const canvas = old?.canvas ?? document.createElement("canvas");
+    canvas.width = canvas.height = BLOCK;
+    this.blocks.set(job.key, { key: job.key, bx, by, step, region, conf: job.conf, confId: job.confId, canvas, painted: "" });
+    if (job.confId === this.confId) this.genError = "";
+    this.prune();
+    this.scheduleSummary();
+    this.view.requestDraw();
+    if (!this.prefs.pinned) this.renderTileInfo();
+  }
+
+  /**
+   * Drops the blocks out of the loaded area (plus one block around it), and
+   * the blocks of another pixel size once the current ones are all there.
+   */
+  private prune(): void {
+    const t = this.view.transform;
+    const step = this.step;
+    const { x: cx, y: cy } = this.view.centre;
+    const half = (this.prefs.area.size * step) / 2, margin = BLOCK * step;
+    const x0 = Math.max(cx - half, t.wx(0)) - margin, x1 = Math.min(cx + half, t.wx(t.w)) + margin;
+    const y0 = Math.max(cy - half, t.wy(0)) - margin, y1 = Math.min(cy + half, t.wy(t.h)) + margin;
+    const complete = this.wanted().every((w) => this.blocks.has(w.key));
+    let dropped = false;
+    for (const b of this.blocks.values()) {
+      const span = BLOCK * b.step;
+      const inside = b.bx * span < x1 && (b.bx + 1) * span > x0 && b.by * span < y1 && (b.by + 1) * span > y0;
+      if (inside && (b.step === step || !complete)) continue;
+      this.blocks.delete(b.key);
+      dropped = true;
+    }
+    if (dropped) this.scheduleSummary();
+  }
+
+  /** The view moved, zoomed or the area changed: drop, load, draw. */
+  private afterView(): void {
+    this.prune();
+    this.pool.kick();
+    this.view.requestDraw();
+    this.updateStats();
+  }
+
+  /** Current blocks of the newest config they have. */
+  private summaryBlocks(): Block[] {
+    const step = this.step;
+    const cur = [...this.blocks.values()].filter((b) => b.step === step);
+    const newest = Math.max(-1, ...cur.map((b) => b.confId));
+    return cur.filter((b) => b.confId === newest);
+  }
+
+  private scheduleSummary(): void {
+    if (this.summaryTimer) return;
+    this.summaryTimer = setTimeout(() => {
+      this.summaryTimer = 0;
+      this.refreshSummary();
+    }, 200);
+  }
+
+  /** Stats, legend, item counts and colour ranges from the loaded blocks. */
+  private refreshSummary(): void {
+    const blocks = this.summaryBlocks();
     const layer = layerOf(this.prefs.layer);
-    this.view.setImage(r.size, r.size, (rgba) => paintLayer(r, conf, layer, this.prefs.overlays, rgba));
-    renderLegend(this.legendRoot, r, conf, layer);
+    const fields = layer.field ? [...SUMMARY_FIELDS, layer.field] : [...SUMMARY_FIELDS];
+    this.summary = joinRegions(blocks.map((b) => b.region), fields);
+    this.summaryConf = blocks[0]?.conf ?? null;
+    const sig = this.rangesOf(this.summary, this.summaryConf);
+    if (sig !== this.rangesSig) {
+      this.rangesSig = sig;
+      this.view.requestDraw();
+    }
+    if (this.summary && this.summaryConf) renderLegend(this.legendRoot, this.summary, this.summaryConf, layer);
+    this.updateStats();
+    this.updateItemCounts();
+  }
+
+  /** Colour ranges of the shown layer (rounded: small changes do not paint every block again). */
+  private rangesOf(r: MapRegion | null, conf: MapConf | null): string {
+    const layer = layerOf(this.prefs.layer);
+    if (!r || !conf || (layer.kind !== "level" && layer.kind !== "signed")) return "";
+    if (layer.kind === "signed") return fieldRange(r, layer.field!).map((v) => v.toFixed(1)).join();
+    const lr = levelRange(r, conf, layer.field as "genLvl" | "genLvl2" | "lvl");
+    return [...lr.sea, ...lr.land].map((v) => v.toFixed(1)).join();
+  }
+
+  private loadInfo(): LoadInfo {
+    const blocks = this.summaryBlocks();
+    const loading = this.wanted().filter((w) => this.blocks.get(w.key)?.confId !== this.confId && this.failed.get(w.key) !== this.confId).length;
+    return { blocks: blocks.length, loading, ms: blocks.reduce((t, b) => t + b.region.ms, 0) / (blocks.length || 1) };
+  }
+
+  private updateStats(): void {
+    renderStats(this.statsRoot, this.summary, this.summaryConf, this.genError, this.loadInfo());
   }
 
   private itemCounts(): Map<number, number> | null {
-    return this.region ? countClasses(this.region.item) : null;
+    return this.summary ? countClasses(this.summary.item) : null;
   }
 
-  /** Item tab badges: tiles of the preview per item. */
+  /** Item tab badges: tiles of the loaded blocks per item. */
   private updateItemCounts(): void {
     if (this.prefs.tab !== "items") return;
     const counts = this.itemCounts();
@@ -410,6 +596,18 @@ export class MapApp {
     });
   }
 
+  /** Paints a block again if the layer, the shade or the colour ranges changed. */
+  private ensurePainted(b: Block): void {
+    const layer = layerOf(this.prefs.layer);
+    const shared = b.conf === this.summaryConf && this.summary;
+    const key = `${layer.key}|${this.prefs.overlays.shade}|${shared ? this.rangesSig : "own"}`;
+    if (b.painted === key) return;
+    b.painted = key;
+    const img = new ImageData(BLOCK, BLOCK);
+    paintLayer(b.region, b.conf, layer, this.prefs.overlays, img.data, shared || b.region);
+    b.canvas.getContext("2d")!.putImageData(img, 0, 0);
+  }
+
   // ---------- layers ----------
 
   private setLayer(key: string): void {
@@ -417,7 +615,8 @@ export class MapApp {
     if (layer.key === this.prefs.layer) return;
     this.prefs.layer = layer.key;
     this.renderLayerUi();
-    this.paint();
+    this.refreshSummary();
+    this.view.requestDraw();
     this.savePrefs();
   }
 
@@ -427,7 +626,7 @@ export class MapApp {
     byId("layerTitle").textContent = `${step.label} · ${layer.label}`;
     byId("layerTitle").title = layer.hint;
     renderPipeline(this.pipelineRoot, layer.key, this.current ? dirtyFiles(this.current) : []);
-    if (this.region && this.regionConf) renderLegend(this.legendRoot, this.region, this.regionConf, layer);
+    if (this.summary && this.summaryConf) renderLegend(this.legendRoot, this.summary, this.summaryConf, layer);
   }
 
   private setTab(tab: InspectorTab): void {
@@ -443,27 +642,67 @@ export class MapApp {
 
   // ---------- preview area and tiles ----------
 
-  private setRegion(patch: Partial<MapRegionRequest>, rerender = true): void {
-    this.prefs.region = { ...this.prefs.region, ...patch };
-    if (rerender) renderPreview(this.previewRoot, this.prefs.region);
-    this.savePrefs();
-    this.scheduleGen(60);
+  /** The view was dragged (or resized): the centre goes to the fields. */
+  private onMove(): void {
+    const c = this.view.centre;
+    this.prefs.area.x = c.x;
+    this.prefs.area.y = c.y;
+    syncPreview(this.previewRoot, this.prefs.area);
+    this.afterView();
+    this.savePrefsSoon();
   }
 
-  /** Sample (col, row) of a world tile in the region, or null. */
-  private sampleOf(w: { x: number; y: number } | null): { x: number; y: number } | null {
-    const r = this.region;
-    if (!r || !w) return null;
-    const dx = w.x - r.x, dy = w.y - r.y;
-    if (dx % r.step || dy % r.step) return null;
-    const x = dx / r.step, y = dy / r.step;
-    return x >= 0 && y >= 0 && x < r.size && y < r.size ? { x, y } : null;
+  /** Wheel or − / +: the next pixel size of PIXEL_STEPS. */
+  private zoom(dir: -1 | 1, px: number, py: number): void {
+    const now = Math.log(pixelScale(this.prefs.area.pixel));
+    let at = 0;
+    PIXEL_STEPS.forEach((p, i) => {
+      if (Math.abs(Math.log(pixelScale(p)) - now) < Math.abs(Math.log(pixelScale(PIXEL_STEPS[at])) - now)) at = i;
+    });
+    const near = PIXEL_STEPS[at];
+    // Between two steps: the first notch goes to the nearest one on that side.
+    let next = PIXEL_STEPS[Math.max(0, Math.min(PIXEL_STEPS.length - 1, at + dir))];
+    if (near !== this.prefs.area.pixel && Math.sign(Math.log(pixelScale(near)) - now) === dir) next = near;
+    this.setPixel(next, px, py);
+  }
+
+  private setPixel(pixel: number, px?: number, py?: number): void {
+    pixel = clampPixel(pixel);
+    if (pixel === this.prefs.area.pixel) return;
+    this.prefs.area.pixel = pixel;
+    this.view.zoomTo(pixelScale(pixel), px, py);
+    const c = this.view.centre;
+    this.prefs.area.x = c.x;
+    this.prefs.area.y = c.y;
+    syncPreview(this.previewRoot, this.prefs.area);
+    this.afterView();
+    this.refreshSummary();
+    this.savePrefs();
+  }
+
+  private setCentre(x: number, y: number): void {
+    this.prefs.area.x = x;
+    this.prefs.area.y = y;
+    this.view.setView(x, y, pixelScale(this.prefs.area.pixel));
+    syncPreview(this.previewRoot, this.prefs.area);
+    this.afterView();
+    this.savePrefs();
+  }
+
+  /** The loaded sample of a world tile (current pixel size), or null. */
+  private sampleAt(w: { x: number; y: number } | null): { block: Block; col: number; row: number; i: number; x: number; y: number } | null {
+    if (!w) return null;
+    const step = this.step, span = BLOCK * step;
+    const bx = Math.floor(w.x / span), by = Math.floor(w.y / span);
+    const block = this.blocks.get(blockKey(step, bx, by));
+    if (!block) return null;
+    const col = Math.floor((w.x - bx * span) / step), row = Math.floor((w.y - by * span) / step);
+    return { block, col, row, i: row * BLOCK + col, x: bx * span + col * step, y: by * span + row * step };
   }
 
   private pin(x: number, y: number): void {
-    const r = this.region;
-    if (!r) return;
-    const w = { x: r.x + x * r.step, y: r.y + y * r.step };
+    const step = this.step;
+    const w = { x: Math.floor(x / step) * step, y: Math.floor(y / step) * step };
     const same = this.prefs.pinned && this.prefs.pinned.x === w.x && this.prefs.pinned.y === w.y;
     this.prefs.pinned = same ? null : w;
     this.renderTileInfo();
@@ -473,15 +712,17 @@ export class MapApp {
 
   private onHover(t: { x: number; y: number } | null): void {
     this.hover = t;
-    const r = this.region, conf = this.regionConf;
-    if (!t || !r || !conf) {
+    const s = this.sampleAt(t);
+    if (!t) {
       this.hoverInfo.textContent = this.hoverHint;
+    } else if (!s) {
+      this.hoverInfo.textContent = `(${t.x}, ${t.y}) · not loaded`;
     } else {
-      const i = t.y * r.size + t.x;
+      const r = s.block.region, conf = s.block.conf, i = s.i;
       const b = conf.biomes.biomes[r.biome[i]];
       const it = r.item[i];
       this.hoverInfo.textContent = [
-        `(${r.x + t.x * r.step}, ${r.y + t.y * r.step})`,
+        `(${s.x}, ${s.y})`,
         `lvl ${r.fields.lvl[i].toFixed(1)}`,
         `byte ${r.fields.fLvl[i]}`,
         b ? `${b.name}` : "",
@@ -493,59 +734,128 @@ export class MapApp {
   }
 
   private renderTileInfo(): void {
-    const pinned = this.sampleOf(this.prefs.pinned);
-    renderTile(this.tileRoot, this.region, this.regionConf, pinned ?? this.hover, !!pinned);
+    const pinned = this.sampleAt(this.prefs.pinned);
+    const s = pinned ?? (this.prefs.pinned ? null : this.sampleAt(this.hover));
+    if (!s) return renderTile(this.tileRoot, null, null, null, false);
+    renderTile(this.tileRoot, s.block.region, s.block.conf, { x: s.col, y: s.row }, !!pinned);
   }
 
-  private drawOverlay(ctx: CanvasRenderingContext2D, { sx, sy, scale }: MapViewTransform): void {
-    const r = this.region, conf = this.regionConf;
-    if (!r || !conf) return;
-    const cw = ctx.canvas.clientWidth, ch = ctx.canvas.clientHeight;
-    const edge = (i: number) => i - 0.5;
-    if (this.prefs.overlays.chunks) {
+  /**
+   * Tiles bigger than 8 pixels: a gray line on the left and the bottom of each
+   * tile, on the loaded blocks only. Edges are rounded like the blocks, so the
+   * lines fall on the tile borders.
+   */
+  private drawTileBorders(ctx: CanvasRenderingContext2D, t: WorldTransform): void {
+    const step = this.step, cell = t.ppt * step;
+    if (cell <= 8) return;
+    const span = BLOCK * step;
+    ctx.save();
+    ctx.beginPath();
+    let any = false;
+    for (const b of this.blocks.values()) {
+      if (b.step !== step) continue;
+      const x0 = Math.round(t.sx(b.bx * span)), x1 = Math.round(t.sx((b.bx + 1) * span));
+      const y0 = Math.round(t.sy(b.by * span)), y1 = Math.round(t.sy((b.by + 1) * span));
+      if (x1 < 0 || y1 < 0 || x0 > t.w || y0 > t.h) continue;
+      ctx.rect(x0, y0, x1 - x0, y1 - y0);
+      any = true;
+    }
+    if (any) {
+      ctx.clip();
+      ctx.fillStyle = "rgba(110,110,110,.75)";
+      // Left edge of each tile column.
+      for (let w = Math.floor(t.wx(0) / step) * step; w <= t.wx(t.w); w += step) ctx.fillRect(Math.round(t.sx(w)), 0, 1, t.h);
+      // Bottom edge of each tile row: the last pixel row above the next tile.
+      for (let w = Math.floor(t.wy(0) / step) * step + step; w <= t.wy(t.h) + step; w += step) ctx.fillRect(0, Math.round(t.sy(w)) - 1, t.w, 1);
+    }
+    ctx.restore();
+  }
+
+  private drawMap(ctx: CanvasRenderingContext2D, t: WorldTransform): void {
+    const step = this.step;
+    // Blocks of another pixel size first, under the current ones.
+    const blocks = [...this.blocks.values()].sort((a, b) => (a.step === step ? 1 : 0) - (b.step === step ? 1 : 0));
+    ctx.imageSmoothingEnabled = false;
+    for (const b of blocks) {
+      const span = BLOCK * b.step;
+      const x0 = Math.round(t.sx(b.bx * span)), x1 = Math.round(t.sx((b.bx + 1) * span));
+      const y0 = Math.round(t.sy(b.by * span)), y1 = Math.round(t.sy((b.by + 1) * span));
+      if (x1 < 0 || y1 < 0 || x0 > t.w || y0 > t.h) continue;
+      this.ensurePainted(b);
+      ctx.drawImage(b.canvas, x0, y0, x1 - x0, y1 - y0);
+    }
+    this.drawTileBorders(ctx, t);
+
+    // The loaded area, when it is smaller than the screen.
+    const { x: cx, y: cy } = this.view.centre;
+    const half = (this.prefs.area.size * step) / 2;
+    const ax0 = t.sx(cx - half), ax1 = t.sx(cx + half), ay0 = t.sy(cy - half), ay1 = t.sy(cy + half);
+    if (ax0 > 0 || ay0 > 0 || ax1 < t.w || ay1 < t.h) {
+      ctx.strokeStyle = "rgba(255,255,255,.25)";
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(Math.round(ax0) + 0.5, Math.round(ay0) + 0.5, Math.round(ax1 - ax0), Math.round(ay1 - ay0));
+      ctx.setLineDash([]);
+    }
+
+    const conf = this.genConf;
+    if (conf && this.prefs.overlays.chunks && conf.world.chunkSize * t.ppt >= 6) {
       const cs = conf.world.chunkSize;
       ctx.strokeStyle = "rgba(255,255,255,.28)";
       ctx.lineWidth = 1;
       ctx.beginPath();
-      const span = r.size * r.step;
-      for (let w = Math.ceil(r.x / cs) * cs; w <= r.x + span; w += cs) {
-        const X = sx(edge((w - r.x) / r.step));
-        ctx.moveTo(X, sy(edge(0)));
-        ctx.lineTo(X, sy(edge(r.size)));
+      for (let w = Math.ceil(t.wx(0) / cs) * cs; w <= t.wx(t.w); w += cs) {
+        const X = Math.round(t.sx(w)) + 0.5;
+        ctx.moveTo(X, 0);
+        ctx.lineTo(X, t.h);
       }
-      for (let w = Math.ceil(r.y / cs) * cs; w <= r.y + span; w += cs) {
-        const Y = sy(edge((w - r.y) / r.step));
-        ctx.moveTo(sx(edge(0)), Y);
-        ctx.lineTo(sx(edge(r.size)), Y);
+      for (let w = Math.ceil(t.wy(0) / cs) * cs; w <= t.wy(t.h); w += cs) {
+        const Y = Math.round(t.sy(w)) + 0.5;
+        ctx.moveTo(0, Y);
+        ctx.lineTo(t.w, Y);
       }
       ctx.stroke();
     }
-    if (this.prefs.overlays.items && scale >= 5) {
-      const rad = Math.max(1.5, scale * 0.22);
-      const x0 = Math.max(0, Math.floor(-sx(0) / scale)), y0 = Math.max(0, Math.floor(-sy(0) / scale));
-      const x1 = Math.min(r.size - 1, x0 + Math.ceil(cw / scale) + 1), y1 = Math.min(r.size - 1, y0 + Math.ceil(ch / scale) + 1);
-      for (let y = y0; y <= y1; y++) {
-        for (let x = x0; x <= x1; x++) {
-          const it = r.item[y * r.size + x];
-          if (it < 0) continue;
-          const c = itemColor(conf.items.items[it].key);
-          ctx.fillStyle = `rgb(${c.map(Math.round).join(",")})`;
-          ctx.beginPath();
-          ctx.arc(sx(x), sy(y), rad, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "rgba(0,0,0,.55)";
-          ctx.lineWidth = 1;
-          ctx.stroke();
+
+    const cell = t.ppt * step;
+    if (this.prefs.overlays.items && cell >= 5) {
+      const rad = Math.max(1.5, cell * 0.22);
+      ctx.strokeStyle = "rgba(0,0,0,.55)";
+      ctx.lineWidth = 1;
+      for (const b of this.blocks.values()) {
+        if (b.step !== step) continue;
+        const span = BLOCK * step, wx0 = b.bx * span, wy0 = b.by * span;
+        const c0 = Math.max(0, Math.floor((t.wx(0) - wx0) / step)), c1 = Math.min(BLOCK - 1, Math.floor((t.wx(t.w) - wx0) / step));
+        const r0 = Math.max(0, Math.floor((t.wy(0) - wy0) / step)), r1 = Math.min(BLOCK - 1, Math.floor((t.wy(t.h) - wy0) / step));
+        for (let row = r0; row <= r1; row++) {
+          for (let col = c0; col <= c1; col++) {
+            const it = b.region.item[row * BLOCK + col];
+            if (it < 0) continue;
+            const c = itemColor(b.conf.items.items[it].key);
+            ctx.fillStyle = `rgb(${c.map(Math.round).join(",")})`;
+            ctx.beginPath();
+            ctx.arc(t.sx(wx0 + (col + 0.5) * step), t.sy(wy0 + (row + 0.5) * step), rad, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
         }
       }
     }
-    const p = this.sampleOf(this.prefs.pinned);
+
+    const p = this.prefs.pinned;
     if (p) {
       ctx.strokeStyle = "#fff";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(sx(p.x), sy(p.y), Math.max(6, scale), 0, Math.PI * 2);
+      ctx.arc(t.sx(p.x + step / 2), t.sy(p.y + step / 2), Math.max(6, cell), 0, Math.PI * 2);
       ctx.stroke();
+    }
+    if (this.hover) {
+      const hx = Math.floor(this.hover.x / step) * step, hy = Math.floor(this.hover.y / step) * step;
+      const s = Math.max(cell, 3);
+      ctx.strokeStyle = "rgba(255,255,255,.8)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(t.sx(hx + step / 2) - s / 2, t.sy(hy + step / 2) - s / 2, s, s);
     }
   }
 
@@ -759,20 +1069,29 @@ export class MapApp {
 
     this.previewRoot.addEventListener("input", (ev) => {
       const el = ev.target as HTMLInputElement;
-      const key = el.dataset.p as keyof MapRegionRequest | undefined;
+      const key = el.dataset.p as keyof PreviewArea | undefined;
+      const a = this.prefs.area;
       if (!key) return;
-      if (key === "size" || key === "step") return this.setRegion({ [key]: Number(el.value) });
-      const value = typedNum(el.value, { min: -1e6, max: 1e6, integer: true }, this.prefs.region[key]);
-      this.setRegion({ [key]: value }, false);
+      if (key === "size") {
+        a.size = Number(el.value);
+        syncPreview(this.previewRoot, a);
+        this.afterView();
+        return this.savePrefs();
+      }
+      const value = typedNum(el.value, { min: -1e6, max: 1e6, integer: true }, NaN);
+      if (!Number.isFinite(value)) return;
+      if (key === "pixel") return this.setPixel(value);
+      this.setCentre(key === "x" ? value : a.x, key === "y" ? value : a.y);
     });
+    // A typed pixel size of 0 or -1 shows as 1 once the field is left.
+    this.previewRoot.addEventListener("change", () => syncPreview(this.previewRoot, this.prefs.area));
     this.previewRoot.addEventListener("click", (ev) => {
       const btn = (ev.target as Element).closest<HTMLElement>("[data-act]");
-      const r = this.prefs.region;
-      const span = r.size * r.step;
+      const a = this.prefs.area;
       if (btn?.dataset.act === "move") {
-        const half = Math.round(span / 2);
-        this.setRegion({ x: r.x + Number(btn.dataset.dx) * half, y: r.y + Number(btn.dataset.dy) * half });
-      } else if (btn?.dataset.act === "centre") this.setRegion({ x: -Math.round(span / 2), y: -Math.round(span / 2) });
+        const half = Math.round((a.size * this.step) / 2);
+        this.setCentre(Math.round(a.x) + Number(btn.dataset.dx) * half, Math.round(a.y) + Number(btn.dataset.dy) * half);
+      } else if (btn?.dataset.act === "centre") this.setCentre(0, 0);
     });
     this.tileRoot.addEventListener("click", (ev) => {
       if ((ev.target as Element).closest("[data-act=unpin]")) {
@@ -817,11 +1136,10 @@ export class MapApp {
       const key = el.dataset.overlay as keyof Overlays | undefined;
       if (!key) return;
       this.prefs.overlays[key] = el.checked;
-      if (key === "shade") this.paint();
-      else this.view.requestDraw();
+      this.view.requestDraw();
       this.savePrefs();
     });
-    this.view.bindZoomButtons(byId("zoomOut"), byId("zoomFit"), byId("zoomIn"));
+    this.view.bindZoomButtons(byId("zoomOut"), byId("zoomFit"), byId("zoomIn"), () => this.setPixel(1));
     this.pipelineRoot.addEventListener("click", (ev) => {
       const el = ev.target as Element;
       const layer = el.closest<HTMLElement>("[data-layer]")?.dataset.layer;
@@ -865,7 +1183,14 @@ export class MapApp {
     });
   }
 
+  /** While dragging: saved once the map stops. */
+  private savePrefsSoon(): void {
+    clearTimeout(this.prefsTimer);
+    this.prefsTimer = setTimeout(() => this.savePrefs(), 400);
+  }
+
   private savePrefs(): void {
+    clearTimeout(this.prefsTimer);
     this.prefs.open = [...this.open];
     writeLocal(PREFS_KEY, this.prefs);
   }

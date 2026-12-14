@@ -3,7 +3,7 @@
  * them in an ImageData, the tests call it directly.
  */
 import { fieldRange, type LayerDef } from "../../../lib/engine/generator/map/layers.ts";
-import type { MapConf, MapRegion, Overlays } from "../types.ts";
+import type { FieldKey, MapConf, MapRegion, Overlays } from "../types.ts";
 
 export type RGB = [number, number, number];
 
@@ -143,22 +143,29 @@ interface PaintContext {
 /** Layers that look like the ground: the shade applies to them. */
 const SHADED = new Set(["final", "rgb", "biome", "level", "bands", "item", "peak"]);
 
-/** RGBA pixels of `layer`, one per sample. */
-export function paintLayer(r: MapRegion, conf: MapConf, layer: LayerDef, overlays: Overlays, out: Uint8ClampedArray): void {
+/**
+ * RGBA pixels of `layer`, one per sample. The colour ranges of the "level"
+ * and "signed" layers come from `stats` (every loaded block put together,
+ * so the blocks of the map match); `r` by default.
+ */
+export function paintLayer(r: MapRegion, conf: MapConf, layer: LayerDef, overlays: Overlays, out: Uint8ClampedArray, stats: MapRegion = r): void {
   const ctx: PaintContext = {
     biomeColors: conf.biomes.biomes.map((_, i) => classColor(i)),
     itemColors: conf.items.items.map((it) => itemColor(it.key)),
   };
-  if (layer.kind === "signed") ctx.range = fieldRange(r, layer.field!);
-  if (layer.kind === "level") ctx.levels = levelRange(r, conf, layer.field as "genLvl" | "genLvl2" | "lvl");
+  if (layer.kind === "signed") ctx.range = fieldRange(stats, layer.field!);
+  if (layer.kind === "level") ctx.levels = levelRange(stats, conf, layer.field as "genLvl" | "genLvl2" | "lvl");
   const shade = overlays.shade && SHADED.has(layer.kind);
   const size = r.size, lvl = r.fields.lvl, fLvl = r.fields.fLvl;
   const k = 0.06 / r.step;
   for (let i = 0; i < size * size; i++) {
     const c = colorAt(r, conf, layer, i, ctx);
     let s = 1;
-    if (shade && i >= size + 1 && i % size > 0 && fLvl[i] >= conf.world.waterLvl) {
-      s = Math.max(0.65, Math.min(1.35, 1 + (lvl[i] - lvl[i - size - 1]) * k));
+    if (shade && fLvl[i] >= conf.world.waterLvl) {
+      // Slope from the up-left neighbour; on the first row or column, from the down-right one (no seam between blocks).
+      const row = (i / size) | 0, col = i - row * size;
+      const d = row > 0 && col > 0 ? lvl[i] - lvl[i - size - 1] : row < size - 1 && col < size - 1 ? lvl[i + size + 1] - lvl[i] : 0;
+      s = Math.max(0.65, Math.min(1.35, 1 + d * k));
     }
     const o = i * 4;
     out[o] = c[0] * s;
@@ -166,4 +173,36 @@ export function paintLayer(r: MapRegion, conf: MapConf, layer: LayerDef, overlay
     out[o + 2] = c[2] * s;
     out[o + 3] = 255;
   }
+}
+
+/** Every loaded block put together, for the stats, the legend and the colour ranges. Only the arrays they read are filled. */
+export function joinRegions(blocks: MapRegion[], fields: readonly FieldKey[]): MapRegion | null {
+  if (!blocks.length) return null;
+  const n = blocks.reduce((t, b) => t + b.item.length, 0);
+  const join = <T extends Float32Array | Uint8Array | Int16Array>(get: (b: MapRegion) => T, make: (n: number) => T): T => {
+    const o = make(n);
+    let at = 0;
+    for (const b of blocks) {
+      const a = get(b);
+      o.set(a, at);
+      at += a.length;
+    }
+    return o;
+  };
+  const first = blocks[0];
+  const want = new Set(fields);
+  const empty = new Float32Array(0);
+  return {
+    ...first,
+    fields: Object.fromEntries(
+      Object.keys(first.fields).map((k) => [k, want.has(k as FieldKey) ? join((b) => b.fields[k as FieldKey], (m) => new Float32Array(m)) : empty]),
+    ) as Record<FieldKey, Float32Array>,
+    peakType: join((b) => b.peakType, (m) => new Uint8Array(m)),
+    climate: join((b) => b.climate, (m) => new Uint8Array(m)),
+    biome: join((b) => b.biome, (m) => new Uint8Array(m)),
+    biomeRgb: new Uint8Array(0),
+    rgb: new Uint8Array(0),
+    item: join((b) => b.item, (m) => new Int16Array(m)),
+    ms: blocks.reduce((t, b) => t + b.ms, 0) / blocks.length,
+  };
 }

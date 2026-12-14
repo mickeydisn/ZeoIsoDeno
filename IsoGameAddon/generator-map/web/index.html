@@ -14,7 +14,7 @@
 <!--
   Header (save, revert, reload) over three columns:
   configs, preview area, tile, legend, stats (ui/sidebar.ts)
-  | the map of the shown layer and the steps of the construction (lib/web/mapView.ts, ui/paint.ts, ui/pipeline.ts)
+  | the endless map of the shown layer, loaded block by block, and the steps of the construction (ui/worldView.ts, ui/paint.ts, ui/pipeline.ts)
   | the files of the config, one tab per step (ui/inspector.ts).
 -->
 <div class="shell">
@@ -85,13 +85,13 @@
           <label class="check" title="A dot on each tile with an item (zoom in)"><input type="checkbox" data-overlay="items"> Items</label>
         </div>
         <div class="map-zoom">
-          <button type="button" id="zoomOut" title="Zoom out">−</button>
-          <button type="button" id="zoomFit" title="Whole area (double-click the map)">Fit</button>
-          <button type="button" id="zoomIn" title="Zoom in">+</button>
+          <button type="button" id="zoomOut" title="Zoom out (smaller pixel size)">−</button>
+          <button type="button" id="zoomFit" title="Pixel size 1: one tile per pixel">1:1</button>
+          <button type="button" id="zoomIn" title="Zoom in (bigger pixel size)">+</button>
         </div>
       </div>
       <div class="map-wrap"><canvas id="map"></canvas></div>
-      <div class="map-hover mono" id="hoverInfo">Drag to pan, wheel to zoom, click to pin a tile. ← → change the layer.</div>
+      <div class="map-hover mono" id="hoverInfo">Drag to pan (the map is endless), wheel to change the pixel size, click to pin a tile. ← → change the layer.</div>
       <div class="pipeline" id="pipeline"></div>
     </main>
 

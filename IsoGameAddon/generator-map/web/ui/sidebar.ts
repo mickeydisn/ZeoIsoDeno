@@ -1,13 +1,13 @@
 /// <reference lib="dom" />
 /**
- * Left column: the config folders, the preview area (where in the world,
- * how big, how many tiles per sample), the tile under the pointer through
- * every step, the legend of the shown layer, and the stats of the run.
+ * Left column: the config folders, the preview area (centre, map size,
+ * pixel size), the tile under the pointer through every step, the legend of
+ * the shown layer, and the stats of the loaded blocks.
  */
 import { esc } from "../../../lib/web/dom.ts";
 import { countClasses, fieldRange, type LayerDef } from "../../../lib/engine/generator/map/layers.ts";
 import { isDirty, type LoadedMap } from "../../../lib/engine/generator/map/model.ts";
-import { type MapConf, type MapRegion, type MapRegionRequest, PEAK_TYPES } from "../types.ts";
+import { type MapConf, type MapRegion, PEAK_TYPES, type PreviewArea, pixelStep } from "../types.ts";
 import { classColor, cssRamp, cssRgb, itemColor, LAND_CSS, levelRange, peakColor, SEA_CSS } from "./paint.ts";
 
 export function renderConfigList(root: HTMLElement, configs: Map<string, LoadedMap>, current: string): void {
@@ -22,37 +22,56 @@ export function renderConfigList(root: HTMLElement, configs: Map<string, LoadedM
   }).join("") || `<p class="hint">No config.</p>`;
 }
 
-export const PREVIEW_SIZES = [128, 192, 256, 320, 384, 512];
-export const PREVIEW_STEPS = [1, 2, 4, 8, 16, 32];
+/** "Map size": samples per side of the area loaded around the centre of the screen. */
+export const PREVIEW_SIZES = [256, 384, 512, 768, 1024];
+/** Pixel sizes the wheel and the − / + buttons go through. */
+export const PIXEL_STEPS = [-64, -32, -16, -8, -4, -2, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32];
 
-export function renderPreview(root: HTMLElement, req: MapRegionRequest): void {
-  const span = req.size * req.step;
+export function renderPreview(root: HTMLElement, area: PreviewArea): void {
   root.innerHTML = `
     <div class="field-row">
-      <label class="field" title="World tile of the top-left corner">x <input type="number" id="p-x" data-p="x" step="1" value="${req.x}"></label>
-      <label class="field" title="World tile of the top-left corner">y <input type="number" id="p-y" data-p="y" step="1" value="${req.y}"></label>
+      <label class="field" title="World tile at the centre of the map">x <input type="number" id="p-x" data-p="x" step="1"></label>
+      <label class="field" title="World tile at the centre of the map">y <input type="number" id="p-y" data-p="y" step="1"></label>
     </div>
     <div class="field-row">
-      <label class="field" title="Samples per side">Size <select id="p-size" data-p="size">${
-    PREVIEW_SIZES.map((s) => `<option value="${s}"${s === req.size ? " selected" : ""}>${s}</option>`).join("")
-  }</select></label>
-      <label class="field" title="Tiles per sample: 1 = every tile, smoothed by chunk like the game; more = overview (not smoothed)">Tiles / sample
-        <select id="p-step" data-p="step">${
-    PREVIEW_STEPS.map((s) => `<option value="${s}"${s === req.step ? " selected" : ""}>${s === 1 ? "1 (exact)" : s}</option>`).join("")
+      <label class="field" title="Samples per side of the area loaded around the centre of the screen (block by block, nearest first)">Map size <select id="p-size" data-p="size">${
+    PREVIEW_SIZES.map((s) => `<option value="${s}"${s === area.size ? " selected" : ""}>${s}</option>`).join("")
   }</select></label>
     </div>
+    <div class="field-row">
+      <label class="field" title="n &gt; 0: one tile is n pixels. n &lt; 0: one pixel is |n| tiles (one sample every |n| tiles: overview, levels not smoothed). The wheel changes it.">Pixel size
+        <input type="number" id="p-pixel" data-p="pixel" step="1" min="-256" max="64"></label>
+    </div>
     <div class="btn-row move-row">
-      <div class="move-pad" title="Move by half the area">
+      <div class="move-pad" title="Move by half the loaded area">
         <button type="button" data-act="move" data-dx="-1" data-dy="0">←</button>
         <button type="button" data-act="move" data-dx="0" data-dy="-1">↑</button>
         <button type="button" data-act="move" data-dx="0" data-dy="1">↓</button>
         <button type="button" data-act="move" data-dx="1" data-dy="0">→</button>
       </div>
-      <button type="button" data-act="centre" title="Centre the area on world tile (0, 0)">Centre 0, 0</button>
+      <button type="button" data-act="centre" title="Centre the map on world tile (0, 0)">Centre 0, 0</button>
     </div>
-    <p class="hint">${span} × ${span} tiles from (${req.x}, ${req.y}).${
-    req.step > 1 ? ` Overview: one sample every ${req.step} tiles, levels not smoothed.` : " Click a tile to pin it."
-  }</p>`;
+    <p class="hint" id="p-hint"></p>`;
+  syncPreview(root, area);
+}
+
+/** Puts the area in the fields (not the one being typed in) and the hint. */
+export function syncPreview(root: HTMLElement, area: PreviewArea): void {
+  const set = (id: string, v: number) => {
+    const el = root.querySelector<HTMLInputElement>(`#${id}`);
+    if (el && document.activeElement !== el) el.value = String(v);
+  };
+  set("p-x", Math.round(area.x));
+  set("p-y", Math.round(area.y));
+  set("p-pixel", area.pixel);
+  const step = pixelStep(area.pixel);
+  const span = area.size * step;
+  const hint = root.querySelector("#p-hint");
+  if (hint) {
+    hint.textContent = `${area.pixel >= 1 ? `1 tile = ${Math.max(1, area.pixel)} px` : `1 px = ${step} tiles`}. ` +
+      `Loads ${span} × ${span} tiles around the centre.` +
+      (step > 1 ? ` Overview: one sample every ${step} tiles, levels not smoothed.` : " Click a tile to pin it.");
+  }
 }
 
 const n3 = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(3));
@@ -106,7 +125,7 @@ export function renderLegend(root: HTMLElement, r: MapRegion | null, conf: MapCo
     root.innerHTML = `<p class="hint">…</p>`;
     return;
   }
-  const total = r.size * r.size;
+  const total = r.item.length;
   const pct = (n: number) => `${((n / total) * 100).toFixed(n / total < 0.1 ? 1 : 0)}%`;
   const bar = (css: string, lo: string, hi: string) =>
     `<div class="lg-bar" style="background:${css}"></div><div class="lg-ends mono"><span>${lo}</span><span>${hi}</span></div>`;
@@ -174,16 +193,26 @@ export function renderLegend(root: HTMLElement, r: MapRegion | null, conf: MapCo
   root.innerHTML = html;
 }
 
-export function renderStats(root: HTMLElement, r: MapRegion | null, conf: MapConf | null, error: string): void {
+/** Where the loading is: blocks shown and still to load, time per block. */
+export interface LoadInfo {
+  blocks: number;
+  loading: number;
+  /** Mean generation time of a block. */
+  ms: number;
+}
+
+/** Stats of the loaded blocks (r: every loaded block put together). */
+export function renderStats(root: HTMLElement, r: MapRegion | null, conf: MapConf | null, error: string, info?: LoadInfo): void {
+  const loading = info?.loading ? `<p class="hint">Loading ${info.loading} block${info.loading === 1 ? "" : "s"}…</p>` : "";
   if (error) {
-    root.innerHTML = `<p class="warn-line">${esc(error)}</p>`;
+    root.innerHTML = `<p class="warn-line">${esc(error)}</p>${loading}`;
     return;
   }
-  if (!r || !conf) {
-    root.innerHTML = `<p class="hint">Generating…</p>`;
+  if (!r || !conf || !r.item.length) {
+    root.innerHTML = loading || `<p class="hint">Generating…</p>`;
     return;
   }
-  const total = r.size * r.size;
+  const total = r.item.length;
   let sea = 0, items = 0;
   for (let i = 0; i < total; i++) {
     if (r.fields.fLvl[i] < conf.world.waterLvl) sea++;
@@ -192,11 +221,12 @@ export function renderStats(root: HTMLElement, r: MapRegion | null, conf: MapCon
   const [lo, hi] = fieldRange(r, "lvl");
   const biomes = new Set(r.biome).size;
   root.innerHTML = `<dl class="stats">
-    <dt>Samples</dt><dd>${r.size} × ${r.size}${r.step > 1 ? ` · 1 per ${r.step} tiles` : ""}</dd>
+    <dt>Blocks</dt><dd>${info?.blocks ?? 1} <span class="muted">(${r.size} × ${r.size} samples)</span></dd>
+    <dt>Samples</dt><dd>${total}${r.step > 1 ? ` · 1 per ${r.step} tiles` : ""}</dd>
     <dt>Sea</dt><dd>${((sea / total) * 100).toFixed(1)}%</dd>
     <dt>Biomes</dt><dd>${biomes}</dd>
     <dt>Items</dt><dd>${items} (${((items / total) * 100).toFixed(1)}%)</dd>
     <dt>Levels</dt><dd>${lo.toFixed(1)} … ${hi.toFixed(1)}</dd>
-    <dt>Time</dt><dd>${r.ms.toFixed(0)} ms</dd>
-  </dl>`;
+    <dt>Time</dt><dd>${(info?.ms ?? r.ms).toFixed(0)} ms / block</dd>
+  </dl>${loading}`;
 }

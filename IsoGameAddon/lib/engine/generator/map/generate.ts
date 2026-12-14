@@ -378,14 +378,20 @@ export function smoothByChunk(grid: Grid, lvl: Float64Array, chunkSize: number, 
 
 // ---------- region ----------
 
-/** Keeps the noise step between runs: edits of relief, biomes or items skip it. */
+/**
+ * Keeps the noise step between runs: edits of relief, biomes or items skip it.
+ * Holds the last `capacity` grids (least recently used dropped), so a map
+ * made of many blocks keeps the noise of each; `key` and `grid` are the last used.
+ */
 export interface NoiseCache {
   key: string;
   grid: NoiseGrid | null;
+  capacity: number;
+  entries: Map<string, NoiseGrid>;
 }
 
-export function newNoiseCache(): NoiseCache {
-  return { key: "", grid: null };
+export function newNoiseCache(capacity = 1): NoiseCache {
+  return { key: "", grid: null, capacity: Math.max(1, Math.floor(capacity)), entries: new Map() };
 }
 
 /** The grid generated for a request: whole chunks plus their border when step is 1. */
@@ -404,14 +410,14 @@ export function generateRegion(conf: MapConf, req: MapRegionRequest, cache?: Noi
   const cm = compiled ?? compileMap(conf);
   const grid = gridOf(conf, req);
   const key = JSON.stringify([{ ...conf.world, description: "" }, conf.noise, grid]);
-  let ng: NoiseGrid;
-  if (cache && cache.key === key && cache.grid) ng = cache.grid;
-  else {
-    ng = noiseGrid(cm, grid);
-    if (cache) {
-      cache.key = key;
-      cache.grid = ng;
-    }
+  let ng = cache?.entries.get(key);
+  if (!ng) ng = noiseGrid(cm, grid);
+  if (cache) {
+    cache.entries.delete(key);
+    cache.entries.set(key, ng);
+    while (cache.entries.size > cache.capacity) cache.entries.delete(cache.entries.keys().next().value!);
+    cache.key = key;
+    cache.grid = ng;
   }
   const tg = tilesGrid(cm, ng);
   const smooth = grid.step === 1
