@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Animation Variants</title>
+  <link rel="stylesheet" href="./lib/css/theme.css">
+  <link rel="stylesheet" href="./lib/css/base.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.ts"></script>
+</head>
+<body>
+<!--
+  Header: title and the file actions, then the view settings and the status;
+  over three columns:
+  animation config (variants), reference sheets, preview, export, palette and keys (ui/sidebar.ts, ui/inspector.ts) |
+  the animation and the sheet (ui/stage.ts) | denoise, style, the group and the selected part (ui/inspector.ts).
+-->
+<div id="animGen" class="shell">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <h1>Animation Variants</h1>
+        <p>Finds the body parts of the reference animations by colour and place, then recolours, resizes and restyles them: one variant for every animation. Saves to IsoConf/generator-annimation/.</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="btnReload" title="Read the variants and the reference folder again">Reload</button>
+        <button type="button" id="btnRevert" disabled title="Back to the saved file">Revert</button>
+        <button type="button" id="btnSaveAll" disabled title="Save every changed variant">Save all</button>
+        <button type="button" class="primary" id="btnSave" disabled title="Save this variant (Ctrl+S)">Save</button>
+      </div>
+    </div>
+    <div class="top-row">
+      <div class="params">
+        <div class="seg" role="radiogroup" aria-label="Show" id="viewMode">
+          <button type="button" role="radio" data-view="result" aria-checked="true" title="The variant (V)">Result</button>
+          <button type="button" role="radio" data-view="original" aria-checked="false" title="The reference sheet (O, or hold Space)">Original</button>
+          <button type="button" role="radio" data-view="mask" aria-checked="false" title="The parts found, one colour each (M)">Parts</button>
+        </div>
+        <label class="field inline">View
+          <input id="viewScale" type="number" min="0.25" max="6" step="0.25" value="1" inputmode="decimal">
+        </label>
+        <label class="check"><input type="checkbox" id="showGrid" checked> Grid</label>
+        <label class="check" title="Body box of each cell, and the band of the selected part"><input type="checkbox" id="showBands"> Bands</label>
+        <label class="check" title="Click the sheet to add the colour under the pointer to the selected part (P)"><input type="checkbox" id="pickMode"> Pick colours</label>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite">Loading…</div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar">
+      <details class="insp-sec disclose" id="configSec" open>
+        <summary><h2>Animation Config</h2><span class="hint">IsoConf/generator-annimation/</span></summary>
+        <div class="inspector-body">
+          <div id="variantList" class="menu-list flush-list"></div>
+          <div class="btn-row cfg-actions">
+            <button type="button" id="btnNew" title="A new variant with the default parts">New</button>
+            <button type="button" id="btnDuplicate" title="Copy this variant under another name">Duplicate</button>
+            <button type="button" class="danger" id="btnDelete" title="Delete this variant's file (its exported PNGs stay)">Delete</button>
+          </div>
+        </div>
+      </details>
+      <details class="insp-sec disclose" id="sourcesSec" open>
+        <summary><h2>Animations</h2><span class="hint" id="sourceCount"></span></summary>
+        <div class="inspector-body flush"><div id="sourceList" class="menu-list"></div></div>
+      </details>
+      <details class="insp-sec disclose" id="previewSec" open>
+        <summary><h2>Preview</h2></summary>
+        <div class="inspector-body" id="previewBody"></div>
+      </details>
+      <details class="insp-sec disclose" id="exportSec" open>
+        <summary><h2>Variant &amp; export</h2></summary>
+        <div class="inspector-body" id="exportBody"></div>
+      </details>
+      <details class="insp-sec disclose" id="paletteSec" open>
+        <summary><h2>Palette</h2><span class="hint">this sheet</span></summary>
+        <div class="inspector-body">
+          <div id="palette" class="palette"></div>
+          <p class="hint">Main colours of the sheet, marked with the part holding most of their pixels (✕: none). Click one to add it to the selected part.</p>
+        </div>
+      </details>
+      <details class="insp-sec disclose" id="keysSec">
+        <summary><h2>Keys</h2></summary>
+        <div class="inspector-body">
+          <dl class="stats">
+            <dt>Click</dt><dd>select the part under the pointer</dd>
+            <dt>Shift+click</dt><dd>add the colour to the selected part</dd>
+            <dt>Alt+click</dt><dd>remove the closest seed of the selected part</dd>
+            <dt>P</dt><dd>pick colours on / off</dd>
+            <dt>V O M</dt><dd>result / original / parts</dd>
+            <dt>Space (hold)</dt><dd>original</dd>
+            <dt>H</dt><dd>hide / show the selected part</dd>
+            <dt>↑ ↓</dt><dd>previous / next part</dd>
+            <dt>PgUp PgDn</dt><dd>previous / next animation</dd>
+            <dt>Esc</dt><dd>stop picking colours</dd>
+            <dt>Ctrl+S</dt><dd>save the variant</dd>
+          </dl>
+        </div>
+      </details>
+    </aside>
+
+    <section class="main">
+      <div class="stage-h">
+        <h2 id="stageTitle">No sheet</h2>
+        <p class="hint" id="stageHint">Hover the sheet: colour and part under the pointer.</p>
+      </div>
+      <div id="stage">
+        <div id="animBox"></div>
+        <div class="shot checker" id="shot" hidden>
+          <canvas id="sheet"></canvas>
+          <canvas id="overlay"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <aside class="inspector" id="inspector">
+      <details class="insp-sec disclose" id="denoiseSec" open>
+        <summary><h2>Denoise</h2><span class="hint">source, masks, after</span></summary>
+        <div class="inspector-body" id="denoiseBody"></div>
+      </details>
+      <details class="insp-sec disclose" id="styleSec">
+        <summary><h2>Style</h2><span class="hint">whole character</span></summary>
+        <div class="inspector-body" id="styleBody"></div>
+      </details>
+      <details class="insp-sec disclose" id="groupSec" open>
+        <summary><h2>Group</h2><span class="hint" id="groupLabel"></span></summary>
+        <div class="inspector-body" id="groupBody"></div>
+      </details>
+      <details class="insp-sec disclose" id="partSec" open>
+        <summary><h2>Part</h2><span class="hint" id="partLabel"></span></summary>
+        <div class="inspector-body">
+          <div id="partPick" class="part-pick"></div>
+          <div class="btn-row part-actions">
+            <button type="button" id="btnAddPart" title="A new part, with the selected palette colour or none">+ Part</button>
+            <button type="button" id="btnRenamePart" title="Rename the part">Rename</button>
+            <button type="button" id="btnPartUp" title="Draw earlier (further back)">↑</button>
+            <button type="button" id="btnPartDown" title="Draw later (further front)">↓</button>
+            <button type="button" class="danger" id="btnRemovePart">Remove</button>
+          </div>
+          <p class="hint">Parts are drawn back to front. Pick one here or click it on the sheet: a pixel takes the closest part whose band and directions hold it.</p>
+          <div id="partBody"></div>
+        </div>
+      </details>
+    </aside>
+  </div>
+</div>
+<input type="file" id="jsonFile" accept=".json,application/json" hidden>
+</body>
+</html>

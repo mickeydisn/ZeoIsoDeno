@@ -17,6 +17,7 @@ import { composerRouter } from "./IsoGameAddon/asset-composer/serveComposer.ts";
 import { sheetEditorRouter } from "./IsoGameAddon/asset-sheet-editor/serveSheetEditor.ts";
 import { toolsCityRouter } from "./IsoGameAddon/generator-city/serveToolsCity.ts";
 import { mapGeneratorRouter } from "./IsoGameAddon/generator-map/serveMapGenerator.ts";
+import { animGeneratorRouter } from "./IsoGameAddon/generator-annimation/serveAnimGenerator.ts";
 import { worldRouter } from "./IsoGameAddon/game-world/serveWorld.ts";
 import { assetManagerRouter } from "./IsoGameAddon/asset-manager/serveAssetManager.ts";
 import { homeRouter } from "./IsoGameAddon/home/serveHome.ts";
@@ -129,6 +130,9 @@ app.use(toolsCityRouter.routes());
 app.use(toolsCityRouter.allowedMethods());
 app.use(mapGeneratorRouter.routes());
 app.use(mapGeneratorRouter.allowedMethods());
+// /generator-annimation/  (Animation Variants: recolour / resize body parts of the reference animations)
+app.use(animGeneratorRouter.routes());
+app.use(animGeneratorRouter.allowedMethods());
 // /game-world/  (saved worlds: map config + saved tiles, one db per world)
 app.use(worldRouter.routes());
 app.use(worldRouter.allowedMethods());

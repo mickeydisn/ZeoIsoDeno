@@ -14,7 +14,8 @@ export interface ComposerConfig {
   source: string;
   /** Folder of the export, relative to the repository root. */
   target: string;
-  groups: { name: string; rows: number }[];
+  /** Layout: the first row's (null: empty group); "anim" exports a folder of animations. */
+  groups: { name: string; rows: number; layout: string | null }[];
 }
 
 /** The Row Composer configs ([] when the composer is not served here). */

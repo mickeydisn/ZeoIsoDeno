@@ -175,7 +175,7 @@
     "Gemini_Generated_Image_u0sa1au0sa1au0sa.png": {
       "sheet": {},
       "rows": {
-        "0": { "offset_y": 10, "scale_y": 0.91 },
+        "0": { "offset_y": 14, "scale": 1.03, "scale_y": 0.84 },
         "3": { "offset_y": 12, "scale_y": 0.9 },
         "4": { "offset_y": 15, "scale_y": 0.9 },
         "5": { "offset_y": 14, "scale_y": 0.9 }
@@ -186,6 +186,19 @@
         "3:0": { "offset_y": -6, "scale_y": 1.04 },
         "4:0": { "offset_y": -3, "scale_y": 1.02 }
       }
+    },
+    "Gemini_Generated_Image_w0axjw0axjw0axjw-FliA.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {
+        "0:0": { "mirror": "left" },
+        "0:2": { "mirror": "left" }
+      }
+    },
+    "Gemini_Generated_Image_w0axjw0axjw0axjw-FliB.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
     },
     "Gemini_Generated_Image_w0axjw0axjw0axjw.png": {
       "sheet": {},

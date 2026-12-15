@@ -6,6 +6,7 @@ import {
   assetCellName,
   assetCellSize,
   assetImageCells,
+  assetImageSrc,
   assetSrcPath,
   fetchAssetConfig,
   TypeAssetGroupConfig,
@@ -60,31 +61,33 @@ export class AssetLoaderOpti {
 
     const baseUrl = originUrl();
 
-    const promises = this.assetList.map(
-      async (assetInfo: TypeAssetGroupConfig): Promise<void> => {
+    // One fetch per PNG: the sheet, or each file of a folder group.
+    const promises = this.assetList.flatMap((assetInfo: TypeAssetGroupConfig): Promise<void>[] => {
+      const srcs = [...new Set((assetInfo.images ?? []).map((im) => assetImageSrc(assetInfo, im)))];
+      return srcs.map(async (src) => {
         this.countLoad++;
         try {
-          const url = `${baseUrl}/${assetSrcPath(assetInfo.src)}`;
+          const url = `${baseUrl}/${assetSrcPath(src)}`;
           console.log(`Loading asset: ${url}`);
           const image: ImageBitmap = await loadImage(url);
-          this.loadAssetImage(assetInfo, image);
+          this.loadAssetImage(assetInfo, image, src);
         } catch (e) {
-          console.error(`Failed to load asset ${assetInfo.src}:`, e);
+          console.error(`Failed to load asset ${src}:`, e);
         }
-        return;
-      },
-    );
+      });
+    });
     await Promise.all(promises);
   }
 
   /**
-   * Cuts every image of the group into its cells: `<label>_<DIR>`. An
-   * animation frame is `<label>_<DIR>_<frame>`; frame 0 is also `<label>_<DIR>`
-   * (the still asset).
+   * Cuts every image of the group read from `src` into its cells:
+   * `<label>_<DIR>`. An animation frame is `<label>_<DIR>_<frame>`; frame 0
+   * is also `<label>_<DIR>` (the still asset).
    */
   private loadAssetImage(
     assetInfo: TypeAssetGroupConfig,
     sourceImg: ImageBitmap,
+    src: string,
   ): void {
     const { w, h } = assetCellSize(assetInfo);
 
@@ -97,6 +100,7 @@ export class AssetLoaderOpti {
     };
 
     assetInfo.images.forEach((info: TypeAssetImageConfig, idx: number) => {
+      if (assetImageSrc(assetInfo, info) !== src) return;
       for (const cell of assetImageCells(assetInfo.imgType, info, idx)) {
         const cimage = cutImage(cell.col, cell.row);
         const names = [assetCellName(info.label, cell)];

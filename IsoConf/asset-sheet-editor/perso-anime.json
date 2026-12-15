@@ -2,8 +2,23 @@
   "version": 1,
   "dir": "perso-anime",
   "sheets": {
+    "Gemini_Generated_Image_141954a2631c3f24.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Gemini_Generated_Image_185960fdbc4192de.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
     "Gemini_Generated_Image_18o3sf18o3sf18o3.png": {
       "sheet": { "offset_y": 8, "scale": 0.9 },
+      "rows": {},
+      "cells": {}
+    },
+    "Gemini_Generated_Image_3559782e5daaba4c.png": {
+      "sheet": { "offset_y": 7, "scale": 0.88 },
       "rows": {},
       "cells": {}
     },
@@ -23,27 +38,22 @@
       "cells": {}
     },
     "Gemini_Generated_Image_5sw2rd5sw2rd5sw2.png": {
-      "sheet": {},
+      "sheet": { "offset_x": -1, "offset_y": -4 },
       "rows": {},
       "cells": {}
     },
-    "Gemini_Generated_Image_7badv47badv47bad.png": {
-      "sheet": { "offset_y": 15, "scale": 0.8 },
+    "Gemini_Generated_Image_783d4587ea657ac5.png": {
+      "sheet": { "offset_y": 14, "scale": 0.88 },
       "rows": {},
       "cells": {}
     },
-    "Gemini_Generated_Image_9vcnxb9vcnxb9vcn.png": {
-      "sheet": { "offset_y": 6, "scale": 0.9 },
+    "Gemini_Generated_Image_85a8bbd0eeeb48ec.png": {
+      "sheet": { "offset_y": 7, "scale": 0.86 },
       "rows": {},
       "cells": {}
     },
-    "Gemini_Generated_Image_d9w8nmd9w8nmd9w8.png": {
-      "sheet": {},
-      "rows": {},
-      "cells": {}
-    },
-    "Gemini_Generated_Image_e3qxqye3qxqye3qx.png": {
-      "sheet": {},
+    "Gemini_Generated_Image_9adaf0f37eaa40b3.png": {
+      "sheet": { "offset_x": 8, "offset_y": -5 },
       "rows": {},
       "cells": {}
     },
@@ -58,7 +68,7 @@
       "cells": {}
     },
     "Gemini_Generated_Image_k854kuk854kuk854.png": {
-      "sheet": {},
+      "sheet": { "offset_y": 3, "scale": 0.94 },
       "rows": {},
       "cells": {}
     },
@@ -121,11 +131,6 @@
     },
     "Gemini_Generated_Image_uulk1ruulk1ruulk.png": {
       "sheet": {},
-      "rows": {},
-      "cells": {}
-    },
-    "Gemini_Generated_Image_v1hii9v1hii9v1hi.png": {
-      "sheet": { "offset_y": 20, "scale": 0.8 },
       "rows": {},
       "cells": {}
     },

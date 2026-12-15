@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * Center: the asset slots of the selected sheet (a row, two for perso, eight
- * for anim). Each slot: use it or not, its label (empty: the default one),
+ * for anim), or of the selected animation folder (one file each). Each slot: use it or not, its label (empty: the default one),
  * 8 directions, and its cells cut as the game cuts them, tagged with their
  * direction (and frame). With the anim layout and Play on (inspector), a slot
  * shows its animation instead: one canvas per direction of the axis.
@@ -18,9 +18,9 @@ import {
 } from "../../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
 import { animStrip } from "../../../lib/web/animPreview.ts";
 import {
-  defaultLabel,
   duplicateLabels,
   imageAtRow,
+  isFolderConf,
   newConfig,
   rowOutside,
   setRow8Axes,
@@ -28,7 +28,10 @@ import {
   setRowUsed,
   sheetCols,
   slotCells,
+  slotFileIndex,
+  slotLabel,
   slotRows,
+  slotSource,
 } from "../../../lib/engine/asset/manager/model.ts";
 import type { SheetItem, TypeAssetGroupConfig } from "../types.ts";
 import type { AppContext } from "./context.ts";
@@ -95,6 +98,13 @@ export class SheetView {
   private hintText(item: SheetItem, config: TypeAssetGroupConfig, hasConfig: boolean): string {
     if (!item.sheet) return `PNG not found in ${this.ctx.state.imageDir}: the game cannot load "${config.group}".`;
     const { w, h: ch } = assetCellSize(config);
+    if (item.sheet.files) {
+      const n = item.sheet.files.length;
+      const folder = `Animation folder · ${n} animation${n === 1 ? "" : "s"} (anim-1…${n}.png) of ${item.sheet.width}×${item.sheet.height}px`;
+      return hasConfig
+        ? `${folder}. Untick an animation to leave it out; an empty label takes the default name.`
+        : `${folder}. No config: the game does not load it. Create one on the right.`;
+    }
     const size = `${item.sheet.width}×${item.sheet.height}px · ${sheetCols(item.sheet, config)} × ${
       Math.floor(item.sheet.height / ch)
     } cells of ${w}×${ch}`;
@@ -160,7 +170,15 @@ export class SheetView {
         h(
           "div",
           { class: "slot-bar" },
-          h("span", { class: "rowno" }, span > 1 ? `rows ${row}-${row + span - 1}` : `row ${row}`),
+          h(
+            "span",
+            { class: "rowno" },
+            isFolderConf(config)
+              ? `anim-${slotFileIndex(config, row) + 1}`
+              : span > 1
+              ? `rows ${row}-${row + span - 1}`
+              : `row ${row}`,
+          ),
           h("label", { class: "check" }, refs.use, " Use"),
           refs.label,
           refs.axesBox,
@@ -186,18 +204,19 @@ export class SheetView {
     this.root.scrollTop = scrollTop;
   }
 
-  /** The animation of the slot at `row`: direction d is sheet row row + d, frame f column f. */
+  /** The animation of the slot at `row`: direction d is row row + d of its PNG, frame f column f. */
   private animNode(item: SheetItem, config: TypeAssetGroupConfig, row: number): HTMLElement {
     const { w, h: ch } = assetCellSize(config);
+    const src = slotSource(item.path, config, row);
     let bitmap: ImageBitmap | null = null;
-    if (item.sheet) {
-      this.ctx.sheets.get(item.path).then((b) => {
+    if (item.sheet && !rowOutside(item.sheet, config, row)) {
+      this.ctx.sheets.get(src.path).then((b) => {
         bitmap = b;
         this.ctx.ticker.invalidate();
-      }).catch((error) => this.ctx.setStatus(`Could not draw ${item.path}: ${(error as Error).message}`, "error"));
+      }).catch((error) => this.ctx.setStatus(`Could not draw ${src.path}: ${(error as Error).message}`, "error"));
     }
     return animStrip(this.ctx.ticker, this.ctx.state.anim, w, ch, (dir, frame) =>
-      bitmap ? { image: bitmap, sx: frame * w, sy: (row + dir) * ch, sw: w, sh: ch } : null);
+      bitmap ? { image: bitmap, sx: frame * w, sy: (src.row + dir) * ch, sw: w, sh: ch } : null);
   }
 
   /** Draws the slot's cells from the sheet, at the view zoom. */
@@ -214,14 +233,17 @@ export class SheetView {
     const zoom = this.ctx.state.scale * (globalThis.devicePixelRatio || 1);
     canvas.width = Math.max(1, Math.round(cols * w * zoom));
     canvas.height = Math.max(1, Math.round(span * ch * zoom));
+    // A folder slot whose file is missing stays empty.
+    if (item.sheet.files && rowOutside(item.sheet, config, row)) return;
+    const src = slotSource(item.path, config, row);
     try {
-      const bitmap = await this.ctx.sheets.get(item.path);
+      const bitmap = await this.ctx.sheets.get(src.path);
       const g = canvas.getContext("2d");
       if (!g) return;
       g.imageSmoothingQuality = "high";
-      g.drawImage(bitmap, 0, row * ch, cols * w, span * ch, 0, 0, canvas.width, canvas.height);
+      g.drawImage(bitmap, 0, src.row * ch, cols * w, span * ch, 0, 0, canvas.width, canvas.height);
     } catch (error) {
-      this.ctx.setStatus(`Could not draw ${item.path}: ${(error as Error).message}`, "error");
+      this.ctx.setStatus(`Could not draw ${src.path}: ${(error as Error).message}`, "error");
     }
   }
 
@@ -239,7 +261,7 @@ export class SheetView {
       s.use.checked = !!image;
       s.use.disabled = !hasConfig;
       s.label.disabled = !hasConfig;
-      s.label.placeholder = defaultLabel(config.group, row);
+      s.label.placeholder = slotLabel(config, row);
       if (document.activeElement !== s.label) s.label.value = image?.label ?? "";
       s.axesBox.hidden = fixedDirs;
       s.axes.checked = !!image?.["8axes"];
@@ -251,7 +273,7 @@ export class SheetView {
       s.label.classList.toggle("dup", !!users);
       s.note.className = outside && image ? "err" : "warn";
       s.note.textContent = outside && image
-        ? "outside the sheet"
+        ? (item.sheet?.files ? "file missing" : "outside the sheet")
         : users
         ? (elsewhere.length ? `label also in ${elsewhere.join(", ")}` : "label twice in this group")
         : "";
@@ -262,7 +284,7 @@ export class SheetView {
         const cell = cells.find((c) => c.col === t % cols && c.row === row + Math.floor(t / cols));
         tag.classList.toggle("off", !cell || !image);
         tag.firstElementChild!.textContent = !cell ? "–" : cell.frame === undefined ? cell.dir : `${cell.dir} ${cell.frame}`;
-        tag.title = cell ? assetCellName(image?.label || defaultLabel(config.group, row), cell) : "not cut";
+        tag.title = cell ? assetCellName(image?.label || slotLabel(config, row), cell) : "not cut";
       });
     }
   }

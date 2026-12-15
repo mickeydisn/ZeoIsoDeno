@@ -18,19 +18,31 @@ Deno.test("assetPaths: img/asset-gen/<dir> -> img/asset-opti/<dir>, one working 
   });
 });
 
-Deno.test("summarize: source, target and group row counts", () => {
+Deno.test("summarize: source, target, group row counts and layouts", () => {
   const summary = summarize("astro", {
     folder: "img/",
     input_path: "asset-gen/astro",
     output_path: "../asset-opti/astro",
-    groups: [{ name: NOT_USED, rows: [] }, { name: "Wall", rows: [{}, {}] }, { name: "" }],
+    sheets: { "a.png": { layout: "anim" }, "b.png": {} },
+    groups: [
+      { name: NOT_USED, rows: [] },
+      { name: "Wall", rows: [{}, {}] },
+      { name: "Walk", rows: [{ file: "a.png" }] },
+      { name: "Door", rows: [{ file: "b.png" }] },
+      { name: "" },
+    ],
   });
   assertEquals(summary, {
     name: "astro",
     folder: "img",
     source: "img/asset-gen/astro",
     target: "img/asset-opti/astro",
-    groups: [{ name: NOT_USED, rows: 0 }, { name: "Wall", rows: 2 }],
+    groups: [
+      { name: NOT_USED, rows: 0, layout: null },
+      { name: "Wall", rows: 2, layout: null },
+      { name: "Walk", rows: 1, layout: "anim" },
+      { name: "Door", rows: 1, layout: "default" },
+    ],
   });
   assertEquals(summarize("broken", null).groups, []);
 });

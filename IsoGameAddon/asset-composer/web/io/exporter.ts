@@ -1,36 +1,71 @@
 /// <reference lib="dom" />
 /**
- * Export: one PNG per group, NOT_USED skipped. Rows are stacked, each the
- * size of its layout (768x224, 1536x224, 768x448 or 768x1792).
+ * Export, NOT_USED skipped:
+ *  - a group: one PNG, <group>.png. Rows are stacked, each the size of its
+ *    layout (768x224, 1536x224 or 768x448);
+ *  - an animation group (anim layout): one folder, <group lowercase>/, with
+ *    one PNG per row (768x1792): anim-1.png, anim-2.png... (animFolder.ts).
  */
 import { safeFileName } from "../../../lib/web/fsAccess.ts";
 import { NOT_USED } from "../../../lib/engine/asset/composer/constants.ts";
 import { cellsOf, sheetOf } from "../../../lib/engine/asset/composer/config.ts";
+import { groupLayout } from "../../../lib/engine/asset/composer/layout.ts";
+import { animFileName, animFolderName, isAnimFileName } from "../../../lib/engine/asset/animFolder.ts";
 import type { RowPainter } from "../render/rowPainter.ts";
 import type { ComposerState, RowSlice } from "../types.ts";
 import type { SheetLibrary } from "./library.ts";
 
 export interface ExportJob {
+  /** The group. */
   name: string;
-  /** Unique (case-insensitive) PNG file name. */
+  /** Unique (case-insensitive) PNG path in the output folder: "Wall.png", "perso-move/anim-1.png". */
   filename: string;
   rows: RowSlice[];
 }
 
-export function exportJobs(state: ComposerState, library: SheetLibrary): ExportJob[] {
+/** True when `group` exports a folder of animations (anim layout), not one PNG. */
+export const isAnimGroup = (state: ComposerState, group: string): boolean =>
+  group !== NOT_USED && groupLayout(state, group) === "anim";
+
+/**
+ * The export of each group, in the output folder: "<group>.png", or for an
+ * animation group its folder "<group lowercase>" (holding anim-<n>.png).
+ * Unique, case ignored (a clash takes "-2", "-3"...).
+ */
+export function exportNames(state: ComposerState): Map<string, string> {
   const used = new Set<string>();
+  const names = new Map<string, string>();
+  for (const group of state.groups) {
+    if (group.name === NOT_USED) continue;
+    const anim = isAnimGroup(state, group.name);
+    const base = anim ? animFolderName(group.name) : safeFileName(group.name, "group");
+    const ext = anim ? "" : ".png";
+    let name = base + ext;
+    for (let n = 2; used.has(name.toLowerCase()); n++) name = `${base}-${n}${ext}`;
+    used.add(name.toLowerCase());
+    names.set(group.name, name);
+  }
+  return names;
+}
+
+export function exportJobs(state: ComposerState, library: SheetLibrary): ExportJob[] {
+  const names = exportNames(state);
   const jobs: ExportJob[] = [];
   for (const group of state.groups) {
-    if (group.name === NOT_USED || !group.rows.length) continue;
-    const base = safeFileName(group.name, "group");
-    let filename = base + ".png";
-    for (let n = 2; used.has(filename.toLowerCase()); n++) filename = `${base}-${n}.png`;
-    used.add(filename.toLowerCase());
+    const name = names.get(group.name);
+    if (!name || !group.rows.length) continue;
     const rows = group.rows.map((r) => library.row(r.file, r.index)).filter((r): r is RowSlice => !!r);
-    if (rows.length) jobs.push({ name: group.name, filename, rows });
+    if (!rows.length) continue;
+    if (isAnimGroup(state, group.name)) {
+      rows.forEach((row, i) => jobs.push({ name: group.name, filename: `${name}/${animFileName(i)}`, rows: [row] }));
+    } else jobs.push({ name: group.name, filename: name, rows });
   }
   return jobs;
 }
+
+/** True for a file of an animation folder ("perso-move/anim-3.png"): the composer owns it, it may delete it. */
+export const isAnimExport = (filename: string): boolean =>
+  filename.includes("/") && isAnimFileName(filename.slice(filename.lastIndexOf("/") + 1));
 
 /**
  * What each PNG is made of (file name -> rows, cell and sheet params): a PNG

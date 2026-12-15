@@ -22,18 +22,25 @@ export interface ConfigSummary {
   source: string;
   /** <folder>/<output_path>: where the export goes. */
   target: string;
-  /** The groups and their row counts (NOT_USED first). */
-  groups: { name: string; rows: number }[];
+  /** The groups, their row counts and layouts (their first row's; null when empty). NOT_USED first. */
+  groups: { name: string; rows: number; layout: string | null }[];
 }
 
 export function summarize(name: string, parsed: unknown): ConfigSummary {
   const raw = (parsed && typeof parsed === "object" ? parsed : {}) as Record<string, unknown>;
   const folder = folderOf(raw);
+  const sheets = (raw.sheets && typeof raw.sheets === "object" ? raw.sheets : {}) as Record<string, { layout?: unknown }>;
+  const layoutOfRow = (row: unknown): string | null => {
+    const file = (row as { file?: unknown } | null)?.file;
+    if (typeof file !== "string") return null;
+    const layout = sheets[file]?.layout;
+    return typeof layout === "string" ? layout : "default";
+  };
   const groups = (Array.isArray(raw.groups) ? raw.groups : [])
-    .map((g: { name?: unknown; rows?: unknown }) => ({
-      name: String(g?.name ?? ""),
-      rows: Array.isArray(g?.rows) ? g.rows.length : 0,
-    }))
+    .map((g: { name?: unknown; rows?: unknown }) => {
+      const rows = Array.isArray(g?.rows) ? g.rows : [];
+      return { name: String(g?.name ?? ""), rows: rows.length, layout: rows.length ? layoutOfRow(rows[0]) : null };
+    })
     .filter((g) => g.name);
   return {
     name,

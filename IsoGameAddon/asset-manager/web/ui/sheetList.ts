@@ -1,6 +1,11 @@
 /// <reference lib="dom" />
-/** Left column: every sheet, by folder, with how the configs use it. */
+/**
+ * Left column: every sheet, by folder, with how the configs use it. An
+ * animation folder (the Row Composer's export of an animation group) is one
+ * item, with the animation icon.
+ */
 import { byId, h, rememberFolders } from "../../../lib/web/dom.ts";
+import { animIcon } from "../../../lib/web/icons.ts";
 import { isDirty, itemCount, itemMatches, itemStatus, outsideCount } from "../../../lib/engine/asset/manager/model.ts";
 import type { SheetItem, SheetStatus } from "../types.ts";
 import type { AppContext } from "./context.ts";
@@ -61,17 +66,20 @@ export class SheetListView {
     const name = item.path.split("/").pop()!;
     const group = item.entries[0]?.config.group;
     const outside = item.entries.reduce((n, e) => n + outsideCount(item.sheet, e.config), 0);
+    const files = item.sheet?.files;
+    const kind = files ? `\nAnimation folder: ${files.length} animation${files.length === 1 ? "" : "s"} (${files.map((f) => f.name).join(", ")})` : "";
     return h(
       "button",
       {
         type: "button",
         class: "menu-item" + (item.path === this.ctx.state.selected ? " is-active" : ""),
-        title: `${item.path}${group ? ` -> ${group}` : ""}\n${STATUS_TEXT[status]}${
-          outside ? `\n${outside} assets below the last row of the sheet (cut empty)` : ""
+        title: `${item.path}${files ? "/" : ""}${group ? ` -> ${group}` : ""}${kind}\n${STATUS_TEXT[status]}${
+          outside ? `\n${outside} assets ${files ? "with no file" : "below the last row of the sheet (cut empty)"}` : ""
         }`,
         dataset: { path: item.path },
       },
-      h("span", { class: "name" }, name),
+      files && animIcon("Animation folder: one PNG per animation"),
+      h("span", { class: "name" }, files ? `${name}/` : name),
       item.entries.some(isDirty) && h("span", { class: "dirty-dot", title: "Not saved" }),
       h("span", { class: `badge ${status}${outside ? " over" : ""}` }, status === "unused" || status === "missing" ? status : itemCount(item)),
     );

@@ -24,8 +24,11 @@ import {
   sheetItems,
   slotCells,
   slotCount,
+  slotLabel,
   slotRows,
+  slotSource,
   useAllRows,
+  rowOutside,
 } from "../../lib/engine/asset/manager/model.ts";
 import type { SheetInfo, TypeAssetGroupConfig } from "../web/types.ts";
 import {
@@ -33,7 +36,12 @@ import {
   readAssetConfFiles,
   validateAssetConf,
 } from "../../../IsoGame/mapIso/asset/assetConfigFiles.ts";
-import { assetCellName, assetImageCells } from "../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
+import {
+  assetCellName,
+  assetImageCells,
+  assetImageRow,
+  assetImageSrc,
+} from "../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
 
 const sheet = (path: string, cols = 4, rows = 5): SheetInfo => ({ path, width: cols * 192, height: rows * 224 });
 
@@ -182,4 +190,67 @@ Deno.test("composerSource: the composer config and group that export a sheet", (
   assertEquals(composerSource("astrobase/Wall.png", "img/asset-opti", configs), { config: "astrobase", group: "Wall" });
   assertEquals(composerSource("astrobase/Door.png", "img/asset-opti", configs), null);
   assertEquals(composerSource("Wall.png", "img/asset-opti", configs), null);
+});
+
+Deno.test("composerSource: an animation folder links to its animation group", () => {
+  const configs = [{
+    name: "perso-anime",
+    target: "img/asset-opti/perso-anime",
+    groups: [{ name: "Perso-Move", layout: "anim" }, { name: "Wall", layout: "default" }],
+  }];
+  assertEquals(composerSource("perso-anime/perso-move", "img/asset-opti", configs), { config: "perso-anime", group: "Perso-Move" });
+  assertEquals(composerSource("perso-anime/Perso-Move.png", "img/asset-opti", configs), null);
+  assertEquals(composerSource("perso-anime/Wall.png", "img/asset-opti", configs), { config: "perso-anime", group: "Wall" });
+});
+
+/** An animation folder of `n` files (anim-1.png...), each one asset of 8 rows of 4 frames. */
+const animFolder = (path: string, names: string[]): SheetInfo => ({
+  path,
+  width: 768,
+  height: 1792,
+  files: names.map((name) => ({ name, width: 768, height: 1792 })),
+});
+
+Deno.test("folder config: one animation per file, slots by file, the game reads each file", () => {
+  const folder = animFolder("perso/walk", ["anim-1.png", "anim-2.png", "anim-4.png"]);
+  const c = newConfig(folder.path, []);
+  assertEquals([c.group, c.mgroup, c.imgType], ["walk", "perso", "anim"]);
+  // anim-3 is missing: 4 slots, the third has no file.
+  assertEquals(slotCount(folder, c), 4);
+  assertEquals(rowOutside(folder, c, 16), true);
+  assertEquals(useAllRows(folder, c), 3);
+  assertEquals(c.images, [
+    { file: "anim-1.png", label: "walk_001" },
+    { file: "anim-2.png", label: "walk_002" },
+    { file: "anim-4.png", label: "walk_004" },
+  ]);
+  assertEquals(slotRows(folder, c), [0, 8, 16, 24]);
+  assertEquals(imageAtRow(c, 24), 2);
+  assertEquals(slotLabel(c, 8), "walk_002");
+  assertEquals(slotSource(folder.path, c, 24), { path: "perso/walk/anim-4.png", row: 0 });
+  assertEquals(slotSource("env/Trees.png", conf(), 2), { path: "env/Trees.png", row: 2 });
+  assertEquals(setRowUsed(c, 8, false), true);
+  assertEquals(c.images.map((im) => im.file), ["anim-1.png", "anim-4.png"]);
+  assertEquals(resetLabels(c), 0);
+  // The game: each image from its own file, row 0.
+  assertEquals(assetImageSrc(c, c.images[1]), "perso/walk/anim-4.png");
+  assertEquals(assetImageRow(c.imgType, c.images[1], 1), 0);
+  assertEquals(assetImageCells(c.imgType, c.images[1], 1).length, 32);
+  assertEquals(validateAssetConf("walk", c), []);
+  assertEquals(itemStatus({ path: folder.path, sheet: folder, entries: [entryFromFile("walk", c)] }), "partial");
+});
+
+Deno.test("validateAssetConf: files only in a folder group, each once", () => {
+  const folder = { ...conf({ src: "perso/walk", imgType: "anim" }), group: "walk" };
+  assertEquals(validateAssetConf("walk", { ...folder, images: [{ label: "a" }] }), [`images[0]: "file" must be a .png of the folder`]);
+  assertEquals(
+    validateAssetConf("walk", { ...folder, images: [{ label: "a", file: "anim-1.png" }, { label: "b", file: "anim-1.png" }] }),
+    [`images[1]: file "anim-1.png" twice`],
+  );
+  assertEquals(
+    validateAssetConf("Trees", conf({ images: [{ label: "a", file: "anim-1.png" }] })),
+    [`images[0]: "file" needs a folder "src", not a .png`],
+  );
+  const text = formatAssetConf({ ...folder, images: [{ file: "anim-10.png", label: "b" }, { file: "anim-2.png", label: "a" }] });
+  assertEquals(text.indexOf("anim-2.png") < text.indexOf("anim-10.png"), true);
 });

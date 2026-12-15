@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
 /**
  * Right column, collapsible sections:
- *  - Group: the shown group (name, layout, export file, link to the Asset
- *    Manager, delete). Showing another group opens it and closes Cell.
+ *  - Group: the shown group (name, layout, export file, or folder for an
+ *    animation group, link to the Asset Manager, delete). Showing another group opens it and closes Cell.
  *  - Animation (only for a group of the anim layout): play the rows as
  *    animations instead of their frames grid, frame rate, axis.
  *  - Row: the selected row (its grip, or the row of the selected cell): its
@@ -150,9 +150,10 @@ export class InspectorView {
     els.groupName.disabled = pinned;
     els.btnDeleteGroup.hidden = pinned;
     const target = pinned ? "" : this.ctx.exportPath(name);
+    const files = !this.ctx.isAnimGroup(name) ? "" : rows > 1 ? `/anim-1…${rows}.png` : "/anim-1.png";
     els.groupTarget.textContent = pinned
       ? "Rows in no group. Not exported."
-      : `Export: ${target}${rows ? "" : " (empty: not exported)"}`;
+      : `Export: ${target}${files}${rows ? (files ? ` (one PNG per animation)` : "") : " (empty: not exported)"}`;
     const prefix = ASSET_DIRECTORY_PATH.replace(/\/+$/, "") + "/";
     const sheet = target.startsWith(prefix) ? target.slice(prefix.length) : "";
     els.groupLink.hidden = !sheet;

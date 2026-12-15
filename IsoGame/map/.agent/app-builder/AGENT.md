@@ -1,0 +1,254 @@
+# Agent notes: `IsoGame/map/`
+
+**What this file is.** A map of `IsoGame/map/` for an agent (or a person)
+about to change it: what each folder does, how a tile is made, changed and
+saved, and the rules the code relies on but doesn't state. Read it before
+exploring; then open only the files it points to.
+
+Keep it a reference, not a log. Add a fact when it would save the next reader
+an exploration or prevent a bug. Don't add dated entries or a list of changes.
+Git history already records those. When a fact here stops being true, fix or
+remove it.
+
+---
+
+## 1. Role of the folder
+
+`IsoGame/map/` is the game's **world model**. It covers:
+
+- **Generation**: tiles from noise, seeded by `World.seed` (`IsoGame/word.ts`).
+- **Storage in memory**: chunks of 32 × 32 tiles, made on demand.
+- **Editing**: the tile actions that tools call.
+- **Persistence**: IndexedDB in the browser, SQLite on the server, and the
+  sync between them.
+- **Older generators**: cities and buildings.
+
+It runs inside the **game web worker** (`IsoGame/gameWorker.ts`), except for
+`persistence/db/serverDatabase.ts` and `persistence/map/mapRouter.ts`, which
+run on the Deno server (`webServer.ts`).
+
+The import alias `@iso-game/` points to `./IsoGame/` (see `deno.json`).
+Drawing the map is not done here. It lives in `IsoGame/mapIso/`.
+
+```
+map/
+  interface.ts         I* interfaces (IWorld, ITile, IChunk, IFactory*, IMapPersistence). Partly stale: the classes are the truth.
+  object/              data classes
+    tileRaw.ts         RawTile: generated-only values (noise r*, f*, genLvl2, genColor, genItems, rawBiome)
+    tile.ts            Tile extends RawTile: current state + dirty / delta logic
+    chunk.ts           CHUNK_SIZE = 32; BaseChunk → ChunkGen (generate + smooth) → Chunk (getDeltas / applyDeltas)
+    tilesMatrix.ts     TilesMatrixSelected: a rectangle of tiles (avg lvl, ...)
+    itemsBox.ts        ItemsBox: user content (title + text) placed on a tile
+    biomes.ts          Biome: colour / flore functions built with eval from data/
+    const.ts           AXE_DIRECTION (4 sides), AXE_DIRECTION2 (4 diagonals)
+  factory/             singletons that generate the world
+    factoryMap.ts      FactoryMap: chunk index, getTile / getChunk, delta loading
+    factoryTileRawGenerator.ts  noise layers (lvl, peak, erosion, flore, hydro, temp, density)
+    factoryTileGenerator.ts     RawTile → peak, biome, genLvl / genLvl2 (scale curves), genColor, genItems; RecordRawItem type
+    factoryGenerator.ts         older biome lookup by lvl / temp / hydro (biome matrix)
+    factoryBiomes.ts   builds Biome objects + appends flore conditions from data/items.ts
+    data/              biomes.ts (GAME_BIOMES, GAME_BIOMES_MATRIS), items.ts (GAME_FLORE_ITEMS)
+    scripts/simplex-noise.ts
+  action/              current tile-edit system (section 4)
+    tilesActions.ts    TilesActions singleton: dispatch + autosave
+    actions/           one module per family (block, item, lvl, color) + registry.ts
+    builder/           cmd.ts (typed command factory), tileCommandBuilder.ts, assetKey.ts
+    utils/             types.ts (defineAction, ActionContext), withShape.ts, geometry.ts, compass.ts
+    drawStrucutre/     scripted structures (oasis, maze, volcanic, ...) built from cmd lists. Not imported anywhere yet.
+  generator/
+    action_deprecated/ older TilesActions (tileActions.ts). Still used by city/ and wcBuilding2/.
+    city/              city generator (graph, path factory, nodes, cityConf)
+    wcBuilding2/       building generator (wave-collapse style tiles, conf/ per building kind, json/ assets)
+  persistence/         section 5
+    const.ts           SERVER_DB_PATH "map_data.db", WORLD_DB_DIR "world_data", WEB_DB_NAME / VERSION
+    db/                mapWebDatabase.ts (IndexedDB), serverDatabase.ts (SQLite), mapSyncManager.ts
+    map/               mapWebPersistence.ts, mapServerPersistence.ts (fetch), syncChunks.ts, mapRouter.ts (oak)
+    user/              potion inventory (server persistence + router)
+```
+
+---
+
+## 2. Coordinates and chunks
+
+- A tile has world coordinates `(x, y)`, which can be negative. Its chunk is
+  `(cx, cy) = (floor(x / 32), floor(y / 32))`. Its place inside the chunk is
+  the positive modulo: `FactoryMap.chunkPoint`, `Chunk.applyDeltas`.
+- `FactoryMap.getTile(x, y)` **creates** the chunk if it is missing. This
+  generates the chunk and starts its saved deltas loading, without waiting.
+  Use `getTileNoGen`, `getTileColor`, `getTileLvl` or `getExistingChunk` when
+  you must not create chunks.
+- `chunk.isLoaded` becomes true only once the saved deltas are applied. Until
+  then the tiles hold generated values only.
+- `Tile.getChuck` (sic) calls `getChunk`, so it also creates the chunk.
+- Chunk ids are strings `"cx_cy"`, such as `"0_-1"`. Code splits them on
+  `_`, which works for negative numbers.
+- The map generation is ported to `IsoGameAddon/lib/engine/generator/map/`.
+  Its golden test (`tests/map_test.ts`) imports `object/chunk.ts` and
+  `object/tileRaw.ts`. **A change to the noise, the scale curves, the colours
+  or the smoothing here breaks that test**, so update both together.
+
+---
+
+## 3. Tile state: generated vs current
+
+`RawTile` computes everything from the seed: `genLvl2`, `genColor` and
+`genItems`. `Tile` adds the current state:
+
+- `_currentLvl` (`lvl`) and `_currentColor` (`color`)
+- `isBlock`, `isFrise` (a frozen tile: lvl, colour and items can't change)
+- `items: RecordRawItem[]`: `{ t: "Svg" | "Asset", key, lvl, off? }`
+- `itemsBox?`, `entities`, `temporatyItems` (sic: preview only, never saved)
+- `wcBuild?`, `cityNode?`
+
+**A delta is the difference between the current and the generated values.**
+
+- `checkDirty()` and `toDeltaJson()` compare each field with its `gen*`
+  value. The delta is `{ x, y, lvl?, color?, isBlock?, isFrise?, items?, itemsBox? }`,
+  or `null` if nothing differs.
+- `applyDelta()` accepts `{x, y, ...}` and the older `{x, y, data: {...}}`.
+  It never touches the `gen*` values.
+- Rule: **`gen*` values are references that must never be mutated.** `items`
+  starts as a copy (`[...this.genItems]`) because actions edit it in place
+  (`push`, `splice` in `clearItem`). If the two arrays were the same object,
+  an edit would also change `genItems`. The tile would then never be dirty,
+  and the change would silently not be saved. The same applies to
+  `_currentColor` and `genColor`: the colour setter replaces the array, so
+  keep it that way.
+- With no `items` key in a delta, the generated items stay. Removed items
+  are saved as `items: []`.
+
+---
+
+## 4. Editing tiles: actions
+
+The current system lives in `action/`:
+
+1. An action is `defineAction(key, execute(conf, ctx), meta?)` in
+   `action/actions/<family>/`. `ctx` is `{ fm, listTilesUpdated, listTilesWithTempItems }`.
+2. **Every tile it changes must be added to `ctx.listTilesUpdated`.** That
+   list is how the change gets saved.
+3. Append the action to `ACTION_REGISTRY` (`actions/registry.ts`). Then
+   `cmd.<key>({...})` exists, fully typed (`builder/cmd.ts`). `meta.fields`
+   describe the UI form (the craft dialog).
+4. `withShape(base, key)` / `withLine` turn a single-tile action into a
+   brush, shape or line action (`square`, `square2`, `diamond`, `circle`).
+5. Call it through `TilesActions.getInstance().doAction(cmd.x({...}))` or
+   `doActions([...])`. `TileCommandBuilder` collects lists
+   for scripts such as `drawStrucutre/`.
+
+After each `doAction`, `handleAutoSave()` marks the chunks of
+`listTilesUpdated` dirty in `mapSyncManager` and clears the list.
+
+Callers outside `action/` that change a tile directly must call
+`mapSyncManager.markChunkDirty(chunk)` themselves. Examples:
+`IsoGame/tools/tiles/assetTools.ts` (ItemsBox) and
+`IsoGame/handlers/game/handler-tools/toolHandlers-itemsBox.ts`.
+
+The tools (`IsoGame/tools/`) call actions. Example: the Place Asset tool calls
+`cmd.itemForceKey`.
+
+`generator/action_deprecated/tileActions.ts` is the older action class.
+`city/` and `wcBuilding2/` still use it. Don't add new code to it.
+
+---
+
+## 5. Persistence and sync
+
+Two stores hold the same rows, **one row per changed tile**: data = the
+delta without `x, y`. Each also keeps, per chunk, the time it last changed
+(ms).
+
+| Store | Where | Files | Per-chunk time |
+| --- | --- | --- | --- |
+| IndexedDB `ZeoIsoMapDB` | browser / worker | `db/mapWebDatabase.ts`, `map/mapWebPersistence.ts` | `MapChunks.timestamp` |
+| SQLite `map_data.db` | Deno server | `db/serverDatabase.ts`, `map/mapRouter.ts`, `map/mapServerPersistence.ts` | `chunk_meta.updated` |
+
+**Flow of a change:**
+
+1. A tile changes. `markChunkDirty(chunk)` takes `at = Date.now()` and calls
+   `chunk.getDeltas()` (all dirty tiles of the chunk).
+2. It sends them to `mapWebPersistence.saveChunkDeltas`, debounced by 1 s.
+   That call **replaces** all of the chunk's rows in IndexedDB and stores
+   `at`.
+3. Every 5 s, `MapSyncManager.syncToRemote()` POSTs `/api/map/deltas` with
+   the chunk's current deltas and the same `at`. The server upserts per tile
+   (`UNIQUE(cx, cy, x, y)`) and writes `chunk_meta`. If the POST fails, the
+   chunk is queued again.
+
+**Loading** (`FactoryMap.loadChunkDeltas`): IndexedDB first, as the source
+of truth. The server is used only when IndexedDB has no rows for the chunk.
+
+**Startup** (`handlers-init.ts` → `mapSyncManager.syncAtStart()` →
+`syncChunks.ts`) runs before `FactoryMap.setPersistence`. For each local
+chunk, it compares the local and server times:
+
+- local newer, or missing on the server → push with `replace: true`
+- server newer → pull
+- same time → nothing
+
+Chunks that exist only on the server stay there, and are read on demand.
+
+**HTTP routes** (`mapRouter.ts`, mounted in `webServer.ts`):
+
+- `GET /api/map/deltas?cx&cy` → `{ deltas: [{ x, y, data }] }`
+- `POST /api/map/deltas` with `{ cx, cy, deltas, replace?, updatedAt? }`
+- `GET /api/map/chunks` → `{ chunks: [{ cx, cy, updated }] }`
+
+**Saved worlds.** `IsoGameAddon/game-world/worldFiles.ts` opens one
+`mapServerDatabase` per world (`world_data/<name>.db`). The default world is
+`serverDataBase` / `map_data.db`. It uses `getChunkSummary`,
+`getDeltasInRange`, `getMeta` and `setMeta` (the `world_meta` table).
+
+**Known pitfalls:**
+
+- A change that never makes `checkDirty()` true is never saved, by either
+  store. When "a tile is not saved", check the tile's dirty detection first
+  (section 3), before the sync code.
+- If a chunk goes back to having **no** dirty tiles, `getDeltas()` returns
+  `[]`. Both saves then return early, so the old rows stay and the change
+  comes back on reload. This is a known gap: fixing it needs a "clear chunk"
+  path in both stores.
+- Without `replace`, the server upsert never deletes rows. A tile reset to
+  its generated state keeps its old server row until the chunk is pushed
+  with `replace` at startup.
+- `IMapPersistence` (`interface.ts`) has only the two-argument
+  `saveChunkDeltas`. The real implementations take `at` / `replace` /
+  `updatedAt` too.
+
+---
+
+## 6. Singletons and globals
+
+These are all lazy singletons (`getInstance()`), one per worker:
+`FactoryMap`, `FactoryTileRawGenerator`, `FactoryTileGenerator`,
+`FactoryGenerator`, `FactoryBiomes`, `TilesActions`, `MapSyncManager`
+(exported as `mapSyncManager`), and `MapWebPersistence` (exported as
+`mapWebPersistence`).
+
+`mapDB` and `serverDataBase` are module instances.
+
+The seed comes from `World.getInstance().seed`, which is hard-coded to
+`"mickey"` in `IsoGame/word.ts`. The generators read it once, when they are
+created.
+
+`MapSyncManager` starts its `setInterval` when the module is imported.
+Importing it in a test or on the server starts the timer.
+
+---
+
+## 7. Where to look first
+
+| Question | Open |
+| --- | --- |
+| Why isn't an edit saved / why did it come back? | `object/tile.ts` (checkDirty, toDeltaJson), then `persistence/db/mapSyncManager.ts` |
+| How is a tile's height / colour / flora made? | `object/tileRaw.ts` → `factory/factoryTileGenerator.ts`, `factory/factoryTileRawGenerator.ts` |
+| Add a brush or edit action | `action/actions/registry.ts` + a family module, `action/utils/withShape.ts` |
+| Tool that edits tiles | `IsoGame/tools/` (e.g. `tools/tiles/assetTools.ts`) |
+| Worker start, persistence wiring | `IsoGame/handlers/game/handler/handlers-init.ts` |
+| Server db schema | `persistence/db/serverDatabase.ts` (`initSchema`) |
+| Map generator port / golden test | `IsoGameAddon/lib/engine/generator/map/` |
+| Building / city generators | `generator/wcBuilding2/`, `generator/city/`; the ported config editors are in `IsoGameAddon/lib/engine/generator/{building,city}/` |
+
+There are no tests inside `IsoGame/map/`. The checks that cover it are in
+`IsoGameAddon/lib/engine/generator/map/tests/` and
+`IsoGameAddon/game-world/tests/`.

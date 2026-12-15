@@ -15,6 +15,9 @@
  *   GET /asset-composer/api/configs/:name/file?path= -> the file <folder>/<path>
  *                                                 (its _fixed.png in img/asset-gen, see below)
  *   PUT /asset-composer/api/configs/:name/file?path= -> write the body into <folder>/<path>
+ *   DELETE /asset-composer/api/configs/:name/file?path= -> delete <folder>/<path>, only an
+ *                                                 exported animation (<dir>/anim-<n>.png), and
+ *                                                 its folder once empty
  *
  * Names are restricted to [A-Za-z0-9_-]; paths cannot leave their root.
  *
@@ -36,6 +39,7 @@ import { NOT_USED } from "../lib/engine/asset/composer/constants.ts";
 import { inferLayout, layoutGeometry, unitCount } from "../lib/engine/asset/composer/layout.ts";
 import { assetPaths, type ConfigSummary, folderOf, joinPath as join, summarize } from "../lib/engine/asset/composer/summary.ts";
 import { cleanRel } from "../lib/engine/core/path.ts";
+import { isAnimFileName } from "../lib/engine/asset/animFolder.ts";
 
 export { assetPaths, type ConfigSummary, summarize };
 
@@ -267,5 +271,28 @@ export function addConfigRoutes(router: Router): void {
     await Deno.mkdir(path.slice(0, path.lastIndexOf("/")), { recursive: true });
     await Deno.writeFile(path, new Uint8Array(await ctx.request.body.arrayBuffer()));
     ctx.response.body = { written: ctx.request.url.searchParams.get("path") };
+  });
+
+  router.delete("/asset-composer/api/configs/:name/file", async (ctx) => {
+    const path = await folderPath(ctx);
+    if (!path) return;
+    const parsed = JSON.parse(await Deno.readTextFile(pathOf(ctx.params.name!)));
+    const output = join(REPO_ROOT, folderOf(parsed), cleanRel(parsed?.output_path));
+    const cut = path.lastIndexOf("/");
+    // Only the files of an animation folder of the export: sheets and other exports are never deleted here.
+    if (!path.startsWith(output + "/") || path.slice(0, cut) === output || !isAnimFileName(path.slice(cut + 1))) {
+      return fail(ctx, 400, "only an exported animation (<output>/<group>/anim-<n>.png) can be deleted");
+    }
+    if (!(await exists(path))) return fail(ctx, 404, "file not found");
+    await Deno.remove(path);
+    // The animation folder goes with its last file.
+    const dir = path.slice(0, cut);
+    let empty = true;
+    for await (const _ of Deno.readDir(dir)) {
+      empty = false;
+      break;
+    }
+    if (empty) await Deno.remove(dir);
+    ctx.response.body = { deleted: ctx.request.url.searchParams.get("path") };
   });
 }

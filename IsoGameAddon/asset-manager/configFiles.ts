@@ -1,6 +1,8 @@
 /**
  * Asset Manager API: the PNG sheets of ASSET_DIRECTORY_PATH and their configs
- * in IsoConf/asset-manager/ (one <group>.json per sheet).
+ * in IsoConf/asset-manager/ (one <group>.json per sheet). An animation folder
+ * (every PNG in it is anim-<n>.png: the Row Composer's export of an animation
+ * group) is one item, with its files: its config reads the folder.
  *
  *   GET    /asset-manager/api/state                  -> { imageDir, confDir, images, configs }
  *   GET    /asset-manager/api/image?path=            -> a PNG of the asset folder
@@ -28,6 +30,7 @@ import {
 import type { TypeAssetGroupConfig } from "../../IsoGame/mapIso/asset/assetOptiConfig.ts";
 import { exists, fail, readPngSize } from "../lib/server/files.ts";
 import { cleanRel } from "../lib/engine/core/path.ts";
+import { animFileIndex, isAnimFolder } from "../lib/engine/asset/animFolder.ts";
 import type { SheetInfo } from "../lib/engine/asset/manager/types.ts";
 
 export const API = "/asset-manager/api";
@@ -35,17 +38,33 @@ export const API = "/asset-manager/api";
 /** Width and height from the PNG header, 0 x 0 if the file is not a PNG. */
 const pngSize = async (path: string) => (await readPngSize(path)) ?? { width: 0, height: 0 };
 
-/** Every PNG under the asset folder, recursively, sorted by path. */
+/**
+ * Every PNG under the asset folder, recursively, sorted by path. An
+ * animation folder is one item (its files in `files`), not one per PNG.
+ */
 export async function listSheets(dir = ASSET_IMG_ABS, prefix = ""): Promise<SheetInfo[]> {
   const sheets: SheetInfo[] = [];
+  const pngs: SheetInfo[] = [];
   for await (const e of Deno.readDir(dir)) {
     if (e.name.startsWith(".")) continue;
     const rel = prefix ? `${prefix}/${e.name}` : e.name;
     if (e.isDirectory) sheets.push(...await listSheets(`${dir}/${e.name}`, rel));
     else if (e.isFile && e.name.toLowerCase().endsWith(".png")) {
-      sheets.push({ path: rel, ...await pngSize(`${dir}/${e.name}`) });
+      pngs.push({ path: rel, ...await pngSize(`${dir}/${e.name}`) });
     }
   }
+  const names = pngs.map((p) => p.path.slice(p.path.lastIndexOf("/") + 1));
+  if (prefix && isAnimFolder(names)) {
+    const files = pngs
+      .map((p, i) => ({ name: names[i], width: p.width, height: p.height }))
+      .sort((a, b) => animFileIndex(a.name) - animFileIndex(b.name));
+    sheets.push({
+      path: prefix,
+      width: Math.max(...files.map((f) => f.width)),
+      height: Math.max(...files.map((f) => f.height)),
+      files,
+    });
+  } else sheets.push(...pngs);
   return sheets.sort((a, b) => a.path.localeCompare(b.path));
 }
 

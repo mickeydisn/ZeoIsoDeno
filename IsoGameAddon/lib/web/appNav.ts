@@ -37,6 +37,7 @@ export const APP_LINKS: readonly AppLink[] = [
   { id: "asset-manager", name: "Asset Manager", path: "/asset-manager/", hint: "Sheets and asset configs", section: "Assets" },
   { id: "generator-building", name: "Building Config Editor", path: "/generator-building/", hint: "Edge types, layers and tiles", section: "Generators" },
   { id: "generator-map", name: "Map Generator", path: "/generator-map/", hint: "Terrain of the world: noise, relief, biomes, items", section: "Generators" },
+  { id: "generator-annimation", name: "Animation Variants", path: "/generator-annimation/", hint: "Character variants of the reference animations: colour, size, style of each body part", section: "Generators" },
   { id: "generator-city", name: "City Config Editor", path: "/generator-city/", hint: "Roads and buildings of a city, on a preview map", section: "Generators" },
   { id: "tools-old", name: "Old tools", path: "/tools-old/", hint: "Older sprite sheet tools (pallet)", section: "Old tools" },
 ];

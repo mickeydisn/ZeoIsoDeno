@@ -96,8 +96,13 @@ export interface ComposerContext {
   sourceRoot(): string;
   /** Content changes (groups, rows, params) not saved yet. */
   isDirty(): boolean;
-  /** The export file of a group, relative to the repository root when known. */
+  /**
+   * The export of a group, relative to the repository root when known: its
+   * PNG, or for an animation group the folder of its anim-<n>.png.
+   */
   exportPath(group: string): string;
+  /** True when `group` is of the anim layout: it exports a folder, one PNG per animation. */
+  isAnimGroup(group: string): boolean;
   /**
    * The layout the Asset Manager reads the export of `group` with (imgType of
    * its config), or null when no Asset Manager config reads it.

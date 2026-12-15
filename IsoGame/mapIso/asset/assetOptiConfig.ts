@@ -9,6 +9,10 @@
  * takes one row (two with imgType "perso", eight with "anim"); each cell of
  * it becomes the asset `<label>_<DIR>` (`<label>_<DIR>_<frame>` for "anim":
  * see assetImageCells, assetCellName).
+ *
+ * Folder groups: a `src` that is not a .png is a folder, and each image is
+ * its own PNG in it (`file`), cut from its row 0. The Row Composer exports
+ * its animation groups this way: <dir>/<group>/anim-1.png, anim-2.png...
  */
 import {
   ASSET_CELL_H,
@@ -42,14 +46,16 @@ export const ASSET_IMG_TYPES: readonly [TypeAssetImgType, string][] = [
 
 export type TypeAssetImageConfig = {
   label: string;
-  /** First sheet row of the image. Default: its index (x2 for perso). */
+  /** First sheet row of the image. Default: its index (x2 for perso), 0 with a `file`. */
   row?: number;
   "8axes"?: boolean;
+  /** Folder groups: the image's own PNG, in the folder `src`. */
+  file?: string;
 };
 
 export type TypeAssetGroupConfig = {
   version?: number;
-  /** PNG sheet, relative to ASSET_DIRECTORY_PATH. */
+  /** PNG sheet, or folder of PNG (one per image, see `file`), relative to ASSET_DIRECTORY_PATH. */
   src: string;
   mgroup: string;
   group: string;
@@ -77,13 +83,20 @@ export const isAnimImgType = (imgType?: string): boolean => imgType === "anim";
 export const assetCellName = (label: string, cell: TypeAssetCell): string =>
   cell.frame === undefined ? `${label}_${cell.dir}` : `${label}_${cell.dir}_${cell.frame}`;
 
-/** First sheet row of `image`, the `idx`-th image of its group. */
+/** True when `src` is a folder (one PNG per image), not a PNG sheet. */
+export const isAssetFolderSrc = (src: string): boolean => !/\.png$/i.test(src.trim());
+
+/** The PNG of `image` (relative to ASSET_DIRECTORY_PATH): its own `file` in a folder group, else the sheet. */
+export const assetImageSrc = (g: Pick<TypeAssetGroupConfig, "src">, image: TypeAssetImageConfig): string =>
+  image.file ? `${g.src.replace(/\/+$/, "")}/${image.file}` : g.src;
+
+/** First row of `image`, the `idx`-th image of its group, in its PNG (assetImageSrc). */
 export function assetImageRow(
   imgType: string | undefined,
   image: TypeAssetImageConfig,
   idx: number,
 ): number {
-  return image.row ?? idx * assetRowSpan(imgType);
+  return image.row ?? (image.file ? 0 : idx * assetRowSpan(imgType));
 }
 
 /** The cells (direction, column, row) cut for one image. */

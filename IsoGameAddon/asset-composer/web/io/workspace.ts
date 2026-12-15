@@ -26,7 +26,8 @@ export interface ServerConfig {
   source: string;
   /** Folder of the export, relative to the repository root. */
   target: string;
-  groups: { name: string; rows: number }[];
+  /** Layout: the first row's (null: empty group); "anim" exports a folder of animations. */
+  groups: { name: string; rows: number; layout: string | null }[];
 }
 
 /** A folder of img/asset-gen and the config that reads it. */
@@ -143,5 +144,14 @@ export class Workspace {
         body: file.data,
       });
     }
+  }
+
+  /** Deletes the file <folder>/<outputPath>/<name> on the server (gone already: fine). */
+  async deleteOutput(outputPath: string, name: string): Promise<void> {
+    if (!this.server) throw new Error("No config is open");
+    const res = await fetch(`${CONF_API}/${this.serverFile(outputPath ? `${outputPath}/${name}` : name)}`, {
+      method: "DELETE",
+    });
+    if (res.status !== 404) await okOrThrow(res);
   }
 }

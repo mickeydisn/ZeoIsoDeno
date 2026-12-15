@@ -2,7 +2,8 @@
 /**
  * Row Composer: cuts PNG sheets into 224px rows of four 192px cells, sorts
  * the rows into groups, fits each cell (sheet scale/shift, then cell shift/
- * scale) and exports one PNG per group.
+ * scale) and exports one PNG per group; an animation group (anim layout)
+ * exports a folder with one PNG per animation (io/exporter.ts).
  *
  * ComposerApp owns the state and the views (ui/*), and implements the
  * ComposerContext they call back into.
@@ -51,7 +52,15 @@ import {
 } from "../../lib/engine/asset/composer/layout.ts";
 import { SheetLibrary } from "./io/library.ts";
 import { createSourceConfig, listServerConfigs, listSourceDirs, Workspace } from "./io/workspace.ts";
-import { changedJobs, exportJobs, exportSignatures, renderGroupPng } from "./io/exporter.ts";
+import {
+  changedJobs,
+  exportJobs,
+  exportNames,
+  exportSignatures,
+  isAnimExport,
+  isAnimGroup as isAnimGroupOf,
+  renderGroupPng,
+} from "./io/exporter.ts";
 import { RowPainter } from "./render/rowPainter.ts";
 import { AnimTicker, loadAnimSettings } from "../../lib/web/animPreview.ts";
 import { type ComposerContext, type Elements, getElements, type RenderOptions } from "./ui/context.ts";
@@ -146,20 +155,30 @@ export class ComposerApp implements ComposerContext {
     return this.dirty;
   }
 
-  exportPath(group: string): string {
+  /** The output folder, relative to the repository root when known. */
+  private outputDir(): string {
     const root = this.workspace.server ? this.state.folder : this.workspace.name;
-    return [root, this.state.outputPath, safeFileName(group, "group") + ".png"].filter(Boolean).join("/");
+    return [root, this.state.outputPath].filter(Boolean).join("/");
   }
 
-  /** Path of `fileName` in the output folder, relative to img/asset-opti; "" when outside it. */
-  private assetSrc(fileName: string): string {
+  exportPath(group: string): string {
+    const name = exportNames(this.state).get(group) ?? safeFileName(group, "group") + ".png";
+    return [this.outputDir(), name].filter(Boolean).join("/");
+  }
+
+  isAnimGroup(group: string): boolean {
+    return isAnimGroupOf(this.state, group);
+  }
+
+  /** The export of `group` relative to img/asset-opti (the Asset Manager's src); "" when outside it. */
+  private assetSrc(group: string): string {
     const prefix = ASSET_DIRECTORY_PATH.replace(/\/+$/, "") + "/";
-    const path = this.exportPath("x").replace(/[^/]*$/, fileName);
+    const path = this.exportPath(group);
     return path.startsWith(prefix) ? path.slice(prefix.length) : "";
   }
 
   assetLayout(group: string): Layout | null {
-    const type = this.assetTypes.get(this.assetSrc(safeFileName(group, "group") + ".png"));
+    const type = this.assetTypes.get(this.assetSrc(group));
     return isLayout(type) ? type : null;
   }
 
@@ -503,6 +522,9 @@ export class ComposerApp implements ComposerContext {
     const changed = force ? jobs : changedJobs(jobs, this.state, this.savedPngs);
     const live = new Set(jobs.map((j) => j.filename));
     const gone = [...this.savedPngs.keys()].filter((f) => !live.has(f));
+    // Animations no longer exported (rows left the group): their files go; other PNG stay.
+    const dropped = gone.filter(isAnimExport);
+    const left = gone.filter((f) => !isAnimExport(f));
     try {
       this.els.btnSave.disabled = true;
       this.els.btnForce.disabled = true;
@@ -513,14 +535,16 @@ export class ComposerApp implements ComposerContext {
         const data = await renderGroupPng(job.rows, this.state, this.library, this.painter);
         await this.workspace.writeOutput(this.state.outputPath, [{ name: job.filename, data }]);
       }
+      for (const file of dropped) await this.workspace.deleteOutput(this.state.outputPath, file);
       this.markSaved();
       this.setDirty(false);
-      const where = this.exportPath("x").replace(/\/[^/]*$/, "");
+      const where = this.outputDir();
       const pngs = changed.length
         ? `rendered ${changed.length} PNG into ${where}: ${changed.map((j) => j.filename).join(", ")}`
         : "no PNG changed";
-      const old = gone.length ? `. No longer exported, still in the folder: ${gone.join(", ")}` : "";
-      this.status(`Saved ${name}, ${pngs}${old}.`);
+      const removed = dropped.length ? `. Removed: ${dropped.join(", ")}` : "";
+      const old = left.length ? `. No longer exported, still in the folder: ${left.join(", ")}` : "";
+      this.status(`Saved ${name}, ${pngs}${removed}${old}.`);
       return true;
     } catch (error) {
       this.status(`Save failed: ${errorText(error)}`, "error");

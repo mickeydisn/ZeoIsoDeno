@@ -1,0 +1,334 @@
+{
+  "version": 1,
+  "name": "default",
+  "note": "",
+  "parts": [
+    {
+      "id": "backpack",
+      "name": "Backpack",
+      "group": "torso",
+      "rule": {
+        "seeds": ["#cacfd3", "#f0f4f3", "#dee2e1", "#b6bcc4", "#a4a9b2"],
+        "tol": 12,
+        "band": [0.3, 0.72],
+        "dirs": ["N", "NE", "NW"],
+        "inside": null,
+        "maxArea": 60,
+        "inBox": true
+      },
+      "look": {
+        "hide": false,
+        "fill": false,
+        "color": null,
+        "hue": 0,
+        "sat": 0,
+        "light": 0,
+        "shade": 100
+      }
+    },
+    {
+      "id": "pants",
+      "name": "Pants",
+      "group": "legs",
+      "rule": {
+        "seeds": ["#81858f", "#9396a0", "#6e727e", "#5b5e69", "#a4a9b2"],
+        "tol": 12,
+        "band": [0.56, 0.9],
+        "dirs": [],
+        "inside": null,
+        "maxArea": 60,
+        "inBox": true
+      },
+      "look": {
+        "hide": false,
+        "fill": false,
+        "color": null,
+        "hue": 0,
+        "sat": 0,
+        "light": 0,
+        "shade": 100
+      }
+    },
+    {
+      "id": "boots",
+      "name": "Boots",
+      "group": "legs",
+      "rule": {
+        "seeds": ["#404551", "#4b505c", "#363a45", "#2a2f39", "#20252d", "#5b5e69"],
+        "tol": 12,
+        "band": [0.74, 1.2],
+        "dirs": [],
+        "inside": null,
+        "maxArea": 60,
+        "inBox": true
+      },
+      "look": {
+        "hide": false,
+        "fill": false,
+        "color": null,
+        "hue": 0,
+        "sat": 0,
+        "light": 0,
+        "shade": 100
+      }
+    },
+    {
+      "id": "shirt",
+      "name": "Shirt",
+      "group": "torso",
+      "rule": {
+        "seeds": ["#cacfd3", "#f0f4f3", "#dee2e1", "#b6bcc4", "#a4a9b2"],
+        "tol": 12,
+        "band": [0.3, 0.72],
+        "dirs": [],
+        "inside": null,
+        "maxArea": 60,
+        "inBox": true
+      },
+      "look": {
+        "hide": false,
+        "fill": false,
+        "color": null,
+        "hue": 0,
+        "sat": 0,
+        "light": 0,
+        "shade": 100
+      }
+    },
+    {
+      "id": "jacket",
+      "name": "Jacket",
+      "group": "torso",
+      "rule": {
+        "seeds": ["#ef9730", "#c47223", "#e8902d", "#a85a1e", "#8c4a1a"],
+        "tol": 12,
+        "band": [0.25, 0.78],
+        "dirs": [],
+        "inside": null,
+        "maxArea": 60,
+        "inBox": true
+      },
+      "look": {
+        "hide": false,
+        "fill": false,
+        "color": null,
+        "hue": 0,
+        "sat": 0,
+        "light": 0,
+        "shade": 100
+      }
+    },
+    {
+      "id": "gloves",
+      "name": "Gloves",
+      "group": "hands",
+      "rule": {
+        "seeds": ["#404551", "#4b505c", "#363a45", "#2a2f39", "#20252d", "#5b5e69"],
+        "tol": 12,
+        "band": [0.28, 0.74],
+        "dirs": [],
+        "inside": null,
+        "maxArea": 60,
+        "inBox": true
+      },
+      "look": {
+        "hide": false,
+        "fill": false,
+        "color": null,
+        "hue": 0,
+        "sat": 0,
+        "light": 0,
+        "shade": 100
+      }
+    },
+    {
+      "id": "skin",
+      "name": "Skin",
+      "group": "head",
+      "rule": {
+        "seeds": ["#f6e4c9", "#f7c8a7", "#f1ad88", "#d29c7f"],
+        "tol": 12,
+        "band": [-0.05, 0.5],
+        "dirs": [],
+        "inside": null,
+        "maxArea": 60,
+        "inBox": true
+      },
+      "look": {
+        "hide": false,
+        "fill": false,
+        "color": null,
+        "hue": 0,
+        "sat": 0,
+        "light": 0,
+        "shade": 100
+      }
+    },
+    {
+      "id": "hair",
+      "name": "Hair",
+      "group": "head",
+      "rule": {
+        "seeds": ["#fa936c", "#f88b64", "#d87251", "#a05d3d"],
+        "tol": 12,
+        "band": [-0.05, 0.45],
+        "dirs": [],
+        "inside": null,
+        "maxArea": 60,
+        "inBox": true
+      },
+      "look": {
+        "hide": false,
+        "fill": false,
+        "color": null,
+        "hue": 0,
+        "sat": 0,
+        "light": 0,
+        "shade": 100
+      }
+    },
+    {
+      "id": "eyes",
+      "name": "Eyes & mouth",
+      "group": "head",
+      "rule": {
+        "seeds": ["#b04530", "#bd4b34", "#cc7152", "#d07455"],
+        "tol": 12,
+        "band": [0.05, 0.45],
+        "dirs": [],
+        "inside": "skin",
+        "maxArea": 70,
+        "inBox": true
+      },
+      "look": {
+        "hide": false,
+        "fill": false,
+        "color": null,
+        "hue": 0,
+        "sat": 0,
+        "light": 0,
+        "shade": 100
+      }
+    },
+    {
+      "id": "weapon",
+      "name": "Weapon",
+      "group": "weapon",
+      "rule": {
+        "seeds": ["#b8875a", "#a57548", "#94643f", "#87623f", "#664428"],
+        "tol": 9,
+        "band": [-1.5, 2],
+        "dirs": [],
+        "inside": null,
+        "maxArea": 60,
+        "inBox": false
+      },
+      "look": {
+        "hide": false,
+        "fill": false,
+        "color": null,
+        "hue": 0,
+        "sat": 0,
+        "light": 0,
+        "shade": 100
+      }
+    },
+    {
+      "id": "effect",
+      "name": "Effect",
+      "group": "effect",
+      "rule": {
+        "seeds": ["#b4cddd", "#d6e8f2", "#9fbfd3", "#e8f3f8"],
+        "tol": 8,
+        "band": [-1.5, 2],
+        "dirs": [],
+        "inside": null,
+        "maxArea": 60,
+        "inBox": false
+      },
+      "look": {
+        "hide": false,
+        "fill": false,
+        "color": null,
+        "hue": 0,
+        "sat": 0,
+        "light": 0,
+        "shade": 100
+      }
+    }
+  ],
+  "groups": [
+    {
+      "id": "head",
+      "name": "Head",
+      "scaleX": 1,
+      "scaleY": 1,
+      "dx": 0,
+      "dy": 0,
+      "anchor": "bottom"
+    },
+    {
+      "id": "torso",
+      "name": "Torso",
+      "scaleX": 1,
+      "scaleY": 1,
+      "dx": 0,
+      "dy": 0,
+      "anchor": "center"
+    },
+    {
+      "id": "hands",
+      "name": "Hands",
+      "scaleX": 1,
+      "scaleY": 1,
+      "dx": 0,
+      "dy": 0,
+      "anchor": "center"
+    },
+    {
+      "id": "legs",
+      "name": "Legs",
+      "scaleX": 1,
+      "scaleY": 1,
+      "dx": 0,
+      "dy": 0,
+      "anchor": "top"
+    },
+    {
+      "id": "weapon",
+      "name": "Weapon",
+      "scaleX": 1,
+      "scaleY": 1,
+      "dx": 0,
+      "dy": 0,
+      "anchor": "center"
+    },
+    {
+      "id": "effect",
+      "name": "Effect",
+      "scaleX": 1,
+      "scaleY": 1,
+      "dx": 0,
+      "dy": 0,
+      "anchor": "center"
+    }
+  ],
+  "style": {
+    "scale": 1,
+    "scaleX": 1,
+    "scaleY": 1,
+    "dx": 0,
+    "dy": 0,
+    "hue": 0,
+    "sat": 0,
+    "light": 0,
+    "outline": 0,
+    "outlineColor": "#1b1d24",
+    "pixelate": 1,
+    "posterize": 0,
+    "filter": "nearest",
+    "smooth": 1,
+    "alphaMin": 24
+  },
+  "exportDir": "perso-variants"
+}

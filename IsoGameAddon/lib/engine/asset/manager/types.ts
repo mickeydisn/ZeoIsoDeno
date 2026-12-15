@@ -7,11 +7,24 @@ import type {
 
 export type { TypeAssetGroupConfig, TypeAssetImageConfig, TypeAssetImgType };
 
-/** A PNG sheet of the asset folder; `path` is relative to it. */
+/** A PNG of an animation folder. */
+export interface AnimFile {
+  /** "anim-1.png". */
+  name: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * A PNG sheet of the asset folder; `path` is relative to it. Or an animation
+ * folder (animFolder.ts: every PNG in it is anim-<n>.png): `path` is the
+ * folder, `files` its animations in order, and the size the largest file's.
+ */
 export interface SheetInfo {
   path: string;
   width: number;
   height: number;
+  files?: AnimFile[];
 }
 
 /** A config being edited. */
@@ -31,7 +44,7 @@ export interface ConfEntry {
  */
 export type SheetStatus = "used" | "partial" | "empty" | "unused" | "missing";
 
-/** One line of the sheet list: a PNG, a config src, or both. */
+/** One line of the sheet list: a PNG (or animation folder), a config src, or both. */
 export interface SheetItem {
   path: string;
   sheet?: SheetInfo;

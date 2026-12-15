@@ -25,3 +25,18 @@ export function gripIcon(): SVGSVGElement {
   }
   return el;
 }
+
+/** A film strip: an animation (the anim layout: a group or folder of animations). */
+export function animIcon(title = "Animation"): SVGSVGElement {
+  const el = svg({ fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linejoin": "round", class: "ico anim-ico" });
+  el.removeAttribute("aria-hidden");
+  el.setAttribute("role", "img");
+  const t = document.createElementNS(SVG, "title");
+  t.textContent = title;
+  el.appendChild(t);
+  const path = document.createElementNS(SVG, "path");
+  // Frame, the two perforated edges, and a play triangle.
+  path.setAttribute("d", "M3 4h18v16H3zM7 4v16M17 4v16M3 8h4M3 12h4M3 16h4M17 8h4M17 12h4M17 16h4M10 9.5l4 2.5-4 2.5z");
+  el.appendChild(path);
+  return el;
+}

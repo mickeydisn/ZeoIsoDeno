@@ -217,6 +217,8 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .menu-item.is-active { border-color: var(--accent); background: var(--surface-2); }
 .menu-item.is-drop { box-shadow: inset 0 0 0 2px var(--accent); }
 .menu-item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* An animation group or folder (icons.ts animIcon), before its name. */
+.menu-item .anim-ico { color: var(--accent); }
 
 /* Count or status badge: <span class="badge used">12/20</span> */
 .badge {

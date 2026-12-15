@@ -62,7 +62,9 @@ export class Tile extends RawTile {
     this.cy = cy;
     this._currentLvl = this.genLvl2;
     this._currentColor = this.genColor;
-    this.items = this.genItems;
+    // A copy: items is edited in place (push, splice), and genItems must stay
+    // the generated reference that checkDirty()/toDeltaJson() compare with.
+    this.items = [...this.genItems];
     // this.lvlGen();
   }
 

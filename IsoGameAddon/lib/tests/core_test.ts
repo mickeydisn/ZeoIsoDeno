@@ -118,3 +118,15 @@ Deno.test("readLocal / writeLocal round-trip, {} for missing or bad JSON", async
     localStorage.removeItem(key);
   }
 });
+
+Deno.test("animFolder: folder and file names of an exported animation group", async () => {
+  const { animFileIndex, animFileName, animFolderName, isAnimFolder } = await import("../engine/asset/animFolder.ts");
+  assertEquals(animFolderName("Perso-Move"), "perso-move");
+  assertEquals(animFileName(0), "anim-1.png");
+  assertEquals(animFileIndex("anim-12.png"), 11);
+  assertEquals(animFileIndex("anim-0.png"), -1);
+  assertEquals(animFileIndex("Perso-Move.png"), -1);
+  assertEquals(isAnimFolder(["anim-1.png", "anim-2.png"]), true);
+  assertEquals(isAnimFolder(["anim-1.png", "Wall.png"]), false);
+  assertEquals(isAnimFolder([]), false);
+});

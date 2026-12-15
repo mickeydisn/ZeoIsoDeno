@@ -40,6 +40,19 @@ export const MAP_CONF_DIR = `${CONF_DIR}/generator-map`;
 /** Version written in every IsoConf/generator-map/<name>/*.json file. */
 export const MAP_CONF_VERSION = 1;
 
+/**
+ * Animation variants (Animation Variants app, generator-annimation): one JSON
+ * per character variant: how to find each body part in the reference sheets
+ * (colours, place in the body), and how to change it (colour, size, style).
+ */
+export const ANIM_CONF_DIR = `${CONF_DIR}/generator-annimation`;
+/** Version written in every IsoConf/generator-annimation/*.json file. */
+export const ANIM_CONF_VERSION = 1;
+/** Reference animation sheets (anim layout: 8 direction rows of 4 frames) the variants are made from. */
+export const ANIM_REF_DIR = "IsoGameAddon/generator-annimation/image-reference";
+/** Folder of ASSET_GEN_DIRECTORY_PATH a variant exports to, unless it names another. */
+export const ANIM_EXPORT_DIR = "perso-variants";
+
 /** Asset PNG sheets. A config's `src` is relative to this folder. */
 export const ASSET_DIRECTORY_PATH = "img/asset-opti";
 /**

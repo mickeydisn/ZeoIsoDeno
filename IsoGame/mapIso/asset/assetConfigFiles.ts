@@ -14,7 +14,7 @@ import {
   ASSET_CONFIG_URL,
   ASSET_DIRECTORY_PATH,
 } from "../../../IsoConf/Constant.ts";
-import type { TypeAssetGroupConfig } from "./assetOptiConfig.ts";
+import { isAssetFolderSrc, type TypeAssetGroupConfig } from "./assetOptiConfig.ts";
 
 /** The repository root (absolute, no trailing slash). */
 export const REPO_ROOT = decodeURIComponent(new URL("../../../", import.meta.url).pathname)
@@ -62,7 +62,8 @@ export async function readAssetConfFiles(): Promise<AssetConfFile[]> {
 
 /**
  * Problems of a config about to be saved as `<name>.json` (empty: valid).
- * `group` must equal the file name; labels must be unique in the file.
+ * `group` must equal the file name; labels must be unique in the file. A
+ * folder group (src not a .png) gives each image its own `file`, once.
  */
 export function validateAssetConf(name: string, config: unknown): string[] {
   const c = config as Partial<TypeAssetGroupConfig> | null;
@@ -74,7 +75,16 @@ export function validateAssetConf(name: string, config: unknown): string[] {
   else if (c.src.split("/").includes("..")) errors.push(`"src" cannot contain ".."`);
   if (!Array.isArray(c.images)) return [...errors, `"images" must be an array`];
   const labels = new Set<string>();
+  const files = new Set<string>();
+  const folder = typeof c.src === "string" && isAssetFolderSrc(c.src);
   c.images.forEach((im, i) => {
+    if (im?.file !== undefined || folder) {
+      const file = im?.file;
+      if (!folder) errors.push(`images[${i}]: "file" needs a folder "src", not a .png`);
+      else if (typeof file !== "string" || !/^[^/\\]+\.png$/i.test(file)) errors.push(`images[${i}]: "file" must be a .png of the folder`);
+      else if (files.has(file)) errors.push(`images[${i}]: file "${file}" twice`);
+      else files.add(file);
+    }
     if (typeof im?.label !== "string" || !im.label) errors.push(`images[${i}]: no label`);
     else if (labels.has(im.label)) errors.push(`images[${i}]: label "${im.label}" twice`);
     else labels.add(im.label);
@@ -87,7 +97,7 @@ export function validateAssetConf(name: string, config: unknown): string[] {
 
 /**
  * The file text of a config: known keys first, one image per line (short,
- * readable diffs), images sorted by row.
+ * readable diffs), images sorted by row (by file in a folder group).
  */
 export function formatAssetConf(config: TypeAssetGroupConfig): string {
   const { images, ...rest } = config;
@@ -96,7 +106,9 @@ export function formatAssetConf(config: TypeAssetGroupConfig): string {
   const head: Record<string, unknown> = {};
   for (const key of order) if (key in rest) head[key] = rest[key as keyof typeof rest];
   Object.assign(head, rest);
-  const sorted = [...images].sort((a, b) => (a.row ?? 0) - (b.row ?? 0));
+  const sorted = [...images].sort((a, b) =>
+    (a.file ?? "").localeCompare(b.file ?? "", undefined, { numeric: true }) || (a.row ?? 0) - (b.row ?? 0)
+  );
   const text = JSON.stringify(head, null, 2).replace(/\n}$/, "");
   const lines = sorted.map((im) => "    " + JSON.stringify(im)).join(",\n");
   return `${text},\n  "images": [${lines ? `\n${lines}\n  ` : ""}]\n}\n`;

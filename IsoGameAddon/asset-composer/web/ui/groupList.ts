@@ -5,6 +5,8 @@
  *
  *  - one folder per config of IsoConf/asset-composer/ (for the asset configs, one
  *    per folder of img/asset-gen), its groups inside with their row count;
+ *    an animation group (anim layout: exports a folder of animations) has
+ *    the animation icon;
  *  - the open config's groups come from the live state (drop targets for
  *    rows, draggable onto the stage or to reorder); the others from the server
  *    listing; a click opens the config and shows the group;
@@ -14,7 +16,9 @@
  * Rows are not listed: the stage shows them.
  */
 import { h, rememberFolders } from "../../../lib/web/dom.ts";
+import { animIcon } from "../../../lib/web/icons.ts";
 import { NOT_USED } from "../../../lib/engine/asset/composer/constants.ts";
+import { animFolderName } from "../../../lib/engine/asset/animFolder.ts";
 import type { ServerConfig, SourceDir } from "../io/workspace.ts";
 import type { ComposerContext } from "./context.ts";
 
@@ -27,6 +31,8 @@ export interface MenuData {
 interface MenuGroup {
   name: string;
   rows: number;
+  /** Anim layout: exported as a folder, one PNG per animation. */
+  anim: boolean;
 }
 
 interface MenuFolder {
@@ -110,7 +116,8 @@ export class GroupMenuView {
   private folders(): MenuFolder[] {
     const { ctx } = this;
     const { configs } = this.data();
-    const live = (): MenuGroup[] => ctx.state.groups.map((g) => ({ name: g.name, rows: g.rows.length }));
+    const live = (): MenuGroup[] =>
+      ctx.state.groups.map((g) => ({ name: g.name, rows: g.rows.length, anim: ctx.isAnimGroup(g.name) }));
     const current = ctx.currentConfig();
     const folders: MenuFolder[] = [];
     if (ctx.hasSource() && current === null) {
@@ -124,7 +131,9 @@ export class GroupMenuView {
         label: c.name,
         title: `IsoConf/asset-composer/${c.name}.json\n${c.source || "(folder)"} -> ${c.target || "(folder)"}`,
         live: isLive,
-        groups: isLive ? live() : c.groups,
+        groups: isLive
+          ? live()
+          : c.groups.map((g) => ({ name: g.name, rows: g.rows, anim: g.name !== NOT_USED && g.layout === "anim" })),
       });
     }
     return folders;
@@ -153,9 +162,12 @@ export class GroupMenuView {
     const notUsed = group.name === NOT_USED;
     const active = folder.live && group.name === this.ctx.state.activeGroup;
     const status = notUsed ? (group.rows ? "partial" : "empty") : group.rows ? "used" : "empty";
+    const target = group.anim
+      ? `${animFolderName(group.name)}/anim-1…${Math.max(1, group.rows)}.png (animations)`
+      : `${group.name}.png`;
     const title = notUsed
       ? `Rows in no group: not exported${folder.live ? "" : `\nClick to open ${folder.label}`}`
-      : `${group.rows} row${group.rows === 1 ? "" : "s"} -> ${group.name}.png${
+      : `${group.rows} ${group.anim ? "animation" : "row"}${group.rows === 1 ? "" : "s"} -> ${target}${
         folder.live ? "\nDrop rows here. Drag onto the stage to show, or onto a group to reorder." : `\nClick to open ${folder.label}`
       }`;
     return h(
@@ -171,6 +183,7 @@ export class GroupMenuView {
           ...(folder.live ? { live: "", drag: JSON.stringify({ kind: "group", name: group.name }) } : {}),
         },
       },
+      group.anim && animIcon("Animation group: one PNG per animation, in a folder"),
       h("span", { class: "name" }, group.name),
       h("span", { class: `badge ${status}` }, group.rows),
     );

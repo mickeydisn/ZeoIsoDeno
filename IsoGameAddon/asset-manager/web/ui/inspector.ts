@@ -12,6 +12,7 @@ import {
   composerSource,
   groupNameError,
   isDirty,
+  isFolderConf,
   outsideCount,
   resetLabels,
   setImgType,
@@ -178,7 +179,7 @@ export class InspectorView {
         ),
       ),
       field(
-        "Sheet (src)",
+        isFolderConf(config) ? "Animation folder (src)" : "Sheet (src)",
         h("input", {
           id: "fSrc",
           type: "text",
@@ -199,7 +200,7 @@ export class InspectorView {
         "dl",
         { class: "stats" },
         h("dt", null, "Assets"),
-        h("dd", null, `${config.images.length}${item.sheet ? ` of ${slots} slots` : ""}`),
+        h("dd", null, `${config.images.length}${item.sheet ? ` of ${slots} ${item.sheet.files ? "animations" : "slots"}` : ""}`),
         h("dt", null, "Cuts"),
         h("dd", null, `${config.images.reduce((n, im, i) => n + assetImageCells(config.imgType, im, i).length, 0)}`),
       ),
@@ -207,7 +208,9 @@ export class InspectorView {
         ? [h(
           "p",
           { class: "err" },
-          `${outside} asset${outside > 1 ? "s" : ""} below the last row of the sheet: the game cuts them empty. Untick them, or fix the sheet.`,
+          isFolderConf(config)
+            ? `${outside} asset${outside > 1 ? "s" : ""} with no file in the folder: the game cannot load them. Untick them, or export them again.`
+            : `${outside} asset${outside > 1 ? "s" : ""} below the last row of the sheet: the game cuts them empty. Untick them, or fix the sheet.`,
         )]
         : []),
     );
@@ -215,10 +218,10 @@ export class InspectorView {
       this.section("config", "Config", `${config.group}.json${dirty ? " ●" : ""}`, nodes),
       ...(isAnimImgType(config.imgType) ? [this.anim()] : []),
       this.source(item),
-      this.section("rows", "Rows", `${config.images.length}${item.sheet ? ` / ${slots}` : ""}`, [h(
+      this.section("rows", item.sheet?.files ? "Animations" : "Rows", `${config.images.length}${item.sheet ? ` / ${slots}` : ""}`, [h(
         "div",
         { class: "btn-row" },
-        h("button", { type: "button", dataset: { action: "useAll" }, disabled: !item.sheet || config.images.length >= slots }, "Use all rows"),
+        h("button", { type: "button", dataset: { action: "useAll" }, disabled: !item.sheet || config.images.length >= slots }, item.sheet?.files ? "Use all animations" : "Use all rows"),
         h("button", { type: "button", dataset: { action: "useNone" }, disabled: !config.images.length }, "Use none"),
         h("button", { type: "button", dataset: { action: "defaultNames" }, disabled: !config.images.length }, "Default names"),
       )]),
@@ -245,7 +248,7 @@ export class InspectorView {
         }
         return;
       case "defaultNames":
-        if (confirm("Replace every label by its default name (<group>_<row>)?")) {
+        if (confirm(`Replace every label by its default name (<group>_<${entry && isFolderConf(entry.config) ? "animation" : "row"}>)?`)) {
           ctx.edit((e) => resetLabels(e.config));
         }
         return;
