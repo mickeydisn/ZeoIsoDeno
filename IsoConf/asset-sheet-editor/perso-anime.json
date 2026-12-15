@@ -39,11 +39,23 @@
     },
     "Gemini_Generated_Image_5sw2rd5sw2rd5sw2.png": {
       "sheet": { "offset_x": -1, "offset_y": -4 },
+      "rows": {
+        "4": { "scale_x": 1.04 }
+      },
+      "cells": {}
+    },
+    "Gemini_Generated_Image_6566e23f724951b7.png": {
+      "sheet": {},
       "rows": {},
       "cells": {}
     },
     "Gemini_Generated_Image_783d4587ea657ac5.png": {
       "sheet": { "offset_y": 14, "scale": 0.88 },
+      "rows": {},
+      "cells": {}
+    },
+    "Gemini_Generated_Image_83cdb17939f30434.png": {
+      "sheet": {},
       "rows": {},
       "cells": {}
     },
@@ -54,6 +66,21 @@
     },
     "Gemini_Generated_Image_9adaf0f37eaa40b3.png": {
       "sheet": { "offset_x": 8, "offset_y": -5 },
+      "rows": {},
+      "cells": {}
+    },
+    "Gemini_Generated_Image_9c95f584c46617c6.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Gemini_Generated_Image_aeaa5de0591f7a59.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Gemini_Generated_Image_d232615d876b7e63.png": {
+      "sheet": {},
       "rows": {},
       "cells": {}
     },

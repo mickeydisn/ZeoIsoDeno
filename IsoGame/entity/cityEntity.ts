@@ -5,6 +5,8 @@ import { Tile } from "../map/object/tile.ts";
 import { World } from "../word.ts";
 import { CITIZEN_NAME } from "./CitizenTrais.ts";
 import { EntityBehavior, EntityGoal } from "./typeEntityBehavior.ts";
+import { DirectionTurner } from "../mapIso/render/anim/directionTurner.ts";
+import { DIR_TURN_FRAMES_PER_AXIS } from "../mapIso/render/anim/animConf.ts";
 
 export class CityEntity {
   world: World;
@@ -19,6 +21,8 @@ export class CityEntity {
   speed: number;
   directionCooldown: number;
   direction: string;
+  /** Displayed direction: turns through each axis toward `direction`. */
+  turner = new DirectionTurner(DIR_TURN_FRAMES_PER_AXIS);
 
   name: string;
 
@@ -63,7 +67,8 @@ export class CityEntity {
     const animFrame = ((this.tickCount / 10) % 10) * 20;
     return {
       t: "Svg",
-      key: this.assetkey + "_" + this.direction + this.assetFilter, //  + "_H" +
+      key: this.assetkey + "_" + this.turner.update(this.direction) +
+        this.assetFilter, //  + "_H" +
       // animFrame.toString(),
       lvl: this.lvl,
       off: { x: this.offset.x, y: this.offset.y },

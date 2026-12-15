@@ -12,14 +12,18 @@ import {
 } from "./utils/drawTileUtils.ts";
 import { drawSurfaceFlat } from "@iso-game/mapIso/render/utils/drawShapePaths.ts";
 import { gobalGameState } from "../../handlers/game/states/gameState.ts";
+import { SpriteQueue } from "./spriteQueue.ts";
 
 /**
  * Draws the base tile geometry, including floor and borders.
+ * Items are not drawn here: they are queued in `sprites` and painted
+ * later in depth order (see SpriteQueue).
  */
 export const drawTile = (
   _ctx: DrawContext,
   x: number,
   y: number,
+  sprites: SpriteQueue,
 ) => {
   const size = _ctx.conf.mapGridSize;
   const xx = size - x - 1;
@@ -196,12 +200,17 @@ export const drawTile = (
   // ----------------------
   // Handle item
   if (_ctx.conf.mapGridSize <= 80) {
-    // 4. Draw Each Item (Z-sorted locally)
-    items
-      .sort((a: any, b: any) => (a.lvl || 0) - (b.lvl || 0))
-      .forEach((item: any) =>
-        _drawTileItem(_ctx, xx, yy, metaTile, item, currentlvl)
-      );
+    // 4. Queue Each Item (depth + Z sorted at flush time)
+    // Keep the edge fade alpha of this tile for its items
+    const alpha = _ctx.canvasCtx.globalAlpha;
+    items.forEach((item: any) =>
+      sprites.push(_ctx, xx, yy, item.off, item.lvl || 0, () => {
+        _ctx.canvasCtx.save();
+        _ctx.canvasCtx.globalAlpha = alpha;
+        _drawTileItem(_ctx, xx, yy, metaTile, item, currentlvl);
+        _ctx.canvasCtx.restore();
+      })
+    );
   }
 
   _ctx.canvasCtx.restore();

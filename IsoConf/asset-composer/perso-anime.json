@@ -4,7 +4,7 @@
   "input_path": "asset-gen/perso-anime",
   "output_path": "asset-opti/perso-anime",
   "image_scale": 0.5,
-  "active_group": "Perso-Attack",
+  "active_group": "_TMP_ANIM",
   "show_tiles": true,
   "show_tiles_up": true,
   "tiles_up_distance": 78,
@@ -27,6 +27,12 @@
       "offset_y": 0,
       "layout": "anim"
     },
+    "Gemini_Generated_Image_9c95f584c46617c6.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "anim"
+    },
     "Gemini_Generated_Image_18o3sf18o3sf18o3.png": {
       "scale": 1,
       "offset_x": 0,
@@ -39,6 +45,12 @@
       "offset_y": 0,
       "layout": "anim"
     },
+    "Gemini_Generated_Image_83cdb17939f30434.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "anim"
+    },
     "Gemini_Generated_Image_85a8bbd0eeeb48ec.png": {
       "scale": 1,
       "offset_x": 0,
@@ -46,6 +58,12 @@
       "layout": "anim"
     },
     "Gemini_Generated_Image_783d4587ea657ac5.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "anim"
+    },
+    "Gemini_Generated_Image_6566e23f724951b7.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -64,6 +82,18 @@
       "layout": "anim"
     },
     "Gemini_Generated_Image_3559782e5daaba4c.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "anim"
+    },
+    "Gemini_Generated_Image_aeaa5de0591f7a59.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "anim"
+    },
+    "Gemini_Generated_Image_d232615d876b7e63.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -469,6 +499,172 @@
         },
         {
           "file": "Gemini_Generated_Image_n0hv78n0hv78n0hv.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_141954a2631c3f24.png",
           "index": 0,
           "cells": [
             {
@@ -1303,172 +1499,6 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_141954a2631c3f24.png",
-          "index": 0,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
           "file": "Gemini_Generated_Image_5sw2rd5sw2rd5sw2.png",
           "index": 0,
           "cells": [
@@ -1968,6 +1998,836 @@
         },
         {
           "file": "Gemini_Generated_Image_783d4587ea657ac5.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_9c95f584c46617c6.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_6566e23f724951b7.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_aeaa5de0591f7a59.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_d232615d876b7e63.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Gemini_Generated_Image_83cdb17939f30434.png",
           "index": 0,
           "cells": [
             {

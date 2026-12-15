@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "group": "perso-move",
+  "mgroup": "perso-anime",
+  "src": "perso-anime/perso-move",
+  "imgType": "anim",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"file":"anim-1.png","label":"perso-move_001"},
+    {"file":"anim-2.png","label":"perso-move_002"},
+    {"file":"anim-3.png","label":"perso-move_003"},
+    {"file":"anim-3.png","label":"perso-move_003"}
+  ]
+}

@@ -3,6 +3,7 @@ import { CanvasMapDrawers } from "@iso-game/mapIso/canvasMapDrawer.ts";
 import { AssetLoaderOpti } from "@iso-game/mapIso/asset/assetLoaderOpti.ts";
 import { gobalGameState } from "@iso-game/handlers/game/states/gameState.ts";
 import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
+import { tickPlayerClimb } from "@iso-game/handlers/game/handler/playerClimb.ts";
 
 import {
   GameMessageHandler,
@@ -85,6 +86,7 @@ export class GameWorker {
       // console.log("Draw");
 
       this.world.tick();
+      tickPlayerClimb(gobalGameState);
 
       this.canvasMapDrawer.drawUpdate(
         gobalGameState.playerState.x,

@@ -1,4 +1,6 @@
 import { DrawContext } from "@iso-game/mapIso/render/type.ts";
+import { SpriteAnimator } from "@iso-game/mapIso/render/anim/spriteAnimator.ts";
+import { PLAYER_ANIM_CONF } from "@iso-game/mapIso/render/anim/animConf.ts";
 
 export interface PotionActionEntry {
   func: string;
@@ -14,6 +16,21 @@ export interface Potion {
   createdAt: number;
 }
 
+/** A climb: the player is blocked at a tile edge and rises to the next tile. */
+export interface PlayerClimb {
+  /** Raw lvl above the player's tile: climbed so far, or left to fall. */
+  rise: number;
+  /** Raw lvl difference to climb (next tile lvl - current tile lvl). */
+  height: number;
+  /** Direction of the climb: a key toward another direction makes the player fall. */
+  dir: string;
+  /** Falling down to its tile (climb let go, or a drop down a step). */
+  falling: boolean;
+  /** Position on the next tile, reached when the climb ends. */
+  toXf: number;
+  toYf: number;
+}
+
 // ----------------------------------------------------------------------------
 export class PlayerState {
   username: string = "mickey-test";
@@ -23,6 +40,15 @@ export class PlayerState {
   xf: number = 0;
   yf: number = 0;
   direction: string = "NE";
+  /** Sprite animation (walk / climb / idle emo), updated by drawPlayer. */
+  anim: SpriteAnimator = new SpriteAnimator(PLAYER_ANIM_CONF);
+  /** Climb in progress (handlers/game/handler/playerClimb.ts), else null. */
+  climb: PlayerClimb | null = null;
+
+  /** Raw lvl the player stands above its tile (rises while climbing). */
+  get climbRise(): number {
+    return this.climb?.rise ?? 0;
+  }
 
   inventory: Potion[] = [];
   activePotionId: string | null = null;

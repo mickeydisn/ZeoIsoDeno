@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "group": "perso-emo",
+  "mgroup": "perso-anime",
+  "src": "perso-anime/perso-emo",
+  "imgType": "anim",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"file":"anim-1.png","label":"perso-emo_001"},
+    {"file":"anim-2.png","label":"perso-emo_002"},
+    {"file":"anim-3.png","label":"perso-emo_003"},
+    {"file":"anim-4.png","label":"perso-emo_004"},
+    {"file":"anim-5.png","label":"perso-emo_005"},
+    {"file":"anim-6.png","label":"perso-emo_006"},
+    {"file":"anim-7.png","label":"perso-emo_007"},
+    {"file":"anim-8.png","label":"perso-emo_008"},
+    {"file":"anim-9.png","label":"perso-emo_009"},
+    {"file":"anim-10.png","label":"perso-emo_010"},
+    {"file":"anim-11.png","label":"perso-emo_011"},
+    {"file":"anim-12.png","label":"perso-emo_012"},
+    {"file":"anim-13.png","label":"perso-emo_013"}
+  ]
+}

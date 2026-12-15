@@ -3,14 +3,21 @@ import { Shape } from "../utils/iso/shape.ts";
 import { Point } from "../utils/iso/point.ts";
 import { _drawTileItem } from "./utils/drawTileUtils.ts";
 import { drawShapePaths } from "./utils/drawShapePaths.ts";
+import { SpriteQueue } from "./spriteQueue.ts";
+import { groupLabels } from "./anim/spriteAnimator.ts";
+
+/** Still asset drawn while the animation frames are not loaded. */
+const PLAYER_FALLBACK_KEY = "astronautB_";
 
 /**
- * Draws the base tile geometry, including floor and borders.
+ * Queues the player sprite (drawn in depth order by SpriteQueue, so the
+ * front tiles do not paint over it when its offset is negative).
  */
 export const drawPlayer = (
   _ctx: DrawContext,
   x: number,
   y: number,
+  sprites: SpriteQueue,
 ) => {
   const size = _ctx.conf.mapGridSize;
   const xx = size - x - 1;
@@ -20,39 +27,54 @@ export const drawPlayer = (
   // Factor applied to raw level difference to get display level
   const LVL_DISPLAY_SCALE = LVL_Z_SCALE_FACTOR * _ctx.conf.mapGridTileScale /
     _ctx.conf.mapGridMod;
-  // Calculate the tile's current display level (Z coordinate)
-  const currentlvl = (metaTile.lvl - _ctx.tilesMatrix.avgLvl) *
+  const player = _ctx.gameState.playerState;
+
+  // Player raw level: its tile, plus the height already climbed on a step.
+  const playerLvl = metaTile.lvl + player.climbRise;
+  // Display level (Z) of the player and of its tile outline, relative to
+  // the grid centre level (avgLvl), like the tiles.
+  const currentlvl = (playerLvl - _ctx.tilesMatrix.avgLvl) *
     LVL_DISPLAY_SCALE;
-  // Update Shared GridLvl Matrix Buffer
+
+  const assetList = _ctx.assetLoader?.assetList;
+  let key = player.anim.update({
+    now: performance.now(),
+    x: player.xf,
+    y: player.yf,
+    dir: player.direction,
+    climbing: player.climb !== null && !player.climb.falling,
+    falling: player.climb?.falling ?? false,
+    labelsOf: (group) => groupLabels(assetList, group),
+  });
+  if (!_ctx.assetLoader?.getAsset(key)) {
+    key = PLAYER_FALLBACK_KEY + player.direction;
+  }
 
   const items = [];
-  // draw of .
   items.push({
     t: "Svg",
-    key: "astronautB_" + _ctx.gameState.playerState.direction,
+    key,
     off: {
-      x: (_ctx.gameState.playerState.xf - _ctx.gameState.playerState.x) /
-        _ctx.conf.mapGridMod,
-      y: (_ctx.gameState.playerState.yf - _ctx.gameState.playerState.y) /
-        _ctx.conf.mapGridMod,
+      x: (player.xf - player.x) / _ctx.conf.mapGridMod,
+      y: (player.yf - player.y) / _ctx.conf.mapGridMod,
     },
   });
 
   if (_ctx.conf.mapGridSize < 60) {
-    // Create tile shape at average height (not individual tile height)
-    const shape2 = Shape.SurfaceFlat(
-      new Point(xx, yy, currentlvl - 1),
-      1,
-      1,
-      1,
-    );
-    _ctx.canvasCtx.strokeStyle = "#FF0000";
-    drawShapePaths(_ctx, shape2);
-    // 4. Draw Each Item (Z-sorted locally)
-    items
-      .sort((a: any, b: any) => (a.lvl || 0) - (b.lvl || 0))
-      .forEach((item: any) =>
-        _drawTileItem(_ctx, xx, yy, metaTile, item, currentlvl)
+    const item = items[0];
+    sprites.push(_ctx, xx, yy, item.off, 0, () => {
+      _ctx.canvasCtx.save();
+      // Debug: player tile outline
+      const shape2 = Shape.SurfaceFlat(
+        new Point(xx, yy, currentlvl - 1),
+        1,
+        1,
+        1,
       );
+      _ctx.canvasCtx.strokeStyle = "#FF0000";
+      drawShapePaths(_ctx, shape2);
+      _drawTileItem(_ctx, xx, yy, metaTile, item, currentlvl);
+      _ctx.canvasCtx.restore();
+    }, playerLvl);
   }
 };

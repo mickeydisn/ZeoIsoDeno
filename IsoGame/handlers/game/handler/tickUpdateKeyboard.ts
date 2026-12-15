@@ -1,21 +1,26 @@
-import {
-  GameState,
-  PLAYER_SPEED,
-} from "@iso-game/handlers/game/states/gameState.ts";
+import { GameState } from "@iso-game/handlers/game/states/gameState.ts";
 import { directionVector } from "@iso-game/mapIso/render/utils/renderUtils.ts";
 import { TypeKeysActionUpdate } from "@iso-web/js/main/keyboad.ts";
+import {
+  blockClimb,
+  letGoClimb,
+  playerSpeed,
+} from "@iso-game/handlers/game/handler/playerClimb.ts";
 
 export const tickUpdateKeyboard = (
   _stt: GameState,
   keyboardAction: TypeKeysActionUpdate,
 ) => {
-  const mapMod = _stt.isoConf.mapGridMod;
-  const speed = PLAYER_SPEED * mapMod;
+  const speed = playerSpeed(_stt);
 
   const vecD = new directionVector(
     keyboardAction.up ? 1 : keyboardAction.down ? -1 : 0,
     keyboardAction.left ? 1 : keyboardAction.right ? -1 : 0,
   );
+
+  // Climbing a step: moves wait until the player is at the top, or back
+  // down (another direction makes it let go and fall).
+  if (letGoClimb(_stt, vecD.toDirection())) return;
 
   // Direction .
   _stt.playerState.direction = vecD.toDirection() || _stt.playerState.direction;
@@ -40,17 +45,16 @@ export const tickUpdateKeyboard = (
   }
 
   // if move :
-  _stt.playerState.xf += vecDSpeed.x;
-  _stt.playerState.yf += vecDSpeed.y;
+  let xf = _stt.playerState.xf + vecDSpeed.x;
+  let yf = _stt.playerState.yf + vecDSpeed.y;
+  xf = Math.abs(xf - Math.round(xf)) < .001 ? Math.round(xf) : xf;
+  yf = Math.abs(yf - Math.round(yf)) < .001 ? Math.round(yf) : yf;
 
-  _stt.playerState.xf =
-    Math.abs(_stt.playerState.xf - Math.round(_stt.playerState.xf)) < .001
-      ? Math.round(_stt.playerState.xf)
-      : _stt.playerState.xf;
-  _stt.playerState.yf =
-    Math.abs(_stt.playerState.yf - Math.round(_stt.playerState.yf)) < .001
-      ? Math.round(_stt.playerState.yf)
-      : _stt.playerState.yf;
+  // Entering a much higher tile: blocked at the edge, climb starts.
+  if (blockClimb(_stt, xf, yf)) return;
+
+  _stt.playerState.xf = xf;
+  _stt.playerState.yf = yf;
 
   _stt.playerState.setXY(_stt.playerState.xf, _stt.playerState.yf);
 };

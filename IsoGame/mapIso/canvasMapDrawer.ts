@@ -20,6 +20,7 @@ import {
 } from "@iso-game/mapIso/render/type.ts";
 import { drawTile } from "@iso-game/mapIso/render/drawTile.ts";
 import { drawPlayer } from "@iso-game/mapIso/render/drawPlayer.ts";
+import { SpriteQueue } from "@iso-game/mapIso/render/spriteQueue.ts";
 import { _drawTileItem } from "@iso-game/mapIso/render/utils/drawTileUtils.ts";
 import {
   drawHoverOverlay,
@@ -37,6 +38,7 @@ import {
 export class CanvasMapDrawers {
   _ctx: TGameHandlerContext;
   _drawCtx: DrawContext;
+  private _sprites = new SpriteQueue();
   world: World;
 
   private tileCache: Map<string, OffscreenCanvas | ImageBitmap> = new Map();
@@ -155,20 +157,29 @@ export class CanvasMapDrawers {
 
     // Draw tiles: loop from 1 to size-1 to avoid boundary checks
     // when accessing neighbors (yy-1, xx-1) inside drawTile.
-    for (let x = 1; x < size - 1; x++) {
-      for (let y = 1; y < size - 1; y++) {
-        // this.drawTile(x, y);
-        drawTile(this._drawCtx, x, y);
+    //
+    // Painter order by diagonal (x + y), back to front. For each diagonal:
+    //  1. draw every tile ground (floor, borders, overlays)
+    //  2. flush the sprites owned by those tiles (player, entities, items)
+    // A sprite with a negative offset is owned by the front tile it
+    // overlaps, so that tile's floor can no longer paint over it.
+    const sprites = this._sprites;
+    sprites.reset(size);
+    const min = 1;
+    const max = size - 2;
+    for (let d = min * 2; d <= max * 2; d++) {
+      const xStart = Math.max(min, d - max);
+      const xEnd = Math.min(max, d - min);
+      for (let x = xStart; x <= xEnd; x++) {
+        const y = d - x;
+        drawTile(this._drawCtx, x, y, sprites);
         if (x == size / 2 && y == size / 2) {
-          // this.drawPlayer(x, y)
-          drawPlayer(this._drawCtx, x, y);
+          drawPlayer(this._drawCtx, x, y, sprites);
         }
       }
-    }
-
-    for (let x = 1; x < size - 1; x++) {
-      for (let y = 1; y < size - 1; y++) {
-        // this.drawTile(x, y);
+      for (let x = xStart; x <= xEnd; x++) {
+        const y = d - x;
+        sprites.flush(size - x - 1, size - y - 1);
       }
     }
 
