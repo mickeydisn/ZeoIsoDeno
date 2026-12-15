@@ -74,7 +74,9 @@ export const ASSET_CELL_H = 224;
  * Directions of the cells, by sheet layout (`imgType`):
  *  - default: one row per asset, columns NE NW SW SE, then N W S E when
  *    the image has `"8axes": true`;
- *  - perso: two rows per asset (first row, then the next one).
+ *  - perso: two rows per asset (first row, then the next one);
+ *  - anim: eight rows per asset, one per direction (ASSET_DIRS_ANIM), each
+ *    of ASSET_ANIM_FRAMES columns: the frames of its animation.
  */
 export const ASSET_DIRS_4 = ["NE", "NW", "SW", "SE"] as const;
 export const ASSET_DIRS_8_EXTRA = ["N", "W", "S", "E"] as const;
@@ -82,3 +84,5 @@ export const ASSET_DIRS_PERSO = [
   ["N", "S", "E", "W"],
   ["NW", "SW", "SE", "NE"],
 ] as const;
+export const ASSET_DIRS_ANIM = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] as const;
+export const ASSET_ANIM_FRAMES = 4;

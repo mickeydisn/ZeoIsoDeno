@@ -13,8 +13,9 @@ Reference apps, best one to copy first:
 | Row Composer | `/asset-composer/` | `IsoGameAddon/asset-composer/` | Server configs only, Save renders only the changed PNG, left-column tabs, an inspector that follows what the stage shows (`lib/engine/asset/composer/`) |
 | Building Config Editor | `/generator-building/` | `IsoGameAddon/generator-building/` | A long side menu of `.insp-sec` sections next to a board, a generator with golden tests (`lib/engine/generator/building/`) |
 | Sheet Editor | `/asset-sheet-editor/` | `IsoGameAddon/asset-sheet-editor/` | **The model for the side menus** (section 6). One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save renders only the changed PNG (`lib/engine/asset/sheet/`) |
-| City Config Editor | `/generator-city/` | `IsoGameAddon/generator-city/` | **The model for the header** (section 4). A game generator ported to run on a preview map in a web worker, a replay of its steps, fields made from a spec shared with the game (`lib/engine/generator/city/`) |
-| Map Generator | `/generator-map/` | `IsoGameAddon/generator-map/` | A config **folder** of several files (one per step), a game generator ported with a golden test against the game, every intermediate layer shown on the shared map view (`lib/web/mapView.ts`), a worker that caches its first step (`lib/engine/generator/map/`) |
+| City Config Editor | `/generator-city/` | `IsoGameAddon/generator-city/` | **The model for the header** (section 4). A game generator ported to run on a square of the game's world in a web worker, drawn over the nav map (`lib/web/navMap.ts`), a replay of its steps, fields made from a spec shared with the game (`lib/engine/generator/city/`) |
+| Map Generator | `/generator-map/` | `IsoGameAddon/generator-map/` | A config **folder** of several files (one per step), a game generator ported with a golden test against the game, every intermediate layer shown on the endless map (`lib/web/worldView.ts`, `lib/web/mapGenPool.ts`), a worker that caches its first step (`lib/engine/generator/map/`) |
+| World | `/game-world/` | `IsoGameAddon/game-world/` | **The model for an app on the game's db.** Saved worlds, one SQLite file each, read and written through `IsoGame/map/persistence`; the Map Generator's endless map, without its editor (`lib/engine/world/`) |
 
 `IsoGameAddon/game-iso/` (the game page) and `IsoGameAddon/tools-old/` (older tools)
 are older and don't follow this pattern. Don't use them as models.
@@ -50,7 +51,10 @@ IsoGameAddon/lib/
     generator/
       building/        types, config/ (model, normalize, graph checks, compose), generate/ (the solver) (+ tests/, golden/)
       city/            model (config edits, prepareConfig), sim/ (city simulator, preview terrain from map/)
-      map/             types, conf (defaults, field specs, checks, format), generate (the game's terrain), layers, model (+ tests/)
+      map/             types, conf (defaults, field specs, checks, format), generate (the game's terrain), layers, model,
+                       paint (layer pixels, legend colours), view (block size, pixel sizes), items (asset index,
+                       item rules, overlaps, mods) (+ tests/)
+    world/             saved worlds: types, model (world_meta rows, saved tile data, chunk ranges) (+ tests/)
   server/webApp.ts     shared server side of the apps (section 3)
   server/files.ts      exists, readPngSize, fail: helpers of every configFiles.ts
   web/                 shared browser UI helpers and CSS (sections 5, 6)
@@ -126,7 +130,8 @@ if (import.meta.main) {
   request**, so `./main.ts` arrives as one ES module with its imports, including
   `lib/web/*.ts`, `lib/engine/**` and `IsoConf/Constant.ts`. There is no build
   step. A web worker is bundled the same way: `new Worker(new URL("./worker.ts",
-  import.meta.url), { type: "module" })` (see `generator-city/web/simClient.ts`).
+  import.meta.url), { type: "module" })` (see `generator-city/web/simClient.ts`, whose worker is `simWorker.ts`:
+  an app with the nav map keeps `web/worker.ts` for the map blocks).
 - `<mount>` redirects to `<mount>/`, so relative URLs resolve.
 
 Register API routes **before** `mountWebApp`: its static route matches every
@@ -143,7 +148,7 @@ app.use(myAppRouter.allowedMethods());
 
 Standalone ports already taken: 8081 (main server), 8082 (asset-composer),
 8083 (asset-manager), 8084 (generator-building), 8085 (asset-sheet-editor),
-8086 (generator-city), 8087 (home), 8088 (generator-map). The next free one is 8089.
+8086 (generator-city), 8087 (home), 8088 (generator-map), 8089 (game-world). The next free one is 8090.
 
 ### API: `configFiles.ts`
 
@@ -255,7 +260,12 @@ Import these with relative paths (`../../lib/web/dom.ts` from `web/`,
 | `idb.ts` | `createKvStore(db)`: IndexedDB key/value store, e.g. to remember a folder handle. For simple UI preferences (selection, zoom, filter), `localStorage` under one key per app is enough. |
 | `zip.ts` | `zipStore(entries)`: an uncompressed zip Blob, for exports. |
 | `icons.ts` | Inline SVG icons that use `currentColor` (`gripIcon`). Add new icons here, not in an app. |
-| `mapView.ts` | The map canvas of the generator apps: an image of one pixel per tile (`setImage(w, h, paint)`), drag to pan, wheel to zoom, double-click to fit, a hover square, `onPick`, `onHover`, and an `overlay(ctx, { sx, sy, scale })` hook. Styles in `css/mapView.css` (`.map-bar`, `.map-layers`, `.map-zoom`, `.map-wrap`, `.map-hover`): link it in the page after `base.css`. Used by the City Config Editor and the Map Generator: draw any tile map with it. |
+| `navMap.ts` | **The nav map**: what an app that shows the game's map uses, never a copy. `new NavMap(navMapParts(), prefs.filters, hooks, { position, extras, onFilter })` is a `BlockMap` (below) with its Position panel (`mapPosition.ts`), its Map filters panel (`mapFilters.ts`) and the + / − keys. The page has `<canvas id="map">` in a `.map-wrap`, and in the left side menu, after the app's map config, the sections `#mapPosition` ("Position") and `#mapFilters` ("Map filters"); no zoom buttons over the map. The app draws its own things over the map in the `draw` hook (the City Config Editor's city) or paints them in the blocks (`paint`: the World's saved tiles). Used by the Map Generator, the World and the City Config Editor. |
+| `blockMap.ts` | **The endless map** under `navMap.ts`, of the Map Generator, the World and the City Config Editor: one component, so both look and behave the same. Blocks generated by `mapGenPool.ts` nearest the centre first, painted with `paintLayer`, drawn on a `WorldView`, with the shared filters (`MapFilters` in `lib/engine/generator/map/view.ts`: shade, tile grid, chunks, items, height lines, smooth, steep), the pinned and hover tiles, the pixel size (`setView`, `setPixel`, `zoom`, `bindZoomButtons`), `sampleAt`, `loadInfo`. `setConf(conf, fresh)` generates every block again. The app plugs in through hooks: `layer`, its data per block (`newData`, `dataKey`, `onBlock`), its levels (`levels`), its paint (`paintKey`, `paintStats`, `paint`) and overlays (`draw`), a loaded `area`. Use it through `navMap.ts`. |
+| `mapFilters.ts` | **The Map filters panel** of `navMap.ts`: `mountMapFilters(root, filters, { extras, onChange })` in a side menu section (`<div class="inspector-body filters" id="mapFilters">`). `extras` are the app's own toggles (the World's Saved, Frise, Block, Custom items; the City Config Editor's Roads, Buildings, Frise, Graph, Power). Styles in `css/mapView.css`. |
+| `mapPosition.ts` | **The Position panel** of `navMap.ts` (`NavMap` mounts it: pass its options as `position`): `mountMapPosition(root, map, { fields, buttons, hint, onField, onAction })` in the left side menu, above the Map filters (`<div class="inspector-body" id="mapPosition">`). The centre (x, y), the pixel size, the − 1:1 + zoom buttons and Centre 0, 0; the app adds its own fields (`data-p`), buttons (`data-act`) and hint line. `NavMap` calls its `sync()` when the view changes (`map.position.sync()` after a change of the app's own fields). Never put the zoom buttons in the map bar. Styles in `css/mapView.css` (`.map-pos`, `.map-zoom`). |
+| `worldView.ts` | The canvas under `blockMap.ts`: world tiles, drag to pan, wheel / − + to zoom (`onZoom`), `onPick`, `onHover`, `onMove`; the app draws everything in `draw(ctx, t)` with the `WorldTransform` (`sx/sy`, `wx/wy`, `ppt`). Pair it with `mapGenPool.ts` and `lib/engine/generator/map/view.ts` (`BLOCK`, `PIXEL_STEPS`, `nextPixel`) and `paint.ts` (`paintLayer`). |
+| `mapGenPool.ts`, `mapGenWorker.ts` | A pool of web workers that generate map blocks nearest the centre first (pull model: `next()` / `done()`). The app's `web/worker.ts` is one line, `import "../../lib/web/mapGenWorker.ts"`: the pool opens `./worker.ts` next to the bundled `main.ts`. |
 
 Pure helpers shared with the engine live in `lib/engine/`, not here:
 
@@ -425,14 +435,21 @@ the Asset Manager's Source section has a "Row Composer" link. Deep links:
   game's version. When the game's city code changes, port the change here.
 - Each road or building is a recorded step with the tiles it changed
   (`Journal`); the replay rebuilds any step from the terrain (`FrameCache`).
-  Runs in `web/worker.ts` (latest request wins, `simClient.ts`).
-- **Preview map**: a square of the world (origin x, y and size) made by the
-  Map Generator's engine from a map config of `IsoConf/generator-map/`
-  (`mapTerrain` in `sim/terrain.ts`): the game's levels, water and colours.
+  Runs in `web/simWorker.ts` (latest request wins, `simClient.ts`).
+- **Map**: the nav map (`lib/web/navMap.ts`), the same as the Map Generator's
+  and the World's. Left column: Map config (the map config of
+  `IsoConf/generator-map/`, the city area's size and building tiles),
+  Position, Map filters (with the city's Roads, Buildings, Frise, Graph,
+  Power), City configs, Result, Variations. The city is drawn over the map
+  (`ui/stage.ts`, the map's `draw` hook).
+- **City area**: the square of the world the city grows in, centred on its
+  start; a click on the map moves it there. Its terrain is made by the Map
+  Generator's engine (`mapTerrain` in `sim/terrain.ts`): the game's levels,
+  water and colours.
   `GET /api/state` also returns the map configs (`readMapConfigs` of
   `generator-map/configFiles.ts`). `makeTestTerrain` (lakes and rocks) is
   for the pathfinder tests only.
-- The preview map, start, layers and replay speed are browser preferences
+- The map config, city area, view, filters, layers and replay speed are browser preferences
   (`localStorage` "tools-city"), not part of the config.
 
 ### Map Generator
@@ -458,8 +475,62 @@ the Asset Manager's Source section has a "Row Composer" link. Deep links:
   the layers by step (Noise, Relief, Biomes, Items, Map) that the app shows.
   `web/worker.ts` keeps the noise step (`NoiseCache`): edits of relief,
   biomes or items skip it.
-- The preview area (origin, size, tiles per sample), shown layer, overlays and
+- **Items tab**: an item's asset must exist in the Asset Manager (`GET
+  /api/state` also returns `IsoConf/asset-manager` configs; `GET /api/image`
+  serves their sheets). Items show as their NE picture, filtered by the game's
+  `colorVariation` (`ui/assetThumbs.ts`); the selected one is edited below,
+  its asset picked from the Asset Manager's groups. `mod` is a power of 2, 1 to
+  256. The Placement graph (`ui/itemGraph.ts`): X level byte (all, ocean,
+  plain, mountain), Y flore hash 0–255 (`Y % mod == eq`), overlaps in red
+  (`overlaps` in `items.ts`).
+- **Map**: the nav map (`lib/web/navMap.ts`), the same as the World's and
+  the City Config Editor's, loading only the preview area; its Position
+  section (plus the app's Map size and move pad) and Map filters section are
+  in the left column.
+  The map bar keeps the layer title.
+- The preview area (origin, size, tiles per sample), shown layer, filters and
   pinned tile are browser preferences (`localStorage` "generator-map").
+
+### World
+
+- **A world** is a terrain (a map config of `IsoConf/generator-map`) plus the
+  tiles the game saved (`map_deltas`: one row per changed tile, by chunk).
+  One SQLite file per world, opened with the game's `mapServerDatabase`
+  (`IsoGame/map/persistence/db/serverDatabase.ts`). `default` is the game's
+  own db (`SERVER_DB_PATH`, `map_data.db`): listed first, never deleted,
+  drawn with `generator-map/default/` read live. A new world is
+  `WORLD_DB_DIR/<name>.db` (`world_data/`, in `persistence/const.ts`).
+- **Table `world_meta`** (key / value, in every db): `mapConfig`, `mapFiles`
+  (a copy of the config's files made with the world, so later edits of the
+  config do not change it), `description`, `createdAt`
+  (`metaFromRows` / `metaToRows` in `lib/engine/world/model.ts`).
+- **Map**: the nav map (`lib/web/navMap.ts`), the same as the Map
+  Generator's and the City Config Editor's, with its Position and Map filters
+  sections in the left column (the World adds its Saved area button and its
+  own filters, and its own drawing through the hooks). At one sample per
+  tile each block reads its saved tiles (`GET api/worlds/:name/deltas`, only
+  when one of its chunks is in the db); a saved colour replaces the generated
+  one. Only the final map layer is shown. The Saved overlay draws the border
+  of each saved chunk (a filled square when too small), never single tiles.
+  Frise / Block tint the saved tiles with `isFrise` (blue) / `isBlock` (red)
+  at alpha .4; Custom items puts a dot on saved tiles whose items are not the
+  generated one (`customItemKeys`); Height draws height lines every N levels
+  (N set by the user; a gray line with a lighter gray one on its left, so it
+  looks engraved; every 5th line darker). Height + Smooth: the levels are
+  blurred and the lines drawn as curves (marching squares, a Path2D
+  cached per block) instead of one tile per step. Without Smooth, once a
+  sample is 6 CSS px or more the lines follow the tile borders instead of
+  filling whole tiles. Drawn lines: 2 px gray + 2 px lighter on its left, 4 px
+  at most (`CONTOUR_PX`). Frise, Block and Custom items
+  read saved tiles, so they only show at one sample per tile; Height shows at
+  every zoom.
+- Steep: on the border of two neighbour tiles whose levels differ by more
+  than N per tile (N set by the user, default 2), a 2 px red line with a 1 px
+  black line above it (3 px at most); painted into the tiles when zoomed out.
+- Left column: New world, Worlds, World, Loaded, Filters (the shared ones, then
+  Saved, Frise, Block, Custom items). The map bar keeps only the zoom. Right column: Position, Tile.
+- The view of each world (centre, pixel size, selected tile) and the filters
+  are browser preferences (`localStorage` "game-world").
 
 ### `IsoConf/Constant.ts`
 

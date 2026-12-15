@@ -1,5 +1,6 @@
 /** What the views (sheetList, sheetView, inspector) call back into: AssetManagerApp. */
 import type { ComposerConfig, SheetCache } from "../api.ts";
+import type { AnimSettings, AnimTicker } from "../../../lib/web/animPreview.ts";
 import type { ConfEntry, SheetFilter, SheetInfo, SheetItem } from "../types.ts";
 
 export interface AppState {
@@ -17,6 +18,8 @@ export interface AppState {
   scale: number;
   /** Row Composer configs: which one exports each sheet. */
   composer: ComposerConfig[];
+  /** Animation preview of the "anim" layout (view only, shared with the Row Composer). */
+  anim: AnimSettings;
 }
 
 export interface RenderOptions {
@@ -27,6 +30,8 @@ export interface RenderOptions {
 export interface AppContext {
   readonly state: AppState;
   readonly sheets: SheetCache;
+  /** Draws the animated slots (anim layout, Play on). */
+  readonly ticker: AnimTicker;
   items(): SheetItem[];
   selectedItem(): SheetItem | undefined;
   currentEntry(): ConfEntry | undefined;

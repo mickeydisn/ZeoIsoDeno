@@ -21,9 +21,10 @@ import {
   setIn,
   uniqueName,
 } from "../../lib/engine/generator/map/model.ts";
-import { DEFAULT_OVERLAYS, MAP_FILES } from "../web/types.ts";
+import { DEFAULT_FILTERS, MAP_FILES } from "../web/types.ts";
 import { formatNum } from "../web/ui/inspector.ts";
-import { paintLayer } from "../web/ui/paint.ts";
+import { paintLayer } from "../../lib/engine/generator/map/paint.ts";
+import { DIRS, groupItems, newItemGroup, setGroupField } from "../web/ui/itemGroups.ts";
 
 Deno.test("real IsoConf/generator-map/*/ folders read without problems, in the stable format", async () => {
   const configs = await readMapConfigs();
@@ -92,7 +93,7 @@ Deno.test("layers: every step has layers, every file a first layer; every layer 
   const region = generateRegion(conf, { x: -64, y: -64, size: 64, step: 2 });
   for (const layer of ALL_LAYERS) {
     const px = new Uint8ClampedArray(64 * 64 * 4);
-    paintLayer(region, conf, layer, DEFAULT_OVERLAYS, px);
+    paintLayer(region, conf, layer, DEFAULT_FILTERS, px);
     let alpha = 0;
     const colours = new Set<number>();
     for (let i = 0; i < px.length; i += 4) {
@@ -102,4 +103,38 @@ Deno.test("layers: every step has layers, every file a first layer; every layer 
     assertEquals(alpha, 64 * 64, layer.key);
     assert(colours.size > 1, `${layer.key}: one colour only`);
   }
+});
+
+Deno.test("items tab: the default items group into 4-direction rows, edited together", () => {
+  const items = defaultMapConf().items.items;
+  const biomes = [...new Set(items.flatMap((it) => it.b))];
+  let rows = 0, entries = 0;
+  for (const b of biomes) {
+    for (const g of groupItems(items, b)) {
+      rows++;
+      entries += g.size;
+      assertEquals(g.size, 4, `${b}: ${items[g.start].key} is not a 4-direction group`);
+      assert(!g.asset.includes("#") && !/_(NE|SE|SW|NW)$/.test(g.asset), g.asset);
+    }
+  }
+  assertEquals(entries, items.length);
+  assertEquals(rows * 4, items.length);
+
+  const g = groupItems(items, "-10")[0];
+  let next = setGroupField(items, g, "asset", "rockHuge");
+  next = setGroupField(next, g, "eq", 3);
+  next = setGroupField(next, g, "mod", 64);
+  next = setGroupField(next, g, "filter", "H10");
+  for (let d = 0; d < 4; d++) {
+    const it = next[g.start + d];
+    assertEquals(it.key, `rockHuge${DIRS[d]}#H10`);
+    assertEquals(it.cFilter, "H10");
+    assertEquals([it.flore.mod, it.flore.eq], [256, 12 + d]);
+  }
+  assertEquals(next.length, items.length);
+  assertEquals(groupItems(next, "-10")[0].asset, "rockHuge");
+
+  const added = [...items, ...newItemGroup("-10")];
+  const last = groupItems(added, "-10").at(-1)!;
+  assertEquals([last.size, last.asset, last.start], [4, "new_item", items.length]);
 });

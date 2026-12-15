@@ -1,5 +1,5 @@
 /**
- * Sends simulations to worker.ts, latest request wins: while one runs, a
+ * Sends simulations to simWorker.ts, latest request wins: while one runs, a
  * newer request replaces any waiting one, and older answers are dropped.
  * Falls back to the main thread when workers are not available.
  */
@@ -16,7 +16,7 @@ export class SimClient {
 
   constructor() {
     try {
-      this.worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+      this.worker = new Worker(new URL("./simWorker.ts", import.meta.url), { type: "module" });
       this.worker.onmessage = (ev) => this.done(ev.data);
       this.worker.onerror = (ev) => {
         console.warn("city worker failed, running on the main thread", ev.message);

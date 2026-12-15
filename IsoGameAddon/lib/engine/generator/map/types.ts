@@ -64,6 +64,7 @@ export const FOLDS = ["none", "abs", "up"] as const;
 export type Fold = typeof FOLDS[number];
 
 export interface NoiseLayer {
+  /** Empty: a flat layer, 0.5 (byte 128) before the big noise and the fold. */
   octaves: Octave[];
   big: BigNoise | null;
   fold: Fold;
@@ -76,20 +77,21 @@ export interface NoiseConf {
 
 // ---------- relief ----------
 
-/** Break points of the level scale (LvlX / Lvl2 of FactoryTileGenerator). */
-export const BREAK_KEYS = ["Z", "W1", "W2", "P0", "P1", "P2", "M1", "M2", "T"] as const;
-export type BreakKey = typeof BREAK_KEYS[number];
-
-/** The level bands of genLvlScale, in order. */
-export const SEGMENT_KEYS = ["Z_W1", "W1_W2", "P0_P1", "P1_P2", "P2_M1", "M1_M2", "M2_T"] as const;
-export type SegmentKey = typeof SEGMENT_KEYS[number];
-
-/** Linear map of the raw level from breaks[from] to levels[to], plus add. */
-export interface Segment {
-  from: [BreakKey, BreakKey];
-  to: [BreakKey, BreakKey];
-  add: number;
+/**
+ * One point of a relief curve: at level byte `byte` (fLvl, 0-255) the tile
+ * level is `lvl`. Between two points the level is a straight line; two points
+ * at the same byte make a step. A pinned point gives its exact level to the
+ * tiles of its own byte (the game does it at the coast and at the mountain foot).
+ */
+export interface CurvePoint {
+  byte: number;
+  lvl: number;
+  pin: boolean;
 }
+
+/** Points sorted by byte (stable: the order of points at one byte is kept). */
+export const sortedPoints = (points: readonly CurvePoint[]): CurvePoint[] =>
+  points.map((p, i) => ({ p, i })).sort((a, b) => a.p.byte - b.p.byte || a.i - b.i).map((e) => e.p);
 
 export interface PeakConf {
   /** River: local peak under riverPeak and erosion over riverErosion. */
@@ -123,13 +125,12 @@ export interface ReliefConf {
   version: number;
   peak: PeakConf;
   curve: CurveConf;
-  /** Raw level byte where each band starts (LvlX). */
-  breaks: Record<BreakKey, number>;
-  /** Tile level at each break (Lvl2). */
-  levels: Record<BreakKey, number>;
-  /** Level scale per relief type (Hill, Plat, Coli, Plan, River): one segment per band. */
-  types: Record<string, Record<SegmentKey, Segment>>;
-  /** Added from the detail noise: mountain bands (M1..T) and every tile. */
+  /**
+   * Level scale per relief type (Hill, Plat, Coli, Plan, River): the curve
+   * from the level byte to the tile level, points sorted by byte.
+   */
+  types: Record<string, CurvePoint[]>;
+  /** Added from the detail noise: over the mountain level (world.mountLvl), and on every tile. */
   ridgeMountain: number;
   ridgeAll: number;
   /** Final level multiplier. */

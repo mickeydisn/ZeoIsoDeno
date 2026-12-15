@@ -10,6 +10,7 @@
  */
 import { byId, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../lib/web/dom.ts";
 import { clampNum } from "../../lib/engine/core/num.ts";
+import { AnimTicker, loadAnimSettings } from "../../lib/web/animPreview.ts";
 import { deleteConfig, fetchComposerConfigs, fetchState, putConfig, SheetCache } from "./api.ts";
 import { entryFromFile, isDirty, markSaved, newConfig, revert, sheetItems } from "../../lib/engine/asset/manager/model.ts";
 import type { AppContext, AppState, RenderOptions } from "./ui/context.ts";
@@ -34,7 +35,9 @@ export class AssetManagerApp implements AppContext {
     search: "",
     scale: 0.5,
     composer: [],
+    anim: loadAnimSettings(),
   };
+  readonly ticker = new AnimTicker(this.state.anim);
 
   private readonly list = new SheetListView(this);
   private readonly view = new SheetView(this);

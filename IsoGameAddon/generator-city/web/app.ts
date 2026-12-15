@@ -2,6 +2,8 @@
 /**
  * City Config Editor: state, loading, saving, shortcuts, and the
  * edit -> simulate -> draw cycle. The panels in ui/ render and call back here.
+ * The map is the nav map (lib/web/navMap.ts), the same as the Map
+ * Generator's and the World's, with the city drawn over it (ui/stage.ts).
  */
 import {
   type CityConf,
@@ -30,23 +32,39 @@ import {
 import type { SimResult } from "../../lib/engine/generator/city/sim/run.ts";
 import { DEFAULT_TERRAIN, TERRAIN_RANGES, type TerrainParams } from "../../lib/engine/generator/city/sim/terrain.ts";
 import { defaultMapConf } from "../../lib/engine/generator/map/conf.ts";
+import { layerOf } from "../../lib/engine/generator/map/layers.ts";
 import { loadMap } from "../../lib/engine/generator/map/model.ts";
 import type { MapConf } from "../../lib/engine/generator/map/types.ts";
+import { clampPixel, type MapFilters, readFilters } from "../../lib/engine/generator/map/view.ts";
+import { NavMap, navMapParts } from "../../lib/web/navMap.ts";
 import { SimClient } from "./simClient.ts";
 import { pathOf, refreshRow, renderInspector } from "./ui/inspector.ts";
 import { DEFAULT_LAYERS, type Layers } from "./ui/render.ts";
 import { Replay } from "./ui/replay.ts";
-import { renderConfigList, renderStats, renderTerrain } from "./ui/sidebar.ts";
-import { Stage } from "./ui/stage.ts";
+import { areaCentre, renderConfigList, renderMapConf, renderStats } from "./ui/sidebar.ts";
+import { CityLayer } from "./ui/stage.ts";
 import { renderVariations } from "./ui/variations.ts";
 
 const PREFS_KEY = "tools-city";
 const TEMPLATE = "default";
+const LAYER = layerOf("final");
+
+/** The city's own toggles of the Map filters panel (the map's Shade stands for the old Relief). */
+const CITY_FILTERS: { key: Exclude<keyof Layers, "relief">; label: string; title: string; swatch?: string }[] = [
+  { key: "roads", label: "Roads", title: "Tile colours painted by roads and paths" },
+  { key: "buildings", label: "Buildings", title: "Tiles covered by buildings, one colour per type" },
+  { key: "frise", label: "Frise", title: "Frise tiles: locked, no road can start on them", swatch: "rgb(226, 165, 58)" },
+  { key: "graph", label: "Graph", title: "Nodes and links of the city graph (main, crossing, connect, building), and the 140-tile reach" },
+  { key: "power", label: "Power", title: "Power of each node at the end (amber +, blue −)" },
+];
 
 interface Prefs {
   current: string;
+  /** The map config and the city area (a square of the world around the city's start). */
   terrain: TerrainParams;
-  start: { x: number; y: number } | null;
+  /** The nav map: centre (world tiles), pixel size, filters. */
+  view: { x: number; y: number; pixel: number };
+  filters: MapFilters;
   layers: Layers;
   speed: string;
   help: boolean;
@@ -57,18 +75,24 @@ function loadPrefs(): Prefs {
   const base: Prefs = {
     current: TEMPLATE,
     terrain: { ...DEFAULT_TERRAIN },
-    start: null,
+    view: { ...areaCentre(DEFAULT_TERRAIN), pixel: 2 },
+    filters: readFilters({}),
     layers: { ...DEFAULT_LAYERS },
     speed: "10",
     help: false,
-    open: ["files", "terrain", "stats", "mainRoad", "crossingRoad"],
+    open: ["mainRoad", "crossingRoad"],
   };
   try {
     const p = readLocal(PREFS_KEY) as Partial<Prefs>;
+    const terrain = clampTerrain(p.terrain ?? {}, base.terrain);
+    const v = (p.view ?? {}) as Partial<Prefs["view"]>;
+    const num = (n: unknown, fb: number) => typeof n === "number" && Number.isFinite(n) ? n : fb;
+    const centre = areaCentre(terrain);
     return {
       current: typeof p.current === "string" ? p.current : base.current,
-      terrain: clampTerrain(p.terrain ?? {}, base.terrain),
-      start: p.start && Number.isFinite(p.start.x) && Number.isFinite(p.start.y) ? p.start : null,
+      terrain,
+      view: { x: num(v.x, centre.x), y: num(v.y, centre.y), pixel: clampPixel(num(v.pixel, base.view.pixel)) },
+      filters: readFilters(p.filters ?? {}),
       layers: { ...base.layers, ...(p.layers ?? {}) },
       speed: typeof p.speed === "string" ? p.speed : base.speed,
       help: !!p.help,
@@ -82,7 +106,7 @@ function loadPrefs(): Prefs {
 export class CityApp {
   private readonly status = byId("status");
   private readonly listRoot = byId("configList");
-  private readonly terrainRoot = byId("terrainBox");
+  private readonly mapConfRoot = byId("mapConfBox");
   private readonly statsRoot = byId("statsBox");
   private readonly inspectorRoot = byId("inspector");
   private readonly hoverInfo = byId("hoverInfo");
@@ -98,11 +122,44 @@ export class CityApp {
   private simError = "";
   private simTimer = 0;
   private readonly sim = new SimClient();
-  private readonly stage = new Stage(byId<HTMLCanvasElement>("map"), this.prefs.layers, {
-    onPick: (x, y) => this.setStart({ x, y }),
-    onHover: (text) => (this.hoverInfo.textContent = text || this.hoverHint),
+  private prefsTimer = 0;
+  /** The city over the map. */
+  private readonly city = new CityLayer(this.prefs.layers, () => this.prefs.terrain, () => this.map.requestDraw());
+  /** The nav map (lib/web/navMap.ts): the map, the Position and Map filters panels, the + − keys. */
+  private readonly map = new NavMap<null>(navMapParts(), this.prefs.filters, {
+    layer: () => LAYER,
+    newData: () => null,
+    onView: () => {
+      const c = this.map.centre;
+      this.prefs.view = { x: c.x, y: c.y, pixel: this.map.pixel };
+      this.savePrefsSoon();
+    },
+    onHover: (t) => {
+      this.hoverInfo.textContent = t ? this.city.describe(t.x, t.y) || `world (${t.x}, ${t.y})` : this.hoverHint;
+    },
+    // A click grows the city there: no pinned tile, the start ring shows it.
+    onPin: (p) => {
+      this.map.setPinned(null);
+      if (p) this.moveCity(p);
+    },
+    draw: (ctx, t) => this.city.draw(ctx, t, this.prefs.filters.shade),
+  }, {
+    position: {
+      buttons: `<button type="button" data-act="goto-city" title="Centre the map on the city">Go to the city</button>`,
+      onAction: (act) => {
+        if (act === "goto-city") this.gotoCity();
+      },
+    },
+    extras: CITY_FILTERS.map((f) => ({ ...f, checked: this.prefs.layers[f.key] })),
+    onFilter: (key, checked) => {
+      if (checked !== undefined && key in this.prefs.layers) {
+        this.prefs.layers[key as keyof Layers] = checked;
+        this.city.setLayers(this.prefs.layers);
+      }
+      this.savePrefsSoon();
+    },
   });
-  private readonly replay = new Replay((step) => this.stage.setStep(step));
+  private readonly replay = new Replay((step) => this.city.setStep(step));
 
   private get current(): LoadedConf | undefined {
     return this.configs.get(this.prefs.current);
@@ -120,7 +177,10 @@ export class CityApp {
     this.inspectorRoot.classList.toggle("show-help", this.prefs.help);
     this.replay.speedSel.value = this.prefs.speed;
     this.restoreOpen(document.body);
-    this.renderTerrain();
+    const v = this.prefs.view;
+    this.map.setView(v.x, v.y, v.pixel);
+    this.map.setConf(this.mapConf(), true);
+    this.renderMapConf();
     renderStats(this.statsRoot, null, "");
     warnBeforeUnload(() => [...this.configs.values()].some(isDirty));
     window.addEventListener("hashchange", () => {
@@ -136,7 +196,8 @@ export class CityApp {
       const state = await fetchState();
       this.knownTypes = state.buildingTypes;
       this.maps = new Map(Object.entries(state.maps ?? {}).map(([name, files]) => [name, loadMap(files).conf]));
-      this.renderTerrain();
+      this.map.setConf(this.mapConf(), true);
+      this.renderMapConf();
       this.configs = new Map(Object.entries(state.configs).map(([name, text]) => [name, loadConfText(text)]));
       const fromHash = decodeURIComponent(location.hash.slice(1));
       const name = [fromHash, this.prefs.current, TEMPLATE].find((n) => n && this.configs.has(n)) ??
@@ -339,11 +400,11 @@ export class CityApp {
     const c = this.current;
     if (!c) return;
     try {
-      const out = await this.sim.run([{ conf: structuredClone(c.conf), map: this.mapConf(), terrain: { ...this.prefs.terrain }, start: this.prefs.start }]);
+      const out = await this.sim.run([{ conf: structuredClone(c.conf), map: this.mapConf(), terrain: { ...this.prefs.terrain }, start: null }]);
       if (!out) return; // replaced by a newer run
       this.result = out[0];
       this.simError = "";
-      this.stage.setResult(this.result, this.result.input.conf.mainBuilding.buildList);
+      this.city.setResult(this.result, this.result.input.conf.mainBuilding.buildList);
       this.replay.setResult(this.result);
     } catch (e) {
       this.simError = `Simulation failed: ${(e as Error).message.split("\n")[0]}`;
@@ -352,25 +413,38 @@ export class CityApp {
     renderStats(this.statsRoot, this.result, this.simError);
   }
 
-  /** The preview map's config (the game's values when the name is unknown). */
+  /** The map config of the map and the city (the game's values when the name is unknown). */
   private mapConf(): MapConf {
     return this.maps.get(this.prefs.terrain.map) ?? defaultMapConf();
   }
 
-  private renderTerrain(): void {
-    renderTerrain(this.terrainRoot, this.prefs.terrain, this.prefs.start, [...this.maps.keys()]);
+  private renderMapConf(): void {
+    renderMapConf(this.mapConfRoot, this.prefs.terrain, [...this.maps.keys()]);
   }
 
-  private setStart(start: { x: number; y: number } | null): void {
-    this.prefs.start = start;
-    this.renderTerrain();
-    this.savePrefs();
-    this.scheduleSim(0);
+  /** The city area becomes the square around world tile p, and the city starts there. */
+  private moveCity(p: { x: number; y: number }): void {
+    const half = Math.floor(this.prefs.terrain.size / 2);
+    this.setTerrain({ x: Math.floor(p.x) - half, y: Math.floor(p.y) - half });
+  }
+
+  private gotoCity(): void {
+    const c = areaCentre(this.prefs.terrain);
+    this.map.setView(c.x + 0.5, c.y + 0.5);
   }
 
   private setTerrain(patch: Partial<TerrainParams>, rerender = true): void {
-    this.prefs.terrain = clampTerrain({ ...this.prefs.terrain, ...patch }, this.prefs.terrain);
-    if (rerender) this.renderTerrain();
+    const old = this.prefs.terrain;
+    // A new size keeps the city where it is.
+    if (patch.size !== undefined && patch.x === undefined) {
+      const c = areaCentre(old);
+      const half = Math.floor(clampTerrain({ ...old, size: patch.size }, old).size / 2);
+      patch = { ...patch, x: c.x - half, y: c.y - half };
+    }
+    this.prefs.terrain = clampTerrain({ ...old, ...patch }, old);
+    if (patch.map !== undefined && patch.map !== old.map) this.map.setConf(this.mapConf(), true);
+    if (rerender) this.renderMapConf();
+    this.map.requestDraw();
     this.savePrefs();
     this.scheduleSim();
   }
@@ -388,7 +462,7 @@ export class CityApp {
       conf: structuredClone(c.conf),
       map,
       terrain: { ...t, x: t.x + dx * t.size, y: t.y + dy * t.size },
-      start: this.prefs.start,
+      start: null,
     }));
     try {
       const out = await this.sim.run(inputs, "variations");
@@ -417,7 +491,7 @@ export class CityApp {
     byId("btnRename").addEventListener("click", () => void this.rename());
     byId("btnDelete").addEventListener("click", () => void this.remove());
 
-    this.terrainRoot.addEventListener("input", (ev) => {
+    this.mapConfRoot.addEventListener("input", (ev) => {
       const el = ev.target as HTMLInputElement;
       const key = el.dataset.t as keyof TerrainParams | undefined;
       if (!key) return;
@@ -427,20 +501,18 @@ export class CityApp {
       if (out) out.textContent = String(value);
       this.setTerrain({ [key]: value }, false);
     });
-    this.terrainRoot.addEventListener("click", (ev) => {
-      const btn = (ev.target as Element).closest<HTMLElement>("[data-act]");
-      const act = btn?.dataset.act;
-      const t = this.prefs.terrain;
-      if (act === "move") {
-        const half = Math.round(t.size / 2);
-        this.setTerrain({ x: t.x + Number(btn!.dataset.dx) * half, y: t.y + Number(btn!.dataset.dy) * half });
-      } else if (act === "start-centre") this.setStart(null);
+    this.mapConfRoot.addEventListener("click", (ev) => {
+      const act = (ev.target as Element).closest<HTMLElement>("[data-act]")?.dataset.act;
+      if (act === "goto-city") this.gotoCity();
+      else if (act === "city-here") this.moveCity(this.map.centre);
     });
 
     byId("btnVariations").addEventListener("click", () => void this.variations());
     byId("variations").addEventListener("click", (ev) => {
       const v = (ev.target as Element).closest<HTMLElement>("[data-x]");
-      if (v) this.setTerrain({ x: +v.dataset.x!, y: +v.dataset.y! });
+      if (!v) return;
+      this.setTerrain({ x: +v.dataset.x!, y: +v.dataset.y! });
+      this.gotoCity();
     });
 
     // <details> toggle does not bubble: listen in the capture phase.
@@ -448,34 +520,22 @@ export class CityApp {
       const d = ev.target as HTMLDetailsElement;
       const key = d.dataset?.open;
       if (!key) return;
-      if (d.open) this.open.add(key);
-      else this.open.delete(key);
+      // Opened: key; closed: !key; never touched: the page's default.
+      this.open.delete(d.open ? `!${key}` : key);
+      this.open.add(d.open ? key : `!${key}`);
       this.savePrefs();
     }, true);
   }
 
   private restoreOpen(root: HTMLElement): void {
     root.querySelectorAll<HTMLDetailsElement>("details[data-open]").forEach((d) => {
-      d.open = this.open.has(d.dataset.open!);
+      const key = d.dataset.open!;
+      if (this.open.has(key)) d.open = true;
+      else if (this.open.has(`!${key}`)) d.open = false;
     });
   }
 
   private bindStage(): void {
-    const layersRoot = byId("layers");
-    layersRoot.querySelectorAll<HTMLInputElement>("[data-layer]").forEach((el) => {
-      el.checked = this.prefs.layers[el.dataset.layer as keyof Layers];
-    });
-    layersRoot.addEventListener("change", (ev) => {
-      const el = ev.target as HTMLInputElement;
-      const key = el.dataset.layer as keyof Layers | undefined;
-      if (!key) return;
-      this.prefs.layers[key] = el.checked;
-      this.stage.setLayers(this.prefs.layers);
-      this.savePrefs();
-    });
-    byId("zoomIn").addEventListener("click", () => this.stage.zoomBy(1.5));
-    byId("zoomOut").addEventListener("click", () => this.stage.zoomBy(1 / 1.5));
-    byId("zoomFit").addEventListener("click", () => this.stage.fit());
     this.replay.speedSel.addEventListener("change", () => {
       this.prefs.speed = this.replay.speedSel.value;
       this.savePrefs();
@@ -629,7 +689,13 @@ export class CityApp {
     });
   }
 
+  private savePrefsSoon(): void {
+    clearTimeout(this.prefsTimer);
+    this.prefsTimer = window.setTimeout(() => this.savePrefs(), 400);
+  }
+
   private savePrefs(): void {
+    clearTimeout(this.prefsTimer);
     this.prefs.open = [...this.open];
     writeLocal(PREFS_KEY, this.prefs);
   }

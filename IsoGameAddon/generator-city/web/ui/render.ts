@@ -1,11 +1,12 @@
 /**
  * The map at a replay step, and its pixels (one pixel per tile). No DOM:
- * the stage puts the pixels in an ImageData.
+ * the stage puts the pixels in an ImageData drawn over the nav map.
  */
 import type { SimResult } from "../../../lib/engine/generator/city/sim/run.ts";
 import type { Journal } from "../../../lib/engine/generator/city/sim/world.ts";
 
 export interface Layers {
+  /** Light and shadow from the levels (the Variations' thumbnails; the map has its Shade filter). */
   relief: boolean;
   roads: boolean;
   buildings: boolean;
@@ -83,18 +84,30 @@ export function buildingTypeIndex(result: SimResult, types: readonly string[]): 
   return out;
 }
 
-/** RGBA pixels of the frame, one per tile. */
+/**
+ * RGBA pixels of the frame, one per tile. `ground` false: only the city's
+ * tiles (roads, frise, buildings), the others transparent, to draw over the
+ * nav map's terrain.
+ */
 export function paintFrame(
   result: SimResult,
   frame: Frame,
   layers: Layers,
   typeIndex: Map<number, number>,
   out: Uint8ClampedArray,
+  ground = true,
 ): void {
   const { size, water, rgb } = result.terrain;
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const i = y * size + x;
+      if (!ground) {
+        const city = (layers.roads && frame.color[i] !== -1) || (layers.frise && frame.frise[i]) || (layers.buildings && frame.build[i]);
+        if (!city) {
+          out[i * 4 + 3] = 0;
+          continue;
+        }
+      }
       // Ground: the tile colour of the map generator.
       let c: RGB = [rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]];
       const lvl = frame.lvl[i];

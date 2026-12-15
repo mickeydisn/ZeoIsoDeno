@@ -3,7 +3,9 @@
  * (assetOptiConfig.ts assetImageCells):
  *  - default: one asset per 224px row, 4 cells NE NW SW SE (768 wide);
  *  - 8axes:   one asset per 224px row, 8 cells, + N W S E (1536 wide);
- *  - perso:   one asset per two rows, 4 cells each: N S E W, then NW SW SE NE.
+ *  - perso:   one asset per two rows, 4 cells each: N S E W, then NW SW SE NE;
+ *  - anim:    one asset per eight rows (N NE E SE S SW W NW), 4 cells each:
+ *             the frames of the animation of that direction (768x1792).
  * In the composer a "row" is one asset: a unit of `bands` rows of 224px by
  * `cols` cells of 192px. Its cells are indexed band by band, left to right.
  * Pure (no DOM): used by the browser and by the server (configFiles.ts).
@@ -26,6 +28,8 @@ export interface LayoutCell {
   dir: string;
   col: number;
   band: number;
+  /** Animation frame (anim layout), else unset. */
+  frame?: number;
 }
 
 export interface LayoutGeometry {
@@ -46,7 +50,7 @@ export function layoutGeometry(layout: Layout): LayoutGeometry {
   let geometry = cache.get(layout);
   if (!geometry) {
     const cells = assetImageCells(layout, { label: "", row: 0, "8axes": layout === "8axes" }, 0)
-      .map((c) => ({ dir: c.dir, col: c.col, band: c.row }))
+      .map((c) => ({ dir: c.dir, col: c.col, band: c.row, ...(c.frame === undefined ? {} : { frame: c.frame }) }))
       .sort((a, b) => a.band - b.band || a.col - b.col);
     const cols = Math.max(...cells.map((c) => c.col)) + 1;
     const bands = Math.max(...cells.map((c) => c.band)) + 1;
@@ -55,6 +59,9 @@ export function layoutGeometry(layout: Layout): LayoutGeometry {
   }
   return geometry;
 }
+
+/** Name of a cell on the stage: its direction, and its frame for an animation ("NE 2"). */
+export const cellLabel = (c: LayoutCell): string => c.frame === undefined ? c.dir : `${c.dir} ${c.frame}`;
 
 export const layoutLabel = (layout: Layout): string => LAYOUTS.find(([l]) => l === layout)?.[1] ?? layout;
 

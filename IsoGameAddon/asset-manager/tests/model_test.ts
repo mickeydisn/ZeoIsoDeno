@@ -33,7 +33,7 @@ import {
   readAssetConfFiles,
   validateAssetConf,
 } from "../../../IsoGame/mapIso/asset/assetConfigFiles.ts";
-import { assetImageCells } from "../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
+import { assetCellName, assetImageCells } from "../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
 
 const sheet = (path: string, cols = 4, rows = 5): SheetInfo => ({ path, width: cols * 192, height: rows * 224 });
 
@@ -62,6 +62,20 @@ Deno.test("cells: game layout, 4 / 8 dir / perso", () => {
     "N0:4", "S1:4", "E2:4", "W3:4", "NW0:5", "SW1:5", "SE2:5", "NE3:5",
   ]);
   assertEquals(slotCells(conf({ imgType: "perso", images: [] }), 6)[4], { dir: "NW", col: 0, row: 7 });
+});
+
+Deno.test("cells: anim layout, a row per direction, a column per frame", () => {
+  // anim: row given by index x8, eight rows of four frames
+  const anim = assetImageCells("anim", { label: "cat" }, 1);
+  assertEquals(anim.length, 32);
+  assertEquals(anim.slice(0, 5).map((c) => `${c.dir}${c.frame}@${c.col}:${c.row}`), [
+    "N0@0:8", "N1@1:8", "N2@2:8", "N3@3:8", "NE0@0:9",
+  ]);
+  assertEquals(anim.filter((c) => c.frame === 0).map((c) => c.dir), ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]);
+  assertEquals(assetCellName("cat", anim[6]), "cat_NE_2");
+  assertEquals(assetCellName("oak", assetImageCells("default", { label: "oak" }, 0)[0]), "oak_NE");
+  assertEquals(slotCount(sheet("x", 4, 17), conf({ imgType: "anim" })), 2);
+  assertEquals(slotRows(sheet("x", 4, 16), conf({ imgType: "anim", images: [] })), [0, 8]);
 });
 
 Deno.test("slots: count, rows, out-of-sheet images", () => {

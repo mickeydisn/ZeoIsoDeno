@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "group": "perso",
+  "mgroup": "perso-anime",
+  "src": "perso-anime/perso.png",
+  "imgType": "anim",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": []
+}

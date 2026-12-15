@@ -1,18 +1,6 @@
 /** Types of the Map Generator app: the engine's, plus the app's own. */
 export * from "../../lib/engine/generator/map/types.ts";
 
-/** Drawn over the layer. */
-export interface Overlays {
-  /** Light and shadow from the tile levels. */
-  shade: boolean;
-  /** Chunk borders (the smoothing works chunk by chunk). */
-  chunks: boolean;
-  /** A dot on each tile with an item (when zoomed in). */
-  items: boolean;
-}
-
-export const DEFAULT_OVERLAYS: Overlays = { shade: true, chunks: false, items: false };
-
 export type InspectorTab = "world" | "noise" | "relief" | "biomes" | "items" | "json";
 
 /** What the map shows (a preference, not saved with the config). */
@@ -26,11 +14,13 @@ export interface PreviewArea {
   pixel: number;
 }
 
-/** Samples per side of a block: the map is loaded block by block. */
-export const BLOCK = 128;
-
-/** Tiles per sample of a pixel size. */
-export const pixelStep = (pixel: number): number => (pixel < -1 ? Math.round(-pixel) : 1);
-
-/** CSS pixels per world tile of a pixel size. */
-export const pixelScale = (pixel: number): number => (pixel >= 1 ? pixel : pixel < -1 ? 1 / Math.round(-pixel) : 1);
+/** Block size, pixel sizes and filters of the endless map (shared with the World app). */
+export {
+  BLOCK,
+  clampPixel,
+  DEFAULT_FILTERS,
+  type MapFilters,
+  pixelScale,
+  pixelStep,
+  readFilters,
+} from "../../lib/engine/generator/map/view.ts";

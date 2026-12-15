@@ -8,7 +8,7 @@
 import { CELL_H, CELL_W, GUIDE, ROW_H, TILE } from "../../../lib/engine/asset/composer/constants.ts";
 import type { CellParams, LoadedSheet, SheetParams } from "../types.ts";
 import { normalizeCell } from "../../../lib/engine/asset/composer/config.ts";
-import { type Layout, layoutGeometry } from "../../../lib/engine/asset/composer/layout.ts";
+import { cellLabel, type Layout, layoutGeometry } from "../../../lib/engine/asset/composer/layout.ts";
 
 export interface Guides {
   showTiles: boolean;
@@ -99,7 +99,8 @@ export class RowPainter {
   }
 
   private drawGuides(ctx: CanvasRenderingContext2D, layout: Layout, g: Guides): void {
-    layoutGeometry(layout).cells.forEach(({ col, band, dir }, k) => {
+    layoutGeometry(layout).cells.forEach((c, k) => {
+      const { col, band } = c;
       const x = col * CELL_W, y = band * CELL_H;
       ctx.strokeStyle = GUIDE.cellLine;
       ctx.lineWidth = 1;
@@ -108,7 +109,7 @@ export class RowPainter {
       if (g.showTilesUp) drawDiamond(ctx, x, y, g.tilesUpDistance, true);
       ctx.font = "600 20px system-ui, sans-serif";
       ctx.fillStyle = GUIDE.dirText;
-      ctx.fillText(dir, x + 8, y + 24);
+      ctx.fillText(cellLabel(c), x + 8, y + 24);
       if (g.selectedCol === k) {
         ctx.strokeStyle = GUIDE.selected;
         ctx.lineWidth = 3;

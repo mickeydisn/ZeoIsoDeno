@@ -6,7 +6,7 @@
   "phases": [
     {
       "kind": "grow",
-      "count": 20,
+      "count": 30,
       "target": "F",
       "bias": "radial",
       "targetFirst": true
@@ -21,17 +21,17 @@
   ],
   "faceLinkWeight": {
     "X": 0,
-    "F_out": 128,
-    "F_in": 128,
-    "F_l": 128,
-    "F_r": 128
+    "F_OUT": 128,
+    "F_IN": 128,
+    "F_L": 128,
+    "F_R": 128
   },
   "edgeFactor": {
     "X": 0,
-    "F_out": 1,
-    "F_in": 1,
-    "F_l": 1,
-    "F_r": 1
+    "F_OUT": 1,
+    "F_IN": 1,
+    "F_L": 1,
+    "F_R": 1
   },
   "faceLinks": [
     [
@@ -39,16 +39,16 @@
       "X"
     ],
     [
-      "F_l",
-      "F_r"
+      "F_L",
+      "F_R"
     ],
     [
-      "F_in",
-      "F_in"
+      "F_IN",
+      "F_IN"
     ],
     [
       "X",
-      "F_out"
+      "F_OUT"
     ]
   ],
   "startTileOptions": [],
@@ -186,10 +186,10 @@
     },
     {
       "face": [
-        "F_out",
-        "F_out",
-        "F_r",
-        "F_l"
+        "F_OUT",
+        "F_OUT",
+        "F_R",
+        "F_L"
       ],
       "weight": 100,
       "allowMove": true,
@@ -211,10 +211,10 @@
     },
     {
       "face": [
-        "F_in",
-        "F_in",
-        "F_l",
-        "F_r"
+        "F_L",
+        "F_R",
+        "F_IN",
+        "F_IN"
       ],
       "weight": 100,
       "allowMove": true,
@@ -236,10 +236,10 @@
     },
     {
       "face": [
-        "F_in",
-        "F_l",
-        "F_out",
-        "F_r"
+        "F_OUT",
+        "F_R",
+        "F_IN",
+        "F_L"
       ],
       "weight": 100,
       "allowMove": true,
@@ -269,8 +269,12 @@
     "outD": "#a64ca6",
     "in": "#3fa34d",
     "l": "#ffffff",
-    "r": "#a7d0fb"
+    "r": "#a7d0fb",
+    "OUT": "#ce3b3b",
+    "IN": "#3bce4c",
+    "L": "#d6d6d7",
+    "R": "#7691d0"
   },
-  "growLoopCount": 20,
+  "growLoopCount": 30,
   "endLoopMax": 300
 }

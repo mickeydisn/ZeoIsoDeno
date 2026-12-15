@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * Export: one PNG per group, NOT_USED skipped. Rows are stacked, each the
- * size of its layout (768x224, 1536x224 or 768x448).
+ * size of its layout (768x224, 1536x224, 768x448 or 768x1792).
  */
 import { safeFileName } from "../../../lib/web/fsAccess.ts";
 import { NOT_USED } from "../../../lib/engine/asset/composer/constants.ts";

@@ -1,7 +1,8 @@
 /// <reference lib="dom" />
 /**
- * Left column: the config files, the preview map (a square of the world
- * from a Map Generator config), the result of the last run.
+ * Left column: the map config and the city area (the Position and Map
+ * filters panels are lib/web/navMap.ts'), the city config files, the result
+ * of the last run.
  */
 import { esc } from "../../../lib/web/dom.ts";
 import { isDirty, type LoadedConf } from "../../../lib/engine/generator/city/model.ts";
@@ -21,30 +22,28 @@ export function renderConfigList(root: HTMLElement, configs: Map<string, LoadedC
 }
 
 const TERRAIN_FIELDS: { key: "size" | "buildSize"; label: string; hint: string }[] = [
-  { key: "size", label: "Map size", hint: "Width and height in tiles. The city reaches 140 tiles from its centre." },
+  { key: "size", label: "Area size", hint: "Width and height in tiles of the square the city grows in. It reaches 140 tiles from its centre." },
   { key: "buildSize", label: "Building tiles", hint: "Tiles covered by one building. The game grows a real building there." },
 ];
 
-/** The preview map: a square of the world made by the Map Generator from a map config. */
-export function renderTerrain(root: HTMLElement, t: TerrainParams, start: { x: number; y: number } | null, maps: string[]): void {
+/** World tile at the centre of the city area (where the city starts). */
+export const areaCentre = (t: TerrainParams) => ({ x: t.x + Math.floor(t.size / 2), y: t.y + Math.floor(t.size / 2) });
+
+/**
+ * Map config: the map config of IsoConf/generator-map/ the nav map and the
+ * city are made from, and the city area (a square of the world around the
+ * city's start).
+ */
+export function renderMapConf(root: HTMLElement, t: TerrainParams, maps: string[]): void {
   const r = TERRAIN_RANGES;
   const names = maps.includes(t.map) ? maps : [t.map, ...maps];
+  const c = areaCentre(t);
   root.innerHTML = `
     <div class="field-row">
-      <label class="field" title="Map config of IsoConf/generator-map/: the same terrain as the Map Generator">Map
+      <label class="field" title="Map config of IsoConf/generator-map/: the same terrain as the Map Generator and the World">Map
         <select id="t-map" data-t="map">${names.map((n) => `<option${n === t.map ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
       </label>
       <a class="btn map-link" href="../generator-map/#${encodeURIComponent(t.map)}" title="Open this map config in the Map Generator">Edit</a>
-    </div>
-    <div class="field-row origin-row">
-      <label class="field" title="World tile of the top-left corner">x <input type="number" id="t-x" data-t="x" step="1" value="${t.x}"></label>
-      <label class="field" title="World tile of the top-left corner">y <input type="number" id="t-y" data-t="y" step="1" value="${t.y}"></label>
-      <div class="move-pad" title="Move by half the map">
-        <button type="button" data-act="move" data-dx="-1" data-dy="0">←</button>
-        <button type="button" data-act="move" data-dx="0" data-dy="-1">↑</button>
-        <button type="button" data-act="move" data-dx="0" data-dy="1">↓</button>
-        <button type="button" data-act="move" data-dx="1" data-dy="0">→</button>
-      </div>
     </div>
     <div class="tgrid">
       ${
@@ -56,10 +55,13 @@ export function renderTerrain(root: HTMLElement, t: TerrainParams, start: { x: n
   }
     </div>
     <div class="row start-row">
-      <span>Start <b class="mono">${start ? `(${start.x}, ${start.y})` : "centre"}</b></span>
-      <button type="button" data-act="start-centre" ${start ? "" : "disabled"}>Centre</button>
+      <span title="World tile at the centre of the city area">City at <b class="mono">(${c.x}, ${c.y})</b></span>
+      <span class="btn-row">
+        <button type="button" data-act="goto-city" title="Centre the map on the city">Go to</button>
+        <button type="button" data-act="city-here" title="Move the city to the centre of the map">Here</button>
+      </span>
     </div>
-    <p class="hint">The game's terrain from x, y (Map Generator engine). Click the map to move the start. Preview only: not saved in the config.</p>`;
+    <p class="hint">Click the map to grow the city there: the area (dashed) is a square around the click. Preview only: not saved in the config.</p>`;
 }
 
 export function renderStats(root: HTMLElement, r: SimResult | null, error: string): void {

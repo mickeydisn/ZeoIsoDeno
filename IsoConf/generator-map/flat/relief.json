@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "peak": {
+    "riverPeak": 0,
+    "riverErosion": 1,
+    "riverDepth": 0,
+    "riverBase": 0,
+    "talusPeak": 0,
+    "talusErosion": 0,
+    "talusHeight": 0,
+    "hillPeak": 1,
+    "hillPow": 6,
+    "hillHeight": 0,
+    "hillBase": 0
+  },
+  "curve": { "pivot": 80, "sea": 0, "land": 0, "base": 80, "waterGap": 0 },
+  "types": {
+    "Flat": [
+      { "byte": 0, "lvl": 80 },
+      { "byte": 500, "lvl": 80 }
+    ]
+  },
+  "ridgeMountain": 0,
+  "ridgeAll": 0,
+  "gain": 1
+}

@@ -1,11 +1,13 @@
 /**
- * A pool of worker.ts workers that generate map blocks. Pull model: each time
+ * A pool of web workers that generate map blocks (Map Generator, World).
+ * Each app has a `web/worker.ts` that imports mapGenWorker.ts: the URL
+ * "./worker.ts" is relative to the app's bundled main.ts. Pull model: each time
  * a worker is free the pool asks `next()` for the most wanted block (nearest
  * the centre of the screen), so blocks that left the view are never started.
  * Falls back to the main thread when workers are not available.
  */
-import { type CompiledMap, compileMap, generateRegion, newNoiseCache } from "../../lib/engine/generator/map/generate.ts";
-import type { MapConf, MapRegion, MapRegionRequest } from "./types.ts";
+import { type CompiledMap, compileMap, generateRegion, newNoiseCache } from "../engine/generator/map/generate.ts";
+import type { MapConf, MapRegion, MapRegionRequest } from "../engine/generator/map/types.ts";
 
 export interface GenJob {
   key: string;

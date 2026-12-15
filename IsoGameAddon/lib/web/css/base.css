@@ -377,6 +377,26 @@ dl.stats dt { color: var(--muted); }
 dl.stats dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
 .sidebar [hidden], .inspector [hidden], .btn-row [hidden], .inspector-body[hidden] { display: none; }
 
+/* Animation preview (lib/web/animPreview.ts): a canvas per direction, at the view --scale. */
+.anim-strip { display: flex; flex-wrap: wrap; gap: 8px; line-height: 0; }
+.anim-cell { position: relative; margin: 0; border-radius: 6px; overflow: hidden; }
+.anim-cell canvas {
+  display: block;
+  width: calc(var(--pxw) * var(--scale, 1));
+  height: calc(var(--pxh) * var(--scale, 1));
+}
+.anim-cell figcaption {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(16, 18, 13, .8);
+  color: var(--accent);
+  font: 600 11px/1 var(--mono);
+}
+.anim-fields { display: flex; flex-direction: column; gap: 8px; }
+
 /* Narrow screens: stage, then the left menu, then the right one. */
 @media (max-width: 1100px) {
   .workspace {

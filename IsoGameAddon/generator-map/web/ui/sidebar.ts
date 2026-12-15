@@ -1,14 +1,15 @@
 /// <reference lib="dom" />
 /**
- * Left column: the config folders, the preview area (centre, map size,
- * pixel size), the tile under the pointer through every step, the legend of
- * the shown layer, and the stats of the loaded blocks.
+ * Left column: the config folders, the app's part of the Position panel
+ * (map size, move pad; the panel is lib/web/mapPosition.ts), the tile under
+ * the pointer through every step, the legend of the shown layer, and the
+ * stats of the loaded blocks.
  */
 import { esc } from "../../../lib/web/dom.ts";
 import { countClasses, fieldRange, type LayerDef } from "../../../lib/engine/generator/map/layers.ts";
 import { isDirty, type LoadedMap } from "../../../lib/engine/generator/map/model.ts";
 import { type MapConf, type MapRegion, PEAK_TYPES, type PreviewArea, pixelStep } from "../types.ts";
-import { classColor, cssRamp, cssRgb, itemColor, LAND_CSS, levelRange, peakColor, SEA_CSS } from "./paint.ts";
+import { classColor, cssRamp, cssRgb, itemColor, LAND_CSS, levelRange, peakColor, SEA_CSS } from "../../../lib/engine/generator/map/paint.ts";
 
 export function renderConfigList(root: HTMLElement, configs: Map<string, LoadedMap>, current: string): void {
   root.innerHTML = [...configs.entries()].map(([name, c]) => {
@@ -24,54 +25,27 @@ export function renderConfigList(root: HTMLElement, configs: Map<string, LoadedM
 
 /** "Map size": samples per side of the area loaded around the centre of the screen. */
 export const PREVIEW_SIZES = [256, 384, 512, 768, 1024];
-/** Pixel sizes the wheel and the − / + buttons go through. */
-export const PIXEL_STEPS = [-64, -32, -16, -8, -4, -2, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32];
+/** Pixel sizes the wheel and the − / + buttons go through (shared with the World app). */
+export { PIXEL_STEPS } from "../../../lib/engine/generator/map/view.ts";
 
-export function renderPreview(root: HTMLElement, area: PreviewArea): void {
-  root.innerHTML = `
-    <div class="field-row">
-      <label class="field" title="World tile at the centre of the map">x <input type="number" id="p-x" data-p="x" step="1"></label>
-      <label class="field" title="World tile at the centre of the map">y <input type="number" id="p-y" data-p="y" step="1"></label>
-    </div>
-    <div class="field-row">
-      <label class="field" title="Samples per side of the area loaded around the centre of the screen (block by block, nearest first)">Map size <select id="p-size" data-p="size">${
-    PREVIEW_SIZES.map((s) => `<option value="${s}"${s === area.size ? " selected" : ""}>${s}</option>`).join("")
-  }</select></label>
-    </div>
-    <div class="field-row">
-      <label class="field" title="n &gt; 0: one tile is n pixels. n &lt; 0: one pixel is |n| tiles (one sample every |n| tiles: overview, levels not smoothed). The wheel changes it.">Pixel size
-        <input type="number" id="p-pixel" data-p="pixel" step="1" min="-256" max="64"></label>
-    </div>
-    <div class="btn-row move-row">
-      <div class="move-pad" title="Move by half the loaded area">
-        <button type="button" data-act="move" data-dx="-1" data-dy="0">←</button>
-        <button type="button" data-act="move" data-dx="0" data-dy="-1">↑</button>
-        <button type="button" data-act="move" data-dx="0" data-dy="1">↓</button>
-        <button type="button" data-act="move" data-dx="1" data-dy="0">→</button>
-      </div>
-      <button type="button" data-act="centre" title="Centre the map on world tile (0, 0)">Centre 0, 0</button>
-    </div>
-    <p class="hint" id="p-hint"></p>`;
-  syncPreview(root, area);
+/** The app's own part of the Position panel (lib/web/mapPosition.ts): the map size, the move pad. */
+export function previewFields(size: number): string {
+  return `<label class="field" title="Samples per side of the area loaded around the centre of the screen (block by block, nearest first)">Map size <select data-p="size">${
+    PREVIEW_SIZES.map((s) => `<option value="${s}"${s === size ? " selected" : ""}>${s}</option>`).join("")
+  }</select></label>`;
 }
 
-/** Puts the area in the fields (not the one being typed in) and the hint. */
-export function syncPreview(root: HTMLElement, area: PreviewArea): void {
-  const set = (id: string, v: number) => {
-    const el = root.querySelector<HTMLInputElement>(`#${id}`);
-    if (el && document.activeElement !== el) el.value = String(v);
-  };
-  set("p-x", Math.round(area.x));
-  set("p-y", Math.round(area.y));
-  set("p-pixel", area.pixel);
-  const step = pixelStep(area.pixel);
-  const span = area.size * step;
-  const hint = root.querySelector("#p-hint");
-  if (hint) {
-    hint.textContent = `${area.pixel >= 1 ? `1 tile = ${Math.max(1, area.pixel)} px` : `1 px = ${step} tiles`}. ` +
-      `Loads ${span} × ${span} tiles around the centre.` +
-      (step > 1 ? ` Overview: one sample every ${step} tiles, levels not smoothed.` : " Click a tile to pin it.");
-  }
+export const PREVIEW_BUTTONS = `<div class="move-pad" title="Move by half the loaded area">
+    <button type="button" data-act="move" data-dx="-1" data-dy="0">←</button>
+    <button type="button" data-act="move" data-dx="0" data-dy="-1">↑</button>
+    <button type="button" data-act="move" data-dx="0" data-dy="1">↓</button>
+    <button type="button" data-act="move" data-dx="1" data-dy="0">→</button>
+  </div>`;
+
+/** The app's line of the Position panel's hint. */
+export function previewHint(area: PreviewArea): string {
+  const span = area.size * pixelStep(area.pixel);
+  return `Loads ${span} × ${span} tiles around the centre.`;
 }
 
 const n3 = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(3));

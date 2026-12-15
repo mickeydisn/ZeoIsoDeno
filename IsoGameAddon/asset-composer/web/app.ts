@@ -53,6 +53,7 @@ import { SheetLibrary } from "./io/library.ts";
 import { createSourceConfig, listServerConfigs, listSourceDirs, Workspace } from "./io/workspace.ts";
 import { changedJobs, exportJobs, exportSignatures, renderGroupPng } from "./io/exporter.ts";
 import { RowPainter } from "./render/rowPainter.ts";
+import { AnimTicker, loadAnimSettings } from "../../lib/web/animPreview.ts";
 import { type ComposerContext, type Elements, getElements, type RenderOptions } from "./ui/context.ts";
 import { GroupMenuView, type MenuData } from "./ui/groupList.ts";
 import { StageView } from "./ui/stage.ts";
@@ -64,6 +65,8 @@ export class ComposerApp implements ComposerContext {
   readonly els: Elements = getElements();
   readonly library = new SheetLibrary();
   readonly painter = new RowPainter();
+  readonly anim = loadAnimSettings();
+  readonly ticker = new AnimTicker(this.anim);
   readonly workspace = new Workspace();
   /** Replaced in place (Object.assign): the views keep a reference to it. */
   readonly state: ComposerState = createState();
@@ -98,6 +101,7 @@ export class ComposerApp implements ComposerContext {
       this.stage.repaint();
       this.save();
     };
+    this.inspector.onAnimChange = () => this.stage.render();
     this.bindHeader();
     bindDragDrop(this, this.stage);
     this.bindKeyboard();

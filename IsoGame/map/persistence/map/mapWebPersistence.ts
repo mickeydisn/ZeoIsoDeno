@@ -8,7 +8,7 @@ import { mapDB } from "../db/mapWebDatabase.ts";
 export class MapWebPersistence {
   private static instance: MapWebPersistence;
   private initialized = false;
-  private saveQueue: Map<string, any[]> = new Map();
+  private saveQueue: Map<string, { deltas: any[]; at: number }> = new Map();
   private saveTimeout: number | null = null;
   private flushing = false;
   private readonly SAVE_DEBOUNCE_MS = 1000; // Debounce saves by 1 second
@@ -26,13 +26,19 @@ export class MapWebPersistence {
 
   /**
    * Save deltas for a chunk. Uses debouncing to batch multiple saves.
+   * at (ms): when the chunk changed, the time the server gets as well.
    */
-  async saveChunkDeltas(cx: number, cy: number, deltas: any[]): Promise<void> {
+  async saveChunkDeltas(
+    cx: number,
+    cy: number,
+    deltas: any[],
+    at = Date.now(),
+  ): Promise<void> {
     if (!this.initialized) await this.init();
     if (deltas.length === 0) return;
 
     const key = `${cx}_${cy}`;
-    this.saveQueue.set(key, deltas);
+    this.saveQueue.set(key, { deltas, at });
 
     // Skip scheduling a new timeout if we're currently flushing —
     // the flush will re-arm itself at the end if new data arrived.
@@ -64,10 +70,10 @@ export class MapWebPersistence {
         const entries = Array.from(this.saveQueue.entries());
         this.saveQueue.clear();
 
-        for (const [key, deltas] of entries) {
+        for (const [key, { deltas, at }] of entries) {
           const [cx, cy] = key.split("_").map(Number);
           try {
-            await mapDB.saveDeltas(cx, cy, deltas);
+            await mapDB.saveDeltas(cx, cy, deltas, at);
             console.log(
               `[WebPersistence] Saved ${deltas.length} deltas for chunk ${cx}_${cy}`,
             );

@@ -3,6 +3,7 @@ type CanvasType = OffscreenCanvas; // | import("jsr:@gfx/canvas@0.5.6").Canvas;
 // type ImageType = ImageBitmap; // | import("jsr:@gfx/canvas@0.5.6").Image;
 
 import {
+  assetCellName,
   assetCellSize,
   assetImageCells,
   assetSrcPath,
@@ -76,7 +77,11 @@ export class AssetLoaderOpti {
     await Promise.all(promises);
   }
 
-  /** Cuts every image of the group into its cells: `<label>_<DIR>`. */
+  /**
+   * Cuts every image of the group into its cells: `<label>_<DIR>`. An
+   * animation frame is `<label>_<DIR>_<frame>`; frame 0 is also `<label>_<DIR>`
+   * (the still asset).
+   */
   private loadAssetImage(
     assetInfo: TypeAssetGroupConfig,
     sourceImg: ImageBitmap,
@@ -93,12 +98,12 @@ export class AssetLoaderOpti {
 
     assetInfo.images.forEach((info: TypeAssetImageConfig, idx: number) => {
       for (const cell of assetImageCells(assetInfo.imgType, info, idx)) {
-        const label = `${info.label}_${cell.dir}`;
-        this.assetTree[label] = {
-          "group": assetInfo.group,
-          "label": label,
-          "cimage": cutImage(cell.col, cell.row),
-        };
+        const cimage = cutImage(cell.col, cell.row);
+        const names = [assetCellName(info.label, cell)];
+        if (cell.frame === 0) names.push(`${info.label}_${cell.dir}`);
+        for (const label of names) {
+          this.assetTree[label] = { "group": assetInfo.group, "label": label, "cimage": cimage };
+        }
       }
     });
   }

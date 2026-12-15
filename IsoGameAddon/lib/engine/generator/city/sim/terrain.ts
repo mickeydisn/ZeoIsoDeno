@@ -37,7 +37,7 @@ type NumKey = Exclude<keyof TerrainParams, "map">;
 export const TERRAIN_RANGES: Record<NumKey, { min: number; max: number; step: number }> = {
   x: { min: -1e6, max: 1e6, step: 1 },
   y: { min: -1e6, max: 1e6, step: 1 },
-  size: { min: 60, max: 400, step: 10 },
+  size: { min: 60, max: 2000, step: 10 },
   buildSize: { min: 1, max: 80, step: 1 },
 };
 

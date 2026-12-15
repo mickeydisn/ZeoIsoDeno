@@ -1,9 +1,16 @@
 /**
- * Pixels of a layer, one per sample of the region. No DOM: the map view puts
- * them in an ImageData, the tests call it directly.
+ * Pixels of a layer, one per sample of the region, and the colours of the
+ * legends. No DOM: the map views (Map Generator, World) put them in an
+ * ImageData, the tests call it directly.
  */
-import { fieldRange, type LayerDef } from "../../../lib/engine/generator/map/layers.ts";
-import type { FieldKey, MapConf, MapRegion, Overlays } from "../types.ts";
+import { fieldRange, type LayerDef } from "./layers.ts";
+import type { FieldKey, MapConf, MapRegion } from "./types.ts";
+
+/** What paintLayer reads of the overlays of an app. */
+export interface PaintOptions {
+  /** Light and shadow from the tile levels. */
+  shade: boolean;
+}
 
 export type RGB = [number, number, number];
 
@@ -148,7 +155,7 @@ const SHADED = new Set(["final", "rgb", "biome", "level", "bands", "item", "peak
  * and "signed" layers come from `stats` (every loaded block put together,
  * so the blocks of the map match); `r` by default.
  */
-export function paintLayer(r: MapRegion, conf: MapConf, layer: LayerDef, overlays: Overlays, out: Uint8ClampedArray, stats: MapRegion = r): void {
+export function paintLayer(r: MapRegion, conf: MapConf, layer: LayerDef, overlays: PaintOptions, out: Uint8ClampedArray, stats: MapRegion = r): void {
   const ctx: PaintContext = {
     biomeColors: conf.biomes.biomes.map((_, i) => classColor(i)),
     itemColors: conf.items.items.map((it) => itemColor(it.key)),

@@ -11,6 +11,7 @@ import { CityEntity } from "@iso-game/entity/cityEntity.ts";
 import { CanvasMapDrawers } from "@iso-game/mapIso/canvasMapDrawer.ts";
 import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
 import { mapWebPersistence } from "../../../map/persistence/map/mapWebPersistence.ts";
+import { mapSyncManager } from "../../../map/persistence/db/mapSyncManager.ts";
 import { TBaseMessage } from "../../../etc/handlers/type.ts";
 import {
   gameAction,
@@ -36,6 +37,8 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
 
   console.log("== Init Persistence");
   await mapWebPersistence.init();
+  // Local and server dbs level before any chunk reads its saved tiles.
+  await mapSyncManager.syncAtStart();
   FactoryMap.getInstance().setPersistence(mapWebPersistence);
 
   console.log("== Register Tools");

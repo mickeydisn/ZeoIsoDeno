@@ -92,7 +92,11 @@ class MapWebDatabase {
 
   // ---- MapChunks operations ----
 
-  async saveChunkMeta(cx: number, cy: number): Promise<void> {
+  async saveChunkMeta(
+    cx: number,
+    cy: number,
+    timestamp = Date.now(),
+  ): Promise<void> {
     const db = await this.ensureReady();
     const chunkId = `${cx}_${cy}`;
     const tx = db.transaction("MapChunks", "readwrite");
@@ -102,7 +106,7 @@ class MapWebDatabase {
       id: chunkId,
       cx,
       cy,
-      timestamp: Date.now(),
+      timestamp,
     });
 
     return new Promise((resolve, reject) => {
@@ -124,6 +128,18 @@ class MapWebDatabase {
     });
   }
 
+  async getAllChunkMeta(): Promise<MapChunkMeta[]> {
+    const db = await this.ensureReady();
+    const tx = db.transaction("MapChunks", "readonly");
+    const store = tx.objectStore("MapChunks");
+
+    return new Promise((resolve, reject) => {
+      const request = store.getAll();
+      request.onsuccess = () => resolve(request.result as MapChunkMeta[]);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
   async getAllChunkIds(): Promise<string[]> {
     const db = await this.ensureReady();
     const tx = db.transaction("MapChunks", "readonly");
@@ -138,12 +154,17 @@ class MapWebDatabase {
 
   // ---- MapDeltas operations ----
 
-  async saveDeltas(cx: number, cy: number, deltas: any[]): Promise<void> {
+  /** Replaces the chunk's deltas. timestamp (ms): when the chunk changed. */
+  async saveDeltas(
+    cx: number,
+    cy: number,
+    deltas: any[],
+    timestamp = Date.now(),
+  ): Promise<void> {
     if (deltas.length === 0) return;
 
     const db = await this.ensureReady();
     const chunkId = `${cx}_${cy}`;
-    const timestamp = Date.now();
 
     const tx = db.transaction("MapDeltas", "readwrite");
     const store = tx.objectStore("MapDeltas");
@@ -175,8 +196,7 @@ class MapWebDatabase {
         }
 
         tx.oncomplete = () => {
-          this.saveChunkMeta(cx, cy);
-          resolve();
+          this.saveChunkMeta(cx, cy, timestamp).then(resolve, reject);
         };
         tx.onerror = () => reject(tx.error);
       };

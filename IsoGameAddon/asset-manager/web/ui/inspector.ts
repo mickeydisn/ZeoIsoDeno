@@ -1,9 +1,11 @@
 /// <reference lib="dom" />
 /**
  * Right column: the config of the selected sheet, in collapsible sections like the other apps
- * (Config, Source, Rows, File). Each section remembers whether it is open across renders.
+ * (Config, Animation for the anim layout, Source, Rows, File). Each section remembers whether it
+ * is open across renders.
  */
-import { ASSET_IMG_TYPES } from "../../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
+import { ASSET_IMG_TYPES, assetImageCells, isAnimImgType } from "../../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
+import { animFields } from "../../../lib/web/animPreview.ts";
 import { appHref } from "../../../lib/web/appNav.ts";
 import { byId, h } from "../../../lib/web/dom.ts";
 import {
@@ -21,7 +23,7 @@ import type { AppContext } from "./context.ts";
 
 const LAYOUTS = ASSET_IMG_TYPES;
 
-type SectionId = "config" | "source" | "rows" | "file";
+type SectionId = "config" | "anim" | "source" | "rows" | "file";
 
 export class InspectorView {
   private readonly root = byId("inspector");
@@ -78,6 +80,17 @@ export class InspectorView {
       ]),
       this.source(item),
     ];
+  }
+
+  /**
+   * The animation preview of the anim layout: Play (animation or frames
+   * grid), frame rate and axis. View only, shared with the Row Composer.
+   */
+  private anim(): HTMLDetailsElement {
+    const { anim } = this.ctx.state;
+    // The ticker reads the frame rate live: only Play and Axis rebuild the slots.
+    const fields = animFields(anim, (key) => this.ctx.render({ rows: key !== "fps" }));
+    return this.section("anim", "Animation", anim.play ? `${anim.fps} fps` : "off", [fields]);
   }
 
   /** The Row Composer config and group that export this sheet, as a link. */
@@ -188,7 +201,7 @@ export class InspectorView {
         h("dt", null, "Assets"),
         h("dd", null, `${config.images.length}${item.sheet ? ` of ${slots} slots` : ""}`),
         h("dt", null, "Cuts"),
-        h("dd", null, `${config.images.reduce((n, im) => n + (config.imgType === "perso" || im["8axes"] ? 8 : 4), 0)}`),
+        h("dd", null, `${config.images.reduce((n, im, i) => n + assetImageCells(config.imgType, im, i).length, 0)}`),
       ),
       ...(outside > 0
         ? [h(
@@ -200,6 +213,7 @@ export class InspectorView {
     );
     return [
       this.section("config", "Config", `${config.group}.json${dirty ? " ●" : ""}`, nodes),
+      ...(isAnimImgType(config.imgType) ? [this.anim()] : []),
       this.source(item),
       this.section("rows", "Rows", `${config.images.length}${item.sheet ? ` / ${slots}` : ""}`, [h(
         "div",

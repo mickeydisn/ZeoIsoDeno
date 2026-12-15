@@ -3,7 +3,7 @@
  * order and same float operations as IsoGame/map/factory:
  *
  *   noise    FactoryTileRawGenerator: rLvl rLvl2 rPeak rErosion rFlore rBuildTile, fHydro fTemp fLvl fDensity
- *   relief   FactoryTileGenerator.genTilePeak, genLvl, genLvlScale
+ *   relief   FactoryTileGenerator.genTilePeak, genLvl, genLvlScale (its bands as one curve of points per type)
  *   biomes   FactoryTileGenerator.genRawBiome, genColor
  *   items    FactoryTileGenerator.genItems (conditions of FactoryBiomes)
  *   smooth   ChunkGen: each chunk with its border, 8-neighbour average in place
@@ -14,19 +14,18 @@
 import { SimplexNoise } from "../../../../../IsoGame/map/factory/scripts/simplex-noise.ts";
 import { hslToRgb, rgbToHsl } from "../../../../../IsoGame/etc/utils/color.ts";
 import {
+  type CurvePoint,
   type FieldKey,
   type MapConf,
   type MapRegion,
   type MapRegionRequest,
   type NoiseKey,
   type NoiseLayer,
-  type Segment,
-  SEGMENT_KEYS,
+  sortedPoints,
   type SpecialBiome,
 } from "./types.ts";
 
 type ColorFn = (lvl: number, flore: number) => [number, number, number];
-type ScaleFn = (value: number) => number;
 
 /** A config ready to generate: simplex, compiled colours, scales and item rules. */
 export interface CompiledMap {
@@ -35,8 +34,8 @@ export interface CompiledMap {
   /** Biome index by id. */
   biomeIndex: Map<string, number>;
   colors: ColorFn[];
-  /** Per biome: the 7 band scales of its relief type (SEGMENT_KEYS order). */
-  scales: ScaleFn[][];
+  /** Per biome: the curve of its relief type. */
+  scales: ReliefCurve[];
   /** temp * 8 + hydro -> biome index. */
   matrix: Uint8Array;
   special: Record<SpecialBiome, number>;
@@ -44,17 +43,61 @@ export interface CompiledMap {
   itemsByBiome: number[][];
 }
 
-function segmentFn(s: Segment, conf: MapConf): ScaleFn {
-  const { breaks, levels } = conf.relief;
-  const domainMin = breaks[s.from[0]], domainMax = breaks[s.from[1]];
-  const rangeMin = levels[s.to[0]], rangeMax = levels[s.to[1]];
-  const add = s.add;
-  // scaleLinear / scalePow of factoryTileGenerator.ts (scalePow ignores its exponent).
-  const f = (value: number) => {
-    const normalizedValue = (value - domainMin) / (domainMax - domainMin);
-    return rangeMin + (rangeMax - rangeMin) * normalizedValue;
+/**
+ * A relief curve ready to evaluate: for each level byte 0..255, its pinned
+ * level (NaN = none) and the line it is read on (through two points).
+ */
+export interface ReliefCurve {
+  pin: Float64Array;
+  x0: Float64Array;
+  y0: Float64Array;
+  x1: Float64Array;
+  y1: Float64Array;
+}
+
+/**
+ * The line of a byte: from the last point at or before it to the next point
+ * (the first two points before the curve, the last two after it). Points at
+ * one byte make a step: the left side ends on the first, the right side
+ * starts from the last. This is genLvlScale's band choice.
+ */
+export function compileCurve(points: readonly CurvePoint[]): ReliefCurve {
+  const pts = sortedPoints(points);
+  const c: ReliefCurve = {
+    pin: new Float64Array(256).fill(NaN),
+    x0: new Float64Array(256),
+    y0: new Float64Array(256),
+    x1: new Float64Array(256),
+    y1: new Float64Array(256),
   };
-  return add === 0 ? f : (value: number) => f(value) + add;
+  for (let b = 0; b < 256; b++) {
+    let i = -1;
+    for (let k = 0; k < pts.length; k++) if (pts[k].byte <= b) i = k;
+    // Before the first point: the first line. After the last: the last line.
+    let lo = Math.max(i, 0), hi = lo + 1;
+    if (hi >= pts.length) {
+      hi = pts.length - 1;
+      lo = hi - 1;
+      while (lo > 0 && pts[lo].byte === pts[hi].byte) lo--;
+    } else {
+      while (hi < pts.length - 1 && pts[hi].byte === pts[lo].byte) hi++;
+    }
+    const p0 = pts[Math.max(lo, 0)] ?? { byte: 0, lvl: 0 }, p1 = pts[hi] ?? p0;
+    c.x0[b] = p0.byte, c.y0[b] = p0.lvl, c.x1[b] = p1.byte, c.y1[b] = p1.lvl;
+    for (const p of pts) if (p.pin && p.byte === b) c.pin[b] = p.lvl;
+  }
+  return c;
+}
+
+/** The level of a tile: its byte picks the line (or the pin), its raw level (rLvl × 255) is read on it. */
+export function curveLevel(c: ReliefCurve, byte: number, raw: number): number {
+  const b = byte < 0 ? 0 : byte > 255 ? 255 : byte | 0;
+  const pin = c.pin[b];
+  if (pin === pin) return pin;
+  const x0 = c.x0[b], x1 = c.x1[b], y0 = c.y0[b];
+  if (x1 === x0) return y0;
+  // scaleLinear of factoryTileGenerator.ts, same operations.
+  return y0 + (c.y1[b] - y0) * ((raw - x0) / (x1 - x0));
 }
 
 export function compileMap(conf: MapConf): CompiledMap {
@@ -64,10 +107,8 @@ export function compileMap(conf: MapConf): CompiledMap {
     new Function("lvl", "flore", `return [(${b.rgb[0]}) & 0xFF, (${b.rgb[1]}) & 0xFF, (${b.rgb[2]}) & 0xFF];`) as ColorFn
   );
   const typeNames = Object.keys(conf.relief.types);
-  const scales = biomes.map((b) => {
-    const segs = conf.relief.types[b.lvlType] ?? conf.relief.types[typeNames[0]];
-    return SEGMENT_KEYS.map((k) => segmentFn(segs[k], conf));
-  });
+  const curves = new Map(typeNames.map((t) => [t, compileCurve(conf.relief.types[t])]));
+  const scales = biomes.map((b) => curves.get(b.lvlType) ?? curves.get(typeNames[0])!);
   const idx = (id: string) => biomeIndex.get(id) ?? 0;
   const matrix = new Uint8Array(64);
   for (let t = 0; t < 8; t++) for (let h = 0; h < 8; h++) matrix[t * 8 + h] = idx(conf.biomes.matrix[t][h]);
@@ -104,13 +145,17 @@ export function noiseAt(cm: CompiledMap, layer: NoiseLayer, x: number, y: number
   const simplex = cm.simplex;
   const noise = (nx: number, ny: number) => (simplex.noise2D(f0 * nx, f0 * ny) + 1) / 2;
 
-  const sum = layer.octaves.reduce((acc, v) => acc + v.a, 0);
-  let lvl = 0;
-  for (const o of layer.octaves) {
-    const f = F * o.f;
-    lvl += noise(f * x + o.t, f * y + o.t) * o.a;
+  // No octave: a flat layer, 0.5 (byte 128), before the big noise and the fold.
+  let lvl = 0.5;
+  if (layer.octaves.length) {
+    const sum = layer.octaves.reduce((acc, v) => acc + v.a, 0);
+    lvl = 0;
+    for (const o of layer.octaves) {
+      const f = F * o.f;
+      lvl += noise(f * x + o.t, f * y + o.t) * o.a;
+    }
+    lvl /= sum;
   }
-  lvl /= sum;
   if (layer.big) {
     const fBig = F * 1 / layer.big.period;
     const t = layer.big.t;
@@ -199,7 +244,6 @@ export function tilesGrid(cm: CompiledMap, ng: NoiseGrid): TilesGrid {
   const n = ng.w * ng.h;
   const { world, relief, biomes } = cm.conf;
   const pk = relief.peak, cv = relief.curve;
-  const LvlX = relief.breaks, Lvl2 = relief.levels;
   const waterLvl = world.waterLvl, mountLvl = world.mountLvl;
   const out: TilesGrid = {
     peakLocal: new Float64Array(n),
@@ -288,22 +332,9 @@ export function tilesGrid(cm: CompiledMap, ng: NoiseGrid): TilesGrid {
     {
       const rawLvl = rLvl * 255;
       const r2 = 0.5 - (rLvl2 < .5 ? rLvl2 : 1 - rLvl2);
-      const scale = cm.scales[biome];
-      let v = 0;
-      if (fLvl < LvlX.W1) v = scale[0](rawLvl);
-      else if (fLvl < LvlX.W2) v = scale[1](rawLvl);
-      else if (fLvl == LvlX.W2) v = Lvl2.P0;
-      else if (fLvl < LvlX.P1) v = scale[2](rawLvl);
-      else if (fLvl < LvlX.P2) v = scale[3](rawLvl);
-      else if (fLvl < LvlX.M1) v = scale[4](rawLvl);
-      else if (fLvl == LvlX.M1) v = Lvl2.M1;
-      else if (fLvl < LvlX.M2) {
-        v = scale[5](rawLvl);
-        v += r2 * relief.ridgeMountain;
-      } else {
-        v = scale[6](rawLvl);
-        v += r2 * relief.ridgeMountain;
-      }
+      // The game's bands M1_M2 and M2_T get the mountain ridge: bytes over the mountain level.
+      let v = curveLevel(cm.scales[biome], fLvl, rawLvl);
+      if (fLvl > mountLvl) v += r2 * relief.ridgeMountain;
       v += r2 * relief.ridgeAll;
       v = v * relief.gain;
       out.genLvl2[k] = v;

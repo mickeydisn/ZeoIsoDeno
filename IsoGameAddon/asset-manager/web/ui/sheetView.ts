@@ -1,14 +1,22 @@
 /// <reference lib="dom" />
 /**
- * Center: the asset slots of the selected sheet (a row, or two for perso).
- * Each slot: use it or not, its label (empty: the default one), 8 directions,
- * and its cells cut as the game cuts them, tagged with their direction.
+ * Center: the asset slots of the selected sheet (a row, two for perso, eight
+ * for anim). Each slot: use it or not, its label (empty: the default one),
+ * 8 directions, and its cells cut as the game cuts them, tagged with their
+ * direction (and frame). With the anim layout and Play on (inspector), a slot
+ * shows its animation instead: one canvas per direction of the axis.
  *
  * Slots are rebuilt when the sheet, layout or zoom change; otherwise they are
  * updated in place (inputs keep focus). Cells are drawn when scrolled into view.
  */
 import { byId, h } from "../../../lib/web/dom.ts";
-import { assetCellSize, assetRowSpan } from "../../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
+import {
+  assetCellName,
+  assetCellSize,
+  assetRowSpan,
+  isAnimImgType,
+} from "../../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
+import { animStrip } from "../../../lib/web/animPreview.ts";
 import {
   defaultLabel,
   duplicateLabels,
@@ -76,8 +84,9 @@ export class SheetView {
     const rows = slotRows(item.sheet, config);
     const cols = this.colCount(item, config, rows);
     const { w, h: ch } = assetCellSize(config);
+    const { anim } = this.ctx.state;
     const key = [item.path, entry ? this.ctx.state.entries.indexOf(entry) : -1, config.imgType, w, ch, cols,
-      this.ctx.state.scale, rows.join(",")].join("|");
+      this.ctx.state.scale, rows.join(","), this.playing(config) ? `anim:${anim.axis}` : ""].join("|");
     if (force || key !== this.key) this.build(item, config, rows, cols);
     this.key = key;
     this.refresh(item, config, !!entry);
@@ -100,8 +109,14 @@ export class SheetView {
     return Math.max(sheetCols(item.sheet, config), ...used, 1);
   }
 
+  /** True when the slots show their animation (anim layout, Play on). */
+  private playing(config: TypeAssetGroupConfig): boolean {
+    return isAnimImgType(config.imgType) && this.ctx.state.anim.play;
+  }
+
   private clear(): void {
     this.observer?.disconnect();
+    this.ctx.ticker.clear();
     this.slots.clear();
     this.key = "";
     this.root.replaceChildren();
@@ -120,8 +135,9 @@ export class SheetView {
       }
     }, { root: this.root, rootMargin: "400px 0px" });
 
+    const playing = this.playing(config);
     for (const row of rows) {
-      const tags = Array.from({ length: cols * span }, () => h("span", { class: "tag" }, h("b")));
+      const tags = playing ? [] : Array.from({ length: cols * span }, () => h("span", { class: "tag" }, h("b")));
       const canvas = h("canvas", { dataset: { row: String(row) } });
       const refs: SlotRefs = {
         node: h("div", { class: "slot", dataset: { row: String(row) } }),
@@ -150,7 +166,7 @@ export class SheetView {
           refs.axesBox,
           refs.note,
         ),
-        h(
+        playing ? this.animNode(item, config, row) : h(
           "div",
           {
             class: "shot checker",
@@ -162,12 +178,26 @@ export class SheetView {
       );
       this.slots.set(row, refs);
       this.root.append(refs.node);
-      this.observer.observe(canvas);
+      if (!playing) this.observer.observe(canvas);
     }
     if (!rows.length) {
       this.root.append(h("p", { class: "empty" }, item.sheet ? "The sheet is smaller than one cell." : "No asset."));
     }
     this.root.scrollTop = scrollTop;
+  }
+
+  /** The animation of the slot at `row`: direction d is sheet row row + d, frame f column f. */
+  private animNode(item: SheetItem, config: TypeAssetGroupConfig, row: number): HTMLElement {
+    const { w, h: ch } = assetCellSize(config);
+    let bitmap: ImageBitmap | null = null;
+    if (item.sheet) {
+      this.ctx.sheets.get(item.path).then((b) => {
+        bitmap = b;
+        this.ctx.ticker.invalidate();
+      }).catch((error) => this.ctx.setStatus(`Could not draw ${item.path}: ${(error as Error).message}`, "error"));
+    }
+    return animStrip(this.ctx.ticker, this.ctx.state.anim, w, ch, (dir, frame) =>
+      bitmap ? { image: bitmap, sx: frame * w, sy: (row + dir) * ch, sw: w, sh: ch } : null);
   }
 
   /** Draws the slot's cells from the sheet, at the view zoom. */
@@ -198,7 +228,7 @@ export class SheetView {
   /** Updates the slots in place from the config. */
   private refresh(item: SheetItem, config: TypeAssetGroupConfig, hasConfig: boolean): void {
     const dups = duplicateLabels(this.ctx.state.entries);
-    const perso = config.imgType === "perso";
+    const fixedDirs = config.imgType === "perso" || isAnimImgType(config.imgType);
     for (const [row, s] of this.slots) {
       const i = imageAtRow(config, row);
       const image = i >= 0 ? config.images[i] : undefined;
@@ -211,7 +241,7 @@ export class SheetView {
       s.label.disabled = !hasConfig;
       s.label.placeholder = defaultLabel(config.group, row);
       if (document.activeElement !== s.label) s.label.value = image?.label ?? "";
-      s.axesBox.hidden = perso;
+      s.axesBox.hidden = fixedDirs;
       s.axes.checked = !!image?.["8axes"];
       s.axes.disabled = !image;
 
@@ -231,8 +261,8 @@ export class SheetView {
       s.tags.forEach((tag, t) => {
         const cell = cells.find((c) => c.col === t % cols && c.row === row + Math.floor(t / cols));
         tag.classList.toggle("off", !cell || !image);
-        tag.firstElementChild!.textContent = cell ? cell.dir : "–";
-        tag.title = cell ? `${image?.label || defaultLabel(config.group, row)}_${cell.dir}` : "not cut";
+        tag.firstElementChild!.textContent = !cell ? "–" : cell.frame === undefined ? cell.dir : `${cell.dir} ${cell.frame}`;
+        tag.title = cell ? assetCellName(image?.label || defaultLabel(config.group, row), cell) : "not cut";
       });
     }
   }

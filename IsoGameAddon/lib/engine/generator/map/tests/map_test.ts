@@ -17,7 +17,7 @@ import {
   inline,
   parseMapFiles,
 } from "../conf.ts";
-import { compileMap, generateRegion, gridOf, newNoiseCache } from "../generate.ts";
+import { compileCurve, compileMap, curveLevel, generateRegion, gridOf, newNoiseCache } from "../generate.ts";
 import { MAP_FILES, PEAK_TYPES } from "../types.ts";
 
 const conf = defaultMapConf();
@@ -63,6 +63,54 @@ Deno.test("golden: every raw and derived value equals the game's RawTile", () =>
     }
   }
   assert(items > 0, "no item in the sample: pick another place");
+});
+
+Deno.test("golden: scaled level at every level byte (pins at 64 and 196 included)", () => {
+  // A wide overview: every byte 0..255 of every relief type is met.
+  const region = generateRegion(conf, { x: -3000, y: -3000, size: 160, step: 37 }, undefined, cm);
+  const seen = new Set<number>();
+  for (let k = 0; k < region.size * region.size; k++) {
+    const x = region.x + (k % region.size) * region.step, y = region.y + Math.floor(k / region.size) * region.step;
+    const t = new RawTile(x, y);
+    seen.add(t.fLvl);
+    assertAlmostEquals(region.fields.genLvl2[k], t.genLvl2, 1e-4 * Math.max(1, Math.abs(t.genLvl2)), `(${x}, ${y}) byte ${t.fLvl}`);
+  }
+  assert(seen.has(64) && seen.has(196), "the pinned bytes are not in the sample: widen it");
+});
+
+Deno.test("relief curve: steps, pins, before and after the points", () => {
+  const c = compileCurve([
+    { byte: 10, lvl: 0, pin: false },
+    { byte: 20, lvl: 10, pin: false },
+    { byte: 20, lvl: 50, pin: true },
+    { byte: 20, lvl: 30, pin: false },
+    { byte: 30, lvl: 40, pin: false },
+  ]);
+  assertEquals(curveLevel(c, 0, 0), -10); // before: the first line
+  assertEquals(curveLevel(c, 15, 15), 5);
+  assertEquals(curveLevel(c, 19, 20), 10); // the byte picks the line, the raw level is read on it
+  assertEquals(curveLevel(c, 20, 20.4), 50); // pinned
+  assertEquals(curveLevel(c, 21, 25), 35); // right of the step
+  assertEquals(curveLevel(c, 200, 50), 60); // after: the last line
+});
+
+Deno.test("config: the old relief file (breaks, levels, band segments) reads as the default curves", () => {
+  const seg = (a: string, b: string, add = 0) => ({ from: [a, b], to: [a, b], add });
+  const base = { Z_W1: seg("Z", "W1"), W1_W2: seg("W1", "W2"), P0_P1: seg("P0", "P1"), P1_P2: seg("P1", "P2"), P2_M1: seg("P2", "M1"), M1_M2: seg("M1", "M2"), M2_T: seg("M2", "T") };
+  const land = (a: string, b: string, c: string, add = 0) => ({ P0_P1: seg(a, b, add), P1_P2: seg(a, b, add), P2_M1: seg(c, "M1", add) });
+  const old = JSON.parse(formatMapFile("relief", conf));
+  old.breaks = { Z: 0, W1: 32, W2: 64, P0: 64, P1: 96, P2: 160, M1: 196, M2: 224, T: 500 };
+  old.levels = { Z: -144, W1: -32, W2: 79, P0: 80, P1: 96, P2: 128, M1: 196, M2: 324, T: 1476 };
+  old.types = {
+    Hill: { ...base, ...land("P0", "M1", "P0") },
+    Plat: { ...base, ...land("P0", "P2", "P2") },
+    Coli: base,
+    Plan: { ...base, ...land("P0", "M1", "P0") },
+    River: { ...base, ...land("P0", "M1", "P0", -5) },
+  };
+  const { conf: out, problems } = checkMapConf({ ...JSON.parse(JSON.stringify(conf)), relief: old });
+  assertEquals(out.relief, conf.relief);
+  assertEquals(problems, ["relief.types: band segments (breaks, levels) converted to curve points"]);
 });
 
 Deno.test("golden: smoothed levels equal the game's chunks (seams included)", () => {
@@ -120,7 +168,7 @@ Deno.test("config: defaults check clean and format stably", () => {
   assertEquals(formatMapFiles(again.conf), files);
   for (const k of MAP_FILES) assert(files[k].endsWith("}\n"), k);
   assert(/\n {4}\{ "b": \["-10"\], "l": \[0, 255\], "flore": \{ "mod": \d+, "eq": 0, "min": 0, "max": 255 \}, "key": "/.test(files.items));
-  assert(files.relief.includes(`"River": {`) && files.relief.includes(`"P0_P1": { "from": ["P0", "M1"], "to": ["P0", "M1"], "add": -5 }`));
+  assert(files.relief.includes(`"River": [\n      { "byte": 0, "lvl": -144 },`) && files.relief.includes(`{ "byte": 64, "lvl": 80, "pin": true },\n      { "byte": 64, "lvl": 75 },`));
   assertEquals(inline({ a: [1, "x"], b: {} }), `{ "a": [1, "x"], "b": {} }`);
 });
 

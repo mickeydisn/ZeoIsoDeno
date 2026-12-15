@@ -136,7 +136,7 @@ Deno.test("model: names, colours, building types, terrain clamp", () => {
   assertEquals(unknownBuildTypes(defaultCityConf(), ["lab_border_a"]), ["WcBuildConf_LabBorderA", "WcBuildConf_RLabA"]);
   assertEquals(unknownBuildTypes(defaultCityConf(), []), []);
   const t = clampTerrain({ size: 9999, x: 3.7, map: "../x" }, DEFAULT_TERRAIN);
-  assertEquals([t.size, t.x, t.y, t.map], [400, 4, DEFAULT_TERRAIN.y, "default"]);
+  assertEquals([t.size, t.x, t.y, t.map], [2000, 4, DEFAULT_TERRAIN.y, "default"]);
   assertEquals(clampTerrain({ map: "islands" }, DEFAULT_TERRAIN).map, "islands");
 });
 

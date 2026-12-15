@@ -1,37 +1,35 @@
 /// <reference lib="dom" />
 /**
- * The city on the map canvas (lib/web/mapView.ts, shared with the Map
- * Generator): tiles of the current replay step, the city graph over them,
- * and a click that moves the city start.
+ * The city over the nav map (lib/web/navMap.ts, the same map as the Map
+ * Generator's and the World's): the tiles of the current replay step (roads,
+ * frise, buildings), the city graph, the start and the border of the city
+ * area. Everything is drawn in the map's draw hook, in world tiles: the
+ * result's tile (x, y) is world tile (area.x + x, area.y + y).
  */
 import { CITY_RADIUS } from "../../../lib/engine/generator/city/sim/city.ts";
 import type { SimResult } from "../../../lib/engine/generator/city/sim/run.ts";
-import { MapView, type MapViewTransform } from "../../../lib/web/mapView.ts";
+import type { TerrainParams } from "../../../lib/engine/generator/city/sim/terrain.ts";
+import type { WorldTransform } from "../../../lib/web/blockMap.ts";
 import { buildingTypeIndex, type Frame, FrameCache, type Layers, paintFrame } from "./render.ts";
 import type { CitySectionKey } from "../../../../IsoGame/map/generator/city/cityConf.ts";
-
-export interface StageHooks {
-  /** A click (not a drag) on tile (x, y). */
-  onPick(x: number, y: number): void;
-  /** Text about the tile under the pointer ("" when it leaves the map). */
-  onHover(text: string): void;
-}
 
 function token(name: string, fallback: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 }
 
-export class Stage {
-  readonly view: MapView;
+export class CityLayer {
   private result: SimResult | null = null;
   private frames: FrameCache | null = null;
   private typeIndex = new Map<number, number>();
   private step = 0;
   private layers: Layers;
+  /** The city's tiles at the current step, one pixel per tile, and what they show. */
+  private readonly canvas = document.createElement("canvas");
   private painted = "";
   private colors: Record<CitySectionKey, string>;
 
-  constructor(canvas: HTMLCanvasElement, layers: Layers, hooks: StageHooks) {
+  /** `area()`: the city area asked (its border is drawn before a result arrives). `redraw()`: draw the map again. */
+  constructor(layers: Layers, private readonly area: () => TerrainParams, private readonly redraw: () => void) {
     this.layers = { ...layers };
     this.colors = {
       mainRoad: token("--accent", "#e2a53a"),
@@ -39,11 +37,6 @@ export class Stage {
       connectRoad: token("--ok", "#8fbf6a"),
       mainBuilding: token("--danger", "#e07a68"),
     };
-    this.view = new MapView(canvas, {
-      onPick: (x, y) => hooks.onPick(x, y),
-      onHover: (t) => hooks.onHover(t ? this.describe(t.x, t.y) : ""),
-      overlay: (ctx, at) => this.drawOverlay(ctx, at),
-    });
   }
 
   setResult(result: SimResult, buildTypes: readonly string[]): void {
@@ -51,26 +44,17 @@ export class Stage {
     this.frames = new FrameCache(result);
     this.typeIndex = buildingTypeIndex(result, buildTypes);
     this.painted = "";
-    this.paint();
+    this.redraw();
   }
 
   setStep(step: number): void {
     this.step = step;
-    this.paint();
+    this.redraw();
   }
 
   setLayers(layers: Layers): void {
     this.layers = { ...layers };
-    this.painted = "";
-    this.paint();
-  }
-
-  fit(): void {
-    this.view.fit();
-  }
-
-  zoomBy(factor: number): void {
-    this.view.zoomBy(factor);
+    this.redraw();
   }
 
   /** Current frame, for the tile info. */
@@ -78,26 +62,16 @@ export class Stage {
     return this.frames?.at(this.step) ?? null;
   }
 
-  /** Tiles: painted again only when the step or the layers changed. */
-  private paint(): void {
-    const r = this.result;
-    if (!r || !this.frames) return;
-    const key = `${this.step}|${JSON.stringify(this.layers)}`;
-    if (this.painted === key) return this.view.requestDraw();
-    this.painted = key;
-    const frame = this.frames.at(this.step);
-    this.view.setImage(r.terrain.size, r.terrain.size, (rgba) => paintFrame(r, frame, this.layers, this.typeIndex, rgba));
-  }
-
-  /** One line about tile (x, y) at the current step. */
-  describe(x: number, y: number): string {
+  /** One line about world tile (wx, wy) at the current step, "" outside the city area. */
+  describe(wx: number, wy: number): string {
     const r = this.result, f = this.frame();
     if (!r || !f) return "";
+    const t = r.input.terrain;
+    const x = wx - t.x, y = wy - t.y;
     const size = r.terrain.size;
     if (x < 0 || y < 0 || x >= size || y >= size) return "";
     const i = y * size + x;
-    const t = r.input.terrain;
-    const parts = [`(${x}, ${y}) world (${t.x + x}, ${t.y + y})`];
+    const parts = [`world (${wx}, ${wy}) · area (${x}, ${y})`];
     const base = r.terrain.lvl[i], now = f.lvl[i];
     parts.push(Math.abs(base - now) < 0.01 ? `lvl ${base.toFixed(1)}` : `lvl ${base.toFixed(1)} → ${now.toFixed(1)}`);
     if (r.terrain.water[i]) parts.push("water");
@@ -118,9 +92,43 @@ export class Stage {
     return parts.join(" · ");
   }
 
-  private drawOverlay(ctx: CanvasRenderingContext2D, { sx, sy, scale }: MapViewTransform): void {
+  /** The map's draw hook. `shade`: the map's Shade filter, also on the city's tiles. */
+  draw(ctx: CanvasRenderingContext2D, t: WorldTransform, shade: boolean): void {
+    this.drawArea(ctx, t);
     const r = this.result;
-    if (!r) return;
+    if (!r || !this.frames) return;
+    const o = r.input.terrain;
+    const size = r.terrain.size;
+
+    // The city's tiles: painted again only when the step or the layers changed.
+    const key = `${this.step}|${shade}|${JSON.stringify(this.layers)}`;
+    if (this.painted !== key) {
+      this.painted = key;
+      this.canvas.width = this.canvas.height = size;
+      const img = new ImageData(size, size);
+      paintFrame(r, this.frames.at(this.step), { ...this.layers, relief: shade }, this.typeIndex, img.data, false);
+      this.canvas.getContext("2d")!.putImageData(img, 0, 0);
+    }
+    ctx.imageSmoothingEnabled = t.ppt < 1;
+    ctx.drawImage(this.canvas, t.sx(o.x), t.sy(o.y), size * t.ppt, size * t.ppt);
+
+    // Area tile (x, y) -> canvas: the centre of the tile.
+    const sx = (x: number) => t.sx(o.x + x + 0.5), sy = (y: number) => t.sy(o.y + y + 0.5);
+    this.drawGraph(ctx, r, sx, sy, t.ppt);
+  }
+
+  /** Dashed border of the city area. */
+  private drawArea(ctx: CanvasRenderingContext2D, t: WorldTransform): void {
+    const a = this.area();
+    ctx.save();
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = "rgba(255,255,255,.6)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(t.sx(a.x), t.sy(a.y), a.size * t.ppt, a.size * t.ppt);
+    ctx.restore();
+  }
+
+  private drawGraph(ctx: CanvasRenderingContext2D, r: SimResult, sx: (x: number) => number, sy: (y: number) => number, scale: number): void {
     const done = r.steps.slice(0, this.step);
 
     let center = r.start as { x: number; y: number };

@@ -6,7 +6,7 @@
   "phases": [
     {
       "kind": "grow",
-      "count": 20,
+      "count": 10,
       "target": "C",
       "bias": "radial",
       "targetFirst": true
@@ -211,35 +211,10 @@
       "face": [
         "C_eq",
         "C_out",
-        "C_out",
-        "C_out"
-      ],
-      "weight": 100,
-      "allowMove": true,
-      "isFrise": true,
-      "color": "#5aa0d6",
-      "assets": [],
-      "functions": [
-        {
-          "func": "lvlAvgSquare",
-          "size": 5
-        },
-        {
-          "func": "lvlAvgSquare",
-          "size": 7
-        }
-      ],
-      "layer": "C",
-      "name": "CorridorEnd"
-    },
-    {
-      "face": [
-        "C_eq",
-        "C_out",
         "C_outD",
         "C_out"
       ],
-      "weight": 100,
+      "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
@@ -364,9 +339,9 @@
   },
   "edgeColor": {
     "out": "#d9534f",
-    "outD": "#a64ca6",
-    "eq": "#ce453b"
+    "outD": "#421e0a",
+    "eq": "#6fce3b"
   },
-  "growLoopCount": 20,
+  "growLoopCount": 10,
   "endLoopMax": 300
 }

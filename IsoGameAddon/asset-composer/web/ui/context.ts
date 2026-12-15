@@ -3,6 +3,7 @@ import type { SheetLibrary } from "../io/library.ts";
 import type { RowPainter } from "../render/rowPainter.ts";
 import type { CellRef, ComposerState, RowSel } from "../types.ts";
 import type { Layout } from "../../../lib/engine/asset/composer/layout.ts";
+import type { AnimSettings, AnimTicker } from "../../../lib/web/animPreview.ts";
 
 /** Every element of index.html the views use. */
 export function getElements() {
@@ -36,6 +37,10 @@ export function getElements() {
     groupLayout: byId("groupLayout"),
     groupLink: byId<HTMLAnchorElement>("groupLink"),
     btnDeleteGroup: byId<HTMLButtonElement>("btnDeleteGroup"),
+    // inspector: animation (anim layout)
+    animSec: byId<HTMLDetailsElement>("animSec"),
+    animLabel: byId("animLabel"),
+    animBody: byId("animBody"),
     // inspector: row (link to the Sheet Editor)
     rowSec: byId<HTMLDetailsElement>("rowSec"),
     rowLabel: byId("rowLabel"),
@@ -73,6 +78,10 @@ export interface ComposerContext {
   readonly state: ComposerState;
   readonly library: SheetLibrary;
   readonly painter: RowPainter;
+  /** Animation preview of the "anim" layout (view only, shared with the Asset Manager). */
+  readonly anim: AnimSettings;
+  /** Draws the animated rows (anim layout, Play on). */
+  readonly ticker: AnimTicker;
   /** The selected cell (null: none, or only a row is selected). */
   selection: CellRef | null;
   /** The selected row: the row of the selected cell, or a row picked by its grip. */

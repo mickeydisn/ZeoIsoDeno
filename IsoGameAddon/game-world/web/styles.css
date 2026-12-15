@@ -1,0 +1,49 @@
+/* =====================================================================
+   World. Tokens, controls, header, workspace columns and their sections
+   (.insp-sec): lib/css/base.css. Map canvas: lib/css/mapView.css.
+   Here only the app's own.
+   1. density   2. workspace widths   3. worlds, tile   4. world
+   Map filters panel: lib/css/mapView.css.
+   ===================================================================== */
+
+/* ---------- 1. density ---------- */
+:root {
+  --font-size: 13px;
+  --control-h: 30px;
+  --control-pad: 8px;
+}
+.muted { color: var(--muted); }
+.warn-line { color: var(--warn); font-size: 12px; margin: 6px 0 0; }
+.ico-btn { min-height: 24px; height: 24px; padding: 0 7px; font-size: 12px; }
+.swatch { display: inline-block; width: 12px; height: 22px; border-radius: 3px; flex: none; vertical-align: middle; }
+.swatch.sm { width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+
+/* ---------- 2. workspace widths ---------- */
+.workspace { --side-w: 290px; --insp-w: 320px; }
+
+/* ---------- 3. sidebar ---------- */
+.world-list { display: flex; flex-direction: column; gap: 2px; max-height: 240px; overflow-y: auto; }
+.world-list .menu-item .hint { margin-left: auto; font-size: 11px; }
+.world-list .menu-item .badge { margin-left: 6px; }
+#newForm .field { margin-bottom: 6px; }
+#newForm input:invalid:not(:placeholder-shown) { border-color: var(--danger); }
+
+.tile-h { display: flex; align-items: center; gap: 8px; }
+.tile-h .hint { margin-left: auto; }
+#tileBox .sec { margin-top: 2px; }
+#tileBox dl.stats { grid-template-columns: 84px 1fr; }
+.saved-line { margin: 2px 0 6px; font-size: 12px; }
+
+/* ---------- 4. world ---------- */
+.problems { border: 1px solid var(--warn); border-radius: var(--radius-sm); padding: 6px 10px; font-size: 12px; color: var(--warn); margin-top: 8px; }
+.problems ul { margin: 4px 0 0; padding-left: 18px; max-height: 160px; overflow: auto; }
+.json {
+  margin: 0;
+  max-height: 220px;
+  overflow: auto;
+  padding: 6px 8px;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  font: 11px/1.45 var(--mono);
+  white-space: pre;
+}

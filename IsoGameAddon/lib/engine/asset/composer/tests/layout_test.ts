@@ -2,7 +2,7 @@
 import { assertEquals, assertThrows } from "@std/assert";
 import { createState, normalizeCell, parseConfig, reconcile, serialize } from "../config.ts";
 import { addGroup, LayoutError, moveRow } from "../groups.ts";
-import { groupLayouts, inferLayout, layoutGeometry, layoutOf, relayoutSheet, unitCount } from "../layout.ts";
+import { cellLabel, groupLayouts, inferLayout, layoutGeometry, layoutOf, relayoutSheet, unitCount } from "../layout.ts";
 import type { ComposerState } from "../types.ts";
 
 const blank = () => normalizeCell(null);
@@ -19,6 +19,15 @@ Deno.test("layoutGeometry: the game's cells", () => {
   const p = layoutGeometry("perso");
   assertEquals([p.cols, p.bands, p.width, p.height], [4, 2, 768, 448]);
   assertEquals(p.cells.map((c) => `${c.band}${c.dir}`), ["0N", "0S", "0E", "0W", "1NW", "1SW", "1SE", "1NE"]);
+});
+
+Deno.test("layoutGeometry: anim, 8 direction bands of 4 frames", () => {
+  const a = layoutGeometry("anim");
+  assertEquals([a.cols, a.bands, a.width, a.height], [4, 8, 768, 1792]);
+  assertEquals(a.cells.length, 32);
+  assertEquals(a.cells.filter((c) => c.col === 0).map((c) => c.dir), ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]);
+  assertEquals(a.cells.slice(4, 8).map(cellLabel), ["NE 0", "NE 1", "NE 2", "NE 3"]);
+  assertEquals(unitCount(1792 * 3, "anim"), 3);
 });
 
 Deno.test("inferLayout and unitCount", () => {

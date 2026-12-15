@@ -74,6 +74,9 @@
   touch-action: none;
 }
 
+/* An animated row (anim layout, Play on): click it to select the row. */
+.row > .anim-strip { justify-self: center; cursor: pointer; }
+
 /* ---------- 4. inspector: Group, Row and Cell sections ---------- */
 #btnAssetLayout { align-self: flex-start; }
 #groupTarget { margin: 0; word-break: break-all; }

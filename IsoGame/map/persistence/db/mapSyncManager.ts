@@ -5,13 +5,15 @@
 
 import { mapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
 import { mapServerPersistence } from "@iso-game/map/persistence/map/mapServerPersistence.ts";
+import { syncChunksAtStart } from "@iso-game/map/persistence/map/syncChunks.ts";
 import { potionServerPersistence } from "@iso-game/map/persistence/user/potionServerPersistence.ts";
 import { Chunk } from "@iso-game/map/object/chunk.ts";
 import type { Potion } from "../../../handlers/game/states/gameState.ts";
 
 export class MapSyncManager {
   private static instance: MapSyncManager;
-  private dirtyChunks: Set<Chunk> = new Set();
+  /** Chunk → when it was last changed (ms): the same time goes to both dbs. */
+  private dirtyChunks: Map<Chunk, number> = new Map();
   private dirtyPotions: Map<
     string,
     { username: string; potion?: Potion; action: "save" | "delete" }
@@ -46,12 +48,13 @@ export class MapSyncManager {
    * Marks a chunk as dirty, triggering a local save and scheduling remote sync.
    */
   markChunkDirty(chunk: Chunk): void {
-    this.dirtyChunks.add(chunk);
+    const at = Date.now();
+    this.dirtyChunks.set(chunk, at);
 
     // Save to local storage immediately (debounced in WebPersistence)
     const deltas = chunk.getDeltas();
     if (deltas.length > 0) {
-      mapWebPersistence.saveChunkDeltas(chunk.cx, chunk.cy, deltas);
+      mapWebPersistence.saveChunkDeltas(chunk.cx, chunk.cy, deltas, at);
     }
   }
 
@@ -119,7 +122,7 @@ export class MapSyncManager {
         `[MapSyncManager] Syncing ${chunksToSync.length} chunks to remote...`,
       );
 
-      for (const chunk of chunksToSync) {
+      for (const [chunk, at] of chunksToSync) {
         const deltas = chunk.getDeltas();
         if (deltas.length > 0) {
           try {
@@ -127,6 +130,8 @@ export class MapSyncManager {
               chunk.cx,
               chunk.cy,
               deltas,
+              false,
+              at,
             );
             console.log(
               `[MapSyncManager] Remote sync successful for chunk ${chunk.cx}_${chunk.cy}`,
@@ -137,7 +142,7 @@ export class MapSyncManager {
               error,
             );
             // If remote sync fails, add it back to dirty chunks for next attempt
-            this.dirtyChunks.add(chunk);
+            if (!this.dirtyChunks.has(chunk)) this.dirtyChunks.set(chunk, at);
           }
         }
       }
@@ -167,6 +172,19 @@ export class MapSyncManager {
           this.dirtyPotions.set(id, entry);
         }
       }
+    }
+  }
+
+  /**
+   * Brings the local (IndexedDB) and server dbs level, chunk by chunk, by
+   * their last change time. Run when the game starts, before chunks load.
+   */
+  async syncAtStart(): Promise<void> {
+    await mapWebPersistence.flushSaveQueue();
+    try {
+      await syncChunksAtStart();
+    } catch (error) {
+      console.error("[MapSyncManager] Startup sync failed:", error);
     }
   }
 

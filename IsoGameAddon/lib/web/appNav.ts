@@ -31,6 +31,7 @@ export const HOME_LINK = { id: "home", name: "Home", path: "/", hint: "Every app
 export const APP_LINKS: readonly AppLink[] = [
   { id: "game-iso", name: "Iso game", path: "/game-iso/indexIso.html", hint: "The map, 2D canvas", section: "Game" },
   { id: "game-iso-3d", name: "Iso game 3D", path: "/game-iso/indexIsoThree.html", hint: "The map, three.js", section: "Game" },
+  { id: "game-world", name: "World", path: "/game-world/", hint: "Saved worlds: navigate a map config and its saved tiles", section: "Game" },
   { id: "asset-sheet-editor", name: "Sheet Editor", path: "/asset-sheet-editor/", hint: "Move, scale, flip, colour cells; writes _fixed.png", section: "Assets" },
   { id: "asset-composer", name: "Row Composer", path: "/asset-composer/", hint: "Cut images into 224px rows", section: "Assets" },
   { id: "asset-manager", name: "Asset Manager", path: "/asset-manager/", hint: "Sheets and asset configs", section: "Assets" },

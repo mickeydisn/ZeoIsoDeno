@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 /**
  * Runs simulations off the main thread (bundled on request like main.ts).
+ * worker.ts is the map block worker of the nav map.
  *   in:  { id, inputs: SimInput[] }
  *   out: { id, results: SimResult[] } | { id, error }
  */

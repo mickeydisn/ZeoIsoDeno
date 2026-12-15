@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "description": "Flat map: one biome (Grassland) everywhere, no water, no mountain, no item.",
+  "seed": "mickey",
+  "frequencyScale": 1,
+  "noiseBase": 0.0078125,
+  "zoom": 1,
+  "grain": 0,
+  "waterLvl": 0,
+  "mountLvl": 255,
+  "chunkSize": 32,
+  "chunkBorder": 2,
+  "smoothPasses": 2
+}

@@ -1,13 +1,19 @@
 /** fetch() wrappers of the API of configFiles.ts. */
 import { fetchJson, jsonBody } from "../../lib/web/http.ts";
 import type { MapFiles } from "./types.ts";
+import type { TypeAssetGroupConfig } from "../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
 
 const API = "./api";
 
 export interface ServerState {
   /** Files of each config folder (a missing file is left out). */
   configs: Record<string, Partial<MapFiles>>;
+  /** The Asset Manager configs (IsoConf/asset-manager). */
+  assets: TypeAssetGroupConfig[];
 }
+
+/** URL of a sheet of img/asset-opti (src as in the Asset Manager configs). */
+export const imageUrl = (src: string): string => `${API}/image?path=${encodeURIComponent(src)}`;
 
 export const fetchState = (): Promise<ServerState> => fetchJson(`${API}/state`, { cache: "no-store" });
 

@@ -7,14 +7,24 @@ export class MapServerPersistence implements IMapPersistence {
     this.baseUrl = baseUrl;
   }
 
-  async saveChunkDeltas(cx: number, cy: number, deltas: any[]): Promise<void> {
+  /**
+   * With replace, the server's rows of the chunk become exactly these deltas.
+   * updatedAt (ms) is when the chunk was changed, the same time the local db
+   * keeps for it.
+   */
+  async saveChunkDeltas(
+    cx: number,
+    cy: number,
+    deltas: any[],
+    replace = false,
+    updatedAt = Date.now(),
+  ): Promise<void> {
     if (deltas.length === 0) return;
 
-    // Server expects each delta as { x, y, data }.
-    // Deltas from chunk.getDeltas() already have this shape — do NOT re-wrap,
-    // or the DB ends up storing { data: { x, y, data: { x, y, ... } } }.
+    // Deltas are Tile.toDeltaJson(): { x, y, lvl?, color?, ... }. The server
+    // stores everything but x, y as the row's data — do NOT re-wrap.
     const serverDeltas = deltas;
-    const payload = { cx, cy, deltas: serverDeltas };
+    const payload = { cx, cy, deltas: serverDeltas, replace, updatedAt };
     try {
       console.log("[RemotePersistence] POST /api/map/deltas", {
         cx,
@@ -49,6 +59,16 @@ export class MapServerPersistence implements IMapPersistence {
       }
       throw new Error(errMsg);
     }
+  }
+
+  /** When each chunk saved on the server was last changed (ms). */
+  async loadChunkTimes(): Promise<
+    { cx: number; cy: number; updated: number }[]
+  > {
+    const response = await fetch(`${this.baseUrl}/api/map/chunks`);
+    if (!response.ok) throw new Error(`GET /api/map/chunks: ${response.status}`);
+    const data = await response.json();
+    return data.chunks || [];
   }
 
   async loadChunkDeltas(cx: number, cy: number): Promise<any[]> {

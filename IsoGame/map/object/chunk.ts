@@ -134,8 +134,8 @@ export class Chunk extends ChunkGen {
           delta.color = arr;
         }
 
-        // Ensure items is an array if present
-        if (delta.items === undefined) delta.items = [];
+        // No `items` key means the items were not changed: keep the
+        // generated ones. Removed items are saved as `items: []`.
 
         if (this.matrix[rx] && this.matrix[rx][ry]) {
           this.matrix[rx][ry].applyDelta(delta);

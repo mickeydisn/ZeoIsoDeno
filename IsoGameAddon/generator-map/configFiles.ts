@@ -17,6 +17,8 @@ import { ASSET_CONF_NAME, MAP_CONF_DIR } from "../../IsoConf/Constant.ts";
 import { defaultMapConf, formatMapFiles } from "../lib/engine/generator/map/conf.ts";
 import { MAP_TEMPLATE, prepareMapFiles } from "../lib/engine/generator/map/model.ts";
 import { MAP_FILES, type MapFiles } from "../lib/engine/generator/map/types.ts";
+import { cleanRel } from "../lib/engine/core/path.ts";
+import { ASSET_IMG_ABS, readAssetConfFiles } from "../../IsoGame/mapIso/asset/assetConfigFiles.ts";
 
 export const MAP_API = "/generator-map/api";
 export const CONFIG_DIR = pathFrom(import.meta.url, `../../${MAP_CONF_DIR}`);
@@ -66,7 +68,18 @@ function nameParam(ctx: Context & { params: { name?: string } }): string | null 
 /** Adds the API routes. Register before mountWebApp's static route. */
 export function addConfigRoutes(router: Router): void {
   router.get(`${MAP_API}/state`, async (ctx) => {
-    ctx.response.body = { configs: await readMapConfigs() };
+    // assets: the Asset Manager configs, so the Items tab shows and picks existing assets.
+    ctx.response.body = { configs: await readMapConfigs(), assets: (await readAssetConfFiles()).map((f) => f.config) };
+  });
+
+  /** A sheet of img/asset-opti (the items' pictures), also when the app runs alone. */
+  router.get(`${MAP_API}/image`, async (ctx) => {
+    const rel = cleanRel(ctx.request.url.searchParams.get("path"));
+    const path = `${ASSET_IMG_ABS}/${rel}`;
+    if (!rel.toLowerCase().endsWith(".png") || !(await exists(path))) return fail(ctx, 404, "image not found");
+    ctx.response.type = "image/png";
+    ctx.response.headers.set("Cache-Control", "no-cache");
+    ctx.response.body = await Deno.readFile(path);
   });
 
   router.put(`${MAP_API}/configs/:name`, async (ctx) => {

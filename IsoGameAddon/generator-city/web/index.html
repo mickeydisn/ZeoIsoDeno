@@ -13,8 +13,10 @@
 <body>
 <!--
   Header (save, revert, reload) over three columns:
-  configs, preview map, result, variations (ui/sidebar.ts, ui/variations.ts)
-  | the map and the replay (ui/stage.ts, ui/replay.ts)
+  map config and city area, position, map filters, city configs, result, variations
+  (ui/sidebar.ts, lib/web/navMap.ts, ui/variations.ts)
+  | the nav map, the same as the Map Generator's and the World's (lib/web/navMap.ts), the city over it, and the replay
+  (ui/stage.ts, ui/replay.ts)
   | the fields of the config (ui/inspector.ts).
 -->
 <div class="shell">
@@ -38,8 +40,23 @@
 
   <div class="workspace">
     <aside class="sidebar">
+      <details class="insp-sec disclose" data-open="mapconf" open>
+        <summary><h2>Map config</h2><span class="hint">IsoConf/generator-map/</span></summary>
+        <div class="inspector-body" id="mapConfBox"></div>
+      </details>
+
+      <details class="insp-sec disclose" data-open="position" open>
+        <summary><h2>Position</h2><span class="hint">not saved</span></summary>
+        <div class="inspector-body" id="mapPosition"></div>
+      </details>
+
+      <details class="insp-sec disclose" data-open="filters" open>
+        <summary><h2>Map filters</h2><span class="hint">drawn over the map</span></summary>
+        <div class="inspector-body" id="mapFilters"></div>
+      </details>
+
       <details class="insp-sec disclose" data-open="files" open>
-        <summary><h2>Configs</h2><span class="hint">IsoConf/generator-city/</span></summary>
+        <summary><h2>City configs</h2><span class="hint">IsoConf/generator-city/</span></summary>
         <div class="inspector-body">
           <div id="configList" class="cfg-list"></div>
           <div class="btn-row cfg-actions">
@@ -49,11 +66,6 @@
             <button type="button" class="danger" id="btnDelete" title="Delete this config's file">Delete</button>
           </div>
         </div>
-      </details>
-
-      <details class="insp-sec disclose" data-open="terrain" open>
-        <summary><h2>Preview map</h2><span class="hint">IsoConf/generator-map/</span></summary>
-        <div class="inspector-body" id="terrainBox"></div>
       </details>
 
       <details class="insp-sec disclose" data-open="stats" open>
@@ -71,29 +83,8 @@
     </aside>
 
     <main class="main stage">
-      <div class="map-bar">
-        <div class="map-layers" id="layers">
-          <label class="check" title="Light and shadow from the levels, over the map generator's tile colours"><input type="checkbox" data-layer="relief"> Relief</label>
-          <label class="check" title="Tile colours painted by roads and paths"><input type="checkbox" data-layer="roads"> Roads</label>
-          <label class="check" title="Tiles covered by buildings, one colour per type"><input type="checkbox" data-layer="buildings"> Buildings</label>
-          <label class="check" title="Frise tiles: locked, no road can start on them"><input type="checkbox" data-layer="frise"> Frise</label>
-          <label class="check" title="Nodes and links of the city graph, and the 140-tile reach"><input type="checkbox" data-layer="graph"> Graph</label>
-          <label class="check" title="Power of each node at the end (amber +, blue −)"><input type="checkbox" data-layer="power"> Power</label>
-        </div>
-        <div class="legend">
-          <span><i class="k k-mainRoad"></i>main</span>
-          <span><i class="k k-crossingRoad"></i>crossing</span>
-          <span><i class="k k-connectRoad"></i>connect</span>
-          <span><i class="k k-mainBuilding"></i>building</span>
-        </div>
-        <div class="map-zoom">
-          <button type="button" id="zoomOut" title="Zoom out">−</button>
-          <button type="button" id="zoomFit" title="Whole map (double-click the map)">Fit</button>
-          <button type="button" id="zoomIn" title="Zoom in">+</button>
-        </div>
-      </div>
       <div class="map-wrap"><canvas id="map"></canvas></div>
-      <div class="map-hover mono" id="hoverInfo">Drag to pan, wheel to zoom, click to move the start.</div>
+      <div class="map-hover mono" id="hoverInfo">Drag to pan (the map is endless), wheel or + − to zoom, click to grow the city there. ← → step the replay.</div>
       <div class="replay">
         <div class="row">
           <button type="button" id="rpFirst" title="Empty map (Home)">⏮</button>

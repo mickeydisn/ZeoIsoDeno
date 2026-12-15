@@ -1,8 +1,10 @@
 /// <reference lib="dom" />
 /**
- * Right column, three collapsible sections:
+ * Right column, collapsible sections:
  *  - Group: the shown group (name, layout, export file, link to the Asset
  *    Manager, delete). Showing another group opens it and closes Cell.
+ *  - Animation (only for a group of the anim layout): play the rows as
+ *    animations instead of their frames grid, frame rate, axis.
  *  - Row: the selected row (its grip, or the row of the selected cell): its
  *    source sheet and place, its group (move it), and a link to that sheet in
  *    the Sheet Editor (the sheets are fixed there, not here).
@@ -18,6 +20,7 @@ import { CELL_H, NOT_USED, RANGE } from "../../../lib/engine/asset/composer/cons
 import { cellsOf, normalizeCell } from "../../../lib/engine/asset/composer/config.ts";
 import { deleteGroup, moveRow, renameGroup } from "../../../lib/engine/asset/composer/groups.ts";
 import {
+  cellLabel,
   groupLayouts,
   isLayout,
   type Layout,
@@ -26,6 +29,7 @@ import {
   LAYOUTS,
   layoutOf,
 } from "../../../lib/engine/asset/composer/layout.ts";
+import { animFields } from "../../../lib/web/animPreview.ts";
 import type { ComposerContext } from "./context.ts";
 
 /** Value of the layout select when the group is empty or mixed. */
@@ -34,6 +38,8 @@ const NO_LAYOUT = "";
 export class InspectorView {
   /** Called when a guide option changed (the app repaints every row). */
   onGuidesChange: () => void = () => {};
+  /** Called when Play or the axis of the animation changed (the app redraws the stage). */
+  onAnimChange: () => void = () => {};
   /** Group and cell last shown: a change opens/closes the sections. */
   private shownGroup = "";
   private shownCell = "";
@@ -44,6 +50,12 @@ export class InspectorView {
       h("option", { value: NO_LAYOUT, hidden: true }, "Mixed or empty"),
       ...LAYOUTS.map(([value, text]) => h("option", { value }, text)),
     );
+    ctx.els.animBody.replaceChildren(animFields(ctx.anim, (key) => {
+      this.syncAnimLabel();
+      // The ticker reads the frame rate live: only Play and Axis redraw the stage.
+      if (key !== "fps") this.onAnimChange();
+    }));
+    this.syncAnimLabel();
     this.bind();
   }
 
@@ -61,7 +73,8 @@ export class InspectorView {
       return;
     }
     const layout = layoutOf(state, sel.file);
-    const dir = layoutGeometry(layout).cells[sel.col]?.dir ?? "";
+    const layoutCell = layoutGeometry(layout).cells[sel.col];
+    const dir = layoutCell ? cellLabel(layoutCell) : "";
     const cell = normalizeCell(cellsOf(state, sel.file, sel.index)[sel.col]);
     els.selLabel.textContent = `R${sel.index} ${dir}`;
     els.sheetFile.textContent = `${sel.file} · row ${sel.index} · ${dir}`;
@@ -167,6 +180,12 @@ export class InspectorView {
       warn = true;
     }
     this.layoutHint(text, warn, !pinned && !!asset && layouts.length > 0 && asset !== single ? asset : null);
+    els.animSec.hidden = !layouts.includes("anim");
+  }
+
+  private syncAnimLabel(): void {
+    const { anim, els } = this.ctx;
+    els.animLabel.textContent = anim.play ? `${anim.fps} fps · ${anim.axis}` : "off";
   }
 
   private layoutHint(text: string, warn: boolean, fix: Layout | null): void {

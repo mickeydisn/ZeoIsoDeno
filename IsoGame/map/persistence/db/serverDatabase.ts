@@ -32,6 +32,25 @@ export class mapServerDatabase {
       `CREATE INDEX IF NOT EXISTS idx_chunk ON map_deltas (cx, cy)`,
     );
 
+    // When each chunk was last changed (ms, the editing client's clock): the
+    // game compares it with its local copy when it starts.
+    this.db.execute(`
+      CREATE TABLE IF NOT EXISTS chunk_meta (
+        cx INTEGER,
+        cy INTEGER,
+        updated INTEGER,
+        PRIMARY KEY (cx, cy)
+      )
+    `);
+
+    // A world's own settings (its map config, ...): one db file per world.
+    this.db.execute(`
+      CREATE TABLE IF NOT EXISTS world_meta (
+        key TEXT PRIMARY KEY,
+        value TEXT
+      )
+    `);
+
     this.db.execute(`
       CREATE TABLE IF NOT EXISTS potion_inventory (
         id TEXT PRIMARY KEY,
@@ -57,17 +76,40 @@ export class mapServerDatabase {
     }
   }
 
-  public async saveDeltas(cx: number, cy: number, deltas: any[]) {
+  /**
+   * Saves a chunk's tile deltas. A delta is Tile.toDeltaJson() ({x, y, lvl?,
+   * color?, ...}) or the older {x, y, data}: the row's data is the delta
+   * without x, y. With replace, the chunk's other rows are removed first, so
+   * the chunk holds exactly these deltas. updatedAt (ms) is when the chunk
+   * was changed; it defaults to now.
+   */
+  public async saveDeltas(
+    cx: number,
+    cy: number,
+    deltas: any[],
+    replace = false,
+    updatedAt = Date.now(),
+  ) {
     await this.withLock(() => {
-      console.log("SaveDelta");
       this.db.execute("BEGIN");
       try {
+        if (replace) {
+          this.db.query(`DELETE FROM map_deltas WHERE cx = ? AND cy = ?`, [
+            cx,
+            cy,
+          ]);
+        }
         for (const delta of deltas) {
+          const { x, y, data, ...rest } = delta;
           this.db.query(
             `INSERT OR REPLACE INTO map_deltas (cx, cy, x, y, data) VALUES (?, ?, ?, ?, ?)`,
-            [cx, cy, delta.x, delta.y, JSON.stringify(delta.data)],
+            [cx, cy, x, y, JSON.stringify(data ?? rest)],
           );
         }
+        this.db.query(
+          `INSERT OR REPLACE INTO chunk_meta (cx, cy, updated) VALUES (?, ?, ?)`,
+          [cx, cy, updatedAt],
+        );
         this.db.execute("COMMIT");
       } catch (e) {
         try {
@@ -75,7 +117,6 @@ export class mapServerDatabase {
         } catch (_) {}
         throw e;
       }
-      console.log("-ENDSaveDelta");
     });
   }
 
@@ -88,8 +129,86 @@ export class mapServerDatabase {
     return rows.map(([x, y, data]) => ({
       x: x as number,
       y: y as number,
-      data: JSON.parse(data as string),
+      data: data == null ? null : JSON.parse(data as string),
     }));
+  }
+
+  /**
+   * Deltas of the chunks cx0..cx1, cy0..cy1 (inclusive) whose tile is in
+   * [x0, x1) × [y0, y1). `data` is null when the row holds none.
+   */
+  public getDeltasInRange(
+    cx0: number,
+    cx1: number,
+    cy0: number,
+    cy1: number,
+    x0: number,
+    x1: number,
+    y0: number,
+    y1: number,
+  ) {
+    const rows = this.db.query(
+      `SELECT x, y, data FROM map_deltas
+       WHERE cx BETWEEN ? AND ? AND cy BETWEEN ? AND ?
+         AND x >= ? AND x < ? AND y >= ? AND y < ?`,
+      [cx0, cx1, cy0, cy1, x0, x1, y0, y1],
+    );
+    return rows.map(([x, y, data]) => ({
+      x: x as number,
+      y: y as number,
+      data: data == null ? null : JSON.parse(data as string),
+    }));
+  }
+
+  /**
+   * When each saved chunk was last changed, in ms. Chunks saved before
+   * chunk_meta existed use their newest row's timestamp (UTC, to the second).
+   */
+  public getChunkTimes() {
+    const rows = this.db.query(
+      `SELECT d.cx, d.cy, m.updated, MAX(d.timestamp) FROM map_deltas d
+       LEFT JOIN chunk_meta m ON m.cx = d.cx AND m.cy = d.cy
+       GROUP BY d.cx, d.cy`,
+    );
+    return rows.map(([cx, cy, updated, ts]) => ({
+      cx: cx as number,
+      cy: cy as number,
+      updated: typeof updated === "number"
+        ? updated
+        : Date.parse(String(ts).replace(" ", "T") + "Z") || 0,
+    }));
+  }
+
+  /** Every chunk with saved tiles: its tiles, and those with data. */
+  public getChunkSummary() {
+    const rows = this.db.query(
+      `SELECT cx, cy, COUNT(*), COUNT(data) FROM map_deltas GROUP BY cx, cy ORDER BY cy, cx`,
+    );
+    return rows.map(([cx, cy, tiles, withData]) => ({
+      cx: cx as number,
+      cy: cy as number,
+      tiles: tiles as number,
+      withData: withData as number,
+    }));
+  }
+
+  public getMeta(): Record<string, string> {
+    const out: Record<string, string> = {};
+    for (const [key, value] of this.db.query(`SELECT key, value FROM world_meta`)) {
+      out[key as string] = value as string;
+    }
+    return out;
+  }
+
+  public async setMeta(values: Record<string, string>) {
+    await this.withLock(() => {
+      for (const [key, value] of Object.entries(values)) {
+        this.db.query(
+          `INSERT OR REPLACE INTO world_meta (key, value) VALUES (?, ?)`,
+          [key, value],
+        );
+      }
+    });
   }
 
   public savePotion(

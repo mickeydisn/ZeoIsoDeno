@@ -4,12 +4,18 @@
  * its layout, centered in its box with only a grip: click the grip to select
  * the row (Row section), drag it onto a group to move the row. Click a cell to
  * select it (and its row), drag it to shift it.
+ *
+ * A row of the anim layout with Play on (Animation section) shows its
+ * animation instead: the row is painted (no guides) on an offscreen canvas,
+ * and each direction of the axis plays its 4 frames from it. Click it to
+ * select the row; its cells are edited with Play off.
  */
 import { h } from "../../../lib/web/dom.ts";
 import { gripIcon } from "../../../lib/web/icons.ts";
 import { CELL_H, CELL_W, NOT_USED } from "../../../lib/engine/asset/composer/constants.ts";
 import { cellsOf, normalizeCell, rowKey, sheetOf } from "../../../lib/engine/asset/composer/config.ts";
 import { layoutGeometry, layoutOf } from "../../../lib/engine/asset/composer/layout.ts";
+import { animStrip } from "../../../lib/web/animPreview.ts";
 import type { RowSlice } from "../types.ts";
 import type { ComposerContext } from "./context.ts";
 
@@ -26,12 +32,14 @@ interface CellDrag {
 }
 
 const EMPTY_TEXT = "Pick a group in the menu. Each sheet is cut into rows by its layout (one asset per row: " +
-  "4 or 8 cells of 192×224, perso on two bands). Click a cell to select its row (Row section: open its sheet in the Sheet Editor) and nudge that cell. The iso tile and the raised " +
+  "4 or 8 cells of 192×224, perso on two bands, anim on eight). Click a cell to select its row (Row section: open its sheet in the Sheet Editor) and nudge that cell. The iso tile and the raised " +
   `tile are guides only. ${NOT_USED} is not exported.`;
 
 export class StageView {
   private readonly stage: HTMLElement;
   private drag: CellDrag | null = null;
+  /** Offscreen paintings of the animated rows (Play on), by row. */
+  private animRows = new Map<HTMLCanvasElement, { file: string; index: number }>();
   /** Called when the selection changes (the app syncs the inspector). */
   onSelect: () => void = () => {};
   /** Called after a cell drag that moved the cell. */
@@ -52,6 +60,8 @@ export class StageView {
     const active = state.groups.find((g) => g.name === state.activeGroup) ?? state.groups[0];
     const node = (row: RowSlice | undefined) => row ? [this.rowNode(row, active.name)] : [];
     els.stageTitle.textContent = active.name;
+    this.ticker.clear();
+    this.animRows.clear();
 
     if (!library.size && !this.ctx.hasSource()) {
       this.stage.replaceChildren(h("p", { class: "empty" }, h("strong", null, "No sheet loaded. "), EMPTY_TEXT));
@@ -81,6 +91,13 @@ export class StageView {
       attrs: { "aria-label": "Select or drag " + label },
     }, gripIcon());
 
+    if (row.layout === "anim" && this.ctx.anim.play) {
+      const body = this.animNode(row);
+      body.dataset.select = JSON.stringify({ file: row.file, index: row.index });
+      body.title = `${label}. Click to select the row. Turn Play off (Animation) to edit its cells.`;
+      return h("article", { class: "row", dataset: { key } }, grip, body);
+    }
+
     const geometry = layoutGeometry(row.layout);
     const canvas = h("canvas", {
       width: row.width,
@@ -92,6 +109,39 @@ export class StageView {
     this.paint(canvas);
 
     return h("article", { class: "row", dataset: { key } }, grip, h("div", { class: "shot checker" }, canvas));
+  }
+
+  private get ticker() {
+    return this.ctx.ticker;
+  }
+
+  /** The animation of an anim row: direction d is band d of the row, frame f its cell column f. */
+  private animNode(row: RowSlice): HTMLElement {
+    const offscreen = h("canvas", { width: row.width, height: row.height });
+    this.animRows.set(offscreen, { file: row.file, index: row.index });
+    this.paintAnim(offscreen);
+    return animStrip(this.ticker, this.ctx.anim, CELL_W, CELL_H, (dir, frame) => ({
+      image: offscreen,
+      sx: frame * CELL_W,
+      sy: dir * CELL_H,
+      sw: CELL_W,
+      sh: CELL_H,
+    }));
+  }
+
+  /** Paints an animated row on its offscreen canvas, as exported (no guides). */
+  private paintAnim(offscreen: HTMLCanvasElement): void {
+    const { state, library, painter } = this.ctx;
+    const { file, index } = this.animRows.get(offscreen)!;
+    const g = offscreen.getContext("2d")!;
+    g.clearRect(0, 0, offscreen.width, offscreen.height);
+    painter.draw(g, {
+      sheet: library.sheets.get(file),
+      index,
+      layout: layoutOf(state, file),
+      sheetParams: sheetOf(state, file),
+      cells: cellsOf(state, file, index),
+    }, 0, 0);
   }
 
   /** Outlines the selected row. */
@@ -131,6 +181,13 @@ export class StageView {
     for (const canvas of this.canvases()) {
       if (!file || canvas.dataset.file === file) this.paint(canvas);
     }
+    let anim = false;
+    for (const [offscreen, row] of this.animRows) {
+      if (file && row.file !== file) continue;
+      this.paintAnim(offscreen);
+      anim = true;
+    }
+    if (anim) this.ticker.invalidate();
   }
 
   /** Index where a row dropped at `clientY` goes (rows other than `skipKey`). */
@@ -249,9 +306,12 @@ export class StageView {
     stage.addEventListener("pointercancel", end);
 
     stage.addEventListener("click", (event) => {
-      const grip = (event.target as Element).closest?.<HTMLElement>(".grip[data-drag]");
-      if (!grip) return;
-      const { file, index } = JSON.parse(grip.dataset.drag!) as { file: string; index: number };
+      const target = event.target as Element;
+      const grip = target.closest?.<HTMLElement>(".grip[data-drag]");
+      const anim = target.closest?.<HTMLElement>("[data-select]");
+      const data = grip?.dataset.drag ?? anim?.dataset.select;
+      if (!data) return;
+      const { file, index } = JSON.parse(data) as { file: string; index: number };
       this.selectRow(file, Number(index));
     });
   }

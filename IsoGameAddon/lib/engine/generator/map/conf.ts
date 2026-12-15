@@ -11,10 +11,9 @@ import { MAP_CONF_VERSION } from "../../../../../IsoConf/Constant.ts";
 import { GAME_BIOMES, GAME_BIOMES_MATRIS } from "../../../../../IsoGame/map/factory/data/biomes.ts";
 import { GAME_FLORE_ITEMS } from "../../../../../IsoGame/map/factory/data/items.ts";
 import {
-  BREAK_KEYS,
   type BiomeDef,
   type BiomesConf,
-  type BreakKey,
+  type CurvePoint,
   FOLDS,
   type ItemDef,
   type ItemsConf,
@@ -27,9 +26,7 @@ import {
   type NoiseKey,
   type NoiseLayer,
   type ReliefConf,
-  type Segment,
-  SEGMENT_KEYS,
-  type SegmentKey,
+  sortedPoints,
   SPECIAL_BIOMES,
   type WorldConf,
 } from "./types.ts";
@@ -135,7 +132,7 @@ export const CURVE_FIELDS: MapField[] = [
 ];
 
 export const RELIEF_FIELDS: MapField[] = [
-  { key: "ridgeMountain", label: "Mountain ridge", kind: "num", min: -1000, max: 1000, hint: "Detail ridge added in the mountain bands (M1 and over)." },
+  { key: "ridgeMountain", label: "Mountain ridge", kind: "num", min: -1000, max: 1000, hint: "Detail ridge added over the mountain level (World tab)." },
   { key: "ridgeAll", label: "Ridge", kind: "num", min: -1000, max: 1000, hint: "Detail ridge added on every tile." },
   { key: "gain", label: "Gain", kind: "num", min: 0, max: 10, hint: "Final level multiplier (height differences)." },
 ];
@@ -201,18 +198,11 @@ function gameDefaults(): MapConf {
     },
   };
 
-  const breaks: Record<BreakKey, number> = { Z: 0, W1: 32, W2: 64, P0: 64, P1: 96, P2: 160, M1: 196, M2: 224, T: 500 };
-  const levels: Record<BreakKey, number> = { Z: -144, W1: -32, W2: 79, P0: 80, P1: 96, P2: 128, M1: 196, M2: 196 + 128, T: 196 + 256 * 5 };
-  const seg = (a: BreakKey, b: BreakKey, add = 0): Segment => ({ from: [a, b], to: [a, b], add });
-  const base = (): Record<SegmentKey, Segment> => ({
-    Z_W1: seg("Z", "W1"),
-    W1_W2: seg("W1", "W2"),
-    P0_P1: seg("P0", "P1"),
-    P1_P2: seg("P1", "P2"),
-    P2_M1: seg("P2", "M1"),
-    M1_M2: seg("M1", "M2"),
-    M2_T: seg("M2", "T"),
-  });
+  // genLvlScale's bands (LvlX -> Lvl2) as one curve per relief type: the game's
+  // levels at 0 32 64 | 64 96 160 196 | 196 224 500, exact at 64 (80) and 196 (196).
+  const pt = (byte: number, lvl: number, pin = false): CurvePoint => ({ byte, lvl, pin });
+  const sea = [pt(0, -144), pt(32, -32), pt(64, 79), pt(64, 80, true)];
+  const mount = [pt(196, 196, true), pt(224, 196 + 128), pt(500, 196 + 256 * 5)];
   const relief: ReliefConf = {
     version: v,
     peak: {
@@ -229,14 +219,13 @@ function gameDefaults(): MapConf {
       hillBase: 2,
     },
     curve: { pivot: 80, sea: 0.0008, land: 0.05, base: 70, waterGap: 1 / 3 },
-    breaks,
-    levels,
     types: {
-      Hill: { ...base(), P0_P1: seg("P0", "M1"), P1_P2: seg("P0", "M1"), P2_M1: seg("P0", "M1") },
-      Plat: { ...base(), P0_P1: seg("P0", "P2"), P1_P2: seg("P0", "P2"), P2_M1: seg("P2", "M1") },
-      Coli: base(),
-      Plan: { ...base(), P0_P1: seg("P0", "M1"), P1_P2: seg("P0", "M1"), P2_M1: seg("P0", "M1") },
-      River: { ...base(), P0_P1: seg("P0", "M1", -5), P1_P2: seg("P0", "M1", -5), P2_M1: seg("P0", "M1", -5) },
+      Hill: [...sea, ...mount],
+      Plat: [...sea, pt(160, 128), ...mount],
+      Coli: [...sea, pt(96, 96), pt(160, 128), ...mount],
+      Plan: [...sea, ...mount],
+      // The game's add -5 on the land: a line from 75 to 191, the coast and the foot still pinned.
+      River: [...sea, pt(64, 75), pt(196, 191), ...mount],
     },
     ridgeMountain: 200,
     ridgeAll: 50,
@@ -361,7 +350,8 @@ function checkLayer(c: Checker, raw: unknown, key: NoiseKey): NoiseLayer {
     return structuredClone(d);
   }
   let octaves = structuredClone(d.octaves);
-  if (!Array.isArray(raw.octaves) || raw.octaves.length === 0) c.note(`${p}.octaves`, "not a list of octaves, set to the default");
+  // An empty list is a flat layer: 0.5 everywhere (noiseAt).
+  if (!Array.isArray(raw.octaves)) c.note(`${p}.octaves`, "not a list of octaves, set to the default");
   else {
     octaves = raw.octaves.map((o, i) => {
       const op = `${p}.octaves[${i}]`;
@@ -376,7 +366,7 @@ function checkLayer(c: Checker, raw: unknown, key: NoiseKey): NoiseLayer {
         t: c.num(o, "t", `${op}.t`, 0, { min: -1e9, max: 1e9 }),
       };
     });
-    if (octaves.reduce((s, o) => s + o.a, 0) === 0) {
+    if (octaves.length && octaves.reduce((s, o) => s + o.a, 0) === 0) {
       c.note(`${p}.octaves`, "amplitudes add up to 0, set to the default");
       octaves = structuredClone(d.octaves);
     }
@@ -413,7 +403,6 @@ export function checkNoise(raw: unknown): { conf: NoiseConf; problems: string[] 
   return { conf: { version, layers }, problems: c.problems };
 }
 
-const isBreak = (v: unknown): v is BreakKey => (BREAK_KEYS as readonly unknown[]).includes(v);
 
 export function checkRelief(raw: unknown): { conf: ReliefConf; problems: string[] } {
   const c = new Checker("relief");
@@ -430,67 +419,117 @@ export function checkRelief(raw: unknown): { conf: ReliefConf; problems: string[
   };
   const peak = sub("peak", PEAK_FIELDS, d.peak);
   const curve = sub("curve", CURVE_FIELDS, d.curve);
-  const levelMap = (key: "breaks" | "levels"): Record<BreakKey, number> => {
-    const r = raw[key];
-    if (!isObj(r)) {
-      c.note(key, "missing, set to the defaults");
-      return { ...d[key] };
-    }
-    const out = {} as Record<BreakKey, number>;
-    for (const b of BREAK_KEYS) out[b] = c.num(r, b, `${key}.${b}`, d[key][b], { min: -1e5, max: 1e5 });
-    c.unknown(r, BREAK_KEYS, key);
-    return out;
-  };
-  const breaks = levelMap("breaks");
-  const levels = levelMap("levels");
-
   const types: ReliefConf["types"] = {};
-  if (!isObj(raw.types) || Object.keys(raw.types).length === 0) {
+  const rawTypes = isObj(raw.types) ? raw.types : null;
+  if (!rawTypes || Object.keys(rawTypes).length === 0) {
     c.note("types", "missing, set to the defaults");
     Object.assign(types, structuredClone(d.types));
   } else {
-    for (const [name, segsRaw] of Object.entries(raw.types)) {
+    // Before version 2 of the relief file: breaks, levels and 7 band segments per type.
+    const legacy = Object.values(rawTypes).some((v) => isObj(v));
+    if (legacy) c.note("types", "band segments (breaks, levels) converted to curve points");
+    for (const [name, typeRaw] of Object.entries(rawTypes)) {
       const tp = `types.${name}`;
       if (!/^[A-Za-z0-9_-]{1,32}$/.test(name)) {
         c.note(tp, "bad name (letters, digits, _ and -), dropped");
         continue;
       }
       const fb = d.types[name] ?? d.types.Coli;
-      const segs = {} as Record<SegmentKey, Segment>;
-      const sr = isObj(segsRaw) ? segsRaw : {};
-      if (!isObj(segsRaw)) c.note(tp, "not an object, set to the defaults");
-      for (const sk of SEGMENT_KEYS) {
-        const s = sr[sk];
-        const sp = `${tp}.${sk}`;
-        if (!isObj(s)) {
-          if (isObj(segsRaw)) c.note(sp, "missing, set to the default");
-          segs[sk] = structuredClone(fb[sk]);
-          continue;
-        }
-        const pair = (k: "from" | "to"): [BreakKey, BreakKey] => {
-          const v = s[k];
-          if (Array.isArray(v) && v.length === 2 && isBreak(v[0]) && isBreak(v[1])) return [v[0], v[1]];
-          c.note(`${sp}.${k}`, `not two of ${BREAK_KEYS.join(" ")}, set to the default`);
-          return [...fb[sk][k]] as [BreakKey, BreakKey];
-        };
-        segs[sk] = { from: pair("from"), to: pair("to"), add: c.num(s, "add", `${sp}.add`, 0, { min: -1e5, max: 1e5 }) };
-        c.unknown(s, ["from", "to", "add"], sp);
-      }
-      c.unknown(sr, SEGMENT_KEYS, tp);
-      types[name] = segs;
+      const pts = legacy && isObj(typeRaw) ? legacyCurve(raw, typeRaw) : typeRaw;
+      types[name] = checkCurve(c, pts, tp, fb);
     }
   }
   const conf: ReliefConf = {
     version,
     peak,
     curve,
-    breaks,
-    levels,
     types,
     ...fields(c, raw, RELIEF_FIELDS, { ridgeMountain: d.ridgeMountain, ridgeAll: d.ridgeAll, gain: d.gain }, ""),
   };
-  c.unknown(raw, ["version", "peak", "curve", "breaks", "levels", "types", ...RELIEF_FIELDS.map((f) => f.key)], "");
+  c.unknown(raw, ["version", "peak", "curve", "types", ...(Object.values(rawTypes ?? {}).some(isObj) ? ["breaks", "levels"] : []), ...RELIEF_FIELDS.map((f) => f.key)], "");
   return { conf, problems: c.problems };
+}
+
+/** A relief curve read: at least two points at two bytes, sorted by byte. */
+function checkCurve(c: Checker, raw: unknown, path: string, fb: CurvePoint[]): CurvePoint[] {
+  if (!Array.isArray(raw)) {
+    c.note(path, "not a list of points, set to the default");
+    return structuredClone(fb);
+  }
+  const out: CurvePoint[] = [];
+  raw.forEach((p, i) => {
+    const pp = `${path}[${i}]`;
+    if (!isObj(p)) return c.note(pp, "not a point { byte, lvl }, dropped");
+    const byte = c.num(p, "byte", `${pp}.byte`, NaN, { min: -1e4, max: 1e4 });
+    const lvl = c.num(p, "lvl", `${pp}.lvl`, NaN, { min: -1e6, max: 1e6 });
+    if (Number.isNaN(byte) || Number.isNaN(lvl)) return c.note(pp, "dropped");
+    if (p.pin !== undefined && typeof p.pin !== "boolean") c.note(`${pp}.pin`, "not true or false, set to false");
+    c.unknown(p, ["byte", "lvl", "pin"], pp);
+    out.push({ byte, lvl, pin: p.pin === true });
+  });
+  if (new Set(out.map((p) => p.byte)).size < 2) {
+    c.note(path, "needs points at two bytes at least, set to the default");
+    return structuredClone(fb);
+  }
+  const sorted = sortedPoints(out);
+  if (sorted.some((p, i) => p !== out[i])) c.note(path, "points sorted by byte");
+  return sorted;
+}
+
+/**
+ * A type of the old relief file as curve points: each run of bands with the
+ * same segment becomes one line (its levels at the band ends), and the
+ * game's exact levels at W2 and M1 become pinned points.
+ */
+function legacyCurve(raw: Raw, segs: Raw): CurvePoint[] {
+  const KEYS = ["Z", "W1", "W2", "P0", "P1", "P2", "M1", "M2", "T"];
+  const OLD = [0, 32, 64, 64, 96, 160, 196, 224, 500];
+  const OLD_LVL = [-144, -32, 79, 80, 96, 128, 196, 324, 1476];
+  const table = (key: string, fb: number[]) =>
+    Object.fromEntries(KEYS.map((k, i) => {
+      const v = isObj(raw[key]) ? (raw[key] as Raw)[k] : undefined;
+      return [k, typeof v === "number" && Number.isFinite(v) ? v : fb[i]];
+    }));
+  const X = table("breaks", OLD), Y = table("levels", OLD_LVL);
+  // Band, its first and last byte as genLvlScale picks it.
+  const bands: [string, string, string][] = [
+    ["Z_W1", "Z", "W1"],
+    ["W1_W2", "W1", "W2"],
+    ["P0_P1", "W2", "P1"],
+    ["P1_P2", "P1", "P2"],
+    ["P2_M1", "P2", "M1"],
+    ["M1_M2", "M1", "M2"],
+    ["M2_T", "M2", "T"],
+  ];
+  const seg = (k: string) => {
+    const s = isObj(segs[k]) ? segs[k] as Raw : {};
+    const pair = (v: unknown, fb: [string, string]): [string, string] =>
+      Array.isArray(v) && v.length === 2 && KEYS.includes(v[0]) && KEYS.includes(v[1]) ? [v[0], v[1]] : fb;
+    const band = bands.find((b) => b[0] === k)!;
+    const own: [string, string] = [band[1] === "W2" ? "P0" : band[1], band[2]];
+    return { from: pair(s.from, own), to: pair(s.to, own), add: typeof s.add === "number" ? s.add : 0 };
+  };
+  const out: CurvePoint[] = [];
+  const push = (byte: number, lvl: number, pin = false) => {
+    const last = out[out.length - 1];
+    if (last && last.byte === byte && last.lvl === lvl) last.pin ||= pin;
+    else out.push({ byte, lvl, pin });
+  };
+  let i = 0;
+  while (i < bands.length) {
+    const s = seg(bands[i][0]);
+    let j = i;
+    // A run never crosses the coast (band 2) or the mountain foot (band 5): their pins go between.
+    while (j + 1 < bands.length && j + 1 !== 2 && j + 1 !== 5 && JSON.stringify(seg(bands[j + 1][0])) === JSON.stringify(s)) j++;
+    const d0 = X[s.from[0]], d1 = X[s.from[1]], r0 = Y[s.to[0]], r1 = Y[s.to[1]];
+    const line = (x: number) => (d1 === d0 ? r0 : r0 + (r1 - r0) * ((x - d0) / (d1 - d0))) + s.add;
+    if (i === 2) push(X.W2, Y.P0, true);
+    if (i === 5) push(X.M1, Y.M1, true);
+    push(X[bands[i][1]], line(X[bands[i][1]]));
+    push(X[bands[j][2]], line(X[bands[j][2]]));
+    i = j + 1;
+  }
+  return out;
 }
 
 /** Identifiers allowed in a colour expression. */
@@ -677,24 +716,22 @@ function formatNoise(n: NoiseConf): string {
     const l = n.layers[k];
     const octs = l.octaves.map((o) => `        ${inline({ a: o.a, f: o.f, t: o.t })}`).join(",\n");
     const big = l.big ? inline({ period: l.big.period, a: l.big.a, t: l.big.t }) : "null";
-    return [k, `{\n      "fold": ${JSON.stringify(l.fold)},\n      "big": ${big},\n      "octaves": [\n${octs}\n      ]\n    }`];
+    return [k, `{\n      "fold": ${JSON.stringify(l.fold)},\n      "big": ${big},\n      "octaves": ${octs ? `[\n${octs}\n      ]` : "[]"}\n    }`];
   });
   return `{\n  "version": ${n.version},\n  "layers": {\n${block(layers, "    ")}\n  }\n}\n`;
 }
 
 function formatRelief(r: ReliefConf): string {
   const pick = <T extends object>(o: T, specs: MapField[]) => Object.fromEntries(specs.map((f) => [f.key, (o as Raw)[f.key]]));
-  const keyed = (o: Record<BreakKey, number>) => inline(Object.fromEntries(BREAK_KEYS.map((k) => [k, o[k]])));
-  const types = Object.entries(r.types).map(([name, segs]): [string, string] => [
+  const point = (p: CurvePoint) => inline(p.pin ? { byte: p.byte, lvl: p.lvl, pin: true } : { byte: p.byte, lvl: p.lvl });
+  const types = Object.entries(r.types).map(([name, pts]): [string, string] => [
     name,
-    `{\n${block(SEGMENT_KEYS.map((s) => [s, inline({ from: segs[s].from, to: segs[s].to, add: segs[s].add })]), "      ")}\n    }`,
+    `[\n${pts.map((p) => `      ${point(p)}`).join(",\n")}\n    ]`,
   ]);
   const entries: [string, string][] = [
     ["version", JSON.stringify(r.version)],
     ["peak", `{\n${block(PEAK_FIELDS.map((f) => [f.key, JSON.stringify(pick(r.peak, PEAK_FIELDS)[f.key])]), "    ")}\n  }`],
     ["curve", inline(pick(r.curve, CURVE_FIELDS))],
-    ["breaks", keyed(r.breaks)],
-    ["levels", keyed(r.levels)],
     ["types", `{\n${block(types, "    ")}\n  }`],
     ...RELIEF_FIELDS.map((f): [string, string] => [f.key, JSON.stringify((r as unknown as Raw)[f.key])]),
   ];
