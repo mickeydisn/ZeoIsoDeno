@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "group": "Gemini_Box",
+  "mgroup": "2xItems",
+  "src": "items-single/gemini-box.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"Gemini_Box_01"},
+    {"row":1,"label":"Gemini_Box_02"},
+    {"row":2,"label":"Gemini_Box_03"},
+    {"row":3,"label":"Gemini_Box_04"},
+    {"row":4,"label":"Gemini_Box_05"},
+    {"row":5,"label":"Gemini_Box_06"},
+    {"row":6,"label":"Gemini_Box_07"},
+    {"row":7,"label":"Gemini_Box_08"},
+    {"row":8,"label":"Gemini_Box_09"},
+    {"row":9,"label":"Gemini_Box_10"},
+    {"row":10,"label":"Gemini_Box_11"},
+    {"row":11,"label":"Gemini_Box_12"},
+    {"row":12,"label":"Gemini_Box_13"},
+    {"row":13,"label":"Gemini_Box_14"}
+  ]
+}

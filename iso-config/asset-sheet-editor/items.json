@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "dir": "items",
+  "sheets": {
+    "AstroPlatform.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "AstroRocket.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "ItemGrave.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "ItemOther.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "ItemPilar.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "ItemTech.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Train.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    }
+  }
+}

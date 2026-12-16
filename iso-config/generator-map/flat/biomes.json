@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "saturation": 0.5,
+  "beachBand": 0,
+  "special": { "ocean": "plain", "mount": "plain", "beach": "plain", "mountEdge": "plain", "river": "plain" },
+  "matrix": [
+    ["Red", "Red", "Red", "Red", "Orange", "Orange", "Orange", "Orange"],
+    ["Red", "Red", "Red", "Red", "Orange", "Orange", "Orange", "Orange"],
+    ["Red", "Red", "Red", "Circle", "Circle", "Orange", "Orange", "Orange"],
+    ["Red", "Red", "Circle", "Center", "Center", "Circle", "Orange", "Orange"],
+    ["Cyan", "Cyan", "Circle", "Center", "Center", "Circle", "plain", "plain"],
+    ["Cyan", "Cyan", "Cyan", "Circle", "Circle", "plain", "plain", "plain"],
+    ["Cyan", "Cyan", "Cyan", "Cyan", "plain", "plain", "plain", "plain"],
+    ["Cyan", "Cyan", "Cyan", "Cyan", "plain", "plain", "plain", "plain"]
+  ],
+  "biomes": [
+    { "id": "plain", "name": "Grassland", "lvlType": "Flat", "rgb": ["96 - lvl / 8", "256 - lvl * 0.75", "0"] },
+    { "id": "Center", "name": "Center", "lvlType": "Flat", "rgb": ["60 - lvl / 4", "60 - lvl / 4", "256 - lvl * 0.75"] },
+    { "id": "Red", "name": "Red", "lvlType": "Flat", "rgb": ["256 - lvl * 0.75", "0", "0"] },
+    { "id": "Circle", "name": "Circle", "lvlType": "Flat", "rgb": ["128 - lvl / 4", "128 - lvl / 4", "128 - lvl / 4"] },
+    { "id": "Orange", "name": "Orange", "lvlType": "Flat", "rgb": ["256 - lvl * 0.75", "256 - lvl * 0.75", "96"] },
+    { "id": "Maganta", "name": "Maganta", "lvlType": "Flat", "rgb": ["256 - lvl * 0.75", "90", "256 - lvl * 0.75"] },
+    { "id": "Cyan", "name": "Cyan", "lvlType": "Flat", "rgb": ["90", "256 - lvl * 0.75", "256 - lvl * 0.75"] }
+  ]
+}

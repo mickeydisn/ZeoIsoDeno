@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "group": "ItemGrave",
+  "mgroup": "4xItems",
+  "src": "items/ItemGrave.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"gravestoneDecorative"},
+    {"row":1,"label":"coffinOld"},
+    {"row":2,"label":"gravestoneRound"},
+    {"row":3,"label":"altarStone"},
+    {"row":4,"label":"gravestoneBevel"},
+    {"row":5,"label":"crypt"},
+    {"row":6,"label":"gravestoneFlat"},
+    {"row":7,"label":"gravestoneRoof"},
+    {"row":8,"label":"gravestoneFlatOpen"},
+    {"row":9,"label":"gravestoneWide"},
+    {"row":10,"label":"coffin"},
+    {"row":11,"label":"altarWood"}
+  ]
+}

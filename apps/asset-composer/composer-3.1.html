@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Row Composer</title>
+  <style>
+    :root {
+      --bg: #10120d;
+      --surface: #1a1d16;
+      --surface-2: #24281e;
+      --line: #3a4032;
+      --text: #f3efe4;
+      --muted: #a39e8e;
+      --accent: #e2a53a;
+      --accent-ink: #1c1406;
+      --danger: #e07a68;
+      --sans: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+      --mono: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    #composer {
+      --scale: 1;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      background: var(--bg);
+      color: var(--text);
+    }
+    .top {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 16px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      box-shadow: inset 0 3px 0 var(--accent);
+    }
+    .top-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
+    .brand { min-width: 180px; margin-right: auto; }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .field input {
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .field input[type="text"] { width: 180px; max-width: 46vw; }
+    input[type="text"], input[type="number"], select {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      min-height: 40px;
+    }
+    input[type="number"] { width: 88px; }
+    input:focus, select:focus { border-color: var(--accent); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn.danger { color: var(--danger); border-color: transparent; background: transparent; min-height: 36px; }
+    .btn.danger:hover { border-color: var(--danger); }
+    .ico { width: 16px; height: 16px; flex: none; }
+    .folder-name {
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .status { flex: 1; min-height: 1.2em; color: var(--muted); font-size: 12px; align-self: center; }
+    .status.error { color: var(--danger); }
+    .workspace { display: grid; grid-template-columns: 280px minmax(0, 1fr) 272px; grid-template-areas: "side stage adjust"; min-height: 0; }
+    .sidebar, .main { min-height: 0; display: flex; flex-direction: column; }
+    .sidebar { grid-area: side; background: var(--surface); border-right: 1px solid var(--line); }
+    .main { grid-area: stage; }
+    .panel-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 12px 12px 0; }
+    .panel-h h2 { margin: 0; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .hint { margin: 0; color: var(--muted); font-size: 12px; }
+    #addForm { display: flex; gap: 8px; padding: 10px 12px; }
+    #addForm input { flex: 1; min-width: 0; }
+    #groupList { overflow: auto; padding: 0 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+    details.group { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+    details.group.is-active { border-color: var(--accent); }
+    details.group.is-drop { box-shadow: inset 0 0 0 2px var(--accent); }
+    summary { display: flex; align-items: center; gap: 8px; padding: 8px; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary::before {
+      content: "";
+      width: 0; height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 7px solid var(--muted);
+      flex: none;
+    }
+    details[open] > summary::before { transform: rotate(90deg); }
+    .gname {
+      flex: 1; min-width: 0; text-align: left;
+      background: transparent; border: 0; padding: 6px 4px;
+      font-weight: 600; cursor: grab;
+    }
+    .count {
+      font-family: var(--mono); font-size: 12px; color: var(--muted);
+      background: var(--surface-2); border-radius: 999px; padding: 2px 8px;
+    }
+    .group-body { padding: 0 10px 10px 28px; display: flex; flex-direction: column; gap: 8px; }
+    .rename { width: 100%; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text); }
+    .mini-row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); font-family: var(--mono); }
+    .mini-row b { color: var(--text); font-weight: 600; }
+    .main.is-drop { box-shadow: inset 0 0 0 2px var(--accent); }
+    .stage-h { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    .stage-h h2 { margin: 0; font-size: 16px; letter-spacing: -0.02em; }
+    #stage { overflow: auto; padding: 14px 16px 28px; display: flex; flex-direction: column; gap: 12px; }
+    .empty { max-width: 460px; color: var(--muted); padding: 12px 4px; }
+    .empty strong { color: var(--text); }
+    .row {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+    }
+    .row.is-dragging { opacity: 0.4; }
+    .row.is-insert { box-shadow: inset 0 2px 0 var(--accent); }
+    .row-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .grip {
+      width: 36px; height: 44px; border: 0; border-radius: 8px;
+      background: transparent; color: var(--muted); cursor: grab; flex: none;
+    }
+    .shot {
+      overflow: auto;
+      width: max-content;
+      max-width: 100%;
+      line-height: 0;
+      border-radius: 6px;
+      background-color: #12150e;
+      background-image:
+        linear-gradient(45deg, #191c14 25%, transparent 25%),
+        linear-gradient(-45deg, #191c14 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #191c14 75%),
+        linear-gradient(-45deg, transparent 75%, #191c14 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    .shot canvas {
+      width: calc(var(--pxw) * var(--scale));
+      height: calc(var(--pxh) * var(--scale));
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .meta .file { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .meta .dims { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+    .move { max-width: 160px; }
+    .inspector {
+      grid-area: adjust;
+      background: var(--surface);
+      border-left: 1px solid var(--line);
+      min-height: 0;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .inspector-body { padding: 0 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .sec { margin: 6px 0 0; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .field-row { display: flex; gap: 8px; }
+    .field-row .field { flex: 1; min-width: 0; }
+    .field-row input[type="number"] { width: 100%; }
+    .check { display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 13px; }
+    .check input { accent-color: var(--accent); width: 16px; height: 16px; }
+    .keys { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .tuned { color: var(--accent); }
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(220px, 1fr) minmax(132px, 26vh) minmax(150px, 32vh);
+        grid-template-areas: "stage" "side" "adjust";
+        overflow: hidden;
+      }
+      .sidebar { border-right: 0; border-top: 1px solid var(--line); border-bottom: 0; }
+      .inspector { border-left: 0; border-top: 1px solid var(--line); max-height: none; }
+      .field input[type="text"] { width: 140px; }
+      .btn, .grip, input, select { min-height: 44px; }
+      .row-bar { flex-wrap: wrap; }
+      .move { max-width: none; flex: 1 1 140px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div id="composer">
+    <header class="top">
+      <div class="top-row">
+        <div class="brand">
+          <h1>Row Composer</h1>
+          <p>224px rows, four 192px cells. Sheet scale first, then nudge each cell.</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn primary" id="btnOpenFolder">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h6l2 2h10v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7z"/></svg>
+            Open folder
+          </button>
+          <button type="button" class="btn" id="btnReadFolder">Read folder</button>
+          <input id="folderInput" type="file" accept=".png,.json,image/png,application/json" webkitdirectory multiple hidden>
+          <span class="folder-name" id="folderName">No folder</span>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" id="btnSave">Save conf-composer.json</button>
+          <button type="button" class="btn primary" id="btnExport">Export groups</button>
+        </div>
+      </div>
+      <div class="top-row">
+        <label class="field">Input path
+          <input id="inputPath" type="text" placeholder="subfolder, or empty" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">Output path
+          <input id="outputPath" type="text" value="export" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="field">View
+          <input id="imageScale" type="number" min="0.05" max="8" step="0.05" value="1" inputmode="decimal">
+        </label>
+        <div class="status" id="status" role="status" aria-live="polite">Choose a working folder to begin.</div>
+      </div>
+    </header>
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="panel-h"><h2>Groups</h2><p class="hint" id="modeHint"></p></div>
+        <form id="addForm">
+          <input id="newGroup" type="text" maxlength="80" placeholder="New group name" autocomplete="off">
+          <button type="submit" class="btn">Add</button>
+        </form>
+        <div id="groupList"></div>
+      </aside>
+      <section class="main" id="main">
+        <div class="stage-h">
+          <h2 id="stageTitle">_NOT_USED_</h2>
+          <p class="hint">Drop a group here to show it. Click a cell to move it. Drag the grip to move the row.</p>
+        </div>
+        <div id="stage"></div>
+      </section>
+      <aside class="inspector" id="inspector">
+        <div class="panel-h"><h2>Adjust</h2><p class="hint" id="selLabel">No cell</p></div>
+        <div class="inspector-body">
+          <p class="hint" id="selEmpty">Click a cell. Arrows move it. Shift and up or down scales it. Shift and left or right selects the next cell.</p>
+          <div id="selPanel" hidden>
+            <p class="sec">Sheet</p>
+            <p class="hint" id="sheetFile"></p>
+            <div class="field-row">
+              <label class="field">Scale
+                <input id="sheetScale" type="number" min="0.1" max="5" step="0.01" value="1">
+              </label>
+              <label class="field">X
+                <input id="sheetX" type="number" min="-500" max="500" step="1" value="0">
+              </label>
+              <label class="field">Y
+                <input id="sheetY" type="number" min="-500" max="500" step="1" value="0">
+              </label>
+            </div>
+            <button type="button" class="btn danger" id="btnResetSheet">Reset sheet</button>
+            <p class="sec">Cell</p>
+            <div class="field-row">
+              <label class="field">X
+                <input id="cellX" type="number" min="-400" max="400" step="1" value="0">
+              </label>
+              <label class="field">Y
+                <input id="cellY" type="number" min="-400" max="400" step="1" value="0">
+              </label>
+              <label class="field">Scale
+                <input id="cellScale" type="number" min="0.1" max="3" step="0.01" value="1">
+              </label>
+            </div>
+            <button type="button" class="btn danger" id="btnResetCell">Reset cell</button>
+          </div>
+          <p class="sec">Guides</p>
+          <label class="check"><input type="checkbox" id="showTiles" checked> Tile iso</label>
+          <label class="check"><input type="checkbox" id="showTilesUp" checked> Tile up</label>
+          <label class="field">Up distance
+            <input id="tilesUpDistance" type="number" min="0" max="300" step="1" value="78">
+          </label>
+          <p class="keys">Sheet scale and shift apply to every row of that file, then each cell can move and scale on its own. Guides are not exported.</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <script>
+(() => {
+  const ROW_H = 224;
+  const CELL_W = 192;
+  const CELL_H = 224;
+  const COLS = 4;
+  const ROW_W = CELL_W * COLS;
+  const TILE_W = 128;
+  const TILE_H = 64;
+  const TILE_PAD_C = 2;
+  const TILE_PAD_X = -2;
+  const NOT_USED = "_NOT_USED_";
+  const CONF = "conf-composer.json";
+
+  window.__composerDispose?.();
+  const ac = new AbortController();
+  window.__composerDispose = () => ac.abort();
+  const listen = { signal: ac.signal };
+
+  const els = {
+    inputPath: document.getElementById("inputPath"),
+    outputPath: document.getElementById("outputPath"),
+    imageScale: document.getElementById("imageScale"),
+    folderName: document.getElementById("folderName"),
+    status: document.getElementById("status"),
+    modeHint: document.getElementById("modeHint"),
+    groupList: document.getElementById("groupList"),
+    main: document.getElementById("main"),
+    stage: document.getElementById("stage"),
+    stageTitle: document.getElementById("stageTitle"),
+    folderInput: document.getElementById("folderInput"),
+    newGroup: document.getElementById("newGroup"),
+    selLabel: document.getElementById("selLabel"),
+    selEmpty: document.getElementById("selEmpty"),
+    selPanel: document.getElementById("selPanel"),
+    sheetFile: document.getElementById("sheetFile"),
+    sheetScale: document.getElementById("sheetScale"),
+    sheetX: document.getElementById("sheetX"),
+    sheetY: document.getElementById("sheetY"),
+    cellX: document.getElementById("cellX"),
+    cellY: document.getElementById("cellY"),
+    cellScale: document.getElementById("cellScale"),
+    showTiles: document.getElementById("showTiles"),
+    showTilesUp: document.getElementById("showTilesUp"),
+    tilesUpDistance: document.getElementById("tilesUpDistance"),
+  };
+
+  let dirHandle = null;
+  let pendingHandle = null;
+  let filesByRel = null;
+  let rowMap = new Map();
+  let sheetMap = new Map();
+  let dragPayload = null;
+  let saveTimer = 0;
+  let selected = null;
+  let cellDrag = null;
+  const scratch = document.createElement("canvas");
+  scratch.width = CELL_W;
+  scratch.height = CELL_H;
+
+  const state = {
+    inputPath: "",
+    outputPath: "export",
+    imageScale: 1,
+    activeGroup: NOT_USED,
+    showTiles: true,
+    showTilesUp: true,
+    tilesUpDistance: 78,
+    sheets: {},
+    groups: [{ name: NOT_USED, rows: [] }],
+  };
+
+  function rowKey(file, index) { return encodeURIComponent(file) + "#" + index; }
+
+  function round2(n) { return Math.round(n * 100) / 100; }
+
+  function clampNum(value, min, max, fallback, integer) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return fallback;
+    const clamped = Math.min(max, Math.max(min, n));
+    return integer ? Math.round(clamped) : round2(clamped);
+  }
+
+  function normalizeSheet(raw) {
+    return {
+      scale: clampNum(raw?.scale, 0.1, 5, 1, false),
+      offsetX: clampNum(raw?.offset_x ?? raw?.offsetX, -500, 500, 0, true),
+      offsetY: clampNum(raw?.offset_y ?? raw?.offsetY, -500, 500, 0, true),
+    };
+  }
+
+  function normalizeCell(raw) {
+    return {
+      offsetX: clampNum(raw?.offset_x ?? raw?.offsetX, -400, 400, 0, true),
+      offsetY: clampNum(raw?.offset_y ?? raw?.offsetY, -400, 400, 0, true),
+      scale: clampNum(raw?.scale, 0.1, 3, 1, false),
+    };
+  }
+
+  function blankCells() {
+    return [0, 1, 2, 3].map(() => normalizeCell(null));
+  }
+
+  function sheetOf(file) {
+    if (!state.sheets[file]) state.sheets[file] = normalizeSheet(null);
+    return state.sheets[file];
+  }
+
+  function findRowRef(file, index) {
+    for (const group of state.groups) {
+      const row = group.rows.find((item) => item.file === file && item.index === index);
+      if (row) return row;
+    }
+    return null;
+  }
+
+  function cellsOf(file, index) {
+    const row = findRowRef(file, index);
+    if (!row) return blankCells();
+    if (!Array.isArray(row.cells) || row.cells.length !== COLS) {
+      const prev = Array.isArray(row.cells) ? row.cells : [];
+      row.cells = [0, 1, 2, 3].map((i) => normalizeCell(prev[i]));
+    }
+    return row.cells;
+  }
+
+  function cellTuned(cell) {
+    const n = normalizeCell(cell);
+    return n.offsetX !== 0 || n.offsetY !== 0 || n.scale !== 1;
+  }
+
+  function cleanRel(path) {
+    return String(path || "").replace(/\\/g, "/").split("/").filter((part) => part && part !== "." && part !== "..").join("/");
+  }
+
+  function setStatus(message, kind) {
+    els.status.textContent = message || "";
+    els.status.className = kind === "error" ? "status error" : "status";
+  }
+
+  function setModeHint() {
+    els.modeHint.textContent = dirHandle ? "writes the folder" : filesByRel ? "read-only" : "";
+  }
+
+  function applyScale() {
+    const root = document.getElementById("composer");
+    if (root) root.style.setProperty("--scale", String(state.imageScale));
+  }
+
+  function syncForm() {
+    els.inputPath.value = state.inputPath;
+    els.outputPath.value = state.outputPath;
+    els.imageScale.value = String(state.imageScale);
+    els.showTiles.checked = state.showTiles;
+    els.showTilesUp.checked = state.showTilesUp;
+    els.tilesUpDistance.value = String(state.tilesUpDistance);
+    applyScale();
+    syncInspector();
+  }
+
+  function readForm() {
+    state.inputPath = cleanRel(els.inputPath.value);
+    state.outputPath = cleanRel(els.outputPath.value);
+    const scale = Number(els.imageScale.value);
+    if (Number.isFinite(scale) && scale > 0) state.imageScale = Math.min(8, Math.max(0.05, scale));
+    applyScale();
+  }
+
+  function serialize() {
+    const files = new Set([...rowMap.values()].map((row) => row.file));
+    for (const name of Object.keys(state.sheets)) files.add(name);
+    const sheets = {};
+    for (const file of files) {
+      const sheet = normalizeSheet(state.sheets[file]);
+      sheets[file] = { scale: sheet.scale, offset_x: sheet.offsetX, offset_y: sheet.offsetY };
+    }
+    return {
+      version: 2,
+      input_path: state.inputPath,
+      output_path: state.outputPath,
+      image_scale: state.imageScale,
+      active_group: state.activeGroup,
+      show_tiles: state.showTiles,
+      show_tiles_up: state.showTilesUp,
+      tiles_up_distance: state.tilesUpDistance,
+      sheets,
+      groups: state.groups.map((group) => ({
+        name: group.name,
+        rows: group.rows.map((row) => ({
+          file: row.file,
+          index: row.index,
+          cells: [0, 1, 2, 3].map((col) => {
+            const cell = normalizeCell(row.cells?.[col]);
+            return { offset_x: cell.offsetX, offset_y: cell.offsetY, scale: cell.scale };
+          }),
+        })),
+      })),
+    };
+  }
+
+  function applyConfig(parsed) {
+    if (!parsed || typeof parsed !== "object") return;
+    state.inputPath = cleanRel(parsed.input_path || "");
+    state.outputPath = cleanRel(parsed.output_path || "") || "export";
+    const scale = Number(parsed.image_scale);
+    state.imageScale = Number.isFinite(scale) && scale > 0 ? Math.min(8, Math.max(0.05, scale)) : 1;
+    state.showTiles = parsed.show_tiles !== false;
+    state.showTilesUp = parsed.show_tiles_up !== false;
+    state.tilesUpDistance = clampNum(parsed.tiles_up_distance, 0, 300, 78, true);
+    state.sheets = {};
+    if (parsed.sheets && typeof parsed.sheets === "object") {
+      for (const [file, raw] of Object.entries(parsed.sheets)) {
+        if (!file || !raw || typeof raw !== "object") continue;
+        state.sheets[file] = normalizeSheet(raw);
+      }
+    }
+    const incoming = Array.isArray(parsed.groups) ? parsed.groups : [];
+    const next = [];
+    const seen = new Set();
+    for (const group of incoming) {
+      const name = String(group?.name || "").trim();
+      if (!name || seen.has(name) || /[\\/]/.test(name)) continue;
+      seen.add(name);
+      const rows = [];
+      for (const row of Array.isArray(group.rows) ? group.rows : []) {
+        const index = Number(row?.index);
+        if (!row || typeof row.file !== "string" || !Number.isInteger(index) || index < 0) continue;
+        const prev = Array.isArray(row.cells) ? row.cells : [];
+        rows.push({
+          file: row.file,
+          index,
+          cells: [0, 1, 2, 3].map((col) => normalizeCell(prev[col])),
+        });
+      }
+      next.push({ name, rows });
+    }
+    if (!seen.has(NOT_USED)) next.unshift({ name: NOT_USED, rows: [] });
+    const pinned = next.find((group) => group.name === NOT_USED);
+    state.groups = [pinned, ...next.filter((group) => group.name !== NOT_USED)];
+    const active = typeof parsed.active_group === "string" ? parsed.active_group : NOT_USED;
+    state.activeGroup = state.groups.some((group) => group.name === active) ? active : NOT_USED;
+    syncForm();
+  }
+
+  function releaseRows() {
+    for (const row of rowMap.values()) {
+      if (row.bitmap && typeof row.bitmap.close === "function") row.bitmap.close();
+    }
+    for (const sheet of sheetMap.values()) {
+      if (sheet.image && typeof sheet.image.close === "function") sheet.image.close();
+    }
+    rowMap = new Map();
+    sheetMap = new Map();
+  }
+
+  function reconcile(scanned) {
+    const seen = new Set();
+    if (!state.groups.some((group) => group.name === NOT_USED)) state.groups.unshift({ name: NOT_USED, rows: [] });
+    const pinned = state.groups.find((group) => group.name === NOT_USED);
+    state.groups = [pinned, ...state.groups.filter((group) => group.name !== NOT_USED)];
+    for (const group of state.groups) {
+      group.rows = group.rows.filter((row) => {
+        const key = rowKey(row.file, row.index);
+        if (!rowMap.has(key) || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+    for (const row of scanned) {
+      if (!seen.has(rowKey(row.file, row.index))) pinned.rows.push({ file: row.file, index: row.index, cells: blankCells() });
+    }
+    if (!state.groups.some((group) => group.name === state.activeGroup)) state.activeGroup = NOT_USED;
+    const live = new Set(scanned.map((row) => row.file));
+    for (const file of Object.keys(state.sheets)) {
+      if (!live.has(file)) delete state.sheets[file];
+    }
+  }
+
+  async function decodeImage(file) {
+    if (typeof createImageBitmap === "function") return createImageBitmap(file);
+    const url = URL.createObjectURL(file);
+    try {
+      return await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error("Could not decode " + file.name));
+        image.src = url;
+      });
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  async function sliceFile(file, name) {
+    const image = await decodeImage(file);
+    const sheetW = image.width;
+    const sheetH = image.height;
+    sheetMap.set(name, { file: name, image, width: sheetW, height: sheetH });
+    const count = sheetH >= ROW_H ? Math.floor(sheetH / ROW_H) : sheetH > 0 ? 1 : 0;
+    const slices = [];
+    for (let index = 0; index < count; index += 1) {
+      slices.push({ file: name, index, width: ROW_W, height: ROW_H, sheetW, sheetH });
+    }
+    return slices;
+  }
+
+  async function getDir(root, rel, create) {
+    let dir = root;
+    for (const part of cleanRel(rel).split("/").filter(Boolean)) {
+      dir = await dir.getDirectoryHandle(part, create ? { create: true } : undefined);
+    }
+    return dir;
+  }
+
+  async function scanEntries(entries) {
+    releaseRows();
+    const scanned = [];
+    const failures = [];
+    for (const entry of entries) {
+      try {
+        for (const slice of await sliceFile(entry.file, entry.name)) {
+          rowMap.set(rowKey(slice.file, slice.index), slice);
+          scanned.push(slice);
+        }
+      } catch (error) {
+        failures.push(entry.name + ": " + (error?.message || error));
+      }
+    }
+    reconcile(scanned);
+    const base = entries.length + " PNG · " + scanned.length + " row" + (scanned.length === 1 ? "" : "s");
+    setStatus(failures.length ? base + ". " + failures[0] : base, failures.length ? "error" : undefined);
+  }
+
+  async function scanFromDir() {
+    const dir = await getDir(dirHandle, state.inputPath, false);
+    const handles = [];
+    for await (const entry of dir.values()) {
+      if (entry.kind === "file" && entry.name.toLowerCase().endsWith(".png")) handles.push(entry);
+    }
+    handles.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+    const entries = [];
+    for (const handle of handles) entries.push({ name: handle.name, file: await handle.getFile() });
+    await scanEntries(entries);
+  }
+
+  async function scanFromFiles() {
+    const prefix = state.inputPath;
+    const entries = [];
+    for (const [rel, file] of filesByRel.entries()) {
+      if (!rel.toLowerCase().endsWith(".png")) continue;
+      if (!prefix) {
+        if (!rel.includes("/")) entries.push({ name: rel, file });
+      } else if (rel.startsWith(prefix + "/")) {
+        const rest = rel.slice(prefix.length + 1);
+        if (rest && !rest.includes("/")) entries.push({ name: rest, file });
+      }
+    }
+    entries.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+    await scanEntries(entries);
+  }
+
+  async function readConfigFromDir() {
+    try {
+      const handle = await dirHandle.getFileHandle(CONF);
+      applyConfig(JSON.parse(await (await handle.getFile()).text()));
+      return true;
+    } catch (error) {
+      if (error && error.name === "NotFoundError") return false;
+      setStatus("Could not read " + CONF + ": " + (error?.message || error), "error");
+      return false;
+    }
+  }
+
+  async function bootFromDir() {
+    els.folderName.textContent = dirHandle.name;
+    setModeHint();
+    setStatus("Reading " + CONF + "…");
+    const hadConfig = await readConfigFromDir();
+    if (!hadConfig) readForm();
+    try {
+      await scanFromDir();
+    } catch (error) {
+      setStatus("Cannot read input path \"" + (state.inputPath || ".") + "\": " + (error?.message || error), "error");
+    }
+    render({ resetScroll: true });
+  }
+
+  function markDirty() {
+    const button = document.getElementById("btnSave");
+    if (button && !dirHandle) button.textContent = "Save conf-composer.json *";
+  }
+
+  function clearDirty() {
+    const button = document.getElementById("btnSave");
+    if (button) button.textContent = "Save conf-composer.json";
+  }
+
+  function scheduleSave() {
+    if (!dirHandle) { markDirty(); return; }
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      writeConfig(false).catch((error) => setStatus(error?.message || String(error), "error"));
+    }, 300);
+  }
+
+  function downloadBlob(blob, name) {
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.href = url;
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  async function writeConfig(manual) {
+    readForm();
+    const text = JSON.stringify(serialize(), null, 2);
+    if (dirHandle) {
+      const handle = await dirHandle.getFileHandle(CONF, { create: true });
+      const writable = await handle.createWritable();
+      await writable.write(text);
+      await writable.close();
+      clearDirty();
+      if (manual) setStatus("Saved " + CONF + ".");
+      return;
+    }
+    if (manual) {
+      downloadBlob(new Blob([text], { type: "application/json" }), CONF);
+      clearDirty();
+      setStatus("Downloaded " + CONF + ". Put it in the working folder, then read the folder again.");
+    } else markDirty();
+  }
+
+  function safeName(name) {
+    return (name.replace(/[\\/:*?"<>|]/g, "_").replace(/\s+/g, " ").trim() || "group").slice(0, 80);
+  }
+
+  function groupsToExport() {
+    const used = new Set();
+    const jobs = [];
+    for (const group of state.groups) {
+      if (group.name === NOT_USED || !group.rows.length) continue;
+      let filename = safeName(group.name) + ".png";
+      let n = 2;
+      while (used.has(filename.toLowerCase())) filename = safeName(group.name) + "-" + (n++) + ".png";
+      used.add(filename.toLowerCase());
+      const rows = group.rows.map((row) => rowMap.get(rowKey(row.file, row.index))).filter(Boolean);
+      if (rows.length) jobs.push({ name: group.name, filename, rows });
+    }
+    return jobs;
+  }
+
+  async function renderGroupBlob(rows) {
+    const canvas = document.createElement("canvas");
+    canvas.width = ROW_W;
+    canvas.height = ROW_H * rows.length;
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    rows.forEach((row, index) => drawRow(ctx, row, 0, index * ROW_H, false));
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("Could not encode PNG");
+    return blob;
+  }
+
+  const crcTable = (() => {
+    const table = new Uint32Array(256);
+    for (let n = 0; n < 256; n += 1) {
+      let c = n;
+      for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      table[n] = c >>> 0;
+    }
+    return table;
+  })();
+
+  function crc32(data) {
+    let c = 0xffffffff;
+    for (let i = 0; i < data.length; i += 1) c = crcTable[(c ^ data[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function zipStore(files) {
+    const encoder = new TextEncoder();
+    const parts = [];
+    const central = [];
+    let offset = 0;
+    for (const file of files) {
+      const name = encoder.encode(file.name);
+      const crc = crc32(file.data);
+      const local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true);
+      local.setUint16(6, 0x800, true);
+      local.setUint16(8, 0, true);
+      local.setUint32(14, crc, true);
+      local.setUint32(18, file.data.length, true);
+      local.setUint32(22, file.data.length, true);
+      local.setUint16(26, name.length, true);
+      parts.push(local.buffer, name, file.data);
+      const header = new DataView(new ArrayBuffer(46));
+      header.setUint32(0, 0x02014b50, true);
+      header.setUint16(4, 20, true);
+      header.setUint16(6, 20, true);
+      header.setUint16(8, 0x800, true);
+      header.setUint32(16, crc, true);
+      header.setUint32(20, file.data.length, true);
+      header.setUint32(24, file.data.length, true);
+      header.setUint16(28, name.length, true);
+      header.setUint32(42, offset, true);
+      central.push(header.buffer, name);
+      offset += 30 + name.length + file.data.length;
+    }
+    let centralSize = 0;
+    const centralOffset = offset;
+    for (const part of central) {
+      parts.push(part);
+      centralSize += part.byteLength;
+    }
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, files.length, true);
+    end.setUint16(10, files.length, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, centralOffset, true);
+    parts.push(end.buffer);
+    return new Blob(parts, { type: "application/zip" });
+  }
+
+  async function exportGroups() {
+    readForm();
+    const jobs = groupsToExport();
+    if (!jobs.length) {
+      setStatus("Nothing to export. Move rows out of _NOT_USED_ into a group.", "error");
+      return;
+    }
+    try {
+      if (dirHandle) {
+        const outDir = await getDir(dirHandle, state.outputPath, true);
+        for (const job of jobs) {
+          const blob = await renderGroupBlob(job.rows);
+          const handle = await outDir.getFileHandle(job.filename, { create: true });
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+        }
+        setStatus("Exported " + jobs.length + " PNG, 768×224 per row, into " + (state.outputPath || "the folder") + ".");
+        return;
+      }
+      const zipped = [];
+      for (const job of jobs) {
+        zipped.push({ name: job.filename, data: new Uint8Array(await (await renderGroupBlob(job.rows)).arrayBuffer()) });
+      }
+      downloadBlob(zipStore(zipped), "row-composer-export.zip");
+      setStatus("Downloaded " + jobs.length + " group PNG" + (jobs.length === 1 ? "" : "s") + ".");
+    } catch (error) {
+      setStatus("Export failed: " + (error?.message || error), "error");
+    }
+  }
+
+  function showGroup(name) {
+    if (!state.groups.some((group) => group.name === name)) return;
+    const changed = state.activeGroup !== name;
+    state.activeGroup = name;
+    render({ resetScroll: changed });
+    if (changed) scheduleSave();
+  }
+
+  function moveRow(file, index, toName, insertAt) {
+    const from = state.groups.find((group) => group.rows.some((row) => row.file === file && row.index === index));
+    const to = state.groups.find((group) => group.name === toName);
+    if (!from || !to) return;
+    const fromIndex = from.rows.findIndex((row) => row.file === file && row.index === index);
+    if (from === to) {
+      const sameSlot = insertAt == null ? fromIndex === from.rows.length - 1 : insertAt === fromIndex;
+      if (sameSlot) return;
+    }
+    const [item] = from.rows.splice(fromIndex, 1);
+    let at = insertAt == null ? to.rows.length : insertAt;
+    if (at < 0) at = 0;
+    if (at > to.rows.length) at = to.rows.length;
+    to.rows.splice(at, 0, item);
+    render();
+    scheduleSave();
+  }
+
+  function reorderGroup(name, beforeName, clientY, element) {
+    if (name === NOT_USED || name === beforeName) return;
+    const moving = state.groups.find((group) => group.name === name);
+    if (!moving) return;
+    const rect = element.getBoundingClientRect();
+    const placeAfter = clientY > rect.top + rect.height / 2;
+    const rest = state.groups.filter((group) => group.name !== name && group.name !== NOT_USED);
+    let index = rest.findIndex((group) => group.name === beforeName);
+    if (beforeName === NOT_USED) index = 0;
+    else if (index < 0) index = rest.length;
+    else if (placeAfter) index += 1;
+    rest.splice(index, 0, moving);
+    state.groups = [state.groups.find((group) => group.name === NOT_USED), ...rest];
+    render();
+    scheduleSave();
+  }
+
+  function addGroup(name) {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    if (trimmed === NOT_USED || /[\\/:*?"<>|]/.test(trimmed) || state.groups.some((group) => group.name === trimmed)) {
+      setStatus("Use a new name, not " + NOT_USED + ", and no / \\ : * ? \" < > |.", "error");
+      return;
+    }
+    state.groups.push({ name: trimmed, rows: [] });
+    els.newGroup.value = "";
+    render();
+    scheduleSave();
+  }
+
+  function deleteGroup(name) {
+    if (name === NOT_USED) return;
+    const group = state.groups.find((item) => item.name === name);
+    if (!group) return;
+    state.groups.find((item) => item.name === NOT_USED).rows.push(...group.rows);
+    state.groups = state.groups.filter((item) => item.name !== name);
+    if (state.activeGroup === name) state.activeGroup = NOT_USED;
+    render({ resetScroll: true });
+    scheduleSave();
+  }
+
+  function renameGroup(oldName, newName) {
+    const trimmed = newName.trim();
+    if (!trimmed || trimmed === oldName) return false;
+    if (oldName === NOT_USED || trimmed === NOT_USED || /[\\/:*?"<>|]/.test(trimmed) || state.groups.some((group) => group.name === trimmed)) {
+      setStatus("That group name cannot be used.", "error");
+      return false;
+    }
+    const group = state.groups.find((item) => item.name === oldName);
+    if (!group) return false;
+    group.name = trimmed;
+    if (state.activeGroup === oldName) state.activeGroup = trimmed;
+    scheduleSave();
+    return true;
+  }
+
+  function indexFromPointer(clientY, skipKey) {
+    const rows = [...els.stage.querySelectorAll(".row")].filter((row) => row.dataset.key !== skipKey);
+    for (let i = 0; i < rows.length; i += 1) {
+      const rect = rows[i].getBoundingClientRect();
+      if (clientY < rect.top + rect.height / 2) return i;
+    }
+    return rows.length;
+  }
+
+  function colSpan(srcW, col) {
+    return [Math.round((col * srcW) / COLS), Math.round(((col + 1) * srcW) / COLS)];
+  }
+
+  function drawDiamond(ctx, x, y, raised) {
+    const cx = x + CELL_W / 2 + TILE_PAD_X;
+    const by = y + CELL_H - TILE_PAD_C - (raised ? state.tilesUpDistance : 0);
+    ctx.beginPath();
+    ctx.moveTo(cx, by - TILE_H);
+    ctx.lineTo(cx + TILE_W / 2, by - TILE_H / 2);
+    ctx.lineTo(cx, by);
+    ctx.lineTo(cx - TILE_W / 2, by - TILE_H / 2);
+    ctx.closePath();
+    if (raised) {
+      ctx.fillStyle = "rgba(224,122,104,.18)";
+      ctx.strokeStyle = "rgba(224,122,104,.9)";
+    } else {
+      ctx.fillStyle = "rgba(120,156,214,.16)";
+      ctx.strokeStyle = "rgba(120,156,214,.75)";
+    }
+    ctx.lineWidth = 2;
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  function paintCellSource(sheet, index, col, sheetP) {
+    const ctx = scratch.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, CELL_W, CELL_H);
+    if (!sheet) return scratch;
+    const y0 = index * ROW_H;
+    const y1 = Math.min(sheet.height, y0 + ROW_H);
+    if (y1 <= y0) return scratch;
+    const [x0, x1] = colSpan(sheet.width, col);
+    const sw0 = x1 - x0;
+    const sh0 = y1 - y0;
+    if (sw0 <= 0 || sh0 <= 0) return scratch;
+    const sw = sw0 * sheetP.scale;
+    const sh = sh0 * sheetP.scale;
+    const dx = (CELL_W - sw) / 2 + sheetP.offsetX;
+    const dy = (CELL_H - sh) + sheetP.offsetY;
+    ctx.drawImage(sheet.image, x0, y0, sw0, sh0, dx, dy, sw, sh);
+    return scratch;
+  }
+
+  function drawRow(ctx, row, dx, dy, guides) {
+    const sheet = sheetMap.get(row.file);
+    const sheetP = normalizeSheet(state.sheets[row.file]);
+    const cells = cellsOf(row.file, row.index);
+    ctx.save();
+    ctx.translate(dx, dy);
+    ctx.imageSmoothingEnabled = false;
+    for (let col = 0; col < COLS; col += 1) {
+      const cell = normalizeCell(cells[col]);
+      paintCellSource(sheet, row.index, col, sheetP);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(col * CELL_W, 0, CELL_W, CELL_H);
+      ctx.clip();
+      ctx.translate(col * CELL_W + CELL_W / 2 + cell.offsetX, CELL_H / 2 + cell.offsetY);
+      ctx.scale(cell.scale, cell.scale);
+      ctx.drawImage(scratch, -CELL_W / 2, -CELL_H / 2);
+      ctx.restore();
+    }
+    if (guides) {
+      ctx.save();
+      for (let col = 0; col < COLS; col += 1) {
+        const x = col * CELL_W;
+        ctx.strokeStyle = "rgba(243,239,228,.22)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 0.5, 0.5, CELL_W - 1, CELL_H - 1);
+        if (state.showTiles) drawDiamond(ctx, x, 0, false);
+        if (state.showTilesUp) drawDiamond(ctx, x, 0, true);
+        if (selected && selected.file === row.file && selected.index === row.index && selected.col === col) {
+          ctx.strokeStyle = "#e2a53a";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x + 2, 2, CELL_W - 4, CELL_H - 4);
+        }
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function paintCanvas(canvas) {
+    const row = rowMap.get(canvas.dataset.key);
+    if (!row) return;
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawRow(ctx, row, 0, 0, true);
+  }
+
+  function repaintFile(file) {
+    for (const canvas of els.stage.querySelectorAll("canvas[data-file]")) {
+      if (!file || canvas.dataset.file === file) paintCanvas(canvas);
+    }
+  }
+
+  function typedNum(value, min, max, fallback, integer) {
+    const text = String(value).trim();
+    if (text === "" || text === "-" || text === "." || text === "-." || text.endsWith(".")) return fallback;
+    return clampNum(text, min, max, fallback, integer);
+  }
+
+  function colFromPointer(event, canvas) {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0) return 0;
+    const x = ((event.clientX - rect.left) / rect.width) * canvas.width;
+    return Math.max(0, Math.min(COLS - 1, Math.floor(x / CELL_W)));
+  }
+
+  function selectCell(file, index, col, opts) {
+    selected = { file, index, col };
+    syncInspector();
+    repaintFile(null);
+    if (opts?.save) scheduleSave();
+  }
+
+  function syncInspector() {
+    const on = !!selected;
+    els.selPanel.hidden = !on;
+    els.selEmpty.hidden = on;
+    if (!on) {
+      els.selLabel.textContent = "No cell";
+      return;
+    }
+    const sheet = normalizeSheet(state.sheets[selected.file]);
+    const cell = normalizeCell(cellsOf(selected.file, selected.index)[selected.col]);
+    els.selLabel.textContent = "R" + selected.index + " C" + (selected.col + 1);
+    els.sheetFile.textContent = selected.file + " · every row of this file";
+    const write = (input, value) => { if (document.activeElement !== input) input.value = String(value); };
+    write(els.sheetScale, sheet.scale);
+    write(els.sheetX, sheet.offsetX);
+    write(els.sheetY, sheet.offsetY);
+    write(els.cellX, cell.offsetX);
+    write(els.cellY, cell.offsetY);
+    write(els.cellScale, cell.scale);
+  }
+
+  function readSheetInputs() {
+    if (!selected) return;
+    const prev = normalizeSheet(state.sheets[selected.file]);
+    state.sheets[selected.file] = {
+      scale: typedNum(els.sheetScale.value, 0.1, 5, prev.scale, false),
+      offsetX: typedNum(els.sheetX.value, -500, 500, prev.offsetX, true),
+      offsetY: typedNum(els.sheetY.value, -500, 500, prev.offsetY, true),
+    };
+    repaintFile(selected.file);
+    refreshTunedMarks();
+    scheduleSave();
+  }
+
+  function readCellInputs() {
+    if (!selected) return;
+    const cells = cellsOf(selected.file, selected.index);
+    const prev = normalizeCell(cells[selected.col]);
+    cells[selected.col] = {
+      offsetX: typedNum(els.cellX.value, -400, 400, prev.offsetX, true),
+      offsetY: typedNum(els.cellY.value, -400, 400, prev.offsetY, true),
+      scale: typedNum(els.cellScale.value, 0.1, 3, prev.scale, false),
+    };
+    repaintFile(selected.file);
+    refreshTunedMarks();
+    scheduleSave();
+  }
+
+  function nudgeCell(dCol, dRow, dScale) {
+    if (!selected) return;
+    const cells = cellsOf(selected.file, selected.index);
+    const cell = normalizeCell(cells[selected.col]);
+    if (dCol) cell.offsetX = clampNum(cell.offsetX + dCol, -400, 400, cell.offsetX, true);
+    if (dRow) cell.offsetY = clampNum(cell.offsetY + dRow, -400, 400, cell.offsetY, true);
+    if (dScale) cell.scale = clampNum(cell.scale + dScale, 0.1, 3, cell.scale, false);
+    cells[selected.col] = cell;
+    syncInspector();
+    repaintFile(selected.file);
+    refreshTunedMarks();
+    scheduleSave();
+  }
+
+  function moveSelection(dir) {
+    const rows = [...els.stage.querySelectorAll("canvas[data-file]")];
+    let rowI = rows.findIndex((canvas) => canvas.dataset.file === selected.file && Number(canvas.dataset.index) === selected.index);
+    if (rowI < 0) rowI = 0;
+    let col = selected.col + dir;
+    if (col < 0) { rowI -= 1; col = COLS - 1; }
+    if (col >= COLS) { rowI += 1; col = 0; }
+    if (rowI < 0 || rowI >= rows.length) return;
+    const canvas = rows[rowI];
+    selectCell(canvas.dataset.file, Number(canvas.dataset.index), col);
+    canvas.closest(".row")?.scrollIntoView({ block: "nearest" });
+  }
+
+  function gripIcon() {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", "16");
+    svg.setAttribute("height", "16");
+    svg.setAttribute("fill", "currentColor");
+    svg.setAttribute("aria-hidden", "true");
+    for (const [x, y] of [[8, 7], [14, 7], [8, 12], [14, 12], [8, 17], [14, 17]]) {
+      const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      dot.setAttribute("cx", String(x));
+      dot.setAttribute("cy", String(y));
+      dot.setAttribute("r", "1.4");
+      svg.appendChild(dot);
+    }
+    return svg;
+  }
+
+  function paintRow(row) {
+    const article = document.createElement("article");
+    article.className = "row";
+    article.dataset.key = rowKey(row.file, row.index);
+    const payload = JSON.stringify({ kind: "row", file: row.file, index: row.index, from: state.activeGroup });
+
+    const grip = document.createElement("button");
+    grip.type = "button";
+    grip.className = "grip";
+    grip.draggable = true;
+    grip.dataset.drag = payload;
+    grip.title = "Drag onto a group";
+    grip.setAttribute("aria-label", "Drag " + row.file + " row " + row.index);
+    grip.appendChild(gripIcon());
+
+    const shot = document.createElement("div");
+    shot.className = "shot";
+    const canvas = document.createElement("canvas");
+    canvas.width = ROW_W;
+    canvas.height = ROW_H;
+    canvas.style.setProperty("--pxw", ROW_W + "px");
+    canvas.style.setProperty("--pxh", ROW_H + "px");
+    canvas.dataset.key = rowKey(row.file, row.index);
+    canvas.dataset.file = row.file;
+    canvas.dataset.index = String(row.index);
+    canvas.setAttribute("aria-label", row.file + " row " + row.index + ", four cells");
+    paintCanvas(canvas);
+    shot.appendChild(canvas);
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const file = document.createElement("div");
+    file.className = "file";
+    file.textContent = row.file;
+    const dims = document.createElement("div");
+    dims.className = "dims";
+    const srcH = Math.min(ROW_H, row.sheetH - row.index * ROW_H);
+    dims.textContent = "sheet " + row.sheetW + "×" + row.sheetH + "  ·  row " + row.index + "  ·  4×" + CELL_W + "×" + CELL_H + (srcH < ROW_H ? "  ·  source " + srcH + "px" : "");
+    meta.append(file, dims);
+
+    const select = document.createElement("select");
+    select.className = "move";
+    select.dataset.move = JSON.stringify([row.file, row.index]);
+    select.setAttribute("aria-label", "Move " + row.file + " row " + row.index);
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Move to…";
+    select.appendChild(placeholder);
+    for (const group of state.groups) {
+      if (group.name === state.activeGroup) continue;
+      const option = document.createElement("option");
+      option.value = group.name;
+      option.textContent = group.name;
+      select.appendChild(option);
+    }
+
+    const bar = document.createElement("div");
+    bar.className = "row-bar";
+    bar.append(grip, meta, select);
+    article.append(bar, shot);
+    return article;
+  }
+
+  function render(options) {
+    const open = new Set([...els.groupList.querySelectorAll("details[open]")].map((node) => node.dataset.name));
+    const scroll = options?.resetScroll ? 0 : els.stage.scrollTop;
+    els.groupList.replaceChildren();
+
+    for (const group of state.groups) {
+      const details = document.createElement("details");
+      details.className = "group" + (group.name === state.activeGroup ? " is-active" : "");
+      details.dataset.name = group.name;
+      if (open.has(group.name)) details.open = true;
+      const summary = document.createElement("summary");
+      const nameBtn = document.createElement("button");
+      nameBtn.type = "button";
+      nameBtn.className = "gname";
+      nameBtn.dataset.show = group.name;
+      nameBtn.draggable = true;
+      nameBtn.dataset.drag = JSON.stringify({ kind: "group", name: group.name });
+      nameBtn.title = "Show this group, or drag it onto the stage";
+      nameBtn.textContent = group.name;
+      const count = document.createElement("span");
+      count.className = "count";
+      count.textContent = String(group.rows.length);
+      summary.append(nameBtn, count);
+      const body = document.createElement("div");
+      body.className = "group-body";
+      if (group.name !== NOT_USED) {
+        const rename = document.createElement("input");
+        rename.type = "text";
+        rename.className = "rename";
+        rename.value = group.name;
+        rename.dataset.rename = group.name;
+        rename.setAttribute("aria-label", "Rename " + group.name);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "btn danger";
+        remove.dataset.delete = group.name;
+        remove.textContent = "Delete group";
+        body.append(rename, remove);
+      }
+      if (!group.rows.length) {
+        const empty = document.createElement("div");
+        empty.className = "hint";
+        empty.textContent = "Drop rows here.";
+        body.appendChild(empty);
+      } else {
+        for (const ref of group.rows) {
+          const row = rowMap.get(rowKey(ref.file, ref.index));
+          const line = document.createElement("div");
+          line.className = "mini-row";
+          line.dataset.file = ref.file;
+          line.dataset.index = String(ref.index);
+          const label = document.createElement("b");
+          label.textContent = ref.file + " · row " + ref.index;
+          const size = document.createElement("span");
+          size.className = "size";
+          const sheet = state.sheets[ref.file];
+          const tuned = (ref.cells || []).some(cellTuned) || (sheet && (sheet.scale !== 1 || sheet.offsetX || sheet.offsetY));
+          size.textContent = row ? row.sheetW + "×" + row.sheetH : "";
+          if (tuned) {
+            const mark = document.createElement("span");
+            mark.className = "tuned";
+            mark.textContent = " tuned";
+            size.appendChild(mark);
+          }
+          line.append(label, size);
+          body.appendChild(line);
+        }
+      }
+      details.append(summary, body);
+      els.groupList.appendChild(details);
+    }
+
+    const active = state.groups.find((group) => group.name === state.activeGroup) || state.groups[0];
+    els.stageTitle.textContent = active.name;
+    els.stage.replaceChildren();
+    if (!rowMap.size && !dirHandle && !filesByRel) {
+      const empty = document.createElement("p");
+      empty.className = "empty";
+      const strong = document.createElement("strong");
+      strong.textContent = "No sheet loaded. ";
+      empty.append(strong, "Open a folder of PNGs. Each sheet is cut into 224px rows, and each row into four 192px cells. Click a cell to scale or shift the sheet, then nudge that cell. The iso tile and the raised tile are guides only. _NOT_USED_ is not exported.");
+      els.stage.appendChild(empty);
+    } else if (!active.rows.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty";
+      empty.textContent = active.name === NOT_USED ? "No rows in _NOT_USED_." : "This group is empty. Drop rows on it in the list.";
+      els.stage.appendChild(empty);
+    } else {
+      for (const ref of active.rows) {
+        const row = rowMap.get(rowKey(ref.file, ref.index));
+        if (row) els.stage.appendChild(paintRow(row));
+      }
+    }
+    els.stage.scrollTop = scroll;
+    if (selected && !rowMap.has(rowKey(selected.file, selected.index))) selected = null;
+    syncInspector();
+    setModeHint();
+  }
+
+  function refreshTunedMarks() {
+    for (const line of els.groupList.querySelectorAll(".mini-row[data-file]")) {
+      const file = line.dataset.file;
+      const index = Number(line.dataset.index);
+      const sheet = state.sheets[file];
+      const on = cellsOf(file, index).some(cellTuned) || !!(sheet && (sheet.scale !== 1 || sheet.offsetX || sheet.offsetY));
+      const size = line.querySelector(".size");
+      if (!size) continue;
+      let mark = size.querySelector(".tuned");
+      if (on && !mark) {
+        mark = document.createElement("span");
+        mark.className = "tuned";
+        mark.textContent = " tuned";
+        size.appendChild(mark);
+      } else if (!on && mark) mark.remove();
+    }
+  }
+
+  function readDrag(event) {
+    if (dragPayload) return dragPayload;
+    try { return JSON.parse(event.dataTransfer.getData("text/plain") || ""); }
+    catch { return null; }
+  }
+
+  async function onOpenFolder() {
+    if (!window.showDirectoryPicker) {
+      setStatus("This browser cannot write into a folder. Use Read folder, then download the config and the export.", "error");
+      return;
+    }
+    try {
+      if (pendingHandle) {
+        const permission = await pendingHandle.requestPermission({ mode: "readwrite" });
+        if (permission === "granted") {
+          dirHandle = pendingHandle;
+          pendingHandle = null;
+          filesByRel = null;
+          await bootFromDir();
+          return;
+        }
+      }
+      dirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+      pendingHandle = null;
+      filesByRel = null;
+      await idbSet("dir", dirHandle);
+      await bootFromDir();
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+      setStatus("Could not open the folder (" + (error?.message || error) + "). Use Read folder instead.", "error");
+    }
+  }
+
+  async function onFilesPicked(fileList) {
+    if (!fileList || !fileList.length) return;
+    dirHandle = null;
+    pendingHandle = null;
+    filesByRel = new Map();
+    let rootName = "";
+    for (const file of fileList) {
+      const full = file.webkitRelativePath || file.name;
+      const parts = full.split("/");
+      if (parts.length > 1) {
+        rootName = parts[0];
+        filesByRel.set(parts.slice(1).join("/"), file);
+      } else filesByRel.set(file.name, file);
+    }
+    els.folderName.textContent = rootName || "selected files";
+    const conf = filesByRel.get(CONF);
+    if (conf) {
+      try { applyConfig(JSON.parse(await conf.text())); }
+      catch (error) {
+        setStatus("Could not parse " + CONF + ": " + (error?.message || error), "error");
+        readForm();
+      }
+    } else readForm();
+    await scanFromFiles();
+    render({ resetScroll: true });
+  }
+
+  async function onPathChange() {
+    readForm();
+    try {
+      if (dirHandle) await scanFromDir();
+      else if (filesByRel) await scanFromFiles();
+    } catch (error) {
+      setStatus("Cannot read input path: " + (error?.message || error), "error");
+    }
+    render({ resetScroll: true });
+    scheduleSave();
+  }
+
+  function idb() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open("row-composer", 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("kv");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  async function idbSet(key, value) {
+    const db = await idb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("kv", "readwrite");
+      tx.objectStore("kv").put(value, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  }
+
+  async function idbGet(key) {
+    const db = await idb();
+    const value = await new Promise((resolve, reject) => {
+      const request = db.transaction("kv", "readonly").objectStore("kv").get(key);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    return value;
+  }
+
+  async function restoreHandle() {
+    try {
+      const handle = await idbGet("dir");
+      if (!handle || typeof handle.queryPermission !== "function") return;
+      const permission = await handle.queryPermission({ mode: "readwrite" });
+      if (permission === "granted") {
+        dirHandle = handle;
+        await bootFromDir();
+      } else if (permission === "prompt") {
+        pendingHandle = handle;
+        els.folderName.textContent = handle.name || "previous folder";
+        setStatus("Click Open folder to reconnect " + (handle.name || "the previous folder") + ".");
+      }
+    } catch { /* private mode or a stale handle */ }
+  }
+
+  function bind() {
+    document.getElementById("btnOpenFolder").addEventListener("click", onOpenFolder, listen);
+    document.getElementById("btnReadFolder").addEventListener("click", () => els.folderInput.click(), listen);
+    document.getElementById("btnSave").addEventListener("click", () => writeConfig(true), listen);
+    document.getElementById("btnExport").addEventListener("click", exportGroups, listen);
+    els.folderInput.addEventListener("change", () => onFilesPicked(els.folderInput.files), listen);
+    document.getElementById("addForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      addGroup(els.newGroup.value);
+    }, listen);
+    els.inputPath.addEventListener("change", onPathChange, listen);
+    els.outputPath.addEventListener("change", () => { readForm(); scheduleSave(); }, listen);
+    els.imageScale.addEventListener("input", () => {
+      const scale = Number(els.imageScale.value);
+      if (!Number.isFinite(scale) || scale <= 0) return;
+      state.imageScale = Math.min(8, Math.max(0.05, scale));
+      applyScale();
+      scheduleSave();
+    }, listen);
+    for (const input of [els.sheetScale, els.sheetX, els.sheetY]) {
+      input.addEventListener("input", readSheetInputs, listen);
+    }
+    for (const input of [els.cellX, els.cellY, els.cellScale]) {
+      input.addEventListener("input", readCellInputs, listen);
+    }
+    for (const input of [els.sheetScale, els.sheetX, els.sheetY, els.cellX, els.cellY, els.cellScale]) {
+      input.addEventListener("blur", () => syncInspector(), listen);
+    }
+    document.getElementById("btnResetSheet").addEventListener("click", () => {
+      if (!selected) return;
+      state.sheets[selected.file] = normalizeSheet(null);
+      syncInspector();
+      repaintFile(selected.file);
+      refreshTunedMarks();
+      scheduleSave();
+    }, listen);
+    document.getElementById("btnResetCell").addEventListener("click", () => {
+      if (!selected) return;
+      cellsOf(selected.file, selected.index)[selected.col] = normalizeCell(null);
+      syncInspector();
+      repaintFile(selected.file);
+      refreshTunedMarks();
+      scheduleSave();
+    }, listen);
+    els.showTiles.addEventListener("change", () => {
+      state.showTiles = els.showTiles.checked;
+      repaintFile(null);
+      scheduleSave();
+    }, listen);
+    els.showTilesUp.addEventListener("change", () => {
+      state.showTilesUp = els.showTilesUp.checked;
+      repaintFile(null);
+      scheduleSave();
+    }, listen);
+    els.tilesUpDistance.addEventListener("input", () => {
+      const next = Number(els.tilesUpDistance.value);
+      if (!Number.isFinite(next)) return;
+      state.tilesUpDistance = clampNum(next, 0, 300, state.tilesUpDistance, true);
+      repaintFile(null);
+      scheduleSave();
+    }, listen);
+
+    els.stage.addEventListener("pointerdown", (event) => {
+      const canvas = event.target.closest?.("canvas[data-file]");
+      if (!canvas || event.button !== 0) return;
+      if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+      const file = canvas.dataset.file;
+      const index = Number(canvas.dataset.index);
+      const col = colFromPointer(event, canvas);
+      const cell = normalizeCell(cellsOf(file, index)[col]);
+      selected = { file, index, col };
+      cellDrag = {
+        file, index, col, canvas,
+        startX: event.clientX, startY: event.clientY,
+        originX: cell.offsetX, originY: cell.offsetY, moved: false,
+      };
+      canvas.setPointerCapture?.(event.pointerId);
+      syncInspector();
+      repaintFile(null);
+      event.preventDefault();
+    }, listen);
+    els.stage.addEventListener("pointermove", (event) => {
+      if (!cellDrag) return;
+      const rect = cellDrag.canvas.getBoundingClientRect();
+      const unit = rect.width > 0 ? cellDrag.canvas.width / rect.width : 1;
+      const dx = Math.round((event.clientX - cellDrag.startX) * unit);
+      const dy = Math.round((event.clientY - cellDrag.startY) * unit);
+      if (!dx && !dy) return;
+      cellDrag.moved = true;
+      const cells = cellsOf(cellDrag.file, cellDrag.index);
+      const scale = cells[cellDrag.col]?.scale;
+      cells[cellDrag.col] = normalizeCell({ offset_x: cellDrag.originX + dx, offset_y: cellDrag.originY + dy, scale });
+      syncInspector();
+      paintCanvas(cellDrag.canvas);
+    }, listen);
+    const endCellDrag = () => {
+      if (!cellDrag) return;
+      const moved = cellDrag.moved;
+      cellDrag = null;
+      if (moved) {
+        refreshTunedMarks();
+        scheduleSave();
+      }
+    };
+    els.stage.addEventListener("pointerup", endCellDrag, listen);
+    els.stage.addEventListener("pointercancel", endCellDrag, listen);
+
+    document.addEventListener("dragstart", (event) => {
+      const source = event.target?.closest?.("[data-drag]");
+      if (!source) return;
+      dragPayload = JSON.parse(source.dataset.drag);
+      event.dataTransfer.setData("text/plain", source.dataset.drag);
+      event.dataTransfer.effectAllowed = "move";
+      source.classList.add("is-dragging");
+    }, listen);
+    document.addEventListener("dragend", () => {
+      dragPayload = null;
+      document.querySelectorAll(".is-dragging, .is-drop, .is-insert").forEach((node) => node.classList.remove("is-dragging", "is-drop", "is-insert"));
+    }, listen);
+    document.addEventListener("dragover", (event) => event.preventDefault(), listen);
+    document.addEventListener("drop", (event) => {
+      if (!event.target?.closest?.("#groupList, #main")) event.preventDefault();
+    }, listen);
+
+    els.groupList.addEventListener("dragover", (event) => {
+      const group = event.target.closest(".group");
+      if (!group || !dragPayload) return;
+      event.preventDefault();
+      els.groupList.querySelectorAll(".is-drop").forEach((node) => node.classList.remove("is-drop"));
+      group.classList.add("is-drop");
+    }, listen);
+    els.groupList.addEventListener("drop", (event) => {
+      const group = event.target.closest(".group");
+      const payload = readDrag(event);
+      if (!group || !payload) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (payload.kind === "row" && payload.from !== group.dataset.name) moveRow(payload.file, payload.index, group.dataset.name);
+      else if (payload.kind === "group") reorderGroup(payload.name, group.dataset.name, event.clientY, group);
+    }, listen);
+    els.groupList.addEventListener("click", (event) => {
+      const show = event.target.closest("[data-show]");
+      if (show) {
+        event.preventDefault();
+        showGroup(show.dataset.show);
+        return;
+      }
+      const remove = event.target.closest("[data-delete]");
+      if (remove && confirm('Delete group "' + remove.dataset.delete + '"? Its rows return to _NOT_USED_.')) deleteGroup(remove.dataset.delete);
+    }, listen);
+    els.groupList.addEventListener("change", (event) => {
+      const input = event.target.closest("[data-rename]");
+      if (!input) return;
+      if (!renameGroup(input.dataset.rename, input.value)) input.value = input.dataset.rename;
+      else render();
+    }, listen);
+
+    els.main.addEventListener("dragover", (event) => {
+      if (!dragPayload) return;
+      event.preventDefault();
+      els.main.classList.add("is-drop");
+      els.stage.querySelectorAll(".is-insert").forEach((node) => node.classList.remove("is-insert"));
+      if (dragPayload.kind !== "row") return;
+      const key = rowKey(dragPayload.file, dragPayload.index);
+      for (const row of [...els.stage.querySelectorAll(".row")].filter((node) => node.dataset.key !== key)) {
+        const rect = row.getBoundingClientRect();
+        if (event.clientY < rect.top + rect.height / 2) { row.classList.add("is-insert"); break; }
+      }
+    }, listen);
+    els.main.addEventListener("dragleave", (event) => {
+      if (!els.main.contains(event.relatedTarget)) els.main.classList.remove("is-drop");
+    }, listen);
+    els.main.addEventListener("drop", (event) => {
+      const payload = readDrag(event);
+      if (!payload) return;
+      event.preventDefault();
+      els.main.classList.remove("is-drop");
+      if (payload.kind === "group") showGroup(payload.name);
+      else if (payload.kind === "row") moveRow(payload.file, payload.index, state.activeGroup, indexFromPointer(event.clientY, rowKey(payload.file, payload.index)));
+    }, listen);
+    els.stage.addEventListener("change", (event) => {
+      const select = event.target.closest("[data-move]");
+      if (!select || !select.value) return;
+      const [file, index] = JSON.parse(select.dataset.move);
+      moveRow(file, Number(index), select.value);
+    }, listen);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && event.target?.dataset?.rename) event.target.blur();
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (!selected) return;
+      if (event.shiftKey && event.key === "ArrowLeft") {
+        moveSelection(-1);
+        event.preventDefault();
+      } else if (event.shiftKey && event.key === "ArrowRight") {
+        moveSelection(1);
+        event.preventDefault();
+      } else if (event.shiftKey && event.key === "ArrowUp") {
+        nudgeCell(0, 0, 0.01);
+        event.preventDefault();
+      } else if (event.shiftKey && event.key === "ArrowDown") {
+        nudgeCell(0, 0, -0.01);
+        event.preventDefault();
+      } else if (event.key === "ArrowLeft") {
+        nudgeCell(-1, 0, 0);
+        event.preventDefault();
+      } else if (event.key === "ArrowRight") {
+        nudgeCell(1, 0, 0);
+        event.preventDefault();
+      } else if (event.key === "ArrowUp") {
+        nudgeCell(0, -1, 0);
+        event.preventDefault();
+      } else if (event.key === "ArrowDown") {
+        nudgeCell(0, 1, 0);
+        event.preventDefault();
+      }
+    }, listen);
+  }
+
+  bind();
+  syncForm();
+  render();
+  restoreHandle();
+
+  window.__rowComposer = {
+    serialize,
+    stats() {
+      return {
+        rows: rowMap.size,
+        active: state.activeGroup,
+        scale: state.imageScale,
+        groups: state.groups.map((group) => ({ name: group.name, rows: group.rows.map((row) => row.file + "#" + row.index) })),
+      };
+    },
+    async exportSize(name) {
+      const job = groupsToExport().find((item) => item.name === name);
+      if (!job) return null;
+      const bitmap = await createImageBitmap(await renderGroupBlob(job.rows));
+      const size = { w: bitmap.width, h: bitmap.height };
+      const pixel = document.createElement("canvas");
+      pixel.width = 1; pixel.height = 1;
+      const ctx = pixel.getContext("2d");
+      ctx.drawImage(bitmap, 0, 0, 1, 1, 0, 0, 1, 1);
+      const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+      bitmap.close();
+      return { ...size, r, g, b, a };
+    },
+    async sampleExport(name, x, y) {
+      const job = groupsToExport().find((item) => item.name === name);
+      if (!job) return null;
+      const bitmap = await createImageBitmap(await renderGroupBlob(job.rows));
+      const size = { w: bitmap.width, h: bitmap.height };
+      const pixel = document.createElement("canvas");
+      pixel.width = 1; pixel.height = 1;
+      const ctx = pixel.getContext("2d");
+      ctx.drawImage(bitmap, x, y, 1, 1, 0, 0, 1, 1);
+      const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+      bitmap.close();
+      return { ...size, r, g, b, a };
+    },
+    sampleStage(file, index, x, y) {
+      const canvas = [...els.stage.querySelectorAll("canvas")].find((node) => node.dataset.file === file && Number(node.dataset.index) === index);
+      if (!canvas) return null;
+      const [r, g, b, a] = canvas.getContext("2d").getImageData(x, y, 1, 1).data;
+      return { r, g, b, a, w: canvas.width, h: canvas.height };
+    },
+    async loadDataURL(name, dataUrl) {
+      const blob = await (await fetch(dataUrl)).blob();
+      const file = new File([blob], name, { type: "image/png" });
+      dirHandle = null;
+      pendingHandle = null;
+      filesByRel = new Map([[name, file]]);
+      els.folderName.textContent = name;
+      await scanEntries([{ name, file }]);
+      render({ resetScroll: true });
+      const sheet = sheetMap.get(name);
+      return { rows: rowMap.size, w: sheet?.width || 0, h: sheet?.height || 0 };
+    },
+    roundTrip() {
+      const text = JSON.stringify(serialize());
+      state.sheets = {};
+      for (const group of state.groups) {
+        for (const row of group.rows) row.cells = blankCells();
+      }
+      applyConfig(JSON.parse(text));
+      render();
+      return serialize();
+    },
+  };
+})();
+  </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "dir": "items-single",
+  "sheets": {
+    "gemini-arme.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "gemini-box.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "gemini-drone.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "gemini-G2.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "gemini-G3.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "gemini-G4.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "gemini-G5.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "gemini-G6.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "gemini-items-other.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "gemini-items.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "gemini-organic.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "grok-clean-1.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    }
+  }
+}

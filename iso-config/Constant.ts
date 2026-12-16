@@ -1,0 +1,101 @@
+/**
+ * App constants shared by the game (IsoGame), the tools (apps) and
+ * the server. Browser-safe: no Deno API here, the game worker imports it.
+ *
+ * Paths are relative to the repository root (= the web root of webServer.ts).
+ */
+
+// ---------- server ----------
+
+export const SERVER_PORT = 8081;
+
+// ---------- folders ----------
+
+/** Configuration root. */
+export const CONF_DIR = "iso-config";
+/** Asset sheet configs: one JSON file per asset group (one PNG sheet). */
+export const ASSET_CONF_DIR = `${CONF_DIR}/asset-manager`;
+/** Building generator configs. */
+export const BUILDING_CONF_DIR = `${CONF_DIR}/generator-building`;
+/** Row Composer configs. */
+export const COMPOSER_CONF_DIR = `${CONF_DIR}/asset-composer`;
+/** Sheet Editor configs: one <dir>.json per folder of ASSET_GEN_DIRECTORY_PATH. */
+export const SHEET_EDITOR_CONF_DIR = `${CONF_DIR}/asset-sheet-editor`;
+/** Version written in every iso-config/asset-sheet-editor/*.json file. */
+export const SHEET_EDITOR_CONF_VERSION = 1;
+/**
+ * City generator configs (City Config Editor): one JSON per city style, the
+ * CityPathParam of iso-engine/map/generator/city/pathConfig.ts plus a version.
+ */
+export const CITY_CONF_DIR = `${CONF_DIR}/generator-city`;
+/** Version written in every iso-config/generator-city/*.json file. */
+export const CITY_CONF_VERSION = 1;
+
+/**
+ * Map generator configs (Map Generator app): one folder per map style, with
+ * one JSON file per step of the terrain (world, noise, relief, biomes, items).
+ * default/ holds the game's values (iso-engine/map/factory).
+ */
+export const MAP_CONF_DIR = `${CONF_DIR}/generator-map`;
+/** Version written in every iso-config/generator-map/<name>/*.json file. */
+export const MAP_CONF_VERSION = 1;
+
+/**
+ * Animation variants (Animation Variants app, generator-annimation): one JSON
+ * per character variant: how to find each body part in the reference sheets
+ * (colours, place in the body), and how to change it (colour, size, style).
+ */
+export const ANIM_CONF_DIR = `${CONF_DIR}/generator-annimation`;
+/** Version written in every iso-config/generator-annimation/*.json file. */
+export const ANIM_CONF_VERSION = 1;
+/** Reference animation sheets (anim layout: 8 direction rows of 4 frames) the variants are made from. */
+export const ANIM_REF_DIR = "apps/generator-annimation/image-reference";
+/** Folder of ASSET_GEN_DIRECTORY_PATH a variant exports to, unless it names another. */
+export const ANIM_EXPORT_DIR = "perso-variants";
+
+/** Asset PNG sheets. A config's `src` is relative to this folder. */
+export const ASSET_DIRECTORY_PATH = "img/asset-opti";
+/**
+ * Source sheets of the Row Composer. Each folder <dir> of it has a config
+ * iso-config/asset-composer/<dir>.json that cuts its rows into groups and exports one
+ * PNG per group into ASSET_DIRECTORY_PATH/<dir>/.
+ */
+export const ASSET_GEN_DIRECTORY_PATH = "img/asset-gen";
+/**
+ * The Sheet Editor writes <name>_fixed.png next to each <name>.png of
+ * ASSET_GEN_DIRECTORY_PATH it modifies. The Row Composer then reads the fixed
+ * file in place of the original, under the original name.
+ */
+export const ASSET_FIXED_SUFFIX = "_fixed";
+
+// ---------- asset configs ----------
+
+/** Version written in every iso-config/asset-manager/*.json file. */
+export const ASSET_CONF_VERSION = 1;
+/** GET: every asset group config, merged (used by the game's asset loader). */
+export const ASSET_CONFIG_URL = "/api/asset-config";
+/** A config file name (and asset group name): letters, digits, _ and -. */
+export const ASSET_CONF_NAME = /^[A-Za-z0-9_-]{1,64}$/;
+
+// ---------- asset sheet geometry ----------
+
+/** One cell of a sheet: one view of an asset. */
+export const ASSET_CELL_W = 192;
+export const ASSET_CELL_H = 224;
+
+/**
+ * Directions of the cells, by sheet layout (`imgType`):
+ *  - default: one row per asset, columns NE NW SW SE, then N W S E when
+ *    the image has `"8axes": true`;
+ *  - perso: two rows per asset (first row, then the next one);
+ *  - anim: eight rows per asset, one per direction (ASSET_DIRS_ANIM), each
+ *    of ASSET_ANIM_FRAMES columns: the frames of its animation.
+ */
+export const ASSET_DIRS_4 = ["NE", "NW", "SW", "SE"] as const;
+export const ASSET_DIRS_8_EXTRA = ["N", "W", "S", "E"] as const;
+export const ASSET_DIRS_PERSO = [
+  ["N", "S", "E", "W"],
+  ["NW", "SW", "SE", "NE"],
+] as const;
+export const ASSET_DIRS_ANIM = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] as const;
+export const ASSET_ANIM_FRAMES = 4;

@@ -1,0 +1,516 @@
+/**
+ * The game's terrain generator, driven by a MapConf. Same formulas, same
+ * order and same float operations as iso-engine/map/factory:
+ *
+ *   noise    FactoryTileRawGenerator: rLvl rLvl2 rPeak rErosion rFlore rBuildTile, fHydro fTemp fLvl fDensity
+ *   relief   FactoryTileGenerator.genTilePeak, genLvl, genLvlScale (its bands as one curve of points per type)
+ *   biomes   FactoryTileGenerator.genRawBiome, genColor
+ *   items    FactoryTileGenerator.genItems (conditions of FactoryBiomes)
+ *   smooth   ChunkGen: each chunk with its border, 8-neighbour average in place
+ *
+ * With the default config the result is the game's tiles (tests/map_test.ts).
+ * Pure: runs in the web worker, the server and the tests.
+ */
+import { SimplexNoise } from "../../../../iso-engine/map/factory/scripts/simplex-noise.ts";
+import { hslToRgb, rgbToHsl } from "../../../../iso-engine/etc/utils/color.ts";
+import {
+  type CurvePoint,
+  type FieldKey,
+  type MapConf,
+  type MapRegion,
+  type MapRegionRequest,
+  type NoiseKey,
+  type NoiseLayer,
+  sortedPoints,
+  type SpecialBiome,
+} from "./types.ts";
+
+type ColorFn = (lvl: number, flore: number) => [number, number, number];
+
+/** A config ready to generate: simplex, compiled colours, scales and item rules. */
+export interface CompiledMap {
+  conf: MapConf;
+  simplex: SimplexNoise;
+  /** Biome index by id. */
+  biomeIndex: Map<string, number>;
+  colors: ColorFn[];
+  /** Per biome: the curve of its relief type. */
+  scales: ReliefCurve[];
+  /** temp * 8 + hydro -> biome index. */
+  matrix: Uint8Array;
+  special: Record<SpecialBiome, number>;
+  /** Per biome: item indexes, last added first (FactoryBiomes unshifts). */
+  itemsByBiome: number[][];
+}
+
+/**
+ * A relief curve ready to evaluate: for each level byte 0..255, its pinned
+ * level (NaN = none) and the line it is read on (through two points).
+ */
+export interface ReliefCurve {
+  pin: Float64Array;
+  x0: Float64Array;
+  y0: Float64Array;
+  x1: Float64Array;
+  y1: Float64Array;
+}
+
+/**
+ * The line of a byte: from the last point at or before it to the next point
+ * (the first two points before the curve, the last two after it). Points at
+ * one byte make a step: the left side ends on the first, the right side
+ * starts from the last. This is genLvlScale's band choice.
+ */
+export function compileCurve(points: readonly CurvePoint[]): ReliefCurve {
+  const pts = sortedPoints(points);
+  const c: ReliefCurve = {
+    pin: new Float64Array(256).fill(NaN),
+    x0: new Float64Array(256),
+    y0: new Float64Array(256),
+    x1: new Float64Array(256),
+    y1: new Float64Array(256),
+  };
+  for (let b = 0; b < 256; b++) {
+    let i = -1;
+    for (let k = 0; k < pts.length; k++) if (pts[k].byte <= b) i = k;
+    // Before the first point: the first line. After the last: the last line.
+    let lo = Math.max(i, 0), hi = lo + 1;
+    if (hi >= pts.length) {
+      hi = pts.length - 1;
+      lo = hi - 1;
+      while (lo > 0 && pts[lo].byte === pts[hi].byte) lo--;
+    } else {
+      while (hi < pts.length - 1 && pts[hi].byte === pts[lo].byte) hi++;
+    }
+    const p0 = pts[Math.max(lo, 0)] ?? { byte: 0, lvl: 0 }, p1 = pts[hi] ?? p0;
+    c.x0[b] = p0.byte, c.y0[b] = p0.lvl, c.x1[b] = p1.byte, c.y1[b] = p1.lvl;
+    for (const p of pts) if (p.pin && p.byte === b) c.pin[b] = p.lvl;
+  }
+  return c;
+}
+
+/** The level of a tile: its byte picks the line (or the pin), its raw level (rLvl × 255) is read on it. */
+export function curveLevel(c: ReliefCurve, byte: number, raw: number): number {
+  const b = byte < 0 ? 0 : byte > 255 ? 255 : byte | 0;
+  const pin = c.pin[b];
+  if (pin === pin) return pin;
+  const x0 = c.x0[b], x1 = c.x1[b], y0 = c.y0[b];
+  if (x1 === x0) return y0;
+  // scaleLinear of factoryTileGenerator.ts, same operations.
+  return y0 + (c.y1[b] - y0) * ((raw - x0) / (x1 - x0));
+}
+
+export function compileMap(conf: MapConf): CompiledMap {
+  const biomes = conf.biomes.biomes;
+  const biomeIndex = new Map(biomes.map((b, i) => [b.id, i]));
+  const colors = biomes.map((b) =>
+    new Function("lvl", "flore", `return [(${b.rgb[0]}) & 0xFF, (${b.rgb[1]}) & 0xFF, (${b.rgb[2]}) & 0xFF];`) as ColorFn
+  );
+  const typeNames = Object.keys(conf.relief.types);
+  const curves = new Map(typeNames.map((t) => [t, compileCurve(conf.relief.types[t])]));
+  const scales = biomes.map((b) => curves.get(b.lvlType) ?? curves.get(typeNames[0])!);
+  const idx = (id: string) => biomeIndex.get(id) ?? 0;
+  const matrix = new Uint8Array(64);
+  for (let t = 0; t < 8; t++) for (let h = 0; h < 8; h++) matrix[t * 8 + h] = idx(conf.biomes.matrix[t][h]);
+  const special = Object.fromEntries(
+    Object.entries(conf.biomes.special).map(([k, id]) => [k, idx(id)]),
+  ) as Record<SpecialBiome, number>;
+  const itemsByBiome: number[][] = biomes.map(() => []);
+  conf.items.items.forEach((it, i) => {
+    for (const id of it.b) {
+      const bi = biomeIndex.get(id);
+      if (bi !== undefined) itemsByBiome[bi].unshift(i);
+    }
+  });
+  return { conf, simplex: new SimplexNoise(conf.world.seed), biomeIndex, colors, scales, matrix, special, itemsByBiome };
+}
+
+// ---------- noise ----------
+
+/** One noise layer at world (x, y): FactoryTileRawGenerator._factalNoise + the big noise + the fold. */
+export function noiseAt(cm: CompiledMap, layer: NoiseLayer, x: number, y: number): number {
+  const w = cm.conf.world;
+  if (w.zoom !== 1 || w.grain > 0) {
+    // FactoryGenerator._zoom_and_grain
+    x = w.zoom * x;
+    y = w.zoom * y;
+    const g = w.grain;
+    if (g > 0) {
+      x -= x > 0 ? (x % g - g / 2) : (x % g + g / 2);
+      y -= y > 0 ? (y % g - g / 2) : (y % g + g / 2);
+    }
+  }
+  const F = w.frequencyScale;
+  const f0 = w.noiseBase;
+  const simplex = cm.simplex;
+  const noise = (nx: number, ny: number) => (simplex.noise2D(f0 * nx, f0 * ny) + 1) / 2;
+
+  // No octave: a flat layer, 0.5 (byte 128), before the big noise and the fold.
+  let lvl = 0.5;
+  if (layer.octaves.length) {
+    const sum = layer.octaves.reduce((acc, v) => acc + v.a, 0);
+    lvl = 0;
+    for (const o of layer.octaves) {
+      const f = F * o.f;
+      lvl += noise(f * x + o.t, f * y + o.t) * o.a;
+    }
+    lvl /= sum;
+  }
+  if (layer.big) {
+    const fBig = F * 1 / layer.big.period;
+    const t = layer.big.t;
+    lvl = lvl + (noise(fBig * x + t, fBig * y + t) * 2 - 1) * layer.big.a;
+  }
+  if (layer.fold === "abs") {
+    lvl = (lvl - .5) * 2;
+    lvl = lvl > 0 ? lvl : -lvl;
+  } else if (layer.fold === "up") {
+    if (lvl < 0.5) lvl = 1 - lvl;
+  }
+  return lvl;
+}
+
+/** Samples (i, j) at world (x0 + i * step, y0 + j * step), index j * w + i. */
+interface Grid {
+  x0: number;
+  y0: number;
+  w: number;
+  h: number;
+  step: number;
+}
+
+type RawKey = "rLvl" | "rLvl2" | "rPeak" | "rErosion" | "rTemp" | "rHydro" | "rFlore" | "rDensity" | "rBuildTile";
+
+const RAW_OF: [RawKey, NoiseKey][] = [
+  ["rLvl", "lvl"],
+  ["rLvl2", "lvl2"],
+  ["rPeak", "peak"],
+  ["rErosion", "erosion"],
+  ["rTemp", "temperature"],
+  ["rHydro", "hydro"],
+  ["rFlore", "flore"],
+  ["rDensity", "density"],
+  ["rBuildTile", "buildTile"],
+];
+
+/** The noise step on a grid (float64, like the game's numbers). */
+export interface NoiseGrid extends Grid {
+  raw: Record<RawKey, Float64Array>;
+  fLvl: Float64Array;
+  fTemp: Float64Array;
+  fHydro: Float64Array;
+  fDensity: Float64Array;
+}
+
+export function noiseGrid(cm: CompiledMap, g: Grid): NoiseGrid {
+  const n = g.w * g.h;
+  const raw = Object.fromEntries(RAW_OF.map(([k]) => [k, new Float64Array(n)])) as NoiseGrid["raw"];
+  const fLvl = new Float64Array(n), fTemp = new Float64Array(n), fHydro = new Float64Array(n), fDensity = new Float64Array(n);
+  const layers = cm.conf.noise.layers;
+  for (let j = 0; j < g.h; j++) {
+    const y = g.y0 + j * g.step;
+    for (let i = 0; i < g.w; i++) {
+      const x = g.x0 + i * g.step;
+      const k = j * g.w + i;
+      for (const [field, key] of RAW_OF) raw[field][k] = noiseAt(cm, layers[key], x, y);
+      // getFunc*: byte of the raw value (the game computes the raw value again: same number).
+      fHydro[k] = raw.rHydro[k] * 256 & 0xFF;
+      fTemp[k] = raw.rTemp[k] * 256 & 0xFF;
+      fLvl[k] = raw.rLvl[k] * 256 & 0xFF;
+      fDensity[k] = raw.rDensity[k] * 255 & 0xFF;
+    }
+  }
+  return { ...g, raw, fLvl, fTemp, fHydro, fDensity };
+}
+
+// ---------- tiles ----------
+
+export interface TilesGrid {
+  peakLocal: Float64Array;
+  peakValue: Float64Array;
+  /** Index in PEAK_TYPES. */
+  peakType: Uint8Array;
+  climate: Uint8Array;
+  biome: Uint8Array;
+  genLvl: Float64Array;
+  genLvlWater: Float64Array;
+  genLvl2: Float64Array;
+  biomeRgb: Uint8Array;
+  rgb: Uint8Array;
+  item: Int16Array;
+}
+
+export function tilesGrid(cm: CompiledMap, ng: NoiseGrid): TilesGrid {
+  const n = ng.w * ng.h;
+  const { world, relief, biomes } = cm.conf;
+  const pk = relief.peak, cv = relief.curve;
+  const waterLvl = world.waterLvl, mountLvl = world.mountLvl;
+  const out: TilesGrid = {
+    peakLocal: new Float64Array(n),
+    peakValue: new Float64Array(n),
+    peakType: new Uint8Array(n),
+    climate: new Uint8Array(n),
+    biome: new Uint8Array(n),
+    genLvl: new Float64Array(n),
+    genLvlWater: new Float64Array(n),
+    genLvl2: new Float64Array(n),
+    biomeRgb: new Uint8Array(n * 3),
+    rgb: new Uint8Array(n * 3),
+    item: new Int16Array(n).fill(-1),
+  };
+  const items = cm.conf.items.items;
+  const c = new Uint8Array(4);
+
+  for (let k = 0; k < n; k++) {
+    const rLvl = ng.raw.rLvl[k], rLvl2 = ng.raw.rLvl2[k];
+    const fLvl = ng.fLvl[k];
+
+    // genTilePeak
+    const eroLvl = ng.raw.rErosion[k];
+    const peakLvl = ng.raw.rPeak[k];
+    const peakLocal: number = (1 - eroLvl) * peakLvl;
+    let peakType = 0, peakValue = 0;
+    if (peakLocal < pk.riverPeak && eroLvl > pk.riverErosion) {
+      const factor = 1 - peakLocal * (1 / pk.riverPeak);
+      peakType = 1;
+      peakValue = -(pk.riverDepth * factor + pk.riverBase);
+    } else if (peakLocal < pk.talusPeak && eroLvl < pk.talusErosion) {
+      const factor = 1 - peakLocal * (1 / pk.talusPeak);
+      peakType = 2;
+      peakValue = pk.talusHeight * factor;
+    } else if (peakLocal > pk.hillPeak) {
+      let factor = (peakLocal - pk.hillPeak) * (1 / (1 - pk.hillPeak));
+      factor = 1 - Math.pow(1 - factor, pk.hillPow);
+      peakType = 3;
+      peakValue = pk.hillHeight * factor + pk.hillBase;
+    }
+    out.peakLocal[k] = peakLocal;
+    out.peakType[k] = peakType;
+    out.peakValue[k] = peakValue;
+
+    // genRawBiome
+    const lvl = Math.floor(fLvl);
+    const mod = 32;
+    const fTemp = ng.fTemp[k], fHydro = ng.fHydro[k];
+    const temp = (fTemp - fTemp % mod) / mod;
+    const hydro = (fHydro - fHydro % mod) / mod;
+    const climate = cm.matrix[temp * 8 + hydro];
+    let biome = climate;
+    if (lvl < waterLvl) biome = cm.special.ocean;
+    else if (lvl > mountLvl) biome = cm.special.mount;
+    else if (lvl >= waterLvl && lvl < waterLvl + biomes.beachBand) biome = cm.special.beach;
+    else if (lvl == mountLvl) biome = cm.special.mountEdge;
+    else if (peakValue < 0) biome = cm.special.river;
+    out.climate[k] = climate;
+    out.biome[k] = biome;
+
+    // genLvl
+    {
+      const rawLvl = rLvl * 256;
+      const rawLvlMod = fLvl;
+      let g = 0;
+      if (rawLvlMod < cv.pivot) g = cv.sea * Math.pow(rawLvl - cv.pivot, 3) + cv.base;
+      else g = cv.land * Math.pow(rawLvl - cv.pivot, 2) + cv.base;
+      let water = g;
+      if (rawLvlMod < waterLvl) {
+        g -= cv.waterGap;
+        water = waterLvl;
+      } else if (rawLvlMod > waterLvl) {
+        if (peakType === 1) {
+          water = g - cv.waterGap;
+          g = g - cv.waterGap + peakValue;
+        } else {
+          g += peakValue;
+          water = g;
+        }
+      }
+      out.genLvl[k] = g;
+      out.genLvlWater[k] = water;
+    }
+
+    // genLvlScale
+    {
+      const rawLvl = rLvl * 255;
+      const r2 = 0.5 - (rLvl2 < .5 ? rLvl2 : 1 - rLvl2);
+      // The game's bands M1_M2 and M2_T get the mountain ridge: bytes over the mountain level.
+      let v = curveLevel(cm.scales[biome], fLvl, rawLvl);
+      if (fLvl > mountLvl) v += r2 * relief.ridgeMountain;
+      v += r2 * relief.ridgeAll;
+      v = v * relief.gain;
+      out.genLvl2[k] = v;
+    }
+
+    // genColor
+    const col = cm.colors[biome](fLvl, 0);
+    c[0] = col[0], c[1] = col[1], c[2] = col[2];
+    out.biomeRgb[k * 3] = c[0], out.biomeRgb[k * 3 + 1] = c[1], out.biomeRgb[k * 3 + 2] = c[2];
+    const hsl = rgbToHsl(c[0], c[1], c[2]);
+    c.set(hslToRgb(hsl[0], hsl[1] * biomes.saturation, hsl[2]));
+    out.rgb[k * 3] = c[0], out.rgb[k * 3 + 1] = c[1], out.rgb[k * 3 + 2] = c[2];
+
+    // genItems: the biome's conditions, last added first.
+    const flore = ng.raw.rFlore[k] * 255;
+    for (const ii of cm.itemsByBiome[biome]) {
+      const it = items[ii];
+      if (
+        (flore * 1024 | 0) % it.flore.mod == it.flore.eq && flore >= it.flore.min && flore < it.flore.max &&
+        fLvl >= it.l[0] && fLvl < it.l[1]
+      ) {
+        out.item[k] = ii;
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+// ---------- smoothing ----------
+
+/**
+ * ChunkGen: every chunk is generated with `border` extra tiles around it,
+ * smoothed `passes` times in place (8 neighbours, in the game's order), and
+ * only its own tiles are kept. `grid` must start `border` tiles before a
+ * chunk and hold whole chunks. Returns the smoothed levels on the grid.
+ */
+export function smoothByChunk(grid: Grid, lvl: Float64Array, chunkSize: number, border: number, passes: number): Float64Array {
+  const out = Float64Array.from(lvl);
+  const S = chunkSize + 2 * border;
+  const win = new Float64Array(S * S);
+  const chunksX = (grid.w - 2 * border) / chunkSize, chunksY = (grid.h - 2 * border) / chunkSize;
+  for (let cy = 0; cy < chunksY; cy++) {
+    for (let cx = 0; cx < chunksX; cx++) {
+      const ox = cx * chunkSize, oy = cy * chunkSize;
+      // win[i * S + j] = matrixGen[i][j], i along x.
+      for (let i = 0; i < S; i++) for (let j = 0; j < S; j++) win[i * S + j] = lvl[(oy + j) * grid.w + ox + i];
+      for (let p = 0; p < passes; p++) {
+        for (let i = 1; i < S - 1; i++) {
+          for (let j = 1; j < S - 1; j++) {
+            const sum = [
+              win[(i + 1) * S + j],
+              win[(i - 1) * S + j],
+              win[i * S + j + 1],
+              win[i * S + j - 1],
+              win[(i + 1) * S + j + 1],
+              win[(i - 1) * S + j - 1],
+              win[(i - 1) * S + j + 1],
+              win[(i + 1) * S + j - 1],
+            ].reduce((a: number, b: number) => a + (b || 0), 0);
+            win[i * S + j] = sum / 8;
+          }
+        }
+      }
+      for (let i = 0; i < chunkSize; i++) {
+        for (let j = 0; j < chunkSize; j++) out[(oy + border + j) * grid.w + ox + border + i] = win[(i + border) * S + j + border];
+      }
+    }
+  }
+  return out;
+}
+
+// ---------- region ----------
+
+/**
+ * Keeps the noise step between runs: edits of relief, biomes or items skip it.
+ * Holds the last `capacity` grids (least recently used dropped), so a map
+ * made of many blocks keeps the noise of each; `key` and `grid` are the last used.
+ */
+export interface NoiseCache {
+  key: string;
+  grid: NoiseGrid | null;
+  capacity: number;
+  entries: Map<string, NoiseGrid>;
+}
+
+export function newNoiseCache(capacity = 1): NoiseCache {
+  return { key: "", grid: null, capacity: Math.max(1, Math.floor(capacity)), entries: new Map() };
+}
+
+/** The grid generated for a request: whole chunks plus their border when step is 1. */
+export function gridOf(conf: MapConf, req: MapRegionRequest): Grid {
+  const step = Math.max(1, Math.floor(req.step));
+  if (step > 1) return { x0: req.x, y0: req.y, w: req.size, h: req.size, step };
+  const cs = conf.world.chunkSize, b = conf.world.chunkBorder;
+  const cx0 = Math.floor(req.x / cs), cx1 = Math.floor((req.x + req.size - 1) / cs);
+  const cy0 = Math.floor(req.y / cs), cy1 = Math.floor((req.y + req.size - 1) / cs);
+  return { x0: cx0 * cs - b, y0: cy0 * cs - b, w: (cx1 - cx0 + 1) * cs + 2 * b, h: (cy1 - cy0 + 1) * cs + 2 * b, step: 1 };
+}
+
+/** Every step of the terrain for `size` × `size` samples. */
+export function generateRegion(conf: MapConf, req: MapRegionRequest, cache?: NoiseCache, compiled?: CompiledMap): MapRegion {
+  const t0 = performance.now();
+  const cm = compiled ?? compileMap(conf);
+  const grid = gridOf(conf, req);
+  const key = JSON.stringify([{ ...conf.world, description: "" }, conf.noise, grid]);
+  let ng = cache?.entries.get(key);
+  if (!ng) ng = noiseGrid(cm, grid);
+  if (cache) {
+    cache.entries.delete(key);
+    cache.entries.set(key, ng);
+    while (cache.entries.size > cache.capacity) cache.entries.delete(cache.entries.keys().next().value!);
+    cache.key = key;
+    cache.grid = ng;
+  }
+  const tg = tilesGrid(cm, ng);
+  const smooth = grid.step === 1
+    ? smoothByChunk(grid, tg.genLvl2, conf.world.chunkSize, conf.world.chunkBorder, conf.world.smoothPasses)
+    : tg.genLvl2;
+
+  // Crop the grid to the request.
+  const size = req.size;
+  const n = size * size;
+  const offX = grid.step === 1 ? req.x - grid.x0 : 0, offY = grid.step === 1 ? req.y - grid.y0 : 0;
+  const src = (row: number, col: number) => (row + offY) * grid.w + col + offX;
+  const f32 = (a: Float64Array) => {
+    const o = new Float32Array(n);
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) o[r * size + c] = a[src(r, c)];
+    return o;
+  };
+  const crop = <T extends Uint8Array | Int16Array>(a: T, make: (n: number) => T, per = 1): T => {
+    const o = make(n * per);
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) for (let p = 0; p < per; p++) o[(r * size + c) * per + p] = a[src(r, c) * per + p];
+    }
+    return o;
+  };
+  const fields = {
+    ...Object.fromEntries(Object.entries(ng.raw).map(([k, a]) => [k, f32(a)])),
+    fLvl: f32(ng.fLvl),
+    fTemp: f32(ng.fTemp),
+    fHydro: f32(ng.fHydro),
+    fDensity: f32(ng.fDensity),
+    peakLocal: f32(tg.peakLocal),
+    peakValue: f32(tg.peakValue),
+    genLvl: f32(tg.genLvl),
+    genLvlWater: f32(tg.genLvlWater),
+    genLvl2: f32(tg.genLvl2),
+    lvl: f32(smooth),
+  } as Record<FieldKey, Float32Array>;
+  const u8 = (k: number) => new Uint8Array(k);
+  return {
+    x: req.x,
+    y: req.y,
+    size,
+    step: grid.step,
+    fields,
+    peakType: crop(tg.peakType, u8),
+    climate: crop(tg.climate, u8),
+    biome: crop(tg.biome, u8),
+    biomeRgb: crop(tg.biomeRgb, u8, 3),
+    rgb: crop(tg.rgb, u8, 3),
+    item: crop(tg.item, (k) => new Int16Array(k)),
+    ms: performance.now() - t0,
+  };
+}
+
+/** Every typed array of a region, to transfer it from a worker without a copy. */
+export function regionBuffers(r: MapRegion): ArrayBuffer[] {
+  return [
+    ...Object.values(r.fields).map((a) => a.buffer as ArrayBuffer),
+    r.peakType.buffer as ArrayBuffer,
+    r.climate.buffer as ArrayBuffer,
+    r.biome.buffer as ArrayBuffer,
+    r.biomeRgb.buffer as ArrayBuffer,
+    r.rgb.buffer as ArrayBuffer,
+    r.item.buffer as ArrayBuffer,
+  ];
+}

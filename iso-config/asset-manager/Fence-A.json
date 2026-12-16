@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "group": "Fence-A",
+  "mgroup": "banana3",
+  "src": "banana3/Fence-A.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"Fence-A_000"},
+    {"row":1,"label":"Fence-A_001"},
+    {"row":2,"label":"Fence-A_002"},
+    {"row":3,"label":"Fence-A_003"},
+    {"row":4,"label":"Fence-A_004"},
+    {"row":5,"label":"Fence-A_005"},
+    {"row":6,"label":"Fence-A_006"},
+    {"row":7,"label":"Fence-A_007"},
+    {"row":8,"label":"Fence-A_008"},
+    {"row":9,"label":"Fence-A_009"}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "group": "Other",
+  "mgroup": "banana3",
+  "src": "banana3/Other.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": []
+}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "group": "ItemBlob",
+  "mgroup": "banana3-items",
+  "src": "banana3-items/ItemBlob.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"ItemBlob_000"},
+    {"row":1,"label":"ItemBlob_001"},
+    {"row":2,"label":"ItemBlob_002"},
+    {"row":3,"label":"ItemBlob_003"},
+    {"row":4,"label":"ItemBlob_004"},
+    {"row":5,"label":"ItemBlob_005"},
+    {"row":6,"label":"ItemBlob_006"},
+    {"row":7,"label":"ItemBlob_007"},
+    {"row":8,"label":"ItemBlob_008"},
+    {"row":9,"label":"ItemBlob_009"},
+    {"row":10,"label":"ItemBlob_010"},
+    {"row":11,"label":"ItemBlob_011"},
+    {"row":12,"label":"ItemBlob_012"},
+    {"row":13,"label":"ItemBlob_013"},
+    {"row":14,"label":"ItemBlob_014"},
+    {"row":15,"label":"ItemBlob_015"},
+    {"row":16,"label":"ItemBlob_016"},
+    {"row":17,"label":"ItemBlob_017"}
+  ]
+}

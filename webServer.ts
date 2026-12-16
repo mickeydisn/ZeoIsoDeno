@@ -10,6 +10,23 @@ import {
 import { denoPlugins } from "jsr:@luca/esbuild-deno-loader@^0.11.1";
 import * as esbuild from "npm:esbuild@0.20.2";
 
+import { serveStatic as StaticRouterIso } from "./apps/game-iso/web/serveIso.ts";
+import { serveStatic as serveStaticPallet } from "./apps/tools-old/web/servePallet.ts";
+import { buildingRouter } from "./apps/generator-building/serveBuilding.ts";
+import { composerRouter } from "./apps/asset-composer/serveComposer.ts";
+import { sheetEditorRouter } from "./apps/asset-sheet-editor/serveSheetEditor.ts";
+import { toolsCityRouter } from "./apps/generator-city/serveToolsCity.ts";
+import { mapGeneratorRouter } from "./apps/generator-map/serveMapGenerator.ts";
+import { animGeneratorRouter } from "./apps/generator-annimation/serveAnimGenerator.ts";
+import { worldRouter } from "./apps/game-world/serveWorld.ts";
+import { assetManagerRouter } from "./apps/asset-manager/serveAssetManager.ts";
+import { homeRouter } from "./apps/home/serveHome.ts";
+import { assetConfigRouter } from "./iso-engine/mapIso/asset/assetConfigFiles.ts";
+import { configStoreRouter } from "./libs/server/config/index.ts";
+import { SERVER_PORT } from "./iso-config/Constant.ts";
+import { mapRouter } from "./iso-engine/map/persistence/map/mapRouter.ts";
+import { userRouter } from "./iso-engine/map/persistence/user/userRouter.ts";
+
 export const serveStatic = async (context: Context) => {
   const filePath = context.request.url.pathname;
   const rootDir = `${Deno.cwd()}/`;
@@ -41,19 +58,18 @@ export const serveStatic2 = async (ctx: Context) => {
     ctx.response.status = 200;
   } else {
     // Remove leading slash for send() to work correctly with root
-    const cleanPath = filename.replace(/^\//, '');
+    const cleanPath = filename.replace(/^\//, "");
     await send(ctx, cleanPath, { root: Deno.cwd() });
   }
 };
 
 const router = new Router();
-router.get("/card/(.*)", serveStatic2);
-router.get("/img/(.*)", serveStatic2);
-router.get("/web/(.*)", serveStatic2);
 router.get("/img/(.*)", serveStatic2);
 
+// Editor static file router — serves /editor/* web files
+
 const app = new Application();
-const port = 8081;
+const port = SERVER_PORT;
 
 // Middleware to add required headers
 app.use(async (ctx: Context, next) => {
@@ -61,12 +77,72 @@ app.use(async (ctx: Context, next) => {
   ctx.response.headers.set("Cross-Origin-Embedder-Policy", "require-corp");
   // Add CORS headers for resource loading in workers
   ctx.response.headers.set("Access-Control-Allow-Origin", "*");
-  ctx.response.headers.set("Access-Control-Allow-Methods", "GET, OPTIONS");
+  ctx.response.headers.set(
+    "Access-Control-Allow-Methods",
+    "GET, POST, OPTIONS",
+  );
   await next();
 });
 
+// Config store: read / write / events of every iso-config/ config (libs/server/config)
+const configRouter = configStoreRouter();
+app.use(configRouter.routes());
+app.use(configRouter.allowedMethods());
+
+// Asset configs (iso-config/asset-manager), for the game's asset loader
+app.use(assetConfigRouter.routes());
+app.use(assetConfigRouter.allowedMethods());
+
+// Persistance
+app.use(mapRouter.routes());
+app.use(mapRouter.allowedMethods());
+app.use(userRouter.routes());
+app.use(userRouter.allowedMethods());
+
+// Then mount the main router
 app.use(router.routes());
 app.use(router.allowedMethods());
+
+// /  and /home/  (home page: every app, by section)
+app.use(homeRouter.routes());
+app.use(homeRouter.allowedMethods());
+
+// /game-iso/
+const isoStaticRouter = new Router();
+isoStaticRouter.get("/game-iso/(.*)", StaticRouterIso);
+
+app.use(isoStaticRouter.routes());
+app.use(isoStaticRouter.allowedMethods());
+
+// /asset-manager/  (Asset sheet configs editor)
+app.use(assetManagerRouter.routes());
+app.use(assetManagerRouter.allowedMethods());
+
+// /tools-old/
+const palletStaticRouter = new Router();
+palletStaticRouter.get("/tools-old/(.*)", serveStaticPallet);
+
+app.use(palletStaticRouter.routes());
+app.use(palletStaticRouter.allowedMethods());
+
+// /generator-building/  (Building Config Editor)
+app.use(buildingRouter.routes());
+app.use(buildingRouter.allowedMethods());
+app.use(composerRouter.routes());
+app.use(composerRouter.allowedMethods());
+app.use(sheetEditorRouter.routes());
+app.use(sheetEditorRouter.allowedMethods());
+app.use(toolsCityRouter.routes());
+app.use(toolsCityRouter.allowedMethods());
+app.use(mapGeneratorRouter.routes());
+app.use(mapGeneratorRouter.allowedMethods());
+// /generator-annimation/  (Animation Variants: recolour / resize body parts of the reference animations)
+app.use(animGeneratorRouter.routes());
+app.use(animGeneratorRouter.allowedMethods());
+// /game-world/  (saved worlds: map config + saved tiles, one db per world)
+app.use(worldRouter.routes());
+app.use(worldRouter.allowedMethods());
+
 console.log(`Server running on http://localhost:${port}`);
 
 app.listen({ port: port });

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Row Composer</title>
+  <link rel="stylesheet" href="./lib/css/theme.css">
+  <link rel="stylesheet" href="./lib/css/base.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.ts"></script>
+</head>
+<body>
+<!--
+  Header: title and the file actions, then a row with the view settings and the status;
+  over three columns:
+  configs and groups (ui/groupList.ts) | stage (ui/stage.ts) |
+  group (ui/inspector.ts), Tile iso view (ui/tileIsoSection.ts), animation and row (ui/inspector.ts).
+-->
+<div id="composer" class="shell">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <h1>Row Composer</h1>
+        <p>One asset per row, cut by the sheet layout, sorted into groups. Sheets, rows and cells are fixed in the Sheet Editor.</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="btnReload" title="Read the open config and its sheets again">Reload</button>
+        <button type="button" class="primary" id="btnSave" disabled
+          title="Saves the config and renders again the PNG whose rows changed (Ctrl+S)">Save</button>
+        <button type="button" id="btnForce" disabled
+          title="Saves the config and renders again every PNG of it, changed or not">Force</button>
+        <button type="button" id="btnForceAll" disabled
+          title="Opens each config of iso-config/asset-composer/ in turn, saves it and renders again all its PNG">Force all</button>
+      </div>
+    </div>
+    <div class="top-row">
+      <div class="params" id="guides" title="Guides are drawn on the stage only, never exported">
+        <label class="field inline">View
+          <input id="imageScale" type="number" min="0.05" max="8" step="0.05" value="1" inputmode="decimal">
+        </label>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite">Loading the configs…</div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="list-tools">
+        <input id="groupSearch" type="search" placeholder="Search config, group" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="groupList" aria-label="Configs and groups"></div>
+      <form id="addForm" title="Adds a group to the open config">
+        <input id="newGroup" type="text" maxlength="80" placeholder="New group name" autocomplete="off">
+        <button type="submit">Add</button>
+      </form>
+      <div id="sourceList" hidden></div>
+    </aside>
+
+    <section class="main" id="main">
+      <div class="stage-h">
+        <h2 id="stageTitle">_NOT_USED_</h2>
+        <p class="hint">Drop a group here to show it. Click a row (its grip or a cell) to select it. Drag the grip onto a group to move the row.</p>
+      </div>
+      <div id="stage"></div>
+    </section>
+
+    <aside class="inspector" id="inspector">
+      <details class="insp-sec disclose" id="groupSec" open>
+        <summary><h2>Group</h2><span class="hint" id="groupRows"></span></summary>
+        <div class="inspector-body">
+          <label class="field">Name
+            <input id="groupName" type="text" maxlength="80" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">Layout
+            <select id="groupLayoutSel" title="How the sheets are cut: one asset per row, as in the Asset Manager"></select>
+          </label>
+          <p class="hint" id="groupLayout"></p>
+          <button type="button" id="btnAssetLayout" hidden>Use the Asset Manager layout</button>
+          <div class="inspector-body flush">
+            <p class="hint mono" id="groupTarget"></p>
+            <div class="btn-row">
+              <a class="btn" id="groupLink" href="#" hidden title="Open the exported sheet in the Asset Manager">Asset Manager</a>
+              <button type="button" class="danger" id="btnDeleteGroup">Delete group</button>
+            </div>
+          </div>
+        </div>
+      </details>
+      <div id="tileIsoMount"></div>
+      <details class="insp-sec disclose" id="animSec" open hidden>
+        <summary><h2>Animation</h2><span class="hint" id="animLabel">off</span></summary>
+        <div class="inspector-body" id="animBody"></div>
+      </details>
+      <details class="insp-sec disclose" id="rowSec">
+        <summary><h2>Row</h2><span class="hint" id="rowLabel">No row</span></summary>
+        <div class="inspector-body">
+          <p class="hint" id="rowEmpty">Click a row.</p>
+          <div id="rowPanel" class="inspector-body flush" hidden>
+            <dl class="info" id="rowInfo"></dl>
+            <label class="field">Group
+              <select id="rowGroup" title="Move the row to another group"></select>
+            </label>
+            <div class="btn-row">
+              <a class="btn" id="rowLink" href="#" title="Open the source sheet of this row in the Sheet Editor">Sheet Editor</a>
+            </div>
+            <div class="inspector-body flush" id="rowCells" hidden>
+              <p class="hint warn" id="rowCellsText"></p>
+              <button type="button" class="danger" id="btnClearCells"
+                title="Remove the shift / scale this row's cells kept from an older version of the Row Composer">Clear cell shifts</button>
+            </div>
+          </div>
+        </div>
+      </details>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

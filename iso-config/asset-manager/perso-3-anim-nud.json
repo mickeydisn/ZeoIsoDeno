@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "group": "perso-3-anim-nud",
+  "mgroup": "perso",
+  "src": "perso/perso-3-anim-nud.png",
+  "imgType": "perso",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"perso-3-anim-nud_000"},
+    {"row":2,"label":"perso-3-anim-nud_002"},
+    {"row":4,"label":"perso-3-anim-nud_004"},
+    {"row":6,"label":"perso-3-anim-nud_006"},
+    {"row":8,"label":"perso-3-anim-nud_008"},
+    {"row":10,"label":"perso-3-anim-nud_010"},
+    {"row":12,"label":"perso-3-anim-nud_012"},
+    {"row":14,"label":"perso-3-anim-nud_014"},
+    {"row":16,"label":"perso-3-anim-nud_016"},
+    {"row":18,"label":"perso-3-anim-nud_018"},
+    {"row":20,"label":"perso-3-anim-nud_020"},
+    {"row":22,"label":"perso-3-anim-nud_022"},
+    {"row":24,"label":"perso-3-anim-nud_024"}
+  ]
+}

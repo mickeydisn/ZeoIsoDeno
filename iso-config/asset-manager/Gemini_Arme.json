@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "group": "Gemini_Arme",
+  "mgroup": "2xItems",
+  "src": "items-single/gemini-arme.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"Gemini_Arme_01"},
+    {"row":1,"label":"Gemini_Arme_02"},
+    {"row":2,"label":"Gemini_Arme_03"},
+    {"row":3,"label":"Gemini_Arme_04"},
+    {"row":4,"label":"Gemini_Arme_05"},
+    {"row":5,"label":"Gemini_Arme_06"},
+    {"row":6,"label":"Gemini_Arme_07"}
+  ]
+}

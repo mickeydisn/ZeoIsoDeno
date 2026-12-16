@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asset Manager</title>
+  <link rel="stylesheet" href="./lib/css/theme.css">
+  <link rel="stylesheet" href="./lib/css/base.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.ts"></script>
+</head>
+<body>
+<!--
+  Header: title and the file actions, then a row with the view zoom and the status;
+  over three columns:
+  sheets (ui/sheetList.ts) | rows of the sheet (ui/sheetView.ts) | config (ui/inspector.ts).
+-->
+<div id="assetManager" class="shell">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <h1>Asset Manager</h1>
+        <p id="brandHint">Sheets of the asset folder, one config per sheet.</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="btnReload" title="Read the folder and the configs again">Reload</button>
+        <button type="button" id="btnRevert" disabled title="Back to the saved config of this sheet">Revert</button>
+        <button type="button" id="btnSaveAll" disabled title="Save every changed config">Save all</button>
+        <button type="button" class="primary" id="btnSave" disabled title="Save the config of this sheet (Ctrl+S)">Save</button>
+      </div>
+    </div>
+    <div class="top-row">
+      <div class="params">
+        <label class="field inline">View
+          <input id="viewScale" type="number" min="0.1" max="2" step="0.05" value="0.5" inputmode="decimal">
+        </label>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite">Loading…</div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="panel-h"><h2>Sheets</h2><p class="hint" id="totals"></p></div>
+      <div class="list-tools">
+        <input id="search" type="search" placeholder="Search file, group, label" autocomplete="off" spellcheck="false">
+        <select id="filter" aria-label="Filter sheets">
+          <option value="all">All</option>
+          <option value="used">Used</option>
+          <option value="partial">Partly used</option>
+          <option value="empty">Config, no asset</option>
+          <option value="unused">Unused</option>
+          <option value="missing">Missing PNG</option>
+          <option value="modified">Modified</option>
+        </select>
+      </div>
+      <div id="sheetList"></div>
+    </aside>
+
+    <section class="main">
+      <div class="stage-h">
+        <h2 id="sheetTitle">No sheet</h2>
+        <p class="hint" id="sheetHint">Pick a sheet on the left.</p>
+      </div>
+      <div id="rows"></div>
+    </section>
+
+    <aside class="inspector" id="inspector">
+      <!-- Collapsible sections (Config, Source, Rows, File), built by ui/inspector.ts. -->
+    </aside>
+  </div>
+</div>
+</body>
+</html>

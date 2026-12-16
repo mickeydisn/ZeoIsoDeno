@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "group": "TunnelCorner",
+  "mgroup": "banana3",
+  "src": "banana3/TunnelCorner.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"TunnelCorner_000"},
+    {"row":1,"label":"TunnelCorner_001"},
+    {"row":2,"label":"TunnelCorner_002"},
+    {"row":3,"label":"TunnelCorner_003"},
+    {"row":4,"label":"TunnelCorner_004"}
+  ]
+}

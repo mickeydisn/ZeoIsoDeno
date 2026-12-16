@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "group": "Wall-B",
+  "mgroup": "banana3",
+  "src": "banana3/Wall-B.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"Wall-B_000"},
+    {"row":1,"label":"Wall-B_001"},
+    {"row":2,"label":"Wall-B_002"},
+    {"row":3,"label":"Wall-B_003"},
+    {"row":4,"label":"Wall-B_004"},
+    {"row":5,"label":"Wall-B_005"},
+    {"row":6,"label":"Wall-B_006"},
+    {"row":7,"label":"Wall-B_007"},
+    {"row":8,"label":"Wall-B_008"},
+    {"row":9,"label":"Wall-B_009"},
+    {"row":10,"label":"Wall-B_010"},
+    {"row":11,"label":"Wall-B_011"}
+  ]
+}

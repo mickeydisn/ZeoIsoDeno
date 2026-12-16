@@ -7,3 +7,10 @@ node_modules*
 img/save
 __archive__/*
 uploads/*
+.fallow/
+.venv/
+
+
+
+# Config pipeline: signatures of the generated images (a cache)
+iso-config/.pipeline/

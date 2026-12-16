@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "group": "Roof-B",
+  "mgroup": "banana3",
+  "src": "banana3/Roof-B.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"Roof-B_000"},
+    {"row":1,"label":"Roof-B_001"},
+    {"row":2,"label":"Roof-B_002"},
+    {"row":3,"label":"Roof-B_003"},
+    {"row":4,"label":"Roof-B_004"},
+    {"row":5,"label":"Roof-B_005"},
+    {"row":6,"label":"Roof-B_006"},
+    {"row":7,"label":"Roof-B_007"},
+    {"row":8,"label":"Roof-B_008"},
+    {"row":9,"label":"Roof-B_009"},
+    {"row":10,"label":"Roof-B_010"},
+    {"row":11,"label":"Roof-B_011"}
+  ]
+}

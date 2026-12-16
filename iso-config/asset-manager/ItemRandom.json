@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "group": "ItemRandom",
+  "mgroup": "banana3-items",
+  "src": "banana3-items/ItemRandom.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"ItemRandom_000"},
+    {"row":1,"label":"ItemRandom_001"},
+    {"row":2,"label":"ItemRandom_002"},
+    {"row":3,"label":"ItemRandom_003"},
+    {"row":4,"label":"ItemRandom_004"},
+    {"row":5,"label":"ItemRandom_005"}
+  ]
+}

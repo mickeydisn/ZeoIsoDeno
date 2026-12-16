@@ -1,0 +1,168 @@
+import { assert, assertEquals } from "@std/assert";
+import type { ConfigChange } from "../../../engine/config/types.ts";
+import { configGraph } from "../../../engine/config/relations.ts";
+import { Raster } from "../../../engine/raster/raster.ts";
+import { decodePng, encodePng } from "../../../engine/raster/png.ts";
+import { emptySheetMods } from "../../../engine/asset/sheet/model.ts";
+import { CONFIG_HANDLERS } from "../domains.ts";
+import { ConfigPipeline } from "../pipeline.ts";
+import { ConfigStore } from "../store.ts";
+
+/** A 768x224 sheet (one row of 4 cells), each cell a filled square of `rgb`. */
+function sheet(rgb: [number, number, number]): Raster {
+  const r = new Raster(768, 224);
+  for (let c = 0; c < 4; c++) {
+    for (let y = 80; y < 200; y++) {
+      for (let x = c * 192 + 50; x < c * 192 + 140; x++) r.data.set([...rgb, 255], (y * 768 + x) * 4);
+    }
+  }
+  return r;
+}
+
+const asset = { version: 1, group: "Thing", mgroup: "Test", src: "t/Thing.png", imgType: "default", images: [{ label: "thing", row: 0 }] };
+const composer = {
+  version: 2,
+  folder: "img",
+  input_path: "asset-gen/t",
+  output_path: "asset-opti/t",
+  sheets: { "s.png": { scale: 1, offset_x: 0, offset_y: 0, layout: "default" } },
+  groups: [{ name: "_NOT_USED_", rows: [] }, { name: "Thing", rows: [{ file: "s.png", index: 0, cells: [] }] }],
+};
+const building = { id: "b", listFaceKey: { a: { assets: ["thing"] } } };
+
+/** A sandbox repository: a sheet, a composer config exporting it, an asset config of the export, a building using the asset. */
+async function sandbox() {
+  const root = await Deno.makeTempDir({ prefix: "config-pipeline-" });
+  await Deno.mkdir(`${root}/img/asset-gen/t`, { recursive: true });
+  await Deno.writeFile(`${root}/img/asset-gen/t/s.png`, await encodePng(sheet([200, 40, 40])));
+  const store = new ConfigStore(root, CONFIG_HANDLERS);
+  const mods = emptySheetMods();
+  mods.sheet.hue = 90;
+  await store.write("asset-sheet-editor", "t", { version: 1, dir: "t", sheets: { "s.png": mods } });
+  await store.write("asset-composer", "t", composer);
+  await store.write("asset-manager", "Thing", asset);
+  await store.write("generator-building", "b", building);
+  const pipeline = new ConfigPipeline(store, undefined, 20);
+  const events: ConfigChange[] = [];
+  store.bus.on({}, (c) => events.push(c));
+  return {
+    root,
+    store,
+    pipeline,
+    events,
+    pixel: async (rel: string, x: number, y: number) => {
+      const img = await decodePng(await Deno.readFile(`${root}/${rel}`));
+      return Array.from(img.data.slice((y * img.width + x) * 4, (y * img.width + x) * 4 + 4));
+    },
+    [Symbol.asyncDispose]: async () => {
+      pipeline.stop();
+      store.close();
+      await Deno.remove(root, { recursive: true });
+    },
+  };
+}
+
+const FIXED = "img/asset-gen/t/s_fixed.png", EXPORT = "img/asset-opti/t/Thing.png";
+const summary = (events: ConfigChange[]) =>
+  events.filter((e) => e.kind === "build" || e.kind === "impact").map((e) => `${e.kind} ${e.domain}/${e.name}${e.files?.length ? ` ${e.files.join(",")}` : ""}`);
+
+Deno.test("relations: sheet -> composer -> asset -> building", async () => {
+  await using t = await sandbox();
+  const g = await t.pipeline.currentGraph();
+  assertEquals(g.downstream("asset-sheet-editor/t"), ["asset-composer/t", "asset-manager/Thing", "generator-building/b", "generator-city/default"]);
+  assertEquals(configGraph([]).toJSON(), { nodes: [], edges: [] });
+});
+
+Deno.test("pipeline: a sheet change renders its _fixed, exports the composer group, checks the asset, tells the building", async () => {
+  await using t = await sandbox();
+  await t.store.watch(20);
+  t.pipeline.start();
+  await new Promise((r) => setTimeout(r, 60));
+  await t.pipeline.idle();
+  assertEquals(summary(t.events), [
+    `build asset-sheet-editor/t ${FIXED}`,
+    `build asset-composer/t ${EXPORT}`,
+    "build asset-manager/Thing",
+    "impact generator-building/b",
+    "impact generator-city/default",
+  ]);
+  const first = await t.pixel(EXPORT, 100, 150);
+  assertEquals(first[3], 255);
+  assert(first[1] > first[0], `hue 90 turns red to green-ish: ${first}`);
+
+  // The sheet's colour changes: everything downstream follows, in order.
+  t.events.length = 0;
+  const mods = emptySheetMods();
+  mods.sheet.hue = -120;
+  await t.store.write("asset-sheet-editor", "t", { version: 1, dir: "t", sheets: { "s.png": mods } });
+  await new Promise((r) => setTimeout(r, 60));
+  await t.pipeline.idle();
+  assertEquals(summary(t.events), [
+    `build asset-sheet-editor/t ${FIXED}`,
+    `build asset-composer/t ${EXPORT}`,
+    "build asset-manager/Thing",
+    "impact generator-building/b",
+    "impact generator-city/default",
+  ]);
+  const second = await t.pixel(EXPORT, 100, 150);
+  assert(second[2] > second[1], `hue -120 turns red to blue-ish: ${second}`);
+
+  // A view-only composer change: nothing to render, nothing downstream.
+  t.events.length = 0;
+  await t.store.write("asset-composer", "t", { ...composer, active_group: "Thing" });
+  await new Promise((r) => setTimeout(r, 60));
+  await t.pipeline.idle();
+  assertEquals(summary(t.events), []);
+
+  // A new source image (an export of the Animation Variants, a paint program): seen on disk, same chain.
+  t.events.length = 0;
+  await Deno.writeFile(`${t.root}/img/asset-gen/t/s.png`, await encodePng(sheet([40, 200, 40])));
+  for (let i = 0; i < 100 && !summary(t.events).length; i++) await new Promise((r) => setTimeout(r, 30));
+  await new Promise((r) => setTimeout(r, 60));
+  await t.pipeline.idle();
+  assertEquals(summary(t.events).slice(0, 2), [`build asset-sheet-editor/t ${FIXED}`, `build asset-composer/t ${EXPORT}`]);
+  const report = t.pipeline.history[0];
+  assert(report.cause.startsWith("image img/asset-gen/t/s.png"), report.cause);
+});
+
+Deno.test("pipeline: the asset check reports rows beyond the sheet", async () => {
+  await using t = await sandbox();
+  t.pipeline.start();
+  await new Promise((r) => setTimeout(r, 60));
+  await t.pipeline.idle();
+  t.events.length = 0;
+  await t.store.write("asset-manager", "Thing", { ...asset, images: [...asset.images, { label: "ghost", row: 3 }] });
+  t.pipeline.enqueue(["asset-manager/Thing"], "test");
+  await new Promise((r) => setTimeout(r, 60));
+  await t.pipeline.idle();
+  const check = t.events.find((e) => e.kind === "build" && e.name === "Thing");
+  assertEquals(check?.issues, ["ghost: row 3 is beyond t/Thing.png (1 rows)"]);
+});
+
+Deno.test("pipeline: force renders every output again; a lone _fixed is copied back as the source", async () => {
+  await using t = await sandbox();
+  t.pipeline.start();
+  await new Promise((r) => setTimeout(r, 60));
+  await t.pipeline.idle();
+
+  // Up to date: a plain run writes nothing, a forced one writes the _fixed again.
+  t.events.length = 0;
+  t.pipeline.enqueue(["asset-sheet-editor/t"], "test");
+  await new Promise((r) => setTimeout(r, 60));
+  await t.pipeline.idle();
+  assertEquals(summary(t.events), []);
+  t.pipeline.enqueue(["asset-sheet-editor/t"], "test", true);
+  await new Promise((r) => setTimeout(r, 60));
+  await t.pipeline.idle();
+  assertEquals(summary(t.events).slice(0, 1), [`build asset-sheet-editor/t ${FIXED}`]);
+
+  // The source is gone, its _fixed is all that is left: it becomes the source again.
+  await Deno.remove(`${t.root}/img/asset-gen/t/s.png`);
+  t.events.length = 0;
+  t.pipeline.enqueue(["asset-sheet-editor/t"], "test");
+  await new Promise((r) => setTimeout(r, 60));
+  await t.pipeline.idle();
+  const source = await decodePng(await Deno.readFile(`${t.root}/img/asset-gen/t/s.png`));
+  assertEquals([source.width, source.height], [768, 224]);
+  assert(summary(t.events)[0].includes("img/asset-gen/t/s.png"), summary(t.events).join(" | "));
+});

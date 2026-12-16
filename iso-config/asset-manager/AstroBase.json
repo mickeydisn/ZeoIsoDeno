@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "group": "AstroBase",
+  "mgroup": "Structur",
+  "src": "structure/AstroBase.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"corridor_open"},
+    {"row":1,"label":"corridor_windowClosed"},
+    {"row":2,"label":"corridor_"},
+    {"row":3,"label":"corridor_cornerRoundWindow"},
+    {"row":4,"label":"corridor_cross"},
+    {"row":5,"label":"corridor_corner"},
+    {"row":6,"label":"corridor_window"},
+    {"row":7,"label":"corridor_detailed"},
+    {"row":8,"label":"corridor_end"},
+    {"row":9,"label":"corridor_cornerRound"},
+    {"row":10,"label":"corridor_roof"},
+    {"row":11,"label":"corridor_split"},
+    {"row":12,"label":"corridor_wallCorner"},
+    {"row":13,"label":"corridor_wall"}
+  ]
+}

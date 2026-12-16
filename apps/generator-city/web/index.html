@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>City Config Editor</title>
+  <link rel="stylesheet" href="./lib/css/theme.css">
+  <link rel="stylesheet" href="./lib/css/base.css">
+  <link rel="stylesheet" href="./lib/css/mapView.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.ts"></script>
+</head>
+<body>
+<!--
+  Header (save, revert, reload) over three columns:
+  map config and city area, position, map filters, city configs, result, variations
+  (ui/sidebar.ts, lib/web/navMap.ts, ui/variations.ts)
+  | the nav map, the same as the Map Generator's and the World's (lib/web/navMap.ts), the city over it, and the replay
+  (ui/stage.ts, ui/replay.ts)
+  | the fields of the config (ui/inspector.ts).
+-->
+<div class="shell">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <h1>City Config Editor</h1>
+        <p>Roads and buildings of the city generator, grown on the game's terrain (Map Generator). Saves to iso-config/generator-city/.</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="btnReload" title="Read the config files again">Reload</button>
+        <button type="button" id="btnRevert" title="Back to the saved file" disabled>Revert</button>
+        <button type="button" id="btnSaveAll" title="Save every changed config" disabled>Save all</button>
+        <button type="button" class="primary" id="btnSave" title="Save this config (Ctrl+S)" disabled>Save</button>
+      </div>
+    </div>
+    <div class="top-row">
+      <div class="status" id="status" role="status" aria-live="polite">Loading…</div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <details class="insp-sec disclose" data-open="mapconf" open>
+        <summary><h2>Map config</h2><span class="hint">iso-config/generator-map/</span></summary>
+        <div class="inspector-body" id="mapConfBox"></div>
+      </details>
+
+      <details class="insp-sec disclose" data-open="position" open>
+        <summary><h2>Position</h2><span class="hint">not saved</span></summary>
+        <div class="inspector-body" id="mapPosition"></div>
+      </details>
+
+      <details class="insp-sec disclose" data-open="filters" open>
+        <summary><h2>Map filters</h2><span class="hint">drawn over the map</span></summary>
+        <div class="inspector-body" id="mapFilters"></div>
+      </details>
+
+      <details class="insp-sec disclose" data-open="files" open>
+        <summary><h2>City configs</h2><span class="hint">iso-config/generator-city/</span></summary>
+        <div class="inspector-body">
+          <div id="configList" class="cfg-list"></div>
+          <div class="btn-row cfg-actions">
+            <button type="button" id="btnNew" title="New config from the game's defaults">New</button>
+            <button type="button" id="btnDuplicate" title="Copy this config">Duplicate</button>
+            <button type="button" id="btnRename" title="Rename this config's file">Rename</button>
+            <button type="button" class="danger" id="btnDelete" title="Delete this config's file">Delete</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="insp-sec disclose" data-open="stats" open>
+        <summary><h2>Result</h2></summary>
+        <div class="inspector-body" id="statsBox"></div>
+      </details>
+
+      <details class="insp-sec disclose" data-open="variations">
+        <summary><h2>Variations</h2><span class="hint">same config, other places</span></summary>
+        <div class="inspector-body">
+          <div class="btn-row"><button type="button" id="btnVariations">Try the 6 places around</button></div>
+          <div id="variations" class="variants"></div>
+        </div>
+      </details>
+    </aside>
+
+    <main class="main stage">
+      <div class="map-wrap"><canvas id="map"></canvas></div>
+      <div class="map-hover mono" id="hoverInfo">Drag to pan (the map is endless), wheel or + − to zoom, click to grow the city there. ← → step the replay.</div>
+      <div class="replay">
+        <div class="row">
+          <button type="button" id="rpFirst" title="Empty map (Home)">⏮</button>
+          <button type="button" id="rpPrev" title="Previous step (←)">◀</button>
+          <button type="button" id="rpPlay" class="primary" title="Play the steps (Space)">▶ Play</button>
+          <button type="button" id="rpNext" title="Next step (→)">▶</button>
+          <button type="button" id="rpLast" title="Final city (End)">⏭</button>
+          <select id="rpSpeed" title="Steps per second">
+            <option value="2">2 / s</option>
+            <option value="5">5 / s</option>
+            <option value="10" selected>10 / s</option>
+            <option value="30">30 / s</option>
+            <option value="100">100 / s</option>
+          </select>
+          <input type="range" id="rpSlider" min="0" max="0" value="0" class="grow">
+        </div>
+        <div id="rpTimeline" class="timeline"></div>
+        <div id="rpInfo" class="rp-info"></div>
+      </div>
+    </main>
+
+    <aside class="inspector">
+      <div class="insp-tools">
+        <label class="check" title="Show the help line of every field"><input type="checkbox" id="helpToggle"> Help</label>
+        <span class="hint"><span class="changed-mark"></span> differs from the game default</span>
+      </div>
+      <div id="inspector"></div>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

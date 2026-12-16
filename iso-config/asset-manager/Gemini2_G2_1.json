@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "group": "Gemini2_G2_1",
+  "mgroup": "2xItems",
+  "src": "items-single/gemini-G2.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"Gemini_G2_1_01"},
+    {"row":1,"label":"Gemini_G2_1_02"},
+    {"row":2,"label":"Gemini_G2_1_03"},
+    {"row":3,"label":"Gemini_G2_1_04"},
+    {"row":4,"label":"Gemini_G2_1_05"},
+    {"row":5,"label":"Gemini_G2_1_06"},
+    {"row":6,"label":"Gemini_G2_1_07"},
+    {"row":7,"label":"Gemini_G2_1_08"},
+    {"row":8,"label":"Gemini_G2_1_09"},
+    {"row":9,"label":"Gemini_G2_1_10"},
+    {"row":10,"label":"Gemini_G2_1_11"},
+    {"row":11,"label":"Gemini_G2_1_12"},
+    {"row":12,"label":"Gemini_G2_1_13"},
+    {"row":13,"label":"Gemini_G2_1_14"},
+    {"row":14,"label":"Gemini_G2_1_15"},
+    {"row":15,"label":"Gemini_G2_1_16"},
+    {"row":16,"label":"Gemini_G2_1_17"},
+    {"row":17,"label":"Gemini2_G2_1_017"}
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "group": "TunnelTJoin",
+  "mgroup": "banana3",
+  "src": "banana3/TunnelTJoin.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"TunnelTJoin_000"},
+    {"row":1,"label":"TunnelTJoin_001"},
+    {"row":2,"label":"TunnelTJoin_002"},
+    {"row":3,"label":"TunnelTJoin_003"},
+    {"row":4,"label":"TunnelTJoin_004"},
+    {"row":5,"label":"TunnelTJoin_005"},
+    {"row":6,"label":"TunnelTJoin_006"},
+    {"row":7,"label":"TunnelTJoin_007"},
+    {"row":8,"label":"TunnelTJoin_008"},
+    {"row":9,"label":"TunnelTJoin_009"}
+  ]
+}

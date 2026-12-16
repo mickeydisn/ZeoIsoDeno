@@ -1,0 +1,39 @@
+/* =====================================================================
+   apps theme: design tokens shared by every web app.
+   Dark olive surfaces, warm text, amber accent (from Row Composer).
+   Apps change density with --control-h / --control-pad / --font-size.
+   ===================================================================== */
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg: #10120d;
+  --surface: #1a1d16;
+  --surface-2: #24281e;
+  --line: #3a4032;
+  --hover: rgba(243, 239, 228, .06);
+
+  /* text */
+  --text: #f3efe4;
+  --muted: #a39e8e;
+
+  /* roles */
+  --accent: #e2a53a;
+  --accent-ink: #1c1406;
+  --danger: #e07a68;
+  --warn: #e8873a;
+  --ok: #8fbf6a;
+  --info: #789cd6;
+
+  /* type */
+  --sans: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace;
+  --font-size: 14px;
+
+  /* shape and density */
+  --radius: 10px;
+  --radius-sm: 8px;
+  --gap: 10px;
+  --control-h: 40px;
+  --control-pad: 10px;
+}

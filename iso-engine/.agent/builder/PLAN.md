@@ -1,0 +1,462 @@
+# Plan: a clean, scalable `iso-engine/`
+
+Source: [Review.md](Review.md). Section numbers (§) point to it.
+
+Target: one-way imports `apps → iso-engine → libs/engine → iso-config`, one
+folder per feature, one tool system, typed messages both ways, no legacy
+next to live code. "Add a tool" should mean editing one file.
+
+---
+
+## How to use this plan
+
+**Each phase is independent.** You can start any phase from the current
+`main`, in any order, and merge it alone. No phase needs another phase to
+be done first. When two phases touch the same files, the phase says so under
+**Overlaps** and explains what to do in either order.
+
+Suggested order if you have no reason to choose another: 1 → 2 → 3 → 4 → 6 →
+5 → 7 → 8 → 9 → 10 → 11. The early phases are small and remove noise for the
+later ones. Phase 11 renames many files, so do it when no other phase is in
+progress.
+
+**Rules for every phase**
+
+- One branch per phase. Commit file moves (`git mv` + import updates)
+  separately from logic changes, so `git blame` stays readable.
+- Do not change behaviour unless the step says so.
+- Keep [`map/.agent/app-builder/AGENT.md`](../../map/.agent/app-builder/AGENT.md)
+  true: if a step moves a path it names, update the path.
+- Tick the boxes as you go. Add a line under the step if you had to do
+  something different.
+
+**Baseline (do once, before the first phase)**
+
+- [x] Run the checks below on `main` and write down the results here (some
+      may already fail). A phase must not add new failures.
+      Result (2026-12-16, branch `2027` at `28f445d`):
+      - `deno check`: **9 errors**, all known. 8× `TS2305` "gameState.ts has
+        no exported member 'Potion'" (importers: `craftPotionDialog.ts`,
+        `dialogHelpers.ts`, `potionListDialog.ts`, `toolHandlers-potion.ts`,
+        `handler-potions.ts`, `mapSyncManager.ts`, `mapWebDatabase.ts`,
+        `potionServerPersistence.ts`) + 1× `TS7006` in
+        `craftPotionDialog.ts:167` caused by the same missing type. Phase 5
+        (`protocol/types.ts` with `Potion`) or Phase 7 (`potion.types.ts`)
+        fixes them.
+      - `deno test`: 30 passed, 0 failed.
+- [ ] Note the steps of the manual smoke test below that work today.
+      (Not done: needs a browser. Run it by hand.)
+
+**Checks run at the end of every phase**
+
+```sh
+deno check iso-engine/gameWorker.ts apps/game-iso/web/js/main.ts webServer.ts
+deno test -A libs/engine/generator/map/tests apps/generator-city/tests
+```
+
+Manual smoke test (`deno task start`, open the game):
+
+1. The map shows; moving and zooming work.
+2. Raise terrain with brush size 1 and 3; paint a colour; place an asset.
+3. Use a potion; place a building.
+4. Reload: every change is still there.
+
+---
+
+## Phase 1: Fix the known bugs
+
+**Goal:** remove the six bugs listed in the Review appendix.
+**Overlaps:** Phase 6 rewrites the same tool and click code. If Phase 6 is
+done first, bugs 2 and 4 are already gone: tick them and move on.
+
+- [x] Bug 1: in `handlers/game/handler-tools/toolHandlers-attr.ts`
+      (`setActiveTool`), store `data.potionId`, not `data.toolId`, as the
+      active potion.
+      Done. The menu (`potionListDialog.ts`) does send `potionId`.
+- [x] Bug 2: remove the potion save after a click in `toolClick`
+      (`toolHandlers-action.ts`) and `mouseClick` (`handlers-interaction.ts`).
+      The check `"potionId" in result` never matches (the tool is `async`) and
+      the tool already saves the potion itself.
+      Done. Also removed `potionResult` from `toolExecuted` (worker sends and
+      the screen type in `handlers/screen/handler/handler-tools.ts`); it was
+      always `undefined`. Both handlers now `await executeAt(...)`, so
+      `toolExecuted` is sent after the tool finishes (before: right away).
+- [x] Bug 3: in `map/action/utils/withShape.ts`, build a new fields array
+      (`[...(base.meta?.fields ?? []), sizeField]`) instead of pushing into
+      `base.meta.fields`; handle a missing `meta`.
+- [x] Bug 4: call `resetPlateauState()` when the active tool changes (in
+      `setActiveTool`).
+- [x] Bug 5: make the default building of `ToolStateBuilding` a registry id
+      (for example `"lab_pipe_a"`), not `"WcBuildConf_LabPipeA"`.
+      Done (`toolState.ts`). Confirmed: `wcBuildAction.ts` looks the id up
+      with `getBuildingConfigEntry()` and returned early on the old default,
+      so "Place Building" did nothing until a building was picked in the menu.
+- [x] Bug 6: in `PlayerState.setXY`, compare `this.y != y`.
+      Done as `this.x != x || this.y != y` (log when either changes). It only
+      guards a `console.log`.
+- [ ] Smoke test steps 2–3; check that the craft dialog no longer shows a
+      "Brush Size" field on single-tile actions.
+      (Not done: needs a browser. Run it by hand before merging.)
+
+**Done when:** the six fixes are merged and the checks pass.
+
+**Status (2026-12-16):** six fixes made in the working tree of branch
+`2027` (not committed, no phase branch created). Checks: `deno check` = the
+same 9 baseline errors, no new ones; `deno test` = 30 passed. Left: the manual
+smoke test, then commit/merge.
+
+---
+
+## Phase 2: Delete dead code and duplicates
+
+**Goal:** remove code nothing uses, so later phases move less (§4.7).
+**Overlaps:** none. Before each delete, grep for the name across the whole
+repo, not only `iso-engine/`.
+
+- [x] Delete `tools/toolCmd.ts`.
+- [x] Delete `etc/utils/SingletonBase.ts`.
+- [x] Delete `map/factory/scripts/simplex-noise.js` (the `.ts` is used).
+      Note: `apps/game-iso/web/js/simplex-noise.js` is another unused copy
+      (nothing loads it). Left alone: outside `iso-engine/`.
+- [x] Remove the unused `toolRegistry` import in `mapIso/render/drawHoverOverlay.ts`.
+- [x] Structures: keep one of `drawStrucutre/vocanic.ts` and
+      `actionDrawVocanic.ts`, and one `swapPoint.ts`; delete the copy in
+      `action_deprecated/ex/` if nothing imports it.
+      Done. Nothing imports any `drawStrucutre/` file. Kept the `actionDraw*`
+      names (like the other files there): deleted `swapPoint.ts` (same as
+      `actionDrawSwapPoint.ts` but for spaces), `vocanic.ts`, and
+      `action_deprecated/ex/swapPoint.ts` (old `func:` format; `ex/` is gone).
+      **Warning:** `vocanic.ts` was not the same as `actionDrawVocanic.ts`: it
+      also raised the terrain (`lvlFlatSquare`/`lvlUpSquare`/`lvlRampShape`),
+      where `actionDrawVocanic.ts` only paints circles and has the ramp
+      commented out. If that version is wanted, get it back with
+      `git show 28f445d:iso-engine/map/action/drawStrucutre/vocanic.ts`.
+- [x] `wcBuilding2`: keep one asset set (`json/assets/` or
+      `conf/assetsCollection/`), point the code at it, delete the other.
+      Done. The code already used `conf/assetsCollection/`; deleted
+      `json/assets/` and the unused `json/tile_type/` too. Kept
+      `json/detail.md` (a doc of the tile types). AGENT.md updated.
+- [x] `map/interface.ts`: delete the interfaces nothing imports; leave a
+      comment on the rest saying they are stale.
+      Done. Only `IMapPersistence` is left (imported by `factoryMap.ts` and
+      `mapServerPersistence.ts`), with the stale note. AGENT.md updated.
+- [x] Move `entity/cityEntity2.ts` and `entity/v2/` to `__archive__/iso-engine/`
+      if nothing imports them (v1 is live, v3 is the target, see Phase 10).
+      Done (`__archive__/iso-engine/entity/`). Only use was a commented-out
+      block in `handlers-init.ts`; a comment there now says where v2 went.
+      Note: `__archive__/` is in `.gitignore`, so git sees these files as
+      deleted; the copy lives only on this disk (and in git history).
+- [ ] Smoke test step 1–4.
+      (Not done: needs a browser. Run it by hand before merging.)
+
+**Done when:** every listed file is deleted or archived, or has a note
+saying why it stays.
+
+**Status (2026-12-16):** all deletes done in the working tree of branch
+`2027`, on top of the Phase 1 changes (not committed, no phase branch).
+Every target was grepped across the whole repo first. Checks: `deno check` =
+the same 9 baseline errors, no new ones; `deno test` = 30 passed. Left: the
+manual smoke test, then commit/merge.
+
+---
+
+## Phase 3: `libs/engine` stops importing the game
+
+**Goal:** move the pure code that `libs/engine` reads from `iso-engine` into
+`libs/engine` (§7.2, §7.4). After this phase the library no longer depends
+on the game.
+**Overlaps:** Phase 9 also touches `map/factory/`. Either order works: only
+the import paths change.
+
+- [ ] Add `"@engine/": "./libs/engine/"` to the imports of `deno.json`.
+- [ ] Move `mapIso/asset/assetOptiConfig.ts` → `libs/engine/asset/sheetConfig.ts`.
+- [ ] Move `mapIso/asset/assetPlacement.ts` → `libs/engine/asset/placement.ts`.
+- [ ] Move `mapIso/utils/simpleIso/IsometricProjector.ts` and the iso maths
+      of `mapIso/utils/iso/` → `libs/engine/iso/`. Turn its `TilesMatrix`
+      import into a type-only import of a small interface.
+- [ ] Merge `map/generator/city/cityConf.ts` + `pathConfig.ts` →
+      `libs/engine/generator/city/conf.ts`.
+- [ ] Move `map/factory/data/{biomes,items}.ts` →
+      `libs/engine/generator/map/defaults.ts`.
+- [ ] Move `map/factory/scripts/simplex-noise.ts` and `etc/utils/color.ts` →
+      `libs/engine/core/`.
+- [ ] Move `map/persistence/const.ts` → `libs/engine/world/const.ts`.
+- [ ] Remove the last imports of `word.ts` / `map/object/*` from
+      `libs/engine/generator/map/conf.ts` (use a type, or a value from
+      `iso-config`). The golden test may keep comparing against `iso-engine`:
+      move that test to `iso-engine/` (it tests that the game and the library
+      agree), so `libs/` stays clean.
+- [ ] Update every importer to `@engine/...` (game, `libs/server`,
+      `apps/asset-*`, `apps/generator-*`).
+- [ ] Run the golden tests; they must pass unchanged.
+- [ ] Add a check (test file or pre-commit) that
+      `grep -rE "iso-engine|@iso-game|@iso-web" libs/` is empty.
+
+**Done when:** the grep is empty, the checks pass, smoke test steps 1–2 work.
+
+---
+
+## Phase 4: Server code leaves the engine
+
+**Goal:** the engine runs in a browser worker; it must not hold oak routers,
+SQLite or `Deno.*` (§7.2, §7.4).
+**Overlaps:** none.
+
+- [ ] Move `mapIso/asset/assetConfigFiles.ts` → `libs/server/assetConfigFiles.ts`.
+      Keep `ASSET_CONFIG_URL` (or whatever the client reads) in `iso-config`.
+- [ ] Move `map/persistence/db/serverDatabase.ts`,
+      `map/persistence/map/mapRouter.ts`, `map/persistence/user/userRouter.ts`
+      → `libs/server/world/` (`apps/game-world` also opens the db, so a lib
+      fits better than `apps/game-iso/server/`).
+- [ ] Update the importers: root `webServer.ts`, `apps/game-world/worldFiles.ts`,
+      `libs/server/config`, `apps/asset-*`, `apps/generator-map`.
+- [ ] Check that `map/persistence/` now holds only client code
+      (`mapWebDatabase`, `mapWebPersistence`, `mapServerPersistence`,
+      `mapSyncManager`, `syncChunks`, `potionServerPersistence`).
+- [ ] Add a check: `grep -rE "Deno\.|from \"[^\"]*oak" iso-engine/ --include=*.ts`
+      is empty.
+- [ ] Smoke test step 4 (reload keeps changes = server routes still work);
+      open each asset tool app once.
+
+**Done when:** the grep is empty and saving to the server still works.
+
+---
+
+## Phase 5: Typed border with the web app (`protocol/`)
+
+**Goal:** the engine never imports `@iso-web`; the web app reaches the worker
+only through typed messages and imports only types from `iso-engine/protocol/`
+(§6.6, §7.2, §7.4).
+**Overlaps:** Phase 7 moves handler files into `features/`; if it is done
+first, the `ctx.emit` calls are made there instead. Phase 6 changes
+`toolExecuted`; whichever phase is second adapts its type in
+`protocol/toScreen.ts`.
+
+- [ ] Create `iso-engine/protocol/` with `input.ts`, `toWorker.ts`,
+      `toScreen.ts`, `types.ts`, `index.ts`.
+- [ ] Move `TypeKeysActionUpdate` and the key names from
+      `apps/game-iso/web/js/main/keyboad.ts` → `protocol/input.ts`; the DOM
+      listener stays in the web app. Update the two engine importers.
+- [ ] `protocol/toWorker.ts`: re-export the message types derived from the
+      game handler list (today in `handlers/handlers.ts`).
+- [ ] `protocol/toScreen.ts`: declare every event the worker sends (FPS,
+      tileInfo, toolExecuted, potionDBSynced, itemsBox, assets…). Find them
+      by grepping `action:` in sends from the worker.
+- [ ] Add `ctx.emit(name, payload)` to the game context, typed by
+      `toScreen.ts`. Replace each literal `{ action: "...", ... }` send with it.
+- [ ] `protocol/types.ts`: the plain types the UI needs (`Potion`,
+      `PotionActionEntry` (one copy), the parts of `ItemsBox`, building config
+      info, `ActionField`). The model classes import them from here too.
+- [ ] Move `handlers/screen/` → `apps/game-iso/web/js/screen/`. The web app
+      implements the handlers against `toScreen.ts`, so a missing handler is
+      a type error.
+- [ ] Menu: replace the 18 `postMessage({ action: "setActiveTool", ... })`
+      and the `"updateKeyboard"` post in `keyboad.ts` with `msgToWorker.*`.
+- [ ] Menu: replace the raw `MessageHandler` in `assetMenu`, `assetDialog`,
+      `buildingMenu`, `building/states` with the typed `ScreenMessageHandler`.
+- [ ] Web app: import engine types only from `@iso-game/protocol/` (no more
+      `../../../../../../iso-engine/` paths, no model classes).
+- [ ] Add checks: `grep -r "@iso-web" iso-engine/` is empty;
+      `grep -rE "iso-engine/|@iso-game/" apps/game-iso/web/js/ | grep -v protocol/ | grep -v gameWorker.ts`
+      lists only the bus (`handlers/handlers.ts`) if anything.
+- [ ] Smoke test steps 1–4 and every menu section once.
+
+**Done when:** both greps pass and every menu action still reaches the worker.
+
+---
+
+## Phase 6: One tool system
+
+**Goal:** one registry, one click pipeline, one tool shape with a typed
+result and its own state; brush tools become data (§4.2, §4.4, §4.5, §6.2–6.4).
+**Overlaps:** Phase 1 bugs 2 and 4 (this phase removes the same code; fine in
+either order). Phase 7 moves tool files; if it is done first, rewrite the
+tools where they are.
+
+- [ ] Write the `ToolService` (in `ctx`): index built from the tool list,
+      duplicate keys throw at startup, `setActive(key)`, `active()`,
+      `click(tile)` (always `await`s), feature state access.
+- [ ] Delete the `ToolRegistry` singleton (`tools/toolRegistry.ts`); move
+      what `ToolState` keeps (brush, colour, asset, potion, building) into
+      the service or its state slices.
+- [ ] Write one `screenToWorldTile()` and use it in `mouseMove`,
+      `mouseClick` and `GameWorker.sendHoveredTileInfo`.
+- [ ] Make `mouseClick` and `toolClick` call the same path:
+      `tile → tools.click(tile) → emit toolExecuted`. Remove the other code.
+- [ ] Object-form `defineTool({ key, name, icon, category, brush, state, execute })`.
+      `ToolResult = { ok: boolean; reason?: string }`. Other data for the UI
+      goes through an event, not the return value.
+- [ ] `category` becomes a string declared by each tool file (no closed
+      union in `tools/type.ts`).
+- [ ] Tool state: created by the service, reset on activate (plateau's
+      target moves there; remove the module globals).
+- [ ] Add a test: `iterShape(x, y, 1, "square")` yields only `(x, y)`.
+- [ ] Write `brushTool({ key, name, icon, category, action })` that always
+      calls the shape variant with `size = brush`.
+- [ ] Rewrite `layerTools.ts`, `terrainTools.ts`, `colorTools.ts`,
+      `assetTools`, the building tool and the potion tool, one file per commit.
+- [ ] Smoke test step 2 with each tool of the menu, brush 1 and 3; plateau
+      twice, switching tool between the two clicks.
+
+**Done when:** `toolRegistry.ts` is gone, no `if (bsize <= 1)` is left, there
+is one click path, and every menu tool works.
+
+---
+
+## Phase 7: One folder per feature
+
+**Goal:** a feature (tools + messages + state) lives in one folder and is
+registered with one line; the three hand-written lists go away (§4.1, §5,
+§6.1).
+**Overlaps:** Phases 5 and 6 (see their notes). This phase works with the
+tool shape that exists when you start it.
+
+- [ ] Write `defineFeature({ id, tools, handlers, state })` and a typed
+      `mergeFeatures()` that keeps the literal handler types (so
+      `msgToWorker.*` stays typed). Check with `deno check` before moving
+      any file.
+- [ ] Create `features/index.ts` with `FEATURES = [...] as const`; derive
+      the tool list and the game handler list from it.
+- [ ] One commit per feature, moving its files into `features/<id>/`:
+      `terrain`, `layer`, `color`, `asset`, `itemsBox`, `potion`, `building`,
+      `view`, `query`. Name files `<id>.tools.ts`, `<id>.handlers.ts`,
+      `<id>.state.ts` (§6.8).
+- [ ] Potion: one `potion.types.ts` (remove the second `PotionActionEntry`
+      in `gameState.ts`), `potion.store.ts` for the database calls, drop the
+      unused `activePotionId` in `PlayerState` if nothing reads it.
+- [ ] ItemsBox: tools that change tiles outside an action call
+      `markChunkDirty` in one place (§3.2 rule 3).
+- [ ] Delete `tools/register.ts`, `handlers/game/handler-tools/toolHandlers.ts`
+      and the hand-written list in `handlers/game/index.ts` (keep the core
+      handlers: init, render, view, input).
+- [ ] Smoke test steps 1–4.
+
+**Done when:** adding a tool to an existing feature means editing one file,
+and adding a feature means one folder + one line in `features/index.ts`.
+
+---
+
+## Phase 8: Services in the context
+
+**Goal:** code gets its dependencies from `ctx.services`, not from
+singletons or module globals; the import cycles go away (§4.3, §6.5).
+**Overlaps:** touches many files but only their imports and first lines;
+rebase is easy. Can be spread over several merges: each module is one step.
+
+- [ ] Write `GameServices` and `createServices()` (map, actions, sync, db,
+      assets, world, tools, state). At first it calls the existing
+      `getInstance()`s.
+- [ ] Add `services` to the game context; type the context without naming
+      `GameWorker` (breaks the `contexts.ts` ↔ `gameWorker.ts` cycle).
+- [ ] Replace, module by module: `FactoryMap.getInstance()`,
+      `TilesActions.getInstance()`, `mapSyncManager`, `mapDB`,
+      `gobalGameState`, the tool registry if still there. One commit each.
+- [ ] Move `handlers/game/states/` → `runtime/state/` (or where Phase 11
+      puts it); remove the player's import of `mapIso/render/` (pass the
+      animator in, or keep the animation state in render).
+- [ ] Check there is no cycle left: `deno info iso-engine/gameWorker.ts`
+      shows no `contexts.ts` ↔ `gameWorker.ts` ↔ `handlers.ts` loop.
+- [ ] Smoke test steps 1–4.
+
+**Done when:** `grep -r "\.getInstance()" iso-engine/` finds calls only in
+`createServices()`, and no module global holds game state.
+
+---
+
+## Phase 9: The game uses the `libs/engine` map generator
+
+**Goal:** one terrain generator; the map config edited in
+`apps/generator-map` reaches the game (§7.3).
+**Overlaps:** Phase 3 (import paths only).
+
+- [ ] Run the golden test `libs/engine/generator/map/tests/map_test.ts`: it
+      must pass before you start.
+- [ ] Write the adapter in `map/factory/`: generated cell → `RawTile`.
+- [ ] `ChunkGen` / `FactoryTile*` call `libs/engine/generator/map` through
+      the adapter; read the `MapConf` from `iso-config` like the tools do.
+- [ ] Golden test still passes; compare a few chunks by eye in the game.
+- [ ] Check that saved deltas still apply (same `gen*` values = no visual
+      change on an existing save).
+- [ ] Delete the old generator code in `map/factory/` that nothing calls.
+- [ ] Change a value in `apps/generator-map`, reload the game, see it.
+
+**Done when:** `map/factory/` is only the adapter and the golden test passes.
+
+---
+
+## Phase 10: Generators and entities off the legacy code
+
+**Goal:** remove `action_deprecated/`, the model → tools import, and the
+old entity versions (§4.6, §4.7, §6.7).
+**Overlaps:** none in code; it needs play-testing time.
+
+- [ ] Move `tools/building/buildingConfigRegistry.ts` next to the building
+      generator (`map/generator/wcBuilding2/registry.ts`, or
+      `generators/building/` after Phase 11). The tool imports the registry,
+      never the reverse.
+- [ ] Add a header to `action_deprecated/`: "do not import from new code".
+- [ ] City: replace `action_deprecated` calls with `cmd.*` + `TilesActions`,
+      or call `libs/engine/generator/city/sim` (already a port). Run
+      `apps/generator-city/tests/city_test.ts` before and after.
+- [ ] Buildings: same for `wcBuilding2`. First decide (and write here)
+      whether `libs/engine/generator/building` can replace it or not.
+- [ ] Move `action_deprecated/` to `__archive__/iso-engine/`.
+- [ ] Add `defineStructure(key, conf => TileCommandBuilder)` and register
+      the structures of `drawStrucutre/`; optional `place_structure` tool.
+- [ ] Entities: wire v3 (goals + scripts) in place of `cityEntity.ts` (v1);
+      archive v1.
+- [ ] Play a city and a few buildings; reload; NPCs move.
+
+**Done when:** no file imports `action_deprecated/`, `entity/` holds one
+version, and the model imports nothing from `tools/`.
+
+---
+
+## Phase 11: Final shape, names and docs
+
+**Goal:** the folder layout of §5.2 and the names of §4.8, plus the docs
+that keep it that way. Pure renames: no logic change.
+**Overlaps:** touches almost every file. Start it when no other phase branch
+is open; any phase done later simply uses the new paths.
+
+- [ ] Layer folders (`git mv` + imports, one commit each):
+      `etc/handlers/` → `core/bus/`, `etc/utils/` → `core/utils/`,
+      `mapIso/` → `render/`, `map/generator/` → `generators/`,
+      `word.ts` → `world/world.ts`, `entity/` → `world/entity/`,
+      `gameWorker.ts` + loop + context → `runtime/`. Keep a one-line
+      re-export at `iso-engine/gameWorker.ts` if the web bundler entry needs
+      the old path.
+- [ ] Split the frame loop out of `gameWorker.ts` into `runtime/loop.ts`.
+- [ ] Typos (one commit): `gobalGameState`, `payerState.ts`, `drawStrucutre`,
+      `vocanic`, `CitizenTrais`, `CitienBheavior`, `HandelersMap`,
+      `temporatyItems`, `getChuck`, and `keyboad.ts` in the web app.
+- [ ] Folder style: camelCase, no version suffixes (`wcBuilding2` →
+      `building`, `cityEntity2` gone). One file suffix for actions
+      (`.action.ts`).
+- [ ] Replace the remaining `../../../../iso-engine/` paths repo-wide with
+      `@iso-game/`.
+- [ ] Write `iso-engine/.agent/AGENT.md`: the layer rule (§5.1), the
+      invariants (§3.2), the conventions table (§6.8), the "add a tool" and
+      "add a feature" recipes (§6.9), and the border checks.
+- [ ] Update `map/.agent/app-builder/AGENT.md` paths.
+- [ ] Put the border greps of Phases 3–5 in one script (for example
+      `iso-engine/.agent/check-border.sh`) and run it in a pre-commit hook or
+      a test.
+- [ ] Full smoke test.
+
+**Done when:** the tree matches §5.2 (or this file says where and why it
+differs) and the checks script passes.
+
+---
+
+## End state (all phases done)
+
+- [ ] `libs/` imports nothing from `iso-engine/` or the apps.
+- [ ] `iso-engine/` has no `Deno.*`, oak, DOM or `@iso-web`.
+- [ ] The web app talks to the worker only through `msgToWorker` and imports
+      only `iso-engine/protocol/`.
+- [ ] One tool system, one click pipeline, no tool module globals.
+- [ ] A feature is one folder + one line; a tool is one file.
+- [ ] One terrain generator; city and buildings off `action_deprecated`.
+- [ ] Services come from `ctx`; no import cycles.
+- [ ] `iso-engine/.agent/AGENT.md` describes all of the above.

@@ -1,0 +1,87 @@
+/// <reference lib="dom" />
+/**
+ * Left column: every sheet, by folder, with how the configs use it. An
+ * animation folder (the Row Composer's export of an animation group) is one
+ * item, with the animation icon.
+ */
+import { byId, h, rememberFolders } from "../../../../libs/web/dom.ts";
+import { animIcon } from "../../../../libs/web/icons.ts";
+import { isDirty, itemCount, itemMatches, itemStatus, outsideCount } from "../../../../libs/engine/asset/manager/model.ts";
+import type { SheetItem, SheetStatus } from "../types.ts";
+import type { AppContext } from "./context.ts";
+
+const STATUS_TEXT: Record<SheetStatus, string> = {
+  used: "every row has an asset",
+  partial: "some rows have no asset",
+  empty: "config with no asset",
+  unused: "no config: not loaded by the game",
+  missing: "the config's PNG is not in the folder",
+};
+
+export class SheetListView {
+  private readonly root = byId("sheetList");
+  /** Folders the user opened or closed (all are open by default). */
+  private readonly toggled = rememberFolders(this.root);
+
+  constructor(private readonly ctx: AppContext) {
+    this.root.addEventListener("click", (event) => {
+      const item = (event.target as Element).closest<HTMLElement>("[data-path]");
+      if (item) ctx.select(item.dataset.path!);
+    });
+  }
+
+  render(): void {
+    const { state } = this.ctx;
+    const items = this.ctx.items();
+    const shown = items.filter((item) => itemMatches(item, state.filter, state.search));
+
+    const folders = new Map<string, SheetItem[]>();
+    for (const item of shown) {
+      const folder = item.path.includes("/") ? item.path.slice(0, item.path.lastIndexOf("/")) : "";
+      folders.set(folder, [...folders.get(folder) ?? [], item]);
+    }
+
+    const nodes = [...folders].map(([folder, list]) => {
+      const details = h(
+        "details",
+        { class: "folder disclose", dataset: { folder } },
+        h("summary", null, folder || "(root)", h("span", { class: "count" }, list.length)),
+        h("div", { class: "folder-items" }, ...list.map((item) => this.itemNode(item))),
+      );
+      details.open = (this.toggled.get(folder) ?? true) || list.some((i) => i.path === state.selected);
+      return details;
+    });
+    this.root.replaceChildren(
+      ...(nodes.length ? nodes : [h("p", { class: "empty" }, "No sheet matches.")]),
+    );
+
+    const count = (s: SheetStatus) => items.filter((i) => itemStatus(i) === s).length;
+    byId("totals").textContent = `${state.entries.length} configs · ${items.length} sheets · ${
+      count("unused")
+    } unused`;
+  }
+
+  private itemNode(item: SheetItem): HTMLButtonElement {
+    const status = itemStatus(item);
+    const name = item.path.split("/").pop()!;
+    const group = item.entries[0]?.config.group;
+    const outside = item.entries.reduce((n, e) => n + outsideCount(item.sheet, e.config), 0);
+    const files = item.sheet?.files;
+    const kind = files ? `\nAnimation folder: ${files.length} animation${files.length === 1 ? "" : "s"} (${files.map((f) => f.name).join(", ")})` : "";
+    return h(
+      "button",
+      {
+        type: "button",
+        class: "menu-item" + (item.path === this.ctx.state.selected ? " is-active" : ""),
+        title: `${item.path}${files ? "/" : ""}${group ? ` -> ${group}` : ""}${kind}\n${STATUS_TEXT[status]}${
+          outside ? `\n${outside} assets ${files ? "with no file" : "below the last row of the sheet (cut empty)"}` : ""
+        }`,
+        dataset: { path: item.path },
+      },
+      files && animIcon("Animation folder: one PNG per animation"),
+      h("span", { class: "name" }, files ? `${name}/` : name),
+      item.entries.some(isDirty) && h("span", { class: "dirty-dot", title: "Not saved" }),
+      h("span", { class: `badge ${status}${outside ? " over" : ""}` }, status === "unused" || status === "missing" ? status : itemCount(item)),
+    );
+  }
+}

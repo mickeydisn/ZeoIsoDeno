@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "dir": "banana3-items",
+  "sheets": {
+    "Gemini_Generated_Image_53xk5d53xk5d53xk.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {
+        "0:0": { "offset_y": 2 },
+        "0:1": { "offset_y": 2 },
+        "0:2": { "offset_y": 2 },
+        "0:3": { "offset_x": -1, "offset_y": 2 }
+      },
+      "tiles": {
+        "0": { "form": "box", "w": 1, "d": 1, "h": 1.15 }
+      }
+    },
+    "Gemini_Generated_Image_83ra6p83ra6p83ra.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Gemini_Generated_Image_aulj5maulj5maulj.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Gemini_Generated_Image_pr4u0vpr4u0vpr4u.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Gemini_Generated_Image_py2wxpy2wxpy2wxp.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Gemini_Generated_Image_qw4pndqw4pndqw4p.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Gemini_Generated_Image_t7c9x4t7c9x4t7c9.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Gemini_Generated_Image_tow9g9tow9g9tow9.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Gemini_Generated_Image_u3qxcnu3qxcnu3qx.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Gemini_Generated_Image_vkx93ovkx93ovkx9.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    }
+  }
+}
