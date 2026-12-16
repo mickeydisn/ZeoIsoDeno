@@ -10,10 +10,10 @@ import {
   type CityConf,
   type CityField,
   type CitySectionKey,
-} from "../../../../IsoGame/map/generator/city/cityConf.ts";
-import { esc } from "../../../lib/web/dom.ts";
+} from "../../../../iso-engine/map/generator/city/cityConf.ts";
+import { esc } from "../../../../libs/web/dom.ts";
 import type { BuildingType } from "../api.ts";
-import { type FieldPath, getField, isDefault, rgbToHex, unknownBuildTypes } from "../../../lib/engine/generator/city/model.ts";
+import { type FieldPath, getField, isDefault, rgbToHex, unknownBuildTypes } from "../../../../libs/engine/generator/city/model.ts";
 import { cssRgb, typeColor } from "./render.ts";
 
 export const fieldId = (p: FieldPath) => `f-${p.section ?? "top"}-${p.key}`;
@@ -123,7 +123,7 @@ export function renderInspector(root: HTMLElement, v: InspectorView): void {
     : "";
 
   root.innerHTML = `
-    <div class="panel-h"><h2>${esc(v.name)}.json</h2><p class="hint">IsoConf/generator-city/</p></div>
+    <div class="panel-h"><h2>${esc(v.name)}.json</h2><p class="hint">iso-config/generator-city/</p></div>
     <div class="inspector-body insp-head">
       ${problems}
       <label class="field">Description

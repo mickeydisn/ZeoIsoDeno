@@ -1,6 +1,6 @@
-# Agent notes: `IsoGame/map/`
+# Agent notes: `iso-engine/map/`
 
-**What this file is.** A map of `IsoGame/map/` for an agent (or a person)
+**What this file is.** A map of `iso-engine/map/` for an agent (or a person)
 about to change it: what each folder does, how a tile is made, changed and
 saved, and the rules the code relies on but doesn't state. Read it before
 exploring; then open only the files it points to.
@@ -14,21 +14,21 @@ remove it.
 
 ## 1. Role of the folder
 
-`IsoGame/map/` is the game's **world model**. It covers:
+`iso-engine/map/` is the game's **world model**. It covers:
 
-- **Generation**: tiles from noise, seeded by `World.seed` (`IsoGame/word.ts`).
+- **Generation**: tiles from noise, seeded by `World.seed` (`iso-engine/word.ts`).
 - **Storage in memory**: chunks of 32 × 32 tiles, made on demand.
 - **Editing**: the tile actions that tools call.
 - **Persistence**: IndexedDB in the browser, SQLite on the server, and the
   sync between them.
 - **Older generators**: cities and buildings.
 
-It runs inside the **game web worker** (`IsoGame/gameWorker.ts`), except for
+It runs inside the **game web worker** (`iso-engine/gameWorker.ts`), except for
 `persistence/db/serverDatabase.ts` and `persistence/map/mapRouter.ts`, which
 run on the Deno server (`webServer.ts`).
 
-The import alias `@iso-game/` points to `./IsoGame/` (see `deno.json`).
-Drawing the map is not done here. It lives in `IsoGame/mapIso/`.
+The import alias `@iso-game/` points to `./iso-engine/` (see `deno.json`).
+Drawing the map is not done here. It lives in `iso-engine/mapIso/`.
 
 ```
 map/
@@ -82,7 +82,7 @@ map/
 - `Tile.getChuck` (sic) calls `getChunk`, so it also creates the chunk.
 - Chunk ids are strings `"cx_cy"`, such as `"0_-1"`. Code splits them on
   `_`, which works for negative numbers.
-- The map generation is ported to `IsoGameAddon/lib/engine/generator/map/`.
+- The map generation is ported to `libs/engine/generator/map/`.
   Its golden test (`tests/map_test.ts`) imports `object/chunk.ts` and
   `object/tileRaw.ts`. **A change to the noise, the scale curves, the colours
   or the smoothing here breaks that test**, so update both together.
@@ -141,10 +141,10 @@ After each `doAction`, `handleAutoSave()` marks the chunks of
 
 Callers outside `action/` that change a tile directly must call
 `mapSyncManager.markChunkDirty(chunk)` themselves. Examples:
-`IsoGame/tools/tiles/assetTools.ts` (ItemsBox) and
-`IsoGame/handlers/game/handler-tools/toolHandlers-itemsBox.ts`.
+`iso-engine/tools/tiles/assetTools.ts` (ItemsBox) and
+`iso-engine/handlers/game/handler-tools/toolHandlers-itemsBox.ts`.
 
-The tools (`IsoGame/tools/`) call actions. Example: the Place Asset tool calls
+The tools (`iso-engine/tools/`) call actions. Example: the Place Asset tool calls
 `cmd.itemForceKey`.
 
 `generator/action_deprecated/tileActions.ts` is the older action class.
@@ -194,7 +194,7 @@ Chunks that exist only on the server stay there, and are read on demand.
 - `POST /api/map/deltas` with `{ cx, cy, deltas, replace?, updatedAt? }`
 - `GET /api/map/chunks` → `{ chunks: [{ cx, cy, updated }] }`
 
-**Saved worlds.** `IsoGameAddon/game-world/worldFiles.ts` opens one
+**Saved worlds.** `apps/game-world/worldFiles.ts` opens one
 `mapServerDatabase` per world (`world_data/<name>.db`). The default world is
 `serverDataBase` / `map_data.db`. It uses `getChunkSummary`,
 `getDeltasInRange`, `getMeta` and `setMeta` (the `world_meta` table).
@@ -228,7 +228,7 @@ These are all lazy singletons (`getInstance()`), one per worker:
 `mapDB` and `serverDataBase` are module instances.
 
 The seed comes from `World.getInstance().seed`, which is hard-coded to
-`"mickey"` in `IsoGame/word.ts`. The generators read it once, when they are
+`"mickey"` in `iso-engine/word.ts`. The generators read it once, when they are
 created.
 
 `MapSyncManager` starts its `setInterval` when the module is imported.
@@ -243,12 +243,12 @@ Importing it in a test or on the server starts the timer.
 | Why isn't an edit saved / why did it come back? | `object/tile.ts` (checkDirty, toDeltaJson), then `persistence/db/mapSyncManager.ts` |
 | How is a tile's height / colour / flora made? | `object/tileRaw.ts` → `factory/factoryTileGenerator.ts`, `factory/factoryTileRawGenerator.ts` |
 | Add a brush or edit action | `action/actions/registry.ts` + a family module, `action/utils/withShape.ts` |
-| Tool that edits tiles | `IsoGame/tools/` (e.g. `tools/tiles/assetTools.ts`) |
-| Worker start, persistence wiring | `IsoGame/handlers/game/handler/handlers-init.ts` |
+| Tool that edits tiles | `iso-engine/tools/` (e.g. `tools/tiles/assetTools.ts`) |
+| Worker start, persistence wiring | `iso-engine/handlers/game/handler/handlers-init.ts` |
 | Server db schema | `persistence/db/serverDatabase.ts` (`initSchema`) |
-| Map generator port / golden test | `IsoGameAddon/lib/engine/generator/map/` |
-| Building / city generators | `generator/wcBuilding2/`, `generator/city/`; the ported config editors are in `IsoGameAddon/lib/engine/generator/{building,city}/` |
+| Map generator port / golden test | `libs/engine/generator/map/` |
+| Building / city generators | `generator/wcBuilding2/`, `generator/city/`; the ported config editors are in `libs/engine/generator/{building,city}/` |
 
-There are no tests inside `IsoGame/map/`. The checks that cover it are in
-`IsoGameAddon/lib/engine/generator/map/tests/` and
-`IsoGameAddon/game-world/tests/`.
+There are no tests inside `iso-engine/map/`. The checks that cover it are in
+`libs/engine/generator/map/tests/` and
+`apps/game-world/tests/`.

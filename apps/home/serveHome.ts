@@ -1,14 +1,14 @@
 /**
- * Serve the home page: / and /home/* -> IsoGameAddon/home/web/*.
+ * Serve the home page: / and /home/* -> apps/home/web/*.
  *
  * The page lists every app of APP_LINKS (lib/web/appNav.ts), by section.
  * index.html uses absolute /home/... URLs, so it works from / as well.
  *
  * In webServer.ts:  app.use(homeRouter.routes());
- * Alone:            deno run -A IsoGameAddon/home/serveHome.ts  (port 8087)
+ * Alone:            deno run -A apps/home/serveHome.ts  (port 8087)
  */
 import { Router, send } from "https://deno.land/x/oak/mod.ts";
-import { mountWebApp, pathFrom, serveStandalone } from "../lib/server/webApp.ts";
+import { mountWebApp, pathFrom, serveStandalone } from "../../libs/server/webApp.ts";
 
 export const HOME_MOUNT = "/home";
 const HOME_WEB_DIR = pathFrom(import.meta.url, "./web");

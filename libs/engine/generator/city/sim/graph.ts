@@ -1,9 +1,9 @@
 /**
- * Port of NodeMap, GraphTileNode and CityNode (IsoGame/map/generator/city/)
+ * Port of NodeMap, GraphTileNode and CityNode (iso-engine/map/generator/city/)
  * on the simulator's map. The logic and the order of every sort are the
  * game's; array lookups became sets where the result is the same.
  */
-import type { CityPathParamSectionGrow } from "../../../../../../IsoGame/map/generator/city/pathConfig.ts";
+import type { CityPathParamSectionGrow } from "../../../../../iso-engine/map/generator/city/pathConfig.ts";
 import { PathFactory } from "./path.ts";
 import type { SimTile, SimWorld } from "./world.ts";
 

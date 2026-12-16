@@ -3,7 +3,7 @@
  */
 
 import { DialogManager } from "../dialog.ts";
-import { MessageHandler } from "../../../../../../IsoGame/etc/handlers/messageHandler.ts";
+import { MessageHandler } from "../../../../../../iso-engine/etc/handlers/messageHandler.ts";
 
 // ============================================================================
 // MODULE STATE

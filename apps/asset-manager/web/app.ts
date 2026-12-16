@@ -1,19 +1,19 @@
 /// <reference lib="dom" />
 /**
  * Asset Manager: lists the PNG sheets of the asset folder, shows which ones
- * the configs (IsoConf/asset-manager/<group>.json) use, and edits those configs:
+ * the configs (iso-config/asset-manager/<group>.json) use, and edits those configs:
  * which rows are assets, their labels (or default names), the layout and
  * directions. Each config is saved on its own file.
  *
  * AssetManagerApp owns the state and the views (ui/*), and implements the
  * AppContext they call back into.
  */
-import { byId, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../lib/web/dom.ts";
-import { clampNum } from "../../lib/engine/core/num.ts";
-import { AnimTicker, loadAnimSettings } from "../../lib/web/animPreview.ts";
+import { byId, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../../libs/web/dom.ts";
+import { clampNum } from "../../../libs/engine/core/num.ts";
+import { AnimTicker, loadAnimSettings } from "../../../libs/web/animPreview.ts";
 import { deleteConfig, fetchComposerConfigs, fetchState, putConfig, SheetCache } from "./api.ts";
-import { type ConfigChange, configClient } from "../../lib/web/configClient.ts";
-import { entryFromFile, isDirty, markSaved, newConfig, revert, sheetItems } from "../../lib/engine/asset/manager/model.ts";
+import { type ConfigChange, configClient } from "../../../libs/web/configClient.ts";
+import { entryFromFile, isDirty, markSaved, newConfig, revert, sheetItems } from "../../../libs/engine/asset/manager/model.ts";
 import type { AppContext, AppState, RenderOptions } from "./ui/context.ts";
 import { SheetListView } from "./ui/sheetList.ts";
 import { SheetView } from "./ui/sheetView.ts";

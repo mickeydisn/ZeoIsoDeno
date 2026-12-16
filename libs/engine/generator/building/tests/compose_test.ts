@@ -1,7 +1,7 @@
 /**
  * Composing configs: rename a layer, import layers of another config.
  *
- *   deno test IsoGameAddon/lib/engine/generator/building/tests/
+ *   deno test libs/engine/generator/building/tests/
  */
 import { assert, assertEquals } from "@std/assert";
 import { createDefaultConfig } from "../config/defaultConfig.ts";

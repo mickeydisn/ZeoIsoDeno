@@ -12,7 +12,7 @@ import {
   TypeAssetGroupConfig,
   TypeAssetImageConfig,
 } from "./assetOptiConfig.ts";
-import { ASSET_CELL_H, ASSET_CELL_W } from "../../../IsoConf/Constant.ts";
+import { ASSET_CELL_H, ASSET_CELL_W } from "../../../iso-config/Constant.ts";
 import { canvasFilterStrToValue, colorVariation } from "./assetUtils.ts";
 
 export type TypeAsset = {
@@ -36,7 +36,7 @@ export class AssetLoaderOpti {
 
   /**
    * Creates a loader and loads its sheets: `assetList`, or every config of
-   * IsoConf/asset-manager (fetched from the server).
+   * iso-config/asset-manager (fetched from the server).
    */
   static async create(
     assetList?: TypeAssetGroupConfig[],

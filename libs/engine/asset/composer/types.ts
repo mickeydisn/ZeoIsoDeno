@@ -39,7 +39,7 @@ export interface Group {
 export interface ComposerState {
   /**
    * Working folder relative to the repository root, for a config of
-   * IsoConf/asset-composer/; "" for a conf-composer.json kept
+   * iso-config/asset-composer/; "" for a conf-composer.json kept
    * inside the folder.
    */
   folder: string;
@@ -59,7 +59,7 @@ export interface ComposerState {
 /** conf-composer.json (version 2), snake_case on disk. */
 export interface ComposerConfigFile {
   version: 2;
-  /** Only in the configs of IsoConf/asset-composer/. */
+  /** Only in the configs of iso-config/asset-composer/. */
   folder?: string;
   input_path: string;
   output_path: string;

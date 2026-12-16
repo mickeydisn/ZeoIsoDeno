@@ -3,10 +3,10 @@
  * the rendering, on a small synthetic character drawn with the reference
  * colours (the real sheets: generator-annimation/tests).
  *
- *   deno test -A IsoGameAddon/lib
+ *   deno test -A libs
  */
 import { assert, assertAlmostEquals, assertEquals, assertNotEquals } from "@std/assert";
-import { ASSET_CELL_H, ASSET_CELL_W } from "../../../../../../IsoConf/Constant.ts";
+import { ASSET_CELL_H, ASSET_CELL_W } from "../../../../../iso-config/Constant.ts";
 import { colourDist, hexToLab, hexToRgb, labImage, labToHex, normHex, rgbToHex } from "../color.ts";
 import {
   defaultVariant,

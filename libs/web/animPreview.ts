@@ -10,7 +10,7 @@
  *  - animStrip: the animated view of one asset, a canvas per shown direction.
  * View only: nothing here is written to a config.
  */
-import { ASSET_ANIM_FRAMES, ASSET_DIRS_ANIM } from "../../../IsoConf/Constant.ts";
+import { ASSET_ANIM_FRAMES, ASSET_DIRS_ANIM } from "../../iso-config/Constant.ts";
 import { clampNum } from "../engine/core/num.ts";
 import { h, readLocal, writeLocal } from "./dom.ts";
 

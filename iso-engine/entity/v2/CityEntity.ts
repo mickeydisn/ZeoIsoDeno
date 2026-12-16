@@ -1,7 +1,7 @@
 // cityEntity.ts
 
 // import { PathFactory } from "../path.js";
-import { FactoryMap } from "../../map/f../../map/object/tile.ts.ts";
+import { FactoryMap } from "../../map/map/object/tile.ts.ts";
 import { Tile } from "../../map/object/tile.ts";
 import { World } from "../../word.ts";
 import { CITIZEN_NAME } from "../CitizenTrais.ts";

@@ -1,13 +1,13 @@
 /** HTML <option> list builders for edge-label selects. */
-import type { BuildingConfig, EdgeLabel } from "../../../lib/engine/generator/building/types.ts";
+import type { BuildingConfig, EdgeLabel } from "../../../../libs/engine/generator/building/types.ts";
 import {
   allLabels,
   edgeTypeOf,
   labelsOfLayer,
   layerOf,
   orderedLayers,
-} from "../../../lib/engine/generator/building/config/model.ts";
-import { esc } from "../../../lib/web/dom.ts";
+} from "../../../../libs/engine/generator/building/config/model.ts";
+import { esc } from "../../../../libs/web/dom.ts";
 
 const selected = (on: boolean) => (on ? " selected" : "");
 

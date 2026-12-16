@@ -4,7 +4,7 @@
  * Generator's engine, like the game's tiles. Pure (no DOM): runs in the web
  * worker and in the tests.
  */
-import { type CityConf, cityParamOf } from "../../../../../../IsoGame/map/generator/city/cityConf.ts";
+import { type CityConf, cityParamOf } from "../../../../../iso-engine/map/generator/city/cityConf.ts";
 import { type CityNodeInfo, type CityStep, SimCity } from "./city.ts";
 import type { MapConf } from "../../map/types.ts";
 import { mapTerrain, type Terrain, type TerrainParams, terrainSeed } from "./terrain.ts";
@@ -12,7 +12,7 @@ import { SimWorld } from "./world.ts";
 
 export interface SimInput {
   conf: CityConf;
-  /** The map config named by terrain.map (IsoConf/generator-map/). */
+  /** The map config named by terrain.map (iso-config/generator-map/). */
   map: MapConf;
   terrain: TerrainParams;
   /** Start tile; null = the free tile nearest the map centre. */

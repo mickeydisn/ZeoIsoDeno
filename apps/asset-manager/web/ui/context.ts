@@ -1,6 +1,6 @@
 /** What the views (sheetList, sheetView, inspector) call back into: AssetManagerApp. */
 import type { ComposerConfig, SheetCache } from "../api.ts";
-import type { AnimSettings, AnimTicker } from "../../../lib/web/animPreview.ts";
+import type { AnimSettings, AnimTicker } from "../../../../libs/web/animPreview.ts";
 import type { ConfEntry, SheetFilter, SheetInfo, SheetItem } from "../types.ts";
 
 export interface AppState {

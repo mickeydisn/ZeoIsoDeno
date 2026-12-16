@@ -1,11 +1,11 @@
 /**
  * Golden tests: fixed configs + seeds -> stats and a hash of every cell.
  *
- *   deno test --allow-read --allow-write IsoGameAddon/lib/engine/generator/building/tests/
+ *   deno test --allow-read --allow-write libs/engine/generator/building/tests/
  *
  * After an intended behavior change, rewrite the snapshot with:
  *
- *   UPDATE_GOLDEN=1 deno test --allow-read --allow-write --allow-env IsoGameAddon/lib/engine/generator/building/tests/
+ *   UPDATE_GOLDEN=1 deno test --allow-read --allow-write --allow-env libs/engine/generator/building/tests/
  */
 import { assertEquals } from "@std/assert";
 import { normalizeConfig } from "../config/normalize.ts";

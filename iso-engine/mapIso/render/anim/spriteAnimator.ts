@@ -2,7 +2,7 @@
  * Sprite animation state machine, for any moving sprite (player now,
  * entities later: each owns one SpriteAnimator with its own SpriteAnimConf).
  *
- * The frames come from "anim" asset groups (IsoConf/asset-manager, imgType
+ * The frames come from "anim" asset groups (iso-config/asset-manager, imgType
  * "anim"): asset `<label>_<DIR>_<frame>`, DIR in ASSET_DIRS_ANIM, frame in
  * [0, ASSET_ANIM_FRAMES).
  *
@@ -19,7 +19,7 @@
  * The displayed direction turns through every axis in between when it
  * changes by more than 45° (DirectionTurner, `turnFramesPerAxis`).
  */
-import { ASSET_ANIM_FRAMES } from "../../../../IsoConf/Constant.ts";
+import { ASSET_ANIM_FRAMES } from "../../../../iso-config/Constant.ts";
 import { DirectionTurner, dirStepToward } from "./directionTurner.ts";
 
 export type SpriteAnimConf = {

@@ -1,10 +1,10 @@
 /// <reference lib="dom" />
 /**
  * Browser side of the config store (lib/server/config): read, write, and
- * hear every change of IsoConf/, wherever it came from (another app, another
+ * hear every change of iso-config/, wherever it came from (another app, another
  * tab, a hand edit).
  *
- *   import { configClient } from "../../lib/web/configClient.ts";
+ *   import { configClient } from "./configClient.ts";
  *
  *   // React to what feeds this app (its own domain and everything upstream):
  *   configClient.onSettled({ affecting: "generator-map" }, (changes) => reloadAssets(), { others: true });

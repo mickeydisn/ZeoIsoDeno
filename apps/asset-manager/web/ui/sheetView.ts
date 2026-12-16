@@ -9,14 +9,14 @@
  * Slots are rebuilt when the sheet, layout or zoom change; otherwise they are
  * updated in place (inputs keep focus). Cells are drawn when scrolled into view.
  */
-import { byId, h } from "../../../lib/web/dom.ts";
+import { byId, h } from "../../../../libs/web/dom.ts";
 import {
   assetCellName,
   assetCellSize,
   assetRowSpan,
   isAnimImgType,
-} from "../../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
-import { animStrip } from "../../../lib/web/animPreview.ts";
+} from "../../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
+import { animStrip } from "../../../../libs/web/animPreview.ts";
 import {
   duplicateLabels,
   imageAtRow,
@@ -32,7 +32,7 @@ import {
   slotLabel,
   slotRows,
   slotSource,
-} from "../../../lib/engine/asset/manager/model.ts";
+} from "../../../../libs/engine/asset/manager/model.ts";
 import type { SheetItem, TypeAssetGroupConfig } from "../types.ts";
 import type { AppContext } from "./context.ts";
 

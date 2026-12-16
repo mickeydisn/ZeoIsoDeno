@@ -1,10 +1,10 @@
-import { byId } from "../../../lib/web/dom.ts";
+import { byId } from "../../../../libs/web/dom.ts";
 import type { SheetLibrary } from "../io/library.ts";
 import type { RowPainter } from "../render/rowPainter.ts";
 import type { CellRef, ComposerState, RowSel } from "../types.ts";
-import type { Layout } from "../../../lib/engine/asset/composer/layout.ts";
-import type { AnimSettings, AnimTicker } from "../../../lib/web/animPreview.ts";
-import type { TileIsoConf } from "../../../lib/engine/asset/tileIso/model.ts";
+import type { Layout } from "../../../../libs/engine/asset/composer/layout.ts";
+import type { AnimSettings, AnimTicker } from "../../../../libs/web/animPreview.ts";
+import type { TileIsoConf } from "../../../../libs/engine/asset/tileIso/model.ts";
 
 /** Every element of index.html the views use. */
 export function getElements() {
@@ -81,7 +81,7 @@ export interface ComposerContext {
   selectedRow: RowSel | null;
   /** True once a config (or debug files) is open, even if it has no PNG. */
   hasSource(): boolean;
-  /** The open config of IsoConf/asset-composer/, or null (browser folder or nothing). */
+  /** The open config of iso-config/asset-composer/, or null (browser folder or nothing). */
   currentConfig(): string | null;
   /** Name of the open config or debug files, for the menu. */
   workspaceName(): string;

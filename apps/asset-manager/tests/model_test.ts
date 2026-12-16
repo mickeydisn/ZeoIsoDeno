@@ -1,6 +1,6 @@
 /**
  * Asset Manager model + the shared config files code.
- *   deno test -A IsoGameAddon/asset-manager/tests/
+ *   deno test -A apps/asset-manager/tests/
  */
 import { assertEquals, assertNotEquals } from "@std/assert";
 import {
@@ -29,19 +29,19 @@ import {
   slotSource,
   useAllRows,
   rowOutside,
-} from "../../lib/engine/asset/manager/model.ts";
+} from "../../../libs/engine/asset/manager/model.ts";
 import type { SheetInfo, TypeAssetGroupConfig } from "../web/types.ts";
 import {
   formatAssetConf,
   readAssetConfFiles,
   validateAssetConf,
-} from "../../../IsoGame/mapIso/asset/assetConfigFiles.ts";
+} from "../../../iso-engine/mapIso/asset/assetConfigFiles.ts";
 import {
   assetCellName,
   assetImageCells,
   assetImageRow,
   assetImageSrc,
-} from "../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
+} from "../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
 
 const sheet = (path: string, cols = 4, rows = 5): SheetInfo => ({ path, width: cols * 192, height: rows * 224 });
 
@@ -174,7 +174,7 @@ Deno.test("config files: validate and format", () => {
   assertEquals(formatAssetConf(conf({ images: [] })).endsWith(`"images": []\n}\n`), true);
 });
 
-Deno.test("IsoConf/asset-manager: every file valid, labels unique", async () => {
+Deno.test("iso-config/asset-manager: every file valid, labels unique", async () => {
   const files = await readAssetConfFiles();
   assertNotEquals(files.length, 0);
   for (const f of files) assertEquals(validateAssetConf(f.name, f.config), [], f.name);

@@ -19,7 +19,7 @@ export const PLAYER_CLIMB_CONF = {
   fallLvlPerTick: .9,
 };
 
-/** Player animation (IsoConf/asset-manager/perso-move.json, perso-emo.json). */
+/** Player animation (iso-config/asset-manager/perso-move.json, perso-emo.json). */
 export const PLAYER_ANIM_CONF: SpriteAnimConf = {
   walk: { label: "perso-move_001", fps: 8 },
   climb: { label: "perso-move_002", fps: 8 },

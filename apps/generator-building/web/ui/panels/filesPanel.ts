@@ -1,16 +1,16 @@
 /**
- * "Config files" section, first of the side menu: the JSON files of IsoConf/generator-building/
+ * "Config files" section, first of the side menu: the JSON files of iso-config/generator-building/
  * (served by configFiles.ts), one row each with Open and Delete (asks to
  * confirm in place); New saves the current config into a new file.
  * default.json is opened at start and cannot be deleted.
  * Also drives the header: Reload, Revert, Save (Ctrl+S) and the status line.
  */
-import type { BuildingConfig } from "../../../../lib/engine/generator/building/types.ts";
+import type { BuildingConfig } from "../../../../../libs/engine/generator/building/types.ts";
 import type { EditorContext } from "../../state.ts";
-import { normalizeConfig } from "../../../../lib/engine/generator/building/config/normalize.ts";
-import { byId, delegate, esc, isTyping, warnBeforeUnload } from "../../../../lib/web/dom.ts";
-import { fetchJson } from "../../../../lib/web/http.ts";
-import { configClient } from "../../../../lib/web/configClient.ts";
+import { normalizeConfig } from "../../../../../libs/engine/generator/building/config/normalize.ts";
+import { byId, delegate, esc, isTyping, warnBeforeUnload } from "../../../../../libs/web/dom.ts";
+import { fetchJson } from "../../../../../libs/web/http.ts";
+import { configClient } from "../../../../../libs/web/configClient.ts";
 
 const API = "./api/configs";
 /** Opened at start; cannot be deleted (see configFiles.ts). */

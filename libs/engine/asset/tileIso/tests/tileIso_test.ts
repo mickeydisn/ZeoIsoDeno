@@ -1,12 +1,12 @@
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
-import { IsometricProjector, PointIso } from "../../../../../../IsoGame/mapIso/utils/simpleIso/IsometricProjector.ts";
+import { IsometricProjector, PointIso } from "../../../../../iso-engine/mapIso/utils/simpleIso/IsometricProjector.ts";
 import {
   ASSET_DRAW_H,
   ASSET_DRAW_OFFSET_X,
   ASSET_DRAW_OFFSET_Y,
   ASSET_DRAW_W,
-} from "../../../../../../IsoGame/mapIso/asset/assetPlacement.ts";
-import { ASSET_CELL_H, ASSET_CELL_W } from "../../../../../../IsoConf/Constant.ts";
+} from "../../../../../iso-engine/mapIso/asset/assetPlacement.ts";
+import { ASSET_CELL_H, ASSET_CELL_W } from "../../../../../iso-config/Constant.ts";
 import { presetById, TILE_ISO, TILE_ISO_PRESETS } from "../tileIsoConfig.ts";
 import { bottomChain, convexHull, formDraw, maskArea, masked, project, tileDiamond } from "../shape.ts";
 import { defaultTileIso, normalizeTileIso, tileIsoToFile } from "../model.ts";

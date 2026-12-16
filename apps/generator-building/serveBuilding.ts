@@ -1,13 +1,13 @@
 /**
- * Serve the Building Config Editor: /generator-building/* -> IsoGameAddon/generator-building/web/*
+ * Serve the Building Config Editor: /generator-building/* -> apps/generator-building/web/*
  * (TS bundled on request, shared css under /generator-building/lib/: see lib/server/webApp.ts),
  * plus the config files API of configFiles.ts.
  *
  * In webServer.ts:  app.use(buildingRouter.routes());
- * Alone:            deno run -A IsoGameAddon/generator-building/serveBuilding.ts  (port 8084)
+ * Alone:            deno run -A apps/generator-building/serveBuilding.ts  (port 8084)
  */
 import { Router } from "https://deno.land/x/oak/mod.ts";
-import { mountWebApp, pathFrom, serveStandalone } from "../lib/server/webApp.ts";
+import { mountWebApp, pathFrom, serveStandalone } from "../../libs/server/webApp.ts";
 import { addConfigRoutes } from "./configFiles.ts";
 
 export const BUILDING_MOUNT = "/generator-building";

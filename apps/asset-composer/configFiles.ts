@@ -1,5 +1,5 @@
 /**
- * Composer config files: the JSON files of IsoConf/asset-composer/.
+ * Composer config files: the JSON files of iso-config/asset-composer/.
  *
  * Each file is a conf-composer.json (version 2) plus `folder`: the working
  * folder, relative to the repository root (e.g. "img/save/2026/base").
@@ -8,7 +8,7 @@
  *   GET  /asset-composer/api/configs                  -> [{ name, folder, source, target, groups }, ...]
  *   GET  /asset-composer/api/sources                  -> the folders of img/asset-gen, their config,
  *                                                 and the tile iso of their rows (Sheet Editor)
- *   POST /asset-composer/api/sources/:dir             -> create IsoConf/asset-composer/<dir>.json for
+ *   POST /asset-composer/api/sources/:dir             -> create iso-config/asset-composer/<dir>.json for
  *                                                 img/asset-gen/<dir> (409 if it exists)
  *   GET /asset-composer/api/configs/:name            -> the file
  *   PUT /asset-composer/api/configs/:name            -> save the body (JSON with a `folder`)
@@ -32,19 +32,19 @@
  * so its export lands where the Asset Manager and the game read the sheets.
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
-import { pathFrom } from "../lib/server/webApp.ts";
-import { exists, fail, readPngSize } from "../lib/server/files.ts";
-import { ASSET_GEN_DIRECTORY_PATH, COMPOSER_CONF_DIR, SHEET_EDITOR_CONF_DIR } from "../../IsoConf/Constant.ts";
-import { CELL_H, derivedRows, parseConfig as parseSheetConfig } from "../lib/engine/asset/sheet/model.ts";
-import { tileIsoToFile } from "../lib/engine/asset/tileIso/model.ts";
-import { readAssetConfFiles } from "../../IsoGame/mapIso/asset/assetConfigFiles.ts";
-import { sourceSheets } from "../lib/engine/asset/fixedSheet.ts";
-import { NOT_USED } from "../lib/engine/asset/composer/constants.ts";
-import { inferLayout, layoutGeometry, unitCount } from "../lib/engine/asset/composer/layout.ts";
-import { assetPaths, type ConfigSummary, folderOf, joinPath as join, summarize } from "../lib/engine/asset/composer/summary.ts";
-import { cleanRel } from "../lib/engine/core/path.ts";
-import { configStore } from "../lib/server/config/index.ts";
-import { answerStoreError, writerOf } from "../lib/server/config/http.ts";
+import { pathFrom } from "../../libs/server/webApp.ts";
+import { exists, fail, readPngSize } from "../../libs/server/files.ts";
+import { ASSET_GEN_DIRECTORY_PATH, COMPOSER_CONF_DIR, SHEET_EDITOR_CONF_DIR } from "../../iso-config/Constant.ts";
+import { CELL_H, derivedRows, parseConfig as parseSheetConfig } from "../../libs/engine/asset/sheet/model.ts";
+import { tileIsoToFile } from "../../libs/engine/asset/tileIso/model.ts";
+import { readAssetConfFiles } from "../../iso-engine/mapIso/asset/assetConfigFiles.ts";
+import { sourceSheets } from "../../libs/engine/asset/fixedSheet.ts";
+import { NOT_USED } from "../../libs/engine/asset/composer/constants.ts";
+import { inferLayout, layoutGeometry, unitCount } from "../../libs/engine/asset/composer/layout.ts";
+import { assetPaths, type ConfigSummary, folderOf, joinPath as join, summarize } from "../../libs/engine/asset/composer/summary.ts";
+import { cleanRel } from "../../libs/engine/core/path.ts";
+import { configStore } from "../../libs/server/config/index.ts";
+import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
 
 export { assetPaths, type ConfigSummary, summarize };
 
@@ -167,7 +167,7 @@ export interface SourceDirSummary {
 
 /**
  * The tile iso of the rows of img/asset-gen/<dir>, from
- * IsoConf/asset-sheet-editor/<dir>.json ({} without one), the generated rows
+ * iso-config/asset-sheet-editor/<dir>.json ({} without one), the generated rows
  * included (numbered after the source rows).
  */
 async function sheetTiles(dir: string): Promise<SourceDirSummary["tiles"]> {
@@ -222,7 +222,7 @@ export async function listSources(): Promise<{ root: string; dirs: SourceDirSumm
   return { root, dirs: dirs.sort((a, b) => a.dir.localeCompare(b.dir)) };
 }
 
-/** Writes IsoConf/asset-composer/<dir>.json for img/asset-gen/<dir>; false if it exists. */
+/** Writes iso-config/asset-composer/<dir>.json for img/asset-gen/<dir>; false if it exists. */
 export async function createAssetConfig(dir: string): Promise<boolean> {
   if (await exists(pathOf(dir))) return false;
   await configStore.write("asset-composer", dir, await newAssetConfig(dir), { create: true });

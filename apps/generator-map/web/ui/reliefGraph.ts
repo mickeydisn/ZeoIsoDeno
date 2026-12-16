@@ -13,8 +13,8 @@
  * Behind the curves: the sea, beach and mountain bytes of the World tab, and
  * how many tiles of the loaded map have each byte. The pinned tile is marked.
  */
-import { esc } from "../../../lib/web/dom.ts";
-import { compileCurve, curveLevel } from "../../../lib/engine/generator/map/generate.ts";
+import { esc } from "../../../../libs/web/dom.ts";
+import { compileCurve, curveLevel } from "../../../../libs/engine/generator/map/generate.ts";
 import { type CurvePoint, type MapConf, sortedPoints } from "../types.ts";
 
 export interface ReliefGraphView {

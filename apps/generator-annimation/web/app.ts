@@ -9,8 +9,8 @@
  * when the detection changes (segmentKey), the variant (render.ts) at each
  * edit, at most once per frame.
  */
-import { clampNum, type NumRange, typedNum } from "../../lib/engine/core/num.ts";
-import { colourDist, hexToLab, labImage } from "../../lib/engine/generator/anim/color.ts";
+import { clampNum, type NumRange, typedNum } from "../../../libs/engine/core/num.ts";
+import { colourDist, hexToLab, labImage } from "../../../libs/engine/generator/anim/color.ts";
 import {
   cloneVariant,
   DEFAULT_VARIANT,
@@ -30,16 +30,16 @@ import {
   segmentKey,
   slugId,
   uniqueId,
-} from "../../lib/engine/generator/anim/model.ts";
-import { type PaletteColour, relabelPalette, sheetPalette } from "../../lib/engine/generator/anim/palette.ts";
-import { cleanKey, cleanSheet } from "../../lib/engine/generator/anim/clean.ts";
-import { maskSheet, renderSheet } from "../../lib/engine/generator/anim/render.ts";
-import { segmentSheet, type SheetImage, sheetGrid } from "../../lib/engine/generator/anim/segment.ts";
+} from "../../../libs/engine/generator/anim/model.ts";
+import { type PaletteColour, relabelPalette, sheetPalette } from "../../../libs/engine/generator/anim/palette.ts";
+import { cleanKey, cleanSheet } from "../../../libs/engine/generator/anim/clean.ts";
+import { maskSheet, renderSheet } from "../../../libs/engine/generator/anim/render.ts";
+import { segmentSheet, type SheetImage, sheetGrid } from "../../../libs/engine/generator/anim/segment.ts";
 import type { Group, Part, Segmentation, ServerState, Style, Variant, ViewMode } from "./types.ts";
-import { ASSET_CONF_NAME, ASSET_DIRS_ANIM } from "../../../IsoConf/Constant.ts";
-import { animFields, loadAnimSettings } from "../../lib/web/animPreview.ts";
-import { byId, downloadBlob, downloadText, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../lib/web/dom.ts";
-import { configClient } from "../../lib/web/configClient.ts";
+import { ASSET_CONF_NAME, ASSET_DIRS_ANIM } from "../../../iso-config/Constant.ts";
+import { animFields, loadAnimSettings } from "../../../libs/web/animPreview.ts";
+import { byId, downloadBlob, downloadText, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../../libs/web/dom.ts";
+import { configClient } from "../../../libs/web/configClient.ts";
 import { deleteVariant, fetchState, loadSheetPixels, putExport, saveVariant } from "./api.ts";
 import type { Scope } from "./ui/fields.ts";
 import { renderDenoise, renderExport, renderGroup, renderPart, renderPartPick, renderStyle } from "./ui/inspector.ts";

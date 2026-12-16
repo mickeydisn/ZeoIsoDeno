@@ -9,10 +9,10 @@
  * corners of a slope row, wall corner of a wall row) are drawn
  * from its cells: they cannot be edited.
  */
-import { byId } from "../../../lib/web/dom.ts";
-import { CELL_H, CELL_W, colDir, scopeMods, sheetGrid, tileOfRow } from "../../../lib/engine/asset/sheet/model.ts";
-import { drawTileIsoGuide } from "../../../lib/web/tileIso/tileIsoDraw.ts";
-import type { PixelStats } from "../../../lib/engine/asset/tileIso/fit.ts";
+import { byId } from "../../../../libs/web/dom.ts";
+import { CELL_H, CELL_W, colDir, scopeMods, sheetGrid, tileOfRow } from "../../../../libs/engine/asset/sheet/model.ts";
+import { drawTileIsoGuide } from "../../../../libs/web/tileIso/tileIsoDraw.ts";
+import type { PixelStats } from "../../../../libs/engine/asset/tileIso/fit.ts";
 import { CellRenderer, drawCellGuides, drawDerivedRows, derivedLabel, GUIDE, type SheetLayout, sheetLayout } from "../render.ts";
 import type { CellPos } from "../types.ts";
 import type { AppContext } from "./context.ts";

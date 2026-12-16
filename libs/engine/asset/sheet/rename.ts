@@ -4,8 +4,8 @@
  * files and writes the configs.
  *
  * A sheet is named in:
- *  - IsoConf/asset-sheet-editor/<dir>.json: the key of `sheets`;
- *  - every config of IsoConf/asset-composer/ that reads img/asset-gen/<dir>:
+ *  - iso-config/asset-sheet-editor/<dir>.json: the key of `sheets`;
+ *  - every config of iso-config/asset-composer/ that reads img/asset-gen/<dir>:
  *    the key of `sheets` and the `file` of each row of `groups`. Group names
  *    are the export names (img/asset-opti/<dir>/<group>.png, read by the
  *    Asset Manager): they are kept.

@@ -1,5 +1,5 @@
 /**
- * Port of City (IsoGame/map/generator/city/city.ts) and of the path drawing
+ * Port of City (iso-engine/map/generator/city/city.ts) and of the path drawing
  * actions of pathFactory.ts, on the simulator's map. Same steps, same order:
  *   1. `count` road steps: a crossing road if a node has the power for one,
  *      else a main road from an open end; then maybe a connecting road;
@@ -11,8 +11,8 @@ import type {
   CityPathParamSection,
   CityPathParamSection_Building,
   CityPathParamSectionGrow,
-} from "../../../../../../IsoGame/map/generator/city/pathConfig.ts";
-import type { CitySectionKey } from "../../../../../../IsoGame/map/generator/city/cityConf.ts";
+} from "../../../../../iso-engine/map/generator/city/pathConfig.ts";
+import type { CitySectionKey } from "../../../../../iso-engine/map/generator/city/cityConf.ts";
 import { CityNode } from "./graph.ts";
 import { PathFactory } from "./path.ts";
 import { type Journal, newJournal, type SimTile, type SimWorld, type TileAction } from "./world.ts";

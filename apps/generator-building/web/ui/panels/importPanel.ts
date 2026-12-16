@@ -1,12 +1,12 @@
 /**
- * "Add from preset" card: import layers of any file of IsoConf/generator-building/ into
+ * "Add from preset" card: import layers of any file of iso-config/generator-building/ into
  * the current config (see config/compose.ts). Pick the file, tick its layers,
  * give a prefix (needed only when a name is taken), choose where its X links
  * attach, then Import. Undo restores the config as it was before the import.
  */
-import type { BuildingConfig } from "../../../../lib/engine/generator/building/types.ts";
+import type { BuildingConfig } from "../../../../../libs/engine/generator/building/types.ts";
 import type { EditorContext } from "../../state.ts";
-import { normalizeConfig } from "../../../../lib/engine/generator/building/config/normalize.ts";
+import { normalizeConfig } from "../../../../../libs/engine/generator/building/config/normalize.ts";
 import {
   applyImport,
   FIXED_LAYER,
@@ -14,11 +14,11 @@ import {
   importableLayers,
   planImport,
   suggestPrefix,
-} from "../../../../lib/engine/generator/building/config/compose.ts";
-import { labelsOfLayer, layerOf, tileLayer } from "../../../../lib/engine/generator/building/config/model.ts";
-import { layerColor } from "../../../../lib/engine/generator/building/config/colors.ts";
-import { data, delegate, esc } from "../../../../lib/web/dom.ts";
-import { fetchJson } from "../../../../lib/web/http.ts";
+} from "../../../../../libs/engine/generator/building/config/compose.ts";
+import { labelsOfLayer, layerOf, tileLayer } from "../../../../../libs/engine/generator/building/config/model.ts";
+import { layerColor } from "../../../../../libs/engine/generator/building/config/colors.ts";
+import { data, delegate, esc } from "../../../../../libs/web/dom.ts";
+import { fetchJson } from "../../../../../libs/web/http.ts";
 import { labelOptions } from "../options.ts";
 
 const API = "./api/configs";

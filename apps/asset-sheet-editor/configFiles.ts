@@ -1,10 +1,10 @@
 /**
  * Sheet Editor API: the source sheets of img/asset-gen/<dir>/ (never the
- * _fixed ones), their modifiers in IsoConf/asset-sheet-editor/<dir>.json, and the
+ * _fixed ones), their modifiers in iso-config/asset-sheet-editor/<dir>.json, and the
  * <name>_fixed.png the browser renders from them.
  *
  *   GET    /asset-sheet-editor/api/state                -> { root, confDir, dirs: [{ dir, files, config, added, missing }] }
- *                                                   (creates or completes IsoConf/asset-sheet-editor/<dir>.json:
+ *                                                   (creates or completes iso-config/asset-sheet-editor/<dir>.json:
  *                                                   one entry per PNG of the folder, new files included)
  *   GET    /asset-sheet-editor/api/image?dir=&file=     -> a source PNG
  *   PUT    /asset-sheet-editor/api/configs/:dir         -> save (validated, then formatted: model.ts)
@@ -20,16 +20,16 @@
  * (lib/engine/asset/fixedSheet.ts).
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
-import { pathFrom } from "../lib/server/webApp.ts";
-import { exists, fail, readPngSize } from "../lib/server/files.ts";
-import { ASSET_CONF_NAME, ASSET_GEN_DIRECTORY_PATH, COMPOSER_CONF_DIR, SHEET_EDITOR_CONF_DIR } from "../../IsoConf/Constant.ts";
-import { fixedName, isFixedName, originalName } from "../lib/engine/asset/fixedSheet.ts";
-import { formatConfig, parseConfig, syncSheets } from "../lib/engine/asset/sheet/model.ts";
-import { configStore, type ConfigStore } from "../lib/server/config/index.ts";
-import { answerStoreError, writerOf } from "../lib/server/config/http.ts";
-import { namesSheet, renameSheetIn, sheetFileName, sheetNameError } from "../lib/engine/asset/sheet/rename.ts";
-import { summarize } from "../lib/engine/asset/composer/summary.ts";
-import { cleanRel } from "../lib/engine/core/path.ts";
+import { pathFrom } from "../../libs/server/webApp.ts";
+import { exists, fail, readPngSize } from "../../libs/server/files.ts";
+import { ASSET_CONF_NAME, ASSET_GEN_DIRECTORY_PATH, COMPOSER_CONF_DIR, SHEET_EDITOR_CONF_DIR } from "../../iso-config/Constant.ts";
+import { fixedName, isFixedName, originalName } from "../../libs/engine/asset/fixedSheet.ts";
+import { formatConfig, parseConfig, syncSheets } from "../../libs/engine/asset/sheet/model.ts";
+import { configStore, type ConfigStore } from "../../libs/server/config/index.ts";
+import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
+import { namesSheet, renameSheetIn, sheetFileName, sheetNameError } from "../../libs/engine/asset/sheet/rename.ts";
+import { summarize } from "../../libs/engine/asset/composer/summary.ts";
+import { cleanRel } from "../../libs/engine/core/path.ts";
 import type { ServerState, SheetFile, SourceDir } from "./web/types.ts";
 
 export const API = "/asset-sheet-editor/api";
@@ -62,7 +62,7 @@ export async function sourceFiles(dir: string): Promise<SheetFile[]> {
 
 /**
  * The config of img/asset-gen/<dir> with an entry for each of `files`:
- * IsoConf/asset-sheet-editor/<dir>.json is created, or rewritten when new files
+ * iso-config/asset-sheet-editor/<dir>.json is created, or rewritten when new files
  * were found. A file that cannot be parsed is left untouched.
  */
 export async function syncConfig(dir: string, files: string[]): Promise<Omit<SourceDir, "files">> {

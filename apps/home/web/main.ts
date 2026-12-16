@@ -6,9 +6,9 @@
  * Every card comes from APP_LINKS (lib/web/appNav.ts): an app added to the
  * menu shows up here too. Keys 1..n open the n-th app.
  */
-import { SERVER_PORT } from "../../../IsoConf/Constant.ts";
-import { APP_LINKS, APP_SECTIONS, type AppLink, type AppSection, appHref, mountAppNav } from "../../lib/web/appNav.ts";
-import { byId, h, isTyping } from "../../lib/web/dom.ts";
+import { SERVER_PORT } from "../../../iso-config/Constant.ts";
+import { APP_LINKS, APP_SECTIONS, type AppLink, type AppSection, appHref, mountAppNav } from "../../../libs/web/appNav.ts";
+import { byId, h, isTyping } from "../../../libs/web/dom.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
 

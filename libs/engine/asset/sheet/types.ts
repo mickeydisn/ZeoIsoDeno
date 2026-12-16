@@ -53,7 +53,7 @@ export interface SheetMods {
   derive: Record<string, DeriveKind[]>;
 }
 
-/** IsoConf/asset-sheet-editor/<dir>.json: the modified sheets of img/asset-gen/<dir>. */
+/** iso-config/asset-sheet-editor/<dir>.json: the modified sheets of img/asset-gen/<dir>. */
 export interface DirConfig {
   version: number;
   dir: string;

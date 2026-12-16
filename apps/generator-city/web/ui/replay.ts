@@ -3,10 +3,10 @@
  * Replay bar: buttons, slider, a timeline of the steps (one tick per step,
  * coloured by kind) and a line about the current step.
  */
-import { CITY_SECTIONS } from "../../../../IsoGame/map/generator/city/cityConf.ts";
-import { byId, esc } from "../../../lib/web/dom.ts";
-import type { CityStep } from "../../../lib/engine/generator/city/sim/city.ts";
-import type { SimResult } from "../../../lib/engine/generator/city/sim/run.ts";
+import { CITY_SECTIONS } from "../../../../iso-engine/map/generator/city/cityConf.ts";
+import { byId, esc } from "../../../../libs/web/dom.ts";
+import type { CityStep } from "../../../../libs/engine/generator/city/sim/city.ts";
+import type { SimResult } from "../../../../libs/engine/generator/city/sim/run.ts";
 
 const sectionLabel = (key: string) => CITY_SECTIONS.find((s) => s.key === key)?.label ?? key;
 

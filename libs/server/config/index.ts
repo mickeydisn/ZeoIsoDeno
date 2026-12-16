@@ -20,7 +20,7 @@ import { ConfigStore } from "./store.ts";
 export { ConfigError, ConfigStore } from "./store.ts";
 
 /** The repository root: the domains' folders are relative to it. */
-const REPO_ROOT = decodeURIComponent(new URL("../../../../", import.meta.url).pathname).replace(/\/$/, "");
+const REPO_ROOT = decodeURIComponent(new URL("../../../", import.meta.url).pathname).replace(/\/$/, "");
 
 export const configStore = new ConfigStore(REPO_ROOT, CONFIG_HANDLERS);
 
@@ -29,5 +29,5 @@ export const configPipeline = new ConfigPipeline(configStore);
 
 let router: Router | null = null;
 
-/** The routes of configStore (made once; starts the watcher of IsoConf/ and the pipeline). */
+/** The routes of configStore (made once; starts the watcher of iso-config/ and the pipeline). */
 export const configStoreRouter = (): Router => (router ??= configRoutes(configStore, configPipeline));

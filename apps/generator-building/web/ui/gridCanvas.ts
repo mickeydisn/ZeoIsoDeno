@@ -1,8 +1,8 @@
 /** Draws a GridView on a canvas, and maps clicks back to cells. */
-import type { BuildingConfig, Point } from "../../../lib/engine/generator/building/types.ts";
+import type { BuildingConfig, Point } from "../../../../libs/engine/generator/building/types.ts";
 import type { GridView, ViewCell } from "./gridView.ts";
-import { cellKey } from "../../../lib/engine/generator/building/generate/faces.ts";
-import { edgeColor, layerColor } from "../../../lib/engine/generator/building/config/colors.ts";
+import { cellKey } from "../../../../libs/engine/generator/building/generate/faces.ts";
+import { edgeColor, layerColor } from "../../../../libs/engine/generator/building/config/colors.ts";
 
 export interface DrawOptions {
   cellSize: number;

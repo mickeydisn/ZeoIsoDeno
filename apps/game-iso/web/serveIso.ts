@@ -2,7 +2,7 @@
  * Serve Editor Static Files
  *
  * This module serves static files from the iso web directory.
- * It maps /game-iso/* URLs to IsoGameAddon/game-iso/web/* files.
+ * It maps /game-iso/* URLs to apps/game-iso/web/* files.
  * TypeScript files are bundled with esbuild for browser compatibility.
  */
 
@@ -10,7 +10,7 @@ import { Context, send } from "https://deno.land/x/oak/mod.ts";
 import { denoPlugins } from "jsr:@luca/esbuild-deno-loader@^0.11.1";
 import * as esbuild from "npm:esbuild@0.20.2";
 
-const ISO_WEB_DIR = `${Deno.cwd()}/IsoGameAddon/game-iso/web`;
+const ISO_WEB_DIR = `${Deno.cwd()}/apps/game-iso/web`;
 
 export const serveStatic = async (context: Context) => {
   const urlPath = context.request.url.pathname;

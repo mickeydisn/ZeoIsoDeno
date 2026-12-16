@@ -1,13 +1,13 @@
 /**
- * Serve the Animation Variants app: /generator-annimation/* -> IsoGameAddon/generator-annimation/web/*
+ * Serve the Animation Variants app: /generator-annimation/* -> apps/generator-annimation/web/*
  * (TS bundled on request, shared css under /generator-annimation/lib/: see lib/server/webApp.ts),
  * plus the API of configFiles.ts.
  *
  * In webServer.ts:  app.use(animGeneratorRouter.routes());
- * Alone:            deno run -A IsoGameAddon/generator-annimation/serveAnimGenerator.ts  (port 8090)
+ * Alone:            deno run -A apps/generator-annimation/serveAnimGenerator.ts  (port 8090)
  */
 import { Router } from "https://deno.land/x/oak/mod.ts";
-import { mountWebApp, pathFrom, serveStandalone } from "../lib/server/webApp.ts";
+import { mountWebApp, pathFrom, serveStandalone } from "../../libs/server/webApp.ts";
 import { addConfigRoutes } from "./configFiles.ts";
 
 export const ANIM_GENERATOR_MOUNT = "/generator-annimation";

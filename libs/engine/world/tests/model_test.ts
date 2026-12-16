@@ -1,7 +1,7 @@
 /**
  * Saved worlds model: meta rows, saved tile data, chunk ranges.
  *
- *   deno test -A IsoGameAddon/lib/engine/world/tests
+ *   deno test -A libs/engine/world/tests
  */
 import { assert, assertEquals } from "@std/assert";
 import {

@@ -1,7 +1,7 @@
 /**
- * Saved worlds (World app, IsoGameAddon/game-world): a terrain made by a map
- * config of IsoConf/generator-map, plus the tiles the game changed, saved by
- * IsoGame/map/persistence in one SQLite file per world.
+ * Saved worlds (World app, apps/game-world): a terrain made by a map
+ * config of iso-config/generator-map, plus the tiles the game changed, saved by
+ * iso-engine/map/persistence in one SQLite file per world.
  */
 import type { MapFiles } from "../generator/map/types.ts";
 
@@ -38,7 +38,7 @@ export interface ChunkSummary {
 
 /** The settings of a world, kept in its db (table world_meta). */
 export interface WorldMeta {
-  /** The IsoConf/generator-map folder it was made from. */
+  /** The iso-config/generator-map folder it was made from. */
   mapConfig: string;
   /** Copy of that folder's files when the world was made; null = read the folder (the default world). */
   mapFiles: Partial<MapFiles> | null;

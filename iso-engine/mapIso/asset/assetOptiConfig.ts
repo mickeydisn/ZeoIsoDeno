@@ -1,8 +1,8 @@
 /**
  * Asset sheet configuration: types, cell layout, and loading.
  *
- * The configs live in IsoConf/asset-manager/<group>.json, one file per PNG sheet
- * (edited with IsoGameAddon/asset-manager). The server merges them at
+ * The configs live in iso-config/asset-manager/<group>.json, one file per PNG sheet
+ * (edited with apps/asset-manager). The server merges them at
  * ASSET_CONFIG_URL (assetConfigFiles.ts).
  *
  * A sheet is cut into cells of imgWidth x imgHeight. Each image (asset)
@@ -24,7 +24,7 @@ import {
   ASSET_DIRS_8_EXTRA,
   ASSET_DIRS_ANIM,
   ASSET_DIRS_PERSO,
-} from "../../../IsoConf/Constant.ts";
+} from "../../../iso-config/Constant.ts";
 
 /**
  * Sheet layout:

@@ -6,12 +6,12 @@
  * area. Everything is drawn in the map's draw hook, in world tiles: the
  * result's tile (x, y) is world tile (area.x + x, area.y + y).
  */
-import { CITY_RADIUS } from "../../../lib/engine/generator/city/sim/city.ts";
-import type { SimResult } from "../../../lib/engine/generator/city/sim/run.ts";
-import type { TerrainParams } from "../../../lib/engine/generator/city/sim/terrain.ts";
-import type { WorldTransform } from "../../../lib/web/blockMap.ts";
+import { CITY_RADIUS } from "../../../../libs/engine/generator/city/sim/city.ts";
+import type { SimResult } from "../../../../libs/engine/generator/city/sim/run.ts";
+import type { TerrainParams } from "../../../../libs/engine/generator/city/sim/terrain.ts";
+import type { WorldTransform } from "../../../../libs/web/blockMap.ts";
 import { buildingTypeIndex, type Frame, FrameCache, type Layers, paintFrame } from "./render.ts";
-import type { CitySectionKey } from "../../../../IsoGame/map/generator/city/cityConf.ts";
+import type { CitySectionKey } from "../../../../iso-engine/map/generator/city/cityConf.ts";
 
 function token(name: string, fallback: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;

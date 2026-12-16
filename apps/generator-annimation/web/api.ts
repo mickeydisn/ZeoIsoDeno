@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** Client of the Animation Variants API (configFiles.ts). */
-import { fetchJson, jsonBody, okOrThrow } from "../../lib/web/http.ts";
-import { configClient } from "../../lib/web/configClient.ts";
+import { fetchJson, jsonBody, okOrThrow } from "../../../libs/web/http.ts";
+import { configClient } from "../../../libs/web/configClient.ts";
 import type { ServerState, Variant } from "./types.ts";
 
 const API = "./api";

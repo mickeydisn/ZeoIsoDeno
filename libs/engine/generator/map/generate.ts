@@ -1,6 +1,6 @@
 /**
  * The game's terrain generator, driven by a MapConf. Same formulas, same
- * order and same float operations as IsoGame/map/factory:
+ * order and same float operations as iso-engine/map/factory:
  *
  *   noise    FactoryTileRawGenerator: rLvl rLvl2 rPeak rErosion rFlore rBuildTile, fHydro fTemp fLvl fDensity
  *   relief   FactoryTileGenerator.genTilePeak, genLvl, genLvlScale (its bands as one curve of points per type)
@@ -11,8 +11,8 @@
  * With the default config the result is the game's tiles (tests/map_test.ts).
  * Pure: runs in the web worker, the server and the tests.
  */
-import { SimplexNoise } from "../../../../../IsoGame/map/factory/scripts/simplex-noise.ts";
-import { hslToRgb, rgbToHsl } from "../../../../../IsoGame/etc/utils/color.ts";
+import { SimplexNoise } from "../../../../iso-engine/map/factory/scripts/simplex-noise.ts";
+import { hslToRgb, rgbToHsl } from "../../../../iso-engine/etc/utils/color.ts";
 import {
   type CurvePoint,
   type FieldKey,

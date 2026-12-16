@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** Client of the Asset Manager API (configFiles.ts) and the decoded sheets. */
-import { BitmapCache, fetchJson, jsonBody } from "../../lib/web/http.ts";
-import { configClient } from "../../lib/web/configClient.ts";
+import { BitmapCache, fetchJson, jsonBody } from "../../../libs/web/http.ts";
+import { configClient } from "../../../libs/web/configClient.ts";
 import type { ServerState, TypeAssetGroupConfig } from "./types.ts";
 
 const API = "/asset-manager/api";

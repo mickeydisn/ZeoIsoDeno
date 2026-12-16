@@ -1,5 +1,5 @@
 /** Types of the Map Generator app: the engine's, plus the app's own. */
-export * from "../../lib/engine/generator/map/types.ts";
+export * from "../../../libs/engine/generator/map/types.ts";
 
 export type InspectorTab = "world" | "noise" | "relief" | "biomes" | "items" | "json";
 
@@ -23,4 +23,4 @@ export {
   pixelScale,
   pixelStep,
   readFilters,
-} from "../../lib/engine/generator/map/view.ts";
+} from "../../../libs/engine/generator/map/view.ts";

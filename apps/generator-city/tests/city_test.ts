@@ -1,7 +1,7 @@
 /**
  * City Config Editor tests: config format, server checks, model, simulator.
  *
- *   deno test -A IsoGameAddon/generator-city/tests
+ *   deno test -A apps/generator-city/tests
  */
 import { assert, assertEquals, assertNotEquals } from "@std/assert";
 import {
@@ -9,8 +9,8 @@ import {
   CITY_SECTIONS,
   defaultCityConf,
   formatCityConf,
-} from "../../../IsoGame/map/generator/city/cityConf.ts";
-import { DEFAULT_CITY_PARAM } from "../../../IsoGame/map/generator/city/pathConfig.ts";
+} from "../../../iso-engine/map/generator/city/cityConf.ts";
+import { DEFAULT_CITY_PARAM } from "../../../iso-engine/map/generator/city/pathConfig.ts";
 import { CONFIG_DIR } from "../configFiles.ts";
 import {
   clampTerrain,
@@ -25,13 +25,13 @@ import {
   setField,
   uniqueName,
   unknownBuildTypes,
-} from "../../lib/engine/generator/city/model.ts";
-import { PathFactory } from "../../lib/engine/generator/city/sim/path.ts";
-import { runOnTerrain, runSimulation, type SimInput } from "../../lib/engine/generator/city/sim/run.ts";
-import { DEFAULT_TERRAIN, makeTestTerrain, mapTerrain, rng, TEST_TERRAIN } from "../../lib/engine/generator/city/sim/terrain.ts";
-import { defaultMapConf } from "../../lib/engine/generator/map/conf.ts";
-import { generateRegion } from "../../lib/engine/generator/map/generate.ts";
-import { type SimTile, SimWorld } from "../../lib/engine/generator/city/sim/world.ts";
+} from "../../../libs/engine/generator/city/model.ts";
+import { PathFactory } from "../../../libs/engine/generator/city/sim/path.ts";
+import { runOnTerrain, runSimulation, type SimInput } from "../../../libs/engine/generator/city/sim/run.ts";
+import { DEFAULT_TERRAIN, makeTestTerrain, mapTerrain, rng, TEST_TERRAIN } from "../../../libs/engine/generator/city/sim/terrain.ts";
+import { defaultMapConf } from "../../../libs/engine/generator/map/conf.ts";
+import { generateRegion } from "../../../libs/engine/generator/map/generate.ts";
+import { type SimTile, SimWorld } from "../../../libs/engine/generator/city/sim/world.ts";
 import { FrameCache } from "../web/ui/render.ts";
 
 // ---------- config format ----------
@@ -87,7 +87,7 @@ Deno.test("server: prepareConfig refuses anything checkCityConf would fix", () =
   assert("error" in res && res.error.includes("mainRoad.alphaStep"));
 });
 
-Deno.test("real IsoConf/generator-city/*.json files read without problems", async () => {
+Deno.test("real iso-config/generator-city/*.json files read without problems", async () => {
   let n = 0;
   for await (const e of Deno.readDir(CONFIG_DIR)) {
     if (!e.isFile || !e.name.endsWith(".json")) continue;
@@ -97,11 +97,11 @@ Deno.test("real IsoConf/generator-city/*.json files read without problems", asyn
     assertEquals(formatCityConf(conf), text, `${e.name} is not in the stable format`);
     n++;
   }
-  assert(n >= 1, "no config in IsoConf/generator-city/");
+  assert(n >= 1, "no config in iso-config/generator-city/");
 });
 
 Deno.test("server: the game's building registry ids are found", async () => {
-  const src = await Deno.readTextFile(new URL("../../../IsoGame/tools/building/buildingConfigRegistry.ts", import.meta.url));
+  const src = await Deno.readTextFile(new URL("../../../iso-engine/tools/building/buildingConfigRegistry.ts", import.meta.url));
   const ids = parseBuildingRegistry(src).map((t) => t.id);
   assert(ids.includes("lab_border_a") && ids.includes("rlab_a"), ids.join(","));
   assertEquals(parseBuildingRegistry(`buildingConfigRegistry.set("x", { id: "x", name: "X" })`), [{ id: "x", name: "X" }]);

@@ -10,9 +10,9 @@
 import { generateRegion } from "../../map/generate.ts";
 import type { MapConf } from "../../map/types.ts";
 
-/** The preview map: a square of the world, from a map config of IsoConf/generator-map/. */
+/** The preview map: a square of the world, from a map config of iso-config/generator-map/. */
 export interface TerrainParams {
-  /** Map config name (IsoConf/generator-map/<map>/). */
+  /** Map config name (iso-config/generator-map/<map>/). */
   map: string;
   /** World tile of the map's top-left corner. */
   x: number;

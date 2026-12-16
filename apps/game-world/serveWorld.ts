@@ -1,13 +1,13 @@
 /**
- * Serve the World app: /game-world/* -> IsoGameAddon/game-world/web/*
+ * Serve the World app: /game-world/* -> apps/game-world/web/*
  * (TS bundled on request, shared css under /game-world/lib/: see lib/server/webApp.ts),
  * plus the saved worlds API of worldFiles.ts.
  *
  * In webServer.ts:  app.use(worldRouter.routes());
- * Alone:            deno run -A IsoGameAddon/game-world/serveWorld.ts  (port 8089)
+ * Alone:            deno run -A apps/game-world/serveWorld.ts  (port 8089)
  */
 import { Router } from "https://deno.land/x/oak/mod.ts";
-import { mountWebApp, pathFrom, serveStandalone } from "../lib/server/webApp.ts";
+import { mountWebApp, pathFrom, serveStandalone } from "../../libs/server/webApp.ts";
 import { addWorldRoutes } from "./worldFiles.ts";
 
 export const WORLD_MOUNT = "/game-world";

@@ -2,7 +2,7 @@
  * Pure functions on map configs (no DOM): loaded state and dirty files,
  * path edits with the game's defaults, names, and the server's checks.
  */
-import { ASSET_CONF_NAME } from "../../../../../IsoConf/Constant.ts";
+import { ASSET_CONF_NAME } from "../../../../iso-config/Constant.ts";
 import { defaultMapConf, formatMapFile, formatMapFiles, parseMapFiles } from "./conf.ts";
 import { MAP_FILES, type MapConf, type MapFileKey, type MapFiles } from "./types.ts";
 

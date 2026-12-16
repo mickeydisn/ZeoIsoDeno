@@ -4,7 +4,7 @@
  * (cell grid, body boxes and the selected part's band), the pointer on it,
  * and the animated preview of each direction above it.
  */
-import { animStrip, AnimTicker, type AnimSettings } from "../../../lib/web/animPreview.ts";
+import { animStrip, AnimTicker, type AnimSettings } from "../../../../libs/web/animPreview.ts";
 import type { Segmentation, Variant } from "../types.ts";
 import { partHex } from "./sidebar.ts";
 

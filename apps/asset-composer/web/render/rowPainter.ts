@@ -6,12 +6,12 @@
  * sheets (Sheet Editor). Guides (cell frames, directions, the game's tile and
  * the row's form, selection) are for the stage only.
  */
-import { CELL_H, CELL_W, GUIDE, ROW_H } from "../../../lib/engine/asset/composer/constants.ts";
+import { CELL_H, CELL_W, GUIDE, ROW_H } from "../../../../libs/engine/asset/composer/constants.ts";
 import type { CellParams, LoadedSheet, SheetParams } from "../types.ts";
-import { normalizeCell } from "../../../lib/engine/asset/composer/config.ts";
-import { cellLabel, type Layout, layoutGeometry } from "../../../lib/engine/asset/composer/layout.ts";
-import type { TileIsoConf } from "../../../lib/engine/asset/tileIso/model.ts";
-import { drawTileIsoGuide } from "../../../lib/web/tileIso/tileIsoDraw.ts";
+import { normalizeCell } from "../../../../libs/engine/asset/composer/config.ts";
+import { cellLabel, type Layout, layoutGeometry } from "../../../../libs/engine/asset/composer/layout.ts";
+import type { TileIsoConf } from "../../../../libs/engine/asset/tileIso/model.ts";
+import { drawTileIsoGuide } from "../../../../libs/web/tileIso/tileIsoDraw.ts";
 
 export interface Guides {
   /** The game's tile (blue). */

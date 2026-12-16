@@ -11,7 +11,7 @@
  */
 import { rng, type Terrain } from "./terrain.ts";
 
-/** The game's AXE_DIRECTION and AXE_DIRECTION2 (IsoGame/map/object/const.ts). */
+/** The game's AXE_DIRECTION and AXE_DIRECTION2 (iso-engine/map/object/const.ts). */
 const AXE = [[0, 1], [1, 0], [0, -1], [-1, 0]] as const;
 const AXE2 = [[1, 1], [-1, 1], [1, -1], [-1, -1]] as const;
 

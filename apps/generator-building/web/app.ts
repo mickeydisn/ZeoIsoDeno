@@ -3,9 +3,9 @@
  * render -> generate -> draw cycle.
  */
 import { createInitialState, type EditorContext, type EditorState } from "./state.ts";
-import { normalizeConfig } from "../../lib/engine/generator/building/config/normalize.ts";
-import { generateLayout } from "../../lib/engine/generator/building/generate/generator.ts";
-import { byId } from "../../lib/web/dom.ts";
+import { normalizeConfig } from "../../../libs/engine/generator/building/config/normalize.ts";
+import { generateLayout } from "../../../libs/engine/generator/building/generate/generator.ts";
+import { byId } from "../../../libs/web/dom.ts";
 import { drawGrid } from "./ui/gridCanvas.ts";
 import { GeneratorPanel } from "./ui/generatorPanel.ts";
 import { ReplayPanel } from "./ui/replayPanel.ts";
@@ -52,7 +52,7 @@ export class EditorApp implements EditorContext {
     this.replay.bind(this);
     this.checks.bind(this);
     this.rerender();
-    // Then default.json from IsoConf/generator-building/ replaces the built-in config.
+    // Then default.json from iso-config/generator-building/ replaces the built-in config.
     void this.files.start(this);
   }
 

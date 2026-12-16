@@ -5,11 +5,11 @@
  * the pointer through every step, the legend of the shown layer, and the
  * stats of the loaded blocks.
  */
-import { esc } from "../../../lib/web/dom.ts";
-import { countClasses, fieldRange, type LayerDef } from "../../../lib/engine/generator/map/layers.ts";
-import { isDirty, type LoadedMap } from "../../../lib/engine/generator/map/model.ts";
+import { esc } from "../../../../libs/web/dom.ts";
+import { countClasses, fieldRange, type LayerDef } from "../../../../libs/engine/generator/map/layers.ts";
+import { isDirty, type LoadedMap } from "../../../../libs/engine/generator/map/model.ts";
 import { type MapConf, type MapRegion, PEAK_TYPES, type PreviewArea, pixelStep } from "../types.ts";
-import { classColor, cssRamp, cssRgb, itemColor, LAND_CSS, levelRange, peakColor, SEA_CSS } from "../../../lib/engine/generator/map/paint.ts";
+import { classColor, cssRamp, cssRgb, itemColor, LAND_CSS, levelRange, peakColor, SEA_CSS } from "../../../../libs/engine/generator/map/paint.ts";
 
 export function renderConfigList(root: HTMLElement, configs: Map<string, LoadedMap>, current: string): void {
   root.innerHTML = [...configs.entries()].map(([name, c]) => {
@@ -26,7 +26,7 @@ export function renderConfigList(root: HTMLElement, configs: Map<string, LoadedM
 /** "Map size": samples per side of the area loaded around the centre of the screen. */
 export const PREVIEW_SIZES = [256, 384, 512, 768, 1024];
 /** Pixel sizes the wheel and the − / + buttons go through (shared with the World app). */
-export { PIXEL_STEPS } from "../../../lib/engine/generator/map/view.ts";
+export { PIXEL_STEPS } from "../../../../libs/engine/generator/map/view.ts";
 
 /** The app's own part of the Position panel (lib/web/mapPosition.ts): the map size, the move pad. */
 export function previewFields(size: number): string {

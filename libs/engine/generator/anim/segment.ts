@@ -21,7 +21,7 @@
  *
  * Pure (no DOM): runs in the browser and in the Deno tests.
  */
-import { ASSET_CELL_H, ASSET_CELL_W, ASSET_DIRS_ANIM } from "../../../../../IsoConf/Constant.ts";
+import { ASSET_CELL_H, ASSET_CELL_W, ASSET_DIRS_ANIM } from "../../../../iso-config/Constant.ts";
 import { hexToLab, L_WEIGHT } from "./color.ts";
 import type { BodyBox, CellInfo, Segmentation, Variant } from "./types.ts";
 

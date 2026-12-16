@@ -9,7 +9,7 @@
  * Dialogs extracted to ../dialogs/.
  */
 
-import { MessageHandler } from "../../../../../../IsoGame/etc/handlers/messageHandler.ts";
+import { MessageHandler } from "../../../../../../iso-engine/etc/handlers/messageHandler.ts";
 import { MenuTab } from "../headMenu.ts";
 
 import {
@@ -22,7 +22,7 @@ import {
   openItemsBoxDialog,
   openItemsBoxViewDialog,
 } from "../dialogs/itemsBoxDialog.ts";
-import type { ItemsBox } from "../../../../../../IsoGame/map/object/itemsBox.ts";
+import type { ItemsBox } from "../../../../../../iso-engine/map/object/itemsBox.ts";
 
 // ============================================================================
 // MODULE STATE

@@ -9,11 +9,11 @@
  * The fields are in index.html; render() only writes their values (never into
  * the field being typed in).
  */
-import { byId, h, writeIdle } from "../../../lib/web/dom.ts";
-import { appHref } from "../../../lib/web/appNav.ts";
-import { typedNum, type NumRange } from "../../../lib/engine/core/num.ts";
-import { fixedName } from "../../../lib/engine/asset/fixedSheet.ts";
-import { sheetFileName } from "../../../lib/engine/asset/sheet/rename.ts";
+import { byId, h, writeIdle } from "../../../../libs/web/dom.ts";
+import { appHref } from "../../../../libs/web/appNav.ts";
+import { typedNum, type NumRange } from "../../../../libs/engine/core/num.ts";
+import { fixedName } from "../../../../libs/engine/asset/fixedSheet.ts";
+import { sheetFileName } from "../../../../libs/engine/asset/sheet/rename.ts";
 import {
   cellKey,
   effectiveMods,
@@ -24,7 +24,7 @@ import {
   scopeMods,
   sheetGrid,
   sheetModsEmpty,
-} from "../../../lib/engine/asset/sheet/model.ts";
+} from "../../../../libs/engine/asset/sheet/model.ts";
 import type { Mirror, Mods, Scope } from "../types.ts";
 import type { AppContext } from "./context.ts";
 

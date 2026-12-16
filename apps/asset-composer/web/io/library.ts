@@ -1,9 +1,9 @@
 /// <reference lib="dom" />
 /** The loaded sheets (decoded PNGs) and the rows (assets) cut from them by their layout. */
-import { errorText } from "../../../lib/web/fsAccess.ts";
-import { ROW_H } from "../../../lib/engine/asset/composer/constants.ts";
-import { rowKey } from "../../../lib/engine/asset/composer/config.ts";
-import { type Layout, layoutGeometry, unitCount } from "../../../lib/engine/asset/composer/layout.ts";
+import { errorText } from "../../../../libs/web/fsAccess.ts";
+import { ROW_H } from "../../../../libs/engine/asset/composer/constants.ts";
+import { rowKey } from "../../../../libs/engine/asset/composer/config.ts";
+import { type Layout, layoutGeometry, unitCount } from "../../../../libs/engine/asset/composer/layout.ts";
 import type { LoadedSheet, RowSlice, SheetImage } from "../types.ts";
 
 export interface SheetEntry {

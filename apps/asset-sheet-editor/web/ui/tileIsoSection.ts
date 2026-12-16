@@ -24,13 +24,13 @@ import {
   setTileOfRow,
   sheetGrid,
   tileOfRow,
-} from "../../../lib/engine/asset/sheet/model.ts";
-import { fitPlacement, fitScale, medianScale } from "../../../lib/engine/asset/tileIso/fit.ts";
-import type { FitMode } from "../../../lib/engine/asset/tileIso/tileIsoConfig.ts";
-import type { DeriveKind } from "../../../lib/engine/asset/tileIso/derive.ts";
-import type { TileIsoConf } from "../../../lib/engine/asset/tileIso/model.ts";
-import { TileIsoPanel } from "../../../lib/web/tileIso/tileIsoPanel.ts";
-import { byId } from "../../../lib/web/dom.ts";
+} from "../../../../libs/engine/asset/sheet/model.ts";
+import { fitPlacement, fitScale, medianScale } from "../../../../libs/engine/asset/tileIso/fit.ts";
+import type { FitMode } from "../../../../libs/engine/asset/tileIso/tileIsoConfig.ts";
+import type { DeriveKind } from "../../../../libs/engine/asset/tileIso/derive.ts";
+import type { TileIsoConf } from "../../../../libs/engine/asset/tileIso/model.ts";
+import { TileIsoPanel } from "../../../../libs/web/tileIso/tileIsoPanel.ts";
+import { byId } from "../../../../libs/web/dom.ts";
 import type { AppContext } from "./context.ts";
 
 export class TileIsoSection {

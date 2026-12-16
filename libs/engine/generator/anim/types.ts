@@ -2,7 +2,7 @@
  * Animation Variants: a character variant made from reference animation
  * sheets (anim layout: one row per direction, ASSET_DIRS_ANIM, of frames).
  *
- * A variant (one IsoConf/generator-annimation/<name>.json) holds:
+ * A variant (one iso-config/generator-annimation/<name>.json) holds:
  *  - parts: how to find each body part in a sheet, by colour and by place
  *    in the body (PartRule), and how to change it (PartLook). Parts are
  *    listed back to front: that is the order they are drawn in;
@@ -11,7 +11,7 @@
  * Applied to every reference sheet, it gives the same character variant
  * for every animation, without generating new images.
  */
-import type { ASSET_DIRS_ANIM } from "../../../../../IsoConf/Constant.ts";
+import type { ASSET_DIRS_ANIM } from "../../../../iso-config/Constant.ts";
 
 export type AnimDir = typeof ASSET_DIRS_ANIM[number];
 

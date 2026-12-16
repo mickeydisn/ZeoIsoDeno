@@ -1,24 +1,24 @@
 /// <reference lib="dom" />
 /**
  * The open config. Two modes:
- *  - "server": a config of IsoConf/asset-composer/ (server API, configFiles.ts).
+ *  - "server": a config of iso-config/asset-composer/ (server API, configFiles.ts).
  *              The config names the folder; the server reads the sheets and
  *              its config pipeline writes the export into <folder>/<output path>/.
  *  - "files":  in-memory sheets (debug API), read-only.
  * The last server config is remembered (IndexedDB) to open it next time.
  */
-import { createKvStore } from "../../../lib/web/idb.ts";
-import { fetchJson, okOrThrow } from "../../../lib/web/http.ts";
-import { filesIn, naturalCompare } from "../../../lib/web/fsAccess.ts";
-import { CONF_API, CONF_FILE, IDB_NAME, SOURCES_API } from "../../../lib/engine/asset/composer/constants.ts";
+import { createKvStore } from "../../../../libs/web/idb.ts";
+import { fetchJson, okOrThrow } from "../../../../libs/web/http.ts";
+import { filesIn, naturalCompare } from "../../../../libs/web/fsAccess.ts";
+import { CONF_API, CONF_FILE, IDB_NAME, SOURCES_API } from "../../../../libs/engine/asset/composer/constants.ts";
 import type { SheetEntry } from "./library.ts";
-import { configClient } from "../../../lib/web/configClient.ts";
+import { configClient } from "../../../../libs/web/configClient.ts";
 
 const isPng = (name: string) => name.toLowerCase().endsWith(".png");
 const store = createKvStore(IDB_NAME);
 const SERVER_KEY = "server";
 
-/** A config of IsoConf/asset-composer/ (configFiles.ts ConfigSummary). */
+/** A config of iso-config/asset-composer/ (configFiles.ts ConfigSummary). */
 export interface ServerConfig {
   name: string;
   /** Working folder, relative to the repository root. */
@@ -44,7 +44,7 @@ export interface SourceDir {
   tiles?: Record<string, Record<string, unknown>>;
 }
 
-/** The configs of IsoConf/asset-composer/ ([] when the server has no API). */
+/** The configs of iso-config/asset-composer/ ([] when the server has no API). */
 export async function listServerConfigs(): Promise<ServerConfig[]> {
   return await fetchJson<ServerConfig[]>(CONF_API).catch(() => []);
 }
@@ -54,7 +54,7 @@ export async function listSourceDirs(): Promise<SourceDir[]> {
   return await fetchJson<{ dirs: SourceDir[] }>(SOURCES_API).then((r) => r.dirs ?? [], () => []);
 }
 
-/** Creates IsoConf/asset-composer/<dir>.json for img/asset-gen/<dir> (one group per sheet). */
+/** Creates iso-config/asset-composer/<dir>.json for img/asset-gen/<dir> (one group per sheet). */
 export async function createSourceConfig(dir: string): Promise<void> {
   await okOrThrow(await fetch(`${SOURCES_API}/${encodeURIComponent(dir)}`, { method: "POST" }));
 }
@@ -82,11 +82,11 @@ export class Workspace {
     return this.server ? `${this.server}.json` : CONF_FILE;
   }
 
-  /** Uses a config of IsoConf/asset-composer/, remembered for next time. */
+  /** Uses a config of iso-config/asset-composer/, remembered for next time. */
   async useServer(name: string): Promise<void> {
     this.files = null;
     this.server = name;
-    this.name = `IsoConf/asset-composer/${name}.json`;
+    this.name = `iso-config/asset-composer/${name}.json`;
     await store.set(SERVER_KEY, name).catch(() => {/* private mode */});
   }
 

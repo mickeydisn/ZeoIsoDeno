@@ -1,10 +1,10 @@
 /**
- * Server side (Deno) of the asset configs: the JSON files of IsoConf/asset-manager/,
+ * Server side (Deno) of the asset configs: the JSON files of iso-config/asset-manager/,
  * one per asset group (one PNG sheet of ASSET_DIRECTORY_PATH).
  *
  *   GET ASSET_CONFIG_URL -> every config, sorted by mgroup then group
  *
- * Used by webServer.ts (for the game) and IsoGameAddon/asset-manager (which
+ * Used by webServer.ts (for the game) and apps/asset-manager (which
  * also edits the files).
  */
 import { Router } from "https://deno.land/x/oak/mod.ts";
@@ -13,13 +13,13 @@ import {
   ASSET_CONF_NAME,
   ASSET_CONFIG_URL,
   ASSET_DIRECTORY_PATH,
-} from "../../../IsoConf/Constant.ts";
+} from "../../../iso-config/Constant.ts";
 import { isAssetFolderSrc, type TypeAssetGroupConfig } from "./assetOptiConfig.ts";
 
 /** The repository root (absolute, no trailing slash). */
 export const REPO_ROOT = decodeURIComponent(new URL("../../../", import.meta.url).pathname)
   .replace(/\/$/, "");
-/** Absolute path of IsoConf/asset-manager. */
+/** Absolute path of iso-config/asset-manager. */
 export const ASSET_CONF_ABS = `${REPO_ROOT}/${ASSET_CONF_DIR}`;
 /** Absolute path of the asset PNG folder. */
 export const ASSET_IMG_ABS = `${REPO_ROOT}/${ASSET_DIRECTORY_PATH}`;

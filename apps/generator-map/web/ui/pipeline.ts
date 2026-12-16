@@ -3,8 +3,8 @@
  * Under the map: the steps of the construction in order, each with its
  * layers. A click shows that layer; ← and → walk through them.
  */
-import { esc } from "../../../lib/web/dom.ts";
-import { ALL_LAYERS, MAP_STEPS } from "../../../lib/engine/generator/map/layers.ts";
+import { esc } from "../../../../libs/web/dom.ts";
+import { ALL_LAYERS, MAP_STEPS } from "../../../../libs/engine/generator/map/layers.ts";
 import type { MapFileKey } from "../types.ts";
 
 export function renderPipeline(root: HTMLElement, current: string, dirty: MapFileKey[]): void {

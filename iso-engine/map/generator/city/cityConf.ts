@@ -1,9 +1,9 @@
 /**
- * City generator config files: IsoConf/generator-city/<name>.json.
+ * City generator config files: iso-config/generator-city/<name>.json.
  *
  * A file is a CityPathParam (pathConfig.ts) plus `version` and an optional
  * `description`. This module is pure and browser-safe: the City Config Editor
- * (IsoGameAddon/generator-city), its server and the game share it, so they read
+ * (apps/generator-city), its server and the game share it, so they read
  * and write the same format.
  *
  *   checkCityConf(raw)   -> { conf, problems }  (conf always usable: missing or
@@ -11,7 +11,7 @@
  *   formatCityConf(conf) -> stable JSON text: fixed key order, so saving an
  *                           unchanged config rewrites the same bytes.
  */
-import { CITY_CONF_VERSION } from "../../../../IsoConf/Constant.ts";
+import { CITY_CONF_VERSION } from "../../../../iso-config/Constant.ts";
 import { type CityPathParam, DEFAULT_CITY_PARAM } from "./pathConfig.ts";
 
 export type CityConf = CityPathParam & {
@@ -115,7 +115,7 @@ export const CITY_SECTIONS: readonly CitySection[] = [
     hint: "Placed after the roads, next to nodes with 1 to 3 links; a small path joins each one.",
     fields: [
       f("count", "Count", "int", "Buildings placed after the roads.", { min: 0, max: 500 }),
-      f("buildList", "Types", "list", "Used in turn. Registry ids of IsoGame/tools/building/buildingConfigRegistry.ts."),
+      f("buildList", "Types", "list", "Used in turn. Registry ids of iso-engine/tools/building/buildingConfigRegistry.ts."),
       LENGTH,
       MIN_DIST,
       CROSS_DIST,

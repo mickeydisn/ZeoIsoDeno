@@ -9,7 +9,7 @@
  * ComposerApp owns the state and the views (ui/*), and implements the
  * ComposerContext they call back into.
  *
- * The configs of IsoConf/asset-composer/ are listed in the left menu; the asset
+ * The configs of iso-config/asset-composer/ are listed in the left menu; the asset
  * configs read img/asset-gen/<dir> and export into img/asset-opti/<dir>.
  * Deep link: /asset-composer/#<config>/<group>.
  *
@@ -25,14 +25,14 @@
  * renders the PNG whose rows changed, and reports. View settings (zoom, shown group, guides) are
  * saved quietly on their own.
  */
-import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../../../IsoConf/Constant.ts";
-import { fetchAssetConfig } from "../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
-import { isTyping, setStatusLine, warnBeforeUnload } from "../../lib/web/dom.ts";
-import { errorText, safeFileName } from "../../lib/web/fsAccess.ts";
-import { clampNum } from "../../lib/engine/core/num.ts";
-import { CELL_H, RANGE, SAVE_DELAY_MS } from "../../lib/engine/asset/composer/constants.ts";
-import { normalizeTileIso, type TileIsoConf } from "../../lib/engine/asset/tileIso/model.ts";
-import { addGroup, EditError, showGroup } from "../../lib/engine/asset/composer/groups.ts";
+import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../../../iso-config/Constant.ts";
+import { fetchAssetConfig } from "../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
+import { isTyping, setStatusLine, warnBeforeUnload } from "../../../libs/web/dom.ts";
+import { errorText, safeFileName } from "../../../libs/web/fsAccess.ts";
+import { clampNum } from "../../../libs/engine/core/num.ts";
+import { CELL_H, RANGE, SAVE_DELAY_MS } from "../../../libs/engine/asset/composer/constants.ts";
+import { normalizeTileIso, type TileIsoConf } from "../../../libs/engine/asset/tileIso/model.ts";
+import { addGroup, EditError, showGroup } from "../../../libs/engine/asset/composer/groups.ts";
 import {
   contentKey,
   createState,
@@ -42,7 +42,7 @@ import {
   reconcile,
   serialize,
   sheetOf,
-} from "../../lib/engine/asset/composer/config.ts";
+} from "../../../libs/engine/asset/composer/config.ts";
 import {
   inferLayout,
   isLayout,
@@ -52,7 +52,7 @@ import {
   layoutOf,
   relayoutSheet,
   unitCount,
-} from "../../lib/engine/asset/composer/layout.ts";
+} from "../../../libs/engine/asset/composer/layout.ts";
 import { SheetLibrary } from "./io/library.ts";
 import { createSourceConfig, listServerConfigs, listSourceDirs, Workspace } from "./io/workspace.ts";
 import {
@@ -62,9 +62,9 @@ import {
   renderGroupPng,
 } from "./io/exporter.ts";
 import { RowPainter } from "./render/rowPainter.ts";
-import { configClient, describeReports, type RunReport } from "../../lib/web/configClient.ts";
-import { configKey } from "../../lib/engine/config/relations.ts";
-import { AnimTicker, loadAnimSettings } from "../../lib/web/animPreview.ts";
+import { configClient, describeReports, type RunReport } from "../../../libs/web/configClient.ts";
+import { configKey } from "../../../libs/engine/config/relations.ts";
+import { AnimTicker, loadAnimSettings } from "../../../libs/web/animPreview.ts";
 import { type ComposerContext, type Elements, getElements, type RenderOptions } from "./ui/context.ts";
 import { GroupMenuView, type MenuData } from "./ui/groupList.ts";
 import { StageView } from "./ui/stage.ts";
@@ -243,7 +243,7 @@ export class ComposerApp implements ComposerContext {
       await createSourceConfig(dir);
       await this.refreshMenu();
       await this.switchTo(dir, null);
-      this.status(`Created IsoConf/asset-composer/${dir}.json: one group per sheet of ${ASSET_GEN_DIRECTORY_PATH}/${dir}.`);
+      this.status(`Created iso-config/asset-composer/${dir}.json: one group per sheet of ${ASSET_GEN_DIRECTORY_PATH}/${dir}.`);
     })().catch((error) => this.status(`Could not create ${dir}.json: ${errorText(error)}`, "error"));
   }
 
@@ -347,7 +347,7 @@ export class ComposerApp implements ComposerContext {
     this.groups.render();
   }
 
-  /** #<config>/<group> while a config of IsoConf/asset-composer/ is open. */
+  /** #<config>/<group> while a config of iso-config/asset-composer/ is open. */
   private syncHash(): void {
     const server = this.workspace.server;
     if (this.workspace.mode === "none") return;
@@ -494,7 +494,7 @@ export class ComposerApp implements ComposerContext {
     const remembered = await this.workspace.remembered();
     const config = remembered && names.includes(remembered) ? remembered : names[0];
     if (config) return await this.switchTo(config, null);
-    this.status(`No config in IsoConf/asset-composer/. Create one from a folder of ${ASSET_GEN_DIRECTORY_PATH} in the menu.`);
+    this.status(`No config in iso-config/asset-composer/. Create one from a folder of ${ASSET_GEN_DIRECTORY_PATH} in the menu.`);
   }
 
   /** Reads the open config, its sheets and the menu again (asks first to drop unsaved changes). */
@@ -578,7 +578,7 @@ export class ComposerApp implements ComposerContext {
     return reports.some((r) => r.errors[key] || r.issues[key]?.length);
   }
 
-  /** Has the server render again every PNG of every config of IsoConf/asset-composer/. */
+  /** Has the server render again every PNG of every config of iso-config/asset-composer/. */
   private async forceAll(): Promise<void> {
     const names = this.menuData.configs.map((c) => c.name);
     if (this.forcing || !names.length) return;

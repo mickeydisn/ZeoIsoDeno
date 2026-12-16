@@ -1,7 +1,7 @@
 /**
  * Unit tests for the reviewed generator rules.
  *
- *   deno test --allow-read IsoGameAddon/lib/engine/generator/building/tests/
+ *   deno test --allow-read libs/engine/generator/building/tests/
  */
 import { assert, assertEquals } from "@std/assert";
 import { LayerGraph } from "../config/layerGraph.ts";

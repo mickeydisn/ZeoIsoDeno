@@ -7,7 +7,7 @@
  * reads them as they are); the tab shows them as one row and edits the 4 together.
  */
 
-import type { ItemDef } from "../../../lib/engine/generator/map/types.ts";
+import type { ItemDef } from "../../../../libs/engine/generator/map/types.ts";
 
 export const DIRS = ["_NE", "_SE", "_SW", "_NW"] as const;
 

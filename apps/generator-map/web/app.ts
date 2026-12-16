@@ -3,7 +3,7 @@
  * Map Generator: state, loading, saving, shortcuts, and the
  * edit -> generate -> draw cycle. The panels in ui/ render and call back here.
  *
- * The generator is the engine's port of IsoGame/map/factory
+ * The generator is the engine's port of iso-engine/map/factory
  * (lib/engine/generator/map); the City Config Editor grows its cities on
  * the same terrain.
  *
@@ -14,10 +14,10 @@
  * shown until their new ones arrive. The pixel size sets the zoom and the
  * tiles per sample.
  */
-import { byId, downloadText, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../lib/web/dom.ts";
-import { typedNum } from "../../lib/engine/core/num.ts";
-import { checkColorExpr, defaultMapConf, formatMapFile, formatMapFiles, NOISE_INFO } from "../../lib/engine/generator/map/conf.ts";
-import { countClasses, fieldRange, layerOf, STEP_LAYER, stepOfLayer } from "../../lib/engine/generator/map/layers.ts";
+import { byId, downloadText, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../../libs/web/dom.ts";
+import { typedNum } from "../../../libs/engine/core/num.ts";
+import { checkColorExpr, defaultMapConf, formatMapFile, formatMapFiles, NOISE_INFO } from "../../../libs/engine/generator/map/conf.ts";
+import { countClasses, fieldRange, layerOf, STEP_LAYER, stepOfLayer } from "../../../libs/engine/generator/map/layers.ts";
 import {
   dirtyFiles,
   getIn,
@@ -31,11 +31,11 @@ import {
   resetAt,
   setIn,
   uniqueName,
-} from "../../lib/engine/generator/map/model.ts";
+} from "../../../libs/engine/generator/map/model.ts";
 import { deleteConfig, fetchState, saveConfig } from "./api.ts";
-import { type ConfigChange, configClient } from "../../lib/web/configClient.ts";
-import { type MapBlock, type MapSample, type Tile } from "../../lib/web/blockMap.ts";
-import { NavMap, navMapParts } from "../../lib/web/navMap.ts";
+import { type ConfigChange, configClient } from "../../../libs/web/configClient.ts";
+import { type MapBlock, type MapSample, type Tile } from "../../../libs/web/blockMap.ts";
+import { NavMap, navMapParts } from "../../../libs/web/navMap.ts";
 import {
   clampPixel,
   type CurvePoint,
@@ -52,8 +52,8 @@ import {
 } from "./types.ts";
 import { biomeIndex, filterAssetTree, refreshMarks, renderInspector } from "./ui/inspector.ts";
 import { AssetThumbs } from "./ui/assetThumbs.ts";
-import { assetIndex, type AssetCell, isItemMod, LVL_ZONES, type LvlZone } from "../../lib/engine/generator/map/items.ts";
-import { joinRegions, levelRange } from "../../lib/engine/generator/map/paint.ts";
+import { assetIndex, type AssetCell, isItemMod, LVL_ZONES, type LvlZone } from "../../../libs/engine/generator/map/items.ts";
+import { joinRegions, levelRange } from "../../../libs/engine/generator/map/paint.ts";
 import { groupItems, groupValue, type ItemField, newItemGroup, setGroupField } from "./ui/itemGroups.ts";
 import { nextLayer, renderPipeline } from "./ui/pipeline.ts";
 import { ReliefGraphEditor, reliefGraphSvg, type ReliefGraphView } from "./ui/reliefGraph.ts";
@@ -281,7 +281,7 @@ export class MapApp {
   }
 
   private async load(): Promise<void> {
-    setStatusLine(this.status, "Loading IsoConf/generator-map/…");
+    setStatusLine(this.status, "Loading iso-config/generator-map/…");
     try {
       const state = await fetchState();
       this.configs = new Map(Object.entries(state.configs).map(([name, files]) => [name, loadMap(files)]));
@@ -425,7 +425,7 @@ export class MapApp {
       c.problems = [];
       setStatusLine(
         this.status,
-        out.written.length ? `Saved IsoConf/generator-map/${name}/: ${out.written.map((k) => `${k}.json`).join(", ")}` : `${name}: nothing changed`,
+        out.written.length ? `Saved iso-config/generator-map/${name}/: ${out.written.map((k) => `${k}.json`).join(", ")}` : `${name}: nothing changed`,
       );
       if (name === this.prefs.current) this.renderInspector();
       this.afterEdit();
@@ -483,7 +483,7 @@ export class MapApp {
         [...this.configs.entries()].sort(([a], [b]) => (a === MAP_TEMPLATE ? -1 : b === MAP_TEMPLATE ? 1 : a.localeCompare(b))),
       );
       this.openConfig(name);
-      setStatusLine(this.status, `${what} IsoConf/generator-map/${name}/`);
+      setStatusLine(this.status, `${what} iso-config/generator-map/${name}/`);
       return true;
     } catch (e) {
       setStatusLine(this.status, `${name}/ not created: ${(e as Error).message}`, "error");
@@ -524,7 +524,7 @@ export class MapApp {
 
   private async remove(): Promise<void> {
     const name = this.prefs.current;
-    if (name === MAP_TEMPLATE || !confirm(`Delete IsoConf/generator-map/${name}/?`)) return;
+    if (name === MAP_TEMPLATE || !confirm(`Delete iso-config/generator-map/${name}/?`)) return;
     try {
       await deleteConfig(name);
       this.configs.delete(name);

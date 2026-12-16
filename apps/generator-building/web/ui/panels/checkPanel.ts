@@ -4,13 +4,13 @@
  * names the links that cause unresolved cells. Blamed links get a "disable"
  * button.
  */
-import type { BuildingConfig } from "../../../../lib/engine/generator/building/types.ts";
+import type { BuildingConfig } from "../../../../../libs/engine/generator/building/types.ts";
 import type { EditorContext } from "../../state.ts";
-import type { GenerateOptions } from "../../../../lib/engine/generator/building/generate/generator.ts";
-import { checkGraph, type GraphIssue } from "../../../../lib/engine/generator/building/config/graphCheck.ts";
-import { type Link, type LinkTestReport, linkName, type SampleStats, testLinks } from "../../../../lib/engine/generator/building/generate/linkTest.ts";
-import { findLink, setLinkEnabled } from "../../../../lib/engine/generator/building/config/mutations.ts";
-import { dataNum, delegate, esc } from "../../../../lib/web/dom.ts";
+import type { GenerateOptions } from "../../../../../libs/engine/generator/building/generate/generator.ts";
+import { checkGraph, type GraphIssue } from "../../../../../libs/engine/generator/building/config/graphCheck.ts";
+import { type Link, type LinkTestReport, linkName, type SampleStats, testLinks } from "../../../../../libs/engine/generator/building/generate/linkTest.ts";
+import { findLink, setLinkEnabled } from "../../../../../libs/engine/generator/building/config/mutations.ts";
+import { dataNum, delegate, esc } from "../../../../../libs/web/dom.ts";
 
 const ICON = { error: "✖", warn: "⚠", info: "ℹ" };
 const DEFAULT_SEEDS = 12;

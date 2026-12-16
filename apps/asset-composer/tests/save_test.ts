@@ -1,7 +1,7 @@
 /** What Save writes: the content key ignores view settings, only changed PNG are rendered again. */
 import { assert, assertEquals } from "@std/assert";
-import { contentKey, createState, reconcile } from "../../lib/engine/asset/composer/config.ts";
-import { addGroup, moveRow, renameGroup } from "../../lib/engine/asset/composer/groups.ts";
+import { contentKey, createState, reconcile } from "../../../libs/engine/asset/composer/config.ts";
+import { addGroup, moveRow, renameGroup } from "../../../libs/engine/asset/composer/groups.ts";
 import { changedJobs, type ExportJob, exportSignatures } from "../web/io/exporter.ts";
 import type { ComposerState } from "../web/types.ts";
 

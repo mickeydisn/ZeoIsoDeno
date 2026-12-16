@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertThrows } from "@std/assert";
-import { NOT_USED } from "../../lib/engine/asset/composer/constants.ts";
+import { NOT_USED } from "../../../libs/engine/asset/composer/constants.ts";
 import {
   cellsOf,
   createState,
@@ -10,9 +10,9 @@ import {
   rowTuned,
   layoutTile,
   serialize,
-} from "../../lib/engine/asset/composer/config.ts";
-import { defaultTileIso } from "../../lib/engine/asset/tileIso/model.ts";
-import { addGroup, deleteGroup, GroupNameError, moveRow, renameGroup, reorderGroup } from "../../lib/engine/asset/composer/groups.ts";
+} from "../../../libs/engine/asset/composer/config.ts";
+import { defaultTileIso } from "../../../libs/engine/asset/tileIso/model.ts";
+import { addGroup, deleteGroup, GroupNameError, moveRow, renameGroup, reorderGroup } from "../../../libs/engine/asset/composer/groups.ts";
 import { rowCount } from "../web/io/library.ts";
 
 const rows = (file: string, n: number) => Array.from({ length: n }, (_, index) => ({ file, index }));

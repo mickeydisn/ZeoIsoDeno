@@ -1,7 +1,7 @@
 /**
  * Graph check (instant) and link test (generation based).
  *
- *   deno test --allow-read IsoGameAddon/lib/engine/generator/building/tests/
+ *   deno test --allow-read libs/engine/generator/building/tests/
  */
 import { assert, assertEquals } from "@std/assert";
 import { createDefaultConfig } from "../config/defaultConfig.ts";

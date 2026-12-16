@@ -3,7 +3,7 @@
  * Left column: the menu of configs and their groups, in the style of the
  * Asset Manager's sheet list (lib/css/base.css: .folder, .menu-item, .badge).
  *
- *  - one folder per config of IsoConf/asset-composer/ (for the asset configs, one
+ *  - one folder per config of iso-config/asset-composer/ (for the asset configs, one
  *    per folder of img/asset-gen), its groups inside with their row count;
  *    an animation group (anim layout: exports a folder of animations) has
  *    the animation icon;
@@ -15,10 +15,10 @@
  *  - in-memory sheets (debug API) are listed first.
  * Rows are not listed: the stage shows them.
  */
-import { h, rememberFolders } from "../../../lib/web/dom.ts";
-import { animIcon } from "../../../lib/web/icons.ts";
-import { NOT_USED } from "../../../lib/engine/asset/composer/constants.ts";
-import { animFolderName } from "../../../lib/engine/asset/animFolder.ts";
+import { h, rememberFolders } from "../../../../libs/web/dom.ts";
+import { animIcon } from "../../../../libs/web/icons.ts";
+import { NOT_USED } from "../../../../libs/engine/asset/composer/constants.ts";
+import { animFolderName } from "../../../../libs/engine/asset/animFolder.ts";
 import type { ServerConfig, SourceDir } from "../io/workspace.ts";
 import type { ComposerContext } from "./context.ts";
 
@@ -103,7 +103,7 @@ export class GroupMenuView {
           {
             type: "button",
             dataset: { create: s.dir },
-            title: `Creates IsoConf/asset-composer/${s.dir}.json: one group per sheet of ${root}/${s.dir}, ` +
+            title: `Creates iso-config/asset-composer/${s.dir}.json: one group per sheet of ${root}/${s.dir}, ` +
               `exported into its asset-opti folder`,
           },
           h("span", { class: "name" }, `+ ${s.dir}`),
@@ -129,7 +129,7 @@ export class GroupMenuView {
       folders.push({
         config: c.name,
         label: c.name,
-        title: `IsoConf/asset-composer/${c.name}.json\n${c.source || "(folder)"} -> ${c.target || "(folder)"}`,
+        title: `iso-config/asset-composer/${c.name}.json\n${c.source || "(folder)"} -> ${c.target || "(folder)"}`,
         live: isLive,
         groups: isLive
           ? live()

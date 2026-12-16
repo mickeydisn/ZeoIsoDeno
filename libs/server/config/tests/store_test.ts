@@ -2,7 +2,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { ConfigBus } from "../../../engine/config/bus.ts";
 import { affecting, downstreamOf, upstreamOf } from "../../../engine/config/pipeline.ts";
 import type { ConfigChange } from "../../../engine/config/types.ts";
-import { formatAssetConf } from "../../../../../IsoGame/mapIso/asset/assetConfigFiles.ts";
+import { formatAssetConf } from "../../../../iso-engine/mapIso/asset/assetConfigFiles.ts";
 import { MAP_FILES } from "../../../engine/generator/map/types.ts";
 import { CONFIG_HANDLERS } from "../domains.ts";
 import { ConfigError, ConfigStore } from "../store.ts";
@@ -70,7 +70,7 @@ Deno.test("store: writes formatted, sends one change, skips a write that changes
   await using t = await tempStore();
   const { entry, changed } = await t.store.write("asset-manager", "Tree", asset("Tree"), { by: "tab1" });
   assert(changed);
-  const text = await Deno.readTextFile(`${t.root}/IsoConf/asset-manager/Tree.json`);
+  const text = await Deno.readTextFile(`${t.root}/iso-config/asset-manager/Tree.json`);
   assertEquals(text, formatAssetConf({ ...asset("Tree"), src: "t/sheet.png", version: 1 } as never));
   assertEquals((entry.value as { src: string }).src, "t/sheet.png");
   assertEquals(t.changes.map((c) => [c.kind, c.domain, c.name, c.source, c.by]), [["put", "asset-manager", "Tree", "store", "tab1"]]);
@@ -124,14 +124,14 @@ Deno.test("store watcher: a change made on disk is sent once as 'disk'; the stor
   await t.store.watch(30);
   await t.store.write("asset-manager", "Tree", asset("Tree"), { by: "tab1" });
   // Edited by hand (or by a tool that writes its own files).
-  await Deno.writeTextFile(`${t.root}/IsoConf/asset-composer/perso.json`, `{ "folder": "img" }\n`);
+  await Deno.writeTextFile(`${t.root}/iso-config/asset-composer/perso.json`, `{ "folder": "img" }\n`);
   await waitFor(() => t.changes.some((c) => c.source === "disk"));
   await new Promise((r) => setTimeout(r, 150)); // nothing more should come
   assertEquals(t.changes.map((c) => [c.source, c.domain, c.name]), [
     ["store", "asset-manager", "Tree"],
     ["disk", "asset-composer", "perso"],
   ]);
-  await Deno.remove(`${t.root}/IsoConf/asset-composer/perso.json`);
+  await Deno.remove(`${t.root}/iso-config/asset-composer/perso.json`);
   await waitFor(() => t.changes.length === 3);
   assertEquals(t.changes[2].kind, "delete");
 });

@@ -79,7 +79,7 @@ function eventStream(store: ConfigStore): ReadableStream<Uint8Array> {
 
 /** Adds the routes of `store` (and its pipeline) to `router` (or to a new one). Starts the store's watcher and the pipeline. */
 export function configRoutes(store: ConfigStore, pipeline?: ConfigPipeline, router = new Router()): Router {
-  void store.watch().then(() => pipeline?.start()).catch((e) => console.error("config store: cannot watch IsoConf/:", e));
+  void store.watch().then(() => pipeline?.start()).catch((e) => console.error("config store: cannot watch iso-config/:", e));
 
   router.get(CONFIG_API, (ctx) => {
     ctx.response.body = { domains: CONFIG_DOMAIN_IDS.map((id) => ({ id, ...CONFIG_DOMAINS[id] })) };

@@ -4,7 +4,7 @@
  *
  * A world is a map config (drawn by the Map Generator's engine,
  * lib/engine/generator/map) plus the tiles the game saved in its db
- * (IsoGame/map/persistence, read by worldFiles.ts). The map is the Map
+ * (iso-engine/map/persistence, read by worldFiles.ts). The map is the Map
  * Generator's, with the same filters: lib/web/blockMap.ts (blocks, workers,
  * filters) and lib/web/mapFilters.ts (the Map filters panel). At one sample per
  * tile, each block also reads the saved tiles it covers: their colour and
@@ -12,14 +12,14 @@
  * The World's own filters (saved chunks, frise, block, custom items) are
  * drawn here through the map's hooks.
  */
-import { byId, isTyping, readLocal, setStatusLine, writeLocal } from "../../lib/web/dom.ts";
-import { typedNum } from "../../lib/engine/core/num.ts";
-import { parseMapFiles } from "../../lib/engine/generator/map/conf.ts";
-import { layerOf } from "../../lib/engine/generator/map/layers.ts";
-import { itemColor } from "../../lib/engine/generator/map/paint.ts";
-import { chunkOf, chunkSpan, customItemKeys, deltaSummary, isValidWorldName, savedBounds, WORLD_DEFAULT } from "../../lib/engine/world/model.ts";
-import { type MapBlock, type MapSample, rgbMix, type Tile, type WorldTransform } from "../../lib/web/blockMap.ts";
-import { NavMap, navMapParts } from "../../lib/web/navMap.ts";
+import { byId, isTyping, readLocal, setStatusLine, writeLocal } from "../../../libs/web/dom.ts";
+import { typedNum } from "../../../libs/engine/core/num.ts";
+import { parseMapFiles } from "../../../libs/engine/generator/map/conf.ts";
+import { layerOf } from "../../../libs/engine/generator/map/layers.ts";
+import { itemColor } from "../../../libs/engine/generator/map/paint.ts";
+import { chunkOf, chunkSpan, customItemKeys, deltaSummary, isValidWorldName, savedBounds, WORLD_DEFAULT } from "../../../libs/engine/world/model.ts";
+import { type MapBlock, type MapSample, rgbMix, type Tile, type WorldTransform } from "../../../libs/web/blockMap.ts";
+import { NavMap, navMapParts } from "../../../libs/web/navMap.ts";
 import { createWorld, deleteWorld, fetchDeltas, fetchState, fetchWorld } from "./api.ts";
 import {
   BLOCK,

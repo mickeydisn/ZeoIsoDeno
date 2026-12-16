@@ -14,7 +14,7 @@ import {
   ASSET_IMG_TYPES,
   assetImageCells,
   type TypeAssetImgType,
-} from "../../../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
+} from "../../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
 import { CELL_H, CELL_W, NOT_USED } from "./constants.ts";
 import type { CellParams, ComposerState, RowRef } from "./types.ts";
 

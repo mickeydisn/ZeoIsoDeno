@@ -8,11 +8,11 @@
  *    when the Sheet Editor sets none; and a link to set it there.
  * The masks are already in the _fixed.png the Sheet Editor writes.
  */
-import { h } from "../../../lib/web/dom.ts";
-import { appHref } from "../../../lib/web/appNav.ts";
-import { CELL_H } from "../../../lib/engine/asset/composer/constants.ts";
-import { FORM_KINDS, MASK_MODES, presetOf } from "../../../lib/engine/asset/tileIso/tileIsoConfig.ts";
-import { GuideChecks } from "../../../lib/web/tileIso/tileIsoGuides.ts";
+import { h } from "../../../../libs/web/dom.ts";
+import { appHref } from "../../../../libs/web/appNav.ts";
+import { CELL_H } from "../../../../libs/engine/asset/composer/constants.ts";
+import { FORM_KINDS, MASK_MODES, presetOf } from "../../../../libs/engine/asset/tileIso/tileIsoConfig.ts";
+import { GuideChecks } from "../../../../libs/web/tileIso/tileIsoGuides.ts";
 import type { ComposerContext } from "./context.ts";
 
 export class TileIsoSection {

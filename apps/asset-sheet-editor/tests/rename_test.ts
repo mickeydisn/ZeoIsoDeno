@@ -1,9 +1,9 @@
 import { assert, assertEquals } from "@std/assert";
 import { renameSheet } from "../configFiles.ts";
-import { renameSheetIn, sheetFileName, sheetNameError } from "../../lib/engine/asset/sheet/rename.ts";
-import { parseConfig } from "../../lib/engine/asset/sheet/model.ts";
-import { ConfigStore } from "../../lib/server/config/store.ts";
-import { CONFIG_HANDLERS } from "../../lib/server/config/domains.ts";
+import { renameSheetIn, sheetFileName, sheetNameError } from "../../../libs/engine/asset/sheet/rename.ts";
+import { parseConfig } from "../../../libs/engine/asset/sheet/model.ts";
+import { ConfigStore } from "../../../libs/server/config/store.ts";
+import { CONFIG_HANDLERS } from "../../../libs/server/config/domains.ts";
 
 const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 
@@ -32,7 +32,7 @@ Deno.test("rename: a composer config, in place, keeping the order", () => {
 Deno.test("rename: files, the Sheet Editor config and the composer configs of the folder", async () => {
   const root = await Deno.makeTempDir();
   try {
-    const folder = `${root}/img/asset-gen/d1`, conf = `${root}/IsoConf/asset-sheet-editor`, comp = `${root}/IsoConf/asset-composer`;
+    const folder = `${root}/img/asset-gen/d1`, conf = `${root}/iso-config/asset-sheet-editor`, comp = `${root}/iso-config/asset-composer`;
     await Deno.mkdir(folder, { recursive: true });
     for (const n of ["a.png", "a_fixed.png", "b.png"]) await Deno.writeFile(`${folder}/${n}`, PNG);
     // The configs are read and written through a store on the temporary root.
@@ -57,7 +57,7 @@ Deno.test("rename: files, the Sheet Editor config and the composer configs of th
     const done = await renameSheet("d1", folder, "a.png", "c.png", store);
     assert(!("error" in done));
     assertEquals(done.files.length, 2);
-    assertEquals(done.configs, ["IsoConf/asset-sheet-editor/d1.json", "IsoConf/asset-composer/d1.json"]);
+    assertEquals(done.configs, ["iso-config/asset-sheet-editor/d1.json", "iso-config/asset-composer/d1.json"]);
     const names = [...Deno.readDirSync(folder)].map((e) => e.name).sort();
     assertEquals(names, ["b.png", "c.png", "c_fixed.png"]);
     const sheet = JSON.parse(await Deno.readTextFile(`${conf}/d1.json`));

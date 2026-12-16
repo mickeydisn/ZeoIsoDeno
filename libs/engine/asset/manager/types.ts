@@ -3,7 +3,7 @@ import type {
   TypeAssetGroupConfig,
   TypeAssetImageConfig,
   TypeAssetImgType,
-} from "../../../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
+} from "../../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
 
 export type { TypeAssetGroupConfig, TypeAssetImageConfig, TypeAssetImgType };
 

@@ -1,7 +1,7 @@
 /**
  * Pure functions on city configs (no DOM): edits, defaults, names, checks.
  */
-import { ASSET_CONF_NAME } from "../../../../../IsoConf/Constant.ts";
+import { ASSET_CONF_NAME } from "../../../../iso-config/Constant.ts";
 import {
   CITY_COUNT_FIELD,
   CITY_SECTIONS,
@@ -11,7 +11,7 @@ import {
   checkCityConf,
   defaultCityConf,
   formatCityConf,
-} from "../../../../../IsoGame/map/generator/city/cityConf.ts";
+} from "../../../../iso-engine/map/generator/city/cityConf.ts";
 import { clampNum } from "../../core/num.ts";
 import { TERRAIN_RANGES, type TerrainParams } from "./sim/terrain.ts";
 

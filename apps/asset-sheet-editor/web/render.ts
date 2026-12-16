@@ -24,10 +24,10 @@ import {
   isDefaultMods,
   parseKey,
   sheetGrid,
-} from "../../lib/engine/asset/sheet/model.ts";
-import { adjustColours } from "../../lib/engine/asset/sheet/pixels.ts";
-import type { PixelStats } from "../../lib/engine/asset/tileIso/fit.ts";
-import type { TileIsoConf } from "../../lib/engine/asset/tileIso/model.ts";
+} from "../../../libs/engine/asset/sheet/model.ts";
+import { adjustColours } from "../../../libs/engine/asset/sheet/pixels.ts";
+import type { PixelStats } from "../../../libs/engine/asset/tileIso/fit.ts";
+import type { TileIsoConf } from "../../../libs/engine/asset/tileIso/model.ts";
 import {
   DERIVE_A_FIRST,
   DERIVE_B_FIRST,
@@ -36,9 +36,9 @@ import {
   deriveLabels,
   derivePlan,
   type DeriveSource,
-} from "../../lib/engine/asset/tileIso/derive.ts";
-import { TILE_ISO } from "../../lib/engine/asset/tileIso/tileIsoConfig.ts";
-import { applyTileIsoMask, cellPixelStats, drawTileIsoGuide } from "../../lib/web/tileIso/tileIsoDraw.ts";
+} from "../../../libs/engine/asset/tileIso/derive.ts";
+import { TILE_ISO } from "../../../libs/engine/asset/tileIso/tileIsoConfig.ts";
+import { applyTileIsoMask, cellPixelStats, drawTileIsoGuide } from "../../../libs/web/tileIso/tileIsoDraw.ts";
 import type { CellPos, Mods, SheetMods } from "./types.ts";
 
 export const GUIDE = {

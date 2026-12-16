@@ -10,22 +10,22 @@ import {
 import { denoPlugins } from "jsr:@luca/esbuild-deno-loader@^0.11.1";
 import * as esbuild from "npm:esbuild@0.20.2";
 
-import { serveStatic as StaticRouterIso } from "./IsoGameAddon/game-iso/web/serveIso.ts";
-import { serveStatic as serveStaticPallet } from "./IsoGameAddon/tools-old/web/servePallet.ts";
-import { buildingRouter } from "./IsoGameAddon/generator-building/serveBuilding.ts";
-import { composerRouter } from "./IsoGameAddon/asset-composer/serveComposer.ts";
-import { sheetEditorRouter } from "./IsoGameAddon/asset-sheet-editor/serveSheetEditor.ts";
-import { toolsCityRouter } from "./IsoGameAddon/generator-city/serveToolsCity.ts";
-import { mapGeneratorRouter } from "./IsoGameAddon/generator-map/serveMapGenerator.ts";
-import { animGeneratorRouter } from "./IsoGameAddon/generator-annimation/serveAnimGenerator.ts";
-import { worldRouter } from "./IsoGameAddon/game-world/serveWorld.ts";
-import { assetManagerRouter } from "./IsoGameAddon/asset-manager/serveAssetManager.ts";
-import { homeRouter } from "./IsoGameAddon/home/serveHome.ts";
-import { assetConfigRouter } from "./IsoGame/mapIso/asset/assetConfigFiles.ts";
-import { configStoreRouter } from "./IsoGameAddon/lib/server/config/index.ts";
-import { SERVER_PORT } from "./IsoConf/Constant.ts";
-import { mapRouter } from "./IsoGame/map/persistence/map/mapRouter.ts";
-import { userRouter } from "./IsoGame/map/persistence/user/userRouter.ts";
+import { serveStatic as StaticRouterIso } from "./apps/game-iso/web/serveIso.ts";
+import { serveStatic as serveStaticPallet } from "./apps/tools-old/web/servePallet.ts";
+import { buildingRouter } from "./apps/generator-building/serveBuilding.ts";
+import { composerRouter } from "./apps/asset-composer/serveComposer.ts";
+import { sheetEditorRouter } from "./apps/asset-sheet-editor/serveSheetEditor.ts";
+import { toolsCityRouter } from "./apps/generator-city/serveToolsCity.ts";
+import { mapGeneratorRouter } from "./apps/generator-map/serveMapGenerator.ts";
+import { animGeneratorRouter } from "./apps/generator-annimation/serveAnimGenerator.ts";
+import { worldRouter } from "./apps/game-world/serveWorld.ts";
+import { assetManagerRouter } from "./apps/asset-manager/serveAssetManager.ts";
+import { homeRouter } from "./apps/home/serveHome.ts";
+import { assetConfigRouter } from "./iso-engine/mapIso/asset/assetConfigFiles.ts";
+import { configStoreRouter } from "./libs/server/config/index.ts";
+import { SERVER_PORT } from "./iso-config/Constant.ts";
+import { mapRouter } from "./iso-engine/map/persistence/map/mapRouter.ts";
+import { userRouter } from "./iso-engine/map/persistence/user/userRouter.ts";
 
 export const serveStatic = async (context: Context) => {
   const filePath = context.request.url.pathname;
@@ -84,12 +84,12 @@ app.use(async (ctx: Context, next) => {
   await next();
 });
 
-// Config store: read / write / events of every IsoConf/ config (IsoGameAddon/lib/server/config)
+// Config store: read / write / events of every iso-config/ config (libs/server/config)
 const configRouter = configStoreRouter();
 app.use(configRouter.routes());
 app.use(configRouter.allowedMethods());
 
-// Asset configs (IsoConf/asset-manager), for the game's asset loader
+// Asset configs (iso-config/asset-manager), for the game's asset loader
 app.use(assetConfigRouter.routes());
 app.use(assetConfigRouter.allowedMethods());
 

@@ -9,8 +9,8 @@
  * and eq 17). A red cell is a place two items both match: only the one
  * added last shows there.
  */
-import { esc } from "../../../lib/web/dom.ts";
-import { type ItemRule, lvlZone, type LvlZone, ruleRows } from "../../../lib/engine/generator/map/items.ts";
+import { esc } from "../../../../libs/web/dom.ts";
+import { type ItemRule, lvlZone, type LvlZone, ruleRows } from "../../../../libs/engine/generator/map/items.ts";
 import type { WorldConf } from "../types.ts";
 
 export interface GraphItem {

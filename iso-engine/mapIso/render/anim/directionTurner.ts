@@ -6,7 +6,7 @@
  * direction in between (shortest way round; clockwise for 180°), each shown
  * for `framesPerAxis` drawn frames: NE -> S shows E, then SE, then S.
  */
-import { ASSET_DIRS_ANIM } from "../../../../IsoConf/Constant.ts";
+import { ASSET_DIRS_ANIM } from "../../../../iso-config/Constant.ts";
 
 /** Clockwise ring of the 8 directions. */
 const RING: readonly string[] = ASSET_DIRS_ANIM;

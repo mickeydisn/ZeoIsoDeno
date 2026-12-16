@@ -25,9 +25,9 @@ import {
   syncSheets,
   tileOfRow,
   validateConfig,
-} from "../../lib/engine/asset/sheet/model.ts";
-import { defaultTileIso } from "../../lib/engine/asset/tileIso/model.ts";
-import { adjustColours } from "../../lib/engine/asset/sheet/pixels.ts";
+} from "../../../libs/engine/asset/sheet/model.ts";
+import { defaultTileIso } from "../../../libs/engine/asset/tileIso/model.ts";
+import { adjustColours } from "../../../libs/engine/asset/sheet/pixels.ts";
 import { CONF_ABS, GEN_ABS, sourceFiles } from "../configFiles.ts";
 
 Deno.test("normalizeMods: snake and camel case, clamped, defaults", () => {
@@ -151,7 +151,7 @@ Deno.test("adjustColours: no-op at zero, light, hue shift, transparent untouched
   assertEquals(grey[0] === grey[1] && grey[1] === grey[2], true);
 });
 
-Deno.test("the real IsoConf/asset-sheet-editor configs still validate, and sources skip _fixed files", async () => {
+Deno.test("the real iso-config/asset-sheet-editor configs still validate, and sources skip _fixed files", async () => {
   try {
     for await (const e of Deno.readDir(CONF_ABS)) {
       if (!e.name.endsWith(".json")) continue;

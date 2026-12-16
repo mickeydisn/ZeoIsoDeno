@@ -1,7 +1,7 @@
 /** fetch() wrappers of the API of configFiles.ts. */
-import { fetchJson, jsonBody } from "../../lib/web/http.ts";
-import { configClient } from "../../lib/web/configClient.ts";
-import type { MapFiles } from "../../lib/engine/generator/map/types.ts";
+import { fetchJson, jsonBody } from "../../../libs/web/http.ts";
+import { configClient } from "../../../libs/web/configClient.ts";
+import type { MapFiles } from "../../../libs/engine/generator/map/types.ts";
 
 const API = "./api";
 
@@ -13,7 +13,7 @@ export interface BuildingType {
 export interface ServerState {
   configs: Record<string, string>;
   buildingTypes: BuildingType[];
-  /** Map configs for the preview map (IsoConf/generator-map/<name>/<file>.json). */
+  /** Map configs for the preview map (iso-config/generator-map/<name>/<file>.json). */
   maps: Record<string, Partial<MapFiles>>;
 }
 

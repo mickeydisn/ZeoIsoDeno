@@ -3,8 +3,8 @@
  * Variations: the same config on other places of the world, as
  * thumbnails. A click moves the preview map there.
  */
-import { esc } from "../../../lib/web/dom.ts";
-import type { SimResult } from "../../../lib/engine/generator/city/sim/run.ts";
+import { esc } from "../../../../libs/web/dom.ts";
+import type { SimResult } from "../../../../libs/engine/generator/city/sim/run.ts";
 import { buildingTypeIndex, DEFAULT_LAYERS, FrameCache, paintFrame } from "./render.ts";
 
 export function renderVariations(root: HTMLElement, results: SimResult[]): void {

@@ -6,7 +6,7 @@
  * row (form, mask, auto fit) is set here too (ui/tileIsoSection.ts). The
  * sheets are already cut in 192x224 cells. Saving a folder rebalances the
  * changed sheets (model.ts rebalanceSheetMods: shared values go up) and writes
- * IsoConf/asset-sheet-editor/<dir>.json, nothing else: the server's config
+ * iso-config/asset-sheet-editor/<dir>.json, nothing else: the server's config
  * pipeline (lib/server/config) renders <name>_fixed.png next to each source
  * (or removes it when the sheet has no modifier left), then exports the Row
  * Composer configs that read the folder. This page listens to its events.
@@ -14,12 +14,12 @@
  * SheetEditorApp owns the state and the views (ui/*), and implements the
  * AppContext they call back into.
  */
-import { byId, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../lib/web/dom.ts";
-import { clampNum } from "../../lib/engine/core/num.ts";
+import { byId, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../../libs/web/dom.ts";
+import { clampNum } from "../../../libs/engine/core/num.ts";
 import { fetchState, putConfig, renameSheet, SheetCache } from "./api.ts";
-import { configClient, describeReports } from "../../lib/web/configClient.ts";
-import { configKey } from "../../lib/engine/config/relations.ts";
-import { sheetFileName, sheetNameError } from "../../lib/engine/asset/sheet/rename.ts";
+import { configClient, describeReports } from "../../../libs/web/configClient.ts";
+import { configKey } from "../../../libs/engine/config/relations.ts";
+import { sheetFileName, sheetNameError } from "../../../libs/engine/asset/sheet/rename.ts";
 import {
   CELL_H,
   copyCell,
@@ -41,14 +41,14 @@ import {
   sheetModsEmpty,
   sheetSignature,
   swapCells,
-} from "../../lib/engine/asset/sheet/model.ts";
+} from "../../../libs/engine/asset/sheet/model.ts";
 import type { CellPos, DirConfig, Mirror, Mods, Scope, SheetFile } from "./types.ts";
 import type { AppContext, AppState, Current, DirEntry, SheetFilter } from "./ui/context.ts";
 import { FileListView } from "./ui/fileList.ts";
 import { InspectorView } from "./ui/inspector.ts";
 import { StageView } from "./ui/stage.ts";
 import { TileIsoSection } from "./ui/tileIsoSection.ts";
-import type { PixelStats } from "../../lib/engine/asset/tileIso/fit.ts";
+import type { PixelStats } from "../../../libs/engine/asset/tileIso/fit.ts";
 
 const STORE_KEY = "sheet-editor";
 const SCALE = { min: 0.1, max: 4 };

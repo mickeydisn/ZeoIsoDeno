@@ -2,11 +2,11 @@
  * Pure functions on saved worlds (no DOM, no file): names, the world_meta
  * table, the saved tile data, chunk ranges.
  */
-import { ASSET_CONF_NAME } from "../../../../IsoConf/Constant.ts";
+import { ASSET_CONF_NAME } from "../../../iso-config/Constant.ts";
 import { MAP_FILES, type MapFiles } from "../generator/map/types.ts";
 import type { ChunkSummary, DeltaData, WorldMeta } from "./types.ts";
 
-/** The game's own db (IsoGame/map/persistence SERVER_DB_PATH): always listed first, never deleted. */
+/** The game's own db (iso-engine/map/persistence SERVER_DB_PATH): always listed first, never deleted. */
 export const WORLD_DEFAULT = "default";
 
 /** A world name is its file name: letters, digits, _ and -. */

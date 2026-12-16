@@ -1,9 +1,9 @@
 /**
- * City config files: the JSON files of IsoConf/generator-city/ (format: cityConf.ts).
+ * City config files: the JSON files of iso-config/generator-city/ (format: cityConf.ts).
  *
  *   GET    /generator-city/api/state          -> { configs: { name: text }, buildingTypes: [{ id, name }],
  *                                             maps: { name: { world: text, ... } } }  (the preview map's configs:
- *                                             IsoConf/generator-map/, read by the Map Generator's configFiles.ts)
+ *                                             iso-config/generator-map/, read by the Map Generator's configFiles.ts)
  *   PUT    /generator-city/api/configs/:name  -> check, then write the body in the stable format
  *                                            (?new=1: 409 if the file exists)
  *   DELETE /generator-city/api/configs/:name  -> delete the file (not default.json)
@@ -11,21 +11,21 @@
  * Names are restricted to [A-Za-z0-9_-] so they stay inside the folder.
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
-import { pathFrom } from "../lib/server/webApp.ts";
-import { exists, fail } from "../lib/server/files.ts";
-import { ASSET_CONF_NAME, CITY_CONF_DIR } from "../../IsoConf/Constant.ts";
-import { defaultCityConf, formatCityConf } from "../../IsoGame/map/generator/city/cityConf.ts";
-import { parseBuildingRegistry } from "../lib/engine/generator/city/model.ts";
+import { pathFrom } from "../../libs/server/webApp.ts";
+import { exists, fail } from "../../libs/server/files.ts";
+import { ASSET_CONF_NAME, CITY_CONF_DIR } from "../../iso-config/Constant.ts";
+import { defaultCityConf, formatCityConf } from "../../iso-engine/map/generator/city/cityConf.ts";
+import { parseBuildingRegistry } from "../../libs/engine/generator/city/model.ts";
 import { readMapConfigs } from "../generator-map/configFiles.ts";
-import { configStore } from "../lib/server/config/index.ts";
-import { answerStoreError, writerOf } from "../lib/server/config/http.ts";
+import { configStore } from "../../libs/server/config/index.ts";
+import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
 
 export const TOOLS_CITY_API = "/generator-city/api";
 export const CONFIG_DIR = pathFrom(import.meta.url, `../../${CITY_CONF_DIR}`);
 /** Opened first; cannot be deleted. Created from the game's defaults when missing. */
 export const TEMPLATE_NAME = "default";
 /** Building types the game knows: read from its registry (not imported: it pulls in the game). */
-const REGISTRY = pathFrom(import.meta.url, "../../IsoGame/tools/building/buildingConfigRegistry.ts");
+const REGISTRY = pathFrom(import.meta.url, "../../iso-engine/tools/building/buildingConfigRegistry.ts");
 
 const pathOf = (name: string) => `${CONFIG_DIR}/${name}.json`;
 
@@ -34,7 +34,7 @@ export async function readConfigs(): Promise<Record<string, string>> {
   await Deno.mkdir(CONFIG_DIR, { recursive: true });
   if (!(await exists(pathOf(TEMPLATE_NAME)))) {
     const conf = defaultCityConf();
-    conf.description = "The game's DEFAULT_CITY_PARAM (IsoGame/map/generator/city/pathConfig.ts).";
+    conf.description = "The game's DEFAULT_CITY_PARAM (iso-engine/map/generator/city/pathConfig.ts).";
     await Deno.writeTextFile(pathOf(TEMPLATE_NAME), formatCityConf(conf));
   }
   const out: Record<string, string> = {};

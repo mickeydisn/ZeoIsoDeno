@@ -1,14 +1,14 @@
 /**
  * World app server: the game's db as the default world, and a world made,
- * read and deleted through IsoGame/map/persistence.
+ * read and deleted through iso-engine/map/persistence.
  *
- *   deno test -A IsoGameAddon/game-world/tests   (from the repository root: map_data.db)
+ *   deno test -A apps/game-world/tests   (from the repository root: map_data.db)
  */
 import { assert, assertEquals } from "@std/assert";
 import { closeWorld, createWorld, deleteWorld, listWorlds, readDeltas, readWorld, worldDb, WORLD_DIR } from "../worldFiles.ts";
-import { parseMapFiles } from "../../lib/engine/generator/map/conf.ts";
-import { MAP_TEMPLATE } from "../../lib/engine/generator/map/model.ts";
-import { WORLD_DEFAULT } from "../../lib/engine/world/model.ts";
+import { parseMapFiles } from "../../../libs/engine/generator/map/conf.ts";
+import { MAP_TEMPLATE } from "../../../libs/engine/generator/map/model.ts";
+import { WORLD_DEFAULT } from "../../../libs/engine/world/model.ts";
 
 const TEST_WORLD = "_test_world_app";
 

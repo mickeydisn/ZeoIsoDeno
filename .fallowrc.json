@@ -1,5 +1,5 @@
 {
-  "ignorePatterns": ["**2/**/*.ts", "**/*2.ts", "IsoGameAddon/**/*"],
+  "ignorePatterns": ["**2/**/*.ts", "**/*2.ts", "apps/**/*"],
   "rules": {
     "unused-files": "off",
     "unused-exports": "off",

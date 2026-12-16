@@ -2,13 +2,13 @@
  * Map Generator tests: the real config folders, the server's checks, the
  * model's edits and the painting of every layer.
  *
- *   deno test -A IsoGameAddon/generator-map/tests
+ *   deno test -A apps/generator-map/tests
  */
 import { assert, assertEquals } from "@std/assert";
 import { CONFIG_DIR, readMapConfigs } from "../configFiles.ts";
-import { defaultMapConf, formatMapFile, formatMapFiles, parseMapFiles } from "../../lib/engine/generator/map/conf.ts";
-import { generateRegion } from "../../lib/engine/generator/map/generate.ts";
-import { ALL_LAYERS, MAP_STEPS, STEP_LAYER } from "../../lib/engine/generator/map/layers.ts";
+import { defaultMapConf, formatMapFile, formatMapFiles, parseMapFiles } from "../../../libs/engine/generator/map/conf.ts";
+import { generateRegion } from "../../../libs/engine/generator/map/generate.ts";
+import { ALL_LAYERS, MAP_STEPS, STEP_LAYER } from "../../../libs/engine/generator/map/layers.ts";
 import {
   dirtyFiles,
   getIn,
@@ -20,13 +20,13 @@ import {
   resetAt,
   setIn,
   uniqueName,
-} from "../../lib/engine/generator/map/model.ts";
+} from "../../../libs/engine/generator/map/model.ts";
 import { DEFAULT_FILTERS, MAP_FILES } from "../web/types.ts";
 import { formatNum } from "../web/ui/inspector.ts";
-import { paintLayer } from "../../lib/engine/generator/map/paint.ts";
+import { paintLayer } from "../../../libs/engine/generator/map/paint.ts";
 import { DIRS, groupItems, newItemGroup, setGroupField } from "../web/ui/itemGroups.ts";
 
-Deno.test("real IsoConf/generator-map/*/ folders read without problems, in the stable format", async () => {
+Deno.test("real iso-config/generator-map/*/ folders read without problems, in the stable format", async () => {
   const configs = await readMapConfigs();
   assert(MAP_TEMPLATE in configs, "no default/ folder");
   for (const [name, files] of Object.entries(configs)) {
@@ -36,7 +36,7 @@ Deno.test("real IsoConf/generator-map/*/ folders read without problems, in the s
   }
   // default/ holds the game's values.
   assertEquals(parseMapFiles(configs[MAP_TEMPLATE]).conf.noise, defaultMapConf().noise);
-  assert(CONFIG_DIR.endsWith("IsoConf/generator-map"));
+  assert(CONFIG_DIR.endsWith("iso-config/generator-map"));
 });
 
 Deno.test("server: prepareMapFiles writes only complete, valid configs", () => {

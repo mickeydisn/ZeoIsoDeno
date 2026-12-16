@@ -6,8 +6,8 @@
  *  - an animation group (anim layout): one folder, <group lowercase>/, with
  *    one PNG per row (768x1792): anim-1.png, anim-2.png... (animFolder.ts).
  */
-import { cellsOf, sheetOf } from "../../../lib/engine/asset/composer/config.ts";
-import { exportJobs as engineExportJobs, type ExportJob } from "../../../lib/engine/asset/composer/export.ts";
+import { cellsOf, sheetOf } from "../../../../libs/engine/asset/composer/config.ts";
+import { exportJobs as engineExportJobs, type ExportJob } from "../../../../libs/engine/asset/composer/export.ts";
 import type { RowPainter } from "../render/rowPainter.ts";
 import type { ComposerState, RowSlice } from "../types.ts";
 import type { SheetLibrary } from "./library.ts";
@@ -20,7 +20,7 @@ export {
   exportSignatures,
   isAnimExport,
   isAnimGroup,
-} from "../../../lib/engine/asset/composer/export.ts";
+} from "../../../../libs/engine/asset/composer/export.ts";
 
 /** The PNG to write, from the rows of `library`. */
 export const exportJobs = (state: ComposerState, library: SheetLibrary): ExportJob[] =>

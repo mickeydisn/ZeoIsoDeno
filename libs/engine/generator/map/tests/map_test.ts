@@ -1,13 +1,13 @@
 /**
  * Map generator engine: the default config makes the game's tiles (golden
- * test against IsoGame/map/factory), config checks and stable format.
+ * test against iso-engine/map/factory), config checks and stable format.
  *
- *   deno test -A IsoGameAddon/lib/engine/generator/map/tests
+ *   deno test -A libs/engine/generator/map/tests
  */
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
-import { Chunk, CHUNK_SIZE } from "../../../../../../IsoGame/map/object/chunk.ts";
-import { RawTile } from "../../../../../../IsoGame/map/object/tileRaw.ts";
-import { World } from "../../../../../../IsoGame/word.ts";
+import { Chunk, CHUNK_SIZE } from "../../../../../iso-engine/map/object/chunk.ts";
+import { RawTile } from "../../../../../iso-engine/map/object/tileRaw.ts";
+import { World } from "../../../../../iso-engine/word.ts";
 import {
   checkColorExpr,
   checkMapConf,

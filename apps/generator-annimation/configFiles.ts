@@ -12,19 +12,19 @@
  * Names are restricted to [A-Za-z0-9_-] so they stay inside their folder.
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
-import { pathFrom } from "../lib/server/webApp.ts";
-import { exists, fail, readPngSize } from "../lib/server/files.ts";
-import { isPng } from "../lib/engine/core/png.ts";
-import { ANIM_CONF_DIR, ANIM_REF_DIR, ASSET_CONF_NAME, ASSET_GEN_DIRECTORY_PATH } from "../../IsoConf/Constant.ts";
+import { pathFrom } from "../../libs/server/webApp.ts";
+import { exists, fail, readPngSize } from "../../libs/server/files.ts";
+import { isPng } from "../../libs/engine/core/png.ts";
+import { ANIM_CONF_DIR, ANIM_REF_DIR, ASSET_CONF_NAME, ASSET_GEN_DIRECTORY_PATH } from "../../iso-config/Constant.ts";
 import {
   DEFAULT_VARIANT,
   defaultVariant,
   formatVariant,
   normalizeVariant,
-} from "../lib/engine/generator/anim/model.ts";
+} from "../../libs/engine/generator/anim/model.ts";
 import type { ServerState, SourceSheet, Variant } from "./web/types.ts";
-import { configStore } from "../lib/server/config/index.ts";
-import { answerStoreError, writerOf } from "../lib/server/config/http.ts";
+import { configStore } from "../../libs/server/config/index.ts";
+import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
 
 export const API = "/generator-annimation/api";
 const ROOT = pathFrom(import.meta.url, "../../");

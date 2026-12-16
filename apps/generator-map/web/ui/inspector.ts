@@ -6,7 +6,7 @@
  * with one listener. Rendered when a tab opens or a button changes the
  * structure; typing updates only the marks, so focus and cursor stay.
  */
-import { esc } from "../../../lib/web/dom.ts";
+import { esc } from "../../../../libs/web/dom.ts";
 import {
   BIOME_FIELDS,
   CURVE_FIELDS,
@@ -16,8 +16,8 @@ import {
   RELIEF_FIELDS,
   SPECIAL_INFO,
   WORLD_FIELDS,
-} from "../../../lib/engine/generator/map/conf.ts";
-import { defaultAt, getIn, isDefaultAt, type Path } from "../../../lib/engine/generator/map/model.ts";
+} from "../../../../libs/engine/generator/map/conf.ts";
+import { defaultAt, getIn, isDefaultAt, type Path } from "../../../../libs/engine/generator/map/model.ts";
 import {
   FOLDS,
   MAP_FILES,
@@ -27,7 +27,7 @@ import {
   SPECIAL_BIOMES,
 } from "../types.ts";
 import type { InspectorTab } from "../types.ts";
-import { classColor, cssRgb } from "../../../lib/engine/generator/map/paint.ts";
+import { classColor, cssRgb } from "../../../../libs/engine/generator/map/paint.ts";
 import { reliefGraphSvg, type ReliefGraphView, typeColor } from "./reliefGraph.ts";
 import { FIELD_PATH, groupItems, groupValue, type ItemField, type ItemGroup } from "./itemGroups.ts";
 import {
@@ -39,7 +39,7 @@ import {
   type LvlZone,
   overlaps,
   rulesOverlap,
-} from "../../../lib/engine/generator/map/items.ts";
+} from "../../../../libs/engine/generator/map/items.ts";
 import { itemColor, itemGraphSvg } from "./itemGraph.ts";
 
 export interface InspectorView {
@@ -640,7 +640,7 @@ export function renderInspector(root: HTMLElement, v: InspectorView): void {
   if (v.tab === "json") body = jsonTab(v);
   else {
     const file = v.tab as MapFileKey;
-    const head = `<div class="panel-h"><h2>${file}.json</h2><p class="hint">IsoConf/generator-map/${esc(v.name)}/</p></div>
+    const head = `<div class="panel-h"><h2>${file}.json</h2><p class="hint">iso-config/generator-map/${esc(v.name)}/</p></div>
       <div class="inspector-body tab-head">
         <p class="hint">${esc(TAB_HINT[file])}</p>
         <div class="btn-row">

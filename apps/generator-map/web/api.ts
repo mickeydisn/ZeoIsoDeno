@@ -1,15 +1,15 @@
 /** fetch() wrappers of the API of configFiles.ts. */
-import { fetchJson, jsonBody } from "../../lib/web/http.ts";
-import { configClient } from "../../lib/web/configClient.ts";
+import { fetchJson, jsonBody } from "../../../libs/web/http.ts";
+import { configClient } from "../../../libs/web/configClient.ts";
 import type { MapFiles } from "./types.ts";
-import type { TypeAssetGroupConfig } from "../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
+import type { TypeAssetGroupConfig } from "../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
 
 const API = "./api";
 
 export interface ServerState {
   /** Files of each config folder (a missing file is left out). */
   configs: Record<string, Partial<MapFiles>>;
-  /** The Asset Manager configs (IsoConf/asset-manager). */
+  /** The Asset Manager configs (iso-config/asset-manager). */
   assets: TypeAssetGroupConfig[];
 }
 

@@ -13,8 +13,8 @@
  * images (the browser rendered it from them), or when it shows the same
  * picture as the render (samePicture); else it is written again.
  */
-import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../../../../IsoConf/Constant.ts";
-import { assetCellSize, assetImageCells, assetImageSrc, type TypeAssetGroupConfig } from "../../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
+import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../../../iso-config/Constant.ts";
+import { assetCellSize, assetImageCells, assetImageSrc, type TypeAssetGroupConfig } from "../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
 import { cleanRel } from "../../engine/core/path.ts";
 import { Raster } from "../../engine/raster/raster.ts";
 import { encodePng } from "../../engine/raster/png.ts";

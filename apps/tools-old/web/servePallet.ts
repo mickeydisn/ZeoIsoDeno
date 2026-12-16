@@ -2,7 +2,7 @@
  * Serve Editor Static Files
  *
  * This module serves static files from the pallet web directory.
- * It maps /tools-old/* URLs to IsoGameAddon/tools-old/web/* files.
+ * It maps /tools-old/* URLs to apps/tools-old/web/* files.
  * TypeScript files are bundled with esbuild for browser compatibility.
  */
 
@@ -10,7 +10,7 @@ import { Context, send } from "https://deno.land/x/oak/mod.ts";
 import { denoPlugins } from "jsr:@luca/esbuild-deno-loader@^0.11.1";
 import * as esbuild from "npm:esbuild@0.20.2";
 
-const PALLET_WEB_DIR = `${Deno.cwd()}/IsoGameAddon/tools-old/web`;
+const PALLET_WEB_DIR = `${Deno.cwd()}/apps/tools-old/web`;
 
 export const serveStatic = async (context: Context) => {
   const urlPath = context.request.url.pathname;

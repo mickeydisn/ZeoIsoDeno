@@ -1,23 +1,23 @@
-# App builder: IsoGameAddon web apps
+# App builder: apps web apps
 
-How to build, or change, a tool app under `IsoGameAddon/` (Asset Manager, Row
+How to build, or change, a tool app under `apps/` (Asset Manager, Row
 Composer, Building Config Editor, ...). The apps share one server pattern, one
 header with an app menu, one set of browser helpers, one CSS theme, and one
-configuration root, `IsoConf/`. Reuse these. Don't copy them into the app.
+configuration root, `iso-config/`. Reuse these. Don't copy them into the app.
 
 Reference apps, best one to copy first:
 
 | App | Mount | Folder | Shows how to |
 | --- | --- | --- | --- |
-| Asset Manager | `/asset-manager/` | `IsoGameAddon/asset-manager/` | One JSON per group in `IsoConf/asset-manager/`, a list / view / inspector layout, a pure model with tests (`lib/engine/asset/manager/`) |
-| Row Composer | `/asset-composer/` | `IsoGameAddon/asset-composer/` | Server configs only, Save writes the config and the server pipeline renders the changed PNG, left-column tabs, an inspector that follows what the stage shows (`lib/engine/asset/composer/`) |
-| Building Config Editor | `/generator-building/` | `IsoGameAddon/generator-building/` | A long side menu of `.insp-sec` sections next to a board, a generator with golden tests (`lib/engine/generator/building/`) |
-| Sheet Editor | `/asset-sheet-editor/` | `IsoGameAddon/asset-sheet-editor/` | **The model for the side menus** (section 6). One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save writes the config and the server pipeline renders the `_fixed.png` (`lib/engine/asset/sheet/`) |
-| City Config Editor | `/generator-city/` | `IsoGameAddon/generator-city/` | **The model for the header** (section 4). A game generator ported to run on a square of the game's world in a web worker, drawn over the nav map (`lib/web/navMap.ts`), a replay of its steps, fields made from a spec shared with the game (`lib/engine/generator/city/`) |
-| Map Generator | `/generator-map/` | `IsoGameAddon/generator-map/` | A config **folder** of several files (one per step), a game generator ported with a golden test against the game, every intermediate layer shown on the endless map (`lib/web/worldView.ts`, `lib/web/mapGenPool.ts`), a worker that caches its first step (`lib/engine/generator/map/`) |
-| World | `/game-world/` | `IsoGameAddon/game-world/` | **The model for an app on the game's db.** Saved worlds, one SQLite file each, read and written through `IsoGame/map/persistence`; the Map Generator's endless map, without its editor (`lib/engine/world/`) |
+| Asset Manager | `/asset-manager/` | `apps/asset-manager/` | One JSON per group in `iso-config/asset-manager/`, a list / view / inspector layout, a pure model with tests (`lib/engine/asset/manager/`) |
+| Row Composer | `/asset-composer/` | `apps/asset-composer/` | Server configs only, Save writes the config and the server pipeline renders the changed PNG, left-column tabs, an inspector that follows what the stage shows (`lib/engine/asset/composer/`) |
+| Building Config Editor | `/generator-building/` | `apps/generator-building/` | A long side menu of `.insp-sec` sections next to a board, a generator with golden tests (`lib/engine/generator/building/`) |
+| Sheet Editor | `/asset-sheet-editor/` | `apps/asset-sheet-editor/` | **The model for the side menus** (section 6). One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save writes the config and the server pipeline renders the `_fixed.png` (`lib/engine/asset/sheet/`) |
+| City Config Editor | `/generator-city/` | `apps/generator-city/` | **The model for the header** (section 4). A game generator ported to run on a square of the game's world in a web worker, drawn over the nav map (`lib/web/navMap.ts`), a replay of its steps, fields made from a spec shared with the game (`lib/engine/generator/city/`) |
+| Map Generator | `/generator-map/` | `apps/generator-map/` | A config **folder** of several files (one per step), a game generator ported with a golden test against the game, every intermediate layer shown on the endless map (`lib/web/worldView.ts`, `lib/web/mapGenPool.ts`), a worker that caches its first step (`lib/engine/generator/map/`) |
+| World | `/game-world/` | `apps/game-world/` | **The model for an app on the game's db.** Saved worlds, one SQLite file each, read and written through `iso-engine/map/persistence`; the Map Generator's endless map, without its editor (`lib/engine/world/`) |
 
-`IsoGameAddon/game-iso/` (the game page) and `IsoGameAddon/tools-old/` (older tools)
+`apps/game-iso/` (the game page) and `apps/tools-old/` (older tools)
 are older and don't follow this pattern. Don't use them as models.
 
 **Naming.** An app's folder, its mount and its app-menu id are the same name,
@@ -31,15 +31,15 @@ code, not an app.
 
 Code is split in two:
 
-- **Engine**, `IsoGameAddon/lib/engine/`: the data model, config logic and
+- **Engine**, `libs/engine/`: the data model, config logic and
   generators. Pure TypeScript: no DOM, no `Deno.*`, no `fetch`, no oak. It
   runs in the browser, in a web worker, on the server and in tests, and any
   app (or the game) can import it.
-- **Interface**, `IsoGameAddon/<app>/`: the server (routes, file IO), the
+- **Interface**, `apps/<app>/`: the server (routes, file IO), the
   page, the panels, canvas rendering, browser storage.
 
 ```
-IsoGameAddon/lib/
+libs/
   engine/
     core/              num.ts (clampNum, NumRange), path.ts (cleanRel, safeFileName, naturalCompare, errorText),
                        png.ts (isPng, pngHeaderSize)
@@ -64,7 +64,7 @@ IsoGameAddon/lib/
                        item rules, overlaps, mods) (+ tests/)
     world/             saved worlds: types, model (world_meta rows, saved tile data, chunk ranges) (+ tests/)
     config/            THE config state (section 3, "Config store and pipeline"): pipeline.ts (CONFIG_DOMAINS:
-                       one entry per IsoConf folder and the domains it reads), relations.ts (which config reads
+                       one entry per iso-config folder and the domains it reads), relations.ts (which config reads
                        which: ConfigGraph), bus.ts (ConfigBus, the change events), types.ts (ConfigEntry, ConfigChange,
                        RunReport, revs)
     raster/            raster.ts (Raster: pixels, nearest-neighbour draw, anti-aliased erase, canvas-like rounding),
@@ -81,8 +81,8 @@ IsoGameAddon/lib/
 Rules:
 
 - The engine never imports from an app folder, from `lib/web/` or from
-  `lib/server/`. It may import `IsoConf/Constant.ts` and the game's shared
-  config modules under `IsoGame/` (e.g. `cityConf.ts`, `assetOptiConfig.ts`).
+  `lib/server/`. It may import `iso-config/Constant.ts` and the game's shared
+  config modules under `iso-engine/` (e.g. `cityConf.ts`, `assetOptiConfig.ts`).
 - Group the engine by domain (`asset/`, `generator/`, later `map/`, `tile/`),
   one folder per domain, with its `types.ts` next to its code. A domain's
   pure tests go in its `tests/` folder.
@@ -103,9 +103,9 @@ Rules:
 ## 2. Folder layout of an app
 
 ```
-IsoGameAddon/<app>/
+apps/<app>/
   serve<App>.ts        router: API routes + mountWebApp; runs alone with `deno run`
-  configFiles.ts       server side: the app's API; reads its IsoConf files, writes them through the config store
+  configFiles.ts       server side: the app's API; reads its iso-config files, writes them through the config store
   web/
     index.html         shell: header.top + the app's columns
     styles.css         this app's styles only (layout, its components)
@@ -114,8 +114,8 @@ IsoGameAddon/<app>/
     api.ts             fetch() wrappers of the app's API
     types.ts           `export * from` the engine types + the app's own (API state, selection)
     ui/*.ts            one file per panel (list, view, inspector, ...)
-  tests/               tests that need configFiles.ts, the app's io or real IsoConf files
-IsoGameAddon/lib/engine/<domain>/<app-model>/
+  tests/               tests that need configFiles.ts, the app's io or real iso-config files
+libs/engine/<domain>/<app-model>/
   model.ts             pure functions on the data (no DOM): the code to test
   types.ts
   tests/model_test.ts
@@ -149,11 +149,11 @@ if (import.meta.main) {
 
 `mountWebApp` (in `lib/server/webApp.ts`) serves:
 
-- `<mount>/lib/*` from `IsoGameAddon/lib/web/*`. This is how `index.html` loads
+- `<mount>/lib/*` from `libs/web/*`. This is how `index.html` loads
   `./lib/css/theme.css`.
 - `<mount>/*` from `web/*`. A `.ts` file is bundled with esbuild **on each
   request**, so `./main.ts` arrives as one ES module with its imports, including
-  `lib/web/*.ts`, `lib/engine/**` and `IsoConf/Constant.ts`. There is no build
+  `lib/web/*.ts`, `lib/engine/**` and `iso-config/Constant.ts`. There is no build
   step. A web worker is bundled the same way: `new Worker(new URL("./worker.ts",
   import.meta.url), { type: "module" })` (see `generator-city/web/simClient.ts`, whose worker is `simWorker.ts`:
   an app with the nav map keeps `web/worker.ts` for the map blocks).
@@ -166,7 +166,7 @@ Then mount the router in `webServer.ts` (main server, `SERVER_PORT` = 8081,
 started with `deno task start`, which uses `--watch`):
 
 ```ts
-import { myAppRouter } from "./IsoGameAddon/my-app/serveMyApp.ts";
+import { myAppRouter } from "./apps/my-app/serveMyApp.ts";
 app.use(myAppRouter.routes());
 app.use(myAppRouter.allowedMethods());
 ```
@@ -196,16 +196,16 @@ Conventions used by every app:
   can show.
 - Write JSON in a **stable, diff-friendly format**: known keys in a fixed
   order, one array item per line (see `formatAssetConf` in
-  `IsoGame/mapIso/asset/assetConfigFiles.ts`). Then saving an unchanged file
+  `iso-engine/mapIso/asset/assetConfigFiles.ts`). Then saving an unchanged file
   rewrites the same bytes.
 - Build absolute paths with `pathFrom(import.meta.url, "../../" + XXX_CONF_DIR)`.
   Don't use `Deno.cwd()`.
-- **Never write or delete an IsoConf file yourself**: go through the config
+- **Never write or delete an iso-config file yourself**: go through the config
   store (next section). Reading a file directly is fine.
 
 ### Config store and pipeline: `lib/server/config/`, `lib/engine/config/`
 
-All the configs of `IsoConf/` are one state, managed in one place. The
+All the configs of `iso-config/` are one state, managed in one place. The
 configs depend on each other, and the server keeps them in step:
 
 ```
@@ -215,7 +215,7 @@ generator-annimation/<name>   (reads nothing; its PNG exports into img/asset-gen
 ```
 
 - **Domains** (`lib/engine/config/pipeline.ts`, `CONFIG_DOMAINS`): one per
-  IsoConf folder, with its `dir`, its `label` and the domains it reads
+  iso-config folder, with its `dir`, its `label` and the domains it reads
   (`dependsOn`). A folder config (one folder of files per config, the Map
   Generator) lists its `parts`.
 - **Relations** (`lib/engine/config/relations.ts`, `READS`): which config
@@ -231,7 +231,7 @@ generator-annimation/<name>   (reads nothing; its PNG exports into img/asset-gen
   (`domains.ts`, which calls the app's own validate / format functions),
   written atomically (temp file + rename), and only when the bytes change.
   Each config has a `rev`; `expect` (HTTP `If-Match`) refuses a write over a
-  newer one (409). A watcher on `IsoConf/` reports hand edits too. Every
+  newer one (409). A watcher on `iso-config/` reports hand edits too. Every
   change is a `ConfigChange` on `store.bus`.
 - **Pipeline** (`pipeline.ts`, `builders.ts`): on each change, and on each
   new or changed PNG in `img/asset-gen`, it takes the impact of what changed
@@ -240,7 +240,7 @@ generator-annimation/<name>   (reads nothing; its PNG exports into img/asset-gen
   rows and files. A config is looked at only if it is a root or something it
   reads changed in this run, so a view-only change stops there. A domain with
   no builder gets an `impact` event. Builds are kept by signature in
-  `IsoConf/.pipeline/builds.json` (git-ignored): an output is rendered again
+  `iso-config/.pipeline/builds.json` (git-ignored): an output is rendered again
   only when its inputs changed. At startup it checks every config
   (`check("startup")`) and catches up with what changed while it was off.
 - **HTTP** (`routes.ts`, mounted by `webServer.ts` and `serveStandalone`):
@@ -341,14 +341,14 @@ Every app uses the same header, the `.shell` grid from `base.css`:
   is the app's folder name, the value passed to `mountAppNav`. When an app
   runs standalone on another port, `appHref()` points the other links to the
   main server.
-- **Home page** (`IsoGameAddon/home/`, served at `/` and `/home/`): a card per
+- **Home page** (`apps/home/`, served at `/` and `/home/`): a card per
   `APP_LINKS` entry, by section, with keys 1..n to open them. A new app in
   `APP_LINKS` shows up there too. A new section needs an entry in
   `SECTION_INFO` of `home/web/main.ts`. The menu's first link is `HOME_LINK`.
 
-## 5. Shared browser code: `IsoGameAddon/lib/web/`
+## 5. Shared browser code: `libs/web/`
 
-Import these with relative paths (`../../lib/web/dom.ts` from `web/`,
+Import these with relative paths (`../../../libs/web/dom.ts` from `web/`,
 `../../../lib/web/dom.ts` from `web/ui/`).
 
 | File | Use it for |
@@ -367,7 +367,7 @@ Import these with relative paths (`../../lib/web/dom.ts` from `web/`,
 | `mapFilters.ts` | **The Map filters panel** of `navMap.ts`: `mountMapFilters(root, filters, { extras, onChange })` in a side menu section (`<div class="inspector-body filters" id="mapFilters">`). `extras` are the app's own toggles (the World's Saved, Frise, Block, Custom items; the City Config Editor's Roads, Buildings, Frise, Graph, Power). Styles in `css/mapView.css`. |
 | `mapPosition.ts` | **The Position panel** of `navMap.ts` (`NavMap` mounts it: pass its options as `position`): `mountMapPosition(root, map, { fields, buttons, hint, onField, onAction })` in the left side menu, above the Map filters (`<div class="inspector-body" id="mapPosition">`). The centre (x, y), the pixel size, the − 1:1 + zoom buttons and Centre 0, 0; the app adds its own fields (`data-p`), buttons (`data-act`) and hint line. `NavMap` calls its `sync()` when the view changes (`map.position.sync()` after a change of the app's own fields). Never put the zoom buttons in the map bar. Styles in `css/mapView.css` (`.map-pos`, `.map-zoom`). |
 | `worldView.ts` | The canvas under `blockMap.ts`: world tiles, drag to pan, wheel / − + to zoom (`onZoom`), `onPick`, `onHover`, `onMove`; the app draws everything in `draw(ctx, t)` with the `WorldTransform` (`sx/sy`, `wx/wy`, `ppt`). Pair it with `mapGenPool.ts` and `lib/engine/generator/map/view.ts` (`BLOCK`, `PIXEL_STEPS`, `nextPixel`) and `paint.ts` (`paintLayer`). |
-| `mapGenPool.ts`, `mapGenWorker.ts` | A pool of web workers that generate map blocks nearest the centre first (pull model: `next()` / `done()`). The app's `web/worker.ts` is one line, `import "../../lib/web/mapGenWorker.ts"`: the pool opens `./worker.ts` next to the bundled `main.ts`. |
+| `mapGenPool.ts`, `mapGenWorker.ts` | A pool of web workers that generate map blocks nearest the centre first (pull model: `next()` / `done()`). The app's `web/worker.ts` is one line, `import "../../../libs/web/mapGenWorker.ts"`: the pool opens `./worker.ts` next to the bundled `main.ts`. |
 
 Pure helpers shared with the engine live in `lib/engine/`, not here:
 
@@ -436,10 +436,10 @@ the workspace, section, status or stage-h rules into an app.
 **Gotcha:** a class that sets `display` overrides the `hidden` attribute. When
 you hide such elements with `hidden`, add `.thing[hidden] { display: none; }`.
 
-## 7. Configuration: `IsoConf/`
+## 7. Configuration: `iso-config/`
 
 ```
-IsoConf/
+iso-config/
   Constant.ts     app constants (paths, port, URLs, sheet geometry)
   asset-manager/       one JSON per asset group (one PNG sheet), read by the game, edited by asset-manager
   asset-composer/      Row Composer configs: one per folder of img/asset-gen (<dir>.json),
@@ -457,9 +457,9 @@ The asset pipeline across the three tools, run by the server's config
 pipeline (section 3) after each save, never by the app:
 
 ```
-img/asset-gen/<dir>/<name>.png --Sheet Editor (IsoConf/asset-sheet-editor/<dir>.json)--> img/asset-gen/<dir>/<name>_fixed.png
-img/asset-gen/<dir>/*.png  --Row Composer (IsoConf/asset-composer/<dir>.json)-->  img/asset-opti/<dir>/<group>.png
-img/asset-opti/<dir>/*.png --Asset Manager (IsoConf/asset-manager/<group>.json)-->  the game
+img/asset-gen/<dir>/<name>.png --Sheet Editor (iso-config/asset-sheet-editor/<dir>.json)--> img/asset-gen/<dir>/<name>_fixed.png
+img/asset-gen/<dir>/*.png  --Row Composer (iso-config/asset-composer/<dir>.json)-->  img/asset-opti/<dir>/<group>.png
+img/asset-opti/<dir>/*.png --Asset Manager (iso-config/asset-manager/<group>.json)-->  the game
 ```
 
 Each composer group exports to one sheet with the same name; an animation
@@ -497,7 +497,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
   each cell only the rest (shifts by difference, scales by ratio at 4
   decimals, flips by parity, a mirror only when all share it). Cell values
   stay near 0: all cells shifted by 1 become a sheet shift of 1.
-- **Config** `IsoConf/asset-sheet-editor/<dir>.json`: `{ version, dir, sheets: { "<name>.png":
+- **Config** `iso-config/asset-sheet-editor/<dir>.json`: `{ version, dir, sheets: { "<name>.png":
   { sheet, rows: { "<row>": … }, cells: { "<row>:<col>": … } } } }`, only the keys
   that differ from the defaults, one modifier per line (`formatConfig`).
   Every PNG of the folder has an entry, modified or not. Each load (`GET
@@ -552,7 +552,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
   read from its _fixed file (onlyFixed) leaves them out of its height; the
   pipeline writes its source `<name>.png` from the `_fixed` file without them.
 - **Tile geometry.** The guide is where the game draws a cell
-  (`IsoGame/mapIso/asset/assetPlacement.ts`, used by `drawAsset.ts`): the
+  (`iso-engine/mapIso/asset/assetPlacement.ts`, used by `drawAsset.ts`): the
   tile's bottom vertex at (96, 216) of the 192×224 cell, 128×64, one item
   level 78 px. `lib/engine/asset/tileIso/tests` checks it against the game's
   projector.
@@ -609,8 +609,8 @@ starts at row `k × span`, so the slot views work as for a sheet.
 
 ### City Config Editor
 
-- **Config** `IsoConf/generator-city/<name>.json`: the game's `CityPathParam`
-  (`IsoGame/map/generator/city/pathConfig.ts`) plus `version` and
+- **Config** `iso-config/generator-city/<name>.json`: the game's `CityPathParam`
+  (`iso-engine/map/generator/city/pathConfig.ts`) plus `version` and
   `description`. `cityConf.ts` next to it holds the field spec
   (`CITY_SECTIONS`: label, kind, range, hint, `unused`), `checkCityConf` and
   `formatCityConf`; the app's inspector, its server and the tests all use
@@ -625,7 +625,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
   Runs in `web/simWorker.ts` (latest request wins, `simClient.ts`).
 - **Map**: the nav map (`lib/web/navMap.ts`), the same as the Map Generator's
   and the World's. Left column: Map config (the map config of
-  `IsoConf/generator-map/`, the city area's size and building tiles),
+  `iso-config/generator-map/`, the city area's size and building tiles),
   Position, Map filters (with the city's Roads, Buildings, Frise, Graph,
   Power), City configs, Result, Variations. The city is drawn over the map
   (`ui/stage.ts`, the map's `draw` hook).
@@ -641,7 +641,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
 
 ### Map Generator
 
-- **Config** `IsoConf/generator-map/<name>/`: one file per step of the
+- **Config** `iso-config/generator-map/<name>/`: one file per step of the
   terrain, types in `lib/engine/generator/map/types.ts`:
   `world` (seed, frequency scale, zoom, grain, water and mountain levels,
   chunks, smoothing), `noise` (octaves, big noise and fold of each noise
@@ -649,10 +649,10 @@ starts at row `k × span`, so the slot views work as for a sheet.
   of each relief type), `biomes` (saturation, special biomes, 8×8 climate
   matrix, biome list with colour expressions of `lvl` and `flore`), `items`
   (flora rules). `conf.ts` holds the game's defaults (read from
-  `IsoGame/map/factory/data/`), the field specs, the checks and the format;
+  `iso-engine/map/factory/data/`), the field specs, the checks and the format;
   `default/` cannot be deleted and is written from the defaults when missing.
   Save sends every file and the server rewrites only the changed ones.
-- **Generator** (`generate.ts`): `IsoGame/map/factory` driven by the config,
+- **Generator** (`generate.ts`): `iso-engine/map/factory` driven by the config,
   same formulas and float order (FactoryTileRawGenerator, FactoryTileGenerator,
   ChunkGen smoothing chunk by chunk). `tests/map_test.ts` checks the default
   config against the game's `RawTile` and `Chunk`: **when the game's factory
@@ -663,7 +663,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
   `web/worker.ts` keeps the noise step (`NoiseCache`): edits of relief,
   biomes or items skip it.
 - **Items tab**: an item's asset must exist in the Asset Manager (`GET
-  /api/state` also returns `IsoConf/asset-manager` configs; `GET /api/image`
+  /api/state` also returns `iso-config/asset-manager` configs; `GET /api/image`
   serves their sheets). Items show as their NE picture, filtered by the game's
   `colorVariation` (`ui/assetThumbs.ts`); the selected one is edited below,
   its asset picked from the Asset Manager's groups. `mod` is a power of 2, 1 to
@@ -680,10 +680,10 @@ starts at row `k × span`, so the slot views work as for a sheet.
 
 ### World
 
-- **A world** is a terrain (a map config of `IsoConf/generator-map`) plus the
+- **A world** is a terrain (a map config of `iso-config/generator-map`) plus the
   tiles the game saved (`map_deltas`: one row per changed tile, by chunk).
   One SQLite file per world, opened with the game's `mapServerDatabase`
-  (`IsoGame/map/persistence/db/serverDatabase.ts`). `default` is the game's
+  (`iso-engine/map/persistence/db/serverDatabase.ts`). `default` is the game's
   own db (`SERVER_DB_PATH`, `map_data.db`): listed first, never deleted,
   drawn with `generator-map/default/` read live. A new world is
   `WORLD_DB_DIR/<name>.db` (`world_data/`, in `persistence/const.ts`).
@@ -719,7 +719,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
 - The view of each world (centre, pixel size, selected tile) and the filters
   are browser preferences (`localStorage` "game-world").
 
-### `IsoConf/Constant.ts`
+### `iso-config/Constant.ts`
 
 This is the single place for values that more than one part of the project
 needs: `SERVER_PORT`, `CONF_DIR`, `ASSET_CONF_DIR`, `BUILDING_CONF_DIR`,
@@ -746,14 +746,14 @@ versions `SHEET_EDITOR_CONF_VERSION`, `CITY_CONF_VERSION`, `MAP_CONF_VERSION`), 
 - Put a `version` field in each file, plus any paths it holds, relative to a
   constant root (e.g. an asset `src` is relative to `ASSET_DIRECTORY_PATH`).
 - Code that reads files shared with the game keeps its types next to the game
-  code. Example: `IsoGame/mapIso/asset/assetOptiConfig.ts` holds the types,
+  code. Example: `iso-engine/mapIso/asset/assetOptiConfig.ts` holds the types,
   `assetImageCells()` (how a sheet is cut) and `fetchAssetConfig()`.
   `assetConfigFiles.ts` next to it is the server side (read, validate, format,
   `GET /api/asset-config`). The asset-manager imports these same functions, so
   the tool and the game can't disagree.
 - The game reads asset configs once, at start. After a save in a tool, reload
   the game.
-- `IsoConf/.pipeline/` is the pipeline's build state, not a config: git-ignored,
+- `iso-config/.pipeline/` is the pipeline's build state, not a config: git-ignored,
   safe to delete (the next start checks the outputs again by date and pixels,
   and keeps the ones that match).
 
@@ -785,12 +785,12 @@ These are the behaviours users rely on in the existing apps:
 ## 9. Tests and checks
 
 ```sh
-deno test -A IsoGameAddon/<app>/tests IsoGameAddon/lib   # lib covers lib/tests, lib/engine/**/tests and lib/server/config/tests
-deno check IsoGameAddon/<app>/web/main.ts IsoGameAddon/<app>/serve<App>.ts
+deno test -A apps/<app>/tests libs   # lib covers lib/tests, lib/engine/**/tests and lib/server/config/tests
+deno check apps/<app>/web/main.ts apps/<app>/serve<App>.ts
 # before you finish, check every app, the engine and the tests together:
-deno check IsoGameAddon/*/web/main.ts IsoGameAddon/*/serve*.ts IsoGameAddon/*/web/worker.ts \
-  IsoGameAddon/lib IsoGameAddon/*/tests webServer.ts
-deno run -A IsoGameAddon/<app>/serve<App>.ts     # standalone, then open http://localhost:<port>/<mount>/
+deno check apps/*/web/main.ts apps/*/serve*.ts apps/*/web/worker.ts \
+  libs apps/*/tests webServer.ts
+deno run -A apps/<app>/serve<App>.ts     # standalone, then open http://localhost:<port>/<mount>/
 ```
 
 - Listen on `window.addEventListener(...)` or `document.addEventListener(...)`,
@@ -802,11 +802,11 @@ deno run -A IsoGameAddon/<app>/serve<App>.ts     # standalone, then open http://
 - Test a new relation or builder in `lib/server/config/tests/pipeline_test.ts`:
   a sandbox repository (temp dir, its own `ConfigStore`), a change, then the
   `build` / `impact` events in order. A test that writes configs uses a
-  `ConfigStore` on a temp root, never the real `IsoConf/`.
+  `ConfigStore` on a temp root, never the real `iso-config/`.
 - Editing a server module restarts the main server (`--watch`), which runs
   the pipeline's startup check on the real repository: check `git status img`
   afterwards, only stale outputs should change.
-- Add one test that loads the real `IsoConf/<folder>/*.json` files and checks
+- Add one test that loads the real `iso-config/<folder>/*.json` files and checks
   that they still validate (see `asset-manager/tests/model_test.ts`).
 - Then open the app in a browser on the main server (`deno task start`,
   http://localhost:8081/<mount>/) and use the app menu to check that the other
@@ -814,10 +814,10 @@ deno run -A IsoGameAddon/<app>/serve<App>.ts     # standalone, then open http://
 
 ## 10. Checklist for a new app
 
-1. Create `IsoGameAddon/<app>/` following section 2, and its engine part in
+1. Create `apps/<app>/` following section 2, and its engine part in
    `lib/engine/<domain>/` (section 1). Copy `index.html` and `main.ts` from
    `asset-manager/web/` and rename.
-2. Add a config folder constant to `IsoConf/Constant.ts` if the app saves files.
+2. Add a config folder constant to `iso-config/Constant.ts` if the app saves files.
    Create the folder.
 3. Register the config folder in the config store: an id in
    `CONFIG_DOMAIN_IDS` and its entry in `CONFIG_DOMAINS` (`dependsOn`: the

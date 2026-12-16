@@ -1,5 +1,5 @@
 /**
- * App constants shared by the game (IsoGame), the tools (IsoGameAddon) and
+ * App constants shared by the game (IsoGame), the tools (apps) and
  * the server. Browser-safe: no Deno API here, the game worker imports it.
  *
  * Paths are relative to the repository root (= the web root of webServer.ts).
@@ -12,7 +12,7 @@ export const SERVER_PORT = 8081;
 // ---------- folders ----------
 
 /** Configuration root. */
-export const CONF_DIR = "IsoConf";
+export const CONF_DIR = "iso-config";
 /** Asset sheet configs: one JSON file per asset group (one PNG sheet). */
 export const ASSET_CONF_DIR = `${CONF_DIR}/asset-manager`;
 /** Building generator configs. */
@@ -21,23 +21,23 @@ export const BUILDING_CONF_DIR = `${CONF_DIR}/generator-building`;
 export const COMPOSER_CONF_DIR = `${CONF_DIR}/asset-composer`;
 /** Sheet Editor configs: one <dir>.json per folder of ASSET_GEN_DIRECTORY_PATH. */
 export const SHEET_EDITOR_CONF_DIR = `${CONF_DIR}/asset-sheet-editor`;
-/** Version written in every IsoConf/asset-sheet-editor/*.json file. */
+/** Version written in every iso-config/asset-sheet-editor/*.json file. */
 export const SHEET_EDITOR_CONF_VERSION = 1;
 /**
  * City generator configs (City Config Editor): one JSON per city style, the
- * CityPathParam of IsoGame/map/generator/city/pathConfig.ts plus a version.
+ * CityPathParam of iso-engine/map/generator/city/pathConfig.ts plus a version.
  */
 export const CITY_CONF_DIR = `${CONF_DIR}/generator-city`;
-/** Version written in every IsoConf/generator-city/*.json file. */
+/** Version written in every iso-config/generator-city/*.json file. */
 export const CITY_CONF_VERSION = 1;
 
 /**
  * Map generator configs (Map Generator app): one folder per map style, with
  * one JSON file per step of the terrain (world, noise, relief, biomes, items).
- * default/ holds the game's values (IsoGame/map/factory).
+ * default/ holds the game's values (iso-engine/map/factory).
  */
 export const MAP_CONF_DIR = `${CONF_DIR}/generator-map`;
-/** Version written in every IsoConf/generator-map/<name>/*.json file. */
+/** Version written in every iso-config/generator-map/<name>/*.json file. */
 export const MAP_CONF_VERSION = 1;
 
 /**
@@ -46,10 +46,10 @@ export const MAP_CONF_VERSION = 1;
  * (colours, place in the body), and how to change it (colour, size, style).
  */
 export const ANIM_CONF_DIR = `${CONF_DIR}/generator-annimation`;
-/** Version written in every IsoConf/generator-annimation/*.json file. */
+/** Version written in every iso-config/generator-annimation/*.json file. */
 export const ANIM_CONF_VERSION = 1;
 /** Reference animation sheets (anim layout: 8 direction rows of 4 frames) the variants are made from. */
-export const ANIM_REF_DIR = "IsoGameAddon/generator-annimation/image-reference";
+export const ANIM_REF_DIR = "apps/generator-annimation/image-reference";
 /** Folder of ASSET_GEN_DIRECTORY_PATH a variant exports to, unless it names another. */
 export const ANIM_EXPORT_DIR = "perso-variants";
 
@@ -57,7 +57,7 @@ export const ANIM_EXPORT_DIR = "perso-variants";
 export const ASSET_DIRECTORY_PATH = "img/asset-opti";
 /**
  * Source sheets of the Row Composer. Each folder <dir> of it has a config
- * IsoConf/asset-composer/<dir>.json that cuts its rows into groups and exports one
+ * iso-config/asset-composer/<dir>.json that cuts its rows into groups and exports one
  * PNG per group into ASSET_DIRECTORY_PATH/<dir>/.
  */
 export const ASSET_GEN_DIRECTORY_PATH = "img/asset-gen";
@@ -70,7 +70,7 @@ export const ASSET_FIXED_SUFFIX = "_fixed";
 
 // ---------- asset configs ----------
 
-/** Version written in every IsoConf/asset-manager/*.json file. */
+/** Version written in every iso-config/asset-manager/*.json file. */
 export const ASSET_CONF_VERSION = 1;
 /** GET: every asset group config, merged (used by the game's asset loader). */
 export const ASSET_CONFIG_URL = "/api/asset-config";

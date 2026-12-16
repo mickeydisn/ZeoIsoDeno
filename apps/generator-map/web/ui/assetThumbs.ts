@@ -7,9 +7,9 @@
  * The Items tab writes <canvas data-asset="label" data-filter="..."> and calls
  * paint(root): each canvas is drawn once it scrolls into view.
  */
-import { BitmapCache } from "../../../lib/web/http.ts";
-import type { AssetCell } from "../../../lib/engine/generator/map/items.ts";
-import { canvasFilterStrToValue, colorVariation } from "../../../../IsoGame/mapIso/asset/assetUtils.ts";
+import { BitmapCache } from "../../../../libs/web/http.ts";
+import type { AssetCell } from "../../../../libs/engine/generator/map/items.ts";
+import { canvasFilterStrToValue, colorVariation } from "../../../../iso-engine/mapIso/asset/assetUtils.ts";
 import { imageUrl } from "../api.ts";
 
 type Picture = OffscreenCanvas | null;

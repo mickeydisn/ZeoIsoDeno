@@ -1,10 +1,10 @@
 /// <reference lib="dom" />
 /** Left menu: the variants (animation config), the reference animations and the palette of the sheet. */
-import { ASSET_CELL_H, ASSET_CELL_W } from "../../../../IsoConf/Constant.ts";
-import { maskColour, rgbToHex } from "../../../lib/engine/generator/anim/color.ts";
-import type { PaletteColour } from "../../../lib/engine/generator/anim/palette.ts";
+import { ASSET_CELL_H, ASSET_CELL_W } from "../../../../iso-config/Constant.ts";
+import { maskColour, rgbToHex } from "../../../../libs/engine/generator/anim/color.ts";
+import type { PaletteColour } from "../../../../libs/engine/generator/anim/palette.ts";
 import type { SourceSheet, Variant } from "../types.ts";
-import { h } from "../../../lib/web/dom.ts";
+import { h } from "../../../../libs/web/dom.ts";
 
 /** Colour of part `i` in the Parts view and the menus. */
 export const partHex = (i: number): string => rgbToHex(...maskColour(i));

@@ -10,10 +10,10 @@ import {
   type CitySectionKey,
   defaultCityConf,
   formatCityConf,
-} from "../../../IsoGame/map/generator/city/cityConf.ts";
-import { byId, downloadText, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../lib/web/dom.ts";
-import { configClient } from "../../lib/web/configClient.ts";
-import { typedNum } from "../../lib/engine/core/num.ts";
+} from "../../../iso-engine/map/generator/city/cityConf.ts";
+import { byId, downloadText, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../../libs/web/dom.ts";
+import { configClient } from "../../../libs/web/configClient.ts";
+import { typedNum } from "../../../libs/engine/core/num.ts";
 import { type BuildingType, deleteConfig, fetchState, saveConfig } from "./api.ts";
 import {
   clampTerrain,
@@ -29,15 +29,15 @@ import {
   resetSection,
   setField,
   uniqueName,
-} from "../../lib/engine/generator/city/model.ts";
-import type { SimResult } from "../../lib/engine/generator/city/sim/run.ts";
-import { DEFAULT_TERRAIN, TERRAIN_RANGES, type TerrainParams } from "../../lib/engine/generator/city/sim/terrain.ts";
-import { defaultMapConf } from "../../lib/engine/generator/map/conf.ts";
-import { layerOf } from "../../lib/engine/generator/map/layers.ts";
-import { loadMap } from "../../lib/engine/generator/map/model.ts";
-import type { MapConf } from "../../lib/engine/generator/map/types.ts";
-import { clampPixel, type MapFilters, readFilters } from "../../lib/engine/generator/map/view.ts";
-import { NavMap, navMapParts } from "../../lib/web/navMap.ts";
+} from "../../../libs/engine/generator/city/model.ts";
+import type { SimResult } from "../../../libs/engine/generator/city/sim/run.ts";
+import { DEFAULT_TERRAIN, TERRAIN_RANGES, type TerrainParams } from "../../../libs/engine/generator/city/sim/terrain.ts";
+import { defaultMapConf } from "../../../libs/engine/generator/map/conf.ts";
+import { layerOf } from "../../../libs/engine/generator/map/layers.ts";
+import { loadMap } from "../../../libs/engine/generator/map/model.ts";
+import type { MapConf } from "../../../libs/engine/generator/map/types.ts";
+import { clampPixel, type MapFilters, readFilters } from "../../../libs/engine/generator/map/view.ts";
+import { NavMap, navMapParts } from "../../../libs/web/navMap.ts";
 import { SimClient } from "./simClient.ts";
 import { pathOf, refreshRow, renderInspector } from "./ui/inspector.ts";
 import { DEFAULT_LAYERS, type Layers } from "./ui/render.ts";
@@ -115,7 +115,7 @@ export class CityApp {
 
   private configs = new Map<string, LoadedConf>();
   private knownTypes: BuildingType[] = [];
-  /** Map configs of IsoConf/generator-map/, for the preview map. */
+  /** Map configs of iso-config/generator-map/, for the preview map. */
   private maps = new Map<string, MapConf>();
   private prefs = loadPrefs();
   private open = new Set(this.prefs.open);
@@ -199,7 +199,7 @@ export class CityApp {
   }
 
   private async load(): Promise<void> {
-    setStatusLine(this.status, "Loading IsoConf/generator-city/…");
+    setStatusLine(this.status, "Loading iso-config/generator-city/…");
     try {
       const state = await fetchState();
       this.knownTypes = state.buildingTypes;
@@ -287,7 +287,7 @@ export class CityApp {
     try {
       c.savedText = await saveConfig(name, formatCityConf(c.conf));
       c.problems = [];
-      setStatusLine(this.status, `Saved IsoConf/generator-city/${name}.json`);
+      setStatusLine(this.status, `Saved iso-config/generator-city/${name}.json`);
       if (name === this.prefs.current) this.renderInspector();
       this.afterEdit();
       return true;
@@ -342,7 +342,7 @@ export class CityApp {
       this.configs.set(name, loadConfText(text));
       this.sortConfigs();
       this.openConfig(name);
-      setStatusLine(this.status, `${what} IsoConf/generator-city/${name}.json`);
+      setStatusLine(this.status, `${what} iso-config/generator-city/${name}.json`);
       return true;
     } catch (e) {
       setStatusLine(this.status, `${name}.json not created: ${(e as Error).message}`, "error");
@@ -386,7 +386,7 @@ export class CityApp {
 
   private async remove(): Promise<void> {
     const name = this.prefs.current;
-    if (name === TEMPLATE || !confirm(`Delete IsoConf/generator-city/${name}.json?`)) return;
+    if (name === TEMPLATE || !confirm(`Delete iso-config/generator-city/${name}.json?`)) return;
     try {
       await deleteConfig(name);
       this.configs.delete(name);

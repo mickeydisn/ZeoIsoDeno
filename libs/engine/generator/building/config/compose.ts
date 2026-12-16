@@ -1,6 +1,6 @@
 /**
  * Composing configs: rename a layer, and import layers of another config (a
- * "preset": any file of IsoConf/generator-building/) into the current one.
+ * "preset": any file of iso-config/generator-building/) into the current one.
  *
  * Only X is a fixed layer: it is shared, never renamed, and merged (tiles and
  * links already present are skipped). Every other imported layer gets the

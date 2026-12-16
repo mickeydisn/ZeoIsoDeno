@@ -4,12 +4,12 @@
  * JSON format of each file. Pure: runs in the browser, the worker, the server
  * and the tests.
  *
- * Defaults are the values hard-coded in IsoGame/map/factory (and its data/):
+ * Defaults are the values hard-coded in iso-engine/map/factory (and its data/):
  * tests/map_test.ts checks that the default config makes the game's tiles.
  */
-import { MAP_CONF_VERSION } from "../../../../../IsoConf/Constant.ts";
-import { GAME_BIOMES, GAME_BIOMES_MATRIS } from "../../../../../IsoGame/map/factory/data/biomes.ts";
-import { GAME_FLORE_ITEMS } from "../../../../../IsoGame/map/factory/data/items.ts";
+import { MAP_CONF_VERSION } from "../../../../iso-config/Constant.ts";
+import { GAME_BIOMES, GAME_BIOMES_MATRIS } from "../../../../iso-engine/map/factory/data/biomes.ts";
+import { GAME_FLORE_ITEMS } from "../../../../iso-engine/map/factory/data/items.ts";
 import {
   type BiomeDef,
   type BiomesConf,
@@ -43,7 +43,7 @@ export interface MapField {
 }
 
 export const WORLD_FIELDS: MapField[] = [
-  { key: "seed", label: "Seed", kind: "text", hint: "Seed of the simplex noise. The game uses World.seed (IsoGame/word.ts)." },
+  { key: "seed", label: "Seed", kind: "text", hint: "Seed of the simplex noise. The game uses World.seed (iso-engine/word.ts)." },
   {
     key: "frequencyScale",
     label: "Frequency scale",
@@ -160,7 +160,7 @@ function gameDefaults(): MapConf {
   const v = MAP_CONF_VERSION;
   const world: WorldConf = {
     version: v,
-    description: "The game's terrain (IsoGame/map/factory).",
+    description: "The game's terrain (iso-engine/map/factory).",
     seed: "mickey",
     frequencyScale: 5.2,
     noiseBase: 1 / 4 / 16,

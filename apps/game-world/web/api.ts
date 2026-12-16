@@ -1,12 +1,12 @@
 /** fetch() wrappers of the API of worldFiles.ts. */
-import { fetchJson, jsonBody } from "../../lib/web/http.ts";
+import { fetchJson, jsonBody } from "../../../libs/web/http.ts";
 import type { MapFiles, TileDelta, WorldInfo, WorldState } from "./types.ts";
 
 const API = "./api";
 
 export interface ServerState {
   worlds: WorldInfo[];
-  /** Files of each IsoConf/generator-map folder: the configs a new world can use. */
+  /** Files of each iso-config/generator-map folder: the configs a new world can use. */
   configs: Record<string, Partial<MapFiles>>;
 }
 

@@ -11,12 +11,12 @@
  * and each direction of the axis plays its 4 frames from it. Click it to
  * select the row.
  */
-import { h } from "../../../lib/web/dom.ts";
-import { gripIcon } from "../../../lib/web/icons.ts";
-import { CELL_H, CELL_W, NOT_USED } from "../../../lib/engine/asset/composer/constants.ts";
-import { cellsOf, rowKey, sheetOf } from "../../../lib/engine/asset/composer/config.ts";
-import { layoutGeometry, layoutOf } from "../../../lib/engine/asset/composer/layout.ts";
-import { animStrip } from "../../../lib/web/animPreview.ts";
+import { h } from "../../../../libs/web/dom.ts";
+import { gripIcon } from "../../../../libs/web/icons.ts";
+import { CELL_H, CELL_W, NOT_USED } from "../../../../libs/engine/asset/composer/constants.ts";
+import { cellsOf, rowKey, sheetOf } from "../../../../libs/engine/asset/composer/config.ts";
+import { layoutGeometry, layoutOf } from "../../../../libs/engine/asset/composer/layout.ts";
+import { animStrip } from "../../../../libs/web/animPreview.ts";
 import type { RowSlice } from "../types.ts";
 import type { ComposerContext } from "./context.ts";
 

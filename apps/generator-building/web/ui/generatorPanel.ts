@@ -3,11 +3,11 @@
  * lines) and the view options, canvas and conf-expansion summary of the
  * "Result" card of the main view.
  */
-import type { BuildingConfig } from "../../../lib/engine/generator/building/types.ts";
+import type { BuildingConfig } from "../../../../libs/engine/generator/building/types.ts";
 import type { EditorContext } from "../state.ts";
-import type { GenerationResult, StartTileChoice } from "../../../lib/engine/generator/building/generate/generator.ts";
-import { cellKey, expandRotations, faceKey } from "../../../lib/engine/generator/building/generate/faces.ts";
-import { byId, esc } from "../../../lib/web/dom.ts";
+import type { GenerationResult, StartTileChoice } from "../../../../libs/engine/generator/building/generate/generator.ts";
+import { cellKey, expandRotations, faceKey } from "../../../../libs/engine/generator/building/generate/faces.ts";
+import { byId, esc } from "../../../../libs/web/dom.ts";
 import { cellAtEvent } from "./gridCanvas.ts";
 import { phaseLabel } from "./replayPanel.ts";
 

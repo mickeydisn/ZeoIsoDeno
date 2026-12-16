@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-/** Small DOM helpers shared by the IsoGameAddon web apps. */
+/** Small DOM helpers shared by the apps web apps. */
 
 export function byId<T extends HTMLElement = HTMLElement>(id: string): T {
   const el = document.getElementById(id);

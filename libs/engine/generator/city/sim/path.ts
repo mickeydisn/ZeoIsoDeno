@@ -1,5 +1,5 @@
 /**
- * Port of PathFactory (IsoGame/map/generator/city/pathFactory.ts) on the
+ * Port of PathFactory (iso-engine/map/generator/city/pathFactory.ts) on the
  * simulator's map, with the same results: a best-first search that always
  * expands the lowest score, ties in the order tiles were found. The game sorts
  * its open list at each step; this uses a heap ordered by (score, order),

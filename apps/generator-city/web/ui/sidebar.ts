@@ -4,10 +4,10 @@
  * filters panels are lib/web/navMap.ts'), the city config files, the result
  * of the last run.
  */
-import { esc } from "../../../lib/web/dom.ts";
-import { isDirty, type LoadedConf } from "../../../lib/engine/generator/city/model.ts";
-import type { SimResult } from "../../../lib/engine/generator/city/sim/run.ts";
-import { TERRAIN_RANGES, type TerrainParams } from "../../../lib/engine/generator/city/sim/terrain.ts";
+import { esc } from "../../../../libs/web/dom.ts";
+import { isDirty, type LoadedConf } from "../../../../libs/engine/generator/city/model.ts";
+import type { SimResult } from "../../../../libs/engine/generator/city/sim/run.ts";
+import { TERRAIN_RANGES, type TerrainParams } from "../../../../libs/engine/generator/city/sim/terrain.ts";
 
 export function renderConfigList(root: HTMLElement, configs: Map<string, LoadedConf>, current: string): void {
   root.innerHTML = [...configs.entries()].map(([name, c]) => {
@@ -30,7 +30,7 @@ const TERRAIN_FIELDS: { key: "size" | "buildSize"; label: string; hint: string }
 export const areaCentre = (t: TerrainParams) => ({ x: t.x + Math.floor(t.size / 2), y: t.y + Math.floor(t.size / 2) });
 
 /**
- * Map config: the map config of IsoConf/generator-map/ the nav map and the
+ * Map config: the map config of iso-config/generator-map/ the nav map and the
  * city are made from, and the city area (a square of the world around the
  * city's start).
  */
@@ -40,7 +40,7 @@ export function renderMapConf(root: HTMLElement, t: TerrainParams, maps: string[
   const c = areaCentre(t);
   root.innerHTML = `
     <div class="field-row">
-      <label class="field" title="Map config of IsoConf/generator-map/: the same terrain as the Map Generator and the World">Map
+      <label class="field" title="Map config of iso-config/generator-map/: the same terrain as the Map Generator and the World">Map
         <select id="t-map" data-t="map">${names.map((n) => `<option${n === t.map ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
       </label>
       <a class="btn map-link" href="../generator-map/#${encodeURIComponent(t.map)}" title="Open this map config in the Map Generator">Edit</a>

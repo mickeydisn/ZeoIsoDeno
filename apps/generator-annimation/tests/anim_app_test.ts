@@ -1,18 +1,18 @@
 /**
  * Animation Variants tests: the server's readers (reference folder,
- * IsoConf/generator-annimation), and the default variant on the real
+ * iso-config/generator-annimation), and the default variant on the real
  * reference sheets (every part found, nothing changed when nothing is).
  *
- *   deno test -A IsoGameAddon/generator-annimation/tests
+ *   deno test -A apps/generator-annimation/tests
  */
 import { assert, assertEquals } from "@std/assert";
 import { CONF_ABS, readSources, readVariants, REF_ABS } from "../configFiles.ts";
-import { cleanSheet } from "../../lib/engine/generator/anim/clean.ts";
-import { labImage } from "../../lib/engine/generator/anim/color.ts";
-import { cloneVariant, defaultVariant, formatVariant, normalizeVariant, validateVariant } from "../../lib/engine/generator/anim/model.ts";
-import { renderSheet } from "../../lib/engine/generator/anim/render.ts";
-import { segmentSheet, type SheetImage } from "../../lib/engine/generator/anim/segment.ts";
-import type { Segmentation } from "../../lib/engine/generator/anim/types.ts";
+import { cleanSheet } from "../../../libs/engine/generator/anim/clean.ts";
+import { labImage } from "../../../libs/engine/generator/anim/color.ts";
+import { cloneVariant, defaultVariant, formatVariant, normalizeVariant, validateVariant } from "../../../libs/engine/generator/anim/model.ts";
+import { renderSheet } from "../../../libs/engine/generator/anim/render.ts";
+import { segmentSheet, type SheetImage } from "../../../libs/engine/generator/anim/segment.ts";
+import type { Segmentation } from "../../../libs/engine/generator/anim/types.ts";
 
 /** Decodes an 8-bit, non-interlaced RGB or RGBA PNG (enough for the reference sheets). */
 async function decodePng(bytes: Uint8Array<ArrayBuffer>): Promise<SheetImage> {
@@ -69,7 +69,7 @@ Deno.test("reference folder: anim sheets of 4 x 8 cells", async () => {
   }
 });
 
-Deno.test("IsoConf/generator-annimation: every variant reads and saves the same", async () => {
+Deno.test("iso-config/generator-annimation: every variant reads and saves the same", async () => {
   const { variants, errors } = await readVariants();
   assertEquals(errors, []);
   assert(variants.default, "default.json");

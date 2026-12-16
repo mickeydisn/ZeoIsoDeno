@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** Client of the Sheet Editor API (configFiles.ts) and the decoded source sheets. */
-import { BitmapCache, fetchJson, jsonBody } from "../../lib/web/http.ts";
-import { configClient } from "../../lib/web/configClient.ts";
+import { BitmapCache, fetchJson, jsonBody } from "../../../libs/web/http.ts";
+import { configClient } from "../../../libs/web/configClient.ts";
 import type { DirConfig, ServerState } from "./types.ts";
 
 const API = "/asset-sheet-editor/api";

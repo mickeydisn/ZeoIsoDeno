@@ -4,10 +4,10 @@
  * (Config, Animation for the anim layout, Source, Rows, File). Each section remembers whether it
  * is open across renders.
  */
-import { ASSET_IMG_TYPES, assetImageCells, isAnimImgType } from "../../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
-import { animFields } from "../../../lib/web/animPreview.ts";
-import { appHref } from "../../../lib/web/appNav.ts";
-import { byId, h } from "../../../lib/web/dom.ts";
+import { ASSET_IMG_TYPES, assetImageCells, isAnimImgType } from "../../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
+import { animFields } from "../../../../libs/web/animPreview.ts";
+import { appHref } from "../../../../libs/web/appNav.ts";
+import { byId, h } from "../../../../libs/web/dom.ts";
 import {
   composerSource,
   groupNameError,
@@ -18,7 +18,7 @@ import {
   setImgType,
   slotCount,
   useAllRows,
-} from "../../../lib/engine/asset/manager/model.ts";
+} from "../../../../libs/engine/asset/manager/model.ts";
 import type { ConfEntry, SheetItem } from "../types.ts";
 import type { AppContext } from "./context.ts";
 
@@ -108,7 +108,7 @@ export class InspectorView {
       {
         class: "btn",
         href: appHref(`/asset-composer/#${encodeURIComponent(link.config)}/${encodeURIComponent(link.group)}`),
-        title: `Row Composer: group "${link.group}" of IsoConf/asset-composer/${link.config}.json`,
+        title: `Row Composer: group "${link.group}" of iso-config/asset-composer/${link.config}.json`,
       },
       `Row Composer: ${link.config} › ${link.group}`,
     ));

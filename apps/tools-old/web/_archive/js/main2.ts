@@ -20,10 +20,10 @@ import { Uploader } from "./pallet/upload.ts";
 import { ImageActionModule } from "./pallet/imageActionModule.ts";
 
 /*
-import "../../IsoGame/worker/main/InterfaceModule.ts";
-import { initializeActionInterfaceModule } from "../../IsoGame/worker/main/InterfaceModule.ts";
-import { World } from "../../IsoGame/word.ts";
-import { CanvasMiniMap } from "../../IsoGame/mapIso/canvasMiniMap.ts";
+import "../../iso-engine/worker/main/InterfaceModule.ts";
+import { initializeActionInterfaceModule } from "../../iso-engine/worker/main/InterfaceModule.ts";
+import { World } from "../../iso-engine/word.ts";
+import { CanvasMiniMap } from "../../iso-engine/mapIso/canvasMiniMap.ts";
 */
 
 // Global reference to the Workspace instance

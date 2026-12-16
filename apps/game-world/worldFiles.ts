@@ -1,9 +1,9 @@
 /**
  * Saved worlds: one SQLite file per world, read and written with the game's
- * persistence (IsoGame/map/persistence/db/serverDatabase.ts).
+ * persistence (iso-engine/map/persistence/db/serverDatabase.ts).
  *
  *   default        -> SERVER_DB_PATH (map_data.db), the game's own db; drawn with
- *                     IsoConf/generator-map/default/, read live
+ *                     iso-config/generator-map/default/, read live
  *   <name>         -> WORLD_DB_DIR/<name>.db; its map config files are copied
  *                     into its table world_meta when it is made
  *
@@ -15,16 +15,16 @@
  *   DELETE /game-world/api/worlds/:name          -> deletes <name>.db (not default)
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
-import { pathFrom } from "../lib/server/webApp.ts";
-import { exists, fail } from "../lib/server/files.ts";
-import { mapServerDatabase, serverDataBase } from "../../IsoGame/map/persistence/db/serverDatabase.ts";
-import { SERVER_DB_PATH, WORLD_DB_DIR } from "../../IsoGame/map/persistence/const.ts";
+import { pathFrom } from "../../libs/server/webApp.ts";
+import { exists, fail } from "../../libs/server/files.ts";
+import { mapServerDatabase, serverDataBase } from "../../iso-engine/map/persistence/db/serverDatabase.ts";
+import { SERVER_DB_PATH, WORLD_DB_DIR } from "../../iso-engine/map/persistence/const.ts";
 import { readMapConfigs } from "../generator-map/configFiles.ts";
-import { formatMapFiles, parseMapFiles } from "../lib/engine/generator/map/conf.ts";
-import { MAP_TEMPLATE } from "../lib/engine/generator/map/model.ts";
-import type { MapFiles } from "../lib/engine/generator/map/types.ts";
-import { chunkSpan, chunkTotals, compareWorlds, deltaData, isValidWorldName, metaFromRows, metaToRows, WORLD_DEFAULT } from "../lib/engine/world/model.ts";
-import type { TileDelta, WorldInfo, WorldMeta, WorldState } from "../lib/engine/world/types.ts";
+import { formatMapFiles, parseMapFiles } from "../../libs/engine/generator/map/conf.ts";
+import { MAP_TEMPLATE } from "../../libs/engine/generator/map/model.ts";
+import type { MapFiles } from "../../libs/engine/generator/map/types.ts";
+import { chunkSpan, chunkTotals, compareWorlds, deltaData, isValidWorldName, metaFromRows, metaToRows, WORLD_DEFAULT } from "../../libs/engine/world/model.ts";
+import type { TileDelta, WorldInfo, WorldMeta, WorldState } from "../../libs/engine/world/types.ts";
 
 export const WORLD_API = "/game-world/api";
 export const WORLD_DIR = pathFrom(import.meta.url, `../../${WORLD_DB_DIR}`);
@@ -111,7 +111,7 @@ export async function createWorld(
   if (name === WORLD_DEFAULT || (await exists(fileOf(name)))) return { error: `the world ${name} already exists`, status: 409 };
   const configs = await readMapConfigs();
   const files = configs[mapConfig];
-  if (!files) return { error: `no map config IsoConf/generator-map/${mapConfig}/`, status: 400 };
+  if (!files) return { error: `no map config iso-config/generator-map/${mapConfig}/`, status: 400 };
   const { conf } = parseMapFiles(files);
   await Deno.mkdir(WORLD_DIR, { recursive: true });
   const db = new mapServerDatabase(fileOf(name));
@@ -184,7 +184,7 @@ export function addWorldRoutes(router: Router): void {
     } catch {
       return fail(ctx, 400, "body: JSON { mapConfig, description }");
     }
-    if (typeof body?.mapConfig !== "string") return fail(ctx, 400, "mapConfig: the name of a folder of IsoConf/generator-map");
+    if (typeof body?.mapConfig !== "string") return fail(ctx, 400, "mapConfig: the name of a folder of iso-config/generator-map");
     const out = await createWorld(name, body.mapConfig, typeof body.description === "string" ? body.description : "");
     if ("error" in out) return fail(ctx, out.status, out.error);
     ctx.response.body = out.world;

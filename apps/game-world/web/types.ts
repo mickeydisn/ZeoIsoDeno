@@ -1,7 +1,7 @@
 /** Types of the World app: the engine's, plus the app's own. */
-export * from "../../lib/engine/world/types.ts";
-export * from "../../lib/engine/generator/map/types.ts";
-export { BLOCK, clampPixel, type MapFilters, nextPixel, PIXEL_STEPS, pixelScale, pixelStep, readFilters } from "../../lib/engine/generator/map/view.ts";
+export * from "../../../libs/engine/world/types.ts";
+export * from "../../../libs/engine/generator/map/types.ts";
+export { BLOCK, clampPixel, type MapFilters, nextPixel, PIXEL_STEPS, pixelScale, pixelStep, readFilters } from "../../../libs/engine/generator/map/view.ts";
 
 /** The World's own filters, next to the map's (MapFilters, the same as the Map Generator's). */
 export interface SavedFilters {

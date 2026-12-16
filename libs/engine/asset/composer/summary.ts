@@ -3,7 +3,7 @@
  * paths of the config of an img/asset-gen folder. The server reads and
  * writes the files (asset-composer/configFiles.ts).
  */
-import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../../../../../IsoConf/Constant.ts";
+import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../../../../iso-config/Constant.ts";
 import { cleanRel } from "../../core/path.ts";
 
 /** Joins path parts, skipping empty ones. */
@@ -13,7 +13,7 @@ export const joinPath = (...parts: string[]): string => parts.filter(Boolean).jo
 export const folderOf = (parsed: unknown): string =>
   cleanRel((parsed as { folder?: unknown } | null)?.folder);
 
-/** A config of IsoConf/asset-composer/, as the menu lists it. */
+/** A config of iso-config/asset-composer/, as the menu lists it. */
 export interface ConfigSummary {
   name: string;
   /** Working folder, relative to the repository root. */

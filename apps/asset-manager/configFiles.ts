@@ -1,6 +1,6 @@
 /**
  * Asset Manager API: the PNG sheets of ASSET_DIRECTORY_PATH and their configs
- * in IsoConf/asset-manager/ (one <group>.json per sheet). An animation folder
+ * in iso-config/asset-manager/ (one <group>.json per sheet). An animation folder
  * (every PNG in it is anim-<n>.png: the Row Composer's export of an animation
  * group) is one item, with its files: its config reads the folder.
  *
@@ -13,7 +13,7 @@
  * Saves and deletes go through the config store (lib/server/config), which
  * tells every app listening (GET /api/config/events).
  *
- * File reading, validation and formatting: IsoGame/mapIso/asset/assetConfigFiles.ts
+ * File reading, validation and formatting: iso-engine/mapIso/asset/assetConfigFiles.ts
  * (shared with the game's GET /api/asset-config).
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
@@ -21,14 +21,14 @@ import {
   ASSET_CONF_DIR,
   ASSET_CONF_VERSION,
   ASSET_DIRECTORY_PATH,
-} from "../../IsoConf/Constant.ts";
-import { ASSET_IMG_ABS, assetConfPath, readAssetConfFiles } from "../../IsoGame/mapIso/asset/assetConfigFiles.ts";
-import { configStore } from "../lib/server/config/index.ts";
-import { answerStoreError, writerOf } from "../lib/server/config/http.ts";
-import { exists, fail, readPngSize } from "../lib/server/files.ts";
-import { cleanRel } from "../lib/engine/core/path.ts";
-import { animFileIndex, isAnimFolder } from "../lib/engine/asset/animFolder.ts";
-import type { SheetInfo } from "../lib/engine/asset/manager/types.ts";
+} from "../../iso-config/Constant.ts";
+import { ASSET_IMG_ABS, assetConfPath, readAssetConfFiles } from "../../iso-engine/mapIso/asset/assetConfigFiles.ts";
+import { configStore } from "../../libs/server/config/index.ts";
+import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
+import { exists, fail, readPngSize } from "../../libs/server/files.ts";
+import { cleanRel } from "../../libs/engine/core/path.ts";
+import { animFileIndex, isAnimFolder } from "../../libs/engine/asset/animFolder.ts";
+import type { SheetInfo } from "../../libs/engine/asset/manager/types.ts";
 
 export const API = "/asset-manager/api";
 

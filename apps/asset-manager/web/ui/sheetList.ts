@@ -4,9 +4,9 @@
  * animation folder (the Row Composer's export of an animation group) is one
  * item, with the animation icon.
  */
-import { byId, h, rememberFolders } from "../../../lib/web/dom.ts";
-import { animIcon } from "../../../lib/web/icons.ts";
-import { isDirty, itemCount, itemMatches, itemStatus, outsideCount } from "../../../lib/engine/asset/manager/model.ts";
+import { byId, h, rememberFolders } from "../../../../libs/web/dom.ts";
+import { animIcon } from "../../../../libs/web/icons.ts";
+import { isDirty, itemCount, itemMatches, itemStatus, outsideCount } from "../../../../libs/engine/asset/manager/model.ts";
 import type { SheetItem, SheetStatus } from "../types.ts";
 import type { AppContext } from "./context.ts";
 

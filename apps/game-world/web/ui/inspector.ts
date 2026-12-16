@@ -3,8 +3,8 @@
  * Left column, under the worlds: the open world (its db, its map config) and
  * what is loaded.
  */
-import { esc } from "../../../lib/web/dom.ts";
-import { appHref } from "../../../lib/web/appNav.ts";
+import { esc } from "../../../../libs/web/dom.ts";
+import { appHref } from "../../../../libs/web/appNav.ts";
 import type { MapConf, WorldInfo } from "../types.ts";
 
 export function renderWorldInfo(root: HTMLElement, hint: HTMLElement, info: WorldInfo | null, conf: MapConf | null, problems: string[]): void {

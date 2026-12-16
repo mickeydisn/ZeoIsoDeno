@@ -10,13 +10,13 @@
  *    the Sheet Editor (sheets, rows and cells are fixed there, not here).
  *    Cell shifts kept from an older version are shown, and can be cleared.
  */
-import { ASSET_DIRECTORY_PATH } from "../../../../IsoConf/Constant.ts";
-import { appHref } from "../../../lib/web/appNav.ts";
-import { h, writeIdle } from "../../../lib/web/dom.ts";
-import { fixedName } from "../../../lib/engine/asset/fixedSheet.ts";
-import { CELL_H, NOT_USED } from "../../../lib/engine/asset/composer/constants.ts";
-import { cellsOf, cellTuned, normalizeCell } from "../../../lib/engine/asset/composer/config.ts";
-import { deleteGroup, moveRow, renameGroup } from "../../../lib/engine/asset/composer/groups.ts";
+import { ASSET_DIRECTORY_PATH } from "../../../../iso-config/Constant.ts";
+import { appHref } from "../../../../libs/web/appNav.ts";
+import { h, writeIdle } from "../../../../libs/web/dom.ts";
+import { fixedName } from "../../../../libs/engine/asset/fixedSheet.ts";
+import { CELL_H, NOT_USED } from "../../../../libs/engine/asset/composer/constants.ts";
+import { cellsOf, cellTuned, normalizeCell } from "../../../../libs/engine/asset/composer/config.ts";
+import { deleteGroup, moveRow, renameGroup } from "../../../../libs/engine/asset/composer/groups.ts";
 import {
   groupLayouts,
   isLayout,
@@ -25,8 +25,8 @@ import {
   layoutLabel,
   LAYOUTS,
   layoutOf,
-} from "../../../lib/engine/asset/composer/layout.ts";
-import { animFields } from "../../../lib/web/animPreview.ts";
+} from "../../../../libs/engine/asset/composer/layout.ts";
+import { animFields } from "../../../../libs/web/animPreview.ts";
 import type { ComposerContext } from "./context.ts";
 
 /** Value of the layout select when the group is empty or mixed. */

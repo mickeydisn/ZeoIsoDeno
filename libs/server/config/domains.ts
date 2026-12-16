@@ -1,15 +1,15 @@
 /**
- * How the config store checks and formats each domain of IsoConf/: the
+ * How the config store checks and formats each domain of iso-config/: the
  * same functions the tools use, so a config saved through the store has the
  * bytes the tool would write.
  *
  * A new domain: add it to CONFIG_DOMAINS (lib/engine/config/pipeline.ts),
  * then its handler here.
  */
-import { ASSET_CONF_VERSION } from "../../../../IsoConf/Constant.ts";
-import { formatAssetConf, validateAssetConf } from "../../../../IsoGame/mapIso/asset/assetConfigFiles.ts";
-import type { TypeAssetGroupConfig } from "../../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
-import { defaultCityConf, formatCityConf } from "../../../../IsoGame/map/generator/city/cityConf.ts";
+import { ASSET_CONF_VERSION } from "../../../iso-config/Constant.ts";
+import { formatAssetConf, validateAssetConf } from "../../../iso-engine/mapIso/asset/assetConfigFiles.ts";
+import type { TypeAssetGroupConfig } from "../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
+import { defaultCityConf, formatCityConf } from "../../../iso-engine/map/generator/city/cityConf.ts";
 import { cleanRel } from "../../engine/core/path.ts";
 import { formatConfig as formatSheetConfig, parseConfig as parseSheetConfig, validateConfig as validateSheetConfig } from "../../engine/asset/sheet/model.ts";
 import { folderOf } from "../../engine/asset/composer/summary.ts";
@@ -96,7 +96,7 @@ const city: DomainHandler = {
   seeds: {
     default: () => {
       const conf = defaultCityConf();
-      conf.description = "The game's DEFAULT_CITY_PARAM (IsoGame/map/generator/city/pathConfig.ts).";
+      conf.description = "The game's DEFAULT_CITY_PARAM (iso-engine/map/generator/city/pathConfig.ts).";
       return formatCityConf(conf);
     },
   },

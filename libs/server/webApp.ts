@@ -1,9 +1,9 @@
 /**
- * Shared server side of the IsoGameAddon web apps (building, composer, ...).
+ * Shared server side of the apps web apps (building, composer, ...).
  *
  * `mountWebApp(router, { mount, webDir })` serves:
  *   <mount>            -> redirect to <mount>/
- *   <mount>/lib/*      -> IsoGameAddon/lib/web/*   (shared css, ...)
+ *   <mount>/lib/*      -> libs/web/*   (shared css, ...)
  *   <mount>/*          -> <webDir>/*                (index.html by default)
  * Any `.ts` file is bundled with esbuild on request, so the browser loads
  * `<mount>/main.ts` as one ES module (imports of lib/web/*.ts included).
@@ -21,7 +21,7 @@ export function pathFrom(moduleUrl: string, rel: string): string {
   return decodeURIComponent(new URL(rel, moduleUrl).pathname);
 }
 
-/** IsoGameAddon/lib/web: the shared browser files. */
+/** libs/web: the shared browser files. */
 export const LIB_WEB_DIR = pathFrom(import.meta.url, "../web");
 
 /** Bundles one browser entry point (and its imports) into an ES module. */

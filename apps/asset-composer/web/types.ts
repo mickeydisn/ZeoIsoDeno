@@ -1,7 +1,7 @@
 /** Row Composer app types: loaded images and selection. The config types are the engine's. */
-import type { Layout } from "../../lib/engine/asset/composer/layout.ts";
+import type { Layout } from "../../../libs/engine/asset/composer/layout.ts";
 
-export * from "../../lib/engine/asset/composer/types.ts";
+export * from "../../../libs/engine/asset/composer/types.ts";
 
 /** One row (asset) cut from a loaded sheet. */
 export interface RowSlice {

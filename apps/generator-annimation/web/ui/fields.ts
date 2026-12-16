@@ -6,8 +6,8 @@
  * The app listens to input/change on the inspector once and writes the
  * value (app.ts: onField), so a panel can be built again at any time.
  */
-import type { NumRange } from "../../../lib/engine/core/num.ts";
-import { h } from "../../../lib/web/dom.ts";
+import type { NumRange } from "../../../../libs/engine/core/num.ts";
+import { h } from "../../../../libs/web/dom.ts";
 
 export type Scope = "part" | "look" | "rule" | "group" | "style" | "variant";
 

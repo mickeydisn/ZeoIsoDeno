@@ -1,5 +1,5 @@
 /**
- * ConfigStore: the one place that reads and writes the configs of IsoConf/,
+ * ConfigStore: the one place that reads and writes the configs of iso-config/,
  * and tells everyone when one changes.
  *
  *   store.list("asset-manager")                     -> ["Fences", "NatureTree", ...]
@@ -19,7 +19,7 @@
  * config changed since (another tab, a hand edit), the write fails with 409
  * and nothing is lost.
  *
- * The watcher sees every change in IsoConf/, whoever made it (an old route
+ * The watcher sees every change in iso-config/, whoever made it (an old route
  * that writes its file itself, an editor, git checkout): the store compares
  * revs, so its own writes are sent once, as "store".
  */
@@ -297,7 +297,7 @@ export class ConfigStore {
 
   // ---------- disk watcher ----------
 
-  /** The config a path of IsoConf/ belongs to, if any (the path may go through the root's real path). */
+  /** The config a path of iso-config/ belongs to, if any (the path may go through the root's real path). */
   configAt(path: string): { domain: ConfigDomainId; name: string } | null {
     const root = [this.root, this.realRoot].find((r) => r && path.startsWith(r + "/"));
     if (!root) return null;
@@ -336,7 +336,7 @@ export class ConfigStore {
   }
 
   /**
-   * Starts watching IsoConf/ (once; later calls do nothing): changes made
+   * Starts watching iso-config/ (once; later calls do nothing): changes made
    * outside the store are sent as "disk" changes. `delay`: how long a config
    * must stay still before it is read (an editor writes in several steps).
    */

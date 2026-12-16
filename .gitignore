@@ -13,4 +13,4 @@ uploads/*
 
 
 # Config pipeline: signatures of the generated images (a cache)
-IsoConf/.pipeline/
+iso-config/.pipeline/

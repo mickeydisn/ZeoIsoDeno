@@ -3,9 +3,9 @@
  * Left column: the saved worlds, the new world form's config list.
  * Right column: the tile under the pointer. The position panel is lib/web/mapPosition.ts.
  */
-import { esc } from "../../../lib/web/dom.ts";
-import { classColor, cssRgb, itemColor } from "../../../lib/engine/generator/map/paint.ts";
-import { chunkOf, deltaSummary } from "../../../lib/engine/world/model.ts";
+import { esc } from "../../../../libs/web/dom.ts";
+import { classColor, cssRgb, itemColor } from "../../../../libs/engine/generator/map/paint.ts";
+import { chunkOf, deltaSummary } from "../../../../libs/engine/world/model.ts";
 import { type DeltaData, type MapConf, type MapRegion, PEAK_TYPES, type WorldInfo } from "../types.ts";
 
 export function renderWorldList(root: HTMLElement, worlds: readonly WorldInfo[], current: string): void {

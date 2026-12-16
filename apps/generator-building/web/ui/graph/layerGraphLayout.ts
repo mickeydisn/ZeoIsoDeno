@@ -4,10 +4,10 @@
  * Disabled links count for the layout too, so toggling one does not move
  * the nodes around.
  */
-import type { BuildingConfig } from "../../../../lib/engine/generator/building/types.ts";
-import { edgeTypeOf, labelsOfLayer, layerOf, orderedLayers } from "../../../../lib/engine/generator/building/config/model.ts";
-import { LayerGraph } from "../../../../lib/engine/generator/building/config/layerGraph.ts";
-import { allLinks, type Link, type LinkRef } from "../../../../lib/engine/generator/building/config/mutations.ts";
+import type { BuildingConfig } from "../../../../../libs/engine/generator/building/types.ts";
+import { edgeTypeOf, labelsOfLayer, layerOf, orderedLayers } from "../../../../../libs/engine/generator/building/config/model.ts";
+import { LayerGraph } from "../../../../../libs/engine/generator/building/config/layerGraph.ts";
+import { allLinks, type Link, type LinkRef } from "../../../../../libs/engine/generator/building/config/mutations.ts";
 
 export const PORT_W = 46;
 const NODE_PAD = 10;

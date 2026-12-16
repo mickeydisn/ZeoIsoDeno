@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "The game's terrain (IsoGame/map/factory).",
+  "description": "The game's terrain (iso-engine/map/factory).",
   "seed": "mickey",
   "frequencyScale": 5.2,
   "noiseBase": 0.015625,

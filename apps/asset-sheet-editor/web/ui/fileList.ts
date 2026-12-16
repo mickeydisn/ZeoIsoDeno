@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
 /** Left column: the source sheets of each folder of img/asset-gen, with what is modified. */
-import { byId, h, rememberFolders } from "../../../lib/web/dom.ts";
-import { fixedName } from "../../../lib/engine/asset/fixedSheet.ts";
-import { modCounts, sheetModsEmpty } from "../../../lib/engine/asset/sheet/model.ts";
+import { byId, h, rememberFolders } from "../../../../libs/web/dom.ts";
+import { fixedName } from "../../../../libs/engine/asset/fixedSheet.ts";
+import { modCounts, sheetModsEmpty } from "../../../../libs/engine/asset/sheet/model.ts";
 import type { SheetFile } from "../types.ts";
 import type { AppContext, DirEntry } from "./context.ts";
 

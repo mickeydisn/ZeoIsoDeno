@@ -1,7 +1,7 @@
 /**
- * Map generator config: the values of IsoGame/map/factory, one object per
+ * Map generator config: the values of iso-engine/map/factory, one object per
  * step of the terrain, saved as one JSON file per step in
- * IsoConf/generator-map/<name>/<step>.json.
+ * iso-config/generator-map/<name>/<step>.json.
  *
  *   world   seed, global noise scale, water and mountain levels, chunks, smoothing
  *   noise   the fractal noise layers (FactoryTileRawGenerator)

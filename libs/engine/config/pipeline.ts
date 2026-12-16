@@ -1,7 +1,7 @@
 /**
- * The config domains of IsoConf/ and how they feed each other.
+ * The config domains of iso-config/ and how they feed each other.
  *
- * Each tool owns one domain (one folder of IsoConf/), and each domain says
+ * Each tool owns one domain (one folder of iso-config/), and each domain says
  * which domains it reads (`dependsOn`). The asset pipeline, for example:
  *
  *   asset-sheet-editor -> asset-composer -> asset-manager -> generator-map (biomes, items)
@@ -21,7 +21,7 @@ import {
   COMPOSER_CONF_DIR,
   MAP_CONF_DIR,
   SHEET_EDITOR_CONF_DIR,
-} from "../../../../IsoConf/Constant.ts";
+} from "../../../iso-config/Constant.ts";
 
 /** Every domain, in pipeline order (a domain comes after the ones it depends on). */
 export const CONFIG_DOMAIN_IDS = [

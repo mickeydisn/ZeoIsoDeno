@@ -1,6 +1,6 @@
 /** What the views (ui/*) read and call back into: implemented by SheetEditorApp (app.ts). */
 import type { SheetCache } from "../api.ts";
-import type { PixelStats } from "../../../lib/engine/asset/tileIso/fit.ts";
+import type { PixelStats } from "../../../../libs/engine/asset/tileIso/fit.ts";
 import type { CellPos, DirConfig, Mods, Scope, SheetFile, SheetMods } from "../types.ts";
 
 /** A folder of img/asset-gen with its config, and what was last saved of it. */

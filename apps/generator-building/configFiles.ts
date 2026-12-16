@@ -1,5 +1,5 @@
 /**
- * Building config files: the JSON files of IsoConf/generator-building/.
+ * Building config files: the JSON files of iso-config/generator-building/.
  *
  *   GET  /generator-building/api/configs        -> ["default", ...]  (names, no .json)
  *   GET  /generator-building/api/configs/:name  -> the file
@@ -11,11 +11,11 @@
  * Names are restricted to [A-Za-z0-9_-] so they stay inside the folder.
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
-import { pathFrom } from "../lib/server/webApp.ts";
-import { exists, fail } from "../lib/server/files.ts";
-import { BUILDING_CONF_DIR } from "../../IsoConf/Constant.ts";
-import { configStore } from "../lib/server/config/index.ts";
-import { answerStoreError, writerOf } from "../lib/server/config/http.ts";
+import { pathFrom } from "../../libs/server/webApp.ts";
+import { exists, fail } from "../../libs/server/files.ts";
+import { BUILDING_CONF_DIR } from "../../iso-config/Constant.ts";
+import { configStore } from "../../libs/server/config/index.ts";
+import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
 
 export const CONFIG_DIR = pathFrom(import.meta.url, `../../${BUILDING_CONF_DIR}`);
 /** Loaded when the editor starts; cannot be deleted. */

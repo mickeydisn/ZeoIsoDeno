@@ -1,5 +1,5 @@
 /**
- * Map generator config folders: IsoConf/generator-map/<name>/, one JSON file
+ * Map generator config folders: iso-config/generator-map/<name>/, one JSON file
  * per step (world, noise, relief, biomes, items; format: lib/engine/generator/map/conf.ts).
  *
  *   GET    /generator-map/api/state          -> { configs: { name: { world: text, noise: text, ... } } }
@@ -14,16 +14,16 @@
  * Names are restricted to [A-Za-z0-9_-] so they stay inside the folder.
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
-import { pathFrom } from "../lib/server/webApp.ts";
-import { exists, fail } from "../lib/server/files.ts";
-import { ASSET_CONF_NAME, MAP_CONF_DIR } from "../../IsoConf/Constant.ts";
-import { defaultMapConf, formatMapFiles } from "../lib/engine/generator/map/conf.ts";
-import { MAP_TEMPLATE } from "../lib/engine/generator/map/model.ts";
-import { MAP_FILES, type MapFiles } from "../lib/engine/generator/map/types.ts";
-import { cleanRel } from "../lib/engine/core/path.ts";
-import { configStore } from "../lib/server/config/index.ts";
-import { answerStoreError, writerOf } from "../lib/server/config/http.ts";
-import { ASSET_IMG_ABS, readAssetConfFiles } from "../../IsoGame/mapIso/asset/assetConfigFiles.ts";
+import { pathFrom } from "../../libs/server/webApp.ts";
+import { exists, fail } from "../../libs/server/files.ts";
+import { ASSET_CONF_NAME, MAP_CONF_DIR } from "../../iso-config/Constant.ts";
+import { defaultMapConf, formatMapFiles } from "../../libs/engine/generator/map/conf.ts";
+import { MAP_TEMPLATE } from "../../libs/engine/generator/map/model.ts";
+import { MAP_FILES, type MapFiles } from "../../libs/engine/generator/map/types.ts";
+import { cleanRel } from "../../libs/engine/core/path.ts";
+import { configStore } from "../../libs/server/config/index.ts";
+import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
+import { ASSET_IMG_ABS, readAssetConfFiles } from "../../iso-engine/mapIso/asset/assetConfigFiles.ts";
 
 export const MAP_API = "/generator-map/api";
 export const CONFIG_DIR = pathFrom(import.meta.url, `../../${MAP_CONF_DIR}`);

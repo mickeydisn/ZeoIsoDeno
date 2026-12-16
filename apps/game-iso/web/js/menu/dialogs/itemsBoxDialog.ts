@@ -8,7 +8,7 @@
  */
 
 import { DialogManager } from "../dialog.ts";
-import type { ItemsBox } from "../../../../../../IsoGame/map/object/itemsBox.ts";
+import type { ItemsBox } from "../../../../../../iso-engine/map/object/itemsBox.ts";
 
 // ============================================================================
 // MODULE STATE

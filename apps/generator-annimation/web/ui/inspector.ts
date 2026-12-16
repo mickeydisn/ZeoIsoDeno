@@ -6,10 +6,10 @@
  * Left menu: the variant (note, export). Values are bound with fields.ts; buttons carry
  * data-action, handled by app.ts.
  */
-import { ASSET_DIRS_ANIM } from "../../../../IsoConf/Constant.ts";
-import { ANCHORS, defaultStyle, RANGES } from "../../../lib/engine/generator/anim/model.ts";
+import { ASSET_DIRS_ANIM } from "../../../../iso-config/Constant.ts";
+import { ANCHORS, defaultStyle, RANGES } from "../../../../libs/engine/generator/anim/model.ts";
 import type { Group, Part, Style, Variant } from "../types.ts";
-import { h } from "../../../lib/web/dom.ts";
+import { h } from "../../../../libs/web/dom.ts";
 import { check, colourInput, numField, selectField, slider, sub, textField } from "./fields.ts";
 import { partHex } from "./sidebar.ts";
 

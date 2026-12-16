@@ -2,8 +2,8 @@
  * The map at a replay step, and its pixels (one pixel per tile). No DOM:
  * the stage puts the pixels in an ImageData drawn over the nav map.
  */
-import type { SimResult } from "../../../lib/engine/generator/city/sim/run.ts";
-import type { Journal } from "../../../lib/engine/generator/city/sim/world.ts";
+import type { SimResult } from "../../../../libs/engine/generator/city/sim/run.ts";
+import type { Journal } from "../../../../libs/engine/generator/city/sim/world.ts";
 
 export interface Layers {
   /** Light and shadow from the levels (the Variations' thumbnails; the map has its Shade filter). */

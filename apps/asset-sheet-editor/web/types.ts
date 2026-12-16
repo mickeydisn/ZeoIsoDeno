@@ -1,7 +1,7 @@
 /** Sheet Editor app types: the API state. The config types are the engine's. */
-import type { DirConfig } from "../../lib/engine/asset/sheet/types.ts";
+import type { DirConfig } from "../../../libs/engine/asset/sheet/types.ts";
 
-export * from "../../lib/engine/asset/sheet/types.ts";
+export * from "../../../libs/engine/asset/sheet/types.ts";
 
 /** A source PNG of a folder (server state). */
 export interface SheetFile {

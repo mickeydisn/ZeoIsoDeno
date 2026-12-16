@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * App menu of the IsoGameAddon headers: a button before the title that opens
+ * App menu of the apps headers: a button before the title that opens
  * a list of every app of the dev server, to jump from one to another.
  *
  *   mountAppNav("asset-composer");   // in the app's main.ts: the app's folder name
@@ -9,7 +9,7 @@
  * outside it and when a link is followed. When the app runs standalone on its
  * own port, links to the other apps point to the main server (SERVER_PORT).
  */
-import { SERVER_PORT } from "../../../IsoConf/Constant.ts";
+import { SERVER_PORT } from "../../iso-config/Constant.ts";
 import { h } from "./dom.ts";
 
 /** Menu sections, in order: they follow the folder prefixes (game-, asset-, generator-, tools-). */
@@ -25,7 +25,7 @@ export interface AppLink {
   section: AppSection;
 }
 
-/** The home page (IsoGameAddon/home), first in the menu, outside the sections. */
+/** The home page (apps/home), first in the menu, outside the sections. */
 export const HOME_LINK = { id: "home", name: "Home", path: "/", hint: "Every app, by section" } as const;
 
 export const APP_LINKS: readonly AppLink[] = [

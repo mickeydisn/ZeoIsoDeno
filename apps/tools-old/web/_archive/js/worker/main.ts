@@ -1,5 +1,5 @@
-import { GridMapDrawers } from "../../../IsoGame/mapIso/grid.ts";
-import { GlobalState, initMenu, updatGlobalJSON } from "../../js/gobalState.ts";
+import { GridMapDrawers } from "../../../iso-engine/mapIso/grid.ts";
+import { GlobalState, initMenu, updatGlobalJSON } from "../gobalState.ts";
 import { MenuIconModule } from "../pallet/MenuIconModule.ts";
 
 

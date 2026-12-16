@@ -3,7 +3,7 @@
  * newer request replaces any waiting one, and older answers are dropped.
  * Falls back to the main thread when workers are not available.
  */
-import { runSimulation, type SimInput, type SimResult } from "../../lib/engine/generator/city/sim/run.ts";
+import { runSimulation, type SimInput, type SimResult } from "../../../libs/engine/generator/city/sim/run.ts";
 
 type Job = { inputs: SimInput[]; resolve: (r: SimResult[] | null) => void; reject: (e: Error) => void };
 

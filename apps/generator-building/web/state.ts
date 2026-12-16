@@ -1,9 +1,9 @@
-import type { BuildingConfig, Point } from "../../lib/engine/generator/building/types.ts";
-import type { GenerationSuccess } from "../../lib/engine/generator/building/generate/generator.ts";
-import type { LinkRef } from "../../lib/engine/generator/building/config/mutations.ts";
+import type { BuildingConfig, Point } from "../../../libs/engine/generator/building/types.ts";
+import type { GenerationSuccess } from "../../../libs/engine/generator/building/generate/generator.ts";
+import type { LinkRef } from "../../../libs/engine/generator/building/config/mutations.ts";
 import type { Bounds } from "./ui/gridView.ts";
-import { createDefaultConfig } from "../../lib/engine/generator/building/config/defaultConfig.ts";
-import { normalizeConfig } from "../../lib/engine/generator/building/config/normalize.ts";
+import { createDefaultConfig } from "../../../libs/engine/generator/building/config/defaultConfig.ts";
+import { normalizeConfig } from "../../../libs/engine/generator/building/config/normalize.ts";
 
 /** Mutable editor state shared by all panels. */
 export interface EditorState {

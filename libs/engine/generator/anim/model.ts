@@ -1,11 +1,11 @@
 /**
  * Variant model: defaults (tuned on the reference sheets of
- * IsoGameAddon/generator-annimation/image-reference), reading of a stored or
+ * apps/generator-annimation/image-reference), reading of a stored or
  * edited variant (every value checked and clamped), writing, and the
  * signature of what the part masks depend on.
  * Pure (no DOM).
  */
-import { ANIM_CONF_VERSION, ANIM_EXPORT_DIR, ASSET_CONF_NAME, ASSET_DIRS_ANIM } from "../../../../../IsoConf/Constant.ts";
+import { ANIM_CONF_VERSION, ANIM_EXPORT_DIR, ASSET_CONF_NAME, ASSET_DIRS_ANIM } from "../../../../iso-config/Constant.ts";
 import { clampNum, type NumRange } from "../../core/num.ts";
 import { normHex } from "./color.ts";
 import type { Anchor, AnimDir, Group, Part, PartLook, PartRule, Style, Variant } from "./types.ts";
