@@ -23,9 +23,11 @@ remove it.
   sync between them.
 - **Older generators**: cities and buildings.
 
-It runs inside the **game web worker** (`iso-engine/gameWorker.ts`), except for
-`persistence/db/serverDatabase.ts` and `persistence/map/mapRouter.ts`, which
-run on the Deno server (`webServer.ts`).
+It runs inside the **game web worker** (`iso-engine/gameWorker.ts`). The
+server side of the persistence (SQLite db, `/api/map` and `/api/potions`
+routes) is not here: it lives in `libs/server/world/` and runs on the Deno
+server (`webServer.ts`). Nothing in `iso-engine/` uses `Deno.*` or oak
+(checked by `iso-engine/tests/no_server_code_test.ts`).
 
 The import alias `@iso-game/` points to `./iso-engine/` (see `deno.json`).
 Drawing the map is not done here. It lives in `iso-engine/mapIso/`.
@@ -61,9 +63,10 @@ map/
     wcBuilding2/       building generator (wave-collapse style tiles, conf/ per building kind, conf/assetsCollection/ assets)
   persistence/         section 5
     (const.ts moved to libs/engine/world/const.ts: SERVER_DB_PATH "map_data.db", WORLD_DB_DIR "world_data", WEB_DB_NAME / VERSION)
-    db/                mapWebDatabase.ts (IndexedDB), serverDatabase.ts (SQLite), mapSyncManager.ts
-    map/               mapWebPersistence.ts, mapServerPersistence.ts (fetch), syncChunks.ts, mapRouter.ts (oak)
-    user/              potion inventory (server persistence + router)
+    db/                mapWebDatabase.ts (IndexedDB), mapSyncManager.ts
+    map/               mapWebPersistence.ts, mapServerPersistence.ts (fetch), syncChunks.ts
+    user/              potion inventory (potionServerPersistence.ts: fetch to /api/potions)
+    (server side: libs/server/world/ serverDatabase.ts (SQLite), mapRouter.ts, userRouter.ts (oak))
 ```
 
 ---
@@ -161,7 +164,7 @@ delta without `x, y`. Each also keeps, per chunk, the time it last changed
 | Store | Where | Files | Per-chunk time |
 | --- | --- | --- | --- |
 | IndexedDB `ZeoIsoMapDB` | browser / worker | `db/mapWebDatabase.ts`, `map/mapWebPersistence.ts` | `MapChunks.timestamp` |
-| SQLite `map_data.db` | Deno server | `db/serverDatabase.ts`, `map/mapRouter.ts`, `map/mapServerPersistence.ts` | `chunk_meta.updated` |
+| SQLite `map_data.db` | Deno server | `libs/server/world/serverDatabase.ts`, `libs/server/world/mapRouter.ts`, `map/mapServerPersistence.ts` | `chunk_meta.updated` |
 
 **Flow of a change:**
 
@@ -188,7 +191,7 @@ chunk, it compares the local and server times:
 
 Chunks that exist only on the server stay there, and are read on demand.
 
-**HTTP routes** (`mapRouter.ts`, mounted in `webServer.ts`):
+**HTTP routes** (`libs/server/world/mapRouter.ts`, mounted in `webServer.ts`):
 
 - `GET /api/map/deltas?cx&cy` → `{ deltas: [{ x, y, data }] }`
 - `POST /api/map/deltas` with `{ cx, cy, deltas, replace?, updatedAt? }`
@@ -245,7 +248,7 @@ Importing it in a test or on the server starts the timer.
 | Add a brush or edit action | `action/actions/registry.ts` + a family module, `action/utils/withShape.ts` |
 | Tool that edits tiles | `iso-engine/tools/` (e.g. `tools/tiles/assetTools.ts`) |
 | Worker start, persistence wiring | `iso-engine/handlers/game/handler/handlers-init.ts` |
-| Server db schema | `persistence/db/serverDatabase.ts` (`initSchema`) |
+| Server db schema | `libs/server/world/serverDatabase.ts` (`initSchema`) |
 | Map generator port / golden test | `libs/engine/generator/map/` |
 | Building / city generators | `generator/wcBuilding2/`, `generator/city/`; the ported config editors are in `libs/engine/generator/{building,city}/` |
 

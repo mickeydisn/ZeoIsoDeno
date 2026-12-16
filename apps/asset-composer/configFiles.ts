@@ -37,7 +37,7 @@ import { exists, fail, readPngSize } from "../../libs/server/files.ts";
 import { ASSET_GEN_DIRECTORY_PATH, COMPOSER_CONF_DIR, SHEET_EDITOR_CONF_DIR } from "../../iso-config/Constant.ts";
 import { CELL_H, derivedRows, parseConfig as parseSheetConfig } from "../../libs/engine/asset/sheet/model.ts";
 import { tileIsoToFile } from "../../libs/engine/asset/tileIso/model.ts";
-import { readAssetConfFiles } from "../../iso-engine/mapIso/asset/assetConfigFiles.ts";
+import { readAssetConfFiles } from "../../libs/server/assetConfigFiles.ts";
 import { sourceSheets } from "../../libs/engine/asset/fixedSheet.ts";
 import { NOT_USED } from "../../libs/engine/asset/composer/constants.ts";
 import { inferLayout, layoutGeometry, unitCount } from "../../libs/engine/asset/composer/layout.ts";

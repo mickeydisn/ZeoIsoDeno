@@ -23,7 +23,7 @@ import { MAP_FILES, type MapFiles } from "../../libs/engine/generator/map/types.
 import { cleanRel } from "../../libs/engine/core/path.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
-import { ASSET_IMG_ABS, readAssetConfFiles } from "../../iso-engine/mapIso/asset/assetConfigFiles.ts";
+import { ASSET_IMG_ABS, readAssetConfFiles } from "../../libs/server/assetConfigFiles.ts";
 
 export const MAP_API = "/generator-map/api";
 export const CONFIG_DIR = pathFrom(import.meta.url, `../../${MAP_CONF_DIR}`);

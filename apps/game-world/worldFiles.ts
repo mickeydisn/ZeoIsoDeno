@@ -1,6 +1,6 @@
 /**
  * Saved worlds: one SQLite file per world, read and written with the game's
- * persistence (iso-engine/map/persistence/db/serverDatabase.ts).
+ * persistence (libs/server/world/serverDatabase.ts).
  *
  *   default        -> SERVER_DB_PATH (map_data.db), the game's own db; drawn with
  *                     iso-config/generator-map/default/, read live
@@ -17,7 +17,7 @@
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
 import { exists, fail } from "../../libs/server/files.ts";
-import { mapServerDatabase, serverDataBase } from "../../iso-engine/map/persistence/db/serverDatabase.ts";
+import { mapServerDatabase, serverDataBase } from "../../libs/server/world/serverDatabase.ts";
 import { SERVER_DB_PATH, WORLD_DB_DIR } from "@engine/world/const.ts";
 import { readMapConfigs } from "../generator-map/configFiles.ts";
 import { formatMapFiles, parseMapFiles } from "../../libs/engine/generator/map/conf.ts";

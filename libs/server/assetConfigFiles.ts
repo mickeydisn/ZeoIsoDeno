@@ -13,11 +13,11 @@ import {
   ASSET_CONF_NAME,
   ASSET_CONFIG_URL,
   ASSET_DIRECTORY_PATH,
-} from "../../../iso-config/Constant.ts";
-import { isAssetFolderSrc, type TypeAssetGroupConfig } from "@engine/asset/sheetConfig.ts";
+} from "../../iso-config/Constant.ts";
+import { isAssetFolderSrc, type TypeAssetGroupConfig } from "../engine/asset/sheetConfig.ts";
 
 /** The repository root (absolute, no trailing slash). */
-export const REPO_ROOT = decodeURIComponent(new URL("../../../", import.meta.url).pathname)
+export const REPO_ROOT = decodeURIComponent(new URL("../../", import.meta.url).pathname)
   .replace(/\/$/, "");
 /** Absolute path of iso-config/asset-manager. */
 export const ASSET_CONF_ABS = `${REPO_ROOT}/${ASSET_CONF_DIR}`;

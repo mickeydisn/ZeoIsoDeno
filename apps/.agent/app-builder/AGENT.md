@@ -199,7 +199,7 @@ Conventions used by every app:
   can show.
 - Write JSON in a **stable, diff-friendly format**: known keys in a fixed
   order, one array item per line (see `formatAssetConf` in
-  `iso-engine/mapIso/asset/assetConfigFiles.ts`). Then saving an unchanged file
+  `libs/server/assetConfigFiles.ts`). Then saving an unchanged file
   rewrites the same bytes.
 - Build absolute paths with `pathFrom(import.meta.url, "../../" + XXX_CONF_DIR)`.
   Don't use `Deno.cwd()`.
@@ -686,7 +686,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
 - **A world** is a terrain (a map config of `iso-config/generator-map`) plus the
   tiles the game saved (`map_deltas`: one row per changed tile, by chunk).
   One SQLite file per world, opened with the game's `mapServerDatabase`
-  (`iso-engine/map/persistence/db/serverDatabase.ts`). `default` is the game's
+  (`libs/server/world/serverDatabase.ts`). `default` is the game's
   own db (`SERVER_DB_PATH`, `map_data.db`): listed first, never deleted,
   drawn with `generator-map/default/` read live. A new world is
   `WORLD_DB_DIR/<name>.db` (`world_data/`, in `libs/engine/world/const.ts`).
@@ -751,7 +751,7 @@ versions `SHEET_EDITOR_CONF_VERSION`, `CITY_CONF_VERSION`, `MAP_CONF_VERSION`), 
 - Code that reads files shared with the game keeps its pure types in the
   engine. Example: `libs/engine/asset/sheetConfig.ts` holds the types,
   `assetImageCells()` (how a sheet is cut) and `fetchAssetConfig()`.
-  `iso-engine/mapIso/asset/assetConfigFiles.ts` is the server side (read, validate, format,
+  `libs/server/assetConfigFiles.ts` is the server side (read, validate, format,
   `GET /api/asset-config`). The asset-manager imports these same functions, so
   the tool and the game can't disagree.
 - The game reads asset configs once, at start. After a save in a tool, reload

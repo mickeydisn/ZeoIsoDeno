@@ -1,5 +1,5 @@
 import { DB } from "https://deno.land/x/sqlite/mod.ts";
-import { SERVER_DB_PATH } from "@engine/world/const.ts";
+import { SERVER_DB_PATH } from "../../engine/world/const.ts";
 
 export class mapServerDatabase {
   private db: DB;

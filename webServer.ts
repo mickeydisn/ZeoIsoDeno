@@ -21,11 +21,11 @@ import { animGeneratorRouter } from "./apps/generator-annimation/serveAnimGenera
 import { worldRouter } from "./apps/game-world/serveWorld.ts";
 import { assetManagerRouter } from "./apps/asset-manager/serveAssetManager.ts";
 import { homeRouter } from "./apps/home/serveHome.ts";
-import { assetConfigRouter } from "./iso-engine/mapIso/asset/assetConfigFiles.ts";
+import { assetConfigRouter } from "./libs/server/assetConfigFiles.ts";
 import { configStoreRouter } from "./libs/server/config/index.ts";
 import { SERVER_PORT } from "./iso-config/Constant.ts";
-import { mapRouter } from "./iso-engine/map/persistence/map/mapRouter.ts";
-import { userRouter } from "./iso-engine/map/persistence/user/userRouter.ts";
+import { mapRouter } from "./libs/server/world/mapRouter.ts";
+import { userRouter } from "./libs/server/world/userRouter.ts";
 
 export const serveStatic = async (context: Context) => {
   const filePath = context.request.url.pathname;

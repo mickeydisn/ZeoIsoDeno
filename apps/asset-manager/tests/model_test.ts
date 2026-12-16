@@ -35,7 +35,7 @@ import {
   formatAssetConf,
   readAssetConfFiles,
   validateAssetConf,
-} from "../../../iso-engine/mapIso/asset/assetConfigFiles.ts";
+} from "../../../libs/server/assetConfigFiles.ts";
 import {
   assetCellName,
   assetImageCells,

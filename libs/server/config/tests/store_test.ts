@@ -2,7 +2,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { ConfigBus } from "../../../engine/config/bus.ts";
 import { affecting, downstreamOf, upstreamOf } from "../../../engine/config/pipeline.ts";
 import type { ConfigChange } from "../../../engine/config/types.ts";
-import { formatAssetConf } from "../../../../iso-engine/mapIso/asset/assetConfigFiles.ts";
+import { formatAssetConf } from "../../assetConfigFiles.ts";
 import { MAP_FILES } from "../../../engine/generator/map/types.ts";
 import { CONFIG_HANDLERS } from "../domains.ts";
 import { ConfigError, ConfigStore } from "../store.ts";

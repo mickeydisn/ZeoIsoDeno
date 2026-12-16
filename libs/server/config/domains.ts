@@ -7,7 +7,7 @@
  * then its handler here.
  */
 import { ASSET_CONF_VERSION } from "../../../iso-config/Constant.ts";
-import { formatAssetConf, validateAssetConf } from "../../../iso-engine/mapIso/asset/assetConfigFiles.ts";
+import { formatAssetConf, validateAssetConf } from "../assetConfigFiles.ts";
 import type { TypeAssetGroupConfig } from "../../engine/asset/sheetConfig.ts";
 import { defaultCityConf, formatCityConf } from "../../engine/generator/city/conf.ts";
 import { cleanRel } from "../../engine/core/path.ts";

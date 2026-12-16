@@ -54,6 +54,8 @@ deno check iso-engine/gameWorker.ts apps/game-iso/web/js/main.ts webServer.ts
 deno test -A libs/engine/generator/map/tests apps/generator-city/tests
 # since Phase 3 (the golden test moved to the game, plus the import check):
 deno test -A libs/engine/tests iso-engine/map/tests
+# since Phase 4 (no Deno.* / oak in the game):
+deno test -A iso-engine/tests
 ```
 
 Manual smoke test (`deno task start`, open the game):
@@ -242,25 +244,53 @@ phase too: a config data problem, not from the moves.
 SQLite or `Deno.*` (§7.2, §7.4).
 **Overlaps:** none.
 
-- [ ] Move `mapIso/asset/assetConfigFiles.ts` → `libs/server/assetConfigFiles.ts`.
+- [x] Move `mapIso/asset/assetConfigFiles.ts` → `libs/server/assetConfigFiles.ts`.
       Keep `ASSET_CONFIG_URL` (or whatever the client reads) in `iso-config`.
-- [ ] Move `map/persistence/db/serverDatabase.ts`,
+      `ASSET_CONFIG_URL` stays in `iso-config/Constant.ts`. Its `REPO_ROOT`
+      is now `new URL("../../", import.meta.url)` (one level less deep).
+- [x] Move `map/persistence/db/serverDatabase.ts`,
       `map/persistence/map/mapRouter.ts`, `map/persistence/user/userRouter.ts`
       → `libs/server/world/` (`apps/game-world` also opens the db, so a lib
       fits better than `apps/game-iso/server/`).
-- [ ] Update the importers: root `webServer.ts`, `apps/game-world/worldFiles.ts`,
+      Inside `libs/` the imports are relative (`./serverDatabase.ts`,
+      `../../engine/world/const.ts`).
+- [x] Update the importers: root `webServer.ts`, `apps/game-world/worldFiles.ts`,
       `libs/server/config`, `apps/asset-*`, `apps/generator-map`.
-- [ ] Check that `map/persistence/` now holds only client code
+      Also `libs/server/config/tests/store_test.ts`,
+      `apps/asset-manager/tests/model_test.ts`, the comments that named the
+      old paths (`sheetConfig.ts`, `asset-manager/configFiles.ts`,
+      `worldFiles.ts`), and both AGENT.md files.
+- [x] Check that `map/persistence/` now holds only client code
       (`mapWebDatabase`, `mapWebPersistence`, `mapServerPersistence`,
       `mapSyncManager`, `syncChunks`, `potionServerPersistence`).
-- [ ] Add a check: `grep -rE "Deno\.|from \"[^\"]*oak" iso-engine/ --include=*.ts`
+- [x] Add a check: `grep -rE "Deno\.|from \"[^\"]*oak" iso-engine/ --include=*.ts`
       is empty.
-- [ ] If Phase 3 is done: widen `libs/engine/tests/no_game_imports_test.ts`
+      **Different:** the check is a test,
+      `iso-engine/tests/no_server_code_test.ts` (added to the checks block).
+      The plain grep is not empty and cannot be: test files use
+      `Deno.test`. The test skips `tests/` folders, `*_test.ts` files and
+      comment lines.
+- [x] If Phase 3 is done: widen `libs/engine/tests/no_game_imports_test.ts`
       to all of `libs/` (`libs/server` no longer imports `assetConfigFiles.ts`
       from the game). Note: `serverDatabase.ts` imports `SERVER_DB_PATH`
       from `@engine/world/const.ts` after Phase 3, from `../const.ts` before.
+      It now scans `libs/engine`, `libs/server` and `libs/web` and passes.
+      The file stays in `libs/engine/tests/` so the checks block is unchanged.
 - [ ] Smoke test step 4 (reload keeps changes = server routes still work);
       open each asset tool app once.
+      Partly done: the three moved routers, mounted alone on a spare port,
+      answer `GET /api/potions`, `/api/map/chunks`, `/api/map/deltas` and
+      `/api/asset-config` with data (200). Not done: the browser steps.
+
+**Status (2026-12-16):** done in the working tree (on `staging`, after
+`35e1475`), not committed, git not touched: the files were moved with
+`mv`, so git sees delete + add until you `git add -A`. Checks: `deno check`
+= the 9 baseline errors; the full `deno check` (same file list as Phase 3)
+gives the same 23 errors at the same places. (Phase 3 said 28: 5 of those
+were fake "Cannot find module 'copy.ts'" errors from file names with
+spaces split by the shell, not real errors.) `deno test` (checks block) =
+32 passed. All tests of `libs/ apps/ iso-engine/` = 191 passed, 1 failed:
+the known `perso-move` config data failure.
 
 **Done when:** the grep is empty and saving to the server still works.
 

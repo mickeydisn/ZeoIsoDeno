@@ -13,7 +13,7 @@
  * Saves and deletes go through the config store (lib/server/config), which
  * tells every app listening (GET /api/config/events).
  *
- * File reading, validation and formatting: iso-engine/mapIso/asset/assetConfigFiles.ts
+ * File reading, validation and formatting: libs/server/assetConfigFiles.ts
  * (shared with the game's GET /api/asset-config).
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
@@ -22,7 +22,7 @@ import {
   ASSET_CONF_VERSION,
   ASSET_DIRECTORY_PATH,
 } from "../../iso-config/Constant.ts";
-import { ASSET_IMG_ABS, assetConfPath, readAssetConfFiles } from "../../iso-engine/mapIso/asset/assetConfigFiles.ts";
+import { ASSET_IMG_ABS, assetConfPath, readAssetConfFiles } from "../../libs/server/assetConfigFiles.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
 import { exists, fail, readPngSize } from "../../libs/server/files.ts";

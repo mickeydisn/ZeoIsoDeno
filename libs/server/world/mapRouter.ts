@@ -1,5 +1,5 @@
 import { Router } from "https://deno.land/x/oak/mod.ts";
-import { serverDataBase } from "../db/serverDatabase.ts";
+import { serverDataBase } from "./serverDatabase.ts";
 
 const mapRouter = new Router();
 
