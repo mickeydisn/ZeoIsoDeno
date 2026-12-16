@@ -1,5 +1,4 @@
-import { TileInfo } from "@iso-game/map/object/tile.ts";
-import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
+import type { ToScreenMsgOf } from "@iso-game/protocol/index.ts";
 import {
   handleAssetGroups,
   handleAssetPreview,
@@ -9,17 +8,10 @@ import {
   screenAction,
   TScreenHandlerAction,
   TScreenHandlerContext,
-} from "@iso-game/handlers/screen/contexts.ts";
+} from "../contexts.ts";
 // -------------------------------------------------
 
-export interface EventAssetGroups extends TBaseMessage<"assetGroups"> {
-  groups: Array<{
-    mgroup: string;
-    group: string;
-    imgType: string;
-    images: string[];
-  }>;
-}
+export type EventAssetGroups = ToScreenMsgOf<"assetGroups">;
 export const assetGroups: TScreenHandlerAction<EventAssetGroups> = screenAction<
   EventAssetGroups
 >(
@@ -32,9 +24,7 @@ export const assetGroups: TScreenHandlerAction<EventAssetGroups> = screenAction<
 
 // -------------------------------------------------
 
-export interface EventAssetPreview extends TBaseMessage<"assetPreview"> {
-  blobUrl: string;
-}
+export type EventAssetPreview = ToScreenMsgOf<"assetPreview">;
 export const assetPreview: TScreenHandlerAction<EventAssetPreview> =
   screenAction<
     EventAssetPreview

@@ -1,17 +1,14 @@
-import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
+import type { ToScreenMsgOf } from "@iso-game/protocol/index.ts";
 import { InfoCardManager } from "@iso-web/js/menu/infoCard.ts";
 import {
   screenAction,
   TScreenHandlerAction,
   TScreenHandlerContext,
-} from "@iso-game/handlers/screen/contexts.ts";
-import type { TileInfo } from "@iso-game/map/object/tile.ts";
+} from "../contexts.ts";
 
 // -------------------------------------------------
 
-export interface EventInfoFPS extends TBaseMessage<"FPS"> {
-  fps: number;
-}
+export type EventInfoFPS = ToScreenMsgOf<"FPS">;
 export const FPS: TScreenHandlerAction<EventInfoFPS> = screenAction<
   EventInfoFPS
 >(
@@ -24,19 +21,7 @@ export const FPS: TScreenHandlerAction<EventInfoFPS> = screenAction<
 
 // -------------------------------------------------
 
-export interface EventInfoCardPositions
-  extends TBaseMessage<"infoCardPositions"> {
-  cards: {
-    cardId: string;
-    x: number;
-    y: number;
-    distance: number;
-    title?: string;
-    itemsBoxId?: string;
-    tileX?: number;
-    tileY?: number;
-  }[];
-}
+export type EventInfoCardPositions = ToScreenMsgOf<"infoCardPositions">;
 export const infoCardPositions: TScreenHandlerAction<EventInfoCardPositions> =
   screenAction<EventInfoCardPositions>(
     "infoCardPositions",
@@ -49,9 +34,7 @@ export const infoCardPositions: TScreenHandlerAction<EventInfoCardPositions> =
 
 // -------------------------------------------------
 
-export interface EventTileInfo extends TBaseMessage<"tileInfo"> {
-  tile: TileInfo;
-}
+export type EventTileInfo = ToScreenMsgOf<"tileInfo">;
 export const tileInfo: TScreenHandlerAction<EventTileInfo> = screenAction<
   EventTileInfo
 >(

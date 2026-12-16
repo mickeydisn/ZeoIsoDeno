@@ -10,6 +10,7 @@ import {
 import { World } from "@iso-game/word.ts";
 import { GameWorker } from "../../gameWorker.ts";
 import { ToolState } from "@iso-game/handlers/game/states/toolState.ts";
+import type { TEmit } from "@iso-game/protocol/toScreen.ts";
 
 // ────────────────────────────────────────────
 // CONTEXT
@@ -20,6 +21,8 @@ export type TGameHandlerContext = THandlerContext & {
   world: World;
   tag: "game";
   toolState: ToolState;
+  /** Send an event to the web app, typed by `protocol/toScreen.ts`. */
+  emit: TEmit;
 };
 
 // ────────────────────────────────────────────

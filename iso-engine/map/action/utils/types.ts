@@ -25,18 +25,9 @@ export type BaseTileActionConfig = {
 // Action meta — optional descriptor for the UI (craft dialog, help, etc.)
 // ---------------------
 
-export type ActionFieldType = "number" | "range" | "color" | "boolean" | "select" | "text";
-
-export interface ActionField {
-  key: string;
-  type: ActionFieldType;
-  label: string;
-  default: number | string | boolean | number[];
-  min?: number;
-  max?: number;
-  step?: number;
-  options?: { label: string; value: string }[];
-}
+// Defined in the protocol (the web app builds forms from them).
+import type { ActionField } from "@iso-game/protocol/types.ts";
+export type { ActionField, ActionFieldType } from "@iso-game/protocol/types.ts";
 
 export interface ActionMeta {
   label: string;

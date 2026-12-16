@@ -2,20 +2,20 @@ import {
   FPS,
   infoCardPositions,
   tileInfo,
-} from "@iso-game/handlers/screen/handler/handler-tiles.ts";
+} from "./handler-tiles.ts";
 import {
   assetGroups,
   assetPreview,
-} from "@iso-game/handlers/screen/handler/handler-assets.ts";
-import { toolExecuted } from "@iso-game/handlers/screen/handler/handler-tools.ts";
-import { potionDBSynced } from "@iso-game/handlers/screen/handler/handler-potions.ts";
+} from "./handler-assets.ts";
+import { toolExecuted } from "./handler-tools.ts";
+import { potionDBSynced } from "./handler-potions.ts";
 import {
   itemsBoxCreated,
   itemsBoxUpdated,
   itemsBoxPicked,
   itemsBoxOverlayOpen,
   itemsBoxCleared,
-} from "@iso-game/handlers/screen/handler/handler-itemsBox.ts";
+} from "./handler-itemsBox.ts";
 
 // ----
 

@@ -22,8 +22,7 @@ export const createItemsBoxHandler: TGameHandlerAction<EventCreateItemsBox> =
     (data: EventCreateItemsBox, _ctx: TGameHandlerContext) => {
       const box = createItemsBox(data.title, data.text);
       _ctx.toolState.itemsBoxStates.setSelectedItemsBox(box);
-      _ctx.handler.send({
-        action: "itemsBoxCreated",
+      _ctx.emit("itemsBoxCreated", {
         box,
       });
     },
@@ -119,8 +118,7 @@ export const updateItemsBox: TGameHandlerAction<EventUpdateItemsBox> = gameActio
     mapSyncManager.markChunkDirty(chunk);
   });
 
-  _ctx.handler.send({
-    action: "itemsBoxUpdated",
+  _ctx.emit("itemsBoxUpdated", {
     box: data.box,
   });
 });
@@ -179,8 +177,7 @@ export const itemsBoxOverlayClick: TGameHandlerAction<EventItemsBoxOverlayClick>
       const tile = FactoryMap.getInstance().getTile(data.x, data.y);
       if (tile.itemsBox) {
         _ctx.toolState.itemsBoxStates.setSelectedItemsBox(tile.itemsBox);
-        _ctx.handler.send({
-          action: "itemsBoxOverlayOpen",
+        _ctx.emit("itemsBoxOverlayOpen", {
           box: tile.itemsBox,
         });
       }
@@ -210,9 +207,7 @@ export const clearItemsBoxAtTile: TGameHandlerAction<EventClearItemsBoxAtTile> =
         if (chunk) {
           mapSyncManager.markChunkDirty(chunk);
         }
-        _ctx.handler.send({
-          action: "itemsBoxCleared",
-        });
+        _ctx.emit("itemsBoxCleared", {});
       }
     },
   );

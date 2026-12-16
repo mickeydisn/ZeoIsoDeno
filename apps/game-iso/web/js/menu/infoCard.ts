@@ -1,3 +1,4 @@
+import { msgToWorker } from "@iso-game/protocol/index.ts";
 export class InfoCardManager {
   private static instance: InfoCardManager;
   private dialog: HTMLDialogElement | null = null;
@@ -83,11 +84,10 @@ export class InfoCardManager {
 
       // If this is an ItemsBox card, notify the worker to open the viewer
       if (elmCard.dataset.itemsBoxId && this.worker) {
-        this.worker.postMessage({
-          action: "itemsBoxOverlayClick",
+        this.worker.postMessage(msgToWorker.itemsBoxOverlayClick({
           x: Number(elmCard.dataset.tileX ?? 0),
           y: Number(elmCard.dataset.tileY ?? 0),
-        });
+        }));
         return;
       }
 
@@ -100,11 +100,10 @@ export class InfoCardManager {
       const screenY = e.clientY - canvasRect.top;
 
       if (this.worker) {
-        this.worker.postMessage({
-          action: "mouseClick",
+        this.worker.postMessage(msgToWorker.mouseClick({
           x: screenX,
           y: screenY,
-        });
+        }));
       }
     });
 

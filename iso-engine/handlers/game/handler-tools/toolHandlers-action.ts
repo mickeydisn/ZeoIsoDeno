@@ -34,8 +34,7 @@ export const toolClick: TGameHandlerAction<EventToolClick> = gameAction<
   // and sends potionDBSynced), so nothing to persist here.
   await toolRegistry.executeAt(x, y, _ctx);
 
-  _ctx.handler.send({
-    action: "toolExecuted",
+  _ctx.emit("toolExecuted", {
     toolId: _ctx.toolState.getActiveId(),
     success: true,
   });

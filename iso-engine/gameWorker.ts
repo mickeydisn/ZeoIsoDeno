@@ -32,6 +32,7 @@ export class GameWorker {
       gameloop: this,
       tag: "game",
       toolState: new ToolState(TOOL_ACTION_REGISTRY), // Initialize ToolState here
+      emit: (name, payload) => this.gameHandler.emit(name, payload),
     };
     this.gameHandler = new GameMessageHandler(gameContext, indexGameHandler);
     // this.renderHandler =
@@ -61,7 +62,7 @@ export class GameWorker {
     const avgFrameTime = this.frameTimes.reduce((a, b) => a + b, 0) /
       this.frameTimes.length;
     const fps = Math.round(1000 / avgFrameTime);
-    this.gameHandler.send({ action: "FPS", fps: fps });
+    this.gameHandler.emit("FPS", { fps: fps });
   }
 
   startLoop() {
@@ -118,10 +119,7 @@ export class GameWorker {
       drawCtx.tilesMatrix.size / 2;
 
     const tile = FactoryMap.getInstance().getTileNoGen(x, y);
-    this.gameHandler.send({
-      action: "tileInfo",
-      tile: tile.toJsonInfo(),
-    });
+    this.gameHandler.emit("tileInfo", { tile: tile.toJsonInfo() });
   }
 }
 

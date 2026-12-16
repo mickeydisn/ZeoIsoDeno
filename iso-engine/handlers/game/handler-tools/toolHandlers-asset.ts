@@ -42,8 +42,7 @@ export const setActiveAsset: TGameHandlerAction<EventSetActiveAsset> =
       console.log("setActiveAsset received:", data.assetId);
       const blobUrl = await _getBlobUrlFromAsset(_ctx, data.assetId);
       if (blobUrl) {
-        _ctx.handler.send({
-          action: "assetPreview",
+        _ctx.emit("assetPreview", {
           blobUrl: blobUrl,
         });
       }

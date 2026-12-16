@@ -49,7 +49,7 @@ export const setBuildingConfig: TGameHandlerAction<EventSetBuildingConfig> =
 export interface EventSetBuildingParams
   extends TBaseMessage<"setBuildingParams"> {
   growLoop: number;
-  endLoop: number;
+  endLoop?: number; // not sent by the menu, not used
 }
 export const setBuildingParams: TGameHandlerAction<EventSetBuildingParams> =
   gameAction<EventSetBuildingParams>(

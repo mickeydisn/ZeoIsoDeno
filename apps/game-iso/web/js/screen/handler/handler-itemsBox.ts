@@ -1,10 +1,9 @@
-import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
+import type { ToScreenMsgOf } from "@iso-game/protocol/index.ts";
 import {
   screenAction,
   TScreenHandlerAction,
   TScreenHandlerContext,
-} from "@iso-game/handlers/screen/contexts.ts";
-import type { ItemsBox } from "@iso-game/map/object/itemsBox.ts";
+} from "../contexts.ts";
 import {
   handleItemsBoxCreated,
   handleItemsBoxOverlayOpen,
@@ -14,9 +13,7 @@ import {
 
 // -------------------------------------------------
 
-export interface EventItemsBoxCreated extends TBaseMessage<"itemsBoxCreated"> {
-  box: ItemsBox;
-}
+export type EventItemsBoxCreated = ToScreenMsgOf<"itemsBoxCreated">;
 export const itemsBoxCreated: TScreenHandlerAction<EventItemsBoxCreated> =
   screenAction<EventItemsBoxCreated>(
     "itemsBoxCreated",
@@ -27,9 +24,7 @@ export const itemsBoxCreated: TScreenHandlerAction<EventItemsBoxCreated> =
 
 // -------------------------------------------------
 
-export interface EventItemsBoxUpdated extends TBaseMessage<"itemsBoxUpdated"> {
-  box: ItemsBox;
-}
+export type EventItemsBoxUpdated = ToScreenMsgOf<"itemsBoxUpdated">;
 export const itemsBoxUpdated: TScreenHandlerAction<EventItemsBoxUpdated> =
   screenAction<EventItemsBoxUpdated>(
     "itemsBoxUpdated",
@@ -40,9 +35,7 @@ export const itemsBoxUpdated: TScreenHandlerAction<EventItemsBoxUpdated> =
 
 // -------------------------------------------------
 
-export interface EventItemsBoxPicked extends TBaseMessage<"itemsBoxPicked"> {
-  box: ItemsBox;
-}
+export type EventItemsBoxPicked = ToScreenMsgOf<"itemsBoxPicked">;
 export const itemsBoxPicked: TScreenHandlerAction<EventItemsBoxPicked> =
   screenAction<EventItemsBoxPicked>(
     "itemsBoxPicked",
@@ -53,10 +46,7 @@ export const itemsBoxPicked: TScreenHandlerAction<EventItemsBoxPicked> =
 
 // -------------------------------------------------
 
-export interface EventItemsBoxOverlayOpen
-  extends TBaseMessage<"itemsBoxOverlayOpen"> {
-  box: ItemsBox;
-}
+export type EventItemsBoxOverlayOpen = ToScreenMsgOf<"itemsBoxOverlayOpen">;
 export const itemsBoxOverlayOpen: TScreenHandlerAction<EventItemsBoxOverlayOpen> =
   screenAction<EventItemsBoxOverlayOpen>(
     "itemsBoxOverlayOpen",
@@ -67,7 +57,7 @@ export const itemsBoxOverlayOpen: TScreenHandlerAction<EventItemsBoxOverlayOpen>
 
 // -------------------------------------------------
 
-export interface EventItemsBoxCleared extends TBaseMessage<"itemsBoxCleared"> {}
+export type EventItemsBoxCleared = ToScreenMsgOf<"itemsBoxCleared">;
 export const itemsBoxCleared: TScreenHandlerAction<EventItemsBoxCleared> =
   screenAction<EventItemsBoxCleared>(
     "itemsBoxCleared",

@@ -1,7 +1,7 @@
 import { gobalGameState } from "@iso-game/handlers/game/states/gameState.ts";
 
 import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
-import type { Potion } from "@iso-game/handlers/game/states/gameState.ts";
+import type { Potion } from "@iso-game/protocol/types.ts";
 
 import { mapDB } from "@iso-game/map/persistence/db/mapWebDatabase.ts";
 import {
@@ -49,14 +49,12 @@ export const savePotion: TGameHandlerAction<EventSavePotion> = gameAction<
       gobalGameState.playerState.inventory.push(data.potion);
     }
     // Notify client that DB save is complete
-    _ctx.handler.send({
-      action: "potionDBSynced",
+    _ctx.emit("potionDBSynced", {
       potions: [...gobalGameState.playerState.inventory],
     });
   } catch (err) {
     console.error("[savePotion] Error:", err);
-    _ctx.handler.send({
-      action: "potionDBSynced",
+    _ctx.emit("potionDBSynced", {
       error: String(err),
       potions: [...gobalGameState.playerState.inventory],
     });
@@ -81,14 +79,12 @@ export const deletePotion: TGameHandlerAction<EventDeletePotion> = gameAction<
       if (idx !== -1) {
         gobalGameState.playerState.inventory.splice(idx, 1);
       }
-      _ctx.handler.send({
-        action: "potionDBSynced",
+      _ctx.emit("potionDBSynced", {
         potions: [...gobalGameState.playerState.inventory],
       });
     } catch (err) {
       console.error("[deletePotion] Error:", err);
-      _ctx.handler.send({
-        action: "potionDBSynced",
+      _ctx.emit("potionDBSynced", {
         error: String(err),
         potions: [...gobalGameState.playerState.inventory],
       });

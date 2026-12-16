@@ -26,7 +26,6 @@ import {
   drawHoverOverlay,
   drawHoverOverlayCurrent,
 } from "@iso-game/mapIso/render/drawHoverOverlay.ts";
-import { msgToScreen } from "@iso-game/handlers/handlers.ts";
 import { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
 import {
   CANVAS_HEIGHT,
@@ -137,9 +136,9 @@ export class CanvasMapDrawers {
 
     this._drawCtx.currentDiplayBox.length = 0;
     this.drawIso();
-    this._ctx.handler.send(msgToScreen.infoCardPositions({
+    this._ctx.emit("infoCardPositions", {
       cards: this._drawCtx.currentDiplayBox,
-    }));
+    });
   }
 
   drawIso() {

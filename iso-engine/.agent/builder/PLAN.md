@@ -35,7 +35,7 @@ progress.
 - [x] Run the checks below on `main` and write down the results here (some
       may already fail). A phase must not add new failures.
       Result (2026-12-16, branch `2027` at `28f445d`):
-      - `deno check`: **9 errors**, all known. 8× `TS2305` "gameState.ts has
+      - `deno check`: **9 errors**, all known (0 since Phase 5). 8× `TS2305` "gameState.ts has
         no exported member 'Potion'" (importers: `craftPotionDialog.ts`,
         `dialogHelpers.ts`, `potionListDialog.ts`, `toolHandlers-potion.ts`,
         `handler-potions.ts`, `mapSyncManager.ts`, `mapWebDatabase.ts`,
@@ -306,34 +306,102 @@ first, the `ctx.emit` calls are made there instead. Phase 6 changes
 `toolExecuted`; whichever phase is second adapts its type in
 `protocol/toScreen.ts`.
 
-- [ ] Create `iso-engine/protocol/` with `input.ts`, `toWorker.ts`,
+- [x] Create `iso-engine/protocol/` with `input.ts`, `toWorker.ts`,
       `toScreen.ts`, `types.ts`, `index.ts`.
-- [ ] Move `TypeKeysActionUpdate` and the key names from
+      Plus `client.ts`, see "Web app" below.
+- [x] Move `TypeKeysActionUpdate` and the key names from
       `apps/game-iso/web/js/main/keyboad.ts` → `protocol/input.ts`; the DOM
       listener stays in the web app. Update the two engine importers.
-- [ ] `protocol/toWorker.ts`: re-export the message types derived from the
+      `KEY_BIND` + `TypeKeysActionUpdate`. The type is now
+      `number | boolean` per key: the page always sent booleans and the
+      worker only tests truthiness. `EventUpdateKeyboard.keys` uses it (no
+      more cast).
+- [x] `protocol/toWorker.ts`: re-export the message types derived from the
       game handler list (today in `handlers/handlers.ts`).
-- [ ] `protocol/toScreen.ts`: declare every event the worker sends (FPS,
+      `ToWorkerMsg` (type-only import, so no worker code reaches the page)
+      and `msgToWorker`, a `Proxy` typed by that union:
+      `msgToWorker.setActiveTool({ toolId })` → `{ toolId, action }`. The
+      old `msgToWorker` / `msgToScreen` built from the handler lists are
+      gone (only `canvasMapDrawer` used `msgToScreen`).
+- [x] `protocol/toScreen.ts`: declare every event the worker sends (FPS,
       tileInfo, toolExecuted, potionDBSynced, itemsBox, assets…). Find them
       by grepping `action:` in sends from the worker.
-- [ ] Add `ctx.emit(name, payload)` to the game context, typed by
+      12 events: `FPS`, `tileInfo`, `infoCardPositions`, `assetGroups`,
+      `assetPreview`, `toolExecuted`, `potionDBSynced`, `itemsBoxCreated`,
+      `itemsBoxUpdated`, `itemsBoxPicked`, `itemsBoxOverlayOpen`,
+      `itemsBoxCleared`. `ToScreen` maps name → payload; `ToScreenMsg` is
+      the union; `ScreenHandlers<Ctx>` is what the page implements.
+- [x] Add `ctx.emit(name, payload)` to the game context, typed by
       `toScreen.ts`. Replace each literal `{ action: "...", ... }` send with it.
-- [ ] `protocol/types.ts`: the plain types the UI needs (`Potion`,
+      `TGameHandlerContext.emit` (set in `gameWorker.ts`) calls
+      `GameMessageHandler.emit`. All 18 sends replaced: 14 in handlers,
+      1 in `potionTool.ts`, 1 in `canvasMapDrawer.ts`, 2 in `gameWorker.ts`
+      (which uses `this.gameHandler.emit`). `GameMessageHandler`'s outgoing
+      type is now `TGameIncomingMessages | ToScreenMsg`.
+- [x] `protocol/types.ts`: the plain types the UI needs (`Potion`,
       `PotionActionEntry` (one copy), the parts of `ItemsBox`, building config
       info, `ActionField`). The model classes import them from here too.
-- [ ] Move `handlers/screen/` → `apps/game-iso/web/js/screen/`. The web app
+      `Potion`, `PotionActionEntry`, `ItemsBox*`, `ActionField*` are defined
+      here; `payerState.ts`, `itemsBox.ts`, `action/utils/types.ts`
+      re-export them (the duplicate in `gameState.ts` is gone). `TileInfo`
+      and `WcConfTile` are type re-exports from the model (large types,
+      moving them is Phase 7 work). Also `DEFAULT_USERNAME`
+      (`"mickey-test"`), used by `PlayerState` and the page.
+      This fixes the 9 baseline `deno check` errors (missing `Potion`).
+- [x] Move `handlers/screen/` → `apps/game-iso/web/js/screen/`. The web app
       implements the handlers against `toScreen.ts`, so a missing handler is
       a type error.
-- [ ] Menu: replace the 18 `postMessage({ action: "setActiveTool", ... })`
+      `screen/index.ts` now holds `indexScreenHandler` and
+      `ScreenMessageHandler` (out of `handlers/handlers.ts`), and assigns
+      the index to `ScreenHandlers<TScreenHandlerContext>`: removing a
+      handler gives `TS2741 Property 'FPS' is missing` (tried). The
+      handlers' `Event*` types are now aliases of `ToScreenMsgOf<…>`.
+      **Different:** new `screen/screenState.ts` (`username`, `inventory`).
+      The page kept its own `gobalGameState` instance (a second one, on the
+      main thread) only for these two fields; it now uses this small object.
+- [x] Menu: replace the 18 `postMessage({ action: "setActiveTool", ... })`
       and the `"updateKeyboard"` post in `keyboad.ts` with `msgToWorker.*`.
-- [ ] Menu: replace the raw `MessageHandler` in `assetMenu`, `assetDialog`,
+      **Different:** every `postMessage({ action })` of the page was
+      converted, not only `setActiveTool`: 76 calls in 15 files. The types
+      found two mismatches, fixed without behaviour change:
+      `setBrushSize` got `number | string` (ranges always pass a number, so
+      `Number(value)`); `setBuildingParams` was sent without `endLoop`,
+      which the worker never reads (now optional).
+- [x] Menu: replace the raw `MessageHandler` in `assetMenu`, `assetDialog`,
       `buildingMenu`, `building/states` with the typed `ScreenMessageHandler`.
-- [ ] Web app: import engine types only from `@iso-game/protocol/` (no more
+- [x] Web app: import engine types only from `@iso-game/protocol/` (no more
       `../../../../../../iso-engine/` paths, no model classes).
-- [ ] Add checks: `grep -r "@iso-web" iso-engine/` is empty;
+      **Different:** the page still runs three engine things on the main
+      thread. `protocol/client.ts` re-exports them so the border stays one
+      folder: the bus (`MessageHandler`, `buildHandlerIndexes`), the action
+      catalog `ACTION_REGISTRY` (its `meta` builds the craft form), and
+      `loadLocalPotions()` (the potion list reads the browser db before the
+      worker has synced; was a dynamic import of `mapWebDatabase.ts`).
+      Result: the page bundle went from 506 KB to 244 KB (it no longer pulls
+      the game handlers), the worker bundle from 437 KB to 357 KB (it no
+      longer pulls the screen handlers and menu code).
+- [x] Add checks: `grep -r "@iso-web" iso-engine/` is empty;
       `grep -rE "iso-engine/|@iso-game/" apps/game-iso/web/js/ | grep -v protocol/ | grep -v gameWorker.ts`
       lists only the bus (`handlers/handlers.ts`) if anything.
+      **Different:** a test, `iso-engine/tests/protocol_border_test.ts`
+      (run by `deno test -A iso-engine/tests`), reads the import specifiers
+      (relative paths resolved), so comments do not count. Both lists are
+      empty: the bus is reached through `protocol/` too. Checked that it
+      fails on an added `@iso-game/word.ts` import.
 - [ ] Smoke test steps 1–4 and every menu section once.
+      Partly done: both entries bundle with the server's esbuild setup, and
+      `msgToWorker` builds the same messages as the old literals. Not done:
+      the browser steps.
+
+**Status (2026-12-16):** done in the working tree (on `staging`, after
+`a330e5f`), not committed, git not touched (`handlers/screen/` moved with
+`mv`: run `git add -A` to see renames). Checks: `deno check` = **0 errors**
+(baseline was 9, all fixed by `Potion` in `protocol/types.ts`). The full
+`deno check` (Phase 4 file list, moved paths swapped) = 14 errors, the 23 of
+Phase 4 minus those 9, no new ones (the 2 `keyboad.ts` DOM errors moved up
+some lines). `deno test` (checks block) = 34 passed. All tests of
+`libs/ apps/ iso-engine/` = 193 passed, 1 failed: the known `perso-move`
+config data failure.
 
 **Done when:** both greps pass and every menu action still reaches the worker.
 

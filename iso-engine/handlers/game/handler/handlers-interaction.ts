@@ -1,4 +1,4 @@
-import { TypeKeysActionUpdate } from "@iso-web/js/main/keyboad.ts";
+import type { TypeKeysActionUpdate } from "@iso-game/protocol/input.ts";
 import { toolRegistry } from "@iso-game/tools/toolRegistry.ts";
 
 import { City } from "@iso-game/map/generator/city/city.ts";
@@ -30,17 +30,12 @@ const gridClick: TGameHandlerAction<EventGridClick> = gameAction<
 
 // -------------------------------------
 export interface EventUpdateKeyboard extends TBaseMessage<"updateKeyboard"> {
-  keys: {
-    up?: number | undefined;
-    down?: number | undefined;
-    left?: number | undefined;
-    right?: number | undefined;
-  };
+  keys: TypeKeysActionUpdate;
 }
 const updateKeyboard: TGameHandlerAction<EventUpdateKeyboard> = gameAction<
   EventUpdateKeyboard
 >("updateKeyboard", (data: EventUpdateKeyboard, _ctx: TGameHandlerContext) => {
-  tickUpdateKeyboard(gobalGameState, data.keys as TypeKeysActionUpdate);
+  tickUpdateKeyboard(gobalGameState, data.keys);
 });
 
 // -------------------------------------
@@ -70,10 +65,7 @@ const mouseMove: TGameHandlerAction<EventMouseScreen> = gameAction<
     drawCtx.tilesMatrix.size / 2;
 
   const tile = FactoryMap.getInstance().getTileNoGen(x, y);
-  _ctx.handler.send({
-    action: "tileInfo",
-    tile: tile.toJsonInfo(),
-  });
+  _ctx.emit("tileInfo", { tile: tile.toJsonInfo() });
 });
 
 // -------------------------------------
@@ -109,10 +101,7 @@ const mouseClick: TGameHandlerAction<EventMouseClick> = gameAction<
     if (tile.itemsBox) {
       _ctx.toolState.itemsBoxStates.setSelectedItemsBox(tile.itemsBox);
       _ctx.toolState.itemsBoxStates.setSelectingTile(false);
-      _ctx.handler.send({
-        action: "itemsBoxPicked",
-        box: tile.itemsBox,
-      });
+      _ctx.emit("itemsBoxPicked", { box: tile.itemsBox });
     }
     return;
   }
@@ -121,8 +110,7 @@ const mouseClick: TGameHandlerAction<EventMouseClick> = gameAction<
   // and sends potionDBSynced).
   await toolRegistry.executeAt(x, y, _ctx);
 
-  _ctx.handler.send({
-    action: "toolExecuted",
+  _ctx.emit("toolExecuted", {
     toolId: toolRegistry.getActiveId(),
     success: true,
   });

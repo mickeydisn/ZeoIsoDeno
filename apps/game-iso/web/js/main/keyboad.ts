@@ -1,16 +1,7 @@
-import { ScreenMessageHandler } from "@iso-game/handlers/handlers.ts";
+import { KEY_BIND as keyBind, msgToWorker } from "@iso-game/protocol/index.ts";
+import type { ScreenMessageHandler } from "@iso-web/js/screen/index.ts";
 
 const keyCheck: Record<string, boolean> = {};
-const keyBind = {
-  up: ["ArrowUp", "z"],
-  down: ["ArrowDown", "s"],
-  left: ["ArrowLeft", "q"],
-  right: ["ArrowRight", "d"],
-};
-
-type TypeKeysAction = keyof typeof keyBind;
-
-export type TypeKeysActionUpdate = Partial<Record<TypeKeysAction, number>>;
 
 // Main thread (e.g., main.ts)
 export const initKeyBoard = (gameWorker: Worker) => {
@@ -34,7 +25,7 @@ export const initKeyBoard = (gameWorker: Worker) => {
 
     if (keys.down || keys.left || keys.right || keys.up) {
       // Send the updated player position to the worker (GameWorker)
-      gameWorker.postMessage({ action: "updateKeyboard", keys });
+      gameWorker.postMessage(msgToWorker.updateKeyboard({ keys }));
     }
   }
 

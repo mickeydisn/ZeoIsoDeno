@@ -10,7 +10,6 @@
  */
 
 import { MenuTab } from "../headMenu.ts";
-import { gobalGameState } from "../../../../../../iso-engine/handlers/game/states/gameState.ts";
 
 import { openCraftDialog } from "../dialogs/craftPotionDialog.ts";
 import {

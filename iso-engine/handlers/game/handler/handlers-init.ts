@@ -53,8 +53,7 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
     // deno-lint-ignore no-explicit-any
     images: g.images.map((i: any) => i.label),
   }));
-  _ctx.handler.send({
-    action: "assetGroups",
+  _ctx.emit("assetGroups", {
     groups: assetGroups,
   });
 

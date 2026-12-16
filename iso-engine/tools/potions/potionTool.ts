@@ -56,8 +56,7 @@ export const usePotionTool = defineTool<"use_potion", ToolConfigBrush>(
     TilesActions.getInstance().doActions(confs);
 
     await mapDB.savePotion(gobalGameState.playerState.username, potion);
-    _ctx.handler.send({
-      action: "potionDBSynced",
+    _ctx.emit("potionDBSynced", {
       potions: [...gobalGameState.playerState.inventory],
     });
 

@@ -8,7 +8,7 @@ import { mapServerPersistence } from "@iso-game/map/persistence/map/mapServerPer
 import { syncChunksAtStart } from "@iso-game/map/persistence/map/syncChunks.ts";
 import { potionServerPersistence } from "@iso-game/map/persistence/user/potionServerPersistence.ts";
 import { Chunk } from "@iso-game/map/object/chunk.ts";
-import type { Potion } from "../../../handlers/game/states/gameState.ts";
+import type { Potion } from "@iso-game/protocol/types.ts";
 
 export class MapSyncManager {
   private static instance: MapSyncManager;

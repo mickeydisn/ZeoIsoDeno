@@ -8,7 +8,8 @@
  */
 
 import { DialogManager } from "../dialog.ts";
-import type { ItemsBox } from "../../../../../../iso-engine/map/object/itemsBox.ts";
+import type { ItemsBox } from "@iso-game/protocol/index.ts";
+import { msgToWorker } from "@iso-game/protocol/index.ts";
 
 // ============================================================================
 // MODULE STATE
@@ -115,17 +116,15 @@ export function openItemsBoxDialog(existing?: ItemsBox | null): void {
         content: { ...existing.content, text },
         updatedAt: Date.now(),
       };
-      gameWorker.postMessage({
-        action: "updateItemsBox",
+      gameWorker.postMessage(msgToWorker.updateItemsBox({
         box: updated,
-      });
+      }));
     } else {
       // Create new box
-      gameWorker.postMessage({
-        action: "createItemsBox",
+      gameWorker.postMessage(msgToWorker.createItemsBox({
         title,
         text,
-      });
+      }));
     }
 
     dialog.close();

@@ -1,9 +1,9 @@
-import {
+import type {
   ExtractAction,
   TBaseMessage,
   THandlerAction,
   THandlerContext,
-} from "@iso-game/etc/handlers/type.ts";
+} from "@iso-game/protocol/index.ts";
 
 // ────────────────────────────────────────────
 // CONTEXT
@@ -18,12 +18,12 @@ export type TScreenHandlerContext = THandlerContext & {
 // ────────────────────────────────────────────
 
 // ────────────────────────────────────────────
-// type of handler function for game messages in game worker context
+// type of handler function for messages from the game worker
 export type TScreenHandlerAction<TMsg extends TBaseMessage<string>> =
   THandlerAction<TMsg, TScreenHandlerContext>;
 
 // ────────────────────────────────────────────
-// helper to create game handler in the context of the game worker.
+// helper to create a screen handler (main thread).
 export function screenAction<TMsg extends TBaseMessage<string>>(
   action: ExtractAction<TMsg>,
   handler: TScreenHandlerAction<TMsg>,

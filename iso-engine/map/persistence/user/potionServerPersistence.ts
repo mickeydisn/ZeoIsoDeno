@@ -4,7 +4,7 @@
  * Flow: Client -> HTTP POST/GET/DELETE -> Server SQLite
  */
 
-import { Potion } from "../../../handlers/game/states/gameState.ts";
+import type { Potion } from "@iso-game/protocol/types.ts";
 
 export class PotionServerPersistence {
   private baseUrl: string;

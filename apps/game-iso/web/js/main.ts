@@ -12,7 +12,7 @@ import { viewMenuTab } from "@iso-web/js/menu/sections/viewMenu.ts";
 import {
   indexScreenHandler,
   ScreenMessageHandler,
-} from "@iso-game/handlers/handlers.ts";
+} from "@iso-web/js/screen/index.ts";
 
 // ============================================================================
 // CREATE WORKER

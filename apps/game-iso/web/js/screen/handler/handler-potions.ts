@@ -1,21 +1,12 @@
-import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
-import {
-  screenAction,
-  TScreenHandlerAction,
-} from "@iso-game/handlers/screen/contexts.ts";
-import { gobalGameState } from "../../game/states/gameState.ts";
-
-import type { Potion } from "../../game/states/gameState.ts";
+import type { ToScreenMsgOf } from "@iso-game/protocol/index.ts";
+import { screenAction, TScreenHandlerAction } from "../contexts.ts";
+import { screenState } from "../screenState.ts";
 
 // ----
 
 // -------------------------------------------------
 
-export interface EventPotionDBSynced extends TBaseMessage<"potionDBSynced"> {
-  action: "potionDBSynced";
-  potions: Potion[];
-  error?: string;
-}
+export type EventPotionDBSynced = ToScreenMsgOf<"potionDBSynced">;
 export const potionDBSynced: TScreenHandlerAction<EventPotionDBSynced> =
   screenAction<
     EventPotionDBSynced
@@ -23,7 +14,7 @@ export const potionDBSynced: TScreenHandlerAction<EventPotionDBSynced> =
     "potionDBSynced",
     async (data: EventPotionDBSynced) => {
       // Update local inventory to match DB (server truth)
-      gobalGameState.playerState.inventory = data.potions;
+      screenState.inventory = data.potions;
       // Refresh the potion select dropdown UI
       const { refreshPotionSelect } = await import(
         "@iso-web/js/menu/sections/potionMenu.ts"

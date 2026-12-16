@@ -6,6 +6,7 @@
  */
 
 import { DialogManager } from "../dialog.ts";
+import { msgToWorker } from "@iso-game/protocol/index.ts";
 
 // ============================================================================
 // MODULE STATE
@@ -87,10 +88,9 @@ export function openViewDialog(): void {
     checkbox.addEventListener("change", () => {
       const value = checkbox.checked;
       layer.set(value);
-      gameWorker.postMessage({
-        action: "setIsoConfigLayer",
+      gameWorker.postMessage(msgToWorker.setIsoConfigLayer({
         [layer.key]: value,
-      });
+      }));
     });
 
     row.appendChild(checkbox);

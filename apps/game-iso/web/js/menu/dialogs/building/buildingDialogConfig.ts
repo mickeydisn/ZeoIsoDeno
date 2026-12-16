@@ -7,10 +7,11 @@
  */
 
 import { DialogManager } from "@iso-web/js/menu/dialog.ts";
-import { WcConfTile } from "@iso-game/map/generator/wcBuilding2/wcAbstractBuildConf.ts";
+import type { WcConfTile } from "@iso-game/protocol/index.ts";
 import { fetchFullConfig } from "@iso-web/js/menu/dialogs/building/fetch.ts";
 import { syntaxHighlightJson } from "@iso-web/js/menu/dialogs/building/utils.ts";
 import { dialogStateBuilding } from "@iso-web/js/menu/dialogs/building/states.ts";
+import { msgToWorker } from "@iso-game/protocol/index.ts";
 
 const state = dialogStateBuilding;
 
@@ -54,10 +55,9 @@ export async function openJsonDialog(configId: string): Promise<void> {
     });
     /*
     item.addEventListener("click", () => {
-      gameWorker.postMessage({
-        action: "setActiveAsset",
+      gameWorker.postMessage(msgToWorker.setActiveAsset({
         assetId: imageName + "_NE",
-      });
+      }));
       onSelect();
     });
     */

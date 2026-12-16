@@ -9,15 +9,15 @@
  */
 
 import { DialogManager } from "../dialog.ts";
-import { gobalGameState } from "../../../../../../iso-engine/handlers/game/states/gameState.ts";
-
-import { ACTION_REGISTRY } from "@iso-game/map/action/actions/registry.ts";
-import type {
-  Potion,
-  PotionActionEntry,
-} from "../../../../../../iso-engine/handlers/game/states/gameState.ts";
+import {
+  ACTION_REGISTRY,
+  type Potion,
+  type PotionActionEntry,
+} from "@iso-game/protocol/index.ts";
+import { screenState } from "../../screen/screenState.ts";
 
 import { renderField, uuid } from "./dialogHelpers.ts";
+import { msgToWorker } from "@iso-game/protocol/index.ts";
 
 // ============================================================================
 // HELPERS
@@ -29,15 +29,14 @@ function listCraftableActions() {
 
 /** Send a save request to the worker (which persists to IndexedDB — the server truth) */
 function sendSavePotion(potion: Potion, gameWorker: Worker): void {
-  gameWorker.postMessage({ action: "savePotion", potion });
+  gameWorker.postMessage(msgToWorker.savePotion({ potion }));
 }
 
 /** Sync inventory to worker so potionTool.ts can look up potions by ID */
 function syncInventoryToWorker(gameWorker: Worker): void {
-  gameWorker.postMessage({
-    action: "syncInventory",
-    inventory: gobalGameState.playerState.inventory,
-  });
+  gameWorker.postMessage(msgToWorker.syncInventory({
+    inventory: screenState.inventory,
+  }));
 }
 
 // ============================================================================
@@ -394,13 +393,13 @@ export async function openCraftDialog(
     dialog.close();
 
     // Optimistically update local state (will be confirmed by potionDBSynced)
-    const idx = gobalGameState.playerState.inventory.findIndex((p) =>
+    const idx = screenState.inventory.findIndex((p) =>
       p.id === potion.id
     );
     if (idx !== -1) {
-      gobalGameState.playerState.inventory[idx] = potion;
+      screenState.inventory[idx] = potion;
     } else {
-      gobalGameState.playerState.inventory.push(potion);
+      screenState.inventory.push(potion);
     }
     syncInventoryToWorker(gameWorker);
   });
