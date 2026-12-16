@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "group": "Wall-Cube",
+  "mgroup": "banana3",
+  "src": "banana3/Wall-Cube.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"Wall-Cube_000"},
+    {"row":1,"label":"Wall-Cube_001"},
+    {"row":2,"label":"Wall-Cube_002"},
+    {"row":3,"label":"Wall-Cube_003"},
+    {"row":4,"label":"Wall-Cube_004"},
+    {"row":5,"label":"Wall-Cube_005"},
+    {"row":6,"label":"Wall-Cube_006"}
+  ]
+}

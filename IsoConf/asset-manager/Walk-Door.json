@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "group": "Walk-Door",
+  "mgroup": "banana3",
+  "src": "banana3/Walk-Door.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"row":0,"label":"Walk-Door_000"},
+    {"row":1,"label":"Walk-Door_001"},
+    {"row":2,"label":"Walk-Door_002"},
+    {"row":3,"label":"Walk-Door_003"},
+    {"row":4,"label":"Walk-Door_004"},
+    {"row":5,"label":"Walk-Door_005"}
+  ]
+}

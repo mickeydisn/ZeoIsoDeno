@@ -3,8 +3,8 @@
   "folder": "img",
   "input_path": "asset-gen/banana3",
   "output_path": "asset-opti/banana3",
-  "image_scale": 0.2,
-  "active_group": "Fences",
+  "image_scale": 0.35,
+  "active_group": "Fence-C",
   "show_tiles": true,
   "show_form": true,
   "sheets": {
@@ -138,788 +138,7 @@
   "groups": [
     {
       "name": "_NOT_USED_",
-      "rows": [
-        {
-          "file": "Wall-Fence.png",
-          "index": 0,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 1,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 2,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 3,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 4,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 5,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 6,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 7,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 8,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 9,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 10,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 11,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 12,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 13,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 14,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 15,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 16,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 17,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 18,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 19,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 20,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 21,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 22,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 23,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 24,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 25,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 26,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 27,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 28,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Wall-Fence.png",
-          "index": 29,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        }
-      ]
+      "rows": []
     },
     {
       "name": "_ERROR_",
@@ -1686,14 +905,6 @@
       ]
     },
     {
-      "name": "_Fixable",
-      "rows": []
-    },
-    {
-      "name": "Fences",
-      "rows": []
-    },
-    {
       "name": "Other",
       "rows": [
         {
@@ -1829,6 +1040,801 @@
         {
           "file": "Tunnel_04.png",
           "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fence-A",
+      "rows": [
+        {
+          "file": "Wall-Fence.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 15,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 16,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 17,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 18,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 19,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fence-B",
+      "rows": [
+        {
+          "file": "Wall-Fence.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 20,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 21,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 22,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 8,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 23,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 9,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 24,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fence-C",
+      "rows": [
+        {
+          "file": "Wall-Fence.png",
+          "index": 10,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 25,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 11,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 26,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 12,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 27,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 13,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 28,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 14,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 29,
           "cells": [
             {
               "offset_x": 0,
@@ -4165,8 +4171,8 @@
           ]
         },
         {
-          "file": "Roof-Sloop-01.png",
-          "index": 6,
+          "file": "Roof-Corner-02.png",
+          "index": 5,
           "cells": [
             {
               "offset_x": 0,
@@ -4192,7 +4198,7 @@
         },
         {
           "file": "Roof-Corner-02.png",
-          "index": 5,
+          "index": 0,
           "cells": [
             {
               "offset_x": 0,
@@ -4274,8 +4280,8 @@
           ]
         },
         {
-          "file": "Roof-Corner-02.png",
-          "index": 0,
+          "file": "Roof-Sloop-01.png",
+          "index": 6,
           "cells": [
             {
               "offset_x": 0,
