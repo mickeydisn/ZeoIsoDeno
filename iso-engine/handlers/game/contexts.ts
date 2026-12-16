@@ -10,6 +10,7 @@ import {
 import { World } from "@iso-game/word.ts";
 import { GameWorker } from "../../gameWorker.ts";
 import type { ToolService } from "@iso-game/tools/toolService.ts";
+import type { GameFeatures } from "@iso-game/features/index.ts";
 import type { TEmit } from "@iso-game/protocol/toScreen.ts";
 
 // ────────────────────────────────────────────
@@ -20,8 +21,8 @@ export type TGameHandlerContext = THandlerContext & {
   gameloop: GameWorker;
   world: World;
   tag: "game";
-  /** The one tool registry: active tool, click pipeline, state slices. */
-  tools: ToolService;
+  /** The one tool registry: active tool, click pipeline, feature states. */
+  tools: ToolService<GameFeatures>;
   /** Send an event to the web app, typed by `protocol/toScreen.ts`. */
   emit: TEmit;
 };

@@ -1,5 +1,5 @@
 import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
-import { brushTool, defineTool } from "@iso-game/tools/type.ts";
+import { brushTool, defineTool, type AnyTool } from "@iso-game/tools/type.ts";
 import { cmd } from "@iso-game/map/action/builder/cmd.ts";
 import { TilesActions } from "@iso-game/map/action/tilesActions.ts";
 
@@ -77,7 +77,8 @@ export const plateauTool = defineTool({
   },
 });
 
-export const terrainTools = [
+/** The feature's tools (typed: see `Feature` in tools/feature.ts). */
+export const terrainTools: readonly AnyTool[] = [
   raiseTerrainTool,
   lowerTerrainTool,
   flattenTool,

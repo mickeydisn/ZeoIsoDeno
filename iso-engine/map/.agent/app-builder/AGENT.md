@@ -143,11 +143,12 @@ After each `doAction`, `handleAutoSave()` marks the chunks of
 `listTilesUpdated` dirty in `mapSyncManager` and clears the list.
 
 Callers outside `action/` that change a tile directly must call
-`mapSyncManager.markChunkDirty(chunk)` themselves. Examples:
-`iso-engine/tools/tiles/assetTools.ts` (ItemsBox) and
-`iso-engine/handlers/game/handler-tools/toolHandlers-itemsBox.ts`.
+`mapSyncManager.markChunkDirty(chunk)` themselves. Example: the ItemsBox
+feature does it in one place,
+`iso-engine/features/itemsBox/itemsBox.tiles.ts`.
 
-The tools (`iso-engine/tools/`) call actions. Example: the Place Asset tool calls
+The tools (`iso-engine/features/<id>/<id>.tools.ts`) call actions. Example:
+the Place Asset tool (`features/asset/asset.tools.ts`) calls
 `cmd.itemForceKey`.
 
 `generator/action_deprecated/tileActions.ts` is the older action class.
@@ -246,7 +247,7 @@ Importing it in a test or on the server starts the timer.
 | Why isn't an edit saved / why did it come back? | `object/tile.ts` (checkDirty, toDeltaJson), then `persistence/db/mapSyncManager.ts` |
 | How is a tile's height / colour / flora made? | `object/tileRaw.ts` → `factory/factoryTileGenerator.ts`, `factory/factoryTileRawGenerator.ts` |
 | Add a brush or edit action | `action/actions/registry.ts` + a family module, `action/utils/withShape.ts` |
-| Tool that edits tiles | `iso-engine/tools/` (e.g. `tools/tiles/assetTools.ts`): `brushTool({...})` or `defineTool({...})` in `tools/type.ts`, listed in `tools/register.ts`, run by `ctx.tools` (`tools/toolService.ts`) |
+| Tool that edits tiles | `iso-engine/features/<id>/<id>.tools.ts` (e.g. `features/asset/asset.tools.ts`): `brushTool({...})` or `defineTool({...})` (`tools/type.ts`), added to the feature's tool list in the same file; a new feature is a folder + one line in `features/index.ts`. Run by `ctx.tools` (`tools/toolService.ts`) |
 | Worker start, persistence wiring | `iso-engine/handlers/game/handler/handlers-init.ts` |
 | Server db schema | `libs/server/world/serverDatabase.ts` (`initSchema`) |
 | Map generator port / golden test | `libs/engine/generator/map/` |

@@ -4,9 +4,12 @@ import {
   TGameHandlerAction,
   TGameHandlerContext,
 } from "@iso-game/handlers/game/contexts.ts";
-import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
 import { ItemsBox, createItemsBox } from "@iso-game/map/object/itemsBox.ts";
-import { mapSyncManager } from "@iso-game/map/persistence/db/mapSyncManager.ts";
+import {
+  itemsBoxAt,
+  replaceItemsBox,
+  setItemsBoxAt,
+} from "@iso-game/features/itemsBox/itemsBox.tiles.ts";
 
 // -------------------------------------
 // createItemsBox — creates a new ItemsBox and stores it in tool state
@@ -21,7 +24,7 @@ export const createItemsBoxHandler: TGameHandlerAction<EventCreateItemsBox> =
     "createItemsBox",
     (data: EventCreateItemsBox, _ctx: TGameHandlerContext) => {
       const box = createItemsBox(data.title, data.text);
-      _ctx.tools.itemsBoxStates.setSelectedItemsBox(box);
+      _ctx.tools.state("itemsBox").setSelectedItemsBox(box);
       _ctx.emit("itemsBoxCreated", {
         box,
       });
@@ -39,7 +42,7 @@ export const selectItemsBox: TGameHandlerAction<EventSelectItemsBox> =
   gameAction<EventSelectItemsBox>(
     "selectItemsBox",
     (data: EventSelectItemsBox, _ctx: TGameHandlerContext) => {
-      _ctx.tools.itemsBoxStates.setSelectedItemsBox(data.box);
+      _ctx.tools.state("itemsBox").setSelectedItemsBox(data.box);
     },
   );
 
@@ -54,15 +57,9 @@ export interface EventPlaceItemsBox extends TBaseMessage<"placeItemsBox"> {
 export const placeItemsBox: TGameHandlerAction<EventPlaceItemsBox> = gameAction<
   EventPlaceItemsBox
 >("placeItemsBox", (data: EventPlaceItemsBox, _ctx: TGameHandlerContext) => {
-  const box = _ctx.tools.itemsBoxStates.getSelectedItemsBox();
+  const box = _ctx.tools.state("itemsBox").getSelectedItemsBox();
   if (!box) return;
-
-  const tile = FactoryMap.getInstance().getTile(data.x, data.y);
-  tile.itemsBox = box;
-  const chunk = tile.getChuck;
-  if (chunk) {
-    mapSyncManager.markChunkDirty(chunk);
-  }
+  setItemsBoxAt(data.x, data.y, box);
 });
 
 // -------------------------------------
@@ -78,8 +75,7 @@ export const getItemsBoxAtTile: TGameHandlerAction<EventGetItemsBoxAtTile> =
   gameAction<EventGetItemsBoxAtTile>(
     "getItemsBoxAtTile",
     (data: EventGetItemsBoxAtTile, _ctx: TGameHandlerContext) => {
-      const tile = FactoryMap.getInstance().getTile(data.x, data.y);
-      return { box: tile.itemsBox ?? null };
+      return { box: itemsBoxAt(data.x, data.y) ?? null };
     },
   );
 
@@ -93,30 +89,9 @@ export interface EventUpdateItemsBox extends TBaseMessage<"updateItemsBox"> {
 export const updateItemsBox: TGameHandlerAction<EventUpdateItemsBox> = gameAction<
   EventUpdateItemsBox
 >("updateItemsBox", (data: EventUpdateItemsBox, _ctx: TGameHandlerContext) => {
-  _ctx.tools.itemsBoxStates.setSelectedItemsBox(data.box);
+  _ctx.tools.state("itemsBox").setSelectedItemsBox(data.box);
 
-  // Update all tiles that reference this ItemsBox ID
-  const fm = FactoryMap.getInstance();
-  const dirtyChunks = new Set<any>();
-
-  for (const [cx, row] of fm.chunkIndex) {
-    for (const [cy, chunk] of row) {
-      for (let i = 0; i < chunk.size; i++) {
-        for (let j = 0; j < chunk.size; j++) {
-          const tile = chunk.matrix[i][j];
-          if (tile.itemsBox && tile.itemsBox.id === data.box.id) {
-            tile.itemsBox = data.box;
-            dirtyChunks.add(chunk);
-          }
-        }
-      }
-    }
-  }
-
-  // Mark affected chunks dirty for persistence
-  dirtyChunks.forEach((chunk) => {
-    mapSyncManager.markChunkDirty(chunk);
-  });
+  replaceItemsBox(data.box);
 
   _ctx.emit("itemsBoxUpdated", {
     box: data.box,
@@ -137,12 +112,7 @@ export const removeItemsBoxFromTile: TGameHandlerAction<
 > = gameAction<EventRemoveItemsBoxFromTile>(
   "removeItemsBoxFromTile",
   (data: EventRemoveItemsBoxFromTile, _ctx: TGameHandlerContext) => {
-    const tile = FactoryMap.getInstance().getTile(data.x, data.y);
-    tile.itemsBox = undefined;
-    const chunk = tile.getChuck;
-    if (chunk) {
-      mapSyncManager.markChunkDirty(chunk);
-    }
+    setItemsBoxAt(data.x, data.y, undefined);
   },
 );
 
@@ -157,7 +127,7 @@ export const setSelectingTile: TGameHandlerAction<EventSetSelectingTile> =
   gameAction<EventSetSelectingTile>(
     "setSelectingTile",
     (data: EventSetSelectingTile, _ctx: TGameHandlerContext) => {
-      _ctx.tools.itemsBoxStates.setSelectingTile(data.value);
+      _ctx.tools.state("itemsBox").setSelectingTile(data.value);
     },
   );
 
@@ -174,11 +144,11 @@ export const itemsBoxOverlayClick: TGameHandlerAction<EventItemsBoxOverlayClick>
   gameAction<EventItemsBoxOverlayClick>(
     "itemsBoxOverlayClick",
     (data: EventItemsBoxOverlayClick, _ctx: TGameHandlerContext) => {
-      const tile = FactoryMap.getInstance().getTile(data.x, data.y);
-      if (tile.itemsBox) {
-        _ctx.tools.itemsBoxStates.setSelectedItemsBox(tile.itemsBox);
+      const box = itemsBoxAt(data.x, data.y);
+      if (box) {
+        _ctx.tools.state("itemsBox").setSelectedItemsBox(box);
         _ctx.emit("itemsBoxOverlayOpen", {
-          box: tile.itemsBox,
+          box,
         });
       }
     },
@@ -200,14 +170,23 @@ export const clearItemsBoxAtTile: TGameHandlerAction<EventClearItemsBoxAtTile> =
       // Use provided coords, or fall back to the last clicked tile
       const x = data.x ?? _ctx.tools.tileSelectStates.current.x;
       const y = data.y ?? _ctx.tools.tileSelectStates.current.y;
-      const tile = FactoryMap.getInstance().getTile(x, y);
-      if (tile.itemsBox) {
-        tile.itemsBox = undefined;
-        const chunk = tile.getChuck;
-        if (chunk) {
-          mapSyncManager.markChunkDirty(chunk);
-        }
+      if (itemsBoxAt(x, y)) {
+        setItemsBoxAt(x, y, undefined);
         _ctx.emit("itemsBoxCleared", {});
       }
     },
   );
+
+// -------------------------------------
+
+export const itemsBoxHandlers = [
+  createItemsBoxHandler,
+  selectItemsBox,
+  placeItemsBox,
+  getItemsBoxAtTile,
+  updateItemsBox,
+  removeItemsBoxFromTile,
+  setSelectingTile,
+  itemsBoxOverlayClick,
+  clearItemsBoxAtTile,
+] as const;

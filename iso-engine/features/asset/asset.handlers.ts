@@ -10,7 +10,7 @@ async function _getBlobUrlFromAsset(
   _ctx: TGameHandlerContext,
   assetId: string,
 ): Promise<string | null> {
-  _ctx.tools.assetStates.setActiveAssetId(assetId);
+  _ctx.tools.state("asset").setActiveAssetId(assetId);
   const assetLoader = _ctx.gameloop.assetLoader;
   if (assetLoader && assetId) {
     try {
@@ -65,3 +65,8 @@ export const getAsset: TGameHandlerAction<EventGetAsset> = gameAction<
 );
 
 // -------------------------------------
+
+export const assetHandlers = [
+  setActiveAsset,
+  getAsset,
+] as const;

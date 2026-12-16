@@ -9,7 +9,7 @@ import { WcBuildFactoryGenarator } from "./wcBuildFactory.ts";
 import { WcBuildConf_RLabA } from "./conf/buildConf_RLabA.ts";
 import { WcBuildConf_GraveA } from "./conf/buildConf_GraveA.ts";
 import { WcBuildConf_LabPipeA } from "./conf/buildConf_LabPipeA.ts";
-import { getBuildingConfigEntry } from "@iso-game/tools/building/buildingConfigRegistry.ts";
+import { getBuildingConfigEntry } from "@iso-game/map/generator/wcBuilding2/buildingConfigRegistry.ts";
 
 /* -----------------*/
 

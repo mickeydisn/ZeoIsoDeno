@@ -236,7 +236,7 @@ export const CITY_SECTIONS: readonly CitySection[] = [
     hint: "Placed after the roads, next to nodes with 1 to 3 links; a small path joins each one.",
     fields: [
       f("count", "Count", "int", "Buildings placed after the roads.", { min: 0, max: 500 }),
-      f("buildList", "Types", "list", "Used in turn. Registry ids of iso-engine/tools/building/buildingConfigRegistry.ts."),
+      f("buildList", "Types", "list", "Used in turn. Registry ids of iso-engine/map/generator/wcBuilding2/buildingConfigRegistry.ts."),
       LENGTH,
       MIN_DIST,
       CROSS_DIST,

@@ -1,0 +1,51 @@
+// The one place that puts an ItemsBox on a tile or takes it away.
+// These changes do not go through an action, so nothing adds the tile to
+// `listTilesUpdated`: each function marks the chunk dirty itself, or the
+// change is not saved (Review §3.2 rule 3).
+import type { ItemsBox } from "@iso-game/protocol/types.ts";
+import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
+import type { Chunk } from "@iso-game/map/object/chunk.ts";
+import { mapSyncManager } from "@iso-game/map/persistence/db/mapSyncManager.ts";
+
+/** The ItemsBox on a tile, if any. */
+export function itemsBoxAt(x: number, y: number): ItemsBox | undefined {
+  return FactoryMap.getInstance().getTile(x, y).itemsBox;
+}
+
+/** Put `box` on a tile (`undefined` takes it away) and save the chunk. */
+export function setItemsBoxAt(
+  x: number,
+  y: number,
+  box: ItemsBox | undefined,
+): void {
+  const tile = FactoryMap.getInstance().getTile(x, y);
+  tile.itemsBox = box;
+  const chunk = tile.getChuck;
+  if (chunk) {
+    mapSyncManager.markChunkDirty(chunk);
+  }
+}
+
+/** Replace every loaded copy of `box` (same id) and save their chunks. */
+export function replaceItemsBox(box: ItemsBox): void {
+  const fm = FactoryMap.getInstance();
+  const dirtyChunks = new Set<Chunk>();
+
+  for (const [_cx, row] of fm.chunkIndex) {
+    for (const [_cy, chunk] of row) {
+      for (let i = 0; i < chunk.size; i++) {
+        for (let j = 0; j < chunk.size; j++) {
+          const tile = chunk.matrix[i][j];
+          if (tile.itemsBox && tile.itemsBox.id === box.id) {
+            tile.itemsBox = box;
+            dirtyChunks.add(chunk);
+          }
+        }
+      }
+    }
+  }
+
+  dirtyChunks.forEach((chunk) => {
+    mapSyncManager.markChunkDirty(chunk);
+  });
+}

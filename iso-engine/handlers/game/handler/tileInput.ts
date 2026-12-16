@@ -9,7 +9,6 @@ import {
   gobalGameState,
   type GameState,
 } from "@iso-game/handlers/game/states/gameState.ts";
-import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
 
 /**
  * The world tile under the mouse, from the last position stored by
@@ -28,24 +27,15 @@ export function screenToWorldTile(
 }
 
 /**
- * The one click pipeline: tile → `tools.click(tile)` → `toolExecuted`.
- * While the menu waits for an ItemsBox picked on the map, the click picks it
- * instead of running the tool.
+ * The one click pipeline: tile → features' `beforeClick` → `tools.click(tile)`
+ * → `toolExecuted`. A feature can use the click first (ItemsBox: pick a box
+ * on the map); then the tool does not run.
  */
 export async function clickTile(
   tile: { x: number; y: number },
   ctx: TGameHandlerContext,
 ): Promise<ToolResult | null> {
-  const itemsBoxStates = ctx.tools.itemsBoxStates;
-  if (itemsBoxStates.isSelectingFromMap()) {
-    const picked = FactoryMap.getInstance().getTile(tile.x, tile.y);
-    if (picked.itemsBox) {
-      itemsBoxStates.setSelectedItemsBox(picked.itemsBox);
-      itemsBoxStates.setSelectingTile(false);
-      ctx.emit("itemsBoxPicked", { box: picked.itemsBox });
-    }
-    return null;
-  }
+  if (ctx.tools.interceptClick(tile, ctx)) return null;
 
   // The tool saves its own changes (e.g. the potion tool saves the potion
   // and sends potionDBSynced).

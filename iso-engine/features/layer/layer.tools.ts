@@ -1,4 +1,4 @@
-import { brushTool } from "@iso-game/tools/type.ts";
+import { brushTool, type AnyTool } from "@iso-game/tools/type.ts";
 import { cmd } from "@iso-game/map/action/builder/cmd.ts";
 
 export const BlockLayerTool = brushTool({
@@ -33,7 +33,8 @@ export const UnFriseLayerTool = brushTool({
   action: (p) => cmd.setFriseSquare({ ...p, isFrise: false }),
 });
 
-export const layerTools = [
+/** The feature's tools (typed: see `Feature` in tools/feature.ts). */
+export const layerTools: readonly AnyTool[] = [
   BlockLayerTool,
   UnBlockLayerTool,
   FriseLayerTool,

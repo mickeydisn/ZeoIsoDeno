@@ -504,25 +504,126 @@ registered with one line; the three hand-written lists go away (§4.1, §5,
 **Overlaps:** Phases 5 and 6 (see their notes). This phase works with the
 tool shape that exists when you start it.
 
-- [ ] Write `defineFeature({ id, tools, handlers, state })` and a typed
+- [x] Write `defineFeature({ id, tools, handlers, state })` and a typed
       `mergeFeatures()` that keeps the literal handler types (so
       `msgToWorker.*` stays typed). Check with `deno check` before moving
       any file.
-- [ ] Create `features/index.ts` with `FEATURES = [...] as const`; derive
+      In `tools/feature.ts`. `mergeFeatures()` returns the handlers typed as
+      the union of the features' handlers, and throws on a duplicate feature
+      id or handler action. Checked with a type test (scratch file, not kept):
+      the 34 `ToWorkerName`s are the same before and after, payloads stay
+      typed, an unknown action is an error.
+      **Different:** a feature can also have `beforeClick(tile, ctx)`,
+      which runs before the active tool and can take the click. The ItemsBox
+      "pick on the map" mode uses it, so `clickTile` no longer knows about
+      ItemsBox.
+      **Different:** a feature's tool list is typed `readonly AnyTool[]`
+      (and `beforeClick` has typed parameters). Inferred, it makes
+      `FEATURES` refer to itself: a tool's type needs `ctx`, and
+      `ctx.tools.state(id)` gets its type from `FEATURES`.
+- [x] Create `features/index.ts` with `FEATURES = [...] as const`; derive
       the tool list and the game handler list from it.
-- [ ] One commit per feature, moving its files into `features/<id>/`:
+      `FEATURE_HANDLERS = mergeFeatures(FEATURES).handlers`; the
+      `ToolService` is built from `FEATURES` (`new ToolService(FEATURES)` in
+      `gameWorker.ts`) and indexes the tools in list order (same order as
+      the old `register.ts`, checked by a test).
+      **Different:** feature state is reached as `ctx.tools.state(id)`,
+      typed from `FEATURES` (`state("color")` is a `ColorState`, and
+      `state("terrain")` is a type error). The slices `tileStates`,
+      `assetStates`, `potionStates`, `itemsBoxStates` and `buildingStates`
+      are gone. The tool service still has two core slices: `tileSelectStates`
+      and `brushStates` (the old `tileStates` without the colour).
+- [x] One commit per feature, moving its files into `features/<id>/`:
       `terrain`, `layer`, `color`, `asset`, `itemsBox`, `potion`, `building`,
       `view`, `query`. Name files `<id>.tools.ts`, `<id>.handlers.ts`,
       `<id>.state.ts` (§6.8).
-- [ ] Potion: one `potion.types.ts` (remove the second `PotionActionEntry`
+      Each folder has an `index.ts` with its `defineFeature`. The tool list
+      sits at the bottom of `<id>.tools.ts`, so adding a tool means editing
+      that one file. Moves:
+      - `tools/tiles/{terrain,layer,color,asset}Tools.ts` →
+        `features/<id>/<id>.tools.ts`
+      - `place_itemsbox` → `features/itemsBox/itemsBox.tools.ts`
+      - `tools/building/structureTools.ts` →
+        `features/building/building.tools.ts`
+      - `tools/potions/potionTool.ts` → `features/potion/potion.tools.ts`
+      - `toolHandlers-{asset,itemsBox,potion}.ts` →
+        `features/<id>/<id>.handlers.ts`
+      - `handlers-query-building.ts` and `setBuildingConfig` /
+        `setBuildingParams` → `building.handlers.ts`
+      - `setColor` → `color.handlers.ts`
+      - `handlers-view.ts` → `features/view/view.handlers.ts`
+      - `handlers-query.ts` → `features/query/query.handlers.ts`
+
+      State classes: `color.state.ts`, `asset.state.ts`,
+      `itemsBox.state.ts`, `potion.state.ts`, `building.state.ts`.
+      **Different:** `tools/building/buildingConfigRegistry.ts` went to
+      `map/generator/wcBuilding2/buildingConfigRegistry.ts`, not into the
+      feature. `wcBuildAction.ts` (model) imports it, so the model no longer
+      imports `tools/`. Its path is updated in `apps/generator-city/`
+      (`configFiles.ts`, `tests/city_test.ts`) and in a field help text of
+      `libs/engine/generator/city/conf.ts`.
+      **Different:** `handlers-attr.ts` became the core
+      `handlers/game/handler/handlers-tools.ts`: `toolClick`,
+      `setActiveTool`, `setBrushSize`. `setActiveTool` still stores the
+      optional `potionId` in `state("potion")`, because the message is
+      shared by every tool. Its unused copy of `_getBlobUrlFromAsset` was
+      dropped.
+      **Different:** git was not touched: files were moved with `mv`, no
+      commits.
+- [x] Potion: one `potion.types.ts` (remove the second `PotionActionEntry`
       in `gameState.ts`), `potion.store.ts` for the database calls, drop the
       unused `activePotionId` in `PlayerState` if nothing reads it.
-- [ ] ItemsBox: tools that change tiles outside an action call
+      `Potion` and `PotionActionEntry` now live in
+      `features/potion/potion.types.ts`. `protocol/types.ts` re-exports them
+      (type-only), so the page still imports only `protocol/`. The second
+      copy had already gone in Phase 5.
+      `potion.store.ts` holds `storePotion` / `removeStoredPotion`
+      (mapDB).
+      `PlayerState` loses `activePotionId` (nothing read it), `inventory`
+      and the `Potion` re-export.
+      **Different:** the inventory moved too, into `PotionState`
+      (`state("potion").inventory`), because only the potion feature reads
+      it.
+      Seen, not changed: `mapSyncManager.markPotionDirty` /
+      `markPotionDeleted` are never called, so the worker saves potions only
+      in IndexedDB.
+- [x] ItemsBox: tools that change tiles outside an action call
       `markChunkDirty` in one place (§3.2 rule 3).
-- [ ] Delete `tools/register.ts`, `handlers/game/handler-tools/toolHandlers.ts`
+      `features/itemsBox/itemsBox.tiles.ts`: `itemsBoxAt`, `setItemsBoxAt`
+      (sets or clears, marks the chunk dirty) and `replaceItemsBox` (every
+      loaded copy, marks their chunks dirty). The tool and the 4 handlers
+      that wrote `tile.itemsBox` call these.
+- [x] Delete `tools/register.ts`, `handlers/game/handler-tools/toolHandlers.ts`
       and the hand-written list in `handlers/game/index.ts` (keep the core
       handlers: init, render, view, input).
+      Also deleted: `toolHandlers-action.ts` (moved into `handlers-tools.ts`)
+      and the empty folders `handler-tools/`, `handler-query/`,
+      `tools/{tiles,potions,building}/`.
+      `handlers/game/index.ts` is now
+      `gameHandlers = [...coreHandlers, ...FEATURE_HANDLERS]`, with
+      `coreHandlers` = init, render, interaction (input), tools.
+      **Different:** "view" is a feature (`setIsoConfigLayer` was its only
+      handler), so the core keeps init, render, input and tools. This also
+      fixes `setIsoConfigLayer` being listed twice before.
 - [ ] Smoke test steps 1–4.
+      (Not done: needs a browser.)
+
+**Status (2026-12-16):** done in the working tree (on `staging`, after
+`cb0f841`), not committed, git not touched. Checks:
+- `deno check` on the 3 entry points: 0 errors.
+- Full `deno check` (501 files: the Phase 6 list with moved files swapped
+  and new files added): the same 14 errors, at the same places, as Phase 6.
+- `deno test` (checks block): 46 passed. `iso-engine/tests/tools_test.ts`
+  has 12 tests (4 new: same tool list as before, unique handler actions,
+  `mergeFeatures` duplicates, `state(id)`, `beforeClick`).
+- All tests of `libs/ apps/ iso-engine/`: 205 passed, 1 failed (the known
+  `perso-move` failure).
+- `deno lint` on the changed folders: only 3 old findings, in
+  `gameState.ts` and `tickUpdateKeyboard.ts`, which this phase did not
+  change.
+- Bundles: `main.ts` 244,272 bytes (unchanged); worker 352 → 355 KB.
+- `map/.agent/app-builder/AGENT.md`: the ItemsBox `markChunkDirty` note
+  and the "Tool that edits tiles" row point to `features/`.
 
 **Done when:** adding a tool to an existing feature means editing one file,
 and adding a feature means one folder + one line in `features/index.ts`.

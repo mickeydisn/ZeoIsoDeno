@@ -1,4 +1,4 @@
-import { defineTool } from "@iso-game/tools/type.ts";
+import { defineTool, type AnyTool } from "@iso-game/tools/type.ts";
 import { WcBuildActions } from "@iso-game/map/generator/wcBuilding2/wcBuildAction.ts";
 
 /**
@@ -12,8 +12,8 @@ export const placeBuildingTool = defineTool({
   icon: "🏠",
   category: "structure",
   execute({ x, y }, ctx) {
-    const configId = ctx.tools.buildingStates.getBuildingConfigId();
-    const params = ctx.tools.buildingStates.getBuildingParams();
+    const configId = ctx.tools.state("building").getBuildingConfigId();
+    const params = ctx.tools.state("building").getBuildingParams();
 
     console.log(
       `Place Building: config=${configId}, growLoop=${params.growLoop}, pos=(${x}, ${y})`,
@@ -31,6 +31,7 @@ export const placeBuildingTool = defineTool({
   },
 });
 
-export const structureTools = [
+/** The feature's tools (typed: see `Feature` in tools/feature.ts). */
+export const buildingTools: readonly AnyTool[] = [
   placeBuildingTool,
 ];

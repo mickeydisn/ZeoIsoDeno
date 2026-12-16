@@ -1,5 +1,5 @@
 import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
-import { gobalGameState } from "../states/gameState.ts";
+import { gobalGameState } from "@iso-game/handlers/game/states/gameState.ts";
 
 import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
 import {
@@ -25,6 +25,6 @@ const query_infoCell: TGameHandlerAction<EventQueryInfoCell> = gameAction<
 
 // -------------------------------------
 
-export const listHandlersQueryCell = [
+export const queryHandlers = [
   query_infoCell,
 ] as const;

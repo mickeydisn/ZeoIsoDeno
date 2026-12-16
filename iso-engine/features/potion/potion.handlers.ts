@@ -1,14 +1,16 @@
 import { gobalGameState } from "@iso-game/handlers/game/states/gameState.ts";
 
 import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
-import type { Potion } from "@iso-game/protocol/types.ts";
-
-import { mapDB } from "@iso-game/map/persistence/db/mapWebDatabase.ts";
+import type { Potion } from "@iso-game/features/potion/potion.types.ts";
+import {
+  removeStoredPotion,
+  storePotion,
+} from "@iso-game/features/potion/potion.store.ts";
 import {
   gameAction,
   TGameHandlerAction,
   TGameHandlerContext,
-} from "../contexts.ts";
+} from "@iso-game/handlers/game/contexts.ts";
 
 // -------------------------------------
 export interface EventSyncInventory extends TBaseMessage<"syncInventory"> {
@@ -18,8 +20,8 @@ export const syncInventory: TGameHandlerAction<EventSyncInventory> = gameAction<
   EventSyncInventory
 >("syncInventory", (data: EventSyncInventory, _ctx: TGameHandlerContext) => {
   // Sync the inventory from main thread into the worker's game state
-  // so potionTool.ts can look up potions by ID.
-  gobalGameState.playerState.inventory = data.inventory;
+  // so the use_potion tool can look up potions by ID.
+  _ctx.tools.state("potion").inventory = data.inventory;
   console.log(
     `[syncInventory] Synced ${data.inventory.length} potions to worker state`,
   );
@@ -37,26 +39,27 @@ export const savePotion: TGameHandlerAction<EventSavePotion> = gameAction<
     data.potion.id,
     data.potion.name,
   );
+  const state = _ctx.tools.state("potion");
   try {
-    await mapDB.savePotion(gobalGameState.playerState.username, data.potion);
+    await storePotion(gobalGameState.playerState.username, data.potion);
     // Sync to local player state in worker
-    const idx = gobalGameState.playerState.inventory.findIndex(
+    const idx = state.inventory.findIndex(
       (p) => p.id === data.potion.id,
     );
     if (idx !== -1) {
-      gobalGameState.playerState.inventory[idx] = data.potion;
+      state.inventory[idx] = data.potion;
     } else {
-      gobalGameState.playerState.inventory.push(data.potion);
+      state.inventory.push(data.potion);
     }
     // Notify client that DB save is complete
     _ctx.emit("potionDBSynced", {
-      potions: [...gobalGameState.playerState.inventory],
+      potions: [...state.inventory],
     });
   } catch (err) {
     console.error("[savePotion] Error:", err);
     _ctx.emit("potionDBSynced", {
       error: String(err),
-      potions: [...gobalGameState.playerState.inventory],
+      potions: [...state.inventory],
     });
   }
 });
@@ -71,25 +74,32 @@ export const deletePotion: TGameHandlerAction<EventDeletePotion> = gameAction<
   "deletePotion",
   async (data: EventDeletePotion, _ctx: TGameHandlerContext) => {
     console.log("[deletePotion] Deleting potion:", data.potionId);
+    const state = _ctx.tools.state("potion");
     try {
-      await mapDB.deletePotion(data.potionId);
-      const idx = gobalGameState.playerState.inventory.findIndex(
+      await removeStoredPotion(data.potionId);
+      const idx = state.inventory.findIndex(
         (p) => p.id === data.potionId,
       );
       if (idx !== -1) {
-        gobalGameState.playerState.inventory.splice(idx, 1);
+        state.inventory.splice(idx, 1);
       }
       _ctx.emit("potionDBSynced", {
-        potions: [...gobalGameState.playerState.inventory],
+        potions: [...state.inventory],
       });
     } catch (err) {
       console.error("[deletePotion] Error:", err);
       _ctx.emit("potionDBSynced", {
         error: String(err),
-        potions: [...gobalGameState.playerState.inventory],
+        potions: [...state.inventory],
       });
     }
   },
 );
 
 // -------------------------------------
+
+export const potionHandlers = [
+  syncInventory,
+  savePotion,
+  deletePotion,
+] as const;

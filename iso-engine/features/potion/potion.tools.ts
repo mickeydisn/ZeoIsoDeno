@@ -1,15 +1,14 @@
-import { defineTool } from "@iso-game/tools/type.ts";
-import { gobalGameState } from "../../handlers/game/states/gameState.ts";
-
+import { defineTool, type AnyTool } from "@iso-game/tools/type.ts";
+import { gobalGameState } from "@iso-game/handlers/game/states/gameState.ts";
 import { TilesActions } from "@iso-game/map/action/tilesActions.ts";
-import { mapDB } from "@iso-game/map/persistence/db/mapWebDatabase.ts";
+import { storePotion } from "@iso-game/features/potion/potion.store.ts";
 
 /**
  * Use Potion Tool
  * Runs the active potion's action chain at the clicked tile, saves the potion
  * and sends `potionDBSynced`.
- * The active potion is set by `setActiveTool` (`ctx.tools.potionStates`); the
- * inventory is synced from the main thread.
+ * The active potion is set by `setActiveTool`; the inventory is synced from
+ * the main thread (`ctx.tools.state("potion")`).
  */
 export const usePotionTool = defineTool({
   key: "use_potion",
@@ -17,16 +16,16 @@ export const usePotionTool = defineTool({
   icon: "🧪",
   category: "structure",
   async execute({ x, y }, ctx) {
-    const potionStates = ctx.tools.potionStates;
-    const potionId = potionStates.getActivePotionId();
+    const potionState = ctx.tools.state("potion");
+    const potionId = potionState.getActivePotionId();
     if (!potionId) {
       return { ok: false, reason: "No active potion set" };
     }
 
-    const inventory = gobalGameState.playerState.inventory;
+    const inventory = potionState.inventory;
     const idx = inventory.findIndex((p) => p.id === potionId);
     if (idx === -1) {
-      potionStates.setActivePotionId(null);
+      potionState.setActivePotionId(null);
       console.warn(
         `Potion with id ${potionId} not found in inventory. Clearing active potion.`,
         inventory,
@@ -37,7 +36,7 @@ export const usePotionTool = defineTool({
     const potion = inventory[idx];
     if (potion.remainingUses <= 0) {
       inventory.splice(idx, 1);
-      potionStates.setActivePotionId(null);
+      potionState.setActivePotionId(null);
       return { ok: false, reason: "Potion has no remaining uses" };
     }
 
@@ -53,14 +52,15 @@ export const usePotionTool = defineTool({
 
     // Keep the potion in the inventory even at 0 uses: the UI hides
     // 0-use potions from the select.
-    await mapDB.savePotion(gobalGameState.playerState.username, potion);
+    await storePotion(gobalGameState.playerState.username, potion);
     ctx.emit("potionDBSynced", {
-      potions: [...gobalGameState.playerState.inventory],
+      potions: [...potionState.inventory],
     });
     return { ok: true };
   },
 });
 
-export const potionTools = [
+/** The feature's tools (typed: see `Feature` in tools/feature.ts). */
+export const potionTools: readonly AnyTool[] = [
   usePotionTool,
 ];

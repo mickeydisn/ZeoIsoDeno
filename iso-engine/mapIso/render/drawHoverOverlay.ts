@@ -59,7 +59,7 @@ export const drawHoverOverlay = (
   if (!_ctx.tilesMatrix?.tiles?.[xx]?.[yy]) return;
 
   // Check for current tools config.
-  const bsize = _ctx.tools.tileStates.getBrushSize();
+  const bsize = _ctx.tools.brushStates.getBrushSize();
   if (bsize > 1) {
     const rangeX = Array.from(
       { length: bsize },
@@ -133,7 +133,7 @@ export const drawHoverOverlayPoint = (
   if (!_ctx.tilesMatrix?.tiles?.[p1.x]?.[p1.y]) return;
 
   // Check for current tools config.
-  const bsize = _ctx.tools.tileStates.getBrushSize();
+  const bsize = _ctx.tools.brushStates.getBrushSize();
   if (bsize > 1) {
     const rangeX = Array.from(
       { length: bsize },

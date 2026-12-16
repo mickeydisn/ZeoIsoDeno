@@ -1,6 +1,6 @@
 import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
 import { cmd } from "@iso-game/map/action/builder/cmd.ts";
-import { brushTool, defineTool } from "@iso-game/tools/type.ts";
+import { brushTool, defineTool, type AnyTool } from "@iso-game/tools/type.ts";
 
 export const paintColorTool = brushTool({
   key: "paint_color",
@@ -8,7 +8,7 @@ export const paintColorTool = brushTool({
   icon: "🖌️",
   category: "color",
   action: (p, ctx) =>
-    cmd.colorSquare({ ...p, color: ctx.tools.tileStates.getActiveColor() }),
+    cmd.colorSquare({ ...p, color: ctx.tools.state("color").getActiveColor() }),
 });
 
 export const clearColorTool = brushTool({
@@ -34,7 +34,7 @@ export const randomShadeTool = brushTool({
   category: "color",
   action: (p, ctx) => {
     // Random variation of the active colour, one per click.
-    const variedColor = ctx.tools.tileStates.getActiveColor().map((c) =>
+    const variedColor = ctx.tools.state("color").getActiveColor().map((c) =>
       Math.max(0, Math.min(255, Math.round(c + (Math.random() - 0.5) * 60)))
     ) as [number, number, number];
     return cmd.colorSquare({ ...p, color: variedColor });
@@ -51,7 +51,7 @@ export const colorPickerTool = defineTool({
     // paint_color paints with it.
     console.log(
       `Color Picker active with color: ${
-        ctx.tools.tileStates.getActiveColor().join(", ")
+        ctx.tools.state("color").getActiveColor().join(", ")
       }`,
     );
     return { ok: true };
@@ -67,12 +67,13 @@ export const eyedropperTool = defineTool({
     const color = FactoryMap.getInstance().getTileColor(x, y);
     if (!color) return { ok: false, reason: "Tile has no colour" };
     const [r, g, b] = color;
-    ctx.tools.tileStates.setActiveColor(r, g, b);
+    ctx.tools.state("color").setActiveColor(r, g, b);
     return { ok: true };
   },
 });
 
-export const colorTools = [
+/** The feature's tools (typed: see `Feature` in tools/feature.ts). */
+export const colorTools: readonly AnyTool[] = [
   paintColorTool,
   clearColorTool,
   smoothColorTool,

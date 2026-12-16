@@ -1,4 +1,4 @@
-import { TBaseMessage } from "../../../etc/handlers/type.ts";
+import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
 import {
   gameAction,
   TGameHandlerAction,
@@ -8,11 +8,44 @@ import {
   createBuildingConfig,
   getBuildingConfigEntry,
   getBuildingConfigList,
-} from "@iso-game/tools/building/buildingConfigRegistry.ts";
+} from "@iso-game/map/generator/wcBuilding2/buildingConfigRegistry.ts";
 
 // -------------------------------------
 
 // -------------------------------------
+
+// -------------------------------------
+// Menu settings for place_building.
+
+export interface EventSetBuildingConfig
+  extends TBaseMessage<"setBuildingConfig"> {
+  configId: string;
+}
+export const setBuildingConfig: TGameHandlerAction<EventSetBuildingConfig> =
+  gameAction<EventSetBuildingConfig>(
+    "setBuildingConfig",
+    (data: EventSetBuildingConfig, _ctx: TGameHandlerContext) => {
+      console.log("setBuildingConfig received:", data.configId);
+      _ctx.tools.state("building").setBuildingConfig(data.configId);
+    },
+  );
+
+export interface EventSetBuildingParams
+  extends TBaseMessage<"setBuildingParams"> {
+  growLoop: number;
+  endLoop?: number; // not sent by the menu, not used
+}
+export const setBuildingParams: TGameHandlerAction<EventSetBuildingParams> =
+  gameAction<EventSetBuildingParams>(
+    "setBuildingParams",
+    (data: EventSetBuildingParams, _ctx: TGameHandlerContext) => {
+      console.log("setBuildingParams received:", data.growLoop, data.endLoop);
+      _ctx.tools.state("building").setBuildingParams(data.growLoop);
+    },
+  );
+
+// -------------------------------------
+// Queries from the menu (building catalogue).
 
 export interface EventGetBuildingConfigList
   extends TBaseMessage<"getBuildingConfigList"> {}
@@ -80,7 +113,9 @@ const getFullBuildingConfigHandler: TGameHandlerAction<
 // -------------------------------------
 // -------------------------------------
 
-export const listHandlersQueryBuilding = [
+export const buildingHandlers = [
+  setBuildingConfig,
+  setBuildingParams,
   getBuildingConfigListHandler,
   getFullBuildingConfigHandler,
 ] as const;

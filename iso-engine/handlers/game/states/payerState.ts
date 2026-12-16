@@ -2,11 +2,7 @@ import { DrawContext } from "@iso-game/mapIso/render/type.ts";
 import { SpriteAnimator } from "@iso-game/mapIso/render/anim/spriteAnimator.ts";
 import { PLAYER_ANIM_CONF } from "@iso-game/mapIso/render/anim/animConf.ts";
 
-import {
-  DEFAULT_USERNAME,
-  type Potion,
-} from "@iso-game/protocol/types.ts";
-export type { Potion, PotionActionEntry } from "@iso-game/protocol/types.ts";
+import { DEFAULT_USERNAME } from "@iso-game/protocol/types.ts";
 
 /** A climb: the player is blocked at a tile edge and rises to the next tile. */
 export interface PlayerClimb {
@@ -41,9 +37,6 @@ export class PlayerState {
   get climbRise(): number {
     return this.climb?.rise ?? 0;
   }
-
-  inventory: Potion[] = [];
-  activePotionId: string | null = null;
 
   public setCenter(x: number, y: number) {
     this.x = x;

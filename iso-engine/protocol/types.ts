@@ -11,19 +11,11 @@
 /** Name used until there is a login. */
 export const DEFAULT_USERNAME = "mickey-test";
 
-export interface PotionActionEntry {
-  func: string;
-  config: Record<string, unknown>;
-}
-
-export interface Potion {
-  id: string;
-  name: string;
-  icon: string;
-  actions: PotionActionEntry[];
-  remainingUses: number;
-  createdAt: number;
-}
+// One copy, owned by the potion feature (plain data, type-only re-export).
+export type {
+  Potion,
+  PotionActionEntry,
+} from "../features/potion/potion.types.ts";
 
 // ── ItemsBox ────────────────────────────────────────────────────────────────
 

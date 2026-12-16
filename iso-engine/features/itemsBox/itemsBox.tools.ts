@@ -1,0 +1,24 @@
+import { defineTool, type AnyTool } from "@iso-game/tools/type.ts";
+import { setItemsBoxAt } from "@iso-game/features/itemsBox/itemsBox.tiles.ts";
+
+export const placeItemsBoxTool = defineTool({
+  key: "place_itemsbox",
+  name: "Place ItemsBox",
+  icon: "📦",
+  category: "asset",
+  execute({ x, y }, ctx) {
+    const box = ctx.tools.state("itemsBox").getSelectedItemsBox();
+    if (!box) {
+      console.log("No ItemsBox selected!");
+      return { ok: false, reason: "No ItemsBox selected" };
+    }
+    setItemsBoxAt(x, y, box);
+    console.log(`Placed ItemsBox "${box.title}" at (${x}, ${y})`);
+    return { ok: true };
+  },
+});
+
+/** The feature's tools (typed: see `Feature` in tools/feature.ts). */
+export const itemsBoxTools: readonly AnyTool[] = [
+  placeItemsBoxTool,
+];

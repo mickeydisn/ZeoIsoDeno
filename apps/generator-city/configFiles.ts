@@ -25,7 +25,7 @@ export const CONFIG_DIR = pathFrom(import.meta.url, `../../${CITY_CONF_DIR}`);
 /** Opened first; cannot be deleted. Created from the game's defaults when missing. */
 export const TEMPLATE_NAME = "default";
 /** Building types the game knows: read from its registry (not imported: it pulls in the game). */
-const REGISTRY = pathFrom(import.meta.url, "../../iso-engine/tools/building/buildingConfigRegistry.ts");
+const REGISTRY = pathFrom(import.meta.url, "../../iso-engine/map/generator/wcBuilding2/buildingConfigRegistry.ts");
 
 const pathOf = (name: string) => `${CONFIG_DIR}/${name}.json`;
 

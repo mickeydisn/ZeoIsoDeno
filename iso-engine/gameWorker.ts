@@ -11,7 +11,7 @@ import {
 } from "@iso-game/handlers/handlers.ts";
 import { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
 import { ToolService } from "@iso-game/tools/toolService.ts";
-import { TOOLS } from "@iso-game/tools/register.ts";
+import { FEATURES } from "@iso-game/features/index.ts";
 import { screenToWorldTile } from "@iso-game/handlers/game/handler/tileInput.ts";
 
 export class GameWorker {
@@ -32,7 +32,7 @@ export class GameWorker {
       world: this.world,
       gameloop: this,
       tag: "game",
-      tools: new ToolService(TOOLS),
+      tools: new ToolService(FEATURES),
       emit: (name, payload) => this.gameHandler.emit(name, payload),
     };
     this.gameHandler = new GameMessageHandler(gameContext, indexGameHandler);
