@@ -80,9 +80,12 @@ libs/
 
 Rules:
 
-- The engine never imports from an app folder, from `lib/web/` or from
-  `lib/server/`. It may import `iso-config/Constant.ts` and the game's shared
-  config modules under `iso-engine/` (e.g. `cityConf.ts`, `assetOptiConfig.ts`).
+- The engine never imports from an app folder, from `lib/web/`, from
+  `lib/server/` or from the game (`iso-engine/`); `libs/engine/tests/
+  no_game_imports_test.ts` checks it. It may import `iso-config/Constant.ts`.
+  The shared config modules live in the engine (e.g.
+  `generator/city/conf.ts`, `asset/sheetConfig.ts`); the game imports them
+  as `@engine/...`.
 - Group the engine by domain (`asset/`, `generator/`, later `map/`, `tile/`),
   one folder per domain, with its `types.ts` next to its code. A domain's
   pure tests go in its `tests/` folder.
@@ -475,7 +478,7 @@ the Asset Manager's Source section has a "Row Composer" link. Deep links:
 `anim-<n>.png` as one item (`SheetInfo.files`), marked with `animIcon`. Its
 config is a folder group: `src` is the folder, each image names its `file`
 (`{"file":"anim-1.png","label":"perso-move_001"}`), cut from row 0 of that
-file (`assetImageSrc`, `assetImageRow` in `assetOptiConfig.ts`; the game
+file (`assetImageSrc`, `assetImageRow` in `libs/engine/asset/sheetConfig.ts`; the game
 loads one PNG per file). In the manager model, the slot of `anim-<k+1>.png`
 starts at row `k × span`, so the slot views work as for a sheet.
 
@@ -552,7 +555,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
   read from its _fixed file (onlyFixed) leaves them out of its height; the
   pipeline writes its source `<name>.png` from the `_fixed` file without them.
 - **Tile geometry.** The guide is where the game draws a cell
-  (`iso-engine/mapIso/asset/assetPlacement.ts`, used by `drawAsset.ts`): the
+  (`libs/engine/asset/placement.ts`, used by the game's `drawAsset.ts`): the
   tile's bottom vertex at (96, 216) of the 192×224 cell, 128×64, one item
   level 78 px. `lib/engine/asset/tileIso/tests` checks it against the game's
   projector.
@@ -565,7 +568,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
 
 - **Layouts.** Each sheet has a layout, the Asset Manager's `imgType`
   (`default`, `8axes`, `perso`; labels in `ASSET_IMG_TYPES` of
-  `assetOptiConfig.ts`). A composer row is one asset of that layout
+  `asset/sheetConfig.ts`). A composer row is one asset of that layout
   (`lib/engine/asset/composer/layout.ts`, built on the game's `assetImageCells`). A
   new sheet takes the layout the Asset Manager gives its export, else one
   guessed from its width. A group holds one layout (`_NOT_USED_` takes any).
@@ -610,8 +613,8 @@ starts at row `k × span`, so the slot views work as for a sheet.
 ### City Config Editor
 
 - **Config** `iso-config/generator-city/<name>.json`: the game's `CityPathParam`
-  (`iso-engine/map/generator/city/pathConfig.ts`) plus `version` and
-  `description`. `cityConf.ts` next to it holds the field spec
+  plus `version` and `description`, all in
+  `libs/engine/generator/city/conf.ts`, which also holds the field spec
   (`CITY_SECTIONS`: label, kind, range, hint, `unused`), `checkCityConf` and
   `formatCityConf`; the app's inspector, its server and the tests all use
   them. `default.json` (the game's defaults) cannot be deleted.
@@ -649,7 +652,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
   of each relief type), `biomes` (saturation, special biomes, 8×8 climate
   matrix, biome list with colour expressions of `lvl` and `flore`), `items`
   (flora rules). `conf.ts` holds the game's defaults (read from
-  `iso-engine/map/factory/data/`), the field specs, the checks and the format;
+  `libs/engine/generator/map/defaults/`), the field specs, the checks and the format;
   `default/` cannot be deleted and is written from the defaults when missing.
   Save sends every file and the server rewrites only the changed ones.
 - **Generator** (`generate.ts`): `iso-engine/map/factory` driven by the config,
@@ -686,7 +689,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
   (`iso-engine/map/persistence/db/serverDatabase.ts`). `default` is the game's
   own db (`SERVER_DB_PATH`, `map_data.db`): listed first, never deleted,
   drawn with `generator-map/default/` read live. A new world is
-  `WORLD_DB_DIR/<name>.db` (`world_data/`, in `persistence/const.ts`).
+  `WORLD_DB_DIR/<name>.db` (`world_data/`, in `libs/engine/world/const.ts`).
 - **Table `world_meta`** (key / value, in every db): `mapConfig`, `mapFiles`
   (a copy of the config's files made with the world, so later edits of the
   config do not change it), `description`, `createdAt`
@@ -745,10 +748,10 @@ versions `SHEET_EDITOR_CONF_VERSION`, `CITY_CONF_VERSION`, `MAP_CONF_VERSION`), 
   deletes the old one).
 - Put a `version` field in each file, plus any paths it holds, relative to a
   constant root (e.g. an asset `src` is relative to `ASSET_DIRECTORY_PATH`).
-- Code that reads files shared with the game keeps its types next to the game
-  code. Example: `iso-engine/mapIso/asset/assetOptiConfig.ts` holds the types,
+- Code that reads files shared with the game keeps its pure types in the
+  engine. Example: `libs/engine/asset/sheetConfig.ts` holds the types,
   `assetImageCells()` (how a sheet is cut) and `fetchAssetConfig()`.
-  `assetConfigFiles.ts` next to it is the server side (read, validate, format,
+  `iso-engine/mapIso/asset/assetConfigFiles.ts` is the server side (read, validate, format,
   `GET /api/asset-config`). The asset-manager imports these same functions, so
   the tool and the game can't disagree.
 - The game reads asset configs once, at start. After a save in a tool, reload

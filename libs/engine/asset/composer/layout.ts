@@ -1,6 +1,6 @@
 /**
  * Sheet layouts, the same as the Asset Manager's and the game's
- * (assetOptiConfig.ts assetImageCells):
+ * (sheetConfig.ts assetImageCells):
  *  - default: one asset per 224px row, 4 cells NE NW SW SE (768 wide);
  *  - 8axes:   one asset per 224px row, 8 cells, + N W S E (1536 wide);
  *  - perso:   one asset per two rows, 4 cells each: N S E W, then NW SW SE NE;
@@ -14,7 +14,7 @@ import {
   ASSET_IMG_TYPES,
   assetImageCells,
   type TypeAssetImgType,
-} from "../../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
+} from "../sheetConfig.ts";
 import { CELL_H, CELL_W, NOT_USED } from "./constants.ts";
 import type { CellParams, ComposerState, RowRef } from "./types.ts";
 

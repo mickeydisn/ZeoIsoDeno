@@ -25,7 +25,7 @@ import {
   ISO_LVL_SCALE,
   ISO_TILE_STEP_X,
   ISO_TILE_STEP_Y,
-} from "../../../../iso-engine/mapIso/asset/assetPlacement.ts";
+} from "../placement.ts";
 import type { NumRange } from "../../core/num.ts";
 
 // ---------- geometry: where the game puts the tile in a cell ----------
@@ -34,7 +34,7 @@ import type { NumRange } from "../../core/num.ts";
 const CELL_PER_SCREEN = ASSET_CELL_W / ASSET_DRAW_W;
 
 /**
- * The game's tile in a 192x224 cell (iso-engine/mapIso/asset/assetPlacement.ts):
+ * The game's tile in a 192x224 cell (placement.ts):
  *  - anchor: the bottom vertex of the tile at level 0 (96, 216);
  *  - stepX / stepY: cell px of one map unit (half the tile's width / height:
  *    the tile is 128x64);

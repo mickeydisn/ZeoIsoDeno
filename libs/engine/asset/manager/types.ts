@@ -1,9 +1,9 @@
-/** Asset Manager types. The config types are the game's (assetOptiConfig.ts). */
+/** Asset Manager types. The config types are the game's (sheetConfig.ts). */
 import type {
   TypeAssetGroupConfig,
   TypeAssetImageConfig,
   TypeAssetImgType,
-} from "../../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
+} from "../sheetConfig.ts";
 
 export type { TypeAssetGroupConfig, TypeAssetImageConfig, TypeAssetImgType };
 

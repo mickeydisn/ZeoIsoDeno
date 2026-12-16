@@ -1,4 +1,4 @@
-import { PointIso } from "@iso-game/mapIso/utils/simpleIso/IsometricProjector.ts";
+import { PointIso } from "@engine/iso/projector.ts";
 import {
   DrawContext,
   LVL_Z_SCALE_FACTOR,

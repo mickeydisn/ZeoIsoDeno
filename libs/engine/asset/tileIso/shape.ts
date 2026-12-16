@@ -18,7 +18,7 @@ export interface P3 {
   z: number;
 }
 
-/** Where map point `p` is drawn in the cell (the game's projection, assetPlacement.ts). */
+/** Where map point `p` is drawn in the cell (the game's projection, placement.ts). */
 export function project(p: P3): Pt {
   return {
     x: TILE_ISO.anchorX + TILE_ISO.stepX * (p.x - p.y),

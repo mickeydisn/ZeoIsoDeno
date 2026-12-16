@@ -11,7 +11,7 @@ import type { SimResult } from "../../../../libs/engine/generator/city/sim/run.t
 import type { TerrainParams } from "../../../../libs/engine/generator/city/sim/terrain.ts";
 import type { WorldTransform } from "../../../../libs/web/blockMap.ts";
 import { buildingTypeIndex, type Frame, FrameCache, type Layers, paintFrame } from "./render.ts";
-import type { CitySectionKey } from "../../../../iso-engine/map/generator/city/cityConf.ts";
+import type { CitySectionKey } from "@engine/generator/city/conf.ts";
 
 function token(name: string, fallback: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;

@@ -1,6 +1,15 @@
 // --- 1. Copied Point Class ---
 
-import { TilesMatrix } from "../../../map/object/tilesMatrix.ts";
+/**
+ * What screenToTileWithHeight reads from the game's TilesMatrix: a square of
+ * tiles with a level, and their average level. Kept small so libs/engine does
+ * not import the game.
+ */
+export interface IsoLevelGrid {
+  size: number;
+  avgLvl: number;
+  tiles: { lvl: number }[][];
+}
 
 // Configure the main LVL Diff factor display on the grid ( Transform real Lvl Diff to Pixel Diff)
 const ISO_LVL_SCALE = 39;
@@ -276,7 +285,7 @@ export class IsometricProjector {
   screenToTileWithHeight(
     screenX: number,
     screenY: number,
-    tilesMatrix: TilesMatrix,
+    tilesMatrix: IsoLevelGrid,
   ): PointIso | null {
     const lvlfactor = LVL_Z_SCALE_FACTOR * this.conf.mapGridTileScale /
       this.conf.mapGridMod;

@@ -10,7 +10,7 @@ import {
   type CityConf,
   type CityField,
   type CitySectionKey,
-} from "../../../../iso-engine/map/generator/city/cityConf.ts";
+} from "@engine/generator/city/conf.ts";
 import { esc } from "../../../../libs/web/dom.ts";
 import type { BuildingType } from "../api.ts";
 import { type FieldPath, getField, isDefault, rgbToHex, unknownBuildTypes } from "../../../../libs/engine/generator/city/model.ts";

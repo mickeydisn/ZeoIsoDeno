@@ -52,6 +52,8 @@ progress.
 ```sh
 deno check iso-engine/gameWorker.ts apps/game-iso/web/js/main.ts webServer.ts
 deno test -A libs/engine/generator/map/tests apps/generator-city/tests
+# since Phase 3 (the golden test moved to the game, plus the import check):
+deno test -A libs/engine/tests iso-engine/map/tests
 ```
 
 Manual smoke test (`deno task start`, open the game):
@@ -168,31 +170,69 @@ on the game.
 **Overlaps:** Phase 9 also touches `map/factory/`. Either order works: only
 the import paths change.
 
-- [ ] Add `"@engine/": "./libs/engine/"` to the imports of `deno.json`.
-- [ ] Move `mapIso/asset/assetOptiConfig.ts` → `libs/engine/asset/sheetConfig.ts`.
-- [ ] Move `mapIso/asset/assetPlacement.ts` → `libs/engine/asset/placement.ts`.
-- [ ] Move `mapIso/utils/simpleIso/IsometricProjector.ts` and the iso maths
+- [x] Add `"@engine/": "./libs/engine/"` to the imports of `deno.json`.
+      (esbuild's deno loader reads the same import map, so the browser
+      bundles resolve it too.)
+- [x] Move `mapIso/asset/assetOptiConfig.ts` → `libs/engine/asset/sheetConfig.ts`.
+- [x] Move `mapIso/asset/assetPlacement.ts` → `libs/engine/asset/placement.ts`.
+- [x] Move `mapIso/utils/simpleIso/IsometricProjector.ts` and the iso maths
       of `mapIso/utils/iso/` → `libs/engine/iso/`. Turn its `TilesMatrix`
       import into a type-only import of a small interface.
-- [ ] Merge `map/generator/city/cityConf.ts` + `pathConfig.ts` →
+      Done: `libs/engine/iso/projector.ts`, with `IsoLevelGrid { size,
+      avgLvl, tiles: {lvl}[][] }` in place of `TilesMatrix`.
+      **Different:** `mapIso/utils/iso/` (isomer: Path, Shape, Color,
+      canvas drawing) stays in the game. Only the game's renderer uses it
+      and `libs/engine` never imported it, so moving it brings nothing here.
+- [x] Merge `map/generator/city/cityConf.ts` + `pathConfig.ts` →
       `libs/engine/generator/city/conf.ts`.
-- [ ] Move `map/factory/data/{biomes,items}.ts` →
+      (`git mv cityConf.ts`, then `pathConfig.ts` pasted on top and deleted.
+      The description string of `DEFAULT_CITY_PARAM` and
+      `iso-config/generator-city/default.json` now name the new path.)
+- [x] Move `map/factory/data/{biomes,items}.ts` →
       `libs/engine/generator/map/defaults.ts`.
-- [ ] Move `map/factory/scripts/simplex-noise.ts` and `etc/utils/color.ts` →
-      `libs/engine/core/`.
-- [ ] Move `map/persistence/const.ts` → `libs/engine/world/const.ts`.
-- [ ] Remove the last imports of `word.ts` / `map/object/*` from
+      **Different:** `libs/engine/generator/map/defaults/{biomes,items}.ts`,
+      two files kept apart (1000 lines together; `git log --follow` keeps
+      working).
+- [x] Move `map/factory/scripts/simplex-noise.ts` and `etc/utils/color.ts` →
+      `libs/engine/core/`. (As `core/simplexNoise.ts` and `core/color.ts`;
+      the empty `etc/utils/`, `factory/data/`, `factory/scripts/` are gone.)
+- [x] Move `map/persistence/const.ts` → `libs/engine/world/const.ts`.
+- [x] Remove the last imports of `word.ts` / `map/object/*` from
       `libs/engine/generator/map/conf.ts` (use a type, or a value from
       `iso-config`). The golden test may keep comparing against `iso-engine`:
       move that test to `iso-engine/` (it tests that the game and the library
       agree), so `libs/` stays clean.
-- [ ] Update every importer to `@engine/...` (game, `libs/server`,
+      Done: `conf.ts` imports `./defaults/*`. The test was split: the 4
+      tests that read `RawTile` / `Chunk` / `World` are in
+      `iso-engine/map/tests/generatorParity_test.ts`; the curve, sampling
+      and config tests stay in `libs/engine/generator/map/tests/map_test.ts`.
+- [x] Update every importer to `@engine/...` (game, `libs/server`,
       `apps/asset-*`, `apps/generator-*`).
-- [ ] Run the golden tests; they must pass unchanged.
-- [ ] Add a check (test file or pre-commit) that
+      Done by a script that resolves every relative / `@iso-game/` import.
+      Code inside `libs/` keeps relative paths (`libs/server` included).
+      Comments, both AGENT.md files and `iso-config/Constant.ts` updated.
+- [x] Run the golden tests; they must pass unchanged.
+- [x] Add a check (test file or pre-commit) that
       `grep -rE "iso-engine|@iso-game|@iso-web" libs/` is empty.
+      Done: `libs/engine/tests/no_game_imports_test.ts` checks the import
+      specifiers only (comments may name game files).
+      **Different:** it covers `libs/engine`, not `libs/server`:
+      `libs/server/config/` still imports `mapIso/asset/assetConfigFiles.ts`,
+      which is server code and moves to `libs/server` in Phase 4. Phase 4
+      should widen the check to all of `libs/`.
 
 **Done when:** the grep is empty, the checks pass, smoke test steps 1–2 work.
+
+- [ ] Smoke test steps 1–2.
+      (Not done: needs a browser. Run it by hand before merging.)
+
+**Status (2026-12-16):** done on branch `phase-3-engine-no-game` (from
+`2027` at `dc29c6f`), staged, not committed. Checks: `deno check` = the 9
+baseline errors; a `deno check` of all 474 `.ts` files gives the same 28
+errors at the same places as before the phase; `deno test` = 31 passed (30
++ the import check). `apps/asset-manager/tests` has 1 failure
+("every file valid, labels unique": `perso-move`) that exists before this
+phase too: a config data problem, not from the moves.
 
 ---
 
@@ -215,6 +255,10 @@ SQLite or `Deno.*` (§7.2, §7.4).
       `mapSyncManager`, `syncChunks`, `potionServerPersistence`).
 - [ ] Add a check: `grep -rE "Deno\.|from \"[^\"]*oak" iso-engine/ --include=*.ts`
       is empty.
+- [ ] If Phase 3 is done: widen `libs/engine/tests/no_game_imports_test.ts`
+      to all of `libs/` (`libs/server` no longer imports `assetConfigFiles.ts`
+      from the game). Note: `serverDatabase.ts` imports `SERVER_DB_PATH`
+      from `@engine/world/const.ts` after Phase 3, from `../const.ts` before.
 - [ ] Smoke test step 4 (reload keeps changes = server routes still work);
       open each asset tool app once.
 

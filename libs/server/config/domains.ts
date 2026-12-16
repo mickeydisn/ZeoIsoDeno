@@ -8,8 +8,8 @@
  */
 import { ASSET_CONF_VERSION } from "../../../iso-config/Constant.ts";
 import { formatAssetConf, validateAssetConf } from "../../../iso-engine/mapIso/asset/assetConfigFiles.ts";
-import type { TypeAssetGroupConfig } from "../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
-import { defaultCityConf, formatCityConf } from "../../../iso-engine/map/generator/city/cityConf.ts";
+import type { TypeAssetGroupConfig } from "../../engine/asset/sheetConfig.ts";
+import { defaultCityConf, formatCityConf } from "../../engine/generator/city/conf.ts";
 import { cleanRel } from "../../engine/core/path.ts";
 import { formatConfig as formatSheetConfig, parseConfig as parseSheetConfig, validateConfig as validateSheetConfig } from "../../engine/asset/sheet/model.ts";
 import { folderOf } from "../../engine/asset/composer/summary.ts";
@@ -96,7 +96,7 @@ const city: DomainHandler = {
   seeds: {
     default: () => {
       const conf = defaultCityConf();
-      conf.description = "The game's DEFAULT_CITY_PARAM (iso-engine/map/generator/city/pathConfig.ts).";
+      conf.description = "The game's DEFAULT_CITY_PARAM (libs/engine/generator/city/conf.ts).";
       return formatCityConf(conf);
     },
   },

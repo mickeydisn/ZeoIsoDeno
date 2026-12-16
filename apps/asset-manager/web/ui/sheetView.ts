@@ -15,7 +15,7 @@ import {
   assetCellSize,
   assetRowSpan,
   isAnimImgType,
-} from "../../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
+} from "@engine/asset/sheetConfig.ts";
 import { animStrip } from "../../../../libs/web/animPreview.ts";
 import {
   duplicateLabels,

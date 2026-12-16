@@ -1,6 +1,6 @@
 import { Shape } from "../../utils/iso/shape.ts";
 import { DrawContext } from "../type.ts";
-import { PointIso } from "../../utils/simpleIso/IsometricProjector.ts";
+import { PointIso } from "@engine/iso/projector.ts";
 import { Point } from "@iso-game/mapIso/utils/iso/point.ts";
 
 /**

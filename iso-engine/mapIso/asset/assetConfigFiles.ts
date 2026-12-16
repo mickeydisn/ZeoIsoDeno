@@ -14,7 +14,7 @@ import {
   ASSET_CONFIG_URL,
   ASSET_DIRECTORY_PATH,
 } from "../../../iso-config/Constant.ts";
-import { isAssetFolderSrc, type TypeAssetGroupConfig } from "./assetOptiConfig.ts";
+import { isAssetFolderSrc, type TypeAssetGroupConfig } from "@engine/asset/sheetConfig.ts";
 
 /** The repository root (absolute, no trailing slash). */
 export const REPO_ROOT = decodeURIComponent(new URL("../../../", import.meta.url).pathname)

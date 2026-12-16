@@ -41,7 +41,7 @@ import {
   assetImageCells,
   assetImageRow,
   assetImageSrc,
-} from "../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
+} from "@engine/asset/sheetConfig.ts";
 
 const sheet = (path: string, cols = 4, rows = 5): SheetInfo => ({ path, width: cols * 192, height: rows * 224 });
 

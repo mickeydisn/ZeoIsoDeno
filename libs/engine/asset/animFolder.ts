@@ -4,7 +4,7 @@
  * PNG per animation (one row of the group): "Perso-Move" ->
  * perso-move/anim-1.png, anim-2.png... The Asset Manager lists such a folder
  * as one item, and its config reads it as a folder group (`src` the folder,
- * each image its `file`: assetOptiConfig.ts). Pure: browser and server.
+ * each image its `file`: sheetConfig.ts). Pure: browser and server.
  */
 import { safeFileName } from "../core/path.ts";
 

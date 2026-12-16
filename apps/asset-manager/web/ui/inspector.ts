@@ -4,7 +4,7 @@
  * (Config, Animation for the anim layout, Source, Rows, File). Each section remembers whether it
  * is open across renders.
  */
-import { ASSET_IMG_TYPES, assetImageCells, isAnimImgType } from "../../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
+import { ASSET_IMG_TYPES, assetImageCells, isAnimImgType } from "@engine/asset/sheetConfig.ts";
 import { animFields } from "../../../../libs/web/animPreview.ts";
 import { appHref } from "../../../../libs/web/appNav.ts";
 import { byId, h } from "../../../../libs/web/dom.ts";

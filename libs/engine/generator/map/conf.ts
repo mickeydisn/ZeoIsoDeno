@@ -8,8 +8,8 @@
  * tests/map_test.ts checks that the default config makes the game's tiles.
  */
 import { MAP_CONF_VERSION } from "../../../../iso-config/Constant.ts";
-import { GAME_BIOMES, GAME_BIOMES_MATRIS } from "../../../../iso-engine/map/factory/data/biomes.ts";
-import { GAME_FLORE_ITEMS } from "../../../../iso-engine/map/factory/data/items.ts";
+import { GAME_BIOMES, GAME_BIOMES_MATRIS } from "./defaults/biomes.ts";
+import { GAME_FLORE_ITEMS } from "./defaults/items.ts";
 import {
   type BiomeDef,
   type BiomesConf,

@@ -11,7 +11,7 @@ import {
   checkCityConf,
   defaultCityConf,
   formatCityConf,
-} from "../../../../iso-engine/map/generator/city/cityConf.ts";
+} from "./conf.ts";
 import { clampNum } from "../../core/num.ts";
 import { TERRAIN_RANGES, type TerrainParams } from "./sim/terrain.ts";
 
