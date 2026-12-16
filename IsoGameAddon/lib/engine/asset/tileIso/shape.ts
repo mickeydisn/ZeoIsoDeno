@@ -3,7 +3,7 @@
  * in one cell (its direction turns it), its outline, and the masks.
  * Pure (no DOM): the browser draws these polygons (lib/web/tileIso/).
  */
-import { DIR_TURNS, type TileIsoConf, type TileIsoForm, TILE_ISO } from "./tileIsoConfig.ts";
+import { DIR_TURNS, isSloped, type TileIsoConf, type TileIsoForm, TILE_ISO } from "./tileIsoConfig.ts";
 
 /** A point of the cell, in px. */
 export interface Pt {
@@ -72,6 +72,9 @@ export function formDraw(form: TileIsoForm, dir?: string): FormDraw {
   const hw = form.w / 2, hd = form.d / 2, h = form.h;
   const corners = (z: number): Pt[] => [at(-hw, -hd, z), at(hw, -hd, z), at(hw, hd, z), at(-hw, hd, z)];
   const vertical = (u: number, v: number, z0 = 0, z1 = h): Pt[] => [at(u, v, z0), at(u, v, z1)];
+  // Sloped forms: the slope starts at b, on straight walls (their edges: `walls`, none when b is 0).
+  const b = isSloped(form.kind) ? form.b : 0;
+  const walls = (pts: [number, number][]): Pt[][] => (b ? pts.map(([u, v]) => vertical(u, v, 0, b)) : []);
   let base = corners(0);
   let top: Pt[] | null = null;
   const lines: Pt[][] = [];
@@ -93,31 +96,41 @@ export function formDraw(form: TileIsoForm, dir?: string): FormDraw {
       break;
     }
     case "roofCorner": {
-      // Eaves on the two front edges (-u, -v), up to the back corner: two faces on a hip.
-      const peak = at(hw, hd, h);
+      // Eaves on the two front edges (-u, -v) at the start b, up to the back corner: two faces on a hip.
+      const peak = at(hw, hd, b + h);
       top = null;
       lines.push(
-        [at(-hw, hd, 0), at(-hw, -hd, 0), at(hw, -hd, 0)],
-        [at(-hw, hd, 0), peak, at(hw, -hd, 0)],
-        [at(-hw, -hd, 0), peak],
-        vertical(hw, hd),
+        [at(-hw, hd, b), at(-hw, -hd, b), at(hw, -hd, b)],
+        [at(-hw, hd, b), peak, at(hw, -hd, b)],
+        [at(-hw, -hd, b), peak],
+        vertical(hw, hd, 0, b + h),
+        ...walls([[-hw, hd], [-hw, -hd], [hw, -hd]]),
       );
       break;
     }
     case "roofValley": {
-      // High on the three back sides, down to the front corner: two faces meeting in a valley.
-      top = [at(-hw, -hd, 0), at(hw, -hd, h), at(hw, hd, h), at(-hw, hd, h)];
-      lines.push([at(-hw, -hd, 0), at(hw, hd, h)], vertical(hw, -hd), vertical(hw, hd), vertical(-hw, hd));
+      // High on the three back sides, down to the front corner (at the start b): two faces meeting in a valley.
+      top = [at(-hw, -hd, b), at(hw, -hd, b + h), at(hw, hd, b + h), at(-hw, hd, b + h)];
+      lines.push(
+        [at(-hw, -hd, b), at(hw, hd, b + h)],
+        vertical(hw, -hd, 0, b + h),
+        vertical(hw, hd, 0, b + h),
+        vertical(-hw, hd, 0, b + h),
+        ...walls([[-hw, -hd]]),
+      );
       break;
     }
     case "slope":
-      // High on +u, down to the base on -u: the sloped face is the top.
-      top = [at(-hw, -hd, 0), at(hw, -hd, h), at(hw, hd, h), at(-hw, hd, 0)];
-      lines.push(vertical(hw, -hd), vertical(hw, hd));
+      // High on +u, down to the start b on -u: the sloped face is the top.
+      top = [at(-hw, -hd, b), at(hw, -hd, b + h), at(hw, hd, b + h), at(-hw, hd, b)];
+      lines.push(vertical(hw, -hd, 0, b + h), vertical(hw, hd, 0, b + h), ...walls([[-hw, -hd], [-hw, hd]]));
       break;
-    case "pyramid":
-      for (const [u, v] of [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]]) lines.push([at(u, v, 0), at(0, 0, h)]);
+    case "pyramid": {
+      const sq: [number, number][] = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
+      for (const [u, v] of sq) lines.push([at(u, v, b), at(0, 0, b + h)]);
+      if (b) lines.push([...sq, sq[0]].map(([u, v]) => at(u, v, b)), ...walls(sq));
       break;
+    }
   }
   const all = [...base, ...(top ?? []), ...lines.flat()];
   return { base, top, lines, hull: convexHull(all), centre: at(0, 0, 0) };

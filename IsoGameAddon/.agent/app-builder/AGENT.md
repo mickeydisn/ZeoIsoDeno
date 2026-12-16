@@ -48,11 +48,12 @@ IsoGameAddon/lib/
       animFolder.ts    animation folders of img/asset-opti: <group lowercase>/anim-<n>.png naming
       composer/        Row Composer model: constants, types, layout, config, groups, summary (+ tests/)
       manager/         Asset Manager model: model, types
-      sheet/           Sheet Editor model: model (modifiers), types, pixels
+      sheet/           Sheet Editor model: model (modifiers), types, pixels, rename (sheet names in the configs)
       tileIso/         The iso tile guide of the asset tools: tileIsoConfig.ts (THE config: geometry read from
                        the game, forms (box, wall corner, slope, roof corners, ...), presets, ranges, mask, fit
                        thresholds, colours), model (conf, file format),
-                       shape (projection, forms, masks), fit (pixel stats, auto scale / shift) (+ tests/)
+                       shape (projection, forms, masks), fit (pixel stats, auto scale / shift),
+                       derive (rows generated from a slope or a wall row) (+ tests/)
     generator/
       building/        types, config/ (model, normalize, graph checks, compose), generate/ (the solver) (+ tests/, golden/)
       city/            model (config edits, prepareConfig), sim/ (city simulator, preview terrain from map/)
@@ -409,15 +410,43 @@ starts at row `k × span`, so the slot views work as for a sheet.
   changed since the last save renders `<name>_fixed.png`, or deletes it when
   the sheet has no modifier left. A `_fixed.png` made by another tool is only
   replaced when its sheet is edited here.
+- **Sheet section** (first of the right menu): the sheet's name, what is
+  modified, the output, Clear modifiers, the Row Composer link. **Rename**
+  (`POST /api/rename/:dir`, `renameSheet` in `configFiles.ts`, names in
+  `lib/engine/asset/sheet/rename.ts`) moves `<name>.png` and `<name>_fixed.png`,
+  and renames the sheet in `<dir>.json` and in every Row Composer config
+  reading `img/asset-gen/<dir>` (`sheets` keys, rows' `file`). Group names
+  are the export names (`img/asset-opti/<dir>/<group>.png`, Asset Manager
+  `src`): kept. Nothing moves if a name is taken (a PNG, or a config entry
+  whose PNG is gone). Unsaved changes of the folder are saved first.
 - **Tile iso set / Tile iso apply** (right menu, after Modifiers): the only
   place a tile iso is set. Set: the guides shown, the form of the selected
   cell's row (`sheets[<png>].tiles["<row>"]`, only when not a cube; a preset,
   its details folded by default), its mask, and "Give this form to every
   row". Apply: the auto fit, which writes the Cell modifiers. A column's direction
   is the game's default / 8axes one (NE NW SW SE, then N W S E). A mask is
-  part of `<name>_fixed.png`; Clear modifiers keeps the tiles. Removed forms
+  part of `<name>_fixed.png`; Clear modifiers keeps the tiles. A sloped form
+  (slope, roof corners, pyramid: `SLOPED_KINDS`) has a Start (`b`, levels):
+  straight walls up to it, then the slope rises H; Z still lifts the whole
+  form. Removed forms
   (half cube, low wall, ramp, pillar, cylinder, vault, tunnel) still read, as
   cube / wall (`LEGACY_KINDS`, `LEGACY_PRESETS` in `tileIsoConfig.ts`).
+- **Generated rows** (Tile iso set, "Generate rows"), built from a row's own
+  cells (`lib/engine/asset/tileIso/derive.ts`):
+  - a slope row with W = D: its outer and inner roof corners, the slope turned
+    k and k + 1, cut on the cell's centre line (even turns, exact) or face by
+    face from the geometry (odd turns);
+  - a wall row (a box thinner along W than D, as the Wall preset): its wall
+    corner (the wall turned k and k + 1 where they stand, the nearer wall in
+    front where it has a pixel).
+  A missing turn is the mirror of another cell. Stored in
+  `sheets[<png>].derive["<row>"]` (kinds of the row's family only), drawn
+  under the source rows (by source row, then in DERIVE_KINDS order) in the
+  stage and in `<name>_fixed.png`, masked with their own form. Read-only:
+  clicking one selects its source row. The Row Composer sees them as more
+  rows of the sheet, with their own tile iso (`listSources` tiles). A sheet
+  read from its _fixed file (onlyFixed) leaves them out of its height, and
+  its source is written without them (`PUT api/source`).
 - **Tile geometry.** The guide is where the game draws a cell
   (`IsoGame/mapIso/asset/assetPlacement.ts`, used by `drawAsset.ts`): the
   tile's bottom vertex at (96, 216) of the 192×224 cell, 128×64, one item

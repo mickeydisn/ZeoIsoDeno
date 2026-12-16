@@ -3,7 +3,8 @@
  * The two "Tile iso" sections of the right menu (Sheet Editor):
  *  - setEl, "Tile iso set": what the guide shows (tile, form), and the form
  *    of the selected row: a preset, its details (folded by default: kind,
- *    turn, size, place), its mask, and giving them to every row.
+ *    turn, size, place), its mask, the rows a slope or a wall generates (when the
+ *    target has `derive`), and giving them to every row.
  *  - applyEl, "Tile iso apply": the auto fit of the row's cells onto the
  *    form.
  * The app owns the conf: the panel shows the one it is given (set) and
@@ -20,6 +21,7 @@ import {
   FIT_MODES,
   type FitMode,
   FORM_KINDS,
+  isSloped,
   type FormKind,
   MASK_MODES,
   type MaskMode,
@@ -32,6 +34,7 @@ import {
   type TileIsoForm,
 } from "../../engine/asset/tileIso/tileIsoConfig.ts";
 import { defaultTileIso, normalizeTileIso } from "../../engine/asset/tileIso/model.ts";
+import { canDerive, DERIVE_KINDS, type DeriveKind, deriveFamily, deriveKindsOf } from "../../engine/asset/tileIso/derive.ts";
 import { GuideChecks, type TileIsoGuides } from "./tileIsoGuides.ts";
 
 export interface TileIsoPanelHooks {
@@ -41,6 +44,8 @@ export interface TileIsoPanelHooks {
   onFit(mode: FitMode, scope: "cell" | "row", sameScale: boolean): void;
   /** Give this conf to every row of the sheet. */
   onApplyAll(conf: TileIsoConf): void;
+  /** The rows a slope or a wall row generates were changed (target with `derive` only). */
+  onDerive?(kinds: DeriveKind[]): void;
 }
 
 export interface TileIsoTarget {
@@ -51,6 +56,8 @@ export interface TileIsoTarget {
   cell: boolean;
   /** The conf a reset goes back to (default: a cube). */
   reset?: TileIsoConf;
+  /** The rows this slope or wall row generates (tileIso/derive.ts); undefined: not offered. */
+  derive?: DeriveKind[];
 }
 
 export interface TileIsoPanelOptions {
@@ -63,7 +70,7 @@ export interface TileIsoPanelOptions {
 }
 
 const CUSTOM = "";
-type NumKey = "w" | "d" | "h" | "x" | "y" | "z" | "t";
+type NumKey = "w" | "d" | "h" | "x" | "y" | "z" | "t" | "b";
 
 export class TileIsoPanel {
   readonly setEl: HTMLDetailsElement;
@@ -82,6 +89,7 @@ export class TileIsoPanel {
   private readonly kind = h("select");
   private readonly nums: Record<NumKey, HTMLInputElement>;
   private readonly thick: HTMLLabelElement;
+  private readonly start: HTMLLabelElement;
   private readonly rot = h("select", { title: "Quarter turns of the form in the NE cell" });
   private readonly turn = h("input", { type: "checkbox" });
   private readonly mask = h("select");
@@ -91,6 +99,10 @@ export class TileIsoPanel {
   private readonly fitCell = h("button", { type: "button", title: "Shift / scale the selected cell onto the form" }, "Fit cell");
   private readonly fitRow = h("button", { type: "button", class: "primary", title: "Shift / scale every cell of the row onto the form" }, "Fit row");
   private readonly applyAll: HTMLButtonElement;
+  private readonly deriveBox = h("div", { class: "tile-iso-derive" });
+  private readonly deriveHint = h("p", { class: "hint" });
+  private readonly deriveChecks = new Map<DeriveKind, HTMLInputElement>();
+  private readonly deriveLabels = new Map<DeriveKind, HTMLElement>();
   private readonly reset = h("button", { type: "button", class: "danger", title: "Back to the default form, no mask" }, "Reset form");
 
   constructor(private readonly opt: TileIsoPanelOptions, private readonly hooks: TileIsoPanelHooks) {
@@ -104,6 +116,7 @@ export class TileIsoPanel {
       y: num(R.offset, STEP.offset, "Shift of the footprint from the tile centre, in tiles"),
       z: num(R.lift, STEP.lift, "Base above the tile, in levels"),
       t: num(R.thick, STEP.thick, "Thickness of the two walls, in tiles"),
+      b: num(R.height, STEP.height, "Where the slope starts, in levels: straight walls below, then the slope rises H"),
     };
     this.preset.append(
       h("option", { value: CUSTOM, disabled: true }, "Custom (edited)"),
@@ -122,12 +135,13 @@ export class TileIsoPanel {
 
     const field = (text: string, input: HTMLElement) => h("label", { class: "field" }, text, input);
     this.thick = field("T", this.nums.t);
+    this.start = field("Start", this.nums.b);
     this.details.append(
       h("summary", null, "Details"),
       h("div", { class: "inspector-body flush" },
         h("div", { class: "field-row" }, field("Kind", this.kind), field("Turn", this.rot)),
         h("div", { class: "field-row" }, field("W", this.nums.w), field("D", this.nums.d), field("H", this.nums.h)),
-        h("div", { class: "field-row" }, field("X", this.nums.x), field("Y", this.nums.y), field("Z", this.nums.z), this.thick),
+        h("div", { class: "field-row" }, field("X", this.nums.x), field("Y", this.nums.y), field("Z", this.nums.z), this.thick, this.start),
         h("label", { class: "check", title: "The NW, SW, SE cells show the form turned with their direction" }, this.turn, " Turns with the direction"),
       ),
     );
@@ -136,6 +150,7 @@ export class TileIsoPanel {
       this.details,
       h("h3", { class: "sec" }, "Mask"),
       h("div", { class: "field-row" }, field("Erase", this.mask), field("Margin px", this.margin)),
+      this.deriveBox,
       h("div", { class: "btn-row" }, this.applyAll, this.reset),
     );
     this.applyBody.append(
@@ -150,6 +165,18 @@ export class TileIsoPanel {
         h("summary", null, h("h2", null, title), label),
         h("div", { class: "inspector-body" }, ...body),
       );
+    const checks = DERIVE_KINDS.map(([k, text, hint]) => {
+      const box = h("input", { type: "checkbox" });
+      this.deriveChecks.set(k, box);
+      const label = h("label", { class: "check", title: hint }, box, ` ${text}`);
+      this.deriveLabels.set(k, label);
+      return label;
+    });
+    this.deriveBox.append(
+      h("h3", { class: "sec", title: "Rows built from this row's cells (a slope or a wall), added under the sheet in the _fixed file" }, "Generate rows"),
+      h("div", { class: "field-row" }, ...checks),
+      this.deriveHint,
+    );
     this.guides = new GuideChecks(opt.guides);
     this.setEl = section("Tile iso set", this.setLabel, this.guides.el, this.setEmpty, this.setBody);
     this.applyEl = section("Tile iso apply", this.applyLabel, this.applyEmpty, this.applyBody);
@@ -177,12 +204,27 @@ export class TileIsoPanel {
     this.kind.value = form.kind;
     for (const key of Object.keys(this.nums) as NumKey[]) writeIdle(this.nums[key], form[key]);
     this.thick.hidden = form.kind !== "corner";
+    this.start.hidden = !isSloped(form.kind);
     this.rot.value = String(form.rot);
     this.turn.checked = form.turn;
     this.mask.value = mask;
     writeIdle(this.margin, margin);
     this.margin.disabled = mask === "off";
     this.fitCell.disabled = !this.target.cell;
+    const derive = this.target.derive;
+    const family = deriveFamily(form);
+    this.deriveBox.hidden = !derive || !family;
+    const ok = canDerive(form), own = deriveKindsOf(form);
+    for (const [k, box] of this.deriveChecks) {
+      this.deriveLabels.get(k)!.hidden = !own.includes(k);
+      box.checked = !!derive?.includes(k);
+      box.disabled = !ok;
+    }
+    this.deriveHint.textContent = !ok
+      ? "Needs a square footprint (W = D)."
+      : family === "wall"
+      ? "Built from the row's cells (the wall and the wall turned once), added under the sheet in the _fixed file. Read-only."
+      : "Built from the row's cells (cut, or mirrored when a turn is missing), added under the sheet in the _fixed file. Read-only.";
   }
 
   private edit(change: (c: TileIsoConf) => TileIsoConf): void {
@@ -211,7 +253,7 @@ export class TileIsoPanel {
       this.editForm(() => ({ ...p.form }));
     });
     this.kind.addEventListener("change", () => this.editForm((f) => ({ ...f, kind: this.kind.value as FormKind })));
-    const ranges: Record<NumKey, NumRange> = { w: R.size, d: R.size, h: R.height, x: R.offset, y: R.offset, z: R.lift, t: R.thick };
+    const ranges: Record<NumKey, NumRange> = { w: R.size, d: R.size, h: R.height, x: R.offset, y: R.offset, z: R.lift, t: R.thick, b: R.height };
     for (const key of Object.keys(this.nums) as NumKey[]) {
       const input = this.nums[key];
       input.addEventListener("input", () => this.editForm((f) => ({ ...f, [key]: typedNum(input.value, ranges[key], f[key]) })));
@@ -222,6 +264,15 @@ export class TileIsoPanel {
     this.mask.addEventListener("change", () => this.edit((c) => ({ ...c, mask: this.mask.value as MaskMode })));
     this.margin.addEventListener("input", () => this.edit((c) => ({ ...c, margin: typedNum(this.margin.value, R.margin, c.margin) })));
     this.margin.addEventListener("blur", () => this.set(this.target));
+    for (const box of this.deriveChecks.values()) {
+      box.addEventListener("change", () => {
+        if (!this.target) return;
+        const own = deriveKindsOf(this.target.conf.form);
+        const kinds = [...this.deriveChecks].filter(([k, b]) => b.checked && own.includes(k)).map(([k]) => k);
+        this.target.derive = kinds;
+        this.hooks.onDerive?.(kinds);
+      });
+    }
     this.fitMode.addEventListener("change", () => this.savePrefs());
     this.sameScale.addEventListener("change", () => this.savePrefs());
     const fit = (scope: "cell" | "row") => this.hooks.onFit(this.fitMode.value as FitMode, scope, this.sameScale.checked);

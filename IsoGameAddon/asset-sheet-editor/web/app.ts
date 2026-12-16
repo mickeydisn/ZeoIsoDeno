@@ -16,10 +16,13 @@
 import { byId, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../lib/web/dom.ts";
 import { clampNum } from "../../lib/engine/core/num.ts";
 import { fixedName } from "../../lib/engine/asset/fixedSheet.ts";
-import { deleteFixed, fetchState, putConfig, putFixed, SheetCache } from "./api.ts";
+import { deleteFixed, fetchState, putConfig, putFixed, putSource, renameSheet, SheetCache } from "./api.ts";
+import { sheetFileName, sheetNameError } from "../../lib/engine/asset/sheet/rename.ts";
 import {
+  CELL_H,
   copyCell,
   defaultMods,
+  derivedRows,
   emptyCell,
   emptySheetMods,
   mergeCell,
@@ -38,7 +41,7 @@ import {
   swapCells,
 } from "../../lib/engine/asset/sheet/model.ts";
 import { renderSheet } from "./render.ts";
-import type { CellPos, Mirror, Mods, Scope } from "./types.ts";
+import type { CellPos, DirConfig, Mirror, Mods, Scope, SheetFile } from "./types.ts";
 import type { AppContext, AppState, Current, DirEntry, SheetFilter } from "./ui/context.ts";
 import { FileListView } from "./ui/fileList.ts";
 import { InspectorView } from "./ui/inspector.ts";
@@ -50,6 +53,32 @@ const STORE_KEY = "sheet-editor";
 const SCALE = { min: 0.1, max: 4 };
 
 const clone = <T>(v: T): T => structuredClone(v);
+
+/**
+ * A sheet read from its _fixed file (onlyFixed) has the generated rows of
+ * its config under its source rows: they are not part of the source.
+ */
+function withoutDerived(files: SheetFile[], config: DirConfig): SheetFile[] {
+  for (const f of files) {
+    const n = f.onlyFixed ? derivedRows(config.sheets[f.name], Infinity).length : 0;
+    if (n && f.height - n * CELL_H >= CELL_H) f.height -= n * CELL_H;
+  }
+  return files;
+}
+
+function cropCanvas(source: CanvasImageSource, width: number, height: number): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = width;
+  c.height = height;
+  c.getContext("2d")!.drawImage(source, 0, 0);
+  return c;
+}
+
+async function pngOf(canvas: HTMLCanvasElement): Promise<Blob> {
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+  if (!blob) throw new Error("could not encode a PNG");
+  return blob;
+}
 
 export class SheetEditorApp implements AppContext {
   readonly images = new SheetCache();
@@ -98,7 +127,7 @@ export class SheetEditorApp implements AppContext {
       this.state.confDir = server.confDir;
       this.state.dirs = server.dirs.map((d) => {
         const config = parseConfig(d.config, d.dir);
-        return { dir: d.dir, files: d.files, config, saved: clone(config.sheets) };
+        return { dir: d.dir, files: withoutDerived(d.files, config), config, saved: clone(config.sheets) };
       });
       const sel = this.state.selected;
       if (sel && !this.findFile(sel.dir, sel.file)) this.state.selected = null;
@@ -252,6 +281,43 @@ export class SheetEditorApp implements AppContext {
     this.setStatus(`${cur.file.name}: modifiers cleared. Save to apply.`);
   }
 
+  async renameSheet(name: string): Promise<void> {
+    const cur = this.current();
+    if (!cur || this.saving) return;
+    const { entry, file } = cur;
+    const to = sheetFileName(name);
+    if (to === file.name) return;
+    const invalid = sheetNameError(to);
+    if (invalid) return this.setStatus(invalid, "error");
+    // The server renames the sheet in the saved config: unsaved changes of the folder go first.
+    if (this.isDirDirty(entry)) {
+      if (!confirm(`${entry.dir} has changes not saved. Save them, then rename ${file.name} to ${to}?`)) return;
+      await this.save([entry]);
+      if (this.isDirDirty(entry)) return;
+    }
+    try {
+      const done = await renameSheet(entry.dir, file.name, to);
+      await this.reloadDir(entry.dir, done.to);
+      const configs = done.configs.length ? ` Updated ${done.configs.join(", ")}.` : "";
+      this.setStatus(`Renamed ${file.name} to ${done.to} (${done.files.length} PNG).${configs}`);
+    } catch (error) {
+      this.setStatus(`Could not rename ${file.name}: ${(error as Error).message}`, "error");
+    }
+  }
+
+  /** Reads one folder from the server again (the others keep their unsaved changes), and shows sheet `file`. */
+  private async reloadDir(dir: string, file: string): Promise<void> {
+    const server = await fetchState();
+    const d = server.dirs.find((x) => x.dir === dir);
+    const i = this.state.dirs.findIndex((x) => x.dir === dir);
+    if (!d || i < 0) return void this.load();
+    const config = parseConfig(d.config, d.dir);
+    this.state.dirs[i] = { dir: d.dir, files: withoutDerived(d.files, config), config, saved: clone(config.sheets) };
+    this.state.selected = null;
+    (document.activeElement as HTMLElement | null)?.blur();
+    this.select(dir, file);
+  }
+
   setGuide(key: "tiles" | "form", value: boolean): void {
     this.state.guides[key] = value;
     this.saveUi();
@@ -322,6 +388,12 @@ export class SheetEditorApp implements AppContext {
       let written = 0, removed = 0;
       for (const file of changed) {
         const mods = entry.config.sheets[file.name];
+        if (file.onlyFixed) {
+          // Its source is its _fixed file: written first without the generated rows (else the server copies all of it).
+          const source = await this.images.get(entry.dir, file.name);
+          await putSource(entry.dir, file.name, await pngOf(cropCanvas(source, file.width, file.height))).catch(() => {});
+          file.onlyFixed = false;
+        }
         if (sheetModsEmpty(mods)) {
           if ((await deleteFixed(entry.dir, file.name)).deleted) removed++;
           file.fixed = false;

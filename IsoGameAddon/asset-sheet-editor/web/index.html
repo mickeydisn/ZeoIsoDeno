@@ -77,6 +77,22 @@
     </section>
 
     <aside class="inspector" id="inspector">
+      <details class="insp-sec disclose" id="sheetSec" open>
+        <summary><h2>Sheet</h2><span class="hint" id="sheetSize"></span></summary>
+        <div class="inspector-body">
+          <form class="field-row rename-row" id="renameForm" autocomplete="off">
+            <label class="field" title="Renames the PNG, its _fixed.png, and the sheet in this folder's Sheet Editor and Row Composer configs">Name
+              <input id="sheetName" type="text" spellcheck="false" required></label>
+            <button type="submit" id="btnRename" disabled>Rename</button>
+          </form>
+          <dl class="stats" id="sheetStats"></dl>
+          <p class="hint" id="sheetNote"></p>
+          <div class="btn-row">
+            <a class="btn" id="composerLink" href="#" title="Open this folder in the Row Composer">Row Composer</a>
+            <button type="button" class="danger" id="btnClearSheet">Clear modifiers</button>
+          </div>
+        </div>
+      </details>
       <details class="insp-sec disclose" id="modSec" open>
         <summary><h2>Modifiers</h2><span class="hint" id="scopeLabel"></span></summary>
         <div class="tabs" role="tablist" aria-label="Where the modifiers apply">
@@ -114,17 +130,6 @@
         </div>
       </details>
       <div id="tileIsoMount"></div>
-      <details class="insp-sec disclose" id="sheetSec" open>
-        <summary><h2>Sheet</h2><span class="hint" id="sheetSize"></span></summary>
-        <div class="inspector-body">
-          <dl class="stats" id="sheetStats"></dl>
-          <p class="hint" id="sheetNote"></p>
-          <div class="btn-row">
-            <a class="btn" id="composerLink" href="#" title="Open this folder in the Row Composer">Row Composer</a>
-            <button type="button" class="danger" id="btnClearSheet">Clear modifiers</button>
-          </div>
-        </div>
-      </details>
       <details class="insp-sec disclose" id="keysSec">
         <summary><h2>Keys</h2></summary>
         <div class="inspector-body">

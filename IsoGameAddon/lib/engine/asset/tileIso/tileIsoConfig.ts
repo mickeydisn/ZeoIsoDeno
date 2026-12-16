@@ -83,6 +83,10 @@ export type FormKind =
 /** Kinds that were removed: a stored one is read as a box. */
 export const LEGACY_KINDS: Readonly<Record<string, FormKind>> = { cylinder: "box", vault: "box", tunnel: "box" };
 
+/** The forms with a slope: they have a start height (`b`). */
+export const SLOPED_KINDS: readonly FormKind[] = ["slope", "roofCorner", "roofValley", "pyramid"];
+export const isSloped = (kind: FormKind): boolean => SLOPED_KINDS.includes(kind);
+
 export const FORM_KINDS: readonly [FormKind, string, string][] = [
   ["tile", "Tile", "A flat footprint: floor, rug"],
   ["box", "Box", "A box: cube, wall, perso, item"],
@@ -99,7 +103,7 @@ export interface TileIsoForm {
   /** Footprint, in tiles: along the form's own x (w) and y (d). */
   w: number;
   d: number;
-  /** Height in levels. */
+  /** Height in levels (of a sloped form: of the slope, above its start). */
   h: number;
   /** Footprint centre from the tile centre, in tiles (in the NE cell). */
   x: number;
@@ -108,6 +112,11 @@ export interface TileIsoForm {
   z: number;
   /** Thickness of the walls of a wall corner, in tiles. */
   t: number;
+  /**
+   * Where the slope starts, in levels above the base (sloped forms only,
+   * SLOPED_KINDS): straight walls up to it, then the slope rises h more.
+   */
+  b: number;
   /** Quarter turns in the NE cell (0..3). */
   rot: number;
   /** The other cells of a row turn with their direction. */
@@ -208,6 +217,7 @@ const form = (kind: FormKind, w: number, d: number, h: number, more: Partial<Til
   y: 0,
   z: 0,
   t: WALL_T,
+  b: 0,
   rot: 0,
   turn: true,
   ...more,

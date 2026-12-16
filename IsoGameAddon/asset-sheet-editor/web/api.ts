@@ -16,9 +16,17 @@ export const putConfig = (config: DirConfig): Promise<{ saved: string }> =>
 export const putFixed = (dir: string, file: string, png: Blob): Promise<{ written: string }> =>
   fetchJson(`${API}/fixed/${sheetPath(dir, file)}`, { method: "PUT", body: png, headers: { "Content-Type": "image/png" } });
 
+/** Writes <dir>/<name>.png when it is missing (the source of a sheet read from its _fixed file). */
+export const putSource = (dir: string, file: string, png: Blob): Promise<{ written: string }> =>
+  fetchJson(`${API}/source/${sheetPath(dir, file)}`, { method: "PUT", body: png, headers: { "Content-Type": "image/png" } });
+
 /** Removes <dir>/<name>_fixed.png (no error when there is none). */
 export const deleteFixed = (dir: string, file: string): Promise<{ deleted: string | null }> =>
   fetchJson(`${API}/fixed/${sheetPath(dir, file)}`, { method: "DELETE" });
+
+/** Renames sheet `from` of `dir` (its PNG, its _fixed.png and the configs that name it). */
+export const renameSheet = (dir: string, from: string, to: string): Promise<{ to: string; files: string[]; configs: string[] }> =>
+  fetchJson(`${API}/rename/${encodeURIComponent(dir)}`, jsonBody("POST", { from, to }));
 
 export const imageUrl = (dir: string, file: string): string =>
   `${API}/image?dir=${encodeURIComponent(dir)}&file=${encodeURIComponent(file)}`;

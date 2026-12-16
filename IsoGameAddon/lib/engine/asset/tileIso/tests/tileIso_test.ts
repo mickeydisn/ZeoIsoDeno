@@ -72,7 +72,7 @@ Deno.test("tile iso: hull, bottom chain and masks", () => {
 Deno.test("tile iso: conf file format round-trips, only what is set", () => {
   assertEquals(tileIsoToFile(defaultTileIso()), { form: "box", w: 1, d: 1, h: 1 });
   const wall = normalizeTileIso({ form: "box", w: 1, d: 0.12, h: 1, y: 0.44, rot: 2, turn: false, mask: "base", margin: 3 });
-  assertEquals(wall.form, { kind: "box", w: 1, d: 0.12, h: 1, x: 0, y: 0.44, z: 0, t: 0.12, rot: 2, turn: false });
+  assertEquals(wall.form, { kind: "box", w: 1, d: 0.12, h: 1, x: 0, y: 0.44, z: 0, t: 0.12, b: 0, rot: 2, turn: false });
   assertEquals(normalizeTileIso(tileIsoToFile(wall)), wall);
   assertEquals(normalizeTileIso(wall), wall, "in-memory shape");
   // Bad values: clamped, or the fallback.
@@ -178,4 +178,25 @@ Deno.test("tile iso: removed forms read as cube / wall", () => {
   assertEquals(normalizeTileIso({ form: "box", w: 0.12, d: 1, h: 0.5, x: 0.44 }).form, wall);
   // A custom form close to an old one stays as it is.
   assertEquals(normalizeTileIso({ form: "box", w: 1, d: 1, h: 0.6 }).form.h, 0.6);
+});
+
+Deno.test("tile iso: a sloped form starts its slope at b, on straight walls", () => {
+  const L = TILE_ISO.levelH;
+  // Slope: the low edge at b, the high one at b + h; the base stays on the tile.
+  const slope = normalizeTileIso({ form: "slope", w: 1, d: 1, h: 1, b: 0.5 }).form;
+  const s = formDraw(slope, "NE");
+  assertEquals(s.top![0], { x: 96, y: 216 - 0.5 * L });
+  assertEquals(Math.min(...s.hull.map((p) => p.y)), 152 - 1.5 * L);
+  assert(s.base.some((p) => p.x === 96 && p.y === 216));
+  assertEquals(s.lines.length, 4, "two high corners, two walls under the low edge");
+  assertEquals(formDraw({ ...slope, b: 0 }, "NE").lines.length, 2, "no wall when the slope starts at the base");
+  // Roof corners and pyramid: raised by b.
+  for (const kind of ["roofCorner", "roofValley", "pyramid"]) {
+    const top0 = Math.min(...formDraw(normalizeTileIso({ form: kind, w: 1, d: 1, h: 1 }).form).hull.map((p) => p.y));
+    const top1 = Math.min(...formDraw(normalizeTileIso({ form: kind, w: 1, d: 1, h: 1, b: 0.5 }).form).hull.map((p) => p.y));
+    assertAlmostEquals(top0 - top1, 0.5 * L, 1e-9, kind);
+  }
+  // Saved when set, for a sloped form only.
+  assertEquals(tileIsoToFile({ form: slope, mask: "off", margin: 0 }), { form: "slope", w: 1, d: 1, h: 1, b: 0.5 });
+  assertEquals(normalizeTileIso({ form: "box", w: 1, d: 1, h: 1, b: 0.5 }).form.b, 0);
 });

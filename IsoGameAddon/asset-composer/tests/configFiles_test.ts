@@ -59,7 +59,9 @@ Deno.test("newAssetConfig: one group per sheet with all its rows, readable by th
   assertEquals(state.groups.length, dir.sheets + 1);
   for (const group of state.groups.slice(1)) {
     const file = group.rows[0]?.file ?? `${group.name}.png`;
-    const { height } = await pngSize(`${REPO_ROOT}/${ASSET_GEN_DIRECTORY_PATH}/${dir.dir}/${file}`);
+    // The file read: its _fixed one when the Sheet Editor wrote one (with its generated rows).
+    const read = dir.fixed.includes(file) ? file.replace(/\.png$/i, "_fixed.png") : file;
+    const { height } = await pngSize(`${REPO_ROOT}/${ASSET_GEN_DIRECTORY_PATH}/${dir.dir}/${read}`);
     const layout = layoutOf(state, file);
     assertEquals(group.rows.length, unitCount(height, layout), group.name);
     assert(group.rows.every((r, i) => r.file === file && r.index === i));

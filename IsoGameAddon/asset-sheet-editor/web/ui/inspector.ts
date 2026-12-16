@@ -4,7 +4,8 @@
  *  - Modifiers: the scope tabs (sheet, selected row, selected cell) and the
  *    modifiers of that scope: shift, scale (and scale X / Y), flip, mirror,
  *    colours; then what the selected cell is drawn with (the three summed).
- *  - Sheet: what is modified, where the result goes, a link to the Row Composer.
+ *  - Sheet (first): its name (Rename), what is modified, where the result goes,
+ *    a link to the Row Composer.
  * The fields are in index.html; render() only writes their values (never into
  * the field being typed in).
  */
@@ -12,6 +13,7 @@ import { byId, h, writeIdle } from "../../../lib/web/dom.ts";
 import { appHref } from "../../../lib/web/appNav.ts";
 import { typedNum, type NumRange } from "../../../lib/engine/core/num.ts";
 import { fixedName } from "../../../lib/engine/asset/fixedSheet.ts";
+import { sheetFileName } from "../../../lib/engine/asset/sheet/rename.ts";
 import {
   cellKey,
   effectiveMods,
@@ -75,6 +77,12 @@ export class InspectorView {
     });
     byId("btnResetScope").addEventListener("click", () => ctx.resetScope());
     byId("btnClearSheet").addEventListener("click", () => ctx.clearSheet());
+    const name = byId<HTMLInputElement>("sheetName");
+    name.addEventListener("input", () => this.renderRename());
+    byId("renameForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      void ctx.renameSheet(name.value);
+    });
     byId("btnRestoreCell").addEventListener("click", () => ctx.state.cell && ctx.moveCell("restore", ctx.state.cell));
     byId("btnEmptyCell").addEventListener("click", () => ctx.state.cell && ctx.moveCell("empty", ctx.state.cell));
   }
@@ -153,6 +161,13 @@ export class InspectorView {
     byId<HTMLButtonElement>("btnEmptyCell").disabled = !!layers && !layers.length;
   }
 
+  /** Rename is on when the name typed differs from the sheet's. */
+  private renderRename(): void {
+    const cur = this.ctx.current();
+    const typed = byId<HTMLInputElement>("sheetName").value.trim();
+    byId<HTMLButtonElement>("btnRename").disabled = !cur || !typed || sheetFileName(typed) === cur.file.name;
+  }
+
   private renderSheet(): void {
     const { state } = this.ctx;
     const cur = this.ctx.current();
@@ -162,6 +177,11 @@ export class InspectorView {
     const clear = byId<HTMLButtonElement>("btnClearSheet");
     link.hidden = !cur;
     clear.disabled = !cur || sheetModsEmpty(cur.mods);
+    const name = byId<HTMLInputElement>("sheetName");
+    name.disabled = !cur;
+    // Not while the name is being typed: a redraw would undo it.
+    if (document.activeElement !== name || !cur) name.value = cur ? cur.file.name.replace(/\.png$/i, "") : "";
+    this.renderRename();
     if (!cur) {
       byId("sheetSize").textContent = "";
       stats.replaceChildren();
@@ -176,7 +196,7 @@ export class InspectorView {
     const row = (dt: string, dd: string) => [h("dt", null, dt), h("dd", null, dd)];
     stats.replaceChildren(
       ...row("Grid", `${grid.cols} × ${grid.rows} cells`),
-      ...row("Modified", [c.sheet && "sheet", c.rows && `${c.rows} rows`, c.cells && `${c.cells} cells`, c.moved && `${c.moved} moved cells`, c.masks && `${c.masks} masked rows`].filter(Boolean).join(", ") || "nothing"),
+      ...row("Modified", [c.sheet && "sheet", c.rows && `${c.rows} rows`, c.cells && `${c.cells} cells`, c.moved && `${c.moved} moved cells`, c.masks && `${c.masks} masked rows`, c.derived && `${c.derived} generated rows`].filter(Boolean).join(", ") || "nothing"),
       ...row("Output", out),
     );
     const dirty = this.ctx.isSheetDirty(entry, file.name);

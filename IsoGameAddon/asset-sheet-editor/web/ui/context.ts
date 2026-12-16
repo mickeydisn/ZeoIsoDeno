@@ -63,6 +63,8 @@ export interface AppContext {
    */
   moveCell(op: "drop" | "merge" | "empty" | "restore", src: CellPos, dst?: CellPos): void;
   clearSheet(): void;
+  /** Renames the current sheet (its PNG files and the configs that name it); `name` with or without .png. */
+  renameSheet(name: string): Promise<void>;
   /** Where the pixels of a cell of the current sheet are before its shift and scale (auto fit). */
   cellStats(row: number, col: number): PixelStats | null;
   /** Shows or hides a guide of the tile iso (Tile iso set). */

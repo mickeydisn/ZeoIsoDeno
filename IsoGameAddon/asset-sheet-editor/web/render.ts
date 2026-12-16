@@ -7,6 +7,9 @@
  * its centre, horizontal flip, colours, and last the mirror of one half
  * onto the other (cut at the cell centre). Nothing leaves its cell. Then
  * the row's tile iso mask erases its part of the cell (it is saved too).
+ * Under the source rows, the derived rows (roof corners of a slope row, wall
+ * corner of a wall row, lib/engine/asset/tileIso/derive.ts) are built from
+ * the cells drawn.
  * Guides (grid, the game's tile, the row's form, selection) are for the stage only.
  */
 import {
@@ -15,6 +18,7 @@ import {
   cellLayers,
   colDir,
   combineMods,
+  derivedRows,
   effectiveMods,
   hasColour,
   isDefaultMods,
@@ -24,6 +28,16 @@ import {
 import { adjustColours } from "../../lib/engine/asset/sheet/pixels.ts";
 import type { PixelStats } from "../../lib/engine/asset/tileIso/fit.ts";
 import type { TileIsoConf } from "../../lib/engine/asset/tileIso/model.ts";
+import {
+  DERIVE_A_FIRST,
+  DERIVE_B_FIRST,
+  DERIVE_KINDS,
+  type DerivedRow,
+  deriveLabels,
+  derivePlan,
+  type DeriveSource,
+} from "../../lib/engine/asset/tileIso/derive.ts";
+import { TILE_ISO } from "../../lib/engine/asset/tileIso/tileIsoConfig.ts";
 import { applyTileIsoMask, cellPixelStats, drawTileIsoGuide } from "../../lib/web/tileIso/tileIsoDraw.ts";
 import type { CellPos, Mods, SheetMods } from "./types.ts";
 
@@ -34,6 +48,8 @@ export const GUIDE = {
   moved: "rgba(120,156,214,.9)",
   drop: "rgba(255,200,0,.9)",
   merge: "rgba(0,220,100,.95)",
+  /** Tint of a derived (generated) row. */
+  derived: "rgba(120,156,214,.10)",
 } as const;
 
 export type Source = ImageBitmap | HTMLImageElement | HTMLCanvasElement;
@@ -90,6 +106,7 @@ export class CellRenderer {
       cells: {},
       layers: mods?.layers ?? {},
       tiles: {},
+      derive: {},
     };
     const c = document.createElement("canvas");
     c.width = CELL_W;
@@ -144,21 +161,94 @@ export class CellRenderer {
   }
 }
 
+/** The rows a sheet shows: its source grid, then its derived rows (from the top of `top` px). */
+export interface SheetLayout {
+  cols: number;
+  rows: number;
+  derived: DerivedRow[];
+  /** Where the first derived row starts, in px. */
+  top: number;
+  width: number;
+  height: number;
+}
+
+export function sheetLayout(width: number, height: number, mods: SheetMods | undefined): SheetLayout {
+  const { cols, rows } = sheetGrid(width, height);
+  const derived = derivedRows(mods, rows);
+  const top = derived.length ? rows * CELL_H : height;
+  return { cols, rows, derived, top, width, height: top + derived.length * CELL_H };
+}
+
 /**
- * The whole sheet with its modifiers, the size of the source: what is
- * written to <name>_fixed.png.
+ * The whole sheet with its modifiers, the size of the source plus its
+ * derived rows: what is written to <name>_fixed.png.
  */
 export function renderSheet(source: Source, width: number, height: number, mods: SheetMods | undefined, renderer = new CellRenderer()): HTMLCanvasElement {
+  const layout = sheetLayout(width, height, mods);
   const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = layout.width;
+  canvas.height = layout.height;
   const ctx = canvas.getContext("2d")!;
-  const { cols, rows } = sheetGrid(width, height);
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) renderer.drawCell(ctx, source, mods, r, c, c * CELL_W, r * CELL_H);
+  for (let r = 0; r < layout.rows; r++) {
+    for (let c = 0; c < layout.cols; c++) renderer.drawCell(ctx, source, mods, r, c, c * CELL_W, r * CELL_H);
   }
+  drawDerivedRows(ctx, layout);
   return canvas;
 }
+
+// ---------- derived rows ----------
+
+/** Labels by form and plan: the odd turns cast rays, once. */
+const labelCache = new Map<string, Uint8Array>();
+
+/**
+ * Draws the derived rows of `layout` on `ctx`, from its source cells already
+ * drawn there (modifiers and masks applied), then masks them with their form.
+ */
+export function drawDerivedRows(ctx: CanvasRenderingContext2D, layout: SheetLayout): void {
+  const dirs = Array.from({ length: layout.cols }, (_, c) => colDir(c));
+  const work = document.createElement("canvas");
+  work.width = CELL_W;
+  work.height = CELL_H;
+  const w = work.getContext("2d", { willReadFrequently: true })!;
+  const pixels = (row: number, src: DeriveSource): Uint8ClampedArray => {
+    w.setTransform(1, 0, 0, 1, 0, 0);
+    w.clearRect(0, 0, CELL_W, CELL_H);
+    w.imageSmoothingEnabled = false;
+    w.translate(Math.round(src.dx), Math.round(src.dy));
+    if (src.mirror) {
+      w.translate(2 * TILE_ISO.anchorX, 0);
+      w.scale(-1, 1);
+    }
+    w.drawImage(ctx.canvas, src.col * CELL_W, row * CELL_H, CELL_W, CELL_H, 0, 0, CELL_W, CELL_H);
+    return w.getImageData(0, 0, CELL_W, CELL_H).data;
+  };
+  layout.derived.forEach((d, i) => {
+    const y = layout.top + i * CELL_H;
+    ctx.clearRect(0, y, layout.cols * CELL_W, CELL_H);
+    const src = d.source;
+    for (let c = 0; c < layout.cols; c++) {
+      const plan = derivePlan(src, d.kind, dirs, c);
+      if (!plan) continue;
+      const key = JSON.stringify([src, plan.kind, plan.k]);
+      let labels = labelCache.get(key);
+      if (!labels) labelCache.set(key, labels = deriveLabels(src, plan));
+      const a = pixels(d.from, plan.a), b = pixels(d.from, plan.b);
+      const out = new ImageData(CELL_W, CELL_H);
+      for (let p = 0; p < labels.length; p++) {
+        const l = labels[p];
+        const from = l === 1 ? a : l === 2 ? b : l === DERIVE_A_FIRST ? (a[p * 4 + 3] ? a : b) : l === DERIVE_B_FIRST ? (b[p * 4 + 3] ? b : a) : null;
+        if (from) for (let k = p * 4; k < p * 4 + 4; k++) out.data[k] = from[k];
+      }
+      ctx.putImageData(out, c * CELL_W, y);
+      applyTileIsoMask(ctx, c * CELL_W, y, d.conf, dirs[c]);
+    }
+  });
+}
+
+/** Name of a derived row, for the guides and the status ("Outer corner of row 3"). */
+export const derivedLabel = (d: DerivedRow): string =>
+  `${DERIVE_KINDS.find(([k]) => k === d.kind)?.[1] ?? d.kind} of row ${d.from}`;
 
 /** Guides of cell (row, col) at (x, y): drawn over the cell, never exported. */
 export function drawCellGuides(ctx: CanvasRenderingContext2D, g: Guides, row: number, col: number, x: number, y: number): void {

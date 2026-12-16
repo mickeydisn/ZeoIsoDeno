@@ -7,6 +7,7 @@ import {
   DEFAULT_PRESET,
   FORM_KINDS,
   type FormKind,
+  isSloped,
   LEGACY_KINDS,
   LEGACY_PRESETS,
   MASK_MODES,
@@ -52,6 +53,8 @@ export function normalizeTileIso(raw: unknown, fallback: TileIsoConf = defaultTi
     z: clampNum(f.z, R.lift, fb.z),
     // Only a wall corner has a thickness: the other forms keep the default one.
     t: kind === "corner" ? clampNum(f.t, R.thick, fb.kind === "corner" ? fb.t : WALL_T) : WALL_T,
+    // Only a sloped form has a start height.
+    b: isSloped(kind) ? clampNum(f.b, R.height, isSloped(fb.kind) ? fb.b : 0) : 0,
     rot: clampNum(f.rot, R.rot, fb.rot),
     turn: typeof f.turn === "boolean" ? f.turn : fb.turn,
   };
@@ -68,7 +71,7 @@ export function normalizeTileIso(raw: unknown, fallback: TileIsoConf = defaultTi
 export const sameTileIso = (a: TileIsoConf, b: TileIsoConf): boolean =>
   JSON.stringify(normalizeTileIso(a)) === JSON.stringify(normalizeTileIso(b));
 
-/** The conf on disk: { form, w, d, h } then only what is set (x, y, z, t of a wall corner, rot, turn, mask, margin). */
+/** The conf on disk: { form, w, d, h } then only what is set (x, y, z, t of a wall corner, b of a sloped form, rot, turn, mask, margin). */
 export function tileIsoToFile(c: TileIsoConf): Record<string, string | number | boolean> {
   const n = normalizeTileIso(c);
   const f = n.form;
@@ -77,6 +80,7 @@ export function tileIsoToFile(c: TileIsoConf): Record<string, string | number | 
   if (f.y) out.y = f.y;
   if (f.z) out.z = f.z;
   if (f.kind === "corner") out.t = f.t;
+  if (f.b) out.b = f.b;
   if (f.rot) out.rot = f.rot;
   if (!f.turn) out.turn = false;
   if (n.mask !== "off") out.mask = n.mask;

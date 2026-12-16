@@ -5,12 +5,15 @@
  * them (grid, iso tiles, selected row and cell). Click selects a cell and its
  * row; dragging moves the current scope. Shift+drag a cell onto another: copy
  * (onto an empty cell) or swap; with Ctrl/Cmd, merge (drawn over the target);
- * onto the trash, empty it.
+ * onto the trash, empty it. Under the source rows, the derived rows (roof
+ * corners of a slope row, wall corner of a wall row) are drawn
+ * from its cells: they cannot be edited.
  */
 import { byId } from "../../../lib/web/dom.ts";
-import { CELL_H, CELL_W, scopeMods, sheetGrid, tileOfRow } from "../../../lib/engine/asset/sheet/model.ts";
+import { CELL_H, CELL_W, colDir, scopeMods, sheetGrid, tileOfRow } from "../../../lib/engine/asset/sheet/model.ts";
+import { drawTileIsoGuide } from "../../../lib/web/tileIso/tileIsoDraw.ts";
 import type { PixelStats } from "../../../lib/engine/asset/tileIso/fit.ts";
-import { CellRenderer, drawCellGuides } from "../render.ts";
+import { CellRenderer, drawCellGuides, drawDerivedRows, derivedLabel, GUIDE, type SheetLayout, sheetLayout } from "../render.ts";
 import type { CellPos } from "../types.ts";
 import type { AppContext } from "./context.ts";
 
@@ -78,8 +81,6 @@ export class StageView {
       byId("stageHint").textContent = "Pick a sheet on the left.";
       return;
     }
-    const { cols, rows } = sheetGrid(cur.file.width, cur.file.height);
-    byId("stageHint").textContent = `${cur.file.width}×${cur.file.height} · ${cols} columns × ${rows} rows of ${CELL_W}×${CELL_H}`;
     const key = `${cur.entry.dir}/${cur.file.name}`;
     if (key !== this.key || !this.source) {
       const token = ++this.loading;
@@ -93,39 +94,66 @@ export class StageView {
         if (token === this.loading) this.ctx.setStatus(`Could not load ${key}: ${(error as Error).message}`, "error");
         return;
       }
-      for (const c of [this.cells, this.overlay]) {
-        c.width = cur.file.width;
-        c.height = cur.file.height;
-      }
-      this.shot.style.setProperty("--pxw", String(cur.file.width));
-      this.shot.style.setProperty("--pxh", String(cur.file.height));
       this.shot.hidden = false;
     }
+    this.fitSize();
     this.drawCells();
     this.drawGuides();
+  }
+
+  /** The rows of the current sheet: its source grid, then its derived rows. */
+  private layout(): SheetLayout | null {
+    const cur = this.ctx.current();
+    return cur ? sheetLayout(cur.file.width, cur.file.height, cur.mods) : null;
+  }
+
+  /** Sizes the canvases to the sheet and its derived rows. True when they changed (and were cleared). */
+  private fitSize(): boolean {
+    const l = this.layout();
+    if (!l) return false;
+    const n = l.derived.length;
+    byId("stageHint").textContent = `${l.width}×${l.top} · ${l.cols} columns × ${l.rows} rows of ${CELL_W}×${CELL_H}` +
+      (n ? ` · + ${n} generated row${n === 1 ? "" : "s"} (read-only)` : "");
+    if (this.cells.width === l.width && this.cells.height === l.height) return false;
+    for (const c of [this.cells, this.overlay]) {
+      c.width = l.width;
+      c.height = l.height;
+    }
+    this.shot.style.setProperty("--pxw", String(l.width));
+    this.shot.style.setProperty("--pxh", String(l.height));
+    return true;
   }
 
   /** Draws the cells `list` (default: all) with their modifiers, or the source when "Original" is on. */
   drawCells(list?: [number, number][]): void {
     const cur = this.ctx.current();
-    if (!cur || !this.source) return;
+    const l = this.layout();
+    if (!cur || !l || !this.source) return;
+    // The derived rows came or went: everything is drawn again.
+    if (this.fitSize()) {
+      list = undefined;
+      this.drawGuides();
+    }
     const g = this.cells.getContext("2d")!;
     if (this.ctx.state.original) {
       g.clearRect(0, 0, this.cells.width, this.cells.height);
-      g.drawImage(this.source, 0, 0);
+      g.drawImage(this.source, 0, 0, l.width, l.top, 0, 0, l.width, l.top);
       return;
     }
-    const { cols, rows } = sheetGrid(cur.file.width, cur.file.height);
+    const { cols, rows } = l;
     const all = list ?? Array.from({ length: rows * cols }, (_, i) => [Math.floor(i / cols), i % cols] as [number, number]);
     for (const [r, c] of all) this.renderer.drawCell(g, this.source, cur.mods, r, c, c * CELL_W, r * CELL_H);
+    if (l.derived.length) drawDerivedRows(g, l);
   }
 
   drawGuides(): void {
     const cur = this.ctx.current();
     if (!cur || !this.source) return;
+    const l = this.layout();
+    if (!l) return;
     const g = this.overlay.getContext("2d")!;
     g.clearRect(0, 0, this.overlay.width, this.overlay.height);
-    const { cols, rows } = sheetGrid(cur.file.width, cur.file.height);
+    const { cols, rows } = l;
     const d = this.cellDrag;
     const guides = {
       ...this.ctx.state.guides,
@@ -137,6 +165,27 @@ export class StageView {
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) drawCellGuides(g, guides, r, c, c * CELL_W, r * CELL_H);
     }
+    l.derived.forEach((d, i) => {
+      const y = l.top + i * CELL_H;
+      for (let c = 0; c < cols; c++) {
+        const x = c * CELL_W;
+        if (guides.grid) {
+          g.strokeStyle = GUIDE.grid;
+          g.lineWidth = 1;
+          g.strokeRect(x + 0.5, y + 0.5, CELL_W - 1, CELL_H - 1);
+        }
+        if (guides.tiles || guides.form) drawTileIsoGuide(g, x, y, d.conf, colDir(c), { tile: guides.tiles, form: guides.form });
+      }
+      // Read-only: a tint and its name.
+      g.fillStyle = GUIDE.derived;
+      g.fillRect(0, y, cols * CELL_W, CELL_H);
+      const text = `${derivedLabel(d)} · generated, read-only`;
+      g.font = "600 13px system-ui, sans-serif";
+      g.fillStyle = "rgba(0,0,0,.6)";
+      g.fillRect(4, y + 4, g.measureText(text).width + 12, 20);
+      g.fillStyle = "#cfe0ff";
+      g.fillText(text, 10, y + 18);
+    });
   }
 
   /** Scrolls the selected cell into view. */
@@ -165,8 +214,16 @@ export class StageView {
     if (!cur || e.button !== 0) return;
     const { x, y } = this.at(e);
     const { cols, rows } = sheetGrid(cur.file.width, cur.file.height);
-    const row = Math.min(rows - 1, Math.max(0, Math.floor(y / CELL_H)));
     const col = Math.min(cols - 1, Math.max(0, Math.floor(x / CELL_W)));
+    const l = this.layout();
+    if (l && l.derived.length && y >= l.top) {
+      // A derived row: its source row is what is edited.
+      const d = l.derived[Math.min(l.derived.length - 1, Math.floor((y - l.top) / CELL_H))];
+      this.ctx.selectCell({ row: d.from, col });
+      this.ctx.setStatus(`${derivedLabel(d)}: generated from it, read-only. Edit row ${d.from}, or turn it off in Tile iso set.`);
+      return;
+    }
+    const row = Math.min(rows - 1, Math.max(0, Math.floor(y / CELL_H)));
     this.ctx.selectCell({ row, col });
     if (this.ctx.state.original) return;
     if (e.shiftKey) {
@@ -221,8 +278,8 @@ export class StageView {
     const r = this.overlay.getBoundingClientRect();
     const inside = e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom;
     let over: CellPos | null = null;
-    if (inside && cur && !d.trash) {
-      const { x, y } = this.at(e);
+    const { x, y } = this.at(e);
+    if (inside && cur && !d.trash && y < (this.layout()?.top ?? Infinity)) {
       const { cols, rows } = sheetGrid(cur.file.width, cur.file.height);
       over = { row: Math.min(rows - 1, Math.floor(y / CELL_H)), col: Math.min(cols - 1, Math.floor(x / CELL_W)) };
       if (over.row === d.src.row && over.col === d.src.col) over = null;

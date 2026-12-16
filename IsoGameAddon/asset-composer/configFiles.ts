@@ -34,7 +34,7 @@ import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../lib/server/webApp.ts";
 import { exists, fail, readPngSize } from "../lib/server/files.ts";
 import { ASSET_GEN_DIRECTORY_PATH, COMPOSER_CONF_DIR, SHEET_EDITOR_CONF_DIR } from "../../IsoConf/Constant.ts";
-import { parseConfig as parseSheetConfig } from "../lib/engine/asset/sheet/model.ts";
+import { CELL_H, derivedRows, parseConfig as parseSheetConfig } from "../lib/engine/asset/sheet/model.ts";
 import { tileIsoToFile } from "../lib/engine/asset/tileIso/model.ts";
 import { readAssetConfFiles } from "../../IsoGame/mapIso/asset/assetConfigFiles.ts";
 import { sourceSheets } from "../lib/engine/asset/fixedSheet.ts";
@@ -155,11 +155,19 @@ export interface SourceDirSummary {
   /** The files read from their <name>_fixed.png (Sheet Editor). */
   fixed: string[];
   config: string | null;
-  /** The tile iso the Sheet Editor sets: by file, then by its row of 224px (tileIsoToFile). */
+  /**
+   * The tile iso the Sheet Editor sets: by file, then by its row of 224px
+   * (tileIsoToFile); its generated rows (under the source rows of the _fixed
+   * file) have theirs.
+   */
   tiles: Record<string, Record<string, Record<string, string | number | boolean>>>;
 }
 
-/** The tile iso of the rows of img/asset-gen/<dir>, from IsoConf/asset-sheet-editor/<dir>.json ({} without one). */
+/**
+ * The tile iso of the rows of img/asset-gen/<dir>, from
+ * IsoConf/asset-sheet-editor/<dir>.json ({} without one), the generated rows
+ * included (numbered after the source rows).
+ */
 async function sheetTiles(dir: string): Promise<SourceDirSummary["tiles"]> {
   let raw: unknown;
   try {
@@ -169,10 +177,30 @@ async function sheetTiles(dir: string): Promise<SourceDirSummary["tiles"]> {
   }
   const out: SourceDirSummary["tiles"] = {};
   for (const [file, mods] of Object.entries(parseSheetConfig(raw, dir).sheets)) {
-    const rows = Object.entries(mods.tiles);
-    if (rows.length) out[file] = Object.fromEntries(rows.map(([row, conf]) => [row, tileIsoToFile(conf)]));
+    const rows = Object.entries(mods.tiles).map(([row, conf]) => [row, tileIsoToFile(conf)]);
+    const derived = derivedRows(mods, Infinity);
+    if (derived.length) {
+      const count = await sourceRowCount(dir, file, derived.length);
+      if (count !== null) {
+        derivedRows(mods, count).forEach((d, i) => rows.push([String(count + i), tileIsoToFile(d.conf)]));
+      }
+    }
+    if (rows.length) out[file] = Object.fromEntries(rows);
   }
   return out;
+}
+
+/**
+ * Source rows of sheet `file` of img/asset-gen/<dir>: its own PNG's, else
+ * its _fixed one's without its `derived` generated rows; null when neither
+ * is read.
+ */
+async function sourceRowCount(dir: string, file: string, derived: number): Promise<number | null> {
+  const at = (name: string) => readPngSize(join(REPO_ROOT, cleanRel(ASSET_GEN_DIRECTORY_PATH), dir, name)).catch(() => null);
+  const own = await at(file);
+  if (own) return Math.ceil(own.height / CELL_H);
+  const fixed = await at(file.replace(/\.png$/i, "_fixed.png"));
+  return fixed ? Math.max(0, Math.ceil(fixed.height / CELL_H) - derived) : null;
 }
 
 /** The folders of img/asset-gen that hold PNG sheets, with the config that reads each. */

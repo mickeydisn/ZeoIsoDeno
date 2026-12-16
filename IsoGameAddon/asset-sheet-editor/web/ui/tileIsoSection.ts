@@ -2,7 +2,9 @@
 /**
  * Right menu, after Modifiers (lib/web/tileIso/tileIsoPanel.ts):
  *  - "Tile iso set": the guides shown, the form and the mask of the selected
- *    cell's row, and giving them to every row;
+ *    cell's row, the rows a slope or a wall row generates (roof corners, wall
+ *    corner, drawn under the sheet: lib/engine/asset/tileIso/derive.ts),
+ *    and giving them to every row;
  *  - "Tile iso apply": the auto fit of its cells.
  * A cell's direction is its column's, as the game cuts a default / 8axes row
  * (NE NW SW SE, then N W S E). The fit writes the Cell modifiers: with the
@@ -14,8 +16,10 @@ import {
   colDir,
   combineMods,
   defaultMods,
+  deriveOfRow,
   emptySheetMods,
   normalizeMods,
+  setDeriveOfRow,
   setScopeMods,
   setTileOfRow,
   sheetGrid,
@@ -23,6 +27,7 @@ import {
 } from "../../../lib/engine/asset/sheet/model.ts";
 import { fitPlacement, fitScale, medianScale } from "../../../lib/engine/asset/tileIso/fit.ts";
 import type { FitMode } from "../../../lib/engine/asset/tileIso/tileIsoConfig.ts";
+import type { DeriveKind } from "../../../lib/engine/asset/tileIso/derive.ts";
 import type { TileIsoConf } from "../../../lib/engine/asset/tileIso/model.ts";
 import { TileIsoPanel } from "../../../lib/web/tileIso/tileIsoPanel.ts";
 import { byId } from "../../../lib/web/dom.ts";
@@ -41,6 +46,7 @@ export class TileIsoSection {
       onChange: (conf) => this.change(conf),
       onFit: (mode, scope, same) => this.fit(mode, scope, same),
       onApplyAll: (conf) => this.applyAll(conf),
+      onDerive: (kinds) => this.derive(kinds),
     });
     byId("tileIsoMount").replaceChildren(this.panel.setEl, this.panel.applyEl);
   }
@@ -56,7 +62,23 @@ export class TileIsoSection {
         : "Click a cell: its row gets a form and a mask, and its cells can be fitted onto it.");
       return;
     }
-    this.panel.set({ conf: tileOfRow(cur.mods, cell.row), label: `row ${cell.row}`, cell: true });
+    this.panel.set({
+      conf: tileOfRow(cur.mods, cell.row),
+      label: `row ${cell.row}`,
+      cell: true,
+      derive: cur.mods?.derive?.[String(cell.row)] ?? [],
+    });
+  }
+
+  /** The rows the selected slope or wall row generates. */
+  private derive(kinds: DeriveKind[]): void {
+    const cell = this.ctx.state.cell;
+    const found = this.mods();
+    if (!cell || !found) return;
+    if (!setDeriveOfRow(found.mods, cell.row, kinds)) return;
+    this.ctx.afterTileEdit();
+    const n = deriveOfRow(found.mods, cell.row).length;
+    this.ctx.setStatus(`Row ${cell.row}: ${n ? `${n} generated row${n === 1 ? "" : "s"} under the sheet` : "no generated row"}. Save to write the _fixed file.`);
   }
 
   /** The current sheet's modifiers, created when it has none. */

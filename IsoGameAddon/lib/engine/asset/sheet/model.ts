@@ -8,6 +8,7 @@ import { clampNum, type NumRange } from "../../core/num.ts";
 import type { CellPos, DirConfig, Layer, Mirror, Mods, Scope, SheetMods } from "./types.ts";
 import { defaultTileIso, normalizeTileIso, sameTileIso, type TileIsoConf, tileIsoMasks, tileIsoToFile } from "../tileIso/model.ts";
 import { SHEET_COL_DIRS } from "../tileIso/tileIsoConfig.ts";
+import { canDerive, DERIVE_KINDS, type DeriveKind, type DerivedRow, deriveKindsOf, derivedTileIso, isDeriveKind } from "../tileIso/derive.ts";
 
 export const CELL_W = ASSET_CELL_W;
 export const CELL_H = ASSET_CELL_H;
@@ -97,7 +98,7 @@ export function combineMods(outer: Mods, inner: Mods): Mods {
 
 export const cellKey = (row: number, col: number): string => `${row}:${col}`;
 
-export const emptySheetMods = (): SheetMods => ({ sheet: defaultMods(), rows: {}, cells: {}, layers: {}, tiles: {} });
+export const emptySheetMods = (): SheetMods => ({ sheet: defaultMods(), rows: {}, cells: {}, layers: {}, tiles: {}, derive: {} });
 
 // ---------- tile iso (by row) ----------
 
@@ -111,6 +112,40 @@ export function setTileOfRow(s: SheetMods, row: number, conf: TileIsoConf): bool
   if (sameTileIso(conf, defaultTileIso())) delete s.tiles[String(row)];
   else s.tiles[String(row)] = normalizeTileIso(conf);
   return true;
+}
+
+// ---------- derived rows (tileIso/derive.ts) ----------
+
+/** The rows row `row` (a slope or a wall) derives ([] when none, or when its form cannot). */
+export const deriveOfRow = (s: SheetMods | undefined, row: number): DeriveKind[] => {
+  const form = tileOfRow(s, row).form;
+  return (s?.derive?.[String(row)] ?? []).filter((k) => canDerive(form, k));
+};
+
+/** Sets the rows row `row` derives (kept in DERIVE_KINDS order). False when nothing changed. */
+export function setDeriveOfRow(s: SheetMods, row: number, kinds: DeriveKind[]): boolean {
+  const next = DERIVE_KINDS.map(([k]) => k).filter((k) => kinds.includes(k));
+  const key = String(row);
+  if (JSON.stringify(s.derive?.[key] ?? []) === JSON.stringify(next)) return false;
+  s.derive ??= {};
+  if (next.length) s.derive[key] = next;
+  else delete s.derive[key];
+  return true;
+}
+
+/**
+ * The derived rows of a sheet of `rows` source rows, in the order they are
+ * drawn under them: by source row, then DERIVE_KINDS.
+ */
+export function derivedRows(s: SheetMods | undefined, rows: number): DerivedRow[] {
+  const out: DerivedRow[] = [];
+  for (const key of Object.keys(s?.derive ?? {}).sort(byNumber)) {
+    const from = Number(key);
+    if (from >= rows) continue;
+    const src = tileOfRow(s, from);
+    for (const kind of deriveOfRow(s, from)) out.push({ from, kind, source: src.form, conf: derivedTileIso(src, kind) });
+  }
+  return out;
 }
 
 /** Direction of column `col`, as the game's default / 8axes layouts cut a row. */
@@ -222,21 +257,24 @@ export function setScopeMods(s: SheetMods, scope: Scope, row: number, col: numbe
   else map[key] = m;
 }
 
-/** No modifier, and no tile iso mask: the sheet renders as its source. */
+/** No modifier, no tile iso mask and no derived row: the sheet renders as its source. */
 export function sheetModsEmpty(s: SheetMods | undefined): boolean {
   return !s ||
     (isDefaultMods(s.sheet) && !Object.keys(s.rows).length && !Object.keys(s.cells).length && !Object.keys(s.layers).length &&
-      !Object.values(s.tiles ?? {}).some(tileIsoMasks));
+      !Object.values(s.tiles ?? {}).some(tileIsoMasks) && !derivedRows(s, Infinity).length);
 }
 
 /** How much of a sheet is modified, for the menu and the inspector. */
-export function modCounts(s: SheetMods | undefined): { sheet: boolean; rows: number; cells: number; moved: number; masks: number } {
+export function modCounts(
+  s: SheetMods | undefined,
+): { sheet: boolean; rows: number; cells: number; moved: number; masks: number; derived: number } {
   return {
     sheet: !!s && !isDefaultMods(s.sheet),
     rows: s ? Object.keys(s.rows).length : 0,
     cells: s ? Object.keys(s.cells).length : 0,
     moved: s ? Object.keys(s.layers).length : 0,
     masks: s ? Object.values(s.tiles ?? {}).filter(tileIsoMasks).length : 0,
+    derived: derivedRows(s, Infinity).length,
   };
 }
 
@@ -381,7 +419,14 @@ export function normalizeSheetMods(raw: unknown): SheetMods {
     const t = normalizeTileIso(v);
     if (ROW_KEY.test(k) && !sameTileIso(t, defaultTileIso())) tiles[k] = t;
   }
-  return { sheet: normalizeMods(r.sheet), rows: pick(r.rows, ROW_KEY), cells: pick(r.cells, CELL_KEY), layers, tiles };
+  // Derived rows: only the kinds of the row's form (a slope's, a wall's).
+  const derive: Record<string, DeriveKind[]> = {};
+  for (const [k, v] of Object.entries(asRecord(r.derive)).sort(([a], [b]) => byNumber(a, b))) {
+    const own = tiles[k] ? deriveKindsOf(tiles[k].form) : [];
+    const kinds = DERIVE_KINDS.map(([d]) => d).filter((d) => Array.isArray(v) && v.includes(d) && own.includes(d));
+    if (ROW_KEY.test(k) && kinds.length) derive[k] = kinds;
+  }
+  return { sheet: normalizeMods(r.sheet), rows: pick(r.rows, ROW_KEY), cells: pick(r.cells, CELL_KEY), layers, tiles, derive };
 }
 
 /**
@@ -417,6 +462,10 @@ export function validateConfig(dir: string, raw: unknown): string[] {
       else if (v.some((l) => !CELL_KEY.test(String(asRecord(l).from)))) errors.push(`${name}: a layer of "${k}" has a bad "from"`);
     }
     for (const k of Object.keys(asRecord(s.tiles))) if (!ROW_KEY.test(k)) errors.push(`${name}: bad tile row "${k}"`);
+    for (const [k, v] of Object.entries(asRecord(s.derive))) {
+      if (!ROW_KEY.test(k)) errors.push(`${name}: bad derive row "${k}"`);
+      else if (!Array.isArray(v) || !v.every(isDeriveKind)) errors.push(`${name}: derive of "${k}" must be a list of ${DERIVE_KINDS.map(([d]) => d).join(", ")}`);
+    }
   }
   return errors;
 }
@@ -443,6 +492,11 @@ function formatTiles(map: Record<string, TileIsoConf>, pad: string): string {
   return `{\n${keys.map((k) => `${pad}  ${JSON.stringify(k)}: ${line(map[k])}`).join(",\n")}\n${pad}}`;
 }
 
+function formatDerive(map: Record<string, DeriveKind[]>, pad: string): string {
+  const keys = Object.keys(map).sort(byNumber);
+  return `{\n${keys.map((k) => `${pad}  ${JSON.stringify(k)}: ${JSON.stringify(map[k]).replaceAll(",", ", ")}`).join(",\n")}\n${pad}}`;
+}
+
 function formatMap(map: Record<string, Mods>, pad: string): string {
   const keys = Object.keys(map).sort(byNumber);
   if (!keys.length) return "{}";
@@ -460,6 +514,7 @@ export function formatConfig(config: DirConfig): string {
     const extra = [
       ...(Object.keys(s.layers).length ? [`      "layers": ${formatLayers(s.layers, "      ")}`] : []),
       ...(Object.keys(s.tiles).length ? [`      "tiles": ${formatTiles(s.tiles, "      ")}`] : []),
+      ...(Object.keys(s.derive).length ? [`      "derive": ${formatDerive(s.derive, "      ")}`] : []),
     ];
     return [
       `    ${JSON.stringify(name)}: {`,

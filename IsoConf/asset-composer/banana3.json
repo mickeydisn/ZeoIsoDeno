@@ -3,174 +3,132 @@
   "folder": "img",
   "input_path": "asset-gen/banana3",
   "output_path": "asset-opti/banana3",
-  "image_scale": 1.05,
-  "active_group": "TunnelPath",
+  "image_scale": 0.2,
+  "active_group": "Fences",
   "show_tiles": true,
   "show_form": true,
   "sheets": {
-    "Gemini_Generated_Image_3be5cl3be5cl3be5.png": {
+    "Roof-Corner-01.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_8rq0w98rq0w98rq0.png": {
+    "Roof-Corner-02.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_67y1y767y1y767y1.png": {
+    "Roof-Sloop-01.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_324cc5324cc5324c.png": {
+    "Roof-Sloop-02.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_a5dh36a5dh36a5dh.png": {
+    "Tunnel_01.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_avc9u3avc9u3avc9.png": {
+    "Tunnel_02.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_b5jyiub5jyiub5jy.png": {
+    "Tunnel_03.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_c9i8czc9i8czc9i8.png": {
+    "Tunnel_04.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_exrkfkexrkfkexrk.png": {
+    "Tunnel_05.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_gxbi3cgxbi3cgxbi.png": {
+    "Tunnel_06.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_ho5aajho5aajho5a.png": {
+    "Tunnel_07.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_isii7jisii7jisii.png": {
+    "Tunnel_08.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_jd16wajd16wajd16.png": {
+    "Tunnel_09.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_kocraekocraekocr.png": {
+    "Tunnel_10.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_l4ye92l4ye92l4ye.png": {
+    "Tunnel_11.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_q6nftdq6nftdq6nf.png": {
+    "Tunnel_12.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_q8z5t9q8z5t9q8z5.png": {
+    "Tunnel_CUBE.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_r1quc6r1quc6r1qu.png": {
+    "Wall-01.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_rxhqpcrxhqpcrxhq.png": {
+    "Wall-02.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_s2ogxss2ogxss2og.png": {
+    "Wall-Door-01.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "default"
     },
-    "Gemini_Generated_Image_t2ln5mt2ln5mt2ln.png": {
-      "scale": 1,
-      "offset_x": 0,
-      "offset_y": 0,
-      "layout": "default"
-    },
-    "Gemini_Generated_Image_t3n02t3n02t3n02t.png": {
-      "scale": 1,
-      "offset_x": 0,
-      "offset_y": 0,
-      "layout": "default"
-    },
-    "Gemini_Generated_Image_tsgaoftsgaoftsga.png": {
-      "scale": 1,
-      "offset_x": 0,
-      "offset_y": 0,
-      "layout": "default"
-    },
-    "Gemini_Generated_Image_u0sa1au0sa1au0sa.png": {
-      "scale": 1,
-      "offset_x": 0,
-      "offset_y": 0,
-      "layout": "default"
-    },
-    "Gemini_Generated_Image_w0axjw0axjw0axjw.png": {
-      "scale": 1,
-      "offset_x": 0,
-      "offset_y": 0,
-      "layout": "default"
-    },
-    "Gemini_Generated_Image_y4c9e6y4c9e6y4c9.png": {
-      "scale": 1,
-      "offset_x": 0,
-      "offset_y": 0,
-      "layout": "default"
-    },
-    "Gemini_Generated_Image_z2gutjz2gutjz2gu.png": {
-      "scale": 1,
-      "offset_x": 0,
-      "offset_y": 0,
-      "layout": "default"
-    },
-    "Gemini_Generated-Composed.png": {
+    "Wall-Fence.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -180,13 +138,165 @@
   "groups": [
     {
       "name": "_NOT_USED_",
-      "rows": []
-    },
-    {
-      "name": "_ERROR_",
       "rows": [
         {
-          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "file": "Wall-Fence.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
           "index": 6,
           "cells": [
             {
@@ -212,7 +322,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "file": "Wall-Fence.png",
           "index": 7,
           "cells": [
             {
@@ -238,7 +348,636 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_8rq0w98rq0w98rq0.png",
+          "file": "Wall-Fence.png",
+          "index": 8,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 9,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 10,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 11,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 12,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 13,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 14,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 15,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 16,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 17,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 18,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 19,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 20,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 21,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 22,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 23,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 24,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 25,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 26,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 27,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 28,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Fence.png",
+          "index": 29,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "_ERROR_",
+      "rows": [
+        {
+          "file": "Tunnel_01.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Tunnel_01.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Tunnel_02.png",
           "index": 1,
           "cells": [
             {
@@ -264,7 +1003,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_8rq0w98rq0w98rq0.png",
+          "file": "Tunnel_02.png",
           "index": 4,
           "cells": [
             {
@@ -290,7 +1029,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_a5dh36a5dh36a5dh.png",
+          "file": "Tunnel_03.png",
           "index": 0,
           "cells": [
             {
@@ -316,7 +1055,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_a5dh36a5dh36a5dh.png",
+          "file": "Tunnel_03.png",
           "index": 1,
           "cells": [
             {
@@ -342,7 +1081,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_a5dh36a5dh36a5dh.png",
+          "file": "Tunnel_03.png",
           "index": 2,
           "cells": [
             {
@@ -368,7 +1107,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_a5dh36a5dh36a5dh.png",
+          "file": "Tunnel_03.png",
           "index": 3,
           "cells": [
             {
@@ -394,7 +1133,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_avc9u3avc9u3avc9.png",
+          "file": "Tunnel_04.png",
           "index": 4,
           "cells": [
             {
@@ -420,7 +1159,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_avc9u3avc9u3avc9.png",
+          "file": "Tunnel_04.png",
           "index": 5,
           "cells": [
             {
@@ -446,7 +1185,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_t2ln5mt2ln5mt2ln.png",
+          "file": "Tunnel_11.png",
           "index": 2,
           "cells": [
             {
@@ -472,7 +1211,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_a5dh36a5dh36a5dh.png",
+          "file": "Tunnel_03.png",
           "index": 4,
           "cells": [
             {
@@ -498,7 +1237,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_y4c9e6y4c9e6y4c9.png",
+          "file": "Tunnel_12.png",
           "index": 3,
           "cells": [
             {
@@ -524,7 +1263,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_gxbi3cgxbi3cgxbi.png",
+          "file": "Tunnel_06.png",
           "index": 4,
           "cells": [
             {
@@ -550,7 +1289,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_jd16wajd16wajd16.png",
+          "file": "Tunnel_07.png",
           "index": 4,
           "cells": [
             {
@@ -576,112 +1315,8 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_8rq0w98rq0w98rq0.png",
+          "file": "Tunnel_02.png",
           "index": 2,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_l4ye92l4ye92l4ye.png",
-          "index": 0,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_l4ye92l4ye92l4ye.png",
-          "index": 1,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_l4ye92l4ye92l4ye.png",
-          "index": 3,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_l4ye92l4ye92l4ye.png",
-          "index": 5,
           "cells": [
             {
               "offset_x": 0,
@@ -711,7 +1346,7 @@
       "name": "_Dup",
       "rows": [
         {
-          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "file": "Tunnel_05.png",
           "index": 2,
           "cells": [
             {
@@ -737,7 +1372,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_avc9u3avc9u3avc9.png",
+          "file": "Tunnel_04.png",
           "index": 0,
           "cells": [
             {
@@ -763,7 +1398,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "file": "Tunnel_05.png",
           "index": 1,
           "cells": [
             {
@@ -789,7 +1424,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_y4c9e6y4c9e6y4c9.png",
+          "file": "Tunnel_12.png",
           "index": 0,
           "cells": [
             {
@@ -815,7 +1450,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_y4c9e6y4c9e6y4c9.png",
+          "file": "Tunnel_12.png",
           "index": 1,
           "cells": [
             {
@@ -841,7 +1476,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "file": "Tunnel_05.png",
           "index": 4,
           "cells": [
             {
@@ -867,7 +1502,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "file": "Tunnel_05.png",
           "index": 6,
           "cells": [
             {
@@ -893,7 +1528,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_s2ogxss2ogxss2og.png",
+          "file": "Tunnel_10.png",
           "index": 1,
           "cells": [
             {
@@ -919,7 +1554,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "file": "Tunnel_01.png",
           "index": 8,
           "cells": [
             {
@@ -945,7 +1580,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_a5dh36a5dh36a5dh.png",
+          "file": "Tunnel_03.png",
           "index": 5,
           "cells": [
             {
@@ -971,7 +1606,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_kocraekocraekocr.png",
+          "file": "Tunnel_08.png",
           "index": 0,
           "cells": [
             {
@@ -997,33 +1632,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_rxhqpcrxhqpcrxhq.png",
-          "index": 5,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "file": "Tunnel_05.png",
           "index": 3,
           "cells": [
             {
@@ -1049,7 +1658,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "file": "Tunnel_05.png",
           "index": 5,
           "cells": [
             {
@@ -1078,825 +1687,17 @@
     },
     {
       "name": "_Fixable",
-      "rows": [
-        {
-          "file": "Gemini_Generated_Image_r1quc6r1quc6r1qu.png",
-          "index": 0,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        }
-      ]
+      "rows": []
     },
     {
       "name": "Fences",
-      "rows": [
-        {
-          "file": "Gemini_Generated_Image_67y1y767y1y767y1.png",
-          "index": 0,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_67y1y767y1y767y1.png",
-          "index": 1,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_67y1y767y1y767y1.png",
-          "index": 2,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_67y1y767y1y767y1.png",
-          "index": 3,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_67y1y767y1y767y1.png",
-          "index": 4,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_67y1y767y1y767y1.png",
-          "index": 5,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_b5jyiub5jyiub5jy.png",
-          "index": 0,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_b5jyiub5jyiub5jy.png",
-          "index": 1,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_b5jyiub5jyiub5jy.png",
-          "index": 2,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_b5jyiub5jyiub5jy.png",
-          "index": 3,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_b5jyiub5jyiub5jy.png",
-          "index": 4,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_b5jyiub5jyiub5jy.png",
-          "index": 5,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_ho5aajho5aajho5a.png",
-          "index": 0,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_ho5aajho5aajho5a.png",
-          "index": 1,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_ho5aajho5aajho5a.png",
-          "index": 2,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_ho5aajho5aajho5a.png",
-          "index": 3,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_ho5aajho5aajho5a.png",
-          "index": 4,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_ho5aajho5aajho5a.png",
-          "index": 5,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_isii7jisii7jisii.png",
-          "index": 0,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_isii7jisii7jisii.png",
-          "index": 1,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_isii7jisii7jisii.png",
-          "index": 2,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_isii7jisii7jisii.png",
-          "index": 3,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_isii7jisii7jisii.png",
-          "index": 4,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_isii7jisii7jisii.png",
-          "index": 5,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_t3n02t3n02t3n02t.png",
-          "index": 0,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_t3n02t3n02t3n02t.png",
-          "index": 1,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_t3n02t3n02t3n02t.png",
-          "index": 2,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_t3n02t3n02t3n02t.png",
-          "index": 3,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_t3n02t3n02t3n02t.png",
-          "index": 4,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_t3n02t3n02t3n02t.png",
-          "index": 5,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        }
-      ]
+      "rows": []
     },
     {
       "name": "Other",
       "rows": [
         {
-          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "file": "Tunnel_05.png",
           "index": 8,
           "cells": [
             {
@@ -1922,7 +1723,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "file": "Tunnel_01.png",
           "index": 0,
           "cells": [
             {
@@ -1948,7 +1749,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "file": "Tunnel_05.png",
           "index": 0,
           "cells": [
             {
@@ -1974,7 +1775,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_kocraekocraekocr.png",
+          "file": "Tunnel_08.png",
           "index": 2,
           "cells": [
             {
@@ -2000,7 +1801,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_t2ln5mt2ln5mt2ln.png",
+          "file": "Tunnel_11.png",
           "index": 1,
           "cells": [
             {
@@ -2026,7 +1827,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_avc9u3avc9u3avc9.png",
+          "file": "Tunnel_04.png",
           "index": 3,
           "cells": [
             {
@@ -2057,7 +1858,7 @@
       "name": "TunnelPath",
       "rows": [
         {
-          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "file": "Tunnel_01.png",
           "index": 2,
           "cells": [
             {
@@ -2083,7 +1884,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_avc9u3avc9u3avc9.png",
+          "file": "Tunnel_04.png",
           "index": 1,
           "cells": [
             {
@@ -2109,7 +1910,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_q8z5t9q8z5t9q8z5.png",
+          "file": "Tunnel_09.png",
           "index": 1,
           "cells": [
             {
@@ -2135,7 +1936,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_kocraekocraekocr.png",
+          "file": "Tunnel_08.png",
           "index": 5,
           "cells": [
             {
@@ -2161,7 +1962,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_s2ogxss2ogxss2og.png",
+          "file": "Tunnel_10.png",
           "index": 2,
           "cells": [
             {
@@ -2187,7 +1988,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_kocraekocraekocr.png",
+          "file": "Tunnel_08.png",
           "index": 3,
           "cells": [
             {
@@ -2213,7 +2014,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_s2ogxss2ogxss2og.png",
+          "file": "Tunnel_10.png",
           "index": 3,
           "cells": [
             {
@@ -2239,7 +2040,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_s2ogxss2ogxss2og.png",
+          "file": "Tunnel_10.png",
           "index": 0,
           "cells": [
             {
@@ -2265,7 +2066,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_t2ln5mt2ln5mt2ln.png",
+          "file": "Tunnel_11.png",
           "index": 3,
           "cells": [
             {
@@ -2291,7 +2092,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_kocraekocraekocr.png",
+          "file": "Tunnel_08.png",
           "index": 1,
           "cells": [
             {
@@ -2317,7 +2118,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "file": "Tunnel_01.png",
           "index": 1,
           "cells": [
             {
@@ -2343,7 +2144,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_y4c9e6y4c9e6y4c9.png",
+          "file": "Tunnel_12.png",
           "index": 4,
           "cells": [
             {
@@ -2369,7 +2170,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_y4c9e6y4c9e6y4c9.png",
+          "file": "Tunnel_12.png",
           "index": 2,
           "cells": [
             {
@@ -2395,7 +2196,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "file": "Tunnel_05.png",
           "index": 9,
           "cells": [
             {
@@ -2421,7 +2222,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_q8z5t9q8z5t9q8z5.png",
+          "file": "Tunnel_09.png",
           "index": 4,
           "cells": [
             {
@@ -2447,7 +2248,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_q8z5t9q8z5t9q8z5.png",
+          "file": "Tunnel_09.png",
           "index": 2,
           "cells": [
             {
@@ -2473,7 +2274,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_q8z5t9q8z5t9q8z5.png",
+          "file": "Tunnel_09.png",
           "index": 0,
           "cells": [
             {
@@ -2499,7 +2300,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_q8z5t9q8z5t9q8z5.png",
+          "file": "Tunnel_09.png",
           "index": 5,
           "cells": [
             {
@@ -2525,7 +2326,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_q8z5t9q8z5t9q8z5.png",
+          "file": "Tunnel_09.png",
           "index": 3,
           "cells": [
             {
@@ -2551,7 +2352,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_y4c9e6y4c9e6y4c9.png",
+          "file": "Tunnel_12.png",
           "index": 5,
           "cells": [
             {
@@ -2582,7 +2383,7 @@
       "name": "TunnelDoor",
       "rows": [
         {
-          "file": "Gemini_Generated_Image_avc9u3avc9u3avc9.png",
+          "file": "Tunnel_04.png",
           "index": 2,
           "cells": [
             {
@@ -2608,7 +2409,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_c9i8czc9i8czc9i8.png",
+          "file": "Tunnel_05.png",
           "index": 7,
           "cells": [
             {
@@ -2634,7 +2435,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_kocraekocraekocr.png",
+          "file": "Tunnel_08.png",
           "index": 4,
           "cells": [
             {
@@ -2660,7 +2461,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_t2ln5mt2ln5mt2ln.png",
+          "file": "Tunnel_11.png",
           "index": 0,
           "cells": [
             {
@@ -2691,7 +2492,7 @@
       "name": "TunnelCorner",
       "rows": [
         {
-          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "file": "Tunnel_01.png",
           "index": 3,
           "cells": [
             {
@@ -2717,7 +2518,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "file": "Tunnel_01.png",
           "index": 5,
           "cells": [
             {
@@ -2743,7 +2544,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_8rq0w98rq0w98rq0.png",
+          "file": "Tunnel_02.png",
           "index": 0,
           "cells": [
             {
@@ -2769,7 +2570,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_8rq0w98rq0w98rq0.png",
+          "file": "Tunnel_02.png",
           "index": 3,
           "cells": [
             {
@@ -2795,7 +2596,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_8rq0w98rq0w98rq0.png",
+          "file": "Tunnel_02.png",
           "index": 5,
           "cells": [
             {
@@ -2826,7 +2627,7 @@
       "name": "TunnelTJoin",
       "rows": [
         {
-          "file": "Gemini_Generated_Image_gxbi3cgxbi3cgxbi.png",
+          "file": "Tunnel_06.png",
           "index": 2,
           "cells": [
             {
@@ -2852,7 +2653,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_gxbi3cgxbi3cgxbi.png",
+          "file": "Tunnel_06.png",
           "index": 5,
           "cells": [
             {
@@ -2878,7 +2679,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_jd16wajd16wajd16.png",
+          "file": "Tunnel_07.png",
           "index": 5,
           "cells": [
             {
@@ -2904,7 +2705,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_gxbi3cgxbi3cgxbi.png",
+          "file": "Tunnel_06.png",
           "index": 1,
           "cells": [
             {
@@ -2930,7 +2731,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_jd16wajd16wajd16.png",
+          "file": "Tunnel_07.png",
           "index": 2,
           "cells": [
             {
@@ -2956,7 +2757,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_jd16wajd16wajd16.png",
+          "file": "Tunnel_07.png",
           "index": 3,
           "cells": [
             {
@@ -2982,7 +2783,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_gxbi3cgxbi3cgxbi.png",
+          "file": "Tunnel_06.png",
           "index": 3,
           "cells": [
             {
@@ -3008,7 +2809,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_jd16wajd16wajd16.png",
+          "file": "Tunnel_07.png",
           "index": 0,
           "cells": [
             {
@@ -3034,7 +2835,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_jd16wajd16wajd16.png",
+          "file": "Tunnel_07.png",
           "index": 1,
           "cells": [
             {
@@ -3060,7 +2861,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_gxbi3cgxbi3cgxbi.png",
+          "file": "Tunnel_06.png",
           "index": 0,
           "cells": [
             {
@@ -3091,7 +2892,7 @@
       "name": "TunnelXJoin",
       "rows": [
         {
-          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "file": "Tunnel_01.png",
           "index": 4,
           "cells": [
             {
@@ -3119,36 +2920,10 @@
       ]
     },
     {
-      "name": "Wall",
+      "name": "Wall-A",
       "rows": [
         {
-          "file": "Gemini_Generated_Image_z2gutjz2gutjz2gu.png",
-          "index": 3,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_z2gutjz2gutjz2gu.png",
+          "file": "Wall-01.png",
           "index": 5,
           "cells": [
             {
@@ -3174,7 +2949,33 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_q6nftdq6nftdq6nf.png",
+          "file": "Wall-01.png",
+          "index": 11,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-02.png",
           "index": 4,
           "cells": [
             {
@@ -3200,8 +3001,8 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_z2gutjz2gutjz2gu.png",
-          "index": 0,
+          "file": "Wall-02.png",
+          "index": 10,
           "cells": [
             {
               "offset_x": 0,
@@ -3226,111 +3027,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_z2gutjz2gutjz2gu.png",
-          "index": 1,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_q6nftdq6nftdq6nf.png",
-          "index": 5,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_q6nftdq6nftdq6nf.png",
-          "index": 0,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_q6nftdq6nftdq6nf.png",
-          "index": 3,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_q6nftdq6nftdq6nf.png",
+          "file": "Wall-01.png",
           "index": 2,
           "cells": [
             {
@@ -3356,8 +3053,8 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_z2gutjz2gutjz2gu.png",
-          "index": 4,
+          "file": "Wall-01.png",
+          "index": 8,
           "cells": [
             {
               "offset_x": 0,
@@ -3382,7 +3079,85 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_q6nftdq6nftdq6nf.png",
+          "file": "Wall-02.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-02.png",
+          "index": 11,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-02.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-01.png",
           "index": 1,
           "cells": [
             {
@@ -3408,7 +3183,511 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_z2gutjz2gutjz2gu.png",
+          "file": "Wall-02.png",
+          "index": 9,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-01.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wall-B",
+      "rows": [
+        {
+          "file": "Wall-02.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-02.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-02.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-02.png",
+          "index": 8,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-02.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-02.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-01.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-01.png",
+          "index": 10,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-01.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-01.png",
+          "index": 9,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-01.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-01.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Walk-Door",
+      "rows": [
+        {
+          "file": "Wall-Door-01.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Door-01.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Door-01.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Door-01.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Door-01.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Wall-Door-01.png",
           "index": 2,
           "cells": [
             {
@@ -3436,10 +3715,36 @@
       ]
     },
     {
-      "name": "WallDoor",
+      "name": "Wall-Cube",
       "rows": [
         {
-          "file": "Gemini_Generated_Image_324cc5324cc5324c.png",
+          "file": "Tunnel_CUBE.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Tunnel_CUBE.png",
           "index": 0,
           "cells": [
             {
@@ -3465,7 +3770,33 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_324cc5324cc5324c.png",
+          "file": "Tunnel_CUBE.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Tunnel_CUBE.png",
           "index": 5,
           "cells": [
             {
@@ -3491,7 +3822,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_324cc5324cc5324c.png",
+          "file": "Tunnel_CUBE.png",
           "index": 3,
           "cells": [
             {
@@ -3517,33 +3848,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_324cc5324cc5324c.png",
-          "index": 4,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_324cc5324cc5324c.png",
+          "file": "Tunnel_CUBE.png",
           "index": 1,
           "cells": [
             {
@@ -3569,381 +3874,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_324cc5324cc5324c.png",
-          "index": 2,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "WallCorner",
-      "rows": [
-        {
-          "file": "Gemini_Generated_Image_l4ye92l4ye92l4ye.png",
-          "index": 2,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_l4ye92l4ye92l4ye.png",
-          "index": 4,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_r1quc6r1quc6r1qu.png",
-          "index": 3,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_r1quc6r1quc6r1qu.png",
-          "index": 2,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_r1quc6r1quc6r1qu.png",
-          "index": 1,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_r1quc6r1quc6r1qu.png",
-          "index": 4,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_r1quc6r1quc6r1qu.png",
-          "index": 5,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "WallCube",
-      "rows": [
-        {
-          "file": "Gemini_Generated_Image_tsgaoftsgaoftsga.png",
-          "index": 2,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_tsgaoftsgaoftsga.png",
-          "index": 0,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_tsgaoftsgaoftsga.png",
-          "index": 4,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_tsgaoftsgaoftsga.png",
-          "index": 5,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_tsgaoftsgaoftsga.png",
-          "index": 3,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_tsgaoftsgaoftsga.png",
-          "index": 1,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_3be5cl3be5cl3be5.png",
+          "file": "Tunnel_01.png",
           "index": 9,
           "cells": [
             {
@@ -3971,140 +3902,10 @@
       ]
     },
     {
-      "name": "RoofSlop",
+      "name": "Roof-Dome",
       "rows": [
         {
-          "file": "Gemini_Generated_Image_exrkfkexrkfkexrk.png",
-          "index": 5,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_w0axjw0axjw0axjw.png",
-          "index": 3,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_w0axjw0axjw0axjw.png",
-          "index": 0,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_exrkfkexrkfkexrk.png",
-          "index": 3,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_exrkfkexrkfkexrk.png",
-          "index": 0,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_exrkfkexrkfkexrk.png",
+          "file": "Roof-Corner-01.png",
           "index": 4,
           "cells": [
             {
@@ -4130,7 +3931,33 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_w0axjw0axjw0axjw.png",
+          "file": "Roof-Corner-01.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Corner-02.png",
           "index": 4,
           "cells": [
             {
@@ -4156,7 +3983,59 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_w0axjw0axjw0axjw.png",
+          "file": "Roof-Corner-02.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Corner-01.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Corner-01.png",
           "index": 5,
           "cells": [
             {
@@ -4182,7 +4061,59 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_exrkfkexrkfkexrk.png",
+          "file": "Roof-Corner-01.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Corner-02.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Corner-02.png",
           "index": 2,
           "cells": [
             {
@@ -4208,7 +4139,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_exrkfkexrkfkexrk.png",
+          "file": "Roof-Corner-01.png",
           "index": 1,
           "cells": [
             {
@@ -4234,8 +4165,8 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_w0axjw0axjw0axjw.png",
-          "index": 1,
+          "file": "Roof-Sloop-01.png",
+          "index": 6,
           "cells": [
             {
               "offset_x": 0,
@@ -4260,8 +4191,8 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_w0axjw0axjw0axjw.png",
-          "index": 2,
+          "file": "Roof-Corner-02.png",
+          "index": 5,
           "cells": [
             {
               "offset_x": 0,
@@ -4288,88 +4219,10 @@
       ]
     },
     {
-      "name": "RoofCorner",
+      "name": "Roof-A",
       "rows": [
         {
-          "file": "Gemini_Generated_Image_u0sa1au0sa1au0sa.png",
-          "index": 4,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_u0sa1au0sa1au0sa.png",
-          "index": 2,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_rxhqpcrxhqpcrxhq.png",
-          "index": 4,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_rxhqpcrxhqpcrxhq.png",
+          "file": "Roof-Sloop-01.png",
           "index": 0,
           "cells": [
             {
@@ -4395,8 +4248,8 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_rxhqpcrxhqpcrxhq.png",
-          "index": 1,
+          "file": "Roof-Sloop-01.png",
+          "index": 7,
           "cells": [
             {
               "offset_x": 0,
@@ -4421,59 +4274,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_u0sa1au0sa1au0sa.png",
-          "index": 3,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_u0sa1au0sa1au0sa.png",
-          "index": 5,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "Gemini_Generated_Image_u0sa1au0sa1au0sa.png",
+          "file": "Roof-Corner-02.png",
           "index": 0,
           "cells": [
             {
@@ -4499,8 +4300,8 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_rxhqpcrxhqpcrxhq.png",
-          "index": 3,
+          "file": "Roof-Sloop-01.png",
+          "index": 1,
           "cells": [
             {
               "offset_x": 0,
@@ -4525,7 +4326,59 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_rxhqpcrxhqpcrxhq.png",
+          "file": "Roof-Sloop-01.png",
+          "index": 9,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-01.png",
+          "index": 8,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-01.png",
           "index": 2,
           "cells": [
             {
@@ -4551,8 +4404,112 @@
           ]
         },
         {
-          "file": "Gemini_Generated_Image_u0sa1au0sa1au0sa.png",
-          "index": 1,
+          "file": "Roof-Sloop-01.png",
+          "index": 11,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-01.png",
+          "index": 10,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-01.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-01.png",
+          "index": 13,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-01.png",
+          "index": 12,
           "cells": [
             {
               "offset_x": 0,
@@ -4579,10 +4536,218 @@
       ]
     },
     {
-      "name": "RoofInnerCorner",
+      "name": "Roof-B",
       "rows": [
         {
-          "file": "Gemini_Generated-Composed.png",
+          "file": "Roof-Sloop-01.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-01.png",
+          "index": 15,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-01.png",
+          "index": 14,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-01.png",
+          "index": 17,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-01.png",
+          "index": 16,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-01.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-02.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-02.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-02.png",
           "index": 0,
           "cells": [
             {
@@ -4608,7 +4773,7 @@
           ]
         },
         {
-          "file": "Gemini_Generated-Composed.png",
+          "file": "Roof-Sloop-02.png",
           "index": 1,
           "cells": [
             {
@@ -4634,7 +4799,64 @@
           ]
         },
         {
-          "file": "Gemini_Generated-Composed.png",
+          "file": "Roof-Sloop-02.png",
+          "index": 9,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-02.png",
+          "index": 8,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Roof-C",
+      "rows": [
+        {
+          "file": "Roof-Sloop-02.png",
           "index": 2,
           "cells": [
             {
@@ -4660,8 +4882,268 @@
           ]
         },
         {
-          "file": "Gemini_Generated-Composed.png",
+          "file": "Roof-Sloop-02.png",
+          "index": 11,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-02.png",
+          "index": 12,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-02.png",
           "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-02.png",
+          "index": 13,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-02.png",
+          "index": 14,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-02.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-02.png",
+          "index": 15,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-02.png",
+          "index": 16,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-02.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-02.png",
+          "index": 17,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "Roof-Sloop-02.png",
+          "index": 10,
           "cells": [
             {
               "offset_x": 0,
