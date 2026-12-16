@@ -1,9 +1,8 @@
 /**
  * Building Configuration Dialogs.
  *
- * Three dialogs matched to the four sub-tools:
- *   - openBuildingDialog()   – grid selector, just selects config
- *   - openJsonDialog(id)     – Full Configuration JSON only
+ * openBuildingDialog() – grid selector: tapping a card selects that config
+ * and keeps the dialog open (the highlight moves to the new selection).
  */
 
 import { DialogManager } from "@iso-web/js/menu/dialog.ts";
@@ -22,73 +21,55 @@ export async function openBuildingDialog(): Promise<void> {
   const dialog = DialogManager.getInstance();
   const configs = await fetchBuildingConfigList();
 
+  const { body } = dialog.setPanel("🏡 Select Building");
+
   if (configs.length === 0) {
-    dialog.setContent(`
-      <div style="padding:20px;color:#fff;font-family:monospace;text-align:center;">
-        <h2>🏡 Select Building</h2>
-        <p style="opacity:0.6;">No building configurations available.</p>
-        <button onclick="document.getElementById('mainDialog')?.close()" 
-          style="padding:8px 16px;border:none;border-radius:4px;background:#555;color:#fff;cursor:pointer;margin-top:12px;">
-          Close
-        </button>
-      </div>
-    `);
-    dialog.open(true);
+    body.innerHTML =
+      `<div class="dlg-empty">No building configurations available.</div>`;
+    dialog.open();
     return;
   }
 
-  dialog.setContent(`
-    <div style="display:flex;flex-direction:column;gap:12px;padding:16px;color:#fff;font-family:monospace;">
-      <h2 style="margin:0;font-size:1.2rem;">🏡 Select Building</h2>
-      <div id="building-config-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;"></div>
-      <button id="building-dialog-close" style="padding:8px 16px;border:none;border-radius:4px;background:#555;color:#fff;cursor:pointer;align-self:center;width:100px;">Close</button>
-    </div>
-  `);
+  const gridEl = document.createElement("div");
+  gridEl.className = "dlg-grid";
+  body.appendChild(gridEl);
 
-  const gridEl = dialog.getElement()?.querySelector(
-    "#building-config-grid",
-  ) as HTMLElement;
-  if (!gridEl) return;
+  const cards: HTMLElement[] = [];
+  const syncSelected = () =>
+    cards.forEach((c) =>
+      c.classList.toggle(
+        "is-selected",
+        c.dataset.configId === state.selectedBuildingId,
+      )
+    );
 
   for (const config of configs) {
     const card = document.createElement("div");
-    card.style.cssText = `
-      display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:6px;
-      cursor:pointer;background:${
-      config.id === state.selectedBuildingId ? "#4a7" : "#333"
-    };
-      border:1px solid ${
-      config.id === state.selectedBuildingId ? "#6c9" : "#555"
-    };
-      transition:background 0.2s;
-    `;
+    card.className = "dlg-card";
     card.dataset.configId = config.id;
 
-    const nameEl = document.createElement("strong");
+    const nameEl = document.createElement("span");
+    nameEl.className = "dlg-card-title";
     nameEl.textContent = config.name;
-    nameEl.style.cssText = "font-size:0.95rem;";
     card.appendChild(nameEl);
 
     const descEl = document.createElement("span");
+    descEl.className = "dlg-card-text";
     descEl.textContent = config.description.length > 60
       ? config.description.slice(0, 60) + "…"
       : config.description;
-    descEl.style.cssText = "font-size:0.75rem;opacity:0.7;";
     card.appendChild(descEl);
 
-    // Click: simply select the config and close — no detail dialog
+    // Click: select the config and keep the dialog open (highlight moves)
     card.addEventListener("click", () => {
       selectBuilding(config.id, config.name);
-      dialog.close();
+      syncSelected();
     });
 
+    cards.push(card);
     gridEl.appendChild(card);
   }
 
-  const closeBtn = dialog.getElement()?.querySelector(
-    "#building-dialog-close",
-  ) as HTMLElement;
-  closeBtn?.addEventListener("click", () => dialog.close());
-
-  dialog.open(true);
+  syncSelected();
+  dialog.open();
 }

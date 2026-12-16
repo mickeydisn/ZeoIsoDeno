@@ -33,16 +33,10 @@ export function initViewDialog(gw: Worker): void {
 export function openViewDialog(): void {
   const dialog = DialogManager.getInstance();
 
-  dialog.setContent(`
-    <div style="display:flex;flex-direction:column;gap:12px;padding:16px;color:#fff;font-family:monospace;">
-      <h2 style="margin:0;font-size:1.2rem;">👁️ View Layers</h2>
-      <div id="view-layer-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-      <button id="view-dialog-close" style="padding:8px 16px;border:none;border-radius:4px;background:#555;color:#fff;cursor:pointer;align-self:center;width:100px;">Close</button>
-    </div>
-  `);
-
-  const listEl = dialog.getElement()?.querySelector("#view-layer-list") as HTMLElement;
-  if (!listEl) return;
+  const { body } = dialog.setPanel("👁️ View Layers");
+  const listEl = document.createElement("div");
+  listEl.style.cssText = "display:flex;flex-direction:column;gap:8px;";
+  body.appendChild(listEl);
 
   const layers: Array<{
     id: string;
@@ -83,13 +77,12 @@ export function openViewDialog(): void {
 
   for (const layer of layers) {
     const row = document.createElement("label");
-    row.style.cssText =
-      "display:flex;align-items:center;gap:10px;padding:8px 12px;background:#333;border-radius:6px;cursor:pointer;font-size:0.95rem;";
+    row.className = "dlg-row";
 
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = layer.get();
-    checkbox.style.cssText = "width:18px;height:18px;cursor:pointer;accent-color:#4a7;";
+    checkbox.style.cssText = "width:24px;height:24px;cursor:pointer;accent-color:#4a7;";
 
     checkbox.addEventListener("change", () => {
       const value = checkbox.checked;
@@ -104,9 +97,6 @@ export function openViewDialog(): void {
     row.appendChild(document.createTextNode(layer.label));
     listEl.appendChild(row);
   }
-
-  const closeBtn = dialog.getElement()?.querySelector("#view-dialog-close") as HTMLElement;
-  closeBtn?.addEventListener("click", () => dialog.close());
 
   dialog.open(true);
 }

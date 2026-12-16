@@ -189,13 +189,14 @@ export function openAssetDialog(
   onSelect: (imageName: string) => void,
 ): void {
   const dialogMgr = DialogManager.getInstance();
-  dialogMgr.open();
-  dialogMgr.setContent(`
+  const { body } = dialogMgr.setPanel("🖼️ Select Asset", { fill: true });
+  body.innerHTML = `
     <div id="dialog-tool-asset">
       <div id="dialog-tool-asset-group-list"></div>
       <div id="dialog-tool-asset-image-list"></div>
     </div>
-  `);
+  `;
+  dialogMgr.open();
 
   const elGroup = dialogMgr.getElement()?.querySelector(
     "#dialog-tool-asset-group-list",

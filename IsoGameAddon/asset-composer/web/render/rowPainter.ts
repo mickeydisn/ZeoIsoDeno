@@ -2,18 +2,22 @@
 /**
  * Draws a row (one asset): each cell of its layout is cut from its sheet,
  * placed with the sheet params (scale, bottom-centered, shift), then with the
- * cell params. Guides (cell frames, directions, iso tiles, selection) are for
- * the stage only.
+ * cell params (only those kept from older configs). Masks are already in the
+ * sheets (Sheet Editor). Guides (cell frames, directions, the game's tile and
+ * the row's form, selection) are for the stage only.
  */
-import { CELL_H, CELL_W, GUIDE, ROW_H, TILE } from "../../../lib/engine/asset/composer/constants.ts";
+import { CELL_H, CELL_W, GUIDE, ROW_H } from "../../../lib/engine/asset/composer/constants.ts";
 import type { CellParams, LoadedSheet, SheetParams } from "../types.ts";
 import { normalizeCell } from "../../../lib/engine/asset/composer/config.ts";
 import { cellLabel, type Layout, layoutGeometry } from "../../../lib/engine/asset/composer/layout.ts";
+import type { TileIsoConf } from "../../../lib/engine/asset/tileIso/model.ts";
+import { drawTileIsoGuide } from "../../../lib/web/tileIso/tileIsoDraw.ts";
 
 export interface Guides {
+  /** The game's tile (blue). */
   showTiles: boolean;
-  showTilesUp: boolean;
-  tilesUpDistance: number;
+  /** The row's form (red) and its mask (shaded). */
+  showForm: boolean;
   /** Cell (index) to outline, or null. */
   selectedCol: number | null;
 }
@@ -24,27 +28,13 @@ export interface RowInput {
   layout: Layout;
   sheetParams: SheetParams;
   cells: CellParams[];
+  /** The row's tile iso (Sheet Editor): a guide only. Omitted when exporting. */
+  tile?: TileIsoConf;
 }
 
 /** Source x range of column `col` of `cols` in a sheet `srcW` wide. */
 function colSpan(srcW: number, col: number, cols: number): [number, number] {
   return [Math.round((col * srcW) / cols), Math.round(((col + 1) * srcW) / cols)];
-}
-
-function drawDiamond(ctx: CanvasRenderingContext2D, x: number, y: number, lift: number, raised: boolean): void {
-  const cx = x + CELL_W / 2 + TILE.padX;
-  const by = y + CELL_H - TILE.padBottom - lift;
-  ctx.beginPath();
-  ctx.moveTo(cx, by - TILE.h);
-  ctx.lineTo(cx + TILE.w / 2, by - TILE.h / 2);
-  ctx.lineTo(cx, by);
-  ctx.lineTo(cx - TILE.w / 2, by - TILE.h / 2);
-  ctx.closePath();
-  ctx.fillStyle = raised ? GUIDE.upFill : GUIDE.tileFill;
-  ctx.strokeStyle = raised ? GUIDE.upLine : GUIDE.tileLine;
-  ctx.lineWidth = 2;
-  ctx.fill();
-  ctx.stroke();
 }
 
 export class RowPainter {
@@ -94,19 +84,19 @@ export class RowPainter {
       ctx.drawImage(source, -CELL_W / 2, -CELL_H / 2);
       ctx.restore();
     });
-    if (guides) this.drawGuides(ctx, input.layout, guides);
+    if (guides) this.drawGuides(ctx, input, guides);
     ctx.restore();
   }
 
-  private drawGuides(ctx: CanvasRenderingContext2D, layout: Layout, g: Guides): void {
-    layoutGeometry(layout).cells.forEach((c, k) => {
+  private drawGuides(ctx: CanvasRenderingContext2D, input: RowInput, g: Guides): void {
+    const view = { tile: g.showTiles, form: g.showForm };
+    layoutGeometry(input.layout).cells.forEach((c, k) => {
       const { col, band } = c;
       const x = col * CELL_W, y = band * CELL_H;
       ctx.strokeStyle = GUIDE.cellLine;
       ctx.lineWidth = 1;
       ctx.strokeRect(x + 0.5, y + 0.5, CELL_W - 1, CELL_H - 1);
-      if (g.showTiles) drawDiamond(ctx, x, y, 0, false);
-      if (g.showTilesUp) drawDiamond(ctx, x, y, g.tilesUpDistance, true);
+      if (input.tile && (view.tile || view.form)) drawTileIsoGuide(ctx, x, y, input.tile, c.dir, view);
       ctx.font = "600 20px system-ui, sans-serif";
       ctx.fillStyle = GUIDE.dirText;
       ctx.fillText(cellLabel(c), x + 8, y + 24);

@@ -5,22 +5,30 @@
  * cells copied / merged into it), each drawn as below, bottom to top.
  * Each layer (192x224) is cut from the source, then: shift and scale around
  * its centre, horizontal flip, colours, and last the mirror of one half
- * onto the other (cut at the cell centre). Nothing leaves its cell.
- * Guides (iso tile, grid, selection) are for the stage only.
+ * onto the other (cut at the cell centre). Nothing leaves its cell. Then
+ * the row's tile iso mask erases its part of the cell (it is saved too).
+ * Guides (grid, the game's tile, the row's form, selection) are for the stage only.
  */
-import { CELL_H, CELL_W, cellLayers, combineMods, effectiveMods, hasColour, isDefaultMods, parseKey, sheetGrid } from "../../lib/engine/asset/sheet/model.ts";
+import {
+  CELL_H,
+  CELL_W,
+  cellLayers,
+  colDir,
+  combineMods,
+  effectiveMods,
+  hasColour,
+  isDefaultMods,
+  parseKey,
+  sheetGrid,
+} from "../../lib/engine/asset/sheet/model.ts";
 import { adjustColours } from "../../lib/engine/asset/sheet/pixels.ts";
+import type { PixelStats } from "../../lib/engine/asset/tileIso/fit.ts";
+import type { TileIsoConf } from "../../lib/engine/asset/tileIso/model.ts";
+import { applyTileIsoMask, cellPixelStats, drawTileIsoGuide } from "../../lib/web/tileIso/tileIsoDraw.ts";
 import type { CellPos, Mods, SheetMods } from "./types.ts";
-
-/** Iso tile guide: a 128x64 diamond at the bottom of each cell (as in the Row Composer). */
-const TILE = { w: 128, h: 64, padBottom: 2, padX: -2 };
 
 export const GUIDE = {
   grid: "rgba(243,239,228,.18)",
-  tileFill: "rgba(120,156,214,.14)",
-  tileLine: "rgba(120,156,214,.7)",
-  upFill: "rgba(224,122,104,.14)",
-  upLine: "rgba(224,122,104,.85)",
   row: "rgba(226,165,58,.55)",
   cell: "#e2a53a",
   moved: "rgba(120,156,214,.9)",
@@ -32,9 +40,12 @@ export type Source = ImageBitmap | HTMLImageElement | HTMLCanvasElement;
 
 export interface Guides {
   grid: boolean;
+  /** The game's tile (blue). */
   tiles: boolean;
-  tilesUp: boolean;
-  tilesUpDistance: number;
+  /** Each row's form (red) and its mask. */
+  form: boolean;
+  /** The tile iso of a row. */
+  tileOf: (row: number) => TileIsoConf;
   selected: CellPos | null;
   /** Cells whose content was moved ("row:col"): a mark in their corner. */
   moved?: ReadonlySet<string>;
@@ -64,6 +75,27 @@ export class CellRenderer {
       out.drawImage(this.paint(source, isDefaultMods(layer.mods) ? m : combineMods(m, layer.mods), fr, fc), x, y);
     }
     out.restore();
+    applyTileIsoMask(out, x, y, mods?.tiles?.[String(row)], colDir(col));
+  }
+
+  /**
+   * Where the pixels of cell (row, col) are before its shift and uniform
+   * scale (flip, scale X / Y, layers applied; no mask): what the auto fit places.
+   */
+  cellStats(source: Source, mods: SheetMods | undefined, row: number, col: number): PixelStats | null {
+    const m = effectiveMods(mods, row, col);
+    const bare: SheetMods = {
+      sheet: { ...m, offsetX: 0, offsetY: 0, scale: 1 },
+      rows: {},
+      cells: {},
+      layers: mods?.layers ?? {},
+      tiles: {},
+    };
+    const c = document.createElement("canvas");
+    c.width = CELL_W;
+    c.height = CELL_H;
+    this.drawCell(c.getContext("2d", { willReadFrequently: true })!, source, bare, row, col, 0, 0);
+    return cellPixelStats(c);
   }
 
   /** Whether cell (row, col) shows any pixel. */
@@ -128,21 +160,6 @@ export function renderSheet(source: Source, width: number, height: number, mods:
   return canvas;
 }
 
-function diamond(ctx: CanvasRenderingContext2D, x: number, y: number, lift: number, up: boolean): void {
-  const cx = x + CELL_W / 2 + TILE.padX, by = y + CELL_H - TILE.padBottom - lift;
-  ctx.beginPath();
-  ctx.moveTo(cx, by - TILE.h);
-  ctx.lineTo(cx + TILE.w / 2, by - TILE.h / 2);
-  ctx.lineTo(cx, by);
-  ctx.lineTo(cx - TILE.w / 2, by - TILE.h / 2);
-  ctx.closePath();
-  ctx.fillStyle = up ? GUIDE.upFill : GUIDE.tileFill;
-  ctx.strokeStyle = up ? GUIDE.upLine : GUIDE.tileLine;
-  ctx.lineWidth = 2;
-  ctx.fill();
-  ctx.stroke();
-}
-
 /** Guides of cell (row, col) at (x, y): drawn over the cell, never exported. */
 export function drawCellGuides(ctx: CanvasRenderingContext2D, g: Guides, row: number, col: number, x: number, y: number): void {
   if (g.grid) {
@@ -159,8 +176,7 @@ export function drawCellGuides(ctx: CanvasRenderingContext2D, g: Guides, row: nu
     ctx.closePath();
     ctx.fill();
   }
-  if (g.tiles) diamond(ctx, x, y, 0, false);
-  if (g.tilesUp) diamond(ctx, x, y, g.tilesUpDistance, true);
+  if (g.tiles || g.form) drawTileIsoGuide(ctx, x, y, g.tileOf(row), colDir(col), { tile: g.tiles, form: g.form });
   if (g.selected?.row === row) {
     ctx.fillStyle = "rgba(226,165,58,.06)";
     ctx.fillRect(x, y, CELL_W, CELL_H);

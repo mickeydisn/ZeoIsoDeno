@@ -379,6 +379,14 @@ dl.stats dt { color: var(--muted); }
 dl.stats dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
 .sidebar [hidden], .inspector [hidden], .btn-row [hidden], .inspector-body[hidden] { display: none; }
 
+/* Tile iso sections (lib/web/tileIso/), in the right menu. */
+.tile-iso > summary h2 { flex: none; white-space: nowrap; }
+.inspector-body .field-row.tile-iso-show { align-items: center; gap: 14px; }
+.tile-iso-details { border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.tile-iso-details > summary { padding: 6px 8px; font-size: 12px; font-weight: 600; user-select: none; }
+.tile-iso-details > summary .hint { margin-left: auto; font-weight: 400; }
+.tile-iso-details > .inspector-body { padding: 2px 8px 8px; gap: 8px; }
+
 /* Animation preview (lib/web/animPreview.ts): a canvas per direction, at the view --scale. */
 .anim-strip { display: flex; flex-wrap: wrap; gap: 8px; line-height: 0; }
 .anim-cell { position: relative; margin: 0; border-radius: 6px; overflow: hidden; }

@@ -2,7 +2,8 @@
 /**
  * Right column:
  *  - Modifiers: the scope tabs (sheet, selected row, selected cell) and the
- *    modifiers of that scope: shift, scale (and scale X / Y), flip, mirror, colours.
+ *    modifiers of that scope: shift, scale (and scale X / Y), flip, mirror,
+ *    colours; then what the selected cell is drawn with (the three summed).
  *  - Sheet: what is modified, where the result goes, a link to the Row Composer.
  * The fields are in index.html; render() only writes their values (never into
  * the field being typed in).
@@ -11,7 +12,17 @@ import { byId, h, writeIdle } from "../../../lib/web/dom.ts";
 import { appHref } from "../../../lib/web/appNav.ts";
 import { typedNum, type NumRange } from "../../../lib/engine/core/num.ts";
 import { fixedName } from "../../../lib/engine/asset/fixedSheet.ts";
-import { cellKey, isDefaultMods, MIRRORS, modCounts, RANGE, scopeMods, sheetGrid, sheetModsEmpty } from "../../../lib/engine/asset/sheet/model.ts";
+import {
+  cellKey,
+  effectiveMods,
+  isDefaultMods,
+  MIRRORS,
+  modCounts,
+  RANGE,
+  scopeMods,
+  sheetGrid,
+  sheetModsEmpty,
+} from "../../../lib/engine/asset/sheet/model.ts";
 import type { Mirror, Mods, Scope } from "../types.ts";
 import type { AppContext } from "./context.ts";
 
@@ -25,9 +36,9 @@ const TONES: [NumKey, string, NumRange][] = [
 ];
 
 const SCOPE_TEXT: Record<Scope, string> = {
-  sheet: "Every cell of the sheet.",
-  row: "Every cell of the selected row, on top of the sheet.",
-  cell: "The selected cell only, on top of the sheet and its row.",
+  sheet: "Edits every cell of the sheet.",
+  row: "Edits every cell of the selected row, added to the sheet.",
+  cell: "Edits the selected cell only, added to the sheet and its row.",
 };
 
 export class InspectorView {
@@ -79,15 +90,13 @@ export class InspectorView {
 
     // Scope tabs and label.
     for (const tab of byId("modSec").querySelectorAll<HTMLButtonElement>("[data-scope]")) {
+      tab.title = SCOPE_TEXT[tab.dataset.scope as Scope];
       tab.disabled = !cur || (tab.dataset.scope !== "sheet" && !cell);
       tab.setAttribute("aria-selected", String(tab.dataset.scope === scope));
     }
     byId("scopeLabel").textContent = !cur ? "" : scope === "sheet"
       ? "sheet"
       : scope === "row" ? `row ${cell!.row}` : `cell ${cell!.row}:${cell!.col}`;
-    byId("scopeHint").textContent = cur
-      ? SCOPE_TEXT[scope] + (cell ? "" : " Click a cell to edit a row or a cell.")
-      : "Pick a sheet on the left.";
     byId("modBody").classList.toggle("is-off", !cur || state.original);
 
     // Values.
@@ -104,8 +113,29 @@ export class InspectorView {
     reset.textContent = `Reset ${scope}`;
     reset.disabled = !cur || isDefaultMods(m);
     this.renderContent();
+    this.renderTotal();
 
     this.renderSheet();
+  }
+
+  /** The selected cell's modifiers once the sheet, row and cell are summed: what it is drawn with. */
+  private renderTotal(): void {
+    const cur = this.ctx.current();
+    const cell = this.ctx.state.cell;
+    const box = byId("cellTotal");
+    box.hidden = !cur || !cell;
+    if (!cur || !cell) return;
+    const m = effectiveMods(cur.mods, cell.row, cell.col);
+    const n = (v: number) => (Math.round(v * 1000) / 1000).toString();
+    const parts = [
+      `${n(m.offsetX)}, ${n(m.offsetY)}`,
+      m.scaleX === 1 && m.scaleY === 1 ? `×${n(m.scale)}` : `×${n(m.scale)} (${n(m.scaleX)}, ${n(m.scaleY)})`,
+      m.flipH && "flipped",
+      m.mirror && MIRRORS[m.mirror][1].toLowerCase(),
+      (m.hue || m.sat || m.con || m.bri) && `hue ${m.hue} sat ${m.sat} con ${m.con} light ${m.bri}`,
+    ].filter(Boolean).join(" · ");
+    box.title = "What the cell is drawn with: sheet + row + cell";
+    box.replaceChildren(h("dt", null, "Total"), h("dd", null, parts));
   }
 
   /** What the selected cell shows: its own source cell, or the cells moved into it. */
@@ -116,11 +146,9 @@ export class InspectorView {
     box.hidden = !cur || !cell;
     if (!cur || !cell) return;
     const layers = cur.mods?.layers[cellKey(cell.row, cell.col)];
-    byId("contentText").textContent = !layers
-      ? `Cell ${cell.row}:${cell.col} shows its own source cell. Shift+drag it onto another cell to copy, swap or merge.`
-      : layers.length
-      ? `Cell ${cell.row}:${cell.col} shows source cell ${layers.map((l) => l.from).join(" + ")} (bottom to top).`
-      : `Cell ${cell.row}:${cell.col} is empty.`;
+    const text = byId("contentText");
+    text.hidden = !layers;
+    text.textContent = !layers ? "" : layers.length ? `Shows ${layers.map((l) => l.from).join(" + ")}.` : "Empty.";
     byId<HTMLButtonElement>("btnRestoreCell").disabled = !layers;
     byId<HTMLButtonElement>("btnEmptyCell").disabled = !!layers && !layers.length;
   }
@@ -148,8 +176,7 @@ export class InspectorView {
     const row = (dt: string, dd: string) => [h("dt", null, dt), h("dd", null, dd)];
     stats.replaceChildren(
       ...row("Grid", `${grid.cols} × ${grid.rows} cells`),
-      ...row("Modified", [c.sheet && "sheet", c.rows && `${c.rows} rows`, c.cells && `${c.cells} cells`, c.moved && `${c.moved} moved cells`].filter(Boolean).join(", ") || "nothing"),
-      ...row("Config", `${state.confDir}/${entry.dir}.json`),
+      ...row("Modified", [c.sheet && "sheet", c.rows && `${c.rows} rows`, c.cells && `${c.cells} cells`, c.moved && `${c.moved} moved cells`, c.masks && `${c.masks} masked rows`].filter(Boolean).join(", ") || "nothing"),
       ...row("Output", out),
     );
     const dirty = this.ctx.isSheetDirty(entry, file.name);
@@ -166,7 +193,8 @@ export class InspectorView {
       warn = true;
     } else if (!empty && dirty) text = `Saving writes ${fixedName(file.name)}: the Row Composer reads it in place of ${file.name}.`;
     else if (!empty) text = `The Row Composer reads ${fixedName(file.name)} in place of ${file.name}.`;
-    note.textContent = text;
+    // Only what needs attention: the usual "saving writes _fixed.png" goes without saying.
+    note.textContent = warn ? text : "";
     note.classList.toggle("warn", warn);
     link.href = appHref(`/asset-composer/#${encodeURIComponent(entry.dir)}/${encodeURIComponent(file.name.replace(/\.png$/i, ""))}`);
   }

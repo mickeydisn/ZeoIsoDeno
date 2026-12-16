@@ -1,4 +1,5 @@
 /** Sheet Editor types. On disk (snake_case): model.ts parseConfig / formatConfig. */
+import type { TileIsoConf } from "../tileIso/model.ts";
 
 /** 0: none; 1: the left half is mirrored onto the right; 2: the right half onto the left. */
 export type Mirror = 0 | 1 | 2;
@@ -36,13 +37,15 @@ export interface Layer {
  * The modifiers of one sheet: on all of it, on rows (by index), on cells
  * ("row:col"); and the cells whose content is not their own source cell
  * (Shift+drag: copied, swapped, merged or emptied), by "row:col": the layers
- * drawn bottom to top ([]: an empty cell).
+ * drawn bottom to top ([]: an empty cell). `tiles`: the tile iso of rows
+ * (by index) whose form or mask is not the default cube; a mask is rendered.
  */
 export interface SheetMods {
   sheet: Mods;
   rows: Record<string, Mods>;
   cells: Record<string, Mods>;
   layers: Record<string, Layer[]>;
+  tiles: Record<string, TileIsoConf>;
 }
 
 /** IsoConf/asset-sheet-editor/<dir>.json: the modified sheets of img/asset-gen/<dir>. */

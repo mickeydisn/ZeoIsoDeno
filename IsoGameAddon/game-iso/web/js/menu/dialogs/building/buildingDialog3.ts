@@ -17,14 +17,7 @@ import { fetchFullConfig } from "@iso-web/js/menu/dialogs/building/fetch.ts";
 export async function openAssetDialog(configId: string): Promise<void> {
   const dialog = DialogManager.getInstance();
 
-  const container = document.createElement("div");
-  container.style.cssText =
-    "display:flex;flex-direction:column;gap:12px;padding:16px;color:#fff;font-family:monospace;max-height:80vh;overflow-y:auto;";
-
-  const header = document.createElement("h2");
-  header.textContent = "🎨 Assets in Configuration";
-  header.style.cssText = "margin:0;font-size:1.2rem;";
-  container.appendChild(header);
+  const { body: container } = dialog.setPanel("🎨 Assets in Configuration");
 
   const assetGrid = document.createElement("div");
   assetGrid.style.cssText =
@@ -37,16 +30,7 @@ export async function openAssetDialog(configId: string): Promise<void> {
   }
   container.appendChild(assetGrid);
 
-  const closeBtn = document.createElement("button");
-  closeBtn.textContent = "Close";
-  closeBtn.style.cssText =
-    "padding:8px 16px;border:none;border-radius:4px;background:#555;color:#fff;cursor:pointer;align-self:center;width:100px;";
-  closeBtn.addEventListener("click", () => dialog.close());
-  container.appendChild(closeBtn);
-
-  dialog.setContent("");
-  dialog.getElement()?.appendChild(container);
-  dialog.open(true);
+  dialog.open();
 }
 
 
@@ -96,7 +80,7 @@ function renderAssetPreviewGrid(
     container.innerHTML = "";
     const grid = document.createElement("div");
     grid.style.cssText =
-      "display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;max-height:200px;overflow-y:auto;";
+      "display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;";
 
     for (const key of assetKeys) {
       const assetBox = document.createElement("div");

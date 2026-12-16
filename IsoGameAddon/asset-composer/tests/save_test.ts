@@ -41,7 +41,7 @@ Deno.test("contentKey ignores the view settings", () => {
   s.imageScale = 0.3;
   s.activeGroup = "B";
   s.showTiles = !s.showTiles;
-  s.tilesUpDistance = 12;
+  s.showForm = !s.showForm;
   assertEquals(contentKey(s), key);
   s.sheets["a.png"] = { scale: 1.2, offsetX: 0, offsetY: 0 };
   assert(contentKey(s) !== key);

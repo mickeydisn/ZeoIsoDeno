@@ -6,7 +6,8 @@
  * `input_path` and `output_path` stay relative to that folder.
  *
  *   GET  /asset-composer/api/configs                  -> [{ name, folder, source, target, groups }, ...]
- *   GET  /asset-composer/api/sources                  -> the folders of img/asset-gen and their config
+ *   GET  /asset-composer/api/sources                  -> the folders of img/asset-gen, their config,
+ *                                                 and the tile iso of their rows (Sheet Editor)
  *   POST /asset-composer/api/sources/:dir             -> create IsoConf/asset-composer/<dir>.json for
  *                                                 img/asset-gen/<dir> (409 if it exists)
  *   GET /asset-composer/api/configs/:name            -> the file
@@ -32,7 +33,9 @@
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../lib/server/webApp.ts";
 import { exists, fail, readPngSize } from "../lib/server/files.ts";
-import { ASSET_GEN_DIRECTORY_PATH, COMPOSER_CONF_DIR } from "../../IsoConf/Constant.ts";
+import { ASSET_GEN_DIRECTORY_PATH, COMPOSER_CONF_DIR, SHEET_EDITOR_CONF_DIR } from "../../IsoConf/Constant.ts";
+import { parseConfig as parseSheetConfig } from "../lib/engine/asset/sheet/model.ts";
+import { tileIsoToFile } from "../lib/engine/asset/tileIso/model.ts";
 import { readAssetConfFiles } from "../../IsoGame/mapIso/asset/assetConfigFiles.ts";
 import { sourceSheets } from "../lib/engine/asset/fixedSheet.ts";
 import { NOT_USED } from "../lib/engine/asset/composer/constants.ts";
@@ -138,8 +141,7 @@ export async function newAssetConfig(dir: string): Promise<Record<string, unknow
     image_scale: 0.5,
     active_group: groups[1]?.name ?? NOT_USED,
     show_tiles: true,
-    show_tiles_up: true,
-    tiles_up_distance: 78,
+    show_form: true,
     sheets,
     groups,
   };
@@ -153,6 +155,24 @@ export interface SourceDirSummary {
   /** The files read from their <name>_fixed.png (Sheet Editor). */
   fixed: string[];
   config: string | null;
+  /** The tile iso the Sheet Editor sets: by file, then by its row of 224px (tileIsoToFile). */
+  tiles: Record<string, Record<string, Record<string, string | number | boolean>>>;
+}
+
+/** The tile iso of the rows of img/asset-gen/<dir>, from IsoConf/asset-sheet-editor/<dir>.json ({} without one). */
+async function sheetTiles(dir: string): Promise<SourceDirSummary["tiles"]> {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(await Deno.readTextFile(join(REPO_ROOT, cleanRel(SHEET_EDITOR_CONF_DIR), `${dir}.json`)));
+  } catch {
+    return {};
+  }
+  const out: SourceDirSummary["tiles"] = {};
+  for (const [file, mods] of Object.entries(parseSheetConfig(raw, dir).sheets)) {
+    const rows = Object.entries(mods.tiles);
+    if (rows.length) out[file] = Object.fromEntries(rows.map(([row, conf]) => [row, tileIsoToFile(conf)]));
+  }
+  return out;
 }
 
 /** The folders of img/asset-gen that hold PNG sheets, with the config that reads each. */
@@ -166,7 +186,8 @@ export async function listSources(): Promise<{ root: string; dirs: SourceDirSumm
     if (!sheets.length) continue;
     const config = configs.find((c) => c.source === join(root, e.name))?.name ?? null;
     const files = sheets.map((s) => s.name);
-    dirs.push({ dir: e.name, sheets: files.length, files, fixed: sheets.filter((s) => s.fixed).map((s) => s.name), config });
+    const fixed = sheets.filter((s) => s.fixed).map((s) => s.name);
+    dirs.push({ dir: e.name, sheets: files.length, files, fixed, config, tiles: await sheetTiles(e.name) });
   }
   return { root, dirs: dirs.sort((a, b) => a.dir.localeCompare(b.dir)) };
 }

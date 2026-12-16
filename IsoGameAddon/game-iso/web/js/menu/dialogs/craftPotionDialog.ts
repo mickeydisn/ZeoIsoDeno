@@ -171,15 +171,9 @@ export async function openCraftDialog(
     );
   }
 
-  const container = document.createElement("div");
-  container.style.cssText =
-    "display:flex;flex-direction:column;gap:12px;padding:16px;color:#fff;font-family:monospace;max-height:70vh;overflow-y:auto;";
-
-  // ---- Header ----
-  const header = document.createElement("h2");
-  header.textContent = isEdit ? "✏️ Edit Potion" : "🧪 Craft Potion";
-  header.style.cssText = "margin:0;font-size:1.2rem;";
-  container.appendChild(header);
+  const { body: container, foot } = dialog.setPanel(
+    isEdit ? "✏️ Edit Potion" : "🧪 Craft Potion",
+  );
 
   // ---- 1. Potion Icon ----
   const iconRow = document.createElement("div");
@@ -268,18 +262,9 @@ export async function openCraftDialog(
   // ---- 6. Save Button ----
   const saveBtn = document.createElement("button");
   saveBtn.textContent = isEdit ? "💾 Update Potion" : "💾 Save Potion";
-  saveBtn.style.cssText =
-    "padding:10px 20px;border:none;border-radius:4px;background:#57a;color:#fff;cursor:pointer;font-weight:bold;font-size:1rem;margin-top:8px;";
+  saveBtn.className = "dlg-btn is-primary";
   saveBtn.disabled = true;
-  container.appendChild(saveBtn);
-
-  // ---- 7. Close Button ----
-  const closeBtn = document.createElement("button");
-  closeBtn.textContent = "Close";
-  closeBtn.style.cssText =
-    "padding:8px 16px;border:none;border-radius:4px;background:#555;color:#fff;cursor:pointer;align-self:center;";
-  closeBtn.addEventListener("click", () => dialog.close());
-  container.appendChild(closeBtn);
+  foot.appendChild(saveBtn);
 
   // ---- Helper: populate config form for given action ----
   function populateFormForAction(
@@ -420,7 +405,5 @@ export async function openCraftDialog(
     syncInventoryToWorker(gameWorker);
   });
 
-  dialog.setContent("");
-  dialog.getElement()?.appendChild(container);
-  dialog.open(false);
+  dialog.open();
 }

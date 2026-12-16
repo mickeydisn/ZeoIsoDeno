@@ -87,3 +87,6 @@
 .info dd.warn { color: var(--danger); }
 #groupLayout:empty { display: none; }
 #groupLayout.warn { color: var(--danger); }
+#rowCellsText { color: var(--warn); }
+/* Tile iso (view only): the row's form, read from the Sheet Editor. */
+.tile-iso-info { margin: 0; }

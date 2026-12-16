@@ -8,7 +8,8 @@
  * onto the trash, empty it.
  */
 import { byId } from "../../../lib/web/dom.ts";
-import { CELL_H, CELL_W, scopeMods, sheetGrid } from "../../../lib/engine/asset/sheet/model.ts";
+import { CELL_H, CELL_W, scopeMods, sheetGrid, tileOfRow } from "../../../lib/engine/asset/sheet/model.ts";
+import type { PixelStats } from "../../../lib/engine/asset/tileIso/fit.ts";
 import { CellRenderer, drawCellGuides } from "../render.ts";
 import type { CellPos } from "../types.ts";
 import type { AppContext } from "./context.ts";
@@ -128,6 +129,7 @@ export class StageView {
     const d = this.cellDrag;
     const guides = {
       ...this.ctx.state.guides,
+      tileOf: (row: number) => tileOfRow(cur.mods, row),
       selected: this.ctx.state.cell,
       moved: new Set(Object.keys(cur.mods?.layers ?? {})),
       drop: d?.over && !d.trash ? { ...d.over, merge: d.merge } : null,
@@ -174,6 +176,12 @@ export class StageView {
     const m = scopeMods(this.ctx.current()?.mods, this.ctx.state.scope, row, col);
     this.drag = { pointer: e.pointerId, x, y, offsetX: m.offsetX, offsetY: m.offsetY, moved: false };
     this.overlay.setPointerCapture(e.pointerId);
+  }
+
+  /** Where the pixels of cell (row, col) of the current sheet are before its shift and scale. */
+  cellStats(row: number, col: number): PixelStats | null {
+    const cur = this.ctx.current();
+    return cur && this.source ? this.renderer.cellStats(this.source, cur.mods, row, col) : null;
   }
 
   /** Whether cell (row, col) of the current sheet shows nothing. */

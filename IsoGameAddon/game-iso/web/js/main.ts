@@ -128,7 +128,7 @@ const config_tag: MenuTab[] = [
 
 const menu = initHeadMenu(gameWorker, { tabs: config_tag, defaultIndex: 1 });
 
-// Hide terrain, disable inspect, hide terrain's "smooth" sub
+// Hide terrain's "plateau" sub, disable color's "random shade" sub
 menu.updateDisplay([
   {
     id: "terrain",
@@ -144,7 +144,7 @@ menu.updateDisplay([
   {
     id: "color",
     sub: [
-      { id: "random", display: "disabled" },
+      { id: "ColorRandom", display: "disabled" },
     ],
   },
   { id: "fly", display: "visible" },

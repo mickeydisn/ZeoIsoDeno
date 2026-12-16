@@ -6,13 +6,16 @@
 import { ASSET_CELL_H, ASSET_CELL_W, SHEET_EDITOR_CONF_VERSION } from "../../../../../IsoConf/Constant.ts";
 import { clampNum, type NumRange } from "../../core/num.ts";
 import type { CellPos, DirConfig, Layer, Mirror, Mods, Scope, SheetMods } from "./types.ts";
+import { defaultTileIso, normalizeTileIso, sameTileIso, type TileIsoConf, tileIsoMasks, tileIsoToFile } from "../tileIso/model.ts";
+import { SHEET_COL_DIRS } from "../tileIso/tileIsoConfig.ts";
 
 export const CELL_W = ASSET_CELL_W;
 export const CELL_H = ASSET_CELL_H;
 
 export const RANGE = {
   offset: { min: -400, max: 400, integer: true },
-  scale: { min: 0.1, max: 4 },
+  /** 4 decimals: a cell's part of a scale shared by its row (rebalanceSheetMods) stays exact. */
+  scale: { min: 0.1, max: 4, decimals: 4 },
   hue: { min: -180, max: 180, integer: true },
   tone: { min: -100, max: 100, integer: true },
 } satisfies Record<string, NumRange>;
@@ -94,7 +97,24 @@ export function combineMods(outer: Mods, inner: Mods): Mods {
 
 export const cellKey = (row: number, col: number): string => `${row}:${col}`;
 
-export const emptySheetMods = (): SheetMods => ({ sheet: defaultMods(), rows: {}, cells: {}, layers: {} });
+export const emptySheetMods = (): SheetMods => ({ sheet: defaultMods(), rows: {}, cells: {}, layers: {}, tiles: {} });
+
+// ---------- tile iso (by row) ----------
+
+/** The tile iso of row `row`: its own, else a cube. */
+export const tileOfRow = (s: SheetMods | undefined, row: number): TileIsoConf =>
+  s?.tiles?.[String(row)] ? normalizeTileIso(s.tiles[String(row)]) : defaultTileIso();
+
+/** Sets the tile iso of a row (a cube is stored as none). False when nothing changed. */
+export function setTileOfRow(s: SheetMods, row: number, conf: TileIsoConf): boolean {
+  if (sameTileIso(tileOfRow(s, row), conf)) return false;
+  if (sameTileIso(conf, defaultTileIso())) delete s.tiles[String(row)];
+  else s.tiles[String(row)] = normalizeTileIso(conf);
+  return true;
+}
+
+/** Direction of column `col`, as the game's default / 8axes layouts cut a row. */
+export const colDir = (col: number): string => SHEET_COL_DIRS[col % SHEET_COL_DIRS.length];
 
 /** What applies to cell (row, col): sheet, then its row, then the cell itself. */
 export function effectiveMods(s: SheetMods | undefined, row: number, col: number): Mods {
@@ -105,6 +125,81 @@ export function effectiveMods(s: SheetMods | undefined, row: number, col: number
   const c = s.cells[cellKey(row, col)];
   if (c) m = combineMods(m, c);
   return m;
+}
+
+// ---------- rebalance (on save) ----------
+
+/** Keys that add up through the levels, and keys that multiply. */
+const ADD_KEYS = ["offsetX", "offsetY", "hue", "sat", "con", "bri"] as const;
+const MUL_KEYS = ["scale", "scaleX", "scaleY"] as const;
+
+/**
+ * The value that stands for `values` at an outer level: their median; of an
+ * even count, the middle one closer to `neutral` (0 for a shift, 1 for a
+ * scale). One odd cell does not move its row, and the others stay at 0.
+ */
+function middle(values: number[], neutral: number): number {
+  const v = [...values].sort((a, b) => a - b);
+  const a = v[(v.length - 1) >> 1], b = v[v.length >> 1];
+  return Math.abs(a - neutral) <= Math.abs(b - neutral) ? a : b;
+}
+
+const sameEffect = (a: Mods, b: Mods): boolean =>
+  ADD_KEYS.every((k) => a[k] === b[k]) && MUL_KEYS.every((k) => Math.abs(a[k] - b[k]) < 5e-4) &&
+  a.flipH === b.flipH && a.mirror === b.mirror;
+
+/**
+ * The same sheet, each level holding what its cells share. Each cell keeps
+ * what it shows (its effective modifiers): the sheet gets the value of most
+ * of its cells (median), each row what its cells share beyond the sheet, and
+ * each cell only the rest. Shifts and colours are split by difference,
+ * scales by ratio, flips by parity; a mirror moves up only when every cell
+ * below has it. Emptied cells count for nothing (and lose their modifiers).
+ * If a value would not fit its range, the sheet is returned as it was.
+ */
+export function rebalanceSheetMods(s: SheetMods, grid: { cols: number; rows: number }): SheetMods {
+  const rows: { r: number; cells: { c: number; m: Mods }[] }[] = [];
+  for (let r = 0; r < grid.rows; r++) {
+    const cells: { c: number; m: Mods }[] = [];
+    for (let c = 0; c < grid.cols; c++) {
+      const layers = s.layers[cellKey(r, c)];
+      if (!layers || layers.length) cells.push({ c, m: effectiveMods(s, r, c) });
+    }
+    if (cells.length) rows.push({ r, cells });
+  }
+  const all = rows.flatMap((row) => row.cells.map((x) => x.m));
+  if (!all.length) return s;
+
+  const level = (ms: Mods[], outer: Mods): Mods => {
+    const m = defaultMods();
+    for (const k of ADD_KEYS) m[k] = middle(ms.map((x) => x[k]), 0) - outer[k];
+    for (const k of MUL_KEYS) m[k] = middle(ms.map((x) => x[k]), 1) / outer[k];
+    // Most flipped: flip here (a tie does not).
+    m.flipH = (ms.filter((x) => x.flipH).length * 2 > ms.length) !== outer.flipH;
+    const mirrors = new Set(ms.map((x) => x.mirror));
+    if (mirrors.size === 1 && !outer.mirror) m.mirror = ms[0].mirror;
+    return normalizeMods(m);
+  };
+  const sheet = level(all, defaultMods());
+  const out: SheetMods = { ...s, sheet, rows: {}, cells: {} };
+  for (const row of rows) {
+    const rm = level(row.cells.map((x) => x.m), sheet);
+    if (!isDefaultMods(rm)) out.rows[String(row.r)] = rm;
+    const outer = combineMods(sheet, rm);
+    for (const { c, m } of row.cells) {
+      const cm = defaultMods();
+      for (const k of ADD_KEYS) cm[k] = m[k] - outer[k];
+      for (const k of MUL_KEYS) cm[k] = m[k] / outer[k];
+      cm.flipH = m.flipH !== outer.flipH;
+      cm.mirror = m.mirror === outer.mirror ? 0 : m.mirror;
+      const n = normalizeMods(cm);
+      if (!isDefaultMods(n)) out.cells[cellKey(row.r, c)] = n;
+    }
+  }
+  for (const row of rows) {
+    for (const { c, m } of row.cells) if (!sameEffect(effectiveMods(out, row.r, c), m)) return s;
+  }
+  return out;
 }
 
 /** The modifiers of one scope (defaults when it has none). */
@@ -127,18 +222,21 @@ export function setScopeMods(s: SheetMods, scope: Scope, row: number, col: numbe
   else map[key] = m;
 }
 
+/** No modifier, and no tile iso mask: the sheet renders as its source. */
 export function sheetModsEmpty(s: SheetMods | undefined): boolean {
   return !s ||
-    (isDefaultMods(s.sheet) && !Object.keys(s.rows).length && !Object.keys(s.cells).length && !Object.keys(s.layers).length);
+    (isDefaultMods(s.sheet) && !Object.keys(s.rows).length && !Object.keys(s.cells).length && !Object.keys(s.layers).length &&
+      !Object.values(s.tiles ?? {}).some(tileIsoMasks));
 }
 
 /** How much of a sheet is modified, for the menu and the inspector. */
-export function modCounts(s: SheetMods | undefined): { sheet: boolean; rows: number; cells: number; moved: number } {
+export function modCounts(s: SheetMods | undefined): { sheet: boolean; rows: number; cells: number; moved: number; masks: number } {
   return {
     sheet: !!s && !isDefaultMods(s.sheet),
     rows: s ? Object.keys(s.rows).length : 0,
     cells: s ? Object.keys(s.cells).length : 0,
     moved: s ? Object.keys(s.layers).length : 0,
+    masks: s ? Object.values(s.tiles ?? {}).filter(tileIsoMasks).length : 0,
   };
 }
 
@@ -278,7 +376,12 @@ export function normalizeSheetMods(raw: unknown): SheetMods {
       .map((l) => ({ from: l.from as string, mods: normalizeMods(l.mods ?? l) }));
     if (!isOwn(list, k)) layers[k] = list;
   }
-  return { sheet: normalizeMods(r.sheet), rows: pick(r.rows, ROW_KEY), cells: pick(r.cells, CELL_KEY), layers };
+  const tiles: Record<string, TileIsoConf> = {};
+  for (const [k, v] of Object.entries(asRecord(r.tiles)).sort(([a], [b]) => byNumber(a, b))) {
+    const t = normalizeTileIso(v);
+    if (ROW_KEY.test(k) && !sameTileIso(t, defaultTileIso())) tiles[k] = t;
+  }
+  return { sheet: normalizeMods(r.sheet), rows: pick(r.rows, ROW_KEY), cells: pick(r.cells, CELL_KEY), layers, tiles };
 }
 
 /**
@@ -313,6 +416,7 @@ export function validateConfig(dir: string, raw: unknown): string[] {
       else if (!Array.isArray(v)) errors.push(`${name}: layers of "${k}" must be a list`);
       else if (v.some((l) => !CELL_KEY.test(String(asRecord(l).from)))) errors.push(`${name}: a layer of "${k}" has a bad "from"`);
     }
+    for (const k of Object.keys(asRecord(s.tiles))) if (!ROW_KEY.test(k)) errors.push(`${name}: bad tile row "${k}"`);
   }
   return errors;
 }
@@ -333,6 +437,12 @@ function formatLayers(map: Record<string, Layer[]>, pad: string): string {
   return `{\n${keys.map((k) => `${pad}  ${JSON.stringify(k)}: [${map[k].map(inlineLayer).join(", ")}]`).join(",\n")}\n${pad}}`;
 }
 
+function formatTiles(map: Record<string, TileIsoConf>, pad: string): string {
+  const keys = Object.keys(map).sort(byNumber);
+  const line = (t: TileIsoConf) => `{ ${Object.entries(tileIsoToFile(t)).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(", ")} }`;
+  return `{\n${keys.map((k) => `${pad}  ${JSON.stringify(k)}: ${line(map[k])}`).join(",\n")}\n${pad}}`;
+}
+
 function formatMap(map: Record<string, Mods>, pad: string): string {
   const keys = Object.keys(map).sort(byNumber);
   if (!keys.length) return "{}";
@@ -346,16 +456,20 @@ function formatMap(map: Record<string, Mods>, pad: string): string {
  */
 export function formatConfig(config: DirConfig): string {
   const c = parseConfig(config, config.dir);
-  const sheets = Object.entries(c.sheets).map(([name, s]) =>
-    [
+  const sheets = Object.entries(c.sheets).map(([name, s]) => {
+    const extra = [
+      ...(Object.keys(s.layers).length ? [`      "layers": ${formatLayers(s.layers, "      ")}`] : []),
+      ...(Object.keys(s.tiles).length ? [`      "tiles": ${formatTiles(s.tiles, "      ")}`] : []),
+    ];
+    return [
       `    ${JSON.stringify(name)}: {`,
       `      "sheet": ${inline(s.sheet)},`,
       `      "rows": ${formatMap(s.rows, "      ")},`,
-      `      "cells": ${formatMap(s.cells, "      ")}` + (Object.keys(s.layers).length ? "," : ""),
-      ...(Object.keys(s.layers).length ? [`      "layers": ${formatLayers(s.layers, "      ")}`] : []),
+      `      "cells": ${formatMap(s.cells, "      ")}` + (extra.length ? "," : ""),
+      extra.join(",\n"),
       `    }`,
-    ].join("\n")
-  );
+    ].filter((l) => l !== "").join("\n");
+  });
   return [
     "{",
     `  "version": ${c.version},`,
@@ -382,4 +496,6 @@ export function syncSheets(config: DirConfig, files: string[]): { added: string[
 
 /** What a sheet's modifiers are, as compared to know whether it changed. */
 export const sheetSignature = (s: SheetMods | undefined): string =>
-  sheetModsEmpty(s) ? "" : formatConfig({ version: SHEET_EDITOR_CONF_VERSION, dir: "", sheets: { "a.png": s! } });
+  sheetModsEmpty(s) && !Object.keys(s?.tiles ?? {}).length
+    ? ""
+    : formatConfig({ version: SHEET_EDITOR_CONF_VERSION, dir: "", sheets: { "a.png": s! } });

@@ -3,47 +3,33 @@
  * Center: the rows (assets) of the shown group, as canvases, each the size of
  * its layout, centered in its box with only a grip: click the grip to select
  * the row (Row section), drag it onto a group to move the row. Click a cell to
- * select it (and its row), drag it to shift it.
+ * select it and its row. Nothing is moved or scaled here: the sheets are
+ * fixed in the Sheet Editor; the tile iso guides show its forms.
  *
  * A row of the anim layout with Play on (Animation section) shows its
  * animation instead: the row is painted (no guides) on an offscreen canvas,
  * and each direction of the axis plays its 4 frames from it. Click it to
- * select the row; its cells are edited with Play off.
+ * select the row.
  */
 import { h } from "../../../lib/web/dom.ts";
 import { gripIcon } from "../../../lib/web/icons.ts";
 import { CELL_H, CELL_W, NOT_USED } from "../../../lib/engine/asset/composer/constants.ts";
-import { cellsOf, normalizeCell, rowKey, sheetOf } from "../../../lib/engine/asset/composer/config.ts";
+import { cellsOf, rowKey, sheetOf } from "../../../lib/engine/asset/composer/config.ts";
 import { layoutGeometry, layoutOf } from "../../../lib/engine/asset/composer/layout.ts";
 import { animStrip } from "../../../lib/web/animPreview.ts";
 import type { RowSlice } from "../types.ts";
 import type { ComposerContext } from "./context.ts";
 
-interface CellDrag {
-  file: string;
-  index: number;
-  col: number;
-  canvas: HTMLCanvasElement;
-  startX: number;
-  startY: number;
-  originX: number;
-  originY: number;
-  moved: boolean;
-}
-
 const EMPTY_TEXT = "Pick a group in the menu. Each sheet is cut into rows by its layout (one asset per row: " +
-  "4 or 8 cells of 192×224, perso on two bands, anim on eight). Click a cell to select its row (Row section: open its sheet in the Sheet Editor) and nudge that cell. The iso tile and the raised " +
-  `tile are guides only. ${NOT_USED} is not exported.`;
+  "4 or 8 cells of 192×224, perso on two bands, anim on eight). Click a cell to select its row (Row section: open its sheet in the Sheet Editor, " +
+  `where cells are moved and scaled). The game's tile (blue) and the row's form (red, set in the Sheet Editor) are guides. ${NOT_USED} is not exported.`;
 
 export class StageView {
   private readonly stage: HTMLElement;
-  private drag: CellDrag | null = null;
   /** Offscreen paintings of the animated rows (Play on), by row. */
   private animRows = new Map<HTMLCanvasElement, { file: string; index: number }>();
   /** Called when the selection changes (the app syncs the inspector). */
   onSelect: () => void = () => {};
-  /** Called after a cell drag that moved the cell. */
-  onCellDragEnd: () => void = () => {};
 
   constructor(private readonly ctx: ComposerContext) {
     this.stage = ctx.els.stage;
@@ -141,6 +127,7 @@ export class StageView {
       layout: layoutOf(state, file),
       sheetParams: sheetOf(state, file),
       cells: cellsOf(state, file, index),
+      tile: this.ctx.tileFor(file, index).conf,
     }, 0, 0);
   }
 
@@ -168,10 +155,10 @@ export class StageView {
       layout: layoutOf(state, file),
       sheetParams: sheetOf(state, file),
       cells: cellsOf(state, file, index),
+      tile: this.ctx.tileFor(file, index).conf,
     }, 0, 0, {
       showTiles: state.showTiles,
-      showTilesUp: state.showTilesUp,
-      tilesUpDistance: state.tilesUpDistance,
+      showForm: state.showForm,
       selectedCol: selection && selection.file === file && selection.index === index ? selection.col : null,
     });
   }
@@ -262,48 +249,15 @@ export class StageView {
   }
 
   private bind(): void {
-    const { ctx, stage } = this;
+    const { stage } = this;
 
     stage.addEventListener("pointerdown", (event) => {
       const canvas = (event.target as Element).closest?.<HTMLCanvasElement>("canvas[data-file]");
       if (!canvas || event.button !== 0) return;
       (document.activeElement as HTMLElement | null)?.blur?.();
-      const file = canvas.dataset.file!;
-      const index = Number(canvas.dataset.index);
-      const col = this.colAt(event, canvas);
-      const cell = normalizeCell(cellsOf(ctx.state, file, index)[col]);
-      this.drag = {
-        file, index, col, canvas,
-        startX: event.clientX, startY: event.clientY,
-        originX: cell.offsetX, originY: cell.offsetY, moved: false,
-      };
-      canvas.setPointerCapture?.(event.pointerId);
-      this.select(file, index, col);
+      this.select(canvas.dataset.file!, Number(canvas.dataset.index), this.colAt(event, canvas));
       event.preventDefault();
     });
-
-    stage.addEventListener("pointermove", (event) => {
-      const d = this.drag;
-      if (!d) return;
-      const rect = d.canvas.getBoundingClientRect();
-      const unit = rect.width > 0 ? d.canvas.width / rect.width : 1;
-      const dx = Math.round((event.clientX - d.startX) * unit);
-      const dy = Math.round((event.clientY - d.startY) * unit);
-      if (!dx && !dy) return;
-      d.moved = true;
-      const cells = cellsOf(ctx.state, d.file, d.index);
-      cells[d.col] = normalizeCell({ offsetX: d.originX + dx, offsetY: d.originY + dy, scale: cells[d.col]?.scale });
-      this.onSelect();
-      this.paint(d.canvas);
-    });
-
-    const end = () => {
-      const moved = this.drag?.moved;
-      this.drag = null;
-      if (moved) this.onCellDragEnd();
-    };
-    stage.addEventListener("pointerup", end);
-    stage.addEventListener("pointercancel", end);
 
     stage.addEventListener("click", (event) => {
       const target = event.target as Element;

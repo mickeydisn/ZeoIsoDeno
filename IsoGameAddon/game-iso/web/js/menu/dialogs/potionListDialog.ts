@@ -322,35 +322,19 @@ export async function openPotionListDialog(
   const potions = await loadInventory();
 
   const dialog = DialogManager.getInstance();
-  const container = document.createElement("div");
-  container.style.cssText =
-    "display:flex;flex-direction:column;gap:10px;padding:16px;color:#fff;font-family:monospace;max-height:70vh;overflow-y:auto;min-width:600px;";
-
-  // ---- Header row with admin toggle ----
-  const headerRow = document.createElement("div");
-  headerRow.style.cssText =
-    "display:flex;justify-content:space-between;align-items:center;";
-
-  const header = document.createElement("h2");
-  header.textContent = "📜 Potion Inventory";
-  header.style.cssText =
-    "margin:0;font-size:1.1rem;display:flex;align-items:center;gap:8px;";
+  // ---- Panel: title bar holds the swap hint + admin toggle ----
+  const { head, body: container } = dialog.setPanel("📜 Potion Inventory");
 
   const hint = document.createElement("span");
   hint.textContent = "(click two potions to swap)";
-  hint.style.cssText = "font-size:0.65rem;opacity:0.5;font-weight:normal;";
-  header.appendChild(hint);
-
-  headerRow.appendChild(header);
+  hint.style.cssText = "font-size:0.65rem;opacity:0.5;";
+  head.appendChild(hint);
 
   const adminBtn = document.createElement("button");
   adminBtn.textContent = "🔧 Admin";
   adminBtn.title = "Toggle admin mode (edit / delete / craft)";
-  adminBtn.style.cssText =
-    "padding:3px 10px;border:none;border-radius:4px;background:#555;color:#fff;cursor:pointer;font-size:0.75rem;font-weight:bold;transition:background 0.15s;";
-  headerRow.appendChild(adminBtn);
-
-  container.appendChild(headerRow);
+  adminBtn.className = "dlg-btn";
+  head.appendChild(adminBtn);
 
   // ---- Two-column layout ----
   const columns = document.createElement("div");
@@ -494,7 +478,7 @@ export async function openPotionListDialog(
   // ---- Admin toggle ----
   adminBtn.addEventListener("click", () => {
     adminMode = !adminMode;
-    adminBtn.style.background = adminMode ? "#4a7" : "#555";
+    adminBtn.classList.toggle("is-primary", adminMode);
     adminBtn.textContent = adminMode ? "🔧 Admin ON" : "🔧 Admin";
     rebuild();
   });
@@ -502,14 +486,5 @@ export async function openPotionListDialog(
   // Initial build
   rebuild();
 
-  const closeBtn = document.createElement("button");
-  closeBtn.textContent = "Close";
-  closeBtn.style.cssText =
-    "padding:8px 16px;border:none;border-radius:4px;background:#555;color:#fff;cursor:pointer;margin-top:6px;align-self:center;";
-  closeBtn.addEventListener("click", () => dialog.close());
-  container.appendChild(closeBtn);
-
-  dialog.setContent("");
-  dialog.getElement()?.appendChild(container);
-  dialog.open(false);
+  dialog.open();
 }

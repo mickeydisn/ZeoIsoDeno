@@ -6,6 +6,12 @@ import { assetCssClass } from "./sections/assetMenu.ts";
 ═══════════════════════════════════════════════════════════════ */
 export type DisplayState = "visible" | "disabled" | "hidden";
 
+/**
+ * Icon of a tab / sub-tool.
+ * Emoji placeholder today ("🎨"), real art later ({ src: "img/icons/color.png" }).
+ */
+export type MenuIcon = string | { src: string; alt?: string };
+
 export interface ParamConfig {
   id: string;
   type: "range" | "color" | "div";
@@ -20,7 +26,7 @@ export interface ParamConfig {
 
 export interface SubTool {
   id: string;
-  icon: string;
+  icon: MenuIcon;
   display?: DisplayState;
   usesBrushSize?: boolean;
   callback_select?: () => void;
@@ -29,7 +35,7 @@ export interface SubTool {
 
 export interface MenuTab {
   id: string;
-  icon: string;
+  icon: MenuIcon;
   display?: DisplayState;
   sub?: SubTool[];
   params?: ParamConfig[];
@@ -39,6 +45,8 @@ export interface HeadMenuConfig {
   tabs: MenuTab[];
   defaultIndex?: number;
   mountTo?: HTMLElement;
+  /** Arrows / swipes loop from last to first (and back). Default false. */
+  wrap?: boolean;
 }
 
 // Partial update shape — only ids + display needed
@@ -78,8 +86,15 @@ const buildCss = (tabs: MenuTab[]): string => {
       --menu-color-back-tranp : rgba(0, 0, 0, 0);
       --menu-color-back-white: rgba(255, 255, 255, 0.5);
       /* --menu-color-back: rgba(0, 0, 0, 0.5); */
-      --menu-color-back: #3A3A3A;     
+      --menu-color-back: #3A3A3A;
       --menu-color-active: rgba(0, 0, 0, 1);
+
+      /* touch: minimum finger target, icon size, selected-icon zoom */
+      --menu-hit: 48px;
+      --menu-icon-size: clamp(1.5rem, 7vh, 1.9rem);
+      --menu-active-scale: 1.3;
+
+      -webkit-tap-highlight-color: transparent;
     }
 
     #HeadMenuIcons {
@@ -100,39 +115,61 @@ const buildCss = (tabs: MenuTab[]): string => {
       background-color: var( --menu-color-back);
       border-top: var(--menu-back-border-hieght) solid var(--menu-color-back);
       border-radius:  0 0 calc(var(--menu-back-radius-hieght) / 2) calc(var(--menu-back-radius-hieght) / 2);
+      /* swipe left/right = change tab; no page scroll / zoom */
+      touch-action: none;
+      user-select: none;
     }
 
     #HeadMenuIcons input[type="radio"] { display: none; }
 
-    .hm-radio-hidden { 
+    .hm-radio-hidden {
       display: none;
     }
 
-    /*--------------*/    
+    /*--------------*/
 
     .hm-label {
-      
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       border-radius: .5rem;
       margin-right: 0.5rem;
       padding: .2rem;
-      font-size: 1.5rem;
+      font-size: var(--menu-icon-size);
+      line-height: 1;
       user-select: none;
-      
+      touch-action: manipulation;
+
+      /* only transform/scale/opacity animate: no layout work per frame */
       transition:
-        font-size  0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
-        padding    0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
+        transform  0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+        scale      0.12s ease,
         background 0.3s ease,
-        transform  0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
         opacity    0.3s ease;
-      will-change: font-size, padding, transform, opacity;
+    }
+    /* tap feedback (hover never fires on touch) */
+    .hm-label:active { scale: 0.88; }
+
+    .hm-icon-img {
+      width: 1em;
+      height: 1em;
+      object-fit: contain;
+      pointer-events: none;
+      -webkit-user-drag: none;
     }
 
     .hm-label.nav {
+      /* anchor + own stacking context for the ::before ring below
+         (was provided implicitly by the old will-change: transform) */
+      position: relative;
+      isolation: isolate;
       font-size: var(--menu-back-text-hieght);
       padding: var(--menu-nav-butt-padding);
       height: var(--menu-back-radius-hieght);
       width: var(--menu-back-radius-hieght);
+      min-width: var(--menu-hit);
+      min-height: var(--menu-hit);
       border-radius: 100%;
       line-height: 0;
       opacity: .3;
@@ -145,36 +182,42 @@ const buildCss = (tabs: MenuTab[]): string => {
         border-radius: inherit;
         background-color: var(--menu-color-active);
     }
-    .hm-label.nav:hover     { background: rgba(64, 64, 64, 0.9); }
-    .hm-label.nav.disabled  { opacity: 0.25; cursor: default; pointer-events: none; }
+    @media (hover: hover) {
+      .hm-label.nav:hover { background: rgba(64, 64, 64, 0.9); }
+    }
 
-    .hm-label.nav.left { margin-right: 2rem;  margin-left: .5rem; } 
-    .hm-label.nav.right { margin-right: .5rem; margin-left: 2rem; } 
+    .hm-label.nav.left { margin-right: 2rem;  margin-left: .5rem; }
+    .hm-label.nav.right { margin-right: .5rem; margin-left: 2rem; }
 
     .hm-label.menu-icone {
+      box-sizing: border-box;
+      min-width: var(--menu-hit);
+      min-height: var(--menu-hit);
       opacity: .4;
       background-color: var(--menu-color-active);
     }
     .hm-label.is-checked {
-      font-size: 2.5rem;
-      padding: .4rem;
-      transform: scale(1.05);
+      transform: scale(var(--menu-active-scale));
       opacity: 1;
     }
 
-    /* display states on tool icons */
+    /* display states (tool icons and nav arrows) */
     .hm-label.hm-disabled {
       opacity: 0.1;
-      background-color: #900
+      background-color: #900;
       cursor: default;
       pointer-events: none;
+    }
+    .hm-label.nav.hm-disabled {
+      opacity: var(--menu-opacity-disabled);
+      background-color: transparent;
     }
     .hm-label.hm-hidden {
       display: none;
     }
 
 
-    /*--------------*/    
+    /*--------------*/
     #HeadMenuPanel {
       z-index: 2000;
       position: fixed;
@@ -192,10 +235,15 @@ const buildCss = (tabs: MenuTab[]): string => {
         inset: 0;
         display: flex;
         align-items: center;
+        justify-content: center;
 
         background-color: var(--menu-color-back);
         border-radius: calc(var(--menu-back-radius-hieght) / 2) calc(var(--menu-back-radius-hieght) / 2) 0 0;
-        padding: 0 .75rem;
+        /* keep content clear of phone notches in landscape */
+        padding: 0
+          max(.75rem, env(safe-area-inset-right))
+          0
+          max(.75rem, env(safe-area-inset-left));
 
         color: white;
         font-family: monospace;
@@ -223,7 +271,7 @@ const buildCss = (tabs: MenuTab[]): string => {
         border: none;
         border-radius: 1rem;
         width:10rem;
-      }   
+      }
       select::picker-icon {
         content:'▽';
       }
@@ -261,28 +309,43 @@ const buildCss = (tabs: MenuTab[]): string => {
         &:checked {
           background-color: var(--menu-color-active);
         }
-      
+
       }
     }
 
 
+    /* bottom bar: [◀  tool icons  ▶], centered */
     .hm-sub-strip {
       display: flex;
       flex-direction: row;
       align-items: center;
       gap: .4rem;
-      flex-shrink: 0;
-    }
-
-    .hm-divider {
-      width: 1px;
+      max-width: 100%;
       align-self: stretch;
-      margin: .4rem 0;
-      background-color: rgba(255,255,255,0.15);
-      flex-shrink: 0;
+      /* swipe left/right = change sub-tool */
+      touch-action: none;
+      user-select: none;
     }
+    /* icons scroll (by code) when there are too many; arrows stay visible */
+    .hm-sub-icons {
+      position: relative;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      align-self: stretch;
+      min-width: 0;
+      padding: 0 .6rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+    }
+    .hm-sub-icons::-webkit-scrollbar { display: none; }
 
+    /* settings of the active tool */
     .hm-params {
+      /* edge fades, switched on by JS only when there is more to scroll */
+      --fade-l: 0px;
+      --fade-r: 0px;
       display: flex;
       flex-direction: row;
       align-items: center;
@@ -292,43 +355,143 @@ const buildCss = (tabs: MenuTab[]): string => {
       overflow-y: hidden;
       scrollbar-width: none;
       padding: 0 .25rem;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+              mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
     }
     .hm-params::-webkit-scrollbar { display: none; }
+
+    /* tab with tools: settings float in a strip just above the bar */
+    .panel-section.has-sub .hm-params {
+      position: absolute;
+      bottom: calc(100% + .4rem);
+      left: 50%;
+      transform: translateX(-50%);
+      flex: none;
+      width: max-content;
+      max-width: calc(100% - 1.5rem);
+      box-sizing: border-box;
+      padding: .4rem .9rem;
+      background-color: var(--menu-color-back);
+      border-radius: calc(var(--menu-back-radius-hieght) / 2);
+    }
+    .panel-section.has-sub .hm-params.is-empty { display: none; }
+
+    /* tab without tools: settings stay in the bar, centered */
+    .panel-section:not(.has-sub) .hm-params { justify-content: center; }
+
+    /* short screens (phone in landscape): smaller zoom so the
+       selected icon fits in the bar */
+    @media (max-height: 500px) {
+      #HeadMenuIcons, #HeadMenuPanel { --menu-active-scale: 1.12; }
+    }
 
     .hm-param {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: .1rem;
+      gap: 0;
       flex-shrink: 0;
     }
     .hm-param.hidden { display: none; }
 
     /* param label row: id + numeric readout */
+    .hm-param-header { line-height: 1; }
     .hm-param-value {
-        font-size: 1.5rem;
+        font-size: clamp(1rem, 4vh, 1.5rem);
         opacity: 0.85;
         font-family: monospace;
         text-align: right;
         padding-left: .2rem;
     }
-    }
 
+    /* range: wide track + big thumb for fingers */
     .hm-param input[type="range"] {
-      width: 90px;
-      accent-color: white;
+      -webkit-appearance: none;
+      appearance: none;
+      width: clamp(140px, 18vw, 220px);
+      height: 32px;
+      margin: 0;
+      background: transparent;
       cursor: pointer;
     }
-
-    .hm-param input[type="color"] {
-      width: 32px;
-      height: 22px;
+    .hm-param input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.3);
+    }
+    .hm-param input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      margin-top: -10px;
       border: none;
-      border-radius: .3rem;
+      border-radius: 50%;
+      background: white;
+    }
+    .hm-param input[type="range"]::-moz-range-track {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.3);
+    }
+    .hm-param input[type="range"]::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: white;
+    }
+
+    /* color: swatch as big as an icon */
+    .hm-param input[type="color"] {
+      width: var(--menu-hit);
+      height: calc(var(--menu-hit) - 8px);
+      border: none;
+      border-radius: .5rem;
       cursor: pointer;
       background: none;
       padding: 0;
     }
+    .hm-param input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    .hm-param input[type="color"]::-webkit-color-swatch {
+      border: none;
+      border-radius: .5rem;
+    }
+    .hm-param input[type="color"]::-moz-color-swatch {
+      border: none;
+      border-radius: .5rem;
+    }
+
+    /* chip: one tappable "Label: value" button for div params
+       (e.g. building "Selected: House" → opens a dialog) */
+    .hm-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      min-height: var(--menu-hit);
+      max-width: 60vw;
+      padding: 0 1rem;
+      border: none;
+      border-radius: calc(var(--menu-hit) / 2);
+      background-color: var(--menu-color-active);
+      color: white;
+      font-family: monospace;
+      font-size: 1rem;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: scale 0.12s ease;
+    }
+    .hm-chip:active { scale: 0.95; }
+    /* display-only chip (no action) */
+    .hm-chip.hm-chip-static { cursor: default; }
+    .hm-chip.hm-chip-static:active { scale: 1; }
+    .hm-chip-label { opacity: 0.6; }
+    .hm-chip-name {
+      font-weight: bold;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .hm-chip-icon { opacity: 0.6; }
 
     /* div param: dev-mounted content area */
     .hm-param-div {
@@ -341,17 +504,17 @@ const buildCss = (tabs: MenuTab[]): string => {
     ${sectionRules}
 
     ${assetCssClass}
-    
+
   ` /* css */;
 };
 
 /* ═══════════════════════════════════════════════════════════════
-   DOM helper
+   DOM helpers
 ═══════════════════════════════════════════════════════════════ */
 const el = <K extends keyof HTMLElementTagNameMap>(
   tag: K,
   attrs: Record<string, string> = {},
-  ...children: (HTMLElement | string)[]
+  ...children: (Node | string)[]
 ): HTMLElementTagNameMap[K] => {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
@@ -361,6 +524,62 @@ const el = <K extends keyof HTMLElementTagNameMap>(
     );
   }
   return node;
+};
+
+const renderIcon = (icon: MenuIcon): Node => {
+  if (typeof icon === "string") return document.createTextNode(icon);
+  const img = el("img", { class: "hm-icon-img", src: icon.src, alt: icon.alt ?? "" });
+  img.draggable = false;
+  return img;
+};
+
+const isNavigableLabel = (lbl: HTMLElement | null | undefined): boolean =>
+  !!lbl && !lbl.classList.contains("hm-hidden") &&
+  !lbl.classList.contains("hm-disabled");
+
+const duplicates = (ids: string[]): string[] =>
+  [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+
+/* ═══════════════════════════════════════════════════════════════
+   Swipe (pointer events: works for touch, pen and mouse drag)
+═══════════════════════════════════════════════════════════════ */
+const SWIPE_MIN_PX = 30;
+
+const attachSwipe = (
+  target: HTMLElement,
+  onSwipe: (delta: 1 | -1) => void,
+) => {
+  let startX = 0;
+  let startY = 0;
+  let pointerId: number | null = null;
+  let swiped = false;
+
+  target.addEventListener("pointerdown", (e) => {
+    pointerId = e.pointerId;
+    startX = e.clientX;
+    startY = e.clientY;
+    swiped = false;
+  });
+  target.addEventListener("pointerup", (e) => {
+    if (e.pointerId !== pointerId) return;
+    pointerId = null;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy)) return;
+    swiped = true;
+    // finger moves left → next item
+    onSwipe(dx < 0 ? 1 : -1);
+  });
+  target.addEventListener("pointercancel", () => {
+    pointerId = null;
+  });
+  // A swipe must not also count as a tap on the icon under the finger
+  target.addEventListener("click", (e) => {
+    if (!swiped) return;
+    swiped = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
 };
 
 /* ═══════════════════════════════════════════════════════════════
@@ -428,17 +647,20 @@ const fireVisibleParams = (
   tab: MenuTab,
   activeSubId: string | null,
 ) => {
-  const allParams: ParamConfig[] = [
-    ...(tab.params ?? []),
+  const scoped: [string, ParamConfig][] = [
+    ...(tab.params ?? []).map((p) => ["tab", p] as [string, ParamConfig]),
     ...(activeSubId
-      ? (tab.sub?.find((s) => s.id === activeSubId)?.params ?? [])
+      ? (tab.sub?.find((s) => s.id === activeSubId)?.params ?? []).map(
+        (p) => [activeSubId, p] as [string, ParamConfig],
+      )
       : []),
   ];
 
-  for (const param of allParams) {
+  for (const [scope, param] of scoped) {
     if (!param.callback_change) continue;
+    // Scope the lookup: the same param id may exist under several subs
     const inputEl = section.querySelector<HTMLInputElement>(
-      `[data-param-id="${param.id}"] input`,
+      `[data-param-scope="${scope}"][data-param-id="${param.id}"] input`,
     );
     if (!inputEl) continue;
     const value = param.type === "range"
@@ -452,23 +674,50 @@ const fireVisibleParams = (
    Apply display state to a label element
 ═══════════════════════════════════════════════════════════════ */
 const applyDisplay = (el: HTMLElement, state: DisplayState) => {
-  console.log(
-    `Setting display of ${el.dataset.tabId ?? el.dataset.subId} to ${state}`,
-  );
   el.classList.remove("hm-disabled", "hm-hidden");
   if (state === "disabled") el.classList.add("hm-disabled");
   if (state === "hidden") el.classList.add("hm-hidden");
 };
 
 /* ═══════════════════════════════════════════════════════════════
+   Params edge fade (only when the row overflows)
+═══════════════════════════════════════════════════════════════ */
+const updateFade = (area: HTMLElement) => {
+  const max = area.scrollWidth - area.clientWidth;
+  area.style.setProperty("--fade-l", area.scrollLeft > 1 ? "1.5rem" : "0px");
+  area.style.setProperty(
+    "--fade-r",
+    area.scrollLeft < max - 1 ? "1.5rem" : "0px",
+  );
+};
+
+/* ═══════════════════════════════════════════════════════════════
    Init
 ═══════════════════════════════════════════════════════════════ */
 export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
-  const { tabs, defaultIndex = 0, mountTo = document.body } = config;
+  const { tabs, defaultIndex = 0, mountTo = document.body, wrap = false } =
+    config;
 
-  // ── Cleanup ────────────────────────────────────────────────
+  // ── Config checks (ids are used for lookup: they must be unique) ──
+  const dupTabs = duplicates(tabs.map((t) => t.id));
+  if (dupTabs.length) {
+    console.warn(`[HeadMenu] duplicate tab id(s): ${dupTabs.join(", ")}`);
+  }
+  for (const tab of tabs) {
+    const dupSubs = duplicates((tab.sub ?? []).map((s) => s.id));
+    if (dupSubs.length) {
+      console.warn(
+        `[HeadMenu] tab "${tab.id}" has duplicate sub id(s): ${
+          dupSubs.join(", ")
+        }`,
+      );
+    }
+  }
+
+  // ── Cleanup (also radios left by a previous config) ────────
   document.getElementById(STYLE_ID)?.remove();
-  tabs.forEach((t) => document.getElementById(`radio-${t.id}`)?.remove());
+  document.querySelectorAll('input.hm-radio-hidden[name="menu-select"]')
+    .forEach((r) => r.remove());
   document.getElementById("HeadMenuIcons")?.remove();
   document.getElementById("HeadMenuPanel")?.remove();
 
@@ -509,7 +758,7 @@ export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
       for: `radio-${tab.id}`,
       class: "hm-label menu-icone",
       "data-tab-id": tab.id,
-    }, tab.icon);
+    }, renderIcon(tab.icon));
     applyDisplay(lbl, tab.display ?? "visible");
     iconsEl.appendChild(lbl);
   });
@@ -521,6 +770,8 @@ export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
 
   // Persist active sub index per tab
   const activeSubIndex: Record<string, number> = {};
+  const paramAreas: HTMLElement[] = [];
+  const subStrips: { tab: MenuTab; strip: HTMLElement }[] = [];
 
   tabs.forEach((tab) => {
     const section = el("div", {
@@ -551,23 +802,25 @@ export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
       subRight.innerHTML =
         `<i class="fa fa-arrow-circle-right" aria-hidden="true"></i>`;
 
-      strip.appendChild(subLeft);
+      const icons = el("div", { class: "hm-sub-icons" });
       tab.sub!.forEach((sub) => {
         const lbl = el("span", {
           class: "hm-label menu-icone",
           "data-sub-id": sub.id,
           "data-tab-id": tab.id,
-        }, sub.icon);
+        }, renderIcon(sub.icon));
         applyDisplay(lbl, sub.display ?? "visible");
-        strip.appendChild(lbl);
+        icons.appendChild(lbl);
       });
+      strip.appendChild(subLeft);
+      strip.appendChild(icons);
       strip.appendChild(subRight);
+      section.classList.add("has-sub");
       section.appendChild(strip);
+      subStrips.push({ tab, strip });
     }
 
-    if (hasParam) section.appendChild(el("div", { class: "hm-divider" }));
-
-    // Params area
+    // Params area (floats above the bar when the tab has tools, see CSS)
     if (hasParam) {
       const paramsArea = el("div", { class: "hm-params" });
 
@@ -585,6 +838,10 @@ export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
         }
       }
 
+      paramsArea.addEventListener("scroll", () => updateFade(paramsArea), {
+        passive: true,
+      });
+      paramAreas.push(paramsArea);
       section.appendChild(paramsArea);
     }
 
@@ -592,6 +849,30 @@ export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
   });
 
   mountTo.appendChild(panelEl);
+
+  // Height taken by the active floating settings strip (0 when none), exposed
+  // as --menu-float-h so the dialog (stylesIso.css) ends right above it.
+  const updateFloatHeight = () => {
+    const tab = tabs[getActiveTabIndex()];
+    const area = tab
+      ? document.querySelector<HTMLElement>(
+        `#section-${tab.id}.has-sub .hm-params:not(.is-empty)`,
+      )
+      : null;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const h = area ? area.offsetHeight + 0.4 * rem : 0; // 0.4rem = CSS gap
+    document.documentElement.style.setProperty("--menu-float-h", `${h}px`);
+  };
+
+  const refreshFades = () =>
+    requestAnimationFrame(() => {
+      paramAreas.forEach(updateFade);
+      updateFloatHeight();
+    });
+  globalThis.addEventListener("resize", refreshFades);
+  // div params mount async and can change size later
+  const paramsResize = new ResizeObserver(refreshFades);
+  paramAreas.forEach((a) => paramsResize.observe(a));
 
   /* ── Navigation helpers ────────────────────────────────────── */
 
@@ -601,12 +882,7 @@ export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
       const lbl = iconsEl.querySelector<HTMLElement>(
         `[data-tab-id="${tab.id}"]`,
       );
-      if (
-        lbl && !lbl.classList.contains("hm-hidden") &&
-        !lbl.classList.contains("hm-disabled")
-      ) {
-        acc.push(i);
-      }
+      if (isNavigableLabel(lbl)) acc.push(i);
       return acc;
     }, []);
 
@@ -617,14 +893,40 @@ export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
       const lbl = section.querySelector<HTMLElement>(
         `[data-sub-id="${sub.id}"]`,
       );
-      if (
-        lbl && !lbl.classList.contains("hm-hidden") &&
-        !lbl.classList.contains("hm-disabled")
-      ) {
-        acc.push(i);
-      }
+      if (isNavigableLabel(lbl)) acc.push(i);
       return acc;
     }, []);
+  };
+
+  // Next navigable index from `current` (null = nowhere to go)
+  const stepIndex = (
+    navigable: number[],
+    current: number,
+    delta: number,
+  ): number | null => {
+    if (!navigable.length) return null;
+    const pos = navigable.indexOf(current);
+    if (pos === -1) return navigable[0];
+    let next = pos + delta;
+    if (wrap) next = (next + navigable.length) % navigable.length;
+    if (next < 0 || next >= navigable.length) return null;
+    return navigable[next] === current ? null : navigable[next];
+  };
+
+  // Arrow enabled/disabled from the position in the navigable list
+  const syncArrows = (
+    left: HTMLElement | null,
+    right: HTMLElement | null,
+    navigable: number[],
+    current: number,
+  ) => {
+    const pos = navigable.indexOf(current);
+    const single = navigable.length <= 1;
+    left?.classList.toggle("hm-disabled", single || (!wrap && pos <= 0));
+    right?.classList.toggle(
+      "hm-disabled",
+      single || (!wrap && pos >= navigable.length - 1),
+    );
   };
 
   const getTabRadios = () =>
@@ -634,51 +936,75 @@ export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
 
   const getActiveTabIndex = () => getTabRadios().findIndex((r) => r.checked);
 
-  /* ── Sync sub strip state ───────────────────────────────────── */
-  const syncSubStrip = (tab: MenuTab, activeIdx: number) => {
-    const section = document.getElementById(`section-${tab.id}`)!;
+  // If the remembered sub is hidden/disabled, fall back to the first usable one
+  const ensureValidSub = (tab: MenuTab): boolean => {
+    if (!tab.sub?.length) return false;
     const navigable = navigableSubIndices(tab);
+    if (!navigable.length || navigable.includes(activeSubIndex[tab.id])) {
+      return false;
+    }
+    activeSubIndex[tab.id] = navigable[0];
+    return true;
+  };
+
+  /* ── Sync sub strip state ───────────────────────────────────── */
+  const syncSubStrip = (tab: MenuTab) => {
+    const section = document.getElementById(`section-${tab.id}`)!;
+    const activeIdx = activeSubIndex[tab.id] ?? 0;
 
     section.querySelectorAll<HTMLElement>("[data-sub-id]").forEach((lbl, i) => {
       lbl.classList.toggle("is-checked", i === activeIdx);
     });
 
-    const subLeft = section.querySelector<HTMLElement>('[data-sub-nav="left"]');
-    const subRight = section.querySelector<HTMLElement>(
-      '[data-sub-nav="right"]',
+    // Keep the active icon visible (centered) when the icons overflow
+    const icons = section.querySelector<HTMLElement>(".hm-sub-icons");
+    const activeLbl = icons?.querySelectorAll<HTMLElement>("[data-sub-id]")[
+      activeIdx
+    ];
+    if (icons && activeLbl && icons.scrollWidth > icons.clientWidth) {
+      icons.scrollTo({
+        left: activeLbl.offsetLeft -
+          (icons.clientWidth - activeLbl.offsetWidth) / 2,
+        behavior: "smooth",
+      });
+    }
+
+    syncArrows(
+      section.querySelector<HTMLElement>('[data-sub-nav="left"]'),
+      section.querySelector<HTMLElement>('[data-sub-nav="right"]'),
+      navigableSubIndices(tab),
+      activeIdx,
     );
-    const firstNav = navigable[0];
-    const lastNav = navigable[navigable.length - 1];
-    subLeft?.classList.toggle("disabled", activeIdx <= (firstNav ?? 0));
-    subRight?.classList.toggle("disabled", activeIdx >= (lastNav ?? 0));
 
     // Show/hide sub-scoped params
     const activeSub = tab.sub![activeIdx];
     section.querySelectorAll<HTMLElement>("[data-param-scope]").forEach((w) => {
       const scope = w.dataset.paramScope!;
       if (scope === "tab") return;
-      w.classList.toggle("hidden", scope !== activeSub.id);
+      w.classList.toggle("hidden", scope !== activeSub?.id);
     });
+
+    // No settings for this tool → no floating strip
+    const paramsArea = section.querySelector<HTMLElement>(".hm-params");
+    paramsArea?.classList.toggle(
+      "is-empty",
+      !paramsArea.querySelector(".hm-param:not(.hidden)"),
+    );
   };
 
   /* ── Sync head labels ───────────────────────────────────────── */
   const syncHeadChecked = () => {
-    const radios = getTabRadios();
-    const idx = radios.findIndex((r) => r.checked);
-    const navigable = navigableTabIndices();
-    const firstNav = navigable[0] ?? 0;
-    const lastNav = navigable[navigable.length - 1] ?? tabs.length - 1;
+    const idx = getActiveTabIndex();
 
     iconsEl.querySelectorAll<HTMLElement>("[data-tab-id]").forEach((lbl, i) =>
       lbl.classList.toggle("is-checked", i === idx)
     );
 
-    leftNav.classList.toggle("disabled", idx <= firstNav);
-    rightNav.classList.toggle("disabled", idx >= lastNav);
+    syncArrows(leftNav, rightNav, navigableTabIndices(), idx);
   };
 
   /* ── Fire callbacks ─────────────────────────────────────────── */
-  const fireTabActive = (tab: MenuTab, activeSubIdx: number) => {
+  const fireTabActive = (tab: MenuTab) => {
     // Clean Current
     gameWorker.postMessage({
       action: "setActiveTool",
@@ -688,7 +1014,7 @@ export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
     dialog.close();
 
     const section = document.getElementById(`section-${tab.id}`)!;
-    const activeSub = tab.sub?.[activeSubIdx] ?? null;
+    const activeSub = tab.sub?.[activeSubIndex[tab.id] ?? 0] ?? null;
 
     // If the selected tool doesn't use brush size, reset the brush size slider to 1
     if (activeSub && !activeSub.usesBrushSize) {
@@ -710,6 +1036,35 @@ export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
 
     activeSub?.callback_select?.();
     fireVisibleParams(section, tab, activeSub?.id ?? null);
+    refreshFades();
+  };
+
+  /* ── Selection ──────────────────────────────────────────────── */
+  const selectSub = (tab: MenuTab, idx: number) => {
+    activeSubIndex[tab.id] = idx;
+    syncSubStrip(tab);
+    fireTabActive(tab);
+  };
+
+  const moveSub = (tab: MenuTab, delta: number) => {
+    const next = stepIndex(
+      navigableSubIndices(tab),
+      activeSubIndex[tab.id],
+      delta,
+    );
+    if (next !== null) selectSub(tab, next);
+  };
+
+  const selectTab = (idx: number) => {
+    const radio = getTabRadios()[idx];
+    if (!radio) return;
+    radio.checked = true;
+    radio.dispatchEvent(new Event("change"));
+  };
+
+  const moveTab = (delta: number) => {
+    const next = stepIndex(navigableTabIndices(), getActiveTabIndex(), delta);
+    if (next !== null) selectTab(next);
   };
 
   /* ── Sub-strip click delegation ─────────────────────────────── */
@@ -721,28 +1076,17 @@ export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
 
     const tabId = target.dataset.tabId!;
     const tab = tabs.find((t) => t.id === tabId)!;
-    const navigable = navigableSubIndices(tab);
-    if (!navigable.length) return;
 
     if (target.dataset.subNav) {
-      const delta = target.dataset.subNav === "left" ? -1 : 1;
-      const curPos = navigable.indexOf(activeSubIndex[tabId]);
-      const nextPos = curPos + delta;
-      if (nextPos < 0 || nextPos >= navigable.length) return;
-      activeSubIndex[tabId] = navigable[nextPos];
-    } else {
-      const clickedId = target.dataset.subId!;
-      const idx = tab.sub!.findIndex((s) => s.id === clickedId);
-      if (idx === -1) return;
-      if (
-        tab.sub![idx].display === "disabled" ||
-        tab.sub![idx].display === "hidden"
-      ) return;
-      activeSubIndex[tabId] = idx;
+      moveSub(tab, target.dataset.subNav === "left" ? -1 : 1);
+      return;
     }
 
-    syncSubStrip(tab, activeSubIndex[tabId]);
-    fireTabActive(tab, activeSubIndex[tabId]);
+    // Current state (after updateDisplay), not the original config
+    if (!isNavigableLabel(target)) return;
+    const idx = tab.sub!.findIndex((s) => s.id === target.dataset.subId);
+    if (idx === -1) return;
+    selectSub(tab, idx);
   });
 
   /* ── Tab radio change ───────────────────────────────────────── */
@@ -750,42 +1094,64 @@ export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
     document.getElementById(`radio-${tab.id}`)?.addEventListener(
       "change",
       () => {
+        ensureValidSub(tab);
         syncHeadChecked();
-        if (tab.sub?.length) syncSubStrip(tab, activeSubIndex[tab.id] ?? 0);
-        fireTabActive(tab, activeSubIndex[tab.id] ?? 0);
+        if (tab.sub?.length) syncSubStrip(tab);
+        fireTabActive(tab);
       },
     );
   });
 
-  /* ── Head arrow navigation (skip hidden/disabled) ───────────── */
-  const moveTab = (delta: number) => {
-    const navigable = navigableTabIndices();
-    const curIdx = getActiveTabIndex();
-    const curPos = navigable.indexOf(curIdx);
-    const nextPos = curPos + delta;
-    if (nextPos < 0 || nextPos >= navigable.length) return;
-    const all = getTabRadios();
-    all[navigable[nextPos]].checked = true;
-    all[navigable[nextPos]].dispatchEvent(new Event("change"));
-  };
-
+  /* ── Arrows + swipes (skip hidden/disabled) ─────────────────── */
   leftNav.addEventListener("click", () => moveTab(-1));
   rightNav.addEventListener("click", () => moveTab(+1));
 
+  attachSwipe(iconsEl, (delta) => moveTab(delta));
+  for (const { tab, strip } of subStrips) {
+    attachSwipe(strip, (delta) => moveSub(tab, delta));
+  }
+
   /* ── Bootstrap ─────────────────────────────────────────────── */
-  syncHeadChecked();
-  const defaultTab = tabs[defaultIndex];
-  if (defaultTab) {
-    if (defaultTab.sub?.length) syncSubStrip(defaultTab, 0);
-    fireTabActive(defaultTab, 0);
+  {
+    const navTabs = navigableTabIndices();
+    let startIdx = defaultIndex;
+    if (!navTabs.includes(startIdx) && navTabs.length) {
+      startIdx = navTabs[0];
+      getTabRadios()[startIdx].checked = true;
+    }
+    const startTab = tabs[startIdx];
+    if (startTab) ensureValidSub(startTab);
+    syncHeadChecked();
+    if (startTab) {
+      if (startTab.sub?.length) syncSubStrip(startTab);
+      fireTabActive(startTab);
+    }
   }
 
   /* ═══════════════════════════════════════════════════════════
      Public API: updateDisplay
      Accepts a partial list — anything not mentioned resets to
      the original config display value (or "visible" if absent).
+     If the active tab / sub becomes hidden or disabled, the
+     selection moves to the first usable one.
   ═══════════════════════════════════════════════════════════ */
   const updateDisplay = (updates: DisplayUpdateTab[]) => {
+    // Warn on ids that match nothing (silent no-ops otherwise)
+    for (const upd of updates) {
+      const tab = tabs.find((t) => t.id === upd.id);
+      if (!tab) {
+        console.warn(`[HeadMenu] updateDisplay: unknown tab id "${upd.id}"`);
+        continue;
+      }
+      for (const s of upd.sub ?? []) {
+        if (!tab.sub?.some((sub) => sub.id === s.id)) {
+          console.warn(
+            `[HeadMenu] updateDisplay: unknown sub id "${s.id}" in tab "${tab.id}"`,
+          );
+        }
+      }
+    }
+
     tabs.forEach((tab) => {
       const upd = updates.find((u) => u.id === tab.id);
       const tabState = upd?.display ?? tab.display ?? "visible";
@@ -808,11 +1174,20 @@ export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
       });
     });
 
-    // Re-sync nav arrows after display changes
+    // Active tab no longer usable → move to the first usable tab
+    const navTabs = navigableTabIndices();
+    const activeIdx = getActiveTabIndex();
+    if (navTabs.length && !navTabs.includes(activeIdx)) {
+      selectTab(navTabs[0]); // change handler re-syncs + fires
+      return;
+    }
+
     syncHeadChecked();
-    const activeTab = tabs[getActiveTabIndex()];
+    const activeTab = tabs[activeIdx];
     if (activeTab?.sub?.length) {
-      syncSubStrip(activeTab, activeSubIndex[activeTab.id] ?? 0);
+      const changed = ensureValidSub(activeTab);
+      syncSubStrip(activeTab);
+      if (changed) fireTabActive(activeTab);
     }
   };
 

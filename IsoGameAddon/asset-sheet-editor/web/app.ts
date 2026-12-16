@@ -1,8 +1,11 @@
 /// <reference lib="dom" />
 /**
  * Sheet Editor: modifiers (shift, scale, flip, mirror, colours) on the source
- * sheets of img/asset-gen, on a whole sheet, one row or one cell. The sheets
- * are already cut in 192x224 cells. Saving a folder writes
+ * sheets of img/asset-gen, on a whole sheet, one row or one cell; a cell is
+ * drawn once with their sum (model.ts effectiveMods). The tile iso of each
+ * row (form, mask, auto fit) is set here too (ui/tileIsoSection.ts). The
+ * sheets are already cut in 192x224 cells. Saving a folder rebalances the
+ * changed sheets (model.ts rebalanceSheetMods: shared values go up), writes
  * IsoConf/asset-sheet-editor/<dir>.json and, for each sheet that changed, renders
  * <name>_fixed.png next to the source (or removes it when the sheet has no
  * modifier left). The Row Composer reads the _fixed file in place of the source.
@@ -24,6 +27,7 @@ import {
   normalizeSheetMods,
   parseConfig,
   RANGE,
+  rebalanceSheetMods,
   restoreCell,
   scopeCells,
   scopeMods,
@@ -39,10 +43,11 @@ import type { AppContext, AppState, Current, DirEntry, SheetFilter } from "./ui/
 import { FileListView } from "./ui/fileList.ts";
 import { InspectorView } from "./ui/inspector.ts";
 import { StageView } from "./ui/stage.ts";
+import { TileIsoSection } from "./ui/tileIsoSection.ts";
+import type { PixelStats } from "../../lib/engine/asset/tileIso/fit.ts";
 
 const STORE_KEY = "sheet-editor";
 const SCALE = { min: 0.1, max: 4 };
-const TILES_UP = { min: 0, max: 300, integer: true };
 
 const clone = <T>(v: T): T => structuredClone(v);
 
@@ -58,13 +63,14 @@ export class SheetEditorApp implements AppContext {
     scale: 1,
     search: "",
     filter: "all",
-    guides: { grid: true, tiles: true, tilesUp: false, tilesUpDistance: 78 },
+    guides: { grid: true, tiles: true, form: true },
     original: false,
   };
 
   private readonly list = new FileListView(this);
   private readonly stage = new StageView(this);
   private readonly inspector = new InspectorView(this);
+  private readonly tileIso = new TileIsoSection(this);
   private saving = false;
   /** Row of a deep link (#dir/file/row): selected once the sheet is loaded. */
   private linkedRow: number | null = null;
@@ -163,6 +169,7 @@ export class SheetEditorApp implements AppContext {
     if (!pos) this.state.scope = "sheet";
     this.stage.drawGuides();
     this.inspector.render();
+    this.tileIso.render();
   }
 
   setScope(scope: Scope): void {
@@ -239,9 +246,25 @@ export class SheetEditorApp implements AppContext {
     const cur = this.current();
     if (!cur || sheetModsEmpty(cur.mods)) return;
     if (!confirm(`Remove every modifier of ${cur.file.name}?`)) return;
-    cur.entry.config.sheets[cur.file.name] = emptySheetMods();
+    // The tile iso of the rows (form, mask) is kept: the Tile iso section resets it.
+    cur.entry.config.sheets[cur.file.name] = { ...emptySheetMods(), tiles: cur.mods?.tiles ?? {} };
     this.afterEdit();
     this.setStatus(`${cur.file.name}: modifiers cleared. Save to apply.`);
+  }
+
+  setGuide(key: "tiles" | "form", value: boolean): void {
+    this.state.guides[key] = value;
+    this.saveUi();
+    this.stage.drawGuides();
+  }
+
+  cellStats(row: number, col: number): PixelStats | null {
+    return this.stage.cellStats(row, col);
+  }
+
+  afterTileEdit(cells?: [number, number][]): void {
+    this.afterEdit(cells);
+    this.stage.drawGuides();
   }
 
   isSheetDirty(entry: DirEntry, file: string): boolean {
@@ -268,6 +291,7 @@ export class SheetEditorApp implements AppContext {
   private render(): void {
     this.list.render();
     this.inspector.render();
+    this.tileIso.render();
     const cur = this.current();
     const dirtyDirs = this.state.dirs.filter((d) => this.isDirDirty(d)).length;
     const save = byId<HTMLButtonElement>("btnSave");
@@ -288,6 +312,11 @@ export class SheetEditorApp implements AppContext {
    */
   private async saveDir(entry: DirEntry, force = false): Promise<boolean> {
     const changed = entry.files.filter((f) => force || this.isSheetDirty(entry, f.name));
+    // Each changed sheet: what its cells share moves up to their row, then to the sheet (same result).
+    for (const file of changed) {
+      const mods = entry.config.sheets[file.name];
+      if (mods) entry.config.sheets[file.name] = rebalanceSheetMods(mods, sheetGrid(file.width, file.height));
+    }
     try {
       await putConfig(entry.config);
       let written = 0, removed = 0;
@@ -358,8 +387,6 @@ export class SheetEditorApp implements AppContext {
     const { guides } = this.state;
     const checks: [string, (v: boolean) => void, boolean][] = [
       ["showGrid", (v) => guides.grid = v, guides.grid],
-      ["showTiles", (v) => guides.tiles = v, guides.tiles],
-      ["showTilesUp", (v) => guides.tilesUp = v, guides.tilesUp],
     ];
     for (const [id, set, value] of checks) {
       const el = byId<HTMLInputElement>(id);
@@ -370,13 +397,6 @@ export class SheetEditorApp implements AppContext {
         this.stage.drawGuides();
       });
     }
-    const up = byId<HTMLInputElement>("tilesUpDistance");
-    up.value = String(guides.tilesUpDistance);
-    up.addEventListener("input", () => {
-      guides.tilesUpDistance = clampNum(up.value, TILES_UP, guides.tilesUpDistance);
-      this.saveUi();
-      this.stage.drawGuides();
-    });
     byId<HTMLInputElement>("showOriginal").addEventListener("change", (e) => this.setOriginal((e.target as HTMLInputElement).checked));
 
     scale.value = String(this.state.scale);
@@ -416,6 +436,7 @@ export class SheetEditorApp implements AppContext {
     byId<HTMLInputElement>("showOriginal").checked = on;
     this.stage.drawCells();
     this.inspector.render();
+    this.tileIso.render();
   }
 
   private bindKeys(): void {
@@ -488,6 +509,9 @@ export class SheetEditorApp implements AppContext {
     if (sel && typeof sel.dir === "string" && typeof sel.file === "string") this.state.selected = { dir: sel.dir, file: sel.file };
     if (typeof saved.scale === "number") this.state.scale = clampNum(saved.scale, SCALE, 1);
     if (typeof saved.filter === "string") this.state.filter = saved.filter as typeof this.state.filter;
-    if (saved.guides && typeof saved.guides === "object") Object.assign(this.state.guides, saved.guides);
+    const g = saved.guides as Record<string, unknown> | undefined;
+    if (g && typeof g === "object") {
+      for (const key of ["grid", "tiles", "form"] as const) if (typeof g[key] === "boolean") this.state.guides[key] = g[key];
+    }
   }
 }

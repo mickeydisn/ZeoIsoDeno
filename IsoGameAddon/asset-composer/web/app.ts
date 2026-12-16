@@ -1,9 +1,10 @@
 /// <reference lib="dom" />
 /**
  * Row Composer: cuts PNG sheets into 224px rows of four 192px cells, sorts
- * the rows into groups, fits each cell (sheet scale/shift, then cell shift/
- * scale) and exports one PNG per group; an animation group (anim layout)
- * exports a folder with one PNG per animation (io/exporter.ts).
+ * the rows into groups and exports one PNG per group; an animation group
+ * (anim layout) exports a folder with one PNG per animation (io/exporter.ts).
+ * Nothing is moved or scaled here: sheets, rows and cells are fixed in the
+ * Sheet Editor (which also sets their tile iso; shown here, view only).
  *
  * ComposerApp owns the state and the views (ui/*), and implements the
  * ComposerContext they call back into.
@@ -29,11 +30,13 @@ import { fetchAssetConfig } from "../../../IsoGame/mapIso/asset/assetOptiConfig.
 import { isTyping, setStatusLine, warnBeforeUnload } from "../../lib/web/dom.ts";
 import { errorText, safeFileName } from "../../lib/web/fsAccess.ts";
 import { clampNum } from "../../lib/engine/core/num.ts";
-import { RANGE, SAVE_DELAY_MS } from "../../lib/engine/asset/composer/constants.ts";
+import { CELL_H, RANGE, SAVE_DELAY_MS } from "../../lib/engine/asset/composer/constants.ts";
+import { normalizeTileIso, type TileIsoConf } from "../../lib/engine/asset/tileIso/model.ts";
 import { addGroup, EditError, showGroup } from "../../lib/engine/asset/composer/groups.ts";
 import {
   contentKey,
   createState,
+  layoutTile,
   normalizeCell,
   parseConfig,
   reconcile,
@@ -67,6 +70,7 @@ import { type ComposerContext, type Elements, getElements, type RenderOptions } 
 import { GroupMenuView, type MenuData } from "./ui/groupList.ts";
 import { StageView } from "./ui/stage.ts";
 import { InspectorView } from "./ui/inspector.ts";
+import { TileIsoSection } from "./ui/tileIsoSection.ts";
 import { bindDragDrop } from "./ui/dragDrop.ts";
 import type { CellRef, ComposerState, RowSel } from "./types.ts";
 
@@ -86,6 +90,7 @@ export class ComposerApp implements ComposerContext {
   private readonly groups = new GroupMenuView(this, () => this.menuData);
   private readonly stage = new StageView(this);
   private readonly inspector = new InspectorView(this);
+  private readonly tileIso = new TileIsoSection(this);
   /** Quiet save of view settings, waiting for its debounce. */
   private saveTimer: ReturnType<typeof setTimeout> | undefined;
   private dirty = false;
@@ -104,9 +109,9 @@ export class ComposerApp implements ComposerContext {
     this.stage.onSelect = () => {
       this.inspector.sync();
       this.inspector.syncGroup();
+      this.tileIso.sync();
     };
-    this.stage.onCellDragEnd = () => this.save();
-    this.inspector.onGuidesChange = () => {
+    this.tileIso.onGuidesChange = () => {
       this.stage.repaint();
       this.save();
     };
@@ -149,6 +154,15 @@ export class ComposerApp implements ComposerContext {
   isFixed(file: string): boolean {
     const dir = this.sourceDir();
     return !!dir && !!this.menuData.sources.find((d) => d.dir === dir)?.fixed.includes(file);
+  }
+
+  tileFor(file: string, index: number): { conf: TileIsoConf; own: boolean } {
+    const dir = this.sourceDir();
+    const row = this.library.row(file, index);
+    const band = row ? Math.floor((index * row.height) / CELL_H) : index;
+    const stored = dir === null ? undefined : this.menuData.sources.find((d) => d.dir === dir)?.tiles?.[file]?.[String(band)];
+    const fallback = layoutTile(layoutOf(this.state, file));
+    return stored ? { conf: normalizeTileIso(stored, fallback), own: true } : { conf: fallback, own: false };
   }
 
   isDirty(): boolean {
@@ -244,6 +258,7 @@ export class ComposerApp implements ComposerContext {
     this.stage.render(options?.resetScroll);
     this.inspector.sync();
     this.inspector.syncGroup();
+    this.tileIso.sync();
     this.syncHash();
   }
 
@@ -317,7 +332,7 @@ export class ComposerApp implements ComposerContext {
   /** State -> view and guide inputs. */
   private syncForm(): void {
     this.els.imageScale.value = String(this.state.imageScale);
-    this.inspector.syncGuides();
+    this.tileIso.sync();
     this.applyViewScale();
     this.inspector.sync();
   }
@@ -443,6 +458,9 @@ export class ComposerApp implements ComposerContext {
     this.els.btnForceAll.disabled = this.forcing || !configs.length;
     this.groups.render();
     this.inspector.sync();
+    // The Sheet Editor's tile iso came with the sources.
+    this.stage.repaint();
+    this.tileIso.sync();
   }
 
   /**
@@ -629,10 +647,7 @@ export class ComposerApp implements ComposerContext {
     });
   }
 
-  /**
-   * Ctrl/Cmd+S saves. Arrows move the selected cell, Shift+Up/Down scales it,
-   * Shift+Left/Right selects the previous/next cell.
-   */
+  /** Ctrl/Cmd+S saves. Left / right arrows select the previous / next cell. */
   private bindKeyboard(): void {
     document.addEventListener("keydown", (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
@@ -643,23 +658,8 @@ export class ComposerApp implements ComposerContext {
       const target = event.target as HTMLElement | null;
       if (event.key === "Enter" && target?.dataset?.rename !== undefined) target.blur();
       if (isTyping() || !this.selection) return;
-      const shift = event.shiftKey;
-      const actions: Record<string, () => void> = shift
-        ? {
-          ArrowLeft: () => this.stage.stepSelection(-1),
-          ArrowRight: () => this.stage.stepSelection(1),
-          ArrowUp: () => this.inspector.nudge(0, 0, 0.01),
-          ArrowDown: () => this.inspector.nudge(0, 0, -0.01),
-        }
-        : {
-          ArrowLeft: () => this.inspector.nudge(-1, 0, 0),
-          ArrowRight: () => this.inspector.nudge(1, 0, 0),
-          ArrowUp: () => this.inspector.nudge(0, -1, 0),
-          ArrowDown: () => this.inspector.nudge(0, 1, 0),
-        };
-      const action = actions[event.key];
-      if (!action) return;
-      action();
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      this.stage.stepSelection(event.key === "ArrowLeft" ? -1 : 1);
       event.preventDefault();
     });
   }

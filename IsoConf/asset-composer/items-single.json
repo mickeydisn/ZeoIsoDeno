@@ -4,10 +4,9 @@
   "input_path": "asset-gen/items-single",
   "output_path": "asset-opti/items-single",
   "image_scale": 0.9,
-  "active_group": "gemini-G2",
+  "active_group": "gemini-arme",
   "show_tiles": true,
-  "show_tiles_up": true,
-  "tiles_up_distance": 78,
+  "show_form": true,
   "sheets": {
     "gemini-arme.png": {
       "scale": 1,

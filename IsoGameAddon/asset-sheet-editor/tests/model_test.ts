@@ -1,4 +1,4 @@
-import { assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import {
   cellLayers,
   combineMods,
@@ -15,14 +15,18 @@ import {
   formatConfig,
   normalizeMods,
   parseConfig,
+  rebalanceSheetMods,
   scopeCells,
   setScopeMods,
   sheetGrid,
   sheetModsEmpty,
+  setTileOfRow,
   sheetSignature,
   syncSheets,
+  tileOfRow,
   validateConfig,
 } from "../../lib/engine/asset/sheet/model.ts";
+import { defaultTileIso } from "../../lib/engine/asset/tileIso/model.ts";
 import { adjustColours } from "../../lib/engine/asset/sheet/pixels.ts";
 import { CONF_ABS, GEN_ABS, sourceFiles } from "../configFiles.ts";
 
@@ -154,7 +158,9 @@ Deno.test("the real IsoConf/asset-sheet-editor configs still validate, and sourc
       const dir = e.name.slice(0, -5);
       const raw = JSON.parse(await Deno.readTextFile(`${CONF_ABS}/${e.name}`));
       assertEquals(validateConfig(dir, raw), [], e.name);
-      assertEquals(formatConfig(parseConfig(raw, dir)), await Deno.readTextFile(`${CONF_ABS}/${e.name}`), e.name);
+      // Stable once read (a file may still hold removed tile iso forms: they read as cube / wall until saved).
+      const once = formatConfig(parseConfig(raw, dir));
+      assertEquals(formatConfig(parseConfig(JSON.parse(once), dir)), once, e.name);
     }
   } catch (error) {
     if (!(error instanceof Deno.errors.NotFound)) throw error;
@@ -207,4 +213,90 @@ Deno.test("scaleX / scaleY: read, multiplied, written only when not 1", () => {
   const c = combineMods(m, { ...defaultMods(), scaleX: 0.25, scaleY: 0.5 });
   assertEquals([c.scaleX, c.scaleY], [0.5, 2]);
   assertEquals(modsToFile({ ...defaultMods(), scaleX: 1.5 }), { scale_x: 1.5 });
+});
+
+Deno.test("tile iso by row: stored when not a cube, written on one line, a mask is content", () => {
+  const s = emptySheetMods();
+  assertEquals(tileOfRow(s, 2), defaultTileIso());
+  assertEquals(setTileOfRow(s, 2, defaultTileIso()), false);
+  // A form only: saved in the config, but the sheet still renders as its source.
+  assert(setTileOfRow(s, 2, defaultTileIso("roof")));
+  assert(sheetModsEmpty(s), "a form is a guide");
+  assert(sheetSignature(s) !== "", "but the config changed");
+  // A mask changes the pixels.
+  assert(setTileOfRow(s, 2, { ...defaultTileIso("roof"), mask: "shape", margin: 2 }));
+  assert(!sheetModsEmpty(s));
+  const text = formatConfig({ version: 1, dir: "d", sheets: { "a.png": s } });
+  assert(text.includes('"tiles": {\n        "2": { "form": "slope", "w": 1, "d": 1, "h": 1, "mask": "shape", "margin": 2 }\n      }'), text);
+  const back = parseConfig(JSON.parse(text), "d");
+  assertEquals(back.sheets["a.png"].tiles, s.tiles);
+  assertEquals(formatConfig(back), text);
+  assertEquals(validateConfig("d", { dir: "d", sheets: { "a.png": { tiles: { x: {} } } } }), ['a.png: bad tile row "x"']);
+  // Back to a cube: no entry.
+  assert(setTileOfRow(s, 2, defaultTileIso()));
+  assertEquals(s.tiles, {});
+  assertEquals(sheetSignature(s), "");
+});
+
+Deno.test("rebalance: what every cell shares goes to the row, then to the sheet; each cell looks the same", () => {
+  const grid = { rows: 3, cols: 4 };
+  const fx = (row: number, col: number, m: Partial<ReturnType<typeof defaultMods>>) => ({ row, col, m });
+  const check = (s: ReturnType<typeof emptySheetMods>) => {
+    const out = rebalanceSheetMods(s, grid);
+    for (let r = 0; r < grid.rows; r++) {
+      for (let c = 0; c < grid.cols; c++) {
+        if (s.layers[`${r}:${c}`]?.length === 0) continue;
+        const a = effectiveMods(s, r, c), b = effectiveMods(out, r, c);
+        assertEquals({ ...b, scale: 0, scaleX: 0, scaleY: 0 }, { ...a, scale: 0, scaleX: 0, scaleY: 0 });
+        for (const k of ["scale", "scaleX", "scaleY"] as const) assert(Math.abs(a[k] - b[k]) < 5e-4, `${r}:${c} ${k}`);
+      }
+    }
+    return out;
+  };
+  const build = (list: ReturnType<typeof fx>[]) => {
+    const s = emptySheetMods();
+    for (const { row, col, m } of list) setScopeMods(s, "cell", row, col, normalizeMods({ ...defaultMods(), ...m }));
+    return s;
+  };
+  const every = (m: Partial<ReturnType<typeof defaultMods>>) =>
+    Array.from({ length: 12 }, (_, i) => fx(Math.floor(i / 4), i % 4, m));
+
+  // Every cell shifted by 1: the sheet is.
+  let out = check(build(every({ offsetX: 1 })));
+  assertEquals(modsToFile(out.sheet), { offset_x: 1 });
+  assertEquals([Object.keys(out.rows).length, Object.keys(out.cells).length], [0, 0]);
+
+  // Every cell scaled 0.9 and flipped: the sheet is.
+  out = check(build(every({ scale: 0.9, flipH: true, mirror: 1 })));
+  assertEquals(modsToFile(out.sheet), { scale: 0.9, flip_h: true, mirror: "left" });
+  assertEquals(Object.keys(out.cells).length, 0);
+
+  // A pattern by column (as perso-anime): the sheet takes the median, the cells the rest.
+  out = check(build([0, 1, 2].flatMap((r) => [-23, -25, -31, -25].map((y, c) => fx(r, c, { offsetY: y })))));
+  assertEquals(out.sheet.offsetY, -25);
+  assertEquals(Object.keys(out.rows).length, 0);
+  assertEquals(Object.fromEntries(Object.entries(out.cells).map(([k, m]) => [k, m.offsetY])), {
+    "0:0": 2, "0:2": -6, "1:0": 2, "1:2": -6, "2:0": 2, "2:2": -6,
+  });
+
+  // One row moved, one odd cell: the row gets its shift, the odd cell keeps its own, the others nothing.
+  const s = build([...[0, 1, 2, 3].map((c) => fx(1, c, { offsetX: 4, scale: 1.1 })), fx(2, 3, { offsetY: 7 })]);
+  s.sheet = normalizeMods({ offsetY: 2 });
+  out = check(s);
+  assertEquals(modsToFile(out.sheet), { offset_y: 2 });
+  assertEquals(modsToFile(out.rows["1"]), { offset_x: 4, scale: 1.1 });
+  assertEquals(Object.keys(out.cells), ["2:3"]);
+  assertEquals(modsToFile(out.cells["2:3"]), { offset_y: 7 });
+
+  // Mixed scales under a scaled sheet: a cell keeps the ratio, at 4 decimals.
+  out = check(build([fx(0, 0, { scale: 0.95 }), fx(0, 1, { scale: 0.95 }), fx(0, 2, { scale: 0.9 }), fx(1, 0, { scale: 0.95 })]));
+  assert(Object.keys(out.cells).length <= 4);
+
+  // An emptied cell counts for nothing and loses its modifiers.
+  const e = build(every({ offsetX: 3 }));
+  emptyCell(e, { row: 0, col: 0 });
+  setScopeMods(e, "cell", 0, 0, normalizeMods({ offsetX: 50 }));
+  e.layers["0:0"] = [];
+  out = check(e);
+  assertEquals([out.sheet.offsetX, Object.keys(out.cells).length], [3, 0]);
 });

@@ -4,6 +4,7 @@ import type { RowPainter } from "../render/rowPainter.ts";
 import type { CellRef, ComposerState, RowSel } from "../types.ts";
 import type { Layout } from "../../../lib/engine/asset/composer/layout.ts";
 import type { AnimSettings, AnimTicker } from "../../../lib/web/animPreview.ts";
+import type { TileIsoConf } from "../../../lib/engine/asset/tileIso/model.ts";
 
 /** Every element of index.html the views use. */
 export function getElements() {
@@ -49,19 +50,11 @@ export function getElements() {
     rowInfo: byId("rowInfo"),
     rowGroup: byId<HTMLSelectElement>("rowGroup"),
     rowLink: byId<HTMLAnchorElement>("rowLink"),
-    // inspector: cell
-    cellSec: byId<HTMLDetailsElement>("cellSec"),
-    selLabel: byId("selLabel"),
-    selEmpty: byId("selEmpty"),
-    selPanel: byId("selPanel"),
-    sheetFile: byId("sheetFile"),
-    cellX: input("cellX"),
-    cellY: input("cellY"),
-    cellScale: input("cellScale"),
-    btnResetCell: byId<HTMLButtonElement>("btnResetCell"),
-    showTiles: input("showTiles"),
-    showTilesUp: input("showTilesUp"),
-    tilesUpDistance: input("tilesUpDistance"),
+    rowCells: byId("rowCells"),
+    rowCellsText: byId("rowCellsText"),
+    btnClearCells: byId<HTMLButtonElement>("btnClearCells"),
+    // right menu: tile iso (view only), after Group
+    tileIsoMount: byId("tileIsoMount"),
   };
 }
 
@@ -120,6 +113,11 @@ export interface ComposerContext {
   sourceDir(): string | null;
   /** True when sheet `file` is read from its <name>_fixed.png (Sheet Editor). */
   isFixed(file: string): boolean;
+  /**
+   * The tile iso of a row, as the Sheet Editor sets it on its sheet's row
+   * (own: true), else the default of its layout.
+   */
+  tileFor(file: string, index: number): { conf: TileIsoConf; own: boolean };
   /** Shows `group` of config `config` ("" or the open one: no switch). */
   openGroup(config: string, group: string): void;
   /** Creates the config of img/asset-gen/<dir>, then opens it. */

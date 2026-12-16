@@ -4,10 +4,9 @@
   "input_path": "asset-gen/structure",
   "output_path": "asset-opti/structure",
   "image_scale": 0.75,
-  "active_group": "fences",
+  "active_group": "AstroBase3",
   "show_tiles": false,
-  "show_tiles_up": false,
-  "tiles_up_distance": 87,
+  "show_form": false,
   "sheets": {
     "AstroBase-raw.png": {
       "scale": 1,

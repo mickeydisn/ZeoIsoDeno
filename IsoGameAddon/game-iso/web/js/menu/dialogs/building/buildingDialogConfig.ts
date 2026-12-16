@@ -21,22 +21,7 @@ const state = dialogStateBuilding;
 export async function openJsonDialog(configId: string): Promise<void> {
   const dialog = DialogManager.getInstance();
 
-  const container = document.createElement("div");
-  container.style.cssText = ` 
-    display:flex;
-    flex-direction:column;
-    gap:12px;
-    padding:16px;
-    color:#fff;
-    font-family:monospace;
-    max-height:80vh;
-    overflow-y:auto;
-  `;
-  // Header
-  const header = document.createElement("h2");
-  header.textContent = "📄 Full Configuration JSON";
-  header.style.cssText = "margin:0;font-size:1.2rem;";
-  container.appendChild(header);
+  const { body: container } = dialog.setPanel("📄 Full Configuration JSON");
 
   // Fetch the full config data
   const fullConfig: Record<any, any> | null = await fetchFullConfig(configId);
@@ -82,7 +67,7 @@ export async function openJsonDialog(configId: string): Promise<void> {
 
   const jsonPreview = document.createElement("pre");
   jsonPreview.style.cssText =
-    "background:#1a1a1a;border:1px solid #333;border-radius:4px;padding:8px;overflow:auto;min-height: 70vh;max-height:70vh;font-size:0.75rem;line-height:1.3;text-align:left;";
+    "background:#1a1a1a;border:1px solid #333;border-radius:4px;padding:8px;overflow:auto;flex:1 0 12rem;margin:0;font-size:0.75rem;line-height:1.3;text-align:left;";
   if (fullConfig) {
     jsonPreview.innerHTML = syntaxHighlightJson(
       JSON.stringify(fullConfig, null, 2),
@@ -92,18 +77,7 @@ export async function openJsonDialog(configId: string): Promise<void> {
   }
   container.appendChild(jsonPreview);
 
-  // Close Button
-  const closeBtn = document.createElement("button");
-  closeBtn.textContent = "Close";
-  closeBtn.style.cssText =
-    "padding:8px 16px;border:none;border-radius:4px;background:#555;color:#fff;cursor:pointer;align-self:center;width:100px;";
-  closeBtn.addEventListener("click", () => dialog.close());
-  container.appendChild(closeBtn);
-
-  // Set content and open dialog
-  dialog.setContent("");
-  dialog.getElement()?.appendChild(container);
-  dialog.open(true);
+  dialog.open();
 }
 
 // ============================================================================

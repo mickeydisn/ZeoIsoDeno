@@ -11,9 +11,10 @@ body {
   align-items: center;
 
 
-   --menu-back-width: 80vw;
-  --menu-back-hieght: 4.3rem;
-  --menu-back-text-hieght: 3rem;
+  --menu-back-width: 80vw;
+  /* bars shrink with screen height (phone in landscape), capped at desktop size */
+  --menu-back-hieght: clamp(3rem, 14vh, 4.3rem);
+  --menu-back-text-hieght: clamp(2rem, 8vh, 3rem);
   --menu-back-border-hieght: .6rem;
   --menu-nav-butt-padding : .4rem;
   --menu-back-radius-hieght: calc(var(--menu-back-hieght) / 2 + var(--menu-nav-butt-padding) * 2);
@@ -56,15 +57,26 @@ dialog {
     background: none;
     border:none;
     padding: 0;
+    /* full height between the top bar and the bottom menu
+       (+ its floating settings strip: --menu-float-h, set by headMenu.ts) */
     margin-top: calc(var(--menu-back-hieght) + var(--menu-back-border-hieght) + .5rem);
-    margin-bottom: calc(var(--menu-back-hieght) + var(--menu-back-border-hieght) + .5rem);
-    height: calc(100vh - 2 * calc(var(--menu-back-hieght) + var(--menu-back-border-hieght) + .5rem));
+    margin-bottom: calc(var(--menu-back-hieght) + var(--menu-back-border-hieght) + .5rem + var(--menu-float-h, 0px));
+    height: auto;
+    max-height: none;
+    box-sizing: border-box;
     width: var( --menu-back-width);
-    z-index: 1;
+    /* always opened non-modal (see menu/dialog.ts): pin it between the two
+       menu bars, above the map overlays, below the menu (z 2000+) */
+    position: fixed;
+    inset: 0;
+    margin-left: auto;
+    margin-right: auto;
+    z-index: 1500;
 
     justify-content: center;
-    align-items: flex-start;
-    overflow: scroll;
+    align-items: stretch;
+    /* the panel body scrolls, not the dialog (see menu/dialog.ts) */
+    overflow: hidden;
 
      ul {
       display: flex;
@@ -871,5 +883,33 @@ display: grid;
       min-width: 60px;
       text-align: left;
     }
+  }
+}
+
+
+/* ------------------ */
+/* Touch / landscape mobile */
+
+/* phones & tablets: menu bars use the full width */
+@media (pointer: coarse) {
+  body {
+    --menu-back-width: 100vw;
+  }
+}
+
+/* phones & tablets held upright: ask to rotate (the UI is landscape-only) */
+@media (pointer: coarse) and (orientation: portrait) {
+  body::after {
+    content: "↻  Rotate your device";
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #3a3a3a;
+    color: white;
+    font-family: monospace;
+    font-size: 1.5rem;
   }
 }

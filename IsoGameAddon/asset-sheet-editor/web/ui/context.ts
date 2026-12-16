@@ -1,5 +1,6 @@
 /** What the views (ui/*) read and call back into: implemented by SheetEditorApp (app.ts). */
 import type { SheetCache } from "../api.ts";
+import type { PixelStats } from "../../../lib/engine/asset/tileIso/fit.ts";
 import type { CellPos, DirConfig, Mods, Scope, SheetFile, SheetMods } from "../types.ts";
 
 /** A folder of img/asset-gen with its config, and what was last saved of it. */
@@ -15,9 +16,10 @@ export type SheetFilter = "all" | "modified" | "unsaved" | "fixed" | "plain";
 
 export interface GuideState {
   grid: boolean;
+  /** The game's tile (blue). */
   tiles: boolean;
-  tilesUp: boolean;
-  tilesUpDistance: number;
+  /** Each row's form (red, Tile iso section) and its mask. */
+  form: boolean;
 }
 
 export interface AppState {
@@ -61,6 +63,12 @@ export interface AppContext {
    */
   moveCell(op: "drop" | "merge" | "empty" | "restore", src: CellPos, dst?: CellPos): void;
   clearSheet(): void;
+  /** Where the pixels of a cell of the current sheet are before its shift and scale (auto fit). */
+  cellStats(row: number, col: number): PixelStats | null;
+  /** Shows or hides a guide of the tile iso (Tile iso set). */
+  setGuide(key: "tiles" | "form", value: boolean): void;
+  /** After an edit of the current sheet's config outside a scope (tile iso, fit): redraws `cells` (default: all) and the panels. */
+  afterTileEdit(cells?: [number, number][]): void;
   isSheetDirty(entry: DirEntry, file: string): boolean;
   isDirDirty(entry: DirEntry): boolean;
   setStatus(message: string, kind?: "error"): void;

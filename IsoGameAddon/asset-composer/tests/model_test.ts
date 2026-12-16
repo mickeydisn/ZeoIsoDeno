@@ -8,8 +8,10 @@ import {
   parseConfig,
   reconcile,
   rowTuned,
+  layoutTile,
   serialize,
 } from "../../lib/engine/asset/composer/config.ts";
+import { defaultTileIso } from "../../lib/engine/asset/tileIso/model.ts";
 import { addGroup, deleteGroup, GroupNameError, moveRow, renameGroup, reorderGroup } from "../../lib/engine/asset/composer/groups.ts";
 import { rowCount } from "../web/io/library.ts";
 
@@ -44,7 +46,7 @@ Deno.test("reconcile puts new rows in NOT_USED and drops gone rows and sheets", 
 Deno.test("serialize / parseConfig round trip", () => {
   const s = createState();
   s.inputPath = "in";
-  s.tilesUpDistance = 90;
+  s.showForm = false;
   s.groups.push({ name: "walls", rows: [] });
   reconcile(s, rows("a.png", 2));
   moveRow(s, "a.png", 1, "walls");
@@ -58,8 +60,23 @@ Deno.test("serialize / parseConfig round trip", () => {
 
   const back = parseConfig(JSON.parse(JSON.stringify(json)))!;
   assertEquals(serialize(back, ["a.png"]), json);
+  assertEquals(back.showForm, false);
   assert(rowTuned(back, "a.png", 1));
   assert(rowTuned(back, "a.png", 0), "sheet params count as tuned");
+});
+
+Deno.test("tile iso: not stored in the composer config (Sheet Editor), default by layout", () => {
+  // The guide shown when the Sheet Editor sets none: a perso box for perso / anim sheets, else a cube.
+  assertEquals(layoutTile("default"), defaultTileIso("cube"));
+  assertEquals(layoutTile("perso"), defaultTileIso("perso"));
+  assertEquals(layoutTile("anim"), defaultTileIso("perso"));
+  // A "tile" left in a row by an older version is dropped.
+  const s = parseConfig({ groups: [{ name: "a", rows: [{ file: "a.png", index: 0, tile: { form: "box", w: 1, d: 1, h: 1 } }] }] })!;
+  assertEquals(Object.keys(serialize(s).groups[1].rows[0]), ["file", "index", "cells"]);
+  // Configs saved before: "show_tiles_up" is the form guide, "tiles_up_distance" is ignored.
+  const old = parseConfig({ show_tiles_up: false, tiles_up_distance: 50, groups: [] })!;
+  assertEquals(old.showForm, false);
+  assert(!("tiles_up_distance" in serialize(old)));
 });
 
 Deno.test("parseConfig drops bad groups and rows, pins NOT_USED first", () => {

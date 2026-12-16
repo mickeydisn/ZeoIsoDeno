@@ -5,22 +5,19 @@
  *    animation group, link to the Asset Manager, delete). Showing another group opens it and closes Cell.
  *  - Animation (only for a group of the anim layout): play the rows as
  *    animations instead of their frames grid, frame rate, axis.
- *  - Row: the selected row (its grip, or the row of the selected cell): its
+ *  - Row: the selected row (its grip, or the row of a clicked cell): its
  *    source sheet and place, its group (move it), and a link to that sheet in
- *    the Sheet Editor (the sheets are fixed there, not here).
- *  - Cell: the params of the selected cell. Selecting a cell opens it.
- * The guides (header) are bound here too.
+ *    the Sheet Editor (sheets, rows and cells are fixed there, not here).
+ *    Cell shifts kept from an older version are shown, and can be cleared.
  */
 import { ASSET_DIRECTORY_PATH } from "../../../../IsoConf/Constant.ts";
 import { appHref } from "../../../lib/web/appNav.ts";
 import { h, writeIdle } from "../../../lib/web/dom.ts";
 import { fixedName } from "../../../lib/engine/asset/fixedSheet.ts";
-import { clampNum, typedNum } from "../../../lib/engine/core/num.ts";
-import { CELL_H, NOT_USED, RANGE } from "../../../lib/engine/asset/composer/constants.ts";
-import { cellsOf, normalizeCell } from "../../../lib/engine/asset/composer/config.ts";
+import { CELL_H, NOT_USED } from "../../../lib/engine/asset/composer/constants.ts";
+import { cellsOf, cellTuned, normalizeCell } from "../../../lib/engine/asset/composer/config.ts";
 import { deleteGroup, moveRow, renameGroup } from "../../../lib/engine/asset/composer/groups.ts";
 import {
-  cellLabel,
   groupLayouts,
   isLayout,
   type Layout,
@@ -36,13 +33,10 @@ import type { ComposerContext } from "./context.ts";
 const NO_LAYOUT = "";
 
 export class InspectorView {
-  /** Called when a guide option changed (the app repaints every row). */
-  onGuidesChange: () => void = () => {};
   /** Called when Play or the axis of the animation changed (the app redraws the stage). */
   onAnimChange: () => void = () => {};
-  /** Group and cell last shown: a change opens/closes the sections. */
+  /** Group and row last shown: a change opens their section. */
   private shownGroup = "";
-  private shownCell = "";
   private shownRow = "";
 
   constructor(private readonly ctx: ComposerContext) {
@@ -59,28 +53,9 @@ export class InspectorView {
     this.bind();
   }
 
-  /** Shows the selected cell's values (inputs being typed in are left alone). */
+  /** Shows the selected row. */
   sync(): void {
-    const { els, state, selection: sel } = this.ctx;
-    els.selPanel.hidden = !sel;
-    els.selEmpty.hidden = !!sel;
-    const key = sel ? `${sel.file}#${sel.index}#${sel.col}` : "";
-    if (key && key !== this.shownCell) els.cellSec.open = true;
-    this.shownCell = key;
     this.syncRow();
-    if (!sel) {
-      els.selLabel.textContent = "No cell";
-      return;
-    }
-    const layout = layoutOf(state, sel.file);
-    const layoutCell = layoutGeometry(layout).cells[sel.col];
-    const dir = layoutCell ? cellLabel(layoutCell) : "";
-    const cell = normalizeCell(cellsOf(state, sel.file, sel.index)[sel.col]);
-    els.selLabel.textContent = `R${sel.index} ${dir}`;
-    els.sheetFile.textContent = `${sel.file} · row ${sel.index} · ${dir}`;
-    writeIdle(els.cellX, cell.offsetX);
-    writeIdle(els.cellY, cell.offsetY);
-    writeIdle(els.cellScale, cell.scale);
   }
 
   /**
@@ -107,12 +82,9 @@ export class InspectorView {
     const group = state.groups.find((g) => g.rows.some((r) => r.file === row.file && r.index === row.index))?.name ?? NOT_USED;
     const info: [string, string, boolean?][] = [
       ["File", row.file],
-      ["Folder", dir === null ? this.ctx.workspaceName() : `${this.ctx.sourceRoot()}/${dir}`],
-      ["Read", fixed ? `${fixedName(row.file)} (Sheet Editor)` : "original, not fixed yet"],
-      ["Sheet", `${row.sheetW}×${row.sheetH}`],
+      ["Read", fixed ? "_fixed (Sheet Editor)" : "original"],
       ["Row", `${row.index} · y ${y}–${y + row.height}`],
       ["Layout", `${layoutLabel(row.layout)} · ${row.width}×${row.height}`],
-      ["Cells", String(layoutGeometry(row.layout).cells.length)],
     ];
     if (srcH < row.height) info.push(["Source", `${srcH}px high only (sheet ends)`, true]);
     els.rowInfo.replaceChildren(
@@ -122,6 +94,13 @@ export class InspectorView {
       els.rowGroup.replaceChildren(...state.groups.map((g) => h("option", { value: g.name }, g.name)));
       els.rowGroup.value = group;
     }
+    const cells = cellsOf(state, row.file, row.index).map(normalizeCell);
+    const tuned = cells.filter(cellTuned).length;
+    els.rowCells.hidden = !tuned;
+    els.rowCellsText.textContent = tuned
+      ? "Old cell shift: " +
+        cells.map((c, k) => cellTuned(c) ? `#${k} (${c.offsetX}, ${c.offsetY}, ×${c.scale})` : "").filter(Boolean).join(", ")
+      : "";
     els.rowLink.hidden = dir === null;
     if (dir === null) return;
     // The Sheet Editor's grid rows are CELL_H high: open it on the first band of this row.
@@ -137,7 +116,6 @@ export class InspectorView {
       // Another group: show its section, fold the cell one.
       this.shownGroup = group.name;
       els.groupSec.open = true;
-      els.cellSec.open = false;
     }
     this.syncGroupInfo(group.name, group.rows.length);
   }
@@ -200,55 +178,15 @@ export class InspectorView {
     }
   }
 
-  /** Writes the guide options into the form. */
-  syncGuides(): void {
-    const { els, state } = this.ctx;
-    els.showTiles.checked = state.showTiles;
-    els.showTilesUp.checked = state.showTilesUp;
-    els.tilesUpDistance.value = String(state.tilesUpDistance);
-  }
-
-  /** Shifts / scales the selected cell (keyboard). */
-  nudge(dx: number, dy: number, dScale: number): void {
-    const { state, selection: sel } = this.ctx;
-    if (!sel) return;
-    const cells = cellsOf(state, sel.file, sel.index);
-    const cell = normalizeCell(cells[sel.col]);
-    cells[sel.col] = {
-      offsetX: clampNum(cell.offsetX + dx, RANGE.cellOffset, cell.offsetX),
-      offsetY: clampNum(cell.offsetY + dy, RANGE.cellOffset, cell.offsetY),
-      scale: clampNum(cell.scale + dScale, RANGE.cellScale, cell.scale),
-    };
-    this.sync();
-    this.ctx.paramsChanged(sel.file);
-  }
-
-  private readCell(): void {
-    const { els, state, selection: sel } = this.ctx;
-    if (!sel) return;
-    const cells = cellsOf(state, sel.file, sel.index);
-    const prev = normalizeCell(cells[sel.col]);
-    cells[sel.col] = {
-      offsetX: typedNum(els.cellX.value, RANGE.cellOffset, prev.offsetX),
-      offsetY: typedNum(els.cellY.value, RANGE.cellOffset, prev.offsetY),
-      scale: typedNum(els.cellScale.value, RANGE.cellScale, prev.scale),
-    };
-    this.ctx.paramsChanged(sel.file);
-  }
-
   private bind(): void {
     const { els, state } = this.ctx;
-    const cellInputs = [els.cellX, els.cellY, els.cellScale];
-    for (const input of cellInputs) {
-      input.addEventListener("input", () => this.readCell());
-      input.addEventListener("blur", () => this.sync());
-    }
-    els.btnResetCell.addEventListener("click", () => {
-      const sel = this.ctx.selection;
-      if (!sel) return;
-      cellsOf(state, sel.file, sel.index)[sel.col] = normalizeCell(null);
+    els.btnClearCells.addEventListener("click", () => {
+      const row = this.ctx.selectedRow;
+      if (!row) return;
+      const cells = cellsOf(state, row.file, row.index);
+      for (let k = 0; k < cells.length; k++) cells[k] = normalizeCell(null);
       this.sync();
-      this.ctx.paramsChanged(sel.file);
+      this.ctx.paramsChanged(row.file);
     });
 
     els.groupName.addEventListener("change", () => {
@@ -281,21 +219,6 @@ export class InspectorView {
       const name = state.activeGroup;
       if (name === NOT_USED || !confirm(`Delete group "${name}"? Its rows return to ${NOT_USED}.`)) return;
       this.ctx.edit(() => deleteGroup(state, name), { resetScroll: true });
-    });
-
-    els.showTiles.addEventListener("change", () => {
-      state.showTiles = els.showTiles.checked;
-      this.onGuidesChange();
-    });
-    els.showTilesUp.addEventListener("change", () => {
-      state.showTilesUp = els.showTilesUp.checked;
-      this.onGuidesChange();
-    });
-    els.tilesUpDistance.addEventListener("input", () => {
-      const next = Number(els.tilesUpDistance.value);
-      if (!Number.isFinite(next)) return;
-      state.tilesUpDistance = clampNum(next, RANGE.tilesUp, state.tilesUpDistance);
-      this.onGuidesChange();
     });
   }
 }

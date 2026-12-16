@@ -44,7 +44,9 @@ export const assetCssClass = /*css*/ `
   #dialog-tool-asset {
     display: grid;
     grid-template-columns: 1fr 5fr;
+    grid-template-rows: minmax(0, 1fr); /* each pane scrolls on its own */
     height: 100%;
+    min-height: 0;
   }
   #dialog-tool-asset-group-list {
     display: flex;

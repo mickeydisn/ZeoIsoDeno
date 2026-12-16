@@ -5,7 +5,15 @@
     "Gemini_Generated_Image_53xk5d53xk5d53xk.png": {
       "sheet": {},
       "rows": {},
-      "cells": {}
+      "cells": {
+        "0:0": { "offset_y": 2 },
+        "0:1": { "offset_y": 2 },
+        "0:2": { "offset_y": 2 },
+        "0:3": { "offset_x": -1, "offset_y": 2 }
+      },
+      "tiles": {
+        "0": { "form": "box", "w": 1, "d": 1, "h": 1.15 }
+      }
     },
     "Gemini_Generated_Image_83ra6p83ra6p83ra.png": {
       "sheet": {},

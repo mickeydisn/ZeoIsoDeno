@@ -8,7 +8,7 @@ export const flyMenuTab = (gameWorker: Worker) => {
     icon: "🗺️",
     sub: [
       {
-        id: "player",
+        id: "player_1",
         icon: "🧍",
         callback_select: () => {
           gameWorker.postMessage({ action: "setActiveTool", toolId: "" });
@@ -23,7 +23,7 @@ export const flyMenuTab = (gameWorker: Worker) => {
         },
       },
       {
-        id: "player",
+        id: "player_2",
         icon: "🧍",
         callback_select: () => {
           gameWorker.postMessage({ action: "setActiveTool", toolId: "" });
@@ -38,7 +38,7 @@ export const flyMenuTab = (gameWorker: Worker) => {
         },
       },
       {
-        id: "player",
+        id: "player_3",
         icon: "🧍",
         callback_select: () => {
           gameWorker.postMessage({ action: "setActiveTool", toolId: "" });
@@ -53,7 +53,7 @@ export const flyMenuTab = (gameWorker: Worker) => {
         },
       },
       {
-        id: "ground",
+        id: "ground_1",
         icon: "🧚🏻‍♀️",
         callback_select: () => {
           gameWorker.postMessage({ action: "setActiveTool", toolId: "" });
@@ -68,7 +68,7 @@ export const flyMenuTab = (gameWorker: Worker) => {
         },
       },
       {
-        id: "ground",
+        id: "ground_2",
         icon: "🧚🏻‍♀️",
         callback_select: () => {
           gameWorker.postMessage({ action: "setActiveTool", toolId: "" });
@@ -83,7 +83,7 @@ export const flyMenuTab = (gameWorker: Worker) => {
         },
       },
       {
-        id: "ground",
+        id: "ground_3",
         icon: "🧚🏻‍♀️",
         callback_select: () => {
           gameWorker.postMessage({ action: "setActiveTool", toolId: "" });
@@ -98,7 +98,7 @@ export const flyMenuTab = (gameWorker: Worker) => {
         },
       },
       {
-        id: "fly",
+        id: "plane_1",
         icon: "✈️",
         callback_select: () => {
           gameWorker.postMessage({ action: "setActiveTool", toolId: "" });
@@ -113,7 +113,7 @@ export const flyMenuTab = (gameWorker: Worker) => {
         },
       },
       {
-        id: "fly",
+        id: "plane_2",
         icon: "✈️",
         callback_select: () => {
           gameWorker.postMessage({ action: "setActiveTool", toolId: "" });
@@ -128,7 +128,7 @@ export const flyMenuTab = (gameWorker: Worker) => {
         },
       },
       {
-        id: "fly",
+        id: "plane_3",
         icon: "✈️",
         callback_select: () => {
           gameWorker.postMessage({ action: "setActiveTool", toolId: "" });
@@ -143,7 +143,7 @@ export const flyMenuTab = (gameWorker: Worker) => {
         },
       },
       {
-        id: "fly",
+        id: "rocket_1",
         icon: "🚀",
         callback_select: () => {
           gameWorker.postMessage({ action: "setActiveTool", toolId: "" });
@@ -158,7 +158,7 @@ export const flyMenuTab = (gameWorker: Worker) => {
         },
       },
       {
-        id: "fly",
+        id: "rocket_2",
         icon: "🚀",
         callback_select: () => {
           gameWorker.postMessage({ action: "setActiveTool", toolId: "" });
@@ -173,7 +173,7 @@ export const flyMenuTab = (gameWorker: Worker) => {
         },
       },
       {
-        id: "fly",
+        id: "rocket_3",
         icon: "🚀",
         callback_select: () => {
           gameWorker.postMessage({ action: "setActiveTool", toolId: "" });
@@ -188,7 +188,7 @@ export const flyMenuTab = (gameWorker: Worker) => {
         },
       },
       {
-        id: "fly",
+        id: "rocket_4",
         icon: "🚀",
         callback_select: () => {
           gameWorker.postMessage({ action: "setActiveTool", toolId: "" });
@@ -203,7 +203,7 @@ export const flyMenuTab = (gameWorker: Worker) => {
         },
       },
       {
-        id: "space",
+        id: "space_1",
         icon: "🛰️",
         callback_select: () => {
           gameWorker.postMessage({
@@ -217,7 +217,7 @@ export const flyMenuTab = (gameWorker: Worker) => {
         },
       },
       {
-        id: "space",
+        id: "space_2",
         icon: "🛰️",
         callback_select: () => {
           gameWorker.postMessage({
@@ -231,7 +231,7 @@ export const flyMenuTab = (gameWorker: Worker) => {
         },
       },
       {
-        id: "space",
+        id: "space_3",
         icon: "🛰️",
         callback_select: () => {
           gameWorker.postMessage({
@@ -245,7 +245,7 @@ export const flyMenuTab = (gameWorker: Worker) => {
         },
       },
       {
-        id: "space",
+        id: "space_4",
         icon: "🛰️",
         callback_select: () => {
           gameWorker.postMessage({

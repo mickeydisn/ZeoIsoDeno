@@ -2,16 +2,20 @@ import { DrawContext } from "../type.ts";
 import { Point } from "../../utils/iso/point.ts";
 import { PointIso } from "../../utils/simpleIso/IsometricProjector.ts";
 
-// Constants derived from an assumed 128x128 asset size for centering on a tile.
-// The offsets adjust the image position so its visual base is anchored to the tile's center point (0, 0, Z) in screen space.
-// const ASSET_WIDTH = 128; // 224
-// const ASSET_HEIGHT = 172; // 192 Assuming asset height includes transparent padding/shadows
-const ASSET_WIDTH = 192 / 2; // 224
-const ASSET_HEIGHT = 224 / 2; // 192 Assuming asset height includes transparent padding/shadows
-const TILE_2D_WIDTH = ASSET_WIDTH; // 224
+import {
+  ASSET_DRAW_H,
+  ASSET_DRAW_OFFSET_X,
+  ASSET_DRAW_OFFSET_Y,
+  ASSET_DRAW_W,
+} from "../../asset/assetPlacement.ts";
 
-const ASSET_OFFSET_X = -TILE_2D_WIDTH / 2; // (-ASSET_WIDTH / 2) + (ASSET_WIDTH / 4); // (-64) + (32) = -32 (The original code used -127+64 which is -63, let's use the actual center)
-const ASSET_OFFSET_Y = -ASSET_HEIGHT + 4; // (-ASSET_HEIGHT) + (ASSET_WIDTH / 2) - 8/2; // (-172) + 64 - 4 = -106 (Aligning the visual base, using ASSET_HEIGHT as the full image height)
+// The 192x224 cell is drawn at half size, its anchor (the bottom vertex of the
+// tile) at (-ASSET_DRAW_OFFSET_X, -ASSET_DRAW_OFFSET_Y) of the drawn image.
+// The asset tools use the same numbers for their iso tile guide.
+const ASSET_WIDTH = ASSET_DRAW_W;
+const ASSET_HEIGHT = ASSET_DRAW_H;
+const ASSET_OFFSET_X = ASSET_DRAW_OFFSET_X;
+const ASSET_OFFSET_Y = ASSET_DRAW_OFFSET_Y;
 
 /** Draws an isometric asset (image/svg) on the tile. */
 export const drawAsset = (

@@ -4,10 +4,9 @@
   "input_path": "asset-gen/items",
   "output_path": "asset-opti/items",
   "image_scale": 0.5,
-  "active_group": "Train",
+  "active_group": "ItemTech",
   "show_tiles": true,
-  "show_tiles_up": true,
-  "tiles_up_distance": 78,
+  "show_form": true,
   "sheets": {
     "AstroPlatform.png": {
       "scale": 1,

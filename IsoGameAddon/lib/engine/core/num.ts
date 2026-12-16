@@ -3,8 +3,9 @@
 export interface NumRange {
   min: number;
   max: number;
-  /** Round to an integer (otherwise to 2 decimals). */
+  /** Round to an integer (otherwise to `decimals`, default 2). */
   integer?: boolean;
+  decimals?: number;
 }
 
 export const round2 = (n: number): number => Math.round(n * 100) / 100;
@@ -15,7 +16,10 @@ export function clampNum(value: unknown, range: NumRange, fallback: number): num
   const n = Number(value);
   if (!Number.isFinite(n)) return fallback;
   const clamped = Math.min(range.max, Math.max(range.min, n));
-  return range.integer ? Math.round(clamped) : round2(clamped);
+  if (range.integer) return Math.round(clamped);
+  if (range.decimals === undefined) return round2(clamped);
+  const f = 10 ** range.decimals;
+  return Math.round(clamped * f) / f;
 }
 
 /**

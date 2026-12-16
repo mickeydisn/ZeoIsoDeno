@@ -39,6 +39,8 @@ export interface SourceDir {
   /** The files read from their _fixed.png (Sheet Editor). */
   fixed: string[];
   config: string | null;
+  /** The tile iso the Sheet Editor sets: by file, then by its row of 224px (stored form). */
+  tiles?: Record<string, Record<string, unknown>>;
 }
 
 /** The configs of IsoConf/asset-composer/ ([] when the server has no API). */

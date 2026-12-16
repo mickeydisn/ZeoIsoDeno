@@ -14,9 +14,6 @@ export function selectBuilding(configId: string, configName?: string): void {
 
   // Refresh all name displays across sub-tool cards
   const ids = [
-    "building-current-name",
-    "building-json-config-name",
-    "building-asset-config-name",
     "building-place-name",
   ];
   for (const id of ids) {

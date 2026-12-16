@@ -4,9 +4,10 @@
  */
 import { clampNum } from "../../core/num.ts";
 import { cleanRel } from "../../core/path.ts";
-import { COLS, DEFAULT_OUTPUT, DEFAULT_TILES_UP, NOT_USED, RANGE } from "./constants.ts";
+import { COLS, DEFAULT_OUTPUT, NOT_USED, RANGE } from "./constants.ts";
+import { defaultTileIso, type TileIsoConf } from "../tileIso/model.ts";
 import type { CellParams, ComposerConfigFile, ComposerState, RowRef, SheetParams } from "./types.ts";
-import { isLayout, layoutGeometry, layoutOf } from "./layout.ts";
+import { isLayout, type Layout, layoutGeometry, layoutOf } from "./layout.ts";
 
 type Loose = Record<string, unknown>;
 const asRecord = (raw: unknown): Loose => (raw && typeof raw === "object" ? raw as Loose : {});
@@ -19,8 +20,7 @@ export function createState(): ComposerState {
     imageScale: 1,
     activeGroup: NOT_USED,
     showTiles: true,
-    showTilesUp: true,
-    tilesUpDistance: DEFAULT_TILES_UP,
+    showForm: true,
     sheets: {},
     groups: [{ name: NOT_USED, rows: [] }],
   };
@@ -94,6 +94,13 @@ export function rowTuned(state: ComposerState, file: string, index: number): boo
 
 export const sheetOf = (state: ComposerState, file: string): SheetParams => normalizeSheet(state.sheets[file]);
 
+/**
+ * The tile iso a row is shown with when the Sheet Editor sets none for it:
+ * a perso box for the perso and anim layouts, else a cube. The Row Composer
+ * only shows the tile iso; it is set in the Sheet Editor.
+ */
+export const layoutTile = (layout: Layout): TileIsoConf => defaultTileIso(layout === "perso" || layout === "anim" ? "perso" : "cube");
+
 /** Puts NOT_USED first (adding it if missing). */
 export function pinNotUsed(groups: ComposerState["groups"]): ComposerState["groups"] {
   const pinned = groups.find((g) => g.name === NOT_USED) ?? { name: NOT_USED, rows: [] };
@@ -122,8 +129,7 @@ export function serialize(state: ComposerState, liveFiles: Iterable<string> = []
     image_scale: state.imageScale,
     active_group: state.activeGroup,
     show_tiles: state.showTiles,
-    show_tiles_up: state.showTilesUp,
-    tiles_up_distance: state.tilesUpDistance,
+    show_form: state.showForm,
     sheets,
     groups: state.groups.map((group) => ({
       name: group.name,
@@ -151,8 +157,7 @@ export function parseConfig(parsed: unknown): ComposerState | null {
   const scale = Number(raw.image_scale);
   state.imageScale = scale > 0 ? clampNum(scale, RANGE.imageScale, 1) : 1;
   state.showTiles = raw.show_tiles !== false;
-  state.showTilesUp = raw.show_tiles_up !== false;
-  state.tilesUpDistance = clampNum(raw.tiles_up_distance, RANGE.tilesUp, DEFAULT_TILES_UP);
+  state.showForm = (raw.show_form ?? raw.show_tiles_up) !== false;
 
   for (const [file, sheet] of Object.entries(asRecord(raw.sheets))) {
     if (file && sheet && typeof sheet === "object") state.sheets[file] = normalizeSheet(sheet);
@@ -217,8 +222,7 @@ export function contentKey(state: ComposerState, liveFiles: Iterable<string> = [
     image_scale: _scale,
     active_group: _active,
     show_tiles: _tiles,
-    show_tiles_up: _up,
-    tiles_up_distance: _distance,
+    show_form: _form,
     ...content
   } = serialize(state, liveFiles);
   return JSON.stringify(content);

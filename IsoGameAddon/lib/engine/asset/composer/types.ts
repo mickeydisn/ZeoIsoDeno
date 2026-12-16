@@ -9,7 +9,11 @@ export interface SheetParams {
   layout?: Layout;
 }
 
-/** Shift and scale of one cell, applied after the sheet params. */
+/**
+ * Shift and scale of one cell, applied after the sheet params. No longer
+ * edited in the Row Composer (cells are fixed in the Sheet Editor): kept so
+ * older configs render the same; the Row section clears them.
+ */
 export interface CellParams {
   offsetX: number;
   offsetY: number;
@@ -44,9 +48,9 @@ export interface ComposerState {
   /** View zoom of the stage canvases (not exported). */
   imageScale: number;
   activeGroup: string;
+  /** Guides: the game's tile, and each row's form (tile iso, set in the Sheet Editor). */
   showTiles: boolean;
-  showTilesUp: boolean;
-  tilesUpDistance: number;
+  showForm: boolean;
   sheets: Record<string, SheetParams>;
   /** The first group is always NOT_USED. */
   groups: Group[];
@@ -62,11 +66,14 @@ export interface ComposerConfigFile {
   image_scale: number;
   active_group: string;
   show_tiles: boolean;
-  show_tiles_up: boolean;
-  tiles_up_distance: number;
+  show_form: boolean;
   sheets: Record<string, { scale: number; offset_x: number; offset_y: number; layout?: string }>;
   groups: {
     name: string;
-    rows: { file: string; index: number; cells: { offset_x: number; offset_y: number; scale: number }[] }[];
+    rows: {
+      file: string;
+      index: number;
+      cells: { offset_x: number; offset_y: number; scale: number }[];
+    }[];
   }[];
 }

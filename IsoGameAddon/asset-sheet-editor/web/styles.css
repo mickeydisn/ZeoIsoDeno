@@ -68,6 +68,7 @@
 .tabs > button:disabled { opacity: .4; cursor: not-allowed; }
 #modBody.is-off { opacity: .5; pointer-events: none; }
 #sheetNote:empty { display: none; }
+#cellTotal { padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
 #sheetNote.warn { color: var(--warn); }
 
 /* Colour rows: label, slider, number. */
