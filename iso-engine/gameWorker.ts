@@ -10,8 +10,9 @@ import {
   indexGameHandler,
 } from "@iso-game/handlers/handlers.ts";
 import { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
-import { ToolState } from "@iso-game/handlers/game/states/toolState.ts";
-import { TOOL_ACTION_REGISTRY } from "@iso-game/tools/register.ts";
+import { ToolService } from "@iso-game/tools/toolService.ts";
+import { TOOLS } from "@iso-game/tools/register.ts";
+import { screenToWorldTile } from "@iso-game/handlers/game/handler/tileInput.ts";
 
 export class GameWorker {
   public world = new World();
@@ -31,7 +32,7 @@ export class GameWorker {
       world: this.world,
       gameloop: this,
       tag: "game",
-      toolState: new ToolState(TOOL_ACTION_REGISTRY), // Initialize ToolState here
+      tools: new ToolService(TOOLS),
       emit: (name, payload) => this.gameHandler.emit(name, payload),
     };
     this.gameHandler = new GameMessageHandler(gameContext, indexGameHandler);
@@ -108,17 +109,9 @@ export class GameWorker {
   }
 
   private sendHoveredTileInfo() {
-    const drawCtx = this.canvasMapDrawer?._drawCtx;
-    if (!drawCtx?.tilesMatrix) return;
-
-    const x = gobalGameState.playerUIState.mouseWorldX +
-      gobalGameState.playerState.x -
-      drawCtx.tilesMatrix.size / 2;
-    const y = gobalGameState.playerUIState.mouseWorldY +
-      gobalGameState.playerState.y -
-      drawCtx.tilesMatrix.size / 2;
-
-    const tile = FactoryMap.getInstance().getTileNoGen(x, y);
+    const at = screenToWorldTile(this.canvasMapDrawer?._drawCtx);
+    if (!at) return;
+    const tile = FactoryMap.getInstance().getTileNoGen(at.x, at.y);
     this.gameHandler.emit("tileInfo", { tile: tile.toJsonInfo() });
   }
 }

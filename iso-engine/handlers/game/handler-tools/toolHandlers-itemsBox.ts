@@ -21,7 +21,7 @@ export const createItemsBoxHandler: TGameHandlerAction<EventCreateItemsBox> =
     "createItemsBox",
     (data: EventCreateItemsBox, _ctx: TGameHandlerContext) => {
       const box = createItemsBox(data.title, data.text);
-      _ctx.toolState.itemsBoxStates.setSelectedItemsBox(box);
+      _ctx.tools.itemsBoxStates.setSelectedItemsBox(box);
       _ctx.emit("itemsBoxCreated", {
         box,
       });
@@ -39,7 +39,7 @@ export const selectItemsBox: TGameHandlerAction<EventSelectItemsBox> =
   gameAction<EventSelectItemsBox>(
     "selectItemsBox",
     (data: EventSelectItemsBox, _ctx: TGameHandlerContext) => {
-      _ctx.toolState.itemsBoxStates.setSelectedItemsBox(data.box);
+      _ctx.tools.itemsBoxStates.setSelectedItemsBox(data.box);
     },
   );
 
@@ -54,7 +54,7 @@ export interface EventPlaceItemsBox extends TBaseMessage<"placeItemsBox"> {
 export const placeItemsBox: TGameHandlerAction<EventPlaceItemsBox> = gameAction<
   EventPlaceItemsBox
 >("placeItemsBox", (data: EventPlaceItemsBox, _ctx: TGameHandlerContext) => {
-  const box = _ctx.toolState.itemsBoxStates.getSelectedItemsBox();
+  const box = _ctx.tools.itemsBoxStates.getSelectedItemsBox();
   if (!box) return;
 
   const tile = FactoryMap.getInstance().getTile(data.x, data.y);
@@ -93,7 +93,7 @@ export interface EventUpdateItemsBox extends TBaseMessage<"updateItemsBox"> {
 export const updateItemsBox: TGameHandlerAction<EventUpdateItemsBox> = gameAction<
   EventUpdateItemsBox
 >("updateItemsBox", (data: EventUpdateItemsBox, _ctx: TGameHandlerContext) => {
-  _ctx.toolState.itemsBoxStates.setSelectedItemsBox(data.box);
+  _ctx.tools.itemsBoxStates.setSelectedItemsBox(data.box);
 
   // Update all tiles that reference this ItemsBox ID
   const fm = FactoryMap.getInstance();
@@ -157,7 +157,7 @@ export const setSelectingTile: TGameHandlerAction<EventSetSelectingTile> =
   gameAction<EventSetSelectingTile>(
     "setSelectingTile",
     (data: EventSetSelectingTile, _ctx: TGameHandlerContext) => {
-      _ctx.toolState.itemsBoxStates.setSelectingTile(data.value);
+      _ctx.tools.itemsBoxStates.setSelectingTile(data.value);
     },
   );
 
@@ -176,7 +176,7 @@ export const itemsBoxOverlayClick: TGameHandlerAction<EventItemsBoxOverlayClick>
     (data: EventItemsBoxOverlayClick, _ctx: TGameHandlerContext) => {
       const tile = FactoryMap.getInstance().getTile(data.x, data.y);
       if (tile.itemsBox) {
-        _ctx.toolState.itemsBoxStates.setSelectedItemsBox(tile.itemsBox);
+        _ctx.tools.itemsBoxStates.setSelectedItemsBox(tile.itemsBox);
         _ctx.emit("itemsBoxOverlayOpen", {
           box: tile.itemsBox,
         });
@@ -198,8 +198,8 @@ export const clearItemsBoxAtTile: TGameHandlerAction<EventClearItemsBoxAtTile> =
     "clearItemsBoxAtTile",
     (data: EventClearItemsBoxAtTile, _ctx: TGameHandlerContext) => {
       // Use provided coords, or fall back to the last clicked tile
-      const x = data.x ?? _ctx.toolState.tileSelectStates.current.x;
-      const y = data.y ?? _ctx.toolState.tileSelectStates.current.y;
+      const x = data.x ?? _ctx.tools.tileSelectStates.current.x;
+      const y = data.y ?? _ctx.tools.tileSelectStates.current.y;
       const tile = FactoryMap.getInstance().getTile(x, y);
       if (tile.itemsBox) {
         tile.itemsBox = undefined;

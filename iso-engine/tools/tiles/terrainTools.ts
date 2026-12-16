@@ -1,155 +1,81 @@
 import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
-import { defineTool, ToolConfigBrush } from "@iso-game/tools/type.ts";
-import { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
-
+import { brushTool, defineTool } from "@iso-game/tools/type.ts";
 import { cmd } from "@iso-game/map/action/builder/cmd.ts";
 import { TilesActions } from "@iso-game/map/action/tilesActions.ts";
-const tilesActions = TilesActions.getInstance();
 
-export const raiseTerrainTool = defineTool<"raise_terrain", ToolConfigBrush>(
-  "raise_terrain",
-  "Raise Terrain",
-  "⬆️",
-  "terrain",
-  (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    const bsize = _ctx.toolState.tileStates.getBrushSize();
-    if (bsize <= 1) {
-      tilesActions.doAction(cmd.lvlUp({
-        x: conf.x,
-        y: conf.y,
-        lvl: 1,
-      }));
-    } else {
-      tilesActions.doAction(cmd.lvlUpSquare({
-        x: conf.x,
-        y: conf.y,
-        lvl: 1,
-        size: bsize,
-      }));
-    }
-  },
-  true,
-);
+export const raiseTerrainTool = brushTool({
+  key: "raise_terrain",
+  name: "Raise Terrain",
+  icon: "⬆️",
+  category: "terrain",
+  action: (p) => cmd.lvlUpSquare({ ...p, lvl: 1 }),
+});
 
-export const lowerTerrainTool = defineTool<"lower_terrain", ToolConfigBrush>(
-  "lower_terrain",
-  "Lower Terrain",
-  "⬇️",
-  "terrain",
-  (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    const bsize = _ctx.toolState.tileStates.getBrushSize();
-    if (bsize <= 1) {
-      tilesActions.doAction(cmd.lvlUp({
-        x: conf.x,
-        y: conf.y,
-        lvl: -1,
-      }));
-    } else {
-      tilesActions.doAction(cmd.lvlUpSquare({
-        x: conf.x,
-        y: conf.y,
-        lvl: -1,
-        size: bsize,
-      }));
-    }
-  },
-  true,
-);
+export const lowerTerrainTool = brushTool({
+  key: "lower_terrain",
+  name: "Lower Terrain",
+  icon: "⬇️",
+  category: "terrain",
+  action: (p) => cmd.lvlUpSquare({ ...p, lvl: -1 }),
+});
 
-export const flattenTool = defineTool<"flatten", ToolConfigBrush>(
-  "flatten",
-  "Flatten",
-  "⏹️",
-  "terrain",
-  (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    const bsize = _ctx.toolState.tileStates.getBrushSize();
-    tilesActions.doAction(cmd.lvlFlatSquare({
-      x: conf.x,
-      y: conf.y,
-      size: bsize,
-    }));
-  },
-  true,
-);
+export const flattenTool = brushTool({
+  key: "flatten",
+  name: "Flatten",
+  icon: "⏹️",
+  category: "terrain",
+  action: (p) => cmd.lvlFlatSquare(p),
+});
 
-export const byStepTool = defineTool<"lvlByStep", ToolConfigBrush>(
-  "lvlByStep",
-  "lvlByStep",
-  "📶",
-  "terrain",
-  (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    const bsize = _ctx.toolState.tileStates.getBrushSize();
-    tilesActions.doAction(cmd.lvlByStep({
-      x: conf.x,
-      y: conf.y,
-      size: bsize,
-    }));
-  },
-  true,
-);
+export const byStepTool = brushTool({
+  key: "lvlByStep",
+  name: "lvlByStep",
+  icon: "📶",
+  category: "terrain",
+  action: (p) => cmd.lvlByStep(p),
+});
 
-export const smoothTool = defineTool<"smooth", ToolConfigBrush>(
-  "smooth",
-  "Smooth",
-  "〰️",
-  "terrain",
-  (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    const bsize = _ctx.toolState.tileStates.getBrushSize();
-    tilesActions.doAction(cmd.lvlAvgSquare({
-      x: conf.x,
-      y: conf.y,
-      size: bsize,
-    }));
-  },
-  true,
-);
+export const smoothTool = brushTool({
+  key: "smooth",
+  name: "Smooth",
+  icon: "〰️",
+  category: "terrain",
+  action: (p) => cmd.lvlAvgSquare(p),
+});
 
-// Plateau tool uses two-click interaction
-let plateauTargetLevel: number | null = null;
-let _plateauStartPos: { x: number; y: number } | null = null;
-
-export const plateauTool = defineTool<"plateau", ToolConfigBrush>(
-  "plateau",
-  "Plateau",
-  "🏔️",
-  "terrain",
-  (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    const bsize = _ctx.toolState.tileStates.getBrushSize();
+/**
+ * Two clicks: the first one reads the target level, the second one sets the
+ * brush square to it. The target is tool state, so it is cleared when the
+ * player switches tool between the two clicks.
+ */
+export const plateauTool = defineTool({
+  key: "plateau",
+  name: "Plateau",
+  icon: "🏔️",
+  category: "terrain",
+  brush: true,
+  state: () => ({ target: null as number | null }),
+  execute({ x, y, brush }, _ctx, state) {
     const fm = FactoryMap.getInstance();
-    if (plateauTargetLevel === null) {
-      // First click: store target level
-      const tile = fm.getTile(conf.x, conf.y);
-      plateauTargetLevel = tile.lvl;
-      _plateauStartPos = { x: conf.x, y: conf.y };
-      console.log(`Plateau: Target level set to ${plateauTargetLevel}`);
-    } else {
-      // Second click: flatten to target level
-      tilesActions.doAction(cmd.lvlFlatSquare({
-        x: conf.x,
-        y: conf.y,
-        size: bsize,
-      }));
-      // Then set all tiles in area to target level
-      tilesActions.doAction(cmd.lvlUpSquare({
-        x: conf.x,
-        y: conf.y,
-        lvl: plateauTargetLevel - fm.getTile(conf.x, conf.y).lvl,
-        size: bsize,
-      }));
-
-      console.log(`Plateau: Flattened to level ${plateauTargetLevel}`);
-      // Reset state
-      plateauTargetLevel = null;
-      _plateauStartPos = null;
+    if (state.target === null) {
+      state.target = fm.getTile(x, y).lvl;
+      console.log(`Plateau: Target level set to ${state.target}`);
+      return { ok: true };
     }
+    const tilesActions = TilesActions.getInstance();
+    // Flatten to the centre level, then move the square to the target.
+    tilesActions.doAction(cmd.lvlFlatSquare({ x, y, size: brush }));
+    tilesActions.doAction(cmd.lvlUpSquare({
+      x,
+      y,
+      lvl: state.target - fm.getTile(x, y).lvl,
+      size: brush,
+    }));
+    console.log(`Plateau: Flattened to level ${state.target}`);
+    state.target = null;
+    return { ok: true };
   },
-  true,
-);
-
-export function resetPlateauState() {
-  plateauTargetLevel = null;
-  _plateauStartPos = null;
-}
+});
 
 export const terrainTools = [
   raiseTerrainTool,
@@ -159,12 +85,3 @@ export const terrainTools = [
   smoothTool,
   plateauTool,
 ];
-
-/*
-
-raise_terrain
-lower_terrain
-flatten
-smooth
-plateau
-*/

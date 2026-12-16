@@ -33,7 +33,7 @@ export interface ToScreen {
   infoCardPositions: { cards: InfoCardPosition[] };
   assetGroups: { groups: AssetGroup[] };
   assetPreview: { blobUrl: string };
-  toolExecuted: { toolId: string | null; success: boolean };
+  toolExecuted: { toolId: string | null; success: boolean; reason?: string };
   potionDBSynced: { potions: Potion[]; error?: string };
   itemsBoxCreated: { box: ItemsBox };
   itemsBoxUpdated: { box: ItemsBox };

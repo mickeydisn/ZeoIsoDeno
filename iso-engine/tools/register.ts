@@ -4,15 +4,14 @@ import { assetTools } from "@iso-game/tools/tiles/assetTools.ts";
 import { structureTools } from "@iso-game/tools/building/structureTools.ts";
 import { potionTools } from "@iso-game/tools/potions/potionTool.ts";
 import { layerTools } from "@iso-game/tools/tiles/layerTools.ts";
-import { AnyToolAction } from "@iso-game/tools/type.ts";
+import { AnyTool } from "@iso-game/tools/type.ts";
 
-export const TOOL_ACTION_REGISTRY = [
+/** Every tool of the game. The ToolService indexes it (keys must be unique). */
+export const TOOLS: readonly AnyTool[] = [
   ...layerTools,
   ...terrainTools,
   ...colorTools,
   ...assetTools,
   ...structureTools,
   ...potionTools,
-] as const as AnyToolAction[];
-
-export type RegistryToolAction = typeof TOOL_ACTION_REGISTRY[number];
+];

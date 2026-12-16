@@ -59,7 +59,7 @@ export const drawHoverOverlay = (
   if (!_ctx.tilesMatrix?.tiles?.[xx]?.[yy]) return;
 
   // Check for current tools config.
-  const bsize = _ctx.toolState.tileStates.getBrushSize();
+  const bsize = _ctx.tools.tileStates.getBrushSize();
   if (bsize > 1) {
     const rangeX = Array.from(
       { length: bsize },
@@ -91,7 +91,7 @@ export const drawHoverOverlayCurrent = (
   _ctx: DrawContext,
 ) => {
   // Directly use these coordinates without additional transformation
-  const point = _ctx.toolState.tileSelectStates.current;
+  const point = _ctx.tools.tileSelectStates.current;
   const xx = Math.round(
     point.x - _ctx.tilesMatrix.x + _ctx.tilesMatrix.size / 2,
   );
@@ -133,7 +133,7 @@ export const drawHoverOverlayPoint = (
   if (!_ctx.tilesMatrix?.tiles?.[p1.x]?.[p1.y]) return;
 
   // Check for current tools config.
-  const bsize = _ctx.toolState.tileStates.getBrushSize();
+  const bsize = _ctx.tools.tileStates.getBrushSize();
   if (bsize > 1) {
     const rangeX = Array.from(
       { length: bsize },

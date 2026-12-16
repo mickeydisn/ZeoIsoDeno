@@ -415,30 +415,81 @@ result and its own state; brush tools become data (§4.2, §4.4, §4.5, §6.2–
 either order). Phase 7 moves tool files; if it is done first, rewrite the
 tools where they are.
 
-- [ ] Write the `ToolService` (in `ctx`): index built from the tool list,
+- [x] Write the `ToolService` (in `ctx`): index built from the tool list,
       duplicate keys throw at startup, `setActive(key)`, `active()`,
       `click(tile)` (always `await`s), feature state access.
-- [ ] Delete the `ToolRegistry` singleton (`tools/toolRegistry.ts`); move
+      [`tools/toolService.ts`](../../tools/toolService.ts), in the context
+      as `ctx.tools`, built in the `GameWorker` constructor from `TOOLS`
+      ([`tools/register.ts`](../../tools/register.ts)).
+      **Different:** `click(tile, ctx)` takes the context (the service is
+      built before the context exists). The state is reached as fields
+      (`ctx.tools.tileStates`, `.assetStates`, …), not `state<K>(id)`:
+      there are no feature ids before Phase 7. Also `activeKey()`.
+- [x] Delete the `ToolRegistry` singleton (`tools/toolRegistry.ts`); move
       what `ToolState` keeps (brush, colour, asset, potion, building) into
       the service or its state slices.
-- [ ] Write one `screenToWorldTile()` and use it in `mouseMove`,
+      `tools/toolRegistry.ts` and `handlers/game/states/toolState.ts` are
+      gone; the slice classes moved unchanged to
+      [`tools/toolStates.ts`](../../tools/toolStates.ts).
+      `ctx.toolState` → `ctx.tools` everywhere (render `DrawContext` too).
+      The `initRegistry()` call in `initWorker` is gone.
+- [x] Write one `screenToWorldTile()` and use it in `mouseMove`,
       `mouseClick` and `GameWorker.sendHoveredTileInfo`.
-- [ ] Make `mouseClick` and `toolClick` call the same path:
+      In [`handlers/game/handler/tileInput.ts`](../../handlers/game/handler/tileInput.ts)
+      (`runtime/input/` does not exist yet). Returns `null` before the first
+      frame; `mouseClick` used to throw there.
+- [x] Make `mouseClick` and `toolClick` call the same path:
       `tile → tools.click(tile) → emit toolExecuted`. Remove the other code.
-- [ ] Object-form `defineTool({ key, name, icon, category, brush, state, execute })`.
+      `clickTile(tile, ctx)` in `tileInput.ts`. `toolClick` keeps its own
+      way to get the tile (grid cell or x/y; the page never sends it today).
+      **Different:** the "pick an ItemsBox on the map" check moved into
+      `clickTile`, so `toolClick` respects it too. `toolExecuted` now sends
+      `success: result.ok` and `reason` (was always `true`); the page only
+      logs it.
+- [x] Object-form `defineTool({ key, name, icon, category, brush, state, execute })`.
       `ToolResult = { ok: boolean; reason?: string }`. Other data for the UI
       goes through an event, not the return value.
-- [ ] `category` becomes a string declared by each tool file (no closed
+      `execute(input, ctx, state)`, `input = { x, y, brush }`. The unused
+      return values are dropped: `{ pickedColor }` (eyedropper),
+      `{ activeAsset }` (asset picker), the potion result. No event added:
+      the page never read them.
+- [x] `category` becomes a string declared by each tool file (no closed
       union in `tools/type.ts`).
-- [ ] Tool state: created by the service, reset on activate (plateau's
+- [x] Tool state: created by the service, reset on activate (plateau's
       target moves there; remove the module globals).
-- [ ] Add a test: `iterShape(x, y, 1, "square")` yields only `(x, y)`.
-- [ ] Write `brushTool({ key, name, icon, category, action })` that always
+      `resetPlateauState()` and the module globals are gone.
+- [x] Add a test: `iterShape(x, y, 1, "square")` yields only `(x, y)`.
+      In [`tests/tools_test.ts`](../../tests/tools_test.ts), with 7 more:
+      unique game keys, duplicate throws, no active tool, async tool awaited
+      with the brush size, state reset on switch (two-click tool), brush
+      back to 1 for a tool without brush, `brushTool` sends the square
+      action with `size` 1 and 3.
+- [x] Write `brushTool({ key, name, icon, category, action })` that always
       calls the shape variant with `size = brush`.
-- [ ] Rewrite `layerTools.ts`, `terrainTools.ts`, `colorTools.ts`,
+      In [`tools/type.ts`](../../tools/type.ts). `size = max(1, brush)`
+      (the slider's min is 1, so same as before).
+- [x] Rewrite `layerTools.ts`, `terrainTools.ts`, `colorTools.ts`,
       `assetTools`, the building tool and the potion tool, one file per commit.
+      15 tools are `brushTool`s (layer ×4, terrain ×5, colour ×4,
+      clear_items); plateau, the pickers, place_asset, place_itemsbox,
+      place_building and use_potion are `defineTool`s. Same keys, so the
+      menu is unchanged (19 keys checked against the menu ids).
+      **Different:** git was not touched, so no commits.
 - [ ] Smoke test step 2 with each tool of the menu, brush 1 and 3; plateau
       twice, switching tool between the two clicks.
+      (Not done: needs a browser. The plateau case is covered by the
+      two-click test.)
+
+**Status (2026-12-16):** done in the working tree (on `staging`, after
+`c3b8ccc`), not committed, git not touched. Checks: `deno check` = 0
+errors. Full `deno check` (Phase 5 list, deleted/new files swapped) = the
+same 14 errors as Phase 5. `deno test` (checks block) = 42 passed (34 + 8
+new). All tests of `libs/ apps/ iso-engine/` = 201 passed, 1 failed: the
+known `perso-move` failure. Worker bundle 357 → 352 KB. `if (bsize <= 1)`
+is gone from `tools/` (the hover overlay still reads the brush size to
+draw it).
+`map/.agent/app-builder/AGENT.md`: the "Tool that edits tiles" row names
+`brushTool` / `defineTool` / `register.ts` / `ctx.tools`.
 
 **Done when:** `toolRegistry.ts` is gone, no `if (bsize <= 1)` is left, there
 is one click path, and every menu tool works.

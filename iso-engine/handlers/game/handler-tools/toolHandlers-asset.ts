@@ -1,5 +1,4 @@
 import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
-import { toolRegistry } from "@iso-game/tools/toolRegistry.ts";
 import {
   gameAction,
   TGameHandlerAction,
@@ -11,7 +10,7 @@ async function _getBlobUrlFromAsset(
   _ctx: TGameHandlerContext,
   assetId: string,
 ): Promise<string | null> {
-  _ctx.toolState.assetStates.setActiveAssetId(assetId);
+  _ctx.tools.assetStates.setActiveAssetId(assetId);
   const assetLoader = _ctx.gameloop.assetLoader;
   if (assetLoader && assetId) {
     try {

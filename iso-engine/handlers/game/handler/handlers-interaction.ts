@@ -1,5 +1,4 @@
 import type { TypeKeysActionUpdate } from "@iso-game/protocol/input.ts";
-import { toolRegistry } from "@iso-game/tools/toolRegistry.ts";
 
 import { City } from "@iso-game/map/generator/city/city.ts";
 import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
@@ -11,6 +10,10 @@ import {
 } from "@iso-game/handlers/game/contexts.ts";
 import { gobalGameState } from "@iso-game/handlers/game/states/gameState.ts";
 import { tickUpdateKeyboard } from "@iso-game/handlers/game/handler/tickUpdateKeyboard.ts";
+import {
+  clickTile,
+  screenToWorldTile,
+} from "@iso-game/handlers/game/handler/tileInput.ts";
 
 // -------------------------------------
 
@@ -53,18 +56,10 @@ const mouseMove: TGameHandlerAction<EventMouseScreen> = gameAction<
     data.y as number,
   );
 
-  // Compute world coordinates and send tile info back to screen
-  const drawCtx = _ctx.gameloop.canvasMapDrawer?._drawCtx;
-  if (!drawCtx?.tilesMatrix) return;
-
-  const x = gobalGameState.playerUIState.mouseWorldX +
-    gobalGameState.playerState.x -
-    drawCtx.tilesMatrix.size / 2;
-  const y = gobalGameState.playerUIState.mouseWorldY +
-    gobalGameState.playerState.y -
-    drawCtx.tilesMatrix.size / 2;
-
-  const tile = FactoryMap.getInstance().getTileNoGen(x, y);
+  // Send the hovered tile info back to the screen
+  const at = screenToWorldTile(_ctx.gameloop.canvasMapDrawer?._drawCtx);
+  if (!at) return;
+  const tile = FactoryMap.getInstance().getTileNoGen(at.x, at.y);
   _ctx.emit("tileInfo", { tile: tile.toJsonInfo() });
 });
 
@@ -80,40 +75,16 @@ const mouseClick: TGameHandlerAction<EventMouseClick> = gameAction<
   data: EventMouseClick,
   _ctx: TGameHandlerContext,
 ) => {
-  const tilesMatrix = _ctx.gameloop.canvasMapDrawer._drawCtx.tilesMatrix;
+  const drawCtx = _ctx.gameloop.canvasMapDrawer._drawCtx;
   gobalGameState.playerUIState.setMouseScreen(
-    _ctx.gameloop.canvasMapDrawer._drawCtx,
+    drawCtx,
     data.x as number,
     data.y as number,
   );
-  const x = gobalGameState.playerUIState.mouseWorldX +
-    gobalGameState.playerState.x -
-    tilesMatrix.size / 2;
-  const y = gobalGameState.playerUIState.mouseWorldY +
-    gobalGameState.playerState.y -
-    tilesMatrix.size / 2;
-
-  console.log("Mouse Click Worker x:", x, "y:", y);
-
-  // If in "pick from map" mode, select the ItemsBox from the clicked tile
-  if (_ctx.toolState.itemsBoxStates.isSelectingFromMap()) {
-    const tile = FactoryMap.getInstance().getTile(x, y);
-    if (tile.itemsBox) {
-      _ctx.toolState.itemsBoxStates.setSelectedItemsBox(tile.itemsBox);
-      _ctx.toolState.itemsBoxStates.setSelectingTile(false);
-      _ctx.emit("itemsBoxPicked", { box: tile.itemsBox });
-    }
-    return;
-  }
-
-  // The tool saves its own changes (e.g. the potion tool saves the potion
-  // and sends potionDBSynced).
-  await toolRegistry.executeAt(x, y, _ctx);
-
-  _ctx.emit("toolExecuted", {
-    toolId: toolRegistry.getActiveId(),
-    success: true,
-  });
+  const tile = screenToWorldTile(drawCtx);
+  if (!tile) return;
+  console.log("Mouse Click Worker x:", tile.x, "y:", tile.y);
+  await clickTile(tile, _ctx);
 });
 
 // -------------------------------------

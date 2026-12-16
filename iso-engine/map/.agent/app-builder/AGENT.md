@@ -246,7 +246,7 @@ Importing it in a test or on the server starts the timer.
 | Why isn't an edit saved / why did it come back? | `object/tile.ts` (checkDirty, toDeltaJson), then `persistence/db/mapSyncManager.ts` |
 | How is a tile's height / colour / flora made? | `object/tileRaw.ts` → `factory/factoryTileGenerator.ts`, `factory/factoryTileRawGenerator.ts` |
 | Add a brush or edit action | `action/actions/registry.ts` + a family module, `action/utils/withShape.ts` |
-| Tool that edits tiles | `iso-engine/tools/` (e.g. `tools/tiles/assetTools.ts`) |
+| Tool that edits tiles | `iso-engine/tools/` (e.g. `tools/tiles/assetTools.ts`): `brushTool({...})` or `defineTool({...})` in `tools/type.ts`, listed in `tools/register.ts`, run by `ctx.tools` (`tools/toolService.ts`) |
 | Worker start, persistence wiring | `iso-engine/handlers/game/handler/handlers-init.ts` |
 | Server db schema | `libs/server/world/serverDatabase.ts` (`initSchema`) |
 | Map generator port / golden test | `libs/engine/generator/map/` |

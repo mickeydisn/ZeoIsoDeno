@@ -1,5 +1,4 @@
 import { AssetLoaderOpti } from "@iso-game/mapIso/asset/assetLoaderOpti.ts";
-import { toolRegistry } from "@iso-game/tools/toolRegistry.ts";
 
 import {
   CANVAS_HEIGHT,
@@ -40,9 +39,6 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   // Local and server dbs level before any chunk reads its saved tiles.
   await mapSyncManager.syncAtStart();
   FactoryMap.getInstance().setPersistence(mapWebPersistence);
-
-  console.log("== Register Tools");
-  toolRegistry.initRegistry();
 
   // Send asset groups to main thread for asset browser
   // deno-lint-ignore no-explicit-any

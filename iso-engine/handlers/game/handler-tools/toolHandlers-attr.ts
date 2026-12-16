@@ -1,6 +1,3 @@
-import { toolRegistry } from "@iso-game/tools/toolRegistry.ts";
-import { resetPlateauState } from "@iso-game/tools/tiles/terrainTools.ts";
-
 import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
 import {
   gameAction,
@@ -13,7 +10,7 @@ async function _getBlobUrlFromAsset(
   _ctx: TGameHandlerContext,
   assetId: string,
 ): Promise<string | null> {
-  _ctx.toolState.assetStates.setActiveAssetId(assetId);
+  _ctx.tools.assetStates.setActiveAssetId(assetId);
   const assetLoader = _ctx.gameloop.assetLoader;
   if (assetLoader && assetId) {
     try {
@@ -41,7 +38,7 @@ export const setBuildingConfig: TGameHandlerAction<EventSetBuildingConfig> =
     "setBuildingConfig",
     (data: EventSetBuildingConfig, _ctx: TGameHandlerContext) => {
       console.log("setBuildingConfig received:", data.configId);
-      _ctx.toolState.buildingStates.setBuildingConfig(data.configId);
+      _ctx.tools.buildingStates.setBuildingConfig(data.configId);
     },
   );
 
@@ -56,7 +53,7 @@ export const setBuildingParams: TGameHandlerAction<EventSetBuildingParams> =
     "setBuildingParams",
     (data: EventSetBuildingParams, _ctx: TGameHandlerContext) => {
       console.log("setBuildingParams received:", data.growLoop, data.endLoop);
-      _ctx.toolState.buildingStates.setBuildingParams(data.growLoop);
+      _ctx.tools.buildingStates.setBuildingParams(data.growLoop);
     },
   );
 
@@ -69,18 +66,12 @@ export const setActiveTool: TGameHandlerAction<EventSetActiveTool> = gameAction<
   EventSetActiveTool
 >("setActiveTool", (data: EventSetActiveTool, _ctx: TGameHandlerContext) => {
   console.log("setActiveTool received:", data.toolId, data.potionId);
-  _ctx.toolState.setActive(data.toolId);
-  toolRegistry.setActive(data.toolId);
-  // A plateau started with the old tool must not finish with the next one.
-  resetPlateauState();
+  // Fresh tool state (a plateau started with the old tool does not finish
+  // with the next one); a tool without brush puts the brush back to 1.
+  _ctx.tools.setActive(data.toolId);
   // If a potionId is provided, store it so the use_potion tool can read it
   if (data.potionId !== undefined) {
-    _ctx.toolState.potionStates.setActivePotionId(data.potionId);
-  }
-  // Reset brush size to 1 when the selected tool doesn't use it
-  const activeTool = _ctx.toolState.getActive();
-  if (activeTool && !activeTool.usesBrushSize) {
-    _ctx.toolState.tileStates.resetBrushSize();
+    _ctx.tools.potionStates.setActivePotionId(data.potionId);
   }
 });
 
@@ -91,7 +82,7 @@ export interface EventSetBrushSize extends TBaseMessage<"setBrushSize"> {
 export const setBrushSize: TGameHandlerAction<EventSetBrushSize> = gameAction<
   EventSetBrushSize
 >("setBrushSize", (data: EventSetBrushSize, _ctx: TGameHandlerContext) => {
-  _ctx.toolState.tileStates.setBrushSize(data.size);
+  _ctx.tools.tileStates.setBrushSize(data.size);
 });
 
 // -------------------------------------
@@ -105,7 +96,7 @@ export const setColor: TGameHandlerAction<EventSetColor> = gameAction<
 >(
   "setColor",
   (data: EventSetColor, _ctx: TGameHandlerContext) => {
-    _ctx.toolState.tileStates.setActiveColor(data.r, data.g, data.b);
+    _ctx.tools.tileStates.setActiveColor(data.r, data.g, data.b);
   },
 );
 

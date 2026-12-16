@@ -1,5 +1,3 @@
-import { toolRegistry } from "@iso-game/tools/toolRegistry.ts";
-
 import { gobalGameState } from "../states/gameState.ts";
 
 import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
@@ -8,8 +6,11 @@ import {
   TGameHandlerAction,
   TGameHandlerContext,
 } from "@iso-game/handlers/game/contexts.ts";
+import { clickTile } from "@iso-game/handlers/game/handler/tileInput.ts";
 
 // -------------------------------------
+// Click a tile given by the page (grid cell around the player, or world
+// x/y; default: the player's tile). Same pipeline as `mouseClick`.
 export interface EventToolClick extends TBaseMessage<"toolClick"> {
   gridX?: number;
   gridY?: number;
@@ -19,23 +20,12 @@ export interface EventToolClick extends TBaseMessage<"toolClick"> {
 export const toolClick: TGameHandlerAction<EventToolClick> = gameAction<
   EventToolClick
 >("toolClick", async (data: EventToolClick, _ctx: TGameHandlerContext) => {
+  const player = gobalGameState.playerState;
   const x = data.gridX !== undefined
-    ? data.gridX + gobalGameState.playerState.x - 1
-    : data.x !== undefined
-    ? data.x
-    : gobalGameState.playerState.x;
+    ? data.gridX + player.x - 1
+    : data.x ?? player.x;
   const y = data.gridY !== undefined
-    ? data.gridY + gobalGameState.playerState.y - 1
-    : data.y !== undefined
-    ? data.y
-    : gobalGameState.playerState.y;
-
-  // The tool saves its own changes (e.g. the potion tool saves the potion
-  // and sends potionDBSynced), so nothing to persist here.
-  await toolRegistry.executeAt(x, y, _ctx);
-
-  _ctx.emit("toolExecuted", {
-    toolId: _ctx.toolState.getActiveId(),
-    success: true,
-  });
+    ? data.gridY + player.y - 1
+    : data.y ?? player.y;
+  await clickTile({ x, y }, _ctx);
 });

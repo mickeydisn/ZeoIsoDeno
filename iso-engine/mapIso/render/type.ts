@@ -4,7 +4,7 @@ import { IsometricProjector } from "@engine/iso/projector.ts";
 import { TilesMatrixAvg } from "@iso-game/map/object/tilesMatrix.ts";
 import { MessageHandler } from "@iso-game/etc/handlers/messageHandler.ts";
 import { GameState } from "../../handlers/game/states/gameState.ts";
-import { ToolState } from "@iso-game/handlers/game/states/toolState.ts";
+import type { ToolService } from "@iso-game/tools/toolService.ts";
 
 // Canvas Context ( Shared beetween worker and screen render)
 type CanvasRenderingContext2D = OffscreenCanvasRenderingContext2D;
@@ -39,7 +39,7 @@ export type DrawContext = {
     tileY?: number;
   }[];
 
-  toolState: ToolState; // Placeholder for the actual tool state type
+  tools: ToolService;
 };
 
 // ---

@@ -1,135 +1,76 @@
 import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
-import { toolRegistry } from "@iso-game/tools/toolRegistry.ts";
-
 import { cmd } from "@iso-game/map/action/builder/cmd.ts";
-import { TilesActions } from "@iso-game/map/action/tilesActions.ts";
-import { defineTool, ToolConfigBrush } from "@iso-game/tools/type.ts";
-import { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
-const tilesActions = TilesActions.getInstance();
+import { brushTool, defineTool } from "@iso-game/tools/type.ts";
 
-export const paintColorTool = defineTool<"paint_color", ToolConfigBrush>(
-  "paint_color",
-  "Paint Color",
-  "🖌️",
-  "color",
-  (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    const color = _ctx.toolState.tileStates.getActiveColor();
-    const bsize = _ctx.toolState.tileStates.getBrushSize();
-    if (bsize <= 1) {
-      tilesActions.doAction(cmd.color({ x: conf.x, y: conf.y, color: color }));
-    } else {
-      tilesActions.doAction(
-        cmd.colorSquare({
-          x: conf.x,
-          y: conf.y,
-          size: bsize,
-          color: color,
-        }),
-      );
-    }
-  },
-  true,
-);
+export const paintColorTool = brushTool({
+  key: "paint_color",
+  name: "Paint Color",
+  icon: "🖌️",
+  category: "color",
+  action: (p, ctx) =>
+    cmd.colorSquare({ ...p, color: ctx.tools.tileStates.getActiveColor() }),
+});
 
-export const clearColorTool = defineTool<"clear_color", ToolConfigBrush>(
-  "clear_color",
-  "Clear Color",
-  "🪣",
-  "color",
-  (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    const bsize = _ctx.toolState.tileStates.getBrushSize();
-    if (bsize <= 1) {
-      tilesActions.doAction(cmd.clearColor({ x: conf.x, y: conf.y }));
-    } else {
-      tilesActions.doAction(
-        cmd.clearColorSquare({ x: conf.x, y: conf.y, size: bsize }),
-      );
-    }
-  },
-  true,
-);
+export const clearColorTool = brushTool({
+  key: "clear_color",
+  name: "Clear Color",
+  icon: "🪣",
+  category: "color",
+  action: (p) => cmd.clearColorSquare(p),
+});
 
-export const smoothColorTool = defineTool<"smooth_color", ToolConfigBrush>(
-  "smooth_color",
-  "Smooth Color",
-  "🌀",
-  "color",
-  (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    const bsize = _ctx.toolState.tileStates.getBrushSize();
-    if (bsize <= 1) {
-      tilesActions.doAction(
-        cmd.colorSmoothShape({ x: conf.x, y: conf.y, size: 1 }),
-      );
-    } else {
-      tilesActions.doAction(
-        cmd.colorSmoothShape({ x: conf.x, y: conf.y, size: bsize }),
-      );
-    }
-  },
-  true,
-);
+export const smoothColorTool = brushTool({
+  key: "smooth_color",
+  name: "Smooth Color",
+  icon: "🌀",
+  category: "color",
+  action: (p) => cmd.colorSmoothShape(p),
+});
 
-export const randomShadeTool = defineTool<"random_shade", ToolConfigBrush>(
-  "random_shade",
-  "Random Shade",
-  "🎲",
-  "color",
-  (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    const baseColor = _ctx.toolState.tileStates.getActiveColor();
-    const bsize = _ctx.toolState.tileStates.getBrushSize();
-    // Apply random variation to the active color
-    const variedColor = baseColor.map((c) =>
+export const randomShadeTool = brushTool({
+  key: "random_shade",
+  name: "Random Shade",
+  icon: "🎲",
+  category: "color",
+  action: (p, ctx) => {
+    // Random variation of the active colour, one per click.
+    const variedColor = ctx.tools.tileStates.getActiveColor().map((c) =>
       Math.max(0, Math.min(255, Math.round(c + (Math.random() - 0.5) * 60)))
     ) as [number, number, number];
-
-    if (bsize <= 1) {
-      tilesActions.doAction(
-        cmd.color({ x: conf.x, y: conf.y, color: variedColor }),
-      );
-    } else {
-      tilesActions.doAction(
-        cmd.colorSquare({
-          x: conf.x,
-          y: conf.y,
-          size: bsize,
-          color: variedColor,
-        }),
-      );
-    }
+    return cmd.colorSquare({ ...p, color: variedColor });
   },
-  true,
-);
+});
 
-export const colorPickerTool = defineTool<"color_picker", ToolConfigBrush>(
-  "color_picker",
-  "Color Picker",
-  "🎨",
-  "color",
-  (_conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    // Color picker doesn't execute on click - it uses the active color from registry
-    // The actual painting is done by paintColorTool
+export const colorPickerTool = defineTool({
+  key: "color_picker",
+  name: "Color Picker",
+  icon: "🎨",
+  category: "color",
+  execute(_input, ctx) {
+    // Does nothing on click: the menu sets the active colour, and
+    // paint_color paints with it.
     console.log(
       `Color Picker active with color: ${
-        _ctx.toolState.tileStates.getActiveColor().join(", ")
+        ctx.tools.tileStates.getActiveColor().join(", ")
       }`,
     );
+    return { ok: true };
   },
-);
+});
 
-export const eyedropperTool = defineTool<"eyedropper", ToolConfigBrush>(
-  "eyedropper",
-  "Eyedropper",
-  "💉",
-  "color",
-  (conf: ToolConfigBrush, _ctx: TGameHandlerContext) => {
-    const color = FactoryMap.getInstance().getTileColor(conf.x, conf.y);
-    if (color) {
-      const [r, g, b] = color;
-      _ctx.toolState.tileStates.setActiveColor(r, g, b);
-      return { pickedColor: [r, g, b] };
-    }
+export const eyedropperTool = defineTool({
+  key: "eyedropper",
+  name: "Eyedropper",
+  icon: "💉",
+  category: "color",
+  execute({ x, y }, ctx) {
+    const color = FactoryMap.getInstance().getTileColor(x, y);
+    if (!color) return { ok: false, reason: "Tile has no colour" };
+    const [r, g, b] = color;
+    ctx.tools.tileStates.setActiveColor(r, g, b);
+    return { ok: true };
   },
-);
+});
 
 export const colorTools = [
   paintColorTool,
