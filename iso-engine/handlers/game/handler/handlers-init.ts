@@ -3,14 +3,10 @@ import { AssetLoaderOpti } from "@iso-game/mapIso/asset/assetLoaderOpti.ts";
 import {
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
-  gobalGameState,
-} from "../states/gameState.ts";
+} from "@iso-game/runtime/state/gameState.ts";
 
 import { CityEntity } from "@iso-game/entity/cityEntity.ts";
 import { CanvasMapDrawers } from "@iso-game/mapIso/canvasMapDrawer.ts";
-import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
-import { mapWebPersistence } from "../../../map/persistence/map/mapWebPersistence.ts";
-import { mapSyncManager } from "../../../map/persistence/db/mapSyncManager.ts";
 import { TBaseMessage } from "../../../etc/handlers/type.ts";
 import {
   gameAction,
@@ -31,14 +27,15 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   console.log("== Load Asset");
   _ctx.gameloop.assetLoader = await AssetLoaderOpti.create();
 
+  const { world, map, persistence, sync, state } = _ctx.services;
   console.log("== Load Word", _ctx);
-  _ctx.world.init();
+  world.init();
 
   console.log("== Init Persistence");
-  await mapWebPersistence.init();
+  await persistence.init();
   // Local and server dbs level before any chunk reads its saved tiles.
-  await mapSyncManager.syncAtStart();
-  FactoryMap.getInstance().setPersistence(mapWebPersistence);
+  await sync.syncAtStart();
+  map.setPersistence(persistence);
 
   // Send asset groups to main thread for asset browser
   // deno-lint-ignore no-explicit-any
@@ -62,15 +59,15 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
 
   // deno-lint-ignore no-constant-condition
   if (true) {
-    gobalGameState.playerState.setCenter(0, 0);
+    state.playerState.setCenter(0, 0);
 
     // ENTITY
     range(0, 20).forEach(() => {
-      const entity = new CityEntity(_ctx.world, {
+      const entity = new CityEntity(world, {
         x: 0 + Math.round(Math.random() * 20) - 20,
         y: 0 + Math.round(Math.random() * 20) - 20,
       });
-      _ctx.world.entities.push(entity);
+      world.entities.push(entity);
     });
     // CityEntity2 (v2) was moved to __archive__/iso-engine/entity/.
     /*
@@ -137,7 +134,7 @@ const initCanvasMap: TGameHandlerAction<EventInitCanvasMap> = gameAction<
     _ctx.gameloop.canvasMap,
   );
 
-  gobalGameState.setIsoConf(isoConf);
+  _ctx.services.state.setIsoConf(isoConf);
 });
 
 // -------------------------------------

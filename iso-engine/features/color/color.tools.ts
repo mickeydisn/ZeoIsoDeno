@@ -1,4 +1,3 @@
-import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
 import { cmd } from "@iso-game/map/action/builder/cmd.ts";
 import { brushTool, defineTool, type AnyTool } from "@iso-game/tools/type.ts";
 
@@ -64,7 +63,7 @@ export const eyedropperTool = defineTool({
   icon: "💉",
   category: "color",
   execute({ x, y }, ctx) {
-    const color = FactoryMap.getInstance().getTileColor(x, y);
+    const color = ctx.services.map.getTileColor(x, y);
     if (!color) return { ok: false, reason: "Tile has no colour" };
     const [r, g, b] = color;
     ctx.tools.state("color").setActiveColor(r, g, b);

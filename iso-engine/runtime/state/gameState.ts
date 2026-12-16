@@ -1,8 +1,11 @@
-import { DrawContext, IsoConfig } from "@iso-game/mapIso/render/type.ts";
+// The game's runtime state: player, mouse, view config. One is made by
+// `createServices()` (runtime/services.ts); code gets it from
+// `ctx.services.state` or, in render code, from `DrawContext.gameState`.
+import type { IsoConfig } from "@iso-game/mapIso/render/type.ts";
 import {
   PlayerState,
   PlayerUIState,
-} from "@iso-game/handlers/game/states/payerState.ts";
+} from "@iso-game/runtime/state/playerState.ts";
 
 export const CANVAS_WIDTH = 1600;
 export const CANVAS_HEIGHT = 800;
@@ -10,12 +13,6 @@ export const CANVAS_HEIGHT = 800;
 export const PLAYER_SPEED = 0.25; // Base speed in tiles per tick, modulated by tileScaleMod
 
 export class GameState {
-  private static instance: GameState;
-  public static getInstance(): GameState {
-    return GameState.instance ??= new GameState();
-  }
-  constructor() {}
-
   playerState: PlayerState = new PlayerState();
   playerUIState: PlayerUIState = new PlayerUIState();
 
@@ -36,5 +33,3 @@ export class GameState {
     p0: { x: 0, y: 0 },
   };
 }
-
-export const gobalGameState = GameState.getInstance();

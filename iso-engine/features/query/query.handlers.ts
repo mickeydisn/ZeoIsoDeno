@@ -1,5 +1,3 @@
-import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
-import { gobalGameState } from "@iso-game/handlers/game/states/gameState.ts";
 
 import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
 import {
@@ -17,9 +15,10 @@ export interface EventQueryInfoCell extends TBaseMessage<"query_infoCell"> {
 const query_infoCell: TGameHandlerAction<EventQueryInfoCell> = gameAction<
   EventQueryInfoCell
 >("query_infoCell", (data: EventQueryInfoCell, _ctx: TGameHandlerContext) => {
-  const x = data.x !== undefined ? data.x : gobalGameState.playerState.x;
-  const y = data.y !== undefined ? data.y : gobalGameState.playerState.y;
-  const tile = FactoryMap.getInstance().getTile(x, y);
+  const { state, map } = _ctx.services;
+  const x = data.x !== undefined ? data.x : state.playerState.x;
+  const y = data.y !== undefined ? data.y : state.playerState.y;
+  const tile = map.getTile(x, y);
   return tile.toJsonInfo();
 });
 

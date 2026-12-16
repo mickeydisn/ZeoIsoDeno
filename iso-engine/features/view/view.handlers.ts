@@ -4,7 +4,6 @@ import {
   TGameHandlerAction,
   TGameHandlerContext,
 } from "@iso-game/handlers/game/contexts.ts";
-import { gobalGameState } from "@iso-game/handlers/game/states/gameState.ts";
 
 // -------------------------------------
 export interface EventSetViewLayer extends TBaseMessage<"setIsoConfigLayer"> {
@@ -23,17 +22,18 @@ export const setIsoConfigLayer: TGameHandlerAction<EventSetViewLayer> =
       console.log("setIsoConfigLayer received:", data);
 
       // Update game state
+      const state = _ctx.services.state;
       if (data.showIsFrise !== undefined) {
-        gobalGameState.isoConf.showIsFrise = data.showIsFrise;
+        state.isoConf.showIsFrise = data.showIsFrise;
       }
       if (data.showIsBlock !== undefined) {
-        gobalGameState.isoConf.showIsBlock = data.showIsBlock;
+        state.isoConf.showIsBlock = data.showIsBlock;
       }
       if (data.showTileBox !== undefined) {
-        gobalGameState.isoConf.showTileBox = data.showTileBox;
+        state.isoConf.showTileBox = data.showTileBox;
       }
       if (data.showIsBuilding !== undefined) {
-        gobalGameState.isoConf.showIsBuilding = data.showIsBuilding;
+        state.isoConf.showIsBuilding = data.showIsBuilding;
       }
 
       // Update draw context conf (used immediately by render pipeline)

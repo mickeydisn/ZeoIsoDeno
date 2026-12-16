@@ -135,15 +135,17 @@ The current system lives in `action/`:
    describe the UI form (the craft dialog).
 4. `withShape(base, key)` / `withLine` turn a single-tile action into a
    brush, shape or line action (`square`, `square2`, `diamond`, `circle`).
-5. Call it through `TilesActions.getInstance().doAction(cmd.x({...}))` or
-   `doActions([...])`. `TileCommandBuilder` collects lists
+5. Call it through `ctx.services.actions.doAction(cmd.x({...}))` or
+   `doActions([...])` (game code; map-model code still uses
+   `TilesActions.getInstance()`). `TileCommandBuilder` collects lists
    for scripts such as `drawStrucutre/`.
 
 After each `doAction`, `handleAutoSave()` marks the chunks of
 `listTilesUpdated` dirty in `mapSyncManager` and clears the list.
 
 Callers outside `action/` that change a tile directly must call
-`mapSyncManager.markChunkDirty(chunk)` themselves. Example: the ItemsBox
+`markChunkDirty(chunk)` on the save queue themselves (game code:
+`ctx.services.sync`). Example: the ItemsBox
 feature does it in one place,
 `iso-engine/features/itemsBox/itemsBox.tiles.ts`.
 
@@ -230,6 +232,12 @@ These are all lazy singletons (`getInstance()`), one per worker:
 `mapWebPersistence`).
 
 `mapDB` and `serverDataBase` are module instances.
+
+Game code (`iso-engine/gameWorker.ts`, `handlers/`, `features/`, `tools/`,
+`mapIso/`) does not call these: it reads `ctx.services` (map, actions,
+buildActions, sync, persistence, db, world, state), built once by
+`createServices()` in `iso-engine/runtime/services.ts` from the same
+instances. Render code reads the game state from `DrawContext.gameState`.
 
 The seed comes from `World.getInstance().seed`, which is hard-coded to
 `"mickey"` in `iso-engine/word.ts`. The generators read it once, when they are

@@ -1,5 +1,3 @@
-import { gobalGameState } from "@iso-game/handlers/game/states/gameState.ts";
-
 import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
 import type { Potion } from "@iso-game/features/potion/potion.types.ts";
 import {
@@ -41,7 +39,7 @@ export const savePotion: TGameHandlerAction<EventSavePotion> = gameAction<
   );
   const state = _ctx.tools.state("potion");
   try {
-    await storePotion(gobalGameState.playerState.username, data.potion);
+    await storePotion(_ctx.services, data.potion);
     // Sync to local player state in worker
     const idx = state.inventory.findIndex(
       (p) => p.id === data.potion.id,
@@ -76,7 +74,7 @@ export const deletePotion: TGameHandlerAction<EventDeletePotion> = gameAction<
     console.log("[deletePotion] Deleting potion:", data.potionId);
     const state = _ctx.tools.state("potion");
     try {
-      await removeStoredPotion(data.potionId);
+      await removeStoredPotion(_ctx.services, data.potionId);
       const idx = state.inventory.findIndex(
         (p) => p.id === data.potionId,
       );

@@ -3,32 +3,39 @@
 // `listTilesUpdated`: each function marks the chunk dirty itself, or the
 // change is not saved (Review §3.2 rule 3).
 import type { ItemsBox } from "@iso-game/protocol/types.ts";
-import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
 import type { Chunk } from "@iso-game/map/object/chunk.ts";
-import { mapSyncManager } from "@iso-game/map/persistence/db/mapSyncManager.ts";
+import type { GameServices } from "@iso-game/runtime/services.ts";
+
+/** What these helpers need: `ctx.services` fits. */
+type TileServices = Pick<GameServices, "map" | "sync">;
 
 /** The ItemsBox on a tile, if any. */
-export function itemsBoxAt(x: number, y: number): ItemsBox | undefined {
-  return FactoryMap.getInstance().getTile(x, y).itemsBox;
+export function itemsBoxAt(
+  s: TileServices,
+  x: number,
+  y: number,
+): ItemsBox | undefined {
+  return s.map.getTile(x, y).itemsBox;
 }
 
 /** Put `box` on a tile (`undefined` takes it away) and save the chunk. */
 export function setItemsBoxAt(
+  s: TileServices,
   x: number,
   y: number,
   box: ItemsBox | undefined,
 ): void {
-  const tile = FactoryMap.getInstance().getTile(x, y);
+  const tile = s.map.getTile(x, y);
   tile.itemsBox = box;
   const chunk = tile.getChuck;
   if (chunk) {
-    mapSyncManager.markChunkDirty(chunk);
+    s.sync.markChunkDirty(chunk);
   }
 }
 
 /** Replace every loaded copy of `box` (same id) and save their chunks. */
-export function replaceItemsBox(box: ItemsBox): void {
-  const fm = FactoryMap.getInstance();
+export function replaceItemsBox(s: TileServices, box: ItemsBox): void {
+  const fm = s.map;
   const dirtyChunks = new Set<Chunk>();
 
   for (const [_cx, row] of fm.chunkIndex) {
@@ -46,6 +53,6 @@ export function replaceItemsBox(box: ItemsBox): void {
   }
 
   dirtyChunks.forEach((chunk) => {
-    mapSyncManager.markChunkDirty(chunk);
+    s.sync.markChunkDirty(chunk);
   });
 }

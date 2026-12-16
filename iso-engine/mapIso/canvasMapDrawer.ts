@@ -26,12 +26,13 @@ import {
   drawHoverOverlay,
   drawHoverOverlayCurrent,
 } from "@iso-game/mapIso/render/drawHoverOverlay.ts";
-import { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
+import type { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
 import {
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
-  gobalGameState,
-} from "@iso-game/handlers/game/states/gameState.ts";
+} from "@iso-game/runtime/state/gameState.ts";
+import { SpriteAnimator } from "@iso-game/mapIso/render/anim/spriteAnimator.ts";
+import { PLAYER_ANIM_CONF } from "@iso-game/mapIso/render/anim/animConf.ts";
 
 // --- Main Drawer Class ---
 export class CanvasMapDrawers {
@@ -54,7 +55,7 @@ export class CanvasMapDrawers {
     canvas?: Canvas,
   ) {
     this._ctx = _ctx;
-    this.world = _ctx.world;
+    this.world = _ctx.services.world;
 
     // Use mapGridSize instead of mapGridSize
     const drawConf: IsoConfig = {
@@ -103,7 +104,8 @@ export class CanvasMapDrawers {
       canvasCtx: canvasCtx,
 
       conf: drawConf,
-      gameState: gobalGameState,
+      gameState: _ctx.services.state,
+      playerAnim: new SpriteAnimator(PLAYER_ANIM_CONF),
       tilesMatrix: tilesMatrix,
 
       frameCount: 0,

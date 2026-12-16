@@ -1,7 +1,5 @@
-import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
 import { brushTool, defineTool, type AnyTool } from "@iso-game/tools/type.ts";
 import { cmd } from "@iso-game/map/action/builder/cmd.ts";
-import { TilesActions } from "@iso-game/map/action/tilesActions.ts";
 
 export const raiseTerrainTool = brushTool({
   key: "raise_terrain",
@@ -55,14 +53,14 @@ export const plateauTool = defineTool({
   category: "terrain",
   brush: true,
   state: () => ({ target: null as number | null }),
-  execute({ x, y, brush }, _ctx, state) {
-    const fm = FactoryMap.getInstance();
+  execute({ x, y, brush }, ctx, state) {
+    const fm = ctx.services.map;
     if (state.target === null) {
       state.target = fm.getTile(x, y).lvl;
       console.log(`Plateau: Target level set to ${state.target}`);
       return { ok: true };
     }
-    const tilesActions = TilesActions.getInstance();
+    const tilesActions = ctx.services.actions;
     // Flatten to the centre level, then move the square to the target.
     tilesActions.doAction(cmd.lvlFlatSquare({ x, y, size: brush }));
     tilesActions.doAction(cmd.lvlUpSquare({

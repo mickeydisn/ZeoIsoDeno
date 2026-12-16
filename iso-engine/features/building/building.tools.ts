@@ -1,5 +1,4 @@
 import { defineTool, type AnyTool } from "@iso-game/tools/type.ts";
-import { WcBuildActions } from "@iso-game/map/generator/wcBuilding2/wcBuildAction.ts";
 
 /**
  * Place Building Tool
@@ -19,7 +18,7 @@ export const placeBuildingTool = defineTool({
       `Place Building: config=${configId}, growLoop=${params.growLoop}, pos=(${x}, ${y})`,
     );
 
-    WcBuildActions.getInstance().doAction({
+    ctx.services.buildActions.doAction({
       func: "createBuilding",
       x,
       y,

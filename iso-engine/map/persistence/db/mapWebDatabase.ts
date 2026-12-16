@@ -24,7 +24,7 @@ export interface MapDelta {
   timestamp: number;
 }
 
-class MapWebDatabase {
+export class MapWebDatabase {
   private db: IDBDatabase | null = null;
   private initPromise: Promise<void> | null = null;
 

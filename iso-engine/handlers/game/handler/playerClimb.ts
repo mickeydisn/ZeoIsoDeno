@@ -16,10 +16,10 @@
  *     until it lands.
  */
 import {
-  GameState,
+  type GameState,
   PLAYER_SPEED,
-} from "@iso-game/handlers/game/states/gameState.ts";
-import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
+} from "@iso-game/runtime/state/gameState.ts";
+import type { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
 import { PLAYER_CLIMB_CONF } from "@iso-game/mapIso/render/anim/animConf.ts";
 
 /** Gap kept between the player and the tile edge while blocked. */
@@ -45,8 +45,14 @@ const tileAxis = (v: number, mod: number): number => {
 const spriteTileAxis = (v: number, mod: number): number =>
   tileAxis(v, mod) - mod;
 
-const tileLvl = (x: number, y: number): number =>
-  FactoryMap.getInstance().getTileNoGen(x, y)?.lvl ?? 0;
+/** Raw lvl of a world tile (0 when unknown). */
+export type TileLvlAt = (x: number, y: number) => number;
+
+/** `TileLvlAt` read from the map, without generating missing chunks. */
+export const tileLvlOn = (
+  map: Pick<FactoryMap, "getTileNoGen">,
+): TileLvlAt =>
+(x, y) => map.getTileNoGen(x, y)?.lvl ?? 0;
 
 /**
  * Furthest position on `from`'s tile toward `to`, along one axis
@@ -72,6 +78,7 @@ export const blockClimb = (
   stt: GameState,
   toXf: number,
   toYf: number,
+  tileLvl: TileLvlAt,
 ): boolean => {
   const p = stt.playerState;
   const mod = stt.isoConf.mapGridMod;

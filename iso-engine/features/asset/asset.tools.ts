@@ -1,6 +1,5 @@
 import { brushTool, defineTool, type AnyTool } from "@iso-game/tools/type.ts";
 import { cmd } from "@iso-game/map/action/builder/cmd.ts";
-import { TilesActions } from "@iso-game/map/action/tilesActions.ts";
 
 export const assetPickerTool = defineTool({
   key: "asset_picker",
@@ -28,7 +27,7 @@ export const placeAssetTool = defineTool({
       return { ok: false, reason: "No asset selected" };
     }
     console.log(`Placing asset ${assetId} at (${x}, ${y})`);
-    TilesActions.getInstance().doAction(
+    ctx.services.actions.doAction(
       cmd.itemForceKey({ x, y, assetKey: assetId }),
     );
     return { ok: true };

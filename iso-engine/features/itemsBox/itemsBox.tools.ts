@@ -12,7 +12,7 @@ export const placeItemsBoxTool = defineTool({
       console.log("No ItemsBox selected!");
       return { ok: false, reason: "No ItemsBox selected" };
     }
-    setItemsBoxAt(x, y, box);
+    setItemsBoxAt(ctx.services, x, y, box);
     console.log(`Placed ItemsBox "${box.title}" at (${x}, ${y})`);
     return { ok: true };
   },

@@ -10,7 +10,6 @@ import { brushTool, defineTool } from "../tools/type.ts";
 import type { AnyTool } from "../tools/type.ts";
 import { defineFeature, mergeFeatures } from "../tools/feature.ts";
 import { gameAction } from "../handlers/game/contexts.ts";
-import { TilesActions } from "../map/action/tilesActions.ts";
 import { FEATURES } from "../features/index.ts";
 import { clickTile } from "../handlers/game/handler/tileInput.ts";
 import type { TGameHandlerContext } from "../handlers/game/contexts.ts";
@@ -185,28 +184,25 @@ Deno.test("a tool without brush puts the brush back to 1", () => {
 });
 
 Deno.test("brushTool runs the shape action with size = brush (min 1)", async () => {
-  const actions = TilesActions.getInstance();
+  // A fake `services.actions`: no map, no singleton to patch (Phase 8).
   const sent: unknown[] = [];
-  const original = actions.doAction;
-  actions.doAction = (conf) => void sent.push(conf);
-  try {
-    const raise = brushTool({
-      key: "raise",
-      name: "Raise",
-      icon: "",
-      category: "terrain",
-      action: (p) => ({ func: "lvlUpSquare", ...p, lvl: 1 }),
-    });
-    const tools = serviceOf(raise);
-    tools.setActive("raise");
-    await tools.click({ x: 2, y: 3 }, ctx);
-    tools.brushStates.setBrushSize(3);
-    await tools.click({ x: 2, y: 3 }, ctx);
-    assertEquals(sent, [
-      { func: "lvlUpSquare", x: 2, y: 3, size: 1, lvl: 1 },
-      { func: "lvlUpSquare", x: 2, y: 3, size: 3, lvl: 1 },
-    ]);
-  } finally {
-    actions.doAction = original;
-  }
+  const fakeCtx = {
+    services: { actions: { doAction: (conf: unknown) => void sent.push(conf) } },
+  } as unknown as TGameHandlerContext;
+  const raise = brushTool({
+    key: "raise",
+    name: "Raise",
+    icon: "",
+    category: "terrain",
+    action: (p) => ({ func: "lvlUpSquare", ...p, lvl: 1 }),
+  });
+  const tools = serviceOf(raise);
+  tools.setActive("raise");
+  await tools.click({ x: 2, y: 3 }, fakeCtx);
+  tools.brushStates.setBrushSize(3);
+  await tools.click({ x: 2, y: 3 }, fakeCtx);
+  assertEquals(sent, [
+    { func: "lvlUpSquare", x: 2, y: 3, size: 1, lvl: 1 },
+    { func: "lvlUpSquare", x: 2, y: 3, size: 3, lvl: 1 },
+  ]);
 });

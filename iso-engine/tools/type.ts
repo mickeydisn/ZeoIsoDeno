@@ -1,6 +1,5 @@
 import type { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
 import type { BaseTileActionConfig } from "@iso-game/map/action/utils/types.ts";
-import { TilesActions } from "@iso-game/map/action/tilesActions.ts";
 
 // ---------------------------------------
 // Tool contract
@@ -80,7 +79,7 @@ export function brushTool<K extends string>(def: BrushToolDef<K>): Tool<K> {
     brush: true,
     execute({ x, y, brush }, ctx) {
       const size = Math.max(1, brush);
-      TilesActions.getInstance().doAction(def.action({ x, y, size }, ctx));
+      ctx.services.actions.doAction(def.action({ x, y, size }, ctx));
       return { ok: true };
     },
   });

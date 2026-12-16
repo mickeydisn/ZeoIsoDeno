@@ -1,7 +1,6 @@
 // Core tool messages: which tool is active, the brush size, and a click
 // given by the page. Feature settings (colour, asset, building…) are handled
 // in features/<id>/<id>.handlers.ts.
-import { gobalGameState } from "@iso-game/handlers/game/states/gameState.ts";
 import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
 import {
   gameAction,
@@ -50,7 +49,7 @@ export interface EventToolClick extends TBaseMessage<"toolClick"> {
 export const toolClick: TGameHandlerAction<EventToolClick> = gameAction<
   EventToolClick
 >("toolClick", async (data: EventToolClick, _ctx: TGameHandlerContext) => {
-  const player = gobalGameState.playerState;
+  const player = _ctx.services.state.playerState;
   const x = data.gridX !== undefined
     ? data.gridX + player.x - 1
     : data.x ?? player.x;

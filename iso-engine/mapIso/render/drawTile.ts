@@ -11,7 +11,6 @@ import {
   _drawTileItem,
 } from "./utils/drawTileUtils.ts";
 import { drawSurfaceFlat } from "@iso-game/mapIso/render/utils/drawShapePaths.ts";
-import { gobalGameState } from "../../handlers/game/states/gameState.ts";
 import { SpriteQueue } from "./spriteQueue.ts";
 
 /**
@@ -74,10 +73,9 @@ export const drawTile = (
     _drawTileBack(_ctx, p, currentlvl, color, diffLvlSE, diffLvlSW);
   };
 
-  let offx = (gobalGameState.playerState.xf - gobalGameState.playerState.x) /
-    _ctx.conf.mapGridMod;
-  let offy = (gobalGameState.playerState.yf - gobalGameState.playerState.y) /
-    _ctx.conf.mapGridMod;
+  const player = _ctx.gameState.playerState;
+  let offx = (player.xf - player.x) / _ctx.conf.mapGridMod;
+  let offy = (player.yf - player.y) / _ctx.conf.mapGridMod;
   // offx = offx > 0 ? offx : 1 + offx;
   // offy = offy >= 0 ? offy : 1 + offy ;
   offx = 0.5 + offx / 2;

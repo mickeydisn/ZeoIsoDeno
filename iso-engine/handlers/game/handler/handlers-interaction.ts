@@ -1,17 +1,17 @@
 import type { TypeKeysActionUpdate } from "@iso-game/protocol/input.ts";
 
 import { City } from "@iso-game/map/generator/city/city.ts";
-import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
 import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
 import {
   gameAction,
   TGameHandlerAction,
   TGameHandlerContext,
 } from "@iso-game/handlers/game/contexts.ts";
-import { gobalGameState } from "@iso-game/handlers/game/states/gameState.ts";
 import { tickUpdateKeyboard } from "@iso-game/handlers/game/handler/tickUpdateKeyboard.ts";
+import { tileLvlOn } from "@iso-game/handlers/game/handler/playerClimb.ts";
 import {
   clickTile,
+  mouseTileOnScreen,
   screenToWorldTile,
 } from "@iso-game/handlers/game/handler/tileInput.ts";
 
@@ -28,7 +28,7 @@ const gridClick: TGameHandlerAction<EventGridClick> = gameAction<
   const y = data.y as number;
   console.log("####################### gridClick CITY ");
   console.log(data);
-  const _city = new City(_ctx.world, x, y);
+  const _city = new City(_ctx.services.world, x, y);
 });
 
 // -------------------------------------
@@ -38,7 +38,11 @@ export interface EventUpdateKeyboard extends TBaseMessage<"updateKeyboard"> {
 const updateKeyboard: TGameHandlerAction<EventUpdateKeyboard> = gameAction<
   EventUpdateKeyboard
 >("updateKeyboard", (data: EventUpdateKeyboard, _ctx: TGameHandlerContext) => {
-  tickUpdateKeyboard(gobalGameState, data.keys);
+  tickUpdateKeyboard(
+    _ctx.services.state,
+    data.keys,
+    tileLvlOn(_ctx.services.map),
+  );
 });
 
 // -------------------------------------
@@ -50,16 +54,16 @@ export interface EventMouseScreen extends TBaseMessage<"mouseMove"> {
 const mouseMove: TGameHandlerAction<EventMouseScreen> = gameAction<
   EventMouseScreen
 >("mouseMove", (data: EventMouseScreen, _ctx: TGameHandlerContext) => {
-  gobalGameState.playerUIState.setMouseScreen(
-    _ctx.gameloop.canvasMapDrawer._drawCtx,
-    data.x as number,
-    data.y as number,
+  const { state, map } = _ctx.services;
+  const drawCtx = _ctx.gameloop.canvasMapDrawer._drawCtx;
+  state.playerUIState.setMouseScreen(() =>
+    mouseTileOnScreen(drawCtx, data.x as number, data.y as number)
   );
 
   // Send the hovered tile info back to the screen
-  const at = screenToWorldTile(_ctx.gameloop.canvasMapDrawer?._drawCtx);
+  const at = screenToWorldTile(drawCtx, state);
   if (!at) return;
-  const tile = FactoryMap.getInstance().getTileNoGen(at.x, at.y);
+  const tile = map.getTileNoGen(at.x, at.y);
   _ctx.emit("tileInfo", { tile: tile.toJsonInfo() });
 });
 
@@ -76,12 +80,11 @@ const mouseClick: TGameHandlerAction<EventMouseClick> = gameAction<
   _ctx: TGameHandlerContext,
 ) => {
   const drawCtx = _ctx.gameloop.canvasMapDrawer._drawCtx;
-  gobalGameState.playerUIState.setMouseScreen(
-    drawCtx,
-    data.x as number,
-    data.y as number,
+  const state = _ctx.services.state;
+  state.playerUIState.setMouseScreen(() =>
+    mouseTileOnScreen(drawCtx, data.x as number, data.y as number)
   );
-  const tile = screenToWorldTile(drawCtx);
+  const tile = screenToWorldTile(drawCtx, state);
   if (!tile) return;
   console.log("Mouse Click Worker x:", tile.x, "y:", tile.y);
   await clickTile(tile, _ctx);

@@ -3,7 +3,8 @@ import { AssetLoaderOpti } from "@iso-game/mapIso/asset/assetLoaderOpti.ts";
 import { IsometricProjector } from "@engine/iso/projector.ts";
 import { TilesMatrixAvg } from "@iso-game/map/object/tilesMatrix.ts";
 import { MessageHandler } from "@iso-game/etc/handlers/messageHandler.ts";
-import { GameState } from "../../handlers/game/states/gameState.ts";
+import type { GameState } from "@iso-game/runtime/state/gameState.ts";
+import type { SpriteAnimator } from "@iso-game/mapIso/render/anim/spriteAnimator.ts";
 import type { ToolService } from "@iso-game/tools/toolService.ts";
 
 // Canvas Context ( Shared beetween worker and screen render)
@@ -25,6 +26,8 @@ export type DrawContext = {
 
   conf: IsoConfig;
   gameState: GameState;
+  /** The player's sprite animation (walk / climb / idle emo), updated by drawPlayer. */
+  playerAnim: SpriteAnimator;
   tilesMatrix: TilesMatrixAvg;
 
   frameCount: number;

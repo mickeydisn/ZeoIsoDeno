@@ -1,5 +1,3 @@
-import { gobalGameState } from "../states/gameState.ts";
-
 import { TBaseMessage } from "../../../etc/handlers/type.ts";
 import {
   gameAction,
@@ -38,7 +36,7 @@ export interface EventSetCenter extends TBaseMessage<"setCenter"> {
 const setCenter: TGameHandlerAction<EventSetCenter> = gameAction<
   EventSetCenter
 >("setCenter", (data: EventSetCenter, _ctx: TGameHandlerContext) => {
-  gobalGameState.playerState.setCenter(data.x, data.y);
+  _ctx.services.state.playerState.setCenter(data.x, data.y);
 });
 
 // -------------------------------------

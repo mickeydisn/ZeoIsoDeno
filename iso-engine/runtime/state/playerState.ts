@@ -1,7 +1,5 @@
-import { DrawContext } from "@iso-game/mapIso/render/type.ts";
-import { SpriteAnimator } from "@iso-game/mapIso/render/anim/spriteAnimator.ts";
-import { PLAYER_ANIM_CONF } from "@iso-game/mapIso/render/anim/animConf.ts";
-
+// Player and mouse state. Nothing here imports render code: the player's
+// sprite animator lives in the draw context (`DrawContext.playerAnim`).
 import { DEFAULT_USERNAME } from "@iso-game/protocol/types.ts";
 
 /** A climb: the player is blocked at a tile edge and rises to the next tile. */
@@ -28,8 +26,6 @@ export class PlayerState {
   xf: number = 0;
   yf: number = 0;
   direction: string = "NE";
-  /** Sprite animation (walk / climb / idle emo), updated by drawPlayer. */
-  anim: SpriteAnimator = new SpriteAnimator(PLAYER_ANIM_CONF);
   /** Climb in progress (handlers/game/handler/playerClimb.ts), else null. */
   climb: PlayerClimb | null = null;
 
@@ -80,22 +76,20 @@ export class PlayerUIState {
 
   private _lastMouseUpdate: number = 0;
 
+  /**
+   * Store the grid cell under the mouse. `toTile` projects the screen point
+   * (render code: `mouseTileOnScreen` in handlers/game/handler/tileInput.ts);
+   * it is only called when the update is not throttled.
+   */
   public setMouseScreen(
-    _drawCtx: DrawContext,
-    screenX: number,
-    screenY: number,
+    toTile: () => { x: number; y: number } | null | undefined,
   ): void {
     // Throttle to max 60fps (16ms) to avoid object creation storm
     const now = Date.now();
     if (now - this._lastMouseUpdate < 16) return;
     this._lastMouseUpdate = now;
 
-    const tile = _drawCtx.isoProject.screenToTileWithHeight(
-      screenX,
-      screenY,
-      _drawCtx.tilesMatrix,
-    );
-    // Use internal IsometricProjector for coordinate conversion
+    const tile = toTile();
     if (tile) {
       this.mouseWorldX = tile.x;
       this.mouseWorldY = tile.y;

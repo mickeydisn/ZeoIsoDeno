@@ -37,7 +37,7 @@ export const drawPlayer = (
     LVL_DISPLAY_SCALE;
 
   const assetList = _ctx.assetLoader?.assetList;
-  let key = player.anim.update({
+  let key = _ctx.playerAnim.update({
     now: performance.now(),
     x: player.xf,
     y: player.yf,

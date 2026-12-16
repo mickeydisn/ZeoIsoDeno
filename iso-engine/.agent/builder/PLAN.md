@@ -637,23 +637,92 @@ singletons or module globals; the import cycles go away (§4.3, §6.5).
 **Overlaps:** touches many files but only their imports and first lines;
 rebase is easy. Can be spread over several merges: each module is one step.
 
-- [ ] Write `GameServices` and `createServices()` (map, actions, sync, db,
-      assets, world, tools, state). At first it calls the existing
-      `getInstance()`s.
-- [ ] Add `services` to the game context; type the context without naming
-      `GameWorker` (breaks the `contexts.ts` ↔ `gameWorker.ts` cycle).
-- [ ] Replace, module by module: `FactoryMap.getInstance()`,
-      `TilesActions.getInstance()`, `mapSyncManager`, `mapDB`,
-      `gobalGameState`, the tool registry if still there. One commit each.
-- [ ] Move `handlers/game/states/` → `runtime/state/` (or where Phase 11
-      puts it); remove the player's import of `mapIso/render/` (pass the
-      animator in, or keep the animation state in render).
-- [ ] Check there is no cycle left: `deno info iso-engine/gameWorker.ts`
-      shows no `contexts.ts` ↔ `gameWorker.ts` ↔ `handlers.ts` loop.
-- [ ] Smoke test steps 1–4.
+**Scope (updated after Phase 7):** `getInstance()` is called ~70 times, but
+most calls are inside the map model and the old generators (`map/factory/`,
+`map/object/tile.ts`, `map/object/tilesMatrix.ts`, `map/generator/`,
+`entity/`). Phases 9 and 10 rewrite or delete that code, so threading a
+context through it now would be thrown away. This phase does the **game
+layer**: `gameWorker.ts`, `handlers/`, `features/`, `tools/`, `mapIso/`.
+The map model keeps its singletons; `createServices()` hands out the same
+instances, so both sides share one map.
 
-**Done when:** `grep -r "\.getInstance()" iso-engine/` finds calls only in
-`createServices()`, and no module global holds game state.
+- [x] Write `GameServices` and `createServices()` in `runtime/services.ts`
+      (map, actions, buildActions, sync, persistence, db, world, state). It
+      calls the existing `getInstance()`s / module instances once. Tools
+      stay at `ctx.tools` (Phase 6/7), not in services.
+      Note: `MapWebDatabase` is now exported (as a type for `services.db`).
+      `GameWorker` builds the services as a field: `createServices()`.
+- [x] Add `services` to the game context; type the context without naming
+      `GameWorker`: a `GameLoop` interface lists what handlers use from the
+      worker (breaks the `contexts.ts` ↔ `gameWorker.ts` cycle).
+      `GameLoop` (in `contexts.ts`): `assetLoader`, `canvasMap`,
+      `canvasMapDrawer`, `startLoop()`, `stopLoop()`; `GameWorker implements
+      GameLoop`. **Different:** `ctx.world` is removed; it is
+      `ctx.services.world` (one way to reach it).
+- [x] One `World`: the worker made `new World()` while the map code
+      (`TilesActions`, generators) used `World.getInstance()`, so there
+      were two. `createServices()` uses `World.getInstance()`.
+      Behaviour change, but none visible: both had seed `"mickey"`; the NPCs
+      were in the worker's copy, now in the shared one.
+- [x] Replace in the game layer, module by module: `FactoryMap.getInstance()`,
+      `TilesActions.getInstance()`, `WcBuildActions.getInstance()`,
+      `mapSyncManager`, `mapWebPersistence`, `mapDB`, `gobalGameState`.
+      Done: `gameWorker.ts`; handlers init, render, interaction, tools,
+      `tileInput.ts`; features asset, terrain, color, building, potion,
+      itemsBox, view, query; `brushTool` (`tools/type.ts`); render
+      `canvasMapDrawer.ts`, `drawTile.ts`. Helpers take the services they
+      need as first argument: `itemsBoxAt(s, x, y)` /
+      `setItemsBoxAt` / `replaceItemsBox` (`Pick<GameServices, "map" |
+      "sync">`), `storePotion(s, potion)` / `removeStoredPotion` (reads the
+      username from `s.state`). The climb code gets the tile height as a
+      function: `blockClimb(…, tileLvl)`, `tickUpdateKeyboard(state, keys,
+      tileLvl)`, built by `tileLvlOn(services.map)`.
+      **Different:** not one commit per module (git is not touched in this
+      work); the steps are small enough to review as one diff.
+      Left: `protocol/client.ts` (page side, not the worker) still imports
+      `mapDB` lazily to read potions; the page has no services.
+- [x] `GameState` has no `getInstance()` and no `gobalGameState`: one is
+      made in `createServices()`. Render code reads it from `DrawContext`.
+      `screenToWorldTile(drawCtx, state)`: `state` is now required.
+- [x] Move `handlers/game/states/` → `runtime/state/` (`payerState.ts` →
+      `playerState.ts`); remove the player's import of `mapIso/render/`
+      (the animator lives in the draw context; the mouse helper gets the
+      tile, not the `DrawContext`).
+      `DrawContext.playerAnim` (made in `CanvasMapDrawers`);
+      `playerUIState.setMouseScreen(toTile)` takes a function, still called
+      only when not throttled; `mouseTileOnScreen(drawCtx, x, y)` in
+      `tileInput.ts` does the projection. `runtime/state/` imports only a
+      type from render (`IsoConfig`).
+- [x] Check there is no cycle left: `deno info iso-engine/gameWorker.ts`
+      shows no `contexts.ts` ↔ `gameWorker.ts` ↔ `handlers.ts` loop.
+      Result (`deno info --json`, cycles found with Tarjan): no runtime
+      cycle contains `gameWorker.ts`, `contexts.ts` or `handlers.ts`.
+      Runtime cycles left: the map model (`factoryMap` ↔ generators ↔
+      `entity/cityEntity`, 16 files: Phases 9–10), `wcAbstractBuildConf` ↔
+      `wcUtils` (Phase 10), and `etc/handlers/` (`type` ↔ `messageHandler`
+      ↔ `handlerCmd`, Phase 11). Type-only: `contexts.ts` ↔ `features/`
+      (the context types `tools` from `FEATURES`, the features type their
+      handlers with the context); erased at runtime, by design (Phase 7).
+- [ ] Smoke test steps 1–4.
+      (Not done: needs a browser. Run it by hand.)
+
+**Status (Phase 8):** done in the working tree, not committed (git not
+touched). The "done when" grep finds nothing in the game layer;
+`getInstance()` in `runtime/` is only in `createServices()`.
+Checks: `deno check` of the 3 entry points: 0 errors. Full `deno check`
+(502 files): the same 14 errors as after Phase 7. Checks block: 46 passed.
+All tests (`libs/ apps/ iso-engine/`): 205 passed, 1 failed (the known
+`perso-move` one in `apps/asset-manager/tests/model_test.ts:177`). Lint of
+the changed files: only old findings (the same 10 as on `HEAD`; the
+unused `DrawContext` import in `gameState.ts` is gone). The brush test in
+`tests/tools_test.ts` now passes a fake `services.actions` instead of
+patching the `TilesActions` singleton. Bundles: page 244,312 bytes (+40),
+worker 355,503 (+0.7 KB). Message names: the same 34, typed.
+
+**Done when:** `grep -rn "getInstance()\|gobalGameState\|mapSyncManager\.\|mapDB\.\|mapWebPersistence\."`
+over `gameWorker.ts handlers/ features/ tools/ mapIso/` finds nothing, and
+`getInstance()` appears in `runtime/` only in `createServices()`. The map
+model (`map/`, `entity/`) is left to Phases 9–10.
 
 ---
 
@@ -684,10 +753,11 @@ rebase is easy. Can be spread over several merges: each module is one step.
 old entity versions (§4.6, §4.7, §6.7).
 **Overlaps:** none in code; it needs play-testing time.
 
-- [ ] Move `tools/building/buildingConfigRegistry.ts` next to the building
+- [x] Move `tools/building/buildingConfigRegistry.ts` next to the building
       generator (`map/generator/wcBuilding2/registry.ts`, or
       `generators/building/` after Phase 11). The tool imports the registry,
       never the reverse.
+      Done in Phase 7: `map/generator/wcBuilding2/buildingConfigRegistry.ts`.
 - [ ] Add a header to `action_deprecated/`: "do not import from new code".
 - [ ] City: replace `action_deprecated` calls with `cmd.*` + `TilesActions`,
       or call `libs/engine/generator/city/sim` (already a port). Run
@@ -700,6 +770,11 @@ old entity versions (§4.6, §4.7, §6.7).
 - [ ] Entities: wire v3 (goals + scripts) in place of `cityEntity.ts` (v1);
       archive v1.
 - [ ] Play a city and a few buildings; reload; NPCs move.
+- [ ] Left over from Phase 8: the map model (`map/factory/`,
+      `map/object/tile.ts`, `tilesMatrix.ts`, `map/generator/`, `entity/`)
+      gets `FactoryMap` / `TilesActions` / `World` from its caller, not
+      from `getInstance()`; then `createServices()` builds them with `new`
+      and the `getInstance()`s go away.
 
 **Done when:** no file imports `action_deprecated/`, `entity/` holds one
 version, and the model imports nothing from `tools/`.
@@ -717,11 +792,13 @@ is open; any phase done later simply uses the new paths.
       `etc/handlers/` → `core/bus/`, `etc/utils/` → `core/utils/`,
       `mapIso/` → `render/`, `map/generator/` → `generators/`,
       `word.ts` → `world/world.ts`, `entity/` → `world/entity/`,
-      `gameWorker.ts` + loop + context → `runtime/`. Keep a one-line
+      `gameWorker.ts` + loop + context → `runtime/` (`runtime/services.ts`
+      and `runtime/state/` exist since Phase 8). Keep a one-line
       re-export at `iso-engine/gameWorker.ts` if the web bundler entry needs
       the old path.
 - [ ] Split the frame loop out of `gameWorker.ts` into `runtime/loop.ts`.
-- [ ] Typos (one commit): `gobalGameState`, `payerState.ts`, `drawStrucutre`,
+- [ ] Typos (one commit): ~~`gobalGameState`~~, ~~`payerState.ts`~~ (both
+      gone in Phase 8), `drawStrucutre`,
       `vocanic`, `CitizenTrais`, `CitienBheavior`, `HandelersMap`,
       `temporatyItems`, `getChuck`, and `keyboad.ts` in the web app.
 - [ ] Folder style: camelCase, no version suffixes (`wcBuilding2` →

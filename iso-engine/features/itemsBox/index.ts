@@ -16,7 +16,7 @@ export const itemsBoxFeature = defineFeature({
   beforeClick(tile: { x: number; y: number }, ctx: TGameHandlerContext): boolean {
     const state = ctx.tools.state("itemsBox");
     if (!state.isSelectingFromMap()) return false;
-    const box = itemsBoxAt(tile.x, tile.y);
+    const box = itemsBoxAt(ctx.services, tile.x, tile.y);
     if (box) {
       state.setSelectedItemsBox(box);
       state.setSelectingTile(false);

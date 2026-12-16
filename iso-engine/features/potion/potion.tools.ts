@@ -1,6 +1,4 @@
 import { defineTool, type AnyTool } from "@iso-game/tools/type.ts";
-import { gobalGameState } from "@iso-game/handlers/game/states/gameState.ts";
-import { TilesActions } from "@iso-game/map/action/tilesActions.ts";
 import { storePotion } from "@iso-game/features/potion/potion.store.ts";
 
 /**
@@ -48,11 +46,11 @@ export const usePotionTool = defineTool({
       y,
       ...entry.config,
     }));
-    TilesActions.getInstance().doActions(confs);
+    ctx.services.actions.doActions(confs);
 
     // Keep the potion in the inventory even at 0 uses: the UI hides
     // 0-use potions from the select.
-    await storePotion(gobalGameState.playerState.username, potion);
+    await storePotion(ctx.services, potion);
     ctx.emit("potionDBSynced", {
       potions: [...potionState.inventory],
     });

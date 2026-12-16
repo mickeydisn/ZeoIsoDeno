@@ -59,7 +59,7 @@ export const placeItemsBox: TGameHandlerAction<EventPlaceItemsBox> = gameAction<
 >("placeItemsBox", (data: EventPlaceItemsBox, _ctx: TGameHandlerContext) => {
   const box = _ctx.tools.state("itemsBox").getSelectedItemsBox();
   if (!box) return;
-  setItemsBoxAt(data.x, data.y, box);
+  setItemsBoxAt(_ctx.services, data.x, data.y, box);
 });
 
 // -------------------------------------
@@ -75,7 +75,7 @@ export const getItemsBoxAtTile: TGameHandlerAction<EventGetItemsBoxAtTile> =
   gameAction<EventGetItemsBoxAtTile>(
     "getItemsBoxAtTile",
     (data: EventGetItemsBoxAtTile, _ctx: TGameHandlerContext) => {
-      return { box: itemsBoxAt(data.x, data.y) ?? null };
+      return { box: itemsBoxAt(_ctx.services, data.x, data.y) ?? null };
     },
   );
 
@@ -91,7 +91,7 @@ export const updateItemsBox: TGameHandlerAction<EventUpdateItemsBox> = gameActio
 >("updateItemsBox", (data: EventUpdateItemsBox, _ctx: TGameHandlerContext) => {
   _ctx.tools.state("itemsBox").setSelectedItemsBox(data.box);
 
-  replaceItemsBox(data.box);
+  replaceItemsBox(_ctx.services, data.box);
 
   _ctx.emit("itemsBoxUpdated", {
     box: data.box,
@@ -112,7 +112,7 @@ export const removeItemsBoxFromTile: TGameHandlerAction<
 > = gameAction<EventRemoveItemsBoxFromTile>(
   "removeItemsBoxFromTile",
   (data: EventRemoveItemsBoxFromTile, _ctx: TGameHandlerContext) => {
-    setItemsBoxAt(data.x, data.y, undefined);
+    setItemsBoxAt(_ctx.services, data.x, data.y, undefined);
   },
 );
 
@@ -144,7 +144,7 @@ export const itemsBoxOverlayClick: TGameHandlerAction<EventItemsBoxOverlayClick>
   gameAction<EventItemsBoxOverlayClick>(
     "itemsBoxOverlayClick",
     (data: EventItemsBoxOverlayClick, _ctx: TGameHandlerContext) => {
-      const box = itemsBoxAt(data.x, data.y);
+      const box = itemsBoxAt(_ctx.services, data.x, data.y);
       if (box) {
         _ctx.tools.state("itemsBox").setSelectedItemsBox(box);
         _ctx.emit("itemsBoxOverlayOpen", {
@@ -170,8 +170,8 @@ export const clearItemsBoxAtTile: TGameHandlerAction<EventClearItemsBoxAtTile> =
       // Use provided coords, or fall back to the last clicked tile
       const x = data.x ?? _ctx.tools.tileSelectStates.current.x;
       const y = data.y ?? _ctx.tools.tileSelectStates.current.y;
-      if (itemsBoxAt(x, y)) {
-        setItemsBoxAt(x, y, undefined);
+      if (itemsBoxAt(_ctx.services, x, y)) {
+        setItemsBoxAt(_ctx.services, x, y, undefined);
         _ctx.emit("itemsBoxCleared", {});
       }
     },

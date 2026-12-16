@@ -1,21 +1,22 @@
-import { World } from "@iso-game/word.ts";
 import { CanvasMapDrawers } from "@iso-game/mapIso/canvasMapDrawer.ts";
 import { AssetLoaderOpti } from "@iso-game/mapIso/asset/assetLoaderOpti.ts";
-import { gobalGameState } from "@iso-game/handlers/game/states/gameState.ts";
-import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
 import { tickPlayerClimb } from "@iso-game/handlers/game/handler/playerClimb.ts";
 
 import {
   GameMessageHandler,
   indexGameHandler,
 } from "@iso-game/handlers/handlers.ts";
-import { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
+import type {
+  GameLoop,
+  TGameHandlerContext,
+} from "@iso-game/handlers/game/contexts.ts";
+import { createServices, type GameServices } from "@iso-game/runtime/services.ts";
 import { ToolService } from "@iso-game/tools/toolService.ts";
 import { FEATURES } from "@iso-game/features/index.ts";
 import { screenToWorldTile } from "@iso-game/handlers/game/handler/tileInput.ts";
 
-export class GameWorker {
-  public world = new World();
+export class GameWorker implements GameLoop {
+  public services: GameServices = createServices();
   public gameHandler: GameMessageHandler;
   // public renderHandler: RenderMessageHandler
 
@@ -29,9 +30,9 @@ export class GameWorker {
   constructor() {
     const gameContext: Omit<TGameHandlerContext, "handler"> = {
       worker: self,
-      world: this.world,
       gameloop: this,
       tag: "game",
+      services: this.services,
       tools: new ToolService(FEATURES),
       emit: (name, payload) => this.gameHandler.emit(name, payload),
     };
@@ -87,16 +88,17 @@ export class GameWorker {
       this.updateFPS();
       // console.log("Draw");
 
-      this.world.tick();
-      tickPlayerClimb(gobalGameState);
+      const { world, state } = this.services;
+      world.tick();
+      tickPlayerClimb(state);
 
       this.canvasMapDrawer.drawUpdate(
-        gobalGameState.playerState.x,
-        gobalGameState.playerState.y,
-        (gobalGameState.playerState.xf - gobalGameState.playerState.x) /
-          gobalGameState.isoConf.mapGridMod,
-        (gobalGameState.playerState.yf - gobalGameState.playerState.y) /
-          gobalGameState.isoConf.mapGridMod,
+        state.playerState.x,
+        state.playerState.y,
+        (state.playerState.xf - state.playerState.x) /
+          state.isoConf.mapGridMod,
+        (state.playerState.yf - state.playerState.y) /
+          state.isoConf.mapGridMod,
       );
 
       // Periodically send tile info for the hovered cell (every ~16 ticks)
@@ -109,9 +111,12 @@ export class GameWorker {
   }
 
   private sendHoveredTileInfo() {
-    const at = screenToWorldTile(this.canvasMapDrawer?._drawCtx);
+    const at = screenToWorldTile(
+      this.canvasMapDrawer?._drawCtx,
+      this.services.state,
+    );
     if (!at) return;
-    const tile = FactoryMap.getInstance().getTileNoGen(at.x, at.y);
+    const tile = this.services.map.getTileNoGen(at.x, at.y);
     this.gameHandler.emit("tileInfo", { tile: tile.toJsonInfo() });
   }
 }

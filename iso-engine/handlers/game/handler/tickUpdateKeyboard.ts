@@ -1,15 +1,17 @@
-import { GameState } from "@iso-game/handlers/game/states/gameState.ts";
+import type { GameState } from "@iso-game/runtime/state/gameState.ts";
 import { directionVector } from "@iso-game/mapIso/render/utils/renderUtils.ts";
 import type { TypeKeysActionUpdate } from "@iso-game/protocol/input.ts";
 import {
   blockClimb,
   letGoClimb,
   playerSpeed,
+  type TileLvlAt,
 } from "@iso-game/handlers/game/handler/playerClimb.ts";
 
 export const tickUpdateKeyboard = (
   _stt: GameState,
   keyboardAction: TypeKeysActionUpdate,
+  tileLvl: TileLvlAt,
 ) => {
   const speed = playerSpeed(_stt);
 
@@ -51,7 +53,7 @@ export const tickUpdateKeyboard = (
   yf = Math.abs(yf - Math.round(yf)) < .001 ? Math.round(yf) : yf;
 
   // Entering a much higher tile: blocked at the edge, climb starts.
-  if (blockClimb(_stt, xf, yf)) return;
+  if (blockClimb(_stt, xf, yf, tileLvl)) return;
 
   _stt.playerState.xf = xf;
   _stt.playerState.yf = yf;
