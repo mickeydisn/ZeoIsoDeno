@@ -41,16 +41,20 @@ export function withShape<
   base: TileAction<string, C>,
   keyOrOverride: K,
 ): TileAction<K, S> {
-  const fields = base.meta?.fields as ActionMeta["fields"];
-  fields.push({
-    key: "size",
-    type: "range",
-    label: "Brush Size",
-    default: 1,
-    min: 1,
-    max: 21,
-    step: 2,
-  });
+  // New array: pushing into base.meta.fields would add "Brush Size" to the
+  // single-tile action too.
+  const fields: ActionMeta["fields"] = [
+    ...(base.meta?.fields ?? []),
+    {
+      key: "size",
+      type: "range",
+      label: "Brush Size",
+      default: 1,
+      min: 1,
+      max: 21,
+      step: 2,
+    },
+  ];
 
   return defineAction<K, S>(
     keyOrOverride,

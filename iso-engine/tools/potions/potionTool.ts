@@ -63,7 +63,7 @@ export const usePotionTool = defineTool<"use_potion", ToolConfigBrush>(
 
     // Keep potion in inventory even at 0 uses (don't delete).
     // The UI filters out 0-use potions from the select dropdown.
-    // DB persistence is handled by the toolClick handler.
+    // DB persistence is done above, by this tool.
 
     return {
       success: true,

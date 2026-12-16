@@ -77,6 +77,7 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
       });
       _ctx.world.entities.push(entity);
     });
+    // CityEntity2 (v2) was moved to __archive__/iso-engine/entity/.
     /*
     range(0, 50).forEach(() => {
       const entity = new CityEntity2(_ctx.world, {

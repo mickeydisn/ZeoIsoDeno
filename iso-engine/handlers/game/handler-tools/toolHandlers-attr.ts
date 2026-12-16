@@ -1,4 +1,5 @@
 import { toolRegistry } from "@iso-game/tools/toolRegistry.ts";
+import { resetPlateauState } from "@iso-game/tools/tiles/terrainTools.ts";
 
 import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
 import {
@@ -70,9 +71,11 @@ export const setActiveTool: TGameHandlerAction<EventSetActiveTool> = gameAction<
   console.log("setActiveTool received:", data.toolId, data.potionId);
   _ctx.toolState.setActive(data.toolId);
   toolRegistry.setActive(data.toolId);
-  // If a potionId is provided, set it on the registry so the use_potion tool can read it
+  // A plateau started with the old tool must not finish with the next one.
+  resetPlateauState();
+  // If a potionId is provided, store it so the use_potion tool can read it
   if (data.potionId !== undefined) {
-    _ctx.toolState.potionStates.setActivePotionId(data.toolId);
+    _ctx.toolState.potionStates.setActivePotionId(data.potionId);
   }
   // Reset brush size to 1 when the selected tool doesn't use it
   const activeTool = _ctx.toolState.getActive();

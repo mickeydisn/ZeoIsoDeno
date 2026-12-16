@@ -84,7 +84,7 @@ export interface EventMouseClick extends TBaseMessage<"mouseClick"> {
 }
 const mouseClick: TGameHandlerAction<EventMouseClick> = gameAction<
   EventMouseClick
->("mouseClick", (
+>("mouseClick", async (
   data: EventMouseClick,
   _ctx: TGameHandlerContext,
 ) => {
@@ -117,18 +117,15 @@ const mouseClick: TGameHandlerAction<EventMouseClick> = gameAction<
     return;
   }
 
-  const result = toolRegistry.executeAt(x, y, _ctx);
+  // The tool saves its own changes (e.g. the potion tool saves the potion
+  // and sends potionDBSynced).
+  await toolRegistry.executeAt(x, y, _ctx);
 
-  // Forward result data for persistence (potion data, etc.)
-  const response: Record<string, unknown> = {
+  _ctx.handler.send({
     action: "toolExecuted",
     toolId: toolRegistry.getActiveId(),
     success: true,
-  };
-  if (result && typeof result === "object" && "potionId" in result) {
-    response.potionResult = result;
-  }
-  _ctx.handler.send(response);
+  });
 });
 
 // -------------------------------------

@@ -144,7 +144,7 @@ export class ToolStateItemsBox {
 }
 
 export class ToolStateBuilding {
-  private activeBuildingConfigId: string = "WcBuildConf_LabPipeA";
+  private activeBuildingConfigId: string = "lab_pipe_a"; // a buildingConfigRegistry id
   private buildingGrowLoop: number = 20;
 
   setBuildingConfig(id: string): void {

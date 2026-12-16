@@ -62,7 +62,7 @@ export class PlayerState {
   public setXY(xf: number, yf: number) {
     const x = Math.round(xf);
     const y = Math.round(yf);
-    if (this.x != x && this.x != y) {
+    if (this.x != x || this.y != y) {
       console.log("UPDATE XY");
     }
     this.x = x;

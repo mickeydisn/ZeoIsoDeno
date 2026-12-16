@@ -32,7 +32,7 @@ Drawing the map is not done here. It lives in `iso-engine/mapIso/`.
 
 ```
 map/
-  interface.ts         I* interfaces (IWorld, ITile, IChunk, IFactory*, IMapPersistence). Partly stale: the classes are the truth.
+  interface.ts         IMapPersistence only (stale: the classes are the truth). The other I* interfaces were removed.
   object/              data classes
     tileRaw.ts         RawTile: generated-only values (noise r*, f*, genLvl2, genColor, genItems, rawBiome)
     tile.ts            Tile extends RawTile: current state + dirty / delta logic
@@ -58,7 +58,7 @@ map/
   generator/
     action_deprecated/ older TilesActions (tileActions.ts). Still used by city/ and wcBuilding2/.
     city/              city generator (graph, path factory, nodes, cityConf)
-    wcBuilding2/       building generator (wave-collapse style tiles, conf/ per building kind, json/ assets)
+    wcBuilding2/       building generator (wave-collapse style tiles, conf/ per building kind, conf/assetsCollection/ assets)
   persistence/         section 5
     const.ts           SERVER_DB_PATH "map_data.db", WORLD_DB_DIR "world_data", WEB_DB_NAME / VERSION
     db/                mapWebDatabase.ts (IndexedDB), serverDatabase.ts (SQLite), mapSyncManager.ts
