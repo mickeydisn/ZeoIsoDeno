@@ -1,5 +1,5 @@
 /**
- * City config files: the JSON files of iso-config/generator-city/ (format: cityConf.ts).
+ * City config files: the JSON files of iso-config/generator-city/ (format: libs/engine/generator/city/conf.ts).
  *
  *   GET    /generator-city/api/state          -> { configs: { name: text }, buildingTypes: [{ id, name }],
  *                                             maps: { name: { world: text, ... } } }  (the preview map's configs:
@@ -14,7 +14,7 @@ import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
 import { exists, fail } from "../../libs/server/files.ts";
 import { ASSET_CONF_NAME, CITY_CONF_DIR } from "../../iso-config/Constant.ts";
-import { defaultCityConf, formatCityConf } from "../../iso-engine/map/generator/city/cityConf.ts";
+import { defaultCityConf, formatCityConf } from "@engine/generator/city/conf.ts";
 import { parseBuildingRegistry } from "../../libs/engine/generator/city/model.ts";
 import { readMapConfigs } from "../generator-map/configFiles.ts";
 import { configStore } from "../../libs/server/config/index.ts";
@@ -34,7 +34,7 @@ export async function readConfigs(): Promise<Record<string, string>> {
   await Deno.mkdir(CONFIG_DIR, { recursive: true });
   if (!(await exists(pathOf(TEMPLATE_NAME)))) {
     const conf = defaultCityConf();
-    conf.description = "The game's DEFAULT_CITY_PARAM (iso-engine/map/generator/city/pathConfig.ts).";
+    conf.description = "The game's DEFAULT_CITY_PARAM (libs/engine/generator/city/conf.ts).";
     await Deno.writeTextFile(pathOf(TEMPLATE_NAME), formatCityConf(conf));
   }
   const out: Record<string, string> = {};

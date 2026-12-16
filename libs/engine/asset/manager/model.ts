@@ -3,7 +3,7 @@
  * edited (no DOM, tested in tests/model_test.ts).
  *
  * The cut layout (rows, columns, directions) is the game's own
- * (assetOptiConfig.ts), so what is shown here is what the game loads.
+ * (sheetConfig.ts), so what is shown here is what the game loads.
  *
  * Folder configs (src an animation folder, animFolder.ts): each image is one
  * file, anim-<k+1>.png. The views still see slots by row: slot k starts at
@@ -19,7 +19,7 @@ import {
   assetRowSpan,
   isAssetFolderSrc,
   type TypeAssetCell,
-} from "../../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
+} from "../sheetConfig.ts";
 import { animFileIndex, animFileName, animFolderName } from "../animFolder.ts";
 import type {
   ConfEntry,

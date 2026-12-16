@@ -11,7 +11,7 @@ import {
   fetchAssetConfig,
   TypeAssetGroupConfig,
   TypeAssetImageConfig,
-} from "./assetOptiConfig.ts";
+} from "@engine/asset/sheetConfig.ts";
 import { ASSET_CELL_H, ASSET_CELL_W } from "../../../iso-config/Constant.ts";
 import { canvasFilterStrToValue, colorVariation } from "./assetUtils.ts";
 

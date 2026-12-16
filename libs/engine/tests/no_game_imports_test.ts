@@ -1,0 +1,39 @@
+/**
+ * libs/engine must not import the game or an app: the imports go
+ * apps -> iso-engine -> libs/engine -> iso-config, never back.
+ * Comments may name game files; only import specifiers are checked.
+ *
+ *   deno test -A libs/engine/tests
+ */
+import { assertEquals } from "@std/assert";
+import { dirname, fromFileUrl, join, relative, resolve } from "jsr:@std/path@1";
+
+const ENGINE = resolve(dirname(fromFileUrl(import.meta.url)), "..");
+const ROOT = resolve(ENGINE, "../..");
+const FORBIDDEN_DIRS = ["iso-engine", "apps"];
+const FORBIDDEN_ALIASES = ["@iso-game/", "@iso-web/"];
+const SPECIFIER = /(?:from|import)\s*\(?\s*["']([^"']+)["']/g;
+
+async function* tsFiles(dir: string): AsyncGenerator<string> {
+  for await (const e of Deno.readDir(dir)) {
+    const p = join(dir, e.name);
+    if (e.isDirectory) yield* tsFiles(p);
+    else if (e.name.endsWith(".ts")) yield p;
+  }
+}
+
+Deno.test("libs/engine imports nothing from iso-engine/ or apps/", async () => {
+  const bad: string[] = [];
+  for await (const file of tsFiles(ENGINE)) {
+    const text = await Deno.readTextFile(file);
+    for (const [, spec] of text.matchAll(SPECIFIER)) {
+      const where = `${relative(ROOT, file)}: ${spec}`;
+      if (FORBIDDEN_ALIASES.some((a) => spec.startsWith(a))) bad.push(where);
+      else if (spec.startsWith(".")) {
+        const target = relative(ROOT, resolve(dirname(file), spec));
+        if (FORBIDDEN_DIRS.some((d) => target === d || target.startsWith(d + "/"))) bad.push(where);
+      }
+    }
+  }
+  assertEquals(bad, []);
+});

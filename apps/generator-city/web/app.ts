@@ -10,7 +10,7 @@ import {
   type CitySectionKey,
   defaultCityConf,
   formatCityConf,
-} from "../../../iso-engine/map/generator/city/cityConf.ts";
+} from "@engine/generator/city/conf.ts";
 import { byId, downloadText, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../../libs/web/dom.ts";
 import { configClient } from "../../../libs/web/configClient.ts";
 import { typedNum } from "../../../libs/engine/core/num.ts";

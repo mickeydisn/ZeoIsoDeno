@@ -9,8 +9,8 @@ import {
   CITY_SECTIONS,
   defaultCityConf,
   formatCityConf,
-} from "../../../iso-engine/map/generator/city/cityConf.ts";
-import { DEFAULT_CITY_PARAM } from "../../../iso-engine/map/generator/city/pathConfig.ts";
+} from "@engine/generator/city/conf.ts";
+import { DEFAULT_CITY_PARAM } from "@engine/generator/city/conf.ts";
 import { CONFIG_DIR } from "../configFiles.ts";
 import {
   clampTerrain,

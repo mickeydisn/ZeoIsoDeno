@@ -1,8 +1,8 @@
 import { Biome } from "../object/biomes.ts";
-import { GAME_BIOMES_MATRIS } from "./data/biomes.ts";
+import { GAME_BIOMES_MATRIS } from "@engine/generator/map/defaults/biomes.ts";
 import { RawTile } from "../object/tileRaw.ts";
 import { FactoryBiomes } from "./factoryBiomes.ts";
-import { hslToRgb, rgbToHsl } from "@iso-game/etc/utils/color.ts";
+import { hslToRgb, rgbToHsl } from "@engine/core/color.ts";
 
 export type RecordRawItem = {
   t: string; // type of the item

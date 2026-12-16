@@ -4,7 +4,7 @@
  * Generator's engine, like the game's tiles. Pure (no DOM): runs in the web
  * worker and in the tests.
  */
-import { type CityConf, cityParamOf } from "../../../../../iso-engine/map/generator/city/cityConf.ts";
+import { type CityConf, cityParamOf } from "../conf.ts";
 import { type CityNodeInfo, type CityStep, SimCity } from "./city.ts";
 import type { MapConf } from "../../map/types.ts";
 import { mapTerrain, type Terrain, type TerrainParams, terrainSeed } from "./terrain.ts";

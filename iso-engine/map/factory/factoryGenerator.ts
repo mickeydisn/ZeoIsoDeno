@@ -1,5 +1,5 @@
-import { SimplexNoise } from "./scripts/simplex-noise.ts";
-import { GAME_BIOMES_MATRIS } from "./data/biomes.ts";
+import { SimplexNoise } from "@engine/core/simplexNoise.ts";
+import { GAME_BIOMES_MATRIS } from "@engine/generator/map/defaults/biomes.ts";
 import { World } from "../../word.ts";
 import { FactoryBiomes } from "./factoryBiomes.ts";
 import { Biome } from "../object/biomes.ts";

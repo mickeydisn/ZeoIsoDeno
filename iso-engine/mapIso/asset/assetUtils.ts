@@ -1,4 +1,4 @@
-import { hslToRgb, rgbToHsl } from "@iso-game/etc/utils/color.ts";
+import { hslToRgb, rgbToHsl } from "@engine/core/color.ts";
 
 // ------------------------------------------------------------
 // COLOR FILTER FUNCTION

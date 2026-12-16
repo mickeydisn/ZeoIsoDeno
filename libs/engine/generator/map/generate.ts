@@ -11,8 +11,8 @@
  * With the default config the result is the game's tiles (tests/map_test.ts).
  * Pure: runs in the web worker, the server and the tests.
  */
-import { SimplexNoise } from "../../../../iso-engine/map/factory/scripts/simplex-noise.ts";
-import { hslToRgb, rgbToHsl } from "../../../../iso-engine/etc/utils/color.ts";
+import { SimplexNoise } from "../../core/simplexNoise.ts";
+import { hslToRgb, rgbToHsl } from "../../core/color.ts";
 import {
   type CurvePoint,
   type FieldKey,

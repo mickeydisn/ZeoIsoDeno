@@ -26,7 +26,7 @@
  * saved quietly on their own.
  */
 import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../../../iso-config/Constant.ts";
-import { fetchAssetConfig } from "../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
+import { fetchAssetConfig } from "@engine/asset/sheetConfig.ts";
 import { isTyping, setStatusLine, warnBeforeUnload } from "../../../libs/web/dom.ts";
 import { errorText, safeFileName } from "../../../libs/web/fsAccess.ts";
 import { clampNum } from "../../../libs/engine/core/num.ts";

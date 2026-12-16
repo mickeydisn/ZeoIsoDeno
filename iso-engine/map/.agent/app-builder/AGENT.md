@@ -39,16 +39,16 @@ map/
     chunk.ts           CHUNK_SIZE = 32; BaseChunk → ChunkGen (generate + smooth) → Chunk (getDeltas / applyDeltas)
     tilesMatrix.ts     TilesMatrixSelected: a rectangle of tiles (avg lvl, ...)
     itemsBox.ts        ItemsBox: user content (title + text) placed on a tile
-    biomes.ts          Biome: colour / flore functions built with eval from data/
+    biomes.ts          Biome: colour / flore functions built with eval from @engine/generator/map/defaults/
     const.ts           AXE_DIRECTION (4 sides), AXE_DIRECTION2 (4 diagonals)
   factory/             singletons that generate the world
     factoryMap.ts      FactoryMap: chunk index, getTile / getChunk, delta loading
     factoryTileRawGenerator.ts  noise layers (lvl, peak, erosion, flore, hydro, temp, density)
     factoryTileGenerator.ts     RawTile → peak, biome, genLvl / genLvl2 (scale curves), genColor, genItems; RecordRawItem type
     factoryGenerator.ts         older biome lookup by lvl / temp / hydro (biome matrix)
-    factoryBiomes.ts   builds Biome objects + appends flore conditions from data/items.ts
-    data/              biomes.ts (GAME_BIOMES, GAME_BIOMES_MATRIS), items.ts (GAME_FLORE_ITEMS)
-    scripts/simplex-noise.ts
+    factoryBiomes.ts   builds Biome objects + appends flore conditions from defaults/items.ts
+                       (data moved to libs/engine/generator/map/defaults/: biomes.ts GAME_BIOMES / GAME_BIOMES_MATRIS,
+                       items.ts GAME_FLORE_ITEMS; noise in libs/engine/core/simplexNoise.ts)
   action/              current tile-edit system (section 4)
     tilesActions.ts    TilesActions singleton: dispatch + autosave
     actions/           one module per family (block, item, lvl, color) + registry.ts
@@ -57,10 +57,10 @@ map/
     drawStrucutre/     scripted structures (oasis, maze, volcanic, ...) built from cmd lists. Not imported anywhere yet.
   generator/
     action_deprecated/ older TilesActions (tileActions.ts). Still used by city/ and wcBuilding2/.
-    city/              city generator (graph, path factory, nodes, cityConf)
+    city/              city generator (graph, path factory, nodes). Its params + config format: libs/engine/generator/city/conf.ts
     wcBuilding2/       building generator (wave-collapse style tiles, conf/ per building kind, conf/assetsCollection/ assets)
   persistence/         section 5
-    const.ts           SERVER_DB_PATH "map_data.db", WORLD_DB_DIR "world_data", WEB_DB_NAME / VERSION
+    (const.ts moved to libs/engine/world/const.ts: SERVER_DB_PATH "map_data.db", WORLD_DB_DIR "world_data", WEB_DB_NAME / VERSION)
     db/                mapWebDatabase.ts (IndexedDB), serverDatabase.ts (SQLite), mapSyncManager.ts
     map/               mapWebPersistence.ts, mapServerPersistence.ts (fetch), syncChunks.ts, mapRouter.ts (oak)
     user/              potion inventory (server persistence + router)

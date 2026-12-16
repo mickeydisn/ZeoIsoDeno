@@ -1,4 +1,4 @@
-import { GameBiomesType } from "../factory/data/biomes.ts";
+import { GameBiomesType } from "@engine/generator/map/defaults/biomes.ts";
 
 export class Biome {
   name: string;

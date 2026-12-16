@@ -10,7 +10,7 @@
  * its direction: Y = (H >> 2) % 256, so a row item takes the Y with
  * Y % mod == eq (mod a power of 2, at most 256).
  */
-import { assetCellSize, assetImageCells, type TypeAssetGroupConfig } from "../../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
+import { assetCellSize, assetImageCells, type TypeAssetGroupConfig } from "../../asset/sheetConfig.ts";
 import type { ItemDef, WorldConf } from "./types.ts";
 
 // ---------- assets ----------

@@ -2,7 +2,7 @@
 import { fetchJson, jsonBody } from "../../../libs/web/http.ts";
 import { configClient } from "../../../libs/web/configClient.ts";
 import type { MapFiles } from "./types.ts";
-import type { TypeAssetGroupConfig } from "../../../iso-engine/mapIso/asset/assetOptiConfig.ts";
+import type { TypeAssetGroupConfig } from "@engine/asset/sheetConfig.ts";
 
 const API = "./api";
 

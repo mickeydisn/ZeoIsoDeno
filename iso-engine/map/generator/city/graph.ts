@@ -2,7 +2,7 @@ import { FactoryMap } from "../../factory/factoryMap.ts";
 import { Tile } from "../../object/tile.ts";
 import { World } from "../../../word.ts";
 import { NodeMap } from "./nodeMap.ts";
-import { CityPathParamSectionGrow } from "./pathConfig.ts";
+import { CityPathParamSectionGrow } from "@engine/generator/city/conf.ts";
 import { PathFactory } from "./pathFactory.ts";
 
 export type NodeDistance = {

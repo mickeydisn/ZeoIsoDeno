@@ -18,7 +18,7 @@ import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
 import { exists, fail } from "../../libs/server/files.ts";
 import { mapServerDatabase, serverDataBase } from "../../iso-engine/map/persistence/db/serverDatabase.ts";
-import { SERVER_DB_PATH, WORLD_DB_DIR } from "../../iso-engine/map/persistence/const.ts";
+import { SERVER_DB_PATH, WORLD_DB_DIR } from "@engine/world/const.ts";
 import { readMapConfigs } from "../generator-map/configFiles.ts";
 import { formatMapFiles, parseMapFiles } from "../../libs/engine/generator/map/conf.ts";
 import { MAP_TEMPLATE } from "../../libs/engine/generator/map/model.ts";

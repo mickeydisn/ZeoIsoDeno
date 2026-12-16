@@ -1,13 +1,13 @@
 import { DrawContext } from "../type.ts";
 import { Point } from "../../utils/iso/point.ts";
-import { PointIso } from "../../utils/simpleIso/IsometricProjector.ts";
+import { PointIso } from "@engine/iso/projector.ts";
 
 import {
   ASSET_DRAW_H,
   ASSET_DRAW_OFFSET_X,
   ASSET_DRAW_OFFSET_Y,
   ASSET_DRAW_W,
-} from "../../asset/assetPlacement.ts";
+} from "@engine/asset/placement.ts";
 
 // The 192x224 cell is drawn at half size, its anchor (the bottom vertex of the
 // tile) at (-ASSET_DRAW_OFFSET_X, -ASSET_DRAW_OFFSET_Y) of the drawn image.

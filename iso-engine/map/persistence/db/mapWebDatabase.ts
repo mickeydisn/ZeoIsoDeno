@@ -3,7 +3,7 @@
  * Stores chunk metadata and tile deltas for offline persistence.
  */
 
-import { WEB_DB_NAME, WEB_DB_VERSION } from "../const.ts";
+import { WEB_DB_NAME, WEB_DB_VERSION } from "@engine/world/const.ts";
 import type { Potion } from "../../../handlers/game/states/gameState.ts";
 
 export interface MapChunkMeta {

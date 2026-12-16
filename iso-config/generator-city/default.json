@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "The game's DEFAULT_CITY_PARAM (iso-engine/map/generator/city/pathConfig.ts).",
+  "description": "The game's DEFAULT_CITY_PARAM (libs/engine/generator/city/conf.ts).",
   "count": 81,
   "mainRoad": {
     "length": 25,

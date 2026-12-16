@@ -5,7 +5,7 @@ import {
   TilesActions,
   TypeTileActionConfig,
 } from "../action_deprecated/tileActions.ts";
-import { CityPathParamSection } from "./pathConfig.ts";
+import { CityPathParamSection } from "@engine/generator/city/conf.ts";
 
 export function actionDrawPathAndPlatform(
   tileList: Tile[],

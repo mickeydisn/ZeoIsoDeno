@@ -5,13 +5,13 @@ import { WcBuildFactory } from "../wcBuilding2/wcBuildFactory.ts";
 
 import { World } from "../../../word.ts";
 import { CityNode } from "./cityNode.ts";
-import { CityPathParamSectionGrow } from "./pathConfig.ts";
-import { CityPathParamSection } from "./pathConfig.ts";
+import { CityPathParamSectionGrow } from "@engine/generator/city/conf.ts";
+import { CityPathParamSection } from "@engine/generator/city/conf.ts";
 import {
   CityPathParam,
   CityPathParamSection_Building,
   DEFAULT_CITY_PARAM,
-} from "./pathConfig.ts";
+} from "@engine/generator/city/conf.ts";
 import {
   actionDrawPath,
   actionDrawPathAndPlatform,

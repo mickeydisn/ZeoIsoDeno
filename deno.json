@@ -8,7 +8,8 @@
     "preact": "https://cdn.skypack.dev/preact",
     "preact-dom": "https://cdn.skypack.dev/preact-dom",
     "@iso-game/": "./iso-engine/",
-    "@iso-web/": "./apps/game-iso/web/"
+    "@iso-web/": "./apps/game-iso/web/",
+    "@engine/": "./libs/engine/"
   },
   "compilerOptions": {
     "lib": ["deno.ns", "DOM", "ESNext"]

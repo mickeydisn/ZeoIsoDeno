@@ -1,5 +1,5 @@
 import { World } from "../../word.ts";
-import { SimplexNoise } from "./scripts/simplex-noise.ts";
+import { SimplexNoise } from "@engine/core/simplexNoise.ts";
 
 // Global Scale nose frequency Scale.
 // const F = 4.2;
