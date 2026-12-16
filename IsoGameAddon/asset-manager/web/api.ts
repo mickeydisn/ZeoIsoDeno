@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /** Client of the Asset Manager API (configFiles.ts) and the decoded sheets. */
 import { BitmapCache, fetchJson, jsonBody } from "../../lib/web/http.ts";
+import { configClient } from "../../lib/web/configClient.ts";
 import type { ServerState, TypeAssetGroupConfig } from "./types.ts";
 
 const API = "/asset-manager/api";
@@ -22,12 +23,15 @@ export interface ComposerConfig {
 export const fetchComposerConfigs = (): Promise<ComposerConfig[]> =>
   fetchJson<ComposerConfig[]>("/asset-composer/api/configs").catch(() => []);
 
-/** Writes `<config.group>.json`. `create`: fail if the file exists. */
+/** Writes `<config.group>.json`. `create`: fail if the file exists. (Header: the change is known as this page's.) */
 export const putConfig = (config: TypeAssetGroupConfig, create: boolean): Promise<unknown> =>
-  fetchJson(`${API}/configs/${encodeURIComponent(config.group)}${create ? "?new=1" : ""}`, jsonBody("PUT", config));
+  fetchJson(`${API}/configs/${encodeURIComponent(config.group)}${create ? "?new=1" : ""}`, {
+    ...jsonBody("PUT", config),
+    headers: { "Content-Type": "application/json", ...configClient.headers },
+  });
 
 export const deleteConfig = (name: string): Promise<unknown> =>
-  fetchJson(`${API}/configs/${encodeURIComponent(name)}`, { method: "DELETE" });
+  fetchJson(`${API}/configs/${encodeURIComponent(name)}`, { method: "DELETE", headers: configClient.headers });
 
 export const imageUrl = (path: string): string => `${API}/image?path=${encodeURIComponent(path)}`;
 

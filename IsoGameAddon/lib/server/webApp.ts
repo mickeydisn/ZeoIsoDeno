@@ -14,6 +14,7 @@
 import { Application, type Context, Router, send } from "https://deno.land/x/oak/mod.ts";
 import { denoPlugins } from "jsr:@luca/esbuild-deno-loader@^0.11.1";
 import * as esbuild from "npm:esbuild@0.20.2";
+import { configStoreRouter } from "./config/index.ts";
 
 /** Absolute path of a file or folder, relative to the calling module. */
 export function pathFrom(moduleUrl: string, rel: string): string {
@@ -88,9 +89,12 @@ export function mountWebApp(router: Router, { mount, webDir }: WebAppOptions): R
   return router;
 }
 
-/** Runs one router on its own server (for `deno run` of a single app). */
+/** Runs one router on its own server (for `deno run` of a single app), with the config store's routes. */
 export async function serveStandalone(router: Router, port: number, mount: string): Promise<void> {
   const app = new Application();
+  const config = configStoreRouter();
+  app.use(config.routes());
+  app.use(config.allowedMethods());
   app.use(router.routes());
   app.use(router.allowedMethods());
   console.log(`${mount.slice(1)}: http://localhost:${port}${mount}/`);

@@ -21,8 +21,8 @@
  * Row section links to its sheet in the Sheet Editor, where sheets are fixed.
  *
  * Saving: a content change (groups, rows, params) marks the config unsaved;
- * Save writes it and renders again only the PNG whose rows changed since it
- * was opened or last saved. View settings (zoom, shown group, guides) are
+ * Save writes it, nothing else: the server's config pipeline (lib/server/config)
+ * renders the PNG whose rows changed, and reports. View settings (zoom, shown group, guides) are
  * saved quietly on their own.
  */
 import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../../../IsoConf/Constant.ts";
@@ -56,15 +56,14 @@ import {
 import { SheetLibrary } from "./io/library.ts";
 import { createSourceConfig, listServerConfigs, listSourceDirs, Workspace } from "./io/workspace.ts";
 import {
-  changedJobs,
   exportJobs,
   exportNames,
-  exportSignatures,
-  isAnimExport,
   isAnimGroup as isAnimGroupOf,
   renderGroupPng,
 } from "./io/exporter.ts";
 import { RowPainter } from "./render/rowPainter.ts";
+import { configClient, describeReports, type RunReport } from "../../lib/web/configClient.ts";
+import { configKey } from "../../lib/engine/config/relations.ts";
 import { AnimTicker, loadAnimSettings } from "../../lib/web/animPreview.ts";
 import { type ComposerContext, type Elements, getElements, type RenderOptions } from "./ui/context.ts";
 import { GroupMenuView, type MenuData } from "./ui/groupList.ts";
@@ -98,8 +97,6 @@ export class ComposerApp implements ComposerContext {
   private forcing = false;
   /** contentKey() of the config as saved. */
   private savedKey = "";
-  /** exportSignatures() of the PNG as written (or as found when opened). */
-  private savedPngs = new Map<string, string>();
   /** imgType of each sheet the Asset Manager configures, by src (relative to img/asset-opti). */
   private assetTypes = new Map<string, string>();
 
@@ -119,6 +116,7 @@ export class ComposerApp implements ComposerContext {
     this.bindHeader();
     bindDragDrop(this, this.stage);
     this.bindKeyboard();
+    this.listenToPipeline();
     this.syncForm();
     this.render();
     warnBeforeUnload(() => this.dirty || this.saveTimer !== undefined);
@@ -444,7 +442,6 @@ export class ComposerApp implements ComposerContext {
   /** The current config and PNG are the saved ones (they match the folder). */
   private markSaved(): void {
     this.savedKey = this.contentKey();
-    this.savedPngs = exportSignatures(exportJobs(this.state, this.library), this.state);
   }
 
   private contentKey(): string {
@@ -527,42 +524,32 @@ export class ComposerApp implements ComposerContext {
     return job ? await renderGroupPng(job.rows, this.state, this.library, this.painter) : null;
   }
 
+  /** The store key of the open config ("asset-composer/<name>"). */
+  private configKey(): string {
+    return configKey("asset-composer", this.workspace.server ?? "");
+  }
+
   /**
-   * Saves the config, then renders and writes the PNG whose rows or params
-   * changed since the last save (every PNG when `force`). False when it failed.
+   * Saves the config, nothing else: the server's config pipeline renders the
+   * PNG whose rows changed (all of them when `force`), removes the animations
+   * no longer exported, then tells what reads them. Waits for it to report.
+   * False when it failed.
    */
   private async saveAll(force = false): Promise<boolean> {
     if (!this.workspace.writable) return false;
     clearTimeout(this.saveTimer);
     this.saveTimer = undefined;
     const name = this.workspace.configName;
-    const jobs = exportJobs(this.state, this.library);
-    const changed = force ? jobs : changedJobs(jobs, this.state, this.savedPngs);
-    const live = new Set(jobs.map((j) => j.filename));
-    const gone = [...this.savedPngs.keys()].filter((f) => !live.has(f));
-    // Animations no longer exported (rows left the group): their files go; other PNG stay.
-    const dropped = gone.filter(isAnimExport);
-    const left = gone.filter((f) => !isAnimExport(f));
     try {
       this.els.btnSave.disabled = true;
       this.els.btnForce.disabled = true;
       this.status(`Saving ${name}…`);
       await this.workspace.writeConfig(this.configText());
-      for (const [i, job] of changed.entries()) {
-        this.status(`Saving ${name}: ${job.filename} (${i + 1}/${changed.length})…`);
-        const data = await renderGroupPng(job.rows, this.state, this.library, this.painter);
-        await this.workspace.writeOutput(this.state.outputPath, [{ name: job.filename, data }]);
-      }
-      for (const file of dropped) await this.workspace.deleteOutput(this.state.outputPath, file);
       this.markSaved();
       this.setDirty(false);
-      const where = this.outputDir();
-      const pngs = changed.length
-        ? `rendered ${changed.length} PNG into ${where}: ${changed.map((j) => j.filename).join(", ")}`
-        : "no PNG changed";
-      const removed = dropped.length ? `. Removed: ${dropped.join(", ")}` : "";
-      const old = left.length ? `. No longer exported, still in the folder: ${left.join(", ")}` : "";
-      this.status(`Saved ${name}, ${pngs}${removed}${old}.`);
+      this.status(`Saved ${name}; ${force ? "rendering every PNG again" : "the pipeline renders what changed"}…`);
+      const reports = await configClient.build(this.configKey(), { force });
+      this.status(`Saved ${name}: ${this.describeBuild(reports)}.`, this.buildFailed(reports) ? "error" : undefined);
       return true;
     } catch (error) {
       this.status(`Save failed: ${errorText(error)}`, "error");
@@ -573,41 +560,79 @@ export class ComposerApp implements ComposerContext {
     }
   }
 
-  /**
-   * Opens each config of IsoConf/asset-composer/ in turn, saves it and renders
-   * all its PNG again; then opens the config that was open.
-   */
+  /** The files written for the open config, its issues and errors. */
+  private describeBuild(reports: RunReport[]): string {
+    const key = this.configKey();
+    const files = reports.flatMap((r) => r.built[key] ?? []);
+    const issues = reports.flatMap((r) => r.issues[key] ?? []);
+    const errors = reports.flatMap((r) => (r.errors[key] ? [r.errors[key]] : []));
+    const others = describeReports(reports);
+    const parts = [files.length ? `${files.length} PNG written or removed (${files.map((f) => f.split("/").pop()).join(", ")})` : "no PNG changed"];
+    if (issues.length) parts.push(issues.join("; "));
+    if (errors.length) parts.push(errors.join("; "));
+    return `${parts.join(" · ")} [run: ${others}]`;
+  }
+
+  private buildFailed(reports: RunReport[]): boolean {
+    const key = this.configKey();
+    return reports.some((r) => r.errors[key] || r.issues[key]?.length);
+  }
+
+  /** Has the server render again every PNG of every config of IsoConf/asset-composer/. */
   private async forceAll(): Promise<void> {
     const names = this.menuData.configs.map((c) => c.name);
     if (this.forcing || !names.length) return;
     if (!confirm(`Render again every PNG of ${names.length} configs (${names.join(", ")})?`)) return;
-    const back = this.workspace.server;
     if (!(await this.leave("Force all"))) return;
     this.forcing = true;
     this.els.btnForceAll.disabled = true;
     const failed: string[] = [];
+    let files = 0;
     try {
       for (const [i, name] of names.entries()) {
         this.status(`Force all: ${name} (${i + 1}/${names.length})…`);
-        await this.workspace.useServer(name);
-        await this.boot();
-        if (!(await this.saveAll(true))) failed.push(name);
+        const key = configKey("asset-composer", name);
+        const reports = await configClient.build(key, { force: true });
+        files += reports.reduce((n, r) => n + (r.built[key]?.length ?? 0), 0);
+        if (reports.some((r) => r.errors[key])) failed.push(name);
       }
     } catch (error) {
       failed.push(errorText(error));
     } finally {
       this.forcing = false;
-      const open = back && names.includes(back) ? back : names[0];
-      await this.workspace.useServer(open);
-      await this.boot();
       await this.refreshMenu();
     }
     this.status(
-      failed.length
-        ? `Force all: failed for ${failed.join(", ")}.`
-        : `Force all: saved ${names.length} configs and rendered all their PNG.`,
+      failed.length ? `Force all: failed for ${failed.join(", ")}.` : `Force all: ${names.length} configs rendered again, ${files} PNG written.`,
       failed.length ? "error" : undefined,
     );
+  }
+
+  /**
+   * The pipeline's events: what the open config reads was rebuilt (its
+   * sheets are read again), or another page changed it (read again); both
+   * wait while this page has unsaved changes.
+   */
+  private listenToPipeline(): void {
+    configClient.onSettled({ affecting: "asset-composer" }, (changes) => {
+      const open = this.workspace.server;
+      if (!open || this.forcing) return;
+      const mine = changes.filter((c) =>
+        c.kind === "resync" ||
+        (c.domain === "asset-composer" && c.name === open && (c.kind === "put" || c.kind === "delete")) ||
+        (c.domain === "asset-sheet-editor" && c.kind === "build" && !!c.files?.length && c.name === this.sourceDir())
+      );
+      if (!mine.length) return;
+      if (this.dirty) {
+        this.status(`${this.workspace.configName} or its sheets changed elsewhere: Reload to see it (drops the unsaved changes).`, "error");
+        return;
+      }
+      void this.flushSave().then(() => this.boot()).then(() => this.status(`${this.workspace.configName}: read again (changed elsewhere).`));
+    }, { others: true });
+    configClient.on({ domain: "asset-composer" }, (c) => {
+      if (c.name !== this.workspace.server || c.kind !== "error") return;
+      this.status(`${this.workspace.configName}: ${c.error}`, "error");
+    });
   }
 
   // ---------- bindings ----------

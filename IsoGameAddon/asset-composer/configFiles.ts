@@ -15,10 +15,11 @@
  *   GET /asset-composer/api/configs/:name/list?path= -> PNG names directly in <folder>/<path>
  *   GET /asset-composer/api/configs/:name/file?path= -> the file <folder>/<path>
  *                                                 (its _fixed.png in img/asset-gen, see below)
- *   PUT /asset-composer/api/configs/:name/file?path= -> write the body into <folder>/<path>
- *   DELETE /asset-composer/api/configs/:name/file?path= -> delete <folder>/<path>, only an
- *                                                 exported animation (<dir>/anim-<n>.png), and
- *                                                 its folder once empty
+ *
+ * Configs are written through the config store (lib/server/config). The
+ * export is not written here: the store's pipeline renders the PNG of a
+ * config when it (or a sheet it reads) changes, and removes the animation
+ * files no longer exported. POST /api/config/build renders again on demand.
  *
  * Names are restricted to [A-Za-z0-9_-]; paths cannot leave their root.
  *
@@ -42,7 +43,8 @@ import { NOT_USED } from "../lib/engine/asset/composer/constants.ts";
 import { inferLayout, layoutGeometry, unitCount } from "../lib/engine/asset/composer/layout.ts";
 import { assetPaths, type ConfigSummary, folderOf, joinPath as join, summarize } from "../lib/engine/asset/composer/summary.ts";
 import { cleanRel } from "../lib/engine/core/path.ts";
-import { isAnimFileName } from "../lib/engine/asset/animFolder.ts";
+import { configStore } from "../lib/server/config/index.ts";
+import { answerStoreError, writerOf } from "../lib/server/config/http.ts";
 
 export { assetPaths, type ConfigSummary, summarize };
 
@@ -223,8 +225,7 @@ export async function listSources(): Promise<{ root: string; dirs: SourceDirSumm
 /** Writes IsoConf/asset-composer/<dir>.json for img/asset-gen/<dir>; false if it exists. */
 export async function createAssetConfig(dir: string): Promise<boolean> {
   if (await exists(pathOf(dir))) return false;
-  const config = await newAssetConfig(dir);
-  await Deno.writeTextFile(pathOf(dir), JSON.stringify(config, null, 2) + "\n", { createNew: true });
+  await configStore.write("asset-composer", dir, await newAssetConfig(dir), { create: true });
   return true;
 }
 
@@ -284,18 +285,20 @@ export function addConfigRoutes(router: Router): void {
   });
 
   router.put("/asset-composer/api/configs/:name", async (ctx) => {
-    const name = await nameParam(ctx);
-    if (!name) return;
-    const text = await ctx.request.body.text();
+    const name = ctx.params.name ?? "";
+    if (!NAME.test(name)) return fail(ctx, 400, "name: letters, digits, _ and - only");
     let parsed: unknown;
     try {
-      parsed = JSON.parse(text);
+      parsed = JSON.parse(await ctx.request.body.text());
     } catch (e) {
       return fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
     }
-    if (!folderOf(parsed)) return fail(ctx, 400, `"folder" is missing`);
-    await Deno.writeTextFile(pathOf(name), text.endsWith("\n") ? text : text + "\n");
-    ctx.response.body = { saved: name };
+    try {
+      const { changed } = await configStore.write("asset-composer", name, parsed, { by: writerOf(ctx) });
+      ctx.response.body = { saved: name, changed };
+    } catch (error) {
+      answerStoreError(ctx, error);
+    }
   });
 
   router.get("/asset-composer/api/configs/:name/list", async (ctx) => {
@@ -312,36 +315,5 @@ export function addConfigRoutes(router: Router): void {
     if (!(await exists(path))) return fail(ctx, 404, "file not found");
     ctx.response.type = path.toLowerCase().endsWith(".png") ? "image/png" : "application/octet-stream";
     ctx.response.body = await Deno.readFile(path);
-  });
-
-  router.put("/asset-composer/api/configs/:name/file", async (ctx) => {
-    const path = await folderPath(ctx);
-    if (!path) return;
-    await Deno.mkdir(path.slice(0, path.lastIndexOf("/")), { recursive: true });
-    await Deno.writeFile(path, new Uint8Array(await ctx.request.body.arrayBuffer()));
-    ctx.response.body = { written: ctx.request.url.searchParams.get("path") };
-  });
-
-  router.delete("/asset-composer/api/configs/:name/file", async (ctx) => {
-    const path = await folderPath(ctx);
-    if (!path) return;
-    const parsed = JSON.parse(await Deno.readTextFile(pathOf(ctx.params.name!)));
-    const output = join(REPO_ROOT, folderOf(parsed), cleanRel(parsed?.output_path));
-    const cut = path.lastIndexOf("/");
-    // Only the files of an animation folder of the export: sheets and other exports are never deleted here.
-    if (!path.startsWith(output + "/") || path.slice(0, cut) === output || !isAnimFileName(path.slice(cut + 1))) {
-      return fail(ctx, 400, "only an exported animation (<output>/<group>/anim-<n>.png) can be deleted");
-    }
-    if (!(await exists(path))) return fail(ctx, 404, "file not found");
-    await Deno.remove(path);
-    // The animation folder goes with its last file.
-    const dir = path.slice(0, cut);
-    let empty = true;
-    for await (const _ of Deno.readDir(dir)) {
-      empty = false;
-      break;
-    }
-    if (empty) await Deno.remove(dir);
-    ctx.response.body = { deleted: ctx.request.url.searchParams.get("path") };
   });
 }

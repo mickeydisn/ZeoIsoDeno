@@ -10,6 +10,9 @@
  *   PUT    /asset-manager/api/configs/:name?new=1    -> same, 409 if the file exists
  *   DELETE /asset-manager/api/configs/:name          -> delete the file
  *
+ * Saves and deletes go through the config store (lib/server/config), which
+ * tells every app listening (GET /api/config/events).
+ *
  * File reading, validation and formatting: IsoGame/mapIso/asset/assetConfigFiles.ts
  * (shared with the game's GET /api/asset-config).
  */
@@ -19,15 +22,9 @@ import {
   ASSET_CONF_VERSION,
   ASSET_DIRECTORY_PATH,
 } from "../../IsoConf/Constant.ts";
-import {
-  ASSET_CONF_ABS,
-  ASSET_IMG_ABS,
-  assetConfPath,
-  formatAssetConf,
-  readAssetConfFiles,
-  validateAssetConf,
-} from "../../IsoGame/mapIso/asset/assetConfigFiles.ts";
-import type { TypeAssetGroupConfig } from "../../IsoGame/mapIso/asset/assetOptiConfig.ts";
+import { ASSET_IMG_ABS, assetConfPath, readAssetConfFiles } from "../../IsoGame/mapIso/asset/assetConfigFiles.ts";
+import { configStore } from "../lib/server/config/index.ts";
+import { answerStoreError, writerOf } from "../lib/server/config/http.ts";
 import { exists, fail, readPngSize } from "../lib/server/files.ts";
 import { cleanRel } from "../lib/engine/core/path.ts";
 import { animFileIndex, isAnimFolder } from "../lib/engine/asset/animFolder.ts";
@@ -102,32 +99,35 @@ export function addConfigRoutes(router: Router): void {
     ctx.response.body = await Deno.readFile(path);
   });
 
+  // Saves go through the config store: checked and formatted there, and every app hears the change.
   router.put(`${API}/configs/:name`, async (ctx) => {
     const conf = confParam(ctx);
     if (!conf) return;
-    if (ctx.request.url.searchParams.has("new") && await exists(conf.path)) {
-      return fail(ctx, 409, `${conf.name}.json already exists`);
-    }
-    let config: TypeAssetGroupConfig;
+    let config: unknown;
     try {
       config = JSON.parse(await ctx.request.body.text());
     } catch (e) {
       return fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
     }
-    const errors = validateAssetConf(conf.name, config);
-    if (errors.length) return fail(ctx, 400, errors.join("; "));
-    config.version = ASSET_CONF_VERSION;
-    config.src = cleanRel(config.src);
-    await Deno.mkdir(ASSET_CONF_ABS, { recursive: true });
-    await Deno.writeTextFile(conf.path, formatAssetConf(config));
-    ctx.response.body = { saved: conf.name };
+    try {
+      await configStore.write("asset-manager", conf.name, config, {
+        create: ctx.request.url.searchParams.has("new"),
+        by: writerOf(ctx),
+      });
+      ctx.response.body = { saved: conf.name };
+    } catch (error) {
+      answerStoreError(ctx, error);
+    }
   });
 
   router.delete(`${API}/configs/:name`, async (ctx) => {
     const conf = confParam(ctx);
     if (!conf) return;
-    if (!(await exists(conf.path))) return fail(ctx, 404, `${conf.name}.json not found`);
-    await Deno.remove(conf.path);
-    ctx.response.body = { deleted: conf.name };
+    try {
+      await configStore.remove("asset-manager", conf.name, { by: writerOf(ctx) });
+      ctx.response.body = { deleted: conf.name };
+    } catch (error) {
+      answerStoreError(ctx, error);
+    }
   });
 }

@@ -1,0 +1,114 @@
+/**
+ * How the config store checks and formats each domain of IsoConf/: the
+ * same functions the tools use, so a config saved through the store has the
+ * bytes the tool would write.
+ *
+ * A new domain: add it to CONFIG_DOMAINS (lib/engine/config/pipeline.ts),
+ * then its handler here.
+ */
+import { ASSET_CONF_VERSION } from "../../../../IsoConf/Constant.ts";
+import { formatAssetConf, validateAssetConf } from "../../../../IsoGame/mapIso/asset/assetConfigFiles.ts";
+import type { TypeAssetGroupConfig } from "../../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
+import { defaultCityConf, formatCityConf } from "../../../../IsoGame/map/generator/city/cityConf.ts";
+import { cleanRel } from "../../engine/core/path.ts";
+import { formatConfig as formatSheetConfig, parseConfig as parseSheetConfig, validateConfig as validateSheetConfig } from "../../engine/asset/sheet/model.ts";
+import { folderOf } from "../../engine/asset/composer/summary.ts";
+import { DEFAULT_VARIANT, defaultVariant, formatVariant, normalizeVariant, validateVariant } from "../../engine/generator/anim/model.ts";
+import { defaultMapConf, formatMapFiles, parseMapFiles } from "../../engine/generator/map/conf.ts";
+import { MAP_TEMPLATE } from "../../engine/generator/map/model.ts";
+import { MAP_FILES, type MapFiles } from "../../engine/generator/map/types.ts";
+import { prepareConfig as prepareCityConfig } from "../../engine/generator/city/model.ts";
+import type { DomainHandler, DomainHandlers } from "./store.ts";
+
+const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+
+/** The text of a plain JSON config: 2-space indent, final newline. */
+const jsonText = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
+
+const joinErrors = (errors: string[], max = 8) =>
+  errors.slice(0, max).join("; ") + (errors.length > max ? ` (+${errors.length - max} more)` : "");
+
+const sheetEditor: DomainHandler = {
+  prepare(name, value) {
+    const errors = validateSheetConfig(name, value);
+    return errors.length ? { error: joinErrors(errors) } : { text: formatSheetConfig(parseSheetConfig(value, name)) };
+  },
+};
+
+const composer: DomainHandler = {
+  prepare(_name, value) {
+    if (!isObject(value)) return { error: "not a JSON object" };
+    if (!folderOf(value)) return { error: `"folder" is missing` };
+    return { text: jsonText(value) };
+  },
+};
+
+const assetManager: DomainHandler = {
+  prepare(name, value) {
+    const errors = validateAssetConf(name, value);
+    if (errors.length) return { error: joinErrors(errors) };
+    const config = { ...(value as TypeAssetGroupConfig), version: ASSET_CONF_VERSION };
+    config.src = cleanRel(config.src);
+    return { text: formatAssetConf(config) };
+  },
+};
+
+const animVariants: DomainHandler = {
+  prepare(name, value) {
+    const errors = validateVariant(name, value);
+    if (errors.length) return { error: joinErrors(errors) };
+    const variant = normalizeVariant(value, name);
+    variant.name = name;
+    return { text: formatVariant(variant) };
+  },
+  seeds: { [DEFAULT_VARIANT]: () => formatVariant(defaultVariant()) },
+  locked: [DEFAULT_VARIANT],
+};
+
+const mapGenerator: DomainHandler = {
+  /** `value`: { world, noise, relief, biomes, items }, each the parsed JSON of its file. Every file must be valid. */
+  prepare(_name, value) {
+    if (!isObject(value)) return { error: `expected { ${MAP_FILES.join(", ")} }` };
+    const texts: Partial<MapFiles> = {};
+    for (const k of MAP_FILES) {
+      if (value[k] === undefined) return { error: `${k}.json: missing` };
+      texts[k] = JSON.stringify(value[k]);
+    }
+    const { conf, problems } = parseMapFiles(texts);
+    return problems.length ? { error: joinErrors(problems) } : { text: { ...formatMapFiles(conf) } };
+  },
+  seeds: { [MAP_TEMPLATE]: () => ({ ...formatMapFiles(defaultMapConf()) }) },
+  locked: [MAP_TEMPLATE],
+};
+
+const building: DomainHandler = {
+  prepare(_name, value) {
+    return isObject(value) ? { text: jsonText(value) } : { error: "not a JSON object" };
+  },
+  locked: ["default"],
+};
+
+const city: DomainHandler = {
+  prepare(_name, value) {
+    const ready = prepareCityConfig(JSON.stringify(value));
+    return "error" in ready ? ready : { text: ready.text };
+  },
+  seeds: {
+    default: () => {
+      const conf = defaultCityConf();
+      conf.description = "The game's DEFAULT_CITY_PARAM (IsoGame/map/generator/city/pathConfig.ts).";
+      return formatCityConf(conf);
+    },
+  },
+  locked: ["default"],
+};
+
+export const CONFIG_HANDLERS: DomainHandlers = {
+  "asset-sheet-editor": sheetEditor,
+  "asset-composer": composer,
+  "asset-manager": assetManager,
+  "generator-annimation": animVariants,
+  "generator-map": mapGenerator,
+  "generator-building": building,
+  "generator-city": city,
+};

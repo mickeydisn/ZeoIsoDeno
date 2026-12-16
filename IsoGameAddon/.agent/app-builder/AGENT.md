@@ -10,9 +10,9 @@ Reference apps, best one to copy first:
 | App | Mount | Folder | Shows how to |
 | --- | --- | --- | --- |
 | Asset Manager | `/asset-manager/` | `IsoGameAddon/asset-manager/` | One JSON per group in `IsoConf/asset-manager/`, a list / view / inspector layout, a pure model with tests (`lib/engine/asset/manager/`) |
-| Row Composer | `/asset-composer/` | `IsoGameAddon/asset-composer/` | Server configs only, Save renders only the changed PNG, left-column tabs, an inspector that follows what the stage shows (`lib/engine/asset/composer/`) |
+| Row Composer | `/asset-composer/` | `IsoGameAddon/asset-composer/` | Server configs only, Save writes the config and the server pipeline renders the changed PNG, left-column tabs, an inspector that follows what the stage shows (`lib/engine/asset/composer/`) |
 | Building Config Editor | `/generator-building/` | `IsoGameAddon/generator-building/` | A long side menu of `.insp-sec` sections next to a board, a generator with golden tests (`lib/engine/generator/building/`) |
-| Sheet Editor | `/asset-sheet-editor/` | `IsoGameAddon/asset-sheet-editor/` | **The model for the side menus** (section 6). One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save renders only the changed PNG (`lib/engine/asset/sheet/`) |
+| Sheet Editor | `/asset-sheet-editor/` | `IsoGameAddon/asset-sheet-editor/` | **The model for the side menus** (section 6). One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save writes the config and the server pipeline renders the `_fixed.png` (`lib/engine/asset/sheet/`) |
 | City Config Editor | `/generator-city/` | `IsoGameAddon/generator-city/` | **The model for the header** (section 4). A game generator ported to run on a square of the game's world in a web worker, drawn over the nav map (`lib/web/navMap.ts`), a replay of its steps, fields made from a spec shared with the game (`lib/engine/generator/city/`) |
 | Map Generator | `/generator-map/` | `IsoGameAddon/generator-map/` | A config **folder** of several files (one per step), a game generator ported with a golden test against the game, every intermediate layer shown on the endless map (`lib/web/worldView.ts`, `lib/web/mapGenPool.ts`), a worker that caches its first step (`lib/engine/generator/map/`) |
 | World | `/game-world/` | `IsoGameAddon/game-world/` | **The model for an app on the game's db.** Saved worlds, one SQLite file each, read and written through `IsoGame/map/persistence`; the Map Generator's endless map, without its editor (`lib/engine/world/`) |
@@ -46,9 +46,11 @@ IsoGameAddon/lib/
     asset/
       fixedSheet.ts    <name>_fixed.png naming
       animFolder.ts    animation folders of img/asset-opti: <group lowercase>/anim-<n>.png naming
-      composer/        Row Composer model: constants, types, layout, config, groups, summary (+ tests/)
+      composer/        Row Composer model: constants, types, layout, config, groups, summary,
+                       export (export jobs, signatures, renderJob: a group's PNG as pixels) (+ tests/)
       manager/         Asset Manager model: model, types
-      sheet/           Sheet Editor model: model (modifiers), types, pixels, rename (sheet names in the configs)
+      sheet/           Sheet Editor model: model (modifiers), types, pixels, rename (sheet names in the configs),
+                       render (renderSheet: a sheet's <name>_fixed.png as pixels, the port of web/render.ts)
       tileIso/         The iso tile guide of the asset tools: tileIsoConfig.ts (THE config: geometry read from
                        the game, forms (box, wall corner, slope, roof corners, ...), presets, ranges, mask, fit
                        thresholds, colours), model (conf, file format),
@@ -61,8 +63,17 @@ IsoGameAddon/lib/
                        paint (layer pixels, legend colours), view (block size, pixel sizes), items (asset index,
                        item rules, overlaps, mods) (+ tests/)
     world/             saved worlds: types, model (world_meta rows, saved tile data, chunk ranges) (+ tests/)
+    config/            THE config state (section 3, "Config store and pipeline"): pipeline.ts (CONFIG_DOMAINS:
+                       one entry per IsoConf folder and the domains it reads), relations.ts (which config reads
+                       which: ConfigGraph), bus.ts (ConfigBus, the change events), types.ts (ConfigEntry, ConfigChange,
+                       RunReport, revs)
+    raster/            raster.ts (Raster: pixels, nearest-neighbour draw, anti-aliased erase, canvas-like rounding),
+                       png.ts (decodePng / encodePng): image work with no canvas, for the server's builders
   server/webApp.ts     shared server side of the apps (section 3)
   server/files.ts      exists, readPngSize, fail: helpers of every configFiles.ts
+  server/config/       the config store and its pipeline (section 3): store.ts, domains.ts (each domain's check
+                       and format), builders.ts (the images made from configs), pipeline.ts, routes.ts
+                       (/api/config/*), http.ts (writerOf, answerStoreError), index.ts (configStore, configPipeline)
   web/                 shared browser UI helpers and CSS (sections 5, 6)
   tests/               tests of lib/web, lib/server/files.ts and lib/engine/core
 ```
@@ -79,6 +90,10 @@ Rules:
   (e.g. `asset-sheet-editor/web/render.ts`, `asset-composer/web/render/`,
   `asset-composer/web/io/`, every `configFiles.ts`). If part of it is pure
   (validation, formatting), move that part to the engine.
+- An image the server must make from a config (a `_fixed.png`, an export) is
+  drawn by pure engine code on a `Raster` (`lib/engine/raster/`), never a
+  canvas: `renderSheet`, `renderJob`. The browser's canvas preview and the
+  engine render must give the same picture: change both together.
 - Write a new pure function in the engine first, then call it from the app.
 - **Types.** Engine `types.ts` holds what engine code uses. Types only an app
   needs (its API state, loaded images, the selection) go in the app's
@@ -90,7 +105,7 @@ Rules:
 ```
 IsoGameAddon/<app>/
   serve<App>.ts        router: API routes + mountWebApp; runs alone with `deno run`
-  configFiles.ts       server side: read, validate, write the app's IsoConf files
+  configFiles.ts       server side: the app's API; reads its IsoConf files, writes them through the config store
   web/
     index.html         shell: header.top + the app's columns
     styles.css         this app's styles only (layout, its components)
@@ -108,6 +123,10 @@ IsoGameAddon/lib/engine/<domain>/<app-model>/
 
 Keep the DOM out of the engine. Render functions in `ui/` read the state and
 call back into `app.ts`. They don't save anything themselves.
+
+An app is a push / pull machine on its configs: it pushes a config (Save), it
+pulls the state (load, Reload), and it listens to the config events. It never
+writes an output image itself: the server's config pipeline does (section 3).
 
 ## 3. Server side
 
@@ -181,6 +200,81 @@ Conventions used by every app:
   rewrites the same bytes.
 - Build absolute paths with `pathFrom(import.meta.url, "../../" + XXX_CONF_DIR)`.
   Don't use `Deno.cwd()`.
+- **Never write or delete an IsoConf file yourself**: go through the config
+  store (next section). Reading a file directly is fine.
+
+### Config store and pipeline: `lib/server/config/`, `lib/engine/config/`
+
+All the configs of `IsoConf/` are one state, managed in one place. The
+configs depend on each other, and the server keeps them in step:
+
+```
+asset-sheet-editor/<dir> --> asset-composer/<dir> --> asset-manager/<group> --> generator-map/<name>      --> generator-city/<name>
+   (renders <name>_fixed.png)  (exports img/asset-opti)  (checked against its PNG)  generator-building/<name> -/
+generator-annimation/<name>   (reads nothing; its PNG exports into img/asset-gen start the chain above)
+```
+
+- **Domains** (`lib/engine/config/pipeline.ts`, `CONFIG_DOMAINS`): one per
+  IsoConf folder, with its `dir`, its `label` and the domains it reads
+  (`dependsOn`). A folder config (one folder of files per config, the Map
+  Generator) lists its `parts`.
+- **Relations** (`lib/engine/config/relations.ts`, `READS`): which config
+  reads which, config by config. A composer reads the Sheet Editor config of
+  its source folder, an asset config the composer config that exports its
+  sheet, a map the asset configs its items use, a building the ones its faces
+  use. A domain with no rule reads every config of its `dependsOn`.
+  `ConfigGraph` gives `upstream`, `downstream` and `impact` (a key and what
+  reads it, in pipeline order).
+- **Store** (`store.ts`, the instance is `configStore` in `index.ts`): `list`,
+  `read`, `readAll`, `write(domain, name, value, { create, expect, by })`,
+  `remove`. A write is checked and formatted by the domain's handler
+  (`domains.ts`, which calls the app's own validate / format functions),
+  written atomically (temp file + rename), and only when the bytes change.
+  Each config has a `rev`; `expect` (HTTP `If-Match`) refuses a write over a
+  newer one (409). A watcher on `IsoConf/` reports hand edits too. Every
+  change is a `ConfigChange` on `store.bus`.
+- **Pipeline** (`pipeline.ts`, `builders.ts`): on each change, and on each
+  new or changed PNG in `img/asset-gen`, it takes the impact of what changed
+  and runs the builders in pipeline order: the Sheet Editor's renders the
+  `_fixed.png`, the composer's exports the groups, the Asset Manager's checks
+  rows and files. A config is looked at only if it is a root or something it
+  reads changed in this run, so a view-only change stops there. A domain with
+  no builder gets an `impact` event. Builds are kept by signature in
+  `IsoConf/.pipeline/builds.json` (git-ignored): an output is rendered again
+  only when its inputs changed. At startup it checks every config
+  (`check("startup")`) and catches up with what changed while it was off.
+- **HTTP** (`routes.ts`, mounted by `webServer.ts` and `serveStandalone`):
+  `GET /api/config` (domains), `GET /api/config/:domain`,
+  `GET|PUT|DELETE /api/config/:domain/:name` (`If-Match`, `?new=1`),
+  `GET /api/config/events` (SSE of every `ConfigChange`),
+  `GET /api/config/graph[/:domain/:name]`, `GET /api/config/pipeline` (last
+  runs), `POST /api/config/build { key?, force? }` (build a config and what
+  reads it, or check all; `force` renders every output again; answers with
+  the `RunReport`s once done).
+- **Events** (`ConfigChange.kind`): `put`, `delete` (a config changed:
+  `source` store / disk / client), `build` (`files` written or removed,
+  `issues`), `impact` (something it reads changed), `error`, `run` (a
+  pipeline run starts / ends), `resync` (the browser lost the stream: read
+  again). `by` is the page that made the change.
+
+An app's routes keep their own URLs and answers, and call the store:
+
+```ts
+import { configStore } from "../lib/server/config/index.ts";
+import { answerStoreError, writerOf } from "../lib/server/config/http.ts";
+
+router.put("/my-app/api/configs/:name", async (ctx) => {
+  try {
+    const { entry, changed } = await configStore.write("my-app", ctx.params.name, await ctx.request.body.json(), {
+      create: ctx.request.url.searchParams.has("new"),
+      by: writerOf(ctx), // the page that saves: its own change is not echoed back to it
+    });
+    ctx.response.body = { saved: entry.name, changed, value: entry.value };
+  } catch (error) {
+    answerStoreError(ctx, error); // 400 invalid name or value / locked template, 404, 409 exists or changed since read
+  }
+});
+```
 
 ## 4. The header and the app menu
 
@@ -261,6 +355,7 @@ Import these with relative paths (`../../lib/web/dom.ts` from `web/`,
 | --- | --- |
 | `dom.ts` | `h(tag, props, ...children)` builds elements (`class`, `dataset`, `attrs`, `style`; other props are set as properties). `byId<T>(id)` throws if the element is missing. `esc()` escapes for innerHTML. `delegate(root, type, {selector: handler})` binds one listener that survives re-renders. `data/dataNum/dataPair` read `data-*`. `isTyping()` tells keyboard shortcuts to back off while an input has focus. `writeIdle(input, v)` sets an input's value unless it has focus. `setStatusLine(el, msg, "error"?)`. `downloadBlob/downloadText`. `readLocal(key)` / `writeLocal(key, value)`: the app's preferences in localStorage (never throws). `warnBeforeUnload(() => dirty)`. `rememberFolders(root)`: which `details[data-folder]` of a side menu the user opened or closed, across re-renders. |
 | `http.ts` | The API client side of every app: `fetchJson<T>(url, init?)` throws the server's `{ error }` message (else the HTTP status); `jsonBody(method, body)` builds a JSON request; `okOrThrow(res)` for non-JSON answers (blobs, text). `BitmapCache`: decoded images by URL, loaded once. Don't write a `call()` / `answer()` helper in an app's `api.ts`. |
+| `configClient.ts` | **The browser side of the config store** (`configClient`, one per page). `on(filter, fn, { others })` / `onSettled(...)` (once per burst of changes) hear the `ConfigChange` events; a filter is `{ domain, name, affecting }`, where `affecting: "<domain>"` is that domain and everything upstream; `others: true` skips the page's own writes. `list`, `get`, `put`, `remove` on `/api/config`. `build(key?, { force })` asks the pipeline to build and returns its reports (`describeReports` sums them up). `headers` / `sign(init)` add `X-Config-Client` to a write made through the app's own API, so the change is known as the page's. |
 | `appNav.ts` | The header's app menu (section 4). |
 | `fsAccess.ts` | Local folder access (Chromium File System Access, with an `<input webkitdirectory>` read-only fallback). `pickDirectory`, `getDir`, `listFiles`, `readTextFile`, `writeFile`, and re-exports the path helpers of `lib/engine/core/path.ts`. Use it only when the app works on a folder the server doesn't own. Otherwise go through the API. |
 | `idb.ts` | `createKvStore(db)`: IndexedDB key/value store, e.g. to remember a folder handle. For simple UI preferences (selection, zoom, filter), `localStorage` under one key per app is enough. |
@@ -350,13 +445,16 @@ IsoConf/
   asset-composer/      Row Composer configs: one per folder of img/asset-gen (<dir>.json),
                        plus any other working folder (e.g. 2026-base.json)
   asset-sheet-editor/  Sheet Editor configs: one per folder of img/asset-gen (<dir>.json)
+  generator-annimation/ Animation Variants: one variant per file (<name>.json)
   generator-building/  building generator configs (generator-building app)
   generator-city/      City Config Editor: one CityPathParam per city style (<name>.json)
   generator-map/       Map Generator: one folder per map style (<name>/world.json, noise.json,
                        relief.json, biomes.json, items.json); default/ holds the game's values
+  .pipeline/           the config pipeline's build state (git-ignored, section 3)
 ```
 
-The asset pipeline across the three tools:
+The asset pipeline across the three tools, run by the server's config
+pipeline (section 3) after each save, never by the app:
 
 ```
 img/asset-gen/<dir>/<name>.png --Sheet Editor (IsoConf/asset-sheet-editor/<dir>.json)--> img/asset-gen/<dir>/<name>_fixed.png
@@ -406,10 +504,16 @@ starts at row `k × span`, so the slot views work as for a sheet.
   /api/state`, so also Reload) creates the missing configs and adds the new
   PNGs of img/asset-gen (`syncConfig`); entries whose PNG is gone are kept
   and reported in the status line.
-- **Save** (current folder, Ctrl+S) writes the config, then for each sheet
-  changed since the last save renders `<name>_fixed.png`, or deletes it when
-  the sheet has no modifier left. A `_fixed.png` made by another tool is only
-  replaced when its sheet is edited here.
+- **Save** (current folder, Ctrl+S) rebalances the changed sheets and writes
+  the config, nothing else. The server's pipeline renders `<name>_fixed.png`
+  of each sheet whose source or modifiers changed (`renderSheet` in
+  `lib/engine/asset/sheet/render.ts`), or deletes it when the sheet has no
+  modifier left, then exports the composer configs that read the folder. The
+  page hears the `build` / `error` events of its folder (status line, files
+  read again). **Force** saves, then asks the pipeline to render every
+  `_fixed.png` of the folder again (`POST /api/config/build`, `force`). A
+  config changed elsewhere is read again, unless the folder has unsaved
+  changes (then the status line warns).
 - **Sheet section** (first of the right menu): the sheet's name, what is
   modified, the output, Clear modifiers, the Row Composer link. **Rename**
   (`POST /api/rename/:dir`, `renameSheet` in `configFiles.ts`, names in
@@ -445,8 +549,8 @@ starts at row `k × span`, so the slot views work as for a sheet.
   stage and in `<name>_fixed.png`, masked with their own form. Read-only:
   clicking one selects its source row. The Row Composer sees them as more
   rows of the sheet, with their own tile iso (`listSources` tiles). A sheet
-  read from its _fixed file (onlyFixed) leaves them out of its height, and
-  its source is written without them (`PUT api/source`).
+  read from its _fixed file (onlyFixed) leaves them out of its height; the
+  pipeline writes its source `<name>.png` from the `_fixed` file without them.
 - **Tile geometry.** The guide is where the game draws a cell
   (`IsoGame/mapIso/asset/assetPlacement.ts`, used by `drawAsset.ts`): the
   tile's bottom vertex at (96, 216) of the 192×224 cell, 128×64, one item
@@ -489,14 +593,19 @@ starts at row `k × span`, so the slot views work as for a sheet.
   row), else its layout's default (a cube, or a perso box for the perso /
   anim layouts). Masks are already in the `_fixed.png`.
 - **Groups menu**: an animation group (anim layout) has the animation icon.
-- **Save** writes the config, then renders again only the PNG whose rows, cell
-  or sheet params changed since the config was opened or last saved
-  (`changedJobs` in `io/exporter.ts`). An animation group is one job per
-  animation (`<folder>/anim-<n>.png`); the animations it no longer has are
-  deleted (`DELETE api/configs/:name/file`, only `anim-<n>.png` inside the
-  output folder); other PNG that are no longer exported are only reported. View settings (zoom, shown group,
-  guides) save quietly on their own. Opening another config with unsaved
-  changes asks to save first.
+- **Save** writes the config, nothing else, then waits for the pipeline's
+  report (`configClient.build`) and shows it. The pipeline renders again only
+  the PNG whose rows, sheets or params changed (`exportSignatures` /
+  `renderJob` in `lib/engine/asset/composer/export.ts`; `io/exporter.ts`
+  keeps the canvas render of the debug API). An animation group is one job
+  per animation (`<folder>/anim-<n>.png`); the animations it no longer has are
+  deleted (only `anim-<n>.png` inside the output folder); other PNG that are
+  no longer exported stay. **Force** renders every PNG of the config again,
+  **Force all** of every config (`force` builds, on the server). View
+  settings (zoom, shown group, guides) save quietly on their own and render
+  nothing. Opening another config with unsaved changes asks to save first.
+  When the config or its source sheets change elsewhere (a Sheet Editor save
+  rebuilt them), the page reads them again unless it has unsaved changes.
 
 ### City Config Editor
 
@@ -644,6 +753,9 @@ versions `SHEET_EDITOR_CONF_VERSION`, `CITY_CONF_VERSION`, `MAP_CONF_VERSION`), 
   the tool and the game can't disagree.
 - The game reads asset configs once, at start. After a save in a tool, reload
   the game.
+- `IsoConf/.pipeline/` is the pipeline's build state, not a config: git-ignored,
+  safe to delete (the next start checks the outputs again by date and pixels,
+  and keeps the ones that match).
 
 ## 8. App behaviour conventions
 
@@ -652,6 +764,14 @@ These are the behaviours users rely on in the existing apps:
 - Load everything at start (`GET /api/state`), keep a saved copy of each
   config, and compare against it to show a dirty dot. Offer **Save** (current),
   **Save all**, and **Revert**.
+- Send every write with `configClient.headers` (or `configClient.sign(init)`),
+  and listen with `configClient.onSettled({ domain or affecting: "<app>" }, ..., { others: true })`:
+  when a config this app shows (or reads) changed elsewhere, read it again;
+  when the user has unsaved changes there, keep them and warn in the status
+  line instead. A `resync` change means: read everything again.
+- Save means "write the config". Anything made from it (images, checks) is
+  the pipeline's job: show its `build` / `error` events, don't redo the work
+  in the browser.
 - **Ctrl/Cmd+S** saves the current item. Arrow keys move through the list when
   `isTyping()` is false. Warn on `beforeunload` while changes are unsaved.
 - Remember the selection, filter and zoom in `localStorage` (one key per app).
@@ -665,7 +785,7 @@ These are the behaviours users rely on in the existing apps:
 ## 9. Tests and checks
 
 ```sh
-deno test -A IsoGameAddon/<app>/tests IsoGameAddon/lib   # lib covers lib/tests and every lib/engine/**/tests
+deno test -A IsoGameAddon/<app>/tests IsoGameAddon/lib   # lib covers lib/tests, lib/engine/**/tests and lib/server/config/tests
 deno check IsoGameAddon/<app>/web/main.ts IsoGameAddon/<app>/serve<App>.ts
 # before you finish, check every app, the engine and the tests together:
 deno check IsoGameAddon/*/web/main.ts IsoGameAddon/*/serve*.ts IsoGameAddon/*/web/worker.ts \
@@ -679,6 +799,13 @@ deno run -A IsoGameAddon/<app>/serve<App>.ts     # standalone, then open http://
   get the worker's `Event` type and `event.key` stops type-checking.
 - Test the engine model (pure, in `lib/engine/<domain>/.../tests/`) and the
   server's validate and format functions.
+- Test a new relation or builder in `lib/server/config/tests/pipeline_test.ts`:
+  a sandbox repository (temp dir, its own `ConfigStore`), a change, then the
+  `build` / `impact` events in order. A test that writes configs uses a
+  `ConfigStore` on a temp root, never the real `IsoConf/`.
+- Editing a server module restarts the main server (`--watch`), which runs
+  the pipeline's startup check on the real repository: check `git status img`
+  afterwards, only stale outputs should change.
 - Add one test that loads the real `IsoConf/<folder>/*.json` files and checks
   that they still validate (see `asset-manager/tests/model_test.ts`).
 - Then open the app in a browser on the main server (`deno task start`,
@@ -692,9 +819,17 @@ deno run -A IsoGameAddon/<app>/serve<App>.ts     # standalone, then open http://
    `asset-manager/web/` and rename.
 2. Add a config folder constant to `IsoConf/Constant.ts` if the app saves files.
    Create the folder.
-3. Write `configFiles.ts` (API, validation, stable formatting) and `serve<App>.ts`.
-4. Mount the router in `webServer.ts`.
-5. Add the app to `APP_LINKS` in `lib/web/appNav.ts`, and call
+3. Register the config folder in the config store: an id in
+   `CONFIG_DOMAIN_IDS` and its entry in `CONFIG_DOMAINS` (`dependsOn`: the
+   domains it reads), its handler in `lib/server/config/domains.ts` (check
+   and stable format, seeds, locked names), and a `READS` rule in
+   `relations.ts` if it reads only some configs of those domains. If the app
+   makes files from its config, add a `Builder` in `builders.ts` (pure engine
+   render on a `Raster`), not a browser export.
+4. Write `configFiles.ts` (API; writes through `configStore`) and `serve<App>.ts`.
+5. Mount the router in `webServer.ts`.
+6. Add the app to `APP_LINKS` in `lib/web/appNav.ts`, and call
    `mountAppNav("<id>")` in `main.ts`.
-6. Use `theme.css` and `base.css` classes, with only layout in `styles.css`.
-7. Write tests and run section 9.
+7. In the page, sign writes and listen with `configClient` (section 8).
+8. Use `theme.css` and `base.css` classes, with only layout in `styles.css`.
+9. Write tests and run section 9.

@@ -22,6 +22,7 @@ import { worldRouter } from "./IsoGameAddon/game-world/serveWorld.ts";
 import { assetManagerRouter } from "./IsoGameAddon/asset-manager/serveAssetManager.ts";
 import { homeRouter } from "./IsoGameAddon/home/serveHome.ts";
 import { assetConfigRouter } from "./IsoGame/mapIso/asset/assetConfigFiles.ts";
+import { configStoreRouter } from "./IsoGameAddon/lib/server/config/index.ts";
 import { SERVER_PORT } from "./IsoConf/Constant.ts";
 import { mapRouter } from "./IsoGame/map/persistence/map/mapRouter.ts";
 import { userRouter } from "./IsoGame/map/persistence/user/userRouter.ts";
@@ -82,6 +83,11 @@ app.use(async (ctx: Context, next) => {
   );
   await next();
 });
+
+// Config store: read / write / events of every IsoConf/ config (IsoGameAddon/lib/server/config)
+const configRouter = configStoreRouter();
+app.use(configRouter.routes());
+app.use(configRouter.allowedMethods());
 
 // Asset configs (IsoConf/asset-manager), for the game's asset loader
 app.use(assetConfigRouter.routes());

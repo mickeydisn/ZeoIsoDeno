@@ -15,8 +15,10 @@ import { pathFrom } from "../lib/server/webApp.ts";
 import { exists, fail } from "../lib/server/files.ts";
 import { ASSET_CONF_NAME, CITY_CONF_DIR } from "../../IsoConf/Constant.ts";
 import { defaultCityConf, formatCityConf } from "../../IsoGame/map/generator/city/cityConf.ts";
-import { parseBuildingRegistry, prepareConfig } from "../lib/engine/generator/city/model.ts";
+import { parseBuildingRegistry } from "../lib/engine/generator/city/model.ts";
 import { readMapConfigs } from "../generator-map/configFiles.ts";
+import { configStore } from "../lib/server/config/index.ts";
+import { answerStoreError, writerOf } from "../lib/server/config/http.ts";
 
 export const TOOLS_CITY_API = "/generator-city/api";
 export const CONFIG_DIR = pathFrom(import.meta.url, `../../${CITY_CONF_DIR}`);
@@ -66,25 +68,35 @@ export function addConfigRoutes(router: Router): void {
     ctx.response.body = { configs: await readConfigs(), buildingTypes: await readBuildingTypes(), maps: await readMapConfigs() };
   });
 
+  // Saves and deletes go through the config store (lib/server/config): checked and formatted there, and every app hears the change.
   router.put(`${TOOLS_CITY_API}/configs/:name`, async (ctx) => {
     const name = nameParam(ctx);
     if (!name) return;
-    if (ctx.request.url.searchParams.get("new") === "1" && (await exists(pathOf(name)))) {
-      return fail(ctx, 409, `${name}.json already exists`);
+    let raw: unknown;
+    try {
+      raw = JSON.parse(await ctx.request.body.text());
+    } catch (e) {
+      return fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
     }
-    const ready = prepareConfig(await ctx.request.body.text());
-    if ("error" in ready) return fail(ctx, 400, ready.error);
-    await Deno.mkdir(CONFIG_DIR, { recursive: true });
-    await Deno.writeTextFile(pathOf(name), ready.text);
-    ctx.response.body = { saved: name, text: ready.text };
+    try {
+      const result = await configStore.write("generator-city", name, raw, {
+        create: ctx.request.url.searchParams.get("new") === "1",
+        by: writerOf(ctx),
+      });
+      ctx.response.body = { saved: name, text: result.text };
+    } catch (error) {
+      answerStoreError(ctx, error);
+    }
   });
 
   router.delete(`${TOOLS_CITY_API}/configs/:name`, async (ctx) => {
     const name = nameParam(ctx);
     if (!name) return;
-    if (name === TEMPLATE_NAME) return fail(ctx, 400, `${name}.json is the template: it cannot be deleted`);
-    if (!(await exists(pathOf(name)))) return fail(ctx, 404, `${name}.json not found`);
-    await Deno.remove(pathOf(name));
-    ctx.response.body = { deleted: name };
+    try {
+      await configStore.remove("generator-city", name, { by: writerOf(ctx) });
+      ctx.response.body = { deleted: name };
+    } catch (error) {
+      answerStoreError(ctx, error);
+    }
   });
 }

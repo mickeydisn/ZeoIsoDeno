@@ -1,7 +1,9 @@
 import { assert, assertEquals } from "@std/assert";
 import { renameSheet } from "../configFiles.ts";
 import { renameSheetIn, sheetFileName, sheetNameError } from "../../lib/engine/asset/sheet/rename.ts";
-import { formatConfig, parseConfig } from "../../lib/engine/asset/sheet/model.ts";
+import { parseConfig } from "../../lib/engine/asset/sheet/model.ts";
+import { ConfigStore } from "../../lib/server/config/store.ts";
+import { CONFIG_HANDLERS } from "../../lib/server/config/domains.ts";
 
 const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 
@@ -30,11 +32,13 @@ Deno.test("rename: a composer config, in place, keeping the order", () => {
 Deno.test("rename: files, the Sheet Editor config and the composer configs of the folder", async () => {
   const root = await Deno.makeTempDir();
   try {
-    const folder = `${root}/gen/d1`, conf = `${root}/sheet`, comp = `${root}/comp`;
-    for (const p of [folder, conf, comp]) await Deno.mkdir(p, { recursive: true });
+    const folder = `${root}/img/asset-gen/d1`, conf = `${root}/IsoConf/asset-sheet-editor`, comp = `${root}/IsoConf/asset-composer`;
+    await Deno.mkdir(folder, { recursive: true });
     for (const n of ["a.png", "a_fixed.png", "b.png"]) await Deno.writeFile(`${folder}/${n}`, PNG);
+    // The configs are read and written through a store on the temporary root.
+    const store = new ConfigStore(root, CONFIG_HANDLERS);
     const config = parseConfig({ version: 1, dir: "d1", sheets: { "a.png": {}, "b.png": {} } }, "d1");
-    await Deno.writeTextFile(`${conf}/d1.json`, formatConfig(config));
+    await store.write("asset-sheet-editor", "d1", config);
     const composer = (input: string) => ({
       version: 2,
       folder: "img",
@@ -42,15 +46,15 @@ Deno.test("rename: files, the Sheet Editor config and the composer configs of th
       sheets: { "a.png": { scale: 1 } },
       groups: [{ name: "a", rows: [{ file: "a.png", index: 0 }] }],
     });
-    await Deno.writeTextFile(`${comp}/d1.json`, JSON.stringify(composer("asset-gen/d1"), null, 2));
-    await Deno.writeTextFile(`${comp}/other.json`, JSON.stringify(composer("asset-gen/d2"), null, 2));
+    await store.write("asset-composer", "d1", composer("asset-gen/d1"));
+    await store.write("asset-composer", "other", composer("asset-gen/d2"));
 
     // Taken: b.png exists.
-    const taken = await renameSheet("d1", folder, "a.png", "b.png", comp, conf);
+    const taken = await renameSheet("d1", folder, "a.png", "b.png", store);
     assertEquals("status" in taken && taken.status, 409);
     assert(await Deno.stat(`${folder}/a.png`));
 
-    const done = await renameSheet("d1", folder, "a.png", "c.png", comp, conf);
+    const done = await renameSheet("d1", folder, "a.png", "c.png", store);
     assert(!("error" in done));
     assertEquals(done.files.length, 2);
     assertEquals(done.configs, ["IsoConf/asset-sheet-editor/d1.json", "IsoConf/asset-composer/d1.json"]);

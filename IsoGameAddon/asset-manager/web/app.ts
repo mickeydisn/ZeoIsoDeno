@@ -12,6 +12,7 @@ import { byId, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal 
 import { clampNum } from "../../lib/engine/core/num.ts";
 import { AnimTicker, loadAnimSettings } from "../../lib/web/animPreview.ts";
 import { deleteConfig, fetchComposerConfigs, fetchState, putConfig, SheetCache } from "./api.ts";
+import { type ConfigChange, configClient } from "../../lib/web/configClient.ts";
 import { entryFromFile, isDirty, markSaved, newConfig, revert, sheetItems } from "../../lib/engine/asset/manager/model.ts";
 import type { AppContext, AppState, RenderOptions } from "./ui/context.ts";
 import { SheetListView } from "./ui/sheetList.ts";
@@ -51,7 +52,17 @@ export class AssetManagerApp implements AppContext {
     if (hash) this.state.selected = hash;
     this.bindHeader();
     warnBeforeUnload(() => this.state.entries.some(isDirty));
+    // Config store: the Row Composer's configs and the asset configs changed elsewhere (another app or tab, a hand edit).
+    configClient.onSettled({ affecting: "asset-manager" }, (changes) => this.onConfigChanges(changes), { others: true });
     void this.load();
+  }
+
+  /** Reads everything again, unless a config has unsaved changes: then only says so. */
+  private onConfigChanges(changes: ConfigChange[]): void {
+    const what = [...new Set(changes.map((c) => (c.kind === "resync" ? "server" : `${c.domain}/${c.name}`)))].join(", ");
+    if (this.state.entries.some(isDirty)) {
+      this.setStatus(`Changed elsewhere (${what}): reload to see it (unsaved changes here)`, "error");
+    } else void this.load().then(() => this.setStatus(`Read again: ${what} changed`));
   }
 
   /** Reads the sheets and configs from the server (drops unsaved changes). */

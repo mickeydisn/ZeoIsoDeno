@@ -10,6 +10,7 @@ import type { EditorContext } from "../../state.ts";
 import { normalizeConfig } from "../../../../lib/engine/generator/building/config/normalize.ts";
 import { byId, delegate, esc, isTyping, warnBeforeUnload } from "../../../../lib/web/dom.ts";
 import { fetchJson } from "../../../../lib/web/http.ts";
+import { configClient } from "../../../../lib/web/configClient.ts";
 
 const API = "./api/configs";
 /** Opened at start; cannot be deleted (see configFiles.ts). */
@@ -18,7 +19,9 @@ const NAME = /^[A-Za-z0-9_-]{1,64}$/;
 
 const toJson = (cfg: BuildingConfig) => JSON.stringify(cfg, null, 2);
 
-const api = <T>(path: string, init?: RequestInit): Promise<T> => fetchJson<T>(`${API}${path}`, init);
+/** Writes are signed (configClient): the change they make is known as this page's. */
+const api = <T>(path: string, init?: RequestInit): Promise<T> =>
+  fetchJson<T>(`${API}${path}`, init?.method && init.method !== "GET" ? configClient.sign(init) : init);
 
 export class FilesPanel {
   private files: string[] = [];
@@ -44,6 +47,14 @@ export class FilesPanel {
     this.ctx = ctx;
     this.bind();
     warnBeforeUnload(() => !!this.current && this.dirty);
+    // A building config saved, created or deleted elsewhere: the list (and the open file, unless edited) read again.
+    configClient.onSettled({ domain: "generator-building" }, (changes) => {
+      const open = this.current;
+      const touched = !!open && changes.some((c) => c.kind === "resync" || c.name === open);
+      if (touched && this.dirty) this.status(`${open}.json changed elsewhere: Reload to see it (drops the unsaved changes).`, "error");
+      const job = touched && !this.dirty ? this.reload() : this.refreshList();
+      job.catch((e) => this.status((e as Error).message, "error"));
+    }, { others: true });
     this.render();
     try {
       await this.refreshList();

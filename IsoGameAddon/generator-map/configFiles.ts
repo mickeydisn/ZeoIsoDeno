@@ -8,6 +8,9 @@
  *                                              (?new=1: 409 if the folder exists)
  *   DELETE /generator-map/api/configs/:name  -> delete the folder's files (not default/)
  *
+ * Saves and deletes go through the config store (lib/server/config), which
+ * tells every app listening (GET /api/config/events).
+ *
  * Names are restricted to [A-Za-z0-9_-] so they stay inside the folder.
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
@@ -15,9 +18,11 @@ import { pathFrom } from "../lib/server/webApp.ts";
 import { exists, fail } from "../lib/server/files.ts";
 import { ASSET_CONF_NAME, MAP_CONF_DIR } from "../../IsoConf/Constant.ts";
 import { defaultMapConf, formatMapFiles } from "../lib/engine/generator/map/conf.ts";
-import { MAP_TEMPLATE, prepareMapFiles } from "../lib/engine/generator/map/model.ts";
+import { MAP_TEMPLATE } from "../lib/engine/generator/map/model.ts";
 import { MAP_FILES, type MapFiles } from "../lib/engine/generator/map/types.ts";
 import { cleanRel } from "../lib/engine/core/path.ts";
+import { configStore } from "../lib/server/config/index.ts";
+import { answerStoreError, writerOf } from "../lib/server/config/http.ts";
 import { ASSET_IMG_ABS, readAssetConfFiles } from "../../IsoGame/mapIso/asset/assetConfigFiles.ts";
 
 export const MAP_API = "/generator-map/api";
@@ -82,34 +87,44 @@ export function addConfigRoutes(router: Router): void {
     ctx.response.body = await Deno.readFile(path);
   });
 
+  // Saves and deletes go through the config store: checked and formatted there, and every app hears the change.
   router.put(`${MAP_API}/configs/:name`, async (ctx) => {
     const name = nameParam(ctx);
     if (!name) return;
-    if (ctx.request.url.searchParams.get("new") === "1" && (await exists(dirOf(name)))) {
-      return fail(ctx, 409, `${name}/ already exists`);
+    let files: Record<string, unknown>;
+    try {
+      files = (JSON.parse(await ctx.request.body.text()) as { files?: Record<string, unknown> })?.files ?? {};
+    } catch (e) {
+      return fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
     }
-    const ready = prepareMapFiles(await ctx.request.body.text());
-    if ("error" in ready) return fail(ctx, 400, ready.error);
-    await Deno.mkdir(dirOf(name), { recursive: true });
-    const written: string[] = [];
+    const value: Record<string, unknown> = {};
     for (const k of MAP_FILES) {
-      const path = fileOf(name, k);
-      const old = await Deno.readTextFile(path).catch(() => null);
-      if (old === ready.files[k]) continue;
-      await Deno.writeTextFile(path, ready.files[k]);
-      written.push(k);
+      if (typeof files[k] !== "string") return fail(ctx, 400, `${k}.json: missing`);
+      try {
+        value[k] = JSON.parse(files[k] as string);
+      } catch (e) {
+        return fail(ctx, 400, `${k}.json: invalid JSON (${(e as Error).message})`);
+      }
     }
-    ctx.response.body = { saved: name, written, files: ready.files };
+    try {
+      const result = await configStore.write("generator-map", name, value, {
+        create: ctx.request.url.searchParams.get("new") === "1",
+        by: writerOf(ctx),
+      });
+      ctx.response.body = { saved: name, written: result.parts, files: result.text };
+    } catch (error) {
+      answerStoreError(ctx, error);
+    }
   });
 
   router.delete(`${MAP_API}/configs/:name`, async (ctx) => {
     const name = nameParam(ctx);
     if (!name) return;
-    if (name === MAP_TEMPLATE) return fail(ctx, 400, `${name}/ holds the game's values: it cannot be deleted`);
-    if (!(await exists(dirOf(name)))) return fail(ctx, 404, `${name}/ not found`);
-    for (const k of MAP_FILES) await Deno.remove(fileOf(name, k)).catch(() => {});
-    // The folder goes only when empty: a file the app does not know is kept.
-    await Deno.remove(dirOf(name)).catch(() => {});
-    ctx.response.body = { deleted: name };
+    try {
+      await configStore.remove("generator-map", name, { by: writerOf(ctx) });
+      ctx.response.body = { deleted: name };
+    } catch (error) {
+      answerStoreError(ctx, error);
+    }
   });
 }

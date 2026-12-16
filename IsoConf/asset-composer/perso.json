@@ -4,7 +4,7 @@
   "input_path": "asset-gen/perso",
   "output_path": "asset-opti/perso",
   "image_scale": 0.75,
-  "active_group": "UserAstro",
+  "active_group": "_NOT_USED_",
   "show_tiles": false,
   "show_form": false,
   "sheets": {

@@ -14,6 +14,8 @@ import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../lib/server/webApp.ts";
 import { exists, fail } from "../lib/server/files.ts";
 import { BUILDING_CONF_DIR } from "../../IsoConf/Constant.ts";
+import { configStore } from "../lib/server/config/index.ts";
+import { answerStoreError, writerOf } from "../lib/server/config/http.ts";
 
 export const CONFIG_DIR = pathFrom(import.meta.url, `../../${BUILDING_CONF_DIR}`);
 /** Loaded when the editor starts; cannot be deleted. */
@@ -52,44 +54,46 @@ export function addConfigRoutes(router: Router): void {
     ctx.response.body = await Deno.readTextFile(pathOf(name));
   });
 
+  // Saves, creations and deletes go through the config store (lib/server/config): every app hears the change.
   router.put("/generator-building/api/configs/:name", async (ctx) => {
     const name = nameParam(ctx);
     if (!name) return;
-    const text = await jsonBody(ctx);
-    if (text === null) return;
-    await Deno.writeTextFile(pathOf(name), text);
-    ctx.response.body = { saved: name };
+    await save(ctx, name, false);
   });
 
   router.post("/generator-building/api/configs/:name", async (ctx) => {
     const name = nameParam(ctx);
     if (!name) return;
-    if (await exists(pathOf(name))) return fail(ctx, 409, `${name}.json already exists`);
-    const text = await jsonBody(ctx);
-    if (text === null) return;
-    await Deno.writeTextFile(pathOf(name), text);
-    ctx.response.status = 201;
-    ctx.response.body = { created: name };
+    if (await save(ctx, name, true)) ctx.response.status = 201;
   });
 
   router.delete("/generator-building/api/configs/:name", async (ctx) => {
     const name = nameParam(ctx);
     if (!name) return;
-    if (name === TEMPLATE_NAME) return fail(ctx, 400, `${name}.json is loaded at start: it cannot be deleted`);
-    if (!(await exists(pathOf(name)))) return fail(ctx, 404, `${name}.json not found`);
-    await Deno.remove(pathOf(name));
-    ctx.response.body = { deleted: name };
+    try {
+      await configStore.remove("generator-building", name, { by: writerOf(ctx) });
+      ctx.response.body = { deleted: name };
+    } catch (error) {
+      answerStoreError(ctx, error);
+    }
   });
 }
 
-/** The request body if it is JSON (with a final newline), or null after answering 400. */
-async function jsonBody(ctx: Context): Promise<string | null> {
-  const text = await ctx.request.body.text();
+/** Writes the request body (JSON) as `name` through the store. `create`: 409 if it exists. True when saved. */
+async function save(ctx: Context, name: string, create: boolean): Promise<boolean> {
+  let raw: unknown;
   try {
-    JSON.parse(text);
+    raw = JSON.parse(await ctx.request.body.text());
   } catch (e) {
     fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
-    return null;
+    return false;
   }
-  return text.endsWith("\n") ? text : text + "\n";
+  try {
+    await configStore.write("generator-building", name, raw, { create, by: writerOf(ctx) });
+    ctx.response.body = create ? { created: name } : { saved: name };
+    return true;
+  } catch (error) {
+    answerStoreError(ctx, error);
+    return false;
+  }
 }

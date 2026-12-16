@@ -39,6 +39,7 @@ import type { Group, Part, Segmentation, ServerState, Style, Variant, ViewMode }
 import { ASSET_CONF_NAME, ASSET_DIRS_ANIM } from "../../../IsoConf/Constant.ts";
 import { animFields, loadAnimSettings } from "../../lib/web/animPreview.ts";
 import { byId, downloadBlob, downloadText, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../lib/web/dom.ts";
+import { configClient } from "../../lib/web/configClient.ts";
 import { deleteVariant, fetchState, loadSheetPixels, putExport, saveVariant } from "./api.ts";
 import type { Scope } from "./ui/fields.ts";
 import { renderDenoise, renderExport, renderGroup, renderPart, renderPartPick, renderStyle } from "./ui/inspector.ts";
@@ -203,6 +204,11 @@ export class AnimGenApp {
     this.el.showBands.checked = this.prefs.bands;
     this.applyScale();
     window.addEventListener("hashchange", () => void this.followHash());
+    // A variant saved or deleted elsewhere (another tab, a hand edit): read again, unless edits would be lost.
+    configClient.onSettled({ domain: "generator-annimation" }, () => {
+      if (this.anyDirty()) this.status("Variants changed elsewhere: Reload to see them (drops the unsaved changes).", "error");
+      else void this.reload(false);
+    }, { others: true });
     await this.reload(false);
   }
 

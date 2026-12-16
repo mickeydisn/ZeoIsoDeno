@@ -5,18 +5,20 @@
  * drawn once with their sum (model.ts effectiveMods). The tile iso of each
  * row (form, mask, auto fit) is set here too (ui/tileIsoSection.ts). The
  * sheets are already cut in 192x224 cells. Saving a folder rebalances the
- * changed sheets (model.ts rebalanceSheetMods: shared values go up), writes
- * IsoConf/asset-sheet-editor/<dir>.json and, for each sheet that changed, renders
- * <name>_fixed.png next to the source (or removes it when the sheet has no
- * modifier left). The Row Composer reads the _fixed file in place of the source.
+ * changed sheets (model.ts rebalanceSheetMods: shared values go up) and writes
+ * IsoConf/asset-sheet-editor/<dir>.json, nothing else: the server's config
+ * pipeline (lib/server/config) renders <name>_fixed.png next to each source
+ * (or removes it when the sheet has no modifier left), then exports the Row
+ * Composer configs that read the folder. This page listens to its events.
  *
  * SheetEditorApp owns the state and the views (ui/*), and implements the
  * AppContext they call back into.
  */
 import { byId, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../lib/web/dom.ts";
 import { clampNum } from "../../lib/engine/core/num.ts";
-import { fixedName } from "../../lib/engine/asset/fixedSheet.ts";
-import { deleteFixed, fetchState, putConfig, putFixed, putSource, renameSheet, SheetCache } from "./api.ts";
+import { fetchState, putConfig, renameSheet, SheetCache } from "./api.ts";
+import { configClient, describeReports } from "../../lib/web/configClient.ts";
+import { configKey } from "../../lib/engine/config/relations.ts";
 import { sheetFileName, sheetNameError } from "../../lib/engine/asset/sheet/rename.ts";
 import {
   CELL_H,
@@ -40,7 +42,6 @@ import {
   sheetSignature,
   swapCells,
 } from "../../lib/engine/asset/sheet/model.ts";
-import { renderSheet } from "./render.ts";
 import type { CellPos, DirConfig, Mirror, Mods, Scope, SheetFile } from "./types.ts";
 import type { AppContext, AppState, Current, DirEntry, SheetFilter } from "./ui/context.ts";
 import { FileListView } from "./ui/fileList.ts";
@@ -64,20 +65,6 @@ function withoutDerived(files: SheetFile[], config: DirConfig): SheetFile[] {
     if (n && f.height - n * CELL_H >= CELL_H) f.height -= n * CELL_H;
   }
   return files;
-}
-
-function cropCanvas(source: CanvasImageSource, width: number, height: number): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = width;
-  c.height = height;
-  c.getContext("2d")!.drawImage(source, 0, 0);
-  return c;
-}
-
-async function pngOf(canvas: HTMLCanvasElement): Promise<Blob> {
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-  if (!blob) throw new Error("could not encode a PNG");
-  return blob;
 }
 
 export class SheetEditorApp implements AppContext {
@@ -114,6 +101,7 @@ export class SheetEditorApp implements AppContext {
     this.bindHeader();
     this.bindKeys();
     warnBeforeUnload(() => this.state.dirs.some((d) => this.isDirDirty(d)));
+    this.listenToPipeline();
     void this.load();
   }
 
@@ -136,7 +124,7 @@ export class SheetEditorApp implements AppContext {
       const missing = server.dirs.flatMap((d) => d.missing.map((f) => `${d.dir}/${f}`));
       const errors = server.dirs.flatMap((d) => (d.error ? [d.error] : []));
       byId("brandHint").textContent =
-        `Modifiers on the sheets of ${server.root}/, by sheet, row or cell. Saves ${server.confDir}/<dir>.json and <name>_fixed.png.`;
+        `Modifiers on the sheets of ${server.root}/, by sheet, row or cell. Saves ${server.confDir}/<dir>.json; the server renders <name>_fixed.png.`;
       this.render();
       void this.stage.show().then(() => this.stage.reveal());
       const sheets = this.state.dirs.reduce((n, d) => n + d.files.length, 0);
@@ -372,9 +360,10 @@ export class SheetEditorApp implements AppContext {
   // ---------- saving ----------
 
   /**
-   * Saves the config of `entry`, then for each sheet that changed since the
-   * last save (every sheet when `force`): renders and writes <name>_fixed.png,
-   * or removes it when the sheet has no modifier left.
+   * Rebalances the sheets of `entry` that changed (all of them when `force`)
+   * and saves its config. The server's config pipeline renders the _fixed
+   * files and what reads them (onPipeline() shows how it went); `force`
+   * asks it to render every _fixed file of the folder again.
    */
   private async saveDir(entry: DirEntry, force = false): Promise<boolean> {
     const changed = entry.files.filter((f) => force || this.isSheetDirty(entry, f.name));
@@ -384,44 +373,63 @@ export class SheetEditorApp implements AppContext {
       if (mods) entry.config.sheets[file.name] = rebalanceSheetMods(mods, sheetGrid(file.width, file.height));
     }
     try {
-      await putConfig(entry.config);
-      let written = 0, removed = 0;
-      for (const file of changed) {
-        const mods = entry.config.sheets[file.name];
-        if (file.onlyFixed) {
-          // Its source is its _fixed file: written first without the generated rows (else the server copies all of it).
-          const source = await this.images.get(entry.dir, file.name);
-          await putSource(entry.dir, file.name, await pngOf(cropCanvas(source, file.width, file.height))).catch(() => {});
-          file.onlyFixed = false;
-        }
-        if (sheetModsEmpty(mods)) {
-          if ((await deleteFixed(entry.dir, file.name)).deleted) removed++;
-          file.fixed = false;
-        } else {
-          this.setStatus(`Rendering ${entry.dir}/${fixedName(file.name)}…`);
-          const source = await this.images.get(entry.dir, file.name);
-          const canvas = renderSheet(source, file.width, file.height, mods);
-          const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-          if (!blob) throw new Error(`could not encode ${fixedName(file.name)}`);
-          await putFixed(entry.dir, file.name, blob);
-          file.fixed = true;
-          written++;
-        }
-        entry.saved[file.name] = clone(mods);
-        if (!mods) delete entry.saved[file.name];
+      const done = await putConfig(entry.config);
+      entry.saved = clone(entry.config.sheets);
+      if (force) {
+        this.setStatus(`Saved ${done.saved}; rendering ${entry.dir} again…`);
+        const reports = await configClient.build(configKey("asset-sheet-editor", entry.dir), { force: true });
+        this.setStatus(`${entry.dir}: ${describeReports(reports)}.`);
+      } else {
+        this.setStatus(done.changed ? `Saved ${done.saved}; the pipeline renders what changed.` : `${done.saved}: no change.`);
       }
-      // Sheets of the config with no source file any more: saved as they are.
-      for (const name of Object.keys(entry.config.sheets)) entry.saved[name] = clone(entry.config.sheets[name]);
-      for (const name of Object.keys(entry.saved)) if (!entry.config.sheets[name]) delete entry.saved[name];
-      const parts = [`Saved ${this.state.confDir}/${entry.dir}.json`];
-      if (written) parts.push(`${written} _fixed.png written`);
-      if (removed) parts.push(`${removed} removed`);
-      this.setStatus(parts.join(", ") + ".");
       return true;
     } catch (error) {
       this.setStatus(`${entry.dir}: ${(error as Error).message}`, "error");
       return false;
     }
+  }
+
+  /**
+   * What the server did after a change: a folder's _fixed files built (its
+   * sheets are read again), a problem, or another page's edit of a config
+   * (read again when this page has no unsaved change in that folder).
+   */
+  private listenToPipeline(): void {
+    configClient.on({ domain: "asset-sheet-editor" }, (c) => {
+      if (c.kind === "build") {
+        const parts = [];
+        if (c.files?.length) parts.push(`${c.files.length} file(s) written or removed`);
+        if (c.issues?.length) parts.push(c.issues.join("; "));
+        if (parts.length) this.setStatus(`${c.name}: ${parts.join(" · ")}`, c.issues?.length ? "error" : undefined);
+        void this.refreshFiles(c.name);
+      } else if (c.kind === "error") {
+        this.setStatus(`${c.name}: ${c.error}`, "error");
+      }
+    });
+    configClient.onSettled({ domain: "asset-sheet-editor" }, (changes) => {
+      if (changes.some((c) => c.kind === "resync")) {
+        if (!this.state.dirs.some((d) => this.isDirDirty(d))) void this.load();
+        return;
+      }
+      const dirs = new Set(changes.filter((c) => c.kind === "put" || c.kind === "delete").map((c) => c.name));
+      for (const dir of dirs) {
+        const entry = this.state.dirs.find((d) => d.dir === dir);
+        if (entry && this.isDirDirty(entry)) this.setStatus(`${dir}.json was changed elsewhere: saving here overwrites it.`, "error");
+        else void this.reloadDir(dir, this.state.selected?.dir === dir ? this.state.selected.file : "");
+      }
+    }, { others: true });
+  }
+
+  /** Reads the files of folder `dir` again (sizes, _fixed flags), keeping its config. */
+  private async refreshFiles(dir: string): Promise<void> {
+    const server = await fetchState().catch(() => null);
+    const d = server?.dirs.find((x) => x.dir === dir);
+    const entry = this.state.dirs.find((x) => x.dir === dir);
+    if (!d || !entry) return;
+    this.images.clear();
+    entry.files = withoutDerived(d.files, entry.config);
+    this.render();
+    if (this.state.selected?.dir === dir) void this.stage.show();
   }
 
   private async save(entries: DirEntry[], force = false): Promise<void> {

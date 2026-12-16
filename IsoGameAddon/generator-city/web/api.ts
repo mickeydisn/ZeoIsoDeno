@@ -1,5 +1,6 @@
 /** fetch() wrappers of the API of configFiles.ts. */
 import { fetchJson, jsonBody } from "../../lib/web/http.ts";
+import { configClient } from "../../lib/web/configClient.ts";
 import type { MapFiles } from "../../lib/engine/generator/map/types.ts";
 
 const API = "./api";
@@ -21,9 +22,9 @@ export const fetchState = (): Promise<ServerState> => fetchJson(`${API}/state`, 
 /** Saves `text`; `create` refuses to replace an existing file. Returns the text written. */
 export async function saveConfig(name: string, text: string, create = false): Promise<string> {
   const url = `${API}/configs/${encodeURIComponent(name)}${create ? "?new=1" : ""}`;
-  return (await fetchJson<{ text: string }>(url, jsonBody("PUT", text))).text;
+  return (await fetchJson<{ text: string }>(url, configClient.sign(jsonBody("PUT", text)))).text;
 }
 
 export async function deleteConfig(name: string): Promise<void> {
-  await fetchJson(`${API}/configs/${encodeURIComponent(name)}`, { method: "DELETE" });
+  await fetchJson(`${API}/configs/${encodeURIComponent(name)}`, configClient.sign({ method: "DELETE" }));
 }

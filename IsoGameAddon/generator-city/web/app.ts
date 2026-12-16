@@ -12,6 +12,7 @@ import {
   formatCityConf,
 } from "../../../IsoGame/map/generator/city/cityConf.ts";
 import { byId, downloadText, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../lib/web/dom.ts";
+import { configClient } from "../../lib/web/configClient.ts";
 import { typedNum } from "../../lib/engine/core/num.ts";
 import { type BuildingType, deleteConfig, fetchState, saveConfig } from "./api.ts";
 import {
@@ -187,6 +188,13 @@ export class CityApp {
       const name = decodeURIComponent(location.hash.slice(1));
       if (name && name !== this.prefs.current && this.configs.has(name)) this.openConfig(name);
     });
+    // A city config, a map or a building changed elsewhere: read again, unless edits would be lost.
+    configClient.onSettled({ affecting: "generator-city" }, (changes) => {
+      if (!changes.some((c) => c.kind !== "run")) return;
+      if ([...this.configs.values()].some(isDirty)) {
+        setStatusLine(this.status, "Configs changed elsewhere: Reload to see them (drops the unsaved changes).", "error");
+      } else void this.load();
+    }, { others: true });
     void this.load();
   }
 

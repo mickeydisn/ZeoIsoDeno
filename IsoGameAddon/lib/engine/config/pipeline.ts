@@ -1,0 +1,95 @@
+/**
+ * The config domains of IsoConf/ and how they feed each other.
+ *
+ * Each tool owns one domain (one folder of IsoConf/), and each domain says
+ * which domains it reads (`dependsOn`). The asset pipeline, for example:
+ *
+ *   asset-sheet-editor -> asset-composer -> asset-manager -> generator-map (biomes, items)
+ *                                                         -> generator-building
+ *
+ * A tool listens to the changes "affecting" it (its own domain and every
+ * domain upstream of it): see ConfigFilter in bus.ts.
+ *
+ * Browser-safe: no Deno API here (the store, the routes and the web client
+ * all use it).
+ */
+import {
+  ANIM_CONF_DIR,
+  ASSET_CONF_DIR,
+  BUILDING_CONF_DIR,
+  CITY_CONF_DIR,
+  COMPOSER_CONF_DIR,
+  MAP_CONF_DIR,
+  SHEET_EDITOR_CONF_DIR,
+} from "../../../../IsoConf/Constant.ts";
+
+/** Every domain, in pipeline order (a domain comes after the ones it depends on). */
+export const CONFIG_DOMAIN_IDS = [
+  "asset-sheet-editor",
+  "asset-composer",
+  "asset-manager",
+  "generator-annimation",
+  "generator-map",
+  "generator-building",
+  "generator-city",
+] as const;
+
+export type ConfigDomainId = typeof CONFIG_DOMAIN_IDS[number];
+
+export interface ConfigDomainInfo {
+  /** Folder of the domain, relative to the repository root. */
+  dir: string;
+  /** Shown in logs and UIs. */
+  label: string;
+  /** The domains this one reads: a change there may change what this one means. */
+  dependsOn: readonly ConfigDomainId[];
+  /**
+   * Files of a config, when a config is a folder (<dir>/<name>/<part>.json);
+   * absent: a config is one file, <dir>/<name>.json.
+   */
+  parts?: readonly string[];
+}
+
+export const CONFIG_DOMAINS: Record<ConfigDomainId, ConfigDomainInfo> = {
+  "asset-sheet-editor": { dir: SHEET_EDITOR_CONF_DIR, label: "Sheet Editor", dependsOn: [] },
+  "asset-composer": { dir: COMPOSER_CONF_DIR, label: "Row Composer", dependsOn: ["asset-sheet-editor"] },
+  "asset-manager": { dir: ASSET_CONF_DIR, label: "Asset Manager", dependsOn: ["asset-composer"] },
+  "generator-annimation": { dir: ANIM_CONF_DIR, label: "Animation Variants", dependsOn: [] },
+  "generator-map": {
+    dir: MAP_CONF_DIR,
+    label: "Map Generator",
+    dependsOn: ["asset-manager"],
+    parts: ["world", "noise", "relief", "biomes", "items"],
+  },
+  "generator-building": { dir: BUILDING_CONF_DIR, label: "Building Generator", dependsOn: ["asset-manager"] },
+  "generator-city": { dir: CITY_CONF_DIR, label: "City Generator", dependsOn: ["generator-map", "generator-building"] },
+};
+
+export const isConfigDomain = (id: string): id is ConfigDomainId => (CONFIG_DOMAIN_IDS as readonly string[]).includes(id);
+
+export const domainInfo = (id: ConfigDomainId): ConfigDomainInfo => CONFIG_DOMAINS[id];
+
+/** A config name (file or folder name, no .json): letters, digits, _ and -. Same rule as ASSET_CONF_NAME. */
+export const CONFIG_NAME = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** Every domain `id` reads, directly or not (not `id` itself), in pipeline order. */
+export function upstreamOf(id: ConfigDomainId): ConfigDomainId[] {
+  const seen = new Set<ConfigDomainId>();
+  const visit = (d: ConfigDomainId) => {
+    for (const up of domainInfo(d).dependsOn) {
+      if (!seen.has(up)) {
+        seen.add(up);
+        visit(up);
+      }
+    }
+  };
+  visit(id);
+  return CONFIG_DOMAIN_IDS.filter((d) => seen.has(d));
+}
+
+/** Every domain that reads `id`, directly or not (not `id` itself), in pipeline order. */
+export const downstreamOf = (id: ConfigDomainId): ConfigDomainId[] =>
+  CONFIG_DOMAIN_IDS.filter((d) => upstreamOf(d).includes(id));
+
+/** `id` and every domain upstream of it: what can change what `id` means. */
+export const affecting = (id: ConfigDomainId): ConfigDomainId[] => [...upstreamOf(id), id];

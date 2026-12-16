@@ -21,9 +21,10 @@ import {
   defaultVariant,
   formatVariant,
   normalizeVariant,
-  validateVariant,
 } from "../lib/engine/generator/anim/model.ts";
 import type { ServerState, SourceSheet, Variant } from "./web/types.ts";
+import { configStore } from "../lib/server/config/index.ts";
+import { answerStoreError, writerOf } from "../lib/server/config/http.ts";
 
 export const API = "/generator-annimation/api";
 const ROOT = pathFrom(import.meta.url, "../../");
@@ -102,6 +103,9 @@ export function addConfigRoutes(router: Router): void {
     ctx.response.body = await Deno.readFile(path);
   });
 
+  // Variants are written through the config store (lib/server/config): checked and formatted there, and
+  // every app hears the change. An export (below) writes a source sheet: the store's pipeline sees it and
+  // renders what reads its folder (Sheet Editor, Row Composer...).
   router.put(`${API}/variants/:name`, async (ctx) => {
     const name = nameParam(ctx, (ctx.params as Params).name ?? "");
     if (!name) return;
@@ -111,25 +115,26 @@ export function addConfigRoutes(router: Router): void {
     } catch (e) {
       return fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
     }
-    const errors = validateVariant(name, raw);
-    if (errors.length) return fail(ctx, 400, errors.join("; "));
-    const path = `${CONF_ABS}/${name}.json`;
-    if (ctx.request.url.searchParams.has("new") && (await exists(path))) return fail(ctx, 409, `${name} exists already`);
-    const variant = normalizeVariant(raw, name);
-    variant.name = name;
-    await Deno.mkdir(CONF_ABS, { recursive: true });
-    await Deno.writeTextFile(path, formatVariant(variant));
-    ctx.response.body = { saved: `${ANIM_CONF_DIR}/${name}.json`, variant };
+    try {
+      const { entry } = await configStore.write("generator-annimation", name, raw, {
+        create: ctx.request.url.searchParams.has("new"),
+        by: writerOf(ctx),
+      });
+      ctx.response.body = { saved: `${ANIM_CONF_DIR}/${name}.json`, variant: entry.value };
+    } catch (error) {
+      answerStoreError(ctx, error);
+    }
   });
 
   router.delete(`${API}/variants/:name`, async (ctx) => {
     const name = nameParam(ctx, (ctx.params as Params).name ?? "");
     if (!name) return;
-    if (name === DEFAULT_VARIANT) return fail(ctx, 400, "default cannot be deleted");
-    const path = `${CONF_ABS}/${name}.json`;
-    if (!(await exists(path))) return fail(ctx, 404, `${name} not found`);
-    await Deno.remove(path);
-    ctx.response.body = { deleted: `${ANIM_CONF_DIR}/${name}.json` };
+    try {
+      await configStore.remove("generator-annimation", name, { by: writerOf(ctx) });
+      ctx.response.body = { deleted: `${ANIM_CONF_DIR}/${name}.json` };
+    } catch (error) {
+      answerStoreError(ctx, error);
+    }
   });
 
   router.put(`${API}/export/:dir/:file`, async (ctx) => {

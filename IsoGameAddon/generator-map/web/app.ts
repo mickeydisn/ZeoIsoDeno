@@ -33,6 +33,7 @@ import {
   uniqueName,
 } from "../../lib/engine/generator/map/model.ts";
 import { deleteConfig, fetchState, saveConfig } from "./api.ts";
+import { type ConfigChange, configClient } from "../../lib/web/configClient.ts";
 import { type MapBlock, type MapSample, type Tile } from "../../lib/web/blockMap.ts";
 import { NavMap, navMapParts } from "../../lib/web/navMap.ts";
 import {
@@ -251,7 +252,32 @@ export class MapApp {
       const name = decodeURIComponent(location.hash.slice(1));
       if (name && name !== this.prefs.current && this.configs.has(name)) this.openConfig(name);
     });
+    // Config store: hear the changes of the assets (Asset Manager and upstream) and of the map configs.
+    configClient.onSettled({ affecting: "generator-map" }, (changes) => void this.onConfigChanges(changes), { others: true });
     void this.load();
+  }
+
+  /**
+   * Changes made elsewhere (another app or tab, a hand edit): the assets are
+   * read again at once; the map configs too, unless one has unsaved changes.
+   */
+  private async onConfigChanges(changes: ConfigChange[]): Promise<void> {
+    const maps = changes.filter((c) => c.domain === "generator-map" || c.kind === "resync");
+    if (maps.length) {
+      if ([...this.configs.values()].some(isDirty)) {
+        const names = [...new Set(maps.map((c) => c.name).filter(Boolean))].join(", ");
+        setStatusLine(this.status, `Map configs changed elsewhere${names ? ` (${names})` : ""}: Reload to see them (unsaved changes here)`, "error");
+      } else await this.load();
+      return;
+    }
+    try {
+      this.assets = assetIndex((await fetchState()).assets ?? []);
+      this.thumbs.reset(this.assets);
+      this.renderInspector();
+      setStatusLine(this.status, `Assets updated (${[...new Set(changes.map((c) => `${c.domain}/${c.name}`))].join(", ")})`);
+    } catch (e) {
+      setStatusLine(this.status, `Could not read the assets again: ${(e as Error).message}`, "error");
+    }
   }
 
   private async load(): Promise<void> {

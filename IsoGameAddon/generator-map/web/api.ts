@@ -1,5 +1,6 @@
 /** fetch() wrappers of the API of configFiles.ts. */
 import { fetchJson, jsonBody } from "../../lib/web/http.ts";
+import { configClient } from "../../lib/web/configClient.ts";
 import type { MapFiles } from "./types.ts";
 import type { TypeAssetGroupConfig } from "../../../IsoGame/mapIso/asset/assetOptiConfig.ts";
 
@@ -20,9 +21,9 @@ export const fetchState = (): Promise<ServerState> => fetchJson(`${API}/state`, 
 /** Saves the files; `create` refuses to replace an existing folder. Returns the files written and which changed. */
 export function saveConfig(name: string, files: MapFiles, create = false): Promise<{ files: MapFiles; written: string[] }> {
   const url = `${API}/configs/${encodeURIComponent(name)}${create ? "?new=1" : ""}`;
-  return fetchJson(url, jsonBody("PUT", { files }));
+  return fetchJson(url, { ...jsonBody("PUT", { files }), headers: { "Content-Type": "application/json", ...configClient.headers } });
 }
 
 export async function deleteConfig(name: string): Promise<void> {
-  await fetchJson(`${API}/configs/${encodeURIComponent(name)}`, { method: "DELETE" });
+  await fetchJson(`${API}/configs/${encodeURIComponent(name)}`, { method: "DELETE", headers: configClient.headers });
 }

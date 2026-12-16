@@ -1,32 +1,28 @@
 /// <reference lib="dom" />
 /** Client of the Sheet Editor API (configFiles.ts) and the decoded source sheets. */
 import { BitmapCache, fetchJson, jsonBody } from "../../lib/web/http.ts";
+import { configClient } from "../../lib/web/configClient.ts";
 import type { DirConfig, ServerState } from "./types.ts";
 
 const API = "/asset-sheet-editor/api";
 
-const sheetPath = (dir: string, file: string) => `${encodeURIComponent(dir)}/${encodeURIComponent(file)}`;
 
 export const fetchState = (): Promise<ServerState> => fetchJson(`${API}/state`);
 
-export const putConfig = (config: DirConfig): Promise<{ saved: string }> =>
-  fetchJson(`${API}/configs/${encodeURIComponent(config.dir)}`, jsonBody("PUT", config));
-
-/** Writes <dir>/<name>_fixed.png. */
-export const putFixed = (dir: string, file: string, png: Blob): Promise<{ written: string }> =>
-  fetchJson(`${API}/fixed/${sheetPath(dir, file)}`, { method: "PUT", body: png, headers: { "Content-Type": "image/png" } });
-
-/** Writes <dir>/<name>.png when it is missing (the source of a sheet read from its _fixed file). */
-export const putSource = (dir: string, file: string, png: Blob): Promise<{ written: string }> =>
-  fetchJson(`${API}/source/${sheetPath(dir, file)}`, { method: "PUT", body: png, headers: { "Content-Type": "image/png" } });
-
-/** Removes <dir>/<name>_fixed.png (no error when there is none). */
-export const deleteFixed = (dir: string, file: string): Promise<{ deleted: string | null }> =>
-  fetchJson(`${API}/fixed/${sheetPath(dir, file)}`, { method: "DELETE" });
+/**
+ * Saves the config of a folder. The server's config pipeline then renders
+ * (or removes) the _fixed files and rebuilds what reads them: its "build"
+ * events tell how it went.
+ */
+export const putConfig = (config: DirConfig): Promise<{ saved: string; changed: boolean }> => {
+  const init = jsonBody("PUT", config);
+  init.headers = { ...init.headers as Record<string, string>, ...configClient.headers };
+  return fetchJson(`${API}/configs/${encodeURIComponent(config.dir)}`, init);
+};
 
 /** Renames sheet `from` of `dir` (its PNG, its _fixed.png and the configs that name it). */
 export const renameSheet = (dir: string, from: string, to: string): Promise<{ to: string; files: string[]; configs: string[] }> =>
-  fetchJson(`${API}/rename/${encodeURIComponent(dir)}`, jsonBody("POST", { from, to }));
+  fetchJson(`${API}/rename/${encodeURIComponent(dir)}`, { ...jsonBody("POST", { from, to }), headers: { "Content-Type": "application/json", ...configClient.headers } });
 
 export const imageUrl = (dir: string, file: string): string =>
   `${API}/image?dir=${encodeURIComponent(dir)}&file=${encodeURIComponent(file)}`;

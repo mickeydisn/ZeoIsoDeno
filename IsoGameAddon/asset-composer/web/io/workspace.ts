@@ -3,7 +3,7 @@
  * The open config. Two modes:
  *  - "server": a config of IsoConf/asset-composer/ (server API, configFiles.ts).
  *              The config names the folder; the server reads the sheets and
- *              writes the export into <folder>/<output path>/.
+ *              its config pipeline writes the export into <folder>/<output path>/.
  *  - "files":  in-memory sheets (debug API), read-only.
  * The last server config is remembered (IndexedDB) to open it next time.
  */
@@ -12,6 +12,7 @@ import { fetchJson, okOrThrow } from "../../../lib/web/http.ts";
 import { filesIn, naturalCompare } from "../../../lib/web/fsAccess.ts";
 import { CONF_API, CONF_FILE, IDB_NAME, SOURCES_API } from "../../../lib/engine/asset/composer/constants.ts";
 import type { SheetEntry } from "./library.ts";
+import { configClient } from "../../../lib/web/configClient.ts";
 
 const isPng = (name: string) => name.toLowerCase().endsWith(".png");
 const store = createKvStore(IDB_NAME);
@@ -134,26 +135,6 @@ export class Workspace {
   /** Saves the config on the server. */
   async writeConfig(text: string): Promise<void> {
     if (!this.server) throw new Error("No config is open");
-    await api(encodeURIComponent(this.server), { method: "PUT", body: text });
-  }
-
-  /** Writes files into <folder>/<outputPath>/ on the server. */
-  async writeOutput(outputPath: string, files: { name: string; data: Blob }[]): Promise<void> {
-    if (!this.server) throw new Error("No config is open");
-    for (const file of files) {
-      await api(this.serverFile(outputPath ? `${outputPath}/${file.name}` : file.name), {
-        method: "PUT",
-        body: file.data,
-      });
-    }
-  }
-
-  /** Deletes the file <folder>/<outputPath>/<name> on the server (gone already: fine). */
-  async deleteOutput(outputPath: string, name: string): Promise<void> {
-    if (!this.server) throw new Error("No config is open");
-    const res = await fetch(`${CONF_API}/${this.serverFile(outputPath ? `${outputPath}/${name}` : name)}`, {
-      method: "DELETE",
-    });
-    if (res.status !== 404) await okOrThrow(res);
+    await api(encodeURIComponent(this.server), { method: "PUT", body: text, headers: configClient.headers });
   }
 }
