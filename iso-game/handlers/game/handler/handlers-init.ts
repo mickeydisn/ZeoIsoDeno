@@ -30,7 +30,8 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   log.debug("== Load Asset");
   _ctx.gameloop.assetLoader = await AssetLoaderOpti.create();
 
-  const { world, map, mapGen, persistence, chunkSync, sync, state } = _ctx.services;
+  const { world, map, mapGen, persistence, chunkSync, sync, state } =
+    _ctx.services;
   log.debug("== Load Word", _ctx);
   world.init();
 
@@ -80,7 +81,7 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
       });
       world.entities.push(entity);
     });
-    // CityEntity2 (v2) was moved to __archive__/iso-engine/entity/.
+    // CityEntity2 (v2) was moved to __archive__/iso-game/entity/.
     /*
     range(0, 50).forEach(() => {
       const entity = new CityEntity2(_ctx.world, {

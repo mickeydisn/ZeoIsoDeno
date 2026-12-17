@@ -34,7 +34,7 @@ export const CITY_CONF_VERSION = 1;
 /**
  * Map generator configs (Map Generator app): one folder per map style, with
  * one JSON file per step of the terrain (world, noise, relief, biomes, items).
- * default/ holds the game's values (iso-engine/map/factory).
+ * default/ holds the game's values (iso-game/map/factory).
  */
 export const MAP_CONF_DIR = `${CONF_DIR}/generator-map`;
 /** Version written in every iso-config/generator-map/<name>/*.json file. */
@@ -97,5 +97,14 @@ export const ASSET_DIRS_PERSO = [
   ["N", "S", "E", "W"],
   ["NW", "SW", "SE", "NE"],
 ] as const;
-export const ASSET_DIRS_ANIM = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] as const;
+export const ASSET_DIRS_ANIM = [
+  "N",
+  "NE",
+  "E",
+  "SE",
+  "S",
+  "SW",
+  "W",
+  "NW",
+] as const;
 export const ASSET_ANIM_FRAMES = 4;

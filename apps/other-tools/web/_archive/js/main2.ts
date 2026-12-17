@@ -1,7 +1,10 @@
-
-
 import { initializeEmptyEditor } from "./pallet/ImageEditorModule.ts";
-import { AssetLoaderPallet, TypeAsset, TypeAssetRow, TypeAssetSheet } from "./pallet/assetLoaderPallet.ts";
+import {
+  AssetLoaderPallet,
+  TypeAsset,
+  TypeAssetRow,
+  TypeAssetSheet,
+} from "./pallet/assetLoaderPallet.ts";
 import { AssetSelectorModule } from "./pallet/assetPalletInterface.ts";
 import { AssetWorkspaceModule } from "./pallet/assetWorkspace.ts";
 import { initializePaletteEditor } from "./pallet/ImageEditorColorPaletteModule.ts";
@@ -20,10 +23,10 @@ import { Uploader } from "./pallet/upload.ts";
 import { ImageActionModule } from "./pallet/imageActionModule.ts";
 
 /*
-import "../../iso-engine/worker/main/InterfaceModule.ts";
-import { initializeActionInterfaceModule } from "../../iso-engine/worker/main/InterfaceModule.ts";
-import { World } from "../../iso-engine/word.ts";
-import { CanvasMiniMap } from "../../iso-engine/mapIso/canvasMiniMap.ts";
+import "../../iso-game/worker/main/InterfaceModule.ts";
+import { initializeActionInterfaceModule } from "../../iso-game/worker/main/InterfaceModule.ts";
+import { World } from "../../iso-game/word.ts";
+import { CanvasMiniMap } from "../../iso-game/mapIso/canvasMiniMap.ts";
 */
 
 // Global reference to the Workspace instance
@@ -31,38 +34,33 @@ let workspaceModuleInstance: AssetWorkspaceModule | null = null;
 
 // --- Helper function to simulate a minimal empty canvas ---
 const createEmptyAsset = (label: string): TypeAsset => ({
-    group: "empty",
-    label: label,
-    cimage: new OffscreenCanvas(256, 256),
+  group: "empty",
+  label: label,
+  cimage: new OffscreenCanvas(256, 256),
 });
 
 // --- Helper function to create an empty sheet for the workspace ---
 const createEmptySheet = (name: string): TypeAssetSheet => ({
-    name: name,
-    cimage: new OffscreenCanvas(256, 256),
-    assets: [
-        [
-            createEmptyAsset("empty_a"), 
-            createEmptyAsset("empty_b"), 
-            createEmptyAsset("empty_c"), 
-            createEmptyAsset("empty_d")
-        ]
-    ] as TypeAssetRow[],
+  name: name,
+  cimage: new OffscreenCanvas(256, 256),
+  assets: [
+    [
+      createEmptyAsset("empty_a"),
+      createEmptyAsset("empty_b"),
+      createEmptyAsset("empty_c"),
+      createEmptyAsset("empty_d"),
+    ],
+  ] as TypeAssetRow[],
 });
-
-
 
 const editorMenu = new MenuIconModule({
-    divId: "menu-icon-container"
+  divId: "menu-icon-container",
 });
-editorMenu.addIcon('I', 'isogame-module', 'main-content');
-editorMenu.addIcon('T', 'isometric-grid-container', 'main-content');
-editorMenu.addIcon('S', 'sheet-editor-module', 'main-content');
+editorMenu.addIcon("I", "isogame-module", "main-content");
+editorMenu.addIcon("T", "isometric-grid-container", "main-content");
+editorMenu.addIcon("S", "sheet-editor-module", "main-content");
 
-editorMenu.addIcon('M', 'menu2', 'action-content');
-
-
-
+editorMenu.addIcon("M", "menu2", "action-content");
 
 /**
  * 💡 Custom handler for when a user clicks a row in the AssetSelectorModule (Palette).
@@ -70,64 +68,69 @@ editorMenu.addIcon('M', 'menu2', 'action-content');
  * * @param row The TypeAssetRow selected in the palette.
  */
 const handlePaletteRowClickToAdd = (row: TypeAssetRow): void => {
-    if (workspaceModuleInstance) {
-        
-        // 1. Create a deep copy of the row
-        // This is crucial! You must copy the row items to avoid modifying the 
-        // original palette data when editing the workspace.
-        const rowCopy: TypeAssetRow = row.map(asset => ({ ...asset })) as TypeAssetRow;
+  if (workspaceModuleInstance) {
+    // 1. Create a deep copy of the row
+    // This is crucial! You must copy the row items to avoid modifying the
+    // original palette data when editing the workspace.
+    const rowCopy: TypeAssetRow = row.map((asset) => ({
+      ...asset,
+    })) as TypeAssetRow;
 
-        // 2. Call the public method on the workspace instance
-        workspaceModuleInstance.addRow(rowCopy);
+    // 2. Call the public method on the workspace instance
+    workspaceModuleInstance.addRow(rowCopy);
 
-        console.log(`✅ Added new row to workspace from palette! (Row starts with: ${row[0].label})`);
-    } else {
-        console.error("Workspace module not initialized or accessible.");
-    }
+    console.log(
+      `✅ Added new row to workspace from palette! (Row starts with: ${
+        row[0].label
+      })`,
+    );
+  } else {
+    console.error("Workspace module not initialized or accessible.");
+  }
 };
 
 async function initializeAppWithLinkedModules() {
-    // 1. Load assets (The source data for the palette)
-    console.log("Loading assets...");
-    const assetPalette = await AssetLoaderPallet.create();
-    
-    // Check if the loader returned any usable sheet
-    if (assetPalette.assetSheets.length === 0) {
-        console.error("Asset Loader returned no sheets.");
-        return;
-    }
-    // const sourceSheet = assetPalette.assetSheets[0]; 
+  // 1. Load assets (The source data for the palette)
+  console.log("Loading assets...");
+  const assetPalette = await AssetLoaderPallet.create();
 
-    // 2. Prepare the Workspace Sheet (The destination data)
-    const workspaceSheet = createEmptySheet("My_Custom_Workspace");
+  // Check if the loader returned any usable sheet
+  if (assetPalette.assetSheets.length === 0) {
+    console.error("Asset Loader returned no sheets.");
+    return;
+  }
+  // const sourceSheet = assetPalette.assetSheets[0];
 
+  // 2. Prepare the Workspace Sheet (The destination data)
+  const workspaceSheet = createEmptySheet("My_Custom_Workspace");
 
-    // --- Setup Workspace Module (Destination) ---
-    const workspaceDivId = "workspace-container";
-    workspaceModuleInstance = new AssetWorkspaceModule({
-        assetSheet: workspaceSheet,
-        divId: workspaceDivId,
-        onSelect: (s) => console.log(`[Workspace State] Selected: ${s.type}`),
-        onClickSheet: (asset) => {
-            const up = new Uploader();
-            up.uploadCanvasImage(asset.cimage, "save/image/", "workspace.png")
-        } 
-    });
-    console.log("Workspace Module Initialized.");
+  // --- Setup Workspace Module (Destination) ---
+  const workspaceDivId = "workspace-container";
+  workspaceModuleInstance = new AssetWorkspaceModule({
+    assetSheet: workspaceSheet,
+    divId: workspaceDivId,
+    onSelect: (s) => console.log(`[Workspace State] Selected: ${s.type}`),
+    onClickSheet: (asset) => {
+      const up = new Uploader();
+      up.uploadCanvasImage(asset.cimage, "save/image/", "workspace.png");
+    },
+  });
+  console.log("Workspace Module Initialized.");
 
+  // --- Setup Palette Selector Module (Source) ---
+  const paletteDivId = "palette-container";
+  const selectorModuleInstance = new AssetSelectorModule({
+    assetSheets: assetPalette.assetSheets,
+    divId: paletteDivId,
+    onSelect: (s) => console.log(`[Palette State] Selected: ${s.type}`),
+    onClickRow: handlePaletteRowClickToAdd,
+  });
+  console.log(
+    "Palette Module Initialized. Click any row in the palette to add it to the workspace!",
+  );
 
-    // --- Setup Palette Selector Module (Source) ---
-    const paletteDivId = "palette-container";
-    const selectorModuleInstance = new AssetSelectorModule({
-        assetSheets: assetPalette.assetSheets,
-        divId: paletteDivId,
-        onSelect: (s) => console.log(`[Palette State] Selected: ${s.type}`),
-        onClickRow: handlePaletteRowClickToAdd,
-    });
-    console.log("Palette Module Initialized. Click any row in the palette to add it to the workspace!");
-
-    /*
-    ISO GRID 
+  /*
+    ISO GRID
     const isoGrid = initializeIsometricGrid( "isometric-grid-container")
     isoGrid.setHandlers({
         onClick: (x:number, y:number, z:number)  => {
@@ -139,42 +142,43 @@ async function initializeAppWithLinkedModules() {
     })
     */
 
-    // --------------
-    const sheetModulDiv = document.getElementById("sheet-editor-module") as HTMLElement
-    sheetModulDiv.innerHTML = `
+  // --------------
+  const sheetModulDiv = document.getElementById(
+    "sheet-editor-module",
+  ) as HTMLElement;
+  sheetModulDiv.innerHTML = `
         <div id="sheet-editor-container"></div>
     `;
-    const assetSheetEditor = createImageEditor("sheet")
-    assetSheetEditor.setHandlers({
-        onSave: (image) => {
-            const sheet : TypeAssetSheet = {
-                assets: [],
-                name: "Edited Sheet",
-                cimage: image.cimage,
-            }
-            workspaceModuleInstance?.loadSheetCImage(sheet.cimage)
-        },
-        onLoad:  () => { 
-            const sheet = workspaceModuleInstance?.getSheet()
-            if (! sheet) return;
-            const image : TypeImage = {cimage: sheet.cimage}
-            return image
-        },
-    });
+  const assetSheetEditor = createImageEditor("sheet");
+  assetSheetEditor.setHandlers({
+    onSave: (image) => {
+      const sheet: TypeAssetSheet = {
+        assets: [],
+        name: "Edited Sheet",
+        cimage: image.cimage,
+      };
+      workspaceModuleInstance?.loadSheetCImage(sheet.cimage);
+    },
+    onLoad: () => {
+      const sheet = workspaceModuleInstance?.getSheet();
+      if (!sheet) return;
+      const image: TypeImage = { cimage: sheet.cimage };
+      return image;
+    },
+  });
 
-
-    // initializeActionInterfaceModule('action-module')
-    /*
+  // initializeActionInterfaceModule('action-module')
+  /*
     imageEditor.setHandlers({
         onSave: (_) => console.log(`[Demo Save] image data ready for storage.`),
-        onLoad: () : TypeAsset | undefined => { 
+        onLoad: () : TypeAsset | undefined => {
             console.log(`[Demo Load] Simulating asynchronous image loading...`);
             return workspaceModuleInstance?.activAsset();
         },
     })
     */
 
-    /*
+  /*
     const miniMapContainer = document.getElementById("canva-mini-map") as HTMLCanvasElement;
 
     const world = new World();
@@ -185,17 +189,16 @@ async function initializeAppWithLinkedModules() {
     )
     minimap.drawUpdate(0, 0)
     */
-
 }
-
 
 // -----------------------
 // -----------------------
 // --------------
-function createImageEditor(prefix="") {
-
-    const imageModulDiv = document.getElementById(`${prefix}-editor-module`) as HTMLElement
-    imageModulDiv.innerHTML = `
+function createImageEditor(prefix = "") {
+  const imageModulDiv = document.getElementById(
+    `${prefix}-editor-module`,
+  ) as HTMLElement;
+  imageModulDiv.innerHTML = `
     <style>
         .editor-container {
             display:grid;
@@ -250,52 +253,50 @@ function createImageEditor(prefix="") {
         </div>
     </div>
     `;
-    
 
-    const actionButt = new ImageActionModule(`${prefix}-action-butt-container`)
-    actionButt.addButton('save', 'Save', ()=> {})
+  const actionButt = new ImageActionModule(`${prefix}-action-butt-container`);
+  actionButt.addButton("save", "Save", () => {});
 
-    const imageEditor = initializeEmptyEditor(`${prefix}-editor-container`);
+  const imageEditor = initializeEmptyEditor(`${prefix}-editor-container`);
 
-    const plugins = [
-        initializeOutlineEditor(`${prefix}-editor-outline-container`),
-        initializeLineEditor(`${prefix}-editor-line-container`),
-        initializeColorLineEditor(`${prefix}-editor-color-line-container`),
-        initializePaletteEditor(`${prefix}-editor-palette-container`),
-        initializeColorEditor(`${prefix}-editor-color-container`),
-        initializeTransformerEditor(`${prefix}-editor-transformer-container`),
-        // initializeEnhanceEditor(`${prefix}-editor-enhance-container`),
-        initializeWarpEditor(`${prefix}-editor-wrap-container`),
-        initializeFilterEditor(`${prefix}-editor-filter-container`)
-    ]
+  const plugins = [
+    initializeOutlineEditor(`${prefix}-editor-outline-container`),
+    initializeLineEditor(`${prefix}-editor-line-container`),
+    initializeColorLineEditor(`${prefix}-editor-color-line-container`),
+    initializePaletteEditor(`${prefix}-editor-palette-container`),
+    initializeColorEditor(`${prefix}-editor-color-container`),
+    initializeTransformerEditor(`${prefix}-editor-transformer-container`),
+    // initializeEnhanceEditor(`${prefix}-editor-enhance-container`),
+    initializeWarpEditor(`${prefix}-editor-wrap-container`),
+    initializeFilterEditor(`${prefix}-editor-filter-container`),
+  ];
 
-    const masks = [
-        initializeMaskBuilder(`${prefix}-mask-one-container`)
-    ]
+  const masks = [
+    initializeMaskBuilder(`${prefix}-mask-one-container`),
+  ];
 
-    
-    imageEditor.setHandlers({
-        onImageChange: (image) => {
-            plugins.forEach(p => p.loadImage(image))
-        }
+  imageEditor.setHandlers({
+    onImageChange: (image) => {
+      plugins.forEach((p) => p.loadImage(image));
+    },
+  });
+
+  plugins.forEach((p) => {
+    p.setHandlers({
+      onChange: (image) => {
+        imageEditor.loadImage(image);
+      },
     });
-
-    plugins.forEach(p => {
-        p.setHandlers({
-            onChange: (image) => {
-                imageEditor.loadImage(image)
-            },
-        })   
+  });
+  masks.forEach((p) => {
+    p.setHandlers({
+      onApply: (image) => {
+        imageEditor.loadMask(image);
+      },
     });
-    masks.forEach(p => {
-        p.setHandlers({
-            onApply: (image) => {
-                imageEditor.loadMask(image)
-            },
-        })   
-    });
+  });
 
-    return imageEditor        
+  return imageEditor;
 }
 
 // -----------------------

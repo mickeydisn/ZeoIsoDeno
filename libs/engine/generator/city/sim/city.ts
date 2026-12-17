@@ -1,5 +1,5 @@
 /**
- * Port of City (iso-engine/map/generator/city/city.ts) and of the path drawing
+ * Port of City (iso-game/map/generator/city/city.ts) and of the path drawing
  * actions of pathFactory.ts, on the simulator's map. Same steps, same order:
  *   1. `count` road steps: a crossing road if a node has the power for one,
  *      else a main road from an open end; then maybe a connecting road;
@@ -15,14 +15,25 @@ import type {
 import type { CitySectionKey } from "../conf.ts";
 import { CityNode } from "./graph.ts";
 import { PathFactory } from "./path.ts";
-import { type CityTile, type CityWorld, type Journal, newJournal, type TileAction } from "./world.ts";
+import {
+  type CityTile,
+  type CityWorld,
+  type Journal,
+  newJournal,
+  type TileAction,
+} from "./world.ts";
 
 // ---------- path drawing (pathFactory.ts) ----------
 
 type XY = { x: number; y: number };
 
 function drawSmoothLarge(list: XY[], p: CityPathParamSection): TileAction[] {
-  const out: TileAction[] = [{ func: "lvlAvgSquare", x: list[0].x, y: list[0].y, size: 14 }];
+  const out: TileAction[] = [{
+    func: "lvlAvgSquare",
+    x: list[0].x,
+    y: list[0].y,
+    size: 14,
+  }];
   for (const t of list) {
     out.push(
       { func: "clearItemSquare", x: t.x, y: t.y, size: 3 },
@@ -53,16 +64,28 @@ function drawEndPlatform(list: XY[], p: CityPathParamSection): TileAction[] {
 }
 
 const drawFrise = (list: XY[]): TileAction[] =>
-  list.map((t) => ({ func: "setFriseSquare", x: t.x, y: t.y, size: 3, isFrise: true }));
+  list.map((t) => ({
+    func: "setFriseSquare",
+    x: t.x,
+    y: t.y,
+    size: 3,
+    isFrise: true,
+  }));
 
-export const actionDrawPathAndPlatform = (list: XY[], p: CityPathParamSection): TileAction[] => [
+export const actionDrawPathAndPlatform = (
+  list: XY[],
+  p: CityPathParamSection,
+): TileAction[] => [
   ...drawSmoothLarge(list, p),
   ...drawSmoothClose(list, p),
   ...drawEndPlatform(list, p),
   ...drawFrise(list),
 ];
 
-export const actionDrawPath = (list: XY[], p: CityPathParamSection): TileAction[] => [
+export const actionDrawPath = (
+  list: XY[],
+  p: CityPathParamSection,
+): TileAction[] => [
   ...drawSmoothLarge(list, p),
   ...drawSmoothClose(list, p),
   ...drawFrise(list),
@@ -101,7 +124,12 @@ export interface CityRun {
   center: [number, number];
 }
 
-type EvalRoad = { eval: number; startNode: CityNode; endNode: CityNode; param: CityPathParamSection };
+type EvalRoad = {
+  eval: number;
+  startNode: CityNode;
+  endNode: CityNode;
+  param: CityPathParamSection;
+};
 
 /** Radius in tiles beyond which a point scores 0 (hard-coded in the game's evalNode). */
 export const CITY_RADIUS = 140;
@@ -131,25 +159,67 @@ export class SimCity {
     for (let i = 0; i < param.count; i++) {
       const best = this.nextBestRoad();
       if (!best) {
-        this.record({ kind: "none", section: "mainRoad", loop: i, from: [-1, -1], to: [-1, -1], path: null });
+        this.record({
+          kind: "none",
+          section: "mainRoad",
+          loop: i,
+          from: [-1, -1],
+          to: [-1, -1],
+          path: null,
+        });
         continue;
       }
-      const section: CitySectionKey = best.param === param.crossingRoad ? "crossingRoad" : "mainRoad";
-      this.createNewRoad(best.startNode, best.endNode, best.param, "road", section, i);
-      best.endNode.propagatePowerAction(best.param.powerCost, best.param.powerIter, best.endNode);
+      const section: CitySectionKey = best.param === param.crossingRoad
+        ? "crossingRoad"
+        : "mainRoad";
+      this.createNewRoad(
+        best.startNode,
+        best.endNode,
+        best.param,
+        "road",
+        section,
+        i,
+      );
+      best.endNode.propagatePowerAction(
+        best.param.powerCost,
+        best.param.powerIter,
+        best.endNode,
+      );
 
-      const near = best.endNode.getNearConnectedNode(param.connectRoad.length, 5);
+      const near = best.endNode.getNearConnectedNode(
+        param.connectRoad.length,
+        5,
+      );
       if (near) {
-        this.createNewRoad(best.endNode, CityNode.FromNodeGraph(near), param.connectRoad, "connect", "connectRoad", i);
+        this.createNewRoad(
+          best.endNode,
+          CityNode.FromNodeGraph(near),
+          param.connectRoad,
+          "connect",
+          "connectRoad",
+          i,
+        );
       }
     }
     for (let i = 0; i < param.mainBuilding.count; i++) {
       const best = this.nextBestBuilding();
       if (!best) {
-        this.record({ kind: "none", section: "mainBuilding", loop: i, from: [-1, -1], to: [-1, -1], path: null });
+        this.record({
+          kind: "none",
+          section: "mainBuilding",
+          loop: i,
+          from: [-1, -1],
+          to: [-1, -1],
+          path: null,
+        });
         continue;
       }
-      this.createNewBuilding(best.startNode, best.endNode, best.param as CityPathParamSection_Building, i);
+      this.createNewBuilding(
+        best.startNode,
+        best.endNode,
+        best.param as CityPathParamSection_Building,
+        i,
+      );
     }
     return {
       steps: this.steps,
@@ -164,35 +234,53 @@ export class SimCity {
     };
   }
 
-  private record(step: Omit<CityStep, "journal">, journal: Journal = newJournal()): CityStep {
+  private record(
+    step: Omit<CityStep, "journal">,
+    journal: Journal = newJournal(),
+  ): CityStep {
     const full = { ...step, journal };
     this.steps.push(full);
     return full;
   }
 
   nextBestBuilding(): EvalRoad | null {
-    const nodes = this.gridNodes.filter((n) => n.link.length < 4 && n.childs.length > 0);
+    const nodes = this.gridNodes.filter((n) =>
+      n.link.length < 4 && n.childs.length > 0
+    );
     return this.createBestRoadAgroundNodeList(nodes, this.param.mainBuilding);
   }
 
   nextBestRoad(): EvalRoad | null {
     const cross = this.gridNodes
       .filter((n) =>
-        n.link.length < 3 && n.childs.length > 0 && n.powerAction >= (this.param.crossingRoad.powerCondition | 0)
+        n.link.length < 3 && n.childs.length > 0 &&
+        n.powerAction >= (this.param.crossingRoad.powerCondition | 0)
       )
       .filter((n) => {
         const near = [...new Set(n.getGraphNodeFrom(0))];
-        return near.map((g) => g.node.link.length).reduce((acc, v) => acc + v, 0) <= 6;
+        return near.map((g) => g.node.link.length).reduce(
+          (acc, v) => acc + v,
+          0,
+        ) <= 6;
       });
     if (cross.length > 0) {
-      const best = this.createBestRoadAgroundNodeList(cross, this.param.crossingRoad);
+      const best = this.createBestRoadAgroundNodeList(
+        cross,
+        this.param.crossingRoad,
+      );
       if (best) return best;
     }
     this.openNodes = this.openNodes.filter((n) => n.link.length < 2);
-    return this.createBestRoadAgroundNodeList(this.openNodes, this.param.mainRoad);
+    return this.createBestRoadAgroundNodeList(
+      this.openNodes,
+      this.param.mainRoad,
+    );
   }
 
-  createBestRoadAgroundNodeList(nodes: CityNode[], param: CityPathParamSectionGrow): EvalRoad | null {
+  createBestRoadAgroundNodeList(
+    nodes: CityNode[],
+    param: CityPathParamSectionGrow,
+  ): EvalRoad | null {
     const list: EvalRoad[] = nodes.map((startNode) => {
       const newNode = startNode.getBestNearNode(param);
       if (newNode) {
@@ -206,8 +294,12 @@ export class SimCity {
 
   evalNode(node: CityNode): number {
     const centerDistance = this.centerNode.nodeMap.nodeDistance(node.nodeMap);
-    const centerFactor = centerDistance > CITY_RADIUS ? 0 : 1 - centerDistance / CITY_RADIUS;
-    const minDistance = node.nodeMap.nodeMeanMinDisance(this.gridNodes.map((n) => n.nodeMap));
+    const centerFactor = centerDistance > CITY_RADIUS
+      ? 0
+      : 1 - centerDistance / CITY_RADIUS;
+    const minDistance = node.nodeMap.nodeMeanMinDisance(
+      this.gridNodes.map((n) => n.nodeMap),
+    );
     return centerFactor * minDistance;
   }
 
@@ -252,7 +344,12 @@ export class SimCity {
     }, journal);
   }
 
-  createNewBuilding(startNode: CityNode, newNode: CityNode, param: CityPathParamSection_Building, loop: number): void {
+  createNewBuilding(
+    startNode: CityNode,
+    newNode: CityNode,
+    param: CityPathParamSection_Building,
+    loop: number,
+  ): void {
     const journal = newJournal();
     this.world.journal = journal;
     startNode.addChild(newNode);

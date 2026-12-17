@@ -6,7 +6,7 @@
  *
  * If you change the defaults on purpose, dump the fixture again.
  *
- *   deno test -A iso-engine/map/tests
+ *   deno test -A iso-game/map/tests
  */
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { Chunk } from "@engine/map/chunk.ts";
@@ -18,15 +18,37 @@ import { World } from "../../world/world.ts";
 import { defaultMapConf } from "@engine/generator/map/conf.ts";
 
 type Row = [
-  number, number, // x y
-  number, number, number, number, number, number, // rLvl rLvl2 rPeak rErosion rFlore rBuildTile
-  number, number, number, number, // peakValue genLvl genLvlWater genLvl2
-  number, number, number, number, // fLvl fTemp fHydro fDensity
-  string, string, string, // peakType biome id, name
-  number, number, number, number, // genColor
+  number,
+  number, // x y
+  number,
+  number,
+  number,
+  number,
+  number,
+  number, // rLvl rLvl2 rPeak rErosion rFlore rBuildTile
+  number,
+  number,
+  number,
+  number, // peakValue genLvl genLvlWater genLvl2
+  number,
+  number,
+  number,
+  number, // fLvl fTemp fHydro fDensity
+  string,
+  string,
+  string, // peakType biome id, name
+  number,
+  number,
+  number,
+  number, // genColor
   string | null, // item key
 ];
-const golden: { seed: string; near: Row[]; wide: Row[]; chunks: Record<string, number[]> } = JSON.parse(
+const golden: {
+  seed: string;
+  near: Row[];
+  wide: Row[];
+  chunks: Record<string, number[]>;
+} = JSON.parse(
   Deno.readTextFileSync(new URL("./golden_tiles.json", import.meta.url)),
 );
 
@@ -34,18 +56,63 @@ const gen = new GeneratorSource();
 const fm = new MapStore(gen);
 const rawTile = (x: number, y: number) => gen.cellAt(x, y);
 
-const close = (a: number, b: number, at: string) => assertAlmostEquals(a, b, 1e-9 * Math.max(1, Math.abs(b)), at);
+const close = (a: number, b: number, at: string) =>
+  assertAlmostEquals(a, b, 1e-9 * Math.max(1, Math.abs(b)), at);
 
 function checkRow(r: Row) {
-  const [x, y, rLvl, rLvl2, rPeak, rErosion, rFlore, rBuildTile, peakValue, genLvl, genLvlWater, genLvl2, fLvl, fTemp, fHydro, fDensity, peakType, biomeId, biomeName, cr, cg, cb, ca, item] = r;
+  const [
+    x,
+    y,
+    rLvl,
+    rLvl2,
+    rPeak,
+    rErosion,
+    rFlore,
+    rBuildTile,
+    peakValue,
+    genLvl,
+    genLvlWater,
+    genLvl2,
+    fLvl,
+    fTemp,
+    fHydro,
+    fDensity,
+    peakType,
+    biomeId,
+    biomeName,
+    cr,
+    cg,
+    cb,
+    ca,
+    item,
+  ] = r;
   const t = rawTile(x, y);
   const at = `(${x}, ${y})`;
-  for (const [mine, theirs] of [
-    [t.rLvl, rLvl], [t.rLvl2, rLvl2], [t.rPeak, rPeak], [t.rErosion, rErosion], [t.rFlore, rFlore], [t.rBuildTile, rBuildTile],
-    [t.peakValue, peakValue], [t.genLvl, genLvl], [t.genLvlWater, genLvlWater], [t.genLvl2, genLvl2],
-  ]) close(mine, theirs, at);
-  assertEquals([t.fLvl, t.fTemp, t.fHydro, t.fDensity], [fLvl, fTemp, fHydro, fDensity], at);
-  assertEquals([t.peakType, t.biome.id, t.biome.name], [peakType, biomeId, biomeName], at);
+  for (
+    const [mine, theirs] of [
+      [t.rLvl, rLvl],
+      [t.rLvl2, rLvl2],
+      [t.rPeak, rPeak],
+      [t.rErosion, rErosion],
+      [t.rFlore, rFlore],
+      [t.rBuildTile, rBuildTile],
+      [t.peakValue, peakValue],
+      [t.genLvl, genLvl],
+      [t.genLvlWater, genLvlWater],
+      [t.genLvl2, genLvl2],
+    ]
+  ) close(mine, theirs, at);
+  assertEquals([t.fLvl, t.fTemp, t.fHydro, t.fDensity], [
+    fLvl,
+    fTemp,
+    fHydro,
+    fDensity,
+  ], at);
+  assertEquals([t.peakType, t.biome.id, t.biome.name], [
+    peakType,
+    biomeId,
+    biomeName,
+  ], at);
   assertEquals([...t.genColor], [cr, cg, cb, ca], at);
   assertEquals(t.genItems[0]?.key ?? null, item, at);
   return fLvl;
@@ -71,7 +138,10 @@ Deno.test("golden: every raw and derived value of a tile equals the game's", () 
 Deno.test("golden: scaled level at every level byte (pins at 64 and 196 included)", () => {
   const seen = new Set<number>();
   for (const r of golden.wide) seen.add(checkRow(r));
-  assert(seen.has(64) && seen.has(196), "the pinned bytes are not in the fixture");
+  assert(
+    seen.has(64) && seen.has(196),
+    "the pinned bytes are not in the fixture",
+  );
 });
 
 Deno.test("golden: smoothed levels equal the game's chunks (negative chunks included)", () => {
@@ -79,7 +149,13 @@ Deno.test("golden: smoothed levels equal the game's chunks (negative chunks incl
     const [cx, cy] = key.split(",").map(Number);
     const chunk = new Chunk(fm, cx, cy);
     for (let i = 0; i < CHUNK_SIZE; i++) {
-      for (let j = 0; j < CHUNK_SIZE; j++) close(chunk.get(i, j).lvl, lvls[i * CHUNK_SIZE + j], `chunk ${key} (${i}, ${j})`);
+      for (let j = 0; j < CHUNK_SIZE; j++) {
+        close(
+          chunk.get(i, j).lvl,
+          lvls[i * CHUNK_SIZE + j],
+          `chunk ${key} (${i}, ${j})`,
+        );
+      }
     }
   }
 });
@@ -104,7 +180,12 @@ Deno.test("another map config reaches the tiles", () => {
     gen.setConf(conf);
     const after = rawTile(100, 100);
     assert(after.rLvl !== before.rLvl, "the seed did not change the noise");
-    assertEquals(after.biome.id, conf.biomes.biomes[conf.biomes.biomes.findIndex((b) => b.id === conf.biomes.special.ocean)].id);
+    assertEquals(
+      after.biome.id,
+      conf.biomes.biomes[
+        conf.biomes.biomes.findIndex((b) => b.id === conf.biomes.special.ocean)
+      ].id,
+    );
   } finally {
     gen.setConf(defaultMapConf());
   }

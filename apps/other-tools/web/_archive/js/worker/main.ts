@@ -1,9 +1,6 @@
-import { GridMapDrawers } from "../../../iso-engine/mapIso/grid.ts";
+import { GridMapDrawers } from "../../../iso-game/mapIso/grid.ts";
 import { GlobalState, initMenu, updatGlobalJSON } from "../gobalState.ts";
 import { MenuIconModule } from "../pallet/MenuIconModule.ts";
-
-
-
 
 // initMenu();
 // updatGlobalJSON(GlobalState);
@@ -12,27 +9,24 @@ import { MenuIconModule } from "../pallet/MenuIconModule.ts";
 // Init Header Menu
 // ----------------------------------------------------------------------------
 const editorMenu = new MenuIconModule({
-  divId: "menu-icon-container"
+  divId: "menu-icon-container",
 });
-editorMenu.addIcon('I', 'isogame-module', 'main-content');
-editorMenu.addIcon('T', 'isometric-grid-container', 'main-content');
-editorMenu.addIcon('S', 'sheet-editor-module', 'main-content');
+editorMenu.addIcon("I", "isogame-module", "main-content");
+editorMenu.addIcon("T", "isometric-grid-container", "main-content");
+editorMenu.addIcon("S", "sheet-editor-module", "main-content");
 
-editorMenu.addIcon('M', 'menu2', 'action-content');
-
-
+editorMenu.addIcon("M", "menu2", "action-content");
 
 // ============================================================================
 // CREATE WORKER
 // ============================================================================
 
 const gameWorker = new Worker(
-    new URL("./mainWorker.ts", import.meta.url).href,
-    {
-      type: "module",
-    },
-  );
-
+  new URL("./mainWorker.ts", import.meta.url).href,
+  {
+    type: "module",
+  },
+);
 
 // ============================================================================
 // CREATE SHARE ELEMENT
@@ -44,7 +38,6 @@ const canvasImageMap = document.getElementById(
 ) as HTMLCanvasElement;
 
 let gridMapDrawer: GridMapDrawers | null = null;
-
 
 // ============================================================================
 // == LOOP
@@ -82,12 +75,8 @@ function stopLoop() {
   _shouldRun = false;
 }
 
-
 // ============================================================================
 // == Start Drawing and Worker Loop
 // ============================================================================
 
 startLoop();
-
-
-

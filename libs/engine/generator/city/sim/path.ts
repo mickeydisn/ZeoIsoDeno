@@ -1,5 +1,5 @@
 /**
- * Port of PathFactory (iso-engine/map/generator/city/pathFactory.ts) on the
+ * Port of PathFactory (iso-game/map/generator/city/pathFactory.ts) on the
  * simulator's map, with the same results: a best-first search that always
  * expands the lowest score, ties in the order tiles were found. The game sorts
  * its open list at each step; this uses a heap ordered by (score, order),
@@ -83,7 +83,10 @@ export class PathFactory<T extends CityTile = CityTile> {
     return PathFactory.tilesMoveCount(t1, t2) - (t1.building ? 100 : 0);
   }
 
-  createPath(pStart: { x: number; y: number }, pEnd: { x: number; y: number }): T[] | null {
+  createPath(
+    pStart: { x: number; y: number },
+    pEnd: { x: number; y: number },
+  ): T[] | null {
     const start = this.world.getTile(pStart.x, pStart.y);
     const end = this.world.getTile(pEnd.x, pEnd.y);
     const all = new Set<CityTile>([start]);
@@ -97,7 +100,9 @@ export class PathFactory<T extends CityTile = CityTile> {
       const best = open.pop()!.tile;
       const nears = this.axeCount === 4 ? best.nearTiles : best.nearSquareTiles;
       for (const n of nears) {
-        if (PathFactory.canMove(best, n) && !all.has(n) && this.isValideTile(n)) {
+        if (
+          PathFactory.canMove(best, n) && !all.has(n) && this.isValideTile(n)
+        ) {
           all.add(n);
           parent.set(n, best);
           open.push({ score: this.score(n, end), seq: seq++, tile: n });

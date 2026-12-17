@@ -1,10 +1,10 @@
 /**
- * iso-engine/ runs in the game's web worker: no `Deno.*` and no oak.
+ * iso-game/ runs in the game's web worker: no `Deno.*` and no oak.
  * The server side lives in libs/server/ (assetConfigFiles.ts, world/).
  * Test files are skipped (they run under `deno test`); comments are
  * skipped too, only code lines are checked.
  *
- *   deno test -A iso-engine/tests
+ *   deno test -A iso-game/tests
  */
 import { assertEquals } from "@std/assert";
 import { dirname, fromFileUrl, join, relative, resolve } from "jsr:@std/path@1";
@@ -22,14 +22,18 @@ async function* tsFiles(dir: string): AsyncGenerator<string> {
   }
 }
 
-Deno.test("iso-engine/ holds no server code (Deno.*, oak)", async () => {
+Deno.test("iso-game/ holds no server code (Deno.*, oak)", async () => {
   const bad: string[] = [];
   for await (const file of tsFiles(GAME)) {
     const lines = (await Deno.readTextFile(file)).split("\n");
     lines.forEach((line, i) => {
       const code = line.trimStart();
-      if (code.startsWith("//") || code.startsWith("*") || code.startsWith("/*")) return;
-      if (SERVER_CODE.test(line)) bad.push(`${relative(ROOT, file)}:${i + 1}: ${code}`);
+      if (
+        code.startsWith("//") || code.startsWith("*") || code.startsWith("/*")
+      ) return;
+      if (SERVER_CODE.test(line)) {
+        bad.push(`${relative(ROOT, file)}:${i + 1}: ${code}`);
+      }
     });
   }
   assertEquals(bad, []);

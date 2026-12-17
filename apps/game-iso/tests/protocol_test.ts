@@ -13,7 +13,7 @@ import { indexGameHandler } from "@iso-game/handlers/handlers.ts";
 import { indexScreenHandler } from "../web/js/screen/index.ts";
 
 const ROOT = resolve(dirname(fromFileUrl(import.meta.url)), "../../..");
-const ENGINE = join(ROOT, "iso-engine");
+const ENGINE = join(ROOT, "iso-game");
 const WEB_JS = join(ROOT, "apps/game-iso/web/js");
 
 async function* tsFiles(dir: string): AsyncGenerator<string> {

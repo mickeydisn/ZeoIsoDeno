@@ -15,7 +15,7 @@ Reference apps, best one to copy first:
 | Sheet Editor | `/asset-sheet-editor/` | `apps/asset-sheet-editor/` | **The model for the side menus** (section 6). One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save writes the config and the server pipeline renders the `_fixed.png` (`lib/engine/asset/sheet/`) |
 | City Config Editor | `/generator-city/` | `apps/generator-city/` | **The model for the header** (section 4). A game generator ported to run on a square of the game's world in a web worker, drawn over the nav map (`lib/web/navMap.ts`), a replay of its steps, fields made from a spec shared with the game (`lib/engine/generator/city/`) |
 | Map Generator | `/generator-map/` | `apps/generator-map/` | A config **folder** of several files (one per step), a game generator ported with a golden test against the game, every intermediate layer shown on the endless map (`lib/web/worldView.ts`, `lib/web/mapGenPool.ts`), a worker that caches its first step (`lib/engine/generator/map/`) |
-| World | `/game-world/` | `apps/game-world/` | **The model for an app on the game's db.** Saved worlds, one SQLite file each, read and written through `iso-engine/map/persistence`; the Map Generator's endless map, without its editor (`lib/engine/world/`) |
+| World | `/game-world/` | `apps/game-world/` | **The model for an app on the game's db.** Saved worlds, one SQLite file each, read and written through `iso-game/map/persistence`; the Map Generator's endless map, without its editor (`lib/engine/world/`) |
 
 `apps/game-iso/` (the game page) and `apps/tools-old/` (older tools)
 are older and don't follow this pattern. Don't use them as models.
@@ -81,7 +81,7 @@ libs/
 Rules:
 
 - The engine never imports from an app folder, from `lib/web/`, from
-  `lib/server/` or from the game (`iso-engine/`); `libs/engine/tests/
+  `lib/server/` or from the game (`iso-game/`); `libs/engine/tests/
   no_game_imports_test.ts` checks it. It may import `libs/engine/config/paths.ts`.
   The shared config modules live in the engine (e.g.
   `generator/city/conf.ts`, `asset/sheetConfig.ts`); the game imports them
@@ -654,10 +654,10 @@ starts at row `k × span`, so the slot views work as for a sheet.
   `default/` cannot be deleted and is written from the defaults when missing.
   Save sends every file and the server rewrites only the changed ones.
 - **Generator** (`generate.ts`): the game's terrain, driven by the config. The
-  game uses it too (since Phase 9): `iso-engine/map/factory/mapGenerator.ts`
+  game uses it too (since Phase 9): `iso-game/map/factory/mapGenerator.ts`
   runs it for each chunk and loads `iso-config/generator-map/default` at start,
   so a change saved in `default/` shows in the game after a reload. The old
-  game generator is gone; `iso-engine/map/tests/` checks the default config
+  game generator is gone; `iso-game/map/tests/` checks the default config
   against `golden_tiles.json`, values dumped from it. Change the defaults on
   purpose → dump the fixture again.
 - A region keeps every intermediate field (`MapRegion`); `layers.ts` lists

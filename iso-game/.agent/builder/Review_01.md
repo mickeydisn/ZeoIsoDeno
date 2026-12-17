@@ -1,6 +1,6 @@
-# Review: `iso-engine/`
+# Review: `iso-game/`
 
-Scope: everything under `iso-engine/` (about 200 files, 23k lines). The
+Scope: everything under `iso-game/` (about 200 files, 23k lines). The
 review is based on reading the code. Nothing was run.
 
 Plan of the document:
@@ -22,7 +22,7 @@ Links are relative to this file.
 ## 1. The current structure
 
 ```
-iso-engine/
+iso-game/
   gameWorker.ts          Web-worker entry point: builds the context, owns the frame loop (FPS, tick, draw)
   word.ts                World singleton (seed, entities, tick). "word" = World
 
@@ -82,7 +82,7 @@ iso-engine/
 
 Who imports it from outside: `apps/game-iso/web/` (main thread + worker
 bootstrap), `apps/generator-city/`, and `webServer.ts` (persistence routers).
-The alias is `@iso-game/` → `./iso-engine/` in `deno.json`.
+The alias is `@iso-game/` → `./iso-game/` in `deno.json`.
 
 ---
 
@@ -169,7 +169,7 @@ other folders deserve the same.
 ### 3.1 The concepts, in one picture
 
 ```
- main thread (apps/game-iso/web)                     game worker (iso-engine)
+ main thread (apps/game-iso/web)                     game worker (iso-game)
  ───────────────────────────────                     ─────────────────────────────────────────────
   UI menus ── msgToWorker.setActiveTool ──────────▶  game handler ──▶ ToolState (active tool, brush, colour…)
   canvas  ── msgToWorker.mouseClick ──────────────▶  game handler ──▶ Tool.execute(x, y, ctx)
@@ -335,7 +335,7 @@ A layer may import only from layers below it.
 ### 5.2 Proposed tree
 
 ```
-iso-engine/
+iso-game/
   core/
     bus/                    ← etc/handlers/ (unchanged code, renamed folder)
     utils/                  ← etc/utils/color.ts (drop SingletonBase)
@@ -415,7 +415,7 @@ Moved **out** of the engine:
 - `handlers/screen/` → `apps/game-iso/web/js/screen/`. It runs on the main
   thread and uses the DOM. The engine keeps only `protocol/toScreen.ts`, the
   types the screen handlers must implement.
-- `__archive__/iso-engine/` (repo root `__archive__` already exists) receives
+- `__archive__/iso-game/` (repo root `__archive__` already exists) receives
   `action_deprecated/` once `city/` and `building/` are migrated,
   `entity/v1/v2`, `cityEntity2.ts`, `simplex-noise.js`, `toolCmd.ts`.
 
@@ -621,7 +621,7 @@ edit.
 
 ## 7. Boundaries with `libs/engine/` and `apps/game-iso/web/js/`
 
-Scope: only the code that crosses the `iso-engine/` border, found by
+Scope: only the code that crosses the `iso-game/` border, found by
 following imports in both directions. The insides of `libs/engine/` and of
 the menu were not reviewed (the menu has its own review in
 `apps/game-iso/web/js/menu/REVIEW-PROPOSAL.md`).
@@ -633,19 +633,19 @@ the menu were not reviewed (the menu has its own review in
 | `iso-config/` | constants + the JSON configs | nothing |
 | `libs/engine/` | **pure, shared** code: config formats, generators, iso geometry, asset layout. Runs in the worker, the server, the tool apps and the tests | `iso-config/` only |
 | `libs/server/`, `libs/web/` | server-only (Deno, oak, SQLite) / browser-only (DOM) helpers | `libs/engine/`, `iso-config/` |
-| `iso-engine/` | **the game runtime**: world state, tools, actions, worker loop, render, persistence client, the `protocol/` | `libs/engine/`, `iso-config/` |
-| `apps/game-iso/` | the game page (DOM, menu, keyboard, screen handlers) and the game's server routes | `iso-engine/protocol/`, `libs/web/`, `libs/server/` |
-| other `apps/*` (tools) | their UI + config files | `libs/*`; **not** `iso-engine/` |
+| `iso-game/` | **the game runtime**: world state, tools, actions, worker loop, render, persistence client, the `protocol/` | `libs/engine/`, `iso-config/` |
+| `apps/game-iso/` | the game page (DOM, menu, keyboard, screen handlers) and the game's server routes | `iso-game/protocol/`, `libs/web/`, `libs/server/` |
+| other `apps/*` (tools) | their UI + config files | `libs/*`; **not** `iso-game/` |
 
-So the arrows go one way: `apps → iso-engine → libs/engine → iso-config`.
+So the arrows go one way: `apps → iso-game → libs/engine → iso-config`.
 Today they go every way.
 
 ### 7.2 What crosses the border today
 
-**`libs/engine/` imports `iso-engine/` (backwards: the library depends on the game).**
-All with relative paths such as `../../../../iso-engine/...`.
+**`libs/engine/` imports `iso-game/` (backwards: the library depends on the game).**
+All with relative paths such as `../../../../iso-game/...`.
 
-| `iso-engine` module | Imported by |
+| `iso-game` module | Imported by |
 | --- | --- |
 | `mapIso/asset/assetOptiConfig.ts` (sheet layout, types) | `libs/engine/asset/{composer,manager,…}`, `libs/server/config`, asset apps (11 imports) |
 | `mapIso/asset/assetPlacement.ts` (where a cell is drawn on its tile) | `libs/engine/asset/tileIso/*`, tests |
@@ -655,21 +655,21 @@ All with relative paths such as `../../../../iso-engine/...`.
 | `map/factory/data/{biomes,items}.ts` (default tables) | `libs/engine/generator/map/conf.ts` |
 | `word.ts`, `map/object/{chunk,tileRaw}.ts` | `libs/engine/generator/map` (`conf.ts` + golden test) |
 
-**Other packages that import `iso-engine/`:**
+**Other packages that import `iso-game/`:**
 
-| `iso-engine` module | Imported by | Problem |
+| `iso-game` module | Imported by | Problem |
 | --- | --- | --- |
 | `mapIso/asset/assetConfigFiles.ts` | `libs/server/config`, `apps/asset-*`, `apps/generator-map` | an **oak router using `Deno.*`** inside the engine that runs in a worker |
 | `map/persistence/map/mapRouter.ts`, `user/userRouter.ts`, `db/serverDatabase.ts` | root `webServer.ts`, `apps/game-world/worldFiles.ts` | **server code** (oak + SQLite) in the engine |
 | `map/persistence/const.ts` | `libs/engine/world`, `apps/game-world` | fine as a constant, wrong home |
 | `mapIso/grid.ts`, `worker/main/InterfaceModule.ts`, `word.ts` | `apps/tools-old/web/_archive/` | archive only |
 
-**`iso-engine/` imports the web app** (already listed in 4.6):
+**`iso-game/` imports the web app** (already listed in 4.6):
 `handlers/game/handler/{handlers-interaction,tickUpdateKeyboard}.ts` →
 `@iso-web/js/main/keyboad.ts` (only for the type `TypeKeysActionUpdate`);
 `handlers/screen/handler/*` → `@iso-web/js/menu/{sections/assetMenu,infoCard}.ts`.
 
-**`apps/game-iso/web/js/` imports from `iso-engine/`:**
+**`apps/game-iso/web/js/` imports from `iso-game/`:**
 
 | Import | Used for | Problem |
 | --- | --- | --- |
@@ -680,14 +680,14 @@ All with relative paths such as `../../../../iso-engine/...`.
 | `map/object/itemsBox.ts`, `map/generator/wcBuilding2/wcAbstractBuildConf.ts`, `map/persistence/...` | asset menu, building dialog, potion list | UI imports model classes for their types |
 | `menu/sections/*` (18 times) | `postMessage({ action: "setActiveTool", toolId })` | raw `postMessage`, not the typed bus (also in `keyboad.ts`: `"updateKeyboard"`) |
 
-Half of these use `@iso-game/`, half use `../../../../../../iso-engine/`.
+Half of these use `@iso-game/`, half use `../../../../../../iso-game/`.
 
 ### 7.3 Two implementations of the same thing
 
 `libs/engine/` already holds newer, config-driven, tested versions of what
 the game runs. The game still uses its own copy.
 
-| Topic | Game (`iso-engine/`) | Tools (`libs/engine/`) | State |
+| Topic | Game (`iso-game/`) | Tools (`libs/engine/`) | State |
 | --- | --- | --- | --- |
 | Terrain generator | `map/factory/` (`FactoryTile*`, `ChunkGen`), tables hard-coded in `factory/data/` | `generator/map/` driven by a `MapConf` from `iso-config/`, "pure: runs in the web worker" | golden test `generator/map/tests/map_test.ts` proves same tiles with the default config |
 | City | `map/generator/city/` on `action_deprecated` | `generator/city/sim/` ("Port of City … same steps, same order") | golden test in `apps/generator-city/tests/` |
@@ -699,10 +699,10 @@ Each pair means two places to fix a bug, and a config edited in
 
 ### 7.4 What moves where
 
-**Out of `iso-engine/` → `libs/engine/`** (pure code shared with the tools;
+**Out of `iso-game/` → `libs/engine/`** (pure code shared with the tools;
 breaks every backward import of 7.2):
 
-| From `iso-engine/` | To | Why |
+| From `iso-game/` | To | Why |
 | --- | --- | --- |
 | `mapIso/asset/assetOptiConfig.ts` | `libs/engine/asset/sheetConfig.ts` | sheet format, used by 4 apps + server |
 | `mapIso/asset/assetPlacement.ts` | `libs/engine/asset/placement.ts` | numbers shared by game render and asset tools |
@@ -712,21 +712,21 @@ breaks every backward import of 7.2):
 | `map/factory/scripts/simplex-noise.ts`, `etc/utils/color.ts` | `libs/engine/core/` | pure helpers |
 | `map/persistence/const.ts` | `libs/engine/world/` | world db names, already read there |
 
-**Out of `iso-engine/` → `libs/server/` or `apps/game-iso/`** (not worker code):
+**Out of `iso-game/` → `libs/server/` or `apps/game-iso/`** (not worker code):
 
-| From `iso-engine/` | To |
+| From `iso-game/` | To |
 | --- | --- |
 | `mapIso/asset/assetConfigFiles.ts` (oak router, `Deno.*`) | `libs/server/assetConfigFiles.ts` (keep `ASSET_CONFIG_URL` in `iso-config`) |
 | `map/persistence/db/serverDatabase.ts`, `map/mapRouter.ts`, `user/userRouter.ts` | `apps/game-iso/server/` (or `libs/server/world/` since `apps/game-world` also opens the db) |
 | `handlers/screen/` (DOM, main thread) | `apps/game-iso/web/js/screen/` |
 
-What stays in `iso-engine/map/persistence/`: the client side only
+What stays in `iso-game/map/persistence/`: the client side only
 (`mapWebDatabase`, `mapWebPersistence`, `mapServerPersistence` (fetch),
 `mapSyncManager`, `syncChunks`, `potionServerPersistence`).
 
-**Into `iso-engine/` from `apps/game-iso/web/js/`:**
+**Into `iso-game/` from `apps/game-iso/web/js/`:**
 
-| From the web app | To `iso-engine/` | Why |
+| From the web app | To `iso-game/` | Why |
 | --- | --- | --- |
 | `TypeKeysActionUpdate` + the key names in `main/keyboad.ts` | `protocol/input.ts` | the worker needs the type; the DOM listener stays in the web app |
 | the `"setActiveTool"` / `"updateKeyboard"` message shapes posted by hand | `protocol/toWorker.ts` (they already exist as handlers: use `msgToWorker`) | one typed path to the worker |
@@ -736,7 +736,7 @@ What stays in `iso-engine/map/persistence/`: the client side only
 Nothing else in `web/js/` belongs in the engine: the menu, dialogs and
 `main.ts` are page code.
 
-**Into `iso-engine/` from `libs/engine/` (use, not move):** once 7.3 is
+**Into `iso-game/` from `libs/engine/` (use, not move):** once 7.3 is
 settled, the game should call `libs/engine/generator/map` instead of
 `map/factory/` (same tiles, proven by the golden test), and read the map
 config from `iso-config` like the tools do. `map/factory/` then shrinks to
@@ -749,33 +749,33 @@ matched, buildings.
 ```
 libs/engine/
   core/        num, path, png, + color, simplexNoise
-  iso/         IsometricProjector, iso maths            ← from iso-engine/mapIso/utils
-  asset/       sheetConfig, placement, composer, …      ← from iso-engine/mapIso/asset
+  iso/         IsometricProjector, iso maths            ← from iso-game/mapIso/utils
+  asset/       sheetConfig, placement, composer, …      ← from iso-game/mapIso/asset
   generator/
-    map/       conf, generate, defaults                 ← defaults from iso-engine/map/factory/data
+    map/       conf, generate, defaults                 ← defaults from iso-game/map/factory/data
     city/      conf (cityConf + pathConfig), sim
     building/
-  world/       model, types, const                      ← from iso-engine/map/persistence/const
+  world/       model, types, const                      ← from iso-game/map/persistence/const
 libs/server/
-  assetConfigFiles.ts                                   ← from iso-engine/mapIso/asset
-  world/       serverDatabase, mapRouter, userRouter    ← from iso-engine/map/persistence
-iso-engine/
+  assetConfigFiles.ts                                   ← from iso-game/mapIso/asset
+  world/       serverDatabase, mapRouter, userRouter    ← from iso-game/map/persistence
+iso-game/
   protocol/    toWorker, toScreen, input, types         ← key types from web/js/main/keyboad.ts
   …            (no Deno.*, no oak, no DOM, no @iso-web)
 apps/game-iso/web/js/
-  screen/      the screen handlers                      ← from iso-engine/handlers/screen
-  main/ menu/  page code, imports iso-engine/protocol only
+  screen/      the screen handlers                      ← from iso-game/handlers/screen
+  main/ menu/  page code, imports iso-game/protocol only
 ```
 
 ### 7.6 Checks that keep the border clean
 
 Two greps, cheap to add to a test or a pre-commit hook:
 
-- `grep -rE "iso-engine|@iso-game|@iso-web" libs/` must be empty.
-- `grep -rE "Deno\.|oak|document\.|@iso-web" iso-engine/ --include=*.ts`
+- `grep -rE "iso-game|@iso-game|@iso-web" libs/` must be empty.
+- `grep -rE "Deno\.|oak|document\.|@iso-web" iso-game/ --include=*.ts`
   must be empty (outside `__archive__/`).
 
-Also replace every `../../../../iso-engine/` path with the `@iso-game/`
+Also replace every `../../../../iso-game/` path with the `@iso-game/`
 alias, or better, add `@engine/` → `./libs/engine/` to `deno.json` so the
 moves above are one-line import changes.
 

@@ -2,17 +2,17 @@
 
 Two questions:
 
-1. **`iso-engine/map/object/`** — is something duplicated there? (the part
+1. **`iso-game/map/object/`** — is something duplicated there? (the part
    Review_02 left open and you were unsure about)
 2. **The new phases (12–17) and the agent docs** — is what Review_02 ticked
    really true in the tree, and do `AGENT.md` / `PLAN.md` say the same?
 
 Note: there is no `iso-game/` folder. `@iso-game/` is the import alias of
-`iso-engine/` (`deno.json`), so "the iso-game agent" is read here as
-`iso-engine/.agent/` (+ the root `AGENT.md`).
+`iso-game/` (`deno.json`), so "the iso-game agent" is read here as
+`iso-game/.agent/` (+ the root `AGENT.md`).
 
 Method: reading the code, `grep`, and running the tests. Run on 2026-12-17:
-`deno test -A iso-engine/tests libs/engine/tests iso-engine/map/tests` →
+`deno test -A iso-game/tests libs/engine/tests iso-game/map/tests` →
 32 passed, 0 failed; `apps/game-iso/tests` → 3 passed; `check-border.sh` → all `ok`.
 Updated after Phase 19 on 2026-12-17: the targeted engine/map/protocol suite
 passed 22 tests, root `deno test -A` passed, and `check-border.sh` passed.
@@ -46,7 +46,7 @@ nothing in the default game configuration (Phase 14 says so itself); and
 | 1 | Tile fields repeated in 8 places; `Chunk` and `Tile` both normalise colour; 2 dead serializers | Medium |
 | 2 | **Resolved by Phase 19:** the layer test counts type imports; `MapModel` moved to `runtime/` and shared plain data moved to `core/types.ts` | Medium |
 | 3 | The default city `buildList` points at ids that are not building ids → the city builds nothing | **High (feature broken)** |
-| 4 | `iso-engine/.agent/AGENT.md` and root `AGENT.md` are stale; `PLAN.md` stops at Phase 11 | Medium |
+| 4 | `iso-game/.agent/AGENT.md` and root `AGENT.md` are stale; `PLAN.md` stops at Phase 11 | Medium |
 | 5 | **Resolved by Phase 19/20 prep:** root tests exclude `__archive__/`, and `check-border.sh` now runs engine, map, and protocol tests | Low |
 | 6 | Phase 17 left open on purpose (git work) — still open | Low |
 
@@ -87,7 +87,7 @@ Consequences:
   the 1,024 tiles of a chunk, so every save compares items twice with
   `JSON.stringify`. (`mapSyncManager.ts:127` does `getDeltas()` again.)
 - **`toJsonSave()` / `fromJsonSave()` are dead**: no caller anywhere (`grep` in
-  `iso-engine`, `apps`, `libs`). They are a second save format that nothing
+  `iso-game`, `apps`, `libs`). They are a second save format that nothing
   uses, and the only place with the names `currentLvl` / `currentColor`
   (which `TileInfo` also uses, a third spelling).
 - **Colour is normalised twice** (3 → 4 numbers): `Chunk.applyDeltas` mutates
@@ -109,7 +109,7 @@ export function applyTileDelta(t: Tile, d: unknown): void    // replaces applyDe
 `checkDirty()` becomes `diffTile(this) !== null`. `getDeltas()` calls
 `diffTile` once. Delete `toJsonSave`/`fromJsonSave`. Move `DeltaData` into
 `libs/engine/world/types.ts` as the single definition and import it
-(`iso-engine/map` already imports `@engine/…`). Give `itemsBox` the same
+(`iso-game/map` already imports `@engine/…`). Give `itemsBox` the same
 "removed" form as `items` (a `null` value in the delta). Add the missing test:
 set → save delta → reload → equal, for each of the six fields, including
 "removed". `map/tests/` has 14 tests and **none** on `Tile` deltas.
@@ -120,7 +120,7 @@ set → save delta → reload → equal, for each of the six fields, including
 `RawTile`, with one rename (`biome` → `rawBiome`). So the same shape exists as
 `GenCell` (generator output), `RawTile` (copy), and `Tile` (extends the copy).
 
-Readers outside the generator, in `iso-engine` + `apps/game-iso`: `rLvl2`,
+Readers outside the generator, in `iso-game` + `apps/game-iso`: `rLvl2`,
 `rPeak`, `rErosion`, `fDensity`, `fLvl`, `genLvlWater`, `genLvl` are read in
 **2 places each** (the info panel `toJsonInfo` and the parity test), `rFlore`
 3, `peakValue`/`rawBiome` 4. So the game uses about 8 of the 20, and the
@@ -185,10 +185,10 @@ I checked each `[x]` against the tree.
 |---|---|---|
 | **12** guard rails | contract in `AGENT.md`, cycle test, layer rules, red test fixed, protocol test | ✅ All exist and pass (`layers_test.ts`, `apps/game-iso/tests/protocol_test.ts`). **But see 3.1.** |
 | **13** break the cycle | `Tile` holds plain data; `MapModel` gets `World`/`BuildingActions` injected; `protocol` re-exports types only; `layers_test` green | ✅ Runtime cycles are gone. Phase 19 closed the type-level layer gaps: `MapModel` is in `runtime/`, shared types are in `core/types.ts`, and the layer test counts type imports. |
-| **14** one city, one building generator | adapters only, `wc*` deleted, JSON configs | ✅ `iso-engine/generators/` is 310 lines in 4 files (was ~3.2k + the city). ❌ **The city builds nothing**, 3.2. The `Wc` naming survives in 14 files. |
+| **14** one city, one building generator | adapters only, `wc*` deleted, JSON configs | ✅ `iso-game/generators/` is 310 lines in 4 files (was ~3.2k + the city). ❌ **The city builds nothing**, 3.2. The `Wc` naming survives in 14 files. |
 | **15** one iso/colour/rng/png | `libs/engine/iso/`, `core/{color,rng,num}.ts`, `raster/png.ts` | ✅ `render/utils/iso/` is gone; `libs/engine/iso/` has `isomer, point, path, shape, vector, projector, tileOutline, color`. Phase 19 also centralised `AXE_DIRECTION(2)` and `CHUNK_SIZE` in `libs/engine/core/`. |
 | **16** apps skeleton | `defineWebApp`, rename, singletons | ✅ `getInstance` is gone from `apps/`; `generator-animation` has no `annimation` left. ❌ God files not split (`[ ]` in the plan, correct). |
-| **17** hygiene | `paths.ts`, `log`, v3 deleted | ✅ `console.*` in `iso-engine` non-test: **0** (was 106); `any`: 35 (was 39); v3 gone. Phase 19 removed the persistence singletons and made `services.ts` create both services. ❌ `.db` files, `tools-old/`, `__archive__/` untouched (marked `[ ]`, correct). |
+| **17** hygiene | `paths.ts`, `log`, v3 deleted | ✅ `console.*` in `iso-game` non-test: **0** (was 106); `any`: 35 (was 39); v3 gone. Phase 19 removed the persistence singletons and made `services.ts` create both services. ❌ `.db` files, `tools-old/`, `__archive__/` untouched (marked `[ ]`, correct). |
 
 ### 3.1 The layer test now counts type imports
 
@@ -213,7 +213,7 @@ app should do when saving).
 ### 3.3 Tests: what runs and what does not
 
 - **Resolved.** `check-border.sh` now runs
-  `iso-engine/tests`, `libs/engine/tests`, `iso-engine/map/tests`, and
+  `iso-game/tests`, `libs/engine/tests`, `iso-game/map/tests`, and
   `apps/game-iso/tests`.
 - **Resolved.** `deno.json` excludes `__archive__` from the default test
   discovery. Root `deno test -A` passed after the exclusion.
@@ -222,15 +222,15 @@ app should do when saving).
 
 ## 4. The agent docs
 
-Three files say how the tree is shaped: `iso-engine/.agent/AGENT.md`, the root
-`AGENT.md`, `iso-engine/map/.agent/app-builder/AGENT.md`. After Phases 12–17,
+Three files say how the tree is shaped: `iso-game/.agent/AGENT.md`, the root
+`AGENT.md`, `iso-game/map/.agent/app-builder/AGENT.md`. After Phases 12–17,
 this is where they disagree with the tree:
 
 | File | Says | True now |
 |---|---|---|
 | `AGENT.md` (root) | "…the city does too; **the building generator does not yet** (Phase 14)" | Phase 14 is done: both do. |
 | `AGENT.md` (root) | layer test lists `PHASE_13`, "must only shrink" | `PHASE_13` is `[]`: say "empty; keep it empty". |
-| `iso-engine/.agent/AGENT.md` §1 | `generators/` "city/ and building/: draw on the map through the actions" | Adapters only (310 lines): they apply a `libs/` generator's output. |
+| `iso-game/.agent/AGENT.md` §1 | `generators/` "city/ and building/: draw on the map through the actions" | Adapters only (310 lines): they apply a `libs/` generator's output. |
 | same, "Where the tree differs" | "`world/entity/` holds v1 and v3 (v3 is not wired)" | v3 is deleted. |
 | same | "no `core/utils/` (the iso maths live in `render/utils/iso/`)" | They live in `libs/engine/iso/`; `render/utils/iso/` does not exist. |
 | same, §2 invariant 8 | "the only singletons are in `map/persistence/`" | Phase 19 removed the persistence exports; services create the sync and web-persistence instances directly. |
@@ -291,7 +291,7 @@ Phase 20 is only partially started (test discovery and root tests are fixed).
 ### Phase 20: The city builds again, and the docs match
 - [ ] Default `buildList` uses real building ids; test that every id in any
   city config exists in `iso-config/generator-building/` (3.2).
-- [x] `check-border.sh` runs `iso-engine/map/tests` and
+- [x] `check-border.sh` runs `iso-game/map/tests` and
   `apps/game-iso/tests`; `deno.json` excludes `__archive__` from `test` (3.3).
 - [ ] The `AGENT.md` rows of section 4 fixed; Phases 12–20 in `PLAN.md`.
 
@@ -307,23 +307,23 @@ Phase 20 is only partially started (test discovery and root tests are fixed).
 
 ```bash
 # the field list, 8 places
-grep -rnE "isFrise" --include='*.ts' iso-engine/map libs/engine/world
+grep -rnE "isFrise" --include='*.ts' iso-game/map libs/engine/world
 # dead serializers / loaded flag
-grep -rnE "toJsonSave|fromJsonSave" --include='*.ts' iso-engine apps libs
-grep -rnE "\.loaded\b" --include='*.ts' iso-engine
+grep -rnE "toJsonSave|fromJsonSave" --include='*.ts' iso-game apps libs
+grep -rnE "\.loaded\b" --include='*.ts' iso-game
 # type-level upward imports from map/
-grep -rEn 'from "[^"]*(generators|world|protocol)/' --include='*.ts' iso-engine/map | grep -v /tests/
+grep -rEn 'from "[^"]*(generators|world|protocol)/' --include='*.ts' iso-game/map | grep -v /tests/
 # RawTile field usage (change the field name)
-grep -rnE "\.rErosion" --include='*.ts' iso-engine apps/game-iso libs | grep -v "tileRaw.ts\|generator/"
+grep -rnE "\.rErosion" --include='*.ts' iso-game apps/game-iso libs | grep -v "tileRaw.ts\|generator/"
 # AXE copy
-grep -rn "AXE" --include='*.ts' libs/engine iso-engine
+grep -rn "AXE" --include='*.ts' libs/engine iso-game
 # what the tests cover
-deno test -A iso-engine/tests libs/engine/tests iso-engine/map/tests
+deno test -A iso-game/tests libs/engine/tests iso-game/map/tests
 deno test -A apps/game-iso/tests
 deno test -A            # passes; __archive__/ is excluded
 # console / any
-grep -rEn 'console\.(log|warn|error)' --include='*.ts' iso-engine | grep -v /tests/ | wc -l
-grep -rEn ': any\b|as any|<any>' --include='*.ts' iso-engine | wc -l
+grep -rEn 'console\.(log|warn|error)' --include='*.ts' iso-game | grep -v /tests/ | wc -l
+grep -rEn ': any\b|as any|<any>' --include='*.ts' iso-game | wc -l
 ```
 
 Not checked: whether the `itemsBox` removal bug (2.1) really happens in the

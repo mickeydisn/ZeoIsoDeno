@@ -1,14 +1,14 @@
 /**
- * The border between the worker and the web app is `iso-engine/protocol/`.
+ * The border between the worker and the web app is `iso-game/protocol/`.
  *
- * - iso-engine/ never imports the web app (`@iso-web` or apps/game-iso/web).
+ * - iso-game/ never imports the web app (`@iso-web` or apps/game-iso/web).
  * - apps/game-iso/web/js/ imports the engine only from `protocol/`; the one
  *   exception is the bundler entry `gameWorker.ts`, which loads the worker.
  *
  * Only `import … from` / `import(…)` specifiers are checked, so comments that
  * name a path do not count.
  *
- *   deno test -A iso-engine/tests
+ *   deno test -A iso-game/tests
  */
 import { assertEquals } from "@std/assert";
 import { dirname, fromFileUrl, join, relative, resolve } from "jsr:@std/path@1";
@@ -42,7 +42,7 @@ function target(file: string, spec: string): string {
   return spec.startsWith(".") ? resolve(dirname(file), spec) : spec;
 }
 
-Deno.test("iso-engine/ imports nothing from the web app", async () => {
+Deno.test("iso-game/ imports nothing from the web app", async () => {
   const bad: string[] = [];
   for await (const file of tsFiles(GAME)) {
     for (const spec of await imports(file)) {
@@ -55,7 +55,7 @@ Deno.test("iso-engine/ imports nothing from the web app", async () => {
   assertEquals(bad, []);
 });
 
-Deno.test("web app imports the engine only from iso-engine/protocol/", async () => {
+Deno.test("web app imports the engine only from iso-game/protocol/", async () => {
   const protocol = join(GAME, "protocol");
   const entry = join(WEB_JS, "gameWorker.ts");
   const bad: string[] = [];

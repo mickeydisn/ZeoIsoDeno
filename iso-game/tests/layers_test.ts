@@ -1,10 +1,10 @@
 /**
- * Import rules between the top folders of iso-engine/ (see .agent/AGENT.md).
+ * Import rules between the top folders of iso-game/ (see .agent/AGENT.md).
  * Rules the tree does not meet yet are the target of Phase 13: their imports
  * are listed in PHASE_13 below. The test fails if a *new* one appears, and also
  * when a listed one is gone (delete it from the list: the rule got tighter).
  *
- *   deno test -A iso-engine/tests/layers_test.ts
+ *   deno test -A iso-game/tests/layers_test.ts
  */
 import { assertEquals } from "@std/assert";
 import { dirname, fromFileUrl, join, relative, resolve } from "jsr:@std/path@1";
@@ -22,7 +22,7 @@ async function* tsFiles(dir: string): AsyncGenerator<string> {
   }
 }
 
-/** Top folder of iso-engine/ that a specifier points to, or null. */
+/** Top folder of iso-game/ that a specifier points to, or null. */
 function folderOf(file: string, spec: string): string | null {
   let abs: string;
   if (spec.startsWith("@iso-game/")) abs = join(GAME, spec.slice(10));
@@ -57,8 +57,7 @@ const RULES: { from: string; only?: string[]; never?: string[] }[] = [
 ];
 
 /** Imports that break a rule today (Review_02, 4.1). Remove when fixed. */
-const PHASE_13: string[] = [
-];
+const PHASE_13: string[] = [];
 
 type Edge = { from: string; to: string; spec: string };
 
@@ -67,7 +66,7 @@ const STATEMENT =
   /\b(?:import|export)(?:\s+(type)\b)?[^;"']*?\bfrom\s+["']([^"']+)["']/g;
 
 /**
- * Every runtime import between two files of iso-engine/ (paths relative to it).
+ * Every runtime import between two files of iso-game/ (paths relative to it).
  * Type-only imports are erased at run time, so they cannot make a cycle.
  */
 async function allEdges(): Promise<Edge[]> {
@@ -89,7 +88,7 @@ async function allEdges(): Promise<Edge[]> {
   return edges;
 }
 
-Deno.test("iso-engine/ layers import only what the rules allow", async () => {
+Deno.test("iso-game/ layers import only what the rules allow", async () => {
   const bad: string[] = [];
   for (const rule of RULES) {
     const dir = join(GAME, rule.from);
@@ -158,7 +157,7 @@ const KNOWN_CYCLE_FILES: string[] = [
   "core/bus/type.ts",
 ];
 
-Deno.test("iso-engine/ has no import cycle between files", async () => {
+Deno.test("iso-game/ has no import cycle between files", async () => {
   const inCycle = cycles(await allEdges()).flat().sort();
   const fresh = inCycle.filter((f) => !KNOWN_CYCLE_FILES.includes(f));
   const fixed = KNOWN_CYCLE_FILES.filter((f) => !inCycle.includes(f));

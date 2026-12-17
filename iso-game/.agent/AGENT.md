@@ -1,4 +1,4 @@
-# iso-engine: the game engine (worker side)
+# iso-game: the game engine (worker side)
 
 Everything that runs in the game's web worker: the map model, the tools, the
 message handlers, the render code, the world and its entities. It has no DOM,
@@ -16,7 +16,7 @@ rail tests: [/AGENT.md](../../AGENT.md).
 ## 1. The layers
 
 ```
-iso-engine/
+iso-game/
   features/    gameplay, one folder per feature (tools + handlers + state)
   handlers/    the core message handlers (init, render, interaction, tools)
   tools/       ToolService, defineTool / brushTool, defineFeature, click pipeline
@@ -119,13 +119,13 @@ one `defineStructure` line in its `registry.ts`.
 
 ## 5. Border checks
 
-`sh iso-engine/.agent/check-border.sh` (exit 0 = clean) runs:
+`sh iso-game/.agent/check-border.sh` (exit 0 = clean) runs:
 
-- `libs/` imports nothing from `iso-engine/`, `@iso-game`, `@iso-web`, `apps/`;
-- `iso-engine/` has no `Deno.*`, oak, `document.`, `@iso-web`;
+- `libs/` imports nothing from `iso-game/`, `@iso-game`, `@iso-web`, `apps/`;
+- `iso-game/` has no `Deno.*`, oak, `document.`, `@iso-web`;
 - no `getInstance()` outside `map/persistence/` and `runtime/services.ts`;
-- no `../../iso-engine/` path from the apps (use `@iso-game/`);
-- `deno test -A iso-engine/tests libs/engine/tests`: the protocol border
+- no `../../iso-game/` path from the apps (use `@iso-game/`);
+- `deno test -A iso-game/tests libs/engine/tests`: the protocol border
   (the page imports only `protocol/`), no server code, the layer rules,
   libs imports nothing from the game.
 

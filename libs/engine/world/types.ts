@@ -1,7 +1,7 @@
 /**
  * Saved worlds (World app, apps/game-world): a terrain made by a map
  * config of iso-config/generator-map, plus the tiles the game changed, saved by
- * iso-engine/map/persistence in one SQLite file per world.
+ * iso-game/map/persistence in one SQLite file per world.
  */
 import type { MapFiles } from "../generator/map/types.ts";
 

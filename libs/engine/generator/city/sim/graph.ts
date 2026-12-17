@@ -1,5 +1,5 @@
 /**
- * Port of NodeMap, GraphTileNode and CityNode (iso-engine/map/generator/city/)
+ * Port of NodeMap, GraphTileNode and CityNode (iso-game/map/generator/city/)
  * on the simulator's map. The logic and the order of every sort are the
  * game's; array lookups became sets where the result is the same.
  */
@@ -25,7 +25,10 @@ export class NodeMap {
   }
 
   nodesDistance(nodes: NodeMap[]): [number, NodeMap][] {
-    return nodes.map((n): [number, NodeMap] => [this.nodeDistance(n), n]).sort((a, b) => a[0] - b[0]);
+    return nodes.map((n): [number, NodeMap] => [this.nodeDistance(n), n]).sort((
+      a,
+      b,
+    ) => a[0] - b[0]);
   }
 
   nodeMeanMinDisance(nodes: NodeMap[]): number {
@@ -41,7 +44,13 @@ export class NodeMap {
     const arr: NodeMap[] = [];
     for (let i = 0; i < step; i++) {
       const a = alpha * i + this.alpha;
-      arr.push(new NodeMap(Math.round(this.x + radius * Math.cos(a)), Math.round(this.y + radius * Math.sin(a)), a));
+      arr.push(
+        new NodeMap(
+          Math.round(this.x + radius * Math.cos(a)),
+          Math.round(this.y + radius * Math.sin(a)),
+          a,
+        ),
+      );
     }
     return arr;
   }
@@ -96,16 +105,23 @@ export class GraphTileNode {
         seen.add(bro);
         const distance = this.nodeMap.nodeDistance(bro.nodeMap);
         allNode.push({ depth: pIter, node: bro, parent: current, distance });
-        if (pIter < pIterMax) openNode.push({ depth: pIter, node: bro, parent: current, distance });
+        if (pIter < pIterMax) {
+          openNode.push({ depth: pIter, node: bro, parent: current, distance });
+        }
       }
       current = openNode.shift();
     }
-    return allNode.sort((a, b) => a.depth - b.depth ? a.depth - b.depth : a.distance - b.distance);
+    return allNode.sort((a, b) =>
+      a.depth - b.depth ? a.depth - b.depth : a.distance - b.distance
+    );
   }
 
   graphNodeDistance(nodeGraph: GraphNodeDepth[]): GraphNodeDepth[] {
     return nodeGraph
-      .map((nG) => ({ ...nG, distance: this.nodeMap.nodeDistance(nG.node.nodeMap) }))
+      .map((nG) => ({
+        ...nG,
+        distance: this.nodeMap.nodeDistance(nG.node.nodeMap),
+      }))
       .sort((a, b) => a.distance - b.distance);
   }
 
@@ -116,16 +132,25 @@ export class GraphTileNode {
 
   getNodesAround(radius: number, step: number): GraphTileNode[] {
     return this.nodeMap.getNodesAround(radius, step).map((n) => {
-      const g = new GraphTileNode(this.world, this.world.getTile(n.x, n.y), n.alpha);
+      const g = new GraphTileNode(
+        this.world,
+        this.world.getTile(n.x, n.y),
+        n.alpha,
+      );
       g.parents.push(this);
       return g;
     });
   }
 
-  getNearConnectedNode(crossDist: number, depthMin: number): GraphTileNode | null {
+  getNearConnectedNode(
+    crossDist: number,
+    depthMin: number,
+  ): GraphTileNode | null {
     const near = this.graphNodeDistance(this.getGraphNodeFrom(40))
       .filter((nG) => nG.depth >= depthMin && nG.distance <= crossDist);
-    return near.length ? near.sort((a, b) => a.distance - b.distance)[0].node : null;
+    return near.length
+      ? near.sort((a, b) => a.distance - b.distance)[0].node
+      : null;
   }
 
   getBestNearNode(config: CityPathParamSectionGrow): GraphTileNode | null {
@@ -135,11 +160,17 @@ export class GraphTileNode {
 
     if (config.crossDist) {
       const cross = this.graphNodeDistance(nodeGraph)
-        .filter((nG) => nG.depth >= CROSS_ITER_MIN && nG.distance <= config.crossDist);
-      if (cross.length) return cross.sort((a, b) => a.distance - b.distance)[0].node;
+        .filter((nG) =>
+          nG.depth >= CROSS_ITER_MIN && nG.distance <= config.crossDist
+        );
+      if (cross.length) {
+        return cross.sort((a, b) => a.distance - b.distance)[0].node;
+      }
     }
 
-    const valid = this.getNodesAround(config.length, config.alphaStep).filter((n) => this._isValideNearNode(n));
+    const valid = this.getNodesAround(config.length, config.alphaStep).filter((
+      n,
+    ) => this._isValideNearNode(n));
     if (valid.length == 0) return null;
 
     const info = valid.map((n) => {
@@ -147,8 +178,14 @@ export class GraphTileNode {
       return {
         node: n,
         minDist: d[0].distance,
-        avgNearDist: d.filter((nG) => nG.depth <= config.fareDepthLimit).reduce((acc, a) => acc + a.distance, 0),
-        avgFareDist: d.filter((nG) => nG.depth > config.fareDepthLimit).reduce((acc, a) => acc + a.distance, 0),
+        avgNearDist: d.filter((nG) => nG.depth <= config.fareDepthLimit).reduce(
+          (acc, a) => acc + a.distance,
+          0,
+        ),
+        avgFareDist: d.filter((nG) => nG.depth > config.fareDepthLimit).reduce(
+          (acc, a) => acc + a.distance,
+          0,
+        ),
       };
     });
 
@@ -160,8 +197,12 @@ export class GraphTileNode {
       .slice(0, Math.min(filterA.length, config.fareKeep));
 
     const filterC = config.extend
-      ? filterB.sort((a, b) => (b.avgFareDist - a.avgFareDist) || b.avgNearDist - a.avgNearDist)
-      : filterB.sort((a, b) => (a.avgFareDist - b.avgFareDist) || b.avgNearDist - a.avgNearDist);
+      ? filterB.sort((a, b) =>
+        (b.avgFareDist - a.avgFareDist) || b.avgNearDist - a.avgNearDist
+      )
+      : filterB.sort((a, b) =>
+        (a.avgFareDist - b.avgFareDist) || b.avgNearDist - a.avgNearDist
+      );
 
     let best = filterC.shift();
     while (best) {
@@ -176,7 +217,11 @@ export class GraphTileNode {
     return null;
   }
 
-  propagatePowerAction(value: number, pIter: number, parentNode: GraphTileNode): void {
+  propagatePowerAction(
+    value: number,
+    pIter: number,
+    parentNode: GraphTileNode,
+  ): void {
     this.powerAction += value;
     if (pIter == 0) return;
     for (const next of this.link) {
@@ -193,7 +238,10 @@ export class CityNode extends GraphTileNode {
 
   /** Like the game: a new object that shares the source's parents and childs arrays. */
   static FromNodeGraph(nodeGraph: GraphTileNode): CityNode {
-    return Object.assign(new CityNode(nodeGraph.world, nodeGraph.tile, nodeGraph.nodeMap.alpha), nodeGraph);
+    return Object.assign(
+      new CityNode(nodeGraph.world, nodeGraph.tile, nodeGraph.nodeMap.alpha),
+      nodeGraph,
+    );
   }
 
   constructor(world: PathWorld, tile: CityTile, alphaPath: number) {

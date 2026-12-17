@@ -1,7 +1,7 @@
 /**
  * The tool system: features, one ToolService, brush tools as data.
  *
- *   deno test -A iso-engine/tests
+ *   deno test -A iso-game/tests
  */
 import { assertEquals, assertThrows } from "@std/assert";
 import { iterShape } from "@engine/map/actions/utils/geometry.ts";
@@ -37,13 +37,28 @@ Deno.test("iterShape square of size 1 is the centre tile alone", () => {
 Deno.test("FEATURES give the same tools as before, in the same order", () => {
   // The list tools/register.ts held before Phase 7 (now deleted).
   assertEquals(new ToolService(FEATURES).keys(), [
-    "block_layer", "unblock_layer", "frise_layer", "unfrise_layer",
-    "raise_terrain", "lower_terrain", "flatten", "lvlByStep", "smooth",
+    "block_layer",
+    "unblock_layer",
+    "frise_layer",
+    "unfrise_layer",
+    "raise_terrain",
+    "lower_terrain",
+    "flatten",
+    "lvlByStep",
+    "smooth",
     "plateau",
-    "paint_color", "clear_color", "smooth_color", "random_shade",
-    "color_picker", "eyedropper",
-    "asset_picker", "place_asset", "clear_items", "place_itemsbox",
-    "place_building", "use_potion",
+    "paint_color",
+    "clear_color",
+    "smooth_color",
+    "random_shade",
+    "color_picker",
+    "eyedropper",
+    "asset_picker",
+    "place_asset",
+    "clear_items",
+    "place_itemsbox",
+    "place_building",
+    "use_potion",
   ]);
 });
 
@@ -58,7 +73,8 @@ Deno.test("every feature handler has its own action", () => {
 Deno.test("mergeFeatures refuses a duplicate feature id or handler", () => {
   const h = gameAction<{ action: "dup" }>("dup", () => {});
   assertThrows(
-    () => mergeFeatures([defineFeature({ id: "a" }), defineFeature({ id: "a" })]),
+    () =>
+      mergeFeatures([defineFeature({ id: "a" }), defineFeature({ id: "a" })]),
     Error,
     '"a"',
   );
@@ -171,7 +187,10 @@ Deno.test("tool state is reset on activate (two-click tool)", async () => {
   tools.setActive("other");
   tools.setActive("two");
   assertEquals((await tools.click({ x: 9, y: 0 }, ctx)).reason, "first");
-  assertEquals((await tools.click({ x: 1, y: 0 }, ctx)).reason, "second from 9");
+  assertEquals(
+    (await tools.click({ x: 1, y: 0 }, ctx)).reason,
+    "second from 9",
+  );
 });
 
 Deno.test("a tool without brush puts the brush back to 1", () => {
@@ -187,7 +206,9 @@ Deno.test("brushTool runs the shape action with size = brush (min 1)", async () 
   // A fake `services.actions`: no map, no singleton to patch (Phase 8).
   const sent: unknown[] = [];
   const fakeCtx = {
-    services: { actions: { doAction: (conf: unknown) => void sent.push(conf) } },
+    services: {
+      actions: { doAction: (conf: unknown) => void sent.push(conf) },
+    },
   } as unknown as TGameHandlerContext;
   const raise = brushTool({
     key: "raise",

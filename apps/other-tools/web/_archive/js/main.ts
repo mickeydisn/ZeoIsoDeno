@@ -20,36 +20,38 @@ import { MenuIconModule } from "./pallet/MenuIconModule.ts";
 import { Uploader } from "./pallet/upload.ts";
 import { ImageActionModule } from "./pallet/imageActionModule.ts";
 
-import "../../iso-engine/worker/main/InterfaceModule.ts";
-import { initializeActionInterfaceModule } from "../../iso-engine/worker/main/InterfaceModule.ts";
+import "../../iso-game/worker/main/InterfaceModule.ts";
+import { initializeActionInterfaceModule } from "../../iso-game/worker/main/InterfaceModule.ts";
 */
-import { World } from "../../../../iso-engine/word.ts";
-import { CanvasMiniMap } from "../../../../iso-engine/mapIso/canvasMiniMap.ts";
+import { World } from "../../../../iso-game/word.ts";
+import { CanvasMiniMap } from "../../../../iso-game/mapIso/canvasMiniMap.ts";
 
 import { MenuIconModule } from "./pallet/MenuIconModule.ts";
-
 
 // ----------------------------------------------------------------------------
 // Init Header Menu
 // ----------------------------------------------------------------------------
 const editorMenu = new MenuIconModule({
-    divId: "menu-icon-container"
+  divId: "menu-icon-container",
 });
-editorMenu.addIcon('I', 'isogame-module', 'main-content');
-editorMenu.addIcon('T', 'isometric-grid-container', 'main-content');
-editorMenu.addIcon('S', 'sheet-editor-module', 'main-content');
+editorMenu.addIcon("I", "isogame-module", "main-content");
+editorMenu.addIcon("T", "isometric-grid-container", "main-content");
+editorMenu.addIcon("S", "sheet-editor-module", "main-content");
 
-editorMenu.addIcon('M', 'menu2', 'action-content');
+editorMenu.addIcon("M", "menu2", "action-content");
 
 // ----------------------------------------------------------------------------
 // Init MiniMap
 // ----------------------------------------------------------------------------
-const miniMapContainer = document.getElementById("canva-mini-map") as HTMLCanvasElement;
+const miniMapContainer = document.getElementById(
+  "canva-mini-map",
+) as HTMLCanvasElement;
 
 const world = new World();
-const minimap = new CanvasMiniMap(world,
-    miniMapContainer.width,
-    miniMapContainer.height,
-    miniMapContainer.transferControlToOffscreen()
-)
-minimap.drawUpdate(0, 0)
+const minimap = new CanvasMiniMap(
+  world,
+  miniMapContainer.width,
+  miniMapContainer.height,
+  miniMapContainer.transferControlToOffscreen(),
+);
+minimap.drawUpdate(0, 0);

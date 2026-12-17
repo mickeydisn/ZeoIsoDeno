@@ -3,7 +3,7 @@
  * on a fresh map. Safety net for moving the building placement (STORY_001).
  *
  * If you change the building on purpose, record the file again:
- *   RECORD=1 deno test -A iso-engine/map/tests/building_actions_test.ts
+ *   RECORD=1 deno test -A iso-game/map/tests/building_actions_test.ts
  */
 import { assert, assertEquals } from "@std/assert";
 import { createMapModel } from "../../runtime/mapModel.ts";
@@ -15,7 +15,9 @@ import { World } from "../../world/world.ts";
 const dir = new URL("../../../iso-config/generator-building/", import.meta.url);
 const list: BuildingConfig[] = [];
 for (const e of Deno.readDirSync(dir)) {
-  if (e.isFile && e.name.endsWith(".json")) list.push(JSON.parse(Deno.readTextFileSync(new URL(e.name, dir))));
+  if (e.isFile && e.name.endsWith(".json")) {
+    list.push(JSON.parse(Deno.readTextFileSync(new URL(e.name, dir))));
+  }
 }
 setBuildingConfs(list);
 
@@ -40,7 +42,14 @@ Deno.test("building golden: the actions of house_a at (5, 5)", () => {
   const log = console.log, debug = console.debug;
   console.log = console.debug = () => {};
   try {
-    buildActions.doAction({ func: "createBuilding", buildingType: cfg.id, x: 5, y: 5, growLoopCount: 20, endLoopMax: 100 });
+    buildActions.doAction({
+      func: "createBuilding",
+      buildingType: cfg.id,
+      x: 5,
+      y: 5,
+      growLoopCount: 20,
+      endLoopMax: 100,
+    });
     assert(model.map.getTile(5, 5).building, "house_a was not placed");
   } finally {
     console.log = log;
