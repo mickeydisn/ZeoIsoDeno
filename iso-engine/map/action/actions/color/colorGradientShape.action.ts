@@ -11,19 +11,14 @@
  * Shape and size work identically to all other shape actions.
  */
 
+import { lerp, clampByte as clamp } from "@engine/core/num.ts";
 import { iterShape } from "../../utils/geometry.ts";
 import { BaseTileActionConfig, defineAction } from "../../utils/types.ts";
 import { ShapeConfig } from "../../utils/withShape.ts";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * t;
-}
 
-function clamp(v: number, lo = 0, hi = 255): number {
-  return Math.min(hi, Math.max(lo, Math.round(v)));
-}
 
 /**
  * Normalised radial distance from (cx, cy) for point (px, py)

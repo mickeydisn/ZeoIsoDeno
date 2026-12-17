@@ -7,7 +7,7 @@ function createCanvas(width: number, height: number): Canvas {
   return new OffscreenCanvas(width, height) as Canvas;
 }
 
-import { Isomer } from "@iso-game/render/utils/iso/isomer.ts";
+import { Isomer } from "@engine/iso/isomer.ts";
 import { TilesMatrixAvg } from "@iso-game/map/object/tilesMatrix.ts";
 import { World } from "@iso-game/world/world.ts";
 import { AssetLoaderOpti } from "@iso-game/render/asset/assetLoaderOpti.ts";

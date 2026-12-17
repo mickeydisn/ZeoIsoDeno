@@ -1,9 +1,9 @@
-import { PointIso } from "@engine/iso/projector.ts";
+import { Point } from "@engine/iso/point.ts";
 import {
   DrawContext,
   LVL_Z_SCALE_FACTOR,
 } from "@iso-game/render/type.ts";
-import { Color } from "@iso-game/render/utils/iso/color.ts";
+import { Color } from "@engine/iso/color.ts";
 import {
   _drawTileBack,
   _drawTileFloor,
@@ -182,7 +182,7 @@ export const drawTile = (
     let dist_factor = 1 - Math.max(dist_x, dist_y) / (size / 2);
     dist_factor = dist_factor * dist_factor * dist_factor;
     dist_factor = dist_factor > .95 ? 1 : dist_factor;
-    const p = _ctx.isoProject.tileToScreen(new PointIso(xx, yy, currentlvl));
+    const p = _ctx.isoProject.tileToScreen(new Point(xx, yy, currentlvl));
     _ctx.currentDiplayBox.push({
       cardId: `tileCard_${metaTile.x}_${metaTile.y}_${metaTile.itemsBox.id}`,
       x: p.x,

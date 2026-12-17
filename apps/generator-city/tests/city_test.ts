@@ -28,7 +28,8 @@ import {
 } from "../../../libs/engine/generator/city/model.ts";
 import { PathFactory } from "../../../libs/engine/generator/city/sim/path.ts";
 import { runOnTerrain, runSimulation, type SimInput } from "../../../libs/engine/generator/city/sim/run.ts";
-import { DEFAULT_TERRAIN, makeTestTerrain, mapTerrain, rng, TEST_TERRAIN } from "../../../libs/engine/generator/city/sim/terrain.ts";
+import { DEFAULT_TERRAIN, makeTestTerrain, mapTerrain, TEST_TERRAIN } from "../../../libs/engine/generator/city/sim/terrain.ts";
+import { createRng as rng } from "../../../libs/engine/core/rng.ts";
 import { defaultMapConf } from "../../../libs/engine/generator/map/conf.ts";
 import { generateRegion } from "../../../libs/engine/generator/map/generate.ts";
 import { type SimTile, SimWorld } from "../../../libs/engine/generator/city/sim/world.ts";

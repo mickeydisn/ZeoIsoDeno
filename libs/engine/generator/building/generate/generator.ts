@@ -11,7 +11,7 @@
 import type { BuildingConfig, Face, Point } from "../types.ts";
 import { LayerGraph } from "../config/layerGraph.ts";
 import { ALL_X, type Conf, expandRotations } from "./faces.ts";
-import { createRng } from "./rng.ts";
+import { createRng } from "../../../core/rng.ts";
 import { Tileset } from "./tileset.ts";
 import { type CellType, Grid, singleton } from "./grid.ts";
 import { Solver } from "./solver.ts";

@@ -1,6 +1,6 @@
 import { DrawContext, LVL_Z_SCALE_FACTOR } from "./type.ts";
-import { Shape } from "./utils/iso/shape.ts";
-import { Point } from "./utils/iso/point.ts";
+import { Shape } from "@engine/iso/shape.ts";
+import { Point } from "@engine/iso/point.ts";
 import { _drawTileItem } from "./utils/drawTileUtils.ts";
 import { drawShapePaths } from "./utils/drawShapePaths.ts";
 import { SpriteQueue } from "./spriteQueue.ts";

@@ -61,13 +61,7 @@ export function fieldNumber(field: CityField, text: string, fallback: number): n
 
 // ---------- colours ----------
 
-export const rgbToHex = (c: readonly number[]): string =>
-  "#" + c.slice(0, 3).map((v) => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, "0")).join("");
-
-export function hexToRgb(hex: string): [number, number, number] | null {
-  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());
-  return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
-}
+export { hexToRgb, rgbToHex } from "../../core/color.ts";
 
 // ---------- files ----------
 

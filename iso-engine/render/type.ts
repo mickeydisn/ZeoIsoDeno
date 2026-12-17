@@ -1,4 +1,4 @@
-import { Isomer } from "@iso-game/render/utils/iso/isomer.ts";
+import { Isomer } from "@engine/iso/isomer.ts";
 import { AssetLoaderOpti } from "@iso-game/render/asset/assetLoaderOpti.ts";
 import { IsometricProjector } from "@engine/iso/projector.ts";
 import { TilesMatrixAvg } from "@iso-game/map/object/tilesMatrix.ts";

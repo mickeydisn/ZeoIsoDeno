@@ -1,5 +1,6 @@
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
-import { IsometricProjector, PointIso } from "../../../iso/projector.ts";
+import { IsometricProjector } from "../../../iso/projector.ts";
+import { Point as PointIso } from "../../../iso/point.ts";
 import {
   ASSET_DRAW_H,
   ASSET_DRAW_OFFSET_X,

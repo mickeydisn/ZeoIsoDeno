@@ -2,7 +2,7 @@ import { assertEquals } from "@std/assert";
 import { crc32, zipStore } from "../web/zip.ts";
 import { clampNum, typedNum } from "../engine/core/num.ts";
 import { cleanRel, filesIn, safeFileName } from "../web/fsAccess.ts";
-import { isPng, pngHeaderSize } from "../engine/core/png.ts";
+import { isPng, pngHeaderSize } from "../engine/raster/png.ts";
 import { readPngSize } from "../server/files.ts";
 
 Deno.test("crc32 matches the reference value", () => {

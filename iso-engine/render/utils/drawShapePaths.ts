@@ -1,7 +1,6 @@
-import { Shape } from "./iso/shape.ts";
+import { Shape } from "@engine/iso/shape.ts";
 import { DrawContext } from "../type.ts";
-import { PointIso } from "@engine/iso/projector.ts";
-import { Point } from "@iso-game/render/utils/iso/point.ts";
+import { Point } from "@engine/iso/point.ts";
 
 /**
  * Draws a shape's paths and optional centered text.
@@ -19,7 +18,7 @@ export const drawShapePaths = (
 
   shape.orderedPaths().forEach((path) => {
     const translatedPoints = path.points.map((p) =>
-      _ctx.isoProject.translatePoint(new PointIso(p.x, p.y, p.z))
+      _ctx.isoProject.translatePoint(new Point(p.x, p.y, p.z))
     );
 
     // Store points to calculate the center later

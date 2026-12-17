@@ -1,6 +1,6 @@
-import { Color } from "./iso/color.ts";
-import { Shape } from "./iso/shape.ts";
-import { Point } from "./iso/point.ts";
+import { Color } from "@engine/iso/color.ts";
+import { Shape } from "@engine/iso/shape.ts";
+import { Point } from "@engine/iso/point.ts";
 import { DrawContext } from "../type.ts";
 import { drawAsset } from "./drawAsset.ts";
 

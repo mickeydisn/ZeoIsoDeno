@@ -9,7 +9,8 @@
  * Every change is written to the open journal: the replay rebuilds any step
  * from the terrain and the journals of the steps before it.
  */
-import { rng, type Terrain } from "./terrain.ts";
+import { createRng as rng } from "../../../core/rng.ts";
+import type { Terrain } from "./terrain.ts";
 
 /** The game's AXE_DIRECTION and AXE_DIRECTION2 (iso-engine/map/object/const.ts). */
 const AXE = [[0, 1], [1, 0], [0, -1], [-1, 0]] as const;

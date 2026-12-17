@@ -10,6 +10,12 @@
 
 export type Lab = [number, number, number];
 
+import { hexToRgb as parseHex, rgbToHex as toHex } from "../../core/color.ts";
+
+/** [r, g, b] of a hex colour (black if it is not one). */
+export const hexToRgb = (hex: string): [number, number, number] => parseHex(normHex(hex) ?? "#000000")!;
+export const rgbToHex = (r: number, g: number, b: number): string => toHex([r, g, b]);
+
 const HEX = /^#?([0-9a-f]{6})$/i;
 
 /** "#rrggbb" (lower case) if `value` is a 6-digit hex colour, else null. */
@@ -18,15 +24,7 @@ export function normHex(value: unknown): string | null {
   return m ? `#${m[1].toLowerCase()}` : null;
 }
 
-export function hexToRgb(hex: string): [number, number, number] {
-  const n = parseInt((normHex(hex) ?? "#000000").slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
 
-export function rgbToHex(r: number, g: number, b: number): string {
-  const c = (v: number) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
-  return `#${c(r)}${c(g)}${c(b)}`;
-}
 
 /** sRGB byte -> linear light, by table (the hot loops call it per pixel). */
 const TO_LINEAR = new Float32Array(256);

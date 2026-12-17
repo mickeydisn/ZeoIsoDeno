@@ -18,7 +18,8 @@ import {
   uniqueId,
   validateVariant,
 } from "../model.ts";
-import { cleanSheet, rng } from "../clean.ts";
+import { cleanSheet } from "../clean.ts";
+import { createRng as rng } from "../../../core/rng.ts";
 import { sheetPalette } from "../palette.ts";
 import { maskSheet, outline, renderSheet } from "../render.ts";
 import { tidyCell } from "../tidy.ts";

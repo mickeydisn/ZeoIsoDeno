@@ -6,15 +6,13 @@
  * colorSmoothShape — blends each tile's color toward the average of its neighbours.
  */
 
+import { clampByte as clamp } from "@engine/core/num.ts";
 import { iterShape } from "../../utils/geometry.ts";
 import { ShapeConfig, withLine, withShape } from "../../utils/withShape.ts";
 import { BaseTileActionConfig, defineAction } from "../../utils/types.ts";
 
 // ─── Shared helpers ───────────────────────────────────────────────────────────
 
-function clamp(v: number, lo = 0, hi = 255): number {
-  return Math.min(hi, Math.max(lo, Math.round(v)));
-}
 
 function normaliseColor(color: number[] = [0, 0, 0, 255]): number[] {
   return color.length === 3 ? [...color, 255] : [...color];

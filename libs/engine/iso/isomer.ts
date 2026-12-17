@@ -1,3 +1,5 @@
+// Vendored copy of the Isomer library (https://github.com/jdan/isomer), MIT.
+// The one place for Point/Path/Shape/Vector/Color; render/ and the projector import it.
 /*
 import {
   EmulatedCanvas2D,

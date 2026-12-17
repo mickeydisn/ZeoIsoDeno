@@ -14,7 +14,7 @@
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
 import { exists, fail, readPngSize } from "../../libs/server/files.ts";
-import { isPng } from "../../libs/engine/core/png.ts";
+import { isPng } from "../../libs/engine/raster/png.ts";
 import { ANIM_CONF_DIR, ANIM_REF_DIR, ASSET_CONF_NAME, ASSET_GEN_DIRECTORY_PATH } from "../../iso-config/Constant.ts";
 import {
   DEFAULT_VARIANT,

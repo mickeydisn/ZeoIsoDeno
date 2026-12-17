@@ -1,4 +1,3 @@
-// Import Path and Point from the correct location
 import { Path } from "./path.ts";
 import { Point } from "./point.ts";
 

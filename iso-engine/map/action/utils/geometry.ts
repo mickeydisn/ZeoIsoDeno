@@ -100,11 +100,8 @@ export function* bresenham(
 }
 
 // ─── Interpolation helpers ────────────────────────────────────────────────────
+// (lerp: @engine/core/num.ts)
 
-/** Linear interpolation between a and b, t ∈ [0, 1] */
-export function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * t;
-}
 
 /**
  * Projects point (px, py) onto the axis defined by the vector from

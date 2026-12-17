@@ -7,6 +7,7 @@
  * Sends `createItemsBox` or `updateItemsBox` to the worker.
  */
 
+import { esc } from "../../../../../../libs/web/dom.ts";
 import { DialogManager } from "../dialog.ts";
 import type { ItemsBox } from "@iso-game/protocol/index.ts";
 import { msgToWorker } from "@iso-game/protocol/index.ts";
@@ -23,22 +24,6 @@ let gameWorker: Worker;
 
 export function initItemsBoxDialog(gw: Worker): void {
   gameWorker = gw;
-}
-
-// ============================================================================
-// HTML ESCAPE — prevent content from breaking the dialog markup
-// ============================================================================
-
-function esc(s: string): string {
-  const amp = String.fromCharCode(38) + "amp;";
-  const lt = String.fromCharCode(38) + "lt;";
-  const gt = String.fromCharCode(38) + "gt;";
-  const quot = String.fromCharCode(38) + "quot;";
-  return s
-    .replace(/&/g, amp)
-    .replace(/</g, lt)
-    .replace(/>/g, gt)
-    .replace(/"/g, quot);
 }
 
 // ============================================================================

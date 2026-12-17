@@ -6,7 +6,7 @@
  * The anchor is the projection of the item's map point (x, y, lvl): the
  * BOTTOM vertex of the floor diamond of map cell (x, y), whose surface spans
  * x..x+1, y..y+1. One map unit is ISO_TILE_STEP_X / ISO_TILE_STEP_Y screen px
- * (times mapGridTileScale), one level ISO_LVL_SCALE px (iso-engine/mapIso/utils/iso/isomer.ts,
+ * (times mapGridTileScale), one level ISO_LVL_SCALE px (libs/engine/iso/isomer.ts,
  * libs/engine/iso/projector.ts).
  */
 import { ASSET_CELL_H, ASSET_CELL_W } from "../../../iso-config/Constant.ts";

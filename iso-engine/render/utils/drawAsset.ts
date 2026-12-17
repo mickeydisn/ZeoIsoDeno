@@ -1,6 +1,5 @@
 import { DrawContext } from "../type.ts";
-import { Point } from "./iso/point.ts";
-import { PointIso } from "@engine/iso/projector.ts";
+import { Point } from "@engine/iso/point.ts";
 
 import {
   ASSET_DRAW_H,
@@ -55,7 +54,7 @@ export const drawAsset = (
       const off = itemConf.off ? itemConf.off : { x: 0, y: 0 };
       const lvl = currentlvl + (itemConf.lvl || 0) * _ctx.conf.mapGridTileScale;
       const p2 = _ctx.isoProject.translatePoint(
-        new PointIso(x + off.x, y + off.y, lvl),
+        new Point(x + off.x, y + off.y, lvl),
       );
 
       const p = _ctx.isomer.translatePoint(

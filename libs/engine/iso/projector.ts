@@ -1,4 +1,4 @@
-// --- 1. Copied Point Class ---
+import { Point } from "./point.ts";
 
 /**
  * What screenToTileWithHeight reads from the game's TilesMatrix: a square of
@@ -15,36 +15,8 @@ export interface IsoLevelGrid {
 const ISO_LVL_SCALE = 39;
 const LVL_Z_SCALE_FACTOR = 1 / 3;
 
-export interface IPointIso {
-  x: number;
-  y: number;
-  z: number;
-}
-/**
- * Represents a 3D point (x, y, z) in the isometric space.
- */
-export class PointIso implements IPointIso {
-  x: number;
-  y: number;
-  z: number;
-
-  static ORIGIN = new PointIso(0, 0, 0);
-
-  constructor(x: number = 0, y: number = 0, z: number = 0) {
-    this.x = x;
-    this.y = y;
-    this.z = z;
-  }
-
-  /** Translate a point from a given dx, dy, and dz */
-  translate(dx: number = 0, dy: number = 0, dz: number = 0): PointIso {
-    return new PointIso(this.x + dx, this.y + dy, this.z + dz);
-  }
-
-  depth(): number {
-    return this.x + this.y - 2 * this.z;
-  }
-}
+/** The projector works on the same Point as the Isomer shapes. */
+export type PointIso = Point;
 
 // --- 2. Configuration Defaults ---
 
@@ -81,12 +53,12 @@ export class IsometricProjector {
 
   translatePoint(_point: PointIso): PointIso {
     const point = _point.translate(-this.conf.offsetX, -this.conf.offsetY, 0);
-    const xMap = new PointIso(
+    const xMap = new Point(
       point.x * this.transformation[0][0],
       point.x * this.transformation[0][1],
     );
 
-    const yMap = new PointIso(
+    const yMap = new Point(
       point.y * this.transformation[1][0],
       point.y * this.transformation[1][1],
     );
@@ -95,7 +67,7 @@ export class IsometricProjector {
     const y = this.conf.originY - xMap.y - yMap.y -
       point.z * ISO_LVL_SCALE / this.conf.mapGridMod;
 
-    return new PointIso(x, y);
+    return new Point(x, y);
   }
 
   tileToScreen(isoPoint: PointIso): { x: number; y: number } {
@@ -123,7 +95,7 @@ export class IsometricProjector {
     const tileX = Math.floor(tileXRaw + offsetX);
     const tileY = Math.floor(tileYRaw + offsetY);
 
-    return new PointIso(tileX, tileY, tileZ);
+    return new Point(tileX, tileY, tileZ);
   }
 
   // Point-in-triangle test using barycentric coordinates
@@ -166,10 +138,10 @@ export class IsometricProjector {
   ): boolean {
     const { x: tx, y: ty, z } = tile;
 
-    const top = this.translatePoint(new PointIso(tx, ty, z));
-    const right = this.translatePoint(new PointIso(tx + 1, ty, z));
-    const bottom = this.translatePoint(new PointIso(tx + 1, ty + 1, z));
-    const left = this.translatePoint(new PointIso(tx, ty + 1, z));
+    const top = this.translatePoint(new Point(tx, ty, z));
+    const right = this.translatePoint(new Point(tx + 1, ty, z));
+    const bottom = this.translatePoint(new Point(tx + 1, ty + 1, z));
+    const left = this.translatePoint(new Point(tx, ty + 1, z));
 
     // Diamond center and half-extents (top face)
     const cx = (top.x + bottom.x) / 2;
@@ -191,9 +163,9 @@ export class IsometricProjector {
     // Each wall is split into 2 triangles for point-in-triangle test.
 
     if (wallSEbottomZ !== undefined && wallSEbottomZ < z) {
-      const r0 = this.translatePoint(new PointIso(tx + 1, ty, wallSEbottomZ));
+      const r0 = this.translatePoint(new Point(tx + 1, ty, wallSEbottomZ));
       const b0 = this.translatePoint(
-        new PointIso(tx + 1, ty + 1, wallSEbottomZ),
+        new Point(tx + 1, ty + 1, wallSEbottomZ),
       );
       if (
         this._pointInTriangle(
@@ -221,9 +193,9 @@ export class IsometricProjector {
 
     if (wallSWbottomZ !== undefined && wallSWbottomZ < z) {
       const b0 = this.translatePoint(
-        new PointIso(tx + 1, ty + 1, wallSWbottomZ),
+        new Point(tx + 1, ty + 1, wallSWbottomZ),
       );
-      const l0 = this.translatePoint(new PointIso(tx, ty + 1, wallSWbottomZ));
+      const l0 = this.translatePoint(new Point(tx, ty + 1, wallSWbottomZ));
       if (
         this._pointInTriangle(
           screenX,
@@ -276,7 +248,7 @@ export class IsometricProjector {
     for (let dx = finalMinDx + 1; dx < finalMaxDx; dx++) {
       const gx = xx + dx;
       const gy = yy + dx;
-      coords.push(new PointIso(gx, gy));
+      coords.push(new Point(gx, gy));
     }
 
     return coords;
@@ -322,7 +294,7 @@ export class IsometricProjector {
           : z;
 
         candidates.push({
-          tile: new PointIso(tx, ty, z),
+          tile: new Point(tx, ty, z),
           wallSEbottomZ: zSE,
           wallSWbottomZ: zSW,
         });
