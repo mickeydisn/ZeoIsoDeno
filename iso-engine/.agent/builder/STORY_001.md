@@ -80,17 +80,17 @@ Decided not to do it: the city keeps building buildings (game and City editor). 
 
 These fixtures prove that Phases 3–7 change no result. Record them **now**, on the current code.
 
-- [ ] **2.1 Game tiles.** These are already covered by `iso-engine/map/tests/generatorParity_test.ts` (`golden_tiles.json`). Run it and check it is green.
-- [ ] **2.2 City run fixture.** New test `libs/engine/generator/city/tests/city_golden_test.ts`:
-  - input: the default city config, the `default` map config, `TEST_TERRAIN`-style terrain of size 80, start at its centre;
+- [x] **2.1 Game tiles.** Already covered by `iso-engine/map/tests/generatorParity_test.ts` (`golden_tiles.json`). Green.
+- [x] **2.2 City run fixture.** Done: `libs/engine/generator/city/tests/city_golden_test.ts` + `city_golden.json` (re-record with `RECORD=1`; the env flag replaces `--record`):
+  - input: the default city config, `TEST_TERRAIN` of size 80 (no map config: the terrain is the test one), start at its centre;
   - record: the final `lvl`, `color` and `frise` arrays (as plain number arrays) and the number of steps, into
     `city_golden.json` next to the test (a `--record` env flag writes the file, as in `generatorParity_test.ts`);
   - the test compares against the file (levels with `assertAlmostEquals` 1e-6).
-- [ ] **2.3 Building action fixture.** New test in `iso-engine/map/tests/`: on a fresh map model (as
+- [x] **2.3 Building action fixture.** Done (`building_actions_test.ts`, `building_actions.json`, `RECORD=1` to re-record; actions are cloned through JSON so `undefined` fields are dropped). New test in `iso-engine/map/tests/`: on a fresh map model (as
   `generators_test.ts` builds it), record every `doAction` config that `generateBuilding()` sends for
   `house_a` at (5, 5). Wrap `model.actions.doAction` to push into a list, and save it as `building_actions.json`.
   The test compares the list.
-- [ ] **2.4** Commit the fixtures alone ("fixtures before shared map").
+- [x] **2.4** Committed (`0a97de9`, `92437a6`) the fixtures alone ("fixtures before shared map").
 
 ---
 
