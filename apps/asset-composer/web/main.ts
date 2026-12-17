@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * Row Composer - browser entry point.
- * Bundled on request by serveComposer.ts (GET /asset-composer/main.ts).
+ * Bundled on request by serve.ts (GET /asset-composer/main.ts).
  */
 import { mountAppNav } from "../../../libs/web/appNav.ts";
 import { ComposerApp } from "./app.ts";

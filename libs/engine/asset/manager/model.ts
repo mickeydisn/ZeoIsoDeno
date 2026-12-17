@@ -10,7 +10,7 @@
  * row k * span (span: the rows of an image), as if the files were stacked
  * into one sheet; `file` replaces `row` in the config.
  */
-import { ASSET_CONF_NAME, ASSET_CONF_VERSION } from "../../../../iso-config/Constant.ts";
+import { ASSET_CONF_NAME, ASSET_CONF_VERSION } from "../../config/paths.ts";
 import { safeFileName } from "../../core/path.ts";
 import {
   assetCellSize,

@@ -34,7 +34,7 @@
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
 import { exists, fail, readPngSize } from "../../libs/server/files.ts";
-import { ASSET_GEN_DIRECTORY_PATH, COMPOSER_CONF_DIR, SHEET_EDITOR_CONF_DIR } from "../../iso-config/Constant.ts";
+import { ASSET_GEN_DIRECTORY_PATH, COMPOSER_CONF_DIR, SHEET_EDITOR_CONF_DIR } from "../../libs/engine/config/paths.ts";
 import { CELL_H, derivedRows, parseConfig as parseSheetConfig } from "../../libs/engine/asset/sheet/model.ts";
 import { tileIsoToFile } from "../../libs/engine/asset/tileIso/model.ts";
 import { readAssetConfFiles } from "../../libs/server/assetConfigFiles.ts";

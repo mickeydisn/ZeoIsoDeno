@@ -1,5 +1,6 @@
 import { cmd } from "@iso-game/map/action/builder/cmd.ts";
 import { brushTool, defineTool, type AnyTool } from "@iso-game/tools/type.ts";
+import { log } from "@engine/core/log.ts";
 
 export const paintColorTool = brushTool({
   key: "paint_color",
@@ -48,7 +49,7 @@ export const colorPickerTool = defineTool({
   execute(_input, ctx) {
     // Does nothing on click: the menu sets the active colour, and
     // paint_color paints with it.
-    console.log(
+    log.debug(
       `Color Picker active with color: ${
         ctx.tools.state("color").getActiveColor().join(", ")
       }`,

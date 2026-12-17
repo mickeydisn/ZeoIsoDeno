@@ -10,7 +10,7 @@
  *    the Sheet Editor (sheets, rows and cells are fixed there, not here).
  *    Cell shifts kept from an older version are shown, and can be cleared.
  */
-import { ASSET_DIRECTORY_PATH } from "../../../../iso-config/Constant.ts";
+import { ASSET_DIRECTORY_PATH } from "../../../../libs/engine/config/paths.ts";
 import { appHref } from "../../../../libs/web/appNav.ts";
 import { h, writeIdle } from "../../../../libs/web/dom.ts";
 import { fixedName } from "../../../../libs/engine/asset/fixedSheet.ts";

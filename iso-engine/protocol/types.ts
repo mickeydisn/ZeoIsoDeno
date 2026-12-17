@@ -59,4 +59,4 @@ export interface ActionField {
 // ── Types still defined by the model (type-only: no code reaches the page) ─
 
 export type { TileInfo } from "../map/object/tile.ts";
-export type { WcConfTile } from "../core/types.ts";
+export type { BuildingTileConf } from "../core/types.ts";

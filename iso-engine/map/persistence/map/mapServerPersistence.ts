@@ -1,4 +1,5 @@
 import { IMapPersistence } from "../../interface.ts";
+import { log } from "@engine/core/log.ts";
 
 export class MapServerPersistence implements IMapPersistence {
   private baseUrl: string;
@@ -26,7 +27,7 @@ export class MapServerPersistence implements IMapPersistence {
     const serverDeltas = deltas;
     const payload = { cx, cy, deltas: serverDeltas, replace, updatedAt };
     try {
-      console.log("[RemotePersistence] POST /api/map/deltas", {
+      log.debug("[RemotePersistence] POST /api/map/deltas", {
         cx,
         cy,
         deltasCount: serverDeltas.length,

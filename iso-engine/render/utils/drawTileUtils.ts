@@ -160,7 +160,6 @@ export const _drawTileItem = (
       drawAsset(_ctx, x, y, itemConf, currentlvl);
       break;
     case "Box":
-      // this.drawTilesBox(isomer._translatePoint(Point(x, y, lvl)), metaTile, itemConf);
       break;
     default:
       break;

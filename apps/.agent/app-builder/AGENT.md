@@ -82,7 +82,7 @@ Rules:
 
 - The engine never imports from an app folder, from `lib/web/`, from
   `lib/server/` or from the game (`iso-engine/`); `libs/engine/tests/
-  no_game_imports_test.ts` checks it. It may import `iso-config/Constant.ts`.
+  no_game_imports_test.ts` checks it. It may import `libs/engine/config/paths.ts`.
   The shared config modules live in the engine (e.g.
   `generator/city/conf.ts`, `asset/sheetConfig.ts`); the game imports them
   as `@engine/...`.
@@ -133,30 +133,27 @@ writes an output image itself: the server's config pipeline does (section 3).
 
 ## 3. Server side
 
-### Router: `serve<App>.ts`
+### Router: `serve.ts`
 
 ```ts
-import { Router } from "https://deno.land/x/oak/mod.ts";
-import { mountWebApp, pathFrom, serveStandalone } from "../lib/server/webApp.ts";
+import { defineWebApp } from "../../libs/server/webApp.ts";
 import { addConfigRoutes } from "./configFiles.ts";
 
 export const MYAPP_MOUNT = "/my-app";
-export const myAppRouter = new Router();
-addConfigRoutes(myAppRouter);                 // API routes FIRST
-mountWebApp(myAppRouter, { mount: MYAPP_MOUNT, webDir: pathFrom(import.meta.url, "./web") });
+// API routes FIRST (`routes`), then the static routes of ./web.
+const app = defineWebApp(import.meta.url, { mount: MYAPP_MOUNT, port: 8088, routes: addConfigRoutes });
+export const myAppRouter = app.router;
 
-if (import.meta.main) {
-  await serveStandalone(myAppRouter, Number(Deno.env.get("PORT") ?? 8088), MYAPP_MOUNT);
-}
+if (import.meta.main) await app.serve();
 ```
 
-`mountWebApp` (in `lib/server/webApp.ts`) serves:
+`defineWebApp` calls `mountWebApp` (in `lib/server/webApp.ts`) serves:
 
 - `<mount>/lib/*` from `libs/web/*`. This is how `index.html` loads
   `./lib/css/theme.css`.
 - `<mount>/*` from `web/*`. A `.ts` file is bundled with esbuild **on each
   request**, so `./main.ts` arrives as one ES module with its imports, including
-  `lib/web/*.ts`, `lib/engine/**` and `iso-config/Constant.ts`. There is no build
+  `lib/web/*.ts`, `lib/engine/**` and `libs/engine/config/paths.ts`. There is no build
   step. A web worker is bundled the same way: `new Worker(new URL("./worker.ts",
   import.meta.url), { type: "module" })` (see `generator-city/web/simClient.ts`, whose worker is `simWorker.ts`:
   an app with the nav map keeps `web/worker.ts` for the map blocks).
@@ -169,7 +166,7 @@ Then mount the router in `webServer.ts` (main server, `SERVER_PORT` = 8081,
 started with `deno task start`, which uses `--watch`):
 
 ```ts
-import { myAppRouter } from "./apps/my-app/serveMyApp.ts";
+import { myAppRouter } from "./apps/my-app/serve.ts";
 app.use(myAppRouter.routes());
 app.use(myAppRouter.allowedMethods());
 ```
@@ -191,7 +188,7 @@ Conventions used by every app:
 - URLs are under `<mount>/api/...`: `GET /api/state` or `/api/configs`,
   `PUT /api/configs/:name` (`?new=1` returns 409 if the file exists),
   `DELETE /api/configs/:name`.
-- File names match `^[A-Za-z0-9_-]{1,64}$` (`ASSET_CONF_NAME` in Constant.ts).
+- File names match `^[A-Za-z0-9_-]{1,64}$` (`ASSET_CONF_NAME` in paths.ts).
 - Clean every path from the client with `cleanRel()` (drops `..`, `.`,
   backslashes), so it cannot leave its root. Return 404 or 400 instead of
   touching anything outside the root.
@@ -214,7 +211,7 @@ configs depend on each other, and the server keeps them in step:
 ```
 asset-sheet-editor/<dir> --> asset-composer/<dir> --> asset-manager/<group> --> generator-map/<name>      --> generator-city/<name>
    (renders <name>_fixed.png)  (exports img/asset-opti)  (checked against its PNG)  generator-building/<name> -/
-generator-annimation/<name>   (reads nothing; its PNG exports into img/asset-gen start the chain above)
+generator-animation/<name>   (reads nothing; its PNG exports into img/asset-gen start the chain above)
 ```
 
 - **Domains** (`lib/engine/config/pipeline.ts`, `CONFIG_DOMAINS`): one per
@@ -448,7 +445,7 @@ iso-config/
   asset-composer/      Row Composer configs: one per folder of img/asset-gen (<dir>.json),
                        plus any other working folder (e.g. 2026-base.json)
   asset-sheet-editor/  Sheet Editor configs: one per folder of img/asset-gen (<dir>.json)
-  generator-annimation/ Animation Variants: one variant per file (<name>.json)
+  generator-animation/ Animation Variants: one variant per file (<name>.json)
   generator-building/  building generator configs (generator-building app)
   generator-city/      City Config Editor: one CityPathParam per city style (<name>.json)
   generator-map/       Map Generator: one folder per map style (<name>/world.json, noise.json,
@@ -723,7 +720,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
 - The view of each world (centre, pixel size, selected tile) and the filters
   are browser preferences (`localStorage` "game-world").
 
-### `iso-config/Constant.ts`
+### `libs/engine/config/paths.ts`
 
 This is the single place for values that more than one part of the project
 needs: `SERVER_PORT`, `CONF_DIR`, `ASSET_CONF_DIR`, `BUILDING_CONF_DIR`,
@@ -821,7 +818,7 @@ deno run -A apps/<app>/serve<App>.ts     # standalone, then open http://localhos
 1. Create `apps/<app>/` following section 2, and its engine part in
    `lib/engine/<domain>/` (section 1). Copy `index.html` and `main.ts` from
    `asset-manager/web/` and rename.
-2. Add a config folder constant to `iso-config/Constant.ts` if the app saves files.
+2. Add a config folder constant to `libs/engine/config/paths.ts` if the app saves files.
    Create the folder.
 3. Register the config folder in the config store: an id in
    `CONFIG_DOMAIN_IDS` and its entry in `CONFIG_DOMAINS` (`dependsOn`: the

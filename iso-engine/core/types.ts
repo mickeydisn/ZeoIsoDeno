@@ -12,10 +12,10 @@ export interface Potion {
   createdAt: number;
 }
 
-export type WcFace = [string | null, string | null, string | null, string | null];
+export type BuildingFace = [string | null, string | null, string | null, string | null];
 
-export interface WcConfTile {
-  face: WcFace;
+export interface BuildingTileConf {
+  face: BuildingFace;
   weight: number;
   keyR?: number;
   sufix?: string;
@@ -37,8 +37,8 @@ export interface WcConfTile {
     size?: number;
     off?: { x: number; y: number };
   }>;
-  colorT?: [number, number, number];
-  color?: [number, number, number];
+  /** Ground colour. */
+  rgb?: [number, number, number];
   key?: string;
   empty?: boolean;
   h?: number;

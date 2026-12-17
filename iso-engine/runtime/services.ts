@@ -18,7 +18,7 @@ import {
 } from "@iso-game/map/persistence/db/mapWebDatabase.ts";
 import { GameState } from "@iso-game/runtime/state/gameState.ts";
 import { World } from "@iso-game/world/world.ts";
-import { WcBuildActions } from "@iso-game/generators/building/wcBuildAction.ts";
+import { BuildingActions } from "@iso-game/generators/building/buildingActions.ts";
 
 export type GameServices = {
   /** Tiles and chunks (generates missing chunks). */
@@ -28,7 +28,7 @@ export type GameServices = {
   /** Runs tile actions (`cmd.*`) and marks changed chunks for saving. */
   actions: TilesActions;
   /** Building generator actions (`createBuilding`…). */
-  buildActions: WcBuildActions;
+  buildActions: BuildingActions;
   /** Save queue: local database ↔ server. */
   sync: MapSyncManager;
   /** Chunk deltas: load and save through the local database. */
@@ -46,7 +46,7 @@ export function createServices(): GameServices {
   const sync = MapSyncManager.getInstance();
   const model = createMapModel(sync, ({ map, actions }) => {
     const world = new World();
-    const buildActions = new WcBuildActions({ world, map, actions });
+    const buildActions = new BuildingActions({ world, map, actions });
     return { world, buildActions };
   });
   return {

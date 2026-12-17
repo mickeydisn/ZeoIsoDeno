@@ -6,8 +6,8 @@
  *   - openJsonDialog(id)     – Full Configuration JSON only
  */
 
-import { DialogManager } from "@iso-web/js/menu/dialog.ts";
-import type { WcConfTile } from "@iso-game/protocol/index.ts";
+import { dialogs } from "@iso-web/js/menu/dialog.ts";
+import type { BuildingTileConf } from "@iso-game/protocol/index.ts";
 import { fetchFullConfig } from "@iso-web/js/menu/dialogs/building/fetch.ts";
 import { syntaxHighlightJson } from "@iso-web/js/menu/dialogs/building/utils.ts";
 import { dialogStateBuilding } from "@iso-web/js/menu/dialogs/building/states.ts";
@@ -20,7 +20,7 @@ const state = dialogStateBuilding;
 // ============================================================================
 
 export async function openJsonDialog(configId: string): Promise<void> {
-  const dialog = DialogManager.getInstance();
+  const dialog = dialogs;
 
   const { body: container } = dialog.setPanel("📄 Full Configuration JSON");
 
@@ -93,11 +93,11 @@ function itemsFace(fullConfig: Record<any, any> | null): HTMLElement {
     column-gap: 2rem;
     justify-content: center;
   `;
-  type WcConfTileGroup = WcConfTile & { groupTag: string };
+  type BuildingTileGroup = BuildingTileConf & { groupTag: string };
 
-  const fullConfigFaceList: WcConfTile[] = fullConfig?.["listFaceKey"] || [];
-  const groupTilesList: WcConfTileGroup[] = fullConfigFaceList
-    .map((face: WcConfTile) => {
+  const fullConfigFaceList: BuildingTileConf[] = fullConfig?.["listFaceKey"] || [];
+  const groupTilesList: BuildingTileGroup[] = fullConfigFaceList
+    .map((face: BuildingTileConf) => {
       const groupTag = [
         ...new Set(
           face
@@ -112,9 +112,9 @@ function itemsFace(fullConfig: Record<any, any> | null): HTMLElement {
       };
     });
 
-  const entriesGroup: [string, WcConfTileGroup[]][] = Object.entries(
+  const entriesGroup: [string, BuildingTileGroup[]][] = Object.entries(
     groupTilesList.reduce(
-      (acc: Record<string, WcConfTileGroup[]>, face: WcConfTileGroup) => {
+      (acc: Record<string, BuildingTileGroup[]>, face: BuildingTileGroup) => {
         if (!acc[face.groupTag]) {
           acc[face.groupTag] = [];
         }
@@ -124,7 +124,7 @@ function itemsFace(fullConfig: Record<any, any> | null): HTMLElement {
       {},
     ),
   );
-  entriesGroup.forEach(([name, group]: [string, WcConfTileGroup[]]) => {
+  entriesGroup.forEach(([name, group]: [string, BuildingTileGroup[]]) => {
     const groupContainer = document.createElement("div");
     groupContainer.style.cssText = `
       display: flex;
@@ -141,7 +141,7 @@ function itemsFace(fullConfig: Record<any, any> | null): HTMLElement {
     `;
     groupContainer.appendChild(groupTitle);
 
-    group.forEach((face: WcConfTile) => {
+    group.forEach((face: BuildingTileConf) => {
       const faceItem = itemOneFace(face);
       groupContainer.appendChild(faceItem);
     });
@@ -149,7 +149,7 @@ function itemsFace(fullConfig: Record<any, any> | null): HTMLElement {
     faceContainer.appendChild(groupContainer);
   });
   /*
-  fullConfigFaceList.forEach((face: WcConfTile) => {
+  fullConfigFaceList.forEach((face: BuildingTileConf) => {
     const faceItem = itemOneFace(face);
     faceContainer.appendChild(faceItem);
   });
@@ -159,11 +159,11 @@ function itemsFace(fullConfig: Record<any, any> | null): HTMLElement {
 // ============================================================================
 // ============================================================================
 
-function itemOneFace(face: WcConfTile) {
+function itemOneFace(face: BuildingTileConf) {
   const faceItem = document.createElement("div");
 
-  const boxColor = face.color
-    ? `rgb( ${face.color[0]}, ${face.color[1]}, ${face.color[2]})`
+  const boxColor = face.rgb
+    ? `rgb( ${face.rgb[0]}, ${face.rgb[1]}, ${face.rgb[2]})`
     : "#333";
   const boxShadowColor = face.isFrise
     ? "box-shadow: inset 0em 0em  0px  2px #009;"

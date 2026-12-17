@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * Building Config Editor - browser entry point.
- * Bundled on request by serveBuilding.ts (GET /generator-building/main.ts).
+ * Bundled on request by serve.ts (GET /generator-building/main.ts).
  */
 import { mountAppNav } from "../../../libs/web/appNav.ts";
 import { EditorApp } from "./app.ts";

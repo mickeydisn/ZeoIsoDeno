@@ -2,7 +2,7 @@
  * Pure functions on saved worlds (no DOM, no file): names, the world_meta
  * table, the saved tile data, chunk ranges.
  */
-import { ASSET_CONF_NAME } from "../../../iso-config/Constant.ts";
+import { ASSET_CONF_NAME } from "../config/paths.ts";
 import { MAP_FILES, type MapFiles } from "../generator/map/types.ts";
 import type { ChunkSummary, DeltaData, WorldMeta } from "./types.ts";
 

@@ -5,6 +5,7 @@
 
 import { WEB_DB_NAME, WEB_DB_VERSION } from "@engine/world/const.ts";
 import type { Potion } from "@iso-game/protocol/types.ts";
+import { log } from "@engine/core/log.ts";
 
 export interface MapChunkMeta {
   id: string; // "cx_cy"
@@ -36,13 +37,13 @@ export class MapWebDatabase {
       const request = indexedDB.open(WEB_DB_NAME, WEB_DB_VERSION);
 
       request.onerror = () => {
-        console.error("[MapDB] Failed to open database:", request.error);
+        log.error("[MapDB] Failed to open database:", request.error);
         reject(request.error);
       };
 
       request.onsuccess = () => {
         this.db = request.result;
-        console.log("[MapDB] Database opened successfully");
+        log.debug("[MapDB] Database opened successfully");
         resolve();
       };
 

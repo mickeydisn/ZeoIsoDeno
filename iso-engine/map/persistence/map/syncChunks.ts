@@ -14,6 +14,7 @@
 
 import { mapDB } from "../db/mapWebDatabase.ts";
 import { mapServerPersistence } from "./mapServerPersistence.ts";
+import { log } from "@engine/core/log.ts";
 
 export interface SyncResult {
   pushed: number;
@@ -53,11 +54,11 @@ export async function syncChunksAtStart(): Promise<SyncResult> {
       }
     } catch (error) {
       out.failed++;
-      console.error(`[syncChunks] chunk ${meta.id} failed:`, error);
+      log.error(`[syncChunks] chunk ${meta.id} failed:`, error);
     }
   }
 
-  console.log(
+  log.debug(
     `[syncChunks] local ${local.length} / server ${server.length} chunks: ` +
       `${out.pushed} pushed, ${out.pulled} pulled, ${out.same} up to date` +
       (out.failed ? `, ${out.failed} failed` : ""),

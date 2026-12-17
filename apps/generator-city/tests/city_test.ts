@@ -11,14 +11,14 @@ import {
   formatCityConf,
 } from "@engine/generator/city/conf.ts";
 import { DEFAULT_CITY_PARAM } from "@engine/generator/city/conf.ts";
-import { CONFIG_DIR } from "../configFiles.ts";
+import { CONFIG_DIR, readBuildingTypes } from "../configFiles.ts";
 import {
   clampTerrain,
   hexToRgb,
   isDefault,
   isDirty,
   loadConfText,
-  parseBuildingRegistry,
+  parseBuildingTypes,
   prepareConfig,
   resetSection,
   rgbToHex,
@@ -101,11 +101,12 @@ Deno.test("real iso-config/generator-city/*.json files read without problems", a
   assert(n >= 1, "no config in iso-config/generator-city/");
 });
 
-Deno.test("server: the game's building registry ids are found", async () => {
-  const src = await Deno.readTextFile(new URL("../../../iso-engine/generators/building/buildingConfigRegistry.ts", import.meta.url));
-  const ids = parseBuildingRegistry(src).map((t) => t.id);
+Deno.test("server: the game's building types are the game configs of iso-config/generator-building", async () => {
+  const types = await readBuildingTypes();
+  const ids = types.map((t) => t.id);
   assert(ids.includes("lab_border_a") && ids.includes("rlab_a"), ids.join(","));
-  assertEquals(parseBuildingRegistry(`buildingConfigRegistry.set("x", { id: "x", name: "X" })`), [{ id: "x", name: "X" }]);
+  assert(!ids.includes("default"), "editor samples are not game buildings");
+  assertEquals(parseBuildingTypes([`{"id":"x","name":"X","game":true}`, `{"id":"y"}`, "not json"]), [{ id: "x", name: "X" }]);
 });
 
 // ---------- model ----------

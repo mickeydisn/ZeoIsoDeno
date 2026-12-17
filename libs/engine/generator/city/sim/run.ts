@@ -79,8 +79,8 @@ export function runOnTerrain(input: SimInput, terrain: Terrain, seed: number): S
     Math.max(0, Math.min(terrain.size - 1, want.x)),
     Math.max(0, Math.min(terrain.size - 1, want.y)),
   );
-  const world = new SimWorld(terrain);
-  const city = new SimCity(world, start.x, start.y, cityParamOf(input.conf), input.terrain.buildSize, seed);
+  const world = new SimWorld(terrain, input.terrain.buildSize, seed);
+  const city = new SimCity(world, start.x, start.y, cityParamOf(input.conf));
   const run = city.run();
   const ms = performance.now() - t0;
 

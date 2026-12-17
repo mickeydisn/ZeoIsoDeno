@@ -9,7 +9,7 @@
  * outside it and when a link is followed. When the app runs standalone on its
  * own port, links to the other apps point to the main server (SERVER_PORT).
  */
-import { SERVER_PORT } from "../../iso-config/Constant.ts";
+import { SERVER_PORT } from "../engine/config/paths.ts";
 import { h } from "./dom.ts";
 
 /** Menu sections, in order: they follow the folder prefixes (game-, asset-, generator-, tools-). */
@@ -37,7 +37,7 @@ export const APP_LINKS: readonly AppLink[] = [
   { id: "asset-manager", name: "Asset Manager", path: "/asset-manager/", hint: "Sheets and asset configs", section: "Assets" },
   { id: "generator-building", name: "Building Config Editor", path: "/generator-building/", hint: "Edge types, layers and tiles", section: "Generators" },
   { id: "generator-map", name: "Map Generator", path: "/generator-map/", hint: "Terrain of the world: noise, relief, biomes, items", section: "Generators" },
-  { id: "generator-annimation", name: "Animation Variants", path: "/generator-annimation/", hint: "Character variants of the reference animations: colour, size, style of each body part", section: "Generators" },
+  { id: "generator-animation", name: "Animation Variants", path: "/generator-animation/", hint: "Character variants of the reference animations: colour, size, style of each body part", section: "Generators" },
   { id: "generator-city", name: "City Config Editor", path: "/generator-city/", hint: "Roads and buildings of a city, on a preview map", section: "Generators" },
   { id: "tools-old", name: "Old tools", path: "/tools-old/", hint: "Older sprite sheet tools (pallet)", section: "Old tools" },
 ];

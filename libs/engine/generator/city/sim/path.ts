@@ -5,12 +5,12 @@
  * its open list at each step; this uses a heap ordered by (score, order),
  * which picks the same tile, and sets instead of array lookups.
  */
-import type { SimTile, SimWorld } from "./world.ts";
+import type { CityTile, PathWorld } from "./world.ts";
 
 interface Open {
   score: number;
   seq: number;
-  tile: SimTile;
+  tile: CityTile;
 }
 
 class Heap {
@@ -55,15 +55,15 @@ class Heap {
   }
 }
 
-export class PathFactory {
+export class PathFactory<T extends CityTile = CityTile> {
   maxLvlDiff = 1;
   propagateLimit = 2000;
   colapseLimit = 500;
   axeCount = 8;
 
-  constructor(readonly world: SimWorld) {}
+  constructor(readonly world: { getTile(x: number, y: number): T }) {}
 
-  static tilesMoveCount(t1: SimTile, t2: SimTile): number {
+  static tilesMoveCount(t1: CityTile, t2: CityTile): number {
     const xd = Math.abs(Math.abs(t1.x) - Math.abs(t2.x));
     const yd = Math.abs(Math.abs(t1.y) - Math.abs(t2.y));
     const diag = Math.abs(xd - yd);
@@ -71,26 +71,26 @@ export class PathFactory {
     return line + diag;
   }
 
-  static canMove(t1: SimTile, t2: SimTile): boolean {
+  static canMove(t1: CityTile, t2: CityTile): boolean {
     return !t1.isBlock && !t2.isBlock && Math.abs(t1.lvl - t2.lvl) <= 2;
   }
 
-  private isValideTile(tile: SimTile): boolean {
+  private isValideTile(tile: CityTile): boolean {
     return !tile.wcBuild && !tile.isBlock && tile.isLoaded;
   }
 
-  private score(t1: SimTile, t2: SimTile): number {
+  private score(t1: CityTile, t2: CityTile): number {
     return PathFactory.tilesMoveCount(t1, t2) - (t1.wcBuild ? 100 : 0);
   }
 
-  createPath(pStart: { x: number; y: number }, pEnd: { x: number; y: number }): SimTile[] | null {
+  createPath(pStart: { x: number; y: number }, pEnd: { x: number; y: number }): T[] | null {
     const start = this.world.getTile(pStart.x, pStart.y);
     const end = this.world.getTile(pEnd.x, pEnd.y);
-    const all = new Set<SimTile>([start]);
+    const all = new Set<CityTile>([start]);
     const open = new Heap();
     let seq = 0;
     open.push({ score: this.score(start, end), seq: seq++, tile: start });
-    const parent = new Map<SimTile, SimTile>();
+    const parent = new Map<CityTile, CityTile>();
 
     let i = 0;
     while (open.length && i++ < this.propagateLimit && !all.has(end)) {
@@ -106,13 +106,13 @@ export class PathFactory {
     }
 
     if (!all.has(end)) return null;
-    const list: SimTile[] = [];
-    let current: SimTile | undefined = end;
+    const list: CityTile[] = [];
+    let current: CityTile | undefined = end;
     i = 0;
     while (current && i++ < this.colapseLimit) {
       list.push(current);
       current = parent.get(current);
     }
-    return list.reverse();
+    return list.reverse() as T[];
   }
 }

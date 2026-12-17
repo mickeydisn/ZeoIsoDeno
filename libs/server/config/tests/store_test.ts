@@ -93,7 +93,7 @@ Deno.test("store: refuses invalid configs, bad names, stale revs, existing names
   assertEquals(await status(t.store.write("asset-manager", "Tree", asset("Tree"), { create: true })), 409);
   await t.store.write("asset-manager", "Tree", asset("Tree", "b"), { expect: entry.rev });
   assertEquals(await status(t.store.write("asset-manager", "Tree", asset("Tree", "c"), { expect: entry.rev })), 409);
-  assertEquals(await status(t.store.remove("generator-annimation", "default")), 400);
+  assertEquals(await status(t.store.remove("generator-animation", "default")), 400);
   assertEquals(await status(t.store.remove("asset-manager", "Nope")), 404);
   await t.store.remove("asset-manager", "Tree");
   assertEquals(await t.store.read("asset-manager", "Tree"), null);
@@ -102,7 +102,7 @@ Deno.test("store: refuses invalid configs, bad names, stale revs, existing names
 
 Deno.test("store: seeds templates; folder configs (map) read and write one file per part", async () => {
   await using t = await tempStore();
-  assertEquals(await t.store.list("generator-annimation"), ["default"]);
+  assertEquals(await t.store.list("generator-animation"), ["default"]);
   assertEquals(await t.store.list("generator-map"), ["default"]);
   const map = await t.store.read<Record<string, unknown>>("generator-map", "default");
   assertEquals(Object.keys(map!.value), [...MAP_FILES]);

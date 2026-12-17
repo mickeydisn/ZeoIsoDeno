@@ -26,8 +26,9 @@ the worker and its message protocol. It **calls** `libs/engine/` generators and
 The testable rule: **a generator is a pure function
 `(config, seed, readonly view) → list of tile actions`, in `libs/engine/`. The
 game owns only the adapter that applies the list.** The map generator already
-follows it (`iso-engine/map/factory/mapGenerator.ts`); the city and building
-generators do not yet (Review_02, Phases 13–14).
+follows it (`iso-engine/map/factory/mapGenerator.ts`), and so does the city
+(`iso-engine/generators/city/cityAdapter.ts`); the building generator does not
+yet (Review_02, Phase 14).
 
 Direction: `iso-engine/` → `libs/engine/`, never the other way.
 

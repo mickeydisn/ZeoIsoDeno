@@ -100,3 +100,28 @@ export async function serveStandalone(router: Router, port: number, mount: strin
   console.log(`${mount.slice(1)}: http://localhost:${port}${mount}/`);
   await app.listen({ port });
 }
+
+export interface DefineWebAppOptions {
+  /** URL prefix, e.g. "/generator-city". */
+  mount: string;
+  /** Port of `deno run -A apps/<app>/serve.ts` (PORT overrides it). */
+  port: number;
+  /** The app's API routes. Run before the static routes, which match every path under `mount`. */
+  routes?: (router: Router) => void;
+}
+
+/**
+ * The one skeleton of apps/<app>/serve.ts: a router with the app's API routes,
+ * then its static routes (`<app>/web`). `serve()` runs it alone (see serveStandalone).
+ * `moduleUrl` is the serve.ts's `import.meta.url`.
+ */
+export function defineWebApp(moduleUrl: string, { mount, port, routes }: DefineWebAppOptions) {
+  const router = new Router();
+  routes?.(router);
+  mountWebApp(router, { mount, webDir: pathFrom(moduleUrl, "./web") });
+  return {
+    router,
+    mount,
+    serve: () => serveStandalone(router, Number(Deno.env.get("PORT") ?? port), mount),
+  };
+}

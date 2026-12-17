@@ -28,6 +28,17 @@ export interface TileDef {
   functions: TileFunction[];
   layer?: string;
   name?: string;
+  /**
+   * How the game draws the tile (the editor ignores these). `key`, `keyR`,
+   * `sufix`, `h`: a single asset; `assets[].key` and `functions[].key` follow
+   * the same rotation rule. `rgb` / `rgbT`: ground colours.
+   */
+  key?: string;
+  keyR?: number;
+  sufix?: string;
+  h?: number;
+  rgb?: [number, number, number];
+  rgbT?: [number, number, number];
 }
 
 /**
@@ -94,6 +105,8 @@ export interface BuildingConfig {
   id: string;
   name: string;
   description?: string;
+  /** A building the game can place (listed by the game's catalogue). */
+  game?: boolean;
   /** Config format version (2 = phases). */
   version?: number;
   /** Run in order after the start tile. */

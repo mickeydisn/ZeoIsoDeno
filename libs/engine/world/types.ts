@@ -16,7 +16,8 @@ export interface DeltaData {
   isBlock?: boolean;
   isFrise?: boolean;
   items?: unknown[];
-  itemsBox?: unknown;
+  /** An object adds or replaces a box; null removes it. */
+  itemsBox?: unknown | null;
 }
 
 /** A saved tile, world coordinates. `data` is null for a row saved without data. */

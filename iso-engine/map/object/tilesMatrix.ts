@@ -1,5 +1,6 @@
 import type { FactoryMap } from "../factory/factoryMap.ts";
 import { Tile } from "./tile.ts";
+import { log } from "@engine/core/log.ts";
 
 export class TilesMatrix {
   fm: FactoryMap;
@@ -65,20 +66,27 @@ export class TilesMatrix {
 
   update(generateChunk: boolean = false): void {
     this.avgLvl = 0;
+    let count = 0;
     this.rangeX.forEach((x, idx) => {
       this.rangeY.forEach((y, idy) => {
         const tile = generateChunk
           ? this.fm.getTile(x, y)
           : this.fm.getTileNoGen(x, y);
         if (!tile) {
-          console.error("---ERROR", x, y, tile, this);
+          log.error("---ERROR", x, y, tile, this);
         } else {
           this.tiles[idx][idy] = tile;
-          this.avgLvl += tile.lvl;
+          const weight = this.weight(idx, idy);
+          this.avgLvl += tile.lvl * weight;
+          count += weight;
         }
       });
     });
-    this.avgLvl /= this.size * this.size;
+    this.avgLvl = count ? this.avgLvl / count : 0;
+  }
+
+  protected weight(_idx: number, _idy: number): number {
+    return 1;
   }
 }
 
@@ -95,48 +103,14 @@ export class TilesMatrixAvg extends TilesMatrix{
   }
 
   override update(generateChunk: boolean = false): void {
-    this.avgLvl = 0;
-    let count = 0;
-    let avgborder = 0;
-    let countborder = 0;
+    super.update(generateChunk);
+  }
 
-    this.rangeX.forEach((x, idx) => {
-      this.rangeY.forEach((y, idy) => {
-        const tile = generateChunk
-          ? this.fm.getTile(x, y)
-          : this.fm.getTileNoGen(x, y);
-        if (!tile) {
-          console.error("---ERROR", x, y, tile, this);
-        } else {
-          this.tiles[idx][idy] = tile;
-          let weith = 1
-
-          if (idx == 0) {
-            weith = .5  - this.xoff;
-            countborder += weith;
-            avgborder += tile.lvl * weith;
-          } else if (idx == this.size - 1) {
-             weith = .5  + this.xoff;
-            countborder += weith;
-             avgborder += tile.lvl * weith;
-          } else if (idy == 0) {
-             weith = .5  - this.yoff;
-            countborder += weith;
-             avgborder += tile.lvl * weith;
-          } else if (idy == this.size - 1) {
-             weith = .5  + this.yoff;
-             countborder += weith;
-             avgborder += tile.lvl * weith;
-          }  
-          this.avgLvl += tile.lvl * weith;
-          count += weith
-        }
-      });
-    });
-
-    
-    this.avgLvl /= count;
-    // console.log(this.x, this.y, this.xoff.toFixed(2), this.yoff.toFixed(2), this.avgLvl.toFixed(2), count.toFixed(2), (avgborder / countborder).toFixed(2), countborder.toFixed(2))
-
+  protected override weight(idx: number, idy: number): number {
+    if (idx === 0) return 0.5 - this.xoff;
+    if (idx === this.size - 1) return 0.5 + this.xoff;
+    if (idy === 0) return 0.5 - this.yoff;
+    if (idy === this.size - 1) return 0.5 + this.yoff;
+    return 1;
   }
 }

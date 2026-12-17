@@ -5,7 +5,7 @@
  */
 import type { CityPathParamSectionGrow } from "../conf.ts";
 import { PathFactory } from "./path.ts";
-import type { SimTile, SimWorld } from "./world.ts";
+import type { CityTile, PathWorld } from "./world.ts";
 
 export class NodeMap {
   x: number;
@@ -55,15 +55,15 @@ export type GraphNodeDepth = {
 };
 
 export class GraphTileNode {
-  world: SimWorld;
-  tile: SimTile;
+  world: PathWorld;
+  tile: CityTile;
   nodeMap: NodeMap;
   parents: GraphTileNode[];
   childs: GraphTileNode[];
   isEnd: boolean;
   powerAction: number;
 
-  constructor(world: SimWorld, tile: SimTile, alphaPath: number) {
+  constructor(world: PathWorld, tile: CityTile, alphaPath: number) {
     this.world = world;
     this.tile = tile;
     this.nodeMap = new NodeMap(tile.x, tile.y, alphaPath);
@@ -196,7 +196,7 @@ export class CityNode extends GraphTileNode {
     return Object.assign(new CityNode(nodeGraph.world, nodeGraph.tile, nodeGraph.nodeMap.alpha), nodeGraph);
   }
 
-  constructor(world: SimWorld, tile: SimTile, alphaPath: number) {
+  constructor(world: PathWorld, tile: CityTile, alphaPath: number) {
     super(world, tile, alphaPath);
     this.x = tile.x;
     this.y = tile.y;

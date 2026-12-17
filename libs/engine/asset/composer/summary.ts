@@ -3,7 +3,7 @@
  * paths of the config of an img/asset-gen folder. The server reads and
  * writes the files (asset-composer/configFiles.ts).
  */
-import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../../../../iso-config/Constant.ts";
+import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../../config/paths.ts";
 import { cleanRel } from "../../core/path.ts";
 
 /** Joins path parts, skipping empty ones. */

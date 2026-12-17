@@ -3,6 +3,7 @@ import {
   IndexedHandlers,
 } from "@iso-game/core/bus/handlerCmd.ts";
 import { TBaseMessage, THandlerContext } from "@iso-game/core/bus/type.ts";
+import { log } from "@engine/core/log.ts";
 
 // ----
 
@@ -35,7 +36,6 @@ export class MessageHandler<
 
     this.worker.onmessage = (event: { data: TIncoming }) => {
       this.handleIncoming(event.data);
-      // const action: string = event.data.action;
       // this.handlers.get(action)?.(event.data);
     };
     // Generic handler for worker messages
@@ -73,7 +73,7 @@ export class MessageHandler<
       return true;
     }
 
-    // console.log(this.handlers, action);
+    // log.debug(this.handlers, action);
     // Handle request
     const handler = this.handlers[action];
     if (handler) {
@@ -83,7 +83,7 @@ export class MessageHandler<
         return true;
       }
     } else {
-      console.warn(
+      log.warn(
         `[MessageHandler] No handler for type "${JSON.stringify(message)}"`,
       );
       return false;

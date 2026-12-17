@@ -12,8 +12,9 @@ import {
   TypeAssetGroupConfig,
   TypeAssetImageConfig,
 } from "@engine/asset/sheetConfig.ts";
-import { ASSET_CELL_H, ASSET_CELL_W } from "../../../iso-config/Constant.ts";
+import { ASSET_CELL_H, ASSET_CELL_W } from "../../../libs/engine/config/paths.ts";
 import { canvasFilterStrToValue, colorVariation } from "./assetUtils.ts";
+import { log } from "@engine/core/log.ts";
 
 export type TypeAsset = {
   group: string;
@@ -68,11 +69,11 @@ export class AssetLoaderOpti {
         this.countLoad++;
         try {
           const url = `${baseUrl}/${assetSrcPath(src)}`;
-          console.log(`Loading asset: ${url}`);
+          log.debug(`Loading asset: ${url}`);
           const image: ImageBitmap = await loadImage(url);
           this.loadAssetImage(assetInfo, image, src);
         } catch (e) {
-          console.error(`Failed to load asset ${src}:`, e);
+          log.error(`Failed to load asset ${src}:`, e);
         }
       });
     });
@@ -137,7 +138,6 @@ export class AssetLoaderOpti {
           return this.assetTree[key].cimage;
         }
       }
-      // return this.assetTree[keyParent].cimage;
     }
   }
 }

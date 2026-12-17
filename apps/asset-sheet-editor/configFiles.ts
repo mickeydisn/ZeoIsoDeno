@@ -22,7 +22,7 @@
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
 import { exists, fail, readPngSize } from "../../libs/server/files.ts";
-import { ASSET_CONF_NAME, ASSET_GEN_DIRECTORY_PATH, COMPOSER_CONF_DIR, SHEET_EDITOR_CONF_DIR } from "../../iso-config/Constant.ts";
+import { ASSET_CONF_NAME, ASSET_GEN_DIRECTORY_PATH, COMPOSER_CONF_DIR, SHEET_EDITOR_CONF_DIR } from "../../libs/engine/config/paths.ts";
 import { fixedName, isFixedName, originalName } from "../../libs/engine/asset/fixedSheet.ts";
 import { formatConfig, parseConfig, syncSheets } from "../../libs/engine/asset/sheet/model.ts";
 import { configStore, type ConfigStore } from "../../libs/server/config/index.ts";

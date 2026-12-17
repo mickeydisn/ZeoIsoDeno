@@ -4,6 +4,7 @@
  */
 
 import { mapDB } from "../db/mapWebDatabase.ts";
+import { log } from "@engine/core/log.ts";
 
 export class MapWebPersistence {
   private static instance: MapWebPersistence;
@@ -21,7 +22,7 @@ export class MapWebPersistence {
     if (this.initialized) return;
     await mapDB.init();
     this.initialized = true;
-    console.log("[WebPersistence] Initialized");
+    log.debug("[WebPersistence] Initialized");
   }
 
   /**
@@ -74,11 +75,11 @@ export class MapWebPersistence {
           const [cx, cy] = key.split("_").map(Number);
           try {
             await mapDB.saveDeltas(cx, cy, deltas, at);
-            console.log(
+            log.debug(
               `[WebPersistence] Saved ${deltas.length} deltas for chunk ${cx}_${cy}`,
             );
           } catch (error) {
-            console.error(
+            log.error(
               `[WebPersistence] Failed to save deltas for chunk ${cx}_${cy}:`,
               error,
             );
@@ -104,12 +105,12 @@ export class MapWebPersistence {
 
     try {
       const deltas = await mapDB.loadDeltas(cx, cy);
-      console.log(
+      log.debug(
         `[WebPersistence] Loaded ${deltas.length} deltas for chunk ${cx}_${cy}`,
       );
       return deltas;
     } catch (error) {
-      console.error(
+      log.error(
         `[WebPersistence] Failed to load deltas for chunk ${cx}_${cy}:`,
         error,
       );

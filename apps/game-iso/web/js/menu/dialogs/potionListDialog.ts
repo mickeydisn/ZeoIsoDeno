@@ -14,7 +14,7 @@
  * The quick-bar renders the first N potions as clickable tiles.
  */
 
-import { DialogManager } from "../dialog.ts";
+import { type DialogManager, dialogs } from "../dialog.ts";
 import {
   ACTION_REGISTRY,
   loadLocalPotions,
@@ -319,7 +319,7 @@ export async function openPotionListDialog(
 ): Promise<void> {
   const potions = await loadInventory();
 
-  const dialog = DialogManager.getInstance();
+  const dialog = dialogs;
   // ---- Panel: title bar holds the swap hint + admin toggle ----
   const { head, body: container } = dialog.setPanel("📜 Potion Inventory");
 

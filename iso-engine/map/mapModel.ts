@@ -9,13 +9,13 @@ import { MapGenerator } from "./factory/mapGenerator.ts";
 import { TilesActions } from "./action/tilesActions.ts";
 import type { Chunk } from "./object/chunk.ts";
 import type { World } from "../world/world.ts";
-import type { WcBuildActions } from "../generators/building/wcBuildAction.ts";
+import type { BuildingActions } from "../generators/building/buildingActions.ts";
 
 export type MapModel = {
   world: World;
   map: FactoryMap;
   actions: TilesActions;
-  buildActions: WcBuildActions;
+  buildActions: BuildingActions;
 };
 
 /** What a generator that draws tiles needs (it does not build buildings). */
@@ -27,7 +27,7 @@ export type ChunkSaver = { markChunkDirty(chunk: Chunk): void };
 export type MapModelSetup = (context: {
   map: FactoryMap;
   actions: TilesActions;
-}) => { world: World; buildActions: WcBuildActions };
+}) => { world: World; buildActions: BuildingActions };
 
 export function createMapModel(
   saver: ChunkSaver,

@@ -1,6 +1,6 @@
 import type { TypeKeysActionUpdate } from "@iso-game/protocol/input.ts";
 
-import { City } from "@iso-game/generators/city/city.ts";
+import { generateCity } from "@iso-game/generators/city/cityAdapter.ts";
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";
 import {
   gameAction,
@@ -14,6 +14,7 @@ import {
   mouseTileOnScreen,
   screenToWorldTile,
 } from "@iso-game/handlers/game/handler/tileInput.ts";
+import { log } from "@engine/core/log.ts";
 
 // -------------------------------------
 
@@ -26,9 +27,9 @@ const gridClick: TGameHandlerAction<EventGridClick> = gameAction<
 >("gridClick", (data: EventGridClick, _ctx: TGameHandlerContext) => {
   const x = data.x as number;
   const y = data.y as number;
-  console.log("####################### gridClick CITY ");
-  console.log(data);
-  const _city = new City(_ctx.services, x, y);
+  log.debug("####################### gridClick CITY ");
+  log.debug(data);
+  generateCity(_ctx.services, x, y);
 });
 
 // -------------------------------------
@@ -86,7 +87,7 @@ const mouseClick: TGameHandlerAction<EventMouseClick> = gameAction<
   );
   const tile = screenToWorldTile(drawCtx, state);
   if (!tile) return;
-  console.log("Mouse Click Worker x:", tile.x, "y:", tile.y);
+  log.debug("Mouse Click Worker x:", tile.x, "y:", tile.y);
   await clickTile(tile, _ctx);
 });
 

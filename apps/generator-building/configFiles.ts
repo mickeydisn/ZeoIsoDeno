@@ -13,7 +13,7 @@
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
 import { exists, fail } from "../../libs/server/files.ts";
-import { BUILDING_CONF_DIR } from "../../iso-config/Constant.ts";
+import { BUILDING_CONF_DIR } from "../../libs/engine/config/paths.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
 

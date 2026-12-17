@@ -112,7 +112,7 @@ export const removeItemsBoxFromTile: TGameHandlerAction<
 > = gameAction<EventRemoveItemsBoxFromTile>(
   "removeItemsBoxFromTile",
   (data: EventRemoveItemsBoxFromTile, _ctx: TGameHandlerContext) => {
-    setItemsBoxAt(_ctx.services, data.x, data.y, undefined);
+    setItemsBoxAt(_ctx.services, data.x, data.y, null);
   },
 );
 
@@ -171,7 +171,7 @@ export const clearItemsBoxAtTile: TGameHandlerAction<EventClearItemsBoxAtTile> =
       const x = data.x ?? _ctx.tools.tileSelectStates.current.x;
       const y = data.y ?? _ctx.tools.tileSelectStates.current.y;
       if (itemsBoxAt(_ctx.services, x, y)) {
-        setItemsBoxAt(_ctx.services, x, y, undefined);
+        setItemsBoxAt(_ctx.services, x, y, null);
         _ctx.emit("itemsBoxCleared", {});
       }
     },

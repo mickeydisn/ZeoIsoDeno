@@ -174,16 +174,18 @@ const DIALOG_CSS = /* css */ `
 `;
 
 export class DialogManager {
-  private static instance: DialogManager;
-  private dialog: HTMLDialogElement | null = null;
+  private element: HTMLDialogElement | null = null;
+  private ready = false;
 
-  // Private constructor prevents direct instantiation
-  private constructor() {
-    this.dialog = document.getElementById("mainDialog") as HTMLDialogElement;
+  /** #mainDialog, looked up (and the page set up) on first use: the module can load before there is a document. */
+  private get dialog(): HTMLDialogElement | null {
+    if (this.ready) return this.element;
+    this.ready = true;
+    this.element = document.getElementById("mainDialog") as HTMLDialogElement;
 
-    if (!this.dialog) {
+    if (!this.element) {
       console.error("Dialog element with ID 'mainDialog' not found.");
-      return;
+      return null;
     }
 
     if (!document.getElementById(STYLE_ID)) {
@@ -197,14 +199,7 @@ export class DialogManager {
     globalThis.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && this.isOpen()) this.close();
     });
-  }
-
-  // Static method to get the singleton instance
-  public static getInstance(): DialogManager {
-    if (!DialogManager.instance) {
-      DialogManager.instance = new DialogManager();
-    }
-    return DialogManager.instance;
+    return this.element;
   }
 
   /**
@@ -277,3 +272,6 @@ export class DialogManager {
     return this.dialog;
   }
 }
+
+/** The one dialog of the page (the module is loaded once, after #mainDialog is parsed). */
+export const dialogs = new DialogManager();

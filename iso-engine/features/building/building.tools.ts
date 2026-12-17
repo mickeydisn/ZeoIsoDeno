@@ -1,4 +1,5 @@
 import { defineTool, type AnyTool } from "@iso-game/tools/type.ts";
+import { log } from "@engine/core/log.ts";
 
 /**
  * Place Building Tool
@@ -14,7 +15,7 @@ export const placeBuildingTool = defineTool({
     const configId = ctx.tools.state("building").getBuildingConfigId();
     const params = ctx.tools.state("building").getBuildingParams();
 
-    console.log(
+    log.debug(
       `Place Building: config=${configId}, growLoop=${params.growLoop}, pos=(${x}, ${y})`,
     );
 

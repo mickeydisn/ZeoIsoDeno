@@ -25,7 +25,7 @@
  * renders the PNG whose rows changed, and reports. View settings (zoom, shown group, guides) are
  * saved quietly on their own.
  */
-import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../../../iso-config/Constant.ts";
+import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../../../libs/engine/config/paths.ts";
 import { fetchAssetConfig } from "@engine/asset/sheetConfig.ts";
 import { isTyping, setStatusLine, warnBeforeUnload } from "../../../libs/web/dom.ts";
 import { errorText, safeFileName } from "../../../libs/web/fsAccess.ts";

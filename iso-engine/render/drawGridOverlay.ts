@@ -14,7 +14,6 @@ export const drawGridOverlay = (
   const size = _ctx.conf.mapGridSize;
 
   // Grid line color - semi-transparent red
-  // const gridColor = 'rgba(255, 0, 255, 0.9)';
   const gridColor2 = "rgba(0, 0, 255, 1)";
   _ctx.canvasCtx.lineWidth = 1;
 
@@ -48,11 +47,6 @@ export const drawGridOverlay = (
       );
       _ctx.canvasCtx.strokeStyle = gridColor2;
       drawShapePaths(_ctx, shape2);
-
-      // Create tile shape at average height (not individual tile height)
-      // const shape = Shape.SurfaceFlat(new Point(xx, yy, 0 - height), 1, 1, height);
-      // this.canvasCtx.strokeStyle = gridColor;
-      // this.drawShapePaths(shape, undefined, `${metaTile.x},${metaTile.y}`); // Display grid coordinates for debugging
       // this.drawShapePaths(shape, undefined, `${xx}.${yy}`); // No text, just grid lines
     }
   }

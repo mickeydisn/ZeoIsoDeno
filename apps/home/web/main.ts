@@ -1,12 +1,12 @@
 /// <reference lib="dom" />
 /**
  * Home page - browser entry point.
- * Bundled on request by serveHome.ts (GET /home/main.ts).
+ * Bundled on request by serve.ts (GET /home/main.ts).
  *
  * Every card comes from APP_LINKS (lib/web/appNav.ts): an app added to the
  * menu shows up here too. Keys 1..n open the n-th app.
  */
-import { SERVER_PORT } from "../../../iso-config/Constant.ts";
+import { SERVER_PORT } from "../../../libs/engine/config/paths.ts";
 import { APP_LINKS, APP_SECTIONS, type AppLink, type AppSection, appHref, mountAppNav } from "../../../libs/web/appNav.ts";
 import { byId, h, isTyping } from "../../../libs/web/dom.ts";
 

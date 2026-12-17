@@ -12,6 +12,7 @@ import { compileMap, type CompiledMap, gridOf, noiseGrid, smoothByChunk, tilesGr
 import { MAP_TEMPLATE } from "@engine/generator/map/model.ts";
 import { type MapConf, MAP_FILES, type MapFiles, PEAK_TYPES } from "@engine/generator/map/types.ts";
 import { CHUNK_SIZE } from "../object/const.ts";
+import { log } from "@engine/core/log.ts";
 
 export type RecordRawItem = {
   t: string; // type of the item
@@ -59,7 +60,7 @@ export class MapGenerator {
   setConf(conf: MapConf): void {
     const c = structuredClone(conf);
     if (c.world.chunkSize !== CHUNK_SIZE) {
-      console.warn(`[MapGenerator] chunkSize ${c.world.chunkSize} ignored: the game uses ${CHUNK_SIZE}`);
+      log.warn(`[MapGenerator] chunkSize ${c.world.chunkSize} ignored: the game uses ${CHUNK_SIZE}`);
       c.world.chunkSize = CHUNK_SIZE;
     }
     this.conf = c;
@@ -130,10 +131,10 @@ export async function loadMapConf(baseUrl: string, name = MAP_TEMPLATE): Promise
     const files = configs[name];
     if (!files || MAP_FILES.some((k) => typeof files[k] !== "string")) throw new Error(`no complete config "${name}"`);
     const { conf, problems } = parseMapFiles(files);
-    if (problems.length) console.warn(`[MapGenerator] map config "${name}": ${problems.join("; ")}`);
+    if (problems.length) log.warn(`[MapGenerator] map config "${name}": ${problems.join("; ")}`);
     return conf;
   } catch (e) {
-    console.warn("[MapGenerator] map config not loaded, using the defaults:", e);
+    log.warn("[MapGenerator] map config not loaded, using the defaults:", e);
     return defaultMapConf();
   }
 }

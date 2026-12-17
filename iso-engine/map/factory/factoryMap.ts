@@ -3,6 +3,7 @@ import type { MapGenerator } from "./mapGenerator.ts";
 import { Tile } from "../object/tile.ts";
 import type { IMapPersistence } from "../interface.ts";
 import { mapServerPersistence } from "../persistence/map/mapServerPersistence.ts";
+import { log } from "@engine/core/log.ts";
 
 export class FactoryMap {
   chunkIndex: Map<number, Map<number, Chunk>> = new Map();
@@ -37,17 +38,17 @@ export class FactoryMap {
     }
     const chunkRow = this.chunkIndex.get(cx)!;
     if (!chunkRow.has(cy)) {
-      console.log(`[FactoryMap] Requesting chunk (${cx}, ${cy})`);
+      log.debug(`[FactoryMap] Requesting chunk (${cx}, ${cy})`);
       const chunk = new Chunk(this, cx, cy);
       chunkRow.set(cy, chunk);
       // Fire-and-forget: load saved deltas after chunk generation
       this.loadChunkDeltas(chunk).then(() => {
-        console.log(
+        log.debug(
           `[FactoryMap] Finished loading deltas for chunk (${cx}, ${cy})`,
         );
         chunk.isLoaded = true; // Mark chunk as fully loaded after applying deltas
       });
-      console.log(`[FactoryMap] Returning chunk (${cx}, ${cy})`);
+      log.debug(`[FactoryMap] Returning chunk (${cx}, ${cy})`);
     }
     return chunkRow.get(cy)!;
   }
@@ -61,7 +62,7 @@ export class FactoryMap {
    * Server is only used as fallback when there is no local data.
    */
   private async loadChunkDeltas(chunk: Chunk): Promise<void> {
-    console.log(
+    log.debug(
       `[FactoryMap] Loading deltas for chunk (${chunk.cx}, ${chunk.cy})`,
     );
     if (!this.persistence) return;
@@ -73,7 +74,7 @@ export class FactoryMap {
       );
       if (webDeltas && webDeltas.length > 0) {
         chunk.applyDeltas(webDeltas);
-        // console.log(
+        // log.debug(
         //   `[FactoryMap] WEB Applied ${webDeltas.length} deltas to chunk ${chunk.cx}_${chunk.cy}`,
         // );
         return; // Web is authoritative — stop here. Server may not have the latest changes yet.
@@ -86,12 +87,12 @@ export class FactoryMap {
       );
       if (serverDeltas && serverDeltas.length > 0) {
         chunk.applyDeltas(serverDeltas);
-        // console.log(
+        // log.debug(
         //   `[FactoryMap] SERVER Applied ${serverDeltas.length} deltas to chunk ${chunk.cx}_${chunk.cy}`,
         // );
       }
     } catch (error) {
-      console.error(
+      log.error(
         `[FactoryMap] Failed to load deltas for chunk ${chunk.cx}_${chunk.cy}:`,
         error,
       );

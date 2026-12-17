@@ -11,7 +11,7 @@
  *   formatCityConf(conf) -> stable JSON text: fixed key order, so saving an
  *                           unchanged config rewrites the same bytes.
  */
-import { CITY_CONF_VERSION } from "../../../../iso-config/Constant.ts";
+import { CITY_CONF_VERSION } from "../../config/paths.ts";
 
 // ---------- the city parameters (was iso-engine/map/generator/city/pathConfig.ts) ----------
 
@@ -236,7 +236,7 @@ export const CITY_SECTIONS: readonly CitySection[] = [
     hint: "Placed after the roads, next to nodes with 1 to 3 links; a small path joins each one.",
     fields: [
       f("count", "Count", "int", "Buildings placed after the roads.", { min: 0, max: 500 }),
-      f("buildList", "Types", "list", "Used in turn. Registry ids of iso-engine/map/generator/wcBuilding2/buildingConfigRegistry.ts."),
+      f("buildList", "Types", "list", "Used in turn. Ids of the game building configs (iso-config/generator-building, game: true)."),
       LENGTH,
       MIN_DIST,
       CROSS_DIST,

@@ -3,6 +3,7 @@ import { Shape } from "@engine/iso/shape.ts";
 import { Point } from "@engine/iso/point.ts";
 import { _drawTileItem } from "./utils/drawTileUtils.ts";
 import { drawShapePaths } from "./utils/drawShapePaths.ts";
+import { log } from "@engine/core/log.ts";
 
 export const _drawHoverOverlayTile = (
   _ctx: DrawContext,
@@ -99,7 +100,7 @@ export const drawHoverOverlayCurrent = (
     point.y - _ctx.tilesMatrix.y + _ctx.tilesMatrix.size / 2,
   );
 
-  console.log(xx, yy);
+  log.debug(xx, yy);
   // Bounds check
   const size = _ctx.conf.mapGridSize;
   if (xx < 1 || xx >= size - 1 || yy < 1 || yy >= size - 1) return;

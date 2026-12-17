@@ -10,6 +10,7 @@ import { clampByte as clamp } from "@engine/core/num.ts";
 import { iterShape } from "../../utils/geometry.ts";
 import { ShapeConfig, withLine, withShape } from "../../utils/withShape.ts";
 import { BaseTileActionConfig, defineAction } from "../../utils/types.ts";
+import { log } from "@engine/core/log.ts";
 
 // ─── Shared helpers ───────────────────────────────────────────────────────────
 
@@ -139,7 +140,7 @@ export const colorSmoothShape = defineAction<
     const smoothRadius = conf.smoothRadius ?? 1;
     const strength = conf.strength ?? 0.5;
 
-    console.log("COLOR SMOOTH");
+    log.debug("COLOR SMOOTH");
     // Snapshot colors BEFORE modifying anything to avoid order-dependency
     const snapshot = new Map<string, number[]>();
     for (const p of iterShape(conf.x, conf.y, size + smoothRadius, shape)) {

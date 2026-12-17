@@ -13,16 +13,16 @@
  *
  * Names are restricted to [A-Za-z0-9_-] so they stay inside the folder.
  */
-import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
+import type { Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
 import { exists, fail } from "../../libs/server/files.ts";
-import { ASSET_CONF_NAME, MAP_CONF_DIR } from "../../iso-config/Constant.ts";
+import { ASSET_CONF_NAME, MAP_CONF_DIR } from "../../libs/engine/config/paths.ts";
 import { defaultMapConf, formatMapFiles } from "../../libs/engine/generator/map/conf.ts";
 import { MAP_TEMPLATE } from "../../libs/engine/generator/map/model.ts";
 import { MAP_FILES, type MapFiles } from "../../libs/engine/generator/map/types.ts";
 import { cleanRel } from "../../libs/engine/core/path.ts";
-import { configStore } from "../../libs/server/config/index.ts";
-import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
+import { ConfigError } from "../../libs/server/config/store.ts";
+import { addStoreRoutes } from "../../libs/server/config/http.ts";
 import { ASSET_IMG_ABS, readAssetConfFiles } from "../../libs/server/assetConfigFiles.ts";
 
 export const MAP_API = "/generator-map/api";
@@ -63,13 +63,6 @@ export async function readMapConfigs(): Promise<Record<string, Partial<MapFiles>
   return out;
 }
 
-function nameParam(ctx: Context & { params: { name?: string } }): string | null {
-  const name = ctx.params.name ?? "";
-  if (ASSET_CONF_NAME.test(name)) return name;
-  fail(ctx, 400, "name: letters, digits, _ and - only (64 at most)");
-  return null;
-}
-
 /** Adds the API routes. Register before mountWebApp's static route. */
 export function addConfigRoutes(router: Router): void {
   router.get(`${MAP_API}/state`, async (ctx) => {
@@ -88,43 +81,22 @@ export function addConfigRoutes(router: Router): void {
   });
 
   // Saves and deletes go through the config store: checked and formatted there, and every app hears the change.
-  router.put(`${MAP_API}/configs/:name`, async (ctx) => {
-    const name = nameParam(ctx);
-    if (!name) return;
-    let files: Record<string, unknown>;
-    try {
-      files = (JSON.parse(await ctx.request.body.text()) as { files?: Record<string, unknown> })?.files ?? {};
-    } catch (e) {
-      return fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
-    }
-    const value: Record<string, unknown> = {};
-    for (const k of MAP_FILES) {
-      if (typeof files[k] !== "string") return fail(ctx, 400, `${k}.json: missing`);
-      try {
-        value[k] = JSON.parse(files[k] as string);
-      } catch (e) {
-        return fail(ctx, 400, `${k}.json: invalid JSON (${(e as Error).message})`);
+  addStoreRoutes(router, {
+    domain: "generator-map",
+    path: `${MAP_API}/configs`,
+    value: (body) => {
+      const files = (body as { files?: Record<string, unknown> })?.files ?? {};
+      const value: Record<string, unknown> = {};
+      for (const k of MAP_FILES) {
+        if (typeof files[k] !== "string") throw new ConfigError(400, `${k}.json: missing`);
+        try {
+          value[k] = JSON.parse(files[k] as string);
+        } catch (e) {
+          throw new ConfigError(400, `${k}.json: invalid JSON (${(e as Error).message})`);
+        }
       }
-    }
-    try {
-      const result = await configStore.write("generator-map", name, value, {
-        create: ctx.request.url.searchParams.get("new") === "1",
-        by: writerOf(ctx),
-      });
-      ctx.response.body = { saved: name, written: result.parts, files: result.text };
-    } catch (error) {
-      answerStoreError(ctx, error);
-    }
-  });
-
-  router.delete(`${MAP_API}/configs/:name`, async (ctx) => {
-    const name = nameParam(ctx);
-    if (!name) return;
-    try {
-      await configStore.remove("generator-map", name, { by: writerOf(ctx) });
-      ctx.response.body = { deleted: name };
-    } catch (error) {
-      answerStoreError(ctx, error);
-    }
+      return value;
+    },
+    saved: (name, result) => ({ saved: name, written: result.parts, files: result.text }),
   });
 }

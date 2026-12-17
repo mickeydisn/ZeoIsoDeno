@@ -8,7 +8,7 @@ import { assetPaths, listSources, newAssetConfig, pngSize, REPO_ROOT, summarize 
 import { parseConfig } from "../../../libs/engine/asset/composer/config.ts";
 import { NOT_USED } from "../../../libs/engine/asset/composer/constants.ts";
 import { layoutGeometry, layoutOf, unitCount } from "../../../libs/engine/asset/composer/layout.ts";
-import { ASSET_GEN_DIRECTORY_PATH } from "../../../iso-config/Constant.ts";
+import { ASSET_GEN_DIRECTORY_PATH } from "../../../libs/engine/config/paths.ts";
 
 Deno.test("assetPaths: img/asset-gen/<dir> -> img/asset-opti/<dir>, one working folder", () => {
   assertEquals(assetPaths("astrobase"), {

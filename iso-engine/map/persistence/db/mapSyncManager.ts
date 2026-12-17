@@ -9,6 +9,7 @@ import { syncChunksAtStart } from "@iso-game/map/persistence/map/syncChunks.ts";
 import { potionServerPersistence } from "@iso-game/map/persistence/user/potionServerPersistence.ts";
 import { Chunk } from "@iso-game/map/object/chunk.ts";
 import type { Potion } from "@iso-game/protocol/types.ts";
+import { log } from "@engine/core/log.ts";
 
 export class MapSyncManager {
   private static instance: MapSyncManager;
@@ -37,7 +38,7 @@ export class MapSyncManager {
     mapServerPersistence.loadChunkDeltas(chunk.cx, chunk.cy).then((deltas) => {
       chunk.applyDeltas(deltas);
     }).catch((error) => {
-      console.error(
+      log.error(
         `[MapSyncManager] Failed to load deltas for chunk ${chunk.cx}_${chunk.cy} from server:`,
         error,
       );
@@ -96,7 +97,7 @@ export class MapSyncManager {
       const potions = await potionServerPersistence.getAllPotions(username);
       return potions;
     } catch (error) {
-      console.error(
+      log.error(
         `[MapSyncManager] Failed to load potions from server:`,
         error,
       );
@@ -118,7 +119,7 @@ export class MapSyncManager {
       const chunksToSync = Array.from(this.dirtyChunks);
       this.dirtyChunks.clear();
 
-      console.log(
+      log.debug(
         `[MapSyncManager] Syncing ${chunksToSync.length} chunks to remote...`,
       );
 
@@ -133,11 +134,11 @@ export class MapSyncManager {
               false,
               at,
             );
-            console.log(
+            log.debug(
               `[MapSyncManager] Remote sync successful for chunk ${chunk.cx}_${chunk.cy}`,
             );
           } catch (error) {
-            console.error(
+            log.error(
               `[MapSyncManager] Remote sync failed for chunk ${chunk.cx}_${chunk.cy}:`,
               error,
             );
@@ -164,7 +165,7 @@ export class MapSyncManager {
             );
           }
         } catch (error) {
-          console.error(
+          log.error(
             `[MapSyncManager] Remote sync failed for potion ${id}:`,
             error,
           );
@@ -184,7 +185,7 @@ export class MapSyncManager {
     try {
       await syncChunksAtStart();
     } catch (error) {
-      console.error("[MapSyncManager] Startup sync failed:", error);
+      log.error("[MapSyncManager] Startup sync failed:", error);
     }
   }
 

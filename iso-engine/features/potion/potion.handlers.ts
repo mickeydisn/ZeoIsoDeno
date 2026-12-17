@@ -9,6 +9,7 @@ import {
   TGameHandlerAction,
   TGameHandlerContext,
 } from "@iso-game/handlers/game/contexts.ts";
+import { log } from "@engine/core/log.ts";
 
 // -------------------------------------
 export interface EventSyncInventory extends TBaseMessage<"syncInventory"> {
@@ -20,7 +21,7 @@ export const syncInventory: TGameHandlerAction<EventSyncInventory> = gameAction<
   // Sync the inventory from main thread into the worker's game state
   // so the use_potion tool can look up potions by ID.
   _ctx.tools.state("potion").inventory = data.inventory;
-  console.log(
+  log.debug(
     `[syncInventory] Synced ${data.inventory.length} potions to worker state`,
   );
 });
@@ -32,7 +33,7 @@ export interface EventSavePotion extends TBaseMessage<"savePotion"> {
 export const savePotion: TGameHandlerAction<EventSavePotion> = gameAction<
   EventSavePotion
 >("savePotion", async (data: EventSavePotion, _ctx: TGameHandlerContext) => {
-  console.log(
+  log.debug(
     "[savePotion] Persisting potion:",
     data.potion.id,
     data.potion.name,
@@ -54,7 +55,7 @@ export const savePotion: TGameHandlerAction<EventSavePotion> = gameAction<
       potions: [...state.inventory],
     });
   } catch (err) {
-    console.error("[savePotion] Error:", err);
+    log.error("[savePotion] Error:", err);
     _ctx.emit("potionDBSynced", {
       error: String(err),
       potions: [...state.inventory],
@@ -71,7 +72,7 @@ export const deletePotion: TGameHandlerAction<EventDeletePotion> = gameAction<
 >(
   "deletePotion",
   async (data: EventDeletePotion, _ctx: TGameHandlerContext) => {
-    console.log("[deletePotion] Deleting potion:", data.potionId);
+    log.debug("[deletePotion] Deleting potion:", data.potionId);
     const state = _ctx.tools.state("potion");
     try {
       await removeStoredPotion(_ctx.services, data.potionId);
@@ -85,7 +86,7 @@ export const deletePotion: TGameHandlerAction<EventDeletePotion> = gameAction<
         potions: [...state.inventory],
       });
     } catch (err) {
-      console.error("[deletePotion] Error:", err);
+      log.error("[deletePotion] Error:", err);
       _ctx.emit("potionDBSynced", {
         error: String(err),
         potions: [...state.inventory],

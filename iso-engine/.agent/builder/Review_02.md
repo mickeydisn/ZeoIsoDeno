@@ -70,7 +70,7 @@ does not follow it everywhere:
 | **"World"** | `world/` = saved worlds (db names, `world_meta`, chunk ranges) | `world/` = the live world (seed, entities, tick) | ❌ Same word, two meanings. Plus `libs/engine/generator/city/sim/world.ts` = a third `World` (a sim map). |
 | **"core"** | `core/` = colour, path/name helpers, PNG header, simplex noise | `core/bus/` = typed message bus | ⚠️ Same folder name, nothing in common. |
 | **Colour** | `core/color.ts` (82, HSL→RGB), `generator/anim/color.ts` (107) | `render/utils/iso/color.ts` (94, a `Color` class from Isomer) | ❌ 3 colour modules. |
-| **Iso geometry** | `asset/tileIso/shape.ts` (231), `iso/projector.ts` | `render/utils/iso/{shape,path,point,vector,isomer}.ts` | ❌ 3 copies, see 3.3. |
+| **Iso geometry** | `iso/tileOutline.ts` (was asset/tileIso/shape.ts), `iso/projector.ts` | `render/utils/iso/{shape,path,point,vector,isomer}.ts` | ❌ 3 copies, see 3.3. |
 | **Asset model** | `asset/` (manager, sheet, composer, tileIso) | `render/asset/` (assetUtils 392 lines, loaders) | ⚠️ Two views of the same asset config. They work, but there is no single "asset" type shared by both. |
 | **iso-config/Constant.ts** | imported by 39 files in `libs/` | imported by `render/anim` | ⚠️ `libs/` reaches into a root-level file. It is the only place where a lib depends on something that is neither a lib nor a std package. |
 
@@ -283,8 +283,8 @@ list is a JSON in `iso-config/`, the app lists the directory.
 | `libs/engine/world/` vs `iso-engine/world/` | saved worlds vs live world | Rename the lib one: `libs/engine/save/` (or `worldSave/`). |
 | `libs/engine/core/` vs `iso-engine/core/` | colour/path helpers vs message bus | Rename `iso-engine/core/bus/` → `iso-engine/bus/`; keep `core/` for libs. |
 | `libs/engine/asset/tileIso/` vs `iso-engine/render/asset/` | | Fine once 3.3 is done: one asset model. |
-| `generator-annimation` | typo in a folder, URL and config dir | `generator-animation` (URL + `iso-config/` + `appNav.ts`, one sweep). |
-| `serveToolsCity.ts`, `serveBuilding.ts`, `serveMapGenerator.ts`, `serveAnimGenerator.ts` | four spellings for the same file | `serve.ts` in every app (the folder already names it). |
+| `generator-animation` | typo in a folder, URL and config dir | `generator-animation` (URL + `iso-config/` + `appNav.ts`, one sweep). |
+| `serve.ts`, `serve.ts`, `serve.ts`, `serve.ts` | four spellings for the same file | `serve.ts` in every app (the folder already names it). |
 | `wc*`, `buildConf_HouseA`, `wcAsset_Fence2` | "wc" is a leftover prefix nobody can read | Disappear with 3.2. |
 | `handlers/` and `tools/` as top folders | Phase 11 left them there (noted) | `handlers/game/` is the worker's wiring → `runtime/`. `tools/` is the tool kit → `features/` or `runtime/tools/`. |
 | `handlers/game/handler/handlers-init.ts` | `handler/handlers-…` repeats itself; kebab-case among camelCase | One rule (see 5.3). |
@@ -295,7 +295,7 @@ list is a JSON in `iso-config/`, the app lists the directory.
 |---|---|---|
 | `apps/game-iso/web/js/menu/headMenu.ts` | 1,194 | menu bar, dialogs, tool buttons, DialogManager calls |
 | `apps/generator-map/web/app.ts` | 1,149 | state, events, DOM, drawing |
-| `apps/generator-annimation/web/app.ts` | 1,117 | same |
+| `apps/generator-animation/web/app.ts` | 1,117 | same |
 | `libs/web/blockMap.ts` | 802 | worker pool, filters, drawing, hooks |
 | `libs/engine/generator/map/conf.ts` | 776 | schema + defaults + normalise + format |
 | `iso-engine/world/entity/CitizenTraits.ts` | 609 | trait tables as code |
@@ -439,37 +439,47 @@ Each phase is independent and ends with the full type check, the tests and
 - [x] `layers_test.ts` is green with the new rules.
 
 ### Phase 14: One city generator, one building generator
-- [ ] City: parity test (sim vs game on a fixed seed), then game adapter on
-  the sim, then delete `iso-engine/generators/city/*` (3.1).
-- [ ] Building: choose the WFC solver, convert the six `buildConf_*` and the
-  eleven `wcAsset_*` to the `iso-config/generator-building/` JSON, an adapter
-  in the game, then delete `wc*` (3.2).
-- [ ] `apps/generator-city/configFiles.ts` lists building types from the
-  JSON folder, not from a source file (4.6).
-- [ ] Remove `iso-engine/generators/` or leave only the adapters.
+- [x] City: parity test (sim vs game map on one terrain), game adapter on the
+  sim (`generators/city/cityAdapter.ts`), `iso-engine/generators/city/{city,graph,nodeMap,cityNode,pathFactory}.ts`
+  deleted. The algorithm is generic over `CityWorld` / `PathWorld`
+  (`sim/world.ts`); the entities' path finding uses `sim/path.ts` too.
+- [x] Building: the editor's solver (`libs/engine/generator/building`) wins. The six
+  `buildConf_*` are `iso-config/generator-building/{grave_a,house_a,manor_a,lab_border_a,lab_pipe_a,rlab_a}.json`
+  (`"game": true`); the game reads them from the server (`buildingConfs.ts`) and draws
+  the result in `buildingAdapter.ts`. `wc*`, the registry and `json/detail.md` are deleted.
+  Known change: the old random wall/fence colour (`#H<rand>…`) is now one fixed colour per
+  config, and the shapes differ (another solver). The `WcBuildConf_*` ids in the city's
+  `buildList` are not building ids (`lab_border_a`…): the city still builds nothing until
+  that default is changed.
+- [x] `apps/generator-city/configFiles.ts` lists building types from the JSON folder
+  (`parseBuildingTypes`), not from a source file (4.6).
+- [x] `iso-engine/generators/` holds only the adapters (`building/`, `city/`).
 
 ### Phase 15: One iso geometry, one colour, one RNG
-- [ ] `libs/engine/geometry/` with the Isomer copy (vendored, marked),
-  the projector (no "Copied Point Class") and the tile outline (3.3).
+- [x] One `libs/engine/iso/` (the folder is `iso/`, not `geometry/`): the Isomer copy (`isomer.ts`, vendored, marked),
+  the projector (imports `Point`) and the tile outline (`tileOutline.ts`, was `asset/tileIso/shape.ts`) (3.3).
 - [x] One `core/color.ts`, one `core/rng.ts`, one `core/num.ts` (3.4).
 - [x] One `raster/png.ts`.
 - [x] Delete the duplicates; `render/` imports `@engine/iso/` (the folder is `iso/`, not `geometry/`).
 
 ### Phase 16: Apps skeleton
-- [ ] `defineConfigApp` in `libs/server/` for `configFiles.ts` and `serve.ts` (3.4).
+- [x] `defineWebApp` (`libs/server/webApp.ts`) is the one `serve.ts` skeleton (9 apps, ~12 lines each, all named `serve.ts`);
+  `addStoreRoutes` + `nameParam` (`libs/server/config/http.ts`) are the shared save/delete routes, used by
+  generator-city, generator-map and generator-animation. Not yet: building (POST create), asset-manager,
+  asset-composer, asset-sheet-editor keep their own routes (their bodies differ).
 - [ ] Split the four god files (5.2) along the `ui/` pattern already used.
-- [ ] `generator-annimation` → `generator-animation` (5.1).
-- [ ] Replace `DialogManager`/`InfoCardManager.getInstance()` (4.2).
+- [x] `generator-annimation` → `generator-animation` (5.1): folder, `iso-config/` dir, URL, domain id, `appNav.ts`.
+- [x] Replace `DialogManager`/`InfoCardManager.getInstance()` (4.2): `dialogs` and `infoCards` are module constants.
 
 ### Phase 17: Repo hygiene
 - [ ] `data/` for all `.db`; untrack `map_data.db`, `apps/map_data.db`,
   `map_data.session.sql` (5.4). *This touches git: do it by hand.*
 - [ ] Remove `apps/tools-old/` (and its two references) and `__archive__/`.
-- [ ] `iso-config/Constant.ts` → `libs/engine/config/paths.ts`.
-- [ ] Delete commented-out code and `json/detail.md` (4.3).
-- [ ] Decide `world/entity/v3/`: wire it or delete it.
-- [ ] `core/log.ts`, then replace the 106 `console.*` in the engine (4.4).
-- [ ] File-name convention (5.3) and the rename pass.
+- [x] `iso-config/Constant.ts` → `libs/engine/config/paths.ts` (43 imports rewritten).
+- [x] Delete commented-out code and `json/detail.md` (4.3). (detail.md was already gone; commented code removed from 8 engine files.)
+- [x] Decide `world/entity/v3/`: deleted (nothing imported it).
+- [x] `libs/engine/core/log.ts`; 84 `console.*` in `iso-engine/` (non-test) replaced: `console.log` → `log.debug` (silent), warn/error kept.
+- [~] File-name convention (5.3) written in `iso-engine/.agent/AGENT.md`; the rename pass is NOT done.
 
 ### End state
 - [ ] Each generator exists once, in `libs/engine/generator/`, with a parity

@@ -8,7 +8,7 @@
  *                -> config -> add/update action -> save -> close
  */
 
-import { DialogManager } from "../dialog.ts";
+import { dialogs } from "../dialog.ts";
 import {
   ACTION_REGISTRY,
   type Potion,
@@ -152,7 +152,7 @@ export async function openCraftDialog(
 ): Promise<void> {
   const isEdit = !!editPotion;
   const craftable = listCraftableActions();
-  const dialog = DialogManager.getInstance();
+  const dialog = dialogs;
 
   // Local mutable state for this dialog session
   const pendingActions: PotionActionEntry[] = [];

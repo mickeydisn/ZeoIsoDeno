@@ -1,5 +1,6 @@
 import { defineTool, type AnyTool } from "@iso-game/tools/type.ts";
 import { setItemsBoxAt } from "@iso-game/features/itemsBox/itemsBox.tiles.ts";
+import { log } from "@engine/core/log.ts";
 
 export const placeItemsBoxTool = defineTool({
   key: "place_itemsbox",
@@ -9,11 +10,11 @@ export const placeItemsBoxTool = defineTool({
   execute({ x, y }, ctx) {
     const box = ctx.tools.state("itemsBox").getSelectedItemsBox();
     if (!box) {
-      console.log("No ItemsBox selected!");
+      log.debug("No ItemsBox selected!");
       return { ok: false, reason: "No ItemsBox selected" };
     }
     setItemsBoxAt(ctx.services, x, y, box);
-    console.log(`Placed ItemsBox "${box.title}" at (${x}, ${y})`);
+    log.debug(`Placed ItemsBox "${box.title}" at (${x}, ${y})`);
     return { ok: true };
   },
 });

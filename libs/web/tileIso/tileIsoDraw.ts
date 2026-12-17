@@ -5,7 +5,7 @@
  * pixels of a cell for the auto fit. Geometry: lib/engine/asset/tileIso/.
  */
 import { TILE_ISO, TILE_ISO_COLORS as COL, type TileIsoConf } from "../../engine/asset/tileIso/tileIsoConfig.ts";
-import { formDraw, maskArea, type Pt, tileDiamond } from "../../engine/asset/tileIso/shape.ts";
+import { formDraw, maskArea, type Pt, tileDiamond } from "../../engine/iso/tileOutline.ts";
 import { type PixelStats, pixelStats } from "../../engine/asset/tileIso/fit.ts";
 
 export interface TileIsoView {

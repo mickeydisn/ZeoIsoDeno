@@ -33,6 +33,7 @@ import {
 } from "@iso-game/runtime/state/gameState.ts";
 import { SpriteAnimator } from "@iso-game/render/anim/spriteAnimator.ts";
 import { PLAYER_ANIM_CONF } from "@iso-game/render/anim/animConf.ts";
+import { log } from "@engine/core/log.ts";
 
 // --- Main Drawer Class ---
 export class CanvasMapDrawers {
@@ -114,7 +115,7 @@ export class CanvasMapDrawers {
       tools: _ctx.tools,
     } as DrawContext;
 
-    console.log("=== GameContext- Init");
+    log.debug("=== GameContext- Init");
   }
 
   // --------------------------------------
@@ -152,7 +153,7 @@ export class CanvasMapDrawers {
     for (let x = 0; x < this._drawCtx.tilesMatrix.size; x++) {
       for (let y = 0; y < this._drawCtx.tilesMatrix.size; y++) {
         if (this._drawCtx.tilesMatrix.tiles[x]?.[y]) {
-          this._drawCtx.tilesMatrix.tiles[x][y].clearTemporatyItem();
+          this._drawCtx.tilesMatrix.tiles[x][y].clearTemporaryItems();
         }
       }
     }
@@ -187,10 +188,6 @@ export class CanvasMapDrawers {
 
     // Draw grid overlay to show tile boundaries
 
-    // this.drawGridOverlay();
-    // this.drawHoverOverlay();
-    // drawGridOverlay(this._drawCtx);
     drawHoverOverlay(this._drawCtx);
-    // drawHoverOverlayCurrent(this._drawCtx);
   }
 }

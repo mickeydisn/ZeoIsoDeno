@@ -1,0 +1,755 @@
+{
+  "id": "lab_border_a",
+  "name": "Lab Border",
+  "description": "A laboratory with border walls, fence, and corridor sections. Structured organic growth.",
+  "game": true,
+  "growLoopCount": 20,
+  "endLoopMax": 100,
+  "faceLinkWeight": {
+    "0": 1,
+    "X": 0,
+    "F_out": 0,
+    "F_l": 1,
+    "F_r": 1,
+    "F_in": 5,
+    "FP_out": 0,
+    "FP_r": 10,
+    "FP_l": 10,
+    "FP_in": 15,
+    "CL_outD": 0,
+    "CL_out": 0,
+    "CL_r": 20,
+    "CL_l": 20,
+    "CL_in": 25
+  },
+  "faceLinks": [
+    [
+      "X",
+      "X"
+    ],
+    [
+      "X",
+      "F_out"
+    ],
+    [
+      "F_l",
+      "F_r"
+    ],
+    [
+      "F_in",
+      "FP_out"
+    ],
+    [
+      "FP_l",
+      "FP_r"
+    ],
+    [
+      "FP_in",
+      "CL_out"
+    ],
+    [
+      "FP_in",
+      "CL_outD"
+    ],
+    [
+      "CL_in",
+      "CL_in"
+    ]
+  ],
+  "startTileOptions": [
+    {
+      "face": [
+        "X",
+        "X",
+        "X",
+        "X"
+      ],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "assets": [],
+      "functions": [],
+      "name": "T1"
+    }
+  ],
+  "listTileOptions": [],
+  "listFaceKey": [
+    {
+      "face": [
+        "X",
+        null,
+        null,
+        null
+      ],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T1",
+      "layer": "X",
+      "color": "#5c6b7a"
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        null,
+        null
+      ],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T2",
+      "layer": "X",
+      "color": "#5c6b7a"
+    },
+    {
+      "face": [
+        "X",
+        null,
+        "X",
+        null
+      ],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T3",
+      "layer": "X",
+      "color": "#5c6b7a"
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        "X",
+        null
+      ],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T4",
+      "layer": "X",
+      "color": "#5c6b7a"
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        "X",
+        "X"
+      ],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T5",
+      "layer": "X",
+      "color": "#5c6b7a"
+    },
+    {
+      "face": [
+        "F_out",
+        "F_out",
+        "F_r",
+        "F_l"
+      ],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": false,
+      "assets": [
+        {
+          "h": 0,
+          "key": "fence_corner",
+          "keyR": 0,
+          "sufix": "#H180_S50_C150_B115"
+        }
+      ],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T6",
+      "layer": "F",
+      "color": "#9fbf63"
+    },
+    {
+      "face": [
+        "F_in",
+        "F_l",
+        "F_out",
+        "F_r"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": false,
+      "assets": [
+        {
+          "h": 0,
+          "key": "fence_simple",
+          "keyR": 2,
+          "sufix": "#H180_S50_C150_B115"
+        }
+      ],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T7",
+      "layer": "F",
+      "color": "#9fbf63"
+    },
+    {
+      "face": [
+        "F_in",
+        "F_in",
+        "F_l",
+        "F_r"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": false,
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T8",
+      "layer": "F",
+      "color": "#9fbf63"
+    },
+    {
+      "face": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": true,
+      "assets": [],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T9",
+      "rgb": [
+        128,
+        128,
+        128
+      ],
+      "layer": "0",
+      "color": "#808080"
+    },
+    {
+      "face": [
+        "FP_out",
+        "FP_out",
+        "FP_r",
+        "FP_l"
+      ],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "assets": [
+        {
+          "h": 0,
+          "key": "platform_cornerOpen",
+          "keyR": 1,
+          "sufix": "#H180_S50_C150_B115"
+        }
+      ],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T10",
+      "layer": "FP",
+      "color": "#d8b97f"
+    },
+    {
+      "face": [
+        "FP_in",
+        "FP_l",
+        "FP_out",
+        "FP_r"
+      ],
+      "weight": 400,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "assets": [
+        {
+          "h": 0,
+          "key": "platform_side",
+          "keyR": 0,
+          "sufix": "#H180_S50_C150_B115"
+        }
+      ],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T11",
+      "layer": "FP",
+      "color": "#d8b97f"
+    },
+    {
+      "face": [
+        "FP_in",
+        "FP_in",
+        "FP_l",
+        "FP_r"
+      ],
+      "weight": 500,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "assets": [
+        {
+          "h": 0,
+          "key": "platform_cornerDot",
+          "keyR": 1,
+          "sufix": "#H180_S50_C150_B115"
+        }
+      ],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T12",
+      "layer": "FP",
+      "color": "#d8b97f"
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_out",
+        "CL_outD",
+        "CL_out"
+      ],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "assets": [
+        {
+          "h": 0,
+          "key": "platform_center",
+          "keyR": 0,
+          "sufix": "#H170_S90_C100_B115"
+        },
+        {
+          "h": 0,
+          "key": "Lab5_corridor_end",
+          "keyR": 2,
+          "sufix": "#H170_S90_C100_B115"
+        }
+      ],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T13",
+      "layer": "CL",
+      "color": "#5aa0d6"
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_out",
+        "CL_in",
+        "CL_out"
+      ],
+      "weight": 3000,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "assets": [
+        {
+          "h": 0,
+          "key": "Lab5_corridor_",
+          "keyR": 0,
+          "sufix": "#H170_S90_C100_B115"
+        }
+      ],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T14",
+      "layer": "CL",
+      "color": "#5aa0d6"
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_out",
+        "CL_in",
+        "CL_out"
+      ],
+      "weight": 1000,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "assets": [
+        {
+          "h": 0,
+          "key": "Lab5_corridor_detailed",
+          "keyR": 0,
+          "sufix": "#H170_S90_C100_B115"
+        }
+      ],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T15",
+      "layer": "CL",
+      "color": "#5aa0d6"
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_out",
+        "CL_in",
+        "CL_out"
+      ],
+      "weight": 1000,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "assets": [
+        {
+          "h": 0,
+          "key": "Lab5_corridor_window",
+          "keyR": 0,
+          "sufix": "#H170_S90_C100_B115"
+        }
+      ],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T16",
+      "layer": "CL",
+      "color": "#5aa0d6"
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_in",
+        "CL_out",
+        "CL_out"
+      ],
+      "weight": 1000,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "assets": [
+        {
+          "h": 0,
+          "key": "Lab5_corridor_corner",
+          "keyR": 3,
+          "sufix": "#H170_S90_C100_B115"
+        }
+      ],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T17",
+      "layer": "CL",
+      "color": "#5aa0d6"
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_in",
+        "CL_out",
+        "CL_out"
+      ],
+      "weight": 1000,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "assets": [
+        {
+          "h": 0,
+          "key": "platform_center",
+          "keyR": 0,
+          "sufix": "#H170_S90_C100_B115"
+        },
+        {
+          "h": 0,
+          "key": "Lab5_corridor_cornerRound",
+          "keyR": 3,
+          "sufix": "#H170_S90_C100_B115"
+        }
+      ],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T18",
+      "layer": "CL",
+      "color": "#5aa0d6"
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_in",
+        "CL_in",
+        "CL_out"
+      ],
+      "weight": 10000,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "assets": [
+        {
+          "h": 0,
+          "key": "Lab5_corridor_split",
+          "keyR": 0,
+          "sufix": "#H170_S90_C100_B115"
+        }
+      ],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T19",
+      "layer": "CL",
+      "color": "#5aa0d6"
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_in",
+        "CL_in",
+        "CL_in"
+      ],
+      "weight": 10000,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "assets": [
+        {
+          "h": 0,
+          "key": "Lab5_corridor_cross",
+          "keyR": 0,
+          "sufix": "#H170_S90_C100_B115"
+        }
+      ],
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "name": "T20",
+      "layer": "CL",
+      "color": "#5aa0d6"
+    }
+  ],
+  "edgeFactor": {
+    "0": 1,
+    "X": 0,
+    "F_out": 0,
+    "F_l": 1,
+    "F_r": 1,
+    "F_in": 5,
+    "FP_out": 0,
+    "FP_r": 10,
+    "FP_l": 10,
+    "FP_in": 15,
+    "CL_outD": 0,
+    "CL_out": 0,
+    "CL_r": 20,
+    "CL_l": 20,
+    "CL_in": 25
+  },
+  "phases": [
+    {
+      "kind": "grow",
+      "count": 20,
+      "target": "",
+      "bias": "radial",
+      "targetFirst": false
+    },
+    {
+      "kind": "close",
+      "maxSteps": 100,
+      "select": "nearestToNull",
+      "margin": 2,
+      "repairs": 50
+    }
+  ],
+  "version": 3,
+  "layerColor": {
+    "0": "#808080",
+    "X": "#5c6b7a",
+    "F": "#9fbf63",
+    "FP": "#d8b97f",
+    "CL": "#5aa0d6"
+  },
+  "edgeColor": {
+    "out": "#d9534f",
+    "l": "#e0a030",
+    "r": "#4a90d9",
+    "in": "#3fa34d",
+    "outD": "#a64ca6"
+  }
+}

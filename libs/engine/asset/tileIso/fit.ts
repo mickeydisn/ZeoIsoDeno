@@ -7,7 +7,7 @@
  * goes to C + offset + scale * (p - C), C the cell centre.
  */
 import { FIT, type FitMode, type TileIsoForm, TILE_ISO } from "./tileIsoConfig.ts";
-import { bottomChain, formDraw, type Pt } from "./shape.ts";
+import { bottomChain, formDraw, type Pt } from "../../iso/tileOutline.ts";
 import { round2 } from "../../core/num.ts";
 
 export interface Placement {

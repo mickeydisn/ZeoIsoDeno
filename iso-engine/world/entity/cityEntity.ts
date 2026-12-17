@@ -1,5 +1,4 @@
-// import { PathFactory } from "../path.js";
-import { PathFactory } from "../../generators/city/pathFactory.ts";
+import { PathFactory } from "@engine/generator/city/sim/path.ts";
 import type { FactoryMap } from "../../map/factory/factoryMap.ts";
 import { Tile } from "../../map/object/tile.ts";
 import type { World } from "../world.ts";
@@ -7,6 +6,7 @@ import { CITIZEN_NAME } from "./CitizenTraits.ts";
 import { EntityBehavior, EntityGoal } from "./typeEntityBehavior.ts";
 import { DirectionTurner } from "../../render/anim/directionTurner.ts";
 import { DIR_TURN_FRAMES_PER_AXIS } from "../../render/anim/animConf.ts";
+import { log } from "@engine/core/log.ts";
 
 export class CityEntity {
   world: World;
@@ -42,7 +42,7 @@ export class CityEntity {
     this.lvl = 0;
     const randomId = Math.floor(Math.random() * 27) + 1;
     this.assetkey = `PersoCity-${randomId.toString().padStart(2, "0")}`;
-    console.log("CityEntity", this.assetkey, this.tile.x, this.tile.y);
+    log.debug("CityEntity", this.assetkey, this.tile.x, this.tile.y);
     const randomHue = (Math.floor(Math.random() * 16)) * 16;
     this.assetFilter = `#_C128_S128`;
     this.offset = { x: 0, y: 0 };
@@ -69,7 +69,6 @@ export class CityEntity {
       t: "Svg",
       key: this.assetkey + "_" + this.turner.update(this.direction) +
         this.assetFilter, //  + "_H" +
-      // animFrame.toString(),
       lvl: this.lvl,
       off: { x: this.offset.x, y: this.offset.y },
       z: 1000,
@@ -209,8 +208,6 @@ export class CityEntity {
         break;
       }
     }
-    // chain.forEach(step => {
-    // });
   }
 
   behaviorList: EntityBehavior[] = [];

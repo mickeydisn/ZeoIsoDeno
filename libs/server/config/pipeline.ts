@@ -17,7 +17,7 @@
  * next one. A full run at start (`check()`) catches up with what changed
  * while the server was off.
  */
-import { ASSET_GEN_DIRECTORY_PATH, CONF_DIR } from "../../../iso-config/Constant.ts";
+import { ASSET_GEN_DIRECTORY_PATH, CONF_DIR } from "../../engine/config/paths.ts";
 import { cleanRel } from "../../engine/core/path.ts";
 import { isFixedName } from "../../engine/asset/fixedSheet.ts";
 import { summarize } from "../../engine/asset/composer/summary.ts";

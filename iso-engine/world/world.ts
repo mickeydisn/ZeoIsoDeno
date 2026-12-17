@@ -1,4 +1,5 @@
 import { CityEntity } from "./entity/cityEntity.ts";
+import { log } from "@engine/core/log.ts";
 
 
 export class World {
@@ -11,7 +12,7 @@ export class World {
   }
 
   tick() {
-    console.log("word tick");
+    log.debug("word tick");
     for (const e of this.entities) {
       e.doTick();
     }

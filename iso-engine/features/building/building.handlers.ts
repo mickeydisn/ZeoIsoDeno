@@ -5,10 +5,10 @@ import {
   TGameHandlerContext,
 } from "@iso-game/handlers/game/contexts.ts";
 import {
-  createBuildingConfig,
-  getBuildingConfigEntry,
+  getBuildingConfig,
   getBuildingConfigList,
-} from "@iso-game/generators/building/buildingConfigRegistry.ts";
+} from "@iso-game/generators/building/buildingConfs.ts";
+import { log } from "@engine/core/log.ts";
 
 // -------------------------------------
 
@@ -25,7 +25,7 @@ export const setBuildingConfig: TGameHandlerAction<EventSetBuildingConfig> =
   gameAction<EventSetBuildingConfig>(
     "setBuildingConfig",
     (data: EventSetBuildingConfig, _ctx: TGameHandlerContext) => {
-      console.log("setBuildingConfig received:", data.configId);
+      log.debug("setBuildingConfig received:", data.configId);
       _ctx.tools.state("building").setBuildingConfig(data.configId);
     },
   );
@@ -39,7 +39,7 @@ export const setBuildingParams: TGameHandlerAction<EventSetBuildingParams> =
   gameAction<EventSetBuildingParams>(
     "setBuildingParams",
     (data: EventSetBuildingParams, _ctx: TGameHandlerContext) => {
-      console.log("setBuildingParams received:", data.growLoop, data.endLoop);
+      log.debug("setBuildingParams received:", data.growLoop, data.endLoop);
       _ctx.tools.state("building").setBuildingParams(data.growLoop);
     },
   );
@@ -79,33 +79,8 @@ const getFullBuildingConfigHandler: TGameHandlerAction<
     data: EventGetFullBuildingConfig,
     _ctx: TGameHandlerContext,
   ) => {
-    const entry = getBuildingConfigEntry(data.configId);
-    if (!entry) return { config: null };
-
-    // Create a config instance to get the full initialized config
-    const config = createBuildingConfig(data.configId, {
-      growLoopCount: entry.defaultGrowLoop,
-      endLoopMax: entry.defaultEndLoop,
-    });
-
-    if (!config) return { config: null };
-
-    // Return the full config as a serializable object
-    return {
-      config: {
-        id: entry.id,
-        name: entry.name,
-        description: entry.description,
-        growLoopCount: config.growLoopCount,
-        endLoopMax: config.endLoopMax,
-        mainLvl: config.mainLvl,
-        faceLinkWeight: config.faceLinkWeight,
-        faceLinks: config.faceLinks,
-        startTileOptions: config.startTileOptions,
-        listTileOptions: config.listTileOptions,
-        listFaceKey: config.__TILE_LIST_RAW,
-      },
-    };
+    // The building config as the editor stores it (iso-config/generator-building).
+    return { config: getBuildingConfig(data.configId) ?? null };
   },
 );
 

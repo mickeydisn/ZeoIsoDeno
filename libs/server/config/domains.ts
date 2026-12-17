@@ -6,7 +6,7 @@
  * A new domain: add it to CONFIG_DOMAINS (lib/engine/config/pipeline.ts),
  * then its handler here.
  */
-import { ASSET_CONF_VERSION } from "../../../iso-config/Constant.ts";
+import { ASSET_CONF_VERSION } from "../../engine/config/paths.ts";
 import { formatAssetConf, validateAssetConf } from "../assetConfigFiles.ts";
 import type { TypeAssetGroupConfig } from "../../engine/asset/sheetConfig.ts";
 import { defaultCityConf, formatCityConf } from "../../engine/generator/city/conf.ts";
@@ -107,7 +107,7 @@ export const CONFIG_HANDLERS: DomainHandlers = {
   "asset-sheet-editor": sheetEditor,
   "asset-composer": composer,
   "asset-manager": assetManager,
-  "generator-annimation": animVariants,
+  "generator-animation": animVariants,
   "generator-map": mapGenerator,
   "generator-building": building,
   "generator-city": city,

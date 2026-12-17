@@ -24,7 +24,7 @@ import {
   ASSET_DIRS_8_EXTRA,
   ASSET_DIRS_ANIM,
   ASSET_DIRS_PERSO,
-} from "../../../iso-config/Constant.ts";
+} from "../config/paths.ts";
 
 /**
  * Sheet layout:

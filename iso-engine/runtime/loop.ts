@@ -3,6 +3,7 @@ import { tickPlayerClimb } from "@iso-game/handlers/game/handler/playerClimb.ts"
 import { screenToWorldTile } from "@iso-game/handlers/game/handler/tileInput.ts";
 import type { TEmit } from "@iso-game/protocol/toScreen.ts";
 import type { GameServices } from "./services.ts";
+import { log } from "@engine/core/log.ts";
 
 /**
  * The frame loop: one `requestAnimationFrame` chain, a world tick and a
@@ -23,13 +24,13 @@ export class FrameLoop {
   ) {}
 
   start() {
-    console.log("GameWorker: # START #");
+    log.debug("GameWorker: # START #");
     this.running = true;
     this.frame();
   }
 
   stop() {
-    console.log("GameWorker: # STOP #");
+    log.debug("GameWorker: # STOP #");
     this.running = false;
   }
 

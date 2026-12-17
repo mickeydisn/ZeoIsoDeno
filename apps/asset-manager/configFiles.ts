@@ -21,7 +21,7 @@ import {
   ASSET_CONF_DIR,
   ASSET_CONF_VERSION,
   ASSET_DIRECTORY_PATH,
-} from "../../iso-config/Constant.ts";
+} from "../../libs/engine/config/paths.ts";
 import { ASSET_IMG_ABS, assetConfPath, readAssetConfFiles } from "../../libs/server/assetConfigFiles.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";

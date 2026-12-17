@@ -7,7 +7,7 @@
  * Defaults are the values hard-coded in iso-engine/map/factory (and its data/):
  * tests/map_test.ts checks that the default config makes the game's tiles.
  */
-import { MAP_CONF_VERSION } from "../../../../iso-config/Constant.ts";
+import { MAP_CONF_VERSION } from "../../config/paths.ts";
 import { GAME_BIOMES, GAME_BIOMES_MATRIS } from "./defaults/biomes.ts";
 import { GAME_FLORE_ITEMS } from "./defaults/items.ts";
 import {

@@ -15,7 +15,7 @@ import type {
 import type { CitySectionKey } from "../conf.ts";
 import { CityNode } from "./graph.ts";
 import { PathFactory } from "./path.ts";
-import { type Journal, newJournal, type SimTile, type SimWorld, type TileAction } from "./world.ts";
+import { type CityTile, type CityWorld, type Journal, newJournal, type TileAction } from "./world.ts";
 
 // ---------- path drawing (pathFactory.ts) ----------
 
@@ -114,12 +114,10 @@ export class SimCity {
   readonly steps: CityStep[] = [];
 
   constructor(
-    readonly world: SimWorld,
+    readonly world: CityWorld,
     x: number,
     y: number,
     readonly param: CityPathParam,
-    readonly buildSize: number,
-    readonly seed: number,
   ) {
     this.centerNode = new CityNode(world, world.getTile(x, y), 0);
     this.centerNode.createdAt = 0;
@@ -213,7 +211,7 @@ export class SimCity {
     return centerFactor * minDistance;
   }
 
-  private pathTiles(a: CityNode, b: CityNode): SimTile[] | null {
+  private pathTiles(a: CityNode, b: CityNode): CityTile[] | null {
     const pf = new PathFactory(this.world);
     pf.axeCount = 4;
     return pf.createPath({ x: a.x, y: a.y }, { x: b.x, y: b.y });
@@ -262,7 +260,7 @@ export class SimCity {
 
     const type = param.buildList[this.buildingCount % param.buildList.length];
     const id = this.buildingCount++;
-    const covered = this.world.createBuilding(newNode.x, newNode.y, id, this.buildSize, this.seed * 7919 + id);
+    const covered = this.world.createBuilding(newNode.x, newNode.y, id, type);
 
     // Like the game: the path is drawn after the building, whose tiles it cannot cross.
     const tiles = this.pathTiles(startNode, newNode);
@@ -275,7 +273,7 @@ export class SimCity {
       from: [startNode.x, startNode.y],
       to: [newNode.x, newNode.y],
       path: tiles ? tiles.flatMap((t) => [t.x, t.y]) : null,
-      building: { id, type, tiles: covered.length },
+      building: { id, type, tiles: covered },
     }, journal);
   }
 }

@@ -8,7 +8,7 @@
  */
 
 import { esc } from "../../../../../../libs/web/dom.ts";
-import { DialogManager } from "../dialog.ts";
+import { dialogs } from "../dialog.ts";
 import type { ItemsBox } from "@iso-game/protocol/index.ts";
 import { msgToWorker } from "@iso-game/protocol/index.ts";
 
@@ -31,7 +31,7 @@ export function initItemsBoxDialog(gw: Worker): void {
 // ============================================================================
 
 export function openItemsBoxViewDialog(box: ItemsBox): void {
-  const dialog = DialogManager.getInstance();
+  const dialog = dialogs;
   const { body, foot } = dialog.setPanel(box.title || "Untitled");
 
   body.innerHTML = `
@@ -63,7 +63,7 @@ export function openItemsBoxViewDialog(box: ItemsBox): void {
 // ============================================================================
 
 export function openItemsBoxDialog(existing?: ItemsBox | null): void {
-  const dialog = DialogManager.getInstance();
+  const dialog = dialogs;
   const { body, foot } = dialog.setPanel(
     `📦 ${existing ? "Edit" : "New"} ItemsBox`,
   );

@@ -1,6 +1,7 @@
 // Player and mouse state. Nothing here imports render code: the player's
 // sprite animator lives in the draw context (`DrawContext.playerAnim`).
 import { DEFAULT_USERNAME } from "@iso-game/protocol/types.ts";
+import { log } from "@engine/core/log.ts";
 
 /** A climb: the player is blocked at a tile edge and rises to the next tile. */
 export interface PlayerClimb {
@@ -44,7 +45,7 @@ export class PlayerState {
     const x = Math.round(xf);
     const y = Math.round(yf);
     if (this.x != x || this.y != y) {
-      console.log("UPDATE XY");
+      log.debug("UPDATE XY");
     }
     this.x = x;
     this.y = y;

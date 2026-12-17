@@ -4,6 +4,7 @@ import {
   TGameHandlerAction,
   TGameHandlerContext,
 } from "@iso-game/handlers/game/contexts.ts";
+import { log } from "@engine/core/log.ts";
 
 // ------------------- PRIVATE ------------------
 async function _getBlobUrlFromAsset(
@@ -21,7 +22,7 @@ async function _getBlobUrlFromAsset(
         return blobUrl;
       }
     } catch (error) {
-      console.error("Error generating asset preview:", error);
+      log.error("Error generating asset preview:", error);
       return null;
     }
   }
@@ -38,7 +39,7 @@ export const setActiveAsset: TGameHandlerAction<EventSetActiveAsset> =
   >(
     "setActiveAsset",
     async (data: EventSetActiveAsset, _ctx: TGameHandlerContext) => {
-      console.log("setActiveAsset received:", data.assetId);
+      log.debug("setActiveAsset received:", data.assetId);
       const blobUrl = await _getBlobUrlFromAsset(_ctx, data.assetId);
       if (blobUrl) {
         _ctx.emit("assetPreview", {

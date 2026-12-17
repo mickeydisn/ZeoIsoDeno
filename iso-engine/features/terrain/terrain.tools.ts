@@ -1,5 +1,6 @@
 import { brushTool, defineTool, type AnyTool } from "@iso-game/tools/type.ts";
 import { cmd } from "@iso-game/map/action/builder/cmd.ts";
+import { log } from "@engine/core/log.ts";
 
 export const raiseTerrainTool = brushTool({
   key: "raise_terrain",
@@ -57,7 +58,7 @@ export const plateauTool = defineTool({
     const fm = ctx.services.map;
     if (state.target === null) {
       state.target = fm.getTile(x, y).lvl;
-      console.log(`Plateau: Target level set to ${state.target}`);
+      log.debug(`Plateau: Target level set to ${state.target}`);
       return { ok: true };
     }
     const tilesActions = ctx.services.actions;
@@ -69,7 +70,7 @@ export const plateauTool = defineTool({
       lvl: state.target - fm.getTile(x, y).lvl,
       size: brush,
     }));
-    console.log(`Plateau: Flattened to level ${state.target}`);
+    log.debug(`Plateau: Flattened to level ${state.target}`);
     state.target = null;
     return { ok: true };
   },

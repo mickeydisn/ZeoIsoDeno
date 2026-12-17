@@ -4,6 +4,7 @@ import {
   TGameHandlerAction,
   TGameHandlerContext,
 } from "@iso-game/handlers/game/contexts.ts";
+import { log } from "@engine/core/log.ts";
 
 // -------------------------------------
 export interface EventSetViewLayer extends TBaseMessage<"setIsoConfigLayer"> {
@@ -19,7 +20,7 @@ export const setIsoConfigLayer: TGameHandlerAction<EventSetViewLayer> =
   >(
     "setIsoConfigLayer",
     (data: EventSetViewLayer, _ctx: TGameHandlerContext) => {
-      console.log("setIsoConfigLayer received:", data);
+      log.debug("setIsoConfigLayer received:", data);
 
       // Update game state
       const state = _ctx.services.state;

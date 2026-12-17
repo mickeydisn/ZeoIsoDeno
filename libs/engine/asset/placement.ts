@@ -9,7 +9,7 @@
  * (times mapGridTileScale), one level ISO_LVL_SCALE px (libs/engine/iso/isomer.ts,
  * libs/engine/iso/projector.ts).
  */
-import { ASSET_CELL_H, ASSET_CELL_W } from "../../../iso-config/Constant.ts";
+import { ASSET_CELL_H, ASSET_CELL_W } from "../config/paths.ts";
 
 /** Size of a cell on screen at mapGridTileScale 1: the 192x224 cell is drawn at half size. */
 export const ASSET_DRAW_W = ASSET_CELL_W / 2;

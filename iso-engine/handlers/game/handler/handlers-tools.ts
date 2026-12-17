@@ -8,6 +8,7 @@ import {
   TGameHandlerContext,
 } from "@iso-game/handlers/game/contexts.ts";
 import { clickTile } from "@iso-game/handlers/game/handler/tileInput.ts";
+import { log } from "@engine/core/log.ts";
 
 // -------------------------------------
 export interface EventSetActiveTool extends TBaseMessage<"setActiveTool"> {
@@ -17,7 +18,7 @@ export interface EventSetActiveTool extends TBaseMessage<"setActiveTool"> {
 export const setActiveTool: TGameHandlerAction<EventSetActiveTool> = gameAction<
   EventSetActiveTool
 >("setActiveTool", (data: EventSetActiveTool, _ctx: TGameHandlerContext) => {
-  console.log("setActiveTool received:", data.toolId, data.potionId);
+  log.debug("setActiveTool received:", data.toolId, data.potionId);
   // Fresh tool state (a plateau started with the old tool does not finish
   // with the next one); a tool without brush puts the brush back to 1.
   _ctx.tools.setActive(data.toolId);

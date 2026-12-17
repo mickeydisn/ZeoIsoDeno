@@ -1,5 +1,6 @@
 import { defineTool, type AnyTool } from "@iso-game/tools/type.ts";
 import { storePotion } from "@iso-game/features/potion/potion.store.ts";
+import { log } from "@engine/core/log.ts";
 
 /**
  * Use Potion Tool
@@ -24,7 +25,7 @@ export const usePotionTool = defineTool({
     const idx = inventory.findIndex((p) => p.id === potionId);
     if (idx === -1) {
       potionState.setActivePotionId(null);
-      console.warn(
+      log.warn(
         `Potion with id ${potionId} not found in inventory. Clearing active potion.`,
         inventory,
       );

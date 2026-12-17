@@ -14,19 +14,20 @@ export function itemsBoxAt(
   s: TileServices,
   x: number,
   y: number,
-): ItemsBox | undefined {
+): ItemsBox | null {
   return s.map.getTile(x, y).itemsBox;
 }
 
-/** Put `box` on a tile (`undefined` takes it away) and save the chunk. */
+/** Put `box` on a tile (`null` takes it away) and save the chunk. */
 export function setItemsBoxAt(
   s: TileServices,
   x: number,
   y: number,
-  box: ItemsBox | undefined,
+  box: ItemsBox | null,
 ): void {
   const tile = s.map.getTile(x, y);
   tile.itemsBox = box;
+  if (box === null) tile.itemsBoxRemoved = true;
   const chunk = tile.getChunk;
   if (chunk) {
     s.sync.markChunkDirty(chunk);

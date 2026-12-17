@@ -3,6 +3,7 @@ import type { FactoryMap } from "../factory/factoryMap.ts";
 import type { GenCell, RecordRawItem } from "../factory/mapGenerator.ts";
 import { RawTile } from "./tileRaw.ts";
 import { AXE_DIRECTION, AXE_DIRECTION2 } from "./const.ts";
+import { applyTileDelta, diffTile, type TileDelta } from "./tileDelta.ts";
 
 export type TileEntityInfo = {
   name: string;
@@ -10,8 +11,6 @@ export type TileEntityInfo = {
   direction: string;
   lvl: number;
 };
-
-export type TileEntity = TileEntityInfo;
 
 export type TileBuildInfo = {
   possibleFace: unknown[];
@@ -43,9 +42,11 @@ export type TileInfo = {
   fTemp: number;
   peakType: string;
   peakValue: number;
-  itemsBox?: ItemsBox;
-  // cityNode: this.cityNode?.toJson() ?? null,
-  // items: this.items,
+  itemsBox: ItemsBox | null;
+};
+
+export type TileCityNode = {
+  asset: { key: string };
 };
 
 export class Tile extends RawTile {
@@ -62,11 +63,13 @@ export class Tile extends RawTile {
 
   items: RecordRawItem[] = [];
 
-  entities: TileEntity[] = [];
+  entities: TileEntityInfo[] = [];
   temporaryItems: any[] = [];
 
-  itemsBox?: ItemsBox;
-  cityNode?: any;
+  itemsBox: ItemsBox | null = null;
+  itemsBoxRemoved: boolean = false;
+  itemsRemoved: boolean = false;
+  cityNode?: TileCityNode;
   wcBuild?: TileBuild;
 
   constructor(fm: FactoryMap, x: number, y: number, cx: number, cy: number, cell: GenCell) {
@@ -80,7 +83,6 @@ export class Tile extends RawTile {
     // A copy: items is edited in place (push, splice), and genItems must stay
     // the generated reference that checkDirty()/toDeltaJson() compare with.
     this.items = [...this.genItems];
-    // this.lvlGen();
   }
 
   toJsonInfo(): TileInfo {
@@ -106,7 +108,6 @@ export class Tile extends RawTile {
       peakType: this.peakType,
       peakValue: this.peakValue,
       itemsBox: this.itemsBox,
-      // cityNode: this.cityNode?.toJson() ?? null,
     };
   }
   // ---
@@ -138,14 +139,12 @@ export class Tile extends RawTile {
   }
 
   // ==============================
-  addEntity(entity: TileEntity) {
-    // if (this.isFrise) return;
+  addEntity(entity: TileEntityInfo) {
     if (!this.entities.includes(entity)) {
       this.entities.push(entity);
     }
   }
-  removeEntity(entity: TileEntity) {
-    // if (this.isFrise) return;
+  removeEntity(entity: TileEntityInfo) {
     const index = this.entities.indexOf(entity);
     if (index > -1) {
       this.entities.splice(index, 1);
@@ -155,119 +154,25 @@ export class Tile extends RawTile {
 
   clearItem() {
     if (this.isFrise) return;
-    if (!this.isFrise) {
-      this.items.splice(0, this.items.length);
-      this.itemsBox = undefined;
-    }
+    this.items.splice(0, this.items.length);
+    this.itemsBox = null;
+    this.itemsBoxRemoved = true;
+    this.itemsRemoved = true;
   }
-  clearTemporatyItem() {
+  clearTemporaryItems() {
     this.temporaryItems.splice(0, this.temporaryItems.length);
   }
 
   checkDirty(): boolean {
-    const isLvlDirty = this._currentLvl !== this.genLvl2;
-    const isColorDirty = this._currentColor.some((v, i) =>
-      v !== this.genColor[i]
-    );
-    const isBlockDirty = this.isBlock !== false;
-    const isFriseDirty = this.isFrise !== false;
-    const isItemsDirty = !this._itemsEqual(this.items, this.genItems);
-    const isItemsBoxDirty = this.itemsBox !== undefined;
-
-    return isLvlDirty || isColorDirty || isBlockDirty || isFriseDirty ||
-      isItemsDirty || isItemsBoxDirty;
+    return diffTile(this) !== null;
   }
 
-  /**
-   * Deterministic comparison of two RecordRawItem arrays, ignoring object key ordering.
-   */
-  private _itemsEqual(a: RecordRawItem[], b: RecordRawItem[]): boolean {
-    if (a.length !== b.length) return false;
-    const canon = (item: RecordRawItem): string =>
-      JSON.stringify(item, Object.keys(item).sort());
-    return a.every((item, i) => canon(item) === canon(b[i]));
+  toDeltaJson(): TileDelta | null {
+    return diffTile(this);
   }
 
-  toDeltaJson() {
-    const delta: any = {};
-    if (this._currentLvl !== this.genLvl2) delta.lvl = this._currentLvl;
-    if (this._currentColor.some((v, i) => v !== this.genColor[i])) {
-      delta.color = [...this._currentColor];
-    }
-    if (this.isBlock !== false) delta.isBlock = this.isBlock;
-    if (this.isFrise !== false) delta.isFrise = this.isFrise;
-    if (!this._itemsEqual(this.items, this.genItems)) {
-      delta.items = this.items;
-    }
-    if (this.itemsBox !== undefined) {
-      delta.itemsBox = this.itemsBox;
-    }
-
-    if (Object.keys(delta).length === 0) return null;
-
-    return {
-      x: this.x,
-      y: this.y,
-      ...delta,
-    };
-  }
-
-  applyDelta(delta: any) {
-    const data = delta.data || delta; // Support both {data: {...}} and direct {...} formats
-    if (data === undefined) {
-      console.error("Invalid delta format: missing 'data' property", delta);
-      return;
-    }
-    if (data.lvl !== undefined) {
-      this._currentLvl = data.lvl;
-    }
-    if (data.color !== undefined) {
-      const colorArr = Array.isArray(data.color)
-        ? data.color.slice()
-        : Array.from(data.color);
-      const normColor = colorArr.length === 3 ? [...colorArr, 255] : colorArr;
-      this._currentColor = new Uint8Array(normColor);
-    }
-    if (data.isBlock !== undefined) {
-      this.isBlock = data.isBlock;
-    }
-    if (data.isFrise !== undefined) {
-      this.isFrise = data.isFrise;
-    }
-    if (data.items !== undefined) {
-      this.items = data.items;
-    }
-    if (data.itemsBox !== undefined) {
-      this.itemsBox = data.itemsBox;
-    }
-    // Do NOT modify gen* baselines here — they need to stay as the original
-    // generated reference for dirty detection and clearLvl()/clearColor().
-  }
-
-  fromJsonSave(data: any) {
-    this.color = data.currentColor;
-    this.lvl = data.currentLvl;
-    this.isBlock = data.isBlock;
-    this.isFrise = data.isFrise;
-    this.items = data.items ?? [];
-    this.itemsBox = data.itemsBox;
-  }
-
-  toJsonSave() {
-    return {
-      id: `${this.x}_${this.y}`,
-      x: this.x,
-      y: this.y,
-      chunkId: `${this.cx}_${this.cy}`,
-      cx: this.cx,
-      cy: this.cy,
-      currentLvl: this._currentLvl,
-      currentColor: [...this._currentColor],
-      isBlock: this.isBlock,
-      isFrise: this.isFrise,
-      items: this.items ?? [],
-      itemsBox: this.itemsBox,
-    };
+  applyDelta(delta: unknown): void {
+    applyTileDelta(this, delta);
   }
 
   get nearTiles() {

@@ -1,5 +1,6 @@
 import { brushTool, defineTool, type AnyTool } from "@iso-game/tools/type.ts";
 import { cmd } from "@iso-game/map/action/builder/cmd.ts";
+import { log } from "@engine/core/log.ts";
 
 export const assetPickerTool = defineTool({
   key: "asset_picker",
@@ -10,7 +11,7 @@ export const assetPickerTool = defineTool({
     // Does nothing on click: the menu shows the asset browser, and
     // place_asset places the chosen asset.
     const activeAsset = ctx.tools.state("asset").getActiveAssetId();
-    console.log(`Asset Picker active with asset: ${activeAsset}`);
+    log.debug(`Asset Picker active with asset: ${activeAsset}`);
     return { ok: true };
   },
 });
@@ -23,10 +24,10 @@ export const placeAssetTool = defineTool({
   execute({ x, y }, ctx) {
     const assetId = ctx.tools.state("asset").getActiveAssetId();
     if (!assetId) {
-      console.log("No asset selected!");
+      log.debug("No asset selected!");
       return { ok: false, reason: "No asset selected" };
     }
-    console.log(`Placing asset ${assetId} at (${x}, ${y})`);
+    log.debug(`Placing asset ${assetId} at (${x}, ${y})`);
     ctx.services.actions.doAction(
       cmd.itemForceKey({ x, y, assetKey: assetId }),
     );

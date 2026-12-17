@@ -14,7 +14,9 @@ import {
   TGameHandlerContext,
 } from "../contexts.ts";
 import { loadMapConf } from "@iso-game/map/factory/mapGenerator.ts";
+import { loadBuildingConfs } from "@iso-game/generators/building/buildingConfs.ts";
 import { IsoConfig } from "@iso-game/render/type.ts";
+import { log } from "@engine/core/log.ts";
 
 // -------------------------------------
 
@@ -23,20 +25,23 @@ export interface EventInitWorker extends TBaseMessage<"initWorker"> {}
 const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   EventInitWorker
 >("initWorker", async (_data: EventInitWorker, _ctx: TGameHandlerContext) => {
-  console.log("=== InitGameWorker");
+  log.debug("=== InitGameWorker");
 
-  console.log("== Load Asset");
+  log.debug("== Load Asset");
   _ctx.gameloop.assetLoader = await AssetLoaderOpti.create();
 
   const { world, map, mapGen, persistence, sync, state } = _ctx.services;
-  console.log("== Load Word", _ctx);
+  log.debug("== Load Word", _ctx);
   world.init();
 
   // The map config (iso-config/generator-map/default) before any chunk is made.
-  console.log("== Load Map Config");
+  log.debug("== Load Map Config");
   mapGen.setConf(await loadMapConf(self.location.origin));
 
-  console.log("== Init Persistence");
+  // The building configs (iso-config/generator-building, `game: true`).
+  await loadBuildingConfs(self.location.origin);
+
+  log.debug("== Init Persistence");
   await persistence.init();
   // Local and server dbs level before any chunk reads its saved tiles.
   await sync.syncAtStart();
@@ -118,7 +123,7 @@ export interface EventInitCanvasMap extends TBaseMessage<"initCanvasMap"> {
 const initCanvasMap: TGameHandlerAction<EventInitCanvasMap> = gameAction<
   EventInitCanvasMap
 >("initCanvasMap", (data: EventInitCanvasMap, _ctx: TGameHandlerContext) => {
-  console.log("=== Init Render Worker");
+  log.debug("=== Init Render Worker");
 
   const isoConf: IsoConfig = {
     mapGridSize: data.mapConf.mapGridSize ?? 40,

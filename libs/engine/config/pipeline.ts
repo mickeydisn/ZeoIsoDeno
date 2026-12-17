@@ -21,14 +21,14 @@ import {
   COMPOSER_CONF_DIR,
   MAP_CONF_DIR,
   SHEET_EDITOR_CONF_DIR,
-} from "../../../iso-config/Constant.ts";
+} from "./paths.ts";
 
 /** Every domain, in pipeline order (a domain comes after the ones it depends on). */
 export const CONFIG_DOMAIN_IDS = [
   "asset-sheet-editor",
   "asset-composer",
   "asset-manager",
-  "generator-annimation",
+  "generator-animation",
   "generator-map",
   "generator-building",
   "generator-city",
@@ -54,7 +54,7 @@ export const CONFIG_DOMAINS: Record<ConfigDomainId, ConfigDomainInfo> = {
   "asset-sheet-editor": { dir: SHEET_EDITOR_CONF_DIR, label: "Sheet Editor", dependsOn: [] },
   "asset-composer": { dir: COMPOSER_CONF_DIR, label: "Row Composer", dependsOn: ["asset-sheet-editor"] },
   "asset-manager": { dir: ASSET_CONF_DIR, label: "Asset Manager", dependsOn: ["asset-composer"] },
-  "generator-annimation": { dir: ANIM_CONF_DIR, label: "Animation Variants", dependsOn: [] },
+  "generator-animation": { dir: ANIM_CONF_DIR, label: "Animation Variants", dependsOn: [] },
   "generator-map": {
     dir: MAP_CONF_DIR,
     label: "Map Generator",

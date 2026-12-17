@@ -7,6 +7,7 @@ import {
   ASSET_DRAW_OFFSET_Y,
   ASSET_DRAW_W,
 } from "@engine/asset/placement.ts";
+import { log } from "@engine/core/log.ts";
 
 // The 192x224 cell is drawn at half size, its anchor (the bottom vertex of the
 // tile) at (-ASSET_DRAW_OFFSET_X, -ASSET_DRAW_OFFSET_Y) of the drawn image.
@@ -25,7 +26,7 @@ export const drawAsset = (
   currentlvl: number,
 ) => {
   if (!_ctx.assetLoader) {
-    console.warn("AssetLoader not initialized.");
+    log.warn("AssetLoader not initialized.");
     return;
   }
 
@@ -74,6 +75,6 @@ export const drawAsset = (
       _ctx.canvasCtx.restore();
     }
   } catch (e) {
-    console.error(`Error drawing asset: ${itemConf.key}`, e);
+    log.error(`Error drawing asset: ${itemConf.key}`, e);
   }
 };

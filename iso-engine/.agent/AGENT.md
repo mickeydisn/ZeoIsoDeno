@@ -84,6 +84,8 @@ camelCase folders; no version suffixes in names (the old version goes to
 `/__archive__/`, the new one takes the name). No typos in names: they become
 API.
 
+**File names:** camelCase for modules; PascalCase only when the file is one class named the same; kebab-case and snake_case nowhere (tests stay `*_test.ts`, the Deno standard). Log with `log` from `@engine/core/log.ts`, never `console.*` (`log.debug` is silent by default).
+
 ## 4. Recipes
 
 **Add a tool.** Open `features/<feature>/<feature>.tools.ts`, write

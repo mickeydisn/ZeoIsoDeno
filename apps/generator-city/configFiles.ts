@@ -10,22 +10,21 @@
  *
  * Names are restricted to [A-Za-z0-9_-] so they stay inside the folder.
  */
-import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
+import type { Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
-import { exists, fail } from "../../libs/server/files.ts";
-import { ASSET_CONF_NAME, CITY_CONF_DIR } from "../../iso-config/Constant.ts";
+import { exists } from "../../libs/server/files.ts";
+import { ASSET_CONF_NAME, BUILDING_CONF_DIR, CITY_CONF_DIR } from "../../libs/engine/config/paths.ts";
 import { defaultCityConf, formatCityConf } from "@engine/generator/city/conf.ts";
-import { parseBuildingRegistry } from "../../libs/engine/generator/city/model.ts";
+import { parseBuildingTypes } from "../../libs/engine/generator/city/model.ts";
 import { readMapConfigs } from "../generator-map/configFiles.ts";
-import { configStore } from "../../libs/server/config/index.ts";
-import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
+import { addStoreRoutes } from "../../libs/server/config/http.ts";
 
 export const TOOLS_CITY_API = "/generator-city/api";
 export const CONFIG_DIR = pathFrom(import.meta.url, `../../${CITY_CONF_DIR}`);
 /** Opened first; cannot be deleted. Created from the game's defaults when missing. */
 export const TEMPLATE_NAME = "default";
-/** Building types the game knows: read from its registry (not imported: it pulls in the game). */
-const REGISTRY = pathFrom(import.meta.url, "../../iso-engine/generators/building/buildingConfigRegistry.ts");
+/** Building types the game knows: the `game` configs of iso-config/generator-building/. */
+const BUILDING_DIR = pathFrom(import.meta.url, `../../${BUILDING_CONF_DIR}`);
 
 const pathOf = (name: string) => `${CONFIG_DIR}/${name}.json`;
 
@@ -49,17 +48,14 @@ export async function readConfigs(): Promise<Record<string, string>> {
 
 export async function readBuildingTypes(): Promise<{ id: string; name: string }[]> {
   try {
-    return parseBuildingRegistry(await Deno.readTextFile(REGISTRY));
+    const texts: string[] = [];
+    for await (const e of Deno.readDir(BUILDING_DIR)) {
+      if (e.isFile && e.name.endsWith(".json")) texts.push(await Deno.readTextFile(`${BUILDING_DIR}/${e.name}`));
+    }
+    return parseBuildingTypes(texts).sort((a, b) => a.id.localeCompare(b.id));
   } catch {
     return [];
   }
-}
-
-function nameParam(ctx: Context & { params: { name?: string } }): string | null {
-  const name = ctx.params.name ?? "";
-  if (ASSET_CONF_NAME.test(name)) return name;
-  fail(ctx, 400, "name: letters, digits, _ and - only (64 at most)");
-  return null;
 }
 
 /** Adds the API routes. Register before mountWebApp's static route. */
@@ -69,34 +65,9 @@ export function addConfigRoutes(router: Router): void {
   });
 
   // Saves and deletes go through the config store (lib/server/config): checked and formatted there, and every app hears the change.
-  router.put(`${TOOLS_CITY_API}/configs/:name`, async (ctx) => {
-    const name = nameParam(ctx);
-    if (!name) return;
-    let raw: unknown;
-    try {
-      raw = JSON.parse(await ctx.request.body.text());
-    } catch (e) {
-      return fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
-    }
-    try {
-      const result = await configStore.write("generator-city", name, raw, {
-        create: ctx.request.url.searchParams.get("new") === "1",
-        by: writerOf(ctx),
-      });
-      ctx.response.body = { saved: name, text: result.text };
-    } catch (error) {
-      answerStoreError(ctx, error);
-    }
-  });
-
-  router.delete(`${TOOLS_CITY_API}/configs/:name`, async (ctx) => {
-    const name = nameParam(ctx);
-    if (!name) return;
-    try {
-      await configStore.remove("generator-city", name, { by: writerOf(ctx) });
-      ctx.response.body = { deleted: name };
-    } catch (error) {
-      answerStoreError(ctx, error);
-    }
+  addStoreRoutes(router, {
+    domain: "generator-city",
+    path: `${TOOLS_CITY_API}/configs`,
+    saved: (name, result) => ({ saved: name, text: result.text }),
   });
 }

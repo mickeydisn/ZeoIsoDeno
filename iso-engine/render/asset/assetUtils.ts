@@ -11,6 +11,7 @@ import {
   createCanvas,
   ImageData,
 } from "jsr:@gfx/canvas@0.5.6";
+import { log } from "@engine/core/log.ts";
 */
 
 type CanvasType = OffscreenCanvas;
@@ -108,7 +109,6 @@ export const colorVariation = (
   const contrast = cFilter.contrast ? cFilter.contrast : 100;
   const brightness = cFilter.brightness ? cFilter.brightness : 100;
 
-  // const canvas = new Canvas(source.width, source.height);
   const ctx = source.getContext("2d", { willReadFrequently: true });
   if (!ctx) return null;
   let imageData = ctx.getImageData(0, 0, source.width, source.height);
@@ -132,7 +132,7 @@ export const colorVariation = (
     }
 
     if (cFilter.shadow) {
-      console.log("shadow");
+      log.debug("shadow");
       imageData = __applyDropShadow(imageData, -3, -3, Number(cFilter.shadow), [
         255,
         255,
@@ -294,7 +294,6 @@ function __applyDropShadow(
     height,
     shadowBlur,
   );
-  // const blurredImageData = { data: shadowData, width, height }
   // Merge blurred shadow with original image
   for (let i = 0; i < data.length; i += 4) {
     const shadowAlpha = blurredImageData.data[i + 3];

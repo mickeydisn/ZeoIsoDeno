@@ -1,4 +1,4 @@
-import { DialogManager } from "@iso-web/js/menu/dialog.ts";
+import { dialogs } from "@iso-web/js/menu/dialog.ts";
 import { assetCssClass } from "./sections/assetMenu.ts";
 import { msgToWorker } from "@iso-game/protocol/index.ts";
 
@@ -1010,7 +1010,7 @@ export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
     gameWorker.postMessage(msgToWorker.setActiveTool({
       toolId: "",
     }));
-    const dialog = DialogManager.getInstance();
+    const dialog = dialogs;
     dialog.close();
 
     const section = document.getElementById(`section-${tab.id}`)!;

@@ -38,7 +38,36 @@ export type TileAction = {
   isFrise?: boolean;
 };
 
-export class SimTile {
+/** What the city algorithm reads of a tile. The game's Tile and SimTile both fit. */
+export interface CityTile {
+  readonly x: number;
+  readonly y: number;
+  lvl: number;
+  readonly isBlock: boolean;
+  readonly isFrise: boolean;
+  /** Truthy when a building covers the tile. */
+  readonly wcBuild?: unknown;
+  readonly rFlore: number;
+  readonly isLoaded: boolean;
+  readonly nearTiles: CityTile[];
+  readonly nearSquareTiles: CityTile[];
+}
+
+/** What the path finder needs of a map. The game's FactoryMap fits. */
+export interface PathWorld {
+  getTile(x: number, y: number): CityTile;
+}
+
+/** What the city algorithm needs of a map: the simulator and the game each give one. */
+export interface CityWorld extends PathWorld {
+  /** Where changes are recorded (the simulator); the game ignores it. */
+  journal: Journal | null;
+  doActions(actions: TileAction[]): void;
+  /** Builds a building of `type` at (x, y); returns the number of tiles it covers. */
+  createBuilding(x: number, y: number, id: number, type: string): number;
+}
+
+export class SimTile implements CityTile {
   constructor(readonly world: SimWorld, readonly x: number, readonly y: number, readonly idx: number) {}
 
   get isLoaded(): boolean {
@@ -79,7 +108,7 @@ export class SimTile {
   }
 }
 
-export class SimWorld {
+export class SimWorld implements CityWorld {
   readonly size: number;
   readonly lvl: Float32Array;
   readonly frise: Uint8Array;
@@ -90,7 +119,7 @@ export class SimWorld {
   /** Where changes are recorded; null = not recorded. */
   journal: Journal | null = null;
 
-  constructor(readonly terrain: Terrain) {
+  constructor(readonly terrain: Terrain, readonly buildSize = 14, readonly seed = 0) {
     this.size = terrain.size;
     this.lvl = Float32Array.from(terrain.lvl);
     this.frise = new Uint8Array(this.size * this.size);
@@ -159,11 +188,15 @@ export class SimWorld {
   }
 
   /**
-   * Stands in for WcBuildActions "createBuilding": covers `size` free tiles
+   * Stands in for WcBuildActions "createBuilding": covers `buildSize` free tiles
    * grown at random from (x, y), flattened to the level of (x, y).
-   * Returns the covered tile indexes.
+   * Returns the number of covered tiles.
    */
-  createBuilding(x: number, y: number, id: number, size: number, seed: number): number[] {
+  createBuilding(x: number, y: number, id: number, _type: string): number {
+    return this.coverTiles(x, y, id, this.buildSize, this.seed * 7919 + id).length;
+  }
+
+  private coverTiles(x: number, y: number, id: number, size: number, seed: number): number[] {
     const start = this.getTile(x, y);
     if (!start.isLoaded || start.wcBuild) return [];
     const random = rng(seed);

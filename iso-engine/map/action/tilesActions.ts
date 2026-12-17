@@ -82,7 +82,7 @@ export class TilesActions {
   /** Clears every transient preview item placed on tiles */
   clearAllTemporaryItems(): void {
     this.ctx.listTilesWithTempItems.forEach((tile) =>
-      tile.clearTemporatyItem()
+      tile.clearTemporaryItems()
     );
     this.ctx.listTilesWithTempItems = [];
   }

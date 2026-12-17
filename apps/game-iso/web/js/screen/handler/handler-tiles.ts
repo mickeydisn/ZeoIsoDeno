@@ -1,5 +1,5 @@
 import type { ToScreenMsgOf } from "@iso-game/protocol/index.ts";
-import { InfoCardManager } from "@iso-web/js/menu/infoCard.ts";
+import { infoCards } from "@iso-web/js/menu/infoCard.ts";
 import {
   screenAction,
   TScreenHandlerAction,
@@ -26,8 +26,8 @@ export const infoCardPositions: TScreenHandlerAction<EventInfoCardPositions> =
   screenAction<EventInfoCardPositions>(
     "infoCardPositions",
     (data: EventInfoCardPositions, _ctx: TScreenHandlerContext) => {
-      InfoCardManager.getInstance().setWorker(_ctx.worker);
-      InfoCardManager.getInstance().updateAllPos(data.cards);
+      infoCards.setWorker(_ctx.worker);
+      infoCards.updateAllPos(data.cards);
       // console.warn("==> infoCardPosition", data);
     },
   );
