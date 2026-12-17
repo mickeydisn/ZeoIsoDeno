@@ -17,9 +17,8 @@ Each tool chooses only:
 - **the sync**: `off` (memory only), `server` (the `/api/map` + SQLite worlds of the World app), or
   `cached` (the game: IndexedDB first, then the server).
 
-**Also decided:** the city does **not** build buildings any more, in the game or in the City editor.
-The feature is switched off (Phase 1). The player can still place buildings with the
-`place_building` tool, and that must keep working.
+**Also decided:** the city keeps building buildings (the "switch off buildings" phase was dropped). So the shared
+map must support both the city's `createBuilding` and the player's `place_building` tool.
 
 ## Rules for every phase
 
@@ -45,25 +44,25 @@ The feature is switched off (Phase 1). The player can still place buildings with
 Most of Review_03 Phases 18–19 is already in the working tree: `tileDelta.ts`, `runtime/mapModel.ts`,
 `libs/engine/core/const.ts`, the types in `iso-engine/core/types.ts`, and no `getInstance` left. These steps are what is left.
 
-- [ ] **0.1 Commit the Review_03 work in progress.** Run the checks above. If green, commit
+- [x] **0.1 Commit the Review_03 work in progress.** Run the checks above. If green, commit
   it ("Review_03 phases 18-19"). If something is red, fix it before you go on. Every step below assumes a green start.
-- [ ] **0.2 `deno.json`: exclude the archive from tests.** Add `"test": { "exclude": ["__archive__/"] }`
+- [x] **0.2 `deno.json`: exclude the archive from tests.** Add `"test": { "exclude": ["__archive__/"] }`
   at the top level. Then check that a bare `deno test -A` runs and stays green.
-- [ ] **0.3 `TilesMatrixAvg` overrides only `weight()`.** In `iso-engine/map/object/tilesMatrix.ts`
+- [x] **0.3 `TilesMatrixAvg` overrides only `weight()`.** In `iso-engine/map/object/tilesMatrix.ts`
   (about lines 95–115), `TilesMatrixAvg` still has an `override update()` that only calls `super.update()`.
   Delete that method. Run the render by starting the game (`deno task start`) and check that the map still draws.
-- [ ] **0.4 Finish the `wcBuild` → `building` rename.** The game side is done (`Tile.building`). The city code still says `wcBuild`:
+- [x] **0.4 Finish the `wcBuild` → `building` rename.** The game side is done (`Tile.building`). The city code still says `wcBuild`:
   - `libs/engine/generator/city/sim/world.ts`: the `CityTile.wcBuild` field (about line 46) and the `SimTile.wcBuild` getter (about line 90) → `building`.
   - `libs/engine/generator/city/sim/path.ts` (about lines 79, 83) and `sim/graph.ts` (about line 114): read `.building`.
   - `apps/generator-city/tests/city_test.ts` (about lines 149–150).
   - Comments that say `WcBuildActions` (`world.ts` lines ~3, 188, 198, 206; `building/config/normalize.ts:81`;
     `building/generate/generator.ts:2`): write `BuildingActions`.
   - Check: `grep -rn "wcBuild\|WcBuild" --include=*.ts iso-engine libs apps` → only the
-    `WcBuildConf_*` ids in `libs/engine/generator/city/conf.ts` are left (data, handled in Phase 1).
-- [ ] **0.5 Two different types are called `TileDelta`.** `iso-engine/map/object/tileDelta.ts:6`
+    `WcBuildConf_*` ids in `libs/engine/generator/city/conf.ts` are left (data, kept: the city still builds).
+- [x] **0.5 Two different types are called `TileDelta`.** `iso-engine/map/object/tileDelta.ts:6`
   (`DeltaData & {x, y}`, the flat form the game sends) and `libs/engine/world/types.ts:24`
   (`{x, y, data}`, a row of the server db). Rename the game one to `FlatTileDelta` and update its importers.
-- [ ] **0.6 `check-border.sh`.** Open `iso-engine/.agent/check-border.sh` and check that it also runs
+- [x] **0.6 `check-border.sh`.** Open `iso-engine/.agent/check-border.sh` and check that it also runs
   `iso-engine/map/tests` and `apps/game-iso/tests`. Add them if they are missing.
 
 **Done when:** the checks are green, and Review_03's checklist (§5, Phases 18–19) can be ticked, except
@@ -71,90 +70,15 @@ Most of Review_03 Phases 18–19 is already in the working tree: `tileDelta.ts`,
 
 ---
 
-## Phase 1: Switch off buildings in the city
+## Phase 1: dropped
 
-The city builds buildings in one place only: phase 2 of `SimCity.run()`
-(`libs/engine/generator/city/sim/city.ts`, the loop over `param.mainBuilding.count`, about lines
-146–153, which calls `createNewBuilding()` at ~255–278). Both the game (`GameCityWorld`) and the
-editor (`SimWorld`) go through it.
-
-**Keep working (do not touch):** the player's building tool and everything it uses:
-`iso-engine/features/building/*`, `iso-engine/generators/building/*`, `iso-engine/runtime/services.ts`
-(`buildActions`), `render/drawTile.ts` (`showIsBuilding`), the `generators_test.ts` tests
-"every building type draws tiles…" and "a building marks its tiles…", and
-`apps/game-iso/web/js/menu/sections/buildingMenu.ts`.
-
-- [ ] **1.1 Remove the building phase from the algorithm.** In `libs/engine/generator/city/sim/city.ts`:
-  - delete the phase-2 loop (`for (… param.mainBuilding.count …)`), `nextBestBuilding()`,
-    `createNewBuilding()` and the `buildingCount` field;
-  - remove `"building"` from the `StepKind` type and the `building?` field from `CityStep`;
-  - update the header comment (line ~6, "2. `mainBuilding.count` buildings…").
-  - Run `deno check` and fix each compile error it shows. Each one is a place that used buildings (the next steps list them).
-- [ ] **1.2 Remove `createBuilding` from the city's world interface.** `libs/engine/generator/city/sim/world.ts`:
-  - delete `createBuilding` from `CityWorld` (line ~63);
-  - in `SimWorld`: delete `createBuilding()`, `coverTiles()`, the `build` array, the `buildSize` and
-    `seed` constructor params, and the `build` layer of `Journal` / `newJournal()`;
-  - keep `SimTile.building` but make it return `0`. The path finder still reads it, and in the game it reads the real `tile.building`.
-  - `iso-engine/generators/city/cityAdapter.ts`: delete `GameCityWorld.createBuilding()` (lines ~31–41)
-    and `buildActions` from the `CityModel` type (line ~16). Update the caller
-    `iso-engine/handlers/game/handler/handlers-interaction.ts` (~line 32) if it passes `buildActions` explicitly.
-- [ ] **1.3 Run and terrain code.**
-  - `libs/engine/generator/city/sim/terrain.ts`: delete `buildSize` from `TerrainParams`,
-    `DEFAULT_TERRAIN` and `TERRAIN_RANGES`, and delete `terrainSeed()` if nothing else uses it (grep first).
-  - `libs/engine/generator/city/sim/run.ts`: `new SimWorld(terrain)` with no extra params. Delete the
-    stats `buildings`, `idleBuildSteps`, `buildingsWithoutPath` and `buildTiles`, and the `world.build` count.
-- [ ] **1.4 Config: the `mainBuilding` section goes.**
-  - `libs/engine/generator/city/conf.ts`: delete `mainBuilding` from `CityPathParam`, the
-    `CityPathParamSection_Building` type, the default values (lines ~101–130, which include the `WcBuildConf_*` ids),
-    `"mainBuilding"` from `CitySectionKey`, and the UI section `key: "mainBuilding"` (lines ~232–250).
-  - The config check must **accept old files that still contain `mainBuilding` and drop it silently**. Find where
-    unknown keys are handled in `checkCityConf` / `parseCityConf` (same file or `model.ts`). Old saved configs must
-    load with no error, and saving writes them without the section.
-  - `libs/engine/generator/city/model.ts:102-106`: delete `unknownBuildTypes()`.
-  - `apps/generator-city/configFiles.ts`: delete the building-types reading (`readBuildingTypes` /
-    `parseBuildingTypes`) and the server check that uses it.
-  - `iso-config/generator-city/default.json`: delete the `"mainBuilding"` block (lines ~40–58). Do **not** touch
-    the top-level `"count"`: that is the road step count.
-- [ ] **1.5 City editor UI.** In `apps/generator-city/web/`:
-  - `index.html:27`: subtitle → "Roads of the city generator".
-  - `app.ts`: delete the `buildings` layer toggle (~line 56), the building mention in the graph layer title (~58),
-    `knownTypes` / `state.buildingTypes` (~117, ~205), the `buildList` argument of `setResult` (~415) and the buildList
-    edit handlers (~572–575, ~618–619).
-  - `ui/sidebar.ts`: delete the `buildSize` terrain field (~24–26) and the stats lines "Buildings",
-    "Paths to buildings" and "Building tiles" (~92–109).
-  - `ui/inspector.ts`: delete the `buildList()` editor (~58–85), its dispatch (~105) and `<datalist id="buildTypes">` (~142).
-  - `ui/variations.ts`: delete the building colours (~17–18) and the "bld" count (~32).
-  - `ui/render.ts`: delete `Layers.buildings`, the `build` array of `Frame` and its `apply`, `buildingTypeIndex()`,
-    and the drawing of building tiles (~12, 18, 26, 33, 51, 66–82, 105, 120–125).
-  - `ui/stage.ts`: delete the `mainBuilding` colour (~38), the type index in `setResult` (~42–45), the tooltip
-    "building N" (~81–83) and the dashed style for `kind === "building"` (~150–151).
-  - `ui/replay.ts`: delete the "building N…" step texts (~15–24).
-  - `styles.css`: delete `--c-mainBuilding`, `.k-mainBuilding`, `.t-mainBuilding` and `.sec-mainBuilding`.
-  - Check: `grep -rn "build" apps/generator-city/web` → nothing about buildings is left.
-- [ ] **1.6 Tests.**
-  - `apps/generator-city/tests/city_test.ts`:
-    - "sim: same input, same city; the default config grows roads and buildings" (~215): rename it to "…grows roads" and
-      replace `stats.buildings > 5` with a road assertion (for example, the node count > 5);
-    - "replay: a frame is the same…" (~244): stop comparing the `build` layer and `buildTiles`;
-    - "server: the game's building types…" (~104): delete;
-    - "model: names, colours, building types, terrain clamp" (~131): delete the `unknownBuildTypes` part;
-    - "check: bad, missing and unknown values…" (~61) and "format…" (~52): remove the `buildList` expectations;
-    - **add** a test: a config text that still contains a `mainBuilding` block loads with no problem, and formatting it drops the block.
-  - `iso-engine/map/tests/generators_test.ts`: "a city grows roads and buildings" (~126) → "a city grows roads", and
-    assert that no tile of the city has `building` set. Remove `mainBuilding.count = 0` from the parity test (~161): the key is gone.
-- [ ] **1.7 Manual check.**
-  - `deno task start` → open the game → grow a city (the click handler in `handlers-interaction.ts`): only roads.
-    Then use the `place_building` tool: a building is still placed.
-  - Open the City editor: a preview draws with no "Buildings" anywhere in the UI, and replay forward/back works.
-
-**Done when:** `grep -rn "mainBuilding\|createBuilding" libs/engine/generator/city apps/generator-city iso-engine/generators/city`
-returns nothing, and the checks are green.
+Decided not to do it: the city keeps building buildings (game and City editor). The phase numbers below are unchanged.
 
 ---
 
 ## Phase 2: Safety net (fixtures before the move)
 
-These fixtures prove that Phases 3–7 change no result. Record them **now**, on the Phase 1 code.
+These fixtures prove that Phases 3–7 change no result. Record them **now**, on the current code.
 
 - [ ] **2.1 Game tiles.** These are already covered by `iso-engine/map/tests/generatorParity_test.ts` (`golden_tiles.json`). Run it and check it is green.
 - [ ] **2.2 City run fixture.** New test `libs/engine/generator/city/tests/city_golden_test.ts`:
@@ -284,6 +208,7 @@ What blocks the move today: the map files import types from `iso-engine/core/typ
 
 ## Phase 6: The city runs on the shared map
 
+- [ ] **6.0 (added, since Phase 1 is dropped)** `CityWorld.createBuilding` must be implemented by `MapCityWorld` too (today `SimWorld.createBuilding/coverTiles` and `GameCityWorld.createBuilding`); decide there how the editor's building layer is kept.
 - [ ] **6.1** `libs/engine/generator/city/mapWorld.ts`: `class MapCityWorld implements CityWorld` over a `MapStore` +
   `MapActions`. `getTile` → `map.getTile`, and `doActions` → `actions.doActions`. The journal comes from `map.onChange`:
   record `(x, y, field, value)` for lvl, colour and frise while a step is open.
@@ -340,5 +265,5 @@ What blocks the move today: the map files import types from `iso-engine/core/typ
 
 - [ ] One map implementation: `libs/engine/map`. `FactoryMap`, `SimWorld` and `RawTile` no longer exist.
 - [ ] The game, the City editor and the Building editor build a `MapStore` with a source + a sync (`off` / `server` / `cached`).
-- [ ] The city lays roads only. The player can still place buildings.
+- [ ] The city still builds, and the player can still place buildings.
 - [ ] The Phase 2 fixtures and `deno test -A` are green.
