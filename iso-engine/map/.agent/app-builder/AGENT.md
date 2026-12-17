@@ -45,12 +45,12 @@ map/
     const.ts           AXE_DIRECTION (4 sides), AXE_DIRECTION2 (4 diagonals)
   factory/             singletons that generate the world
     factoryMap.ts      FactoryMap: chunk index, getTile / getChunk, delta loading
-    factoryTileRawGenerator.ts  noise layers (lvl, peak, erosion, flore, hydro, temp, density)
-    factoryTileGenerator.ts     RawTile → peak, biome, genLvl / genLvl2 (scale curves), genColor, genItems; RecordRawItem type
-    factoryGenerator.ts         older biome lookup by lvl / temp / hydro (biome matrix)
-    factoryBiomes.ts   builds Biome objects + appends flore conditions from defaults/items.ts
-                       (data moved to libs/engine/generator/map/defaults/: biomes.ts GAME_BIOMES / GAME_BIOMES_MATRIS,
-                       items.ts GAME_FLORE_ITEMS; noise in libs/engine/core/simplexNoise.ts)
+    mapGenerator.ts    adapter: MapGenerator runs libs/engine/generator/map for one tile
+                       (cellAt) or one chunk (chunk, smoothed) and returns GenCell; RecordRawItem
+                       type; loadMapConf() reads iso-config/generator-map/default from the server
+                       (defaults when it cannot). The worker calls it in `initWorker` before any chunk.
+                       (the terrain code and its defaults live in libs/engine/generator/map/: noise, relief,
+                       biomes, items, smoothing; simplex noise in libs/engine/core/simplexNoise.ts)
   action/              current tile-edit system (section 4)
     tilesActions.ts    TilesActions singleton: dispatch + autosave
     actions/           one module per family (block, item, lvl, color) + registry.ts
@@ -85,10 +85,13 @@ map/
 - `Tile.getChuck` (sic) calls `getChunk`, so it also creates the chunk.
 - Chunk ids are strings `"cx_cy"`, such as `"0_-1"`. Code splits them on
   `_`, which works for negative numbers.
-- The map generation is ported to `libs/engine/generator/map/`.
-  Its golden test (`tests/map_test.ts`) imports `object/chunk.ts` and
-  `object/tileRaw.ts`. **A change to the noise, the scale curves, the colours
-  or the smoothing here breaks that test**, so update both together.
+- The terrain is made by `libs/engine/generator/map/` (one generator, also
+  used by the Map Generator and World apps); `factory/mapGenerator.ts` is the
+  adapter. `object/chunk.ts` (`ChunkGen`) asks it for a whole chunk, smoothed;
+  `object/tileRaw.ts` reads one `GenCell`. To change the terrain, change the
+  config in `iso-config/generator-map/default` or the generator there; the
+  golden test (`tests/generatorParity_test.ts`, fixture `golden_tiles.json`)
+  fails if the default config stops giving the old tiles.
 
 ---
 
@@ -226,8 +229,7 @@ Chunks that exist only on the server stay there, and are read on demand.
 ## 6. Singletons and globals
 
 These are all lazy singletons (`getInstance()`), one per worker:
-`FactoryMap`, `FactoryTileRawGenerator`, `FactoryTileGenerator`,
-`FactoryGenerator`, `FactoryBiomes`, `TilesActions`, `MapSyncManager`
+`FactoryMap`, `MapGenerator`, `TilesActions`, `MapSyncManager`
 (exported as `mapSyncManager`), and `MapWebPersistence` (exported as
 `mapWebPersistence`).
 
@@ -253,7 +255,7 @@ Importing it in a test or on the server starts the timer.
 | Question | Open |
 | --- | --- |
 | Why isn't an edit saved / why did it come back? | `object/tile.ts` (checkDirty, toDeltaJson), then `persistence/db/mapSyncManager.ts` |
-| How is a tile's height / colour / flora made? | `object/tileRaw.ts` → `factory/factoryTileGenerator.ts`, `factory/factoryTileRawGenerator.ts` |
+| How is a tile's height / colour / flora made? | `object/tileRaw.ts` → `factory/mapGenerator.ts` → `libs/engine/generator/map/generate.ts` (config: `iso-config/generator-map/default`) |
 | Add a brush or edit action | `action/actions/registry.ts` + a family module, `action/utils/withShape.ts` |
 | Tool that edits tiles | `iso-engine/features/<id>/<id>.tools.ts` (e.g. `features/asset/asset.tools.ts`): `brushTool({...})` or `defineTool({...})` (`tools/type.ts`), added to the feature's tool list in the same file; a new feature is a folder + one line in `features/index.ts`. Run by `ctx.tools` (`tools/toolService.ts`) |
 | Worker start, persistence wiring | `iso-engine/handlers/game/handler/handlers-init.ts` |

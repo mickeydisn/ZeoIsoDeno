@@ -1,7 +1,8 @@
 import { Tile } from "./tile.ts";
-import { RawTile } from "@iso-game/map/object/tileRaw.ts";
+import { MapGenerator } from "../factory/mapGenerator.ts";
 
-export const CHUNK_SIZE = 32;
+import { CHUNK_SIZE } from "./const.ts";
+export { CHUNK_SIZE };
 
 export type BaseTile = {
   x: number;
@@ -37,64 +38,14 @@ export class BaseChunk<ITile extends BaseTile> {
   }
 }
 
+/** A chunk of tiles made by the map generator (libs/engine/generator/map), smoothed with its border. */
 export class ChunkGen extends BaseChunk<Tile> {
-  sizeFull: number;
-  matrixGen: Tile[][];
-  sizeBorder: number = 2;
-
   constructor(cx: number, cy: number) {
     super(cx, cy);
-
-    this.sizeFull = this.size + 2 * this.sizeBorder;
-    this.matrixGen = Array.from(
-      { length: this.sizeFull },
-      () => Array(this.sizeFull).fill(null),
-    );
-
-    this._initGenMatrix();
-    this._smoothMatrix();
-    this._smoothMatrix();
-    //this.smoothMatrix();
-    // this.smoothMatrix();
-    this._copyMatrix();
-    this.matrixGen = null!;
-  }
-
-  _initGenMatrix() {
-    for (let i = 0; i < this.sizeFull; i++) {
-      for (let j = 0; j < this.sizeFull; j++) {
-        this.matrixGen[i][j] = new Tile(
-          this.x + i - this.sizeBorder,
-          this.y + j - this.sizeBorder,
-          this.cx,
-          this.cy,
-        );
-      }
-    }
-  }
-  _smoothMatrix() {
-    for (let i = 1; i < this.sizeFull - 1; i++) {
-      for (let j = 1; j < this.sizeFull - 1; j++) {
-        const sum = [
-          // this.matrixGen[i][j].lvl,
-          this.matrixGen[i + 1][j].lvl,
-          this.matrixGen[i - 1][j].lvl,
-          this.matrixGen[i][j + 1].lvl,
-          this.matrixGen[i][j - 1].lvl,
-          this.matrixGen[i + 1][j + 1].lvl,
-          this.matrixGen[i - 1][j - 1].lvl,
-          this.matrixGen[i - 1][j + 1].lvl,
-          this.matrixGen[i + 1][j - 1].lvl,
-        ].reduce((a: number, b: number) => a + (b || 0), 0);
-        this.matrixGen[i][j].lvl = sum / 8;
-      }
-    }
-  }
-  _copyMatrix() {
-    const k = this.sizeBorder;
+    const cells = MapGenerator.getInstance().chunk(cx, cy);
     for (let i = 0; i < this.size; i++) {
       for (let j = 0; j < this.size; j++) {
-        this.matrix[i][j] = this.matrixGen[i + k][j + k];
+        this.matrix[i][j] = new Tile(this.x + i, this.y + j, cx, cy, cells[i * this.size + j]);
       }
     }
   }

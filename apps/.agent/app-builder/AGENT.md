@@ -655,12 +655,13 @@ starts at row `k × span`, so the slot views work as for a sheet.
   `libs/engine/generator/map/defaults/`), the field specs, the checks and the format;
   `default/` cannot be deleted and is written from the defaults when missing.
   Save sends every file and the server rewrites only the changed ones.
-- **Generator** (`generate.ts`): `iso-engine/map/factory` driven by the config,
-  same formulas and float order (FactoryTileRawGenerator, FactoryTileGenerator,
-  ChunkGen smoothing chunk by chunk). `tests/map_test.ts` checks the default
-  config against the game's `RawTile` and `Chunk`: **when the game's factory
-  changes, port the change here** (and to `conf.ts` defaults). The game does
-  not read these files yet.
+- **Generator** (`generate.ts`): the game's terrain, driven by the config. The
+  game uses it too (since Phase 9): `iso-engine/map/factory/mapGenerator.ts`
+  runs it for each chunk and loads `iso-config/generator-map/default` at start,
+  so a change saved in `default/` shows in the game after a reload. The old
+  game generator is gone; `iso-engine/map/tests/` checks the default config
+  against `golden_tiles.json`, values dumped from it. Change the defaults on
+  purpose → dump the fixture again.
 - A region keeps every intermediate field (`MapRegion`); `layers.ts` lists
   the layers by step (Noise, Relief, Biomes, Items, Map) that the app shows.
   `web/worker.ts` keeps the noise step (`NoiseCache`): edits of relief,

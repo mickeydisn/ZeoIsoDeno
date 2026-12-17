@@ -1,6 +1,8 @@
 /**
- * The game's terrain generator, driven by a MapConf. Same formulas, same
- * order and same float operations as iso-engine/map/factory:
+ * The game's terrain generator, driven by a MapConf (the game runs on it
+ * through iso-engine/map/factory/mapGenerator.ts). It keeps the formulas, order
+ * and float operations of the game's former generator (FactoryTileRawGenerator,
+ * FactoryTileGenerator, FactoryBiomes, ChunkGen, removed in Phase 9):
  *
  *   noise    FactoryTileRawGenerator: rLvl rLvl2 rPeak rErosion rFlore rBuildTile, fHydro fTemp fLvl fDensity
  *   relief   FactoryTileGenerator.genTilePeak, genLvl, genLvlScale (its bands as one curve of points per type)
@@ -8,7 +10,7 @@
  *   items    FactoryTileGenerator.genItems (conditions of FactoryBiomes)
  *   smooth   ChunkGen: each chunk with its border, 8-neighbour average in place
  *
- * With the default config the result is the game's tiles (tests/map_test.ts).
+ * With the default config the result is the game's old tiles (iso-engine/map/tests, golden_tiles.json).
  * Pure: runs in the web worker, the server and the tests.
  */
 import { SimplexNoise } from "../../core/simplexNoise.ts";

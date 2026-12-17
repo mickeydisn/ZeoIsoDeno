@@ -1,90 +1,107 @@
 /**
- * Golden test: the map generator of libs/engine, with its default config,
- * makes the same tiles as the game (iso-engine/map/factory). It lives in the
- * game because it reads the game's RawTile, Chunk and World: libs/ must not
- * import the game.
+ * Golden test: the game's tiles, made through the adapter (factory/mapGenerator.ts)
+ * from libs/engine/generator/map with its default config, equal the values the
+ * game's own generator made before Phase 9 (golden_tiles.json, dumped from the
+ * old FactoryTileRawGenerator / FactoryTileGenerator / ChunkGen).
+ *
+ * If you change the defaults on purpose, dump the fixture again.
  *
  *   deno test -A iso-engine/map/tests
  */
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { Chunk, CHUNK_SIZE } from "../object/chunk.ts";
 import { RawTile } from "../object/tileRaw.ts";
+import { Tile } from "../object/tile.ts";
+import { MapGenerator } from "../factory/mapGenerator.ts";
 import { World } from "../../word.ts";
 import { defaultMapConf } from "@engine/generator/map/conf.ts";
-import { compileMap, generateRegion } from "@engine/generator/map/generate.ts";
-import { PEAK_TYPES } from "@engine/generator/map/types.ts";
 
-const conf = defaultMapConf();
-const cm = compileMap(conf);
+type Row = [
+  number, number, // x y
+  number, number, number, number, number, number, // rLvl rLvl2 rPeak rErosion rFlore rBuildTile
+  number, number, number, number, // peakValue genLvl genLvlWater genLvl2
+  number, number, number, number, // fLvl fTemp fHydro fDensity
+  string, string, string, // peakType biome id, name
+  number, number, number, number, // genColor
+  string | null, // item key
+];
+const golden: { seed: string; near: Row[]; wide: Row[]; chunks: Record<string, number[]> } = JSON.parse(
+  Deno.readTextFileSync(new URL("./golden_tiles.json", import.meta.url)),
+);
+
+const close = (a: number, b: number, at: string) => assertAlmostEquals(a, b, 1e-9 * Math.max(1, Math.abs(b)), at);
+
+function checkRow(r: Row) {
+  const [x, y, rLvl, rLvl2, rPeak, rErosion, rFlore, rBuildTile, peakValue, genLvl, genLvlWater, genLvl2, fLvl, fTemp, fHydro, fDensity, peakType, biomeId, biomeName, cr, cg, cb, ca, item] = r;
+  const t = new RawTile(x, y);
+  const at = `(${x}, ${y})`;
+  for (const [mine, theirs] of [
+    [t.rLvl, rLvl], [t.rLvl2, rLvl2], [t.rPeak, rPeak], [t.rErosion, rErosion], [t.rFlore, rFlore], [t.rBuildTile, rBuildTile],
+    [t.peakValue, peakValue], [t.genLvl, genLvl], [t.genLvlWater, genLvlWater], [t.genLvl2, genLvl2],
+  ]) close(mine, theirs, at);
+  assertEquals([t.fLvl, t.fTemp, t.fHydro, t.fDensity], [fLvl, fTemp, fHydro, fDensity], at);
+  assertEquals([t.peakType, t.rawBiome.id, t.rawBiome.name], [peakType, biomeId, biomeName], at);
+  assertEquals([...t.genColor], [cr, cg, cb, ca], at);
+  assertEquals(t.genItems[0]?.key ?? null, item, at);
+  return fLvl;
+}
 
 Deno.test("defaults: the game's seed and chunk size", () => {
+  const conf = defaultMapConf();
+  assertEquals(conf.world.seed, golden.seed);
   assertEquals(conf.world.seed, World.getInstance().seed);
   assertEquals(conf.world.chunkSize, CHUNK_SIZE);
+  assertEquals(MapGenerator.getInstance().conf.world.chunkSize, CHUNK_SIZE);
 });
 
-Deno.test("golden: every raw and derived value equals the game's RawTile", () => {
-  const region = generateRegion(conf, { x: -40, y: 25, size: 48, step: 4 }, undefined, cm);
-  const ids = conf.biomes.biomes.map((b) => b.id);
+Deno.test("golden: every raw and derived value of a tile equals the game's", () => {
   let items = 0;
-  for (let r = 0; r < region.size; r++) {
-    for (let c = 0; c < region.size; c++) {
-      const k = r * region.size + c;
-      const x = region.x + c * region.step, y = region.y + r * region.step;
-      const t = new RawTile(x, y);
-      const f = region.fields;
-      const at = `(${x}, ${y})`;
-      for (const [mine, theirs] of [
-        [f.rLvl[k], t.rLvl],
-        [f.rLvl2[k], t.rLvl2],
-        [f.rPeak[k], t.rPeak],
-        [f.rErosion[k], t.rErosion],
-        [f.rFlore[k], t.rFlore],
-        [f.rBuildTile[k], t.rBuildTile],
-        [f.peakValue[k], t.peakValue],
-        [f.genLvl[k], t.genLvl],
-        [f.genLvlWater[k], t.genLvlWater],
-        [f.genLvl2[k], t.genLvl2],
-      ]) assertAlmostEquals(mine, theirs, 1e-4 * Math.max(1, Math.abs(theirs)), at);
-      assertEquals([f.fLvl[k], f.fTemp[k], f.fHydro[k], f.fDensity[k]], [t.fLvl, t.fTemp, t.fHydro, t.fDensity], at);
-      assertEquals(PEAK_TYPES[region.peakType[k]], t.peakType, at);
-      assertEquals(ids[region.biome[k]], t.rawBiome.id, at);
-      assertEquals([...region.rgb.slice(k * 3, k * 3 + 3)], [...t.genColor.slice(0, 3)], at);
-      const key = region.item[k] < 0 ? null : conf.items.items[region.item[k]].key;
-      assertEquals(key, t.genItems[0]?.key ?? null, at);
-      if (key) items++;
-    }
+  for (const r of golden.near) {
+    checkRow(r);
+    if (r[23]) items++;
   }
-  assert(items > 0, "no item in the sample: pick another place");
+  assert(items > 0, "no item in the sample");
 });
 
 Deno.test("golden: scaled level at every level byte (pins at 64 and 196 included)", () => {
-  // A wide overview: every byte 0..255 of every relief type is met.
-  const region = generateRegion(conf, { x: -3000, y: -3000, size: 160, step: 37 }, undefined, cm);
   const seen = new Set<number>();
-  for (let k = 0; k < region.size * region.size; k++) {
-    const x = region.x + (k % region.size) * region.step, y = region.y + Math.floor(k / region.size) * region.step;
-    const t = new RawTile(x, y);
-    seen.add(t.fLvl);
-    assertAlmostEquals(region.fields.genLvl2[k], t.genLvl2, 1e-4 * Math.max(1, Math.abs(t.genLvl2)), `(${x}, ${y}) byte ${t.fLvl}`);
-  }
-  assert(seen.has(64) && seen.has(196), "the pinned bytes are not in the sample: widen it");
+  for (const r of golden.wide) seen.add(checkRow(r));
+  assert(seen.has(64) && seen.has(196), "the pinned bytes are not in the fixture");
 });
 
-Deno.test("golden: smoothed levels equal the game's chunks (seams included)", () => {
-  // Two chunks wide, across negative coordinates, not aligned on a chunk.
-  const region = generateRegion(conf, { x: -20, y: 10, size: 40, step: 1 }, undefined, cm);
-  const chunks = new Map<string, Chunk>();
-  const chunk = (cx: number, cy: number) => {
-    const key = `${cx},${cy}`;
-    if (!chunks.has(key)) chunks.set(key, new Chunk(cx, cy));
-    return chunks.get(key)!;
-  };
-  for (let r = 0; r < region.size; r++) {
-    for (let c = 0; c < region.size; c++) {
-      const x = region.x + c, y = region.y + r;
-      const cx = Math.floor(x / CHUNK_SIZE), cy = Math.floor(y / CHUNK_SIZE);
-      const tile = chunk(cx, cy).get(x - cx * CHUNK_SIZE, y - cy * CHUNK_SIZE);
-      assertAlmostEquals(region.fields.lvl[r * region.size + c], tile.lvl, 1e-3, `(${x}, ${y})`);
+Deno.test("golden: smoothed levels equal the game's chunks (negative chunks included)", () => {
+  for (const [key, lvls] of Object.entries(golden.chunks)) {
+    const [cx, cy] = key.split(",").map(Number);
+    const chunk = new Chunk(cx, cy);
+    for (let i = 0; i < CHUNK_SIZE; i++) {
+      for (let j = 0; j < CHUNK_SIZE; j++) close(chunk.get(i, j).lvl, lvls[i * CHUNK_SIZE + j], `chunk ${key} (${i}, ${j})`);
     }
+  }
+});
+
+Deno.test("a chunk tile is the same tile as one made alone, but for the smoothed level", () => {
+  const chunk = new Chunk(-1, 1);
+  const t = chunk.get(5, 7);
+  const alone = new Tile(t.x, t.y, -1, 1);
+  assertEquals([t.x, t.y], [-32 + 5, 32 + 7]);
+  assertEquals(t.genLvl2, alone.genLvl2);
+  assertEquals([...t.genColor], [...alone.genColor]);
+  assertEquals(t.rawBiome, alone.rawBiome);
+  assertEquals(alone.lvl, alone.genLvl2);
+});
+
+Deno.test("another map config reaches the tiles", () => {
+  const gen = MapGenerator.getInstance();
+  const before = new RawTile(100, 100);
+  const conf = defaultMapConf();
+  conf.world.waterLvl = 255; // everything below is sea
+  conf.world.seed = "other";
+  try {
+    gen.setConf(conf);
+    const after = new RawTile(100, 100);
+    assert(after.rLvl !== before.rLvl, "the seed did not change the noise");
+    assertEquals(after.rawBiome.id, conf.biomes.biomes[conf.biomes.biomes.findIndex((b) => b.id === conf.biomes.special.ocean)].id);
+  } finally {
+    gen.setConf(defaultMapConf());
   }
 });

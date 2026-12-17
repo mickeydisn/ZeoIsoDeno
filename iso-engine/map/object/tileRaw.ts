@@ -1,8 +1,6 @@
-import { Biome } from "./biomes.ts";
-import { FactoryTileGenerator, RecordRawItem } from "../factory/factoryTileGenerator.ts";
-import { FactoryTileRawGenerator } from "../factory/factoryTileRawGenerator.ts";
+import { type GenCell, MapGenerator, type RecordRawItem } from "../factory/mapGenerator.ts";
 
-
+/** What the map generator says about a tile (libs/engine/generator/map): read-only values. */
 export class RawTile {
   x: number;
   y: number;
@@ -19,9 +17,9 @@ export class RawTile {
   fLvl: number;
   fDensity: number;
 
-  peakValue: number = 0;
-  peakType: string = "";
-  rawBiome: Biome;
+  peakValue: number;
+  peakType: string;
+  rawBiome: { id: string; name: string };
 
   genLvl: number;
   genLvl2: number;
@@ -29,31 +27,27 @@ export class RawTile {
   genColor: Uint8Array;
   genItems: Array<RecordRawItem>;
 
-  constructor(x: number, y: number) {
+  /** `cell` from a chunk; without it, the tile is generated alone (not smoothed). */
+  constructor(x: number, y: number, cell: GenCell = MapGenerator.getInstance().cellAt(x, y)) {
     this.x = x;
     this.y = y;
-
-    const ftrg = FactoryTileRawGenerator.getInstance();
-    this.rLvl = ftrg.getRawLvl(x, y);
-    this.rLvl2 = ftrg.getRawLvl2(x, y);
-    this.rPeak = ftrg.getRawPeak(x, y);
-    this.rErosion = ftrg.getRawErosion(x, y);
-    this.rFlore = ftrg.getRawFlore(x, y);
-    this.rBuildTile = ftrg.getRawBuildTile(x, y);
-
-    this.fHydro = ftrg.getFuncHydro(x, y);
-    this.fTemp = ftrg.getFuncTemperature(x, y);
-    this.fLvl = ftrg.getFuncLvl(x, y);
-    this.fDensity = ftrg.getFuncDensity(x, y);
-
-    //
-    const ftg = FactoryTileGenerator.getInstance();
-
-    [this.peakType, this.peakValue] = ftg.genTilePeak(this);
-    this.rawBiome = ftg.genRawBiome(this);
-    [this.genLvl, this.genLvlWater] = ftg.genLvl(this);
-    this.genLvl2 = ftg.genLvlScale(this);
-    this.genColor = ftg.genColor(this);
-    this.genItems = ftg.genItems(this);
+    this.rLvl = cell.rLvl;
+    this.rLvl2 = cell.rLvl2;
+    this.rPeak = cell.rPeak;
+    this.rErosion = cell.rErosion;
+    this.rFlore = cell.rFlore;
+    this.rBuildTile = cell.rBuildTile;
+    this.fHydro = cell.fHydro;
+    this.fTemp = cell.fTemp;
+    this.fLvl = cell.fLvl;
+    this.fDensity = cell.fDensity;
+    this.peakValue = cell.peakValue;
+    this.peakType = cell.peakType;
+    this.rawBiome = cell.biome;
+    this.genLvl = cell.genLvl;
+    this.genLvl2 = cell.genLvl2;
+    this.genLvlWater = cell.genLvlWater;
+    this.genColor = cell.genColor;
+    this.genItems = cell.genItems;
   }
 }

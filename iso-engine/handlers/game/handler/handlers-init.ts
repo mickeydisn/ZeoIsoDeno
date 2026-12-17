@@ -13,6 +13,7 @@ import {
   TGameHandlerAction,
   TGameHandlerContext,
 } from "../contexts.ts";
+import { loadMapConf } from "@iso-game/map/factory/mapGenerator.ts";
 import { IsoConfig } from "@iso-game/mapIso/render/type.ts";
 
 // -------------------------------------
@@ -27,9 +28,13 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   console.log("== Load Asset");
   _ctx.gameloop.assetLoader = await AssetLoaderOpti.create();
 
-  const { world, map, persistence, sync, state } = _ctx.services;
+  const { world, map, mapGen, persistence, sync, state } = _ctx.services;
   console.log("== Load Word", _ctx);
   world.init();
+
+  // The map config (iso-config/generator-map/default) before any chunk is made.
+  console.log("== Load Map Config");
+  mapGen.setConf(await loadMapConf(self.location.origin));
 
   console.log("== Init Persistence");
   await persistence.init();

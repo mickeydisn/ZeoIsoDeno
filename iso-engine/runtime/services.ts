@@ -10,6 +10,7 @@ import { World } from "@iso-game/word.ts";
 import { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
 import { TilesActions } from "@iso-game/map/action/tilesActions.ts";
 import { WcBuildActions } from "@iso-game/map/generator/wcBuilding2/wcBuildAction.ts";
+import { MapGenerator } from "@iso-game/map/factory/mapGenerator.ts";
 import { MapSyncManager } from "@iso-game/map/persistence/db/mapSyncManager.ts";
 import { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
 import {
@@ -21,6 +22,8 @@ import { GameState } from "@iso-game/runtime/state/gameState.ts";
 export type GameServices = {
   /** Tiles and chunks (generates missing chunks). */
   map: FactoryMap;
+  /** The terrain generator (libs/engine/generator/map) and its map config. */
+  mapGen: MapGenerator;
   /** Runs tile actions (`cmd.*`) and marks changed chunks for saving. */
   actions: TilesActions;
   /** Building generator actions (`createBuilding`…). */
@@ -41,6 +44,7 @@ export type GameServices = {
 export function createServices(): GameServices {
   return {
     map: FactoryMap.getInstance(),
+    mapGen: MapGenerator.getInstance(),
     actions: TilesActions.getInstance(),
     buildActions: WcBuildActions.getInstance(),
     sync: MapSyncManager.getInstance(),

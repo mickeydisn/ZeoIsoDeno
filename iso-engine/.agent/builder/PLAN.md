@@ -732,18 +732,64 @@ model (`map/`, `entity/`) is left to Phases 9–10.
 `apps/generator-map` reaches the game (§7.3).
 **Overlaps:** Phase 3 (import paths only).
 
-- [ ] Run the golden test `libs/engine/generator/map/tests/map_test.ts`: it
+- [x] Run the golden test `libs/engine/generator/map/tests/map_test.ts`: it
       must pass before you start.
-- [ ] Write the adapter in `map/factory/`: generated cell → `RawTile`.
-- [ ] `ChunkGen` / `FactoryTile*` call `libs/engine/generator/map` through
+      It passed (the checks block: 46 passed). The golden test that compares
+      with the game's old code lives in `iso-engine/map/tests/` since Phase 3.
+- [x] Before deleting anything: dump what the old generator makes.
+      **Different:** a new step. The golden test compared the new generator
+      with the old `RawTile` / `Chunk`; once the old code is gone it needs
+      something to compare with. `iso-engine/map/tests/golden_tiles.json`
+      holds 576 tiles, 616 tiles over every level byte (pins 64 and 196
+      included) and 4 smoothed chunks (negative ones included), dumped from the
+      old code. The test reads it (`generatorParity_test.ts`).
+- [x] Write the adapter in `map/factory/`: generated cell → `RawTile`.
+      `map/factory/mapGenerator.ts`: `MapGenerator.cellAt(x, y)` (one tile,
+      not smoothed) and `.chunk(cx, cy)` (32 × 32 tiles, smoothed), both
+      giving `GenCell`s. `RawTile` is now a plain holder of a `GenCell`.
+      **Different:** it calls `noiseGrid` / `tilesGrid` / `smoothByChunk`, not
+      `generateRegion`: that one stores Float32, the game used Float64, and
+      I wanted the same numbers.
+- [x] `ChunkGen` / `FactoryTile*` call `libs/engine/generator/map` through
       the adapter; read the `MapConf` from `iso-config` like the tools do.
-- [ ] Golden test still passes; compare a few chunks by eye in the game.
-- [ ] Check that saved deltas still apply (same `gen*` values = no visual
+      `ChunkGen` asks for a whole chunk (no more 36 × 36 tiles made then cut
+      to 32 × 32). `loadMapConf()` reads `GET /generator-map/api/state` and
+      takes `default` (the page and the worker have no disk); it falls back
+      to the built-in defaults, with a warning, if the server does not
+      answer or the files are bad. `initWorker` calls it before the first
+      chunk. A new service, `ctx.services.mapGen`, holds the generator.
+- [x] Golden test still passes; compare a few chunks by eye in the game.
+      The golden test passes at 1e-9. Not done: the eye check needs a browser.
+- [x] Check that saved deltas still apply (same `gen*` values = no visual
       change on an existing save).
-- [ ] Delete the old generator code in `map/factory/` that nothing calls.
+      The values are the same (golden test), and a delta stores absolute
+      values, so it applies as before. A tile that is not edited has no delta.
+- [x] Delete the old generator code in `map/factory/` that nothing calls.
+      Deleted: `factoryTileRawGenerator.ts`, `factoryTileGenerator.ts`,
+      `factoryGenerator.ts`, `factoryBiomes.ts`, `object/biomes.ts`.
+      `wcBuildTileDrawer` kept a `FactoryGenerator` field it never read;
+      removed. `RecordRawItem` moved to `mapGenerator.ts`; `CHUNK_SIZE` to
+      `object/const.ts` (re-exported by `chunk.ts`) to avoid an import loop.
 - [ ] Change a value in `apps/generator-map`, reload the game, see it.
+      Not done: needs a browser. Checked instead: `loadMapConf` reads the
+      running server and gives the defaults back (same JSON); a test sets a
+      new seed and the tiles change (`another map config reaches the tiles`).
 
 **Done when:** `map/factory/` is only the adapter and the golden test passes.
+`map/factory/` also holds `factoryMap.ts` (the chunk index); the adapter is the
+only terrain code in it.
+
+**Different:** `World.seed` ("mickey") is no longer read by the terrain: the
+seed is `conf.world.seed`, which is the same value in `default/`. Phase 10
+removes `World.seed` with the `World` singleton. `chunkSize` is fixed to
+`CHUNK_SIZE` (32): the game's chunks and saves use it; another value in a map
+config is ignored with a warning.
+
+**Status (Phase 9):** type check of the 3 entry points: 0 errors; the full
+check: the same 14 errors as before; checks block: 48 passed; all tests: 207
+passed, 1 failed (the known `perso-move`); lint: only old `any` findings.
+Bundles: page 246.4 KB (+2 KB), worker 378.9 KB (+23 KB: `conf.ts` and
+`generate.ts` now ship in the worker). Not run: the browser smoke test.
 
 ---
 

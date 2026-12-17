@@ -1,4 +1,3 @@
-import { FactoryGenerator } from "../../factory/factoryGenerator.ts";
 import { FactoryMap } from "../../factory/factoryMap.ts";
 import { TilesActions } from "../action_deprecated/tileActions.ts";
 import { World } from "../../../word.ts";
@@ -11,7 +10,6 @@ import {
 export class WcBuildTileDrawer {
   protected world: World;
   protected fm: FactoryMap;
-  protected fg: FactoryGenerator;
   protected ta: TilesActions;
   public x: number;
   public y: number;
@@ -20,7 +18,6 @@ export class WcBuildTileDrawer {
   constructor(world: World, x: number, y: number) {
     this.world = world;
     this.fm = FactoryMap.getInstance();
-    this.fg = FactoryGenerator.getInstance();
     this.ta = TilesActions.getInstance();
 
     this.x = x;

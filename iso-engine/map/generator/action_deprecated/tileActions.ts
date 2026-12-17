@@ -1,6 +1,6 @@
 import { World } from "../../../word.ts";
 import { FactoryMap } from "../../factory/factoryMap.ts";
-import { RecordRawItem } from "../../factory/factoryTileGenerator.ts";
+import { RecordRawItem } from "../../factory/mapGenerator.ts";
 import { Tile } from "../../object/tile.ts";
 import { TilesMatrix } from "../../object/tilesMatrix.ts";
 

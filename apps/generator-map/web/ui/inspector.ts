@@ -172,11 +172,11 @@ const TAB_LABEL: Record<InspectorTab, string> = {
 };
 
 const TAB_HINT: Record<MapFileKey, string> = {
-  world: "Seed, global scale, water and mountain levels, chunks and smoothing (World, FactoryTileRawGenerator, ChunkGen).",
-  noise: "The fractal noise layers of each tile: octaves, a big slow noise, a fold (FactoryTileRawGenerator).",
-  relief: "The level scale of each relief type (level byte → level), ridge and gain, peaks (FactoryTileGenerator.genLvlScale, genTilePeak, genLvl).",
+  world: "Seed, global scale, water and mountain levels, chunks and smoothing (the game's seed, noise scale and chunk smoothing).",
+  noise: "The fractal noise layers of each tile: octaves, a big slow noise, a fold (the game's noise).",
+  relief: "The level scale of each relief type (level byte → level), ridge and gain, peaks (the game's peaks, level curve and level scale).",
   biomes: "Climate matrix, special biomes, biome colours and relief types (data/biomes.ts, genRawBiome, genColor).",
-  items: "Flora items: in which biomes, at which level byte, for which flora values (data/items.ts, FactoryBiomes).",
+  items: "Flora items: in which biomes, at which level byte, for which flora values (data/items.ts).",
 };
 
 function worldTab(v: InspectorView): string {
@@ -473,7 +473,7 @@ function itemsTab(v: InspectorView): string {
   }).join("");
 
   const head = `<div class="inspector-body items-tools">
-      <p class="hint">A tile gets the first item of its biome whose rule matches, the items added last first (like the game's FactoryBiomes). Each item is one asset in its 4 directions.</p>
+      <p class="hint">A tile gets the first item of its biome whose rule matches, the items added last first (like the game). Each item is one asset in its 4 directions.</p>
       <div class="field-row">
         <label class="field">Biome <select id="itemFilter">${options}</select></label>
         <div class="btn-row"><button type="button" data-act="item-add" title="New item in this biome"${biome ? "" : " disabled"}>+ Item</button>

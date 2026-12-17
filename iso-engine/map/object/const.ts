@@ -11,3 +11,6 @@ export const AXE_DIRECTION2 = [
   [1, -1],
   [-1, -1],
 ];
+
+/** Tiles per chunk side. */
+export const CHUNK_SIZE = 32;

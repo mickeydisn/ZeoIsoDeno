@@ -5,7 +5,7 @@ import {
   WcBuildTileInfo,
 } from "../generator/wcBuilding2/wcBuildTile.ts";
 import { FactoryMap } from "../factory/factoryMap.ts";
-import { RecordRawItem } from "../factory/factoryTileGenerator.ts";
+import type { GenCell, RecordRawItem } from "../factory/mapGenerator.ts";
 import { RawTile } from "./tileRaw.ts";
 import { AXE_DIRECTION, AXE_DIRECTION2 } from "./const.ts";
 
@@ -56,11 +56,12 @@ export class Tile extends RawTile {
   cityNode?: any;
   wcBuild?: WcBuildTile;
 
-  constructor(x: number, y: number, cx: number, cy: number) {
-    super(x, y);
+  constructor(x: number, y: number, cx: number, cy: number, cell?: GenCell) {
+    super(x, y, cell);
     this.cx = cx;
     this.cy = cy;
-    this._currentLvl = this.genLvl2;
+    // A chunk tile starts on its smoothed level, a lone tile on genLvl2.
+    this._currentLvl = cell?.lvl ?? this.genLvl2;
     this._currentColor = this.genColor;
     // A copy: items is edited in place (push, splice), and genItems must stay
     // the generated reference that checkDirty()/toDeltaJson() compare with.

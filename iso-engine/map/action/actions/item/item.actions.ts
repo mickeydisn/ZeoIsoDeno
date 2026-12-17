@@ -1,4 +1,4 @@
-import { RecordRawItem } from "../../../factory/factoryTileGenerator.ts";
+import { RecordRawItem } from "../../../factory/mapGenerator.ts";
 import { BaseTileActionConfig, defineAction } from "../../utils/types.ts";
 import { withShape } from "../../utils/withShape.ts";
 
