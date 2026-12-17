@@ -2,11 +2,20 @@
 /**
  * Tile iso on a canvas: the guide over a cell (the game's tile in blue, the
  * row's form in red), the mask (erased from the cell, exported), and the
- * pixels of a cell for the auto fit. Geometry: lib/engine/asset/tileIso/.
+ * pixels of a cell for the auto fit. Geometry: @iso-engine/asset/tileIso/.
  */
-import { TILE_ISO, TILE_ISO_COLORS as COL, type TileIsoConf } from "../../engine/asset/tileIso/tileIsoConfig.ts";
-import { formDraw, maskArea, type Pt, tileDiamond } from "../../engine/iso/tileOutline.ts";
-import { type PixelStats, pixelStats } from "../../engine/asset/tileIso/fit.ts";
+import {
+  TILE_ISO,
+  TILE_ISO_COLORS as COL,
+  type TileIsoConf,
+} from "@iso-engineasset/tileIso/tileIsoConfig.ts";
+import {
+  formDraw,
+  maskArea,
+  type Pt,
+  tileDiamond,
+} from "@iso-engineiso/tileOutline.ts";
+import { type PixelStats, pixelStats } from "@iso-engineasset/tileIso/fit.ts";
 
 export interface TileIsoView {
   /** The game's tile (blue). */
@@ -19,12 +28,22 @@ type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
 function path(ctx: Ctx, pts: Pt[], x: number, y: number, close: boolean): void {
   ctx.beginPath();
-  pts.forEach((p, i) => (i ? ctx.lineTo(x + p.x, y + p.y) : ctx.moveTo(x + p.x, y + p.y)));
+  pts.forEach((
+    p,
+    i,
+  ) => (i ? ctx.lineTo(x + p.x, y + p.y) : ctx.moveTo(x + p.x, y + p.y)));
   if (close) ctx.closePath();
 }
 
 /** Draws the guide of cell (x, y) (its top-left): the tile, then the form of `conf` turned for `dir`. */
-export function drawTileIsoGuide(ctx: Ctx, x: number, y: number, conf: TileIsoConf, dir: string | undefined, view: TileIsoView): void {
+export function drawTileIsoGuide(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  conf: TileIsoConf,
+  dir: string | undefined,
+  view: TileIsoView,
+): void {
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, TILE_ISO.cellW, TILE_ISO.cellH);
@@ -75,7 +94,13 @@ export function drawTileIsoGuide(ctx: Ctx, x: number, y: number, conf: TileIsoCo
 }
 
 /** Traces the masked area of cell (x, y): fill it with "evenodd". */
-function traceMask(ctx: Ctx, x: number, y: number, conf: TileIsoConf, dir: string | undefined): boolean {
+function traceMask(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  conf: TileIsoConf,
+  dir: string | undefined,
+): boolean {
   const area = maskArea(conf, dir);
   if (!area) return false;
   if ("below" in area) {
@@ -83,20 +108,35 @@ function traceMask(ctx: Ctx, x: number, y: number, conf: TileIsoConf, dir: strin
   } else {
     ctx.beginPath();
     ctx.rect(x, y, TILE_ISO.cellW, TILE_ISO.cellH);
-    area.outside.forEach((p, i) => (i ? ctx.lineTo(x + p.x, y + p.y) : ctx.moveTo(x + p.x, y + p.y)));
+    area.outside.forEach((
+      p,
+      i,
+    ) => (i ? ctx.lineTo(x + p.x, y + p.y) : ctx.moveTo(x + p.x, y + p.y)));
     ctx.closePath();
   }
   return true;
 }
 
 /** Shades the masked part of a cell, and outlines its border (guide only). */
-function drawMaskShade(ctx: Ctx, x: number, y: number, conf: TileIsoConf, dir: string | undefined): void {
+function drawMaskShade(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  conf: TileIsoConf,
+  dir: string | undefined,
+): void {
   if (!traceMask(ctx, x, y, conf, dir)) return;
   ctx.fillStyle = COL.maskFill;
   ctx.fill("evenodd");
   // The border only: the form's outline, or the bottom edge (the rest is off the cell).
   const area = maskArea(conf, dir)!;
-  path(ctx, "below" in area ? area.below.slice(0, -2) : area.outside, x, y, !("below" in area));
+  path(
+    ctx,
+    "below" in area ? area.below.slice(0, -2) : area.outside,
+    x,
+    y,
+    !("below" in area),
+  );
   ctx.setLineDash([3, 3]);
   ctx.strokeStyle = COL.maskLine;
   ctx.lineWidth = 1;
@@ -105,7 +145,13 @@ function drawMaskShade(ctx: Ctx, x: number, y: number, conf: TileIsoConf, dir: s
 }
 
 /** Erases the masked part of cell (x, y) of `ctx` (what is exported). */
-export function applyTileIsoMask(ctx: Ctx, x: number, y: number, conf: TileIsoConf | undefined, dir: string | undefined): void {
+export function applyTileIsoMask(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  conf: TileIsoConf | undefined,
+  dir: string | undefined,
+): void {
   if (!conf || conf.mask === "off") return;
   ctx.save();
   ctx.beginPath();
@@ -120,8 +166,14 @@ export function applyTileIsoMask(ctx: Ctx, x: number, y: number, conf: TileIsoCo
 }
 
 /** Pixel stats of the cell at (x, y) of a canvas (null: no pixel). */
-export function cellPixelStats(canvas: HTMLCanvasElement | OffscreenCanvas, x = 0, y = 0): PixelStats | null {
-  const ctx = canvas.getContext("2d", { willReadFrequently: true }) as Ctx | null;
+export function cellPixelStats(
+  canvas: HTMLCanvasElement | OffscreenCanvas,
+  x = 0,
+  y = 0,
+): PixelStats | null {
+  const ctx = canvas.getContext("2d", { willReadFrequently: true }) as
+    | Ctx
+    | null;
   if (!ctx) return null;
   const img = ctx.getImageData(x, y, TILE_ISO.cellW, TILE_ISO.cellH);
   return pixelStats(img.data, img.width, img.height);

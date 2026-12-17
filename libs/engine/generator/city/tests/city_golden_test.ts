@@ -3,7 +3,7 @@
  * levels, colours and frise tiles. Safety net for moving the map (STORY_001).
  *
  * If you change the city on purpose, record the file again:
- *   RECORD=1 deno test -A libs/engine/generator/city/tests
+ *   RECORD=1 deno test -A @iso-engine/generator/city/tests
  */
 import { assertAlmostEquals, assertEquals } from "@std/assert";
 import { SimCity } from "../sim/city.ts";
@@ -30,9 +30,14 @@ function run(): Golden {
   const source = new TestSource({ ...TEST_TERRAIN, size: SIZE });
   const store = new MapStore(source);
   source.blockTiles(store);
-  const world = new MapCityWorld(store, new MapActions(store), previewBuildings(14, 0));
+  const world = new MapCityWorld(
+    store,
+    new MapActions(store),
+    previewBuildings(14, 0),
+  );
   const half = SIZE / 2;
-  const r = new SimCity(world, half, half, cityParamOf(defaultCityConf())).run();
+  const r = new SimCity(world, half, half, cityParamOf(defaultCityConf()))
+    .run();
   const lvl: number[] = [], color: number[] = [], frise: number[] = [];
   for (let y = 0; y < SIZE; y++) {
     for (let x = 0; x < SIZE; x++) {
@@ -59,5 +64,7 @@ Deno.test("city golden: levels, colours and frise of the default city on the tes
   assertEquals(now.color, g.color);
   assertEquals(now.frise, g.frise);
   assertEquals(now.lvl.length, g.lvl.length);
-  for (let i = 0; i < g.lvl.length; i++) assertAlmostEquals(now.lvl[i], g.lvl[i], 1e-4, `lvl[${i}]`);
+  for (let i = 0; i < g.lvl.length; i++) {
+    assertAlmostEquals(now.lvl[i], g.lvl[i], 1e-4, `lvl[${i}]`);
+  }
 });

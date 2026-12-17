@@ -3,10 +3,19 @@
  * bounds, and an optional highlighted cell. Built either from the final
  * result or from the trace, up to a replay step.
  */
-import type { Face, Point } from "../../../../libs/engine/generator/building/types.ts";
-import type { CellType, GeneratedCell, GenerationSuccess, TraceEvent } from "../../../../libs/engine/generator/building/generate/generator.ts";
-import { ALL_X, cellKey, parseCellKey } from "../../../../libs/engine/generator/building/generate/faces.ts";
-import { tileLayer } from "../../../../libs/engine/generator/building/config/model.ts";
+import type { Face, Point } from "@iso-engine/generator/building/types.ts";
+import type {
+  CellType,
+  GeneratedCell,
+  GenerationSuccess,
+  TraceEvent,
+} from "@iso-engine/generator/building/generate/generator.ts";
+import {
+  ALL_X,
+  cellKey,
+  parseCellKey,
+} from "@iso-engine/generator/building/generate/faces.ts";
+import { tileLayer } from "@iso-engine/generator/building/config/model.ts";
 
 export interface ViewCell {
   x: number;
@@ -57,7 +66,11 @@ export function boundsOf(
 }
 
 function viewOf(c: GeneratedCell): ViewCell {
-  const layer = c.blocked ? "0" : c.cleaned || !c.conf?.t ? "X" : tileLayer(c.conf.t);
+  const layer = c.blocked
+    ? "0"
+    : c.cleaned || !c.conf?.t
+    ? "X"
+    : tileLayer(c.conf.t);
   return {
     x: c.x,
     y: c.y,
@@ -81,7 +94,11 @@ export function finalView(result: GenerationSuccess, bounds: Bounds): GridView {
  * The layout after the first `step` trace events. Blocked cells are preset
  * before the start tile, so they are always shown.
  */
-export function replayView(result: GenerationSuccess, bounds: Bounds, step: number): GridView {
+export function replayView(
+  result: GenerationSuccess,
+  bounds: Bounds,
+  step: number,
+): GridView {
   const cells = new Map<string, ViewCell>();
   for (const [k, c] of result.cells) if (c.blocked) cells.set(k, viewOf(c));
 
@@ -105,21 +122,40 @@ export function replayView(result: GenerationSuccess, bounds: Bounds, step: numb
       for (const p of e.cells) {
         const k = cellKey(p.x, p.y);
         const prev = cells.get(k);
-        cells.set(k, { x: p.x, y: p.y, face: ALL_X, layer: "X", type: "Clean", isFrise: false, blocked: prev?.blocked ?? false });
+        cells.set(k, {
+          x: p.x,
+          y: p.y,
+          face: ALL_X,
+          layer: "X",
+          type: "Clean",
+          isFrise: false,
+          blocked: prev?.blocked ?? false,
+        });
       }
     }
-    if (i === step - 1 && e.kind !== "clean") highlight = { x: e.x, y: e.y, error: e.kind !== "place" };
+    if (i === step - 1 && e.kind !== "clean") {
+      highlight = { x: e.x, y: e.y, error: e.kind !== "place" };
+    }
   }
   return { cells, bounds, highlight };
 }
 
 /** One-line description of a trace event. */
-export function describeEvent(e: TraceEvent, phaseName: (i: number) => string): string {
-  if (e.kind === "clean") return `CLEAN: ${e.cells.length} cell(s) with a null edge set to X X X X`;
+export function describeEvent(
+  e: TraceEvent,
+  phaseName: (i: number) => string,
+): string {
+  if (e.kind === "clean") {
+    return `CLEAN: ${e.cells.length} cell(s) with a null edge set to X X X X`;
+  }
   const where = `(${e.x}, ${e.y})`;
   const head = `${phaseName(e.phase)}, step ${e.step + 1}: ${e.rule} ${where}`;
-  if (e.kind === "error") return `${head}: no compatible face (error, cell skipped)`;
-  if (e.kind === "unplace") return `${head}: REPAIR, ${e.cells.length} tile(s) removed around it, to refill`;
+  if (e.kind === "error") {
+    return `${head}: no compatible face (error, cell skipped)`;
+  }
+  if (e.kind === "unplace") {
+    return `${head}: REPAIR, ${e.cells.length} tile(s) removed around it, to refill`;
+  }
   const face = e.face.map((l) => l ?? "∅").join(" ");
   return `${head}: [${face}] layer ${e.layer}${e.isFrise ? " (frise)" : ""}`;
 }

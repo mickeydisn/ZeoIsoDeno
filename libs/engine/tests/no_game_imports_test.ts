@@ -4,7 +4,7 @@
  * (Only libs/engine until Phase 4 moved the server code out of the game.)
  * Comments may name game files; only import specifiers are checked.
  *
- *   deno test -A libs/engine/tests
+ *   deno test -A @iso-engine/tests
  */
 import { assertEquals } from "@std/assert";
 import { dirname, fromFileUrl, join, relative, resolve } from "jsr:@std/path@1";

@@ -1,6 +1,6 @@
-import { Shape } from "@engine/iso/shape.ts";
+import { Shape } from "@iso-engine/iso/shape.ts";
 import { DrawContext } from "../type.ts";
-import { Point } from "@engine/iso/point.ts";
+import { Point } from "@iso-engine/iso/point.ts";
 
 /**
  * Draws a shape's paths and optional centered text.

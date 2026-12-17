@@ -23,7 +23,7 @@ import { assetManagerRouter } from "./apps/asset-manager/serve.ts";
 import { homeRouter } from "./apps/home/serve.ts";
 import { assetConfigRouter } from "./libs/server/assetConfigFiles.ts";
 import { configStoreRouter } from "./libs/server/config/index.ts";
-import { SERVER_PORT } from "./libs/engine/config/paths.ts";
+import { SERVER_PORT } from "@iso-engine/config/paths.ts";
 import { mapRouter } from "./libs/server/world/mapRouter.ts";
 import { userRouter } from "./libs/server/world/userRouter.ts";
 

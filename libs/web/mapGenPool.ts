@@ -6,8 +6,17 @@
  * the centre of the screen), so blocks that left the view are never started.
  * Falls back to the main thread when workers are not available.
  */
-import { type CompiledMap, compileMap, generateRegion, newNoiseCache } from "../engine/generator/map/generate.ts";
-import type { MapConf, MapRegion, MapRegionRequest } from "../engine/generator/map/types.ts";
+import {
+  type CompiledMap,
+  compileMap,
+  generateRegion,
+  newNoiseCache,
+} from "@iso-enginegenerator/map/generate.ts";
+import type {
+  MapConf,
+  MapRegion,
+  MapRegionRequest,
+} from "@iso-enginegenerator/map/types.ts";
 
 export interface GenJob {
   key: string;
@@ -37,13 +46,25 @@ export class GenPool {
   private localBusy = false;
 
   constructor(private readonly hooks: GenPoolHooks) {
-    const n = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
+    const n = Math.max(
+      1,
+      Math.min(4, (navigator.hardwareConcurrency || 2) - 1),
+    );
     try {
       for (let i = 0; i < n; i++) {
-        const slot: Slot = { worker: new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }), job: null, confId: 0 };
+        const slot: Slot = {
+          worker: new Worker(new URL("./worker.ts", import.meta.url), {
+            type: "module",
+          }),
+          job: null,
+          confId: 0,
+        };
         slot.worker.onmessage = (ev) => this.finish(slot, ev.data);
         slot.worker.onerror = (ev) => {
-          console.warn("map worker failed, generating on the main thread", ev.message);
+          console.warn(
+            "map worker failed, generating on the main thread",
+            ev.message,
+          );
           ev.preventDefault();
           this.drop(slot);
         };
@@ -65,11 +86,19 @@ export class GenPool {
       slot.job = job;
       const sendConf = slot.confId !== job.confId;
       slot.confId = job.confId;
-      slot.worker.postMessage({ id: this.nextId++, confId: job.confId, conf: sendConf ? job.conf : undefined, req: job.req });
+      slot.worker.postMessage({
+        id: this.nextId++,
+        confId: job.confId,
+        conf: sendConf ? job.conf : undefined,
+        req: job.req,
+      });
     }
   }
 
-  private finish(slot: Slot, msg: { region?: MapRegion; error?: string }): void {
+  private finish(
+    slot: Slot,
+    msg: { region?: MapRegion; error?: string },
+  ): void {
     const job = slot.job;
     slot.job = null;
     if (job) this.hooks.done(job, msg.region ?? null, msg.error);
@@ -92,8 +121,13 @@ export class GenPool {
     this.localBusy = true;
     setTimeout(() => {
       try {
-        if (this.local?.id !== job.confId) this.local = { id: job.confId, cm: compileMap(job.conf) };
-        this.hooks.done(job, generateRegion(job.conf, job.req, this.cache, this.local.cm));
+        if (this.local?.id !== job.confId) {
+          this.local = { id: job.confId, cm: compileMap(job.conf) };
+        }
+        this.hooks.done(
+          job,
+          generateRegion(job.conf, job.req, this.cache, this.local.cm),
+        );
       } catch (e) {
         this.hooks.done(job, null, (e as Error).message);
       }

@@ -11,9 +11,9 @@
  */
 import { byId, h, writeIdle } from "../../../../libs/web/dom.ts";
 import { appHref } from "../../../../libs/web/appNav.ts";
-import { typedNum, type NumRange } from "../../../../libs/engine/core/num.ts";
-import { fixedName } from "../../../../libs/engine/asset/fixedSheet.ts";
-import { sheetFileName } from "../../../../libs/engine/asset/sheet/rename.ts";
+import { type NumRange, typedNum } from "@iso-engine/core/num.ts";
+import { fixedName } from "@iso-engine/asset/fixedSheet.ts";
+import { sheetFileName } from "@iso-engine/asset/sheet/rename.ts";
 import {
   cellKey,
   effectiveMods,
@@ -24,11 +24,20 @@ import {
   scopeMods,
   sheetGrid,
   sheetModsEmpty,
-} from "../../../../libs/engine/asset/sheet/model.ts";
+} from "@iso-engine/asset/sheet/model.ts";
 import type { Mirror, Mods, Scope } from "../types.ts";
 import type { AppContext } from "./context.ts";
 
-type NumKey = "offsetX" | "offsetY" | "scale" | "scaleX" | "scaleY" | "hue" | "sat" | "con" | "bri";
+type NumKey =
+  | "offsetX"
+  | "offsetY"
+  | "scale"
+  | "scaleX"
+  | "scaleY"
+  | "hue"
+  | "sat"
+  | "con"
+  | "bri";
 
 const TONES: [NumKey, string, NumRange][] = [
   ["hue", "Hue °", RANGE.hue],
@@ -51,14 +60,26 @@ export class InspectorView {
     [byId<HTMLInputElement>("modScaleX"), "scaleX", RANGE.scale],
     [byId<HTMLInputElement>("modScaleY"), "scaleY", RANGE.scale],
   ];
-  private readonly tones: { key: NumKey; row: HTMLElement; range: HTMLInputElement; input: HTMLInputElement }[] = [];
+  private readonly tones: {
+    key: NumKey;
+    row: HTMLElement;
+    range: HTMLInputElement;
+    input: HTMLInputElement;
+  }[] = [];
   private readonly flip = byId<HTMLInputElement>("modFlip");
   private readonly mirror = byId<HTMLSelectElement>("modMirror");
 
   constructor(private readonly ctx: AppContext) {
-    this.mirror.replaceChildren(...MIRRORS.map(([v, label]) => h("option", { value: String(v) }, label)));
+    this.mirror.replaceChildren(
+      ...MIRRORS.map(([v, label]) => h("option", { value: String(v) }, label)),
+    );
     for (const [key, label, range] of TONES) {
-      const attrs = { min: String(range.min), max: String(range.max), step: "1", "aria-label": label };
+      const attrs = {
+        min: String(range.min),
+        max: String(range.max),
+        step: "1",
+        "aria-label": label,
+      };
       const rangeEl = h("input", { type: "range", attrs, value: "0" });
       const input = h("input", { type: "number", attrs, value: "0" });
       const row = h("label", { class: "tone" }, label, rangeEl, input);
@@ -66,13 +87,30 @@ export class InspectorView {
       this.tones.push({ key, row, range: rangeEl, input });
       rangeEl.addEventListener("input", () => this.setNum(key, rangeEl, range));
       input.addEventListener("input", () => this.setNum(key, input, range));
-      rangeEl.addEventListener("dblclick", () => ctx.editMods((m) => ({ ...m, [key]: 0 })));
+      rangeEl.addEventListener(
+        "dblclick",
+        () => ctx.editMods((m) => ({ ...m, [key]: 0 })),
+      );
     }
-    for (const [input, key, range] of this.num) input.addEventListener("input", () => this.setNum(key, input, range));
-    this.flip.addEventListener("change", () => ctx.editMods((m) => ({ ...m, flipH: this.flip.checked })));
-    this.mirror.addEventListener("change", () => ctx.editMods((m) => ({ ...m, mirror: Number(this.mirror.value) as Mirror })));
+    for (const [input, key, range] of this.num) {
+      input.addEventListener("input", () => this.setNum(key, input, range));
+    }
+    this.flip.addEventListener(
+      "change",
+      () => ctx.editMods((m) => ({ ...m, flipH: this.flip.checked })),
+    );
+    this.mirror.addEventListener(
+      "change",
+      () =>
+        ctx.editMods((m) => ({
+          ...m,
+          mirror: Number(this.mirror.value) as Mirror,
+        })),
+    );
     byId("modSec").addEventListener("click", (e) => {
-      const tab = (e.target as Element).closest<HTMLButtonElement>("[data-scope]");
+      const tab = (e.target as Element).closest<HTMLButtonElement>(
+        "[data-scope]",
+      );
       if (tab && !tab.disabled) ctx.setScope(tab.dataset.scope as Scope);
     });
     byId("btnResetScope").addEventListener("click", () => ctx.resetScope());
@@ -83,12 +121,21 @@ export class InspectorView {
       e.preventDefault();
       void ctx.renameSheet(name.value);
     });
-    byId("btnRestoreCell").addEventListener("click", () => ctx.state.cell && ctx.moveCell("restore", ctx.state.cell));
-    byId("btnEmptyCell").addEventListener("click", () => ctx.state.cell && ctx.moveCell("empty", ctx.state.cell));
+    byId("btnRestoreCell").addEventListener(
+      "click",
+      () => ctx.state.cell && ctx.moveCell("restore", ctx.state.cell),
+    );
+    byId("btnEmptyCell").addEventListener(
+      "click",
+      () => ctx.state.cell && ctx.moveCell("empty", ctx.state.cell),
+    );
   }
 
   private setNum(key: NumKey, input: HTMLInputElement, range: NumRange): void {
-    this.ctx.editMods((m) => ({ ...m, [key]: typedNum(input.value, range, m[key]) }));
+    this.ctx.editMods((m) => ({
+      ...m,
+      [key]: typedNum(input.value, range, m[key]),
+    }));
   }
 
   render(): void {
@@ -97,14 +144,22 @@ export class InspectorView {
     const { scope, cell } = state;
 
     // Scope tabs and label.
-    for (const tab of byId("modSec").querySelectorAll<HTMLButtonElement>("[data-scope]")) {
+    for (
+      const tab of byId("modSec").querySelectorAll<HTMLButtonElement>(
+        "[data-scope]",
+      )
+    ) {
       tab.title = SCOPE_TEXT[tab.dataset.scope as Scope];
       tab.disabled = !cur || (tab.dataset.scope !== "sheet" && !cell);
       tab.setAttribute("aria-selected", String(tab.dataset.scope === scope));
     }
-    byId("scopeLabel").textContent = !cur ? "" : scope === "sheet"
+    byId("scopeLabel").textContent = !cur
+      ? ""
+      : scope === "sheet"
       ? "sheet"
-      : scope === "row" ? `row ${cell!.row}` : `cell ${cell!.row}:${cell!.col}`;
+      : scope === "row"
+      ? `row ${cell!.row}`
+      : `cell ${cell!.row}:${cell!.col}`;
     byId("modBody").classList.toggle("is-off", !cur || state.original);
 
     // Values.
@@ -137,10 +192,13 @@ export class InspectorView {
     const n = (v: number) => (Math.round(v * 1000) / 1000).toString();
     const parts = [
       `${n(m.offsetX)}, ${n(m.offsetY)}`,
-      m.scaleX === 1 && m.scaleY === 1 ? `×${n(m.scale)}` : `×${n(m.scale)} (${n(m.scaleX)}, ${n(m.scaleY)})`,
+      m.scaleX === 1 && m.scaleY === 1
+        ? `×${n(m.scale)}`
+        : `×${n(m.scale)} (${n(m.scaleX)}, ${n(m.scaleY)})`,
       m.flipH && "flipped",
       m.mirror && MIRRORS[m.mirror][1].toLowerCase(),
-      (m.hue || m.sat || m.con || m.bri) && `hue ${m.hue} sat ${m.sat} con ${m.con} light ${m.bri}`,
+      (m.hue || m.sat || m.con || m.bri) &&
+      `hue ${m.hue} sat ${m.sat} con ${m.con} light ${m.bri}`,
     ].filter(Boolean).join(" · ");
     box.title = "What the cell is drawn with: sheet + row + cell";
     box.replaceChildren(h("dt", null, "Total"), h("dd", null, parts));
@@ -156,16 +214,22 @@ export class InspectorView {
     const layers = cur.mods?.layers[cellKey(cell.row, cell.col)];
     const text = byId("contentText");
     text.hidden = !layers;
-    text.textContent = !layers ? "" : layers.length ? `Shows ${layers.map((l) => l.from).join(" + ")}.` : "Empty.";
+    text.textContent = !layers
+      ? ""
+      : layers.length
+      ? `Shows ${layers.map((l) => l.from).join(" + ")}.`
+      : "Empty.";
     byId<HTMLButtonElement>("btnRestoreCell").disabled = !layers;
-    byId<HTMLButtonElement>("btnEmptyCell").disabled = !!layers && !layers.length;
+    byId<HTMLButtonElement>("btnEmptyCell").disabled = !!layers &&
+      !layers.length;
   }
 
   /** Rename is on when the name typed differs from the sheet's. */
   private renderRename(): void {
     const cur = this.ctx.current();
     const typed = byId<HTMLInputElement>("sheetName").value.trim();
-    byId<HTMLButtonElement>("btnRename").disabled = !cur || !typed || sheetFileName(typed) === cur.file.name;
+    byId<HTMLButtonElement>("btnRename").disabled = !cur || !typed ||
+      sheetFileName(typed) === cur.file.name;
   }
 
   private renderSheet(): void {
@@ -180,7 +244,9 @@ export class InspectorView {
     const name = byId<HTMLInputElement>("sheetName");
     name.disabled = !cur;
     // Not while the name is being typed: a redraw would undo it.
-    if (document.activeElement !== name || !cur) name.value = cur ? cur.file.name.replace(/\.png$/i, "") : "";
+    if (document.activeElement !== name || !cur) {
+      name.value = cur ? cur.file.name.replace(/\.png$/i, "") : "";
+    }
     this.renderRename();
     if (!cur) {
       byId("sheetSize").textContent = "";
@@ -193,10 +259,23 @@ export class InspectorView {
     const c = modCounts(cur.mods);
     const out = `${state.root}/${entry.dir}/${fixedName(file.name)}`;
     byId("sheetSize").textContent = `${file.width}×${file.height}`;
-    const row = (dt: string, dd: string) => [h("dt", null, dt), h("dd", null, dd)];
+    const row = (
+      dt: string,
+      dd: string,
+    ) => [h("dt", null, dt), h("dd", null, dd)];
     stats.replaceChildren(
       ...row("Grid", `${grid.cols} × ${grid.rows} cells`),
-      ...row("Modified", [c.sheet && "sheet", c.rows && `${c.rows} rows`, c.cells && `${c.cells} cells`, c.moved && `${c.moved} moved cells`, c.masks && `${c.masks} masked rows`, c.derived && `${c.derived} generated rows`].filter(Boolean).join(", ") || "nothing"),
+      ...row(
+        "Modified",
+        [
+          c.sheet && "sheet",
+          c.rows && `${c.rows} rows`,
+          c.cells && `${c.cells} cells`,
+          c.moved && `${c.moved} moved cells`,
+          c.masks && `${c.masks} masked rows`,
+          c.derived && `${c.derived} generated rows`,
+        ].filter(Boolean).join(", ") || "nothing",
+      ),
       ...row("Output", out),
     );
     const dirty = this.ctx.isSheetDirty(entry, file.name);
@@ -204,18 +283,41 @@ export class InspectorView {
     const savedEmpty = sheetModsEmpty(entry.saved[file.name]);
     let text = "", warn = false;
     if (file.onlyFixed) {
-      text = `${file.name} is missing: ${fixedName(file.name)} is shown as the source. Saving first copies it to ${file.name}, then writes the result as ${fixedName(file.name)}.`;
+      text = `${file.name} is missing: ${
+        fixedName(file.name)
+      } is shown as the source. Saving first copies it to ${file.name}, then writes the result as ${
+        fixedName(file.name)
+      }.`;
       warn = true;
-    } else if (empty && file.fixed && !savedEmpty) text = `Saving removes ${fixedName(file.name)}: the Row Composer reads the original again.`;
-    else if (empty && file.fixed) text = `${fixedName(file.name)} exists but has no modifier here (made by another tool). The Row Composer reads it.`;
-    else if (!empty && file.fixed && savedEmpty) {
-      text = `Saving replaces the existing ${fixedName(file.name)} (made by another tool).`;
+    } else if (empty && file.fixed && !savedEmpty) {
+      text = `Saving removes ${
+        fixedName(file.name)
+      }: the Row Composer reads the original again.`;
+    } else if (empty && file.fixed) {
+      text = `${
+        fixedName(file.name)
+      } exists but has no modifier here (made by another tool). The Row Composer reads it.`;
+    } else if (!empty && file.fixed && savedEmpty) {
+      text = `Saving replaces the existing ${
+        fixedName(file.name)
+      } (made by another tool).`;
       warn = true;
-    } else if (!empty && dirty) text = `Saving writes ${fixedName(file.name)}: the Row Composer reads it in place of ${file.name}.`;
-    else if (!empty) text = `The Row Composer reads ${fixedName(file.name)} in place of ${file.name}.`;
+    } else if (!empty && dirty) {
+      text = `Saving writes ${
+        fixedName(file.name)
+      }: the Row Composer reads it in place of ${file.name}.`;
+    } else if (!empty) {
+      text = `The Row Composer reads ${
+        fixedName(file.name)
+      } in place of ${file.name}.`;
+    }
     // Only what needs attention: the usual "saving writes _fixed.png" goes without saying.
     note.textContent = warn ? text : "";
     note.classList.toggle("warn", warn);
-    link.href = appHref(`/asset-composer/#${encodeURIComponent(entry.dir)}/${encodeURIComponent(file.name.replace(/\.png$/i, ""))}`);
+    link.href = appHref(
+      `/asset-composer/#${encodeURIComponent(entry.dir)}/${
+        encodeURIComponent(file.name.replace(/\.png$/i, ""))
+      }`,
+    );
   }
 }

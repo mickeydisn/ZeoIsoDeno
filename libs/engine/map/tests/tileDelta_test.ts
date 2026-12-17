@@ -1,8 +1,8 @@
 import { assert, assertEquals } from "@std/assert";
-import { Chunk } from "@engine/map/chunk.ts";
-import { MapStore } from "@engine/map/store.ts";
-import { GeneratorSource } from "@engine/map/source.ts";
-import { applyTileDelta, diffTile } from "@engine/map/tileDelta.ts";
+import { Chunk } from "@iso-engine/map/chunk.ts";
+import { MapStore } from "@iso-engine/map/store.ts";
+import { GeneratorSource } from "@iso-engine/map/source.ts";
+import { applyTileDelta, diffTile } from "@iso-engine/map/tileDelta.ts";
 
 const gen = new GeneratorSource();
 const fm = new MapStore(gen);

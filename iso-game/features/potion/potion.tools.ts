@@ -1,6 +1,6 @@
-import { defineTool, type AnyTool } from "@iso-game/tools/type.ts";
+import { type AnyTool, defineTool } from "@iso-game/tools/type.ts";
 import { storePotion } from "@iso-game/features/potion/potion.store.ts";
-import { log } from "@engine/core/log.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 /**
  * Use Potion Tool

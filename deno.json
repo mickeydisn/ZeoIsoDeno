@@ -12,7 +12,8 @@
     "preact-dom": "https://cdn.skypack.dev/preact-dom",
     "@iso-game/": "./iso-game/",
     "@iso-web/": "./apps/game-iso/web/",
-    "@engine/": "./libs/engine/"
+    "@iso-engine/": "./libs/engine/"
+
   },
   "compilerOptions": {
     "lib": ["deno.ns", "DOM", "ESNext"]

@@ -6,9 +6,9 @@
 // `createMapModel()` builds the map, the world and the actions with `new`.
 // Only the save queue, the persistence and the browser database are still
 // singletons (they live in `map/persistence/`).
-import type { MapStore } from "@engine/map/store.ts";
-import type { GeneratorSource } from "@engine/map/source.ts";
-import type { MapActions } from "@engine/map/actions/mapActions.ts";
+import type { MapStore } from "@iso-engine/map/store.ts";
+import type { GeneratorSource } from "@iso-engine/map/source.ts";
+import type { MapActions } from "@iso-engine/map/actions/mapActions.ts";
 import { createMapModel } from "@iso-game/runtime/mapModel.ts";
 import { MapSyncManager } from "@iso-game/map/persistence/db/mapSyncManager.ts";
 import { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
@@ -24,7 +24,7 @@ import { BuildingActions } from "@iso-game/generators/building/buildingActions.t
 export type GameServices = {
   /** Tiles and chunks (generates missing chunks). */
   map: MapStore;
-  /** The terrain generator (libs/engine/generator/map) and its map config. */
+  /** The terrain generator (@iso-engine/generator/map) and its map config. */
   mapGen: GeneratorSource;
   /** Runs tile actions (`cmd.*`) and marks changed chunks for saving. */
   actions: MapActions;

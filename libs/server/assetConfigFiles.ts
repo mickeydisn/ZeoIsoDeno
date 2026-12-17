@@ -13,11 +13,16 @@ import {
   ASSET_CONF_NAME,
   ASSET_CONFIG_URL,
   ASSET_DIRECTORY_PATH,
-} from "../engine/config/paths.ts";
-import { isAssetFolderSrc, type TypeAssetGroupConfig } from "../engine/asset/sheetConfig.ts";
+} from "@iso-engineconfig/paths.ts";
+import {
+  isAssetFolderSrc,
+  type TypeAssetGroupConfig,
+} from "@iso-engineasset/sheetConfig.ts";
 
 /** The repository root (absolute, no trailing slash). */
-export const REPO_ROOT = decodeURIComponent(new URL("../../", import.meta.url).pathname)
+export const REPO_ROOT = decodeURIComponent(
+  new URL("../../", import.meta.url).pathname,
+)
   .replace(/\/$/, "");
 /** Absolute path of iso-config/asset-manager. */
 export const ASSET_CONF_ABS = `${REPO_ROOT}/${ASSET_CONF_DIR}`;
@@ -48,7 +53,9 @@ export async function readAssetConfFiles(): Promise<AssetConfFile[]> {
   const files: AssetConfFile[] = [];
   for (const name of await listAssetConfNames()) {
     try {
-      const config = JSON.parse(await Deno.readTextFile(`${ASSET_CONF_ABS}/${name}.json`));
+      const config = JSON.parse(
+        await Deno.readTextFile(`${ASSET_CONF_ABS}/${name}.json`),
+      );
       files.push({ name, config });
     } catch (e) {
       console.error(`${ASSET_CONF_DIR}/${name}.json:`, (e as Error).message);
@@ -67,12 +74,20 @@ export async function readAssetConfFiles(): Promise<AssetConfFile[]> {
  */
 export function validateAssetConf(name: string, config: unknown): string[] {
   const c = config as Partial<TypeAssetGroupConfig> | null;
-  if (!c || typeof c !== "object" || Array.isArray(c)) return ["not a JSON object"];
+  if (!c || typeof c !== "object" || Array.isArray(c)) {
+    return ["not a JSON object"];
+  }
   const errors: string[] = [];
-  if (c.group !== name) errors.push(`"group" must be "${name}" (the file name)`);
-  if (typeof c.mgroup !== "string" || !c.mgroup) errors.push(`"mgroup" is missing`);
+  if (c.group !== name) {
+    errors.push(`"group" must be "${name}" (the file name)`);
+  }
+  if (typeof c.mgroup !== "string" || !c.mgroup) {
+    errors.push(`"mgroup" is missing`);
+  }
   if (typeof c.src !== "string" || !c.src) errors.push(`"src" is missing`);
-  else if (c.src.split("/").includes("..")) errors.push(`"src" cannot contain ".."`);
+  else if (c.src.split("/").includes("..")) {
+    errors.push(`"src" cannot contain ".."`);
+  }
   if (!Array.isArray(c.images)) return [...errors, `"images" must be an array`];
   const labels = new Set<string>();
   const files = new Set<string>();
@@ -80,14 +95,19 @@ export function validateAssetConf(name: string, config: unknown): string[] {
   c.images.forEach((im, i) => {
     if (im?.file !== undefined || folder) {
       const file = im?.file;
-      if (!folder) errors.push(`images[${i}]: "file" needs a folder "src", not a .png`);
-      else if (typeof file !== "string" || !/^[^/\\]+\.png$/i.test(file)) errors.push(`images[${i}]: "file" must be a .png of the folder`);
-      else if (files.has(file)) errors.push(`images[${i}]: file "${file}" twice`);
-      else files.add(file);
+      if (!folder) {
+        errors.push(`images[${i}]: "file" needs a folder "src", not a .png`);
+      } else if (typeof file !== "string" || !/^[^/\\]+\.png$/i.test(file)) {
+        errors.push(`images[${i}]: "file" must be a .png of the folder`);
+      } else if (files.has(file)) {
+        errors.push(`images[${i}]: file "${file}" twice`);
+      } else files.add(file);
     }
-    if (typeof im?.label !== "string" || !im.label) errors.push(`images[${i}]: no label`);
-    else if (labels.has(im.label)) errors.push(`images[${i}]: label "${im.label}" twice`);
-    else labels.add(im.label);
+    if (typeof im?.label !== "string" || !im.label) {
+      errors.push(`images[${i}]: no label`);
+    } else if (labels.has(im.label)) {
+      errors.push(`images[${i}]: label "${im.label}" twice`);
+    } else labels.add(im.label);
     if (im?.row !== undefined && !(Number.isInteger(im.row) && im.row >= 0)) {
       errors.push(`images[${i}]: bad row`);
     }
@@ -102,12 +122,23 @@ export function validateAssetConf(name: string, config: unknown): string[] {
 export function formatAssetConf(config: TypeAssetGroupConfig): string {
   const { images, ...rest } = config;
   // Known keys first (in this order), then any other key as it comes.
-  const order = ["version", "group", "mgroup", "src", "imgType", "imgWidth", "imgHeight"];
+  const order = [
+    "version",
+    "group",
+    "mgroup",
+    "src",
+    "imgType",
+    "imgWidth",
+    "imgHeight",
+  ];
   const head: Record<string, unknown> = {};
-  for (const key of order) if (key in rest) head[key] = rest[key as keyof typeof rest];
+  for (const key of order) {
+    if (key in rest) head[key] = rest[key as keyof typeof rest];
+  }
   Object.assign(head, rest);
   const sorted = [...images].sort((a, b) =>
-    (a.file ?? "").localeCompare(b.file ?? "", undefined, { numeric: true }) || (a.row ?? 0) - (b.row ?? 0)
+    (a.file ?? "").localeCompare(b.file ?? "", undefined, { numeric: true }) ||
+    (a.row ?? 0) - (b.row ?? 0)
   );
   const text = JSON.stringify(head, null, 2).replace(/\n}$/, "");
   const lines = sorted.map((im) => "    " + JSON.stringify(im)).join(",\n");

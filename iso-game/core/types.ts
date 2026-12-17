@@ -7,7 +7,7 @@ export type {
   TileBuildingInfo,
   TileEntityInfo,
   TileInfo,
-} from "@engine/map/types.ts";
+} from "@iso-engine/map/types.ts";
 
 export interface PotionActionEntry {
   func: string;
@@ -23,7 +23,12 @@ export interface Potion {
   createdAt: number;
 }
 
-export type BuildingFace = [string | null, string | null, string | null, string | null];
+export type BuildingFace = [
+  string | null,
+  string | null,
+  string | null,
+  string | null,
+];
 
 export interface BuildingTileConf {
   face: BuildingFace;

@@ -1,4 +1,4 @@
-import type { Tile } from "@engine/map/tile.ts";
+import type { Tile } from "@iso-engine/map/tile.ts";
 import {
   ActionContext,
   BaseTileActionConfig,
@@ -7,11 +7,20 @@ import {
 import { withLine, withShape } from "../../utils/withShape.ts";
 
 /** The size × size tiles around (x, y): `[i][j]` is (x - floor(size / 2) + i, y - floor(size / 2) + j). */
-function squareAround(map: ActionContext["map"], size: number, x: number, y: number): Tile[][] {
+function squareAround(
+  map: ActionContext["map"],
+  size: number,
+  x: number,
+  y: number,
+): Tile[][] {
   const half = Math.floor(size / 2);
   return Array.from(
     { length: size },
-    (_, i) => Array.from({ length: size }, (_, j) => map.getTile(x - half + i, y - half + j)),
+    (_, i) =>
+      Array.from(
+        { length: size },
+        (_, j) => map.getTile(x - half + i, y - half + j),
+      ),
   );
 }
 

@@ -1,9 +1,15 @@
 /** Draws a GridView on a canvas, and maps clicks back to cells. */
-import type { BuildingConfig, Point } from "../../../../libs/engine/generator/building/types.ts";
+import type {
+  BuildingConfig,
+  Point,
+} from "@iso-engine/generator/building/types.ts";
 import type { GridView, ViewCell } from "./gridView.ts";
-import type { MapStore } from "../../../../libs/engine/map/store.ts";
-import { cellKey } from "../../../../libs/engine/generator/building/generate/faces.ts";
-import { edgeColor, layerColor } from "../../../../libs/engine/generator/building/config/colors.ts";
+import type { MapStore } from "@iso-engine/map/store.ts";
+import { cellKey } from "@iso-engine/generator/building/generate/faces.ts";
+import {
+  edgeColor,
+  layerColor,
+} from "@iso-engine/generator/building/config/colors.ts";
 
 export interface DrawOptions {
   cellSize: number;
@@ -41,7 +47,8 @@ export function drawGrid(
   canvas.width = W * s;
   canvas.height = H * s;
   const c = canvas.getContext("2d")!;
-  c.fillStyle = getComputedStyle(document.body).getPropertyValue("--surface") || "#1a1d16";
+  c.fillStyle = getComputedStyle(document.body).getPropertyValue("--surface") ||
+    "#1a1d16";
   c.fillRect(0, 0, W * s, H * s);
 
   const strip = Math.max(2, s * 0.14);
@@ -61,8 +68,9 @@ export function drawGrid(
         }
         continue;
       }
-      if (opts.tiles && cell.face && !cell.blocked) drawTile(c, opts.tiles, x, y, px, py, s);
-      else drawCell(c, cfg, cell, px, py, s, opts.showEdges ? strip : 0);
+      if (opts.tiles && cell.face && !cell.blocked) {
+        drawTile(c, opts.tiles, x, y, px, py, s);
+      } else drawCell(c, cfg, cell, px, py, s, opts.showEdges ? strip : 0);
     }
   }
 
@@ -115,15 +123,27 @@ function drawCell(
       if (!label) return;
       c.fillStyle = edgeColor(cfg, label);
       if (side === 0) c.fillRect(px + strip, py, s - 2 * strip, strip);
-      if (side === 1) c.fillRect(px + s - strip, py + strip, strip, s - 2 * strip);
-      if (side === 2) c.fillRect(px + strip, py + s - strip, s - 2 * strip, strip);
+      if (side === 1) {
+        c.fillRect(px + s - strip, py + strip, strip, s - 2 * strip);
+      }
+      if (side === 2) {
+        c.fillRect(px + strip, py + s - strip, s - 2 * strip, strip);
+      }
       if (side === 3) c.fillRect(px, py + strip, strip, s - 2 * strip);
     });
   }
 }
 
 /** One cell as the map sees it: the tile's colour, the key of its first asset. */
-function drawTile(c: CanvasRenderingContext2D, map: MapStore, x: number, y: number, px: number, py: number, s: number): void {
+function drawTile(
+  c: CanvasRenderingContext2D,
+  map: MapStore,
+  x: number,
+  y: number,
+  px: number,
+  py: number,
+  s: number,
+): void {
   const tile = map.getTile(x, y);
   const [r, g, b] = tile.color;
   c.fillStyle = `rgb(${r},${g},${b})`;
@@ -140,7 +160,12 @@ function drawTile(c: CanvasRenderingContext2D, map: MapStore, x: number, y: numb
   }
 }
 
-function drawCross(c: CanvasRenderingContext2D, px: number, py: number, s: number): void {
+function drawCross(
+  c: CanvasRenderingContext2D,
+  px: number,
+  py: number,
+  s: number,
+): void {
   c.strokeStyle = "#fff";
   c.beginPath();
   c.moveTo(px + 3, py + 3);

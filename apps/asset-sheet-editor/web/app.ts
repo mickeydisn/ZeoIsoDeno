@@ -14,12 +14,25 @@
  * SheetEditorApp owns the state and the views (ui/*), and implements the
  * AppContext they call back into.
  */
-import { byId, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../../libs/web/dom.ts";
-import { clampNum } from "../../../libs/engine/core/num.ts";
+import {
+  byId,
+  isTyping,
+  readLocal,
+  setStatusLine,
+  warnBeforeUnload,
+  writeLocal,
+} from "../../../libs/web/dom.ts";
+import { clampNum } from "@iso-engine/core/num.ts";
 import { fetchState, putConfig, renameSheet, SheetCache } from "./api.ts";
-import { configClient, describeReports } from "../../../libs/web/configClient.ts";
-import { configKey } from "../../../libs/engine/config/relations.ts";
-import { sheetFileName, sheetNameError } from "../../../libs/engine/asset/sheet/rename.ts";
+import {
+  configClient,
+  describeReports,
+} from "../../../libs/web/configClient.ts";
+import { configKey } from "@iso-engine/config/relations.ts";
+import {
+  sheetFileName,
+  sheetNameError,
+} from "@iso-engine/asset/sheet/rename.ts";
 import {
   CELL_H,
   copyCell,
@@ -41,14 +54,27 @@ import {
   sheetModsEmpty,
   sheetSignature,
   swapCells,
-} from "../../../libs/engine/asset/sheet/model.ts";
-import type { CellPos, DirConfig, Mirror, Mods, Scope, SheetFile } from "./types.ts";
-import type { AppContext, AppState, Current, DirEntry, SheetFilter } from "./ui/context.ts";
+} from "@iso-engine/asset/sheet/model.ts";
+import type {
+  CellPos,
+  DirConfig,
+  Mirror,
+  Mods,
+  Scope,
+  SheetFile,
+} from "./types.ts";
+import type {
+  AppContext,
+  AppState,
+  Current,
+  DirEntry,
+  SheetFilter,
+} from "./ui/context.ts";
 import { FileListView } from "./ui/fileList.ts";
 import { InspectorView } from "./ui/inspector.ts";
 import { StageView } from "./ui/stage.ts";
 import { TileIsoSection } from "./ui/tileIsoSection.ts";
-import type { PixelStats } from "../../../libs/engine/asset/tileIso/fit.ts";
+import type { PixelStats } from "@iso-engine/asset/tileIso/fit.ts";
 
 const STORE_KEY = "sheet-editor";
 const SCALE = { min: 0.1, max: 4 };
@@ -61,7 +87,9 @@ const clone = <T>(v: T): T => structuredClone(v);
  */
 function withoutDerived(files: SheetFile[], config: DirConfig): SheetFile[] {
   for (const f of files) {
-    const n = f.onlyFixed ? derivedRows(config.sheets[f.name], Infinity).length : 0;
+    const n = f.onlyFixed
+      ? derivedRows(config.sheets[f.name], Infinity).length
+      : 0;
     if (n && f.height - n * CELL_H >= CELL_H) f.height -= n * CELL_H;
   }
   return files;
@@ -95,7 +123,9 @@ export class SheetEditorApp implements AppContext {
     this.restoreUi();
     // Deep link: /asset-sheet-editor/#items-single/gemini-box.png, or with a row
     // (Row Composer): #items-single/gemini-box.png/3
-    const [dir, file, row] = location.hash.slice(1).split("/").map(decodeURIComponent);
+    const [dir, file, row] = location.hash.slice(1).split("/").map(
+      decodeURIComponent,
+    );
     if (dir && file) this.state.selected = { dir, file };
     if (dir && file && /^\d+$/.test(row ?? "")) this.linkedRow = Number(row);
     this.bindHeader();
@@ -115,23 +145,40 @@ export class SheetEditorApp implements AppContext {
       this.state.confDir = server.confDir;
       this.state.dirs = server.dirs.map((d) => {
         const config = parseConfig(d.config, d.dir);
-        return { dir: d.dir, files: withoutDerived(d.files, config), config, saved: clone(config.sheets) };
+        return {
+          dir: d.dir,
+          files: withoutDerived(d.files, config),
+          config,
+          saved: clone(config.sheets),
+        };
       });
       const sel = this.state.selected;
       if (sel && !this.findFile(sel.dir, sel.file)) this.state.selected = null;
       this.openLinkedRow();
-      const added = server.dirs.flatMap((d) => d.added.map((f) => `${d.dir}/${f}`));
-      const missing = server.dirs.flatMap((d) => d.missing.map((f) => `${d.dir}/${f}`));
+      const added = server.dirs.flatMap((d) =>
+        d.added.map((f) => `${d.dir}/${f}`)
+      );
+      const missing = server.dirs.flatMap((d) =>
+        d.missing.map((f) => `${d.dir}/${f}`)
+      );
       const errors = server.dirs.flatMap((d) => (d.error ? [d.error] : []));
       byId("brandHint").textContent =
         `Modifiers on the sheets of ${server.root}/, by sheet, row or cell. Saves ${server.confDir}/<dir>.json; the server renders <name>_fixed.png.`;
       this.render();
       void this.stage.show().then(() => this.stage.reveal());
       const sheets = this.state.dirs.reduce((n, d) => n + d.files.length, 0);
-      const list = (names: string[]) => names.slice(0, 4).join(", ") + (names.length > 4 ? ` and ${names.length - 4} more` : "");
+      const list = (names: string[]) =>
+        names.slice(0, 4).join(", ") +
+        (names.length > 4 ? ` and ${names.length - 4} more` : "");
       const parts = [`${this.state.dirs.length} folders, ${sheets} sheets.`];
-      if (added.length) parts.push(`New in ${server.root}: ${list(added)} (added to ${server.confDir}).`);
-      if (missing.length) parts.push(`PNG gone, kept in the config: ${list(missing)}.`);
+      if (added.length) {
+        parts.push(
+          `New in ${server.root}: ${list(added)} (added to ${server.confDir}).`,
+        );
+      }
+      if (missing.length) {
+        parts.push(`PNG gone, kept in the config: ${list(missing)}.`);
+      }
       if (errors.length) parts.push(`Not read: ${errors.join("; ")}.`);
       this.setStatus(parts.join(" "), errors.length ? "error" : undefined);
     } catch (error) {
@@ -149,7 +196,13 @@ export class SheetEditorApp implements AppContext {
       this.state.cell = { row, col: 0 };
       this.state.scope = "row";
     }
-    history.replaceState(null, "", `#${encodeURIComponent(cur.entry.dir)}/${encodeURIComponent(cur.file.name)}`);
+    history.replaceState(
+      null,
+      "",
+      `#${encodeURIComponent(cur.entry.dir)}/${
+        encodeURIComponent(cur.file.name)
+      }`,
+    );
   }
 
   // ---------- AppContext ----------
@@ -163,7 +216,9 @@ export class SheetEditorApp implements AppContext {
   current(): Current | null {
     const sel = this.state.selected;
     const found = sel && this.findFile(sel.dir, sel.file);
-    return found ? { ...found, mods: found.entry.config.sheets[found.file.name] } : null;
+    return found
+      ? { ...found, mods: found.entry.config.sheets[found.file.name] }
+      : null;
   }
 
   select(dir: string, file: string): void {
@@ -172,7 +227,11 @@ export class SheetEditorApp implements AppContext {
     this.state.selected = { dir, file };
     this.state.cell = null;
     if (this.state.scope !== "sheet") this.state.scope = "sheet";
-    history.replaceState(null, "", `#${encodeURIComponent(dir)}/${encodeURIComponent(file)}`);
+    history.replaceState(
+      null,
+      "",
+      `#${encodeURIComponent(dir)}/${encodeURIComponent(file)}`,
+    );
     this.saveUi();
     this.render();
     byId("stage").scrollTop = 0;
@@ -191,7 +250,9 @@ export class SheetEditorApp implements AppContext {
 
   setScope(scope: Scope): void {
     if (scope !== "sheet" && !this.state.cell) {
-      this.setStatus("Click a cell first: its row and the cell become the Row and Cell scopes.");
+      this.setStatus(
+        "Click a cell first: its row and the cell become the Row and Cell scopes.",
+      );
       return;
     }
     this.state.scope = scope;
@@ -211,14 +272,20 @@ export class SheetEditorApp implements AppContext {
     const mods = sheets[cur.file.name] ?? emptySheetMods();
     setScopeMods(mods, scope, row, col, after);
     sheets[cur.file.name] = mods;
-    this.afterEdit(scopeCells(scope, row, col, sheetGrid(cur.file.width, cur.file.height)));
+    this.afterEdit(
+      scopeCells(scope, row, col, sheetGrid(cur.file.width, cur.file.height)),
+    );
   }
 
   resetScope(): void {
     this.editMods(() => defaultMods());
   }
 
-  moveCell(op: "drop" | "merge" | "empty" | "restore", src: CellPos, dst?: CellPos): void {
+  moveCell(
+    op: "drop" | "merge" | "empty" | "restore",
+    src: CellPos,
+    dst?: CellPos,
+  ): void {
     const cur = this.current();
     if (!cur || this.state.original) return;
     const name = (p: CellPos) => `${p.row}:${p.col}`;
@@ -236,7 +303,8 @@ export class SheetEditorApp implements AppContext {
       mergeCell(mods, src, dst);
       message = `Cell ${name(src)} drawn over ${name(dst)}.`;
     } else if (dst) {
-      const srcBlank = this.stage.isBlank(src.row, src.col), dstBlank = this.stage.isBlank(dst.row, dst.col);
+      const srcBlank = this.stage.isBlank(src.row, src.col),
+        dstBlank = this.stage.isBlank(dst.row, dst.col);
       if (srcBlank && dstBlank) return;
       if (!srcBlank && dstBlank) {
         copyCell(mods, src, dst);
@@ -264,7 +332,10 @@ export class SheetEditorApp implements AppContext {
     if (!cur || sheetModsEmpty(cur.mods)) return;
     if (!confirm(`Remove every modifier of ${cur.file.name}?`)) return;
     // The tile iso of the rows (form, mask) is kept: the Tile iso section resets it.
-    cur.entry.config.sheets[cur.file.name] = { ...emptySheetMods(), tiles: cur.mods?.tiles ?? {} };
+    cur.entry.config.sheets[cur.file.name] = {
+      ...emptySheetMods(),
+      tiles: cur.mods?.tiles ?? {},
+    };
     this.afterEdit();
     this.setStatus(`${cur.file.name}: modifiers cleared. Save to apply.`);
   }
@@ -279,17 +350,28 @@ export class SheetEditorApp implements AppContext {
     if (invalid) return this.setStatus(invalid, "error");
     // The server renames the sheet in the saved config: unsaved changes of the folder go first.
     if (this.isDirDirty(entry)) {
-      if (!confirm(`${entry.dir} has changes not saved. Save them, then rename ${file.name} to ${to}?`)) return;
+      if (
+        !confirm(
+          `${entry.dir} has changes not saved. Save them, then rename ${file.name} to ${to}?`,
+        )
+      ) return;
       await this.save([entry]);
       if (this.isDirDirty(entry)) return;
     }
     try {
       const done = await renameSheet(entry.dir, file.name, to);
       await this.reloadDir(entry.dir, done.to);
-      const configs = done.configs.length ? ` Updated ${done.configs.join(", ")}.` : "";
-      this.setStatus(`Renamed ${file.name} to ${done.to} (${done.files.length} PNG).${configs}`);
+      const configs = done.configs.length
+        ? ` Updated ${done.configs.join(", ")}.`
+        : "";
+      this.setStatus(
+        `Renamed ${file.name} to ${done.to} (${done.files.length} PNG).${configs}`,
+      );
     } catch (error) {
-      this.setStatus(`Could not rename ${file.name}: ${(error as Error).message}`, "error");
+      this.setStatus(
+        `Could not rename ${file.name}: ${(error as Error).message}`,
+        "error",
+      );
     }
   }
 
@@ -300,7 +382,12 @@ export class SheetEditorApp implements AppContext {
     const i = this.state.dirs.findIndex((x) => x.dir === dir);
     if (!d || i < 0) return void this.load();
     const config = parseConfig(d.config, d.dir);
-    this.state.dirs[i] = { dir: d.dir, files: withoutDerived(d.files, config), config, saved: clone(config.sheets) };
+    this.state.dirs[i] = {
+      dir: d.dir,
+      files: withoutDerived(d.files, config),
+      config,
+      saved: clone(config.sheets),
+    };
     this.state.selected = null;
     (document.activeElement as HTMLElement | null)?.blur();
     this.select(dir, file);
@@ -322,11 +409,15 @@ export class SheetEditorApp implements AppContext {
   }
 
   isSheetDirty(entry: DirEntry, file: string): boolean {
-    return sheetSignature(entry.config.sheets[file]) !== sheetSignature(entry.saved[file]);
+    return sheetSignature(entry.config.sheets[file]) !==
+      sheetSignature(entry.saved[file]);
   }
 
   isDirDirty(entry: DirEntry): boolean {
-    const names = new Set([...Object.keys(entry.config.sheets), ...Object.keys(entry.saved)]);
+    const names = new Set([
+      ...Object.keys(entry.config.sheets),
+      ...Object.keys(entry.saved),
+    ]);
     return [...names].some((n) => this.isSheetDirty(entry, n));
   }
 
@@ -354,7 +445,8 @@ export class SheetEditorApp implements AppContext {
     saveAll.disabled = this.saving || !dirtyDirs;
     saveAll.textContent = dirtyDirs ? `Save all (${dirtyDirs})` : "Save all";
     byId<HTMLButtonElement>("btnForce").disabled = this.saving || !cur;
-    byId<HTMLButtonElement>("btnRevert").disabled = !cur || !this.isSheetDirty(cur.entry, cur.file.name);
+    byId<HTMLButtonElement>("btnRevert").disabled = !cur ||
+      !this.isSheetDirty(cur.entry, cur.file.name);
   }
 
   // ---------- saving ----------
@@ -366,21 +458,35 @@ export class SheetEditorApp implements AppContext {
    * asks it to render every _fixed file of the folder again.
    */
   private async saveDir(entry: DirEntry, force = false): Promise<boolean> {
-    const changed = entry.files.filter((f) => force || this.isSheetDirty(entry, f.name));
+    const changed = entry.files.filter((f) =>
+      force || this.isSheetDirty(entry, f.name)
+    );
     // Each changed sheet: what its cells share moves up to their row, then to the sheet (same result).
     for (const file of changed) {
       const mods = entry.config.sheets[file.name];
-      if (mods) entry.config.sheets[file.name] = rebalanceSheetMods(mods, sheetGrid(file.width, file.height));
+      if (mods) {
+        entry.config.sheets[file.name] = rebalanceSheetMods(
+          mods,
+          sheetGrid(file.width, file.height),
+        );
+      }
     }
     try {
       const done = await putConfig(entry.config);
       entry.saved = clone(entry.config.sheets);
       if (force) {
         this.setStatus(`Saved ${done.saved}; rendering ${entry.dir} again…`);
-        const reports = await configClient.build(configKey("asset-sheet-editor", entry.dir), { force: true });
+        const reports = await configClient.build(
+          configKey("asset-sheet-editor", entry.dir),
+          { force: true },
+        );
         this.setStatus(`${entry.dir}: ${describeReports(reports)}.`);
       } else {
-        this.setStatus(done.changed ? `Saved ${done.saved}; the pipeline renders what changed.` : `${done.saved}: no change.`);
+        this.setStatus(
+          done.changed
+            ? `Saved ${done.saved}; the pipeline renders what changed.`
+            : `${done.saved}: no change.`,
+        );
       }
       return true;
     } catch (error) {
@@ -398,9 +504,16 @@ export class SheetEditorApp implements AppContext {
     configClient.on({ domain: "asset-sheet-editor" }, (c) => {
       if (c.kind === "build") {
         const parts = [];
-        if (c.files?.length) parts.push(`${c.files.length} file(s) written or removed`);
+        if (c.files?.length) {
+          parts.push(`${c.files.length} file(s) written or removed`);
+        }
         if (c.issues?.length) parts.push(c.issues.join("; "));
-        if (parts.length) this.setStatus(`${c.name}: ${parts.join(" · ")}`, c.issues?.length ? "error" : undefined);
+        if (parts.length) {
+          this.setStatus(
+            `${c.name}: ${parts.join(" · ")}`,
+            c.issues?.length ? "error" : undefined,
+          );
+        }
         void this.refreshFiles(c.name);
       } else if (c.kind === "error") {
         this.setStatus(`${c.name}: ${c.error}`, "error");
@@ -411,11 +524,22 @@ export class SheetEditorApp implements AppContext {
         if (!this.state.dirs.some((d) => this.isDirDirty(d))) void this.load();
         return;
       }
-      const dirs = new Set(changes.filter((c) => c.kind === "put" || c.kind === "delete").map((c) => c.name));
+      const dirs = new Set(
+        changes.filter((c) => c.kind === "put" || c.kind === "delete").map((
+          c,
+        ) => c.name),
+      );
       for (const dir of dirs) {
         const entry = this.state.dirs.find((d) => d.dir === dir);
-        if (entry && this.isDirDirty(entry)) this.setStatus(`${dir}.json was changed elsewhere: saving here overwrites it.`, "error");
-        else void this.reloadDir(dir, this.state.selected?.dir === dir ? this.state.selected.file : "");
+        if (entry && this.isDirDirty(entry)) {
+          this.setStatus(
+            `${dir}.json was changed elsewhere: saving here overwrites it.`,
+            "error",
+          );
+        } else {void this.reloadDir(
+            dir,
+            this.state.selected?.dir === dir ? this.state.selected.file : "",
+          );}
       }
     }, { others: true });
   }
@@ -440,7 +564,9 @@ export class SheetEditorApp implements AppContext {
     for (const entry of entries) if (await this.saveDir(entry, force)) ok++;
     this.saving = false;
     this.render();
-    if (entries.length > 1 && ok === entries.length) this.setStatus(`Saved ${ok} folders.`);
+    if (entries.length > 1 && ok === entries.length) {
+      this.setStatus(`Saved ${ok} folders.`);
+    }
   }
 
   private saveCurrent(): void {
@@ -452,8 +578,9 @@ export class SheetEditorApp implements AppContext {
     const cur = this.current();
     if (!cur) return;
     const saved = cur.entry.saved[cur.file.name];
-    if (saved) cur.entry.config.sheets[cur.file.name] = normalizeSheetMods(clone(saved));
-    else cur.entry.config.sheets[cur.file.name] = emptySheetMods();
+    if (saved) {
+      cur.entry.config.sheets[cur.file.name] = normalizeSheetMods(clone(saved));
+    } else cur.entry.config.sheets[cur.file.name] = emptySheetMods();
     this.afterEdit();
     this.setStatus(`${cur.file.name}: back to its last save.`);
   }
@@ -477,7 +604,10 @@ export class SheetEditorApp implements AppContext {
         this.stage.drawGuides();
       });
     }
-    byId<HTMLInputElement>("showOriginal").addEventListener("change", (e) => this.setOriginal((e.target as HTMLInputElement).checked));
+    byId<HTMLInputElement>("showOriginal").addEventListener(
+      "change",
+      (e) => this.setOriginal((e.target as HTMLInputElement).checked),
+    );
 
     scale.value = String(this.state.scale);
     this.applyScale();
@@ -499,7 +629,10 @@ export class SheetEditorApp implements AppContext {
       this.list.render();
     });
     byId("btnReload").addEventListener("click", () => {
-      if (this.state.dirs.some((d) => this.isDirDirty(d)) && !confirm("Drop the changes not saved?")) return;
+      if (
+        this.state.dirs.some((d) => this.isDirDirty(d)) &&
+        !confirm("Drop the changes not saved?")
+      ) return;
       void this.load();
     });
     byId("btnRevert").addEventListener("click", () => this.revert());
@@ -508,7 +641,10 @@ export class SheetEditorApp implements AppContext {
       const cur = this.current();
       if (cur) void this.save([cur.entry], true);
     });
-    byId("btnSaveAll").addEventListener("click", () => void this.save(this.state.dirs.filter((d) => this.isDirDirty(d))));
+    byId("btnSaveAll").addEventListener(
+      "click",
+      () => void this.save(this.state.dirs.filter((d) => this.isDirDirty(d))),
+    );
   }
 
   private setOriginal(on: boolean): void {
@@ -538,16 +674,27 @@ export class SheetEditorApp implements AppContext {
       const key = e.key;
       if (nudge[key]) {
         const [dx, dy] = nudge[key];
-        this.editMods((m) => ({ ...m, offsetX: m.offsetX + dx, offsetY: m.offsetY + dy }));
+        this.editMods((m) => ({
+          ...m,
+          offsetX: m.offsetX + dx,
+          offsetY: m.offsetY + dy,
+        }));
       } else if (e.code === "BracketLeft" || e.code === "BracketRight") {
-        const ds = (e.shiftKey ? 0.1 : 0.01) * (e.code === "BracketLeft" ? -1 : 1);
-        this.editMods((m) => ({ ...m, scale: clampNum(m.scale + ds, RANGE.scale, m.scale) }));
+        const ds = (e.shiftKey ? 0.1 : 0.01) *
+          (e.code === "BracketLeft" ? -1 : 1);
+        this.editMods((m) => ({
+          ...m,
+          scale: clampNum(m.scale + ds, RANGE.scale, m.scale),
+        }));
       } else if (key === "1" || key === "2" || key === "3") {
         this.setScope((["sheet", "row", "cell"] as const)[Number(key) - 1]);
       } else if (key.toLowerCase() === "f") {
         this.editMods((m) => ({ ...m, flipH: !m.flipH }));
       } else if (key.toLowerCase() === "m") {
-        this.editMods((m) => ({ ...m, mirror: ((m.mirror + 1) % 3) as Mirror }));
+        this.editMods((m) => ({
+          ...m,
+          mirror: ((m.mirror + 1) % 3) as Mirror,
+        }));
       } else if (key.toLowerCase() === "o") {
         this.setOriginal(!this.state.original);
       } else if ((key === "Delete" || key === "Backspace") && this.state.cell) {
@@ -563,13 +710,22 @@ export class SheetEditorApp implements AppContext {
 
   /** Selects the next / previous sheet of the list. */
   private step(delta: number): void {
-    const items = [...document.querySelectorAll<HTMLElement>("#fileList .menu-item[data-file]")];
+    const items = [
+      ...document.querySelectorAll<HTMLElement>(
+        "#fileList .menu-item[data-file]",
+      ),
+    ];
     if (!items.length) return;
     const sel = this.state.selected;
-    const i = items.findIndex((el) => el.dataset.dir === sel?.dir && el.dataset.file === sel?.file);
-    const next = items[Math.max(0, Math.min(items.length - 1, i < 0 ? 0 : i + delta))];
+    const i = items.findIndex((el) =>
+      el.dataset.dir === sel?.dir && el.dataset.file === sel?.file
+    );
+    const next =
+      items[Math.max(0, Math.min(items.length - 1, i < 0 ? 0 : i + delta))];
     this.select(next.dataset.dir!, next.dataset.file!);
-    document.querySelector(`#fileList .menu-item.is-active`)?.scrollIntoView({ block: "nearest" });
+    document.querySelector(`#fileList .menu-item.is-active`)?.scrollIntoView({
+      block: "nearest",
+    });
   }
 
   private applyScale(): void {
@@ -585,13 +741,24 @@ export class SheetEditorApp implements AppContext {
 
   private restoreUi(): void {
     const saved = readLocal(STORE_KEY);
-    const sel = saved.selected as { dir?: unknown; file?: unknown } | null | undefined;
-    if (sel && typeof sel.dir === "string" && typeof sel.file === "string") this.state.selected = { dir: sel.dir, file: sel.file };
-    if (typeof saved.scale === "number") this.state.scale = clampNum(saved.scale, SCALE, 1);
-    if (typeof saved.filter === "string") this.state.filter = saved.filter as typeof this.state.filter;
+    const sel = saved.selected as
+      | { dir?: unknown; file?: unknown }
+      | null
+      | undefined;
+    if (sel && typeof sel.dir === "string" && typeof sel.file === "string") {
+      this.state.selected = { dir: sel.dir, file: sel.file };
+    }
+    if (typeof saved.scale === "number") {
+      this.state.scale = clampNum(saved.scale, SCALE, 1);
+    }
+    if (typeof saved.filter === "string") {
+      this.state.filter = saved.filter as typeof this.state.filter;
+    }
     const g = saved.guides as Record<string, unknown> | undefined;
     if (g && typeof g === "object") {
-      for (const key of ["grid", "tiles", "form"] as const) if (typeof g[key] === "boolean") this.state.guides[key] = g[key];
+      for (const key of ["grid", "tiles", "form"] as const) {
+        if (typeof g[key] === "boolean") this.state.guides[key] = g[key];
+      }
     }
   }
 }

@@ -3,7 +3,7 @@
  * format. The golden test against the game's tiles is in
  * iso-game/map/tests/generatorParity_test.ts (libs/ must not import the game).
  *
- *   deno test -A libs/engine/generator/map/tests
+ *   deno test -A @iso-engine/generator/map/tests
  */
 import { assert, assertEquals } from "@std/assert";
 import {

@@ -4,12 +4,24 @@
  * names the links that cause unresolved cells. Blamed links get a "disable"
  * button.
  */
-import type { BuildingConfig } from "../../../../../libs/engine/generator/building/types.ts";
+import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { EditorContext } from "../../state.ts";
-import type { GenerateOptions } from "../../../../../libs/engine/generator/building/generate/generator.ts";
-import { checkGraph, type GraphIssue } from "../../../../../libs/engine/generator/building/config/graphCheck.ts";
-import { type Link, type LinkTestReport, linkName, type SampleStats, testLinks } from "../../../../../libs/engine/generator/building/generate/linkTest.ts";
-import { findLink, setLinkEnabled } from "../../../../../libs/engine/generator/building/config/mutations.ts";
+import type { GenerateOptions } from "@iso-engine/generator/building/generate/generator.ts";
+import {
+  checkGraph,
+  type GraphIssue,
+} from "@iso-engine/generator/building/config/graphCheck.ts";
+import {
+  type Link,
+  linkName,
+  type LinkTestReport,
+  type SampleStats,
+  testLinks,
+} from "@iso-engine/generator/building/generate/linkTest.ts";
+import {
+  findLink,
+  setLinkEnabled,
+} from "@iso-engine/generator/building/config/mutations.ts";
 import { dataNum, delegate, esc } from "../../../../../libs/web/dom.ts";
 
 const ICON = { error: "✖", warn: "⚠", info: "ℹ" };
@@ -39,7 +51,12 @@ export class CheckPanel {
       "[data-cl]": (el) => this.disable(this.buttons[dataNum(el, "cl")]),
     });
     delegate(this.root, "change", {
-      "#ck-seeds": (el) => (this.seeds = Math.max(1, Math.min(100, Math.round(+el.value) || DEFAULT_SEEDS))),
+      "#ck-seeds": (
+        el,
+      ) => (this.seeds = Math.max(
+        1,
+        Math.min(100, Math.round(+el.value) || DEFAULT_SEEDS),
+      )),
     });
   }
 
@@ -48,7 +65,9 @@ export class CheckPanel {
     this.buttons = [];
     const issues = checkGraph(cfg);
     const list = issues.length
-      ? `<ul class="ck-list">${issues.map((i) => this.issueRow(i)).join("")}</ul>`
+      ? `<ul class="ck-list">${
+        issues.map((i) => this.issueRow(i)).join("")
+      }</ul>`
       : `<div class="small">✔ No problem found in the link graph.</div>`;
     this.root.innerHTML = `${list}
       <div class="row">
@@ -59,25 +78,44 @@ export class CheckPanel {
     }
         <label class="small" title="seeds generated per run">on <input id="ck-seeds" type="number" min="1" max="100" value="${this.seeds}"> seeds</label>
       </div>
-      ${this.report ? this.renderReport(this.report, JSON.stringify(cfg) !== this.reportJson) : ""}`;
+      ${
+      this.report
+        ? this.renderReport(
+          this.report,
+          JSON.stringify(cfg) !== this.reportJson,
+        )
+        : ""
+    }`;
   }
 
   private issueRow(issue: GraphIssue): string {
-    const buttons = (issue.links ?? []).map((l) => this.disableButton(l)).join("");
-    return `<li class="ck-${issue.level}"><span class="ck-icon">${ICON[issue.level]}</span> ${esc(issue.text)} ${buttons}</li>`;
+    const buttons = (issue.links ?? []).map((l) => this.disableButton(l)).join(
+      "",
+    );
+    return `<li class="ck-${issue.level}"><span class="ck-icon">${
+      ICON[issue.level]
+    }</span> ${esc(issue.text)} ${buttons}</li>`;
   }
 
   private disableButton(link: Link): string {
-    const on = this.ctx.state.cfg.faceLinks.some(([a, b]) => (a === link[0] && b === link[1]) || (a === link[1] && b === link[0]));
+    const on = this.ctx.state.cfg.faceLinks.some(([a, b]) =>
+      (a === link[0] && b === link[1]) || (a === link[1] && b === link[0])
+    );
     if (!on) return `<span class="small">(disabled)</span>`;
     this.buttons.push(link);
-    return `<button data-cl="${this.buttons.length - 1}" title="move ${esc(linkName(link))} to the disabled links">disable</button>`;
+    return `<button data-cl="${this.buttons.length - 1}" title="move ${
+      esc(linkName(link))
+    } to the disabled links">disable</button>`;
   }
 
   private renderReport(r: LinkTestReport, outdated: boolean): string {
     const stats = (s: SampleStats) =>
       `${s.failedSeeds}/${r.seeds} seeds with unresolved cells (${s.unresolved} cells), ${s.building} building tiles`;
-    const head = `<div class="small"><b>Link test</b>${outdated ? ` <span class="ck-warn">(config changed since: run it again)</span>` : ""}<br>
+    const head = `<div class="small"><b>Link test</b>${
+      outdated
+        ? ` <span class="ck-warn">(config changed since: run it again)</span>`
+        : ""
+    }<br>
       As is: ${stats(r.base)}.</div>`;
     if (!r.base.unresolved) {
       return `${head}<div class="small">✔ Every seed closes: no link to blame.</div>`;
@@ -87,15 +125,18 @@ export class CheckPanel {
     const causeList = causes.length
       ? `<ul class="ck-list">${
         causes.map((x) =>
-          `<li class="ck-error"><span class="ck-icon">✖</span> <b>${esc(linkName(x.link))}</b> causes errors. Without it: ${
-            stats(x.without)
-          }. ${this.disableButton(x.link)}</li>`
+          `<li class="ck-error"><span class="ck-icon">✖</span> <b>${
+            esc(linkName(x.link))
+          }</b> causes errors. Without it: ${stats(x.without)}. ${
+            this.disableButton(x.link)
+          }</li>`
         ).join("")
       }</ul>`
       : `<div class="small">No single link explains them: they come from several links together, or from the phase settings.</div>`;
     const neededList = needed.length
       ? `<div class="small">Removing these also removes the errors, but breaks the building: ${
-        needed.map((x) => `${esc(linkName(x.link))} (${esc(x.note ?? "")})`).join(", ")
+        needed.map((x) => `${esc(linkName(x.link))} (${esc(x.note ?? "")})`)
+          .join(", ")
       }.</div>`
       : "";
     return head + causeList + neededList;
@@ -115,7 +156,11 @@ export class CheckPanel {
     const cfg: BuildingConfig = structuredClone(this.ctx.state.cfg);
     const json = JSON.stringify(this.ctx.state.cfg);
     const gen = this.generateOptions();
-    const running = (this.running = { done: 0, total: cfg.faceLinks.length + 1, stop: false });
+    const running = (this.running = {
+      done: 0,
+      total: cfg.faceLinks.length + 1,
+      stop: false,
+    });
     this.update(this.ctx.state.cfg);
     try {
       const report = await testLinks(cfg, {

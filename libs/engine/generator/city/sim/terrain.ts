@@ -1,7 +1,7 @@
 /**
  * Terrain of the city simulator.
  *
- * The preview map is a square of the shared map (`libs/engine/map`), made by
+ * The preview map is a square of the shared map (`@iso-engine/map`), made by
  * the Map Generator's engine from a map config: same levels, water and
  * colours as the game. `Terrain` is what the UI reads of it: plain arrays.
  */
@@ -30,7 +30,10 @@ export const DEFAULT_TERRAIN: TerrainParams = {
 type NumKey = Exclude<keyof TerrainParams, "map">;
 
 /** Ranges for the UI and for clamping stored values. */
-export const TERRAIN_RANGES: Record<NumKey, { min: number; max: number; step: number }> = {
+export const TERRAIN_RANGES: Record<
+  NumKey,
+  { min: number; max: number; step: number }
+> = {
   x: { min: -1e6, max: 1e6, step: 1 },
   y: { min: -1e6, max: 1e6, step: 1 },
   size: { min: 60, max: 2000, step: 10 },
@@ -52,4 +55,5 @@ export interface Terrain {
 }
 
 /** Seed of the building shapes for a preview map (stands in for the game's building generator). */
-export const terrainSeed = (p: TerrainParams): number => (Math.imul(p.x | 0, 73856093) ^ Math.imul(p.y | 0, 19349663)) >>> 0;
+export const terrainSeed = (p: TerrainParams): number =>
+  (Math.imul(p.x | 0, 73856093) ^ Math.imul(p.y | 0, 19349663)) >>> 0;

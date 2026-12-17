@@ -1,28 +1,47 @@
 import { assert, assertEquals, assertThrows } from "@std/assert";
-import { NOT_USED } from "../../../libs/engine/asset/composer/constants.ts";
+import { NOT_USED } from "@iso-engine/asset/composer/constants.ts";
 import {
   cellsOf,
   createState,
+  layoutTile,
   normalizeCell,
   normalizeSheet,
   parseConfig,
   reconcile,
   rowTuned,
-  layoutTile,
   serialize,
-} from "../../../libs/engine/asset/composer/config.ts";
-import { defaultTileIso } from "../../../libs/engine/asset/tileIso/model.ts";
-import { addGroup, deleteGroup, GroupNameError, moveRow, renameGroup, reorderGroup } from "../../../libs/engine/asset/composer/groups.ts";
+} from "@iso-engine/asset/composer/config.ts";
+import { defaultTileIso } from "@iso-engine/asset/tileIso/model.ts";
+import {
+  addGroup,
+  deleteGroup,
+  GroupNameError,
+  moveRow,
+  renameGroup,
+  reorderGroup,
+} from "@iso-engine/asset/composer/groups.ts";
 import { rowCount } from "../web/io/library.ts";
 
-const rows = (file: string, n: number) => Array.from({ length: n }, (_, index) => ({ file, index }));
-const names = (s: ReturnType<typeof createState>) => s.groups.map((g) => g.name);
+const rows = (file: string, n: number) =>
+  Array.from({ length: n }, (_, index) => ({ file, index }));
+const names = (s: ReturnType<typeof createState>) =>
+  s.groups.map((g) => g.name);
 const refs = (s: ReturnType<typeof createState>, name: string) =>
-  s.groups.find((g) => g.name === name)!.rows.map((r) => `${r.file}#${r.index}`);
+  s.groups.find((g) => g.name === name)!.rows.map((r) =>
+    `${r.file}#${r.index}`
+  );
 
 Deno.test("normalize clamps, rounds and reads both key styles", () => {
-  assertEquals(normalizeSheet({ scale: 9, offset_x: -900, offsetY: 3.6 }), { scale: 5, offsetX: -500, offsetY: 4 });
-  assertEquals(normalizeCell({ scale: 1.234, offsetX: "12" }), { offsetX: 12, offsetY: 0, scale: 1.23 });
+  assertEquals(normalizeSheet({ scale: 9, offset_x: -900, offsetY: 3.6 }), {
+    scale: 5,
+    offsetX: -500,
+    offsetY: 4,
+  });
+  assertEquals(normalizeCell({ scale: 1.234, offsetX: "12" }), {
+    offsetX: 12,
+    offsetY: 0,
+    scale: 1.23,
+  });
   assertEquals(normalizeCell(null), { offsetX: 0, offsetY: 0, scale: 1 });
 });
 
@@ -35,7 +54,14 @@ Deno.test("rowCount: full 224px bands, or one row for a short sheet", () => {
 
 Deno.test("reconcile puts new rows in NOT_USED and drops gone rows and sheets", () => {
   const s = createState();
-  s.groups.push({ name: "walls", rows: [{ file: "a.png", index: 1, cells: [] }, { file: "gone.png", index: 0, cells: [] }] });
+  s.groups.push({
+    name: "walls",
+    rows: [{ file: "a.png", index: 1, cells: [] }, {
+      file: "gone.png",
+      index: 0,
+      cells: [],
+    }],
+  });
   s.sheets["gone.png"] = { scale: 2, offsetX: 0, offsetY: 0 };
   reconcile(s, rows("a.png", 3));
   assertEquals(refs(s, NOT_USED), ["a.png#0", "a.png#2"]);
@@ -55,7 +81,11 @@ Deno.test("serialize / parseConfig round trip", () => {
   s.sheets["a.png"] = { scale: 0.5, offsetX: 1, offsetY: 2 };
 
   const json = serialize(s, ["a.png"]);
-  assertEquals(json.groups[1].rows[0].cells[2], { offset_x: 5, offset_y: -3, scale: 1.5 });
+  assertEquals(json.groups[1].rows[0].cells[2], {
+    offset_x: 5,
+    offset_y: -3,
+    scale: 1.5,
+  });
   assertEquals(json.sheets["a.png"], { scale: 0.5, offset_x: 1, offset_y: 2 });
 
   const back = parseConfig(JSON.parse(JSON.stringify(json)))!;
@@ -71,10 +101,27 @@ Deno.test("tile iso: not stored in the composer config (Sheet Editor), default b
   assertEquals(layoutTile("perso"), defaultTileIso("perso"));
   assertEquals(layoutTile("anim"), defaultTileIso("perso"));
   // A "tile" left in a row by an older version is dropped.
-  const s = parseConfig({ groups: [{ name: "a", rows: [{ file: "a.png", index: 0, tile: { form: "box", w: 1, d: 1, h: 1 } }] }] })!;
-  assertEquals(Object.keys(serialize(s).groups[1].rows[0]), ["file", "index", "cells"]);
+  const s = parseConfig({
+    groups: [{
+      name: "a",
+      rows: [{
+        file: "a.png",
+        index: 0,
+        tile: { form: "box", w: 1, d: 1, h: 1 },
+      }],
+    }],
+  })!;
+  assertEquals(Object.keys(serialize(s).groups[1].rows[0]), [
+    "file",
+    "index",
+    "cells",
+  ]);
   // Configs saved before: "show_tiles_up" is the form guide, "tiles_up_distance" is ignored.
-  const old = parseConfig({ show_tiles_up: false, tiles_up_distance: 50, groups: [] })!;
+  const old = parseConfig({
+    show_tiles_up: false,
+    tiles_up_distance: 50,
+    groups: [],
+  })!;
   assertEquals(old.showForm, false);
   assert(!("tiles_up_distance" in serialize(old)));
 });
@@ -84,7 +131,12 @@ Deno.test("parseConfig drops bad groups and rows, pins NOT_USED first", () => {
     active_group: "missing",
     image_scale: 0,
     groups: [
-      { name: "b", rows: [{ file: "x.png", index: 0 }, { file: "x.png", index: -1 }, { index: 2 }] },
+      {
+        name: "b",
+        rows: [{ file: "x.png", index: 0 }, { file: "x.png", index: -1 }, {
+          index: 2,
+        }],
+      },
       { name: "b", rows: [] },
       { name: "a/b", rows: [] },
       { name: NOT_USED, rows: [] },
@@ -134,7 +186,11 @@ Deno.test("moveRow inserts at a position and ignores no-op moves", () => {
 });
 
 Deno.test("folder: kept for server configs, left out when empty", () => {
-  const s = parseConfig({ version: 2, folder: "img\\save/../2026/base/", input_path: "in" })!;
+  const s = parseConfig({
+    version: 2,
+    folder: "img\\save/../2026/base/",
+    input_path: "in",
+  })!;
   assertEquals(s.folder, "img/save/2026/base");
   assertEquals(serialize(s).folder, "img/save/2026/base");
   assertEquals("folder" in serialize(createState()), false);

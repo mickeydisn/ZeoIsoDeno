@@ -1,6 +1,6 @@
-import { cmd } from "@engine/map/actions/builder/cmd.ts";
-import { brushTool, defineTool, type AnyTool } from "@iso-game/tools/type.ts";
-import { log } from "@engine/core/log.ts";
+import { cmd } from "@iso-engine/map/actions/builder/cmd.ts";
+import { type AnyTool, brushTool, defineTool } from "@iso-game/tools/type.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 export const paintColorTool = brushTool({
   key: "paint_color",

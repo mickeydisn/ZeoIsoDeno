@@ -6,8 +6,8 @@
 import { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
 import { gameServer } from "@iso-game/map/persistence/map/cachedPersistence.ts";
 import { syncChunksAtStart } from "@iso-game/map/persistence/map/syncChunks.ts";
-import { Chunk } from "@engine/map/chunk.ts";
-import { log } from "@engine/core/log.ts";
+import { Chunk } from "@iso-engine/map/chunk.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 export class MapSyncManager {
   /** Chunk → when it was last changed (ms): the same time goes to both dbs. */
@@ -65,7 +65,10 @@ export class MapSyncManager {
         const deltas = chunk.getDeltas();
         if (deltas.length > 0) {
           try {
-            await gameServer.saveChunk(chunk.cx, chunk.cy, deltas, { replace: false, updatedAt: at });
+            await gameServer.saveChunk(chunk.cx, chunk.cy, deltas, {
+              replace: false,
+              updatedAt: at,
+            });
             log.debug(
               `[MapSyncManager] Remote sync successful for chunk ${chunk.cx}_${chunk.cy}`,
             );
@@ -103,4 +106,3 @@ export class MapSyncManager {
     await this.syncToRemote();
   }
 }
-

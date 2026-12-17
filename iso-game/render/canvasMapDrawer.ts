@@ -7,11 +7,11 @@ function createCanvas(width: number, height: number): Canvas {
   return new OffscreenCanvas(width, height) as Canvas;
 }
 
-import { Isomer } from "@engine/iso/isomer.ts";
+import { Isomer } from "@iso-engine/iso/isomer.ts";
 import { TilesMatrixAvg } from "@iso-game/render/tilesMatrix.ts";
 import { World } from "@iso-game/world/world.ts";
 import { AssetLoaderOpti } from "@iso-game/render/asset/assetLoaderOpti.ts";
-import { IsometricProjector } from "@engine/iso/projector.ts";
+import { IsometricProjector } from "@iso-engine/iso/projector.ts";
 import {
   DEFAULT_ISO_CONFIG,
   DrawContext,
@@ -33,7 +33,7 @@ import {
 } from "@iso-game/runtime/state/gameState.ts";
 import { SpriteAnimator } from "@iso-game/render/anim/spriteAnimator.ts";
 import { PLAYER_ANIM_CONF } from "@iso-game/render/anim/animConf.ts";
-import { log } from "@engine/core/log.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 // --- Main Drawer Class ---
 export class CanvasMapDrawers {

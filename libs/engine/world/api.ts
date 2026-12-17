@@ -1,6 +1,6 @@
 /**
  * The map API (libs/server/world/mapRouter.ts): the routes, and the bodies the
- * client (libs/engine/map/sync.ts) and the server share. `world` is a world name
+ * client (@iso-engine/map/sync.ts) and the server share. `world` is a world name
  * of the World app; left out, it is "default" (the game's own db).
  */
 import type { DeltaData, TileDelta } from "./types.ts";

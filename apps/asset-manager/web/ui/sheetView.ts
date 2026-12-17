@@ -15,7 +15,7 @@ import {
   assetCellSize,
   assetRowSpan,
   isAnimImgType,
-} from "@engine/asset/sheetConfig.ts";
+} from "@iso-engine/asset/sheetConfig.ts";
 import { animStrip } from "../../../../libs/web/animPreview.ts";
 import {
   duplicateLabels,
@@ -32,7 +32,7 @@ import {
   slotLabel,
   slotRows,
   slotSource,
-} from "../../../../libs/engine/asset/manager/model.ts";
+} from "@iso-engine/asset/manager/model.ts";
 import type { SheetItem, TypeAssetGroupConfig } from "../types.ts";
 import type { AppContext } from "./context.ts";
 
@@ -59,7 +59,9 @@ export class SheetView {
       if (Number.isNaN(row)) return;
       const slot = this.slots.get(row);
       if (input.dataset.use !== undefined) {
-        ctx.edit((e) => setRowUsed(e.config, row, input.checked, slot?.label.value));
+        ctx.edit((e) =>
+          setRowUsed(e.config, row, input.checked, slot?.label.value)
+        );
       } else if (input.dataset.label !== undefined) {
         ctx.edit((e) => setRowLabel(e.config, row, input.value));
       } else if (input.dataset.axes !== undefined) {
@@ -80,7 +82,8 @@ export class SheetView {
       return;
     }
     // No config yet: show the sheet as a new config would cut it.
-    const config = entry?.config ?? newConfig(item.path, this.ctx.state.entries);
+    const config = entry?.config ??
+      newConfig(item.path, this.ctx.state.entries);
     title.textContent = item.path;
     hint.textContent = this.hintText(item, config, !!entry);
 
@@ -88,34 +91,57 @@ export class SheetView {
     const cols = this.colCount(item, config, rows);
     const { w, h: ch } = assetCellSize(config);
     const { anim } = this.ctx.state;
-    const key = [item.path, entry ? this.ctx.state.entries.indexOf(entry) : -1, config.imgType, w, ch, cols,
-      this.ctx.state.scale, rows.join(","), this.playing(config) ? `anim:${anim.axis}` : ""].join("|");
+    const key = [
+      item.path,
+      entry ? this.ctx.state.entries.indexOf(entry) : -1,
+      config.imgType,
+      w,
+      ch,
+      cols,
+      this.ctx.state.scale,
+      rows.join(","),
+      this.playing(config) ? `anim:${anim.axis}` : "",
+    ].join("|");
     if (force || key !== this.key) this.build(item, config, rows, cols);
     this.key = key;
     this.refresh(item, config, !!entry);
   }
 
-  private hintText(item: SheetItem, config: TypeAssetGroupConfig, hasConfig: boolean): string {
-    if (!item.sheet) return `PNG not found in ${this.ctx.state.imageDir}: the game cannot load "${config.group}".`;
+  private hintText(
+    item: SheetItem,
+    config: TypeAssetGroupConfig,
+    hasConfig: boolean,
+  ): string {
+    if (!item.sheet) {
+      return `PNG not found in ${this.ctx.state.imageDir}: the game cannot load "${config.group}".`;
+    }
     const { w, h: ch } = assetCellSize(config);
     if (item.sheet.files) {
       const n = item.sheet.files.length;
-      const folder = `Animation folder · ${n} animation${n === 1 ? "" : "s"} (anim-1…${n}.png) of ${item.sheet.width}×${item.sheet.height}px`;
+      const folder = `Animation folder · ${n} animation${
+        n === 1 ? "" : "s"
+      } (anim-1…${n}.png) of ${item.sheet.width}×${item.sheet.height}px`;
       return hasConfig
         ? `${folder}. Untick an animation to leave it out; an empty label takes the default name.`
         : `${folder}. No config: the game does not load it. Create one on the right.`;
     }
-    const size = `${item.sheet.width}×${item.sheet.height}px · ${sheetCols(item.sheet, config)} × ${
-      Math.floor(item.sheet.height / ch)
-    } cells of ${w}×${ch}`;
+    const size = `${item.sheet.width}×${item.sheet.height}px · ${
+      sheetCols(item.sheet, config)
+    } × ${Math.floor(item.sheet.height / ch)} cells of ${w}×${ch}`;
     return hasConfig
       ? `${size}. Untick a row to leave it out; an empty label takes the default name.`
       : `${size}. No config: the game does not load this sheet. Create one on the right.`;
   }
 
   /** Columns to draw: the sheet's, and any the layout uses beyond them. */
-  private colCount(item: SheetItem, config: TypeAssetGroupConfig, rows: number[]): number {
-    const used = rows.flatMap((r) => slotCells(config, r).map((c) => c.col + 1));
+  private colCount(
+    item: SheetItem,
+    config: TypeAssetGroupConfig,
+    rows: number[],
+  ): number {
+    const used = rows.flatMap((r) =>
+      slotCells(config, r).map((c) => c.col + 1)
+    );
     return Math.max(sheetCols(item.sheet, config), ...used, 1);
   }
 
@@ -132,7 +158,12 @@ export class SheetView {
     this.root.replaceChildren();
   }
 
-  private build(item: SheetItem, config: TypeAssetGroupConfig, rows: number[], cols: number): void {
+  private build(
+    item: SheetItem,
+    config: TypeAssetGroupConfig,
+    rows: number[],
+    cols: number,
+  ): void {
     const scrollTop = this.root.scrollTop;
     this.clear();
     const span = assetRowSpan(config.imgType);
@@ -147,7 +178,10 @@ export class SheetView {
 
     const playing = this.playing(config);
     for (const row of rows) {
-      const tags = playing ? [] : Array.from({ length: cols * span }, () => h("span", { class: "tag" }, h("b")));
+      const tags = playing
+        ? []
+        : Array.from({ length: cols * span }, () =>
+          h("span", { class: "tag" }, h("b")));
       const canvas = h("canvas", { dataset: { row: String(row) } });
       const refs: SlotRefs = {
         node: h("div", { class: "slot", dataset: { row: String(row) } }),
@@ -161,7 +195,10 @@ export class SheetView {
           attrs: { "aria-label": `Label of row ${row}` },
         }),
         axes: h("input", { type: "checkbox", dataset: { axes: "" } }),
-        axesBox: h("label", { class: "check", title: "Cut 4 more cells: N W S E (columns 5 to 8)" }),
+        axesBox: h("label", {
+          class: "check",
+          title: "Cut 4 more cells: N W S E (columns 5 to 8)",
+        }),
         note: h("span"),
         tags,
       };
@@ -188,7 +225,12 @@ export class SheetView {
           "div",
           {
             class: "shot checker",
-            style: { "--pxw": `${cols * w}px`, "--pxh": `${span * ch}px`, "--cols": String(cols), "--span": String(span) },
+            style: {
+              "--pxw": `${cols * w}px`,
+              "--pxh": `${span * ch}px`,
+              "--cols": String(cols),
+              "--span": String(span),
+            },
           },
           canvas,
           h("div", { class: "tags" }, ...tags),
@@ -199,13 +241,23 @@ export class SheetView {
       if (!playing) this.observer.observe(canvas);
     }
     if (!rows.length) {
-      this.root.append(h("p", { class: "empty" }, item.sheet ? "The sheet is smaller than one cell." : "No asset."));
+      this.root.append(
+        h(
+          "p",
+          { class: "empty" },
+          item.sheet ? "The sheet is smaller than one cell." : "No asset.",
+        ),
+      );
     }
     this.root.scrollTop = scrollTop;
   }
 
   /** The animation of the slot at `row`: direction d is row row + d of its PNG, frame f column f. */
-  private animNode(item: SheetItem, config: TypeAssetGroupConfig, row: number): HTMLElement {
+  private animNode(
+    item: SheetItem,
+    config: TypeAssetGroupConfig,
+    row: number,
+  ): HTMLElement {
     const { w, h: ch } = assetCellSize(config);
     const src = slotSource(item.path, config, row);
     let bitmap: ImageBitmap | null = null;
@@ -213,10 +265,29 @@ export class SheetView {
       this.ctx.sheets.get(src.path).then((b) => {
         bitmap = b;
         this.ctx.ticker.invalidate();
-      }).catch((error) => this.ctx.setStatus(`Could not draw ${src.path}: ${(error as Error).message}`, "error"));
+      }).catch((error) =>
+        this.ctx.setStatus(
+          `Could not draw ${src.path}: ${(error as Error).message}`,
+          "error",
+        )
+      );
     }
-    return animStrip(this.ctx.ticker, this.ctx.state.anim, w, ch, (dir, frame) =>
-      bitmap ? { image: bitmap, sx: frame * w, sy: (src.row + dir) * ch, sw: w, sh: ch } : null);
+    return animStrip(
+      this.ctx.ticker,
+      this.ctx.state.anim,
+      w,
+      ch,
+      (dir, frame) =>
+        bitmap
+          ? {
+            image: bitmap,
+            sx: frame * w,
+            sy: (src.row + dir) * ch,
+            sw: w,
+            sh: ch,
+          }
+          : null,
+    );
   }
 
   /** Draws the slot's cells from the sheet, at the view zoom. */
@@ -241,16 +312,34 @@ export class SheetView {
       const g = canvas.getContext("2d");
       if (!g) return;
       g.imageSmoothingQuality = "high";
-      g.drawImage(bitmap, 0, src.row * ch, cols * w, span * ch, 0, 0, canvas.width, canvas.height);
+      g.drawImage(
+        bitmap,
+        0,
+        src.row * ch,
+        cols * w,
+        span * ch,
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      );
     } catch (error) {
-      this.ctx.setStatus(`Could not draw ${src.path}: ${(error as Error).message}`, "error");
+      this.ctx.setStatus(
+        `Could not draw ${src.path}: ${(error as Error).message}`,
+        "error",
+      );
     }
   }
 
   /** Updates the slots in place from the config. */
-  private refresh(item: SheetItem, config: TypeAssetGroupConfig, hasConfig: boolean): void {
+  private refresh(
+    item: SheetItem,
+    config: TypeAssetGroupConfig,
+    hasConfig: boolean,
+  ): void {
     const dups = duplicateLabels(this.ctx.state.entries);
-    const fixedDirs = config.imgType === "perso" || isAnimImgType(config.imgType);
+    const fixedDirs = config.imgType === "perso" ||
+      isAnimImgType(config.imgType);
     for (const [row, s] of this.slots) {
       const i = imageAtRow(config, row);
       const image = i >= 0 ? config.images[i] : undefined;
@@ -262,7 +351,9 @@ export class SheetView {
       s.use.disabled = !hasConfig;
       s.label.disabled = !hasConfig;
       s.label.placeholder = slotLabel(config, row);
-      if (document.activeElement !== s.label) s.label.value = image?.label ?? "";
+      if (document.activeElement !== s.label) {
+        s.label.value = image?.label ?? "";
+      }
       s.axesBox.hidden = fixedDirs;
       s.axes.checked = !!image?.["8axes"];
       s.axes.disabled = !image;
@@ -275,16 +366,26 @@ export class SheetView {
       s.note.textContent = outside && image
         ? (item.sheet?.files ? "file missing" : "outside the sheet")
         : users
-        ? (elsewhere.length ? `label also in ${elsewhere.join(", ")}` : "label twice in this group")
+        ? (elsewhere.length
+          ? `label also in ${elsewhere.join(", ")}`
+          : "label twice in this group")
         : "";
 
       const cols = s.tags.length / assetRowSpan(config.imgType);
       const cells = slotCells(config, row);
       s.tags.forEach((tag, t) => {
-        const cell = cells.find((c) => c.col === t % cols && c.row === row + Math.floor(t / cols));
+        const cell = cells.find((c) =>
+          c.col === t % cols && c.row === row + Math.floor(t / cols)
+        );
         tag.classList.toggle("off", !cell || !image);
-        tag.firstElementChild!.textContent = !cell ? "–" : cell.frame === undefined ? cell.dir : `${cell.dir} ${cell.frame}`;
-        tag.title = cell ? assetCellName(image?.label || slotLabel(config, row), cell) : "not cut";
+        tag.firstElementChild!.textContent = !cell
+          ? "–"
+          : cell.frame === undefined
+          ? cell.dir
+          : `${cell.dir} ${cell.frame}`;
+        tag.title = cell
+          ? assetCellName(image?.label || slotLabel(config, row), cell)
+          : "not cut";
       });
     }
   }

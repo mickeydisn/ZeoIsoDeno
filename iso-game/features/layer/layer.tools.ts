@@ -1,5 +1,5 @@
-import { brushTool, type AnyTool } from "@iso-game/tools/type.ts";
-import { cmd } from "@engine/map/actions/builder/cmd.ts";
+import { type AnyTool, brushTool } from "@iso-game/tools/type.ts";
+import { cmd } from "@iso-engine/map/actions/builder/cmd.ts";
 
 export const BlockLayerTool = brushTool({
   key: "block_layer",

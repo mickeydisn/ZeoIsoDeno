@@ -2,10 +2,19 @@
  * Left column: edge-type colors, and one card per layer (color, name, tiles,
  * inner links, edges + weights). Cards start closed.
  */
-import type { BuildingConfig, TileDef } from "../../../../../libs/engine/generator/building/types.ts";
-import { LayerGraph } from "../../../../../libs/engine/generator/building/config/layerGraph.ts";
-import { EdgeGraph, NULL_EDGE } from "../../../../../libs/engine/generator/building/config/edgeGraph.ts";
-import { edgeWeights, type EdgeWeights } from "../../../../../libs/engine/generator/building/config/edgeWeights.ts";
+import type {
+  BuildingConfig,
+  TileDef,
+} from "@iso-engine/generator/building/types.ts";
+import { LayerGraph } from "@iso-engine/generator/building/config/layerGraph.ts";
+import {
+  EdgeGraph,
+  NULL_EDGE,
+} from "@iso-engine/generator/building/config/edgeGraph.ts";
+import {
+  type EdgeWeights,
+  edgeWeights,
+} from "@iso-engine/generator/building/config/edgeWeights.ts";
 import type { EditorContext, EditorState } from "../../state.ts";
 import {
   allLabels,
@@ -15,8 +24,11 @@ import {
   layerOf,
   orderedLayers,
   tileLayer,
-} from "../../../../../libs/engine/generator/building/config/model.ts";
-import { edgeColor, layerColor } from "../../../../../libs/engine/generator/building/config/colors.ts";
+} from "@iso-engine/generator/building/config/model.ts";
+import {
+  edgeColor,
+  layerColor,
+} from "@iso-engine/generator/building/config/colors.ts";
 import {
   addEdge,
   addInnerLink,
@@ -30,17 +42,28 @@ import {
   setLinkEnd,
   setTileEdge,
   setTileEmpty,
-} from "../../../../../libs/engine/generator/building/config/mutations.ts";
-import { data, dataNum, dataPair, delegate, esc } from "../../../../../libs/web/dom.ts";
+} from "@iso-engine/generator/building/config/mutations.ts";
+import {
+  data,
+  dataNum,
+  dataPair,
+  delegate,
+  esc,
+} from "../../../../../libs/web/dom.ts";
 import { layerLabelOptions, UNDEFINED_EDGE } from "../options.ts";
 import { renderTileRow } from "./tileRow.ts";
-import { FIXED_LAYER, renameLayer } from "../../../../../libs/engine/generator/building/config/compose.ts";
+import {
+  FIXED_LAYER,
+  renameLayer,
+} from "@iso-engine/generator/building/config/compose.ts";
 import { parseRef, refKey } from "../graph/layerGraphPanel.ts";
 
 function renderEdgeTypeColors(cfg: BuildingConfig): string {
   const inputs = edgeTypes(cfg)
     .map((t) =>
-      `<label><input type="color" data-ec="${esc(t)}" value="${cfg.edgeColor[t]}"> ${esc(t)}</label>`
+      `<label><input type="color" data-ec="${esc(t)}" value="${
+        cfg.edgeColor[t]
+      }"> ${esc(t)}</label>`
     )
     .join("");
   return `<details class="insp-sec disclose" data-open="edgeTypes"><summary><h2>Edge types</h2><span class="hint">color by type</span></summary>
@@ -60,27 +83,45 @@ const UNREACHED = 99;
 
 /** Tile depth: sum of its edges' distances to a null edge. */
 export function tileDepth(t: TileDef, nullDist: Map<string, number>): number {
-  return t.face.reduce((sum, l) => sum + (l === null ? 0 : nullDist.get(l) ?? UNREACHED), 0);
+  return t.face.reduce(
+    (sum, l) => sum + (l === null ? 0 : nullDist.get(l) ?? UNREACHED),
+    0,
+  );
 }
 
 function layerContext(cfg: BuildingConfig): LayerContext {
   const layers = new LayerGraph(cfg), edges = new EdgeGraph(cfg);
   const phaseWeights = cfg.phases.flatMap((p, i) =>
     p.kind === "grow" && p.target
-      ? [{ name: `${i + 1}. ${p.target}`, weights: edgeWeights(cfg, p.target, p.bias, layers) }]
+      ? [{
+        name: `${i + 1}. ${p.target}`,
+        weights: edgeWeights(cfg, p.target, p.bias, layers),
+      }]
       : []
   );
-  return { depth: layerDepth(cfg), nullDist: edges.distancesFrom([NULL_EDGE]), phaseWeights };
+  return {
+    depth: layerDepth(cfg),
+    nullDist: edges.distancesFrom([NULL_EDGE]),
+    phaseWeights,
+  };
 }
 
 /** One row per edge: type, manual factor, computed weight per grow phase. */
-function renderEdgeRows(cfg: BuildingConfig, own: string[], ctx: LayerContext): string {
+function renderEdgeRows(
+  cfg: BuildingConfig,
+  own: string[],
+  ctx: LayerContext,
+): string {
   return own
     .map((l) => {
       const computed = ctx.phaseWeights.length
-        ? ctx.phaseWeights.map((p) => `${esc(p.name)}: <b>${+(p.weights[l] ?? 0).toFixed(2)}</b>`).join(" · ")
+        ? ctx.phaseWeights.map((p) =>
+          `${esc(p.name)}: <b>${+(p.weights[l] ?? 0).toFixed(2)}</b>`
+        ).join(" · ")
         : "no targeted grow phase";
-      return `<div class="edge-row" style="border-left-color:${edgeColor(cfg, l)}">
+      return `<div class="edge-row" style="border-left-color:${
+        edgeColor(cfg, l)
+      }">
         <b class="edge-name">${esc(edgeTypeOf(l) || "any")}</b>
         <label title="manual factor (0 = never pulls growth)">× <input type="number" min="0" step="any" data-w="${
         esc(l)
@@ -92,7 +133,11 @@ function renderEdgeRows(cfg: BuildingConfig, own: string[], ctx: LayerContext): 
     .join("");
 }
 
-function renderLayer(cfg: BuildingConfig, layer: string, ctx: LayerContext): string {
+function renderLayer(
+  cfg: BuildingConfig,
+  layer: string,
+  ctx: LayerContext,
+): string {
   const y = esc(layer);
   const own = allLabels(cfg).filter((l) => layerOf(l) === layer);
 
@@ -100,9 +145,13 @@ function renderLayer(cfg: BuildingConfig, layer: string, ctx: LayerContext): str
     .map(({ ref, link: [a, b] }) => {
       if (layerOf(a) !== layer || layerOf(b) !== layer) return "";
       const k = refKey(ref);
-      return `<span class="${ref.off ? "off" : ""}"><input type="checkbox" data-lon="${k}"${
+      return `<span class="${
+        ref.off ? "off" : ""
+      }"><input type="checkbox" data-lon="${k}"${
         ref.off ? "" : " checked"
-      } title="enabled"><select data-p="${k}:0">${layerLabelOptions(cfg, layer, a)}</select>↔<select data-p="${k}:1">${
+      } title="enabled"><select data-p="${k}:0">${
+        layerLabelOptions(cfg, layer, a)
+      }</select>↔<select data-p="${k}:1">${
         layerLabelOptions(cfg, layer, b)
       }</select><button data-dp="${k}">✕</button></span>`;
     })
@@ -113,10 +162,16 @@ function renderLayer(cfg: BuildingConfig, layer: string, ctx: LayerContext): str
     .map((t, i) => ({ t, i, d: tileDepth(t, ctx.nullDist) }))
     .filter(({ t }) => tileLayer(t) === layer)
     .sort((a, b) => a.d - b.d || a.i - b.i);
-  const tileRows = tiles.map(({ t, i, d }) => renderTileRow(cfg, t, i, d)).join("");
+  const tileRows = tiles.map(({ t, i, d }) => renderTileRow(cfg, t, i, d)).join(
+    "",
+  );
 
-  return `<details class="insp-sec disclose layer" data-open="layer:${y}" style="--layer:${layerColor(cfg, layer)}">
-    <summary><h2>${y}</h2><span class="hint">depth ${ctx.depth[layer] ?? "-"} · ${own.length} edges · ${tiles.length} tiles</span></summary>
+  return `<details class="insp-sec disclose layer" data-open="layer:${y}" style="--layer:${
+    layerColor(cfg, layer)
+  }">
+    <summary><h2>${y}</h2><span class="hint">depth ${
+    ctx.depth[layer] ?? "-"
+  } · ${own.length} edges · ${tiles.length} tiles</span></summary>
     <div class="inspector-body">
     <div class="row"><label>layer color <input type="color" data-lcol="${y}" value="${
     layerColor(cfg, layer)
@@ -176,7 +231,9 @@ export function bindLayersPanel(root: HTMLElement, ctx: EditorContext): void {
         return alert(error);
       }
       // Keep the card open under its new name.
-      if (ctx.state.openSections.delete(`layer:${from}`)) ctx.state.openSections.add(`layer:${el.value.trim()}`);
+      if (ctx.state.openSections.delete(`layer:${from}`)) {
+        ctx.state.openSections.add(`layer:${el.value.trim()}`);
+      }
       ctx.rerender();
     },
     "[data-lcol]": (el) => {
@@ -186,7 +243,12 @@ export function bindLayersPanel(root: HTMLElement, ctx: EditorContext): void {
     "[data-p]": (el) => {
       const key = data(el, "p");
       const cut = key.lastIndexOf(":");
-      setLinkEnd(cfg(), parseRef(key.slice(0, cut)), +key.slice(cut + 1) as 0 | 1, el.value);
+      setLinkEnd(
+        cfg(),
+        parseRef(key.slice(0, cut)),
+        +key.slice(cut + 1) as 0 | 1,
+        el.value,
+      );
       ctx.rerender();
     },
     "[data-lon]": (el) => {
@@ -196,7 +258,12 @@ export function bindLayersPanel(root: HTMLElement, ctx: EditorContext): void {
     },
     "[data-f]": (el) => {
       const [i, side] = dataPair(el, "f");
-      setTileEdge(cfg(), i, side, el.value === UNDEFINED_EDGE ? null : el.value);
+      setTileEdge(
+        cfg(),
+        i,
+        side,
+        el.value === UNDEFINED_EDGE ? null : el.value,
+      );
       ctx.rerender();
     },
     "[data-fr]": (el) => {
@@ -240,7 +307,9 @@ export function bindLayersPanel(root: HTMLElement, ctx: EditorContext): void {
     "[data-dt]": (el) => {
       deleteTile(cfg(), dataNum(el, "dt"));
       // Tile indexes shift: forget which tiles were open.
-      [...ctx.state.openSections].filter((k) => k.startsWith("tile:")).forEach((k) => ctx.state.openSections.delete(k));
+      [...ctx.state.openSections].filter((k) => k.startsWith("tile:")).forEach((
+        k,
+      ) => ctx.state.openSections.delete(k));
       ctx.rerender();
     },
     "[data-at]": (el) => {

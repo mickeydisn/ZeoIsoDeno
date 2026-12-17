@@ -3,9 +3,17 @@
  * newer request replaces any waiting one, and older answers are dropped.
  * Falls back to the main thread when workers are not available.
  */
-import { runSimulation, type SimInput, type SimResult } from "../../../libs/engine/generator/city/sim/run.ts";
+import {
+  runSimulation,
+  type SimInput,
+  type SimResult,
+} from "@iso-engine/generator/city/sim/run.ts";
 
-type Job = { inputs: SimInput[]; resolve: (r: SimResult[] | null) => void; reject: (e: Error) => void };
+type Job = {
+  inputs: SimInput[];
+  resolve: (r: SimResult[] | null) => void;
+  reject: (e: Error) => void;
+};
 
 export class SimClient {
   private worker: Worker | null = null;
@@ -16,10 +24,15 @@ export class SimClient {
 
   constructor() {
     try {
-      this.worker = new Worker(new URL("./simWorker.ts", import.meta.url), { type: "module" });
+      this.worker = new Worker(new URL("./simWorker.ts", import.meta.url), {
+        type: "module",
+      });
       this.worker.onmessage = (ev) => this.done(ev.data);
       this.worker.onerror = (ev) => {
-        console.warn("city worker failed, running on the main thread", ev.message);
+        console.warn(
+          "city worker failed, running on the main thread",
+          ev.message,
+        );
         this.worker = null;
         // Run what the worker had on this thread.
         const jobs = [...this.current.values()];
@@ -68,7 +81,9 @@ export class SimClient {
     }
   }
 
-  private done(msg: { id: number; results?: SimResult[]; error?: string }): void {
+  private done(
+    msg: { id: number; results?: SimResult[]; error?: string },
+  ): void {
     const job = this.current.get(msg.id);
     this.current.delete(msg.id);
     this.busy = false;

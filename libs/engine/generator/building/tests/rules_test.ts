@@ -1,7 +1,7 @@
 /**
  * Unit tests for the reviewed generator rules.
  *
- *   deno test --allow-read libs/engine/generator/building/tests/
+ *   deno test --allow-read @iso-engine/generator/building/tests/
  */
 import { assert, assertEquals } from "@std/assert";
 import { LayerGraph } from "../config/layerGraph.ts";
@@ -24,7 +24,9 @@ function graphOf(links: [string, string][]): BuildingConfig {
 
 Deno.test("layer graph: inner = on a shortest X->target path, side branches excluded", () => {
   //  X - A - T - B        X - S (side branch, closer to X than T)
-  const g = new LayerGraph(graphOf([["X", "A"], ["A", "T"], ["T", "B"], ["X", "S"]]));
+  const g = new LayerGraph(
+    graphOf([["X", "A"], ["A", "T"], ["T", "B"], ["X", "S"]]),
+  );
   assert(g.isInner("X", "T"));
   assert(g.isInner("A", "T"));
   assert(!g.isInner("S", "T"), "S is closer to X but not between X and T");
@@ -34,7 +36,9 @@ Deno.test("layer graph: inner = on a shortest X->target path, side branches excl
 
 Deno.test("layer graph: deeper side branch is not outer", () => {
   //  X - A - T      X - C - D - E (E deeper than T, not behind it)
-  const g = new LayerGraph(graphOf([["X", "A"], ["A", "T"], ["X", "C"], ["C", "D"], ["D", "E"]]));
+  const g = new LayerGraph(
+    graphOf([["X", "A"], ["A", "T"], ["X", "C"], ["C", "D"], ["D", "E"]]),
+  );
   assert(!g.isOuter("E", "T"));
   // E is 5 steps from T (through X): 128 / 2^5 = 4, not damped to 128 / 4^5 -> 1.
   assertEquals(g.multipliers("T", "contain")!.E, 4);
@@ -58,7 +62,10 @@ Deno.test("close phase always ends and grows at most `margin` rings", () => {
       { kind: "close", maxSteps: 100_000, select: "nearestToNull", margin: 0 },
     ];
     const grown = generateLayout(
-      normalizeConfig({ ...structuredClone(cfg), phases: cfg.phases.slice(0, 2) }),
+      normalizeConfig({
+        ...structuredClone(cfg),
+        phases: cfg.phases.slice(0, 2),
+      }),
       { seed, isBlocked: () => false, start: { x: 0, y: 0 }, startTile: null },
     );
     const closed = generateLayout(normalizeConfig(cfg), {
@@ -71,13 +78,20 @@ Deno.test("close phase always ends and grows at most `margin` rings", () => {
     const close = closed.phases[2];
     assert(close.steps < 100_000, `seed ${seed}: close phase ran to its limit`);
     // A repair may drop cells its refill no longer needs, never add any.
-    assert(closed.totals.cells <= grown.totals.cells, `seed ${seed}: margin 0 must not add cells`);
+    assert(
+      closed.totals.cells <= grown.totals.cells,
+      `seed ${seed}: margin 0 must not add cells`,
+    );
   }
 });
 
 Deno.test("nearestToNull closes X with sealing faces instead of spreading", () => {
   const cfg = createDefaultConfig();
-  cfg.phases = [cfg.phases[0], cfg.phases[1], { kind: "close", maxSteps: 5000, select: "nearestToNull" }];
+  cfg.phases = [cfg.phases[0], cfg.phases[1], {
+    kind: "close",
+    maxSteps: 5000,
+    select: "nearestToNull",
+  }];
   for (let seed = 1; seed <= 5; seed++) {
     const r = generateLayout(normalizeConfig(cfg), {
       seed,
@@ -87,7 +101,10 @@ Deno.test("nearestToNull closes X with sealing faces instead of spreading", () =
     });
     assert(r.ok);
     const close = r.phases[2];
-    assert(close.kind === "close" && !close.stoppedAtMax, `seed ${seed}: close spread to its step limit`);
+    assert(
+      close.kind === "close" && !close.stoppedAtMax,
+      `seed ${seed}: close spread to its step limit`,
+    );
     // Unresolved cells are contradictions, not cells left open by a stopped close.
     assertEquals(r.totals.unresolved, close.errors, `seed ${seed}`);
   }
@@ -105,7 +122,11 @@ Deno.test("a rolled-back placement removes the cells it created", () => {
     const changed = original.call(this, cell, faceId);
     if (!changed) {
       failed++;
-      assertEquals(grid.cells.size, before, `rollback at ${cell.x},${cell.y} left cells behind`);
+      assertEquals(
+        grid.cells.size,
+        before,
+        `rollback at ${cell.x},${cell.y} left cells behind`,
+      );
     }
     return changed;
   };
@@ -113,7 +134,12 @@ Deno.test("a rolled-back placement removes the cells it created", () => {
     for (let seed = 1; seed <= 10; seed++) {
       const cfg = createDefaultConfig();
       cfg.phases = cfg.phases.filter((p) => p.kind === "grow");
-      generateLayout(normalizeConfig(cfg), { seed, isBlocked: () => false, start: { x: 0, y: 0 }, startTile: null });
+      generateLayout(normalizeConfig(cfg), {
+        seed,
+        isBlocked: () => false,
+        start: { x: 0, y: 0 },
+        startTile: null,
+      });
     }
   } finally {
     Solver.prototype.place = original;
@@ -125,9 +151,16 @@ Deno.test("close repairs: fewer unresolved cells, and every placed tile still fi
   const D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
   const run = (seed: number, repairs: number) => {
     const cfg = createDefaultConfig();
-    cfg.phases = cfg.phases.map((p) => (p.kind === "close" ? { ...p, repairs } : p));
+    cfg.phases = cfg.phases.map((
+      p,
+    ) => (p.kind === "close" ? { ...p, repairs } : p));
     const c = normalizeConfig(cfg);
-    const r = generateLayout(c, { seed, isBlocked: () => false, start: { x: 0, y: 0 }, startTile: null });
+    const r = generateLayout(c, {
+      seed,
+      isBlocked: () => false,
+      start: { x: 0, y: 0 },
+      startTile: null,
+    });
     assert(r.ok);
     return { c, r };
   };
@@ -141,22 +174,36 @@ Deno.test("close repairs: fewer unresolved cells, and every placed tile still fi
     const faces = new Map<string, (string | null)[]>();
     for (const e of r.trace) {
       if (e.kind === "place") faces.set(`${e.x},${e.y}`, e.face);
-      if (e.kind === "unplace") e.cells.forEach((p) => faces.delete(`${p.x},${p.y}`));
+      if (e.kind === "unplace") {
+        e.cells.forEach((p) => faces.delete(`${p.x},${p.y}`));
+      }
     }
     for (const cell of r.cells.values()) {
-      assertEquals(faces.has(`${cell.x},${cell.y}`), cell.configured && !cell.blocked, `seed ${seed}: ${cell.x},${cell.y}`);
+      assertEquals(
+        faces.has(`${cell.x},${cell.y}`),
+        cell.configured && !cell.blocked,
+        `seed ${seed}: ${cell.x},${cell.y}`,
+      );
     }
-    const linked = new Set(c.faceLinks.flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`]));
+    const linked = new Set(
+      c.faceLinks.flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`]),
+    );
     for (const [key, f] of faces) {
       const [x, y] = key.split(",").map(Number);
       D.forEach(([dx, dy], s) => {
         const g = faces.get(`${x + dx},${y + dy}`);
         if (!g) return;
         const a = f[s], b = g[(s + 2) % 4];
-        assert(a === null ? b === null : b !== null && linked.has(`${a}|${b}`), `seed ${seed}: ${key} side ${s}: ${a} / ${b}`);
+        assert(
+          a === null ? b === null : b !== null && linked.has(`${a}|${b}`),
+          `seed ${seed}: ${key} side ${s}: ${a} / ${b}`,
+        );
       });
     }
   }
   assert(repairs > 0, "no repair ran: the test checked nothing");
-  assert(with_ < without, `repairs should help: ${with_} vs ${without} unresolved`);
+  assert(
+    with_ < without,
+    `repairs should help: ${with_} vs ${without} unresolved`,
+  );
 });

@@ -1,8 +1,8 @@
-import type { MapSync, SaveOptions } from "@engine/map/sync.ts";
-import { serverSync } from "@engine/map/sync.ts";
-import type { SentDelta } from "@engine/world/api.ts";
+import type { MapSync, SaveOptions } from "@iso-engine/map/sync.ts";
+import { serverSync } from "@iso-engine/map/sync.ts";
+import type { SentDelta } from "@iso-engine/world/api.ts";
 import type { MapWebPersistence } from "./mapWebPersistence.ts";
-import { log } from "@engine/core/log.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 /** The game's server: its own db, the "default" world. */
 export const gameServer = serverSync("", "default");
@@ -31,11 +31,18 @@ export class CachedSync implements MapSync {
     const webDeltas = await this.web.loadChunkDeltas(cx, cy);
     if (webDeltas && webDeltas.length > 0) return webDeltas;
     const serverDeltas = await gameServer.loadChunk(cx, cy);
-    if (!serverDeltas.length) log.debug(`[CachedSync] no saved deltas for chunk ${cx}_${cy}`);
+    if (!serverDeltas.length) {
+      log.debug(`[CachedSync] no saved deltas for chunk ${cx}_${cy}`);
+    }
     return serverDeltas;
   }
 
-  saveChunk(cx: number, cy: number, deltas: SentDelta[], opts: SaveOptions = {}): Promise<void> {
+  saveChunk(
+    cx: number,
+    cy: number,
+    deltas: SentDelta[],
+    opts: SaveOptions = {},
+  ): Promise<void> {
     return this.web.saveChunkDeltas(cx, cy, deltas, opts.updatedAt);
   }
 }

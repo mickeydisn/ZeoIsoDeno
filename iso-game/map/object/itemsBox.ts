@@ -5,14 +5,14 @@
  * It supports different types (starting with "text") and is extensible.
  */
 
-import type { ItemsBox } from "@engine/map/types.ts";
+import type { ItemsBox } from "@iso-engine/map/types.ts";
 
 // The types live in the protocol (the web app reads them too).
 export type {
   ItemsBox,
   ItemsBoxContent,
   ItemsBoxType,
-} from "@engine/map/types.ts";
+} from "@iso-engine/map/types.ts";
 
 export function createItemsBox(title: string, text: string): ItemsBox {
   const now = Date.now();

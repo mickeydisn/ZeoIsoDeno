@@ -14,7 +14,7 @@
 
 import { mapDB } from "../db/mapWebDatabase.ts";
 import { gameServer } from "./cachedPersistence.ts";
-import { log } from "@engine/core/log.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 export interface SyncResult {
   pushed: number;
@@ -38,7 +38,10 @@ export async function syncChunksAtStart(): Promise<SyncResult> {
       if (remoteAt === undefined || localAt > remoteAt) {
         const deltas = await mapDB.loadDeltas(cx, cy);
         if (!deltas.length) continue;
-        await gameServer.saveChunk(cx, cy, deltas, { replace: true, updatedAt: localAt });
+        await gameServer.saveChunk(cx, cy, deltas, {
+          replace: true,
+          updatedAt: localAt,
+        });
         out.pushed++;
       } else if (remoteAt > localAt) {
         const rows = await gameServer.loadChunk(cx, cy);

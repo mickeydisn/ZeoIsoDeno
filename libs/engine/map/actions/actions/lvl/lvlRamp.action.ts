@@ -5,13 +5,12 @@
  *               to `toLvl`, along an axis defined by a direction vector.
  */
 
-import { lerp } from "@engine/core/num.ts";
+import { lerp } from "@iso-engine/core/num.ts";
 import { iterShape } from "../../utils/geometry.ts";
 import { BaseTileActionConfig, defineAction } from "../../utils/types.ts";
 import { ShapeConfig } from "../../utils/withShape.ts";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
 
 /**
  * Projects point (px, py) onto the axis from (ax, ay) to (bx, by).

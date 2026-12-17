@@ -13,11 +13,14 @@
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
 import { exists, fail } from "../../libs/server/files.ts";
-import { BUILDING_CONF_DIR } from "../../libs/engine/config/paths.ts";
+import { BUILDING_CONF_DIR } from "@iso-engine/config/paths.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
 
-export const CONFIG_DIR = pathFrom(import.meta.url, `../../${BUILDING_CONF_DIR}`);
+export const CONFIG_DIR = pathFrom(
+  import.meta.url,
+  `../../${BUILDING_CONF_DIR}`,
+);
 /** Loaded when the editor starts; cannot be deleted. */
 export const TEMPLATE_NAME = "default";
 
@@ -29,11 +32,21 @@ export async function listConfigs(): Promise<string[]> {
   for await (const e of Deno.readDir(CONFIG_DIR)) {
     if (e.isFile && e.name.endsWith(".json")) names.push(e.name.slice(0, -5));
   }
-  return names.sort((a, b) => (a === TEMPLATE_NAME ? -1 : b === TEMPLATE_NAME ? 1 : a.localeCompare(b)));
+  return names.sort((
+    a,
+    b,
+  ) => (a === TEMPLATE_NAME
+    ? -1
+    : b === TEMPLATE_NAME
+    ? 1
+    : a.localeCompare(b))
+  );
 }
 
 /** The :name param, or null after answering 400. */
-function nameParam(ctx: Context & { params: { name?: string } }): string | null {
+function nameParam(
+  ctx: Context & { params: { name?: string } },
+): string | null {
   const name = ctx.params.name ?? "";
   if (NAME.test(name)) return name;
   fail(ctx, 400, "name: letters, digits, _ and - only");
@@ -49,7 +62,9 @@ export function addConfigRoutes(router: Router): void {
   router.get("/generator-building/api/configs/:name", async (ctx) => {
     const name = nameParam(ctx);
     if (!name) return;
-    if (!(await exists(pathOf(name)))) return fail(ctx, 404, `${name}.json not found`);
+    if (!(await exists(pathOf(name)))) {
+      return fail(ctx, 404, `${name}.json not found`);
+    }
     ctx.response.type = "application/json";
     ctx.response.body = await Deno.readTextFile(pathOf(name));
   });
@@ -71,7 +86,9 @@ export function addConfigRoutes(router: Router): void {
     const name = nameParam(ctx);
     if (!name) return;
     try {
-      await configStore.remove("generator-building", name, { by: writerOf(ctx) });
+      await configStore.remove("generator-building", name, {
+        by: writerOf(ctx),
+      });
       ctx.response.body = { deleted: name };
     } catch (error) {
       answerStoreError(ctx, error);
@@ -80,7 +97,11 @@ export function addConfigRoutes(router: Router): void {
 }
 
 /** Writes the request body (JSON) as `name` through the store. `create`: 409 if it exists. True when saved. */
-async function save(ctx: Context, name: string, create: boolean): Promise<boolean> {
+async function save(
+  ctx: Context,
+  name: string,
+  create: boolean,
+): Promise<boolean> {
   let raw: unknown;
   try {
     raw = JSON.parse(await ctx.request.body.text());
@@ -89,7 +110,10 @@ async function save(ctx: Context, name: string, create: boolean): Promise<boolea
     return false;
   }
   try {
-    await configStore.write("generator-building", name, raw, { create, by: writerOf(ctx) });
+    await configStore.write("generator-building", name, raw, {
+      create,
+      by: writerOf(ctx),
+    });
     ctx.response.body = create ? { created: name } : { saved: name };
     return true;
   } catch (error) {

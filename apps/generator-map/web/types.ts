@@ -1,7 +1,13 @@
 /** Types of the Map Generator app: the engine's, plus the app's own. */
-export * from "../../../libs/engine/generator/map/types.ts";
+export * from "@iso-engine/generator/map/types.ts";
 
-export type InspectorTab = "world" | "noise" | "relief" | "biomes" | "items" | "json";
+export type InspectorTab =
+  | "world"
+  | "noise"
+  | "relief"
+  | "biomes"
+  | "items"
+  | "json";
 
 /** What the map shows (a preference, not saved with the config). */
 export interface PreviewArea {
@@ -23,4 +29,4 @@ export {
   pixelScale,
   pixelStep,
   readFilters,
-} from "../../../libs/engine/generator/map/view.ts";
+} from "@iso-engine/generator/map/view.ts";

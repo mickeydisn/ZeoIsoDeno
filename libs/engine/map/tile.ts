@@ -1,7 +1,7 @@
 import type { MapStore } from "./store.ts";
 import type { GenCell, RecordRawItem } from "./source.ts";
 import type { ItemsBox } from "./types.ts";
-import { AXE_DIRECTION, AXE_DIRECTION2 } from "@engine/core/const.ts";
+import { AXE_DIRECTION, AXE_DIRECTION2 } from "@iso-engine/core/const.ts";
 import { applyTileDelta, diffTile, type FlatTileDelta } from "./tileDelta.ts";
 
 export type TileBuildInfo = {
@@ -41,7 +41,14 @@ export class Tile {
   itemsRemoved: boolean = false;
   building?: TileBuild;
 
-  constructor(map: MapStore, x: number, y: number, cx: number, cy: number, cell: GenCell) {
+  constructor(
+    map: MapStore,
+    x: number,
+    y: number,
+    cx: number,
+    cy: number,
+    cell: GenCell,
+  ) {
     this.x = x;
     this.y = y;
     this.map = map;
@@ -215,6 +222,7 @@ export class Tile {
     return this.map.getChunk(this.cx, this.cy);
   }
   get isLoaded() {
-    return (this.getChunk?.isLoaded ?? false) && (this.map.source.contains?.(this.x, this.y) ?? true);
+    return (this.getChunk?.isLoaded ?? false) &&
+      (this.map.source.contains?.(this.x, this.y) ?? true);
   }
 }

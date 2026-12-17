@@ -3,7 +3,7 @@ import {
   IndexedHandlers,
 } from "@iso-game/core/bus/handlerCmd.ts";
 import { TBaseMessage, THandlerContext } from "@iso-game/core/bus/type.ts";
-import { log } from "@engine/core/log.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 // ----
 

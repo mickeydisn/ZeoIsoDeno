@@ -1,7 +1,7 @@
 // Player and mouse state. Nothing here imports render code: the player's
 // sprite animator lives in the draw context (`DrawContext.playerAnim`).
 import { DEFAULT_USERNAME } from "@iso-game/protocol/types.ts";
-import { log } from "@engine/core/log.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 /** A climb: the player is blocked at a tile edge and rises to the next tile. */
 export interface PlayerClimb {

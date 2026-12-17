@@ -2,8 +2,8 @@ import { Chunk } from "./chunk.ts";
 import { Tile } from "./tile.ts";
 import { type MapSync, noSync } from "./sync.ts";
 import type { ChunkSource, GenCell } from "./source.ts";
-import { CHUNK_SIZE } from "@engine/core/const.ts";
-import { log } from "@engine/core/log.ts";
+import { CHUNK_SIZE } from "@iso-engine/core/const.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 export type TileFactory = (
   map: MapStore,
@@ -32,7 +32,8 @@ export class MapStore {
   constructor(source: ChunkSource, options: MapStoreOptions = {}) {
     this.source = source;
     this.sync = options.sync ?? noSync;
-    this.tileFactory = options.tileFactory ?? ((map, x, y, cx, cy, cell) => new Tile(map, x, y, cx, cy, cell));
+    this.tileFactory = options.tileFactory ??
+      ((map, x, y, cx, cy, cell) => new Tile(map, x, y, cx, cy, cell));
   }
 
   newTile(x: number, y: number, cx: number, cy: number, cell: GenCell): Tile {
@@ -80,7 +81,9 @@ export class MapStore {
       }
       // Fire-and-forget: load saved deltas after chunk generation
       this.loadChunkDeltas(chunk).then(() => {
-        log.debug(`[MapStore] Finished loading deltas for chunk (${cx}, ${cy})`);
+        log.debug(
+          `[MapStore] Finished loading deltas for chunk (${cx}, ${cy})`,
+        );
         chunk.isLoaded = true; // Mark chunk as fully loaded after applying deltas
       });
     }
@@ -92,7 +95,10 @@ export class MapStore {
       const deltas = await this.sync.loadChunk(chunk.cx, chunk.cy);
       if (deltas && deltas.length > 0) chunk.applyDeltas(deltas);
     } catch (error) {
-      log.error(`[MapStore] Failed to load deltas for chunk ${chunk.cx}_${chunk.cy}:`, error);
+      log.error(
+        `[MapStore] Failed to load deltas for chunk ${chunk.cx}_${chunk.cy}:`,
+        error,
+      );
     }
   }
 
@@ -121,18 +127,24 @@ export class MapStore {
   getTileNoGen(x: number, y: number) {
     const [cx, cy, modx, mody] = this.chunkPoint(x, y);
     const chunk = this.getExistingChunk(cx, cy);
-    return chunk ? chunk.get(modx, mody) : this.newTile(x, y, cx, cy, this.source.cellAt(x, y));
+    return chunk
+      ? chunk.get(modx, mody)
+      : this.newTile(x, y, cx, cy, this.source.cellAt(x, y));
   }
 
   getTileColor(x: number, y: number) {
     const [cx, cy, modx, mody] = this.chunkPoint(x, y);
     const chunk = this.getExistingChunk(cx, cy);
-    return chunk ? chunk.get(modx, mody)?.color : this.source.cellAt(x, y).genColor;
+    return chunk
+      ? chunk.get(modx, mody)?.color
+      : this.source.cellAt(x, y).genColor;
   }
 
   getTileLvl(x: number, y: number) {
     const [cx, cy, modx, mody] = this.chunkPoint(x, y);
     const chunk = this.getExistingChunk(cx, cy);
-    return chunk ? chunk.get(modx, mody)?.lvl : this.source.cellAt(x, y).genLvl2;
+    return chunk
+      ? chunk.get(modx, mody)?.lvl
+      : this.source.cellAt(x, y).genLvl2;
   }
 }

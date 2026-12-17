@@ -7,7 +7,7 @@
  * reads them as they are); the tab shows them as one row and edits the 4 together.
  */
 
-import type { ItemDef } from "../../../../libs/engine/generator/map/types.ts";
+import type { ItemDef } from "@iso-engine/generator/map/types.ts";
 
 export const DIRS = ["_NE", "_SE", "_SW", "_NW"] as const;
 
@@ -25,7 +25,15 @@ export interface ItemGroup {
   eq: number;
 }
 
-export type ItemField = "asset" | "filter" | "mod" | "eq" | "l0" | "l1" | "fmin" | "fmax";
+export type ItemField =
+  | "asset"
+  | "filter"
+  | "mod"
+  | "eq"
+  | "l0"
+  | "l1"
+  | "fmin"
+  | "fmax";
 
 const KEY_RE = /^(.*?)(_NE|_SE|_SW|_NW)?(#.*)?$/;
 
@@ -35,18 +43,39 @@ function splitKey(key: string): { asset: string; dir: string; suffix: string } {
 }
 
 const same = (a: ItemDef, b: ItemDef) =>
-  a.b.join() === b.b.join() && a.l[0] === b.l[0] && a.l[1] === b.l[1] && a.cFilter === b.cFilter &&
-  a.flore.mod === b.flore.mod && a.flore.min === b.flore.min && a.flore.max === b.flore.max;
+  a.b.join() === b.b.join() && a.l[0] === b.l[0] && a.l[1] === b.l[1] &&
+  a.cFilter === b.cFilter &&
+  a.flore.mod === b.flore.mod && a.flore.min === b.flore.min &&
+  a.flore.max === b.flore.max;
 
 function groupAt(items: ItemDef[], i: number): ItemGroup {
   const first = items[i], k0 = splitKey(first.key);
-  const lone: ItemGroup = { start: i, size: 1, asset: k0.asset, suffix: k0.suffix, mod: first.flore.mod, eq: first.flore.eq };
-  if (i + 4 > items.length || first.flore.mod % 4 || first.flore.eq % 4) return lone;
+  const lone: ItemGroup = {
+    start: i,
+    size: 1,
+    asset: k0.asset,
+    suffix: k0.suffix,
+    mod: first.flore.mod,
+    eq: first.flore.eq,
+  };
+  if (i + 4 > items.length || first.flore.mod % 4 || first.flore.eq % 4) {
+    return lone;
+  }
   for (let d = 0; d < 4; d++) {
     const it = items[i + d], k = splitKey(it.key);
-    if (!same(first, it) || it.flore.eq !== first.flore.eq + d || k.dir !== DIRS[d] || k.asset !== k0.asset || k.suffix !== k0.suffix) return lone;
+    if (
+      !same(first, it) || it.flore.eq !== first.flore.eq + d ||
+      k.dir !== DIRS[d] || k.asset !== k0.asset || k.suffix !== k0.suffix
+    ) return lone;
   }
-  return { start: i, size: 4, asset: k0.asset, suffix: k0.suffix, mod: first.flore.mod / 4, eq: first.flore.eq / 4 };
+  return {
+    start: i,
+    size: 4,
+    asset: k0.asset,
+    suffix: k0.suffix,
+    mod: first.flore.mod / 4,
+    eq: first.flore.eq / 4,
+  };
 }
 
 /** The rows of a biome, in file order. */
@@ -77,22 +106,39 @@ export const FIELD_PATH: Record<ItemField, (string | number)[]> = {
 };
 
 /** The row's value of a field, as the tab shows it. */
-export function groupValue(items: ItemDef[], g: ItemGroup, f: ItemField): string | number {
+export function groupValue(
+  items: ItemDef[],
+  g: ItemGroup,
+  f: ItemField,
+): string | number {
   const it = items[g.start];
   switch (f) {
-    case "asset": return g.asset;
-    case "filter": return it.cFilter;
-    case "mod": return g.mod;
-    case "eq": return g.eq;
-    case "l0": return it.l[0];
-    case "l1": return it.l[1];
-    case "fmin": return it.flore.min;
-    case "fmax": return it.flore.max;
+    case "asset":
+      return g.asset;
+    case "filter":
+      return it.cFilter;
+    case "mod":
+      return g.mod;
+    case "eq":
+      return g.eq;
+    case "l0":
+      return it.l[0];
+    case "l1":
+      return it.l[1];
+    case "fmin":
+      return it.flore.min;
+    case "fmax":
+      return it.flore.max;
   }
 }
 
 /** items.items with a row's field set on each of its entries. */
-export function setGroupField(items: ItemDef[], g: ItemGroup, f: ItemField, v: string | number): ItemDef[] {
+export function setGroupField(
+  items: ItemDef[],
+  g: ItemGroup,
+  f: ItemField,
+  v: string | number,
+): ItemDef[] {
   const out = items.slice();
   for (let d = 0; d < g.size; d++) {
     const it = items[g.start + d], k = splitKey(it.key);
@@ -112,7 +158,10 @@ export function setGroupField(items: ItemDef[], g: ItemGroup, f: ItemField, v: s
         next = { ...it, flore: { ...it.flore, mod: g.size === 4 ? n * 4 : n } };
         break;
       case "eq":
-        next = { ...it, flore: { ...it.flore, eq: g.size === 4 ? n * 4 + d : n } };
+        next = {
+          ...it,
+          flore: { ...it.flore, eq: g.size === 4 ? n * 4 + d : n },
+        };
         break;
       case "l0":
         next = { ...it, l: [n, it.l[1]] };

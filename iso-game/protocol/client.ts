@@ -20,7 +20,7 @@ export type {
   THandlerContext,
 } from "../core/bus/type.ts";
 
-import { ACTION_REGISTRY as MAP_ACTIONS } from "@engine/map/actions/actions/registry.ts";
+import { ACTION_REGISTRY as MAP_ACTIONS } from "@iso-engine/map/actions/actions/registry.ts";
 import { GAME_ACTIONS } from "../map/gameActions.ts";
 
 /** Every action a potion can run (the shared map ones and the game's). */

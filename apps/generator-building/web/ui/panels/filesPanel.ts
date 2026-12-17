@@ -5,10 +5,16 @@
  * default.json is opened at start and cannot be deleted.
  * Also drives the header: Reload, Revert, Save (Ctrl+S) and the status line.
  */
-import type { BuildingConfig } from "../../../../../libs/engine/generator/building/types.ts";
+import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { EditorContext } from "../../state.ts";
-import { normalizeConfig } from "../../../../../libs/engine/generator/building/config/normalize.ts";
-import { byId, delegate, esc, isTyping, warnBeforeUnload } from "../../../../../libs/web/dom.ts";
+import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
+import {
+  byId,
+  delegate,
+  esc,
+  isTyping,
+  warnBeforeUnload,
+} from "../../../../../libs/web/dom.ts";
 import { fetchJson } from "../../../../../libs/web/http.ts";
 import { configClient } from "../../../../../libs/web/configClient.ts";
 
@@ -21,7 +27,10 @@ const toJson = (cfg: BuildingConfig) => JSON.stringify(cfg, null, 2);
 
 /** Writes are signed (configClient): the change they make is known as this page's. */
 const api = <T>(path: string, init?: RequestInit): Promise<T> =>
-  fetchJson<T>(`${API}${path}`, init?.method && init.method !== "GET" ? configClient.sign(init) : init);
+  fetchJson<T>(
+    `${API}${path}`,
+    init?.method && init.method !== "GET" ? configClient.sign(init) : init,
+  );
 
 export class FilesPanel {
   private files: string[] = [];
@@ -50,8 +59,14 @@ export class FilesPanel {
     // A building config saved, created or deleted elsewhere: the list (and the open file, unless edited) read again.
     configClient.onSettled({ domain: "generator-building" }, (changes) => {
       const open = this.current;
-      const touched = !!open && changes.some((c) => c.kind === "resync" || c.name === open);
-      if (touched && this.dirty) this.status(`${open}.json changed elsewhere: Reload to see it (drops the unsaved changes).`, "error");
+      const touched = !!open &&
+        changes.some((c) => c.kind === "resync" || c.name === open);
+      if (touched && this.dirty) {
+        this.status(
+          `${open}.json changed elsewhere: Reload to see it (drops the unsaved changes).`,
+          "error",
+        );
+      }
       const job = touched && !this.dirty ? this.reload() : this.refreshList();
       job.catch((e) => this.status((e as Error).message, "error"));
     }, { others: true });
@@ -66,10 +81,14 @@ export class FilesPanel {
 
   /** Reads the file list and the open file again (asks first to drop unsaved changes). */
   private async reload(): Promise<void> {
-    if (this.current && this.dirty && !confirm(`Drop the unsaved changes of ${this.current}.json?`)) return;
+    if (
+      this.current && this.dirty &&
+      !confirm(`Drop the unsaved changes of ${this.current}.json?`)
+    ) return;
     await this.refreshList();
-    if (this.current && this.files.includes(this.current)) await this.load(this.current);
-    else this.update(this.ctx.state.cfg);
+    if (this.current && this.files.includes(this.current)) {
+      await this.load(this.current);
+    } else this.update(this.ctx.state.cfg);
   }
 
   private render(): void {
@@ -78,20 +97,30 @@ export class FilesPanel {
         const open = f === this.current;
         const actions = this.confirming === f
           ? `<span class="small">Delete ${esc(f)}.json?</span>
-             <button data-cf-yes="${esc(f)}" class="danger solid">Yes, delete</button>
+             <button data-cf-yes="${
+            esc(f)
+          }" class="danger solid">Yes, delete</button>
              <button data-cf-no>No</button>`
-          : `<button data-cf-open="${esc(f)}" title="open this file (replaces the current config)">Open</button>
+          : `<button data-cf-open="${
+            esc(f)
+          }" title="open this file (replaces the current config)">Open</button>
              ${
             f === TEMPLATE_NAME
               ? `<button disabled title="${TEMPLATE_NAME}.json is opened at start: it cannot be deleted">Delete</button>`
-              : `<button data-cf-del="${esc(f)}" title="delete this file">Delete</button>`
+              : `<button data-cf-del="${
+                esc(f)
+              }" title="delete this file">Delete</button>`
           }`;
-        return `<li class="${open ? "cur" : ""}"><span class="cf-name">${esc(f)}.json${
+        return `<li class="${open ? "cur" : ""}"><span class="cf-name">${
+          esc(f)
+        }.json${
           open ? ` <span class="small">(open)</span>` : ""
         }</span><span class="cf-act">${actions}</span></li>`;
       })
       .join("");
-    this.root.innerHTML = `<ul class="cf-list">${rows || `<li class="small">No file.</li>`}</ul>
+    this.root.innerHTML = `<ul class="cf-list">${
+      rows || `<li class="small">No file.</li>`
+    }</ul>
       <div class="btn-row">
         <button id="cf-new" title="save the current config into a new file">New…</button>
       </div>`;
@@ -108,7 +137,12 @@ export class FilesPanel {
       : "Save the config into a new file (Ctrl+S)";
     this.btnRevert.disabled = !this.current || !dirty;
     if (!this.current) return this.status("Not saved to a file.", "warn");
-    this.status(dirty ? `${this.current}.json · unsaved changes` : `${this.current}.json · saved`, dirty ? "warn" : undefined);
+    this.status(
+      dirty
+        ? `${this.current}.json · unsaved changes`
+        : `${this.current}.json · saved`,
+      dirty ? "warn" : undefined,
+    );
   }
 
   private status(text: string, kind?: "error" | "warn"): void {
@@ -140,7 +174,11 @@ export class FilesPanel {
 
   private async save(name: string): Promise<void> {
     const json = toJson(this.ctx.state.cfg);
-    await api(`/${name}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: json });
+    await api(`/${name}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: json,
+    });
     this.current = name;
     this.savedJson = json;
     this.render();
@@ -148,7 +186,9 @@ export class FilesPanel {
 
   /** Saves the current config into a new file, which becomes the open one. */
   private async create(): Promise<void> {
-    const name = prompt("New config file name (letters, digits, _ -), saved from the current config:")?.trim();
+    const name = prompt(
+      "New config file name (letters, digits, _ -), saved from the current config:",
+    )?.trim();
     if (!name) return;
     if (!NAME.test(name)) return alert("Use letters, digits, _ and - only.");
     if (this.files.includes(name)) return alert(`${name}.json already exists.`);
@@ -156,7 +196,11 @@ export class FilesPanel {
     cfg.id = name;
     cfg.name = name;
     const json = toJson(cfg);
-    await api(`/${name}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: json });
+    await api(`/${name}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: json,
+    });
     this.current = name;
     this.savedJson = json;
     await this.refreshList();
@@ -170,12 +214,19 @@ export class FilesPanel {
   }
 
   private bind(): void {
-    const run = (job: () => Promise<void>) => job().catch((e) => this.status((e as Error).message, "error"));
-    const save = () => run(() => this.current ? this.save(this.current) : this.create());
+    const run = (job: () => Promise<void>) =>
+      job().catch((e) => this.status((e as Error).message, "error"));
+    const save = () =>
+      run(() => this.current ? this.save(this.current) : this.create());
     byId("btnReload").addEventListener("click", () => run(() => this.reload()));
     this.btnSave.addEventListener("click", save);
     this.btnRevert.addEventListener("click", () => {
-      if (this.current && confirm(`Back to the saved ${this.current}.json? The changes since are lost.`)) {
+      if (
+        this.current &&
+        confirm(
+          `Back to the saved ${this.current}.json? The changes since are lost.`,
+        )
+      ) {
         run(() => this.load(this.current));
       }
     });

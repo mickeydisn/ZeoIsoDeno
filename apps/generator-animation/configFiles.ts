@@ -14,14 +14,19 @@
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
 import { exists, fail, readPngSize } from "../../libs/server/files.ts";
-import { isPng } from "../../libs/engine/raster/png.ts";
-import { ANIM_CONF_DIR, ANIM_REF_DIR, ASSET_CONF_NAME, ASSET_GEN_DIRECTORY_PATH } from "../../libs/engine/config/paths.ts";
+import { isPng } from "@iso-engine/raster/png.ts";
+import {
+  ANIM_CONF_DIR,
+  ANIM_REF_DIR,
+  ASSET_CONF_NAME,
+  ASSET_GEN_DIRECTORY_PATH,
+} from "@iso-engine/config/paths.ts";
 import {
   DEFAULT_VARIANT,
   defaultVariant,
   formatVariant,
   normalizeVariant,
-} from "../../libs/engine/generator/anim/model.ts";
+} from "@iso-engine/generator/anim/model.ts";
 import type { ServerState, SourceSheet, Variant } from "./web/types.ts";
 import { addStoreRoutes } from "../../libs/server/config/http.ts";
 
@@ -42,25 +47,44 @@ export async function readSources(dir = REF_ABS): Promise<SourceSheet[]> {
     const size = await readPngSize(`${dir}/${e.name}`);
     if (size) out.push({ file: e.name, ...size });
   }
-  return out.sort((a, b) => a.file.localeCompare(b.file, undefined, { numeric: true }));
+  return out.sort((a, b) =>
+    a.file.localeCompare(b.file, undefined, { numeric: true })
+  );
 }
 
 /** Every variant of the config folder (default.json written first if missing). */
-export async function readVariants(): Promise<{ variants: Record<string, Variant>; errors: string[] }> {
+export async function readVariants(): Promise<
+  { variants: Record<string, Variant>; errors: string[] }
+> {
   await Deno.mkdir(CONF_ABS, { recursive: true });
   const defaultPath = `${CONF_ABS}/${DEFAULT_VARIANT}.json`;
-  if (!(await exists(defaultPath))) await Deno.writeTextFile(defaultPath, formatVariant(defaultVariant()));
+  if (!(await exists(defaultPath))) {
+    await Deno.writeTextFile(defaultPath, formatVariant(defaultVariant()));
+  }
   const variants: Record<string, Variant> = {};
   const errors: string[] = [];
   const names: string[] = [];
   for await (const e of Deno.readDir(CONF_ABS)) {
     const name = e.name.replace(/\.json$/, "");
-    if (e.isFile && e.name.endsWith(".json") && ASSET_CONF_NAME.test(name)) names.push(name);
+    if (e.isFile && e.name.endsWith(".json") && ASSET_CONF_NAME.test(name)) {
+      names.push(name);
+    }
   }
-  names.sort((a, b) => (a === DEFAULT_VARIANT ? -1 : b === DEFAULT_VARIANT ? 1 : a.localeCompare(b)));
+  names.sort((
+    a,
+    b,
+  ) => (a === DEFAULT_VARIANT
+    ? -1
+    : b === DEFAULT_VARIANT
+    ? 1
+    : a.localeCompare(b))
+  );
   for (const name of names) {
     try {
-      variants[name] = normalizeVariant(JSON.parse(await Deno.readTextFile(`${CONF_ABS}/${name}.json`)), name);
+      variants[name] = normalizeVariant(
+        JSON.parse(await Deno.readTextFile(`${CONF_ABS}/${name}.json`)),
+        name,
+      );
       variants[name].name = name;
     } catch (error) {
       errors.push(`${name}.json: ${(error as Error).message}`);
@@ -90,7 +114,9 @@ export function addConfigRoutes(router: Router): void {
   router.get(`${API}/image`, async (ctx) => {
     const file = ctx.request.url.searchParams.get("file") ?? "";
     const path = `${REF_ABS}/${file}`;
-    if (!SHEET_FILE.test(file) || !(await exists(path))) return fail(ctx, 404, `${file}: no such reference sheet`);
+    if (!SHEET_FILE.test(file) || !(await exists(path))) {
+      return fail(ctx, 404, `${file}: no such reference sheet`);
+    }
     ctx.response.type = "image/png";
     ctx.response.headers.set("Cache-Control", "no-cache");
     ctx.response.body = await Deno.readFile(path);
@@ -102,18 +128,27 @@ export function addConfigRoutes(router: Router): void {
   addStoreRoutes(router, {
     domain: "generator-animation",
     path: `${API}/variants`,
-    saved: (name, { entry }) => ({ saved: `${ANIM_CONF_DIR}/${name}.json`, variant: entry.value }),
+    saved: (name, { entry }) => ({
+      saved: `${ANIM_CONF_DIR}/${name}.json`,
+      variant: entry.value,
+    }),
     deleted: (name) => ({ deleted: `${ANIM_CONF_DIR}/${name}.json` }),
   });
 
   router.put(`${API}/export/:dir/:file`, async (ctx) => {
     const { dir = "", file = "" } = ctx.params as Params;
-    if (!ASSET_CONF_NAME.test(dir)) return fail(ctx, 400, "folder: letters, digits, _ and - only");
-    if (!SHEET_FILE.test(file)) return fail(ctx, 400, `${file}: not a PNG file name`);
+    if (!ASSET_CONF_NAME.test(dir)) {
+      return fail(ctx, 400, "folder: letters, digits, _ and - only");
+    }
+    if (!SHEET_FILE.test(file)) {
+      return fail(ctx, 400, `${file}: not a PNG file name`);
+    }
     const bytes = new Uint8Array(await ctx.request.body.arrayBuffer());
     if (!isPng(bytes)) return fail(ctx, 400, "the body is not a PNG");
     await Deno.mkdir(`${GEN_ABS}/${dir}`, { recursive: true });
     await Deno.writeFile(`${GEN_ABS}/${dir}/${file}`, bytes);
-    ctx.response.body = { written: `${ASSET_GEN_DIRECTORY_PATH}/${dir}/${file}` };
+    ctx.response.body = {
+      written: `${ASSET_GEN_DIRECTORY_PATH}/${dir}/${file}`,
+    };
   });
 }

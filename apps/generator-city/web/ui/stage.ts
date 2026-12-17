@@ -6,15 +6,22 @@
  * area. Everything is drawn in the map's draw hook, in world tiles: the
  * result's tile (x, y) is world tile (area.x + x, area.y + y).
  */
-import { CITY_RADIUS } from "../../../../libs/engine/generator/city/sim/city.ts";
-import type { SimResult } from "../../../../libs/engine/generator/city/sim/run.ts";
-import type { TerrainParams } from "../../../../libs/engine/generator/city/sim/terrain.ts";
+import { CITY_RADIUS } from "@iso-engine/generator/city/sim/city.ts";
+import type { SimResult } from "@iso-engine/generator/city/sim/run.ts";
+import type { TerrainParams } from "@iso-engine/generator/city/sim/terrain.ts";
 import type { WorldTransform } from "../../../../libs/web/blockMap.ts";
-import { buildingTypeIndex, type Frame, FrameCache, type Layers, paintFrame } from "./render.ts";
-import type { CitySectionKey } from "@engine/generator/city/conf.ts";
+import {
+  buildingTypeIndex,
+  type Frame,
+  FrameCache,
+  type Layers,
+  paintFrame,
+} from "./render.ts";
+import type { CitySectionKey } from "@iso-engine/generator/city/conf.ts";
 
 function token(name: string, fallback: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+  return getComputedStyle(document.documentElement).getPropertyValue(name)
+    .trim() || fallback;
 }
 
 export class CityLayer {
@@ -29,7 +36,11 @@ export class CityLayer {
   private colors: Record<CitySectionKey, string>;
 
   /** `area()`: the city area asked (its border is drawn before a result arrives). `redraw()`: draw the map again. */
-  constructor(layers: Layers, private readonly area: () => TerrainParams, private readonly redraw: () => void) {
+  constructor(
+    layers: Layers,
+    private readonly area: () => TerrainParams,
+    private readonly redraw: () => void,
+  ) {
     this.layers = { ...layers };
     this.colors = {
       mainRoad: token("--accent", "#e2a53a"),
@@ -73,14 +84,22 @@ export class CityLayer {
     const i = y * size + x;
     const parts = [`world (${wx}, ${wy}) · area (${x}, ${y})`];
     const base = r.terrain.lvl[i], now = f.lvl[i];
-    parts.push(Math.abs(base - now) < 0.01 ? `lvl ${base.toFixed(1)}` : `lvl ${base.toFixed(1)} → ${now.toFixed(1)}`);
+    parts.push(
+      Math.abs(base - now) < 0.01
+        ? `lvl ${base.toFixed(1)}`
+        : `lvl ${base.toFixed(1)} → ${now.toFixed(1)}`,
+    );
     if (r.terrain.water[i]) parts.push("water");
     if (r.terrain.block[i]) parts.push("blocked");
     if (f.frise[i]) parts.push("frise");
-    if (f.color[i] !== -1) parts.push(`road #${f.color[i].toString(16).padStart(6, "0")}`);
+    if (f.color[i] !== -1) {
+      parts.push(`road #${f.color[i].toString(16).padStart(6, "0")}`);
+    }
     if (f.build[i]) {
       const s = r.steps.find((st) => st.building?.id === f.build[i] - 1);
-      if (s?.building) parts.push(`building ${s.building.id + 1}: ${s.building.type}`);
+      if (s?.building) {
+        parts.push(`building ${s.building.id + 1}: ${s.building.type}`);
+      }
     }
     let best: { d: number; n: SimResult["nodes"][number] } | null = null;
     for (const n of r.nodes) {
@@ -88,7 +107,11 @@ export class CityLayer {
       const d = Math.hypot(n.x - x, n.y - y);
       if (d <= 2 && (!best || d < best.d)) best = { d, n };
     }
-    if (best) parts.push(`node: power ${best.n.power} (end), ${best.n.links} links (end), step ${best.n.createdAt}`);
+    if (best) {
+      parts.push(
+        `node: power ${best.n.power} (end), ${best.n.links} links (end), step ${best.n.createdAt}`,
+      );
+    }
     return parts.join(" · ");
   }
 
@@ -106,14 +129,28 @@ export class CityLayer {
       this.painted = key;
       this.canvas.width = this.canvas.height = size;
       const img = new ImageData(size, size);
-      paintFrame(r, this.frames.at(this.step), { ...this.layers, relief: shade }, this.typeIndex, img.data, false);
+      paintFrame(
+        r,
+        this.frames.at(this.step),
+        { ...this.layers, relief: shade },
+        this.typeIndex,
+        img.data,
+        false,
+      );
       this.canvas.getContext("2d")!.putImageData(img, 0, 0);
     }
     ctx.imageSmoothingEnabled = t.ppt < 1;
-    ctx.drawImage(this.canvas, t.sx(o.x), t.sy(o.y), size * t.ppt, size * t.ppt);
+    ctx.drawImage(
+      this.canvas,
+      t.sx(o.x),
+      t.sy(o.y),
+      size * t.ppt,
+      size * t.ppt,
+    );
 
     // Area tile (x, y) -> canvas: the centre of the tile.
-    const sx = (x: number) => t.sx(o.x + x + 0.5), sy = (y: number) => t.sy(o.y + y + 0.5);
+    const sx = (x: number) => t.sx(o.x + x + 0.5),
+      sy = (y: number) => t.sy(o.y + y + 0.5);
     this.drawGraph(ctx, r, sx, sy, t.ppt);
   }
 
@@ -128,7 +165,13 @@ export class CityLayer {
     ctx.restore();
   }
 
-  private drawGraph(ctx: CanvasRenderingContext2D, r: SimResult, sx: (x: number) => number, sy: (y: number) => number, scale: number): void {
+  private drawGraph(
+    ctx: CanvasRenderingContext2D,
+    r: SimResult,
+    sx: (x: number) => number,
+    sy: (y: number) => number,
+    scale: number,
+  ): void {
     const done = r.steps.slice(0, this.step);
 
     let center = r.start as { x: number; y: number };
@@ -148,7 +191,9 @@ export class CityLayer {
         if (s.kind === "none") continue;
         ctx.strokeStyle = this.colors[s.section];
         ctx.lineWidth = s.kind === "building" ? 1.5 : 2.5;
-        ctx.setLineDash(s.kind === "connect" ? [5, 4] : s.kind === "building" ? [2, 3] : []);
+        ctx.setLineDash(
+          s.kind === "connect" ? [5, 4] : s.kind === "building" ? [2, 3] : [],
+        );
         ctx.beginPath();
         ctx.moveTo(sx(s.from[0]), sy(s.from[1]));
         ctx.lineTo(sx(s.to[0]), sy(s.to[1]));
@@ -162,7 +207,9 @@ export class CityLayer {
       for (const n of r.nodes) {
         if (n.createdAt >= this.step && n.createdAt !== 0) continue;
         let rad = 3;
-        if (this.layers.power && final) rad = 3 + Math.sqrt(Math.abs(n.power)) * 1.6;
+        if (this.layers.power && final) {
+          rad = 3 + Math.sqrt(Math.abs(n.power)) * 1.6;
+        }
         ctx.beginPath();
         ctx.arc(sx(n.x), sy(n.y), rad, 0, Math.PI * 2);
         ctx.fillStyle = this.layers.power && final
@@ -188,7 +235,9 @@ export class CityLayer {
       if (last.path && last.path.length >= 4) {
         ctx.beginPath();
         ctx.moveTo(sx(last.path[0]), sy(last.path[1]));
-        for (let i = 2; i < last.path.length; i += 2) ctx.lineTo(sx(last.path[i]), sy(last.path[i + 1]));
+        for (let i = 2; i < last.path.length; i += 2) {
+          ctx.lineTo(sx(last.path[i]), sy(last.path[i + 1]));
+        }
         ctx.stroke();
       }
       for (const [x, y] of [last.from, last.to]) {

@@ -17,9 +17,9 @@ import {
   WORLD_DIR,
   worldDb,
 } from "../../../libs/server/world/serverDatabase.ts";
-import { parseMapFiles } from "../../../libs/engine/generator/map/conf.ts";
-import { MAP_TEMPLATE } from "../../../libs/engine/generator/map/model.ts";
-import { WORLD_DEFAULT } from "../../../libs/engine/world/model.ts";
+import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
+import { MAP_TEMPLATE } from "@iso-engine/generator/map/model.ts";
+import { WORLD_DEFAULT } from "@iso-engine/world/model.ts";
 
 const TEST_WORLD = "_test_world_app";
 

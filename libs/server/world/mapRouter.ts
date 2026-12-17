@@ -1,8 +1,14 @@
 import { type Context, Router } from "https://deno.land/x/oak/mod.ts";
-import { MAP_API } from "../../engine/world/api.ts";
-import type { MapChunksReply, MapDeltasReply, MapFail, MapOk, MapSaveBody } from "../../engine/world/api.ts";
+import { MAP_API } from "@iso-engineworld/api.ts";
+import type {
+  MapChunksReply,
+  MapDeltasReply,
+  MapFail,
+  MapOk,
+  MapSaveBody,
+} from "@iso-engineworld/api.ts";
 import { worldDb } from "./serverDatabase.ts";
-import { WORLD_DEFAULT } from "../../engine/world/model.ts";
+import { WORLD_DEFAULT } from "@iso-engineworld/model.ts";
 
 const mapRouter = new Router();
 
@@ -28,7 +34,10 @@ mapRouter.get(MAP_API.deltas, async (ctx) => {
   try {
     const db = await dbOf(ctx, params.get("world"));
     if (!db) return;
-    ctx.response.body = { success: true, deltas: db.getDeltas(cx, cy) } satisfies MapDeltasReply;
+    ctx.response.body = {
+      success: true,
+      deltas: db.getDeltas(cx, cy),
+    } satisfies MapDeltasReply;
   } catch (error) {
     fail(ctx, 500, (error as Error).message);
   }
@@ -39,7 +48,10 @@ mapRouter.get(MAP_API.chunks, async (ctx) => {
   try {
     const db = await dbOf(ctx, ctx.request.url.searchParams.get("world"));
     if (!db) return;
-    ctx.response.body = { success: true, chunks: db.getChunkTimes() } satisfies MapChunksReply;
+    ctx.response.body = {
+      success: true,
+      chunks: db.getChunkTimes(),
+    } satisfies MapChunksReply;
   } catch (error) {
     fail(ctx, 500, (error as Error).message);
   }
@@ -49,12 +61,24 @@ mapRouter.post(MAP_API.deltas, async (ctx) => {
   try {
     const body = (await ctx.request.body.json()) as Partial<MapSaveBody> | null;
     const { world, cx, cy, deltas, replace, updatedAt } = body ?? {};
-    if (cx === undefined || cy === undefined || !Array.isArray(deltas)) return fail(ctx, 400, "Missing cx, cy or deltas");
+    if (cx === undefined || cy === undefined || !Array.isArray(deltas)) {
+      return fail(ctx, 400, "Missing cx, cy or deltas");
+    }
 
     const db = await dbOf(ctx, world);
     if (!db) return;
-    console.log(`[map/deltas] Saving ${deltas.length} deltas for chunk (${cx}, ${cy})${replace === true ? " (replace)" : ""}`);
-    await db.saveDeltas(cx, cy, deltas, replace === true, Number.isFinite(updatedAt) ? updatedAt : Date.now());
+    console.log(
+      `[map/deltas] Saving ${deltas.length} deltas for chunk (${cx}, ${cy})${
+        replace === true ? " (replace)" : ""
+      }`,
+    );
+    await db.saveDeltas(
+      cx,
+      cy,
+      deltas,
+      replace === true,
+      Number.isFinite(updatedAt) ? updatedAt : Date.now(),
+    );
     ctx.response.body = { success: true } satisfies MapOk;
   } catch (error) {
     fail(ctx, 500, (error as Error).message);

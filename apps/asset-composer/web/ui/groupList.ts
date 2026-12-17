@@ -17,8 +17,8 @@
  */
 import { h, rememberFolders } from "../../../../libs/web/dom.ts";
 import { animIcon } from "../../../../libs/web/icons.ts";
-import { NOT_USED } from "../../../../libs/engine/asset/composer/constants.ts";
-import { animFolderName } from "../../../../libs/engine/asset/animFolder.ts";
+import { NOT_USED } from "@iso-engine/asset/composer/constants.ts";
+import { animFolderName } from "@iso-engine/asset/animFolder.ts";
 import type { ServerConfig, SourceDir } from "../io/workspace.ts";
 import type { ComposerContext } from "./context.ts";
 
@@ -46,7 +46,8 @@ interface MenuFolder {
 
 /** The asset configs (source in img/asset-gen) first, then the others. */
 const byKind = (sourceRoot: string) => (a: ServerConfig, b: ServerConfig) =>
-  Number(!a.source.startsWith(sourceRoot)) - Number(!b.source.startsWith(sourceRoot)) ||
+  Number(!a.source.startsWith(sourceRoot)) -
+    Number(!b.source.startsWith(sourceRoot)) ||
   a.name.localeCompare(b.name);
 
 export class GroupMenuView {
@@ -62,7 +63,9 @@ export class GroupMenuView {
     this.root = ctx.els.groupList;
     this.sources = ctx.els.sourceList;
     this.sources.addEventListener("click", (event) => {
-      const create = (event.target as Element).closest<HTMLElement>("[data-create]");
+      const create = (event.target as Element).closest<HTMLElement>(
+        "[data-create]",
+      );
       if (create) ctx.createConfig(create.dataset.create!);
     });
     this.root.addEventListener("click", (event) => {
@@ -80,12 +83,26 @@ export class GroupMenuView {
     const nodes = this.folders()
       .map((folder) => {
         if (!query || folder.label.toLowerCase().includes(query)) return folder;
-        return { ...folder, groups: folder.groups.filter((g) => g.name.toLowerCase().includes(query)) };
+        return {
+          ...folder,
+          groups: folder.groups.filter((g) =>
+            g.name.toLowerCase().includes(query)
+          ),
+        };
       })
-      .filter((folder) => !query || folder.groups.length || folder.label.toLowerCase().includes(query))
+      .filter((folder) =>
+        !query || folder.groups.length ||
+        folder.label.toLowerCase().includes(query)
+      )
       .map((folder) => this.folderNode(folder));
     this.root.replaceChildren(
-      ...(nodes.length ? nodes : [h("p", { class: "empty" }, query ? "No group matches." : "No config.")]),
+      ...(nodes.length ? nodes : [
+        h(
+          "p",
+          { class: "empty" },
+          query ? "No group matches." : "No config.",
+        ),
+      ]),
     );
     this.renderSources();
   }
@@ -103,7 +120,8 @@ export class GroupMenuView {
           {
             type: "button",
             dataset: { create: s.dir },
-            title: `Creates iso-config/asset-composer/${s.dir}.json: one group per sheet of ${root}/${s.dir}, ` +
+            title:
+              `Creates iso-config/asset-composer/${s.dir}.json: one group per sheet of ${root}/${s.dir}, ` +
               `exported into its asset-opti folder`,
           },
           h("span", { class: "name" }, `+ ${s.dir}`),
@@ -117,11 +135,21 @@ export class GroupMenuView {
     const { ctx } = this;
     const { configs } = this.data();
     const live = (): MenuGroup[] =>
-      ctx.state.groups.map((g) => ({ name: g.name, rows: g.rows.length, anim: ctx.isAnimGroup(g.name) }));
+      ctx.state.groups.map((g) => ({
+        name: g.name,
+        rows: g.rows.length,
+        anim: ctx.isAnimGroup(g.name),
+      }));
     const current = ctx.currentConfig();
     const folders: MenuFolder[] = [];
     if (ctx.hasSource() && current === null) {
-      folders.push({ config: "", label: ctx.workspaceName(), title: "In-memory sheets", live: true, groups: live() });
+      folders.push({
+        config: "",
+        label: ctx.workspaceName(),
+        title: "In-memory sheets",
+        live: true,
+        groups: live(),
+      });
     }
     const sourceRoot = ctx.sourceRoot();
     for (const c of [...configs].sort(byKind(sourceRoot))) {
@@ -129,11 +157,15 @@ export class GroupMenuView {
       folders.push({
         config: c.name,
         label: c.name,
-        title: `iso-config/asset-composer/${c.name}.json\n${c.source || "(folder)"} -> ${c.target || "(folder)"}`,
+        title: `iso-config/asset-composer/${c.name}.json\n${
+          c.source || "(folder)"
+        } -> ${c.target || "(folder)"}`,
         live: isLive,
-        groups: isLive
-          ? live()
-          : c.groups.map((g) => ({ name: g.name, rows: g.rows, anim: g.name !== NOT_USED && g.layout === "anim" })),
+        groups: isLive ? live() : c.groups.map((g) => ({
+          name: g.name,
+          rows: g.rows,
+          anim: g.name !== NOT_USED && g.layout === "anim",
+        })),
       });
     }
     return folders;
@@ -144,15 +176,23 @@ export class GroupMenuView {
     const exported = folder.groups.filter((g) => g.name !== NOT_USED).length;
     const details = h(
       "details",
-      { class: "folder disclose" + (folder.live ? " is-current" : ""), dataset: { folder: key } },
+      {
+        class: "folder disclose" + (folder.live ? " is-current" : ""),
+        dataset: { folder: key },
+      },
       h(
         "summary",
         { attrs: { title: folder.title } },
         folder.label,
-        folder.live && this.ctx.isDirty() && h("span", { class: "dirty-dot", title: "Not saved" }),
+        folder.live && this.ctx.isDirty() &&
+          h("span", { class: "dirty-dot", title: "Not saved" }),
         h("span", { class: "count" }, exported),
       ),
-      h("div", { class: "folder-items" }, ...folder.groups.map((g) => this.itemNode(folder, g))),
+      h(
+        "div",
+        { class: "folder-items" },
+        ...folder.groups.map((g) => this.itemNode(folder, g)),
+      ),
     );
     details.open = (this.toggled.get(key) ?? true) || folder.live;
     return details;
@@ -161,29 +201,48 @@ export class GroupMenuView {
   private itemNode(folder: MenuFolder, group: MenuGroup): HTMLButtonElement {
     const notUsed = group.name === NOT_USED;
     const active = folder.live && group.name === this.ctx.state.activeGroup;
-    const status = notUsed ? (group.rows ? "partial" : "empty") : group.rows ? "used" : "empty";
+    const status = notUsed
+      ? (group.rows ? "partial" : "empty")
+      : group.rows
+      ? "used"
+      : "empty";
     const target = group.anim
-      ? `${animFolderName(group.name)}/anim-1…${Math.max(1, group.rows)}.png (animations)`
+      ? `${animFolderName(group.name)}/anim-1…${
+        Math.max(1, group.rows)
+      }.png (animations)`
       : `${group.name}.png`;
     const title = notUsed
-      ? `Rows in no group: not exported${folder.live ? "" : `\nClick to open ${folder.label}`}`
-      : `${group.rows} ${group.anim ? "animation" : "row"}${group.rows === 1 ? "" : "s"} -> ${target}${
-        folder.live ? "\nDrop rows here. Drag onto the stage to show, or onto a group to reorder." : `\nClick to open ${folder.label}`
+      ? `Rows in no group: not exported${
+        folder.live ? "" : `\nClick to open ${folder.label}`
+      }`
+      : `${group.rows} ${group.anim ? "animation" : "row"}${
+        group.rows === 1 ? "" : "s"
+      } -> ${target}${
+        folder.live
+          ? "\nDrop rows here. Drag onto the stage to show, or onto a group to reorder."
+          : `\nClick to open ${folder.label}`
       }`;
     return h(
       "button",
       {
         type: "button",
-        class: "menu-item" + (active ? " is-active" : "") + (notUsed ? " is-pinned" : ""),
+        class: "menu-item" + (active ? " is-active" : "") +
+          (notUsed ? " is-pinned" : ""),
         draggable: folder.live,
         title,
         dataset: {
           config: folder.config,
           group: group.name,
-          ...(folder.live ? { live: "", drag: JSON.stringify({ kind: "group", name: group.name }) } : {}),
+          ...(folder.live
+            ? {
+              live: "",
+              drag: JSON.stringify({ kind: "group", name: group.name }),
+            }
+            : {}),
         },
       },
-      group.anim && animIcon("Animation group: one PNG per animation, in a folder"),
+      group.anim &&
+        animIcon("Animation group: one PNG per animation, in a folder"),
       h("span", { class: "name" }, group.name),
       h("span", { class: `badge ${status}` }, group.rows),
     );

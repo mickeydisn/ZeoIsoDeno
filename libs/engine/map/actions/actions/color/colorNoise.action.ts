@@ -6,14 +6,13 @@
  * colorSmoothShape — blends each tile's color toward the average of its neighbours.
  */
 
-import { clampByte as clamp } from "@engine/core/num.ts";
+import { clampByte as clamp } from "@iso-engine/core/num.ts";
 import { iterShape } from "../../utils/geometry.ts";
 import { ShapeConfig, withLine, withShape } from "../../utils/withShape.ts";
 import { BaseTileActionConfig, defineAction } from "../../utils/types.ts";
-import { log } from "@engine/core/log.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 // ─── Shared helpers ───────────────────────────────────────────────────────────
-
 
 function normaliseColor(color: number[] = [0, 0, 0, 255]): number[] {
   return color.length === 3 ? [...color, 255] : [...color];

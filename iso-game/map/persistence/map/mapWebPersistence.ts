@@ -4,7 +4,7 @@
  */
 
 import { mapDB } from "../db/mapWebDatabase.ts";
-import { log } from "@engine/core/log.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 export class MapWebPersistence {
   private initialized = false;
@@ -129,4 +129,3 @@ export class MapWebPersistence {
     return mapDB.getAllChunkIds();
   }
 }
-

@@ -1,7 +1,7 @@
 /**
  * What the city algorithm needs of a map: the interfaces `CityTile`,
  * `PathWorld` and `CityWorld` (typed from the shared `Tile`), and the journal
- * the City editor replays. The map itself is `libs/engine/map` (`MapCityWorld`
+ * the City editor replays. The map itself is `@iso-engine/map` (`MapCityWorld`
  * in ../mapWorld.ts gives the algorithm one).
  */
 import type { Tile } from "../../../map/tile.ts";
@@ -14,10 +14,16 @@ export interface Journal {
   build: number[];
 }
 
-export const newJournal = (): Journal => ({ lvl: [], color: [], frise: [], build: [] });
+export const newJournal = (): Journal => ({
+  lvl: [],
+  color: [],
+  frise: [],
+  build: [],
+});
 
 /** Packed 0xRRGGBB; -1 = no colour. */
-export const packRgb = (c: ArrayLike<number>): number => ((c[0] & 255) << 16) | ((c[1] & 255) << 8) | (c[2] & 255);
+export const packRgb = (c: ArrayLike<number>): number =>
+  ((c[0] & 255) << 16) | ((c[1] & 255) << 8) | (c[2] & 255);
 
 export type TileAction = {
   func: string;
@@ -29,10 +35,22 @@ export type TileAction = {
 };
 
 /** What the city algorithm reads of a tile: the shared map's `Tile` fits. */
-export type CityTile = Pick<Tile, "x" | "y" | "lvl" | "isBlock" | "isFrise" | "building" | "rFlore" | "isLoaded"> & {
-  readonly nearTiles: CityTile[];
-  readonly nearSquareTiles: CityTile[];
-};
+export type CityTile =
+  & Pick<
+    Tile,
+    | "x"
+    | "y"
+    | "lvl"
+    | "isBlock"
+    | "isFrise"
+    | "building"
+    | "rFlore"
+    | "isLoaded"
+  >
+  & {
+    readonly nearTiles: CityTile[];
+    readonly nearSquareTiles: CityTile[];
+  };
 
 /** What the path finder needs of a map. The shared `MapStore` fits. */
 export interface PathWorld {

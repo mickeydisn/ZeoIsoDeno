@@ -1,5 +1,5 @@
-import { Tile } from "@engine/map/tile.ts";
-import type { TileEntityInfo, TileInfo } from "@engine/map/types.ts";
+import { Tile } from "@iso-engine/map/tile.ts";
+import type { TileEntityInfo, TileInfo } from "@iso-engine/map/types.ts";
 
 export type TileCityNode = {
   asset: { key: string };

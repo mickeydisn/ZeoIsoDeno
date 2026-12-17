@@ -10,8 +10,8 @@
  *  - animStrip: the animated view of one asset, a canvas per shown direction.
  * View only: nothing here is written to a config.
  */
-import { ASSET_ANIM_FRAMES, ASSET_DIRS_ANIM } from "../engine/config/paths.ts";
-import { clampNum } from "../engine/core/num.ts";
+import { ASSET_ANIM_FRAMES, ASSET_DIRS_ANIM } from "@iso-engineconfig/paths.ts";
+import { clampNum } from "@iso-enginecore/num.ts";
 import { h, readLocal, writeLocal } from "./dom.ts";
 
 /** "all", or one of ASSET_DIRS_ANIM. */
@@ -29,7 +29,8 @@ export const ANIM_FPS = { min: 1, max: 60, integer: true };
 const STORE_KEY = "anim-preview";
 const DEFAULTS: AnimSettings = { play: false, fps: 8, axis: "all" };
 
-const isAxis = (v: unknown): v is AnimAxis => v === "all" || ASSET_DIRS_ANIM.some((d) => d === v);
+const isAxis = (v: unknown): v is AnimAxis =>
+  v === "all" || ASSET_DIRS_ANIM.some((d) => d === v);
 
 export function loadAnimSettings(): AnimSettings {
   const saved = readLocal(STORE_KEY);
@@ -46,14 +47,23 @@ export function saveAnimSettings(s: AnimSettings): void {
 
 /** The direction rows (indices in ASSET_DIRS_ANIM) the axis shows. */
 export const animDirRows = (axis: AnimAxis): number[] =>
-  axis === "all" ? ASSET_DIRS_ANIM.map((_, i) => i) : [ASSET_DIRS_ANIM.indexOf(axis)];
+  axis === "all"
+    ? ASSET_DIRS_ANIM.map((_, i) => i)
+    : [ASSET_DIRS_ANIM.indexOf(axis)];
 
 /**
  * The inspector fields of the settings (Play, Frame rate, Axis). Each change
  * updates `s`, stores it, then calls `onChange` with what changed.
  */
-export function animFields(s: AnimSettings, onChange: (key: keyof AnimSettings) => void): HTMLElement {
-  const play = h("input", { type: "checkbox", id: "animPlay", checked: s.play });
+export function animFields(
+  s: AnimSettings,
+  onChange: (key: keyof AnimSettings) => void,
+): HTMLElement {
+  const play = h("input", {
+    type: "checkbox",
+    id: "animPlay",
+    checked: s.play,
+  });
   const fps = h("input", {
     type: "number",
     id: "animFps",
@@ -65,8 +75,14 @@ export function animFields(s: AnimSettings, onChange: (key: keyof AnimSettings) 
   const axis = h(
     "select",
     { id: "animAxis" },
-    h("option", { value: "all", selected: s.axis === "all" }, "All 8 directions"),
-    ...ASSET_DIRS_ANIM.map((d) => h("option", { value: d, selected: s.axis === d }, d)),
+    h(
+      "option",
+      { value: "all", selected: s.axis === "all" },
+      "All 8 directions",
+    ),
+    ...ASSET_DIRS_ANIM.map((d) =>
+      h("option", { value: d, selected: s.axis === d }, d)
+    ),
   );
   const changed = (key: keyof AnimSettings) => {
     saveAnimSettings(s);
@@ -88,14 +104,28 @@ export function animFields(s: AnimSettings, onChange: (key: keyof AnimSettings) 
   return h(
     "div",
     { class: "anim-fields" },
-    h("label", { class: "check", title: "Play each direction's 4 frames in place of the grid" }, play, " Play the animation"),
+    h(
+      "label",
+      {
+        class: "check",
+        title: "Play each direction's 4 frames in place of the grid",
+      },
+      play,
+      " Play the animation",
+    ),
     h(
       "div",
       { class: "field-row" },
       h("label", { class: "field" }, "Frame rate (fps)", fps),
       h("label", { class: "field" }, "Axis", axis),
     ),
-    h("p", { class: "hint" }, `Rows: ${ASSET_DIRS_ANIM.join(" ")}. Columns: frames 0 to ${ASSET_ANIM_FRAMES - 1}.`),
+    h(
+      "p",
+      { class: "hint" },
+      `Rows: ${ASSET_DIRS_ANIM.join(" ")}. Columns: frames 0 to ${
+        ASSET_ANIM_FRAMES - 1
+      }.`,
+    ),
   );
 }
 
@@ -145,7 +175,8 @@ export class AnimTicker {
 
   private tick = (time: number): void => {
     this.raf = 0;
-    const frame = Math.floor((time / 1000) * this.settings.fps) % ASSET_ANIM_FRAMES;
+    const frame = Math.floor((time / 1000) * this.settings.fps) %
+      ASSET_ANIM_FRAMES;
     const redraw = frame !== this.frame;
     this.frame = frame;
     for (const anim of this.anims) {
@@ -163,7 +194,17 @@ function drawFrame({ canvas, dir, source }: Anim, frame: number): void {
   const src = source(dir, frame);
   if (!src) return;
   g.imageSmoothingQuality = "high";
-  g.drawImage(src.image, src.sx, src.sy, src.sw, src.sh, 0, 0, canvas.width, canvas.height);
+  g.drawImage(
+    src.image,
+    src.sx,
+    src.sy,
+    src.sw,
+    src.sh,
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  );
 }
 
 /**
@@ -187,7 +228,12 @@ export function animStrip(
       attrs: { "aria-label": `Animation ${ASSET_DIRS_ANIM[dir]}` },
     });
     ticker.add(canvas, dir, source);
-    return h("figure", { class: "anim-cell checker" }, canvas, h("figcaption", null, ASSET_DIRS_ANIM[dir]));
+    return h(
+      "figure",
+      { class: "anim-cell checker" },
+      canvas,
+      h("figcaption", null, ASSET_DIRS_ANIM[dir]),
+    );
   });
   return h("div", { class: "anim-strip" }, ...cells);
 }

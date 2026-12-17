@@ -1,6 +1,5 @@
 import { CityEntity } from "./entity/cityEntity.ts";
-import { log } from "@engine/core/log.ts";
-
+import { log } from "@iso-engine/core/log.ts";
 
 export class World {
   seed: string = "mickey";
@@ -18,8 +17,8 @@ export class World {
     }
   }
 
-  removeEntity(entity:CityEntity) {
-    this.entities = this.entities.filter(t => t !== entity)
+  removeEntity(entity: CityEntity) {
+    this.entities = this.entities.filter((t) => t !== entity);
   }
 
   init() {

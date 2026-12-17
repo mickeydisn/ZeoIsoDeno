@@ -4,7 +4,7 @@ import { tickPlayerClimb } from "@iso-game/handlers/game/handler/playerClimb.ts"
 import { screenToWorldTile } from "@iso-game/handlers/game/handler/tileInput.ts";
 import type { TEmit } from "@iso-game/protocol/toScreen.ts";
 import type { GameServices } from "./services.ts";
-import { log } from "@engine/core/log.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 /**
  * The frame loop: one `requestAnimationFrame` chain, a world tick and a

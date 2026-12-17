@@ -8,8 +8,8 @@ no `Deno.*`, no oak and imports nothing from `apps/`. The page
 Plan and reasons: [builder/PLAN.md](builder/PLAN.md), [builder/Review.md](builder/Review.md).
 The map model has its own notes: [../map/.agent/app-builder/AGENT.md](../map/.agent/app-builder/AGENT.md).
 
-**Contract with `libs/engine/`:** this folder is the *running game*: state,
-side effects, rendering, the worker. It calls the generators of `libs/engine/`
+**Contract with `@iso-engine/`:** this folder is the *running game*: state,
+side effects, rendering, the worker. It calls the generators of `@iso-engine/`
 and applies their output; it never re-implements them. Full text and the guard
 rail tests: [/AGENT.md](../../AGENT.md).
 
@@ -62,7 +62,7 @@ holds v1 and v3 of the entities (v3 is not wired, see PLAN.md Phase 10);
 5. **`getTile` creates chunks.** Use `getTileNoGen` in hover, info and render.
 6. **The worker owns the game state.** The page sends intents and draws what
    it receives.
-7. **One terrain generator**: `libs/engine/generator/map/`, reached through
+7. **One terrain generator**: `@iso-engine/generator/map/`, reached through
    `map/factory/mapGenerator.ts`. Its golden test is
    `map/tests/generatorParity_test.ts`.
 8. **Services come from `ctx.services`** (built by `createServices()` in
@@ -84,7 +84,7 @@ camelCase folders; no version suffixes in names (the old version goes to
 `/__archive__/`, the new one takes the name). No typos in names: they become
 API.
 
-**File names:** camelCase for modules; PascalCase only when the file is one class named the same; kebab-case and snake_case nowhere (tests stay `*_test.ts`, the Deno standard). Log with `log` from `@engine/core/log.ts`, never `console.*` (`log.debug` is silent by default).
+**File names:** camelCase for modules; PascalCase only when the file is one class named the same; kebab-case and snake_case nowhere (tests stay `*_test.ts`, the Deno standard). Log with `log` from `@iso-engine/core/log.ts`, never `console.*` (`log.debug` is silent by default).
 
 ## 4. Recipes
 
@@ -125,7 +125,7 @@ one `defineStructure` line in its `registry.ts`.
 - `iso-game/` has no `Deno.*`, oak, `document.`, `@iso-web`;
 - no `getInstance()` outside `map/persistence/` and `runtime/services.ts`;
 - no `../../iso-game/` path from the apps (use `@iso-game/`);
-- `deno test -A iso-game/tests libs/engine/tests`: the protocol border
+- `deno test -A iso-game/tests @iso-engine/tests`: the protocol border
   (the page imports only `protocol/`), no server code, the layer rules,
   libs imports nothing from the game.
 

@@ -10,22 +10,30 @@
  *    the Sheet Editor (sheets, rows and cells are fixed there, not here).
  *    Cell shifts kept from an older version are shown, and can be cleared.
  */
-import { ASSET_DIRECTORY_PATH } from "../../../../libs/engine/config/paths.ts";
+import { ASSET_DIRECTORY_PATH } from "@iso-engine/config/paths.ts";
 import { appHref } from "../../../../libs/web/appNav.ts";
 import { h, writeIdle } from "../../../../libs/web/dom.ts";
-import { fixedName } from "../../../../libs/engine/asset/fixedSheet.ts";
-import { CELL_H, NOT_USED } from "../../../../libs/engine/asset/composer/constants.ts";
-import { cellsOf, cellTuned, normalizeCell } from "../../../../libs/engine/asset/composer/config.ts";
-import { deleteGroup, moveRow, renameGroup } from "../../../../libs/engine/asset/composer/groups.ts";
+import { fixedName } from "@iso-engine/asset/fixedSheet.ts";
+import { CELL_H, NOT_USED } from "@iso-engine/asset/composer/constants.ts";
+import {
+  cellsOf,
+  cellTuned,
+  normalizeCell,
+} from "@iso-engine/asset/composer/config.ts";
+import {
+  deleteGroup,
+  moveRow,
+  renameGroup,
+} from "@iso-engine/asset/composer/groups.ts";
 import {
   groupLayouts,
   isLayout,
   type Layout,
   layoutGeometry,
   layoutLabel,
-  LAYOUTS,
   layoutOf,
-} from "../../../../libs/engine/asset/composer/layout.ts";
+  LAYOUTS,
+} from "@iso-engine/asset/composer/layout.ts";
 import { animFields } from "../../../../libs/web/animPreview.ts";
 import type { ComposerContext } from "./context.ts";
 
@@ -79,19 +87,31 @@ export class InspectorView {
     const y = row.index * row.height;
     const srcH = Math.min(row.height, row.sheetH - y);
     const fixed = this.ctx.isFixed(row.file);
-    const group = state.groups.find((g) => g.rows.some((r) => r.file === row.file && r.index === row.index))?.name ?? NOT_USED;
+    const group =
+      state.groups.find((g) =>
+        g.rows.some((r) => r.file === row.file && r.index === row.index)
+      )?.name ?? NOT_USED;
     const info: [string, string, boolean?][] = [
       ["File", row.file],
       ["Read", fixed ? "_fixed (Sheet Editor)" : "original"],
       ["Row", `${row.index} · y ${y}–${y + row.height}`],
       ["Layout", `${layoutLabel(row.layout)} · ${row.width}×${row.height}`],
     ];
-    if (srcH < row.height) info.push(["Source", `${srcH}px high only (sheet ends)`, true]);
+    if (srcH < row.height) {
+      info.push(["Source", `${srcH}px high only (sheet ends)`, true]);
+    }
     els.rowInfo.replaceChildren(
-      ...info.flatMap(([term, value, warn]) => [h("dt", null, term), h("dd", { class: warn ? "warn" : "" }, value)]),
+      ...info.flatMap((
+        [term, value, warn],
+      ) => [
+        h("dt", null, term),
+        h("dd", { class: warn ? "warn" : "" }, value),
+      ]),
     );
     if (document.activeElement !== els.rowGroup) {
-      els.rowGroup.replaceChildren(...state.groups.map((g) => h("option", { value: g.name }, g.name)));
+      els.rowGroup.replaceChildren(
+        ...state.groups.map((g) => h("option", { value: g.name }, g.name)),
+      );
       els.rowGroup.value = group;
     }
     const cells = cellsOf(state, row.file, row.index).map(normalizeCell);
@@ -99,19 +119,26 @@ export class InspectorView {
     els.rowCells.hidden = !tuned;
     els.rowCellsText.textContent = tuned
       ? "Old cell shift: " +
-        cells.map((c, k) => cellTuned(c) ? `#${k} (${c.offsetX}, ${c.offsetY}, ×${c.scale})` : "").filter(Boolean).join(", ")
+        cells.map((c, k) =>
+          cellTuned(c) ? `#${k} (${c.offsetX}, ${c.offsetY}, ×${c.scale})` : ""
+        ).filter(Boolean).join(", ")
       : "";
     els.rowLink.hidden = dir === null;
     if (dir === null) return;
     // The Sheet Editor's grid rows are CELL_H high: open it on the first band of this row.
     const band = Math.floor(y / CELL_H);
-    els.rowLink.href = appHref(`/asset-sheet-editor/#${encodeURIComponent(dir)}/${encodeURIComponent(row.file)}/${band}`);
+    els.rowLink.href = appHref(
+      `/asset-sheet-editor/#${encodeURIComponent(dir)}/${
+        encodeURIComponent(row.file)
+      }/${band}`,
+    );
   }
 
   /** Shows the group on the stage: name, rows, layout, export file and its Asset Manager link. */
   syncGroup(): void {
     const { els, state } = this.ctx;
-    const group = state.groups.find((g) => g.name === state.activeGroup) ?? state.groups[0];
+    const group = state.groups.find((g) => g.name === state.activeGroup) ??
+      state.groups[0];
     if (group.name !== this.shownGroup) {
       // Another group: show its section, fold the cell one.
       this.shownGroup = group.name;
@@ -128,14 +155,24 @@ export class InspectorView {
     els.groupName.disabled = pinned;
     els.btnDeleteGroup.hidden = pinned;
     const target = pinned ? "" : this.ctx.exportPath(name);
-    const files = !this.ctx.isAnimGroup(name) ? "" : rows > 1 ? `/anim-1…${rows}.png` : "/anim-1.png";
+    const files = !this.ctx.isAnimGroup(name)
+      ? ""
+      : rows > 1
+      ? `/anim-1…${rows}.png`
+      : "/anim-1.png";
     els.groupTarget.textContent = pinned
       ? "Rows in no group. Not exported."
-      : `Export: ${target}${files}${rows ? (files ? ` (one PNG per animation)` : "") : " (empty: not exported)"}`;
+      : `Export: ${target}${files}${
+        rows
+          ? (files ? ` (one PNG per animation)` : "")
+          : " (empty: not exported)"
+      }`;
     const prefix = ASSET_DIRECTORY_PATH.replace(/\/+$/, "") + "/";
     const sheet = target.startsWith(prefix) ? target.slice(prefix.length) : "";
     els.groupLink.hidden = !sheet;
-    if (sheet) els.groupLink.href = appHref(`/asset-manager/#${encodeURI(sheet)}`);
+    if (sheet) {
+      els.groupLink.href = appHref(`/asset-manager/#${encodeURI(sheet)}`);
+    }
     this.syncGroupLayout(name, pinned);
   }
 
@@ -145,26 +182,42 @@ export class InspectorView {
     const layouts = groupLayouts(state, name);
     const asset = pinned ? null : this.ctx.assetLayout(name);
     const single = layouts.length === 1 ? layouts[0] : null;
-    if (document.activeElement !== els.groupLayoutSel) els.groupLayoutSel.value = single ?? NO_LAYOUT;
+    if (document.activeElement !== els.groupLayoutSel) {
+      els.groupLayoutSel.value = single ?? NO_LAYOUT;
+    }
     els.groupLayoutSel.disabled = pinned || !layouts.length;
     let text = "", warn = false;
     if (pinned) text = `${NOT_USED} takes rows of any layout.`;
     else if (layouts.length > 1) {
-      text = `Mixed layouts (${layouts.map(layoutLabel).join(", ")}): pick one to cut every sheet of the group alike.`;
+      text = `Mixed layouts (${
+        layouts.map(layoutLabel).join(", ")
+      }): pick one to cut every sheet of the group alike.`;
       warn = true;
     } else if (!layouts.length) {
-      text = asset ? `Empty. The Asset Manager reads this sheet as "${layoutLabel(asset)}".` : "Empty: drop rows on it.";
+      text = asset
+        ? `Empty. The Asset Manager reads this sheet as "${
+          layoutLabel(asset)
+        }".`
+        : "Empty: drop rows on it.";
     } else if (asset && asset !== single) {
       text = `The Asset Manager reads this sheet as "${layoutLabel(asset)}".`;
       warn = true;
     }
-    this.layoutHint(text, warn, !pinned && !!asset && layouts.length > 0 && asset !== single ? asset : null);
+    this.layoutHint(
+      text,
+      warn,
+      !pinned && !!asset && layouts.length > 0 && asset !== single
+        ? asset
+        : null,
+    );
     els.animSec.hidden = !layouts.includes("anim");
   }
 
   private syncAnimLabel(): void {
     const { anim, els } = this.ctx;
-    els.animLabel.textContent = anim.play ? `${anim.fps} fps · ${anim.axis}` : "off";
+    els.animLabel.textContent = anim.play
+      ? `${anim.fps} fps · ${anim.axis}`
+      : "off";
   }
 
   private layoutHint(text: string, warn: boolean, fix: Layout | null): void {
@@ -192,7 +245,9 @@ export class InspectorView {
     els.groupName.addEventListener("change", () => {
       const oldName = state.activeGroup;
       let renamed = false;
-      this.ctx.edit(() => (renamed = renameGroup(state, oldName, els.groupName.value)));
+      this.ctx.edit(
+        () => (renamed = renameGroup(state, oldName, els.groupName.value)),
+      );
       if (!renamed) els.groupName.value = state.activeGroup;
     });
     els.groupName.addEventListener("keydown", (event) => {
@@ -205,7 +260,10 @@ export class InspectorView {
       setLayout(els.groupLayoutSel.value);
       els.groupLayoutSel.blur();
     });
-    els.btnAssetLayout.addEventListener("click", () => setLayout(els.btnAssetLayout.dataset.layout));
+    els.btnAssetLayout.addEventListener(
+      "click",
+      () => setLayout(els.btnAssetLayout.dataset.layout),
+    );
     els.rowGroup.addEventListener("change", () => {
       const row = this.ctx.selectedRow;
       const target = els.rowGroup.value;
@@ -217,7 +275,10 @@ export class InspectorView {
 
     els.btnDeleteGroup.addEventListener("click", () => {
       const name = state.activeGroup;
-      if (name === NOT_USED || !confirm(`Delete group "${name}"? Its rows return to ${NOT_USED}.`)) return;
+      if (
+        name === NOT_USED ||
+        !confirm(`Delete group "${name}"? Its rows return to ${NOT_USED}.`)
+      ) return;
       this.ctx.edit(() => deleteGroup(state, name), { resetScroll: true });
     });
   }

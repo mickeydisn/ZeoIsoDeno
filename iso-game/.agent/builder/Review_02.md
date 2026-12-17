@@ -1,17 +1,17 @@
 # Review 02: the repo after Phases 1–11
 
-Scope: `iso-game/`, `libs/engine/`, `libs/server/`, `libs/web/`, `apps/`, and
+Scope: `iso-game/`, `@iso-engine/`, `libs/server/`, `libs/web/`, `apps/`, and
 the repo root. Review.md (the first one) looked at `iso-game/` alone, and
 PLAN.md Phases 1–11 have since fixed most of what it found.
 This one asks a different question: **is the repo clean and organised, and
-who does what between `libs/engine/` and `iso-game/`?**
+who does what between `@iso-engine/` and `iso-game/`?**
 
 Method: reading the code, plus `grep`, `wc` and `diff` for the numbers. No
 program was run. Every number below can be reproduced with the command in
 [the appendix](#appendix-how-to-reproduce-the-numbers).
 
 1. [Verdict](#1-verdict)
-2. [`libs/engine/` and `iso-game/`: who does what](#2-libsengine-and-iso-game-who-does-what)
+2. [`@iso-engine/` and `iso-game/`: who does what](#2-libsengine-and-iso-game-who-does-what)
 3. [Duplication](#3-duplication)
 4. [Anti-patterns](#4-anti-patterns)
 5. [Bad structure](#5-bad-structure)
@@ -33,9 +33,9 @@ one folder per feature, services in the context. The remaining mess is
 | # | Problem | Weight |
 |---|---|---|
 | 1 | The **city generator exists twice** (a "port" in `libs/`), and the **building generator exists twice** with different algorithms. | High |
-| 2 | **No contract** says what `libs/engine/` is and what `iso-game/` is. Both have `core/`, `world/`, a generator folder, a colour module and an iso module. | High |
+| 2 | **No contract** says what `@iso-engine/` is and what `iso-game/` is. Both have `core/`, `world/`, a generator folder, a colour module and an iso module. | High |
 | 3 | **A real import cycle**: `map/` ↔ `generators/` and `map/` ↔ `world/`. The `layers_test.ts` of Phase 11 does not catch it, so "layers are clean" is only half true. | High |
-| 4 | The **iso geometry is copied three times** (Isomer copy, `libs/engine/asset/tileIso/`, `libs/engine/iso/projector.ts`). | Medium |
+| 4 | The **iso geometry is copied three times** (Isomer copy, `@iso-engine/asset/tileIso/`, `@iso-engine/iso/projector.ts`). | Medium |
 | 5 | **Apps repeat the same server and client skeleton** 8–9 times (`configFiles.ts`, `serve*.ts`, `worker.ts`, 600–1200 line `app.ts`). | Medium |
 | 6 | **Repo root clutter**: three `.db` files tracked, `__archive__/`, `apps/tools-old/` still served, 1.3 GB `img/`. | Medium |
 | 7 | Small stuff: singletons left in the UI, 106 `console.*` in the engine, 39 `any`, legacy `wc*` names, game data written as TypeScript. | Low |
@@ -44,16 +44,16 @@ Problems 1–3 are the ones that stop the "clean scalable package" goal.
 
 ---
 
-## 2. `libs/engine/` and `iso-game/`: who does what
+## 2. `@iso-engine/` and `iso-game/`: who does what
 
 ### 2.1 What each one is today
 
-| | `libs/engine/` | `iso-game/` |
+| | `@iso-engine/` | `iso-game/` |
 |---|---|---|
 | Size | 106 files, 17.1k lines | 177 files, 19.1k lines |
 | Used by | the **editor apps** (generators, asset tools, game-world) and, for the map generator, the game | the **game** (worker + page protocol) and the apps that preview game code |
 | Runs in | browser, worker, server (pure, no DOM, no `Deno.`) — **this is verified**: no hit | the game web worker only (no `Deno.`, no DOM — checked by `check-border.sh`) |
-| Direction | imports nothing from the game (`libs/engine/tests/no_game_imports_test.ts` enforces it) | imports `libs/engine/` (map generator, city conf, world constants) |
+| Direction | imports nothing from the game (`@iso-engine/tests/no_game_imports_test.ts` enforces it) | imports `@iso-engine/` (map generator, city conf, world constants) |
 | Has | config schemas + pure algorithms (map, WFC building, anim, city sim), asset models | the live game: world, map tiles, tools, features, render, worker |
 
 That split is **good in principle** (libs = pure algorithms and data formats,
@@ -62,12 +62,12 @@ does not follow it everywhere:
 
 ### 2.2 Where the line is blurred
 
-| Concept | In `libs/engine/` | In `iso-game/` | Problem |
+| Concept | In `@iso-engine/` | In `iso-game/` | Problem |
 |---|---|---|---|
 | **Map generator** | `generator/map/` (generate, conf, layers, items) | `map/factory/mapGenerator.ts` only *calls* it | ✅ Phase 9 did it right: one generator, one adapter. This is the model to copy. |
 | **City generator** | `generator/city/sim/` (city, graph, path, world, terrain, run) | `generators/city/` (city, graph, nodeMap, pathFactory, cityNode) | ❌ Two implementations. `libs/.../sim/city.ts` says "Port of City (iso-game/map/generator/city/city.ts)". |
 | **Building generator** | `generator/building/` (WFC solver, 15 files + 12 config files) | `generators/building/` (`wc*` classes, `buildConf_*`, `wcAsset_*`) | ❌ Two **different** algorithms for the same job. The game does not use the WFC one. |
-| **"World"** | `world/` = saved worlds (db names, `world_meta`, chunk ranges) | `world/` = the live world (seed, entities, tick) | ❌ Same word, two meanings. Plus `libs/engine/generator/city/sim/world.ts` = a third `World` (a sim map). |
+| **"World"** | `world/` = saved worlds (db names, `world_meta`, chunk ranges) | `world/` = the live world (seed, entities, tick) | ❌ Same word, two meanings. Plus `@iso-engine/generator/city/sim/world.ts` = a third `World` (a sim map). |
 | **"core"** | `core/` = colour, path/name helpers, PNG header, simplex noise | `core/bus/` = typed message bus | ⚠️ Same folder name, nothing in common. |
 | **Colour** | `core/color.ts` (82, HSL→RGB), `generator/anim/color.ts` (107) | `render/utils/iso/color.ts` (94, a `Color` class from Isomer) | ❌ 3 colour modules. |
 | **Iso geometry** | `iso/tileOutline.ts` (was asset/tileIso/shape.ts), `iso/projector.ts` | `render/utils/iso/{shape,path,point,vector,isomer}.ts` | ❌ 3 copies, see 3.3. |
@@ -76,7 +76,7 @@ does not follow it everywhere:
 
 ### 2.3 The contract to write down (proposal)
 
-> **`libs/engine/`** — *what the game and the editors both need.* Pure
+> **`@iso-engine/`** — *what the game and the editors both need.* Pure
 > TypeScript (no DOM, no `Deno.`, no game imports): data formats, config
 > schemas and their `normalize/validate`, and every **algorithm that makes
 > something** (map, city, building, animation). If an editor must run it, it
@@ -84,7 +84,7 @@ does not follow it everywhere:
 >
 > **`iso-game/`** — *the running game.* Everything with game state or a
 > side effect: the world, the map model and its tiles, tools, features,
-> rendering, the worker and its message protocol. It **calls** `libs/engine/`
+> rendering, the worker and its message protocol. It **calls** `@iso-engine/`
 > generators and **applies** their output to the map; it never re-implements
 > them.
 
@@ -99,7 +99,7 @@ are the two that still break it.
 
 ### 3.1 The city generator, twice
 
-| | `libs/engine/generator/city/sim/` | `iso-game/generators/city/` |
+| | `@iso-engine/generator/city/sim/` | `iso-game/generators/city/` |
 |---|---|---|
 | Entry | `city.ts` 281 lines | `city.ts` 514 lines |
 | Graph | `graph.ts` 204 | `graph.ts` 306 + `nodeMap.ts` + `cityNode.ts` |
@@ -128,7 +128,7 @@ Their only outside users are `world/entity/cityEntity.ts`,
 - **Game** (`iso-game/generators/building/`, about 3.2k lines): `WcBuildFactory`,
   `WcBuildTile`, `WcBuildTileDrawer`, six `buildConf_*.ts` and eleven
   `wcAsset_*.ts` (1,871 lines of **data written as TypeScript**).
-- **Editor** (`libs/engine/generator/building/`): a wave-function-collapse
+- **Editor** (`@iso-engine/generator/building/`): a wave-function-collapse
   solver (`bitset`, `frontier`, `solver`, `growPhase`, `closePhase`, `repair`…)
   and a config model with a graph editor (`generator-building` app).
 
@@ -148,12 +148,12 @@ classes. This is the largest item of this review (see Phase 14).
 | Copy | Where | Lines | Note |
 |---|---|---|---|
 | Isomer `Shape / Path / Point / Vector / Color` | `iso-game/render/utils/iso/` | ~600 | A copy of the Isomer library. `shape.ts` still starts with the comment "Import Path and Point from the correct location". |
-| Tile iso geometry (pure) | `libs/engine/asset/tileIso/shape.ts` | 231 | Different API (`Pt`, `TileIsoForm`), same job: tile outline and masks. |
-| Projector | `libs/engine/iso/projector.ts` | ~120 | Starts with "`// --- 1. Copied Point Class ---`": it copies the point class instead of importing it. |
+| Tile iso geometry (pure) | `@iso-engine/asset/tileIso/shape.ts` | 231 | Different API (`Pt`, `TileIsoForm`), same job: tile outline and masks. |
+| Projector | `@iso-engine/iso/projector.ts` | ~120 | Starts with "`// --- 1. Copied Point Class ---`": it copies the point class instead of importing it. |
 
 Plus the colour trio of 2.2.
 
-Fix: one `libs/engine/iso/` (or `libs/engine/geometry/`) with `Point`,
+Fix: one `@iso-engine/iso/` (or `@iso-engine/geometry/`) with `Point`,
 `Path`, `Shape`, the projector and the tile outline; `render/` imports it.
 Keep the Isomer copy as a single vendored file if it is third-party code,
 and mark it as such.
@@ -162,8 +162,8 @@ and mark it as such.
 
 | What | Where | Fix |
 |---|---|---|
-| `lerp` ×4, `clamp` ×2 | `map/action/utils/geometry.ts`, `colorGradientShape.action.ts`, `lvlRamp.action.ts`, `lvlGradientShape.action.ts`, `colorNoise.action.ts` | One `core/num.ts` (it already exists in `libs/engine/core/num.ts`: import it). |
-| `rng(seed)` ×2 | `libs/engine/generator/anim/clean.ts`, `generator/city/sim/terrain.ts` | One seeded-RNG in `libs/engine/core/`. Check also `generator/building/generate/rng.ts` and the simplex noise. |
+| `lerp` ×4, `clamp` ×2 | `map/action/utils/geometry.ts`, `colorGradientShape.action.ts`, `lvlRamp.action.ts`, `lvlGradientShape.action.ts`, `colorNoise.action.ts` | One `core/num.ts` (it already exists in `@iso-engine/core/num.ts`: import it). |
+| `rng(seed)` ×2 | `@iso-engine/generator/anim/clean.ts`, `generator/city/sim/terrain.ts` | One seeded-RNG in `@iso-engine/core/`. Check also `generator/building/generate/rng.ts` and the simplex noise. |
 | `hexToRgb` ×2 | `generator/anim/color.ts`, `generator/city/model.ts` | One in `core/color.ts`. |
 | PNG | `core/png.ts` (20 lines: header size) and `raster/png.ts` (240: decode/encode) | One `raster/png.ts` with both. |
 | `lerp`, `rgbToHex`, `hslToRgb`, `esc`, `el`, `fetchJson` | `libs/web/*`, apps | One `libs/web/dom.ts` / `http.ts` (they exist: use them). |
@@ -245,7 +245,7 @@ and there is no level. The worst files are `mapSyncManager.ts` (7),
 
 - 1,871 lines of `wcAsset_*.ts` + 6 `buildConf_*.ts` are *data* (tile
   faces, asset keys) compiled as TypeScript.
-- `libs/engine/generator/map/defaults/items.ts` (717 lines) and `conf.ts`
+- `@iso-engine/generator/map/defaults/items.ts` (717 lines) and `conf.ts`
   (776) are defaults and schema in one file. They are valid, but the
   defaults should be a JSON in `iso-config/` read through the schema, like
   the city and the building configs are. Check which of the two the editor
@@ -279,10 +279,10 @@ list is a JSON in `iso-config/`, the app lists the directory.
 
 | Name | Problem | Proposal |
 |---|---|---|
-| `libs/engine/generator/` vs `iso-game/generators/` | singular / plural for the same idea | After 3.1 and 3.2 the second disappears (only adapters remain, in `iso-game/map/factory/`). |
-| `libs/engine/world/` vs `iso-game/world/` | saved worlds vs live world | Rename the lib one: `libs/engine/save/` (or `worldSave/`). |
-| `libs/engine/core/` vs `iso-game/core/` | colour/path helpers vs message bus | Rename `iso-game/core/bus/` → `iso-game/bus/`; keep `core/` for libs. |
-| `libs/engine/asset/tileIso/` vs `iso-game/render/asset/` | | Fine once 3.3 is done: one asset model. |
+| `@iso-engine/generator/` vs `iso-game/generators/` | singular / plural for the same idea | After 3.1 and 3.2 the second disappears (only adapters remain, in `iso-game/map/factory/`). |
+| `@iso-engine/world/` vs `iso-game/world/` | saved worlds vs live world | Rename the lib one: `@iso-engine/save/` (or `worldSave/`). |
+| `@iso-engine/core/` vs `iso-game/core/` | colour/path helpers vs message bus | Rename `iso-game/core/bus/` → `iso-game/bus/`; keep `core/` for libs. |
+| `@iso-engine/asset/tileIso/` vs `iso-game/render/asset/` | | Fine once 3.3 is done: one asset model. |
 | `generator-animation` | typo in a folder, URL and config dir | `generator-animation` (URL + `iso-config/` + `appNav.ts`, one sweep). |
 | `serve.ts`, `serve.ts`, `serve.ts`, `serve.ts` | four spellings for the same file | `serve.ts` in every app (the folder already names it). |
 | `wc*`, `buildConf_HouseA`, `wcAsset_Fence2` | "wc" is a leftover prefix nobody can read | Disappear with 3.2. |
@@ -297,7 +297,7 @@ list is a JSON in `iso-config/`, the app lists the directory.
 | `apps/generator-map/web/app.ts` | 1,149 | state, events, DOM, drawing |
 | `apps/generator-animation/web/app.ts` | 1,117 | same |
 | `libs/web/blockMap.ts` | 802 | worker pool, filters, drawing, hooks |
-| `libs/engine/generator/map/conf.ts` | 776 | schema + defaults + normalise + format |
+| `@iso-engine/generator/map/conf.ts` | 776 | schema + defaults + normalise + format |
 | `iso-game/world/entity/CitizenTraits.ts` | 609 | trait tables as code |
 
 The apps share one skeleton (`app.ts` + `ui/*.ts` + `api.ts`); the newer ones
@@ -345,14 +345,14 @@ data and an IDE session file, not source. Only `world_data/` has a purpose
 Proposal: `data/` (gitignored, created at start-up) for every `.db`;
 `__archive__/` and `apps/tools-old/` out of the repo (they stay in git
 history, and the user can tag the commit before the delete); move
-`iso-config/Constant.ts` to `libs/engine/config/paths.ts` so `libs/` does not
+`iso-config/Constant.ts` to `@iso-engine/config/paths.ts` so `libs/` does not
 reach outside itself.
 
 ### 5.5 Where a new person would look and get lost
 
 Today, "I want to change how a city is built" has **three** answers
-(`iso-game/generators/city/`, `libs/engine/generator/city/sim/`,
-`libs/engine/generator/city/conf.ts`), and "how a building is built" has
+(`iso-game/generators/city/`, `@iso-engine/generator/city/sim/`,
+`@iso-engine/generator/city/conf.ts`), and "how a building is built" has
 **two** (3.2). The target in section 7 gives one answer each.
 
 ---
@@ -363,7 +363,7 @@ Today, "I want to change how a city is built" has **three** answers
   The pattern to copy.
 - **`libs/server/config/`**: one config store with cascade and image
   rebuilds; apps only push and listen.
-- **`libs/engine/tests/no_game_imports_test.ts`**: a lib that cannot import
+- **`@iso-engine/tests/no_game_imports_test.ts`**: a lib that cannot import
   the game is checked by a test, not by hope.
 - **`iso-game/protocol/`**: the only thing the page may import (30 imports,
   one folder). Keep this narrow.
@@ -377,12 +377,12 @@ Today, "I want to change how a city is built" has **three** answers
 ## 7. Target shape
 
 ```
-libs/engine/            PURE. Used by the game and the editors. No DOM, no Deno., no game.
+@iso-engine/            PURE. Used by the game and the editors. No DOM, no Deno., no game.
   core/                 num, rng, color (one), path/name helpers, log
   geometry/             Point, Path, Shape, projector, tile outline   (was: 3 copies)
   raster/               png (decode, encode, header), raster
   asset/                asset models (manager, sheet, composer, tileIso)
-  save/                 saved worlds (was libs/engine/world)
+  save/                 saved worlds (was @iso-engine/world)
   config/               config bus, pipeline, relations, paths (was iso-config/Constant.ts)
   generator/
     map/  city/  building/  anim/      each: conf (schema), model, algorithm, tests, parity test
@@ -421,7 +421,7 @@ Each phase is independent and ends with the full type check, the tests and
 `check-border.sh` green. Order is by value, not by dependency. Nothing here is started.
 
 ### Phase 12: Contract and guard rails (small, do first)
-- [x] Write the `libs/engine/` vs `iso-game/` contract (2.3) in a root
+- [x] Write the `@iso-engine/` vs `iso-game/` contract (2.3) in a root
   `AGENT.md` and in both folders' `AGENT.md`.
 - [x] Add a cycle check (4.1, rule 2) and make it a test.
 - [x] Add the missing `layers_test.ts` rules (`map`, `protocol`) — it will
@@ -443,7 +443,7 @@ Each phase is independent and ends with the full type check, the tests and
   sim (`generators/city/cityAdapter.ts`), `iso-game/generators/city/{city,graph,nodeMap,cityNode,pathFactory}.ts`
   deleted. The algorithm is generic over `CityWorld` / `PathWorld`
   (`sim/world.ts`); the entities' path finding uses `sim/path.ts` too.
-- [x] Building: the editor's solver (`libs/engine/generator/building`) wins. The six
+- [x] Building: the editor's solver (`@iso-engine/generator/building`) wins. The six
   `buildConf_*` are `iso-config/generator-building/{grave_a,house_a,manor_a,lab_border_a,lab_pipe_a,rlab_a}.json`
   (`"game": true`); the game reads them from the server (`buildingConfs.ts`) and draws
   the result in `buildingAdapter.ts`. `wc*`, the registry and `json/detail.md` are deleted.
@@ -456,11 +456,11 @@ Each phase is independent and ends with the full type check, the tests and
 - [x] `iso-game/generators/` holds only the adapters (`building/`, `city/`).
 
 ### Phase 15: One iso geometry, one colour, one RNG
-- [x] One `libs/engine/iso/` (the folder is `iso/`, not `geometry/`): the Isomer copy (`isomer.ts`, vendored, marked),
+- [x] One `@iso-engine/iso/` (the folder is `iso/`, not `geometry/`): the Isomer copy (`isomer.ts`, vendored, marked),
   the projector (imports `Point`) and the tile outline (`tileOutline.ts`, was `asset/tileIso/shape.ts`) (3.3).
 - [x] One `core/color.ts`, one `core/rng.ts`, one `core/num.ts` (3.4).
 - [x] One `raster/png.ts`.
-- [x] Delete the duplicates; `render/` imports `@engine/iso/` (the folder is `iso/`, not `geometry/`).
+- [x] Delete the duplicates; `render/` imports `@iso-engine/iso/` (the folder is `iso/`, not `geometry/`).
 
 ### Phase 16: Apps skeleton
 - [x] `defineWebApp` (`libs/server/webApp.ts`) is the one `serve.ts` skeleton (9 apps, ~12 lines each, all named `serve.ts`);
@@ -475,14 +475,14 @@ Each phase is independent and ends with the full type check, the tests and
 - [ ] `data/` for all `.db`; untrack `map_data.db`, `apps/map_data.db`,
   `map_data.session.sql` (5.4). *This touches git: do it by hand.*
 - [ ] Remove `apps/tools-old/` (and its two references) and `__archive__/`.
-- [x] `iso-config/Constant.ts` → `libs/engine/config/paths.ts` (43 imports rewritten).
+- [x] `iso-config/Constant.ts` → `@iso-engine/config/paths.ts` (43 imports rewritten).
 - [x] Delete commented-out code and `json/detail.md` (4.3). (detail.md was already gone; commented code removed from 8 engine files.)
 - [x] Decide `world/entity/v3/`: deleted (nothing imported it).
-- [x] `libs/engine/core/log.ts`; 84 `console.*` in `iso-game/` (non-test) replaced: `console.log` → `log.debug` (silent), warn/error kept.
+- [x] `@iso-engine/core/log.ts`; 84 `console.*` in `iso-game/` (non-test) replaced: `console.log` → `log.debug` (silent), warn/error kept.
 - [~] File-name convention (5.3) written in `iso-game/.agent/AGENT.md`; the rename pass is NOT done.
 
 ### End state
-- [ ] Each generator exists once, in `libs/engine/generator/`, with a parity
+- [ ] Each generator exists once, in `@iso-engine/generator/`, with a parity
   test, and the game only applies its output.
 - [ ] `iso-game/` has no import cycle (checked by a test).
 - [ ] No two folders share a name (`world`, `core`, `generator`).
@@ -500,7 +500,7 @@ find iso-game libs/engine apps -name '*.ts' | xargs wc -l        # per folder: u
 comm -12 <(cd iso-game; find . -name '*.ts' | xargs -n1 basename | sort) \
          <(cd libs/engine; find . -name '*.ts' | xargs -n1 basename | sort)
 # who calls the two city generators
-grep -rEn "generators/city|@engine/generator/city" --include='*.ts' iso-game apps libs
+grep -rEn "generators/city|@iso-engine/generator/city" --include='*.ts' iso-game apps libs
 # upward imports from map/
 grep -rEn 'from "[^"]*(generators|world)/' --include='*.ts' iso-game/map
 # anti-pattern counts

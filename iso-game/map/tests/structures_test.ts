@@ -1,6 +1,10 @@
 import { assert, assertEquals, assertThrows } from "@std/assert";
-import { drawStructure, STRUCTURE_REGISTRY, type StructureKey } from "@engine/map/actions/structures/registry.ts";
-import { ACTION_REGISTRY } from "@engine/map/actions/actions/registry.ts";
+import {
+  drawStructure,
+  STRUCTURE_REGISTRY,
+  type StructureKey,
+} from "@iso-engine/map/actions/structures/registry.ts";
+import { ACTION_REGISTRY } from "@iso-engine/map/actions/actions/registry.ts";
 
 const known = new Set<string>(ACTION_REGISTRY.map((a) => a.key));
 
@@ -8,7 +12,9 @@ Deno.test("every structure draws with registered actions only", () => {
   for (const s of STRUCTURE_REGISTRY) {
     const list = drawStructure(s.key, 10, -20);
     assert(list.length > 0, `${s.key}: no action`);
-    for (const a of list) assert(known.has(a.func), `${s.key}: unknown action "${a.func}"`);
+    for (const a of list) {
+      assert(known.has(a.func), `${s.key}: unknown action "${a.func}"`);
+    }
   }
 });
 

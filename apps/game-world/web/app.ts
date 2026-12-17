@@ -3,7 +3,7 @@
  * World: the saved worlds, and an endless map of the open one.
  *
  * A world is a map config (drawn by the Map Generator's engine,
- * lib/engine/generator/map) plus the tiles the game saved in its db
+ * @iso-engine/generator/map) plus the tiles the game saved in its db
  * (iso-game/map/persistence, read by worldFiles.ts). The map is the Map
  * Generator's, with the same filters: lib/web/blockMap.ts (blocks, workers,
  * filters) and lib/web/mapFilters.ts (the Map filters panel). At one sample per
@@ -19,10 +19,10 @@ import {
   setStatusLine,
   writeLocal,
 } from "../../../libs/web/dom.ts";
-import { typedNum } from "../../../libs/engine/core/num.ts";
-import { parseMapFiles } from "../../../libs/engine/generator/map/conf.ts";
-import { layerOf } from "../../../libs/engine/generator/map/layers.ts";
-import { itemColor } from "../../../libs/engine/generator/map/paint.ts";
+import { typedNum } from "@iso-engine/core/num.ts";
+import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
+import { layerOf } from "@iso-engine/generator/map/layers.ts";
+import { itemColor } from "@iso-engine/generator/map/paint.ts";
 import {
   chunkOf,
   chunkSpan,
@@ -31,7 +31,7 @@ import {
   isValidWorldName,
   savedBounds,
   WORLD_DEFAULT,
-} from "../../../libs/engine/world/model.ts";
+} from "@iso-engine/world/model.ts";
 import {
   type MapBlock,
   type MapSample,

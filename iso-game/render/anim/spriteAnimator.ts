@@ -19,7 +19,7 @@
  * The displayed direction turns through every axis in between when it
  * changes by more than 45° (DirectionTurner, `turnFramesPerAxis`).
  */
-import { ASSET_ANIM_FRAMES } from "../../../libs/engine/config/paths.ts";
+import { ASSET_ANIM_FRAMES } from "@iso-engine/config/paths.ts";
 import { DirectionTurner, dirStepToward } from "./directionTurner.ts";
 
 export type SpriteAnimConf = {

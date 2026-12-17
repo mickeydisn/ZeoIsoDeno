@@ -1,4 +1,4 @@
-import { hslToRgb, rgbToHsl } from "@engine/core/color.ts";
+import { hslToRgb, rgbToHsl } from "@iso-engine/core/color.ts";
 
 // ------------------------------------------------------------
 // COLOR FILTER FUNCTION
@@ -11,7 +11,7 @@ import {
   createCanvas,
   ImageData,
 } from "jsr:@gfx/canvas@0.5.6";
-import { log } from "@engine/core/log.ts";
+import { log } from "@iso-engine/core/log.ts";
 */
 
 type CanvasType = OffscreenCanvas;

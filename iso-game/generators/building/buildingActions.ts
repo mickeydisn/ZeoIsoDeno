@@ -1,8 +1,11 @@
-import type { MapStore } from "@engine/map/store.ts";
-import type { MapActions } from "@engine/map/actions/mapActions.ts";
+import type { MapStore } from "@iso-engine/map/store.ts";
+import type { MapActions } from "@iso-engine/map/actions/mapActions.ts";
 import type { World } from "../../world/world.ts";
-import { BuildingMark, placeBuilding } from "@engine/generator/building/place.ts";
-import { log } from "@engine/core/log.ts";
+import {
+  BuildingMark,
+  placeBuilding,
+} from "@iso-engine/generator/building/place.ts";
+import { log } from "@iso-engine/core/log.ts";
 import { getBuildingConfig } from "./buildingConfs.ts";
 
 export interface BuildingActionConfig {
@@ -63,6 +66,12 @@ export class BuildingActions {
       return;
     }
     actions.doActions(result.actions);
-    for (const c of result.cells) map.getTile(c.x, c.y).building = new BuildingMark(c.type, c.face, result.building);
+    for (const c of result.cells) {
+      map.getTile(c.x, c.y).building = new BuildingMark(
+        c.type,
+        c.face,
+        result.building,
+      );
+    }
   }
 }

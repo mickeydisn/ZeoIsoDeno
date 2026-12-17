@@ -1,6 +1,6 @@
 /**
  * The game's terrain generator, driven by a MapConf (the game runs on it
- * through libs/engine/map/source.ts). It keeps the formulas, order
+ * through @iso-engine/map/source.ts). It keeps the formulas, order
  * and float operations of the game's former generator (FactoryTileRawGenerator,
  * FactoryTileGenerator, FactoryBiomes, the old chunk class, removed in Phase 9):
  *

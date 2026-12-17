@@ -3,12 +3,13 @@
  * Replay bar: buttons, slider, a timeline of the steps (one tick per step,
  * coloured by kind) and a line about the current step.
  */
-import { CITY_SECTIONS } from "@engine/generator/city/conf.ts";
+import { CITY_SECTIONS } from "@iso-engine/generator/city/conf.ts";
 import { byId, esc } from "../../../../libs/web/dom.ts";
-import type { CityStep } from "../../../../libs/engine/generator/city/sim/city.ts";
-import type { SimResult } from "../../../../libs/engine/generator/city/sim/run.ts";
+import type { CityStep } from "@iso-engine/generator/city/sim/city.ts";
+import type { SimResult } from "@iso-engine/generator/city/sim/run.ts";
 
-const sectionLabel = (key: string) => CITY_SECTIONS.find((s) => s.key === key)?.label ?? key;
+const sectionLabel = (key: string) =>
+  CITY_SECTIONS.find((s) => s.key === key)?.label ?? key;
 
 export function describeStep(s: CityStep): string {
   if (s.kind === "none") {
@@ -20,12 +21,18 @@ export function describeStep(s: CityStep): string {
   const path = s.path ? `path ${s.path.length / 2} tiles` : "no path";
   if (s.kind === "building") {
     const b = s.building!;
-    return `building ${b.id + 1} · ${esc(b.type)} · ${b.tiles} tiles · ${where} · ${
+    return `building ${b.id + 1} · ${
+      esc(b.type)
+    } · ${b.tiles} tiles · ${where} · ${
       s.path ? path : "no path (the building covers its end)"
     }`;
   }
-  const label = s.kind === "connect" ? "Connecting road" : sectionLabel(s.section);
-  return `road step ${s.loop + 1} · ${label} ${where} · ${path}${s.recentred ? " · centre moves here" : ""}`;
+  const label = s.kind === "connect"
+    ? "Connecting road"
+    : sectionLabel(s.section);
+  return `road step ${s.loop + 1} · ${label} ${where} · ${path}${
+    s.recentred ? " · centre moves here" : ""
+  }`;
 }
 
 export class Replay {
@@ -40,7 +47,10 @@ export class Replay {
   private timer = 0;
 
   constructor(private readonly onStep: (step: number) => void) {
-    this.slider.addEventListener("input", () => this.go(+this.slider.value, false));
+    this.slider.addEventListener(
+      "input",
+      () => this.go(+this.slider.value, false),
+    );
     byId("rpFirst").addEventListener("click", () => this.go(0));
     byId("rpPrev").addEventListener("click", () => this.go(this.step - 1));
     byId("rpNext").addEventListener("click", () => this.go(this.step + 1));
@@ -61,9 +71,15 @@ export class Replay {
     this.total = r.steps.length;
     this.slider.max = String(this.total);
     this.timeline.innerHTML = r.steps.map((s, i) =>
-      `<span class="tick t-${s.kind === "none" ? "none" : s.kind === "connect" ? "connectRoad" : s.section}" data-step="${i}" title="${
-        i + 1
-      }: ${describeStep(s).replace(/"/g, "&quot;")}"></span>`
+      `<span class="tick t-${
+        s.kind === "none"
+          ? "none"
+          : s.kind === "connect"
+          ? "connectRoad"
+          : s.section
+      }" data-step="${i}" title="${i + 1}: ${
+        describeStep(s).replace(/"/g, "&quot;")
+      }"></span>`
     ).join("");
     if (!this.playing) this.go(this.total, false);
     else this.go(Math.min(this.step, this.total), false);
@@ -76,12 +92,16 @@ export class Replay {
     const r = this.result;
     const prev = this.timeline.querySelector(".tick.is-cur");
     prev?.classList.remove("is-cur");
-    if (r && this.step > 0) this.timeline.children[this.step - 1]?.classList.add("is-cur");
+    if (r && this.step > 0) {
+      this.timeline.children[this.step - 1]?.classList.add("is-cur");
+    }
     this.info.innerHTML = !r
       ? ""
       : this.step === 0
       ? `Step 0 / ${this.total} · the empty map`
-      : `Step ${this.step} / ${this.total} · ${describeStep(r.steps[this.step - 1])}${this.step === this.total ? " · final" : ""}`;
+      : `Step ${this.step} / ${this.total} · ${
+        describeStep(r.steps[this.step - 1])
+      }${this.step === this.total ? " · final" : ""}`;
     this.onStep(this.step);
   }
 

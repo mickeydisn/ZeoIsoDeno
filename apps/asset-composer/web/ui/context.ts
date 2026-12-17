@@ -2,9 +2,12 @@ import { byId } from "../../../../libs/web/dom.ts";
 import type { SheetLibrary } from "../io/library.ts";
 import type { RowPainter } from "../render/rowPainter.ts";
 import type { CellRef, ComposerState, RowSel } from "../types.ts";
-import type { Layout } from "../../../../libs/engine/asset/composer/layout.ts";
-import type { AnimSettings, AnimTicker } from "../../../../libs/web/animPreview.ts";
-import type { TileIsoConf } from "../../../../libs/engine/asset/tileIso/model.ts";
+import type { Layout } from "@iso-engine/asset/composer/layout.ts";
+import type {
+  AnimSettings,
+  AnimTicker,
+} from "../../../../libs/web/animPreview.ts";
+import type { TileIsoConf } from "@iso-engine/asset/tileIso/model.ts";
 
 /** Every element of index.html the views use. */
 export function getElements() {

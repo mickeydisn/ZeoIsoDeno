@@ -1,18 +1,33 @@
 /**
  * Where the terrain of a `MapStore` comes from. `GeneratorSource` runs
- * libs/engine/generator/map (one generator, also used by the Map Generator and
+ * @iso-engine/generator/map (one generator, also used by the Map Generator and
  * World apps) for one tile or one chunk and gives back `GenCell`s, which `Tile`
  * and `Chunk` read. `FlatSource` is a flat map (Building editor, tests). No noise code here.
  *
  * The map config (iso-config/generator-map/<name>/) is read once at start
  * with `loadMapConf()`; until then the game's defaults are used (same values).
  */
-import { defaultMapConf, parseMapFiles } from "@engine/generator/map/conf.ts";
-import { compileMap, type CompiledMap, gridOf, noiseGrid, smoothByChunk, tilesGrid } from "@engine/generator/map/generate.ts";
-import { MAP_TEMPLATE } from "@engine/generator/map/model.ts";
-import { type MapConf, MAP_FILES, type MapFiles, PEAK_TYPES } from "@engine/generator/map/types.ts";
-import { CHUNK_SIZE } from "@engine/core/const.ts";
-import { log } from "@engine/core/log.ts";
+import {
+  defaultMapConf,
+  parseMapFiles,
+} from "@iso-engine/generator/map/conf.ts";
+import {
+  type CompiledMap,
+  compileMap,
+  gridOf,
+  noiseGrid,
+  smoothByChunk,
+  tilesGrid,
+} from "@iso-engine/generator/map/generate.ts";
+import { MAP_TEMPLATE } from "@iso-engine/generator/map/model.ts";
+import {
+  MAP_FILES,
+  type MapConf,
+  type MapFiles,
+  PEAK_TYPES,
+} from "@iso-engine/generator/map/types.ts";
+import { CHUNK_SIZE } from "@iso-engine/core/const.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 export type RecordRawItem = {
   t: string; // type of the item
@@ -70,7 +85,9 @@ export class GeneratorSource implements ChunkSource {
   setConf(conf: MapConf): void {
     const c = structuredClone(conf);
     if (c.world.chunkSize !== CHUNK_SIZE) {
-      log.warn(`[GeneratorSource] chunkSize ${c.world.chunkSize} ignored: the game uses ${CHUNK_SIZE}`);
+      log.warn(
+        `[GeneratorSource] chunkSize ${c.world.chunkSize} ignored: the game uses ${CHUNK_SIZE}`,
+      );
       c.world.chunkSize = CHUNK_SIZE;
     }
     this.conf = c;
@@ -87,10 +104,21 @@ export class GeneratorSource implements ChunkSource {
   /** The 32 × 32 tiles of chunk (cx, cy), smoothed like the game: index `i * CHUNK_SIZE + j`, i along x. */
   chunk(cx: number, cy: number): GenCell[] {
     const { chunkBorder: border, smoothPasses } = this.conf.world;
-    const grid = gridOf(this.conf, { x: cx * CHUNK_SIZE, y: cy * CHUNK_SIZE, size: CHUNK_SIZE, step: 1 });
+    const grid = gridOf(this.conf, {
+      x: cx * CHUNK_SIZE,
+      y: cy * CHUNK_SIZE,
+      size: CHUNK_SIZE,
+      step: 1,
+    });
     const ng = noiseGrid(this.cm, grid);
     const tg = tilesGrid(this.cm, ng);
-    const smooth = smoothByChunk(grid, tg.genLvl2, CHUNK_SIZE, border, smoothPasses);
+    const smooth = smoothByChunk(
+      grid,
+      tg.genLvl2,
+      CHUNK_SIZE,
+      border,
+      smoothPasses,
+    );
     const cells: GenCell[] = new Array(CHUNK_SIZE * CHUNK_SIZE);
     for (let i = 0; i < CHUNK_SIZE; i++) {
       for (let j = 0; j < CHUNK_SIZE; j++) {
@@ -121,8 +149,15 @@ export class GeneratorSource implements ChunkSource {
       genLvl: tg.genLvl[k],
       genLvl2: tg.genLvl2[k],
       genLvlWater: tg.genLvlWater[k],
-      genColor: new Uint8Array([tg.rgb[k * 3], tg.rgb[k * 3 + 1], tg.rgb[k * 3 + 2], 255]),
-      genItems: item < 0 ? [] : [{ t: "Svg", key: this.conf.items.items[item].key, lvl: 0 }],
+      genColor: new Uint8Array([
+        tg.rgb[k * 3],
+        tg.rgb[k * 3 + 1],
+        tg.rgb[k * 3 + 2],
+        255,
+      ]),
+      genItems: item < 0
+        ? []
+        : [{ t: "Svg", key: this.conf.items.items[item].key, lvl: 0 }],
       lvl,
     };
   }
@@ -133,15 +168,26 @@ export class GeneratorSource implements ChunkSource {
  * server (the page and the worker have no disk). The game's defaults when the
  * server cannot answer or the files are bad.
  */
-export async function loadMapConf(baseUrl: string, name = MAP_TEMPLATE): Promise<MapConf> {
+export async function loadMapConf(
+  baseUrl: string,
+  name = MAP_TEMPLATE,
+): Promise<MapConf> {
   try {
     const response = await fetch(`${baseUrl}/generator-map/api/state`);
     if (!response.ok) throw new Error(`status ${response.status}`);
-    const { configs } = await response.json() as { configs: Record<string, Partial<MapFiles>> };
+    const { configs } = await response.json() as {
+      configs: Record<string, Partial<MapFiles>>;
+    };
     const files = configs[name];
-    if (!files || MAP_FILES.some((k) => typeof files[k] !== "string")) throw new Error(`no complete config "${name}"`);
+    if (!files || MAP_FILES.some((k) => typeof files[k] !== "string")) {
+      throw new Error(`no complete config "${name}"`);
+    }
     const { conf, problems } = parseMapFiles(files);
-    if (problems.length) log.warn(`[GeneratorSource] map config "${name}": ${problems.join("; ")}`);
+    if (problems.length) {
+      log.warn(
+        `[GeneratorSource] map config "${name}": ${problems.join("; ")}`,
+      );
+    }
     return conf;
   } catch (e) {
     log.warn("[GeneratorSource] map config not loaded, using the defaults:", e);
@@ -151,10 +197,16 @@ export async function loadMapConf(baseUrl: string, name = MAP_TEMPLATE): Promise
 
 /** A square of another source: tiles outside it are not loaded (the city's pathfinder refuses them). */
 export class BoundedSource implements ChunkSource {
-  constructor(private readonly inner: ChunkSource, private readonly x: number, private readonly y: number, private readonly size: number) {}
+  constructor(
+    private readonly inner: ChunkSource,
+    private readonly x: number,
+    private readonly y: number,
+    private readonly size: number,
+  ) {}
 
   contains(x: number, y: number): boolean {
-    return x >= this.x && y >= this.y && x < this.x + this.size && y < this.y + this.size;
+    return x >= this.x && y >= this.y && x < this.x + this.size &&
+      y < this.y + this.size;
   }
   cellAt(x: number, y: number): GenCell {
     return this.inner.cellAt(x, y);
@@ -189,14 +241,22 @@ export class FlatSource implements ChunkSource {
       genLvl: this.level,
       genLvl2: this.level,
       genLvlWater: this.level,
-      genColor: new Uint8Array([this.color[0], this.color[1], this.color[2], 255]),
+      genColor: new Uint8Array([
+        this.color[0],
+        this.color[1],
+        this.color[2],
+        255,
+      ]),
       genItems: [],
       lvl: this.level,
     };
   }
 
   chunk(_cx: number, _cy: number): GenCell[] {
-    return Array.from({ length: CHUNK_SIZE * CHUNK_SIZE }, () => this.cellAt(0, 0));
+    return Array.from(
+      { length: CHUNK_SIZE * CHUNK_SIZE },
+      () => this.cellAt(0, 0),
+    );
   }
 }
 
@@ -204,7 +264,8 @@ export class FlatSource implements ChunkSource {
 
 /** Integer hash of (x, y, seed) to 0..1. */
 export function hash01(x: number, y: number, seed: number): number {
-  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(seed | 0, 2246822519);
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^
+    Math.imul(seed | 0, 2246822519);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   h ^= h >>> 16;
   return (h >>> 0) / 4294967296;
@@ -245,7 +306,14 @@ export interface TestTerrainParams {
   rocks: number;
 }
 
-export const TEST_TERRAIN: TestTerrainParams = { seed: 1, size: 120, relief: 24, scale: 48, water: 0.12, rocks: 0.01 };
+export const TEST_TERRAIN: TestTerrainParams = {
+  seed: 1,
+  size: 120,
+  relief: 24,
+  scale: 48,
+  water: 0.12,
+  rocks: 0.01,
+};
 
 /** `fLvl` of a water cell of a `TestSource` (land is 1): the water line of this map is 0.5. */
 export const TEST_WATER_LVL = 0.5;
@@ -270,11 +338,15 @@ export class TestSource implements ChunkSource {
     const n = p.size * p.size;
     const height = new Float32Array(n);
     for (let y = 0; y < p.size; y++) {
-      for (let x = 0; x < p.size; x++) height[y * p.size + x] = fbm(x / p.scale, y / p.scale, p.seed);
+      for (let x = 0; x < p.size; x++) {
+        height[y * p.size + x] = fbm(x / p.scale, y / p.scale, p.seed);
+      }
     }
     // Water line: the `water` quantile of the heights.
     const sorted = Float32Array.from(height).sort();
-    const waterLine = p.water > 0 ? sorted[Math.min(n - 1, Math.floor(n * p.water))] : -1;
+    const waterLine = p.water > 0
+      ? sorted[Math.min(n - 1, Math.floor(n * p.water))]
+      : -1;
     const lo = sorted[0], hi = sorted[n - 1];
     const span = Math.max(1e-6, hi - Math.max(lo, waterLine));
 
@@ -291,12 +363,23 @@ export class TestSource implements ChunkSource {
         this.block[i] = 1;
         this.lvl[i] = 0;
       } else {
-        this.lvl[i] = Math.round(((hgt - Math.max(lo, waterLine)) / span) * p.relief);
+        this.lvl[i] = Math.round(
+          ((hgt - Math.max(lo, waterLine)) / span) * p.relief,
+        );
         if (hash01(x, y, p.seed ^ 0x5bd1e995) < p.rocks) this.block[i] = 1;
       }
       this.rFlore[i] = hash01(x, y, p.seed ^ 0x27d4eb2d);
-      const g = this.water[i] ? 0 : 0.4 + 0.6 * (this.lvl[i] / Math.max(1, p.relief));
-      this.rgb.set(this.water[i] ? [40, 70, 96] : this.block[i] ? [70, 70, 64] : [90 * g, 120 * g, 70 * g], i * 3);
+      const g = this.water[i]
+        ? 0
+        : 0.4 + 0.6 * (this.lvl[i] / Math.max(1, p.relief));
+      this.rgb.set(
+        this.water[i]
+          ? [40, 70, 96]
+          : this.block[i]
+          ? [70, 70, 64]
+          : [90 * g, 120 * g, 70 * g],
+        i * 3,
+      );
     }
   }
 
@@ -316,7 +399,12 @@ export class TestSource implements ChunkSource {
       genLvl: lvl,
       genLvl2: lvl,
       genLvlWater: lvl,
-      genColor: new Uint8Array([this.rgb[i * 3], this.rgb[i * 3 + 1], this.rgb[i * 3 + 2], 255]),
+      genColor: new Uint8Array([
+        this.rgb[i * 3],
+        this.rgb[i * 3 + 1],
+        this.rgb[i * 3 + 2],
+        255,
+      ]),
       lvl,
     };
   }
@@ -329,9 +417,13 @@ export class TestSource implements ChunkSource {
   }
 
   /** Marks the blocked tiles (water, rocks) on a map made from this source. */
-  blockTiles(store: { getTile(x: number, y: number): { isBlock: boolean } }): void {
+  blockTiles(
+    store: { getTile(x: number, y: number): { isBlock: boolean } },
+  ): void {
     for (let i = 0; i < this.block.length; i++) {
-      if (this.block[i]) store.getTile(i % this.size, (i / this.size) | 0).isBlock = true;
+      if (this.block[i]) {
+        store.getTile(i % this.size, (i / this.size) | 0).isBlock = true;
+      }
     }
   }
 }

@@ -1,25 +1,37 @@
 /**
  * Composing configs: rename a layer, import layers of another config.
  *
- *   deno test libs/engine/generator/building/tests/
+ *   deno test @iso-engine/generator/building/tests/
  */
 import { assert, assertEquals } from "@std/assert";
 import { createDefaultConfig } from "../config/defaultConfig.ts";
 import { normalizeConfig } from "../config/normalize.ts";
 import { checkGraph } from "../config/graphCheck.ts";
-import { allLabels, layerOf, orderedLayers, tileLayer } from "../config/model.ts";
+import {
+  allLabels,
+  layerOf,
+  orderedLayers,
+  tileLayer,
+} from "../config/model.ts";
 import {
   applyImport,
-  type ImportOptions,
   importableLayers,
+  type ImportOptions,
   planImport,
   renameLayer,
 } from "../config/compose.ts";
 import type { BuildingConfig } from "../types.ts";
 
 const builtIn = (): BuildingConfig => normalizeConfig(createDefaultConfig());
-const errors = (cfg: BuildingConfig) => checkGraph(normalizeConfig(cfg)).filter((i) => i.level === "error");
-const opts = (o: Partial<ImportOptions>): ImportOptions => ({ layers: [], prefix: "", attach: {}, phases: false, ...o });
+const errors = (cfg: BuildingConfig) =>
+  checkGraph(normalizeConfig(cfg)).filter((i) => i.level === "error");
+const opts = (o: Partial<ImportOptions>): ImportOptions => ({
+  layers: [],
+  prefix: "",
+  attach: {},
+  phases: false,
+  ...o,
+});
 const has = (cfg: BuildingConfig, a: string, b: string) =>
   cfg.faceLinks.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
@@ -48,14 +60,21 @@ Deno.test("import: a config into itself, prefixed, keeps its inner links and dro
   const cfg = builtIn();
   const source = builtIn();
   const layers = importableLayers(source);
-  const plan = planImport(cfg, source, opts({ layers, prefix: "B", phases: true }));
+  const plan = planImport(
+    cfg,
+    source,
+    opts({ layers, prefix: "B", phases: true }),
+  );
   assertEquals(plan.error, null);
   assertEquals(plan.dropped, []);
   assertEquals(plan.attachPoints, ["F_out"]);
   const before = cfg.phases.length;
   applyImport(cfg, source, opts({ layers, prefix: "B", phases: true }));
   for (const l of layers) assert(orderedLayers(cfg).includes("B" + l), l);
-  assert(has(cfg, "BF_in", "BFP_out") && has(cfg, "BFP_in", "BCL_outD") && has(cfg, "X", "BF_out"));
+  assert(
+    has(cfg, "BF_in", "BFP_out") && has(cfg, "BFP_in", "BCL_outD") &&
+      has(cfg, "X", "BF_out"),
+  );
   // Grow phases (CL, X targets): only CL is an imported layer; added before the close phase.
   assertEquals(cfg.phases.length, before + 1);
   const close = cfg.phases.findIndex((p) => p.kind === "close");

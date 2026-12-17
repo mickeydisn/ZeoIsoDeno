@@ -1,4 +1,4 @@
-import type { MapStore } from "@engine/map/store.ts";
+import type { MapStore } from "@iso-engine/map/store.ts";
 
 // ---------------------
 // Action context passed to every action's execute()
@@ -29,8 +29,8 @@ export type TileActionConf = BaseTileActionConfig & Record<string, unknown>;
 // ---------------------
 
 // Defined in the protocol (the web app builds forms from them).
-import type { ActionField } from "@engine/map/types.ts";
-export type { ActionField, ActionFieldType } from "@engine/map/types.ts";
+import type { ActionField } from "@iso-engine/map/types.ts";
+export type { ActionField, ActionFieldType } from "@iso-engine/map/types.ts";
 
 export interface ActionMeta {
   label: string;
@@ -67,5 +67,5 @@ export function defineAction<K extends string, C extends BaseTileActionConfig>(
 // Re-export shape/line config types so call-sites import from one place
 // ---------------------
 
-export type { ShapeConfig, LineConfig } from "./withShape.ts";
-export type { Shape }                   from "./geometry.ts";
+export type { LineConfig, ShapeConfig } from "./withShape.ts";
+export type { Shape } from "./geometry.ts";

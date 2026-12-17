@@ -10,7 +10,12 @@
 import { createKvStore } from "../../../../libs/web/idb.ts";
 import { fetchJson, okOrThrow } from "../../../../libs/web/http.ts";
 import { filesIn, naturalCompare } from "../../../../libs/web/fsAccess.ts";
-import { CONF_API, CONF_FILE, IDB_NAME, SOURCES_API } from "../../../../libs/engine/asset/composer/constants.ts";
+import {
+  CONF_API,
+  CONF_FILE,
+  IDB_NAME,
+  SOURCES_API,
+} from "@iso-engine/asset/composer/constants.ts";
 import type { SheetEntry } from "./library.ts";
 import { configClient } from "../../../../libs/web/configClient.ts";
 
@@ -51,12 +56,19 @@ export async function listServerConfigs(): Promise<ServerConfig[]> {
 
 /** The folders of img/asset-gen ([] when the server has no API). */
 export async function listSourceDirs(): Promise<SourceDir[]> {
-  return await fetchJson<{ dirs: SourceDir[] }>(SOURCES_API).then((r) => r.dirs ?? [], () => []);
+  return await fetchJson<{ dirs: SourceDir[] }>(SOURCES_API).then(
+    (r) => r.dirs ?? [],
+    () => [],
+  );
 }
 
 /** Creates iso-config/asset-composer/<dir>.json for img/asset-gen/<dir> (one group per sheet). */
 export async function createSourceConfig(dir: string): Promise<void> {
-  await okOrThrow(await fetch(`${SOURCES_API}/${encodeURIComponent(dir)}`, { method: "POST" }));
+  await okOrThrow(
+    await fetch(`${SOURCES_API}/${encodeURIComponent(dir)}`, {
+      method: "POST",
+    }),
+  );
 }
 
 const api = async (path: string, init?: RequestInit): Promise<Response> =>
@@ -108,16 +120,21 @@ export class Workspace {
 
   /** The URL path of a file of the server config's folder. */
   private serverFile(rel: string, verb: "file" | "list" = "file"): string {
-    return `${encodeURIComponent(this.server!)}/${verb}?path=${encodeURIComponent(rel)}`;
+    return `${encodeURIComponent(this.server!)}/${verb}?path=${
+      encodeURIComponent(rel)
+    }`;
   }
 
   /** The PNG sheets directly inside `inputPath`. */
   async listSheets(inputPath: string): Promise<SheetEntry[]> {
     if (this.server) {
-      const names: string[] = await (await api(this.serverFile(inputPath, "list"))).json();
+      const names: string[] =
+        await (await api(this.serverFile(inputPath, "list"))).json();
       names.sort(naturalCompare);
       return await Promise.all(names.map(async (name) => {
-        const blob = await (await api(this.serverFile(inputPath ? `${inputPath}/${name}` : name))).blob();
+        const blob = await (await api(
+          this.serverFile(inputPath ? `${inputPath}/${name}` : name),
+        )).blob();
         return { name, file: new File([blob], name, { type: "image/png" }) };
       }));
     }
@@ -127,7 +144,9 @@ export class Workspace {
 
   /** The text of the config, or null when there is none. */
   async readConfig(): Promise<string | null> {
-    if (this.server) return await (await api(encodeURIComponent(this.server))).text();
+    if (this.server) {
+      return await (await api(encodeURIComponent(this.server))).text();
+    }
     const file = this.files?.get(CONF_FILE);
     return file ? await file.text() : null;
   }
@@ -135,6 +154,10 @@ export class Workspace {
   /** Saves the config on the server. */
   async writeConfig(text: string): Promise<void> {
     if (!this.server) throw new Error("No config is open");
-    await api(encodeURIComponent(this.server), { method: "PUT", body: text, headers: configClient.headers });
+    await api(encodeURIComponent(this.server), {
+      method: "PUT",
+      body: text,
+      headers: configClient.headers,
+    });
   }
 }

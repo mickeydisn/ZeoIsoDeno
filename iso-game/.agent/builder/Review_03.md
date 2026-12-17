@@ -12,7 +12,7 @@ Note: there is no `iso-game/` folder. `@iso-game/` is the import alias of
 `iso-game/.agent/` (+ the root `AGENT.md`).
 
 Method: reading the code, `grep`, and running the tests. Run on 2026-12-17:
-`deno test -A iso-game/tests libs/engine/tests iso-game/map/tests` →
+`deno test -A iso-game/tests @iso-engine/tests iso-game/map/tests` →
 32 passed, 0 failed; `apps/game-iso/tests` → 3 passed; `check-border.sh` → all `ok`.
 Updated after Phase 19 on 2026-12-17: the targeted engine/map/protocol suite
 passed 22 tests, root `deno test -A` passed, and `check-border.sh` passed.
@@ -77,8 +77,8 @@ The saved state of a tile is six fields: `lvl`, `color`, `isBlock`, `isFrise`,
 | 4 | `Chunk.applyDeltas()` | normalises colour **before** `applyDelta` does it a second time |
 | 5 | `Tile.toJsonSave()` | writes them in a **different shape** (`currentLvl`, `currentColor`, `chunkId`…) |
 | 6 | `Tile.fromJsonSave()` | reads that other shape |
-| 7 | `libs/engine/world/types.ts` `DeltaData` | the same six fields as a type |
-| 8 | `libs/engine/world/model.ts` `deltaData()` | parses the delta again, accepting both `{data:{…}}` and flat |
+| 7 | `@iso-engine/world/types.ts` `DeltaData` | the same six fields as a type |
+| 8 | `@iso-engine/world/model.ts` `deltaData()` | parses the delta again, accepting both `{data:{…}}` and flat |
 
 Consequences:
 
@@ -108,8 +108,8 @@ export function applyTileDelta(t: Tile, d: unknown): void    // replaces applyDe
 
 `checkDirty()` becomes `diffTile(this) !== null`. `getDeltas()` calls
 `diffTile` once. Delete `toJsonSave`/`fromJsonSave`. Move `DeltaData` into
-`libs/engine/world/types.ts` as the single definition and import it
-(`iso-game/map` already imports `@engine/…`). Give `itemsBox` the same
+`@iso-engine/world/types.ts` as the single definition and import it
+(`iso-game/map` already imports `@iso-engine/…`). Give `itemsBox` the same
 "removed" form as `items` (a `null` value in the delta). Add the missing test:
 set → save delta → reload → equal, for each of the six fields, including
 "removed". `map/tests/` has 14 tests and **none** on `Tile` deltas.
@@ -163,8 +163,8 @@ uses the plain one.
 
 | Constant | Where | Problem |
 |---|---|---|
-| `AXE_DIRECTION`, `AXE_DIRECTION2` | **Resolved by Phase 19:** both are exported once by `libs/engine/core/const.ts`; `map/object/const.ts` re-exports them and the city simulator imports the shared constants. | One source for axes. |
-| `CHUNK_SIZE` = 32 | **Resolved by Phase 19:** `libs/engine/core/const.ts` owns the value; map code re-exports or imports it. The generator config may still describe the setting, but it is no longer a competing game constant. | One source for the game chunk width. |
+| `AXE_DIRECTION`, `AXE_DIRECTION2` | **Resolved by Phase 19:** both are exported once by `@iso-engine/core/const.ts`; `map/object/const.ts` re-exports them and the city simulator imports the shared constants. | One source for axes. |
+| `CHUNK_SIZE` = 32 | **Resolved by Phase 19:** `@iso-engine/core/const.ts` owns the value; map code re-exports or imports it. The generator config may still describe the setting, but it is no longer a competing game constant. | One source for the game chunk width. |
 | `ItemsBox` type | `protocol/types.ts:29` (definition), re-exported by `map/object/itemsBox.ts`, imported from both by `tile.ts` and handlers | Three import paths for one type. Keep the definition in `protocol/` (the page needs it), have `map` import it from there only, and drop the re-export. |
 
 ### 2.6 What is fine here — keep it
@@ -186,7 +186,7 @@ I checked each `[x]` against the tree.
 | **12** guard rails | contract in `AGENT.md`, cycle test, layer rules, red test fixed, protocol test | ✅ All exist and pass (`layers_test.ts`, `apps/game-iso/tests/protocol_test.ts`). **But see 3.1.** |
 | **13** break the cycle | `Tile` holds plain data; `MapModel` gets `World`/`BuildingActions` injected; `protocol` re-exports types only; `layers_test` green | ✅ Runtime cycles are gone. Phase 19 closed the type-level layer gaps: `MapModel` is in `runtime/`, shared types are in `core/types.ts`, and the layer test counts type imports. |
 | **14** one city, one building generator | adapters only, `wc*` deleted, JSON configs | ✅ `iso-game/generators/` is 310 lines in 4 files (was ~3.2k + the city). ❌ **The city builds nothing**, 3.2. The `Wc` naming survives in 14 files. |
-| **15** one iso/colour/rng/png | `libs/engine/iso/`, `core/{color,rng,num}.ts`, `raster/png.ts` | ✅ `render/utils/iso/` is gone; `libs/engine/iso/` has `isomer, point, path, shape, vector, projector, tileOutline, color`. Phase 19 also centralised `AXE_DIRECTION(2)` and `CHUNK_SIZE` in `libs/engine/core/`. |
+| **15** one iso/colour/rng/png | `@iso-engine/iso/`, `core/{color,rng,num}.ts`, `raster/png.ts` | ✅ `render/utils/iso/` is gone; `@iso-engine/iso/` has `isomer, point, path, shape, vector, projector, tileOutline, color`. Phase 19 also centralised `AXE_DIRECTION(2)` and `CHUNK_SIZE` in `@iso-engine/core/`. |
 | **16** apps skeleton | `defineWebApp`, rename, singletons | ✅ `getInstance` is gone from `apps/`; `generator-animation` has no `annimation` left. ❌ God files not split (`[ ]` in the plan, correct). |
 | **17** hygiene | `paths.ts`, `log`, v3 deleted | ✅ `console.*` in `iso-game` non-test: **0** (was 106); `any`: 35 (was 39); v3 gone. Phase 19 removed the persistence singletons and made `services.ts` create both services. ❌ `.db` files, `tools-old/`, `__archive__/` untouched (marked `[ ]`, correct). |
 
@@ -213,7 +213,7 @@ app should do when saving).
 ### 3.3 Tests: what runs and what does not
 
 - **Resolved.** `check-border.sh` now runs
-  `iso-game/tests`, `libs/engine/tests`, `iso-game/map/tests`, and
+  `iso-game/tests`, `@iso-engine/tests`, `iso-game/map/tests`, and
   `apps/game-iso/tests`.
 - **Resolved.** `deno.json` excludes `__archive__` from the default test
   discovery. Root `deno test -A` passed after the exclusion.
@@ -232,9 +232,9 @@ this is where they disagree with the tree:
 | `AGENT.md` (root) | layer test lists `PHASE_13`, "must only shrink" | `PHASE_13` is `[]`: say "empty; keep it empty". |
 | `iso-game/.agent/AGENT.md` §1 | `generators/` "city/ and building/: draw on the map through the actions" | Adapters only (310 lines): they apply a `libs/` generator's output. |
 | same, "Where the tree differs" | "`world/entity/` holds v1 and v3 (v3 is not wired)" | v3 is deleted. |
-| same | "no `core/utils/` (the iso maths live in `render/utils/iso/`)" | They live in `libs/engine/iso/`; `render/utils/iso/` does not exist. |
+| same | "no `core/utils/` (the iso maths live in `render/utils/iso/`)" | They live in `@iso-engine/iso/`; `render/utils/iso/` does not exist. |
 | same, §2 invariant 8 | "the only singletons are in `map/persistence/`" | Phase 19 removed the persistence exports; services create the sync and web-persistence instances directly. |
-| same, §1 rule list | "`generators` only `map`/`world`/`core`" | Also imports `@engine/…` (that is the point of an adapter): add it. |
+| same, §1 rule list | "`generators` only `map`/`world`/`core`" | Also imports `@iso-engine/…` (that is the point of an adapter): add it. |
 | same, header | links `Review.md` only | Add `Review_02.md`, `Review_03.md`. |
 | `map/.agent/app-builder/AGENT.md` ln 69, 110, 163, 237 | `wcBuild?`, "`WcBuildActions`", `__archive__/…/action_deprecated/` | Names changed in Phase 14 (`BuildingActions`); the `__archive__` path goes when Phase 17 is done. |
 | `PLAN.md` | ends at Phase 11, "End state (all phases done)" | Phases 12–17 live only in `Review_02.md`. Two files now say "the plan". |
@@ -250,7 +250,7 @@ Recommendations:
    source of truth for the layer rules; the doc links to it).
 3. **Name the contract once.** The contract text is now in root `AGENT.md`
    (good) and echoed in three places. Keep one full copy; the others get one
-   line and a link, as `libs/engine/.agent/AGENT.md` already does.
+   line and a link, as `@iso-engine/.agent/AGENT.md` already does.
 4. The `.agent/builder/` files are named `Review.md`, `Review_02.md`,
    `PLAN.md` — use one pattern (`Review_01.md`, `Review_02.md`, `Review_03.md`).
 
@@ -268,7 +268,7 @@ Phase 20 is only partially started (test discovery and root tests are fixed).
   `Chunk.applyDeltas` goes (2.1).
 - [x] Delete `toJsonSave`, `fromJsonSave`, `BaseChunk.loaded`, `avgborder`,
   `countborder`, the two commented `cityNode` lines.
-- [x] `DeltaData` defined once (`libs/engine/world/types.ts`), imported by the
+- [x] `DeltaData` defined once (`@iso-engine/world/types.ts`), imported by the
   game.
 - [x] `itemsBox` gets a "removed" form; test: for each of the six fields,
   set → delta → reload → equal, and removed → reload → still removed.
@@ -282,7 +282,7 @@ Phase 20 is only partially started (test discovery and root tests are fixed).
   `map/` stops importing `protocol/`.
 - [x] `layers_test.ts` counts **type imports too** for layer rules (cycles keep
   ignoring them). `PHASE_13` stays `[]`.
-- [x] `AXE_DIRECTION(2)` in `libs/engine/core/`, one `CHUNK_SIZE` source (2.5).
+- [x] `AXE_DIRECTION(2)` in `@iso-engine/core/`, one `CHUNK_SIZE` source (2.5).
 - [x] The persistence `getInstance()` exports go; `services.ts` creates both.
 - [x] The game-facing tile/building API uses `building` instead of `wcBuild`;
   remaining simulator and historical `Wc` names should be cleaned separately.
@@ -307,7 +307,7 @@ Phase 20 is only partially started (test discovery and root tests are fixed).
 
 ```bash
 # the field list, 8 places
-grep -rnE "isFrise" --include='*.ts' iso-game/map libs/engine/world
+grep -rnE "isFrise" --include='*.ts' iso-game/map @iso-engine/world
 # dead serializers / loaded flag
 grep -rnE "toJsonSave|fromJsonSave" --include='*.ts' iso-game apps libs
 grep -rnE "\.loaded\b" --include='*.ts' iso-game
@@ -318,7 +318,7 @@ grep -rnE "\.rErosion" --include='*.ts' iso-game apps/game-iso libs | grep -v "t
 # AXE copy
 grep -rn "AXE" --include='*.ts' libs/engine iso-game
 # what the tests cover
-deno test -A iso-game/tests libs/engine/tests iso-game/map/tests
+deno test -A iso-game/tests @iso-engine/tests iso-game/map/tests
 deno test -A apps/game-iso/tests
 deno test -A            # passes; __archive__/ is excluded
 # console / any

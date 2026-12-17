@@ -1,7 +1,16 @@
 /** Types of the World app: the engine's, plus the app's own. */
-export * from "../../../libs/engine/world/types.ts";
-export * from "../../../libs/engine/generator/map/types.ts";
-export { BLOCK, clampPixel, type MapFilters, nextPixel, PIXEL_STEPS, pixelScale, pixelStep, readFilters } from "../../../libs/engine/generator/map/view.ts";
+export * from "@iso-engine/world/types.ts";
+export * from "@iso-engine/generator/map/types.ts";
+export {
+  BLOCK,
+  clampPixel,
+  type MapFilters,
+  nextPixel,
+  PIXEL_STEPS,
+  pixelScale,
+  pixelStep,
+  readFilters,
+} from "@iso-engine/generator/map/view.ts";
 
 /** The World's own filters, next to the map's (MapFilters, the same as the Map Generator's). */
 export interface SavedFilters {
@@ -15,7 +24,12 @@ export interface SavedFilters {
   customItems: boolean;
 }
 
-export const DEFAULT_SAVED_FILTERS: SavedFilters = { saved: true, frise: false, block: false, customItems: false };
+export const DEFAULT_SAVED_FILTERS: SavedFilters = {
+  saved: true,
+  frise: false,
+  block: false,
+  customItems: false,
+};
 
 /** Where the map of a world was left: centre in world tiles, pixel size, selected tile. */
 export interface WorldView {

@@ -4,7 +4,7 @@
  * edit -> generate -> draw cycle. The panels in ui/ render and call back here.
  *
  * The generator is the engine's port of iso-game/map/factory
- * (lib/engine/generator/map); the City Config Editor grows its cities on
+ * (@iso-engine/generator/map); the City Config Editor grows its cities on
  * the same terrain.
  *
  * The map is endless, the same as the World's, with the same filters:
@@ -23,21 +23,21 @@ import {
   warnBeforeUnload,
   writeLocal,
 } from "../../../libs/web/dom.ts";
-import { typedNum } from "../../../libs/engine/core/num.ts";
+import { typedNum } from "@iso-engine/core/num.ts";
 import {
   checkColorExpr,
   defaultMapConf,
   formatMapFile,
   formatMapFiles,
   NOISE_INFO,
-} from "../../../libs/engine/generator/map/conf.ts";
+} from "@iso-engine/generator/map/conf.ts";
 import {
   countClasses,
   fieldRange,
   layerOf,
   STEP_LAYER,
   stepOfLayer,
-} from "../../../libs/engine/generator/map/layers.ts";
+} from "@iso-engine/generator/map/layers.ts";
 import {
   dirtyFiles,
   getIn,
@@ -51,7 +51,7 @@ import {
   resetAt,
   setIn,
   uniqueName,
-} from "../../../libs/engine/generator/map/model.ts";
+} from "@iso-engine/generator/map/model.ts";
 import { deleteConfig, fetchState, saveConfig } from "./api.ts";
 import {
   type ConfigChange,
@@ -90,11 +90,8 @@ import {
   isItemMod,
   LVL_ZONES,
   type LvlZone,
-} from "../../../libs/engine/generator/map/items.ts";
-import {
-  joinRegions,
-  levelRange,
-} from "../../../libs/engine/generator/map/paint.ts";
+} from "@iso-engine/generator/map/items.ts";
+import { joinRegions, levelRange } from "@iso-engine/generator/map/paint.ts";
 import {
   groupItems,
   groupValue,
@@ -472,10 +469,9 @@ export class MapApp {
       this.thumbs.paint(this.inspectorRoot);
     }
     if (focusPath) {
-      const el =
-        this.inspectorRoot.querySelector<HTMLElement>(
-          `[data-path="${CSS.escape(focusPath)}"]`,
-        ) ?? document.getElementById(focusPath);
+      const el = this.inspectorRoot.querySelector<HTMLElement>(
+        `[data-path="${CSS.escape(focusPath)}"]`,
+      ) ?? document.getElementById(focusPath);
       el?.focus();
     }
     this.updateJson();
@@ -612,7 +608,7 @@ export class MapApp {
 
   private async saveAll(): Promise<void> {
     const dirty = [...this.configs.entries()].filter(([, c]) => isDirty(c)).map(
-      ([n]) => n
+      ([n]) => n,
     );
     let ok = 0;
     for (const name of dirty) if (await this.save(name)) ok++;
@@ -888,8 +884,10 @@ export class MapApp {
     const counts = this.itemCounts();
     this.inspectorRoot.querySelectorAll<HTMLElement>(".item-count").forEach(
       (b) => {
-        const n = b.dataset.items!.split(",").reduce((s, i) =>
-          s + (counts?.get(Number(i)) ?? 0), 0);
+        const n = b.dataset.items!.split(",").reduce(
+          (s, i) => s + (counts?.get(Number(i)) ?? 0),
+          0,
+        );
         b.textContent = String(n);
         b.classList.toggle("used", n > 0);
         b.classList.toggle("unused", n === 0);

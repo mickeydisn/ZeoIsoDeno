@@ -1,6 +1,9 @@
-import { type BaseTileActionConfig, defineAction } from "@engine/map/actions/utils/types.ts";
-import type { MapActions } from "@engine/map/actions/mapActions.ts";
-import type { RecordRawItem } from "@engine/map/source.ts";
+import {
+  type BaseTileActionConfig,
+  defineAction,
+} from "@iso-engine/map/actions/utils/types.ts";
+import type { MapActions } from "@iso-engine/map/actions/mapActions.ts";
+import type { RecordRawItem } from "@iso-engine/map/source.ts";
 import type { GameTile } from "./gameTile.ts";
 
 type TemporaryItemConfig = BaseTileActionConfig & {
@@ -18,12 +21,19 @@ export function clearAllTemporaryItems(): void {
 }
 
 // temporaryItemsForceKey — sets a transient display item (preview / selection)
-export const temporaryItemsForceKey = defineAction<"temporaryItemsForceKey", TemporaryItemConfig>(
+export const temporaryItemsForceKey = defineAction<
+  "temporaryItemsForceKey",
+  TemporaryItemConfig
+>(
   "temporaryItemsForceKey",
   (conf, ctx) => {
     if (!conf.assetKey) return;
     const tile = ctx.map.getTile(conf.x, conf.y) as GameTile;
-    const record: RecordRawItem = { t: "Asset", key: conf.assetKey, lvl: conf.h ?? 0 };
+    const record: RecordRawItem = {
+      t: "Asset",
+      key: conf.assetKey,
+      lvl: conf.h ?? 0,
+    };
     tile.temporaryItems.splice(0, tile.temporaryItems.length);
     tile.temporaryItems.push(record);
     listTilesWithTempItems.push(tile);
@@ -32,7 +42,14 @@ export const temporaryItemsForceKey = defineAction<"temporaryItemsForceKey", Tem
     label: "Item-Temp (preview)",
     fields: [
       { key: "assetKey", type: "text", label: "Item Key", default: "" },
-      { key: "h", type: "number", label: "Height Offset", default: 0, min: -10, max: 10 },
+      {
+        key: "h",
+        type: "number",
+        label: "Height Offset",
+        default: 0,
+        min: -10,
+        max: 10,
+      },
     ],
   },
 );

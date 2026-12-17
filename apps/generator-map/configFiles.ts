@@ -1,6 +1,6 @@
 /**
  * Map generator config folders: iso-config/generator-map/<name>/, one JSON file
- * per step (world, noise, relief, biomes, items; format: lib/engine/generator/map/conf.ts).
+ * per step (world, noise, relief, biomes, items; format: @iso-engine/generator/map/conf.ts).
  *
  *   GET    /generator-map/api/state          -> { configs: { name: { world: text, noise: text, ... } } }
  *   PUT    /generator-map/api/configs/:name  -> body { files: { world: text, ... } }: check every file,
@@ -16,14 +16,20 @@
 import type { Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
 import { exists, fail } from "../../libs/server/files.ts";
-import { ASSET_CONF_NAME, MAP_CONF_DIR } from "../../libs/engine/config/paths.ts";
-import { defaultMapConf, formatMapFiles } from "../../libs/engine/generator/map/conf.ts";
-import { MAP_TEMPLATE } from "../../libs/engine/generator/map/model.ts";
-import { MAP_FILES, type MapFiles } from "../../libs/engine/generator/map/types.ts";
-import { cleanRel } from "../../libs/engine/core/path.ts";
+import { ASSET_CONF_NAME, MAP_CONF_DIR } from "@iso-engine/config/paths.ts";
+import {
+  defaultMapConf,
+  formatMapFiles,
+} from "@iso-engine/generator/map/conf.ts";
+import { MAP_TEMPLATE } from "@iso-engine/generator/map/model.ts";
+import { MAP_FILES, type MapFiles } from "@iso-engine/generator/map/types.ts";
+import { cleanRel } from "@iso-engine/core/path.ts";
 import { ConfigError } from "../../libs/server/config/store.ts";
 import { addStoreRoutes } from "../../libs/server/config/http.ts";
-import { ASSET_IMG_ABS, readAssetConfFiles } from "../../libs/server/assetConfigFiles.ts";
+import {
+  ASSET_IMG_ABS,
+  readAssetConfFiles,
+} from "../../libs/server/assetConfigFiles.ts";
 
 export const MAP_API = "/generator-map/api";
 export const CONFIG_DIR = pathFrom(import.meta.url, `../../${MAP_CONF_DIR}`);
@@ -36,18 +42,25 @@ async function ensureTemplate(): Promise<void> {
   await Deno.mkdir(dirOf(MAP_TEMPLATE), { recursive: true });
   const files = formatMapFiles(defaultMapConf());
   for (const k of MAP_FILES) {
-    if (!(await exists(fileOf(MAP_TEMPLATE, k)))) await Deno.writeTextFile(fileOf(MAP_TEMPLATE, k), files[k]);
+    if (!(await exists(fileOf(MAP_TEMPLATE, k)))) {
+      await Deno.writeTextFile(fileOf(MAP_TEMPLATE, k), files[k]);
+    }
   }
 }
 
 /** The files of every config folder, by name (default first). A missing file is left out. */
-export async function readMapConfigs(): Promise<Record<string, Partial<MapFiles>>> {
+export async function readMapConfigs(): Promise<
+  Record<string, Partial<MapFiles>>
+> {
   await ensureTemplate();
   const names: string[] = [];
   for await (const e of Deno.readDir(CONFIG_DIR)) {
     if (e.isDirectory && ASSET_CONF_NAME.test(e.name)) names.push(e.name);
   }
-  names.sort((a, b) => (a === MAP_TEMPLATE ? -1 : b === MAP_TEMPLATE ? 1 : a.localeCompare(b)));
+  names.sort((
+    a,
+    b,
+  ) => (a === MAP_TEMPLATE ? -1 : b === MAP_TEMPLATE ? 1 : a.localeCompare(b)));
   const out: Record<string, Partial<MapFiles>> = {};
   for (const name of names) {
     const files: Partial<MapFiles> = {};
@@ -67,14 +80,19 @@ export async function readMapConfigs(): Promise<Record<string, Partial<MapFiles>
 export function addConfigRoutes(router: Router): void {
   router.get(`${MAP_API}/state`, async (ctx) => {
     // assets: the Asset Manager configs, so the Items tab shows and picks existing assets.
-    ctx.response.body = { configs: await readMapConfigs(), assets: (await readAssetConfFiles()).map((f) => f.config) };
+    ctx.response.body = {
+      configs: await readMapConfigs(),
+      assets: (await readAssetConfFiles()).map((f) => f.config),
+    };
   });
 
   /** A sheet of img/asset-opti (the items' pictures), also when the app runs alone. */
   router.get(`${MAP_API}/image`, async (ctx) => {
     const rel = cleanRel(ctx.request.url.searchParams.get("path"));
     const path = `${ASSET_IMG_ABS}/${rel}`;
-    if (!rel.toLowerCase().endsWith(".png") || !(await exists(path))) return fail(ctx, 404, "image not found");
+    if (!rel.toLowerCase().endsWith(".png") || !(await exists(path))) {
+      return fail(ctx, 404, "image not found");
+    }
     ctx.response.type = "image/png";
     ctx.response.headers.set("Cache-Control", "no-cache");
     ctx.response.body = await Deno.readFile(path);
@@ -88,15 +106,24 @@ export function addConfigRoutes(router: Router): void {
       const files = (body as { files?: Record<string, unknown> })?.files ?? {};
       const value: Record<string, unknown> = {};
       for (const k of MAP_FILES) {
-        if (typeof files[k] !== "string") throw new ConfigError(400, `${k}.json: missing`);
+        if (typeof files[k] !== "string") {
+          throw new ConfigError(400, `${k}.json: missing`);
+        }
         try {
           value[k] = JSON.parse(files[k] as string);
         } catch (e) {
-          throw new ConfigError(400, `${k}.json: invalid JSON (${(e as Error).message})`);
+          throw new ConfigError(
+            400,
+            `${k}.json: invalid JSON (${(e as Error).message})`,
+          );
         }
       }
       return value;
     },
-    saved: (name, result) => ({ saved: name, written: result.parts, files: result.text }),
+    saved: (name, result) => ({
+      saved: name,
+      written: result.parts,
+      files: result.text,
+    }),
   });
 }

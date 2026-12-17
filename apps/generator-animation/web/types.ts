@@ -1,7 +1,7 @@
 /** Types of the Animation Variants app: the engine's, then the API state and the view. */
-import type { Variant } from "../../../libs/engine/generator/anim/types.ts";
+import type { Variant } from "@iso-engine/generator/anim/types.ts";
 
-export * from "../../../libs/engine/generator/anim/types.ts";
+export * from "@iso-engine/generator/anim/types.ts";
 
 /** A reference sheet. */
 export interface SourceSheet {

@@ -17,7 +17,7 @@
  *   cmd.lvlGradientShape({ x, y, size: 30, shape: "diamond", fromLvl: 25, toLvl: 0 })
  */
 
-import { lerp } from "@engine/core/num.ts";
+import { lerp } from "@iso-engine/core/num.ts";
 import { iterShape } from "../../utils/geometry.ts";
 import { BaseTileActionConfig, defineAction } from "../../utils/types.ts";
 import { ShapeConfig } from "../../utils/withShape.ts";
@@ -32,7 +32,6 @@ export type LvlGradientShapeConfig = BaseTileActionConfig & ShapeConfig & {
 };
 
 // ─── Helper ───────────────────────────────────────────────────────────────────
-
 
 /**
  * Euclidean distance from (cx, cy) to (px, py), normalised to [0, 1]

@@ -4,11 +4,22 @@
  *   deno test -A apps/asset-composer/tests/
  */
 import { assert, assertEquals } from "@std/assert";
-import { assetPaths, listSources, newAssetConfig, pngSize, REPO_ROOT, summarize } from "../configFiles.ts";
-import { parseConfig } from "../../../libs/engine/asset/composer/config.ts";
-import { NOT_USED } from "../../../libs/engine/asset/composer/constants.ts";
-import { layoutGeometry, layoutOf, unitCount } from "../../../libs/engine/asset/composer/layout.ts";
-import { ASSET_GEN_DIRECTORY_PATH } from "../../../libs/engine/config/paths.ts";
+import {
+  assetPaths,
+  listSources,
+  newAssetConfig,
+  pngSize,
+  REPO_ROOT,
+  summarize,
+} from "../configFiles.ts";
+import { parseConfig } from "@iso-engine/asset/composer/config.ts";
+import { NOT_USED } from "@iso-engine/asset/composer/constants.ts";
+import {
+  layoutGeometry,
+  layoutOf,
+  unitCount,
+} from "@iso-engine/asset/composer/layout.ts";
+import { ASSET_GEN_DIRECTORY_PATH } from "@iso-engine/config/paths.ts";
 
 Deno.test("assetPaths: img/asset-gen/<dir> -> img/asset-opti/<dir>, one working folder", () => {
   assertEquals(assetPaths("astrobase"), {
@@ -60,12 +71,20 @@ Deno.test("newAssetConfig: one group per sheet with all its rows, readable by th
   for (const group of state.groups.slice(1)) {
     const file = group.rows[0]?.file ?? `${group.name}.png`;
     // The file read: its _fixed one when the Sheet Editor wrote one (with its generated rows).
-    const read = dir.fixed.includes(file) ? file.replace(/\.png$/i, "_fixed.png") : file;
-    const { height } = await pngSize(`${REPO_ROOT}/${ASSET_GEN_DIRECTORY_PATH}/${dir.dir}/${read}`);
+    const read = dir.fixed.includes(file)
+      ? file.replace(/\.png$/i, "_fixed.png")
+      : file;
+    const { height } = await pngSize(
+      `${REPO_ROOT}/${ASSET_GEN_DIRECTORY_PATH}/${dir.dir}/${read}`,
+    );
     const layout = layoutOf(state, file);
     assertEquals(group.rows.length, unitCount(height, layout), group.name);
     assert(group.rows.every((r, i) => r.file === file && r.index === i));
-    assert(group.rows.every((r) => r.cells.length === layoutGeometry(layout).cells.length));
+    assert(
+      group.rows.every((r) =>
+        r.cells.length === layoutGeometry(layout).cells.length
+      ),
+    );
   }
 });
 
@@ -74,6 +93,10 @@ Deno.test("newAssetConfig: perso sheets get the Asset Manager's layout", async (
   if (!dirs.some((d) => d.dir === "perso")) return;
   const state = parseConfig(await newAssetConfig("perso"))!;
   // iso-config/asset-manager: MyPerso2 is 8axes, perso-3-anim-city (PersoCity) is perso.
-  if (state.sheets["MyPerso2.png"]) assertEquals(layoutOf(state, "MyPerso2.png"), "8axes");
-  if (state.sheets["perso-3-anim-city.png"]) assertEquals(layoutOf(state, "perso-3-anim-city.png"), "perso");
+  if (state.sheets["MyPerso2.png"]) {
+    assertEquals(layoutOf(state, "MyPerso2.png"), "8axes");
+  }
+  if (state.sheets["perso-3-anim-city.png"]) {
+    assertEquals(layoutOf(state, "perso-3-anim-city.png"), "perso");
+  }
 });

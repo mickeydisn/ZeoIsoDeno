@@ -4,7 +4,11 @@
  * (Config, Animation for the anim layout, Source, Rows, File). Each section remembers whether it
  * is open across renders.
  */
-import { ASSET_IMG_TYPES, assetImageCells, isAnimImgType } from "@engine/asset/sheetConfig.ts";
+import {
+  ASSET_IMG_TYPES,
+  assetImageCells,
+  isAnimImgType,
+} from "@iso-engine/asset/sheetConfig.ts";
 import { animFields } from "../../../../libs/web/animPreview.ts";
 import { appHref } from "../../../../libs/web/appNav.ts";
 import { byId, h } from "../../../../libs/web/dom.ts";
@@ -18,7 +22,7 @@ import {
   setImgType,
   slotCount,
   useAllRows,
-} from "../../../../libs/engine/asset/manager/model.ts";
+} from "@iso-engine/asset/manager/model.ts";
 import type { ConfEntry, SheetItem } from "../types.ts";
 import type { AppContext } from "./context.ts";
 
@@ -41,7 +45,9 @@ export class InspectorView {
       else this.closed.add(id);
     }, true);
     this.root.addEventListener("click", (event) => {
-      const action = (event.target as Element).closest<HTMLElement>("[data-action]")?.dataset.action;
+      const action = (event.target as Element).closest<HTMLElement>(
+        "[data-action]",
+      )?.dataset.action;
       if (action) this.run(action);
     });
     this.root.addEventListener("change", (event) => {
@@ -54,21 +60,42 @@ export class InspectorView {
   render(): void {
     const item = this.ctx.selectedItem();
     const entry = this.ctx.currentEntry();
-    const focused = this.root.contains(document.activeElement) ? document.activeElement?.id : undefined;
+    const focused = this.root.contains(document.activeElement)
+      ? document.activeElement?.id
+      : undefined;
 
-    if (!item) this.root.replaceChildren(this.section("config", "Config", "", [h("p", { class: "hint" }, "No sheet.")]));
-    else if (!entry) this.root.replaceChildren(...this.noConfig(item));
+    if (!item) {
+      this.root.replaceChildren(
+        this.section("config", "Config", "", [
+          h("p", { class: "hint" }, "No sheet."),
+        ]),
+      );
+    } else if (!entry) this.root.replaceChildren(...this.noConfig(item));
     else this.root.replaceChildren(...this.form(item, entry));
 
     if (focused) document.getElementById(focused)?.focus();
   }
 
   /** A collapsible inspector section: `<details class="insp-sec disclose">`. */
-  private section(id: SectionId, title: string, hint: string, body: Node[]): HTMLDetailsElement {
+  private section(
+    id: SectionId,
+    title: string,
+    hint: string,
+    body: Node[],
+  ): HTMLDetailsElement {
     return h(
       "details",
-      { class: "insp-sec disclose", open: !this.closed.has(id), dataset: { sec: id } },
-      h("summary", null, h("h2", null, title), h("span", { class: "hint", title: hint }, hint)),
+      {
+        class: "insp-sec disclose",
+        open: !this.closed.has(id),
+        dataset: { sec: id },
+      },
+      h(
+        "summary",
+        null,
+        h("h2", null, title),
+        h("span", { class: "hint", title: hint }, hint),
+      ),
       h("div", { class: "inspector-body" }, ...body),
     );
   }
@@ -76,8 +103,16 @@ export class InspectorView {
   private noConfig(item: SheetItem): Node[] {
     return [
       this.section("config", "Config", "none", [
-        h("p", { class: "hint" }, "No config uses this sheet, so the game does not load it."),
-        h("button", { type: "button", class: "primary", dataset: { action: "create" } }, "Create config"),
+        h(
+          "p",
+          { class: "hint" },
+          "No config uses this sheet, so the game does not load it.",
+        ),
+        h("button", {
+          type: "button",
+          class: "primary",
+          dataset: { action: "create" },
+        }, "Create config"),
       ]),
       this.source(item),
     ];
@@ -90,8 +125,16 @@ export class InspectorView {
   private anim(): HTMLDetailsElement {
     const { anim } = this.ctx.state;
     // The ticker reads the frame rate live: only Play and Axis rebuild the slots.
-    const fields = animFields(anim, (key) => this.ctx.render({ rows: key !== "fps" }));
-    return this.section("anim", "Animation", anim.play ? `${anim.fps} fps` : "off", [fields]);
+    const fields = animFields(
+      anim,
+      (key) => this.ctx.render({ rows: key !== "fps" }),
+    );
+    return this.section(
+      "anim",
+      "Animation",
+      anim.play ? `${anim.fps} fps` : "off",
+      [fields],
+    );
   }
 
   /** The Row Composer config and group that export this sheet, as a link. */
@@ -100,27 +143,37 @@ export class InspectorView {
     const link = composerSource(item.path, state.imageDir, state.composer);
     const nodes: Node[] = [];
     if (!link) {
-      nodes.push(h("p", { class: "hint" }, "No Row Composer config exports this sheet."));
+      nodes.push(
+        h("p", { class: "hint" }, "No Row Composer config exports this sheet."),
+      );
       return this.section("source", "Source", "", nodes);
     }
     nodes.push(h(
       "a",
       {
         class: "btn",
-        href: appHref(`/asset-composer/#${encodeURIComponent(link.config)}/${encodeURIComponent(link.group)}`),
-        title: `Row Composer: group "${link.group}" of iso-config/asset-composer/${link.config}.json`,
+        href: appHref(
+          `/asset-composer/#${encodeURIComponent(link.config)}/${
+            encodeURIComponent(link.group)
+          }`,
+        ),
+        title:
+          `Row Composer: group "${link.group}" of iso-config/asset-composer/${link.config}.json`,
       },
       `Row Composer: ${link.config} › ${link.group}`,
     ));
     const source = state.composer.find((c) => c.name === link.config)?.source;
-    if (source) nodes.push(h("p", { class: "hint mono" }, `Cut from ${source}/`));
+    if (source) {
+      nodes.push(h("p", { class: "hint mono" }, `Cut from ${source}/`));
+    }
     return this.section("source", "Source", link.config, nodes);
   }
 
   private form(item: SheetItem, entry: ConfEntry): Node[] {
     const { config } = entry;
     const { state } = this.ctx;
-    const mgroups = [...new Set(state.entries.map((e) => e.config.mgroup))].sort();
+    const mgroups = [...new Set(state.entries.map((e) => e.config.mgroup))]
+      .sort();
     const nodes: Node[] = [];
 
     if (item.entries.length > 1) {
@@ -132,17 +185,28 @@ export class InspectorView {
           "select",
           { id: "fEntry", dataset: { field: "entry" } },
           ...item.entries.map((e, i) =>
-            h("option", { value: String(i), selected: i === state.entryIndex }, e.config.group)
+            h(
+              "option",
+              { value: String(i), selected: i === state.entryIndex },
+              e.config.group,
+            )
           ),
         ),
       ));
     }
 
-    const field = (label: string, input: HTMLElement) => h("label", { class: "field" }, label, input);
+    const field = (label: string, input: HTMLElement) =>
+      h("label", { class: "field" }, label, input);
     nodes.push(
       field(
         "Group (file name)",
-        h("input", { id: "fGroup", type: "text", value: config.group, dataset: { field: "group" }, spellcheck: false }),
+        h("input", {
+          id: "fGroup",
+          type: "text",
+          value: config.group,
+          dataset: { field: "group" },
+          spellcheck: false,
+        }),
       ),
       field(
         "Menu group (mgroup)",
@@ -155,14 +219,21 @@ export class InspectorView {
           attrs: { list: "mgroups" },
         }),
       ),
-      h("datalist", { id: "mgroups" }, ...mgroups.map((m) => h("option", { value: m }))),
+      h(
+        "datalist",
+        { id: "mgroups" },
+        ...mgroups.map((m) => h("option", { value: m })),
+      ),
       field(
         "Layout",
         h(
           "select",
           { id: "fLayout", dataset: { field: "imgType" } },
           ...LAYOUTS.map(([value, text]) =>
-            h("option", { value, selected: (config.imgType ?? "default") === value }, text)
+            h("option", {
+              value,
+              selected: (config.imgType ?? "default") === value,
+            }, text)
           ),
         ),
       ),
@@ -171,11 +242,25 @@ export class InspectorView {
         { class: "field-row" },
         field(
           "Cell W",
-          h("input", { id: "fW", type: "number", min: "8", step: "1", value: String(config.imgWidth ?? 192), dataset: { field: "imgWidth" } }),
+          h("input", {
+            id: "fW",
+            type: "number",
+            min: "8",
+            step: "1",
+            value: String(config.imgWidth ?? 192),
+            dataset: { field: "imgWidth" },
+          }),
         ),
         field(
           "Cell H",
-          h("input", { id: "fH", type: "number", min: "8", step: "1", value: String(config.imgHeight ?? 224), dataset: { field: "imgHeight" } }),
+          h("input", {
+            id: "fH",
+            type: "number",
+            min: "8",
+            step: "1",
+            value: String(config.imgHeight ?? 224),
+            dataset: { field: "imgHeight" },
+          }),
         ),
       ),
       field(
@@ -189,7 +274,11 @@ export class InspectorView {
           attrs: { list: "sheetPaths" },
         }),
       ),
-      h("datalist", { id: "sheetPaths" }, ...state.images.map((i) => h("option", { value: i.path }))),
+      h(
+        "datalist",
+        { id: "sheetPaths" },
+        ...state.images.map((i) => h("option", { value: i.path })),
+      ),
     );
 
     const slots = slotCount(item.sheet, config);
@@ -200,35 +289,86 @@ export class InspectorView {
         "dl",
         { class: "stats" },
         h("dt", null, "Assets"),
-        h("dd", null, `${config.images.length}${item.sheet ? ` of ${slots} ${item.sheet.files ? "animations" : "slots"}` : ""}`),
+        h(
+          "dd",
+          null,
+          `${config.images.length}${
+            item.sheet
+              ? ` of ${slots} ${item.sheet.files ? "animations" : "slots"}`
+              : ""
+          }`,
+        ),
         h("dt", null, "Cuts"),
-        h("dd", null, `${config.images.reduce((n, im, i) => n + assetImageCells(config.imgType, im, i).length, 0)}`),
+        h(
+          "dd",
+          null,
+          `${
+            config.images.reduce(
+              (n, im, i) => n + assetImageCells(config.imgType, im, i).length,
+              0,
+            )
+          }`,
+        ),
       ),
       ...(outside > 0
         ? [h(
           "p",
           { class: "err" },
           isFolderConf(config)
-            ? `${outside} asset${outside > 1 ? "s" : ""} with no file in the folder: the game cannot load them. Untick them, or export them again.`
-            : `${outside} asset${outside > 1 ? "s" : ""} below the last row of the sheet: the game cuts them empty. Untick them, or fix the sheet.`,
+            ? `${outside} asset${
+              outside > 1 ? "s" : ""
+            } with no file in the folder: the game cannot load them. Untick them, or export them again.`
+            : `${outside} asset${
+              outside > 1 ? "s" : ""
+            } below the last row of the sheet: the game cuts them empty. Untick them, or fix the sheet.`,
         )]
         : []),
     );
     return [
-      this.section("config", "Config", `${config.group}.json${dirty ? " ●" : ""}`, nodes),
+      this.section(
+        "config",
+        "Config",
+        `${config.group}.json${dirty ? " ●" : ""}`,
+        nodes,
+      ),
       ...(isAnimImgType(config.imgType) ? [this.anim()] : []),
       this.source(item),
-      this.section("rows", item.sheet?.files ? "Animations" : "Rows", `${config.images.length}${item.sheet ? ` / ${slots}` : ""}`, [h(
-        "div",
-        { class: "btn-row" },
-        h("button", { type: "button", dataset: { action: "useAll" }, disabled: !item.sheet || config.images.length >= slots }, item.sheet?.files ? "Use all animations" : "Use all rows"),
-        h("button", { type: "button", dataset: { action: "useNone" }, disabled: !config.images.length }, "Use none"),
-        h("button", { type: "button", dataset: { action: "defaultNames" }, disabled: !config.images.length }, "Default names"),
-      )]),
+      this.section(
+        "rows",
+        item.sheet?.files ? "Animations" : "Rows",
+        `${config.images.length}${item.sheet ? ` / ${slots}` : ""}`,
+        [h(
+          "div",
+          { class: "btn-row" },
+          h("button", {
+            type: "button",
+            dataset: { action: "useAll" },
+            disabled: !item.sheet || config.images.length >= slots,
+          }, item.sheet?.files ? "Use all animations" : "Use all rows"),
+          h("button", {
+            type: "button",
+            dataset: { action: "useNone" },
+            disabled: !config.images.length,
+          }, "Use none"),
+          h("button", {
+            type: "button",
+            dataset: { action: "defaultNames" },
+            disabled: !config.images.length,
+          }, "Default names"),
+        )],
+      ),
       this.section("file", "File", dirty ? "unsaved" : "", [
         h("p", { class: "hint mono" }, `${state.confDir}/${config.group}.json`),
-        h("button", { type: "button", class: "danger", dataset: { action: "delete" } }, entry.file ? "Delete config" : "Discard config"),
-        h("p", { class: "hint" }, "Save and Revert (header) act on this config; Ctrl+S saves it. The game reads the configs when it starts."),
+        h("button", {
+          type: "button",
+          class: "danger",
+          dataset: { action: "delete" },
+        }, entry.file ? "Delete config" : "Discard config"),
+        h(
+          "p",
+          { class: "hint" },
+          "Save and Revert (header) act on this config; Ctrl+S saves it. The game reads the configs when it starts.",
+        ),
       ]),
     ];
   }
@@ -243,17 +383,31 @@ export class InspectorView {
       case "useAll":
         return ctx.edit((e) => useAllRows(item?.sheet, e.config));
       case "useNone":
-        if (entry && confirm(`Leave out the ${entry.config.images.length} assets of "${entry.config.group}"?`)) {
+        if (
+          entry &&
+          confirm(
+            `Leave out the ${entry.config.images.length} assets of "${entry.config.group}"?`,
+          )
+        ) {
           ctx.edit((e) => e.config.images.splice(0).length);
         }
         return;
       case "defaultNames":
-        if (confirm(`Replace every label by its default name (<group>_<${entry && isFolderConf(entry.config) ? "animation" : "row"}>)?`)) {
+        if (
+          confirm(
+            `Replace every label by its default name (<group>_<${
+              entry && isFolderConf(entry.config) ? "animation" : "row"
+            }>)?`,
+          )
+        ) {
           ctx.edit((e) => resetLabels(e.config));
         }
         return;
       case "delete":
-        if (entry && confirm(`Delete the config "${entry.config.group}"? The sheet stays.`)) {
+        if (
+          entry &&
+          confirm(`Delete the config "${entry.config.group}"? The sheet stays.`)
+        ) {
           void ctx.deleteEntry(entry);
         }
         return;
@@ -269,7 +423,9 @@ export class InspectorView {
         return ctx.render({ rows: true });
       case "group":
         return ctx.edit((e) => {
-          const error = value === e.config.group ? null : groupNameError(value, e, ctx.state.entries);
+          const error = value === e.config.group
+            ? null
+            : groupNameError(value, e, ctx.state.entries);
           if (error) {
             ctx.setStatus(error, "error");
             input.value = e.config.group;
@@ -290,14 +446,18 @@ export class InspectorView {
       case "imgHeight": {
         const n = Math.round(Number(value));
         return ctx.edit((e) => {
-          if (!(n >= 8)) return (input.value = String(e.config[field] ?? ""), false);
+          if (!(n >= 8)) {
+            return (input.value = String(e.config[field] ?? ""), false);
+          }
           e.config[field] = n;
           return true;
         }, { rows: true });
       }
       case "src":
         return ctx.edit((e) => {
-          if (!value || value.split("/").includes("..")) return (input.value = e.config.src, false);
+          if (!value || value.split("/").includes("..")) {
+            return (input.value = e.config.src, false);
+          }
           e.config.src = value;
           ctx.state.selected = value;
           return true;

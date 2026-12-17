@@ -1,7 +1,7 @@
 import type { Tile } from "./tile.ts";
 import type { MapStore } from "./store.ts";
-import { CHUNK_SIZE } from "@engine/core/const.ts";
-import { log } from "@engine/core/log.ts";
+import { CHUNK_SIZE } from "@iso-engine/core/const.ts";
+import { log } from "@iso-engine/core/log.ts";
 import { applyTileDelta, diffTile, type FlatTileDelta } from "./tileDelta.ts";
 
 /** `CHUNK_SIZE × CHUNK_SIZE` tiles made from the store's source, smoothed with its border. */
@@ -29,7 +29,13 @@ export class Chunk {
     this.matrix = Array.from({ length: this.size }, () => Array(this.size));
     for (let i = 0; i < this.size; i++) {
       for (let j = 0; j < this.size; j++) {
-        this.matrix[i][j] = store.newTile(this.x + i, this.y + j, cx, cy, cells[i * this.size + j]);
+        this.matrix[i][j] = store.newTile(
+          this.x + i,
+          this.y + j,
+          cx,
+          cy,
+          cells[i * this.size + j],
+        );
       }
     }
   }
@@ -65,10 +71,16 @@ export class Chunk {
         if (this.matrix[rx] && this.matrix[rx][ry]) {
           applyTileDelta(this.matrix[rx][ry], delta);
         } else {
-          log.warn(`[Chunk ${this.cx}_${this.cy}] applyDelta target missing for rx:${rx} ry:${ry}`);
+          log.warn(
+            `[Chunk ${this.cx}_${this.cy}] applyDelta target missing for rx:${rx} ry:${ry}`,
+          );
         }
       } catch (e) {
-        log.error(`[Chunk ${this.cx}_${this.cy}] applyDelta error for delta:`, delta, e);
+        log.error(
+          `[Chunk ${this.cx}_${this.cy}] applyDelta error for delta:`,
+          delta,
+          e,
+        );
       }
     });
   }

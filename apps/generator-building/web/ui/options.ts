@@ -1,12 +1,15 @@
 /** HTML <option> list builders for edge-label selects. */
-import type { BuildingConfig, EdgeLabel } from "../../../../libs/engine/generator/building/types.ts";
+import type {
+  BuildingConfig,
+  EdgeLabel,
+} from "@iso-engine/generator/building/types.ts";
 import {
   allLabels,
   edgeTypeOf,
   labelsOfLayer,
   layerOf,
   orderedLayers,
-} from "../../../../libs/engine/generator/building/config/model.ts";
+} from "@iso-engine/generator/building/config/model.ts";
 import { esc } from "../../../../libs/web/dom.ts";
 
 const selected = (on: boolean) => (on ? " selected" : "");
@@ -34,7 +37,9 @@ export function layerLabelOptions(
 ): string {
   return labelsOfLayer(cfg, layer)
     .map((l) =>
-      `<option value="${esc(l)}"${selected(l === current)}>${esc(edgeTypeOf(l) || "any")}</option>`
+      `<option value="${esc(l)}"${selected(l === current)}>${
+        esc(edgeTypeOf(l) || "any")
+      }</option>`
     )
     .join("");
 }
@@ -50,8 +55,9 @@ export function tileEdgeOptions(
 ): string {
   const own = labelsOfLayer(cfg, layer);
   if (current && !own.includes(current)) own.push(current);
-  const none =
-    `<option value="${UNDEFINED_EDGE}"${selected(current == null)}>∅ undefined</option>`;
+  const none = `<option value="${UNDEFINED_EDGE}"${
+    selected(current == null)
+  }>∅ undefined</option>`;
   return none +
     own
       .map((l) => {

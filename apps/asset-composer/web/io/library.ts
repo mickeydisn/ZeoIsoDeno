@@ -1,9 +1,13 @@
 /// <reference lib="dom" />
 /** The loaded sheets (decoded PNGs) and the rows (assets) cut from them by their layout. */
 import { errorText } from "../../../../libs/web/fsAccess.ts";
-import { ROW_H } from "../../../../libs/engine/asset/composer/constants.ts";
-import { rowKey } from "../../../../libs/engine/asset/composer/config.ts";
-import { type Layout, layoutGeometry, unitCount } from "../../../../libs/engine/asset/composer/layout.ts";
+import { ROW_H } from "@iso-engine/asset/composer/constants.ts";
+import { rowKey } from "@iso-engine/asset/composer/config.ts";
+import {
+  type Layout,
+  layoutGeometry,
+  unitCount,
+} from "@iso-engine/asset/composer/layout.ts";
 import type { LoadedSheet, RowSlice, SheetImage } from "../types.ts";
 
 export interface SheetEntry {
@@ -13,7 +17,9 @@ export interface SheetEntry {
 }
 
 async function decodeImage(file: File): Promise<SheetImage> {
-  if (typeof createImageBitmap === "function") return await createImageBitmap(file);
+  if (typeof createImageBitmap === "function") {
+    return await createImageBitmap(file);
+  }
   const url = URL.createObjectURL(file);
   try {
     return await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -86,7 +92,15 @@ export class SheetLibrary {
       const layout = layoutOf(sheet.file);
       const { width, height } = layoutGeometry(layout);
       for (let index = 0; index < unitCount(sheet.height, layout); index++) {
-        const slice = { file: sheet.file, index, layout, width, height, sheetW: sheet.width, sheetH: sheet.height };
+        const slice = {
+          file: sheet.file,
+          index,
+          layout,
+          width,
+          height,
+          sheetW: sheet.width,
+          sheetH: sheet.height,
+        };
         this.rows.set(rowKey(sheet.file, index), slice);
         rows.push(slice);
       }

@@ -4,10 +4,18 @@
  * thumbnails. A click moves the preview map there.
  */
 import { esc } from "../../../../libs/web/dom.ts";
-import type { SimResult } from "../../../../libs/engine/generator/city/sim/run.ts";
-import { buildingTypeIndex, DEFAULT_LAYERS, FrameCache, paintFrame } from "./render.ts";
+import type { SimResult } from "@iso-engine/generator/city/sim/run.ts";
+import {
+  buildingTypeIndex,
+  DEFAULT_LAYERS,
+  FrameCache,
+  paintFrame,
+} from "./render.ts";
 
-export function renderVariations(root: HTMLElement, results: SimResult[]): void {
+export function renderVariations(
+  root: HTMLElement,
+  results: SimResult[],
+): void {
   root.innerHTML = "";
   for (const r of results) {
     const size = r.terrain.size;
@@ -15,7 +23,13 @@ export function renderVariations(root: HTMLElement, results: SimResult[]): void 
     canvas.width = canvas.height = size;
     const img = new ImageData(size, size);
     const types = r.input.conf.mainBuilding.buildList;
-    paintFrame(r, new FrameCache(r).at(r.steps.length), { ...DEFAULT_LAYERS, graph: false }, buildingTypeIndex(r, types), img.data);
+    paintFrame(
+      r,
+      new FrameCache(r).at(r.steps.length),
+      { ...DEFAULT_LAYERS, graph: false },
+      buildingTypeIndex(r, types),
+      img.data,
+    );
     canvas.getContext("2d")!.putImageData(img, 0, 0);
     const s = r.stats;
     const btn = document.createElement("button");
@@ -29,7 +43,9 @@ export function renderVariations(root: HTMLElement, results: SimResult[]): void 
     btn.insertAdjacentHTML(
       "beforeend",
       `<span class="mono">${esc(t.x)}, ${esc(t.y)}</span>
-       <span class="hint">${s.roads + s.crossings + s.connects} roads · ${s.buildings} bld${
+       <span class="hint">${
+        s.roads + s.crossings + s.connects
+      } roads · ${s.buildings} bld${
         s.idleRoadSteps ? ` · <b class="warn">${s.idleRoadSteps} idle</b>` : ""
       }</span>`,
     );

@@ -1,4 +1,4 @@
-import { RecordRawItem } from "@engine/map/source.ts";
+import { RecordRawItem } from "@iso-engine/map/source.ts";
 import { BaseTileActionConfig, defineAction } from "../../utils/types.ts";
 import { withShape } from "../../utils/withShape.ts";
 

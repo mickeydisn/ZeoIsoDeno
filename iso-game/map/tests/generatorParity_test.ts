@@ -1,6 +1,6 @@
 /**
- * Golden test: the game's tiles, made through the adapter (libs/engine/map/source.ts)
- * from libs/engine/generator/map with its default config, equal the values the
+ * Golden test: the game's tiles, made through the adapter (@iso-engine/map/source.ts)
+ * from @iso-engine/generator/map with its default config, equal the values the
  * game's own generator made before Phase 9 (golden_tiles.json, dumped from the
  * old tile generators).
  *
@@ -9,13 +9,13 @@
  *   deno test -A iso-game/map/tests
  */
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
-import { Chunk } from "@engine/map/chunk.ts";
-import { CHUNK_SIZE } from "@engine/core/const.ts";
-import { Tile } from "@engine/map/tile.ts";
-import { MapStore } from "@engine/map/store.ts";
-import { GeneratorSource } from "@engine/map/source.ts";
+import { Chunk } from "@iso-engine/map/chunk.ts";
+import { CHUNK_SIZE } from "@iso-engine/core/const.ts";
+import { Tile } from "@iso-engine/map/tile.ts";
+import { MapStore } from "@iso-engine/map/store.ts";
+import { GeneratorSource } from "@iso-engine/map/source.ts";
 import { World } from "../../world/world.ts";
-import { defaultMapConf } from "@engine/generator/map/conf.ts";
+import { defaultMapConf } from "@iso-engine/generator/map/conf.ts";
 
 type Row = [
   number,

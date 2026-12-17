@@ -1,4 +1,4 @@
-import type { DeltaData } from "@engine/world/types.ts";
+import type { DeltaData } from "@iso-engine/world/types.ts";
 import type { RecordRawItem } from "./source.ts";
 import type { ItemsBox } from "./types.ts";
 import type { Tile } from "./tile.ts";
@@ -8,7 +8,10 @@ export type FlatTileDelta = DeltaData & {
   y: number;
 };
 
-function itemsEqual(a: readonly RecordRawItem[], b: readonly RecordRawItem[]): boolean {
+function itemsEqual(
+  a: readonly RecordRawItem[],
+  b: readonly RecordRawItem[],
+): boolean {
   if (a.length !== b.length) return false;
   const canon = (item: RecordRawItem): string =>
     JSON.stringify(item, Object.keys(item).sort());
@@ -54,9 +57,7 @@ export function applyTileDelta(tile: Tile, raw: unknown): void {
     tile.itemsRemoved = tile.items.length === 0;
   }
   if (data.itemsBox !== undefined) {
-    tile.itemsBox = data.itemsBox === null
-      ? null
-      : data.itemsBox as ItemsBox;
+    tile.itemsBox = data.itemsBox === null ? null : data.itemsBox as ItemsBox;
     tile.itemsBoxRemoved = data.itemsBox === null;
   }
 }

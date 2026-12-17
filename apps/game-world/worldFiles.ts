@@ -16,20 +16,47 @@
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { exists, fail } from "../../libs/server/files.ts";
-import { closeWorld, createWorldDb, mapServerDatabase, serverDataBase, WORLD_DIR, worldDb, worldFile as fileOf } from "../../libs/server/world/serverDatabase.ts";
-import { SERVER_DB_PATH, WORLD_DB_DIR } from "@engine/world/const.ts";
+import {
+  closeWorld,
+  createWorldDb,
+  mapServerDatabase,
+  serverDataBase,
+  WORLD_DIR,
+  worldDb,
+  worldFile as fileOf,
+} from "../../libs/server/world/serverDatabase.ts";
+import { SERVER_DB_PATH, WORLD_DB_DIR } from "@iso-engine/world/const.ts";
 import { readMapConfigs } from "../generator-map/configFiles.ts";
-import { formatMapFiles, parseMapFiles } from "../../libs/engine/generator/map/conf.ts";
-import { MAP_TEMPLATE } from "../../libs/engine/generator/map/model.ts";
-import type { MapFiles } from "../../libs/engine/generator/map/types.ts";
-import { chunkSpan, chunkTotals, compareWorlds, deltaData, isValidWorldName, metaFromRows, metaToRows, WORLD_DEFAULT } from "../../libs/engine/world/model.ts";
-import type { TileDelta, WorldInfo, WorldMeta, WorldState } from "../../libs/engine/world/types.ts";
+import {
+  formatMapFiles,
+  parseMapFiles,
+} from "@iso-engine/generator/map/conf.ts";
+import { MAP_TEMPLATE } from "@iso-engine/generator/map/model.ts";
+import type { MapFiles } from "@iso-engine/generator/map/types.ts";
+import {
+  chunkSpan,
+  chunkTotals,
+  compareWorlds,
+  deltaData,
+  isValidWorldName,
+  metaFromRows,
+  metaToRows,
+  WORLD_DEFAULT,
+} from "@iso-engine/world/model.ts";
+import type {
+  TileDelta,
+  WorldInfo,
+  WorldMeta,
+  WorldState,
+} from "@iso-engine/world/types.ts";
 
 export const WORLD_API = "/game-world/api";
 /** Biggest area one deltas request may cover, in tiles. */
 export const MAX_DELTA_AREA = 1024 * 1024;
 
-const relFile = (name: string) => (name === WORLD_DEFAULT ? SERVER_DB_PATH : `${WORLD_DB_DIR}/${name}.db`);
+const relFile = (
+  name: string,
+) => (name === WORLD_DEFAULT ? SERVER_DB_PATH : `${WORLD_DB_DIR}/${name}.db`);
 
 /** Names of every world: default first, then the *.db files of WORLD_DIR. */
 export async function worldNames(): Promise<string[]> {
@@ -37,7 +64,10 @@ export async function worldNames(): Promise<string[]> {
   try {
     for await (const e of Deno.readDir(WORLD_DIR)) {
       const name = e.name.replace(/\.db$/, "");
-      if (e.isFile && e.name.endsWith(".db") && isValidWorldName(name) && name !== WORLD_DEFAULT) names.push(name);
+      if (
+        e.isFile && e.name.endsWith(".db") && isValidWorldName(name) &&
+        name !== WORLD_DEFAULT
+      ) names.push(name);
     }
   } catch {
     // no folder yet: only the default world
@@ -47,7 +77,13 @@ export async function worldNames(): Promise<string[]> {
 
 function infoOf(name: string, db: mapServerDatabase): WorldInfo {
   const meta = metaFromRows(db.getMeta());
-  return { name, file: relFile(name), isDefault: name === WORLD_DEFAULT, ...meta, ...chunkTotals(db.getChunkSummary()) };
+  return {
+    name,
+    file: relFile(name),
+    isDefault: name === WORLD_DEFAULT,
+    ...meta,
+    ...chunkTotals(db.getChunkSummary()),
+  };
 }
 
 export async function listWorlds(): Promise<WorldInfo[]> {
@@ -60,7 +96,10 @@ export async function listWorlds(): Promise<WorldInfo[]> {
 }
 
 /** A world's map config files: its own copy, else the config folder it names (else default/). */
-export async function worldFiles(meta: WorldMeta, configs?: Record<string, Partial<MapFiles>>): Promise<Partial<MapFiles>> {
+export async function worldFiles(
+  meta: WorldMeta,
+  configs?: Record<string, Partial<MapFiles>>,
+): Promise<Partial<MapFiles>> {
   if (meta.mapFiles) return meta.mapFiles;
   const all = configs ?? await readMapConfigs();
   return all[meta.mapConfig] ?? all[MAP_TEMPLATE] ?? {};
@@ -82,11 +121,23 @@ export async function createWorld(
   mapConfig: string,
   description: string,
 ): Promise<{ world: WorldState } | { error: string; status: number }> {
-  if (!isValidWorldName(name)) return { error: "name: letters, digits, _ and - only (64 at most)", status: 400 };
-  if (name === WORLD_DEFAULT || (await exists(fileOf(name)))) return { error: `the world ${name} already exists`, status: 409 };
+  if (!isValidWorldName(name)) {
+    return {
+      error: "name: letters, digits, _ and - only (64 at most)",
+      status: 400,
+    };
+  }
+  if (name === WORLD_DEFAULT || (await exists(fileOf(name)))) {
+    return { error: `the world ${name} already exists`, status: 409 };
+  }
   const configs = await readMapConfigs();
   const files = configs[mapConfig];
-  if (!files) return { error: `no map config iso-config/generator-map/${mapConfig}/`, status: 400 };
+  if (!files) {
+    return {
+      error: `no map config iso-config/generator-map/${mapConfig}/`,
+      status: 400,
+    };
+  }
   const { conf } = parseMapFiles(files);
   const db = await createWorldDb(name);
   await db.setMeta(metaToRows({
@@ -99,21 +150,45 @@ export async function createWorld(
 }
 
 /** Deletes a world's db file (and the -wal / -shm files of SQLite). */
-export async function deleteWorld(name: string): Promise<{ error: string; status: number } | null> {
-  if (name === WORLD_DEFAULT) return { error: `${SERVER_DB_PATH} is the game's own db: it cannot be deleted`, status: 400 };
-  if (!isValidWorldName(name) || !(await exists(fileOf(name)))) return { error: `the world ${name} does not exist`, status: 404 };
+export async function deleteWorld(
+  name: string,
+): Promise<{ error: string; status: number } | null> {
+  if (name === WORLD_DEFAULT) {
+    return {
+      error: `${SERVER_DB_PATH} is the game's own db: it cannot be deleted`,
+      status: 400,
+    };
+  }
+  if (!isValidWorldName(name) || !(await exists(fileOf(name)))) {
+    return { error: `the world ${name} does not exist`, status: 404 };
+  }
   closeWorld(name);
-  for (const suffix of ["", "-wal", "-shm"]) await Deno.remove(fileOf(name) + suffix).catch(() => {});
+  for (const suffix of ["", "-wal", "-shm"]) {
+    await Deno.remove(fileOf(name) + suffix).catch(() => {});
+  }
   return null;
 }
 
 /** Saved tiles of [x0, x1) × [y0, y1), chunks of `cs` tiles. */
-export function readDeltas(db: mapServerDatabase, x0: number, y0: number, x1: number, y1: number, cs: number): TileDelta[] {
+export function readDeltas(
+  db: mapServerDatabase,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  cs: number,
+): TileDelta[] {
   const [cx0, cx1] = chunkSpan(x0, x1, cs), [cy0, cy1] = chunkSpan(y0, y1, cs);
-  return db.getDeltasInRange(cx0, cx1, cy0, cy1, x0, x1, y0, y1).map((r) => ({ x: r.x, y: r.y, data: deltaData(r.data) }));
+  return db.getDeltasInRange(cx0, cx1, cy0, cy1, x0, x1, y0, y1).map((r) => ({
+    x: r.x,
+    y: r.y,
+    data: deltaData(r.data),
+  }));
 }
 
-function nameParam(ctx: Context & { params: { name?: string } }): string | null {
+function nameParam(
+  ctx: Context & { params: { name?: string } },
+): string | null {
   const name = ctx.params.name ?? "";
   if (isValidWorldName(name)) return name;
   fail(ctx, 400, "name: letters, digits, _ and - only (64 at most)");
@@ -123,7 +198,10 @@ function nameParam(ctx: Context & { params: { name?: string } }): string | null 
 /** Adds the API routes. Register before mountWebApp's static route. */
 export function addWorldRoutes(router: Router): void {
   router.get(`${WORLD_API}/state`, async (ctx) => {
-    ctx.response.body = { worlds: await listWorlds(), configs: await readMapConfigs() };
+    ctx.response.body = {
+      worlds: await listWorlds(),
+      configs: await readMapConfigs(),
+    };
   });
 
   router.get(`${WORLD_API}/worlds/:name`, async (ctx) => {
@@ -138,11 +216,22 @@ export function addWorldRoutes(router: Router): void {
     const name = nameParam(ctx);
     if (!name) return;
     const q = ctx.request.url.searchParams;
-    const [x0, y0, x1, y1, cs] = ["x0", "y0", "x1", "y1", "cs"].map((k) => Number(q.get(k) ?? NaN));
-    if (![x0, y0, x1, y1, cs].every(Number.isInteger) || x1 <= x0 || y1 <= y0 || cs < 1) {
-      return fail(ctx, 400, "x0, y0, x1, y1, cs: whole numbers, x1 > x0, y1 > y0, cs ≥ 1");
+    const [x0, y0, x1, y1, cs] = ["x0", "y0", "x1", "y1", "cs"].map((k) =>
+      Number(q.get(k) ?? NaN)
+    );
+    if (
+      ![x0, y0, x1, y1, cs].every(Number.isInteger) || x1 <= x0 || y1 <= y0 ||
+      cs < 1
+    ) {
+      return fail(
+        ctx,
+        400,
+        "x0, y0, x1, y1, cs: whole numbers, x1 > x0, y1 > y0, cs ≥ 1",
+      );
     }
-    if ((x1 - x0) * (y1 - y0) > MAX_DELTA_AREA) return fail(ctx, 400, `at most ${MAX_DELTA_AREA} tiles per request`);
+    if ((x1 - x0) * (y1 - y0) > MAX_DELTA_AREA) {
+      return fail(ctx, 400, `at most ${MAX_DELTA_AREA} tiles per request`);
+    }
     const db = await worldDb(name);
     if (!db) return fail(ctx, 404, `the world ${name} does not exist`);
     ctx.response.body = { deltas: readDeltas(db, x0, y0, x1, y1, cs) };
@@ -157,8 +246,18 @@ export function addWorldRoutes(router: Router): void {
     } catch {
       return fail(ctx, 400, "body: JSON { mapConfig, description }");
     }
-    if (typeof body?.mapConfig !== "string") return fail(ctx, 400, "mapConfig: the name of a folder of iso-config/generator-map");
-    const out = await createWorld(name, body.mapConfig, typeof body.description === "string" ? body.description : "");
+    if (typeof body?.mapConfig !== "string") {
+      return fail(
+        ctx,
+        400,
+        "mapConfig: the name of a folder of iso-config/generator-map",
+      );
+    }
+    const out = await createWorld(
+      name,
+      body.mapConfig,
+      typeof body.description === "string" ? body.description : "",
+    );
     if ("error" in out) return fail(ctx, out.status, out.error);
     ctx.response.body = out.world;
   });

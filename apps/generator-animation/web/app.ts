@@ -5,12 +5,16 @@
  * render and call back here.
  *
  * Each reference sheet is loaded once (pixels and their OKLab, a few kept),
- * its part masks (lib/engine/generator/anim/segment.ts) are made again only
+ * its part masks (@iso-engine/generator/anim/segment.ts) are made again only
  * when the detection changes (segmentKey), the variant (render.ts) at each
  * edit, at most once per frame.
  */
-import { clampNum, type NumRange, typedNum } from "../../../libs/engine/core/num.ts";
-import { colourDist, hexToLab, labImage } from "../../../libs/engine/generator/anim/color.ts";
+import { clampNum, type NumRange, typedNum } from "@iso-engine/core/num.ts";
+import {
+  colourDist,
+  hexToLab,
+  labImage,
+} from "@iso-engine/generator/anim/color.ts";
 import {
   cloneVariant,
   DEFAULT_VARIANT,
@@ -20,30 +24,72 @@ import {
   defaultParts,
   defaultRule,
   defaultStyle,
-  DENOISE_KEYS,
-  resetStyleKeys,
   defaultVariant,
+  DENOISE_KEYS,
   exportName,
   formatVariant,
   normalizeVariant,
   RANGES,
+  resetStyleKeys,
   segmentKey,
   slugId,
   uniqueId,
-} from "../../../libs/engine/generator/anim/model.ts";
-import { type PaletteColour, relabelPalette, sheetPalette } from "../../../libs/engine/generator/anim/palette.ts";
-import { cleanKey, cleanSheet } from "../../../libs/engine/generator/anim/clean.ts";
-import { maskSheet, renderSheet } from "../../../libs/engine/generator/anim/render.ts";
-import { segmentSheet, type SheetImage, sheetGrid } from "../../../libs/engine/generator/anim/segment.ts";
-import type { Group, Part, Segmentation, ServerState, Style, Variant, ViewMode } from "./types.ts";
-import { ASSET_CONF_NAME, ASSET_DIRS_ANIM } from "../../../libs/engine/config/paths.ts";
+} from "@iso-engine/generator/anim/model.ts";
+import {
+  type PaletteColour,
+  relabelPalette,
+  sheetPalette,
+} from "@iso-engine/generator/anim/palette.ts";
+import { cleanKey, cleanSheet } from "@iso-engine/generator/anim/clean.ts";
+import { maskSheet, renderSheet } from "@iso-engine/generator/anim/render.ts";
+import {
+  segmentSheet,
+  sheetGrid,
+  type SheetImage,
+} from "@iso-engine/generator/anim/segment.ts";
+import type {
+  Group,
+  Part,
+  Segmentation,
+  ServerState,
+  Style,
+  Variant,
+  ViewMode,
+} from "./types.ts";
+import { ASSET_CONF_NAME, ASSET_DIRS_ANIM } from "@iso-engine/config/paths.ts";
 import { animFields, loadAnimSettings } from "../../../libs/web/animPreview.ts";
-import { byId, downloadBlob, downloadText, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../../libs/web/dom.ts";
+import {
+  byId,
+  downloadBlob,
+  downloadText,
+  readLocal,
+  setStatusLine,
+  warnBeforeUnload,
+  writeLocal,
+} from "../../../libs/web/dom.ts";
 import { configClient } from "../../../libs/web/configClient.ts";
-import { deleteVariant, fetchState, loadSheetPixels, putExport, saveVariant } from "./api.ts";
+import {
+  deleteVariant,
+  fetchState,
+  loadSheetPixels,
+  putExport,
+  saveVariant,
+} from "./api.ts";
 import type { Scope } from "./ui/fields.ts";
-import { renderDenoise, renderExport, renderGroup, renderPart, renderPartPick, renderStyle } from "./ui/inspector.ts";
-import { renderPalette, renderSources, renderVariants, shortName } from "./ui/sidebar.ts";
+import {
+  renderDenoise,
+  renderExport,
+  renderGroup,
+  renderPart,
+  renderPartPick,
+  renderStyle,
+} from "./ui/inspector.ts";
+import {
+  renderPalette,
+  renderSources,
+  renderVariants,
+  shortName,
+} from "./ui/sidebar.ts";
 import { type PointerInfo, Stage } from "./ui/stage.ts";
 
 const PREFS_KEY = "generator-animation";
@@ -67,8 +113,11 @@ interface Prefs {
  */
 function isTyping(): boolean {
   const el = document.activeElement;
-  if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return true;
-  return el instanceof HTMLInputElement && !["checkbox", "radio", "range", "button", "color"].includes(el.type);
+  if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) {
+    return true;
+  }
+  return el instanceof HTMLInputElement &&
+    !["checkbox", "radio", "range", "button", "color"].includes(el.type);
 }
 
 /** A decoded reference sheet and what was computed from it. */
@@ -129,7 +178,14 @@ function loadPrefs(): Prefs {
 }
 
 export class AnimGenApp {
-  private state: ServerState = { refDir: "", confDir: "", exportRoot: "", sources: [], variants: {}, errors: [] };
+  private state: ServerState = {
+    refDir: "",
+    confDir: "",
+    exportRoot: "",
+    sources: [],
+    variants: {},
+    errors: [],
+  };
   /** Stored text of each variant, to tell edits. */
   private saved = new Map<string, string>();
   /** Every variant as edited (switching keeps the edits, Save all saves them). */
@@ -190,7 +246,8 @@ export class AnimGenApp {
 
   async start(): Promise<void> {
     // Deep link: #<variant>/<sheet>, read before anything rewrites the hash.
-    const [hashVariant, hashSource] = decodeURIComponent(location.hash.slice(1)).split("/");
+    const [hashVariant, hashSource] = decodeURIComponent(location.hash.slice(1))
+      .split("/");
     if (hashVariant) this.prefs.variant = hashVariant;
     if (hashSource) this.prefs.source = hashSource;
     this.bindHeader();
@@ -206,8 +263,12 @@ export class AnimGenApp {
     window.addEventListener("hashchange", () => void this.followHash());
     // A variant saved or deleted elsewhere (another tab, a hand edit): read again, unless edits would be lost.
     configClient.onSettled({ domain: "generator-animation" }, () => {
-      if (this.anyDirty()) this.status("Variants changed elsewhere: Reload to see them (drops the unsaved changes).", "error");
-      else void this.reload(false);
+      if (this.anyDirty()) {
+        this.status(
+          "Variants changed elsewhere: Reload to see them (drops the unsaved changes).",
+          "error",
+        );
+      } else void this.reload(false);
     }, { others: true });
     await this.reload(false);
   }
@@ -227,11 +288,19 @@ export class AnimGenApp {
 
   /** Reads the variants and the reference folder again (unsaved edits are dropped, after asking). */
   private async reload(ask = true): Promise<void> {
-    if (ask && this.anyDirty() && !confirm("Drop the unsaved changes of every variant and read the files again?")) return;
+    if (
+      ask && this.anyDirty() &&
+      !confirm(
+        "Drop the unsaved changes of every variant and read the files again?",
+      )
+    ) return;
     try {
       this.state = await fetchState();
     } catch (e) {
-      return this.status(`Cannot read the state: ${(e as Error).message}`, "error");
+      return this.status(
+        `Cannot read the state: ${(e as Error).message}`,
+        "error",
+      );
     }
     this.saved.clear();
     this.edits.clear();
@@ -239,13 +308,22 @@ export class AnimGenApp {
       this.saved.set(name, JSON.stringify(v));
       this.edits.set(name, cloneVariant(v));
     }
-    this.current = this.edits.has(this.prefs.variant) ? this.prefs.variant : [...this.edits.keys()][0] ?? DEFAULT_VARIANT;
+    this.current = this.edits.has(this.prefs.variant)
+      ? this.prefs.variant
+      : [...this.edits.keys()][0] ?? DEFAULT_VARIANT;
     this.selectPartById(this.prefs.part);
     this.renderAll();
-    const errors = this.state.errors.length ? ` Unreadable: ${this.state.errors.join("; ")}` : "";
-    this.status(`${this.state.sources.length} animations in ${this.state.refDir}, ${this.saved.size} variants.${errors}`, errors ? "error" : undefined);
+    const errors = this.state.errors.length
+      ? ` Unreadable: ${this.state.errors.join("; ")}`
+      : "";
+    this.status(
+      `${this.state.sources.length} animations in ${this.state.refDir}, ${this.saved.size} variants.${errors}`,
+      errors ? "error" : undefined,
+    );
     const files = this.state.sources.map((s) => s.file);
-    const source = files.includes(this.prefs.source) ? this.prefs.source : files[0];
+    const source = files.includes(this.prefs.source)
+      ? this.prefs.source
+      : files[0];
     // The reference sheets may have changed on disk too.
     this.sheets.clear();
     this.sheet = null;
@@ -257,19 +335,34 @@ export class AnimGenApp {
     return !!v && this.saved.get(name) !== JSON.stringify(v);
   };
 
-  private anyDirty = (): boolean => [...this.edits.keys()].some((n) => this.isDirty(n));
+  private anyDirty = (): boolean =>
+    [...this.edits.keys()].some((n) => this.isDirty(n));
 
   private savePrefs(): void {
-    writeLocal(PREFS_KEY, { ...this.prefs, variant: this.current, source: this.sheet?.file ?? this.prefs.source, part: this.part()?.id ?? "" });
-    const hash = `#${encodeURIComponent(this.current)}/${encodeURIComponent(this.sheet?.file ?? "")}`;
+    writeLocal(PREFS_KEY, {
+      ...this.prefs,
+      variant: this.current,
+      source: this.sheet?.file ?? this.prefs.source,
+      part: this.part()?.id ?? "",
+    });
+    const hash = `#${encodeURIComponent(this.current)}/${
+      encodeURIComponent(this.sheet?.file ?? "")
+    }`;
     if (location.hash !== hash) history.replaceState(null, "", hash);
   }
 
   /** The hash was changed by hand (or a link): open its variant and sheet. */
   private async followHash(): Promise<void> {
-    const [name, source] = decodeURIComponent(location.hash.slice(1)).split("/");
-    if (name && this.edits.has(name) && name !== this.current) this.switchVariant(name);
-    if (source && source !== this.sheet?.file && this.state.sources.some((s) => s.file === source)) await this.selectSource(source);
+    const [name, source] = decodeURIComponent(location.hash.slice(1)).split(
+      "/",
+    );
+    if (name && this.edits.has(name) && name !== this.current) {
+      this.switchVariant(name);
+    }
+    if (
+      source && source !== this.sheet?.file &&
+      this.state.sources.some((s) => s.file === source)
+    ) await this.selectSource(source);
   }
 
   private status(message: string, kind?: "error"): void {
@@ -286,8 +379,20 @@ export class AnimGenApp {
       this.status(`Loading ${shortName(file)}…`);
       try {
         const pixels = await loadSheetPixels(file);
-        const img: SheetImage = { width: pixels.width, height: pixels.height, data: pixels.data };
-        sheet = { file, img, lab: labImage(img.data), clean: null, seg: null, segKey: "", palette: null };
+        const img: SheetImage = {
+          width: pixels.width,
+          height: pixels.height,
+          data: pixels.data,
+        };
+        sheet = {
+          file,
+          img,
+          lab: labImage(img.data),
+          clean: null,
+          seg: null,
+          segKey: "",
+          palette: null,
+        };
       } catch (e) {
         this.loading = "";
         return this.status(`${file}: ${(e as Error).message}`, "error");
@@ -327,7 +432,9 @@ export class AnimGenApp {
       const t = performance.now();
       sheet.seg = segmentSheet(img, lab, this.v);
       sheet.segKey = key;
-      this.timing += `${this.timing ? " · " : ""}masks ${Math.round(performance.now() - t)} ms`;
+      this.timing += `${this.timing ? " · " : ""}masks ${
+        Math.round(performance.now() - t)
+      } ms`;
       if (sheet.palette) relabelPalette(sheet.palette, sheet.seg.labels);
     }
     if (!sheet.palette) {
@@ -346,7 +453,9 @@ export class AnimGenApp {
       sheet.clean = { key, ...cleanSheet(sheet.img, sheet.lab, this.v.style) };
       // Palette colours come from the cleaned pixels.
       sheet.palette = null;
-      this.timing += `${this.timing ? " · " : ""}denoise ${Math.round(performance.now() - t)} ms`;
+      this.timing += `${this.timing ? " · " : ""}denoise ${
+        Math.round(performance.now() - t)
+      } ms`;
     }
     return sheet.clean;
   }
@@ -355,10 +464,12 @@ export class AnimGenApp {
 
   /** Draws again at the next frame (several edits in a frame: one render). */
   private schedule(): void {
-    if (!this.raf) this.raf = requestAnimationFrame(() => {
-      this.raf = 0;
-      this.renderNow();
-    });
+    if (!this.raf) {
+      this.raf = requestAnimationFrame(() => {
+        this.raf = 0;
+        this.renderNow();
+      });
+    }
   }
 
   private renderNow(): void {
@@ -381,7 +492,11 @@ export class AnimGenApp {
         : view === "mask"
         ? maskSheet(src.img, src.lab, seg, this.selected)
         : renderSheet(src.img, src.lab, seg, this.v);
-      if (view === "result") this.timing += `${this.timing ? " · " : ""}render ${Math.round(performance.now() - t)} ms`;
+      if (view === "result") {
+        this.timing += `${this.timing ? " · " : ""}render ${
+          Math.round(performance.now() - t)
+        } ms`;
+      }
       this.stage.show(pixels);
       this.shownKey = key;
     }
@@ -390,11 +505,20 @@ export class AnimGenApp {
       this.renderPartPick();
       this.renderPalette();
     }
-    if (this.timing) this.el.stageHint.textContent = `${seg.cells.length} cells · ${this.timing}`;
+    if (this.timing) {
+      this.el.stageHint.textContent =
+        `${seg.cells.length} cells · ${this.timing}`;
+    }
   }
 
   private drawOverlay(): void {
-    this.stage.drawOverlay(this.sheet?.seg ?? null, this.v, this.selected, this.prefs.grid, this.prefs.bands);
+    this.stage.drawOverlay(
+      this.sheet?.seg ?? null,
+      this.v,
+      this.selected,
+      this.prefs.grid,
+      this.prefs.bands,
+    );
   }
 
   private buildAnim(): void {
@@ -412,7 +536,8 @@ export class AnimGenApp {
 
   private part = (): Part | undefined => this.v.parts[this.selected];
   /** The group of the selected part. */
-  private group = (): Group | undefined => this.v.groups.find((g) => g.id === this.part()?.group);
+  private group = (): Group | undefined =>
+    this.v.groups.find((g) => g.id === this.part()?.group);
 
   private selectPart(i: number): void {
     this.selected = Math.max(0, Math.min(this.v.parts.length - 1, i));
@@ -429,7 +554,10 @@ export class AnimGenApp {
   }
 
   private renderAll(): void {
-    this.selected = Math.max(0, Math.min(this.v.parts.length - 1, this.selected));
+    this.selected = Math.max(
+      0,
+      Math.min(this.v.parts.length - 1, this.selected),
+    );
     this.renderSources();
     this.renderPartPick();
     this.renderPalette();
@@ -444,23 +572,39 @@ export class AnimGenApp {
   }
 
   private renderSources(): void {
-    renderSources(this.el.sourceList, this.state.sources, this.sheet?.file ?? "", (f) => void this.selectSource(f));
+    renderSources(
+      this.el.sourceList,
+      this.state.sources,
+      this.sheet?.file ?? "",
+      (f) => void this.selectSource(f),
+    );
     this.el.sourceCount.textContent = String(this.state.sources.length);
   }
 
   private renderPartPick(): void {
-    renderPartPick(this.el.partPick, this.v, this.sheet?.seg?.counts ?? null, this.selected, {
-      select: (i) => this.selectPart(i),
-      toggleHide: (i) => {
-        this.v.parts[i].look.hide = !this.v.parts[i].look.hide;
-        this.edited();
-        if (i === this.selected) this.renderPartPanel();
+    renderPartPick(
+      this.el.partPick,
+      this.v,
+      this.sheet?.seg?.counts ?? null,
+      this.selected,
+      {
+        select: (i) => this.selectPart(i),
+        toggleHide: (i) => {
+          this.v.parts[i].look.hide = !this.v.parts[i].look.hide;
+          this.edited();
+          if (i === this.selected) this.renderPartPanel();
+        },
       },
-    });
+    );
   }
 
   private renderPalette(): void {
-    renderPalette(this.el.palette, this.sheet?.palette ?? [], this.v, (hex) => this.addSeed(hex));
+    renderPalette(
+      this.el.palette,
+      this.sheet?.palette ?? [],
+      this.v,
+      (hex) => this.addSeed(hex),
+    );
   }
 
   private renderPartPanel(): void {
@@ -488,10 +632,18 @@ export class AnimGenApp {
     const dirty = this.isDirty();
     this.el.btnSave.disabled = !dirty || this.busy;
     this.el.btnSaveAll.disabled = !this.anyDirty() || this.busy;
-    this.el.btnRevert.disabled = !dirty || !this.saved.has(this.current) || this.busy;
-    this.el.btnDelete.disabled = this.current === DEFAULT_VARIANT || !this.saved.has(this.current) || this.busy;
+    this.el.btnRevert.disabled = !dirty || !this.saved.has(this.current) ||
+      this.busy;
+    this.el.btnDelete.disabled = this.current === DEFAULT_VARIANT ||
+      !this.saved.has(this.current) || this.busy;
     document.title = `${dirty ? "• " : ""}${this.current} · Animation Variants`;
-    renderVariants(this.el.variantList, [...this.edits.keys()], this.current, (n) => this.isDirty(n), (n) => this.switchVariant(n));
+    renderVariants(
+      this.el.variantList,
+      [...this.edits.keys()],
+      this.current,
+      (n) => this.isDirty(n),
+      (n) => this.switchVariant(n),
+    );
   }
 
   /** After any change of the variant. */
@@ -510,7 +662,9 @@ export class AnimGenApp {
     const p = this.part();
     const num = (current: number) => {
       const range = RANGE_OF[key];
-      const n = final ? clampNum(el.value, range, current) : typedNum(el.value, range, current);
+      const n = final
+        ? clampNum(el.value, range, current)
+        : typedNum(el.value, range, current);
       if (final && el.type === "number") el.value = String(n);
       return n;
     };
@@ -531,7 +685,9 @@ export class AnimGenApp {
         else if (key === "color") {
           p.look.color = el.value;
           if (final) rebuild = "part";
-        } else if (key === "hue" || key === "sat" || key === "light" || key === "shade") p.look[key] = num(p.look[key]);
+        } else if (
+          key === "hue" || key === "sat" || key === "light" || key === "shade"
+        ) p.look[key] = num(p.look[key]);
         break;
       }
       case "rule": {
@@ -548,7 +704,9 @@ export class AnimGenApp {
           const set = new Set(r.dirs);
           if (el.checked) set.add(dir);
           else set.delete(dir);
-          r.dirs = set.size === ASSET_DIRS_ANIM.length ? [] : ASSET_DIRS_ANIM.filter((d) => set.has(d));
+          r.dirs = set.size === ASSET_DIRS_ANIM.length
+            ? []
+            : ASSET_DIRS_ANIM.filter((d) => set.has(d));
           if (!r.dirs.length) rebuild = "part";
         }
         break;
@@ -563,18 +721,25 @@ export class AnimGenApp {
         else if (key === "size") {
           g.scaleX = g.scaleY = num(Math.sqrt(g.scaleX * g.scaleY));
           for (const k of ["scaleX", "scaleY"]) {
-            for (const input of this.el.groupBody.querySelectorAll<HTMLInputElement>(`[data-scope="group"][data-key="${k}"]`)) {
+            for (
+              const input of this.el.groupBody.querySelectorAll<
+                HTMLInputElement
+              >(`[data-scope="group"][data-key="${k}"]`)
+            ) {
               input.value = String(g.scaleX);
             }
           }
-        } else if (key === "scaleX" || key === "scaleY" || key === "dx" || key === "dy") g[key] = num(g[key]);
+        } else if (
+          key === "scaleX" || key === "scaleY" || key === "dx" || key === "dy"
+        ) g[key] = num(g[key]);
         break;
       }
       case "style": {
         const s = this.v.style;
         if (key === "outlineColor") s.outlineColor = el.value;
-        else if (key === "filter") s.filter = el.value === "linear" ? "linear" : "nearest";
-        else if (key in RANGE_OF && key in s) {
+        else if (key === "filter") {
+          s.filter = el.value === "linear" ? "linear" : "nearest";
+        } else if (key in RANGE_OF && key in s) {
           const k = key as Exclude<keyof Style, "outlineColor" | "filter">;
           s[k] = num(s[k]);
           // 1 palette colour would flatten the whole character.
@@ -604,8 +769,12 @@ export class AnimGenApp {
       case "colourOn": {
         if (!p) return;
         const on = (el as HTMLInputElement).checked;
-        const input = this.el.partBody.querySelector<HTMLInputElement>('[data-scope="look"][data-key="color"]');
-        p.look.color = on ? (input?.value ?? p.rule.seeds[0] ?? "#888888") : null;
+        const input = this.el.partBody.querySelector<HTMLInputElement>(
+          '[data-scope="look"][data-key="color"]',
+        );
+        p.look.color = on
+          ? (input?.value ?? p.rule.seeds[0] ?? "#888888")
+          : null;
         this.renderPartPanel();
         break;
       }
@@ -632,7 +801,10 @@ export class AnimGenApp {
       case "addGroup": {
         const name = prompt("Name of the new group", "Group")?.trim();
         if (!name) return;
-        const id = uniqueId(slugId(name, "group"), this.v.groups.map((g) => g.id));
+        const id = uniqueId(
+          slugId(name, "group"),
+          this.v.groups.map((g) => g.id),
+        );
         this.v.groups.push(defaultGroup(id, name.slice(0, 40)));
         if (p) p.group = id;
         this.renderPartPanel();
@@ -650,9 +822,18 @@ export class AnimGenApp {
         const g = this.group();
         if (!g) return;
         const to = this.v.groups.find((x) => x !== g);
-        if (!to) return this.status("The last group cannot be removed.", "error");
+        if (!to) {
+          return this.status("The last group cannot be removed.", "error");
+        }
         const users = this.v.parts.filter((q) => q.group === g.id);
-        if (users.length && !confirm(`Remove the group ${g.name}? ${users.map((q) => q.name).join(", ")} go to ${to.name}.`)) return;
+        if (
+          users.length &&
+          !confirm(
+            `Remove the group ${g.name}? ${
+              users.map((q) => q.name).join(", ")
+            } go to ${to.name}.`,
+          )
+        ) return;
         for (const q of users) q.group = to.id;
         this.v.groups = this.v.groups.filter((x) => x !== g);
         this.renderPartPanel();
@@ -660,7 +841,12 @@ export class AnimGenApp {
         break;
       }
       case "resetStyle":
-        this.v.style = resetStyleKeys(this.v.style, (Object.keys(defaultStyle()) as (keyof Style)[]).filter((k) => !(DENOISE_KEYS as readonly string[]).includes(k)));
+        this.v.style = resetStyleKeys(
+          this.v.style,
+          (Object.keys(defaultStyle()) as (keyof Style)[]).filter((k) =>
+            !(DENOISE_KEYS as readonly string[]).includes(k)
+          ),
+        );
         renderStyle(this.el.styleBody, this.v.style);
         break;
       case "resetDenoise":
@@ -668,7 +854,11 @@ export class AnimGenApp {
         renderDenoise(this.el.denoiseBody, this.v.style);
         break;
       case "resetParts":
-        if (!confirm("Put back the default parts and groups? The looks and sizes of this variant are lost.")) return;
+        if (
+          !confirm(
+            "Put back the default parts and groups? The looks and sizes of this variant are lost.",
+          )
+        ) return;
         this.v.parts = defaultParts();
         this.v.groups = defaultGroups();
         this.selectPart(0);
@@ -680,7 +870,11 @@ export class AnimGenApp {
         void this.downloadPng();
         return;
       case "downloadJson":
-        downloadText(`${this.v.name}.json`, formatVariant(this.v), "application/json");
+        downloadText(
+          `${this.v.name}.json`,
+          formatVariant(this.v),
+          "application/json",
+        );
         return;
       case "loadJson":
         this.el.jsonFile.click();
@@ -701,7 +895,9 @@ export class AnimGenApp {
   private addSeed(hex: string): void {
     const p = this.part();
     if (!p) return this.status("Select a part first.", "error");
-    if (p.rule.seeds.includes(hex)) return this.status(`${hex} is already a colour of ${p.name}.`);
+    if (p.rule.seeds.includes(hex)) {
+      return this.status(`${hex} is already a colour of ${p.name}.`);
+    }
     p.rule.seeds.push(hex);
     this.renderPartPanel();
     this.edited();
@@ -713,12 +909,22 @@ export class AnimGenApp {
     if (!name) return;
     const id = uniqueId(slugId(name), this.v.parts.map((p) => p.id));
     const group = this.part()?.group ?? this.v.groups[0]?.id ?? "body";
-    if (!this.v.groups.some((g) => g.id === group)) this.v.groups.push(defaultGroup(group));
-    this.v.parts.splice(this.selected + 1, 0, { id, name: name.slice(0, 40), group, rule: defaultRule(), look: defaultLook() });
+    if (!this.v.groups.some((g) => g.id === group)) {
+      this.v.groups.push(defaultGroup(group));
+    }
+    this.v.parts.splice(this.selected + 1, 0, {
+      id,
+      name: name.slice(0, 40),
+      group,
+      rule: defaultRule(),
+      look: defaultLook(),
+    });
     this.selectPart(this.selected + 1);
     this.setPicking(true);
     this.edited();
-    this.status(`${name}: click its colours on the sheet (or the palette), then set its band.`);
+    this.status(
+      `${name}: click its colours on the sheet (or the palette), then set its band.`,
+    );
   }
 
   private renamePart(): void {
@@ -744,7 +950,9 @@ export class AnimGenApp {
     const p = this.part();
     if (!p || !confirm(`Remove the part ${p.name}?`)) return;
     this.v.parts.splice(this.selected, 1);
-    for (const q of this.v.parts) if (q.rule.inside === p.id) q.rule.inside = null;
+    for (const q of this.v.parts) {
+      if (q.rule.inside === p.id) q.rule.inside = null;
+    }
     this.selectPart(this.selected);
     this.edited();
   }
@@ -758,9 +966,21 @@ export class AnimGenApp {
     const { img, lab } = this.cleaned(sheet);
     const p = y * img.width + x;
     const d = img.data;
-    const hex = `#${[0, 1, 2].map((c) => d[p * 4 + c].toString(16).padStart(2, "0")).join("")}`;
-    const cell = sheet.seg.cells.find((c) => x >= c.x && x < c.x + sheet.seg!.cellW && y >= c.y && y < c.y + sheet.seg!.cellH);
-    return { p, hex, alpha: d[p * 4 + 3], label: sheet.seg.labels[p], cell, lab: [lab[p * 3], lab[p * 3 + 1], lab[p * 3 + 2]] };
+    const hex = `#${
+      [0, 1, 2].map((c) => d[p * 4 + c].toString(16).padStart(2, "0")).join("")
+    }`;
+    const cell = sheet.seg.cells.find((c) =>
+      x >= c.x && x < c.x + sheet.seg!.cellW && y >= c.y &&
+      y < c.y + sheet.seg!.cellH
+    );
+    return {
+      p,
+      hex,
+      alpha: d[p * 4 + 3],
+      label: sheet.seg.labels[p],
+      cell,
+      lab: [lab[p * 3], lab[p * 3 + 1], lab[p * 3 + 2]],
+    };
   }
 
   /** colourDist of a pixel's OKLab to a seed: the measure the masks use. */
@@ -771,7 +991,9 @@ export class AnimGenApp {
 
   private onHover(at: PointerInfo | null): void {
     if (!at) {
-      this.el.stageHint.textContent = this.timing ? `${this.sheet?.seg?.cells.length ?? 0} cells · ${this.timing}` : "";
+      this.el.stageHint.textContent = this.timing
+        ? `${this.sheet?.seg?.cells.length ?? 0} cells · ${this.timing}`
+        : "";
       return;
     }
     const info = this.pixelInfo(at.x, at.y);
@@ -780,17 +1002,24 @@ export class AnimGenApp {
     const sel = this.part();
     let near = "";
     if (sel && info.alpha && sel.rule.seeds.length) {
-      const d = Math.min(...sel.rule.seeds.map((s) => this.distTo(info.lab, s)));
+      const d = Math.min(
+        ...sel.rule.seeds.map((s) => this.distTo(info.lab, s)),
+      );
       near = ` · ${sel.name} ${d.toFixed(1)} / ${sel.rule.tol}`;
     }
     let rel = "";
     if (info.cell?.box) {
       const b = info.cell.box;
-      rel = ` · band ${((at.y - info.cell.y + 0.5 - b.top) / Math.max(1, b.bottom - b.top)).toFixed(2)}`;
+      rel = ` · band ${
+        ((at.y - info.cell.y + 0.5 - b.top) / Math.max(1, b.bottom - b.top))
+          .toFixed(2)
+      }`;
     }
     const where = info.cell ? `${info.cell.dir} f${info.cell.col}` : "";
     this.el.stageHint.textContent = info.alpha
-      ? `${at.x},${at.y} ${where} · ${info.hex} α${info.alpha} · ${part ? part.name : "no part"}${rel}${near}`
+      ? `${at.x},${at.y} ${where} · ${info.hex} α${info.alpha} · ${
+        part ? part.name : "no part"
+      }${rel}${near}`
       : `${at.x},${at.y} ${where} · empty`;
   }
 
@@ -838,7 +1067,9 @@ export class AnimGenApp {
       this.state.variants[variant.name] = variant;
       this.saved.set(variant.name, JSON.stringify(variant));
       // Edits made while saving stay; otherwise take the stored form.
-      if (JSON.stringify(this.edits.get(name)) === sent) this.edits.set(name, cloneVariant(variant));
+      if (JSON.stringify(this.edits.get(name)) === sent) {
+        this.edits.set(name, cloneVariant(variant));
+      }
       this.status(`Saved ${saved}.`);
       return true;
     } catch (e) {
@@ -865,7 +1096,9 @@ export class AnimGenApp {
     for (const name of names) if (await this.save(name)) ok++;
     this.busy = false;
     this.renderAll();
-    if (ok === names.length) this.status(`Saved ${ok} variant${ok === 1 ? "" : "s"}.`);
+    if (ok === names.length) {
+      this.status(`Saved ${ok} variant${ok === 1 ? "" : "s"}.`);
+    }
   }
 
   private askName(title: string, base: string): string | null {
@@ -885,9 +1118,15 @@ export class AnimGenApp {
   /** A new variant (default parts) or a copy of this one, saved at once under a new name. */
   private async newVariant(copy: boolean): Promise<void> {
     if (this.busy) return;
-    const name = this.askName(copy ? "Name of the copy" : "Name of the new variant", copy ? `${this.current}-2` : "hero");
+    const name = this.askName(
+      copy ? "Name of the copy" : "Name of the new variant",
+      copy ? `${this.current}-2` : "hero",
+    );
     if (!name) return;
-    this.edits.set(name, copy ? { ...cloneVariant(this.v), name } : defaultVariant(name));
+    this.edits.set(
+      name,
+      copy ? { ...cloneVariant(this.v), name } : defaultVariant(name),
+    );
     this.busy = true;
     const ok = await this.save(name, true);
     this.busy = false;
@@ -901,7 +1140,10 @@ export class AnimGenApp {
 
   private async removeVariant(): Promise<void> {
     const name = this.current;
-    if (name === DEFAULT_VARIANT || !confirm(`Delete ${name}.json? Its exported PNGs stay.`)) return;
+    if (
+      name === DEFAULT_VARIANT ||
+      !confirm(`Delete ${name}.json? Its exported PNGs stay.`)
+    ) return;
     try {
       await deleteVariant(name);
     } catch (e) {
@@ -910,7 +1152,9 @@ export class AnimGenApp {
     delete this.state.variants[name];
     this.saved.delete(name);
     this.edits.delete(name);
-    this.current = this.edits.has(DEFAULT_VARIANT) ? DEFAULT_VARIANT : [...this.edits.keys()][0] ?? DEFAULT_VARIANT;
+    this.current = this.edits.has(DEFAULT_VARIANT)
+      ? DEFAULT_VARIANT
+      : [...this.edits.keys()][0] ?? DEFAULT_VARIANT;
     this.prefs.variant = this.current;
     this.selectPartById(this.part()?.id ?? "");
     this.savePrefs();
@@ -941,9 +1185,17 @@ export class AnimGenApp {
 
   // ------------------------------------------------------------ export
 
-  private async toPng(pixels: Uint8ClampedArray, w: number, h: number): Promise<Blob> {
+  private async toPng(
+    pixels: Uint8ClampedArray,
+    w: number,
+    h: number,
+  ): Promise<Blob> {
     const canvas = new OffscreenCanvas(w, h);
-    canvas.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(pixels), w, h), 0, 0);
+    canvas.getContext("2d")!.putImageData(
+      new ImageData(new Uint8ClampedArray(pixels), w, h),
+      0,
+      0,
+    );
     return await canvas.convertToBlob({ type: "image/png" });
   }
 
@@ -953,7 +1205,10 @@ export class AnimGenApp {
     const seg = this.ensureSeg(sheet);
     const { img, lab } = this.cleaned(sheet);
     const pixels = renderSheet(img, lab, seg, this.v);
-    downloadBlob(await this.toPng(pixels, sheet.img.width, sheet.img.height), exportName(this.v.name, sheet.file));
+    downloadBlob(
+      await this.toPng(pixels, sheet.img.width, sheet.img.height),
+      exportName(this.v.name, sheet.file),
+    );
   }
 
   /** Renders the variant of every reference sheet and writes img/asset-gen/<exportDir>/<variant>-<sheet>.png. */
@@ -976,18 +1231,33 @@ export class AnimGenApp {
           img = { width: px.width, height: px.height, data: px.data };
           lab = labImage(img.data);
         }
-        if (sheet?.clean && sheet.clean.key === cleanKey(v.style)) img = sheet.clean.img, lab = sheet.clean.lab;
-        else ({ img, lab } = cleanSheet(img, lab, v.style));
-        const seg = sheet && sheet.segKey === segmentKey(v) && sheet.seg ? sheet.seg : segmentSheet(img, lab, v);
-        const png = await this.toPng(renderSheet(img, lab, seg, v), img.width, img.height);
-        const { written: path } = await putExport(v.exportDir, exportName(v.name, s.file), png);
+        if (sheet?.clean && sheet.clean.key === cleanKey(v.style)) {
+          img = sheet.clean.img, lab = sheet.clean.lab;
+        } else ({ img, lab } = cleanSheet(img, lab, v.style));
+        const seg = sheet && sheet.segKey === segmentKey(v) && sheet.seg
+          ? sheet.seg
+          : segmentSheet(img, lab, v);
+        const png = await this.toPng(
+          renderSheet(img, lab, seg, v),
+          img.width,
+          img.height,
+        );
+        const { written: path } = await putExport(
+          v.exportDir,
+          exportName(v.name, s.file),
+          png,
+        );
         written.push(path);
         sheet = undefined;
         // Let the page breathe between sheets.
         await new Promise((r) => setTimeout(r, 0));
       }
       this.written = written;
-      this.status(`Exported ${written.length} sheets to ${this.state.exportRoot}/${v.exportDir}/${this.isDirty() ? " (the variant itself is not saved)" : ""}.`);
+      this.status(
+        `Exported ${written.length} sheets to ${this.state.exportRoot}/${v.exportDir}/${
+          this.isDirty() ? " (the variant itself is not saved)" : ""
+        }.`,
+      );
     } catch (e) {
       this.written = written;
       this.status(`Export: ${(e as Error).message}`, "error");
@@ -1006,12 +1276,17 @@ export class AnimGenApp {
     this.el.btnSaveAll.addEventListener("click", () => void this.saveAll());
     this.el.btnSave.addEventListener("click", () => void this.saveCurrent());
     this.el.viewMode.addEventListener("click", (ev) => {
-      const view = (ev.target as HTMLElement).closest<HTMLElement>("[data-view]")?.dataset.view as ViewMode | undefined;
+      const view = (ev.target as HTMLElement).closest<HTMLElement>(
+        "[data-view]",
+      )?.dataset.view as ViewMode | undefined;
       if (view) this.setView(view);
     });
     this.setView(this.prefs.view);
     this.el.viewScale.addEventListener("change", () => {
-      this.prefs.scale = clampNum(this.el.viewScale.value, { min: 0.25, max: 6 }, this.prefs.scale);
+      this.prefs.scale = clampNum(this.el.viewScale.value, {
+        min: 0.25,
+        max: 6,
+      }, this.prefs.scale);
       this.el.viewScale.value = String(this.prefs.scale);
       this.applyScale();
       this.savePrefs();
@@ -1026,7 +1301,10 @@ export class AnimGenApp {
       this.savePrefs();
       this.drawOverlay();
     });
-    this.el.pickMode.addEventListener("change", () => this.setPicking(this.el.pickMode.checked));
+    this.el.pickMode.addEventListener(
+      "change",
+      () => this.setPicking(this.el.pickMode.checked),
+    );
     this.el.jsonFile.addEventListener("change", () => {
       const file = this.el.jsonFile.files?.[0];
       this.el.jsonFile.value = "";
@@ -1036,7 +1314,9 @@ export class AnimGenApp {
 
   private setView(view: ViewMode): void {
     this.prefs.view = view;
-    for (const b of this.el.viewMode.querySelectorAll<HTMLElement>("[data-view]")) {
+    for (
+      const b of this.el.viewMode.querySelectorAll<HTMLElement>("[data-view]")
+    ) {
       b.setAttribute("aria-checked", String(b.dataset.view === view));
     }
     this.savePrefs();
@@ -1045,8 +1325,14 @@ export class AnimGenApp {
 
   private bindSidebar(): void {
     byId("btnNew").addEventListener("click", () => void this.newVariant(false));
-    byId("btnDuplicate").addEventListener("click", () => void this.newVariant(true));
-    this.el.btnDelete.addEventListener("click", () => void this.removeVariant());
+    byId("btnDuplicate").addEventListener(
+      "click",
+      () => void this.newVariant(true),
+    );
+    this.el.btnDelete.addEventListener(
+      "click",
+      () => void this.removeVariant(),
+    );
     byId("btnAddPart").addEventListener("click", () => this.addPart());
     byId("btnRenamePart").addEventListener("click", () => this.renamePart());
     byId("btnPartUp").addEventListener("click", () => this.movePart(-1));
@@ -1056,13 +1342,17 @@ export class AnimGenApp {
 
   /** Fields and buttons of both menus (data-scope / data-action). */
   private bindInspector(): void {
-    for (const root of [this.el.inspector, this.el.sidebar]) this.bindFields(root);
+    for (const root of [this.el.inspector, this.el.sidebar]) {
+      this.bindFields(root);
+    }
   }
 
   private bindFields(root: HTMLElement): void {
     root.addEventListener("input", (ev) => {
       const el = ev.target as HTMLInputElement;
-      if (el.dataset.scope && el.type !== "checkbox" && el.tagName !== "SELECT") this.onField(el, false);
+      if (
+        el.dataset.scope && el.type !== "checkbox" && el.tagName !== "SELECT"
+      ) this.onField(el, false);
     });
     root.addEventListener("change", (ev) => {
       const el = ev.target as HTMLInputElement;
@@ -1070,9 +1360,13 @@ export class AnimGenApp {
       if (el.dataset.scope) this.onField(el, true);
     });
     root.addEventListener("click", (ev) => {
-      const el = (ev.target as HTMLElement).closest<HTMLElement>("[data-action]");
+      const el = (ev.target as HTMLElement).closest<HTMLElement>(
+        "[data-action]",
+      );
       // Checkboxes with an action fire on change.
-      if (el && root.contains(el) && !(el instanceof HTMLInputElement)) this.onAction(el.dataset.action!, el);
+      if (el && root.contains(el) && !(el instanceof HTMLInputElement)) {
+        this.onAction(el.dataset.action!, el);
+      }
     });
   }
 

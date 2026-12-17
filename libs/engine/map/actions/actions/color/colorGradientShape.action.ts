@@ -11,14 +11,12 @@
  * Shape and size work identically to all other shape actions.
  */
 
-import { lerp, clampByte as clamp } from "@engine/core/num.ts";
+import { clampByte as clamp, lerp } from "@iso-engine/core/num.ts";
 import { iterShape } from "../../utils/geometry.ts";
 import { BaseTileActionConfig, defineAction } from "../../utils/types.ts";
 import { ShapeConfig } from "../../utils/withShape.ts";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-
 
 /**
  * Normalised radial distance from (cx, cy) for point (px, py)

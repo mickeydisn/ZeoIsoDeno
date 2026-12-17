@@ -11,10 +11,10 @@ import {
   fetchAssetConfig,
   TypeAssetGroupConfig,
   TypeAssetImageConfig,
-} from "@engine/asset/sheetConfig.ts";
-import { ASSET_CELL_H, ASSET_CELL_W } from "../../../libs/engine/config/paths.ts";
+} from "@iso-engine/asset/sheetConfig.ts";
+import { ASSET_CELL_H, ASSET_CELL_W } from "@iso-engine/config/paths.ts";
 import { canvasFilterStrToValue, colorVariation } from "./assetUtils.ts";
-import { log } from "@engine/core/log.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 export type TypeAsset = {
   group: string;
@@ -43,7 +43,9 @@ export class AssetLoaderOpti {
     assetList?: TypeAssetGroupConfig[],
   ): Promise<AssetLoaderOpti> {
     const loader = new AssetLoaderOpti();
-    await loader.loadAssetFiles(assetList ?? await fetchAssetConfig(originUrl()));
+    await loader.loadAssetFiles(
+      assetList ?? await fetchAssetConfig(originUrl()),
+    );
     return loader;
   }
 
@@ -63,20 +65,26 @@ export class AssetLoaderOpti {
     const baseUrl = originUrl();
 
     // One fetch per PNG: the sheet, or each file of a folder group.
-    const promises = this.assetList.flatMap((assetInfo: TypeAssetGroupConfig): Promise<void>[] => {
-      const srcs = [...new Set((assetInfo.images ?? []).map((im) => assetImageSrc(assetInfo, im)))];
-      return srcs.map(async (src) => {
-        this.countLoad++;
-        try {
-          const url = `${baseUrl}/${assetSrcPath(src)}`;
-          log.debug(`Loading asset: ${url}`);
-          const image: ImageBitmap = await loadImage(url);
-          this.loadAssetImage(assetInfo, image, src);
-        } catch (e) {
-          log.error(`Failed to load asset ${src}:`, e);
-        }
-      });
-    });
+    const promises = this.assetList.flatMap(
+      (assetInfo: TypeAssetGroupConfig): Promise<void>[] => {
+        const srcs = [
+          ...new Set(
+            (assetInfo.images ?? []).map((im) => assetImageSrc(assetInfo, im)),
+          ),
+        ];
+        return srcs.map(async (src) => {
+          this.countLoad++;
+          try {
+            const url = `${baseUrl}/${assetSrcPath(src)}`;
+            log.debug(`Loading asset: ${url}`);
+            const image: ImageBitmap = await loadImage(url);
+            this.loadAssetImage(assetInfo, image, src);
+          } catch (e) {
+            log.error(`Failed to load asset ${src}:`, e);
+          }
+        });
+      },
+    );
     await Promise.all(promises);
   }
 
@@ -107,7 +115,11 @@ export class AssetLoaderOpti {
         const names = [assetCellName(info.label, cell)];
         if (cell.frame === 0) names.push(`${info.label}_${cell.dir}`);
         for (const label of names) {
-          this.assetTree[label] = { "group": assetInfo.group, "label": label, "cimage": cimage };
+          this.assetTree[label] = {
+            "group": assetInfo.group,
+            "label": label,
+            "cimage": cimage,
+          };
         }
       }
     });

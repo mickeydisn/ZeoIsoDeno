@@ -9,7 +9,7 @@ import { assert, assertEquals } from "@std/assert";
 import { createMapModel } from "../../runtime/mapModel.ts";
 import { BuildingActions } from "../../generators/building/buildingActions.ts";
 import { setBuildingConfs } from "../../generators/building/buildingConfs.ts";
-import type { BuildingConfig } from "@engine/generator/building/types.ts";
+import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import { World } from "../../world/world.ts";
 
 const dir = new URL("../../../iso-config/generator-building/", import.meta.url);

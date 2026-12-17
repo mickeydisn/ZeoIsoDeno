@@ -15,7 +15,7 @@ import {
   mouseTileOnScreen,
   screenToWorldTile,
 } from "@iso-game/handlers/game/handler/tileInput.ts";
-import { log } from "@engine/core/log.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 // -------------------------------------
 

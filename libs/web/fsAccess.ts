@@ -1,12 +1,17 @@
 /**
  * File System Access helpers (Chromium: read/write a local folder), with the
  * <input webkitdirectory> fallback (read-only). The path helpers live in
- * lib/engine/core/path.ts and are re-exported here.
+ * @iso-engine/core/path.ts and are re-exported here.
  *
  * The handle types are declared here: the DOM lib does not have them all.
  */
 
-import { cleanRel, errorText, naturalCompare, safeFileName } from "../engine/core/path.ts";
+import {
+  cleanRel,
+  errorText,
+  naturalCompare,
+  safeFileName,
+} from "@iso-enginecore/path.ts";
 
 export { cleanRel, errorText, naturalCompare, safeFileName };
 
@@ -27,14 +32,22 @@ export interface FileHandle {
 export interface DirHandle {
   readonly kind: "directory";
   readonly name: string;
-  getDirectoryHandle(name: string, options?: { create?: boolean }): Promise<DirHandle>;
-  getFileHandle(name: string, options?: { create?: boolean }): Promise<FileHandle>;
+  getDirectoryHandle(
+    name: string,
+    options?: { create?: boolean },
+  ): Promise<DirHandle>;
+  getFileHandle(
+    name: string,
+    options?: { create?: boolean },
+  ): Promise<FileHandle>;
   values(): AsyncIterable<FileHandle | DirHandle>;
   queryPermission?(mode: PermissionMode): Promise<PermissionState>;
   requestPermission?(mode: PermissionMode): Promise<PermissionState>;
 }
 
-type PickerWindow = { showDirectoryPicker?: (o?: PermissionMode) => Promise<DirHandle> };
+type PickerWindow = {
+  showDirectoryPicker?: (o?: PermissionMode) => Promise<DirHandle>;
+};
 
 export const canPickDirectory = (): boolean =>
   typeof (globalThis as PickerWindow).showDirectoryPicker === "function";
@@ -42,21 +55,33 @@ export const canPickDirectory = (): boolean =>
 /** Asks the user for a folder with read/write access. Rejects with AbortError on cancel. */
 export function pickDirectory(): Promise<DirHandle> {
   const picker = (globalThis as PickerWindow).showDirectoryPicker;
-  if (!picker) return Promise.reject(new Error("showDirectoryPicker is not supported"));
+  if (!picker) {
+    return Promise.reject(new Error("showDirectoryPicker is not supported"));
+  }
   return picker({ mode: "readwrite" });
 }
 
 /** The sub-folder `rel` of `root` (created when `create`). */
-export async function getDir(root: DirHandle, rel: string, create = false): Promise<DirHandle> {
+export async function getDir(
+  root: DirHandle,
+  rel: string,
+  create = false,
+): Promise<DirHandle> {
   let dir = root;
   for (const part of cleanRel(rel).split("/").filter(Boolean)) {
-    dir = await dir.getDirectoryHandle(part, create ? { create: true } : undefined);
+    dir = await dir.getDirectoryHandle(
+      part,
+      create ? { create: true } : undefined,
+    );
   }
   return dir;
 }
 
 /** The files of `dir` (not recursive) for which `accept(name)` is true. */
-export async function listFiles(dir: DirHandle, accept: (name: string) => boolean): Promise<FileHandle[]> {
+export async function listFiles(
+  dir: DirHandle,
+  accept: (name: string) => boolean,
+): Promise<FileHandle[]> {
   const files: FileHandle[] = [];
   for await (const entry of dir.values()) {
     if (entry.kind === "file" && accept(entry.name)) files.push(entry);
@@ -65,7 +90,10 @@ export async function listFiles(dir: DirHandle, accept: (name: string) => boolea
 }
 
 /** The text of `dir/name`, or null when the file does not exist. */
-export async function readTextFile(dir: DirHandle, name: string): Promise<string | null> {
+export async function readTextFile(
+  dir: DirHandle,
+  name: string,
+): Promise<string | null> {
   try {
     return await (await (await dir.getFileHandle(name)).getFile()).text();
   } catch (error) {
@@ -75,14 +103,21 @@ export async function readTextFile(dir: DirHandle, name: string): Promise<string
 }
 
 /** Writes (creates or replaces) `dir/name`. */
-export async function writeFile(dir: DirHandle, name: string, data: Blob | string): Promise<void> {
-  const writable = await (await dir.getFileHandle(name, { create: true })).createWritable();
+export async function writeFile(
+  dir: DirHandle,
+  name: string,
+  data: Blob | string,
+): Promise<void> {
+  const writable = await (await dir.getFileHandle(name, { create: true }))
+    .createWritable();
   await writable.write(data);
   await writable.close();
 }
 
 /** The files of an <input webkitdirectory>, by path relative to the picked folder. */
-export function filesFromInput(list: FileList): { root: string; files: Map<string, File> } {
+export function filesFromInput(
+  list: FileList,
+): { root: string; files: Map<string, File> } {
   const files = new Map<string, File>();
   let root = "";
   for (const file of Array.from(list)) {
@@ -103,8 +138,14 @@ export function filesIn(
 ): { name: string; file: File }[] {
   const out: { name: string; file: File }[] = [];
   for (const [rel, file] of files) {
-    const rest = !prefix ? rel : rel.startsWith(prefix + "/") ? rel.slice(prefix.length + 1) : "";
-    if (rest && !rest.includes("/") && accept(rest)) out.push({ name: rest, file });
+    const rest = !prefix
+      ? rel
+      : rel.startsWith(prefix + "/")
+      ? rel.slice(prefix.length + 1)
+      : "";
+    if (rest && !rest.includes("/") && accept(rest)) {
+      out.push({ name: rest, file });
+    }
   }
   return out.sort((a, b) => naturalCompare(a.name, b.name));
 }

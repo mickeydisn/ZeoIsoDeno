@@ -24,8 +24,8 @@ check "no relative path into iso-game/ from the apps (use @iso-game/)" \
   "$(grep -rnE "from [\"'](\.\./)+iso-game/" apps --include='*.ts' | grep -v other-tools)"
 
 # The rules written as tests: protocol border, no server code, layers.
-deno test -A iso-game/tests libs/engine/tests iso-game/map/tests apps/game-iso/tests >/dev/null 2>&1 \
+deno test -A iso-game/tests @iso-engine/tests iso-game/map/tests apps/game-iso/tests >/dev/null 2>&1 \
   && echo "ok:   deno tests (engine, map and protocol)" \
-  || { echo "FAIL: deno test -A iso-game/tests libs/engine/tests iso-game/map/tests apps/game-iso/tests"; fail=1; }
+  || { echo "FAIL: deno test -A iso-game/tests @iso-engine/tests iso-game/map/tests apps/game-iso/tests"; fail=1; }
 
 exit $fail

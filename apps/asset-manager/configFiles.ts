@@ -21,32 +21,41 @@ import {
   ASSET_CONF_DIR,
   ASSET_CONF_VERSION,
   ASSET_DIRECTORY_PATH,
-} from "../../libs/engine/config/paths.ts";
-import { ASSET_IMG_ABS, assetConfPath, readAssetConfFiles } from "../../libs/server/assetConfigFiles.ts";
+} from "@iso-engine/config/paths.ts";
+import {
+  ASSET_IMG_ABS,
+  assetConfPath,
+  readAssetConfFiles,
+} from "../../libs/server/assetConfigFiles.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
 import { exists, fail, readPngSize } from "../../libs/server/files.ts";
-import { cleanRel } from "../../libs/engine/core/path.ts";
-import { animFileIndex, isAnimFolder } from "../../libs/engine/asset/animFolder.ts";
-import type { SheetInfo } from "../../libs/engine/asset/manager/types.ts";
+import { cleanRel } from "@iso-engine/core/path.ts";
+import { animFileIndex, isAnimFolder } from "@iso-engine/asset/animFolder.ts";
+import type { SheetInfo } from "@iso-engine/asset/manager/types.ts";
 
 export const API = "/asset-manager/api";
 
 /** Width and height from the PNG header, 0 x 0 if the file is not a PNG. */
-const pngSize = async (path: string) => (await readPngSize(path)) ?? { width: 0, height: 0 };
+const pngSize = async (path: string) =>
+  (await readPngSize(path)) ?? { width: 0, height: 0 };
 
 /**
  * Every PNG under the asset folder, recursively, sorted by path. An
  * animation folder is one item (its files in `files`), not one per PNG.
  */
-export async function listSheets(dir = ASSET_IMG_ABS, prefix = ""): Promise<SheetInfo[]> {
+export async function listSheets(
+  dir = ASSET_IMG_ABS,
+  prefix = "",
+): Promise<SheetInfo[]> {
   const sheets: SheetInfo[] = [];
   const pngs: SheetInfo[] = [];
   for await (const e of Deno.readDir(dir)) {
     if (e.name.startsWith(".")) continue;
     const rel = prefix ? `${prefix}/${e.name}` : e.name;
-    if (e.isDirectory) sheets.push(...await listSheets(`${dir}/${e.name}`, rel));
-    else if (e.isFile && e.name.toLowerCase().endsWith(".png")) {
+    if (e.isDirectory) {
+      sheets.push(...await listSheets(`${dir}/${e.name}`, rel));
+    } else if (e.isFile && e.name.toLowerCase().endsWith(".png")) {
       pngs.push({ path: rel, ...await pngSize(`${dir}/${e.name}`) });
     }
   }
@@ -124,7 +133,9 @@ export function addConfigRoutes(router: Router): void {
     const conf = confParam(ctx);
     if (!conf) return;
     try {
-      await configStore.remove("asset-manager", conf.name, { by: writerOf(ctx) });
+      await configStore.remove("asset-manager", conf.name, {
+        by: writerOf(ctx),
+      });
       ctx.response.body = { deleted: conf.name };
     } catch (error) {
       answerStoreError(ctx, error);

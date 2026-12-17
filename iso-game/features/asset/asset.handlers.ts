@@ -4,7 +4,7 @@ import {
   TGameHandlerAction,
   TGameHandlerContext,
 } from "@iso-game/handlers/game/contexts.ts";
-import { log } from "@engine/core/log.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 // ------------------- PRIVATE ------------------
 async function _getBlobUrlFromAsset(

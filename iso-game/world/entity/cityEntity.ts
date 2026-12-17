@@ -1,12 +1,12 @@
-import { PathFactory } from "@engine/generator/city/sim/path.ts";
-import type { MapStore } from "@engine/map/store.ts";
+import { PathFactory } from "@iso-engine/generator/city/sim/path.ts";
+import type { MapStore } from "@iso-engine/map/store.ts";
 import type { GameTile } from "../../map/gameTile.ts";
 import type { World } from "../world.ts";
 import { CITIZEN_NAME } from "./CitizenTraits.ts";
 import { EntityBehavior, EntityGoal } from "./typeEntityBehavior.ts";
 import { DirectionTurner } from "../../render/anim/directionTurner.ts";
 import { DIR_TURN_FRAMES_PER_AXIS } from "../../render/anim/animConf.ts";
-import { log } from "@engine/core/log.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 export class CityEntity {
   world: World;
@@ -180,7 +180,10 @@ export class CityEntity {
 
     if (xx != 0 || yy != 0) {
       this.tile.removeEntity(this);
-      this.tile = this.fm.getTile(this.tile.x + xx, this.tile.y + yy) as GameTile;
+      this.tile = this.fm.getTile(
+        this.tile.x + xx,
+        this.tile.y + yy,
+      ) as GameTile;
       this.tile.addEntity(this);
       return true;
     }

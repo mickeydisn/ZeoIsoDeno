@@ -1,5 +1,5 @@
 import type { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
-import type { BaseTileActionConfig } from "@engine/map/actions/utils/types.ts";
+import type { BaseTileActionConfig } from "@iso-engine/map/actions/utils/types.ts";
 
 // ---------------------------------------
 // Tool contract

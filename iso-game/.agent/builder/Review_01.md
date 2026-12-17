@@ -11,7 +11,7 @@ Plan of the document:
 4. [What hurts today](#4-what-hurts-today)
 5. [Structure revision](#5-structure-revision)
 6. [Pattern revision](#6-pattern-revision)
-7. [Boundaries with `libs/engine/` and `apps/game-iso/web/js/`](#7-boundaries-with-libsengine-and-appsgame-isowebjs)
+7. [Boundaries with `@iso-engine/` and `apps/game-iso/web/js/`](#7-boundaries-with-libsengine-and-appsgame-isowebjs)
 8. [Migration plan](#8-migration-plan)
 9. [Appendix: bugs found during the review](#appendix-bugs-found-during-the-review)
 
@@ -203,7 +203,7 @@ other folders deserve the same.
    paths.
 6. **The worker owns the game state.** The main thread only sends intents
    and draws what it receives.
-7. **The map generator is mirrored in `libs/engine/generator/map/`** with a
+7. **The map generator is mirrored in `@iso-engine/generator/map/`** with a
    golden test. A noise or curve change must be made on both sides.
 
 ---
@@ -619,10 +619,10 @@ edit.
 
 ---
 
-## 7. Boundaries with `libs/engine/` and `apps/game-iso/web/js/`
+## 7. Boundaries with `@iso-engine/` and `apps/game-iso/web/js/`
 
 Scope: only the code that crosses the `iso-game/` border, found by
-following imports in both directions. The insides of `libs/engine/` and of
+following imports in both directions. The insides of `@iso-engine/` and of
 the menu were not reviewed (the menu has its own review in
 `apps/game-iso/web/js/menu/REVIEW-PROPOSAL.md`).
 
@@ -631,9 +631,9 @@ the menu were not reviewed (the menu has its own review in
 | Package | Owns | May import |
 | --- | --- | --- |
 | `iso-config/` | constants + the JSON configs | nothing |
-| `libs/engine/` | **pure, shared** code: config formats, generators, iso geometry, asset layout. Runs in the worker, the server, the tool apps and the tests | `iso-config/` only |
-| `libs/server/`, `libs/web/` | server-only (Deno, oak, SQLite) / browser-only (DOM) helpers | `libs/engine/`, `iso-config/` |
-| `iso-game/` | **the game runtime**: world state, tools, actions, worker loop, render, persistence client, the `protocol/` | `libs/engine/`, `iso-config/` |
+| `@iso-engine/` | **pure, shared** code: config formats, generators, iso geometry, asset layout. Runs in the worker, the server, the tool apps and the tests | `iso-config/` only |
+| `libs/server/`, `libs/web/` | server-only (Deno, oak, SQLite) / browser-only (DOM) helpers | `@iso-engine/`, `iso-config/` |
+| `iso-game/` | **the game runtime**: world state, tools, actions, worker loop, render, persistence client, the `protocol/` | `@iso-engine/`, `iso-config/` |
 | `apps/game-iso/` | the game page (DOM, menu, keyboard, screen handlers) and the game's server routes | `iso-game/protocol/`, `libs/web/`, `libs/server/` |
 | other `apps/*` (tools) | their UI + config files | `libs/*`; **not** `iso-game/` |
 
@@ -642,18 +642,18 @@ Today they go every way.
 
 ### 7.2 What crosses the border today
 
-**`libs/engine/` imports `iso-game/` (backwards: the library depends on the game).**
+**`@iso-engine/` imports `iso-game/` (backwards: the library depends on the game).**
 All with relative paths such as `../../../../iso-game/...`.
 
 | `iso-game` module | Imported by |
 | --- | --- |
-| `mapIso/asset/assetOptiConfig.ts` (sheet layout, types) | `libs/engine/asset/{composer,manager,…}`, `libs/server/config`, asset apps (11 imports) |
-| `mapIso/asset/assetPlacement.ts` (where a cell is drawn on its tile) | `libs/engine/asset/tileIso/*`, tests |
-| `mapIso/utils/simpleIso/IsometricProjector.ts` | `libs/engine/asset/tileIso` tests |
-| `map/generator/city/cityConf.ts`, `pathConfig.ts` (city config format) | `libs/engine/generator/city/*`, `libs/server/config`, `apps/generator-city` (13 imports) |
-| `map/factory/scripts/simplex-noise.ts`, `etc/utils/color.ts` | `libs/engine/generator/map/generate.ts` |
-| `map/factory/data/{biomes,items}.ts` (default tables) | `libs/engine/generator/map/conf.ts` |
-| `word.ts`, `map/object/{chunk,tileRaw}.ts` | `libs/engine/generator/map` (`conf.ts` + golden test) |
+| `mapIso/asset/assetOptiConfig.ts` (sheet layout, types) | `@iso-engine/asset/{composer,manager,…}`, `libs/server/config`, asset apps (11 imports) |
+| `mapIso/asset/assetPlacement.ts` (where a cell is drawn on its tile) | `@iso-engine/asset/tileIso/*`, tests |
+| `mapIso/utils/simpleIso/IsometricProjector.ts` | `@iso-engine/asset/tileIso` tests |
+| `map/generator/city/cityConf.ts`, `pathConfig.ts` (city config format) | `@iso-engine/generator/city/*`, `libs/server/config`, `apps/generator-city` (13 imports) |
+| `map/factory/scripts/simplex-noise.ts`, `etc/utils/color.ts` | `@iso-engine/generator/map/generate.ts` |
+| `map/factory/data/{biomes,items}.ts` (default tables) | `@iso-engine/generator/map/conf.ts` |
+| `word.ts`, `map/object/{chunk,tileRaw}.ts` | `@iso-engine/generator/map` (`conf.ts` + golden test) |
 
 **Other packages that import `iso-game/`:**
 
@@ -661,7 +661,7 @@ All with relative paths such as `../../../../iso-game/...`.
 | --- | --- | --- |
 | `mapIso/asset/assetConfigFiles.ts` | `libs/server/config`, `apps/asset-*`, `apps/generator-map` | an **oak router using `Deno.*`** inside the engine that runs in a worker |
 | `map/persistence/map/mapRouter.ts`, `user/userRouter.ts`, `db/serverDatabase.ts` | root `webServer.ts`, `apps/game-world/worldFiles.ts` | **server code** (oak + SQLite) in the engine |
-| `map/persistence/const.ts` | `libs/engine/world`, `apps/game-world` | fine as a constant, wrong home |
+| `map/persistence/const.ts` | `@iso-engine/world`, `apps/game-world` | fine as a constant, wrong home |
 | `mapIso/grid.ts`, `worker/main/InterfaceModule.ts`, `word.ts` | `apps/tools-old/web/_archive/` | archive only |
 
 **`iso-game/` imports the web app** (already listed in 4.6):
@@ -684,10 +684,10 @@ Half of these use `@iso-game/`, half use `../../../../../../iso-game/`.
 
 ### 7.3 Two implementations of the same thing
 
-`libs/engine/` already holds newer, config-driven, tested versions of what
+`@iso-engine/` already holds newer, config-driven, tested versions of what
 the game runs. The game still uses its own copy.
 
-| Topic | Game (`iso-game/`) | Tools (`libs/engine/`) | State |
+| Topic | Game (`iso-game/`) | Tools (`@iso-engine/`) | State |
 | --- | --- | --- | --- |
 | Terrain generator | `map/factory/` (`FactoryTile*`, `ChunkGen`), tables hard-coded in `factory/data/` | `generator/map/` driven by a `MapConf` from `iso-config/`, "pure: runs in the web worker" | golden test `generator/map/tests/map_test.ts` proves same tiles with the default config |
 | City | `map/generator/city/` on `action_deprecated` | `generator/city/sim/` ("Port of City … same steps, same order") | golden test in `apps/generator-city/tests/` |
@@ -699,18 +699,18 @@ Each pair means two places to fix a bug, and a config edited in
 
 ### 7.4 What moves where
 
-**Out of `iso-game/` → `libs/engine/`** (pure code shared with the tools;
+**Out of `iso-game/` → `@iso-engine/`** (pure code shared with the tools;
 breaks every backward import of 7.2):
 
 | From `iso-game/` | To | Why |
 | --- | --- | --- |
-| `mapIso/asset/assetOptiConfig.ts` | `libs/engine/asset/sheetConfig.ts` | sheet format, used by 4 apps + server |
-| `mapIso/asset/assetPlacement.ts` | `libs/engine/asset/placement.ts` | numbers shared by game render and asset tools |
-| `mapIso/utils/simpleIso/IsometricProjector.ts` (+ the iso maths in `utils/iso/`) | `libs/engine/iso/` | geometry, no state; drop its `TilesMatrix` import to a type |
-| `map/generator/city/{cityConf,pathConfig}.ts` | `libs/engine/generator/city/conf.ts` | config format, like `generator/map/conf.ts` |
-| `map/factory/data/{biomes,items}.ts` | `libs/engine/generator/map/defaults.ts` | default tables of the generator |
-| `map/factory/scripts/simplex-noise.ts`, `etc/utils/color.ts` | `libs/engine/core/` | pure helpers |
-| `map/persistence/const.ts` | `libs/engine/world/` | world db names, already read there |
+| `mapIso/asset/assetOptiConfig.ts` | `@iso-engine/asset/sheetConfig.ts` | sheet format, used by 4 apps + server |
+| `mapIso/asset/assetPlacement.ts` | `@iso-engine/asset/placement.ts` | numbers shared by game render and asset tools |
+| `mapIso/utils/simpleIso/IsometricProjector.ts` (+ the iso maths in `utils/iso/`) | `@iso-engine/iso/` | geometry, no state; drop its `TilesMatrix` import to a type |
+| `map/generator/city/{cityConf,pathConfig}.ts` | `@iso-engine/generator/city/conf.ts` | config format, like `generator/map/conf.ts` |
+| `map/factory/data/{biomes,items}.ts` | `@iso-engine/generator/map/defaults.ts` | default tables of the generator |
+| `map/factory/scripts/simplex-noise.ts`, `etc/utils/color.ts` | `@iso-engine/core/` | pure helpers |
+| `map/persistence/const.ts` | `@iso-engine/world/` | world db names, already read there |
 
 **Out of `iso-game/` → `libs/server/` or `apps/game-iso/`** (not worker code):
 
@@ -736,8 +736,8 @@ What stays in `iso-game/map/persistence/`: the client side only
 Nothing else in `web/js/` belongs in the engine: the menu, dialogs and
 `main.ts` are page code.
 
-**Into `iso-game/` from `libs/engine/` (use, not move):** once 7.3 is
-settled, the game should call `libs/engine/generator/map` instead of
+**Into `iso-game/` from `@iso-engine/` (use, not move):** once 7.3 is
+settled, the game should call `@iso-engine/generator/map` instead of
 `map/factory/` (same tiles, proven by the golden test), and read the map
 config from `iso-config` like the tools do. `map/factory/` then shrinks to
 the adapter that turns a generated cell into a `RawTile`. Same later for the
@@ -747,7 +747,7 @@ matched, buildings.
 ### 7.5 Updated tree (border only)
 
 ```
-libs/engine/
+@iso-engine/
   core/        num, path, png, + color, simplexNoise
   iso/         IsometricProjector, iso maths            ← from iso-game/mapIso/utils
   asset/       sheetConfig, placement, composer, …      ← from iso-game/mapIso/asset
@@ -776,7 +776,7 @@ Two greps, cheap to add to a test or a pre-commit hook:
   must be empty (outside `__archive__/`).
 
 Also replace every `../../../../iso-game/` path with the `@iso-game/`
-alias, or better, add `@engine/` → `./libs/engine/` to `deno.json` so the
+alias, or better, add `@iso-engine/` → `@iso-engine/` to `deno.json` so the
 moves above are one-line import changes.
 
 ---
@@ -789,15 +789,15 @@ Each step leaves the game working and can be committed alone.
 | --- | --- | --- | --- |
 | 1 | Fix the bugs in the appendix | low | small, independent |
 | 2 | Delete dead code: `toolCmd.ts`, `SingletonBase.ts`, `simplex-noise.js`, unused imports of `toolRegistry`, duplicate structures | low | grep before each delete |
-| 3 | Border, part 1: add `@engine/` alias; move the pure files of 7.4 to `libs/engine/` and the server files to `libs/server/`; add the greps of 7.6 | low | file moves + import updates; the golden tests cover the generator |
+| 3 | Border, part 1: add `@iso-engine/` alias; move the pure files of 7.4 to `@iso-engine/` and the server files to `libs/server/`; add the greps of 7.6 | low | file moves + import updates; the golden tests cover the generator |
 | 4 | Merge `ToolRegistry` into `ToolState` → `ToolService` with one `click()` and one `screenToWorldTile()` | low–mid | removes two click pipelines |
 | 5 | Object-form `defineTool`, typed `ToolResult`, tool state, `brushTool` | mid | rewrite tools file by file |
 | 6 | Border, part 2: `protocol/` + `ctx.emit`; move `handlers/screen/` to the web app; menu uses typed `msgToWorker`, imports types from `protocol/` only | mid | removes `@iso-web` imports and raw `postMessage` |
 | 7 | `features/` folders + `defineFeature`; delete the three hand-written lists | mid | mostly file moves |
 | 8 | `services` in context; replace singletons module by module | mid | can go on over time |
 | 9 | Folder renames (`core/`, `runtime/`, `render/`, `world/`, `generators/`) + typo fixes | low, but noisy | one commit of pure `git mv` + import updates, so blame stays readable |
-| 10 | Game uses `libs/engine/generator/map` instead of `map/factory/` | mid | the golden test must pass before and after; then the map config edited in `apps/generator-map` reaches the game |
-| 11 | Migrate `city/` + `building/` off `action_deprecated` (or onto `libs/engine/generator/{city,building}`); wire entity v3; archive the rest | high | needs play-testing; the city golden test in `apps/generator-city/tests/` helps |
+| 10 | Game uses `@iso-engine/generator/map` instead of `map/factory/` | mid | the golden test must pass before and after; then the map config edited in `apps/generator-map` reaches the game |
+| 11 | Migrate `city/` + `building/` off `action_deprecated` (or onto `@iso-engine/generator/{city,building}`); wire entity v3; archive the rest | high | needs play-testing; the city golden test in `apps/generator-city/tests/` helps |
 
 Keep `map/.agent/app-builder/AGENT.md` true at each step (it names paths), and
 add an engine-level `AGENT.md` with section 5.1 and the recipe in 6.9.

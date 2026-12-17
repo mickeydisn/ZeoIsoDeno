@@ -8,26 +8,31 @@
  *   }
  */
 import type { Context } from "https://deno.land/x/oak/mod.ts";
-import { CONFIG_CLIENT_HEADER } from "../../engine/config/types.ts";
+import { CONFIG_CLIENT_HEADER } from "@iso-engineconfig/types.ts";
 import { fail } from "../files.ts";
 import type { Router } from "https://deno.land/x/oak/mod.ts";
-import { ASSET_CONF_NAME } from "../../engine/config/paths.ts";
-import type { ConfigDomainId } from "../../engine/config/pipeline.ts";
+import { ASSET_CONF_NAME } from "@iso-engineconfig/paths.ts";
+import type { ConfigDomainId } from "@iso-engineconfig/pipeline.ts";
 import { configStore } from "./index.ts";
 import { ConfigError, type WriteResult } from "./store.ts";
 
 /** The web client that sent the request (X-Config-Client), copied into the change as `by`. */
-export const writerOf = (ctx: Context): string | undefined => ctx.request.headers.get(CONFIG_CLIENT_HEADER) ?? undefined;
+export const writerOf = (ctx: Context): string | undefined =>
+  ctx.request.headers.get(CONFIG_CLIENT_HEADER) ?? undefined;
 
 /** Answers a ConfigError with its status and message; rethrows anything else. */
 export function answerStoreError(ctx: Context, error: unknown): void {
-  if (error instanceof ConfigError) return fail(ctx, error.status, error.message);
+  if (error instanceof ConfigError) {
+    return fail(ctx, error.status, error.message);
+  }
   throw error;
 }
 
 /** The `:name` param when it is a safe config name, else null after answering 400. */
 export function nameParam(ctx: Context, key = "name"): string | null {
-  const name = (ctx as Context & { params: Record<string, string | undefined> }).params[key] ?? "";
+  const name =
+    (ctx as Context & { params: Record<string, string | undefined> })
+      .params[key] ?? "";
   if (ASSET_CONF_NAME.test(name)) return name;
   fail(ctx, 400, `${key}: letters, digits, _ and - only (64 at most)`);
   return null;
@@ -61,10 +66,15 @@ export function addStoreRoutes(router: Router, o: StoreRoutes): void {
       } catch (e) {
         throw new ConfigError(400, `invalid JSON: ${(e as Error).message}`);
       }
-      const result = await configStore.write(o.domain, name, o.value ? o.value(body) : body, {
-        create: ctx.request.url.searchParams.has("new"),
-        by: writerOf(ctx),
-      });
+      const result = await configStore.write(
+        o.domain,
+        name,
+        o.value ? o.value(body) : body,
+        {
+          create: ctx.request.url.searchParams.has("new"),
+          by: writerOf(ctx),
+        },
+      );
       ctx.response.body = o.saved ? o.saved(name, result) : { saved: name };
     } catch (error) {
       answerStoreError(ctx, error);

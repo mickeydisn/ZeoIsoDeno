@@ -8,7 +8,7 @@ import {
   getBuildingConfig,
   getBuildingConfigList,
 } from "@iso-game/generators/building/buildingConfs.ts";
-import { log } from "@engine/core/log.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 // -------------------------------------
 

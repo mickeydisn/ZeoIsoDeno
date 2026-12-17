@@ -1,6 +1,6 @@
-import { Isomer } from "@engine/iso/isomer.ts";
+import { Isomer } from "@iso-engine/iso/isomer.ts";
 import { AssetLoaderOpti } from "@iso-game/render/asset/assetLoaderOpti.ts";
-import { IsometricProjector } from "@engine/iso/projector.ts";
+import { IsometricProjector } from "@iso-engine/iso/projector.ts";
 import { TilesMatrixAvg } from "@iso-game/render/tilesMatrix.ts";
 import { MessageHandler } from "@iso-game/core/bus/messageHandler.ts";
 import type { GameState } from "@iso-game/runtime/state/gameState.ts";

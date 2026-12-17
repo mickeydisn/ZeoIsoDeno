@@ -1,7 +1,7 @@
 /**
  * One simulation: map config + preview square + city config + start ->
  * every step of the city and its stats. The city runs on the shared map
- * (`libs/engine/map`, sync off) made from the Map Generator's engine, like
+ * (`@iso-engine/map`, sync off) made from the Map Generator's engine, like
  * the game's tiles. Coordinates in the result are local to the preview square.
  * Pure (no DOM): runs in the web worker and in the tests.
  */
@@ -56,7 +56,11 @@ export interface SimResult {
 }
 
 /** The free (not blocked) tile nearest to (x, y), by growing squares. */
-export function nearestFree(t: Terrain, x: number, y: number): { x: number; y: number } {
+export function nearestFree(
+  t: Terrain,
+  x: number,
+  y: number,
+): { x: number; y: number } {
   for (let r = 0; r < t.size; r++) {
     for (let dy = -r; dy <= r; dy++) {
       for (let dx = -r; dx <= r; dx++) {
@@ -71,7 +75,13 @@ export function nearestFree(t: Terrain, x: number, y: number): { x: number; y: n
 }
 
 /** The plain arrays of a square of the map (what the UI reads). `waterLvl`: tiles with `fLvl` under it are water. */
-export function regionArrays(store: MapStore, x: number, y: number, size: number, waterLvl: number): Terrain {
+export function regionArrays(
+  store: MapStore,
+  x: number,
+  y: number,
+  size: number,
+  waterLvl: number,
+): Terrain {
   const n = size * size;
   const out: Terrain = {
     size,
@@ -99,17 +109,33 @@ export function runSimulation(input: SimInput): SimResult {
   const { x, y, size } = input.terrain;
   const source = new GeneratorSource();
   source.setConf(input.map);
-  const store = new MapStore(new BoundedSource(source, x, y, size), { sync: noSync });
-  return runOnStore(input, store, input.map.world.waterLvl, terrainSeed(input.terrain));
+  const store = new MapStore(new BoundedSource(source, x, y, size), {
+    sync: noSync,
+  });
+  return runOnStore(
+    input,
+    store,
+    input.map.world.waterLvl,
+    terrainSeed(input.terrain),
+  );
 }
 
-const shift = (p: [number, number], dx: number, dy: number): [number, number] => [p[0] - dx, p[1] - dy];
+const shift = (
+  p: [number, number],
+  dx: number,
+  dy: number,
+): [number, number] => [p[0] - dx, p[1] - dy];
 
 /**
  * The city on a given map: the square `input.terrain` (x, y, size, buildSize) of `store`
  * (the tests use a `TestSource` at 0, 0). `seed` shapes the preview buildings.
  */
-export function runOnStore(input: SimInput, store: MapStore, waterLvl: number, seed: number): SimResult {
+export function runOnStore(
+  input: SimInput,
+  store: MapStore,
+  waterLvl: number,
+  seed: number,
+): SimResult {
   const t0 = performance.now();
   const { x: x0, y: y0, size } = input.terrain;
   const terrain = regionArrays(store, x0, y0, size, waterLvl);
@@ -120,8 +146,18 @@ export function runOnStore(input: SimInput, store: MapStore, waterLvl: number, s
     Math.max(0, Math.min(size - 1, want.x)),
     Math.max(0, Math.min(size - 1, want.y)),
   );
-  const world = new MapCityWorld(store, new MapActions(store), previewBuildings(input.terrain.buildSize, seed), { x: x0, y: y0, size });
-  const city = new SimCity(world, x0 + start.x, y0 + start.y, cityParamOf(input.conf));
+  const world = new MapCityWorld(
+    store,
+    new MapActions(store),
+    previewBuildings(input.terrain.buildSize, seed),
+    { x: x0, y: y0, size },
+  );
+  const city = new SimCity(
+    world,
+    x0 + start.x,
+    y0 + start.y,
+    cityParamOf(input.conf),
+  );
   const run = city.run();
   const ms = performance.now() - t0;
   // Back to local coordinates.
@@ -129,7 +165,11 @@ export function runOnStore(input: SimInput, store: MapStore, waterLvl: number, s
   for (const s of run.steps) {
     s.from = s.from[0] < 0 ? s.from : shift(s.from, x0, y0);
     s.to = s.to[0] < 0 ? s.to : shift(s.to, x0, y0);
-    if (s.path) for (let i = 0; i < s.path.length; i += 2) (s.path[i] -= x0), (s.path[i + 1] -= y0);
+    if (s.path) {
+      for (let i = 0; i < s.path.length; i += 2) {
+        (s.path[i] -= x0), (s.path[i + 1] -= y0);
+      }
+    }
   }
   run.center = shift(run.center, x0, y0);
 
@@ -141,8 +181,12 @@ export function runOnStore(input: SimInput, store: MapStore, waterLvl: number, s
   // The last frame of the replay: tiles a step painted, tiles a building covers.
   const color = new Map<number, number>(), build = new Set<number>();
   for (const s of run.steps) {
-    for (let i = 0; i < s.journal.color.length; i += 2) color.set(s.journal.color[i], s.journal.color[i + 1]);
-    for (let i = 0; i < s.journal.build.length; i += 2) build.add(s.journal.build[i]);
+    for (let i = 0; i < s.journal.color.length; i += 2) {
+      color.set(s.journal.color[i], s.journal.color[i + 1]);
+    }
+    for (let i = 0; i < s.journal.build.length; i += 2) {
+      build.add(s.journal.build[i]);
+    }
   }
   const roadTiles = color.size, buildTiles = build.size;
   const count = (fn: (s: CityStep) => boolean) => run.steps.filter(fn).length;
@@ -152,13 +196,25 @@ export function runOnStore(input: SimInput, store: MapStore, waterLvl: number, s
     crossings: count((s) => s.kind === "road" && s.section === "crossingRoad"),
     connects: count((s) => s.kind === "connect"),
     buildings: count((s) => s.kind === "building"),
-    idleRoadSteps: count((s) => s.kind === "none" && s.section !== "mainBuilding"),
-    idleBuildSteps: count((s) => s.kind === "none" && s.section === "mainBuilding"),
+    idleRoadSteps: count((s) =>
+      s.kind === "none" && s.section !== "mainBuilding"
+    ),
+    idleBuildSteps: count((s) =>
+      s.kind === "none" && s.section === "mainBuilding"
+    ),
     buildingsWithoutPath: count((s) => s.kind === "building" && !s.path),
     nodes: run.nodes.length,
     roadTiles,
     buildTiles,
     extent: run.nodes.length ? [maxX - minX + 1, maxY - minY + 1] : [0, 0],
   };
-  return { input, start, terrain, steps: run.steps, nodes: run.nodes, center: run.center, stats };
+  return {
+    input,
+    start,
+    terrain,
+    steps: run.steps,
+    nodes: run.nodes,
+    center: run.center,
+    stats,
+  };
 }

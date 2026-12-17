@@ -6,11 +6,20 @@
  * sheets (Sheet Editor). Guides (cell frames, directions, the game's tile and
  * the row's form, selection) are for the stage only.
  */
-import { CELL_H, CELL_W, GUIDE, ROW_H } from "../../../../libs/engine/asset/composer/constants.ts";
+import {
+  CELL_H,
+  CELL_W,
+  GUIDE,
+  ROW_H,
+} from "@iso-engine/asset/composer/constants.ts";
 import type { CellParams, LoadedSheet, SheetParams } from "../types.ts";
-import { normalizeCell } from "../../../../libs/engine/asset/composer/config.ts";
-import { cellLabel, type Layout, layoutGeometry } from "../../../../libs/engine/asset/composer/layout.ts";
-import type { TileIsoConf } from "../../../../libs/engine/asset/tileIso/model.ts";
+import { normalizeCell } from "@iso-engine/asset/composer/config.ts";
+import {
+  cellLabel,
+  type Layout,
+  layoutGeometry,
+} from "@iso-engine/asset/composer/layout.ts";
+import type { TileIsoConf } from "@iso-engine/asset/tileIso/model.ts";
 import { drawTileIsoGuide } from "../../../../libs/web/tileIso/tileIsoDraw.ts";
 
 export interface Guides {
@@ -34,7 +43,10 @@ export interface RowInput {
 
 /** Source x range of column `col` of `cols` in a sheet `srcW` wide. */
 function colSpan(srcW: number, col: number, cols: number): [number, number] {
-  return [Math.round((col * srcW) / cols), Math.round(((col + 1) * srcW) / cols)];
+  return [
+    Math.round((col * srcW) / cols),
+    Math.round(((col + 1) * srcW) / cols),
+  ];
 }
 
 export class RowPainter {
@@ -47,7 +59,11 @@ export class RowPainter {
     this.scratch.height = CELL_H;
   }
 
-  private paintCellSource(input: RowInput, col: number, band: number): HTMLCanvasElement {
+  private paintCellSource(
+    input: RowInput,
+    col: number,
+    band: number,
+  ): HTMLCanvasElement {
     const ctx = this.scratch.getContext("2d")!;
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, CELL_W, CELL_H);
@@ -67,7 +83,13 @@ export class RowPainter {
   }
 
   /** Draws the row at (dx, dy) of `ctx`; with `guides`, adds the stage overlays. */
-  draw(ctx: CanvasRenderingContext2D, input: RowInput, dx: number, dy: number, guides?: Guides): void {
+  draw(
+    ctx: CanvasRenderingContext2D,
+    input: RowInput,
+    dx: number,
+    dy: number,
+    guides?: Guides,
+  ): void {
     ctx.save();
     ctx.translate(dx, dy);
     ctx.imageSmoothingEnabled = false;
@@ -79,7 +101,10 @@ export class RowPainter {
       ctx.beginPath();
       ctx.rect(x, y, CELL_W, CELL_H);
       ctx.clip();
-      ctx.translate(x + CELL_W / 2 + cell.offsetX, y + CELL_H / 2 + cell.offsetY);
+      ctx.translate(
+        x + CELL_W / 2 + cell.offsetX,
+        y + CELL_H / 2 + cell.offsetY,
+      );
       ctx.scale(cell.scale, cell.scale);
       ctx.drawImage(source, -CELL_W / 2, -CELL_H / 2);
       ctx.restore();
@@ -88,7 +113,11 @@ export class RowPainter {
     ctx.restore();
   }
 
-  private drawGuides(ctx: CanvasRenderingContext2D, input: RowInput, g: Guides): void {
+  private drawGuides(
+    ctx: CanvasRenderingContext2D,
+    input: RowInput,
+    g: Guides,
+  ): void {
     const view = { tile: g.showTiles, form: g.showForm };
     layoutGeometry(input.layout).cells.forEach((c, k) => {
       const { col, band } = c;
@@ -96,7 +125,9 @@ export class RowPainter {
       ctx.strokeStyle = GUIDE.cellLine;
       ctx.lineWidth = 1;
       ctx.strokeRect(x + 0.5, y + 0.5, CELL_W - 1, CELL_H - 1);
-      if (input.tile && (view.tile || view.form)) drawTileIsoGuide(ctx, x, y, input.tile, c.dir, view);
+      if (input.tile && (view.tile || view.form)) {
+        drawTileIsoGuide(ctx, x, y, input.tile, c.dir, view);
+      }
       ctx.font = "600 20px system-ui, sans-serif";
       ctx.fillStyle = GUIDE.dirText;
       ctx.fillText(cellLabel(c), x + 8, y + 24);

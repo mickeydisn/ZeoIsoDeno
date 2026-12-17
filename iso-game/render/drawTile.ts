@@ -1,9 +1,6 @@
-import { Point } from "@engine/iso/point.ts";
-import {
-  DrawContext,
-  LVL_Z_SCALE_FACTOR,
-} from "@iso-game/render/type.ts";
-import { Color } from "@engine/iso/color.ts";
+import { Point } from "@iso-engine/iso/point.ts";
+import { DrawContext, LVL_Z_SCALE_FACTOR } from "@iso-game/render/type.ts";
+import { Color } from "@iso-engine/iso/color.ts";
 import {
   _drawTileBack,
   _drawTileFloor,

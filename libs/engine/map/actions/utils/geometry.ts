@@ -27,10 +27,12 @@ export function* iterShape(
 
   switch (shape) {
     case "square": {
-
       for (let dy = 0; dy < r; dy++) {
         for (let dx = 0; dx < r; dx++) {
-          yield { x: cx + dx -  Math.floor(r / 2) , y: cy + dy -  Math.floor(r / 2)};
+          yield {
+            x: cx + dx - Math.floor(r / 2),
+            y: cy + dy - Math.floor(r / 2),
+          };
         }
       }
       break;
@@ -94,14 +96,19 @@ export function* bresenham(
     yield { x, y };
     if (x === x1 && y === y1) break;
     const e2 = 2 * err;
-    if (e2 >= dy) { err += dy; x += sx; }
-    if (e2 <= dx) { err += dx; y += sy; }
+    if (e2 >= dy) {
+      err += dy;
+      x += sx;
+    }
+    if (e2 <= dx) {
+      err += dx;
+      y += sy;
+    }
   }
 }
 
 // ─── Interpolation helpers ────────────────────────────────────────────────────
-// (lerp: @engine/core/num.ts)
-
+// (lerp: @iso-engine/core/num.ts)
 
 /**
  * Projects point (px, py) onto the axis defined by the vector from
@@ -109,9 +116,12 @@ export function* bresenham(
  * Used by lvlRamp to assign a gradient value to each tile.
  */
 export function projectOntoAxis(
-  px: number, py: number,
-  ax: number, ay: number,
-  bx: number, by: number,
+  px: number,
+  py: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
 ): number {
   const vx = bx - ax;
   const vy = by - ay;

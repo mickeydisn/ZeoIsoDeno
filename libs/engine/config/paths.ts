@@ -25,7 +25,7 @@ export const SHEET_EDITOR_CONF_DIR = `${CONF_DIR}/asset-sheet-editor`;
 export const SHEET_EDITOR_CONF_VERSION = 1;
 /**
  * City generator configs (City Config Editor): one JSON per city style, the
- * CityPathParam of libs/engine/generator/city/conf.ts plus a version.
+ * CityPathParam of @iso-engine/generator/city/conf.ts plus a version.
  */
 export const CITY_CONF_DIR = `${CONF_DIR}/generator-city`;
 /** Version written in every iso-config/generator-city/*.json file. */

@@ -1,6 +1,6 @@
-import type { MapStore } from "@engine/map/store.ts";
+import type { MapStore } from "@iso-engine/map/store.ts";
 import type { GameTile } from "../map/gameTile.ts";
-import { log } from "@engine/core/log.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 export class TilesMatrix {
   fm: MapStore;
@@ -90,12 +90,9 @@ export class TilesMatrix {
   }
 }
 
-
-
-export class TilesMatrixAvg extends TilesMatrix{
+export class TilesMatrixAvg extends TilesMatrix {
   xoff: number = 0;
   yoff: number = 0;
-  
 
   setOff(offx: number, offy: number): void {
     this.xoff = offx / this.tileScaleMod;

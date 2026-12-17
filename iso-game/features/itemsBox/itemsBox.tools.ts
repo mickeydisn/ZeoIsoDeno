@@ -1,6 +1,6 @@
-import { defineTool, type AnyTool } from "@iso-game/tools/type.ts";
+import { type AnyTool, defineTool } from "@iso-game/tools/type.ts";
 import { setItemsBoxAt } from "@iso-game/features/itemsBox/itemsBox.tiles.ts";
-import { log } from "@engine/core/log.ts";
+import { log } from "@iso-engine/core/log.ts";
 
 export const placeItemsBoxTool = defineTool({
   key: "place_itemsbox",

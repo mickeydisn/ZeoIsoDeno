@@ -1,6 +1,6 @@
 import { DB } from "https://deno.land/x/sqlite/mod.ts";
-import { SERVER_DB_PATH, WORLD_DB_DIR } from "../../engine/world/const.ts";
-import { isValidWorldName, WORLD_DEFAULT } from "../../engine/world/model.ts";
+import { SERVER_DB_PATH, WORLD_DB_DIR } from "@iso-engineworld/const.ts";
+import { isValidWorldName, WORLD_DEFAULT } from "@iso-engineworld/model.ts";
 import { pathFrom } from "../webApp.ts";
 import { exists } from "../files.ts";
 
@@ -197,7 +197,9 @@ export class mapServerDatabase {
 
   public getMeta(): Record<string, string> {
     const out: Record<string, string> = {};
-    for (const [key, value] of this.db.query(`SELECT key, value FROM world_meta`)) {
+    for (
+      const [key, value] of this.db.query(`SELECT key, value FROM world_meta`)
+    ) {
       out[key as string] = value as string;
     }
     return out;
