@@ -616,8 +616,9 @@ starts at row `k × span`, so the slot views work as for a sheet.
   `formatCityConf`; the app's inspector, its server and the tests all use
   them. `default.json` (the game's defaults) cannot be deleted.
 - **Simulator** (`lib/engine/generator/city/sim/`): a port of `City`, `GraphTileNode`, `NodeMap`
-  and `PathFactory` on a seeded preview terrain (`SimWorld` stands in for
-  FactoryMap, Tile, TilesActions and WcBuildActions). Same logic and sort
+  and `PathFactory` on the shared map (`libs/engine/map`, sync off: `MapCityWorld` in
+  `city/mapWorld.ts` gives the algorithm tiles and `MapActions`; the editor's buildings are
+  `previewBuildings`, the game's come from its building generator). Same logic and sort
   order as the game; `tests/city_test.ts` checks the pathfinder against the
   game's version. When the game's city code changes, port the change here.
 - Each road or building is a recorded step with the tiles it changed
@@ -631,11 +632,11 @@ starts at row `k × span`, so the slot views work as for a sheet.
   (`ui/stage.ts`, the map's `draw` hook).
 - **City area**: the square of the world the city grows in, centred on its
   start; a click on the map moves it there. Its terrain is made by the Map
-  Generator's engine (`mapTerrain` in `sim/terrain.ts`): the game's levels,
-  water and colours.
+  Generator's engine through the shared map (`BoundedSource` over `GeneratorSource`;
+  `regionArrays` in `sim/run.ts` reads it as arrays): the game's levels, water and colours.
   `GET /api/state` also returns the map configs (`readMapConfigs` of
-  `generator-map/configFiles.ts`). `makeTestTerrain` (lakes and rocks) is
-  for the pathfinder tests only.
+  `generator-map/configFiles.ts`). `TestSource` (lakes and rocks, in
+  `libs/engine/map/source.ts`) is for the pathfinder tests only.
 - The map config, city area, view, filters, layers and replay speed are browser preferences
   (`localStorage` "tools-city"), not part of the config.
 

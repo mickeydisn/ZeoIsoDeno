@@ -213,23 +213,25 @@ What blocks the move today: the map files import types from `iso-engine/core/typ
 
 ## Phase 6: The city runs on the shared map
 
-- [ ] **6.0 (added, since Phase 1 is dropped)** `CityWorld.createBuilding` must be implemented by `MapCityWorld` too (today `SimWorld.createBuilding/coverTiles` and `GameCityWorld.createBuilding`); decide there how the editor's building layer is kept.
-- [ ] **6.1** `libs/engine/generator/city/mapWorld.ts`: `class MapCityWorld implements CityWorld` over a `MapStore` +
-  `MapActions`. `getTile` → `map.getTile`, and `doActions` → `actions.doActions`. The journal comes from `map.onChange`:
-  record `(x, y, field, value)` for lvl, colour and frise while a step is open.
-- [ ] **6.2 The game.** `iso-engine/generators/city/cityAdapter.ts` becomes `new SimCity(new MapCityWorld(map, actions), x, y, param).run()`.
-  Delete `GameCityWorld`.
-- [ ] **6.3 The editor.** `libs/engine/generator/city/sim/run.ts`: build
-  `new MapStore(new GeneratorSource(mapConf), { sync: noSync })` (or `testSource` for tests) instead of `mapTerrain` + `SimWorld`.
-  The result the UI needs (`terrain.size`, `water`, `rgb`, `lvl`) is read from the store for the region.
-  Add one helper `regionArrays(store, x, y, size)` in `run.ts` so the UI files keep reading arrays: `ui/render.ts`
-  (`Frame`, `FrameCache.at`, `paintFrame`), `ui/stage.ts` (`describe`) and `ui/variations.ts` change only where they get the arrays.
-  The worker (`simWorker.ts`) still posts plain arrays.
-- [ ] **6.4 Delete the second map:** `SimWorld`, `SimTile` and the copied `doActions` in `sim/world.ts`; `mapTerrain` in `terrain.ts`
-  (`makeTestTerrain` becomes a `TestSource` in `libs/engine/map/source.ts`). Keep `CityWorld` / `PathWorld` as
-  the small interfaces the algorithm needs, but **typed from `Tile`** (`Pick<Tile, …>`), not written by hand.
-- [ ] **6.5** The "city parity" test in `generators_test.ts` is deleted (there is only one map now). The city fixture (2.2) stays green.
-  Test the editor by hand (preview, replay forward/back, variations). Then try sync on with `serverSync(world)` and open that world in the World app.
+- [x] **6.0 (added, since Phase 1 is dropped)** `createBuilding` is a function given to `MapCityWorld` (`BuildingMaker`):
+  the game passes one that calls its building generator; the editor passes `previewBuildings(size, seed)`
+  (grows `size` free tiles from (x, y), sets a `tile.building` mark and writes the building layer to the journal).
+- [x] **6.1** `libs/engine/generator/city/mapWorld.ts`: `MapCityWorld implements CityWorld` over a `MapStore` + `MapActions`.
+  With a `region` it listens to `map.onChange` and journals lvl, colour and frise changes (as region index + value,
+  the format the replay already reads). Without one (the game) it adds no listener.
+- [x] **6.2 The game.** `cityAdapter.ts` is `new SimCity(new MapCityWorld(map, actions, gameBuildings(model)), x, y, param).run()`. `GameCityWorld` is deleted.
+- [x] **6.3 The editor.** `sim/run.ts`: `runSimulation` builds `MapStore(BoundedSource(GeneratorSource, x, y, size), { sync: noSync })`
+  and calls `runOnStore` (the tests pass a `TestSource` store). `regionArrays(store, x, y, size, waterLvl)` reads the arrays.
+  The city runs in world coordinates; `runOnStore` shifts the result back to the square's local coordinates, so the UI files did not change.
+- [x] **6.4 Second map deleted:** `SimWorld`, `SimTile`, the copied `doActions` and `mapTerrain`. `makeTestTerrain` is now `TestSource`
+  in `libs/engine/map/source.ts`. `CityTile` is `Pick<Tile, …>` + neighbours. Small map changes this needed:
+  `ChunkSource.contains?` (a map with edges: `Tile.isLoaded` is false outside; `BoundedSource`, `TestSource`) and
+  `MapStore.getChunk` marks a chunk loaded at once when sync is `noSync` (nothing to wait for).
+- [x] **6.5** The "city parity" test is deleted. The city fixture (2.2) is green on the shared map: steps, nodes, colours and frise
+  are identical, levels within 1e-4 (the old map rounded levels to float32, the shared `Tile` keeps float64).
+  The editor's source test now checks the preview against the game's chunk cells.
+- [ ] **6.6 Check by hand (needs the browser):** City editor preview, replay forward/back, variations. Then sync on with
+  `serverSync(world)` and open that world in the World app (not wired yet: the editor uses `noSync`).
 
 ---
 

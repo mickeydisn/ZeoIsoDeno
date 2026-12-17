@@ -27,12 +27,13 @@ import {
   unknownBuildTypes,
 } from "../../../libs/engine/generator/city/model.ts";
 import { PathFactory } from "../../../libs/engine/generator/city/sim/path.ts";
-import { runOnTerrain, runSimulation, type SimInput } from "../../../libs/engine/generator/city/sim/run.ts";
-import { DEFAULT_TERRAIN, makeTestTerrain, mapTerrain, TEST_TERRAIN } from "../../../libs/engine/generator/city/sim/terrain.ts";
+import { regionArrays, runOnStore, runSimulation, type SimInput } from "../../../libs/engine/generator/city/sim/run.ts";
+import { DEFAULT_TERRAIN } from "../../../libs/engine/generator/city/sim/terrain.ts";
+import { MapStore } from "../../../libs/engine/map/store.ts";
+import { BoundedSource, GeneratorSource, TEST_TERRAIN, TEST_WATER_LVL, TestSource } from "../../../libs/engine/map/source.ts";
+import type { Tile } from "../../../libs/engine/map/tile.ts";
 import { createRng as rng } from "../../../libs/engine/core/rng.ts";
 import { defaultMapConf } from "../../../libs/engine/generator/map/conf.ts";
-import { generateRegion } from "../../../libs/engine/generator/map/generate.ts";
-import { type SimTile, SimWorld } from "../../../libs/engine/generator/city/sim/world.ts";
 import { FrameCache } from "../web/ui/render.ts";
 
 // ---------- config format ----------
@@ -145,12 +146,12 @@ Deno.test("model: names, colours, building types, terrain clamp", () => {
 // ---------- simulator ----------
 
 /** The game's PathFactory.createPath as written (sorted array, includes). */
-function originalPath(world: SimWorld, a: SimTile, b: SimTile, axeCount: number): SimTile[] | null {
-  const valid = (t: SimTile) => !t.building && !t.isBlock && t.isLoaded;
-  const score = (t1: SimTile, t2: SimTile) => PathFactory.tilesMoveCount(t1, t2) - (t1.building ? 100 : 0);
-  const all: SimTile[] = [a];
+function originalPath(world: MapStore, a: Tile, b: Tile, axeCount: number): Tile[] | null {
+  const valid = (t: Tile) => !t.building && !t.isBlock && t.isLoaded;
+  const score = (t1: Tile, t2: Tile) => PathFactory.tilesMoveCount(t1, t2) - (t1.building ? 100 : 0);
+  const all: Tile[] = [a];
   let open = [{ score: score(a, b), tile: a }];
-  const parent: Record<string, SimTile> = {};
+  const parent: Record<string, Tile> = {};
   let i = 0;
   while (open.length && i++ < 2000 && !all.includes(b)) {
     open.sort((x, y) => x.score - y.score);
@@ -164,8 +165,8 @@ function originalPath(world: SimWorld, a: SimTile, b: SimTile, axeCount: number)
     open = [...open];
   }
   if (!all.includes(b)) return null;
-  const list: SimTile[] = [];
-  let cur: SimTile | undefined = b;
+  const list: Tile[] = [];
+  let cur: Tile | undefined = b;
   i = 0;
   while (cur && i++ < 500) {
     list.push(cur);
@@ -176,7 +177,9 @@ function originalPath(world: SimWorld, a: SimTile, b: SimTile, axeCount: number)
 }
 
 Deno.test("sim: the heap pathfinder finds the game's exact paths", () => {
-  const world = new SimWorld(makeTestTerrain({ ...TEST_TERRAIN, size: 80, seed: 7, rocks: 0.08, relief: 30 }));
+  const source = new TestSource({ ...TEST_TERRAIN, size: 80, seed: 7, rocks: 0.08, relief: 30 });
+  const world = new MapStore(source);
+  source.blockTiles(world);
   const random = rng(11);
   let found = 0;
   for (let k = 0; k < 60; k++) {
@@ -202,13 +205,23 @@ const input = (dx = 0): SimInput => ({
   start: null,
 });
 
-Deno.test("sim: the preview map is the map generator's terrain (the game's tiles)", () => {
+Deno.test("sim: the preview map is the shared map's terrain (the game's tiles)", () => {
   const p = { ...DEFAULT_TERRAIN, size: 64 };
-  const t = mapTerrain(MAP, p);
-  const r = generateRegion(MAP, { x: p.x, y: p.y, size: 64, step: 1 });
-  assertEquals(t.lvl, r.fields.lvl);
-  assertEquals(t.rgb, r.rgb);
-  for (let i = 0; i < t.water.length; i++) assertEquals(t.water[i], r.fields.fLvl[i] < MAP.world.waterLvl ? 1 : 0);
+  const gen = new GeneratorSource();
+  gen.setConf(MAP);
+  const store = new MapStore(new BoundedSource(gen, p.x, p.y, p.size));
+  const t = regionArrays(store, p.x, p.y, p.size, MAP.world.waterLvl);
+  // The same cells the game's chunks are made of.
+  const CH = 32;
+  for (const [i, j] of [[0, 0], [17, 5], [63, 63], [40, 9]]) {
+    const x = p.x + i, y = p.y + j;
+    const cx = Math.floor(x / CH), cy = Math.floor(y / CH);
+    const cell = gen.chunk(cx, cy)[(x - cx * CH) * CH + (y - cy * CH)];
+    const k = j * p.size + i;
+    assertEquals(t.lvl[k], Math.fround(cell.lvl));
+    assertEquals([...t.rgb.slice(k * 3, k * 3 + 3)], [...cell.genColor.slice(0, 3)]);
+    assertEquals(t.water[k], cell.fLvl < MAP.world.waterLvl ? 1 : 0);
+  }
   assertEquals(t.block.filter((b) => b).length, 0);
 });
 
@@ -230,11 +243,13 @@ Deno.test("sim: no road step -> only the start node; a blocked start moves to a 
   const conf = defaultCityConf();
   conf.count = 0;
   conf.mainBuilding.count = 0;
-  const terrain = makeTestTerrain({ ...TEST_TERRAIN, size: 60, water: 0.3 });
-  const blocked = terrain.block.indexOf(1);
+  const source = new TestSource({ ...TEST_TERRAIN, size: 60, water: 0.3 });
+  const store = new MapStore(source);
+  source.blockTiles(store);
+  const blocked = source.block.indexOf(1);
   assert(blocked >= 0, "test map has no blocked tile");
   const want = { x: blocked % 60, y: Math.floor(blocked / 60) };
-  const r = runOnTerrain({ ...input(), conf, start: want }, terrain, 1);
+  const r = runOnStore({ ...input(), conf, start: want, terrain: { ...DEFAULT_TERRAIN, x: 0, y: 0, size: 60 } }, store, TEST_WATER_LVL, 1);
   assertEquals(r.steps.length, 0);
   assertEquals(r.nodes.length, 1);
   assertEquals(r.terrain.block[r.start.y * r.terrain.size + r.start.x], 0);

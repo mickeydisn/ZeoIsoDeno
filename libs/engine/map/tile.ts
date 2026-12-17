@@ -215,6 +215,6 @@ export class Tile {
     return this.map.getChunk(this.cx, this.cy);
   }
   get isLoaded() {
-    return this.getChunk?.isLoaded ?? false;
+    return (this.getChunk?.isLoaded ?? false) && (this.map.source.contains?.(this.x, this.y) ?? true);
   }
 }

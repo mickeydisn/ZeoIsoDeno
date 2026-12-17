@@ -8,8 +8,6 @@ import { createMapModel } from "../../runtime/mapModel.ts";
 import { generateCity } from "../../generators/city/cityAdapter.ts";
 import { PathFactory } from "@engine/generator/city/sim/path.ts";
 import { actionDrawPathAndPlatform, SimCity } from "@engine/generator/city/sim/city.ts";
-import { SimWorld } from "@engine/generator/city/sim/world.ts";
-import type { Terrain } from "@engine/generator/city/sim/terrain.ts";
 import { DEFAULT_CITY_PARAM } from "@engine/generator/city/conf.ts";
 import { ACTION_REGISTRY } from "@engine/map/actions/actions/registry.ts";
 import { getBuildingConfigList, setBuildingConfs } from "../../generators/building/buildingConfs.ts";
@@ -134,56 +132,4 @@ Deno.test("a city grows roads and buildings", async () => {
   assert(run.nodes.length > 1, "no road");
   assert(saved.size > 0, "no chunk marked for saving");
   assert(edited() > 50, `only ${edited()} tiles edited`);
-});
-
-/**
- * Parity: the game applies the city algorithm (libs/engine/generator/city/sim)
- * to its map; the City editor runs the same code on a SimWorld. On the same
- * terrain the two maps must end the same (levels, colours, frise), so the
- * editor shows what the game builds. Buildings are left out: the game grows
- * them with its own building generator.
- */
-Deno.test("city parity: the game map and the simulator end the same on one terrain", async () => {
-  const N = 520, C = 260;
-  await warm(C, C, C);
-  const fm = model.map;
-  // A flat patch: the path finder does not climb steep terrain.
-  quiet(() => model.actions.doAction({ func: "lvlFlatSquare", x: C, y: C, size: 301 }));
-  const lvl = new Float32Array(N * N), rFlore = new Float32Array(N * N);
-  for (let y = 0; y < N; y++) {
-    for (let x = 0; x < N; x++) {
-      const t = fm.getTile(x, y);
-      lvl[y * N + x] = t.lvl;
-      rFlore[y * N + x] = t.rFlore;
-    }
-  }
-  const terrain: Terrain = {
-    size: N, lvl, rFlore, block: new Uint8Array(N * N), water: new Uint8Array(N * N), rgb: new Uint8Array(N * N * 3),
-  };
-  const param = structuredClone(DEFAULT_CITY_PARAM);
-  param.count = 14;
-  param.mainBuilding.count = 0;
-
-  const sim = new SimWorld(terrain);
-  // Tiles an earlier test made frise (the buildings above) are frise for both.
-  for (let i = 0; i < N * N; i++) sim.frise[i] = fm.getTile(i % N, (i / N) | 0).isFrise ? 1 : 0;
-  const simRun = new SimCity(sim, C, C, param).run();
-  quiet(() => generateCity(model, C, C, param));
-  assert(simRun.nodes.length > 5, "the simulated city has no road");
-
-  let diff = 0, colored = 0;
-  for (let y = 0; y < N; y++) {
-    for (let x = 0; x < N; x++) {
-      const i = y * N + x, t = fm.getTile(x, y);
-      const c = sim.color[i];
-      if (c !== -1) {
-        colored++;
-        if (t.color[0] !== (c >> 16 & 255) || t.color[1] !== (c >> 8 & 255) || t.color[2] !== (c & 255)) diff++;
-      }
-      if (Math.abs(t.lvl - sim.lvl[i]) > 1e-3) diff++;
-      if (t.isFrise !== (sim.frise[i] === 1)) diff++;
-    }
-  }
-  assert(colored > 100, `only ${colored} road tiles`);
-  assert(diff === 0, `${diff} tiles differ between the game map and the simulator`);
 });

@@ -1,21 +1,26 @@
 /**
  * One simulation: map config + preview square + city config + start ->
- * every step of the city and its stats. The terrain comes from the Map
- * Generator's engine, like the game's tiles. Pure (no DOM): runs in the web
- * worker and in the tests.
+ * every step of the city and its stats. The city runs on the shared map
+ * (`libs/engine/map`, sync off) made from the Map Generator's engine, like
+ * the game's tiles. Coordinates in the result are local to the preview square.
+ * Pure (no DOM): runs in the web worker and in the tests.
  */
 import { type CityConf, cityParamOf } from "../conf.ts";
 import { type CityNodeInfo, type CityStep, SimCity } from "./city.ts";
 import type { MapConf } from "../../map/types.ts";
-import { mapTerrain, type Terrain, type TerrainParams, terrainSeed } from "./terrain.ts";
-import { SimWorld } from "./world.ts";
+import { type Terrain, type TerrainParams, terrainSeed } from "./terrain.ts";
+import { MapCityWorld, previewBuildings } from "../mapWorld.ts";
+import { MapStore } from "../../../map/store.ts";
+import { MapActions } from "../../../map/actions/mapActions.ts";
+import { BoundedSource, GeneratorSource } from "../../../map/source.ts";
+import { noSync } from "../../../map/sync.ts";
 
 export interface SimInput {
   conf: CityConf;
   /** The map config named by terrain.map (iso-config/generator-map/). */
   map: MapConf;
   terrain: TerrainParams;
-  /** Start tile; null = the free tile nearest the map centre. */
+  /** Start tile, local to the preview square; null = the free tile nearest its centre. */
   start: { x: number; y: number } | null;
 }
 
@@ -65,35 +70,81 @@ export function nearestFree(t: Terrain, x: number, y: number): { x: number; y: n
   return { x, y };
 }
 
-export function runSimulation(input: SimInput): SimResult {
-  return runOnTerrain(input, mapTerrain(input.map, input.terrain), terrainSeed(input.terrain));
+/** The plain arrays of a square of the map (what the UI reads). `waterLvl`: tiles with `fLvl` under it are water. */
+export function regionArrays(store: MapStore, x: number, y: number, size: number, waterLvl: number): Terrain {
+  const n = size * size;
+  const out: Terrain = {
+    size,
+    lvl: new Float32Array(n),
+    block: new Uint8Array(n),
+    water: new Uint8Array(n),
+    rFlore: new Float32Array(n),
+    rgb: new Uint8Array(n * 3),
+  };
+  for (let j = 0; j < size; j++) {
+    for (let i = 0; i < size; i++) {
+      const k = j * size + i, t = store.getTile(x + i, y + j);
+      out.lvl[k] = t.lvl;
+      out.block[k] = t.isBlock ? 1 : 0;
+      out.water[k] = t.fLvl < waterLvl ? 1 : 0;
+      out.rFlore[k] = t.rFlore;
+      const c = t.color;
+      out.rgb.set([c[0], c[1], c[2]], k * 3);
+    }
+  }
+  return out;
 }
 
-/** The city on a given terrain (the tests use makeTestTerrain). */
-export function runOnTerrain(input: SimInput, terrain: Terrain, seed: number): SimResult {
+export function runSimulation(input: SimInput): SimResult {
+  const { x, y, size } = input.terrain;
+  const source = new GeneratorSource();
+  source.setConf(input.map);
+  const store = new MapStore(new BoundedSource(source, x, y, size), { sync: noSync });
+  return runOnStore(input, store, input.map.world.waterLvl, terrainSeed(input.terrain));
+}
+
+const shift = (p: [number, number], dx: number, dy: number): [number, number] => [p[0] - dx, p[1] - dy];
+
+/**
+ * The city on a given map: the square `input.terrain` (x, y, size, buildSize) of `store`
+ * (the tests use a `TestSource` at 0, 0). `seed` shapes the preview buildings.
+ */
+export function runOnStore(input: SimInput, store: MapStore, waterLvl: number, seed: number): SimResult {
   const t0 = performance.now();
-  const half = Math.floor(terrain.size / 2);
+  const { x: x0, y: y0, size } = input.terrain;
+  const terrain = regionArrays(store, x0, y0, size, waterLvl);
+  const half = Math.floor(size / 2);
   const want = input.start ?? { x: half, y: half };
   const start = nearestFree(
     terrain,
-    Math.max(0, Math.min(terrain.size - 1, want.x)),
-    Math.max(0, Math.min(terrain.size - 1, want.y)),
+    Math.max(0, Math.min(size - 1, want.x)),
+    Math.max(0, Math.min(size - 1, want.y)),
   );
-  const world = new SimWorld(terrain, input.terrain.buildSize, seed);
-  const city = new SimCity(world, start.x, start.y, cityParamOf(input.conf));
+  const world = new MapCityWorld(store, new MapActions(store), previewBuildings(input.terrain.buildSize, seed), { x: x0, y: y0, size });
+  const city = new SimCity(world, x0 + start.x, y0 + start.y, cityParamOf(input.conf));
   const run = city.run();
   const ms = performance.now() - t0;
+  // Back to local coordinates.
+  for (const n of run.nodes) (n.x -= x0), (n.y -= y0);
+  for (const s of run.steps) {
+    s.from = s.from[0] < 0 ? s.from : shift(s.from, x0, y0);
+    s.to = s.to[0] < 0 ? s.to : shift(s.to, x0, y0);
+    if (s.path) for (let i = 0; i < s.path.length; i += 2) (s.path[i] -= x0), (s.path[i + 1] -= y0);
+  }
+  run.center = shift(run.center, x0, y0);
 
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   for (const n of run.nodes) {
     minX = Math.min(minX, n.x), maxX = Math.max(maxX, n.x);
     minY = Math.min(minY, n.y), maxY = Math.max(maxY, n.y);
   }
-  let roadTiles = 0, buildTiles = 0;
-  for (let i = 0; i < world.color.length; i++) {
-    if (world.color[i] !== -1) roadTiles++;
-    if (world.build[i]) buildTiles++;
+  // The last frame of the replay: tiles a step painted, tiles a building covers.
+  const color = new Map<number, number>(), build = new Set<number>();
+  for (const s of run.steps) {
+    for (let i = 0; i < s.journal.color.length; i += 2) color.set(s.journal.color[i], s.journal.color[i + 1]);
+    for (let i = 0; i < s.journal.build.length; i += 2) build.add(s.journal.build[i]);
   }
+  const roadTiles = color.size, buildTiles = build.size;
   const count = (fn: (s: CityStep) => boolean) => run.steps.filter(fn).length;
   const stats: SimStats = {
     ms,

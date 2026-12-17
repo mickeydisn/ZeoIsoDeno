@@ -7,8 +7,11 @@
  */
 import { assertAlmostEquals, assertEquals } from "@std/assert";
 import { SimCity } from "../sim/city.ts";
-import { SimWorld } from "../sim/world.ts";
-import { makeTestTerrain, TEST_TERRAIN } from "../sim/terrain.ts";
+import { MapCityWorld, previewBuildings } from "../mapWorld.ts";
+import { packRgb } from "../sim/world.ts";
+import { MapStore } from "../../../map/store.ts";
+import { MapActions } from "../../../map/actions/mapActions.ts";
+import { TEST_TERRAIN, TestSource } from "../../../map/source.ts";
 import { cityParamOf, defaultCityConf } from "../conf.ts";
 
 const SIZE = 80;
@@ -22,17 +25,26 @@ interface Golden {
   frise: number[];
 }
 
+// Levels: the fixture was recorded with float32 levels; the shared map keeps float64 (1e-4 tolerance).
 function run(): Golden {
-  const world = new SimWorld(makeTestTerrain({ ...TEST_TERRAIN, size: SIZE }));
+  const source = new TestSource({ ...TEST_TERRAIN, size: SIZE });
+  const store = new MapStore(source);
+  source.blockTiles(store);
+  const world = new MapCityWorld(store, new MapActions(store), previewBuildings(14, 0));
   const half = SIZE / 2;
   const r = new SimCity(world, half, half, cityParamOf(defaultCityConf())).run();
-  return {
-    steps: r.steps.length,
-    nodes: r.nodes.length,
-    lvl: Array.from(world.lvl),
-    color: Array.from(world.color),
-    frise: Array.from(world.frise),
-  };
+  const lvl: number[] = [], color: number[] = [], frise: number[] = [];
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) {
+      const t = store.getTile(x, y);
+      lvl.push(Math.fround(t.lvl));
+      // -1 = the tile kept its ground colour.
+      const c = packRgb(t.color);
+      color.push(c === packRgb(t.genColor) ? -1 : c);
+      frise.push(t.isFrise ? 1 : 0);
+    }
+  }
+  return { steps: r.steps.length, nodes: r.nodes.length, lvl, color, frise };
 }
 
 Deno.test("city golden: levels, colours and frise of the default city on the test terrain", () => {
@@ -47,5 +59,5 @@ Deno.test("city golden: levels, colours and frise of the default city on the tes
   assertEquals(now.color, g.color);
   assertEquals(now.frise, g.frise);
   assertEquals(now.lvl.length, g.lvl.length);
-  for (let i = 0; i < g.lvl.length; i++) assertAlmostEquals(now.lvl[i], g.lvl[i], 1e-6, `lvl[${i}]`);
+  for (let i = 0; i < g.lvl.length; i++) assertAlmostEquals(now.lvl[i], g.lvl[i], 1e-4, `lvl[${i}]`);
 });

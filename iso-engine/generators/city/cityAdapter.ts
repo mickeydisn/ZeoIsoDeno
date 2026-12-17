@@ -1,47 +1,33 @@
 /**
  * The game's side of the city generator. The algorithm is
  * `libs/engine/generator/city/sim` (the same code the City editor runs); this
- * file only gives it the game's map: tiles from the MapStore, tile actions
- * from MapActions, buildings from the building generator.
+ * file only gives it the game's buildings: tiles and tile actions come from
+ * `MapCityWorld` (the shared map), buildings from the building generator.
  */
 import type { MapStore } from "@engine/map/store.ts";
 import type { MapActions } from "@engine/map/actions/mapActions.ts";
-import type { TileActionConf } from "@engine/map/actions/utils/types.ts";
 import type { BuildingActions } from "../building/buildingActions.ts";
 import type { CityPathParam } from "@engine/generator/city/conf.ts";
 import { DEFAULT_CITY_PARAM } from "@engine/generator/city/conf.ts";
 import { type CityRun, SimCity } from "@engine/generator/city/sim/city.ts";
-import type { CityTile, CityWorld, Journal, TileAction } from "@engine/generator/city/sim/world.ts";
+import { MapCityWorld } from "@engine/generator/city/mapWorld.ts";
 
 export type CityModel = { map: MapStore; actions: MapActions; buildActions: BuildingActions };
 
-export class GameCityWorld implements CityWorld {
-  journal: Journal | null = null;
-
-  constructor(private model: CityModel) {}
-
-  getTile(x: number, y: number): CityTile {
-    return this.model.map.getTile(x, y);
-  }
-
-  doActions(actions: TileAction[]): void {
-    this.model.actions.doActions(actions as TileActionConf[]);
-  }
-
-  createBuilding(x: number, y: number, _id: number, type: string): number {
-    this.model.buildActions.doAction({
-      func: "createBuilding",
-      x,
-      y,
-      buildingType: type,
-      growLoopCount: 80,
-      endLoopMax: 500,
-    });
-    return this.model.map.getTile(x, y).building ? 1 : 0;
-  }
-}
+/** The game's buildings: the building generator grows a real one at (x, y). */
+const gameBuildings = (model: CityModel) => (_world: MapCityWorld, x: number, y: number, _id: number, type: string): number => {
+  model.buildActions.doAction({
+    func: "createBuilding",
+    x,
+    y,
+    buildingType: type,
+    growLoopCount: 80,
+    endLoopMax: 500,
+  });
+  return model.map.getTile(x, y).building ? 1 : 0;
+};
 
 /** Grows a city around (x, y) on the game's map. */
 export function generateCity(model: CityModel, x: number, y: number, param: CityPathParam = DEFAULT_CITY_PARAM): CityRun {
-  return new SimCity(new GameCityWorld(model), x, y, param).run();
+  return new SimCity(new MapCityWorld(model.map, model.actions, gameBuildings(model)), x, y, param).run();
 }

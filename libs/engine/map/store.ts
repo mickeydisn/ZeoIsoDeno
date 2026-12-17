@@ -74,6 +74,10 @@ export class MapStore {
       log.debug(`[MapStore] Requesting chunk (${cx}, ${cy})`);
       const chunk = new Chunk(this, cx, cy);
       chunkRow.set(cy, chunk);
+      if (this.sync === noSync) {
+        chunk.isLoaded = true; // nothing to load: the chunk is ready now
+        return chunkRow.get(cy)!;
+      }
       // Fire-and-forget: load saved deltas after chunk generation
       this.loadChunkDeltas(chunk).then(() => {
         log.debug(`[MapStore] Finished loading deltas for chunk (${cx}, ${cy})`);
