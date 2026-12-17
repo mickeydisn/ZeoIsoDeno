@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "dir": "perso-render",
+  "sheets": {
+    "Angry.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Attack_horizontal.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Attack_vertical.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Block.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Bow.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Cast.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Cheer.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Chop.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Clap.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Climb_jetpack.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Climb.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Crawl.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Crouch.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Cry.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Dance.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Dash.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Dig.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Dizzy.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Facepalm.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Fall.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Fish.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Flex.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Fly.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Hang.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Hello.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Idle.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Jab.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Jump.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Land.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Laugh.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Launch.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Love.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Lunge.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Mine.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Parry.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Plant.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Plunge.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Point_at_you.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Punch.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Roll.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Run.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Salute.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Scared.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Shrug.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Sick.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Slide.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Smash.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Sneak.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Spin_horizontal.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Spin_vertical.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Sweep.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Swim.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Think.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Throw.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Tiptoe.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Victory.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Walk.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "Yawn.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    }
+  }
+}

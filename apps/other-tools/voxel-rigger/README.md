@@ -4,6 +4,9 @@ Pose a 3D voxel astronaut joint-by-joint across 4 animation frames, preview the 
 
 The character never turns — only the camera orbits.
 
+Use **Render all animations** to save one complete 8-direction × 4-frame sprite
+sheet PNG per preset to `img/asset-opti/perso-render/<type>/anim-<n>.png` (one folder per preset group: Move, Emote, …). Each group also gets its Asset Manager config, `iso-config/asset-manager/perso-render-<type>.json` (an animation folder, one image per animation), written through the config store.
+
 ## Structure
 
 ```
@@ -49,6 +52,8 @@ Edit `config/appearance.json` (or the in-app JSON panel) to change:
 - FOV
 - Hemisphere + directional light
 - Trail / flame FX colors
+- Flame plume cloudiness (`fx.flameCloudiness`, 0–3) and outward angle in
+  degrees (`fx.flameAngle`, 0–60)
 - Palette roles (`skin`, `hair`, `orange`, …)
 - Per-part color overrides (`parts`)
 

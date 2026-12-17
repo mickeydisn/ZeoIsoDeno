@@ -138,23 +138,55 @@ export function buildCharacter(scene: THREE.Scene): CharacterRig {
   box(0.95, 0.95, 2.2, C.dark, 0, 0, -0.4, stick);
   box(0.9, 0.9, 0.5, C.greyL, 0, 0, 9.2, stick);
 
-  // Jetpack flame
+  // Jetpack plume
   const flame = new THREE.Group();
   joints.pack.add(flame);
   flame.visible = false;
   for (const x of [-1.2, 1.2]) {
-    const m = new THREE.Mesh(
+    const core = new THREE.Mesh(
       new THREE.ConeGeometry(0.75, 3.2, 6),
       new THREE.MeshBasicMaterial({
         color: 0xfff6dc,
         transparent: true,
-        opacity: 0.9,
+        opacity: 0.24,
+        depthWrite: false,
       }),
     );
-    m.rotation.x = Math.PI;
-    m.position.set(x, -5.9, 0);
-    m.userData.fx = 1;
-    flame.add(m);
+    core.rotation.x = Math.PI;
+    core.position.set(x, -5.9, 0);
+    core.userData.fx = 1;
+    flame.add(core);
+
+    for (
+      const puff of [
+        { y: -6.7, dx: 0, dz: 0, size: [1.05, 1.2, 1.05], opacity: 0.14 },
+        {
+          y: -7.7,
+          dx: -0.25,
+          dz: 0.1,
+          size: [1.35, 1.15, 1.2],
+          opacity: 0.13,
+        },
+        { y: -8.5, dx: 0.3, dz: -0.1, size: [1.4, 1.25, 1.3], opacity: 0.12 },
+        { y: -9.25, dx: 0, dz: 0, size: [1.65, 1.35, 1.5], opacity: 0.1 },
+      ]
+    ) {
+      const cloud = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 10, 8),
+        new THREE.MeshBasicMaterial({
+          color: 0xfff6dc,
+          transparent: true,
+          opacity: puff.opacity,
+          depthWrite: false,
+        }),
+      );
+      cloud.position.set(x + puff.dx, puff.y, puff.dz);
+      cloud.scale.set(...puff.size);
+      cloud.userData.fx = 1;
+      cloud.userData.cloudBaseScale = puff.size;
+      cloud.userData.cloudBaseOpacity = puff.opacity;
+      flame.add(cloud);
+    }
   }
 
   // Selection marks

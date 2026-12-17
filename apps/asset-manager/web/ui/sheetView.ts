@@ -21,6 +21,7 @@ import {
   duplicateLabels,
   imageAtRow,
   isFolderConf,
+  moveImage,
   newConfig,
   rowOutside,
   setRow8Axes,
@@ -53,6 +54,7 @@ export class SheetView {
   private observer: IntersectionObserver | null = null;
 
   constructor(private readonly ctx: AppContext) {
+    this.bindReorder();
     this.root.addEventListener("change", (event) => {
       const input = event.target as HTMLInputElement;
       const row = Number(input.closest<HTMLElement>("[data-row]")?.dataset.row);
@@ -67,6 +69,71 @@ export class SheetView {
       } else if (input.dataset.axes !== undefined) {
         ctx.edit((e) => setRow8Axes(e.config, row, input.checked));
       }
+    });
+  }
+
+  /** Drag a used slot (by its grip) to reorder the assets; the order is saved in the config. */
+  private bindReorder(): void {
+    let dragged: number | null = null;
+    const clear = () =>
+      this.root.querySelectorAll(".is-insert, .is-dragging").forEach((n) =>
+        n.classList.remove("is-insert", "is-dragging")
+      );
+    /** The slot a drop at `y` goes before (null: after the last). */
+    const target = (y: number): HTMLElement | null => {
+      for (const n of this.root.querySelectorAll<HTMLElement>(".slot")) {
+        const r = n.getBoundingClientRect();
+        if (y < r.top + r.height / 2) return n;
+      }
+      return null;
+    };
+    this.root.addEventListener("dragstart", (event) => {
+      const grip = (event.target as Element).closest<HTMLElement>(".grip");
+      const slot = grip?.closest<HTMLElement>(".slot");
+      if (!grip || !slot) return;
+      dragged = Number(slot.dataset.row);
+      event.dataTransfer?.setData("text/plain", String(dragged));
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setDragImage(slot, 10, 10);
+      }
+      slot.classList.add("is-dragging");
+    });
+    this.root.addEventListener("dragover", (event) => {
+      if (dragged === null) return;
+      event.preventDefault();
+      clear();
+      this.root.querySelector(`.slot[data-row="${dragged}"]`)?.classList.add(
+        "is-dragging",
+      );
+      (target(event.clientY) ?? this.root.querySelector(".slot:last-child"))
+        ?.classList.add(target(event.clientY) ? "is-insert" : "is-insert-end");
+    });
+    this.root.addEventListener("dragend", () => {
+      dragged = null;
+      clear();
+      this.root.querySelector(".is-insert-end")?.classList.remove(
+        "is-insert-end",
+      );
+    });
+    this.root.addEventListener("drop", (event) => {
+      if (dragged === null) return;
+      event.preventDefault();
+      const row = dragged;
+      const before = target(event.clientY)?.dataset.row;
+      dragged = null;
+      clear();
+      this.root.querySelector(".is-insert-end")?.classList.remove(
+        "is-insert-end",
+      );
+      const item = this.ctx.selectedItem();
+      this.ctx.edit((e) =>
+        moveImage(
+          e.config,
+          item?.sheet,
+          row,
+          before === undefined ? null : Number(before),
+        ), { rows: true });
     });
   }
 
@@ -207,6 +274,12 @@ export class SheetView {
         h(
           "div",
           { class: "slot-bar" },
+          h("span", {
+            class: "grip",
+            draggable: true,
+            title: "Drag to reorder the assets",
+            attrs: { "aria-label": "Drag to reorder" },
+          }, "⠿"),
           h(
             "span",
             { class: "rowno" },
@@ -347,6 +420,7 @@ export class SheetView {
 
       s.node.classList.toggle("is-off", !image);
       s.node.classList.toggle("is-bad", !!image && outside);
+      s.node.querySelector(".grip")?.toggleAttribute("hidden", !image);
       s.use.checked = !!image;
       s.use.disabled = !hasConfig;
       s.label.disabled = !hasConfig;

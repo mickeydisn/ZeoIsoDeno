@@ -1,67 +1,30 @@
-:root {
-  --bg: #eef0f3;
-  --panel: #fff;
-  --ink: #1d2330;
-  --mute: #667085;
-  --line: #d5d9e0;
-  --acc: #e8721e;
-  --accInk: #fff;
-  --chip: #f3f4f7;
-  box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
+/* Voxel Sprite Rigger — app-specific styles.
+   theme.css + base.css (libs/web) provide tokens and components. */
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #171a22;
-    --panel: #222733;
-    --ink: #eceff5;
-    --mute: #98a2b3;
-    --line: #363d4d;
-    --chip: #2c3342;
-  }
-}
+html, body { height: 100%; margin: 0; }
 
-:root[data-theme="dark"] {
-  --bg: #171a22;
-  --panel: #222733;
-  --ink: #eceff5;
-  --mute: #98a2b3;
-  --line: #363d4d;
-  --chip: #2c3342;
-}
-
-html {
-  scroll-padding-top: env(safe-area-inset-top, 0px);
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  height: 100%;
-  margin: 0;
-}
-
-body {
-  background: var(--bg);
-  color: var(--ink);
-  font: 14px/1.4 "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
-}
-
-#app {
+.shell {
   display: grid;
-  grid-template-columns: 1fr 360px;
-  height: 100%;
+  grid-template-rows: auto 1fr;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.app {
+    display: flex;
+    justify-content: flex-end;
+    min-height: 0;
+    width: 100%;
 }
 
 #view {
-  position: relative;
-  min-height: 0;
-  min-width: 0;
+    position: relative;
+    min-height: 0;
+    min-width: 0;
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    align-content: center;
 }
 
 #view canvas {
@@ -81,95 +44,64 @@ body {
   position: absolute;
   left: 12px;
   bottom: 12px;
-  color: var(--mute);
+  color: var(--muted);
   font-size: 12px;
   max-width: 70%;
 }
 
-aside {
-  background: var(--panel);
+/* sidebar replaces <aside> */
+.sidebar {
+  background: var(--surface);
   border-left: 1px solid var(--line);
   padding: 14px;
   overflow: auto;
+  width: 23vw;
 }
 
-h1 {
-  font-size: 17px;
-  margin: 0 0 12px;
-  font-weight: 700;
-}
-
-h2 {
-  font-size: 13px;
-  margin: 16px 0 6px;
-  font-weight: 700;
-}
-
+/* .row — frame buttons */
 .row {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
 }
 
-button {
-  font: inherit;
-  color: var(--ink);
-  background: var(--chip);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 6px 10px;
-  cursor: pointer;
-}
-
-button:hover {
-  border-color: var(--acc);
-}
-
-button:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--acc);
-  outline-offset: 1px;
-}
-
-button.on {
-  background: var(--acc);
-  border-color: var(--acc);
-  color: var(--accInk);
-}
-
+/* button.big — oversized action buttons */
 button.big {
   padding: 9px 12px;
   font-weight: 700;
 }
 
+/* .fr button — full-width frame buttons */
 .fr button {
   flex: 1;
   padding: 10px 0;
   font-weight: 700;
 }
 
+/* plain label above its control (not .field) */
 label {
   display: flex;
   gap: 8px;
   align-items: center;
-  color: var(--mute);
+  color: var(--muted);
   font-size: 13px;
 }
 
+/* input[type="range"] — fill the label width */
 input[type="range"] {
   flex: 1;
-  accent-color: var(--acc);
 }
 
+/* #sheet — transparent checkerboard placeholder */
 #sheet {
   width: 100%;
   margin-top: 8px;
   border: 1px solid var(--line);
-  border-radius: 6px;
-  background: repeating-conic-gradient(var(--chip) 0 25%, transparent 0 50%) 0 0 /
-    16px 16px;
+  border-radius: var(--radius-sm);
+  background: repeating-conic-gradient(var(--surface-2) 0 25%, transparent 0 50%) 0 0 / 16px 16px;
 }
 
+/* .grp — joint groups */
 .grp {
   display: flex;
   gap: 4px;
@@ -180,7 +112,7 @@ input[type="range"] {
 
 .grp > span {
   width: 58px;
-  color: var(--mute);
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -189,6 +121,7 @@ input[type="range"] {
   font-size: 12px;
 }
 
+/* .nums — rotation / position triple inputs */
 .nums {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -201,56 +134,50 @@ input[type="range"] {
   min-width: 0;
   padding: 5px 6px;
   font: inherit;
-  background: var(--chip);
-  color: var(--ink);
+  background: var(--surface-2);
+  color: var(--text);
   border: 1px solid var(--line);
   border-left: 4px solid;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
 }
 
-.nums input:nth-child(1) {
-  border-left-color: #e5484d;
-}
+.nums input:nth-child(1) { border-left-color: #e5484d; }
+.nums input:nth-child(2) { border-left-color: #30a46c; }
+.nums input:nth-child(3) { border-left-color: #3e63dd; }
 
-.nums input:nth-child(2) {
-  border-left-color: #30a46c;
-}
-
-.nums input:nth-child(3) {
-  border-left-color: #3e63dd;
-}
-
+/* textarea — config JSON */
 textarea {
   width: 100%;
   font: 12px/1.35 ui-monospace, Consolas, monospace;
-  background: var(--chip);
-  color: var(--ink);
+  background: var(--surface-2);
+  color: var(--text);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   padding: 8px;
   resize: vertical;
 }
 
+/* .cap — section captions */
 .cap {
   font-size: 12px;
-  color: var(--mute);
+  color: var(--muted);
   margin-top: 8px;
 }
 
+/* #msg — sprite sheet status */
 #msg {
-  color: var(--mute);
+  color: var(--muted);
   font-size: 12px;
   margin-top: 6px;
   min-height: 16px;
 }
 
 @media (max-width: 760px) {
-  #app {
+  .app {
     grid-template-columns: 1fr;
     grid-template-rows: 55% 45%;
   }
-
-  aside {
+  .sidebar {
     border-left: 0;
     border-top: 1px solid var(--line);
   }

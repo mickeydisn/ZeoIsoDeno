@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "group": "perso-render-action",
+  "mgroup": "perso-render",
+  "src": "perso-render/action",
+  "imgType": "anim",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"file":"anim-1.png","label":"perso-render_Attack_vertical"},
+    {"file":"anim-2.png","label":"perso-render_Attack_horizontal"},
+    {"file":"anim-3.png","label":"perso-render_Spin_vertical"},
+    {"file":"anim-4.png","label":"perso-render_Jab"},
+    {"file":"anim-5.png","label":"perso-render_Mine"},
+    {"file":"anim-6.png","label":"perso-render_Chop"},
+    {"file":"anim-7.png","label":"perso-render_Plant"},
+    {"file":"anim-8.png","label":"perso-render_Punch"},
+    {"file":"anim-9.png","label":"perso-render_Block"},
+    {"file":"anim-10.png","label":"perso-render_Dig"},
+    {"file":"anim-11.png","label":"perso-render_Smash"},
+    {"file":"anim-12.png","label":"perso-render_Lunge"},
+    {"file":"anim-13.png","label":"perso-render_Fish"},
+    {"file":"anim-14.png","label":"perso-render_Throw"},
+    {"file":"anim-15.png","label":"perso-render_Cast"},
+    {"file":"anim-16.png","label":"perso-render_Parry"},
+    {"file":"anim-17.png","label":"perso-render_Launch"},
+    {"file":"anim-18.png","label":"perso-render_Sweep"},
+    {"file":"anim-19.png","label":"perso-render_Plunge"},
+    {"file":"anim-20.png","label":"perso-render_Spin_horizontal"}
+  ]
+}

@@ -32,6 +32,7 @@ import {
 } from "./render/stackView.ts";
 import { renderSpriteSheet } from "./render/spriteSheet.ts";
 import { loadAppearance, dumpConfig, applyConfig } from "./config.ts";
+import { ASSET_DIRECTORY_PATH } from "../../../../libs/engine/config/paths.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) =>
   document.querySelector(s) as T;
@@ -560,6 +561,112 @@ $("#dl").onclick = () => {
   a.href = sheetCanvas.toDataURL("image/png");
   a.click();
 };
+
+// ── render all animations ──────────────────────────────────────────
+const renderAllBtn = document.getElementById("renderAll") as
+  | HTMLButtonElement
+  | null;
+if (renderAllBtn) {
+  renderAllBtn.onclick = async () => {
+    if (playing) $("#play").click();
+    tc.detach();
+
+    const animationEntries = Object.entries(presets);
+    const originalFrames = frames;
+    const originalPose = capture(joints, NAMES);
+    const originalOverlays = { ...overlays };
+    const originalHelpersVisible = helpers.visible;
+    const errors: string[] = [];
+    let rendered = 0;
+    renderAllBtn.disabled = true;
+
+    try {
+      for (
+        const [index, [animationName, createFrames]] of animationEntries
+          .entries()
+      ) {
+        $("#renderMsg").textContent = `Rendering ${animationName} (${
+          index + 1
+        }/${animationEntries.length})…`;
+        try {
+          overlays.stick = overlays.fx = STICK_PRESETS.has(animationName);
+          overlays.flame = FLAME_PRESETS.has(animationName);
+          stick.visible = overlays.stick;
+          flame.visible = overlays.flame;
+          frames = createFrames();
+          lastF = null;
+
+          const result = renderSpriteSheet({
+            scene,
+            joints,
+            names: NAMES,
+            frames,
+            load,
+            helpers,
+            marks,
+            exportBackground: cfg.exportBackground,
+            lightTo,
+            lightFrom: (c) => {
+              c.remove(sun);
+              c.remove(sun.target);
+              lightTo(cam);
+            },
+          });
+          const group = PRESET_GROUPS.find(([, names]) =>
+            names.includes(animationName)
+          );
+          const filename = animationName;
+          const res = await fetch("/other-tools/voxel-rigger/api/render", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              group: group?.[0] ?? "Other",
+              animation: animationName,
+              index: group ? group[1].indexOf(animationName) : index,
+              dataUrl: result.canvas.toDataURL("image/png"),
+            }),
+          });
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            errors.push(`${filename}: ${err.error ?? res.status}`);
+          } else {
+            rendered++;
+          }
+        } catch (error) {
+          errors.push(
+            `${animationName}: ${
+              error instanceof Error ? error.message : String(error)
+            }`,
+          );
+        }
+      }
+    } finally {
+      renderAllBtn.disabled = false;
+      frames = originalFrames;
+      overlays.stick = originalOverlays.stick;
+      overlays.fx = originalOverlays.fx;
+      overlays.flame = originalOverlays.flame;
+      stick.visible = overlays.stick;
+      flame.visible = overlays.flame;
+      helpers.visible = originalHelpersVisible;
+      lastF = null;
+      showFx(frames[cur]);
+      loadRaw(joints, NAMES, originalPose);
+      if (sel && !stackState.on) tc.attach(joints[sel]);
+      updMarks();
+    }
+
+    if (errors.length) {
+      $("#renderMsg").textContent =
+        `Rendered ${rendered}/${animationEntries.length} sheets with ${errors.length} error(s): ${
+          errors.slice(0, 3).join(", ")
+        }`;
+    } else {
+      $("#renderMsg").textContent =
+        `Rendered ${rendered} animation sheets to ${ASSET_DIRECTORY_PATH}/perso-render/<type>/ (Asset Manager: perso-render-<type>)`;
+    }
+  };
+}
 
 // ── loop ─────────────────────────────────────────────────────────
 const clock = new THREE.Clock();

@@ -12,7 +12,9 @@
   },
   "fx": {
     "trail": "#ffffff",
-    "flame": "#fff6dc"
+    "flame": "#fff6dc",
+    "flameCloudiness": 2.2,
+    "flameAngle": 25
   },
   "palette": {
     "skin": "#fbd9b5",

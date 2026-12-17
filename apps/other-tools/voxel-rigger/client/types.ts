@@ -34,6 +34,8 @@ export interface AppearanceConfig {
   fx: {
     trail: string;
     flame: string;
+    flameCloudiness: number;
+    flameAngle: number;
   };
   palette: Record<string, string>;
   parts: Record<string, string>;
