@@ -1,5 +1,5 @@
 /**
- * The city and building generators draw through the current TilesActions
+ * The city and building generators draw through the current MapActions
  * (map/action), not the archived action_deprecated: a city road and a building
  * change tiles, and those tiles are marked for saving.
  */
@@ -11,7 +11,7 @@ import { actionDrawPathAndPlatform, SimCity } from "@engine/generator/city/sim/c
 import { SimWorld } from "@engine/generator/city/sim/world.ts";
 import type { Terrain } from "@engine/generator/city/sim/terrain.ts";
 import { DEFAULT_CITY_PARAM } from "@engine/generator/city/conf.ts";
-import { ACTION_REGISTRY } from "../action/actions/registry.ts";
+import { ACTION_REGISTRY } from "@engine/map/actions/actions/registry.ts";
 import { getBuildingConfigList, setBuildingConfs } from "../../generators/building/buildingConfs.ts";
 import type { BuildingConfig } from "@engine/generator/building/types.ts";
 import type { Chunk } from "@engine/map/chunk.ts";
@@ -28,10 +28,9 @@ import { BuildingActions } from "../../generators/building/buildingActions.ts";
   setBuildingConfs(list);
 }
 
-// No browser database here: the save queue only records which chunks it was asked to save.
+// No browser database here: only record which chunks were edited.
 const saved = new Set<Chunk>();
 const model = createMapModel(
-  { markChunkDirty: (chunk: Chunk) => void saved.add(chunk) },
   ({ map, actions }) => {
     const world = new World();
     return {
@@ -40,6 +39,11 @@ const model = createMapModel(
     };
   },
 );
+// A tile edit marks its chunk, as the game's services do.
+model.map.onChange((tile) => {
+  const chunk = model.map.getExistingChunk(tile.cx, tile.cy);
+  if (chunk) saved.add(chunk);
+});
 
 /**
  * Tiles of the marked chunks that were edited: blocked, frise, other colour or

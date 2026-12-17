@@ -1,6 +1,6 @@
 /**
  * The simulator's map: stands in for the game's MapStore, Tile,
- * TilesActions and BuildingActions, so the city code can run on a preview
+ * MapActions and BuildingActions, so the city code can run on a preview
  * terrain in the browser.
  *
  * Same rules as the game's Tile: a frise tile keeps its level and its colour;
@@ -159,7 +159,7 @@ export class SimWorld implements CityWorld {
     tile.lvl = sum / (size * size);
   }
 
-  /** The TilesActions funcs the city uses. Unknown funcs do nothing, like in the game. */
+  /** The MapActions funcs the city uses. Unknown funcs do nothing, like in the game. */
   doActions(actions: TileAction[]): void {
     for (const a of actions) {
       switch (a.func) {
@@ -179,7 +179,7 @@ export class SimWorld implements CityWorld {
         case "setFriseSquare":
           for (const t of this.square(a.size, a.x, a.y)) t.isFrise = a.isFrise || false;
           break;
-        // clearItemSquare: no items in the preview. lvlFAvgSquare: not a TilesActions func.
+        // clearItemSquare: no items in the preview. lvlFAvgSquare: not a MapActions func.
       }
     }
   }

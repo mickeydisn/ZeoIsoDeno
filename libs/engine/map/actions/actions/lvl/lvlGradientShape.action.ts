@@ -64,9 +64,8 @@ export const lvlGradientShape = defineAction<
 
     for (const p of iterShape(x, y, size, shape)) {
       const t = radialT(p.x, p.y, x, y, size);
-      const tile = ctx.fm.getTile(p.x, p.y);
+      const tile = ctx.map.getTile(p.x, p.y);
       tile.lvl = lerp(fromLvl, toLvl, t);
-      ctx.listTilesUpdated.add(tile);
     }
   },
   {

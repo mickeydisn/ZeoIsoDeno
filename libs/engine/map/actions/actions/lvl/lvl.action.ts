@@ -7,7 +7,7 @@ import {
 import { withLine, withShape } from "../../utils/withShape.ts";
 
 /** The size × size tiles around (x, y): `[i][j]` is (x - floor(size / 2) + i, y - floor(size / 2) + j). */
-function squareAround(map: ActionContext["fm"], size: number, x: number, y: number): Tile[][] {
+function squareAround(map: ActionContext["map"], size: number, x: number, y: number): Tile[][] {
   const half = Math.floor(size / 2);
   return Array.from(
     { length: size },
@@ -34,15 +34,14 @@ function applyAvgLvl(
   size: number,
   ctx: ActionContext,
 ): void {
-  const tile = ctx.fm.getTile(x, y);
-  const box = squareAround(ctx.fm, size, x, y);
+  const tile = ctx.map.getTile(x, y);
+  const box = squareAround(ctx.map, size, x, y);
   let sum = 0;
   let count = 0;
   box.forEach((row) =>
     row.forEach((cell) => {
       sum += cell.lvl;
       count++;
-      ctx.listTilesUpdated.add(cell);
     })
   );
   tile.lvl = sum / count;
@@ -52,7 +51,7 @@ function applyStepLvl(
   y: number,
   ctx: ActionContext,
 ): void {
-  const tile = ctx.fm.getTile(x, y);
+  const tile = ctx.map.getTile(x, y);
   tile.lvl = Math.floor(tile.lvl * 1) / 1; // Round down to nearest multiple of 3
 }
 
@@ -63,9 +62,8 @@ function applyStepLvl(
 export const clearLvl = defineAction<"clearLvl", BaseTileActionConfig>(
   "clearLvl",
   (conf, ctx) => {
-    const tile = ctx.fm.getTile(conf.x, conf.y);
+    const tile = ctx.map.getTile(conf.x, conf.y);
     tile.clearLvl();
-    ctx.listTilesUpdated.add(tile);
   },
   {
     label: "Level-Clear",
@@ -81,9 +79,8 @@ export const clearLvlSquare = withShape(clearLvl, "clearLvlSquare");
 export const lvlSet = defineAction<"lvlSet", LvlConfig>(
   "lvlSet",
   (conf, ctx) => {
-    const tile = ctx.fm.getTile(conf.x, conf.y);
+    const tile = ctx.map.getTile(conf.x, conf.y);
     if (conf.lvl !== undefined) tile.lvl = conf.lvl;
-    ctx.listTilesUpdated.add(tile);
   },
   {
     label: "Level-Set",
@@ -121,9 +118,8 @@ export const lvlSetLine = withLine(lvlSet, "lvlSetLine");
 export const lvlUp = defineAction<"lvlUp", LvlConfig>(
   "lvlUp",
   (conf, ctx) => {
-    const tile = ctx.fm.getTile(conf.x, conf.y);
+    const tile = ctx.map.getTile(conf.x, conf.y);
     tile.lvl += conf.lvl ?? 0;
-    ctx.listTilesUpdated.add(tile);
   },
   {
     label: "Level-Raise",
@@ -158,12 +154,11 @@ export const lvlUpSquare = withShape(lvlUp, "lvlUpSquare");
 export const lvlFlatSquare = defineAction<"lvlFlatSquare", LvlConfig>(
   "lvlFlatSquare",
   (conf, ctx) => {
-    const centre = ctx.fm.getTile(conf.x, conf.y);
-    const box = squareAround(ctx.fm, conf.size ?? 1, conf.x, conf.y);
+    const centre = ctx.map.getTile(conf.x, conf.y);
+    const box = squareAround(ctx.map, conf.size ?? 1, conf.x, conf.y);
     box.forEach((row) =>
       row.forEach((cell) => {
         cell.lvl = centre.lvl;
-        ctx.listTilesUpdated.add(cell);
       })
     );
   },
@@ -192,7 +187,7 @@ export const lvlAvgSquare = defineAction<"lvlAvgSquare", LvlConfig>(
   "lvlAvgSquare",
   (conf, ctx) => {
     const size = conf.size ?? 1;
-    const box = squareAround(ctx.fm, size, conf.x, conf.y);
+    const box = squareAround(ctx.map, size, conf.x, conf.y);
     box.forEach((row) =>
       row.forEach((cell) => applyAvgLvl(cell.x, cell.y, 3, ctx))
     );
@@ -247,7 +242,7 @@ export const lvlByStep = defineAction<"lvlByStep", LvlConfig>(
   "lvlByStep",
   (conf, ctx) => {
     const size = conf.size ?? 1;
-    const box = squareAround(ctx.fm, size, conf.x, conf.y);
+    const box = squareAround(ctx.map, size, conf.x, conf.y);
     box.forEach((row) =>
       row.forEach((cell) => applyStepLvl(cell.x, cell.y, ctx))
     );

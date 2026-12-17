@@ -21,7 +21,6 @@ export function clearAllTile(tile: Tile, ctx: ActionContext) {
   tile.isFrise = false;
   tile.clearColor();
   tile.clearItem();
-  ctx.listTilesUpdated.add(tile);
 }
 
 // ---------------------
@@ -31,7 +30,7 @@ export function clearAllTile(tile: Tile, ctx: ActionContext) {
 export const clearAll = defineAction<"clearAll", ClearAllConfig>(
   "clearAll",
   (conf, ctx) => {
-    const tile = ctx.fm.getTile(conf.x, conf.y);
+    const tile = ctx.map.getTile(conf.x, conf.y);
     clearAllTile(tile, ctx);
   },
   {

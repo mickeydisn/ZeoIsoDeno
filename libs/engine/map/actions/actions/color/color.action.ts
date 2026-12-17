@@ -25,9 +25,8 @@ function normaliseColor(color: number[] = [0, 0, 0, 255]): number[] {
 export const color = defineAction<"color", ColorConfig>(
   "color",
   (conf, ctx) => {
-    const tile = ctx.fm.getTile(conf.x, conf.y);
+    const tile = ctx.map.getTile(conf.x, conf.y);
     tile.color = normaliseColor(conf.color);
-    ctx.listTilesUpdated.add(tile);
   },
   {
     label: "Color-Apply",
@@ -51,9 +50,8 @@ export const colorLine = withLine(color, "colorLine");
 export const clearColor = defineAction<"clearColor", BaseTileActionConfig>(
   "clearColor",
   (conf, ctx) => {
-    const tile = ctx.fm.getTile(conf.x, conf.y);
+    const tile = ctx.map.getTile(conf.x, conf.y);
     tile.clearColor();
-    ctx.listTilesUpdated.add(tile);
   },
   {
     label: "Color-Clear",

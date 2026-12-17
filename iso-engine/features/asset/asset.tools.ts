@@ -1,5 +1,5 @@
 import { brushTool, defineTool, type AnyTool } from "@iso-game/tools/type.ts";
-import { cmd } from "@iso-game/map/action/builder/cmd.ts";
+import { cmd } from "@engine/map/actions/builder/cmd.ts";
 import { log } from "@engine/core/log.ts";
 
 export const assetPickerTool = defineTool({

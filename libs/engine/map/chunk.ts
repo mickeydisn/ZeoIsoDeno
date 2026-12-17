@@ -19,7 +19,10 @@ export class Chunk {
     return this.cy * this.size;
   }
 
+  private readonly store: MapStore;
+
   constructor(store: MapStore, cx: number, cy: number) {
+    this.store = store;
     this.cx = cx;
     this.cy = cy;
     const cells = store.source.chunk(cx, cy);
@@ -49,6 +52,10 @@ export class Chunk {
   }
 
   applyDeltas(deltas: any[]) {
+    this.store.silently(() => this.applyAll(deltas));
+  }
+
+  private applyAll(deltas: any[]) {
     deltas.forEach((delta) => {
       try {
         // Ensure positive modulo for negative coordinates

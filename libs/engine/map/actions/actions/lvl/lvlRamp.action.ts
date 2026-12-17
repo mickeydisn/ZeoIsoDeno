@@ -66,7 +66,7 @@ export const lvlRampShape = defineAction<"lvlRampShape", LvlRampShapeConfig>(
     const dir = conf.dir ?? { dx: 1, dy: 0 };
 
     // Use centre tile's current level as fromLvl if not provided
-    const fromLvl = conf.fromLvl ?? ctx.fm.getTile(x, y).lvl;
+    const fromLvl = conf.fromLvl ?? ctx.map.getTile(x, y).lvl;
 
     // Axis: extends from -dir*size to +dir*size through centre
     const ax = x - dir.dx * size;
@@ -76,9 +76,8 @@ export const lvlRampShape = defineAction<"lvlRampShape", LvlRampShapeConfig>(
 
     for (const p of iterShape(x, y, size, shape)) {
       const t = projectOntoAxis(p.x, p.y, ax, ay, bx, by);
-      const tile = ctx.fm.getTile(p.x, p.y);
+      const tile = ctx.map.getTile(p.x, p.y);
       tile.lvl = lerp(fromLvl, toLvl, t);
-      ctx.listTilesUpdated.add(tile);
     }
   },
   {

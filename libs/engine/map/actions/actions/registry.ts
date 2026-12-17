@@ -1,3 +1,4 @@
+import type { TileAction } from "../utils/types.ts";
 // ─── Block / Frise ────────────────────────────────────────────────────────────
 import { setBlocked, setBlockedSquare } from "./block/setBlocked.action.ts";
 import { setFrise, setFriseSquare } from "./block/setFrise.action.ts";
@@ -9,7 +10,6 @@ import {
   clearItemSquare,
   itemAddKey,
   itemForceKey,
-  temporaryItemsForceKey,
 } from "./item/item.action.ts";
 
 // ─── Level ────────────────────────────────────────────────────────────────────
@@ -63,7 +63,6 @@ export const ACTION_REGISTRY = [
   itemForceKey,
   clearItem,
   clearItemSquare,
-  temporaryItemsForceKey,
 
   // level
   clearLvl,
@@ -96,3 +95,6 @@ export const ACTION_REGISTRY = [
 ] as const;
 
 export type RegistryAction = typeof ACTION_REGISTRY[number];
+
+/** The config of one action: `{ func, x, y, … }` as `cmd.*` builds it. */
+export type MapAction = RegistryAction extends infer A ? A extends TileAction<string, infer C> ? C : never : never;

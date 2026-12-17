@@ -17,9 +17,8 @@ export type SetFriseConfig = BaseTileActionConfig & {
 export const setFrise = defineAction<"setFrise", SetFriseConfig>(
   "setFrise",
   (conf, ctx) => {
-    const tile = ctx.fm.getTile(conf.x, conf.y);
+    const tile = ctx.map.getTile(conf.x, conf.y);
     tile.isFrise = conf.isFrise ?? false;
-    ctx.listTilesUpdated.add(tile);
   },
   {
     label: "Toggle-Frise",

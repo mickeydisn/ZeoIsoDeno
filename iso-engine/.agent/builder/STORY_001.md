@@ -156,25 +156,27 @@ What blocks the move today: the map files import types from `iso-engine/core/typ
 
 ## Phase 4: The tile actions move to `libs/engine/map/actions`
 
-- [ ] **4.1 Move the folder.** Move `iso-engine/map/action/{actions,builder,structures,utils}` to
+- [x] **4.1 Move the folder.** Move `iso-engine/map/action/{actions,builder,structures,utils}` to
   `libs/engine/map/actions/`. Inside it, `ActionContext` becomes `{ map: MapStore }` (no more `fm`, `listTilesUpdated`,
   `listTilesWithTempItems`). Fix every `ctx.fm` → `ctx.map`.
-- [ ] **4.2 `TilesActions` → `MapActions`** (`libs/engine/map/actions/mapActions.ts`):
+- [x] **4.2 `TilesActions` → `MapActions`** (`libs/engine/map/actions/mapActions.ts`):
   - `constructor(map: MapStore)`, plus `doAction(conf)`, `doActions(confs)` and `register(action)`;
   - no `ChunkSaver`: dirty chunks come from `map.onChange` (Phase 3.4). Move the "mark the chunk dirty" code
     (`tilesActions.ts` `handleAutoSave`, ~65–83) to the game. `runtime/services.ts` subscribes
     `map.onChange(tile => sync.markChunkDirty(chunk of tile))`.
-- [ ] **4.3 Temporary preview items stay in the game.** The action `temporatyItemsForceKey`
+- [x] **4.3 Temporary preview items stay in the game.** The action `temporatyItemsForceKey`
   (`actions/item/item.action.ts` ~106–121; also fix the key typo → `temporaryItemsForceKey`, and grep for callers
   of the old key in `iso-engine` and `apps/game-iso`) moves to `iso-engine/map/gameActions.ts` and is added with
   `actions.register(…)` in `services.ts`. The game keeps its own `listTilesWithTempItems` and `clearAllTemporaryItems()`
   (used by `render/canvasMapDrawer.ts:156`).
-- [ ] **4.4 Typed actions.** In `libs/engine/map/actions/registry.ts`, export
+- [x] **4.4 Typed actions.** In `libs/engine/map/actions/registry.ts`, export
   `type MapAction = …` as the union of every action's config (the `cmd.ts` builder already infers each one).
   `doAction(conf: MapAction)`. Fix the compile errors this shows (they are real typos or missing fields).
-- [ ] **4.5 Importers to update:** `features/{asset,color,layer,terrain}/*.tools.ts` (`cmd`), `tools/type.ts`,
+- [x] **4.5 Importers to update:** `features/{asset,color,layer,terrain}/*.tools.ts` (`cmd`), `tools/type.ts`,
   `generators/building/*`, `generators/city/cityAdapter.ts`, `runtime/*`, `iso-engine/tests/layers_test.ts`.
   Delete `iso-engine/map/action/`.
+
+**Notes:** `ActionContext` is `{ map }`; dirty chunks come from `map.onChange` (muted while saved deltas load: `MapStore.silently`). `MapAction` is the union of every config, but each config's `func` is still `string`, so it checks fields, not the key. `protocol/client.ts` exports `ACTION_REGISTRY` = map actions + `GAME_ACTIONS` so the craft dialog still lists the preview action.
 
 **Done when:** the Phase 2 fixtures are green, and in the game every tool (terrain, colour, asset, layer) still works by hand.
 

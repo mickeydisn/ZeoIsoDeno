@@ -8,7 +8,7 @@
 // singletons (they live in `map/persistence/`).
 import type { MapStore } from "@engine/map/store.ts";
 import type { GeneratorSource } from "@engine/map/source.ts";
-import type { TilesActions } from "@iso-game/map/action/tilesActions.ts";
+import type { MapActions } from "@engine/map/actions/mapActions.ts";
 import { createMapModel } from "@iso-game/runtime/mapModel.ts";
 import { MapSyncManager } from "@iso-game/map/persistence/db/mapSyncManager.ts";
 import { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
@@ -27,7 +27,7 @@ export type GameServices = {
   /** The terrain generator (libs/engine/generator/map) and its map config. */
   mapGen: GeneratorSource;
   /** Runs tile actions (`cmd.*`) and marks changed chunks for saving. */
-  actions: TilesActions;
+  actions: MapActions;
   /** Building generator actions (`createBuilding`…). */
   buildActions: BuildingActions;
   /** Save queue: local database ↔ server. */
@@ -48,10 +48,15 @@ export type GameServices = {
 export function createServices(): GameServices {
   const persistence = new MapWebPersistence();
   const sync = new MapSyncManager(persistence);
-  const model = createMapModel(sync, ({ map, actions }) => {
+  const model = createMapModel(({ map, actions }) => {
     const world = new World();
     const buildActions = new BuildingActions({ world, map, actions });
     return { world, buildActions };
+  });
+  // A tile edit marks its chunk for saving.
+  model.map.onChange((tile) => {
+    const chunk = model.map.getExistingChunk(tile.cx, tile.cy);
+    if (chunk) sync.markChunkDirty(chunk);
   });
   return {
     ...model,

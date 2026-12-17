@@ -4,7 +4,7 @@
  *   deno test -A iso-engine/tests
  */
 import { assertEquals, assertThrows } from "@std/assert";
-import { iterShape } from "../map/action/utils/geometry.ts";
+import { iterShape } from "@engine/map/actions/utils/geometry.ts";
 import { ToolService } from "../tools/toolService.ts";
 import { brushTool, defineTool } from "../tools/type.ts";
 import type { AnyTool } from "../tools/type.ts";

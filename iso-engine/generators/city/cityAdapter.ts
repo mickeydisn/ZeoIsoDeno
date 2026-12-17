@@ -2,18 +2,18 @@
  * The game's side of the city generator. The algorithm is
  * `libs/engine/generator/city/sim` (the same code the City editor runs); this
  * file only gives it the game's map: tiles from the MapStore, tile actions
- * from TilesActions, buildings from the building generator.
+ * from MapActions, buildings from the building generator.
  */
 import type { MapStore } from "@engine/map/store.ts";
-import type { TilesActions } from "../../map/action/tilesActions.ts";
-import type { TileActionConf } from "../../map/action/utils/types.ts";
+import type { MapActions } from "@engine/map/actions/mapActions.ts";
+import type { TileActionConf } from "@engine/map/actions/utils/types.ts";
 import type { BuildingActions } from "../building/buildingActions.ts";
 import type { CityPathParam } from "@engine/generator/city/conf.ts";
 import { DEFAULT_CITY_PARAM } from "@engine/generator/city/conf.ts";
 import { type CityRun, SimCity } from "@engine/generator/city/sim/city.ts";
 import type { CityTile, CityWorld, Journal, TileAction } from "@engine/generator/city/sim/world.ts";
 
-export type CityModel = { map: MapStore; actions: TilesActions; buildActions: BuildingActions };
+export type CityModel = { map: MapStore; actions: MapActions; buildActions: BuildingActions };
 
 export class GameCityWorld implements CityWorld {
   journal: Journal | null = null;

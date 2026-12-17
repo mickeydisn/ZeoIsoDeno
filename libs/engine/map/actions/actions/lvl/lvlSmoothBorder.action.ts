@@ -55,7 +55,7 @@ export const lvlSmoothBorder = defineAction<
     const snapshot = new Map<string, number>();
     for (const k of border) {
       const [bx, by] = k.split(",").map(Number);
-      snapshot.set(k, ctx.fm.getTile(bx, by).lvl);
+      snapshot.set(k, ctx.map.getTile(bx, by).lvl);
     }
     // Also snapshot neighbourhood tiles that are outside the border
     for (const k of border) {
@@ -63,7 +63,7 @@ export const lvlSmoothBorder = defineAction<
       for (const n of iterShape(bx, by, avgRadius, "circle")) {
         const nk = `${n.x},${n.y}`;
         if (!snapshot.has(nk)) {
-          snapshot.set(nk, ctx.fm.getTile(n.x, n.y).lvl);
+          snapshot.set(nk, ctx.map.getTile(n.x, n.y).lvl);
         }
       }
     }
@@ -80,9 +80,8 @@ export const lvlSmoothBorder = defineAction<
           count++;
         }
       }
-      const tile = ctx.fm.getTile(bx, by);
+      const tile = ctx.map.getTile(bx, by);
       tile.lvl = count > 0 ? sum / count : tile.lvl;
-      ctx.listTilesUpdated.add(tile);
     }
   },
   {

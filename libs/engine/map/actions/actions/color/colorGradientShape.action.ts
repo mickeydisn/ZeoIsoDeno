@@ -66,14 +66,13 @@ export const colorGradientShape = defineAction<
 
     for (const p of iterShape(x, y, size, shape)) {
       const t = radialT(p.x, p.y, x, y, size);
-      const tile = ctx.fm.getTile(p.x, p.y);
+      const tile = ctx.map.getTile(p.x, p.y);
       tile.color = [
         clamp(lerp(from[0], to[0], t)),
         clamp(lerp(from[1], to[1], t)),
         clamp(lerp(from[2], to[2], t)),
         clamp(lerp(from[3], to[3], t)),
       ];
-      ctx.listTilesUpdated.add(tile);
     }
   },
   {
@@ -126,9 +125,8 @@ export const lvlGradientShape = defineAction<
 
     for (const p of iterShape(x, y, size, shape)) {
       const t = radialT(p.x, p.y, x, y, size);
-      const tile = ctx.fm.getTile(p.x, p.y);
+      const tile = ctx.map.getTile(p.x, p.y);
       tile.lvl = lerp(fromLvl, toLvl, t);
-      ctx.listTilesUpdated.add(tile);
     }
   },
 );

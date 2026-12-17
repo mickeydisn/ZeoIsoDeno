@@ -25,6 +25,7 @@ export class MapStore {
   chunkIndex: Map<number, Map<number, Chunk>> = new Map();
 
   private loader: ChunkLoader | null = null;
+  private muted = false;
   private listeners: Array<(tile: Tile) => void> = [];
   private readonly tileFactory: TileFactory;
 
@@ -47,7 +48,19 @@ export class MapStore {
 
   /** Called by the tile setters. */
   notify(tile: Tile): void {
+    if (this.muted) return;
     for (const listener of this.listeners) listener(tile);
+  }
+
+  /** Run `fn` without telling the listeners (restoring saved tiles is not an edit). */
+  silently(fn: () => void): void {
+    const was = this.muted;
+    this.muted = true;
+    try {
+      fn();
+    } finally {
+      this.muted = was;
+    }
   }
 
   /**

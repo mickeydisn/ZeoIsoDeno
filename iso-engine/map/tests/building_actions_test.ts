@@ -23,7 +23,7 @@ setBuildingConfs(list);
 const FILE = new URL("./building_actions.json", import.meta.url);
 
 Deno.test("building golden: the actions of house_a at (5, 5)", () => {
-  const model = createMapModel({ markChunkDirty: () => {} }, ({ map, actions }) => {
+  const model = createMapModel(({ map, actions }) => {
     const world = new World();
     return { world, buildActions: new BuildingActions({ world, map, actions }) };
   });

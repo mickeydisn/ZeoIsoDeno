@@ -4,7 +4,7 @@
  * `actionDrawX` file, then add one `defineStructure` line below.
  *
  *   drawStructure("oasis", x, y, { radius: 30 })  ->  list of actions
- *   tilesActions.doActions(list)                  ->  draws it
+ *   actions.doActions(list)                  ->  draws it
  */
 import type { BaseTileActionConfig } from "../utils/types.ts";
 import { actionDrawAncientCrater, type AncientCraterParams } from "./ancientCrater.structure.ts";

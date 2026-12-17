@@ -156,8 +156,6 @@ const KNOWN_CYCLE_FILES: string[] = [
   "core/bus/handlerCmd.ts",
   "core/bus/messageHandler.ts",
   "core/bus/type.ts",
-  "map/action/utils/types.ts",
-  "map/action/utils/withShape.ts",
 ];
 
 Deno.test("iso-engine/ has no import cycle between files", async () => {

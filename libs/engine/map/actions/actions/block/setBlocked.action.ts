@@ -17,9 +17,8 @@ export type SetBlockedConfig = BaseTileActionConfig & {
 export const setBlocked = defineAction<"setBlocked", SetBlockedConfig>(
   "setBlocked",
   (conf, ctx) => {
-    const tile = ctx.fm.getTile(conf.x, conf.y);
+    const tile = ctx.map.getTile(conf.x, conf.y);
     tile.isBlock = conf.isBlock ?? false;
-    ctx.listTilesUpdated.add(tile);
   },
   {
     label: "Toggle-Blocked",

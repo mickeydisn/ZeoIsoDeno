@@ -1,15 +1,11 @@
 import type { MapStore } from "@engine/map/store.ts";
-import type { Tile } from "@engine/map/tile.ts";
-import type { GameTile } from "../../gameTile.ts";
 
 // ---------------------
 // Action context passed to every action's execute()
 // ---------------------
 
 export type ActionContext = {
-  fm: MapStore;
-  listTilesUpdated: Set<Tile>;
-  listTilesWithTempItems: GameTile[];
+  map: MapStore;
 };
 
 // ---------------------

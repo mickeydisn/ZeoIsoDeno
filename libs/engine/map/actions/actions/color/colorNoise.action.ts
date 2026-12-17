@@ -53,7 +53,7 @@ export type ColorNoiseConfig = BaseTileActionConfig & {
 export const colorNoise = defineAction<"colorNoise", ColorNoiseConfig>(
   "colorNoise",
   (conf, ctx) => {
-    const tile = ctx.fm.getTile(conf.x, conf.y);
+    const tile = ctx.map.getTile(conf.x, conf.y);
     const base = normaliseColor(
       conf.color ?? tile.color ?? [128, 128, 128, 255],
     );
@@ -75,7 +75,6 @@ export const colorNoise = defineAction<"colorNoise", ColorNoiseConfig>(
         ? clamp(base[3] + (tileRandom(conf.x, conf.y, seed + 3) - 0.5) * 2 * 20)
         : base[3],
     ];
-    ctx.listTilesUpdated.add(tile);
   },
   {
     label: "Color-Noise",
@@ -144,12 +143,12 @@ export const colorSmoothShape = defineAction<
     // Snapshot colors BEFORE modifying anything to avoid order-dependency
     const snapshot = new Map<string, number[]>();
     for (const p of iterShape(conf.x, conf.y, size + smoothRadius, shape)) {
-      const tile = ctx.fm.getTile(p.x, p.y);
+      const tile = ctx.map.getTile(p.x, p.y);
       snapshot.set(`${p.x},${p.y}`, normaliseColor(tile.color));
     }
 
     for (const p of iterShape(conf.x, conf.y, size, shape)) {
-      const tile = ctx.fm.getTile(p.x, p.y);
+      const tile = ctx.map.getTile(p.x, p.y);
       const base = snapshot.get(`${p.x},${p.y}`) ?? normaliseColor(tile.color);
 
       // Collect neighbour colors from the snapshot
@@ -175,7 +174,6 @@ export const colorSmoothShape = defineAction<
         clamp(base[2] + (avgColor[2] - base[2]) * strength),
         clamp(base[3] + (avgColor[3] - base[3]) * strength),
       ];
-      ctx.listTilesUpdated.add(tile);
     }
   },
   {

@@ -1,5 +1,5 @@
 import type { MapStore } from "@engine/map/store.ts";
-import type { TilesActions } from "../../map/action/tilesActions.ts";
+import type { MapActions } from "@engine/map/actions/mapActions.ts";
 import type { World } from "../../world/world.ts";
 import { generateBuilding } from "./buildingAdapter.ts";
 import { getBuildingConfig } from "./buildingConfs.ts";
@@ -28,7 +28,7 @@ export type BuildingActionConf = CreateBuildingConfig | DestroyBuildingConfig;
 export type TileModel = {
   world: World;
   map: MapStore;
-  actions: TilesActions;
+  actions: MapActions;
 };
 
 /** What the tools and the city ask the building generator to do. */
