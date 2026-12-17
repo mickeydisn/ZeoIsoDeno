@@ -6,7 +6,9 @@ export const D2R = Math.PI / 180;
 export const SHEET = {
   TILE_W: 192,
   TILE_H: 224,
-  SCALE: 6,
+  SCALE: 5,
+  /** Vertical shift (px, down) of the stack render inside each tile */
+  OFFSET_Y: 20,
   /** Camera elevation for orthographic export (degrees) */
   ELEVATION: 28,
 } as const;

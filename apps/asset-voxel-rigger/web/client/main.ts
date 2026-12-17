@@ -682,23 +682,33 @@ if (renderAllBtn) {
           frames = createFrames();
           lastF = null;
 
-          const result = renderSpriteSheet({
-            scene,
-            joints,
-            names: NAMES,
-            frames,
-            load,
-            helpers,
-            marks,
-            exportBackground: cfg.exportBackground,
-            scale: +rZoom.value,
-            lightTo,
-            lightFrom: (c) => {
-              c.remove(sun);
-              c.remove(sun.target);
-              lightTo(cam);
-            },
-          });
+          const result = stackState.on
+            ? (() => {
+              stackState.dirty = true; // frames changed per animation
+              const canvas = baker.renderSheet(
+                AZIMUTHS,
+                SHEET.TILE_W,
+                SHEET.TILE_H,
+              );
+              return { canvas, width: canvas.width, height: canvas.height };
+            })()
+            : renderSpriteSheet({
+              scene,
+              joints,
+              names: NAMES,
+              frames,
+              load,
+              helpers,
+              marks,
+              exportBackground: cfg.exportBackground,
+              scale: +rZoom.value,
+              lightTo,
+              lightFrom: (c) => {
+                c.remove(sun);
+                c.remove(sun.target);
+                lightTo(cam);
+              },
+            });
           const group = PRESET_GROUPS.find(([, names]) =>
             names.includes(animationName)
           );
@@ -730,6 +740,7 @@ if (renderAllBtn) {
     } finally {
       renderAllBtn.disabled = false;
       frames = originalFrames;
+      stackState.dirty = true; // re-bake slices for the restored frames
       overlays.stick = originalOverlays.stick;
       overlays.fx = originalOverlays.fx;
       overlays.flame = originalOverlays.flame;

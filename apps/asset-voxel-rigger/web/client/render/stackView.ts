@@ -3,7 +3,7 @@
  */
 
 import * as THREE from "three";
-import { STACK } from "../constants.ts";
+import { SHEET, STACK } from "../constants.ts";
 import type { BakedSlices, BoxDesc, Pose, StackState } from "../types.ts";
 import { loadRaw } from "../animation/pose.ts";
 
@@ -276,6 +276,7 @@ export function createStackBaker(
           cx.beginPath();
           cx.rect(0, 0, tw, th);
           cx.clip();
+          cx.translate(0, SHEET.OFFSET_Y);
           drawStack(cx, f, (a * Math.PI) / 180, tw, th, set!, state);
           cx.restore();
         }

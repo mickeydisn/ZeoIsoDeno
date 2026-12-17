@@ -55,8 +55,9 @@ export function renderSpriteSheet(opts: {
   const oc = new THREE.OrthographicCamera(
     -W / 2 / S,
     W / 2 / S,
-    H / 2 / S,
-    -H / 2 / S,
+    // shift the frustum up so the character lands OFFSET_Y px lower in the tile
+    (H / 2 + SHEET.OFFSET_Y) / S,
+    (-H / 2 + SHEET.OFFSET_Y) / S,
     0.1,
     300,
   );
