@@ -37,7 +37,7 @@ one folder per feature, services in the context. The remaining mess is
 | 3 | **A real import cycle**: `map/` ↔ `generators/` and `map/` ↔ `world/`. The `layers_test.ts` of Phase 11 does not catch it, so "layers are clean" is only half true. | High |
 | 4 | The **iso geometry is copied three times** (Isomer copy, `@iso-engine/asset/tileIso/`, `@iso-engine/iso/projector.ts`). | Medium |
 | 5 | **Apps repeat the same server and client skeleton** 8–9 times (`configFiles.ts`, `serve*.ts`, `worker.ts`, 600–1200 line `app.ts`). | Medium |
-| 6 | **Repo root clutter**: three `.db` files tracked, `__archive__/`, `apps/tools-old/` still served, 1.3 GB `img/`. | Medium |
+| 6 | **Repo root clutter**: three `.db` files tracked, `__archive__/`, `apps/other-tools/` still served, 1.3 GB `img/`. | Medium |
 | 7 | Small stuff: singletons left in the UI, 106 `console.*` in the engine, 39 `any`, legacy `wc*` names, game data written as TypeScript. | Low |
 
 Problems 1–3 are the ones that stop the "clean scalable package" goal.
@@ -217,7 +217,7 @@ Fix:
 
 - `iso-game/world/entity/v3/` — not wired (above).
 - `iso-game/generators/building/json/detail.md` — a design note in a code folder.
-- `apps/tools-old/` — 104 files, 1.5 MB, **still served**: `webServer.ts`
+- `apps/other-tools/` — 104 files, 1.5 MB, **still served**: `webServer.ts`
   imports its `servePallet.ts` and `libs/web/appNav.ts` links to it.
 - `__archive__/` — 6.9 MB of an older engine copy (`__archive__/iso-game`,
   `IsoGame`, `web`) inside the repo.
@@ -327,7 +327,7 @@ Dockerfile
 __archive__/        6.9 MB   old engine copies
 apps/               38k lines
   map_data.db        44 KB   tracked, apps/ is not a data folder
-  tools-old/        1.5 MB   104 files, still served
+  other-tools/        1.5 MB   104 files, still served
 documents/          9.1 MB
 img/                1.3 GB   286 files tracked, not ignored
 iso-config/         2.0 MB   the editors' JSON + Constant.ts (imported by libs/)
@@ -343,7 +343,7 @@ data and an IDE session file, not source. Only `world_data/` has a purpose
 (a sample world).
 
 Proposal: `data/` (gitignored, created at start-up) for every `.db`;
-`__archive__/` and `apps/tools-old/` out of the repo (they stay in git
+`__archive__/` and `apps/other-tools/` out of the repo (they stay in git
 history, and the user can tag the commit before the delete); move
 `iso-config/Constant.ts` to `@iso-engine/config/paths.ts` so `libs/` does not
 reach outside itself.
@@ -474,7 +474,7 @@ Each phase is independent and ends with the full type check, the tests and
 ### Phase 17: Repo hygiene
 - [ ] `data/` for all `.db`; untrack `map_data.db`, `apps/map_data.db`,
   `map_data.session.sql` (5.4). *This touches git: do it by hand.*
-- [ ] Remove `apps/tools-old/` (and its two references) and `__archive__/`.
+- [ ] Remove `apps/other-tools/` (and its two references) and `__archive__/`.
 - [x] `iso-config/Constant.ts` → `@iso-engine/config/paths.ts` (43 imports rewritten).
 - [x] Delete commented-out code and `json/detail.md` (4.3). (detail.md was already gone; commented code removed from 8 engine files.)
 - [x] Decide `world/entity/v3/`: deleted (nothing imported it).
@@ -506,7 +506,7 @@ grep -rEn 'from "[^"]*(generators|world)/' --include='*.ts' iso-game/map
 # anti-pattern counts
 grep -rEn ': any\b|as any|<any>' --include='*.ts' iso-game | wc -l
 grep -rEn 'console\.(log|warn|error)' --include='*.ts' iso-game | wc -l
-grep -rn 'getInstance' --include='*.ts' iso-game apps --exclude-dir=tools-old
+grep -rn 'getInstance' --include='*.ts' iso-game apps --exclude-dir=other-tools
 # tracked data files
 git ls-files | grep -E '\.db$|\.session\.sql$'
 ```

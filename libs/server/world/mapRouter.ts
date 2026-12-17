@@ -1,14 +1,14 @@
 import { type Context, Router } from "https://deno.land/x/oak/mod.ts";
-import { MAP_API } from "@iso-engineworld/api.ts";
+import { MAP_API } from "@iso-engine/world/api.ts";
 import type {
   MapChunksReply,
   MapDeltasReply,
   MapFail,
   MapOk,
   MapSaveBody,
-} from "@iso-engineworld/api.ts";
+} from "@iso-engine/world/api.ts";
 import { worldDb } from "./serverDatabase.ts";
-import { WORLD_DEFAULT } from "@iso-engineworld/model.ts";
+import { WORLD_DEFAULT } from "@iso-engine/world/model.ts";
 
 const mapRouter = new Router();
 

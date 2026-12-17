@@ -6,35 +6,35 @@
  * A new domain: add it to CONFIG_DOMAINS (@iso-engine/config/pipeline.ts),
  * then its handler here.
  */
-import { ASSET_CONF_VERSION } from "@iso-engineconfig/paths.ts";
+import { ASSET_CONF_VERSION } from "@iso-engine/config/paths.ts";
 import { formatAssetConf, validateAssetConf } from "../assetConfigFiles.ts";
-import type { TypeAssetGroupConfig } from "@iso-engineasset/sheetConfig.ts";
+import type { TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
 import {
   defaultCityConf,
   formatCityConf,
-} from "@iso-enginegenerator/city/conf.ts";
-import { cleanRel } from "@iso-enginecore/path.ts";
+} from "@iso-engine/generator/city/conf.ts";
+import { cleanRel } from "@iso-engine/core/path.ts";
 import {
   formatConfig as formatSheetConfig,
   parseConfig as parseSheetConfig,
   validateConfig as validateSheetConfig,
-} from "@iso-engineasset/sheet/model.ts";
-import { folderOf } from "@iso-engineasset/composer/summary.ts";
+} from "@iso-engine/asset/sheet/model.ts";
+import { folderOf } from "@iso-engine/asset/composer/summary.ts";
 import {
   DEFAULT_VARIANT,
   defaultVariant,
   formatVariant,
   normalizeVariant,
   validateVariant,
-} from "@iso-enginegenerator/anim/model.ts";
+} from "@iso-engine/generator/anim/model.ts";
 import {
   defaultMapConf,
   formatMapFiles,
   parseMapFiles,
-} from "@iso-enginegenerator/map/conf.ts";
-import { MAP_TEMPLATE } from "@iso-enginegenerator/map/model.ts";
-import { MAP_FILES, type MapFiles } from "@iso-enginegenerator/map/types.ts";
-import { prepareConfig as prepareCityConfig } from "@iso-enginegenerator/city/model.ts";
+} from "@iso-engine/generator/map/conf.ts";
+import { MAP_TEMPLATE } from "@iso-engine/generator/map/model.ts";
+import { MAP_FILES, type MapFiles } from "@iso-engine/generator/map/types.ts";
+import { prepareConfig as prepareCityConfig } from "@iso-engine/generator/city/model.ts";
 import type { DomainHandler, DomainHandlers } from "./store.ts";
 
 const isObject = (v: unknown): v is Record<string, unknown> =>

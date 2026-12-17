@@ -171,10 +171,39 @@ export function slotCells(c: TypeAssetGroupConfig, row: number): TypeAssetCell[]
  */
 export function slotRows(sheet: SheetInfo | undefined, c: TypeAssetGroupConfig): number[] {
   const span = assetRowSpan(c.imgType);
-  const rows = new Set<number>();
-  for (let s = 0; s < slotCount(sheet, c); s++) rows.add(s * span);
-  for (const r of imageRows(c)) if (r >= 0) rows.add(r);
-  return [...rows].sort((a, b) => a - b);
+  const all = new Set<number>();
+  for (let s = 0; s < slotCount(sheet, c); s++) all.add(s * span);
+  for (const r of imageRows(c)) if (r >= 0) all.add(r);
+  const sorted = [...all].sort((a, b) => a - b);
+  // Unused slots keep their place; the used ones fill the used places in the
+  // order of the config's images (the order the user gave them).
+  const used = new Set(imageRows(c));
+  const order = [...new Set(imageRows(c).filter((r) => r >= 0))];
+  let k = 0;
+  return sorted.map((r) => (used.has(r) ? order[k++] : r));
+}
+
+/**
+ * Moves the image at `row` before the image of slot `before` (null: last).
+ * `before` may be an unused slot: the image goes before the next used one.
+ * The order is the config's `images` order, which is saved.
+ */
+export function moveImage(
+  c: TypeAssetGroupConfig,
+  sheet: SheetInfo | undefined,
+  row: number,
+  before: number | null,
+): boolean {
+  const from = imageAtRow(c, row);
+  if (from < 0 || row === before) return false;
+  const slots = slotRows(sheet, c);
+  const next = before === null ? null : slots.slice(slots.indexOf(before)).find((r) => r !== row && imageAtRow(c, r) >= 0) ?? null;
+  const ref = next === null ? null : c.images[imageAtRow(c, next)];
+  pinRows(c);
+  const [image] = c.images.splice(from, 1);
+  const at = ref ? c.images.indexOf(ref) : c.images.length;
+  c.images.splice(at, 0, image);
+  return at !== from;
 }
 
 /** True when the image at `row` lies (partly) outside the sheet; in a folder, when its file is missing. */
@@ -194,11 +223,6 @@ function pinRows(c: TypeAssetGroupConfig): void {
   c.images.forEach((im, i) => (im.row = rows[i]));
 }
 
-function sortImages(c: TypeAssetGroupConfig): void {
-  const rows = new Map(c.images.map((im, i) => [im, imageRow(c, im, i)]));
-  c.images.sort((a, b) => rows.get(a)! - rows.get(b)!);
-}
-
 /** Adds (with `label`, or the default one) or removes the asset of `row`. */
 export function setRowUsed(c: TypeAssetGroupConfig, row: number, used: boolean, label?: string): boolean {
   pinRows(c);
@@ -213,8 +237,9 @@ export function setRowUsed(c: TypeAssetGroupConfig, row: number, used: boolean, 
     ? { file: animFileName(slotFileIndex(c, row)), label: name }
     : { row, label: name };
   if (c.imgType === "8axes") image["8axes"] = true;
-  c.images.push(image);
-  sortImages(c);
+  // Before the first image of a later row (keeps a custom order otherwise).
+  const later = c.images.findIndex((im, n) => imageRow(c, im, n) > row);
+  c.images.splice(later < 0 ? c.images.length : later, 0, image);
   return true;
 }
 

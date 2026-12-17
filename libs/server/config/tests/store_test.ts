@@ -1,13 +1,13 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
-import { ConfigBus } from "@iso-engineconfig/bus.ts";
+import { ConfigBus } from "@iso-engine/config/bus.ts";
 import {
   affecting,
   downstreamOf,
   upstreamOf,
-} from "@iso-engineconfig/pipeline.ts";
-import type { ConfigChange } from "@iso-engineconfig/types.ts";
+} from "@iso-engine/config/pipeline.ts";
+import type { ConfigChange } from "@iso-engine/config/types.ts";
 import { formatAssetConf } from "../../assetConfigFiles.ts";
-import { MAP_FILES } from "@iso-enginegenerator/map/types.ts";
+import { MAP_FILES } from "@iso-engine/generator/map/types.ts";
 import { CONFIG_HANDLERS } from "../domains.ts";
 import { ConfigError, ConfigStore } from "../store.ts";
 

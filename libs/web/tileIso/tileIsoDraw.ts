@@ -8,14 +8,14 @@ import {
   TILE_ISO,
   TILE_ISO_COLORS as COL,
   type TileIsoConf,
-} from "@iso-engineasset/tileIso/tileIsoConfig.ts";
+} from "@iso-engine/asset/tileIso/tileIsoConfig.ts";
 import {
   formDraw,
   maskArea,
   type Pt,
   tileDiamond,
-} from "@iso-engineiso/tileOutline.ts";
-import { type PixelStats, pixelStats } from "@iso-engineasset/tileIso/fit.ts";
+} from "@iso-engine/iso/tileOutline.ts";
+import { type PixelStats, pixelStats } from "@iso-engine/asset/tileIso/fit.ts";
 
 export interface TileIsoView {
   /** The game's tile (blue). */

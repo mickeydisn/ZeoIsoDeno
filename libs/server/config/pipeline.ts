@@ -17,11 +17,14 @@
  * next one. A full run at start (`check()`) catches up with what changed
  * while the server was off.
  */
-import { ASSET_GEN_DIRECTORY_PATH, CONF_DIR } from "@iso-engineconfig/paths.ts";
-import { cleanRel } from "@iso-enginecore/path.ts";
-import { isFixedName } from "@iso-engineasset/fixedSheet.ts";
-import { summarize } from "@iso-engineasset/composer/summary.ts";
-import { CONFIG_DOMAIN_IDS } from "@iso-engineconfig/pipeline.ts";
+import {
+  ASSET_GEN_DIRECTORY_PATH,
+  CONF_DIR,
+} from "@iso-engine/config/paths.ts";
+import { cleanRel } from "@iso-engine/core/path.ts";
+import { isFixedName } from "@iso-engine/asset/fixedSheet.ts";
+import { summarize } from "@iso-engine/asset/composer/summary.ts";
+import { CONFIG_DOMAIN_IDS } from "@iso-engine/config/pipeline.ts";
 import {
   type ConfigGraph,
   configGraph,
@@ -29,10 +32,10 @@ import {
   configKey,
   type GraphEntry,
   parseKey,
-} from "@iso-engineconfig/relations.ts";
-import type { ConfigChange, RunReport } from "@iso-engineconfig/types.ts";
-import { decodePng } from "@iso-engineraster/png.ts";
-import type { Raster } from "@iso-engineraster/raster.ts";
+} from "@iso-engine/config/relations.ts";
+import type { ConfigChange, RunReport } from "@iso-engine/config/types.ts";
+import { decodePng } from "@iso-engine/raster/png.ts";
+import type { Raster } from "@iso-engine/raster/raster.ts";
 import {
   type BuildContext,
   type Builder,

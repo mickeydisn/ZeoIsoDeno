@@ -9,7 +9,7 @@
  * outside it and when a link is followed. When the app runs standalone on its
  * own port, links to the other apps point to the main server (SERVER_PORT).
  */
-import { SERVER_PORT } from "@iso-engineconfig/paths.ts";
+import { SERVER_PORT } from "@iso-engine/config/paths.ts";
 import { h } from "./dom.ts";
 
 /** Menu sections, in order: they follow the folder prefixes (game-, asset-, generator-, tools-). */
@@ -111,9 +111,9 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Generators",
   },
   {
-    id: "tools-old",
+    id: "other-tools",
     name: "Old tools",
-    path: "/tools-old/",
+    path: "/other-tools/",
     hint: "Older sprite sheet tools (pallet)",
     section: "Old tools",
   },

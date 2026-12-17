@@ -11,7 +11,7 @@ import {
   errorText,
   naturalCompare,
   safeFileName,
-} from "@iso-enginecore/path.ts";
+} from "@iso-engine/core/path.ts";
 
 export { cleanRel, errorText, naturalCompare, safeFileName };
 

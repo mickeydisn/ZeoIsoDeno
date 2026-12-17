@@ -66,3 +66,9 @@
 
 /* ---------- 4. inspector ---------- */
 .inspector .err { color: var(--danger); font-size: 12px; }
+
+.slot-bar .grip { cursor: grab; color: var(--muted); user-select: none; padding: 0 2px; }
+.slot-bar .grip[hidden] { display: none; }
+.slot.is-dragging { opacity: .5; }
+.slot.is-insert { box-shadow: 0 -3px 0 var(--accent); }
+.slot.is-insert-end { box-shadow: 0 3px 0 var(--accent); }

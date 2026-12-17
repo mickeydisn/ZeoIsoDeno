@@ -21,8 +21,8 @@
  * The + and − keys stay in the app's key handler: `map.zoom(1)`, `map.zoom(-1)`.
  * Styles: css/mapView.css (.map-pos, .map-zoom).
  */
-import { typedNum } from "@iso-enginecore/num.ts";
-import { clampPixel, pixelStep } from "@iso-enginegenerator/map/view.ts";
+import { typedNum } from "@iso-engine/core/num.ts";
+import { clampPixel, pixelStep } from "@iso-engine/generator/map/view.ts";
 import type { BlockMap } from "./blockMap.ts";
 import { writeIdle } from "./dom.ts";
 

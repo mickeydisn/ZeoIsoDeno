@@ -23,20 +23,20 @@
  * that writes its file itself, an editor, git checkout): the store compares
  * revs, so its own writes are sent once, as "store".
  */
-import { ConfigBus } from "@iso-engineconfig/bus.ts";
+import { ConfigBus } from "@iso-engine/config/bus.ts";
 import {
   CONFIG_DOMAIN_IDS,
   CONFIG_NAME,
   type ConfigDomainId,
   domainInfo,
-} from "@iso-engineconfig/pipeline.ts";
+} from "@iso-engine/config/pipeline.ts";
 import {
   type ConfigChange,
   type ConfigEntry,
   type ConfigRev,
   configRev,
   folderRev,
-} from "@iso-engineconfig/types.ts";
+} from "@iso-engine/config/types.ts";
 
 /** The text of a config as written on disk: one file, or one text per part for a folder config. */
 export type ConfigText = string | Record<string, string>;

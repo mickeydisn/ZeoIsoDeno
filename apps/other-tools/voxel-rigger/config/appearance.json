@@ -1,0 +1,33 @@
+{
+  "background": null,
+  "exportBackground": null,
+  "fov": 32,
+  "light": {
+    "sky": "#ffffff",
+    "ground": "#8d93a0",
+    "skyIntensity": 0.9,
+    "sun": "#ffffff",
+    "sunIntensity": 0.75,
+    "sunPosition": [-4, 8, 6]
+  },
+  "fx": {
+    "trail": "#ffffff",
+    "flame": "#fff6dc",
+    "flameCloudiness": 2.2,
+    "flameAngle": 25
+  },
+  "palette": {
+    "skin": "#fbd9b5",
+    "hair": "#f98d66",
+    "orange": "#e8921e",
+    "grey": "#b5bac3",
+    "greyL": "#d9dde3",
+    "dark": "#3b404d",
+    "pack": "#a9afba",
+    "eye": "#4a2f2a",
+    "mouth": "#b4574f",
+    "wood": "#8a5a2b",
+    "trim": "#555b6b"
+  },
+  "parts": {}
+}

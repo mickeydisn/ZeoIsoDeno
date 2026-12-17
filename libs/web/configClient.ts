@@ -19,8 +19,8 @@ import {
   ConfigBus,
   type ConfigFilter,
   type ConfigListener,
-} from "@iso-engineconfig/bus.ts";
-import type { ConfigDomainId } from "@iso-engineconfig/pipeline.ts";
+} from "@iso-engine/config/bus.ts";
+import type { ConfigDomainId } from "@iso-engine/config/pipeline.ts";
 import {
   CONFIG_API,
   CONFIG_CLIENT_HEADER,
@@ -28,7 +28,7 @@ import {
   type ConfigEntry,
   type ConfigRev,
   type RunReport,
-} from "@iso-engineconfig/types.ts";
+} from "@iso-engine/config/types.ts";
 import { fetchJson, jsonBody } from "./http.ts";
 
 export type { ConfigChange, ConfigEntry, ConfigFilter, RunReport };

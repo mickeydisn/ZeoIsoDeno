@@ -16,33 +16,33 @@
 import {
   ASSET_DIRECTORY_PATH,
   ASSET_GEN_DIRECTORY_PATH,
-} from "@iso-engineconfig/paths.ts";
+} from "@iso-engine/config/paths.ts";
 import {
   assetCellSize,
   assetImageCells,
   assetImageSrc,
   type TypeAssetGroupConfig,
-} from "@iso-engineasset/sheetConfig.ts";
-import { cleanRel } from "@iso-enginecore/path.ts";
-import { Raster } from "@iso-engineraster/raster.ts";
-import { encodePng } from "@iso-engineraster/png.ts";
+} from "@iso-engine/asset/sheetConfig.ts";
+import { cleanRel } from "@iso-engine/core/path.ts";
+import { Raster } from "@iso-engine/raster/raster.ts";
+import { encodePng } from "@iso-engine/raster/png.ts";
 import {
   fixedName,
   isFixedName,
   originalName,
   sourceSheets,
-} from "@iso-engineasset/fixedSheet.ts";
+} from "@iso-engine/asset/fixedSheet.ts";
 import {
   CELL_H,
   derivedRows,
   parseConfig as parseSheetConfig,
   sheetModsEmpty,
-} from "@iso-engineasset/sheet/model.ts";
-import { renderSheet } from "@iso-engineasset/sheet/render.ts";
+} from "@iso-engine/asset/sheet/model.ts";
+import { renderSheet } from "@iso-engine/asset/sheet/render.ts";
 import {
   parseConfig as parseComposerConfig,
   reconcile,
-} from "@iso-engineasset/composer/config.ts";
+} from "@iso-engine/asset/composer/config.ts";
 import {
   cutRows,
   exportJobs,
@@ -51,10 +51,10 @@ import {
   isAnimGroup,
   renderJob,
   rowLookup,
-} from "@iso-engineasset/composer/export.ts";
-import { isAnimFileName } from "@iso-engineasset/animFolder.ts";
-import type { ConfigDomainId } from "@iso-engineconfig/pipeline.ts";
-import type { ConfigEntry } from "@iso-engineconfig/types.ts";
+} from "@iso-engine/asset/composer/export.ts";
+import { isAnimFileName } from "@iso-engine/asset/animFolder.ts";
+import type { ConfigDomainId } from "@iso-engine/config/pipeline.ts";
+import type { ConfigEntry } from "@iso-engine/config/types.ts";
 import { readPngSize } from "../files.ts";
 
 /** Bumped when a renderer changes: every output is rendered again. */
@@ -247,8 +247,13 @@ const sheetBuilder: Builder = {
       ]);
       try {
         if (
-          await output(ctx, fixedRel, signature, [sourceAbs], async () =>
-            renderSheet(await ctx.decode(sourceAbs), mods))
+          await output(
+            ctx,
+            fixedRel,
+            signature,
+            [sourceAbs],
+            async () => renderSheet(await ctx.decode(sourceAbs), mods),
+          )
         ) out.files.push(fixedRel);
       } catch (error) {
         out.issues.push(`${source}: ${(error as Error).message}`);

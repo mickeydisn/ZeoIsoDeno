@@ -13,11 +13,11 @@ import {
   generateRegion,
   newNoiseCache,
   regionBuffers,
-} from "@iso-enginegenerator/map/generate.ts";
+} from "@iso-engine/generator/map/generate.ts";
 import type {
   MapConf,
   MapRegionRequest,
-} from "@iso-enginegenerator/map/types.ts";
+} from "@iso-engine/generator/map/types.ts";
 
 const cache = newNoiseCache(24);
 let compiled: { id: number; cm: CompiledMap } | null = null;

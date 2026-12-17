@@ -1,0 +1,184 @@
+/* Voxel Sprite Rigger — app-specific styles.
+   theme.css + base.css (libs/web) provide tokens and components. */
+
+html, body { height: 100%; margin: 0; }
+
+.shell {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.app {
+    display: flex;
+    justify-content: flex-end;
+    min-height: 0;
+    width: 100%;
+}
+
+#view {
+    position: relative;
+    min-height: 0;
+    min-width: 0;
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    align-content: center;
+}
+
+#view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#stack {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#hint {
+  z-index: 2;
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  color: var(--muted);
+  font-size: 12px;
+  max-width: 70%;
+}
+
+/* sidebar replaces <aside> */
+.sidebar {
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  padding: 14px;
+  overflow: auto;
+  width: 23vw;
+}
+
+/* .row — frame buttons */
+.row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* button.big — oversized action buttons */
+button.big {
+  padding: 9px 12px;
+  font-weight: 700;
+}
+
+/* .fr button — full-width frame buttons */
+.fr button {
+  flex: 1;
+  padding: 10px 0;
+  font-weight: 700;
+}
+
+/* plain label above its control (not .field) */
+label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* input[type="range"] — fill the label width */
+input[type="range"] {
+  flex: 1;
+}
+
+/* #sheet — transparent checkerboard placeholder */
+#sheet {
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: repeating-conic-gradient(var(--surface-2) 0 25%, transparent 0 50%) 0 0 / 16px 16px;
+}
+
+/* .grp — joint groups */
+.grp {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.grp > span {
+  width: 58px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.grp button {
+  padding: 4px 7px;
+  font-size: 12px;
+}
+
+/* .nums — rotation / position triple inputs */
+.nums {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.nums input {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 6px;
+  font: inherit;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-left: 4px solid;
+  border-radius: var(--radius-sm);
+}
+
+.nums input:nth-child(1) { border-left-color: #e5484d; }
+.nums input:nth-child(2) { border-left-color: #30a46c; }
+.nums input:nth-child(3) { border-left-color: #3e63dd; }
+
+/* textarea — config JSON */
+textarea {
+  width: 100%;
+  font: 12px/1.35 ui-monospace, Consolas, monospace;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  resize: vertical;
+}
+
+/* .cap — section captions */
+.cap {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+/* #msg — sprite sheet status */
+#msg {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 6px;
+  min-height: 16px;
+}
+
+@media (max-width: 760px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: 55% 45%;
+  }
+  .sidebar {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}

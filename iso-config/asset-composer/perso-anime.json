@@ -158,13 +158,13 @@
       "offset_y": 0,
       "layout": "anim"
     },
-    "Walk.png": {
+    "Gemini_Generated_Image_yhu9nyhu9nyhu9ny.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
       "layout": "anim"
     },
-    "Gemini_Generated_Image_yhu9nyhu9nyhu9ny.png": {
+    "Walk.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -4682,6 +4682,10 @@
           ]
         }
       ]
+    },
+    {
+      "name": "perso-render",
+      "rows": []
     }
   ]
 }

@@ -662,7 +662,7 @@ All with relative paths such as `../../../../iso-game/...`.
 | `mapIso/asset/assetConfigFiles.ts` | `libs/server/config`, `apps/asset-*`, `apps/generator-map` | an **oak router using `Deno.*`** inside the engine that runs in a worker |
 | `map/persistence/map/mapRouter.ts`, `user/userRouter.ts`, `db/serverDatabase.ts` | root `webServer.ts`, `apps/game-world/worldFiles.ts` | **server code** (oak + SQLite) in the engine |
 | `map/persistence/const.ts` | `@iso-engine/world`, `apps/game-world` | fine as a constant, wrong home |
-| `mapIso/grid.ts`, `worker/main/InterfaceModule.ts`, `word.ts` | `apps/tools-old/web/_archive/` | archive only |
+| `mapIso/grid.ts`, `worker/main/InterfaceModule.ts`, `word.ts` | `apps/other-tools/web/_archive/` | archive only |
 
 **`iso-game/` imports the web app** (already listed in 4.6):
 `handlers/game/handler/{handlers-interaction,tickUpdateKeyboard}.ts` →

@@ -16,13 +16,13 @@
  *   </details>
  * Styles: css/mapView.css (.filters, .filter-row, .filter-num, .filter-sub, .swatch-steep).
  */
-import { typedNum } from "@iso-enginecore/num.ts";
+import { typedNum } from "@iso-engine/core/num.ts";
 import {
   CONTOUR_STEP,
   type FilterToggle,
   type MapFilters,
   STEEP_DIFF,
-} from "@iso-enginegenerator/map/view.ts";
+} from "@iso-engine/generator/map/view.ts";
 import { esc } from "./dom.ts";
 
 /** A toggle of the app's own, shown after the shared ones and before the height lines. */

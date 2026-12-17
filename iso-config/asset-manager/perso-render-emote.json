@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "group": "perso-render-emote",
+  "mgroup": "perso-render",
+  "src": "perso-render/emote",
+  "imgType": "anim",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "images": [
+    {"file":"anim-1.png","label":"perso-render_Laugh"},
+    {"file":"anim-2.png","label":"perso-render_Cry"},
+    {"file":"anim-3.png","label":"perso-render_Angry"},
+    {"file":"anim-4.png","label":"perso-render_Love"},
+    {"file":"anim-5.png","label":"perso-render_Hello"},
+    {"file":"anim-6.png","label":"perso-render_Point_at_you"},
+    {"file":"anim-7.png","label":"perso-render_Sick"},
+    {"file":"anim-8.png","label":"perso-render_Victory"},
+    {"file":"anim-9.png","label":"perso-render_Shrug"},
+    {"file":"anim-10.png","label":"perso-render_Dance"},
+    {"file":"anim-11.png","label":"perso-render_Clap"},
+    {"file":"anim-12.png","label":"perso-render_Bow"},
+    {"file":"anim-13.png","label":"perso-render_Think"},
+    {"file":"anim-14.png","label":"perso-render_Scared"},
+    {"file":"anim-15.png","label":"perso-render_Salute"},
+    {"file":"anim-16.png","label":"perso-render_Cheer"},
+    {"file":"anim-17.png","label":"perso-render_Facepalm"},
+    {"file":"anim-18.png","label":"perso-render_Flex"},
+    {"file":"anim-19.png","label":"perso-render_Yawn"},
+    {"file":"anim-20.png","label":"perso-render_Dizzy"}
+  ]
+}
