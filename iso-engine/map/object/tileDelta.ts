@@ -3,7 +3,7 @@ import type { RecordRawItem } from "../factory/mapGenerator.ts";
 import type { ItemsBox } from "./itemsBox.ts";
 import type { Tile } from "./tile.ts";
 
-export type TileDelta = DeltaData & {
+export type FlatTileDelta = DeltaData & {
   x: number;
   y: number;
 };
@@ -15,8 +15,8 @@ function itemsEqual(a: readonly RecordRawItem[], b: readonly RecordRawItem[]): b
   return a.every((item, i) => canon(item) === canon(b[i]));
 }
 
-export function diffTile(tile: Tile): TileDelta | null {
-  const data: TileDelta = { x: tile.x, y: tile.y };
+export function diffTile(tile: Tile): FlatTileDelta | null {
+  const data: FlatTileDelta = { x: tile.x, y: tile.y };
   if (tile.lvl !== tile.genLvl2) data.lvl = tile.lvl;
   if (tile.color.some((v, i) => v !== tile.genColor[i])) {
     data.color = [...tile.color];

@@ -1,5 +1,5 @@
 /**
- * Layout generator, descended from WcBuildFactoryGenarator / WcBuildTile.
+ * Layout generator, the old building factory, now BuildingActions.
  * See ../../Generator.md.
  *
  *   INIT   place the start tile

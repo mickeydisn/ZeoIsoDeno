@@ -102,10 +102,6 @@ export class TilesMatrixAvg extends TilesMatrix{
     this.yoff = offy / this.tileScaleMod;
   }
 
-  override update(generateChunk: boolean = false): void {
-    super.update(generateChunk);
-  }
-
   protected override weight(idx: number, idy: number): number {
     if (idx === 0) return 0.5 - this.xoff;
     if (idx === this.size - 1) return 0.5 + this.xoff;

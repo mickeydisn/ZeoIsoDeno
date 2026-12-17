@@ -3,7 +3,7 @@ import type { FactoryMap } from "../factory/factoryMap.ts";
 import type { GenCell, RecordRawItem } from "../factory/mapGenerator.ts";
 import { RawTile } from "./tileRaw.ts";
 import { AXE_DIRECTION, AXE_DIRECTION2 } from "./const.ts";
-import { applyTileDelta, diffTile, type TileDelta } from "./tileDelta.ts";
+import { applyTileDelta, diffTile, type FlatTileDelta } from "./tileDelta.ts";
 
 export type TileEntityInfo = {
   name: string;
@@ -148,7 +148,7 @@ export class Tile extends RawTile {
     return diffTile(this) !== null;
   }
 
-  toDeltaJson(): TileDelta | null {
+  toDeltaJson(): FlatTileDelta | null {
     return diffTile(this);
   }
 

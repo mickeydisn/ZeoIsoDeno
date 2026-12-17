@@ -111,7 +111,7 @@ export class GraphTileNode {
 
   _isValideNearNode(node: GraphTileNode): boolean {
     const tile = node.tile;
-    return !tile.isFrise && !tile.isBlock && !tile.wcBuild;
+    return !tile.isFrise && !tile.isBlock && !tile.building;
   }
 
   getNodesAround(radius: number, step: number): GraphTileNode[] {

@@ -76,11 +76,11 @@ export class PathFactory<T extends CityTile = CityTile> {
   }
 
   private isValideTile(tile: CityTile): boolean {
-    return !tile.wcBuild && !tile.isBlock && tile.isLoaded;
+    return !tile.building && !tile.isBlock && tile.isLoaded;
   }
 
   private score(t1: CityTile, t2: CityTile): number {
-    return PathFactory.tilesMoveCount(t1, t2) - (t1.wcBuild ? 100 : 0);
+    return PathFactory.tilesMoveCount(t1, t2) - (t1.building ? 100 : 0);
   }
 
   createPath(pStart: { x: number; y: number }, pEnd: { x: number; y: number }): T[] | null {

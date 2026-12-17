@@ -21,7 +21,7 @@ check "no module global for the services (getInstance) outside persistence/ and 
       | grep -vE ":[0-9]+:\s*(//|\*|/\*)")"
 
 check "no relative path into iso-engine/ from the apps (use @iso-game/)" \
-  "$(grep -rnE "from [\"'](\.\./)+iso-engine/" apps --include='*.ts' | grep -v tools-old)"
+  "$(grep -rnE "from [\"'](\.\./)+iso-engine/" apps --include='*.ts' | grep -v other-tools)"
 
 # The rules written as tests: protocol border, no server code, layers.
 deno test -A iso-engine/tests libs/engine/tests iso-engine/map/tests apps/game-iso/tests >/dev/null 2>&1 \

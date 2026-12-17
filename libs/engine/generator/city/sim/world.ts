@@ -1,6 +1,6 @@
 /**
  * The simulator's map: stands in for the game's FactoryMap, Tile,
- * TilesActions and WcBuildActions, so the city code can run on a preview
+ * TilesActions and BuildingActions, so the city code can run on a preview
  * terrain in the browser.
  *
  * Same rules as the game's Tile: a frise tile keeps its level and its colour;
@@ -43,7 +43,7 @@ export interface CityTile {
   readonly isBlock: boolean;
   readonly isFrise: boolean;
   /** Truthy when a building covers the tile. */
-  readonly wcBuild?: unknown;
+  readonly building?: unknown;
   readonly rFlore: number;
   readonly isLoaded: boolean;
   readonly nearTiles: CityTile[];
@@ -86,8 +86,8 @@ export class SimTile implements CityTile {
   set isFrise(v: boolean) {
     if (this.idx >= 0) this.world.write("frise", this.idx, v ? 1 : 0);
   }
-  /** Building id + 1, 0 = none (truthy like the game's tile.wcBuild). */
-  get wcBuild(): number {
+  /** Building id + 1, 0 = none (truthy like the game's tile.building). */
+  get building(): number {
     return this.idx < 0 ? 0 : this.world.build[this.idx];
   }
   set color(rgb: number) {
@@ -185,7 +185,7 @@ export class SimWorld implements CityWorld {
   }
 
   /**
-   * Stands in for WcBuildActions "createBuilding": covers `buildSize` free tiles
+   * Stands in for BuildingActions "createBuilding": covers `buildSize` free tiles
    * grown at random from (x, y), flattened to the level of (x, y).
    * Returns the number of covered tiles.
    */
@@ -195,7 +195,7 @@ export class SimWorld implements CityWorld {
 
   private coverTiles(x: number, y: number, id: number, size: number, seed: number): number[] {
     const start = this.getTile(x, y);
-    if (!start.isLoaded || start.wcBuild) return [];
+    if (!start.isLoaded || start.building) return [];
     const random = rng(seed);
     const lvl = start.lvl;
     const taken: number[] = [];
@@ -203,7 +203,7 @@ export class SimWorld implements CityWorld {
     const frontier: SimTile[] = [start];
     while (frontier.length && taken.length < size) {
       const t = frontier.splice(Math.floor(random() * frontier.length), 1)[0];
-      if (t !== start && (t.isBlock || t.isFrise || t.wcBuild || Math.abs(t.lvl - lvl) > 2)) continue;
+      if (t !== start && (t.isBlock || t.isFrise || t.building || Math.abs(t.lvl - lvl) > 2)) continue;
       this.write("build", t.idx, id + 1);
       t.lvl = lvl;
       taken.push(t.idx);

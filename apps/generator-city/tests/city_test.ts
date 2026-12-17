@@ -146,8 +146,8 @@ Deno.test("model: names, colours, building types, terrain clamp", () => {
 
 /** The game's PathFactory.createPath as written (sorted array, includes). */
 function originalPath(world: SimWorld, a: SimTile, b: SimTile, axeCount: number): SimTile[] | null {
-  const valid = (t: SimTile) => !t.wcBuild && !t.isBlock && t.isLoaded;
-  const score = (t1: SimTile, t2: SimTile) => PathFactory.tilesMoveCount(t1, t2) - (t1.wcBuild ? 100 : 0);
+  const valid = (t: SimTile) => !t.building && !t.isBlock && t.isLoaded;
+  const score = (t1: SimTile, t2: SimTile) => PathFactory.tilesMoveCount(t1, t2) - (t1.building ? 100 : 0);
   const all: SimTile[] = [a];
   let open = [{ score: score(a, b), tile: a }];
   const parent: Record<string, SimTile> = {};
