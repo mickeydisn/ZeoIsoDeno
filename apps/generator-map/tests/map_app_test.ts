@@ -6,9 +6,18 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { CONFIG_DIR, readMapConfigs } from "../configFiles.ts";
-import { defaultMapConf, formatMapFile, formatMapFiles, parseMapFiles } from "../../../libs/engine/generator/map/conf.ts";
-import { generateRegion } from "../../../libs/engine/generator/map/generate.ts";
-import { ALL_LAYERS, MAP_STEPS, STEP_LAYER } from "../../../libs/engine/generator/map/layers.ts";
+import {
+  defaultMapConf,
+  formatMapFile,
+  formatMapFiles,
+  parseMapFiles,
+} from "@iso-engine/generator/map/conf.ts";
+import { generateRegion } from "@iso-engine/generator/map/generate.ts";
+import {
+  ALL_LAYERS,
+  MAP_STEPS,
+  STEP_LAYER,
+} from "@iso-engine/generator/map/layers.ts";
 import {
   dirtyFiles,
   getIn,
@@ -20,11 +29,16 @@ import {
   resetAt,
   setIn,
   uniqueName,
-} from "../../../libs/engine/generator/map/model.ts";
+} from "@iso-engine/generator/map/model.ts";
 import { DEFAULT_FILTERS, MAP_FILES } from "../web/types.ts";
 import { formatNum } from "../web/ui/inspector.ts";
-import { paintLayer } from "../../../libs/engine/generator/map/paint.ts";
-import { DIRS, groupItems, newItemGroup, setGroupField } from "../web/ui/itemGroups.ts";
+import { paintLayer } from "@iso-engine/generator/map/paint.ts";
+import {
+  DIRS,
+  groupItems,
+  newItemGroup,
+  setGroupField,
+} from "../web/ui/itemGroups.ts";
 
 Deno.test("real iso-config/generator-map/*/ folders read without problems, in the stable format", async () => {
   const configs = await readMapConfigs();
@@ -32,10 +46,19 @@ Deno.test("real iso-config/generator-map/*/ folders read without problems, in th
   for (const [name, files] of Object.entries(configs)) {
     const { conf, problems } = parseMapFiles(files);
     assertEquals(problems, [], name);
-    for (const k of MAP_FILES) assertEquals(formatMapFile(k, conf), files[k], `${name}/${k}.json is not in the stable format`);
+    for (const k of MAP_FILES) {
+      assertEquals(
+        formatMapFile(k, conf),
+        files[k],
+        `${name}/${k}.json is not in the stable format`,
+      );
+    }
   }
   // default/ holds the game's values.
-  assertEquals(parseMapFiles(configs[MAP_TEMPLATE]).conf.noise, defaultMapConf().noise);
+  assertEquals(
+    parseMapFiles(configs[MAP_TEMPLATE]).conf.noise,
+    defaultMapConf().noise,
+  );
   assert(CONFIG_DIR.endsWith("iso-config/generator-map"));
 });
 
@@ -45,11 +68,21 @@ Deno.test("server: prepareMapFiles writes only complete, valid configs", () => {
   assert("files" in ok);
   assertEquals(ok.files, files);
   assert("error" in prepareMapFiles("{"));
-  assert("error" in prepareMapFiles(JSON.stringify({ files: { ...files, items: undefined } })));
+  assert(
+    "error" in
+      prepareMapFiles(
+        JSON.stringify({ files: { ...files, items: undefined } }),
+      ),
+  );
   const world = JSON.parse(files.world);
   world.waterLvl = 999;
-  const bad = prepareMapFiles(JSON.stringify({ files: { ...files, world: JSON.stringify(world) } }));
-  assert("error" in bad && bad.error.includes("world.waterLvl"), JSON.stringify(bad));
+  const bad = prepareMapFiles(
+    JSON.stringify({ files: { ...files, world: JSON.stringify(world) } }),
+  );
+  assert(
+    "error" in bad && bad.error.includes("world.waterLvl"),
+    JSON.stringify(bad),
+  );
 });
 
 Deno.test("model: path edits, defaults, dirty files", () => {
@@ -58,11 +91,22 @@ Deno.test("model: path edits, defaults, dirty files", () => {
   const next = setIn(conf, path, 40);
   assertEquals(getIn(conf, path), 32);
   assertEquals(getIn(next, path), 40);
-  assert(isDefaultAt(conf, path) && !isDefaultAt(next, path) && !isDefaultAt(next, ["noise"]));
+  assert(
+    isDefaultAt(conf, path) && !isDefaultAt(next, path) &&
+      !isDefaultAt(next, ["noise"]),
+  );
   assertEquals(getIn(resetAt(next, path), path), 32);
   // A biome the game does not have: no default, reset keeps it.
-  const added = setIn(conf, ["biomes", "biomes", conf.biomes.biomes.length], { id: "x", name: "x", lvlType: "Coli", rgb: ["0", "0", "0"] });
-  assertEquals(resetAt(added, ["biomes", "biomes", conf.biomes.biomes.length]), added);
+  const added = setIn(conf, ["biomes", "biomes", conf.biomes.biomes.length], {
+    id: "x",
+    name: "x",
+    lvlType: "Coli",
+    rgb: ["0", "0", "0"],
+  });
+  assertEquals(
+    resetAt(added, ["biomes", "biomes", conf.biomes.biomes.length]),
+    added,
+  );
 
   const loaded = loadMap(formatMapFiles(conf));
   assertEquals(dirtyFiles(loaded), []);
@@ -87,8 +131,15 @@ Deno.test("numbers: fractions typed and shown like the game's code", () => {
 });
 
 Deno.test("layers: every step has layers, every file a first layer; every layer paints", () => {
-  assertEquals(MAP_STEPS.filter((s) => s.file).map((s) => s.file), ["noise", "relief", "biomes", "items"]);
-  for (const k of MAP_FILES) assert(ALL_LAYERS.some((l) => l.key === STEP_LAYER[k]), k);
+  assertEquals(MAP_STEPS.filter((s) => s.file).map((s) => s.file), [
+    "noise",
+    "relief",
+    "biomes",
+    "items",
+  ]);
+  for (const k of MAP_FILES) {
+    assert(ALL_LAYERS.some((l) => l.key === STEP_LAYER[k]), k);
+  }
   const conf = defaultMapConf();
   const region = generateRegion(conf, { x: -64, y: -64, size: 64, step: 2 });
   for (const layer of ALL_LAYERS) {
@@ -113,8 +164,15 @@ Deno.test("items tab: the default items group into 4-direction rows, edited toge
     for (const g of groupItems(items, b)) {
       rows++;
       entries += g.size;
-      assertEquals(g.size, 4, `${b}: ${items[g.start].key} is not a 4-direction group`);
-      assert(!g.asset.includes("#") && !/_(NE|SE|SW|NW)$/.test(g.asset), g.asset);
+      assertEquals(
+        g.size,
+        4,
+        `${b}: ${items[g.start].key} is not a 4-direction group`,
+      );
+      assert(
+        !g.asset.includes("#") && !/_(NE|SE|SW|NW)$/.test(g.asset),
+        g.asset,
+      );
     }
   }
   assertEquals(entries, items.length);
@@ -136,5 +194,9 @@ Deno.test("items tab: the default items group into 4-direction rows, edited toge
 
   const added = [...items, ...newItemGroup("-10")];
   const last = groupItems(added, "-10").at(-1)!;
-  assertEquals([last.size, last.asset, last.start], [4, "new_item", items.length]);
+  assertEquals([last.size, last.asset, last.start], [
+    4,
+    "new_item",
+    items.length,
+  ]);
 });

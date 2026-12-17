@@ -1,0 +1,3433 @@
+[
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   12,
+   12,
+   16
+  ],
+  "x": 5,
+  "y": 5
+ },
+ {
+  "func": "clearItem",
+  "x": 5,
+  "y": 5
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 5,
+  "y": 5
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   28,
+   28,
+   32
+  ],
+  "x": 5,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 5,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 5,
+  "y": 4
+ },
+ {
+  "func": "clearItem",
+  "x": 5,
+  "y": 4
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 5,
+  "y": 4
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   28,
+   28,
+   32
+  ],
+  "x": 6,
+  "y": 5
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 6,
+  "y": 5
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 6,
+  "y": 5
+ },
+ {
+  "func": "clearItem",
+  "x": 6,
+  "y": 5
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 6,
+  "y": 5
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   28,
+   28,
+   32
+  ],
+  "x": 5,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 5,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 5,
+  "y": 6
+ },
+ {
+  "func": "clearItem",
+  "x": 5,
+  "y": 6
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 5,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 4,
+  "y": 5
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 4,
+  "y": 5
+ },
+ {
+  "func": "clearItem",
+  "x": 4,
+  "y": 5
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "roof_SW#H0_S1_C128_B64",
+  "h": 1,
+  "x": 4,
+  "y": 5
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "wallDoor_NE#H4_S20_C150_B115",
+  "h": 0,
+  "x": 4,
+  "y": 5
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 4,
+  "y": 5
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 4,
+  "y": 5
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 5,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 5,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 5,
+  "y": 3
+ },
+ {
+  "func": "clearItem",
+  "x": 5,
+  "y": 3
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "platform_side_SW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 5,
+  "y": 3
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 5,
+  "y": 3
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 5,
+  "y": 3
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   28,
+   28,
+   32
+  ],
+  "x": 6,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 6,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 6,
+  "y": 4
+ },
+ {
+  "func": "clearItem",
+  "x": 6,
+  "y": 4
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 6,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 4,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 4,
+  "y": 4
+ },
+ {
+  "func": "clearItem",
+  "x": 4,
+  "y": 4
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "roof_SW#H0_S1_C128_B64",
+  "h": 1,
+  "x": 4,
+  "y": 4
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "wall_NE#H4_S20_C150_B115",
+  "h": 0,
+  "x": 4,
+  "y": 4
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 4,
+  "y": 4
+ },
+ {
+  "func": "setBlocked",
+  "isBlock": true,
+  "x": 4,
+  "y": 4
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 4,
+  "y": 4
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 7,
+  "y": 5
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 7,
+  "y": 5
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 7,
+  "y": 5
+ },
+ {
+  "func": "clearItem",
+  "x": 7,
+  "y": 5
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_NE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 7,
+  "y": 5
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 7,
+  "y": 5
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   28,
+   28,
+   32
+  ],
+  "x": 6,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 6,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 6,
+  "y": 6
+ },
+ {
+  "func": "clearItem",
+  "x": 6,
+  "y": 6
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 6,
+  "y": 6
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 5,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 5,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 5,
+  "y": 7
+ },
+ {
+  "func": "clearItem",
+  "x": 5,
+  "y": 7
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "platform_side_SW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 5,
+  "y": 7
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 5,
+  "y": 7
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 5,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 4,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 4,
+  "y": 6
+ },
+ {
+  "func": "clearItem",
+  "x": 4,
+  "y": 6
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "roof_SW#H0_S1_C128_B64",
+  "h": 1,
+  "x": 4,
+  "y": 6
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "wall_NE#H4_S20_C150_B115",
+  "h": 0,
+  "x": 4,
+  "y": 6
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 4,
+  "y": 6
+ },
+ {
+  "func": "setBlocked",
+  "isBlock": true,
+  "x": 4,
+  "y": 6
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 4,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 3,
+  "y": 5
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 3,
+  "y": 5
+ },
+ {
+  "func": "clearItem",
+  "x": 3,
+  "y": 5
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "roofCornerInner_NE#H0_S1_C128_B64",
+  "h": 1,
+  "x": 3,
+  "y": 5
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 3,
+  "y": 5
+ },
+ {
+  "func": "setBlocked",
+  "isBlock": true,
+  "x": 3,
+  "y": 5
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 3,
+  "y": 5
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 5,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 5,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 5,
+  "y": 2
+ },
+ {
+  "func": "clearItem",
+  "x": 5,
+  "y": 2
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "platform_cornerOpen_SW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 5,
+  "y": 2
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 5,
+  "y": 2
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 5,
+  "y": 2
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 6,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 6,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 6,
+  "y": 3
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 6,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 4,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 4,
+  "y": 3
+ },
+ {
+  "func": "clearItem",
+  "x": 4,
+  "y": 3
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "roofCorner_SW#H0_S1_C128_B64",
+  "h": 1,
+  "x": 4,
+  "y": 3
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "wallCorner_NW#H4_S20_C150_B115",
+  "h": 0,
+  "x": 4,
+  "y": 3
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 4,
+  "y": 3
+ },
+ {
+  "func": "setBlocked",
+  "isBlock": true,
+  "x": 4,
+  "y": 3
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 4,
+  "y": 3
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 7,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 7,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 7,
+  "y": 4
+ },
+ {
+  "func": "clearItem",
+  "x": 7,
+  "y": 4
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_NE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 7,
+  "y": 4
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 7,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 3,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 3,
+  "y": 4
+ },
+ {
+  "func": "clearItem",
+  "x": 3,
+  "y": 4
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "roofCornerInner_SE#H0_S1_C128_B64",
+  "h": 1,
+  "x": 3,
+  "y": 4
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 3,
+  "y": 4
+ },
+ {
+  "func": "setBlocked",
+  "isBlock": true,
+  "x": 3,
+  "y": 4
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 3,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 8,
+  "y": 5
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 8,
+  "y": 5
+ },
+ {
+  "func": "clearItem",
+  "x": 8,
+  "y": 5
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 8,
+  "y": 5
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 7,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 7,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 7,
+  "y": 6
+ },
+ {
+  "func": "clearItem",
+  "x": 7,
+  "y": 6
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_NE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 7,
+  "y": 6
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 7,
+  "y": 6
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 6,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 6,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 6,
+  "y": 7
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 6,
+  "y": 7
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 5,
+  "y": 8
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 5,
+  "y": 8
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 5,
+  "y": 8
+ },
+ {
+  "func": "clearItem",
+  "x": 5,
+  "y": 8
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "platform_cornerOpen_NW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 5,
+  "y": 8
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 5,
+  "y": 8
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 5,
+  "y": 8
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 4,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 4,
+  "y": 7
+ },
+ {
+  "func": "clearItem",
+  "x": 4,
+  "y": 7
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "roofCorner_NW#H0_S1_C128_B64",
+  "h": 1,
+  "x": 4,
+  "y": 7
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "wallCorner_NE#H4_S20_C150_B115",
+  "h": 0,
+  "x": 4,
+  "y": 7
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 4,
+  "y": 7
+ },
+ {
+  "func": "setBlocked",
+  "isBlock": true,
+  "x": 4,
+  "y": 7
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 4,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 3,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 3,
+  "y": 6
+ },
+ {
+  "func": "clearItem",
+  "x": 3,
+  "y": 6
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "roof_NE#H0_S1_C128_B64",
+  "h": 1,
+  "x": 3,
+  "y": 6
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "wall_SW#H4_S20_C150_B115",
+  "h": 0,
+  "x": 3,
+  "y": 6
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 3,
+  "y": 6
+ },
+ {
+  "func": "setBlocked",
+  "isBlock": true,
+  "x": 3,
+  "y": 6
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 3,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 2,
+  "y": 5
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 2,
+  "y": 5
+ },
+ {
+  "func": "clearItem",
+  "x": 2,
+  "y": 5
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "roofCorner_NE#H0_S1_C128_B64",
+  "h": 1,
+  "x": 2,
+  "y": 5
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "wallCorner_SE#H4_S20_C150_B115",
+  "h": 0,
+  "x": 2,
+  "y": 5
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 2,
+  "y": 5
+ },
+ {
+  "func": "setBlocked",
+  "isBlock": true,
+  "x": 2,
+  "y": 5
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 2,
+  "y": 5
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 6,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 6,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 6,
+  "y": 2
+ },
+ {
+  "func": "clearItem",
+  "x": 6,
+  "y": 2
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_NE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 6,
+  "y": 2
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 6,
+  "y": 2
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 7,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 7,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 7,
+  "y": 3
+ },
+ {
+  "func": "clearItem",
+  "x": 7,
+  "y": 3
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_corner_NW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 7,
+  "y": 3
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 7,
+  "y": 3
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 4,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 4,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 4,
+  "y": 2
+ },
+ {
+  "func": "clearItem",
+  "x": 4,
+  "y": 2
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "platform_side_SE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 4,
+  "y": 2
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 4,
+  "y": 2
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 4,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 3,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 3,
+  "y": 3
+ },
+ {
+  "func": "clearItem",
+  "x": 3,
+  "y": 3
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "roofCorner_SE#H0_S1_C128_B64",
+  "h": 1,
+  "x": 3,
+  "y": 3
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "wallCorner_SW#H4_S20_C150_B115",
+  "h": 0,
+  "x": 3,
+  "y": 3
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 3,
+  "y": 3
+ },
+ {
+  "func": "setBlocked",
+  "isBlock": true,
+  "x": 3,
+  "y": 3
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 3,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 8,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 8,
+  "y": 4
+ },
+ {
+  "func": "clearItem",
+  "x": 8,
+  "y": 4
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 8,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 2,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 2,
+  "y": 4
+ },
+ {
+  "func": "clearItem",
+  "x": 2,
+  "y": 4
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "roofCorner_SE#H0_S1_C128_B64",
+  "h": 1,
+  "x": 2,
+  "y": 4
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "wallCorner_SW#H4_S20_C150_B115",
+  "h": 0,
+  "x": 2,
+  "y": 4
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 2,
+  "y": 4
+ },
+ {
+  "func": "setBlocked",
+  "isBlock": true,
+  "x": 2,
+  "y": 4
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 2,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 8,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 8,
+  "y": 6
+ },
+ {
+  "func": "clearItem",
+  "x": 8,
+  "y": 6
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 8,
+  "y": 6
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 7,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 7,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 7,
+  "y": 7
+ },
+ {
+  "func": "clearItem",
+  "x": 7,
+  "y": 7
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_corner_NE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 7,
+  "y": 7
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 7,
+  "y": 7
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 6,
+  "y": 8
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 6,
+  "y": 8
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 6,
+  "y": 8
+ },
+ {
+  "func": "clearItem",
+  "x": 6,
+  "y": 8
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_NE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 6,
+  "y": 8
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 6,
+  "y": 8
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 4,
+  "y": 8
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 4,
+  "y": 8
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 4,
+  "y": 8
+ },
+ {
+  "func": "clearItem",
+  "x": 4,
+  "y": 8
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "platform_side_NW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 4,
+  "y": 8
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 4,
+  "y": 8
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 4,
+  "y": 8
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 3,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 3,
+  "y": 7
+ },
+ {
+  "func": "clearItem",
+  "x": 3,
+  "y": 7
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "roofCorner_NE#H0_S1_C128_B64",
+  "h": 1,
+  "x": 3,
+  "y": 7
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "wallCorner_SE#H4_S20_C150_B115",
+  "h": 0,
+  "x": 3,
+  "y": 7
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 3,
+  "y": 7
+ },
+ {
+  "func": "setBlocked",
+  "isBlock": true,
+  "x": 3,
+  "y": 7
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 3,
+  "y": 7
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 2,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 2,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 2,
+  "y": 6
+ },
+ {
+  "func": "clearItem",
+  "x": 2,
+  "y": 6
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "platform_cornerDot_SW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 2,
+  "y": 6
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 2,
+  "y": 6
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 2,
+  "y": 6
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 1,
+  "y": 5
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 1,
+  "y": 5
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 1,
+  "y": 5
+ },
+ {
+  "func": "clearItem",
+  "x": 1,
+  "y": 5
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "platform_side_NE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 1,
+  "y": 5
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 1,
+  "y": 5
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 1,
+  "y": 5
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 7,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 7,
+  "y": 2
+ },
+ {
+  "func": "clearItem",
+  "x": 7,
+  "y": 2
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 7,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 8,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 8,
+  "y": 3
+ },
+ {
+  "func": "clearItem",
+  "x": 8,
+  "y": 3
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 8,
+  "y": 3
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 4,
+  "y": 1
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 4,
+  "y": 1
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 4,
+  "y": 1
+ },
+ {
+  "func": "clearItem",
+  "x": 4,
+  "y": 1
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_NW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 4,
+  "y": 1
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 4,
+  "y": 1
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 3,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 3,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 3,
+  "y": 2
+ },
+ {
+  "func": "clearItem",
+  "x": 3,
+  "y": 2
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "platform_side_SE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 3,
+  "y": 2
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 3,
+  "y": 2
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 3,
+  "y": 2
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 2,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 2,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 2,
+  "y": 3
+ },
+ {
+  "func": "clearItem",
+  "x": 2,
+  "y": 3
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "platform_cornerDot_NW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 2,
+  "y": 3
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 2,
+  "y": 3
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 2,
+  "y": 3
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 1,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 1,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 1,
+  "y": 4
+ },
+ {
+  "func": "clearItem",
+  "x": 1,
+  "y": 4
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "platform_side_NE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 1,
+  "y": 4
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 1,
+  "y": 4
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 1,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 8,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 8,
+  "y": 7
+ },
+ {
+  "func": "clearItem",
+  "x": 8,
+  "y": 7
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 8,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 7,
+  "y": 8
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 7,
+  "y": 8
+ },
+ {
+  "func": "clearItem",
+  "x": 7,
+  "y": 8
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 7,
+  "y": 8
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 4,
+  "y": 9
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 4,
+  "y": 9
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 4,
+  "y": 9
+ },
+ {
+  "func": "clearItem",
+  "x": 4,
+  "y": 9
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_SE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 4,
+  "y": 9
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 4,
+  "y": 9
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 3,
+  "y": 8
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 3,
+  "y": 8
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 3,
+  "y": 8
+ },
+ {
+  "func": "clearItem",
+  "x": 3,
+  "y": 8
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "platform_side_NW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 3,
+  "y": 8
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 3,
+  "y": 8
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 3,
+  "y": 8
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 2,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 2,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 2,
+  "y": 7
+ },
+ {
+  "func": "clearItem",
+  "x": 2,
+  "y": 7
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "platform_side_NE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 2,
+  "y": 7
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 2,
+  "y": 7
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 2,
+  "y": 7
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 1,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 1,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 1,
+  "y": 6
+ },
+ {
+  "func": "clearItem",
+  "x": 1,
+  "y": 6
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "platform_cornerOpen_NE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 1,
+  "y": 6
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 1,
+  "y": 6
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 1,
+  "y": 6
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 0,
+  "y": 5
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 0,
+  "y": 5
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 0,
+  "y": 5
+ },
+ {
+  "func": "clearItem",
+  "x": 0,
+  "y": 5
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_SW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 0,
+  "y": 5
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 0,
+  "y": 5
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 5,
+  "y": 1
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 5,
+  "y": 1
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 5,
+  "y": 1
+ },
+ {
+  "func": "clearItem",
+  "x": 5,
+  "y": 1
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_NW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 5,
+  "y": 1
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 5,
+  "y": 1
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 3,
+  "y": 1
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 3,
+  "y": 1
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 3,
+  "y": 1
+ },
+ {
+  "func": "clearItem",
+  "x": 3,
+  "y": 1
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_NW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 3,
+  "y": 1
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 3,
+  "y": 1
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 2,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 2,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 2,
+  "y": 2
+ },
+ {
+  "func": "clearItem",
+  "x": 2,
+  "y": 2
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "platform_cornerOpen_SE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 2,
+  "y": 2
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 2,
+  "y": 2
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 2,
+  "y": 2
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 1,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 1,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 1,
+  "y": 3
+ },
+ {
+  "func": "clearItem",
+  "x": 1,
+  "y": 3
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "platform_cornerOpen_SE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 1,
+  "y": 3
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 1,
+  "y": 3
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 1,
+  "y": 3
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 0,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 0,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 0,
+  "y": 4
+ },
+ {
+  "func": "clearItem",
+  "x": 0,
+  "y": 4
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_SW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 0,
+  "y": 4
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 0,
+  "y": 4
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 5,
+  "y": 9
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 5,
+  "y": 9
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 5,
+  "y": 9
+ },
+ {
+  "func": "clearItem",
+  "x": 5,
+  "y": 9
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_SE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 5,
+  "y": 9
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 5,
+  "y": 9
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 3,
+  "y": 9
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 3,
+  "y": 9
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 3,
+  "y": 9
+ },
+ {
+  "func": "clearItem",
+  "x": 3,
+  "y": 9
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_SE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 3,
+  "y": 9
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 3,
+  "y": 9
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 2,
+  "y": 8
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 2,
+  "y": 8
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 2,
+  "y": 8
+ },
+ {
+  "func": "clearItem",
+  "x": 2,
+  "y": 8
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "platform_cornerOpen_NE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 2,
+  "y": 8
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 2,
+  "y": 8
+ },
+ {
+  "func": "setFrise",
+  "isFrise": true,
+  "x": 2,
+  "y": 8
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 1,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 1,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 1,
+  "y": 7
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 1,
+  "y": 7
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 0,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 0,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 0,
+  "y": 6
+ },
+ {
+  "func": "clearItem",
+  "x": 0,
+  "y": 6
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_SW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 0,
+  "y": 6
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 0,
+  "y": 6
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 2,
+  "y": 1
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 2,
+  "y": 1
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 2,
+  "y": 1
+ },
+ {
+  "func": "clearItem",
+  "x": 2,
+  "y": 1
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_NW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 2,
+  "y": 1
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 2,
+  "y": 1
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 1,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 1,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 1,
+  "y": 2
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 1,
+  "y": 2
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 0,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 0,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 0,
+  "y": 3
+ },
+ {
+  "func": "clearItem",
+  "x": 0,
+  "y": 3
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_SW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 0,
+  "y": 3
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 0,
+  "y": 3
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 2,
+  "y": 9
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 2,
+  "y": 9
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 2,
+  "y": 9
+ },
+ {
+  "func": "clearItem",
+  "x": 2,
+  "y": 9
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_SE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 2,
+  "y": 9
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 2,
+  "y": 9
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 1,
+  "y": 8
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 1,
+  "y": 8
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 1,
+  "y": 8
+ },
+ {
+  "func": "clearItem",
+  "x": 1,
+  "y": 8
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_simple_SW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 1,
+  "y": 8
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 1,
+  "y": 8
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 0,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 0,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 0,
+  "y": 7
+ },
+ {
+  "func": "clearItem",
+  "x": 0,
+  "y": 7
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_corner_SE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 0,
+  "y": 7
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 0,
+  "y": 7
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 1,
+  "y": 1
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 1,
+  "y": 1
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 1,
+  "y": 1
+ },
+ {
+  "func": "clearItem",
+  "x": 1,
+  "y": 1
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_corner_SW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 1,
+  "y": 1
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 1,
+  "y": 1
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 0,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 0,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 0,
+  "y": 2
+ },
+ {
+  "func": "clearItem",
+  "x": 0,
+  "y": 2
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_corner_SW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 0,
+  "y": 2
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 0,
+  "y": 2
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 1,
+  "y": 9
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 1,
+  "y": 9
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 1,
+  "y": 9
+ },
+ {
+  "func": "clearItem",
+  "x": 1,
+  "y": 9
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_corner_SE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 1,
+  "y": 9
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 1,
+  "y": 9
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 0,
+  "y": 8
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 0,
+  "y": 8
+ },
+ {
+  "func": "clearItem",
+  "x": 0,
+  "y": 8
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 0,
+  "y": 8
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 6,
+  "y": 1
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 6,
+  "y": 1
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 6,
+  "y": 1
+ },
+ {
+  "func": "clearItem",
+  "x": 6,
+  "y": 1
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_corner_NW#H14_S50_C150_B115",
+  "h": 0,
+  "x": 6,
+  "y": 1
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 6,
+  "y": 1
+ },
+ {
+  "func": "colorSquare",
+  "size": 1,
+  "color": [
+   92,
+   92,
+   92
+  ],
+  "x": 6,
+  "y": 9
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 6,
+  "y": 9
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 6,
+  "y": 9
+ },
+ {
+  "func": "clearItem",
+  "x": 6,
+  "y": 9
+ },
+ {
+  "func": "itemAddKey",
+  "assetKey": "fence_corner_NE#H14_S50_C150_B115",
+  "h": 0,
+  "x": 6,
+  "y": 9
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 6,
+  "y": 9
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": -1,
+  "y": 5
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": -1,
+  "y": 5
+ },
+ {
+  "func": "clearItem",
+  "x": -1,
+  "y": 5
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": -1,
+  "y": 5
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": -1,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": -1,
+  "y": 4
+ },
+ {
+  "func": "clearItem",
+  "x": -1,
+  "y": 4
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": -1,
+  "y": 4
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": -1,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": -1,
+  "y": 6
+ },
+ {
+  "func": "clearItem",
+  "x": -1,
+  "y": 6
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": -1,
+  "y": 6
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": -1,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": -1,
+  "y": 3
+ },
+ {
+  "func": "clearItem",
+  "x": -1,
+  "y": 3
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": -1,
+  "y": 3
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": -1,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": -1,
+  "y": 7
+ },
+ {
+  "func": "clearItem",
+  "x": -1,
+  "y": 7
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": -1,
+  "y": 7
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 0,
+  "y": 1
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 0,
+  "y": 1
+ },
+ {
+  "func": "clearItem",
+  "x": 0,
+  "y": 1
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 0,
+  "y": 1
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": -1,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": -1,
+  "y": 2
+ },
+ {
+  "func": "clearItem",
+  "x": -1,
+  "y": 2
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": -1,
+  "y": 2
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 3,
+  "y": 0
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 3,
+  "y": 0
+ },
+ {
+  "func": "clearItem",
+  "x": 3,
+  "y": 0
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 3,
+  "y": 0
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 4,
+  "y": 0
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 4,
+  "y": 0
+ },
+ {
+  "func": "clearItem",
+  "x": 4,
+  "y": 0
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 4,
+  "y": 0
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 2,
+  "y": 0
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 2,
+  "y": 0
+ },
+ {
+  "func": "clearItem",
+  "x": 2,
+  "y": 0
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 2,
+  "y": 0
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 5,
+  "y": 0
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 5,
+  "y": 0
+ },
+ {
+  "func": "clearItem",
+  "x": 5,
+  "y": 0
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 5,
+  "y": 0
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 1,
+  "y": 0
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 1,
+  "y": 0
+ },
+ {
+  "func": "clearItem",
+  "x": 1,
+  "y": 0
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 1,
+  "y": 0
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 6,
+  "y": 0
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 6,
+  "y": 0
+ },
+ {
+  "func": "clearItem",
+  "x": 6,
+  "y": 0
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 6,
+  "y": 0
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 7,
+  "y": 1
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 7,
+  "y": 1
+ },
+ {
+  "func": "clearItem",
+  "x": 7,
+  "y": 1
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 7,
+  "y": 1
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 4,
+  "y": 10
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 4,
+  "y": 10
+ },
+ {
+  "func": "clearItem",
+  "x": 4,
+  "y": 10
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 4,
+  "y": 10
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 5,
+  "y": 10
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 5,
+  "y": 10
+ },
+ {
+  "func": "clearItem",
+  "x": 5,
+  "y": 10
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 5,
+  "y": 10
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 3,
+  "y": 10
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 3,
+  "y": 10
+ },
+ {
+  "func": "clearItem",
+  "x": 3,
+  "y": 10
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 3,
+  "y": 10
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 7,
+  "y": 9
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 7,
+  "y": 9
+ },
+ {
+  "func": "clearItem",
+  "x": 7,
+  "y": 9
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 7,
+  "y": 9
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 6,
+  "y": 10
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 6,
+  "y": 10
+ },
+ {
+  "func": "clearItem",
+  "x": 6,
+  "y": 10
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 6,
+  "y": 10
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 2,
+  "y": 10
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 2,
+  "y": 10
+ },
+ {
+  "func": "clearItem",
+  "x": 2,
+  "y": 10
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 2,
+  "y": 10
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 1,
+  "y": 10
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 1,
+  "y": 10
+ },
+ {
+  "func": "clearItem",
+  "x": 1,
+  "y": 10
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 1,
+  "y": 10
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 5,
+  "x": 0,
+  "y": 9
+ },
+ {
+  "func": "lvlAvgSquare",
+  "size": 7,
+  "x": 0,
+  "y": 9
+ },
+ {
+  "func": "clearItem",
+  "x": 0,
+  "y": 9
+ },
+ {
+  "func": "lvlSet",
+  "lvl": 157.50474945371872,
+  "x": 0,
+  "y": 9
+ }
+]

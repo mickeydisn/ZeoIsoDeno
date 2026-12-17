@@ -2,8 +2,8 @@
  * The map at a replay step, and its pixels (one pixel per tile). No DOM:
  * the stage puts the pixels in an ImageData drawn over the nav map.
  */
-import type { SimResult } from "../../../../libs/engine/generator/city/sim/run.ts";
-import type { Journal } from "../../../../libs/engine/generator/city/sim/world.ts";
+import type { SimResult } from "@iso-engine/generator/city/sim/run.ts";
+import type { Journal } from "@iso-engine/generator/city/sim/world.ts";
 
 export interface Layers {
   /** Light and shadow from the levels (the Variations' thumbnails; the map has its Shade filter). */
@@ -15,7 +15,14 @@ export interface Layers {
   power: boolean;
 }
 
-export const DEFAULT_LAYERS: Layers = { relief: true, roads: true, buildings: true, frise: false, graph: true, power: false };
+export const DEFAULT_LAYERS: Layers = {
+  relief: true,
+  roads: true,
+  buildings: true,
+  frise: false,
+  graph: true,
+  power: false,
+};
 
 /** Tile layers after the first `step` steps. */
 export interface Frame {
@@ -28,9 +35,15 @@ export interface Frame {
 
 function apply(frame: Frame, j: Journal): void {
   for (let i = 0; i < j.lvl.length; i += 2) frame.lvl[j.lvl[i]] = j.lvl[i + 1];
-  for (let i = 0; i < j.color.length; i += 2) frame.color[j.color[i]] = j.color[i + 1];
-  for (let i = 0; i < j.frise.length; i += 2) frame.frise[j.frise[i]] = j.frise[i + 1];
-  for (let i = 0; i < j.build.length; i += 2) frame.build[j.build[i]] = j.build[i + 1];
+  for (let i = 0; i < j.color.length; i += 2) {
+    frame.color[j.color[i]] = j.color[i + 1];
+  }
+  for (let i = 0; i < j.frise.length; i += 2) {
+    frame.frise[j.frise[i]] = j.frise[i + 1];
+  }
+  for (let i = 0; i < j.build.length; i += 2) {
+    frame.build[j.build[i]] = j.build[i + 1];
+  }
 }
 
 /** Keeps the last frame: moving forward applies only the new steps. */
@@ -69,17 +82,24 @@ export function typeColor(index: number): RGB {
   const s = 0.62, l = 0.62;
   const k = (n: number) => (n + hue / 30) % 12;
   const a = s * Math.min(l, 1 - l);
-  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  const f = (n: number) =>
+    l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
   return [f(0) * 255, f(8) * 255, f(4) * 255];
 }
 
-export const cssRgb = (c: readonly number[]) => `rgb(${c.map((v) => Math.round(v)).join(",")})`;
+export const cssRgb = (c: readonly number[]) =>
+  `rgb(${c.map((v) => Math.round(v)).join(",")})`;
 
 /** Building id + 1 -> index of its type in `types`. */
-export function buildingTypeIndex(result: SimResult, types: readonly string[]): Map<number, number> {
+export function buildingTypeIndex(
+  result: SimResult,
+  types: readonly string[],
+): Map<number, number> {
   const out = new Map<number, number>();
   for (const s of result.steps) {
-    if (s.building) out.set(s.building.id + 1, Math.max(0, types.indexOf(s.building.type)));
+    if (s.building) {
+      out.set(s.building.id + 1, Math.max(0, types.indexOf(s.building.type)));
+    }
   }
   return out;
 }
@@ -102,7 +122,9 @@ export function paintFrame(
     for (let x = 0; x < size; x++) {
       const i = y * size + x;
       if (!ground) {
-        const city = (layers.roads && frame.color[i] !== -1) || (layers.frise && frame.frise[i]) || (layers.buildings && frame.build[i]);
+        const city = (layers.roads && frame.color[i] !== -1) ||
+          (layers.frise && frame.frise[i]) ||
+          (layers.buildings && frame.build[i]);
         if (!city) {
           out[i * 4 + 3] = 0;
           continue;
@@ -116,19 +138,30 @@ export function paintFrame(
         const p = frame.color[i];
         c = [(p >> 16) & 255, (p >> 8) & 255, p & 255];
       }
-      if (layers.frise && frame.frise[i]) c = [c[0] * 0.6 + FRISE[0] * 0.4, c[1] * 0.6 + FRISE[1] * 0.4, c[2] * 0.6 + FRISE[2] * 0.4];
+      if (layers.frise && frame.frise[i]) {
+        c = [
+          c[0] * 0.6 + FRISE[0] * 0.4,
+          c[1] * 0.6 + FRISE[1] * 0.4,
+          c[2] * 0.6 + FRISE[2] * 0.4,
+        ];
+      }
       const b = frame.build[i];
       if (layers.buildings && b) {
         const tc = typeColor(typeIndex.get(b) ?? 0);
         // Darker on the edge of a building.
-        const edge = (x > 0 && frame.build[i - 1] !== b) || (y > 0 && frame.build[i - size] !== b) ||
-          (x < size - 1 && frame.build[i + 1] !== b) || (y < size - 1 && frame.build[i + size] !== b);
+        const edge = (x > 0 && frame.build[i - 1] !== b) ||
+          (y > 0 && frame.build[i - size] !== b) ||
+          (x < size - 1 && frame.build[i + 1] !== b) ||
+          (y < size - 1 && frame.build[i + size] !== b);
         c = edge ? [tc[0] * 0.55, tc[1] * 0.55, tc[2] * 0.55] : tc;
       }
 
       let shade = 1;
       if (layers.relief && x > 0 && y > 0 && !water[i]) {
-        shade = Math.max(0.65, Math.min(1.35, 1 + (lvl - frame.lvl[i - size - 1]) * 0.06));
+        shade = Math.max(
+          0.65,
+          Math.min(1.35, 1 + (lvl - frame.lvl[i - size - 1]) * 0.06),
+        );
       }
       const o = i * 4;
       out[o] = c[0] * shade;

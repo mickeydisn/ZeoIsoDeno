@@ -21,12 +21,21 @@
  * Errors answer { error } (the shape every app UI shows).
  */
 import { type Context, Router } from "https://deno.land/x/oak/mod.ts";
-import { CONFIG_DOMAIN_IDS, CONFIG_DOMAINS, type ConfigDomainId, isConfigDomain } from "../../engine/config/pipeline.ts";
-import { CONFIG_API, CONFIG_CLIENT_HEADER, type ConfigChange } from "../../engine/config/types.ts";
+import {
+  CONFIG_DOMAIN_IDS,
+  CONFIG_DOMAINS,
+  type ConfigDomainId,
+  isConfigDomain,
+} from "@iso-engineconfig/pipeline.ts";
+import {
+  CONFIG_API,
+  CONFIG_CLIENT_HEADER,
+  type ConfigChange,
+} from "@iso-engineconfig/types.ts";
 import { fail } from "../files.ts";
 import { ConfigError, type ConfigStore } from "./store.ts";
 import type { ConfigPipeline } from "./pipeline.ts";
-import { type ConfigKey, configKey } from "../../engine/config/relations.ts";
+import { type ConfigKey, configKey } from "@iso-engineconfig/relations.ts";
 
 type Params = { domain?: string; name?: string };
 
@@ -42,13 +51,17 @@ function domainParam(ctx: Context): ConfigDomainId | null {
 
 /** Answers a ConfigError with its status; anything else with 500. */
 function answerError(ctx: Context, error: unknown): void {
-  if (error instanceof ConfigError) return fail(ctx, error.status, error.message);
+  if (error instanceof ConfigError) {
+    return fail(ctx, error.status, error.message);
+  }
   console.error("config store:", error);
   fail(ctx, 500, (error as Error).message);
 }
 
-const ifMatch = (ctx: Context): string | undefined => ctx.request.headers.get("If-Match")?.replace(/^W\/|"/g, "") || undefined;
-const by = (ctx: Context): string | undefined => ctx.request.headers.get(CONFIG_CLIENT_HEADER) ?? undefined;
+const ifMatch = (ctx: Context): string | undefined =>
+  ctx.request.headers.get("If-Match")?.replace(/^W\/|"/g, "") || undefined;
+const by = (ctx: Context): string | undefined =>
+  ctx.request.headers.get(CONFIG_CLIENT_HEADER) ?? undefined;
 
 /** The changes of `store` as an event stream (until the client goes). */
 function eventStream(store: ConfigStore): ReadableStream<Uint8Array> {
@@ -63,7 +76,11 @@ function eventStream(store: ConfigStore): ReadableStream<Uint8Array> {
           stop();
         }
       };
-      const off = store.bus.on({}, (c: ConfigChange) => send(`id: ${c.seq}\ndata: ${JSON.stringify(c)}\n\n`));
+      const off = store.bus.on(
+        {},
+        (c: ConfigChange) =>
+          send(`id: ${c.seq}\ndata: ${JSON.stringify(c)}\n\n`),
+      );
       const ping = setInterval(() => send(": ping\n\n"), PING_MS);
       stop = () => {
         off();
@@ -78,11 +95,19 @@ function eventStream(store: ConfigStore): ReadableStream<Uint8Array> {
 }
 
 /** Adds the routes of `store` (and its pipeline) to `router` (or to a new one). Starts the store's watcher and the pipeline. */
-export function configRoutes(store: ConfigStore, pipeline?: ConfigPipeline, router = new Router()): Router {
-  void store.watch().then(() => pipeline?.start()).catch((e) => console.error("config store: cannot watch iso-config/:", e));
+export function configRoutes(
+  store: ConfigStore,
+  pipeline?: ConfigPipeline,
+  router = new Router(),
+): Router {
+  void store.watch().then(() => pipeline?.start()).catch((e) =>
+    console.error("config store: cannot watch iso-config/:", e)
+  );
 
   router.get(CONFIG_API, (ctx) => {
-    ctx.response.body = { domains: CONFIG_DOMAIN_IDS.map((id) => ({ id, ...CONFIG_DOMAINS[id] })) };
+    ctx.response.body = {
+      domains: CONFIG_DOMAIN_IDS.map((id) => ({ id, ...CONFIG_DOMAINS[id] })),
+    };
   });
 
   // Before /:domain, which would take "events", "graph"... for a domain.
@@ -96,23 +121,41 @@ export function configRoutes(store: ConfigStore, pipeline?: ConfigPipeline, rout
       const key = configKey(domain, ctx.params.name ?? "");
       const graph = await pipeline.currentGraph();
       if (!graph.has(key)) return fail(ctx, 404, `${key}: no such config`);
-      ctx.response.body = { key, upstream: graph.upstream(key), downstream: graph.downstream(key) };
+      ctx.response.body = {
+        key,
+        upstream: graph.upstream(key),
+        downstream: graph.downstream(key),
+      };
     });
     router.get(`${CONFIG_API}/pipeline`, (ctx) => {
       ctx.response.headers.set("Cache-Control", "no-store");
       ctx.response.body = { history: pipeline.history };
     });
     router.post(`${CONFIG_API}/build`, async (ctx) => {
-      const body = await ctx.request.body.json().catch(() => ({})) as { key?: string; force?: boolean };
+      const body = await ctx.request.body.json().catch(() => ({})) as {
+        key?: string;
+        force?: boolean;
+      };
       const before = pipeline.history[0];
       if (body.key) {
         const graph = await pipeline.currentGraph();
-        if (!graph.has(body.key as ConfigKey)) return fail(ctx, 404, `${body.key}: no such config`);
-        pipeline.enqueue([body.key as ConfigKey], "request", body.force === true);
+        if (!graph.has(body.key as ConfigKey)) {
+          return fail(ctx, 404, `${body.key}: no such config`);
+        }
+        pipeline.enqueue(
+          [body.key as ConfigKey],
+          "request",
+          body.force === true,
+        );
       } else pipeline.check("request");
       await new Promise((r) => setTimeout(r, 50));
       await pipeline.idle();
-      ctx.response.body = { reports: pipeline.history.slice(0, Math.max(1, pipeline.history.indexOf(before))) };
+      ctx.response.body = {
+        reports: pipeline.history.slice(
+          0,
+          Math.max(1, pipeline.history.indexOf(before)),
+        ),
+      };
     });
   }
 
@@ -139,7 +182,13 @@ export function configRoutes(store: ConfigStore, pipeline?: ConfigPipeline, rout
     if (!domain) return;
     try {
       const entry = await store.read(domain, ctx.params.name ?? "");
-      if (!entry) return fail(ctx, 404, `${CONFIG_DOMAINS[domain].dir}/${ctx.params.name} not found`);
+      if (!entry) {
+        return fail(
+          ctx,
+          404,
+          `${CONFIG_DOMAINS[domain].dir}/${ctx.params.name} not found`,
+        );
+      }
       ctx.response.headers.set("Cache-Control", "no-store");
       ctx.response.headers.set("ETag", `"${entry.rev}"`);
       ctx.response.body = entry;
@@ -174,7 +223,10 @@ export function configRoutes(store: ConfigStore, pipeline?: ConfigPipeline, rout
     const domain = domainParam(ctx);
     if (!domain) return;
     try {
-      await store.remove(domain, ctx.params.name ?? "", { expect: ifMatch(ctx), by: by(ctx) });
+      await store.remove(domain, ctx.params.name ?? "", {
+        expect: ifMatch(ctx),
+        by: by(ctx),
+      });
       ctx.response.body = { deleted: ctx.params.name };
     } catch (error) {
       answerError(ctx, error);

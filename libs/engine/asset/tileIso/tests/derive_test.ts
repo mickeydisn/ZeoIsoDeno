@@ -1,6 +1,6 @@
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { presetById, SHEET_COL_DIRS, TILE_ISO, type TileIsoForm } from "../tileIsoConfig.ts";
-import { project } from "../shape.ts";
+import { project } from "../../../iso/tileOutline.ts";
 import { canDerive, cellTurns, DERIVE_A_FIRST, DERIVE_B_FIRST, deriveFamily, deriveKindsOf, deriveLabels, derivePlan, derivedTileIso } from "../derive.ts";
 import {
   deriveOfRow,

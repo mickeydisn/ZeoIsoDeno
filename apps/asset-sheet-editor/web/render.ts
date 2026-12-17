@@ -8,7 +8,7 @@
  * onto the other (cut at the cell centre). Nothing leaves its cell. Then
  * the row's tile iso mask erases its part of the cell (it is saved too).
  * Under the source rows, the derived rows (roof corners of a slope row, wall
- * corner of a wall row, lib/engine/asset/tileIso/derive.ts) are built from
+ * corner of a wall row, @iso-engine/asset/tileIso/derive.ts) are built from
  * the cells drawn.
  * Guides (grid, the game's tile, the row's form, selection) are for the stage only.
  */
@@ -24,10 +24,10 @@ import {
   isDefaultMods,
   parseKey,
   sheetGrid,
-} from "../../../libs/engine/asset/sheet/model.ts";
-import { adjustColours } from "../../../libs/engine/asset/sheet/pixels.ts";
-import type { PixelStats } from "../../../libs/engine/asset/tileIso/fit.ts";
-import type { TileIsoConf } from "../../../libs/engine/asset/tileIso/model.ts";
+} from "@iso-engine/asset/sheet/model.ts";
+import { adjustColours } from "@iso-engine/asset/sheet/pixels.ts";
+import type { PixelStats } from "@iso-engine/asset/tileIso/fit.ts";
+import type { TileIsoConf } from "@iso-engine/asset/tileIso/model.ts";
 import {
   DERIVE_A_FIRST,
   DERIVE_B_FIRST,
@@ -36,9 +36,13 @@ import {
   deriveLabels,
   derivePlan,
   type DeriveSource,
-} from "../../../libs/engine/asset/tileIso/derive.ts";
-import { TILE_ISO } from "../../../libs/engine/asset/tileIso/tileIsoConfig.ts";
-import { applyTileIsoMask, cellPixelStats, drawTileIsoGuide } from "../../../libs/web/tileIso/tileIsoDraw.ts";
+} from "@iso-engine/asset/tileIso/derive.ts";
+import { TILE_ISO } from "@iso-engine/asset/tileIso/tileIsoConfig.ts";
+import {
+  applyTileIsoMask,
+  cellPixelStats,
+  drawTileIsoGuide,
+} from "../../../libs/web/tileIso/tileIsoDraw.ts";
 import type { CellPos, Mods, SheetMods } from "./types.ts";
 
 export const GUIDE = {
@@ -81,14 +85,31 @@ export class CellRenderer {
   }
 
   /** Cell (row, col) of `source` with its modifiers and layers, drawn at (x, y) of `out` (cleared first). */
-  drawCell(out: CanvasRenderingContext2D, source: Source, mods: SheetMods | undefined, row: number, col: number, x: number, y: number): void {
+  drawCell(
+    out: CanvasRenderingContext2D,
+    source: Source,
+    mods: SheetMods | undefined,
+    row: number,
+    col: number,
+    x: number,
+    y: number,
+  ): void {
     const m = effectiveMods(mods, row, col);
     out.save();
     out.imageSmoothingEnabled = false;
     out.clearRect(x, y, CELL_W, CELL_H);
     for (const layer of cellLayers(mods, row, col)) {
       const [fr, fc] = parseKey(layer.from);
-      out.drawImage(this.paint(source, isDefaultMods(layer.mods) ? m : combineMods(m, layer.mods), fr, fc), x, y);
+      out.drawImage(
+        this.paint(
+          source,
+          isDefaultMods(layer.mods) ? m : combineMods(m, layer.mods),
+          fr,
+          fc,
+        ),
+        x,
+        y,
+      );
     }
     out.restore();
     applyTileIsoMask(out, x, y, mods?.tiles?.[String(row)], colDir(col));
@@ -98,7 +119,12 @@ export class CellRenderer {
    * Where the pixels of cell (row, col) are before its shift and uniform
    * scale (flip, scale X / Y, layers applied; no mask): what the auto fit places.
    */
-  cellStats(source: Source, mods: SheetMods | undefined, row: number, col: number): PixelStats | null {
+  cellStats(
+    source: Source,
+    mods: SheetMods | undefined,
+    row: number,
+    col: number,
+  ): PixelStats | null {
     const m = effectiveMods(mods, row, col);
     const bare: SheetMods = {
       sheet: { ...m, offsetX: 0, offsetY: 0, scale: 1 },
@@ -111,12 +137,25 @@ export class CellRenderer {
     const c = document.createElement("canvas");
     c.width = CELL_W;
     c.height = CELL_H;
-    this.drawCell(c.getContext("2d", { willReadFrequently: true })!, source, bare, row, col, 0, 0);
+    this.drawCell(
+      c.getContext("2d", { willReadFrequently: true })!,
+      source,
+      bare,
+      row,
+      col,
+      0,
+      0,
+    );
     return cellPixelStats(c);
   }
 
   /** Whether cell (row, col) shows any pixel. */
-  isBlank(source: Source, mods: SheetMods | undefined, row: number, col: number): boolean {
+  isBlank(
+    source: Source,
+    mods: SheetMods | undefined,
+    row: number,
+    col: number,
+  ): boolean {
     const layers = cellLayers(mods, row, col);
     if (!layers.length) return true;
     const c = document.createElement("canvas");
@@ -130,14 +169,29 @@ export class CellRenderer {
   }
 
   /** Source cell (row, col) with modifiers `m`, on one of the work canvases. */
-  private paint(source: Source, m: Mods, row: number, col: number): HTMLCanvasElement {
+  private paint(
+    source: Source,
+    m: Mods,
+    row: number,
+    col: number,
+  ): HTMLCanvasElement {
     const a = this.a.getContext("2d", { willReadFrequently: true })!;
     a.setTransform(1, 0, 0, 1, 0, 0);
     a.clearRect(0, 0, CELL_W, CELL_H);
     a.imageSmoothingEnabled = false;
     a.translate(CELL_W / 2 + m.offsetX, CELL_H / 2 + m.offsetY);
     a.scale(m.scale * m.scaleX * (m.flipH ? -1 : 1), m.scale * m.scaleY);
-    a.drawImage(source, col * CELL_W, row * CELL_H, CELL_W, CELL_H, -CELL_W / 2, -CELL_H / 2, CELL_W, CELL_H);
+    a.drawImage(
+      source,
+      col * CELL_W,
+      row * CELL_H,
+      CELL_W,
+      CELL_H,
+      -CELL_W / 2,
+      -CELL_H / 2,
+      CELL_W,
+      CELL_H,
+    );
     a.setTransform(1, 0, 0, 1, 0, 0);
     if (hasColour(m)) {
       const img = a.getImageData(0, 0, CELL_W, CELL_H);
@@ -172,25 +226,44 @@ export interface SheetLayout {
   height: number;
 }
 
-export function sheetLayout(width: number, height: number, mods: SheetMods | undefined): SheetLayout {
+export function sheetLayout(
+  width: number,
+  height: number,
+  mods: SheetMods | undefined,
+): SheetLayout {
   const { cols, rows } = sheetGrid(width, height);
   const derived = derivedRows(mods, rows);
   const top = derived.length ? rows * CELL_H : height;
-  return { cols, rows, derived, top, width, height: top + derived.length * CELL_H };
+  return {
+    cols,
+    rows,
+    derived,
+    top,
+    width,
+    height: top + derived.length * CELL_H,
+  };
 }
 
 /**
  * The whole sheet with its modifiers, the size of the source plus its
  * derived rows: what is written to <name>_fixed.png.
  */
-export function renderSheet(source: Source, width: number, height: number, mods: SheetMods | undefined, renderer = new CellRenderer()): HTMLCanvasElement {
+export function renderSheet(
+  source: Source,
+  width: number,
+  height: number,
+  mods: SheetMods | undefined,
+  renderer = new CellRenderer(),
+): HTMLCanvasElement {
   const layout = sheetLayout(width, height, mods);
   const canvas = document.createElement("canvas");
   canvas.width = layout.width;
   canvas.height = layout.height;
   const ctx = canvas.getContext("2d")!;
   for (let r = 0; r < layout.rows; r++) {
-    for (let c = 0; c < layout.cols; c++) renderer.drawCell(ctx, source, mods, r, c, c * CELL_W, r * CELL_H);
+    for (let c = 0; c < layout.cols; c++) {
+      renderer.drawCell(ctx, source, mods, r, c, c * CELL_W, r * CELL_H);
+    }
   }
   drawDerivedRows(ctx, layout);
   return canvas;
@@ -205,7 +278,10 @@ const labelCache = new Map<string, Uint8Array>();
  * Draws the derived rows of `layout` on `ctx`, from its source cells already
  * drawn there (modifiers and masks applied), then masks them with their form.
  */
-export function drawDerivedRows(ctx: CanvasRenderingContext2D, layout: SheetLayout): void {
+export function drawDerivedRows(
+  ctx: CanvasRenderingContext2D,
+  layout: SheetLayout,
+): void {
   const dirs = Array.from({ length: layout.cols }, (_, c) => colDir(c));
   const work = document.createElement("canvas");
   work.width = CELL_W;
@@ -220,7 +296,17 @@ export function drawDerivedRows(ctx: CanvasRenderingContext2D, layout: SheetLayo
       w.translate(2 * TILE_ISO.anchorX, 0);
       w.scale(-1, 1);
     }
-    w.drawImage(ctx.canvas, src.col * CELL_W, row * CELL_H, CELL_W, CELL_H, 0, 0, CELL_W, CELL_H);
+    w.drawImage(
+      ctx.canvas,
+      src.col * CELL_W,
+      row * CELL_H,
+      CELL_W,
+      CELL_H,
+      0,
+      0,
+      CELL_W,
+      CELL_H,
+    );
     return w.getImageData(0, 0, CELL_W, CELL_H).data;
   };
   layout.derived.forEach((d, i) => {
@@ -237,8 +323,18 @@ export function drawDerivedRows(ctx: CanvasRenderingContext2D, layout: SheetLayo
       const out = new ImageData(CELL_W, CELL_H);
       for (let p = 0; p < labels.length; p++) {
         const l = labels[p];
-        const from = l === 1 ? a : l === 2 ? b : l === DERIVE_A_FIRST ? (a[p * 4 + 3] ? a : b) : l === DERIVE_B_FIRST ? (b[p * 4 + 3] ? b : a) : null;
-        if (from) for (let k = p * 4; k < p * 4 + 4; k++) out.data[k] = from[k];
+        const from = l === 1
+          ? a
+          : l === 2
+          ? b
+          : l === DERIVE_A_FIRST
+          ? (a[p * 4 + 3] ? a : b)
+          : l === DERIVE_B_FIRST
+          ? (b[p * 4 + 3] ? b : a)
+          : null;
+        if (from) {
+          for (let k = p * 4; k < p * 4 + 4; k++) out.data[k] = from[k];
+        }
       }
       ctx.putImageData(out, c * CELL_W, y);
       applyTileIsoMask(ctx, c * CELL_W, y, d.conf, dirs[c]);
@@ -251,7 +347,14 @@ export const derivedLabel = (d: DerivedRow): string =>
   `${DERIVE_KINDS.find(([k]) => k === d.kind)?.[1] ?? d.kind} of row ${d.from}`;
 
 /** Guides of cell (row, col) at (x, y): drawn over the cell, never exported. */
-export function drawCellGuides(ctx: CanvasRenderingContext2D, g: Guides, row: number, col: number, x: number, y: number): void {
+export function drawCellGuides(
+  ctx: CanvasRenderingContext2D,
+  g: Guides,
+  row: number,
+  col: number,
+  x: number,
+  y: number,
+): void {
   if (g.grid) {
     ctx.strokeStyle = GUIDE.grid;
     ctx.lineWidth = 1;
@@ -266,7 +369,12 @@ export function drawCellGuides(ctx: CanvasRenderingContext2D, g: Guides, row: nu
     ctx.closePath();
     ctx.fill();
   }
-  if (g.tiles || g.form) drawTileIsoGuide(ctx, x, y, g.tileOf(row), colDir(col), { tile: g.tiles, form: g.form });
+  if (g.tiles || g.form) {
+    drawTileIsoGuide(ctx, x, y, g.tileOf(row), colDir(col), {
+      tile: g.tiles,
+      form: g.form,
+    });
+  }
   if (g.selected?.row === row) {
     ctx.fillStyle = "rgba(226,165,58,.06)";
     ctx.fillRect(x, y, CELL_W, CELL_H);

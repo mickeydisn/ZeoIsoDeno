@@ -1,6 +1,7 @@
 // Main thread (e.g., main.ts)
 
 import { MenuTab } from "../headMenu.ts";
+import { msgToWorker } from "@iso-game/protocol/index.ts";
 
 export const colorMenuTab = (gameWorker: Worker) => {
   return { 
@@ -15,15 +16,14 @@ export const colorMenuTab = (gameWorker: Worker) => {
             callback_change: (value) => {
               console.log("Color picker changed:", value);
               const [r, g, b] = (value as string).match(/\w\w/g)?.map(c => parseInt(c, 16)) || [255, 0, 0];
-              gameWorker.postMessage({
-                action: "setColor",
+              gameWorker.postMessage(msgToWorker.setColor({
                 r: r,g: g, b: b,
-              });
+              }));
             }
           }
         ],
         callback_select: () => {
-          gameWorker.postMessage({action: "setActiveTool",toolId: "paint_color"});
+          gameWorker.postMessage(msgToWorker.setActiveTool({ toolId: "paint_color" }));
         } 
       },
       { 
@@ -31,7 +31,7 @@ export const colorMenuTab = (gameWorker: Worker) => {
         usesBrushSize: true,
         params: [],
         callback_select: () => {
-          gameWorker.postMessage({action: "setActiveTool", toolId: "clear_color"});
+          gameWorker.postMessage(msgToWorker.setActiveTool({ toolId: "clear_color" }));
         } 
       },
       { 
@@ -39,7 +39,7 @@ export const colorMenuTab = (gameWorker: Worker) => {
         usesBrushSize: true,
         params: [],
         callback_select: () => {
-          gameWorker.postMessage({action: "setActiveTool", toolId: "smooth_color"});
+          gameWorker.postMessage(msgToWorker.setActiveTool({ toolId: "smooth_color" }));
         } 
       },
       { 
@@ -49,15 +49,14 @@ export const colorMenuTab = (gameWorker: Worker) => {
           { id: "brushStrength", type: "range", min: 0, max: 1, step: 0.01, default: 0.5, callback_change: () => {} },
         ],
         callback_select: () => {
-          gameWorker.postMessage({action: "setActiveTool",toolId: "random_shade"});
+          gameWorker.postMessage(msgToWorker.setActiveTool({ toolId: "random_shade" }));
         } },
       ],
       params: [
         { id: "brushSize", type: "range", min: 1, max: 10, default: 1, callback_change: (value) => {
-            gameWorker.postMessage({
-              action: "setBrushSize",
-              size: value,
-            });
+            gameWorker.postMessage(msgToWorker.setBrushSize({
+              size: Number(value), // ranges send a number
+            }));
           }
         },
       ]

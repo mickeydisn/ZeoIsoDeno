@@ -32,7 +32,7 @@
  * Needs quarter-turn columns: the 8-axes columns N W S E stay empty. Pure
  * (no DOM).
  */
-import { dirTurns, project } from "./shape.ts";
+import { dirTurns, project } from "../../iso/tileOutline.ts";
 import { TILE_ISO, type TileIsoConf, type TileIsoForm } from "./tileIsoConfig.ts";
 
 export type DeriveKind = "roofCorner" | "roofValley" | "wallCorner";

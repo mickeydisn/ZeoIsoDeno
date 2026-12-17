@@ -14,7 +14,7 @@
  */
 
 import { MenuTab } from "@iso-web/js/menu/headMenu.ts";
-import { MessageHandler } from "@iso-game/etc/handlers/messageHandler.ts";
+import type { ScreenMessageHandler } from "@iso-web/js/screen/index.ts";
 
 import { openJsonDialog } from "../dialogs/building/buildingDialogConfig.ts";
 
@@ -26,6 +26,7 @@ import {
   initBuildingDialog,
 } from "@iso-web/js/menu/dialogs/building/states.ts";
 import { openBuildingDialog } from "@iso-web/js/menu/dialogs/building/buildingDialogSelect.ts";
+import { msgToWorker } from "@iso-game/protocol/index.ts";
 
 // ============================================================================
 // MODULE STATE
@@ -62,7 +63,7 @@ const withSelectedBuilding = (open: (id: string) => Promise<void>) => () => {
 
 export const buildingMenuTab = (
   gw: Worker,
-  h: MessageHandler<any, any, any>,
+  h: ScreenMessageHandler,
 ) => {
   gameWorker = gw;
 
@@ -78,15 +79,13 @@ export const buildingMenuTab = (
       callback_select: () => {
         const currentId = getSelectedBuildingId();
         if (currentId) {
-          gameWorker.postMessage({
-            action: "setBuildingConfig",
+          gameWorker.postMessage(msgToWorker.setBuildingConfig({
             configId: currentId,
-          });
+          }));
         }
-        gameWorker.postMessage({
-          action: "setActiveTool",
+        gameWorker.postMessage(msgToWorker.setActiveTool({
           toolId: "place_building",
-        });
+        }));
       },
       params: [
         { id: "place_card", type: "div" as const, mount: mountPlaceCard },
@@ -98,10 +97,9 @@ export const buildingMenuTab = (
           step: 5,
           default: getGrowSizeValue(),
           callback_change: (value: number | string) => {
-            gameWorker.postMessage({
-              action: "setBuildingParams",
+            gameWorker.postMessage(msgToWorker.setBuildingParams({
               growLoop: Number(value),
-            });
+            }));
           },
         },
       ],

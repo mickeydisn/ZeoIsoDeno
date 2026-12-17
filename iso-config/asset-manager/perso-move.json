@@ -9,7 +9,6 @@
   "images": [
     {"file":"anim-1.png","label":"perso-move_001"},
     {"file":"anim-2.png","label":"perso-move_002"},
-    {"file":"anim-3.png","label":"perso-move_003"},
     {"file":"anim-3.png","label":"perso-move_003"}
   ]
 }

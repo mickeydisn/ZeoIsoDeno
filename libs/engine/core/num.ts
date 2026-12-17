@@ -31,3 +31,9 @@ export function typedNum(value: string, range: NumRange, fallback: number): numb
   if (text === "" || text === "-" || text === "." || text === "-." || text.endsWith(".")) return fallback;
   return clampNum(text, range, fallback);
 }
+
+/** Linear interpolation between a and b, t in [0, 1]. */
+export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+/** `v` rounded and clamped to [lo, hi] (a colour channel by default). */
+export const clampByte = (v: number, lo = 0, hi = 255): number => Math.min(hi, Math.max(lo, Math.round(v)));

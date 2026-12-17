@@ -7,7 +7,7 @@
  *   - openAssetDialog(id)    – Assets used in this config only
  */
 
-import { DialogManager } from "@iso-web/js/menu/dialog.ts";
+import { dialogs } from "@iso-web/js/menu/dialog.ts";
 import { fetchFullConfig } from "@iso-web/js/menu/dialogs/building/fetch.ts";
 
 // ============================================================================
@@ -15,7 +15,7 @@ import { fetchFullConfig } from "@iso-web/js/menu/dialogs/building/fetch.ts";
 // ============================================================================
 
 export async function openAssetDialog(configId: string): Promise<void> {
-  const dialog = DialogManager.getInstance();
+  const dialog = dialogs;
 
   const { body: container } = dialog.setPanel("🎨 Assets in Configuration");
 

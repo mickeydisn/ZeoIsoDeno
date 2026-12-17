@@ -1,0 +1,155 @@
+// Define a compatible canvas type for both Deno and browser
+type CanvasType = OffscreenCanvas; // | import("jsr:@gfx/canvas@0.5.6").Canvas;
+// type ImageType = ImageBitmap; // | import("jsr:@gfx/canvas@0.5.6").Image;
+
+import {
+  assetCellName,
+  assetCellSize,
+  assetImageCells,
+  assetImageSrc,
+  assetSrcPath,
+  fetchAssetConfig,
+  TypeAssetGroupConfig,
+  TypeAssetImageConfig,
+} from "@iso-engine/asset/sheetConfig.ts";
+import { ASSET_CELL_H, ASSET_CELL_W } from "@iso-engine/config/paths.ts";
+import { canvasFilterStrToValue, colorVariation } from "./assetUtils.ts";
+import { log } from "@iso-engine/core/log.ts";
+
+export type TypeAsset = {
+  group: string;
+  label: string;
+  cimage: OffscreenCanvas;
+};
+
+/** Absolute origin, so URLs resolve the same in the web worker. */
+const originUrl = (): string =>
+  typeof self !== "undefined" && self.location ? self.location.origin : "";
+
+export class AssetLoaderOpti {
+  assetList: TypeAssetGroupConfig[];
+  assetTree: Record<string, TypeAsset> = {};
+  countLoad: number = 0;
+
+  constructor() {
+    this.assetList = [];
+  }
+
+  /**
+   * Creates a loader and loads its sheets: `assetList`, or every config of
+   * iso-config/asset-manager (fetched from the server).
+   */
+  static async create(
+    assetList?: TypeAssetGroupConfig[],
+  ): Promise<AssetLoaderOpti> {
+    const loader = new AssetLoaderOpti();
+    await loader.loadAssetFiles(
+      assetList ?? await fetchAssetConfig(originUrl()),
+    );
+    return loader;
+  }
+
+  async loadAssetFiles(assetList: TypeAssetGroupConfig[]) {
+    this.assetList = assetList;
+
+    async function loadImage(url: string): Promise<ImageBitmap> {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(
+          `Failed to load image: ${url} (status: ${response.status})`,
+        );
+      }
+      return createImageBitmap(await response.blob()); // No <img>, direct GPU data
+    }
+
+    const baseUrl = originUrl();
+
+    // One fetch per PNG: the sheet, or each file of a folder group.
+    const promises = this.assetList.flatMap(
+      (assetInfo: TypeAssetGroupConfig): Promise<void>[] => {
+        const srcs = [
+          ...new Set(
+            (assetInfo.images ?? []).map((im) => assetImageSrc(assetInfo, im)),
+          ),
+        ];
+        return srcs.map(async (src) => {
+          this.countLoad++;
+          try {
+            const url = `${baseUrl}/${assetSrcPath(src)}`;
+            log.debug(`Loading asset: ${url}`);
+            const image: ImageBitmap = await loadImage(url);
+            this.loadAssetImage(assetInfo, image, src);
+          } catch (e) {
+            log.error(`Failed to load asset ${src}:`, e);
+          }
+        });
+      },
+    );
+    await Promise.all(promises);
+  }
+
+  /**
+   * Cuts every image of the group read from `src` into its cells:
+   * `<label>_<DIR>`. An animation frame is `<label>_<DIR>_<frame>`; frame 0
+   * is also `<label>_<DIR>` (the still asset).
+   */
+  private loadAssetImage(
+    assetInfo: TypeAssetGroupConfig,
+    sourceImg: ImageBitmap,
+    src: string,
+  ): void {
+    const { w, h } = assetCellSize(assetInfo);
+
+    const cutImage = (col: number, row: number) => {
+      const destCanvas = new OffscreenCanvas(ASSET_CELL_W, ASSET_CELL_H);
+      const ctx = destCanvas.getContext("2d", { willReadFrequently: true });
+      if (ctx == null) return destCanvas;
+      ctx.drawImage(sourceImg, w * col, h * row, w, h, 0, 0, w, h);
+      return destCanvas;
+    };
+
+    assetInfo.images.forEach((info: TypeAssetImageConfig, idx: number) => {
+      if (assetImageSrc(assetInfo, info) !== src) return;
+      for (const cell of assetImageCells(assetInfo.imgType, info, idx)) {
+        const cimage = cutImage(cell.col, cell.row);
+        const names = [assetCellName(info.label, cell)];
+        if (cell.frame === 0) names.push(`${info.label}_${cell.dir}`);
+        for (const label of names) {
+          this.assetTree[label] = {
+            "group": assetInfo.group,
+            "label": label,
+            "cimage": cimage,
+          };
+        }
+      }
+    });
+  }
+
+  getAsset(key: string) {
+    if (this.assetTree[key]) {
+      return this.assetTree[key].cimage;
+    } else {
+      const [keyParent, canvasFilter] = key.split("#");
+
+      if (this.assetTree[keyParent]) {
+        const parentCimage = this.assetTree[keyParent].cimage;
+
+        const canvasFilterConf = canvasFilterStrToValue(
+          canvasFilter,
+        );
+
+        const newCimage = colorVariation(
+          parentCimage,
+          canvasFilterConf,
+        );
+        if (newCimage) {
+          this.assetTree[key] = {
+            ...this.assetTree[keyParent],
+            cimage: newCimage,
+          };
+          return this.assetTree[key].cimage;
+        }
+      }
+    }
+  }
+}

@@ -13,21 +13,29 @@
  */
 import { h } from "../../../../libs/web/dom.ts";
 import { gripIcon } from "../../../../libs/web/icons.ts";
-import { CELL_H, CELL_W, NOT_USED } from "../../../../libs/engine/asset/composer/constants.ts";
-import { cellsOf, rowKey, sheetOf } from "../../../../libs/engine/asset/composer/config.ts";
-import { layoutGeometry, layoutOf } from "../../../../libs/engine/asset/composer/layout.ts";
+import {
+  CELL_H,
+  CELL_W,
+  NOT_USED,
+} from "@iso-engine/asset/composer/constants.ts";
+import { cellsOf, rowKey, sheetOf } from "@iso-engine/asset/composer/config.ts";
+import { layoutGeometry, layoutOf } from "@iso-engine/asset/composer/layout.ts";
 import { animStrip } from "../../../../libs/web/animPreview.ts";
 import type { RowSlice } from "../types.ts";
 import type { ComposerContext } from "./context.ts";
 
-const EMPTY_TEXT = "Pick a group in the menu. Each sheet is cut into rows by its layout (one asset per row: " +
+const EMPTY_TEXT =
+  "Pick a group in the menu. Each sheet is cut into rows by its layout (one asset per row: " +
   "4 or 8 cells of 192×224, perso on two bands, anim on eight). Click a cell to select its row (Row section: open its sheet in the Sheet Editor, " +
   `where cells are moved and scaled). The game's tile (blue) and the row's form (red, set in the Sheet Editor) are guides. ${NOT_USED} is not exported.`;
 
 export class StageView {
   private readonly stage: HTMLElement;
   /** Offscreen paintings of the animated rows (Play on), by row. */
-  private animRows = new Map<HTMLCanvasElement, { file: string; index: number }>();
+  private animRows = new Map<
+    HTMLCanvasElement,
+    { file: string; index: number }
+  >();
   /** Called when the selection changes (the app syncs the inspector). */
   onSelect: () => void = () => {};
 
@@ -37,27 +45,40 @@ export class StageView {
   }
 
   private canvases(): HTMLCanvasElement[] {
-    return [...this.stage.querySelectorAll<HTMLCanvasElement>("canvas[data-file]")];
+    return [
+      ...this.stage.querySelectorAll<HTMLCanvasElement>("canvas[data-file]"),
+    ];
   }
 
   render(resetScroll = false): void {
     const { state, library, els } = this.ctx;
     const scroll = resetScroll ? 0 : this.stage.scrollTop;
-    const active = state.groups.find((g) => g.name === state.activeGroup) ?? state.groups[0];
-    const node = (row: RowSlice | undefined) => row ? [this.rowNode(row, active.name)] : [];
+    const active = state.groups.find((g) => g.name === state.activeGroup) ??
+      state.groups[0];
+    const node = (row: RowSlice | undefined) =>
+      row ? [this.rowNode(row, active.name)] : [];
     els.stageTitle.textContent = active.name;
     this.ticker.clear();
     this.animRows.clear();
 
     if (!library.size && !this.ctx.hasSource()) {
-      this.stage.replaceChildren(h("p", { class: "empty" }, h("strong", null, "No sheet loaded. "), EMPTY_TEXT));
+      this.stage.replaceChildren(
+        h(
+          "p",
+          { class: "empty" },
+          h("strong", null, "No sheet loaded. "),
+          EMPTY_TEXT,
+        ),
+      );
     } else if (!active.rows.length) {
       const text = active.name === NOT_USED
         ? `No rows in ${NOT_USED}.`
         : "This group is empty. Drop rows on it in the list.";
       this.stage.replaceChildren(h("p", { class: "empty" }, text));
     } else {
-      this.stage.replaceChildren(...active.rows.flatMap((ref) => node(library.row(ref.file, ref.index))));
+      this.stage.replaceChildren(
+        ...active.rows.flatMap((ref) => node(library.row(ref.file, ref.index))),
+      );
     }
     this.markSelected();
     this.stage.scrollTop = scroll;
@@ -73,14 +94,25 @@ export class StageView {
       class: "grip",
       draggable: true,
       title: `${label}. Click to select the row, drag onto a group to move it.`,
-      dataset: { drag: JSON.stringify({ kind: "row", file: row.file, index: row.index, from: group }) },
+      dataset: {
+        drag: JSON.stringify({
+          kind: "row",
+          file: row.file,
+          index: row.index,
+          from: group,
+        }),
+      },
       attrs: { "aria-label": "Select or drag " + label },
     }, gripIcon());
 
     if (row.layout === "anim" && this.ctx.anim.play) {
       const body = this.animNode(row);
-      body.dataset.select = JSON.stringify({ file: row.file, index: row.index });
-      body.title = `${label}. Click to select the row. Turn Play off (Animation) to edit its cells.`;
+      body.dataset.select = JSON.stringify({
+        file: row.file,
+        index: row.index,
+      });
+      body.title =
+        `${label}. Click to select the row. Turn Play off (Animation) to edit its cells.`;
       return h("article", { class: "row", dataset: { key } }, grip, body);
     }
 
@@ -94,7 +126,12 @@ export class StageView {
     });
     this.paint(canvas);
 
-    return h("article", { class: "row", dataset: { key } }, grip, h("div", { class: "shot checker" }, canvas));
+    return h(
+      "article",
+      { class: "row", dataset: { key } },
+      grip,
+      h("div", { class: "shot checker" }, canvas),
+    );
   }
 
   private get ticker() {
@@ -106,13 +143,19 @@ export class StageView {
     const offscreen = h("canvas", { width: row.width, height: row.height });
     this.animRows.set(offscreen, { file: row.file, index: row.index });
     this.paintAnim(offscreen);
-    return animStrip(this.ticker, this.ctx.anim, CELL_W, CELL_H, (dir, frame) => ({
-      image: offscreen,
-      sx: frame * CELL_W,
-      sy: dir * CELL_H,
-      sw: CELL_W,
-      sh: CELL_H,
-    }));
+    return animStrip(
+      this.ticker,
+      this.ctx.anim,
+      CELL_W,
+      CELL_H,
+      (dir, frame) => ({
+        image: offscreen,
+        sx: frame * CELL_W,
+        sy: dir * CELL_H,
+        sw: CELL_W,
+        sh: CELL_H,
+      }),
+    );
   }
 
   /** Paints an animated row on its offscreen canvas, as exported (no guides). */
@@ -121,14 +164,19 @@ export class StageView {
     const { file, index } = this.animRows.get(offscreen)!;
     const g = offscreen.getContext("2d")!;
     g.clearRect(0, 0, offscreen.width, offscreen.height);
-    painter.draw(g, {
-      sheet: library.sheets.get(file),
-      index,
-      layout: layoutOf(state, file),
-      sheetParams: sheetOf(state, file),
-      cells: cellsOf(state, file, index),
-      tile: this.ctx.tileFor(file, index).conf,
-    }, 0, 0);
+    painter.draw(
+      g,
+      {
+        sheet: library.sheets.get(file),
+        index,
+        layout: layoutOf(state, file),
+        sheetParams: sheetOf(state, file),
+        cells: cellsOf(state, file, index),
+        tile: this.ctx.tileFor(file, index).conf,
+      },
+      0,
+      0,
+    );
   }
 
   /** Outlines the selected row. */
@@ -149,18 +197,27 @@ export class StageView {
     const ctx = canvas.getContext("2d")!;
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    painter.draw(ctx, {
-      sheet: library.sheets.get(file),
-      index,
-      layout: layoutOf(state, file),
-      sheetParams: sheetOf(state, file),
-      cells: cellsOf(state, file, index),
-      tile: this.ctx.tileFor(file, index).conf,
-    }, 0, 0, {
-      showTiles: state.showTiles,
-      showForm: state.showForm,
-      selectedCol: selection && selection.file === file && selection.index === index ? selection.col : null,
-    });
+    painter.draw(
+      ctx,
+      {
+        sheet: library.sheets.get(file),
+        index,
+        layout: layoutOf(state, file),
+        sheetParams: sheetOf(state, file),
+        cells: cellsOf(state, file, index),
+        tile: this.ctx.tileFor(file, index).conf,
+      },
+      0,
+      0,
+      {
+        showTiles: state.showTiles,
+        showForm: state.showForm,
+        selectedCol:
+          selection && selection.file === file && selection.index === index
+            ? selection.col
+            : null,
+      },
+    );
   }
 
   /** Repaints the rows of `file`, or every row. */
@@ -179,7 +236,9 @@ export class StageView {
 
   /** Index where a row dropped at `clientY` goes (rows other than `skipKey`). */
   indexAt(clientY: number, skipKey?: string): number {
-    const rows = [...this.stage.querySelectorAll<HTMLElement>(".row")].filter((r) => r.dataset.key !== skipKey);
+    const rows = [...this.stage.querySelectorAll<HTMLElement>(".row")].filter((
+      r,
+    ) => r.dataset.key !== skipKey);
     const i = rows.findIndex((r) => {
       const rect = r.getBoundingClientRect();
       return clientY < rect.top + rect.height / 2;
@@ -190,12 +249,16 @@ export class StageView {
   /** Marks the row a dragged row would be inserted before. */
   markInsert(clientY: number, skipKey: string): void {
     this.clearInsert();
-    const rows = [...this.stage.querySelectorAll<HTMLElement>(".row")].filter((r) => r.dataset.key !== skipKey);
+    const rows = [...this.stage.querySelectorAll<HTMLElement>(".row")].filter((
+      r,
+    ) => r.dataset.key !== skipKey);
     rows[this.indexAt(clientY, skipKey)]?.classList.add("is-insert");
   }
 
   clearInsert(): void {
-    this.stage.querySelectorAll(".is-insert").forEach((n) => n.classList.remove("is-insert"));
+    this.stage.querySelectorAll(".is-insert").forEach((n) =>
+      n.classList.remove("is-insert")
+    );
   }
 
   /** Selects the previous (-1) or next (+1) cell, across rows. */
@@ -203,10 +266,15 @@ export class StageView {
     const sel = this.ctx.selection;
     if (!sel) return;
     const rows = this.canvases();
-    let rowI = rows.findIndex((c) => c.dataset.file === sel.file && Number(c.dataset.index) === sel.index);
+    let rowI = rows.findIndex((c) =>
+      c.dataset.file === sel.file && Number(c.dataset.index) === sel.index
+    );
     if (rowI < 0) rowI = 0;
     const count = (canvas?: HTMLCanvasElement) =>
-      canvas ? layoutGeometry(layoutOf(this.ctx.state, canvas.dataset.file!)).cells.length : 0;
+      canvas
+        ? layoutGeometry(layoutOf(this.ctx.state, canvas.dataset.file!)).cells
+          .length
+        : 0;
     let col = sel.col + dir;
     if (col < 0) [rowI, col] = [rowI - 1, count(rows[rowI - 1]) - 1];
     if (col >= count(rows[rowI])) [rowI, col] = [rowI + 1, 0];
@@ -240,32 +308,46 @@ export class StageView {
   private colAt(event: PointerEvent, canvas: HTMLCanvasElement): number {
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return 0;
-    const { cols, bands, cells } = layoutGeometry(layoutOf(this.ctx.state, canvas.dataset.file!));
+    const { cols, bands, cells } = layoutGeometry(
+      layoutOf(this.ctx.state, canvas.dataset.file!),
+    );
     const x = ((event.clientX - rect.left) / rect.width) * canvas.width;
     const y = ((event.clientY - rect.top) / rect.height) * canvas.height;
     const col = Math.max(0, Math.min(cols - 1, Math.floor(x / CELL_W)));
     const band = Math.max(0, Math.min(bands - 1, Math.floor(y / CELL_H)));
-    return Math.max(0, cells.findIndex((c) => c.col === col && c.band === band));
+    return Math.max(
+      0,
+      cells.findIndex((c) => c.col === col && c.band === band),
+    );
   }
 
   private bind(): void {
     const { stage } = this;
 
     stage.addEventListener("pointerdown", (event) => {
-      const canvas = (event.target as Element).closest?.<HTMLCanvasElement>("canvas[data-file]");
+      const canvas = (event.target as Element).closest<HTMLCanvasElement>?.(
+        "canvas[data-file]",
+      );
       if (!canvas || event.button !== 0) return;
       (document.activeElement as HTMLElement | null)?.blur?.();
-      this.select(canvas.dataset.file!, Number(canvas.dataset.index), this.colAt(event, canvas));
+      this.select(
+        canvas.dataset.file!,
+        Number(canvas.dataset.index),
+        this.colAt(event, canvas),
+      );
       event.preventDefault();
     });
 
     stage.addEventListener("click", (event) => {
       const target = event.target as Element;
-      const grip = target.closest?.<HTMLElement>(".grip[data-drag]");
-      const anim = target.closest?.<HTMLElement>("[data-select]");
+      const grip = target.closest<HTMLElement>?.(".grip[data-drag]");
+      const anim = target.closest<HTMLElement>?.("[data-select]");
       const data = grip?.dataset.drag ?? anim?.dataset.select;
       if (!data) return;
-      const { file, index } = JSON.parse(data) as { file: string; index: number };
+      const { file, index } = JSON.parse(data) as {
+        file: string;
+        index: number;
+      };
       this.selectRow(file, Number(index));
     });
   }

@@ -35,11 +35,15 @@
  * No zoom buttons over the map: they are in the Position panel.
  * Styles: css/mapView.css.
  */
-import { type BlockMapHooks, BlockMap } from "./blockMap.ts";
+import { BlockMap, type BlockMapHooks } from "./blockMap.ts";
 import { byId, isTyping } from "./dom.ts";
 import { type FilterExtra, mountMapFilters } from "./mapFilters.ts";
-import type { MapFilters } from "../engine/generator/map/view.ts";
-import { type MapPosition, type MapPositionOptions, mountMapPosition } from "./mapPosition.ts";
+import type { MapFilters } from "@iso-enginegenerator/map/view.ts";
+import {
+  type MapPosition,
+  type MapPositionOptions,
+  mountMapPosition,
+} from "./mapPosition.ts";
 
 export interface NavMapParts {
   /** The canvas, in a .map-wrap. */
@@ -52,7 +56,11 @@ export interface NavMapParts {
 
 /** The parts of the page by their usual ids: canvas #map, #mapPosition, #mapFilters. */
 export function navMapParts(): NavMapParts {
-  return { canvas: byId<HTMLCanvasElement>("map"), position: byId("mapPosition"), filters: byId("mapFilters") };
+  return {
+    canvas: byId<HTMLCanvasElement>("map"),
+    position: byId("mapPosition"),
+    filters: byId("mapFilters"),
+  };
 }
 
 export interface NavMapOptions {
@@ -67,7 +75,12 @@ export interface NavMapOptions {
 export class NavMap<X = null> extends BlockMap<X> {
   readonly position: MapPosition;
 
-  constructor(parts: NavMapParts, filters: MapFilters, hooks: BlockMapHooks<X>, opts: NavMapOptions = {}) {
+  constructor(
+    parts: NavMapParts,
+    filters: MapFilters,
+    hooks: BlockMapHooks<X>,
+    opts: NavMapOptions = {},
+  ) {
     let position: MapPosition | null = null;
     super(parts.canvas, filters, {
       ...hooks,
@@ -76,7 +89,11 @@ export class NavMap<X = null> extends BlockMap<X> {
         hooks.onView?.();
       },
     });
-    position = this.position = mountMapPosition(parts.position, this, opts.position);
+    position = this.position = mountMapPosition(
+      parts.position,
+      this,
+      opts.position,
+    );
     mountMapFilters(parts.filters, filters, {
       extras: opts.extras,
       onChange: (key, checked) => {

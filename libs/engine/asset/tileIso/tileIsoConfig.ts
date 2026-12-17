@@ -3,7 +3,7 @@
  * Composer, Sheet Editor). Everything a user may want to tune lives here:
  * the cell geometry (read from the game), the forms and their presets, the
  * ranges of each field, the mask and margin, the auto-fit thresholds and the
- * guide colours. The code is in shape.ts (projection, masks) and fit.ts
+ * guide colours. The code is in iso/tileOutline.ts (projection, masks) and fit.ts
  * (pixel analysis, auto scale / shift).
  *
  * Units of a form:
@@ -16,7 +16,7 @@
  *
  * Pure (no DOM): used by the browser, the server and the tests.
  */
-import { ASSET_CELL_H, ASSET_CELL_W } from "../../../../iso-config/Constant.ts";
+import { ASSET_CELL_H, ASSET_CELL_W } from "../../config/paths.ts";
 import {
   ASSET_DRAW_H,
   ASSET_DRAW_OFFSET_X,

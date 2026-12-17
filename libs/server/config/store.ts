@@ -23,9 +23,20 @@
  * that writes its file itself, an editor, git checkout): the store compares
  * revs, so its own writes are sent once, as "store".
  */
-import { ConfigBus } from "../../engine/config/bus.ts";
-import { CONFIG_DOMAIN_IDS, CONFIG_NAME, type ConfigDomainId, domainInfo } from "../../engine/config/pipeline.ts";
-import { type ConfigChange, type ConfigEntry, type ConfigRev, configRev, folderRev } from "../../engine/config/types.ts";
+import { ConfigBus } from "@iso-engineconfig/bus.ts";
+import {
+  CONFIG_DOMAIN_IDS,
+  CONFIG_NAME,
+  type ConfigDomainId,
+  domainInfo,
+} from "@iso-engineconfig/pipeline.ts";
+import {
+  type ConfigChange,
+  type ConfigEntry,
+  type ConfigRev,
+  configRev,
+  folderRev,
+} from "@iso-engineconfig/types.ts";
 
 /** The text of a config as written on disk: one file, or one text per part for a folder config. */
 export type ConfigText = string | Record<string, string>;
@@ -36,7 +47,10 @@ export interface DomainHandler {
    * Checks (and normalizes) `value`, about to be saved as `name`, and gives
    * the text to write (a folder config: one text per part); or why not.
    */
-  prepare(name: string, value: unknown): { text: ConfigText } | { error: string };
+  prepare(
+    name: string,
+    value: unknown,
+  ): { text: ConfigText } | { error: string };
   /** Configs written when missing (the tool's template, from the game's values). */
   seeds?: Record<string, () => ConfigText>;
   /** Names that cannot be deleted. */
@@ -75,7 +89,9 @@ const key = (domain: ConfigDomainId, name: string) => `${domain}/${name}`;
 
 function parseText(text: ConfigText): unknown {
   if (typeof text === "string") return JSON.parse(text);
-  return Object.fromEntries(Object.entries(text).map(([part, t]) => [part, JSON.parse(t)]));
+  return Object.fromEntries(
+    Object.entries(text).map(([part, t]) => [part, JSON.parse(t)]),
+  );
 }
 
 export class ConfigStore {
@@ -94,7 +110,10 @@ export class ConfigStore {
    * @param root     the repository root (absolute): the domains' `dir` are relative to it
    * @param handlers how each domain is checked and formatted
    */
-  constructor(readonly root: string, private readonly handlers: DomainHandlers) {}
+  constructor(
+    readonly root: string,
+    private readonly handlers: DomainHandlers,
+  ) {}
 
   // ---------- paths ----------
 
@@ -103,35 +122,55 @@ export class ConfigStore {
   }
 
   private pathOf(domain: ConfigDomainId, name: string, part?: string): string {
-    return part === undefined ? `${this.dirOf(domain)}/${name}.json` : `${this.dirOf(domain)}/${name}/${part}.json`;
+    return part === undefined
+      ? `${this.dirOf(domain)}/${name}.json`
+      : `${this.dirOf(domain)}/${name}/${part}.json`;
   }
 
   private checkName(domain: ConfigDomainId, name: string): void {
-    if (!CONFIG_NAME.test(name)) throw new ConfigError(400, `${domain}: "${name}": letters, digits, _ and - only (64 at most)`);
+    if (!CONFIG_NAME.test(name)) {
+      throw new ConfigError(
+        400,
+        `${domain}: "${name}": letters, digits, _ and - only (64 at most)`,
+      );
+    }
   }
 
   // ---------- read ----------
 
   /** The text on disk, or null when there is no such config. A folder config with no part file is missing. */
-  private async readText(domain: ConfigDomainId, name: string): Promise<ConfigText | null> {
+  private async readText(
+    domain: ConfigDomainId,
+    name: string,
+  ): Promise<ConfigText | null> {
     const parts = domainInfo(domain).parts;
-    if (!parts) return await Deno.readTextFile(this.pathOf(domain, name)).catch(notFound);
+    if (!parts) {
+      return await Deno.readTextFile(this.pathOf(domain, name)).catch(notFound);
+    }
     const texts: Record<string, string> = {};
     for (const part of parts) {
-      const text = await Deno.readTextFile(this.pathOf(domain, name, part)).catch(notFound);
+      const text = await Deno.readTextFile(this.pathOf(domain, name, part))
+        .catch(notFound);
       if (text !== null) texts[part] = text;
     }
     return Object.keys(texts).length ? texts : null;
   }
 
-  private revOf(domain: ConfigDomainId, text: ConfigText | null): ConfigRev | null {
+  private revOf(
+    domain: ConfigDomainId,
+    text: ConfigText | null,
+  ): ConfigRev | null {
     if (text === null) return null;
-    return typeof text === "string" ? configRev(text) : folderRev(domainInfo(domain).parts ?? [], text);
+    return typeof text === "string"
+      ? configRev(text)
+      : folderRev(domainInfo(domain).parts ?? [], text);
   }
 
   /** Writes the missing seeds of `domain` (its template configs). */
   private async seed(domain: ConfigDomainId): Promise<void> {
-    for (const [name, make] of Object.entries(this.handlers[domain].seeds ?? {})) {
+    for (
+      const [name, make] of Object.entries(this.handlers[domain].seeds ?? {})
+    ) {
       if ((await this.readText(domain, name)) !== null) continue;
       await this.writeText(domain, name, make());
     }
@@ -145,13 +184,18 @@ export class ConfigStore {
     try {
       for await (const e of Deno.readDir(this.dirOf(domain))) {
         const name = folders ? e.name : e.name.replace(/\.json$/, "");
-        if ((folders ? e.isDirectory : e.isFile && e.name.endsWith(".json")) && CONFIG_NAME.test(name)) names.push(name);
+        if (
+          (folders ? e.isDirectory : e.isFile && e.name.endsWith(".json")) &&
+          CONFIG_NAME.test(name)
+        ) names.push(name);
       }
     } catch (error) {
       if (!(error instanceof Deno.errors.NotFound)) throw error;
     }
     const first = Object.keys(this.handlers[domain].seeds ?? {});
-    const rank = (n: string) => (first.includes(n) ? first.indexOf(n) : first.length);
+    const rank = (
+      n: string,
+    ) => (first.includes(n) ? first.indexOf(n) : first.length);
     return names.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   }
 
@@ -161,19 +205,32 @@ export class ConfigStore {
   }
 
   /** A config, parsed; null if there is none. Throws a ConfigError (422) if it is not valid JSON. */
-  async read<T = unknown>(domain: ConfigDomainId, name: string): Promise<ConfigEntry<T> | null> {
+  async read<T = unknown>(
+    domain: ConfigDomainId,
+    name: string,
+  ): Promise<ConfigEntry<T> | null> {
     this.checkName(domain, name);
     const text = await this.readText(domain, name);
     if (text === null) return null;
     try {
-      return { domain, name, rev: this.revOf(domain, text)!, value: parseText(text) as T };
+      return {
+        domain,
+        name,
+        rev: this.revOf(domain, text)!,
+        value: parseText(text) as T,
+      };
     } catch (error) {
-      throw new ConfigError(422, `${domainInfo(domain).dir}/${name}: ${(error as Error).message}`);
+      throw new ConfigError(
+        422,
+        `${domainInfo(domain).dir}/${name}: ${(error as Error).message}`,
+      );
     }
   }
 
   /** Every config of `domain`, parsed. One that cannot be parsed is left out, with its error. */
-  async readAll<T = unknown>(domain: ConfigDomainId): Promise<{ entries: ConfigEntry<T>[]; errors: string[] }> {
+  async readAll<T = unknown>(
+    domain: ConfigDomainId,
+  ): Promise<{ entries: ConfigEntry<T>[]; errors: string[] }> {
     const entries: ConfigEntry<T>[] = [];
     const errors: string[] = [];
     for (const name of await this.list(domain)) {
@@ -202,7 +259,11 @@ export class ConfigStore {
   }
 
   /** Writes the text (the changed files only), each file atomically. Returns the parts written (folder configs). */
-  private async writeText(domain: ConfigDomainId, name: string, text: ConfigText): Promise<string[]> {
+  private async writeText(
+    domain: ConfigDomainId,
+    name: string,
+    text: ConfigText,
+  ): Promise<string[]> {
     if (typeof text === "string") {
       await atomicWrite(this.pathOf(domain, name), text);
       return [];
@@ -218,10 +279,25 @@ export class ConfigStore {
     return written;
   }
 
-  private checkExpect(domain: ConfigDomainId, name: string, current: ConfigRev | null, opts: WriteOptions) {
-    if (opts.create && current !== null) throw new ConfigError(409, `${domainInfo(domain).dir}/${name} already exists`);
+  private checkExpect(
+    domain: ConfigDomainId,
+    name: string,
+    current: ConfigRev | null,
+    opts: WriteOptions,
+  ) {
+    if (opts.create && current !== null) {
+      throw new ConfigError(
+        409,
+        `${domainInfo(domain).dir}/${name} already exists`,
+      );
+    }
     if (opts.expect !== undefined && opts.expect !== current) {
-      throw new ConfigError(409, `${domainInfo(domain).dir}/${name} changed since it was read: read it again`);
+      throw new ConfigError(
+        409,
+        `${
+          domainInfo(domain).dir
+        }/${name} changed since it was read: read it again`,
+      );
     }
   }
 
@@ -248,8 +324,15 @@ export class ConfigStore {
       const oldRev = this.revOf(domain, old);
       this.checkExpect(domain, name, oldRev, opts);
       const rev = this.revOf(domain, ready.text)!;
-      const entry: ConfigEntry<T> = { domain, name, rev, value: parseText(ready.text) as T };
-      if (rev === oldRev) return { entry, changed: false, text: ready.text, parts: [] };
+      const entry: ConfigEntry<T> = {
+        domain,
+        name,
+        rev,
+        value: parseText(ready.text) as T,
+      };
+      if (rev === oldRev) {
+        return { entry, changed: false, text: ready.text, parts: [] };
+      }
       const parts = await this.writeText(domain, name, ready.text);
       this.changed(domain, name, rev, "store", opts.by);
       return { entry, changed: true, text: ready.text, parts };
@@ -257,7 +340,11 @@ export class ConfigStore {
   }
 
   /** Deletes a config (a folder config: its part files, then the folder if empty). */
-  remove(domain: ConfigDomainId, name: string, opts: Omit<WriteOptions, "create"> = {}): Promise<void> {
+  remove(
+    domain: ConfigDomainId,
+    name: string,
+    opts: Omit<WriteOptions, "create"> = {},
+  ): Promise<void> {
     try {
       this.checkName(domain, name);
     } catch (error) {
@@ -265,14 +352,23 @@ export class ConfigStore {
     }
     return this.serial(key(domain, name), async () => {
       const dir = domainInfo(domain).dir;
-      if (this.handlers[domain].locked?.includes(name)) throw new ConfigError(400, `${dir}/${name} is the template: it cannot be deleted`);
+      if (this.handlers[domain].locked?.includes(name)) {
+        throw new ConfigError(
+          400,
+          `${dir}/${name} is the template: it cannot be deleted`,
+        );
+      }
       const current = await this.rev(domain, name);
-      if (current === null) throw new ConfigError(404, `${dir}/${name} not found`);
+      if (current === null) {
+        throw new ConfigError(404, `${dir}/${name} not found`);
+      }
       this.checkExpect(domain, name, current, opts);
       const parts = domainInfo(domain).parts;
       if (!parts) await Deno.remove(this.pathOf(domain, name));
       else {
-        for (const part of parts) await Deno.remove(this.pathOf(domain, name, part)).catch(() => {});
+        for (const part of parts) {
+          await Deno.remove(this.pathOf(domain, name, part)).catch(() => {});
+        }
         // The folder goes only when empty: a file the store does not know is kept.
         await Deno.remove(`${this.dirOf(domain)}/${name}`).catch(() => {});
       }
@@ -281,16 +377,33 @@ export class ConfigStore {
   }
 
   /** Sends an event that is not a config write (the pipeline's build, impact, error, run). */
-  notify(event: Omit<ConfigChange, "seq" | "source" | "rev"> & { rev?: ConfigRev | null }): void {
+  notify(
+    event: Omit<ConfigChange, "seq" | "source" | "rev"> & {
+      rev?: ConfigRev | null;
+    },
+  ): void {
     this.bus.emit({ rev: null, ...event, seq: ++this.seq, source: "pipeline" });
   }
 
   /** Records the new rev and sends the change. */
-  private changed(domain: ConfigDomainId, name: string, rev: ConfigRev | null, source: ConfigChange["source"], by?: string) {
+  private changed(
+    domain: ConfigDomainId,
+    name: string,
+    rev: ConfigRev | null,
+    source: ConfigChange["source"],
+    by?: string,
+  ) {
     const k = key(domain, name);
     if (rev === null) this.revs.delete(k);
     else this.revs.set(k, rev);
-    const change: ConfigChange = { seq: ++this.seq, kind: rev === null ? "delete" : "put", domain, name, rev, source };
+    const change: ConfigChange = {
+      seq: ++this.seq,
+      kind: rev === null ? "delete" : "put",
+      domain,
+      name,
+      rev,
+      source,
+    };
     if (by) change.by = by;
     this.bus.emit(change);
   }
@@ -299,7 +412,9 @@ export class ConfigStore {
 
   /** The config a path of iso-config/ belongs to, if any (the path may go through the root's real path). */
   configAt(path: string): { domain: ConfigDomainId; name: string } | null {
-    const root = [this.root, this.realRoot].find((r) => r && path.startsWith(r + "/"));
+    const root = [this.root, this.realRoot].find((r) =>
+      r && path.startsWith(r + "/")
+    );
     if (!root) return null;
     const rel = path.slice(root.length + 1);
     for (const domain of CONFIG_DOMAIN_IDS) {
@@ -322,7 +437,9 @@ export class ConfigStore {
     const busy = this.busy.get(k);
     if (busy) await busy.catch(() => {});
     const rev = await this.rev(domain, name);
-    if (rev !== (this.revs.get(k) ?? null)) this.changed(domain, name, rev, "disk");
+    if (rev !== (this.revs.get(k) ?? null)) {
+      this.changed(domain, name, rev, "disk");
+    }
   }
 
   /** Learns the rev of every config (no change sent). */
@@ -356,10 +473,15 @@ export class ConfigStore {
           if (!at) continue;
           const k = key(at.domain, at.name);
           clearTimeout(this.pending.get(k));
-          this.pending.set(k, setTimeout(() => {
-            this.pending.delete(k);
-            this.refresh(at.domain, at.name).catch((e) => console.error(`config store: ${k}:`, e));
-          }, delay));
+          this.pending.set(
+            k,
+            setTimeout(() => {
+              this.pending.delete(k);
+              this.refresh(at.domain, at.name).catch((e) =>
+                console.error(`config store: ${k}:`, e)
+              );
+            }, delay),
+          );
         }
       }
     })();
@@ -384,7 +506,9 @@ function notFound(error: unknown): null {
 async function atomicWrite(path: string, text: string): Promise<void> {
   const cut = path.lastIndexOf("/");
   await Deno.mkdir(path.slice(0, cut), { recursive: true });
-  const tmp = `${path.slice(0, cut)}/.${path.slice(cut + 1)}.${crypto.randomUUID().slice(0, 8)}.tmp`;
+  const tmp = `${path.slice(0, cut)}/.${path.slice(cut + 1)}.${
+    crypto.randomUUID().slice(0, 8)
+  }.tmp`;
   await Deno.writeTextFile(tmp, text);
   try {
     await Deno.rename(tmp, path);

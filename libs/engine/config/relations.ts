@@ -14,7 +14,7 @@
  *
  * Pure: the pipeline (server) and the UIs (to show what a change touches) use it.
  */
-import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../../../iso-config/Constant.ts";
+import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "./paths.ts";
 import { cleanRel } from "../core/path.ts";
 import { summarize } from "../asset/composer/summary.ts";
 import { CONFIG_DOMAIN_IDS, type ConfigDomainId, domainInfo } from "./pipeline.ts";
@@ -51,7 +51,7 @@ const genDir = (dir: string) => cleanRel(`${ASSET_GEN_DIRECTORY_PATH}/${dir}`);
 const READS: Partial<Record<ConfigDomainId, (e: GraphEntry, all: GraphEntry[]) => ConfigKey[] | "all">> = {
   "asset-sheet-editor": (e, all) =>
     // An animation variant exports its sheets into img/asset-gen/<exportDir>.
-    all.filter((v) => v.domain === "generator-annimation" && asRecord(v.value).exportDir === e.name)
+    all.filter((v) => v.domain === "generator-animation" && asRecord(v.value).exportDir === e.name)
       .map((v) => configKey(v.domain, v.name)),
   "asset-composer": (e, all) => {
     const source = summarize(e.name, e.value).source;

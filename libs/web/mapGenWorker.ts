@@ -7,17 +7,34 @@
  *   in:  { id, confId, conf?: MapConf, req: MapRegionRequest }  (conf only when confId changes)
  *   out: { id, region: MapRegion } (buffers transferred) | { id, error }
  */
-import { type CompiledMap, compileMap, generateRegion, newNoiseCache, regionBuffers } from "../engine/generator/map/generate.ts";
-import type { MapConf, MapRegionRequest } from "../engine/generator/map/types.ts";
+import {
+  type CompiledMap,
+  compileMap,
+  generateRegion,
+  newNoiseCache,
+  regionBuffers,
+} from "@iso-enginegenerator/map/generate.ts";
+import type {
+  MapConf,
+  MapRegionRequest,
+} from "@iso-enginegenerator/map/types.ts";
 
 const cache = newNoiseCache(24);
 let compiled: { id: number; cm: CompiledMap } | null = null;
 
-self.onmessage = (ev: MessageEvent<{ id: number; confId: number; conf?: MapConf; req: MapRegionRequest }>) => {
+self.onmessage = (
+  ev: MessageEvent<
+    { id: number; confId: number; conf?: MapConf; req: MapRegionRequest }
+  >,
+) => {
   const { id, confId, conf, req } = ev.data;
   try {
-    if (conf && compiled?.id !== confId) compiled = { id: confId, cm: compileMap(conf) };
-    if (!compiled || compiled.id !== confId) throw new Error("no config sent for this block");
+    if (conf && compiled?.id !== confId) {
+      compiled = { id: confId, cm: compileMap(conf) };
+    }
+    if (!compiled || compiled.id !== confId) {
+      throw new Error("no config sent for this block");
+    }
     const region = generateRegion(compiled.cm.conf, req, cache, compiled.cm);
     postMessage({ id, region }, { transfer: regionBuffers(region) });
   } catch (e) {

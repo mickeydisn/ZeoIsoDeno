@@ -28,7 +28,7 @@ import {
 } from "./model.ts";
 import type { Mods, SheetMods } from "./types.ts";
 import type { TileIsoConf } from "../tileIso/model.ts";
-import { maskArea, masked } from "../tileIso/shape.ts";
+import { maskArea, masked } from "../../iso/tileOutline.ts";
 import { TILE_ISO } from "../tileIso/tileIsoConfig.ts";
 import { DERIVE_A_FIRST, DERIVE_B_FIRST, type DerivedRow, deriveLabels, derivePlan, type DeriveSource } from "../tileIso/derive.ts";
 

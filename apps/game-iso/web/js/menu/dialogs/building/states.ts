@@ -2,7 +2,7 @@
 // TYPES
 // ============================================================================
 
-import { MessageHandler } from "@iso-game/etc/handlers/messageHandler.ts";
+import type { ScreenMessageHandler } from "@iso-web/js/screen/index.ts";
 
 export interface BuildingConfigInfo {
   id: string;
@@ -17,7 +17,7 @@ export interface BuildingConfigInfo {
 // ============================================================================
 export const dialogStateBuilding = {
   gameWorker: null as Worker | null,
-  handler: null as MessageHandler<any, any, any> | null,
+  handler: null as ScreenMessageHandler | null,
   selectedBuildingId: "",
   selectedBuildingName: "",
   growSizeValue: 20,
@@ -31,7 +31,7 @@ export const dialogStateBuilding = {
 
 export function initBuildingDialog(
   gw: Worker,
-  h: MessageHandler<any, any, any>,
+  h: ScreenMessageHandler,
 ): void {
   dialogStateBuilding.gameWorker = gw;
   dialogStateBuilding.handler = h;

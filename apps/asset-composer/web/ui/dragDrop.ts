@@ -7,8 +7,8 @@
  *  - a group of the open config onto another one: reorders the groups;
  *  - a group onto the stage: shows it.
  */
-import { moveRow, reorderGroup } from "../../../../libs/engine/asset/composer/groups.ts";
-import { rowKey } from "../../../../libs/engine/asset/composer/config.ts";
+import { moveRow, reorderGroup } from "@iso-engine/asset/composer/groups.ts";
+import { rowKey } from "@iso-engine/asset/composer/config.ts";
 import type { ComposerContext } from "./context.ts";
 import type { StageView } from "./stage.ts";
 
@@ -23,14 +23,18 @@ export function bindDragDrop(ctx: ComposerContext, stage: StageView): void {
   const read = (event: DragEvent): Payload | null => {
     if (payload) return payload;
     try {
-      return JSON.parse(event.dataTransfer?.getData("text/plain") || "") as Payload;
+      return JSON.parse(
+        event.dataTransfer?.getData("text/plain") || "",
+      ) as Payload;
     } catch {
       return null;
     }
   };
 
   document.addEventListener("dragstart", (event) => {
-    const source = (event.target as Element)?.closest?.<HTMLElement>("[data-drag]");
+    const source = (event.target as Element)?.closest<HTMLElement>?.(
+      "[data-drag]",
+    );
     if (!source) return;
     payload = JSON.parse(source.dataset.drag!) as Payload;
     event.dataTransfer?.setData("text/plain", source.dataset.drag!);
@@ -40,23 +44,30 @@ export function bindDragDrop(ctx: ComposerContext, stage: StageView): void {
   document.addEventListener("dragend", () => {
     payload = null;
     document.querySelectorAll(".is-dragging, .is-drop, .is-insert")
-      .forEach((node) => node.classList.remove("is-dragging", "is-drop", "is-insert"));
+      .forEach((node) =>
+        node.classList.remove("is-dragging", "is-drop", "is-insert")
+      );
   });
   // Allow drops anywhere, but ignore those outside the list and the stage
   // (the browser would otherwise open a dropped file).
   document.addEventListener("dragover", (event) => event.preventDefault());
   document.addEventListener("drop", (event) => {
-    if (!(event.target as Element)?.closest?.("#groupList, #main")) event.preventDefault();
+    if (!(event.target as Element)?.closest?.("#groupList, #main")) {
+      event.preventDefault();
+    }
   });
 
   // ---- group list ----
   // Only the groups of the open config ([data-live]) take drops.
-  const liveItem = (event: Event) => (event.target as Element).closest<HTMLElement>(".menu-item[data-live]");
+  const liveItem = (event: Event) =>
+    (event.target as Element).closest<HTMLElement>(".menu-item[data-live]");
   els.groupList.addEventListener("dragover", (event) => {
     const group = liveItem(event);
     if (!group || !payload) return;
     event.preventDefault();
-    els.groupList.querySelectorAll(".is-drop").forEach((n) => n.classList.remove("is-drop"));
+    els.groupList.querySelectorAll(".is-drop").forEach((n) =>
+      n.classList.remove("is-drop")
+    );
     group.classList.add("is-drop");
   });
   els.groupList.addEventListener("drop", (event) => {
@@ -80,11 +91,14 @@ export function bindDragDrop(ctx: ComposerContext, stage: StageView): void {
     if (!payload) return;
     event.preventDefault();
     els.main.classList.add("is-drop");
-    if (payload.kind === "row") stage.markInsert(event.clientY, rowKey(payload.file, payload.index));
-    else stage.clearInsert();
+    if (payload.kind === "row") {
+      stage.markInsert(event.clientY, rowKey(payload.file, payload.index));
+    } else stage.clearInsert();
   });
   els.main.addEventListener("dragleave", (event) => {
-    if (!els.main.contains(event.relatedTarget as Node | null)) els.main.classList.remove("is-drop");
+    if (!els.main.contains(event.relatedTarget as Node | null)) {
+      els.main.classList.remove("is-drop");
+    }
   });
   els.main.addEventListener("drop", (event) => {
     const p = read(event);

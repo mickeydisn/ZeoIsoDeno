@@ -8,8 +8,11 @@
  * paint(root): each canvas is drawn once it scrolls into view.
  */
 import { BitmapCache } from "../../../../libs/web/http.ts";
-import type { AssetCell } from "../../../../libs/engine/generator/map/items.ts";
-import { canvasFilterStrToValue, colorVariation } from "../../../../iso-engine/mapIso/asset/assetUtils.ts";
+import type { AssetCell } from "@iso-engine/generator/map/items.ts";
+import {
+  canvasFilterStrToValue,
+  colorVariation,
+} from "@iso-game/render/asset/assetUtils.ts";
 import { imageUrl } from "../api.ts";
 
 type Picture = OffscreenCanvas | null;
@@ -45,8 +48,20 @@ export class AssetThumbs {
     try {
       const bmp = await this.bitmaps.get(imageUrl(cell.src));
       const c = new OffscreenCanvas(cell.w, cell.h);
-      c.getContext("2d")!.drawImage(bmp, cell.x, cell.y, cell.w, cell.h, 0, 0, cell.w, cell.h);
-      return filter ? colorVariation(c, canvasFilterStrToValue(filter)) ?? c : c;
+      c.getContext("2d")!.drawImage(
+        bmp,
+        cell.x,
+        cell.y,
+        cell.w,
+        cell.h,
+        0,
+        0,
+        cell.w,
+        cell.h,
+      );
+      return filter
+        ? colorVariation(c, canvasFilterStrToValue(filter)) ?? c
+        : c;
     } catch {
       return null;
     }
@@ -63,11 +78,16 @@ export class AssetThumbs {
       }
     }, { rootMargin: "200px" });
     this.observer = io;
-    root.querySelectorAll<HTMLCanvasElement>("canvas[data-asset]").forEach((c) => io.observe(c));
+    root.querySelectorAll<HTMLCanvasElement>("canvas[data-asset]").forEach((
+      c,
+    ) => io.observe(c));
   }
 
   private async draw(canvas: HTMLCanvasElement): Promise<void> {
-    const pic = await this.picture(canvas.dataset.asset!, canvas.dataset.filter ?? "");
+    const pic = await this.picture(
+      canvas.dataset.asset!,
+      canvas.dataset.filter ?? "",
+    );
     const ctx = canvas.getContext("2d")!;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     canvas.classList.toggle("is-missing", !pic);

@@ -3,7 +3,7 @@
  *
  * The configs live in iso-config/asset-manager/<group>.json, one file per PNG sheet
  * (edited with apps/asset-manager). The server merges them at
- * ASSET_CONFIG_URL (assetConfigFiles.ts).
+ * ASSET_CONFIG_URL (libs/server/assetConfigFiles.ts).
  *
  * A sheet is cut into cells of imgWidth x imgHeight. Each image (asset)
  * takes one row (two with imgType "perso", eight with "anim"); each cell of
@@ -24,7 +24,7 @@ import {
   ASSET_DIRS_8_EXTRA,
   ASSET_DIRS_ANIM,
   ASSET_DIRS_PERSO,
-} from "../../../iso-config/Constant.ts";
+} from "../config/paths.ts";
 
 /**
  * Sheet layout:

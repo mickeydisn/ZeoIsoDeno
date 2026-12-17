@@ -6,8 +6,11 @@
  *  - an animation group (anim layout): one folder, <group lowercase>/, with
  *    one PNG per row (768x1792): anim-1.png, anim-2.png... (animFolder.ts).
  */
-import { cellsOf, sheetOf } from "../../../../libs/engine/asset/composer/config.ts";
-import { exportJobs as engineExportJobs, type ExportJob } from "../../../../libs/engine/asset/composer/export.ts";
+import { cellsOf, sheetOf } from "@iso-engine/asset/composer/config.ts";
+import {
+  type ExportJob,
+  exportJobs as engineExportJobs,
+} from "@iso-engine/asset/composer/export.ts";
 import type { RowPainter } from "../render/rowPainter.ts";
 import type { ComposerState, RowSlice } from "../types.ts";
 import type { SheetLibrary } from "./library.ts";
@@ -20,10 +23,13 @@ export {
   exportSignatures,
   isAnimExport,
   isAnimGroup,
-} from "../../../../libs/engine/asset/composer/export.ts";
+} from "@iso-engine/asset/composer/export.ts";
 
 /** The PNG to write, from the rows of `library`. */
-export const exportJobs = (state: ComposerState, library: SheetLibrary): ExportJob[] =>
+export const exportJobs = (
+  state: ComposerState,
+  library: SheetLibrary,
+): ExportJob[] =>
   engineExportJobs(state, (file, index) => library.row(file, index));
 
 /** The group image as PNG, without guides. */
@@ -40,16 +46,23 @@ export async function renderGroupPng(
   ctx.imageSmoothingEnabled = false;
   let y = 0;
   for (const row of rows) {
-    painter.draw(ctx, {
-      sheet: library.sheets.get(row.file),
-      index: row.index,
-      layout: row.layout,
-      sheetParams: sheetOf(state, row.file),
-      cells: cellsOf(state, row.file, row.index),
-    }, 0, y);
+    painter.draw(
+      ctx,
+      {
+        sheet: library.sheets.get(row.file),
+        index: row.index,
+        layout: row.layout,
+        sheetParams: sheetOf(state, row.file),
+        cells: cellsOf(state, row.file, row.index),
+      },
+      0,
+      y,
+    );
     y += row.height;
   }
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, "image/png")
+  );
   if (!blob) throw new Error("Could not encode PNG");
   return blob;
 }

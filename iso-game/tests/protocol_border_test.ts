@@ -1,0 +1,72 @@
+/**
+ * The border between the worker and the web app is `iso-game/protocol/`.
+ *
+ * - iso-game/ never imports the web app (`@iso-web` or apps/game-iso/web).
+ * - apps/game-iso/web/js/ imports the engine only from `protocol/`; the one
+ *   exception is the bundler entry `gameWorker.ts`, which loads the worker.
+ *
+ * Only `import … from` / `import(…)` specifiers are checked, so comments that
+ * name a path do not count.
+ *
+ *   deno test -A iso-game/tests
+ */
+import { assertEquals } from "@std/assert";
+import { dirname, fromFileUrl, join, relative, resolve } from "jsr:@std/path@1";
+
+const GAME = resolve(dirname(fromFileUrl(import.meta.url)), "..");
+const ROOT = resolve(GAME, "..");
+const WEB_JS = join(ROOT, "apps/game-iso/web/js");
+
+/** Import specifiers of a file: `from "x"`, `import "x"`, `import("x")`. */
+const SPECIFIER = /(?:\bfrom\s+|\bimport\s*\(?\s*)["']([^"']+)["']/g;
+
+async function* tsFiles(dir: string): AsyncGenerator<string> {
+  for await (const e of Deno.readDir(dir)) {
+    const p = join(dir, e.name);
+    if (e.isDirectory) {
+      if (
+        e.name !== "tests" && !e.name.startsWith(".") &&
+        !e.name.startsWith("_")
+      ) yield* tsFiles(p);
+    } else if (e.name.endsWith(".ts") && !e.name.endsWith("_test.ts")) yield p;
+  }
+}
+
+async function imports(file: string): Promise<string[]> {
+  const text = await Deno.readTextFile(file);
+  return [...text.matchAll(SPECIFIER)].map((m) => m[1]);
+}
+
+/** Absolute path of a relative specifier, or the specifier itself. */
+function target(file: string, spec: string): string {
+  return spec.startsWith(".") ? resolve(dirname(file), spec) : spec;
+}
+
+Deno.test("iso-game/ imports nothing from the web app", async () => {
+  const bad: string[] = [];
+  for await (const file of tsFiles(GAME)) {
+    for (const spec of await imports(file)) {
+      const t = target(file, spec);
+      if (t.startsWith("@iso-web/") || t.startsWith(join(ROOT, "apps"))) {
+        bad.push(`${relative(ROOT, file)}: ${spec}`);
+      }
+    }
+  }
+  assertEquals(bad, []);
+});
+
+Deno.test("web app imports the engine only from iso-game/protocol/", async () => {
+  const protocol = join(GAME, "protocol");
+  const entry = join(WEB_JS, "gameWorker.ts");
+  const bad: string[] = [];
+  for await (const file of tsFiles(WEB_JS)) {
+    if (file === entry) continue;
+    for (const spec of await imports(file)) {
+      const t = target(file, spec).replace(/^@iso-game\//, GAME + "/");
+      if (t.startsWith(GAME + "/") && !t.startsWith(protocol + "/")) {
+        bad.push(`${relative(ROOT, file)}: ${spec}`);
+      }
+    }
+  }
+  assertEquals(bad, []);
+});

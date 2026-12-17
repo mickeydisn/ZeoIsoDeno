@@ -78,7 +78,7 @@ function normalizePhases(cfg: BuildingConfig): void {
   cfg.phases = cfg.phases.map(normalizePhase);
   cfg.version = CONFIG_VERSION;
 
-  // Totals read by the game engine (WcBuildFactory).
+  // Totals read by the game engine (BuildingActions).
   cfg.growLoopCount = cfg.phases.reduce((a, p) => a + (p.kind === "grow" ? p.count : 0), 0);
   cfg.endLoopMax = cfg.phases.reduce((a, p) => a + (p.kind === "close" ? p.maxSteps : 0), 0);
 }

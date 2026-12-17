@@ -3,43 +3,81 @@ import {
   cellLayers,
   combineMods,
   copyCell,
-  emptyCell,
-  mergeCell,
-  modsToFile,
-  normalizeSheetMods,
-  restoreCell,
-  swapCells,
   defaultMods,
   effectiveMods,
+  emptyCell,
   emptySheetMods,
   formatConfig,
+  mergeCell,
+  modsToFile,
   normalizeMods,
+  normalizeSheetMods,
   parseConfig,
   rebalanceSheetMods,
+  restoreCell,
   scopeCells,
   setScopeMods,
+  setTileOfRow,
   sheetGrid,
   sheetModsEmpty,
-  setTileOfRow,
   sheetSignature,
+  swapCells,
   syncSheets,
   tileOfRow,
   validateConfig,
-} from "../../../libs/engine/asset/sheet/model.ts";
-import { defaultTileIso } from "../../../libs/engine/asset/tileIso/model.ts";
-import { adjustColours } from "../../../libs/engine/asset/sheet/pixels.ts";
+} from "@iso-engine/asset/sheet/model.ts";
+import { defaultTileIso } from "@iso-engine/asset/tileIso/model.ts";
+import { adjustColours } from "@iso-engine/asset/sheet/pixels.ts";
 import { CONF_ABS, GEN_ABS, sourceFiles } from "../configFiles.ts";
 
 Deno.test("normalizeMods: snake and camel case, clamped, defaults", () => {
   assertEquals(normalizeMods(null), defaultMods());
-  const m = normalizeMods({ offset_x: 3.6, offsetY: -900, scale: 0.5, flip_h: true, mirror: "right", hue: 500, sat: "x" });
-  assertEquals(m, { ...defaultMods(), offsetX: 4, offsetY: -400, scale: 0.5, flipH: true, mirror: 2, hue: 180 });
+  const m = normalizeMods({
+    offset_x: 3.6,
+    offsetY: -900,
+    scale: 0.5,
+    flip_h: true,
+    mirror: "right",
+    hue: 500,
+    sat: "x",
+  });
+  assertEquals(m, {
+    ...defaultMods(),
+    offsetX: 4,
+    offsetY: -400,
+    scale: 0.5,
+    flipH: true,
+    mirror: 2,
+    hue: 180,
+  });
 });
 
 Deno.test("combineMods: shifts and colours add, scales multiply, flips toggle, inner mirror wins", () => {
-  const a = { ...defaultMods(), offsetX: 5, scale: 2, flipH: true, mirror: 1 as const, hue: 170 };
-  const b = { ...defaultMods(), offsetX: -2, offsetY: 3, scale: 0.5, flipH: true, hue: 20 };
-  assertEquals(combineMods(a, b), { ...defaultMods(), offsetX: 3, offsetY: 3, scale: 1, flipH: false, mirror: 1, hue: 180 });
+  const a = {
+    ...defaultMods(),
+    offsetX: 5,
+    scale: 2,
+    flipH: true,
+    mirror: 1 as const,
+    hue: 170,
+  };
+  const b = {
+    ...defaultMods(),
+    offsetX: -2,
+    offsetY: 3,
+    scale: 0.5,
+    flipH: true,
+    hue: 20,
+  };
+  assertEquals(combineMods(a, b), {
+    ...defaultMods(),
+    offsetX: 3,
+    offsetY: 3,
+    scale: 1,
+    flipH: false,
+    mirror: 1,
+    hue: 180,
+  });
   assertEquals(combineMods(a, { ...defaultMods(), mirror: 2 }).mirror, 2);
 });
 
@@ -50,7 +88,11 @@ Deno.test("effectiveMods: sheet, then row, then cell", () => {
   setScopeMods(s, "cell", 2, 3, { ...defaultMods(), offsetX: 7 });
   assertEquals(effectiveMods(s, 0, 0).offsetY, 10);
   assertEquals(effectiveMods(s, 2, 1).offsetY, 11);
-  assertEquals(effectiveMods(s, 2, 3), { ...defaultMods(), offsetX: 7, offsetY: 11 });
+  assertEquals(effectiveMods(s, 2, 3), {
+    ...defaultMods(),
+    offsetX: 7,
+    offsetY: 11,
+  });
   // Default modifiers remove a row or a cell entry.
   setScopeMods(s, "row", 2, 0, defaultMods());
   assertEquals(Object.keys(s.rows), []);
@@ -74,7 +116,11 @@ Deno.test("config: parse drops defaults and bad keys, format is stable", () => {
     version: 1,
     dir: "items",
     sheets: {
-      "b.png": { sheet: { scale: 0.9 }, rows: { "10": { offset_y: -4 }, "2": { hue: 20 }, "x": { hue: 1 } }, cells: { "2:1": { flip_h: true, mirror: "left" }, "3:0": {} } },
+      "b.png": {
+        sheet: { scale: 0.9 },
+        rows: { "10": { offset_y: -4 }, "2": { hue: 20 }, "x": { hue: 1 } },
+        cells: { "2:1": { flip_h: true, mirror: "left" }, "3:0": {} },
+      },
       "a.png": { sheet: {}, rows: {}, cells: {} },
       "c_fixed.png": { sheet: { scale: 2 } },
     },
@@ -84,7 +130,9 @@ Deno.test("config: parse drops defaults and bad keys, format is stable", () => {
   assertEquals(sheetModsEmpty(config.sheets["a.png"]), true);
   assertEquals(Object.keys(config.sheets["b.png"].rows), ["2", "10"]);
   assertEquals(Object.keys(config.sheets["b.png"].cells), ["2:1"]);
-  const text = formatConfig(parseConfig({ ...raw, sheets: { "b.png": raw.sheets["b.png"] } }, "items"));
+  const text = formatConfig(
+    parseConfig({ ...raw, sheets: { "b.png": raw.sheets["b.png"] } }, "items"),
+  );
   assertEquals(
     text,
     `{
@@ -106,24 +154,55 @@ Deno.test("config: parse drops defaults and bad keys, format is stable", () => {
 `,
   );
   assertEquals(formatConfig(parseConfig(JSON.parse(text), "items")), text);
-  assertEquals(formatConfig(parseConfig(null, "x")), `{\n  "version": 1,\n  "dir": "x",\n  "sheets": {}\n}\n`);
+  assertEquals(
+    formatConfig(parseConfig(null, "x")),
+    `{\n  "version": 1,\n  "dir": "x",\n  "sheets": {}\n}\n`,
+  );
 });
 
 Deno.test("syncSheets: new files get an entry, gone files are kept and reported", () => {
-  const config = parseConfig({ dir: "d", sheets: { "old.png": { sheet: { scale: 2 } }, "b.png": {} } }, "d");
+  const config = parseConfig({
+    dir: "d",
+    sheets: { "old.png": { sheet: { scale: 2 } }, "b.png": {} },
+  }, "d");
   const sync = syncSheets(config, ["b.png", "a.png", "c.png"]);
   assertEquals(sync, { added: ["a.png", "c.png"], missing: ["old.png"] });
-  assertEquals(Object.keys(config.sheets), ["a.png", "b.png", "c.png", "old.png"]);
+  assertEquals(Object.keys(config.sheets), [
+    "a.png",
+    "b.png",
+    "c.png",
+    "old.png",
+  ]);
   assertEquals(config.sheets["old.png"].sheet.scale, 2);
-  assertEquals(syncSheets(config, ["a.png", "b.png", "c.png", "old.png"]), { added: [], missing: [] });
-  assertEquals(formatConfig(config).includes(`"a.png": {\n      "sheet": {},\n      "rows": {},\n      "cells": {}\n    }`), true);
+  assertEquals(syncSheets(config, ["a.png", "b.png", "c.png", "old.png"]), {
+    added: [],
+    missing: [],
+  });
+  assertEquals(
+    formatConfig(config).includes(
+      `"a.png": {\n      "sheet": {},\n      "rows": {},\n      "cells": {}\n    }`,
+    ),
+    true,
+  );
 });
 
 Deno.test("validateConfig", () => {
   assertEquals(validateConfig("a", { dir: "a", sheets: {} }), []);
   assertEquals(validateConfig("a", { dir: "b" }).length, 1);
-  assertEquals(validateConfig("a", { dir: "a", sheets: { "x.png_fixed": {}, "y_fixed.png": {} } }).length, 2);
-  assertEquals(validateConfig("a", { dir: "a", sheets: { "y.png": { rows: { a: {} }, cells: { "1": {} } } } }).length, 2);
+  assertEquals(
+    validateConfig("a", {
+      dir: "a",
+      sheets: { "x.png_fixed": {}, "y_fixed.png": {} },
+    }).length,
+    2,
+  );
+  assertEquals(
+    validateConfig("a", {
+      dir: "a",
+      sheets: { "y.png": { rows: { a: {} }, cells: { "1": {} } } },
+    }).length,
+    2,
+  );
 });
 
 Deno.test("sheetSignature: equal for the same modifiers, empty for none", () => {
@@ -160,14 +239,20 @@ Deno.test("the real iso-config/asset-sheet-editor configs still validate, and so
       assertEquals(validateConfig(dir, raw), [], e.name);
       // Stable once read (a file may still hold removed tile iso forms: they read as cube / wall until saved).
       const once = formatConfig(parseConfig(raw, dir));
-      assertEquals(formatConfig(parseConfig(JSON.parse(once), dir)), once, e.name);
+      assertEquals(
+        formatConfig(parseConfig(JSON.parse(once), dir)),
+        once,
+        e.name,
+      );
     }
   } catch (error) {
     if (!(error instanceof Deno.errors.NotFound)) throw error;
   }
   for await (const e of Deno.readDir(GEN_ABS)) {
     if (!e.isDirectory) continue;
-    for (const f of await sourceFiles(`${GEN_ABS}/${e.name}`)) assertEquals(/_fixed\.png$/i.test(f.name), false);
+    for (const f of await sourceFiles(`${GEN_ABS}/${e.name}`)) {
+      assertEquals(/_fixed\.png$/i.test(f.name), false);
+    }
   }
 });
 
@@ -190,7 +275,10 @@ Deno.test("cell moves: copy, swap, merge, empty, restore; layers round-trip", ()
   assertEquals(Object.keys(s.layers), ["1:2"]);
 
   mergeCell(s, { row: 0, col: 0 }, { row: 0, col: 1 });
-  assertEquals(cellLayers(s, 0, 1).map((l) => [l.from, l.mods.scale, l.mods.offsetX]), [["0:1", 2, 0], ["0:0", 1, 5]]);
+  assertEquals(
+    cellLayers(s, 0, 1).map((l) => [l.from, l.mods.scale, l.mods.offsetX]),
+    [["0:1", 2, 0], ["0:0", 1, 5]],
+  );
   assertEquals(s.cells["0:1"], undefined);
 
   emptyCell(s, { row: 0, col: 0 });
@@ -201,10 +289,21 @@ Deno.test("cell moves: copy, swap, merge, empty, restore; layers round-trip", ()
   const config = { version: 1, dir: "d", sheets: { "a.png": s } };
   const text = formatConfig(config);
   assertEquals(formatConfig(parseConfig(JSON.parse(text), "d")), text);
-  assertEquals(parseConfig(JSON.parse(text), "d").sheets["a.png"].layers, s.layers);
+  assertEquals(
+    parseConfig(JSON.parse(text), "d").sheets["a.png"].layers,
+    s.layers,
+  );
   assertEquals(validateConfig("d", JSON.parse(text)), []);
-  assertEquals(sheetModsEmpty(normalizeSheetMods({ layers: { "1:1": [{ from: "1:1" }] } })), true);
-  assertEquals(cellLayers(normalizeSheetMods({ layers: { "1:1": [] } }), 1, 1), []);
+  assertEquals(
+    sheetModsEmpty(
+      normalizeSheetMods({ layers: { "1:1": [{ from: "1:1" }] } }),
+    ),
+    true,
+  );
+  assertEquals(
+    cellLayers(normalizeSheetMods({ layers: { "1:1": [] } }), 1, 1),
+    [],
+  );
 });
 
 Deno.test("scaleX / scaleY: read, multiplied, written only when not 1", () => {
@@ -224,14 +323,27 @@ Deno.test("tile iso by row: stored when not a cube, written on one line, a mask 
   assert(sheetModsEmpty(s), "a form is a guide");
   assert(sheetSignature(s) !== "", "but the config changed");
   // A mask changes the pixels.
-  assert(setTileOfRow(s, 2, { ...defaultTileIso("roof"), mask: "shape", margin: 2 }));
+  assert(
+    setTileOfRow(s, 2, { ...defaultTileIso("roof"), mask: "shape", margin: 2 }),
+  );
   assert(!sheetModsEmpty(s));
   const text = formatConfig({ version: 1, dir: "d", sheets: { "a.png": s } });
-  assert(text.includes('"tiles": {\n        "2": { "form": "slope", "w": 1, "d": 1, "h": 1, "mask": "shape", "margin": 2 }\n      }'), text);
+  assert(
+    text.includes(
+      '"tiles": {\n        "2": { "form": "slope", "w": 1, "d": 1, "h": 1, "mask": "shape", "margin": 2 }\n      }',
+    ),
+    text,
+  );
   const back = parseConfig(JSON.parse(text), "d");
   assertEquals(back.sheets["a.png"].tiles, s.tiles);
   assertEquals(formatConfig(back), text);
-  assertEquals(validateConfig("d", { dir: "d", sheets: { "a.png": { tiles: { x: {} } } } }), ['a.png: bad tile row "x"']);
+  assertEquals(
+    validateConfig("d", {
+      dir: "d",
+      sheets: { "a.png": { tiles: { x: {} } } },
+    }),
+    ['a.png: bad tile row "x"'],
+  );
   // Back to a cube: no entry.
   assert(setTileOfRow(s, 2, defaultTileIso()));
   assertEquals(s.tiles, {});
@@ -240,22 +352,41 @@ Deno.test("tile iso by row: stored when not a cube, written on one line, a mask 
 
 Deno.test("rebalance: what every cell shares goes to the row, then to the sheet; each cell looks the same", () => {
   const grid = { rows: 3, cols: 4 };
-  const fx = (row: number, col: number, m: Partial<ReturnType<typeof defaultMods>>) => ({ row, col, m });
+  const fx = (
+    row: number,
+    col: number,
+    m: Partial<ReturnType<typeof defaultMods>>,
+  ) => ({ row, col, m });
   const check = (s: ReturnType<typeof emptySheetMods>) => {
     const out = rebalanceSheetMods(s, grid);
     for (let r = 0; r < grid.rows; r++) {
       for (let c = 0; c < grid.cols; c++) {
         if (s.layers[`${r}:${c}`]?.length === 0) continue;
         const a = effectiveMods(s, r, c), b = effectiveMods(out, r, c);
-        assertEquals({ ...b, scale: 0, scaleX: 0, scaleY: 0 }, { ...a, scale: 0, scaleX: 0, scaleY: 0 });
-        for (const k of ["scale", "scaleX", "scaleY"] as const) assert(Math.abs(a[k] - b[k]) < 5e-4, `${r}:${c} ${k}`);
+        assertEquals({ ...b, scale: 0, scaleX: 0, scaleY: 0 }, {
+          ...a,
+          scale: 0,
+          scaleX: 0,
+          scaleY: 0,
+        });
+        for (const k of ["scale", "scaleX", "scaleY"] as const) {
+          assert(Math.abs(a[k] - b[k]) < 5e-4, `${r}:${c} ${k}`);
+        }
       }
     }
     return out;
   };
   const build = (list: ReturnType<typeof fx>[]) => {
     const s = emptySheetMods();
-    for (const { row, col, m } of list) setScopeMods(s, "cell", row, col, normalizeMods({ ...defaultMods(), ...m }));
+    for (const { row, col, m } of list) {
+      setScopeMods(
+        s,
+        "cell",
+        row,
+        col,
+        normalizeMods({ ...defaultMods(), ...m }),
+      );
+    }
     return s;
   };
   const every = (m: Partial<ReturnType<typeof defaultMods>>) =>
@@ -264,23 +395,49 @@ Deno.test("rebalance: what every cell shares goes to the row, then to the sheet;
   // Every cell shifted by 1: the sheet is.
   let out = check(build(every({ offsetX: 1 })));
   assertEquals(modsToFile(out.sheet), { offset_x: 1 });
-  assertEquals([Object.keys(out.rows).length, Object.keys(out.cells).length], [0, 0]);
+  assertEquals([Object.keys(out.rows).length, Object.keys(out.cells).length], [
+    0,
+    0,
+  ]);
 
   // Every cell scaled 0.9 and flipped: the sheet is.
   out = check(build(every({ scale: 0.9, flipH: true, mirror: 1 })));
-  assertEquals(modsToFile(out.sheet), { scale: 0.9, flip_h: true, mirror: "left" });
+  assertEquals(modsToFile(out.sheet), {
+    scale: 0.9,
+    flip_h: true,
+    mirror: "left",
+  });
   assertEquals(Object.keys(out.cells).length, 0);
 
   // A pattern by column (as perso-anime): the sheet takes the median, the cells the rest.
-  out = check(build([0, 1, 2].flatMap((r) => [-23, -25, -31, -25].map((y, c) => fx(r, c, { offsetY: y })))));
+  out = check(
+    build(
+      [0, 1, 2].flatMap((r) =>
+        [-23, -25, -31, -25].map((y, c) => fx(r, c, { offsetY: y }))
+      ),
+    ),
+  );
   assertEquals(out.sheet.offsetY, -25);
   assertEquals(Object.keys(out.rows).length, 0);
-  assertEquals(Object.fromEntries(Object.entries(out.cells).map(([k, m]) => [k, m.offsetY])), {
-    "0:0": 2, "0:2": -6, "1:0": 2, "1:2": -6, "2:0": 2, "2:2": -6,
-  });
+  assertEquals(
+    Object.fromEntries(
+      Object.entries(out.cells).map(([k, m]) => [k, m.offsetY]),
+    ),
+    {
+      "0:0": 2,
+      "0:2": -6,
+      "1:0": 2,
+      "1:2": -6,
+      "2:0": 2,
+      "2:2": -6,
+    },
+  );
 
   // One row moved, one odd cell: the row gets its shift, the odd cell keeps its own, the others nothing.
-  const s = build([...[0, 1, 2, 3].map((c) => fx(1, c, { offsetX: 4, scale: 1.1 })), fx(2, 3, { offsetY: 7 })]);
+  const s = build([
+    ...[0, 1, 2, 3].map((c) => fx(1, c, { offsetX: 4, scale: 1.1 })),
+    fx(2, 3, { offsetY: 7 }),
+  ]);
   s.sheet = normalizeMods({ offsetY: 2 });
   out = check(s);
   assertEquals(modsToFile(out.sheet), { offset_y: 2 });
@@ -289,7 +446,14 @@ Deno.test("rebalance: what every cell shares goes to the row, then to the sheet;
   assertEquals(modsToFile(out.cells["2:3"]), { offset_y: 7 });
 
   // Mixed scales under a scaled sheet: a cell keeps the ratio, at 4 decimals.
-  out = check(build([fx(0, 0, { scale: 0.95 }), fx(0, 1, { scale: 0.95 }), fx(0, 2, { scale: 0.9 }), fx(1, 0, { scale: 0.95 })]));
+  out = check(
+    build([
+      fx(0, 0, { scale: 0.95 }),
+      fx(0, 1, { scale: 0.95 }),
+      fx(0, 2, { scale: 0.9 }),
+      fx(1, 0, { scale: 0.95 }),
+    ]),
+  );
   assert(Object.keys(out.cells).length <= 4);
 
   // An emptied cell counts for nothing and loses its modifiers.

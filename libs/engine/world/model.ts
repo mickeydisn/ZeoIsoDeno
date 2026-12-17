@@ -2,28 +2,39 @@
  * Pure functions on saved worlds (no DOM, no file): names, the world_meta
  * table, the saved tile data, chunk ranges.
  */
-import { ASSET_CONF_NAME } from "../../../iso-config/Constant.ts";
+import { ASSET_CONF_NAME } from "../config/paths.ts";
 import { MAP_FILES, type MapFiles } from "../generator/map/types.ts";
 import type { ChunkSummary, DeltaData, WorldMeta } from "./types.ts";
 
-/** The game's own db (iso-engine/map/persistence SERVER_DB_PATH): always listed first, never deleted. */
+/** The game's own db (iso-game/map/persistence SERVER_DB_PATH): always listed first, never deleted. */
 export const WORLD_DEFAULT = "default";
 
 /** A world name is its file name: letters, digits, _ and -. */
-export const isValidWorldName = (name: string): boolean => ASSET_CONF_NAME.test(name);
+export const isValidWorldName = (name: string): boolean =>
+  ASSET_CONF_NAME.test(name);
 
 /** Keys of the world_meta table. */
-const META_KEYS = { mapConfig: "mapConfig", mapFiles: "mapFiles", description: "description", createdAt: "createdAt" } as const;
+const META_KEYS = {
+  mapConfig: "mapConfig",
+  mapFiles: "mapFiles",
+  description: "description",
+  createdAt: "createdAt",
+} as const;
 
 /** WorldMeta from the rows of world_meta. A world without them (the game's db) uses the default map config, read live. */
-export function metaFromRows(rows: Record<string, string>, fallbackConfig = WORLD_DEFAULT): WorldMeta {
+export function metaFromRows(
+  rows: Record<string, string>,
+  fallbackConfig = WORLD_DEFAULT,
+): WorldMeta {
   let mapFiles: Partial<MapFiles> | null = null;
   if (rows[META_KEYS.mapFiles]) {
     try {
       const raw = JSON.parse(rows[META_KEYS.mapFiles]);
       if (raw && typeof raw === "object") {
         mapFiles = {};
-        for (const k of MAP_FILES) if (typeof raw[k] === "string") mapFiles[k] = raw[k];
+        for (const k of MAP_FILES) {
+          if (typeof raw[k] === "string") mapFiles[k] = raw[k];
+        }
       }
     } catch {
       mapFiles = null;
@@ -54,13 +65,20 @@ export function metaToRows(meta: WorldMeta): Record<string, string> {
  */
 export function deltaData(raw: unknown): DeltaData | null {
   if (!raw || typeof raw !== "object") return null;
-  const src = ("data" in raw && (raw as { data: unknown }).data && typeof (raw as { data: unknown }).data === "object")
-    ? (raw as { data: Record<string, unknown> }).data
-    : raw as Record<string, unknown>;
+  const src =
+    ("data" in raw && (raw as { data: unknown }).data &&
+        typeof (raw as { data: unknown }).data === "object")
+      ? (raw as { data: Record<string, unknown> }).data
+      : raw as Record<string, unknown>;
   const out: DeltaData = {};
-  if (typeof src.lvl === "number" && Number.isFinite(src.lvl)) out.lvl = src.lvl;
-  if (Array.isArray(src.color) || (src.color && typeof src.color === "object")) {
-    const c = Array.from(Object.values(src.color as Record<string, number>)).map(Number);
+  if (typeof src.lvl === "number" && Number.isFinite(src.lvl)) {
+    out.lvl = src.lvl;
+  }
+  if (
+    Array.isArray(src.color) || (src.color && typeof src.color === "object")
+  ) {
+    const c = Array.from(Object.values(src.color as Record<string, number>))
+      .map(Number);
     if (c.length >= 3 && c.every(Number.isFinite)) out.color = c.slice(0, 4);
   }
   if (typeof src.isBlock === "boolean") out.isBlock = src.isBlock;
@@ -74,11 +92,15 @@ export function deltaData(raw: unknown): DeltaData | null {
 export function deltaSummary(d: DeltaData | null): string {
   if (!d) return "saved, no data";
   const parts: string[] = [];
-  if (d.lvl !== undefined) parts.push(`lvl ${Number.isInteger(d.lvl) ? d.lvl : d.lvl.toFixed(1)}`);
+  if (d.lvl !== undefined) {
+    parts.push(`lvl ${Number.isInteger(d.lvl) ? d.lvl : d.lvl.toFixed(1)}`);
+  }
   if (d.color) parts.push(`colour ${d.color.slice(0, 3).join(",")}`);
   if (d.isBlock) parts.push("block");
   if (d.isFrise) parts.push("frise");
-  if (d.items) parts.push(`${d.items.length} item${d.items.length === 1 ? "" : "s"}`);
+  if (d.items) {
+    parts.push(`${d.items.length} item${d.items.length === 1 ? "" : "s"}`);
+  }
   if (d.itemsBox !== undefined) parts.push("items box");
   return parts.join(" · ");
 }
@@ -88,24 +110,37 @@ export function deltaSummary(d: DeltaData | null): string {
  * the generator puts at most one item (`genKey`, null for none) on a tile,
  * every other saved item was added in the game.
  */
-export function customItemKeys(d: DeltaData | null, genKey: string | null): string[] {
+export function customItemKeys(
+  d: DeltaData | null,
+  genKey: string | null,
+): string[] {
   if (!d?.items) return [];
   const out: string[] = [];
   for (const it of d.items) {
-    const key = it && typeof it === "object" ? (it as { key?: unknown }).key : undefined;
+    const key = it && typeof it === "object"
+      ? (it as { key?: unknown }).key
+      : undefined;
     if (typeof key === "string" && key !== genKey) out.push(key);
   }
   return out;
 }
 
 /** Chunk index of a world tile coordinate. */
-export const chunkOf = (v: number, chunkSize: number): number => Math.floor(v / chunkSize);
+export const chunkOf = (v: number, chunkSize: number): number =>
+  Math.floor(v / chunkSize);
 
 /** Chunks c0..c1 (inclusive) that hold tiles [v0, v1). */
-export const chunkSpan = (v0: number, v1: number, chunkSize: number): [number, number] => [chunkOf(v0, chunkSize), chunkOf(v1 - 1, chunkSize)];
+export const chunkSpan = (
+  v0: number,
+  v1: number,
+  chunkSize: number,
+): [number, number] => [chunkOf(v0, chunkSize), chunkOf(v1 - 1, chunkSize)];
 
 /** The rectangle of world tiles [x0, x1) × [y0, y1) that holds every saved chunk, or null. */
-export function savedBounds(chunks: readonly ChunkSummary[], chunkSize: number): { x0: number; y0: number; x1: number; y1: number } | null {
+export function savedBounds(
+  chunks: readonly ChunkSummary[],
+  chunkSize: number,
+): { x0: number; y0: number; x1: number; y1: number } | null {
   if (!chunks.length) return null;
   let cx0 = Infinity, cy0 = Infinity, cx1 = -Infinity, cy1 = -Infinity;
   for (const c of chunks) {
@@ -114,11 +149,18 @@ export function savedBounds(chunks: readonly ChunkSummary[], chunkSize: number):
     cx1 = Math.max(cx1, c.cx);
     cy1 = Math.max(cy1, c.cy);
   }
-  return { x0: cx0 * chunkSize, y0: cy0 * chunkSize, x1: (cx1 + 1) * chunkSize, y1: (cy1 + 1) * chunkSize };
+  return {
+    x0: cx0 * chunkSize,
+    y0: cy0 * chunkSize,
+    x1: (cx1 + 1) * chunkSize,
+    y1: (cy1 + 1) * chunkSize,
+  };
 }
 
 /** Totals of a chunk list. */
-export function chunkTotals(chunks: readonly ChunkSummary[]): { chunks: number; tiles: number; withData: number } {
+export function chunkTotals(
+  chunks: readonly ChunkSummary[],
+): { chunks: number; tiles: number; withData: number } {
   return {
     chunks: chunks.length,
     tiles: chunks.reduce((t, c) => t + c.tiles, 0),
@@ -127,4 +169,11 @@ export function chunkTotals(chunks: readonly ChunkSummary[]): { chunks: number; 
 }
 
 /** Puts the default world first, the others by name. */
-export const compareWorlds = (a: string, b: string): number => (a === WORLD_DEFAULT ? -1 : b === WORLD_DEFAULT ? 1 : a.localeCompare(b));
+export const compareWorlds = (
+  a: string,
+  b: string,
+): number => (a === WORLD_DEFAULT
+  ? -1
+  : b === WORLD_DEFAULT
+  ? 1
+  : a.localeCompare(b));

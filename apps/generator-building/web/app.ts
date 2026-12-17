@@ -2,9 +2,19 @@
  * Editor controller: owns the state, wires the panels together and runs the
  * render -> generate -> draw cycle.
  */
-import { createInitialState, type EditorContext, type EditorState } from "./state.ts";
-import { normalizeConfig } from "../../../libs/engine/generator/building/config/normalize.ts";
-import { generateLayout } from "../../../libs/engine/generator/building/generate/generator.ts";
+import {
+  createInitialState,
+  type EditorContext,
+  type EditorState,
+} from "./state.ts";
+import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
+import { generateLayout } from "@iso-engine/generator/building/generate/generator.ts";
+import { MapStore } from "@iso-engine/map/store.ts";
+import { FlatSource } from "@iso-engine/map/source.ts";
+import { noSync } from "@iso-engine/map/sync.ts";
+import { MapActions } from "@iso-engine/map/actions/mapActions.ts";
+import { placeBuilding } from "@iso-engine/generator/building/place.ts";
+import { cellKey } from "@iso-engine/generator/building/generate/faces.ts";
 import { byId } from "../../../libs/web/dom.ts";
 import { drawGrid } from "./ui/gridCanvas.ts";
 import { GeneratorPanel } from "./ui/generatorPanel.ts";
@@ -12,7 +22,11 @@ import { ReplayPanel } from "./ui/replayPanel.ts";
 import { boundsOf, finalView, replayView } from "./ui/gridView.ts";
 import { bindConfigPanel, renderConfigPanel } from "./ui/panels/configPanel.ts";
 import { bindLayersPanel, renderLayersPanel } from "./ui/panels/layersPanel.ts";
-import { bindLayerGraph, renderLayerGraph, renderLinkList } from "./ui/graph/layerGraphPanel.ts";
+import {
+  bindLayerGraph,
+  renderLayerGraph,
+  renderLinkList,
+} from "./ui/graph/layerGraphPanel.ts";
 import { FilesPanel } from "./ui/panels/filesPanel.ts";
 import { CheckPanel } from "./ui/panels/checkPanel.ts";
 import { ImportPanel } from "./ui/panels/importPanel.ts";
@@ -27,9 +41,12 @@ export class EditorApp implements EditorContext {
   private readonly generator = new GeneratorPanel();
   private readonly replay = new ReplayPanel();
   private readonly importer = new ImportPanel(byId("importbox"));
-  private readonly files = new FilesPanel(byId("filebox"), (list) => this.importer.setFiles(list));
+  private readonly files = new FilesPanel(
+    byId("filebox"),
+    (list) => this.importer.setFiles(list),
+  );
   private readonly checks = new CheckPanel(byId("checkbox"), () => ({
-    blocked: this.state.blocked,
+    isBlocked: (x, y) => this.state.blocked.has(cellKey(x, y)),
     start: this.state.start,
     startTile: this.generator.startTile,
   }));
@@ -76,9 +93,11 @@ export class EditorApp implements EditorContext {
 
   /** Open / closed state of the <details> survives re-renders. */
   private restoreOpen(root: HTMLElement): void {
-    root.querySelectorAll<HTMLDetailsElement>("details[data-open]").forEach((d) => {
-      d.open = this.state.openSections.has(d.dataset.open!);
-    });
+    root.querySelectorAll<HTMLDetailsElement>("details[data-open]").forEach(
+      (d) => {
+        d.open = this.state.openSections.has(d.dataset.open!);
+      },
+    );
   }
 
   sync = (): void => {
@@ -90,16 +109,46 @@ export class EditorApp implements EditorContext {
     const { state, generator } = this;
     const result = generateLayout(state.cfg, {
       seed: generator.seed,
-      blocked: state.blocked,
+      isBlocked: (x, y) => state.blocked.has(cellKey(x, y)),
       start: state.start,
       startTile: generator.startTile,
     });
     state.result = result.ok ? result : null;
-    state.bounds = result.ok ? boundsOf(result.cells.values(), state.blocked, state.start) : null;
+    this.tiles = result.ok ? this.drawOnMap() : null;
+    state.bounds = result.ok
+      ? boundsOf(result.cells.values(), state.blocked, state.start)
+      : null;
     generator.showResult(result, state.cfg);
     this.replay.setResult(state.result, state.cfg);
     this.redraw();
   };
+
+  /** The shared map the building is drawn on (the "tiles" view reads it). */
+  private tiles: MapStore | null = null;
+
+  /** A flat map, the blocked cells as frise, then the same building drawn with the tile actions. */
+  private drawOnMap(): MapStore | null {
+    const { state, generator } = this;
+    const map = new MapStore(new FlatSource(), { sync: noSync });
+    for (const key of state.blocked) {
+      const [x, y] = key.split(",").map(Number);
+      map.getTile(x, y).isFrise = true;
+    }
+    const placed = placeBuilding(
+      state.cfg,
+      map,
+      state.start.x,
+      state.start.y,
+      null,
+      {
+        seed: generator.seed,
+        startTile: generator.startTile,
+      },
+    );
+    if (!placed.ok) return null;
+    new MapActions(map).doActions(placed.actions);
+    return map;
+  }
 
   redraw = (): void => {
     const { state, generator, replay } = this;
@@ -113,6 +162,7 @@ export class EditorApp implements EditorContext {
       cellSize: generator.cellSize,
       showEdges: generator.showEdges,
       blocked: state.blocked,
+      tiles: generator.showTiles ? this.tiles : null,
     });
   };
 

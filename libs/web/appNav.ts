@@ -9,11 +9,16 @@
  * outside it and when a link is followed. When the app runs standalone on its
  * own port, links to the other apps point to the main server (SERVER_PORT).
  */
-import { SERVER_PORT } from "../../iso-config/Constant.ts";
+import { SERVER_PORT } from "@iso-engineconfig/paths.ts";
 import { h } from "./dom.ts";
 
 /** Menu sections, in order: they follow the folder prefixes (game-, asset-, generator-, tools-). */
-export const APP_SECTIONS = ["Game", "Assets", "Generators", "Old tools"] as const;
+export const APP_SECTIONS = [
+  "Game",
+  "Assets",
+  "Generators",
+  "Old tools",
+] as const;
 export type AppSection = typeof APP_SECTIONS[number];
 
 export interface AppLink {
@@ -26,24 +31,99 @@ export interface AppLink {
 }
 
 /** The home page (apps/home), first in the menu, outside the sections. */
-export const HOME_LINK = { id: "home", name: "Home", path: "/", hint: "Every app, by section" } as const;
+export const HOME_LINK = {
+  id: "home",
+  name: "Home",
+  path: "/",
+  hint: "Every app, by section",
+} as const;
 
 export const APP_LINKS: readonly AppLink[] = [
-  { id: "game-iso", name: "Iso game", path: "/game-iso/indexIso.html", hint: "The map, 2D canvas", section: "Game" },
-  { id: "game-iso-3d", name: "Iso game 3D", path: "/game-iso/indexIsoThree.html", hint: "The map, three.js", section: "Game" },
-  { id: "game-world", name: "World", path: "/game-world/", hint: "Saved worlds: navigate a map config and its saved tiles", section: "Game" },
-  { id: "asset-sheet-editor", name: "Sheet Editor", path: "/asset-sheet-editor/", hint: "Move, scale, flip, colour cells; writes _fixed.png", section: "Assets" },
-  { id: "asset-composer", name: "Row Composer", path: "/asset-composer/", hint: "Cut images into 224px rows", section: "Assets" },
-  { id: "asset-manager", name: "Asset Manager", path: "/asset-manager/", hint: "Sheets and asset configs", section: "Assets" },
-  { id: "generator-building", name: "Building Config Editor", path: "/generator-building/", hint: "Edge types, layers and tiles", section: "Generators" },
-  { id: "generator-map", name: "Map Generator", path: "/generator-map/", hint: "Terrain of the world: noise, relief, biomes, items", section: "Generators" },
-  { id: "generator-annimation", name: "Animation Variants", path: "/generator-annimation/", hint: "Character variants of the reference animations: colour, size, style of each body part", section: "Generators" },
-  { id: "generator-city", name: "City Config Editor", path: "/generator-city/", hint: "Roads and buildings of a city, on a preview map", section: "Generators" },
-  { id: "tools-old", name: "Old tools", path: "/tools-old/", hint: "Older sprite sheet tools (pallet)", section: "Old tools" },
+  {
+    id: "game-iso",
+    name: "Iso game",
+    path: "/game-iso/indexIso.html",
+    hint: "The map, 2D canvas",
+    section: "Game",
+  },
+  {
+    id: "game-iso-3d",
+    name: "Iso game 3D",
+    path: "/game-iso/indexIsoThree.html",
+    hint: "The map, three.js",
+    section: "Game",
+  },
+  {
+    id: "game-world",
+    name: "World",
+    path: "/game-world/",
+    hint: "Saved worlds: navigate a map config and its saved tiles",
+    section: "Game",
+  },
+  {
+    id: "asset-sheet-editor",
+    name: "Sheet Editor",
+    path: "/asset-sheet-editor/",
+    hint: "Move, scale, flip, colour cells; writes _fixed.png",
+    section: "Assets",
+  },
+  {
+    id: "asset-composer",
+    name: "Row Composer",
+    path: "/asset-composer/",
+    hint: "Cut images into 224px rows",
+    section: "Assets",
+  },
+  {
+    id: "asset-manager",
+    name: "Asset Manager",
+    path: "/asset-manager/",
+    hint: "Sheets and asset configs",
+    section: "Assets",
+  },
+  {
+    id: "generator-building",
+    name: "Building Config Editor",
+    path: "/generator-building/",
+    hint: "Edge types, layers and tiles",
+    section: "Generators",
+  },
+  {
+    id: "generator-map",
+    name: "Map Generator",
+    path: "/generator-map/",
+    hint: "Terrain of the world: noise, relief, biomes, items",
+    section: "Generators",
+  },
+  {
+    id: "generator-animation",
+    name: "Animation Variants",
+    path: "/generator-animation/",
+    hint:
+      "Character variants of the reference animations: colour, size, style of each body part",
+    section: "Generators",
+  },
+  {
+    id: "generator-city",
+    name: "City Config Editor",
+    path: "/generator-city/",
+    hint: "Roads and buildings of a city, on a preview map",
+    section: "Generators",
+  },
+  {
+    id: "tools-old",
+    name: "Old tools",
+    path: "/tools-old/",
+    hint: "Older sprite sheet tools (pallet)",
+    section: "Old tools",
+  },
 ];
 
 /** URL of an app: same origin on the main server, else the main server's port. */
-export function appHref(path: string, loc: { protocol: string; hostname: string; port: string } = location): string {
+export function appHref(
+  path: string,
+  loc: { protocol: string; hostname: string; port: string } = location,
+): string {
   if (loc.port === String(SERVER_PORT)) return path;
   return `${loc.protocol}//${loc.hostname}:${SERVER_PORT}${path}`;
 }
@@ -80,40 +160,64 @@ export function mountAppNav(current: string): void {
     type: "button",
     class: "app-nav-btn",
     title: "Apps",
-    attrs: { "aria-label": "Apps", "aria-expanded": "false", "aria-controls": "appNavMenu", "aria-haspopup": "true" },
+    attrs: {
+      "aria-label": "Apps",
+      "aria-expanded": "false",
+      "aria-controls": "appNavMenu",
+      "aria-haspopup": "true",
+    },
   }, appsIcon());
 
-  const menu = h("div", { class: "app-nav-menu", id: "appNavMenu", hidden: true });
+  const menu = h("div", {
+    class: "app-nav-menu",
+    id: "appNavMenu",
+    hidden: true,
+  });
   const atHome = current === HOME_LINK.id;
-  menu.append(h("a", {
-    class: atHome ? "app-link app-link-home is-current" : "app-link app-link-home",
-    href: atHome ? HOME_LINK.path : appHref(HOME_LINK.path),
-    attrs: atHome ? { "aria-current": "page" } : {},
-  },
+  menu.append(h(
+    "a",
+    {
+      class: atHome
+        ? "app-link app-link-home is-current"
+        : "app-link app-link-home",
+      href: atHome ? HOME_LINK.path : appHref(HOME_LINK.path),
+      attrs: atHome ? { "aria-current": "page" } : {},
+    },
     h("span", { class: "app-link-name" }, HOME_LINK.name),
-    h("span", { class: "app-link-hint" }, HOME_LINK.hint)));
+    h("span", { class: "app-link-hint" }, HOME_LINK.hint),
+  ));
   for (const section of APP_SECTIONS) {
     menu.append(h("div", { class: "app-nav-sec" }, section));
     for (const app of APP_LINKS.filter((a) => a.section === section)) {
       const isCurrent = app.id === current;
-      menu.append(h("a", {
-        class: isCurrent ? "app-link is-current" : "app-link",
-        href: isCurrent ? "./" : appHref(app.path),
-        attrs: isCurrent ? { "aria-current": "page" } : {},
-      },
+      menu.append(h(
+        "a",
+        {
+          class: isCurrent ? "app-link is-current" : "app-link",
+          href: isCurrent ? "./" : appHref(app.path),
+          attrs: isCurrent ? { "aria-current": "page" } : {},
+        },
         h("span", { class: "app-link-name" }, app.name),
-        h("span", { class: "app-link-hint" }, app.hint)));
+        h("span", { class: "app-link-hint" }, app.hint),
+      ));
     }
   }
 
-  const nav = h("nav", { class: "app-nav", attrs: { "aria-label": "Apps" } }, button, menu);
+  const nav = h(
+    "nav",
+    { class: "app-nav", attrs: { "aria-label": "Apps" } },
+    button,
+    menu,
+  );
   brand.classList.add("with-nav");
   brand.prepend(nav);
 
   const setOpen = (open: boolean) => {
     menu.hidden = !open;
     button.setAttribute("aria-expanded", String(open));
-    if (open) menu.querySelector<HTMLElement>(".is-current, .app-link")?.focus();
+    if (open) {
+      menu.querySelector<HTMLElement>(".is-current, .app-link")?.focus();
+    }
   };
 
   button.addEventListener("click", () => setOpen(menu.hidden === true));

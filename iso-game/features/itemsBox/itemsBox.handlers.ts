@@ -1,0 +1,192 @@
+import { TBaseMessage } from "@iso-game/core/bus/type.ts";
+import {
+  gameAction,
+  TGameHandlerAction,
+  TGameHandlerContext,
+} from "@iso-game/handlers/game/contexts.ts";
+import { ItemsBox, createItemsBox } from "@iso-game/map/object/itemsBox.ts";
+import {
+  itemsBoxAt,
+  replaceItemsBox,
+  setItemsBoxAt,
+} from "@iso-game/features/itemsBox/itemsBox.tiles.ts";
+
+// -------------------------------------
+// createItemsBox — creates a new ItemsBox and stores it in tool state
+// -------------------------------------
+
+export interface EventCreateItemsBox extends TBaseMessage<"createItemsBox"> {
+  title: string;
+  text: string;
+}
+export const createItemsBoxHandler: TGameHandlerAction<EventCreateItemsBox> =
+  gameAction<EventCreateItemsBox>(
+    "createItemsBox",
+    (data: EventCreateItemsBox, _ctx: TGameHandlerContext) => {
+      const box = createItemsBox(data.title, data.text);
+      _ctx.tools.state("itemsBox").setSelectedItemsBox(box);
+      _ctx.emit("itemsBoxCreated", {
+        box,
+      });
+    },
+  );
+
+// -------------------------------------
+// selectItemsBox — sets the currently selected ItemsBox for placement
+// -------------------------------------
+
+export interface EventSelectItemsBox extends TBaseMessage<"selectItemsBox"> {
+  box: ItemsBox;
+}
+export const selectItemsBox: TGameHandlerAction<EventSelectItemsBox> =
+  gameAction<EventSelectItemsBox>(
+    "selectItemsBox",
+    (data: EventSelectItemsBox, _ctx: TGameHandlerContext) => {
+      _ctx.tools.state("itemsBox").setSelectedItemsBox(data.box);
+    },
+  );
+
+// -------------------------------------
+// placeItemsBox — places the selected ItemsBox on a tile
+// -------------------------------------
+
+export interface EventPlaceItemsBox extends TBaseMessage<"placeItemsBox"> {
+  x: number;
+  y: number;
+}
+export const placeItemsBox: TGameHandlerAction<EventPlaceItemsBox> = gameAction<
+  EventPlaceItemsBox
+>("placeItemsBox", (data: EventPlaceItemsBox, _ctx: TGameHandlerContext) => {
+  const box = _ctx.tools.state("itemsBox").getSelectedItemsBox();
+  if (!box) return;
+  setItemsBoxAt(_ctx.services, data.x, data.y, box);
+});
+
+// -------------------------------------
+// getItemsBoxAtTile — returns the ItemsBox for a tile
+// -------------------------------------
+
+export interface EventGetItemsBoxAtTile
+  extends TBaseMessage<"getItemsBoxAtTile"> {
+  x: number;
+  y: number;
+}
+export const getItemsBoxAtTile: TGameHandlerAction<EventGetItemsBoxAtTile> =
+  gameAction<EventGetItemsBoxAtTile>(
+    "getItemsBoxAtTile",
+    (data: EventGetItemsBoxAtTile, _ctx: TGameHandlerContext) => {
+      return { box: itemsBoxAt(_ctx.services, data.x, data.y) ?? null };
+    },
+  );
+
+// -------------------------------------
+// updateItemsBox — updates an existing ItemsBox
+// -------------------------------------
+
+export interface EventUpdateItemsBox extends TBaseMessage<"updateItemsBox"> {
+  box: ItemsBox;
+}
+export const updateItemsBox: TGameHandlerAction<EventUpdateItemsBox> = gameAction<
+  EventUpdateItemsBox
+>("updateItemsBox", (data: EventUpdateItemsBox, _ctx: TGameHandlerContext) => {
+  _ctx.tools.state("itemsBox").setSelectedItemsBox(data.box);
+
+  replaceItemsBox(_ctx.services, data.box);
+
+  _ctx.emit("itemsBoxUpdated", {
+    box: data.box,
+  });
+});
+
+// -------------------------------------
+// removeItemsBoxFromTile — removes the ItemsBox from a tile
+// -------------------------------------
+
+export interface EventRemoveItemsBoxFromTile
+  extends TBaseMessage<"removeItemsBoxFromTile"> {
+  x: number;
+  y: number;
+}
+export const removeItemsBoxFromTile: TGameHandlerAction<
+  EventRemoveItemsBoxFromTile
+> = gameAction<EventRemoveItemsBoxFromTile>(
+  "removeItemsBoxFromTile",
+  (data: EventRemoveItemsBoxFromTile, _ctx: TGameHandlerContext) => {
+    setItemsBoxAt(_ctx.services, data.x, data.y, null);
+  },
+);
+
+// -------------------------------------
+// setSelectingTile — toggles "pick from map" mode
+// -------------------------------------
+
+export interface EventSetSelectingTile extends TBaseMessage<"setSelectingTile"> {
+  value: boolean;
+}
+export const setSelectingTile: TGameHandlerAction<EventSetSelectingTile> =
+  gameAction<EventSetSelectingTile>(
+    "setSelectingTile",
+    (data: EventSetSelectingTile, _ctx: TGameHandlerContext) => {
+      _ctx.tools.state("itemsBox").setSelectingTile(data.value);
+    },
+  );
+
+// -------------------------------------
+// itemsBoxOverlayClick — clicked on an ItemsBox overlay; send the box to the screen to open the editor
+// -------------------------------------
+
+export interface EventItemsBoxOverlayClick
+  extends TBaseMessage<"itemsBoxOverlayClick"> {
+  x: number;
+  y: number;
+}
+export const itemsBoxOverlayClick: TGameHandlerAction<EventItemsBoxOverlayClick> =
+  gameAction<EventItemsBoxOverlayClick>(
+    "itemsBoxOverlayClick",
+    (data: EventItemsBoxOverlayClick, _ctx: TGameHandlerContext) => {
+      const box = itemsBoxAt(_ctx.services, data.x, data.y);
+      if (box) {
+        _ctx.tools.state("itemsBox").setSelectedItemsBox(box);
+        _ctx.emit("itemsBoxOverlayOpen", {
+          box,
+        });
+      }
+    },
+  );
+
+// -------------------------------------
+// clearItemsBoxAtTile — clears the ItemsBox from a tile
+// -------------------------------------
+
+export interface EventClearItemsBoxAtTile
+  extends TBaseMessage<"clearItemsBoxAtTile"> {
+  x: number;
+  y: number;
+}
+export const clearItemsBoxAtTile: TGameHandlerAction<EventClearItemsBoxAtTile> =
+  gameAction<EventClearItemsBoxAtTile>(
+    "clearItemsBoxAtTile",
+    (data: EventClearItemsBoxAtTile, _ctx: TGameHandlerContext) => {
+      // Use provided coords, or fall back to the last clicked tile
+      const x = data.x ?? _ctx.tools.tileSelectStates.current.x;
+      const y = data.y ?? _ctx.tools.tileSelectStates.current.y;
+      if (itemsBoxAt(_ctx.services, x, y)) {
+        setItemsBoxAt(_ctx.services, x, y, null);
+        _ctx.emit("itemsBoxCleared", {});
+      }
+    },
+  );
+
+// -------------------------------------
+
+export const itemsBoxHandlers = [
+  createItemsBoxHandler,
+  selectItemsBox,
+  placeItemsBox,
+  getItemsBoxAtTile,
+  updateItemsBox,
+  removeItemsBoxFromTile,
+  setSelectingTile,
+  itemsBoxOverlayClick,
+  clearItemsBoxAtTile,
+] as const;

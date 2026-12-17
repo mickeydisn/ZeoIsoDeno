@@ -2,10 +2,13 @@
  * Replay card: walks the generation trace one event at a time. Step k shows
  * the grid after the first k events; the last step is the live result.
  */
-import type { BuildingConfig, Phase } from "../../../../libs/engine/generator/building/types.ts";
+import type {
+  BuildingConfig,
+  Phase,
+} from "@iso-engine/generator/building/types.ts";
 import type { EditorContext } from "../state.ts";
-import type { GenerationSuccess } from "../../../../libs/engine/generator/building/generate/generator.ts";
-import { INIT_PHASE } from "../../../../libs/engine/generator/building/generate/trace.ts";
+import type { GenerationSuccess } from "@iso-engine/generator/building/generate/generator.ts";
+import { INIT_PHASE } from "@iso-engine/generator/building/generate/trace.ts";
 import { byId, esc } from "../../../../libs/web/dom.ts";
 import { describeEvent } from "./gridView.ts";
 
@@ -14,7 +17,9 @@ export function phaseLabel(phases: readonly Phase[], index: number): string {
   if (index === INIT_PHASE) return "INIT";
   const p = phases[index];
   if (!p) return `phase ${index + 1}`;
-  if (p.kind === "grow") return `${index + 1}. grow${p.target ? " " + p.target + " " + p.bias : ""}`;
+  if (p.kind === "grow") {
+    return `${index + 1}. grow${p.target ? " " + p.target + " " + p.bias : ""}`;
+  }
   return `${index + 1}. close ${p.select}`;
 }
 
@@ -54,7 +59,10 @@ export class ReplayPanel {
     byId("rp-prev").addEventListener("click", () => this.goTo(this.step - 1));
     byId("rp-next").addEventListener("click", () => this.goTo(this.step + 1));
     byId("rp-last").addEventListener("click", () => this.goTo(this.max));
-    this.playBtn.addEventListener("click", () => (this.timer === null ? this.play() : this.pause()));
+    this.playBtn.addEventListener(
+      "click",
+      () => (this.timer === null ? this.play() : this.pause()),
+    );
     this.speedSelect.addEventListener("change", () => {
       if (this.timer !== null) {
         this.pause();
@@ -119,10 +127,13 @@ export class ReplayPanel {
       if (!starts.has(phase)) starts.set(phase, i);
     });
     const opts = [...starts].map(([phase, i]) => {
-      const name = phase === Infinity ? "CLEAN" : phaseLabel(this.phases, phase);
+      const name = phase === Infinity
+        ? "CLEAN"
+        : phaseLabel(this.phases, phase);
       return `<option value="${i}">${esc(name)} (event ${i + 1})</option>`;
     });
-    this.phaseSelect.innerHTML = `<option value="">jump to phase…</option>` + opts.join("");
+    this.phaseSelect.innerHTML = `<option value="">jump to phase…</option>` +
+      opts.join("");
   }
 
   private showInfo(): void {
@@ -133,11 +144,14 @@ export class ReplayPanel {
     const k = this.step;
     const head = `event ${k} / ${this.max}`;
     if (k === 0) {
-      this.infoEl.textContent = `${head}: before the start tile (blocked cells only)`;
+      this.infoEl.textContent =
+        `${head}: before the start tile (blocked cells only)`;
       return;
     }
     const e = this.result.trace[k - 1];
     const line = describeEvent(e, (i) => phaseLabel(this.phases, i));
-    this.infoEl.textContent = `${head}: ${line}${this.atEnd ? " (final result, open cells in red)" : ""}`;
+    this.infoEl.textContent = `${head}: ${line}${
+      this.atEnd ? " (final result, open cells in red)" : ""
+    }`;
   }
 }

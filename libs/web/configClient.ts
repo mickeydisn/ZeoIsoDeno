@@ -15,9 +15,20 @@
  * One EventSource per page, opened by the first listener. When the server is
  * lost then found again, every listener gets a "resync" change: read again.
  */
-import { ConfigBus, type ConfigFilter, type ConfigListener } from "../engine/config/bus.ts";
-import type { ConfigDomainId } from "../engine/config/pipeline.ts";
-import { CONFIG_API, CONFIG_CLIENT_HEADER, type ConfigChange, type ConfigEntry, type ConfigRev, type RunReport } from "../engine/config/types.ts";
+import {
+  ConfigBus,
+  type ConfigFilter,
+  type ConfigListener,
+} from "@iso-engineconfig/bus.ts";
+import type { ConfigDomainId } from "@iso-engineconfig/pipeline.ts";
+import {
+  CONFIG_API,
+  CONFIG_CLIENT_HEADER,
+  type ConfigChange,
+  type ConfigEntry,
+  type ConfigRev,
+  type RunReport,
+} from "@iso-engineconfig/types.ts";
 import { fetchJson, jsonBody } from "./http.ts";
 
 export type { ConfigChange, ConfigEntry, ConfigFilter, RunReport };
@@ -28,7 +39,9 @@ export interface ListenOptions {
 }
 
 const url = (domain: ConfigDomainId, name?: string) =>
-  `${CONFIG_API}/${domain}${name === undefined ? "" : `/${encodeURIComponent(name)}`}`;
+  `${CONFIG_API}/${domain}${
+    name === undefined ? "" : `/${encodeURIComponent(name)}`
+  }`;
 
 export class ConfigClient {
   /** Sent with every write: the changes this page made carry it as `by`. */
@@ -44,13 +57,23 @@ export class ConfigClient {
 
   /** `init` with headers() added: for a write made with an app's own API. */
   sign(init: RequestInit): RequestInit {
-    return { ...init, headers: { ...init.headers as Record<string, string> | undefined, ...this.headers } };
+    return {
+      ...init,
+      headers: {
+        ...init.headers as Record<string, string> | undefined,
+        ...this.headers,
+      },
+    };
   }
 
   // ---------- listen ----------
 
   /** Calls `fn` for each change matching `filter`. Returns the function that stops it. */
-  on(filter: ConfigFilter, fn: ConfigListener, opts: ListenOptions = {}): () => void {
+  on(
+    filter: ConfigFilter,
+    fn: ConfigListener,
+    opts: ListenOptions = {},
+  ): () => void {
     this.connect();
     return this.bus.on(filter, (c) => {
       if (!(opts.others && c.by === this.id)) fn(c);
@@ -61,7 +84,11 @@ export class ConfigClient {
    * Like on(), but waits until no change came for `delay` ms, then calls
    * `fn` once with all of them: a save that touches ten files reloads once.
    */
-  onSettled(filter: ConfigFilter, fn: (changes: ConfigChange[]) => void, opts: ListenOptions & { delay?: number } = {}): () => void {
+  onSettled(
+    filter: ConfigFilter,
+    fn: (changes: ConfigChange[]) => void,
+    opts: ListenOptions & { delay?: number } = {},
+  ): () => void {
     let batch: ConfigChange[] = [];
     let timer: ReturnType<typeof setTimeout> | undefined;
     const off = this.on(filter, (c) => {
@@ -96,7 +123,14 @@ export class ConfigClient {
     source.onopen = () => {
       if (!this.lost) return;
       this.lost = false;
-      this.bus.emit({ seq: 0, kind: "resync", domain: "", name: "", rev: null, source: "client" });
+      this.bus.emit({
+        seq: 0,
+        kind: "resync",
+        domain: "",
+        name: "",
+        rev: null,
+        source: "client",
+      });
     };
     this.source = source;
   }
@@ -109,11 +143,16 @@ export class ConfigClient {
 
   // ---------- read / write ----------
 
-  list<T = unknown>(domain: ConfigDomainId): Promise<{ entries: ConfigEntry<T>[]; errors: string[] }> {
+  list<T = unknown>(
+    domain: ConfigDomainId,
+  ): Promise<{ entries: ConfigEntry<T>[]; errors: string[] }> {
     return fetchJson(url(domain), { cache: "no-store" });
   }
 
-  get<T = unknown>(domain: ConfigDomainId, name: string): Promise<ConfigEntry<T>> {
+  get<T = unknown>(
+    domain: ConfigDomainId,
+    name: string,
+  ): Promise<ConfigEntry<T>> {
     return fetchJson(url(domain, name), { cache: "no-store" });
   }
 
@@ -128,14 +167,25 @@ export class ConfigClient {
     opts: { create?: boolean; expect?: ConfigRev } = {},
   ): Promise<{ entry: ConfigEntry<T>; changed: boolean }> {
     const init = jsonBody("PUT", value);
-    init.headers = { ...init.headers as Record<string, string>, ...this.headers, ...(opts.expect ? { "If-Match": `"${opts.expect}"` } : {}) };
+    init.headers = {
+      ...init.headers as Record<string, string>,
+      ...this.headers,
+      ...(opts.expect ? { "If-Match": `"${opts.expect}"` } : {}),
+    };
     return fetchJson(url(domain, name) + (opts.create ? "?new=1" : ""), init);
   }
 
-  async remove(domain: ConfigDomainId, name: string, opts: { expect?: ConfigRev } = {}): Promise<void> {
+  async remove(
+    domain: ConfigDomainId,
+    name: string,
+    opts: { expect?: ConfigRev } = {},
+  ): Promise<void> {
     await fetchJson(url(domain, name), {
       method: "DELETE",
-      headers: { ...this.headers, ...(opts.expect ? { "If-Match": `"${opts.expect}"` } : {}) },
+      headers: {
+        ...this.headers,
+        ...(opts.expect ? { "If-Match": `"${opts.expect}"` } : {}),
+      },
     });
   }
 
@@ -146,16 +196,28 @@ export class ConfigClient {
    * (no key: every config); `force` renders every output of `key` again.
    * Answers once done, with what the runs did.
    */
-  async build(key?: string, opts: { force?: boolean } = {}): Promise<RunReport[]> {
-    const done = await fetchJson<{ reports: RunReport[] }>(`${CONFIG_API}/build`, jsonBody("POST", { key, force: opts.force }));
+  async build(
+    key?: string,
+    opts: { force?: boolean } = {},
+  ): Promise<RunReport[]> {
+    const done = await fetchJson<{ reports: RunReport[] }>(
+      `${CONFIG_API}/build`,
+      jsonBody("POST", { key, force: opts.force }),
+    );
     return done.reports;
   }
 }
 
 /** Sums up reports for a status line: "3 file(s) built, 1 issue". */
 export function describeReports(reports: RunReport[]): string {
-  const files = reports.reduce((n, r) => n + Object.values(r.built).flat().length, 0);
-  const issues = reports.reduce((n, r) => n + Object.values(r.issues).flat().length, 0);
+  const files = reports.reduce(
+    (n, r) => n + Object.values(r.built).flat().length,
+    0,
+  );
+  const issues = reports.reduce(
+    (n, r) => n + Object.values(r.issues).flat().length,
+    0,
+  );
   const errors = reports.reduce((n, r) => n + Object.keys(r.errors).length, 0);
   const parts = [files ? `${files} file(s) built` : "nothing to build"];
   if (issues) parts.push(`${issues} issue(s)`);

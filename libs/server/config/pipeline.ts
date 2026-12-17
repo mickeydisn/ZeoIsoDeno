@@ -1,6 +1,6 @@
 /**
  * ConfigPipeline: the store's reactions. When a config or a source image
- * changes, everything that reads it (lib/engine/config/relations.ts) is
+ * changes, everything that reads it (@iso-engine/config/relations.ts) is
  * brought up to date, in pipeline order, by the server, whoever made the
  * change and whatever app is open:
  *
@@ -17,16 +17,28 @@
  * next one. A full run at start (`check()`) catches up with what changed
  * while the server was off.
  */
-import { ASSET_GEN_DIRECTORY_PATH, CONF_DIR } from "../../../iso-config/Constant.ts";
-import { cleanRel } from "../../engine/core/path.ts";
-import { isFixedName } from "../../engine/asset/fixedSheet.ts";
-import { summarize } from "../../engine/asset/composer/summary.ts";
-import { CONFIG_DOMAIN_IDS } from "../../engine/config/pipeline.ts";
-import { type ConfigGraph, configGraph, type ConfigKey, configKey, type GraphEntry, parseKey } from "../../engine/config/relations.ts";
-import type { ConfigChange, RunReport } from "../../engine/config/types.ts";
-import { decodePng } from "../../engine/raster/png.ts";
-import type { Raster } from "../../engine/raster/raster.ts";
-import { type BuildContext, BUILDERS, type Builder, BuildState } from "./builders.ts";
+import { ASSET_GEN_DIRECTORY_PATH, CONF_DIR } from "@iso-engineconfig/paths.ts";
+import { cleanRel } from "@iso-enginecore/path.ts";
+import { isFixedName } from "@iso-engineasset/fixedSheet.ts";
+import { summarize } from "@iso-engineasset/composer/summary.ts";
+import { CONFIG_DOMAIN_IDS } from "@iso-engineconfig/pipeline.ts";
+import {
+  type ConfigGraph,
+  configGraph,
+  type ConfigKey,
+  configKey,
+  type GraphEntry,
+  parseKey,
+} from "@iso-engineconfig/relations.ts";
+import type { ConfigChange, RunReport } from "@iso-engineconfig/types.ts";
+import { decodePng } from "@iso-engineraster/png.ts";
+import type { Raster } from "@iso-engineraster/raster.ts";
+import {
+  type BuildContext,
+  type Builder,
+  BUILDERS,
+  BuildState,
+} from "./builders.ts";
 import type { ConfigStore } from "./store.ts";
 
 /** Where the outputs' signatures are kept (not in git: a cache). */
@@ -68,7 +80,9 @@ export class ConfigPipeline {
     const entries: GraphEntry[] = [];
     for (const domain of CONFIG_DOMAIN_IDS) {
       const { entries: list } = await this.store.readAll(domain);
-      entries.push(...list.map(({ domain, name, value }) => ({ domain, name, value })));
+      entries.push(
+        ...list.map(({ domain, name, value }) => ({ domain, name, value })),
+      );
     }
     this.entries = entries;
     return this.graph = configGraph(entries);
@@ -79,8 +93,14 @@ export class ConfigPipeline {
     const gen = cleanRel(ASSET_GEN_DIRECTORY_PATH);
     const keys: ConfigKey[] = [];
     for (const e of this.entries) {
-      if (e.domain === "asset-sheet-editor" && cleanRel(`${gen}/${e.name}`) === rel) keys.push(configKey(e.domain, e.name));
-      if (e.domain === "asset-composer" && summarize(e.name, e.value).source === rel) keys.push(configKey(e.domain, e.name));
+      if (
+        e.domain === "asset-sheet-editor" &&
+        cleanRel(`${gen}/${e.name}`) === rel
+      ) keys.push(configKey(e.domain, e.name));
+      if (
+        e.domain === "asset-composer" &&
+        summarize(e.name, e.value).source === rel
+      ) keys.push(configKey(e.domain, e.name));
     }
     return keys;
   }
@@ -110,7 +130,9 @@ export class ConfigPipeline {
     if ((c.kind !== "put" && c.kind !== "delete") || !c.domain) return;
     const key = configKey(c.domain, c.name);
     // A deleted config: what read it is found in the graph from before.
-    const before = c.kind === "delete" && this.graph ? this.graph.downstream(key) : [];
+    const before = c.kind === "delete" && this.graph
+      ? this.graph.downstream(key)
+      : [];
     this.graph = null;
     this.enqueue([key, ...before], key);
   }
@@ -120,7 +142,10 @@ export class ConfigPipeline {
     try {
       this.imageWatcher = Deno.watchFs(dir, { recursive: true });
     } catch (error) {
-      console.error(`config pipeline: cannot watch ${dir}:`, (error as Error).message);
+      console.error(
+        `config pipeline: cannot watch ${dir}:`,
+        (error as Error).message,
+      );
       return;
     }
     const real = Deno.realPathSync(this.root);
@@ -133,7 +158,9 @@ export class ConfigPipeline {
           const rel = path.slice(root.length + 1);
           const file = rel.slice(rel.lastIndexOf("/") + 1);
           // Our outputs (_fixed) and temporary files are not sources.
-          if (!/\.png$/i.test(file) || file.startsWith(".") || isFixedName(file)) continue;
+          if (
+            !/\.png$/i.test(file) || file.startsWith(".") || isFixedName(file)
+          ) continue;
           await this.currentGraph();
           const folder = rel.slice(0, rel.lastIndexOf("/"));
           const keys = this.readersOfFolder(folder);
@@ -148,7 +175,9 @@ export class ConfigPipeline {
   /** Looks at every config with a builder (and what reads it): catches up with changes made while off. */
   check(cause = "request"): void {
     void this.currentGraph().then((g) => {
-      const keys = g.toJSON().nodes.filter((k) => this.builders[parseKey(k).domain]?.kind === "image");
+      const keys = g.toJSON().nodes.filter((k) =>
+        this.builders[parseKey(k).domain]?.kind === "image"
+      );
       this.enqueue(keys, cause);
     }).catch((e) => console.error("config pipeline:", e));
   }
@@ -194,7 +223,9 @@ export class ConfigPipeline {
   private async loadState(): Promise<BuildState> {
     if (this.state) return this.state;
     try {
-      const raw = JSON.parse(await Deno.readTextFile(`${this.root}/${BUILD_STATE_FILE}`));
+      const raw = JSON.parse(
+        await Deno.readTextFile(`${this.root}/${BUILD_STATE_FILE}`),
+      );
       this.state = new BuildState(raw?.outputs ?? {});
     } catch {
       this.state = new BuildState();
@@ -206,8 +237,13 @@ export class ConfigPipeline {
     if (!this.state?.dirty) return;
     const path = `${this.root}/${BUILD_STATE_FILE}`;
     await Deno.mkdir(path.slice(0, path.lastIndexOf("/")), { recursive: true });
-    const sorted = Object.fromEntries(Object.entries(this.state.outputs).sort(([a], [b]) => a.localeCompare(b)));
-    await Deno.writeTextFile(path, JSON.stringify({ version: 1, outputs: sorted }, null, 1) + "\n");
+    const sorted = Object.fromEntries(
+      Object.entries(this.state.outputs).sort(([a], [b]) => a.localeCompare(b)),
+    );
+    await Deno.writeTextFile(
+      path,
+      JSON.stringify({ version: 1, outputs: sorted }, null, 1) + "\n",
+    );
     this.state.dirty = false;
   }
 
@@ -221,14 +257,22 @@ export class ConfigPipeline {
         const stamp = `${info.size}:${info.mtime?.getTime()}`;
         const known = this.hashes.get(abs);
         if (known?.stamp === stamp) return known.hash;
-        const digest = await crypto.subtle.digest("SHA-1", await Deno.readFile(abs));
-        const hash = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+        const digest = await crypto.subtle.digest(
+          "SHA-1",
+          await Deno.readFile(abs),
+        );
+        const hash = Array.from(
+          new Uint8Array(digest),
+          (b) => b.toString(16).padStart(2, "0"),
+        ).join("");
         this.hashes.set(abs, { stamp, hash });
         return hash;
       },
       decode: (abs) => {
         let image = decoded.get(abs);
-        if (!image) decoded.set(abs, image = Deno.readFile(abs).then(decodePng));
+        if (!image) {
+          decoded.set(abs, image = Deno.readFile(abs).then(decodePng));
+        }
         return image;
       },
     };
@@ -238,24 +282,50 @@ export class ConfigPipeline {
    * One run: `roots` changed (key -> cause). Each config of their impact, in
    * pipeline order, is built or told, when something it reads changed.
    */
-  private async run(roots: Map<ConfigKey, string>, forced = new Set<ConfigKey>()): Promise<RunReport> {
+  private async run(
+    roots: Map<ConfigKey, string>,
+    forced = new Set<ConfigKey>(),
+  ): Promise<RunReport> {
     const t0 = performance.now();
     const graph = await this.currentGraph();
     const state = await this.loadState();
     const ctx = this.context(state);
-    const keys = [...new Set([...graph.impact(...roots.keys()), ...[...roots.keys()].filter((k) => !graph.has(k))])];
+    const keys = [
+      ...new Set([
+        ...graph.impact(...roots.keys()),
+        ...[...roots.keys()].filter((k) => !graph.has(k)),
+      ]),
+    ];
     const cause = [...new Set(roots.values())].join(", ");
-    const report: RunReport = { cause, keys, built: {}, issues: {}, impacted: [], errors: {}, ms: 0 };
-    this.store.notify({ kind: "run", domain: "", name: "", phase: "start", cause, keys });
+    const report: RunReport = {
+      cause,
+      keys,
+      built: {},
+      issues: {},
+      impacted: [],
+      errors: {},
+      ms: 0,
+    };
+    this.store.notify({
+      kind: "run",
+      domain: "",
+      name: "",
+      phase: "start",
+      cause,
+      keys,
+    });
     /** Configs whose output (or meaning) changed in this run: what reads them must look. */
     const changed = new Set<ConfigKey>();
     for (const key of keys) {
       const { domain, name } = parseKey(key);
       const builder = this.builders[domain];
       const isRoot = roots.has(key);
-      const upstreamChanged = [...(graph.reads.get(key) ?? [])].some((u) => changed.has(u));
+      const upstreamChanged = [...(graph.reads.get(key) ?? [])].some((u) =>
+        changed.has(u)
+      );
       if (!isRoot && !upstreamChanged) continue;
-      const why = roots.get(key) ?? [...(graph.reads.get(key) ?? [])].find((u) => changed.has(u)) ?? cause;
+      const why = roots.get(key) ??
+        [...(graph.reads.get(key) ?? [])].find((u) => changed.has(u)) ?? cause;
       if (!builder) {
         // No builder: the config itself is the output. A root changed (its put was sent); a downstream one is told.
         changed.add(key);
@@ -266,30 +336,66 @@ export class ConfigPipeline {
         continue;
       }
       try {
-        const entry = graph.has(key) ? await this.store.read(domain, name).catch(() => null) : null;
-        const result = await builder.build(forced.has(key) ? { ...ctx, force: true } : ctx, name, entry);
+        const entry = graph.has(key)
+          ? await this.store.read(domain, name).catch(() => null)
+          : null;
+        const result = await builder.build(
+          forced.has(key) ? { ...ctx, force: true } : ctx,
+          name,
+          entry,
+        );
         if (result.files.length) report.built[key] = result.files;
         if (result.issues.length) report.issues[key] = result.issues;
         const issueKey = JSON.stringify(result.issues);
         const issuesChanged = (this.lastIssues.get(key) ?? "[]") !== issueKey;
         this.lastIssues.set(key, issueKey);
         // An image config changes downstream only by its files; a checked config (and a root) by itself.
-        const outputChanged = builder.kind === "image" ? result.files.length > 0 : true;
+        const outputChanged = builder.kind === "image"
+          ? result.files.length > 0
+          : true;
         if (outputChanged) changed.add(key);
-        if (result.files.length || issuesChanged || (builder.kind === "check" && !isRoot)) {
-          this.store.notify({ kind: "build", domain, name, cause: why, files: result.files, issues: result.issues });
+        if (
+          result.files.length || issuesChanged ||
+          (builder.kind === "check" && !isRoot)
+        ) {
+          this.store.notify({
+            kind: "build",
+            domain,
+            name,
+            cause: why,
+            files: result.files,
+            issues: result.issues,
+          });
         }
       } catch (error) {
         report.errors[key] = (error as Error).message;
-        this.store.notify({ kind: "error", domain, name, cause: why, error: (error as Error).message });
+        this.store.notify({
+          kind: "error",
+          domain,
+          name,
+          cause: why,
+          error: (error as Error).message,
+        });
       }
     }
-    await this.saveState().catch((e) => console.error("config pipeline: cannot save the build state:", e));
+    await this.saveState().catch((e) =>
+      console.error("config pipeline: cannot save the build state:", e)
+    );
     report.ms = Math.round(performance.now() - t0);
-    this.store.notify({ kind: "run", domain: "", name: "", phase: "done", cause });
+    this.store.notify({
+      kind: "run",
+      domain: "",
+      name: "",
+      phase: "done",
+      cause,
+    });
     const built = Object.values(report.built).flat().length;
     if (built || report.impacted.length || Object.keys(report.errors).length) {
-      console.log(`config pipeline (${cause}): ${built} file(s), ${report.impacted.length} impacted, ${Object.keys(report.errors).length} error(s), ${report.ms} ms`);
+      console.log(
+        `config pipeline (${cause}): ${built} file(s), ${report.impacted.length} impacted, ${
+          Object.keys(report.errors).length
+        } error(s), ${report.ms} ms`,
+      );
     }
     return report;
   }

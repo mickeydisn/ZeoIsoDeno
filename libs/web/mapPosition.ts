@@ -21,8 +21,8 @@
  * The + and − keys stay in the app's key handler: `map.zoom(1)`, `map.zoom(-1)`.
  * Styles: css/mapView.css (.map-pos, .map-zoom).
  */
-import { typedNum } from "../engine/core/num.ts";
-import { clampPixel, pixelStep } from "../engine/generator/map/view.ts";
+import { typedNum } from "@iso-enginecore/num.ts";
+import { clampPixel, pixelStep } from "@iso-enginegenerator/map/view.ts";
 import type { BlockMap } from "./blockMap.ts";
 import { writeIdle } from "./dom.ts";
 
@@ -46,7 +46,11 @@ export interface MapPosition {
 }
 
 // deno-lint-ignore no-explicit-any
-export function mountMapPosition(root: HTMLElement, map: BlockMap<any>, opts: MapPositionOptions = {}): MapPosition {
+export function mountMapPosition(
+  root: HTMLElement,
+  map: BlockMap<any>,
+  opts: MapPositionOptions = {},
+): MapPosition {
   root.classList.add("map-pos");
   root.innerHTML = `
     <div class="field-row">
@@ -68,7 +72,11 @@ export function mountMapPosition(root: HTMLElement, map: BlockMap<any>, opts: Ma
     <p class="hint" data-hint></p>`;
 
   const q = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
-  map.bindZoomButtons(q("[data-zoom=out]"), q("[data-zoom=one]"), q("[data-zoom=in]"));
+  map.bindZoomButtons(
+    q("[data-zoom=out]"),
+    q("[data-zoom=one]"),
+    q("[data-zoom=in]"),
+  );
 
   const sync = () => {
     const c = map.centre, pixel = map.pixel, step = pixelStep(pixel);
@@ -77,7 +85,9 @@ export function mountMapPosition(root: HTMLElement, map: BlockMap<any>, opts: Ma
     writeIdle(q<HTMLInputElement>("[data-p=pixel]"), pixel);
     q("[data-hint]").textContent = [
       pixel >= 1 ? `1 tile = ${pixel} px.` : `1 px = ${step} tiles.`,
-      step > 1 ? `Overview: one sample every ${step} tiles, levels not smoothed.` : "Click a tile to select it.",
+      step > 1
+        ? `Overview: one sample every ${step} tiles, levels not smoothed.`
+        : "Click a tile to select it.",
       opts.hint?.(map) ?? "",
     ].filter(Boolean).join(" ");
   };
@@ -86,8 +96,14 @@ export function mountMapPosition(root: HTMLElement, map: BlockMap<any>, opts: Ma
     const el = ev.target as HTMLInputElement | HTMLSelectElement;
     const key = el.dataset.p;
     if (!key) return;
-    if (key !== "x" && key !== "y" && key !== "pixel") return opts.onField?.(key, el);
-    const value = typedNum(el.value, { min: -1e7, max: 1e7, integer: true }, NaN);
+    if (key !== "x" && key !== "y" && key !== "pixel") {
+      return opts.onField?.(key, el);
+    }
+    const value = typedNum(
+      el.value,
+      { min: -1e7, max: 1e7, integer: true },
+      NaN,
+    );
     if (!Number.isFinite(value)) return;
     if (key === "pixel") return map.setPixel(clampPixel(value));
     const c = map.centre;

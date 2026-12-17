@@ -11,21 +11,21 @@ import { denoPlugins } from "jsr:@luca/esbuild-deno-loader@^0.11.1";
 import * as esbuild from "npm:esbuild@0.20.2";
 
 import { serveStatic as StaticRouterIso } from "./apps/game-iso/web/serveIso.ts";
-import { serveStatic as serveStaticPallet } from "./apps/tools-old/web/servePallet.ts";
-import { buildingRouter } from "./apps/generator-building/serveBuilding.ts";
-import { composerRouter } from "./apps/asset-composer/serveComposer.ts";
-import { sheetEditorRouter } from "./apps/asset-sheet-editor/serveSheetEditor.ts";
-import { toolsCityRouter } from "./apps/generator-city/serveToolsCity.ts";
-import { mapGeneratorRouter } from "./apps/generator-map/serveMapGenerator.ts";
-import { animGeneratorRouter } from "./apps/generator-annimation/serveAnimGenerator.ts";
-import { worldRouter } from "./apps/game-world/serveWorld.ts";
-import { assetManagerRouter } from "./apps/asset-manager/serveAssetManager.ts";
-import { homeRouter } from "./apps/home/serveHome.ts";
-import { assetConfigRouter } from "./iso-engine/mapIso/asset/assetConfigFiles.ts";
+import { serveStatic as serveStaticPallet } from "./apps/other-tools/web/servePallet.ts";
+import { buildingRouter } from "./apps/generator-building/serve.ts";
+import { composerRouter } from "./apps/asset-composer/serve.ts";
+import { sheetEditorRouter } from "./apps/asset-sheet-editor/serve.ts";
+import { toolsCityRouter } from "./apps/generator-city/serve.ts";
+import { mapGeneratorRouter } from "./apps/generator-map/serve.ts";
+import { animGeneratorRouter } from "./apps/generator-animation/serve.ts";
+import { worldRouter } from "./apps/game-world/serve.ts";
+import { assetManagerRouter } from "./apps/asset-manager/serve.ts";
+import { homeRouter } from "./apps/home/serve.ts";
+import { assetConfigRouter } from "./libs/server/assetConfigFiles.ts";
 import { configStoreRouter } from "./libs/server/config/index.ts";
-import { SERVER_PORT } from "./iso-config/Constant.ts";
-import { mapRouter } from "./iso-engine/map/persistence/map/mapRouter.ts";
-import { userRouter } from "./iso-engine/map/persistence/user/userRouter.ts";
+import { SERVER_PORT } from "@iso-engine/config/paths.ts";
+import { mapRouter } from "./libs/server/world/mapRouter.ts";
+import { userRouter } from "./libs/server/world/userRouter.ts";
 
 export const serveStatic = async (context: Context) => {
   const filePath = context.request.url.pathname;
@@ -118,9 +118,9 @@ app.use(isoStaticRouter.allowedMethods());
 app.use(assetManagerRouter.routes());
 app.use(assetManagerRouter.allowedMethods());
 
-// /tools-old/
+// /other-tools/
 const palletStaticRouter = new Router();
-palletStaticRouter.get("/tools-old/(.*)", serveStaticPallet);
+palletStaticRouter.get("/other-tools/(.*)", serveStaticPallet);
 
 app.use(palletStaticRouter.routes());
 app.use(palletStaticRouter.allowedMethods());
@@ -136,7 +136,7 @@ app.use(toolsCityRouter.routes());
 app.use(toolsCityRouter.allowedMethods());
 app.use(mapGeneratorRouter.routes());
 app.use(mapGeneratorRouter.allowedMethods());
-// /generator-annimation/  (Animation Variants: recolour / resize body parts of the reference animations)
+// /generator-animation/  (Animation Variants: recolour / resize body parts of the reference animations)
 app.use(animGeneratorRouter.routes());
 app.use(animGeneratorRouter.allowedMethods());
 // /game-world/  (saved worlds: map config + saved tiles, one db per world)

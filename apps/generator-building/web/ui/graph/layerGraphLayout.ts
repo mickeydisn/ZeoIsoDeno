@@ -4,10 +4,19 @@
  * Disabled links count for the layout too, so toggling one does not move
  * the nodes around.
  */
-import type { BuildingConfig } from "../../../../../libs/engine/generator/building/types.ts";
-import { edgeTypeOf, labelsOfLayer, layerOf, orderedLayers } from "../../../../../libs/engine/generator/building/config/model.ts";
-import { LayerGraph } from "../../../../../libs/engine/generator/building/config/layerGraph.ts";
-import { allLinks, type Link, type LinkRef } from "../../../../../libs/engine/generator/building/config/mutations.ts";
+import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
+import {
+  edgeTypeOf,
+  labelsOfLayer,
+  layerOf,
+  orderedLayers,
+} from "@iso-engine/generator/building/config/model.ts";
+import { LayerGraph } from "@iso-engine/generator/building/config/layerGraph.ts";
+import {
+  allLinks,
+  type Link,
+  type LinkRef,
+} from "@iso-engine/generator/building/config/mutations.ts";
 
 export const PORT_W = 46;
 const NODE_PAD = 10;
@@ -74,10 +83,14 @@ export interface GraphLayout {
 export const nodeMeta = (n: Pick<GraphNode, "depth" | "tiles">) =>
   `${n.depth === null ? "not linked" : `d${n.depth}`} · ${n.tiles} tiles`;
 
-export function layoutLayerGraph(cfg: BuildingConfig, tileCount: (layer: string) => number): GraphLayout {
+export function layoutLayerGraph(
+  cfg: BuildingConfig,
+  tileCount: (layer: string) => number,
+): GraphLayout {
   const links = allLinks(cfg);
   const cross = links.filter(({ link: [a, b] }) => layerOf(a) !== layerOf(b));
-  const depth = new LayerGraph({ ...cfg, faceLinks: links.map((l) => l.link) }).distances();
+  const depth = new LayerGraph({ ...cfg, faceLinks: links.map((l) => l.link) })
+    .distances();
   const layers = orderedLayers(cfg);
 
   // Rows: depth 0..max, then one row for layers not linked to X.
@@ -95,11 +108,16 @@ export function layoutLayerGraph(cfg: BuildingConfig, tileCount: (layer: string)
 
   // Barycenter ordering: down then up, twice.
   const pos = new Map<string, number>();
-  const index = () => rows.forEach((r) => r.forEach((l, i) => pos.set(l, r.length > 1 ? i / (r.length - 1) : 0.5)));
+  const index = () =>
+    rows.forEach((r) =>
+      r.forEach((l, i) => pos.set(l, r.length > 1 ? i / (r.length - 1) : 0.5))
+    );
   const sortRow = (r: number, ref: number) => {
     const key = (l: string) => {
       const ns = neighbors.get(l)!.filter((n) => rowOf(n) === ref);
-      return ns.length ? ns.reduce((s, n) => s + pos.get(n)!, 0) / ns.length : pos.get(l)!;
+      return ns.length
+        ? ns.reduce((s, n) => s + pos.get(n)!, 0) / ns.length
+        : pos.get(l)!;
     };
     const keys = new Map(rows[r].map((l) => [l, key(l)]));
     rows[r].sort((a, b) => keys.get(a)! - keys.get(b)!);
@@ -120,17 +138,25 @@ export function layoutLayerGraph(cfg: BuildingConfig, tileCount: (layer: string)
     const has = (side: PortSide, label: string) =>
       side === "in"
         ? inner.some(({ link }) => link.includes(label))
-        : cross.some(({ link: [a, b] }) => (a === label && sideOf(a, b) === side) || (b === label && sideOf(b, a) === side));
-    const linked = (label: string) => links.some(({ link }) => link.includes(label));
+        : cross.some(({ link: [a, b] }) =>
+          (a === label && sideOf(a, b) === side) ||
+          (b === label && sideOf(b, a) === side)
+        );
+    const linked = (label: string) =>
+      links.some(({ link }) => link.includes(label));
     bands.set(l, {
       up: labels.filter((x) => has("up", x)),
-      in: innerOrder(labels.filter((x) => has("in", x)), inner.map((e) => e.link)),
+      in: innerOrder(
+        labels.filter((x) => has("in", x)),
+        inner.map((e) => e.link),
+      ),
       down: labels.filter((x) => has("down", x) || !linked(x)),
     });
   }
 
   // Node sizes, then rows top to bottom (row height: its tallest node).
-  const meta = (l: string) => nodeMeta({ depth: depth[l] ?? null, tiles: tileCount(l) });
+  const meta = (l: string) =>
+    nodeMeta({ depth: depth[l] ?? null, tiles: tileCount(l) });
   const width0 = (l: string) => {
     const b = bands.get(l)!;
     const chips = Math.max(b.up.length, b.in.length, b.down.length) * PORT_W;
@@ -139,10 +165,12 @@ export function layoutLayerGraph(cfg: BuildingConfig, tileCount: (layer: string)
   };
   const height0 = (l: string) => {
     const b = bands.get(l)!;
-    return 2 * EDGE_PAD + NAME_H + (b.up.length ? BAND_H : 0) + (b.in.length ? ARC_H + BAND_H : 0) +
+    return 2 * EDGE_PAD + NAME_H + (b.up.length ? BAND_H : 0) +
+      (b.in.length ? ARC_H + BAND_H : 0) +
       (b.down.length ? BAND_H : 0);
   };
-  const rowWidth = (r: string[]) => r.reduce((s, l) => s + width0(l), 0) + Math.max(0, r.length - 1) * COL_GAP;
+  const rowWidth = (r: string[]) =>
+    r.reduce((s, l) => s + width0(l), 0) + Math.max(0, r.length - 1) * COL_GAP;
   const width = Math.max(...rows.map(rowWidth), NODE_MIN_W) + 2 * MARGIN;
   const rowY: number[] = [];
   let y = MARGIN;
@@ -178,7 +206,10 @@ export function layoutLayerGraph(cfg: BuildingConfig, tileCount: (layer: string)
     const center = node.x + node.w / 2;
     const target = (label: string, side: PortSide) => {
       const xs = cross
-        .filter(({ link: [a, b] }) => (a === label && sideOf(a, b) === side) || (b === label && sideOf(b, a) === side))
+        .filter(({ link: [a, b] }) =>
+          (a === label && sideOf(a, b) === side) ||
+          (b === label && sideOf(b, a) === side)
+        )
         .map(({ link: [a, b] }) => nodes.get(layerOf(a === label ? b : a)))
         .filter((n): n is GraphNode => !!n)
         .map((n) => n.x + n.w / 2);
@@ -194,7 +225,8 @@ export function layoutLayerGraph(cfg: BuildingConfig, tileCount: (layer: string)
           side,
           x: left + (i + 0.5) * PORT_W,
           y: cy,
-          idle: side === "down" && !links.some(({ link }) => link.includes(label)),
+          idle: side === "down" &&
+            !links.some(({ link }) => link.includes(label)),
         })
       );
     };
@@ -204,11 +236,17 @@ export function layoutLayerGraph(cfg: BuildingConfig, tileCount: (layer: string)
     };
 
     let top = node.y + EDGE_PAD;
-    if (b.up.length) place(byTarget(b.up, "up"), "up", top + BAND_H / 2), top += BAND_H;
+    if (b.up.length) {
+      place(byTarget(b.up, "up"), "up", top + BAND_H / 2), top += BAND_H;
+    }
     node.nameY = top + 14;
     top += NAME_H;
-    if (b.in.length) place(b.in, "in", top + ARC_H + BAND_H / 2), top += ARC_H + BAND_H;
-    if (b.down.length) place(byTarget(b.down, "down"), "down", top + BAND_H / 2);
+    if (b.in.length) {
+      place(b.in, "in", top + ARC_H + BAND_H / 2), top += ARC_H + BAND_H;
+    }
+    if (b.down.length) {
+      place(byTarget(b.down, "down"), "down", top + BAND_H / 2);
+    }
   }
 
   const lastRow = rows.length - 1;
@@ -219,7 +257,11 @@ export function layoutLayerGraph(cfg: BuildingConfig, tileCount: (layer: string)
     width,
     // Same-row links dip below their row: room for the last one.
     height: y - ROW_GAP + MARGIN +
-      (cross.some(({ link: [a, b] }) => rowOf(layerOf(a)) === lastRow && rowOf(layerOf(b)) === lastRow) ? 30 : 0),
+      (cross.some(({ link: [a, b] }) =>
+          rowOf(layerOf(a)) === lastRow && rowOf(layerOf(b)) === lastRow
+        )
+        ? 30
+        : 0),
   };
 }
 
@@ -236,10 +278,16 @@ function innerOrder(labels: string[], links: Link[]): string[] {
 }
 
 const port = (layout: GraphLayout, label: string, side: PortSide) =>
-  layout.nodes.get(layerOf(label))?.ports.find((p) => p.label === label && p.side === side);
+  layout.nodes.get(layerOf(label))?.ports.find((p) =>
+    p.label === label && p.side === side
+  );
 
 /** Where a link leaves a port: top of the node when the other end is above, else bottom. */
-export function portAnchor(layout: GraphLayout, label: string, other: string): { x: number; y: number; up: boolean } | null {
+export function portAnchor(
+  layout: GraphLayout,
+  label: string,
+  other: string,
+): { x: number; y: number; up: boolean } | null {
   const node = layout.nodes.get(layerOf(label));
   const otherNode = layout.nodes.get(layerOf(other));
   if (!node || !otherNode) return null;
@@ -265,7 +313,13 @@ export function innerPath(layout: GraphLayout, [a, b]: Link): string | null {
   const p = port(layout, a, "in"), q = port(layout, b, "in");
   if (!p || !q) return null;
   const top = p.y - 10;
-  if (a === b) return `M${p.x - 8},${top} C${p.x - 18},${top - 18} ${p.x + 18},${top - 18} ${p.x + 8},${top}`;
+  if (a === b) {
+    return `M${p.x - 8},${top} C${p.x - 18},${top - 18} ${p.x + 18},${
+      top - 18
+    } ${p.x + 8},${top}`;
+  }
   const lift = Math.min(18, 10 + Math.abs(q.x - p.x) / 20);
-  return `M${p.x},${top} C${p.x},${top - lift} ${q.x},${top - lift} ${q.x},${top}`;
+  return `M${p.x},${top} C${p.x},${top - lift} ${q.x},${
+    top - lift
+  } ${q.x},${top}`;
 }

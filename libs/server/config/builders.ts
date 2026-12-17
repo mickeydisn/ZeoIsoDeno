@@ -13,19 +13,48 @@
  * images (the browser rendered it from them), or when it shows the same
  * picture as the render (samePicture); else it is written again.
  */
-import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../../../iso-config/Constant.ts";
-import { assetCellSize, assetImageCells, assetImageSrc, type TypeAssetGroupConfig } from "../../engine/asset/sheetConfig.ts";
-import { cleanRel } from "../../engine/core/path.ts";
-import { Raster } from "../../engine/raster/raster.ts";
-import { encodePng } from "../../engine/raster/png.ts";
-import { fixedName, isFixedName, originalName, sourceSheets } from "../../engine/asset/fixedSheet.ts";
-import { CELL_H, derivedRows, parseConfig as parseSheetConfig, sheetModsEmpty } from "../../engine/asset/sheet/model.ts";
-import { renderSheet } from "../../engine/asset/sheet/render.ts";
-import { parseConfig as parseComposerConfig, reconcile } from "../../engine/asset/composer/config.ts";
-import { cutRows, exportJobs, exportNames, exportSignatures, isAnimGroup, renderJob, rowLookup } from "../../engine/asset/composer/export.ts";
-import { isAnimFileName } from "../../engine/asset/animFolder.ts";
-import type { ConfigDomainId } from "../../engine/config/pipeline.ts";
-import type { ConfigEntry } from "../../engine/config/types.ts";
+import {
+  ASSET_DIRECTORY_PATH,
+  ASSET_GEN_DIRECTORY_PATH,
+} from "@iso-engineconfig/paths.ts";
+import {
+  assetCellSize,
+  assetImageCells,
+  assetImageSrc,
+  type TypeAssetGroupConfig,
+} from "@iso-engineasset/sheetConfig.ts";
+import { cleanRel } from "@iso-enginecore/path.ts";
+import { Raster } from "@iso-engineraster/raster.ts";
+import { encodePng } from "@iso-engineraster/png.ts";
+import {
+  fixedName,
+  isFixedName,
+  originalName,
+  sourceSheets,
+} from "@iso-engineasset/fixedSheet.ts";
+import {
+  CELL_H,
+  derivedRows,
+  parseConfig as parseSheetConfig,
+  sheetModsEmpty,
+} from "@iso-engineasset/sheet/model.ts";
+import { renderSheet } from "@iso-engineasset/sheet/render.ts";
+import {
+  parseConfig as parseComposerConfig,
+  reconcile,
+} from "@iso-engineasset/composer/config.ts";
+import {
+  cutRows,
+  exportJobs,
+  exportNames,
+  exportSignatures,
+  isAnimGroup,
+  renderJob,
+  rowLookup,
+} from "@iso-engineasset/composer/export.ts";
+import { isAnimFileName } from "@iso-engineasset/animFolder.ts";
+import type { ConfigDomainId } from "@iso-engineconfig/pipeline.ts";
+import type { ConfigEntry } from "@iso-engineconfig/types.ts";
 import { readPngSize } from "../files.ts";
 
 /** Bumped when a renderer changes: every output is rendered again. */
@@ -54,7 +83,11 @@ export interface Builder {
   /** image: makes files that downstream configs read; check: only reports. */
   kind: "image" | "check";
   /** `entry`: the config, null when it is gone. */
-  build(ctx: BuildContext, name: string, entry: ConfigEntry | null): Promise<BuildResult>;
+  build(
+    ctx: BuildContext,
+    name: string,
+    entry: ConfigEntry | null,
+  ): Promise<BuildResult>;
 }
 
 // ---------- outputs and their signatures ----------
@@ -88,7 +121,10 @@ export function samePicture(a: Raster, b: Raster): boolean {
   let diff = 0;
   for (let i = 0; i < a.data.length; i += 4) {
     if (a.data[i + 3] === 0 && b.data[i + 3] === 0) continue;
-    if (a.data[i] === b.data[i] && a.data[i + 1] === b.data[i + 1] && a.data[i + 2] === b.data[i + 2] && a.data[i + 3] === b.data[i + 3]) continue;
+    if (
+      a.data[i] === b.data[i] && a.data[i + 1] === b.data[i + 1] &&
+      a.data[i + 2] === b.data[i + 2] && a.data[i + 3] === b.data[i + 3]
+    ) continue;
     if (a.data[i + 3] === 255 && b.data[i + 3] === 255) return false;
     diff++;
   }
@@ -98,19 +134,28 @@ export function samePicture(a: Raster, b: Raster): boolean {
 async function atomicWriteFile(abs: string, bytes: Uint8Array): Promise<void> {
   const cut = abs.lastIndexOf("/");
   await Deno.mkdir(abs.slice(0, cut), { recursive: true });
-  const tmp = `${abs.slice(0, cut)}/.${abs.slice(cut + 1)}.${crypto.randomUUID().slice(0, 8)}.tmp`;
+  const tmp = `${abs.slice(0, cut)}/.${abs.slice(cut + 1)}.${
+    crypto.randomUUID().slice(0, 8)
+  }.tmp`;
   await Deno.writeFile(tmp, bytes);
   await Deno.rename(tmp, abs);
 }
 
-const mtime = (abs: string) => Deno.stat(abs).then((s) => s.mtime?.getTime() ?? 0, () => 0);
+const mtime = (abs: string) =>
+  Deno.stat(abs).then((s) => s.mtime?.getTime() ?? 0, () => 0);
 
 /**
  * Writes output `rel` unless its signature did not change. `inputs`: the
  * absolute paths of the images it is made from. `render` is called only
  * when needed. Returns true when the file was written.
  */
-async function output(ctx: BuildContext, rel: string, signature: string, inputs: string[], render: () => Promise<Raster>): Promise<boolean> {
+async function output(
+  ctx: BuildContext,
+  rel: string,
+  signature: string,
+  inputs: string[],
+  render: () => Promise<Raster>,
+): Promise<boolean> {
   const abs = `${ctx.root}/${rel}`;
   const known = ctx.state.get(rel);
   const onDisk = await exists(abs);
@@ -148,7 +193,11 @@ async function removeOutput(ctx: BuildContext, rel: string): Promise<boolean> {
 const pngNames = async (abs: string): Promise<string[]> => {
   const names: string[] = [];
   try {
-    for await (const e of Deno.readDir(abs)) if (e.isFile && /\.png$/i.test(e.name) && !e.name.startsWith(".")) names.push(e.name);
+    for await (const e of Deno.readDir(abs)) {
+      if (e.isFile && /\.png$/i.test(e.name) && !e.name.startsWith(".")) {
+        names.push(e.name);
+      }
+    }
   } catch (error) {
     if (!(error instanceof Deno.errors.NotFound)) throw error;
   }
@@ -175,8 +224,13 @@ const sheetBuilder: Builder = {
       if (isFixedName(name)) {
         const fixed = await ctx.decode(`${absDir}/${name}`);
         const n = derivedRows(config.sheets[source], Infinity).length;
-        const height = n && fixed.height - n * CELL_H >= CELL_H ? fixed.height - n * CELL_H : fixed.height;
-        await atomicWriteFile(`${absDir}/${source}`, await encodePng(fixed.crop(0, 0, fixed.width, height)));
+        const height = n && fixed.height - n * CELL_H >= CELL_H
+          ? fixed.height - n * CELL_H
+          : fixed.height;
+        await atomicWriteFile(
+          `${absDir}/${source}`,
+          await encodePng(fixed.crop(0, 0, fixed.width, height)),
+        );
         out.files.push(`${relDir}/${source}`);
       }
       const mods = config.sheets[source];
@@ -186,14 +240,25 @@ const sheetBuilder: Builder = {
         continue;
       }
       const sourceAbs = `${absDir}/${source}`;
-      const signature = JSON.stringify([RENDER_VERSION, await ctx.hashFile(sourceAbs), mods]);
+      const signature = JSON.stringify([
+        RENDER_VERSION,
+        await ctx.hashFile(sourceAbs),
+        mods,
+      ]);
       try {
-        if (await output(ctx, fixedRel, signature, [sourceAbs], async () => renderSheet(await ctx.decode(sourceAbs), mods))) out.files.push(fixedRel);
+        if (
+          await output(ctx, fixedRel, signature, [sourceAbs], async () =>
+            renderSheet(await ctx.decode(sourceAbs), mods))
+        ) out.files.push(fixedRel);
       } catch (error) {
         out.issues.push(`${source}: ${(error as Error).message}`);
       }
     }
-    for (const name of Object.keys(config.sheets)) if (!names.has(name) && !names.has(fixedName(name))) out.issues.push(`${name}: no such PNG in ${relDir}`);
+    for (const name of Object.keys(config.sheets)) {
+      if (!names.has(name) && !names.has(fixedName(name))) {
+        out.issues.push(`${name}: no such PNG in ${relDir}`);
+      }
+    }
     return out;
   },
 };
@@ -206,12 +271,18 @@ const composerBuilder: Builder = {
     const out: BuildResult = { files: [], issues: [] };
     if (!entry) return out;
     const state = parseComposerConfig(entry.value);
-    if (!state || !state.folder) return { files: [], issues: [`"folder" is missing`] };
-    const srcRel = cleanRel(`${state.folder}/${state.inputPath}`), outRel = cleanRel(`${state.folder}/${state.outputPath}`);
+    if (!state || !state.folder) {
+      return { files: [], issues: [`"folder" is missing`] };
+    }
+    const srcRel = cleanRel(`${state.folder}/${state.inputPath}`),
+      outRel = cleanRel(`${state.folder}/${state.outputPath}`);
     const srcAbs = `${ctx.root}/${srcRel}`;
     const names = await pngNames(srcAbs);
-    const inGen = srcRel === cleanRel(ASSET_GEN_DIRECTORY_PATH) || srcRel.startsWith(cleanRel(ASSET_GEN_DIRECTORY_PATH) + "/");
-    const sheets = inGen ? sourceSheets(names) : names.map((n) => ({ name: n, file: n, fixed: false }));
+    const inGen = srcRel === cleanRel(ASSET_GEN_DIRECTORY_PATH) ||
+      srcRel.startsWith(cleanRel(ASSET_GEN_DIRECTORY_PATH) + "/");
+    const sheets = inGen
+      ? sourceSheets(names)
+      : names.map((n) => ({ name: n, file: n, fixed: false }));
     const read = new Map(sheets.map((s) => [s.name, `${srcAbs}/${s.file}`]));
     const sizes: { file: string; width: number; height: number }[] = [];
     for (const s of sheets) {
@@ -225,8 +296,14 @@ const composerBuilder: Builder = {
     const signatures = exportSignatures(jobs, state);
     for (const job of jobs) {
       const files = [...new Set(job.rows.map((r) => r.file))].sort();
-      const hashes = await Promise.all(files.map((f) => ctx.hashFile(read.get(f)!)));
-      const signature = JSON.stringify([RENDER_VERSION, hashes, signatures.get(job.filename)]);
+      const hashes = await Promise.all(
+        files.map((f) => ctx.hashFile(read.get(f)!)),
+      );
+      const signature = JSON.stringify([
+        RENDER_VERSION,
+        hashes,
+        signatures.get(job.filename),
+      ]);
       const rel = `${outRel}/${job.filename}`;
       const render = async () => {
         const decoded = new Map<string, Raster>();
@@ -234,7 +311,15 @@ const composerBuilder: Builder = {
         return renderJob(job, state, decoded);
       };
       try {
-        if (await output(ctx, rel, signature, files.map((f) => read.get(f)!), render)) out.files.push(rel);
+        if (
+          await output(
+            ctx,
+            rel,
+            signature,
+            files.map((f) => read.get(f)!),
+            render,
+          )
+        ) out.files.push(rel);
       } catch (error) {
         out.issues.push(`${job.filename}: ${(error as Error).message}`);
       }
@@ -244,7 +329,10 @@ const composerBuilder: Builder = {
     for (const [group, folder] of exportNames(state)) {
       if (!isAnimGroup(state, group)) continue;
       for (const file of await pngNames(`${ctx.root}/${outRel}/${folder}`)) {
-        if (isAnimFileName(file) && !live.has(`${folder}/${file}`) && await removeOutput(ctx, `${outRel}/${folder}/${file}`)) {
+        if (
+          isAnimFileName(file) && !live.has(`${folder}/${file}`) &&
+          await removeOutput(ctx, `${outRel}/${folder}/${file}`)
+        ) {
           out.files.push(`${outRel}/${folder}/${file}`);
         }
       }
@@ -265,7 +353,12 @@ const managerCheck: Builder = {
     const { h } = assetCellSize(g);
     const sizes = new Map<string, { width: number; height: number } | null>();
     const sizeOf = async (src: string) => {
-      if (!sizes.has(src)) sizes.set(src, await readPngSize(`${imgDir}/${src}`).catch(() => null));
+      if (!sizes.has(src)) {
+        sizes.set(
+          src,
+          await readPngSize(`${imgDir}/${src}`).catch(() => null),
+        );
+      }
       return sizes.get(src)!;
     };
     for (const [idx, image] of (g.images ?? []).entries()) {
@@ -277,7 +370,13 @@ const managerCheck: Builder = {
       }
       const cells = assetImageCells(g.imgType, image, idx);
       const last = Math.max(...cells.map((c) => c.row));
-      if ((last + 1) * h > size.height) issues.push(`${image.label}: row ${last} is beyond ${src} (${Math.floor(size.height / h)} rows)`);
+      if ((last + 1) * h > size.height) {
+        issues.push(
+          `${image.label}: row ${last} is beyond ${src} (${
+            Math.floor(size.height / h)
+          } rows)`,
+        );
+      }
     }
     return { files: [], issues };
   },

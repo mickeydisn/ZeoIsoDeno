@@ -1,14 +1,25 @@
 /**
  * World app server: the game's db as the default world, and a world made,
- * read and deleted through iso-engine/map/persistence.
+ * read and deleted through iso-game/map/persistence.
  *
  *   deno test -A apps/game-world/tests   (from the repository root: map_data.db)
  */
 import { assert, assertEquals } from "@std/assert";
-import { closeWorld, createWorld, deleteWorld, listWorlds, readDeltas, readWorld, worldDb, WORLD_DIR } from "../worldFiles.ts";
-import { parseMapFiles } from "../../../libs/engine/generator/map/conf.ts";
-import { MAP_TEMPLATE } from "../../../libs/engine/generator/map/model.ts";
-import { WORLD_DEFAULT } from "../../../libs/engine/world/model.ts";
+import {
+  createWorld,
+  deleteWorld,
+  listWorlds,
+  readDeltas,
+  readWorld,
+} from "../worldFiles.ts";
+import {
+  closeWorld,
+  WORLD_DIR,
+  worldDb,
+} from "../../../libs/server/world/serverDatabase.ts";
+import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
+import { MAP_TEMPLATE } from "@iso-engine/generator/map/model.ts";
+import { WORLD_DEFAULT } from "@iso-engine/world/model.ts";
 
 const TEST_WORLD = "_test_world_app";
 
@@ -27,7 +38,11 @@ Deno.test("the game's db is the default world, drawn with the default map config
 Deno.test("a new world: its own db, a copy of the map config, saved tiles read back", async () => {
   await deleteWorld(TEST_WORLD); // left by a failed run
   try {
-    const made = await createWorld(TEST_WORLD, MAP_TEMPLATE, "made by the tests");
+    const made = await createWorld(
+      TEST_WORLD,
+      MAP_TEMPLATE,
+      "made by the tests",
+    );
     assert("world" in made, JSON.stringify(made));
     const w = made.world;
     assertEquals(w.info.file, `world_data/${TEST_WORLD}.db`);
@@ -43,7 +58,11 @@ Deno.test("a new world: its own db, a copy of the map config, saved tiles read b
     // Saved through the game's persistence, both delta shapes.
     const db = (await worldDb(TEST_WORLD))!;
     // {x, y, data} (older) and Tile.toDeltaJson() {x, y, ...} (the game's).
-    await db.saveDeltas(-1, 0, [{ x: -5, y: 3, data: { lvl: 7, color: [1, 2, 3, 255] } }, { x: -6, y: 3, isBlock: true }]);
+    await db.saveDeltas(-1, 0, [{
+      x: -5,
+      y: 3,
+      data: { lvl: 7, color: [1, 2, 3, 255] },
+    }, { x: -6, y: 3, isBlock: true }]);
     assertEquals(readDeltas(db, -32, 0, 0, 32, 32).sort((a, b) => a.x - b.x), [
       { x: -6, y: 3, data: { isBlock: true } },
       { x: -5, y: 3, data: { lvl: 7, color: [1, 2, 3, 255] } },
@@ -53,7 +72,11 @@ Deno.test("a new world: its own db, a copy of the map config, saved tiles read b
     assertEquals(back?.chunks, [{ cx: -1, cy: 0, tiles: 2, withData: 2 }]);
     // replace (the game's startup sync): the chunk holds exactly these.
     await db.saveDeltas(-1, 0, [{ x: -7, y: 4, lvl: 2 }], true);
-    assertEquals(readDeltas(db, -32, 0, 0, 32, 32), [{ x: -7, y: 4, data: { lvl: 2 } }]);
+    assertEquals(readDeltas(db, -32, 0, 0, 32, 32), [{
+      x: -7,
+      y: 4,
+      data: { lvl: 2 },
+    }]);
     assert((await listWorlds()).some((x) => x.name === TEST_WORLD));
   } finally {
     closeWorld(TEST_WORLD);

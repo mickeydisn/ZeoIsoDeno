@@ -1,5 +1,5 @@
 /**
- * Map generator config: the values of iso-engine/map/factory, one object per
+ * Map generator config: the values of iso-game/map/factory, one object per
  * step of the terrain, saved as one JSON file per step in
  * iso-config/generator-map/<name>/<step>.json.
  *
@@ -10,7 +10,13 @@
  *   items   flora items placed on tiles (data/items.ts, FactoryBiomes)
  */
 
-export const MAP_FILES = ["world", "noise", "relief", "biomes", "items"] as const;
+export const MAP_FILES = [
+  "world",
+  "noise",
+  "relief",
+  "biomes",
+  "items",
+] as const;
 export type MapFileKey = typeof MAP_FILES[number];
 
 // ---------- world ----------
@@ -36,13 +42,23 @@ export interface WorldConf {
   chunkSize: number;
   /** Extra tiles generated around a chunk for its smoothing. */
   chunkBorder: number;
-  /** Passes of the 8-neighbour level average (ChunkGen._smoothMatrix). */
+  /** Passes of the 8-neighbour level average (the old chunk smoothing). */
   smoothPasses: number;
 }
 
 // ---------- noise ----------
 
-export const NOISE_KEYS = ["lvl", "lvl2", "peak", "erosion", "temperature", "hydro", "flore", "density", "buildTile"] as const;
+export const NOISE_KEYS = [
+  "lvl",
+  "lvl2",
+  "peak",
+  "erosion",
+  "temperature",
+  "hydro",
+  "flore",
+  "density",
+  "buildTile",
+] as const;
 export type NoiseKey = typeof NOISE_KEYS[number];
 
 /** One octave: amplitude, frequency (times frequencyScale), offset added to x and y. */
@@ -91,7 +107,9 @@ export interface CurvePoint {
 
 /** Points sorted by byte (stable: the order of points at one byte is kept). */
 export const sortedPoints = (points: readonly CurvePoint[]): CurvePoint[] =>
-  points.map((p, i) => ({ p, i })).sort((a, b) => a.p.byte - b.p.byte || a.i - b.i).map((e) => e.p);
+  points.map((p, i) => ({ p, i })).sort((a, b) =>
+    a.p.byte - b.p.byte || a.i - b.i
+  ).map((e) => e.p);
 
 export interface PeakConf {
   /** River: local peak under riverPeak and erosion over riverErosion. */
@@ -149,7 +167,13 @@ export interface BiomeDef {
 }
 
 /** Biomes that replace the climate biome. */
-export const SPECIAL_BIOMES = ["ocean", "mount", "beach", "mountEdge", "river"] as const;
+export const SPECIAL_BIOMES = [
+  "ocean",
+  "mount",
+  "beach",
+  "mountEdge",
+  "river",
+] as const;
 export type SpecialBiome = typeof SPECIAL_BIOMES[number];
 
 export interface BiomesConf {

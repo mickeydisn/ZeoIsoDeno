@@ -7,8 +7,10 @@
  * Sends `createItemsBox` or `updateItemsBox` to the worker.
  */
 
-import { DialogManager } from "../dialog.ts";
-import type { ItemsBox } from "../../../../../../iso-engine/map/object/itemsBox.ts";
+import { esc } from "../../../../../../libs/web/dom.ts";
+import { dialogs } from "../dialog.ts";
+import type { ItemsBox } from "@iso-game/protocol/index.ts";
+import { msgToWorker } from "@iso-game/protocol/index.ts";
 
 // ============================================================================
 // MODULE STATE
@@ -25,27 +27,11 @@ export function initItemsBoxDialog(gw: Worker): void {
 }
 
 // ============================================================================
-// HTML ESCAPE — prevent content from breaking the dialog markup
-// ============================================================================
-
-function esc(s: string): string {
-  const amp = String.fromCharCode(38) + "amp;";
-  const lt = String.fromCharCode(38) + "lt;";
-  const gt = String.fromCharCode(38) + "gt;";
-  const quot = String.fromCharCode(38) + "quot;";
-  return s
-    .replace(/&/g, amp)
-    .replace(/</g, lt)
-    .replace(/>/g, gt)
-    .replace(/"/g, quot);
-}
-
-// ============================================================================
 // OPEN VIEW DIALOG — shows box content (read-only), with Edit button
 // ============================================================================
 
 export function openItemsBoxViewDialog(box: ItemsBox): void {
-  const dialog = DialogManager.getInstance();
+  const dialog = dialogs;
   const { body, foot } = dialog.setPanel(box.title || "Untitled");
 
   body.innerHTML = `
@@ -77,7 +63,7 @@ export function openItemsBoxViewDialog(box: ItemsBox): void {
 // ============================================================================
 
 export function openItemsBoxDialog(existing?: ItemsBox | null): void {
-  const dialog = DialogManager.getInstance();
+  const dialog = dialogs;
   const { body, foot } = dialog.setPanel(
     `📦 ${existing ? "Edit" : "New"} ItemsBox`,
   );
@@ -115,17 +101,15 @@ export function openItemsBoxDialog(existing?: ItemsBox | null): void {
         content: { ...existing.content, text },
         updatedAt: Date.now(),
       };
-      gameWorker.postMessage({
-        action: "updateItemsBox",
+      gameWorker.postMessage(msgToWorker.updateItemsBox({
         box: updated,
-      });
+      }));
     } else {
       // Create new box
-      gameWorker.postMessage({
-        action: "createItemsBox",
+      gameWorker.postMessage(msgToWorker.createItemsBox({
         title,
         text,
-      });
+      }));
     }
 
     dialog.close();

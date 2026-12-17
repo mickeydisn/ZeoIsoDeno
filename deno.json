@@ -1,4 +1,7 @@
 {
+  "test": {
+    "exclude": ["__archive__"]
+  },
   "tasks": {
     "start": "deno run  --allow-ffi  --unstable-ffi  --watch --allow-net --allow-read --allow-write --allow-env --allow-sys --allow-run ./webServer.ts",
     "ass-conf": "deno run  --allow-read --allow-write --allow-env --allow-sys --allow-run ./apps/assets-manager/build-tools/gen-asset-conf.ts"
@@ -7,9 +10,10 @@
     "@std/assert": "jsr:@std/assert@1",
     "preact": "https://cdn.skypack.dev/preact",
     "preact-dom": "https://cdn.skypack.dev/preact-dom",
-    "@iso-game/": "./iso-engine/",
+    "@iso-game/": "./iso-game/",
     "@iso-web/": "./apps/game-iso/web/",
-    "@engine/": "./libs/engine/"
+    "@iso-engine/": "./libs/engine/"
+
   },
   "compilerOptions": {
     "lib": ["deno.ns", "DOM", "ESNext"]

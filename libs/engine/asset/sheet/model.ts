@@ -3,7 +3,7 @@
  * the sheet grid, and the iso-config/asset-sheet-editor/<dir>.json format.
  * Pure (no DOM): used by the browser, the server (configFiles.ts) and the tests.
  */
-import { ASSET_CELL_H, ASSET_CELL_W, SHEET_EDITOR_CONF_VERSION } from "../../../../iso-config/Constant.ts";
+import { ASSET_CELL_H, ASSET_CELL_W, SHEET_EDITOR_CONF_VERSION } from "../../config/paths.ts";
 import { clampNum, type NumRange } from "../../core/num.ts";
 import type { CellPos, DirConfig, Layer, Mirror, Mods, Scope, SheetMods } from "./types.ts";
 import { defaultTileIso, normalizeTileIso, sameTileIso, type TileIsoConf, tileIsoMasks, tileIsoToFile } from "../tileIso/model.ts";

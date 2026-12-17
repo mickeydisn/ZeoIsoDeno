@@ -5,7 +5,7 @@
  * and keeps the dialog open (the highlight moves to the new selection).
  */
 
-import { DialogManager } from "@iso-web/js/menu/dialog.ts";
+import { dialogs } from "@iso-web/js/menu/dialog.ts";
 import {
   fetchBuildingConfigList,
 } from "@iso-web/js/menu/dialogs/building/fetch.ts";
@@ -18,7 +18,7 @@ import { selectBuilding } from "@iso-web/js/menu/dialogs/building/post.ts";
 const state = dialogStateBuilding;
 
 export async function openBuildingDialog(): Promise<void> {
-  const dialog = DialogManager.getInstance();
+  const dialog = dialogs;
   const configs = await fetchBuildingConfigList();
 
   const { body } = dialog.setPanel("🏡 Select Building");

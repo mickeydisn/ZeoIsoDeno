@@ -4,19 +4,23 @@
  * give a prefix (needed only when a name is taken), choose where its X links
  * attach, then Import. Undo restores the config as it was before the import.
  */
-import type { BuildingConfig } from "../../../../../libs/engine/generator/building/types.ts";
+import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { EditorContext } from "../../state.ts";
-import { normalizeConfig } from "../../../../../libs/engine/generator/building/config/normalize.ts";
+import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import {
   applyImport,
   FIXED_LAYER,
-  type ImportOptions,
   importableLayers,
+  type ImportOptions,
   planImport,
   suggestPrefix,
-} from "../../../../../libs/engine/generator/building/config/compose.ts";
-import { labelsOfLayer, layerOf, tileLayer } from "../../../../../libs/engine/generator/building/config/model.ts";
-import { layerColor } from "../../../../../libs/engine/generator/building/config/colors.ts";
+} from "@iso-engine/generator/building/config/compose.ts";
+import {
+  labelsOfLayer,
+  layerOf,
+  tileLayer,
+} from "@iso-engine/generator/building/config/model.ts";
+import { layerColor } from "@iso-engine/generator/building/config/colors.ts";
 import { data, delegate, esc } from "../../../../../libs/web/dom.ts";
 import { fetchJson } from "../../../../../libs/web/http.ts";
 import { labelOptions } from "../options.ts";
@@ -29,7 +33,12 @@ export class ImportPanel {
   private files: string[] = [];
   private source = "";
   private sourceCfg: BuildingConfig | null = null;
-  private opts: ImportOptions = { layers: [], prefix: "", attach: {}, phases: false };
+  private opts: ImportOptions = {
+    layers: [],
+    prefix: "",
+    attach: {},
+    phases: false,
+  };
   /** The prefix was typed: stop suggesting one. */
   private prefixTyped = false;
   private message = "";
@@ -39,7 +48,8 @@ export class ImportPanel {
 
   bind(ctx: EditorContext): void {
     this.ctx = ctx;
-    const run = (job: () => Promise<void>) => job().catch((e) => alert((e as Error).message));
+    const run = (job: () => Promise<void>) =>
+      job().catch((e) => alert((e as Error).message));
     delegate(this.root, "change", {
       "#im-src": (el) => run(() => this.open(el.value)),
       "[data-im-layer]": (el) => {
@@ -47,7 +57,9 @@ export class ImportPanel {
         const set = new Set(this.opts.layers);
         if (el.checked) set.add(layer);
         else set.delete(layer);
-        this.opts.layers = importableLayers(this.sourceCfg!).filter((l) => set.has(l));
+        this.opts.layers = importableLayers(this.sourceCfg!).filter((l) =>
+          set.has(l)
+        );
         this.suggest();
         this.render();
       },
@@ -96,7 +108,12 @@ export class ImportPanel {
     this.message = "";
     if (name) {
       this.sourceCfg = normalizeConfig(await fetchJson(`${API}/${name}`));
-      this.opts = { layers: importableLayers(this.sourceCfg), prefix: "", attach: {}, phases: false };
+      this.opts = {
+        layers: importableLayers(this.sourceCfg),
+        prefix: "",
+        attach: {},
+        phases: false,
+      };
       this.prefixTyped = false;
       this.suggest();
     }
@@ -105,12 +122,20 @@ export class ImportPanel {
 
   private suggest(): void {
     if (this.prefixTyped) return;
-    this.opts.prefix = suggestPrefix(this.ctx.state.cfg, this.opts.layers, this.source.replace(/^preset-/, ""));
+    this.opts.prefix = suggestPrefix(
+      this.ctx.state.cfg,
+      this.opts.layers,
+      this.source.replace(/^preset-/, ""),
+    );
   }
 
   private render(): void {
     const files = this.files
-      .map((f) => `<option value="${esc(f)}"${f === this.source ? " selected" : ""}>${esc(f)}.json</option>`)
+      .map((f) =>
+        `<option value="${esc(f)}"${f === this.source ? " selected" : ""}>${
+          esc(f)
+        }.json</option>`
+      )
       .join("");
     const src = this.sourceCfg;
     let body = "";
@@ -118,21 +143,37 @@ export class ImportPanel {
       const chosen = new Set(this.opts.layers);
       const layers = importableLayers(src)
         .map((l) => {
-          const tiles = src.listFaceKey.filter((t) => tileLayer(t) === l).length;
-          return `<label class="im-layer"><input type="checkbox" data-im-layer="${esc(l)}"${
+          const tiles = src.listFaceKey.filter((t) =>
+            tileLayer(t) === l
+          ).length;
+          return `<label class="im-layer"><input type="checkbox" data-im-layer="${
+            esc(l)
+          }"${
             chosen.has(l) ? " checked" : ""
-          }><span class="dot" style="border-color:${layerColor(src, l)}"></span><b>${esc(l)}</b>
-            <span class="hint">${labelsOfLayer(src, l).length} edges · ${tiles} tiles</span></label>`;
+          }><span class="dot" style="border-color:${
+            layerColor(src, l)
+          }"></span><b>${esc(l)}</b>
+            <span class="hint">${
+            labelsOfLayer(src, l).length
+          } edges · ${tiles} tiles</span></label>`;
         })
         .join("");
-      body = `${src.description ? `<p class="hint">${esc(src.description)}</p>` : ""}
+      body = `${
+        src.description ? `<p class="hint">${esc(src.description)}</p>` : ""
+      }
         <h4>Layers <span class="hint">${FIXED_LAYER} is shared: never renamed, merged</span></h4>
-        <div class="im-layers">${layers || `<span class="hint">No layer besides ${FIXED_LAYER}.</span>`}</div>
+        <div class="im-layers">${
+        layers || `<span class="hint">No layer besides ${FIXED_LAYER}.</span>`
+      }</div>
         <div class="row">
           <label title="put in front of each imported layer name: F becomes SF (F_out becomes SF_out)">prefix
-            <input id="im-prefix" class="layer-name" value="${esc(this.opts.prefix)}" placeholder="none"></label>
+            <input id="im-prefix" class="layer-name" value="${
+        esc(this.opts.prefix)
+      }" placeholder="none"></label>
           <label title="add the preset's grow phases that target an imported layer, before the first close phase">
-            <input type="checkbox" id="im-phases"${this.opts.phases ? " checked" : ""}> add its grow phases</label>
+            <input type="checkbox" id="im-phases"${
+        this.opts.phases ? " checked" : ""
+      }> add its grow phases</label>
         </div>
         <div id="im-preview"></div>`;
     }
@@ -155,9 +196,9 @@ export class ImportPanel {
 
     const names = plan.names
       .map(([from, to]) =>
-        `<span class="${clash.has(to) ? "im-clash" : ""}">${esc(from)} → <b>${esc(to)}</b>${
-          clash.has(to) ? " (taken)" : ""
-        }</span>`
+        `<span class="${clash.has(to) ? "im-clash" : ""}">${esc(from)} → <b>${
+          esc(to)
+        }</b>${clash.has(to) ? " (taken)" : ""}</span>`
       )
       .join("");
 
@@ -170,15 +211,21 @@ export class ImportPanel {
         return `<div class="row im-attach"><b>${esc(label)}</b> ↔
           <select data-im-at="${esc(own)}"><option value="${FIXED_LAYER}"${
           cur === FIXED_LAYER ? " selected" : ""
-        }>${FIXED_LAYER} (keep)</option>${labelOptions(target, cur)}</select></div>`;
+        }>${FIXED_LAYER} (keep)</option>${
+          labelOptions(target, cur)
+        }</select></div>`;
       })
       .join("");
 
     const lists = [
       plan.dropped.length &&
-      `<p class="hint">Left out, they use a layer you did not tick: ${plan.dropped.map(linkText).join(", ")}</p>`,
+      `<p class="hint">Left out, they use a layer you did not tick: ${
+        plan.dropped.map(linkText).join(", ")
+      }</p>`,
       plan.skippedTiles.length &&
-      `<p class="hint">Tiles left out (edge of a layer you did not tick): ${esc(plan.skippedTiles.join(", "))}</p>`,
+      `<p class="hint">Tiles left out (edge of a layer you did not tick): ${
+        esc(plan.skippedTiles.join(", "))
+      }</p>`,
     ].filter(Boolean).join("");
 
     const adds = [
@@ -196,8 +243,12 @@ export class ImportPanel {
     }
       ${lists}
       <div class="row">
-        <button id="im-go" class="primary"${plan.error ? " disabled" : ""}>Import</button>
-        <span class="${plan.error ? "warn" : "hint"}">${esc(plan.error ?? `adds ${adds}`)}</span>
+        <button id="im-go" class="primary"${
+      plan.error ? " disabled" : ""
+    }>Import</button>
+        <span class="${plan.error ? "warn" : "hint"}">${
+      esc(plan.error ?? `adds ${adds}`)
+    }</span>
       </div>`;
   }
 
@@ -205,7 +256,9 @@ export class ImportPanel {
     const el = this.root.querySelector<HTMLElement>("#im-undo-row");
     if (!el) return;
     const undo = this.ctx.state.undo;
-    el.innerHTML = `${this.message ? `<div class="msg-box">${esc(this.message)}</div>` : ""}${
+    el.innerHTML = `${
+      this.message ? `<div class="msg-box">${esc(this.message)}</div>` : ""
+    }${
       undo
         ? `<div class="row"><button id="im-undo" title="back to the config before this import (edits made since are lost)">Undo ${
           esc(undo.label)
@@ -221,7 +274,9 @@ export class ImportPanel {
     const r = applyImport(state.cfg, this.sourceCfg, this.opts);
     if ("error" in r) return alert(r.error);
     state.undo = { json: before, label: `import of ${this.source}` };
-    this.message = `Imported ${r.layers.join(", ")} from ${this.source}.json: ${r.tiles} tiles, ${r.links} links${
+    this.message = `Imported ${
+      r.layers.join(", ")
+    } from ${this.source}.json: ${r.tiles} tiles, ${r.links} links${
       r.xTiles ? `, ${r.xTiles} ${FIXED_LAYER} tiles` : ""
     }${r.phases ? `, ${r.phases} grow phases` : ""}. See the Graph check.`;
     // The names are now taken: suggest the next prefix for another import.

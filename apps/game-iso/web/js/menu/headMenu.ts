@@ -1,5 +1,6 @@
-import { DialogManager } from "@iso-web/js/menu/dialog.ts";
+import { dialogs } from "@iso-web/js/menu/dialog.ts";
 import { assetCssClass } from "./sections/assetMenu.ts";
+import { msgToWorker } from "@iso-game/protocol/index.ts";
 
 /* ═══════════════════════════════════════════════════════════════
    Types
@@ -1006,11 +1007,10 @@ export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
   /* ── Fire callbacks ─────────────────────────────────────────── */
   const fireTabActive = (tab: MenuTab) => {
     // Clean Current
-    gameWorker.postMessage({
-      action: "setActiveTool",
+    gameWorker.postMessage(msgToWorker.setActiveTool({
       toolId: "",
-    });
-    const dialog = DialogManager.getInstance();
+    }));
+    const dialog = dialogs;
     dialog.close();
 
     const section = document.getElementById(`section-${tab.id}`)!;
@@ -1027,10 +1027,9 @@ export const initHeadMenu = (gameWorker: Worker, config: HeadMenuConfig) => {
           '[data-param-id="brushSize"] .hm-param-value',
         );
         if (readout) readout.textContent = "1";
-        gameWorker.postMessage({
-          action: "setBrushSize",
+        gameWorker.postMessage(msgToWorker.setBrushSize({
           size: 1,
-        });
+        }));
       }
     }
 

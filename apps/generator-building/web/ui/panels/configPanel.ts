@@ -1,37 +1,81 @@
 /** "Config" card: id, name and the phase list (grow / close, run in order). */
-import type { BuildingConfig, ClosePhase, GrowBias, GrowPhase, Phase } from "../../../../../libs/engine/generator/building/types.ts";
+import type {
+  BuildingConfig,
+  ClosePhase,
+  GrowBias,
+  GrowPhase,
+  Phase,
+} from "@iso-engine/generator/building/types.ts";
 import type { EditorContext } from "../../state.ts";
-import { orderedLayers } from "../../../../../libs/engine/generator/building/config/model.ts";
-import { LayerGraph } from "../../../../../libs/engine/generator/building/config/layerGraph.ts";
-import { DEFAULT_CLOSE_MARGIN, DEFAULT_CLOSE_REPAIRS, DEFAULT_NULL_BOOST } from "../../../../../libs/engine/generator/building/config/normalize.ts";
-import { addClosePhase, addGrowPhase, movePhase, removePhase } from "../../../../../libs/engine/generator/building/config/mutations.ts";
+import { orderedLayers } from "@iso-engine/generator/building/config/model.ts";
+import { LayerGraph } from "@iso-engine/generator/building/config/layerGraph.ts";
+import {
+  DEFAULT_CLOSE_MARGIN,
+  DEFAULT_CLOSE_REPAIRS,
+  DEFAULT_NULL_BOOST,
+} from "@iso-engine/generator/building/config/normalize.ts";
+import {
+  addClosePhase,
+  addGrowPhase,
+  movePhase,
+  removePhase,
+} from "@iso-engine/generator/building/config/mutations.ts";
 import { dataNum, delegate, esc } from "../../../../../libs/web/dom.ts";
 
 const BIASES: [GrowBias, string, string][] = [
-  ["radial", "radial", "layers, and edges linked toward the target, weighted 128 / 2^depth from the target"],
-  ["reach", "reach", "layers between X and the target damped (/4 per step): grow towards the target"],
-  ["contain", "contain", "layers beyond the target damped (/4 per step): stop at the target"],
-  ["focus", "focus", "reach + contain: only the target and its close neighbours"],
+  [
+    "radial",
+    "radial",
+    "layers, and edges linked toward the target, weighted 128 / 2^depth from the target",
+  ],
+  [
+    "reach",
+    "reach",
+    "layers between X and the target damped (/4 per step): grow towards the target",
+  ],
+  [
+    "contain",
+    "contain",
+    "layers beyond the target damped (/4 per step): stop at the target",
+  ],
+  [
+    "focus",
+    "focus",
+    "reach + contain: only the target and its close neighbours",
+  ],
 ];
 
 const checked = (on: boolean | undefined) => (on ? " checked" : "");
 
 function options(values: [string, string][], current: string): string {
   return values
-    .map(([v, label]) => `<option value="${esc(v)}"${v === current ? " selected" : ""}>${esc(label)}</option>`)
+    .map(([v, label]) =>
+      `<option value="${esc(v)}"${v === current ? " selected" : ""}>${
+        esc(label)
+      }</option>`
+    )
     .join("");
 }
 
 /** Move / remove buttons shared by every phase row. */
 function phaseTools(i: number, count: number): string {
   return `<span class="phase-tools">
-    <button data-pu="${i}"${i === 0 ? " disabled" : ""} title="move up">↑</button>
-    <button data-pd="${i}"${i === count - 1 ? " disabled" : ""} title="move down">↓</button>
+    <button data-pu="${i}"${
+    i === 0 ? " disabled" : ""
+  } title="move up">↑</button>
+    <button data-pd="${i}"${
+    i === count - 1 ? " disabled" : ""
+  } title="move down">↓</button>
     <button data-px="${i}" title="remove">✕</button>
   </span>`;
 }
 
-function growRow(cfg: BuildingConfig, graph: LayerGraph, p: GrowPhase, i: number): string {
+function growRow(
+  cfg: BuildingConfig,
+  graph: LayerGraph,
+  p: GrowPhase,
+  i: number,
+): string {
   const layers = orderedLayers(cfg);
   const mult = p.target ? graph.multipliers(p.target, p.bias) : null;
   const multText = mult
@@ -39,17 +83,25 @@ function growRow(cfg: BuildingConfig, graph: LayerGraph, p: GrowPhase, i: number
       " · edge weights: see each layer's Edges · weight"
     : "no layer weighting (edge weights = manual factors)";
   const biasOpts = BIASES
-    .map(([v, label, tip]) => `<option value="${v}" title="${esc(tip)}"${v === p.bias ? " selected" : ""}>${label}</option>`)
+    .map(([v, label, tip]) =>
+      `<option value="${v}" title="${esc(tip)}"${
+        v === p.bias ? " selected" : ""
+      }>${label}</option>`
+    )
     .join("");
 
   return `<div class="phase grow">
-    <div class="phase-h"><b>${i + 1}. grow</b>${phaseTools(i, cfg.phases.length)}</div>
+    <div class="phase-h"><b>${i + 1}. grow</b>${
+    phaseTools(i, cfg.phases.length)
+  }</div>
     <div class="row">
       <label>steps <input type="number" min="0" data-pf="count" data-pi="${i}" value="${p.count}"></label>
       <label>target <select data-pf="target" data-pi="${i}"><option value="">(none)</option>${
     options(layers.map((l) => [l, l]), p.target)
   }</select></label>
-      <label>bias <select data-pf="bias" data-pi="${i}"${p.target ? "" : " disabled"}>${biasOpts}</select></label>
+      <label>bias <select data-pf="bias" data-pi="${i}"${
+    p.target ? "" : " disabled"
+  }>${biasOpts}</select></label>
       <label title="each step first tries a tile of the target layer, then falls back to the weighted pick"><input type="checkbox" data-pf="targetFirst" data-pi="${i}"${
     checked(p.targetFirst)
   }${p.target ? "" : " disabled"}> target first</label>
@@ -61,11 +113,16 @@ function growRow(cfg: BuildingConfig, graph: LayerGraph, p: GrowPhase, i: number
 function closeRow(cfg: BuildingConfig, p: ClosePhase, i: number): string {
   const edge = p.select === "edgeDistance";
   return `<div class="phase close">
-    <div class="phase-h"><b>${i + 1}. close</b>${phaseTools(i, cfg.phases.length)}</div>
+    <div class="phase-h"><b>${i + 1}. close</b>${
+    phaseTools(i, cfg.phases.length)
+  }</div>
     <div class="row">
       <label>max steps <input type="number" min="0" data-pf="maxSteps" data-pi="${i}" value="${p.maxSteps}"></label>
       <label>select <select data-pf="select" data-pi="${i}">${
-    options([["nearestToNull", "nearest to null"], ["edgeDistance", "edge distance"]], p.select)
+    options([["nearestToNull", "nearest to null"], [
+      "edgeDistance",
+      "edge distance",
+    ]], p.select)
   }</select></label>
       ${
     edge
@@ -87,7 +144,10 @@ function closeRow(cfg: BuildingConfig, p: ClosePhase, i: number): string {
 export function renderConfigPanel(cfg: BuildingConfig): string {
   const graph = new LayerGraph(cfg);
   const rows = cfg.phases
-    .map((p, i) => (p.kind === "grow" ? growRow(cfg, graph, p, i) : closeRow(cfg, p, i)))
+    .map((
+      p,
+      i,
+    ) => (p.kind === "grow" ? growRow(cfg, graph, p, i) : closeRow(cfg, p, i)))
     .join("");
   return `<div class="row">
     <label>id <input data-k="id" value="${esc(cfg.id)}"></label>
@@ -104,7 +164,13 @@ export function renderConfigPanel(cfg: BuildingConfig): string {
 
 /** Fields whose change alters the row layout (multiplier text, enabled inputs). */
 const STRUCTURAL = new Set(["target", "bias", "select"]);
-const NUMERIC = new Set(["count", "maxSteps", "nullBoost", "margin", "repairs"]);
+const NUMERIC = new Set([
+  "count",
+  "maxSteps",
+  "nullBoost",
+  "margin",
+  "repairs",
+]);
 
 export function bindConfigPanel(root: HTMLElement, ctx: EditorContext): void {
   const phase = (el: Element): Phase => ctx.state.cfg.phases[dataNum(el, "pi")];
@@ -113,8 +179,9 @@ export function bindConfigPanel(root: HTMLElement, ctx: EditorContext): void {
     const field = el.getAttribute("data-pf")!;
     const p = phase(el) as unknown as Record<string, unknown>;
     if (el.type === "checkbox") p[field] = el.checked;
-    else if (NUMERIC.has(field)) p[field] = Math.max(0, Math.floor(+el.value || 0));
-    else p[field] = el.value;
+    else if (NUMERIC.has(field)) {
+      p[field] = Math.max(0, Math.floor(+el.value || 0));
+    } else p[field] = el.value;
     return field;
   };
 

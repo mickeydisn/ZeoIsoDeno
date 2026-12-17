@@ -67,7 +67,7 @@ export const KEEP_BUILDING = 0.75;
 export const KEEP_LAYER = 0.5;
 
 const DEFAULT_GENERATE: Omit<GenerateOptions, "seed"> = {
-  blocked: new Set(),
+  isBlocked: () => false,
   start: { x: 0, y: 0 },
   startTile: null,
 };

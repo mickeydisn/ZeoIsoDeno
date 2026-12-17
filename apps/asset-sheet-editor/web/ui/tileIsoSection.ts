@@ -3,7 +3,7 @@
  * Right menu, after Modifiers (lib/web/tileIso/tileIsoPanel.ts):
  *  - "Tile iso set": the guides shown, the form and the mask of the selected
  *    cell's row, the rows a slope or a wall row generates (roof corners, wall
- *    corner, drawn under the sheet: lib/engine/asset/tileIso/derive.ts),
+ *    corner, drawn under the sheet: @iso-engine/asset/tileIso/derive.ts),
  *    and giving them to every row;
  *  - "Tile iso apply": the auto fit of its cells.
  * A cell's direction is its column's, as the game cuts a default / 8axes row
@@ -24,11 +24,15 @@ import {
   setTileOfRow,
   sheetGrid,
   tileOfRow,
-} from "../../../../libs/engine/asset/sheet/model.ts";
-import { fitPlacement, fitScale, medianScale } from "../../../../libs/engine/asset/tileIso/fit.ts";
-import type { FitMode } from "../../../../libs/engine/asset/tileIso/tileIsoConfig.ts";
-import type { DeriveKind } from "../../../../libs/engine/asset/tileIso/derive.ts";
-import type { TileIsoConf } from "../../../../libs/engine/asset/tileIso/model.ts";
+} from "@iso-engine/asset/sheet/model.ts";
+import {
+  fitPlacement,
+  fitScale,
+  medianScale,
+} from "@iso-engine/asset/tileIso/fit.ts";
+import type { FitMode } from "@iso-engine/asset/tileIso/tileIsoConfig.ts";
+import type { DeriveKind } from "@iso-engine/asset/tileIso/derive.ts";
+import type { TileIsoConf } from "@iso-engine/asset/tileIso/model.ts";
 import { TileIsoPanel } from "../../../../libs/web/tileIso/tileIsoPanel.ts";
 import { byId } from "../../../../libs/web/dom.ts";
 import type { AppContext } from "./context.ts";
@@ -41,7 +45,11 @@ export class TileIsoSection {
     this.panel = new TileIsoPanel({
       store: "sheet-editor-tile-iso",
       applyAll: "Give this form to every row",
-      guides: { tiles: guides.tiles, form: guides.form, onChange: (key, value) => ctx.setGuide(key, value) },
+      guides: {
+        tiles: guides.tiles,
+        form: guides.form,
+        onChange: (key, value) => ctx.setGuide(key, value),
+      },
     }, {
       onChange: (conf) => this.change(conf),
       onFit: (mode, scope, same) => this.fit(mode, scope, same),
@@ -57,9 +65,14 @@ export class TileIsoSection {
     const cur = this.ctx.current();
     const cell = this.ctx.state.cell;
     if (!cur || !cell || this.ctx.state.original) {
-      this.panel.set(null, !cur ? "Pick a sheet." : this.ctx.state.original
-        ? "Original shown: uncheck it to edit."
-        : "Click a cell: its row gets a form and a mask, and its cells can be fitted onto it.");
+      this.panel.set(
+        null,
+        !cur
+          ? "Pick a sheet."
+          : this.ctx.state.original
+          ? "Original shown: uncheck it to edit."
+          : "Click a cell: its row gets a form and a mask, and its cells can be fitted onto it.",
+      );
       return;
     }
     this.panel.set({
@@ -78,7 +91,13 @@ export class TileIsoSection {
     if (!setDeriveOfRow(found.mods, cell.row, kinds)) return;
     this.ctx.afterTileEdit();
     const n = deriveOfRow(found.mods, cell.row).length;
-    this.ctx.setStatus(`Row ${cell.row}: ${n ? `${n} generated row${n === 1 ? "" : "s"} under the sheet` : "no generated row"}. Save to write the _fixed file.`);
+    this.ctx.setStatus(
+      `Row ${cell.row}: ${
+        n
+          ? `${n} generated row${n === 1 ? "" : "s"} under the sheet`
+          : "no generated row"
+      }. Save to write the _fixed file.`,
+    );
   }
 
   /** The current sheet's modifiers, created when it has none. */
@@ -100,18 +119,30 @@ export class TileIsoSection {
     const cell = this.ctx.state.cell;
     const found = this.mods();
     if (!cell || !found) return;
-    if (setTileOfRow(found.mods, cell.row, conf)) this.ctx.afterTileEdit(this.rowCells(cell.row));
+    if (setTileOfRow(found.mods, cell.row, conf)) {
+      this.ctx.afterTileEdit(this.rowCells(cell.row));
+    }
   }
 
   private applyAll(conf: TileIsoConf): void {
     const found = this.mods();
     if (!found) return;
     const rows = sheetGrid(found.cur.file.width, found.cur.file.height).rows;
-    if (!confirm(`Give this form and mask to the ${rows} rows of ${found.cur.file.name}?`)) return;
+    if (
+      !confirm(
+        `Give this form and mask to the ${rows} rows of ${found.cur.file.name}?`,
+      )
+    ) return;
     let changed = 0;
-    for (let r = 0; r < rows; r++) if (setTileOfRow(found.mods, r, conf)) changed++;
+    for (let r = 0; r < rows; r++) {
+      if (setTileOfRow(found.mods, r, conf)) changed++;
+    }
     if (changed) this.ctx.afterTileEdit();
-    this.ctx.setStatus(`${found.cur.file.name}: ${changed} row${changed === 1 ? "" : "s"} took the form. Save to apply.`);
+    this.ctx.setStatus(
+      `${found.cur.file.name}: ${changed} row${
+        changed === 1 ? "" : "s"
+      } took the form. Save to apply.`,
+    );
   }
 
   /** Fits the selected cell, or every cell of its row: writes their Cell modifiers. */
@@ -121,18 +152,42 @@ export class TileIsoSection {
     if (!cell || !found) return;
     const { mods } = found;
     const form = tileOfRow(mods, cell.row).form;
-    const list = scope === "cell" ? [[cell.row, cell.col] as [number, number]] : this.rowCells(cell.row);
+    const list = scope === "cell"
+      ? [[cell.row, cell.col] as [number, number]]
+      : this.rowCells(cell.row);
     // What the sheet and the row give each cell: the fit sets the cell's own part.
-    const outer = combineMods(mods.sheet, mods.rows[String(cell.row)] ?? defaultMods());
+    const outer = combineMods(
+      mods.sheet,
+      mods.rows[String(cell.row)] ?? defaultMods(),
+    );
     const measured = list
       .map(([r, c]) => ({ r, c, stats: this.ctx.cellStats(r, c) }))
       .filter((m) => m.stats);
-    if (!measured.length) return this.ctx.setStatus(`Row ${cell.row}: no pixel to fit.`, "error");
-    const own = (r: number, c: number) => mods.cells[cellKey(r, c)] ?? defaultMods();
-    const scales = measured.map((m) => fitScale(mode, m.stats!, form, colDir(m.c), outer.scale * own(m.r, m.c).scale));
-    const shared = scope === "row" && sameScale && mode === "shape" ? medianScale(scales) : null;
+    if (!measured.length) {
+      return this.ctx.setStatus(`Row ${cell.row}: no pixel to fit.`, "error");
+    }
+    const own = (r: number, c: number) =>
+      mods.cells[cellKey(r, c)] ?? defaultMods();
+    const scales = measured.map((m) =>
+      fitScale(
+        mode,
+        m.stats!,
+        form,
+        colDir(m.c),
+        outer.scale * own(m.r, m.c).scale,
+      )
+    );
+    const shared = scope === "row" && sameScale && mode === "shape"
+      ? medianScale(scales)
+      : null;
     measured.forEach((m, i) => {
-      const p = fitPlacement(mode, m.stats!, form, colDir(m.c), shared ?? scales[i]);
+      const p = fitPlacement(
+        mode,
+        m.stats!,
+        form,
+        colDir(m.c),
+        shared ?? scales[i],
+      );
       const next = normalizeMods({
         ...own(m.r, m.c),
         scale: p.scale / outer.scale,
@@ -144,8 +199,11 @@ export class TileIsoSection {
     this.ctx.afterTileEdit(measured.map((m) => [m.r, m.c]));
     const skipped = list.length - measured.length;
     this.ctx.setStatus(
-      `Row ${cell.row}: ${measured.length} cell${measured.length === 1 ? "" : "s"} fitted (Cell modifiers)` +
-        (shared !== null ? ` at scale ${shared}` : "") + (skipped ? `, ${skipped} empty` : "") + ". Save to apply.",
+      `Row ${cell.row}: ${measured.length} cell${
+        measured.length === 1 ? "" : "s"
+      } fitted (Cell modifiers)` +
+        (shared !== null ? ` at scale ${shared}` : "") +
+        (skipped ? `, ${skipped} empty` : "") + ". Save to apply.",
     );
   }
 }

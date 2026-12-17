@@ -10,8 +10,12 @@
  */
 import { h } from "../../../../libs/web/dom.ts";
 import { appHref } from "../../../../libs/web/appNav.ts";
-import { CELL_H } from "../../../../libs/engine/asset/composer/constants.ts";
-import { FORM_KINDS, MASK_MODES, presetOf } from "../../../../libs/engine/asset/tileIso/tileIsoConfig.ts";
+import { CELL_H } from "@iso-engine/asset/composer/constants.ts";
+import {
+  FORM_KINDS,
+  MASK_MODES,
+  presetOf,
+} from "@iso-engine/asset/tileIso/tileIsoConfig.ts";
 import { GuideChecks } from "../../../../libs/web/tileIso/tileIsoGuides.ts";
 import type { ComposerContext } from "./context.ts";
 
@@ -19,8 +23,16 @@ export class TileIsoSection {
   private readonly guides: GuideChecks;
   private readonly label = h("span", { class: "hint" });
   private readonly info = h("dl", { class: "stats tile-iso-info" });
-  private readonly empty = h("p", { class: "hint" }, "Select a row to see its form.");
-  private readonly link = h("a", { class: "btn", href: "#", title: "Open this row in the Sheet Editor, to set its form, mask and fit" }, "Sheet Editor");
+  private readonly empty = h(
+    "p",
+    { class: "hint" },
+    "Select a row to see its form.",
+  );
+  private readonly link = h("a", {
+    class: "btn",
+    href: "#",
+    title: "Open this row in the Sheet Editor, to set its form, mask and fit",
+  }, "Sheet Editor");
   /** Called when a guide check changed (the app repaints and saves the view settings). */
   onGuidesChange: () => void = () => {};
 
@@ -68,14 +80,27 @@ export class TileIsoSection {
     const preset = presetOf(f);
     const kind = FORM_KINDS.find(([k]) => k === f.kind)?.[1] ?? f.kind;
     this.label.textContent = `R${row.index}`;
-    const item = (dt: string, dd: string) => [h("dt", null, dt), h("dd", null, dd)];
+    const item = (
+      dt: string,
+      dd: string,
+    ) => [h("dt", null, dt), h("dd", null, dd)];
     this.info.replaceChildren(
-      ...item("Form", `${preset?.label ?? `${kind} (custom)`}${own ? "" : " (default)"}`),
-      ...item("Mask", MASK_MODES.find(([k]) => k === conf.mask)?.[1] ?? conf.mask),
+      ...item(
+        "Form",
+        `${preset?.label ?? `${kind} (custom)`}${own ? "" : " (default)"}`,
+      ),
+      ...item(
+        "Mask",
+        MASK_MODES.find(([k]) => k === conf.mask)?.[1] ?? conf.mask,
+      ),
     );
     if (dir !== null) {
       const band = Math.floor((row.index * slice.height) / CELL_H);
-      this.link.href = appHref(`/asset-sheet-editor/#${encodeURIComponent(dir)}/${encodeURIComponent(row.file)}/${band}`);
+      this.link.href = appHref(
+        `/asset-sheet-editor/#${encodeURIComponent(dir)}/${
+          encodeURIComponent(row.file)
+        }/${band}`,
+      );
     }
   }
 }

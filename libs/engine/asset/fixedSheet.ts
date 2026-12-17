@@ -3,7 +3,7 @@
  * <name>_fixed.png next to <name>.png; the Row Composer reads it in place of
  * <name>.png, under the original name. Pure: used by the browser and the server.
  */
-import { ASSET_FIXED_SUFFIX } from "../../../iso-config/Constant.ts";
+import { ASSET_FIXED_SUFFIX } from "../config/paths.ts";
 
 const FIXED_PNG = new RegExp(`${ASSET_FIXED_SUFFIX}\\.png$`, "i");
 

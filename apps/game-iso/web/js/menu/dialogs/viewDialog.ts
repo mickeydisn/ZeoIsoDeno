@@ -5,7 +5,8 @@
  * Each checkbox change immediately pushes a `setIsoConfigLayer` message to the worker.
  */
 
-import { DialogManager } from "../dialog.ts";
+import { dialogs } from "../dialog.ts";
+import { msgToWorker } from "@iso-game/protocol/index.ts";
 
 // ============================================================================
 // MODULE STATE
@@ -31,7 +32,7 @@ export function initViewDialog(gw: Worker): void {
 // ============================================================================
 
 export function openViewDialog(): void {
-  const dialog = DialogManager.getInstance();
+  const dialog = dialogs;
 
   const { body } = dialog.setPanel("👁️ View Layers");
   const listEl = document.createElement("div");
@@ -87,10 +88,9 @@ export function openViewDialog(): void {
     checkbox.addEventListener("change", () => {
       const value = checkbox.checked;
       layer.set(value);
-      gameWorker.postMessage({
-        action: "setIsoConfigLayer",
+      gameWorker.postMessage(msgToWorker.setIsoConfigLayer({
         [layer.key]: value,
-      });
+      }));
     });
 
     row.appendChild(checkbox);

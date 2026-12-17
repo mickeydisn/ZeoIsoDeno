@@ -9,7 +9,7 @@
  * Dialogs extracted to ../dialogs/.
  */
 
-import { MessageHandler } from "../../../../../../iso-engine/etc/handlers/messageHandler.ts";
+import type { ScreenMessageHandler } from "@iso-web/js/screen/index.ts";
 import { MenuTab } from "../headMenu.ts";
 
 import {
@@ -22,7 +22,8 @@ import {
   openItemsBoxDialog,
   openItemsBoxViewDialog,
 } from "../dialogs/itemsBoxDialog.ts";
-import type { ItemsBox } from "../../../../../../iso-engine/map/object/itemsBox.ts";
+import type { ItemsBox } from "@iso-game/protocol/index.ts";
+import { msgToWorker } from "@iso-game/protocol/index.ts";
 
 // ============================================================================
 // MODULE STATE
@@ -154,10 +155,9 @@ function mountAssetListCard(container: HTMLElement): void {
       }
       renderAssetImageList();
       if (assetImagePreviewEl) {
-        gameWorker.postMessage({
-          action: "setActiveTool",
+        gameWorker.postMessage(msgToWorker.setActiveTool({
           toolId: "place_asset",
-        });
+        }));
       }
     });
   });
@@ -181,10 +181,9 @@ function mountAssetPreviewCard(container: HTMLElement): void {
       assetDirectionSelected = directions[(idx + 1) % directions.length];
     }
     if (assetImageSelectedID) {
-      gameWorker.postMessage({
-        action: "setActiveAsset",
+      gameWorker.postMessage(msgToWorker.setActiveAsset({
         assetId: assetImageSelectedID + assetDirectionSelected,
-      });
+      }));
     }
   });
 }
@@ -244,16 +243,14 @@ function renderItemsBoxCard(): void {
     "click",
     () => {
       itemsBoxSelectingFromMap = !itemsBoxSelectingFromMap;
-      gameWorker.postMessage({
-        action: "setSelectingTile",
+      gameWorker.postMessage(msgToWorker.setSelectingTile({
         value: itemsBoxSelectingFromMap,
-      });
+      }));
       // When switching to place mode, also activate the place tool
       if (!itemsBoxSelectingFromMap) {
-        gameWorker.postMessage({
-          action: "setActiveTool",
+        gameWorker.postMessage(msgToWorker.setActiveTool({
           toolId: "place_itemsbox",
-        });
+        }));
       }
       renderItemsBoxCard();
     },
@@ -262,11 +259,10 @@ function renderItemsBoxCard(): void {
     "click",
     () => {
       // Send a clear itemsbox command (removes box from current/selected tile)
-      gameWorker.postMessage({
-        action: "clearItemsBoxAtTile",
+      gameWorker.postMessage(msgToWorker.clearItemsBoxAtTile({
         x: 0,
         y: 0,
-      });
+      }));
     },
   );
 }
@@ -277,7 +273,7 @@ function renderItemsBoxCard(): void {
 
 export function initAssetGroups(
   init_gameWorker: Worker,
-  init_handlers: MessageHandler<any, any, any>,
+  init_handlers: ScreenMessageHandler,
 ): void {
   gameWorker = init_gameWorker;
   initAssetDialog(init_gameWorker, init_handlers);
@@ -360,7 +356,7 @@ export function handleItemsBoxOverlayOpen(box: ItemsBox): void {
 
 export const assetMenuTab = (
   gw: Worker,
-  _init_handlers: MessageHandler<any, any, any>,
+  _init_handlers: ScreenMessageHandler,
 ) => {
   gameWorker = gw;
 
@@ -381,28 +377,25 @@ export const assetMenuTab = (
             step: 2,
             default: 3,
             callback_change: (value) => {
-              gameWorker.postMessage({
-                action: "setBrushSize",
-                size: value,
-              });
+              gameWorker.postMessage(msgToWorker.setBrushSize({
+                size: Number(value), // ranges send a number
+              }));
             },
           },
         ],
         callback_select: () => {
-          gameWorker.postMessage({
-            action: "setActiveTool",
+          gameWorker.postMessage(msgToWorker.setActiveTool({
             toolId: "clear_items",
-          });
+          }));
         },
       },
       {
         id: "add_asset",
         icon: "+",
         callback_select: () => {
-          gameWorker.postMessage({
-            action: "setActiveTool",
+          gameWorker.postMessage(msgToWorker.setActiveTool({
             toolId: "place_asset",
-          });
+          }));
         },
         params: [
           {
@@ -421,10 +414,9 @@ export const assetMenuTab = (
         id: "itemsBox",
         icon: "📦",
         callback_select: () => {
-          gameWorker.postMessage({
-            action: "setActiveTool",
+          gameWorker.postMessage(msgToWorker.setActiveTool({
             toolId: "place_itemsbox",
-          });
+          }));
         },
         params: [
           {

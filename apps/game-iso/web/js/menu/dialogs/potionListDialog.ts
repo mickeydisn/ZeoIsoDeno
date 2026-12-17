@@ -14,14 +14,17 @@
  * The quick-bar renders the first N potions as clickable tiles.
  */
 
-import { DialogManager } from "../dialog.ts";
-import { gobalGameState } from "../../../../../../iso-engine/handlers/game/states/gameState.ts";
-
-import { ACTION_REGISTRY } from "@iso-game/map/action/actions/registry.ts";
-import type { Potion } from "../../../../../../iso-engine/handlers/game/states/gameState.ts";
+import { type DialogManager, dialogs } from "../dialog.ts";
+import {
+  ACTION_REGISTRY,
+  loadLocalPotions,
+  type Potion,
+} from "@iso-game/protocol/index.ts";
+import { screenState } from "../../screen/screenState.ts";
 
 import { sanitizePotionConfig } from "./dialogHelpers.ts";
 import { openCraftDialog } from "./craftPotionDialog.ts";
+import { msgToWorker } from "@iso-game/protocol/index.ts";
 
 const BAR_SLOTS = 6;
 
@@ -30,18 +33,17 @@ const BAR_SLOTS = 6;
 // ============================================================================
 
 function sendSavePotion(potion: Potion, gameWorker: Worker): void {
-  gameWorker.postMessage({ action: "savePotion", potion });
+  gameWorker.postMessage(msgToWorker.savePotion({ potion }));
 }
 
 function sendDeletePotion(potionId: string, gameWorker: Worker): void {
-  gameWorker.postMessage({ action: "deletePotion", potionId });
+  gameWorker.postMessage(msgToWorker.deletePotion({ potionId }));
 }
 
 function syncInventoryToWorker(worker: Worker): void {
-  worker.postMessage({
-    action: "syncInventory",
-    inventory: gobalGameState.playerState.inventory,
-  });
+  worker.postMessage(msgToWorker.syncInventory({
+    inventory: screenState.inventory,
+  }));
 }
 
 // ============================================================================
@@ -49,15 +51,12 @@ function syncInventoryToWorker(worker: Worker): void {
 // ============================================================================
 
 async function loadInventory(): Promise<Potion[]> {
-  let potions = gobalGameState.playerState.inventory;
+  let potions = screenState.inventory;
   if (potions.length === 0) {
     try {
-      const { mapDB } = await import(
-        "../../../../../../iso-engine/map/persistence/db/mapWebDatabase.ts"
-      );
-      potions = await mapDB.getAllPotions(gobalGameState.playerState.username);
+      potions = await loadLocalPotions(screenState.username);
       potions = potions.map(sanitizePotionConfig);
-      gobalGameState.playerState.inventory = potions;
+      screenState.inventory = potions;
     } catch {
       potions = [];
     }
@@ -127,11 +126,10 @@ export async function renderPotionBar(
     });
     tile.addEventListener("click", () => {
       syncInventoryToWorker(gameWorker);
-      gameWorker.postMessage({
-        action: "setActiveTool",
+      gameWorker.postMessage(msgToWorker.setActiveTool({
         toolId: "use_potion",
         potionId: potion.id,
-      });
+      }));
 
       container.querySelectorAll("[data-potion-id]").forEach((el) =>
         (el as HTMLElement).style.borderColor = "#666"
@@ -321,7 +319,7 @@ export async function openPotionListDialog(
 ): Promise<void> {
   const potions = await loadInventory();
 
-  const dialog = DialogManager.getInstance();
+  const dialog = dialogs;
   // ---- Panel: title bar holds the swap hint + admin toggle ----
   const { head, body: container } = dialog.setPanel("📜 Potion Inventory");
 
@@ -404,7 +402,7 @@ export async function openPotionListDialog(
         const aIdx = parseInt(swapTarget.dataset.index!, 10);
         const bIdx = parseInt(row.dataset.index!, 10);
         if (!isNaN(aIdx) && !isNaN(bIdx)) {
-          const arr = gobalGameState.playerState.inventory;
+          const arr = screenState.inventory;
           [arr[aIdx], arr[bIdx]] = [arr[bIdx], arr[aIdx]];
           sendSavePotion(arr[aIdx], gameWorker);
           sendSavePotion(arr[bIdx], gameWorker);
@@ -418,7 +416,7 @@ export async function openPotionListDialog(
   }
 
   function rebuild(): void {
-    const all = gobalGameState.playerState.inventory;
+    const all = screenState.inventory;
 
     // Clear lists
     leftList.innerHTML = "";

@@ -1,7 +1,7 @@
 /**
  * Pure functions on city configs (no DOM): edits, defaults, names, checks.
  */
-import { ASSET_CONF_NAME } from "../../../../iso-config/Constant.ts";
+import { ASSET_CONF_NAME } from "../../config/paths.ts";
 import {
   CITY_COUNT_FIELD,
   CITY_SECTIONS,
@@ -61,13 +61,7 @@ export function fieldNumber(field: CityField, text: string, fallback: number): n
 
 // ---------- colours ----------
 
-export const rgbToHex = (c: readonly number[]): string =>
-  "#" + c.slice(0, 3).map((v) => Math.max(0, Math.min(255, v | 0)).toString(16).padStart(2, "0")).join("");
-
-export function hexToRgb(hex: string): [number, number, number] | null {
-  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());
-  return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
-}
+export { hexToRgb, rgbToHex } from "../../core/color.ts";
 
 // ---------- files ----------
 
@@ -125,11 +119,15 @@ export function clampTerrain(p: Partial<TerrainParams>, fallback: TerrainParams)
 
 // ---------- config files (the server reads and writes them) ----------
 
-/** `{ id, name }` of each `buildingConfigRegistry.set("id", { ... name: "..." })`. */
-export function parseBuildingRegistry(source: string): { id: string; name: string }[] {
+/** `{ id, name }` of each building config text (iso-config/generator-building) flagged `"game": true`. Bad files are skipped. */
+export function parseBuildingTypes(texts: string[]): { id: string; name: string }[] {
   const out: { id: string; name: string }[] = [];
-  const re = /buildingConfigRegistry\.set\(\s*"([^"]+)",\s*\{[\s\S]*?\bname:\s*"([^"]*)"/g;
-  for (const m of source.matchAll(re)) out.push({ id: m[1], name: m[2] });
+  for (const text of texts) {
+    try {
+      const c = JSON.parse(text);
+      if (c?.game === true && typeof c.id === "string") out.push({ id: c.id, name: typeof c.name === "string" ? c.name : c.id });
+    } catch { /* not JSON: the building editor reports it */ }
+  }
   return out;
 }
 

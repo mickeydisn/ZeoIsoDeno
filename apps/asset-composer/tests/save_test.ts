@@ -1,8 +1,20 @@
 /** What Save writes: the content key ignores view settings, only changed PNG are rendered again. */
 import { assert, assertEquals } from "@std/assert";
-import { contentKey, createState, reconcile } from "../../../libs/engine/asset/composer/config.ts";
-import { addGroup, moveRow, renameGroup } from "../../../libs/engine/asset/composer/groups.ts";
-import { changedJobs, type ExportJob, exportSignatures } from "../web/io/exporter.ts";
+import {
+  contentKey,
+  createState,
+  reconcile,
+} from "@iso-engine/asset/composer/config.ts";
+import {
+  addGroup,
+  moveRow,
+  renameGroup,
+} from "@iso-engine/asset/composer/groups.ts";
+import {
+  changedJobs,
+  type ExportJob,
+  exportSignatures,
+} from "../web/io/exporter.ts";
 import type { ComposerState } from "../web/types.ts";
 
 const slice = (file: string, index: number) => ({
@@ -26,7 +38,10 @@ function jobs(state: ComposerState): ExportJob[] {
 
 function setup(): ComposerState {
   const s = createState();
-  reconcile(s, [{ file: "a.png", index: 0 }, { file: "a.png", index: 1 }, { file: "b.png", index: 0 }]);
+  reconcile(s, [{ file: "a.png", index: 0 }, { file: "a.png", index: 1 }, {
+    file: "b.png",
+    index: 0,
+  }]);
   addGroup(s, "A");
   addGroup(s, "B");
   moveRow(s, "a.png", 0, "A");
@@ -69,5 +84,7 @@ Deno.test("changedJobs: a renamed group is a new PNG", () => {
   const s = setup();
   const saved = exportSignatures(jobs(s), s);
   renameGroup(s, "A", "Walls");
-  assertEquals(changedJobs(jobs(s), s, saved).map((j) => j.filename), ["Walls.png"]);
+  assertEquals(changedJobs(jobs(s), s, saved).map((j) => j.filename), [
+    "Walls.png",
+  ]);
 });

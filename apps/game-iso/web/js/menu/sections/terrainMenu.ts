@@ -1,6 +1,7 @@
 // Main thread (e.g., main.ts)
 
 import { MenuTab } from "../headMenu.ts";
+import { msgToWorker } from "@iso-game/protocol/index.ts";
 
 export const terrainMenuTab = (gameWorker: Worker) => {
   return {
@@ -12,10 +13,9 @@ export const terrainMenuTab = (gameWorker: Worker) => {
         icon: "⬆️",
         usesBrushSize: true,
         callback_select: () => {
-          gameWorker.postMessage({
-            action: "setActiveTool",
+          gameWorker.postMessage(msgToWorker.setActiveTool({
             toolId: "raise_terrain",
-          });
+          }));
         },
       },
       {
@@ -23,10 +23,9 @@ export const terrainMenuTab = (gameWorker: Worker) => {
         icon: "⬇️",
         usesBrushSize: true,
         callback_select: () => {
-          gameWorker.postMessage({
-            action: "setActiveTool",
+          gameWorker.postMessage(msgToWorker.setActiveTool({
             toolId: "lower_terrain",
-          });
+          }));
         },
       },
 
@@ -35,10 +34,9 @@ export const terrainMenuTab = (gameWorker: Worker) => {
         icon: "📶",
         usesBrushSize: true,
         callback_select: () => {
-          gameWorker.postMessage({
-            action: "setActiveTool",
+          gameWorker.postMessage(msgToWorker.setActiveTool({
             toolId: "lvlByStep",
-          });
+          }));
         },
       },
       {
@@ -46,10 +44,9 @@ export const terrainMenuTab = (gameWorker: Worker) => {
         icon: "⏹️",
         usesBrushSize: true,
         callback_select: () => {
-          gameWorker.postMessage({
-            action: "setActiveTool",
+          gameWorker.postMessage(msgToWorker.setActiveTool({
             toolId: "flatten",
-          });
+          }));
         },
       },
       {
@@ -57,7 +54,7 @@ export const terrainMenuTab = (gameWorker: Worker) => {
         icon: "↔️",
         usesBrushSize: true,
         callback_select: () => {
-          gameWorker.postMessage({ action: "setActiveTool", toolId: "smooth" });
+          gameWorker.postMessage(msgToWorker.setActiveTool({ toolId: "smooth" }));
         },
       },
       {
@@ -65,10 +62,9 @@ export const terrainMenuTab = (gameWorker: Worker) => {
         icon: "↕️",
         usesBrushSize: true,
         callback_select: () => {
-          gameWorker.postMessage({
-            action: "setActiveTool",
+          gameWorker.postMessage(msgToWorker.setActiveTool({
             toolId: "plateau",
-          });
+          }));
         },
       },
       {
@@ -76,10 +72,9 @@ export const terrainMenuTab = (gameWorker: Worker) => {
         icon: "❄️",
         usesBrushSize: true,
         callback_select: () => {
-          gameWorker.postMessage({
-            action: "setActiveTool",
+          gameWorker.postMessage(msgToWorker.setActiveTool({
             toolId: "frise_layer",
-          });
+          }));
         },
       },
       {
@@ -87,10 +82,9 @@ export const terrainMenuTab = (gameWorker: Worker) => {
         icon: "☀️",
         usesBrushSize: true,
         callback_select: () => {
-          gameWorker.postMessage({
-            action: "setActiveTool",
+          gameWorker.postMessage(msgToWorker.setActiveTool({
             toolId: "unfrise_layer",
-          });
+          }));
         },
       },
 
@@ -99,10 +93,9 @@ export const terrainMenuTab = (gameWorker: Worker) => {
         icon: "❌",
         usesBrushSize: true,
         callback_select: () => {
-          gameWorker.postMessage({
-            action: "setActiveTool",
+          gameWorker.postMessage(msgToWorker.setActiveTool({
             toolId: "block_layer",
-          });
+          }));
         },
       },
       {
@@ -110,10 +103,9 @@ export const terrainMenuTab = (gameWorker: Worker) => {
         icon: "❎",
         usesBrushSize: true,
         callback_select: () => {
-          gameWorker.postMessage({
-            action: "setActiveTool",
+          gameWorker.postMessage(msgToWorker.setActiveTool({
             toolId: "unblock_layer",
-          });
+          }));
         },
       },
     ],
@@ -126,10 +118,9 @@ export const terrainMenuTab = (gameWorker: Worker) => {
         step: 1,
         default: 1,
         callback_change: (value) => {
-          gameWorker.postMessage({
-            action: "setBrushSize",
-            size: value,
-          });
+          gameWorker.postMessage(msgToWorker.setBrushSize({
+            size: Number(value), // ranges send a number
+          }));
         },
       },
     ],

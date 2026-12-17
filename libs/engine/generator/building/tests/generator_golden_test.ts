@@ -1,18 +1,18 @@
 /**
  * Golden tests: fixed configs + seeds -> stats and a hash of every cell.
  *
- *   deno test --allow-read --allow-write libs/engine/generator/building/tests/
+ *   deno test --allow-read --allow-write @iso-engine/generator/building/tests/
  *
  * After an intended behavior change, rewrite the snapshot with:
  *
- *   UPDATE_GOLDEN=1 deno test --allow-read --allow-write --allow-env libs/engine/generator/building/tests/
+ *   UPDATE_GOLDEN=1 deno test --allow-read --allow-write --allow-env @iso-engine/generator/building/tests/
  */
 import { assertEquals } from "@std/assert";
 import { normalizeConfig } from "../config/normalize.ts";
 import type { BuildingConfig } from "../types.ts";
 import { generateLayout } from "../generate/generator.ts";
 import { faceKey } from "../generate/faces.ts";
-import { SCENARIOS, scenarioConfig } from "./scenarios.ts";
+import { scenarioConfig, SCENARIOS } from "./scenarios.ts";
 
 const GOLDEN = new URL("./golden/generator.json", import.meta.url);
 
@@ -22,15 +22,24 @@ interface Snapshot {
 }
 
 async function sha(text: string): Promise<string> {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-  return [...new Uint8Array(buf)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+  const buf = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(text),
+  );
+  return [...new Uint8Array(buf)].slice(0, 12).map((b) =>
+    b.toString(16).padStart(2, "0")
+  ).join("");
 }
 
 /** Order-independent description of the result. */
-async function snapshot(cfg: BuildingConfig, s: (typeof SCENARIOS)[number]): Promise<Snapshot> {
+async function snapshot(
+  cfg: BuildingConfig,
+  s: (typeof SCENARIOS)[number],
+): Promise<Snapshot> {
+  const blocked = new Set(s.blocked);
   const r = generateLayout(cfg, {
     seed: s.seed,
-    blocked: new Set(s.blocked),
+    isBlocked: (x, y) => blocked.has(`${x},${y}`),
     start: s.start,
     startTile: s.startTile,
   });
@@ -44,7 +53,9 @@ async function snapshot(cfg: BuildingConfig, s: (typeof SCENARIOS)[number]): Pro
     .map(([k, c]) => {
       const face = c.face !== undefined ? c.face : c.possible[0];
       const options = c.options ?? c.possible.length;
-      return `${k}|${c.type}|${c.configured}|${c.configured && face ? faceKey(face) : "-"}|${options}`;
+      return `${k}|${c.type}|${c.configured}|${
+        c.configured && face ? faceKey(face) : "-"
+      }|${options}`;
     })
     .sort()
     .join(";");
@@ -62,22 +73,37 @@ const update = (() => {
 Deno.test("generator golden snapshots", async () => {
   const actual: Record<string, Snapshot> = {};
   for (const s of SCENARIOS) {
-    actual[s.id] = await snapshot(normalizeConfig(scenarioConfig(s) as unknown as BuildingConfig), s);
+    actual[s.id] = await snapshot(
+      normalizeConfig(scenarioConfig(s) as unknown as BuildingConfig),
+      s,
+    );
   }
 
   if (update) {
-    await Deno.mkdir(new URL("./golden/", import.meta.url), { recursive: true });
+    await Deno.mkdir(new URL("./golden/", import.meta.url), {
+      recursive: true,
+    });
     await Deno.writeTextFile(GOLDEN, JSON.stringify(actual, null, 1) + "\n");
     console.log(`golden updated: ${Object.keys(actual).length} scenarios`);
     return;
   }
 
-  const expected: Record<string, Snapshot> = JSON.parse(await Deno.readTextFile(GOLDEN));
+  const expected: Record<string, Snapshot> = JSON.parse(
+    await Deno.readTextFile(GOLDEN),
+  );
   const diffs = Object.keys(expected).filter(
     (id) => JSON.stringify(expected[id]) !== JSON.stringify(actual[id]),
   );
   for (const id of diffs.slice(0, 20)) {
-    console.log(`DIFF ${id}\n  expected ${expected[id].stats}\n  actual   ${actual[id]?.stats}`);
+    console.log(
+      `DIFF ${id}\n  expected ${expected[id].stats}\n  actual   ${
+        actual[id]?.stats
+      }`,
+    );
   }
-  assertEquals(diffs.length, 0, `${diffs.length}/${Object.keys(expected).length} scenarios differ`);
+  assertEquals(
+    diffs.length,
+    0,
+    `${diffs.length}/${Object.keys(expected).length} scenarios differ`,
+  );
 });

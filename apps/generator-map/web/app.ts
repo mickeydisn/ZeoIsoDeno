@@ -3,8 +3,8 @@
  * Map Generator: state, loading, saving, shortcuts, and the
  * edit -> generate -> draw cycle. The panels in ui/ render and call back here.
  *
- * The generator is the engine's port of iso-engine/map/factory
- * (lib/engine/generator/map); the City Config Editor grows its cities on
+ * The generator is the engine's port of iso-game/map/factory
+ * (@iso-engine/generator/map); the City Config Editor grows its cities on
  * the same terrain.
  *
  * The map is endless, the same as the World's, with the same filters:
@@ -14,27 +14,54 @@
  * shown until their new ones arrive. The pixel size sets the zoom and the
  * tiles per sample.
  */
-import { byId, downloadText, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../../libs/web/dom.ts";
-import { typedNum } from "../../../libs/engine/core/num.ts";
-import { checkColorExpr, defaultMapConf, formatMapFile, formatMapFiles, NOISE_INFO } from "../../../libs/engine/generator/map/conf.ts";
-import { countClasses, fieldRange, layerOf, STEP_LAYER, stepOfLayer } from "../../../libs/engine/generator/map/layers.ts";
+import {
+  byId,
+  downloadText,
+  isTyping,
+  readLocal,
+  setStatusLine,
+  warnBeforeUnload,
+  writeLocal,
+} from "../../../libs/web/dom.ts";
+import { typedNum } from "@iso-engine/core/num.ts";
+import {
+  checkColorExpr,
+  defaultMapConf,
+  formatMapFile,
+  formatMapFiles,
+  NOISE_INFO,
+} from "@iso-engine/generator/map/conf.ts";
+import {
+  countClasses,
+  fieldRange,
+  layerOf,
+  STEP_LAYER,
+  stepOfLayer,
+} from "@iso-engine/generator/map/layers.ts";
 import {
   dirtyFiles,
   getIn,
   isDirty,
   isValidName,
-  loadMap,
   type LoadedMap,
+  loadMap,
   MAP_TEMPLATE,
   parseNumber,
   type Path,
   resetAt,
   setIn,
   uniqueName,
-} from "../../../libs/engine/generator/map/model.ts";
+} from "@iso-engine/generator/map/model.ts";
 import { deleteConfig, fetchState, saveConfig } from "./api.ts";
-import { type ConfigChange, configClient } from "../../../libs/web/configClient.ts";
-import { type MapBlock, type MapSample, type Tile } from "../../../libs/web/blockMap.ts";
+import {
+  type ConfigChange,
+  configClient,
+} from "../../../libs/web/configClient.ts";
+import {
+  type MapBlock,
+  type MapSample,
+  type Tile,
+} from "../../../libs/web/blockMap.ts";
 import { NavMap, navMapParts } from "../../../libs/web/navMap.ts";
 import {
   clampPixel,
@@ -43,20 +70,41 @@ import {
   MAP_FILES,
   type MapConf,
   type MapFileKey,
-  type MapRegion,
   type MapFilters,
+  type MapRegion,
   type NoiseKey,
   type PreviewArea,
   readFilters,
   sortedPoints,
 } from "./types.ts";
-import { biomeIndex, filterAssetTree, refreshMarks, renderInspector } from "./ui/inspector.ts";
+import {
+  biomeIndex,
+  filterAssetTree,
+  refreshMarks,
+  renderInspector,
+} from "./ui/inspector.ts";
 import { AssetThumbs } from "./ui/assetThumbs.ts";
-import { assetIndex, type AssetCell, isItemMod, LVL_ZONES, type LvlZone } from "../../../libs/engine/generator/map/items.ts";
-import { joinRegions, levelRange } from "../../../libs/engine/generator/map/paint.ts";
-import { groupItems, groupValue, type ItemField, newItemGroup, setGroupField } from "./ui/itemGroups.ts";
+import {
+  type AssetCell,
+  assetIndex,
+  isItemMod,
+  LVL_ZONES,
+  type LvlZone,
+} from "@iso-engine/generator/map/items.ts";
+import { joinRegions, levelRange } from "@iso-engine/generator/map/paint.ts";
+import {
+  groupItems,
+  groupValue,
+  type ItemField,
+  newItemGroup,
+  setGroupField,
+} from "./ui/itemGroups.ts";
 import { nextLayer, renderPipeline } from "./ui/pipeline.ts";
-import { ReliefGraphEditor, reliefGraphSvg, type ReliefGraphView } from "./ui/reliefGraph.ts";
+import {
+  ReliefGraphEditor,
+  reliefGraphSvg,
+  type ReliefGraphView,
+} from "./ui/reliefGraph.ts";
 import {
   PREVIEW_BUTTONS,
   PREVIEW_SIZES,
@@ -102,7 +150,14 @@ type Block = MapBlock<null>;
 
 /** Fields the stats and legends read, besides the shown layer's. */
 const SUMMARY_FIELDS = ["fLvl", "lvl", "genLvl", "genLvl2"] as const;
-const TABS: InspectorTab[] = ["world", "noise", "relief", "biomes", "items", "json"];
+const TABS: InspectorTab[] = [
+  "world",
+  "noise",
+  "relief",
+  "biomes",
+  "items",
+  "json",
+];
 
 function loadPrefs(): Prefs {
   const base: Prefs = {
@@ -125,30 +180,51 @@ function loadPrefs(): Prefs {
   };
   const p = readLocal(PREFS_KEY) as Partial<Prefs> & { overlays?: unknown };
   const a = (p.area ?? {}) as Partial<PreviewArea>;
-  const int = (v: unknown, fb: number) => typedNum(String(v ?? ""), { min: -1e6, max: 1e6, integer: true }, fb);
+  const int = (v: unknown, fb: number) =>
+    typedNum(String(v ?? ""), { min: -1e6, max: 1e6, integer: true }, fb);
   return {
     current: typeof p.current === "string" ? p.current : base.current,
     area: {
       x: int(a.x, base.area.x),
       y: int(a.y, base.area.y),
-      size: PREVIEW_SIZES.includes(a.size as number) ? a.size as number : base.area.size,
+      size: PREVIEW_SIZES.includes(a.size as number)
+        ? a.size as number
+        : base.area.size,
       pixel: clampPixel(int(a.pixel, base.area.pixel)),
     },
     layer: typeof p.layer === "string" ? layerOf(p.layer).key : base.layer,
     follow: p.follow ?? base.follow,
     // Older prefs: `overlays` (shade, chunks, items).
-    filters: readFilters({ ...(p.overlays as object ?? {}), ...(p.filters ?? {}) }),
-    tab: TABS.includes(p.tab as InspectorTab) ? p.tab as InspectorTab : base.tab,
-    open: Array.isArray(p.open) ? p.open.filter((s) => typeof s === "string") : base.open,
+    filters: readFilters({
+      ...(p.overlays as object ?? {}),
+      ...(p.filters ?? {}),
+    }),
+    tab: TABS.includes(p.tab as InspectorTab)
+      ? p.tab as InspectorTab
+      : base.tab,
+    open: Array.isArray(p.open)
+      ? p.open.filter((s) => typeof s === "string")
+      : base.open,
     help: !!p.help,
-    pinned: p.pinned && Number.isFinite(p.pinned.x) && Number.isFinite(p.pinned.y) ? p.pinned : null,
+    pinned:
+      p.pinned && Number.isFinite(p.pinned.x) && Number.isFinite(p.pinned.y)
+        ? p.pinned
+        : null,
     itemFilter: typeof p.itemFilter === "string" ? p.itemFilter : "",
     biome: typeof p.biome === "string" ? p.biome : "",
     itemSel: Number.isInteger(p.itemSel) ? p.itemSel as number : -1,
-    itemZone: LVL_ZONES.includes(p.itemZone as LvlZone) ? p.itemZone as LvlZone : base.itemZone,
-    jsonFile: (MAP_FILES as readonly string[]).includes(p.jsonFile as string) ? p.jsonFile as MapFileKey : base.jsonFile,
-    reliefType: typeof p.reliefType === "string" ? p.reliefType : base.reliefType,
-    reliefLand: typeof p.reliefLand === "boolean" ? p.reliefLand : base.reliefLand,
+    itemZone: LVL_ZONES.includes(p.itemZone as LvlZone)
+      ? p.itemZone as LvlZone
+      : base.itemZone,
+    jsonFile: (MAP_FILES as readonly string[]).includes(p.jsonFile as string)
+      ? p.jsonFile as MapFileKey
+      : base.jsonFile,
+    reliefType: typeof p.reliefType === "string"
+      ? p.reliefType
+      : base.reliefType,
+    reliefLand: typeof p.reliefLand === "boolean"
+      ? p.reliefLand
+      : base.reliefLand,
   };
 }
 
@@ -220,7 +296,10 @@ export class MapApp {
         if (act !== "move") return;
         const c = this.map.centre;
         const half = Math.round((this.prefs.area.size * this.map.step) / 2);
-        this.map.setView(Math.round(c.x) + Number(btn.dataset.dx) * half, Math.round(c.y) + Number(btn.dataset.dy) * half);
+        this.map.setView(
+          Math.round(c.x) + Number(btn.dataset.dx) * half,
+          Math.round(c.y) + Number(btn.dataset.dy) * half,
+        );
       },
     },
     onFilter: () => this.savePrefsSoon(),
@@ -250,10 +329,16 @@ export class MapApp {
     warnBeforeUnload(() => [...this.configs.values()].some(isDirty));
     window.addEventListener("hashchange", () => {
       const name = decodeURIComponent(location.hash.slice(1));
-      if (name && name !== this.prefs.current && this.configs.has(name)) this.openConfig(name);
+      if (name && name !== this.prefs.current && this.configs.has(name)) {
+        this.openConfig(name);
+      }
     });
     // Config store: hear the changes of the assets (Asset Manager and upstream) and of the map configs.
-    configClient.onSettled({ affecting: "generator-map" }, (changes) => void this.onConfigChanges(changes), { others: true });
+    configClient.onSettled(
+      { affecting: "generator-map" },
+      (changes) => void this.onConfigChanges(changes),
+      { others: true },
+    );
     void this.load();
   }
 
@@ -262,11 +347,20 @@ export class MapApp {
    * read again at once; the map configs too, unless one has unsaved changes.
    */
   private async onConfigChanges(changes: ConfigChange[]): Promise<void> {
-    const maps = changes.filter((c) => c.domain === "generator-map" || c.kind === "resync");
+    const maps = changes.filter((c) =>
+      c.domain === "generator-map" || c.kind === "resync"
+    );
     if (maps.length) {
       if ([...this.configs.values()].some(isDirty)) {
-        const names = [...new Set(maps.map((c) => c.name).filter(Boolean))].join(", ");
-        setStatusLine(this.status, `Map configs changed elsewhere${names ? ` (${names})` : ""}: Reload to see them (unsaved changes here)`, "error");
+        const names = [...new Set(maps.map((c) => c.name).filter(Boolean))]
+          .join(", ");
+        setStatusLine(
+          this.status,
+          `Map configs changed elsewhere${
+            names ? ` (${names})` : ""
+          }: Reload to see them (unsaved changes here)`,
+          "error",
+        );
       } else await this.load();
       return;
     }
@@ -274,9 +368,18 @@ export class MapApp {
       this.assets = assetIndex((await fetchState()).assets ?? []);
       this.thumbs.reset(this.assets);
       this.renderInspector();
-      setStatusLine(this.status, `Assets updated (${[...new Set(changes.map((c) => `${c.domain}/${c.name}`))].join(", ")})`);
+      setStatusLine(
+        this.status,
+        `Assets updated (${
+          [...new Set(changes.map((c) => `${c.domain}/${c.name}`))].join(", ")
+        })`,
+      );
     } catch (e) {
-      setStatusLine(this.status, `Could not read the assets again: ${(e as Error).message}`, "error");
+      setStatusLine(
+        this.status,
+        `Could not read the assets again: ${(e as Error).message}`,
+        "error",
+      );
     }
   }
 
@@ -284,20 +387,38 @@ export class MapApp {
     setStatusLine(this.status, "Loading iso-config/generator-map/…");
     try {
       const state = await fetchState();
-      this.configs = new Map(Object.entries(state.configs).map(([name, files]) => [name, loadMap(files)]));
+      this.configs = new Map(
+        Object.entries(state.configs).map((
+          [name, files],
+        ) => [name, loadMap(files)]),
+      );
       this.assets = assetIndex(state.assets ?? []);
       this.thumbs.reset(this.assets);
       const fromHash = decodeURIComponent(location.hash.slice(1));
-      const name = [fromHash, this.prefs.current, MAP_TEMPLATE].find((n) => n && this.configs.has(n)) ?? [...this.configs.keys()][0];
-      const fixed = [...this.configs.entries()].filter(([, c]) => c.problems.length).map(([n]) => n);
+      const name = [fromHash, this.prefs.current, MAP_TEMPLATE].find((n) =>
+        n && this.configs.has(n)
+      ) ?? [...this.configs.keys()][0];
+      const fixed = [...this.configs.entries()].filter(([, c]) =>
+        c.problems.length
+      ).map(([n]) =>
+        n
+      );
       setStatusLine(
         this.status,
-        `${this.configs.size} config${this.configs.size === 1 ? "" : "s"} read` +
-          (fixed.length ? ` · fixed when read (save to keep): ${fixed.join(", ")}` : ""),
+        `${this.configs.size} config${
+          this.configs.size === 1 ? "" : "s"
+        } read` +
+          (fixed.length
+            ? ` · fixed when read (save to keep): ${fixed.join(", ")}`
+            : ""),
       );
       if (name) this.openConfig(name);
     } catch (e) {
-      setStatusLine(this.status, `Could not read the configs: ${(e as Error).message}`, "error");
+      setStatusLine(
+        this.status,
+        `Could not read the configs: ${(e as Error).message}`,
+        "error",
+      );
     }
   }
 
@@ -305,7 +426,9 @@ export class MapApp {
 
   private openConfig(name: string): void {
     this.prefs.current = name;
-    if (location.hash.slice(1) !== encodeURIComponent(name)) history.replaceState(null, "", `#${encodeURIComponent(name)}`);
+    if (location.hash.slice(1) !== encodeURIComponent(name)) {
+      history.replaceState(null, "", `#${encodeURIComponent(name)}`);
+    }
     this.renderInspector();
     this.afterEdit(true);
     this.savePrefs();
@@ -318,7 +441,9 @@ export class MapApp {
       return;
     }
     const focus = document.activeElement as HTMLElement | null;
-    const focusPath = this.inspectorRoot.contains(focus) ? focus?.dataset.path ?? focus?.id : undefined;
+    const focusPath = this.inspectorRoot.contains(focus)
+      ? focus?.dataset.path ?? focus?.id
+      : undefined;
     const scroll = this.inspectorRoot.parentElement!.scrollTop;
     renderInspector(this.inspectorRoot, {
       conf: c.conf,
@@ -344,7 +469,9 @@ export class MapApp {
       this.thumbs.paint(this.inspectorRoot);
     }
     if (focusPath) {
-      const el = this.inspectorRoot.querySelector<HTMLElement>(`[data-path="${CSS.escape(focusPath)}"]`) ?? document.getElementById(focusPath);
+      const el = this.inspectorRoot.querySelector<HTMLElement>(
+        `[data-path="${CSS.escape(focusPath)}"]`,
+      ) ?? document.getElementById(focusPath);
       el?.focus();
     }
     this.updateJson();
@@ -355,7 +482,9 @@ export class MapApp {
   /** The shown relief type: the one in the prefs if the config has it, else its first. */
   private get reliefType(): string {
     const types = Object.keys(this.current?.conf.relief.types ?? {});
-    return types.includes(this.prefs.reliefType) ? this.prefs.reliefType : types[0] ?? "";
+    return types.includes(this.prefs.reliefType)
+      ? this.prefs.reliefType
+      : types[0] ?? "";
   }
 
   private reliefView(): Omit<ReliefGraphView, "conf"> {
@@ -364,15 +493,35 @@ export class MapApp {
     if (s) {
       const r = s.block.region, bi = r.biome[s.i];
       const type = s.block.conf.biomes.biomes[bi]?.lvlType;
-      if (type) marker = { byte: r.fields.fLvl[s.i], raw: r.fields.rLvl[s.i] * 255, type };
+      if (type) {
+        marker = {
+          byte: r.fields.fLvl[s.i],
+          raw: r.fields.rLvl[s.i] * 255,
+          type,
+        };
+      }
     }
-    return { type: this.reliefType, point: this.reliefPoint, hist: this.hist, marker, land: this.prefs.reliefLand };
+    return {
+      type: this.reliefType,
+      point: this.reliefPoint,
+      hist: this.hist,
+      marker,
+      land: this.prefs.reliefLand,
+    };
   }
 
   /** Only the graph (keeps the rest of the tab, its focus and scroll). */
   private updateReliefGraph(range?: [number, number]): void {
-    const box = this.prefs.tab === "relief" ? document.getElementById("reliefGraph") : null;
-    if (box && this.current) box.innerHTML = reliefGraphSvg({ conf: this.current.conf, ...this.reliefView(), range: range ?? this.reliefEditor?.range });
+    const box = this.prefs.tab === "relief"
+      ? document.getElementById("reliefGraph")
+      : null;
+    if (box && this.current) {
+      box.innerHTML = reliefGraphSvg({
+        conf: this.current.conf,
+        ...this.reliefView(),
+        range: range ?? this.reliefEditor?.range,
+      });
+    }
   }
 
   private setReliefType(type: string): void {
@@ -383,7 +532,11 @@ export class MapApp {
     this.savePrefs();
   }
 
-  private setReliefPoints(type: string, points: CurvePoint[], live: boolean): void {
+  private setReliefPoints(
+    type: string,
+    points: CurvePoint[],
+    live: boolean,
+  ): void {
     const c = this.current;
     if (!c) return;
     c.conf = setIn(c.conf, ["relief", "types", type], points);
@@ -393,7 +546,9 @@ export class MapApp {
 
   private updateJson(): void {
     const pre = document.getElementById("jsonView");
-    if (pre && this.current) pre.textContent = formatMapFile(this.prefs.jsonFile, this.current.conf);
+    if (pre && this.current) {
+      pre.textContent = formatMapFile(this.prefs.jsonFile, this.current.conf);
+    }
   }
 
   /** After any change of the open config: list, buttons, JSON, marks, then a new run. */
@@ -401,7 +556,11 @@ export class MapApp {
     renderConfigList(this.listRoot, this.configs, this.prefs.current);
     this.updateButtons();
     this.updateJson();
-    renderPipeline(this.pipelineRoot, this.prefs.layer, this.current ? dirtyFiles(this.current) : []);
+    renderPipeline(
+      this.pipelineRoot,
+      this.prefs.layer,
+      this.current ? dirtyFiles(this.current) : [],
+    );
     this.scheduleGen(now ? 0 : 120);
   }
 
@@ -409,11 +568,14 @@ export class MapApp {
     const dirty = !!this.current && isDirty(this.current);
     byId<HTMLButtonElement>("btnSave").disabled = !dirty;
     byId<HTMLButtonElement>("btnRevert").disabled = !dirty;
-    byId<HTMLButtonElement>("btnSaveAll").disabled = ![...this.configs.values()].some(isDirty);
+    byId<HTMLButtonElement>("btnSaveAll").disabled = ![...this.configs.values()]
+      .some(isDirty);
     const isTemplate = this.prefs.current === MAP_TEMPLATE;
     byId<HTMLButtonElement>("btnDelete").disabled = isTemplate || !this.current;
     byId<HTMLButtonElement>("btnRename").disabled = isTemplate || !this.current;
-    document.title = `${dirty ? "• " : ""}${this.prefs.current} · Map Generator`;
+    document.title = `${
+      dirty ? "• " : ""
+    }${this.prefs.current} · Map Generator`;
   }
 
   private async save(name = this.prefs.current): Promise<boolean> {
@@ -425,22 +587,37 @@ export class MapApp {
       c.problems = [];
       setStatusLine(
         this.status,
-        out.written.length ? `Saved iso-config/generator-map/${name}/: ${out.written.map((k) => `${k}.json`).join(", ")}` : `${name}: nothing changed`,
+        out.written.length
+          ? `Saved iso-config/generator-map/${name}/: ${
+            out.written.map((k) => `${k}.json`).join(", ")
+          }`
+          : `${name}: nothing changed`,
       );
       if (name === this.prefs.current) this.renderInspector();
       this.afterEdit();
       return true;
     } catch (e) {
-      setStatusLine(this.status, `${name} not saved: ${(e as Error).message}`, "error");
+      setStatusLine(
+        this.status,
+        `${name} not saved: ${(e as Error).message}`,
+        "error",
+      );
       return false;
     }
   }
 
   private async saveAll(): Promise<void> {
-    const dirty = [...this.configs.entries()].filter(([, c]) => isDirty(c)).map(([n]) => n);
+    const dirty = [...this.configs.entries()].filter(([, c]) => isDirty(c)).map(
+      ([n]) => n,
+    );
     let ok = 0;
     for (const name of dirty) if (await this.save(name)) ok++;
-    if (ok === dirty.length) setStatusLine(this.status, `Saved ${ok} config${ok === 1 ? "" : "s"}: ${dirty.join(", ")}`);
+    if (ok === dirty.length) {
+      setStatusLine(
+        this.status,
+        `Saved ${ok} config${ok === 1 ? "" : "s"}: ${dirty.join(", ")}`,
+      );
+    }
   }
 
   private revert(): void {
@@ -451,11 +628,17 @@ export class MapApp {
     c.problems = fresh.problems;
     this.renderInspector();
     this.afterEdit();
-    setStatusLine(this.status, `${this.prefs.current}: back to the saved files`);
+    setStatusLine(
+      this.status,
+      `${this.prefs.current}: back to the saved files`,
+    );
   }
 
   private async reload(): Promise<void> {
-    if ([...this.configs.values()].some(isDirty) && !confirm("Drop the unsaved changes and read the files again?")) return;
+    if (
+      [...this.configs.values()].some(isDirty) &&
+      !confirm("Drop the unsaved changes and read the files again?")
+    ) return;
     await this.load();
   }
 
@@ -464,7 +647,11 @@ export class MapApp {
     if (raw === null) return null;
     const name = raw.trim();
     if (!isValidName(name)) {
-      setStatusLine(this.status, `"${name}": letters, digits, _ and - only (64 at most)`, "error");
+      setStatusLine(
+        this.status,
+        `"${name}": letters, digits, _ and - only (64 at most)`,
+        "error",
+      );
       return null;
     }
     if (this.configs.has(name)) {
@@ -475,24 +662,43 @@ export class MapApp {
   }
 
   /** Writes a new folder with `conf` and opens it. */
-  private async create(name: string, conf: MapConf, what: string): Promise<boolean> {
+  private async create(
+    name: string,
+    conf: MapConf,
+    what: string,
+  ): Promise<boolean> {
     try {
       const out = await saveConfig(name, formatMapFiles(conf), true);
       this.configs.set(name, loadMap(out.files));
       this.configs = new Map(
-        [...this.configs.entries()].sort(([a], [b]) => (a === MAP_TEMPLATE ? -1 : b === MAP_TEMPLATE ? 1 : a.localeCompare(b))),
+        [...this.configs.entries()].sort((
+          [a],
+          [b],
+        ) => (a === MAP_TEMPLATE
+          ? -1
+          : b === MAP_TEMPLATE
+          ? 1
+          : a.localeCompare(b))
+        ),
       );
       this.openConfig(name);
       setStatusLine(this.status, `${what} iso-config/generator-map/${name}/`);
       return true;
     } catch (e) {
-      setStatusLine(this.status, `${name}/ not created: ${(e as Error).message}`, "error");
+      setStatusLine(
+        this.status,
+        `${name}/ not created: ${(e as Error).message}`,
+        "error",
+      );
       return false;
     }
   }
 
   private async newConfig(): Promise<void> {
-    const name = this.askName("Name of the new map config (from the game's values):", "map");
+    const name = this.askName(
+      "Name of the new map config (from the game's values):",
+      "map",
+    );
     if (!name) return;
     const conf = defaultMapConf();
     conf.world.description = "";
@@ -502,7 +708,10 @@ export class MapApp {
   private async duplicate(): Promise<void> {
     const c = this.current;
     if (!c) return;
-    const name = this.askName(`Copy ${this.prefs.current} (with its unsaved changes) as:`, `${this.prefs.current}-copy`);
+    const name = this.askName(
+      `Copy ${this.prefs.current} (with its unsaved changes) as:`,
+      `${this.prefs.current}-copy`,
+    );
     if (name) await this.create(name, structuredClone(c.conf), "Copied to");
   }
 
@@ -518,20 +727,31 @@ export class MapApp {
       this.configs.delete(old);
       this.afterEdit();
     } catch (e) {
-      setStatusLine(this.status, `${name}/ written, but ${old}/ not deleted: ${(e as Error).message}`, "error");
+      setStatusLine(
+        this.status,
+        `${name}/ written, but ${old}/ not deleted: ${(e as Error).message}`,
+        "error",
+      );
     }
   }
 
   private async remove(): Promise<void> {
     const name = this.prefs.current;
-    if (name === MAP_TEMPLATE || !confirm(`Delete iso-config/generator-map/${name}/?`)) return;
+    if (
+      name === MAP_TEMPLATE ||
+      !confirm(`Delete iso-config/generator-map/${name}/?`)
+    ) return;
     try {
       await deleteConfig(name);
       this.configs.delete(name);
       this.openConfig(MAP_TEMPLATE);
       setStatusLine(this.status, `Deleted ${name}/`);
     } catch (e) {
-      setStatusLine(this.status, `${name}/ not deleted: ${(e as Error).message}`, "error");
+      setStatusLine(
+        this.status,
+        `${name}/ not deleted: ${(e as Error).message}`,
+        "error",
+      );
     }
   }
 
@@ -563,7 +783,9 @@ export class MapApp {
   private refreshSummary(): void {
     const blocks = this.map.currentBlocks();
     const layer = layerOf(this.prefs.layer);
-    const fields = layer.field ? [...SUMMARY_FIELDS, layer.field] : [...SUMMARY_FIELDS];
+    const fields = layer.field
+      ? [...SUMMARY_FIELDS, layer.field]
+      : [...SUMMARY_FIELDS];
     this.summary = joinRegions(blocks.map((b) => b.region), fields);
     this.summaryConf = blocks[0]?.conf ?? null;
     const sig = this.rangesOf(this.summary, this.summaryConf);
@@ -571,7 +793,9 @@ export class MapApp {
       this.rangesSig = sig;
       this.map.requestDraw();
     }
-    if (this.summary && this.summaryConf) renderLegend(this.legendRoot, this.summary, this.summaryConf, layer);
+    if (this.summary && this.summaryConf) {
+      renderLegend(this.legendRoot, this.summary, this.summaryConf, layer);
+    }
     this.updateStats();
     this.updateItemCounts();
     this.hist = null;
@@ -586,14 +810,24 @@ export class MapApp {
   /** Colour ranges of the shown layer (rounded: small changes do not paint every block again). */
   private rangesOf(r: MapRegion | null, conf: MapConf | null): string {
     const layer = layerOf(this.prefs.layer);
-    if (!r || !conf || (layer.kind !== "level" && layer.kind !== "signed")) return "";
-    if (layer.kind === "signed") return fieldRange(r, layer.field!).map((v) => v.toFixed(1)).join();
+    if (!r || !conf || (layer.kind !== "level" && layer.kind !== "signed")) {
+      return "";
+    }
+    if (layer.kind === "signed") {
+      return fieldRange(r, layer.field!).map((v) => v.toFixed(1)).join();
+    }
     const lr = levelRange(r, conf, layer.field as "genLvl" | "genLvl2" | "lvl");
     return [...lr.sea, ...lr.land].map((v) => v.toFixed(1)).join();
   }
 
   private updateStats(): void {
-    renderStats(this.statsRoot, this.summary, this.summaryConf, this.map.error, this.map.loadInfo());
+    renderStats(
+      this.statsRoot,
+      this.summary,
+      this.summaryConf,
+      this.map.error,
+      this.map.loadInfo(),
+    );
   }
 
   private itemCounts(): Map<number, number> | null {
@@ -604,7 +838,9 @@ export class MapApp {
   private editItemRow(el: HTMLInputElement): void {
     const c = this.current!;
     const items = c.conf.items.items;
-    const g = groupItems(items, this.prefs.itemFilter).find((r) => r.start === Number(el.dataset.g));
+    const g = groupItems(items, this.prefs.itemFilter).find((r) =>
+      r.start === Number(el.dataset.g)
+    );
     if (!g) return;
     const f = el.dataset.f as ItemField;
     let value: string | number, error: string | undefined;
@@ -612,7 +848,10 @@ export class MapApp {
       value = el.value.trim();
       if (f === "asset" && !value) error = "the asset name cannot be empty";
       else if (/[#\s]/.test(value)) error = "no # and no space";
-    } else ({ value, error } = this.readValue(el, c.conf) as { value: number; error?: string });
+    } else {({ value, error } = this.readValue(el, c.conf) as {
+        value: number;
+        error?: string;
+      });}
     el.classList.toggle("is-bad", !!error);
     if (error) {
       el.title = error;
@@ -625,10 +864,14 @@ export class MapApp {
     if (groupValue(items, g, f) === value) return;
     let next = setGroupField(items, g, f, value);
     // A smaller mod: eq stays under it.
-    if (f === "mod" && g.eq >= (value as number)) next = setGroupField(next, g, "eq", g.eq % (value as number));
+    if (f === "mod" && g.eq >= (value as number)) {
+      next = setGroupField(next, g, "eq", g.eq % (value as number));
+    }
     c.conf = setIn(c.conf, ["items", "items"], next);
     if (f === "filter") {
-      this.inspectorRoot.querySelectorAll<HTMLCanvasElement>(`.it-tile.is-sel canvas, canvas.it-big`).forEach((cv) => cv.dataset.filter = String(value));
+      this.inspectorRoot.querySelectorAll<HTMLCanvasElement>(
+        `.it-tile.is-sel canvas, canvas.it-big`,
+      ).forEach((cv) => cv.dataset.filter = String(value));
       this.thumbs.paint(this.inspectorRoot);
     }
     refreshMarks(this.inspectorRoot, c.conf, dirtyFiles(c));
@@ -639,12 +882,17 @@ export class MapApp {
   private updateItemCounts(): void {
     if (this.prefs.tab !== "items") return;
     const counts = this.itemCounts();
-    this.inspectorRoot.querySelectorAll<HTMLElement>(".item-count").forEach((b) => {
-      const n = b.dataset.items!.split(",").reduce((s, i) => s + (counts?.get(Number(i)) ?? 0), 0);
-      b.textContent = String(n);
-      b.classList.toggle("used", n > 0);
-      b.classList.toggle("unused", n === 0);
-    });
+    this.inspectorRoot.querySelectorAll<HTMLElement>(".item-count").forEach(
+      (b) => {
+        const n = b.dataset.items!.split(",").reduce(
+          (s, i) => s + (counts?.get(Number(i)) ?? 0),
+          0,
+        );
+        b.textContent = String(n);
+        b.classList.toggle("used", n > 0);
+        b.classList.toggle("unused", n === 0);
+      },
+    );
   }
 
   // ---------- layers ----------
@@ -664,8 +912,14 @@ export class MapApp {
     const step = stepOfLayer(layer.key);
     byId("layerTitle").textContent = `${step.label} · ${layer.label}`;
     byId("layerTitle").title = layer.hint;
-    renderPipeline(this.pipelineRoot, layer.key, this.current ? dirtyFiles(this.current) : []);
-    if (this.summary && this.summaryConf) renderLegend(this.legendRoot, this.summary, this.summaryConf, layer);
+    renderPipeline(
+      this.pipelineRoot,
+      layer.key,
+      this.current ? dirtyFiles(this.current) : [],
+    );
+    if (this.summary && this.summaryConf) {
+      renderLegend(this.legendRoot, this.summary, this.summaryConf, layer);
+    }
   }
 
   private setTab(tab: InspectorTab): void {
@@ -728,15 +982,22 @@ export class MapApp {
 
   private renderTileInfo(): void {
     const pinned = this.sampleAt(this.prefs.pinned);
-    const s = pinned ?? (this.prefs.pinned ? null : this.sampleAt(this.map.hover));
+    const s = pinned ??
+      (this.prefs.pinned ? null : this.sampleAt(this.map.hover));
     if (!s) return renderTile(this.tileRoot, null, null, null, false);
-    renderTile(this.tileRoot, s.block.region, s.block.conf, { x: s.col, y: s.row }, !!pinned);
+    renderTile(this.tileRoot, s.block.region, s.block.conf, {
+      x: s.col,
+      y: s.row,
+    }, !!pinned);
   }
 
   // ---------- edits ----------
 
   /** A typed value, or an error to show next to the control. */
-  private readValue(el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement, conf: MapConf): { value?: unknown; error?: string } {
+  private readValue(
+    el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
+    conf: MapConf,
+  ): { value?: unknown; error?: string } {
     const kind = el.dataset.kind;
     switch (kind) {
       case "num":
@@ -746,9 +1007,15 @@ export class MapApp {
         // "inv": the input is the denominator d of 1 / d (0 stays 0).
         const v = kind === "inv" && d !== null ? (d === 0 ? 0 : 1 / d) : d;
         if (v === null) return { error: "not a number" };
-        if (kind === "int" && !Number.isInteger(v)) return { error: "a whole number" };
-        const min = el.dataset.min !== undefined ? Number(el.dataset.min) : -Infinity;
-        const max = el.dataset.max !== undefined ? Number(el.dataset.max) : Infinity;
+        if (kind === "int" && !Number.isInteger(v)) {
+          return { error: "a whole number" };
+        }
+        const min = el.dataset.min !== undefined
+          ? Number(el.dataset.min)
+          : -Infinity;
+        const max = el.dataset.max !== undefined
+          ? Number(el.dataset.max)
+          : Infinity;
         if (v < min || v > max) return { error: `between ${min} and ${max}` };
         return { value: v };
       }
@@ -760,18 +1027,28 @@ export class MapApp {
         const ids = el.value.split(/[\s,]+/).filter(Boolean);
         const known = new Set(conf.biomes.biomes.map((b) => b.id));
         const bad = ids.filter((id) => !known.has(id));
-        return bad.length ? { error: `unknown biome id: ${bad.join(", ")}` } : { value: ids };
+        return bad.length
+          ? { error: `unknown biome id: ${bad.join(", ")}` }
+          : { value: ids };
       }
       case "big":
-        return { value: (el as HTMLInputElement).checked ? { period: 400, a: 0.1, t: 0 } : null };
+        return {
+          value: (el as HTMLInputElement).checked
+            ? { period: 400, a: 0.1, t: 0 }
+            : null,
+        };
       case "bool":
         return { value: (el as HTMLInputElement).checked };
       case "select":
         return { value: el.value };
       default: {
         const path = JSON.parse(el.dataset.path!) as Path;
-        if (path.join(".") === "world.seed" && !el.value.trim()) return { error: "the seed cannot be empty" };
-        if (path[path.length - 1] === "key" && !el.value.trim()) return { error: "the item key cannot be empty" };
+        if (path.join(".") === "world.seed" && !el.value.trim()) {
+          return { error: "the seed cannot be empty" };
+        }
+        if (path[path.length - 1] === "key" && !el.value.trim()) {
+          return { error: "the item key cannot be empty" };
+        }
         return { value: el.value };
       }
     }
@@ -790,7 +1067,10 @@ export class MapApp {
     });
 
     root.addEventListener("input", (ev) => {
-      const el = ev.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+      const el = ev.target as
+        | HTMLInputElement
+        | HTMLSelectElement
+        | HTMLTextAreaElement;
       const c = this.current;
       if (!c) return;
       if (el.id === "assetSearch") {
@@ -819,7 +1099,9 @@ export class MapApp {
         this.savePrefs();
         return this.updateJson();
       }
-      if (el.classList.contains("gv")) return this.editItemRow(el as HTMLInputElement);
+      if (el.classList.contains("gv")) {
+        return this.editItemRow(el as HTMLInputElement);
+      }
       if (!el.classList.contains("fv")) return;
       const { value, error } = this.readValue(el, c.conf);
       el.classList.toggle("is-bad", !!error);
@@ -832,16 +1114,21 @@ export class MapApp {
       if (JSON.stringify(getIn(c.conf, path)) === JSON.stringify(value)) return;
       c.conf = setIn(c.conf, path, value);
       // Selects and the big noise change what the tab shows (colours, rows): render it again.
-      if (el.dataset.kind === "select" || el.dataset.kind === "big") this.renderInspector();
-      else {
+      if (el.dataset.kind === "select" || el.dataset.kind === "big") {
+        this.renderInspector();
+      } else {
         refreshMarks(root, c.conf, dirtyFiles(c));
-        if (path[0] === "relief" || path[0] === "world") this.updateReliefGraph();
+        if (path[0] === "relief" || path[0] === "world") {
+          this.updateReliefGraph();
+        }
       }
       this.afterEdit();
     });
     // An item field left: the warnings, the eq choices and the graph follow.
     root.addEventListener("change", (ev) => {
-      if ((ev.target as HTMLElement).classList.contains("gv")) this.renderInspector();
+      if ((ev.target as HTMLElement).classList.contains("gv")) {
+        this.renderInspector();
+      }
     });
     // A point's byte typed out of order: sorted once the field is left.
     root.addEventListener("change", (ev) => {
@@ -849,7 +1136,9 @@ export class MapApp {
       const c = this.current;
       if (!c || !el.dataset?.path) return;
       const path = JSON.parse(el.dataset.path) as Path;
-      if (path[0] !== "relief" || path[1] !== "types" || path[4] !== "byte") return;
+      if (path[0] !== "relief" || path[1] !== "types" || path[4] !== "byte") {
+        return;
+      }
       const t = path[2] as string, pts = c.conf.relief.types[t];
       const sorted = sortedPoints(pts);
       if (sorted.every((p, i) => p === pts[i])) return;
@@ -863,7 +1152,9 @@ export class MapApp {
       type: () => this.reliefType,
       selectPoint: (i) => {
         this.reliefPoint = i;
-        root.querySelectorAll<HTMLElement>("table.points tr[data-pt]").forEach((tr) => tr.classList.toggle("is-sel", Number(tr.dataset.pt) === i));
+        root.querySelectorAll<HTMLElement>("table.points tr[data-pt]").forEach((
+          tr,
+        ) => tr.classList.toggle("is-sel", Number(tr.dataset.pt) === i));
       },
       setPoints: (t, pts, live) => this.setReliefPoints(t, pts, live),
       redraw: (range) => this.updateReliefGraph(range),
@@ -873,11 +1164,16 @@ export class MapApp {
       // Opening a noise layer's section shows that layer (on a click: rendering fires toggle too).
       const summary = (ev.target as Element).closest("summary");
       const sec = summary?.parentElement as HTMLDetailsElement | undefined;
-      if (summary && sec && !sec.open && this.prefs.follow && sec.dataset.open?.startsWith("noise-")) {
+      if (
+        summary && sec && !sec.open && this.prefs.follow &&
+        sec.dataset.open?.startsWith("noise-")
+      ) {
         this.setLayer(NOISE_INFO[sec.dataset.open.slice(6) as NoiseKey].field);
       }
       const tabBtn = (ev.target as Element).closest<HTMLElement>("[data-tab]");
-      if (tabBtn && root.contains(tabBtn)) return this.setTab(tabBtn.dataset.tab as InspectorTab);
+      if (tabBtn && root.contains(tabBtn)) {
+        return this.setTab(tabBtn.dataset.tab as InspectorTab);
+      }
       const btn = (ev.target as Element).closest<HTMLElement>("[data-act]");
       const c = this.current;
       if (!btn || !c) return;
@@ -899,7 +1195,11 @@ export class MapApp {
           const k = btn.dataset.layer as NoiseKey;
           const octs = conf.noise.layers[k].octaves;
           const last = octs[octs.length - 1];
-          next = setIn(conf, ["noise", "layers", k, "octaves", octs.length], { a: last ? last.a / 2 : 1, f: last ? last.f * 2 : 0.1, t: 0 });
+          next = setIn(conf, ["noise", "layers", k, "octaves", octs.length], {
+            a: last ? last.a / 2 : 1,
+            f: last ? last.f * 2 : 0.1,
+            t: 0,
+          });
           break;
         }
         case "oct-del": {
@@ -914,12 +1214,23 @@ export class MapApp {
           return;
         case "type-add": {
           const from = this.reliefType;
-          const name = prompt(`Name of the new relief type (a copy of ${from}):`, "Custom")?.trim();
+          const name = prompt(
+            `Name of the new relief type (a copy of ${from}):`,
+            "Custom",
+          )?.trim();
           if (!name) return;
           if (!/^[A-Za-z0-9_-]{1,32}$/.test(name) || conf.relief.types[name]) {
-            return setStatusLine(this.status, `"${name}": letters, digits, _ and -, not an existing type`, "error");
+            return setStatusLine(
+              this.status,
+              `"${name}": letters, digits, _ and -, not an existing type`,
+              "error",
+            );
           }
-          next = setIn(conf, ["relief", "types", name], conf.relief.types[from]);
+          next = setIn(
+            conf,
+            ["relief", "types", name],
+            conf.relief.types[from],
+          );
           this.prefs.reliefType = name;
           this.reliefPoint = -1;
           break;
@@ -934,14 +1245,28 @@ export class MapApp {
         case "pt-add": {
           // In the middle of the longest line inside 0..255.
           const t = this.reliefType;
-          const pts = sortedPoints(conf.relief.types[t]).filter((p) => p.byte >= 0 && p.byte <= 255);
+          const pts = sortedPoints(conf.relief.types[t]).filter((p) =>
+            p.byte >= 0 && p.byte <= 255
+          );
           let best = -1, gap = 0;
           for (let k = 0; k + 1 < pts.length; k++) {
-            if (pts[k + 1].byte - pts[k].byte > gap) gap = pts[k + 1].byte - pts[k].byte, best = k;
+            if (pts[k + 1].byte - pts[k].byte > gap) {
+              gap = pts[k + 1].byte - pts[k].byte, best = k;
+            }
           }
-          if (best < 0 || gap < 2) return setStatusLine(this.status, "No room for a new point: drag one or double-click the graph", "error");
+          if (best < 0 || gap < 2) {
+            return setStatusLine(
+              this.status,
+              "No room for a new point: drag one or double-click the graph",
+              "error",
+            );
+          }
           const a = pts[best], b = pts[best + 1];
-          const add: CurvePoint = { byte: Math.round((a.byte + b.byte) / 2), lvl: Math.round((a.lvl + b.lvl) / 2), pin: false };
+          const add: CurvePoint = {
+            byte: Math.round((a.byte + b.byte) / 2),
+            lvl: Math.round((a.lvl + b.lvl) / 2),
+            pin: false,
+          };
           const all = sortedPoints([...conf.relief.types[t], add]);
           this.reliefPoint = all.indexOf(add);
           next = setIn(conf, ["relief", "types", t], all);
@@ -949,15 +1274,29 @@ export class MapApp {
         }
         case "pt-del": {
           const t = this.reliefType;
-          next = setIn(conf, ["relief", "types", t], conf.relief.types[t].filter((_, j) => j !== i));
+          next = setIn(
+            conf,
+            ["relief", "types", t],
+            conf.relief.types[t].filter((_, j) => j !== i),
+          );
           this.reliefPoint = -1;
           break;
         }
         case "biome-add": {
-          const id = prompt("Id of the new biome (letters, digits, _ and -):", "new")?.trim();
+          const id = prompt(
+            "Id of the new biome (letters, digits, _ and -):",
+            "new",
+          )?.trim();
           if (!id) return;
-          if (!/^[A-Za-z0-9_-]{1,32}$/.test(id) || conf.biomes.biomes.some((b) => b.id === id)) {
-            return setStatusLine(this.status, `"${id}": letters, digits, _ and -, not an existing id`, "error");
+          if (
+            !/^[A-Za-z0-9_-]{1,32}$/.test(id) ||
+            conf.biomes.biomes.some((b) => b.id === id)
+          ) {
+            return setStatusLine(
+              this.status,
+              `"${id}": letters, digits, _ and -, not an existing id`,
+              "error",
+            );
           }
           next = setIn(conf, ["biomes", "biomes", conf.biomes.biomes.length], {
             id,
@@ -973,12 +1312,17 @@ export class MapApp {
           const list = conf.biomes.biomes;
           this.prefs.biome = (list[i + 1] ?? list[i - 1])?.id ?? "";
           this.savePrefs();
-          next = setIn(conf, ["biomes", "biomes"], list.filter((_, j) => j !== i));
+          next = setIn(
+            conf,
+            ["biomes", "biomes"],
+            list.filter((_, j) => j !== i),
+          );
           break;
         }
         case "biome-step": {
           const list = conf.biomes.biomes;
-          const b = list[biomeIndex(conf, this.prefs.biome) + Number(btn.dataset.d)];
+          const b =
+            list[biomeIndex(conf, this.prefs.biome) + Number(btn.dataset.d)];
           if (!b) return;
           this.prefs.biome = b.id;
           this.savePrefs();
@@ -990,14 +1334,28 @@ export class MapApp {
         case "item-add": {
           if (!this.prefs.itemFilter) return;
           // A free eq for the new item, and the asset of the selected one (an existing asset).
-          const asset = groupItems(conf.items.items, this.prefs.itemFilter).find((g) => g.start === this.prefs.itemSel)?.asset ??
-            this.assets.keys().next().value ?? "new_item";
-          const used = new Set(groupItems(conf.items.items, this.prefs.itemFilter).filter((g) => g.size === 4 && g.mod === 32).map((g) => g.eq));
-          const eq = Array.from({ length: 32 }, (_, e) => e).find((e) => !used.has(e)) ?? 0;
-          const group = newItemGroup(this.prefs.itemFilter, asset).map((it, d) => ({ ...it, flore: { ...it.flore, eq: eq * 4 + d } }));
+          const asset =
+            groupItems(conf.items.items, this.prefs.itemFilter).find((g) =>
+              g.start === this.prefs.itemSel
+            )?.asset ??
+              this.assets.keys().next().value ?? "new_item";
+          const used = new Set(
+            groupItems(conf.items.items, this.prefs.itemFilter).filter((g) =>
+              g.size === 4 && g.mod === 32
+            ).map((g) => g.eq),
+          );
+          const eq = Array.from({ length: 32 }, (_, e) =>
+            e).find((e) => !used.has(e)) ?? 0;
+          const group = newItemGroup(this.prefs.itemFilter, asset).map((
+            it,
+            d,
+          ) => ({ ...it, flore: { ...it.flore, eq: eq * 4 + d } }));
           this.prefs.itemSel = conf.items.items.length;
           this.savePrefs();
-          next = setIn(conf, ["items", "items"], [...conf.items.items, ...group]);
+          next = setIn(conf, ["items", "items"], [
+            ...conf.items.items,
+            ...group,
+          ]);
           break;
         }
         case "item-sel": {
@@ -1015,26 +1373,50 @@ export class MapApp {
           this.assetPick = !this.assetPick;
           return this.renderInspector();
         case "asset-pick": {
-          const g = groupItems(conf.items.items, this.prefs.itemFilter).find((r) => r.start === this.prefs.itemSel);
+          const g = groupItems(conf.items.items, this.prefs.itemFilter).find((
+            r,
+          ) =>
+            r.start === this.prefs.itemSel
+          );
           if (!g) return;
-          next = setIn(conf, ["items", "items"], setGroupField(conf.items.items, g, "asset", btn.dataset.asset!));
+          next = setIn(
+            conf,
+            ["items", "items"],
+            setGroupField(conf.items.items, g, "asset", btn.dataset.asset!),
+          );
           this.assetPick = false;
           break;
         }
         case "item-del": {
           this.prefs.itemSel = -1;
           const n = Number(btn.dataset.n) || 1;
-          next = setIn(conf, ["items", "items"], conf.items.items.filter((_, j) => j < i || j >= i + n));
+          next = setIn(
+            conf,
+            ["items", "items"],
+            conf.items.items.filter((_, j) => j < i || j >= i + n),
+          );
           break;
         }
         case "copy-json":
-          void navigator.clipboard.writeText(formatMapFile(this.prefs.jsonFile, conf)).then(
-            () => setStatusLine(this.status, `${this.prefs.jsonFile}.json copied`),
-            () => setStatusLine(this.status, "Could not copy: no clipboard access", "error"),
+          void navigator.clipboard.writeText(
+            formatMapFile(this.prefs.jsonFile, conf),
+          ).then(
+            () =>
+              setStatusLine(this.status, `${this.prefs.jsonFile}.json copied`),
+            () =>
+              setStatusLine(
+                this.status,
+                "Could not copy: no clipboard access",
+                "error",
+              ),
           );
           return;
         case "download-json":
-          downloadText(`${this.prefs.current}-${this.prefs.jsonFile}.json`, formatMapFile(this.prefs.jsonFile, conf), "application/json");
+          downloadText(
+            `${this.prefs.current}-${this.prefs.jsonFile}.json`,
+            formatMapFile(this.prefs.jsonFile, conf),
+            "application/json",
+          );
           return;
         default:
           return;
@@ -1086,11 +1468,13 @@ export class MapApp {
   }
 
   private restoreOpen(root: HTMLElement): void {
-    root.querySelectorAll<HTMLDetailsElement>("details[data-open]").forEach((d) => {
-      const key = d.dataset.open!;
-      if (this.open.has(key)) d.open = true;
-      else if (this.open.has(`!${key}`)) d.open = false;
-    });
+    root.querySelectorAll<HTMLDetailsElement>("details[data-open]").forEach(
+      (d) => {
+        const key = d.dataset.open!;
+        if (this.open.has(key)) d.open = true;
+        else if (this.open.has(`!${key}`)) d.open = false;
+      },
+    );
   }
 
   private bindStage(): void {
@@ -1098,7 +1482,9 @@ export class MapApp {
       const el = ev.target as Element;
       const layer = el.closest<HTMLElement>("[data-layer]")?.dataset.layer;
       if (layer) return this.setLayer(layer);
-      const tab = el.closest<HTMLElement>("[data-tab]")?.dataset.tab as InspectorTab | undefined;
+      const tab = el.closest<HTMLElement>("[data-tab]")?.dataset.tab as
+        | InspectorTab
+        | undefined;
       if (tab) this.setTab(tab);
     });
   }
@@ -1122,7 +1508,9 @@ export class MapApp {
         }
         case "ArrowLeft":
         case "ArrowRight":
-          this.setLayer(nextLayer(this.prefs.layer, ev.key === "ArrowLeft" ? -1 : 1));
+          this.setLayer(
+            nextLayer(this.prefs.layer, ev.key === "ArrowLeft" ? -1 : 1),
+          );
           break;
         case "Escape":
           if (!this.prefs.pinned) return;

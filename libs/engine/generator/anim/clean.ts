@@ -14,6 +14,7 @@
  *
  * Pure (no DOM): runs in the browser and in the Deno tests.
  */
+import { createRng } from "../../core/rng.ts";
 import { L_WEIGHT, labToRgbInto } from "./color.ts";
 import type { SheetImage } from "./segment.ts";
 import type { Style } from "./types.ts";
@@ -110,16 +111,6 @@ export function flatten(lab: Float32Array, solid: Uint8Array, w: number, h: numb
   }
 }
 
-/** Small seeded generator (mulberry32). */
-export function rng(seed: number): () => number {
-  let t = seed >>> 0;
-  return () => {
-    t = (t + 0x6d2b79f5) >>> 0;
-    let r = Math.imul(t ^ (t >>> 15), 1 | t);
-    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
-    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /**
  * k-means (k-means++ start, seeded) of the colours of `pixels` (indexes in
@@ -127,7 +118,7 @@ export function rng(seed: number): () => number {
  * and, for every sample, its centre.
  */
 export function kmeansLab(lab: Float32Array, pixels: ArrayLike<number>, k: number, seed = 7, sampleSize = 24000) {
-  const random = rng(seed);
+  const random = createRng(seed);
   const n = Math.min(sampleSize, pixels.length);
   const sample = new Int32Array(n);
   for (let i = 0; i < n; i++) sample[i] = pixels[n === pixels.length ? i : Math.floor(random() * pixels.length)];

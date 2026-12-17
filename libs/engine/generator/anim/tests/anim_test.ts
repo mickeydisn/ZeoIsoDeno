@@ -1,12 +1,12 @@
 /**
  * Animation Variants engine: colours, the variant model, the part masks and
  * the rendering, on a small synthetic character drawn with the reference
- * colours (the real sheets: generator-annimation/tests).
+ * colours (the real sheets: generator-animation/tests).
  *
  *   deno test -A libs
  */
 import { assert, assertAlmostEquals, assertEquals, assertNotEquals } from "@std/assert";
-import { ASSET_CELL_H, ASSET_CELL_W } from "../../../../../iso-config/Constant.ts";
+import { ASSET_CELL_H, ASSET_CELL_W } from "../../../config/paths.ts";
 import { colourDist, hexToLab, hexToRgb, labImage, labToHex, normHex, rgbToHex } from "../color.ts";
 import {
   defaultVariant,
@@ -18,7 +18,8 @@ import {
   uniqueId,
   validateVariant,
 } from "../model.ts";
-import { cleanSheet, rng } from "../clean.ts";
+import { cleanSheet } from "../clean.ts";
+import { createRng as rng } from "../../../core/rng.ts";
 import { sheetPalette } from "../palette.ts";
 import { maskSheet, outline, renderSheet } from "../render.ts";
 import { tidyCell } from "../tidy.ts";

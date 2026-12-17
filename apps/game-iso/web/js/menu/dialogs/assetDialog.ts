@@ -2,15 +2,16 @@
  * Asset selection dialog — group list + image picker.
  */
 
-import { DialogManager } from "../dialog.ts";
-import { MessageHandler } from "../../../../../../iso-engine/etc/handlers/messageHandler.ts";
+import { dialogs } from "../dialog.ts";
+import type { ScreenMessageHandler } from "@iso-web/js/screen/index.ts";
+import { msgToWorker } from "@iso-game/protocol/index.ts";
 
 // ============================================================================
 // MODULE STATE
 // ============================================================================
 
 let gameWorker: Worker;
-let handlers: MessageHandler<any, any, any>;
+let handlers: ScreenMessageHandler;
 
 let assetGroups: Array<{ mgroup: string; group: string; images: string[] }> =
   [];
@@ -22,7 +23,7 @@ let assetGroupSelected: { group: string; images: string[] } | null = null;
 
 export function initAssetDialog(
   gw: Worker,
-  h: MessageHandler<any, any, any>,
+  h: ScreenMessageHandler,
 ): void {
   gameWorker = gw;
   handlers = h;
@@ -172,10 +173,9 @@ function renderImagesList(
     });
 
     item.addEventListener("click", () => {
-      gameWorker.postMessage({
-        action: "setActiveAsset",
+      gameWorker.postMessage(msgToWorker.setActiveAsset({
         assetId: imageName + "_NE",
-      });
+      }));
       onSelect(imageName);
     });
   });
@@ -188,7 +188,7 @@ function renderImagesList(
 export function openAssetDialog(
   onSelect: (imageName: string) => void,
 ): void {
-  const dialogMgr = DialogManager.getInstance();
+  const dialogMgr = dialogs;
   const { body } = dialogMgr.setPanel("🖼️ Select Asset", { fill: true });
   body.innerHTML = `
     <div id="dialog-tool-asset">

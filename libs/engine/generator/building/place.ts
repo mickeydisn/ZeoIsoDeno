@@ -1,0 +1,141 @@
+/**
+ * Places a building on the shared map: runs the solver with the map's frise
+ * tiles as blocked cells, and turns every placed cell into tile actions.
+ * The caller applies the actions (`MapActions.doActions`), so the game, the
+ * City editor and the Building editor draw the same result.
+ */
+import type { MapStore } from "../../map/store.ts";
+import type { MapAction } from "../../map/actions/actions/registry.ts";
+import type { BuildingConfig, ClosePhase, GrowPhase, TileDef } from "./types.ts";
+import { type GenerationResult, generateLayout, type StartTileChoice } from "./generate/generator.ts";
+
+/** The mark a building leaves on a tile (`tile.building`): what the debug panel shows. */
+export class BuildingMark {
+  constructor(
+    readonly type: string,
+    readonly face: (string | null)[],
+    readonly building: unknown,
+  ) {}
+
+  toJsonInfo() {
+    return {
+      possibleFace: [this.face],
+      isFaceConfigured: true,
+      isFaceConfiguredType: this.type,
+      computePosibleFace: [this.face],
+      score: 0,
+      building: this.building,
+    };
+  }
+}
+
+/** A tile the building covers. */
+export interface PlacedCell {
+  x: number;
+  y: number;
+  type: string;
+  face: (string | null)[];
+}
+
+export type PlaceResult =
+  | { ok: true; actions: MapAction[]; cells: PlacedCell[]; building: { x: number; y: number; config: string } }
+  | { ok: false; error: string };
+
+const ATTEMPTS = 5;
+const DIRECTIONS = ["_NW", "_NE", "_SE", "_SW"];
+
+type Keyed = { key?: string; keyR?: number; sufix?: string; h?: number; off?: { x: number; y: number } };
+
+/** An asset / function / tile key turned for quarter turn `r` (the `_NW`… suffix, the offset mirrored). */
+function rotated<T extends Keyed>(item: T, r: number): T {
+  const out = { ...item };
+  if (!out.key) return out;
+  const dir = (r + 4 - (out.keyR || 0)) % 4;
+  out.key = out.key + DIRECTIONS[dir] + (out.sufix || "");
+  if (out.off) {
+    out.off = { x: dir < 2 ? out.off.x : -out.off.x, y: dir === 0 || dir === 3 ? out.off.y : -out.off.y };
+  }
+  return out;
+}
+
+type Drawn = TileDef & { lvl?: number };
+
+/** The actions that draw one tile of the building, in the rotation `r`. */
+function drawTile(x: number, y: number, def: TileDef, r: number, lvl: number): MapAction[] {
+  const out: MapAction[] = [];
+  const act = (conf: Record<string, unknown>) => out.push({ ...conf, x, y } as unknown as MapAction);
+  const tile = rotated(def as Drawn & Keyed, r) as Drawn & Keyed;
+  const assets = (def.assets as Keyed[]).map((a) => rotated(a, r));
+  const functions = (def.functions as Keyed[]).map((f) => rotated(f, r));
+
+  if (tile.rgbT) act({ func: "colorSquare", size: 1, color: tile.rgbT });
+  if (tile.rgb) act({ func: "colorSquare", size: 1, color: tile.rgb });
+  for (const f of functions) act(f as Record<string, unknown>);
+
+  if (def.empty) act({ func: "clearItem" });
+  if (assets.length) {
+    act({ func: "clearItem" });
+    for (const a of assets) {
+      if (a.key) act({ func: "itemAddKey", assetKey: a.key, h: a.h ?? 0, off: a.off });
+    }
+  } else if (tile.key) {
+    act({ func: "clearItem" });
+    act({ func: "itemForceKey", assetKey: tile.key, h: def.h ?? 0 });
+  }
+  if (lvl) act({ func: "lvlSet", lvl });
+  if (!def.allowMove) act({ func: "setBlocked", isBlock: true });
+  if (def.isFrise) act({ func: "setFrise", isFrise: true });
+  return out;
+}
+
+/** The config with the caller's step counts: one grow phase of `grow` steps, one close phase of `close`. */
+function withSteps(cfg: BuildingConfig, grow: number, close: number): BuildingConfig {
+  const phases = structuredClone(cfg.phases);
+  const firstGrow = phases.find((p): p is GrowPhase => p.kind === "grow");
+  const firstClose = phases.find((p): p is ClosePhase => p.kind === "close");
+  if (firstGrow) firstGrow.count = grow;
+  if (firstClose) firstClose.maxSteps = close;
+  return { ...cfg, phases };
+}
+
+/**
+ * Grows a building of `cfg` at (x, y) on `map`. Frise tiles (roads) stay free.
+ * Nothing is written: apply `actions` to the map and mark `cells` yourself.
+ * `steps` are the grow / close step counts.
+ */
+export function placeBuilding(
+  cfg: BuildingConfig,
+  map: MapStore,
+  x: number,
+  y: number,
+  steps: { grow: number; close: number } | null = null,
+  /** The editor's own seed and start tile: one attempt with that seed (else the tile's seed, up to 5 tries). */
+  opts: { seed?: number; startTile?: StartTileChoice | null } = {},
+): PlaceResult {
+  const start = map.getTile(x, y);
+  const stepped = steps ? withSteps(cfg, steps.grow, steps.close) : cfg;
+  const baseSeed = opts.seed ?? Math.floor(start.rBuildTile * 0x7fffffff);
+  const attempts = opts.seed === undefined ? ATTEMPTS : 1;
+  // The start tile may not fit next to a road: try other seeds (other start rotations) a few times.
+  let result: GenerationResult = { ok: false, error: "no attempt" };
+  for (let attempt = 0; attempt < attempts && !result.ok; attempt++) {
+    result = generateLayout(stepped, {
+      seed: baseSeed + attempt,
+      isBlocked: (cx, cy) => map.getTile(cx, cy).isFrise,
+      start: { x, y },
+      startTile: opts.startTile ?? null,
+    });
+  }
+  if (!result.ok) return { ok: false, error: `${cfg.id} at ${x},${y}: ${result.error}` };
+
+  const lvl = start.lvl;
+  const actions: MapAction[] = [];
+  const cells: PlacedCell[] = [];
+  for (const cell of result.cells.values()) {
+    if (!cell.configured || cell.blocked) continue;
+    const def = cell.conf?.t;
+    if (def) actions.push(...drawTile(cell.x, cell.y, def, cell.conf!.r, lvl));
+    cells.push({ x: cell.x, y: cell.y, type: cell.type, face: cell.face ?? [null, null, null, null] });
+  }
+  return { ok: true, actions, cells, building: { x, y, config: cfg.id } };
+}

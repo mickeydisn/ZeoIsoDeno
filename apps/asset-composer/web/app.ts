@@ -25,14 +25,32 @@
  * renders the PNG whose rows changed, and reports. View settings (zoom, shown group, guides) are
  * saved quietly on their own.
  */
-import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../../../iso-config/Constant.ts";
-import { fetchAssetConfig } from "@engine/asset/sheetConfig.ts";
-import { isTyping, setStatusLine, warnBeforeUnload } from "../../../libs/web/dom.ts";
+import {
+  ASSET_DIRECTORY_PATH,
+  ASSET_GEN_DIRECTORY_PATH,
+} from "@iso-engine/config/paths.ts";
+import { fetchAssetConfig } from "@iso-engine/asset/sheetConfig.ts";
+import {
+  isTyping,
+  setStatusLine,
+  warnBeforeUnload,
+} from "../../../libs/web/dom.ts";
 import { errorText, safeFileName } from "../../../libs/web/fsAccess.ts";
-import { clampNum } from "../../../libs/engine/core/num.ts";
-import { CELL_H, RANGE, SAVE_DELAY_MS } from "../../../libs/engine/asset/composer/constants.ts";
-import { normalizeTileIso, type TileIsoConf } from "../../../libs/engine/asset/tileIso/model.ts";
-import { addGroup, EditError, showGroup } from "../../../libs/engine/asset/composer/groups.ts";
+import { clampNum } from "@iso-engine/core/num.ts";
+import {
+  CELL_H,
+  RANGE,
+  SAVE_DELAY_MS,
+} from "@iso-engine/asset/composer/constants.ts";
+import {
+  normalizeTileIso,
+  type TileIsoConf,
+} from "@iso-engine/asset/tileIso/model.ts";
+import {
+  addGroup,
+  EditError,
+  showGroup,
+} from "@iso-engine/asset/composer/groups.ts";
 import {
   contentKey,
   createState,
@@ -42,7 +60,7 @@ import {
   reconcile,
   serialize,
   sheetOf,
-} from "../../../libs/engine/asset/composer/config.ts";
+} from "@iso-engine/asset/composer/config.ts";
 import {
   inferLayout,
   isLayout,
@@ -52,9 +70,14 @@ import {
   layoutOf,
   relayoutSheet,
   unitCount,
-} from "../../../libs/engine/asset/composer/layout.ts";
+} from "@iso-engine/asset/composer/layout.ts";
 import { SheetLibrary } from "./io/library.ts";
-import { createSourceConfig, listServerConfigs, listSourceDirs, Workspace } from "./io/workspace.ts";
+import {
+  createSourceConfig,
+  listServerConfigs,
+  listSourceDirs,
+  Workspace,
+} from "./io/workspace.ts";
 import {
   exportJobs,
   exportNames,
@@ -62,10 +85,19 @@ import {
   renderGroupPng,
 } from "./io/exporter.ts";
 import { RowPainter } from "./render/rowPainter.ts";
-import { configClient, describeReports, type RunReport } from "../../../libs/web/configClient.ts";
-import { configKey } from "../../../libs/engine/config/relations.ts";
+import {
+  configClient,
+  describeReports,
+  type RunReport,
+} from "../../../libs/web/configClient.ts";
+import { configKey } from "@iso-engine/config/relations.ts";
 import { AnimTicker, loadAnimSettings } from "../../../libs/web/animPreview.ts";
-import { type ComposerContext, type Elements, getElements, type RenderOptions } from "./ui/context.ts";
+import {
+  type ComposerContext,
+  type Elements,
+  getElements,
+  type RenderOptions,
+} from "./ui/context.ts";
 import { GroupMenuView, type MenuData } from "./ui/groupList.ts";
 import { StageView } from "./ui/stage.ts";
 import { InspectorView } from "./ui/inspector.ts";
@@ -120,7 +152,9 @@ export class ComposerApp implements ComposerContext {
     this.syncForm();
     this.render();
     warnBeforeUnload(() => this.dirty || this.saveTimer !== undefined);
-    void Promise.all([this.refreshMenu(), this.loadAssetTypes()]).then(() => this.restore(hash));
+    void Promise.all([this.refreshMenu(), this.loadAssetTypes()]).then(() =>
+      this.restore(hash)
+    );
   }
 
   // ---------- ComposerContext ----------
@@ -143,7 +177,9 @@ export class ComposerApp implements ComposerContext {
 
   sourceDir(): string | null {
     if (!this.workspace.server) return null;
-    const path = [this.state.folder, this.state.inputPath].filter(Boolean).join("/").replace(/\/+$/, "");
+    const path = [this.state.folder, this.state.inputPath].filter(Boolean).join(
+      "/",
+    ).replace(/\/+$/, "");
     const prefix = ASSET_GEN_DIRECTORY_PATH.replace(/\/+$/, "") + "/";
     const dir = path.startsWith(prefix) ? path.slice(prefix.length) : "";
     return dir && !dir.includes("/") ? dir : null;
@@ -151,16 +187,22 @@ export class ComposerApp implements ComposerContext {
 
   isFixed(file: string): boolean {
     const dir = this.sourceDir();
-    return !!dir && !!this.menuData.sources.find((d) => d.dir === dir)?.fixed.includes(file);
+    return !!dir &&
+      !!this.menuData.sources.find((d) => d.dir === dir)?.fixed.includes(file);
   }
 
   tileFor(file: string, index: number): { conf: TileIsoConf; own: boolean } {
     const dir = this.sourceDir();
     const row = this.library.row(file, index);
     const band = row ? Math.floor((index * row.height) / CELL_H) : index;
-    const stored = dir === null ? undefined : this.menuData.sources.find((d) => d.dir === dir)?.tiles?.[file]?.[String(band)];
+    const stored = dir === null
+      ? undefined
+      : this.menuData.sources.find((d) => d.dir === dir)?.tiles?.[file]
+        ?.[String(band)];
     const fallback = layoutTile(layoutOf(this.state, file));
-    return stored ? { conf: normalizeTileIso(stored, fallback), own: true } : { conf: fallback, own: false };
+    return stored
+      ? { conf: normalizeTileIso(stored, fallback), own: true }
+      : { conf: fallback, own: false };
   }
 
   isDirty(): boolean {
@@ -169,12 +211,15 @@ export class ComposerApp implements ComposerContext {
 
   /** The output folder, relative to the repository root when known. */
   private outputDir(): string {
-    const root = this.workspace.server ? this.state.folder : this.workspace.name;
+    const root = this.workspace.server
+      ? this.state.folder
+      : this.workspace.name;
     return [root, this.state.outputPath].filter(Boolean).join("/");
   }
 
   exportPath(group: string): string {
-    const name = exportNames(this.state).get(group) ?? safeFileName(group, "group") + ".png";
+    const name = exportNames(this.state).get(group) ??
+      safeFileName(group, "group") + ".png";
     return [this.outputDir(), name].filter(Boolean).join("/");
   }
 
@@ -197,11 +242,15 @@ export class ComposerApp implements ComposerContext {
   setGroupLayout(group: string, layout: Layout): void {
     const { state } = this;
     const rows = state.groups.find((g) => g.name === group)?.rows ?? [];
-    const files = [...new Set(rows.map((r) => r.file))].filter((f) => layoutOf(state, f) !== layout);
+    const files = [...new Set(rows.map((r) => r.file))].filter((f) =>
+      layoutOf(state, f) !== layout
+    );
     if (!files.length) return;
     // Other groups holding rows of these sheets: their rows are cut again too.
     const others = state.groups
-      .filter((g) => g.name !== group && g.rows.some((r) => files.includes(r.file)))
+      .filter((g) =>
+        g.name !== group && g.rows.some((r) => files.includes(r.file))
+      )
       .map((g) => g.name);
     this.relayout(files, layout);
     this.status(
@@ -216,7 +265,15 @@ export class ComposerApp implements ComposerContext {
     this.edit(() => {
       for (const file of files) {
         const sheet = library.sheets.get(file);
-        if (sheet) relayoutSheet(state, file, layout, unitCount(sheet.height, layout), () => normalizeCell(null));
+        if (sheet) {
+          relayoutSheet(
+            state,
+            file,
+            layout,
+            unitCount(sheet.height, layout),
+            () => normalizeCell(null),
+          );
+        }
       }
       library.cut((f) => layoutOf(state, f));
       this.clearSelection();
@@ -228,14 +285,20 @@ export class ComposerApp implements ComposerContext {
   private async loadAssetTypes(): Promise<void> {
     try {
       const configs = await fetchAssetConfig();
-      this.assetTypes = new Map(configs.map((c) => [c.src.replace(/^\.?\//, ""), c.imgType ?? "default"]));
+      this.assetTypes = new Map(
+        configs.map((
+          c,
+        ) => [c.src.replace(/^\.?\//, ""), c.imgType ?? "default"]),
+      );
     } catch {
       this.assetTypes = new Map(); // no server API: layouts are guessed from the width
     }
   }
 
   openGroup(config: string, group: string): void {
-    this.switchTo(config, group).catch((error) => this.status(errorText(error), "error"));
+    this.switchTo(config, group).catch((error) =>
+      this.status(errorText(error), "error")
+    );
   }
 
   createConfig(dir: string): void {
@@ -243,15 +306,24 @@ export class ComposerApp implements ComposerContext {
       await createSourceConfig(dir);
       await this.refreshMenu();
       await this.switchTo(dir, null);
-      this.status(`Created iso-config/asset-composer/${dir}.json: one group per sheet of ${ASSET_GEN_DIRECTORY_PATH}/${dir}.`);
-    })().catch((error) => this.status(`Could not create ${dir}.json: ${errorText(error)}`, "error"));
+      this.status(
+        `Created iso-config/asset-composer/${dir}.json: one group per sheet of ${ASSET_GEN_DIRECTORY_PATH}/${dir}.`,
+      );
+    })().catch((error) =>
+      this.status(`Could not create ${dir}.json: ${errorText(error)}`, "error")
+    );
   }
 
   render(options?: RenderOptions): void {
     // A row moved to another group (or gone) is no longer selected.
     const row = this.selectedRow;
-    const active = this.state.groups.find((g) => g.name === this.state.activeGroup) ?? this.state.groups[0];
-    if (row && !active.rows.some((r) => r.file === row.file && r.index === row.index)) this.clearSelection();
+    const active =
+      this.state.groups.find((g) => g.name === this.state.activeGroup) ??
+        this.state.groups[0];
+    if (
+      row &&
+      !active.rows.some((r) => r.file === row.file && r.index === row.index)
+    ) this.clearSelection();
     this.groups.render();
     this.stage.render(options?.resetScroll);
     this.inspector.sync();
@@ -264,7 +336,9 @@ export class ComposerApp implements ComposerContext {
     try {
       if (!change()) return;
     } catch (error) {
-      if (error instanceof EditError) return this.status(error.message, "error");
+      if (error instanceof EditError) {
+        return this.status(error.message, "error");
+      }
       throw error;
     }
     this.render(options);
@@ -285,7 +359,9 @@ export class ComposerApp implements ComposerContext {
     this.setDirty(false);
     this.saveTimer = setTimeout(() => {
       this.saveTimer = undefined;
-      this.workspace.writeConfig(this.configText()).catch((error) => this.status(errorText(error), "error"));
+      this.workspace.writeConfig(this.configText()).catch((error) =>
+        this.status(errorText(error), "error")
+      );
     }, SAVE_DELAY_MS);
   }
 
@@ -303,7 +379,11 @@ export class ComposerApp implements ComposerContext {
    */
   private async leave(to: string): Promise<boolean> {
     if (this.dirty) {
-      if (!confirm(`${this.workspace.configName} has unsaved changes. Save them (and their PNG) before opening ${to}?`)) {
+      if (
+        !confirm(
+          `${this.workspace.configName} has unsaved changes. Save them (and their PNG) before opening ${to}?`,
+        )
+      ) {
         return false;
       }
       return await this.saveAll();
@@ -340,7 +420,8 @@ export class ComposerApp implements ComposerContext {
     btnSave.textContent = dirty ? "Save *" : "Save";
     btnSave.disabled = !this.workspace.writable;
     this.els.btnForce.disabled = !this.workspace.writable;
-    this.els.btnForceAll.disabled = this.forcing || !this.menuData.configs.length;
+    this.els.btnForceAll.disabled = this.forcing ||
+      !this.menuData.configs.length;
     btnSave.classList.toggle("is-dirty", dirty);
     if (dirty === this.dirty) return;
     this.dirty = dirty;
@@ -351,8 +432,18 @@ export class ComposerApp implements ComposerContext {
   private syncHash(): void {
     const server = this.workspace.server;
     if (this.workspace.mode === "none") return;
-    const hash = server ? `#${encodeURIComponent(server)}/${encodeURIComponent(this.state.activeGroup)}` : "";
-    if (location.hash !== hash) history.replaceState(null, "", hash || location.pathname + location.search);
+    const hash = server
+      ? `#${encodeURIComponent(server)}/${
+        encodeURIComponent(this.state.activeGroup)
+      }`
+      : "";
+    if (location.hash !== hash) {
+      history.replaceState(
+        null,
+        "",
+        hash || location.pathname + location.search,
+      );
+    }
   }
 
   // ---------- folder & config ----------
@@ -363,7 +454,10 @@ export class ComposerApp implements ComposerContext {
     try {
       next = text === null ? null : parseConfig(JSON.parse(text));
     } catch (error) {
-      this.status(`Could not parse ${this.workspace.configName}: ${errorText(error)}`, "error");
+      this.status(
+        `Could not parse ${this.workspace.configName}: ${errorText(error)}`,
+        "error",
+      );
     }
     Object.assign(this.state, next ?? createState());
     this.syncForm();
@@ -384,16 +478,32 @@ export class ComposerApp implements ComposerContext {
     const relaid: string[] = [];
     for (const sheet of library.sheets.values()) {
       if (state.sheets[sheet.file]?.layout) continue;
-      const layout = inferLayout(sheet.width, this.assetTypes.get(this.assetSrc(sheet.file)));
-      state.sheets[sheet.file] = { ...sheetOf(state, sheet.file), layout: "default" };
+      const layout = inferLayout(
+        sheet.width,
+        this.assetTypes.get(this.assetSrc(sheet.file)),
+      );
+      state.sheets[sheet.file] = {
+        ...sheetOf(state, sheet.file),
+        layout: "default",
+      };
       const units = unitCount(sheet.height, layout);
-      if (relayoutSheet(state, sheet.file, layout, units, () => normalizeCell(null))) {
+      if (
+        relayoutSheet(
+          state,
+          sheet.file,
+          layout,
+          units,
+          () => normalizeCell(null),
+        )
+      ) {
         relaid.push(`${sheet.file} (${layout})`);
       }
     }
     const rows = library.cut((file) => layoutOf(state, file));
     reconcile(state, rows);
-    const base = `${entries.length} PNG · ${rows.length} row${rows.length === 1 ? "" : "s"}`;
+    const base = `${entries.length} PNG · ${rows.length} row${
+      rows.length === 1 ? "" : "s"
+    }`;
     if (failures.length) {
       this.status(`${base}. ${failures[0]}`, "error");
       return relaid;
@@ -406,7 +516,9 @@ export class ComposerApp implements ComposerContext {
     this.status(
       odd.length
         ? `${base}. Not the size of their layout's rows, cut on export: ${
-          odd.map((s) => `${s.file} ${s.width}×${s.height} (${layoutOf(state, s.file)})`).join(", ")
+          odd.map((s) =>
+            `${s.file} ${s.width}×${s.height} (${layoutOf(state, s.file)})`
+          ).join(", ")
         }`
         : base,
     );
@@ -420,14 +532,22 @@ export class ComposerApp implements ComposerContext {
     try {
       this.applyConfig(await this.workspace.readConfig());
     } catch (error) {
-      this.status(`Could not read ${this.workspace.configName}: ${errorText(error)}`, "error");
+      this.status(
+        `Could not read ${this.workspace.configName}: ${errorText(error)}`,
+        "error",
+      );
       this.applyConfig(null);
     }
     let relaid: string[] = [];
     try {
       relaid = await this.scan();
     } catch (error) {
-      this.status(`Cannot read the sheets of "${this.state.inputPath || "."}": ${errorText(error)}`, "error");
+      this.status(
+        `Cannot read the sheets of "${this.state.inputPath || "."}": ${
+          errorText(error)
+        }`,
+        "error",
+      );
     }
     this.markSaved();
     this.setDirty(false);
@@ -435,7 +555,11 @@ export class ComposerApp implements ComposerContext {
     if (relaid.length && this.workspace.writable) {
       // Write the layouts now: the rows on disk were 224px bands, not assets.
       await this.workspace.writeConfig(this.configText());
-      this.status(`${this.workspace.configName}: rows of ${relaid.join(", ")} are now whole assets (their layout). Saved.`);
+      this.status(
+        `${this.workspace.configName}: rows of ${
+          relaid.join(", ")
+        } are now whole assets (their layout). Saved.`,
+      );
     }
   }
 
@@ -450,7 +574,10 @@ export class ComposerApp implements ComposerContext {
 
   /** Reads the configs and the folders of img/asset-gen again for the menu. */
   private async refreshMenu(): Promise<void> {
-    const [configs, sources] = await Promise.all([listServerConfigs(), listSourceDirs()]);
+    const [configs, sources] = await Promise.all([
+      listServerConfigs(),
+      listSourceDirs(),
+    ]);
     this.menuData = { configs, sources };
     this.els.btnForceAll.disabled = this.forcing || !configs.length;
     this.groups.render();
@@ -466,7 +593,9 @@ export class ComposerApp implements ComposerContext {
    */
   private async switchTo(config: string, group: string | null): Promise<void> {
     if (!config || config === this.workspace.server) {
-      if (group) this.edit(() => showGroup(this.state, group), { resetScroll: true });
+      if (group) {
+        this.edit(() => showGroup(this.state, group), { resetScroll: true });
+      }
       return;
     }
     if (!(await this.leave(`${config}.json`))) return;
@@ -477,7 +606,9 @@ export class ComposerApp implements ComposerContext {
       this.save();
     }
     await this.refreshMenu();
-    this.els.groupList.querySelector(".menu-item.is-active")?.scrollIntoView({ block: "nearest" });
+    this.els.groupList.querySelector(".menu-item.is-active")?.scrollIntoView({
+      block: "nearest",
+    });
   }
 
   /**
@@ -489,17 +620,29 @@ export class ComposerApp implements ComposerContext {
     const slash = hash.indexOf("/");
     const linked = decodeURIComponent(slash < 0 ? hash : hash.slice(0, slash));
     if (linked && names.includes(linked)) {
-      return await this.switchTo(linked, slash < 0 ? null : decodeURIComponent(hash.slice(slash + 1)) || null);
+      return await this.switchTo(
+        linked,
+        slash < 0 ? null : decodeURIComponent(hash.slice(slash + 1)) || null,
+      );
     }
     const remembered = await this.workspace.remembered();
-    const config = remembered && names.includes(remembered) ? remembered : names[0];
+    const config = remembered && names.includes(remembered)
+      ? remembered
+      : names[0];
     if (config) return await this.switchTo(config, null);
-    this.status(`No config in iso-config/asset-composer/. Create one from a folder of ${ASSET_GEN_DIRECTORY_PATH} in the menu.`);
+    this.status(
+      `No config in iso-config/asset-composer/. Create one from a folder of ${ASSET_GEN_DIRECTORY_PATH} in the menu.`,
+    );
   }
 
   /** Reads the open config, its sheets and the menu again (asks first to drop unsaved changes). */
   private async reload(): Promise<void> {
-    if (this.dirty && !confirm(`${this.workspace.configName} has unsaved changes. Drop them and read it again?`)) return;
+    if (
+      this.dirty &&
+      !confirm(
+        `${this.workspace.configName} has unsaved changes. Drop them and read it again?`,
+      )
+    ) return;
     // Only a quiet save of the view settings can be pending here: keep it.
     await this.flushSave();
     if (this.workspace.writable) await this.boot();
@@ -520,8 +663,12 @@ export class ComposerApp implements ComposerContext {
   // ---------- save ----------
 
   async groupPng(name: string): Promise<Blob | null> {
-    const job = exportJobs(this.state, this.library).find((j) => j.name === name);
-    return job ? await renderGroupPng(job.rows, this.state, this.library, this.painter) : null;
+    const job = exportJobs(this.state, this.library).find((j) =>
+      j.name === name
+    );
+    return job
+      ? await renderGroupPng(job.rows, this.state, this.library, this.painter)
+      : null;
   }
 
   /** The store key of the open config ("asset-composer/<name>"). */
@@ -547,9 +694,18 @@ export class ComposerApp implements ComposerContext {
       await this.workspace.writeConfig(this.configText());
       this.markSaved();
       this.setDirty(false);
-      this.status(`Saved ${name}; ${force ? "rendering every PNG again" : "the pipeline renders what changed"}…`);
+      this.status(
+        `Saved ${name}; ${
+          force
+            ? "rendering every PNG again"
+            : "the pipeline renders what changed"
+        }…`,
+      );
       const reports = await configClient.build(this.configKey(), { force });
-      this.status(`Saved ${name}: ${this.describeBuild(reports)}.`, this.buildFailed(reports) ? "error" : undefined);
+      this.status(
+        `Saved ${name}: ${this.describeBuild(reports)}.`,
+        this.buildFailed(reports) ? "error" : undefined,
+      );
       return true;
     } catch (error) {
       this.status(`Save failed: ${errorText(error)}`, "error");
@@ -565,9 +721,17 @@ export class ComposerApp implements ComposerContext {
     const key = this.configKey();
     const files = reports.flatMap((r) => r.built[key] ?? []);
     const issues = reports.flatMap((r) => r.issues[key] ?? []);
-    const errors = reports.flatMap((r) => (r.errors[key] ? [r.errors[key]] : []));
+    const errors = reports.flatMap((
+      r,
+    ) => (r.errors[key] ? [r.errors[key]] : []));
     const others = describeReports(reports);
-    const parts = [files.length ? `${files.length} PNG written or removed (${files.map((f) => f.split("/").pop()).join(", ")})` : "no PNG changed"];
+    const parts = [
+      files.length
+        ? `${files.length} PNG written or removed (${
+          files.map((f) => f.split("/").pop()).join(", ")
+        })`
+        : "no PNG changed",
+    ];
     if (issues.length) parts.push(issues.join("; "));
     if (errors.length) parts.push(errors.join("; "));
     return `${parts.join(" · ")} [run: ${others}]`;
@@ -582,7 +746,13 @@ export class ComposerApp implements ComposerContext {
   private async forceAll(): Promise<void> {
     const names = this.menuData.configs.map((c) => c.name);
     if (this.forcing || !names.length) return;
-    if (!confirm(`Render again every PNG of ${names.length} configs (${names.join(", ")})?`)) return;
+    if (
+      !confirm(
+        `Render again every PNG of ${names.length} configs (${
+          names.join(", ")
+        })?`,
+      )
+    ) return;
     if (!(await this.leave("Force all"))) return;
     this.forcing = true;
     this.els.btnForceAll.disabled = true;
@@ -603,7 +773,9 @@ export class ComposerApp implements ComposerContext {
       await this.refreshMenu();
     }
     this.status(
-      failed.length ? `Force all: failed for ${failed.join(", ")}.` : `Force all: ${names.length} configs rendered again, ${files} PNG written.`,
+      failed.length
+        ? `Force all: failed for ${failed.join(", ")}.`
+        : `Force all: ${names.length} configs rendered again, ${files} PNG written.`,
       failed.length ? "error" : undefined,
     );
   }
@@ -619,15 +791,24 @@ export class ComposerApp implements ComposerContext {
       if (!open || this.forcing) return;
       const mine = changes.filter((c) =>
         c.kind === "resync" ||
-        (c.domain === "asset-composer" && c.name === open && (c.kind === "put" || c.kind === "delete")) ||
-        (c.domain === "asset-sheet-editor" && c.kind === "build" && !!c.files?.length && c.name === this.sourceDir())
+        (c.domain === "asset-composer" && c.name === open &&
+          (c.kind === "put" || c.kind === "delete")) ||
+        (c.domain === "asset-sheet-editor" && c.kind === "build" &&
+          !!c.files?.length && c.name === this.sourceDir())
       );
       if (!mine.length) return;
       if (this.dirty) {
-        this.status(`${this.workspace.configName} or its sheets changed elsewhere: Reload to see it (drops the unsaved changes).`, "error");
+        this.status(
+          `${this.workspace.configName} or its sheets changed elsewhere: Reload to see it (drops the unsaved changes).`,
+          "error",
+        );
         return;
       }
-      void this.flushSave().then(() => this.boot()).then(() => this.status(`${this.workspace.configName}: read again (changed elsewhere).`));
+      void this.flushSave().then(() => this.boot()).then(() =>
+        this.status(
+          `${this.workspace.configName}: read again (changed elsewhere).`,
+        )
+      );
     }, { others: true });
     configClient.on({ domain: "asset-composer" }, (c) => {
       if (c.name !== this.workspace.server || c.kind !== "error") return;
@@ -651,14 +832,24 @@ export class ComposerApp implements ComposerContext {
       });
     saveFirst(els.groupLink, "the Asset Manager");
     saveFirst(els.rowLink, "the Sheet Editor");
-    els.btnReload.addEventListener("click", () => void this.reload().catch((error) => this.status(errorText(error), "error")));
+    els.btnReload.addEventListener(
+      "click",
+      () =>
+        void this.reload().catch((error) =>
+          this.status(errorText(error), "error")
+        ),
+    );
     els.btnSave.addEventListener("click", () => void this.saveAll());
     els.btnForce.addEventListener("click", () => void this.saveAll(true));
     els.btnForceAll.addEventListener("click", () => void this.forceAll());
     els.imageScale.addEventListener("input", () => {
       const scale = Number(els.imageScale.value);
       if (!(scale > 0)) return;
-      this.state.imageScale = clampNum(scale, RANGE.imageScale, state.imageScale);
+      this.state.imageScale = clampNum(
+        scale,
+        RANGE.imageScale,
+        state.imageScale,
+      );
       this.applyViewScale();
       this.save();
     });
@@ -681,7 +872,9 @@ export class ComposerApp implements ComposerContext {
         return;
       }
       const target = event.target as HTMLElement | null;
-      if (event.key === "Enter" && target?.dataset?.rename !== undefined) target.blur();
+      if (event.key === "Enter" && target?.dataset?.rename !== undefined) {
+        target.blur();
+      }
       if (isTyping() || !this.selection) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       this.stage.stepSelection(event.key === "ArrowLeft" ? -1 : 1);

@@ -1,7 +1,7 @@
 /**
  * Saved worlds (World app, apps/game-world): a terrain made by a map
  * config of iso-config/generator-map, plus the tiles the game changed, saved by
- * iso-engine/map/persistence in one SQLite file per world.
+ * iso-game/map/persistence in one SQLite file per world.
  */
 import type { MapFiles } from "../generator/map/types.ts";
 
@@ -16,7 +16,8 @@ export interface DeltaData {
   isBlock?: boolean;
   isFrise?: boolean;
   items?: unknown[];
-  itemsBox?: unknown;
+  /** An object adds or replaces a box; null removes it. */
+  itemsBox?: unknown | null;
 }
 
 /** A saved tile, world coordinates. `data` is null for a row saved without data. */

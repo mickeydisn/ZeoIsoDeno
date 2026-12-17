@@ -1,9 +1,9 @@
 /**
  * Map generator engine: relief curves, sampling, config checks and stable
  * format. The golden test against the game's tiles is in
- * iso-engine/map/tests/generatorParity_test.ts (libs/ must not import the game).
+ * iso-game/map/tests/generatorParity_test.ts (libs/ must not import the game).
  *
- *   deno test -A libs/engine/generator/map/tests
+ *   deno test -A @iso-engine/generator/map/tests
  */
 import { assert, assertEquals } from "@std/assert";
 import {
@@ -15,12 +15,18 @@ import {
   inline,
   parseMapFiles,
 } from "../conf.ts";
-import { compileCurve, compileMap, curveLevel, generateRegion, gridOf, newNoiseCache } from "../generate.ts";
+import {
+  compileCurve,
+  compileMap,
+  curveLevel,
+  generateRegion,
+  gridOf,
+  newNoiseCache,
+} from "../generate.ts";
 import { MAP_FILES } from "../types.ts";
 
 const conf = defaultMapConf();
 const cm = compileMap(conf);
-
 
 Deno.test("relief curve: steps, pins, before and after the points", () => {
   const c = compileCurve([
@@ -39,12 +45,48 @@ Deno.test("relief curve: steps, pins, before and after the points", () => {
 });
 
 Deno.test("config: the old relief file (breaks, levels, band segments) reads as the default curves", () => {
-  const seg = (a: string, b: string, add = 0) => ({ from: [a, b], to: [a, b], add });
-  const base = { Z_W1: seg("Z", "W1"), W1_W2: seg("W1", "W2"), P0_P1: seg("P0", "P1"), P1_P2: seg("P1", "P2"), P2_M1: seg("P2", "M1"), M1_M2: seg("M1", "M2"), M2_T: seg("M2", "T") };
-  const land = (a: string, b: string, c: string, add = 0) => ({ P0_P1: seg(a, b, add), P1_P2: seg(a, b, add), P2_M1: seg(c, "M1", add) });
+  const seg = (a: string, b: string, add = 0) => ({
+    from: [a, b],
+    to: [a, b],
+    add,
+  });
+  const base = {
+    Z_W1: seg("Z", "W1"),
+    W1_W2: seg("W1", "W2"),
+    P0_P1: seg("P0", "P1"),
+    P1_P2: seg("P1", "P2"),
+    P2_M1: seg("P2", "M1"),
+    M1_M2: seg("M1", "M2"),
+    M2_T: seg("M2", "T"),
+  };
+  const land = (a: string, b: string, c: string, add = 0) => ({
+    P0_P1: seg(a, b, add),
+    P1_P2: seg(a, b, add),
+    P2_M1: seg(c, "M1", add),
+  });
   const old = JSON.parse(formatMapFile("relief", conf));
-  old.breaks = { Z: 0, W1: 32, W2: 64, P0: 64, P1: 96, P2: 160, M1: 196, M2: 224, T: 500 };
-  old.levels = { Z: -144, W1: -32, W2: 79, P0: 80, P1: 96, P2: 128, M1: 196, M2: 324, T: 1476 };
+  old.breaks = {
+    Z: 0,
+    W1: 32,
+    W2: 64,
+    P0: 64,
+    P1: 96,
+    P2: 160,
+    M1: 196,
+    M2: 224,
+    T: 500,
+  };
+  old.levels = {
+    Z: -144,
+    W1: -32,
+    W2: 79,
+    P0: 80,
+    P1: 96,
+    P2: 128,
+    M1: 196,
+    M2: 324,
+    T: 1476,
+  };
   old.types = {
     Hill: { ...base, ...land("P0", "M1", "P0") },
     Plat: { ...base, ...land("P0", "P2", "P2") },
@@ -52,14 +94,31 @@ Deno.test("config: the old relief file (breaks, levels, band segments) reads as 
     Plan: { ...base, ...land("P0", "M1", "P0") },
     River: { ...base, ...land("P0", "M1", "P0", -5) },
   };
-  const { conf: out, problems } = checkMapConf({ ...JSON.parse(JSON.stringify(conf)), relief: old });
+  const { conf: out, problems } = checkMapConf({
+    ...JSON.parse(JSON.stringify(conf)),
+    relief: old,
+  });
   assertEquals(out.relief, conf.relief);
-  assertEquals(problems, ["relief.types: band segments (breaks, levels) converted to curve points"]);
+  assertEquals(problems, [
+    "relief.types: band segments (breaks, levels) converted to curve points",
+  ]);
 });
 
 Deno.test("generate: whole chunks with their border; the noise cache is reused", () => {
-  assertEquals(gridOf(conf, { x: -20, y: 10, size: 40, step: 1 }), { x0: -34, y0: -2, w: 68, h: 68, step: 1 });
-  assertEquals(gridOf(conf, { x: 5, y: 6, size: 10, step: 8 }), { x0: 5, y0: 6, w: 10, h: 10, step: 8 });
+  assertEquals(gridOf(conf, { x: -20, y: 10, size: 40, step: 1 }), {
+    x0: -34,
+    y0: -2,
+    w: 68,
+    h: 68,
+    step: 1,
+  });
+  assertEquals(gridOf(conf, { x: 5, y: 6, size: 10, step: 8 }), {
+    x0: 5,
+    y0: 6,
+    w: 10,
+    h: 10,
+    step: 8,
+  });
   const cache = newNoiseCache();
   const a = generateRegion(conf, { x: 0, y: 0, size: 32, step: 1 }, cache);
   const grid = cache.grid;
@@ -80,8 +139,16 @@ Deno.test("generate: zoom and grain change the sampling; 1 and 0 are the game's 
   const a = generateRegion(zoomed, { x: 0, y: 0, size: 16, step: 1 });
   // Grain 8 at zoom 4: blocks of 2 tiles share their noise (x 2 and 3 -> 12).
   assertEquals(a.fields.rLvl[2], a.fields.rLvl[3]);
-  const b = generateRegion(conf, { x: 0, y: 0, size: 16, step: 1 }, undefined, cm);
-  assert(a.fields.rLvl[0] !== b.fields.rLvl[0] || a.fields.rLvl[5] !== b.fields.rLvl[5]);
+  const b = generateRegion(
+    conf,
+    { x: 0, y: 0, size: 16, step: 1 },
+    undefined,
+    cm,
+  );
+  assert(
+    a.fields.rLvl[0] !== b.fields.rLvl[0] ||
+      a.fields.rLvl[5] !== b.fields.rLvl[5],
+  );
 });
 
 // ---------- config ----------
@@ -92,8 +159,16 @@ Deno.test("config: defaults check clean and format stably", () => {
   assertEquals(again.problems, []);
   assertEquals(formatMapFiles(again.conf), files);
   for (const k of MAP_FILES) assert(files[k].endsWith("}\n"), k);
-  assert(/\n {4}\{ "b": \["-10"\], "l": \[0, 255\], "flore": \{ "mod": \d+, "eq": 0, "min": 0, "max": 255 \}, "key": "/.test(files.items));
-  assert(files.relief.includes(`"River": [\n      { "byte": 0, "lvl": -144 },`) && files.relief.includes(`{ "byte": 64, "lvl": 80, "pin": true },\n      { "byte": 64, "lvl": 75 },`));
+  assert(
+    /\n {4}\{ "b": \["-10"\], "l": \[0, 255\], "flore": \{ "mod": \d+, "eq": 0, "min": 0, "max": 255 \}, "key": "/
+      .test(files.items),
+  );
+  assert(
+    files.relief.includes(`"River": [\n      { "byte": 0, "lvl": -144 },`) &&
+      files.relief.includes(
+        `{ "byte": 64, "lvl": 80, "pin": true },\n      { "byte": 64, "lvl": 75 },`,
+      ),
+  );
   assertEquals(inline({ a: [1, "x"], b: {} }), `{ "a": [1, "x"], "b": {} }`);
 });
 
@@ -108,7 +183,13 @@ Deno.test("config: bad values are listed and replaced; missing files take the de
   biomes.matrix[2][3] = "zzz";
   const items = JSON.parse(formatMapFile("items", conf));
   items.items[0].b = ["-10", "nope"];
-  const { conf: out, problems } = checkMapConf({ world: raw, noise: "x", relief: undefined, biomes, items });
+  const { conf: out, problems } = checkMapConf({
+    world: raw,
+    noise: "x",
+    relief: undefined,
+    biomes,
+    items,
+  });
   assertEquals(out.world.waterLvl, 64);
   assertEquals(out.world.seed, "mickey");
   assertEquals(out.noise, conf.noise);
@@ -117,8 +198,23 @@ Deno.test("config: bad values are listed and replaced; missing files take the de
   assertEquals(out.biomes.biomes[1].rgb[0], "0");
   assertEquals(out.biomes.matrix[2][3], conf.biomes.matrix[2][3]);
   assertEquals(out.items.items[0].b, ["-10"]);
-  for (const where of ["world.waterLvl", "world.seed", "world.extra", "noise:", "relief:", "biomes.biomes[0].lvlType", "biomes.biomes[1].rgb[0]", "biomes.matrix[2][3]", "items.items[0].b"]) {
-    assert(problems.some((p) => p.startsWith(where)), `no problem for ${where}: ${problems.join(" | ")}`);
+  for (
+    const where of [
+      "world.waterLvl",
+      "world.seed",
+      "world.extra",
+      "noise:",
+      "relief:",
+      "biomes.biomes[0].lvlType",
+      "biomes.biomes[1].rgb[0]",
+      "biomes.matrix[2][3]",
+      "items.items[0].b",
+    ]
+  ) {
+    assert(
+      problems.some((p) => p.startsWith(where)),
+      `no problem for ${where}: ${problems.join(" | ")}`,
+    );
   }
   const partial = parseMapFiles({ world: formatMapFile("world", conf) });
   assertEquals(partial.problems.length, 4);

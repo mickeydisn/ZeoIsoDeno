@@ -1,23 +1,15 @@
+import { msgToWorker } from "@iso-game/protocol/index.ts";
 export class InfoCardManager {
-  private static instance: InfoCardManager;
-  private dialog: HTMLDialogElement | null = null;
+  private element: HTMLDialogElement | null | undefined;
   private worker: Worker | null = null;
 
-  // Private constructor prevents direct instantiation
-  private constructor() {
-    this.dialog = document.getElementById("infoCardLayer") as HTMLDialogElement;
-
-    if (!this.dialog) {
-      console.error("Dialog element with ID 'infoCardLayer' not found.");
+  /** #infoCardLayer, looked up on first use: the module can load before there is a document. */
+  private get dialog(): HTMLDialogElement | null {
+    if (this.element === undefined) {
+      this.element = document.getElementById("infoCardLayer") as HTMLDialogElement | null;
+      if (!this.element) console.error("Dialog element with ID 'infoCardLayer' not found.");
     }
-  }
-
-  // Static method to get the singleton instance
-  public static getInstance(): InfoCardManager {
-    if (!InfoCardManager.instance) {
-      InfoCardManager.instance = new InfoCardManager();
-    }
-    return InfoCardManager.instance;
+    return this.element;
   }
 
   public getElement() {
@@ -83,11 +75,10 @@ export class InfoCardManager {
 
       // If this is an ItemsBox card, notify the worker to open the viewer
       if (elmCard.dataset.itemsBoxId && this.worker) {
-        this.worker.postMessage({
-          action: "itemsBoxOverlayClick",
+        this.worker.postMessage(msgToWorker.itemsBoxOverlayClick({
           x: Number(elmCard.dataset.tileX ?? 0),
           y: Number(elmCard.dataset.tileY ?? 0),
-        });
+        }));
         return;
       }
 
@@ -100,11 +91,10 @@ export class InfoCardManager {
       const screenY = e.clientY - canvasRect.top;
 
       if (this.worker) {
-        this.worker.postMessage({
-          action: "mouseClick",
+        this.worker.postMessage(msgToWorker.mouseClick({
           x: screenX,
           y: screenY,
-        });
+        }));
       }
     });
 
@@ -210,3 +200,6 @@ export class InfoCardManager {
       });
   }
 }
+
+/** The one info card layer of the page. */
+export const infoCards = new InfoCardManager();

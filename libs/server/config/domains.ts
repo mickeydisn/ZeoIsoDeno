@@ -3,35 +3,56 @@
  * same functions the tools use, so a config saved through the store has the
  * bytes the tool would write.
  *
- * A new domain: add it to CONFIG_DOMAINS (lib/engine/config/pipeline.ts),
+ * A new domain: add it to CONFIG_DOMAINS (@iso-engine/config/pipeline.ts),
  * then its handler here.
  */
-import { ASSET_CONF_VERSION } from "../../../iso-config/Constant.ts";
-import { formatAssetConf, validateAssetConf } from "../../../iso-engine/mapIso/asset/assetConfigFiles.ts";
-import type { TypeAssetGroupConfig } from "../../engine/asset/sheetConfig.ts";
-import { defaultCityConf, formatCityConf } from "../../engine/generator/city/conf.ts";
-import { cleanRel } from "../../engine/core/path.ts";
-import { formatConfig as formatSheetConfig, parseConfig as parseSheetConfig, validateConfig as validateSheetConfig } from "../../engine/asset/sheet/model.ts";
-import { folderOf } from "../../engine/asset/composer/summary.ts";
-import { DEFAULT_VARIANT, defaultVariant, formatVariant, normalizeVariant, validateVariant } from "../../engine/generator/anim/model.ts";
-import { defaultMapConf, formatMapFiles, parseMapFiles } from "../../engine/generator/map/conf.ts";
-import { MAP_TEMPLATE } from "../../engine/generator/map/model.ts";
-import { MAP_FILES, type MapFiles } from "../../engine/generator/map/types.ts";
-import { prepareConfig as prepareCityConfig } from "../../engine/generator/city/model.ts";
+import { ASSET_CONF_VERSION } from "@iso-engineconfig/paths.ts";
+import { formatAssetConf, validateAssetConf } from "../assetConfigFiles.ts";
+import type { TypeAssetGroupConfig } from "@iso-engineasset/sheetConfig.ts";
+import {
+  defaultCityConf,
+  formatCityConf,
+} from "@iso-enginegenerator/city/conf.ts";
+import { cleanRel } from "@iso-enginecore/path.ts";
+import {
+  formatConfig as formatSheetConfig,
+  parseConfig as parseSheetConfig,
+  validateConfig as validateSheetConfig,
+} from "@iso-engineasset/sheet/model.ts";
+import { folderOf } from "@iso-engineasset/composer/summary.ts";
+import {
+  DEFAULT_VARIANT,
+  defaultVariant,
+  formatVariant,
+  normalizeVariant,
+  validateVariant,
+} from "@iso-enginegenerator/anim/model.ts";
+import {
+  defaultMapConf,
+  formatMapFiles,
+  parseMapFiles,
+} from "@iso-enginegenerator/map/conf.ts";
+import { MAP_TEMPLATE } from "@iso-enginegenerator/map/model.ts";
+import { MAP_FILES, type MapFiles } from "@iso-enginegenerator/map/types.ts";
+import { prepareConfig as prepareCityConfig } from "@iso-enginegenerator/city/model.ts";
 import type { DomainHandler, DomainHandlers } from "./store.ts";
 
-const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  !!v && typeof v === "object" && !Array.isArray(v);
 
 /** The text of a plain JSON config: 2-space indent, final newline. */
 const jsonText = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 
 const joinErrors = (errors: string[], max = 8) =>
-  errors.slice(0, max).join("; ") + (errors.length > max ? ` (+${errors.length - max} more)` : "");
+  errors.slice(0, max).join("; ") +
+  (errors.length > max ? ` (+${errors.length - max} more)` : "");
 
 const sheetEditor: DomainHandler = {
   prepare(name, value) {
     const errors = validateSheetConfig(name, value);
-    return errors.length ? { error: joinErrors(errors) } : { text: formatSheetConfig(parseSheetConfig(value, name)) };
+    return errors.length
+      ? { error: joinErrors(errors) }
+      : { text: formatSheetConfig(parseSheetConfig(value, name)) };
   },
 };
 
@@ -47,7 +68,10 @@ const assetManager: DomainHandler = {
   prepare(name, value) {
     const errors = validateAssetConf(name, value);
     if (errors.length) return { error: joinErrors(errors) };
-    const config = { ...(value as TypeAssetGroupConfig), version: ASSET_CONF_VERSION };
+    const config = {
+      ...(value as TypeAssetGroupConfig),
+      version: ASSET_CONF_VERSION,
+    };
     config.src = cleanRel(config.src);
     return { text: formatAssetConf(config) };
   },
@@ -68,14 +92,18 @@ const animVariants: DomainHandler = {
 const mapGenerator: DomainHandler = {
   /** `value`: { world, noise, relief, biomes, items }, each the parsed JSON of its file. Every file must be valid. */
   prepare(_name, value) {
-    if (!isObject(value)) return { error: `expected { ${MAP_FILES.join(", ")} }` };
+    if (!isObject(value)) {
+      return { error: `expected { ${MAP_FILES.join(", ")} }` };
+    }
     const texts: Partial<MapFiles> = {};
     for (const k of MAP_FILES) {
       if (value[k] === undefined) return { error: `${k}.json: missing` };
       texts[k] = JSON.stringify(value[k]);
     }
     const { conf, problems } = parseMapFiles(texts);
-    return problems.length ? { error: joinErrors(problems) } : { text: { ...formatMapFiles(conf) } };
+    return problems.length
+      ? { error: joinErrors(problems) }
+      : { text: { ...formatMapFiles(conf) } };
   },
   seeds: { [MAP_TEMPLATE]: () => ({ ...formatMapFiles(defaultMapConf()) }) },
   locked: [MAP_TEMPLATE],
@@ -83,7 +111,9 @@ const mapGenerator: DomainHandler = {
 
 const building: DomainHandler = {
   prepare(_name, value) {
-    return isObject(value) ? { text: jsonText(value) } : { error: "not a JSON object" };
+    return isObject(value)
+      ? { text: jsonText(value) }
+      : { error: "not a JSON object" };
   },
   locked: ["default"],
 };
@@ -96,7 +126,8 @@ const city: DomainHandler = {
   seeds: {
     default: () => {
       const conf = defaultCityConf();
-      conf.description = "The game's DEFAULT_CITY_PARAM (libs/engine/generator/city/conf.ts).";
+      conf.description =
+        "The game's DEFAULT_CITY_PARAM (@iso-engine/generator/city/conf.ts).";
       return formatCityConf(conf);
     },
   },
@@ -107,7 +138,7 @@ export const CONFIG_HANDLERS: DomainHandlers = {
   "asset-sheet-editor": sheetEditor,
   "asset-composer": composer,
   "asset-manager": assetManager,
-  "generator-annimation": animVariants,
+  "generator-animation": animVariants,
   "generator-map": mapGenerator,
   "generator-building": building,
   "generator-city": city,
