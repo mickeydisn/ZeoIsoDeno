@@ -30,7 +30,7 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   log.debug("== Load Asset");
   _ctx.gameloop.assetLoader = await AssetLoaderOpti.create();
 
-  const { world, map, mapGen, persistence, chunkLoader, sync, state } = _ctx.services;
+  const { world, map, mapGen, persistence, chunkSync, sync, state } = _ctx.services;
   log.debug("== Load Word", _ctx);
   world.init();
 
@@ -45,7 +45,8 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   await persistence.init();
   // Local and server dbs level before any chunk reads its saved tiles.
   await sync.syncAtStart();
-  map.setPersistence(chunkLoader);
+  chunkSync.open();
+  map.getChunk(0, 0); // loads its saved tiles now
 
   // Send asset groups to main thread for asset browser
   // deno-lint-ignore no-explicit-any

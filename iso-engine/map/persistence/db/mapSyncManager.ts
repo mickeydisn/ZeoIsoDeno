@@ -1,43 +1,22 @@
 /**
- * MapSyncManager handles the synchronization of map deltas and potion inventory.
+ * MapSyncManager handles the synchronization of map deltas.
  * Flow: Memory -> WebPersistence (IndexedDB) -> RemotePersistence (SQLite)
  */
 
 import { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
-import { mapServerPersistence } from "@iso-game/map/persistence/map/mapServerPersistence.ts";
+import { gameServer } from "@iso-game/map/persistence/map/cachedPersistence.ts";
 import { syncChunksAtStart } from "@iso-game/map/persistence/map/syncChunks.ts";
-import { potionServerPersistence } from "@iso-game/map/persistence/user/potionServerPersistence.ts";
 import { Chunk } from "@engine/map/chunk.ts";
-import type { Potion } from "@iso-game/core/types.ts";
 import { log } from "@engine/core/log.ts";
 
 export class MapSyncManager {
   /** Chunk → when it was last changed (ms): the same time goes to both dbs. */
   private dirtyChunks: Map<Chunk, number> = new Map();
-  private dirtyPotions: Map<
-    string,
-    { username: string; potion?: Potion; action: "save" | "delete" }
-  > = new Map();
   private syncInterval: number | null = null;
   private readonly SYNC_PERIOD_MS = 5000; // Sync to remote every 5 seconds
 
   constructor(private persistence: MapWebPersistence) {
     this.startSyncLoop();
-  }
-
-  /**
-   * Marks a chunk as dirty, triggering a local save and scheduling remote sync.
-   */
-  loadChunkServer(chunk: Chunk): void {
-    // Save to local storage immediately (debounced in WebPersistence)
-    mapServerPersistence.loadChunkDeltas(chunk.cx, chunk.cy).then((deltas) => {
-      chunk.applyDeltas(deltas);
-    }).catch((error) => {
-      log.error(
-        `[MapSyncManager] Failed to load deltas for chunk ${chunk.cx}_${chunk.cy} from server:`,
-        error,
-      );
-    });
   }
 
   /**
@@ -65,49 +44,13 @@ export class MapSyncManager {
     }, this.SYNC_PERIOD_MS) as unknown as number;
   }
 
-  // ============================================================================
-  // POTION SYNC METHODS
-  // ============================================================================
-
   /**
-   * Marks a potion as dirty (created or updated) for server sync.
-   */
-  markPotionDirty(username: string, potion: Potion): void {
-    this.dirtyPotions.set(potion.id, { username, potion, action: "save" });
-  }
-
-  /**
-   * Marks a potion as deleted for server sync.
-   */
-  markPotionDeleted(username: string, potionId: string): void {
-    this.dirtyPotions.set(potionId, { username, action: "delete" });
-  }
-
-  /**
-   * Loads all potions for a user from the server.
-   * Returns potions array or throws on failure.
-   */
-  async loadPotionsFromServer(username: string): Promise<Potion[]> {
-    try {
-      const potions = await potionServerPersistence.getAllPotions(username);
-      return potions;
-    } catch (error) {
-      log.error(
-        `[MapSyncManager] Failed to load potions from server:`,
-        error,
-      );
-      throw error;
-    }
-  }
-
-  /**
-   * Pushes all local deltas and dirty potions to the remote server.
+   * Pushes all local deltas to the remote server.
    */
   async syncToRemote(): Promise<void> {
     const hadChunks = this.dirtyChunks.size > 0;
-    const hadPotions = this.dirtyPotions.size > 0;
 
-    if (!hadChunks && !hadPotions) return;
+    if (!hadChunks) return;
 
     // --- Sync chunks ---
     if (hadChunks) {
@@ -122,13 +65,7 @@ export class MapSyncManager {
         const deltas = chunk.getDeltas();
         if (deltas.length > 0) {
           try {
-            await mapServerPersistence.saveChunkDeltas(
-              chunk.cx,
-              chunk.cy,
-              deltas,
-              false,
-              at,
-            );
+            await gameServer.saveChunk(chunk.cx, chunk.cy, deltas, { replace: false, updatedAt: at });
             log.debug(
               `[MapSyncManager] Remote sync successful for chunk ${chunk.cx}_${chunk.cy}`,
             );
@@ -140,32 +77,6 @@ export class MapSyncManager {
             // If remote sync fails, add it back to dirty chunks for next attempt
             if (!this.dirtyChunks.has(chunk)) this.dirtyChunks.set(chunk, at);
           }
-        }
-      }
-    }
-
-    // --- Sync potions ---
-    if (hadPotions) {
-      const potionsToSync = Array.from(this.dirtyPotions);
-      this.dirtyPotions.clear();
-
-      for (const [id, entry] of potionsToSync) {
-        try {
-          if (entry.action === "delete") {
-            await potionServerPersistence.deletePotion(id);
-          } else if (entry.potion) {
-            await potionServerPersistence.savePotion(
-              entry.username,
-              entry.potion,
-            );
-          }
-        } catch (error) {
-          log.error(
-            `[MapSyncManager] Remote sync failed for potion ${id}:`,
-            error,
-          );
-          // Add back on failure for next attempt
-          this.dirtyPotions.set(id, entry);
         }
       }
     }
@@ -185,7 +96,7 @@ export class MapSyncManager {
   }
 
   /**
-   * Forces immediate synchronization of chunks and potions.
+   * Forces immediate synchronization of chunks.
    */
   async forceSync(): Promise<void> {
     await this.persistence.flushSaveQueue();

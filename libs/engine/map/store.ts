@@ -1,13 +1,9 @@
 import { Chunk } from "./chunk.ts";
 import { Tile } from "./tile.ts";
+import { type MapSync, noSync } from "./sync.ts";
 import type { ChunkSource, GenCell } from "./source.ts";
 import { CHUNK_SIZE } from "@engine/core/const.ts";
 import { log } from "@engine/core/log.ts";
-
-/** What a store needs to restore saved tiles (the game injects one object). */
-export interface ChunkLoader {
-  loadChunkDeltas(cx: number, cy: number): Promise<any[]>;
-}
 
 export type TileFactory = (
   map: MapStore,
@@ -18,22 +14,24 @@ export type TileFactory = (
   cell: GenCell,
 ) => Tile;
 
-export type MapStoreOptions = { tileFactory?: TileFactory };
+export type MapStoreOptions = { tileFactory?: TileFactory; sync?: MapSync };
 
 /** The map: chunks of tiles made from a source, edited in place. No persistence code. */
 export class MapStore {
   chunkIndex: Map<number, Map<number, Chunk>> = new Map();
 
-  private loader: ChunkLoader | null = null;
   private muted = false;
   private listeners: Array<(tile: Tile) => void> = [];
   private readonly tileFactory: TileFactory;
 
   /** The terrain: chunks and tiles are made from it. */
   readonly source: ChunkSource;
+  /** Where saved tiles come from when a chunk is made (noSync: nowhere). */
+  readonly sync: MapSync;
 
   constructor(source: ChunkSource, options: MapStoreOptions = {}) {
     this.source = source;
+    this.sync = options.sync ?? noSync;
     this.tileFactory = options.tileFactory ?? ((map, x, y, cx, cy, cell) => new Tile(map, x, y, cx, cy, cell));
   }
 
@@ -63,16 +61,6 @@ export class MapStore {
     }
   }
 
-  /**
-   * Set the loader of saved tile deltas. Called once by the worker initialization.
-   */
-  setPersistence(loader: ChunkLoader): void {
-    this.loader = loader;
-    // force load of initial chunk to apply any saved deltas
-    const chuck = this.getChunk(0, 0);
-    this.loadChunkDeltas(chuck);
-  }
-
   getExistingChunk(cx: number, cy: number): Chunk | null {
     return this.chunkIndex.get(cx)?.get(cy) ?? null;
   }
@@ -96,9 +84,8 @@ export class MapStore {
   }
 
   private async loadChunkDeltas(chunk: Chunk): Promise<void> {
-    if (!this.loader) return;
     try {
-      const deltas = await this.loader.loadChunkDeltas(chunk.cx, chunk.cy);
+      const deltas = await this.sync.loadChunk(chunk.cx, chunk.cy);
       if (deltas && deltas.length > 0) chunk.applyDeltas(deltas);
     } catch (error) {
       log.error(`[MapStore] Failed to load deltas for chunk ${chunk.cx}_${chunk.cy}:`, error);

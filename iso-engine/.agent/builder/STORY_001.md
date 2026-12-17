@@ -184,27 +184,29 @@ What blocks the move today: the map files import types from `iso-engine/core/typ
 
 ## Phase 5: Sync on/off
 
-- [ ] **5.1 One API contract.** Create `libs/engine/world/api.ts` with the map routes and types:
+- [x] **5.1 One API contract.** Create `libs/engine/world/api.ts` with the map routes and types:
   `GET /api/map/deltas?cx&cy&world` → `{ success, deltas: TileDelta[] }`;
   `GET /api/map/chunks?world` → `{ success, chunks: {cx, cy, updated}[] }`;
   `POST /api/map/deltas` body `{ world?, cx, cy, deltas, replace?, updatedAt? }` → `{ success }`.
   Export the paths as constants and the bodies as types.
-- [ ] **5.2 Server.** `libs/server/world/mapRouter.ts`: use the constants and types, and read an optional `world`
+- [x] **5.2 Server.** `libs/server/world/mapRouter.ts`: use the constants and types, and read an optional `world`
   (default `"default"`). Open the db with the same rule as `apps/game-world/worldFiles.ts` `worldDb(name)` (~line 41):
   **move `worldDb()` into `libs/server/world/serverDatabase.ts`** so both use it, and keep the name check
   `isValidWorldName`. Note: `mapRouter` looks unmounted (grep finds no user). First find where
   `/api/map` is really served (`grep -rn "api/map" webServer.ts apps libs`). If another file serves it,
   remove the duplicate so there is **one** router, and mount that one.
-- [ ] **5.3 `libs/engine/map/sync.ts`:**
+- [x] **5.3 `libs/engine/map/sync.ts`:**
   `interface MapSync { loadChunk(cx, cy): Promise<TileDelta[]>; saveChunk(cx, cy, deltas, opts): Promise<void>; }`,
   `noSync` (load → `[]`, save → nothing), and `serverSync(baseUrl, world)` (the code of
   `iso-engine/map/persistence/map/mapServerPersistence.ts`, using `api.ts`). `MapStore` takes `sync` in its options
   and calls `loadChunk` when it creates a chunk (today's `loadChunkDeltas`). The default is `noSync`.
-- [ ] **5.4 Game.** `iso-engine/map/persistence/map/cachedPersistence.ts` (from 3.4) implements `MapSync`
+- [x] **5.4 Game.** `iso-engine/map/persistence/map/cachedPersistence.ts` (from 3.4) implements `MapSync`
   (IndexedDB first, then `serverSync(…, "default")`). Delete `mapServerPersistence.ts`. Update its users
   (`db/mapSyncManager.ts`, `map/syncChunks.ts`) to use `serverSync`. Delete `iso-engine/map/interface.ts`
   (`IMapPersistence`). Move `persistence/user/potionServerPersistence.ts` to `iso-engine/features/potion/`.
-- [ ] **5.5 Check by hand:** edit tiles in the game, reload (IndexedDB path), clear site data, reload
+**Notes (5.1–5.4):** `/api/map` was already served by `mapRouter` (mounted in `webServer.ts`): there was no duplicate. `worldDb`, `closeWorld`, `WORLD_DIR`, `worldFile` and `createWorldDb` now live in `libs/server/world/serverDatabase.ts`. `MapStore` takes `sync` in its options (`setPersistence` and `ChunkLoader` are gone); the game's `CachedSync` (`iso-engine/map/persistence/map/cachedPersistence.ts`) holds loads until `open()`, called after `syncAtStart`. `gameServer = serverSync("", "default")` is shared by `MapSyncManager` and `syncChunks`. `CachedSync.saveChunk` writes IndexedDB only; the batched push to the server stays in `MapSyncManager`. `libs/engine/map/tests/sync_test.ts` covers `noSync`, the store load and `serverSync`. The potion code in `MapSyncManager` (`markPotionDirty`, `markPotionDeleted`, `loadPotionsFromServer`, the potion push) had no caller, and a `map` → `features` import breaks the layers test, so it was deleted; `features/potion/potionServerPersistence.ts` (moved as asked) now has no user.
+
+- [ ] **5.5 Check by hand (not done: needs the browser):** edit tiles in the game, reload (IndexedDB path), clear site data, reload
   (server path). The World app still lists the saved tiles of `default`.
 
 ---

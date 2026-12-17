@@ -15,9 +15,8 @@
  *   DELETE /game-world/api/worlds/:name          -> deletes <name>.db (not default)
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
-import { pathFrom } from "../../libs/server/webApp.ts";
 import { exists, fail } from "../../libs/server/files.ts";
-import { mapServerDatabase, serverDataBase } from "../../libs/server/world/serverDatabase.ts";
+import { closeWorld, createWorldDb, mapServerDatabase, serverDataBase, WORLD_DIR, worldDb, worldFile as fileOf } from "../../libs/server/world/serverDatabase.ts";
 import { SERVER_DB_PATH, WORLD_DB_DIR } from "@engine/world/const.ts";
 import { readMapConfigs } from "../generator-map/configFiles.ts";
 import { formatMapFiles, parseMapFiles } from "../../libs/engine/generator/map/conf.ts";
@@ -27,34 +26,10 @@ import { chunkSpan, chunkTotals, compareWorlds, deltaData, isValidWorldName, met
 import type { TileDelta, WorldInfo, WorldMeta, WorldState } from "../../libs/engine/world/types.ts";
 
 export const WORLD_API = "/game-world/api";
-export const WORLD_DIR = pathFrom(import.meta.url, `../../${WORLD_DB_DIR}`);
 /** Biggest area one deltas request may cover, in tiles. */
 export const MAX_DELTA_AREA = 1024 * 1024;
 
-const fileOf = (name: string) => `${WORLD_DIR}/${name}.db`;
 const relFile = (name: string) => (name === WORLD_DEFAULT ? SERVER_DB_PATH : `${WORLD_DB_DIR}/${name}.db`);
-
-/** Open dbs, by world name. The default world is the game's own instance. */
-const opened = new Map<string, mapServerDatabase>();
-
-/** The db of a world, opened once; null when the world has no file. */
-export async function worldDb(name: string): Promise<mapServerDatabase | null> {
-  if (name === WORLD_DEFAULT) return serverDataBase;
-  const db = opened.get(name);
-  if (db) return db;
-  if (!isValidWorldName(name) || !(await exists(fileOf(name)))) return null;
-  const fresh = new mapServerDatabase(fileOf(name));
-  opened.set(name, fresh);
-  return fresh;
-}
-
-/** Closes a world's db (the tests, and before a delete). */
-export function closeWorld(name: string): void {
-  const db = opened.get(name);
-  if (!db) return;
-  db.close();
-  opened.delete(name);
-}
 
 /** Names of every world: default first, then the *.db files of WORLD_DIR. */
 export async function worldNames(): Promise<string[]> {
@@ -113,9 +88,7 @@ export async function createWorld(
   const files = configs[mapConfig];
   if (!files) return { error: `no map config iso-config/generator-map/${mapConfig}/`, status: 400 };
   const { conf } = parseMapFiles(files);
-  await Deno.mkdir(WORLD_DIR, { recursive: true });
-  const db = new mapServerDatabase(fileOf(name));
-  opened.set(name, db);
+  const db = await createWorldDb(name);
   await db.setMeta(metaToRows({
     mapConfig,
     mapFiles: formatMapFiles(conf),

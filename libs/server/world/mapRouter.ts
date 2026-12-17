@@ -1,68 +1,64 @@
-import { Router } from "https://deno.land/x/oak/mod.ts";
-import { serverDataBase } from "./serverDatabase.ts";
+import { type Context, Router } from "https://deno.land/x/oak/mod.ts";
+import { MAP_API } from "../../engine/world/api.ts";
+import type { MapChunksReply, MapDeltasReply, MapFail, MapOk, MapSaveBody } from "../../engine/world/api.ts";
+import { worldDb } from "./serverDatabase.ts";
+import { WORLD_DEFAULT } from "../../engine/world/model.ts";
 
 const mapRouter = new Router();
 
-mapRouter.get("/api/map/deltas", (ctx) => {
-  const cx = parseInt(ctx.request.url.searchParams.get("cx") || "");
-  const cy = parseInt(ctx.request.url.searchParams.get("cy") || "");
+const fail = (ctx: Context, status: number, error: string) => {
+  ctx.response.status = status;
+  ctx.response.body = { success: false, error } satisfies MapFail;
+};
 
-  if (isNaN(cx) || isNaN(cy)) {
-    ctx.response.status = 400;
-    ctx.response.body = { success: false, error: "Invalid cx or cy" };
-    return;
-  }
+/** The db of the request's `world` (default when left out); null (and a 404) when there is none. */
+async function dbOf(ctx: Context, world: string | null | undefined) {
+  const name = world || WORLD_DEFAULT;
+  const db = await worldDb(name);
+  if (!db) fail(ctx, 404, `the world ${name} does not exist`);
+  return db;
+}
+
+mapRouter.get(MAP_API.deltas, async (ctx) => {
+  const params = ctx.request.url.searchParams;
+  const cx = parseInt(params.get("cx") || "");
+  const cy = parseInt(params.get("cy") || "");
+  if (isNaN(cx) || isNaN(cy)) return fail(ctx, 400, "Invalid cx or cy");
 
   try {
-    const deltas = serverDataBase.getDeltas(cx, cy);
-    ctx.response.body = { success: true, deltas };
+    const db = await dbOf(ctx, params.get("world"));
+    if (!db) return;
+    ctx.response.body = { success: true, deltas: db.getDeltas(cx, cy) } satisfies MapDeltasReply;
   } catch (error) {
-    ctx.response.status = 500;
-    // @ts-ignore error
-    ctx.response.body = { success: false, error: error.message };
+    fail(ctx, 500, (error as Error).message);
   }
 });
 
 // When each saved chunk was last changed: the game's startup sync.
-mapRouter.get("/api/map/chunks", (ctx) => {
+mapRouter.get(MAP_API.chunks, async (ctx) => {
   try {
-    ctx.response.body = { success: true, chunks: serverDataBase.getChunkTimes() };
+    const db = await dbOf(ctx, ctx.request.url.searchParams.get("world"));
+    if (!db) return;
+    ctx.response.body = { success: true, chunks: db.getChunkTimes() } satisfies MapChunksReply;
   } catch (error) {
-    ctx.response.status = 500;
-    // @ts-ignore error
-    ctx.response.body = { success: false, error: error.message };
+    fail(ctx, 500, (error as Error).message);
   }
 });
 
-mapRouter.post("/api/map/deltas", async (ctx) => {
+mapRouter.post(MAP_API.deltas, async (ctx) => {
   try {
-    const body = await ctx.request.body.json();
-    const { cx, cy, deltas, replace, updatedAt } = body ?? {};
+    const body = (await ctx.request.body.json()) as Partial<MapSaveBody> | null;
+    const { world, cx, cy, deltas, replace, updatedAt } = body ?? {};
+    if (cx === undefined || cy === undefined || !Array.isArray(deltas)) return fail(ctx, 400, "Missing cx, cy or deltas");
 
-    if (cx === undefined || cy === undefined || !Array.isArray(deltas)) {
-      ctx.response.status = 400;
-      ctx.response.body = { success: false, error: "Missing cx, cy or deltas" };
-      return;
-    }
-
-    console.log(
-      `[map/deltas] Saving ${deltas.length} deltas for chunk (${cx}, ${cy})${
-        replace === true ? " (replace)" : ""
-      }`,
-    );
-    await serverDataBase.saveDeltas(
-      cx,
-      cy,
-      deltas,
-      replace === true,
-      Number.isFinite(updatedAt) ? updatedAt : Date.now(),
-    );
-    ctx.response.body = { success: true };
+    const db = await dbOf(ctx, world);
+    if (!db) return;
+    console.log(`[map/deltas] Saving ${deltas.length} deltas for chunk (${cx}, ${cy})${replace === true ? " (replace)" : ""}`);
+    await db.saveDeltas(cx, cy, deltas, replace === true, Number.isFinite(updatedAt) ? updatedAt : Date.now());
+    ctx.response.body = { success: true } satisfies MapOk;
   } catch (error) {
-    ctx.response.status = 500;
-    // @ts-ignore error
-    ctx.response.body = { success: false, error: error.message };
+    fail(ctx, 500, (error as Error).message);
   }
 });
 
-export { mapRouter, serverDataBase };
+export { mapRouter };

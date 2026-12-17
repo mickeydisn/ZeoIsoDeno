@@ -12,7 +12,7 @@ import type { MapActions } from "@engine/map/actions/mapActions.ts";
 import { createMapModel } from "@iso-game/runtime/mapModel.ts";
 import { MapSyncManager } from "@iso-game/map/persistence/db/mapSyncManager.ts";
 import { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
-import { CachedPersistence } from "@iso-game/map/persistence/map/cachedPersistence.ts";
+import { CachedSync } from "@iso-game/map/persistence/map/cachedPersistence.ts";
 import {
   mapDB,
   type MapWebDatabase,
@@ -35,7 +35,7 @@ export type GameServices = {
   /** Chunk deltas: load and save through the local database. */
   persistence: MapWebPersistence;
   /** How the map restores a chunk: local database first, then the server. */
-  chunkLoader: CachedPersistence;
+  chunkSync: CachedSync;
   /** The browser database (IndexedDB): chunks and potions. */
   db: MapWebDatabase;
   /** Seed and entities (NPCs). */
@@ -48,11 +48,12 @@ export type GameServices = {
 export function createServices(): GameServices {
   const persistence = new MapWebPersistence();
   const sync = new MapSyncManager(persistence);
+  const chunkSync = new CachedSync(persistence);
   const model = createMapModel(({ map, actions }) => {
     const world = new World();
     const buildActions = new BuildingActions({ world, map, actions });
     return { world, buildActions };
-  });
+  }, chunkSync);
   // A tile edit marks its chunk for saving.
   model.map.onChange((tile) => {
     const chunk = model.map.getExistingChunk(tile.cx, tile.cy);
@@ -63,7 +64,7 @@ export function createServices(): GameServices {
     mapGen: model.map.source as GeneratorSource,
     sync,
     persistence,
-    chunkLoader: new CachedPersistence(persistence),
+    chunkSync,
     db: mapDB,
     state: new GameState(),
   };

@@ -3,6 +3,7 @@
  * Map-specific classes stay in map/; world and building dependencies are wired here.
  */
 import { MapStore } from "@engine/map/store.ts";
+import type { MapSync } from "@engine/map/sync.ts";
 import { GeneratorSource } from "@engine/map/source.ts";
 import { GameTile } from "@iso-game/map/gameTile.ts";
 import { MapActions } from "@engine/map/actions/mapActions.ts";
@@ -24,8 +25,10 @@ export type MapModelSetup = (context: {
 
 export function createMapModel(
   setup?: MapModelSetup,
+  sync?: MapSync,
 ): MapModel {
   const map = new MapStore(new GeneratorSource(), {
+    sync,
     tileFactory: (m, x, y, cx, cy, cell) => new GameTile(m, x, y, cx, cy, cell),
   });
   const actions = new MapActions(map);

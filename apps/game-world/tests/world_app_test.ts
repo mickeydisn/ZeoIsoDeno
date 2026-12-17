@@ -5,7 +5,8 @@
  *   deno test -A apps/game-world/tests   (from the repository root: map_data.db)
  */
 import { assert, assertEquals } from "@std/assert";
-import { closeWorld, createWorld, deleteWorld, listWorlds, readDeltas, readWorld, worldDb, WORLD_DIR } from "../worldFiles.ts";
+import { createWorld, deleteWorld, listWorlds, readDeltas, readWorld } from "../worldFiles.ts";
+import { closeWorld, WORLD_DIR, worldDb } from "../../../libs/server/world/serverDatabase.ts";
 import { parseMapFiles } from "../../../libs/engine/generator/map/conf.ts";
 import { MAP_TEMPLATE } from "../../../libs/engine/generator/map/model.ts";
 import { WORLD_DEFAULT } from "../../../libs/engine/world/model.ts";

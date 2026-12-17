@@ -13,7 +13,7 @@
  */
 
 import { mapDB } from "../db/mapWebDatabase.ts";
-import { mapServerPersistence } from "./mapServerPersistence.ts";
+import { gameServer } from "./cachedPersistence.ts";
 import { log } from "@engine/core/log.ts";
 
 export interface SyncResult {
@@ -27,7 +27,7 @@ export async function syncChunksAtStart(): Promise<SyncResult> {
   const out: SyncResult = { pushed: 0, pulled: 0, same: 0, failed: 0 };
   const [local, server] = await Promise.all([
     mapDB.getAllChunkMeta(),
-    mapServerPersistence.loadChunkTimes(),
+    gameServer.chunkTimes(),
   ]);
   const serverAt = new Map(server.map((c) => [`${c.cx}_${c.cy}`, c.updated]));
 
@@ -38,10 +38,10 @@ export async function syncChunksAtStart(): Promise<SyncResult> {
       if (remoteAt === undefined || localAt > remoteAt) {
         const deltas = await mapDB.loadDeltas(cx, cy);
         if (!deltas.length) continue;
-        await mapServerPersistence.saveChunkDeltas(cx, cy, deltas, true, localAt);
+        await gameServer.saveChunk(cx, cy, deltas, { replace: true, updatedAt: localAt });
         out.pushed++;
       } else if (remoteAt > localAt) {
-        const rows = await mapServerPersistence.loadChunkDeltas(cx, cy);
+        const rows = await gameServer.loadChunk(cx, cy);
         // Server rows are {x, y, data}; locally a delta is Tile.toDeltaJson().
         const deltas = rows
           .filter((r: any) => r.data && typeof r.data === "object")

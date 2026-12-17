@@ -1,5 +1,8 @@
 import { DB } from "https://deno.land/x/sqlite/mod.ts";
-import { SERVER_DB_PATH } from "../../engine/world/const.ts";
+import { SERVER_DB_PATH, WORLD_DB_DIR } from "../../engine/world/const.ts";
+import { isValidWorldName, WORLD_DEFAULT } from "../../engine/world/model.ts";
+import { pathFrom } from "../webApp.ts";
+import { exists } from "../files.ts";
 
 export class mapServerDatabase {
   private db: DB;
@@ -250,3 +253,39 @@ export class mapServerDatabase {
 }
 
 export const serverDataBase = new mapServerDatabase();
+
+/** Folder of the saved worlds (one <name>.db each). */
+export const WORLD_DIR = pathFrom(import.meta.url, `../../../${WORLD_DB_DIR}`);
+
+/** Db file of a world (not the default one). */
+export const worldFile = (name: string) => `${WORLD_DIR}/${name}.db`;
+
+/** Open dbs, by world name. The default world is serverDataBase. */
+const opened = new Map<string, mapServerDatabase>();
+
+/** The db of a world, opened once; null when the name is not valid or the world has no file. */
+export async function worldDb(name: string): Promise<mapServerDatabase | null> {
+  if (name === WORLD_DEFAULT) return serverDataBase;
+  const db = opened.get(name);
+  if (db) return db;
+  if (!isValidWorldName(name) || !(await exists(worldFile(name)))) return null;
+  const fresh = new mapServerDatabase(worldFile(name));
+  opened.set(name, fresh);
+  return fresh;
+}
+
+/** Makes the db file of a new world and keeps it open. */
+export async function createWorldDb(name: string): Promise<mapServerDatabase> {
+  await Deno.mkdir(WORLD_DIR, { recursive: true });
+  const db = new mapServerDatabase(worldFile(name));
+  opened.set(name, db);
+  return db;
+}
+
+/** Closes a world's db (the tests, and before a delete). */
+export function closeWorld(name: string): void {
+  const db = opened.get(name);
+  if (!db) return;
+  db.close();
+  opened.delete(name);
+}
