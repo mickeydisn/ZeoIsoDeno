@@ -7,10 +7,11 @@
  *
  *   gameWorker.postMessage(msgToWorker.setActiveTool({ toolId: "smooth" }));
  */
-import type { TGameIncomingMessages } from "../handlers/handlers.ts";
-
-/** Union of every screen → worker message. */
-export type ToWorkerMsg = TGameIncomingMessages;
+/** Plain union boundary for every screen → worker message. */
+export type ToWorkerMsg = {
+  action: string;
+  [key: string]: unknown;
+};
 export type ToWorkerName = ToWorkerMsg["action"];
 export type ToWorkerMsgOf<A extends ToWorkerName> = Extract<
   ToWorkerMsg,

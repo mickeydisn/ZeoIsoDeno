@@ -8,6 +8,11 @@ no `Deno.*`, no oak and imports nothing from `apps/`. The page
 Plan and reasons: [builder/PLAN.md](builder/PLAN.md), [builder/Review.md](builder/Review.md).
 The map model has its own notes: [../map/.agent/app-builder/AGENT.md](../map/.agent/app-builder/AGENT.md).
 
+**Contract with `libs/engine/`:** this folder is the *running game*: state,
+side effects, rendering, the worker. It calls the generators of `libs/engine/`
+and applies their output; it never re-implements them. Full text and the guard
+rail tests: [/AGENT.md](../../AGENT.md).
+
 ## 1. The layers
 
 ```
@@ -30,7 +35,10 @@ The rule: **a layer imports only from layers below it** (`features` →
 `core`). `tests/layers_test.ts` checks the rules the tree meets today
 (`core` imports nothing; `generators` only `map`/`world`/`core`; `map`,
 `world`, `render`, `tools` never import `features`; and so on). Add a rule
-there when a layer becomes clean.
+there when a layer becomes clean. Rules the tree does not meet yet (`map` must
+not import `world`/`generators`, `protocol` only `map`/`core`) and the import
+cycles are listed in the test (`PHASE_13`, `KNOWN_CYCLE_FILES`): those lists
+may only shrink (Review_02 Phase 13).
 
 **Where the tree differs from the plan (§5.2):** `tools/` and `handlers/` are
 still top folders (not `runtime/tools/`, `runtime/input/`); there is no

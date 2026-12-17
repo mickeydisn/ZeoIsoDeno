@@ -302,7 +302,7 @@ export class City {
     const tile = this.fm.getTile(newNode.x, newNode.y);
     const wcBuildTile = tile.wcBuild;
     if (wcBuildTile) {
-      const wcBuild = wcBuildTile.buildFactory;
+      const wcBuild = wcBuildTile.buildFactory as WcBuildFactory;
       if (!this.buildingNodes.includes(wcBuild)) {
         this.buildingNodes.push(wcBuild);
       }

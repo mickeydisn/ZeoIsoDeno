@@ -1,4 +1,4 @@
-import { CityEntity } from "./cityEntity.ts";
+import type { CityEntity } from "./cityEntity.ts";
 
 export type EntityGoalName = "randomMove";
 export type EntityGoal = {

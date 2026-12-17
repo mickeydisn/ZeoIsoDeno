@@ -66,7 +66,7 @@ export abstract class WcBuildFactory {
   public getWcTile(x: number, y: number): WcBuildTile {
     const wcBuildOnTile = this.fm.getTile(x, y).wcBuild;
     if (wcBuildOnTile) {
-      return wcBuildOnTile as WcBuildTile;
+      return wcBuildOnTile as unknown as WcBuildTile;
     }
     return new WcBuildTile(this.model, this, x, y);
   }

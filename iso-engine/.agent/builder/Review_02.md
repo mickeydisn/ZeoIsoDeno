@@ -421,22 +421,22 @@ Each phase is independent and ends with the full type check, the tests and
 `check-border.sh` green. Order is by value, not by dependency. Nothing here is started.
 
 ### Phase 12: Contract and guard rails (small, do first)
-- [ ] Write the `libs/engine/` vs `iso-engine/` contract (2.3) in a root
+- [x] Write the `libs/engine/` vs `iso-engine/` contract (2.3) in a root
   `AGENT.md` and in both folders' `AGENT.md`.
-- [ ] Add a cycle check (4.1, rule 2) and make it a test.
-- [ ] Add the missing `layers_test.ts` rules (`map`, `protocol`) — it will
+- [x] Add a cycle check (4.1, rule 2) and make it a test.
+- [x] Add the missing `layers_test.ts` rules (`map`, `protocol`) — it will
   **fail** today; write them as the target and list the failing imports as
   the work for Phase 13.
-- [ ] Fix the one red test (`perso-move_003`) or mark it known.
-- [ ] A protocol test for `apps/game-iso` (4.7).
+- [x] Fix the one red test (`perso-move_003`) 
+- [x] A protocol test for `apps/game-iso` (4.7).
 
 ### Phase 13: Break the `map` ↔ `generators` / `world` cycle
-- [ ] `Tile` holds plain data for building and entity; `WcBuildTile` and
+- [x] `Tile` holds plain data for building and entity; `WcBuildTile` and
   `CityEntity` read it (4.1).
-- [ ] `map/mapModel.ts` stops importing `World` and `WcBuildActions`: they
+- [x] `map/mapModel.ts` stops importing `World` and `WcBuildActions`: they
   arrive through the constructor.
-- [ ] `protocol/types.ts` only re-exports types from `map/`, `core/`.
-- [ ] `layers_test.ts` is green with the new rules.
+- [x] `protocol/types.ts` only re-exports types from `map/`, `core/`.
+- [x] `layers_test.ts` is green with the new rules.
 
 ### Phase 14: One city generator, one building generator
 - [ ] City: parity test (sim vs game on a fixed seed), then game adapter on

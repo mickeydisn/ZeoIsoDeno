@@ -1,9 +1,4 @@
-import { CityEntity } from "../../world/entity/cityEntity.ts";
 import { ItemsBox } from "./itemsBox.ts";
-import {
-  WcBuildTile,
-  WcBuildTileInfo,
-} from "../../generators/building/wcBuildTile.ts";
 import type { FactoryMap } from "../factory/factoryMap.ts";
 import type { GenCell, RecordRawItem } from "../factory/mapGenerator.ts";
 import { RawTile } from "./tileRaw.ts";
@@ -16,6 +11,22 @@ export type TileEntityInfo = {
   lvl: number;
 };
 
+export type TileEntity = TileEntityInfo;
+
+export type TileBuildInfo = {
+  possibleFace: unknown[];
+  isFaceConfigured: boolean;
+  isFaceConfiguredType: string;
+  computePosibleFace: unknown[];
+  score: number;
+  building: unknown;
+};
+
+export type TileBuild = {
+  buildFactory?: unknown;
+  toJsonInfo(): TileBuildInfo;
+};
+
 export type TileInfo = {
   x: number;
   y: number;
@@ -23,7 +34,7 @@ export type TileInfo = {
   currentColor: [number, number, number];
   isBlock: boolean;
   isFrise: boolean;
-  wcBuildTile: WcBuildTileInfo | null;
+  wcBuildTile: TileBuildInfo | null;
   items: RecordRawItem[];
   genItems: RecordRawItem[];
   entities: TileEntityInfo[];
@@ -51,12 +62,12 @@ export class Tile extends RawTile {
 
   items: RecordRawItem[] = [];
 
-  entities: CityEntity[] = [];
+  entities: TileEntity[] = [];
   temporaryItems: any[] = [];
 
   itemsBox?: ItemsBox;
   cityNode?: any;
-  wcBuild?: WcBuildTile;
+  wcBuild?: TileBuild;
 
   constructor(fm: FactoryMap, x: number, y: number, cx: number, cy: number, cell: GenCell) {
     super(x, y, cell);
@@ -127,13 +138,13 @@ export class Tile extends RawTile {
   }
 
   // ==============================
-  addEntity(entity: CityEntity) {
+  addEntity(entity: TileEntity) {
     // if (this.isFrise) return;
     if (!this.entities.includes(entity)) {
       this.entities.push(entity);
     }
   }
-  removeEntity(entity: CityEntity) {
+  removeEntity(entity: TileEntity) {
     // if (this.isFrise) return;
     const index = this.entities.indexOf(entity);
     if (index > -1) {

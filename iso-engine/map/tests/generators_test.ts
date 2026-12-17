@@ -11,10 +11,21 @@ import { DEFAULT_CITY_PARAM } from "@engine/generator/city/conf.ts";
 import { ACTION_REGISTRY } from "../action/actions/registry.ts";
 import { getBuildingConfigList } from "../../generators/building/buildingConfigRegistry.ts";
 import type { Chunk } from "../object/chunk.ts";
+import { World } from "../../world/world.ts";
+import { WcBuildActions } from "../../generators/building/wcBuildAction.ts";
 
 // No browser database here: the save queue only records which chunks it was asked to save.
 const saved = new Set<Chunk>();
-const model = createMapModel({ markChunkDirty: (chunk: Chunk) => void saved.add(chunk) });
+const model = createMapModel(
+  { markChunkDirty: (chunk: Chunk) => void saved.add(chunk) },
+  ({ map, actions }) => {
+    const world = new World();
+    return {
+      world,
+      buildActions: new WcBuildActions({ world, map, actions }),
+    };
+  },
+);
 
 /**
  * Tiles of the marked chunks that were edited: blocked, frise, other colour or

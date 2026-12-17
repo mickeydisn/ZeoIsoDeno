@@ -3,7 +3,7 @@ import { AXE_DIRECTION } from "../../map/object/const.ts";
 import { World } from "../../world/world.ts";
 import { WcConfTile } from "./wcAbstractBuildConf.ts";
 import { equalFaceList, filterAxeFacesKey, WcFace } from "./wcBuildFace.ts";
-import { WcBuildFactory } from "./wcBuildFactory.ts";
+import type { WcBuildFactory } from "./wcBuildFactory.ts";
 import type { TileModel } from "../../map/mapModel.ts";
 import { WcBuildTileDrawer } from "./wcBuildTileDrawer.ts";
 import { pickRandomWeightedObject } from "./wcUtils.ts";
@@ -65,7 +65,7 @@ export class WcBuildTile extends WcBuildTileDrawer {
 
   get nearExistingWcTiles(): (WcBuildTile | null)[] {
     return this.tile.nearTiles.map((tile: Tile) => {
-      return tile.wcBuild ? tile.wcBuild : null;
+      return tile.wcBuild ? tile.wcBuild as unknown as WcBuildTile : null;
     });
   }
 

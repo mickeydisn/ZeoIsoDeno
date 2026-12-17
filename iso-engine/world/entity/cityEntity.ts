@@ -2,7 +2,7 @@
 import { PathFactory } from "../../generators/city/pathFactory.ts";
 import type { FactoryMap } from "../../map/factory/factoryMap.ts";
 import { Tile } from "../../map/object/tile.ts";
-import { World } from "../world.ts";
+import type { World } from "../world.ts";
 import { CITIZEN_NAME } from "./CitizenTraits.ts";
 import { EntityBehavior, EntityGoal } from "./typeEntityBehavior.ts";
 import { DirectionTurner } from "../../render/anim/directionTurner.ts";
