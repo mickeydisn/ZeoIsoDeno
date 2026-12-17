@@ -85,6 +85,7 @@ export class CanvasMapDrawers {
     });
 
     const tilesMatrix = new TilesMatrixAvg(
+      _ctx.services.map,
       drawConf.mapGridSize,
       0,
       0,

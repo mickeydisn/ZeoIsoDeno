@@ -1,21 +1,19 @@
 import { Chunk, CHUNK_SIZE } from "../object/chunk.ts";
-import { RawTile } from "../object/tileRaw.ts";
+import type { MapGenerator } from "./mapGenerator.ts";
 import { Tile } from "../object/tile.ts";
 import type { IMapPersistence } from "../interface.ts";
 import { mapServerPersistence } from "../persistence/map/mapServerPersistence.ts";
 
 export class FactoryMap {
-  private static instance: FactoryMap;
-  public static getInstance(): FactoryMap {
-    return FactoryMap.instance ??= new FactoryMap();
-  }
-
   chunkIndex: Map<number, Map<number, Chunk>> = new Map();
 
   private persistence: IMapPersistence | null = null;
 
-  constructor() {
-    // this.getChunk(0, 0);
+  /** The terrain generator: chunks and tiles are made from it. */
+  readonly gen: MapGenerator;
+
+  constructor(gen: MapGenerator) {
+    this.gen = gen;
   }
 
   /**
@@ -40,7 +38,7 @@ export class FactoryMap {
     const chunkRow = this.chunkIndex.get(cx)!;
     if (!chunkRow.has(cy)) {
       console.log(`[FactoryMap] Requesting chunk (${cx}, ${cy})`);
-      const chunk = new Chunk(cx, cy);
+      const chunk = new Chunk(this, cx, cy);
       chunkRow.set(cy, chunk);
       // Fire-and-forget: load saved deltas after chunk generation
       this.loadChunkDeltas(chunk).then(() => {
@@ -125,18 +123,18 @@ export class FactoryMap {
   getTileNoGen(x: number, y: number) {
     const [cx, cy, modx, mody] = this.chunkPoint(x, y);
     const chunk = this.getExistingChunk(cx, cy);
-    return chunk ? chunk.get(modx, mody) : new Tile(x, y, cx, cy);
+    return chunk ? chunk.get(modx, mody) : new Tile(this, x, y, cx, cy, this.gen.cellAt(x, y));
   }
 
   getTileColor(x: number, y: number) {
     const [cx, cy, modx, mody] = this.chunkPoint(x, y);
     const chunk = this.getExistingChunk(cx, cy);
-    return chunk ? chunk.get(modx, mody)?.color : new RawTile(x, y).genColor;
+    return chunk ? chunk.get(modx, mody)?.color : this.gen.cellAt(x, y).genColor;
   }
 
   getTileLvl(x: number, y: number) {
     const [cx, cy, modx, mody] = this.chunkPoint(x, y);
     const chunk = this.getExistingChunk(cx, cy);
-    return chunk ? chunk.get(modx, mody)?.lvl : new RawTile(x, y).genLvl2;
+    return chunk ? chunk.get(modx, mody)?.lvl : this.gen.cellAt(x, y).genLvl2;
   }
 }

@@ -21,6 +21,12 @@ export type BaseTileActionConfig = {
   y: number;
 };
 
+/**
+ * Any action, by its `func` name, with the fields of that action (what the
+ * generators build). `cmd.*` gives typed configs; both are accepted.
+ */
+export type TileActionConf = BaseTileActionConfig & Record<string, unknown>;
+
 // ---------------------
 // Action meta — optional descriptor for the UI (craft dialog, help, etc.)
 // ---------------------

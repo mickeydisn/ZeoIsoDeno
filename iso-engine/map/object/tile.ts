@@ -4,7 +4,7 @@ import {
   WcBuildTile,
   WcBuildTileInfo,
 } from "../generator/wcBuilding2/wcBuildTile.ts";
-import { FactoryMap } from "../factory/factoryMap.ts";
+import type { FactoryMap } from "../factory/factoryMap.ts";
 import type { GenCell, RecordRawItem } from "../factory/mapGenerator.ts";
 import { RawTile } from "./tileRaw.ts";
 import { AXE_DIRECTION, AXE_DIRECTION2 } from "./const.ts";
@@ -40,6 +40,8 @@ export type TileInfo = {
 export class Tile extends RawTile {
   cx: number;
   cy: number;
+  /** The map this tile belongs to (its neighbours and its chunk). */
+  readonly fm: FactoryMap;
 
   _currentLvl: number;
   _currentColor: Uint8Array;
@@ -56,12 +58,13 @@ export class Tile extends RawTile {
   cityNode?: any;
   wcBuild?: WcBuildTile;
 
-  constructor(x: number, y: number, cx: number, cy: number, cell?: GenCell) {
+  constructor(fm: FactoryMap, x: number, y: number, cx: number, cy: number, cell: GenCell) {
     super(x, y, cell);
+    this.fm = fm;
     this.cx = cx;
     this.cy = cy;
-    // A chunk tile starts on its smoothed level, a lone tile on genLvl2.
-    this._currentLvl = cell?.lvl ?? this.genLvl2;
+    // A chunk tile starts on its smoothed level (a lone cell: genLvl2).
+    this._currentLvl = cell.lvl;
     this._currentColor = this.genColor;
     // A copy: items is edited in place (push, splice), and genItems must stay
     // the generated reference that checkDirty()/toDeltaJson() compare with.
@@ -259,20 +262,20 @@ export class Tile extends RawTile {
   get nearTiles() {
     return [0, 1, 2, 3].map((axe) => {
       const [dx, dy] = AXE_DIRECTION[axe];
-      return FactoryMap.getInstance().getTile(this.x + dx, this.y + dy);
+      return this.fm.getTile(this.x + dx, this.y + dy);
     });
   }
 
   get nearCrossTiles() {
     return [0, 1, 2, 3].map((axe) => {
       const [dx, dy] = AXE_DIRECTION2[axe];
-      return FactoryMap.getInstance().getTile(this.x + dx, this.y + dy);
+      return this.fm.getTile(this.x + dx, this.y + dy);
     });
   }
   nearTilesAxe(size = 1) {
     return [0, 1, 2, 3].map((axe) => {
       const [dx, dy] = AXE_DIRECTION[axe];
-      return FactoryMap.getInstance().getTile(
+      return this.fm.getTile(
         this.x + dx * size,
         this.y + dy * size,
       );
@@ -283,7 +286,7 @@ export class Tile extends RawTile {
   }
 
   get getChuck() {
-    return FactoryMap.getInstance().getChunk(this.cx, this.cy);
+    return this.fm.getChunk(this.cx, this.cy);
   }
   get isLoaded() {
     return this.getChuck?.isLoaded ?? false;

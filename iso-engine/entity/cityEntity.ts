@@ -1,6 +1,6 @@
 // import { PathFactory } from "../path.js";
 import { PathFactory } from "../map/generator/city/pathFactory.ts";
-import { FactoryMap } from "../map/factory/factoryMap.ts";
+import type { FactoryMap } from "../map/factory/factoryMap.ts";
 import { Tile } from "../map/object/tile.ts";
 import { World } from "../word.ts";
 import { CITIZEN_NAME } from "./CitizenTrais.ts";
@@ -31,13 +31,13 @@ export class CityEntity {
   currentGoal: EntityGoal | null;
   nextGoalList: EntityGoal[] = [];
 
-  constructor(world: World, _conf = {}) {
+  constructor(world: World, fm: FactoryMap, _conf = {}) {
     this.world = world;
     this.world.entities.push(this);
 
-    this.fm = FactoryMap.getInstance();
+    this.fm = fm;
 
-    this.tile = FactoryMap.getInstance().getTile(0, 0);
+    this.tile = fm.getTile(0, 0);
 
     this.lvl = 0;
     const randomId = Math.floor(Math.random() * 27) + 1;
@@ -308,7 +308,7 @@ const behaviorMove_getPath = {
   },
 
   do: (entity: CityEntity) => {
-    const pathFactory = new PathFactory(entity.world);
+    const pathFactory = new PathFactory(entity.fm);
     // pathFactory.isValideTile = (tile: Tile) => true;
     const currentGoal = entity.currentGoal as EntityGoal;
     const moveTilesPath = pathFactory.createPath(

@@ -26,7 +26,7 @@ function applyAvgLvl(
   ctx: ActionContext,
 ): void {
   const tile = ctx.fm.getTile(x, y);
-  const box = new TilesMatrix(size, x, y);
+  const box = new TilesMatrix(ctx.fm, size, x, y);
   let sum = 0;
   let count = 0;
   box.tiles.forEach((row) =>
@@ -150,7 +150,7 @@ export const lvlFlatSquare = defineAction<"lvlFlatSquare", LvlConfig>(
   "lvlFlatSquare",
   (conf, ctx) => {
     const centre = ctx.fm.getTile(conf.x, conf.y);
-    const box = new TilesMatrix(conf.size ?? 1, conf.x, conf.y);
+    const box = new TilesMatrix(ctx.fm, conf.size ?? 1, conf.x, conf.y);
     box.tiles.forEach((row) =>
       row.forEach((cell) => {
         cell.lvl = centre.lvl;
@@ -183,7 +183,7 @@ export const lvlAvgSquare = defineAction<"lvlAvgSquare", LvlConfig>(
   "lvlAvgSquare",
   (conf, ctx) => {
     const size = conf.size ?? 1;
-    const box = new TilesMatrix(size, conf.x, conf.y);
+    const box = new TilesMatrix(ctx.fm, size, conf.x, conf.y);
     box.tiles.forEach((row) =>
       row.forEach((cell) => applyAvgLvl(cell.x, cell.y, 3, ctx))
     );
@@ -238,7 +238,7 @@ export const lvlByStep = defineAction<"lvlByStep", LvlConfig>(
   "lvlByStep",
   (conf, ctx) => {
     const size = conf.size ?? 1;
-    const box = new TilesMatrix(size, conf.x, conf.y);
+    const box = new TilesMatrix(ctx.fm, size, conf.x, conf.y);
     box.tiles.forEach((row) =>
       row.forEach((cell) => applyStepLvl(cell.x, cell.y, ctx))
     );

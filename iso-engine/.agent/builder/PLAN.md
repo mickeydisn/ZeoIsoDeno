@@ -804,26 +804,82 @@ old entity versions (§4.6, §4.7, §6.7).
       `generators/building/` after Phase 11). The tool imports the registry,
       never the reverse.
       Done in Phase 7: `map/generator/wcBuilding2/buildingConfigRegistry.ts`.
-- [ ] Add a header to `action_deprecated/`: "do not import from new code".
-- [ ] City: replace `action_deprecated` calls with `cmd.*` + `TilesActions`,
+- [x] Add a header to `action_deprecated/`: "do not import from new code".
+      **Different:** skipped: the folder was archived in the same phase (see
+      below), with a `README.md` there saying the same.
+- [x] City: replace `action_deprecated` calls with `cmd.*` + `TilesActions`,
       or call `libs/engine/generator/city/sim` (already a port). Run
       `apps/generator-city/tests/city_test.ts` before and after.
-- [ ] Buildings: same for `wcBuilding2`. First decide (and write here)
+      The city draws through `TilesActions.doAction({ func, … })` of
+      `map/action/` (every `func` it uses is in the registry). **Different:**
+      `city_test.ts` tests the `libs/engine` port, not the game's city, so it
+      cannot show a change here. Instead: the same scene on the last commit
+      and on the working tree (a city at (-600, -600) and every building type,
+      `Math.random` seeded): 42 nodes, 3997 edited tiles, same hash of
+      their colours / items / flags, same sum of levels, both times.
+      **Different:** the city and the buildings are now *saved*. The old
+      `TilesActions` never marked chunks dirty, the new one does (autosave).
+      `lvlSet` with level 0 now sets 0 (the old one ignored it); nothing
+      calls it with 0.
+- [x] Buildings: same for `wcBuilding2`. First decide (and write here)
       whether `libs/engine/generator/building` can replace it or not.
-- [ ] Move `action_deprecated/` to `__archive__/iso-engine/`.
-- [ ] Add `defineStructure(key, conf => TileCommandBuilder)` and register
+      **Decision: it cannot, now.** `libs/engine/generator/building` is another
+      generator (solver, grow / close / repair phases, edge graph, its own
+      random numbers, configs of `iso-config/generator-building`), not a port
+      of `wcBuilding2`: the buildings would look different and need
+      play-testing. `wcBuilding2` stays; it draws through the new actions.
+- [x] Move `action_deprecated/` to `__archive__/iso-engine/`.
+      `__archive__/iso-engine/action_deprecated/` (+ README).
+      `WcConfTileFunction` gained the `func` field the data already had (the
+      type hid it, and the old call passed no `func` as far as TypeScript
+      knew).
+- [x] Add `defineStructure(key, conf => TileCommandBuilder)` and register
       the structures of `drawStrucutre/`; optional `place_structure` tool.
+      `map/action/drawStrucutre/registry.ts`: `defineStructure(key, draw)`,
+      `STRUCTURE_REGISTRY` (10 structures), `drawStructure(key, x, y, params)`.
+      **Different:** `draw` takes `(x, y, params)` and returns the action
+      list, like the existing `actionDrawX` functions (a builder per config
+      would have meant rewriting all ten). No `place_structure` tool: a tool
+      needs a form in the web app. `tests/structures_test.ts`: every
+      structure builds, and only with registered actions.
 - [ ] Entities: wire v3 (goals + scripts) in place of `cityEntity.ts` (v1);
       archive v1.
+      Not done. v3 is not a drop-in: it draws the `ghost` asset (v1: the
+      `PersoCity-NN` sprites), has no `DirectionTurner` (smooth turning), is
+      slower (0.015 vs 0.06), and the renderer, `Tile.toJsonInfo` and the
+      NPC path code read v1's names (`items`, `assetkey`). Wiring it changes
+      what the player sees: needs play-testing. Both versions now take the map
+      as an argument (`new CityEntity(world, fm, conf)`).
 - [ ] Play a city and a few buildings; reload; NPCs move.
-- [ ] Left over from Phase 8: the map model (`map/factory/`,
+      Not done: needs a browser.
+- [x] Left over from Phase 8: the map model (`map/factory/`,
       `map/object/tile.ts`, `tilesMatrix.ts`, `map/generator/`, `entity/`)
       gets `FactoryMap` / `TilesActions` / `World` from its caller, not
       from `getInstance()`; then `createServices()` builds them with `new`
       and the `getInstance()`s go away.
+      `map/mapModel.ts`: `MapModel` and `createMapModel(saver)`;
+      `FactoryMap(gen)`, `Chunk(fm, …)`, `Tile(fm, …)` (it keeps `tile.fm`),
+      `TilesActions(fm, saver)`, `WcBuildActions(model)`, `City(model, …)`,
+      `PathFactory(fm)`, `new World()`, entities take `fm`. `getInstance()` is
+      gone for `FactoryMap`, `TilesActions`, `WcBuildActions`, `World`,
+      `MapGenerator`. **Not removed:** `MapSyncManager`, `MapWebPersistence`
+      and `mapDB` (the browser side of saving, in `map/persistence/`): they
+      are not model code. Dead code removed on the way:
+      `TilesMatrixSelected`, the unused `world` fields.
 
 **Done when:** no file imports `action_deprecated/`, `entity/` holds one
 version, and the model imports nothing from `tools/`.
+Two of three: `action_deprecated/` is archived and nothing imports it, and
+the model imports nothing from `tools/` (checked with grep); `entity/` still
+holds v1 and v3.
+
+**Status (Phase 10):** type check of the 3 entry points: 0 errors; the full
+check: the same 14 errors as before; checks block: 54 passed; all tests: 213
+passed, 1 failed (the known `perso-move`); lint: 44 findings against 45 on
+the last commit. Bundles: page 176 KB (-70 KB), worker 369 KB (-10 KB). New
+tests: `generators_test.ts` (a building of every type, a city road, a whole
+city: tiles change and chunks are marked for saving) and
+`structures_test.ts`. Not run: the browser smoke test.
 
 ---
 

@@ -48,11 +48,6 @@ type Noise = ReturnType<typeof noiseGrid>;
 type Tiles = ReturnType<typeof tilesGrid>;
 
 export class MapGenerator {
-  private static instance: MapGenerator;
-  public static getInstance(): MapGenerator {
-    return MapGenerator.instance ??= new MapGenerator();
-  }
-
   conf!: MapConf;
   private cm!: CompiledMap;
 

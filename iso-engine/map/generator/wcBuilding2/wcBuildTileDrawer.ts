@@ -1,6 +1,7 @@
-import { FactoryMap } from "../../factory/factoryMap.ts";
-import { TilesActions } from "../action_deprecated/tileActions.ts";
-import { World } from "../../../word.ts";
+import type { FactoryMap } from "../../factory/factoryMap.ts";
+import type { TilesActions } from "../../action/tilesActions.ts";
+import type { World } from "../../../word.ts";
+import type { TileModel } from "../../mapModel.ts";
 import {
   WcConfTile,
   WcConfTileAsset,
@@ -15,22 +16,23 @@ export class WcBuildTileDrawer {
   public y: number;
   // protected drawConf: WcConfTile;
 
-  constructor(world: World, x: number, y: number) {
-    this.world = world;
-    this.fm = FactoryMap.getInstance();
-    this.ta = TilesActions.getInstance();
+  constructor(model: TileModel, x: number, y: number) {
+    this.world = model.world;
+    this.fm = model.map;
+    this.ta = model.actions;
 
     this.x = x;
     this.y = y;
   }
 
   protected _applyBuildItemList(drawConf: WcConfTile): void {
-    this.ta.clearItem({ x: this.x, y: this.y });
+    this.ta.doAction({ func: "clearItem", x: this.x, y: this.y });
 
     (drawConf.assets || []).forEach((item: WcConfTileAsset) => {
       const h = item.h ? item.h : 0;
       if (item.key) {
-        this.ta.itemAddKey({
+        this.ta.doAction({
+          func: "itemAddKey",
           x: this.x,
           y: this.y,
           assetKey: item.key,
@@ -43,7 +45,7 @@ export class WcBuildTileDrawer {
 
   protected _applyBuildFunction(drawConf: WcConfTile): void {
     (drawConf.functions || []).forEach((conf: WcConfTileFunction) => {
-      this.ta.doAction({ x: this.x, y: this.y, ...conf });
+      if (conf.func) this.ta.doAction({ ...conf, func: conf.func, x: this.x, y: this.y });
     });
   }
 

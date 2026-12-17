@@ -4,6 +4,7 @@ import { World } from "../../../word.ts";
 import { WcConfTile } from "./wcAbstractBuildConf.ts";
 import { equalFaceList, filterAxeFacesKey, WcFace } from "./wcBuildFace.ts";
 import { WcBuildFactory } from "./wcBuildFactory.ts";
+import type { TileModel } from "../../mapModel.ts";
 import { WcBuildTileDrawer } from "./wcBuildTileDrawer.ts";
 import { pickRandomWeightedObject } from "./wcUtils.ts";
 
@@ -30,13 +31,13 @@ export class WcBuildTile extends WcBuildTileDrawer {
   public savePossibleFace: WcFace[];
 
   constructor(
-    world: World,
+    model: TileModel,
     buildFactory: WcBuildFactory,
     x: number,
     y: number,
     _depth: number = 0,
   ) {
-    super(world, x, y);
+    super(model, x, y);
     this.tile = this.fm.getTile(this.x, this.y);
     this.tile.wcBuild = this;
     this._depth = _depth;

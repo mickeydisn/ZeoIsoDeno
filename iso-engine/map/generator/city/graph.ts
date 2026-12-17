@@ -1,4 +1,4 @@
-import { FactoryMap } from "../../factory/factoryMap.ts";
+import type { FactoryMap } from "../../factory/factoryMap.ts";
 import { Tile } from "../../object/tile.ts";
 import { World } from "../../../word.ts";
 import { NodeMap } from "./nodeMap.ts";
@@ -46,7 +46,7 @@ export class GraphTileNode {
   constructor(world: World, tile: Tile, alphaPath: number) {
     this.world = world;
     this.tile = tile;
-    this.fm = FactoryMap.getInstance();
+    this.fm = tile.fm;
     this.nodeMap = new NodeMap(tile.x, tile.y, alphaPath);
     this.parents = [];
     this.childs = [];
@@ -240,7 +240,7 @@ export class GraphTileNode {
     // Use pathfinder to check the truck path lenght ( filter > conf.length + 5)
     let bestNode = nodeFilterC.shift();
     while (bestNode) {
-      const path = new PathFactory(this.world);
+      const path = new PathFactory(this.fm);
       const tileList = path.createPath({ x: this.tile.x, y: this.tile.y }, {
         x: bestNode.node.tile.x,
         y: bestNode.node.tile.y,

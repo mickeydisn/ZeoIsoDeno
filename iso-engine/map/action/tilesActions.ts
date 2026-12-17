@@ -1,17 +1,11 @@
-// import { World } from "../../word.ts";
-import { FactoryMap } from "../factory/factoryMap.ts";
+import type { FactoryMap } from "../factory/factoryMap.ts";
 import { Tile } from "../object/tile.ts";
-import { mapSyncManager } from "../persistence/db/mapSyncManager.ts";
+import type { ChunkSaver } from "../mapModel.ts";
 import { ACTION_REGISTRY } from "./actions/registry.ts";
-import { ActionContext, BaseTileActionConfig } from "./utils/types.ts";
+import { ActionContext, BaseTileActionConfig, TileActionConf } from "./utils/types.ts";
 
 
 export class TilesActions {
-  private static instance: TilesActions;
-  public static getInstance(): TilesActions {
-    return (TilesActions.instance ??= new TilesActions());
-  }
-
   // ─── State ──────────────────────────────────────────────────────────────────
 
   private ctx: ActionContext;
@@ -21,9 +15,10 @@ export class TilesActions {
 
   // ─── Constructor ────────────────────────────────────────────────────────────
 
-  constructor() {
-    // const world = World.getInstance();
-    const fm = FactoryMap.getInstance();
+  private saver: ChunkSaver;
+
+  constructor(fm: FactoryMap, saver: ChunkSaver) {
+    this.saver = saver;
 
     this.ctx = {
       fm,
@@ -48,14 +43,14 @@ export class TilesActions {
     return this.ctx.listTilesWithTempItems;
   }
 
-  doAction(conf: BaseTileActionConfig): void {
+  doAction(conf: TileActionConf): void {
     if (conf.func && this.index[conf.func]) {
       this.index[conf.func](conf);
       this.handleAutoSave();
     }
   }
 
-  doActions(confs: BaseTileActionConfig[]): void {
+  doActions(confs: TileActionConf[]): void {
     for (const conf of confs) {
       this.doAction(conf);
     }
@@ -77,7 +72,7 @@ export class TilesActions {
     });
 
     affectedChunks.forEach((chunk) => {
-      mapSyncManager.markChunkDirty(chunk);
+      this.saver.markChunkDirty(chunk);
     });
 
     // Clear the updated list after processing

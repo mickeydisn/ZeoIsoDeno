@@ -1,4 +1,4 @@
-import { type GenCell, MapGenerator, type RecordRawItem } from "../factory/mapGenerator.ts";
+import type { GenCell, RecordRawItem } from "../factory/mapGenerator.ts";
 
 /** What the map generator says about a tile (libs/engine/generator/map): read-only values. */
 export class RawTile {
@@ -27,8 +27,8 @@ export class RawTile {
   genColor: Uint8Array;
   genItems: Array<RecordRawItem>;
 
-  /** `cell` from a chunk; without it, the tile is generated alone (not smoothed). */
-  constructor(x: number, y: number, cell: GenCell = MapGenerator.getInstance().cellAt(x, y)) {
+  /** `cell` from `MapGenerator.chunk()` or `.cellAt()` (alone: not smoothed). */
+  constructor(x: number, y: number, cell: GenCell) {
     this.x = x;
     this.y = y;
     this.rLvl = cell.rLvl;

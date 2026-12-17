@@ -16,8 +16,9 @@ import { WcBuildConf_House5 } from "./buildConf_house5";
 import { WcBuildConf_House6a } from "./buildConf_house6a";
 import { WcBuildConf_Place3 } from "./buildConf_place3";
 */
-import { FactoryMap } from "../../factory/factoryMap.ts";
-import { World } from "../../../word.ts";
+import type { FactoryMap } from "../../factory/factoryMap.ts";
+import type { World } from "../../../word.ts";
+import type { TileModel } from "../../mapModel.ts";
 import { WcAbstractBuildConf, WcConfTile } from "./wcAbstractBuildConf.ts";
 import { WcBuildTile } from "./wcBuildTile.ts";
 // ====================================================
@@ -29,13 +30,15 @@ export abstract class WcBuildFactory {
   public x: number = 0;
   public y: number = 0;
 
+  protected model: TileModel;
   protected world: World;
   protected fm: FactoryMap;
   public allTiles: WcBuildTile[];
 
-  constructor(world: World, conf: WcAbstractBuildConf) {
-    this.world = world;
-    this.fm = FactoryMap.getInstance();
+  constructor(model: TileModel, conf: WcAbstractBuildConf) {
+    this.model = model;
+    this.world = model.world;
+    this.fm = model.map;
     this.configuration = conf;
 
     this.allTiles = [];
@@ -61,11 +64,11 @@ export abstract class WcBuildFactory {
   // -------------------------------
 
   public getWcTile(x: number, y: number): WcBuildTile {
-    const wcBuildOnTile = FactoryMap.getInstance().getTile(x, y).wcBuild;
+    const wcBuildOnTile = this.fm.getTile(x, y).wcBuild;
     if (wcBuildOnTile) {
       return wcBuildOnTile as WcBuildTile;
     }
-    return new WcBuildTile(this.world, this, x, y);
+    return new WcBuildTile(this.model, this, x, y);
   }
 
   // -------------------------------
@@ -109,8 +112,8 @@ export class WcBuildFactoryGenarator extends WcBuildFactory {
   protected mainTile!: WcBuildTile;
   protected mainLvl!: number;
 
-  constructor(world: World, conf: WcAbstractBuildConf) {
-    super(world, conf);
+  constructor(model: TileModel, conf: WcAbstractBuildConf) {
+    super(model, conf);
   }
 
   // =============================================

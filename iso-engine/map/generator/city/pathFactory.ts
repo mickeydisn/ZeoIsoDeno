@@ -1,16 +1,12 @@
-import { World } from "../../../word.ts";
-import { FactoryMap } from "../../factory/factoryMap.ts";
+import type { FactoryMap } from "../../factory/factoryMap.ts";
 import { Tile } from "../../object/tile.ts";
-import {
-  TilesActions,
-  TypeTileActionConfig,
-} from "../action_deprecated/tileActions.ts";
+import type { TileActionConf } from "../../action/utils/types.ts";
 import { CityPathParamSection } from "@engine/generator/city/conf.ts";
 
 export function actionDrawPathAndPlatform(
   tileList: Tile[],
   param: CityPathParamSection,
-): TypeTileActionConfig[] {
+): TileActionConf[] {
   return [
     ...actionDrawPath_Smooth_Large(tileList, param),
     ...actionDrawPath_Smooth_Close(tileList, param),
@@ -22,7 +18,7 @@ export function actionDrawPathAndPlatform(
 export function actionDrawPath(
   tileList: Tile[],
   param: CityPathParamSection,
-): TypeTileActionConfig[] {
+): TileActionConf[] {
   return [
     ...actionDrawPath_Smooth_Large(tileList, param),
     ...actionDrawPath_Smooth_Close(tileList, param),
@@ -33,7 +29,7 @@ export function actionDrawPath(
 export function actionDrawPath_Smooth_Large(
   tileList: Tile[],
   param: CityPathParamSection,
-): TypeTileActionConfig[] {
+): TileActionConf[] {
   return [
     {
       func: "lvlAvgSquare",
@@ -65,7 +61,7 @@ export function actionDrawPath_Smooth_Large(
 export function actionDrawPath_Smooth_Close(
   tileList: Tile[],
   param: CityPathParamSection,
-): TypeTileActionConfig[] {
+): TileActionConf[] {
   return [
     ...tileList.map((tile) => {
       return [
@@ -97,7 +93,7 @@ export function actionDrawPath_Smooth_Close(
 export function actionDrawPath_EndPlatform(
   tileList: Tile[],
   param: CityPathParamSection,
-): TypeTileActionConfig[] {
+): TileActionConf[] {
   return [
     {
       func: "colorSquare",
@@ -130,7 +126,7 @@ export function actionDrawPath_EndPlatform(
 export function actionDrawPath_FrisePath(
   tileList: Tile[],
   param: CityPathParamSection,
-): TypeTileActionConfig[] {
+): TileActionConf[] {
   return [
     ...tileList.map((tile) => {
       return [
@@ -154,9 +150,7 @@ export type PathFactoryConfig = {
 };
 
 export class PathFactory {
-  world: World;
   fm: FactoryMap;
-  ta: TilesActions;
   maxLvlDiff: number;
   propagateLimit: number;
   colapseLimit: number;
@@ -168,11 +162,9 @@ export class PathFactory {
   private parentIndex: Record<string, Tile> = {};
 
   constructor(
-    world: World,
+    fm: FactoryMap,
   ) {
-    this.world = world;
-    this.fm = FactoryMap.getInstance();
-    this.ta = TilesActions.getInstance();
+    this.fm = fm;
 
     this.maxLvlDiff = 1;
     this.propagateLimit = 2000;

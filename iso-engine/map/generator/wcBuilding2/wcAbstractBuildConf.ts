@@ -26,6 +26,8 @@ export interface WcConfTileAsset {
 }
 
 export interface WcConfTileFunction {
+  /** Tile action to run (`lvlAvgSquare`…), with the fields below. */
+  func?: string;
   key?: string;
   keyR?: number;
   sufix?: string;

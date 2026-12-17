@@ -37,13 +37,13 @@ map/
   interface.ts         IMapPersistence only (stale: the classes are the truth). The other I* interfaces were removed.
   object/              data classes
     tileRaw.ts         RawTile: generated-only values (noise r*, f*, genLvl2, genColor, genItems, rawBiome)
-    tile.ts            Tile extends RawTile: current state + dirty / delta logic
+    tile.ts            Tile extends RawTile: current state + dirty / delta logic; holds its `fm` (neighbours, chunk)
     chunk.ts           CHUNK_SIZE = 32; BaseChunk → ChunkGen (generate + smooth) → Chunk (getDeltas / applyDeltas)
-    tilesMatrix.ts     TilesMatrixSelected: a rectangle of tiles (avg lvl, ...)
+    tilesMatrix.ts     TilesMatrix(fm, size, x, y): a square of tiles (avg lvl, ...); TilesMatrixAvg for the screen
     itemsBox.ts        ItemsBox: user content (title + text) placed on a tile
-    biomes.ts          Biome: colour / flore functions built with eval from @engine/generator/map/defaults/
     const.ts           AXE_DIRECTION (4 sides), AXE_DIRECTION2 (4 diagonals)
-  factory/             singletons that generate the world
+  mapModel.ts          MapModel = { world, map, actions, buildActions }; createMapModel(saver) builds it with `new`
+  factory/             the map and its terrain adapter
     factoryMap.ts      FactoryMap: chunk index, getTile / getChunk, delta loading
     mapGenerator.ts    adapter: MapGenerator runs libs/engine/generator/map for one tile
                        (cellAt) or one chunk (chunk, smoothed) and returns GenCell; RecordRawItem
@@ -52,13 +52,12 @@ map/
                        (the terrain code and its defaults live in libs/engine/generator/map/: noise, relief,
                        biomes, items, smoothing; simplex noise in libs/engine/core/simplexNoise.ts)
   action/              current tile-edit system (section 4)
-    tilesActions.ts    TilesActions singleton: dispatch + autosave
+    tilesActions.ts    TilesActions(fm, saver): dispatch + autosave
     actions/           one module per family (block, item, lvl, color) + registry.ts
     builder/           cmd.ts (typed command factory), tileCommandBuilder.ts, assetKey.ts
     utils/             types.ts (defineAction, ActionContext), withShape.ts, geometry.ts, compass.ts
-    drawStrucutre/     scripted structures (oasis, maze, volcanic, ...) built from cmd lists. Not imported anywhere yet.
+    drawStrucutre/     scripted structures (oasis, maze, volcanic, ...) built from cmd lists; registry.ts: defineStructure + drawStructure(key, x, y, params). Not used by a tool yet.
   generator/
-    action_deprecated/ older TilesActions (tileActions.ts). Still used by city/ and wcBuilding2/.
     city/              city generator (graph, path factory, nodes). Its params + config format: libs/engine/generator/city/conf.ts
     wcBuilding2/       building generator (wave-collapse style tiles, conf/ per building kind, conf/assetsCollection/ assets)
   persistence/         section 5
@@ -139,8 +138,8 @@ The current system lives in `action/`:
 4. `withShape(base, key)` / `withLine` turn a single-tile action into a
    brush, shape or line action (`square`, `square2`, `diamond`, `circle`).
 5. Call it through `ctx.services.actions.doAction(cmd.x({...}))` or
-   `doActions([...])` (game code; map-model code still uses
-   `TilesActions.getInstance()`). `TileCommandBuilder` collects lists
+   `doActions([...])` (game code; the generators get it from the `MapModel`
+   they are given). `TileCommandBuilder` collects lists
    for scripts such as `drawStrucutre/`.
 
 After each `doAction`, `handleAutoSave()` marks the chunks of
@@ -156,8 +155,9 @@ The tools (`iso-engine/features/<id>/<id>.tools.ts`) call actions. Example:
 the Place Asset tool (`features/asset/asset.tools.ts`) calls
 `cmd.itemForceKey`.
 
-`generator/action_deprecated/tileActions.ts` is the older action class.
-`city/` and `wcBuilding2/` still use it. Don't add new code to it.
+The older action class (`action_deprecated/`) was archived in Phase 10
+(`__archive__/iso-engine/action_deprecated/`): `city/` and `wcBuilding2/` draw
+through `TilesActions.doAction({ func, ... })` now. Don't import from it.
 
 ---
 
@@ -228,22 +228,26 @@ Chunks that exist only on the server stay there, and are read on demand.
 
 ## 6. Singletons and globals
 
-These are all lazy singletons (`getInstance()`), one per worker:
-`FactoryMap`, `MapGenerator`, `TilesActions`, `MapSyncManager`
-(exported as `mapSyncManager`), and `MapWebPersistence` (exported as
-`mapWebPersistence`).
+The map model has none of its own since Phase 10. `createMapModel(saver)`
+(`map/mapModel.ts`) builds the world, the map (`FactoryMap` with its
+`MapGenerator`), `TilesActions` and `WcBuildActions` with `new`, and every
+generator, entity and `Tile` gets what it needs from its caller: `City(model,
+x, y)`, `PathFactory(fm)`, `new CityEntity(world, fm)`, `new TilesMatrix(fm, …)`,
+`tile.fm`. A test makes its own model with a fake saver.
 
-`mapDB` and `serverDataBase` are module instances.
+Three lazy singletons are left, all in `map/persistence/`: `MapSyncManager`
+(`getInstance()`, exported as `mapSyncManager`), `MapWebPersistence`
+(`getInstance()`, exported as `mapWebPersistence`), and the `mapDB` instance
+(also `serverDataBase` on the server).
 
 Game code (`iso-engine/gameWorker.ts`, `handlers/`, `features/`, `tools/`,
-`mapIso/`) does not call these: it reads `ctx.services` (map, actions,
-buildActions, sync, persistence, db, world, state), built once by
-`createServices()` in `iso-engine/runtime/services.ts` from the same
-instances. Render code reads the game state from `DrawContext.gameState`.
+`mapIso/`) reads `ctx.services` (map, mapGen, actions, buildActions, sync,
+persistence, db, world, state), built once by `createServices()` in
+`iso-engine/runtime/services.ts`. Render code reads the game state from
+`DrawContext.gameState`.
 
-The seed comes from `World.getInstance().seed`, which is hard-coded to
-`"mickey"` in `iso-engine/word.ts`. The generators read it once, when they are
-created.
+The seed of the terrain comes from the map config (`conf.world.seed`, `"mickey"`
+in `iso-config/generator-map/default`). `World.seed` is not read any more.
 
 `MapSyncManager` starts its `setInterval` when the module is imported.
 Importing it in a test or on the server starts the timer.

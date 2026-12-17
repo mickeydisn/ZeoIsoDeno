@@ -12,6 +12,7 @@ import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { Chunk, CHUNK_SIZE } from "../object/chunk.ts";
 import { RawTile } from "../object/tileRaw.ts";
 import { Tile } from "../object/tile.ts";
+import { FactoryMap } from "../factory/factoryMap.ts";
 import { MapGenerator } from "../factory/mapGenerator.ts";
 import { World } from "../../word.ts";
 import { defaultMapConf } from "@engine/generator/map/conf.ts";
@@ -29,11 +30,15 @@ const golden: { seed: string; near: Row[]; wide: Row[]; chunks: Record<string, n
   Deno.readTextFileSync(new URL("./golden_tiles.json", import.meta.url)),
 );
 
+const gen = new MapGenerator();
+const fm = new FactoryMap(gen);
+const rawTile = (x: number, y: number) => new RawTile(x, y, gen.cellAt(x, y));
+
 const close = (a: number, b: number, at: string) => assertAlmostEquals(a, b, 1e-9 * Math.max(1, Math.abs(b)), at);
 
 function checkRow(r: Row) {
   const [x, y, rLvl, rLvl2, rPeak, rErosion, rFlore, rBuildTile, peakValue, genLvl, genLvlWater, genLvl2, fLvl, fTemp, fHydro, fDensity, peakType, biomeId, biomeName, cr, cg, cb, ca, item] = r;
-  const t = new RawTile(x, y);
+  const t = rawTile(x, y);
   const at = `(${x}, ${y})`;
   for (const [mine, theirs] of [
     [t.rLvl, rLvl], [t.rLvl2, rLvl2], [t.rPeak, rPeak], [t.rErosion, rErosion], [t.rFlore, rFlore], [t.rBuildTile, rBuildTile],
@@ -49,9 +54,9 @@ function checkRow(r: Row) {
 Deno.test("defaults: the game's seed and chunk size", () => {
   const conf = defaultMapConf();
   assertEquals(conf.world.seed, golden.seed);
-  assertEquals(conf.world.seed, World.getInstance().seed);
+  assertEquals(conf.world.seed, new World().seed);
   assertEquals(conf.world.chunkSize, CHUNK_SIZE);
-  assertEquals(MapGenerator.getInstance().conf.world.chunkSize, CHUNK_SIZE);
+  assertEquals(gen.conf.world.chunkSize, CHUNK_SIZE);
 });
 
 Deno.test("golden: every raw and derived value of a tile equals the game's", () => {
@@ -72,7 +77,7 @@ Deno.test("golden: scaled level at every level byte (pins at 64 and 196 included
 Deno.test("golden: smoothed levels equal the game's chunks (negative chunks included)", () => {
   for (const [key, lvls] of Object.entries(golden.chunks)) {
     const [cx, cy] = key.split(",").map(Number);
-    const chunk = new Chunk(cx, cy);
+    const chunk = new Chunk(fm, cx, cy);
     for (let i = 0; i < CHUNK_SIZE; i++) {
       for (let j = 0; j < CHUNK_SIZE; j++) close(chunk.get(i, j).lvl, lvls[i * CHUNK_SIZE + j], `chunk ${key} (${i}, ${j})`);
     }
@@ -80,9 +85,9 @@ Deno.test("golden: smoothed levels equal the game's chunks (negative chunks incl
 });
 
 Deno.test("a chunk tile is the same tile as one made alone, but for the smoothed level", () => {
-  const chunk = new Chunk(-1, 1);
+  const chunk = new Chunk(fm, -1, 1);
   const t = chunk.get(5, 7);
-  const alone = new Tile(t.x, t.y, -1, 1);
+  const alone = new Tile(fm, t.x, t.y, -1, 1, gen.cellAt(t.x, t.y));
   assertEquals([t.x, t.y], [-32 + 5, 32 + 7]);
   assertEquals(t.genLvl2, alone.genLvl2);
   assertEquals([...t.genColor], [...alone.genColor]);
@@ -91,14 +96,13 @@ Deno.test("a chunk tile is the same tile as one made alone, but for the smoothed
 });
 
 Deno.test("another map config reaches the tiles", () => {
-  const gen = MapGenerator.getInstance();
-  const before = new RawTile(100, 100);
+  const before = rawTile(100, 100);
   const conf = defaultMapConf();
   conf.world.waterLvl = 255; // everything below is sea
   conf.world.seed = "other";
   try {
     gen.setConf(conf);
-    const after = new RawTile(100, 100);
+    const after = rawTile(100, 100);
     assert(after.rLvl !== before.rLvl, "the seed did not change the noise");
     assertEquals(after.rawBiome.id, conf.biomes.biomes[conf.biomes.biomes.findIndex((b) => b.id === conf.biomes.special.ocean)].id);
   } finally {

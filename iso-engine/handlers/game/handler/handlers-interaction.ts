@@ -28,7 +28,7 @@ const gridClick: TGameHandlerAction<EventGridClick> = gameAction<
   const y = data.y as number;
   console.log("####################### gridClick CITY ");
   console.log(data);
-  const _city = new City(_ctx.services.world, x, y);
+  const _city = new City(_ctx.services, x, y);
 });
 
 // -------------------------------------

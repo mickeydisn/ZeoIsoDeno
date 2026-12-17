@@ -1,4 +1,5 @@
-import { World } from "../../word.ts";
+import type { World } from "../../word.ts";
+import type { FactoryMap } from "../../map/factory/factoryMap.ts";
 import { CityEntity } from "./cityEntity.ts";
 import { goHome, randomMove, visitLocations, wait } from "./goals/goals.ts";
 
@@ -6,16 +7,16 @@ import { goHome, randomMove, visitLocations, wait } from "./goals/goals.ts";
 //  1. Basic wanderer — nothing special, all defaults
 // ─────────────────────────────────────────────────────────────
 
-export function spawnWanderer(world: World) {
-  return new CityEntity(world);
+export function spawnWanderer(world: World, fm: FactoryMap) {
+  return new CityEntity(world, fm);
 }
 
 // ─────────────────────────────────────────────────────────────
 //  2. Worker — goes to work, waits, goes home, loops
 // ─────────────────────────────────────────────────────────────
 
-export function spawnWorker(world: World) {
-  return new CityEntity(world, {
+export function spawnWorker(world: World, fm: FactoryMap) {
+  return new CityEntity(world, fm, {
     name:  "Jules",
     hue:   64,
     speed: 0.02,
@@ -40,8 +41,8 @@ export function spawnWorker(world: World) {
 //  3. Patrol guard — visits checkpoints in a loop, never rests
 // ─────────────────────────────────────────────────────────────
 
-export function spawnGuard(world: World) {
-  return new CityEntity(world, {
+export function spawnGuard(world: World, fm: FactoryMap) {
+  return new CityEntity(world, fm, {
     assetKey: "guard",
     hue:      200,
     speed:    0.025,
@@ -66,8 +67,8 @@ export function spawnGuard(world: World) {
 //  4. Philosopher — wanders, sits, wanders again. Slow.
 // ─────────────────────────────────────────────────────────────
 
-export function spawnPhilosopher(world: World) {
-  return new CityEntity(world, {
+export function spawnPhilosopher(world: World, fm: FactoryMap) {
+  return new CityEntity(world, fm, {
     speed: 0.008,
     hue:   160,
     memory: { mood: 0.5 },

@@ -1,4 +1,4 @@
-import { FactoryMap } from "../../map/factory/factoryMap.ts";
+import type { FactoryMap } from "../../map/factory/factoryMap.ts";
 import type { Tile } from "../../map/object/tile.ts";
 import type { World } from "../../word.ts";
 import { CITIZEN_NAME } from "../CitizenTrais.ts";
@@ -16,6 +16,7 @@ const DEFAULT_SCRIPT: Script = {
 
 export class CityEntity {
   readonly world: World;
+  readonly fm: FactoryMap;
   readonly name:  string;
 
   // ── Rendering ────────────────────────────────────────────
@@ -35,11 +36,12 @@ export class CityEntity {
   // ── Script runner ─────────────────────────────────────────
   private runner: ScriptRunner;
 
-  constructor(world: World, config: EntityConfig = {}) {
+  constructor(world: World, fm: FactoryMap, config: EntityConfig = {}) {
     this.world = world;
+    this.fm = fm;
     this.world.entities.push(this);
 
-    this.tile       = FactoryMap.getInstance().getTile(0, 0);
+    this.tile       = fm.getTile(0, 0);
     this.name       = config.name ?? CITIZEN_NAME.rand();
     this.assetKey   = config.assetKey ?? "ghost";
     this.speed      = config.speed   ?? 0.015;
@@ -117,7 +119,7 @@ export class CityEntity {
       this.offset.x -= cx;
       this.offset.y -= cy;
       this.tile.removeEntity(this);
-      this.tile = FactoryMap.getInstance().getTile(this.tile.x + cx, this.tile.y + cy);
+      this.tile = this.fm.getTile(this.tile.x + cx, this.tile.y + cy);
       this.tile.addEntity(this);
     }
   }

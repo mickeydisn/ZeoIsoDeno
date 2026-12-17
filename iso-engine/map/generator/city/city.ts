@@ -1,9 +1,10 @@
-import { FactoryMap } from "../../factory/factoryMap.ts";
-import { TilesActions } from "../action_deprecated/tileActions.ts";
-import { WcBuildActions } from "../wcBuilding2/wcBuildAction.ts";
+import type { FactoryMap } from "../../factory/factoryMap.ts";
+import type { TilesActions } from "../../action/tilesActions.ts";
+import type { WcBuildActions } from "../wcBuilding2/wcBuildAction.ts";
+import type { MapModel } from "../../mapModel.ts";
 import { WcBuildFactory } from "../wcBuilding2/wcBuildFactory.ts";
 
-import { World } from "../../../word.ts";
+import type { World } from "../../../word.ts";
 import { CityNode } from "./cityNode.ts";
 import { CityPathParamSectionGrow } from "@engine/generator/city/conf.ts";
 import { CityPathParamSection } from "@engine/generator/city/conf.ts";
@@ -28,6 +29,8 @@ type EvalRoad = {
 export class City {
   world: World;
   fm: FactoryMap;
+  actions: TilesActions;
+  buildActions: WcBuildActions;
   x = 0;
   y = 0;
   centerNode: CityNode;
@@ -41,13 +44,16 @@ export class City {
   // roads:
 
   constructor(
-    world: World,
+    model: MapModel,
     x: number,
     y: number,
     param: CityPathParam = DEFAULT_CITY_PARAM,
   ) {
+    const world = model.world;
     this.world = world;
-    this.fm = FactoryMap.getInstance();
+    this.fm = model.map;
+    this.actions = model.actions;
+    this.buildActions = model.buildActions;
 
     this.x = x;
     this.y = y;
@@ -237,7 +243,7 @@ export class City {
   }
 
   _pathTileList(startNode: CityNode, newNode: CityNode) {
-    const pathFactory = new PathFactory(this.world);
+    const pathFactory = new PathFactory(this.fm);
     pathFactory.axeCount = 4;
     const tileList = pathFactory.createPath({
       x: startNode.x,
@@ -268,7 +274,7 @@ export class City {
     const tileList = this._pathTileList(startNode, newNode);
     if (tileList) {
       const actionList = actionDrawPathAndPlatform(tileList, param);
-      TilesActions.getInstance().doActions(actionList);
+      this.actions.doActions(actionList);
     }
   }
 
@@ -285,7 +291,7 @@ export class City {
     const buildingType =
       param.buildList[this.buildingNodes.length % param.buildList.length];
 
-    WcBuildActions.getInstance().doAction({
+    this.buildActions.doAction({
       func: "createBuilding",
       x: newNode.x,
       y: newNode.y,
@@ -305,7 +311,7 @@ export class City {
     const tileList = this._pathTileList(startNode, newNode);
     if (tileList) {
       const actionList = actionDrawPath(tileList, param);
-      TilesActions.getInstance().doActions(actionList);
+      this.actions.doActions(actionList);
     }
   }
 
@@ -370,7 +376,7 @@ export class City {
         return {
           eval: dist,
           startNode: startNode,
-          endNode: node ? CityNode.FromNodeMap(this.world, node) : null,
+          endNode: node ? CityNode.FromNodeMap(this.world, this.fm, node) : null,
         } as EvalRoad;
       });
       arroundNear = arroundNear

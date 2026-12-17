@@ -1,5 +1,5 @@
 import { Tile } from "./tile.ts";
-import { MapGenerator } from "../factory/mapGenerator.ts";
+import type { FactoryMap } from "../factory/factoryMap.ts";
 
 import { CHUNK_SIZE } from "./const.ts";
 export { CHUNK_SIZE };
@@ -40,12 +40,12 @@ export class BaseChunk<ITile extends BaseTile> {
 
 /** A chunk of tiles made by the map generator (libs/engine/generator/map), smoothed with its border. */
 export class ChunkGen extends BaseChunk<Tile> {
-  constructor(cx: number, cy: number) {
+  constructor(fm: FactoryMap, cx: number, cy: number) {
     super(cx, cy);
-    const cells = MapGenerator.getInstance().chunk(cx, cy);
+    const cells = fm.gen.chunk(cx, cy);
     for (let i = 0; i < this.size; i++) {
       for (let j = 0; j < this.size; j++) {
-        this.matrix[i][j] = new Tile(this.x + i, this.y + j, cx, cy, cells[i * this.size + j]);
+        this.matrix[i][j] = new Tile(fm, this.x + i, this.y + j, cx, cy, cells[i * this.size + j]);
       }
     }
   }

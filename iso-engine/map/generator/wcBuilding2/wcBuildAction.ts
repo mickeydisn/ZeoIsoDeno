@@ -1,6 +1,7 @@
-import { FactoryMap } from "../../factory/factoryMap.ts";
+import type { FactoryMap } from "../../factory/factoryMap.ts";
+import type { TileModel } from "../../mapModel.ts";
 import { Tile } from "../../object/tile.ts";
-import { World } from "../../../word.ts";
+import type { World } from "../../../word.ts";
 import { WcAbstractBuildConf } from "./wcAbstractBuildConf.ts";
 import { WcBuildConf_HouseA } from "./conf/buildConf_HouseA.ts";
 import { WcBuildConf_LabBorderA } from "./conf/buildConf_LabBorderA.ts";
@@ -68,18 +69,13 @@ type HandlerMap = {
 // ----------------------
 
 export class WcBuildActions {
-  private static instance: WcBuildActions;
-  public static getInstance(): WcBuildActions {
-    return WcBuildActions.instance ??= new WcBuildActions();
-  }
-
   world: World;
   fm: FactoryMap;
   index: HandlerMap;
 
-  constructor() {
-    this.world = World.getInstance();
-    this.fm = FactoryMap.getInstance();
+  constructor(private model: TileModel) {
+    this.world = model.world;
+    this.fm = model.map;
 
     this.index = {
       // doFunction: this.doFunction.bind(this),
@@ -98,7 +94,7 @@ export class WcBuildActions {
           endLoopMax: conf.endLoopMax ? conf.endLoopMax : 200,
         });
         const building = new WcBuildFactoryGenarator(
-          this.world,
+          this.model,
           buildingConf,
         );
         building.start2(conf.x, conf.y);

@@ -68,7 +68,7 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
 
     // ENTITY
     range(0, 20).forEach(() => {
-      const entity = new CityEntity(world, {
+      const entity = new CityEntity(world, map, {
         x: 0 + Math.round(Math.random() * 20) - 20,
         y: 0 + Math.round(Math.random() * 20) - 20,
       });

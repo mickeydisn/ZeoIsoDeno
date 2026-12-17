@@ -18,7 +18,7 @@ function walkTo(
   if (entity.tile.x === tx && entity.tile.y === ty) return true;
 
   if (!path.current || path.current.length === 0) {
-    const result = new PathFactory(entity.world).createPath(
+    const result = new PathFactory(entity.fm).createPath(
       { x: entity.tile.x, y: entity.tile.y },
       { x: tx, y: ty },
     );
