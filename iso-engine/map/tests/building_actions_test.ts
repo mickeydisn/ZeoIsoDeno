@@ -30,7 +30,7 @@ Deno.test("building golden: the actions of house_a at (5, 5)", () => {
   const sent: unknown[] = [];
   const doAction = model.actions.doAction.bind(model.actions);
   model.actions.doAction = ((conf: unknown) => {
-    sent.push(structuredClone(conf));
+    sent.push(JSON.parse(JSON.stringify(conf)));
     return doAction(conf as never);
   }) as typeof model.actions.doAction;
 
