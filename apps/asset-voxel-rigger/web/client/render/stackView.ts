@@ -4,7 +4,7 @@
 
 import * as THREE from "three";
 import { STACK } from "../constants.ts";
-import type { Pose, StackState, BakedSlices, BoxDesc } from "../types.ts";
+import type { BakedSlices, BoxDesc, Pose, StackState } from "../types.ts";
 import { loadRaw } from "../animation/pose.ts";
 
 const LV = new THREE.Vector3(-0.4, 0.8, 0.6).normalize();
@@ -151,8 +151,7 @@ export function* bakeJob(data: PrepData): Generator<number, BakedSlices> {
               axis = 2;
               s = Math.sign(lz);
             }
-            const n =
-              s *
+            const n = s *
               (b.e[axis * 4] * LV.x +
                 b.e[axis * 4 + 1] * LV.y +
                 b.e[axis * 4 + 2] * LV.z);
@@ -219,7 +218,13 @@ export function createStackBaker(
     markDirty() {
       state.dirty = true;
     },
-    tick(ctx: CanvasRenderingContext2D, frameIndex: number, az: number, w: number, h: number) {
+    tick(
+      ctx: CanvasRenderingContext2D,
+      frameIndex: number,
+      az: number,
+      w: number,
+      h: number,
+    ) {
       if (state.dirty) {
         state.dirty = false;
         job = bakeJob(prep(world, joints, names, getFrames(), load, state));
@@ -245,6 +250,37 @@ export function createStackBaker(
     },
     cancel() {
       job = null;
+    },
+    /** Bake synchronously (if needed) and draw a 4-frame × N-azimuth sheet. */
+    renderSheet(
+      azimuthsDeg: readonly number[],
+      tw: number,
+      th: number,
+    ): HTMLCanvasElement {
+      if (state.dirty || !set) {
+        state.dirty = false;
+        const g = bakeJob(prep(world, joints, names, getFrames(), load, state));
+        let r = g.next();
+        while (!r.done) r = g.next();
+        set = r.value;
+        job = null;
+      }
+      const cv = document.createElement("canvas");
+      cv.width = tw * 4;
+      cv.height = th * azimuthsDeg.length;
+      const cx = cv.getContext("2d")!;
+      azimuthsDeg.forEach((a, row) => {
+        for (let f = 0; f < 4; f++) {
+          cx.save();
+          cx.translate(f * tw, row * th);
+          cx.beginPath();
+          cx.rect(0, 0, tw, th);
+          cx.clip();
+          drawStack(cx, f, (a * Math.PI) / 180, tw, th, set!, state);
+          cx.restore();
+        }
+      });
+      return cv;
     },
   };
 }

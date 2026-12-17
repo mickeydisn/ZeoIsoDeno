@@ -4,7 +4,7 @@
  */
 
 import * as THREE from "three";
-import { SHEET, AZIMUTHS, D2R } from "../constants.ts";
+import { AZIMUTHS, D2R, SHEET } from "../constants.ts";
 import type { Pose } from "../types.ts";
 import { capture, loadRaw } from "../animation/pose.ts";
 
@@ -80,26 +80,31 @@ export function renderSpriteSheet(opts: {
   helpers.visible = false;
   marks.forEach((m) => (m.visible = false));
 
-  AZIMUTHS.forEach((a, row) => {
-    const az = a * D2R;
-    oc.position.set(
-      Tg.x + Math.sin(az) * Math.cos(el) * 80,
-      Tg.y + Math.sin(el) * 80,
-      Tg.z + Math.cos(az) * Math.cos(el) * 80,
-    );
-    oc.lookAt(Tg);
-    for (let f = 0; f < 4; f++) {
-      load(frames[f]);
-      r.render(scene, oc);
-      x.drawImage(r.domElement, f * W, row * H);
-    }
-  });
-
-  r.dispose();
-  scene.remove(oc);
-  lightFrom(oc);
-  helpers.visible = true;
-  loadRaw(joints, names, keep);
+  try {
+    AZIMUTHS.forEach((a, row) => {
+      const az = a * D2R;
+      oc.position.set(
+        Tg.x + Math.sin(az) * Math.cos(el) * 80,
+        Tg.y + Math.sin(el) * 80,
+        Tg.z + Math.cos(az) * Math.cos(el) * 80,
+      );
+      oc.lookAt(Tg);
+      for (let f = 0; f < 4; f++) {
+        load(frames[f]);
+        r.render(scene, oc);
+        x.drawImage(r.domElement, f * W, row * H);
+      }
+    });
+  } finally {
+    // dispose() alone leaves the GL context alive; browsers cap live
+    // contexts (~16) and evict the oldest — i.e. the main viewport.
+    r.dispose();
+    r.forceContextLoss();
+    scene.remove(oc);
+    lightFrom(oc);
+    helpers.visible = true;
+    loadRaw(joints, names, keep);
+  }
 
   return { canvas: cv, width: cv.width, height: cv.height };
 }

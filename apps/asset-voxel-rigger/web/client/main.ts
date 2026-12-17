@@ -7,33 +7,30 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { TransformControls } from "three/addons/controls/TransformControls.js";
 
 import {
+  AZIMUTH_LABELS,
+  AZIMUTHS,
   CAMERA,
   D2R,
+  FLAME_PRESETS,
   GIZMO,
   GRID,
+  JOINT_GROUPS,
   LIGHT,
   MARK,
   PLAYBACK,
   PRESET_GROUPS,
-  STICK_PRESETS,
-  FLAME_PRESETS,
-  JOINT_GROUPS,
-  STACK,
-  AZIMUTH_LABELS,
-  AZIMUTHS,
   SHEET,
+  STACK,
+  STICK_PRESETS,
 } from "./constants.ts";
 import { mountAppNav } from "../../../../libs/web/appNav.ts";
-import type { Pose, OverlayState, AppearanceConfig } from "./types.ts";
+import type { AppearanceConfig, OverlayState, Pose } from "./types.ts";
 import { buildCharacter } from "./character/buildCharacter.ts";
-import { capture, loadRaw, blend } from "./animation/pose.ts";
+import { blend, capture, loadRaw } from "./animation/pose.ts";
 import { buildPresets } from "./animation/presets.ts";
-import {
-  createStackState,
-  createStackBaker,
-} from "./render/stackView.ts";
+import { createStackBaker, createStackState } from "./render/stackView.ts";
 import { renderSpriteSheet } from "./render/spriteSheet.ts";
-import { loadAppearance, dumpConfig, applyConfig } from "./config.ts";
+import { applyConfig, dumpConfig, loadAppearance } from "./config.ts";
 import { ASSET_DIRECTORY_PATH } from "../../../../libs/engine/config/paths.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) =>
@@ -215,31 +212,29 @@ function syncInputs() {
 }
 
 rin.forEach(
-  (e) =>
-    (e.oninput = () => {
-      if (playing || !sel) return;
-      const d = rin.map((i) => (+i.value || 0) * D2R);
-      joints[sel].rotation.set(d[0], d[1], d[2]);
-      frames[cur] = capture(joints, NAMES);
-      lastF = null;
-      showFx(frames[cur]);
-      autoRender();
-    }),
+  (e) => (e.oninput = () => {
+    if (playing || !sel) return;
+    const d = rin.map((i) => (+i.value || 0) * D2R);
+    joints[sel].rotation.set(d[0], d[1], d[2]);
+    frames[cur] = capture(joints, NAMES);
+    lastF = null;
+    showFx(frames[cur]);
+    autoRender();
+  }),
 );
 pin.forEach(
-  (e) =>
-    (e.oninput = () => {
-      if (playing || !sel) return;
-      joints[sel].position.set(
-        +pin[0].value || 0,
-        +pin[1].value || 0,
-        +pin[2].value || 0,
-      );
-      frames[cur] = capture(joints, NAMES);
-      lastF = null;
-      showFx(frames[cur]);
-      autoRender();
-    }),
+  (e) => (e.oninput = () => {
+    if (playing || !sel) return;
+    joints[sel].position.set(
+      +pin[0].value || 0,
+      +pin[1].value || 0,
+      +pin[2].value || 0,
+    );
+    frames[cur] = capture(joints, NAMES);
+    lastF = null;
+    showFx(frames[cur]);
+    autoRender();
+  }),
 );
 
 function updMarks() {
@@ -260,7 +255,7 @@ function select(n: string | null) {
   marks.forEach((m) =>
     m.material.color.set(
       m.userData.j === n ? MARK.SELECTED_COLOR : MARK.COLOR,
-    ),
+    )
   );
   if (n === null || playing || stackState.on) tc.detach();
   else tc.attach(joints[n]);
@@ -290,8 +285,9 @@ renderer.domElement.addEventListener("pointerup", (e) => {
     stackState.on ||
     tc.axis ||
     Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4
-  )
+  ) {
     return;
+  }
   const r = renderer.domElement.getBoundingClientRect();
   const rc = new THREE.Raycaster();
   rc.setFromCamera(
@@ -338,7 +334,7 @@ function setFrame(i: number) {
   cur = i;
   load(frames[i]);
   [...fb.children].forEach((b, k) =>
-    (b as HTMLElement).classList.toggle("on", k === i),
+    (b as HTMLElement).classList.toggle("on", k === i)
   );
   syncInputs();
 }
@@ -402,7 +398,7 @@ PRESET_GROUPS.forEach(([title, list]) => {
         syncInputs();
       }
       autoRender();
-    }),
+    })
   );
   $("#presets").appendChild(d);
 });
@@ -470,8 +466,9 @@ AZIMUTHS.forEach((a, i) => {
 
 ($("#ang") as HTMLInputElement).oninput = (e) =>
   setAng(+(e.target as HTMLInputElement).value);
-($("#fps") as HTMLInputElement).oninput = (e) =>
-  ($("#fpsV").textContent = (e.target as HTMLInputElement).value);
+($("#fps") as HTMLInputElement).oninput = (
+  e,
+) => ($("#fpsV").textContent = (e.target as HTMLInputElement).value);
 
 $("#play").onclick = () => {
   playing = !playing;
@@ -520,6 +517,7 @@ function setStack(on: boolean) {
     if (!playing && sel) tc.attach(joints[sel]);
   }
   updMarks();
+  autoRender();
 }
 
 $("#stkOn").onclick = () => setStack(!stackState.on);
@@ -534,6 +532,7 @@ const bindS = (
     stackState[key] = v;
     $(`#${id}V`).textContent = fmt ? fmt(v) : String(v);
     if (key === "D" || key === "N") stackState.dirty = true;
+    autoRender();
   };
 };
 bindS("sD", "D");
@@ -612,23 +611,28 @@ rZoom.oninput = () => {
 function renderSheet() {
   if (playing) $("#play").click();
   tc.detach();
-  const result = renderSpriteSheet({
-    scene,
-    joints,
-    names: NAMES,
-    frames,
-    load,
-    helpers,
-    marks,
-    exportBackground: cfg.exportBackground,
-    scale: +rZoom.value,
-    lightTo,
-    lightFrom: (c) => {
-      c.remove(sun);
-      c.remove(sun.target);
-      lightTo(cam);
-    },
-  });
+  const result = stackState.on
+    ? (() => {
+      const canvas = baker.renderSheet(AZIMUTHS, SHEET.TILE_W, SHEET.TILE_H);
+      return { canvas, width: canvas.width, height: canvas.height };
+    })()
+    : renderSpriteSheet({
+      scene,
+      joints,
+      names: NAMES,
+      frames,
+      load,
+      helpers,
+      marks,
+      exportBackground: cfg.exportBackground,
+      scale: +rZoom.value,
+      lightTo,
+      lightFrom: (c) => {
+        c.remove(sun);
+        c.remove(sun.target);
+        lightTo(cam);
+      },
+    });
   updMarks();
   lastF = null;
   showFx(frames[cur]);
@@ -778,7 +782,7 @@ function tick() {
       load(frames[i]);
     }
     [...fb.children].forEach((b, k) =>
-      (b as HTMLElement).classList.toggle("on", k === i),
+      (b as HTMLElement).classList.toggle("on", k === i)
     );
   }
   orbit.update();
@@ -825,7 +829,9 @@ async function boot() {
   autoRender();
   // default view: Front 3/4, zoomed in
   setAng(-45, CAMERA.SNAP_ELEVATION);
-  cam.position.sub(orbit.target).divideScalar(CAMERA.START_ZOOM).add(orbit.target);
+  cam.position.sub(orbit.target).divideScalar(CAMERA.START_ZOOM).add(
+    orbit.target,
+  );
   orbit.update();
   ($("#cfg") as HTMLTextAreaElement).value = dumpConfig(
     cfg,
