@@ -1,8 +1,8 @@
 import { assertEquals } from "@std/assert";
 import { crc32, zipStore } from "../web/zip.ts";
-import { clampNum, typedNum } from "@iso-enginecore/num.ts";
+import { clampNum, typedNum } from "@iso-engine/core/num.ts";
 import { cleanRel, filesIn, safeFileName } from "../web/fsAccess.ts";
-import { isPng, pngHeaderSize } from "@iso-engineraster/png.ts";
+import { isPng, pngHeaderSize } from "@iso-engine/raster/png.ts";
 import { readPngSize } from "../server/files.ts";
 
 Deno.test("crc32 matches the reference value", () => {
@@ -50,7 +50,7 @@ Deno.test("path helpers", () => {
 
 Deno.test("fixedSheet: names and the sheets the Row Composer reads", async () => {
   const { fixedName, isFixedName, originalName, sourceSheets } = await import(
-    "@iso-engineasset/fixedSheet.ts"
+    "@iso-engine/asset/fixedSheet.ts"
   );
   assertEquals(fixedName("a.png"), "a_fixed.png");
   assertEquals(isFixedName("a_fixed.PNG"), true);
@@ -192,7 +192,7 @@ Deno.test("readLocal / writeLocal round-trip, {} for missing or bad JSON", async
 
 Deno.test("animFolder: folder and file names of an exported animation group", async () => {
   const { animFileIndex, animFileName, animFolderName, isAnimFolder } =
-    await import("@iso-engineasset/animFolder.ts");
+    await import("@iso-engine/asset/animFolder.ts");
   assertEquals(animFolderName("Perso-Move"), "perso-move");
   assertEquals(animFileName(0), "anim-1.png");
   assertEquals(animFileIndex("anim-12.png"), 11);

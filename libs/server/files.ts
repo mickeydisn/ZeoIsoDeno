@@ -4,7 +4,7 @@
  * libs/engine.
  */
 import type { Context } from "https://deno.land/x/oak/mod.ts";
-import { PNG_HEADER_BYTES, pngHeaderSize } from "@iso-engineraster/png.ts";
+import { PNG_HEADER_BYTES, pngHeaderSize } from "@iso-engine/raster/png.ts";
 
 /** The path exists (file or folder). */
 export async function exists(path: string): Promise<boolean> {

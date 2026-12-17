@@ -188,7 +188,7 @@ I checked each `[x]` against the tree.
 | **14** one city, one building generator | adapters only, `wc*` deleted, JSON configs | ✅ `iso-game/generators/` is 310 lines in 4 files (was ~3.2k + the city). ❌ **The city builds nothing**, 3.2. The `Wc` naming survives in 14 files. |
 | **15** one iso/colour/rng/png | `@iso-engine/iso/`, `core/{color,rng,num}.ts`, `raster/png.ts` | ✅ `render/utils/iso/` is gone; `@iso-engine/iso/` has `isomer, point, path, shape, vector, projector, tileOutline, color`. Phase 19 also centralised `AXE_DIRECTION(2)` and `CHUNK_SIZE` in `@iso-engine/core/`. |
 | **16** apps skeleton | `defineWebApp`, rename, singletons | ✅ `getInstance` is gone from `apps/`; `generator-animation` has no `annimation` left. ❌ God files not split (`[ ]` in the plan, correct). |
-| **17** hygiene | `paths.ts`, `log`, v3 deleted | ✅ `console.*` in `iso-game` non-test: **0** (was 106); `any`: 35 (was 39); v3 gone. Phase 19 removed the persistence singletons and made `services.ts` create both services. ❌ `.db` files, `tools-old/`, `__archive__/` untouched (marked `[ ]`, correct). |
+| **17** hygiene | `paths.ts`, `log`, v3 deleted | ✅ `console.*` in `iso-game` non-test: **0** (was 106); `any`: 35 (was 39); v3 gone. Phase 19 removed the persistence singletons and made `services.ts` create both services. ❌ `.db` files, `other-tools/`, `__archive__/` untouched (marked `[ ]`, correct). |
 
 ### 3.1 The layer test now counts type imports
 

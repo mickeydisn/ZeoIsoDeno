@@ -1360,6 +1360,7 @@
     "jsr:@oak/oak": "jsr:@oak/oak"
   },
   "remote": {
+    "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js": "af527c374b56b8688737a42d7fcea7cb8aaeb57a4e3c6da98b4dffd55bcc3514",
     "https://cdn.skypack.dev/-/preact-dom@v1.0.1-fTyoVboLO6a6WZcj43tH/dist=es2019,mode=imports/optimized/preact-dom.js": "812fc08980335e2b5780aa80c38e43554d2bc17f25b9752d4da14d34357ecd78",
     "https://cdn.skypack.dev/-/preact@v10.26.4-VsBh5UlaGgWcsu7HMwLR/dist=es2019,mode=imports/optimized/preact.js": "43aa3c323901b6659e875105b29452550faa1d11561d92b02c44611b6c44b524",
     "https://cdn.skypack.dev/-/preact@v3.4.0-tzLqZ93UrcReB0xsxCqi/dist=es2019,mode=imports/optimized/preact.js": "84f606e5e566122ec43c1cee9f6a91528dabfc26f704607b33f18c7c08710071",

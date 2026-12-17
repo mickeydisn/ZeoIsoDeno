@@ -1,9 +1,9 @@
 import { assert, assertEquals } from "@std/assert";
-import type { ConfigChange } from "@iso-engineconfig/types.ts";
-import { configGraph } from "@iso-engineconfig/relations.ts";
-import { Raster } from "@iso-engineraster/raster.ts";
-import { decodePng, encodePng } from "@iso-engineraster/png.ts";
-import { emptySheetMods } from "@iso-engineasset/sheet/model.ts";
+import type { ConfigChange } from "@iso-engine/config/types.ts";
+import { configGraph } from "@iso-engine/config/relations.ts";
+import { Raster } from "@iso-engine/raster/raster.ts";
+import { decodePng, encodePng } from "@iso-engine/raster/png.ts";
+import { emptySheetMods } from "@iso-engine/asset/sheet/model.ts";
 import { CONFIG_HANDLERS } from "../domains.ts";
 import { ConfigPipeline } from "../pipeline.ts";
 import { ConfigStore } from "../store.ts";
@@ -161,9 +161,7 @@ Deno.test("pipeline: a sheet change renders its _fixed, exports the composer gro
     await encodePng(sheet([40, 200, 40])),
   );
   for (let i = 0; i < 100 && !summary(t.events).length; i++) {
-    await new Promise((r) =>
-      setTimeout(r, 30)
-    );
+    await new Promise((r) => setTimeout(r, 30));
   }
   await new Promise((r) => setTimeout(r, 60));
   await t.pipeline.idle();

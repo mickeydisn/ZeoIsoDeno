@@ -11,12 +11,12 @@ import {
   compileMap,
   generateRegion,
   newNoiseCache,
-} from "@iso-enginegenerator/map/generate.ts";
+} from "@iso-engine/generator/map/generate.ts";
 import type {
   MapConf,
   MapRegion,
   MapRegionRequest,
-} from "@iso-enginegenerator/map/types.ts";
+} from "@iso-engine/generator/map/types.ts";
 
 export interface GenJob {
   key: string;

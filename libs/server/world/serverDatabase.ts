@@ -1,6 +1,6 @@
 import { DB } from "https://deno.land/x/sqlite/mod.ts";
-import { SERVER_DB_PATH, WORLD_DB_DIR } from "@iso-engineworld/const.ts";
-import { isValidWorldName, WORLD_DEFAULT } from "@iso-engineworld/model.ts";
+import { SERVER_DB_PATH, WORLD_DB_DIR } from "@iso-engine/world/const.ts";
+import { isValidWorldName, WORLD_DEFAULT } from "@iso-engine/world/model.ts";
 import { pathFrom } from "../webApp.ts";
 import { exists } from "../files.ts";
 

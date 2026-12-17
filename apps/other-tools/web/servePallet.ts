@@ -2,7 +2,7 @@
  * Serve Editor Static Files
  *
  * This module serves static files from the pallet web directory.
- * It maps /tools-old/* URLs to apps/tools-old/web/* files.
+ * It maps /other-tools/* URLs to apps/other-tools/web/* files.
  * TypeScript files are bundled with esbuild for browser compatibility.
  */
 
@@ -10,13 +10,13 @@ import { Context, send } from "https://deno.land/x/oak/mod.ts";
 import { denoPlugins } from "jsr:@luca/esbuild-deno-loader@^0.11.1";
 import * as esbuild from "npm:esbuild@0.20.2";
 
-const PALLET_WEB_DIR = `${Deno.cwd()}/apps/tools-old/web`;
+const PALLET_WEB_DIR = `${Deno.cwd()}/apps/other-tools/web`;
 
 export const serveStatic = async (context: Context) => {
   const urlPath = context.request.url.pathname;
 
-  // Extract the path after /tools-old/
-  const relativePath = urlPath.replace(/^\/tools-old\//, "");
+  // Extract the path after /other-tools/
+  const relativePath = urlPath.replace(/^\/other-tools\//, "");
 
   // Default to index.html for the base pallet path
   const filePath = relativePath || "index.html";
@@ -40,7 +40,9 @@ export const serveStatic = async (context: Context) => {
     } catch (error) {
       console.error("Editor TS build error:", error);
       context.response.status = 500;
-      context.response.body = `Failed to compile TypeScript: ${(error as Error).message}`;
+      context.response.body = `Failed to compile TypeScript: ${
+        (error as Error).message
+      }`;
       return;
     }
   }

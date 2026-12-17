@@ -13,11 +13,11 @@ import {
   ASSET_CONF_NAME,
   ASSET_CONFIG_URL,
   ASSET_DIRECTORY_PATH,
-} from "@iso-engineconfig/paths.ts";
+} from "@iso-engine/config/paths.ts";
 import {
   isAssetFolderSrc,
   type TypeAssetGroupConfig,
-} from "@iso-engineasset/sheetConfig.ts";
+} from "@iso-engine/asset/sheetConfig.ts";
 
 /** The repository root (absolute, no trailing slash). */
 export const REPO_ROOT = decodeURIComponent(

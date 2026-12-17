@@ -22,9 +22,9 @@
  * The Map filters panel of the same filters: mapFilters.ts.
  * Styles: lib/css/mapView.css (.map-bar, .map-wrap, .map-hover, .filters).
  */
-import type { LayerDef } from "@iso-enginegenerator/map/layers.ts";
-import { itemColor, paintLayer } from "@iso-enginegenerator/map/paint.ts";
-import type { MapConf, MapRegion } from "@iso-enginegenerator/map/types.ts";
+import type { LayerDef } from "@iso-engine/generator/map/layers.ts";
+import { itemColor, paintLayer } from "@iso-engine/generator/map/paint.ts";
+import type { MapConf, MapRegion } from "@iso-engine/generator/map/types.ts";
 import {
   BLOCK,
   clampPixel,
@@ -32,7 +32,7 @@ import {
   nextPixel,
   pixelScale,
   pixelStep,
-} from "@iso-enginegenerator/map/view.ts";
+} from "@iso-engine/generator/map/view.ts";
 import { type GenJob, GenPool } from "./mapGenPool.ts";
 import { type WorldTransform, WorldView } from "./worldView.ts";
 

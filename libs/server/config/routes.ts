@@ -26,16 +26,16 @@ import {
   CONFIG_DOMAINS,
   type ConfigDomainId,
   isConfigDomain,
-} from "@iso-engineconfig/pipeline.ts";
+} from "@iso-engine/config/pipeline.ts";
 import {
   CONFIG_API,
   CONFIG_CLIENT_HEADER,
   type ConfigChange,
-} from "@iso-engineconfig/types.ts";
+} from "@iso-engine/config/types.ts";
 import { fail } from "../files.ts";
 import { ConfigError, type ConfigStore } from "./store.ts";
 import type { ConfigPipeline } from "./pipeline.ts";
-import { type ConfigKey, configKey } from "@iso-engineconfig/relations.ts";
+import { type ConfigKey, configKey } from "@iso-engine/config/relations.ts";
 
 type Params = { domain?: string; name?: string };
 

@@ -12,6 +12,7 @@ import * as esbuild from "npm:esbuild@0.20.2";
 
 import { serveStatic as StaticRouterIso } from "./apps/game-iso/web/serveIso.ts";
 import { serveStatic as serveStaticPallet } from "./apps/other-tools/web/servePallet.ts";
+import { serveVoxelRigger } from "./apps/other-tools/web/serveVoxelRigger.ts";
 import { buildingRouter } from "./apps/generator-building/serve.ts";
 import { composerRouter } from "./apps/asset-composer/serve.ts";
 import { sheetEditorRouter } from "./apps/asset-sheet-editor/serve.ts";
@@ -117,6 +118,13 @@ app.use(isoStaticRouter.allowedMethods());
 // /asset-manager/  (Asset sheet configs editor)
 app.use(assetManagerRouter.routes());
 app.use(assetManagerRouter.allowedMethods());
+
+// /other-tools/voxel-rigger/  (Voxel Sprite Rigger)
+const voxelRiggerRouter = new Router();
+voxelRiggerRouter.get("/other-tools/voxel-rigger/(.*)", serveVoxelRigger);
+
+app.use(voxelRiggerRouter.routes());
+app.use(voxelRiggerRouter.allowedMethods());
 
 // /other-tools/
 const palletStaticRouter = new Router();

@@ -16,7 +16,7 @@
  *   panel.set({ conf, label: "row 3", cell: true });   // or panel.set(null, "Select a row")
  */
 import { h, readLocal, writeIdle, writeLocal } from "../dom.ts";
-import { clampNum, type NumRange, typedNum } from "@iso-enginecore/num.ts";
+import { clampNum, type NumRange, typedNum } from "@iso-engine/core/num.ts";
 import {
   FIT_MODES,
   type FitMode,
@@ -32,18 +32,18 @@ import {
   TILE_ISO_STEP as STEP,
   type TileIsoConf,
   type TileIsoForm,
-} from "@iso-engineasset/tileIso/tileIsoConfig.ts";
+} from "@iso-engine/asset/tileIso/tileIsoConfig.ts";
 import {
   defaultTileIso,
   normalizeTileIso,
-} from "@iso-engineasset/tileIso/model.ts";
+} from "@iso-engine/asset/tileIso/model.ts";
 import {
   canDerive,
   DERIVE_KINDS,
   deriveFamily,
   type DeriveKind,
   deriveKindsOf,
-} from "@iso-engineasset/tileIso/derive.ts";
+} from "@iso-engine/asset/tileIso/derive.ts";
 import { GuideChecks, type TileIsoGuides } from "./tileIsoGuides.ts";
 
 export interface TileIsoPanelHooks {

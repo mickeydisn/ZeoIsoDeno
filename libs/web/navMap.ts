@@ -38,7 +38,7 @@
 import { BlockMap, type BlockMapHooks } from "./blockMap.ts";
 import { byId, isTyping } from "./dom.ts";
 import { type FilterExtra, mountMapFilters } from "./mapFilters.ts";
-import type { MapFilters } from "@iso-enginegenerator/map/view.ts";
+import type { MapFilters } from "@iso-engine/generator/map/view.ts";
 import {
   type MapPosition,
   type MapPositionOptions,
