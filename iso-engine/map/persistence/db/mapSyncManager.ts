@@ -3,16 +3,15 @@
  * Flow: Memory -> WebPersistence (IndexedDB) -> RemotePersistence (SQLite)
  */
 
-import { mapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
+import { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
 import { mapServerPersistence } from "@iso-game/map/persistence/map/mapServerPersistence.ts";
 import { syncChunksAtStart } from "@iso-game/map/persistence/map/syncChunks.ts";
 import { potionServerPersistence } from "@iso-game/map/persistence/user/potionServerPersistence.ts";
 import { Chunk } from "@iso-game/map/object/chunk.ts";
-import type { Potion } from "@iso-game/protocol/types.ts";
+import type { Potion } from "@iso-game/core/types.ts";
 import { log } from "@engine/core/log.ts";
 
 export class MapSyncManager {
-  private static instance: MapSyncManager;
   /** Chunk → when it was last changed (ms): the same time goes to both dbs. */
   private dirtyChunks: Map<Chunk, number> = new Map();
   private dirtyPotions: Map<
@@ -22,11 +21,7 @@ export class MapSyncManager {
   private syncInterval: number | null = null;
   private readonly SYNC_PERIOD_MS = 5000; // Sync to remote every 5 seconds
 
-  static getInstance(): MapSyncManager {
-    return MapSyncManager.instance ??= new MapSyncManager();
-  }
-
-  constructor() {
+  constructor(private persistence: MapWebPersistence) {
     this.startSyncLoop();
   }
 
@@ -55,7 +50,7 @@ export class MapSyncManager {
     // Save to local storage immediately (debounced in WebPersistence)
     const deltas = chunk.getDeltas();
     if (deltas.length > 0) {
-      mapWebPersistence.saveChunkDeltas(chunk.cx, chunk.cy, deltas, at);
+      this.persistence.saveChunkDeltas(chunk.cx, chunk.cy, deltas, at);
     }
   }
 
@@ -181,7 +176,7 @@ export class MapSyncManager {
    * their last change time. Run when the game starts, before chunks load.
    */
   async syncAtStart(): Promise<void> {
-    await mapWebPersistence.flushSaveQueue();
+    await this.persistence.flushSaveQueue();
     try {
       await syncChunksAtStart();
     } catch (error) {
@@ -193,9 +188,8 @@ export class MapSyncManager {
    * Forces immediate synchronization of chunks and potions.
    */
   async forceSync(): Promise<void> {
-    await mapWebPersistence.flushSaveQueue();
+    await this.persistence.flushSaveQueue();
     await this.syncToRemote();
   }
 }
 
-export const mapSyncManager = MapSyncManager.getInstance();

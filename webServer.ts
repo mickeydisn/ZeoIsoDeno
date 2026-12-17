@@ -11,7 +11,7 @@ import { denoPlugins } from "jsr:@luca/esbuild-deno-loader@^0.11.1";
 import * as esbuild from "npm:esbuild@0.20.2";
 
 import { serveStatic as StaticRouterIso } from "./apps/game-iso/web/serveIso.ts";
-import { serveStatic as serveStaticPallet } from "./apps/tools-old/web/servePallet.ts";
+import { serveStatic as serveStaticPallet } from "./apps/other-tools/web/servePallet.ts";
 import { buildingRouter } from "./apps/generator-building/serve.ts";
 import { composerRouter } from "./apps/asset-composer/serve.ts";
 import { sheetEditorRouter } from "./apps/asset-sheet-editor/serve.ts";
@@ -118,9 +118,9 @@ app.use(isoStaticRouter.allowedMethods());
 app.use(assetManagerRouter.routes());
 app.use(assetManagerRouter.allowedMethods());
 
-// /tools-old/
+// /other-tools/
 const palletStaticRouter = new Router();
-palletStaticRouter.get("/tools-old/(.*)", serveStaticPallet);
+palletStaticRouter.get("/other-tools/(.*)", serveStaticPallet);
 
 app.use(palletStaticRouter.routes());
 app.use(palletStaticRouter.allowedMethods());

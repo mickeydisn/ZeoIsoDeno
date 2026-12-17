@@ -1,8 +1,10 @@
 import type { FactoryMap } from "../factory/factoryMap.ts";
 import { Tile } from "../object/tile.ts";
-import type { ChunkSaver } from "../mapModel.ts";
 import { ACTION_REGISTRY } from "./actions/registry.ts";
 import { ActionContext, BaseTileActionConfig, TileActionConf } from "./utils/types.ts";
+import type { Chunk } from "../object/chunk.ts";
+
+export type ChunkSaver = { markChunkDirty(chunk: Chunk): void };
 
 
 export class TilesActions {

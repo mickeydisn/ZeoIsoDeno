@@ -51,9 +51,9 @@ export const tileInfo: TScreenHandlerAction<EventTileInfo> = screenAction<
       color.slice(0, 3).map((c) => c.toString(16).padStart(2, "0")).join("")
     }`;
 
-    const buildingInfo = tile.wcBuildTile
+    const buildingInfo = tile.buildingTile
       ? `<div class="inspect-row"><span class="inspect-label">Building:</span> <span class="inspect-value">${
-        tile.wcBuildTile.isFaceConfiguredType || "configured"
+        tile.buildingTile.isFaceConfiguredType || "configured"
       }</span></div>`
       : "";
 

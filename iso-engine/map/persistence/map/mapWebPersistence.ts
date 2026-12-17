@@ -7,16 +7,11 @@ import { mapDB } from "../db/mapWebDatabase.ts";
 import { log } from "@engine/core/log.ts";
 
 export class MapWebPersistence {
-  private static instance: MapWebPersistence;
   private initialized = false;
   private saveQueue: Map<string, { deltas: any[]; at: number }> = new Map();
   private saveTimeout: number | null = null;
   private flushing = false;
   private readonly SAVE_DEBOUNCE_MS = 1000; // Debounce saves by 1 second
-
-  static getInstance(): MapWebPersistence {
-    return MapWebPersistence.instance ??= new MapWebPersistence();
-  }
 
   async init(): Promise<void> {
     if (this.initialized) return;
@@ -135,5 +130,3 @@ export class MapWebPersistence {
   }
 }
 
-// Singleton instance
-export const mapWebPersistence = MapWebPersistence.getInstance();

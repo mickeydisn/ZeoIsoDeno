@@ -4,7 +4,7 @@
  * change tiles, and those tiles are marked for saving.
  */
 import { assert } from "@std/assert";
-import { createMapModel } from "../mapModel.ts";
+import { createMapModel } from "../../runtime/mapModel.ts";
 import { generateCity } from "../../generators/city/cityAdapter.ts";
 import { PathFactory } from "@engine/generator/city/sim/path.ts";
 import { actionDrawPathAndPlatform, SimCity } from "@engine/generator/city/sim/city.ts";
@@ -84,8 +84,8 @@ Deno.test("a building marks its tiles, leaves frise tiles alone and turns asset 
   const road = model.map.getTile(at.x + 5, at.y);
   quiet(() => model.actions.doAction({ func: "setFrise", x: road.x, y: road.y, isFrise: true }));
   quiet(() => model.buildActions.doAction({ func: "createBuilding", buildingType: "house_a", ...at, growLoopCount: 20, endLoopMax: 100 }));
-  assert(model.map.getTile(at.x, at.y).wcBuild, "no building mark on the start tile");
-  assert(!road.wcBuild || road.wcBuild.toJsonInfo().isFaceConfiguredType === "Path_compat", "a frise tile was built on");
+  assert(model.map.getTile(at.x, at.y).building, "no building mark on the start tile");
+  assert(!road.building || road.building.toJsonInfo().isFaceConfiguredType === "Path_compat", "a frise tile was built on");
   let turned = 0;
   for (let i = -12; i <= 12; i++) {
     for (let j = -12; j <= 12; j++) {

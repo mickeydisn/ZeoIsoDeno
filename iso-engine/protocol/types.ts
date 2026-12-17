@@ -19,44 +19,20 @@ export type {
 
 // ── ItemsBox ────────────────────────────────────────────────────────────────
 
-export type ItemsBoxType = "text";
-
-export type ItemsBoxContent = {
-  text?: string;
-  [key: string]: unknown;
-};
-
-export type ItemsBox = {
-  id: string;
-  title: string;
-  type: ItemsBoxType;
-  content: ItemsBoxContent;
-  createdAt: number;
-  updatedAt: number;
-};
+export type {
+  ItemsBoxType,
+  ItemsBoxContent,
+  ItemsBox,
+} from "../core/types.ts";
 
 // ── Action form fields (the craft dialog builds its form from them) ────────
 
-export type ActionFieldType =
-  | "number"
-  | "range"
-  | "color"
-  | "boolean"
-  | "select"
-  | "text";
-
-export interface ActionField {
-  key: string;
-  type: ActionFieldType;
-  label: string;
-  default: number | string | boolean | number[];
-  min?: number;
-  max?: number;
-  step?: number;
-  options?: { label: string; value: string }[];
-}
+export type {
+  ActionFieldType,
+  ActionField,
+  TileInfo,
+} from "../core/types.ts";
 
 // ── Types still defined by the model (type-only: no code reaches the page) ─
 
-export type { TileInfo } from "../map/object/tile.ts";
 export type { BuildingTileConf } from "../core/types.ts";

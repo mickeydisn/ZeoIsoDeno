@@ -4,14 +4,14 @@
  * runs); this file gives it the game's map (frise tiles stay free) and draws
  * the result with the tile actions.
  */
-import type { TileModel } from "../../map/mapModel.ts";
+import type { TileModel } from "./buildingActions.ts";
 import type { Tile } from "../../map/object/tile.ts";
 import type { TileActionConf } from "../../map/action/utils/types.ts";
 import type { BuildingConfig, ClosePhase, GrowPhase, TileDef } from "@engine/generator/building/types.ts";
 import { type GeneratedCell, type GenerationResult, generateLayout } from "@engine/generator/building/generate/generator.ts";
 import { log } from "@engine/core/log.ts";
 
-/** The mark a building leaves on a tile (`tile.wcBuild`): what the debug panel shows. */
+/** The mark a building leaves on a tile (`tile.building`): what the debug panel shows. */
 export class BuildingMark {
   constructor(
     readonly type: string,
@@ -133,7 +133,7 @@ export function generateBuilding(
     const def = cell.conf?.t;
     const tile = model.map.getTile(cell.x, cell.y);
     if (def) drawTile(model, cell.x, cell.y, def, cell.conf!.r, lvl);
-    tile.wcBuild = new BuildingMark(cell.type, cellFace(cell), building);
+    tile.building = new BuildingMark(cell.type, cellFace(cell), building);
   }
   return true;
 }

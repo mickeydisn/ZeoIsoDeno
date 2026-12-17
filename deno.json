@@ -1,4 +1,7 @@
 {
+  "test": {
+    "exclude": ["__archive__"]
+  },
   "tasks": {
     "start": "deno run  --allow-ffi  --unstable-ffi  --watch --allow-net --allow-read --allow-write --allow-env --allow-sys --allow-run ./webServer.ts",
     "ass-conf": "deno run  --allow-read --allow-write --allow-env --allow-sys --allow-run ./apps/assets-manager/build-tools/gen-asset-conf.ts"

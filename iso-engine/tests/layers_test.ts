@@ -11,7 +11,7 @@ import { dirname, fromFileUrl, join, relative, resolve } from "jsr:@std/path@1";
 
 const GAME = resolve(dirname(fromFileUrl(import.meta.url)), "..");
 const SPECIFIER =
-  /(?:^|\n)\s*(?:import|export)\s+(?!type\b)[^;"']*?\bfrom\s+["']([^"']+)["']/gm;
+  /(?:^|\n)\s*(?:import|export)(?:\s+type)?[^;"']*?\bfrom\s+["']([^"']+)["']/gm;
 
 async function* tsFiles(dir: string): AsyncGenerator<string> {
   for await (const e of Deno.readDir(dir)) {
@@ -49,7 +49,7 @@ const RULES: { from: string; only?: string[]; never?: string[] }[] = [
       "generators",
     ],
   },
-  // Phase 13 target: a message type depends on data types only.
+  // Protocol exposes core data types and the action catalog from map.
   { from: "protocol", only: ["map", "core"] },
   { from: "world", never: ["features", "handlers", "tools", "runtime"] },
   { from: "render", never: ["features"] },

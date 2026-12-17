@@ -32,8 +32,8 @@ export type TileActionConf = BaseTileActionConfig & Record<string, unknown>;
 // ---------------------
 
 // Defined in the protocol (the web app builds forms from them).
-import type { ActionField } from "@iso-game/protocol/types.ts";
-export type { ActionField, ActionFieldType } from "@iso-game/protocol/types.ts";
+import type { ActionField } from "@iso-game/core/types.ts";
+export type { ActionField, ActionFieldType } from "@iso-game/core/types.ts";
 
 export interface ActionMeta {
   label: string;

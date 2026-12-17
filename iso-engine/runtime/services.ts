@@ -9,7 +9,7 @@
 import type { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
 import type { MapGenerator } from "@iso-game/map/factory/mapGenerator.ts";
 import type { TilesActions } from "@iso-game/map/action/tilesActions.ts";
-import { createMapModel } from "@iso-game/map/mapModel.ts";
+import { createMapModel } from "@iso-game/runtime/mapModel.ts";
 import { MapSyncManager } from "@iso-game/map/persistence/db/mapSyncManager.ts";
 import { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
 import {
@@ -43,7 +43,8 @@ export type GameServices = {
 
 /** Build the services once, when the worker starts. */
 export function createServices(): GameServices {
-  const sync = MapSyncManager.getInstance();
+  const persistence = new MapWebPersistence();
+  const sync = new MapSyncManager(persistence);
   const model = createMapModel(sync, ({ map, actions }) => {
     const world = new World();
     const buildActions = new BuildingActions({ world, map, actions });
@@ -53,7 +54,7 @@ export function createServices(): GameServices {
     ...model,
     mapGen: model.map.gen,
     sync,
-    persistence: MapWebPersistence.getInstance(),
+    persistence,
     db: mapDB,
     state: new GameState(),
   };

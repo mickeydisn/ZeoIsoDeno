@@ -10,11 +10,8 @@
  * from the terrain and the journals of the steps before it.
  */
 import { createRng as rng } from "../../../core/rng.ts";
+import { AXE_DIRECTION, AXE_DIRECTION2 } from "../../../core/const.ts";
 import type { Terrain } from "./terrain.ts";
-
-/** The game's AXE_DIRECTION and AXE_DIRECTION2 (iso-engine/map/object/const.ts). */
-const AXE = [[0, 1], [1, 0], [0, -1], [-1, 0]] as const;
-const AXE2 = [[1, 1], [-1, 1], [1, -1], [-1, -1]] as const;
 
 /** Changes made during one step of the city, as (tile index, value) pairs. */
 export interface Journal {
@@ -101,10 +98,10 @@ export class SimTile implements CityTile {
     return this.idx < 0 ? 0 : this.world.terrain.rFlore[this.idx];
   }
   get nearTiles(): SimTile[] {
-    return AXE.map(([dx, dy]) => this.world.getTile(this.x + dx, this.y + dy));
+    return AXE_DIRECTION.map(([dx, dy]) => this.world.getTile(this.x + dx, this.y + dy));
   }
   get nearSquareTiles(): SimTile[] {
-    return [...this.nearTiles, ...AXE2.map(([dx, dy]) => this.world.getTile(this.x + dx, this.y + dy))];
+    return [...this.nearTiles, ...AXE_DIRECTION2.map(([dx, dy]) => this.world.getTile(this.x + dx, this.y + dy))];
   }
 }
 

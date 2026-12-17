@@ -1,4 +1,4 @@
-import { ItemsBox } from "./itemsBox.ts";
+import type { ItemsBox, TileInfo } from "@iso-game/core/types.ts";
 import type { FactoryMap } from "../factory/factoryMap.ts";
 import type { GenCell, RecordRawItem } from "../factory/mapGenerator.ts";
 import { RawTile } from "./tileRaw.ts";
@@ -26,25 +26,6 @@ export type TileBuild = {
   toJsonInfo(): TileBuildInfo;
 };
 
-export type TileInfo = {
-  x: number;
-  y: number;
-  currentLvl: number;
-  currentColor: [number, number, number];
-  isBlock: boolean;
-  isFrise: boolean;
-  wcBuildTile: TileBuildInfo | null;
-  items: RecordRawItem[];
-  genItems: RecordRawItem[];
-  entities: TileEntityInfo[];
-  biome: string;
-  fHydro: number;
-  fTemp: number;
-  peakType: string;
-  peakValue: number;
-  itemsBox: ItemsBox | null;
-};
-
 export type TileCityNode = {
   asset: { key: string };
 };
@@ -70,7 +51,7 @@ export class Tile extends RawTile {
   itemsBoxRemoved: boolean = false;
   itemsRemoved: boolean = false;
   cityNode?: TileCityNode;
-  wcBuild?: TileBuild;
+  building?: TileBuild;
 
   constructor(fm: FactoryMap, x: number, y: number, cx: number, cy: number, cell: GenCell) {
     super(x, y, cell);
@@ -93,7 +74,7 @@ export class Tile extends RawTile {
       currentColor: [...this._currentColor] as [number, number, number],
       isBlock: this.isBlock,
       isFrise: this.isFrise,
-      wcBuildTile: this.wcBuild?.toJsonInfo() ?? null,
+      buildingTile: this.building?.toJsonInfo() ?? null,
       items: this.items,
       genItems: this.genItems,
       entities: this.entities.map((e) => ({

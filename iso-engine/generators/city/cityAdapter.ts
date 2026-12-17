@@ -37,7 +37,7 @@ export class GameCityWorld implements CityWorld {
       growLoopCount: 80,
       endLoopMax: 500,
     });
-    return this.model.map.getTile(x, y).wcBuild ? 1 : 0;
+    return this.model.map.getTile(x, y).building ? 1 : 0;
   }
 }
 

@@ -125,7 +125,7 @@ export const drawTile = (
   }
   // ----------------------
   // showIsBuilding
-  if (_ctx.conf.showIsBuilding && metaTile.wcBuild) {
+  if (_ctx.conf.showIsBuilding && metaTile.building) {
     drawSurfaceFlat(
       _ctx,
       xx,

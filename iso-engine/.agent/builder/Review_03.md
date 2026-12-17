@@ -14,6 +14,8 @@ Note: there is no `iso-game/` folder. `@iso-game/` is the import alias of
 Method: reading the code, `grep`, and running the tests. Run on 2026-12-17:
 `deno test -A iso-engine/tests libs/engine/tests iso-engine/map/tests` →
 32 passed, 0 failed; `apps/game-iso/tests` → 3 passed; `check-border.sh` → all `ok`.
+Updated after Phase 19 on 2026-12-17: the targeted engine/map/protocol suite
+passed 22 tests, root `deno test -A` passed, and `check-border.sh` passed.
 
 1. [Verdict](#1-verdict)
 2. [`map/object/`: what is duplicated](#2-mapobject-what-is-duplicated)
@@ -33,19 +35,19 @@ Plus a few dead or copied bits (2.2–2.5). Fixing 2.1 is the one change worth
 making; the rest is clean-up of 10–20 lines each.
 
 **Phases 12–17: mostly real, with three gaps.**
-Guard rails run and are green. But (a) the layer test cannot see
-type-only imports, so "`map` imports nothing from `world`/`generators`" is
-**not true yet**; (b) the city still builds nothing in the game (Phase 14 says
-so itself); (c) the docs (`AGENT.md`) still describe the tree before Phases
-14–15.
+Guard rails run and are green. Phase 19 closes the layer gap: the test now sees
+type imports, `MapModel` has moved to `runtime/`, and shared plain-data types
+live in `core/types.ts`. The remaining gaps are (a) the city still builds
+nothing in the default game configuration (Phase 14 says so itself); and
+(b) the docs (`AGENT.md`) still need to match the later phases.
 
 | # | Finding | Weight |
 |---|---|---|
 | 1 | Tile fields repeated in 8 places; `Chunk` and `Tile` both normalise colour; 2 dead serializers | Medium |
-| 2 | `layers_test.ts` ignores `import type`: `map ↔ world / generators / protocol` still exist at type level | Medium |
+| 2 | **Resolved by Phase 19:** the layer test counts type imports; `MapModel` moved to `runtime/` and shared plain data moved to `core/types.ts` | Medium |
 | 3 | The default city `buildList` points at ids that are not building ids → the city builds nothing | **High (feature broken)** |
 | 4 | `iso-engine/.agent/AGENT.md` and root `AGENT.md` are stale; `PLAN.md` stops at Phase 11 | Medium |
-| 5 | Bare `deno test` fails (`__archive__/` tests are collected); `check-border.sh` skips the map tests | Low |
+| 5 | **Resolved by Phase 19/20 prep:** root tests exclude `__archive__/`, and `check-border.sh` now runs engine, map, and protocol tests | Low |
 | 6 | Phase 17 left open on purpose (git work) — still open | Low |
 
 ---
@@ -161,8 +163,8 @@ uses the plain one.
 
 | Constant | Where | Problem |
 |---|---|---|
-| `AXE_DIRECTION`, `AXE_DIRECTION2` | `map/object/const.ts` **and** `libs/engine/generator/city/sim/world.ts:15` (own copy, "the game's AXE_DIRECTION") | `libs/` cannot import the game, but the game **can** import `libs/`. Define it once in `libs/engine/core/` and import it in `const.ts`. |
-| `CHUNK_SIZE` = 32 | `map/object/const.ts` (also re-exported from `chunk.ts`), and `conf.world.chunkSize` in the map config | `mapGenerator.setConf` already has to override the config and warn when they differ (`mapGenerator.ts:62`). That is the symptom: two sources. Move `CHUNK_SIZE` to `libs/engine/generator/map/` and let the config field go, or make the config the only source. |
+| `AXE_DIRECTION`, `AXE_DIRECTION2` | **Resolved by Phase 19:** both are exported once by `libs/engine/core/const.ts`; `map/object/const.ts` re-exports them and the city simulator imports the shared constants. | One source for axes. |
+| `CHUNK_SIZE` = 32 | **Resolved by Phase 19:** `libs/engine/core/const.ts` owns the value; map code re-exports or imports it. The generator config may still describe the setting, but it is no longer a competing game constant. | One source for the game chunk width. |
 | `ItemsBox` type | `protocol/types.ts:29` (definition), re-exported by `map/object/itemsBox.ts`, imported from both by `tile.ts` and handlers | Three import paths for one type. Keep the definition in `protocol/` (the page needs it), have `map` import it from there only, and drop the re-export. |
 
 ### 2.6 What is fine here — keep it
@@ -182,41 +184,20 @@ I checked each `[x]` against the tree.
 | Phase | Claim | Reality |
 |---|---|---|
 | **12** guard rails | contract in `AGENT.md`, cycle test, layer rules, red test fixed, protocol test | ✅ All exist and pass (`layers_test.ts`, `apps/game-iso/tests/protocol_test.ts`). **But see 3.1.** |
-| **13** break the cycle | `Tile` holds plain data; `MapModel` gets `World`/`BuildingActions` injected; `protocol` re-exports types only; `layers_test` green | ⚠️ Runtime cycles are gone (`KNOWN_CYCLE_FILES` has 5 files, all in `core/bus` and `map/action/utils`, none in `map/object`). Type-level cycles remain, 3.1. `Tile.wcBuild` is an interface now, but `cityNode` is still `any`. |
+| **13** break the cycle | `Tile` holds plain data; `MapModel` gets `World`/`BuildingActions` injected; `protocol` re-exports types only; `layers_test` green | ✅ Runtime cycles are gone. Phase 19 closed the type-level layer gaps: `MapModel` is in `runtime/`, shared types are in `core/types.ts`, and the layer test counts type imports. |
 | **14** one city, one building generator | adapters only, `wc*` deleted, JSON configs | ✅ `iso-engine/generators/` is 310 lines in 4 files (was ~3.2k + the city). ❌ **The city builds nothing**, 3.2. The `Wc` naming survives in 14 files. |
-| **15** one iso/colour/rng/png | `libs/engine/iso/`, `core/{color,rng,num}.ts`, `raster/png.ts` | ✅ `render/utils/iso/` is gone; `libs/engine/iso/` has `isomer, point, path, shape, vector, projector, tileOutline, color`. One leftover copy: `AXE` (2.5). |
+| **15** one iso/colour/rng/png | `libs/engine/iso/`, `core/{color,rng,num}.ts`, `raster/png.ts` | ✅ `render/utils/iso/` is gone; `libs/engine/iso/` has `isomer, point, path, shape, vector, projector, tileOutline, color`. Phase 19 also centralised `AXE_DIRECTION(2)` and `CHUNK_SIZE` in `libs/engine/core/`. |
 | **16** apps skeleton | `defineWebApp`, rename, singletons | ✅ `getInstance` is gone from `apps/`; `generator-animation` has no `annimation` left. ❌ God files not split (`[ ]` in the plan, correct). |
-| **17** hygiene | `paths.ts`, `log`, v3 deleted | ✅ `console.*` in `iso-engine` non-test: **0** (was 106); `any`: 35 (was 39); v3 gone. ⚠️ `mapSyncManager` and `mapWebPersistence` still `export const x = X.getInstance()` (Review_02 4.2 asked to remove both, and `mapSyncManager` imports the other). ❌ `.db` files, `tools-old/`, `__archive__/` untouched (marked `[ ]`, correct). |
+| **17** hygiene | `paths.ts`, `log`, v3 deleted | ✅ `console.*` in `iso-engine` non-test: **0** (was 106); `any`: 35 (was 39); v3 gone. Phase 19 removed the persistence singletons and made `services.ts` create both services. ❌ `.db` files, `tools-old/`, `__archive__/` untouched (marked `[ ]`, correct). |
 
-### 3.1 The layer test cannot see type imports
+### 3.1 The layer test now counts type imports
 
-`layers_test.ts` strips `import type` (it says so: "type-only imports are
-erased at run time"). That is right for **cycles**, wrong for **layers**:
-the rule `{ from: "map", never: [..., "world", "generators"] }` passes, yet:
-
-```
-map/mapModel.ts:11   import type { World }            from "../world/world.ts"
-map/mapModel.ts:12   import type { BuildingActions }  from "../generators/building/buildingActions.ts"
-map/object/itemsBox.ts, action/utils/types.ts, persistence/*  → protocol/types.ts (type)
-protocol/types.ts:61  export type { TileInfo } from "../map/object/tile.ts"   (the other way)
-```
-
-So `map ↔ protocol` is a type cycle, and `map` still *depends on* `world` and
-`generators` for the shape of `MapModel`. The code runs without a cycle, but a
-change to `World` can still break `map` at compile time, and
-`PHASE_13 = []` makes the doc say the work is finished. Two ways, pick one:
-
-- **Honest test:** keep layer rules on **all** imports (types too), and move
-  `MapModel` out of `map/` (it is an assembly of `map + world + building`, so
-  it belongs in `runtime/`, next to `services.ts` which already builds it).
-  That removes both `mapModel.ts` imports and leaves `map/` clean.
-- **Looser rule:** state in `AGENT.md` that "type-only imports may go up".
-  Cheaper, weaker. I do not recommend it: the goal was a bottom layer.
-
-For `map ↔ protocol`: `TileInfo`, `ItemsBox`, `Potion`, `ActionField` are plain
-data. Move them into `core/types.ts` (already exists, already used by
-`protocol`), let both `map/` and `protocol/` import `core/`. Then `protocol`
-re-exports and `map` never imports `protocol`.
+**Resolved by Phase 19.** `layers_test.ts` now counts `import type` statements
+for layer rules while continuing to ignore them for runtime cycle detection.
+`MapModel` moved from `map/` to `runtime/mapModel.ts`, so `map/` no longer
+names `World` or `BuildingActions`. `TileInfo`, `ItemsBox`, `Potion`, and
+`ActionField` live in `core/types.ts`; `protocol/types.ts` re-exports the plain
+data types but `map/` no longer imports `protocol/`.
 
 ### 3.2 The city builds nothing (open since Phase 14)
 
@@ -231,15 +212,11 @@ app should do when saving).
 
 ### 3.3 Tests: what runs and what does not
 
-- `check-border.sh` runs `deno test -A iso-engine/tests libs/engine/tests`.
-  It does **not** run `iso-engine/map/tests` (golden parity of the map
-  generator, structures, city on the real map) nor `apps/game-iso/tests`
-  (protocol). Root `AGENT.md` lists the protocol test as a guard rail, so the
-  one script that "runs the rules" does not run all of them. Add both paths.
-- A bare `deno test -A` (the command anyone types) **fails type-checking**
-  because it also collects `__archive__/IsoGame/worker/shared/test.ts` (module
-  not found, 4 TS errors). One more reason to do the `__archive__/` delete of
-  Phase 17, or at least `"test": { "exclude": ["__archive__"] }` in `deno.json`.
+- **Resolved.** `check-border.sh` now runs
+  `iso-engine/tests`, `libs/engine/tests`, `iso-engine/map/tests`, and
+  `apps/game-iso/tests`.
+- **Resolved.** `deno.json` excludes `__archive__` from the default test
+  discovery. Root `deno test -A` passed after the exclusion.
 
 ---
 
@@ -256,7 +233,7 @@ this is where they disagree with the tree:
 | `iso-engine/.agent/AGENT.md` §1 | `generators/` "city/ and building/: draw on the map through the actions" | Adapters only (310 lines): they apply a `libs/` generator's output. |
 | same, "Where the tree differs" | "`world/entity/` holds v1 and v3 (v3 is not wired)" | v3 is deleted. |
 | same | "no `core/utils/` (the iso maths live in `render/utils/iso/`)" | They live in `libs/engine/iso/`; `render/utils/iso/` does not exist. |
-| same, §2 invariant 8 | "the only singletons are in `map/persistence/`" | True, but 4.2 asked to remove them; say "two, to remove". |
+| same, §2 invariant 8 | "the only singletons are in `map/persistence/`" | Phase 19 removed the persistence exports; services create the sync and web-persistence instances directly. |
 | same, §1 rule list | "`generators` only `map`/`world`/`core`" | Also imports `@engine/…` (that is the point of an adapter): add it. |
 | same, header | links `Review.md` only | Add `Review_02.md`, `Review_03.md`. |
 | `map/.agent/app-builder/AGENT.md` ln 69, 110, 163, 237 | `wcBuild?`, "`WcBuildActions`", `__archive__/…/action_deprecated/` | Names changed in Phase 14 (`BuildingActions`); the `__archive__` path goes when Phase 17 is done. |
@@ -282,7 +259,8 @@ Recommendations:
 ## 5. Proposed phases
 
 Same format as Review_02: independent, each ends with type check, tests and
-`check-border.sh` green. Phase 18 is complete; Phases 19–20 are not started.
+`check-border.sh` green. Phase 18 is complete. Phase 19 is implemented;
+Phase 20 is only partially started (test discovery and root tests are fixed).
 
 ### Phase 18: One tile delta, one place (small, do first)
 - [x] `map/object/tileDelta.ts`: `diffTile` and `applyTileDelta`; `checkDirty`
@@ -298,30 +276,30 @@ Same format as Review_02: independent, each ends with type check, tests and
   `TileEntity` alias dropped; `TilesMatrixAvg` overrides `weight()` only (2.3, 2.4).
 
 ### Phase 19: Make the layers true
-- [ ] `MapModel` moves to `runtime/` (3.1); `map/` no longer names `World` or
+- [x] `MapModel` moves to `runtime/` (3.1); `map/` no longer names `World` or
   `BuildingActions`.
-- [ ] `TileInfo`, `ItemsBox`, `Potion`, `ActionField` move to `core/types.ts`;
+- [x] `TileInfo`, `ItemsBox`, `Potion`, `ActionField` move to `core/types.ts`;
   `map/` stops importing `protocol/`.
-- [ ] `layers_test.ts` counts **type imports too** for layer rules (cycles keep
+- [x] `layers_test.ts` counts **type imports too** for layer rules (cycles keep
   ignoring them). `PHASE_13` stays `[]`.
-- [ ] `AXE_DIRECTION(2)` in `libs/engine/core/`, one `CHUNK_SIZE` source (2.5).
-- [ ] The two `export const x = X.getInstance()` go; `services.ts` creates both.
-- [ ] `Tile.cityNode`/`wcBuild` → one typed `building` field; the `Wc` prefix
-  disappears (14 files).
+- [x] `AXE_DIRECTION(2)` in `libs/engine/core/`, one `CHUNK_SIZE` source (2.5).
+- [x] The persistence `getInstance()` exports go; `services.ts` creates both.
+- [x] The game-facing tile/building API uses `building` instead of `wcBuild`;
+  remaining simulator and historical `Wc` names should be cleaned separately.
 - [ ] *(Optional)* `Tile` holds `cell: GenCell`; `RawTile` deleted (2.2).
 
 ### Phase 20: The city builds again, and the docs match
 - [ ] Default `buildList` uses real building ids; test that every id in any
   city config exists in `iso-config/generator-building/` (3.2).
-- [ ] `check-border.sh` also runs `iso-engine/map/tests` and
+- [x] `check-border.sh` runs `iso-engine/map/tests` and
   `apps/game-iso/tests`; `deno.json` excludes `__archive__` from `test` (3.3).
 - [ ] The `AGENT.md` rows of section 4 fixed; Phases 12–20 in `PLAN.md`.
 
 ### End state (additions to Review_02)
 - [x] The six tile fields are named in one module (`tileDelta.ts`) + one type.
-- [ ] `map/` imports nothing from `world/`, `generators/`, `protocol/`, **types included**.
+- [x] `map/` imports nothing from `world/`, `generators/`, `protocol/`, **types included**.
 - [ ] A city generated in the game contains buildings.
-- [ ] `deno test -A` at the repo root passes.
+- [x] `deno test -A` at the repo root passes.
 
 ---
 
@@ -342,7 +320,7 @@ grep -rn "AXE" --include='*.ts' libs/engine iso-engine
 # what the tests cover
 deno test -A iso-engine/tests libs/engine/tests iso-engine/map/tests
 deno test -A apps/game-iso/tests
-deno test -A            # fails today: __archive__/
+deno test -A            # passes; __archive__/ is excluded
 # console / any
 grep -rEn 'console\.(log|warn|error)' --include='*.ts' iso-engine | grep -v /tests/ | wc -l
 grep -rEn ': any\b|as any|<any>' --include='*.ts' iso-engine | wc -l
