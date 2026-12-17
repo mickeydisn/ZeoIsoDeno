@@ -18,6 +18,7 @@ export class GeneratorPanel {
   private readonly seedInput = byId<HTMLInputElement>("seed");
   private readonly cellSizeInput = byId<HTMLInputElement>("cs");
   private readonly edgesInput = byId<HTMLInputElement>("edges");
+  private readonly tilesInput = byId<HTMLInputElement>("tiles");
   private readonly modeSelect = byId<HTMLSelectElement>("mode");
   private readonly startSelect = byId<HTMLSelectElement>("st");
   private readonly rotationSelect = byId<HTMLSelectElement>("sr");
@@ -34,6 +35,10 @@ export class GeneratorPanel {
 
   get showEdges(): boolean {
     return this.edgesInput.checked;
+  }
+
+  get showTiles(): boolean {
+    return this.tilesInput.checked;
   }
 
   get clickMode(): ClickMode {
@@ -116,6 +121,7 @@ export class GeneratorPanel {
       ctx.regenerate();
     });
     this.edgesInput.addEventListener("change", ctx.redraw);
+    this.tilesInput.addEventListener("change", ctx.redraw);
     this.cellSizeInput.addEventListener("change", ctx.redraw);
   }
 }

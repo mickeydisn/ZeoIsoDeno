@@ -28,9 +28,10 @@ async function sha(text: string): Promise<string> {
 
 /** Order-independent description of the result. */
 async function snapshot(cfg: BuildingConfig, s: (typeof SCENARIOS)[number]): Promise<Snapshot> {
+  const blocked = new Set(s.blocked);
   const r = generateLayout(cfg, {
     seed: s.seed,
-    blocked: new Set(s.blocked),
+    isBlocked: (x, y) => blocked.has(`${x},${y}`),
     start: s.start,
     startTile: s.startTile,
   });

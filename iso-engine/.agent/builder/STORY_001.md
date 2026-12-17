@@ -237,23 +237,29 @@ What blocks the move today: the map files import types from `iso-engine/core/typ
 
 ## Phase 7: The building generator runs on the shared map
 
-- [ ] **7.1 Solver input.** In `libs/engine/generator/building/generate/generator.ts` (`GenerateOptions`, ~47–53) and
+- [x] **7.1 Solver input.** In `libs/engine/generator/building/generate/generator.ts` (`GenerateOptions`, ~47–53) and
   `grid.ts`, replace `blocked: ReadonlySet<string>` with `isBlocked: (x: number, y: number) => boolean`. Update the
   Building editor (`apps/generator-building/web/app.ts` ~32, ~93, ~115: `isBlocked: (x, y) => state.blocked.has(cellKey(x, y))`)
   and the solver tests. The golden test `building/tests/generator_golden_test.ts` must stay green.
-- [ ] **7.2 `placeBuilding` in libs.** New `libs/engine/generator/building/place.ts`. Move from
+- [x] **7.2 `placeBuilding` in libs.** New `libs/engine/generator/building/place.ts`. Move from
   `iso-engine/generators/building/buildingAdapter.ts`: `rotated()`, `drawTile()` (it returns `MapAction[]` instead of calling
   `doAction`), `withSteps()` and the seed-retry loop (`ATTEMPTS`). Signature:
   `placeBuilding(cfg, map: MapStore, x, y, steps) → { ok: true, actions, cells } | { ok: false, error }`.
   `isBlocked` = `map.getTile(x, y).isFrise`. The seed comes from `map.getTile(x, y).rBuildTile`, as today.
   `BuildingMark` moves too (it is plain data).
-- [ ] **7.3 Game.** `iso-engine/generators/building/buildingActions.ts` calls `placeBuilding`, then
+- [x] **7.3 Game.** `iso-engine/generators/building/buildingActions.ts` calls `placeBuilding`, then
   `actions.doActions(result.actions)`, then sets `tile.building` marks. Delete `buildingAdapter.ts`.
   The building fixture (2.3) and the two building tests in `generators_test.ts` stay green.
-- [ ] **7.4 Building editor.** In `apps/generator-building/web/app.ts`, keep a `MapStore(new FlatSource(...), { sync: noSync })`.
+- [x] **7.4 Building editor.** In `apps/generator-building/web/app.ts`, keep a `MapStore(new FlatSource(...), { sync: noSync })`.
   After `regenerate()`, apply `placeBuilding`'s actions to it. Add a view option "tiles" in `ui/gridCanvas.ts` that draws
   each cell with the tile's colour and asset key from the store (next to today's face/edge view). Sync on
   (`serverSync(world)`, with a world picker) is a follow-up story: it is **not** in this phase.
+
+**Notes (Phase 7):** `isBlocked(x, y)` replaced `blocked` everywhere (solver, link test, tests, editor). `placeBuilding(cfg, map, x, y, steps | null, { seed?, startTile? })`
+in `libs/engine/generator/building/place.ts`; the editor passes its own seed and start tile (one attempt, no retry) and `steps = null` (the config's phases as they are).
+`BuildingActions.createBuilding` applies `result.actions` and sets the `BuildingMark`s. `buildingAdapter.ts` is deleted; the building fixture test goes through
+`BuildingActions`. The editor's `drawOnMap()` builds a `FlatSource` store, marks blocked cells as frise, and the new "tiles (map view)" checkbox draws colour + first asset key.
+New test `building/tests/place_test.ts`. Not checked by hand (needs the browser): the "tiles" view in the Building editor.
 
 ---
 

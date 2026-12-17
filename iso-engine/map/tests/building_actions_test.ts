@@ -7,7 +7,6 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { createMapModel } from "../../runtime/mapModel.ts";
-import { generateBuilding } from "../../generators/building/buildingAdapter.ts";
 import { BuildingActions } from "../../generators/building/buildingActions.ts";
 import { setBuildingConfs } from "../../generators/building/buildingConfs.ts";
 import type { BuildingConfig } from "@engine/generator/building/types.ts";
@@ -23,9 +22,11 @@ setBuildingConfs(list);
 const FILE = new URL("./building_actions.json", import.meta.url);
 
 Deno.test("building golden: the actions of house_a at (5, 5)", () => {
+  let buildActions!: BuildingActions;
   const model = createMapModel(({ map, actions }) => {
     const world = new World();
-    return { world, buildActions: new BuildingActions({ world, map, actions }) };
+    buildActions = new BuildingActions({ world, map, actions });
+    return { world, buildActions };
   });
   const sent: unknown[] = [];
   const doAction = model.actions.doAction.bind(model.actions);
@@ -39,7 +40,8 @@ Deno.test("building golden: the actions of house_a at (5, 5)", () => {
   const log = console.log, debug = console.debug;
   console.log = console.debug = () => {};
   try {
-    assert(generateBuilding(model, cfg, 5, 5, 20, 100), "house_a was not placed");
+    buildActions.doAction({ func: "createBuilding", buildingType: cfg.id, x: 5, y: 5, growLoopCount: 20, endLoopMax: 100 });
+    assert(model.map.getTile(5, 5).building, "house_a was not placed");
   } finally {
     console.log = log;
     console.debug = debug;

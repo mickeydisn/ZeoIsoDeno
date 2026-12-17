@@ -59,11 +59,11 @@ Deno.test("close phase always ends and grows at most `margin` rings", () => {
     ];
     const grown = generateLayout(
       normalizeConfig({ ...structuredClone(cfg), phases: cfg.phases.slice(0, 2) }),
-      { seed, blocked: new Set(), start: { x: 0, y: 0 }, startTile: null },
+      { seed, isBlocked: () => false, start: { x: 0, y: 0 }, startTile: null },
     );
     const closed = generateLayout(normalizeConfig(cfg), {
       seed,
-      blocked: new Set(),
+      isBlocked: () => false,
       start: { x: 0, y: 0 },
       startTile: null,
     });
@@ -81,7 +81,7 @@ Deno.test("nearestToNull closes X with sealing faces instead of spreading", () =
   for (let seed = 1; seed <= 5; seed++) {
     const r = generateLayout(normalizeConfig(cfg), {
       seed,
-      blocked: new Set(),
+      isBlocked: () => false,
       start: { x: 0, y: 0 },
       startTile: null,
     });
@@ -113,7 +113,7 @@ Deno.test("a rolled-back placement removes the cells it created", () => {
     for (let seed = 1; seed <= 10; seed++) {
       const cfg = createDefaultConfig();
       cfg.phases = cfg.phases.filter((p) => p.kind === "grow");
-      generateLayout(normalizeConfig(cfg), { seed, blocked: new Set(), start: { x: 0, y: 0 }, startTile: null });
+      generateLayout(normalizeConfig(cfg), { seed, isBlocked: () => false, start: { x: 0, y: 0 }, startTile: null });
     }
   } finally {
     Solver.prototype.place = original;
@@ -127,7 +127,7 @@ Deno.test("close repairs: fewer unresolved cells, and every placed tile still fi
     const cfg = createDefaultConfig();
     cfg.phases = cfg.phases.map((p) => (p.kind === "close" ? { ...p, repairs } : p));
     const c = normalizeConfig(cfg);
-    const r = generateLayout(c, { seed, blocked: new Set(), start: { x: 0, y: 0 }, startTile: null });
+    const r = generateLayout(c, { seed, isBlocked: () => false, start: { x: 0, y: 0 }, startTile: null });
     assert(r.ok);
     return { c, r };
   };

@@ -36,7 +36,7 @@ export class Grid {
 
   constructor(
     private readonly tileset: Tileset,
-    private readonly blocked: ReadonlySet<string>,
+    private readonly isBlocked: (x: number, y: number) => boolean,
     private readonly start: Point,
     /** Face id of X X X X, used for blocked cells. */
     private readonly allXId: number,
@@ -60,7 +60,7 @@ export class Grid {
       ...(ring ? { ring } : {}),
     };
     const isStart = x === this.start.x && y === this.start.y;
-    if (this.blocked.has(cellKey(x, y)) && !isStart) {
+    if (this.isBlocked(x, y) && !isStart) {
       cell.possible = singleton(this.tileset, this.allXId);
       cell.configured = true;
       cell.type = "Path_compat";

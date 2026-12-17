@@ -46,7 +46,7 @@ export interface StartTileChoice {
 
 export interface GenerateOptions {
   seed: number;
-  blocked: ReadonlySet<string>;
+  isBlocked: (x: number, y: number) => boolean;
   start: Point;
   /** Overrides the config's start tiles. */
   startTile: StartTileChoice | null;
@@ -77,7 +77,7 @@ export function generateLayout(cfg: BuildingConfig, opts: GenerateOptions): Gene
   const starts = startConfs(cfg, opts);
   const tileset = new Tileset(cfg, [ALL_X, ...starts.map((c) => c.face)]);
   const allXId = tileset.idOf(ALL_X)!;
-  const grid = new Grid(tileset, opts.blocked, opts.start, allXId);
+  const grid = new Grid(tileset, opts.isBlocked, opts.start, allXId);
   const ctx = new GenContext(
     cfg,
     tileset,

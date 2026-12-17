@@ -1,7 +1,8 @@
 import type { MapStore } from "@engine/map/store.ts";
 import type { MapActions } from "@engine/map/actions/mapActions.ts";
 import type { World } from "../../world/world.ts";
-import { generateBuilding } from "./buildingAdapter.ts";
+import { BuildingMark, placeBuilding } from "@engine/generator/building/place.ts";
+import { log } from "@engine/core/log.ts";
 import { getBuildingConfig } from "./buildingConfs.ts";
 
 export interface BuildingActionConfig {
@@ -52,13 +53,16 @@ export class BuildingActions {
   private createBuilding(conf: CreateBuildingConfig): void {
     const cfg = getBuildingConfig(conf.buildingType);
     if (!cfg) return;
-    generateBuilding(
-      this.model,
-      cfg,
-      conf.x,
-      conf.y,
-      conf.growLoopCount || 50,
-      conf.endLoopMax || 200,
-    );
+    const { map, actions } = this.model;
+    const result = placeBuilding(cfg, map, conf.x, conf.y, {
+      grow: conf.growLoopCount || 50,
+      close: conf.endLoopMax || 200,
+    });
+    if (!result.ok) {
+      log.error(`[Building] ${result.error}`);
+      return;
+    }
+    actions.doActions(result.actions);
+    for (const c of result.cells) map.getTile(c.x, c.y).building = new BuildingMark(c.type, c.face, result.building);
   }
 }

@@ -120,7 +120,7 @@ export class CheckPanel {
     try {
       const report = await testLinks(cfg, {
         seeds: this.seeds,
-        generate: { ...gen, blocked: new Set(gen.blocked) },
+        generate: gen,
         onProgress: (done, total) => {
           running.done = done;
           running.total = total;

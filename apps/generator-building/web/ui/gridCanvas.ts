@@ -1,6 +1,7 @@
 /** Draws a GridView on a canvas, and maps clicks back to cells. */
 import type { BuildingConfig, Point } from "../../../../libs/engine/generator/building/types.ts";
 import type { GridView, ViewCell } from "./gridView.ts";
+import type { MapStore } from "../../../../libs/engine/map/store.ts";
 import { cellKey } from "../../../../libs/engine/generator/building/generate/faces.ts";
 import { edgeColor, layerColor } from "../../../../libs/engine/generator/building/config/colors.ts";
 
@@ -8,6 +9,8 @@ export interface DrawOptions {
   cellSize: number;
   showEdges: boolean;
   blocked: ReadonlySet<string>;
+  /** The shared map: when given, each cell shows its tile's colour and asset key. */
+  tiles: MapStore | null;
 }
 
 const GRID_LINE = "rgba(128,128,128,.18)";
@@ -58,7 +61,8 @@ export function drawGrid(
         }
         continue;
       }
-      drawCell(c, cfg, cell, px, py, s, opts.showEdges ? strip : 0);
+      if (opts.tiles && cell.face && !cell.blocked) drawTile(c, opts.tiles, x, y, px, py, s);
+      else drawCell(c, cfg, cell, px, py, s, opts.showEdges ? strip : 0);
     }
   }
 
@@ -115,6 +119,24 @@ function drawCell(
       if (side === 2) c.fillRect(px + strip, py + s - strip, s - 2 * strip, strip);
       if (side === 3) c.fillRect(px, py + strip, strip, s - 2 * strip);
     });
+  }
+}
+
+/** One cell as the map sees it: the tile's colour, the key of its first asset. */
+function drawTile(c: CanvasRenderingContext2D, map: MapStore, x: number, y: number, px: number, py: number, s: number): void {
+  const tile = map.getTile(x, y);
+  const [r, g, b] = tile.color;
+  c.fillStyle = `rgb(${r},${g},${b})`;
+  c.fillRect(px, py, s, s);
+  if (tile.isFrise) {
+    c.strokeStyle = FRISE_OUTLINE;
+    c.strokeRect(px + 2.5, py + 2.5, s - 5, s - 5);
+  }
+  const key = tile.items[0]?.key;
+  if (key) {
+    c.fillStyle = "#fff";
+    c.font = `${Math.max(7, s * 0.28)}px sans-serif`;
+    c.fillText(key.slice(0, 6), px + 2, py + s * 0.6, s - 4);
   }
 }
 
