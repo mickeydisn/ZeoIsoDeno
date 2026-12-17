@@ -1,7 +1,7 @@
 import type { TypeKeysActionUpdate } from "@iso-game/protocol/input.ts";
 
-import { City } from "@iso-game/map/generator/city/city.ts";
-import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
+import { City } from "@iso-game/generators/city/city.ts";
+import { TBaseMessage } from "@iso-game/core/bus/type.ts";
 import {
   gameAction,
   TGameHandlerAction,

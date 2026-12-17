@@ -1,7 +1,7 @@
 // Core tool messages: which tool is active, the brush size, and a click
 // given by the page. Feature settings (colour, asset, building…) are handled
 // in features/<id>/<id>.handlers.ts.
-import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
+import { TBaseMessage } from "@iso-game/core/bus/type.ts";
 import {
   gameAction,
   TGameHandlerAction,

@@ -9,7 +9,7 @@
  */
 import { BitmapCache } from "../../../../libs/web/http.ts";
 import type { AssetCell } from "../../../../libs/engine/generator/map/items.ts";
-import { canvasFilterStrToValue, colorVariation } from "../../../../iso-engine/mapIso/asset/assetUtils.ts";
+import { canvasFilterStrToValue, colorVariation } from "@iso-game/render/asset/assetUtils.ts";
 import { imageUrl } from "../api.ts";
 
 type Picture = OffscreenCanvas | null;

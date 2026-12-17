@@ -2,8 +2,8 @@ import {
   buildHandlerIndexes,
   IncomingMessages,
   IndexedHandlers,
-} from "../etc/handlers/handlerCmd.ts";
-import { MessageHandler } from "@iso-game/etc/handlers/messageHandler.ts";
+} from "../core/bus/handlerCmd.ts";
+import { MessageHandler } from "@iso-game/core/bus/messageHandler.ts";
 import { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
 import { gameHandlers } from "@iso-game/handlers/game/index.ts";
 import type {

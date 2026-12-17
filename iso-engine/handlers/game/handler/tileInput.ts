@@ -2,7 +2,7 @@
 // Used by `mouseMove`, `mouseClick`, `toolClick` and
 // `GameWorker.sendHoveredTileInfo`.
 
-import type { DrawContext } from "@iso-game/mapIso/render/type.ts";
+import type { DrawContext } from "@iso-game/render/type.ts";
 import type { TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
 import type { ToolResult } from "@iso-game/tools/type.ts";
 import type { GameState } from "@iso-game/runtime/state/gameState.ts";

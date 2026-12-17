@@ -7,18 +7,18 @@
  * - a read of the local potion db, used by the potion list before the
  *   worker has synced (to replace by a worker query later).
  */
-export { MessageHandler } from "../etc/handlers/messageHandler.ts";
-export { buildHandlerIndexes } from "../etc/handlers/handlerCmd.ts";
+export { MessageHandler } from "../core/bus/messageHandler.ts";
+export { buildHandlerIndexes } from "../core/bus/handlerCmd.ts";
 export type {
   IncomingMessages,
   IndexedHandlers,
-} from "../etc/handlers/handlerCmd.ts";
+} from "../core/bus/handlerCmd.ts";
 export type {
   ExtractAction,
   TBaseMessage,
   THandlerAction,
   THandlerContext,
-} from "../etc/handlers/type.ts";
+} from "../core/bus/type.ts";
 
 export { ACTION_REGISTRY } from "../map/action/actions/registry.ts";
 

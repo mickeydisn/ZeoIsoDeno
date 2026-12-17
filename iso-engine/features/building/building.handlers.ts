@@ -1,4 +1,4 @@
-import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
+import { TBaseMessage } from "@iso-game/core/bus/type.ts";
 import {
   gameAction,
   TGameHandlerAction,
@@ -8,7 +8,7 @@ import {
   createBuildingConfig,
   getBuildingConfigEntry,
   getBuildingConfigList,
-} from "@iso-game/map/generator/wcBuilding2/buildingConfigRegistry.ts";
+} from "@iso-game/generators/building/buildingConfigRegistry.ts";
 
 // -------------------------------------
 

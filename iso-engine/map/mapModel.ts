@@ -4,11 +4,11 @@
  * `getInstance()`); `createMapModel()` builds one with `new`, once per game
  * (the game worker, via runtime/services.ts) or per test.
  */
-import { World } from "../word.ts";
+import { World } from "../world/world.ts";
 import { FactoryMap } from "./factory/factoryMap.ts";
 import { MapGenerator } from "./factory/mapGenerator.ts";
 import { TilesActions } from "./action/tilesActions.ts";
-import { WcBuildActions } from "./generator/wcBuilding2/wcBuildAction.ts";
+import { WcBuildActions } from "../generators/building/wcBuildAction.ts";
 import type { Chunk } from "./object/chunk.ts";
 
 export type MapModel = {

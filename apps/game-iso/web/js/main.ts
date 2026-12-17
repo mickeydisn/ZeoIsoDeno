@@ -1,7 +1,7 @@
 import { flyMenuTab } from "@iso-web/js/menu/sections/flyMenu.ts";
 import { initHeadMenu } from "@iso-web/js/menu/headMenu.ts";
 
-import { initCanvas, initKeyBoard } from "@iso-web/js/main/keyboad.ts";
+import { initCanvas, initKeyBoard } from "@iso-web/js/main/keyboard.ts";
 import { MenuTab } from "@iso-web/js/menu/headMenu.ts";
 import { terrainMenuTab } from "@iso-web/js/menu/sections/terrainMenu.ts";
 import { assetMenuTab } from "@iso-web/js/menu/sections/assetMenu.ts";

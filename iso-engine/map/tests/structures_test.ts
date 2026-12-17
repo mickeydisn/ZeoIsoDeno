@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertThrows } from "@std/assert";
-import { drawStructure, STRUCTURE_REGISTRY, type StructureKey } from "../action/drawStrucutre/registry.ts";
+import { drawStructure, STRUCTURE_REGISTRY, type StructureKey } from "../action/structures/registry.ts";
 import { ACTION_REGISTRY } from "../action/actions/registry.ts";
 
 const known = new Set<string>(ACTION_REGISTRY.map((a) => a.key));

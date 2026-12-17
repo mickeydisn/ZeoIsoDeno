@@ -1,7 +1,7 @@
 // The game's runtime state: player, mouse, view config. One is made by
 // `createServices()` (runtime/services.ts); code gets it from
 // `ctx.services.state` or, in render code, from `DrawContext.gameState`.
-import type { IsoConfig } from "@iso-game/mapIso/render/type.ts";
+import type { IsoConfig } from "@iso-game/render/type.ts";
 import {
   PlayerState,
   PlayerUIState,

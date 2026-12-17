@@ -27,7 +27,7 @@ export function setItemsBoxAt(
 ): void {
   const tile = s.map.getTile(x, y);
   tile.itemsBox = box;
-  const chunk = tile.getChuck;
+  const chunk = tile.getChunk;
   if (chunk) {
     s.sync.markChunkDirty(chunk);
   }

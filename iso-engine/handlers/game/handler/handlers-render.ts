@@ -1,4 +1,4 @@
-import { TBaseMessage } from "../../../etc/handlers/type.ts";
+import { TBaseMessage } from "../../../core/bus/type.ts";
 import {
   gameAction,
   TGameHandlerAction,

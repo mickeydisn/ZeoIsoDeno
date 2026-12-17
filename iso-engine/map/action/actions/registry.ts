@@ -10,7 +10,7 @@ import {
   itemAddKey,
   itemForceKey,
   temporaryItemsForceKey,
-} from "./item/item.actions.ts";
+} from "./item/item.action.ts";
 
 // ─── Level ────────────────────────────────────────────────────────────────────
 import {
@@ -25,7 +25,7 @@ import {
   lvlSetShape,
   lvlUp,
   lvlUpSquare,
-} from "./lvl/lvl.actions.ts";
+} from "./lvl/lvl.action.ts";
 
 // ─── Color ────────────────────────────────────────────────────────────────────
 import {
@@ -34,7 +34,7 @@ import {
   color,
   colorLine,
   colorSquare,
-} from "./color/color.actions.ts";
+} from "./color/color.action.ts";
 
 // ─── Color ────────────────────────────────────────────────────────────────────
 import {
@@ -42,10 +42,10 @@ import {
   colorNoiseLine,
   colorNoiseShape,
   colorSmoothShape,
-} from "./color/colorNoise.actions.ts";
-import { lvlRampShape } from "./lvl/lvlRamp.actions.ts";
-import { lvlSmoothBorder } from "./lvl/lvlSmoothBorder.actions.ts";
-import { colorGradientShape } from "./color/colorGradientShape.actions.ts";
+} from "./color/colorNoise.action.ts";
+import { lvlRampShape } from "./lvl/lvlRamp.action.ts";
+import { lvlSmoothBorder } from "./lvl/lvlSmoothBorder.action.ts";
+import { colorGradientShape } from "./color/colorGradientShape.action.ts";
 import { lvlGradientShape } from "./lvl/lvlGradientShape.action.ts";
 // ─── Catalogue ────────────────────────────────────────────────────────────────
 // Adding a new action = create its module above, then append it here.

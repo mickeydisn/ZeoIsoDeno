@@ -1,5 +1,5 @@
 import type { GameState } from "@iso-game/runtime/state/gameState.ts";
-import { directionVector } from "@iso-game/mapIso/render/utils/renderUtils.ts";
+import { directionVector } from "@iso-game/render/utils/renderUtils.ts";
 import type { TypeKeysActionUpdate } from "@iso-game/protocol/input.ts";
 import {
   blockClimb,

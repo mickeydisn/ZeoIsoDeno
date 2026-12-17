@@ -5,11 +5,11 @@
  */
 import { assert } from "@std/assert";
 import { createMapModel } from "../mapModel.ts";
-import { City } from "../generator/city/city.ts";
-import { actionDrawPathAndPlatform, PathFactory } from "../generator/city/pathFactory.ts";
+import { City } from "../../generators/city/city.ts";
+import { actionDrawPathAndPlatform, PathFactory } from "../../generators/city/pathFactory.ts";
 import { DEFAULT_CITY_PARAM } from "@engine/generator/city/conf.ts";
 import { ACTION_REGISTRY } from "../action/actions/registry.ts";
-import { getBuildingConfigList } from "../generator/wcBuilding2/buildingConfigRegistry.ts";
+import { getBuildingConfigList } from "../../generators/building/buildingConfigRegistry.ts";
 import type { Chunk } from "../object/chunk.ts";
 
 // No browser database here: the save queue only records which chunks it was asked to save.

@@ -14,7 +14,7 @@ import { RawTile } from "../object/tileRaw.ts";
 import { Tile } from "../object/tile.ts";
 import { FactoryMap } from "../factory/factoryMap.ts";
 import { MapGenerator } from "../factory/mapGenerator.ts";
-import { World } from "../../word.ts";
+import { World } from "../../world/world.ts";
 import { defaultMapConf } from "@engine/generator/map/conf.ts";
 
 type Row = [

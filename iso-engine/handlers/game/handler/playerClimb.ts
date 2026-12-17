@@ -20,7 +20,7 @@ import {
   PLAYER_SPEED,
 } from "@iso-game/runtime/state/gameState.ts";
 import type { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
-import { PLAYER_CLIMB_CONF } from "@iso-game/mapIso/render/anim/animConf.ts";
+import { PLAYER_CLIMB_CONF } from "@iso-game/render/anim/animConf.ts";
 
 /** Gap kept between the player and the tile edge while blocked. */
 const EDGE_EPS = 0.01;

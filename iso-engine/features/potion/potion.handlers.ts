@@ -1,4 +1,4 @@
-import { TBaseMessage } from "@iso-game/etc/handlers/type.ts";
+import { TBaseMessage } from "@iso-game/core/bus/type.ts";
 import type { Potion } from "@iso-game/features/potion/potion.types.ts";
 import {
   removeStoredPotion,

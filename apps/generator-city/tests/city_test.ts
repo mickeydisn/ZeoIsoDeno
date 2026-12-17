@@ -101,7 +101,7 @@ Deno.test("real iso-config/generator-city/*.json files read without problems", a
 });
 
 Deno.test("server: the game's building registry ids are found", async () => {
-  const src = await Deno.readTextFile(new URL("../../../iso-engine/map/generator/wcBuilding2/buildingConfigRegistry.ts", import.meta.url));
+  const src = await Deno.readTextFile(new URL("../../../iso-engine/generators/building/buildingConfigRegistry.ts", import.meta.url));
   const ids = parseBuildingRegistry(src).map((t) => t.id);
   assert(ids.includes("lab_border_a") && ids.includes("rlab_a"), ids.join(","));
   assertEquals(parseBuildingRegistry(`buildingConfigRegistry.set("x", { id: "x", name: "X" })`), [{ id: "x", name: "X" }]);

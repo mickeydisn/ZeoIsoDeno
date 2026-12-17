@@ -1,1 +1,1 @@
-import "@iso-game/gameWorker.ts";
+import "@iso-game/runtime/gameWorker.ts";

@@ -16,7 +16,7 @@ remove it.
 
 `iso-engine/map/` is the game's **world model**. It covers:
 
-- **Generation**: tiles from noise, seeded by `World.seed` (`iso-engine/word.ts`).
+- **Generation**: tiles from noise, seeded by `World.seed` (`iso-engine/world/world.ts`).
 - **Storage in memory**: chunks of 32 × 32 tiles, made on demand.
 - **Editing**: the tile actions that tools call.
 - **Persistence**: IndexedDB in the browser, SQLite on the server, and the
@@ -30,7 +30,7 @@ server (`webServer.ts`). Nothing in `iso-engine/` uses `Deno.*` or oak
 (checked by `iso-engine/tests/no_server_code_test.ts`).
 
 The import alias `@iso-game/` points to `./iso-engine/` (see `deno.json`).
-Drawing the map is not done here. It lives in `iso-engine/mapIso/`.
+Drawing the map is not done here. It lives in `iso-engine/render/`.
 
 ```
 map/
@@ -56,10 +56,7 @@ map/
     actions/           one module per family (block, item, lvl, color) + registry.ts
     builder/           cmd.ts (typed command factory), tileCommandBuilder.ts, assetKey.ts
     utils/             types.ts (defineAction, ActionContext), withShape.ts, geometry.ts, compass.ts
-    drawStrucutre/     scripted structures (oasis, maze, volcanic, ...) built from cmd lists; registry.ts: defineStructure + drawStructure(key, x, y, params). Not used by a tool yet.
-  generator/
-    city/              city generator (graph, path factory, nodes). Its params + config format: libs/engine/generator/city/conf.ts
-    wcBuilding2/       building generator (wave-collapse style tiles, conf/ per building kind, conf/assetsCollection/ assets)
+    structures/        scripted structures (`*.structure.ts`: oasis, maze, volcanic crater, ...) built from cmd lists; registry.ts: defineStructure + drawStructure(key, x, y, params). Not used by a tool yet.
   persistence/         section 5
     (const.ts moved to libs/engine/world/const.ts: SERVER_DB_PATH "map_data.db", WORLD_DB_DIR "world_data", WEB_DB_NAME / VERSION)
     db/                mapWebDatabase.ts (IndexedDB), mapSyncManager.ts
@@ -67,6 +64,13 @@ map/
     user/              potion inventory (potionServerPersistence.ts: fetch to /api/potions)
     (server side: libs/server/world/ serverDatabase.ts (SQLite), mapRouter.ts, userRouter.ts (oak))
 ```
+
+The city and building generators are not in `map/` since Phase 11: they use
+the model, so they sit above it in `iso-engine/generators/` (`city/`:
+graph, path factory, nodes; params + config format in
+`libs/engine/generator/city/conf.ts`. `building/`: wave-collapse style tiles,
+`conf/` per building kind, `conf/assetsCollection/` assets). The world is in
+`iso-engine/world/` (`world.ts`, `entity/`).
 
 ---
 
@@ -81,7 +85,7 @@ map/
   you must not create chunks.
 - `chunk.isLoaded` becomes true only once the saved deltas are applied. Until
   then the tiles hold generated values only.
-- `Tile.getChuck` (sic) calls `getChunk`, so it also creates the chunk.
+- `Tile.getChunk` (sic) calls `getChunk`, so it also creates the chunk.
 - Chunk ids are strings `"cx_cy"`, such as `"0_-1"`. Code splits them on
   `_`, which works for negative numbers.
 - The terrain is made by `libs/engine/generator/map/` (one generator, also
@@ -102,7 +106,7 @@ map/
 - `_currentLvl` (`lvl`) and `_currentColor` (`color`)
 - `isBlock`, `isFrise` (a frozen tile: lvl, colour and items can't change)
 - `items: RecordRawItem[]`: `{ t: "Svg" | "Asset", key, lvl, off? }`
-- `itemsBox?`, `entities`, `temporatyItems` (sic: preview only, never saved)
+- `itemsBox?`, `entities`, `temporaryItems` (sic: preview only, never saved)
 - `wcBuild?`, `cityNode?`
 
 **A delta is the difference between the current and the generated values.**
@@ -140,7 +144,7 @@ The current system lives in `action/`:
 5. Call it through `ctx.services.actions.doAction(cmd.x({...}))` or
    `doActions([...])` (game code; the generators get it from the `MapModel`
    they are given). `TileCommandBuilder` collects lists
-   for scripts such as `drawStrucutre/`.
+   for scripts such as `drawStructure/`.
 
 After each `doAction`, `handleAutoSave()` marks the chunks of
 `listTilesUpdated` dirty in `mapSyncManager` and clears the list.
@@ -156,7 +160,7 @@ the Place Asset tool (`features/asset/asset.tools.ts`) calls
 `cmd.itemForceKey`.
 
 The older action class (`action_deprecated/`) was archived in Phase 10
-(`__archive__/iso-engine/action_deprecated/`): `city/` and `wcBuilding2/` draw
+(`__archive__/iso-engine/action_deprecated/`): `generators/city/` and `generators/building/` draw
 through `TilesActions.doAction({ func, ... })` now. Don't import from it.
 
 ---
@@ -240,8 +244,8 @@ Three lazy singletons are left, all in `map/persistence/`: `MapSyncManager`
 (`getInstance()`, exported as `mapWebPersistence`), and the `mapDB` instance
 (also `serverDataBase` on the server).
 
-Game code (`iso-engine/gameWorker.ts`, `handlers/`, `features/`, `tools/`,
-`mapIso/`) reads `ctx.services` (map, mapGen, actions, buildActions, sync,
+Game code (`iso-engine/runtime/`, `handlers/`, `features/`, `tools/`,
+`render/`) reads `ctx.services` (map, mapGen, actions, buildActions, sync,
 persistence, db, world, state), built once by `createServices()` in
 `iso-engine/runtime/services.ts`. Render code reads the game state from
 `DrawContext.gameState`.
@@ -265,7 +269,7 @@ Importing it in a test or on the server starts the timer.
 | Worker start, persistence wiring | `iso-engine/handlers/game/handler/handlers-init.ts` |
 | Server db schema | `libs/server/world/serverDatabase.ts` (`initSchema`) |
 | Map generator port / golden test | `libs/engine/generator/map/` |
-| Building / city generators | `generator/wcBuilding2/`, `generator/city/`; the ported config editors are in `libs/engine/generator/{building,city}/` |
+| Building / city generators | `iso-engine/generators/building/`, `iso-engine/generators/city/`; the ported config editors are in `libs/engine/generator/{building,city}/` |
 
 There are no tests inside `iso-engine/map/`. The checks that cover it are in
 `libs/engine/generator/map/tests/` and

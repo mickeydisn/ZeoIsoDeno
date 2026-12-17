@@ -1,9 +1,9 @@
-import { CityEntity } from "../../entity/cityEntity.ts";
+import { CityEntity } from "../../world/entity/cityEntity.ts";
 import { ItemsBox } from "./itemsBox.ts";
 import {
   WcBuildTile,
   WcBuildTileInfo,
-} from "../generator/wcBuilding2/wcBuildTile.ts";
+} from "../../generators/building/wcBuildTile.ts";
 import type { FactoryMap } from "../factory/factoryMap.ts";
 import type { GenCell, RecordRawItem } from "../factory/mapGenerator.ts";
 import { RawTile } from "./tileRaw.ts";
@@ -52,7 +52,7 @@ export class Tile extends RawTile {
   items: RecordRawItem[] = [];
 
   entities: CityEntity[] = [];
-  temporatyItems: any[] = [];
+  temporaryItems: any[] = [];
 
   itemsBox?: ItemsBox;
   cityNode?: any;
@@ -150,7 +150,7 @@ export class Tile extends RawTile {
     }
   }
   clearTemporatyItem() {
-    this.temporatyItems.splice(0, this.temporatyItems.length);
+    this.temporaryItems.splice(0, this.temporaryItems.length);
   }
 
   checkDirty(): boolean {
@@ -285,10 +285,10 @@ export class Tile extends RawTile {
     return [...this.nearTiles, ...this.nearCrossTiles];
   }
 
-  get getChuck() {
+  get getChunk() {
     return this.fm.getChunk(this.cx, this.cy);
   }
   get isLoaded() {
-    return this.getChuck?.isLoaded ?? false;
+    return this.getChunk?.isLoaded ?? false;
   }
 }

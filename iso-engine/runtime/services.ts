@@ -6,11 +6,11 @@
 // `createMapModel()` builds the map, the world and the actions with `new`.
 // Only the save queue, the persistence and the browser database are still
 // singletons (they live in `map/persistence/`).
-import type { World } from "@iso-game/word.ts";
+import type { World } from "@iso-game/world/world.ts";
 import type { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
 import type { MapGenerator } from "@iso-game/map/factory/mapGenerator.ts";
 import type { TilesActions } from "@iso-game/map/action/tilesActions.ts";
-import type { WcBuildActions } from "@iso-game/map/generator/wcBuilding2/wcBuildAction.ts";
+import type { WcBuildActions } from "@iso-game/generators/building/wcBuildAction.ts";
 import { createMapModel } from "@iso-game/map/mapModel.ts";
 import { MapSyncManager } from "@iso-game/map/persistence/db/mapSyncManager.ts";
 import { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";

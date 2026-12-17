@@ -6,13 +6,13 @@ import {
   TBaseMessage,
   THandlerAction,
   THandlerContext,
-} from "@iso-game/etc/handlers/type.ts";
+} from "@iso-game/core/bus/type.ts";
 import type { ToolService } from "@iso-game/tools/toolService.ts";
 import type { GameFeatures } from "@iso-game/features/index.ts";
 import type { TEmit } from "@iso-game/protocol/toScreen.ts";
 import type { GameServices } from "@iso-game/runtime/services.ts";
-import type { AssetLoaderOpti } from "@iso-game/mapIso/asset/assetLoaderOpti.ts";
-import type { CanvasMapDrawers } from "@iso-game/mapIso/canvasMapDrawer.ts";
+import type { AssetLoaderOpti } from "@iso-game/render/asset/assetLoaderOpti.ts";
+import type { CanvasMapDrawers } from "@iso-game/render/canvasMapDrawer.ts";
 
 // ────────────────────────────────────────────
 // LOOP

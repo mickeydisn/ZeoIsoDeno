@@ -890,7 +890,7 @@ that keep it that way. Pure renames: no logic change.
 **Overlaps:** touches almost every file. Start it when no other phase branch
 is open; any phase done later simply uses the new paths.
 
-- [ ] Layer folders (`git mv` + imports, one commit each):
+- [x] Layer folders (`git mv` + imports, one commit each):
       `etc/handlers/` → `core/bus/`, `etc/utils/` → `core/utils/`,
       `mapIso/` → `render/`, `map/generator/` → `generators/`,
       `word.ts` → `world/world.ts`, `entity/` → `world/entity/`,
@@ -898,38 +898,97 @@ is open; any phase done later simply uses the new paths.
       and `runtime/state/` exist since Phase 8). Keep a one-line
       re-export at `iso-engine/gameWorker.ts` if the web bundler entry needs
       the old path.
-- [ ] Split the frame loop out of `gameWorker.ts` into `runtime/loop.ts`.
-- [ ] Typos (one commit): ~~`gobalGameState`~~, ~~`payerState.ts`~~ (both
+      Done with one script that moved the files with plain `mv` and rewrote
+      every relative and `@iso-game/` import (relative paths are recomputed
+      from the new place): 79 files moved, 57 files rewritten. The type check
+      gave the same 14 errors after the move.
+      **Different:** (1) git was not touched, so no `git mv` and no commits:
+      one working tree to commit as you like. (2) `etc/utils/` no longer
+      exists (Phase 2 deleted it), so there is no `core/utils/`; the iso
+      maths (`mapIso/utils/iso/`) went to `render/utils/iso/`. (3)
+      `mapIso/render/*` became `render/*` (no `render/render/`);
+      `mapIso/asset/` → `render/asset/`. (4) `wcBuilding2/` → `generators/building/`
+      (`json/` and `conf/` moved with it). (5) `entity/CitienBheavior.ts` and
+      `CitizenTrais.ts` became `world/entity/CitizenBehavior.ts` and
+      `CitizenTraits.ts`. (6) `tools/` and `handlers/` stay top folders: moving
+      them into `runtime/` is a rename with no gain until the layers are
+      cleaner. (7) No re-export at `iso-engine/gameWorker.ts`: the page's
+      worker entry (`apps/game-iso/web/js/gameWorker.ts`) imports
+      `@iso-game/runtime/gameWorker.ts`, so nothing needs the old path.
+- [x] Split the frame loop out of `gameWorker.ts` into `runtime/loop.ts`.
+      `FrameLoop(services, emit, drawer)` owns the frame counter, the FPS,
+      the world tick, the redraw and the hovered-tile info. `GameWorker` (now
+      ~50 lines) builds the services, tools and handler and delegates
+      `startLoop` / `stopLoop`. **Different:** no `runtime/context.ts`: the
+      context type stays in `handlers/game/contexts.ts` (it is the type of the
+      handlers, and moving it is another rename without gain).
+- [x] Typos (one commit): ~~`gobalGameState`~~, ~~`payerState.ts`~~ (both
       gone in Phase 8), `drawStrucutre`,
       `vocanic`, `CitizenTrais`, `CitienBheavior`, `HandelersMap`,
       `temporatyItems`, `getChuck`, and `keyboad.ts` in the web app.
-- [ ] Folder style: camelCase, no version suffixes (`wcBuilding2` →
+      All fixed: `structures/` (was `drawStrucutre/`), `volcanicCrater.structure.ts`,
+      `CitizenTraits`, `CitizenBehavior`, `HandlersMap`, `temporaryItems`,
+      `getChunk`, `keyboard.ts`. **Different:** the action keys
+      `"temporatyItemsForceKey"` (item action) are kept: they are saved names,
+      like the other keys, and renaming one would break saved potions.
+- [x] Folder style: camelCase, no version suffixes (`wcBuilding2` →
       `building`, `cityEntity2` gone). One file suffix for actions
       (`.action.ts`).
-- [ ] Replace the remaining `../../../../iso-engine/` paths repo-wide with
+      `*.actions.ts` → `*.action.ts` (8 files); the structures are
+      `*.structure.ts` (§6.8), one per structure, registered in
+      `structures/registry.ts`. The files inside `generators/building/`
+      keep their `wcBuild*` names (they name the algorithm, not a version).
+- [x] Replace the remaining `../../../../iso-engine/` paths repo-wide with
       `@iso-game/`.
-- [ ] Write `iso-engine/.agent/AGENT.md`: the layer rule (§5.1), the
+      One import was left (`apps/generator-map/web/ui/assetThumbs.ts`);
+      the two other relative strings (`apps/generator-city/configFiles.ts`
+      and its test) are file paths read at run time (`Deno.readTextFile`),
+      not imports, and stay.
+- [x] Write `iso-engine/.agent/AGENT.md`: the layer rule (§5.1), the
       invariants (§3.2), the conventions table (§6.8), the "add a tool" and
       "add a feature" recipes (§6.9), and the border checks.
-- [ ] Update `map/.agent/app-builder/AGENT.md` paths.
-- [ ] Put the border greps of Phases 3–5 in one script (for example
+      It also lists where the tree differs from §5.2.
+- [x] Update `map/.agent/app-builder/AGENT.md` paths.
+- [x] Put the border greps of Phases 3–5 in one script (for example
       `iso-engine/.agent/check-border.sh`) and run it in a pre-commit hook or
       a test.
+      `check-border.sh`: four greps (libs import nothing from the game; no
+      `Deno.` / oak / DOM / `@iso-web` in the engine; no `getInstance()`
+      outside `map/persistence/` and `runtime/services.ts`; no relative path
+      into `iso-engine/` from the apps) and the border tests. New test
+      `tests/layers_test.ts` checks the import rules between the top folders
+      that the tree meets today. **Different:** no pre-commit hook was
+      installed (it lives in `.git/`, and git is not touched); the script's
+      header says how.
 - [ ] Full smoke test.
+      Not run in a browser. Checked instead: the running server serves
+      `main.ts` (176,137 bytes) and `gameWorker.ts` (369,269 bytes) with
+      status 200; the bundles build. Play a city, a building, a reload and a
+      walking NPC in the browser.
 
 **Done when:** the tree matches §5.2 (or this file says where and why it
 differs) and the checks script passes.
+Both are true: the differences are in step 1 above and in
+`.agent/AGENT.md` §1; `check-border.sh` exits 0.
+
+**Status:** all steps done except the browser smoke test. Type check: the
+same 14 errors as before (all old); entry points 0 errors. Tests: 214 passed,
+1 failed (the known `perso-move` label one). Bundles: page 176,137 bytes,
+worker 368,914 (before: 176,180 and 369,321).
 
 ---
 
 ## End state (all phases done)
 
-- [ ] `libs/` imports nothing from `iso-engine/` or the apps.
-- [ ] `iso-engine/` has no `Deno.*`, oak, DOM or `@iso-web`.
-- [ ] The web app talks to the worker only through `msgToWorker` and imports
+- [x] `libs/` imports nothing from `iso-engine/` or the apps.
+- [x] `iso-engine/` has no `Deno.*`, oak, DOM or `@iso-web`.
+- [x] The web app talks to the worker only through `msgToWorker` and imports
       only `iso-engine/protocol/`.
-- [ ] One tool system, one click pipeline, no tool module globals.
-- [ ] A feature is one folder + one line; a tool is one file.
-- [ ] One terrain generator; city and buildings off `action_deprecated`.
-- [ ] Services come from `ctx`; no import cycles.
-- [ ] `iso-engine/.agent/AGENT.md` describes all of the above.
+- [x] One tool system, one click pipeline, no tool module globals.
+- [x] A feature is one folder + one line; a tool is one file.
+- [x] One terrain generator; city and buildings off `action_deprecated`.
+      (Entities v3 is still not wired: Phase 10, needs play-testing.)
+- [x] Services come from `ctx` (checked by `check-border.sh`).
+- [ ] No import cycles: not checked by any script yet (`deno info` per entry
+      or a cycle test is the next step).
+- [x] `iso-engine/.agent/AGENT.md` describes all of the above.

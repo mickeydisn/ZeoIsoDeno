@@ -1,20 +1,20 @@
-import { AssetLoaderOpti } from "@iso-game/mapIso/asset/assetLoaderOpti.ts";
+import { AssetLoaderOpti } from "@iso-game/render/asset/assetLoaderOpti.ts";
 
 import {
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
 } from "@iso-game/runtime/state/gameState.ts";
 
-import { CityEntity } from "@iso-game/entity/cityEntity.ts";
-import { CanvasMapDrawers } from "@iso-game/mapIso/canvasMapDrawer.ts";
-import { TBaseMessage } from "../../../etc/handlers/type.ts";
+import { CityEntity } from "@iso-game/world/entity/cityEntity.ts";
+import { CanvasMapDrawers } from "@iso-game/render/canvasMapDrawer.ts";
+import { TBaseMessage } from "../../../core/bus/type.ts";
 import {
   gameAction,
   TGameHandlerAction,
   TGameHandlerContext,
 } from "../contexts.ts";
 import { loadMapConf } from "@iso-game/map/factory/mapGenerator.ts";
-import { IsoConfig } from "@iso-game/mapIso/render/type.ts";
+import { IsoConfig } from "@iso-game/render/type.ts";
 
 // -------------------------------------
 
