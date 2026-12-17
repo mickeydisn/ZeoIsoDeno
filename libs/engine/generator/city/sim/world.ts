@@ -1,5 +1,5 @@
 /**
- * The simulator's map: stands in for the game's FactoryMap, Tile,
+ * The simulator's map: stands in for the game's MapStore, Tile,
  * TilesActions and BuildingActions, so the city code can run on a preview
  * terrain in the browser.
  *
@@ -50,7 +50,7 @@ export interface CityTile {
   readonly nearSquareTiles: CityTile[];
 }
 
-/** What the path finder needs of a map. The game's FactoryMap fits. */
+/** What the path finder needs of a map. The game's MapStore fits. */
 export interface PathWorld {
   getTile(x: number, y: number): CityTile;
 }

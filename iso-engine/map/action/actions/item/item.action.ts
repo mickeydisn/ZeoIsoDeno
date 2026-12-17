@@ -1,4 +1,5 @@
-import { RecordRawItem } from "../../../factory/mapGenerator.ts";
+import type { GameTile } from "../../../gameTile.ts";
+import { RecordRawItem } from "@engine/map/source.ts";
 import { BaseTileActionConfig, defineAction } from "../../utils/types.ts";
 import { withShape } from "../../utils/withShape.ts";
 
@@ -110,7 +111,7 @@ export const temporaryItemsForceKey = defineAction<
   "temporatyItemsForceKey", // keep old key for backwards compat
   (conf, ctx) => {
     if (!conf.assetKey) return;
-    const tile = ctx.fm.getTile(conf.x, conf.y);
+    const tile = ctx.fm.getTile(conf.x, conf.y) as GameTile;
     const record: RecordRawItem = {
       t: "Asset",
       key: conf.assetKey,

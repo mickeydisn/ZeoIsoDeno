@@ -1,11 +1,11 @@
 import { assert, assertEquals } from "@std/assert";
-import { Chunk } from "../object/chunk.ts";
-import { FactoryMap } from "../factory/factoryMap.ts";
-import { MapGenerator } from "../factory/mapGenerator.ts";
-import { applyTileDelta, diffTile } from "../object/tileDelta.ts";
+import { Chunk } from "@engine/map/chunk.ts";
+import { MapStore } from "@engine/map/store.ts";
+import { GeneratorSource } from "@engine/map/source.ts";
+import { applyTileDelta, diffTile } from "@engine/map/tileDelta.ts";
 
-const gen = new MapGenerator();
-const fm = new FactoryMap(gen);
+const gen = new GeneratorSource();
+const fm = new MapStore(gen);
 
 Deno.test("tile deltas round-trip all six mutable fields", () => {
   const source = new Chunk(fm, 0, 0).get(1, 1);

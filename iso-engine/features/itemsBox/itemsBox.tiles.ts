@@ -3,7 +3,7 @@
 // `listTilesUpdated`: each function marks the chunk dirty itself, or the
 // change is not saved (Review §3.2 rule 3).
 import type { ItemsBox } from "@iso-game/protocol/types.ts";
-import type { Chunk } from "@iso-game/map/object/chunk.ts";
+import type { Chunk } from "@engine/map/chunk.ts";
 import type { GameServices } from "@iso-game/runtime/services.ts";
 
 /** What these helpers need: `ctx.services` fits. */

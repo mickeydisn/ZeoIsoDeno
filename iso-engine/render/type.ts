@@ -1,7 +1,7 @@
 import { Isomer } from "@engine/iso/isomer.ts";
 import { AssetLoaderOpti } from "@iso-game/render/asset/assetLoaderOpti.ts";
 import { IsometricProjector } from "@engine/iso/projector.ts";
-import { TilesMatrixAvg } from "@iso-game/map/object/tilesMatrix.ts";
+import { TilesMatrixAvg } from "@iso-game/render/tilesMatrix.ts";
 import { MessageHandler } from "@iso-game/core/bus/messageHandler.ts";
 import type { GameState } from "@iso-game/runtime/state/gameState.ts";
 import type { SpriteAnimator } from "@iso-game/render/anim/spriteAnimator.ts";

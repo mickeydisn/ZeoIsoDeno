@@ -13,7 +13,7 @@ import {
   TGameHandlerAction,
   TGameHandlerContext,
 } from "../contexts.ts";
-import { loadMapConf } from "@iso-game/map/factory/mapGenerator.ts";
+import { loadMapConf } from "@engine/map/source.ts";
 import { loadBuildingConfs } from "@iso-game/generators/building/buildingConfs.ts";
 import { IsoConfig } from "@iso-game/render/type.ts";
 import { log } from "@engine/core/log.ts";
@@ -30,7 +30,7 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   log.debug("== Load Asset");
   _ctx.gameloop.assetLoader = await AssetLoaderOpti.create();
 
-  const { world, map, mapGen, persistence, sync, state } = _ctx.services;
+  const { world, map, mapGen, persistence, chunkLoader, sync, state } = _ctx.services;
   log.debug("== Load Word", _ctx);
   world.init();
 
@@ -45,7 +45,7 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   await persistence.init();
   // Local and server dbs level before any chunk reads its saved tiles.
   await sync.syncAtStart();
-  map.setPersistence(persistence);
+  map.setPersistence(chunkLoader);
 
   // Send asset groups to main thread for asset browser
   // deno-lint-ignore no-explicit-any

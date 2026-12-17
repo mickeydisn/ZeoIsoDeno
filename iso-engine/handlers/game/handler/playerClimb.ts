@@ -19,7 +19,7 @@ import {
   type GameState,
   PLAYER_SPEED,
 } from "@iso-game/runtime/state/gameState.ts";
-import type { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
+import type { MapStore } from "@engine/map/store.ts";
 import { PLAYER_CLIMB_CONF } from "@iso-game/render/anim/animConf.ts";
 
 /** Gap kept between the player and the tile edge while blocked. */
@@ -50,7 +50,7 @@ export type TileLvlAt = (x: number, y: number) => number;
 
 /** `TileLvlAt` read from the map, without generating missing chunks. */
 export const tileLvlOn = (
-  map: Pick<FactoryMap, "getTileNoGen">,
+  map: Pick<MapStore, "getTileNoGen">,
 ): TileLvlAt =>
 (x, y) => map.getTileNoGen(x, y)?.lvl ?? 0;
 

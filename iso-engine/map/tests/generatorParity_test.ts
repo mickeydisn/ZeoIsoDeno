@@ -1,19 +1,19 @@
 /**
- * Golden test: the game's tiles, made through the adapter (factory/mapGenerator.ts)
+ * Golden test: the game's tiles, made through the adapter (libs/engine/map/source.ts)
  * from libs/engine/generator/map with its default config, equal the values the
  * game's own generator made before Phase 9 (golden_tiles.json, dumped from the
- * old FactoryTileRawGenerator / FactoryTileGenerator / ChunkGen).
+ * old tile generators).
  *
  * If you change the defaults on purpose, dump the fixture again.
  *
  *   deno test -A iso-engine/map/tests
  */
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
-import { Chunk, CHUNK_SIZE } from "../object/chunk.ts";
-import { RawTile } from "../object/tileRaw.ts";
-import { Tile } from "../object/tile.ts";
-import { FactoryMap } from "../factory/factoryMap.ts";
-import { MapGenerator } from "../factory/mapGenerator.ts";
+import { Chunk } from "@engine/map/chunk.ts";
+import { CHUNK_SIZE } from "@engine/core/const.ts";
+import { Tile } from "@engine/map/tile.ts";
+import { MapStore } from "@engine/map/store.ts";
+import { GeneratorSource } from "@engine/map/source.ts";
 import { World } from "../../world/world.ts";
 import { defaultMapConf } from "@engine/generator/map/conf.ts";
 
@@ -30,9 +30,9 @@ const golden: { seed: string; near: Row[]; wide: Row[]; chunks: Record<string, n
   Deno.readTextFileSync(new URL("./golden_tiles.json", import.meta.url)),
 );
 
-const gen = new MapGenerator();
-const fm = new FactoryMap(gen);
-const rawTile = (x: number, y: number) => new RawTile(x, y, gen.cellAt(x, y));
+const gen = new GeneratorSource();
+const fm = new MapStore(gen);
+const rawTile = (x: number, y: number) => gen.cellAt(x, y);
 
 const close = (a: number, b: number, at: string) => assertAlmostEquals(a, b, 1e-9 * Math.max(1, Math.abs(b)), at);
 
@@ -45,7 +45,7 @@ function checkRow(r: Row) {
     [t.peakValue, peakValue], [t.genLvl, genLvl], [t.genLvlWater, genLvlWater], [t.genLvl2, genLvl2],
   ]) close(mine, theirs, at);
   assertEquals([t.fLvl, t.fTemp, t.fHydro, t.fDensity], [fLvl, fTemp, fHydro, fDensity], at);
-  assertEquals([t.peakType, t.rawBiome.id, t.rawBiome.name], [peakType, biomeId, biomeName], at);
+  assertEquals([t.peakType, t.biome.id, t.biome.name], [peakType, biomeId, biomeName], at);
   assertEquals([...t.genColor], [cr, cg, cb, ca], at);
   assertEquals(t.genItems[0]?.key ?? null, item, at);
   return fLvl;
@@ -104,7 +104,7 @@ Deno.test("another map config reaches the tiles", () => {
     gen.setConf(conf);
     const after = rawTile(100, 100);
     assert(after.rLvl !== before.rLvl, "the seed did not change the noise");
-    assertEquals(after.rawBiome.id, conf.biomes.biomes[conf.biomes.biomes.findIndex((b) => b.id === conf.biomes.special.ocean)].id);
+    assertEquals(after.biome.id, conf.biomes.biomes[conf.biomes.biomes.findIndex((b) => b.id === conf.biomes.special.ocean)].id);
   } finally {
     gen.setConf(defaultMapConf());
   }

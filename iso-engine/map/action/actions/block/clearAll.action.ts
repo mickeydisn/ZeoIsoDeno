@@ -1,4 +1,4 @@
-import { Tile } from "../../../object/tile.ts";
+import { Tile } from "@engine/map/tile.ts";
 import {
   ActionContext,
   BaseTileActionConfig,

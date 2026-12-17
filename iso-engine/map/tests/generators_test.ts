@@ -14,7 +14,7 @@ import { DEFAULT_CITY_PARAM } from "@engine/generator/city/conf.ts";
 import { ACTION_REGISTRY } from "../action/actions/registry.ts";
 import { getBuildingConfigList, setBuildingConfs } from "../../generators/building/buildingConfs.ts";
 import type { BuildingConfig } from "@engine/generator/building/types.ts";
-import type { Chunk } from "../object/chunk.ts";
+import type { Chunk } from "@engine/map/chunk.ts";
 import { World } from "../../world/world.ts";
 import { BuildingActions } from "../../generators/building/buildingActions.ts";
 

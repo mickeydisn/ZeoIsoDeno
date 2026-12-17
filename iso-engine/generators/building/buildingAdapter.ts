@@ -5,7 +5,7 @@
  * the result with the tile actions.
  */
 import type { TileModel } from "./buildingActions.ts";
-import type { Tile } from "../../map/object/tile.ts";
+import type { Tile } from "@engine/map/tile.ts";
 import type { TileActionConf } from "../../map/action/utils/types.ts";
 import type { BuildingConfig, ClosePhase, GrowPhase, TileDef } from "@engine/generator/building/types.ts";
 import { type GeneratedCell, type GenerationResult, generateLayout } from "@engine/generator/building/generate/generator.ts";

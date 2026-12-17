@@ -7,7 +7,7 @@ import { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersisten
 import { mapServerPersistence } from "@iso-game/map/persistence/map/mapServerPersistence.ts";
 import { syncChunksAtStart } from "@iso-game/map/persistence/map/syncChunks.ts";
 import { potionServerPersistence } from "@iso-game/map/persistence/user/potionServerPersistence.ts";
-import { Chunk } from "@iso-game/map/object/chunk.ts";
+import { Chunk } from "@engine/map/chunk.ts";
 import type { Potion } from "@iso-game/core/types.ts";
 import { log } from "@engine/core/log.ts";
 

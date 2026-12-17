@@ -1,14 +1,14 @@
 /**
  * The game's terrain generator, driven by a MapConf (the game runs on it
- * through iso-engine/map/factory/mapGenerator.ts). It keeps the formulas, order
+ * through libs/engine/map/source.ts). It keeps the formulas, order
  * and float operations of the game's former generator (FactoryTileRawGenerator,
- * FactoryTileGenerator, FactoryBiomes, ChunkGen, removed in Phase 9):
+ * FactoryTileGenerator, FactoryBiomes, the old chunk class, removed in Phase 9):
  *
  *   noise    FactoryTileRawGenerator: rLvl rLvl2 rPeak rErosion rFlore rBuildTile, fHydro fTemp fLvl fDensity
  *   relief   FactoryTileGenerator.genTilePeak, genLvl, genLvlScale (its bands as one curve of points per type)
  *   biomes   FactoryTileGenerator.genRawBiome, genColor
  *   items    FactoryTileGenerator.genItems (conditions of FactoryBiomes)
- *   smooth   ChunkGen: each chunk with its border, 8-neighbour average in place
+ *   smooth   old chunk class: each chunk with its border, 8-neighbour average in place
  *
  * With the default config the result is the game's old tiles (iso-engine/map/tests, golden_tiles.json).
  * Pure: runs in the web worker, the server and the tests.
@@ -369,7 +369,7 @@ export function tilesGrid(cm: CompiledMap, ng: NoiseGrid): TilesGrid {
 // ---------- smoothing ----------
 
 /**
- * ChunkGen: every chunk is generated with `border` extra tiles around it,
+ * Old chunk class: every chunk is generated with `border` extra tiles around it,
  * smoothed `passes` times in place (8 neighbours, in the game's order), and
  * only its own tiles are kept. `grid` must start `border` tiles before a
  * chunk and hold whole chunks. Returns the smoothed levels on the grid.

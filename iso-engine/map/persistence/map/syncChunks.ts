@@ -8,7 +8,7 @@
  *    chunk become the local ones);
  *  - newer on the server → pull (the local rows become the server's ones);
  *  - same time → nothing to do.
- * Chunks only on the server are left there: FactoryMap reads the server when
+ * Chunks only on the server are left there: MapStore reads the server when
  * the local db has nothing for a chunk.
  */
 

@@ -1,6 +1,6 @@
 import { PathFactory } from "@engine/generator/city/sim/path.ts";
-import type { FactoryMap } from "../../map/factory/factoryMap.ts";
-import { Tile } from "../../map/object/tile.ts";
+import type { MapStore } from "@engine/map/store.ts";
+import type { GameTile } from "../../map/gameTile.ts";
 import type { World } from "../world.ts";
 import { CITIZEN_NAME } from "./CitizenTraits.ts";
 import { EntityBehavior, EntityGoal } from "./typeEntityBehavior.ts";
@@ -10,13 +10,13 @@ import { log } from "@engine/core/log.ts";
 
 export class CityEntity {
   world: World;
-  fm: FactoryMap;
+  fm: MapStore;
 
   lvl: number;
   assetkey: string;
   assetFilter: string;
   offset: { x: number; y: number };
-  tile: Tile;
+  tile: GameTile;
 
   speed: number;
   directionCooldown: number;
@@ -31,13 +31,13 @@ export class CityEntity {
   currentGoal: EntityGoal | null;
   nextGoalList: EntityGoal[] = [];
 
-  constructor(world: World, fm: FactoryMap, _conf = {}) {
+  constructor(world: World, fm: MapStore, _conf = {}) {
     this.world = world;
     this.world.entities.push(this);
 
     this.fm = fm;
 
-    this.tile = fm.getTile(0, 0);
+    this.tile = fm.getTile(0, 0) as GameTile;
 
     this.lvl = 0;
     const randomId = Math.floor(Math.random() * 27) + 1;
@@ -75,7 +75,7 @@ export class CityEntity {
     };
   }
   // --------------------------------
-  teleport(tile: Tile) {
+  teleport(tile: GameTile) {
     this.tile.removeEntity(this);
     this.tile = tile;
     this.tile.addEntity(this);
@@ -180,7 +180,7 @@ export class CityEntity {
 
     if (xx != 0 || yy != 0) {
       this.tile.removeEntity(this);
-      this.tile = this.fm.getTile(this.tile.x + xx, this.tile.y + yy);
+      this.tile = this.fm.getTile(this.tile.x + xx, this.tile.y + yy) as GameTile;
       this.tile.addEntity(this);
       return true;
     }

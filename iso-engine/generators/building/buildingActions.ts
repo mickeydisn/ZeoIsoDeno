@@ -1,4 +1,4 @@
-import type { FactoryMap } from "../../map/factory/factoryMap.ts";
+import type { MapStore } from "@engine/map/store.ts";
 import type { TilesActions } from "../../map/action/tilesActions.ts";
 import type { World } from "../../world/world.ts";
 import { generateBuilding } from "./buildingAdapter.ts";
@@ -27,14 +27,14 @@ export type BuildingActionConf = CreateBuildingConfig | DestroyBuildingConfig;
 
 export type TileModel = {
   world: World;
-  map: FactoryMap;
+  map: MapStore;
   actions: TilesActions;
 };
 
 /** What the tools and the city ask the building generator to do. */
 export class BuildingActions {
   world: World;
-  fm: FactoryMap;
+  fm: MapStore;
 
   constructor(private model: TileModel) {
     this.world = model.world;

@@ -1,11 +1,11 @@
-import type { FactoryMap } from "../factory/factoryMap.ts";
-import { Tile } from "./tile.ts";
+import type { MapStore } from "@engine/map/store.ts";
+import type { GameTile } from "../map/gameTile.ts";
 import { log } from "@engine/core/log.ts";
 
 export class TilesMatrix {
-  fm: FactoryMap;
+  fm: MapStore;
   size: number;
-  tiles: Tile[][];
+  tiles: GameTile[][];
   avgLvl: number;
   x: number = 0;
   y: number = 0;
@@ -14,7 +14,7 @@ export class TilesMatrix {
   rangeY: number[] = [];
 
   constructor(
-    fm: FactoryMap,
+    fm: MapStore,
     size: number = 20,
     x: number = 0,
     y: number = 0,
@@ -22,7 +22,7 @@ export class TilesMatrix {
   ) {
     this.fm = fm;
     this.size = size;
-    const tile = this.fm.getTile(0, 0);
+    const tile = this.fm.getTile(0, 0) as GameTile;
     this.tiles = Array.from(
       { length: this.size },
       () =>
@@ -69,9 +69,9 @@ export class TilesMatrix {
     let count = 0;
     this.rangeX.forEach((x, idx) => {
       this.rangeY.forEach((y, idy) => {
-        const tile = generateChunk
+        const tile = (generateChunk
           ? this.fm.getTile(x, y)
-          : this.fm.getTileNoGen(x, y);
+          : this.fm.getTileNoGen(x, y)) as GameTile;
         if (!tile) {
           log.error("---ERROR", x, y, tile, this);
         } else {

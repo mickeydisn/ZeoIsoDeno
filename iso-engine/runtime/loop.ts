@@ -1,3 +1,4 @@
+import type { GameTile } from "@iso-game/map/gameTile.ts";
 import type { CanvasMapDrawers } from "@iso-game/render/canvasMapDrawer.ts";
 import { tickPlayerClimb } from "@iso-game/handlers/game/handler/playerClimb.ts";
 import { screenToWorldTile } from "@iso-game/handlers/game/handler/tileInput.ts";
@@ -70,7 +71,7 @@ export class FrameLoop {
   private sendHoveredTileInfo() {
     const at = screenToWorldTile(this.drawer()?._drawCtx, this.services.state);
     if (!at) return;
-    const tile = this.services.map.getTileNoGen(at.x, at.y);
+    const tile = this.services.map.getTileNoGen(at.x, at.y) as GameTile;
     this.emit("tileInfo", { tile: tile.toJsonInfo() });
   }
 }

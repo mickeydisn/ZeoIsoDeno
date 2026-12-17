@@ -8,7 +8,7 @@ function createCanvas(width: number, height: number): Canvas {
 }
 
 import { Isomer } from "@engine/iso/isomer.ts";
-import { TilesMatrixAvg } from "@iso-game/map/object/tilesMatrix.ts";
+import { TilesMatrixAvg } from "@iso-game/render/tilesMatrix.ts";
 import { World } from "@iso-game/world/world.ts";
 import { AssetLoaderOpti } from "@iso-game/render/asset/assetLoaderOpti.ts";
 import { IsometricProjector } from "@engine/iso/projector.ts";

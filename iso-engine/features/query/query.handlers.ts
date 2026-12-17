@@ -1,3 +1,4 @@
+import type { GameTile } from "@iso-game/map/gameTile.ts";
 
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";
 import {
@@ -18,7 +19,7 @@ const query_infoCell: TGameHandlerAction<EventQueryInfoCell> = gameAction<
   const { state, map } = _ctx.services;
   const x = data.x !== undefined ? data.x : state.playerState.x;
   const y = data.y !== undefined ? data.y : state.playerState.y;
-  const tile = map.getTile(x, y);
+  const tile = map.getTile(x, y) as GameTile;
   return tile.toJsonInfo();
 });
 

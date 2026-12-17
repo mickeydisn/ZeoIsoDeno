@@ -36,7 +36,7 @@ export interface WorldConf {
   chunkSize: number;
   /** Extra tiles generated around a chunk for its smoothing. */
   chunkBorder: number;
-  /** Passes of the 8-neighbour level average (ChunkGen._smoothMatrix). */
+  /** Passes of the 8-neighbour level average (the old chunk smoothing). */
   smoothPasses: number;
 }
 

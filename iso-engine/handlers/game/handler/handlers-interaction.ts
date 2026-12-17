@@ -1,3 +1,4 @@
+import type { GameTile } from "@iso-game/map/gameTile.ts";
 import type { TypeKeysActionUpdate } from "@iso-game/protocol/input.ts";
 
 import { generateCity } from "@iso-game/generators/city/cityAdapter.ts";
@@ -64,7 +65,7 @@ const mouseMove: TGameHandlerAction<EventMouseScreen> = gameAction<
   // Send the hovered tile info back to the screen
   const at = screenToWorldTile(drawCtx, state);
   if (!at) return;
-  const tile = map.getTileNoGen(at.x, at.y);
+  const tile = map.getTileNoGen(at.x, at.y) as GameTile;
   _ctx.emit("tileInfo", { tile: tile.toJsonInfo() });
 });
 

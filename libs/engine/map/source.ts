@@ -1,8 +1,8 @@
 /**
- * The game's terrain, made by libs/engine/generator/map (one generator, also
- * used by the Map Generator and World apps). This file is the adapter: it
- * runs that generator for one tile or one chunk and gives back `GenCell`s,
- * which `RawTile` / `Tile` / `Chunk` read. It holds no noise code.
+ * Where the terrain of a `MapStore` comes from. `GeneratorSource` runs
+ * libs/engine/generator/map (one generator, also used by the Map Generator and
+ * World apps) for one tile or one chunk and gives back `GenCell`s, which `Tile`
+ * and `Chunk` read. `FlatSource` is a flat map (Building editor, tests). No noise code here.
  *
  * The map config (iso-config/generator-map/<name>/) is read once at start
  * with `loadMapConf()`; until then the game's defaults are used (same values).
@@ -11,7 +11,7 @@ import { defaultMapConf, parseMapFiles } from "@engine/generator/map/conf.ts";
 import { compileMap, type CompiledMap, gridOf, noiseGrid, smoothByChunk, tilesGrid } from "@engine/generator/map/generate.ts";
 import { MAP_TEMPLATE } from "@engine/generator/map/model.ts";
 import { type MapConf, MAP_FILES, type MapFiles, PEAK_TYPES } from "@engine/generator/map/types.ts";
-import { CHUNK_SIZE } from "../object/const.ts";
+import { CHUNK_SIZE } from "@engine/core/const.ts";
 import { log } from "@engine/core/log.ts";
 
 export type RecordRawItem = {
@@ -45,10 +45,18 @@ export interface GenCell {
   lvl: number;
 }
 
+/** A terrain: its 32 × 32 chunks and its single cells. */
+export interface ChunkSource {
+  /** The `CHUNK_SIZE²` cells of chunk (cx, cy): index `i * CHUNK_SIZE + j`, i along x. */
+  chunk(cx: number, cy: number): GenCell[];
+  /** The cell at (x, y), not smoothed. */
+  cellAt(x: number, y: number): GenCell;
+}
+
 type Noise = ReturnType<typeof noiseGrid>;
 type Tiles = ReturnType<typeof tilesGrid>;
 
-export class MapGenerator {
+export class GeneratorSource implements ChunkSource {
   conf!: MapConf;
   private cm!: CompiledMap;
 
@@ -60,7 +68,7 @@ export class MapGenerator {
   setConf(conf: MapConf): void {
     const c = structuredClone(conf);
     if (c.world.chunkSize !== CHUNK_SIZE) {
-      log.warn(`[MapGenerator] chunkSize ${c.world.chunkSize} ignored: the game uses ${CHUNK_SIZE}`);
+      log.warn(`[GeneratorSource] chunkSize ${c.world.chunkSize} ignored: the game uses ${CHUNK_SIZE}`);
       c.world.chunkSize = CHUNK_SIZE;
     }
     this.conf = c;
@@ -131,10 +139,46 @@ export async function loadMapConf(baseUrl: string, name = MAP_TEMPLATE): Promise
     const files = configs[name];
     if (!files || MAP_FILES.some((k) => typeof files[k] !== "string")) throw new Error(`no complete config "${name}"`);
     const { conf, problems } = parseMapFiles(files);
-    if (problems.length) log.warn(`[MapGenerator] map config "${name}": ${problems.join("; ")}`);
+    if (problems.length) log.warn(`[GeneratorSource] map config "${name}": ${problems.join("; ")}`);
     return conf;
   } catch (e) {
-    log.warn("[MapGenerator] map config not loaded, using the defaults:", e);
+    log.warn("[GeneratorSource] map config not loaded, using the defaults:", e);
     return defaultMapConf();
+  }
+}
+
+/** A flat map: every cell has one level, one colour, no items. */
+export class FlatSource implements ChunkSource {
+  constructor(
+    private readonly level = 0,
+    private readonly color: readonly [number, number, number] = [120, 160, 90],
+  ) {}
+
+  cellAt(_x: number, _y: number): GenCell {
+    return {
+      rLvl: 0,
+      rLvl2: 0,
+      rPeak: 0,
+      rErosion: 0,
+      rFlore: 0,
+      rBuildTile: 0,
+      fHydro: 0,
+      fTemp: 0,
+      fLvl: 0,
+      fDensity: 0,
+      peakType: PEAK_TYPES[0],
+      peakValue: 0,
+      biome: { id: "flat", name: "flat" },
+      genLvl: this.level,
+      genLvl2: this.level,
+      genLvlWater: this.level,
+      genColor: new Uint8Array([this.color[0], this.color[1], this.color[2], 255]),
+      genItems: [],
+      lvl: this.level,
+    };
+  }
+
+  chunk(_cx: number, _cy: number): GenCell[] {
+    return Array.from({ length: CHUNK_SIZE * CHUNK_SIZE }, () => this.cellAt(0, 0));
   }
 }

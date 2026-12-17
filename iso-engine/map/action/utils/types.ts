@@ -1,14 +1,15 @@
-import { FactoryMap } from "../../factory/factoryMap.ts";
-import { Tile } from "../../object/tile.ts";
+import type { MapStore } from "@engine/map/store.ts";
+import type { Tile } from "@engine/map/tile.ts";
+import type { GameTile } from "../../gameTile.ts";
 
 // ---------------------
 // Action context passed to every action's execute()
 // ---------------------
 
 export type ActionContext = {
-  fm: FactoryMap;
+  fm: MapStore;
   listTilesUpdated: Set<Tile>;
-  listTilesWithTempItems: Tile[];
+  listTilesWithTempItems: GameTile[];
 };
 
 // ---------------------
@@ -32,8 +33,8 @@ export type TileActionConf = BaseTileActionConfig & Record<string, unknown>;
 // ---------------------
 
 // Defined in the protocol (the web app builds forms from them).
-import type { ActionField } from "@iso-game/core/types.ts";
-export type { ActionField, ActionFieldType } from "@iso-game/core/types.ts";
+import type { ActionField } from "@engine/map/types.ts";
+export type { ActionField, ActionFieldType } from "@engine/map/types.ts";
 
 export interface ActionMeta {
   label: string;

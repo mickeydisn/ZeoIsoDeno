@@ -93,7 +93,7 @@ export const WORLD_FIELDS: MapField[] = [
     kind: "int",
     min: 0,
     max: 10,
-    hint: "Passes of the 8-neighbour level average (ChunkGen._smoothMatrix). The game does 2.",
+    hint: "Passes of the 8-neighbour level average (the old chunk smoothing). The game does 2.",
   },
 ];
 

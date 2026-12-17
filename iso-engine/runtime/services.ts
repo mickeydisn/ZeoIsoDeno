@@ -6,12 +6,13 @@
 // `createMapModel()` builds the map, the world and the actions with `new`.
 // Only the save queue, the persistence and the browser database are still
 // singletons (they live in `map/persistence/`).
-import type { FactoryMap } from "@iso-game/map/factory/factoryMap.ts";
-import type { MapGenerator } from "@iso-game/map/factory/mapGenerator.ts";
+import type { MapStore } from "@engine/map/store.ts";
+import type { GeneratorSource } from "@engine/map/source.ts";
 import type { TilesActions } from "@iso-game/map/action/tilesActions.ts";
 import { createMapModel } from "@iso-game/runtime/mapModel.ts";
 import { MapSyncManager } from "@iso-game/map/persistence/db/mapSyncManager.ts";
 import { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
+import { CachedPersistence } from "@iso-game/map/persistence/map/cachedPersistence.ts";
 import {
   mapDB,
   type MapWebDatabase,
@@ -22,9 +23,9 @@ import { BuildingActions } from "@iso-game/generators/building/buildingActions.t
 
 export type GameServices = {
   /** Tiles and chunks (generates missing chunks). */
-  map: FactoryMap;
+  map: MapStore;
   /** The terrain generator (libs/engine/generator/map) and its map config. */
-  mapGen: MapGenerator;
+  mapGen: GeneratorSource;
   /** Runs tile actions (`cmd.*`) and marks changed chunks for saving. */
   actions: TilesActions;
   /** Building generator actions (`createBuilding`…). */
@@ -33,6 +34,8 @@ export type GameServices = {
   sync: MapSyncManager;
   /** Chunk deltas: load and save through the local database. */
   persistence: MapWebPersistence;
+  /** How the map restores a chunk: local database first, then the server. */
+  chunkLoader: CachedPersistence;
   /** The browser database (IndexedDB): chunks and potions. */
   db: MapWebDatabase;
   /** Seed and entities (NPCs). */
@@ -52,9 +55,10 @@ export function createServices(): GameServices {
   });
   return {
     ...model,
-    mapGen: model.map.gen,
+    mapGen: model.map.source as GeneratorSource,
     sync,
     persistence,
+    chunkLoader: new CachedPersistence(persistence),
     db: mapDB,
     state: new GameState(),
   };

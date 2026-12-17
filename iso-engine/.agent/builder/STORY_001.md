@@ -100,12 +100,12 @@ Target files (new): `libs/engine/map/{types,tile,tileDelta,chunk,store,source}.t
 What blocks the move today: the map files import types from `iso-engine/core/types.ts`, and
 `factoryMap.ts` imports the server persistence directly.
 
-- [ ] **3.1 Shared map types first.** Create `libs/engine/map/types.ts` and **move** into it from
+- [x] **3.1 Shared map types first.** Create `libs/engine/map/types.ts` and **move** into it from
   `iso-engine/core/types.ts`: `ItemsBox` (and the types it uses), `TileInfo`, `TileEntityInfo`, `ActionField`,
   `ActionFieldType`. In `iso-engine/core/types.ts`, re-export them (`export type { … } from "@engine/map/types.ts"`).
   This re-export stays: `protocol/` and the page read them from `core/`. Check that `iso-engine/map/object/tile.ts`,
   `object/itemsBox.ts` and `action/utils/types.ts` now import from `@engine/map/types.ts`.
-- [ ] **3.2 Move `GenCell` and the map generator.** Move `iso-engine/map/factory/mapGenerator.ts` to
+- [x] **3.2 Move `GenCell` and the map generator.** Move `iso-engine/map/factory/mapGenerator.ts` to
   `libs/engine/map/source.ts`:
   - `export interface ChunkSource { chunk(cx, cy): GenCell[]; cellAt(x, y): GenCell }`;
   - `MapGenerator` becomes `GeneratorSource implements ChunkSource` (same code, same `setConf`);
@@ -113,7 +113,7 @@ What blocks the move today: the map files import types from `iso-engine/core/typ
   - add `FlatSource` (every cell: one level, one colour, no items) for the Building editor and tests.
   - Importers to update (4): `handlers/game/handler/handlers-init.ts`, `runtime/mapModel.ts`, `runtime/services.ts`, and
     `libs/engine/generator/map/generate.ts` (check what it imports: it must not import the game).
-- [ ] **3.3 `Tile` without `RawTile`.** Move `object/tile.ts` and `object/tileDelta.ts` to `libs/engine/map/`.
+- [x] **3.3 `Tile` without `RawTile`.** Move `object/tile.ts` and `object/tileDelta.ts` to `libs/engine/map/`.
   - `Tile` stores `readonly cell: GenCell` and gets **getters** for the fields read from `RawTile` today
     (`rLvl, rLvl2, rPeak, rErosion, rFlore, rBuildTile, fHydro, fTemp, fLvl, fDensity, peakValue, peakType, rawBiome, genLvl,
     genLvl2, genLvlWater, genColor, genItems`). Keep the same names, so callers don't change.
@@ -123,7 +123,7 @@ What blocks the move today: the map files import types from `iso-engine/core/typ
     `clearTemporaryItems`. Create `iso-engine/map/gameTile.ts`: `class GameTile extends Tile` with exactly those.
   - `Tile.fm: FactoryMap` → `Tile.map: MapStore` (3.4). `nearTiles` etc. use `this.map.getTile`.
   - `toJsonInfo()` uses `entities`, so it moves to `GameTile`.
-- [ ] **3.4 One `Chunk` class + `MapStore`.**
+- [x] **3.4 One `Chunk` class + `MapStore`.**
   - `libs/engine/map/chunk.ts`: **one** class `Chunk` (merge `BaseChunk`, `ChunkGen` and `Chunk`; delete `BaseTile`
     and the `export { CHUNK_SIZE }`). The constructor takes `(store, cx, cy)` and builds tiles with
     `store.newTile(x, y, cx, cy, cell)`. It keeps `getDeltas()`, `applyDeltas()` and `isLoaded`.
@@ -142,12 +142,13 @@ What blocks the move today: the map files import types from `iso-engine/core/typ
     `chunk.ts` has 2 (`features/itemsBox/itemsBox.tiles.ts`, `runtime/mapModel.ts`). `tile.ts` has 2
     (`generators/building/buildingAdapter.ts`, `world/entity/cityEntity.ts`). Game code that uses runtime fields types tiles as `GameTile`.
   - Replace imports of `object/const.ts` with `@engine/core/const.ts`.
-- [ ] **3.5 `tilesMatrix.ts` → `iso-engine/render/tilesMatrix.ts`.** Only `render/` and one lvl action use it.
-  The lvl action moves to libs in Phase 4, so give it its own square loop there (it reads a size×size square around (x, y)).
-- [ ] **3.6** Tests: `iso-engine/map/tests/*` and `tileDelta_test.ts` move with their code
+- [x] **3.5 `tilesMatrix.ts` → `iso-engine/render/tilesMatrix.ts`.** Only `render/` and one lvl action use it.
+  Done now (the layers test forbids `map` → `render`): the lvl action has its own `squareAround` loop (it reads a size×size square around (x, y)).
+- [x] **3.6** Tests: `iso-engine/map/tests/*` and `tileDelta_test.ts` move with their code
   (`libs/engine/map/tests/`) where they need only the map. Tests that need the game stay in `iso-engine/map/tests/`.
   All Phase 2 fixtures are still green.
 
+**Done (note: `iso-engine/map/` also still holds `interface.ts` (Phase 5) and `object/itemsBox.ts`).**
 **Done when:** `iso-engine/map/` holds only `gameTile.ts`, `action/` (moves in Phase 4) and `persistence/`.
 `grep -rn "FactoryMap\|RawTile\|ChunkGen\|BaseChunk" --include=*.ts iso-engine libs apps` gives nothing (comments included).
 
