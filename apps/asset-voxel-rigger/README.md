@@ -12,7 +12,7 @@ sheet PNG per preset to `img/asset-opti/perso-render/<type>/anim-<n>.png` (one f
 ```
 voxel-rigger/
 ├── deno.json                 # Deno tasks & import map
-├── server.ts                 # Static + TS-transpile HTTP server
+├── serve.ts                 # Router: static + render API (mount /asset-voxel-rigger/)
 ├── config/
 │   └── appearance.json       # Editable colors, light, FX (hot-reloadable)
 ├── client/
@@ -36,8 +36,8 @@ voxel-rigger/
 ## Run
 
 ```bash
-cd voxel-rigger
-deno task start          # http://localhost:8787
+# in the main server (deno task start): http://localhost:8081/asset-voxel-rigger/
+deno run -A apps/asset-voxel-rigger/serve.ts   # standalone, port 8788
 # or
 deno task dev            # watch mode
 ```

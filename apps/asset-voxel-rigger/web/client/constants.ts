@@ -34,6 +34,8 @@ export const CAMERA = {
   POSITION: [-32, 24, 46] as const,
   /** Default view elevation for snap buttons (degrees) */
   SNAP_ELEVATION: 33,
+  /** Start zoom (> 1 = closer, 1 = default distance) */
+  START_ZOOM: .5,
 } as const;
 
 /** Stack-render defaults */
@@ -192,12 +194,30 @@ export const FLAME_PRESETS = new Set(["Climb jetpack", "Fly"]);
 
 /** Joint UI groups: [section label, [jointKey, displayLabel][]] */
 export const JOINT_GROUPS: [string, [string, string][]][] = [
-  ["Body", [["hips", "Hips"], ["waist", "Waist"], ["chest", "Chest"], ["pack", "Pack"]]],
-  ["Head", [["neck", "Neck"], ["head", "Head"], ["hairF", "Fringe"], ["hairB", "Back hair"]]],
-  ["Arm L", [["clavL", "Clavicle"], ["shL", "Shoulder"], ["elL", "Elbow"], ["wrL", "Wrist"]]],
-  ["Arm R", [["clavR", "Clavicle"], ["shR", "Shoulder"], ["elR", "Elbow"], ["wrR", "Wrist"]]],
-  ["Leg L", [["hpL", "Hip"], ["knL", "Knee"], ["anL", "Ankle"], ["toeL", "Toe"]]],
-  ["Leg R", [["hpR", "Hip"], ["knR", "Knee"], ["anR", "Ankle"], ["toeR", "Toe"]]],
+  ["Body", [["hips", "Hips"], ["waist", "Waist"], ["chest", "Chest"], [
+    "pack",
+    "Pack",
+  ]]],
+  ["Head", [["neck", "Neck"], ["head", "Head"], ["hairF", "Fringe"], [
+    "hairB",
+    "Back hair",
+  ]]],
+  ["Arm L", [["clavL", "Clavicle"], ["shL", "Shoulder"], ["elL", "Elbow"], [
+    "wrL",
+    "Wrist",
+  ]]],
+  ["Arm R", [["clavR", "Clavicle"], ["shR", "Shoulder"], ["elR", "Elbow"], [
+    "wrR",
+    "Wrist",
+  ]]],
+  ["Leg L", [["hpL", "Hip"], ["knL", "Knee"], ["anL", "Ankle"], [
+    "toeL",
+    "Toe",
+  ]]],
+  ["Leg R", [["hpR", "Hip"], ["knR", "Knee"], ["anR", "Ankle"], [
+    "toeR",
+    "Toe",
+  ]]],
 ];
 
 /** Theme CSS variables (light) */

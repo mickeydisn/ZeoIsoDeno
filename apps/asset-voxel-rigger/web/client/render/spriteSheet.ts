@@ -25,8 +25,11 @@ export function renderSpriteSheet(opts: {
   exportBackground: string | null;
   lightTo: (cam: THREE.Camera) => void;
   lightFrom: (cam: THREE.Camera) => void;
+  /** Zoom (ortho px per unit); defaults to SHEET.SCALE */
+  scale?: number;
 }): SpriteSheetResult {
-  const { TILE_W: W, TILE_H: H, SCALE: S, ELEVATION } = SHEET;
+  const { TILE_W: W, TILE_H: H, ELEVATION } = SHEET;
+  const S = opts.scale ?? SHEET.SCALE;
   const {
     scene,
     joints,

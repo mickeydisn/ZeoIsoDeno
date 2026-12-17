@@ -21,7 +21,9 @@ import {
   STACK,
   AZIMUTH_LABELS,
   AZIMUTHS,
+  SHEET,
 } from "./constants.ts";
+import { mountAppNav } from "../../../../libs/web/appNav.ts";
 import type { Pose, OverlayState, AppearanceConfig } from "./types.ts";
 import { buildCharacter } from "./character/buildCharacter.ts";
 import { capture, loadRaw, blend } from "./animation/pose.ts";
@@ -98,9 +100,8 @@ let frames: Pose[];
 let presets: ReturnType<typeof buildPresets>;
 let cur = 0;
 let playing = false;
-let sel: string | null = "chest";
+let sel: string | null = null;
 let lastF: Pose | null = null;
-let sheetCanvas: HTMLCanvasElement | null = null;
 let T = 0;
 
 const load = (f: Pose) => {
@@ -172,9 +173,22 @@ tc.setMode(GIZMO.DEFAULT_MODE);
 tc.setSpace(GIZMO.SPACE);
 tc.setSize(GIZMO.SIZE);
 scene.add(tc);
+/** Re-render the sprite sheet shortly after any pose / preset / look change. */
+let autoT = 0;
+let dragging = false;
+function autoRender() {
+  clearTimeout(autoT);
+  autoT = setTimeout(() => {
+    if (playing || dragging) return;
+    renderSheet();
+  }, 300);
+}
+
 tc.addEventListener("dragging-changed", (e: { value: boolean }) => {
   orbit.enabled = !e.value;
+  dragging = e.value;
   if (!e.value) {
+    autoRender();
     lastF = null;
     showFx(frames[cur]);
   }
@@ -209,6 +223,7 @@ rin.forEach(
       frames[cur] = capture(joints, NAMES);
       lastF = null;
       showFx(frames[cur]);
+      autoRender();
     }),
 );
 pin.forEach(
@@ -223,6 +238,7 @@ pin.forEach(
       frames[cur] = capture(joints, NAMES);
       lastF = null;
       showFx(frames[cur]);
+      autoRender();
     }),
 );
 
@@ -231,12 +247,16 @@ function updMarks() {
   marks.forEach((m) => (m.visible = v));
 }
 
+let lastSel: string | null = null;
+
 function select(n: string | null) {
   sel = n;
+  if (n) lastSel = n;
+  $("#rig").classList.toggle("on", n !== null);
+  $("#rig").textContent = n !== null ? "Rig: On" : "Rig: Off";
   document
     .querySelectorAll<HTMLButtonElement>("#joints button")
     .forEach((b) => b.classList.toggle("on", b.dataset.j === n));
-  $("#jNone").classList.toggle("on", n === null);
   marks.forEach((m) =>
     m.material.color.set(
       m.userData.j === n ? MARK.SELECTED_COLOR : MARK.COLOR,
@@ -254,7 +274,8 @@ function mode(m: "rotate" | "translate") {
   $("#mMove").classList.toggle("on", m === "translate");
 }
 
-$("#jNone").onclick = () => select(null);
+$("#rig").onclick = () =>
+  select(sel ? null : lastSel ?? JOINT_GROUPS[0][1][0][0]);
 $("#mRot").onclick = () => mode("rotate");
 $("#mMove").onclick = () => mode("translate");
 
@@ -349,8 +370,15 @@ function syncOverlays() {
       e.target as HTMLInputElement
     ).checked;
     syncOverlays();
+    autoRender();
   };
 });
+
+function markPreset(k: string) {
+  document
+    .querySelectorAll<HTMLButtonElement>("#presets button")
+    .forEach((b) => b.classList.toggle("on", b.textContent === k));
+}
 
 PRESET_GROUPS.forEach(([title, list]) => {
   const d = document.createElement("div");
@@ -358,6 +386,7 @@ PRESET_GROUPS.forEach(([title, list]) => {
   d.innerHTML = `<span>${title}</span>`;
   list.forEach((k) =>
     mk(d, k, () => {
+      markPreset(k);
       overlays.stick = overlays.fx = STICK_PRESETS.has(k);
       overlays.flame = FLAME_PRESETS.has(k);
       frames = presets[k]();
@@ -372,6 +401,7 @@ PRESET_GROUPS.forEach(([title, list]) => {
         load(frames[cur]);
         syncInputs();
       }
+      autoRender();
     }),
   );
   $("#presets").appendChild(d);
@@ -382,6 +412,7 @@ $("#copyPrev").onclick = () => {
   frames[cur] = JSON.parse(JSON.stringify(frames[(cur + 3) % 4]));
   load(frames[cur]);
   syncInputs();
+  autoRender();
 };
 
 $("#resetJ").onclick = () => {
@@ -391,6 +422,7 @@ $("#resetJ").onclick = () => {
   g.quaternion.set(0, 0, 0, 1);
   frames[cur] = capture(joints, NAMES);
   syncInputs();
+  autoRender();
 };
 
 // ── camera ───────────────────────────────────────────────────────
@@ -411,14 +443,30 @@ function showAng(a: number) {
   $("#angV").textContent = Math.round(a) + "°";
 }
 
-AZIMUTHS.forEach((a, i) =>
-  mk($("#snap"), AZIMUTH_LABELS[i], () => {
+/** Direction pad: grid cell (row, col) + arrow per AZIMUTHS index. Back on top, Front at the bottom. */
+const PAD: [number, number, string][] = [
+  [0, 1, "↑"], // 180 Back
+  [0, 2, "↗"], // -135
+  [1, 2, "→"], // -90 Side
+  [2, 2, "↘"], // -45
+  [2, 1, "↓"], // 0 Front
+  [2, 0, "↙"], // 45
+  [1, 0, "←"], // 90 Side L
+  [0, 0, "↖"], // 135
+];
+AZIMUTHS.forEach((a, i) => {
+  const [r, c, arrow] = PAD[i];
+  const b = mk($("#snap"), arrow, () => {
     setAng(a, CAMERA.SNAP_ELEVATION);
     stackState.el = CAMERA.SNAP_ELEVATION;
     ($("#sE") as HTMLInputElement).value = String(CAMERA.SNAP_ELEVATION);
     $("#sEV").textContent = CAMERA.SNAP_ELEVATION + "°";
-  }),
-);
+  });
+  b.title = AZIMUTH_LABELS[i];
+  b.setAttribute("aria-label", AZIMUTH_LABELS[i]);
+  b.style.gridRow = String(r + 1);
+  b.style.gridColumn = String(c + 1);
+});
 
 ($("#ang") as HTMLInputElement).oninput = (e) =>
   setAng(+(e.target as HTMLInputElement).value);
@@ -437,6 +485,7 @@ $("#play").onclick = () => {
     load(frames[cur]);
     if (sel && !stackState.on) tc.attach(joints[sel]);
     syncInputs();
+    autoRender();
   }
 };
 
@@ -501,6 +550,7 @@ $("#cfgApply").onclick = () => {
     lastF = null;
     showFx(frames[cur]);
     $("#cfgMsg").textContent = "Applied.";
+    autoRender();
   } catch (e) {
     $("#cfgMsg").textContent = "JSON error: " + (e as Error).message;
   }
@@ -518,8 +568,48 @@ $("#cfgLoad").onclick = () => {
     'Reloaded current values. Part ids are joint.index; "parts" overrides "palette".';
 };
 
+// ── animated sprite sheet preview: one looping tile per direction ──
+let sheetAnim = 0;
+function startSheetAnim(sheet: HTMLCanvasElement) {
+  cancelAnimationFrame(sheetAnim);
+  const box = $("#sheetAnim");
+  box.replaceChildren();
+  const tw = sheet.width / 4, th = sheet.height / AZIMUTHS.length;
+  const cvs = AZIMUTHS.map((_, r) => {
+    const c = document.createElement("canvas");
+    c.width = tw;
+    c.height = th;
+    c.title = AZIMUTH_LABELS[r];
+    box.appendChild(c);
+    return c.getContext("2d")!;
+  });
+  let last = -1;
+  const loop = () => {
+    const f = Math.floor(
+      performance.now() / 1000 * +($("#fps") as HTMLInputElement).value,
+    ) % 4;
+    if (f !== last) {
+      last = f;
+      cvs.forEach((g, r) => {
+        g.clearRect(0, 0, tw, th);
+        g.drawImage(sheet, f * tw, r * th, tw, th, 0, 0, tw, th);
+      });
+    }
+    sheetAnim = requestAnimationFrame(loop);
+  };
+  loop();
+}
+
 // ── sprite sheet ─────────────────────────────────────────────────
-$("#exp").onclick = () => {
+const rZoom = $("#rZoom") as HTMLInputElement;
+rZoom.value = String(SHEET.SCALE);
+$("#rZoomV").textContent = rZoom.value;
+rZoom.oninput = () => {
+  $("#rZoomV").textContent = rZoom.value;
+  autoRender();
+};
+
+function renderSheet() {
   if (playing) $("#play").click();
   tc.detach();
   const result = renderSpriteSheet({
@@ -531,6 +621,7 @@ $("#exp").onclick = () => {
     helpers,
     marks,
     exportBackground: cfg.exportBackground,
+    scale: +rZoom.value,
     lightTo,
     lightFrom: (c) => {
       c.remove(sun);
@@ -543,24 +634,15 @@ $("#exp").onclick = () => {
   showFx(frames[cur]);
   if (sel) tc.attach(joints[sel]);
 
-  sheetCanvas = result.canvas;
   const im = $("#sheet") as HTMLImageElement;
   im.src = result.canvas.toDataURL("image/png");
-  im.hidden = false;
-  ($("#dl") as HTMLButtonElement).disabled = false;
+  im.hidden = true;
+  startSheetAnim(result.canvas);
   $("#msg").textContent =
     `Rendered ${result.width}×${result.height} px. Rows: ${
       AZIMUTH_LABELS.join(", ")
     }.`;
-};
-
-$("#dl").onclick = () => {
-  if (!sheetCanvas) return;
-  const a = document.createElement("a");
-  a.download = "spritesheet.png";
-  a.href = sheetCanvas.toDataURL("image/png");
-  a.click();
-};
+}
 
 // ── render all animations ──────────────────────────────────────────
 const renderAllBtn = document.getElementById("renderAll") as
@@ -605,6 +687,7 @@ if (renderAllBtn) {
             helpers,
             marks,
             exportBackground: cfg.exportBackground,
+            scale: +rZoom.value,
             lightTo,
             lightFrom: (c) => {
               c.remove(sun);
@@ -616,7 +699,7 @@ if (renderAllBtn) {
             names.includes(animationName)
           );
           const filename = animationName;
-          const res = await fetch("/other-tools/voxel-rigger/api/render", {
+          const res = await fetch("./api/render", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -731,13 +814,19 @@ async function boot() {
 
   presets = buildPresets(joints, NAMES);
   frames = presets.Walk();
+  markPreset("Walk");
 
   cam.position.set(...CAMERA.POSITION);
   cam.lookAt(target);
   orbit.update();
   resize();
-  select("chest");
+  select(null);
   setFrame(0);
+  autoRender();
+  // default view: Front 3/4, zoomed in
+  setAng(-45, CAMERA.SNAP_ELEVATION);
+  cam.position.sub(orbit.target).divideScalar(CAMERA.START_ZOOM).add(orbit.target);
+  orbit.update();
   ($("#cfg") as HTMLTextAreaElement).value = dumpConfig(
     cfg,
     cam,
@@ -749,3 +838,5 @@ async function boot() {
 }
 
 boot();
+
+mountAppNav("asset-voxel-rigger");

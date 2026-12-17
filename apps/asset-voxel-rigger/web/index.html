@@ -22,14 +22,46 @@
       </div>
     </header>
 
-    <div class="app">
-      <div id="view">
-        <div id="hint">Drag empty space to orbit the camera. Click a yellow dot (or pick a joint) and drag a ring. The character never turns: only the camera moves.</div>
-      </div>
-      <canvas id="stack" style="display:none;"></canvas>
-
+    <div class="workspace">
       <aside class="sidebar">
-    <details class="insp-sec disclose" open>
+      <details class="insp-sec disclose" open>
+          <summary><h2>Sprite sheet</h2><span class="hint">8 angles × 4 frames</span></summary>
+          <div class="inspector-body">
+            <div class="btn-row">
+              <button type="button" class="primary big" id="renderAll">Render all animations</button>
+            </div>
+            <div id="renderMsg" class="hint"></div>
+          </div>
+        </details>
+      <details class="insp-sec disclose" open>
+          <summary><h2>Render conf</h2><span class="hint">sprite sheet zoom</span></summary>
+          <div class="inspector-body">
+            <label class="field inline">Zoom <input type="range" id="rZoom" min="2" max="12" step="0.5" value="6"><span id="rZoomV">6</span>×</label>
+          </div>
+        </details>
+      <details class="insp-sec disclose">
+          <summary><h2>Stack render</h2><span class="hint">orthographic slices</span></summary>
+          <div class="inspector-body">
+            <div class="btn-row">
+              <button type="button" class="big" id="stkOn">Stack view</button>
+            </div>
+            <label class="field inline">Definition <input type="range" id="sD" min="16" max="128" step="8" value="64"><span id="sDV">64</span></label>
+            <label class="field inline">Slices <input type="range" id="sN" min="8" max="64" value="32"><span id="sNV">32</span></label>
+            <label class="field inline">Scale <input type="range" id="sS" min="2" max="10" step=".5" value="6"><span id="sSV">6</span></label>
+            <label class="field inline">Tilt <input type="range" id="sE" min="15" max="90" value="35"><span id="sEV">35°</span></label>
+          </div>
+        </details>
+      <details class="insp-sec disclose" open>
+          <summary><h2>Camera</h2><span class="hint">orbit angle</span></summary>
+          <div class="inspector-body">
+            <label class="field inline">Angle <input type="range" id="ang" min="-180" max="180" value="-35"><span id="angV">-35°</span></label>
+            <div class="cam-row">
+              <div class="dpad" id="snap"><span class="dpad-c">cam</span></div>
+              <button type="button" id="rig" class="big" title="Show the joint markers and gizmo to pose the character">Rig: Off</button>
+            </div>
+          </div>
+        </details>
+      <details class="insp-sec disclose" open>
           <summary><h2>Preview</h2><span class="hint">playback speed</span></summary>
           <div class="inspector-body">
             <div class="btn-row">
@@ -39,16 +71,33 @@
             <label class="check"><input type="checkbox" id="smooth"> Smooth between frames</label>
           </div>
         </details>
-
-        <details class="insp-sec disclose" open>
-          <summary><h2>Camera</h2><span class="hint">orbit angle</span></summary>
-          <div class="inspector-body">
-            <label class="field inline">Angle <input type="range" id="ang" min="-180" max="180" value="-35"><span id="angV">-35°</span></label>
-            <div class="btn-row" id="snap" style="margin-top:6px;"></div>
+      <details class="insp-sec disclose" open>
+          <summary><h2>Presets</h2><span class="hint">animation presets</span></summary>
+          <div class="inspector-body" id="presets"></div>
+          <div class="btn-row" style="margin-top:6px;">
+            <label class="check"><input type="checkbox" id="oStick"> Stick</label>
+            <label class="check"><input type="checkbox" id="oFx"> White FX</label>
+            <label class="check"><input type="checkbox" id="oFlame"> Flame</label>
           </div>
         </details>
+      </aside>
 
-        <details class="insp-sec disclose" open>
+      <section class="main">
+        <div id="view">
+          <div id="hint">Drag empty space to orbit the camera. Click a yellow dot (or pick a joint) and drag a ring. The character never turns: only the camera moves.</div>
+        </div>
+        <canvas id="stack" style="display:none;"></canvas>
+        <div id="sheetStage">
+          <article class="sheet-row">
+            <div id="sheetAnim" class="anim-strip"></div>
+          </article>
+          <div id="msg" class="hint">8 camera angles × 4 frames, 192×224 tiles, transparent.</div>
+          <img id="sheet" alt="Rendered sprite sheet" hidden>
+        </div>
+      </section>
+
+      <aside class="inspector" id="inspector">
+      <details class="insp-sec disclose" open>
           <summary><h2>Frame</h2><span class="hint">4 animation frames</span></summary>
           <div class="inspector-body">
             <div class="row fr" id="frames"></div>
@@ -58,22 +107,10 @@
             </div>
           </div>
         </details>
-
-        <details class="insp-sec disclose" open>
-          <summary><h2>Presets</h2><span class="hint">animation presets</span></summary>
-          <div class="inspector-body" id="presets"></div>
-          <div class="btn-row" style="margin-top:6px;">
-            <label class="check"><input type="checkbox" id="oStick"> Stick</label>
-            <label class="check"><input type="checkbox" id="oFx"> White FX</label>
-            <label class="check"><input type="checkbox" id="oFlame"> Flame</label>
-          </div>
-        </details>
-
-        <details class="insp-sec disclose" open>
+      <details class="insp-sec disclose" open>
           <summary><h2>Joint</h2><span class="hint">select and transform</span></summary>
           <div class="inspector-body">
             <div class="btn-row" style="margin-bottom:6px;">
-              <button type="button" id="jNone">None</button>
               <button type="button" id="mRot" class="on">Rotate rings</button>
               <button type="button" id="mMove">Move arrows</button>
             </div>
@@ -92,8 +129,7 @@
             </div>
           </div>
         </details>
-
-        <details class="insp-sec disclose" open>
+      <details class="insp-sec disclose" open>
           <summary><h2>Colors &amp; light (JSON)</h2><span class="hint">appearance config</span></summary>
           <div class="inspector-body">
             <textarea id="cfg" spellcheck="false" rows="14" aria-label="Appearance JSON"></textarea>
@@ -104,34 +140,8 @@
             <div id="cfgMsg" class="hint"></div>
           </div>
         </details>
-
-        <details class="insp-sec disclose">
-          <summary><h2>Stack render</h2><span class="hint">orthographic slices</span></summary>
-          <div class="inspector-body">
-            <div class="btn-row">
-              <button type="button" class="big" id="stkOn">Stack view</button>
-            </div>
-            <label class="field inline">Definition <input type="range" id="sD" min="16" max="128" step="8" value="64"><span id="sDV">64</span></label>
-            <label class="field inline">Slices <input type="range" id="sN" min="8" max="64" value="32"><span id="sNV">32</span></label>
-            <label class="field inline">Scale <input type="range" id="sS" min="2" max="10" step=".5" value="6"><span id="sSV">6</span></label>
-            <label class="field inline">Tilt <input type="range" id="sE" min="15" max="90" value="35"><span id="sEV">35°</span></label>
-          </div>
-        </details>
-
-        <details class="insp-sec disclose">
-          <summary><h2>Sprite sheet</h2><span class="hint">8 angles × 4 frames</span></summary>
-          <div class="inspector-body">
-            <div class="btn-row">
-              <button type="button" class="big" id="exp">Render sprite sheet</button>
-              <button type="button" id="dl" disabled>Save PNG</button>
-              <button type="button" class="primary big" id="renderAll">Render all animations</button>
-            </div>
-            <div id="msg" class="hint">8 camera angles × 4 frames, 192×224 tiles, transparent.</div>
-            <div id="renderMsg" class="hint"></div>
-            <img id="sheet" alt="Rendered sprite sheet" hidden>
-          </div>
-        </details>
-  </aside>
+      </aside>
+    </div>
 </div>
 
 <script type="module" src="./client/main.ts"></script>

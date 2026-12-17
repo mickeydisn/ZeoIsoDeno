@@ -12,7 +12,9 @@
     "preact-dom": "https://cdn.skypack.dev/preact-dom",
     "@iso-game/": "./iso-game/",
     "@iso-web/": "./apps/game-iso/web/",
-    "@iso-engine/": "./libs/engine/"
+    "@iso-engine/": "./libs/engine/",
+    "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/"
 
   },
   "compilerOptions": {

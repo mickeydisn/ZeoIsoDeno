@@ -3,28 +3,11 @@
 
 html, body { height: 100%; margin: 0; }
 
-.shell {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  height: 100vh;
-  height: 100dvh;
-}
-
-.app {
-    display: flex;
-    justify-content: flex-end;
-    min-height: 0;
-    width: 100%;
-}
-
 #view {
-    position: relative;
-    min-height: 0;
-    min-width: 0;
-    align-items: center;
-    display: flex;
-    justify-content: center;
-    align-content: center;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
 }
 
 #view canvas {
@@ -36,6 +19,8 @@ html, body { height: 100%; margin: 0; }
 #stack {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
@@ -49,14 +34,7 @@ html, body { height: 100%; margin: 0; }
   max-width: 70%;
 }
 
-/* sidebar replaces <aside> */
-.sidebar {
-  background: var(--surface);
-  border-left: 1px solid var(--line);
-  padding: 14px;
-  overflow: auto;
-  width: 23vw;
-}
+.main { position: relative; }
 
 /* .row — frame buttons */
 .row {
@@ -101,23 +79,27 @@ input[type="range"] {
   background: repeating-conic-gradient(var(--surface-2) 0 25%, transparent 0 50%) 0 0 / 16px 16px;
 }
 
-/* .grp — joint groups */
+/* .grp — preset / joint groups: small caps title, then chips */
 .grp {
   display: flex;
-  gap: 4px;
   flex-wrap: wrap;
-  align-items: center;
-  margin-bottom: 4px;
+  gap: 4px;
 }
 
 .grp > span {
-  width: 58px;
+  flex: 0 0 100%;
+  margin-top: 6px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
 }
 
+.grp:first-child > span { margin-top: 0; }
+
 .grp button {
-  padding: 4px 7px;
+  padding: 3px 8px;
   font-size: 12px;
 }
 
@@ -172,13 +154,55 @@ textarea {
   min-height: 16px;
 }
 
-@media (max-width: 760px) {
-  .app {
-    grid-template-columns: 1fr;
-    grid-template-rows: 55% 45%;
-  }
-  .sidebar {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
+@media (max-width: 900px) {
+  .workspace { --side-w: 220px; --insp-w: 240px; }
 }
+
+/* .dpad — camera direction pad: 8 arrows around the character */
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 36px);
+  gap: 4px;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.dpad button { padding: 0; font-size: 16px; }
+
+.dpad-c {
+  grid-area: 2 / 2;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.cam-row { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.cam-row .dpad { margin-top: 0; }
+
+/* selected state: preset, frame, joint, mode, rig */
+button.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Sprite sheet render row (over the view) */
+#sheetStage { padding: 8px 12px 0; }
+.sheet-row {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 8px; border: 1px solid var(--line);
+  border-radius: var(--radius); background: var(--surface);
+}
+.sheet-row img { max-height: 120px; max-width: 100%; image-rendering: pixelated; }
+.anim-strip { display: flex; gap: 6px; flex-wrap: wrap; }
+.anim-strip canvas { height: 112px; width: auto; image-rendering: pixelated; background: var(--surface-2); border-radius: 6px; }
+
+/* Bottom row: the 8 tiles are centred; the Render button hangs on the left and is not counted */
+#sheetStage { padding: 0 12px 8px; }
+.sheet-row { position: relative; justify-content: center; min-height: 128px; }
+.sheet-row .anim-strip { flex-wrap: nowrap; justify-content: center; min-height: 112px; }
+#sheetStage #msg { margin-top: 4px; text-align: center; }
