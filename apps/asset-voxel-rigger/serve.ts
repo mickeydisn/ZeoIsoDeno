@@ -42,7 +42,9 @@ const saveRender = async (context: Context) => {
       dataUrl?: string;
     };
     const { group, animation, index, dataUrl } = body;
-    if (!group || !animation || !dataUrl || !Number.isInteger(index) || index! < 0) {
+    if (
+      !group || !animation || !dataUrl || !Number.isInteger(index) || index! < 0
+    ) {
       context.response.status = 400;
       context.response.body = {
         error: "group, animation, index (>= 0) and dataUrl required",
@@ -58,7 +60,10 @@ const saveRender = async (context: Context) => {
     await Deno.writeFile(`${dir}/${file}`, bytes);
 
     const name = `${RENDER_FOLDER}-${folder}`;
-    const entry = await configStore.read<TypeAssetGroupConfig>("asset-manager", name);
+    const entry = await configStore.read<TypeAssetGroupConfig>(
+      "asset-manager",
+      name,
+    );
     const config: TypeAssetGroupConfig = entry?.value ?? {
       version: 1,
       group: name,
@@ -86,7 +91,8 @@ const saveRender = async (context: Context) => {
 const app = defineWebApp(import.meta.url, {
   mount: VOXEL_RIGGER_MOUNT,
   port: 8788,
-  routes: (router) => router.post(`${VOXEL_RIGGER_MOUNT}/api/render`, saveRender),
+  routes: (router) =>
+    router.post(`${VOXEL_RIGGER_MOUNT}/api/render`, saveRender),
 });
 export const voxelRiggerRouter = app.router;
 

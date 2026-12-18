@@ -26,7 +26,7 @@ export const PLAYER_ANIM_CONF: SpriteAnimConf = {
   fall: { label: "perso-render_Fall", fps: 8 },
   idle: { label: "perso-render_Idle", frame: 0 },
   emo: {
-    group: "perso-render",
+    group: "perso-render-emote",
     delayMs: 2_000,
     fps: 8,
     loops: 2,

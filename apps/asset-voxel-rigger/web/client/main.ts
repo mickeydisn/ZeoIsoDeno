@@ -11,26 +11,44 @@ import {
   AZIMUTHS,
   CAMERA,
   D2R,
-  FLAME_PRESETS,
   GIZMO,
   GRID,
+  HEAD_PATTERNS,
+  HEAD_PRESETS,
+  JET_PRESETS,
   JOINT_GROUPS,
   LIGHT,
   MARK,
+  PART_GROUPS,
+  PART_STYLE,
   PLAYBACK,
   PRESET_GROUPS,
   SHEET,
-  STACK,
+  SPEED_PRESETS,
   STICK_PRESETS,
 } from "./constants.ts";
 import { mountAppNav } from "../../../../libs/web/appNav.ts";
-import type { AppearanceConfig, OverlayState, Pose } from "./types.ts";
+import type {
+  AppearanceConfig,
+  OverlayState,
+  PartStyle,
+  Pose,
+  TransformMode,
+} from "./types.ts";
 import { buildCharacter } from "./character/buildCharacter.ts";
 import { blend, capture, loadRaw } from "./animation/pose.ts";
 import { buildPresets } from "./animation/presets.ts";
 import { createStackBaker, createStackState } from "./render/stackView.ts";
 import { renderSpriteSheet } from "./render/spriteSheet.ts";
-import { applyConfig, dumpConfig, loadAppearance } from "./config.ts";
+import { createFx } from "./render/fx.ts";
+import { createSpecies, SPECIES } from "./character/species.ts";
+import { applyStyles, groupOf } from "./character/partStyle.ts";
+import {
+  applyConfig,
+  defaultPalette,
+  dumpConfig,
+  loadAppearance,
+} from "./config.ts";
 import { ASSET_DIRECTORY_PATH } from "../../../../libs/engine/config/paths.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) =>
@@ -84,13 +102,21 @@ helpers.add(grid);
 
 // ── character ────────────────────────────────────────────────────
 const rig = buildCharacter(scene);
-const { joints, marks, stick, flame, parts, jointNames: NAMES } = rig;
+const { joints, marks, stick, parts, jointNames: NAMES } = rig;
 
 const fxG = new THREE.Group();
 scene.add(fxG);
 
+const species = createSpecies(rig, () => cfg.palette);
+
 // ── state ────────────────────────────────────────────────────────
-const overlays: OverlayState = { stick: false, fx: false, flame: false };
+const overlays: OverlayState = {
+  stick: false,
+  fx: false,
+  jet: false,
+  head: false,
+  speed: false,
+};
 const stackState = createStackState();
 let cfg: AppearanceConfig;
 let frames: Pose[];
@@ -98,70 +124,27 @@ let presets: ReturnType<typeof buildPresets>;
 let cur = 0;
 let playing = false;
 let sel: string | null = null;
-let lastF: Pose | null = null;
 let T = 0;
+
+const fx = createFx({
+  world: rig.world,
+  joints,
+  names: NAMES,
+  stick,
+  fxG,
+  overlays,
+  getFrames: () => frames,
+  getCfg: () => cfg,
+});
 
 const load = (f: Pose) => {
   loadRaw(joints, NAMES, f);
-  showFx(f);
+  const i = frames.indexOf(f);
+  if (i >= 0) fx.update(i);
 };
 
 function showFx(f: Pose) {
-  if (f === lastF) return;
-  lastF = f;
-  while (fxG.children.length) {
-    const c = fxG.children[0] as THREE.Mesh;
-    fxG.remove(c);
-    c.geometry.dispose();
-    (c.material as THREE.Material).dispose();
-  }
-  const i = frames.indexOf(f);
-  flame.scale.y = 0.8 + 0.5 * (Math.max(i, 0) % 2);
-  if (i < 0 || !overlays.stick || !overlays.fx) return;
-
-  const p = frames[(i + 3) % 4];
-  const n = 6;
-  const tp: THREE.Vector3[] = [];
-  const mp: THREE.Vector3[] = [];
-  for (let k = 0; k <= n; k++) {
-    blend(joints, NAMES, p, f, k / n);
-    rig.world.updateMatrixWorld(true);
-    tp.push(stick.localToWorld(new THREE.Vector3(0, 0, 9.5)));
-    mp.push(stick.localToWorld(new THREE.Vector3(0, 0, 4)));
-  }
-  loadRaw(joints, NAMES, f);
-  rig.world.updateMatrixWorld(true);
-  if (tp[0].distanceTo(tp[n]) < 3) return;
-
-  for (let k = 0; k < n; k++) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute(
-      "position",
-      new THREE.Float32BufferAttribute(
-        [
-          ...tp[k].toArray(),
-          ...mp[k].toArray(),
-          ...tp[k + 1].toArray(),
-          ...mp[k].toArray(),
-          ...mp[k + 1].toArray(),
-          ...tp[k + 1].toArray(),
-        ],
-        3,
-      ),
-    );
-    const m = new THREE.Mesh(
-      g,
-      new THREE.MeshBasicMaterial({
-        color: cfg.fx.trail,
-        transparent: true,
-        opacity: 0.12 + (0.7 * (k + 1)) / n,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      }),
-    );
-    m.userData.fx = 1;
-    fxG.add(m);
-  }
+  fx.update(Math.max(0, frames.indexOf(f)));
 }
 
 // ── gizmo ────────────────────────────────────────────────────────
@@ -186,7 +169,7 @@ tc.addEventListener("dragging-changed", (e: { value: boolean }) => {
   dragging = e.value;
   if (!e.value) {
     autoRender();
-    lastF = null;
+    fx.invalidate();
     showFx(frames[cur]);
   }
 });
@@ -207,8 +190,11 @@ function syncInputs() {
   if (!on) return;
   const g = joints[sel!];
   const r = [g.rotation.x, g.rotation.y, g.rotation.z];
-  rin.forEach((e, i) => (e.value = +(r[i] / D2R).toFixed(1)));
-  pin.forEach((e, i) => (e.value = +g.position.getComponent(i).toFixed(2)));
+  rin.forEach((e, i) => (e.value = String(+(r[i] / D2R).toFixed(1))));
+  pin.forEach((
+    e,
+    i,
+  ) => (e.value = String(+g.position.getComponent(i).toFixed(2))));
 }
 
 rin.forEach(
@@ -217,7 +203,7 @@ rin.forEach(
     const d = rin.map((i) => (+i.value || 0) * D2R);
     joints[sel].rotation.set(d[0], d[1], d[2]);
     frames[cur] = capture(joints, NAMES);
-    lastF = null;
+    fx.invalidate();
     showFx(frames[cur]);
     autoRender();
   }),
@@ -231,7 +217,7 @@ pin.forEach(
       +pin[2].value || 0,
     );
     frames[cur] = capture(joints, NAMES);
-    lastF = null;
+    fx.invalidate();
     showFx(frames[cur]);
     autoRender();
   }),
@@ -263,7 +249,7 @@ function select(n: string | null) {
   syncInputs();
 }
 
-function mode(m: "rotate" | "translate") {
+function mode(m: TransformMode) {
   tc.setMode(m);
   $("#mRot").classList.toggle("on", m === "rotate");
   $("#mMove").classList.toggle("on", m === "translate");
@@ -349,28 +335,59 @@ JOINT_GROUPS.forEach(([title, list]) => {
   $("#joints").appendChild(d);
 });
 
+const hMode = $("#hMode") as HTMLSelectElement;
+HEAD_PATTERNS.forEach((p) => hMode.append(new Option(p, p)));
+
+/** Switch the FX on or off to match a preset (and pick its pattern/joints). */
+function applyPresetOverlays(k: string) {
+  overlays.stick = overlays.fx = STICK_PRESETS.has(k);
+  overlays.jet = JET_PRESETS.has(k);
+  overlays.head = k in HEAD_PRESETS;
+  overlays.speed = k in SPEED_PRESETS;
+  if (HEAD_PRESETS[k]) cfg.fx.head.mode = HEAD_PRESETS[k];
+  if (SPEED_PRESETS[k]) cfg.fx.speed.joints = [...SPEED_PRESETS[k]];
+}
+
 function syncOverlays() {
   stick.visible = overlays.stick;
-  flame.visible = overlays.flame;
-  ($("#oStick") as HTMLInputElement).checked = overlays.stick;
-  ($("#oFx") as HTMLInputElement).checked = overlays.fx;
-  ($("#oFlame") as HTMLInputElement).checked = overlays.flame;
+  const chk = (
+    id: string,
+    v: boolean,
+  ) => (($(id) as HTMLInputElement).checked = v);
+  chk("#oStick", overlays.stick);
+  chk("#oFx", overlays.fx);
+  chk("#oJet", overlays.jet);
+  chk("#oHead", overlays.head);
+  chk("#oSpeed", overlays.speed);
+  hMode.value = cfg.fx.head.mode;
   stackState.dirty = true;
-  lastF = null;
+  fx.invalidate();
   showFx(frames[cur]);
 }
 
-(["Stick", "Fx", "Flame"] as const).forEach((k) => {
-  ($("#o" + k) as HTMLInputElement).onchange = (e) => {
-    overlays[k.toLowerCase() as keyof OverlayState] = (
-      e.target as HTMLInputElement
-    ).checked;
+([
+  ["Stick", "stick"],
+  ["Fx", "fx"],
+  ["Jet", "jet"],
+  ["Head", "head"],
+  ["Speed", "speed"],
+] as const).forEach(([id, key]) => {
+  ($("#o" + id) as HTMLInputElement).onchange = (e) => {
+    overlays[key] = (e.target as HTMLInputElement).checked;
     syncOverlays();
     autoRender();
   };
 });
+hMode.onchange = () => {
+  cfg.fx.head.mode = hMode.value;
+  syncOverlays();
+  autoRender();
+};
+
+let currentPreset = "Walk";
 
 function markPreset(k: string) {
+  currentPreset = k;
   document
     .querySelectorAll<HTMLButtonElement>("#presets button")
     .forEach((b) => b.classList.toggle("on", b.textContent === k));
@@ -383,16 +400,9 @@ PRESET_GROUPS.forEach(([title, list]) => {
   list.forEach((k) =>
     mk(d, k, () => {
       markPreset(k);
-      overlays.stick = overlays.fx = STICK_PRESETS.has(k);
-      overlays.flame = FLAME_PRESETS.has(k);
+      applyPresetOverlays(k);
       frames = presets[k]();
-      lastF = null;
-      stick.visible = overlays.stick;
-      flame.visible = overlays.flame;
-      ($("#oStick") as HTMLInputElement).checked = overlays.stick;
-      ($("#oFx") as HTMLInputElement).checked = overlays.fx;
-      ($("#oFlame") as HTMLInputElement).checked = overlays.flame;
-      stackState.dirty = true;
+      syncOverlays();
       if (!playing) {
         load(frames[cur]);
         syncInputs();
@@ -487,10 +497,7 @@ $("#play").onclick = () => {
 };
 
 // ── stack view ───────────────────────────────────────────────────
-const stk = document.createElement("canvas");
-stk.id = "stack";
-stk.style.display = "none";
-view.appendChild(stk);
+const stk = $("#stack") as HTMLCanvasElement;
 
 const baker = createStackBaker(
   rig.world,
@@ -512,7 +519,7 @@ function setStack(on: boolean) {
     tc.detach();
   } else {
     baker.cancel();
-    lastF = null;
+    fx.invalidate();
     showFx(frames[cur]);
     if (!playing && sel) tc.attach(joints[sel]);
   }
@@ -540,14 +547,138 @@ bindS("sN", "N");
 bindS("sS", "sc");
 bindS("sE", "el", (v) => v + "°");
 
+// ── species ──────────────────────────────────────────────────────
+/** Switch species: palette + modular parts; frames are rebuilt from the preset. */
+function setSpecies(name: string) {
+  cfg.species = name;
+  cfg.palette = { ...defaultPalette(), ...(SPECIES[name]?.palette ?? {}) };
+  cfg.parts = {};
+  cfg.styles = {};
+  cfg.round = SPECIES[name]?.round ?? 0;
+  species.apply(name);
+  applyConfig(cfg, {}, view, cam, hemi, sun, parts);
+  fillParts();
+  frames = presets[currentPreset]();
+  load(frames[cur]);
+  speciesSel.value = name;
+  stackState.dirty = true;
+  fx.invalidate();
+  syncInputs();
+  autoRender();
+}
+
+const speciesSel = $("#species") as HTMLSelectElement;
+for (const [kind, label] of [["human", "Humans"], ["animal", "Animals"]]) {
+  const og = document.createElement("optgroup");
+  og.label = label;
+  species.names
+    .filter((n) => species.kindOf(n) === kind)
+    .forEach((n) => og.append(new Option(n, n)));
+  speciesSel.append(og);
+}
+speciesSel.onchange = () => setSpecies(speciesSel.value);
+
+// ── parts panel: show / color / size / round edges, per group or part ──
+const pgGroup = $("#pgGroup") as HTMLSelectElement;
+const pgPart = $("#pgPart") as HTMLSelectElement;
+const pVis = $("#pVis") as HTMLInputElement;
+const pCol = $("#pCol") as HTMLInputElement;
+const pScale = $("#pScale") as HTMLInputElement;
+const pRound = $("#pRound") as HTMLInputElement;
+PART_GROUPS.forEach(([id, label]) => pgGroup.append(new Option(label, id)));
+pScale.min = String(PART_STYLE.MIN_SCALE);
+pScale.max = String(PART_STYLE.MAX_SCALE);
+
+/** Style key being edited: one part id, or the group id. */
+const styleKey = () => pgPart.value || pgGroup.value;
+const groupParts = () => parts.filter((m) => groupOf(m) === pgGroup.value);
+
+/** Show the controls for the selected group / part. */
+function showStyle() {
+  const k = styleKey();
+  const s = cfg.styles[k] ?? {};
+  const first = pgPart.value
+    ? parts.find((m) => m.userData.part === k)
+    : groupParts()[0];
+  pVis.checked = s.visible !== false;
+  pCol.value = s.color ??
+    (first
+      ? "#" + (first.material as THREE.MeshLambertMaterial).color.getHexString()
+      : "#ffffff");
+  pScale.value = String(s.scale ?? 1);
+  pRound.value = String(s.round ?? 0);
+  $("#pScaleV").textContent = pScale.value;
+  $("#pRoundV").textContent = pRound.value;
+}
+
+/** (Re)fill the part list of the selected group, e.g. after a species change. */
+function fillParts() {
+  pgPart.replaceChildren(new Option("Whole group", ""));
+  groupParts().forEach((m, i) =>
+    pgPart.append(new Option(`${i + 1}. ${m.userData.role}`, m.userData.part))
+  );
+  showStyle();
+}
+
+function setStyle(patch: Partial<PartStyle>) {
+  const k = styleKey();
+  cfg.styles[k] = { ...cfg.styles[k], ...patch };
+  applyStyles(cfg, parts);
+  stackState.dirty = true;
+  fx.invalidate();
+  showFx(frames[cur]);
+  autoRender();
+}
+
+pgGroup.onchange = fillParts;
+pgPart.onchange = showStyle;
+pVis.onchange = () => setStyle({ visible: pVis.checked });
+pCol.oninput = () => setStyle({ color: pCol.value });
+pScale.oninput = () => {
+  $("#pScaleV").textContent = pScale.value;
+  setStyle({ scale: +pScale.value });
+};
+pRound.oninput = () => {
+  $("#pRoundV").textContent = pRound.value;
+  setStyle({ round: +pRound.value });
+};
+$("#pReset").onclick = () => {
+  const k = styleKey();
+  delete cfg.styles[k];
+  delete cfg.parts[k];
+  applyStyles(cfg, parts);
+  stackState.dirty = true;
+  showStyle();
+  autoRender();
+};
+
 // ── config panel ─────────────────────────────────────────────────
+const dumpToPanel =
+  () => (($("#cfg") as HTMLTextAreaElement).value = dumpConfig(
+    cfg,
+    cam,
+    hemi,
+    sun,
+    parts,
+  ));
+
 $("#cfgApply").onclick = () => {
   try {
     const raw = JSON.parse(($("#cfg") as HTMLTextAreaElement).value);
-    applyConfig(cfg, raw, view, cam, hemi, sun, flame, parts);
+    if (raw.species && raw.species !== cfg.species && raw.species in SPECIES) {
+      // A new species brings its own palette: drop the dumped palette / parts
+      // of the previous species, which would paint over it.
+      setSpecies(raw.species);
+      delete raw.palette;
+      delete raw.parts;
+      delete raw.styles;
+      delete raw.round;
+    }
+    applyConfig(cfg, raw, view, cam, hemi, sun, parts);
+    fillParts();
     stackState.dirty = true;
-    lastF = null;
-    showFx(frames[cur]);
+    syncOverlays();
+    dumpToPanel();
     $("#cfgMsg").textContent = "Applied.";
     autoRender();
   } catch (e) {
@@ -556,13 +687,7 @@ $("#cfgApply").onclick = () => {
 };
 
 $("#cfgLoad").onclick = () => {
-  ($("#cfg") as HTMLTextAreaElement).value = dumpConfig(
-    cfg,
-    cam,
-    hemi,
-    sun,
-    parts,
-  );
+  dumpToPanel();
   $("#cfgMsg").textContent =
     'Reloaded current values. Part ids are joint.index; "parts" overrides "palette".';
 };
@@ -608,33 +733,37 @@ rZoom.oninput = () => {
   autoRender();
 };
 
+/** Render the current frames as an 8×4 sheet (stack slices or 3D view). */
+function renderFrames() {
+  if (stackState.on) {
+    const canvas = baker.renderSheet(AZIMUTHS, SHEET.TILE_W, SHEET.TILE_H);
+    return { canvas, width: canvas.width, height: canvas.height };
+  }
+  return renderSpriteSheet({
+    scene,
+    joints,
+    names: NAMES,
+    frames,
+    load,
+    helpers,
+    marks,
+    exportBackground: cfg.exportBackground,
+    scale: +rZoom.value,
+    lightTo,
+    lightFrom: (c) => {
+      c.remove(sun);
+      c.remove(sun.target);
+      lightTo(cam);
+    },
+  });
+}
+
 function renderSheet() {
   if (playing) $("#play").click();
   tc.detach();
-  const result = stackState.on
-    ? (() => {
-      const canvas = baker.renderSheet(AZIMUTHS, SHEET.TILE_W, SHEET.TILE_H);
-      return { canvas, width: canvas.width, height: canvas.height };
-    })()
-    : renderSpriteSheet({
-      scene,
-      joints,
-      names: NAMES,
-      frames,
-      load,
-      helpers,
-      marks,
-      exportBackground: cfg.exportBackground,
-      scale: +rZoom.value,
-      lightTo,
-      lightFrom: (c) => {
-        c.remove(sun);
-        c.remove(sun.target);
-        lightTo(cam);
-      },
-    });
+  const result = renderFrames();
   updMarks();
-  lastF = null;
+  fx.invalidate();
   showFx(frames[cur]);
   if (sel) tc.attach(joints[sel]);
 
@@ -661,6 +790,7 @@ if (renderAllBtn) {
     const originalFrames = frames;
     const originalPose = capture(joints, NAMES);
     const originalOverlays = { ...overlays };
+    const originalFxCfg = structuredClone(cfg.fx);
     const originalHelpersVisible = helpers.visible;
     const errors: string[] = [];
     let rendered = 0;
@@ -675,44 +805,16 @@ if (renderAllBtn) {
           index + 1
         }/${animationEntries.length})…`;
         try {
-          overlays.stick = overlays.fx = STICK_PRESETS.has(animationName);
-          overlays.flame = FLAME_PRESETS.has(animationName);
+          applyPresetOverlays(animationName);
           stick.visible = overlays.stick;
-          flame.visible = overlays.flame;
           frames = createFrames();
-          lastF = null;
+          fx.invalidate();
+          stackState.dirty = true; // frames changed: re-bake the slices
 
-          const result = stackState.on
-            ? (() => {
-              stackState.dirty = true; // frames changed per animation
-              const canvas = baker.renderSheet(
-                AZIMUTHS,
-                SHEET.TILE_W,
-                SHEET.TILE_H,
-              );
-              return { canvas, width: canvas.width, height: canvas.height };
-            })()
-            : renderSpriteSheet({
-              scene,
-              joints,
-              names: NAMES,
-              frames,
-              load,
-              helpers,
-              marks,
-              exportBackground: cfg.exportBackground,
-              scale: +rZoom.value,
-              lightTo,
-              lightFrom: (c) => {
-                c.remove(sun);
-                c.remove(sun.target);
-                lightTo(cam);
-              },
-            });
+          const result = renderFrames();
           const group = PRESET_GROUPS.find(([, names]) =>
             names.includes(animationName)
           );
-          const filename = animationName;
           const res = await fetch("./api/render", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -725,7 +827,7 @@ if (renderAllBtn) {
           });
           if (!res.ok) {
             const err = await res.json().catch(() => ({}));
-            errors.push(`${filename}: ${err.error ?? res.status}`);
+            errors.push(`${animationName}: ${err.error ?? res.status}`);
           } else {
             rendered++;
           }
@@ -741,14 +843,11 @@ if (renderAllBtn) {
       renderAllBtn.disabled = false;
       frames = originalFrames;
       stackState.dirty = true; // re-bake slices for the restored frames
-      overlays.stick = originalOverlays.stick;
-      overlays.fx = originalOverlays.fx;
-      overlays.flame = originalOverlays.flame;
-      stick.visible = overlays.stick;
-      flame.visible = overlays.flame;
+      Object.assign(overlays, originalOverlays);
+      Object.assign(cfg.fx.head, originalFxCfg.head);
+      cfg.fx.speed.joints = originalFxCfg.speed.joints;
       helpers.visible = originalHelpersVisible;
-      lastF = null;
-      showFx(frames[cur]);
+      syncOverlays();
       loadRaw(joints, NAMES, originalPose);
       if (sel && !stackState.on) tc.attach(joints[sel]);
       updMarks();
@@ -805,6 +904,7 @@ function tick() {
       ) / D2R,
     );
   }
+  fx.update(playing ? Math.floor(T) % 4 : cur);
   renderer.render(scene, cam);
   if (stackState.on) {
     const ctx = stk.getContext("2d")!;
@@ -825,11 +925,21 @@ function tick() {
 // ── boot ─────────────────────────────────────────────────────────
 async function boot() {
   cfg = await loadAppearance();
-  applyConfig(cfg, cfg, view, cam, hemi, sun, flame, parts);
+  species.apply(cfg.species);
+  cfg.round ??= SPECIES[cfg.species]?.round ?? 0;
+  applyConfig(cfg, cfg, view, cam, hemi, sun, parts);
+  fillParts();
 
-  presets = buildPresets(joints, NAMES);
+  // every preset gets a free tail / ear sway on top of its poses
+  presets = Object.fromEntries(
+    Object.entries(buildPresets(joints, NAMES)).map((
+      [k, make],
+    ) => [k, () => species.decorate(make())]),
+  ) as ReturnType<typeof buildPresets>;
   frames = presets.Walk();
   markPreset("Walk");
+  speciesSel.value = cfg.species;
+  syncOverlays();
 
   cam.position.set(...CAMERA.POSITION);
   cam.lookAt(target);
@@ -844,13 +954,7 @@ async function boot() {
     orbit.target,
   );
   orbit.update();
-  ($("#cfg") as HTMLTextAreaElement).value = dumpConfig(
-    cfg,
-    cam,
-    hemi,
-    sun,
-    parts,
-  );
+  dumpToPanel();
   tick();
 }
 

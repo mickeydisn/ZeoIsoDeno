@@ -4,7 +4,7 @@
  */
 
 import * as THREE from "three";
-import { ROLE_COLORS, MARK } from "../constants.ts";
+import { MARK, ROLE_COLORS } from "../constants.ts";
 import type { Vec3 } from "../types.ts";
 
 export interface CharacterRig {
@@ -12,7 +12,6 @@ export interface CharacterRig {
   joints: Record<string, THREE.Group>;
   marks: THREE.Mesh[];
   stick: THREE.Group;
-  flame: THREE.Group;
   parts: THREE.Mesh[];
   jointNames: string[];
 }
@@ -66,10 +65,10 @@ export function buildCharacter(scene: THREE.Scene): CharacterRig {
   box(5.4, 2, 3.2, C.grey, 0, 0.2, 0, hips);
 
   const waist = joint("waist", hips, 0, 1, 0, joints);
-  box(5.4, 1.6, 3.2, C.grey, 0, 0.8, 0, waist);
+  box(5.4, 1.6, 3.2, C.belly, 0, 0.8, 0, waist);
 
   const chest = joint("chest", waist, 0, 1.6, 0, joints);
-  box(5.4, 0.6, 3.2, C.grey, 0, 0.3, 0, chest);
+  box(5.4, 0.6, 3.2, C.belly, 0, 0.3, 0, chest);
   box(6, 2.6, 3.4, C.orange, 0, 1.9, 0, chest);
 
   const pack = joint("pack", chest, 0, 3, -2.6, joints);
@@ -94,6 +93,13 @@ export function buildCharacter(scene: THREE.Scene): CharacterRig {
   const hairB = joint("hairB", head, 0, 4.4, -2, joints);
   box(5.2, 3.6, 1.4, C.hair, 0, -1.8, 0, hairB);
 
+  // Extra joints used by species parts (ears, tail); empty on the base character
+  joint("earL", head, -1.9, 4.4, -0.3, joints);
+  joint("earR", head, 1.9, 4.4, -0.3, joints);
+  const tail1 = joint("tail1", hips, 0, 0.8, -1.8, joints);
+  const tail2 = joint("tail2", tail1, 0, 0, -3, joints);
+  joint("tail3", tail2, 0, 0, -3, joints);
+
   for (const s of [-1, 1] as const) {
     const L = s < 0 ? "L" : "R";
 
@@ -101,18 +107,18 @@ export function buildCharacter(scene: THREE.Scene): CharacterRig {
     const sh = joint(`sh${L}`, clav, s * 1.6, 0, 0, joints);
     box(1.9, 3, 1.9, C.orange, s * 0.1, -1.4, 0, sh);
     box(2.9, 0.35, 2.9, C.orange, s * 0.25, 0.05, 0, sh);
-    box(2.6, 0.8, 2.6, C.greyL, s * 0.25, 0.6, 0, sh);
-    box(1.2, 0.4, 2.2, C.dark, s * 0.25, 1.1, 0, sh);
-    box(2.1, 0.5, 2.1, C.grey, s * 0.1, -2.7, 0, sh);
+    box(2.6, 0.8, 2.6, C.pad, s * 0.25, 0.6, 0, sh);
+    box(1.2, 0.4, 2.2, C.padD, s * 0.25, 1.1, 0, sh);
+    box(2.1, 0.5, 2.1, C.sleeve, s * 0.1, -2.7, 0, sh);
 
     const el = joint(`el${L}`, sh, 0, -3, 0, joints);
-    box(1.8, 1.6, 1.8, C.grey, 0, -0.8, 0, el);
-    box(1.9, 1.1, 0.5, C.dark, 0, -0.2, -1.05, el);
-    box(2.1, 0.4, 2.1, C.greyL, 0, -1.35, 0, el);
+    box(1.8, 1.6, 1.8, C.sleeve, 0, -0.8, 0, el);
+    box(1.9, 1.1, 0.5, C.padD, 0, -0.2, -1.05, el);
+    box(2.1, 0.4, 2.1, C.pad, 0, -1.35, 0, el);
 
     const wr = joint(`wr${L}`, el, 0, -1.6, 0, joints);
-    box(2, 1.7, 2, C.dark, 0, -0.85, 0, wr);
-    box(0.7, 0.9, 0.9, C.dark, -s * 1.3, -0.6, 0.5, wr);
+    box(2, 1.7, 2, C.glove, 0, -0.85, 0, wr);
+    box(0.7, 0.9, 0.9, C.glove, -s * 1.3, -0.6, 0.5, wr);
     box(2.1, 0.35, 0.6, C.trim, 0, -1.2, 1.2, wr);
 
     const hp = joint(`hp${L}`, hips, s * 1.5, 0, 0, joints);
@@ -137,57 +143,6 @@ export function buildCharacter(scene: THREE.Scene): CharacterRig {
   box(0.7, 0.7, 12, C.wood, 0, 0, 3, stick);
   box(0.95, 0.95, 2.2, C.dark, 0, 0, -0.4, stick);
   box(0.9, 0.9, 0.5, C.greyL, 0, 0, 9.2, stick);
-
-  // Jetpack plume
-  const flame = new THREE.Group();
-  joints.pack.add(flame);
-  flame.visible = false;
-  for (const x of [-1.2, 1.2]) {
-    const core = new THREE.Mesh(
-      new THREE.ConeGeometry(0.75, 3.2, 6),
-      new THREE.MeshBasicMaterial({
-        color: 0xfff6dc,
-        transparent: true,
-        opacity: 0.24,
-        depthWrite: false,
-      }),
-    );
-    core.rotation.x = Math.PI;
-    core.position.set(x, -5.9, 0);
-    core.userData.fx = 1;
-    flame.add(core);
-
-    for (
-      const puff of [
-        { y: -6.7, dx: 0, dz: 0, size: [1.05, 1.2, 1.05], opacity: 0.14 },
-        {
-          y: -7.7,
-          dx: -0.25,
-          dz: 0.1,
-          size: [1.35, 1.15, 1.2],
-          opacity: 0.13,
-        },
-        { y: -8.5, dx: 0.3, dz: -0.1, size: [1.4, 1.25, 1.3], opacity: 0.12 },
-        { y: -9.25, dx: 0, dz: 0, size: [1.65, 1.35, 1.5], opacity: 0.1 },
-      ]
-    ) {
-      const cloud = new THREE.Mesh(
-        new THREE.SphereGeometry(1, 10, 8),
-        new THREE.MeshBasicMaterial({
-          color: 0xfff6dc,
-          transparent: true,
-          opacity: puff.opacity,
-          depthWrite: false,
-        }),
-      );
-      cloud.position.set(x + puff.dx, puff.y, puff.dz);
-      cloud.scale.set(...puff.size);
-      cloud.userData.fx = 1;
-      cloud.userData.cloudBaseScale = puff.size;
-      cloud.userData.cloudBaseOpacity = puff.opacity;
-      flame.add(cloud);
-    }
-  }
 
   // Selection marks
   const jointNames = Object.keys(joints);
@@ -215,10 +170,11 @@ export function buildCharacter(scene: THREE.Scene): CharacterRig {
     counts[n] = counts[n] || 0;
     o.userData.part = `${n}.${counts[n]++}`;
     const hex = (o.material as THREE.MeshLambertMaterial).color.getHex();
-    o.userData.role =
-      Object.keys(ROLE_COLORS).find((k) => ROLE_COLORS[k] === hex) || "other";
+    o.userData.role = Object.keys(ROLE_COLORS).find((k) =>
+      ROLE_COLORS[k] === hex
+    ) || "other";
     parts.push(o);
   });
 
-  return { world, joints, marks, stick, flame, parts, jointNames };
+  return { world, joints, marks, stick, parts, jointNames };
 }

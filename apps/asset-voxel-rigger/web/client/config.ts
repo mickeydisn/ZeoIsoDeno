@@ -5,6 +5,17 @@
 import * as THREE from "three";
 import type { AppearanceConfig } from "./types.ts";
 import { ROLE_COLORS } from "./constants.ts";
+import { applyStyles } from "./character/partStyle.ts";
+
+/** Default role → hex palette (a fresh copy each call) */
+export function defaultPalette(): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(ROLE_COLORS).map(([k, v]) => [
+      k,
+      "#" + v.toString(16).padStart(6, "0"),
+    ]),
+  );
+}
 
 const DEFAULT: AppearanceConfig = {
   background: null,
@@ -20,26 +31,41 @@ const DEFAULT: AppearanceConfig = {
   },
   fx: {
     trail: "#ffffff",
-    flame: "#fff6dc",
-    flameCloudiness: 2.2,
-    flameAngle: 25,
+    jet: {
+      base: 4,
+      gain: 2,
+      size: 1.1,
+      reach: 7,
+      spread: 4.5,
+      color: "#ffffff",
+    },
+    head: {
+      mode: "spin",
+      count: 6,
+      radius: 4.6,
+      height: 1.5,
+      size: 0.7,
+      trail: 3,
+      turns: 1,
+      color: "#ffffff",
+    },
+    speed: {
+      joints: ["chest", "anL", "anR"],
+      length: 12,
+      width: 2.6,
+      history: 1.5,
+      segments: 10,
+      taper: 0.8,
+      opacity: 0.55,
+      dir: [0, 0, -1],
+      color: "#ffffff",
+    },
   },
-  palette: Object.fromEntries(
-    Object.entries(ROLE_COLORS).map(([k, v]) => [
-      k,
-      "#" + v.toString(16).padStart(6, "0"),
-    ]),
-  ),
+  palette: defaultPalette(),
   parts: {},
+  styles: {},
+  species: "Human",
 };
-
-function finiteNumber(value: number, name: string): number {
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed)) {
-    throw new TypeError(`${name} must be a finite number`);
-  }
-  return parsed;
-}
 
 export async function loadAppearance(): Promise<AppearanceConfig> {
   try {
@@ -49,7 +75,14 @@ export async function loadAppearance(): Promise<AppearanceConfig> {
     return {
       ...structuredClone(DEFAULT),
       ...data,
-      fx: { ...DEFAULT.fx, ...data.fx },
+      palette: { ...DEFAULT.palette, ...data.palette },
+      fx: {
+        ...DEFAULT.fx,
+        ...data.fx,
+        jet: { ...DEFAULT.fx.jet, ...data.fx?.jet },
+        head: { ...DEFAULT.fx.head, ...data.fx?.head },
+        speed: { ...DEFAULT.fx.speed, ...data.fx?.speed },
+      },
     };
   } catch {
     return structuredClone(DEFAULT);
@@ -78,12 +111,15 @@ export function dumpConfig(
       },
       fx: {
         trail: cfg.fx.trail,
-        flame: cfg.fx.flame,
-        flameCloudiness: cfg.fx.flameCloudiness,
-        flameAngle: cfg.fx.flameAngle,
+        jet: cfg.fx.jet,
+        head: cfg.fx.head,
+        speed: cfg.fx.speed,
       },
+      species: cfg.species,
       palette: cfg.palette,
       parts: cfg.parts,
+      styles: cfg.styles,
+      round: cfg.round,
       _ids: Object.fromEntries(
         parts.map((m) => [m.userData.part, m.userData.role]),
       ),
@@ -100,7 +136,6 @@ export function applyConfig(
   cam: THREE.PerspectiveCamera,
   hemi: THREE.HemisphereLight,
   sun: THREE.DirectionalLight,
-  flame: THREE.Group,
   parts: THREE.Mesh[],
 ): void {
   if ("background" in raw) {
@@ -125,43 +160,14 @@ export function applyConfig(
   }
   if (raw.fx) {
     if (raw.fx.trail) cfg.fx.trail = raw.fx.trail;
-    if (raw.fx.flame) {
-      cfg.fx.flame = raw.fx.flame;
-    }
-    if (raw.fx.flameCloudiness != null) {
-      cfg.fx.flameCloudiness = THREE.MathUtils.clamp(
-        finiteNumber(raw.fx.flameCloudiness, "fx.flameCloudiness"),
-        0,
-        3,
-      );
-    }
-    if (raw.fx.flameAngle != null) {
-      cfg.fx.flameAngle = THREE.MathUtils.clamp(
-        finiteNumber(raw.fx.flameAngle, "fx.flameAngle"),
-        0,
-        60,
-      );
-    }
+    if (raw.fx.jet) Object.assign(cfg.fx.jet, raw.fx.jet);
+    if (raw.fx.head) Object.assign(cfg.fx.head, raw.fx.head);
+    if (raw.fx.speed) Object.assign(cfg.fx.speed, raw.fx.speed);
   }
-  flame.rotation.x = THREE.MathUtils.degToRad(cfg.fx.flameAngle);
-  flame.children.forEach((child) => {
-    if (!(child instanceof THREE.Mesh)) return;
-    const material = child.material as THREE.MeshBasicMaterial;
-    material.color.set(cfg.fx.flame);
-    if (!child.userData.cloudBaseScale) return;
-
-    const [x, y, z] = child.userData.cloudBaseScale as [number, number, number];
-    const cloudiness = cfg.fx.flameCloudiness;
-    const size = 0.65 + cloudiness * 0.2;
-    child.scale.set(x * size, y * size, z * size);
-    material.opacity = child.userData.cloudBaseOpacity * cloudiness;
-  });
   if (raw.palette) Object.assign(cfg.palette, raw.palette);
   if (raw.parts) cfg.parts = raw.parts;
+  if (raw.styles) cfg.styles = raw.styles;
+  if (raw.round != null) cfg.round = +raw.round;
 
-  parts.forEach((m) => {
-    const u = m.userData;
-    const v = cfg.parts[u.part] || cfg.palette[u.role];
-    if (v) (m.material as THREE.MeshLambertMaterial).color.set(v);
-  });
+  applyStyles(cfg, parts);
 }

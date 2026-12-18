@@ -5,7 +5,6 @@
 import * as THREE from "three";
 import { SHEET, STACK } from "../constants.ts";
 import type { BakedSlices, BoxDesc, Pose, StackState } from "../types.ts";
-import { loadRaw } from "../animation/pose.ts";
 
 const LV = new THREE.Vector3(-0.4, 0.8, 0.6).normalize();
 const bb = new THREE.Box3();
@@ -46,6 +45,7 @@ function prep(
       o instanceof THREE.Mesh &&
       !o.userData.j &&
       !o.userData.fx &&
+      o.visible &&
       o.parent?.visible
     ) {
       meshes.push(o);
@@ -77,6 +77,7 @@ function prep(
         hx: p.width / 2,
         hy: p.height / 2,
         hz: p.depth / 2,
+        r: m.userData.r ?? 0,
         c: [c.r * 255, c.g * 255, c.b * 255] as [number, number, number],
         x0: bb.min.x,
         x1: bb.max.x,
@@ -134,6 +135,12 @@ export function* bakeJob(data: PrepData): Generator<number, BakedSlices> {
             const m = Math.max(ax, Math.abs(ly) / b.hy, az);
             const q = py * D + px;
             if (m > 1 || m >= dp[q]) continue;
+            if (b.r > 0) {
+              const qx = Math.max(Math.abs(lx) - (b.hx - b.r), 0);
+              const qy = Math.max(Math.abs(ly) - (b.hy - b.r), 0);
+              const qz = Math.max(Math.abs(lz) - (b.hz - b.r), 0);
+              if (qx * qx + qy * qy + qz * qz > b.r * b.r) continue;
+            }
             dp[q] = m;
 
             let axis: number;
@@ -215,9 +222,6 @@ export function createStackBaker(
   let set: BakedSlices | null = null;
 
   return {
-    markDirty() {
-      state.dirty = true;
-    },
     tick(
       ctx: CanvasRenderingContext2D,
       frameIndex: number,

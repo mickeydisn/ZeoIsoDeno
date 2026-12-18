@@ -107,6 +107,28 @@ export const ROLE_COLORS: Record<string, number> = {
   mouth: 0xb4574f,
   wood: 0x8a5a2b,
   trim: 0x555b6b,
+  // species roles (see character/species.ts)
+  muzzle: 0xe8d5b5,
+  nose: 0x2a2220,
+  bone: 0xd8c9a8,
+  shell: 0x5a7d3a,
+  shellD: 0x3f5a2a,
+  tail: 0xa06a3a,
+  tailB: 0xf2e8d8,
+  earIn: 0xd9a58e,
+  // finer body roles: each defaults to its astronaut look (near-identical hex,
+  // but unique so a mesh's role can be found from its color)
+  belly: 0xb5bac2,
+  sleeve: 0xb5bac4,
+  glove: 0x3b404e,
+  pad: 0xd9dde4,
+  padD: 0x3b404c,
+  // outfit roles (human characters, see character/species.ts)
+  hat: 0xc0392b,
+  cloth: 0xf4f4f4,
+  accent: 0x2f6fb0,
+  metal: 0xa7adb6,
+  prop: 0x6b4a2e,
 };
 
 /** Preset groups for the UI */
@@ -132,6 +154,26 @@ export const PRESET_GROUPS: [string, string[]][] = [
       "Land",
       "Hang",
       "Tiptoe",
+      "Backflip",
+      "Skid",
+      "Stumble",
+      "Strafe",
+      "Float",
+      "Limp",
+      "Backpedal",
+      "Hop",
+      "Skip",
+      "March",
+      "Waddle",
+      "Sprint",
+      "Leap",
+      "Double jump",
+      "Wall slide",
+      "Climb down",
+      "Tumble",
+      "Moonwalk",
+      "Hover",
+      "Glide",
     ],
   ],
   [
@@ -157,6 +199,28 @@ export const PRESET_GROUPS: [string, string[]][] = [
       "Flex",
       "Yawn",
       "Dizzy",
+      "Idea",
+      "Poisoned",
+      "Breathe",
+      "Nervous",
+      "Sleepy",
+      "Shy",
+      "Excited",
+      "Panic",
+      "Thumbs up",
+      "Peace",
+      "Blow kiss",
+      "Fist pump",
+      "Proud",
+      "Impatient",
+      "Beckon",
+      "Shush",
+      "Sneeze",
+      "Cough",
+      "Shiver",
+      "Mind blown",
+      "Pout",
+      "Tired",
     ],
   ],
   [
@@ -182,17 +246,150 @@ export const PRESET_GROUPS: [string, string[]][] = [
       "Sweep",
       "Plunge",
       "Spin horizontal",
+      "Kick",
+      "Hurt",
+      "Die",
+      "Get up",
+      "Pickup",
+      "Push",
+      "Poke",
+      "Bat swing",
+      "Paddle",
+      "Sweep floor",
+      "Flag wave",
+      "Conduct",
+      "Lean on stick",
+      "Aim",
+      "Uppercut",
+      "Roundhouse",
+      "Dodge",
+      "Pull",
+      "Lift",
+      "Duck",
     ],
   ],
 ];
 
+/** Action presets performed without the stick prop */
+export const NO_STICK_PRESETS = new Set([
+  "Punch",
+  "Kick",
+  "Hurt",
+  "Die",
+  "Get up",
+  "Pickup",
+  "Push",
+  "Uppercut",
+  "Roundhouse",
+  "Dodge",
+  "Pull",
+  "Lift",
+  "Duck",
+]);
+
 /** Action presets that show the stick prop */
 export const STICK_PRESETS = new Set(
-  PRESET_GROUPS[2][1].filter((k) => k !== "Punch"),
+  PRESET_GROUPS[2][1].filter((k) => !NO_STICK_PRESETS.has(k)),
 );
 
-/** Presets that show jetpack flame */
-export const FLAME_PRESETS = new Set(["Climb jetpack", "Fly"]);
+/** Presets that emit jetpack fog */
+export const JET_PRESETS = new Set([
+  "Climb jetpack",
+  "Fly",
+  "Hover",
+  "Glide",
+]);
+
+/** Head particle patterns (cfg.fx.head.mode) */
+export const HEAD_PATTERNS = [
+  "spin",
+  "dizzy",
+  "wiggle",
+  "eight",
+  "spiral",
+  "rise",
+  "sick",
+  "poison",
+  "idea",
+  "breath",
+  "sweat",
+  "anger",
+  "cry",
+  "rain",
+  "sparkle",
+  "shock",
+  "halo",
+  "love",
+  "thought",
+] as const;
+
+/** Presets that show head particles, with the pattern they use */
+export const HEAD_PRESETS: Record<string, string> = {
+  Dizzy: "dizzy",
+  Cast: "spin",
+  Angry: "anger",
+  Scared: "sweat",
+  Sick: "sick",
+  Laugh: "sparkle",
+  Think: "thought",
+  Love: "love",
+  Cheer: "sparkle",
+  Victory: "halo",
+  Yawn: "breath",
+  Cry: "cry",
+  Facepalm: "sweat",
+  Idea: "idea",
+  Poisoned: "poison",
+  Breathe: "breath",
+  Nervous: "sweat",
+  Sleepy: "rise",
+  Shy: "love",
+  Excited: "sparkle",
+  Panic: "shock",
+  Hurt: "shock",
+  Die: "halo",
+  Stumble: "dizzy",
+  Flex: "shock",
+  Sneeze: "sick",
+  Cough: "breath",
+  Shiver: "breath",
+  "Mind blown": "shock",
+  Pout: "anger",
+  Tired: "rise",
+  Proud: "sparkle",
+  "Thumbs up": "sparkle",
+  "Blow kiss": "love",
+  "Fist pump": "sparkle",
+  Impatient: "sweat",
+};
+
+/** Presets that show the speed trail, with the joints it streams from */
+export const SPEED_PRESETS: Record<string, string[]> = {
+  Run: ["chest", "anL", "anR"],
+  Dash: ["chest", "hips", "anL", "anR"],
+  Slide: ["hips", "anL", "anR"],
+  Fly: ["chest", "anL", "anR"],
+  Roll: ["hips", "chest"],
+  Fall: ["shL", "shR", "anL", "anR"],
+  Jump: ["anL", "anR"],
+  Swim: ["anL", "anR"],
+  Crawl: ["anL", "anR"],
+  Backflip: ["hips", "anL", "anR"],
+  Skid: ["anL", "anR", "hips"],
+  Strafe: ["anL", "anR"],
+  Kick: ["anR", "toeR"],
+  Stumble: ["chest"],
+  Panic: ["chest"],
+  Sprint: ["chest", "anL", "anR"],
+  Leap: ["anL", "anR"],
+  "Double jump": ["hips", "anL", "anR"],
+  Tumble: ["hips", "chest"],
+  Moonwalk: ["anL", "anR"],
+  Glide: ["chest", "anL", "anR"],
+  Uppercut: ["shR"],
+  Roundhouse: ["anR", "toeR"],
+  Dodge: ["chest"],
+};
 
 /** Joint UI groups: [section label, [jointKey, displayLabel][]] */
 export const JOINT_GROUPS: [string, [string, string][]][] = [
@@ -220,28 +417,33 @@ export const JOINT_GROUPS: [string, [string, string][]][] = [
     "toeR",
     "Toe",
   ]]],
+  ["Extras", [["earL", "Ear L"], ["earR", "Ear R"], ["tail1", "Tail 1"], [
+    "tail2",
+    "Tail 2",
+  ], ["tail3", "Tail 3"]]],
 ];
 
-/** Theme CSS variables (light) */
-export const THEME_LIGHT = {
-  bg: "#eef0f3",
-  panel: "#fff",
-  ink: "#1d2330",
-  mute: "#667085",
-  line: "#d5d9e0",
-  acc: "#e8721e",
-  accInk: "#fff",
-  chip: "#f3f4f7",
-} as const;
+/**
+ * Part groups for the Parts panel: [id, label, joints whose meshes belong to it].
+ * A group can be hidden, recolored, resized and rounded as a whole.
+ */
+export const PART_GROUPS: [string, string, string[]][] = [
+  ["body", "Body", ["hips", "waist", "chest"]],
+  ["pack", "Jetpack", ["pack"]],
+  ["neck", "Neck", ["neck"]],
+  ["head", "Head", ["head"]],
+  ["hair", "Hair", ["hairF", "hairB"]],
+  ["ears", "Ears", ["earL", "earR"]],
+  ["tail", "Tail", ["tail1", "tail2", "tail3"]],
+  ["armL", "Arm L", ["clavL", "shL", "elL", "wrL"]],
+  ["armR", "Arm R", ["clavR", "shR", "elR", "wrR"]],
+  ["legL", "Leg L", ["hpL", "knL", "anL", "toeL"]],
+  ["legR", "Leg R", ["hpR", "knR", "anR", "toeR"]],
+  ["stick", "Stick", ["stick"]],
+];
 
-/** Theme CSS variables (dark) */
-export const THEME_DARK = {
-  bg: "#171a22",
-  panel: "#222733",
-  ink: "#eceff5",
-  mute: "#98a2b3",
-  line: "#363d4d",
-  acc: "#e8721e",
-  accInk: "#fff",
-  chip: "#2c3342",
+/** Parts panel slider ranges */
+export const PART_STYLE = {
+  MIN_SCALE: 0.2,
+  MAX_SCALE: 2.5,
 } as const;

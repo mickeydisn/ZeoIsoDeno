@@ -1,7 +1,11 @@
 /* Voxel Sprite Rigger — app-specific styles.
    theme.css + base.css (libs/web) provide tokens and components. */
 
-html, body { height: 100%; margin: 0; }
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
 
 #view {
   position: relative;
@@ -34,7 +38,9 @@ html, body { height: 100%; margin: 0; }
   max-width: 70%;
 }
 
-.main { position: relative; }
+.main {
+  position: relative;
+}
 
 /* .row — frame buttons */
 .row {
@@ -76,7 +82,8 @@ input[type="range"] {
   margin-top: 8px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: repeating-conic-gradient(var(--surface-2) 0 25%, transparent 0 50%) 0 0 / 16px 16px;
+  background: repeating-conic-gradient(var(--surface-2) 0 25%, transparent 0
+    50%) 0 0 / 16px 16px;
 }
 
 /* .grp — preset / joint groups: small caps title, then chips */
@@ -96,7 +103,9 @@ input[type="range"] {
   text-transform: uppercase;
 }
 
-.grp:first-child > span { margin-top: 0; }
+.grp:first-child > span {
+  margin-top: 0;
+}
 
 .grp button {
   padding: 3px 8px;
@@ -123,9 +132,15 @@ input[type="range"] {
   border-radius: var(--radius-sm);
 }
 
-.nums input:nth-child(1) { border-left-color: #e5484d; }
-.nums input:nth-child(2) { border-left-color: #30a46c; }
-.nums input:nth-child(3) { border-left-color: #3e63dd; }
+.nums input:nth-child(1) {
+  border-left-color: #e5484d;
+}
+.nums input:nth-child(2) {
+  border-left-color: #30a46c;
+}
+.nums input:nth-child(3) {
+  border-left-color: #3e63dd;
+}
 
 /* textarea — config JSON */
 textarea {
@@ -155,7 +170,10 @@ textarea {
 }
 
 @media (max-width: 900px) {
-  .workspace { --side-w: 220px; --insp-w: 240px; }
+  .workspace {
+    --side-w: 220px;
+    --insp-w: 240px;
+  }
 }
 
 /* .dpad — camera direction pad: 8 arrows around the character */
@@ -168,7 +186,10 @@ textarea {
   margin-top: 6px;
 }
 
-.dpad button { padding: 0; font-size: 16px; }
+.dpad button {
+  padding: 0;
+  font-size: 16px;
+}
 
 .dpad-c {
   grid-area: 2 / 2;
@@ -180,8 +201,15 @@ textarea {
   letter-spacing: .06em;
 }
 
-.cam-row { display: flex; align-items: center; justify-content: center; gap: 16px; }
-.cam-row .dpad { margin-top: 0; }
+.cam-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.cam-row .dpad {
+  margin-top: 0;
+}
 
 /* selected state: preset, frame, joint, mode, rig */
 button.on {
@@ -191,18 +219,52 @@ button.on {
 }
 
 /* Sprite sheet render row (over the view) */
-#sheetStage { padding: 8px 12px 0; }
-.sheet-row {
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-  padding: 8px; border: 1px solid var(--line);
-  border-radius: var(--radius); background: var(--surface);
+#sheetStage {
+  padding: 8px 12px 0;
 }
-.sheet-row img { max-height: 120px; max-width: 100%; image-rendering: pixelated; }
-.anim-strip { display: flex; gap: 6px; flex-wrap: wrap; }
-.anim-strip canvas { height: 112px; width: auto; image-rendering: pixelated; background: var(--surface-2); border-radius: 6px; }
+.sheet-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.sheet-row img {
+  max-height: 120px;
+  max-width: 100%;
+  image-rendering: pixelated;
+}
+.anim-strip {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.anim-strip canvas {
+  height: 112px;
+  width: auto;
+  image-rendering: pixelated;
+  background: var(--surface-2);
+  border-radius: 6px;
+}
 
 /* Bottom row: the 8 tiles are centred; the Render button hangs on the left and is not counted */
-#sheetStage { padding: 0 12px 8px; }
-.sheet-row { position: relative; justify-content: center; min-height: 128px; }
-.sheet-row .anim-strip { flex-wrap: nowrap; justify-content: center; min-height: 112px; }
-#sheetStage #msg { margin-top: 4px; text-align: center; }
+#sheetStage {
+  padding: 0 12px 8px;
+}
+.sheet-row {
+  position: relative;
+  justify-content: center;
+  min-height: 128px;
+}
+.sheet-row .anim-strip {
+  flex-wrap: nowrap;
+  justify-content: center;
+  min-height: 112px;
+}
+#sheetStage #msg {
+  margin-top: 4px;
+  text-align: center;
+}
