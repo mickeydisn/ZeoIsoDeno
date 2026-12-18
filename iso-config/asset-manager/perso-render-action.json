@@ -26,6 +26,26 @@
     {"file":"anim-17.png","label":"perso-render_Launch"},
     {"file":"anim-18.png","label":"perso-render_Sweep"},
     {"file":"anim-19.png","label":"perso-render_Plunge"},
-    {"file":"anim-20.png","label":"perso-render_Spin_horizontal"}
+    {"file":"anim-20.png","label":"perso-render_Spin_horizontal"},
+    {"file":"anim-21.png","label":"perso-render_Kick"},
+    {"file":"anim-22.png","label":"perso-render_Hurt"},
+    {"file":"anim-23.png","label":"perso-render_Die"},
+    {"file":"anim-24.png","label":"perso-render_Get_up"},
+    {"file":"anim-25.png","label":"perso-render_Pickup"},
+    {"file":"anim-26.png","label":"perso-render_Push"},
+    {"file":"anim-27.png","label":"perso-render_Poke"},
+    {"file":"anim-28.png","label":"perso-render_Bat_swing"},
+    {"file":"anim-29.png","label":"perso-render_Paddle"},
+    {"file":"anim-30.png","label":"perso-render_Sweep_floor"},
+    {"file":"anim-31.png","label":"perso-render_Flag_wave"},
+    {"file":"anim-32.png","label":"perso-render_Conduct"},
+    {"file":"anim-33.png","label":"perso-render_Lean_on_stick"},
+    {"file":"anim-34.png","label":"perso-render_Aim"},
+    {"file":"anim-35.png","label":"perso-render_Uppercut"},
+    {"file":"anim-36.png","label":"perso-render_Roundhouse"},
+    {"file":"anim-37.png","label":"perso-render_Dodge"},
+    {"file":"anim-38.png","label":"perso-render_Pull"},
+    {"file":"anim-39.png","label":"perso-render_Lift"},
+    {"file":"anim-40.png","label":"perso-render_Duck"}
   ]
 }

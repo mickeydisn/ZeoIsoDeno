@@ -1,0 +1,73 @@
+# Voxel Sprite Rigger
+
+Pose a 3D voxel character (a human astronaut or one of several animal species)
+joint by joint across 4 animation frames, preview the cycle, and export an
+**8-direction × 4-frame** transparent sprite sheet PNG.
+
+The character never turns — only the camera orbits.
+
+Use **Render all animations** to save one complete 8-direction × 4-frame sprite
+sheet PNG per preset to `img/asset-opti/perso-render/<type>/anim-<n>.png` (one
+folder per preset group: Move, Emote, Action). Each group also gets its Asset
+Manager config, `iso-config/asset-manager/perso-render-<type>.json` (an
+animation folder, one image per animation), written through the config store.
+
+## Structure
+
+```
+asset-voxel-rigger/
+├── serve.ts                  # Router: static + render API (mount /asset-voxel-rigger/)
+└── web/
+    ├── index.html
+    ├── styles.css
+    ├── config/
+    │   └── appearance.json   # Editable colors, light, FX, species
+    └── client/
+        ├── constants.ts      # All magic numbers, labels, preset groups
+        ├── types.ts          # Shared TypeScript types
+        ├── config.ts         # Load / apply / dump appearance.json
+        ├── main.ts           # App entry (scene, UI, loop)
+        ├── character/
+        │   ├── buildCharacter.ts # Voxel mesh hierarchy + stick prop
+        │   └── species.ts        # Species palettes + modular parts (ears, tail…)
+        ├── animation/
+        │   ├── pose.ts       # Capture, blend, compact pose helpers
+        │   └── presets.ts    # Full preset library (Walk, Attack, …)
+        └── render/
+            ├── fx.ts         # Swoosh, jetpack fog, head particles, speed trail
+            ├── stackView.ts  # Slice-bake isometric stack preview
+            └── spriteSheet.ts # 8×4 PNG export
+```
+
+## Run
+
+```bash
+# in the main server (deno task start): http://localhost:8081/asset-voxel-rigger/
+deno run -A apps/asset-voxel-rigger/serve.ts   # standalone, port 8788
+```
+
+## Editable config
+
+Edit `web/config/appearance.json` (or the in-app JSON panel) to change:
+
+- Background / export background
+- FOV
+- Hemisphere + directional light
+- FX: `trail` (stick swoosh color), `jet` (jetpack fog), `head` (head particles;
+  `mode` is one of `HEAD_PATTERNS`), `speed` (speed trail)
+- `species` (see `character/species.ts`)
+- Palette roles (`skin`, `hair`, `orange`, …)
+- Per-part color overrides (`parts`)
+
+Click **Apply** in the UI, or reload the page after saving the file. Changing
+`species` in the panel resets the palette to that species' colors.
+
+Presets switch the FX on by themselves (`STICK_PRESETS`, `JET_PRESETS`,
+`HEAD_PRESETS`, `SPEED_PRESETS` in `constants.ts`); the checkboxes override them
+for the current preset.
+
+## Constants
+
+All numeric defaults, azimuths, preset group labels, and joint UI groups live in
+`client/constants.ts`. Change them there — do not scatter magic numbers in
+feature modules.

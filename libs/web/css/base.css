@@ -167,7 +167,9 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   text-transform: uppercase;
 }
 .app-link {
-  display: grid;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 7px 10px;
   border-radius: var(--radius-sm);
   border-left: 3px solid transparent;
@@ -176,9 +178,9 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 }
 .app-link:hover, .app-link:focus-visible { background: var(--hover); outline: none; }
 .app-link.is-current { border-left-color: var(--accent); background: var(--surface-2); }
+.app-link-icon { width: 1.25em; text-align: center; flex: none; }
 .app-link-name { font-weight: 600; }
 .app-link.is-current .app-link-name { color: var(--accent); }
-.app-link-hint { color: var(--muted); font-size: 12px; }
 .app-link-home { margin-bottom: 2px; }
 
 /* ---------- 4. panels ---------- */

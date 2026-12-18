@@ -24,6 +24,26 @@
     {"file":"anim-15.png","label":"perso-render_Crawl"},
     {"file":"anim-16.png","label":"perso-render_Land"},
     {"file":"anim-17.png","label":"perso-render_Hang"},
-    {"file":"anim-18.png","label":"perso-render_Tiptoe"}
+    {"file":"anim-18.png","label":"perso-render_Tiptoe"},
+    {"file":"anim-19.png","label":"perso-render_Backflip"},
+    {"file":"anim-20.png","label":"perso-render_Skid"},
+    {"file":"anim-21.png","label":"perso-render_Stumble"},
+    {"file":"anim-22.png","label":"perso-render_Strafe"},
+    {"file":"anim-23.png","label":"perso-render_Float"},
+    {"file":"anim-24.png","label":"perso-render_Limp"},
+    {"file":"anim-25.png","label":"perso-render_Backpedal"},
+    {"file":"anim-26.png","label":"perso-render_Hop"},
+    {"file":"anim-27.png","label":"perso-render_Skip"},
+    {"file":"anim-28.png","label":"perso-render_March"},
+    {"file":"anim-29.png","label":"perso-render_Waddle"},
+    {"file":"anim-30.png","label":"perso-render_Sprint"},
+    {"file":"anim-31.png","label":"perso-render_Leap"},
+    {"file":"anim-32.png","label":"perso-render_Double_jump"},
+    {"file":"anim-33.png","label":"perso-render_Wall_slide"},
+    {"file":"anim-34.png","label":"perso-render_Climb_down"},
+    {"file":"anim-35.png","label":"perso-render_Tumble"},
+    {"file":"anim-36.png","label":"perso-render_Moonwalk"},
+    {"file":"anim-37.png","label":"perso-render_Hover"},
+    {"file":"anim-38.png","label":"perso-render_Glide"}
   ]
 }

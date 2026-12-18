@@ -24,6 +24,7 @@ export type AppSection = typeof APP_SECTIONS[number];
 export interface AppLink {
   id: string;
   name: string;
+  icon: string;
   /** Path on the main server. */
   path: string;
   hint: string;
@@ -34,6 +35,7 @@ export interface AppLink {
 export const HOME_LINK = {
   id: "home",
   name: "Home",
+  icon: "🏠",
   path: "/",
   hint: "Every app, by section",
 } as const;
@@ -41,6 +43,7 @@ export const HOME_LINK = {
 export const APP_LINKS: readonly AppLink[] = [
   {
     id: "game-iso",
+    icon: "🎮",
     name: "Iso game",
     path: "/game-iso/indexIso.html",
     hint: "The map, 2D canvas",
@@ -48,6 +51,7 @@ export const APP_LINKS: readonly AppLink[] = [
   },
   {
     id: "game-iso-3d",
+    icon: "🧊",
     name: "Iso game 3D",
     path: "/game-iso/indexIsoThree.html",
     hint: "The map, three.js",
@@ -55,6 +59,7 @@ export const APP_LINKS: readonly AppLink[] = [
   },
   {
     id: "game-world",
+    icon: "🌍",
     name: "World",
     path: "/game-world/",
     hint: "Saved worlds: navigate a map config and its saved tiles",
@@ -62,6 +67,7 @@ export const APP_LINKS: readonly AppLink[] = [
   },
   {
     id: "asset-sheet-editor",
+    icon: "✏️",
     name: "Sheet Editor",
     path: "/asset-sheet-editor/",
     hint: "Move, scale, flip, colour cells; writes _fixed.png",
@@ -69,6 +75,7 @@ export const APP_LINKS: readonly AppLink[] = [
   },
   {
     id: "asset-composer",
+    icon: "🎞️",
     name: "Row Composer",
     path: "/asset-composer/",
     hint: "Cut images into 224px rows",
@@ -76,13 +83,23 @@ export const APP_LINKS: readonly AppLink[] = [
   },
   {
     id: "asset-manager",
+    icon: "🗂️",
     name: "Asset Manager",
     path: "/asset-manager/",
     hint: "Sheets and asset configs",
     section: "Assets",
   },
   {
+    id: "asset-voxel-rigger",
+    icon: "🧍",
+    name: "Voxel Rigger",
+    path: "/asset-voxel-rigger/",
+    hint: "Pose a voxel character, export 8-direction animation sheets",
+    section: "Assets",
+  },
+  {
     id: "generator-building",
+    icon: "🏗️",
     name: "Building Config Editor",
     path: "/generator-building/",
     hint: "Edge types, layers and tiles",
@@ -90,6 +107,7 @@ export const APP_LINKS: readonly AppLink[] = [
   },
   {
     id: "generator-map",
+    icon: "🗺️",
     name: "Map Generator",
     path: "/generator-map/",
     hint: "Terrain of the world: noise, relief, biomes, items",
@@ -97,6 +115,7 @@ export const APP_LINKS: readonly AppLink[] = [
   },
   {
     id: "generator-animation",
+    icon: "🏃",
     name: "Animation Variants",
     path: "/generator-animation/",
     hint:
@@ -105,6 +124,7 @@ export const APP_LINKS: readonly AppLink[] = [
   },
   {
     id: "generator-city",
+    icon: "🏙️",
     name: "City Config Editor",
     path: "/generator-city/",
     hint: "Roads and buildings of a city, on a preview map",
@@ -112,6 +132,7 @@ export const APP_LINKS: readonly AppLink[] = [
   },
   {
     id: "other-tools",
+    icon: "🧰",
     name: "Old tools",
     path: "/other-tools/",
     hint: "Older sprite sheet tools (pallet)",
@@ -183,8 +204,12 @@ export function mountAppNav(current: string): void {
       href: atHome ? HOME_LINK.path : appHref(HOME_LINK.path),
       attrs: atHome ? { "aria-current": "page" } : {},
     },
+    h(
+      "span",
+      { class: "app-link-icon", attrs: { "aria-hidden": "true" } },
+      HOME_LINK.icon,
+    ),
     h("span", { class: "app-link-name" }, HOME_LINK.name),
-    h("span", { class: "app-link-hint" }, HOME_LINK.hint),
   ));
   for (const section of APP_SECTIONS) {
     menu.append(h("div", { class: "app-nav-sec" }, section));
@@ -197,8 +222,12 @@ export function mountAppNav(current: string): void {
           href: isCurrent ? "./" : appHref(app.path),
           attrs: isCurrent ? { "aria-current": "page" } : {},
         },
+        h(
+          "span",
+          { class: "app-link-icon", attrs: { "aria-hidden": "true" } },
+          app.icon,
+        ),
         h("span", { class: "app-link-name" }, app.name),
-        h("span", { class: "app-link-hint" }, app.hint),
       ));
     }
   }

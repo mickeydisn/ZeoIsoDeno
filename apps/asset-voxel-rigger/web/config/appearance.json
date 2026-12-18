@@ -1,0 +1,72 @@
+{
+  "background": null,
+  "exportBackground": null,
+  "fov": 32,
+  "light": {
+    "sky": "#ffffff",
+    "ground": "#8d93a0",
+    "skyIntensity": 0.9,
+    "sun": "#ffffff",
+    "sunIntensity": 0.75,
+    "sunPosition": [
+      -4,
+      8,
+      6
+    ]
+  },
+  "fx": {
+    "trail": "#ffffff",
+    "jet": {
+      "base": 4,
+      "gain": 2,
+      "size": 1.1,
+      "reach": 7,
+      "spread": 4.5,
+      "color": "#ffffff"
+    },
+    "head": {
+      "mode": "spin",
+      "count": 6,
+      "radius": 4.6,
+      "height": 1.5,
+      "size": 0.7,
+      "trail": 3,
+      "turns": 1,
+      "color": "#ffffff"
+    },
+    "speed": {
+      "joints": [
+        "chest",
+        "anL",
+        "anR"
+      ],
+      "length": 12,
+      "width": 2.6,
+      "history": 1.5,
+      "segments": 10,
+      "taper": 0.8,
+      "opacity": 0.55,
+      "dir": [
+        0,
+        0,
+        -1
+      ],
+      "color": "#ffffff"
+    }
+  },
+  "species": "Human",
+  "palette": {
+    "skin": "#fbd9b5",
+    "hair": "#f98d66",
+    "orange": "#e8921e",
+    "grey": "#b5bac3",
+    "greyL": "#d9dde3",
+    "dark": "#3b404d",
+    "pack": "#a9afba",
+    "eye": "#4a2f2a",
+    "mouth": "#b4574f",
+    "wood": "#8a5a2b",
+    "trim": "#555b6b"
+  },
+  "parts": {}
+}

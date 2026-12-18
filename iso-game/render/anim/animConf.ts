@@ -21,12 +21,12 @@ export const PLAYER_CLIMB_CONF = {
 
 /** Player animation (iso-config/asset-manager/perso-move.json, perso-emo.json). */
 export const PLAYER_ANIM_CONF: SpriteAnimConf = {
-  walk: { label: "perso-move_001", fps: 8 },
-  climb: { label: "perso-move_002", fps: 8 },
-  fall: { label: "perso-move_003", fps: 8 },
-  idle: { label: "perso-move_001", frame: 0 },
+  walk: { label: "perso-render_Walk", fps: 8 },
+  climb: { label: "perso-render_Climb_jetpack", fps: 8 },
+  fall: { label: "perso-render_Fall", fps: 8 },
+  idle: { label: "perso-render_Idle", frame: 0 },
   emo: {
-    group: "perso-emo",
+    group: "perso-render-emote",
     delayMs: 2_000,
     fps: 8,
     loops: 2,
