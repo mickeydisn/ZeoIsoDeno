@@ -5,6 +5,7 @@
 
 import type { PoseDef, PresetFactory } from "../types.ts";
 import { CY, cycle, FR, poseOf } from "./pose.ts";
+// @ts-types="npm:@types/three@0.128.0"
 import type * as THREE from "three";
 
 type JointMap = Record<string, THREE.Group>;

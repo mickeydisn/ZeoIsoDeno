@@ -66,6 +66,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Game",
   },
   {
+    id: "game-world3d",
+    icon: "🏔️",
+    name: "Monde 3D",
+    path: "/game-world3d/",
+    hint: "Créer un nouveau monde et le voir en 3D",
+    section: "Game",
+  },
+  {
     id: "asset-sheet-editor",
     icon: "✏️",
     name: "Sheet Editor",

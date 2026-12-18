@@ -1,0 +1,70 @@
+/**
+ * A city in the middle of a region, by the engine's city generator
+ * (`@iso-engine/generator/city`): roads and buildings on the shared map, then
+ * written back into the region's levels, colours and items. Only for step 1
+ * (one sample = one tile), where the region and the map have the same tiles.
+ * Pure (no DOM): runs in the worker.
+ */
+import { cityParamOf, defaultCityConf } from "@iso-engine/generator/city/conf.ts";
+import { SimCity } from "@iso-engine/generator/city/sim/city.ts";
+import { MapCityWorld, previewBuildings } from "@iso-engine/generator/city/mapWorld.ts";
+import { nearestFree, regionArrays } from "@iso-engine/generator/city/sim/run.ts";
+import type { MapConf, MapRegion } from "@iso-engine/generator/map/types.ts";
+import { MapStore } from "@iso-engine/map/store.ts";
+import { MapActions } from "@iso-engine/map/actions/mapActions.ts";
+import { BoundedSource, GeneratorSource } from "@iso-engine/map/source.ts";
+import { noSync } from "@iso-engine/map/sync.ts";
+import type { Tile } from "@iso-engine/map/tile.ts";
+
+/** Tiles covered by one building (the City editor's default). */
+const BUILD_SIZE = 14;
+
+export interface CityInfo {
+  /** Building number + 1 of each sample, 0 = none. */
+  building: Uint16Array;
+  roads: number;
+  buildings: number;
+  ms: number;
+}
+
+/** Grows a city from the free tile nearest the region's centre and changes `r` in place. */
+export function addCity(conf: MapConf, r: MapRegion): CityInfo {
+  const t0 = performance.now();
+  const { x: x0, y: y0, size } = r;
+  const source = new GeneratorSource();
+  source.setConf(conf);
+  const store = new MapStore(new BoundedSource(source, x0, y0, size), { sync: noSync });
+  const changed = new Set<Tile>();
+  store.onChange((t) => changed.add(t));
+
+  const half = Math.floor(size / 2);
+  const start = nearestFree(regionArrays(store, x0, y0, size, conf.world.waterLvl), half, half);
+  const seed = (Math.imul(x0 | 0, 73856093) ^ Math.imul(y0 | 0, 19349663) ^ hash(conf.world.seed)) >>> 0;
+  const world = new MapCityWorld(store, new MapActions(store), previewBuildings(BUILD_SIZE, seed), { x: x0, y: y0, size });
+  const run = new SimCity(world, x0 + start.x, y0 + start.y, cityParamOf(defaultCityConf())).run();
+
+  const building = new Uint16Array(size * size);
+  for (const s of run.steps) {
+    for (let i = 0; i < s.journal.build.length; i += 2) building[s.journal.build[i]] = s.journal.build[i + 1];
+  }
+  for (const t of changed) {
+    const i = world.index(t);
+    if (i < 0) continue;
+    r.fields.lvl[i] = t.lvl;
+    r.rgb.set([t.color[0], t.color[1], t.color[2]], i * 3);
+    r.item[i] = -1;
+  }
+  for (let i = 0; i < building.length; i++) if (building[i]) r.item[i] = -1;
+  return {
+    building,
+    roads: run.steps.filter((s) => s.kind === "road" || s.kind === "connect").length,
+    buildings: run.steps.filter((s) => s.kind === "building").length,
+    ms: performance.now() - t0,
+  };
+}
+
+function hash(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return h >>> 0;
+}

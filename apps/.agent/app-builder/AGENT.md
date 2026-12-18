@@ -173,7 +173,8 @@ app.use(myAppRouter.allowedMethods());
 
 Standalone ports already taken: 8081 (main server), 8082 (asset-composer),
 8083 (asset-manager), 8084 (generator-building), 8085 (asset-sheet-editor),
-8086 (generator-city), 8087 (home), 8088 (generator-map), 8089 (game-world). The next free one is 8090.
+8086 (generator-city), 8087 (home), 8088 (generator-map), 8089 (game-world), 8091 (game-world3d). The next free one is 8092
+(8090 if `SERVER_PORT` is not moved to it).
 
 ### API: `configFiles.ts`
 

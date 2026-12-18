@@ -34,6 +34,7 @@
     "npm:@anthropic-ai/sdk@*": "0.36.3",
     "npm:@elastic/elasticsearch@8": "8.17.0",
     "npm:@types/node@*": "22.5.4",
+    "npm:@types/three@0.128.0": "0.128.0",
     "npm:axios@*": "1.7.9",
     "npm:cheerio@*": "1.0.0",
     "npm:esbuild@0.20.2": "0.20.2",
@@ -523,6 +524,9 @@
       "dependencies": [
         "undici-types@6.19.8"
       ]
+    },
+    "@types/three@0.128.0": {
+      "integrity": "sha512-Jwq5XYUkzAcPTo34hlGAQGUyAI0b2F3aCCFWG/v7ZhJBEG5HGcusMSr70GhDlT8Gs0f02QnSPZ2RCA1MrCOa/w=="
     },
     "abort-controller@3.0.0": {
       "integrity": "sha512-h8lQ8tacZYnR3vNQTgibj+tODHI5/+l06Au2Pcriv/Gmet0eaj4TwWH41sO9wnHDiQsEj19q0drzdWdeAHtweg==",

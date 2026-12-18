@@ -7,7 +7,7 @@
 
 // ---------- server ----------
 
-export const SERVER_PORT = 8081;
+export const SERVER_PORT = 8090;
 
 // ---------- folders ----------
 

@@ -2,6 +2,7 @@
  * Pose capture, load, blend, and compact-definition helpers.
  */
 
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { D2R } from "../constants.ts";
 import type { Pose, PoseDef, Vec3 } from "../types.ts";

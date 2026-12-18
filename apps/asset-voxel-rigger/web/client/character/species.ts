@@ -5,6 +5,7 @@
  * `decorate()` so every preset gets a free tail / ear sway.
  */
 
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { CharacterRig } from "./buildCharacter.ts";
 import type { Pose, Quat } from "../types.ts";

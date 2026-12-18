@@ -6,6 +6,7 @@
  * joint; a part scales around its own center.
  */
 
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { PART_GROUPS } from "../constants.ts";
 import type { AppearanceConfig } from "../types.ts";

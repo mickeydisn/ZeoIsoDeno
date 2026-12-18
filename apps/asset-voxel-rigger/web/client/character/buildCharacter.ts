@@ -3,6 +3,7 @@
  * The character itself is never rotated — only the camera moves.
  */
 
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { MARK, ROLE_COLORS } from "../constants.ts";
 import type { Vec3 } from "../types.ts";

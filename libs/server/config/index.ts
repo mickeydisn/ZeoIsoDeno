@@ -20,7 +20,7 @@ import { ConfigStore } from "./store.ts";
 export { ConfigError, ConfigStore } from "./store.ts";
 
 /** The repository root: the domains' folders are relative to it. */
-const REPO_ROOT = decodeURIComponent(new URL("../../../", import.meta.url).pathname).replace(/\/$/, "");
+const REPO_ROOT = decodeURIComponent(new URL("../../../", import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, "$1").replace(/\/$/, "");
 
 export const configStore = new ConfigStore(REPO_ROOT, CONFIG_HANDLERS);
 

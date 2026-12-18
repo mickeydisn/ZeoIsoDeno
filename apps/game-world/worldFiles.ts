@@ -120,6 +120,8 @@ export async function createWorld(
   name: string,
   mapConfig: string,
   description: string,
+  /** Edited map files (the 3D creator): used instead of the config folder's. */
+  custom?: Partial<MapFiles>,
 ): Promise<{ world: WorldState } | { error: string; status: number }> {
   if (!isValidWorldName(name)) {
     return {
@@ -131,8 +133,8 @@ export async function createWorld(
     return { error: `the world ${name} already exists`, status: 409 };
   }
   const configs = await readMapConfigs();
-  const files = configs[mapConfig];
-  if (!files) {
+  const files = custom ?? configs[mapConfig];
+  if (!configs[mapConfig] || !files) {
     return {
       error: `no map config iso-config/generator-map/${mapConfig}/`,
       status: 400,
@@ -240,7 +242,7 @@ export function addWorldRoutes(router: Router): void {
   router.put(`${WORLD_API}/worlds/:name`, async (ctx) => {
     const name = nameParam(ctx);
     if (!name) return;
-    let body: { mapConfig?: unknown; description?: unknown };
+    let body: { mapConfig?: unknown; description?: unknown; files?: Partial<MapFiles> };
     try {
       body = await ctx.request.body.json();
     } catch {
@@ -257,6 +259,7 @@ export function addWorldRoutes(router: Router): void {
       name,
       body.mapConfig,
       typeof body.description === "string" ? body.description : "",
+      body.files && typeof body.files === "object" ? body.files : undefined,
     );
     if ("error" in out) return fail(ctx, out.status, out.error);
     ctx.response.body = out.world;

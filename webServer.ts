@@ -20,6 +20,7 @@ import { toolsCityRouter } from "./apps/generator-city/serve.ts";
 import { mapGeneratorRouter } from "./apps/generator-map/serve.ts";
 import { animGeneratorRouter } from "./apps/generator-animation/serve.ts";
 import { worldRouter } from "./apps/game-world/serve.ts";
+import { world3dRouter } from "./apps/game-world3d/serve.ts";
 import { assetManagerRouter } from "./apps/asset-manager/serve.ts";
 import { homeRouter } from "./apps/home/serve.ts";
 import { assetConfigRouter } from "./libs/server/assetConfigFiles.ts";
@@ -147,6 +148,9 @@ app.use(animGeneratorRouter.allowedMethods());
 // /game-world/  (saved worlds: map config + saved tiles, one db per world)
 app.use(worldRouter.routes());
 app.use(worldRouter.allowedMethods());
+// /game-world3d/  (3D world creator)
+app.use(world3dRouter.routes());
+app.use(world3dRouter.allowedMethods());
 
 console.log(`Server running on http://localhost:${port}`);
 

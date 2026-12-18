@@ -21,7 +21,7 @@ import {
 
 /** The repository root (absolute, no trailing slash). */
 export const REPO_ROOT = decodeURIComponent(
-  new URL("../../", import.meta.url).pathname,
+  new URL("../../", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"),
 )
   .replace(/\/$/, "");
 /** Absolute path of iso-config/asset-manager. */
