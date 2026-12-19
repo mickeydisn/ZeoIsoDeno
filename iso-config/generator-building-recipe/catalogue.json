@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "layouts": [
+    {
+      "id": "cottage",
+      "name": "Cottage",
+      "description": "One clean little house: no wall two tiles long, the door away from the corners, a gate in the fence.",
+      "axes": { "fences": 1, "gates": "outer", "storeys": "single", "tunnel": "no", "corners": "outer", "doors": "apart", "fenceCorners": false, "houses": "one" },
+      "looks": ["timber", "stone", "frontier"]
+    },
+    {
+      "id": "terrace",
+      "name": "Terrace",
+      "description": "A low house and a two-storey house side by side, leaning on each other.",
+      "axes": { "fences": 1, "gates": "none", "storeys": "wing", "tunnel": "no", "corners": "off", "doors": "apart", "fenceCorners": false, "houses": "one" },
+      "looks": ["timber", "stone", "colony"]
+    },
+    {
+      "id": "keep",
+      "name": "Keep",
+      "description": "A two-storey core inside a low ring, two nested fences; strict corners and doors.",
+      "axes": { "fences": 2, "gates": "none", "storeys": "core", "tunnel": "no", "corners": "all", "doors": "strict", "fenceCorners": true, "houses": "one" },
+      "looks": ["stone", "tech", "frontier"]
+    },
+    {
+      "id": "burrow",
+      "name": "Burrow",
+      "description": "Small houses whose doors open on tunnels.",
+      "axes": { "fences": 1, "gates": "none", "storeys": "single", "tunnel": "door", "corners": "outer", "doors": "free", "fenceCorners": false, "houses": "many" },
+      "looks": ["timber", "frontier", "tech"]
+    },
+    {
+      "id": "bastion",
+      "name": "Bastion",
+      "description": "Fortified: two nested fences with gates, a two-storey core, tunnels to the doors and the yard.",
+      "axes": { "fences": 2, "gates": "all", "storeys": "core", "tunnel": "both", "corners": "outer", "doors": "apart", "fenceCorners": false, "houses": "one" },
+      "looks": ["stone", "tech", "frontier"]
+    },
+    {
+      "id": "citadel",
+      "name": "Citadel",
+      "description": "Everything on: three nested fences with gates, a three-storey tower, tunnels on docks, strict rules.",
+      "axes": { "fences": 3, "gates": "all", "storeys": "tower", "tunnel": "dock", "corners": "all", "doors": "strict", "fenceCorners": true, "houses": "one" },
+      "looks": ["stone", "tech", "colony"]
+    },
+    {
+      "id": "hamlet",
+      "name": "Hamlet",
+      "description": "Many small houses in one yard, gates in the fence, doors never side by side.",
+      "axes": { "fences": 1, "gates": "all", "storeys": "single", "tunnel": "no", "corners": "off", "doors": "strict", "fenceCorners": false, "houses": "many" },
+      "looks": ["timber", "stone", "frontier"]
+    },
+    {
+      "id": "manor",
+      "name": "Manor",
+      "description": "A big house with a two-storey core and a two-storey wing, two nested fences.",
+      "axes": { "fences": 2, "gates": "none", "storeys": "coreWing", "tunnel": "no", "corners": "outer", "doors": "apart", "fenceCorners": false, "houses": "one" },
+      "looks": ["timber", "stone", "tech"]
+    },
+    {
+      "id": "warren",
+      "name": "Warren",
+      "description": "A tunnel network with small labs on its docks, no fence.",
+      "axes": { "fences": 0, "gates": "none", "storeys": "single", "tunnel": "dock", "corners": "off", "doors": "free", "fenceCorners": false, "houses": "many" },
+      "looks": ["tech", "colony", "frontier"]
+    },
+    {
+      "id": "outpost",
+      "name": "Outpost",
+      "description": "A compact base: a low house and a two-storey wing, tunnels everywhere, strict corners.",
+      "axes": { "fences": 1, "gates": "none", "storeys": "wing", "tunnel": "both", "corners": "all", "doors": "apart", "fenceCorners": false, "houses": "one" },
+      "looks": ["tech", "colony", "frontier"]
+    }
+  ]
+}

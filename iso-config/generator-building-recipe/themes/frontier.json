@@ -1,0 +1,13 @@
+{
+  "id": "frontier",
+  "label": "Frontier",
+  "walls": { "style": "B", "ground": ["plain", "grille"], "upper": ["window"] },
+  "roof": { "style": "C", "tags": ["plain"] },
+  "block": ["plain"],
+  "door": ["plain"],
+  "fence": { "style": "C", "tags": ["plain", "low"] },
+  "gate": "open",
+  "tunnel": { "path": ["plain", "tech"] },
+  "props": ["crate", "barrels", "barrel", "cactus_tall", "cactus_short", "rock_largeA", "barrels_rail"],
+  "tint": { "house": "#H340_S150_C100_B95", "fence": "#H340_S150_C100_B95", "tunnel": "#H340_S150_C100_B95" }
+}

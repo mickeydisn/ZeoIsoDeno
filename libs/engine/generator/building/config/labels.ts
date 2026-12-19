@@ -8,6 +8,13 @@ export const layerOf = (label: string): string => label.split("_")[0];
 export const edgeTypeOf = (label: string): string =>
   label.includes("_") ? label.slice(label.indexOf("_") + 1) : "";
 
+/**
+ * The base of an edge type: the text before its first `-`. A recipe splits a type into
+ * variants that keep their base (`l-corner`, `outD-dock`: an along side, a door), so the 3D,
+ * the colours and the checks read them as the base type.
+ */
+export const baseEdgeType = (type: string): string => type.split("-")[0];
+
 /** Every edge label used anywhere in the config. */
 export function allLabels(cfg: BuildingConfig): string[] {
   const set = new Set(Object.keys(cfg.edgeFactor ?? {}));

@@ -1,0 +1,14 @@
+{
+  "id": "colony",
+  "label": "Colony",
+  "walls": { "style": "B", "ground": ["lintel"], "upper": ["window"] },
+  "roof": { "style": "Dome", "tags": ["plain"] },
+  "block": ["round", "plain"],
+  "top": ["plain", "glass"],
+  "door": ["plain"],
+  "fence": { "style": "B", "tags": ["plain"] },
+  "gate": "arch",
+  "tunnel": { "path": ["plain", "window"] },
+  "props": ["rock_crystals", "rock_crystalsLargeA", "meteor_detailed", "crater", "satelliteDish_detailed"],
+  "tint": { "house": "#H0_S20_C100_B110", "tunnel": "#H0_S20_C100_B110", "fence": "#H0_S20_C100_B110" }
+}

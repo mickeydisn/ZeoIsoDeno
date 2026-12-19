@@ -112,6 +112,11 @@ export interface ClosePhase {
    * and refilled. 0 = no repair, stuck cells stay unresolved.
    */
   repairs?: number;
+  /**
+   * Largest square radius a repair tries (default 3: radius 1, 1, 2, 2, 3, 3). Strict
+   * layouts (recipe rules) leave bigger knots: 5 lets a repair undo them.
+   */
+  repairRadius?: number;
 }
 
 export type Phase = GrowPhase | ClosePhase;
@@ -150,6 +155,11 @@ export interface BuildingConfig {
    * Building Asset Editor.
    */
   layerTint?: Record<string, string>;
+  /**
+   * Extra seeds to try when a building leaves unresolved cells (default 0): the placement keeps
+   * the result with the fewest (`generateWithRetries` in place.ts). Recipe layouts set it.
+   */
+  retryUnresolved?: number;
   /** Config format version (2 = phases). */
   version?: number;
   /** Run in order after the start tile. */

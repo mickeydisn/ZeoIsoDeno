@@ -24,7 +24,19 @@ export interface LayerSpec {
   kind: LayerKind;
   /** Containing layer (none for the ground). */
   parent?: string;
+  /** House layers: storeys of its walls (the looks stack that many walls under the roof). */
+  storeys?: number;
 }
+
+/**
+ * How a tunnel network meets the houses:
+ * - none: tunnel ends (`outD`) open on the yard only;
+ * - door: tunnel ends only on a house door (the house's `outD`, part `door`);
+ * - dock: tunnel ends only on a tunnel door of the house wall (a new tile, part `dock`, used
+ *   by nothing else);
+ * - both: tunnel ends on house doors or on the yard.
+ */
+export type TunnelConnect = "none" | "door" | "dock" | "both";
 
 /**
  * One side of a tile kind: its layer, edge type (`out`, `outD`, `in`, `l`, `r`, `eq`, `all`,
@@ -33,6 +45,8 @@ export interface LayerSpec {
  */
 export interface Socket {
   layer: string;
+  /** The layer's kind: rules can target houses only, fences only... */
+  kind: LayerKind;
   type: string;
   part: string;
 }
@@ -46,6 +60,8 @@ export interface TileKind {
   weight: number;
   isFrise: boolean;
   empty?: boolean;
+  /** The building's start tile (startTileOptions), not a tile the generator picks. */
+  start?: boolean;
 }
 
 /** True when the two sockets must never touch. Checked both ways. */
@@ -56,11 +72,28 @@ export type PartWeights = Record<string, number>;
 
 export type Module =
   | { kind: "ground"; layer?: string; weights?: PartWeights }
-  /** `rings` nested fence rings F, F2, F3... (each inside the previous). */
-  | { kind: "fences"; rings: number; layer?: string; weights?: PartWeights }
+  /**
+   * `rings` nested fence rings F, F2, F3... (each inside the previous). `gates`: true = a gate
+   * tile (part `gate`, an `outD` side) in every ring, or the ring numbers (1 = outer) that get one.
+   */
+  | { kind: "fences"; rings: number; gates?: boolean | number[]; layer?: string; weights?: PartWeights }
   | { kind: "yard"; layer?: string; weights?: PartWeights }
-  | { kind: "house"; layer?: string; doors?: boolean; in?: string; weights?: PartWeights }
-  | { kind: "tunnel"; layer?: string; in?: string; weights?: PartWeights }
+  /**
+   * A house layer. `in` a house layer = a core (taller part grown inside the other's inside);
+   * `touch`: sibling house layers its outside walls may lean on (a wing). `doors`: default true,
+   * false for a core.
+   */
+  | {
+    kind: "house";
+    layer?: string;
+    storeys?: number;
+    doors?: boolean;
+    in?: string;
+    touch?: string[];
+    weights?: PartWeights;
+  }
+  /** `to`: house layers the tunnels connect to (default: every house layer of its container). */
+  | { kind: "tunnel"; layer?: string; in?: string; connect?: TunnelConnect; to?: string[]; weights?: PartWeights }
   | { kind: "props"; layer?: string; in?: string; weights?: PartWeights };
 
 export interface Recipe {
@@ -69,10 +102,17 @@ export interface Recipe {
   description?: string;
   game?: boolean;
   modules: Module[];
+  /**
+   * Name of the tile the building starts from (the config's start tile, `<name>Start`): the
+   * inside of a core, so a tower grows from its middle out. None: the generator's X X X X.
+   */
+  start?: string;
   /** Ids of rules.ts rules to apply. */
   rules?: string[];
   phases: Phase[];
   sizes?: BuildingSize[];
+  /** Extra seeds when a building leaves unresolved cells (BuildingConfig.retryUnresolved). */
+  retryUnresolved?: number;
   /** Manual edge factors, by compiled label (default 1, X 0). */
   edgeFactor?: Record<string, number>;
 }

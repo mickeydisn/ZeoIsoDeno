@@ -17,6 +17,12 @@ export const CONF_DIR = "iso-config";
 export const ASSET_CONF_DIR = `${CONF_DIR}/asset-manager`;
 /** Building generator configs. */
 export const BUILDING_CONF_DIR = `${CONF_DIR}/generator-building`;
+/**
+ * Building recipes (recipe compiler, @iso-engine/generator/building/recipe/): catalogue.json
+ * (the named layouts, as axes), themes/ and the banana3 roles. Not buildings themselves: kept
+ * out of BUILDING_CONF_DIR, whose every file is a building.
+ */
+export const BUILDING_RECIPE_DIR = `${CONF_DIR}/generator-building-recipe`;
 /** Row Composer configs. */
 export const COMPOSER_CONF_DIR = `${CONF_DIR}/asset-composer`;
 /** Sheet Editor configs: one <dir>.json per folder of ASSET_GEN_DIRECTORY_PATH. */

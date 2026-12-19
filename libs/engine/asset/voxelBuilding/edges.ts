@@ -4,6 +4,7 @@
  * of every building: the 3D follows the generator's own edge labels.
  */
 import type { Face } from "../../generator/building/types.ts";
+import { baseEdgeType } from "../../generator/building/config/labels.ts";
 import type { Side, SideKind, TileShape, Vec3 } from "./types.ts";
 
 /** The type part of an edge label: "H_outD" -> "outD", "X" -> "". */
@@ -13,10 +14,13 @@ export function edgeType(label: string | null): string {
   return cut < 0 ? "" : label.slice(cut + 1);
 }
 
-/** What a side is, from its edge label. */
+/**
+ * What a side is, from its edge label. Recipe variants read as their base type
+ * (`H_outD-dock` a door, `H_l-corner` along).
+ */
 export function sideKind(label: string | null): SideKind {
   if (label === null || label === "" || label === "X") return "none";
-  const t = edgeType(label);
+  const t = baseEdgeType(edgeType(label));
   if (t === "out") return "out";
   if (t === "outD") return "door";
   if (t === "l" || t === "r") return "along";

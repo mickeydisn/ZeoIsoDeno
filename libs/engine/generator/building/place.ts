@@ -7,7 +7,12 @@
 import type { MapStore } from "../../map/store.ts";
 import type { MapAction } from "../../map/actions/actions/registry.ts";
 import type { BuildingConfig, ClosePhase, GrowPhase, TileAsset, TileDef } from "./types.ts";
-import { type GenerationResult, generateLayout, type StartTileChoice } from "./generate/generator.ts";
+import {
+  type GenerateOptions,
+  type GenerationResult,
+  generateLayout,
+  type StartTileChoice,
+} from "./generate/generator.ts";
 import { pickVariantIndex } from "./assets/pick.ts";
 import { combineSufix } from "../../asset/sufix.ts";
 
@@ -162,6 +167,32 @@ export function withSteps(cfg: BuildingConfig, grow: number, close?: number): Bu
 }
 
 /**
+ * Generates with seeds base, base + 1...: the first one that works, up to `attempts` (the start
+ * tile may not fit next to a road: other seeds give other start rotations). When it leaves
+ * unresolved cells, up to `cfg.retryUnresolved` more seeds, keeping the result with the fewest.
+ */
+export function generateWithRetries(
+  cfg: BuildingConfig,
+  opts: Omit<GenerateOptions, "seed">,
+  baseSeed: number,
+  attempts = 1,
+): { result: GenerationResult; seed: number } {
+  let result: GenerationResult = { ok: false, error: "no attempt" };
+  let seed = baseSeed, n = 0;
+  for (; n < attempts && !result.ok; n++) {
+    seed = baseSeed + n;
+    result = generateLayout(cfg, { ...opts, seed });
+  }
+  let retries = result.ok ? Math.max(0, Math.floor(cfg.retryUnresolved ?? 0)) : 0;
+  while (result.ok && result.totals.unresolved > 0 && retries-- > 0) {
+    const s = baseSeed + n++;
+    const r = generateLayout(cfg, { ...opts, seed: s });
+    if (r.ok && r.totals.unresolved < result.totals.unresolved) [result, seed] = [r, s];
+  }
+  return { result, seed };
+}
+
+/**
  * Grows a building of `cfg` at (x, y) on `map`. Frise tiles (roads) stay free.
  * Nothing is written: apply `actions` to the map and mark `cells` yourself.
  * `steps`: the grow steps in all (shared by the grow phases, `withSteps`) and the close steps.
@@ -182,18 +213,11 @@ export function placeBuilding(
   const stepped = steps ? withSteps(cfg, steps.grow, steps.close) : cfg;
   const baseSeed = opts.seed ?? Math.floor(start.rBuildTile * 0x7fffffff);
   const attempts = opts.seed === undefined ? ATTEMPTS : 1;
-  // The start tile may not fit next to a road: try other seeds (other start rotations) a few times.
-  let result: GenerationResult = { ok: false, error: "no attempt" };
-  let seed = baseSeed;
-  for (let attempt = 0; attempt < attempts && !result.ok; attempt++) {
-    seed = baseSeed + attempt;
-    result = generateLayout(stepped, {
-      seed,
-      isBlocked: (cx, cy) => map.getTile(cx, cy).isFrise,
-      start: { x, y },
-      startTile: opts.startTile ?? null,
-    });
-  }
+  const { result, seed } = generateWithRetries(stepped, {
+    isBlocked: (cx, cy) => map.getTile(cx, cy).isFrise,
+    start: { x, y },
+    startTile: opts.startTile ?? null,
+  }, baseSeed, attempts);
   if (!result.ok) return { ok: false, error: `${cfg.id} at ${x},${y}: ${result.error}` };
 
   const lvl = start.lvl;

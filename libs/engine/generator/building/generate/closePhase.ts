@@ -14,7 +14,7 @@
  */
 import type { ClosePhase, Face } from "../types.ts";
 import { DEFAULT_CLOSE_MARGIN, DEFAULT_CLOSE_REPAIRS, DEFAULT_NULL_BOOST } from "../config/normalize.ts";
-import { MAX_REPAIR_ATTEMPTS, repairAround, repairRadius } from "./repair.ts";
+import { MAX_REPAIR_ATTEMPTS, repairAround, repairRadius, TRIES_PER_RADIUS } from "./repair.ts";
 import { cellKey } from "./faces.ts";
 import { BitSet } from "./bitset.ts";
 import type { Cell } from "./grid.ts";
@@ -45,6 +45,7 @@ export function runClosePhase(ctx: GenContext, phase: ClosePhase, index: number)
   const repairBudget = phase.repairs ?? DEFAULT_CLOSE_REPAIRS;
   /** Repair attempts per cell (see repairRadius). */
   const attempts = new Map<string, number>();
+  const maxAttempts = phase.repairRadius ? phase.repairRadius * TRIES_PER_RADIUS : MAX_REPAIR_ATTEMPTS;
   let limit = phase.maxSteps;
 
   ctx.solver.ringLimit = phase.margin ?? DEFAULT_CLOSE_MARGIN;
@@ -70,7 +71,7 @@ export function runClosePhase(ctx: GenContext, phase: ClosePhase, index: number)
       let repaired = false;
       while (!repaired && stats.repairs! < repairBudget) {
         const attempt = (attempts.get(key) ?? 0) + 1;
-        if (attempt > MAX_REPAIR_ATTEMPTS) break;
+        if (attempt > maxAttempts) break;
         attempts.set(key, attempt);
         const result = repairAround(ctx, choice.cell, repairRadius(attempt), choice.type, at);
         if (!result) continue;

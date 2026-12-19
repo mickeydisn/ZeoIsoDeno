@@ -10,11 +10,30 @@
  *    stays the text before the `-`.
  * 4. faceLinks: one pair per pair of labels whose sockets are compatible.
  */
-import type { BuildingConfig, Face, TileDef } from "../types.ts";
+import type { BuildingConfig, ClosePhase, Face, TileDef } from "../types.ts";
 import { normalizeConfig } from "../config/normalize.ts";
 import { expandModules } from "./modules.ts";
 import { RULES } from "./rules.ts";
 import type { LayerSpec, Recipe, Rule, Socket, TileKind } from "./types.ts";
+
+/** Parts whose label keeps the plain name when a rule splits a type (`H_l` stays the wall's). */
+const PLAIN_PARTS = new Set(["wall", "path"]);
+
+/**
+ * The close phase for layouts with rules: their knots are bigger than the default repair
+ * (radius 3) can undo, and storeys / tunnels make big buildings that need more steps.
+ * Audited (PLAN.md steps 3-4): cottage 0 unresolved in 240 buildings; tunnel dock / door
+ * 1 seed with unresolved cells in 360.
+ */
+export const STRICT_CLOSE: ClosePhase = {
+  kind: "close",
+  maxSteps: 600,
+  select: "edgeDistance",
+  nullBoost: 512,
+  margin: 2,
+  repairs: 50,
+  repairRadius: 6,
+};
 
 /** Edge types a child layer shows to its container. */
 const OUTWARD = new Set(["out", "outD", "all"]);
@@ -23,6 +42,8 @@ const OUTWARD = new Set(["out", "outD", "all"]);
 function insideType(layer: LayerSpec): string | null {
   if (layer.kind === "ground") return "";
   if (layer.kind === "ring") return "in";
+  // A house holds its core (a taller part) in its inside.
+  if (layer.kind === "house") return "eq";
   return null;
 }
 
@@ -71,6 +92,10 @@ export interface LabelGroup {
 
 export interface CompileReport {
   layers: LayerSpec[];
+  /** The tile kinds, with their sockets (the audit reads a placed tile's sockets here). */
+  tiles: TileKind[];
+  /** Ids of the rules applied. */
+  rules: string[];
   groups: LabelGroup[];
   /** Sockets with no partner at all (a rule removed them all): that side never closes. */
   dead: Socket[];
@@ -91,13 +116,15 @@ function recipeRules(ids: string[] = []): Rule[] {
 }
 
 /** Compiles the label groups and links of tile kinds under rules. */
-export function compileSockets(layerList: LayerSpec[], tiles: TileKind[], rules: Rule[]) {
+export function compileSockets(layerList: LayerSpec[], tiles: TileKind[], rules: Rule[], allow: Rule[] = []) {
   const layers = new Map(layerList.map((l) => [l.id, l]));
   const sockets = new Map<string, Socket>();
   for (const t of tiles) for (const s of t.sides) if (s) sockets.set(socketKey(s), s);
   const list = [...sockets.values()];
 
-  const compat = (a: Socket, b: Socket) => baseCompat(layers, a, b) && !rules.some((r) => r(a, b) || r(b, a));
+  const both = (r: Rule, a: Socket, b: Socket) => r(a, b) || r(b, a);
+  const compat = (a: Socket, b: Socket) =>
+    (baseCompat(layers, a, b) || allow.some((r) => both(r, a, b))) && !rules.some((r) => both(r, a, b));
   const partners = new Map(list.map((a) => [socketKey(a), list.filter((b) => compat(a, b)).map(socketKey).sort()]));
 
   // Group: same layer, same type, same partners.
@@ -113,8 +140,9 @@ export function compileSockets(layerList: LayerSpec[], tiles: TileKind[], rules:
     byType.set(k, [...(byType.get(k) ?? []), g]);
   }
   for (const gs of byType.values()) {
-    // The biggest group keeps the plain name; ties: the first socket met.
-    gs.sort((a, b) => b.length - a.length || list.indexOf(a[0]) - list.indexOf(b[0]));
+    // The plain name goes to the group of the plain wall (or path), else the biggest; ties: the first socket met.
+    const main = (g: Socket[]) => (g.some((s) => PLAIN_PARTS.has(s.part)) ? 1 : 0);
+    gs.sort((a, b) => main(b) - main(a) || b.length - a.length || list.indexOf(a[0]) - list.indexOf(b[0]));
     gs.forEach((g, i) => {
       const { layer, type } = g[0];
       const plain = type === "" ? layer : `${layer}_${type}`;
@@ -139,11 +167,18 @@ const FUNCTIONS = [{ func: "lvlAvgSquare", size: 5 }, { func: "lvlAvgSquare", si
 
 /** Compiles a recipe into a normalized BuildingConfig (no drawing: every tile has no variant). */
 export function compileRecipe(recipe: Recipe): Compiled {
-  const { layers, tiles } = expandModules(recipe.modules);
-  const { groups, links, labelOf, dead } = compileSockets(layers, tiles, recipeRules(recipe.rules));
+  const { layers, tiles, allow, forbid } = expandModules(recipe.modules);
+  const { groups, links, labelOf, dead } = compileSockets(layers, tiles, [...recipeRules(recipe.rules), ...forbid], allow);
   const ground = new Set(layers.filter((l) => l.kind === "ground").map((l) => l.id));
 
-  const listFaceKey: TileDef[] = tiles.map((t) => ({
+  // The start tile: a copy of a tile kind under its own name (the editors give each tile type a
+  // unique name), its sockets known to the audit.
+  if (recipe.start) {
+    const from = tiles.find((t) => t.name === recipe.start);
+    if (!from) throw new Error(`start: no tile ${recipe.start}`);
+    tiles.push({ ...from, name: `${from.name}Start`, start: true });
+  }
+  const toDef = (t: TileKind): TileDef => ({
     name: t.name,
     layer: t.layer,
     face: t.sides.map((s) => (s ? labelOf.get(socketKey(s))! : null)) as Face,
@@ -154,7 +189,9 @@ export function compileRecipe(recipe: Recipe): Compiled {
     ...(t.empty ? { empty: true } : {}),
     functions: FUNCTIONS.map((f) => ({ ...f })),
     variants: [],
-  }));
+  });
+  const listFaceKey = tiles.filter((t) => !t.start).map(toDef);
+  const startTileOptions = tiles.filter((t) => t.start).map(toDef);
   const edgeFactor: Record<string, number> = {};
   for (const g of groups) edgeFactor[g.label] = recipe.edgeFactor?.[g.label] ?? (ground.has(g.layer) ? 0 : 1);
 
@@ -164,6 +201,7 @@ export function compileRecipe(recipe: Recipe): Compiled {
     ...(recipe.description ? { description: recipe.description } : {}),
     ...(recipe.game ? { game: true } : {}),
     ...(recipe.sizes ? { sizes: structuredClone(recipe.sizes) } : {}),
+    ...(recipe.retryUnresolved ? { retryUnresolved: recipe.retryUnresolved } : {}),
     version: 3,
     phases: structuredClone(recipe.phases),
     growLoopCount: 0,
@@ -171,11 +209,11 @@ export function compileRecipe(recipe: Recipe): Compiled {
     edgeFactor,
     faceLinkWeight: {},
     faceLinks: links,
-    startTileOptions: [],
+    startTileOptions,
     listTileOptions: [],
     listFaceKey,
     layerColor: {},
     edgeColor: {},
   } as BuildingConfig;
-  return { config: normalizeConfig(cfg), report: { layers, groups, dead } };
+  return { config: normalizeConfig(cfg), report: { layers, tiles, rules: recipe.rules ?? [], groups, dead } };
 }
