@@ -3,7 +3,10 @@
  *
  *   GET  /generator-building/api/configs        -> ["default", ...]  (names, no .json)
  *   GET  /generator-building/api/configs/:name  -> the file
- *   PUT  /generator-building/api/configs/:name  -> save the body (must be JSON)
+ *   GET  ...                                    -> ETag: the config's rev
+ *   PUT  /generator-building/api/configs/:name  -> save the body (must be JSON); the drawing of each tile
+ *                                        (variants, pick, empty, rgb, rgbT: the Building Asset Editor's)
+ *                                        stays the stored one. If-Match: <rev> -> 409 if it changed.
  *   POST /generator-building/api/configs/:name  -> create a file from the body (must be
  *                                        JSON; 409 if it exists)
  *   DELETE /generator-building/api/configs/:name -> delete the file (not default.json)
@@ -16,6 +19,8 @@ import { exists, fail } from "../../libs/server/files.ts";
 import { BUILDING_CONF_DIR } from "@iso-engine/config/paths.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
+import { keepDrawings } from "@iso-engine/generator/building/assets/model.ts";
+import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 
 export const CONFIG_DIR = pathFrom(
   import.meta.url,
@@ -65,6 +70,8 @@ export function addConfigRoutes(router: Router): void {
     if (!(await exists(pathOf(name)))) {
       return fail(ctx, 404, `${name}.json not found`);
     }
+    const rev = await configStore.rev("generator-building", name);
+    if (rev) ctx.response.headers.set("ETag", `"${rev}"`);
     ctx.response.type = "application/json";
     ctx.response.body = await Deno.readTextFile(pathOf(name));
   });
@@ -110,11 +117,17 @@ async function save(
     return false;
   }
   try {
-    await configStore.write("generator-building", name, raw, {
+    const stored = create ? null : await configStore.read("generator-building", name);
+    const value = stored && raw && typeof raw === "object"
+      ? keepDrawings(raw as BuildingConfig, stored.value as BuildingConfig)
+      : raw;
+    const ifMatch = ctx.request.headers.get("If-Match")?.replace(/^W\/|"/g, "") || undefined;
+    const { entry } = await configStore.write("generator-building", name, value, {
       create,
+      expect: create ? undefined : ifMatch ?? stored?.rev ?? null,
       by: writerOf(ctx),
     });
-    ctx.response.body = create ? { created: name } : { saved: name };
+    ctx.response.body = create ? { created: name, rev: entry.rev } : { saved: name, rev: entry.rev };
     return true;
   } catch (error) {
     answerStoreError(ctx, error);

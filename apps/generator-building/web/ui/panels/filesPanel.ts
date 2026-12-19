@@ -36,6 +36,8 @@ export class FilesPanel {
   private files: string[] = [];
   /** File the current config was loaded from / saved to ("" = none). */
   private current = "";
+  /** Its rev when read or saved (If-Match of the next save: a change made elsewhere meanwhile answers 409). */
+  private rev = "";
   /** JSON at the last load / save, to show unsaved changes. */
   private savedJson = "";
   /** File whose Delete is waiting for "Yes". */
@@ -163,7 +165,10 @@ export class FilesPanel {
 
   private async load(name: string): Promise<void> {
     const { state } = this.ctx;
-    state.cfg = normalizeConfig(await api<BuildingConfig>(`/${name}`));
+    const res = await fetch(`${API}/${name}`);
+    if (!res.ok) throw new Error(`${name}.json: HTTP ${res.status}`);
+    this.rev = res.headers.get("ETag")?.replace(/^W\/|"/g, "") ?? "";
+    state.cfg = normalizeConfig(await res.json() as BuildingConfig);
     state.selectedLink = null;
     state.undo = null;
     this.current = name;
@@ -174,11 +179,16 @@ export class FilesPanel {
 
   private async save(name: string): Promise<void> {
     const json = toJson(this.ctx.state.cfg);
-    await api(`/${name}`, {
+    // The drawing of the tiles (Building Asset Editor) is kept by the server: only the layout is written.
+    const { rev } = await api<{ rev: string }>(`/${name}`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(name === this.current && this.rev ? { "If-Match": `"${this.rev}"` } : {}),
+      },
       body: json,
     });
+    this.rev = rev;
     this.current = name;
     this.savedJson = json;
     this.render();
@@ -196,11 +206,12 @@ export class FilesPanel {
     cfg.id = name;
     cfg.name = name;
     const json = toJson(cfg);
-    await api(`/${name}`, {
+    const { rev } = await api<{ rev: string }>(`/${name}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: json,
     });
+    this.rev = rev;
     this.current = name;
     this.savedJson = json;
     await this.refreshList();

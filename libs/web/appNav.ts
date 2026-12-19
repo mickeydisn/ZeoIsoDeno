@@ -106,6 +106,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Generators",
   },
   {
+    id: "generator-building-asset",
+    icon: "🧱",
+    name: "Building Asset Editor",
+    path: "/generator-building-asset/",
+    hint: "The assets of each tile of a building, with random variants",
+    section: "Generators",
+  },
+  {
     id: "generator-map",
     icon: "🗺️",
     name: "Map Generator",

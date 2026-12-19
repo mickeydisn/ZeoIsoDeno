@@ -1,0 +1,19 @@
+/* =====================================================================
+   Building Asset Editor. Tokens, controls, header, workspace columns and
+   their sections (.insp-sec): lib/css/base.css. Here only the app's own.
+   1. columns   2. side lists   3. stage   4. issues   5. inspector
+   ===================================================================== */
+
+/* ---------- 1. columns ---------- */
+#buildingAsset .workspace { --side-w: 290px; --insp-w: 380px; }
+#btnSave { min-width: 84px; }
+
+/* ---------- 2. side lists (menu classes: lib/css/base.css) ---------- */
+.sidebar { display: flex; flex-direction: column; min-height: 0; }
+.side-list { overflow: auto; padding: 0 12px 8px; display: flex; flex-direction: column; gap: 2px; }
+#buildingList { max-height: 34vh; flex: none; }
+#tileList { flex: 1; min-height: 0; outline: none; }
+.side-actions { padding: 0 12px 8px; }
+.list-tools select { width: 100%; }
+.badge.err { color: var(--danger); }
+.badge.warn { color: var(--warn); }
