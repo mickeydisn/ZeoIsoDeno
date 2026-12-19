@@ -6,8 +6,9 @@
  */
 import type { MapStore } from "../../map/store.ts";
 import type { MapAction } from "../../map/actions/actions/registry.ts";
-import type { BuildingConfig, ClosePhase, GrowPhase, TileDef } from "./types.ts";
+import type { BuildingConfig, ClosePhase, GrowPhase, TileAsset, TileDef } from "./types.ts";
 import { type GenerationResult, generateLayout, type StartTileChoice } from "./generate/generator.ts";
+import { pickVariantIndex } from "./assets/pick.ts";
 
 /** The mark a building leaves on a tile (`tile.building`): what the debug panel shows. */
 export class BuildingMark {
@@ -15,6 +16,9 @@ export class BuildingMark {
     readonly type: string,
     readonly face: (string | null)[],
     readonly building: unknown,
+    /** The tile type (its name) and the variant it drew (-1: none). */
+    readonly tile: string = "",
+    readonly variant: number = -1,
   ) {}
 
   toJsonInfo() {
@@ -22,6 +26,8 @@ export class BuildingMark {
       possibleFace: [this.face],
       isFaceConfigured: true,
       isFaceConfiguredType: this.type,
+      tile: this.tile,
+      variant: this.variant,
       computePosibleFace: [this.face],
       score: 0,
       building: this.building,
@@ -35,6 +41,10 @@ export interface PlacedCell {
   y: number;
   type: string;
   face: (string | null)[];
+  /** The tile type (its `name`, "" when unnamed). */
+  tile: string;
+  /** The variant the cell drew (index in the tile's `variants`), -1 when none. */
+  variant: number;
 }
 
 export type PlaceResult =
@@ -46,8 +56,14 @@ const DIRECTIONS = ["_NW", "_NE", "_SE", "_SW"];
 
 type Keyed = { key?: string; keyR?: number; sufix?: string; h?: number; off?: { x: number; y: number } };
 
-/** An asset / function / tile key turned for quarter turn `r` (the `_NW`… suffix, the offset mirrored). */
-function rotated<T extends Keyed>(item: T, r: number): T {
+/** The direction suffix of quarter turn `dir` (0..3). */
+export const directionOf = (dir: number): string => DIRECTIONS[((dir % 4) + 4) % 4];
+
+/**
+ * An asset / function key turned for quarter turn `r` of its tile: the `_NW`… suffix and the
+ * sufix appended, the offset mirrored. Shared with the Building Asset Editor's previews.
+ */
+export function rotated<T extends Keyed>(item: T, r: number): T {
   const out = { ...item };
   if (!out.key) return out;
   const dir = (r + 4 - (out.keyR || 0)) % 4;
@@ -58,29 +74,22 @@ function rotated<T extends Keyed>(item: T, r: number): T {
   return out;
 }
 
-type Drawn = TileDef & { lvl?: number };
-
-/** The actions that draw one tile of the building, in the rotation `r`. */
-function drawTile(x: number, y: number, def: TileDef, r: number, lvl: number): MapAction[] {
+/** The actions that draw one tile of the building, in the rotation `r`, with its picked assets. */
+function drawTile(x: number, y: number, def: TileDef, r: number, lvl: number, assets: readonly TileAsset[]): MapAction[] {
   const out: MapAction[] = [];
   const act = (conf: Record<string, unknown>) => out.push({ ...conf, x, y } as unknown as MapAction);
-  const tile = rotated(def as Drawn & Keyed, r) as Drawn & Keyed;
-  const assets = (def.assets as Keyed[]).map((a) => rotated(a, r));
-  const functions = (def.functions as Keyed[]).map((f) => rotated(f, r));
+  const functions = ((def.functions ?? []) as Keyed[]).map((f) => rotated(f, r));
 
-  if (tile.rgbT) act({ func: "colorSquare", size: 1, color: tile.rgbT });
-  if (tile.rgb) act({ func: "colorSquare", size: 1, color: tile.rgb });
+  if (def.rgbT) act({ func: "colorSquare", size: 1, color: def.rgbT });
+  if (def.rgb) act({ func: "colorSquare", size: 1, color: def.rgb });
   for (const f of functions) act(f as Record<string, unknown>);
 
   if (def.empty) act({ func: "clearItem" });
   if (assets.length) {
     act({ func: "clearItem" });
-    for (const a of assets) {
+    for (const a of assets.map((a) => rotated(a, r))) {
       if (a.key) act({ func: "itemAddKey", assetKey: a.key, h: a.h ?? 0, off: a.off });
     }
-  } else if (tile.key) {
-    act({ func: "clearItem" });
-    act({ func: "itemForceKey", assetKey: tile.key, h: def.h ?? 0 });
   }
   if (lvl) act({ func: "lvlSet", lvl });
   if (!def.allowMove) act({ func: "setBlocked", isBlock: true });
@@ -109,8 +118,11 @@ export function placeBuilding(
   x: number,
   y: number,
   steps: { grow: number; close: number } | null = null,
-  /** The editor's own seed and start tile: one attempt with that seed (else the tile's seed, up to 5 tries). */
-  opts: { seed?: number; startTile?: StartTileChoice | null } = {},
+  /**
+   * The editor's own seed and start tile: one attempt with that seed (else the tile's seed, up to 5 tries).
+   * `variantSeed`: the seed of the variant rolls (default: the layout's seed), to re-roll the looks only.
+   */
+  opts: { seed?: number; startTile?: StartTileChoice | null; variantSeed?: number } = {},
 ): PlaceResult {
   const start = map.getTile(x, y);
   const stepped = steps ? withSteps(cfg, steps.grow, steps.close) : cfg;
@@ -118,9 +130,11 @@ export function placeBuilding(
   const attempts = opts.seed === undefined ? ATTEMPTS : 1;
   // The start tile may not fit next to a road: try other seeds (other start rotations) a few times.
   let result: GenerationResult = { ok: false, error: "no attempt" };
+  let seed = baseSeed;
   for (let attempt = 0; attempt < attempts && !result.ok; attempt++) {
+    seed = baseSeed + attempt;
     result = generateLayout(stepped, {
-      seed: baseSeed + attempt,
+      seed,
       isBlocked: (cx, cy) => map.getTile(cx, cy).isFrise,
       start: { x, y },
       startTile: opts.startTile ?? null,
@@ -131,11 +145,20 @@ export function placeBuilding(
   const lvl = start.lvl;
   const actions: MapAction[] = [];
   const cells: PlacedCell[] = [];
+  const variantSeed = opts.variantSeed ?? seed;
   for (const cell of result.cells.values()) {
     if (!cell.configured || cell.blocked) continue;
     const def = cell.conf?.t;
-    if (def) actions.push(...drawTile(cell.x, cell.y, def, cell.conf!.r, lvl));
-    cells.push({ x: cell.x, y: cell.y, type: cell.type, face: cell.face ?? [null, null, null, null] });
+    const variant = def ? pickVariantIndex(def, { seed: variantSeed, x: cell.x - x, y: cell.y - y }) : -1;
+    if (def) actions.push(...drawTile(cell.x, cell.y, def, cell.conf!.r, lvl, def.variants?.[variant]?.assets ?? []));
+    cells.push({
+      x: cell.x,
+      y: cell.y,
+      type: cell.type,
+      face: cell.face ?? [null, null, null, null],
+      tile: def?.name ?? "",
+      variant,
+    });
   }
   return { ok: true, actions, cells, building: { x, y, config: cfg.id } };
 }

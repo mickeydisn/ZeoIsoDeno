@@ -160,7 +160,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -171,7 +170,9 @@
           "size": 7
         }
       ],
-      "layer": "X"
+      "layer": "X",
+      "name": "T1",
+      "variants": []
     },
     {
       "face": [
@@ -185,7 +186,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -196,7 +196,9 @@
           "size": 7
         }
       ],
-      "layer": "X"
+      "layer": "X",
+      "name": "T2",
+      "variants": []
     },
     {
       "face": [
@@ -210,7 +212,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -221,7 +222,9 @@
           "size": 7
         }
       ],
-      "layer": "X"
+      "layer": "X",
+      "name": "T3",
+      "variants": []
     },
     {
       "face": [
@@ -235,7 +238,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -246,7 +248,9 @@
           "size": 7
         }
       ],
-      "layer": "X"
+      "layer": "X",
+      "name": "T4",
+      "variants": []
     },
     {
       "face": [
@@ -260,7 +264,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -271,7 +274,9 @@
           "size": 7
         }
       ],
-      "layer": "X"
+      "layer": "X",
+      "name": "T5",
+      "variants": []
     },
     {
       "face": [
@@ -284,7 +289,6 @@
       "allowMove": true,
       "isFrise": false,
       "color": "#9fbf63",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -295,7 +299,9 @@
           "size": 7
         }
       ],
-      "layer": "F"
+      "layer": "F",
+      "name": "T6",
+      "variants": []
     },
     {
       "face": [
@@ -308,7 +314,6 @@
       "allowMove": true,
       "isFrise": false,
       "color": "#9fbf63",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -319,7 +324,9 @@
           "size": 7
         }
       ],
-      "layer": "F"
+      "layer": "F",
+      "name": "T7",
+      "variants": []
     },
     {
       "face": [
@@ -332,7 +339,6 @@
       "allowMove": true,
       "isFrise": false,
       "color": "#9fbf63",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -343,7 +349,9 @@
           "size": 7
         }
       ],
-      "layer": "F"
+      "layer": "F",
+      "name": "T8",
+      "variants": []
     },
     {
       "face": [
@@ -357,7 +365,6 @@
       "isFrise": true,
       "color": "#808080",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -368,7 +375,9 @@
           "size": 7
         }
       ],
-      "layer": "0"
+      "layer": "0",
+      "name": "T9",
+      "variants": []
     },
     {
       "face": [
@@ -381,7 +390,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#d8b97f",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -392,7 +400,9 @@
           "size": 7
         }
       ],
-      "layer": "FP"
+      "layer": "FP",
+      "name": "T10",
+      "variants": []
     },
     {
       "face": [
@@ -405,7 +415,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#d8b97f",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -416,7 +425,9 @@
           "size": 7
         }
       ],
-      "layer": "FP"
+      "layer": "FP",
+      "name": "T11",
+      "variants": []
     },
     {
       "face": [
@@ -429,7 +440,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#d8b97f",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -440,7 +450,9 @@
           "size": 7
         }
       ],
-      "layer": "FP"
+      "layer": "FP",
+      "name": "T12",
+      "variants": []
     },
     {
       "face": [
@@ -453,7 +465,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -464,7 +475,9 @@
           "size": 7
         }
       ],
-      "layer": "CL"
+      "layer": "CL",
+      "name": "T13",
+      "variants": []
     },
     {
       "face": [
@@ -477,7 +490,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -488,7 +500,9 @@
           "size": 7
         }
       ],
-      "layer": "CL"
+      "layer": "CL",
+      "name": "T14",
+      "variants": []
     },
     {
       "face": [
@@ -501,7 +515,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -512,7 +525,9 @@
           "size": 7
         }
       ],
-      "layer": "CL"
+      "layer": "CL",
+      "name": "T15",
+      "variants": []
     },
     {
       "face": [
@@ -525,7 +540,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -536,7 +550,9 @@
           "size": 7
         }
       ],
-      "layer": "CL"
+      "layer": "CL",
+      "name": "T16",
+      "variants": []
     },
     {
       "face": [
@@ -549,7 +565,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -560,7 +575,9 @@
           "size": 7
         }
       ],
-      "layer": "CL"
+      "layer": "CL",
+      "name": "T17",
+      "variants": []
     },
     {
       "face": [
@@ -573,7 +590,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#c97b5a",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -585,7 +601,8 @@
         }
       ],
       "layer": "H",
-      "name": "HouseSingle"
+      "name": "HouseSingle",
+      "variants": []
     },
     {
       "face": [
@@ -598,7 +615,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#c97b5a",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -610,7 +626,8 @@
         }
       ],
       "layer": "H",
-      "name": "HouseCorner"
+      "name": "HouseCorner",
+      "variants": []
     },
     {
       "face": [
@@ -623,7 +640,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#c97b5a",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -635,7 +651,8 @@
         }
       ],
       "layer": "H",
-      "name": "HouseCornerInner"
+      "name": "HouseCornerInner",
+      "variants": []
     },
     {
       "face": [
@@ -648,7 +665,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#c97b5a",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -660,7 +676,8 @@
         }
       ],
       "layer": "H",
-      "name": "HouseWall"
+      "name": "HouseWall",
+      "variants": []
     },
     {
       "face": [
@@ -673,7 +690,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#c97b5a",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -685,7 +701,8 @@
         }
       ],
       "layer": "H",
-      "name": "HouseWallDoor"
+      "name": "HouseWallDoor",
+      "variants": []
     },
     {
       "face": [
@@ -698,7 +715,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#c97b5a",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -710,7 +726,8 @@
         }
       ],
       "layer": "H",
-      "name": "HouseIn"
+      "name": "HouseIn",
+      "variants": []
     }
   ],
   "layerColor": {

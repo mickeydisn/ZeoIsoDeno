@@ -56,7 +56,44 @@ export function normalizeConfig(cfg: BuildingConfig): BuildingConfig {
     if (!t.layer) t.layer = inferTileLayer(t);
     t.color = layerColor(cfg, t.layer);
   });
+  nameTiles(cfg);
+  [...cfg.startTileOptions, ...cfg.listFaceKey].forEach((t) => {
+    if (!Array.isArray(t.variants)) t.variants = [];
+    if (t.pick !== "building") delete t.pick;
+  });
   return cfg;
+}
+
+/**
+ * Gives a name to every tile that has none, or whose name an earlier tile already took:
+ * `T<n>` in listFaceKey, `S<n>` in startTileOptions (the first free n). Names are the tile
+ * types the Building Asset Editor links to: a named tile is never renamed here.
+ */
+export function nameTiles(cfg: Pick<BuildingConfig, "listFaceKey" | "startTileOptions">): void {
+  const taken = new Set<string>();
+  const fresh = (prefix: string) => {
+    let n = 1;
+    while (taken.has(prefix + n)) n++;
+    return prefix + n;
+  };
+  const lists: [TileDef[], string][] = [[cfg.listFaceKey ?? [], "T"], [cfg.startTileOptions ?? [], "S"]];
+  // Keep every first use of a name, then name the others.
+  const keep = new Set<TileDef>();
+  for (const [list] of lists) {
+    for (const t of list) {
+      if (t.name && !taken.has(t.name)) {
+        taken.add(t.name);
+        keep.add(t);
+      }
+    }
+  }
+  for (const [list, prefix] of lists) {
+    for (const t of list) {
+      if (keep.has(t)) continue;
+      t.name = fresh(prefix);
+      taken.add(t.name);
+    }
+  }
 }
 
 /**

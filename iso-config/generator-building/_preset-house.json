@@ -72,7 +72,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -84,7 +83,8 @@
         }
       ],
       "layer": "X",
-      "name": "X1"
+      "name": "X1",
+      "variants": []
     },
     {
       "face": [
@@ -98,7 +98,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -110,7 +109,8 @@
         }
       ],
       "layer": "X",
-      "name": "X2"
+      "name": "X2",
+      "variants": []
     },
     {
       "face": [
@@ -124,7 +124,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -136,7 +135,8 @@
         }
       ],
       "layer": "X",
-      "name": "X2opp"
+      "name": "X2opp",
+      "variants": []
     },
     {
       "face": [
@@ -150,7 +150,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -162,7 +161,8 @@
         }
       ],
       "layer": "X",
-      "name": "X3"
+      "name": "X3",
+      "variants": []
     },
     {
       "face": [
@@ -176,7 +176,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -188,7 +187,8 @@
         }
       ],
       "layer": "X",
-      "name": "X4"
+      "name": "X4",
+      "variants": []
     },
     {
       "face": [
@@ -201,7 +201,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#c97b5a",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -213,7 +212,8 @@
         }
       ],
       "layer": "H",
-      "name": "HouseSingle"
+      "name": "HouseSingle",
+      "variants": []
     },
     {
       "face": [
@@ -226,7 +226,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#c97b5a",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -238,7 +237,8 @@
         }
       ],
       "layer": "H",
-      "name": "HouseCorner"
+      "name": "HouseCorner",
+      "variants": []
     },
     {
       "face": [
@@ -251,7 +251,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#c97b5a",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -263,7 +262,8 @@
         }
       ],
       "layer": "H",
-      "name": "HouseCornerInner"
+      "name": "HouseCornerInner",
+      "variants": []
     },
     {
       "face": [
@@ -276,7 +276,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#c97b5a",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -288,7 +287,8 @@
         }
       ],
       "layer": "H",
-      "name": "HouseWall"
+      "name": "HouseWall",
+      "variants": []
     },
     {
       "face": [
@@ -301,7 +301,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#c97b5a",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -313,7 +312,8 @@
         }
       ],
       "layer": "H",
-      "name": "HouseWallDoor"
+      "name": "HouseWallDoor",
+      "variants": []
     },
     {
       "face": [
@@ -326,7 +326,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#c97b5a",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -338,7 +337,8 @@
         }
       ],
       "layer": "H",
-      "name": "HouseIn"
+      "name": "HouseIn",
+      "variants": []
     }
   ],
   "layerColor": {

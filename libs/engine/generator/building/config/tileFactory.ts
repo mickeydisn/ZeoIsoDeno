@@ -12,7 +12,7 @@ export interface TileOptions {
   name?: string;
 }
 
-/** Builds a tile definition. Key order matches the exported JSON format. */
+/** Builds a tile definition (the file's key order comes from `formatBuildingConfig`). */
 export function createTile(face: Face, opts: TileOptions = {}): TileDef {
   const tile: TileDef = {
     face,
@@ -21,11 +21,11 @@ export function createTile(face: Face, opts: TileOptions = {}): TileDef {
     isFrise: opts.isFrise ?? false,
     color: opts.color ?? "#aaa",
     ...(opts.empty ? { empty: true } : {}),
-    assets: [],
     functions: [
       { func: "lvlAvgSquare", size: 5 },
       { func: "lvlAvgSquare", size: 7 },
     ],
+    variants: [],
   };
   if (opts.layer !== undefined) tile.layer = opts.layer;
   if (opts.name !== undefined) tile.name = opts.name;

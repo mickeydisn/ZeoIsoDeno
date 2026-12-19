@@ -33,18 +33,23 @@ export type BuildingFace = [
 export interface BuildingTileConf {
   face: BuildingFace;
   weight: number;
-  keyR?: number;
-  sufix?: string;
   allowMove?: boolean;
   isFrise?: boolean;
   t?: string;
-  assets?: Array<{
-    key?: string;
-    keyR?: number;
-    sufix?: string;
-    h?: number;
-    off?: { x: number; y: number };
+  name?: string;
+  /** The looks of the tile, one picked by weight (`@iso-engine/generator/building/types.ts`). */
+  variants?: Array<{
+    weight: number;
+    name?: string;
+    assets: Array<{
+      key: string;
+      keyR?: number;
+      sufix?: string;
+      h?: number;
+      off?: { x: number; y: number };
+    }>;
   }>;
+  pick?: "cell" | "building";
   functions?: Array<{
     func?: string;
     key?: string;
@@ -55,8 +60,6 @@ export interface BuildingTileConf {
   }>;
   /** Ground colour. */
   rgb?: [number, number, number];
-  key?: string;
   empty?: boolean;
-  h?: number;
   lvl?: number;
 }

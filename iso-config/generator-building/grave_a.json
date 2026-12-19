@@ -257,9 +257,9 @@
       "allowMove": true,
       "isFrise": false,
       "empty": true,
-      "assets": [],
       "functions": [],
-      "name": "T1",
+      "name": "S1",
+      "variants": [],
       "rgb": [
         12,
         12,
@@ -279,8 +279,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": false,
+      "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -291,9 +291,9 @@
           "size": 7
         }
       ],
+      "layer": "X",
       "name": "T1",
-      "layer": "X",
-      "color": "#5c6b7a"
+      "variants": []
     },
     {
       "face": [
@@ -305,8 +305,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": false,
+      "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -317,9 +317,9 @@
           "size": 7
         }
       ],
+      "layer": "X",
       "name": "T2",
-      "layer": "X",
-      "color": "#5c6b7a"
+      "variants": []
     },
     {
       "face": [
@@ -331,8 +331,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": false,
+      "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -343,9 +343,9 @@
           "size": 7
         }
       ],
-      "name": "T3",
       "layer": "X",
-      "color": "#5c6b7a"
+      "name": "T3",
+      "variants": []
     },
     {
       "face": [
@@ -357,8 +357,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": false,
+      "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -369,9 +369,9 @@
           "size": 7
         }
       ],
-      "name": "T4",
       "layer": "X",
-      "color": "#5c6b7a"
+      "name": "T4",
+      "variants": []
     },
     {
       "face": [
@@ -383,8 +383,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": false,
+      "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -395,9 +395,9 @@
           "size": 7
         }
       ],
-      "name": "T5",
       "layer": "X",
-      "color": "#5c6b7a"
+      "name": "T5",
+      "variants": []
     },
     {
       "face": [
@@ -409,8 +409,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": false,
+      "color": "#b8ce3b",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -421,14 +421,14 @@
           "size": 7
         }
       ],
+      "layer": "E",
       "name": "T6",
+      "variants": [],
       "rgb": [
         28,
         28,
         32
-      ],
-      "layer": "E",
-      "color": "#b8ce3b"
+      ]
     },
     {
       "face": [
@@ -440,8 +440,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": false,
+      "color": "#b8ce3b",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -452,14 +452,14 @@
           "size": 7
         }
       ],
+      "layer": "E",
       "name": "T7",
+      "variants": [],
       "rgb": [
         28,
         28,
         32
-      ],
-      "layer": "E",
-      "color": "#b8ce3b"
+      ]
     },
     {
       "face": [
@@ -471,8 +471,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": false,
+      "color": "#b8ce3b",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -483,14 +483,14 @@
           "size": 7
         }
       ],
+      "layer": "E",
       "name": "T8",
+      "variants": [],
       "rgb": [
         28,
         28,
         32
-      ],
-      "layer": "E",
-      "color": "#b8ce3b"
+      ]
     },
     {
       "face": [
@@ -502,8 +502,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": false,
+      "color": "#b8ce3b",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -514,14 +514,14 @@
           "size": 7
         }
       ],
+      "layer": "E",
       "name": "T9",
+      "variants": [],
       "rgb": [
         28,
         28,
         32
-      ],
-      "layer": "E",
-      "color": "#b8ce3b"
+      ]
     },
     {
       "face": [
@@ -533,19 +533,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": true,
+      "color": "#9bce3b",
       "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "pillarSquare",
-          "keyR": 2,
-          "off": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "sufix": "#H173_S50_C150_B115"
-        }
-      ],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -556,14 +545,21 @@
           "size": 7
         }
       ],
+      "layer": "FG",
       "name": "T10",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "pillarSquare", "keyR": 2, "h": 0, "sufix": "#H173_S50_C150_B115", "off": { "x": 0.5, "y": 0.5 } }
+          ]
+        }
+      ],
       "rgb": [
         92,
         92,
         92
-      ],
-      "layer": "FG",
-      "color": "#9bce3b"
+      ]
     },
     {
       "face": [
@@ -575,15 +571,8 @@
       "weight": 1000,
       "allowMove": true,
       "isFrise": true,
+      "color": "#9bce3b",
       "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "ironFenceBorder",
-          "keyR": 2,
-          "sufix": "#H173_S50_C150_B115"
-        }
-      ],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -594,14 +583,21 @@
           "size": 7
         }
       ],
+      "layer": "FG",
       "name": "T11",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "ironFenceBorder", "keyR": 2, "h": 0, "sufix": "#H173_S50_C150_B115" }
+          ]
+        }
+      ],
       "rgb": [
         92,
         92,
         92
-      ],
-      "layer": "FG",
-      "color": "#9bce3b"
+      ]
     },
     {
       "face": [
@@ -613,15 +609,8 @@
       "weight": 1300,
       "allowMove": true,
       "isFrise": true,
+      "color": "#9bce3b",
       "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "ironFenceBorderCurve",
-          "keyR": 3,
-          "sufix": "#H173_S50_C150_B115"
-        }
-      ],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -632,14 +621,21 @@
           "size": 7
         }
       ],
+      "layer": "FG",
       "name": "T12",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "ironFenceBorderCurve", "keyR": 3, "h": 0, "sufix": "#H173_S50_C150_B115" }
+          ]
+        }
+      ],
       "rgb": [
         92,
         92,
         92
-      ],
-      "layer": "FG",
-      "color": "#9bce3b"
+      ]
     },
     {
       "face": [
@@ -651,8 +647,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": true,
+      "color": "#96ce3b",
       "empty": false,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -663,14 +659,14 @@
           "size": 7
         }
       ],
+      "layer": "FI",
       "name": "T13",
+      "variants": [],
       "rgb": [
         32,
         32,
         32
-      ],
-      "layer": "FI",
-      "color": "#96ce3b"
+      ]
     },
     {
       "face": [
@@ -682,8 +678,8 @@
       "weight": 600,
       "allowMove": true,
       "isFrise": true,
+      "color": "#96ce3b",
       "empty": false,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -694,14 +690,14 @@
           "size": 7
         }
       ],
+      "layer": "FI",
       "name": "T14",
+      "variants": [],
       "rgb": [
         32,
         32,
         32
-      ],
-      "layer": "FI",
-      "color": "#96ce3b"
+      ]
     },
     {
       "face": [
@@ -713,8 +709,8 @@
       "weight": 1200,
       "allowMove": true,
       "isFrise": true,
+      "color": "#96ce3b",
       "empty": false,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -725,14 +721,14 @@
           "size": 7
         }
       ],
+      "layer": "FI",
       "name": "T15",
+      "variants": [],
       "rgb": [
         32,
         32,
         32
-      ],
-      "layer": "FI",
-      "color": "#96ce3b"
+      ]
     },
     {
       "face": [
@@ -744,15 +740,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": true,
+      "color": "#96ce3b",
       "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "bones",
-          "keyR": 2,
-          "sufix": "#H173_S50_C150_B115"
-        }
-      ],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -763,14 +752,21 @@
           "size": 7
         }
       ],
+      "layer": "FI",
       "name": "T16",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "bones", "keyR": 2, "h": 0, "sufix": "#H173_S50_C150_B115" }
+          ]
+        }
+      ],
       "rgb": [
         38,
         32,
         32
-      ],
-      "layer": "FI",
-      "color": "#96ce3b"
+      ]
     },
     {
       "face": [
@@ -782,15 +778,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": true,
+      "color": "#96ce3b",
       "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "bones",
-          "keyR": 2,
-          "sufix": "#H173_S50_C150_B115"
-        }
-      ],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -801,14 +790,21 @@
           "size": 7
         }
       ],
+      "layer": "FI",
       "name": "T17",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "bones", "keyR": 2, "h": 0, "sufix": "#H173_S50_C150_B115" }
+          ]
+        }
+      ],
       "rgb": [
         38,
         32,
         32
-      ],
-      "layer": "FI",
-      "color": "#96ce3b"
+      ]
     },
     {
       "face": [
@@ -820,15 +816,8 @@
       "weight": 1200,
       "allowMove": true,
       "isFrise": true,
+      "color": "#96ce3b",
       "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "bones",
-          "keyR": 2,
-          "sufix": "#H173_S50_C150_B115"
-        }
-      ],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -839,14 +828,21 @@
           "size": 7
         }
       ],
+      "layer": "FI",
       "name": "T18",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "bones", "keyR": 2, "h": 0, "sufix": "#H173_S50_C150_B115" }
+          ]
+        }
+      ],
       "rgb": [
         38,
         32,
         32
-      ],
-      "layer": "FI",
-      "color": "#96ce3b"
+      ]
     },
     {
       "face": [
@@ -858,8 +854,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": true,
+      "color": "#65ce3b",
       "empty": false,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -870,14 +866,14 @@
           "size": 7
         }
       ],
+      "layer": "FI2",
       "name": "T19",
+      "variants": [],
       "rgb": [
         42,
         32,
         32
-      ],
-      "layer": "FI2",
-      "color": "#65ce3b"
+      ]
     },
     {
       "face": [
@@ -889,15 +885,8 @@
       "weight": 400,
       "allowMove": true,
       "isFrise": true,
+      "color": "#65ce3b",
       "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "altarWood",
-          "keyR": 2,
-          "sufix": "#H173_S50_C150_B115"
-        }
-      ],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -908,14 +897,21 @@
           "size": 7
         }
       ],
+      "layer": "FI2",
       "name": "T20",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "altarWood", "keyR": 2, "h": 0, "sufix": "#H173_S50_C150_B115" }
+          ]
+        }
+      ],
       "rgb": [
         42,
         32,
         32
-      ],
-      "layer": "FI2",
-      "color": "#65ce3b"
+      ]
     },
     {
       "face": [
@@ -927,8 +923,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": true,
+      "color": "#65ce3b",
       "empty": false,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -939,14 +935,14 @@
           "size": 7
         }
       ],
+      "layer": "FI2",
       "name": "T21",
+      "variants": [],
       "rgb": [
         42,
         32,
         32
-      ],
-      "layer": "FI2",
-      "color": "#65ce3b"
+      ]
     },
     {
       "face": [
@@ -958,8 +954,8 @@
       "weight": 500,
       "allowMove": true,
       "isFrise": true,
+      "color": "#808080",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -970,14 +966,14 @@
           "size": 7
         }
       ],
+      "layer": "0",
       "name": "T22",
+      "variants": [],
       "rgb": [
         64,
         64,
         64
-      ],
-      "layer": "0",
-      "color": "#808080"
+      ]
     }
   ],
   "edgeFactor": {

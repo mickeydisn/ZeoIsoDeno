@@ -16,7 +16,30 @@ export interface TileFunction {
   size: number;
 }
 
-/** A tile definition, as stored in `listFaceKey`. */
+/**
+ * One asset drawn on a tile: an Asset Manager label (`wallBlock`, no direction, no `#` part),
+ * turned by `keyR` quarter turns (0..3) against the tile, at height `h`, coloured by `sufix`
+ * (`#H<hue>_S<sat>_C<contrast>_B<bright>`), moved by `off`.
+ */
+export interface TileAsset {
+  key: string;
+  keyR?: number;
+  h?: number;
+  sufix?: string;
+  off?: { x: number; y: number };
+}
+
+/** A look of a tile type: a stack of assets drawn together. `weight` 0 = switched off (kept). */
+export interface TileVariant {
+  weight: number;
+  name?: string;
+  assets: TileAsset[];
+}
+
+/** Who rolls a tile type's variant: each cell, or once per building (every cell of that type alike). */
+export type TilePick = "cell" | "building";
+
+/** A tile definition, as stored in `listFaceKey` / `startTileOptions`. */
 export interface TileDef {
   face: Face;
   weight: number;
@@ -24,19 +47,18 @@ export interface TileDef {
   isFrise: boolean;
   color: string;
   empty?: boolean;
-  assets: unknown[];
   functions: TileFunction[];
   layer?: string;
+  /** The tile type: unique in the config, stable (the Building Asset Editor links to it). */
   name?: string;
   /**
-   * How the game draws the tile (the editor ignores these). `key`, `keyR`,
-   * `sufix`, `h`: a single asset; `assets[].key` and `functions[].key` follow
-   * the same rotation rule. `rgb` / `rgbT`: ground colours.
+   * How the game draws the tile (the layout editor ignores these): one variant is picked per
+   * cell (or per building, `pick`) by weight; no variant = nothing drawn. Edited by the
+   * Building Asset Editor (`@iso-engine/generator/building/assets/`).
    */
-  key?: string;
-  keyR?: number;
-  sufix?: string;
-  h?: number;
+  variants: TileVariant[];
+  pick?: TilePick;
+  /** Ground colours. */
   rgb?: [number, number, number];
   rgbT?: [number, number, number];
 }
