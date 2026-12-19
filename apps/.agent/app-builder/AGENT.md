@@ -163,7 +163,7 @@ if (import.meta.main) await app.serve();
 Register API routes **before** `mountWebApp`: its static route matches every
 path under the mount.
 
-Then mount the router in `webServer.ts` (main server, `SERVER_PORT` = 8081,
+Then mount the router in `webServer.ts` (main server, `SERVER_PORT` = 8090,
 started with `deno task start`, which uses `--watch`):
 
 ```ts
@@ -172,7 +172,7 @@ app.use(myAppRouter.routes());
 app.use(myAppRouter.allowedMethods());
 ```
 
-Standalone ports already taken: 8081 (main server), 8082 (asset-composer),
+Standalone ports already taken: 8090 (main server), 8082 (asset-composer),
 8083 (asset-manager), 8084 (generator-building), 8085 (asset-sheet-editor),
 8086 (generator-city), 8087 (home), 8088 (generator-map), 8089 (game-world),
 8090 (generator-building-asset), 8091 (game-world3d), 8092 (asset-voxel-env),
@@ -718,9 +718,9 @@ starts at row `k × span`, so the slot views work as for a sheet.
   tiles the game saved (`map_deltas`: one row per changed tile, by chunk).
   One SQLite file per world, opened with the game's `mapServerDatabase`
   (`libs/server/world/serverDatabase.ts`). `default` is the game's
-  own db (`SERVER_DB_PATH`, `map_data.db`): listed first, never deleted,
+  own db (`SERVER_DB_PATH`, `data/map_data.db`): listed first, never deleted,
   drawn with `generator-map/default/` read live. A new world is
-  `WORLD_DB_DIR/<name>.db` (`world_data/`, in `@iso-engine/world/const.ts`).
+  `WORLD_DB_DIR/<name>.db` (`data/world_data/`, in `@iso-engine/world/const.ts`).
 - **Table `world_meta`** (key / value, in every db): `mapConfig`, `mapFiles`
   (a copy of the config's files made with the world, so later edits of the
   config do not change it), `description`, `createdAt`
@@ -914,7 +914,7 @@ deno run -A apps/<app>/serve<App>.ts     # standalone, then open http://localhos
 - Add one test that loads the real `iso-config/<folder>/*.json` files and checks
   that they still validate (see `asset-manager/tests/model_test.ts`).
 - Then open the app in a browser on the main server (`deno task start`,
-  http://localhost:8081/<mount>/) and use the app menu to check that the other
+  http://localhost:8090/<mount>/) and use the app menu to check that the other
   apps still open.
 
 ## 10. Checklist for a new app

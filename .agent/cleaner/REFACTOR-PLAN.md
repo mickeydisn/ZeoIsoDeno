@@ -32,6 +32,16 @@ Order: by risk, smallest first. One step = one commit. A step marked
 | `map_data.db` (8.5 MB), `apps/map_data.db`, `map_data.session.sql`, `world_data/simple-flat-1.db` | `git mv` into `data/` (**kept in git**, owner's choice 19/12/2026); update every path that names them (`libs/engine/world/const.ts` `WORLD_DB_DIR`, `serverDatabase.ts`, the `.session.sql`) | check first if `apps/map_data.db` is a stray copy of `map_data.db` |
 | `apps/other-tools/` (old pallet tools, `_archive/` has broken imports to `apps/iso-game/…`) | **kept** (owner's choice 19/12/2026). `check-deps.ts` skips `_archive/` folders; the live part (`pixel-studio`, `servePallet.ts`) follows the rules | rename to `tools-other`? only with the owner (R13 prefix) |
 
+**Done (19/12/2026).** `ebServer.ts` deleted. Dockerfile runs `webServer.ts`
+(port 8090, the real `SERVER_PORT`; 8081 is taken on the owner's PC), files
+owned by `deno` so the server can write `data/`. Databases in `data/`:
+`map_data.db`, `map_data.session.sql`, `world_data/`; `const.ts` now says
+`data/map_data.db` and `data/world_data` (paths stay relative to the repo
+root, as before). `apps/map_data.db` (44 KB, NOT a copy of the 7.8 MB one,
+used by no code) is kept as `data/apps_map_data.db`: delete it? **[owner]**.
+Checked: the server lists the default world (71 chunks) and `simple-flat-1`
+from `data/`.
+
 ---
 
 ## Step 2. No app → app link (R4) — 5 links

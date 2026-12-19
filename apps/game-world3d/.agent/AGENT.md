@@ -65,7 +65,7 @@ The app has no config folder and no API of its own. It uses the World app's API
 - `GET /game-world/api/worlds/:name`: the map files of a saved world ("Mes
   mondes" loads them as a new starting point).
 - `PUT /game-world/api/worlds/:name` with `{ mapConfig, description, files }`:
-  makes `world_data/<name>.db`. `files` (the edited `MapFiles`) was added for
+  makes `data/world_data/<name>.db`. `files` (the edited `MapFiles`) was added for
   this app; without it the folder's files are copied. `mapConfig` must still be
   an existing folder.
 

@@ -2,7 +2,7 @@
  * Saved worlds: one SQLite file per world, read and written with the game's
  * persistence (libs/server/world/serverDatabase.ts).
  *
- *   default        -> SERVER_DB_PATH (map_data.db), the game's own db; drawn with
+ *   default        -> SERVER_DB_PATH (data/map_data.db), the game's own db; drawn with
  *                     iso-config/generator-map/default/, read live
  *   <name>         -> WORLD_DB_DIR/<name>.db; its map config files are copied
  *                     into its table world_meta when it is made
