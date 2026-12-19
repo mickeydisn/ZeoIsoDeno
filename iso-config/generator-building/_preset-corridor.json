@@ -230,7 +230,14 @@
       ],
       "layer": "C",
       "name": "CorridorDoor",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelDoor_001", "keyR": 1, "h": 0 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -255,7 +262,21 @@
       ],
       "layer": "C",
       "name": "CorridorPath",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "corridor_windowClosed", "keyR": 1, "h": 0 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "corridor_windowClosed", "keyR": 1, "h": 0 },
+            { "key": "corridor_detailed", "keyR": 1, "h": 0 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -280,7 +301,14 @@
       ],
       "layer": "C",
       "name": "CorridorCorner",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "corridor_corner", "keyR": 1, "h": 0 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -305,7 +333,14 @@
       ],
       "layer": "C",
       "name": "CorridorTJoin",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "corridor_split", "keyR": 1, "h": 0 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -330,7 +365,14 @@
       ],
       "layer": "C",
       "name": "CorridorCrossJoin",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "corridor_cross", "keyR": 0, "h": 0 }
+          ]
+        }
+      ]
     }
   ],
   "layerColor": {

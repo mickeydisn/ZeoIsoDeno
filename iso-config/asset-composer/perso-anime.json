@@ -4,7 +4,7 @@
   "input_path": "asset-gen/perso-anime",
   "output_path": "asset-opti/perso-anime",
   "image_scale": 0.5,
-  "active_group": "Perso-Emo",
+  "active_group": "Perso-Move",
   "show_tiles": true,
   "show_form": true,
   "sheets": {

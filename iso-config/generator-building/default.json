@@ -301,7 +301,14 @@
       ],
       "layer": "F",
       "name": "T6",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Fence-A_001", "keyR": 3, "h": 0 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -326,7 +333,14 @@
       ],
       "layer": "F",
       "name": "T7",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Fence-A_000", "keyR": 1, "h": 0 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -377,7 +391,20 @@
       ],
       "layer": "0",
       "name": "T9",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "tree_detailed", "keyR": 0, "h": 0.25 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "tree_thin_fall", "keyR": 0, "h": 0 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -390,6 +417,7 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#d8b97f",
+      "empty": false,
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -402,7 +430,17 @@
       ],
       "layer": "FP",
       "name": "T10",
-      "variants": []
+      "variants": [],
+      "rgb": [
+        223,
+        129,
+        129
+      ],
+      "rgbT": [
+        120,
+        79,
+        79
+      ]
     },
     {
       "face": [
@@ -427,7 +465,17 @@
       ],
       "layer": "FP",
       "name": "T11",
-      "variants": []
+      "variants": [],
+      "rgb": [
+        168,
+        77,
+        77
+      ],
+      "rgbT": [
+        180,
+        95,
+        95
+      ]
     },
     {
       "face": [
@@ -452,7 +500,17 @@
       ],
       "layer": "FP",
       "name": "T12",
-      "variants": []
+      "variants": [],
+      "rgb": [
+        163,
+        92,
+        92
+      ],
+      "rgbT": [
+        211,
+        130,
+        130
+      ]
     },
     {
       "face": [
@@ -477,7 +535,14 @@
       ],
       "layer": "CL",
       "name": "T13",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelDoor_001", "keyR": 1, "h": 0 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -502,7 +567,14 @@
       ],
       "layer": "CL",
       "name": "T14",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "corridor_detailed", "keyR": 1, "h": 0 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -527,7 +599,14 @@
       ],
       "layer": "CL",
       "name": "T15",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "corridor_corner", "keyR": 3, "h": 0 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -552,7 +631,14 @@
       ],
       "layer": "CL",
       "name": "T16",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "corridor_split", "keyR": 1, "h": 0 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -577,7 +663,14 @@
       ],
       "layer": "CL",
       "name": "T17",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "corridor_cross", "keyR": 0, "h": 0 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -627,7 +720,15 @@
       ],
       "layer": "H",
       "name": "HouseCorner",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-A_003", "keyR": 3, "h": 0 },
+            { "key": "Roof-A_002", "keyR": 1, "h": 1 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -652,7 +753,14 @@
       ],
       "layer": "H",
       "name": "HouseCornerInner",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Roof-A_001", "keyR": 3, "h": 1 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -677,7 +785,15 @@
       ],
       "layer": "H",
       "name": "HouseWall",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-B_006", "keyR": 1, "h": 0 },
+            { "key": "Roof-A_000", "keyR": 3, "h": 1 }
+          ]
+        }
+      ]
     },
     {
       "face": [

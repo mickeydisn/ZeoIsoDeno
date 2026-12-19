@@ -82,6 +82,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Assets",
   },
   {
+    id: "asset-voxel-rigger",
+    icon: "🧍",
+    name: "Voxel Rigger",
+    path: "/asset-voxel-rigger/",
+    hint: "Pose a voxel character, export 8-direction animation sheets",
+    section: "Assets",
+  },
+  {
     id: "asset-manager",
     icon: "🗂️",
     name: "Asset Manager",
@@ -90,12 +98,12 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Assets",
   },
   {
-    id: "asset-voxel-rigger",
-    icon: "🧍",
-    name: "Voxel Rigger",
-    path: "/asset-voxel-rigger/",
-    hint: "Pose a voxel character, export 8-direction animation sheets",
-    section: "Assets",
+    id: "generator-map",
+    icon: "🗺️",
+    name: "Map Generator",
+    path: "/generator-map/",
+    hint: "Terrain of the world: noise, relief, biomes, items",
+    section: "Generators",
   },
   {
     id: "generator-building",
@@ -114,11 +122,11 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Generators",
   },
   {
-    id: "generator-map",
-    icon: "🗺️",
-    name: "Map Generator",
-    path: "/generator-map/",
-    hint: "Terrain of the world: noise, relief, biomes, items",
+    id: "generator-city",
+    icon: "🏙️",
+    name: "City Config Editor",
+    path: "/generator-city/",
+    hint: "Roads and buildings of a city, on a preview map",
     section: "Generators",
   },
   {
@@ -128,14 +136,6 @@ export const APP_LINKS: readonly AppLink[] = [
     path: "/generator-animation/",
     hint:
       "Character variants of the reference animations: colour, size, style of each body part",
-    section: "Generators",
-  },
-  {
-    id: "generator-city",
-    icon: "🏙️",
-    name: "City Config Editor",
-    path: "/generator-city/",
-    hint: "Roads and buildings of a city, on a preview map",
     section: "Generators",
   },
   {
