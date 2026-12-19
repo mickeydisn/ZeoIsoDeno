@@ -6,13 +6,15 @@
 
 /* ---------- 1. columns ---------- */
 #buildingAsset .workspace { --side-w: 290px; --insp-w: 380px; }
-#btnSave { min-width: 84px; }
 
 /* ---------- 2. side lists (menu classes: lib/css/base.css) ---------- */
 .sidebar { display: flex; flex-direction: column; min-height: 0; }
 .side-list { overflow: auto; padding: 0 12px 8px; display: flex; flex-direction: column; gap: 2px; }
 #buildingList { max-height: 34vh; flex: none; }
-#tileList { flex: 1; min-height: 0; outline: none; }
+#tileList { max-height: 62vh; outline: none; }
+/* Building and Tile type: foldable sections; the column scrolls. */
+.side-sec { flex: none; }
+.side-sec > summary .hint { font-family: var(--sans); }
 .side-actions { padding: 0 12px 8px; }
 .list-tools select { width: 100%; }
 .badge.err { color: var(--danger); }
@@ -126,3 +128,12 @@ details.off .field-row input { width: 72px; }
 .check-line { margin: 2px 0; font-size: 12px; }
 .check-warn { margin: 4px 0; padding-left: 18px; color: var(--warn, #e0a030); font-size: 12px; }
 .check-ok { margin: 4px 0; color: var(--ok, #5c5); font-size: 12px; }
+
+/* ---------- 6. easier menus ---------- */
+/* The right menu's tabs (Tile / Whole building), under the Config section; they stay on top while the menu scrolls. */
+.insp-tabs { position: sticky; top: 0; z-index: 2; background: var(--surface); padding-top: 8px; }
+.insp-tabs > button { flex: 1; justify-content: center; gap: 6px; }
+/* A small word before a group of picture buttons (Facing). */
+.mini-label { font-size: 11px; color: var(--muted); }
+.swatch span { font-size: 11px; }
+.side-help { padding: 0 12px 8px; }

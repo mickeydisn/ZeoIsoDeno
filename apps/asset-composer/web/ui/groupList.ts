@@ -53,7 +53,7 @@ const byKind = (sourceRoot: string) => (a: ServerConfig, b: ServerConfig) =>
 export class GroupMenuView {
   private readonly root: HTMLElement;
   private readonly sources: HTMLElement;
-  /** Folders the user opened or closed (all are open by default). */
+  /** Folders the user opened or closed (all are closed by default). */
   private readonly toggled: Map<string, boolean>;
 
   constructor(
@@ -105,6 +105,19 @@ export class GroupMenuView {
       ]),
     );
     this.renderSources();
+    this.renderConfigName();
+  }
+
+  /** Right menu: the open config's name, with a dot while it is not saved. */
+  private renderConfigName(): void {
+    const { ctx } = this;
+    const name = ctx.currentConfig() ?? (ctx.hasSource() ? ctx.workspaceName() : "");
+    ctx.els.configName.replaceChildren(
+      name || "No config open",
+      ...(name && ctx.isDirty()
+        ? [h("span", { class: "dirty-dot", title: "Not saved" })]
+        : []),
+    );
   }
 
   /** One "Create" button per folder of img/asset-gen with no config. */
@@ -194,7 +207,8 @@ export class GroupMenuView {
         ...folder.groups.map((g) => this.itemNode(folder, g)),
       ),
     );
-    details.open = (this.toggled.get(key) ?? true) || folder.live;
+    // Closed by default; only the current config's folder is open (or what the user chose).
+    details.open = (this.toggled.get(key) ?? false) || folder.live;
     return details;
   }
 

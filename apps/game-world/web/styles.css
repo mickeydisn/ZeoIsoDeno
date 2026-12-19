@@ -2,7 +2,7 @@
    World. Tokens, controls, header, workspace columns and their sections
    (.insp-sec): lib/css/base.css. Map canvas: lib/css/mapView.css.
    Here only the app's own.
-   1. density   2. workspace widths   3. worlds, tile   4. world
+   1. density   2. workspace widths   3. new world, tile   4. world
    Map filters panel: lib/css/mapView.css.
    ===================================================================== */
 
@@ -22,9 +22,6 @@
 .workspace { --side-w: 290px; --insp-w: 320px; }
 
 /* ---------- 3. sidebar ---------- */
-.world-list { display: flex; flex-direction: column; gap: 2px; max-height: 240px; overflow-y: auto; }
-.world-list .menu-item .hint { margin-left: auto; font-size: 11px; }
-.world-list .menu-item .badge { margin-left: 6px; }
 #newForm .field { margin-bottom: 6px; }
 #newForm input:invalid:not(:placeholder-shown) { border-color: var(--danger); }
 

@@ -8,16 +8,36 @@
  * writes the configs through the config store, nothing else: the sheet PNG
  * is the pipeline's job (STORY step 6).
  */
-import { byId, isTyping, readLocal, setStatusLine, warnBeforeUnload, writeLocal } from "../../../libs/web/dom.ts";
+import {
+  byId,
+  isTyping,
+  readLocal,
+  setStatusLine,
+  warnBeforeUnload,
+  writeLocal,
+} from "../../../libs/web/dom.ts";
 import { configClient } from "../../../libs/web/configClient.ts";
 import { errorText } from "@iso-engine/core/path.ts";
-import { checkModel, checkSheet, formatModel, formatSheet } from "@iso-engine/asset/voxelEnv/conf.ts";
+import {
+  checkModel,
+  checkSheet,
+  formatModel,
+  formatSheet,
+} from "@iso-engine/asset/voxelEnv/conf.ts";
 import { ARCHETYPES } from "@iso-engine/asset/voxelEnv/archetypes.ts";
 import { deleteConfig, fetchState, saveConfig } from "./api.ts";
 import { Sidebar } from "./ui/sidebar.ts";
 import { Stage } from "./ui/stage.ts";
 import { Inspector } from "./ui/inspector.ts";
-import type { ModelConf, ModelEntry, OldAsset, Prefs, Selection, SheetEntry, SheetRow } from "./types.ts";
+import type {
+  ModelConf,
+  ModelEntry,
+  OldAsset,
+  Prefs,
+  Selection,
+  SheetEntry,
+  SheetRow,
+} from "./types.ts";
 
 const PREFS_KEY = "asset-voxel-env";
 const NAME_RE = /^[A-Za-z0-9_-]{1,64}$/;
@@ -37,13 +57,26 @@ export class VoxelEnvApp {
   start(): void {
     const saved = readLocal(PREFS_KEY) as Partial<Prefs>;
     this.prefs = { ...this.prefs, ...saved, seeds: { ...(saved.seeds ?? {}) } };
-    this.sidebar = new Sidebar(byId("sheetList"), byId("modelList"), { select: (s) => this.select(s), app: this });
+    this.sidebar = new Sidebar(byId("sheetList"), byId("modelList"), {
+      select: (s) => this.select(s),
+      app: this,
+    });
     this.stage = new Stage(this, (seed) => this.setSeed(seed));
     this.inspector = new Inspector(byId("inspector"), this);
 
-    const zoom = byId<HTMLInputElement>("viewZoom"), grid = byId<HTMLInputElement>("showGrid"), old = byId<HTMLInputElement>("showOld");
-    zoom.value = String(this.prefs.zoom), grid.checked = this.prefs.grid, old.checked = this.prefs.old;
-    zoom.addEventListener("change", () => this.setPref({ zoom: Math.max(1, Math.min(4, Math.round(+zoom.value) || 1)) }));
+    const zoom = byId<HTMLInputElement>("viewZoom"),
+      grid = byId<HTMLInputElement>("showGrid"),
+      old = byId<HTMLInputElement>("showOld");
+    zoom.value = String(this.prefs.zoom),
+      grid.checked = this.prefs.grid,
+      old.checked = this.prefs.old;
+    zoom.addEventListener(
+      "change",
+      () =>
+        this.setPref({
+          zoom: Math.max(1, Math.min(4, Math.round(+zoom.value) || 1)),
+        }),
+    );
     grid.addEventListener("change", () => this.setPref({ grid: grid.checked }));
     old.addEventListener("change", () => this.setPref({ old: old.checked }));
     byId("btnReload").addEventListener("click", () => this.reload());
@@ -52,14 +85,22 @@ export class VoxelEnvApp {
     byId("btnSaveAll").addEventListener("click", () => this.saveAll());
     byId("btnDuplicate").addEventListener("click", () => this.duplicateModel());
     byId("btnDelete").addEventListener("click", () => this.deleteModel());
-    byId("seedPrev").addEventListener("click", () => this.setSeed(this.seed() - 16));
-    byId("seedNext").addEventListener("click", () => this.setSeed(this.seed() + 16));
+    byId("seedPrev").addEventListener(
+      "click",
+      () => this.setSeed(this.seed() - 16),
+    );
+    byId("seedNext").addEventListener(
+      "click",
+      () => this.setSeed(this.seed() + 16),
+    );
 
     document.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();
         this.save();
-      } else if (!isTyping() && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+      } else if (
+        !isTyping() && (e.key === "ArrowDown" || e.key === "ArrowUp")
+      ) {
         e.preventDefault();
         this.step(e.key === "ArrowDown" ? 1 : -1);
       }
@@ -73,7 +114,10 @@ export class VoxelEnvApp {
     // A model or sheet changed elsewhere (another page, a hand edit): read it again, unless it has unsaved changes here.
     configClient.onSettled({ affecting: "asset-voxel-env" }, (changes) => {
       if (changes.some((c) => c.kind === "resync")) return this.reload(true);
-      const touched = changes.filter((c) => (c.kind === "put" || c.kind === "delete") && (c.domain === "asset-voxel-model" || c.domain === "asset-voxel-env"));
+      const touched = changes.filter((c) =>
+        (c.kind === "put" || c.kind === "delete") &&
+        (c.domain === "asset-voxel-model" || c.domain === "asset-voxel-env")
+      );
       if (touched.length) this.reload(true);
     }, { others: true });
 
@@ -87,25 +131,48 @@ export class VoxelEnvApp {
     try {
       const state = await fetchState();
       const kept: string[] = [];
-      const models = new Map<string, ModelEntry>(), sheets = new Map<string, SheetEntry>();
+      const models = new Map<string, ModelEntry>(),
+        sheets = new Map<string, SheetEntry>();
       for (const [name, text] of Object.entries(state.models)) {
         const cur = this.models.get(name);
-        if (keepEdits && cur && this.modelDirty(name)) (models.set(name, cur), kept.push(name));
-        else models.set(name, parseModel(text));
+        if (keepEdits && cur && this.modelDirty(name)) {
+          (models.set(name, cur), kept.push(name));
+        } else models.set(name, parseModel(text));
       }
       for (const [name, text] of Object.entries(state.sheets)) {
         const cur = this.sheets.get(name);
-        if (keepEdits && cur && this.sheetDirty(name)) (sheets.set(name, cur), kept.push(name));
-        else sheets.set(name, parseSheet(text));
+        if (keepEdits && cur && this.sheetDirty(name)) {
+          (sheets.set(name, cur), kept.push(name));
+        } else sheets.set(name, parseSheet(text));
       }
       this.models = models, this.sheets = sheets, this.old = state.old;
-      const bad = [...models].filter(([, e]) => e.problems.length).map(([n, e]) => `${n}: ${e.problems[0]}`)
-        .concat([...sheets].filter(([, e]) => e.problems.length).map(([n, e]) => `${n}: ${e.problems[0]}`));
-      const sel = this.validSel(this.sel) ?? this.validSel(this.fromHash()) ?? this.validSel(this.prefs.sel ?? null) ?? this.firstSel();
+      const bad = [...models].filter(([, e]) => e.problems.length).map((
+        [n, e],
+      ) => `${n}: ${e.problems[0]}`)
+        .concat(
+          [...sheets].filter(([, e]) => e.problems.length).map(([n, e]) =>
+            `${n}: ${e.problems[0]}`
+          ),
+        );
+      const sel = this.validSel(this.sel) ?? this.validSel(this.fromHash()) ??
+        this.validSel(this.prefs.sel ?? null) ?? this.firstSel();
       this.select(sel, true);
-      if (bad.length) setStatusLine(this.status, `Invalid configs: ${bad.join(" | ")}`, "error");
-      else if (kept.length) setStatusLine(this.status, `Changed elsewhere, kept your unsaved edits: ${kept.join(", ")}`, "error");
-      else setStatusLine(this.status, `${models.size} models, ${sheets.size} sheets.`);
+      if (bad.length) {
+        setStatusLine(
+          this.status,
+          `Invalid configs: ${bad.join(" | ")}`,
+          "error",
+        );
+      } else if (kept.length) {
+        setStatusLine(
+          this.status,
+          `Changed elsewhere, kept your unsaved edits: ${kept.join(", ")}`,
+          "error",
+        );
+      } else {setStatusLine(
+          this.status,
+          `${models.size} models, ${sheets.size} sheets.`,
+        );}
     } catch (e) {
       setStatusLine(this.status, `Load failed: ${errorText(e)}`, "error");
     }
@@ -132,7 +199,9 @@ export class VoxelEnvApp {
     if (kind === "model" && a) return { kind: "model", model: a };
     if (kind === "sheet" && a) {
       const sh = this.sheets.get(a);
-      const i = sh ? Math.max(0, sh.conf.rows.findIndex((r) => r.label === b)) : 0;
+      const i = sh
+        ? Math.max(0, sh.conf.rows.findIndex((r) => r.label === b))
+        : 0;
       return { kind: "row", sheet: a, row: i };
     }
     return null;
@@ -143,8 +212,14 @@ export class VoxelEnvApp {
     this.sel = sel;
     this.prefs.sel = sel ?? undefined;
     writeLocal(PREFS_KEY, this.prefs);
-    const hash = !sel ? "" : sel.kind === "model" ? `#model/${sel.model}` : `#sheet/${sel.sheet}/${this.row()?.label ?? ""}`;
-    if (location.hash !== hash) history.replaceState(null, "", hash || location.pathname);
+    const hash = !sel
+      ? ""
+      : sel.kind === "model"
+      ? `#model/${sel.model}`
+      : `#sheet/${sel.sheet}/${this.row()?.label ?? ""}`;
+    if (location.hash !== hash) {
+      history.replaceState(null, "", hash || location.pathname);
+    }
     this.sidebar.render();
     if (!same || force) this.inspector.render();
     this.refreshView();
@@ -153,10 +228,16 @@ export class VoxelEnvApp {
   /** Arrow keys: the next or previous item of the side menu (rows, then models). */
   private step(d: number): void {
     const items: Selection[] = [
-      ...[...this.sheets].flatMap(([sheet, e]) => e.conf.rows.map((_, row) => ({ kind: "row", sheet, row }) as Selection)),
-      ...[...this.models.keys()].map((model) => ({ kind: "model", model }) as Selection),
+      ...[...this.sheets].flatMap(([sheet, e]) =>
+        e.conf.rows.map((_, row) => ({ kind: "row", sheet, row }) as Selection)
+      ),
+      ...[...this.models.keys()].map((model) =>
+        ({ kind: "model", model }) as Selection
+      ),
     ];
-    const i = items.findIndex((s) => JSON.stringify(s) === JSON.stringify(this.sel));
+    const i = items.findIndex((s) =>
+      JSON.stringify(s) === JSON.stringify(this.sel)
+    );
     const next = items[Math.max(0, Math.min(items.length - 1, i + d))];
     if (next) this.select(next);
   }
@@ -164,7 +245,9 @@ export class VoxelEnvApp {
   /** The row selected (null for a model alone). */
   row(): SheetRow | null {
     const s = this.sel;
-    return s?.kind === "row" ? this.sheets.get(s.sheet)?.conf.rows[s.row] ?? null : null;
+    return s?.kind === "row"
+      ? this.sheets.get(s.sheet)?.conf.rows[s.row] ?? null
+      : null;
   }
 
   /** The model shown: the selected one, or the selected row's. */
@@ -195,7 +278,8 @@ export class VoxelEnvApp {
     e.conf = fn(structuredClone(e.conf));
     if (e.conf.archetype !== before) {
       // Keep only the parameters the new archetype knows.
-      e.conf.params = checkModel({ ...e.conf, params: e.conf.params }).conf.params;
+      e.conf.params =
+        checkModel({ ...e.conf, params: e.conf.params }).conf.params;
       this.inspector.render();
     }
     this.afterEdit();
@@ -206,7 +290,13 @@ export class VoxelEnvApp {
     if (s?.kind !== "row") return;
     const e = this.sheets.get(s.sheet)!;
     const before = e.conf.rows[s.row].model;
-    e.conf = { ...e.conf, rows: e.conf.rows.map((r, i) => (i === s.row ? fn(structuredClone(r)) : r)) };
+    e.conf = {
+      ...e.conf,
+      rows: e.conf.rows.map((
+        r,
+        i,
+      ) => (i === s.row ? fn(structuredClone(r)) : r)),
+    };
     if (e.conf.rows[s.row].model !== before) this.inspector.render();
     this.afterEdit();
   }
@@ -240,6 +330,19 @@ export class VoxelEnvApp {
     byId<HTMLButtonElement>("btnSave").disabled = !cur;
     byId<HTMLButtonElement>("btnRevert").disabled = !cur;
     byId<HTMLButtonElement>("btnSaveAll").disabled = !this.anyDirty();
+    // Config section: the model shown, with a dot when it has unsaved changes.
+    const name = this.modelName(), dirtyModel = !!name && this.modelDirty(name);
+    const label = byId("configName");
+    label.textContent = name ?? "—";
+    if (dirtyModel) {
+      const dot = document.createElement("span");
+      dot.className = "dirty-dot";
+      dot.title = "unsaved changes";
+      label.append(dot);
+    }
+    // Duplicate and Delete need a model.
+    byId<HTMLButtonElement>("btnDuplicate").disabled = !this.modelName();
+    byId<HTMLButtonElement>("btnDelete").disabled = !this.modelName();
   }
 
   // ---------- dirty, save, revert ----------
@@ -255,13 +358,18 @@ export class VoxelEnvApp {
   }
 
   private anyDirty(): boolean {
-    return [...this.models.keys()].some((n) => this.modelDirty(n)) || [...this.sheets.keys()].some((n) => this.sheetDirty(n));
+    return [...this.models.keys()].some((n) => this.modelDirty(n)) ||
+      [...this.sheets.keys()].some((n) => this.sheetDirty(n));
   }
 
   /** The dirty configs of the selection: its model, and its sheet for a row. */
   private currentKeys(): { models: string[]; sheets: string[] } {
-    const m = this.modelName(), s = this.sel?.kind === "row" ? this.sel.sheet : null;
-    return { models: m && this.modelDirty(m) ? [m] : [], sheets: s && this.sheetDirty(s) ? [s] : [] };
+    const m = this.modelName(),
+      s = this.sel?.kind === "row" ? this.sel.sheet : null;
+    return {
+      models: m && this.modelDirty(m) ? [m] : [],
+      sheets: s && this.sheetDirty(s) ? [s] : [],
+    };
   }
 
   private currentDirty(): boolean {
@@ -281,8 +389,12 @@ export class VoxelEnvApp {
   }
 
   /** Writes models first (a sheet reads them), then sheets; each answer is the text on disk. */
-  private async write(keys: { models: string[]; sheets: string[] }): Promise<void> {
-    if (!keys.models.length && !keys.sheets.length) return setStatusLine(this.status, "Nothing to save.");
+  private async write(
+    keys: { models: string[]; sheets: string[] },
+  ): Promise<void> {
+    if (!keys.models.length && !keys.sheets.length) {
+      return setStatusLine(this.status, "Nothing to save.");
+    }
     const done: string[] = [];
     try {
       for (const n of keys.models) {
@@ -299,7 +411,13 @@ export class VoxelEnvApp {
       }
       setStatusLine(this.status, `Saved ${done.join(", ")}.`);
     } catch (e) {
-      setStatusLine(this.status, `Save failed${done.length ? ` after ${done.join(", ")}` : ""}: ${errorText(e)}`, "error");
+      setStatusLine(
+        this.status,
+        `Save failed${done.length ? ` after ${done.join(", ")}` : ""}: ${
+          errorText(e)
+        }`,
+        "error",
+      );
     }
     this.sidebar.render();
     this.inspector.render();
@@ -308,8 +426,13 @@ export class VoxelEnvApp {
 
   revert(): void {
     const k = this.currentKeys();
-    for (const n of k.models) this.models.set(n, parseModel(this.models.get(n)!.saved));
-    for (const n of k.sheets) this.sheets.set(n, parseSheet(this.sheets.get(n)!.saved));
+    if (!confirm("Throw away the unsaved changes of the selection?")) return;
+    for (const n of k.models) {
+      this.models.set(n, parseModel(this.models.get(n)!.saved));
+    }
+    for (const n of k.sheets) {
+      this.sheets.set(n, parseSheet(this.sheets.get(n)!.saved));
+    }
     this.select(this.validSel(this.sel) ?? this.firstSel(), true);
     setStatusLine(this.status, "Back to the saved files.");
   }
@@ -319,12 +442,20 @@ export class VoxelEnvApp {
     if (!from) return;
     const name = prompt(`New model, a copy of "${from}":`, `${from}_2`)?.trim();
     if (!name) return;
-    if (!NAME_RE.test(name)) return setStatusLine(this.status, "A model name: letters, digits, _ and -.", "error");
+    if (!NAME_RE.test(name)) {
+      return setStatusLine(
+        this.status,
+        "A model name: letters, digits, _ and -.",
+        "error",
+      );
+    }
     try {
       const conf = structuredClone(this.models.get(from)!.conf);
       const text = await saveConfig("models", name, conf, true);
       this.models.set(name, parseModel(text));
-      this.models = new Map([...this.models].sort(([a], [b]) => a.localeCompare(b)));
+      this.models = new Map(
+        [...this.models].sort(([a], [b]) => a.localeCompare(b)),
+      );
       this.select({ kind: "model", model: name });
       setStatusLine(this.status, `Created models/${name}.`);
     } catch (e) {
@@ -335,8 +466,16 @@ export class VoxelEnvApp {
   private async deleteModel(): Promise<void> {
     const name = this.modelName();
     if (!name) return;
-    const users = [...this.sheets].filter(([, e]) => e.conf.rows.some((r) => r.model === name)).map(([n]) => n);
-    if (users.length) return setStatusLine(this.status, `"${name}" is used by ${users.join(", ")}: not deleted.`, "error");
+    const users = [...this.sheets].filter(([, e]) =>
+      e.conf.rows.some((r) => r.model === name)
+    ).map(([n]) => n);
+    if (users.length) {
+      return setStatusLine(
+        this.status,
+        `"${name}" is used by ${users.join(", ")}: not deleted.`,
+        "error",
+      );
+    }
     if (!confirm(`Delete the model "${name}"?`)) return;
     try {
       await deleteConfig("models", name);

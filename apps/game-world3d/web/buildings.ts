@@ -117,6 +117,30 @@ export interface BuildingMesh {
   index: Uint32Array;
 }
 
+/** Walls are drawn this much higher than the look's (the roof keeps its own shape, lifted on them). */
+export const WALL_STRETCH = 1.2;
+
+/**
+ * Stretches the walls of a page mesh (y up) by `k`, not its roof: under the
+ * eaves heights are multiplied, above them only lifted. The eaves are the
+ * lowest point of the sloped faces that reach the top of the building (the
+ * roof; a porch roof lower down does not count); with a flat roof, the top.
+ */
+export function stretchWalls(pos: Float32Array, nor: Float32Array, index: Uint32Array, k: number): void {
+  let top = 0;
+  for (let i = 1; i < pos.length; i += 3) top = Math.max(top, pos[i]);
+  let eaves = top;
+  for (let t = 0; t < index.length; t += 3) {
+    const a = index[t] * 3, b = index[t + 1] * 3, c = index[t + 2] * 3;
+    const up = nor[a + 1];
+    if (up < 0.2 || up > 0.95) continue;
+    const hi = Math.max(pos[a + 1], pos[b + 1], pos[c + 1]);
+    if (hi < top * 0.9) continue;
+    eaves = Math.min(eaves, pos[a + 1], pos[b + 1], pos[c + 1]);
+  }
+  for (let i = 1; i < pos.length; i += 3) pos[i] = pos[i] <= eaves ? pos[i] * k : pos[i] + eaves * (k - 1);
+}
+
 /** The meshes of the placed buildings; `lvlAt` gives a tile's level (they are flattened to it). */
 export function buildingMeshes(placed: PlacedBuilding[], d: VoxelData, lvlAt: (x: number, y: number) => number): BuildingMesh[] {
   const out: BuildingMesh[] = [];
@@ -134,6 +158,7 @@ export function buildingMeshes(placed: PlacedBuilding[], d: VoxelData, lvlAt: (x
     }
     const index = new Uint32Array(m.index.length);
     for (let i = 0; i < index.length; i += 3) index[i] = m.index[i], index[i + 1] = m.index[i + 2], index[i + 2] = m.index[i + 1];
+    stretchWalls(pos, nor, index, WALL_STRETCH);
     out.push({ id: p.id, look: p.look, lvl: lvlAt(p.cells[0].x, p.cells[0].y), positions: pos, normals: nor, colors: m.colors, index });
   }
   return out;

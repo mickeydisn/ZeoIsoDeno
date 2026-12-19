@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "dir": "voxel-env",
+  "sheets": {
+    "VoxFlower.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "VoxRock.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "VoxTree.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    }
+  }
+}

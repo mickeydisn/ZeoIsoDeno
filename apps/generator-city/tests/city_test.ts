@@ -336,6 +336,22 @@ Deno.test("sim: same input, same city; the default config grows roads and buildi
   );
 });
 
+Deno.test("sim: on negative world tiles, step ends are local, like the paths", () => {
+  const r = runSimulation(input(-260));
+  const near = (a: number[], x: number, y: number) =>
+    Math.hypot(a[0] - x, a[1] - y) <= 4;
+  let checked = 0;
+  for (const s of r.steps) {
+    if (s.kind === "none" || !s.path) continue;
+    const p = s.path, n = p.length;
+    const ends = (near(s.from, p[0], p[1]) && near(s.to, p[n - 2], p[n - 1])) ||
+      (near(s.to, p[0], p[1]) && near(s.from, p[n - 2], p[n - 1]));
+    assert(ends, `step ends ${s.from} -> ${s.to}, path ${p[0]},${p[1]} -> ${p[n - 2]},${p[n - 1]}`);
+    checked++;
+  }
+  assert(checked > 5, `steps checked: ${checked}`);
+});
+
 Deno.test("sim: no road step -> only the start node; a blocked start moves to a free tile", () => {
   const conf = defaultCityConf();
   conf.count = 0;

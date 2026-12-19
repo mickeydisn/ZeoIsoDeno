@@ -23,9 +23,6 @@ code { font-family: var(--mono); font-size: 11px; background: var(--surface-2); 
 .workspace { --side-w: 290px; --insp-w: 430px; }
 
 /* ---------- 3. sidebar ---------- */
-.cfg-list { display: flex; flex-direction: column; gap: 2px; max-height: 180px; overflow-y: auto; }
-.cfg-actions { flex-wrap: nowrap; gap: 6px; }
-.cfg-actions button { flex: 1; padding: 0 4px; min-width: 0; }
 .move-row { justify-content: space-between; }
 .move-pad { display: flex; gap: 2px; }
 .move-pad button { min-width: 0; padding: 0 8px; }
@@ -89,8 +86,7 @@ input.num { width: 76px; font-family: var(--mono); font-size: 12px; }
 .frac input.num { flex: 1; min-width: 0; }
 .frow .reset { visibility: hidden; margin-left: auto; }
 .frow.is-changed .reset { visibility: visible; }
-.fhint { grid-column: 1 / -1; margin: -2px 0 4px 9px; font-size: 11px; color: var(--muted); display: none; }
-.show-help .fhint { display: block; }
+.fhint { grid-column: 1 / -1; margin: -2px 0 4px 9px; font-size: 11px; }
 
 table.octaves, table.points { border-collapse: collapse; font-size: 12px; width: 100%; }
 table.octaves th, table.points th { font-weight: 400; color: var(--muted); text-align: left; padding: 0 3px 2px; }

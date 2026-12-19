@@ -7,7 +7,6 @@
 /* ---------- 1. header ---------- */
 #animGen { --scale: 1; }
 .workspace { --side-w: 290px; --insp-w: 330px; }
-#btnSave { min-width: 84px; }
 
 /* Segmented buttons: <div class="seg"><button aria-checked="true">…</button></div> */
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
@@ -18,9 +17,6 @@
 /* ---------- 2. sidebar ---------- */
 .menu-list { display: flex; flex-direction: column; gap: 2px; padding: 0 8px 12px; }
 .menu-list .menu-item .name { font-family: var(--mono); font-size: 12px; }
-.menu-list.flush-list { padding: 0; max-height: 180px; overflow-y: auto; }
-.cfg-actions { flex-wrap: nowrap; gap: 6px; }
-.cfg-actions button { flex: 1; padding: 0 4px; min-width: 0; }
 
 /* Part picker (right menu): swatch, list of the parts, hide toggle. */
 .part-pick { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; }

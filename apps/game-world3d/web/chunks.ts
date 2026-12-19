@@ -44,7 +44,7 @@ const MAX_RELIEF = 30;
 const BUILD_BUDGET = 6;
 /** Colour of the river tiles (peak type 1). */
 const RIVER = 0x3d7fc1;
-/** Triangles of full models allowed per sample of the "Détail" budget (300 000 -> 1.5 M triangles). */
+/** Triangles of full models allowed per sample of the "Detail" budget (300 000 -> 1.5 M triangles). */
 const FULL_TRIS = 5;
 
 /** How a chunk's items are drawn: none, proxies (8 triangles), the full models. */
@@ -62,6 +62,17 @@ const MIST_SHARE = 0.25;
 
 /** A number from a tile, the same each time: picks the shape of a label. */
 const tileHash = (x: number, y: number) => (Math.imul(x | 0, 73856093) ^ Math.imul(y | 0, 19349663)) >>> 0;
+/** A tile with an item shows 3 to 6 of them, at random places in the tile (the same each time). */
+const COPIES_MIN = 3, COPIES_MAX = 6;
+/** Average copies, for the triangle budget. */
+const COPIES_AVG = (COPIES_MIN + COPIES_MAX) / 2;
+/** A second hash from a first one, to draw several numbers per tile. */
+const rehash = (h: number) => {
+  h = Math.imul(h ^ (h >>> 16), 0x45d9f3b);
+  h = Math.imul(h ^ (h >>> 16), 0x45d9f3b);
+  return (h ^ (h >>> 16)) >>> 0;
+};
+const unit = (h: number) => h / 0x100000000;
 
 /** How the ground is drawn: columns, a faceted surface (low poly), or a smooth one with softened heights. */
 export type GroundMode = "cubes" | "flat" | "natural";
@@ -130,7 +141,7 @@ function columnGeometry(): THREE.BufferGeometry {
 
 export class ChunkWorld {
   readonly group = new THREE.Group();
-  /** Most columns drawn at once ("Détail"): the detail by distance is fitted to it each frame. */
+  /** Most columns drawn at once ("Detail"): the detail by distance is fitted to it each frame. */
   budget = 300_000;
   /** Distance (tiles) under which chunks are exact; each doubling halves the detail. Fitted to `budget`. */
   detail = 160;
@@ -168,9 +179,9 @@ export class ChunkWorld {
   private win = 0;
   private overviewWin = -1;
   private chunkCount = 0;
-  /** Display factor of the levels above the mountain level ("Taille des montagnes"). */
+  /** Display factor of the levels above the mountain level ("Mountain size"). */
   private mountains = 1;
-  private mode: GroundMode = "cubes";
+  private mode: GroundMode = "natural";
   /** Chunks by "x,y" (their corner), to read a neighbour's heights at a chunk's edge. */
   private byKey = new Map<string, Chunk>();
   private centreDone = false;
@@ -202,7 +213,7 @@ export class ChunkWorld {
       slot.worker.onmessage = (ev) => this.answer(slot, ev.data);
       slot.worker.onerror = (e) => {
         slot.job = null;
-        this.onError(`Erreur du générateur : ${e.message}`);
+        this.onError(`Generator error: ${e.message}`);
       };
       this.slots.push(slot);
     }
@@ -513,7 +524,7 @@ export class ChunkWorld {
 
   /**
    * Full models on the exact chunks nearest the camera, while their triangles
-   * stay under the budget ("Détail" × FULL_TRIS); proxies on the other chunks
+   * stay under the budget ("Detail" × FULL_TRIS); proxies on the other chunks
    * of mod ≤ 2; nothing farther.
    */
   private fitPlants(): void {
@@ -534,7 +545,11 @@ export class ChunkWorld {
     if (c.estOf === c.data) return c.est;
     const { itemLabel, labels } = this.flora;
     let t = 0;
-    for (const it of c.data!.item) if (it >= 0) t += labels[itemLabel[it] ?? 0]?.tris ?? 0;
+    for (const it of c.data!.item) {
+      if (it < 0) continue;
+      const label = labels[itemLabel[it] ?? 0];
+      if (label) t += label.tris * (label.tree ? 1 : COPIES_AVG);
+    }
     c.est = t;
     c.estOf = c.data;
     return t;
@@ -593,7 +608,7 @@ export class ChunkWorld {
     if (job.kind === "chunk" && job.chunk.gone) return;
     if (job.kind === "overview" && job.win !== this.win) return;
     if (msg.error || !msg.cells) {
-      this.onError(msg.error ?? "Erreur de génération");
+      this.onError(msg.error ?? "Generation error");
       return;
     }
     const cells = msg.cells;
@@ -830,8 +845,8 @@ export class ChunkWorld {
     const d = c.data!, mod = c.shown, f = mod / d.step, k = CHUNK / mod;
     const { itemLabel, itemTurns, itemFilter, labels, material } = this.flora;
     const full = tier === Tier.Full, surface = this.mode !== "cubes";
-    // shape of each sample (label * SEEDS + seed), -1 = none; how many per shape
-    const shape = new Int32Array(k * k).fill(-1);
+    // every copy: its shape (label * SEEDS + seed), the sample it stands on, its hash (place, turn, size)
+    const shapes: number[] = [], samples: number[] = [], hashes: number[] = [], trees: boolean[] = [];
     const counts = new Map<number, number>();
     for (let r = 0; r < k; r++) {
       for (let col = 0; col < k; col++) {
@@ -839,10 +854,17 @@ export class ChunkWorld {
         if (it < 0) continue;
         const li = itemLabel[it] ?? 0, label = labels[li];
         if (!full && !label.proxy) continue;
-        const s = full ? tileHash(c.x + col * mod, c.y + r * mod) % label.shapes.length : 0;
-        const key = li * SEEDS + s;
-        shape[r * k + col] = key;
-        counts.set(key, (counts.get(key) ?? 0) + 1);
+        let h = tileHash(c.x + col * mod, c.y + r * mod);
+        const n = label.tree ? 1 : COPIES_MIN + (h % (COPIES_MAX - COPIES_MIN + 1));
+        for (let j = 0; j < n; j++) {
+          h = rehash(h + j);
+          const key = li * SEEDS + (full ? h % label.shapes.length : 0);
+          shapes.push(key);
+          trees.push(label.tree);
+          samples.push(r * k + col);
+          hashes.push(h);
+          counts.set(key, (counts.get(key) ?? 0) + 1);
+        }
       }
     }
     if (!counts.size) return;
@@ -862,21 +884,42 @@ export class ChunkWorld {
       tris += geo.tris * n;
     }
     const m = this.m, colors = new Float32Array(3);
-    for (let r = 0; r < k; r++) {
-      for (let col = 0; col < k; col++) {
-        const key = shape[r * k + col];
-        if (key < 0) continue;
-        const i = r * f * d.size + col * f, it = d.item[i], mesh = meshes.get(key)!;
-        const tx = c.x + col * mod, ty = c.y + r * mod;
-        const y = surface ? this.surfaceY(tx, ty, c, mod) - 0.05 : this.top(d.lvl[i]);
-        const off = surface ? 0 : (mod - 1) / 2;
-        const sc = labels[Math.floor(key / SEEDS)].scale;
-        m.makeRotationY((itemTurns[it] ?? 0) * Math.PI / 2).scale(this.v.set(sc, sc, sc)).setPosition(tx + off, y, ty + off);
-        mesh.setMatrixAt(mesh.count, m);
-        colors.set(itemFilter.subarray(it * 3, it * 3 + 3));
-        (mesh.instanceColor!.array as Float32Array).set(colors, mesh.count * 3);
-        mesh.count++;
+    // corner heights of each sample's cell on a surface (bilinear inside it), computed once per sample
+    const corners = new Map<number, number[]>();
+    for (let q = 0; q < shapes.length; q++) {
+      const key = shapes[q], s = samples[q], h = hashes[q];
+      const r = Math.floor(s / k), col = s % k;
+      const i = r * f * d.size + col * f, it = d.item[i], mesh = meshes.get(key)!;
+      const tx = c.x + col * mod, ty = c.y + r * mod;
+      // a tree stands where it always did: on the sample's vertex, or in the column's middle
+      const tree = trees[q];
+      const u = tree ? (surface ? 0 : 0.5) : unit(rehash(h ^ 0x9e37)), v = tree ? (surface ? 0 : 0.5) : unit(rehash(h ^ 0x7f4a));
+      let x: number, z: number, y: number;
+      if (surface) {
+        // the cell from this sample's vertex to the next ones
+        let hs = corners.get(s);
+        if (!hs) {
+          corners.set(s, hs = [
+            this.surfaceY(tx, ty, c, mod), this.surfaceY(tx + mod, ty, c, mod),
+            this.surfaceY(tx, ty + mod, c, mod), this.surfaceY(tx + mod, ty + mod, c, mod),
+          ]);
+        }
+        x = tx + u * mod;
+        z = ty + v * mod;
+        y = (hs[0] * (1 - u) + hs[1] * u) * (1 - v) + (hs[2] * (1 - u) + hs[3] * u) * v - 0.03;
+      } else {
+        // on the column's top, a little in from its edges
+        x = tx - 0.5 + (tree ? 0.5 : 0.08 + u * 0.84) * mod;
+        z = ty - 0.5 + (tree ? 0.5 : 0.08 + v * 0.84) * mod;
+        y = this.top(d.lvl[i]);
       }
+      const sc = labels[Math.floor(key / SEEDS)].scale * (tree ? 1 : 0.75 + 0.5 * unit(rehash(h ^ 0x51ed)));
+      const angle = (itemTurns[it] ?? 0) * Math.PI / 2 + (tree ? 0 : unit(rehash(h ^ 0x2c1b)) * Math.PI * 2);
+      m.makeRotationY(angle).scale(this.v.set(sc, sc, sc)).setPosition(x, y, z);
+      mesh.setMatrixAt(mesh.count, m);
+      colors.set(itemFilter.subarray(it * 3, it * 3 + 3));
+      (mesh.instanceColor!.array as Float32Array).set(colors, mesh.count * 3);
+      mesh.count++;
     }
     group.matrixAutoUpdate = false;
     group.visible = c.ground?.visible ?? true;

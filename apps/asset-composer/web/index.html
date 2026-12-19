@@ -11,10 +11,10 @@
 </head>
 <body>
 <!--
-  Header: title and the file actions, then a row with the view settings and the status;
+  Header: one row (title, view settings, status). File actions are in the right menu (config-sec);
   over three columns:
   configs and groups (ui/groupList.ts) | stage (ui/stage.ts) |
-  group (ui/inspector.ts), Tile iso view (ui/tileIsoSection.ts), animation and row (ui/inspector.ts).
+  config-sec, group (ui/inspector.ts), Tile iso view (ui/tileIsoSection.ts), animation and row (ui/inspector.ts).
 -->
 <div id="composer" class="shell">
   <header class="top">
@@ -23,17 +23,6 @@
         <h1>Row Composer</h1>
         <p>One asset per row, cut by the sheet layout, sorted into groups. Sheets, rows and cells are fixed in the Sheet Editor.</p>
       </div>
-      <div class="actions">
-        <button type="button" id="btnReload" title="Read the open config and its sheets again">Reload</button>
-        <button type="button" class="primary" id="btnSave" disabled
-          title="Saves the config and renders again the PNG whose rows changed (Ctrl+S)">Save</button>
-        <button type="button" id="btnForce" disabled
-          title="Saves the config and renders again every PNG of it, changed or not">Force</button>
-        <button type="button" id="btnForceAll" disabled
-          title="Opens each config of iso-config/asset-composer/ in turn, saves it and renders again all its PNG">Force all</button>
-      </div>
-    </div>
-    <div class="top-row">
       <div class="params" id="guides" title="Guides are drawn on the stage only, never exported">
         <label class="field inline">View
           <input id="imageScale" type="number" min="0.05" max="8" step="0.05" value="1" inputmode="decimal">
@@ -58,29 +47,50 @@
 
     <section class="main" id="main">
       <div class="stage-h">
-        <h2 id="stageTitle">_NOT_USED_</h2>
+        <h2 id="stageTitle">No group</h2>
         <p class="hint">Drop a group here to show it. Click a row (its grip or a cell) to select it. Drag the grip onto a group to move the row.</p>
       </div>
       <div id="stage"></div>
     </section>
 
     <aside class="inspector" id="inspector">
+      <details class="insp-sec disclose config-sec" id="secConfig" open>
+        <summary><h2 id="configTitle">Row config</h2><span class="hint">iso-config/asset-composer/</span></summary>
+        <div class="inspector-body">
+        <div class="config-pick"><span class="config-name" id="configName">No config</span></div>
+        <p class="help">Pick a config or a group in the list on the left. Each group becomes one exported PNG.</p>
+        <div class="btn-row">
+          <button type="button" class="danger" id="btnDeleteGroup" title="Remove the open group; its rows go to the not-used list">Delete group</button>
+        </div>
+        <div class="btn-row file-actions">
+          <button type="button" id="btnReload" title="Read the open config and its sheets again">Reload</button>
+          <button type="button" id="btnForce" disabled
+            title="Saves the config and renders again every PNG of it, changed or not">Force</button>
+          <button type="button" id="btnForceAll" disabled
+            title="Opens each config of iso-config/asset-composer/ in turn, saves it and renders again all its PNG">Force all</button>
+          <button type="button" class="primary" id="btnSave" disabled
+            title="Saves the config and renders again the PNG whose rows changed (Ctrl+S)">Save</button>
+        </div>
+        <p class="help">Save renders again only the PNG whose rows changed. Force renders every PNG of this config. Force all does it for every config.</p>
+        </div>
+      </details>
       <details class="insp-sec disclose" id="groupSec" open>
         <summary><h2>Group</h2><span class="hint" id="groupRows"></span></summary>
         <div class="inspector-body">
           <label class="field">Name
             <input id="groupName" type="text" maxlength="80" autocomplete="off" spellcheck="false">
           </label>
+          <p class="help">The name is the exported PNG name (or folder name for an animation group).</p>
           <label class="field">Layout
             <select id="groupLayoutSel" title="How the sheets are cut: one asset per row, as in the Asset Manager"></select>
           </label>
           <p class="hint" id="groupLayout"></p>
           <button type="button" id="btnAssetLayout" hidden>Use the Asset Manager layout</button>
+          <p class="help">The layout decides how each sheet is cut into cells. It must match what the Asset Manager reads.</p>
           <div class="inspector-body flush">
             <p class="hint mono" id="groupTarget"></p>
             <div class="btn-row">
-              <a class="btn" id="groupLink" href="#" hidden title="Open the exported sheet in the Asset Manager">Asset Manager</a>
-              <button type="button" class="danger" id="btnDeleteGroup">Delete group</button>
+              <a class="btn" id="groupLink" href="#" hidden title="Open the exported sheet in the Asset Manager">Open in Asset Manager</a>
             </div>
           </div>
         </div>
@@ -89,23 +99,26 @@
       <details class="insp-sec disclose" id="animSec" open hidden>
         <summary><h2>Animation</h2><span class="hint" id="animLabel">off</span></summary>
         <div class="inspector-body" id="animBody"></div>
+        <p class="help">Preview only: plays each row of an animation group on the stage.</p>
       </details>
       <details class="insp-sec disclose" id="rowSec">
         <summary><h2>Row</h2><span class="hint" id="rowLabel">No row</span></summary>
         <div class="inspector-body">
-          <p class="hint" id="rowEmpty">Click a row.</p>
+          <p class="hint" id="rowEmpty">Click a row on the stage to select it.</p>
           <div id="rowPanel" class="inspector-body flush" hidden>
             <dl class="info" id="rowInfo"></dl>
             <label class="field">Group
               <select id="rowGroup" title="Move the row to another group"></select>
             </label>
+            <p class="help">Moves this row to another group. You can also drag its grip onto a group in the list.</p>
             <div class="btn-row">
-              <a class="btn" id="rowLink" href="#" title="Open the source sheet of this row in the Sheet Editor">Sheet Editor</a>
+              <a class="btn" id="rowLink" href="#" title="Open the source sheet of this row in the Sheet Editor">Open in Sheet Editor</a>
             </div>
             <div class="inspector-body flush" id="rowCells" hidden>
               <p class="hint warn" id="rowCellsText"></p>
               <button type="button" class="danger" id="btnClearCells"
                 title="Remove the shift / scale this row's cells kept from an older version of the Row Composer">Clear cell shifts</button>
+              <p class="help">Old versions saved a shift per cell. Clearing them returns the row to the sheet layout.</p>
             </div>
           </div>
         </div>

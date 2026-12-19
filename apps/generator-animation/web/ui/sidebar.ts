@@ -22,22 +22,12 @@ export function renderVariants(
   dirty: (name: string) => boolean,
   onPick: (name: string) => void,
 ): void {
-  el.replaceChildren(...names.map((name) => {
-    const btn = h(
-      "button",
-      {
-        type: "button",
-        class: name === current ? "menu-item is-active" : "menu-item",
-        title: `${name}.json`,
-      },
-      h("span", { class: "name" }, name),
-      dirty(name)
-        ? h("span", { class: "dirty-dot", title: "Unsaved changes" })
-        : null,
-    );
-    btn.addEventListener("click", () => onPick(name));
-    return btn;
-  }));
+  const select = el as HTMLSelectElement;
+  select.replaceChildren(...names.map((name) =>
+    h("option", { value: name, selected: name === current }, dirty(name) ? `${name} \u2022` : name)
+  ));
+  select.value = current;
+  select.onchange = () => onPick(select.value);
 }
 
 export function renderSources(

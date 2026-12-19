@@ -107,7 +107,7 @@ interface Actor extends Character {
 const DEFAULT_PALETTE = Object.fromEntries(
   Object.entries(ROLE_COLORS).map(([role, c]) => [role, "#" + c.toString(16).padStart(6, "0")]),
 );
-const ANIMATIONS = PRESET_GROUPS.flatMap(([, names]) => names);
+export const ANIMATIONS = PRESET_GROUPS.flatMap(([, names]) => names);
 const pick = <T>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
 
 function play(a: Actor, name: string, now: number): void {

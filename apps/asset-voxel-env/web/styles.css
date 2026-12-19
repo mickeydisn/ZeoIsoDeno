@@ -30,3 +30,10 @@
 .venv-row-model { font-size: 11px; color: var(--muted); margin-left: auto; }
 .sidebar .menu-item { display: flex; align-items: center; gap: 6px; }
 .sidebar .menu-item .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.insp-sec > summary h2 { white-space: nowrap; flex: none; }
+.insp-sec > summary .hint.warn { color: var(--danger); }
+.insp-sec > summary .hint.edited { color: var(--accent); }
+.inspector-body > p.hint { margin: 0 0 6px; }
+#inspector { display: flex; flex-direction: column; }
+#inspector > * { flex: none; }

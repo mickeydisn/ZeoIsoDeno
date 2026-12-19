@@ -26,7 +26,7 @@ const STATUS_TEXT: Record<SheetStatus, string> = {
 
 export class SheetListView {
   private readonly root = byId("sheetList");
-  /** Folders the user opened or closed (all are open by default). */
+  /** Folders the user opened or closed (all are closed by default, except the current sheet's folder). */
   private readonly toggled = rememberFolders(this.root);
 
   constructor(private readonly ctx: AppContext) {
@@ -69,7 +69,7 @@ export class SheetListView {
           ...list.map((item) => this.itemNode(item)),
         ),
       );
-      details.open = (this.toggled.get(folder) ?? true) ||
+      details.open = (this.toggled.get(folder) ?? false) ||
         list.some((i) => i.path === state.selected);
       return details;
     });

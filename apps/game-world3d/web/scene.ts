@@ -13,6 +13,8 @@ import { Actors, type Ground } from "./actors.ts";
 import { ChunkWorld, GRAINS } from "./chunks.ts";
 import { Effects } from "./effects.ts";
 import { Player } from "./player.ts";
+import { WALL_STRETCH } from "./buildings.ts";
+import { addWallTexture } from "./wallFx.ts";
 
 /** Wall colours of the buildings, picked by building number. */
 const WALLS = [0xe8dcc4, 0xd9c7a7, 0xc9a27e, 0xf2efe6, 0xb88a6a, 0xd6d0c4];
@@ -21,6 +23,8 @@ const SKY = 0x87b6d9;
 const FOV = 45;
 /** Half of the full-screen transition, in ms (the CSS uses the same). */
 const WARP_MS = 450;
+/** At the coarsest grain the free and satellite views zoom out this much past the limit. */
+const FAR_OUT = 1.5;
 
 /**
  * free: the orbit view over the world. player: the user drives a character,
@@ -60,6 +64,7 @@ export class Scene3D {
 
   constructor(private host: HTMLElement) {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    addWallTexture(this.realMaterial);
     host.appendChild(this.renderer.domElement);
     this.scene.background = new THREE.Color(SKY);
     const sky = new THREE.HemisphereLight(0xffffff, 0x445533, 0.75);
@@ -193,8 +198,8 @@ export class Scene3D {
     this.camera.updateProjectionMatrix();
     this.hud.hidden = mode === "free";
     this.hud.textContent = player
-      ? "ZQSD / WASD : marcher · Maj : courir · Espace : sauter · V : 1re / 3e personne · Glisser : regarder · Molette : zoom (tout en arrière : vue satellite)"
-      : "Vue satellite · le joueur attend · Échap : revenir au joueur";
+      ? "WASD / ZQSD: walk · Shift: run · Space: jump · V: 1st / 3rd person · Drag: look · Wheel: zoom (all the way out: satellite view)"
+      : "Satellite view · the player waits · Esc: back to the player";
     this.onMode(mode);
   }
 
@@ -270,9 +275,10 @@ export class Scene3D {
   private zoomLimit(): void {
     if (!this.world.side) return; // no world yet
     const L = this.limit();
-    this.controls.maxDistance = L;
-    const dist = this.camera.position.distanceTo(this.controls.target);
     const i = GRAINS.indexOf(this.world.grain);
+    // past the coarsest grain the picture can't grow: the camera goes a little farther instead
+    this.controls.maxDistance = i === GRAINS.length - 1 ? L * FAR_OUT : L;
+    const dist = this.camera.position.distanceTo(this.controls.target);
     if (dist > L * 0.97 && i < GRAINS.length - 1) this.setGrain(GRAINS[i + 1]);
     else if (dist < L * 0.3 && i > 0) this.setGrain(GRAINS[i - 1]);
   }
@@ -432,12 +438,14 @@ export class Scene3D {
     // the other buildings (preview blocks): 2 to 4 tiles high, one colour per building
     const built = building ? building.reduce((a, b) => a + (b && !realIds.has(b) ? 1 : 0), 0) : 0;
     if (building && built) {
-      this.houses = new THREE.InstancedMesh(this.box, new THREE.MeshLambertMaterial(), built);
+      const mat = new THREE.MeshLambertMaterial();
+      addWallTexture(mat);
+      this.houses = new THREE.InstancedMesh(this.box, mat, built);
       let k = 0;
       for (let i = 0; i < n; i++) {
         const b = building[i];
         if (!b || realIds.has(b)) continue;
-        const h = 2 + ((b * 7) % 3), base = top(i);
+        const h = (2 + ((b * 7) % 3)) * WALL_STRETCH, base = top(i);
         m.makeScale(1, h, 1).setPosition(r.x + (i % r.size), base + h / 2, r.y + Math.floor(i / r.size));
         this.houses.setMatrixAt(k, m);
         this.houses.setColorAt(k++, color.setHex(WALLS[b % WALLS.length]));

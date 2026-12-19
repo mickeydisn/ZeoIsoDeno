@@ -44,6 +44,7 @@ To read the scene from the browser console, add for the test only
 | `web/player.ts` | `Player`: the character the user drives (`makeCharacter` of `actors.ts`), keys by physical place (`e.code`: WASD = ZQSD on AZERTY), gravity, jump, highest step, no sea / river / building (`ChunkWorld.groundAt`), first or third person camera, wheel zoom, Walk / Run / Idle / Jump / Fall |
 | `web/scene.ts` | `Scene3D`: modes `free` (orbit), `player` (the `Player` drives the camera, orbit off) and `satellite` (orbit from high above the player, `minDistance` locked, Escape back); the full-screen transition (`warp`, CSS `.scene.warping`), the hint over the scene (`.hud`); renderer, camera and orbit, click to recentre, zoom limit and grain, the `ChunkWorld`, the `Effects`, the base slab, the city's buildings and the characters |
 | `web/chunks.ts` | `ChunkWorld`: the square window of chunks that follows the view, detail by distance, grain, pool of workers. Per chunk: instanced columns or one surface (flat or natural), the items (see `flora.ts`), ambient occlusion baked in the colours; hidden out of view; `pick` for clicks |
+| `web/wallFx.ts` | The buildings' texture: bricks on the walls, rows of tiles on the sloped roofs, a faint grain on flat tops, from world position and normal in the shader (real buildings and blocks) |
 | `web/groundFx.ts` | The ground's grain: value noise of the world position in the ground materials' shader (strength `uGrain`, 0 = off) |
 | `web/mist.ts` | Mist puffs (soft sprites) over the mountain chunks, drifting and breathing (`animateMist` each frame) |
 | `web/flora.ts` | `Flora`: the items' 3D models from the Voxel Environment (models and sheets of `iso-config/asset-voxel-env`, read through `/asset-voxel-env/api/state`), 3 seeds per label, an 8-triangle proxy, the colour filter (`cFilter`) in the shader |
@@ -123,6 +124,8 @@ size, the view, the ground mode, the effects and the city are not.
   (measured: < 0.5 tile). The old meshes stay, shrunk (`ghost`), until every
   new chunk is drawn.
 - The city and the characters are in tiles: shown at grain 1 only.
+- At the coarsest grain (16) the zoom goes to 1.5 × the limit (`FAR_OUT`):
+  the world's edge and the sky show there.
 - Not past 16: the world's shapes (a few hundred tiles) become smaller than a
   sample and the picture turns to noise (tried up to 128).
 
@@ -182,6 +185,14 @@ size, the view, the ground mode, the effects and the city are not.
   vertices (shared ones darken the edges) hangs under each edge to hide the
   joins between details. In these modes, and with the occlusion, a chunk's new
   data marks its 8 neighbours dirty.
+- Trees (sheet VoxTree) keep their size and stand alone in their tile, as before.
+- Each other tile with an item shows 3 to 6 copies (`COPIES_MIN`, `COPIES_MAX` of
+  `chunks.ts`), at places, turns, sizes (× 0.75 to 1.25) and seeds drawn from
+  the tile's hash, so the same each time; those items are drawn 6× smaller
+  (`FLORA_SHRINK` of `flora.ts`; "small" is still judged on the size before it).
+  On a surface a copy's height is the bilinear mix of its cell's 4 corners.
+  The full-model budget counts 4.5 copies per item (1 per tree).
+- Defaults: "Sol" Naturel; every effect on except "Étalonnage".
 - "Taille des montagnes" is × 5 by default. It multiplies the levels over
   `mountLvl`, so a map config should put its mountain foot at level
   `mountLvl` (default-max does), or only the peaks grow.
@@ -211,8 +222,15 @@ size, the view, the ground mode, the effects and the city are not.
   through `/asset-voxel-building/api/state` at start, sent to the workers with
   the map config), grown and drawn in the worker (`buildings.ts`), one mesh
   each, lifted to the top of their level. The ones past the time budget are
-  boxes 2 to 4 tiles high. Characters walk on neither. With default-max:
+  boxes 2 to 4 tiles high (× 1.2). Walls are 20 % higher than the look's
+  (`stretchWalls`, `WALL_STRETCH`): heights under the eaves (lowest point of
+  the sloped faces reaching the top) are × 1.2, the roof above is only lifted. Characters walk on neither. With default-max:
   41 buildings, 36 real, about 4.5 s and 0.33 M triangles.
+- Characters are 0.5 tile high by default (inhabitants and player); the
+  player's jump, step and far camera are in character heights, so they are
+  doubled (2.4, 1.6, 60) and gravity is 56 heights / s² (28 tiles / s²).
+- Standing still, the player plays a random rigger animation every 2 s
+  (`IDLE_EVERY`, not Walk, Run, Jump, Fall, Die).
 - They stand on the column tops: in "Flat" and "Naturel" they can float or
   sink a little on slopes.
 

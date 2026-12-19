@@ -68,9 +68,9 @@ export const APP_LINKS: readonly AppLink[] = [
   {
     id: "game-world3d",
     icon: "🏔️",
-    name: "Monde 3D",
+    name: "3D World",
     path: "/game-world3d/",
-    hint: "Créer un nouveau monde et le voir en 3D",
+    hint: "Create a new world and walk it in 3D",
     section: "Game",
   },
   {

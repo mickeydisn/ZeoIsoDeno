@@ -4,6 +4,7 @@
  * settings, see the terrain in 3D, save it as a world of the World app.
  */
 import { mountAppNav } from "../../../libs/web/appNav.ts";
+import { mountHelpToggle, rememberSections } from "../../../libs/web/appShell.ts";
 import { byId, setStatusLine } from "../../../libs/web/dom.ts";
 import { fetchJson, jsonBody } from "../../../libs/web/http.ts";
 import { formatMapFiles, parseMapFiles } from "@iso-engine/generator/map/conf.ts";
@@ -50,7 +51,7 @@ function voxelData(files: { looks: Record<string, string>; kits: Record<string, 
       try {
         put(name, JSON.parse(text));
       } catch {
-        console.warn(`Bâtiments 3D : ${name} illisible`);
+        console.warn(`3D buildings: ${name} unreadable`);
       }
     }
   };
@@ -91,11 +92,11 @@ setInterval(() => {
   const p = world.progress();
   const tiles = world.side * world.grain;
   const grain = world.grain > 1 ? `, grain 1 case sur ${world.grain}` : "";
-  const town = world.city ? `, ville : ${world.city.roads} routes, ${world.city.buildings} bâtiments (${world.city.real} en 3D)` : "";
-  const load = p.ready < p.total || p.busy ? ` : ${p.ready} / ${p.total} chunks prêts…` : ` : ${p.total} chunks`;
+  const town = world.city ? `, city: ${world.city.roads} roads, ${world.city.buildings} buildings (${world.city.real} in 3D)` : "";
+  const load = p.ready < p.total || p.busy ? ` : ${p.ready} / ${p.total} chunks ready…` : ` : ${p.total} chunks`;
   const pl = world.plantStats();
-  const plants = pl.tris ? `, végétation ${(pl.tris / 1e6).toFixed(2)} M triangles (${pl.full} chunks détaillés, ${pl.proxy} simplifiés)` : "";
-  status(`Graine « ${conf.world.seed} », ${tiles} × ${tiles} cases${grain}${load}${town}${plants}`);
+  const plants = pl.tris ? `, vegetation ${(pl.tris / 1e6).toFixed(2)} M triangles (${pl.full} detailed chunks, ${pl.proxy} simplified)` : "";
+  status(`Seed "${conf.world.seed}", ${tiles} × ${tiles} tiles${grain}${load}${town}${plants}`);
 }, 500);
 
 /** Redraw only: the heights shown, mountains taller, plants (no new generation). */
@@ -105,7 +106,7 @@ function draw(): void {
 }
 
 function showLabels(): void {
-  byId("freqOut").textContent = `× ${(2 ** -Number(input("freq").value)).toFixed(2)} fréquence`;
+  byId("freqOut").textContent = `× ${(2 ** -Number(input("freq").value)).toFixed(2)} frequency`;
   byId("waterOut").textContent = input("water").value;
   byId("mountOut").textContent = input("mount").value;
 }
@@ -135,7 +136,7 @@ function readControls(): void {
 async function refresh(): Promise<void> {
   state = await fetchJson<ServerState>(`${API}/state`, { cache: "no-store" });
   select("worlds").replaceChildren(
-    new Option("Choisir…", ""),
+    new Option("Reload a world…", ""),
     ...state.worlds.map((w) => new Option(w.name, w.name)),
   );
 }
@@ -159,7 +160,7 @@ const num = (id: string) => Number(input(id).value);
 
 select("ground").addEventListener("change", () => world.setMode(select("ground").value as GroundMode));
 
-/** Reads the "Effets" section: what is on, its options shown, their values. */
+/** Reads the "Effects" section: what is on, its options shown, their values. */
 function setEffects(): void {
   const on = (id: string, opts: string) => {
     const v = input(id).checked;
@@ -175,7 +176,7 @@ function setEffects(): void {
   byId("sunHeightOut").textContent = `${num("sunHeight")}°`;
   byId("sunTurnOut").textContent = `${num("sunTurn")}°`;
   byId("aoStrengthOut").textContent = num("aoStrength").toFixed(2);
-  byId("aoReachOut").textContent = `${num("aoReach")} cases`;
+  byId("aoReachOut").textContent = `${num("aoReach")} tiles`;
   for (const id of ["saturation", "contrast", "warmth", "vignette"]) byId(`${id}Out`).textContent = num(id).toFixed(2);
   // what moves and the ground's grain: uniforms only, nothing is redrawn (the mist is made again)
   world.setWind(on("fxWind", "optWind") ? num("wind") : 0);
@@ -228,7 +229,7 @@ byId("saveForm").addEventListener("submit", async (e) => {
       jsonBody("PUT", { mapConfig: select("config").value, description: input("desc").value, files: formatMapFiles(conf) }),
     );
     await refresh();
-    status(`Monde « ${name} » enregistré.`);
+    status(`World "${name}" saved.`);
   } catch (error) {
     status((error as Error).message, true);
   }
@@ -236,7 +237,7 @@ byId("saveForm").addEventListener("submit", async (e) => {
 
 // ---------- tabs and player ----------
 
-/** The left menu's tabs: "Monde" (the world's settings) and "Joueur" (the character the user drives). */
+/** The left menu's tabs: "World" (the world's settings) and "Player" (the character the user drives). */
 for (const [tab, panel] of [["tabWorld", "panelWorld"], ["tabPlayer", "panelPlayer"]]) {
   byId(tab).addEventListener("click", () => {
     for (const [t, p] of [["tabWorld", "panelWorld"], ["tabPlayer", "panelPlayer"]]) {
@@ -256,7 +257,7 @@ byId("btnPRandom").addEventListener("click", () => {
 });
 select("pView").addEventListener("change", () => player.setView(select("pView").value as View));
 
-/** Reads the "Joueur" sliders. */
+/** Reads the "Player" sliders. */
 function setPlayer(): void {
   const o = player.opts;
   player.setSize(num("pSize"));
@@ -267,14 +268,14 @@ function setPlayer(): void {
   o.run = num("pRun");
   o.jump = num("pJump");
   o.step = num("pStep");
-  byId("pSizeOut").textContent = num("pSize").toFixed(1);
+  byId("pSizeOut").textContent = num("pSize").toFixed(2);
   byId("pFovOut").textContent = `${o.fov}°`;
   byId("pSensOut").textContent = String(o.sensitivity);
-  byId("pFarOut").textContent = `${o.far} × la taille`;
-  byId("pSpeedOut").textContent = `${o.speed} cases / s`;
+  byId("pFarOut").textContent = `${o.far} × size`;
+  byId("pSpeedOut").textContent = `${o.speed} tiles / s`;
   byId("pRunOut").textContent = `× ${o.run.toFixed(1)}`;
-  byId("pJumpOut").textContent = `${o.jump.toFixed(1)} × la taille`;
-  byId("pStepOut").textContent = `${o.step.toFixed(1)} × la taille`;
+  byId("pJumpOut").textContent = `${o.jump.toFixed(1)} × size`;
+  byId("pStepOut").textContent = `${o.step.toFixed(1)} × size`;
 }
 for (const id of ["pSize", "pFov", "pSens", "pFar", "pSpeed", "pRun", "pJump", "pStep"]) input(id).addEventListener("input", setPlayer);
 setPlayer();
@@ -328,21 +329,23 @@ window.addEventListener("keydown", (e) => {
 });
 
 mountAppNav("game-world3d");
+mountHelpToggle("game-world3d");
+rememberSections("game-world3d");
 
 try {
   // the items' models; without them the items stay cones
   try {
     const flora = new Flora(await fetchJson<VoxelEnvFiles>(`${VOXEL_API}/state`, { cache: "no-store" }));
     world.setFlora(flora);
-    if (flora.problems.length) console.warn("Végétation :", flora.problems);
+    if (flora.problems.length) console.warn("Vegetation:", flora.problems);
   } catch (e) {
-    console.warn("Végétation : modèles Voxel Environment non chargés, cônes à la place.", e);
+    console.warn("Vegetation: Voxel Environment models not loaded, using cones instead.", e);
   }
   // the city's real buildings; without them the city has blocks
   try {
     world.voxel = voxelData(await fetchJson(`${BUILDING_API}/state`, { cache: "no-store" }));
   } catch (e) {
-    console.warn("Bâtiments 3D : looks Voxel Building non chargés, blocs à la place.", e);
+    console.warn("3D buildings: Voxel Building looks not loaded, using blocks instead.", e);
   }
   await refresh();
   const names = Object.keys(state.configs);

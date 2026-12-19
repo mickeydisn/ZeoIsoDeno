@@ -45,7 +45,9 @@ export const LABEL_SCALE: Record<string, number> = {
   vox_crops_wheatStageA: 1.8,
   vox_crops_wheatStageB: 1.8,
 };
-/** Under this height in the world an item is small (pebbles): no proxy, drawn only near. */
+/** Every item but the trees is drawn this much smaller (several of them share a tile: see `COPIES_MIN` of chunks.ts). */
+export const FLORA_SHRINK = 1 / 6;
+/** Under this height in the world (before `FLORA_SHRINK`) an item is small (pebbles): no proxy, drawn only near. */
 const SMALL = 0.3;
 /** Quarter turns of each direction (the Voxel Environment's DIR_TURNS). */
 const TURNS: Record<string, number> = { NE: 0, NW: 1, SW: 2, SE: 3 };
@@ -63,6 +65,8 @@ export interface FloraLabel {
   shapes: FloraShape[];
   proxy: FloraShape | null;
   small: boolean;
+  /** A tree (sheet VoxTree): its own size, one per tile, in the middle of it. */
+  tree: boolean;
   /** Size in the world (SHEET_SCALE, LABEL_SCALE). */
   scale: number;
   /** Mean triangles of its shapes. */
@@ -230,15 +234,15 @@ export class Flora {
 
   constructor(files: VoxelEnvFiles | null) {
     const cone = coneShape();
-    this.labels = [{ name: "cone", shapes: [cone], proxy: cone, small: false, scale: 1, tris: cone.tris }];
+    this.labels = [{ name: "cone", shapes: [cone], proxy: cone, small: false, tree: true, scale: 1, tris: cone.tris }];
     if (!files) return;
     for (const [name, text] of Object.entries(files.models)) {
       try {
         const { conf, problems } = checkModel(JSON.parse(text));
         if (!problems.length) this.models.set(name, conf);
-        else this.problems.push(`modèle ${name} : ${problems[0]}`);
+        else this.problems.push(`model ${name}: ${problems[0]}`);
       } catch (e) {
-        this.problems.push(`modèle ${name} : ${(e as Error).message}`);
+        this.problems.push(`model ${name}: ${(e as Error).message}`);
       }
     }
     for (const [name, text] of Object.entries(files.sheets)) {
@@ -303,7 +307,8 @@ export class Flora {
           shapes,
           proxy: small ? null : proxyOf(meshes[0]),
           small,
-          scale,
+          tree: row.sheet === "VoxTree",
+          scale: row.sheet === "VoxTree" ? scale : scale * FLORA_SHRINK,
           tris: shapes.reduce((s, x) => s + x.tris, 0) / shapes.length,
         });
       } catch (e) {

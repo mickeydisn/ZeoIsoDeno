@@ -11,7 +11,7 @@
 </head>
 <body>
 <!--
-  Header: title and the file actions, then a row with the view settings and the status;
+  Header: title (Help checkbox under it), the view settings and the status;
   over three columns:
   sheets by folder (ui/fileList.ts) | the sheet with its modifiers (ui/stage.ts) |
   modifiers of the sheet, a row or a cell (ui/inspector.ts), "Tile iso set" and "Tile iso apply"
@@ -24,17 +24,6 @@
         <h1>Sheet Editor</h1>
         <p id="brandHint">Modifiers on the source sheets, by sheet, row or cell. Saving writes &lt;name&gt;_fixed.png for the Row Composer.</p>
       </div>
-      <div class="actions">
-        <button type="button" id="btnReload" title="Read the folders and the configs again">Reload</button>
-        <button type="button" id="btnRevert" disabled title="Drop the changes of this sheet since its last save">Revert</button>
-        <button type="button" id="btnSaveAll" disabled title="Save every changed folder">Save all</button>
-        <button type="button" class="primary" id="btnSave" disabled
-          title="Saves the folder's config and writes the _fixed.png of its changed sheets (Ctrl+S)">Save</button>
-        <button type="button" id="btnForce" disabled
-          title="Saves the folder's config and writes again the _fixed.png of every sheet, changed or not">Force</button>
-      </div>
-    </div>
-    <div class="top-row">
       <div class="params" id="guides" title="Guides are drawn on the stage only, never exported">
         <label class="field inline">View
           <input id="viewScale" type="number" min="0.1" max="4" step="0.05" value="1" inputmode="decimal">
@@ -49,6 +38,7 @@
   <div class="workspace">
     <aside class="sidebar">
       <div class="panel-h"><h2>Sheets</h2><p class="hint" id="totals"></p></div>
+      <p class="help">Search by folder or file name; the filter keeps only modified, unsaved or plain sheets.</p>
       <div class="list-tools">
         <input id="search" type="search" placeholder="Search folder, file" autocomplete="off" spellcheck="false">
         <select id="filter" aria-label="Filter sheets">
@@ -77,24 +67,45 @@
     </section>
 
     <aside class="inspector" id="inspector">
-      <details class="insp-sec disclose" id="sheetSec" open>
-        <summary><h2>Sheet</h2><span class="hint" id="sheetSize"></span></summary>
+      <details class="insp-sec disclose config-sec" id="secConfig" open>
+        <summary><h2 id="configTitle">Sheet</h2><span class="hint" id="configDir"></span></summary>
         <div class="inspector-body">
-          <form class="field-row rename-row" id="renameForm" autocomplete="off">
-            <label class="field" title="Renames the PNG, its _fixed.png, and the sheet in this folder's Sheet Editor and Row Composer configs">Name
-              <input id="sheetName" type="text" spellcheck="false" required></label>
-            <button type="submit" id="btnRename" disabled>Rename</button>
-          </form>
+        <div class="config-pick">
+          <span class="config-name" id="configName">No sheet</span>
+        </div>
+        <form class="field-row rename-row" id="renameForm" autocomplete="off">
+          <label class="field" title="Renames the PNG, its _fixed.png, and the sheet in this folder's Sheet Editor and Row Composer configs">New name
+            <input id="sheetName" type="text" spellcheck="false" required></label>
+          <button type="submit" id="btnRename" disabled>Rename</button>
+        </form>
+        <p class="help">Rename changes the PNG, its _fixed.png and the sheet in the Sheet Editor and Row Composer configs.</p>
+        <div class="btn-row file-actions">
+          <button type="button" id="btnReload" title="Read the folders and the configs again">Reload</button>
+          <button type="button" id="btnRevert" disabled title="Drop the changes of this sheet since its last save">Revert</button>
+          <button type="button" id="btnSaveAll" disabled title="Save every changed folder">Save all</button>
+          <button type="button" class="primary" id="btnSave" disabled
+            title="Saves the folder's config and writes the _fixed.png of its changed sheets (Ctrl+S)">Save</button>
+          <button type="button" id="btnForce" disabled
+            title="Saves the folder's config and writes again the _fixed.png of every sheet, changed or not">Force</button>
+        </div>
+        <p class="help">Save writes the changed sheets; Force writes every _fixed.png of the folder again; Revert drops this sheet's changes since its last save.</p>
+        </div>
+      </details>
+      <details class="insp-sec disclose" id="sheetSec" open>
+        <summary><h2>Sheet info</h2><span class="hint" id="sheetSize"></span></summary>
+        <div class="inspector-body">
           <dl class="stats" id="sheetStats"></dl>
           <p class="hint" id="sheetNote"></p>
           <div class="btn-row">
-            <a class="btn" id="composerLink" href="#" title="Open this folder in the Row Composer">Row Composer</a>
+            <a class="btn" id="composerLink" href="#" title="Open this folder in the Row Composer">Open in Row Composer</a>
             <button type="button" class="danger" id="btnClearSheet">Clear modifiers</button>
           </div>
+          <p class="help">Clear modifiers removes every change of the sheet, its rows and its cells.</p>
         </div>
       </details>
       <details class="insp-sec disclose" id="modSec" open>
         <summary><h2>Modifiers</h2><span class="hint" id="scopeLabel"></span></summary>
+        <p class="help">Pick where the modifiers apply: the whole sheet, the selected row or the selected cell. A cell wins over its row, a row over the sheet.</p>
         <div class="tabs" role="tablist" aria-label="Where the modifiers apply">
           <button type="button" role="tab" data-scope="sheet" aria-selected="true" title="Every cell of the sheet (1)">Sheet</button>
           <button type="button" role="tab" data-scope="row" aria-selected="false" title="Every cell of the selected row (2)">Row</button>
@@ -114,11 +125,14 @@
             <label class="check" title="Flip horizontally (F)"><input type="checkbox" id="modFlip"> Flip H</label>
             <label class="field">Mirror <select id="modMirror" title="Copy one half onto the other, cut at the cell centre (M)"></select></label>
           </div>
+          <p class="help">X and Y move the art in pixels; Scale resizes it; ScaleX and ScaleY stretch one axis on top of Scale. Flip H and Mirror change the shape of the cells.</p>
           <h3 class="sec">Colours</h3>
           <div class="tones" id="tones"></div>
+          <p class="help">Each slider changes one colour tone of the scope; a highlighted tone is set.</p>
           <div class="btn-row">
-            <button type="button" class="danger" id="btnResetScope">Reset</button>
+            <button type="button" class="danger" id="btnResetScope">Reset modifiers</button>
           </div>
+          <p class="help">Reset removes the modifiers of the current scope only.</p>
           <div class="content-row" id="cellContent" hidden>
             <p class="hint" id="contentText"></p>
             <div class="btn-row">
@@ -131,8 +145,9 @@
       </details>
       <div id="tileIsoMount"></div>
       <details class="insp-sec disclose" id="keysSec">
-        <summary><h2>Keys</h2></summary>
+        <summary><h2>Keys</h2><span class="hint">shortcuts</span></summary>
         <div class="inspector-body">
+          <p class="help">Shortcuts work when the stage has the focus, not while typing in a field.</p>
           <dl class="stats">
             <dt>Click</dt><dd>select a cell and its row</dd>
             <dt>Drag</dt><dd>move the current scope</dd>

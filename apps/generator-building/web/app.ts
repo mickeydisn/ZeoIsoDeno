@@ -81,6 +81,10 @@ export class EditorApp implements EditorContext {
     normalizeConfig(this.state.cfg);
     const { cfg } = this.state;
     this.configRoot.innerHTML = renderConfigPanel(cfg);
+    const grow = cfg.phases.filter((p) => p.kind === "grow").length;
+    byId("phaseSum").textContent = cfg.phases.length
+      ? `${grow} grow · ${cfg.phases.length - grow} close`
+      : "none";
     this.leftRoot.innerHTML = renderLayersPanel(this.state);
     this.restoreOpen(this.leftRoot);
     this.thumbs.draw(this.leftRoot, cfg);

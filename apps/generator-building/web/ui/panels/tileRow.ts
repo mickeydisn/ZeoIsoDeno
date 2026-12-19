@@ -119,11 +119,11 @@ export function renderTileRow(
       <span class="small">${esc(t.name || "")}</span>
       <label><input type="checkbox" data-fr="${i}"${
     t.isFrise ? " checked" : ""
-  }> frise</label>
+  }> Frise</label>
       <label><input type="checkbox" data-em="${i}"${
     t.empty ? " checked" : ""
-  }> empty</label>
-      <span><button data-dt="${i}">✕ delete</button></span>
+  }> Empty</label>
+      <span><button data-dt="${i}" title="delete this tile">✕ Delete tile</button></span>
     </div>
     ${renderTileAssets(t, i, file)}
   </div></details>`;

@@ -200,7 +200,7 @@ function fieldRow(conf: MapConf, base: Path, f: MapField): string {
   return `<div class="frow${changedCls(conf, path)}" ${pathAttr(path)}>
     <label title="${esc(f.hint)}">${esc(f.label)}</label>
     <div class="fctl">${ctl}${resetBtn(path, f.label)}</div>
-    <p class="fhint">${esc(f.hint)}</p>
+    <p class="help fhint">${esc(f.hint)}</p>
   </div>`;
 }
 
@@ -565,7 +565,7 @@ function biomesTab(v: InspectorView): string {
         <div class="fctl"><span class="swatch" style="background:${
         swatch(c.biomes.special[k])
       }"></span>${select(c, p, opts)}${resetBtn(p)}</div>
-        <p class="fhint">${esc(SPECIAL_INFO[k])}</p></div>`;
+        <p class="help fhint">${esc(SPECIAL_INFO[k])}</p></div>`;
     }).join("")
   }</div>`;
   return `
@@ -650,7 +650,7 @@ function biomeEditor(v: InspectorView): string {
     `<div class="frow${changedCls(c, path)}" ${pathAttr(path)}><label title="${
       esc(hint)
     }">${label}</label>
-      <div class="fctl">${ctl}${resetBtn(path, label)}</div><p class="fhint">${
+      <div class="fctl">${ctl}${resetBtn(path, label)}</div><p class="help fhint">${
       esc(hint)
     }</p></div>`;
   const types = Object.keys(c.relief.types).map((t) => ({ value: t }));

@@ -54,7 +54,8 @@ export function createInitialState(): EditorState {
     start: { x: 0, y: 0 },
     result: null,
     bounds: null,
-    openSections: new Set(["edgeTypes"]),
+    // Every rendered section starts closed (side menu rule: Generate is open).
+    openSections: new Set(),
     selectedLink: null,
     origin: null,
   };

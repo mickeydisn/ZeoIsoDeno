@@ -71,6 +71,7 @@ export class BuildingAssetApp implements AppContext {
     faces: true,
     highlight: true,
     tab: "tile",
+    insp: "tile",
     filter: "all",
     seed: 1,
     size: "",
@@ -209,6 +210,8 @@ export class BuildingAssetApp implements AppContext {
     s.variant = opts.variant ?? (changedTile ? 0 : s.variant);
     s.asset = opts.asset !== undefined ? opts.asset : changedTile ? null : s.asset;
     if (opts.focus) s.focus = opts.focus;
+    // Picking a tile (list, stage, issue, keys) shows its drawing in the right menu.
+    if (tile && this.prefs.insp !== "tile") this.setInspectorTab("tile");
     this.clampSelection();
     this.history.seal();
     this.updateHash();
@@ -231,6 +234,14 @@ export class BuildingAssetApp implements AppContext {
     this.history.push(this.config, label, coalesce);
     this.config = next;
     this.changed();
+  }
+
+  /** Shows the right menu's tab: the selected tile type, or the whole building. */
+  setInspectorTab(insp: ViewPrefs["insp"]): void {
+    if (this.prefs.insp === insp) return;
+    this.prefs.insp = insp;
+    writeLocal(STORE_KEY, { ...this.prefsJson(), building: this.current });
+    this.inspector.render();
   }
 
   sealHistory(): void {
@@ -350,7 +361,14 @@ export class BuildingAssetApp implements AppContext {
     const dirty = this.dirty;
     byId<HTMLButtonElement>("btnSave").disabled = !dirty;
     byId<HTMLButtonElement>("btnRevert").disabled = !dirty;
-    byId("btnSave").textContent = dirty ? "Save ●" : "Save";
+    byId("configName").textContent = this.current ?? "No building";
+    byId("configDirty").hidden = !dirty;
+    this.syncUndo();
+  }
+
+  private syncUndo(): void {
+    byId<HTMLButtonElement>("btnUndo").disabled = !this.history.canUndo;
+    byId<HTMLButtonElement>("btnRedo").disabled = !this.history.canRedo;
   }
 
   /** The open building's line of the list follows the edits (coverage, issues). */
@@ -447,6 +465,8 @@ export class BuildingAssetApp implements AppContext {
     byId("btnRevert").addEventListener("click", () => this.revert());
     byId("btnDuplicate").addEventListener("click", () => void this.duplicate());
     byId("btnNewLook").addEventListener("click", () => void this.duplicate(true));
+    byId("btnUndo").addEventListener("click", () => this.undo());
+    byId("btnRedo").addEventListener("click", () => this.undo(true));
     const scale = byId<HTMLInputElement>("viewScale");
     scale.addEventListener("change", () => this.setPrefs({ scale: Number(scale.value) }));
     const bg = byId<HTMLSelectElement>("viewBg");
@@ -529,6 +549,7 @@ export class BuildingAssetApp implements AppContext {
     if (BACKGROUNDS.includes(saved.bg as Background)) p.bg = saved.bg as Background;
     for (const k of ["grid", "faces", "highlight"] as const) if (typeof saved[k] === "boolean") p[k] = saved[k] as boolean;
     if (saved.tab === "tile" || saved.tab === "building") p.tab = saved.tab;
+    if (saved.insp === "tile" || saved.insp === "building") p.insp = saved.insp;
     if (saved.filter === "all" || saved.filter === "none" || saved.filter === "issues") p.filter = saved.filter;
     if (typeof saved.seed === "number" && Number.isFinite(saved.seed)) p.seed = saved.seed;
     if (typeof saved.size === "string") p.size = saved.size;

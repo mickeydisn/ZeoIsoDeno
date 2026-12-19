@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
 /**
  * Left column: the map config and the city area (the Position and Map
- * filters panels are lib/web/navMap.ts'), the city config files, the result
- * of the last run.
+ * filters panels are lib/web/navMap.ts'), the result of the last run.
+ * The config picker of the right menu is rendered here too.
  */
 import { esc } from "../../../../libs/web/dom.ts";
 import { isDirty, type LoadedConf } from "@iso-engine/generator/city/model.ts";
@@ -12,28 +12,25 @@ import {
   type TerrainParams,
 } from "@iso-engine/generator/city/sim/terrain.ts";
 
+/** Short text in the summary of a section, readable while it is closed. */
+function setHint(id: string, text: string): void {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+}
+
+/** The config picker of the right menu: one option per file, a bullet marks unsaved changes. */
 export function renderConfigList(
-  root: HTMLElement,
+  root: HTMLSelectElement,
   configs: Map<string, LoadedConf>,
   current: string,
 ): void {
   root.innerHTML = [...configs.entries()].map(([name, c]) => {
-    const dirty = isDirty(c);
-    return `<button type="button" class="menu-item${
-      name === current ? " is-active" : ""
-    }" data-name="${esc(name)}"
-        title="${esc(c.conf.description || name)}">
-      <span class="name">${esc(name)}</span>
-      ${
-      c.problems.length
-        ? `<span class="badge partial" title="${
-          esc(c.problems.join("\n"))
-        }">fixed</span>`
-        : ""
-    }
-      ${dirty ? `<span class="dirty-dot" title="Unsaved changes"></span>` : ""}
-    </button>`;
-  }).join("") || `<p class="hint">No config.</p>`;
+    const flags = (isDirty(c) ? " (unsaved)" : "") +
+      (c.problems.length ? " (fixed)" : "");
+    return `<option value="${esc(name)}"${name === current ? " selected" : ""}${
+      c.conf.description ? ` title="${esc(c.conf.description)}"` : ""
+    }>${esc(name)}${flags}</option>`;
+  }).join("") || `<option value="">No config</option>`;
 }
 
 const TERRAIN_FIELDS: {
@@ -74,9 +71,10 @@ export function renderMapConf(
   const r = TERRAIN_RANGES;
   const names = maps.includes(t.map) ? maps : [t.map, ...maps];
   const c = areaCentre(t);
+  setHint("mapConfHint", `${t.map} · ${t.size}×${t.size} tiles`);
   root.innerHTML = `
     <div class="field-row">
-      <label class="field" title="Map config of iso-config/generator-map/: the same terrain as the Map Generator and the World">Map
+      <label class="field" title="Map config of iso-config/generator-map/: the same terrain as the Map Generator and the World">Map config
         <select id="t-map" data-t="map">${
     names.map((n) =>
       `<option${n === t.map ? " selected" : ""}>${esc(n)}</option>`
@@ -85,7 +83,7 @@ export function renderMapConf(
       </label>
       <a class="btn map-link" href="../generator-map/#${
     encodeURIComponent(t.map)
-  }" title="Open this map config in the Map Generator">Edit</a>
+  }" title="Open this map config in the Map Generator">Edit map</a>
     </div>
     <div class="tgrid">
       ${
@@ -101,11 +99,12 @@ export function renderMapConf(
     <div class="row start-row">
       <span title="World tile at the centre of the city area">City at <b class="mono">(${c.x}, ${c.y})</b></span>
       <span class="btn-row">
-        <button type="button" data-act="goto-city" title="Centre the map on the city">Go to</button>
-        <button type="button" data-act="city-here" title="Move the city to the centre of the map">Here</button>
+        <button type="button" data-act="goto-city" title="Centre the map on the city">Go to city</button>
+        <button type="button" data-act="city-here" title="Move the city to the centre of the map">Move here</button>
+        <button type="button" data-act="reset-area" title="Back to the default area size and building tiles">Reset</button>
       </span>
     </div>
-    <p class="hint">Click the map to grow the city there: the area (dashed) is a square around the click. Preview only: not saved in the config.</p>`;
+    <p class="help">Click the map to grow the city there: the area (dashed) is a square around the click.</p>`;
 }
 
 export function renderStats(
@@ -114,15 +113,29 @@ export function renderStats(
   error: string,
 ): void {
   if (error) {
+    setHint("statsHint", "failed");
     root.innerHTML = `<p class="warn-line">${esc(error)}</p>`;
     return;
   }
   if (!r) {
+    setHint("statsHint", "running…");
     root.innerHTML = `<p class="hint">Running…</p>`;
     return;
   }
   const s = r.stats;
   const c = r.input.conf;
+  const problems = (s.idleRoadSteps ? 1 : 0) +
+    (s.buildings < c.mainBuilding.count ? 1 : 0) +
+    (s.buildingsWithoutPath ? 1 : 0);
+  setHint(
+    "statsHint",
+    `${s.buildings} building${s.buildings === 1 ? "" : "s"} · ${
+      s.roads + s.crossings + s.connects
+    } roads` +
+      (problems
+        ? ` · ${problems} warning${problems === 1 ? "" : "s"}`
+        : " · ok"),
+  );
   const line = (label: string, value: string, cls = "", title = "") =>
     `<tr class="${cls}"${
       title ? ` title="${esc(title)}"` : ""
@@ -137,7 +150,7 @@ export function renderStats(
   }
     ${
     line(
-      "Idle road steps",
+      "Idle road steps (unused)",
       `${s.idleRoadSteps} / ${c.count}`,
       s.idleRoadSteps ? "is-warn" : "",
       "Steps where no node could grow: the city stopped early.",

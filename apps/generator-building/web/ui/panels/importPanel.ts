@@ -180,6 +180,7 @@ export class ImportPanel {
     this.root.innerHTML = `<div class="row">
         <label>preset <select id="im-src" class="grow"><option value="">choose a file…</option>${files}</select></label>
       </div>
+      <p class="help">Copies the layers of another config file into this one, renamed by the prefix; the shared layer is never merged twice.</p>
       ${body}
       <div id="im-undo-row"></div>`;
     this.renderPreview();

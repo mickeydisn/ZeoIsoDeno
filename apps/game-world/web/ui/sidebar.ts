@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * Left column: the saved worlds, the new world form's config list.
+ * Right column: the worlds select and the new world form's config list.
  * Right column: the tile under the pointer. The position panel is lib/web/mapPosition.ts.
  */
 import { esc } from "../../../../libs/web/dom.ts";
@@ -18,29 +18,18 @@ import {
   type WorldInfo,
 } from "../types.ts";
 
+/** The worlds in the World section's select: name, map config and saved tiles. */
 export function renderWorldList(
-  root: HTMLElement,
+  select: HTMLSelectElement,
   worlds: readonly WorldInfo[],
   current: string,
 ): void {
-  root.innerHTML =
-    worlds.map((w) =>
-      `<button type="button" class="menu-item${
-        w.name === current ? " is-active" : ""
-      }" data-name="${esc(w.name)}"
-        title="${
-        esc(
-          [w.description, w.file, `map config: ${w.mapConfig}`].filter(Boolean)
-            .join("\n"),
-        )
-      }">
-      <span class="name">${esc(w.name)}</span>
-      <span class="hint">${esc(w.mapConfig)}</span>
-      <span class="badge ${
-        w.tiles ? "used" : "empty"
-      }" title="${w.tiles} saved tiles in ${w.chunks} chunks">${w.tiles}</span>
-    </button>`
-    ).join("") || `<p class="hint">No world.</p>`;
+  select.innerHTML = worlds.map((w) =>
+    `<option value="${esc(w.name)}" title="${
+      esc([w.description, w.file].filter(Boolean).join("\n"))
+    }">${esc(w.name)} · ${esc(w.mapConfig)} · ${w.tiles}</option>`
+  ).join("") || `<option value="">No world</option>`;
+  select.value = current;
 }
 
 export function renderConfigOptions(

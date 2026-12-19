@@ -188,7 +188,7 @@ export function renderLinkList(
       </div>`;
     })
     .join("");
-  return `<details class="insp-sec disclose" data-open="links"><summary><h2>Links between layers</h2><span class="hint">${cross.length} · by depth from X</span></summary>
+  return `<details class="insp-sec disclose" data-open="links"><summary><h2>Links between layers</h2><span class="hint">${cross.length} links · tick to enable</span></summary>
     <div class="inspector-body tight">${
     rows || `<div class="hint">No link yet.</div>`
   }</div></details>`;

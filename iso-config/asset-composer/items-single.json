@@ -4,7 +4,7 @@
   "input_path": "asset-gen/items-single",
   "output_path": "asset-opti/items-single",
   "image_scale": 0.9,
-  "active_group": "gemini-arme",
+  "active_group": "gemini-items",
   "show_tiles": true,
   "show_form": true,
   "sheets": {

@@ -22,7 +22,7 @@ import {
   findLink,
   setLinkEnabled,
 } from "@iso-engine/generator/building/config/mutations.ts";
-import { dataNum, delegate, esc } from "../../../../../libs/web/dom.ts";
+import { byId, dataNum, delegate, esc } from "../../../../../libs/web/dom.ts";
 
 const ICON = { error: "✖", warn: "⚠", info: "ℹ" };
 const DEFAULT_SEEDS = 12;
@@ -64,20 +64,23 @@ export class CheckPanel {
   update(cfg: BuildingConfig): void {
     this.buttons = [];
     const issues = checkGraph(cfg);
+    this.summary(issues);
     const list = issues.length
       ? `<ul class="ck-list">${
         issues.map((i) => this.issueRow(i)).join("")
       }</ul>`
       : `<div class="small">✔ No problem found in the link graph.</div>`;
     this.root.innerHTML = `${list}
+      <p class="help">Instant checks of the link graph, rerun after every edit; a link button in a row switches that link off.</p>
       <div class="row">
         ${
       this.running
         ? `<button id="ck-stop">Stop</button><span class="small">testing… ${this.running.done}/${this.running.total} runs</span>`
         : `<button id="ck-run" title="generate the seeds as is, then with each enabled link switched off, and compare">Test links</button>`
     }
-        <label class="small" title="seeds generated per run">on <input id="ck-seeds" type="number" min="1" max="100" value="${this.seeds}"> seeds</label>
+        <label class="small" title="seeds generated per run">with <input id="ck-seeds" type="number" min="1" max="100" value="${this.seeds}"> seeds</label>
       </div>
+      <p class="help">Test links generates the seeds as is, then with each enabled link switched off, to show which links matter.</p>
       ${
       this.report
         ? this.renderReport(
@@ -86,6 +89,19 @@ export class CheckPanel {
         )
         : ""
     }`;
+  }
+
+  /** Summary of the closed "Check" section: counts by level. */
+  private summary(issues: GraphIssue[]): void {
+    const n = (level: GraphIssue["level"]) =>
+      issues.filter((i) => i.level === level).length;
+    const errors = n("error"), warns = n("warn");
+    const el = byId("checkSum");
+    el.textContent = errors || warns
+      ? [errors && `${errors} ✖`, warns && `${warns} ⚠`].filter(Boolean).join(" · ")
+      : "✔ no problem";
+    el.classList.toggle("ck-error", errors > 0);
+    el.classList.toggle("ck-warn", !errors && warns > 0);
   }
 
   private issueRow(issue: GraphIssue): string {

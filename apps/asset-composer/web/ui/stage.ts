@@ -57,7 +57,9 @@ export class StageView {
       state.groups[0];
     const node = (row: RowSlice | undefined) =>
       row ? [this.rowNode(row, active.name)] : [];
-    els.stageTitle.textContent = active.name;
+    els.stageTitle.textContent = active.name === NOT_USED
+      ? "Rows in no group"
+      : active.name;
     this.ticker.clear();
     this.animRows.clear();
 

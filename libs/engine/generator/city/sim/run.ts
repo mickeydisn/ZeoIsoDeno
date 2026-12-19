@@ -163,8 +163,11 @@ export function runOnStore(
   // Back to local coordinates.
   for (const n of run.nodes) (n.x -= x0), (n.y -= y0);
   for (const s of run.steps) {
-    s.from = s.from[0] < 0 ? s.from : shift(s.from, x0, y0);
-    s.to = s.to[0] < 0 ? s.to : shift(s.to, x0, y0);
+    // A "none" step has no ends ([-1, -1]); world tiles can be negative, so test the kind, not the sign.
+    if (s.kind !== "none") {
+      s.from = shift(s.from, x0, y0);
+      s.to = shift(s.to, x0, y0);
+    }
     if (s.path) {
       for (let i = 0; i < s.path.length; i += 2) {
         (s.path[i] -= x0), (s.path[i + 1] -= y0);

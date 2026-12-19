@@ -8,13 +8,13 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { blend } from "../../../libs/3d-web/character/pose.ts";
-import { PLAYBACK } from "../../../libs/3d-web/character/constants.ts";
+import { PLAYBACK, STICK_PRESETS } from "../../../libs/3d-web/character/constants.ts";
 import type { Pose } from "../../../libs/3d-web/character/types.ts";
-import { type Character, disposeCharacter, makeCharacter } from "./actors.ts";
+import { ANIMATIONS, type Character, disposeCharacter, makeCharacter } from "./actors.ts";
 
 export type View = "first" | "third";
 
-/** What the "Joueur" tab sets. */
+/** What the "Player" tab sets. */
 export interface PlayerOptions {
   species: string;
   /** Height of the character, in tiles. */
@@ -35,18 +35,18 @@ export interface PlayerOptions {
 
 export const PLAYER_DEFAULTS: PlayerOptions = {
   species: "Human",
-  size: 1,
+  size: 0.5,
   speed: 4,
   run: 2.2,
-  jump: 1.2,
-  step: 0.8,
+  jump: 2.4,
+  step: 1.6,
   fov: 70,
   sensitivity: 25,
-  far: 30,
+  far: 60,
 };
 
-/** Gravity, character heights per second². */
-const GRAVITY = 28;
+/** Gravity, character heights per second² (28 tiles / s² at the default size 0.5). */
+const GRAVITY = 56;
 /** Nearest camera in third person, in character heights: nearer is first person. */
 const NEAR = 1.6;
 /** Camera distance factor per wheel pixel (a 100-pixel notch: × 1.22). */
@@ -55,6 +55,11 @@ const ZOOM = 0.002;
 const PUSH = 250;
 /** Eye height in first person, share of the character's height. */
 const EYE = 0.9;
+/** Standing still, the player plays another random animation every IDLE_EVERY seconds (as the iso game's characters). */
+const IDLE_EVERY = 2;
+/** Moves that look wrong on the spot: never drawn for a standing player. */
+const NOT_IDLE = new Set(["Walk", "Run", "Jump", "Fall", "Die"]);
+const IDLE_ANIMATIONS = ANIMATIONS.filter((a) => !NOT_IDLE.has(a));
 
 type Ground = (x: number, z: number) => { y: number; dry: boolean } | null;
 
@@ -80,6 +85,9 @@ export class Player {
   private anim = "";
   private frames: Pose[] = [];
   private animTime = 0;
+  /** The random animation played while standing, and for how long it has played (s). */
+  private idleAnim = "";
+  private idleTime = 0;
 
   constructor() {
     this.setSpecies(this.opts.species);
@@ -95,6 +103,7 @@ export class Player {
     this.char = makeCharacter(name);
     this.group.add(this.char.root);
     this.anim = "";
+    this.idleAnim = "";
     this.setSize(this.opts.size);
   }
 
@@ -246,11 +255,20 @@ export class Player {
   private animate(dt: number, moving: boolean, running = false): void {
     const c = this.char;
     if (!c) return;
-    const name = !this.onGround && this.landed ? (this.vy > 0 ? "Jump" : "Fall") : moving ? (running ? "Run" : "Walk") : "Idle";
+    let name = !this.onGround && this.landed ? (this.vy > 0 ? "Jump" : "Fall") : moving ? (running ? "Run" : "Walk") : "Idle";
+    if (name === "Idle") {
+      // standing: a new random animation every IDLE_EVERY seconds
+      this.idleTime += dt;
+      if (!this.idleAnim || this.idleTime >= IDLE_EVERY) {
+        this.idleAnim = IDLE_ANIMATIONS[Math.floor(Math.random() * IDLE_ANIMATIONS.length)];
+        this.idleTime = 0;
+      }
+      name = this.idleAnim;
+    } else this.idleAnim = "";
     if (name !== this.anim) {
       this.anim = name;
       this.frames = c.decorate(c.presets[name]());
-      c.rig.stick.visible = false;
+      c.rig.stick.visible = STICK_PRESETS.has(name);
     }
     const fps = moving ? (running ? 12 : 8) : PLAYBACK.DEFAULT_FPS;
     this.animTime += dt * fps;

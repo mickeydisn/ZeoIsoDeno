@@ -1,6 +1,8 @@
 /// <reference lib="dom" />
 /**
- * Right column: the drawing of the selected tile type.
+ * Right column, two tabs: "Tile" (the drawing of the selected tile type: Tile,
+ * Variants, Stack, Colour) and "Whole building" (its look: Layers, Building
+ * colours, Sizes, Check, Keys). Picking a tile shows the Tile tab.
  * - Tile: pick (cell / building), empty, ground colours rgb / rgbT; with several
  *   tiles selected, these apply to all of them.
  * - Variants: one card per variant (name, weight and share, on / off,
@@ -52,7 +54,7 @@ import { formatSufix, parseSufix, SUFIX_NEUTRAL, SUFIX_RANGES, type SufixValues 
 import type { TileAsset, TileRef } from "../types.ts";
 import type { AppContext } from "./context.ts";
 
-type SectionId = "tile" | "variants" | "stack" | "colour" | "bcolours" | "sizes" | "ltint" | "check";
+type SectionId = "tile" | "variants" | "stack" | "colour" | "bcolours" | "sizes" | "ltint" | "check" | "keys";
 
 /** Seeds per size of the Check section. */
 const CHECK_SEEDS = 20;
@@ -71,7 +73,8 @@ const SLIDERS: [keyof SufixValues, string, string][] = [
 
 export class InspectorView {
   private readonly root = byId("inspector");
-  private readonly closed = new Set<string>(["bcolours-tile"]);
+  /** The sections folded: all of them at start, then as the user opens and closes them. */
+  private readonly closed = new Set<string>(["tile", "variants", "stack", "colour", "bcolours", "sizes", "ltint", "check", "keys"]);
   /** The layer whose colour is being edited. */
   private editingLayer: string | null = null;
   /** The building colour being edited: its text now (it changes as the sliders move). */
@@ -107,19 +110,24 @@ export class InspectorView {
     const ref = ctx.tile();
     const nodes: Node[] = [];
     if (!ctx.config) nodes.push(h("p", { class: "hint pad" }, "Pick a building on the left."));
-    else if (!ref) {
-      nodes.push(h("p", { class: "hint pad" }, "Pick a tile type on the left, or a cell of the Building tab."));
-      nodes.push(this.buildingColoursSec("bcolours"), this.sizesSec(), this.layerTintSec(), this.checkSec());
-    } else {
-      const d = ref.tile;
-      nodes.push(this.tileSec(ref), this.variantsSec(ref));
-      const v = d.variants[ctx.sel.variant];
-      if (v) nodes.push(this.stackSec(ref, ctx.sel.variant));
-      const a = v?.assets[ctx.sel.asset ?? -1];
-      if (a) nodes.push(this.colourSec(a));
-      nodes.push(this.buildingColoursSec("bcolours-tile"), this.sizesSec(), this.layerTintSec(), this.checkSec());
+    else {
+      nodes.push(this.tabs(ref));
+      if (ctx.prefs.insp === "building") {
+        nodes.push(this.layerTintSec(), this.buildingColoursSec("bcolours"), this.sizesSec(), this.checkSec(), this.keysSec());
+      } else if (!ref) {
+        nodes.push(h("p", { class: "hint pad" }, "Pick a tile type on the left, or click a cell of the building in the middle."));
+      } else {
+        const d = ref.tile;
+        nodes.push(this.tileSec(ref), this.variantsSec(ref));
+        const v = d.variants[ctx.sel.variant];
+        if (v) nodes.push(this.stackSec(ref, ctx.sel.variant));
+        const a = v?.assets[ctx.sel.asset ?? -1];
+        if (a) nodes.push(this.colourSec(a));
+      }
     }
-    this.root.replaceChildren(...nodes);
+    // The Config section (first child, in the page) stays; only the sections after it are rebuilt.
+    const config = this.root.querySelector(":scope > .config-sec");
+    this.root.replaceChildren(...(config ? [config] : []), ...nodes);
     this.drawCanvases();
     if (focusId) {
       const el = document.getElementById(focusId) as HTMLInputElement | null;
@@ -131,6 +139,48 @@ export class InspectorView {
   /** Draws the pictures again (images arrived). */
   redraw(): void {
     this.drawCanvases();
+  }
+
+  /** The two tabs: what the fields below change. */
+  private tabs(ref: TileRef | undefined): HTMLElement {
+    const tab = this.ctx.prefs.insp;
+    const warn = this.health?.result.warnings.length ?? 0;
+    const n = this.ctx.sel.multi.length;
+    return h(
+      "div",
+      { class: "tabs insp-tabs", attrs: { role: "tablist", "aria-label": "What to edit" } },
+      h("button", {
+        type: "button",
+        attrs: { role: "tab", "aria-selected": String(tab === "tile") },
+        dataset: { act: "insp-tab", tab: "tile" },
+        title: "The drawing of the selected tile type: its variants and their assets",
+      }, n > 1 ? `${n} tiles` : ref ? `Tile ${ref.name}` : "Tile"),
+      h("button", {
+        type: "button",
+        attrs: { role: "tab", "aria-selected": String(tab === "building") },
+        dataset: { act: "insp-tab", tab: "building" },
+        title: "The look of the whole building: layer colours and storeys, its colours, sizes, check",
+      }, "Whole building", warn ? h("span", { class: "badge warn" }, String(warn)) : null),
+    );
+  }
+
+  private keysSec(): HTMLDetailsElement {
+    const keys: [string, string][] = [
+      ["Click", "a tile in the list or a cell of the building: edit it"],
+      ["Ctrl/⌘+click", "select several tiles (Shift: a range)"],
+      ["↑ ↓", "previous / next tile"],
+      ["← →", "previous / next variant"],
+      ["T / B", "middle view: one tile / the building"],
+      ["R / V", "building: new seed / other variants"],
+      ["Ctrl+C / V", "copy / paste the asset, variant or tile"],
+      ["Ctrl+Z / Y", "undo / redo"],
+      ["Ctrl+S", "save"],
+      ["Esc", "back to one selected tile"],
+    ];
+    return this.section("keys", "Keys", "", [
+      h("p", { class: "help" }, "Shortcuts of this editor. They do not work while you type in a field."),
+      h("dl", { class: "stats" }, ...keys.flatMap(([k, what]) => [h("dt", null, k), h("dd", null, what)])),
+    ]);
   }
 
   private section(id: SectionId | "bcolours-tile", title: string, hint: string, body: Node[], extra?: Node): HTMLDetailsElement {
@@ -161,23 +211,30 @@ export class InspectorView {
         { class: "hint mono faces" },
         `N ${t.face[0] ?? "∅"} · E ${t.face[1] ?? "∅"} · S ${t.face[2] ?? "∅"} · W ${t.face[3] ?? "∅"}`,
       ),
+      h("p", { class: "help" }, "Variant picked: whether each cell rolls its own variant, or the whole building rolls once. Clear items draws bare ground."),
       h(
         "div",
         { class: "field-row" },
         h(
           "label",
           { class: "field", title: "cell: each cell rolls its variant; building: one roll per building for this tile type (every wall of a house alike)" },
-          "Pick",
+          "Variant picked",
           h(
             "select",
             { id: "f-pick", dataset: { f: "pick" } },
-            h("option", { value: "cell", selected: t.pick !== "building" }, "each cell"),
-            h("option", { value: "building", selected: t.pick === "building" }, "once per building"),
+            h("option", { value: "cell", selected: t.pick !== "building" }, "on each cell (mixed)"),
+            h("option", { value: "building", selected: t.pick === "building" }, "once per building (all alike)"),
           ),
         ),
-        h("label", { class: "check", title: "Clear the tile's items (with no variant: drawn as bare ground)" }, h("input", { id: "f-empty", type: "checkbox", checked: !!t.empty, dataset: { f: "empty" } }), " Empty"),
+        h("label", { class: "check", title: "Clear the tile's items (with no variant: drawn as bare ground)" }, h("input", { id: "f-empty", type: "checkbox", checked: !!t.empty, dataset: { f: "empty" } }), " Clear items"),
       ),
-      h("div", { class: "field-row" }, colour("rgb", "Ground", "Ground colour of the tile (rgb)"), colour("rgbT", "Ground T", "Ground colour drawn first (rgbT)")),
+      h(
+        "details",
+        { class: "off" },
+        h("summary", { class: "hint" }, t.rgb || t.rgbT ? "Ground colours (set)" : "Ground colours"),
+        h("div", { class: "field-row" }, colour("rgb", "Ground", "Ground colour of the tile (rgb)"), colour("rgbT", "Ground T", "Ground colour drawn first (rgbT)")),
+      ),
+      h("p", { class: "help" }, "Ground colours paint the tile under its assets. Copy tile and Paste move a whole tile's drawing to another tile type."),
       h(
         "div",
         { class: "btn-row" },
@@ -209,29 +266,41 @@ export class InspectorView {
           h(
             "div",
             { class: "variant-row" },
-            h("label", { class: "check", title: "Off: weight 0, kept but never rolled" }, h("input", { type: "checkbox", checked: v.weight > 0, dataset: { f: "von", i: String(i) } }), " on"),
-            h("label", { class: "field inline", title: "Weight: the variant is rolled weight / total of the time" }, "w", h("input", { id: `v-w-${i}`, type: "number", min: "0", step: "1", value: String(v.weight), dataset: { f: "vweight", i: String(i) } })),
-            h("span", { class: "share" }, `${Math.round(shares[i] * 1000) / 10} %`),
+            h("label", { class: "check", title: "Off: kept, but the game never draws it (weight 0)" }, h("input", { type: "checkbox", checked: v.weight > 0, dataset: { f: "von", i: String(i) } }), " Used"),
+            h("label", { class: "field inline", title: "Weight: the higher, the more often the game picks this variant" }, "Weight", h("input", { id: `v-w-${i}`, type: "number", min: "0", step: "1", value: String(v.weight), dataset: { f: "vweight", i: String(i) } })),
+            h("span", { class: "share", title: "How often the game picks it" }, `${Math.round(shares[i] * 1000) / 10} %`),
             h("span", { class: "hint" }, `${v.assets.length} asset${v.assets.length === 1 ? "" : "s"}`),
           ),
         ),
         h(
           "div",
           { class: "variant-acts" },
-          h("button", { type: "button", class: "ico", title: "Duplicate", dataset: { act: "vdup", i: String(i) } }, "⧉"),
-          h("button", { type: "button", class: "ico", title: "Copy (paste on another tile)", dataset: { act: "vcopy", i: String(i) } }, "⎘"),
-          h("button", { type: "button", class: "ico danger", title: "Remove", dataset: { act: "vdel", i: String(i) } }, "✕"),
+          h("button", { type: "button", class: "ico", title: "Duplicate this variant here", attrs: { "aria-label": "Duplicate" }, dataset: { act: "vdup", i: String(i) } }, "⧉"),
+          h("button", { type: "button", class: "ico", title: "Copy, to paste on another tile (Ctrl+V)", attrs: { "aria-label": "Copy" }, dataset: { act: "vcopy", i: String(i) } }, "⎘"),
+          h("button", { type: "button", class: "ico danger", title: "Delete this variant", attrs: { "aria-label": "Delete" }, dataset: { act: "vdel", i: String(i) } }, "✕"),
         ),
       )
     );
-    return this.section("variants", "Variants", ref.tile.pick === "building" ? "one roll per building" : "one roll per cell", [
+    if (!variants.length) {
+      return this.section("variants", "Variants", "none", [
+        h("p", { class: "hint" }, "Nothing is drawn on this tile type yet. Pick its first asset (a wall, a roof, a fence…)."),
+        h(
+          "div",
+          { class: "btn-row" },
+          h("button", { type: "button", class: "primary", dataset: { act: "first-asset", pickerOpen: "" }, title: "Pick an asset: it makes the first variant" }, "+ Pick the first asset"),
+          h("button", { type: "button", dataset: { act: "paste" }, disabled: !this.ctx.clip, title: this.ctx.clip ? `Paste the copied ${this.ctx.clip.kind} (Ctrl+V)` : "Nothing copied" }, this.ctx.clip ? `Paste ${this.ctx.clip.kind}` : "Paste"),
+        ),
+      ]);
+    }
+    return this.section("variants", "Variants", ref.tile.pick === "building" ? "one pick per building" : "one pick per cell", [
+      h("p", { class: "help" }, variants.length > 1 ? "The game picks one of them at random on each cell. Click one to edit its stack below." : "Add a variant to get some variety: the game picks one at random."),
       ...cards,
-      ...(variants.length ? [] : [h("p", { class: "hint" }, "No variant: the game draws nothing on this tile type.")]),
+      h("p", { class: "help" }, "Weight sets how often a variant is picked; Used off keeps it but never draws it. Drag the grip to reorder."),
       h(
         "div",
         { class: "btn-row" },
-        h("button", { type: "button", class: "primary", dataset: { act: "vadd-copy" }, disabled: !variants[sel], title: "A copy of the selected variant: change one asset of it" }, "+ Copy of selected"),
-        h("button", { type: "button", dataset: { act: "vadd" } }, "+ Empty variant"),
+        h("button", { type: "button", class: "primary", dataset: { act: "vadd-copy" }, disabled: !variants[sel], title: "A new variant, copy of the selected one: then change one asset of it" }, "+ Variant"),
+        h("button", { type: "button", dataset: { act: "vadd" }, title: "A new variant with nothing in it" }, "+ Empty variant"),
       ),
     ]);
   }
@@ -259,14 +328,15 @@ export class InspectorView {
               title: known(a.key) ? "Pick another asset" : `Unknown asset "${a.key}": pick one`,
               dataset: { act: "akey", i: String(i), pickerOpen: "" },
             }, a.key || "pick…"),
-            h("label", { class: "field inline", title: "Height (levels)" }, "h", h("input", { id: `a-h-${i}`, type: "number", step: "0.25", value: String(a.h ?? 0), dataset: { f: "ah", i: String(i) } })),
+            h("label", { class: "field inline", title: "Height, in levels: where it is drawn in the stack" }, "Height", h("input", { id: `a-h-${i}`, type: "number", step: "0.25", value: String(a.h ?? 0), dataset: { f: "ah", i: String(i) } })),
           ),
           h(
             "div",
             { class: "stack-line" },
+            h("span", { class: "mini-label" }, "Facing"),
             h(
               "div",
-              { class: "dirs", title: "keyR: the picture at r0, the other turns follow (check them in the Tile tab)" },
+              { class: "dirs", title: "Which way it faces: click the picture that fits (keyR). The other turns follow: check them in the middle view" },
               ...[0, 1, 2, 3].map((k) =>
                 h(
                   "button",
@@ -278,11 +348,9 @@ export class InspectorView {
             h("button", {
               type: "button",
               class: "swatch",
-              title: a.sufix ? `Colour ${a.sufix}: edit` : "No colour change: edit",
+              title: a.sufix ? `Colour ${a.sufix}: edit` : "Original colour: click to change it",
               dataset: { act: "acolour", i: String(i) },
-            }, h("canvas", { width: 26, height: 30, dataset: { sthumb: String(i) } }), h("span", { class: "mono" }, a.sufix ? "#" : "–")),
-            h("button", { type: "button", class: "ico", title: "Copy this asset", dataset: { act: "acopy", i: String(i) } }, "⎘"),
-            h("button", { type: "button", class: "ico danger", title: "Remove", dataset: { act: "adel", i: String(i) } }, "✕"),
+            }, h("canvas", { width: 26, height: 30, dataset: { sthumb: String(i) } }), h("span", null, "Colour")),
           ),
           h(
             "details",
@@ -296,15 +364,22 @@ export class InspectorView {
             ),
           ),
         ),
+        h(
+          "div",
+          { class: "variant-acts" },
+          h("button", { type: "button", class: "ico", title: "Copy this asset, to paste elsewhere (Ctrl+V)", attrs: { "aria-label": "Copy" }, dataset: { act: "acopy", i: String(i) } }, "⎘"),
+          h("button", { type: "button", class: "ico danger", title: "Delete this asset", attrs: { "aria-label": "Delete" }, dataset: { act: "adel", i: String(i) } }, "✕"),
+        ),
       )
     );
-    return this.section("stack", "Stack", `${v.name || `variant ${vi + 1}`} · ${v.assets.length} asset${v.assets.length === 1 ? "" : "s"}`, [
+    return this.section("stack", `Assets of ${v.name || `variant ${vi + 1}`}`, `${v.assets.length} asset${v.assets.length === 1 ? "" : "s"}`, [
+      h("p", { class: "help" }, "Drawn together, top to bottom. Click an asset's name to change it."),
       ...rows,
       ...(v.assets.length ? [] : [h("p", { class: "hint" }, "Empty stack.")]),
       h(
         "div",
         { class: "btn-row" },
-        h("button", { type: "button", class: "primary", dataset: { act: "aadd", pickerOpen: "" }, title: "Pick an asset: it goes on top of the stack" }, "+ Asset"),
+        h("button", { type: "button", class: "primary", dataset: { act: "aadd", pickerOpen: "" }, title: "Pick an asset: it goes on top of the stack" }, "+ Asset on top"),
       ),
     ]);
   }
@@ -315,6 +390,7 @@ export class InspectorView {
     const colours = buildingColours(this.ctx.config!).filter((c) => c.sufix);
     colours.sort((x, y) => Number(!!named[y.sufix]) - Number(!!named[x.sufix]));
     return this.section("colour", "Colour", a.sufix || "none", [
+      h("p", { class: "help" }, "Changes the colour of the selected asset only. H hue, S saturation, C and B lighten or add contrast."),
       h("canvas", { class: "colour-preview checker", width: 192, height: 224, dataset: { preview: "" } }),
       ...(values
         ? this.sliders(values, "sufix")
@@ -392,7 +468,7 @@ export class InspectorView {
       ...rows,
       ...(colours.length ? [] : [h("p", { class: "hint" }, "No asset yet.")]),
       ...(editing && values ? [h("h3", { class: "sec" }, `Editing ${named[editing] || editing}`), ...this.sliders(values, "bcolour")] : []),
-      h("p", { class: "hint" }, "Names are kept in this browser only. Editing a colour changes every asset that uses it."),
+      h("p", { class: "help" }, "Names are kept in this browser only. Editing a colour changes every asset that uses it."),
     ]);
   }
 
@@ -408,12 +484,12 @@ export class InspectorView {
         { class: `size-row${sz.name === showing ? " is-active" : ""}` },
         h("input", { id: `size-name-${i}`, type: "text", value: sz.name, placeholder: "name", dataset: { f: "size-name", i: String(i) }, spellcheck: false }),
         h("input", { id: `size-grow-${i}`, type: "number", min: "1", step: "1", value: String(sz.grow), title: "Grow steps in all", dataset: { f: "size-grow", i: String(i) } }),
-        h("button", { type: "button", dataset: { act: "size-show", name: sz.name }, title: "Show this size in the Building tab", disabled: sz.name === showing && this.ctx.prefs.tab === "building" }, "Preview"),
+        h("button", { type: "button", dataset: { act: "size-show", name: sz.name }, title: "Show this size in the Building view", disabled: sz.name === showing && this.ctx.prefs.tab === "building" }, "Preview"),
         h("button", { type: "button", class: "ico", dataset: { act: "size-del", i: String(i) }, title: "Remove this size" }, "✕"),
       )
     );
     return this.section("sizes", "Sizes", own.length ? `${own.length}` : "none", [
-      h("p", { class: "hint" }, `Grow phases: ${phases.join(" · ") || "none"} = ${total} steps. A size is the steps in all, shared by the phases in that ratio. The game's city picks one at random.`),
+      h("p", { class: "help" }, `Grow phases: ${phases.join(" · ") || "none"} = ${total} steps. A size is the steps in all, shared by the phases in that ratio. The game's city picks one at random.`),
       ...rows,
       ...(own.length ? [] : [h("p", { class: "hint" }, `No sizes: the building grows at its phases' counts (${total}).`)]),
       h(
@@ -465,13 +541,13 @@ export class InspectorView {
           h("span", { class: "hint" }, `${layerStoreys(cfg, layer)} fl.`),
           h("button", { type: "button", class: "ico", dataset: { act: "storey", layer, dir: "1" } }, "+"),
         ),
-        h("button", { type: "button", dataset: { act: "ltint-edit", layer } }, layer === editing ? "Done" : "Colour"),
+        h("button", { type: "button", class: layer === editing ? "primary" : "", dataset: { act: "ltint-edit", layer } }, layer === editing ? "Done" : "Colour"),
         tint[layer] ? h("button", { type: "button", class: "ico", dataset: { act: "ltint-clear", layer }, title: "No colour change" }, "✕") : null,
       )
     );
     const values = editing ? parseSufix(tint[editing]) : null;
     return this.section("ltint", "Layers", `${layers.length}`, [
-      h("p", { class: "hint" }, "Colour: one change per layer, over every asset of its tiles (on top of each asset's own colour); the game draws it too. Storeys − / +: a floor less / more on every tile of the layer."),
+      h("p", { class: "help" }, "The quickest way to make a new look. Colour: tints every tile of the layer. − / +: a floor less / more on every tile of the layer (roofs move up with it)."),
       ...rows,
       ...(editing && values ? [h("h3", { class: "sec" }, `Layer ${editing}`), ...this.sliders(values, "ltint")] : []),
       ...(editing && !values ? [h("p", { class: "hint" }, "This text is not one the editor reads: edit it above.")] : []),
@@ -485,7 +561,7 @@ export class InspectorView {
     const main = first?.kind === "grow" ? first.target : "";
     const stale = !!this.health && this.health.key !== key;
     const body: Node[] = [
-      h("p", { class: "hint" }, `Places the building for ${CHECK_SEEDS} seeds at each size, as the game does.`),
+      h("p", { class: "help" }, `Places the building for ${CHECK_SEEDS} seeds at each size, as the game does.`),
       h("div", { class: "btn-row" }, h("button", { type: "button", dataset: { act: "check" } }, res ? "Check again" : "Run check")),
     ];
     if (res) {
@@ -570,6 +646,14 @@ export class InspectorView {
     const vi = ctx.sel.variant;
     const act = btn.dataset.act!;
     switch (act) {
+      case "insp-tab":
+        return ctx.setInspectorTab(btn.dataset.tab === "building" ? "building" : "tile");
+      case "first-asset":
+        return ctx.pickAsset(btn, undefined, (label) => {
+          ctx.editTile((d) => addAsset(addVariant(d), d.variants.length, { key: label }), "first asset");
+          const v = ctx.tile()!.tile.variants.length - 1;
+          ctx.select(ctx.sel.tile, { variant: v, asset: 0, focus: "asset" });
+        });
       case "copy-tile":
         return ctx.copy("tile");
       case "paste":

@@ -128,7 +128,6 @@ interface Prefs {
   filters: MapFilters;
   tab: InspectorTab;
   open: string[];
-  help: boolean;
   /** Pinned world tile. */
   pinned: { x: number; y: number } | null;
   itemFilter: string;
@@ -168,7 +167,6 @@ function loadPrefs(): Prefs {
     filters: readFilters(undefined),
     tab: "world",
     open: [],
-    help: false,
     pinned: null,
     itemFilter: "",
     biome: "",
@@ -205,7 +203,6 @@ function loadPrefs(): Prefs {
     open: Array.isArray(p.open)
       ? p.open.filter((s) => typeof s === "string")
       : base.open,
-    help: !!p.help,
     pinned:
       p.pinned && Number.isFinite(p.pinned.x) && Number.isFinite(p.pinned.y)
         ? p.pinned
@@ -230,7 +227,7 @@ function loadPrefs(): Prefs {
 
 export class MapApp {
   private readonly status = byId("status");
-  private readonly listRoot = byId("configList");
+  private readonly listRoot = byId<HTMLSelectElement>("configSelect");
   private readonly tileRoot = byId("tileBox");
   private readonly legendRoot = byId("legendBox");
   private readonly statsRoot = byId("statsBox");
@@ -317,9 +314,7 @@ export class MapApp {
     this.bindStage();
     this.bindInspector();
     this.bindKeys();
-    byId<HTMLInputElement>("helpToggle").checked = this.prefs.help;
     byId<HTMLInputElement>("followToggle").checked = this.prefs.follow;
-    this.inspectorRoot.classList.toggle("show-help", this.prefs.help);
     this.restoreOpen(document.body);
     const a = this.prefs.area;
     this.map.setPinned(this.prefs.pinned);
@@ -1056,11 +1051,6 @@ export class MapApp {
 
   private bindInspector(): void {
     const root = this.inspectorRoot;
-    byId<HTMLInputElement>("helpToggle").addEventListener("change", (ev) => {
-      this.prefs.help = (ev.target as HTMLInputElement).checked;
-      root.classList.toggle("show-help", this.prefs.help);
-      this.savePrefs();
-    });
     byId<HTMLInputElement>("followToggle").addEventListener("change", (ev) => {
       this.prefs.follow = (ev.target as HTMLInputElement).checked;
       this.savePrefs();
@@ -1438,9 +1428,8 @@ export class MapApp {
   }
 
   private bindSidebar(): void {
-    this.listRoot.addEventListener("click", (ev) => {
-      const item = (ev.target as Element).closest<HTMLElement>("[data-name]");
-      if (item) this.openConfig(item.dataset.name!);
+    this.listRoot.addEventListener("change", () => {
+      if (this.listRoot.value) this.openConfig(this.listRoot.value);
     });
     byId("btnNew").addEventListener("click", () => void this.newConfig());
     byId("btnDuplicate").addEventListener("click", () => void this.duplicate());
