@@ -23,6 +23,10 @@ no error in the console:
 - for a view change: a click recentres on the tile, zooming out stops at the
   limit and the grain goes up (status "grain 1 case sur N"), "Vue satellite"
   and "Vue du sol" work;
+- for a player change: « Joueur » → « Jouer », walk (ZQSD / WASD), run (Shift),
+  jump (Space), V for first person, wheel out to the far end then once more:
+  transition and satellite view, zoom in stops, Escape back to the player;
+  « Vue libre » gives the orbit back;
 - for a ground or effect change: the 3 ground modes and the 3 effects, on and
   off.
 
@@ -35,10 +39,14 @@ To read the scene from the browser console, add for the test only
 | File | Role |
 | --- | --- |
 | `serve.ts` | Static routes. Alone, it also serves the World API (`addWorldRoutes`), which the main server already has |
-| `web/index.html` | Header, left column (Terrain, Vue, Sol, Effets, Personnages, Enregistrer, Mes mondes), the 3D scene |
-| `web/main.ts` | State, controls, status line, loading and saving |
-| `web/scene.ts` | `Scene3D`: renderer, camera and orbit, click to recentre, zoom limit and grain, the `ChunkWorld`, the `Effects`, the base slab, the city's buildings and the characters |
-| `web/chunks.ts` | `ChunkWorld`: the square window of chunks that follows the view, detail by distance, grain, pool of workers. Per chunk: instanced columns or one surface (flat or natural), one cone per item, ambient occlusion baked in the colours; hidden out of view; `pick` for clicks |
+| `web/index.html` | Header, left column in two tabs (all sections closed at first): « Monde » (Terrain, Affichage, Caméra, Effets, Habitants, Mes mondes) and « Joueur » (Jouer / Vue libre, Personnage, Caméra, Déplacement), the 3D scene |
+| `web/main.ts` | State, controls, tabs, the player's settings and keys, status line, loading and saving |
+| `web/player.ts` | `Player`: the character the user drives (`makeCharacter` of `actors.ts`), keys by physical place (`e.code`: WASD = ZQSD on AZERTY), gravity, jump, highest step, no sea / river / building (`ChunkWorld.groundAt`), first or third person camera, wheel zoom, Walk / Run / Idle / Jump / Fall |
+| `web/scene.ts` | `Scene3D`: modes `free` (orbit), `player` (the `Player` drives the camera, orbit off) and `satellite` (orbit from high above the player, `minDistance` locked, Escape back); the full-screen transition (`warp`, CSS `.scene.warping`), the hint over the scene (`.hud`); renderer, camera and orbit, click to recentre, zoom limit and grain, the `ChunkWorld`, the `Effects`, the base slab, the city's buildings and the characters |
+| `web/chunks.ts` | `ChunkWorld`: the square window of chunks that follows the view, detail by distance, grain, pool of workers. Per chunk: instanced columns or one surface (flat or natural), the items (see `flora.ts`), ambient occlusion baked in the colours; hidden out of view; `pick` for clicks |
+| `web/groundFx.ts` | The ground's grain: value noise of the world position in the ground materials' shader (strength `uGrain`, 0 = off) |
+| `web/mist.ts` | Mist puffs (soft sprites) over the mountain chunks, drifting and breathing (`animateMist` each frame) |
+| `web/flora.ts` | `Flora`: the items' 3D models from the Voxel Environment (models and sheets of `iso-config/asset-voxel-env`, read through `/asset-voxel-env/api/state`), 3 seeds per label, an 8-triangle proxy, the colour filter (`cFilter`) in the shader |
 | `web/effects.ts` | `Effects`: sun shadows (the shadow box follows the view) and colour grading (post shader + FXAA through `EffectComposer`, only when it is on) |
 | `web/cells.ts` | `Cells`: the 5 layers of a region the view needs; `resample` (coarser copy) and `overlay` (centre area over a chunk). Pure, used by the worker too |
 | `web/actors.ts` | `Actors`: rigger characters (species, poses, presets of `apps/asset-voxel-rigger`) walking on dry land, one tile high (× size). Each is moved by the iso game's `CityEntity` (`iso-game/world/entity`: wait, random goal ±20 tiles, `PathFactory` path) on a `WalkMap` of the terrain; Walk while moving, a random animation while resting. Shown only here, not saved with the world |
@@ -138,7 +146,33 @@ size, the view, the ground mode, the effects and the city are not.
   montagnes" (× 1 to 6) multiplies, in the view only, the levels over
   `mountLvl`, so the plains stay as they are.
 - The engine paints rivers (peak type 1) black; the view paints them blue.
-  Items (cones) are drawn only at mod ≤ 2.
+- The default map config is `default-max` (`DEFAULT_CONFIG` in `main.ts`).
+
+### Items (vegetation, rocks)
+
+- An item key is `<label>_<DIR>#<cFilter>` (`items.json` of the map config).
+  The label is a row of a Voxel Environment sheet (`iso-config/asset-voxel-env/sheets`):
+  its model is generated with the engine's `generateModel` (`@iso-engine/asset/voxelEnv`),
+  with the row's seed, seed + 1 and seed + 2 (`SEEDS`), picked by tile: the
+  variation of the model's ranges shows in the world. A label with no model
+  (an old key) is the old green cone. Nothing of the configs or the lib is changed.
+- `DIR` turns the model by quarter turns. `cFilter` (H, S, C, B) is read with
+  the iso game's `canvasFilterStrToValue` and applied in the vertex shader the
+  same way as the game's `colorVariation` (the instance colour carries the
+  filter), so one mesh serves every colour. As in the game, a filter without
+  `S` gets the game's default saturation (19 %).
+- The hue of a filter turns only the models' turquoise part (leaves, grass,
+  rock: hues ~110-230°), not the bark or the petals (the game turns the whole
+  sprite, so its trunks go pink).
+- Wind: the vertex shader bends each item more the higher the vertex, with a
+  phase by place and slow gusts (`uTime`, `uWind`; "Vent dans la végétation").
+- Polygons: one instanced mesh per shape and chunk. Full models only on the
+  exact chunks nearest the camera while their triangles stay under
+  "Détail" × 5 (`FULL_TRIS`); the other chunks of mod ≤ 2 get the proxy (a
+  diamond of 8 triangles in the crown and trunk colours); small items
+  (under 0.4 level: grass, flowers, pebbles) have no proxy; nothing past mod 2.
+  A change of tier redraws only the chunk's items. The status line gives the
+  vegetation's triangles.
 - "Sol": "Cubes" (instanced columns, from 0 to the top, so no holes between
   details), "Flat" (one surface per chunk, vertices on the samples,
   `flatShading`) or "Naturel" (the same surface, each height a 3 × 3 average,
@@ -147,7 +181,13 @@ size, the view, the ground mode, the effects and the city are not.
   vertices (shared ones darken the edges) hangs under each edge to hide the
   joins between details. In these modes, and with the occlusion, a chunk's new
   data marks its 8 neighbours dirty.
+- "Taille des montagnes" is × 5 by default. It multiplies the levels over
+  `mountLvl`, so a map config should put its mountain foot at level
+  `mountLvl` (default-max does), or only the peaks grow.
 - "Effets", each on/off, its options shown only when on:
+  - Vent dans la végétation (on), Brume en montagne (on: 3 puffs over a chunk
+    whose samples are at least 25 % over `mountLvl`), Texture du sol (on:
+    the grain). Wind and grain are uniforms only, nothing is redrawn.
   - Ombres du soleil: shadow map (1024/2048/4096), sun height and direction.
     The shadow box is centred on the target, as wide as the view (≤ half the
     window). With shadows the sun is stronger (1.05) and the sky weaker (0.45),

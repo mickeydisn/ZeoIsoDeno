@@ -12,16 +12,27 @@ import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { Actors, type Ground } from "./actors.ts";
 import { ChunkWorld, GRAINS } from "./chunks.ts";
 import { Effects } from "./effects.ts";
+import { Player } from "./player.ts";
 
 /** Wall colours of the buildings, picked by building number. */
 const WALLS = [0xe8dcc4, 0xd9c7a7, 0xc9a27e, 0xf2efe6, 0xb88a6a, 0xd6d0c4];
 const SKY = 0x87b6d9;
+/** Field of view of the free and satellite views. */
+const FOV = 45;
+/** Half of the full-screen transition, in ms (the CSS uses the same). */
+const WARP_MS = 450;
+
+/**
+ * free: the orbit view over the world. player: the user drives a character,
+ * the camera follows it. satellite: high above, from the player; Escape goes back.
+ */
+export type Mode = "free" | "player" | "satellite";
 
 export class Scene3D {
   readonly actors = new Actors();
   private renderer = new THREE.WebGLRenderer({ antialias: true });
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(45, 1, 1, 8000);
+  private camera = new THREE.PerspectiveCamera(FOV, 1, 1, 8000);
   private controls: OrbitControls;
   readonly world = new ChunkWorld(this.camera);
   private houses: THREE.InstancedMesh | null = null;
@@ -35,6 +46,14 @@ export class Scene3D {
   private ray = new THREE.Raycaster();
   private sun = new THREE.DirectionalLight(0xffffff, 0.6);
   readonly effects: Effects;
+  readonly player = new Player();
+  mode: Mode = "free";
+  /** Called after the mode changed (the page shows its buttons and hints). */
+  onMode: (mode: Mode) => void = () => {};
+  private warpEl = document.createElement("div");
+  private hud = document.createElement("div");
+  private warping = false;
+  private lastFrame = 0;
 
   constructor(private host: HTMLElement) {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -45,7 +64,12 @@ export class Scene3D {
     this.sun.position.set(1, 2, 0.5);
     this.scene.add(this.sun);
     this.effects = new Effects(this.renderer, this.scene, this.camera, this.sun, sky);
-    this.scene.add(this.world.group, this.actors.group);
+    this.scene.add(this.world.group, this.actors.group, this.player.group);
+    this.player.group.visible = false;
+    this.warpEl.className = "warp";
+    this.hud.className = "hud";
+    this.hud.hidden = true;
+    host.append(this.warpEl, this.hud);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.maxPolarAngle = Math.PI / 2.1;
@@ -56,18 +80,27 @@ export class Scene3D {
     this.resize();
     this.scene.fog = this.fog;
     this.listenClicks();
+    this.listenPlayer();
     this.renderer.setAnimationLoop(() => {
-      this.step();
-      this.zoomLimit();
-      this.controls.update();
+      const now = performance.now() / 1000;
+      const dt = Math.min(0.1, this.lastFrame ? now - this.lastFrame : 0);
+      this.lastFrame = now;
+      if (this.mode === "player") this.drive(dt);
+      else {
+        this.step();
+        this.zoomLimit();
+        this.controls.update();
+      }
+      // the player stays in tiles: shown at grain 1 only
+      this.player.group.visible = this.mode !== "free" && this.world.grain === 1;
       this.follow();
       // the haze starts past the world's far edge, wherever the camera is
-      const dist = this.camera.position.distanceTo(this.controls.target);
+      const dist = this.mode === "player" ? 40 : this.camera.position.distanceTo(this.controls.target);
       this.fog.near = dist + this.world.side * 0.8;
       this.fog.far = dist + this.world.side * 2.5;
       this.world.update();
       this.actors.update(performance.now() / 1000);
-      this.effects.follow(this.controls.target, Math.min(this.world.side / 2 + 8, dist * 0.9));
+      this.effects.follow(this.controls.target, Math.min(this.world.side / 2 + 8, Math.max(dist * 0.9, 30)));
       this.effects.render();
     });
   }
@@ -82,6 +115,119 @@ export class Scene3D {
 
   set spin(on: boolean) {
     this.controls.autoRotate = on;
+  }
+
+  // ---------- player ----------
+
+  private ground = (x: number, z: number) => this.world.groundAt(x, z);
+
+  /** One frame of the player: its moves, then the camera; the world follows it. */
+  private drive(dt: number): void {
+    this.player.update(dt, this.ground);
+    this.controls.target.copy(this.player.focus);
+    this.player.place(this.camera, this.ground);
+  }
+
+  /** The user takes the character, where the view looks (on the nearest dry land). */
+  play(): void {
+    if (this.mode !== "free" || this.warping) return;
+    this.warp(() => {
+      this.glide = null;
+      this.setGrain(1);
+      const t = this.controls.target;
+      this.player.spawn(t.x, t.z);
+      this.setMode("player");
+    });
+  }
+
+  /** Back to the free view, above the player. */
+  leave(): void {
+    if (this.mode === "free" || this.warping) return;
+    this.warp(() => {
+      this.setGrain(1);
+      const p = this.player.focus;
+      this.setMode("free");
+      this.controls.target.copy(p);
+      this.camera.position.set(p.x + 60, p.y + 55, p.z + 60);
+    });
+  }
+
+  /** High above the player, which stays where it is; zooming in stops at a height until Escape. */
+  toSatellite(): void {
+    if (this.mode !== "player" || this.warping) return;
+    this.warp(() => {
+      const p = this.player.focus;
+      this.setMode("satellite");
+      const h = this.limit() * 0.45;
+      this.controls.target.set(p.x, p.y, p.z);
+      this.camera.position.set(p.x, p.y + h, p.z + h * 0.3);
+    });
+  }
+
+  /** From the satellite view back to the player, the view as it was. */
+  backToPlayer(): void {
+    if (this.mode !== "satellite" || this.warping) return;
+    this.warp(() => {
+      this.glide = null;
+      this.setGrain(1);
+      // back near the character, not at the far end where the satellite view started
+      this.player.dist = Math.min(this.player.opts.far, 8);
+      this.setMode("player");
+    });
+  }
+
+  private setMode(mode: Mode): void {
+    this.mode = mode;
+    const player = mode === "player";
+    this.controls.enabled = !player;
+    // the satellite view does not come down to the ground
+    this.controls.minDistance = mode === "satellite" ? Math.max(120, this.world.side * 0.25) : 10;
+    if (mode === "player") this.controls.autoRotate = false;
+    // the camera comes near the character's eyes
+    this.camera.near = player ? 0.05 : 1;
+    if (!player) this.camera.fov = FOV;
+    this.camera.updateProjectionMatrix();
+    this.hud.hidden = mode === "free";
+    this.hud.textContent = player
+      ? "ZQSD / WASD : marcher · Maj : courir · Espace : sauter · V : 1re / 3e personne · Glisser : regarder · Molette : zoom (tout en arrière : vue satellite)"
+      : "Vue satellite · le joueur attend · Échap : revenir au joueur";
+    this.onMode(mode);
+  }
+
+  /** Full-screen transition: the view blurs into light, `mid` changes it, the light clears. */
+  private warp(mid: () => void): void {
+    this.warping = true;
+    this.host.classList.add("warping");
+    setTimeout(() => {
+      mid();
+      this.host.classList.remove("warping");
+      setTimeout(() => (this.warping = false), WARP_MS);
+    }, WARP_MS);
+  }
+
+  /** Mouse and wheel of the player view: drag to look around, wheel to zoom. */
+  private listenPlayer(): void {
+    const el = this.renderer.domElement;
+    let drag = false;
+    el.addEventListener("pointerdown", (e) => {
+      if (this.mode !== "player") return;
+      drag = true;
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (drag && this.mode === "player") this.player.look(e.movementX, e.movementY);
+    });
+    const stop = () => (drag = false);
+    el.addEventListener("pointerup", stop);
+    el.addEventListener("pointercancel", stop);
+    el.addEventListener("contextmenu", (e) => this.mode === "player" && e.preventDefault());
+    el.addEventListener("wheel", (e) => {
+      if (this.mode !== "player") return;
+      e.preventDefault();
+      // lines or pages (some mice) count as notches of 100 pixels
+      const px = e.deltaMode ? Math.sign(e.deltaY) * 100 : e.deltaY;
+      if (this.player.zoom(px)) this.toSatellite();
+    }, { passive: false });
   }
 
   /** Camera back above the centre. */
@@ -153,6 +299,8 @@ export class Scene3D {
     this.camera.far = side * 8;
     this.camera.updateProjectionMatrix();
     this.showBase(side);
+    // a new terrain under the player: it lands on it again
+    if (this.mode !== "free") this.player.spawn(this.player.pos.x, this.player.pos.z);
   }
 
   /** Moves the camera and its target by (dx, dz) tiles, and dy up. */
@@ -170,7 +318,7 @@ export class Scene3D {
       down = e.button === 0 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
     });
     el.addEventListener("pointerup", (e) => {
-      if (!down || e.button !== 0) return;
+      if (!down || e.button !== 0 || this.mode === "player") return;
       const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
       const long = performance.now() - down.t > 500;
       down = null;

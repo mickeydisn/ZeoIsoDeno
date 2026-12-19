@@ -1,8 +1,8 @@
 {
   "version": 1,
   "peak": {
-    "riverPeak": 0.003,
-    "riverErosion": 0.55,
+    "riverPeak": 0.0035,
+    "riverErosion": 0.52,
     "riverDepth": 3,
     "riverBase": 1,
     "talusPeak": 0.04,
@@ -13,60 +13,79 @@
     "hillHeight": 40,
     "hillBase": 2
   },
-  "curve": { "pivot": 80, "sea": 0.0008, "land": 0.05, "base": 70, "waterGap": 0.3333333333333333 },
+  "curve": { "pivot": 100, "sea": 0.0008, "land": 0.05, "base": 80, "waterGap": 0.3333333333333333 },
   "types": {
-    "Hill": [
-      { "byte": 0, "lvl": -144 },
-      { "byte": 32, "lvl": -32 },
-      { "byte": 64, "lvl": 79 },
-      { "byte": 64, "lvl": 80, "pin": true },
-      { "byte": 196, "lvl": 196, "pin": true },
-      { "byte": 224, "lvl": 324 },
-      { "byte": 500, "lvl": 1476 }
-    ],
-    "Plat": [
-      { "byte": 0, "lvl": -144 },
-      { "byte": 32, "lvl": -32 },
-      { "byte": 64, "lvl": 79 },
-      { "byte": 64, "lvl": 80, "pin": true },
-      { "byte": 160, "lvl": 128 },
-      { "byte": 196, "lvl": 196, "pin": true },
-      { "byte": 224, "lvl": 324 },
-      { "byte": 500, "lvl": 1476 }
+    "Plan": [
+      { "byte": 0, "lvl": 114 },
+      { "byte": 50, "lvl": 126 },
+      { "byte": 99, "lvl": 140 },
+      { "byte": 100, "lvl": 142, "pin": true },
+      { "byte": 150, "lvl": 156 },
+      { "byte": 190, "lvl": 190, "pin": true },
+      { "byte": 205, "lvl": 206 },
+      { "byte": 225, "lvl": 228 },
+      { "byte": 245, "lvl": 250 },
+      { "byte": 255, "lvl": 262 },
+      { "byte": 500, "lvl": 800 }
     ],
     "Coli": [
-      { "byte": 0, "lvl": -144 },
-      { "byte": 32, "lvl": -32 },
-      { "byte": 64, "lvl": 79 },
-      { "byte": 64, "lvl": 80, "pin": true },
-      { "byte": 96, "lvl": 96 },
-      { "byte": 160, "lvl": 128 },
-      { "byte": 196, "lvl": 196, "pin": true },
-      { "byte": 224, "lvl": 324 },
-      { "byte": 500, "lvl": 1476 }
+      { "byte": 0, "lvl": 114 },
+      { "byte": 50, "lvl": 126 },
+      { "byte": 99, "lvl": 140 },
+      { "byte": 100, "lvl": 142, "pin": true },
+      { "byte": 130, "lvl": 153 },
+      { "byte": 165, "lvl": 166 },
+      { "byte": 190, "lvl": 190, "pin": true },
+      { "byte": 205, "lvl": 206 },
+      { "byte": 225, "lvl": 228 },
+      { "byte": 245, "lvl": 250 },
+      { "byte": 255, "lvl": 262 },
+      { "byte": 500, "lvl": 800 }
     ],
-    "Plan": [
-      { "byte": 0, "lvl": -144 },
-      { "byte": 32, "lvl": -32 },
-      { "byte": 64, "lvl": 79 },
-      { "byte": 64, "lvl": 80, "pin": true },
-      { "byte": 196, "lvl": 196, "pin": true },
-      { "byte": 224, "lvl": 324 },
-      { "byte": 500, "lvl": 1476 }
+    "Hill": [
+      { "byte": 0, "lvl": 114 },
+      { "byte": 50, "lvl": 126 },
+      { "byte": 99, "lvl": 140 },
+      { "byte": 100, "lvl": 142, "pin": true },
+      { "byte": 160, "lvl": 168 },
+      { "byte": 190, "lvl": 190, "pin": true },
+      { "byte": 205, "lvl": 206 },
+      { "byte": 225, "lvl": 228 },
+      { "byte": 245, "lvl": 250 },
+      { "byte": 255, "lvl": 262 },
+      { "byte": 500, "lvl": 800 }
+    ],
+    "Plat": [
+      { "byte": 0, "lvl": 114 },
+      { "byte": 50, "lvl": 126 },
+      { "byte": 99, "lvl": 140 },
+      { "byte": 100, "lvl": 142, "pin": true },
+      { "byte": 124, "lvl": 153 },
+      { "byte": 127, "lvl": 159 },
+      { "byte": 172, "lvl": 168 },
+      { "byte": 190, "lvl": 190, "pin": true },
+      { "byte": 205, "lvl": 206 },
+      { "byte": 225, "lvl": 228 },
+      { "byte": 245, "lvl": 250 },
+      { "byte": 255, "lvl": 262 },
+      { "byte": 500, "lvl": 800 }
     ],
     "River": [
-      { "byte": 0, "lvl": -144 },
-      { "byte": 32, "lvl": -32 },
-      { "byte": 64, "lvl": 79 },
-      { "byte": 64, "lvl": 80, "pin": true },
-      { "byte": 64, "lvl": 75 },
-      { "byte": 196, "lvl": 191 },
-      { "byte": 196, "lvl": 196, "pin": true },
-      { "byte": 224, "lvl": 324 },
-      { "byte": 500, "lvl": 1476 }
+      { "byte": 0, "lvl": 114 },
+      { "byte": 50, "lvl": 126 },
+      { "byte": 99, "lvl": 140 },
+      { "byte": 100, "lvl": 142, "pin": true },
+      { "byte": 150, "lvl": 151 },
+      { "byte": 189, "lvl": 186 },
+      { "byte": 190, "lvl": 190, "pin": true },
+      { "byte": 205, "lvl": 206 },
+      { "byte": 225, "lvl": 228 },
+      { "byte": 245, "lvl": 250 },
+      { "byte": 255, "lvl": 262 },
+      { "byte": 500, "lvl": 800 }
     ]
   },
-  "ridgeMountain": 200,
-  "ridgeAll": 50,
-  "gain": 1.1
+  "ridgeMountain": 60,
+  "ridgeAll": 30,
+  "gain": 1
 }

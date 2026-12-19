@@ -9,10 +9,17 @@ import { fetchJson, jsonBody } from "../../../libs/web/http.ts";
 import { formatMapFiles, parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import type { MapConf, MapFiles } from "@iso-engine/generator/map/types.ts";
 import type { WorldInfo, WorldState } from "@iso-engine/world/types.ts";
-import { Scene3D } from "./scene.ts";
+import { type Mode, Scene3D } from "./scene.ts";
+import { SPECIES_NAMES } from "./actors.ts";
+import type { View } from "./player.ts";
 import { CHUNK, type GroundMode } from "./chunks.ts";
+import { Flora, type VoxelEnvFiles } from "./flora.ts";
 
 const API = "/game-world/api";
+/** The Voxel Environment's models and sheets: the items' 3D models. */
+const VOXEL_API = "/asset-voxel-env/api";
+/** The map config shown first. */
+const DEFAULT_CONFIG = "default-max";
 
 interface ServerState {
   worlds: WorldInfo[];
@@ -51,7 +58,9 @@ setInterval(() => {
   const grain = world.grain > 1 ? `, grain 1 case sur ${world.grain}` : "";
   const town = world.city ? `, ville : ${world.city.roads} routes, ${world.city.buildings} bâtiments` : "";
   const load = p.ready < p.total || p.busy ? ` : ${p.ready} / ${p.total} chunks prêts…` : ` : ${p.total} chunks`;
-  status(`Graine « ${conf.world.seed} », ${tiles} × ${tiles} cases${grain}${load}${town}`);
+  const pl = world.plantStats();
+  const plants = pl.tris ? `, végétation ${(pl.tris / 1e6).toFixed(2)} M triangles (${pl.full} chunks détaillés, ${pl.proxy} simplifiés)` : "";
+  status(`Graine « ${conf.world.seed} », ${tiles} × ${tiles} cases${grain}${load}${town}${plants}`);
 }, 500);
 
 /** Redraw only: the heights shown, mountains taller, plants (no new generation). */
@@ -101,8 +110,8 @@ for (const id of ["freq", "water", "mount"]) input(id).addEventListener("input",
 select("size").addEventListener("change", generate);
 select("detail").addEventListener("change", () => (world.budget = Number(select("detail").value)));
 world.budget = Number(select("detail").value);
-byId("btnSat").addEventListener("click", () => scene.satellite());
-byId("btnHome").addEventListener("click", () => scene.home());
+byId("btnSat").addEventListener("click", () => (scene.mode === "player" ? scene.toSatellite() : scene.satellite()));
+byId("btnHome").addEventListener("click", () => (scene.mode === "free" ? scene.home() : scene.leave()));
 input("city").addEventListener("change", generate);
 input("height").addEventListener("input", draw);
 input("mountains").addEventListener("input", draw);
@@ -133,9 +142,15 @@ function setEffects(): void {
   byId("aoStrengthOut").textContent = num("aoStrength").toFixed(2);
   byId("aoReachOut").textContent = `${num("aoReach")} cases`;
   for (const id of ["saturation", "contrast", "warmth", "vignette"]) byId(`${id}Out`).textContent = num(id).toFixed(2);
+  // what moves and the ground's grain: uniforms only, nothing is redrawn (the mist is made again)
+  world.setWind(on("fxWind", "optWind") ? num("wind") : 0);
+  world.setMist(input("fxMist").checked);
+  world.setGroundGrain(on("fxGrain", "optGrain") ? num("grain") : 0);
+  byId("windOut").textContent = `× ${num("wind").toFixed(1)}`;
+  byId("grainOut").textContent = num("grain").toFixed(2);
 }
-for (const id of ["fxShadow", "fxAo", "fxGrade", "shadowQuality"]) byId(id).addEventListener("change", setEffects);
-for (const id of ["sunHeight", "sunTurn", "saturation", "contrast", "warmth", "vignette"]) input(id).addEventListener("input", setEffects);
+for (const id of ["fxShadow", "fxAo", "fxGrade", "shadowQuality", "fxWind", "fxMist", "fxGrain"]) byId(id).addEventListener("change", setEffects);
+for (const id of ["sunHeight", "sunTurn", "saturation", "contrast", "warmth", "vignette", "wind", "grain"]) input(id).addEventListener("input", setEffects);
 // the occlusion redraws every chunk: only when the slider is let go
 for (const id of ["aoStrength", "aoReach"]) input(id).addEventListener("change", setEffects);
 setEffects();
@@ -184,7 +199,86 @@ byId("saveForm").addEventListener("submit", async (e) => {
   }
 });
 
+// ---------- tabs and player ----------
+
+/** The left menu's tabs: "Monde" (the world's settings) and "Joueur" (the character the user drives). */
+for (const [tab, panel] of [["tabWorld", "panelWorld"], ["tabPlayer", "panelPlayer"]]) {
+  byId(tab).addEventListener("click", () => {
+    for (const [t, p] of [["tabWorld", "panelWorld"], ["tabPlayer", "panelPlayer"]]) {
+      byId(t).setAttribute("aria-selected", String(t === tab));
+      byId(p).hidden = p !== panel;
+    }
+  });
+}
+
+const player = scene.player;
+select("pSpecies").replaceChildren(...SPECIES_NAMES.map((n) => new Option(n, n)));
+select("pSpecies").value = player.opts.species;
+select("pSpecies").addEventListener("change", () => player.setSpecies(select("pSpecies").value));
+byId("btnPRandom").addEventListener("click", () => {
+  select("pSpecies").value = SPECIES_NAMES[Math.floor(Math.random() * SPECIES_NAMES.length)];
+  player.setSpecies(select("pSpecies").value);
+});
+select("pView").addEventListener("change", () => player.setView(select("pView").value as View));
+
+/** Reads the "Joueur" sliders. */
+function setPlayer(): void {
+  const o = player.opts;
+  player.setSize(num("pSize"));
+  o.fov = num("pFov");
+  o.sensitivity = num("pSens");
+  o.far = num("pFar");
+  o.speed = num("pSpeed");
+  o.run = num("pRun");
+  o.jump = num("pJump");
+  o.step = num("pStep");
+  byId("pSizeOut").textContent = num("pSize").toFixed(1);
+  byId("pFovOut").textContent = `${o.fov}°`;
+  byId("pSensOut").textContent = String(o.sensitivity);
+  byId("pFarOut").textContent = `${o.far} × la taille`;
+  byId("pSpeedOut").textContent = `${o.speed} cases / s`;
+  byId("pRunOut").textContent = `× ${o.run.toFixed(1)}`;
+  byId("pJumpOut").textContent = `${o.jump.toFixed(1)} × la taille`;
+  byId("pStepOut").textContent = `${o.step.toFixed(1)} × la taille`;
+}
+for (const id of ["pSize", "pFov", "pSens", "pFar", "pSpeed", "pRun", "pJump", "pStep"]) input(id).addEventListener("input", setPlayer);
+setPlayer();
+
+byId("btnPlay").addEventListener("click", () => scene.play());
+byId("btnLeave").addEventListener("click", () => scene.leave());
+scene.onMode = (mode: Mode) => {
+  byId("btnPlay").hidden = mode !== "free";
+  byId("btnLeave").hidden = mode === "free";
+  select("pView").value = player.view;
+  // the keys go to the scene, not to the button just clicked
+  (document.activeElement as HTMLElement | null)?.blur();
+};
+
+/** Keys the player uses: the page does not scroll with them. */
+const PLAYER_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "ShiftLeft", "ShiftRight"]);
+const typing = (e: KeyboardEvent) => !!(e.target as HTMLElement).closest?.("input[type=text], select, textarea");
+
+window.addEventListener("keyup", (e) => player.key(e.code, false));
+window.addEventListener("blur", () => player.release());
+
 window.addEventListener("keydown", (e) => {
+  if (scene.mode === "satellite" && e.key === "Escape") {
+    e.preventDefault();
+    scene.backToPlayer();
+    return;
+  }
+  if (scene.mode === "player") {
+    if (typing(e)) return;
+    if (e.code === "KeyV" && !e.repeat) {
+      player.setView(player.view === "first" ? "third" : "first");
+      select("pView").value = player.view;
+    }
+    if (PLAYER_KEYS.has(e.code)) {
+      e.preventDefault();
+      player.key(e.code, true);
+    }
+    return;
+  }
   if ((e.target as HTMLElement).closest("input, select, textarea")) return;
   const move: Record<string, [number, number]> = {
     ArrowLeft: [-1, 0],
@@ -201,10 +295,18 @@ window.addEventListener("keydown", (e) => {
 mountAppNav("game-world3d");
 
 try {
+  // the items' models; without them the items stay cones
+  try {
+    const flora = new Flora(await fetchJson<VoxelEnvFiles>(`${VOXEL_API}/state`, { cache: "no-store" }));
+    world.setFlora(flora);
+    if (flora.problems.length) console.warn("Végétation :", flora.problems);
+  } catch (e) {
+    console.warn("Végétation : modèles Voxel Environment non chargés, cônes à la place.", e);
+  }
   await refresh();
   const names = Object.keys(state.configs);
   select("config").replaceChildren(...names.map((n) => new Option(n, n)));
-  const first = names.includes("default") ? "default" : names[0];
+  const first = names.includes(DEFAULT_CONFIG) ? DEFAULT_CONFIG : names.includes("default") ? "default" : names[0];
   select("config").value = first;
   load(state.configs[first]);
 } catch (e) {

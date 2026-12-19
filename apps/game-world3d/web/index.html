@@ -29,7 +29,13 @@
 
   <div class="workspace">
     <aside class="sidebar">
-      <details class="insp-sec disclose" open>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tabWorld" aria-selected="true" aria-controls="panelWorld">Monde</button>
+        <button type="button" role="tab" id="tabPlayer" aria-selected="false" aria-controls="panelPlayer">Joueur</button>
+      </div>
+
+      <div class="tab-panel" id="panelWorld" role="tabpanel" aria-labelledby="tabWorld">
+      <details class="insp-sec disclose">
         <summary><h2>Terrain</h2></summary>
         <div class="inspector-body">
           <label class="field">Modèle de départ <select id="config"></select></label>
@@ -40,50 +46,60 @@
             <input type="range" id="water" min="0" max="255" step="1"></label>
           <label class="field">Début des montagnes <span class="hint" id="mountOut"></span>
             <input type="range" id="mount" min="0" max="255" step="1"></label>
-        </div>
-      </details>
-
-      <details class="insp-sec disclose" open>
-        <summary><h2>Vue</h2></summary>
-        <div class="inspector-body">
           <label class="field">Taille du monde <select id="size">
             <option value="8">8 × 8 chunks (512 × 512 cases)</option>
             <option value="16" selected>16 × 16 chunks (1024 × 1024 cases)</option>
             <option value="32">32 × 32 chunks (2048 × 2048 cases)</option>
+          </select></label>
+          <label class="check"><input type="checkbox" id="city" checked> Ville au centre</label>
+        </div>
+      </details>
+
+      <details class="insp-sec disclose">
+        <summary><h2>Affichage</h2></summary>
+        <div class="inspector-body">
+          <label class="field">Sol <select id="ground">
+            <option value="cubes" selected>Cubes (colonnes)</option>
+            <option value="flat">Flat (facettes)</option>
+            <option value="natural">Naturel (lissé)</option>
           </select></label>
           <label class="field">Détail <select id="detail">
             <option value="150000">Rapide</option>
             <option value="300000" selected>Normal</option>
             <option value="600000">Fin</option>
           </select></label>
+          <label class="field">Hauteur <input type="range" id="height" min="0.2" max="3" step="0.1" value="1"></label>
+          <label class="field">Taille des montagnes <span class="hint" id="mountainsOut">× 5</span> <input type="range" id="mountains" min="1" max="6" step="0.25" value="5"></label>
+          <label class="check"><input type="checkbox" id="items" checked> Végétation</label>
+        </div>
+      </details>
+
+      <details class="insp-sec disclose">
+        <summary><h2>Caméra</h2></summary>
+        <div class="inspector-body">
           <div class="row-buttons">
             <button type="button" id="btnSat">Vue satellite</button>
             <button type="button" id="btnHome">Vue du sol</button>
           </div>
-          <label class="field">Hauteur <input type="range" id="height" min="0.2" max="3" step="0.1" value="1"></label>
-          <label class="field">Taille des montagnes <span class="hint" id="mountainsOut">× 1</span> <input type="range" id="mountains" min="1" max="6" step="0.25" value="1"></label>
-          <label class="check"><input type="checkbox" id="items" checked> Végétation</label>
-          <label class="check"><input type="checkbox" id="city" checked> Ville au centre</label>
           <label class="check"><input type="checkbox" id="spin"> Rotation automatique</label>
-          <p class="hint">Glisser : tourner. Molette : zoomer. Clic droit : déplacer. Flèches : avancer d'un chunk. Les chunks proches sont exacts, les lointains simplifiés (1 case sur 2, 4… 32) pour rester sous le nombre de colonnes du réglage « Détail ».</p>
+          <p class="hint">Glisser : tourner. Molette : zoomer. Clic droit : déplacer. Clic : aller au point. Flèches : avancer d'un chunk.</p>
         </div>
       </details>
 
-      <details class="insp-sec disclose" open>
-        <summary><h2>Sol</h2></summary>
-        <div class="inspector-body">
-          <label class="field">Affichage du sol <select id="ground">
-            <option value="cubes" selected>Cubes (colonnes)</option>
-            <option value="flat">Flat (facettes)</option>
-            <option value="natural">Naturel (lissé)</option>
-          </select></label>
-          <p class="hint">Flat : une surface en triangles, une facette par case. Naturel : la même surface lissée, les marches deviennent des pentes. Rien n'est régénéré.</p>
-        </div>
-      </details>
-
-      <details class="insp-sec disclose" open>
+      <details class="insp-sec disclose">
         <summary><h2>Effets</h2></summary>
         <div class="inspector-body">
+          <label class="check"><input type="checkbox" id="fxWind" checked> Vent dans la végétation</label>
+          <div class="fx-opts" id="optWind">
+            <label class="field">Force <span class="hint" id="windOut"></span>
+              <input type="range" id="wind" min="0.2" max="2.5" step="0.1" value="1"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="fxMist" checked> Brume en montagne</label>
+          <label class="check"><input type="checkbox" id="fxGrain" checked> Texture du sol</label>
+          <div class="fx-opts" id="optGrain">
+            <label class="field">Force <span class="hint" id="grainOut"></span>
+              <input type="range" id="grain" min="0.05" max="0.5" step="0.01" value="0.22"></label>
+          </div>
           <label class="check"><input type="checkbox" id="fxShadow"> Ombres du soleil</label>
           <div class="fx-opts" id="optShadow">
             <label class="field">Qualité <select id="shadowQuality">
@@ -114,34 +130,80 @@
             <label class="field">Vignette <span class="hint" id="vignetteOut"></span>
               <input type="range" id="vignette" min="0" max="1" step="0.05" value="0.4"></label>
           </div>
-          <p class="hint">Ombres : le soleil projette les reliefs, les arbres et les maisons. Occlusion : les creux et le pied des pentes s'assombrissent. Étalonnage : couleurs, contraste, vignette et bords lissés (FXAA).</p>
         </div>
       </details>
 
-      <details class="insp-sec disclose" open>
-        <summary><h2>Personnages</h2></summary>
+      <details class="insp-sec disclose">
+        <summary><h2>Habitants</h2></summary>
         <div class="inspector-body">
           <label class="field">Nombre <span class="hint" id="actorOut"></span>
             <input type="range" id="actorCount" min="0" max="60" step="1" value="20"></label>
           <label class="field">Taille (en cases) <span class="hint" id="actorSizeOut"></span>
             <input type="range" id="actorSize" min="0.5" max="3" step="0.1" value="1"></label>
-          <button type="button" id="btnActors">Mélanger les personnages</button>
+          <button type="button" id="btnActors">Mélanger les habitants</button>
         </div>
       </details>
 
-      <details class="insp-sec disclose" open>
-        <summary><h2>Enregistrer</h2></summary>
+      <details class="insp-sec disclose">
+        <summary><h2>Mes mondes</h2></summary>
         <form class="inspector-body" id="saveForm" autocomplete="off">
+          <label class="field">Recharger un monde <select id="worlds"><option value="">Choisir…</option></select></label>
           <label class="field">Nom du monde <input type="text" id="name" required pattern="[A-Za-z0-9_\-]{1,64}" placeholder="lettres, chiffres, _ et -"></label>
           <label class="field">Description <input type="text" id="desc" maxlength="500"></label>
-          <p class="hint">Il apparaît ensuite dans l'application « World ».</p>
+          <p class="hint">« Enregistrer » (en haut) le met dans l'application « World ».</p>
         </form>
+      </details>
+      </div>
+
+      <div class="tab-panel" id="panelPlayer" role="tabpanel" aria-labelledby="tabPlayer" hidden>
+      <div class="play-bar">
+        <button type="button" class="primary" id="btnPlay">Jouer</button>
+        <button type="button" id="btnLeave" hidden>Vue libre</button>
+      </div>
+
+      <details class="insp-sec disclose">
+        <summary><h2>Personnage</h2></summary>
+        <div class="inspector-body">
+          <label class="field">Espèce <select id="pSpecies"></select></label>
+          <label class="field">Taille (en cases) <span class="hint" id="pSizeOut"></span>
+            <input type="range" id="pSize" min="0.5" max="3" step="0.1" value="1"></label>
+          <button type="button" id="btnPRandom">Au hasard</button>
+        </div>
       </details>
 
       <details class="insp-sec disclose">
-        <summary><h2>Mes mondes</h2><span class="hint">recharger les réglages</span></summary>
-        <div class="inspector-body"><select id="worlds"><option value="">Choisir…</option></select></div>
+        <summary><h2>Caméra</h2></summary>
+        <div class="inspector-body">
+          <label class="field">Vue <select id="pView">
+            <option value="third" selected>3e personne</option>
+            <option value="first">1re personne</option>
+          </select></label>
+          <label class="field">Champ de vision <span class="hint" id="pFovOut"></span>
+            <input type="range" id="pFov" min="40" max="110" step="1" value="70"></label>
+          <label class="field">Sensibilité de la souris <span class="hint" id="pSensOut"></span>
+            <input type="range" id="pSens" min="5" max="80" step="1" value="25"></label>
+          <label class="field">Recul maximal <span class="hint" id="pFarOut"></span>
+            <input type="range" id="pFar" min="8" max="80" step="1" value="30"></label>
+          <p class="hint">Au-delà du recul maximal, la molette passe en vue satellite (Échap pour revenir).</p>
+        </div>
       </details>
+
+      <details class="insp-sec disclose">
+        <summary><h2>Déplacement</h2></summary>
+        <div class="inspector-body">
+          <label class="field">Vitesse <span class="hint" id="pSpeedOut"></span>
+            <input type="range" id="pSpeed" min="1" max="30" step="0.5" value="4"></label>
+          <label class="field">Course (Maj) <span class="hint" id="pRunOut"></span>
+            <input type="range" id="pRun" min="1" max="5" step="0.1" value="2.2"></label>
+          <label class="field">Saut <span class="hint" id="pJumpOut"></span>
+            <input type="range" id="pJump" min="0.3" max="5" step="0.1" value="1.2"></label>
+          <label class="field">Marche franchie <span class="hint" id="pStepOut"></span>
+            <input type="range" id="pStep" min="0.2" max="4" step="0.1" value="0.8"></label>
+        </div>
+      </details>
+
+      <p class="hint pad">ZQSD ou WASD (ou les flèches) : marcher. Maj : courir. Espace : sauter. V : 1re / 3e personne. Glisser : regarder. Molette : zoomer.</p>
+      </div>
     </aside>
 
     <main class="main"><div class="scene" id="scene"></div></main>

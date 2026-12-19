@@ -90,21 +90,14 @@ class WalkMap {
   }
 }
 
-interface Actor {
-  root: THREE.Group;
-  rig: CharacterRig;
+interface Actor extends Character {
   entity: CityEntity;
-  presets: Record<string, PresetFactory>;
-  decorate: (frames: Pose[]) => Pose[];
   frames: Pose[];
   anim: string;
   /** When the next standing animation is drawn (s). */
   until: number;
   /** Shifts the cycle, so the characters don't move in step. */
   phase: number;
-  /** Scale that makes the character one tile high, and lifts its feet to 0. */
-  fit: number;
-  feet: number;
   /** Last place, to know if it walks and where to look. */
   last: THREE.Vector3;
   still: number;
@@ -233,37 +226,16 @@ export class Actors {
   }
 
   private create(): Actor {
-    const root = new THREE.Group();
-    // buildCharacter only needs something to add the character to
-    const rig = buildCharacter(root as unknown as THREE.Scene);
-    for (const mark of rig.marks) mark.visible = false;
-    rig.stick.visible = false;
-
-    const name = pick(Object.keys(SPECIES));
-    const palette = { ...DEFAULT_PALETTE, ...SPECIES[name].palette };
-    const species = createSpecies(rig, () => palette);
-    species.apply(name);
-    applyStyles(
-      { palette, parts: {}, styles: {}, round: SPECIES[name].round ?? 0 } as unknown as AppearanceConfig,
-      rig.parts,
-    );
-    const { height, bottom } = measure(root);
-    const fit = 1 / height;
-    root.scale.setScalar(fit * this.scale);
-    root.rotation.y = Math.random() * Math.PI * 2;
-
+    const c = makeCharacter();
+    c.root.scale.setScalar(c.fit * this.scale);
+    c.root.rotation.y = Math.random() * Math.PI * 2;
     const actor: Actor = {
-      root,
-      rig,
+      ...c,
       entity: new CityEntity(this.world, (this.map ?? new WalkMap(EMPTY)) as unknown as MapStore),
-      presets: buildPresets(rig.joints, rig.jointNames),
-      decorate: species.decorate,
       frames: [],
       anim: "",
       until: 0,
       phase: Math.random() * 4,
-      fit,
-      feet: bottom / height,
       last: new THREE.Vector3(),
       still: 0,
     };
@@ -292,12 +264,55 @@ export class Actors {
 
   private dispose(a: Actor): void {
     a.entity.kill();
-    a.root.traverse((o) => {
-      if (!(o instanceof THREE.Mesh)) return;
-      o.geometry.dispose();
-      (o.material as THREE.Material).dispose();
-    });
+    disposeCharacter(a.root);
   }
+}
+
+/** A rigger character, its feet at 0 once scaled by `fit` (one unit high). */
+export interface Character {
+  root: THREE.Group;
+  rig: CharacterRig;
+  presets: Record<string, PresetFactory>;
+  decorate: (frames: Pose[]) => Pose[];
+  /** Scale that makes the character one unit high, and its lowest point at that scale. */
+  fit: number;
+  feet: number;
+}
+
+/** The rigger's species, the choices of `makeCharacter`. */
+export const SPECIES_NAMES = Object.keys(SPECIES);
+
+/** A character of the Voxel Rigger, of species `name` (a random one if none). */
+export function makeCharacter(name = pick(SPECIES_NAMES)): Character {
+  const root = new THREE.Group();
+  // buildCharacter only needs something to add the character to
+  const rig = buildCharacter(root as unknown as THREE.Scene);
+  for (const mark of rig.marks) mark.visible = false;
+  rig.stick.visible = false;
+  const palette = { ...DEFAULT_PALETTE, ...SPECIES[name].palette };
+  const species = createSpecies(rig, () => palette);
+  species.apply(name);
+  applyStyles(
+    { palette, parts: {}, styles: {}, round: SPECIES[name].round ?? 0 } as unknown as AppearanceConfig,
+    rig.parts,
+  );
+  const { height, bottom } = measure(root);
+  return {
+    root,
+    rig,
+    presets: buildPresets(rig.joints, rig.jointNames),
+    decorate: species.decorate,
+    fit: 1 / height,
+    feet: bottom / height,
+  };
+}
+
+export function disposeCharacter(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    o.geometry.dispose();
+    (o.material as THREE.Material).dispose();
+  });
 }
 
 /** A 1-tile map, until the first terrain comes. */
