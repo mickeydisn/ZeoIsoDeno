@@ -246,7 +246,7 @@ function itemOneFace(face: BuildingTileConf) {
     
     `;
 
-  const assetObj = face.assets?.[0] ?? null;
+  const assetObj = face.variants?.[0]?.assets?.[0] ?? null;
   const assetImg = face.empty
     ? `
      <span style="color:#fc7;">Empty</span>

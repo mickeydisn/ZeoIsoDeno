@@ -34,6 +34,10 @@ import { BuildingActions } from "../../generators/building/buildingActions.ts";
       list.push(JSON.parse(Deno.readTextFileSync(new URL(e.name, dir))));
     }
   }
+  // house_a: an old building kept for the tests.
+  list.push(JSON.parse(Deno.readTextFileSync(
+    new URL("../../../libs/engine/generator/building/tests/fixtures/house_a.json", import.meta.url),
+  )));
   setBuildingConfs(list);
 }
 

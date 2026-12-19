@@ -255,6 +255,7 @@ export class ConfigPipeline {
     return {
       root: this.root,
       state,
+      configs: this.entries,
       hashFile: async (abs) => {
         const info = await Deno.stat(abs);
         const stamp = `${info.size}:${info.mtime?.getTime()}`;

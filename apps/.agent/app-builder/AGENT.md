@@ -12,6 +12,7 @@ Reference apps, best one to copy first:
 | Asset Manager | `/asset-manager/` | `apps/asset-manager/` | One JSON per group in `iso-config/asset-manager/`, a list / view / inspector layout, a pure model with tests (`@iso-engine/asset/manager/`) |
 | Row Composer | `/asset-composer/` | `apps/asset-composer/` | Server configs only, Save writes the config and the server pipeline renders the changed PNG, left-column tabs, an inspector that follows what the stage shows (`@iso-engine/asset/composer/`) |
 | Building Config Editor | `/generator-building/` | `apps/generator-building/` | A long side menu of `.insp-sec` sections next to a board, a generator with golden tests (`@iso-engine/generator/building/`) |
+| Building Asset Editor | `/generator-building-asset/` | `apps/generator-building-asset/` | **The model for an app that edits part of another app's config** (the drawing of the tiles of `generator-building`, the server keeps the rest). Assets drawn as the game does (`lib/web/assetStack.ts`), the asset picker (`lib/web/assetPicker.ts`), undo / redo (`lib/web/history.ts`), a link known both ways (`@iso-engine/generator/building/assets/`) |
 | Sheet Editor | `/asset-sheet-editor/` | `apps/asset-sheet-editor/` | **The model for the side menus** (section 6). One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save writes the config and the server pipeline renders the `_fixed.png` (`@iso-engine/asset/sheet/`) |
 | City Config Editor | `/generator-city/` | `apps/generator-city/` | **The model for the header** (section 4). A game generator ported to run on a square of the game's world in a web worker, drawn over the nav map (`lib/web/navMap.ts`), a replay of its steps, fields made from a spec shared with the game (`@iso-engine/generator/city/`) |
 | Map Generator | `/generator-map/` | `apps/generator-map/` | A config **folder** of several files (one per step), a game generator ported with a golden test against the game, every intermediate layer shown on the endless map (`lib/web/worldView.ts`, `lib/web/mapGenPool.ts`), a worker that caches its first step (`@iso-engine/generator/map/`) |
@@ -173,7 +174,8 @@ app.use(myAppRouter.allowedMethods());
 
 Standalone ports already taken: 8081 (main server), 8082 (asset-composer),
 8083 (asset-manager), 8084 (generator-building), 8085 (asset-sheet-editor),
-8086 (generator-city), 8087 (home), 8088 (generator-map), 8089 (game-world). The next free one is 8090.
+8086 (generator-city), 8087 (home), 8088 (generator-map), 8089 (game-world),
+8090 (generator-building-asset). The next free one is 8091.
 
 ### API: `configFiles.ts`
 
@@ -181,6 +183,12 @@ Conventions used by every app:
 
 - Use `lib/server/files.ts` (`exists`, `readPngSize`, `fail`) and
   `cleanRel` from `@iso-engine/core/path.ts`. Don't copy them into the app.
+- An app that draws assets adds `lib/server/assetRoutes.ts` to its router:
+  `addAssetRoutes(router, "<mount>/api", configStore)` gives `GET <api>/assets`
+  (the label index, `assetLabelIndex` of `@iso-engine/asset/assetLabel.ts`) and
+  `GET <api>/image?path=<src>` (a sheet of img/asset-opti);
+  `addAssetImageRoute` the image only. The page draws them with
+  `lib/web/assetStack.ts` (section 5).
   Validation and formatting that need no file go in the engine (e.g.
   `prepareConfig` in `@iso-engine/generator/city/model.ts`, `summarize` in
   `@iso-engine/asset/composer/summary.ts`); `configFiles.ts` keeps the routes
@@ -243,11 +251,26 @@ generator-animation/<name>   (reads nothing; its PNG exports into img/asset-gen 
   `iso-config/.pipeline/builds.json` (git-ignored): an output is rendered again
   only when its inputs changed. At startup it checks every config
   (`check("startup")`) and catches up with what changed while it was off.
+- **Buildings and assets, both ways** (`@iso-engine/generator/building/assets/`):
+  a building reads the asset configs whose labels its tiles draw (`READS`
+  uses `buildingLabels`; a building with a label found nowhere reads every
+  asset config, so it is checked again when the label comes back).
+  `usage.ts` is the index: `buildingAssetUses` (each use: label, building,
+  tile, variant, asset), `assetUsage`, `assetConfigUsage`,
+  `buildingAssetConfigs`. The builder of `generator-building` is a check
+  (`kind: "check"`, `checkTileAssets` of `check.ts`): an unknown label, a
+  variant with no asset, a weight 0 everywhere are `issues` of its `build`
+  event, never a refused save. Renaming a label in the Asset Manager can
+  rename it in the buildings too (`renameAssetLabel` of `rename.ts`,
+  `POST /asset-manager/api/rename-label`).
 - **HTTP** (`routes.ts`, mounted by `webServer.ts` and `serveStandalone`):
   `GET /api/config` (domains), `GET /api/config/:domain`,
   `GET|PUT|DELETE /api/config/:domain/:name` (`If-Match`, `?new=1`),
   `GET /api/config/events` (SSE of every `ConfigChange`),
-  `GET /api/config/graph[/:domain/:name]`, `GET /api/config/pipeline` (last
+  `GET /api/config/graph[/:domain/:name]`, `GET /api/config/usage` (every
+  label and its uses), `GET /api/config/usage/:domain/:name` (an asset config:
+  its labels and their uses; a building: the asset configs it reads and its
+  unknown labels), `GET /api/config/pipeline` (last
   runs), `POST /api/config/build { key?, force? }` (build a config and what
   reads it, or check all; `force` renders every output again; answers with
   the `RunReport`s once done).
@@ -357,6 +380,9 @@ Import these with relative paths (`../../../libs/web/dom.ts` from `web/`,
 | `http.ts` | The API client side of every app: `fetchJson<T>(url, init?)` throws the server's `{ error }` message (else the HTTP status); `jsonBody(method, body)` builds a JSON request; `okOrThrow(res)` for non-JSON answers (blobs, text). `BitmapCache`: decoded images by URL, loaded once. Don't write a `call()` / `answer()` helper in an app's `api.ts`. |
 | `configClient.ts` | **The browser side of the config store** (`configClient`, one per page). `on(filter, fn, { others })` / `onSettled(...)` (once per burst of changes) hear the `ConfigChange` events; a filter is `{ domain, name, affecting }`, where `affecting: "<domain>"` is that domain and everything upstream; `others: true` skips the page's own writes. `list`, `get`, `put`, `remove` on `/api/config`. `build(key?, { force })` asks the pipeline to build and returns its reports (`describeReports` sums them up). `headers` / `sign(init)` add `X-Config-Client` to a write made through the app's own API, so the change is known as the page's. |
 | `appNav.ts` | The header's app menu (section 4). |
+| `assetStack.ts` | **Assets drawn as the game draws them**, never a copy: `isoPoint` / `tileDiamond` (the game's projection), `itemSprites` (map items) and `stackSprites(assets, r)` (a tile's stack turned by `r`, `rotated()` of the building engine) give `Sprite`s, `paintOrder` sorts them like the game's sprite queue, `AssetImages` cuts and colours the cells (`sufix` through `@iso-engine/asset/sufix.ts`, the game's filter), `drawSprites`, `spriteAt` (click on drawn pixels), `drawStackThumb`. Labels and sheets come from `lib/server/assetRoutes.ts` (section 3). |
+| `assetPicker.ts` | **The asset picker** (a floating panel, `css/assetPicker.css`): every label of the Asset Manager, search, groups, recent, thumbnails; `open(anchor, { current, onPick })`. Use it wherever a field takes an asset label. |
+| `history.ts` | `JsonHistory`: undo / redo of a JSON value (`push(before, label, coalesce?)`, `seal()` ends a run of slider edits, `undo`, `redo`, `canUndo`, `clear` on load). |
 | `fsAccess.ts` | Local folder access (Chromium File System Access, with an `<input webkitdirectory>` read-only fallback). `pickDirectory`, `getDir`, `listFiles`, `readTextFile`, `writeFile`, and re-exports the path helpers of `@iso-engine/core/path.ts`. Use it only when the app works on a folder the server doesn't own. Otherwise go through the API. |
 | `idb.ts` | `createKvStore(db)`: IndexedDB key/value store, e.g. to remember a folder handle. For simple UI preferences (selection, zoom, filter), `localStorage` under one key per app is enough. |
 | `zip.ts` | `zipStore(entries)`: an uncompressed zip Blob, for exports. |
@@ -433,6 +459,10 @@ App `styles.css` holds only the app's own components and, if needed, the
 column widths (`.workspace { --side-w: 300px; --insp-w: 360px; }`). Don't copy
 the workspace, section, status or stage-h rules into an app.
 
+Components with their own file, linked by the pages that use them:
+`css/mapView.css` (the nav map, section 5), `css/assetPicker.css` (the asset
+picker).
+
 **Gotcha:** a class that sets `display` overrides the `hidden` attribute. When
 you hide such elements with `hidden`, add `.thing[hidden] { display: none; }`.
 
@@ -446,7 +476,8 @@ iso-config/
                        plus any other working folder (e.g. 2026-base.json)
   asset-sheet-editor/  Sheet Editor configs: one per folder of img/asset-gen (<dir>.json)
   generator-animation/ Animation Variants: one variant per file (<name>.json)
-  generator-building/  building generator configs (generator-building app)
+  generator-building/  building configs: the layout (generator-building app) and the drawing of
+                       each tile (generator-building-asset app), one file per building
   generator-city/      City Config Editor: one CityPathParam per city style (<name>.json)
   generator-map/       Map Generator: one folder per map style (<name>/world.json, noise.json,
                        relief.json, biomes.json, items.json); default/ holds the game's values
@@ -720,6 +751,60 @@ starts at row `k × span`, so the slot views work as for a sheet.
   Saved, Frise, Block, Custom items). The map bar keeps only the zoom. Right column: Position, Tile.
 - The view of each world (centre, pixel size, selected tile) and the filters
   are browser preferences (`localStorage` "game-world").
+
+### Building configs (Building Config Editor, Building Asset Editor)
+
+- **One file per building** `iso-config/generator-building/<name>.json`, types in
+  `@iso-engine/generator/building/types.ts`, written by `formatBuildingConfig`
+  (`config/format.ts`: fixed key order, one asset per line). Two apps share it:
+  the Building Config Editor writes the layout (faces, links, phases, weights)
+  and the server keeps the stored drawing (`keepDrawings`); the Building Asset
+  Editor writes the drawing (`variants`, `pick`, `empty`, `rgb`, `rgbT`) and
+  the server keeps the stored layout (`applyDrawings`). Both send `If-Match`.
+- **Tile names** are unique in a file: `T<n>` for the tiles, `S<n>` for the
+  start tiles (`nameTiles` of `config/normalize.ts`); links and the usage index
+  name a tile by them.
+- **What a tile draws**: `variants`, each a stack of assets drawn together;
+  each cell rolls one variant by `weight` (0: kept, never rolled). `pick:
+  "building"` rolls once per building for the tile type (every wall alike);
+  no `pick` is `"cell"`. No variant: nothing drawn. The roll is a hash of the
+  placement's seed, the cell and the tile name (`assets/pick.ts`), never
+  `Math.random`: the same seed gives the same building in the game and the editors.
+
+```json
+"name": "T10",
+"pick": "building",
+"variants": [
+  {
+    "weight": 3,
+    "name": "low",
+    "assets": [
+      { "key": "fence_corner", "keyR": 0, "h": 0, "sufix": "#H14_S50_C150_B115" }
+    ]
+  }
+]
+```
+
+  An asset: `key` (an Asset Manager label), `keyR` (its picture at r0: 0 NE,
+  1 NW, 2 SW, 3 SE; each turn of the tile takes the next one, the sheet's
+  column order, so the asset turns with the faces: `rotated()` in
+  `place.ts`, tested in `place_test.ts`), `h` (height in levels: the item's
+  `lvl`), `sufix` (`#H_S_C_B`, the game's colour filter,
+  `@iso-engine/asset/sufix.ts`), `off` (`{ x, y }` in tiles at r0, turned
+  with the tile). In the Building Asset Editor's Tile tab, a selected asset
+  shows its four pictures on each turn: a click on the one that fits sets `keyR`.
+- **Names**: `<layout>_<look>`. The same layout with another letter means other
+  assets or colours. Sizes (`sizes`) and layer colours (`layerTint`) belong to
+  the look (the asset editor saves them). The how-to for people is
+  `apps/generator-building-asset/README.md`. Don't write configs from a script:
+  use the editor's New look / Copy as…, Layers (colour, storeys − / +:
+  `layerStorey` in `assets/model.ts`) and Check (`assets/health.ts`: each size,
+  20 seeds, warns when the first grow phase's layer is missing). From the
+  shell: `deno task building:check [name...]`.
+- Deep links: `/generator-building/#<name>` opens that file;
+  `/generator-building-asset/#<name>/<tile>[/<variant>]` that tile. Each app
+  links to the other (the tile row's "Edit assets", the Layout editor button),
+  and the Asset Manager's "Used by" links to the second.
 
 ### `@iso-engine/config/paths.ts`
 

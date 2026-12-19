@@ -2,7 +2,7 @@
 /** Client of the Asset Manager API (configFiles.ts) and the decoded sheets. */
 import { BitmapCache, fetchJson, jsonBody } from "../../../libs/web/http.ts";
 import { configClient } from "../../../libs/web/configClient.ts";
-import type { ServerState, TypeAssetGroupConfig } from "./types.ts";
+import type { AssetUse, ServerState, TypeAssetGroupConfig } from "./types.ts";
 
 const API = "/asset-manager/api";
 
@@ -27,6 +27,17 @@ export const fetchComposerConfigs = (): Promise<ComposerConfig[]> =>
 export const putConfig = (config: TypeAssetGroupConfig, create: boolean): Promise<unknown> =>
   fetchJson(`${API}/configs/${encodeURIComponent(config.group)}${create ? "?new=1" : ""}`, {
     ...jsonBody("PUT", config),
+    headers: { "Content-Type": "application/json", ...configClient.headers },
+  });
+
+/** Every asset label a building draws, with its uses (GET /api/config/usage). {} when the store is not served. */
+export const fetchUsage = (): Promise<Record<string, AssetUse[]>> =>
+  fetchJson<{ labels: Record<string, AssetUse[]> }>("/api/config/usage").then((r) => r.labels).catch(() => ({}));
+
+/** Renames label `from` to `to` in every building that draws it. */
+export const renameLabelInBuildings = (from: string, to: string): Promise<{ buildings: { name: string; count: number }[] }> =>
+  fetchJson(`${API}/rename-label`, {
+    ...jsonBody("POST", { from, to }),
     headers: { "Content-Type": "application/json", ...configClient.headers },
   });
 

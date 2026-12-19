@@ -22,9 +22,12 @@ import {
   deleteConfig,
   fetchComposerConfigs,
   fetchState,
+  fetchUsage,
   putConfig,
+  renameLabelInBuildings,
   SheetCache,
 } from "./api.ts";
+import { describeUses } from "@iso-engine/generator/building/assets/usage.ts";
 import {
   type ConfigChange,
   configClient,
@@ -60,7 +63,10 @@ export class AssetManagerApp implements AppContext {
     scale: 0.5,
     composer: [],
     anim: loadAnimSettings(),
+    usage: {},
   };
+  /** Labels renamed in an entry, to rename in the buildings too once it is saved (from -> to, chains folded). */
+  private readonly renames = new Map<ConfEntry, Map<string, string>>();
   readonly ticker = new AnimTicker(this.state.anim);
 
   private readonly list = new SheetListView(this);
@@ -81,6 +87,8 @@ export class AssetManagerApp implements AppContext {
       (changes) => this.onConfigChanges(changes),
       { others: true },
     );
+    // The buildings that draw the labels ("Used by"): read again when a building changes, here or elsewhere.
+    configClient.onSettled({ domain: "generator-building" }, () => void this.loadUsage());
     void this.load();
   }
 
@@ -107,11 +115,14 @@ export class AssetManagerApp implements AppContext {
   async load(): Promise<void> {
     this.setStatus("Loading…");
     try {
-      const [server, composer] = await Promise.all([
+      const [server, composer, usage] = await Promise.all([
         fetchState(),
         fetchComposerConfigs(),
+        fetchUsage(),
       ]);
       this.state.composer = composer;
+      this.state.usage = usage;
+      this.renames.clear();
       this.sheets.clear();
       Object.assign(this.state, {
         imageDir: server.imageDir,
@@ -130,7 +141,43 @@ export class AssetManagerApp implements AppContext {
     }
   }
 
+  /** Reads the building uses of the labels again. */
+  private async loadUsage(): Promise<void> {
+    this.state.usage = await fetchUsage();
+    this.render();
+  }
+
   // ---------- AppContext ----------
+
+  confirmRename(entry: ConfEntry, from: string, to: string): boolean {
+    const uses = this.state.usage[from] ?? [];
+    const pending = this.renames.get(entry);
+    // A label renamed again before the save: the buildings still hold its first name.
+    const first = [...(pending ?? [])].find(([, t]) => t === from)?.[0] ?? from;
+    const users = this.state.usage[first] ?? uses;
+    if (!users.length || !to) return true;
+    const follow = confirm(
+      `"${first}" is drawn by ${users.length} building tile asset${users.length > 1 ? "s" : ""}: ${describeUses(users)}.\n\n` +
+        `OK: rename it in the buildings too (when you save this config).\nCancel: rename it here only (the buildings will get an issue).`,
+    );
+    const map = pending ?? new Map<string, string>();
+    if (follow) {
+      if (first === to) map.delete(first);
+      else map.set(first, to);
+    } else map.delete(first);
+    if (map.size) this.renames.set(entry, map);
+    else this.renames.delete(entry);
+    return true;
+  }
+
+  confirmDrop(labels: string[], what: string): boolean {
+    const uses = labels.flatMap((l) => this.state.usage[l] ?? []);
+    if (!uses.length) return true;
+    return confirm(
+      `${what}: buildings draw ${labels.length > 1 ? "these assets" : `"${labels[0]}"`}: ${describeUses(uses)}.\n` +
+        `They will get an issue until the label comes back. Go on?`,
+    );
+  }
 
   items(): SheetItem[] {
     return this.cachedItems ??= sheetItems(
@@ -208,7 +255,17 @@ export class AssetManagerApp implements AppContext {
       await putConfig(entry.config, entry.file !== name);
       if (entry.file && entry.file !== name) await deleteConfig(entry.file);
       markSaved(entry);
-      this.setStatus(`Saved ${this.state.confDir}/${name}.json`);
+      const renames = [...(this.renames.get(entry) ?? [])];
+      this.renames.delete(entry);
+      const changed: string[] = [];
+      for (const [from, to] of renames) {
+        const { buildings } = await renameLabelInBuildings(from, to);
+        changed.push(...buildings.map((b) => `${b.name} (${b.count})`));
+      }
+      this.setStatus(
+        `Saved ${this.state.confDir}/${name}.json` +
+          (changed.length ? `; renamed in the buildings: ${changed.join(", ")}` : ""),
+      );
     } catch (error) {
       this.setStatus(`${name}: ${(error as Error).message}`, "error");
     }
@@ -294,7 +351,11 @@ export class AssetManagerApp implements AppContext {
     });
     byId("btnRevert").addEventListener(
       "click",
-      () => this.edit((e) => revert(e), { rows: true }),
+      () =>
+        this.edit((e) => {
+          this.renames.delete(e);
+          return revert(e);
+        }, { rows: true }),
     );
 
     window.addEventListener("keydown", (event) => {

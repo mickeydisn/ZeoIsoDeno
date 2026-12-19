@@ -50,20 +50,11 @@ function renderAssetPreviewGrid(
     const parsed = JSON.parse(configJson);
     const assetKeys = new Set<string>();
 
-    if (parsed.startTileOptions) {
-      for (const tile of parsed.startTileOptions) {
-        if (tile.assets) {
-          for (const asset of tile.assets) {
-            const key = (asset.key || "") + (asset.sufix || "");
-            if (key) assetKeys.add(key);
-          }
-        }
-      }
-    }
-    if (parsed.listTileOptions) {
-      for (const tile of parsed.listTileOptions) {
-        if (tile.assets) {
-          for (const asset of tile.assets) {
+    // Every asset of every variant of every tile type (startTileOptions + listFaceKey).
+    for (const list of [parsed.startTileOptions, parsed.listFaceKey]) {
+      for (const tile of Array.isArray(list) ? list : []) {
+        for (const variant of tile.variants ?? []) {
+          for (const asset of variant.assets ?? []) {
             const key = (asset.key || "") + (asset.sufix || "");
             if (key) assetKeys.add(key);
           }

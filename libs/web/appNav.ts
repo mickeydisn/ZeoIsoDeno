@@ -82,14 +82,6 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Assets",
   },
   {
-    id: "asset-manager",
-    icon: "🗂️",
-    name: "Asset Manager",
-    path: "/asset-manager/",
-    hint: "Sheets and asset configs",
-    section: "Assets",
-  },
-  {
     id: "asset-voxel-rigger",
     icon: "🧍",
     name: "Voxel Rigger",
@@ -98,12 +90,12 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Assets",
   },
   {
-    id: "generator-building",
-    icon: "🏗️",
-    name: "Building Config Editor",
-    path: "/generator-building/",
-    hint: "Edge types, layers and tiles",
-    section: "Generators",
+    id: "asset-manager",
+    icon: "🗂️",
+    name: "Asset Manager",
+    path: "/asset-manager/",
+    hint: "Sheets and asset configs",
+    section: "Assets",
   },
   {
     id: "generator-map",
@@ -114,12 +106,19 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Generators",
   },
   {
-    id: "generator-animation",
-    icon: "🏃",
-    name: "Animation Variants",
-    path: "/generator-animation/",
-    hint:
-      "Character variants of the reference animations: colour, size, style of each body part",
+    id: "generator-building",
+    icon: "🏗️",
+    name: "Building Config Editor",
+    path: "/generator-building/",
+    hint: "Edge types, layers and tiles",
+    section: "Generators",
+  },
+  {
+    id: "generator-building-asset",
+    icon: "🧱",
+    name: "Building Asset Editor",
+    path: "/generator-building-asset/",
+    hint: "The assets of each tile of a building, with random variants",
     section: "Generators",
   },
   {
@@ -128,6 +127,15 @@ export const APP_LINKS: readonly AppLink[] = [
     name: "City Config Editor",
     path: "/generator-city/",
     hint: "Roads and buildings of a city, on a preview map",
+    section: "Generators",
+  },
+  {
+    id: "generator-animation",
+    icon: "🏃",
+    name: "Animation Variants",
+    path: "/generator-animation/",
+    hint:
+      "Character variants of the reference animations: colour, size, style of each body part",
     section: "Generators",
   },
   {

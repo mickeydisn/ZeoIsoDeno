@@ -35,6 +35,7 @@ import {
 import { MAP_TEMPLATE } from "@iso-engine/generator/map/model.ts";
 import { MAP_FILES, type MapFiles } from "@iso-engine/generator/map/types.ts";
 import { prepareConfig as prepareCityConfig } from "@iso-engine/generator/city/model.ts";
+import { formatBuildingConfig } from "@iso-engine/generator/building/config/format.ts";
 import type { DomainHandler, DomainHandlers } from "./store.ts";
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -112,7 +113,7 @@ const mapGenerator: DomainHandler = {
 const building: DomainHandler = {
   prepare(_name, value) {
     return isObject(value)
-      ? { text: jsonText(value) }
+      ? { text: formatBuildingConfig(value) }
       : { error: "not a JSON object" };
   },
   locked: ["default"],

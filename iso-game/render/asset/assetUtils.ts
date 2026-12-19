@@ -1,4 +1,4 @@
-import { hslToRgb, rgbToHsl } from "@iso-engine/core/color.ts";
+import { applySufixFilter, SUFIX_DEFAULTS, sufixFilter } from "@iso-engine/asset/sufix.ts";
 
 // ------------------------------------------------------------
 // COLOR FILTER FUNCTION
@@ -47,12 +47,7 @@ export interface CanvaEffectConfEtl {
   contrast: number;
 }
 
-export const CANVAS_FILTER_DEFAULT_IDX = {
-  hue: 0,
-  saturation: 19,
-  brightness: 100,
-  contrast: 100,
-};
+export const CANVAS_FILTER_DEFAULT_IDX = SUFIX_DEFAULTS;
 
 export const canvasFilterIdxToValue = (
   conf: CanvaEffectConf,
@@ -73,166 +68,27 @@ export const canvasFilterValueToStr = (conf: CanvaEffectConf) => {
     (conf.brightness != 100 ? `_B${conf.brightness}` : "");
 };
 
-export const canvasFilterStrToValue = (str: string): CanvaEffectConf => {
-  const conf: CanvaEffectConf = { ...CANVAS_FILTER_DEFAULT_IDX };
-  const tokens = str.split("_");
-  tokens.forEach((token) => {
-    const key = token[0] == "H"
-      ? "hue"
-      : token[0] == "C"
-      ? "contrast"
-      : token[0] == "S"
-      ? "saturation"
-      : token[0] == "B"
-      ? "brightness"
-      : null;
-
-    const value = new Number(token.substring(1)).valueOf();
-
-    if (key && value !== undefined) {
-      conf[key] = value;
-    }
-  });
-
-  return conf;
-};
+/** The game's reading of a key's `#…` part: `@iso-engine/asset/sufix.ts` (shared with the tools' previews). */
+export const canvasFilterStrToValue = (str: string): CanvaEffectConf => sufixFilter(str);
 
 // ------------------------
 
+/** The colour variation of `source` (null: nothing to change). The pixel transform is the engine's. */
 export const colorVariation = (
   source: CanvasType,
   cFilter: CanvaEffectConf,
 ) => {
   if (!source) return null;
-  const hue = cFilter.hue ? cFilter.hue : 0;
-  const saturation = cFilter.saturation ? cFilter.saturation : 100;
-  const contrast = cFilter.contrast ? cFilter.contrast : 100;
-  const brightness = cFilter.brightness ? cFilter.brightness : 100;
-
   const ctx = source.getContext("2d", { willReadFrequently: true });
   if (!ctx) return null;
-  let imageData = ctx.getImageData(0, 0, source.width, source.height);
-
-  if (hue || saturation != 100 || contrast != 100 || brightness != 100) {
-    if (hue) {
-      imageData = __applyHueRotation(imageData, hue);
-    }
-    if (saturation) {
-      imageData = __applySaturationAdjustment(imageData, saturation / 100);
-    }
-    if (brightness != 100) {
-      imageData = __applyContrast(imageData, brightness / 100);
-    }
-    if (contrast != 100) {
-      imageData = __applyBrightness(imageData, contrast / 100);
-    }
-    /*
-    if (cFilter.invert) {
-      imageData = __applyInvertColors(imageData);
-    }
-
-    if (cFilter.shadow) {
-      log.debug("shadow");
-      imageData = __applyDropShadow(imageData, -3, -3, Number(cFilter.shadow), [
-        255,
-        255,
-        255,
-      ]);
-      imageData = __applyDropShadow(imageData, 3, -3, Number(cFilter.shadow), [
-        255,
-        255,
-        255,
-      ]);
-    }
-    */
-    const canvasN = createCanvas(source.width, source.height);
-    const ctx = canvasN.getContext("2d"); // attach context to the canvas for easy reference
-    if (!ctx) return null;
-
-    ctx.putImageData(imageData, 0, 0);
-    return canvasN;
-  }
-
-  return null;
+  const imageData = ctx.getImageData(0, 0, source.width, source.height);
+  if (!applySufixFilter(imageData.data, cFilter)) return null;
+  const canvasN = createCanvas(source.width, source.height);
+  const ctxN = canvasN.getContext("2d");
+  if (!ctxN) return null;
+  ctxN.putImageData(imageData, 0, 0);
+  return canvasN;
 };
-
-function __applyHueRotation(imageData: ImageData, hueAngle: number) {
-  const pixels = imageData.data;
-
-  const h = hueAngle / 360; // Convert hue angle to range [0, 1]
-
-  for (let i = 0; i < pixels.length; i += 4) {
-    const r = pixels[i];
-    const g = pixels[i + 1];
-    const b = pixels[i + 2];
-
-    const [hPrime, s, l] = rgbToHsl(r, g, b);
-
-    // Adjust hue
-    const newHue = (hPrime + h) % 1;
-    const [newR, newG, newB] = hslToRgb(newHue, s, l);
-
-    pixels[i] = newR;
-    pixels[i + 1] = newG;
-    pixels[i + 2] = newB;
-  }
-
-  return imageData;
-}
-
-function __applySaturationAdjustment(
-  imageData: ImageData,
-  saturationFactor: number,
-) {
-  const pixels = imageData.data;
-
-  for (let i = 0; i < pixels.length; i += 4) {
-    const r = pixels[i];
-    const g = pixels[i + 1];
-    const b = pixels[i + 2];
-
-    const [h, s, l] = rgbToHsl(r, g, b);
-
-    // Adjust saturation
-    const newS = s * saturationFactor;
-
-    // Convert back to RGB
-    const [newR, newG, newB] = hslToRgb(h, newS, l);
-
-    // Update pixel values
-    pixels[i] = newR;
-    pixels[i + 1] = newG;
-    pixels[i + 2] = newB;
-  }
-  return imageData;
-}
-
-function __applyBrightness(imageData: ImageData, brightnessFactor: number) {
-  const pixels = imageData.data;
-
-  for (let i = 0; i < pixels.length; i += 4) {
-    pixels[i] = pixels[i] * brightnessFactor + (1 - brightnessFactor) * 255; // Red channel
-    pixels[i + 1] = pixels[i + 1] * brightnessFactor +
-      (1 - brightnessFactor) * 255; // Green channel
-    pixels[i + 2] = pixels[i + 2] * brightnessFactor +
-      (1 - brightnessFactor) * 255; // Blue channel
-  }
-
-  return imageData;
-}
-
-function __applyContrast(imageData: ImageData, contrastFactor: number) {
-  const pixels = imageData.data;
-  const mid = 0.5;
-
-  for (let i = 0; i < pixels.length; i += 4) {
-    pixels[i] = mid + contrastFactor * (pixels[i] - mid); // Red channel
-    pixels[i + 1] = mid + contrastFactor * (pixels[i + 1] - mid); // Green channel
-    pixels[i + 2] = mid + contrastFactor * (pixels[i + 2] - mid); // Blue channel
-  }
-
-  return imageData;
-}
 
 function __applyInvertColors(imageData: ImageData) {
   const pixels = imageData.data;

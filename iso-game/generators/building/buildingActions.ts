@@ -71,6 +71,8 @@ export class BuildingActions {
         c.type,
         c.face,
         result.building,
+        c.tile,
+        c.variant,
       );
     }
   }

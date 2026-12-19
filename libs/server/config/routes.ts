@@ -13,6 +13,10 @@
  *   GET    /api/config/graph               -> { nodes: ["<domain>/<name>"], edges: [[from, to]] }  (to reads from)
  *   GET    /api/config/graph/:domain/:name -> { key, upstream, downstream }
  *   GET    /api/config/pipeline            -> { running, history: [RunReport] }  (last runs, newest first)
+ *   GET    /api/config/usage               -> { labels: { <label>: [AssetUse] } }  every asset label a building draws
+ *   GET    /api/config/usage/asset-manager/:name      -> { name, labels: { <label>: [AssetUse] } }  (each label of it)
+ *   GET    /api/config/usage/generator-building/:name -> { name, configs: [{ name, labels }], unknown: [label] }
+ *                                             (@iso-engine/generator/building/assets/usage.ts)
  *   POST   /api/config/build               -> body { key?: "<domain>/<name>", force? }: rebuild it (force: every output, not
  *                                             only the stale ones) and what reads it
  *                                             (no key: check every config), answers once done with the report
@@ -36,6 +40,7 @@ import { fail } from "../files.ts";
 import { ConfigError, type ConfigStore } from "./store.ts";
 import type { ConfigPipeline } from "./pipeline.ts";
 import { type ConfigKey, configKey } from "@iso-engine/config/relations.ts";
+import { assetConfigUsage, assetUsage, buildingAssetConfigs } from "@iso-engine/generator/building/assets/usage.ts";
 
 type Params = { domain?: string; name?: string };
 
@@ -110,7 +115,36 @@ export function configRoutes(
     };
   });
 
-  // Before /:domain, which would take "events", "graph"... for a domain.
+  // Before /:domain, which would take "events", "graph", "usage"... for a domain.
+  router.get(`${CONFIG_API}/usage`, async (ctx) => {
+    try {
+      const { entries } = await store.readAll("generator-building");
+      ctx.response.body = { labels: Object.fromEntries(assetUsage(entries)) };
+    } catch (error) {
+      answerError(ctx, error);
+    }
+  });
+  router.get(`${CONFIG_API}/usage/:domain/:name`, async (ctx) => {
+    const domain = domainParam(ctx);
+    if (!domain) return;
+    const name = (ctx as Context & { params: Params }).params.name ?? "";
+    try {
+      const entry = await store.read(domain, name);
+      if (!entry) return fail(ctx, 404, `${domain}/${name} not found`);
+      if (domain === "asset-manager") {
+        const { entries } = await store.readAll("generator-building");
+        ctx.response.body = { name, labels: assetConfigUsage(entry.value, entries) };
+      } else if (domain === "generator-building") {
+        const { entries } = await store.readAll("asset-manager");
+        ctx.response.body = { name, ...buildingAssetConfigs(entry.value, entries) };
+      } else {
+        fail(ctx, 400, "usage: asset-manager or generator-building only");
+      }
+    } catch (error) {
+      answerError(ctx, error);
+    }
+  });
+
   if (pipeline) {
     router.get(`${CONFIG_API}/graph`, async (ctx) => {
       ctx.response.body = (await pipeline.currentGraph()).toJSON();

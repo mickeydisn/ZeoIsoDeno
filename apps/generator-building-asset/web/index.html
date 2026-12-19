@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building Asset Editor</title>
+  <link rel="stylesheet" href="./lib/css/theme.css">
+  <link rel="stylesheet" href="./lib/css/base.css">
+  <link rel="stylesheet" href="./lib/css/assetPicker.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.ts"></script>
+</head>
+<body>
+<!--
+  Header: title and the file actions, then a row with the view settings and the status;
+  over three columns:
+  buildings and their tile types (ui/buildingList.ts, ui/tileList.ts) |
+  the selected tile's variants in four rotations, or the placed building (ui/stage.ts), the issues |
+  the tile's drawing: pick, ground, variants, the stack of a variant, colours; the building's sizes and
+  layer colours (ui/inspector.ts).
+-->
+<div id="buildingAsset" class="shell">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <h1>Building Asset Editor</h1>
+        <p id="brandHint">What the game draws on each tile type of a building: random weighted variants of asset stacks.</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="btnReload" title="Read the building and the assets again">Reload</button>
+        <button type="button" id="btnRevert" disabled title="Drop the changes since the last save">Revert</button>
+        <button type="button" class="primary" id="btnSave" disabled
+          title="Write the drawing of the tiles into the building config (Ctrl+S)">Save</button>
+      </div>
+    </div>
+    <div class="top-row">
+      <div class="params">
+        <label class="field inline">View
+          <input id="viewScale" type="number" min="0.25" max="4" step="0.25" value="1" inputmode="decimal">
+        </label>
+        <label class="field inline">Background
+          <select id="viewBg">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+            <option value="checker">Checker</option>
+            <option value="grass">Grass</option>
+          </select>
+        </label>
+        <label class="check" title="The tile's diamond"><input type="checkbox" id="showGrid" checked> Grid</label>
+        <label class="check" title="The edge labels of each side"><input type="checkbox" id="showFaces" checked> Faces</label>
+        <label class="check" title="Building tab: outline the cells of the selected tile type"><input type="checkbox" id="showHighlight" checked> Highlight</label>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite">Loading…</div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="panel-h"><h2>Buildings</h2><p class="hint" id="buildingTotals"></p></div>
+      <div class="list-tools">
+        <input id="buildingSearch" type="search" placeholder="Search building" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="buildingList" class="side-list"></div>
+      <div class="btn-row side-actions">
+        <button type="button" id="btnNewLook" disabled title="Another look of this layout: a copy as the next free letter (townhouse_a -> townhouse_b)">New look</button>
+        <button type="button" id="btnDuplicate" disabled title="Copy the whole config under a name you choose (a new layout: <name>_a)">Copy as…</button>
+        <a class="btn" id="layoutLink" href="#" title="Open this building in the Building Config Editor">Layout editor</a>
+      </div>
+
+      <div class="panel-h"><h2>Tiles</h2><p class="hint" id="tileTotals"></p></div>
+      <div class="list-tools">
+        <select id="tileFilter" aria-label="Filter tiles">
+          <option value="all">All tiles</option>
+          <option value="none">Not drawn</option>
+          <option value="issues">With issues</option>
+        </select>
+      </div>
+      <div id="tileList" class="side-list" tabindex="-1"></div>
+    </aside>
+
+    <section class="main">
+      <div class="stage-h">
+        <h2 id="stageTitle">No building</h2>
+        <div class="tabs stage-tabs" role="tablist" aria-label="Stage">
+          <button type="button" role="tab" data-tab="tile" aria-selected="true" title="The selected tile type: each variant in four rotations (T)">Tile</button>
+          <button type="button" role="tab" data-tab="building" aria-selected="false" title="The building placed on a flat map, each cell with its rolled variant (B)">Building</button>
+        </div>
+        <div class="stage-tools" id="buildingTools" hidden>
+          <label class="field inline" title="The building's sizes (grow steps in all): edit them in the Sizes section">Size <select id="sizeSel"></select></label>
+          <label class="field inline">Seed <input id="seed" type="number" step="1" value="1"></label>
+          <button type="button" id="btnReroll" title="A new seed: another layout and other looks (R)">Re-roll</button>
+          <button type="button" id="btnRerollVariants" title="The same layout, other variant rolls (V)">Re-roll variants</button>
+        </div>
+        <p class="hint" id="stageHint"></p>
+      </div>
+      <div id="stage" class="stage bg-dark">
+        <canvas id="stageCanvas"></canvas>
+      </div>
+      <details class="issues disclose" id="issuesBox" open>
+        <summary><h2>Issues</h2><span class="count" id="issueCount">0</span></summary>
+        <ul id="issueList"></ul>
+      </details>
+    </section>
+
+    <aside class="inspector" id="inspector"></aside>
+  </div>
+</div>
+<div id="pickerHost"></div>
+</body>
+</html>

@@ -5,6 +5,7 @@ import type {
 } from "@iso-engine/asset/manager/types.ts";
 
 export * from "@iso-engine/asset/manager/types.ts";
+export type { AssetUse } from "@iso-engine/generator/building/assets/usage.ts";
 
 /** GET /asset-manager/api/state */
 export interface ServerState {

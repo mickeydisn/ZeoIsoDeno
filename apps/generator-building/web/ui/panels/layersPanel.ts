@@ -137,6 +137,7 @@ function renderLayer(
   cfg: BuildingConfig,
   layer: string,
   ctx: LayerContext,
+  file: string,
 ): string {
   const y = esc(layer);
   const own = allLabels(cfg).filter((l) => layerOf(l) === layer);
@@ -162,7 +163,7 @@ function renderLayer(
     .map((t, i) => ({ t, i, d: tileDepth(t, ctx.nullDist) }))
     .filter(({ t }) => tileLayer(t) === layer)
     .sort((a, b) => a.d - b.d || a.i - b.i);
-  const tileRows = tiles.map(({ t, i, d }) => renderTileRow(cfg, t, i, d)).join(
+  const tileRows = tiles.map(({ t, i, d }) => renderTileRow(cfg, t, i, d, file)).join(
     "",
   );
 
@@ -199,7 +200,7 @@ export function renderLayersPanel(state: EditorState): string {
   const ctx = layerContext(cfg);
   return renderEdgeTypeColors(cfg) +
     `<div class="panel-h"><h2>Layers</h2><p class="hint">by depth in the link graph, from X</p></div>` +
-    orderedLayers(cfg).map((l) => renderLayer(cfg, l, ctx)).join("");
+    orderedLayers(cfg).map((l) => renderLayer(cfg, l, ctx, state.file)).join("");
 }
 
 export function bindLayersPanel(root: HTMLElement, ctx: EditorContext): void {
