@@ -30,9 +30,9 @@ Deno.test("assetStack: a stack placed like the game (rotation, height, offset, o
     { key: "", h: 5 },
   ];
   const s0 = stackSprites(assets, 0);
-  assertEquals(s0.map((s) => [s.label, s.dir, s.sufix]), [["roof", "NE", "#H0_S1"], ["wall", "NW", ""]]);
-  // r 1 turns every asset by one direction (the order of place.ts: _NW _NE _SE _SW).
-  assertEquals(stackSprites(assets, 1).map((s) => s.dir), ["SE", "NE"]);
+  assertEquals(s0.map((s) => [s.label, s.dir, s.sufix]), [["roof", "SE", "#H0_S1"], ["wall", "NE", ""]]);
+  // keyR is the picture at r0; r 1 takes the next one, as the tile turns (place.ts: _NE _NW _SW _SE).
+  assertEquals(stackSprites(assets, 1).map((s) => s.dir), ["NE", "NW"]);
   assertEquals([s0[1].x, s0[1].y], [ASSET_DRAW_OFFSET_X, -ISO_LVL_SCALE + ASSET_DRAW_OFFSET_Y]);
   // Paint order: by level, so the wall (h 1) before the roof (h 2).
   assertEquals(paintOrder(s0).map((s) => s.label), ["wall", "roof"]);
@@ -40,9 +40,9 @@ Deno.test("assetStack: a stack placed like the game (rotation, height, offset, o
   const far = stackSprites([{ key: "a" }], 0, { x: 3, y: 3 }, 1);
   const near = stackSprites([{ key: "b", h: 4 }], 0, { x: 0, y: 0 }, 2);
   assertEquals(paintOrder([...near, ...far]).map((s) => s.label), ["a", "b"]);
-  // The offset is mirrored with the direction, as in the game.
-  const off = stackSprites([{ key: "o", off: { x: 0.5, y: 0 } }], 2)[0];
-  assertEquals(off.depth, -0.5);
+  // The offset turns with the tile: (0.5, 0) -> (0, 0.5) -> (-0.5, 0).
+  assertEquals(stackSprites([{ key: "o", off: { x: 0.5, y: 0 } }], 1)[0].depth, 0.5);
+  assertEquals(stackSprites([{ key: "o", off: { x: 0.5, y: 0 } }], 2)[0].depth, -0.5);
   assertEquals(spritesBox([])?.w, undefined);
   assert(spritesBox(s0)!.h > 112);
 });

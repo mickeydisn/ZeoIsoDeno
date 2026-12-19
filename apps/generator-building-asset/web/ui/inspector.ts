@@ -30,6 +30,7 @@ import {
   setVariant,
   variantShares,
 } from "@iso-engine/generator/building/assets/model.ts";
+import { directionOf } from "@iso-engine/generator/building/place.ts";
 import { formatSufix, parseSufix, SUFIX_NEUTRAL, SUFIX_RANGES, type SufixValues } from "@iso-engine/asset/sufix.ts";
 import type { TileAsset, TileRef } from "../types.ts";
 import type { AppContext } from "./context.ts";
@@ -241,11 +242,11 @@ export class InspectorView {
             { class: "stack-line" },
             h(
               "div",
-              { class: "dirs", title: "keyR: the asset turned against the tile" },
+              { class: "dirs", title: "keyR: the picture at r0, the other turns follow (check them in the Tile tab)" },
               ...[0, 1, 2, 3].map((k) =>
                 h(
                   "button",
-                  { type: "button", class: `dir${(a.keyR ?? 0) === k ? " is-on" : ""}`, title: `keyR ${k}`, dataset: { act: "akeyr", i: String(i), k: String(k) } },
+                  { type: "button", class: `dir${(a.keyR ?? 0) === k ? " is-on" : ""}`, title: `At r0: ${directionOf(k).slice(1)} (keyR ${k})`, dataset: { act: "akeyr", i: String(i), k: String(k) } },
                   h("canvas", { width: 26, height: 30, dataset: { dthumb: `${i}:${k}` } }),
                 )
               ),

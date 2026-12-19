@@ -544,7 +544,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "fence_corner", "keyR": 0, "h": 0, "sufix": "#H14_S50_C150_B115" }
+            { "key": "fence_corner", "keyR": 1, "h": 0, "sufix": "#H14_S50_C150_B115" }
           ]
         }
       ],
@@ -582,7 +582,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "fence_simple", "keyR": 2, "h": 0, "sufix": "#H14_S50_C150_B115" }
+            { "key": "fence_simple", "keyR": 3, "h": 0, "sufix": "#H14_S50_C150_B115" }
           ]
         }
       ],
@@ -682,7 +682,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "platform_cornerOpen", "keyR": 1, "h": 0, "sufix": "#H14_S50_C150_B115" }
+            { "key": "platform_cornerOpen", "keyR": 2, "h": 0, "sufix": "#H14_S50_C150_B115" }
           ]
         }
       ],
@@ -720,7 +720,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "platform_side", "keyR": 0, "h": 0, "sufix": "#H14_S50_C150_B115" }
+            { "key": "platform_side", "keyR": 1, "h": 0, "sufix": "#H14_S50_C150_B115" }
           ]
         }
       ],
@@ -758,7 +758,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "platform_cornerDot", "keyR": 1, "h": 0, "sufix": "#H14_S50_C150_B115" }
+            { "key": "platform_cornerDot", "keyR": 2, "h": 0, "sufix": "#H14_S50_C150_B115" }
           ]
         }
       ],
@@ -796,8 +796,8 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "roof", "keyR": 3, "h": 1, "sufix": "#H0_S1_C128_B64" },
-            { "key": "wallDoor", "keyR": 1, "h": 0, "sufix": "#H4_S20_C150_B115" }
+            { "key": "roof", "keyR": 0, "h": 1, "sufix": "#H0_S1_C128_B64" },
+            { "key": "wallDoor", "keyR": 2, "h": 0, "sufix": "#H4_S20_C150_B115" }
           ]
         }
       ]
@@ -830,8 +830,8 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "roof", "keyR": 3, "h": 1, "sufix": "#H0_S1_C128_B64" },
-            { "key": "wall", "keyR": 1, "h": 0, "sufix": "#H4_S20_C150_B115" }
+            { "key": "roof", "keyR": 0, "h": 1, "sufix": "#H0_S1_C128_B64" },
+            { "key": "wall", "keyR": 2, "h": 0, "sufix": "#H4_S20_C150_B115" }
           ]
         }
       ]
@@ -864,8 +864,8 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "roof", "keyR": 3, "h": 1, "sufix": "#H0_S1_C128_B64" },
-            { "key": "wallWindowGlass", "keyR": 1, "h": 0, "sufix": "#H4_S20_C150_B115" }
+            { "key": "roof", "keyR": 0, "h": 1, "sufix": "#H0_S1_C128_B64" },
+            { "key": "wallWindowGlass", "keyR": 2, "h": 0, "sufix": "#H4_S20_C150_B115" }
           ]
         }
       ]
@@ -898,8 +898,8 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "roofWindow", "keyR": 3, "h": 1, "sufix": "#H0_S1_C128_B64" },
-            { "key": "wallWindowGlass", "keyR": 1, "h": 0, "sufix": "#H4_S20_C150_B115" }
+            { "key": "roofWindow", "keyR": 0, "h": 1, "sufix": "#H0_S1_C128_B64" },
+            { "key": "wallWindowGlass", "keyR": 2, "h": 0, "sufix": "#H4_S20_C150_B115" }
           ]
         }
       ]
@@ -932,8 +932,8 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "roofCorner", "keyR": 3, "h": 1, "sufix": "#H0_S1_C128_B64" },
-            { "key": "wallCorner", "keyR": 2, "h": 0, "sufix": "#H4_S20_C150_B115" }
+            { "key": "roofCorner", "keyR": 0, "h": 1, "sufix": "#H0_S1_C128_B64" },
+            { "key": "wallCorner", "keyR": 3, "h": 0, "sufix": "#H4_S20_C150_B115" }
           ]
         }
       ]
@@ -966,8 +966,8 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "roofCornerRound", "keyR": 3, "h": 1, "sufix": "#H0_S1_C128_B64" },
-            { "key": "wallCornerDiagonal", "keyR": 2, "h": 0, "sufix": "#H4_S20_C150_B115" }
+            { "key": "roofCornerRound", "keyR": 0, "h": 1, "sufix": "#H0_S1_C128_B64" },
+            { "key": "wallCornerDiagonal", "keyR": 3, "h": 0, "sufix": "#H4_S20_C150_B115" }
           ]
         }
       ]
@@ -1000,7 +1000,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "roofCornerInner", "keyR": 3, "h": 1, "sufix": "#H0_S1_C128_B64" }
+            { "key": "roofCornerInner", "keyR": 0, "h": 1, "sufix": "#H0_S1_C128_B64" }
           ]
         }
       ]
@@ -1033,8 +1033,8 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "roofPoint", "keyR": 3, "h": 2, "sufix": "#H0_S1_C128_B64" },
-            { "key": "wallBlock", "keyR": 0, "h": 1, "sufix": "#H4_S20_C150_B115" }
+            { "key": "roofPoint", "keyR": 0, "h": 2, "sufix": "#H0_S1_C128_B64" },
+            { "key": "wallBlock", "keyR": 1, "h": 1, "sufix": "#H4_S20_C150_B115" }
           ]
         }
       ]

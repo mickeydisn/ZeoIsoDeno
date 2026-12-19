@@ -4,7 +4,9 @@
  * - Tile: the selected tile type, one column per variant, each drawn in the
  *   four rotations with the face labels on its edges (which side is the
  *   outside of a wall), the share of each variant under its name. Click an
- *   asset: selects it (and its variant).
+ *   asset: selects it (and its variant). With an asset selected, its four
+ *   pictures on each turn of the tile, on the right: click the one that fits,
+ *   the other turns follow (its `keyR`).
  * - Building: `placeBuilding` on a flat map (the game's code: same seed, same
  *   building), every cell drawn with the variant it rolled. Seed, Re-roll,
  *   Re-roll variants (same layout). Click a cell: selects its tile type and variant.
@@ -27,9 +29,9 @@ import { MapStore } from "@iso-engine/map/store.ts";
 import { FlatSource } from "@iso-engine/map/source.ts";
 import { noSync } from "@iso-engine/map/sync.ts";
 import { MapActions } from "@iso-engine/map/actions/mapActions.ts";
-import { type PlacedCell, placeBuilding } from "@iso-engine/generator/building/place.ts";
+import { directionAt, directionOf, keyRFor, type PlacedCell, placeBuilding } from "@iso-engine/generator/building/place.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
-import { variantShares } from "@iso-engine/generator/building/assets/model.ts";
+import { setAsset, variantShares } from "@iso-engine/generator/building/assets/model.ts";
 import type { BuildingConfig, StageTab, TileRef } from "../types.ts";
 import type { AppContext } from "./context.ts";
 
@@ -42,6 +44,17 @@ interface TileCell {
   ax: number;
   ay: number;
   sprites: Sprite[];
+}
+
+/** A picture of the direction picker (Tile tab): where it is drawn and the keyR it sets. */
+interface DirPick {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  variant: number;
+  asset: number;
+  keyR: number;
 }
 
 /** The building placed for the Building tab. */
@@ -59,6 +72,7 @@ export class StageView {
   private readonly canvas = byId<HTMLCanvasElement>("stageCanvas");
   private readonly ctx2d = this.canvas.getContext("2d")!;
   private cells: TileCell[] = [];
+  private picks: DirPick[] = [];
   private placed: Placed | null = null;
   /** The variant seed of "Re-roll variants" (null: the layout's seed). */
   variantSeed: number | null = null;
@@ -135,6 +149,7 @@ export class StageView {
 
   private drawTile(c: CanvasRenderingContext2D, w: number, hgt: number): string {
     this.cells = [];
+    this.picks = [];
     const ref = this.ctx.tile();
     if (!ref) return "Pick a tile type on the left.";
     const scale = this.ctx.prefs.scale;
@@ -179,7 +194,60 @@ export class StageView {
         this.cells.push({ variant: col, r, ax, ay, sprites });
       }
     }
-    return `${ref.name}: ${variants.length} variant${variants.length === 1 ? "" : "s"}${ref.tile.pick === "building" ? ", one roll per building" : ", one roll per cell"}${multi}. Click an asset to edit it.`;
+    const picker = this.drawDirections(c, ref, { x: ox + cols * colW + 30, oy, headH, rowH, left, right, top, bottom, scale });
+    return `${ref.name}: ${variants.length} variant${variants.length === 1 ? "" : "s"}${ref.tile.pick === "building" ? ", one roll per building" : ", one roll per cell"}${multi}. ${
+      picker ? "Right: click the picture that fits each turn." : "Click an asset to edit it, and check its direction on each turn."
+    }`;
+  }
+
+  /**
+   * The direction picker: the selected asset in its four pictures, on each turn of the
+   * tile (its faces shown), the stack around it. The one drawn now is framed; a click
+   * on another sets the keyR that shows it on that turn, and the other turns follow.
+   */
+  private drawDirections(
+    c: CanvasRenderingContext2D,
+    ref: TileRef,
+    g: { x: number; oy: number; headH: number; rowH: number; left: number; right: number; top: number; bottom: number; scale: number },
+  ): boolean {
+    this.picks = [];
+    const vi = this.ctx.sel.variant, ai = this.ctx.sel.asset;
+    const v = ref.tile.variants[vi];
+    const asset = v && ai !== null ? v.assets[ai] : undefined;
+    if (!asset?.key) return false;
+    const ms = g.scale * 0.62;
+    const cw = (g.right - g.left + 12) * ms;
+    c.font = "12px sans-serif";
+    c.textAlign = "left";
+    c.fillStyle = "#f3efe4";
+    c.fillText(`Direction of ${asset.key}`, g.x, g.oy - g.headH + 20);
+    c.fillStyle = "#b8b4a4";
+    c.fillText("the picture that fits each turn: the other turns follow", g.x, g.oy - g.headH + 34);
+    for (let r = 0; r < 4; r++) {
+      const ay = g.oy + r * g.rowH + (-g.top + 6) * g.scale;
+      const now = directionAt(asset.keyR ?? 0, r);
+      for (let d = 0; d < 4; d++) {
+        const x0 = g.x + d * cw, ax = x0 + (-g.left + 6) * ms;
+        const box = { x: x0, y: ay + (g.top - 4) * ms, w: cw - 4, h: (g.bottom - g.top + 8) * ms };
+        c.fillStyle = d === now ? "rgba(224, 170, 64, .22)" : "rgba(255,255,255,.04)";
+        c.fillRect(box.x, box.y, box.w, box.h);
+        if (d === now) {
+          c.strokeStyle = "#e0aa40";
+          c.lineWidth = 2;
+          c.strokeRect(box.x + 1, box.y + 1, box.w - 2, box.h - 2);
+        }
+        const keyR = keyRFor(d, r);
+        this.drawGround(c, ref, r, ax, ay, ms);
+        const assets = v.assets.map((a, i) => (i === ai ? { ...a, keyR } : a));
+        drawSprites(c, this.ctx.images, paintOrder(stackSprites(assets, r)), { x: ax, y: ay, scale: ms });
+        c.font = "11px ui-monospace, monospace";
+        c.textAlign = "left";
+        c.fillStyle = d === now ? "#e0aa40" : "#b8b4a4";
+        c.fillText(directionOf(d).slice(1), box.x + 4, box.y + 12);
+        this.picks.push({ ...box, variant: vi, asset: ai!, keyR });
+      }
+    }
+    return true;
   }
 
   /** The tile's diamond, its ground colour, the face labels of rotation r. */
@@ -370,6 +438,10 @@ export class StageView {
 
   private click(px: number, py: number): void {
     if (this.ctx.prefs.tab === "tile") {
+      const pick = this.picks.find((p) => px >= p.x && py >= p.y && px < p.x + p.w && py < p.y + p.h);
+      if (pick) {
+        return this.ctx.editTile((d) => setAsset(d, pick.variant, pick.asset, { keyR: pick.keyR }), "direction");
+      }
       const scale = this.ctx.prefs.scale;
       for (const cell of this.cells) {
         const s = spriteAt(this.ctx.images, cell.sprites, { x: cell.ax, y: cell.ay, scale }, px, py);

@@ -785,10 +785,14 @@ starts at row `k × span`, so the slot views work as for a sheet.
 ]
 ```
 
-  An asset: `key` (an Asset Manager label), `keyR` (its quarter turn, then
-  turned with the tile), `h` (height in levels: the item's `lvl`), `sufix`
-  (`#H_S_C_B`, the game's colour filter, `@iso-engine/asset/sufix.ts`),
-  `off` (`{ x, y }` in tiles).
+  An asset: `key` (an Asset Manager label), `keyR` (its picture at r0: 0 NE,
+  1 NW, 2 SW, 3 SE; each turn of the tile takes the next one, the sheet's
+  column order, so the asset turns with the faces: `rotated()` in
+  `place.ts`, tested in `place_test.ts`), `h` (height in levels: the item's
+  `lvl`), `sufix` (`#H_S_C_B`, the game's colour filter,
+  `@iso-engine/asset/sufix.ts`), `off` (`{ x, y }` in tiles at r0, turned
+  with the tile). In the Building Asset Editor's Tile tab, a selected asset
+  shows its four pictures on each turn: a click on the one that fits sets `keyR`.
 - Deep links: `/generator-building/#<name>` opens that file;
   `/generator-building-asset/#<name>/<tile>[/<variant>]` that tile. Each app
   links to the other (the tile row's "Edit assets", the Layout editor button),

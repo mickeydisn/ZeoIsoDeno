@@ -52,25 +52,42 @@ export type PlaceResult =
   | { ok: false; error: string };
 
 const ATTEMPTS = 5;
-const DIRECTIONS = ["_NW", "_NE", "_SE", "_SW"];
+/**
+ * The asset directions in the order a tile turns: the sheet's column order (ASSET_DIRS_4),
+ * counter-clockwise on screen, as the faces turn (`expandRotations`: N -> E -> S -> W, on
+ * screen bottom-right -> top-right -> top-left -> bottom-left). Each picture is named by
+ * where the asset points: a corner fence `_NE` closes the right corner, `_NW` the top one.
+ */
+const DIRECTIONS = ["_NE", "_NW", "_SW", "_SE"];
 
 type Keyed = { key?: string; keyR?: number; sufix?: string; h?: number; off?: { x: number; y: number } };
 
-/** The direction suffix of quarter turn `dir` (0..3). */
+/** The direction suffix of index `dir` (0 NE, 1 NW, 2 SW, 3 SE). */
 export const directionOf = (dir: number): string => DIRECTIONS[((dir % 4) + 4) % 4];
 
+/** The direction index an asset with `keyR` shows on its tile turned `r` quarter turns. */
+export const directionAt = (keyR: number, r: number): number => (((keyR + r) % 4) + 4) % 4;
+
+/** The `keyR` that shows direction `dir` on the tile turned `r` (the other turns follow). */
+export const keyRFor = (dir: number, r: number): number => (((dir - r) % 4) + 4) % 4;
+
+/** An offset (tile units) turned `r` quarter turns with its tile: N (0, -1) -> E (1, 0). */
+export function rotateOff(off: { x: number; y: number }, r: number): { x: number; y: number } {
+  let { x, y } = off;
+  for (let i = 0; i < ((r % 4) + 4) % 4; i++) [x, y] = [-y, x];
+  return { x: x + 0, y: y + 0 };
+}
+
 /**
- * An asset / function key turned for quarter turn `r` of its tile: the `_NW`… suffix and the
- * sufix appended, the offset mirrored. Shared with the Building Asset Editor's previews.
+ * An asset / function key turned for quarter turn `r` of its tile: `keyR` is the picture
+ * shown at r0 (0 NE, 1 NW, 2 SW, 3 SE), each turn takes the next one; the sufix
+ * appended, the offset turned with the tile. Shared with the Building Asset Editor's previews.
  */
 export function rotated<T extends Keyed>(item: T, r: number): T {
   const out = { ...item };
   if (!out.key) return out;
-  const dir = (r + 4 - (out.keyR || 0)) % 4;
-  out.key = out.key + DIRECTIONS[dir] + (out.sufix || "");
-  if (out.off) {
-    out.off = { x: dir < 2 ? out.off.x : -out.off.x, y: dir === 0 || dir === 3 ? out.off.y : -out.off.y };
-  }
+  out.key = out.key + directionOf(directionAt(out.keyR || 0, r)) + (out.sufix || "");
+  if (out.off) out.off = rotateOff(out.off, r);
   return out;
 }
 

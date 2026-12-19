@@ -551,7 +551,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "pillarSquare", "keyR": 2, "h": 0, "sufix": "#H173_S50_C150_B115", "off": { "x": 0.5, "y": 0.5 } }
+            { "key": "pillarSquare", "keyR": 3, "h": 0, "sufix": "#H173_S50_C150_B115", "off": { "x": -0.5, "y": -0.5 } }
           ]
         }
       ],
@@ -589,7 +589,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "ironFenceBorder", "keyR": 2, "h": 0, "sufix": "#H173_S50_C150_B115" }
+            { "key": "ironFenceBorder", "keyR": 3, "h": 0, "sufix": "#H173_S50_C150_B115" }
           ]
         }
       ],
@@ -627,7 +627,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "ironFenceBorderCurve", "keyR": 3, "h": 0, "sufix": "#H173_S50_C150_B115" }
+            { "key": "ironFenceBorderCurve", "keyR": 0, "h": 0, "sufix": "#H173_S50_C150_B115" }
           ]
         }
       ],
@@ -758,7 +758,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "bones", "keyR": 2, "h": 0, "sufix": "#H173_S50_C150_B115" }
+            { "key": "bones", "keyR": 3, "h": 0, "sufix": "#H173_S50_C150_B115" }
           ]
         }
       ],
@@ -796,7 +796,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "bones", "keyR": 2, "h": 0, "sufix": "#H173_S50_C150_B115" }
+            { "key": "bones", "keyR": 3, "h": 0, "sufix": "#H173_S50_C150_B115" }
           ]
         }
       ],
@@ -834,7 +834,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "bones", "keyR": 2, "h": 0, "sufix": "#H173_S50_C150_B115" }
+            { "key": "bones", "keyR": 3, "h": 0, "sufix": "#H173_S50_C150_B115" }
           ]
         }
       ],
@@ -903,7 +903,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "altarWood", "keyR": 2, "h": 0, "sufix": "#H173_S50_C150_B115" }
+            { "key": "altarWood", "keyR": 3, "h": 0, "sufix": "#H173_S50_C150_B115" }
           ]
         }
       ],

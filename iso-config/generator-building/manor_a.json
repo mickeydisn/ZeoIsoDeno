@@ -273,7 +273,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "fence_corner", "keyR": 0, "h": 0, "sufix": "#H152_S50_C150_B115" }
+            { "key": "fence_corner", "keyR": 1, "h": 0, "sufix": "#H152_S50_C150_B115" }
           ]
         }
       ]
@@ -306,7 +306,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "fence_simple", "keyR": 2, "h": 0, "sufix": "#H152_S50_C150_B115" }
+            { "key": "fence_simple", "keyR": 3, "h": 0, "sufix": "#H152_S50_C150_B115" }
           ]
         }
       ]
@@ -396,7 +396,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "platform_cornerOpen", "keyR": 1, "h": 0, "sufix": "#H152_S50_C150_B115" }
+            { "key": "platform_cornerOpen", "keyR": 2, "h": 0, "sufix": "#H152_S50_C150_B115" }
           ]
         }
       ]
@@ -429,7 +429,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "platform_side", "keyR": 0, "h": 0, "sufix": "#H152_S50_C150_B115" }
+            { "key": "platform_side", "keyR": 1, "h": 0, "sufix": "#H152_S50_C150_B115" }
           ]
         }
       ]
@@ -462,7 +462,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "platform_cornerDot", "keyR": 1, "h": 0, "sufix": "#H152_S50_C150_B115" }
+            { "key": "platform_cornerDot", "keyR": 2, "h": 0, "sufix": "#H152_S50_C150_B115" }
           ]
         }
       ]
@@ -495,9 +495,9 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "roofHigh", "keyR": 3, "h": 2, "sufix": "#H0_S1_C128_B64" },
-            { "key": "wallWindowGlass", "keyR": 1, "h": 1, "sufix": "#H142_S20_C150_B115" },
-            { "key": "wallDoor", "keyR": 1, "h": 0, "sufix": "#H142_S20_C150_B115" }
+            { "key": "roofHigh", "keyR": 0, "h": 2, "sufix": "#H0_S1_C128_B64" },
+            { "key": "wallWindowGlass", "keyR": 2, "h": 1, "sufix": "#H142_S20_C150_B115" },
+            { "key": "wallDoor", "keyR": 2, "h": 0, "sufix": "#H142_S20_C150_B115" }
           ]
         }
       ]
@@ -530,9 +530,9 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "roofHigh", "keyR": 3, "h": 2, "sufix": "#H0_S1_C128_B64" },
-            { "key": "wallWindowGlass", "keyR": 1, "h": 1, "sufix": "#H142_S20_C150_B115" },
-            { "key": "wallWindowGlass", "keyR": 1, "h": 0, "sufix": "#H142_S20_C150_B115" }
+            { "key": "roofHigh", "keyR": 0, "h": 2, "sufix": "#H0_S1_C128_B64" },
+            { "key": "wallWindowGlass", "keyR": 2, "h": 1, "sufix": "#H142_S20_C150_B115" },
+            { "key": "wallWindowGlass", "keyR": 2, "h": 0, "sufix": "#H142_S20_C150_B115" }
           ]
         }
       ]
@@ -565,9 +565,9 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "roofHighWindow", "keyR": 3, "h": 2, "sufix": "#H0_S1_C128_B64" },
-            { "key": "wallWindowGlass", "keyR": 1, "h": 1, "sufix": "#H142_S20_C150_B115" },
-            { "key": "wallWindowGlass", "keyR": 1, "h": 0, "sufix": "#H142_S20_C150_B115" }
+            { "key": "roofHighWindow", "keyR": 0, "h": 2, "sufix": "#H0_S1_C128_B64" },
+            { "key": "wallWindowGlass", "keyR": 2, "h": 1, "sufix": "#H142_S20_C150_B115" },
+            { "key": "wallWindowGlass", "keyR": 2, "h": 0, "sufix": "#H142_S20_C150_B115" }
           ]
         }
       ]
@@ -600,9 +600,9 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "roofHighCorner", "keyR": 3, "h": 2, "sufix": "#H0_S1_C128_B64" },
-            { "key": "wallCorner", "keyR": 2, "h": 1, "sufix": "#H142_S20_C150_B115" },
-            { "key": "wallCorner", "keyR": 2, "h": 0, "sufix": "#H142_S20_C150_B115" }
+            { "key": "roofHighCorner", "keyR": 0, "h": 2, "sufix": "#H0_S1_C128_B64" },
+            { "key": "wallCorner", "keyR": 3, "h": 1, "sufix": "#H142_S20_C150_B115" },
+            { "key": "wallCorner", "keyR": 3, "h": 0, "sufix": "#H142_S20_C150_B115" }
           ]
         }
       ]
@@ -635,7 +635,7 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "roofHighCornerInner", "keyR": 3, "h": 2, "sufix": "#H0_S1_C128_B64" }
+            { "key": "roofHighCornerInner", "keyR": 0, "h": 2, "sufix": "#H0_S1_C128_B64" }
           ]
         }
       ]
@@ -668,8 +668,8 @@
         {
           "weight": 1,
           "assets": [
-            { "key": "roofHighPoint", "keyR": 3, "h": 3, "sufix": "#H0_S1_C128_B64" },
-            { "key": "wallBlock", "keyR": 0, "h": 2, "sufix": "#H142_S20_C150_B115" }
+            { "key": "roofHighPoint", "keyR": 0, "h": 3, "sufix": "#H0_S1_C128_B64" },
+            { "key": "wallBlock", "keyR": 1, "h": 2, "sufix": "#H142_S20_C150_B115" }
           ]
         }
       ]

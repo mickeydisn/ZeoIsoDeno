@@ -18,8 +18,9 @@ export interface TileFunction {
 
 /**
  * One asset drawn on a tile: an Asset Manager label (`wallBlock`, no direction, no `#` part),
- * turned by `keyR` quarter turns (0..3) against the tile, at height `h`, coloured by `sufix`
- * (`#H<hue>_S<sat>_C<contrast>_B<bright>`), moved by `off`.
+ * `keyR`: its picture on the tile at r0 (0 NE, 1 NW, 2 SW, 3 SE; each turn of the tile takes
+ * the next one, `rotated()` in place.ts), at height `h`, coloured by `sufix`
+ * (`#H<hue>_S<sat>_C<contrast>_B<bright>`), moved by `off` (tile units, at r0: turned with the tile).
  */
 export interface TileAsset {
   key: string;
