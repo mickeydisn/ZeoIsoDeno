@@ -1,54 +1,229 @@
 /// <reference lib="dom" />
-/** three.js view of a terrain region: one column per sample, one cone per item, one box per building tile. */
+/**
+ * three.js view of a square world of chunks (`ChunkWorld`), with the city's
+ * buildings and the characters on the centre area. One 3D unit = one tile;
+ * tile (x, y) of the world is at 3D (x, z = y).
+ */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 // @ts-types="npm:@types/three@0.128.0/examples/jsm/controls/OrbitControls.d.ts"
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import type { MapRegion } from "@iso-engine/generator/map/types.ts";
+import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { Actors, type Ground } from "./actors.ts";
+import { ChunkWorld, GRAINS } from "./chunks.ts";
+import { Effects } from "./effects.ts";
 
-/** Height of one tile level, in tile widths, and of the whole relief at most (at height 1). */
-const LEVEL = 0.35;
-const MAX_RELIEF = 30;
 /** Wall colours of the buildings, picked by building number. */
 const WALLS = [0xe8dcc4, 0xd9c7a7, 0xc9a27e, 0xf2efe6, 0xb88a6a, 0xd6d0c4];
+const SKY = 0x87b6d9;
 
 export class Scene3D {
   readonly actors = new Actors();
   private renderer = new THREE.WebGLRenderer({ antialias: true });
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(45, 1, 1, 4000);
+  private camera = new THREE.PerspectiveCamera(45, 1, 1, 8000);
   private controls: OrbitControls;
-  private ground: THREE.InstancedMesh | null = null;
-  private plants: THREE.InstancedMesh | null = null;
+  readonly world = new ChunkWorld(this.camera);
   private houses: THREE.InstancedMesh | null = null;
+  /** Earth under the world and around its edge. */
+  private base: THREE.Mesh | null = null;
+  private fog = new THREE.Fog(SKY, 1000, 3000);
   private box = new THREE.BoxGeometry(1, 1, 1);
-  private cone = new THREE.ConeGeometry(0.4, 1.4, 5);
+  private waterLvl = 0;
+  /** Where the view glides to after a click, and from where. */
+  private glide: { from: THREE.Vector3; to: THREE.Vector3; t0: number } | null = null;
+  private ray = new THREE.Raycaster();
+  private sun = new THREE.DirectionalLight(0xffffff, 0.6);
+  readonly effects: Effects;
 
   constructor(private host: HTMLElement) {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     host.appendChild(this.renderer.domElement);
-    this.scene.background = new THREE.Color(0x87b6d9);
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x445533, 0.75));
-    const sun = new THREE.DirectionalLight(0xffffff, 0.6);
-    sun.position.set(1, 2, 0.5);
-    this.scene.add(sun);
-    this.scene.add(this.actors.group);
-    this.camera.position.set(150, 140, 150);
+    this.scene.background = new THREE.Color(SKY);
+    const sky = new THREE.HemisphereLight(0xffffff, 0x445533, 0.75);
+    this.scene.add(sky);
+    this.sun.position.set(1, 2, 0.5);
+    this.scene.add(this.sun);
+    this.effects = new Effects(this.renderer, this.scene, this.camera, this.sun, sky);
+    this.scene.add(this.world.group, this.actors.group);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.maxPolarAngle = Math.PI / 2.1;
+    this.controls.minDistance = 10;
+    this.home();
+    this.world.onCentre = () => this.showCentre();
     new ResizeObserver(() => this.resize()).observe(host);
     this.resize();
+    this.scene.fog = this.fog;
+    this.listenClicks();
     this.renderer.setAnimationLoop(() => {
+      this.step();
+      this.zoomLimit();
       this.controls.update();
+      this.follow();
+      // the haze starts past the world's far edge, wherever the camera is
+      const dist = this.camera.position.distanceTo(this.controls.target);
+      this.fog.near = dist + this.world.side * 0.8;
+      this.fog.far = dist + this.world.side * 2.5;
+      this.world.update();
       this.actors.update(performance.now() / 1000);
-      this.renderer.render(this.scene, this.camera);
+      this.effects.follow(this.controls.target, Math.min(this.world.side / 2 + 8, dist * 0.9));
+      this.effects.render();
     });
+  }
+
+  /** Sun shadows on the ground, the buildings and the characters. */
+  set shadows(on: boolean) {
+    this.effects.shadows = on;
+    this.world.shadows = on;
+    if (this.houses) this.houses.castShadow = this.houses.receiveShadow = on;
+    this.actors.group.traverse((o) => (o.castShadow = on));
   }
 
   set spin(on: boolean) {
     this.controls.autoRotate = on;
+  }
+
+  /** Camera back above the centre. */
+  home(): void {
+    this.glide = null;
+    this.setGrain(1);
+    this.world.moveTo(0, 0);
+    this.controls.target.set(0, 0, 0);
+    this.camera.position.set(100, 90, 100);
+  }
+
+  /** Straight above the world, high enough to see all of it. */
+  satellite(): void {
+    this.glide = null;
+    // a little under the limit, so the grain stays
+    const h = this.limit() * 0.92;
+    const { ox, oy } = this.world;
+    this.controls.target.set(ox, 0, oy);
+    // a hair off the vertical, or the orbit loses its way
+    this.camera.position.set(ox, h, oy + 0.01);
+  }
+
+  /** Farthest distance of the camera: straight above, the whole drawn world just fills the view. */
+  private limit(): number {
+    const fov = THREE.MathUtils.degToRad(this.camera.fov) / 2;
+    const fit = Math.min(1, this.camera.aspect);
+    return ((this.world.side / 2 + 8) / Math.tan(fov) / fit) * 1.08 + 40;
+  }
+
+  /**
+   * The zoom stops at `limit`, so the view never goes past the drawn world. At
+   * the limit the grain doubles (one unit = 2× more tiles, like the 2D fly menu's
+   * mapGridMod): the world drawn covers 2× more ground, and the camera comes 2×
+   * nearer to show the same picture. Zooming back in under 30 % of the limit halves it.
+   */
+  private zoomLimit(): void {
+    if (!this.world.side) return; // no world yet
+    const L = this.limit();
+    this.controls.maxDistance = L;
+    const dist = this.camera.position.distanceTo(this.controls.target);
+    const i = GRAINS.indexOf(this.world.grain);
+    if (dist > L * 0.97 && i < GRAINS.length - 1) this.setGrain(GRAINS[i + 1]);
+    else if (dist < L * 0.3 && i > 0) this.setGrain(GRAINS[i - 1]);
+  }
+
+  /**
+   * Changes the grain and keeps the picture: the target, the camera and the
+   * heights all shrink (or grow) by old / new grain around unit 0, so the same
+   * place stays under the same pixel; the world recentres on the target.
+   */
+  setGrain(grain: number): void {
+    const f = this.world.grain / grain;
+    if (f === 1) return;
+    this.controls.target.multiplyScalar(f);
+    this.camera.position.multiplyScalar(f);
+    if (this.glide) {
+      this.glide.from.multiplyScalar(f);
+      this.glide.to.multiplyScalar(f);
+    }
+    this.world.setGrain(grain, this.controls.target.x, this.controls.target.z);
+  }
+
+  /** A new world of `chunks` × `chunks` chunks around the view; the camera stays where it is. */
+  start(conf: MapConf, chunks: number, city: boolean): void {
+    this.waterLvl = conf.world.waterLvl;
+    this.world.start(conf, chunks, city);
+    const side = this.world.side;
+    this.controls.maxDistance = this.limit();
+    this.camera.far = side * 8;
+    this.camera.updateProjectionMatrix();
+    this.showBase(side);
+  }
+
+  /** Moves the camera and its target by (dx, dz) tiles, and dy up. */
+  pan(dx: number, dz: number, dy = 0): void {
+    const d = new THREE.Vector3(dx, dy, dz);
+    this.controls.target.add(d);
+    this.camera.position.add(d);
+  }
+
+  /** A click (not a drag) on the map glides the view to the clicked point. */
+  private listenClicks(): void {
+    const el = this.renderer.domElement;
+    let down: { x: number; y: number; t: number } | null = null;
+    el.addEventListener("pointerdown", (e) => {
+      down = e.button === 0 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null;
+    });
+    el.addEventListener("pointerup", (e) => {
+      if (!down || e.button !== 0) return;
+      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+      const long = performance.now() - down.t > 500;
+      down = null;
+      if (moved > 5 || long) return;
+      const r = el.getBoundingClientRect();
+      const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      this.ray.setFromCamera(ndc, this.camera);
+      const hit = this.world.pick(this.ray);
+      if (hit) this.goTo(hit.x, hit.z, hit.y);
+    });
+  }
+
+  /**
+   * Glides the camera and its target to the point (x, y, z), on the ground, so
+   * the rotation turns around it; the camera keeps its angle and distance. The
+   * world follows and loads the chunks around it.
+   */
+  goTo(x: number, z: number, y = 0): void {
+    this.glide = { from: this.controls.target.clone(), to: new THREE.Vector3(x, y, z), t0: performance.now() };
+  }
+
+  private step(): void {
+    const g = this.glide;
+    if (!g) return;
+    const t = Math.min(1, (performance.now() - g.t0) / 450);
+    const e = t * t * (3 - 2 * t);
+    const now = g.from.clone().lerp(g.to, e).sub(this.controls.target);
+    this.pan(now.x, now.z, now.y);
+    if (t === 1) this.glide = null;
+  }
+
+  /** A slab of earth under the world, a little wider, so its edge has a border. */
+  private showBase(side: number): void {
+    if (this.base) {
+      this.scene.remove(this.base);
+      this.base.geometry.dispose();
+      (this.base.material as THREE.Material).dispose();
+    }
+    const edge = 6, depth = 12;
+    this.base = new THREE.Mesh(
+      new THREE.BoxGeometry(side + 2 * edge, depth, side + 2 * edge),
+      new THREE.MeshLambertMaterial({ color: 0x5a4330 }),
+    );
+    // tile x covers x - 0.5 .. x + 0.5, so the world spans -side/2 - 0.5 .. side/2 - 0.5
+    this.base.position.set(-0.5, -depth / 2, -0.5);
+    this.scene.add(this.base);
+  }
+
+  /** The world is centred on the chunk corner nearest the view's target, and its base under it. */
+  private follow(): void {
+    const t = this.controls.target;
+    this.world.moveTo(t.x, t.z);
+    if (this.base) this.base.position.set(this.world.ox - 0.5, this.base.position.y, this.world.oy - 0.5);
   }
 
   private resize(): void {
@@ -57,42 +232,30 @@ export class Scene3D {
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    this.effects?.resize(w, h);
   }
 
-  /** `building`: building number + 1 of each sample (0 = none), from the city; null = no city. */
-  show(r: MapRegion, height: number, withItems: boolean, waterLvl: number, building: Uint16Array | null = null): void {
-    for (const mesh of [this.ground, this.plants, this.houses]) {
-      if (!mesh) continue;
-      this.scene.remove(mesh);
-      (mesh.material as THREE.Material).dispose();
-      mesh.dispose();
+  /** Buildings and characters on the centre area (step 1, its city's changes in it). */
+  private showCentre(): void {
+    if (this.houses) {
+      this.scene.remove(this.houses);
+      (this.houses.material as THREE.Material).dispose();
+      this.houses.dispose();
+      this.houses = null;
+    }
+    const r = this.world.centre;
+    // the city and the characters are tiles: shown at grain 1 only
+    if (!r || !this.world.ready || this.world.grain !== 1) {
+      this.actors.place({ size: 1, top: [0], lvl: [0], dry: [0], spawn: [] });
+      return;
     }
     const n = r.size * r.size;
-    const lvl = r.fields.lvl;
-    let min = Infinity, max = -Infinity, items = 0;
-    for (let i = 0; i < n; i++) {
-      if (lvl[i] < min) min = lvl[i];
-      if (lvl[i] > max) max = lvl[i];
-      if (r.item[i] >= 0) items++;
-    }
-    // tall worlds are squeezed, so they stay a landscape and not a wall
-    const unit = height * Math.min(LEVEL, MAX_RELIEF / Math.max(1, max - min));
-    const top = (i: number) => (Math.round(lvl[i]) - Math.round(min)) * unit + 1;
-    const half = r.size / 2;
+    const top = (i: number) => this.world.top(r.lvl[i]);
+    const building = r.building;
     const m = new THREE.Matrix4();
     const color = new THREE.Color();
 
-    this.ground = new THREE.InstancedMesh(this.box, new THREE.MeshLambertMaterial(), n);
-    for (let i = 0; i < n; i++) {
-      const x = (i % r.size) - half, z = Math.floor(i / r.size) - half, h = top(i);
-      m.makeScale(1, h, 1).setPosition(x, h / 2, z);
-      this.ground.setMatrixAt(i, m);
-      this.ground.setColorAt(i, color.setRGB(r.rgb[i * 3] / 255, r.rgb[i * 3 + 1] / 255, r.rgb[i * 3 + 2] / 255));
-    }
-    this.scene.add(this.ground);
-
     // buildings: 2 to 4 tiles high, one colour per building
-    this.houses = null;
     const built = building ? building.reduce((a, b) => a + (b ? 1 : 0), 0) : 0;
     if (building && built) {
       this.houses = new THREE.InstancedMesh(this.box, new THREE.MeshLambertMaterial(), built);
@@ -101,19 +264,22 @@ export class Scene3D {
         const b = building[i];
         if (!b) continue;
         const h = 2 + ((b * 7) % 3), base = top(i);
-        m.makeScale(1, h, 1).setPosition((i % r.size) - half, base + h / 2, Math.floor(i / r.size) - half);
+        m.makeScale(1, h, 1).setPosition(r.x + (i % r.size), base + h / 2, r.y + Math.floor(i / r.size));
         this.houses.setMatrixAt(k, m);
         this.houses.setColorAt(k++, color.setHex(WALLS[b % WALLS.length]));
       }
+      this.houses.frustumCulled = false;
+      this.houses.castShadow = this.houses.receiveShadow = this.effects.shadows;
       this.scene.add(this.houses);
     }
 
-    // characters walk on dry land (peak type 1 is a river) outside the buildings, and appear away from the edges
+    // characters walk on dry land (peak type 1 is a river) outside the buildings, and appear away from the edges.
+    // The area is centred on tile 0, so the characters' "column - size / 2" is the world tile.
     const ground: Ground = {
       size: r.size,
       top: Float32Array.from({ length: n }, (_, i) => top(i)),
-      lvl: Int32Array.from({ length: n }, (_, i) => Math.round(lvl[i])),
-      dry: Uint8Array.from({ length: n }, (_, i) => +(Math.floor(r.fields.fLvl[i]) >= waterLvl && r.peakType[i] !== 1 && !building?.[i])),
+      lvl: Int32Array.from({ length: n }, (_, i) => Math.round(r.lvl[i])),
+      dry: Uint8Array.from({ length: n }, (_, i) => +(Math.floor(r.fLvl[i]) >= this.waterLvl && r.peakType[i] !== 1 && !building?.[i])),
       spawn: [],
     };
     const margin = Math.floor(r.size / 8);
@@ -123,16 +289,5 @@ export class Scene3D {
       }
     }
     this.actors.place(ground);
-
-    this.plants = null;
-    if (!withItems || !items || r.step > 2) return;
-    this.plants = new THREE.InstancedMesh(this.cone, new THREE.MeshLambertMaterial({ color: 0x2f6b34 }), items);
-    let k = 0;
-    for (let i = 0; i < n; i++) {
-      if (r.item[i] < 0) continue;
-      m.makeTranslation((i % r.size) - half, top(i) + 0.7, Math.floor(i / r.size) - half);
-      this.plants.setMatrixAt(k++, m);
-    }
-    this.scene.add(this.plants);
   }
 }

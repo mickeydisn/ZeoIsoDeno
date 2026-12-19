@@ -46,17 +46,75 @@
       <details class="insp-sec disclose" open>
         <summary><h2>Vue</h2></summary>
         <div class="inspector-body">
-          <label class="field">Surface affichée <select id="step">
-            <option value="1">192 × 192 cases (exacte)</option>
-            <option value="2">384 × 384 cases</option>
-            <option value="4">768 × 768 cases</option>
-            <option value="8">1536 × 1536 cases</option>
+          <label class="field">Taille du monde <select id="size">
+            <option value="8">8 × 8 chunks (512 × 512 cases)</option>
+            <option value="16" selected>16 × 16 chunks (1024 × 1024 cases)</option>
+            <option value="32">32 × 32 chunks (2048 × 2048 cases)</option>
           </select></label>
+          <label class="field">Détail <select id="detail">
+            <option value="150000">Rapide</option>
+            <option value="300000" selected>Normal</option>
+            <option value="600000">Fin</option>
+          </select></label>
+          <div class="row-buttons">
+            <button type="button" id="btnSat">Vue satellite</button>
+            <button type="button" id="btnHome">Vue du sol</button>
+          </div>
           <label class="field">Hauteur <input type="range" id="height" min="0.2" max="3" step="0.1" value="1"></label>
+          <label class="field">Taille des montagnes <span class="hint" id="mountainsOut">× 1</span> <input type="range" id="mountains" min="1" max="6" step="0.25" value="1"></label>
           <label class="check"><input type="checkbox" id="items" checked> Végétation</label>
-          <label class="check"><input type="checkbox" id="city" checked> Ville au centre (192 × 192 seulement)</label>
+          <label class="check"><input type="checkbox" id="city" checked> Ville au centre</label>
           <label class="check"><input type="checkbox" id="spin"> Rotation automatique</label>
-          <p class="hint">Glisser : tourner. Molette : zoomer. Clic droit : déplacer. Flèches : avancer dans le monde.</p>
+          <p class="hint">Glisser : tourner. Molette : zoomer. Clic droit : déplacer. Flèches : avancer d'un chunk. Les chunks proches sont exacts, les lointains simplifiés (1 case sur 2, 4… 32) pour rester sous le nombre de colonnes du réglage « Détail ».</p>
+        </div>
+      </details>
+
+      <details class="insp-sec disclose" open>
+        <summary><h2>Sol</h2></summary>
+        <div class="inspector-body">
+          <label class="field">Affichage du sol <select id="ground">
+            <option value="cubes" selected>Cubes (colonnes)</option>
+            <option value="flat">Flat (facettes)</option>
+            <option value="natural">Naturel (lissé)</option>
+          </select></label>
+          <p class="hint">Flat : une surface en triangles, une facette par case. Naturel : la même surface lissée, les marches deviennent des pentes. Rien n'est régénéré.</p>
+        </div>
+      </details>
+
+      <details class="insp-sec disclose" open>
+        <summary><h2>Effets</h2></summary>
+        <div class="inspector-body">
+          <label class="check"><input type="checkbox" id="fxShadow"> Ombres du soleil</label>
+          <div class="fx-opts" id="optShadow">
+            <label class="field">Qualité <select id="shadowQuality">
+              <option value="1024">Rapide</option>
+              <option value="2048" selected>Normale</option>
+              <option value="4096">Fine</option>
+            </select></label>
+            <label class="field">Hauteur du soleil <span class="hint" id="sunHeightOut"></span>
+              <input type="range" id="sunHeight" min="8" max="85" step="1" value="40"></label>
+            <label class="field">Direction du soleil <span class="hint" id="sunTurnOut"></span>
+              <input type="range" id="sunTurn" min="0" max="360" step="5" value="135"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="fxAo"> Occlusion ambiante</label>
+          <div class="fx-opts" id="optAo">
+            <label class="field">Force <span class="hint" id="aoStrengthOut"></span>
+              <input type="range" id="aoStrength" min="0.1" max="1" step="0.05" value="0.6"></label>
+            <label class="field">Portée <span class="hint" id="aoReachOut"></span>
+              <input type="range" id="aoReach" min="2" max="16" step="1" value="5"></label>
+          </div>
+          <label class="check"><input type="checkbox" id="fxGrade"> Étalonnage des couleurs</label>
+          <div class="fx-opts" id="optGrade">
+            <label class="field">Saturation <span class="hint" id="saturationOut"></span>
+              <input type="range" id="saturation" min="0.5" max="2" step="0.05" value="1.25"></label>
+            <label class="field">Contraste <span class="hint" id="contrastOut"></span>
+              <input type="range" id="contrast" min="0.7" max="1.6" step="0.05" value="1.1"></label>
+            <label class="field">Chaleur <span class="hint" id="warmthOut"></span>
+              <input type="range" id="warmth" min="-1" max="1" step="0.05" value="0.3"></label>
+            <label class="field">Vignette <span class="hint" id="vignetteOut"></span>
+              <input type="range" id="vignette" min="0" max="1" step="0.05" value="0.4"></label>
+          </div>
+          <p class="hint">Ombres : le soleil projette les reliefs, les arbres et les maisons. Occlusion : les creux et le pied des pentes s'assombrissent. Étalonnage : couleurs, contraste, vignette et bords lissés (FXAA).</p>
         </div>
       </details>
 

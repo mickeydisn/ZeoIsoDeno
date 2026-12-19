@@ -14,23 +14,37 @@ deno task start                          # main server, /game-world3d/ on SERVER
 deno check apps/game-world3d/web/main.ts apps/game-world3d/web/worker.ts apps/game-world3d/serve.ts
 ```
 
-The app has no tests of its own. After a change, check it in a browser: the
-terrain shows, "Monde au hasard" changes it, "Enregistrer" makes a world, and
-the console has no error. Delete the test world afterwards
-(`DELETE /game-world/api/worlds/<name>`).
+The app has no tests of its own. After a change, check it in a browser, with
+no error in the console:
+
+- the terrain shows and every chunk loads (status "N chunks");
+- "Monde au hasard" changes it; "Enregistrer" makes a world (delete it
+  afterwards: `DELETE /game-world/api/worlds/<name>`);
+- for a view change: a click recentres on the tile, zooming out stops at the
+  limit and the grain goes up (status "grain 1 case sur N"), "Vue satellite"
+  and "Vue du sol" work;
+- for a ground or effect change: the 3 ground modes and the 3 effects, on and
+  off.
+
+To read the scene from the browser console, add for the test only
+`(globalThis as unknown as { __w3d: unknown }).__w3d = scene;` at the end of
+`main.ts`, and remove it before leaving.
 
 ## Files
 
 | File | Role |
 | --- | --- |
 | `serve.ts` | Static routes. Alone, it also serves the World API (`addWorldRoutes`), which the main server already has |
-| `web/index.html` | Header, left column (Terrain, Vue, Enregistrer, Mes mondes), the 3D scene |
-| `web/main.ts` | State, controls, worker requests, loading and saving |
-| `web/scene.ts` | `Scene3D`: one instanced column per sample, one cone per item |
+| `web/index.html` | Header, left column (Terrain, Vue, Sol, Effets, Personnages, Enregistrer, Mes mondes), the 3D scene |
+| `web/main.ts` | State, controls, status line, loading and saving |
+| `web/scene.ts` | `Scene3D`: renderer, camera and orbit, click to recentre, zoom limit and grain, the `ChunkWorld`, the `Effects`, the base slab, the city's buildings and the characters |
+| `web/chunks.ts` | `ChunkWorld`: the square window of chunks that follows the view, detail by distance, grain, pool of workers. Per chunk: instanced columns or one surface (flat or natural), one cone per item, ambient occlusion baked in the colours; hidden out of view; `pick` for clicks |
+| `web/effects.ts` | `Effects`: sun shadows (the shadow box follows the view) and colour grading (post shader + FXAA through `EffectComposer`, only when it is on) |
+| `web/cells.ts` | `Cells`: the 5 layers of a region the view needs; `resample` (coarser copy) and `overlay` (centre area over a chunk). Pure, used by the worker too |
 | `web/actors.ts` | `Actors`: rigger characters (species, poses, presets of `apps/asset-voxel-rigger`) walking on dry land, one tile high (× size). Each is moved by the iso game's `CityEntity` (`iso-game/world/entity`: wait, random goal ±20 tiles, `PathFactory` path) on a `WalkMap` of the terrain; Walk while moving, a random animation while resting. Shown only here, not saved with the world |
 | `web/city.ts` | `addCity`: the engine's city generator (`@iso-engine/generator/city`: `SimCity` on a `MapStore` + `MapCityWorld`, default city config, preview buildings of 14 tiles) grown from the free tile nearest the centre; writes the new levels, road colours and cleared items back into the region and returns the building number of each tile |
-| `web/worker.ts` | Runs `generateRegion` off the page's thread, then `addCity` when "Ville au centre" is on and step is 1 |
-| `web/styles.css` | Two columns and the scene |
+| `web/worker.ts` | `conf` message: compiles the map once per world. `cells` message: `generateRegion` of one square (chunk, overview or centre area), then `addCity` for the centre area when "Ville au centre" is on |
+| `web/styles.css` | Two columns, the scene, the button row, the effects' options |
 
 ## Data
 
@@ -46,9 +60,12 @@ The app has no config folder and no API of its own. It uses the World app's API
   this app; without it the folder's files are copied. `mapConfig` must still be
   an existing folder.
 
-It never writes in `iso-config/`.
+It never writes in `iso-config/`. Only the map files are saved: the window
+size, the view, the ground mode, the effects and the city are not.
 
 ## How it works
+
+### Terrain
 
 - The terrain comes from the engine, the same as the game:
   `parseMapFiles` → `MapConf` → `generateRegion`
@@ -56,27 +73,116 @@ It never writes in `iso-config/`.
 - The settings shown are `world.seed`, `world.frequencyScale`, `world.waterLvl`
   and `world.mountLvl`. The relief slider is relative to the loaded config:
   `baseFreq * 2 ** -value` (right = bigger shapes).
-- The shown area is always `SIZE` × `SIZE` samples (192) around `centre`; `step`
-  is the number of tiles per sample. Only `step = 1` is smoothed by chunk, so
-  only it matches the game exactly.
-- One request at a time: a change made while the worker is busy sets `again`,
-  and the latest settings are sent when it answers.
-- Heights are squeezed so the whole relief is at most `MAX_RELIEF` tiles high at
-  "Hauteur" 1. Items are drawn only when `step ≤ 2`.
-- Changing the height or the vegetation redraws the last region; it does not
-  generate again.
-- The city (step 1 only, about 2 s) is shown only here, not saved with the world.
-  Buildings are boxes 2 to 4 tiles high; characters do not walk on them.
+- `start` makes a new `gen` (a new world): answers of an older one are dropped.
+
+### Chunks and loading (`chunks.ts`)
+
+- The world drawn is a square of `chunks` × `chunks` chunks of `CHUNK` (64)
+  units (8, 16 or 32 a side), all drawn. It is a window that follows the view:
+  its middle (`ox`, `oy`) is the chunk corner nearest the camera's target
+  (`Scene3D.follow` calls `moveTo` each frame). On a move the chunks still
+  inside are kept, the others are dropped (`gone`, their answers thrown away),
+  and an overview of the new window is asked (`win`).
+- Detail by distance, the `mapGridMod` ladder of the iso game's fly menu
+  (`apps/game-iso/web/js/menu/sections/flyMenu.ts`): a chunk is drawn with one
+  sample every 1, 2, 4, 8, 16 or 32 units (`MODS`). Mod 1 under `detail` units
+  from the camera (3D distance), then the mod doubles each time the distance
+  doubles. `detail` is fitted each frame (`fitDetail`) so the samples stay
+  under the budget of "Détail" (150 000, 300 000 or 600 000); it moves only by
+  more than 15 %, so chunks don't flicker. Only mod 1 (at grain 1) is smoothed
+  by chunk like the game.
+- Loading order: the overview (the window in 128 × 128 samples) gives every
+  chunk a first look and the height range; the centre area (192 tiles, step 1,
+  with the city, grain 1 only) comes next; then the chunks that want more
+  detail, nearest first, one per worker (up to 4). A chunk that went far is
+  resampled from its data, with no new request.
+- Meshes are rebuilt nearest first, at most 6 ms per frame. three r128 does
+  not cull instanced meshes by their instances, so `frustumCulled` is off and
+  each chunk is hidden when its box is out of view.
+
+### Grain and zoom
+
+- Grain = flyMenu's `mapGridMod` past the window: one 3D unit = `grain` tiles
+  (`GRAINS` 1, 2, 4, 8, 16). Inside `ChunkWorld` every position is in units;
+  the requests to the workers are in tiles (× grain) and their answers are
+  brought back to units. Heights are divided by the grain too (`setUnit`).
+- The zoom stops at `Scene3D.limit` (straight above, the drawn window just
+  fills the view), so the view never shows past it. At 97 % of the limit the
+  grain doubles, under 30 % it halves (`zoomLimit`), one step per frame.
+- At a switch the target, the camera and the heights all shrink (or grow) by
+  old / new around unit 0, so the same tile stays under the same pixel
+  (measured: < 0.5 tile). The old meshes stay, shrunk (`ghost`), until every
+  new chunk is drawn.
+- The city and the characters are in tiles: shown at grain 1 only.
+- Not past 16: the world's shapes (a few hundred tiles) become smaller than a
+  sample and the picture turns to noise (tried up to 128).
+
+### Camera
+
+- A click (not a drag: < 5 px and < 0.5 s) on the ground glides the view there
+  in 0.45 s. `ChunkWorld.pick` casts the ray only against the chunks it
+  crosses, nearest first; `Scene3D.goTo` moves the target to the hit point,
+  its height included, so the rotation turns around the clicked tile, and the
+  camera with it (same angle and distance). The window recentres on it.
+- Arrow keys move one chunk; right-drag pans; the window follows both.
+- "Vue satellite": straight above the window, at 92 % of the limit (the grain
+  stays). "Vue du sol": back to grain 1, over tile 0 (the city).
+- A slab of earth (`showBase`) lies under the window, a little wider: its edge
+  has a border. The haze starts past the window's far edge, wherever the
+  camera is.
+
+### Look
+
+- Heights are squeezed so the whole relief (range of the overviews, which only
+  grows) is at most `MAX_RELIEF` tiles high at "Hauteur" 1. "Taille des
+  montagnes" (× 1 to 6) multiplies, in the view only, the levels over
+  `mountLvl`, so the plains stay as they are.
+- The engine paints rivers (peak type 1) black; the view paints them blue.
+  Items (cones) are drawn only at mod ≤ 2.
+- "Sol": "Cubes" (instanced columns, from 0 to the top, so no holes between
+  details), "Flat" (one surface per chunk, vertices on the samples,
+  `flatShading`) or "Naturel" (the same surface, each height a 3 × 3 average,
+  smooth normals). The last row and column of a surface read the neighbour
+  chunk (`byKey`), so chunks of the same detail join; a skirt with its own
+  vertices (shared ones darken the edges) hangs under each edge to hide the
+  joins between details. In these modes, and with the occlusion, a chunk's new
+  data marks its 8 neighbours dirty.
+- "Effets", each on/off, its options shown only when on:
+  - Ombres du soleil: shadow map (1024/2048/4096), sun height and direction.
+    The shadow box is centred on the target, as wide as the view (≤ half the
+    window). With shadows the sun is stronger (1.05) and the sky weaker (0.45),
+    or a shadow barely shows; the default sun comes from the side (135°), not
+    from behind the camera, or the shadows fall behind the objects.
+  - Occlusion ambiante: baked in the ground's colours (`ChunkWorld.light`):
+    higher ground within the reach, in 8 directions at half and full reach,
+    darkens a tile. It redraws every chunk, so its sliders act on release.
+  - Étalonnage: `GradeShader` (saturation, contrast, warmth, vignette) then
+    FXAA. Without it the renderer draws directly (with its own antialiasing).
+- Changing the height, the mountains, the ground mode, the occlusion or the
+  vegetation redraws every chunk from its data; nothing is generated again.
+
+### City and characters
+
+- The city (about 2 s) and the characters stay on the centre area (tile 0).
+  Its tiles are written over the chunks they cover (`overlay`), so far chunks
+  show the city's roads too. Toggling the city makes a new world. Buildings
+  are boxes 2 to 4 tiles high; characters do not walk on them.
+- They stand on the column tops: in "Flat" and "Naturel" they can float or
+  sink a little on slopes.
 
 ## Rules
 
 - The interface is in French (the other apps are in English).
-- `three` comes from the import map of `deno.json`. Keep the `// @ts-types`
-  comments of `scene.ts`: without them `deno check` fails.
+- `three` and `three/addons/` come from the import map of `deno.json`
+  (three r128). Keep the `// @ts-types` comments of `scene.ts`, `chunks.ts`
+  and `effects.ts`: without them `deno check` fails.
 - The dev machine is Windows: build file paths with `pathFrom`, never from
   `URL.pathname` alone.
 
 ## Ideas, not done
 
-Raise and lower the ground with the mouse (would be saved as tile deltas), a
-water surface, a walk mode, more settings (biomes, items).
+Stand the city and the characters on the smoothed surface, merge the far
+chunks into fewer meshes, average the samples at big grains (then grains past
+16 would show more than noise), raise and lower the ground with the mouse
+(would be saved as tile deltas), a water surface, a walk mode, more settings
+(biomes, items).

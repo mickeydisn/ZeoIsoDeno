@@ -7,13 +7,12 @@ import { mountAppNav } from "../../../libs/web/appNav.ts";
 import { byId, setStatusLine } from "../../../libs/web/dom.ts";
 import { fetchJson, jsonBody } from "../../../libs/web/http.ts";
 import { formatMapFiles, parseMapFiles } from "@iso-engine/generator/map/conf.ts";
-import type { MapConf, MapFiles, MapRegion } from "@iso-engine/generator/map/types.ts";
+import type { MapConf, MapFiles } from "@iso-engine/generator/map/types.ts";
 import type { WorldInfo, WorldState } from "@iso-engine/world/types.ts";
 import { Scene3D } from "./scene.ts";
-import type { CityInfo } from "./city.ts";
+import { CHUNK, type GroundMode } from "./chunks.ts";
 
 const API = "/game-world/api";
-const SIZE = 192;
 
 interface ServerState {
   worlds: WorldInfo[];
@@ -25,54 +24,40 @@ const select = (id: string) => byId<HTMLSelectElement>(id);
 const status = (msg: string, error = false) => setStatusLine(byId("status"), msg, error ? "error" : undefined);
 
 const scene = new Scene3D(byId("scene"));
-const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
-
+const world = scene.world;
 let state: ServerState = { worlds: [], configs: {} };
 let conf: MapConf;
 let baseFreq = 1;
-/** Centre of the shown area, in world tiles. */
-const centre = { x: 0, y: 0 };
-let region: MapRegion | null = null;
-let city: CityInfo | null = null;
-let seq = 0, busy = false, again = false;
+let lastError = "";
 
-/** Asks the worker for the terrain; changes made meanwhile are sent once it answers. */
+/** A new world with the current settings: every chunk is generated again. */
 function generate(): void {
   if (!conf) return;
-  if (busy) {
-    again = true;
-    return;
-  }
-  busy = true;
-  const step = Number(select("step").value);
-  status("Génération du terrain…");
-  worker.postMessage({
-    id: ++seq,
-    conf,
-    req: { x: centre.x - (SIZE * step) / 2, y: centre.y - (SIZE * step) / 2, size: SIZE, step },
-    city: input("city").checked,
-  });
+  lastError = "";
+  scene.start(conf, Number(select("size").value), input("city").checked);
+  draw();
 }
 
-worker.onmessage = (ev: MessageEvent<{ id: number; region?: MapRegion; city?: CityInfo | null; error?: string }>) => {
-  busy = false;
-  if (ev.data.region) {
-    region = ev.data.region;
-    city = ev.data.city ?? null;
-    draw();
-    const town = city ? `, ville : ${city.roads} routes, ${city.buildings} bâtiments (${Math.round(city.ms)} ms)` : "";
-    status(`Graine « ${conf.world.seed} », centre ${centre.x}, ${centre.y} (${Math.round(region.ms)} ms)${town}`);
-  } else status(ev.data.error ?? "Erreur de génération", true);
-  if (again) {
-    again = false;
-    generate();
-  }
+world.onError = (msg) => {
+  lastError = msg;
+  status(msg, true);
 };
-worker.onerror = (e) => status(`Erreur du générateur : ${e.message}`, true);
 
+/** Loading progress, twice a second. */
+setInterval(() => {
+  if (!conf || lastError) return;
+  const p = world.progress();
+  const tiles = world.side * world.grain;
+  const grain = world.grain > 1 ? `, grain 1 case sur ${world.grain}` : "";
+  const town = world.city ? `, ville : ${world.city.roads} routes, ${world.city.buildings} bâtiments` : "";
+  const load = p.ready < p.total || p.busy ? ` : ${p.ready} / ${p.total} chunks prêts…` : ` : ${p.total} chunks`;
+  status(`Graine « ${conf.world.seed} », ${tiles} × ${tiles} cases${grain}${load}${town}`);
+}, 500);
+
+/** Redraw only: the heights shown, mountains taller, plants (no new generation). */
 function draw(): void {
-  if (!region) return;
-  scene.show(region, Number(input("height").value), input("items").checked, conf.world.waterLvl, city?.building ?? null);
+  byId("mountainsOut").textContent = `× ${input("mountains").value}`;
+  world.redraw(Number(input("height").value), input("items").checked, Number(input("mountains").value));
 }
 
 function showLabels(): void {
@@ -113,11 +98,47 @@ async function refresh(): Promise<void> {
 
 for (const id of ["seed", "freq", "water", "mount"]) input(id).addEventListener("change", readControls);
 for (const id of ["freq", "water", "mount"]) input(id).addEventListener("input", showLabels);
-select("step").addEventListener("change", generate);
+select("size").addEventListener("change", generate);
+select("detail").addEventListener("change", () => (world.budget = Number(select("detail").value)));
+world.budget = Number(select("detail").value);
+byId("btnSat").addEventListener("click", () => scene.satellite());
+byId("btnHome").addEventListener("click", () => scene.home());
 input("city").addEventListener("change", generate);
 input("height").addEventListener("input", draw);
+input("mountains").addEventListener("input", draw);
 input("items").addEventListener("change", draw);
 input("spin").addEventListener("change", () => (scene.spin = input("spin").checked));
+
+// ---------- ground and effects ----------
+
+const num = (id: string) => Number(input(id).value);
+
+select("ground").addEventListener("change", () => world.setMode(select("ground").value as GroundMode));
+
+/** Reads the "Effets" section: what is on, its options shown, their values. */
+function setEffects(): void {
+  const on = (id: string, opts: string) => {
+    const v = input(id).checked;
+    byId(opts).hidden = !v;
+    return v;
+  };
+  const shadow = on("fxShadow", "optShadow"), ao = on("fxAo", "optAo"), grade = on("fxGrade", "optGrade");
+  scene.effects.setShadowOptions({ quality: Number(select("shadowQuality").value), height: num("sunHeight"), turn: num("sunTurn") });
+  scene.shadows = shadow;
+  world.setOcclusion(ao ? num("aoStrength") : 0, num("aoReach"));
+  scene.effects.grading = grade;
+  scene.effects.setGrade({ saturation: num("saturation"), contrast: num("contrast"), warmth: num("warmth"), vignette: num("vignette") });
+  byId("sunHeightOut").textContent = `${num("sunHeight")}°`;
+  byId("sunTurnOut").textContent = `${num("sunTurn")}°`;
+  byId("aoStrengthOut").textContent = num("aoStrength").toFixed(2);
+  byId("aoReachOut").textContent = `${num("aoReach")} cases`;
+  for (const id of ["saturation", "contrast", "warmth", "vignette"]) byId(`${id}Out`).textContent = num(id).toFixed(2);
+}
+for (const id of ["fxShadow", "fxAo", "fxGrade", "shadowQuality"]) byId(id).addEventListener("change", setEffects);
+for (const id of ["sunHeight", "sunTurn", "saturation", "contrast", "warmth", "vignette"]) input(id).addEventListener("input", setEffects);
+// the occlusion redraws every chunk: only when the slider is let go
+for (const id of ["aoStrength", "aoReach"]) input(id).addEventListener("change", setEffects);
+setEffects();
 
 function setActors(): void {
   scene.actors.size = Number(input("actorSize").value);
@@ -133,7 +154,7 @@ select("config").addEventListener("change", () => load(state.configs[select("con
 
 byId("btnRandom").addEventListener("click", () => {
   input("seed").value = Math.random().toString(36).slice(2, 10);
-  centre.x = centre.y = 0;
+  scene.home();
   readControls();
 });
 
@@ -174,10 +195,7 @@ window.addEventListener("keydown", (e) => {
   const d = move[e.key];
   if (!d) return;
   e.preventDefault();
-  const jump = 48 * Number(select("step").value);
-  centre.x += d[0] * jump;
-  centre.y += d[1] * jump;
-  generate();
+  scene.pan(d[0] * CHUNK, d[1] * CHUNK);
 });
 
 mountAppNav("game-world3d");
