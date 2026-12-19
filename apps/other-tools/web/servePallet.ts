@@ -28,7 +28,7 @@ export const serveStatic = async (context: Context) => {
       const fullFilePath = `${PALLET_WEB_DIR}/${filePath}`;
       const result = await esbuild.build({
         plugins: [...denoPlugins()],
-        entryPoints: [fullFilePath],
+        entryPoints: [fullFilePath.replace(/^([A-Za-z]:)/, "file:///$1").replaceAll("\\", "/")],
         write: false,
         bundle: true,
         format: "esm",

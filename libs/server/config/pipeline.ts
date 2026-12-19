@@ -155,8 +155,10 @@ export class ConfigPipeline {
     const watcher = this.imageWatcher;
     void (async () => {
       for await (const event of watcher) {
-        for (const path of event.paths) {
-          const root = [this.root, real].find((r) => path.startsWith(r + "/"));
+        for (const raw of event.paths) {
+          // Windows reports "D:\repo\img\…": compare with "/"
+          const path = raw.replaceAll("\\", "/");
+          const root = [this.root, real].map((r) => r.replaceAll("\\", "/")).find((r) => path.startsWith(r + "/"));
           if (!root) continue;
           const rel = path.slice(root.length + 1);
           const file = rel.slice(rel.lastIndexOf("/") + 1);
@@ -320,6 +322,12 @@ export class ConfigPipeline {
     });
     /** Configs whose output (or meaning) changed in this run: what reads them must look. */
     const changed = new Set<ConfigKey>();
+    // A root with no image (no builder, or a check) always counts as changed: mark it now, so a reader
+    // that comes before it in pipeline order sees it too (a Voxel Building look reads its generator-building config).
+    for (const key of roots.keys()) {
+      const b = this.builders[parseKey(key).domain];
+      if (!b || b.kind === "check") changed.add(key);
+    }
     for (const key of keys) {
       const { domain, name } = parseKey(key);
       const builder = this.builders[domain];

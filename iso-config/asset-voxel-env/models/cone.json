@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "archetype": "broadleaf",
+  "style": "lowpoly",
+  "description": "Oeuf pointu (tree_cone)",
+  "palette": {},
+  "params": {
+    "height": [0.5, 0.55],
+    "trunk": {
+      "radius": 0.05
+    },
+    "crown": {
+      "size": [0.24, 0.26],
+      "tall": [1.7, 1.8],
+      "top": 0.15,
+      "bottom": 0.4,
+      "belly": 0.3
+    }
+  }
+}

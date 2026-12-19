@@ -35,6 +35,8 @@ export interface LoadedBuilding {
 }
 
 export type StageTab = "tile" | "building";
+/** The right menu's scope: the selected tile type, or the whole building (its look). */
+export type InspectorTab = "tile" | "building";
 export type TileFilter = "all" | "none" | "issues";
 export type Background = "dark" | "light" | "checker" | "grass";
 
@@ -60,6 +62,8 @@ export interface ViewPrefs {
   faces: boolean;
   highlight: boolean;
   tab: StageTab;
+  /** The right menu's tab. */
+  insp: InspectorTab;
   filter: TileFilter;
   seed: number;
   /** The size of the Building tab (a name of the config's sizes; unknown: its first). */

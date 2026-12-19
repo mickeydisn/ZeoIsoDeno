@@ -43,13 +43,12 @@ canvas {
 /* ---------- 3. layout & scroll ----------
    Two columns under the header: the side menu (.sidebar, lib/css) and the
    board (layer graph, result), each scrolling on its own. */
-.workspace.no-insp {
-  --side-w: minmax(380px, 480px);
-  grid-template-columns: var(--side-w) minmax(0, 1fr);
-  grid-template-areas: "side main";
+.workspace {
+  --side-w: minmax(340px, 440px);
+  --insp-w: minmax(300px, 360px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
-.sidebar { scrollbar-gutter: stable; }
+.sidebar, .inspector { scrollbar-gutter: stable; }
 .board {
   --card-bg: var(--surface);
   gap: var(--gap);
@@ -61,13 +60,6 @@ canvas {
 /* Containers filled by the panels: their children join the column. */
 #linkbox, .stack { display: contents; }
 
-@media (max-width: 1100px) {
-  .workspace.no-insp {
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(320px, 1fr) minmax(220px, 45vh);
-    grid-template-areas: "main" "side";
-  }
-}
 
 /* ---------- 4. sections & cards ---------- */
 .inspector-body > h4:first-child { margin-top: 0; }
@@ -122,6 +114,7 @@ canvas {
 .cf-list li:hover { background: var(--hover); }
 .cf-list li.cur { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 600; }
 .cf-act { display: flex; gap: 4px; align-items: center; }
+.config-files { min-width: 0; }
 
 /* Config phases */
 .phase { border-left: 3px solid var(--line); padding: 2px 0 4px 8px; margin-bottom: 6px; }
@@ -276,3 +269,12 @@ details.tile[open] { border-color: var(--accent); }
 .pairs span.im-clash { border-color: var(--danger); color: var(--danger); }
 .im-attach { margin: 2px 0; }
 .im-attach select { max-width: 160px; }
+
+/* ---- side menu summaries and the Layers header ---- */
+.insp-sec > summary .hint.warn { color: var(--warn); }
+.insp-sec > summary .hint.ck-error { color: var(--danger); }
+.insp-sec > summary .hint.ck-warn { color: var(--warn); }
+.layers-h { align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); }
+.layers-h > .hint { font-family: var(--mono); }
+.layers-hint { margin: 2px 12px 8px; }
+.end-btn { margin-left: auto; }

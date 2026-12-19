@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * Left column: the config folders, the app's part of the Position panel
+ * Left column: the app's part of the Position panel
  * (map size, move pad; the panel is lib/web/mapPosition.ts), the tile under
  * the pointer through every step, the legend of the shown layer, and the
  * stats of the loaded blocks.
@@ -31,27 +31,16 @@ import {
 } from "@iso-engine/generator/map/paint.ts";
 
 export function renderConfigList(
-  root: HTMLElement,
+  root: HTMLSelectElement,
   configs: Map<string, LoadedMap>,
   current: string,
 ): void {
-  root.innerHTML = [...configs.entries()].map(([name, c]) => {
-    const dirty = isDirty(c);
-    return `<button type="button" class="menu-item${
-      name === current ? " is-active" : ""
-    }" data-name="${esc(name)}"
-        title="${esc(c.conf.world.description || name)}">
-      <span class="name">${esc(name)}</span>
-      ${
-      c.problems.length
-        ? `<span class="badge partial" title="${
-          esc(c.problems.slice(0, 20).join("\n"))
-        }">fixed</span>`
-        : ""
-    }
-      ${dirty ? `<span class="dirty-dot" title="Unsaved changes"></span>` : ""}
-    </button>`;
-  }).join("") || `<p class="hint">No config.</p>`;
+  // A dot before the name marks a config with unsaved changes.
+  root.innerHTML = [...configs.entries()].map(([name, c]) =>
+    `<option value="${esc(name)}"${name === current ? " selected" : ""}>${
+      isDirty(c) ? "• " : ""
+    }${esc(name)}${c.problems.length ? " (fixed)" : ""}</option>`
+  ).join("") || `<option value="" disabled selected>No config</option>`;
 }
 
 /** "Map size": samples per side of the area loaded around the centre of the screen. */

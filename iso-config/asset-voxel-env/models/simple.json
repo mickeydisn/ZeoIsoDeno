@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "archetype": "broadleaf",
+  "style": "lowpoly",
+  "description": "Petit oeuf sur un long tronc fin",
+  "palette": {},
+  "params": {
+    "height": [0.95, 1.05],
+    "trunk": {
+      "radius": 0.045
+    },
+    "crown": {
+      "size": [0.2, 0.22],
+      "tall": [1.45, 1.55],
+      "top": 0.3
+    }
+  }
+}

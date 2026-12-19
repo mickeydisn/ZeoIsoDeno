@@ -10,6 +10,9 @@ apps/          the editors, the game page (apps/game-iso) and their servers
 libs/server/   server helpers for the apps (Deno-only)
 ```
 
+Structure rules (who may import whom, where a new file goes, the 3D kept on
+top of the 2D): `.agent/cleaner/SKILL-clean-structure.md`.
+
 ## The contract between `@iso-engine/` and `iso-game/`
 
 **`@iso-engine/`** — *what the game and the editors both need.* Pure
@@ -37,6 +40,7 @@ Direction: `iso-game/` → `@iso-engine/`, never the other way.
 | Test | Guards |
 |---|---|
 | `@iso-engine/tests/no_game_imports_test.ts` | `libs/engine` imports nothing from the game |
+| `libs/tests/structure_test.ts` | the module rules of `.agent/cleaner/check-deps.ts`; known broken imports are listed there (`KNOWN`) and must only shrink |
 | `iso-game/tests/layers_test.ts` | layer import rules and no import cycle; known breaks are listed there (`PHASE_13`, `KNOWN_CYCLE_FILES`) and must only shrink |
 | `iso-game/tests/protocol_border_test.ts` | the page reaches the engine only through `protocol/` |
 | `apps/game-iso/tests/protocol_test.ts` | every worker→page event has a handler, every page→worker message has a handler |

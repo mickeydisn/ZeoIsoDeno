@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "archetype": "rock",
+  "style": "lowpoly",
+  "description": "Colonne avec une marche (stone_tall*)",
+  "palette": {},
+  "params": {
+    "height": [0.7, 0.8],
+    "radius": [0.15, 0.17],
+    "block": {
+      "sides": 5,
+      "taper": 0.3,
+      "cuts": 2,
+      "bevel": 0.25
+    },
+    "cluster": {
+      "count": 1,
+      "spread": 0.6,
+      "shrink": 0.8,
+      "lower": 0.45
+    }
+  }
+}

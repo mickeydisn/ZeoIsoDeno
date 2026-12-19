@@ -14,7 +14,8 @@ export function getElements() {
   const input = (id: string) => byId<HTMLInputElement>(id);
   return {
     root: byId("composer"),
-    // header
+    // right menu: config section
+    configName: byId("configName"),
     btnReload: byId<HTMLButtonElement>("btnReload"),
     btnSave: byId<HTMLButtonElement>("btnSave"),
     btnForce: byId<HTMLButtonElement>("btnForce"),

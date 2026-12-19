@@ -95,16 +95,16 @@ function growRow(
     phaseTools(i, cfg.phases.length)
   }</div>
     <div class="row">
-      <label>steps <input type="number" min="0" data-pf="count" data-pi="${i}" value="${p.count}"></label>
-      <label>target <select data-pf="target" data-pi="${i}"><option value="">(none)</option>${
+      <label>Steps <input type="number" min="0" data-pf="count" data-pi="${i}" value="${p.count}"></label>
+      <label title="layer the growth heads for">Target <select data-pf="target" data-pi="${i}"><option value="">(none)</option>${
     options(layers.map((l) => [l, l]), p.target)
   }</select></label>
-      <label>bias <select data-pf="bias" data-pi="${i}"${
+      <label title="how the target weights the layers (hover an option)">Bias <select data-pf="bias" data-pi="${i}"${
     p.target ? "" : " disabled"
   }>${biasOpts}</select></label>
       <label title="each step first tries a tile of the target layer, then falls back to the weighted pick"><input type="checkbox" data-pf="targetFirst" data-pi="${i}"${
     checked(p.targetFirst)
-  }${p.target ? "" : " disabled"}> target first</label>
+  }${p.target ? "" : " disabled"}> Target first</label>
     </div>
     <div class="hint">${esc(multText)}</div>
   </div>`;
@@ -117,8 +117,8 @@ function closeRow(cfg: BuildingConfig, p: ClosePhase, i: number): string {
     phaseTools(i, cfg.phases.length)
   }</div>
     <div class="row">
-      <label>max steps <input type="number" min="0" data-pf="maxSteps" data-pi="${i}" value="${p.maxSteps}"></label>
-      <label>select <select data-pf="select" data-pi="${i}">${
+      <label>Max steps <input type="number" min="0" data-pf="maxSteps" data-pi="${i}" value="${p.maxSteps}"></label>
+      <label title="which open cell is closed first">Pick <select data-pf="select" data-pi="${i}">${
     options([["nearestToNull", "nearest to null"], [
       "edgeDistance",
       "edge distance",
@@ -126,15 +126,15 @@ function closeRow(cfg: BuildingConfig, p: ClosePhase, i: number): string {
   }</select></label>
       ${
     edge
-      ? `<label title="score of a null edge; a label scores nullBoost / 2^(link steps to null)">null boost <input type="number" min="1" data-pf="nullBoost" data-pi="${i}" value="${
+      ? `<label title="score of a null edge; a label scores nullBoost / 2^(link steps to null)">Null boost <input type="number" min="1" data-pf="nullBoost" data-pi="${i}" value="${
         p.nullBoost ?? DEFAULT_NULL_BOOST
       }"></label>`
       : ""
   }
-      <label title="rings of new cells this phase may add (0 = no growth); on the last ring faces must be closed by null edges">margin <input type="number" min="0" data-pf="margin" data-pi="${i}" value="${
+      <label title="rings of new cells this phase may add (0 = no growth); on the last ring faces must be closed by null edges">Margin <input type="number" min="0" data-pf="margin" data-pi="${i}" value="${
     p.margin ?? DEFAULT_CLOSE_MARGIN
   }"></label>
-      <label title="when a cell cannot be closed, remove the tiles around it (radius 1, 2, 3) and refill; 0 = off">repairs <input type="number" min="0" data-pf="repairs" data-pi="${i}" value="${
+      <label title="when a cell cannot be closed, remove the tiles around it (radius 1, 2, 3) and refill; 0 = off">Repairs <input type="number" min="0" data-pf="repairs" data-pi="${i}" value="${
     p.repairs ?? DEFAULT_CLOSE_REPAIRS
   }"></label>
     </div>
@@ -149,17 +149,21 @@ export function renderConfigPanel(cfg: BuildingConfig): string {
       i,
     ) => (p.kind === "grow" ? growRow(cfg, graph, p, i) : closeRow(cfg, p, i)))
     .join("");
-  return `<div class="row">
-    <label>id <input data-k="id" value="${esc(cfg.id)}"></label>
-    <label>name <input data-k="name" value="${esc(cfg.name)}"></label>
+  return `<p class="hint">After the start tile, the phases run from top to bottom.
+    <b>Grow</b> adds tiles toward a target layer; <b>close</b> finishes the open edges with null edges.</p>
+  <p class="help">Id and Name label this config; a phase's Count and Max steps limit how much it adds, and the arrows reorder phases.</p>
+  <div class="row">
+    <label>Id <input data-k="id" value="${esc(cfg.id)}"></label>
+    <label>Name <input data-k="name" value="${esc(cfg.name)}"></label>
   </div>
-  <h4>Phases <span class="hint">after the start tile</span></h4>
+  <h4>Phases</h4>
   ${rows || `<div class="small">No phase: only the start tile is placed.</div>`}
   <div class="row">
-    <button id="add-grow">+ grow phase</button>
-    <button id="add-close">+ close phase</button>
+    <button id="add-grow" title="add a grow phase at the end">Add grow phase</button>
+    <button id="add-close" title="add a close phase at the end">Add close phase</button>
     <span class="hint end">engine: growLoopCount ${cfg.growLoopCount}, endLoopMax ${cfg.endLoopMax}</span>
-  </div>`;
+  </div>
+  <p class="help">Add a grow phase to build toward a layer, then a close phase last so no edge stays open.</p>`;
 }
 
 /** Fields whose change alters the row layout (multiplier text, enabled inputs). */

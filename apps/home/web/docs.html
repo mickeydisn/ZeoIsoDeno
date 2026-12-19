@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZeoIso · Module docs</title>
+  <link rel="stylesheet" href="/home/lib/css/theme.css">
+  <link rel="stylesheet" href="/home/lib/css/base.css">
+  <link rel="stylesheet" href="/home/styles.css">
+  <link rel="stylesheet" href="/home/docs.css">
+  <script type="module" src="/home/docs.ts"></script>
+</head>
+<body>
+<div class="home">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <h1>Module docs</h1>
+        <p>What libs/ and iso-game/ can do, and where the code is.</p>
+      </div>
+      <label class="field inline docs-search">
+        <span class="hint">Find</span>
+        <input id="search" type="search" placeholder="solver, png, brush, city…" autocomplete="off">
+      </label>
+      <div class="status" id="status" translate="no" role="status" aria-live="polite">Loading the file index…</div>
+    </div>
+  </header>
+
+  <div class="docs">
+    <nav class="docs-toc" id="toc" aria-label="Modules"></nav>
+    <main class="docs-main">
+      <section class="docs-intro" id="rules">
+        <h2>How the pieces fit</h2>
+        <p class="hint">
+          Each module below lists its features and the files to open first. Open "Files" for every file
+          of the folder, with its header comment and exports (read from the code, always up to date).
+          Feature list: <span class="mono">apps/home/web/docs/catalog.ts</span>.
+        </p>
+        <dl class="rules" id="ruleList"></dl>
+      </section>
+      <div id="groups"></div>
+      <section class="docs-group" id="recipes">
+        <h2>Recipes</h2>
+        <dl class="rules" id="recipeList"></dl>
+      </section>
+      <section class="docs-group" id="uncovered" hidden>
+        <h2>Folders no module covers</h2>
+        <p class="hint">Add them to a module of catalog.ts.</p>
+        <div id="uncoveredList"></div>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>

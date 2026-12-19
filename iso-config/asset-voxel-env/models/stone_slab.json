@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "archetype": "rock",
+  "style": "lowpoly",
+  "description": "Dalle plate et large (stone_largeC)",
+  "palette": {},
+  "params": {
+    "height": [0.22, 0.26],
+    "radius": [0.5, 0.55],
+    "block": {
+      "sides": 8,
+      "taper": 0.15,
+      "stretch": 0.85,
+      "cuts": 4,
+      "bevel": 0.6,
+      "tilt": 70,
+      "under": 0.3
+    }
+  }
+}

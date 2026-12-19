@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "corridor",
+  "style": "lowpoly",
+  "description": "Frontier: low rusty tunnel",
+  "palette": { "wall": "#a7795a", "base": "#4f3d32", "band": "#c45a2b", "trim": "#8a6650", "post": "#7a5a46", "pipe": "#6b5547", "glass": "#2f3236", "door": "#5a4334", "roof": "#8f6b55", "roofBase": "#7a5a46", "floor": "#6b5547", "panel": "#3a3430" },
+  "params": {
+    "wall": {
+      "windows": 0.2,
+      "details": 0.6
+    }
+  }
+}

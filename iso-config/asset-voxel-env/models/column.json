@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "archetype": "broadleaf",
+  "style": "lowpoly",
+  "description": "Colonne type cyprès",
+  "palette": {},
+  "params": {
+    "height": [0.22, 0.26],
+    "crown": {
+      "size": [0.2, 0.21],
+      "tall": [3.9, 4.1],
+      "lift": 0.45,
+      "top": 0.3,
+      "bottom": 0.45,
+      "belly": 0.35
+    }
+  }
+}

@@ -8,14 +8,15 @@
  *   deno task building:check shed_a shed_b   these ones
  *   deno task building:check --seeds 40 ...  more seeds per size (default 20)
  */
-import { join } from "jsr:@std/path@1";
+import { fromFileUrl, join } from "jsr:@std/path@1";
 import { BUILDING_CONF_DIR } from "@iso-engine/config/paths.ts";
 import { assetLabelsOf } from "@iso-engine/asset/assetLabel.ts";
 import { checkTileAssets } from "@iso-engine/generator/building/assets/check.ts";
 import { buildingHealth } from "@iso-engine/generator/building/assets/health.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 
-const ROOT = new URL("../../", import.meta.url).pathname;
+// fromFileUrl, not .pathname: "/D:/..." is no path on Windows.
+const ROOT = fromFileUrl(new URL("../../", import.meta.url));
 const confDir = join(ROOT, BUILDING_CONF_DIR);
 const assetDir = join(ROOT, "iso-config", "asset-manager");
 

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "yard",
+  "style": "lowpoly",
+  "description": "Rocks and stones of the Voxel Environment",
+  "palette": {},
+  "params": {
+    "items": "env:rock_small,env:stone_boulder,env:stone_pebble",
+    "count": [1, 3]
+  }
+}

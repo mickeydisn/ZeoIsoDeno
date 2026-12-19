@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "out": "voxel-env/VoxRock.png",
+  "rows": [
+    { "label": "vox_rockLarge", "model": "rock_large", "seed": 1 },
+    { "label": "vox_rockSmall", "model": "rock_small", "seed": 2 },
+    { "label": "vox_rocks", "model": "rock_cluster", "seed": 3 },
+    { "label": "vox_rocksTall", "model": "rock_cluster", "seed": 4, "overrides": { "height": 0.8 } },
+    { "label": "vox_stone_largeC", "model": "stone_slab", "seed": 5 },
+    { "label": "vox_stone_largeD", "model": "stone_boulder", "seed": 6 },
+    { "label": "vox_stone_largeF", "model": "stone_boulder", "seed": 7, "overrides": { "height": 0.38 } },
+    { "label": "vox_stone_smallC", "model": "stone_pebble", "seed": 8, "overrides": { "height": 0.1, "radius": 0.12 } },
+    { "label": "vox_stone_smallG", "model": "stone_pebble", "seed": 9, "overrides": { "height": 0.25, "radius": 0.3 } },
+    { "label": "vox_stone_smallH", "model": "stone_pebble", "seed": 10, "overrides": { "height": 0.38, "radius": 0.2 } },
+    { "label": "vox_stone_smallI", "model": "stone_pebble", "seed": 11, "overrides": { "height": 0.26, "radius": 0.18 } },
+    { "label": "vox_stone_smallTopA", "model": "stone_top", "seed": 12 },
+    { "label": "vox_stone_smallTopB", "model": "stone_top", "seed": 13, "overrides": { "height": 0.2, "radius": 0.3 } },
+    { "label": "vox_stone_tallA", "model": "stone_tall", "seed": 14, "overrides": { "cluster": { "count": 3 }, "height": 1.25, "radius": 0.14 } },
+    { "label": "vox_stone_tallB", "model": "stone_tall", "seed": 15, "overrides": { "cluster": { "count": 4, "lower": 0.6 }, "height": 1 } },
+    { "label": "vox_stone_tallE", "model": "stone_tall", "seed": 16, "overrides": { "cluster": { "count": 0 }, "height": 0.55, "radius": 0.2 } },
+    { "label": "vox_stone_tallF", "model": "stone_tall", "seed": 17, "overrides": { "height": 0.65 } },
+    { "label": "vox_stone_tallH", "model": "stone_tall", "seed": 18, "overrides": { "height": 0.85, "radius": 0.17 } },
+    { "label": "vox_stone_tallJ", "model": "stone_tall", "seed": 19, "overrides": { "height": 0.75 } }
+  ]
+}

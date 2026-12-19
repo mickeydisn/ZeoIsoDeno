@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "building": "greenhouse_farm_a",
+  "description": "3D look of greenhouse_farm_a: Long glass and solar-roofed greenhouses in wide yards of crops, behind rail fences. No tunnels.",
+  "seed": 1,
+  "layers": {
+    "0": { "kit": "yard_crops", "variants": 4 },
+    "CL": { "kit": "corridor_panel" },
+    "F": { "kit": "fence_panel" },
+    "FP": { "kit": "yard_crops", "variants": 4 },
+    "H": { "kit": "house_panel", "storeys": "auto" }
+  },
+  "tiles": {}
+}

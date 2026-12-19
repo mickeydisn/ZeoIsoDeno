@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "yard",
+  "style": "lowpoly",
+  "description": "Frontier: cactus, rocks, barrels",
+  "palette": { "plate": "#9a7a5a", "metal": "#8a6650", "band": "#c45a2b", "crate": "#a7795a", "trim": "#5a4334" },
+  "params": {
+    "items": "env:cactus,env:rock_small,barrel,crate",
+    "count": [1, 2],
+    "empty": 0.4
+  }
+}

@@ -21,6 +21,7 @@ body {
 }
 
 #stack {
+  display: none; /* main.ts shows it in stack mode */
   position: absolute;
   inset: 0;
   width: 100%;

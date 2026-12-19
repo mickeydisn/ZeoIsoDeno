@@ -11,9 +11,9 @@
 </head>
 <body>
 <!--
-  Header: title and the file actions, then a row with the view zoom and the status;
-  over three columns:
-  sheets (ui/sheetList.ts) | rows of the sheet (ui/sheetView.ts) | config (ui/inspector.ts).
+  Header: one row, title, view zoom and status; over three columns:
+  sheets (ui/sheetList.ts) | rows of the sheet (ui/sheetView.ts) | config
+  (Config section with the file buttons, then the sections of ui/inspector.ts).
 -->
 <div id="assetManager" class="shell">
   <header class="top">
@@ -22,14 +22,6 @@
         <h1>Asset Manager</h1>
         <p id="brandHint">Sheets of the asset folder, one config per sheet.</p>
       </div>
-      <div class="actions">
-        <button type="button" id="btnReload" title="Read the folder and the configs again">Reload</button>
-        <button type="button" id="btnRevert" disabled title="Back to the saved config of this sheet">Revert</button>
-        <button type="button" id="btnSaveAll" disabled title="Save every changed config">Save all</button>
-        <button type="button" class="primary" id="btnSave" disabled title="Save the config of this sheet (Ctrl+S)">Save</button>
-      </div>
-    </div>
-    <div class="top-row">
       <div class="params">
         <label class="field inline">View
           <input id="viewScale" type="number" min="0.1" max="2" step="0.05" value="0.5" inputmode="decimal">
@@ -65,8 +57,23 @@
       <div id="rows"></div>
     </section>
 
-    <aside class="inspector" id="inspector">
-      <!-- Collapsible sections (Config, Source, Rows, File), built by ui/inspector.ts. -->
+    <aside class="inspector">
+      <details class="insp-sec disclose config-sec" id="secConfig" open>
+        <summary><h2 id="configTitle">Sheet config</h2><span class="hint" id="confDirHint">configs</span></summary>
+        <div class="inspector-body">
+        <div class="config-pick"><span class="config-name" id="configName">No sheet</span></div>
+        <p class="help">The sheet is picked in the list on the left. Its config says how the game cuts it.</p>
+        <div class="btn-row file-actions">
+          <button type="button" id="btnReload" title="Read the folder and the configs again">Reload</button>
+          <button type="button" id="btnRevert" disabled title="Back to the saved config of this sheet">Revert</button>
+          <button type="button" id="btnSaveAll" disabled title="Save every changed config">Save all</button>
+          <button type="button" class="primary" id="btnSave" disabled title="Save the config of this sheet (Ctrl+S)">Save</button>
+        </div>
+        <p class="help">Save writes this config. Save all writes every changed config. The game reads the configs when it starts.</p>
+        </div>
+      </details>
+      <!-- Collapsible sections (Config, Animation, Source, Rows, Used by, File), built by ui/inspector.ts. -->
+      <div id="inspector"></div>
     </aside>
   </div>
 </div>

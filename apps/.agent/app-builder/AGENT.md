@@ -12,7 +12,7 @@ Reference apps, best one to copy first:
 | Asset Manager | `/asset-manager/` | `apps/asset-manager/` | One JSON per group in `iso-config/asset-manager/`, a list / view / inspector layout, a pure model with tests (`@iso-engine/asset/manager/`) |
 | Row Composer | `/asset-composer/` | `apps/asset-composer/` | Server configs only, Save writes the config and the server pipeline renders the changed PNG, left-column tabs, an inspector that follows what the stage shows (`@iso-engine/asset/composer/`) |
 | Building Config Editor | `/generator-building/` | `apps/generator-building/` | A long side menu of `.insp-sec` sections next to a board, a generator with golden tests (`@iso-engine/generator/building/`) |
-| Building Asset Editor | `/generator-building-asset/` | `apps/generator-building-asset/` | **The model for an app that edits part of another app's config** (the drawing of the tiles of `generator-building`, the server keeps the rest). Assets drawn as the game does (`lib/web/assetStack.ts`), the asset picker (`lib/web/assetPicker.ts`), undo / redo (`lib/web/history.ts`), a link known both ways (`@iso-engine/generator/building/assets/`) |
+| Building Asset Editor | `/generator-building-asset/` | `apps/generator-building-asset/` | **The model for an app that edits part of another app's config**. Right menu in two scope tabs (Tile / Whole building), sticky on top; left list grouped by layout in folders (the drawing of the tiles of `generator-building`, the server keeps the rest). Assets drawn as the game does (`lib/web/assetStack.ts`), the asset picker (`lib/web/assetPicker.ts`), undo / redo (`lib/web/history.ts`), a link known both ways (`@iso-engine/generator/building/assets/`) |
 | Sheet Editor | `/asset-sheet-editor/` | `apps/asset-sheet-editor/` | **The model for the side menus** (section 6). One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save writes the config and the server pipeline renders the `_fixed.png` (`@iso-engine/asset/sheet/`) |
 | City Config Editor | `/generator-city/` | `apps/generator-city/` | **The model for the header** (section 4). A game generator ported to run on a square of the game's world in a web worker, drawn over the nav map (`lib/web/navMap.ts`), a replay of its steps, fields made from a spec shared with the game (`@iso-engine/generator/city/`) |
 | Map Generator | `/generator-map/` | `apps/generator-map/` | A config **folder** of several files (one per step), a game generator ported with a golden test against the game, every intermediate layer shown on the endless map (`lib/web/worldView.ts`, `lib/web/mapGenPool.ts`), a worker that caches its first step (`@iso-engine/generator/map/`) |
@@ -163,7 +163,7 @@ if (import.meta.main) await app.serve();
 Register API routes **before** `mountWebApp`: its static route matches every
 path under the mount.
 
-Then mount the router in `webServer.ts` (main server, `SERVER_PORT` = 8081,
+Then mount the router in `webServer.ts` (main server, `SERVER_PORT` = 8090,
 started with `deno task start`, which uses `--watch`):
 
 ```ts
@@ -172,10 +172,11 @@ app.use(myAppRouter.routes());
 app.use(myAppRouter.allowedMethods());
 ```
 
-Standalone ports already taken: 8081 (main server), 8082 (asset-composer),
+Standalone ports already taken: 8090 (main server), 8082 (asset-composer),
 8083 (asset-manager), 8084 (generator-building), 8085 (asset-sheet-editor),
 8086 (generator-city), 8087 (home), 8088 (generator-map), 8089 (game-world),
-8090 (generator-building-asset). The next free one is 8091.
+8090 (generator-building-asset), 8091 (game-world3d), 8092 (asset-voxel-env),
+8093 (asset-voxel-building). The next free one is 8094.
 
 ### API: `configFiles.ts`
 
@@ -301,7 +302,8 @@ router.put("/my-app/api/configs/:name", async (ctx) => {
 
 ## 4. The header and the app menu
 
-Every app uses the same header, the `.shell` grid from `base.css`:
+Every app uses the same shell, the `.shell` grid from `base.css`. Every app
+looks and works the same way, so a user who knows one app knows them all:
 
 ```html
 <head>
@@ -320,16 +322,8 @@ Every app uses the same header, the `.shell` grid from `base.css`:
       <div class="brand">
         <h1>My App</h1>
         <p>One line on what it edits and where it saves.</p>
+        <!-- mountHelpToggle() adds the Help checkbox here, under the title -->
       </div>
-      <div class="actions">
-        <button type="button" id="btnReload">Reload</button>
-        <button type="button" id="btnRevert" disabled>Revert</button>
-        <button type="button" id="btnSaveAll" disabled>Save all</button>
-        <button type="button" class="primary" id="btnSave" disabled>Save</button>
-        <button type="button" id="btnForce" disabled>Force</button>
-      </div>
-    </div>
-    <div class="top-row">
       <div class="params">
         <label class="field inline">View <input id="viewScale" type="number" value="1"></label>
         <label class="check"><input type="checkbox" id="showGrid"> Grid</label>
@@ -338,21 +332,68 @@ Every app uses the same header, the `.shell` grid from `base.css`:
     </div>
   </header>
   <div class="workspace">
-    <aside class="sidebar">…</aside> <section class="main">…</section> <aside class="inspector">…</aside>
+    <aside class="sidebar">…</aside>
+    <section class="main">…</section>
+    <aside class="inspector">
+      <details class="insp-sec disclose config-sec" id="secConfig" open>
+        <summary><h2 id="configTitle">Config</h2><span class="hint">iso-config/my-app/</span></summary>
+        <div class="inspector-body">
+          <div class="config-pick"><select id="configSelect" aria-label="Current config"></select></div>
+          <div class="btn-row">
+            <button type="button" id="btnNew">New</button>
+            <button type="button" id="btnDuplicate">Duplicate</button>
+            <button type="button" id="btnRename">Rename</button>
+            <button type="button" class="danger" id="btnDelete">Delete</button>
+          </div>
+          <div class="btn-row file-actions">
+            <button type="button" id="btnReload">Reload</button>
+            <button type="button" id="btnRevert" disabled>Revert</button>
+            <button type="button" id="btnSaveAll" disabled>Save all</button>
+            <button type="button" class="primary" id="btnSave" disabled>Save</button>
+          </div>
+        </div>
+      </details>
+      <details class="insp-sec disclose" id="secSomething" open>…</details>
+    </aside>
   </div>
 </div>
 </body>
 ```
 
-- **First row: the title and the file actions only.** `.brand` holds the title
-  (`h1`) and a one-line hint (`p`); `margin-right: auto` pushes `.actions` to the
-  right. `.actions` holds buttons, always in this order, leaving out the ones the
-  app doesn't have: **Reload · Revert · Save all · Save · Force · Force all**.
-  Save (current item, Ctrl+S) is the `.primary` one; when an app has no single
-  current item, Save all is.
-- **Second row: everything else.** The app's own settings (view zoom, guides,
-  "original" toggles) go in a `.params` group, then the `#status` line fills the
-  rest of the row. Never put inputs or checkboxes in `.actions`.
+- **Header: one row.** The `.brand` (app menu button, title `h1`, a one-line
+  hint `p`, and under them the **Help** checkbox), then `.params` (the app's
+  own view settings: zoom, grid, guides; no file buttons), then the `#status`
+  line. No buttons that act on files in the header.
+- **Help.** In `main.ts`, call `mountHelpToggle("<app id>")` from
+  `lib/web/appShell.ts` after `mountAppNav`. It puts the Help checkbox under
+  the title, remembers it per app and sets `show-help` on `<body>`. Write the
+  notes as `<p class="help">…</p>` (or any element with class `help`) under the
+  setting they explain: one short sentence on what it does and its effect.
+  They show only while Help is on. Text that must always show stays `.hint`.
+  Never put a Help checkbox anywhere else.
+- **Config section: always first in the right menu.** `details.insp-sec.disclose.config-sec#secConfig`,
+  open by default, foldable, scrolling with the menu like every section, holds what is edited and
+  every file action, in this order: title (what the item is: "City config",
+  "Sheet", "Look", "World") and its folder as `.hint`; the picker (a `select`
+  when the list is short, or `.config-name` with the current name when the left
+  menu is a long list to browse, with search and filters); the item buttons
+  **New · Duplicate · Rename · Delete** (`.danger`); then the file buttons
+  **Reload · Revert · Save all · Save · Force · Force all** (`.file-actions`),
+  leaving out those the app doesn't have. Save (current item, Ctrl+S) is the
+  `.primary` one; when an app has no single current item, Save all is. An app
+  without a right menu gets one, for this section.
+- **Side menu sections, both columns.** `details.insp-sec.disclose` with an
+  `id` (or `data-sec`), `<summary><h2>Title</h2><span class="hint">…</span></summary>`
+  and an `.inspector-body`. Titles are short nouns, sentence case, **never
+  numbered**. Call `rememberSections("<app id>")` (`lib/web/appShell.ts`):
+  each section keeps its open state across reloads. **No Expand all /
+  Collapse all buttons.**
+- **Trees in a side menu** (folders of items: the Asset Manager sheets, the
+  Sheet Editor files, building groups): every folder is **closed by default**;
+  only the folder holding the current item opens, so it shows. What the user
+  opens or closes is remembered.
+- **Words.** English everywhere (labels, buttons, help notes, status and error messages built in TS), sentence case, a verb on every button ("Add layer", not
+  "Layer +"), no emoji, no inline styles, colours from the tokens only.
 - **App menu.** In `main.ts`, call `mountAppNav("<app id>")` from
   `lib/web/appNav.ts`. It puts a grid button before the title. The button opens
   a floating list of every app, with the current app highlighted. The list
@@ -368,6 +409,11 @@ Every app uses the same header, the `.shell` grid from `base.css`:
   `APP_LINKS` entry, by section, with keys 1..n to open them. A new app in
   `APP_LINKS` shows up there too. A new section needs an entry in
   `SECTION_INFO` of `home/web/main.ts`. The menu's first link is `HOME_LINK`.
+- **Module docs** (`/home/docs.html`): the feature list of `libs/` and
+  `iso-game/`, written in `apps/home/web/docs/catalog.ts`, plus every file
+  with its header comment and exports, read from the code
+  (`GET /home/api/modules`, `apps/home/moduleIndex.ts`). A new module folder
+  goes into the catalog: `apps/home/tests/catalog_test.ts` fails otherwise.
 
 ## 5. Shared browser code: `libs/web/`
 
@@ -380,6 +426,7 @@ Import these with relative paths (`../../../libs/web/dom.ts` from `web/`,
 | `http.ts` | The API client side of every app: `fetchJson<T>(url, init?)` throws the server's `{ error }` message (else the HTTP status); `jsonBody(method, body)` builds a JSON request; `okOrThrow(res)` for non-JSON answers (blobs, text). `BitmapCache`: decoded images by URL, loaded once. Don't write a `call()` / `answer()` helper in an app's `api.ts`. |
 | `configClient.ts` | **The browser side of the config store** (`configClient`, one per page). `on(filter, fn, { others })` / `onSettled(...)` (once per burst of changes) hear the `ConfigChange` events; a filter is `{ domain, name, affecting }`, where `affecting: "<domain>"` is that domain and everything upstream; `others: true` skips the page's own writes. `list`, `get`, `put`, `remove` on `/api/config`. `build(key?, { force })` asks the pipeline to build and returns its reports (`describeReports` sums them up). `headers` / `sign(init)` add `X-Config-Client` to a write made through the app's own API, so the change is known as the page's. |
 | `appNav.ts` | The header's app menu (section 4). |
+| `appShell.ts` | `mountHelpToggle(app)` (the Help checkbox under the title) and `rememberSections(app)` (side menu sections keep their open state), section 4. |
 | `assetStack.ts` | **Assets drawn as the game draws them**, never a copy: `isoPoint` / `tileDiamond` (the game's projection), `itemSprites` (map items) and `stackSprites(assets, r)` (a tile's stack turned by `r`, `rotated()` of the building engine) give `Sprite`s, `paintOrder` sorts them like the game's sprite queue, `AssetImages` cuts and colours the cells (`sufix` through `@iso-engine/asset/sufix.ts`, the game's filter), `drawSprites`, `spriteAt` (click on drawn pixels), `drawStackThumb`. Labels and sheets come from `lib/server/assetRoutes.ts` (section 3). |
 | `assetPicker.ts` | **The asset picker** (a floating panel, `css/assetPicker.css`): every label of the Asset Manager, search, groups, recent, thumbnails; `open(anchor, { current, onPick })`. Use it wherever a field takes an asset label. |
 | `history.ts` | `JsonHistory`: undo / redo of a JSON value (`push(before, label, coalesce?)`, `seal()` ends a run of slider edits, `undo`, `redo`, `canUndo`, `clear` on load). |
@@ -425,7 +472,8 @@ An app may override `--control-h`, `--control-pad` or `--font-size` in its own
 
 | Class | What |
 | --- | --- |
-| `.shell`, `.top`, `.top-row`, `.brand`, `.actions`, `.params`, `.status` (+ `.error`, `.warn`), `.field.inline` | Page grid and header (section 4) |
+| `.shell`, `.top`, `.top-row`, `.brand` (+ `.help-toggle`), `.params`, `.status` (+ `.error`, `.warn`), `.field.inline`, `.help` | Page grid, header and help notes (section 4) |
+| `.config-sec`, `.config-pick`, `.config-name`, `.file-actions` | The Config section, first in the right menu (section 4) |
 | `.workspace`, `.sidebar`, `.main`, `.inspector`, `.stage-h` | The three columns under the header (stacked under 1100px). Widths: `--side-w`, `--insp-w` on `.workspace` |
 | `.insp-sec` + `.inspector-body` (`.flush`), `.btn-row`, `dl.stats` | **Side menu sections, left and right** (below) |
 | `.app-nav*`, `.app-link*` | App menu (from `appNav.ts`) |
@@ -666,7 +714,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
   Generator's engine through the shared map (`BoundedSource` over `GeneratorSource`;
   `regionArrays` in `sim/run.ts` reads it as arrays): the game's levels, water and colours.
   `GET /api/state` also returns the map configs (`readMapConfigs` of
-  `generator-map/configFiles.ts`). `TestSource` (lakes and rocks, in
+  `libs/server/map/mapConfigs.ts`). `TestSource` (lakes and rocks, in
   `@iso-engine/map/source.ts`) is for the pathfinder tests only.
 - The map config, city area, view, filters, layers and replay speed are browser preferences
   (`localStorage` "tools-city"), not part of the config.
@@ -717,9 +765,9 @@ starts at row `k × span`, so the slot views work as for a sheet.
   tiles the game saved (`map_deltas`: one row per changed tile, by chunk).
   One SQLite file per world, opened with the game's `mapServerDatabase`
   (`libs/server/world/serverDatabase.ts`). `default` is the game's
-  own db (`SERVER_DB_PATH`, `map_data.db`): listed first, never deleted,
+  own db (`SERVER_DB_PATH`, `data/map_data.db`): listed first, never deleted,
   drawn with `generator-map/default/` read live. A new world is
-  `WORLD_DB_DIR/<name>.db` (`world_data/`, in `@iso-engine/world/const.ts`).
+  `WORLD_DB_DIR/<name>.db` (`data/world_data/`, in `@iso-engine/world/const.ts`).
 - **Table `world_meta`** (key / value, in every db): `mapConfig`, `mapFiles`
   (a copy of the config's files made with the world, so later edits of the
   config do not change it), `description`, `createdAt`
@@ -797,14 +845,31 @@ starts at row `k × span`, so the slot views work as for a sheet.
   assets or colours. Sizes (`sizes`) and layer colours (`layerTint`) belong to
   the look (the asset editor saves them). The how-to for people is
   `apps/generator-building-asset/README.md`. Don't write configs from a script:
-  use the editor's New look / Copy as…, Layers (colour, storeys − / +:
+  use the editor's + New look / New layout…, Whole building → Layers (colour, storeys − / +:
   `layerStorey` in `assets/model.ts`) and Check (`assets/health.ts`: each size,
   20 seeds, warns when the first grow phase's layer is missing). From the
   shell: `deno task building:check [name...]`.
 - Deep links: `/generator-building/#<name>` opens that file;
   `/generator-building-asset/#<name>/<tile>[/<variant>]` that tile. Each app
-  links to the other (the tile row's "Edit assets", the Layout editor button),
+  links to the other (the tile row's "Edit assets", the Edit layout ↗ button),
   and the Asset Manager's "Used by" links to the second.
+
+### Voxel Building
+
+- **3D drawing of the buildings**, `apps/asset-voxel-building/` (port 8093), engine `@iso-engine/asset/voxelBuilding/`.
+  Story: `apps/.agent/app-builder/STORY-voxel-building.md`.
+- **Configs** `iso-config/asset-voxel-building/`: `kits/<kit>.json` (domain `asset-voxel-kit`: a recipe, archetype
+  house | fence | corridor | yard, palette, params) and `looks/<look>.json` (domain `asset-voxel-building`: the kit of each
+  layer of a building, storeys, variants, overrides, and `palette`: colours over the kit's, per layer or tile; a list of
+  colours = one per building, picked by its seed / `scheme`). `iso-config/generator-building/` is READ ONLY here.
+- **Themes**: `tools/themes.ts` writes the kits `house|fence|corridor|yard_<theme>` (timber, stone, tech, colony,
+  frontier) and a look per recipe building (`<layout>_a|b|c` of `iso-config/generator-building-recipe/catalogue.json`).
+- **For game-world3d**: `buildingFaces(look, building, kits, { seed, envModels, scheme })` (`voxelBuilding/building.ts`,
+  pure) gives a whole building as coloured faces.
+- **Builder**: a look's save renders `img/asset-gen/voxel-building/vb_<look>.png` (one row per tile, variant, level
+  slice); the composer and Asset Manager configs come from `tools/exports.ts`; `tools/looks.ts` makes a look per building.
+- **App**: Looks and Kits on the left, the whole building in 3D (three.js, `EnvOrbitView`) over the tiles with their 4
+  directions in the centre, the look / tile / kit inspector on the right. Deep link `#<look>[/<tile>]`.
 
 ### `@iso-engine/config/paths.ts`
 
@@ -896,7 +961,7 @@ deno run -A apps/<app>/serve<App>.ts     # standalone, then open http://localhos
 - Add one test that loads the real `iso-config/<folder>/*.json` files and checks
   that they still validate (see `asset-manager/tests/model_test.ts`).
 - Then open the app in a browser on the main server (`deno task start`,
-  http://localhost:8081/<mount>/) and use the app menu to check that the other
+  http://localhost:8090/<mount>/) and use the app menu to check that the other
   apps still open.
 
 ## 10. Checklist for a new app

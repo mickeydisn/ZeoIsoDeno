@@ -87,7 +87,6 @@ interface Prefs {
   filters: MapFilters;
   /** The World's own filters. */
   saved: SavedFilters;
-  open: string[];
 }
 
 const DEFAULT_VIEW: SavedView = { x: 0, y: 0, pixel: 2, pinned: null };
@@ -142,9 +141,6 @@ function loadPrefs(): Prefs {
     views,
     filters: readFilters({ ...old, ...(p.filters ?? {}) }),
     saved,
-    open: Array.isArray(p.open)
-      ? p.open.filter((s) => typeof s === "string")
-      : [],
   };
 }
 
@@ -166,13 +162,12 @@ const customOf = (b: Block, i: number): string[] =>
 
 export class WorldApp {
   private readonly status = byId("status");
-  private readonly listRoot = byId("worldList");
+  private readonly listRoot = byId<HTMLSelectElement>("configSelect");
   private readonly tileRoot = byId("tileBox");
   private readonly hoverInfo = byId("hoverInfo");
   private readonly hoverHint = this.hoverInfo.textContent ?? "";
 
   private prefs = loadPrefs();
-  private open = new Set(this.prefs.open);
   private worlds: WorldInfo[] = [];
   private configs: Record<string, Partial<MapFiles>> = {};
   /** The open world and its map config. */
@@ -186,6 +181,8 @@ export class WorldApp {
   private readError = "";
   private loadedTimer = 0;
   private prefsTimer = 0;
+  /** Hides the new world fields (set in bindSidebar). */
+  private closeNew = () => {};
 
   /** The nav map (lib/web/navMap.ts): the map, the Position and Map filters panels, the + − keys. */
   private readonly map = new NavMap<Saved>(navMapParts(), this.prefs.filters, {
@@ -275,7 +272,6 @@ export class WorldApp {
     this.bindHeader();
     this.bindSidebar();
     this.bindKeys();
-    this.restoreOpen();
     // Where the last world was left, before the canvas' first resize reports a view.
     this.map.setPinned(this.v.pinned);
     this.map.setView(this.v.x, this.v.y, this.v.pixel);
@@ -321,7 +317,6 @@ export class WorldApp {
 
   private renderWorlds(): void {
     renderWorldList(this.listRoot, this.worlds, this.prefs.current);
-    byId("worldCount").textContent = String(this.worlds.length);
     byId<HTMLButtonElement>("btnDelete").disabled = !this.world ||
       this.world.info.isDefault;
   }
@@ -399,6 +394,7 @@ export class WorldApp {
         a,
         b,
       ) => (a.isDefault ? -1 : b.isDefault ? 1 : a.name.localeCompare(b.name)));
+      this.closeNew();
       nameEl.value = "";
       byId<HTMLInputElement>("newDesc").value = "";
       await this.openWorld(name);
@@ -709,10 +705,18 @@ export class WorldApp {
   }
 
   private bindSidebar(): void {
-    this.listRoot.addEventListener("click", (ev) => {
-      const item = (ev.target as Element).closest<HTMLElement>("[data-name]");
-      if (item) void this.openWorld(item.dataset.name!);
+    this.listRoot.addEventListener("change", () => {
+      if (this.listRoot.value) void this.openWorld(this.listRoot.value);
     });
+    const form = byId("newForm"), btnNew = byId("btnNew");
+    const showNew = (on: boolean) => {
+      form.hidden = !on;
+      btnNew.setAttribute("aria-expanded", String(on));
+      if (on) byId<HTMLInputElement>("newName").focus();
+    };
+    btnNew.addEventListener("click", () => showNew(form.hidden === true));
+    byId("btnCancelNew").addEventListener("click", () => showNew(false));
+    this.closeNew = () => showNew(false);
     byId("btnDelete").addEventListener("click", () => void this.remove());
     byId("newForm").addEventListener("submit", (ev) => void this.create(ev));
 
@@ -750,25 +754,6 @@ export class WorldApp {
     });
   }
 
-  private restoreOpen(): void {
-    document.querySelectorAll<HTMLDetailsElement>("details[data-open]").forEach(
-      (d) => {
-        const key = d.dataset.open!;
-        if (this.open.has(key)) d.open = true;
-        else if (this.open.has(`!${key}`)) d.open = false;
-      },
-    );
-    // <details> toggle does not bubble: listen in the capture phase.
-    document.body.addEventListener("toggle", (ev) => {
-      const d = ev.target as HTMLDetailsElement;
-      const key = d.dataset?.open;
-      if (!key) return;
-      this.open.delete(d.open ? `!${key}` : key);
-      this.open.add(d.open ? key : `!${key}`);
-      this.savePrefs();
-    }, true);
-  }
-
   private savePrefsSoon(): void {
     clearTimeout(this.prefsTimer);
     this.prefsTimer = window.setTimeout(() => this.savePrefs(), 400);
@@ -776,7 +761,6 @@ export class WorldApp {
 
   private savePrefs(): void {
     clearTimeout(this.prefsTimer);
-    this.prefs.open = [...this.open];
     writeLocal(PREFS_KEY, this.prefs);
   }
 }

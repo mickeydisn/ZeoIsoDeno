@@ -205,7 +205,9 @@ document.addEventListener("visibilitychange", () => {
 // ============================================================================
 // == Start Drawing and Worker Loop
 // ============================================================================
-await handler.sendMessageWithResponse({ action: "initWorker" });
+// ?map=<name>: play another map config of iso-config/generator-map (e.g. default-max); absent: default.
+const mapParam = new URLSearchParams(location.search).get("map");
+await handler.sendMessageWithResponse({ action: "initWorker", ...(mapParam && /^[A-Za-z0-9_-]{1,64}$/.test(mapParam) ? { map: mapParam } : {}) });
 await callback_initWorker("");
 handler.send({ action: "startRender" });
 

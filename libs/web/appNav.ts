@@ -66,6 +66,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Game",
   },
   {
+    id: "game-world3d",
+    icon: "🏔️",
+    name: "3D World",
+    path: "/game-world3d/",
+    hint: "Create a new world and walk it in 3D",
+    section: "Game",
+  },
+  {
     id: "asset-sheet-editor",
     icon: "✏️",
     name: "Sheet Editor",
@@ -87,6 +95,22 @@ export const APP_LINKS: readonly AppLink[] = [
     name: "Voxel Rigger",
     path: "/asset-voxel-rigger/",
     hint: "Pose a voxel character, export 8-direction animation sheets",
+    section: "Assets",
+  },
+  {
+    id: "asset-voxel-env",
+    icon: "🌲",
+    name: "Voxel Environment",
+    path: "/asset-voxel-env/",
+    hint: "Procedural trees, rocks and plants: models, variants, sheets",
+    section: "Assets",
+  },
+  {
+    id: "asset-voxel-building",
+    icon: "🏢",
+    name: "Voxel Building",
+    path: "/asset-voxel-building/",
+    hint: "3D buildings: a kit per layer of a building config, tiles and the whole building",
     section: "Assets",
   },
   {

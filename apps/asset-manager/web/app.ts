@@ -132,6 +132,7 @@ export class AssetManagerApp implements AppContext {
       });
       byId("brandHint").textContent =
         `Sheets of ${server.imageDir}/, one config per sheet in ${server.confDir}/.`;
+      byId("confDirHint").textContent = `${server.confDir}/`;
       this.render({ rows: true });
       this.setStatus(
         `${server.images.length} sheets, ${server.configs.length} configs.`,
@@ -227,6 +228,12 @@ export class AssetManagerApp implements AppContext {
     saveAll.disabled = !dirty;
     saveAll.textContent = dirty ? `Save all (${dirty})` : "Save all";
     const entry = this.currentEntry();
+    // Config section: the sheet on show, with a dot when its config is unsaved.
+    const item = this.selectedItem();
+    byId("configName").textContent = item
+      ? `${item.path}${entry && isDirty(entry) ? " ●" : ""}`
+      : "No sheet";
+    byId("configName").title = item?.path ?? "";
     byId<HTMLButtonElement>("btnSave").disabled = !entry || !isDirty(entry);
     byId<HTMLButtonElement>("btnRevert").disabled = !entry || !isDirty(entry) ||
       entry.file === null;

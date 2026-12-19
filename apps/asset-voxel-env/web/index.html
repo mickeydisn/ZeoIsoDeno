@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voxel Environment</title>
+  <link rel="stylesheet" href="./lib/css/theme.css">
+  <link rel="stylesheet" href="./lib/css/base.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.ts"></script>
+</head>
+<body>
+<!--
+  Header (title, view settings, status) over three columns:
+  sheets and their rows, models (ui/sidebar.ts)
+  | the 3D view, the 4 directions drawn by the engine, the old asset, 16 variants (ui/stage.ts)
+  | the Config section (model, file buttons), then the row, the model's fields made from the archetype's spec, its palette (ui/inspector.ts).
+-->
+<div class="shell">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <h1>Voxel Environment</h1>
+        <p>Procedural trees, rocks and plants: models and sheets in iso-config/asset-voxel-env/.</p>
+      </div>
+      <div class="params">
+        <label class="field inline" title="Zoom of the sprites">View <input id="viewZoom" type="number" min="1" max="4" step="1" value="1"></label>
+        <label class="check" title="The game's tile under each sprite"><input type="checkbox" id="showGrid" checked> Tile</label>
+        <label class="check" title="The old asset of the same label, next to the new one"><input type="checkbox" id="showOld" checked> Old asset</label>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite">Loading…</div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <details class="insp-sec disclose" id="secSheets" open>
+        <summary><h2>Sheets</h2><span class="hint" id="sheetHint">sheets/ : one PNG each</span></summary>
+        <div class="inspector-body">
+          <p class="help">Pick a sheet row to edit it. The up and down arrow keys move through the list.</p>
+        </div>
+        <div class="inspector-body flush" id="sheetList"></div>
+      </details>
+      <details class="insp-sec disclose" id="secModels">
+        <summary><h2>Models</h2><span class="hint" id="modelHint">models/ : the recipes</span></summary>
+        <div class="inspector-body">
+          <p class="help">A model is a recipe shared by rows. Pick one to edit it alone.</p>
+        </div>
+        <div class="inspector-body flush" id="modelList"></div>
+      </details>
+    </aside>
+
+    <main class="main stage venv-stage">
+      <div class="stage-h"><h2 id="stageTitle">—</h2><span class="hint" id="stageHint"></span></div>
+      <div class="venv-top">
+        <div class="venv-3d"><canvas id="view3d"></canvas><span class="hint">drag to turn, wheel to zoom</span></div>
+        <div class="venv-dirs" id="dirs"></div>
+      </div>
+      <div class="stage-h">
+        <h2>Variants</h2>
+        <span class="hint">same model, 16 seeds: click one to take it</span>
+        <span class="venv-pager">
+          <button type="button" id="seedPrev" title="16 seeds back">◀</button>
+          <span class="mono" id="seedRange"></span>
+          <button type="button" id="seedNext" title="16 seeds on">▶</button>
+        </span>
+      </div>
+      <div class="venv-variants" id="variants"></div>
+    </main>
+
+    <aside class="inspector">
+      <details class="insp-sec disclose config-sec" id="secConfig" open>
+        <summary><h2 id="configTitle">Model</h2><span class="hint">iso-config/asset-voxel-env/</span></summary>
+        <div class="inspector-body">
+        <div class="config-pick"><span class="config-name" id="configName">—</span></div>
+        <div class="btn-row">
+          <button type="button" id="btnDuplicate" title="Copy the selected model under a new name">Duplicate</button>
+          <button type="button" class="danger" id="btnDelete" title="Delete the selected model (not if a sheet uses it)">Delete</button>
+        </div>
+        <p class="help">Pick a model or a sheet row on the left. Duplicate copies the model under a new name. Delete is refused while a sheet uses it.</p>
+        <div class="btn-row file-actions">
+          <button type="button" id="btnReload" title="Read the config files again">Reload</button>
+          <button type="button" id="btnRevert" title="Back to the saved files of the selection" disabled>Revert</button>
+          <button type="button" id="btnSaveAll" title="Save every changed model and sheet" disabled>Save all</button>
+          <button type="button" class="primary" id="btnSave" title="Save the selection: its model, and its sheet for a row (Ctrl+S)" disabled>Save</button>
+        </div>
+        <p class="help">Save writes the selected model, plus its sheet for a row (Ctrl+S). Save all writes every change. Revert drops the unsaved changes of the selection.</p>
+        </div>
+      </details>
+      <div id="inspector"></div>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

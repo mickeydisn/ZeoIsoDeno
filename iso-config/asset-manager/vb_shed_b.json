@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "group": "vb_shed_b",
+  "mgroup": "voxel-building",
+  "src": "voxel-building/vb_shed_b.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "scall": true,
+  "images": [
+    {"row":0,"label":"vb_shed_b_T6_0_0"},
+    {"row":1,"label":"vb_shed_b_T7_0_0"},
+    {"row":2,"label":"vb_shed_b_T9_0_0"},
+    {"row":3,"label":"vb_shed_b_T9_0_1"},
+    {"row":4,"label":"vb_shed_b_T13_0_0"},
+    {"row":5,"label":"vb_shed_b_T14_0_0"},
+    {"row":6,"label":"vb_shed_b_T15_0_0"},
+    {"row":7,"label":"vb_shed_b_T16_0_0"},
+    {"row":8,"label":"vb_shed_b_T17_0_0"},
+    {"row":9,"label":"vb_shed_b_HouseSingle_0_0"},
+    {"row":10,"label":"vb_shed_b_HouseSingle_0_1"},
+    {"row":11,"label":"vb_shed_b_HouseCorner_0_0"},
+    {"row":12,"label":"vb_shed_b_HouseCorner_0_1"},
+    {"row":13,"label":"vb_shed_b_HouseCornerInner_0_1"},
+    {"row":14,"label":"vb_shed_b_HouseWall_0_0"},
+    {"row":15,"label":"vb_shed_b_HouseWall_0_1"},
+    {"row":16,"label":"vb_shed_b_HouseWallDoor_0_0"},
+    {"row":17,"label":"vb_shed_b_HouseWallDoor_0_1"},
+    {"row":18,"label":"vb_shed_b_HouseIn_0_1"}
+  ]
+}

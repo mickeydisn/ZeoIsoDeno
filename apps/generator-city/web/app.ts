@@ -121,8 +121,6 @@ interface Prefs {
   filters: MapFilters;
   layers: Layers;
   speed: string;
-  help: boolean;
-  open: string[];
 }
 
 function loadPrefs(): Prefs {
@@ -133,8 +131,6 @@ function loadPrefs(): Prefs {
     filters: readFilters({}),
     layers: { ...DEFAULT_LAYERS },
     speed: "10",
-    help: false,
-    open: ["mainRoad", "crossingRoad"],
   };
   try {
     const p = readLocal(PREFS_KEY) as Partial<Prefs>;
@@ -154,10 +150,6 @@ function loadPrefs(): Prefs {
       filters: readFilters(p.filters ?? {}),
       layers: { ...base.layers, ...(p.layers ?? {}) },
       speed: typeof p.speed === "string" ? p.speed : base.speed,
-      help: !!p.help,
-      open: Array.isArray(p.open)
-        ? p.open.filter((s) => typeof s === "string")
-        : base.open,
     };
   } catch {
     return base;
@@ -166,7 +158,7 @@ function loadPrefs(): Prefs {
 
 export class CityApp {
   private readonly status = byId("status");
-  private readonly listRoot = byId("configList");
+  private readonly listRoot = byId<HTMLSelectElement>("configSelect");
   private readonly mapConfRoot = byId("mapConfBox");
   private readonly statsRoot = byId("statsBox");
   private readonly inspectorRoot = byId("inspector");
@@ -178,7 +170,6 @@ export class CityApp {
   /** Map configs of iso-config/generator-map/, for the preview map. */
   private maps = new Map<string, MapConf>();
   private prefs = loadPrefs();
-  private open = new Set(this.prefs.open);
   private result: SimResult | null = null;
   private simError = "";
   private simTimer = 0;
@@ -239,15 +230,12 @@ export class CityApp {
   // ---------- start ----------
 
   start(): void {
-    this.bindHeader();
+    this.bindConfigSection();
     this.bindSidebar();
     this.bindStage();
     this.bindInspector();
     this.bindKeys();
-    byId<HTMLInputElement>("helpToggle").checked = this.prefs.help;
-    this.inspectorRoot.classList.toggle("show-help", this.prefs.help);
     this.replay.speedSel.value = this.prefs.speed;
-    this.restoreOpen(document.body);
     const v = this.prefs.view;
     this.map.setView(v.x, v.y, v.pixel);
     this.map.setConf(this.mapConf(), true);
@@ -344,7 +332,6 @@ export class CityApp {
       name: this.prefs.current,
       problems: c.problems,
       knownTypes: this.knownTypes,
-      open: this.open,
     });
     if (focus) document.getElementById(focus)?.focus();
     this.updateJson();
@@ -657,7 +644,7 @@ export class CityApp {
 
   // ---------- bindings ----------
 
-  private bindHeader(): void {
+  private bindConfigSection(): void {
     byId("btnSave").addEventListener("click", () => void this.save());
     byId("btnSaveAll").addEventListener("click", () => void this.saveAll());
     byId("btnRevert").addEventListener("click", () => this.revert());
@@ -665,9 +652,8 @@ export class CityApp {
   }
 
   private bindSidebar(): void {
-    this.listRoot.addEventListener("click", (ev) => {
-      const item = (ev.target as Element).closest<HTMLElement>("[data-name]");
-      if (item) this.openConfig(item.dataset.name!);
+    this.listRoot.addEventListener("change", () => {
+      if (this.listRoot.value) this.openConfig(this.listRoot.value);
     });
     byId("btnNew").addEventListener("click", () => void this.newConfig());
     byId("btnDuplicate").addEventListener("click", () => void this.duplicate());
@@ -692,6 +678,12 @@ export class CityApp {
         ?.dataset.act;
       if (act === "goto-city") this.gotoCity();
       else if (act === "city-here") this.moveCity(this.map.centre);
+      else if (act === "reset-area") {
+        this.setTerrain({
+          size: DEFAULT_TERRAIN.size,
+          buildSize: DEFAULT_TERRAIN.buildSize,
+        });
+      }
     });
 
     byId("btnVariations").addEventListener(
@@ -704,27 +696,6 @@ export class CityApp {
       this.setTerrain({ x: +v.dataset.x!, y: +v.dataset.y! });
       this.gotoCity();
     });
-
-    // <details> toggle does not bubble: listen in the capture phase.
-    document.body.addEventListener("toggle", (ev) => {
-      const d = ev.target as HTMLDetailsElement;
-      const key = d.dataset?.open;
-      if (!key) return;
-      // Opened: key; closed: !key; never touched: the page's default.
-      this.open.delete(d.open ? `!${key}` : key);
-      this.open.add(d.open ? key : `!${key}`);
-      this.savePrefs();
-    }, true);
-  }
-
-  private restoreOpen(root: HTMLElement): void {
-    root.querySelectorAll<HTMLDetailsElement>("details[data-open]").forEach(
-      (d) => {
-        const key = d.dataset.open!;
-        if (this.open.has(key)) d.open = true;
-        else if (this.open.has(`!${key}`)) d.open = false;
-      },
-    );
   }
 
   private bindStage(): void {
@@ -736,12 +707,6 @@ export class CityApp {
 
   private bindInspector(): void {
     const root = this.inspectorRoot;
-    byId<HTMLInputElement>("helpToggle").addEventListener("change", (ev) => {
-      this.prefs.help = (ev.target as HTMLInputElement).checked;
-      root.classList.toggle("show-help", this.prefs.help);
-      this.savePrefs();
-    });
-
     root.addEventListener("input", (ev) => {
       const c = this.current;
       const el = ev.target as HTMLInputElement;
@@ -916,7 +881,6 @@ export class CityApp {
 
   private savePrefs(): void {
     clearTimeout(this.prefsTimer);
-    this.prefs.open = [...this.open];
     writeLocal(PREFS_KEY, this.prefs);
   }
 }

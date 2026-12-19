@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "archetype": "rock",
+  "style": "lowpoly",
+  "description": "Petit amas bas de colonnes (rocks, rocksTall)",
+  "palette": {},
+  "params": {
+    "height": [0.55, 0.65],
+    "radius": [0.13, 0.15],
+    "block": {
+      "cuts": 2,
+      "bevel": 0.2
+    },
+    "cluster": {
+      "count": 4,
+      "spread": 0.8,
+      "shrink": 0.9,
+      "lower": 0.6
+    }
+  }
+}

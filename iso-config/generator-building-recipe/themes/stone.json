@@ -1,0 +1,13 @@
+{
+  "id": "stone",
+  "label": "Stone",
+  "walls": { "style": "B", "ground": ["plain"], "upper": ["plain", "window"] },
+  "roof": { "style": "B", "tags": ["plain"] },
+  "block": ["plain"],
+  "door": ["plain"],
+  "fence": { "style": "B", "tags": ["plain", "solid"] },
+  "gate": "arch",
+  "tunnel": { "path": ["plain", "window"], "extraCorners": true },
+  "props": ["rock_largeA", "rocks_smallA", "rocksTall", "crateStrong", "barrels", "pillarSquare"],
+  "tint": { "house": "#H0_S40_C100_B95", "fence": "#H0_S40_C100_B95" }
+}

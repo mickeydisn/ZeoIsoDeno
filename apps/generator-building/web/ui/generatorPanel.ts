@@ -31,6 +31,8 @@ export class GeneratorPanel {
   private readonly rotationSelect = byId<HTMLSelectElement>("sr");
   private readonly statusEl = byId("stat");
   private readonly variantsEl = byId("variants");
+  /** Summary line of the closed "Generate" section. */
+  private readonly sumEl = byId("genSum");
 
   get seed(): number {
     return +this.seedInput.value;
@@ -89,6 +91,7 @@ export class GeneratorPanel {
   showResult(result: GenerationResult, cfg: BuildingConfig): void {
     if (!result.ok) {
       this.statusEl.textContent = result.error;
+      this.summary(`seed ${this.seed} · failed`, true);
       return;
     }
     const lines = result.phases.map((p) => {
@@ -106,6 +109,23 @@ export class GeneratorPanel {
       `open ${t.unresolved} (red) | errors ${t.errors} | cells ${t.cells}`,
     );
     this.statusEl.innerHTML = lines.map((l) => `<div>${esc(l)}</div>`).join("");
+    this.summary(
+      `seed ${this.seed} · ${t.cells} cells` +
+        (t.unresolved ? ` · ${t.unresolved} open` : "") +
+        (t.errors ? ` · ${t.errors} errors` : ""),
+      !!(t.unresolved || t.errors),
+    );
+  }
+
+  private summary(text: string, bad: boolean): void {
+    this.sumEl.textContent = text;
+    this.sumEl.classList.toggle("warn", bad);
+  }
+
+  /** Seed + `step` (kept at 0 or more), then generate. */
+  private stepSeed(step: number, ctx: EditorContext): void {
+    this.seedInput.value = String(Math.max(0, this.seed + step));
+    ctx.regenerate();
   }
 
   bind(ctx: EditorContext): void {
@@ -134,6 +154,10 @@ export class GeneratorPanel {
     this.startSelect.addEventListener("change", ctx.regenerate);
     this.rotationSelect.addEventListener("change", ctx.regenerate);
     byId("gen").addEventListener("click", ctx.regenerate);
+    // A typed seed generates on Enter / leaving the field.
+    this.seedInput.addEventListener("change", ctx.regenerate);
+    byId("seedPrev").addEventListener("click", () => this.stepSeed(-1, ctx));
+    byId("seedNext").addEventListener("click", () => this.stepSeed(1, ctx));
     byId("rnd").addEventListener("click", () => {
       this.seedInput.value = String(Math.floor(Math.random() * 99999));
       ctx.regenerate();

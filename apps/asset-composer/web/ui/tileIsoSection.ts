@@ -49,12 +49,13 @@ export class TileIsoSection {
     });
     ctx.els.tileIsoMount.replaceChildren(h(
       "details",
-      { class: "insp-sec disclose tile-iso", open: true },
+      { class: "insp-sec disclose tile-iso", id: "tileIsoSec", open: true },
       h("summary", null, h("h2", null, "Tile iso"), this.label),
       h(
         "div",
         { class: "inspector-body" },
         this.guides.el,
+        h("p", { class: "help" }, "Guides are drawn on the stage only, never exported. Forms are set in the Sheet Editor."),
         this.empty,
         this.info,
         h("div", { class: "btn-row" }, this.link),

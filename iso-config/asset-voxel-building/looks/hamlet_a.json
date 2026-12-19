@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "hamlet_a",
+  "description": "3D look of hamlet_a: Hamlet, timber theme. House colours: one scheme per building (by its seed).",
+  "seed": 1,
+  "layers": {
+    "0": { "kit": "yard_timber", "variants": 4 },
+    "F": { "kit": "fence_timber" },
+    "FP": { "kit": "yard_garden", "variants": 4 },
+    "H": { "kit": "house_timber", "storeys": "auto", "variants": 3, "palette": { "roof": ["#9c4f34", "#7d4a36", "#a8623e"], "wall": ["#b98a5a", "#a8774a", "#c9a273"] } }
+  },
+  "tiles": {}
+}

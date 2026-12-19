@@ -1,5 +1,6 @@
 /* =====================================================================
-   Home page. Tokens, controls, header: lib/css.
+   Home page and docs page. Tokens, controls, header: libs/web/css.
+   The docs page adds docs.css.
    1. page   2. hero   3. diorama   4. sections and cards   5. footer
    ===================================================================== */
 
@@ -136,7 +137,6 @@ kbd {
 .group-head p { grid-column: 2; margin-top: 4px; color: var(--muted); }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-.cards.flow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px; counter-reset: step; }
 
 .app-card {
   position: relative;
@@ -168,32 +168,6 @@ kbd {
 .card-path { margin-top: 4px; color: color-mix(in srgb, var(--muted) 75%, transparent); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-key { position: absolute; top: 12px; right: 12px; }
 
-/* Asset pipeline: numbered steps with an arrow between cards. */
-.flow .app-card { counter-increment: step; }
-.flow .app-card::before {
-  content: "Step " counter(step);
-  position: absolute;
-  top: -9px;
-  left: 14px;
-  padding: 0 6px;
-  background: var(--bg);
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 11px;
-}
-.flow .app-card:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  right: -26px;
-  top: 50%;
-  width: 18px;
-  height: 18px;
-  translate: 0 -50%;
-  background: var(--accent);
-  clip-path: polygon(0 35%, 55% 35%, 55% 10%, 100% 50%, 55% 90%, 55% 65%, 0 65%);
-  opacity: .8;
-}
-
 /* Glyph colours per section */
 .g-grass { --c: color-mix(in srgb, var(--ok) 62%, var(--surface-2)); }
 .g-game { --c: var(--accent); }
@@ -209,6 +183,7 @@ kbd {
 .group-tools .app-card:hover { opacity: 1; }
 
 /* ---------- 5. footer ---------- */
+.foot a { color: var(--accent); }
 .foot {
   display: flex;
   flex-wrap: wrap;
@@ -225,6 +200,4 @@ kbd {
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; padding-top: 28px; }
   .hero-art { max-width: 520px; margin: 0 auto; }
-  .cards.flow { grid-template-columns: 1fr; gap: 22px; }
-  .flow .app-card:not(:last-child)::after { right: 50%; top: auto; bottom: -21px; translate: 50% 0; rotate: 90deg; }
 }

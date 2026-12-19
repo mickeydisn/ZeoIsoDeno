@@ -412,7 +412,9 @@ export class ConfigStore {
 
   /** The config a path of iso-config/ belongs to, if any (the path may go through the root's real path). */
   configAt(path: string): { domain: ConfigDomainId; name: string } | null {
-    const root = [this.root, this.realRoot].find((r) =>
+    // Windows reports "D:\repo\iso-config\…" (and the root may be written either way): compare with "/"
+    path = slash(path);
+    const root = [this.root, this.realRoot].map(slash).find((r) =>
       r && path.startsWith(r + "/")
     );
     if (!root) return null;
@@ -516,4 +518,9 @@ async function atomicWrite(path: string, text: string): Promise<void> {
     await Deno.remove(tmp).catch(() => {});
     throw error;
   }
+}
+
+/** A path with "/" between its parts, whatever the system wrote. */
+function slash(path: string): string {
+  return path.replaceAll("\\", "/");
 }

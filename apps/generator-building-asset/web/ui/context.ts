@@ -37,6 +37,8 @@ export interface AppContext {
   /** Ends a run of coalesced edits (a slider released): the next edit is a new undo step. */
   sealHistory(): void;
   setPrefs(patch: Partial<ViewPrefs>): void;
+  /** Shows the right menu's tab: the selected tile type, or the whole building. */
+  setInspectorTab(insp: ViewPrefs["insp"]): void;
   /** Opens the asset picker next to `anchor`; `onPick` gets the label. */
   pickAsset(anchor: Element, current: string | undefined, onPick: (label: string) => void): void;
   copy(kind?: Clip["kind"]): void;

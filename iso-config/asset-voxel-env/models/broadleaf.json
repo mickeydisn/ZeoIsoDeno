@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "archetype": "broadleaf",
+  "style": "lowpoly",
+  "description": "Feuillu par défaut : un oeuf sur un tronc droit",
+  "palette": {},
+  "params": {
+    "height": [0.82, 0.88],
+    "crown": {
+      "size": [0.35, 0.37],
+      "tall": [1.25, 1.35]
+    }
+  }
+}

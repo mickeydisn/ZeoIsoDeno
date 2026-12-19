@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "archetype": "tuft",
+  "style": "lowpoly",
+  "description": "Feuilles dressées (plant_flat*)",
+  "palette": {},
+  "params": {
+    "leaves": {
+      "count": 6,
+      "length": [0.2, 0.26],
+      "width": 0.05,
+      "angle": [10, 35],
+      "thin": 0.35
+    }
+  }
+}

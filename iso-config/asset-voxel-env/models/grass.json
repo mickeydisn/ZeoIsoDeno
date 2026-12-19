@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "archetype": "tuft",
+  "style": "lowpoly",
+  "description": "Herbe : fines lames",
+  "palette": {},
+  "params": {
+    "leaves": {
+      "count": 9,
+      "length": [0.2, 0.3],
+      "width": 0.025,
+      "angle": [5, 35],
+      "thin": 0.3,
+      "scatter": 0.1,
+      "gap": 0.02
+    }
+  }
+}

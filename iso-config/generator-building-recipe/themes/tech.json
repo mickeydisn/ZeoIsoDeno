@@ -1,0 +1,14 @@
+{
+  "id": "tech",
+  "label": "Tech",
+  "walls": { "style": "A", "ground": ["plain"], "upper": ["window"] },
+  "roof": { "style": "C", "tags": ["plain", "glass"] },
+  "block": ["tech"],
+  "top": ["antenna"],
+  "door": ["plain"],
+  "fence": { "style": "C", "tags": ["plain"] },
+  "gate": "open",
+  "tunnel": { "path": ["window", "tech"], "extraCorners": true, "frames": true },
+  "props": ["satelliteDish_large", "satelliteDish", "machine_wireless", "machine_generator", "machine_generatorLarge", "machine_barrelLarge"],
+  "tint": { "house": "#H190_S130_C100_B100", "tunnel": "#H190_S130_C100_B100", "fence": "#H190_S130_C100_B100" }
+}

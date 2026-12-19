@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "cargo_depot_a",
+  "description": "3D look of cargo_depot_a: Ribbed warehouses and stacked cargo cubes in a yard of crates and barrels, closed by a solid metal fence; one loading tunnel.",
+  "seed": 1,
+  "layers": {
+    "0": { "kit": "yard_crates", "variants": 4 },
+    "CL": { "kit": "corridor_panel" },
+    "F": { "kit": "fence_rails" },
+    "H": { "kit": "house_panel", "storeys": "auto" }
+  },
+  "tiles": {}
+}

@@ -57,7 +57,8 @@ export class TileListView {
     this.root.replaceChildren(
       ...[...layers].map(([layer, tiles]) => {
         const colour = layer === "start" ? "var(--accent)" : ctx.config?.layerColor?.[layer] ?? "var(--muted)";
-        const open = this.folders.get(layer) ?? true;
+        // Closed by default; only the layer holding the selected tile opens.
+        const open = tiles.some((t) => t.name === ctx.sel.tile) || (this.folders.get(layer) ?? false);
         return h(
           "details",
           { class: `folder disclose${tiles.some((t) => t.name === ctx.sel.tile) ? " is-current" : ""}`, open, dataset: { folder: layer } },

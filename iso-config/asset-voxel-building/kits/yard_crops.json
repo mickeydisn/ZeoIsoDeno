@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "archetype": "yard",
+  "style": "lowpoly",
+  "description": "Crops of the Voxel Environment on a soil slab",
+  "palette": { "plate": "#7a6248" },
+  "params": {
+    "plate": 0.03,
+    "items": "env:wheat,env:bamboo",
+    "count": [2, 4],
+    "empty": 0.1,
+    "spread": 0.32,
+    "gap": 0.2
+  }
+}

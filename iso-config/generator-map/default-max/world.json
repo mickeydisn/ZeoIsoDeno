@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "description": "Monde 3D : continents de quelques milliers de cases, côtes, plaines, forêts et montagnes enneigées dans la fenêtre 3D ; biomes colorés et végétation Voxel Environment en bosquets.",
+  "seed": "mickey",
+  "frequencyScale": 0.1,
+  "noiseBase": 0.015625,
+  "zoom": 1,
+  "grain": 0,
+  "waterLvl": 100,
+  "mountLvl": 190,
+  "chunkSize": 32,
+  "chunkBorder": 2,
+  "smoothPasses": 2
+}

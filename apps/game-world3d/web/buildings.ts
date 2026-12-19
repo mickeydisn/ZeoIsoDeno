@@ -1,0 +1,165 @@
+/**
+ * The city's buildings as real buildings: each one a layout of a building config
+ * of iso-config/generator-building (one that has a Voxel Building look), grown
+ * on the map from the tile the city chose, around what is already there (roads,
+ * other buildings, water, steep ground: blocked, the building closes against
+ * them), then drawn with their look (`buildingMeshes`) for the page.
+ * Pure (no DOM): runs in the worker.
+ */
+import { generateWithRetries, withSteps } from "@iso-engine/generator/building/place.ts";
+import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
+import { cellsFaces, type LayoutCell, layoutCells } from "@iso-engine/asset/voxelBuilding/building.ts";
+import { facesMesh } from "@iso-engine/asset/voxelBuilding/generate.ts";
+import type { KitConf, LookConf } from "@iso-engine/asset/voxelBuilding/types.ts";
+import type { ModelConf } from "@iso-engine/asset/voxelEnv/types.ts";
+import type { BuildingMaker, MapCityWorld } from "@iso-engine/generator/city/mapWorld.ts";
+import type { Tile } from "@iso-engine/map/tile.ts";
+
+/** A building the city may build: a look and its building config. */
+export interface BuildingPick {
+  look: string;
+  building: BuildingConfig;
+}
+
+/** A building grown on the map: its look, the seed of its variants and colours, its cells (map tiles). */
+export interface PlacedBuilding {
+  /** The city's building number (the `building` layer holds id + 1). */
+  id: number;
+  look: string;
+  seed: number;
+  cells: LayoutCell[];
+}
+
+/** Most level difference with the start tile a building cell may have. */
+const MAX_STEP = 2;
+/** Tries of the generator per building (other seeds: other start rotations). */
+const ATTEMPTS = 3;
+
+/** Marks a tile as covered by a building (what the city's preview buildings do). */
+function cover(world: MapCityWorld, t: Tile, id: number, lvl: number): void {
+  t.building = { toJsonInfo: () => ({ possibleFace: [], isFaceConfigured: false, isFaceConfiguredType: "", computePosibleFace: [], score: 0, building: null }) };
+  world.noteBuild(t, id + 1);
+  t.lvl = lvl;
+}
+
+/** How often a building comes: 1 / (its smallest size)², so cottages are common and citadels (about 1 s to grow) rare. */
+export const pickWeight = (b: BuildingConfig): number => 1 / Math.max(1, b.sizes?.[0]?.grow ?? 50) ** 2;
+
+/**
+ * A city building maker that grows real buildings, chosen among `picks` by the
+ * building number and `seed` (weighted by `pickWeight`), at their smallest size. Past `budgetMs` in all
+ * (or when a building does not grow), `fallback` builds it. Grown buildings are
+ * pushed to `placed`.
+ */
+export function realBuildings(
+  picks: BuildingPick[],
+  opts: { seed: number; waterLvl: number; budgetMs: number; fallback: BuildingMaker; placed: PlacedBuilding[] },
+): BuildingMaker {
+  let spent = 0;
+  const sums: number[] = [];
+  for (const p of picks) sums.push((sums[sums.length - 1] ?? 0) + pickWeight(p.building));
+  const total = sums[sums.length - 1] ?? 0;
+  return (world, x, y, id, type) => {
+    const start = world.getTile(x, y);
+    if (!picks.length || spent > opts.budgetMs || !start.isLoaded || start.building) return opts.fallback(world, x, y, id, type);
+    const t0 = performance.now();
+    const roll = (((Math.imul(id + 1, 2654435761) ^ opts.seed) >>> 0) / 0x100000000) * total;
+    const pick = picks[Math.max(0, sums.findIndex((s) => roll < s))];
+    const lvl = start.lvl;
+    const isBlocked = (cx: number, cy: number) => {
+      const t = world.getTile(cx, cy);
+      return !t.isLoaded || !!t.building || t.isFrise || t.isBlock || t.lvl < opts.waterLvl || Math.abs(t.lvl - lvl) > MAX_STEP;
+    };
+    const grow = pick.building.sizes?.[0]?.grow;
+    const cfg = grow ? withSteps(pick.building, grow) : pick.building;
+    const seed = (opts.seed + Math.imul(id, 7919)) >>> 0;
+    let cells: LayoutCell[] = [];
+    try {
+      const { result, seed: used } = generateWithRetries(cfg, { isBlocked, start: { x, y }, startTile: null }, seed, ATTEMPTS);
+      if (result.ok) {
+        cells = layoutCells(result);
+        if (cells.length) opts.placed.push({ id, look: pick.look, seed: used, cells });
+      }
+    } catch {
+      cells = [];
+    }
+    spent += performance.now() - t0;
+    if (!cells.length) return opts.fallback(world, x, y, id, type);
+    for (const c of cells) cover(world, world.getTile(c.x, c.y), id, lvl);
+    return cells.length;
+  };
+}
+
+/** What the worker needs to grow and draw the real buildings (parsed files of the Voxel Building). */
+export interface VoxelData {
+  looks: Record<string, LookConf>;
+  kits: Record<string, KitConf>;
+  envModels: Record<string, ModelConf>;
+  /** generator-building configs by name (the looks' buildings). */
+  buildings: Record<string, BuildingConfig>;
+}
+
+/** The buildings the city may build: every look whose building config is there. */
+export const picksOf = (d: VoxelData): BuildingPick[] =>
+  Object.entries(d.looks).filter(([, l]) => d.buildings[l.building]).map(([look, l]) => ({ look, building: d.buildings[l.building] }));
+
+/**
+ * One real building drawn: a mesh in the page's frame (y up; x, z = map tiles),
+ * its floor at y = 0 (the page lifts it to the top of `lvl`).
+ */
+export interface BuildingMesh {
+  id: number;
+  look: string;
+  lvl: number;
+  positions: Float32Array;
+  normals: Float32Array;
+  colors: Float32Array;
+  index: Uint32Array;
+}
+
+/** Walls are drawn this much higher than the look's (the roof keeps its own shape, lifted on them). */
+export const WALL_STRETCH = 1.2;
+
+/**
+ * Stretches the walls of a page mesh (y up) by `k`, not its roof: under the
+ * eaves heights are multiplied, above them only lifted. The eaves are the
+ * lowest point of the sloped faces that reach the top of the building (the
+ * roof; a porch roof lower down does not count); with a flat roof, the top.
+ */
+export function stretchWalls(pos: Float32Array, nor: Float32Array, index: Uint32Array, k: number): void {
+  let top = 0;
+  for (let i = 1; i < pos.length; i += 3) top = Math.max(top, pos[i]);
+  let eaves = top;
+  for (let t = 0; t < index.length; t += 3) {
+    const a = index[t] * 3, b = index[t + 1] * 3, c = index[t + 2] * 3;
+    const up = nor[a + 1];
+    if (up < 0.2 || up > 0.95) continue;
+    const hi = Math.max(pos[a + 1], pos[b + 1], pos[c + 1]);
+    if (hi < top * 0.9) continue;
+    eaves = Math.min(eaves, pos[a + 1], pos[b + 1], pos[c + 1]);
+  }
+  for (let i = 1; i < pos.length; i += 3) pos[i] = pos[i] <= eaves ? pos[i] * k : pos[i] + eaves * (k - 1);
+}
+
+/** The meshes of the placed buildings; `lvlAt` gives a tile's level (they are flattened to it). */
+export function buildingMeshes(placed: PlacedBuilding[], d: VoxelData, lvlAt: (x: number, y: number) => number): BuildingMesh[] {
+  const out: BuildingMesh[] = [];
+  for (const p of placed) {
+    const look = d.looks[p.look], b = look && d.buildings[look.building];
+    if (!b) continue;
+    const { faces } = cellsFaces(look, b, d.kits, p.cells, { seed: p.seed, envModels: d.envModels });
+    if (!faces.length) continue;
+    const m = facesMesh(faces);
+    // map (x E, y S, z up) -> page (x, z up as y, y as z): a mirror, so the triangles turn the other way
+    const pos = new Float32Array(m.positions.length), nor = new Float32Array(m.normals.length);
+    for (let i = 0; i < pos.length; i += 3) {
+      pos[i] = m.positions[i], pos[i + 1] = m.positions[i + 2], pos[i + 2] = m.positions[i + 1];
+      nor[i] = m.normals[i], nor[i + 1] = m.normals[i + 2], nor[i + 2] = m.normals[i + 1];
+    }
+    const index = new Uint32Array(m.index.length);
+    for (let i = 0; i < index.length; i += 3) index[i] = m.index[i], index[i + 1] = m.index[i + 2], index[i + 2] = m.index[i + 1];
+    stretchWalls(pos, nor, index, WALL_STRETCH);
+    out.push({ id: p.id, look: p.look, lvl: lvlAt(p.cells[0].x, p.cells[0].y), positions: pos, normals: nor, colors: m.colors, index });
+  }
+  return out;
+}

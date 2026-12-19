@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "dir": "voxel-building",
+  "sheets": {
+    "vb_arcology_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_arcology_b.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_bastion_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_bastion_b.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_bastion_c.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_burrow_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_burrow_b.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_burrow_c.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_cargo_depot_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_citadel_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_citadel_b.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_citadel_c.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_cottage_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_cottage_b.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_cottage_c.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_default.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_dome_colony_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_greenhouse_farm_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_hamlet_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_hamlet_b.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_hamlet_c.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_homestead_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_homestead_b.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_keep_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_keep_b.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_keep_c.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_manor_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_manor_b.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_manor_c.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_outpost_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_outpost_b.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_outpost_c.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_security_post_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_shed_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_shed_b.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_terrace_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_terrace_b.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_terrace_c.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_townhouse_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_townhouse_b.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_tunnel_hub_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_warren_a.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_warren_b.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    },
+    "vb_warren_c.png": {
+      "sheet": {},
+      "rows": {},
+      "cells": {}
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import type { BuildingConfig, EdgeLabel } from "../types.ts";
-import { edgeTypeOf } from "./model.ts";
+import { baseEdgeType, edgeTypeOf } from "./model.ts";
 
 export const DEFAULT_EDGE_COLORS: Record<string, string> = {
   in: "#3fa34d",
@@ -42,9 +42,13 @@ function hslToHex(h: number, s: number, l: number): string {
 export const layerColor = (cfg: BuildingConfig, layer: string): string =>
   (cfg.layerColor || {})[layer] || FALLBACK;
 
-/** Color of an edge: by its edge type; "any" edges are grey. */
+/** Default colour of an edge type: its own, else its base type's (`l-corner` as `l`), else a hash. */
+export const defaultEdgeColor = (type: string): string =>
+  DEFAULT_EDGE_COLORS[type] || DEFAULT_EDGE_COLORS[baseEdgeType(type)] || hashColor(type);
+
+/** Color of an edge: by its edge type (else its base type); "any" edges are grey. */
 export function edgeColor(cfg: BuildingConfig, label: EdgeLabel): string {
   if (label == null) return "transparent";
   const type = edgeTypeOf(label);
-  return type ? cfg.edgeColor[type] || "#888" : ANY_EDGE_COLOR;
+  return type ? cfg.edgeColor[type] || cfg.edgeColor[baseEdgeType(type)] || "#888" : ANY_EDGE_COLOR;
 }

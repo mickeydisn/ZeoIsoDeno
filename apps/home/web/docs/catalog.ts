@@ -1,0 +1,467 @@
+/**
+ * The feature list of the shared code: libs/ and iso-game/, module by module.
+ * Shown by docs.html; also meant to be read as is by a developer or an AI
+ * looking for "where is the code that does X".
+ *
+ * Keep it short: one line per feature, the files to open first in `where`
+ * (repo-relative paths). The full file list is not written here: the page
+ * gets it from the code (GET /home/api/modules, apps/home/moduleIndex.ts),
+ * and shows the folders no module below covers, so a new folder is noticed.
+ */
+
+export interface DocFeature {
+  name: string;
+  what: string;
+  /** Files or folders to open first (repo-relative). */
+  where: string[];
+}
+
+export interface DocModule {
+  /** Repo-relative folder; every folder under it belongs to this module unless a deeper module claims it. */
+  path: string;
+  title: string;
+  /** One sentence: what the module is for. */
+  role: string;
+  /** Its place in the import rules (who it may import). */
+  imports?: string;
+  features: DocFeature[];
+}
+
+export interface DocGroup {
+  id: string;
+  title: string;
+  lead: string;
+  modules: DocModule[];
+}
+
+/** Rules every module follows (root AGENT.md, .agent/cleaner/SKILL-clean-structure.md). */
+export const RULES: { name: string; what: string }[] = [
+  {
+    name: "One way down",
+    what:
+      "apps → iso-game → libs/engine. libs/ never imports iso-game/ or apps/; an app never imports another app.",
+  },
+  {
+    name: "libs/engine is pure",
+    what:
+      "No DOM, no Deno., no game import. Data formats, config checks and every algorithm that makes something (map, city, building, animation) live there, so the editors run the same code as the game.",
+  },
+  {
+    name: "Engine layers",
+    what:
+      "L0 core < L1 iso, raster < L2 config < L3 asset, map < L4 generator < L5 world. A domain imports only lower layers.",
+  },
+  {
+    name: "A generator is a pure function",
+    what:
+      "(config, seed, readonly view) → list of tile actions, in libs/engine. iso-game only owns the adapter that applies the list.",
+  },
+  {
+    name: "The worker owns the game",
+    what:
+      "iso-game/ runs in a web worker. The page (apps/game-iso) talks to it only through iso-game/protocol/.",
+  },
+  {
+    name: "Guard rails",
+    what:
+      "deno test -A runs libs/tests/structure_test.ts, libs/engine/tests/no_game_imports_test.ts, iso-game/tests/layers_test.ts and protocol_border_test.ts.",
+  },
+];
+
+export const DOC_GROUPS: DocGroup[] = [
+  // ------------------------------------------------------------------ libs/engine
+  {
+    id: "engine",
+    title: "libs/engine",
+    lead:
+      "Pure TypeScript shared by the game, the editors and the server (import alias @iso-engine/). No DOM, no Deno, no game code.",
+    modules: [
+      {
+        path: "libs/engine/core",
+        title: "Core",
+        role: "Small helpers every layer uses.",
+        imports: "L0: imports nothing.",
+        features: [
+          { name: "Seeded random", what: "mulberry32: the same seed gives the same floats. The one RNG of the repo.", where: ["libs/engine/core/rng.ts"] },
+          { name: "Noise", what: "Simplex noise for terrain and textures.", where: ["libs/engine/core/simplexNoise.ts"] },
+          { name: "Logger", what: "log.info / log.debug with one level switch (debug is silent by default). Use it instead of console.*.", where: ["libs/engine/core/log.ts"] },
+          { name: "Colours and numbers", what: "HSL / RGB / hex conversions, clamp, round, lerp for form values.", where: ["libs/engine/core/color.ts", "libs/engine/core/num.ts"] },
+          { name: "Paths and names", what: "Clean relative paths, safe file names, natural sort, error text.", where: ["libs/engine/core/path.ts"] },
+          { name: "Chunk size", what: "CHUNK_SIZE and axis directions shared by the map and the city simulator.", where: ["libs/engine/core/const.ts"] },
+        ],
+      },
+      {
+        path: "libs/engine/iso",
+        title: "Iso geometry",
+        role: "Isometric projection and shapes: from world coordinates to screen pixels.",
+        imports: "L1.",
+        features: [
+          { name: "Projector", what: "IsometricProjector: world (x, y, lvl) ↔ screen points, level grid.", where: ["libs/engine/iso/projector.ts"] },
+          { name: "Tile outline", what: "The game's tile diamond, the form of an asset row seen in a cell, its outline and masks.", where: ["libs/engine/iso/tileOutline.ts"] },
+          { name: "Isomer shapes", what: "Point, Vector, Path, Shape, Color and the Isomer drawer (3D-looking iso primitives).", where: ["libs/engine/iso/isomer.ts", "libs/engine/iso/shape.ts"] },
+        ],
+      },
+      {
+        path: "libs/engine/raster",
+        title: "Raster and PNG",
+        role: "RGBA images in memory, without a canvas, so the server renders the same pixels as the browser.",
+        imports: "L1.",
+        features: [
+          { name: "Raster", what: "RGBA image with draw / blit / affine transforms.", where: ["libs/engine/raster/raster.ts"] },
+          { name: "PNG codec", what: "Decode and encode PNG with the platform's (De)CompressionStream.", where: ["libs/engine/raster/png.ts"] },
+        ],
+      },
+      {
+        path: "libs/engine/config",
+        title: "Config paths and graph",
+        role: "Where every config of iso-config/ lives and which config feeds which.",
+        imports: "L2.",
+        features: [
+          { name: "Paths and ports", what: "SERVER_PORT and every iso-config/ folder constant. Browser-safe: the worker imports it.", where: ["libs/engine/config/paths.ts"] },
+          { name: "Config domains", what: "The domains of iso-config/ and their upstream / downstream (the pipeline order).", where: ["libs/engine/config/pipeline.ts"] },
+          { name: "Config relations", what: "Which config reads which, from their content: the graph the pipeline rebuilds from.", where: ["libs/engine/config/relations.ts"] },
+          { name: "Change bus", what: "ConfigBus: publish / subscribe of config changes (server store and web client).", where: ["libs/engine/config/bus.ts", "libs/engine/config/types.ts"] },
+        ],
+      },
+      {
+        path: "libs/engine/asset",
+        title: "Assets: sheets and labels",
+        role: "The sprite sheet formats the asset tools write and the game reads.",
+        imports: "L3.",
+        features: [
+          { name: "Sheet config", what: "Asset groups, cell layout, image types, asset labels.", where: ["libs/engine/asset/sheetConfig.ts", "libs/engine/asset/assetLabel.ts"] },
+          { name: "Colour suffix", what: "Parse / format / apply the colour modifier of an asset key (wallBlock_NE#H4_S20…).", where: ["libs/engine/asset/sufix.ts"] },
+          { name: "Placement", what: "Where the game draws an asset cell over its tile (offsets, steps).", where: ["libs/engine/asset/placement.ts"] },
+          { name: "_fixed sheets and anim folders", what: "Naming rules between the Sheet Editor, the Row Composer and the anim exports.", where: ["libs/engine/asset/fixedSheet.ts", "libs/engine/asset/animFolder.ts"] },
+        ],
+      },
+      {
+        path: "libs/engine/asset/sheet",
+        title: "Sheet Editor model",
+        role: "Cell modifiers (move, scale, flip, colour) and the render to <name>_fixed.png.",
+        features: [
+          { name: "Modifiers", what: "Sheet / row / cell modifier levels and how they combine; config format.", where: ["libs/engine/asset/sheet/model.ts"] },
+          { name: "Render", what: "Pure render of the fixed sheet (Raster), colour adjustment of pixels.", where: ["libs/engine/asset/sheet/render.ts", "libs/engine/asset/sheet/pixels.ts"] },
+          { name: "Rename a sheet", what: "Rename a source sheet and every config that names it.", where: ["libs/engine/asset/sheet/rename.ts"] },
+        ],
+      },
+      {
+        path: "libs/engine/asset/composer",
+        title: "Row Composer model",
+        role: "Cut images into 224 px rows, group them, export PNG sheets.",
+        features: [
+          { name: "State and config", what: "Composer state, normalization, conf-composer.json format.", where: ["libs/engine/asset/composer/config.ts", "libs/engine/asset/composer/types.ts"] },
+          { name: "Layouts", what: "Sheet layouts shared with the Asset Manager and the game (default, anim…).", where: ["libs/engine/asset/composer/layout.ts"] },
+          { name: "Groups", what: "Add / rename / move / reorder groups with typed edit errors.", where: ["libs/engine/asset/composer/groups.ts"] },
+          { name: "Export", what: "Which PNG each group gives and its pixels; only changed jobs are rebuilt.", where: ["libs/engine/asset/composer/export.ts"] },
+        ],
+      },
+      {
+        path: "libs/engine/asset/manager",
+        title: "Asset Manager model",
+        role: "Pure functions over the sheets and the asset configs being edited.",
+        features: [
+          { name: "Model", what: "Entries from files, dirty / saved / revert, labels, slots.", where: ["libs/engine/asset/manager/model.ts"] },
+        ],
+      },
+      {
+        path: "libs/engine/asset/tileIso",
+        title: "Tile iso",
+        role: "The iso tile guide of the asset tools: forms, masks, auto fit, derived rows.",
+        features: [
+          { name: "Tile iso config", what: "Cell geometry, form kinds, sloped forms, mask modes: everything to tune.", where: ["libs/engine/asset/tileIso/tileIsoConfig.ts", "libs/engine/asset/tileIso/model.ts"] },
+          { name: "Auto fit", what: "Find the pixels of a cell and the scale / shift that put them on the form.", where: ["libs/engine/asset/tileIso/fit.ts"] },
+          { name: "Derived rows", what: "Rows built from another row's cells (turns, mirrors).", where: ["libs/engine/asset/tileIso/derive.ts"] },
+        ],
+      },
+      {
+        path: "libs/engine/asset/voxelEnv",
+        title: "Voxel Environment",
+        role: "Procedural trees, rocks and plants: a model + a seed → a mesh → 4-direction sprite cells.",
+        features: [
+          { name: "Generate a model", what: "Entry point: model + seed → primitives and mesh.", where: ["libs/engine/asset/voxelEnv/generate.ts"] },
+          { name: "Archetypes", what: "One generator per family: trees (pine, broadleaf, palm, cactus), rocks, plants.", where: ["libs/engine/asset/voxelEnv/archetypes.ts", "libs/engine/asset/voxelEnv/generators/"] },
+          { name: "Parameters", what: "Values or ranges drawn by a seed, one sub-RNG per sub-system.", where: ["libs/engine/asset/voxelEnv/params.ts", "libs/engine/asset/voxelEnv/fields.ts"] },
+          { name: "Mesh and render", what: "Primitives → faces → styled mesh → software rasteriser into 192×224 cells.", where: ["libs/engine/asset/voxelEnv/primitives.ts", "libs/engine/asset/voxelEnv/stylize.ts", "libs/engine/asset/voxelEnv/render.ts"] },
+          { name: "Sheets and export", what: "Sheet config → PNG, and the composer / asset configs that carry it to the game.", where: ["libs/engine/asset/voxelEnv/sheet.ts", "libs/engine/asset/voxelEnv/exports.ts"] },
+          { name: "Config files", what: "Check and format models and sheets; switch a map's flora to voxel assets.", where: ["libs/engine/asset/voxelEnv/conf.ts", "libs/engine/asset/voxelEnv/mapSwitch.ts"] },
+        ],
+      },
+      {
+        path: "libs/engine/asset/voxelBuilding",
+        title: "Voxel Building",
+        role: "3D buildings: a kit per layer of a building config, rendered into sprite sheets.",
+        features: [
+          { name: "Kits", what: "house, fence, corridor, yard: what each tile of a layer gets in 3D.", where: ["libs/engine/asset/voxelBuilding/kits/"] },
+          { name: "Tile shape", what: "A tile's edges → which sides get a wall, door or opening.", where: ["libs/engine/asset/voxelBuilding/edges.ts"] },
+          { name: "Generate", what: "A look + its building + its kits → the tiles in 3D, the whole building.", where: ["libs/engine/asset/voxelBuilding/generate.ts", "libs/engine/asset/voxelBuilding/building.ts"] },
+          { name: "Sheet and export", what: "One row per tile type / variant / level slice; the configs that bring it to the game.", where: ["libs/engine/asset/voxelBuilding/sheet.ts", "libs/engine/asset/voxelBuilding/exports.ts"] },
+          { name: "Suggest a look", what: "A first look guessed from the 2D drawing of a building.", where: ["libs/engine/asset/voxelBuilding/suggest.ts", "libs/engine/asset/voxelBuilding/storeys.ts"] },
+        ],
+      },
+      {
+        path: "libs/engine/map",
+        title: "Map model",
+        role: "The shared map: tiles in chunks, where terrain comes from, and how changes are saved.",
+        imports: "L3.",
+        features: [
+          { name: "Tiles and chunks", what: "Tile, Chunk and MapStore (getTile creates a chunk; getTileNoGen does not).", where: ["libs/engine/map/tile.ts", "libs/engine/map/chunk.ts", "libs/engine/map/store.ts"] },
+          { name: "Terrain source", what: "GeneratorSource (the one terrain generator), flat and bounded sources for tests.", where: ["libs/engine/map/source.ts"] },
+          { name: "Deltas and sync", what: "Tile diffs, and the sync that sends changed chunks to the server.", where: ["libs/engine/map/tileDelta.ts", "libs/engine/map/sync.ts"] },
+          { name: "Shared types", what: "Tile info, items box, action fields: plain data read by game, editors and protocol.", where: ["libs/engine/map/types.ts"] },
+        ],
+      },
+      {
+        path: "libs/engine/map/actions",
+        title: "Tile actions",
+        role: "Every map edit as serializable data: actions, shapes, structures and the cmd builder.",
+        features: [
+          { name: "Action registry", what: "One line per action; a typed cmd.<name> is generated from it.", where: ["libs/engine/map/actions/actions/registry.ts", "libs/engine/map/actions/builder/cmd.ts"] },
+          { name: "Action families", what: "lvl (raise, flatten, ramp, smooth), color (paint, noise, gradient), item, block (blocked, frise, clear).", where: ["libs/engine/map/actions/actions/"] },
+          { name: "Shapes and lines", what: "withShape (square, diamond, circle) and withLine (Bresenham) turn a one-tile action into a brush.", where: ["libs/engine/map/actions/utils/withShape.ts", "libs/engine/map/actions/utils/geometry.ts"] },
+          { name: "Structures", what: "Crater, oasis, maze, temple, mine, spawn…: functions returning tile actions at (x, y).", where: ["libs/engine/map/actions/structures/registry.ts"] },
+          { name: "Builders", what: "Typed asset keys, compass helpers, TileCommandBuilder for action scripts.", where: ["libs/engine/map/actions/builder/", "libs/engine/map/actions/utils/compass.ts"] },
+          { name: "Apply", what: "MapActions runs a list of tile actions on a MapStore.", where: ["libs/engine/map/actions/mapActions.ts"] },
+        ],
+      },
+      {
+        path: "libs/engine/generator/map",
+        title: "Map generator",
+        role: "The terrain generator of the game, driven by a map config (noise, relief, biomes, items).",
+        imports: "L4.",
+        features: [
+          { name: "Generate", what: "Compile a config, then noise, relief curves and tiles grids. Same floats as the game.", where: ["libs/engine/generator/map/generate.ts"] },
+          { name: "Config", what: "Defaults, field specs (labels, ranges, hints), checks, stable JSON format.", where: ["libs/engine/generator/map/conf.ts", "libs/engine/generator/map/types.ts"] },
+          { name: "Biomes and items", what: "Default biomes and flora; items as placement rules.", where: ["libs/engine/generator/map/defaults/", "libs/engine/generator/map/items.ts"] },
+          { name: "Layers and paint", what: "The construction steps a map view can show, and their colours.", where: ["libs/engine/generator/map/layers.ts", "libs/engine/generator/map/paint.ts", "libs/engine/generator/map/view.ts"] },
+        ],
+      },
+      {
+        path: "libs/engine/generator/building",
+        title: "Building generator",
+        role: "Grows a building layout from a config of layers, edge labels and tiles (a constraint solver), then places it on the map.",
+        imports: "L4.",
+        features: [
+          { name: "Layout generator", what: "Grow phases then close phases on an infinite grid; trace for replay.", where: ["libs/engine/generator/building/generate/generator.ts", "libs/engine/generator/building/generate/"] },
+          { name: "Solver", what: "Places a face and propagates; a contradiction replays the journal backwards; local repair.", where: ["libs/engine/generator/building/generate/solver.ts", "libs/engine/generator/building/generate/repair.ts"] },
+          { name: "Place on the map", what: "Runs the solver against the map's blocked cells and returns tile actions.", where: ["libs/engine/generator/building/place.ts"] },
+          { name: "Config editing", what: "Normalize, format, mutate, rename / import layers, graph checks.", where: ["libs/engine/generator/building/config/"] },
+          { name: "Recipes", what: "Short layout descriptions (modules, axes, rules) compiled to a full config; audit and catalogue.", where: ["libs/engine/generator/building/recipe/compile.ts", "libs/engine/generator/building/recipe/"] },
+          { name: "Drawing and checks", what: "Which assets each tile draws, variant pick, health over many seeds, asset usage.", where: ["libs/engine/generator/building/assets/"] },
+        ],
+      },
+      {
+        path: "libs/engine/generator/city",
+        title: "City generator",
+        role: "Roads and buildings of a city on the shared map: the same code in the game and the City editor.",
+        imports: "L4.",
+        features: [
+          { name: "Simulation", what: "map config + region + city config + start → every step and its stats.", where: ["libs/engine/generator/city/sim/run.ts", "libs/engine/generator/city/sim/city.ts"] },
+          { name: "Paths and graph", what: "Best-first path search, node graph of the city.", where: ["libs/engine/generator/city/sim/path.ts", "libs/engine/generator/city/sim/graph.ts"] },
+          { name: "On the map", what: "MapCityWorld: the city reads a MapStore and writes with MapActions.", where: ["libs/engine/generator/city/mapWorld.ts"] },
+          { name: "Config", what: "City config format, defaults and edits.", where: ["libs/engine/generator/city/conf.ts", "libs/engine/generator/city/model.ts"] },
+        ],
+      },
+      {
+        path: "libs/engine/generator/anim",
+        title: "Animation variants",
+        role: "New character variants from reference animation sheets, by maths only (segment, recolour, restyle).",
+        imports: "L4.",
+        features: [
+          { name: "Segment", what: "Find the body parts of every cell of a sheet.", where: ["libs/engine/generator/anim/segment.ts"] },
+          { name: "Clean and palette", what: "Denoise a reference sheet; k-means palette in OKLab.", where: ["libs/engine/generator/anim/clean.ts", "libs/engine/generator/anim/palette.ts", "libs/engine/generator/anim/color.ts"] },
+          { name: "Render a variant", what: "Recolour, move, hide parts, then pixelate / posterize / outline.", where: ["libs/engine/generator/anim/render.ts", "libs/engine/generator/anim/tidy.ts"] },
+          { name: "Variant model", what: "Defaults and checks of a stored variant.", where: ["libs/engine/generator/anim/model.ts", "libs/engine/generator/anim/types.ts"] },
+        ],
+      },
+      {
+        path: "libs/engine/world",
+        title: "Saved worlds",
+        role: "A world = a map config + the tiles the game changed. Names, metadata and the map API shapes.",
+        imports: "L5.",
+        features: [
+          { name: "World model", what: "Valid names, meta table, saved deltas, chunk ranges.", where: ["libs/engine/world/model.ts", "libs/engine/world/types.ts"] },
+          { name: "Map API", what: "Routes and bodies shared by the map sync client and the server.", where: ["libs/engine/world/api.ts", "libs/engine/world/const.ts"] },
+        ],
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------ libs/web, server, 3d
+  {
+    id: "web",
+    title: "libs/web, libs/server, libs/3d-web",
+    lead:
+      "Shared code of the apps: browser helpers and CSS, Deno server helpers, three.js helpers. The game worker does not use them.",
+    modules: [
+      {
+        path: "libs/web",
+        title: "Browser helpers",
+        role: "DOM, HTTP, storage and shared panels of the apps' pages.",
+        imports: "libs/engine and libs/web only.",
+        features: [
+          { name: "App shell", what: "App menu (APP_LINKS: add an app here), Help checkbox, remembered sections.", where: ["libs/web/appNav.ts", "libs/web/appShell.ts"] },
+          { name: "DOM and HTTP", what: "h() element builder, byId, delegate; fetchJson and error handling.", where: ["libs/web/dom.ts", "libs/web/http.ts"] },
+          { name: "Config client", what: "Read, write and hear every change of iso-config/ through the config store.", where: ["libs/web/configClient.ts"] },
+          { name: "Endless map views", what: "BlockMap, NavMap, WorldView, filters and position panels, worker pool for map blocks.", where: ["libs/web/blockMap.ts", "libs/web/navMap.ts", "libs/web/worldView.ts", "libs/web/mapGenPool.ts"] },
+          { name: "Asset drawing and picking", what: "Draw asset stacks in iso; the asset picker panel; anim preview.", where: ["libs/web/assetStack.ts", "libs/web/assetPicker.ts", "libs/web/animPreview.ts"] },
+          { name: "Tile iso panels", what: "Guide drawing and the Tile iso sections of the asset tools.", where: ["libs/web/tileIso/"] },
+          { name: "Storage and files", what: "Undo / redo of JSON state, IndexedDB key-value, File System Access, ZIP writer.", where: ["libs/web/history.ts", "libs/web/idb.ts", "libs/web/fsAccess.ts", "libs/web/zip.ts"] },
+          { name: "Shared CSS", what: "Theme tokens and the base shell / controls every app uses.", where: ["libs/web/css/theme.css", "libs/web/css/base.css"] },
+        ],
+      },
+      {
+        path: "libs/server",
+        title: "Server helpers",
+        role: "Deno + oak side of the apps: serving pages, the config store, saved worlds.",
+        imports: "libs/engine and libs/server only.",
+        features: [
+          { name: "Web app skeleton", what: "defineWebApp: API routes + static files + .ts bundled on request (esbuild).", where: ["libs/server/webApp.ts"] },
+          { name: "Config store", what: "The one place that reads / writes iso-config/, checks and formats each domain, emits changes.", where: ["libs/server/config/store.ts", "libs/server/config/domains.ts", "libs/server/config/routes.ts"] },
+          { name: "Config pipeline", what: "When a config or image changes, rebuild what reads it (builders render sheets).", where: ["libs/server/config/pipeline.ts", "libs/server/config/builders.ts"] },
+          { name: "Saved worlds", what: "One SQLite file per world; map and user routers.", where: ["libs/server/world/worldFiles.ts", "libs/server/world/serverDatabase.ts", "libs/server/world/mapRouter.ts"] },
+          { name: "Asset and config files", what: "Asset config files, asset image routes, map and voxel config readers.", where: ["libs/server/assetConfigFiles.ts", "libs/server/assetRoutes.ts", "libs/server/map/", "libs/server/voxel/"] },
+        ],
+      },
+      {
+        path: "libs/3d-web",
+        title: "3D (three.js)",
+        role: "The voxel character rig used by the Voxel Rigger and the 3D world. Only the 3D side imports it.",
+        features: [
+          { name: "Character", what: "Build the voxel astronaut hierarchy; style parts; species (animal variants).", where: ["libs/3d-web/character/buildCharacter.ts", "libs/3d-web/character/partStyle.ts", "libs/3d-web/character/species.ts"] },
+          { name: "Poses and presets", what: "Capture, blend, mirror poses; the animation preset library.", where: ["libs/3d-web/character/pose.ts", "libs/3d-web/character/presets.ts"] },
+          { name: "Voxel env in three.js", what: "EnvMesh → BufferGeometry, orbit view.", where: ["libs/web/voxelEnvThree.ts"] },
+        ],
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------ iso-game
+  {
+    id: "game",
+    title: "iso-game",
+    lead:
+      "The running 2D game, in a web worker (alias @iso-game/): map model, tools, features, render, world. No DOM, no Deno. A layer imports only the layers below it.",
+    modules: [
+      {
+        path: "iso-game/protocol",
+        title: "Protocol",
+        role: "The border with the page: every message type between the worker and apps/game-iso. Types only.",
+        imports: "The page imports the game only from here.",
+        features: [
+          { name: "To the worker", what: "msgToWorker: every message the page sends (derived from the handler lists).", where: ["iso-game/protocol/toWorker.ts"] },
+          { name: "To the screen", what: "Every event the worker emits with ctx.emit; add new events here.", where: ["iso-game/protocol/toScreen.ts"] },
+          { name: "Input and client", what: "Key bindings sent by the page; the little engine code the page runs.", where: ["iso-game/protocol/input.ts", "iso-game/protocol/client.ts"] },
+        ],
+      },
+      {
+        path: "iso-game/runtime",
+        title: "Runtime",
+        role: "Worker entry, frame loop, services and game state.",
+        features: [
+          { name: "Worker entry", what: "GameWorker: receives messages, dispatches to handlers.", where: ["iso-game/runtime/gameWorker.ts"] },
+          { name: "Frame loop", what: "FrameLoop: ticks input, player and render.", where: ["iso-game/runtime/loop.ts"] },
+          { name: "Services", what: "createServices(): map model, sync, persistence. Reach them through ctx.services.", where: ["iso-game/runtime/services.ts", "iso-game/runtime/mapModel.ts"] },
+          { name: "State", what: "Game state (canvas, speed) and player state (position, climb).", where: ["iso-game/runtime/state/"] },
+        ],
+      },
+      {
+        path: "iso-game/core",
+        title: "Core and message bus",
+        role: "Typed message bus and handler registry; no game knowledge.",
+        features: [
+          { name: "Message bus", what: "Handler registry, message map and indexes built from as-const handler lists.", where: ["iso-game/core/bus/handlerCmd.ts", "iso-game/core/bus/messageHandler.ts"] },
+          { name: "Shared types", what: "Potion, building face and tile conf types.", where: ["iso-game/core/types.ts"] },
+        ],
+      },
+      {
+        path: "iso-game/tools",
+        title: "Tools framework",
+        role: "How a tool or a feature is declared and how a click becomes tile actions.",
+        features: [
+          { name: "defineTool / brushTool", what: "A tool = key, name, icon, category, action; the brush size is handled for you.", where: ["iso-game/tools/type.ts"] },
+          { name: "defineFeature", what: "A feature bundles tools, handlers and a state slice.", where: ["iso-game/tools/feature.ts"] },
+          { name: "Tool service", what: "Active tool, brush, click pipeline.", where: ["iso-game/tools/toolService.ts", "iso-game/tools/toolStates.ts"] },
+        ],
+      },
+      {
+        path: "iso-game/features",
+        title: "Features (gameplay)",
+        role: "One folder per feature: its tools, handlers and state. Listed once in FEATURES.",
+        features: [
+          { name: "Feature list", what: "FEATURES: add or remove a feature here (two edits in all).", where: ["iso-game/features/index.ts"] },
+          { name: "Terrain", what: "Raise, lower, flatten, by step, smooth, plateau.", where: ["iso-game/features/terrain/terrain.tools.ts"] },
+          { name: "Colour", what: "Paint, clear, smooth, random shade, colour picker, eyedropper.", where: ["iso-game/features/color/"] },
+          { name: "Assets", what: "Pick and place an asset, clear items.", where: ["iso-game/features/asset/"] },
+          { name: "Buildings", what: "Place a building grown from a game building config.", where: ["iso-game/features/building/"] },
+          { name: "Layers", what: "Block / unblock, frise / unfrise tiles.", where: ["iso-game/features/layer/layer.tools.ts"] },
+          { name: "Items box", what: "Create, select, place and update item boxes on tiles.", where: ["iso-game/features/itemsBox/"] },
+          { name: "Potions", what: "Saved lists of actions (inventory), used as a tool, synced to the server.", where: ["iso-game/features/potion/"] },
+          { name: "Query and view", what: "Info of a cell; view layer of the iso render.", where: ["iso-game/features/query/", "iso-game/features/view/"] },
+        ],
+      },
+      {
+        path: "iso-game/handlers",
+        title: "Core handlers",
+        role: "The worker's base message handlers: init, render, interaction, tools, player movement.",
+        features: [
+          { name: "Handler context", what: "gameAction() and the context every handler gets (services, emit, loop).", where: ["iso-game/handlers/game/contexts.ts", "iso-game/handlers/handlers.ts"] },
+          { name: "Init and render", what: "Init the worker and canvas; start / stop render, set centre.", where: ["iso-game/handlers/game/handler/handlers-init.ts", "iso-game/handlers/game/handler/handlers-render.ts"] },
+          { name: "Input", what: "Grid click, mouse, keyboard, screen ↔ world tile.", where: ["iso-game/handlers/game/handler/handlers-interaction.ts", "iso-game/handlers/game/handler/tileInput.ts"] },
+          { name: "Player movement", what: "Keyboard movement and climbing steps over several frames.", where: ["iso-game/handlers/game/handler/tickUpdateKeyboard.ts", "iso-game/handlers/game/handler/playerClimb.ts"] },
+        ],
+      },
+      {
+        path: "iso-game/render",
+        title: "Render",
+        role: "Canvas drawing of the iso map: tiles, assets, overlays, player and sprite animation.",
+        features: [
+          { name: "Map drawer", what: "CanvasMapDrawers: the frame, back to front, with a sprite queue.", where: ["iso-game/render/canvasMapDrawer.ts", "iso-game/render/spriteQueue.ts"] },
+          { name: "Tiles", what: "Floor, front, back and items of a tile; tile matrices.", where: ["iso-game/render/drawTile.ts", "iso-game/render/utils/drawTileUtils.ts", "iso-game/render/tilesMatrix.ts"] },
+          { name: "Overlays", what: "Grid, hover overlays.", where: ["iso-game/render/drawGridOverlay.ts", "iso-game/render/drawHoverOverlay.ts"] },
+          { name: "Assets", what: "Optimised asset loader, canvas filters, draw an asset over its tile.", where: ["iso-game/render/asset/assetLoaderOpti.ts", "iso-game/render/utils/drawAsset.ts"] },
+          { name: "Sprite animation", what: "Animation state machine and smooth direction turns (player, later entities).", where: ["iso-game/render/anim/spriteAnimator.ts", "iso-game/render/anim/directionTurner.ts"] },
+          { name: "Iso config", what: "Draw settings: level scale, view options.", where: ["iso-game/render/type.ts"] },
+        ],
+      },
+      {
+        path: "iso-game/map",
+        title: "Game map",
+        role: "The game's side of the map model: game tiles, game actions, persistence of changes.",
+        features: [
+          { name: "Game tile and actions", what: "GameTile (city node), game-only actions (temporary items).", where: ["iso-game/map/gameTile.ts", "iso-game/map/gameActions.ts"] },
+          { name: "Persistence", what: "Memory → IndexedDB → server SQLite; startup sync of chunks.", where: ["iso-game/map/persistence/db/mapSyncManager.ts", "iso-game/map/persistence/map/syncChunks.ts"] },
+          { name: "Items box object", what: "The items box data model.", where: ["iso-game/map/object/itemsBox.ts"] },
+        ],
+      },
+      {
+        path: "iso-game/generators",
+        title: "Generator adapters",
+        role: "Apply the libs/engine generators to the game map (they never re-implement them).",
+        features: [
+          { name: "City", what: "generateCity: runs the engine city sim on the game's map.", where: ["iso-game/generators/city/cityAdapter.ts"] },
+          { name: "Buildings", what: "The building configs flagged game: true, and BuildingActions.", where: ["iso-game/generators/building/buildingConfs.ts", "iso-game/generators/building/buildingActions.ts"] },
+        ],
+      },
+      {
+        path: "iso-game/world",
+        title: "World and entities",
+        role: "The World object and the city entities (citizens, behaviours).",
+        features: [
+          { name: "World", what: "World: the map and its entities.", where: ["iso-game/world/world.ts"] },
+          { name: "City entities", what: "CityEntity, citizen traits and behaviours.", where: ["iso-game/world/entity/"] },
+        ],
+      },
+    ],
+  },
+];
+
+/** Recipes: the edits that add something, from iso-game/.agent/AGENT.md. */
+export const RECIPES: { name: string; steps: string }[] = [
+  { name: "Add a tool", steps: "In features/<feature>/<feature>.tools.ts: brushTool({ key, name, icon, category, action }) and add it to the feature's tool list." },
+  { name: "Add a feature", steps: "features/<id>/index.ts with defineFeature({ id, tools, handlers, state }), then add it to FEATURES in features/index.ts." },
+  { name: "Add a tile action", steps: "A *.action.ts in libs/engine/map/actions/actions/<family>/ with defineAction, one line in its registry.ts: cmd.<name> appears." },
+  { name: "Add a structure", steps: "A *.structure.ts in libs/engine/map/actions/structures/ and one defineStructure line in its registry.ts." },
+  { name: "Send an event to the page", steps: "Type it in iso-game/protocol/toScreen.ts, send it with ctx.emit(name, payload)." },
+  { name: "Add an app", steps: "apps/<app>/ (serve.ts + web/), mount it in webServer.ts, add it to APP_LINKS in libs/web/appNav.ts. See apps/.agent/app-builder/AGENT.md." },
+];

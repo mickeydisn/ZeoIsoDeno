@@ -41,7 +41,7 @@ function control(field: CityField, path: FieldPath, value: unknown): string {
     case "bool":
       return `<label class="check"><input type="checkbox" id="${id}" class="fv" ${
         value ? "checked" : ""
-      }> ${value ? "on" : "off"}</label>`;
+      }> ${value ? "enabled" : "disabled"}</label>`;
     case "color": {
       const c = value as number[];
       return `<input type="color" id="${id}" class="fv" value="${
@@ -71,9 +71,9 @@ function row(conf: CityConf, field: CityField, path: FieldPath): string {
     esc(field.label)
   }</label>
     <div class="fctl">${control(field, path, getField(conf, path))}
-      <button type="button" class="reset ico-btn" title="Back to the game's default" data-act="reset-field">↺</button>
+      <button type="button" class="reset ico-btn" title="Back to the game's default" aria-label="Reset to default" data-act="reset-field">↺</button>
     </div>
-    <p class="fhint">${esc(field.hint)}</p>
+    <p class="help">${esc(field.hint)}</p>
   </div>`;
 }
 
@@ -94,10 +94,10 @@ function buildList(
         data-i="${i}" value="${
       esc(name)
     }" spellcheck="false" autocomplete="off">
-      <button type="button" class="ico-btn" data-act="bl-up" data-i="${i}" title="Move up" ${
+      <button type="button" class="ico-btn" data-act="bl-up" data-i="${i}" title="Move up (built earlier)" ${
       i === 0 ? "disabled" : ""
     }>↑</button>
-      <button type="button" class="ico-btn danger" data-act="bl-del" data-i="${i}" title="Remove" ${
+      <button type="button" class="ico-btn danger" data-act="bl-del" data-i="${i}" title="Remove this type" ${
       list.length < 2 ? "disabled" : ""
     }>×</button>
     </div>`
@@ -118,48 +118,55 @@ function buildList(
     </div>
     <div class="bl">${rows}
       <div class="bl-add">
-        <button type="button" data-act="bl-add">+ Type</button>
+        <button type="button" data-act="bl-add" title="Add a building type to the list">+ Add type</button>
         <span class="hint">used in turn: building 1 gets the first type, building 2 the next…</span>
       </div>
       ${warn}
     </div>
-    <p class="fhint">${esc(field.hint)}</p>
+    <p class="help">${esc(field.hint)}</p>
   </div>`;
 }
+
+/** Number of fields of a section that differ from the game's defaults. */
+function editedCount(conf: CityConf, key: CitySectionKey): number {
+  const sec = CITY_SECTIONS.find((s) => s.key === key)!;
+  return sec.fields.filter((f) =>
+    !isDefault(conf, { section: key, key: f.key })
+  )
+    .length;
+}
+
+const editedBadge = (n: number) =>
+  `<span class="badge partial" title="Fields that differ from the game's defaults">${n} edited</span>`;
 
 export interface InspectorView {
   conf: CityConf;
   name: string;
   problems: string[];
   knownTypes: BuildingType[];
-  open: Set<string>;
 }
 
 export function renderInspector(root: HTMLElement, v: InspectorView): void {
   const { conf } = v;
   const sections = CITY_SECTIONS.map((s) => {
-    const changed = s.fields.some((f) =>
-      !isDefault(conf, { section: s.key, key: f.key })
-    );
+    const changed = editedCount(conf, s.key);
     const rows = s.fields.map((f) =>
       f.kind === "list"
         ? buildList(conf, f, v.knownTypes)
         : row(conf, f, { section: s.key, key: f.key })
     ).join("");
-    return `<details class="insp-sec disclose sec-${s.key}" data-open="${s.key}" ${
-      v.open.has(s.key) ? "open" : ""
-    }>
+    return `<details class="insp-sec disclose sec-${s.key}" id="sec-${s.key}">
       <summary><span class="sec-dot"></span><h2>${esc(s.label)}</h2>
-        ${
-      changed
-        ? `<span class="badge partial" title="Differs from the game's defaults">edited</span>`
-        : ""
-    }
+        <span class="hint">${s.fields.length} fields</span>
+        ${changed ? editedBadge(changed) : ""}
       </summary>
       <div class="inspector-body">
         <p class="hint">${esc(s.hint)}</p>
         <div class="fields">${rows}</div>
-        <div class="btn-row"><button type="button" data-act="reset-section" data-section="${s.key}">Reset to game defaults</button></div>
+        <div class="btn-row"><button type="button" data-act="reset-section" data-section="${s.key}" title="Put every field of this section back to the game's default"${
+      changed ? "" : " disabled"
+    }>Reset section</button></div>
+        <p class="help">Reset section puts every field of this section back to the game's default.</p>
       </div>
     </details>`;
   }).join("");
@@ -171,27 +178,30 @@ export function renderInspector(root: HTMLElement, v: InspectorView): void {
     : "";
 
   root.innerHTML = `
-    <div class="panel-h"><h2>${
-    esc(v.name)
-  }.json</h2><p class="hint">iso-config/generator-city/</p></div>
     <div class="inspector-body insp-head">
+      <p class="hint"><span class="changed-mark"></span> marks a field that differs from the game default (↺ resets it).</p>
       ${problems}
-      <label class="field">Description
-        <textarea id="f-description" rows="2" placeholder="What this city style is for">${
+    </div>
+    <details class="insp-sec disclose" id="secGeneral" open>
+      <summary><h2>General</h2><span class="hint">description · steps</span></summary>
+      <div class="inspector-body">
+        <label class="field">Description
+          <textarea id="f-description" rows="2" placeholder="What this city style is for">${
     esc(conf.description)
   }</textarea>
-      </label>
-      <div class="fields top-fields">${
+        </label>
+        <p class="help">A short note for yourself: shown as the tooltip of the config in the list.</p>
+        <div class="fields top-fields">${
     row(conf, CITY_COUNT_FIELD, { section: null, key: "count" })
   }</div>
-    </div>
+      </div>
+    </details>
     ${sections}
-    <details class="insp-sec disclose" data-open="json" ${
-    v.open.has("json") ? "open" : ""
-  }>
+    <details class="insp-sec disclose" id="secJson">
       <summary><h2>JSON</h2><span class="hint">as it will be saved</span></summary>
       <div class="inspector-body">
-        <div class="btn-row"><button type="button" data-act="copy-json">Copy</button><button type="button" data-act="download-json">Download</button></div>
+        <div class="btn-row"><button type="button" data-act="copy-json">Copy JSON</button><button type="button" data-act="download-json">Download JSON</button></div>
+        <p class="help">The file exactly as Save writes it. Copy it to the clipboard or download it.</p>
         <pre id="jsonView" class="json"></pre>
       </div>
     </details>
@@ -217,22 +227,22 @@ export function refreshRow(
   if (rgb) rgb.textContent = (getField(conf, path) as number[]).join(", ");
   const check = el.querySelector<HTMLInputElement>("input[type=checkbox]");
   if (check?.nextSibling) {
-    check.nextSibling.textContent = check.checked ? " on" : " off";
+    check.nextSibling.textContent = check.checked ? " enabled" : " disabled";
   }
   if (path.section) {
     const sec = CITY_SECTIONS.find((s) => s.key === path.section)!;
     const card = root.querySelector<HTMLElement>(
-      `details[data-open="${path.section}"] > summary`,
+      `#sec-${path.section} > summary`,
     );
-    const changed = sec.fields.some((f) =>
-      !isDefault(conf, { section: sec.key, key: f.key })
-    );
+    const changed = editedCount(conf, sec.key);
     const badge = card?.querySelector(".badge");
     if (card && changed && !badge) {
-      card.insertAdjacentHTML(
-        "beforeend",
-        `<span class="badge partial" title="Differs from the game's defaults">edited</span>`,
-      );
+      card.insertAdjacentHTML("beforeend", editedBadge(changed));
     } else if (!changed) badge?.remove();
+    else if (badge) badge.textContent = `${changed} edited`;
+    const reset = root.querySelector<HTMLButtonElement>(
+      `[data-act="reset-section"][data-section="${sec.key}"]`,
+    );
+    if (reset) reset.disabled = !changed;
   }
 }

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "flower",
+  "style": "lowpoly",
+  "description": "Fleur en bouton (tulipe)",
+  "palette": {},
+  "params": {
+    "head": {
+      "kind": "bud",
+      "size": 0.06
+    }
+  }
+}

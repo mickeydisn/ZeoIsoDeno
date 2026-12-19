@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "building": "citadel_b",
+  "description": "3D look of citadel_b: Citadel, tech theme. House colours: one scheme per building (by its seed).",
+  "seed": 1,
+  "layers": {
+    "0": { "kit": "yard_tech", "variants": 4 },
+    "CL": { "kit": "corridor_tech" },
+    "F": { "kit": "fence_tech" },
+    "F2": { "kit": "fence_tech", "overrides": { "height": 0.52 } },
+    "F3": { "kit": "fence_tech", "overrides": { "height": 0.62 } },
+    "H": { "kit": "house_tech", "storeys": "auto", "variants": 3, "palette": { "band": ["#e99a22", "#2a9bd6", "#d9493b"], "wall": ["#cdd4de", "#d9dde2", "#bcc6d2"] } },
+    "H2": { "kit": "house_tech", "storeys": "auto", "variants": 3, "palette": { "band": ["#e99a22", "#2a9bd6", "#d9493b"], "roof": "#aeb7c3", "wall": ["#cdd4de", "#d9dde2", "#bcc6d2"] } },
+    "H3": { "kit": "house_tech", "storeys": "auto", "variants": 3, "palette": { "band": ["#e99a22", "#2a9bd6", "#d9493b"], "roof": "#aeb7c3", "wall": ["#cdd4de", "#d9dde2", "#bcc6d2"] } }
+  },
+  "tiles": {}
+}

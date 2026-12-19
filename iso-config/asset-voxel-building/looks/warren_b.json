@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "building": "warren_b",
+  "description": "3D look of warren_b: Warren, colony theme. House colours: one scheme per building (by its seed).",
+  "seed": 1,
+  "layers": {
+    "0": { "kit": "yard_colony", "variants": 4 },
+    "CL": { "kit": "corridor_colony" },
+    "H": { "kit": "house_colony", "storeys": "auto", "variants": 3, "palette": { "band": ["#2f9e98", "#3c7fc4", "#8a5bc2"], "roof": ["#eef1f3", "#e3ecef", "#f1ece3"] } }
+  },
+  "tiles": {}
+}

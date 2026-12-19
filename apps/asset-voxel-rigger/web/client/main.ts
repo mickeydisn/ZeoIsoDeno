@@ -26,23 +26,37 @@ import {
   SHEET,
   SPEED_PRESETS,
   STICK_PRESETS,
-} from "./constants.ts";
+} from "../../../../libs/3d-web/character/constants.ts";
 import { mountAppNav } from "../../../../libs/web/appNav.ts";
+import {
+  mountHelpToggle,
+  rememberSections,
+} from "../../../../libs/web/appShell.ts";
 import type {
   AppearanceConfig,
   OverlayState,
   PartStyle,
   Pose,
   TransformMode,
-} from "./types.ts";
-import { buildCharacter } from "./character/buildCharacter.ts";
-import { blend, capture, loadRaw } from "./animation/pose.ts";
-import { buildPresets } from "./animation/presets.ts";
+} from "../../../../libs/3d-web/character/types.ts";
+import { buildCharacter } from "../../../../libs/3d-web/character/buildCharacter.ts";
+import {
+  blend,
+  capture,
+  loadRaw,
+} from "../../../../libs/3d-web/character/pose.ts";
+import { buildPresets } from "../../../../libs/3d-web/character/presets.ts";
 import { createStackBaker, createStackState } from "./render/stackView.ts";
 import { renderSpriteSheet } from "./render/spriteSheet.ts";
 import { createFx } from "./render/fx.ts";
-import { createSpecies, SPECIES } from "./character/species.ts";
-import { applyStyles, groupOf } from "./character/partStyle.ts";
+import {
+  createSpecies,
+  SPECIES,
+} from "../../../../libs/3d-web/character/species.ts";
+import {
+  applyStyles,
+  groupOf,
+} from "../../../../libs/3d-web/character/partStyle.ts";
 import {
   applyConfig,
   defaultPalette,
@@ -53,6 +67,12 @@ import { ASSET_DIRECTORY_PATH } from "../../../../libs/engine/config/paths.ts";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) =>
   document.querySelector(s) as T;
+
+/** Write the live summary shown in a closed section's title. */
+const sum = (id: string, text: string) => {
+  const el = document.getElementById(id);
+  if (el && el.textContent !== text) el.textContent = text;
+};
 
 // ── scene bootstrap ──────────────────────────────────────────────
 const view = $("#view");
@@ -229,8 +249,12 @@ function updMarks() {
 }
 
 let lastSel: string | null = null;
+const JOINT_LABEL = new Map<string, string>(
+  JOINT_GROUPS.flatMap(([, list]) => list.map(([n, l]) => [n, l] as const)),
+);
 
 function select(n: string | null) {
+  const prevSel = sel;
   sel = n;
   if (n) lastSel = n;
   $("#rig").classList.toggle("on", n !== null);
@@ -247,6 +271,10 @@ function select(n: string | null) {
   else tc.attach(joints[n]);
   updMarks();
   syncInputs();
+  sum("jointSum", n ? JOINT_LABEL.get(n) ?? n : "none");
+  ($("#resetJ") as HTMLButtonElement).disabled = !n;
+  // picking a joint opens its section so the rings / numbers are at hand
+  if (n && !prevSel) ($("#jointSec") as HTMLDetailsElement).open = true;
 }
 
 function mode(m: TransformMode) {
@@ -322,6 +350,7 @@ function setFrame(i: number) {
   [...fb.children].forEach((b, k) =>
     (b as HTMLElement).classList.toggle("on", k === i)
   );
+  sum("frameSum", `${i + 1} / ${PLAYBACK.FRAME_COUNT}`);
   syncInputs();
 }
 
@@ -360,6 +389,14 @@ function syncOverlays() {
   chk("#oHead", overlays.head);
   chk("#oSpeed", overlays.speed);
   hMode.value = cfg.fx.head.mode;
+  const on = ([
+    ["stick", "Stick"],
+    ["fx", "Swoosh"],
+    ["jet", "Jet"],
+    ["head", "Head"],
+    ["speed", "Speed"],
+  ] as const).filter(([k]) => overlays[k]).map(([, l]) => l);
+  sum("fxSum", on.length ? on.join(" · ") : "none");
   stackState.dirty = true;
   fx.invalidate();
   showFx(frames[cur]);
@@ -386,8 +423,12 @@ hMode.onchange = () => {
 
 let currentPreset = "Walk";
 
+const charSummary = () =>
+  sum("charSum", `${cfg?.species ?? "…"} · ${currentPreset}`);
+
 function markPreset(k: string) {
   currentPreset = k;
+  charSummary();
   document
     .querySelectorAll<HTMLButtonElement>("#presets button")
     .forEach((b) => b.classList.toggle("on", b.textContent === k));
@@ -421,6 +462,17 @@ $("#copyPrev").onclick = () => {
   autoRender();
 };
 
+$("#resetFrame").onclick = () => {
+  if (playing) return;
+  if (!confirm(`Put frame ${cur + 1} back as "${currentPreset}" made it?`)) {
+    return;
+  }
+  frames[cur] = presets[currentPreset]()[cur];
+  load(frames[cur]);
+  syncInputs();
+  autoRender();
+};
+
 $("#resetJ").onclick = () => {
   if (playing || !sel) return;
   const g = joints[sel];
@@ -445,8 +497,16 @@ function setAng(a: number, el?: number) {
 }
 
 function showAng(a: number) {
-  ($("#ang") as HTMLInputElement).value = String(Math.round(a));
-  $("#angV").textContent = Math.round(a) + "°";
+  const r = Math.round(a);
+  ($("#ang") as HTMLInputElement).value = String(r);
+  sum("angV", r + "°");
+  // name the nearest sheet direction, e.g. "-45° · Front 3/4"
+  const d = (x: number) => Math.abs(((x - r + 540) % 360) - 180);
+  const i = AZIMUTHS.reduce<number>(
+    (b, x, k) => d(x) < d(AZIMUTHS[b]) ? k : b,
+    0,
+  );
+  sum("camSum", `${r}° · ${AZIMUTH_LABELS[i]}`);
 }
 
 /** Direction pad: grid cell (row, col) + arrow per AZIMUTHS index. Back on top, Front at the bottom. */
@@ -476,14 +536,23 @@ AZIMUTHS.forEach((a, i) => {
 
 ($("#ang") as HTMLInputElement).oninput = (e) =>
   setAng(+(e.target as HTMLInputElement).value);
-($("#fps") as HTMLInputElement).oninput = (
-  e,
-) => ($("#fpsV").textContent = (e.target as HTMLInputElement).value);
+const playSummary = () =>
+  sum(
+    "playSum",
+    `${playing ? "playing" : "stopped"} · ${
+      ($("#fps") as HTMLInputElement).value
+    } fps`,
+  );
+($("#fps") as HTMLInputElement).oninput = (e) => {
+  $("#fpsV").textContent = (e.target as HTMLInputElement).value;
+  playSummary();
+};
 
 $("#play").onclick = () => {
   playing = !playing;
-  $("#play").textContent = playing ? "Stop" : "Play";
+  $("#play").textContent = playing ? "■ Stop" : "▶ Play";
   $("#play").classList.toggle("on", playing);
+  playSummary();
   updMarks();
   if (playing) {
     tc.detach();
@@ -513,6 +582,7 @@ function setStack(on: boolean) {
   stackState.dirty = true;
   $("#stkOn").classList.toggle("on", on);
   $("#stkOn").textContent = on ? "Back to 3D view" : "Stack view";
+  stackSummary();
   renderer.domElement.style.opacity = on ? "0" : "1";
   stk.style.display = on ? "block" : "none";
   if (on) {
@@ -529,6 +599,10 @@ function setStack(on: boolean) {
 
 $("#stkOn").onclick = () => setStack(!stackState.on);
 
+function stackSummary() {
+  sum("stkSum", stackState.on ? `on · ${stackState.N} slices` : "off");
+}
+
 const bindS = (
   id: string,
   key: "D" | "N" | "sc" | "el",
@@ -539,6 +613,7 @@ const bindS = (
     stackState[key] = v;
     $(`#${id}V`).textContent = fmt ? fmt(v) : String(v);
     if (key === "D" || key === "N") stackState.dirty = true;
+    stackSummary();
     autoRender();
   };
 };
@@ -561,6 +636,7 @@ function setSpecies(name: string) {
   frames = presets[currentPreset]();
   load(frames[cur]);
   speciesSel.value = name;
+  charSummary();
   stackState.dirty = true;
   fx.invalidate();
   syncInputs();
@@ -609,6 +685,18 @@ function showStyle() {
   pRound.value = String(s.round ?? 0);
   $("#pScaleV").textContent = pScale.value;
   $("#pRoundV").textContent = pRound.value;
+  partSummary();
+}
+
+/** "N edited" in the Parts title; Reset buttons greyed when there is nothing to undo. */
+function partSummary() {
+  const n = new Set([...Object.keys(cfg.styles), ...Object.keys(cfg.parts)])
+    .size;
+  sum("partSum", n ? `${n} edited` : "none edited");
+  ($("#pResetAll") as HTMLButtonElement).disabled = !n;
+  const k = styleKey();
+  ($("#pReset") as HTMLButtonElement).disabled = !(k in cfg.styles ||
+    k in cfg.parts);
 }
 
 /** (Re)fill the part list of the selected group, e.g. after a species change. */
@@ -624,6 +712,7 @@ function setStyle(patch: Partial<PartStyle>) {
   const k = styleKey();
   cfg.styles[k] = { ...cfg.styles[k], ...patch };
   applyStyles(cfg, parts);
+  partSummary();
   stackState.dirty = true;
   fx.invalidate();
   showFx(frames[cur]);
@@ -646,6 +735,15 @@ $("#pReset").onclick = () => {
   const k = styleKey();
   delete cfg.styles[k];
   delete cfg.parts[k];
+  applyStyles(cfg, parts);
+  stackState.dirty = true;
+  showStyle();
+  autoRender();
+};
+$("#pResetAll").onclick = () => {
+  if (!confirm("Remove the color / size / round edits of every part?")) return;
+  cfg.styles = {};
+  cfg.parts = {};
   applyStyles(cfg, parts);
   stackState.dirty = true;
   showStyle();
@@ -685,6 +783,23 @@ $("#cfgApply").onclick = () => {
     $("#cfgMsg").textContent = "JSON error: " + (e as Error).message;
   }
 };
+
+$("#cfgCopy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(
+      ($("#cfg") as HTMLTextAreaElement).value,
+    );
+    $("#cfgMsg").textContent = "Copied to the clipboard.";
+  } catch {
+    $("#cfgMsg").textContent = "Copy refused by the browser.";
+  }
+};
+($("#cfg") as HTMLTextAreaElement).addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    $("#cfgApply").click();
+  }
+});
 
 $("#cfgLoad").onclick = () => {
   dumpToPanel();
@@ -728,8 +843,10 @@ function startSheetAnim(sheet: HTMLCanvasElement) {
 const rZoom = $("#rZoom") as HTMLInputElement;
 rZoom.value = String(SHEET.SCALE);
 $("#rZoomV").textContent = rZoom.value;
+sum("expSum", `zoom ${rZoom.value}×`);
 rZoom.oninput = () => {
   $("#rZoomV").textContent = rZoom.value;
+  sum("expSum", `zoom ${rZoom.value}×`);
   autoRender();
 };
 
@@ -777,12 +894,31 @@ function renderSheet() {
     }.`;
 }
 
+$("#dlSheet").onclick = () => {
+  const im = $("#sheet") as HTMLImageElement;
+  if (!im.src) {
+    $("#renderMsg").textContent = "No sheet yet: wait for the render.";
+    return;
+  }
+  const a = document.createElement("a");
+  a.href = im.src;
+  a.download = `${cfg.species}-${currentPreset}.png`.toLowerCase()
+    .replace(/\s+/g, "-");
+  a.click();
+};
+
 // ── render all animations ──────────────────────────────────────────
 const renderAllBtn = document.getElementById("renderAll") as
   | HTMLButtonElement
   | null;
 if (renderAllBtn) {
   renderAllBtn.onclick = async () => {
+    const n = Object.keys(presets).length;
+    if (
+      !confirm(
+        `Render all ${n} animations and overwrite their sheets in ${ASSET_DIRECTORY_PATH}/perso-render/?`,
+      )
+    ) return;
     if (playing) $("#play").click();
     tc.detach();
 
@@ -894,6 +1030,7 @@ function tick() {
     [...fb.children].forEach((b, k) =>
       (b as HTMLElement).classList.toggle("on", k === i)
     );
+    sum("frameSum", `${i + 1} / ${PLAYBACK.FRAME_COUNT}`);
   }
   orbit.update();
   if (document.activeElement !== $("#ang")) {
@@ -922,6 +1059,26 @@ function tick() {
   }
 }
 
+// ── keyboard: 1–4 frame, ← → prev / next, Space play, R / T gizmo, Esc no joint ──
+addEventListener("keydown", (e) => {
+  const t = e.target;
+  if (
+    e.ctrlKey || e.metaKey || e.altKey ||
+    (t instanceof Element &&
+      !!t.closest("input, textarea, select, [contenteditable]"))
+  ) return;
+  const F = PLAYBACK.FRAME_COUNT;
+  if (/^[1-9]$/.test(e.key) && +e.key <= F) setFrame(+e.key - 1);
+  else if (e.key === "ArrowLeft") setFrame((cur + F - 1) % F);
+  else if (e.key === "ArrowRight") setFrame((cur + 1) % F);
+  else if (e.key === " ") $("#play").click();
+  else if (e.key === "r" || e.key === "R") mode("rotate");
+  else if (e.key === "t" || e.key === "T") mode("translate");
+  else if (e.key === "Escape") select(null);
+  else return;
+  e.preventDefault();
+});
+
 // ── boot ─────────────────────────────────────────────────────────
 async function boot() {
   cfg = await loadAppearance();
@@ -939,6 +1096,7 @@ async function boot() {
   frames = presets.Walk();
   markPreset("Walk");
   speciesSel.value = cfg.species;
+  charSummary();
   syncOverlays();
 
   cam.position.set(...CAMERA.POSITION);
@@ -961,3 +1119,5 @@ async function boot() {
 boot();
 
 mountAppNav("asset-voxel-rigger");
+mountHelpToggle("asset-voxel-rigger");
+rememberSections("asset-voxel-rigger");

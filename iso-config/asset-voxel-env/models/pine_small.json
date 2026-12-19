@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "archetype": "pine",
+  "style": "lowpoly",
+  "description": "Petit pin",
+  "palette": {},
+  "params": {
+    "height": [1.05, 1.15],
+    "tiers": {
+      "count": [3, 4],
+      "base": 0.3
+    }
+  }
+}

@@ -7,12 +7,8 @@ import type {
   Phase,
   TileDef,
 } from "../types.ts";
-import {
-  DEFAULT_EDGE_COLORS,
-  DEFAULT_LAYER_COLORS,
-  hashColor,
-  layerColor,
-} from "./colors.ts";
+import { DEFAULT_LAYER_COLORS, defaultEdgeColor, hashColor, layerColor } from "./colors.ts";
+import { baseEdgeType } from "./labels.ts";
 import { edgeTypes, inferTileLayer, orderedLayers } from "./model.ts";
 import { engineEdgeWeights } from "./edgeWeights.ts";
 
@@ -49,7 +45,7 @@ export function normalizeConfig(cfg: BuildingConfig): BuildingConfig {
     if (!cfg.layerColor[l]) cfg.layerColor[l] = DEFAULT_LAYER_COLORS[l] || hashColor(l);
   });
   edgeTypes(cfg).forEach((t) => {
-    if (!cfg.edgeColor[t]) cfg.edgeColor[t] = DEFAULT_EDGE_COLORS[t] || hashColor(t);
+    if (!cfg.edgeColor[t]) cfg.edgeColor[t] = cfg.edgeColor[baseEdgeType(t)] || defaultEdgeColor(t);
   });
 
   cfg.listFaceKey.forEach((t) => {
@@ -150,6 +146,7 @@ function normalizePhase(p: Phase): Phase {
       repairs: Math.max(0, Math.floor(+(p.repairs ?? DEFAULT_CLOSE_REPAIRS) || 0)),
     };
     if (close.select === "edgeDistance") close.nullBoost = +(p.nullBoost ?? 0) || DEFAULT_NULL_BOOST;
+    if (p.repairRadius !== undefined) close.repairRadius = Math.min(8, Math.max(1, Math.floor(+p.repairRadius || 1)));
     return close;
   }
   const biases: GrowBias[] = ["radial", "reach", "contain", "focus"];

@@ -164,6 +164,7 @@ export class SheetEditorApp implements AppContext {
       const errors = server.dirs.flatMap((d) => (d.error ? [d.error] : []));
       byId("brandHint").textContent =
         `Modifiers on the sheets of ${server.root}/, by sheet, row or cell. Saves ${server.confDir}/<dir>.json; the server renders <name>_fixed.png.`;
+      byId("configDir").textContent = `${server.confDir}/`;
       this.render();
       void this.stage.show().then(() => this.stage.reveal());
       const sheets = this.state.dirs.reduce((n, d) => n + d.files.length, 0);
@@ -444,6 +445,15 @@ export class SheetEditorApp implements AppContext {
     save.disabled = this.saving || !cur || !this.isDirDirty(cur.entry);
     saveAll.disabled = this.saving || !dirtyDirs;
     saveAll.textContent = dirtyDirs ? `Save all (${dirtyDirs})` : "Save all";
+    // Section "Sheet": the current sheet's name, with a dot when it has unsaved changes.
+    const name = byId("configName");
+    name.textContent = cur ? `${cur.entry.dir}/${cur.file.name}` : "No sheet";
+    if (cur && this.isSheetDirty(cur.entry, cur.file.name)) {
+      const dot = document.createElement("span");
+      dot.className = "dirty-dot";
+      dot.title = "Unsaved changes";
+      name.append(dot);
+    }
     byId<HTMLButtonElement>("btnForce").disabled = this.saving || !cur;
     byId<HTMLButtonElement>("btnRevert").disabled = !cur ||
       !this.isSheetDirty(cur.entry, cur.file.name);

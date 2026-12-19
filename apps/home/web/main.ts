@@ -1,10 +1,10 @@
 /// <reference lib="dom" />
 /**
- * Home page - browser entry point.
- * Bundled on request by serve.ts (GET /home/main.ts).
+ * Home page - browser entry point, bundled on request by serve.ts (GET /home/main.ts).
  *
- * Every card comes from APP_LINKS (lib/web/appNav.ts): an app added to the
- * menu shows up here too. Keys 1..n open the n-th app.
+ * Every card comes from APP_LINKS (libs/web/appNav.ts): an app added to the
+ * menu shows up here too. Keys 1..9 open the first nine apps. The module docs
+ * are a separate page of this app: docs.html.
  */
 import { SERVER_PORT } from "@iso-engine/config/paths.ts";
 import {
@@ -16,31 +16,32 @@ import {
   mountAppNav,
 } from "../../../libs/web/appNav.ts";
 import { byId, h, isTyping } from "../../../libs/web/dom.ts";
+import { isoColumn, svgEl } from "./iso.ts";
 
-const SVG = "http://www.w3.org/2000/svg";
+/** Apps the hero buttons open, by id (not by their order in APP_LINKS). */
+const PLAY_ID = "game-iso";
+const PLAY_3D_ID = "game-iso-3d";
+/** Number keys 1..MAX_KEYS open a card. */
+const MAX_KEYS = 9;
 
 interface SectionInfo {
   id: string;
   lead: string;
-  /** Show the cards as steps of a pipeline (arrows between them). */
-  flow?: boolean;
 }
 
 const SECTION_INFO: Record<AppSection, SectionInfo> = {
   Game: {
     id: "game",
-    lead: "The map itself, in the 2D canvas renderer or in three.js.",
+    lead: "The map itself: the 2D canvas game, three.js views and saved worlds.",
   },
   Assets: {
     id: "asset",
     lead:
-      "From generated images to game sprites: fix the cells, cut them into rows, then describe each sheet.",
-    flow: true,
+      "From images and voxel models to game sprites: fix the cells, cut them into rows, describe each sheet.",
   },
   Generators: {
     id: "generator",
-    lead:
-      "The rules that lay out the world, tried on a preview before the game uses them.",
+    lead: "The rules that lay out the world, tried on a preview before the game uses them.",
   },
   "Old tools": {
     id: "tools",
@@ -48,58 +49,9 @@ const SECTION_INFO: Record<AppSection, SectionInfo> = {
   },
 };
 
-// ---------------------------------------------------------------- svg helpers
-
-function svgEl<K extends keyof SVGElementTagNameMap>(
-  tag: K,
-  attrs: Record<string, string | number> = {},
-): SVGElementTagNameMap[K] {
-  const el = document.createElementNS(SVG, tag);
-  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
-  return el;
-}
-
-const pts = (list: [number, number][]) =>
-  list.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-
-/**
- * One iso column: its top diamond at height `z`, its two visible sides down
- * to the ground. `w` is the tile width; a tile is w/2 high, a height unit `u`.
- */
-function isoColumn(
-  cx: number,
-  cy: number,
-  w: number,
-  z: number,
-  u: number,
-  kind: string,
-): SVGGElement {
-  const g = svgEl("g", { class: `col ${kind}` });
-  const top = cy - z * u;
-  const l: [number, number] = [cx - w / 2, top + w / 4];
-  const r: [number, number] = [cx + w / 2, top + w / 4];
-  const b: [number, number] = [cx, top + w / 2];
-  const t: [number, number] = [cx, top];
-  const drop = z * u;
-  if (drop > 0) {
-    g.append(
-      svgEl("polygon", {
-        class: "side-l",
-        points: pts([l, b, [b[0], b[1] + drop], [l[0], l[1] + drop]]),
-      }),
-      svgEl("polygon", {
-        class: "side-r",
-        points: pts([b, r, [r[0], r[1] + drop], [b[0], b[1] + drop]]),
-      }),
-    );
-  }
-  g.append(svgEl("polygon", { class: "face", points: pts([t, r, b, l]) }));
-  return g;
-}
-
 // ---------------------------------------------------------------- hero diorama
 
-/** A small island: w water, g grass, t tree, b building (digit = floors), p path. */
+/** A small island: w water, g grass, t tree, p path, a digit = a building of that many floors. */
 const ISLAND = [
   "wwwwwwww",
   "wwggggww",
@@ -111,6 +63,12 @@ const ISLAND = [
   "wwwwwwww",
 ];
 
+/** The tiles the player hops along, in order (a loop on the path). */
+const ROUTE: [number, number][] = [
+  [3, 6], [3, 5], [3, 4], [3, 3], [4, 3], [5, 3],
+  [5, 2], [5, 3], [4, 3], [3, 3], [3, 4], [3, 5],
+];
+
 function diorama(): SVGSVGElement {
   const W = 64, U = 16;
   const n = ISLAND.length;
@@ -118,82 +76,47 @@ function diorama(): SVGSVGElement {
     viewBox: `${-n * W / 2 - 8} ${-96} ${n * W + 16} ${n * W / 2 + 140}`,
     class: "diorama",
   });
-  const cells: { i: number; j: number; c: string }[] = [];
-  ISLAND.forEach((row, j) =>
-    [...row].forEach((c, i) => cells.push({ i, j, c }))
-  );
-  cells.sort((a, b) => a.i + a.j - (b.i + b.j) || a.i - b.i);
+  const cells = ISLAND.flatMap((row, j) => [...row].map((c, i) => ({ i, j, c })));
+  cells.sort((a, b) => a.i + a.j - (b.i + b.j) || a.i - b.i); // back to front
 
   for (const { i, j, c } of cells) {
     const cx = (i - j) * W / 2;
     const cy = (i + j) * W / 4;
-    const d = `${((i + j) * 0.045).toFixed(2)}s`;
+    const delay = `${((i + j) * 0.045).toFixed(2)}s`;
     const base = c === "w" ? 0 : 0.6;
-    const ground = isoColumn(
-      cx,
-      cy,
-      W,
-      base,
-      U,
-      c === "w" ? "water" : c === "p" ? "path" : "grass",
-    );
-    ground.style.setProperty("--d", d);
+    const kind = c === "w" ? "water" : c === "p" ? "path" : "grass";
+    const ground = isoColumn(cx, cy, W, base, U, kind);
+    ground.style.setProperty("--d", delay);
     svg.append(ground);
 
+    let prop: SVGGElement | null = null;
     if (c === "t") {
-      const tree = svgEl("g", { class: "tree" });
-      tree.style.setProperty("--d", d);
-      tree.append(isoColumn(cx, cy + W / 6, W * 0.4, base + 1.5, U, "leaf"));
-      svg.append(tree);
+      prop = svgEl("g", { class: "tree" });
+      prop.append(isoColumn(cx, cy + W / 6, W * 0.4, base + 1.5, U, "leaf"));
     } else if (/\d/.test(c)) {
       const floors = Number(c);
-      const house = svgEl("g", { class: "house" });
-      house.style.setProperty("--d", d);
-      house.append(
-        isoColumn(
-          cx,
-          cy + W / 16,
-          W * 0.84,
-          base + floors * 1.6,
-          U,
-          floors >= 3 ? "tower" : "block",
-        ),
+      prop = svgEl("g", { class: "house" });
+      prop.append(
+        isoColumn(cx, cy + W / 16, W * 0.84, base + floors * 1.6, U, floors >= 3 ? "tower" : "block"),
       );
-      svg.append(house);
+    }
+    if (prop) {
+      prop.style.setProperty("--d", delay);
+      svg.append(prop);
     }
   }
 
   // The player: a small amber cube that hops along the path.
-  const hop = svgEl("g", { class: "player" });
-  hop.append(isoColumn(0, 0, W / 3, 1.2, U, "avatar"));
-  svg.append(hop);
-  const route: [number, number][] = [
-    [3, 6],
-    [3, 5],
-    [3, 4],
-    [3, 3],
-    [4, 3],
-    [5, 3],
-    [5, 2],
-    [5, 3],
-    [4, 3],
-    [3, 3],
-    [3, 4],
-    [3, 5],
-  ];
+  const player = svgEl("g", { class: "player" });
+  player.append(isoColumn(0, 0, W / 3, 1.2, U, "avatar"));
+  svg.append(player);
   let step = 0;
   const place = () => {
-    const [i, j] = route[step % route.length];
-    hop.setAttribute(
-      "transform",
-      `translate(${(i - j) * W / 2} ${(i + j) * W / 4 + W / 6 - 0.6 * U})`,
-    );
-    step++;
+    const [i, j] = ROUTE[step++ % ROUTE.length];
+    player.setAttribute("transform", `translate(${(i - j) * W / 2} ${(i + j) * W / 4 + W / 6 - 0.6 * U})`);
   };
   place();
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    setInterval(place, 700);
-  }
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(place, 700);
   return svg;
 }
 
@@ -201,53 +124,27 @@ function diorama(): SVGSVGElement {
 
 /** Small iso glyph for a section's cards. */
 function glyph(section: AppSection): SVGSVGElement {
-  const svg = svgEl("svg", {
-    viewBox: "-26 -30 52 52",
-    class: "glyph",
-    "aria-hidden": "true",
-  });
   const kind = SECTION_INFO[section].id;
+  const svg = svgEl("svg", { viewBox: "-26 -30 52 52", class: "glyph", "aria-hidden": "true" });
   if (kind === "asset") {
-    // Three sheets stacked with a gap: the pipeline steps.
-    for (const k of [0, 1, 2]) {
-      svg.append(isoColumn(0, 4 - k * 9, 36, 0.5, 6, `g-${kind} lvl${k}`));
-    }
+    // Three stacked sheets: the steps from an image to a sprite.
+    for (const k of [0, 1, 2]) svg.append(isoColumn(0, 4 - k * 9, 36, 0.5, 6, `g-asset lvl${k}`));
   } else if (kind === "generator") {
-    for (
-      const [x, y, z] of [[-12, -4, 1.2], [12, -4, 2.6], [0, 2, 0.6], [
-        0,
-        -10,
-        1.8,
-      ]] as const
-    ) {
-      svg.append(isoColumn(x, y, 22, z, 6, `g-${kind}`));
-    }
+    const blocks = [[-12, -4, 1.2], [12, -4, 2.6], [0, 2, 0.6], [0, -10, 1.8]] as const;
+    for (const [x, y, z] of blocks) svg.append(isoColumn(x, y, 22, z, 6, "g-generator"));
   } else if (kind === "tools") {
-    svg.append(
-      isoColumn(0, -4, 34, 0.6, 6, `g-${kind}`),
-      isoColumn(0, -6, 14, 3, 6, `g-${kind} lvl2`),
-    );
+    svg.append(isoColumn(0, -4, 34, 0.6, 6, "g-tools"), isoColumn(0, -6, 14, 3, 6, "g-tools lvl2"));
   } else {
-    svg.append(
-      isoColumn(0, -2, 40, 0.6, 6, "g-grass"),
-      isoColumn(0, -4, 18, 3, 6, `g-${kind}`),
-    );
+    svg.append(isoColumn(0, -2, 40, 0.6, 6, "g-grass"), isoColumn(0, -4, 18, 3, 6, `g-${kind}`));
   }
   return svg;
 }
 
-function card(
-  app: AppLink,
-  key: number,
-  section: AppSection,
-): HTMLAnchorElement {
+function card(app: AppLink, index: number, section: AppSection): HTMLAnchorElement {
+  const key = index + 1;
   return h(
     "a",
-    {
-      class: "app-card",
-      href: appHref(app.path),
-      dataset: { key: String(key) },
-    },
+    { class: "app-card", href: appHref(app.path) },
     h("span", { class: "card-glyph" }, glyph(section)),
     h(
       "span",
@@ -256,7 +153,7 @@ function card(
       h("span", { class: "card-hint" }, app.hint),
       h("span", { class: "card-path mono" }, app.path),
     ),
-    h("kbd", { class: "card-key", title: `Press ${key}` }, String(key)),
+    key <= MAX_KEYS && h("kbd", { class: "card-key", title: `Press ${key}` }, String(key)),
   );
 }
 
@@ -267,27 +164,20 @@ function renderSections(): HTMLAnchorElement[] {
     const apps = APP_LINKS.filter((a) => a.section === section);
     if (!apps.length) return;
     const info = SECTION_INFO[section];
-    const grid = h("div", { class: info.flow ? "cards flow" : "cards" });
+    const grid = h("div", { class: "cards" });
     for (const app of apps) {
-      const c = card(app, cards.length + 1, section);
+      const c = card(app, cards.length, section);
       cards.push(c);
       grid.append(c);
     }
     root.append(
       h(
         "section",
-        {
-          class: `group group-${info.id}`,
-          attrs: { "aria-labelledby": `sec-${info.id}` },
-        },
+        { class: `group group-${info.id}`, attrs: { "aria-labelledby": `sec-${info.id}` } },
         h(
           "div",
           { class: "group-head" },
-          h(
-            "span",
-            { class: "group-num mono" },
-            String(index + 1).padStart(2, "0"),
-          ),
+          h("span", { class: "group-num mono" }, String(index + 1).padStart(2, "0")),
           h("h2", { id: `sec-${info.id}` }, section),
           h("p", {}, info.lead),
         ),
@@ -300,41 +190,32 @@ function renderSections(): HTMLAnchorElement[] {
 
 // ---------------------------------------------------------------- start
 
-function start(): void {
-  const game = APP_LINKS.filter((a) => a.section === "Game");
-  const [play, play3d] = game;
-
-  byId("serverLine").textContent = `Dev server · ${location.hostname}:${
-    location.port || SERVER_PORT
-  }`;
-  byId("heroArt").append(diorama());
+function heroButtons(): void {
+  const play = APP_LINKS.find((a) => a.id === PLAY_ID);
+  const play3d = APP_LINKS.find((a) => a.id === PLAY_3D_ID);
+  const hero = byId("heroActions");
   if (play) {
-    byId("heroActions").append(
-      h(
-        "a",
-        { class: "btn primary big", href: appHref(play.path) },
-        `Play ${play.name.toLowerCase()}`,
-      ),
-    );
-    byId("topActions").append(
-      h("a", { class: "btn primary", href: appHref(play.path) }, "Play"),
-    );
+    hero.append(h("a", { class: "btn primary big", href: appHref(play.path) }, "Play the map"));
+    byId("topActions").append(h("a", { class: "btn primary", href: appHref(play.path) }, "Play"));
   }
-  if (play3d) {
-    byId("heroActions").append(
-      h("a", { class: "btn big", href: appHref(play3d.path) }, "Open in 3D"),
-    );
-  }
-  byId("heroActions").append(
+  if (play3d) hero.append(h("a", { class: "btn big", href: appHref(play3d.path) }, "Open in 3D"));
+  hero.append(
+    h("a", { class: "btn big", href: "/home/docs.html" }, "Read the module docs"),
     h("a", { class: "btn big ghost", href: "#sections" }, "All tools ↓"),
   );
+}
+
+function start(): void {
+  byId("serverLine").textContent = `Dev server · ${location.hostname}:${location.port || SERVER_PORT}`;
+  byId("heroArt").append(diorama());
+  heroButtons();
 
   const cards = renderSections();
-  byId("lastKey").textContent = String(Math.min(cards.length, 9));
+  byId("lastKey").textContent = String(Math.min(cards.length, MAX_KEYS));
   document.addEventListener("keydown", (ev) => {
     if (isTyping() || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     const n = Number(ev.key);
-    if (n >= 1 && n <= cards.length) {
+    if (Number.isInteger(n) && n >= 1 && n <= Math.min(cards.length, MAX_KEYS)) {
       cards[n - 1].classList.add("is-pressed");
       location.href = cards[n - 1].href;
     }

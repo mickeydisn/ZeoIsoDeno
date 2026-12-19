@@ -2,7 +2,7 @@
  * World app server: the game's db as the default world, and a world made,
  * read and deleted through iso-game/map/persistence.
  *
- *   deno test -A apps/game-world/tests   (from the repository root: map_data.db)
+ *   deno test -A apps/game-world/tests   (from the repository root: data/map_data.db)
  */
 import { assert, assertEquals } from "@std/assert";
 import {
@@ -11,7 +11,7 @@ import {
   listWorlds,
   readDeltas,
   readWorld,
-} from "../worldFiles.ts";
+} from "../../../libs/server/world/worldFiles.ts";
 import {
   closeWorld,
   WORLD_DIR,
@@ -45,7 +45,7 @@ Deno.test("a new world: its own db, a copy of the map config, saved tiles read b
     );
     assert("world" in made, JSON.stringify(made));
     const w = made.world;
-    assertEquals(w.info.file, `world_data/${TEST_WORLD}.db`);
+    assertEquals(w.info.file, `data/world_data/${TEST_WORLD}.db`);
     assertEquals(w.info.description, "made by the tests");
     assert(w.info.mapFiles, "the map config is copied");
     assertEquals(parseMapFiles(w.files).problems, []);

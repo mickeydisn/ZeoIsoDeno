@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "default",
+  "description": "3D look of default: A laboratory with border walls, fence, and corridor sections.",
+  "seed": 1,
+  "layers": {
+    "0": { "kit": "yard_garden", "variants": 4 },
+    "CL": { "kit": "corridor_panel" },
+    "F": { "kit": "fence_panel" },
+    "H": { "kit": "house_panel", "storeys": "auto" }
+  },
+  "tiles": {}
+}

@@ -53,7 +53,7 @@ export interface WorldInfo extends WorldMeta {
   name: string;
   /** Db file, relative to the repository root. */
   file: string;
-  /** The game's own db (map_data.db): cannot be deleted. */
+  /** The game's own db (data/map_data.db): cannot be deleted. */
   isDefault: boolean;
   chunks: number;
   tiles: number;

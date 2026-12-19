@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "arcology_b",
+  "description": "3D look of arcology_b: Very complex: the Arcology layout in red rock country, Wall-B blocks and dome-roofed towers, peach with blue trim (layer colours), glass tunnels, crystals in the yard.",
+  "seed": 1,
+  "layers": {
+    "0": { "kit": "yard_rocks", "variants": 4 },
+    "CL": { "kit": "corridor_panel" },
+    "F": { "kit": "fence_rails" },
+    "H": { "kit": "house_dome", "storeys": "auto" }
+  },
+  "tiles": {}
+}

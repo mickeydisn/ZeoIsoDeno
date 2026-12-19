@@ -1,0 +1,13 @@
+{
+  "id": "timber",
+  "label": "Timber",
+  "walls": { "style": "A", "ground": ["plain"], "upper": ["window"] },
+  "roof": { "style": "A", "tags": ["plain"] },
+  "block": ["plain"],
+  "door": ["plain"],
+  "fence": { "style": "A", "tags": ["plain"] },
+  "gate": "arch",
+  "tunnel": { "path": ["plain"] },
+  "props": ["tree_oak", "tree_default", "tree_pineRoundA", "plant_bushDetailed", "plant_bush", "bench", "crate"],
+  "crops": ["crops_cornStageC", "crops_leafsStageB", "crops_wheatStageB"]
+}

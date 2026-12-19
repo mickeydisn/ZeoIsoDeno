@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "archetype": "broadleaf",
+  "style": "lowpoly",
+  "description": "Gros oeuf bas, tronc court",
+  "palette": {},
+  "params": {
+    "height": [0.33, 0.38],
+    "crown": {
+      "size": [0.36, 0.38],
+      "tall": [1.15, 1.25]
+    }
+  }
+}

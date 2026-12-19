@@ -1,5 +1,5 @@
 /**
- * "Config files" section, first of the side menu: the JSON files of iso-config/generator-building/
+ * Config section, first of the right menu: the JSON files of iso-config/generator-building/
  * (served by configFiles.ts), one row each with Open and Delete (asks to
  * confirm in place); New saves the current config into a new file.
  * default.json (or the file of the page's #<name>) is opened at start; default.json cannot be deleted.
@@ -133,7 +133,7 @@ export class FilesPanel {
       rows || `<li class="small">No file.</li>`
     }</ul>
       <div class="btn-row">
-        <button id="cf-new" title="save the current config into a new file">New…</button>
+        <button id="cf-new" title="save the current config into a new file">Save as new file…</button>
       </div>`;
     this.update(this.ctx.state.cfg);
   }
@@ -147,6 +147,12 @@ export class FilesPanel {
       ? `Save the config into ${this.current}.json (Ctrl+S)`
       : "Save the config into a new file (Ctrl+S)";
     this.btnRevert.disabled = !this.current || !dirty;
+    // Summary of the Config section.
+    const sum = byId("fileSum");
+    sum.textContent = this.current
+      ? `${this.current}.json${dirty ? " · unsaved" : ""}`
+      : "not saved";
+    sum.classList.toggle("warn", !this.current || dirty);
     if (!this.current) return this.status("Not saved to a file.", "warn");
     this.status(
       dirty

@@ -4,9 +4,9 @@
  */
 
 import * as THREE from "three";
-import { AZIMUTHS, D2R, SHEET } from "../constants.ts";
-import type { Pose } from "../types.ts";
-import { capture, loadRaw } from "../animation/pose.ts";
+import { AZIMUTHS, D2R, SHEET } from "../../../../../libs/3d-web/character/constants.ts";
+import type { Pose } from "../../../../../libs/3d-web/character/types.ts";
+import { capture, loadRaw } from "../../../../../libs/3d-web/character/pose.ts";
 
 export interface SpriteSheetResult {
   canvas: HTMLCanvasElement;

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "archetype": "tuft",
+  "style": "lowpoly",
+  "description": "Petites feuilles au sol (grass_leafs)",
+  "palette": {},
+  "params": {
+    "leaves": {
+      "count": 4,
+      "length": [0.16, 0.2],
+      "width": 0.06,
+      "angle": [40, 60],
+      "scatter": 0.03
+    }
+  }
+}

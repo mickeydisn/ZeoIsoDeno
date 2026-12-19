@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "group": "VoxRock",
+  "mgroup": "4xEnvItems",
+  "src": "voxel-env/VoxRock.png",
+  "imgType": "default",
+  "imgWidth": 192,
+  "imgHeight": 224,
+  "scall": true,
+  "images": [
+    {"row":0,"label":"vox_rockLarge"},
+    {"row":1,"label":"vox_rockSmall"},
+    {"row":2,"label":"vox_rocks"},
+    {"row":3,"label":"vox_rocksTall"},
+    {"row":4,"label":"vox_stone_largeC"},
+    {"row":5,"label":"vox_stone_largeD"},
+    {"row":6,"label":"vox_stone_largeF"},
+    {"row":7,"label":"vox_stone_smallC"},
+    {"row":8,"label":"vox_stone_smallG"},
+    {"row":9,"label":"vox_stone_smallH"},
+    {"row":10,"label":"vox_stone_smallI"},
+    {"row":11,"label":"vox_stone_smallTopA"},
+    {"row":12,"label":"vox_stone_smallTopB"},
+    {"row":13,"label":"vox_stone_tallA"},
+    {"row":14,"label":"vox_stone_tallB"},
+    {"row":15,"label":"vox_stone_tallE"},
+    {"row":16,"label":"vox_stone_tallF"},
+    {"row":17,"label":"vox_stone_tallH"},
+    {"row":18,"label":"vox_stone_tallJ"}
+  ]
+}

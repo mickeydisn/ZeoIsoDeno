@@ -13,6 +13,8 @@ import * as esbuild from "npm:esbuild@0.20.2";
 import { serveStatic as StaticRouterIso } from "./apps/game-iso/web/serveIso.ts";
 import { serveStatic as serveStaticPallet } from "./apps/other-tools/web/servePallet.ts";
 import { voxelRiggerRouter } from "./apps/asset-voxel-rigger/serve.ts";
+import { voxelEnvRouter } from "./apps/asset-voxel-env/serve.ts";
+import { voxelBuildingRouter } from "./apps/asset-voxel-building/serve.ts";
 import { buildingRouter } from "./apps/generator-building/serve.ts";
 import { buildingAssetRouter } from "./apps/generator-building-asset/serve.ts";
 import { composerRouter } from "./apps/asset-composer/serve.ts";
@@ -21,6 +23,7 @@ import { toolsCityRouter } from "./apps/generator-city/serve.ts";
 import { mapGeneratorRouter } from "./apps/generator-map/serve.ts";
 import { animGeneratorRouter } from "./apps/generator-animation/serve.ts";
 import { worldRouter } from "./apps/game-world/serve.ts";
+import { world3dRouter } from "./apps/game-world3d/serve.ts";
 import { assetManagerRouter } from "./apps/asset-manager/serve.ts";
 import { homeRouter } from "./apps/home/serve.ts";
 import { assetConfigRouter } from "./libs/server/assetConfigFiles.ts";
@@ -123,6 +126,10 @@ app.use(assetManagerRouter.allowedMethods());
 // /asset-voxel-rigger/  (Voxel Sprite Rigger)
 app.use(voxelRiggerRouter.routes());
 app.use(voxelRiggerRouter.allowedMethods());
+app.use(voxelEnvRouter.routes());
+app.use(voxelEnvRouter.allowedMethods());
+app.use(voxelBuildingRouter.routes());
+app.use(voxelBuildingRouter.allowedMethods());
 
 // /other-tools/
 const palletStaticRouter = new Router();
@@ -151,6 +158,9 @@ app.use(animGeneratorRouter.allowedMethods());
 // /game-world/  (saved worlds: map config + saved tiles, one db per world)
 app.use(worldRouter.routes());
 app.use(worldRouter.allowedMethods());
+// /game-world3d/  (3D world creator)
+app.use(world3dRouter.routes());
+app.use(world3dRouter.allowedMethods());
 
 console.log(`Server running on http://localhost:${port}`);
 

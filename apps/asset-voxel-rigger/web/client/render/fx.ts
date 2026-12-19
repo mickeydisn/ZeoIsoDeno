@@ -7,8 +7,8 @@
  */
 
 import * as THREE from "three";
-import { blend } from "../animation/pose.ts";
-import type { AppearanceConfig, OverlayState, Pose } from "../types.ts";
+import { blend } from "../../../../../libs/3d-web/character/pose.ts";
+import type { AppearanceConfig, OverlayState, Pose } from "../../../../../libs/3d-web/character/types.ts";
 
 export interface FxContext {
   world: THREE.Group;

@@ -7,7 +7,7 @@
 
 // ---------- server ----------
 
-export const SERVER_PORT = 8081;
+export const SERVER_PORT = 8090;
 
 // ---------- folders ----------
 
@@ -17,6 +17,12 @@ export const CONF_DIR = "iso-config";
 export const ASSET_CONF_DIR = `${CONF_DIR}/asset-manager`;
 /** Building generator configs. */
 export const BUILDING_CONF_DIR = `${CONF_DIR}/generator-building`;
+/**
+ * Building recipes (recipe compiler, @iso-engine/generator/building/recipe/): catalogue.json
+ * (the named layouts, as axes), themes/ and the banana3 roles. Not buildings themselves: kept
+ * out of BUILDING_CONF_DIR, whose every file is a building.
+ */
+export const BUILDING_RECIPE_DIR = `${CONF_DIR}/generator-building-recipe`;
 /** Row Composer configs. */
 export const COMPOSER_CONF_DIR = `${CONF_DIR}/asset-composer`;
 /** Sheet Editor configs: one <dir>.json per folder of ASSET_GEN_DIRECTORY_PATH. */
@@ -48,6 +54,17 @@ export const MAP_CONF_VERSION = 1;
 export const ANIM_CONF_DIR = `${CONF_DIR}/generator-animation`;
 /** Version written in every iso-config/generator-animation/*.json file. */
 export const ANIM_CONF_VERSION = 1;
+
+/** Voxel Environment (apps/asset-voxel-env): models (recipes) and sheets (the PNGs made from them). */
+export const VOXEL_ENV_CONF_DIR = `${CONF_DIR}/asset-voxel-env`;
+export const VOXEL_ENV_MODELS_DIR = `${VOXEL_ENV_CONF_DIR}/models`;
+export const VOXEL_ENV_SHEETS_DIR = `${VOXEL_ENV_CONF_DIR}/sheets`;
+export const VOXEL_ENV_CONF_VERSION = 1;
+/** Voxel Building: kits (recipes by archetype) and looks (the 3D drawing of a building of generator-building). */
+export const VOXEL_BUILDING_CONF_DIR = `${CONF_DIR}/asset-voxel-building`;
+export const VOXEL_BUILDING_KITS_DIR = `${VOXEL_BUILDING_CONF_DIR}/kits`;
+export const VOXEL_BUILDING_LOOKS_DIR = `${VOXEL_BUILDING_CONF_DIR}/looks`;
+export const VOXEL_BUILDING_CONF_VERSION = 1;
 /** Reference animation sheets (anim layout: 8 direction rows of 4 frames) the variants are made from. */
 export const ANIM_REF_DIR = "apps/generator-animation/image-reference";
 /** Folder of ASSET_GEN_DIRECTORY_PATH a variant exports to, unless it names another. */

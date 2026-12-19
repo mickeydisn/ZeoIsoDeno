@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "archetype": "tuft",
+  "style": "lowpoly",
+  "description": "Touffe de grandes feuilles pointues (plant_bush*)",
+  "palette": {},
+  "params": {
+    "leaves": {
+      "count": 4,
+      "length": [0.22, 0.28],
+      "width": 0.09,
+      "angle": [35, 55]
+    }
+  }
+}

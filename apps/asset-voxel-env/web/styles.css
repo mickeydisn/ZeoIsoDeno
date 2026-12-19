@@ -1,0 +1,39 @@
+/* Voxel Environment: layout and the app's own components only (theme.css, base.css hold the rest). */
+.workspace { --side-w: 260px; --insp-w: 360px; }
+
+.venv-stage { display: flex; flex-direction: column; gap: var(--gap); overflow: auto; padding: var(--gap); }
+.venv-top { display: flex; gap: var(--gap); flex-wrap: wrap; align-items: flex-start; }
+.venv-3d { display: flex; flex-direction: column; gap: 4px; }
+.venv-3d canvas { width: 300px; height: 340px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); }
+
+.venv-dirs, .venv-variants { display: flex; flex-wrap: wrap; gap: 6px; }
+.venv-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.venv-cell canvas { image-rendering: pixelated; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); }
+.venv-cell .cap { font-size: 11px; color: var(--muted); }
+.venv-cell.old canvas { border-style: dashed; }
+.venv-variants .venv-cell { cursor: pointer; }
+.venv-variants .venv-cell:hover canvas { border-color: var(--accent); }
+.venv-variants .venv-cell.is-active canvas { border: 2px solid var(--accent); }
+.venv-pager { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+
+.venv-field { display: grid; grid-template-columns: 1fr 70px 70px 22px; gap: 4px; align-items: center; margin-bottom: 3px; }
+.venv-field.text, .venv-field.bool { grid-template-columns: 1fr 144px 22px; }
+.venv-field .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.venv-field.changed .name { color: var(--accent); }
+.venv-field input { min-width: 0; }
+.venv-field .reset { padding: 0 4px; }
+.venv-field .reset[hidden] { display: none; }
+.venv-pal { display: grid; grid-template-columns: 1fr 60px 22px; gap: 4px; align-items: center; margin-bottom: 3px; }
+.venv-pal.changed .name { color: var(--accent); }
+.venv-json { width: 100%; min-height: 60px; font-family: var(--mono); font-size: 12px; }
+.venv-json.error { border-color: var(--danger); }
+.venv-row-model { font-size: 11px; color: var(--muted); margin-left: auto; }
+.sidebar .menu-item { display: flex; align-items: center; gap: 6px; }
+.sidebar .menu-item .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.insp-sec > summary h2 { white-space: nowrap; flex: none; }
+.insp-sec > summary .hint.warn { color: var(--danger); }
+.insp-sec > summary .hint.edited { color: var(--accent); }
+.inspector-body > p.hint { margin: 0 0 6px; }
+#inspector { display: flex; flex-direction: column; }
+#inspector > * { flex: none; }

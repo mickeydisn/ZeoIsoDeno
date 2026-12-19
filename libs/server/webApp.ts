@@ -18,7 +18,7 @@ import { configStoreRouter } from "./config/index.ts";
 
 /** Absolute path of a file or folder, relative to the calling module. */
 export function pathFrom(moduleUrl: string, rel: string): string {
-  return decodeURIComponent(new URL(rel, moduleUrl).pathname);
+  return decodeURIComponent(new URL(rel, moduleUrl).pathname).replace(/^\/([A-Za-z]:)/, "$1");
 }
 
 /** libs/web: the shared browser files. */
@@ -28,7 +28,7 @@ export const LIB_WEB_DIR = pathFrom(import.meta.url, "../web");
 export async function bundleTs(entry: string): Promise<string> {
   const result = await esbuild.build({
     plugins: [...denoPlugins()],
-    entryPoints: [entry],
+    entryPoints: [entry.replace(/^([A-Za-z]:)/, "file:///$1").replaceAll("\\", "/")],
     write: false,
     bundle: true,
     format: "esm",

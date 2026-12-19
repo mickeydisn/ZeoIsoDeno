@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "fence",
+  "style": "lowpoly",
+  "description": "Posts and three rails (Fence-B)",
+  "palette": {},
+  "params": {
+    "kind": "rails"
+  }
+}

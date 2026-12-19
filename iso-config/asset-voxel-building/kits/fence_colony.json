@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "fence",
+  "style": "lowpoly",
+  "description": "Colony: light bars",
+  "palette": { "base": "#7d8a93", "band": "#2f9e98", "post": "#cfd6db", "rail": "#e4e7ea", "panel": "#d6dde1", "frame": "#b7c1c8" },
+  "params": {
+    "kind": "bars"
+  }
+}

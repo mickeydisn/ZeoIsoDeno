@@ -7,7 +7,10 @@
  *   deno test -A iso-game/tests/layers_test.ts
  */
 import { assertEquals } from "@std/assert";
-import { dirname, fromFileUrl, join, relative, resolve } from "jsr:@std/path@1";
+import { dirname, fromFileUrl, join, relative as relativeOs, resolve } from "jsr:@std/path@1";
+
+/** Relative path with "/" on every system (Windows gives "\\"), as the rules and lists below are written. */
+const relative = (from: string, to: string) => relativeOs(from, to).replaceAll("\\", "/");
 
 const GAME = resolve(dirname(fromFileUrl(import.meta.url)), "..");
 const SPECIFIER =

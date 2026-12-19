@@ -67,8 +67,9 @@ export class InspectorView {
 
     if (!item) {
       this.root.replaceChildren(
-        this.section("config", "Config", "", [
+        this.section("config", "Settings", "", [
           h("p", { class: "hint" }, "No sheet."),
+          h("p", { class: "help" }, "Pick a sheet in the list on the left."),
         ]),
       );
     } else if (!entry) this.root.replaceChildren(...this.noConfig(item));
@@ -88,6 +89,7 @@ export class InspectorView {
       "details",
       {
         class: "insp-sec disclose",
+        id: `sec-${id}`,
         open: !this.closed.has(id),
         dataset: { sec: id },
       },
@@ -103,7 +105,7 @@ export class InspectorView {
 
   private noConfig(item: SheetItem): Node[] {
     return [
-      this.section("config", "Config", "none", [
+      this.section("config", "Settings", "none", [
         h(
           "p",
           { class: "hint" },
@@ -114,6 +116,11 @@ export class InspectorView {
           class: "primary",
           dataset: { action: "create" },
         }, "Create config"),
+        h(
+          "p",
+          { class: "help" },
+          "Creates a config for this sheet with default cells. Save it to write the file.",
+        ),
       ]),
       this.source(item),
     ];
@@ -134,7 +141,7 @@ export class InspectorView {
       "anim",
       "Animation",
       anim.play ? `${anim.fps} fps` : "off",
-      [fields],
+      [fields, h("p", { class: "help" }, "Preview only: Play animates the rows here, nothing is saved.")],
     );
   }
 
@@ -146,6 +153,11 @@ export class InspectorView {
     if (!link) {
       nodes.push(
         h("p", { class: "hint" }, "No Row Composer config exports this sheet."),
+        h(
+          "p",
+          { class: "help" },
+          "The Row Composer cuts sheets from sources. A sheet drawn by hand has no source.",
+        ),
       );
       return this.section("source", "Source", "", nodes);
     }
@@ -167,6 +179,11 @@ export class InspectorView {
     if (source) {
       nodes.push(h("p", { class: "hint mono" }, `Cut from ${source}/`));
     }
+    nodes.push(h(
+      "p",
+      { class: "help" },
+      "Opens the Row Composer on the group that exports this sheet.",
+    ));
     return this.section("source", "Source", link.config, nodes);
   }
 
@@ -209,6 +226,7 @@ export class InspectorView {
           spellcheck: false,
         }),
       ),
+      h("p", { class: "help" }, "Names the config file. Renaming it renames the file on save."),
       field(
         "Menu group (mgroup)",
         h("input", {
@@ -220,6 +238,7 @@ export class InspectorView {
           attrs: { list: "mgroups" },
         }),
       ),
+      h("p", { class: "help" }, "Groups the assets in the game's pickers."),
       h(
         "datalist",
         { id: "mgroups" },
@@ -238,6 +257,7 @@ export class InspectorView {
           ),
         ),
       ),
+      h("p", { class: "help" }, "How the sheet is cut: single cells, rows of directions or animations."),
       h(
         "div",
         { class: "field-row" },
@@ -275,6 +295,7 @@ export class InspectorView {
           attrs: { list: "sheetPaths" },
         }),
       ),
+      h("p", { class: "help" }, "Cell size in pixels, and the PNG this config reads."),
       h(
         "datalist",
         { id: "sheetPaths" },
@@ -328,7 +349,7 @@ export class InspectorView {
     return [
       this.section(
         "config",
-        "Config",
+        "Settings",
         `${config.group}.json${dirty ? " ●" : ""}`,
         nodes,
       ),
@@ -355,11 +376,16 @@ export class InspectorView {
             type: "button",
             dataset: { action: "defaultNames" },
             disabled: !config.images.length,
-          }, "Default names"),
+          }, "Reset names"),
+        ),
+        h(
+          "p",
+          { class: "help" },
+          "Use all or none switches every row of the sheet. Reset names gives each asset its default label.",
         )],
       ),
       this.usedBy(config),
-      this.section("file", "File", dirty ? "unsaved" : "", [
+      this.section("file", "Config file", dirty ? "unsaved" : "", [
         h("p", { class: "hint mono" }, `${state.confDir}/${config.group}.json`),
         h("button", {
           type: "button",
@@ -368,8 +394,8 @@ export class InspectorView {
         }, entry.file ? "Delete config" : "Discard config"),
         h(
           "p",
-          { class: "hint" },
-          "Save and Revert (header) act on this config; Ctrl+S saves it. The game reads the configs when it starts.",
+          { class: "help" },
+          "Removes the config, not the sheet. The game stops loading the sheet. Ctrl+S saves the config.",
         ),
       ]),
     ];
@@ -401,6 +427,11 @@ export class InspectorView {
         ),
       )]
       : [h("p", { class: "hint" }, "No building draws these assets.")];
+    body.push(h(
+      "p",
+      { class: "help" },
+      "Buildings that draw these assets. A link opens the tile in the Building Asset Editor.",
+    ));
     return this.section(
       "used",
       "Used by",

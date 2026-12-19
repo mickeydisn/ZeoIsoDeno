@@ -66,7 +66,7 @@ function renderEdgeTypeColors(cfg: BuildingConfig): string {
       }"> ${esc(t)}</label>`
     )
     .join("");
-  return `<details class="insp-sec disclose" data-open="edgeTypes"><summary><h2>Edge types</h2><span class="hint">color by type</span></summary>
+  return `<details class="insp-sec disclose" data-open="edgeTypes"><summary><h2>Edge colours</h2><span class="hint">one per edge type</span></summary>
     <div class="inspector-body inline-body">${inputs}</div></details>`;
 }
 
@@ -174,22 +174,22 @@ function renderLayer(
     ctx.depth[layer] ?? "-"
   } · ${own.length} edges · ${tiles.length} tiles</span></summary>
     <div class="inspector-body">
-    <div class="row"><label>layer color <input type="color" data-lcol="${y}" value="${
+    <div class="row"><label>Colour <input type="color" data-lcol="${y}" value="${
     layerColor(cfg, layer)
   }"></label>${
     layer === FIXED_LAYER
       ? `<span class="hint">fixed layer, shared by every preset</span>`
-      : `<label title="rename the layer everywhere: edges, links, tiles, phase targets">name <input data-rn="${y}" value="${y}" class="layer-name"></label>`
-  }<button data-dly="${y}">delete layer</button></div>
-    <h4>Tiles <span class="hint">by depth (sum of edge distances to null) · click for details</span></h4>
+      : `<label title="rename the layer everywhere: edges, links, tiles, phase targets">Name <input data-rn="${y}" value="${y}" class="layer-name"></label>`
+  }<button data-dly="${y}" class="end-btn" title="delete the layer, its edges, tiles and links (asks first)">Delete layer</button></div>
+    <h4>Tiles <span class="hint">nearest to the outside first · click a tile to edit its edges</span></h4>
     <div class="tiles">${tileRows}</div>
-    <button data-at="${y}">+ tile</button>
-    <h4>Links inside ${y}</h4>
-    <div class="pairs">${links}</div>
-    <button data-ap="${y}">+ link</button>
-    <details class="edges" data-open="edges:${y}"><summary>Edges · weight <span class="hint">× factor, computed weight per grow phase</span></summary>
+    <button data-at="${y}" title="add a tile to ${y}">+ Tile</button>
+    <h4>Links inside ${y} <span class="hint">edges of this layer that may touch</span></h4>
+    <div class="pairs">${links || `<span class="hint">No link inside the layer.</span>`}</div>
+    <button data-ap="${y}" title="link two edges of ${y}">+ Link inside</button>
+    <details class="edges" data-open="edges:${y}"><summary>Edges and weights <span class="hint">× factor, computed weight per grow phase</span></summary>
       ${renderEdgeRows(cfg, own, ctx)}
-      <div class="row"><input data-ne="${y}" placeholder="new edge (e.g. in)" class="new-edge"><button data-ae="${y}">+</button></div>
+      <div class="row"><input data-ne="${y}" placeholder="new edge type (e.g. in)" class="new-edge" title="Enter: add"><button data-ae="${y}" title="add this edge to ${y}">+ Edge</button></div>
     </details>
     </div>
   </details>`;
@@ -198,9 +198,13 @@ function renderLayer(
 export function renderLayersPanel(state: EditorState): string {
   const { cfg } = state;
   const ctx = layerContext(cfg);
-  return renderEdgeTypeColors(cfg) +
-    `<div class="panel-h"><h2>Layers</h2><p class="hint">by depth in the link graph, from X</p></div>` +
-    orderedLayers(cfg).map((l) => renderLayer(cfg, l, ctx, state.file)).join("");
+  const layers = orderedLayers(cfg);
+  return `<div class="panel-h layers-h"><h2>Layers</h2>
+      <span class="hint">${layers.length} layers · ${cfg.listFaceKey.length} tiles</span></div>
+    <p class="hint layers-hint">From X (outside) inwards.</p>
+    <p class="help layers-hint">Click a layer in the Layer graph to open its card; edit its tiles, edge weights and edge colours here.</p>` +
+    renderEdgeTypeColors(cfg) +
+    layers.map((l) => renderLayer(cfg, l, ctx, state.file)).join("");
 }
 
 export function bindLayersPanel(root: HTMLElement, ctx: EditorContext): void {
@@ -215,6 +219,15 @@ export function bindLayersPanel(root: HTMLElement, ctx: EditorContext): void {
       cfg().listFaceKey[dataNum(el, "tw")].weight = +el.value;
       ctx.sync();
     },
+  });
+
+  // Enter in a "new edge type" field: same as its + Edge button.
+  root.addEventListener("keydown", (ev) => {
+    const el = ev.target as HTMLElement;
+    if (ev.key !== "Enter" || !el.matches("[data-ne]")) return;
+    root.querySelector<HTMLButtonElement>(
+      `[data-ae="${CSS.escape(el.getAttribute("data-ne")!)}"]`,
+    )?.click();
   });
 
   delegate(root, "change", {
@@ -293,7 +306,9 @@ export function bindLayersPanel(root: HTMLElement, ctx: EditorContext): void {
       ctx.rerender();
     },
     "[data-dly]": (el) => {
-      deleteLayer(cfg(), data(el, "dly"));
+      const layer = data(el, "dly");
+      if (!confirm(`Delete the layer ${layer}, its edges, tiles and links? (Revert brings back the saved file.)`)) return;
+      deleteLayer(cfg(), layer);
       ctx.rerender();
     },
     "[data-dp]": (el) => {

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "archetype": "rock",
+  "style": "lowpoly",
+  "description": "Gros bloc arrondi (stone_largeD, stone_largeF)",
+  "palette": {},
+  "params": {
+    "height": [0.45, 0.55],
+    "radius": [0.45, 0.5],
+    "block": {
+      "sides": 8,
+      "taper": 0.2,
+      "jitter": 0.1,
+      "stretch": 0.9,
+      "cuts": 5,
+      "bevel": 0.45,
+      "tilt": 55,
+      "under": 0.35
+    }
+  }
+}

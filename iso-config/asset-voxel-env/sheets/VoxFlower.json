@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "out": "voxel-env/VoxFlower.png",
+  "rows": [
+    { "label": "vox_crops_bambooStageA", "model": "bamboo", "seed": 1, "overrides": { "growth": 0.65 } },
+    { "label": "vox_crops_bambooStageB", "model": "bamboo", "seed": 2 },
+    { "label": "vox_crops_wheatStageA", "model": "wheat", "seed": 3, "overrides": { "growth": 0.7 } },
+    { "label": "vox_crops_wheatStageB", "model": "wheat", "seed": 4, "overrides": { "crown": { "role": "ripe" } } },
+    { "label": "vox_flower_purpleA", "model": "flower_cup", "seed": 5 },
+    { "label": "vox_flower_purpleB", "model": "flower_petals", "seed": 6 },
+    { "label": "vox_flower_purpleC", "model": "flower_cup", "seed": 7, "overrides": { "heart": { "size": 0.028 }, "stem": { "height": 0.15 } } },
+    { "label": "vox_flower_redA", "model": "flower_bud", "seed": 8, "overrides": { "crown": { "role": "red" } } },
+    { "label": "vox_flower_redB", "model": "flower_petals", "seed": 9, "overrides": { "crown": { "role": "red" } } },
+    { "label": "vox_flower_redC", "model": "flower_cup", "seed": 10, "overrides": { "crown": { "role": "red" }, "heart": { "size": 0.028 } } },
+    { "label": "vox_flower_yellowA", "model": "flower_bud", "seed": 11, "overrides": { "crown": { "role": "yellow" }, "stem": { "height": 0.14 } } },
+    { "label": "vox_grass", "model": "grass", "seed": 12 },
+    { "label": "vox_grass_large", "model": "grass", "seed": 13, "overrides": { "leaves": { "count": 15, "scatter": 0.16 } } },
+    { "label": "vox_grass_leafs", "model": "leaves", "seed": 14 },
+    { "label": "vox_grass_leafsLarge", "model": "leaves", "seed": 15, "overrides": { "leaves": { "count": 14, "gap": 0.05, "scatter": 0.22 } } },
+    { "label": "vox_mushroom_red", "model": "mushroom", "seed": 16 },
+    { "label": "vox_mushroom_redGroup", "model": "mushroom", "seed": 17, "overrides": { "group": { "count": 3 } } },
+    { "label": "vox_mushroom_redTall", "model": "mushroom", "seed": 18, "overrides": { "cap": { "size": 0.065 }, "stalk": { "height": 0.2, "radius": 0.3 } } },
+    { "label": "vox_plant_bush", "model": "bush", "seed": 19 },
+    { "label": "vox_plant_bushDetailed", "model": "bush", "seed": 20, "overrides": { "leaves": { "angle": [25, 65], "count": 10, "length": [0.25, 0.33], "width": 0.08 } } },
+    { "label": "vox_plant_bushLarge", "model": "bush", "seed": 21, "overrides": { "leaves": { "count": 6, "width": 0.11 } } },
+    { "label": "vox_plant_bushLargeTriangle", "model": "bush_triangle", "seed": 22, "overrides": { "leaves": { "angle": [55, 65], "length": [0.38, 0.42] } } },
+    { "label": "vox_plant_bushSmall", "model": "bush", "seed": 23, "overrides": { "leaves": { "count": 3, "length": [0.2, 0.24], "width": 0.08 } } },
+    { "label": "vox_plant_bushTriangle", "model": "bush_triangle", "seed": 24 },
+    { "label": "vox_plant_flatShort", "model": "plant_flat", "seed": 25 },
+    { "label": "vox_plant_flatTall", "model": "plant_flat", "seed": 26, "overrides": { "leaves": { "angle": [5, 25], "count": 3, "length": [0.25, 0.33], "width": 0.06 } } }
+  ]
+}

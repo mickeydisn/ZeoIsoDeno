@@ -20,35 +20,47 @@
             <p>Pose a 3D voxel character joint by joint with rotation rings. Preview the animation cycle and export an 8-direction × 4-frame sprite sheet PNG.</p>
           </div>
           <div class="status" id="status"></div>
-          <div class="actions" id="topActions"></div>
         </div>
       </header>
 
       <div class="workspace">
         <aside class="sidebar">
-          <details class="insp-sec disclose" open>
-            <summary><h2>Sprite sheet</h2><span class="hint">8 angles × 4 frames</span></summary>
+          <!-- Left: how you look at the character. Right: the character itself. -->
+          <details class="insp-sec disclose" id="secCamera" open>
+            <summary><h2>Camera</h2><span class="hint" id="camSum">-35°</span></summary>
+            <div class="inspector-body">
+              <label
+                class="field inline">Angle <input type="range" id="ang" min="-180" max="180" value="-35"><span id="angV">-35°</span></label>
+              <p class="help">Turns the camera around the character, never the character itself.</p>
+              <div class="cam-row">
+                <div class="dpad"
+                  id="snap"><span class="dpad-c">cam</span></div>
+              </div>
+              <p class="help">The arrows snap the camera to one of the 8 sheet directions.</p>
+            </div>
+          </details>
+          <details class="insp-sec disclose" id="secPreview">
+            <summary><h2>Preview</h2><span class="hint" id="playSum">stopped · 6 fps</span></summary>
             <div class="inspector-body">
               <div class="btn-row">
                 <button type="button" class="primary big"
-                  id="renderAll">Render all animations</button>
+                  id="play" title="Play / stop the 4-frame cycle (Space)">▶ Play</button>
               </div>
-              <div id="renderMsg" class="hint"></div>
-            </div>
-          </details>
-          <details class="insp-sec disclose" open>
-            <summary><h2>Render conf</h2><span class="hint">sprite sheet zoom</span></summary>
-            <div class="inspector-body">
+              <p class="help">Plays the 4 frames of the current animation in a loop (Space).</p>
               <label
-                class="field inline">Zoom <input type="range" id="rZoom" min="2" max="12" step="0.5" value="6"><span id="rZoomV">6</span>×</label>
+                class="field inline">Speed <input type="range" id="fps" min="1" max="12" value="6"><span id="fpsV">6</span>fps</label>
+              <label
+                class="check"><input type="checkbox" id="smooth"> Smooth between frames</label>
+              <p class="help">Blends the poses between frames. It only changes the preview, not the exported sheet.</p>
             </div>
           </details>
-          <details class="insp-sec disclose">
-            <summary><h2>Stack render</h2><span class="hint">orthographic slices</span></summary>
+          <details class="insp-sec disclose" id="secStack">
+            <summary><h2>Stack render</h2><span class="hint" id="stkSum">off</span></summary>
             <div class="inspector-body">
               <div class="btn-row">
                 <button type="button" class="big" id="stkOn">Stack view</button>
               </div>
+              <p class="help">Shows (and exports) the character as stacked orthographic slices instead of the 3D view.</p>
               <label
                 class="field inline">Definition <input type="range" id="sD" min="16" max="128" step="8" value="64"><span id="sDV">64</span></label>
               <label
@@ -57,49 +69,24 @@
                 class="field inline">Scale <input type="range" id="sS" min="2" max="10" step=".5" value="6"><span id="sSV">6</span></label>
               <label
                 class="field inline">Tilt <input type="range" id="sE" min="15" max="90" value="35"><span id="sEV">35°</span></label>
+              <p class="help">Definition is the pixel size of each slice, slices is how many layers, scale zooms, tilt is the view angle.</p>
             </div>
           </details>
-          <details class="insp-sec disclose" open>
-            <summary><h2>Camera</h2><span class="hint">orbit angle</span></summary>
+          <details class="insp-sec disclose" id="secSheet">
+            <summary><h2>Sheet size</h2><span class="hint" id="expSum">zoom 6×</span></summary>
             <div class="inspector-body">
               <label
-                class="field inline">Angle <input type="range" id="ang" min="-180" max="180" value="-35"><span id="angV">-35°</span></label>
-              <div class="cam-row">
-                <div class="dpad"
-                  id="snap"><span class="dpad-c">cam</span></div>
-                <button type="button" id="rig" class="big"
-                  title="Show the joint markers and gizmo to pose the character">Rig: Off</button>
-              </div>
+                class="field inline">Zoom <input type="range" id="rZoom" min="2" max="12" step="0.5" value="6"><span id="rZoomV">6</span>×</label>
+              <p class="help">Zoom of the character in each tile. The sheet is 8 angles × 4 frames on a transparent background. Download it from the Character section.</p>
             </div>
-          </details>
-          <details class="insp-sec disclose" open>
-            <summary><h2>Preview</h2><span class="hint">playback speed</span></summary>
-            <div class="inspector-body">
-              <div class="btn-row">
-                <button type="button" class="primary big"
-                  id="play">Play</button>
-              </div>
-              <label
-                class="field inline">Speed <input type="range" id="fps" min="1" max="12" value="6"><span id="fpsV">6</span></label>
-              <label
-                class="check"><input type="checkbox" id="smooth"> Smooth between frames</label>
-            </div>
-          </details>
-          <details class="insp-sec disclose" open>
-            <summary><h2>Presets</h2><span class="hint">animation presets</span></summary>
-            <div class="inspector-body">
-              <label
-                class="field inline">Species <select id="species" aria-label="Character species"></select></label>
-            </div>
-            <div class="inspector-body" id="presets"></div>
           </details>
         </aside>
 
         <section class="main">
           <div id="view">
             <div
-              id="hint">Drag empty space to orbit the camera. Click a yellow dot (or pick a joint) and drag a ring. The character never turns: only the camera moves.</div>
-            <canvas id="stack" style="display:none;"></canvas>
+              id="hint">Drag empty space to orbit · click a yellow dot (or pick a joint in Joint) and drag a ring · keys: 1–4 frame, Space play, R/T rotate/move, Esc no joint.</div>
+            <canvas id="stack"></canvas>
           </div>
           <div id="sheetStage">
             <article class="sheet-row">
@@ -112,41 +99,54 @@
         </section>
 
         <aside class="inspector" id="inspector">
-          <details class="insp-sec disclose" open>
-            <summary><h2>Frame</h2><span class="hint">4 animation frames</span></summary>
+          <details class="insp-sec disclose config-sec" id="secConfig" open>
+            <summary><h2 id="configTitle">Character</h2><span class="hint" id="charSum">species · animation</span></summary>
+            <div class="inspector-body">
+            <div class="config-pick">
+              <select id="species" aria-label="Character species"></select>
+            </div>
+            <p class="help">The species sets the look and the parts. Changing it rebuilds the frames from the current animation.</p>
+            <div class="btn-row file-actions">
+              <button type="button" id="dlSheet"
+                title="Download the sheet of the current animation as a PNG">Download sheet</button>
+              <button type="button" class="primary" id="renderAll"
+                title="Render every animation preset and save the sheets into the asset folder">Render all</button>
+            </div>
+            <p class="help">Download saves the current sheet as a PNG. Render all builds every animation and saves the sheets in the asset folder.</p>
+            <div id="renderMsg" class="hint"></div>
+            </div>
+          </details>
+          <details class="insp-sec disclose" id="secAnimation" open>
+            <summary><h2>Animation</h2><span class="hint">preset</span></summary>
+            <div class="inspector-body">
+              <p class="help">Pick an animation: its 4 frames are loaded and the sheet re-renders.</p>
+              <div id="presets"></div>
+            </div>
+          </details>
+          <details class="insp-sec disclose" id="secFrame">
+            <summary><h2>Frame</h2><span class="hint" id="frameSum">1 / 4</span></summary>
             <div class="inspector-body">
               <div class="row fr" id="frames"></div>
-              <div class="btn-row" style="margin-top:6px;">
-                <button type="button" id="copyPrev">Copy previous frame</button>
-                <button type="button" id="resetJ">Reset joint</button>
-              </div>
-            </div>
-          </details>
-          <details class="insp-sec disclose" open>
-            <summary><h2>Effects</h2><span class="hint">props &amp; particles</span></summary>
-            <div class="inspector-body">
               <div class="btn-row">
-                <label
-                  class="check"><input type="checkbox" id="oStick"> Stick</label>
-                <label
-                  class="check"><input type="checkbox" id="oFx"> Swoosh</label>
-                <label
-                  class="check"><input type="checkbox" id="oJet"> Jetpack fog</label>
-                <label
-                  class="check"><input type="checkbox" id="oHead"> Head particles</label>
-                <select id="hMode" aria-label="Head particle pattern"></select>
-                <label
-                  class="check"><input type="checkbox" id="oSpeed"> Speed trail</label>
+                <button type="button" id="copyPrev"
+                  title="Replace this frame by the previous one">Copy previous frame</button>
+                <button type="button" id="resetFrame"
+                  title="Put back this frame as the animation preset made it">Reset frame</button>
               </div>
+              <p class="help">Keys: 1–4 pick a frame, ← → previous / next, Space plays. Copy previous starts a pose from the frame before it; Reset frame restores the animation preset.</p>
             </div>
           </details>
-          <details class="insp-sec disclose" open>
-            <summary><h2>Joint</h2><span class="hint">select and transform</span></summary>
+          <details class="insp-sec disclose" id="jointSec">
+            <summary><h2>Joint</h2><span class="hint" id="jointSum">none</span></summary>
             <div class="inspector-body">
-              <div class="btn-row" style="margin-bottom:6px;">
-                <button type="button" id="mRot" class="on">Rotate rings</button>
-                <button type="button" id="mMove">Move arrows</button>
+              <p class="help">Pick a joint (or click a yellow dot in the view) and drag a ring. Esc = no joint.</p>
+              <div class="btn-row">
+                <button type="button" id="rig"
+                  title="Show the joint markers and gizmo to pose the character">Rig: Off</button>
+                <button type="button" id="mRot" class="on" title="Gizmo rotates the joint (R)">Rotate (R)</button>
+                <button type="button" id="mMove" title="Gizmo moves the joint (T)">Move (T)</button>
               </div>
+              <p class="help">Rig shows the joint markers. Rotate (R) turns the joint, Move (T) shifts it.</p>
               <div id="joints"></div>
               <div class="cap">Rotation (degrees)</div>
               <div class="nums" id="rin">
@@ -161,10 +161,33 @@
                   aria-label="Position green axis">
                 <input type="number" step="0.1" aria-label="Position blue axis">
               </div>
+              <div class="btn-row">
+                <button type="button" id="resetJ"
+                  title="Put the selected joint back to its rest pose in this frame">Reset joint</button>
+              </div>
+              <p class="help">Type exact values, or drag in the view. Reset joint only affects this frame.</p>
             </div>
           </details>
-          <details class="insp-sec disclose" open>
-            <summary><h2>Parts</h2><span class="hint">show, color, size, round</span></summary>
+          <details class="insp-sec disclose" id="secEffects">
+            <summary><h2>Effects</h2><span class="hint" id="fxSum">none</span></summary>
+            <div class="inspector-body">
+              <p class="help">Animation presets switch these on by themselves. Tick one to force it on.</p>
+              <label
+                class="check"><input type="checkbox" id="oStick"> Stick</label>
+              <label
+                class="check"><input type="checkbox" id="oFx"> Swoosh</label>
+              <label
+                class="check"><input type="checkbox" id="oJet"> Jetpack fog</label>
+              <label
+                class="check"><input type="checkbox" id="oHead"> Head particles</label>
+              <label
+                class="field inline">Pattern <select id="hMode" aria-label="Head particle pattern"></select></label>
+              <label
+                class="check"><input type="checkbox" id="oSpeed"> Speed trail</label>
+            </div>
+          </details>
+          <details class="insp-sec disclose" id="secParts">
+            <summary><h2>Parts</h2><span class="hint" id="partSum">none edited</span></summary>
             <div class="inspector-body">
               <label
                 class="field inline">Group <select id="pgGroup" aria-label="Part group"></select></label>
@@ -178,21 +201,30 @@
                 class="field inline">Size <input type="range" id="pScale" min="0.2" max="2.5" step="0.05" value="1"><span id="pScaleV">1</span>×</label>
               <label
                 class="field inline">Round <input type="range" id="pRound" min="0" max="1" step="0.05" value="0"><span id="pRoundV">0</span></label>
-              <div class="btn-row" style="margin-top:6px;">
-                <button type="button" id="pReset">Reset</button>
+              <div class="btn-row">
+                <button type="button" id="pReset"
+                  title="Remove the edits of this group / part">Reset this</button>
+                <button type="button" class="danger" id="pResetAll"
+                  title="Remove the edits of every part">Reset all parts</button>
               </div>
+              <p class="help">Pick a group (or one part) to hide it, recolour it, resize it or round it. Reset this undoes the current group or part; Reset all parts undoes everything.</p>
             </div>
           </details>
-          <details class="insp-sec disclose" open>
-            <summary><h2>Colors &amp; light (JSON)</h2><span class="hint">appearance config</span></summary>
+          <details class="insp-sec disclose" id="secColors">
+            <summary><h2>Colors &amp; light</h2><span class="hint">JSON config</span></summary>
             <div class="inspector-body">
+              <p class="help">Edit, then Apply. Part ids are joint.index; "parts" overrides "palette".</p>
               <textarea id="cfg" spellcheck="false" rows="14"
                 aria-label="Appearance JSON"></textarea>
-              <div class="btn-row" style="margin-top:6px;">
+              <div class="btn-row">
                 <button type="button" class="primary big"
-                  id="cfgApply">Apply</button>
-                <button type="button" id="cfgLoad">Reload current</button>
+                  id="cfgApply" title="Apply the JSON (Ctrl+Enter)">Apply</button>
+                <button type="button" id="cfgLoad"
+                  title="Replace the text by the values in use now">Reload current</button>
+                <button type="button" id="cfgCopy"
+                  title="Copy the JSON to the clipboard">Copy</button>
               </div>
+              <p class="help">Apply uses the JSON now (Ctrl+Enter). Reload current rewrites the text from the values in use. Copy puts it on the clipboard.</p>
               <div id="cfgMsg" class="hint"></div>
             </div>
           </details>

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "archetype": "broadleaf",
+  "style": "lowpoly",
+  "description": "Couronne cubique et deux branches à boules",
+  "palette": {},
+  "params": {
+    "height": [0.8, 0.9],
+    "trunk": {
+      "bend": 0.06
+    },
+    "branches": {
+      "count": 2,
+      "start": 0.4,
+      "end": 0.6,
+      "angle": [55, 70],
+      "length": [0.2, 0.24],
+      "tip": [0.09, 0.11]
+    },
+    "crown": {
+      "size": [0.27, 0.3],
+      "tall": [1, 1.1],
+      "sides": 4,
+      "top": 0.8,
+      "bottom": 0.75,
+      "belly": 0.5
+    }
+  }
+}

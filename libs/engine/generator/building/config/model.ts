@@ -5,7 +5,7 @@ import type { BuildingConfig, TileDef } from "../types.ts";
 import { allLabels, edgeTypeOf, layerOf } from "./labels.ts";
 import { LayerGraph } from "./layerGraph.ts";
 
-export { allLabels, edgeTypeOf, labelsOfLayer, layerOf } from "./labels.ts";
+export { allLabels, baseEdgeType, edgeTypeOf, labelsOfLayer, layerOf } from "./labels.ts";
 
 /** Link steps of each layer from `root` (default X) in the layer graph. */
 export function layerDepth(cfg: BuildingConfig, root?: string): Record<string, number> {

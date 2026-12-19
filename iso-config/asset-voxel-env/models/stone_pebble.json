@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "archetype": "rock",
+  "style": "lowpoly",
+  "description": "Galet (stone_small*)",
+  "palette": {},
+  "params": {
+    "height": [0.25, 0.3],
+    "radius": [0.22, 0.26],
+    "block": {
+      "sides": 7,
+      "taper": 0.2,
+      "jitter": 0.1,
+      "cuts": 5,
+      "bevel": 0.45,
+      "tilt": 55,
+      "under": 0.4
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "archetype": "crop",
+  "style": "lowpoly",
+  "description": "Blé : tiges et épis",
+  "palette": {},
+  "params": {
+    "kind": "wheat",
+    "stalks": {
+      "count": 11,
+      "height": [0.55, 0.65],
+      "radius": 0.012,
+      "scatter": 0.22,
+      "gap": 0.05,
+      "sides": 4
+    }
+  }
+}
