@@ -14,11 +14,11 @@ Order: by risk, smallest first. One step = one commit. A step marked
 
 ## Step 0. Make the check a test
 
-- [ ] Copy the rules of `check-deps.ts` into `libs/tests/structure_test.ts`
+- [x] Copy the rules of `check-deps.ts` into `libs/tests/structure_test.ts`
   (or call the script from a test) with a `KNOWN` list of today's 66 broken
   imports. The test fails on a **new** broken import and on a fixed one still
   listed (same pattern as `iso-game/tests/layers_test.ts`, `PHASE_13`).
-- [ ] Link the skill from the root `AGENT.md` ("Structure rules:
+- [x] Link the skill from the root `AGENT.md` ("Structure rules:
   `.agent/cleaner/SKILL-clean-structure.md`").
 
 ---

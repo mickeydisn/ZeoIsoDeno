@@ -118,53 +118,67 @@ const ENGINE_LAYER: Record<string, number> = {
   registry: 6,
 };
 
-await walk("");
 const re =
   /(?:import|export)\s[^'"]*?from\s*["']([^"']+)["']|import\s*\(\s*["']([^"']+)["']|import\s+["']([^"']+)["']|new URL\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url|src=["']([^"'#?]+\.(?:ts|js))["']/g;
 
-const edges = new Map<string, Set<string>>();
-const bad = new Map<string, Set<string>>();
-for (const f of files) {
-  const txt = await Deno.readTextFile(ROOT + f);
-  for (const m of txt.matchAll(re)) {
-    const spec = m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5];
-    if (!spec) continue;
-    if (/^three(\/|$)/.test(spec) && !threeAllowed(moduleOf(f))) {
-      const k = `[R17 three.js only in iso-3d, libs/3d-web, voxel editors] ${moduleOf(f)} -> three`;
-      if (!bad.has(k)) bad.set(k, new Set());
-      bad.get(k)!.add(`${f}  =>  ${spec}`);
-      continue;
-    }
-    let target: string | null = null;
-    for (const [a, t] of Object.entries(ALIAS)) if (spec.startsWith(a)) target = t + spec.slice(a.length);
-    if (!target && spec.startsWith(".")) target = norm(f.replace(/[^/]*$/, "") + spec);
-    if (!target) continue;
-    const a = moduleOf(f), b = moduleOf(target);
-    if (a === b) continue;
-    const key = `${a} -> ${b}`;
-    if (!edges.has(key)) edges.set(key, new Set());
-    edges.get(key)!.add(`${f}  =>  ${target}`);
-    const r = rule(a, b, f);
-    if (r) {
-      const k = `[${r}] ${key}`;
-      if (!bad.has(k)) bad.set(k, new Set());
-      bad.get(k)!.add(`${f}  =>  ${target}`);
+/** Every module -> module edge, and the broken ones by rule. Keys: `[rule] a -> b`; values: `file  =>  target`. */
+export async function scan(): Promise<{ edges: Map<string, Set<string>>; bad: Map<string, Set<string>> }> {
+  files.length = 0;
+  await walk("");
+  const edges = new Map<string, Set<string>>();
+  const bad = new Map<string, Set<string>>();
+  for (const f of files) {
+    const txt = await Deno.readTextFile(ROOT + f);
+    for (const m of txt.matchAll(re)) {
+      const spec = m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5];
+      if (!spec) continue;
+      if (/^three(\/|$)/.test(spec) && !threeAllowed(moduleOf(f))) {
+        const k = `[R17 three.js only in iso-3d, libs/3d-web, voxel editors] ${moduleOf(f)} -> three`;
+        if (!bad.has(k)) bad.set(k, new Set());
+        bad.get(k)!.add(`${f}  =>  ${spec}`);
+        continue;
+      }
+      let target: string | null = null;
+      for (const [a, t] of Object.entries(ALIAS)) if (spec.startsWith(a)) target = t + spec.slice(a.length);
+      if (!target && spec.startsWith(".")) target = norm(f.replace(/[^/]*$/, "") + spec);
+      if (!target) continue;
+      const a = moduleOf(f), b = moduleOf(target);
+      if (a === b) continue;
+      const key = `${a} -> ${b}`;
+      if (!edges.has(key)) edges.set(key, new Set());
+      edges.get(key)!.add(`${f}  =>  ${target}`);
+      const r = rule(a, b, f);
+      if (r) {
+        const k = `[${r}] ${key}`;
+        if (!bad.has(k)) bad.set(k, new Set());
+        bad.get(k)!.add(`${f}  =>  ${target}`);
+      }
     }
   }
+  return { edges, bad };
 }
 
-const verbose = Deno.args.includes("-v");
-const print = (m: Map<string, Set<string>>) => {
-  for (const k of [...m.keys()].sort()) {
-    const s = [...m.get(k)!];
-    console.log(`${k}  (${s.length})`);
-    if (verbose || m === bad) for (const x of s.slice(0, 6)) console.log(`    ${x}`);
-  }
-};
+/** The broken imports as flat lines `file  =>  target` (or `=>  three`), sorted. */
+export async function brokenImports(): Promise<string[]> {
+  const { bad } = await scan();
+  return [...new Set([...bad.values()].flatMap((s) => [...s]))].sort();
+}
 
-if (Deno.args.includes("--all") || verbose) print(edges);
-else {
-  print(bad);
-  console.log(`\n${bad.size} broken module links, ${[...bad.values()].reduce((n, s) => n + s.size, 0)} imports.`);
-  if (bad.size) Deno.exit(1);
+if (import.meta.main) {
+  const { edges, bad } = await scan();
+  const verbose = Deno.args.includes("-v");
+  const print = (m: Map<string, Set<string>>) => {
+    for (const k of [...m.keys()].sort()) {
+      const s = [...m.get(k)!];
+      console.log(`${k}  (${s.length})`);
+      if (verbose || m === bad) for (const x of s.slice(0, 6)) console.log(`    ${x}`);
+    }
+  };
+
+  if (Deno.args.includes("--all") || verbose) print(edges);
+  else {
+    print(bad);
+    console.log(`\n${bad.size} broken module links, ${[...bad.values()].reduce((n, s) => n + s.size, 0)} imports.`);
+    if (bad.size) Deno.exit(1);
+  }
 }
