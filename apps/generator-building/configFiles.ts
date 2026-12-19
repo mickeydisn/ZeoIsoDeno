@@ -11,6 +11,8 @@
  *                                        JSON; 409 if it exists)
  *   DELETE /generator-building/api/configs/:name -> delete the file (not default.json)
  *
+ *   GET  /generator-building/api/assets, /image  -> libs/server/assetRoutes.ts (thumbnails of the tiles)
+ *
  * Names are restricted to [A-Za-z0-9_-] so they stay inside the folder.
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
@@ -19,6 +21,7 @@ import { exists, fail } from "../../libs/server/files.ts";
 import { BUILDING_CONF_DIR } from "@iso-engine/config/paths.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
+import { addAssetRoutes } from "../../libs/server/assetRoutes.ts";
 import { keepDrawings } from "@iso-engine/generator/building/assets/model.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 
@@ -60,6 +63,7 @@ function nameParam(
 
 /** Adds the API routes. Register before the /generator-building/(.*) static route. */
 export function addConfigRoutes(router: Router): void {
+  addAssetRoutes(router, "/generator-building/api", configStore);
   router.get("/generator-building/api/configs", async (ctx) => {
     ctx.response.body = await listConfigs();
   });

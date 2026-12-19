@@ -8,21 +8,19 @@
  *                                                             written (variants, pick, empty, rgb, rgbT), the rest
  *                                                             stays the stored one. If-Match: <rev> -> 409 if it changed.
  *   POST /generator-building-asset/api/configs/:name/duplicate  { to } -> a copy named `to` (409 if it exists)
- *   GET  /generator-building-asset/api/assets             -> { labels: [AssetLabelInfo] }
- *   GET  /generator-building-asset/api/image?path=<src>   -> a PNG of img/asset-opti
+ *   GET  /generator-building-asset/api/assets, /image     -> libs/server/assetRoutes.ts
  *
  * Every write goes through the config store (the Building Config Editor and the
  * pipeline hear it). No new config domain: this app writes generator-building.
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
-import { pathFrom } from "../../libs/server/webApp.ts";
-import { exists, fail } from "../../libs/server/files.ts";
+import { fail } from "../../libs/server/files.ts";
+import { addAssetRoutes } from "../../libs/server/assetRoutes.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, nameParam, writerOf } from "../../libs/server/config/http.ts";
 import { ConfigError, type ConfigStore } from "../../libs/server/config/store.ts";
-import { ASSET_DIRECTORY_PATH, BUILDING_CONF_DIR } from "@iso-engine/config/paths.ts";
-import { cleanRel } from "@iso-engine/core/path.ts";
-import { assetLabelIndex, assetLabelsOf } from "@iso-engine/asset/assetLabel.ts";
+import { BUILDING_CONF_DIR } from "@iso-engine/config/paths.ts";
+import { assetLabelsOf } from "@iso-engine/asset/assetLabel.ts";
 import type { TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
 import { applyDrawings, coverage } from "@iso-engine/generator/building/assets/model.ts";
 import { checkTileAssets } from "@iso-engine/generator/building/assets/check.ts";
@@ -30,7 +28,6 @@ import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { BuildingSummary } from "./web/types.ts";
 
 export const API = "/generator-building-asset/api";
-const ASSET_IMG_ABS = pathFrom(import.meta.url, `../../${ASSET_DIRECTORY_PATH}`);
 
 const ifMatch = (ctx: Context): string | undefined =>
   ctx.request.headers.get("If-Match")?.replace(/^W\/|"/g, "") || undefined;
@@ -109,19 +106,7 @@ export function addConfigRoutes(router: Router, store: ConfigStore = configStore
     }
   });
 
-  router.get(`${API}/assets`, async (ctx) => {
-    const { entries } = await store.readAll("asset-manager");
-    ctx.response.body = { labels: assetLabelIndex(entries.map((e) => e.value as TypeAssetGroupConfig)) };
-  });
-
-  router.get(`${API}/image`, async (ctx) => {
-    const rel = cleanRel(ctx.request.url.searchParams.get("path"));
-    const path = `${ASSET_IMG_ABS}/${rel}`;
-    if (!rel.toLowerCase().endsWith(".png") || !(await exists(path))) return fail(ctx, 404, "image not found");
-    ctx.response.type = "image/png";
-    ctx.response.headers.set("Cache-Control", "no-cache");
-    ctx.response.body = await Deno.readFile(path);
-  });
+  addAssetRoutes(router, API, store);
 }
 
 /**

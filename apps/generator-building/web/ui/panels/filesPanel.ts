@@ -2,7 +2,7 @@
  * "Config files" section, first of the side menu: the JSON files of iso-config/generator-building/
  * (served by configFiles.ts), one row each with Open and Delete (asks to
  * confirm in place); New saves the current config into a new file.
- * default.json is opened at start and cannot be deleted.
+ * default.json (or the file of the page's #<name>) is opened at start; default.json cannot be deleted.
  * Also drives the header: Reload, Revert, Save (Ctrl+S) and the status line.
  */
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
@@ -34,8 +34,14 @@ const api = <T>(path: string, init?: RequestInit): Promise<T> =>
 
 export class FilesPanel {
   private files: string[] = [];
-  /** File the current config was loaded from / saved to ("" = none). */
-  private current = "";
+  /** File the current config was loaded from / saved to ("" = none): state.file, and the page's #<name>. */
+  private get current(): string {
+    return this.ctx?.state.file ?? "";
+  }
+  private set current(name: string) {
+    this.ctx.state.file = name;
+    history.replaceState(null, "", name ? `#${encodeURIComponent(name)}` : location.pathname + location.search);
+  }
   /** Its rev when read or saved (If-Match of the next save: a change made elsewhere meanwhile answers 409). */
   private rev = "";
   /** JSON at the last load / save, to show unsaved changes. */
@@ -75,7 +81,10 @@ export class FilesPanel {
     this.render();
     try {
       await this.refreshList();
-      if (this.files.includes(TEMPLATE_NAME)) await this.load(TEMPLATE_NAME);
+      // #<name> (a link from the Building Asset Editor) opens that file, else default.json.
+      const wanted = decodeURIComponent(location.hash.slice(1)).split("/")[0];
+      const first = this.files.includes(wanted) ? wanted : TEMPLATE_NAME;
+      if (this.files.includes(first)) await this.load(first);
     } catch (e) {
       this.status(`File list unavailable: ${(e as Error).message}`, "error");
     }
