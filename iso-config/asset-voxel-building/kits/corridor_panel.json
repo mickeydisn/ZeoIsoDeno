@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "archetype": "corridor",
+  "style": "lowpoly",
+  "description": "Low panelled tunnel, flat slab (TunnelPath, corridor_*)",
+  "palette": {},
+  "params": {}
+}

@@ -22,6 +22,7 @@ import { summarize } from "../asset/composer/summary.ts";
 import { CONFIG_DOMAIN_IDS, type ConfigDomainId, domainInfo } from "./pipeline.ts";
 import { assetLabelsOf, itemAsset } from "../asset/assetLabel.ts";
 import { buildingLabels } from "../generator/building/assets/usage.ts";
+import { lookReads, VOXEL_BUILDING_GEN_DIR } from "../asset/voxelBuilding/relations.ts";
 
 /** "<domain>/<name>". */
 export type ConfigKey = `${ConfigDomainId}/${string}`;
@@ -64,18 +65,30 @@ const READS: Partial<Record<ConfigDomainId, (e: GraphEntry, all: GraphEntry[]) =
     const models = new Set((Array.isArray(rows) ? rows : []).map((r) => String(asRecord(r).model ?? "")));
     return all.filter((m) => m.domain === "asset-voxel-model" && models.has(m.name)).map((m) => configKey(m.domain, m.name));
   },
+  "asset-voxel-building": (e, all) => {
+    // A look reads its kits, the Voxel Environment models of their yards, and its building (generator-building).
+    const r = lookReads(e.value, (kit) => all.find((k) => k.domain === "asset-voxel-kit" && k.name === kit)?.value);
+    return all.filter((c) =>
+      (c.domain === "asset-voxel-kit" && r.kits.has(c.name)) ||
+      (c.domain === "asset-voxel-model" && r.models.has(c.name)) ||
+      (c.domain === "generator-building" && c.name === r.building)
+    ).map((c) => configKey(c.domain, c.name));
+  },
   "asset-sheet-editor": (e, all) =>
-    // An animation variant exports its sheets into img/asset-gen/<exportDir>; a Voxel Environment sheet into its out folder.
+    // An animation variant exports its sheets into img/asset-gen/<exportDir>; a Voxel Environment sheet into its out
+    // folder; a Voxel Building look into voxel-building.
     all.filter((v) =>
       (v.domain === "generator-animation" && asRecord(v.value).exportDir === e.name) ||
-      (v.domain === "asset-voxel-env" && voxelGenDir(v.value) === genDir(e.name))
+      (v.domain === "asset-voxel-env" && voxelGenDir(v.value) === genDir(e.name)) ||
+      (v.domain === "asset-voxel-building" && genDir(VOXEL_BUILDING_GEN_DIR) === genDir(e.name))
     ).map((v) => configKey(v.domain, v.name)),
   "asset-composer": (e, all) => {
     const source = summarize(e.name, e.value).source;
     // Its source folder's Sheet Editor config, and the Voxel Environment sheets written there (rendered in the same run).
     return all.filter((s) =>
       (s.domain === "asset-sheet-editor" && genDir(s.name) === source) ||
-      (s.domain === "asset-voxel-env" && voxelGenDir(s.value) === source)
+      (s.domain === "asset-voxel-env" && voxelGenDir(s.value) === source) ||
+      (s.domain === "asset-voxel-building" && genDir(VOXEL_BUILDING_GEN_DIR) === source)
     ).map((s) => configKey(s.domain, s.name));
   },
   "asset-manager": (e, all) => {
@@ -95,11 +108,17 @@ const READS: Partial<Record<ConfigDomainId, (e: GraphEntry, all: GraphEntry[]) =
     const found = assetsUsing(labels, all);
     const known = new Set(all.filter((m) => m.domain === "asset-manager").flatMap((m) => assetLabelsOf(m.value)));
     if ([...labels].some((l) => !known.has(l))) {
-      return all.filter((m) => m.domain === "asset-manager").map((m) => configKey(m.domain, m.name));
+      // Every manager config, but the Voxel Building's own exports: they read this building (no loop).
+      return all.filter((m) => m.domain === "asset-manager" && !madeFromVoxelBuilding(m.value))
+        .map((m) => configKey(m.domain, m.name));
     }
     return found;
   },
 };
+
+/** An Asset Manager config of a Voxel Building sheet (its src in voxel-building/). */
+const madeFromVoxelBuilding = (value: unknown): boolean =>
+  cleanRel(String(asRecord(value).src ?? "")).startsWith(`${VOXEL_BUILDING_GEN_DIR}/`);
 
 /** The Asset Manager configs that hold one of `labels`. */
 function assetsUsing(labels: Set<string>, all: GraphEntry[]): ConfigKey[] {

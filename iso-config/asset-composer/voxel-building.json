@@ -1,0 +1,1762 @@
+{
+  "version": 2,
+  "folder": "img",
+  "input_path": "asset-gen/voxel-building",
+  "output_path": "asset-opti/voxel-building",
+  "image_scale": 0.5,
+  "active_group": "vb_arcology_a",
+  "show_tiles": true,
+  "show_form": true,
+  "sheets": {
+    "vb_arcology_a.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_arcology_b.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_cargo_depot_a.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_default.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_dome_colony_a.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_greenhouse_farm_a.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_homestead_a.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_homestead_b.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_security_post_a.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_shed_a.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_shed_b.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_townhouse_a.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_townhouse_b.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "vb_tunnel_hub_a.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    }
+  },
+  "groups": [
+    {
+      "name": "_NOT_USED_",
+      "rows": []
+    },
+    {
+      "name": "vb_arcology_a",
+      "rows": [
+        {
+          "file": "vb_arcology_a.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_a.png",
+          "index": 27,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "vb_arcology_b",
+      "rows": [
+        {
+          "file": "vb_arcology_b.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "vb_arcology_b.png",
+          "index": 28,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "vb_cargo_depot_a",
+      "rows": [
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "vb_cargo_depot_a.png",
+          "index": 19,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "vb_default",
+      "rows": [
+        {
+          "file": "vb_default.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "vb_default.png",
+          "index": 18,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "vb_dome_colony_a",
+      "rows": [
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "vb_dome_colony_a.png",
+          "index": 18,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "vb_greenhouse_farm_a",
+      "rows": [
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "vb_greenhouse_farm_a.png",
+          "index": 34,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "vb_homestead_a",
+      "rows": [
+        {
+          "file": "vb_homestead_a.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_a.png",
+          "index": 32,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "vb_homestead_b",
+      "rows": [
+        {
+          "file": "vb_homestead_b.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "vb_homestead_b.png",
+          "index": 18,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "vb_security_post_a",
+      "rows": [
+        {
+          "file": "vb_security_post_a.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_security_post_a.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_security_post_a.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_security_post_a.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_security_post_a.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_security_post_a.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_security_post_a.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_security_post_a.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_security_post_a.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_security_post_a.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_security_post_a.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_security_post_a.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_security_post_a.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_security_post_a.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_security_post_a.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_security_post_a.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_security_post_a.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_security_post_a.png",
+          "index": 17,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "vb_shed_a",
+      "rows": [
+        {
+          "file": "vb_shed_a.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_a.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_a.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_a.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_a.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_a.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_a.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_a.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_a.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_a.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_a.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_a.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_a.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_a.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_a.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_a.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_a.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_a.png",
+          "index": 17,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "vb_shed_b",
+      "rows": [
+        {
+          "file": "vb_shed_b.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "vb_shed_b.png",
+          "index": 18,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "vb_townhouse_a",
+      "rows": [
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_a.png",
+          "index": 21,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "vb_townhouse_b",
+      "rows": [
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "vb_townhouse_b.png",
+          "index": 20,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "vb_tunnel_hub_a",
+      "rows": [
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "vb_tunnel_hub_a.png",
+          "index": 17,
+          "cells": []
+        }
+      ]
+    }
+  ]
+}

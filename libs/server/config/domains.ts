@@ -41,6 +41,7 @@ import {
   formatModel as formatVoxelModel,
   formatSheet as formatVoxelSheet,
 } from "@iso-engine/asset/voxelEnv/conf.ts";
+import { checkKit, checkLook, formatKit, formatLook } from "@iso-engine/asset/voxelBuilding/conf.ts";
 import { formatBuildingConfig } from "@iso-engine/generator/building/config/format.ts";
 import type { DomainHandler, DomainHandlers } from "./store.ts";
 
@@ -156,9 +157,26 @@ const voxelSheet: DomainHandler = {
   },
 };
 
+/** Voxel Building kits and looks: checked and formatted by the engine (@iso-engine/asset/voxelBuilding/conf.ts). */
+const voxelKit: DomainHandler = {
+  prepare(_name, value) {
+    const { conf, problems } = checkKit(value);
+    return problems.length ? { error: joinErrors(problems) } : { text: formatKit(conf) };
+  },
+};
+
+const voxelLook: DomainHandler = {
+  prepare(_name, value) {
+    const { conf, problems } = checkLook(value);
+    return problems.length ? { error: joinErrors(problems) } : { text: formatLook(conf) };
+  },
+};
+
 export const CONFIG_HANDLERS: DomainHandlers = {
   "asset-voxel-model": voxelModel,
   "asset-voxel-env": voxelSheet,
+  "asset-voxel-kit": voxelKit,
+  "asset-voxel-building": voxelLook,
   "asset-sheet-editor": sheetEditor,
   "asset-composer": composer,
   "asset-manager": assetManager,

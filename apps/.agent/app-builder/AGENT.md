@@ -175,7 +175,8 @@ app.use(myAppRouter.allowedMethods());
 Standalone ports already taken: 8081 (main server), 8082 (asset-composer),
 8083 (asset-manager), 8084 (generator-building), 8085 (asset-sheet-editor),
 8086 (generator-city), 8087 (home), 8088 (generator-map), 8089 (game-world),
-8090 (generator-building-asset), 8091 (game-world3d). The next free one is 8092.
+8090 (generator-building-asset), 8091 (game-world3d), 8092 (asset-voxel-env),
+8093 (asset-voxel-building). The next free one is 8094.
 
 ### API: `configFiles.ts`
 
@@ -805,6 +806,18 @@ starts at row `k × span`, so the slot views work as for a sheet.
   `/generator-building-asset/#<name>/<tile>[/<variant>]` that tile. Each app
   links to the other (the tile row's "Edit assets", the Layout editor button),
   and the Asset Manager's "Used by" links to the second.
+
+### Voxel Building
+
+- **3D drawing of the buildings**, `apps/asset-voxel-building/` (port 8093), engine `@iso-engine/asset/voxelBuilding/`.
+  Story: `apps/.agent/app-builder/STORY-voxel-building.md`.
+- **Configs** `iso-config/asset-voxel-building/`: `kits/<kit>.json` (domain `asset-voxel-kit`: a recipe, archetype
+  house | fence | corridor | yard, palette, params) and `looks/<look>.json` (domain `asset-voxel-building`: the kit of each
+  layer of a building, storeys, variants, per-tile overrides). `iso-config/generator-building/` is READ ONLY here.
+- **Builder**: a look's save renders `img/asset-gen/voxel-building/vb_<look>.png` (one row per tile, variant, level
+  slice); the composer and Asset Manager configs come from `tools/exports.ts`; `tools/looks.ts` makes a look per building.
+- **App**: Looks and Kits on the left, the whole building in 3D (three.js, `EnvOrbitView`) over the tiles with their 4
+  directions in the centre, the look / tile / kit inspector on the right. Deep link `#<look>[/<tile>]`.
 
 ### `@iso-engine/config/paths.ts`
 

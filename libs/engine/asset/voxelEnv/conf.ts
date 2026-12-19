@@ -24,7 +24,7 @@ const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 
 // ---------- params ----------
 
-function checkTree(raw: unknown, defs: ParamTree | undefined, path: string, problems: string[]): ParamTree {
+export function checkTree(raw: unknown, defs: ParamTree | undefined, path: string, problems: string[]): ParamTree {
   const out: ParamTree = {};
   if (!isObj(raw)) {
     if (raw !== undefined) problems.push(`${path}: must be an object`);
@@ -56,14 +56,14 @@ function checkTree(raw: unknown, defs: ParamTree | undefined, path: string, prob
 }
 
 /** Keys of `tree` in a fixed order: the archetype's first (its defaults' order), then the others by name. */
-function orderedKeys(tree: object, defs?: object): string[] {
+export function orderedKeys(tree: object, defs?: object): string[] {
   const known = defs ? Object.keys(defs).filter((k) => k in tree) : [];
   return [...known, ...Object.keys(tree).filter((k) => !known.includes(k)).sort()];
 }
 
 const leaf = (v: ParamValue): string => (Array.isArray(v) ? `[${v[0]}, ${v[1]}]` : JSON.stringify(v));
 
-function formatTree(tree: ParamTree, defs: ParamTree | undefined, depth: number): string {
+export function formatTree(tree: ParamTree, defs: ParamTree | undefined, depth: number): string {
   const keys = orderedKeys(tree, defs);
   if (!keys.length) return "{}";
   const pad = IND.repeat(depth + 1);
@@ -152,7 +152,7 @@ export function checkSheet(raw: unknown): { conf: SheetConf; problems: string[] 
 }
 
 /** One line of JSON for an overrides tree, keys by name. */
-function inlineTree(t: ParamTree): string {
+export function inlineTree(t: ParamTree): string {
   const keys = Object.keys(t).sort();
   return `{ ${keys.map((k) => `${JSON.stringify(k)}: ${isObj(t[k]) ? inlineTree(t[k] as ParamTree) : leaf(t[k] as ParamValue)}`).join(", ")} }`;
 }

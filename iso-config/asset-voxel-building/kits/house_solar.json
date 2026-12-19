@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "archetype": "house",
+  "style": "lowpoly",
+  "description": "Grey panels, hip roof covered with solar panels (Roof-B)",
+  "palette": {},
+  "params": {
+    "roof": {
+      "pitch": 0.8,
+      "panels": "solar"
+    }
+  }
+}

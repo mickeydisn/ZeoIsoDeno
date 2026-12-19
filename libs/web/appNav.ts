@@ -106,6 +106,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Assets",
   },
   {
+    id: "asset-voxel-building",
+    icon: "🏢",
+    name: "Voxel Building",
+    path: "/asset-voxel-building/",
+    hint: "3D buildings: a kit per layer of a building config, tiles and the whole building",
+    section: "Assets",
+  },
+  {
     id: "asset-manager",
     icon: "🗂️",
     name: "Asset Manager",

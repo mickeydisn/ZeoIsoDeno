@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "yard",
+  "style": "lowpoly",
+  "description": "Trees and bushes of the Voxel Environment",
+  "palette": {},
+  "params": {
+    "items": "env:pine_round,env:broadleaf,env:bush,env:small",
+    "count": [1, 2],
+    "empty": 0.4
+  }
+}

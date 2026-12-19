@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "fence",
+  "style": "lowpoly",
+  "description": "Posts and a mesh grid (Fence-C)",
+  "palette": {},
+  "params": {
+    "kind": "mesh"
+  }
+}

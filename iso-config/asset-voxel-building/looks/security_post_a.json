@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "security_post_a",
+  "description": "3D look of security_post_a: A guarded compound: hazard barriers, a radar tunnel network with antenna rooms, striped-roof barracks. Pillars, gates and dishes on the ground.",
+  "seed": 1,
+  "layers": {
+    "0": { "kit": "yard_crates", "variants": 4 },
+    "CL": { "kit": "corridor_panel" },
+    "F": { "kit": "fence_mesh" },
+    "H": { "kit": "house_panel", "storeys": "auto" }
+  },
+  "tiles": {}
+}

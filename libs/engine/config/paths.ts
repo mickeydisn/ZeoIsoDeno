@@ -54,6 +54,11 @@ export const VOXEL_ENV_CONF_DIR = `${CONF_DIR}/asset-voxel-env`;
 export const VOXEL_ENV_MODELS_DIR = `${VOXEL_ENV_CONF_DIR}/models`;
 export const VOXEL_ENV_SHEETS_DIR = `${VOXEL_ENV_CONF_DIR}/sheets`;
 export const VOXEL_ENV_CONF_VERSION = 1;
+/** Voxel Building: kits (recipes by archetype) and looks (the 3D drawing of a building of generator-building). */
+export const VOXEL_BUILDING_CONF_DIR = `${CONF_DIR}/asset-voxel-building`;
+export const VOXEL_BUILDING_KITS_DIR = `${VOXEL_BUILDING_CONF_DIR}/kits`;
+export const VOXEL_BUILDING_LOOKS_DIR = `${VOXEL_BUILDING_CONF_DIR}/looks`;
+export const VOXEL_BUILDING_CONF_VERSION = 1;
 /** Reference animation sheets (anim layout: 8 direction rows of 4 frames) the variants are made from. */
 export const ANIM_REF_DIR = "apps/generator-animation/image-reference";
 /** Folder of ASSET_GEN_DIRECTORY_PATH a variant exports to, unless it names another. */

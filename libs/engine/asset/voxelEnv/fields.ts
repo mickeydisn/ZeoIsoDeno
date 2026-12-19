@@ -95,26 +95,30 @@ export const FIELD_HELP: Record<string, string> = {
 
 const stepOf = (key: string, v: number): number => (INT_KEYS.has(key) ? 1 : Math.abs(v) >= 10 ? 1 : 0.01);
 
-function collect(tree: ParamTree, path: string[], out: EnvField[]) {
+function collect(tree: ParamTree, path: string[], out: EnvField[], help: Record<string, string> = FIELD_HELP) {
   for (const [k, v] of Object.entries(tree)) {
     const p = [...path, k];
     if (v && typeof v === "object" && !Array.isArray(v)) {
-      collect(v as ParamTree, p, out);
+      collect(v as ParamTree, p, out, help);
       continue;
     }
     const value = v as ParamValue;
     const kind: FieldKind = typeof value === "string" ? "text" : typeof value === "boolean" ? "bool" : "number";
     const num = typeof value === "number" ? value : isRange(value) ? value[1] : 0;
-    out.push({ path: p, kind, def: value, step: stepOf(k, num), int: INT_KEYS.has(k), help: FIELD_HELP[k] ?? "" });
+    out.push({ path: p, kind, def: value, step: stepOf(k, num), int: INT_KEYS.has(k), help: help[k] ?? FIELD_HELP[k] ?? "" });
   }
 }
 
 /** The fields of an archetype, grouped by their top-level key (loose values first, in group ""). */
 export function archetypeFields(archetype: string): EnvFieldGroup[] {
   const arch = ARCHETYPES.get(archetype);
-  if (!arch) return [];
+  return arch ? fieldsOf(arch.defaults) : [];
+}
+
+/** The fields of a tree of defaults (any generator's), grouped by their top-level key. */
+export function fieldsOf(defaults: ParamTree, help: Record<string, string> = FIELD_HELP): EnvFieldGroup[] {
   const all: EnvField[] = [];
-  collect(arch.defaults, [], all);
+  collect(defaults, [], all, help);
   const groups: EnvFieldGroup[] = [];
   for (const f of all) {
     const key = f.path.length > 1 ? f.path[0] : "";

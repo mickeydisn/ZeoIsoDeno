@@ -65,6 +65,12 @@ import { checkModel, checkSheet } from "@iso-engine/asset/voxelEnv/conf.ts";
 import { renderSheet as renderVoxelSheet } from "@iso-engine/asset/voxelEnv/sheet.ts";
 import { sheetOutput } from "@iso-engine/asset/voxelEnv/exports.ts";
 import type { ModelConf } from "@iso-engine/asset/voxelEnv/types.ts";
+import { BUILDING_CONF_DIR, VOXEL_BUILDING_KITS_DIR } from "@iso-engine/config/paths.ts";
+import { checkKit, checkLook } from "@iso-engine/asset/voxelBuilding/conf.ts";
+import { renderLookSheet } from "@iso-engine/asset/voxelBuilding/sheet.ts";
+import { lookOutput } from "@iso-engine/asset/voxelBuilding/exports.ts";
+import { kitEnvModels } from "@iso-engine/asset/voxelBuilding/relations.ts";
+import type { KitConf } from "@iso-engine/asset/voxelBuilding/types.ts";
 
 /** Bumped when a renderer changes: every output is rendered again. */
 export const RENDER_VERSION = 1;
@@ -440,6 +446,76 @@ const voxelEnvBuilder: Builder = {
   },
 };
 
+// ---------- asset-voxel-building ----------
+
+/** Bumped when the Voxel Building's kits or slicing change their pictures. */
+export const VOXEL_BUILDING_RENDER_VERSION = 1;
+
+/** A JSON file read and checked, or its problem. */
+async function readChecked<T>(abs: string, check: (raw: unknown) => { conf: T; problems: string[] }): Promise<T | string> {
+  try {
+    const { conf, problems } = check(JSON.parse(await Deno.readTextFile(abs)));
+    return problems.length ? problems[0] : conf;
+  } catch {
+    return "not found";
+  }
+}
+
+/**
+ * A Voxel Building look: its PNG (img/asset-gen/voxel-building/vb_<look>.png),
+ * rendered by the engine from the look, its building of generator-building
+ * (read only), its kits and the Voxel Environment models of their yards.
+ * Signature: all of these. A look that is gone leaves its PNG.
+ */
+const voxelBuildingBuilder: Builder = {
+  kind: "image",
+  async build(ctx, name, entry) {
+    const out: BuildResult = { files: [], issues: [] };
+    if (!entry) return out;
+    const { conf: look, problems } = checkLook(entry.value);
+    if (problems.length) return { files: [], issues: problems.map((p) => `${name}: ${p}`) };
+    const inputs: string[] = [];
+    const buildingAbs = `${ctx.root}/${BUILDING_CONF_DIR}/${look.building}.json`;
+    let building: unknown;
+    try {
+      building = JSON.parse(await Deno.readTextFile(buildingAbs));
+      inputs.push(buildingAbs);
+    } catch {
+      return { files: [], issues: [`${name}: building "${look.building}" not found`] };
+    }
+    const kits: Record<string, KitConf> = {};
+    const kitNames = new Set([...Object.values(look.layers), ...Object.values(look.tiles)].map((l) => l.kit).filter((k): k is string => !!k));
+    for (const k of kitNames) {
+      const abs = `${ctx.root}/${VOXEL_BUILDING_KITS_DIR}/${k}.json`;
+      const got = await readChecked(abs, checkKit);
+      if (typeof got === "string") out.issues.push(`kit ${k}: ${got}`);
+      else kits[k] = got, inputs.push(abs);
+    }
+    const models: Record<string, ModelConf> = {};
+    for (const m of new Set(Object.values(kits).flatMap(kitEnvModels))) {
+      const abs = `${ctx.root}/${VOXEL_ENV_MODELS_DIR}/${m}.json`;
+      const got = await readChecked(abs, checkModel);
+      if (typeof got === "string") out.issues.push(`model ${m}: ${got}`);
+      else models[m] = got, inputs.push(abs);
+    }
+    const rel = cleanRel(lookOutput(name));
+    const b = building as Record<string, unknown>;
+    const tiles = { startTileOptions: b.startTileOptions ?? [], listFaceKey: b.listFaceKey ?? [] };
+    const signature = JSON.stringify([RENDER_VERSION, VOXEL_BUILDING_RENDER_VERSION, look, tiles, kits, models]);
+    try {
+      const made = await output(ctx, rel, signature, inputs, () => {
+        const r = renderLookSheet(name, look, tiles as never, kits, models);
+        out.issues.push(...r.problems.map((p) => `${name}: ${p}`));
+        return Promise.resolve(r.image);
+      });
+      if (made) out.files.push(rel);
+    } catch (error) {
+      out.issues.push(`${name}: ${(error as Error).message}`);
+    }
+    return out;
+  },
+};
+
 // ---------- generator-building ----------
 
 /**
@@ -459,6 +535,7 @@ const buildingCheck: Builder = {
 
 export const BUILDERS: Partial<Record<ConfigDomainId, Builder>> = {
   "asset-voxel-env": voxelEnvBuilder,
+  "asset-voxel-building": voxelBuildingBuilder,
   "asset-sheet-editor": sheetBuilder,
   "asset-composer": composerBuilder,
   "asset-manager": managerCheck,

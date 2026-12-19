@@ -81,8 +81,12 @@ export class EnvOrbitView {
     this.draw();
   }
 
-  /** Shows `mesh` (replaces the previous one); aims at its middle height. */
-  setMesh(mesh: EnvMesh) {
+  /**
+   * Shows `mesh` (replaces the previous one); aims at its middle height.
+   * `frame`: aim at the middle of the mesh and move the camera back to see all of it (a whole
+   * building, wider than a tile); the camera keeps its direction.
+   */
+  setMesh(mesh: EnvMesh, frame = false) {
     if (this.object) {
       this.scene.remove(this.object);
       this.object.geometry.dispose();
@@ -91,7 +95,25 @@ export class EnvOrbitView {
     this.scene.add(this.object);
     let top = 0;
     for (let i = 2; i < mesh.positions.length; i += 3) top = Math.max(top, mesh.positions[i]);
-    this.controls.target.set(0, Math.max(0.2, top / 2), 0);
+    if (frame && mesh.positions.length) {
+      // Bounds in the model frame (x, y on the ground, z up), then the three.js frame (x, z, -y).
+      const lo = [Infinity, Infinity, 0], hi = [-Infinity, -Infinity, top];
+      for (let i = 0; i < mesh.positions.length; i += 3) {
+        for (let k = 0; k < 2; k++) {
+          lo[k] = Math.min(lo[k], mesh.positions[i + k]);
+          hi[k] = Math.max(hi[k], mesh.positions[i + k]);
+        }
+      }
+      const cx = (lo[0] + hi[0]) / 2, cy = (lo[1] + hi[1]) / 2, cz = top / 2;
+      const radius = Math.max(0.8, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], top) / 2);
+      const dir = this.camera.position.clone().sub(this.controls.target).normalize();
+      this.controls.target.set(cx, cz, -cy);
+      this.camera.position.copy(this.controls.target).addScaledVector(dir, radius * 2.6 + 1);
+      this.camera.far = Math.max(50, radius * 8);
+      this.camera.updateProjectionMatrix();
+    } else {
+      this.controls.target.set(0, Math.max(0.2, top / 2), 0);
+    }
     this.controls.update();
     this.draw();
   }

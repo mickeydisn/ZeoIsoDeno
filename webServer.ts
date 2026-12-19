@@ -14,6 +14,7 @@ import { serveStatic as StaticRouterIso } from "./apps/game-iso/web/serveIso.ts"
 import { serveStatic as serveStaticPallet } from "./apps/other-tools/web/servePallet.ts";
 import { voxelRiggerRouter } from "./apps/asset-voxel-rigger/serve.ts";
 import { voxelEnvRouter } from "./apps/asset-voxel-env/serve.ts";
+import { voxelBuildingRouter } from "./apps/asset-voxel-building/serve.ts";
 import { buildingRouter } from "./apps/generator-building/serve.ts";
 import { buildingAssetRouter } from "./apps/generator-building-asset/serve.ts";
 import { composerRouter } from "./apps/asset-composer/serve.ts";
@@ -127,6 +128,8 @@ app.use(voxelRiggerRouter.routes());
 app.use(voxelRiggerRouter.allowedMethods());
 app.use(voxelEnvRouter.routes());
 app.use(voxelEnvRouter.allowedMethods());
+app.use(voxelBuildingRouter.routes());
+app.use(voxelBuildingRouter.allowedMethods());
 
 // /other-tools/
 const palletStaticRouter = new Router();

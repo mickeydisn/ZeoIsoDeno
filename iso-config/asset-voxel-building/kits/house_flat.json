@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "house",
+  "style": "lowpoly",
+  "description": "Grey panels, flat roof with a low wall",
+  "palette": {},
+  "params": {
+    "roof": {
+      "kind": "flat"
+    }
+  }
+}

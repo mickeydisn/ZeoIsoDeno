@@ -21,6 +21,8 @@ import {
   COMPOSER_CONF_DIR,
   MAP_CONF_DIR,
   SHEET_EDITOR_CONF_DIR,
+  VOXEL_BUILDING_KITS_DIR,
+  VOXEL_BUILDING_LOOKS_DIR,
   VOXEL_ENV_MODELS_DIR,
   VOXEL_ENV_SHEETS_DIR,
 } from "./paths.ts";
@@ -29,6 +31,8 @@ import {
 export const CONFIG_DOMAIN_IDS = [
   "asset-voxel-model",
   "asset-voxel-env",
+  "asset-voxel-kit",
+  "asset-voxel-building",
   "asset-sheet-editor",
   "asset-composer",
   "asset-manager",
@@ -58,6 +62,14 @@ export const CONFIG_DOMAINS: Record<ConfigDomainId, ConfigDomainInfo> = {
   // Voxel Environment: a sheet reads the models it cites (READS); its PNG goes into img/asset-gen (step 6).
   "asset-voxel-model": { dir: VOXEL_ENV_MODELS_DIR, label: "Voxel Env models", dependsOn: [] },
   "asset-voxel-env": { dir: VOXEL_ENV_SHEETS_DIR, label: "Voxel Env sheets", dependsOn: ["asset-voxel-model"] },
+  // Voxel Building: a look reads its kits, the Voxel Environment models its yards use, and (READS) its
+  // building of generator-building, read from disk, never written. Its PNG goes into img/asset-gen/voxel-building.
+  "asset-voxel-kit": { dir: VOXEL_BUILDING_KITS_DIR, label: "Voxel Building kits", dependsOn: [] },
+  "asset-voxel-building": {
+    dir: VOXEL_BUILDING_LOOKS_DIR,
+    label: "Voxel Building looks",
+    dependsOn: ["asset-voxel-kit", "asset-voxel-model"],
+  },
   "asset-sheet-editor": { dir: SHEET_EDITOR_CONF_DIR, label: "Sheet Editor", dependsOn: [] },
   "asset-composer": { dir: COMPOSER_CONF_DIR, label: "Row Composer", dependsOn: ["asset-sheet-editor"] },
   "asset-manager": { dir: ASSET_CONF_DIR, label: "Asset Manager", dependsOn: ["asset-composer"] },
