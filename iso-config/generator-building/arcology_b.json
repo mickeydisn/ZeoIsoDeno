@@ -1,40 +1,48 @@
 {
-  "id": "cargo_depot",
-  "name": "Cargo Depot",
-  "description": "Ribbed warehouses and stacked cargo cubes in a yard of crates and barrels, closed by a solid metal fence; one loading tunnel.",
+  "id": "arcology_b",
+  "name": "Red Arcology",
+  "description": "Very complex: the Arcology layout in red rock country, Wall-B blocks and dome-roofed towers, peach with blue trim (layer colours), glass tunnels, crystals in the yard.",
+  "game": true,
   "version": 3,
   "phases": [
     {
       "kind": "grow",
-      "count": 45,
+      "count": 50,
       "target": "H",
-      "bias": "radial",
+      "bias": "focus",
       "targetFirst": true
     },
     {
       "kind": "grow",
-      "count": 14,
+      "count": 40,
       "target": "CL",
       "bias": "contain",
       "targetFirst": true
     },
     {
       "kind": "grow",
-      "count": 45,
+      "count": 30,
+      "target": "H",
+      "bias": "radial",
+      "targetFirst": true
+    },
+    {
+      "kind": "grow",
+      "count": 40,
       "target": "FP",
       "bias": "radial",
       "targetFirst": false
     },
     {
       "kind": "close",
-      "maxSteps": 380,
+      "maxSteps": 500,
       "select": "nearestToNull",
       "margin": 2,
       "repairs": 50
     }
   ],
-  "growLoopCount": 104,
-  "endLoopMax": 380,
+  "growLoopCount": 160,
+  "endLoopMax": 500,
   "faceLinkWeight": {
     "X": 0,
     "F_out": 32,
@@ -155,7 +163,7 @@
         null,
         null
       ],
-      "weight": 100,
+      "weight": 4,
       "allowMove": true,
       "isFrise": false,
       "color": "#5c6b7a",
@@ -181,7 +189,7 @@
         null,
         null
       ],
-      "weight": 100,
+      "weight": 4,
       "allowMove": true,
       "isFrise": false,
       "color": "#5c6b7a",
@@ -207,7 +215,7 @@
         "X",
         null
       ],
-      "weight": 100,
+      "weight": 4,
       "allowMove": true,
       "isFrise": false,
       "color": "#5c6b7a",
@@ -233,7 +241,7 @@
         "X",
         null
       ],
-      "weight": 100,
+      "weight": 4,
       "allowMove": true,
       "isFrise": false,
       "color": "#5c6b7a",
@@ -259,7 +267,7 @@
         "X",
         "X"
       ],
-      "weight": 100,
+      "weight": 1,
       "allowMove": true,
       "isFrise": false,
       "color": "#5c6b7a",
@@ -303,17 +311,10 @@
       "name": "T6",
       "variants": [
         {
-          "weight": 2,
-          "name": "plate",
+          "weight": 1,
+          "name": "solid",
           "assets": [
             { "key": "Fence-B_009", "keyR": 3, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "slats",
-          "assets": [
-            { "key": "Fence-B_003", "keyR": 3, "h": 0 }
           ]
         }
       ]
@@ -343,17 +344,10 @@
       "name": "T7",
       "variants": [
         {
-          "weight": 2,
-          "name": "plate",
+          "weight": 1,
+          "name": "solid",
           "assets": [
             { "key": "Fence-B_008", "keyR": 1, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "slats",
-          "assets": [
-            { "key": "Fence-B_002", "keyR": 1, "h": 0 }
           ]
         }
       ]
@@ -390,7 +384,7 @@
         "0_all",
         "0_all"
       ],
-      "weight": 100,
+      "weight": 80,
       "allowMove": true,
       "isFrise": true,
       "color": "#808080",
@@ -409,51 +403,37 @@
       "name": "T9",
       "variants": [
         {
-          "weight": 3,
-          "name": "empty",
-          "assets": []
+          "weight": 2,
+          "name": "crystals",
+          "assets": [
+            { "key": "rock_crystals", "keyR": 0, "h": 0 }
+          ]
+        },
+        {
+          "weight": 1,
+          "name": "crystals large",
+          "assets": [
+            { "key": "rock_crystalsLargeA", "keyR": 0, "h": 0 }
+          ]
+        },
+        {
+          "weight": 1,
+          "name": "meteor",
+          "assets": [
+            { "key": "meteor_detailed", "keyR": 0, "h": 0 }
+          ]
+        },
+        {
+          "weight": 1,
+          "name": "crater",
+          "assets": [
+            { "key": "crater", "keyR": 0, "h": 0 }
+          ]
         },
         {
           "weight": 2,
-          "name": "crate",
-          "assets": [
-            { "key": "crate", "keyR": 0, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "crate strong",
-          "assets": [
-            { "key": "crateStrong", "keyR": 0, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "barrel",
-          "assets": [
-            { "key": "barrel", "keyR": 0, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "barrels",
-          "assets": [
-            { "key": "barrels", "keyR": 0, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "barrels rail",
-          "assets": [
-            { "key": "barrels_rail", "keyR": 0, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "big barrel",
-          "assets": [
-            { "key": "machine_barrelLarge", "keyR": 0, "h": 0 }
-          ]
+          "name": "empty",
+          "assets": []
         }
       ]
     },
@@ -483,14 +463,14 @@
       "name": "T10",
       "variants": [],
       "rgb": [
-        128,
-        128,
-        120
+        176,
+        98,
+        70
       ],
       "rgbT": [
-        96,
-        96,
-        92
+        120,
+        64,
+        48
       ]
     },
     {
@@ -518,14 +498,14 @@
       "name": "T11",
       "variants": [],
       "rgb": [
-        120,
-        120,
-        114
+        168,
+        92,
+        66
       ],
       "rgbT": [
-        104,
-        104,
-        98
+        128,
+        70,
+        52
       ]
     },
     {
@@ -553,14 +533,14 @@
       "name": "T12",
       "variants": [],
       "rgb": [
-        112,
-        112,
-        108
+        160,
+        88,
+        62
       ],
       "rgbT": [
-        110,
-        110,
-        104
+        140,
+        78,
+        58
       ]
     },
     {
@@ -570,7 +550,7 @@
         "CL_outD",
         "CL_out"
       ],
-      "weight": 50,
+      "weight": 40,
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
@@ -589,7 +569,7 @@
       "variants": [
         {
           "weight": 1,
-          "name": "loading door",
+          "name": "door",
           "assets": [
             { "key": "TunnelDoor_003", "keyR": 1, "h": 0 }
           ]
@@ -622,16 +602,16 @@
       "variants": [
         {
           "weight": 1,
-          "name": "ribbed",
+          "name": "glass",
           "assets": [
-            { "key": "TunnelPath_007", "keyR": 1, "h": 0 }
+            { "key": "TunnelPath_009", "keyR": 1, "h": 0 }
           ]
         },
         {
           "weight": 1,
-          "name": "box",
+          "name": "plain",
           "assets": [
-            { "key": "TunnelPath_008", "keyR": 1, "h": 0 }
+            { "key": "TunnelPath_000", "keyR": 1, "h": 0 }
           ]
         }
       ]
@@ -662,9 +642,9 @@
       "variants": [
         {
           "weight": 1,
-          "name": "corner",
+          "name": "round window",
           "assets": [
-            { "key": "corridor_corner", "keyR": 3, "h": 0 }
+            { "key": "corridor_cornerRoundWindow", "keyR": 3, "h": 0 }
           ]
         }
       ]
@@ -676,7 +656,7 @@
         "CL_in",
         "CL_out"
       ],
-      "weight": 13,
+      "weight": 30,
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
@@ -709,7 +689,7 @@
         "CL_in",
         "CL_in"
       ],
-      "weight": 0,
+      "weight": 5,
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
@@ -730,7 +710,7 @@
           "weight": 1,
           "name": "cross",
           "assets": [
-            { "key": "corridor_cross", "keyR": 0, "h": 0 }
+            { "key": "TunnelXJoin_000", "keyR": 0, "h": 0 }
           ]
         }
       ]
@@ -742,7 +722,7 @@
         "H_out",
         "H_out"
       ],
-      "weight": 40,
+      "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "color": "#c97b5a",
@@ -760,39 +740,12 @@
       "name": "HouseSingle",
       "variants": [
         {
-          "weight": 2,
-          "name": "cube",
-          "assets": [
-            { "key": "Wall-Cube_001", "keyR": 0, "h": 0 }
-          ]
-        },
-        {
           "weight": 1,
-          "name": "cube door",
+          "name": "tower",
           "assets": [
-            { "key": "Wall-Cube_002", "keyR": 0, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "cube vents",
-          "assets": [
-            { "key": "Wall-Cube_004", "keyR": 0, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "cube stack",
-          "assets": [
-            { "key": "Wall-Cube_001", "keyR": 0, "h": 0 },
-            { "key": "Wall-Cube_005", "keyR": 0, "h": 1 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "pod",
-          "assets": [
-            { "key": "Wall-Cube_006", "keyR": 0, "h": 0 }
+            { "key": "Wall-Cube_004", "keyR": 0, "h": 0 },
+            { "key": "Wall-Cube_002", "keyR": 1, "h": 0 },
+            { "key": "Wall-Cube_006", "keyR": 0, "h": 2 }
           ]
         }
       ]
@@ -823,10 +776,13 @@
       "variants": [
         {
           "weight": 1,
-          "name": "ribbed",
+          "name": "tower",
           "assets": [
             { "key": "Wall-B_003", "keyR": 3, "h": 0 },
-            { "key": "Roof-C_002", "keyR": 1, "h": 1 }
+            { "key": "Wall-B_005", "keyR": 3, "h": 1 },
+            { "key": "Wall-B_005", "keyR": 3, "h": 2 },
+            { "key": "Wall-B_001", "keyR": 3, "h": 3 },
+            { "key": "Roof-Dome_002", "keyR": 1, "h": 4 }
           ]
         }
       ]
@@ -857,9 +813,9 @@
       "variants": [
         {
           "weight": 1,
-          "name": "ribbed",
+          "name": "roof",
           "assets": [
-            { "key": "Roof-C_001", "keyR": 3, "h": 1 }
+            { "key": "Roof-Dome_001", "keyR": 3, "h": 3 }
           ]
         }
       ]
@@ -890,18 +846,22 @@
       "variants": [
         {
           "weight": 2,
-          "name": "ribbed",
+          "name": "three floors",
           "assets": [
             { "key": "Wall-B_002", "keyR": 1, "h": 0 },
-            { "key": "Roof-C_000", "keyR": 3, "h": 1 }
+            { "key": "Wall-B_004", "keyR": 1, "h": 1 },
+            { "key": "Wall-B_004", "keyR": 1, "h": 2 },
+            { "key": "Roof-Dome_000", "keyR": 3, "h": 3 }
           ]
         },
         {
           "weight": 1,
-          "name": "louver",
+          "name": "three floors B",
           "assets": [
             { "key": "Wall-B_008", "keyR": 1, "h": 0 },
-            { "key": "Roof-C_003", "keyR": 3, "h": 1 }
+            { "key": "Wall-B_004", "keyR": 1, "h": 1 },
+            { "key": "Wall-B_000", "keyR": 1, "h": 2 },
+            { "key": "Roof-Dome_000", "keyR": 3, "h": 3 }
           ]
         }
       ]
@@ -938,7 +898,7 @@
         "H_eq",
         "H_eq"
       ],
-      "weight": 0,
+      "weight": 60,
       "allowMove": true,
       "isFrise": true,
       "color": "#c97b5a",
@@ -956,10 +916,26 @@
       "name": "HouseIn",
       "variants": [
         {
-          "weight": 1,
-          "name": "cube",
+          "weight": 2,
+          "name": "deck",
           "assets": [
-            { "key": "Wall-Cube_001", "keyR": 0, "h": 0 }
+            { "key": "Wall-Cube_004", "keyR": 0, "h": 3 }
+          ]
+        },
+        {
+          "weight": 1,
+          "name": "antenna",
+          "assets": [
+            { "key": "Wall-Cube_004", "keyR": 0, "h": 3 },
+            { "key": "Roof-Dome_004", "keyR": 0, "h": 4 }
+          ]
+        },
+        {
+          "weight": 1,
+          "name": "dome",
+          "assets": [
+            { "key": "Wall-Cube_004", "keyR": 0, "h": 3 },
+            { "key": "Roof-Dome_003", "keyR": 0, "h": 4 }
           ]
         }
       ]
@@ -981,5 +957,28 @@
     "outD": "#a64ca6",
     "all": "#e6e6e6",
     "eq": "#ce453b"
+  },
+  "sizes": [
+    {
+      "name": "small",
+      "grow": 90
+    },
+    {
+      "name": "medium",
+      "grow": 160
+    },
+    {
+      "name": "large",
+      "grow": 240
+    },
+    {
+      "name": "huge",
+      "grow": 320
+    }
+  ],
+  "layerTint": {
+    "H": "#H170_S160_C100_B100",
+    "CL": "#H170_S160_C100_B100",
+    "F": "#H170_S160_C100_B100"
   }
 }

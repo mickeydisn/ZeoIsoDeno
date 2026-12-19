@@ -1,21 +1,22 @@
 {
-  "id": "tunnel_hub",
-  "name": "Tunnel Hub",
-  "description": "A web of pressurised tunnels (every corridor style, crossings, airlock doors) linking a few small labs, inside a mesh fence. Tech on the ground.",
+  "id": "dome_colony_a",
+  "name": "Dome Colony",
+  "description": "A ring of dome-roofed habitats on red rock, short tunnels between them, a low barrier around. Rocks, crystals and craters outside.",
+  "game": true,
   "version": 3,
   "phases": [
     {
       "kind": "grow",
-      "count": 90,
-      "target": "CL",
-      "bias": "contain",
+      "count": 70,
+      "target": "H",
+      "bias": "radial",
       "targetFirst": true
     },
     {
       "kind": "grow",
-      "count": 14,
-      "target": "H",
-      "bias": "radial",
+      "count": 18,
+      "target": "CL",
+      "bias": "contain",
       "targetFirst": true
     },
     {
@@ -33,7 +34,7 @@
       "repairs": 50
     }
   ],
-  "growLoopCount": 134,
+  "growLoopCount": 118,
   "endLoopMax": 380,
   "faceLinkWeight": {
     "X": 0,
@@ -155,7 +156,7 @@
         null,
         null
       ],
-      "weight": 100,
+      "weight": 4,
       "allowMove": true,
       "isFrise": false,
       "color": "#5c6b7a",
@@ -181,7 +182,7 @@
         null,
         null
       ],
-      "weight": 100,
+      "weight": 4,
       "allowMove": true,
       "isFrise": false,
       "color": "#5c6b7a",
@@ -207,7 +208,7 @@
         "X",
         null
       ],
-      "weight": 100,
+      "weight": 4,
       "allowMove": true,
       "isFrise": false,
       "color": "#5c6b7a",
@@ -233,7 +234,7 @@
         "X",
         null
       ],
-      "weight": 100,
+      "weight": 4,
       "allowMove": true,
       "isFrise": false,
       "color": "#5c6b7a",
@@ -259,7 +260,7 @@
         "X",
         "X"
       ],
-      "weight": 100,
+      "weight": 1,
       "allowMove": true,
       "isFrise": false,
       "color": "#5c6b7a",
@@ -303,17 +304,10 @@
       "name": "T6",
       "variants": [
         {
-          "weight": 3,
-          "name": "mesh",
-          "assets": [
-            { "key": "Fence-B_001", "keyR": 3, "h": 0 }
-          ]
-        },
-        {
           "weight": 1,
-          "name": "mesh tall",
+          "name": "low",
           "assets": [
-            { "key": "Fence-B_007", "keyR": 3, "h": 0 }
+            { "key": "Fence-C_005", "keyR": 3, "h": 0 }
           ]
         }
       ]
@@ -343,17 +337,10 @@
       "name": "T7",
       "variants": [
         {
-          "weight": 3,
-          "name": "mesh",
-          "assets": [
-            { "key": "Fence-B_000", "keyR": 1, "h": 0 }
-          ]
-        },
-        {
           "weight": 1,
-          "name": "mesh tall",
+          "name": "low",
           "assets": [
-            { "key": "Fence-B_006", "keyR": 1, "h": 0 }
+            { "key": "Fence-C_004", "keyR": 1, "h": 0 }
           ]
         }
       ]
@@ -409,43 +396,43 @@
       "name": "T9",
       "variants": [
         {
-          "weight": 4,
+          "weight": 3,
           "name": "empty",
           "assets": []
         },
         {
           "weight": 1,
-          "name": "dish",
+          "name": "crystals",
           "assets": [
-            { "key": "satelliteDish_large", "keyR": 0, "h": 0 }
+            { "key": "rock_crystals", "keyR": 0, "h": 0 }
           ]
         },
         {
           "weight": 1,
-          "name": "small dish",
+          "name": "crystals large",
           "assets": [
-            { "key": "satelliteDish", "keyR": 0, "h": 0 }
+            { "key": "rock_crystalsLargeA", "keyR": 0, "h": 0 }
           ]
         },
         {
           "weight": 1,
-          "name": "generator",
+          "name": "meteor",
           "assets": [
-            { "key": "machine_generator", "keyR": 0, "h": 0 }
+            { "key": "meteor_detailed", "keyR": 0, "h": 0 }
           ]
         },
         {
           "weight": 1,
-          "name": "wireless",
+          "name": "crater",
           "assets": [
-            { "key": "machine_wireless", "keyR": 0, "h": 0 }
+            { "key": "crater", "keyR": 0, "h": 0 }
           ]
         },
         {
           "weight": 1,
-          "name": "barrels",
+          "name": "rocks",
           "assets": [
-            { "key": "barrels", "keyR": 0, "h": 0 }
+            { "key": "rocksTall", "keyR": 0, "h": 0 }
           ]
         }
       ]
@@ -476,14 +463,14 @@
       "name": "T10",
       "variants": [],
       "rgb": [
-        223,
-        129,
-        129
+        176,
+        98,
+        70
       ],
       "rgbT": [
         120,
-        79,
-        79
+        64,
+        48
       ]
     },
     {
@@ -512,13 +499,13 @@
       "variants": [],
       "rgb": [
         168,
-        77,
-        77
+        92,
+        66
       ],
       "rgbT": [
-        180,
-        95,
-        95
+        128,
+        70,
+        52
       ]
     },
     {
@@ -546,14 +533,14 @@
       "name": "T12",
       "variants": [],
       "rgb": [
-        163,
-        92,
-        92
+        160,
+        88,
+        62
       ],
       "rgbT": [
-        211,
-        130,
-        130
+        140,
+        78,
+        58
       ]
     },
     {
@@ -563,7 +550,7 @@
         "CL_outD",
         "CL_out"
       ],
-      "weight": 40,
+      "weight": 50,
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
@@ -581,31 +568,10 @@
       "name": "T13",
       "variants": [
         {
-          "weight": 2,
+          "weight": 1,
           "name": "door",
           "assets": [
-            { "key": "TunnelDoor_000", "keyR": 1, "h": 0 }
-          ]
-        },
-        {
-          "weight": 2,
-          "name": "door orange",
-          "assets": [
             { "key": "TunnelDoor_001", "keyR": 1, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "antenna",
-          "assets": [
-            { "key": "TunnelDoor_002", "keyR": 1, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "dark",
-          "assets": [
-            { "key": "TunnelDoor_003", "keyR": 1, "h": 0 }
           ]
         }
       ]
@@ -635,20 +601,6 @@
       "name": "T14",
       "variants": [
         {
-          "weight": 3,
-          "name": "detailed",
-          "assets": [
-            { "key": "corridor_detailed", "keyR": 1, "h": 0 }
-          ]
-        },
-        {
-          "weight": 2,
-          "name": "window",
-          "assets": [
-            { "key": "corridor_window", "keyR": 1, "h": 0 }
-          ]
-        },
-        {
           "weight": 2,
           "name": "plain",
           "assets": [
@@ -657,23 +609,9 @@
         },
         {
           "weight": 1,
-          "name": "solar",
-          "assets": [
-            { "key": "TunnelPath_003", "keyR": 1, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
           "name": "glass",
           "assets": [
             { "key": "TunnelPath_009", "keyR": 1, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "ribbed",
-          "assets": [
-            { "key": "TunnelPath_007", "keyR": 1, "h": 0 }
           ]
         }
       ]
@@ -703,24 +641,10 @@
       "name": "T15",
       "variants": [
         {
-          "weight": 2,
-          "name": "corner",
-          "assets": [
-            { "key": "corridor_corner", "keyR": 3, "h": 0 }
-          ]
-        },
-        {
           "weight": 1,
           "name": "round",
           "assets": [
             { "key": "corridor_cornerRound", "keyR": 3, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "round window",
-          "assets": [
-            { "key": "corridor_cornerRoundWindow", "keyR": 3, "h": 0 }
           ]
         }
       ]
@@ -732,7 +656,7 @@
         "CL_in",
         "CL_out"
       ],
-      "weight": 30,
+      "weight": 13,
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
@@ -765,7 +689,7 @@
         "CL_in",
         "CL_in"
       ],
-      "weight": 3,
+      "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
@@ -787,13 +711,6 @@
           "name": "cross",
           "assets": [
             { "key": "corridor_cross", "keyR": 0, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "cross B",
-          "assets": [
-            { "key": "TunnelXJoin_000", "keyR": 0, "h": 0 }
           ]
         }
       ]
@@ -857,10 +774,10 @@
       "variants": [
         {
           "weight": 1,
-          "name": "lab",
+          "name": "dome",
           "assets": [
-            { "key": "Wall-B_005", "keyR": 3, "h": 0 },
-            { "key": "Roof-B_002", "keyR": 1, "h": 1 }
+            { "key": "Wall-A_001", "keyR": 3, "h": 0 },
+            { "key": "Roof-Dome_002", "keyR": 1, "h": 1 }
           ]
         }
       ]
@@ -891,9 +808,9 @@
       "variants": [
         {
           "weight": 1,
-          "name": "lab",
+          "name": "dome",
           "assets": [
-            { "key": "Roof-B_001", "keyR": 3, "h": 1 }
+            { "key": "Roof-Dome_001", "keyR": 3, "h": 1 }
           ]
         }
       ]
@@ -923,19 +840,19 @@
       "name": "HouseWall",
       "variants": [
         {
-          "weight": 2,
-          "name": "window",
+          "weight": 3,
+          "name": "dome",
           "assets": [
-            { "key": "Wall-B_004", "keyR": 1, "h": 0 },
-            { "key": "Roof-B_000", "keyR": 3, "h": 1 }
+            { "key": "Wall-A_000", "keyR": 1, "h": 0 },
+            { "key": "Roof-Dome_000", "keyR": 3, "h": 1 }
           ]
         },
         {
           "weight": 1,
-          "name": "panel",
+          "name": "dome window",
           "assets": [
-            { "key": "Wall-B_000", "keyR": 1, "h": 0 },
-            { "key": "Roof-B_000", "keyR": 3, "h": 1 }
+            { "key": "Wall-A_004", "keyR": 1, "h": 0 },
+            { "key": "Roof-Dome_000", "keyR": 3, "h": 1 }
           ]
         }
       ]
@@ -1015,5 +932,19 @@
     "outD": "#a64ca6",
     "all": "#e6e6e6",
     "eq": "#ce453b"
-  }
+  },
+  "sizes": [
+    {
+      "name": "small",
+      "grow": 71
+    },
+    {
+      "name": "medium",
+      "grow": 118
+    },
+    {
+      "name": "large",
+      "grow": 177
+    }
+  ]
 }

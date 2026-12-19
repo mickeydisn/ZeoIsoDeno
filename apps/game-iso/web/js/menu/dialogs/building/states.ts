@@ -10,6 +10,8 @@ export interface BuildingConfigInfo {
   description: string;
   defaultGrowLoop: number;
   defaultEndLoop: number;
+  /** The config's sizes (grow steps in all; none: one, the phases' own). */
+  sizes?: { name: string; grow: number }[];
 }
 
 // ============================================================================

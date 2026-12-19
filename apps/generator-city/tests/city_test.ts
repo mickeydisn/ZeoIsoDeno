@@ -148,7 +148,7 @@ Deno.test("real iso-config/generator-city/*.json files read without problems", a
 Deno.test("server: the game's building types are the game configs of iso-config/generator-building", async () => {
   const types = await readBuildingTypes();
   const ids = types.map((t) => t.id);
-  assert(ids.includes("lab_border_a") && ids.includes("rlab_a"), ids.join(","));
+  assert(ids.includes("tunnel_hub_a") && ids.includes("shed_a"), ids.join(","));
   assert(!ids.includes("default"), "editor samples are not game buildings");
   assertEquals(
     parseBuildingTypes([

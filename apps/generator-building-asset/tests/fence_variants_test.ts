@@ -24,7 +24,8 @@ Deno.test("simple-fence: two fence variants 3:1, saved, placed mixed, listed in 
   try {
     const wall = readJson("asset-manager/Wall.json");
     await store.write("asset-manager", "Wall", wall);
-    await store.write("generator-building", "simple-fence", readJson("generator-building/simple-fence.json"));
+    const fixtures = new URL("../../../libs/engine/generator/building/tests/fixtures/", import.meta.url);
+    await store.write("generator-building", "simple-fence", JSON.parse(Deno.readTextFileSync(new URL("simple-fence.json", fixtures))));
 
     // In the app: every fence tile (not empty) gets "low" (weight 3) and "bend" (weight 1).
     const stored = (await store.read("generator-building", "simple-fence"))!;

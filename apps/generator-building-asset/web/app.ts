@@ -71,6 +71,7 @@ export class BuildingAssetApp implements AppContext {
     tab: "tile",
     filter: "all",
     seed: 1,
+    size: "",
     colourNames: {},
   };
   readonly images = new AssetImages([], imageUrl, () => this.imagesArrived());
@@ -512,6 +513,7 @@ export class BuildingAssetApp implements AppContext {
     if (saved.tab === "tile" || saved.tab === "building") p.tab = saved.tab;
     if (saved.filter === "all" || saved.filter === "none" || saved.filter === "issues") p.filter = saved.filter;
     if (typeof saved.seed === "number" && Number.isFinite(saved.seed)) p.seed = saved.seed;
+    if (typeof saved.size === "string") p.size = saved.size;
     if (saved.colourNames && typeof saved.colourNames === "object") p.colourNames = saved.colourNames as ViewPrefs["colourNames"];
   }
 }

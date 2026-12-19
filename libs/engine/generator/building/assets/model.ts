@@ -6,11 +6,14 @@
  * Every edit returns a new value and leaves its input unchanged, so the app
  * keeps an undo history of plain JSON states.
  */
-import type { BuildingConfig, TileAsset, TileDef, TilePick, TileVariant } from "../types.ts";
+import type { BuildingConfig, BuildingSize, TileAsset, TileDef, TilePick, TileVariant } from "../types.ts";
 import { formatSufix, parseSufix } from "../../../asset/sufix.ts";
 
 /** The fields of a tile the Building Asset Editor owns. */
 export const DRAWING_KEYS = ["pick", "variants", "empty", "rgb", "rgbT"] as const;
+
+/** The fields of the config the Building Asset Editor owns: the sizes, the layer colours. */
+export const CONFIG_DRAWING_KEYS = ["sizes", "layerTint"] as const;
 
 export interface TileDrawing {
   variants: TileVariant[];
@@ -32,7 +35,17 @@ export interface TileRef {
   tile: TileDef;
 }
 
-type Drawable = Pick<BuildingConfig, "startTileOptions" | "listFaceKey">;
+type Drawable = Pick<BuildingConfig, "startTileOptions" | "listFaceKey"> & Partial<Pick<BuildingConfig, "sizes" | "layerTint">>;
+
+/** `to` with the config drawing fields (sizes, layer colours) of `from` (the missing ones removed). */
+function withConfigDrawing<T extends Drawable>(to: T, from: Drawable): T {
+  const out = { ...to } as T & Record<string, unknown>;
+  for (const k of CONFIG_DRAWING_KEYS) {
+    if (from[k] !== undefined) out[k] = structuredClone(from[k]) as never;
+    else delete out[k];
+  }
+  return out;
+}
 
 // ---------- tiles ----------
 
@@ -93,10 +106,11 @@ export function editTileDrawing<T extends Drawable>(config: T, name: string, edi
 
 /**
  * `stored` with the drawing of every tile of `incoming` that has the same name
- * (the Building Asset Editor's save: faces, phases, everything else stay `stored`'s).
+ * and the sizes and layer colours of `incoming` (the Building Asset Editor's save: faces,
+ * phases, everything else stay `stored`'s).
  */
 export function applyDrawings<T extends Drawable>(stored: T, incoming: Drawable): T {
-  let out = stored;
+  let out = withConfigDrawing(stored, incoming);
   for (const t of tilesOf(incoming)) {
     if (t.name && tileByName(out, t.name)) out = setTileDrawing(out, t.name, drawingOf(t.tile));
   }
@@ -106,10 +120,10 @@ export function applyDrawings<T extends Drawable>(stored: T, incoming: Drawable)
 /**
  * `incoming` with the drawing of each of its tiles taken from the tile of the same
  * name in `stored` (the Building Config Editor's save: it never changes the drawing).
- * A new tile keeps its own (empty) drawing.
+ * A new tile keeps its own (empty) drawing; the sizes and layer colours stay `stored`'s.
  */
 export function keepDrawings<T extends Drawable>(incoming: T, stored: Drawable): T {
-  let out = incoming;
+  let out = withConfigDrawing(incoming, stored);
   for (const t of tilesOf(stored)) {
     if (t.name && tileByName(out, t.name)) out = setTileDrawing(out, t.name, drawingOf(t.tile));
   }
@@ -294,4 +308,45 @@ export function replaceColour<T extends Drawable>(config: T, from: string, to: s
 export function normalSufix(text: string): string {
   const v = parseSufix(text);
   return v ? formatSufix(v) : text;
+}
+
+// ---------- sizes ----------
+
+/** The grow steps of the config's phases, in all. */
+export const phaseGrowTotal = (config: Pick<BuildingConfig, "phases">): number =>
+  (config.phases ?? []).reduce((n, p) => n + (p.kind === "grow" ? p.count : 0), 0);
+
+/** The sizes to choose from: the config's, else one, "default", the phases' own counts. */
+export function buildingSizes(config: Pick<BuildingConfig, "phases" | "sizes">): BuildingSize[] {
+  const own = (config.sizes ?? []).filter((s) => s && Number.isFinite(s.grow) && s.grow > 0);
+  return own.length ? own : [{ name: "default", grow: phaseGrowTotal(config) }];
+}
+
+/** The size named `name`, else the one of the phases' own counts, else the first one. */
+export function sizeOf(config: Pick<BuildingConfig, "phases" | "sizes">, name: string | undefined): BuildingSize {
+  const all = buildingSizes(config);
+  const total = phaseGrowTotal(config);
+  return all.find((s) => s.name === name) ?? all.find((s) => s.grow === total) ?? all[0];
+}
+
+/** The config with `sizes` (an empty list removes the field: the phases' counts). */
+export function setSizes<T extends Drawable>(config: T, sizes: readonly BuildingSize[]): T {
+  const out = { ...config };
+  const clean = sizes.map((s) => ({ name: s.name.trim() || "size", grow: Math.max(1, Math.round(+s.grow || 1)) }));
+  if (clean.length) out.sizes = clean;
+  else delete out.sizes;
+  return out;
+}
+
+// ---------- layer colours ----------
+
+/** The config with layer `layer`'s colour (sufix text; "" removes it). */
+export function setLayerTint<T extends Drawable>(config: T, layer: string, sufix: string): T {
+  const tint = { ...(config.layerTint ?? {}) };
+  if (sufix) tint[layer] = sufix;
+  else delete tint[layer];
+  const out = { ...config };
+  if (Object.keys(tint).length) out.layerTint = tint;
+  else delete out.layerTint;
+  return out;
 }

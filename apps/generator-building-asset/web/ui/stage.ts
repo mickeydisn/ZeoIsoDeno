@@ -8,8 +8,10 @@
  *   pictures on each turn of the tile, on the right: click the one that fits,
  *   the other turns follow (its `keyR`).
  * - Building: `placeBuilding` on a flat map (the game's code: same seed, same
- *   building), every cell drawn with the variant it rolled. Seed, Re-roll,
- *   Re-roll variants (same layout). Click a cell: selects its tile type and variant.
+ *   building), every cell drawn with the variant it rolled. Size (the config's
+ *   sizes), Seed, Re-roll, Re-roll variants (same layout). Click a cell: selects
+ *   its tile type and variant.
+ * Both tabs draw the layer colours (`layerTint`) over the assets' own.
  * Drag to pan, wheel to zoom (kept in the view settings).
  */
 import { byId } from "../../../../libs/web/dom.ts";
@@ -29,9 +31,17 @@ import { MapStore } from "@iso-engine/map/store.ts";
 import { FlatSource } from "@iso-engine/map/source.ts";
 import { noSync } from "@iso-engine/map/sync.ts";
 import { MapActions } from "@iso-engine/map/actions/mapActions.ts";
-import { directionAt, directionOf, keyRFor, type PlacedCell, placeBuilding } from "@iso-engine/generator/building/place.ts";
+import {
+  directionAt,
+  directionOf,
+  keyRFor,
+  layerTintOf,
+  type PlacedCell,
+  placeBuilding,
+  tintedAssets,
+} from "@iso-engine/generator/building/place.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
-import { setAsset, variantShares } from "@iso-engine/generator/building/assets/model.ts";
+import { buildingSizes, setAsset, sizeOf, variantShares } from "@iso-engine/generator/building/assets/model.ts";
 import type { BuildingConfig, StageTab, TileRef } from "../types.ts";
 import type { AppContext } from "./context.ts";
 
@@ -90,6 +100,7 @@ export class StageView {
       const n = Math.round(Number((e.target as HTMLInputElement).value));
       if (Number.isFinite(n)) this.reroll(n, true);
     });
+    byId<HTMLSelectElement>("sizeSel").addEventListener("change", (e) => ctx.setPrefs({ size: (e.target as HTMLSelectElement).value }));
     byId("btnReroll").addEventListener("click", () => this.reroll());
     byId("btnRerollVariants").addEventListener("click", () => this.rerollVariants());
   }
@@ -114,8 +125,26 @@ export class StageView {
     byId("buildingTools").hidden = prefs.tab !== "building";
     const seed = byId<HTMLInputElement>("seed");
     if (document.activeElement !== seed) seed.value = String(prefs.seed);
+    this.renderSizes();
     this.host.className = `stage bg-${prefs.bg}`;
     this.redraw();
+  }
+
+  /** The Size menu: the config's sizes (none: "default", the phases' own counts). */
+  private renderSizes(): void {
+    const select = byId<HTMLSelectElement>("sizeSel");
+    const cfg = this.ctx.config;
+    const sizes = cfg ? buildingSizes(cfg) : [];
+    const current = cfg ? sizeOf(cfg, this.ctx.prefs.size).name : "";
+    const opts = sizes.map((s) => {
+      const o = document.createElement("option");
+      o.value = s.name;
+      o.textContent = `${s.name} · ${s.grow}`;
+      o.selected = s.name === current;
+      return o;
+    });
+    select.replaceChildren(...opts);
+    select.disabled = sizes.length < 2;
   }
 
   /** Draws again on the next frame (images arrived, a view setting changed). */
@@ -153,7 +182,8 @@ export class StageView {
     const ref = this.ctx.tile();
     if (!ref) return "Pick a tile type on the left.";
     const scale = this.ctx.prefs.scale;
-    const variants = ref.tile.variants;
+    const tint = layerTintOf(this.ctx.config!, ref.tile);
+    const variants = ref.tile.variants.map((v) => ({ ...v, assets: tintedAssets(v.assets, tint) }));
     const shares = variantShares(variants);
     const cols = Math.max(1, variants.length);
     // The box every stack of the tile needs, over the four rotations.
@@ -296,10 +326,11 @@ export class StageView {
   /** Places the building again when the config or the seeds changed. */
   private place(cfg: BuildingConfig): Placed {
     const seed = this.ctx.prefs.seed;
-    const key = `${this.ctx.current}|${seed}|${this.variantSeed}|${JSON.stringify(cfg)}`;
+    const size = sizeOf(cfg, this.ctx.prefs.size);
+    const key = `${this.ctx.current}|${seed}|${this.variantSeed}|${size.grow}|${JSON.stringify(cfg)}`;
     if (this.placed?.key === key) return this.placed;
     const map = new MapStore(new FlatSource(), { sync: noSync });
-    const result = placeBuilding(normalizeConfig(structuredClone(cfg)), map, 0, 0, null, {
+    const result = placeBuilding(normalizeConfig(structuredClone(cfg)), map, 0, 0, { grow: size.grow }, {
       seed,
       variantSeed: this.variantSeed ?? undefined,
     });
@@ -395,7 +426,7 @@ export class StageView {
     const rolls = sel && count.size
       ? ` · ${sel}: ${[...count].sort((a, b) => a[0] - b[0]).map(([v, n]) => (v < 0 ? `none ×${n}` : `v${v + 1} ×${n}`)).join(", ")}`
       : "";
-    return `Seed ${this.ctx.prefs.seed}${this.variantSeed !== null ? `, variants ${this.variantSeed}` : ""} · ${placed.cells.length} cells${rolls}. Click a cell to edit its tile type.`;
+    return `${sizeOf(cfg, this.ctx.prefs.size).name} · seed ${this.ctx.prefs.seed}${this.variantSeed !== null ? `, variants ${this.variantSeed}` : ""} · ${placed.cells.length} cells${rolls}. Click a cell to edit its tile type.`;
   }
 
   // ---------- pointer ----------

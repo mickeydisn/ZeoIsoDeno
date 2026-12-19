@@ -5,7 +5,7 @@ import { ConfigError, ConfigStore } from "../../../libs/server/config/store.ts";
 import { addConfigRoutes, duplicateBuilding, saveDrawings, summarize } from "../configFiles.ts";
 import type { BuildingConfig } from "../web/types.ts";
 
-const realDir = new URL("../../../iso-config/generator-building/", import.meta.url);
+const realDir = new URL("../../../libs/engine/generator/building/tests/fixtures/", import.meta.url);
 const house = JSON.parse(Deno.readTextFileSync(new URL("house_a.json", realDir))) as BuildingConfig;
 
 async function sandbox() {

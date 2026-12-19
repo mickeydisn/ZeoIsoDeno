@@ -124,12 +124,32 @@ export interface LegacyGrowLoop {
   close?: boolean;
 }
 
+/**
+ * A size the building grows at: `grow` steps in all, shared by its grow phases in their
+ * ratio (`withSteps` in place.ts).
+ */
+export interface BuildingSize {
+  name: string;
+  grow: number;
+}
+
 export interface BuildingConfig {
   id: string;
   name: string;
   description?: string;
   /** A building the game can place (listed by the game's catalogue). */
   game?: boolean;
+  /**
+   * The sizes to choose from (the Building Asset Editor's preview, the game's city);
+   * none: the phases' own counts. Edited by the Building Asset Editor.
+   */
+  sizes?: BuildingSize[];
+  /**
+   * Per layer: a colour change (sufix text, `#H<hue>_S<sat>_C<c>_B<b>`) over every asset
+   * of the layer's tiles, on top of each asset's own (`combineSufix`). Edited by the
+   * Building Asset Editor.
+   */
+  layerTint?: Record<string, string>;
   /** Config format version (2 = phases). */
   version?: number;
   /** Run in order after the start tile. */

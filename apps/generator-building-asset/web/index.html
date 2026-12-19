@@ -16,7 +16,8 @@
   over three columns:
   buildings and their tile types (ui/buildingList.ts, ui/tileList.ts) |
   the selected tile's variants in four rotations, or the placed building (ui/stage.ts), the issues |
-  the tile's drawing: pick, ground, variants, the stack of a variant, colours (ui/inspector.ts).
+  the tile's drawing: pick, ground, variants, the stack of a variant, colours; the building's sizes and
+  layer colours (ui/inspector.ts).
 -->
 <div id="buildingAsset" class="shell">
   <header class="top">
@@ -84,6 +85,7 @@
           <button type="button" role="tab" data-tab="building" aria-selected="false" title="The building placed on a flat map, each cell with its rolled variant (B)">Building</button>
         </div>
         <div class="stage-tools" id="buildingTools" hidden>
+          <label class="field inline" title="The building's sizes (grow steps in all): edit them in the Sizes section">Size <select id="sizeSel"></select></label>
           <label class="field inline">Seed <input id="seed" type="number" step="1" value="1"></label>
           <button type="button" id="btnReroll" title="A new seed: another layout and other looks (R)">Re-roll</button>
           <button type="button" id="btnRerollVariants" title="The same layout, other variant rolls (V)">Re-roll variants</button>

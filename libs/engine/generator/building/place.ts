@@ -9,6 +9,7 @@ import type { MapAction } from "../../map/actions/actions/registry.ts";
 import type { BuildingConfig, ClosePhase, GrowPhase, TileAsset, TileDef } from "./types.ts";
 import { type GenerationResult, generateLayout, type StartTileChoice } from "./generate/generator.ts";
 import { pickVariantIndex } from "./assets/pick.ts";
+import { combineSufix } from "../../asset/sufix.ts";
 
 /** The mark a building leaves on a tile (`tile.building`): what the debug panel shows. */
 export class BuildingMark {
@@ -91,6 +92,22 @@ export function rotated<T extends Keyed>(item: T, r: number): T {
   return out;
 }
 
+/** `assets` with the colour of their layer (`layerTint`) over their own sufix. */
+export function tintedAssets(assets: readonly TileAsset[], tint: string | undefined): TileAsset[] {
+  if (!tint) return [...assets];
+  return assets.map((a) => {
+    const sufix = combineSufix(a.sufix, tint);
+    const out = { ...a };
+    if (sufix) out.sufix = sufix;
+    else delete out.sufix;
+    return out;
+  });
+}
+
+/** The layer colour of tile `def` in `cfg` (start tiles: layer "start"). */
+export const layerTintOf = (cfg: Pick<BuildingConfig, "layerTint">, def: TileDef): string | undefined =>
+  cfg.layerTint?.[def.layer ?? "start"] || undefined;
+
 /** The actions that draw one tile of the building, in the rotation `r`, with its picked assets. */
 function drawTile(x: number, y: number, def: TileDef, r: number, lvl: number, assets: readonly TileAsset[]): MapAction[] {
   const out: MapAction[] = [];
@@ -114,27 +131,47 @@ function drawTile(x: number, y: number, def: TileDef, r: number, lvl: number, as
   return out;
 }
 
-/** The config with the caller's step counts: one grow phase of `grow` steps, one close phase of `close`. */
-function withSteps(cfg: BuildingConfig, grow: number, close: number): BuildingConfig {
+/**
+ * The config grown `grow` steps in all: its grow phases share them in their own ratio
+ * (a phase of 0 stays 0; none above 0: the first one takes them all). `close`: the
+ * steps of the first close phase (omitted: the config's).
+ */
+export function withSteps(cfg: BuildingConfig, grow: number, close?: number): BuildingConfig {
   const phases = structuredClone(cfg.phases);
-  const firstGrow = phases.find((p): p is GrowPhase => p.kind === "grow");
+  const grows = phases.filter((p): p is GrowPhase => p.kind === "grow");
+  const total = grows.reduce((n, p) => n + p.count, 0);
+  if (grows.length && total <= 0) grows[0].count = grow;
+  else if (total > 0) {
+    // Largest remainders: the counts add up to `grow` exactly.
+    const exact = grows.map((p) => (p.count * grow) / total);
+    const counts = exact.map(Math.floor);
+    let left = Math.round(grow) - counts.reduce((a, b) => a + b, 0);
+    const order = exact.map((e, i) => [e - counts[i], i] as const).sort((a, b) => b[0] - a[0]);
+    for (const [, i] of order) {
+      if (left <= 0) break;
+      if (grows[i].count > 0) {
+        counts[i]++;
+        left--;
+      }
+    }
+    grows.forEach((p, i) => (p.count = counts[i]));
+  }
   const firstClose = phases.find((p): p is ClosePhase => p.kind === "close");
-  if (firstGrow) firstGrow.count = grow;
-  if (firstClose) firstClose.maxSteps = close;
+  if (firstClose && close !== undefined) firstClose.maxSteps = close;
   return { ...cfg, phases };
 }
 
 /**
  * Grows a building of `cfg` at (x, y) on `map`. Frise tiles (roads) stay free.
  * Nothing is written: apply `actions` to the map and mark `cells` yourself.
- * `steps` are the grow / close step counts.
+ * `steps`: the grow steps in all (shared by the grow phases, `withSteps`) and the close steps.
  */
 export function placeBuilding(
   cfg: BuildingConfig,
   map: MapStore,
   x: number,
   y: number,
-  steps: { grow: number; close: number } | null = null,
+  steps: { grow: number; close?: number } | null = null,
   /**
    * The editor's own seed and start tile: one attempt with that seed (else the tile's seed, up to 5 tries).
    * `variantSeed`: the seed of the variant rolls (default: the layout's seed), to re-roll the looks only.
@@ -167,7 +204,10 @@ export function placeBuilding(
     if (!cell.configured || cell.blocked) continue;
     const def = cell.conf?.t;
     const variant = def ? pickVariantIndex(def, { seed: variantSeed, x: cell.x - x, y: cell.y - y }) : -1;
-    if (def) actions.push(...drawTile(cell.x, cell.y, def, cell.conf!.r, lvl, def.variants?.[variant]?.assets ?? []));
+    if (def) {
+      const assets = tintedAssets(def.variants?.[variant]?.assets ?? [], layerTintOf(cfg, def));
+      actions.push(...drawTile(cell.x, cell.y, def, cell.conf!.r, lvl, assets));
+    }
     cells.push({
       x: cell.x,
       y: cell.y,

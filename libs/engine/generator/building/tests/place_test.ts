@@ -8,7 +8,7 @@ import { expandRotations } from "../generate/faces.ts";
 import { normalizeConfig } from "../config/normalize.ts";
 import type { BuildingConfig, TileDef } from "../types.ts";
 
-const dir = new URL("../../../../../iso-config/generator-building/", import.meta.url);
+const dir = new URL("./fixtures/", import.meta.url);
 
 Deno.test("placeBuilding: a building on a flat map, frise tiles stay free", () => {
   const cfg = normalizeConfig(JSON.parse(Deno.readTextFileSync(new URL("house_a.json", dir))) as BuildingConfig);

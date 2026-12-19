@@ -13,6 +13,10 @@
  *   preview, text, the building's colours first).
  * - Building colours: every sufix of the building, its use count, a name
  *   (view state), edit one: every asset using it changes.
+ * - Sizes (config `sizes`): the grow steps the building can be grown at, shared by
+ *   its grow phases in their ratio; Preview shows one in the Building tab.
+ * - Layer colours (config `layerTint`): one colour change per layer, over every
+ *   asset of the layer's tiles (on top of their own sufix).
  */
 import { byId, h } from "../../../../libs/web/dom.ts";
 import { drawStackThumb } from "../../../../libs/web/assetStack.ts";
@@ -20,6 +24,11 @@ import {
   addAsset,
   addVariant,
   buildingColours,
+  phaseGrowTotal,
+  setLayerTint,
+  setSizes,
+  sizeOf,
+  tilesOf,
   duplicateVariant,
   moveAsset,
   moveVariant,
@@ -35,7 +44,7 @@ import { formatSufix, parseSufix, SUFIX_NEUTRAL, SUFIX_RANGES, type SufixValues 
 import type { TileAsset, TileRef } from "../types.ts";
 import type { AppContext } from "./context.ts";
 
-type SectionId = "tile" | "variants" | "stack" | "colour" | "bcolours";
+type SectionId = "tile" | "variants" | "stack" | "colour" | "bcolours" | "sizes" | "ltint";
 
 const hex = (rgb?: readonly number[]) =>
   rgb ? "#" + rgb.map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0")).join("") : "#000000";
@@ -52,6 +61,8 @@ const SLIDERS: [keyof SufixValues, string, string][] = [
 export class InspectorView {
   private readonly root = byId("inspector");
   private readonly closed = new Set<string>(["bcolours-tile"]);
+  /** The layer whose colour is being edited. */
+  private editingLayer: string | null = null;
   /** The building colour being edited: its text now (it changes as the sliders move). */
   private editingColour: string | null = null;
   private drag: { kind: "variant" | "asset"; index: number } | null = null;
@@ -85,7 +96,7 @@ export class InspectorView {
     if (!ctx.config) nodes.push(h("p", { class: "hint pad" }, "Pick a building on the left."));
     else if (!ref) {
       nodes.push(h("p", { class: "hint pad" }, "Pick a tile type on the left, or a cell of the Building tab."));
-      nodes.push(this.buildingColoursSec("bcolours"));
+      nodes.push(this.buildingColoursSec("bcolours"), this.sizesSec(), this.layerTintSec());
     } else {
       const d = ref.tile;
       nodes.push(this.tileSec(ref), this.variantsSec(ref));
@@ -93,7 +104,7 @@ export class InspectorView {
       if (v) nodes.push(this.stackSec(ref, ctx.sel.variant));
       const a = v?.assets[ctx.sel.asset ?? -1];
       if (a) nodes.push(this.colourSec(a));
-      nodes.push(this.buildingColoursSec("bcolours-tile"));
+      nodes.push(this.buildingColoursSec("bcolours-tile"), this.sizesSec(), this.layerTintSec());
     }
     this.root.replaceChildren(...nodes);
     this.drawCanvases();
@@ -321,7 +332,7 @@ export class InspectorView {
     ]);
   }
 
-  private sliders(values: SufixValues, target: "sufix" | "bcolour"): Node[] {
+  private sliders(values: SufixValues, target: "sufix" | "bcolour" | "ltint"): Node[] {
     return SLIDERS.map(([k, letter, title]) => {
       const r = SUFIX_RANGES[k];
       return h(
@@ -369,6 +380,81 @@ export class InspectorView {
       ...(colours.length ? [] : [h("p", { class: "hint" }, "No asset yet.")]),
       ...(editing && values ? [h("h3", { class: "sec" }, `Editing ${named[editing] || editing}`), ...this.sliders(values, "bcolour")] : []),
       h("p", { class: "hint" }, "Names are kept in this browser only. Editing a colour changes every asset that uses it."),
+    ]);
+  }
+
+  private sizesSec(): HTMLDetailsElement {
+    const cfg = this.ctx.config!;
+    const own = cfg.sizes ?? [];
+    const total = phaseGrowTotal(cfg);
+    const showing = sizeOf(cfg, this.ctx.prefs.size).name;
+    const phases = (cfg.phases ?? []).flatMap((p) => (p.kind === "grow" ? [`${p.target || "any"} ${p.count}`] : []));
+    const rows = own.map((sz, i) =>
+      h(
+        "div",
+        { class: `size-row${sz.name === showing ? " is-active" : ""}` },
+        h("input", { id: `size-name-${i}`, type: "text", value: sz.name, placeholder: "name", dataset: { f: "size-name", i: String(i) }, spellcheck: false }),
+        h("input", { id: `size-grow-${i}`, type: "number", min: "1", step: "1", value: String(sz.grow), title: "Grow steps in all", dataset: { f: "size-grow", i: String(i) } }),
+        h("button", { type: "button", dataset: { act: "size-show", name: sz.name }, title: "Show this size in the Building tab", disabled: sz.name === showing && this.ctx.prefs.tab === "building" }, "Preview"),
+        h("button", { type: "button", class: "ico", dataset: { act: "size-del", i: String(i) }, title: "Remove this size" }, "✕"),
+      )
+    );
+    return this.section("sizes", "Sizes", own.length ? `${own.length}` : "none", [
+      h("p", { class: "hint" }, `Grow phases: ${phases.join(" · ") || "none"} = ${total} steps. A size is the steps in all, shared by the phases in that ratio. The game's city picks one at random.`),
+      ...rows,
+      ...(own.length ? [] : [h("p", { class: "hint" }, `No sizes: the building grows at its phases' counts (${total}).`)]),
+      h(
+        "div",
+        { class: "btn-row" },
+        h("button", { type: "button", dataset: { act: "size-add" } }, "+ Size"),
+        own.length ? null : h("button", { type: "button", dataset: { act: "size-preset" }, title: "Small, medium, large: 60 %, 100 %, 150 % of the phases' steps" }, "Small / medium / large"),
+      ),
+    ]);
+  }
+
+  /** The layers that draw something (a tile of theirs has an asset). */
+  private drawnLayers(): string[] {
+    const out: string[] = [];
+    for (const t of tilesOf(this.ctx.config!)) {
+      if (!out.includes(t.layer) && t.tile.variants.some((v) => v.assets.length)) out.push(t.layer);
+    }
+    return out;
+  }
+
+  private layerTintSec(): HTMLDetailsElement {
+    const cfg = this.ctx.config!;
+    const tint = cfg.layerTint ?? {};
+    const layers = [...new Set([...this.drawnLayers(), ...Object.keys(tint)])];
+    const editing = this.editingLayer && layers.includes(this.editingLayer) ? this.editingLayer : null;
+    const rows = layers.map((layer) =>
+      h(
+        "div",
+        { class: `bcolour${layer === editing ? " is-active" : ""}` },
+        h("span", { class: "layer-dot", style: { background: cfg.layerColor?.[layer] ?? "#888" } }),
+        h(
+          "div",
+          { class: "bcolour-main" },
+          h("b", null, layer),
+          h("input", {
+            id: `ltint-text-${layer}`,
+            type: "text",
+            class: "mono",
+            value: tint[layer] ?? "",
+            placeholder: "no change",
+            dataset: { f: "ltint-text", layer },
+            spellcheck: false,
+          }),
+        ),
+        h("button", { type: "button", dataset: { act: "ltint-edit", layer } }, layer === editing ? "Done" : "Edit"),
+        tint[layer] ? h("button", { type: "button", class: "ico", dataset: { act: "ltint-clear", layer }, title: "No colour change" }, "✕") : null,
+      )
+    );
+    const values = editing ? parseSufix(tint[editing]) : null;
+    return this.section("ltint", "Layer colours", `${Object.keys(tint).length}`, [
+      h("p", { class: "hint" }, "One colour change per layer, over every asset of its tiles (on top of each asset's own colour). The game draws it too."),
+      ...rows,
+      ...(editing && values ? [h("h3", { class: "sec" }, `Layer ${editing}`), ...this.sliders(values, "ltint")] : []),
+      ...(editing && !values ? [h("p", { class: "hint" }, "This text is not one the editor reads: edit it above.")] : []),
     ]);
   }
 
@@ -475,6 +561,32 @@ export class InspectorView {
         return ctx.editTile((d) => setAsset(d, vi, ctx.sel.asset!, { sufix: undefined }), "colour");
       case "sufix-pick":
         return ctx.editTile((d) => setAsset(d, vi, ctx.sel.asset!, { sufix: btn.dataset.sufix }), "colour");
+      case "size-show":
+        ctx.setPrefs({ size: btn.dataset.name!, tab: "building" });
+        return this.render();
+      case "size-add": {
+        const own = ctx.config!.sizes ?? [];
+        const total = phaseGrowTotal(ctx.config!);
+        const last = own.at(-1)?.grow ?? total;
+        return ctx.editConfig((cfg) => setSizes(cfg, [...own, { name: `size ${own.length + 1}`, grow: Math.max(1, Math.round(last * 1.5)) }]), "add size");
+      }
+      case "size-preset": {
+        const total = Math.max(1, phaseGrowTotal(ctx.config!));
+        return ctx.editConfig((cfg) =>
+          setSizes(cfg, [
+            { name: "small", grow: Math.round(total * 0.6) },
+            { name: "medium", grow: total },
+            { name: "large", grow: Math.round(total * 1.5) },
+          ]), "sizes");
+      }
+      case "size-del":
+        return ctx.editConfig((cfg) => setSizes(cfg, (cfg.sizes ?? []).filter((_, k) => k !== i)), "remove size");
+      case "ltint-edit":
+        this.editingLayer = this.editingLayer === btn.dataset.layer ? null : btn.dataset.layer!;
+        ctx.sealHistory();
+        return this.render();
+      case "ltint-clear":
+        return ctx.editConfig((cfg) => setLayerTint(cfg, btn.dataset.layer!, ""), "layer colour");
       case "bcolour-edit":
         this.editingColour = this.editingColour === btn.dataset.sufix ? null : btn.dataset.sufix!;
         ctx.sealHistory();
@@ -532,6 +644,32 @@ export class InspectorView {
           text = formatSufix(values);
         } else text = input.value.trim();
         ctx.editTile((d) => setAsset(d, vi, ctx.sel.asset!, { sufix: text || undefined }), "colour", live ? `sufix:${ctx.sel.tile}:${vi}:${ctx.sel.asset}` : undefined);
+        if (!live) ctx.sealHistory();
+        return;
+      }
+      case "size-name":
+      case "size-grow": {
+        const own = [...(ctx.config!.sizes ?? [])];
+        if (!own[i]) return;
+        if (f === "size-grow") {
+          if (!Number.isFinite(num) || num < 1) return void (input.value = String(own[i].grow));
+          own[i] = { ...own[i], grow: Math.round(num) };
+        } else {
+          const name = input.value.trim();
+          if (!name || own.some((x, k) => k !== i && x.name === name)) return void (input.value = own[i].name);
+          if (ctx.prefs.size === own[i].name) ctx.setPrefs({ size: name });
+          own[i] = { ...own[i], name };
+        }
+        return ctx.editConfig((cfg) => setSizes(cfg, own), "size");
+      }
+      case "ltint-text":
+        return ctx.editConfig((cfg) => setLayerTint(cfg, input.dataset.layer!, input.value.trim()), "layer colour");
+      case "ltint": {
+        const layer = this.editingLayer;
+        if (!layer || !input.dataset.k) return;
+        const values = parseSufix(ctx.config!.layerTint?.[layer]) ?? { ...SUFIX_NEUTRAL };
+        values[input.dataset.k as keyof SufixValues] = num;
+        ctx.editConfig((cfg) => setLayerTint(cfg, layer, formatSufix(values)), "layer colour", live ? `ltint:${layer}` : undefined);
         if (!live) ctx.sealHistory();
         return;
       }

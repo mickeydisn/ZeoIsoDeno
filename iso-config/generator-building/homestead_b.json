@@ -1,40 +1,34 @@
 {
-  "id": "security_post",
-  "name": "Security Post",
-  "description": "A guarded compound: hazard barriers, a radar tunnel network with antenna rooms, striped-roof barracks. Pillars, gates and dishes on the ground.",
+  "id": "homestead_b",
+  "name": "Desert Homestead",
+  "description": "Medium: the Homestead layout in the desert, sand-coloured walls under dome roofs (layer colours), cacti and rocks behind a mesh fence.",
+  "game": true,
   "version": 3,
   "phases": [
     {
       "kind": "grow",
-      "count": 40,
-      "target": "CL",
-      "bias": "contain",
-      "targetFirst": true
-    },
-    {
-      "kind": "grow",
-      "count": 36,
+      "count": 30,
       "target": "H",
-      "bias": "radial",
+      "bias": "reach",
       "targetFirst": true
     },
     {
       "kind": "grow",
-      "count": 36,
+      "count": 30,
       "target": "FP",
       "bias": "radial",
       "targetFirst": false
     },
     {
       "kind": "close",
-      "maxSteps": 380,
+      "maxSteps": 300,
       "select": "nearestToNull",
       "margin": 2,
       "repairs": 50
     }
   ],
-  "growLoopCount": 112,
-  "endLoopMax": 380,
+  "growLoopCount": 60,
+  "endLoopMax": 300,
   "faceLinkWeight": {
     "X": 0,
     "F_out": 32,
@@ -155,7 +149,7 @@
         null,
         null
       ],
-      "weight": 100,
+      "weight": 4,
       "allowMove": true,
       "isFrise": false,
       "color": "#5c6b7a",
@@ -181,7 +175,7 @@
         null,
         null
       ],
-      "weight": 100,
+      "weight": 4,
       "allowMove": true,
       "isFrise": false,
       "color": "#5c6b7a",
@@ -207,7 +201,7 @@
         "X",
         null
       ],
-      "weight": 100,
+      "weight": 4,
       "allowMove": true,
       "isFrise": false,
       "color": "#5c6b7a",
@@ -233,7 +227,7 @@
         "X",
         null
       ],
-      "weight": 100,
+      "weight": 4,
       "allowMove": true,
       "isFrise": false,
       "color": "#5c6b7a",
@@ -259,7 +253,7 @@
         "X",
         "X"
       ],
-      "weight": 100,
+      "weight": 1,
       "allowMove": true,
       "isFrise": false,
       "color": "#5c6b7a",
@@ -304,16 +298,9 @@
       "variants": [
         {
           "weight": 1,
-          "name": "hazard",
+          "name": "mesh",
           "assets": [
-            { "key": "Fence-C_009", "keyR": 3, "h": 0 }
-          ]
-        },
-        {
-          "weight": 2,
-          "name": "grid",
-          "assets": [
-            { "key": "Fence-C_001", "keyR": 3, "h": 0 }
+            { "key": "Fence-B_005", "keyR": 3, "h": 0 }
           ]
         }
       ]
@@ -344,16 +331,9 @@
       "variants": [
         {
           "weight": 1,
-          "name": "hazard",
+          "name": "mesh",
           "assets": [
-            { "key": "Fence-C_008", "keyR": 1, "h": 0 }
-          ]
-        },
-        {
-          "weight": 2,
-          "name": "grid",
-          "assets": [
-            { "key": "Fence-C_000", "keyR": 1, "h": 0 }
+            { "key": "Fence-B_004", "keyR": 1, "h": 0 }
           ]
         }
       ]
@@ -409,38 +389,43 @@
       "name": "T9",
       "variants": [
         {
-          "weight": 4,
+          "weight": 2,
+          "name": "cactus",
+          "assets": [
+            { "key": "cactus_tall", "keyR": 0, "h": 0 }
+          ]
+        },
+        {
+          "weight": 2,
+          "name": "cactus small",
+          "assets": [
+            { "key": "cactus_short", "keyR": 0, "h": 0 }
+          ]
+        },
+        {
+          "weight": 1,
+          "name": "rock",
+          "assets": [
+            { "key": "rock_largeA", "keyR": 0, "h": 0 }
+          ]
+        },
+        {
+          "weight": 1,
+          "name": "stones",
+          "assets": [
+            { "key": "rocks_smallA", "keyR": 0, "h": 0 }
+          ]
+        },
+        {
+          "weight": 2,
           "name": "empty",
           "assets": []
-        },
-        {
-          "weight": 1,
-          "name": "pillar",
-          "assets": [
-            { "key": "pillarSquare", "keyR": 0, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "gate",
-          "assets": [
-            { "key": "gate_complex", "keyR": 0, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "dish",
-          "assets": [
-            { "key": "satelliteDish_detailed", "keyR": 0, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "wireless",
-          "assets": [
-            { "key": "machine_wirelessCable", "keyR": 0, "h": 0 }
-          ]
         }
+      ],
+      "rgb": [
+        200,
+        170,
+        118
       ]
     },
     {
@@ -469,14 +454,14 @@
       "name": "T10",
       "variants": [],
       "rgb": [
-        96,
-        104,
-        118
+        206,
+        176,
+        122
       ],
       "rgbT": [
-        70,
-        76,
-        88
+        168,
+        140,
+        94
       ]
     },
     {
@@ -504,14 +489,14 @@
       "name": "T11",
       "variants": [],
       "rgb": [
-        90,
-        98,
-        112
+        198,
+        168,
+        116
       ],
       "rgbT": [
-        78,
-        84,
-        98
+        176,
+        148,
+        100
       ]
     },
     {
@@ -539,13 +524,13 @@
       "name": "T12",
       "variants": [],
       "rgb": [
-        84,
-        92,
-        106
+        190,
+        160,
+        110
       ],
       "rgbT": [
-        86,
-        92,
+        184,
+        154,
         106
       ]
     },
@@ -556,7 +541,7 @@
         "CL_outD",
         "CL_out"
       ],
-      "weight": 50,
+      "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
@@ -575,16 +560,9 @@
       "variants": [
         {
           "weight": 1,
-          "name": "antenna",
-          "assets": [
-            { "key": "TunnelDoor_002", "keyR": 1, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
           "name": "door",
           "assets": [
-            { "key": "TunnelDoor_000", "keyR": 1, "h": 0 }
+            { "key": "TunnelDoor_001", "keyR": 1, "h": 0 }
           ]
         }
       ]
@@ -596,7 +574,7 @@
         "CL_in",
         "CL_out"
       ],
-      "weight": 100,
+      "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
@@ -614,31 +592,10 @@
       "name": "T14",
       "variants": [
         {
-          "weight": 2,
+          "weight": 1,
           "name": "plain",
           "assets": [
-            { "key": "TunnelPath_002", "keyR": 1, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "turret",
-          "assets": [
-            { "key": "TunnelPath_004", "keyR": 1, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "radar",
-          "assets": [
-            { "key": "TunnelPath_006", "keyR": 1, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "dish",
-          "assets": [
-            { "key": "TunnelPath_003", "keyR": 1, "h": 0 }
+            { "key": "corridor_detailed", "keyR": 1, "h": 0 }
           ]
         }
       ]
@@ -650,7 +607,7 @@
         "CL_out",
         "CL_out"
       ],
-      "weight": 50,
+      "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
@@ -668,17 +625,10 @@
       "name": "T15",
       "variants": [
         {
-          "weight": 2,
+          "weight": 1,
           "name": "corner",
           "assets": [
             { "key": "corridor_corner", "keyR": 3, "h": 0 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "corner B",
-          "assets": [
-            { "key": "TunnelCorner_001", "keyR": 3, "h": 0 }
           ]
         }
       ]
@@ -690,7 +640,7 @@
         "CL_in",
         "CL_out"
       ],
-      "weight": 13,
+      "weight": 0,
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
@@ -808,10 +758,10 @@
       "variants": [
         {
           "weight": 1,
-          "name": "barracks",
+          "name": "window",
           "assets": [
-            { "key": "Wall-A_007", "keyR": 3, "h": 0 },
-            { "key": "Roof-A_008", "keyR": 1, "h": 1 }
+            { "key": "Wall-B_005", "keyR": 3, "h": 0 },
+            { "key": "Roof-Dome_002", "keyR": 1, "h": 1 }
           ]
         }
       ]
@@ -842,9 +792,9 @@
       "variants": [
         {
           "weight": 1,
-          "name": "barracks",
+          "name": "dome",
           "assets": [
-            { "key": "Roof-A_007", "keyR": 3, "h": 1 }
+            { "key": "Roof-Dome_001", "keyR": 3, "h": 1 }
           ]
         }
       ]
@@ -875,18 +825,18 @@
       "variants": [
         {
           "weight": 2,
-          "name": "barracks",
+          "name": "window",
           "assets": [
-            { "key": "Wall-A_006", "keyR": 1, "h": 0 },
-            { "key": "Roof-A_006", "keyR": 3, "h": 1 }
+            { "key": "Wall-B_004", "keyR": 1, "h": 0 },
+            { "key": "Roof-Dome_000", "keyR": 3, "h": 1 }
           ]
         },
         {
           "weight": 1,
-          "name": "vents",
+          "name": "panel",
           "assets": [
-            { "key": "Wall-A_008", "keyR": 1, "h": 0 },
-            { "key": "Roof-A_006", "keyR": 3, "h": 1 }
+            { "key": "Wall-B_000", "keyR": 1, "h": 0 },
+            { "key": "Roof-Dome_000", "keyR": 3, "h": 1 }
           ]
         }
       ]
@@ -966,5 +916,23 @@
     "outD": "#a64ca6",
     "all": "#e6e6e6",
     "eq": "#ce453b"
+  },
+  "sizes": [
+    {
+      "name": "small",
+      "grow": 36
+    },
+    {
+      "name": "medium",
+      "grow": 60
+    },
+    {
+      "name": "large",
+      "grow": 96
+    }
+  ],
+  "layerTint": {
+    "H": "#H180_S100_C100_B100",
+    "F": "#H180_S100_C100_B100"
   }
 }

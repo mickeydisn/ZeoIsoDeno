@@ -62,6 +62,8 @@ export interface ViewPrefs {
   tab: StageTab;
   filter: TileFilter;
   seed: number;
+  /** The size of the Building tab (a name of the config's sizes; unknown: its first). */
+  size: string;
   /** Names given to the colours of each building (building -> sufix -> name): view state, not config. */
   colourNames: Record<string, Record<string, string>>;
 }

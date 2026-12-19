@@ -137,3 +137,24 @@ function blendWhite(px: Uint8ClampedArray, f: number): void {
     px[i + 2] = px[i + 2] * f + (1 - f) * 255;
   }
 }
+
+/**
+ * One sufix doing `base` then `over` (a building layer's colour over an asset's own):
+ * hues add, the other values multiply (B and C compose exactly, S nearly). An unreadable
+ * text wins as it is (`over` first). "" when the result changes nothing.
+ */
+export function combineSufix(base: string | undefined, over: string | undefined): string {
+  if (!over?.trim()) return base ?? "";
+  if (!base?.trim()) return over;
+  const a = parseSufix(base), b = parseSufix(over);
+  if (!b) return over;
+  if (!a) return base;
+  // The game reads S0 as 100.
+  const sat = (v: SufixValues) => (v.saturation ? v.saturation : 100);
+  return formatSufix({
+    hue: (a.hue + b.hue) % 360,
+    saturation: (sat(a) * sat(b)) / 100,
+    contrast: (a.contrast * b.contrast) / 100,
+    brightness: (a.brightness * b.brightness) / 100,
+  });
+}

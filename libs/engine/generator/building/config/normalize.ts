@@ -57,11 +57,31 @@ export function normalizeConfig(cfg: BuildingConfig): BuildingConfig {
     t.color = layerColor(cfg, t.layer);
   });
   nameTiles(cfg);
+  normalizeLooks(cfg);
   [...cfg.startTileOptions, ...cfg.listFaceKey].forEach((t) => {
     if (!Array.isArray(t.variants)) t.variants = [];
     if (t.pick !== "building") delete t.pick;
   });
   return cfg;
+}
+
+/** Drops the sizes and layer colours that cannot be read (the fields go when empty). */
+function normalizeLooks(cfg: BuildingConfig): void {
+  if (cfg.sizes !== undefined) {
+    const sizes = (Array.isArray(cfg.sizes) ? cfg.sizes : [])
+      .filter((s) => s && typeof s === "object" && Number.isFinite(+s.grow) && +s.grow > 0)
+      .map((s, i) => ({ name: String(s.name ?? "").trim() || `size ${i + 1}`, grow: Math.round(+s.grow) }));
+    if (sizes.length) cfg.sizes = sizes;
+    else delete cfg.sizes;
+  }
+  if (cfg.layerTint !== undefined) {
+    const tint: Record<string, string> = {};
+    if (cfg.layerTint && typeof cfg.layerTint === "object") {
+      for (const [layer, text] of Object.entries(cfg.layerTint)) if (typeof text === "string" && text.trim()) tint[layer] = text.trim();
+    }
+    if (Object.keys(tint).length) cfg.layerTint = tint;
+    else delete cfg.layerTint;
+  }
 }
 
 /**

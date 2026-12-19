@@ -29,7 +29,18 @@ import type { BuildingConfig } from "../types.ts";
 
 const dir = new URL("../../../../../iso-config/generator-building/", import.meta.url);
 const names = [...Deno.readDirSync(dir)].filter((e) => e.isFile && e.name.endsWith(".json")).map((e) => e.name.slice(0, -5));
-const text = (name: string) => Deno.readTextFileSync(new URL(`${name}.json`, dir));
+/** Old building configs kept for the tests (no longer in iso-config): house_a, manor_a, … */
+const fixtures = new URL("./fixtures/", import.meta.url);
+const fileOf = (name: string) => {
+  const own = new URL(`${name}.json`, fixtures);
+  try {
+    Deno.statSync(own);
+    return own;
+  } catch {
+    return new URL(`${name}.json`, dir);
+  }
+};
+const text = (name: string) => Deno.readTextFileSync(fileOf(name));
 const read = (name: string) => JSON.parse(text(name)) as BuildingConfig;
 
 Deno.test("round trip: every building, every tile set to its own drawing, same bytes", () => {

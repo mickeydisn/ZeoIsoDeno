@@ -13,7 +13,16 @@ function readDomain(domain: ConfigDomainId): GraphEntry[] {
     value: JSON.parse(Deno.readTextFileSync(new URL(e.name, dir))),
   }));
 }
-const buildings = readDomain("generator-building");
+// The real buildings, and the old ones kept for the tests (house_a, manor_a, …).
+const fixtures = new URL("./fixtures/", import.meta.url);
+const buildings = [
+  ...readDomain("generator-building"),
+  ...[...Deno.readDirSync(fixtures)].filter((e) => e.name.endsWith(".json")).map((e) => ({
+    domain: "generator-building" as ConfigDomainId,
+    name: e.name.slice(0, -5),
+    value: JSON.parse(Deno.readTextFileSync(new URL(e.name, fixtures))),
+  })),
+];
 const assets = readDomain("asset-manager");
 const house = buildings.find((b) => b.name === "house_a")!.value;
 
