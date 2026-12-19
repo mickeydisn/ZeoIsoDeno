@@ -38,7 +38,7 @@ owned by `deno` so the server can write `data/`. Databases in `data/`:
 `map_data.db`, `map_data.session.sql`, `world_data/`; `const.ts` now says
 `data/map_data.db` and `data/world_data` (paths stay relative to the repo
 root, as before). `apps/map_data.db` (44 KB, NOT a copy of the 7.8 MB one,
-used by no code) is kept as `data/apps_map_data.db`: delete it? **[owner]**.
+used by no code) deleted (owner's yes, 19/12/2026; git history keeps it).
 Checked: the server lists the default world (71 chunks) and `simple-flat-1`
 from `data/`.
 
