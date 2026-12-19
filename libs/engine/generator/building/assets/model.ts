@@ -350,3 +350,73 @@ export function setLayerTint<T extends Drawable>(config: T, layer: string, sufix
   else delete out.layerTint;
   return out;
 }
+
+// ---------- storeys ----------
+
+/**
+ * The variant one storey taller (`+1`) or lower (`-1`), by the levels (h) of its assets:
+ * - it starts above the ground (a roof alone, a dome on the roofs): it moves up / down;
+ * - one level on the ground (a cube): +1 copies it on top; -1 changes nothing;
+ * - else (floors, then the roof): +1 copies the top floor under the roof, -1 removes it
+ *   (only while a floor is left under the roof).
+ */
+export function variantStorey(v: TileVariant, dir: 1 | -1): TileVariant {
+  const levels = [...new Set(v.assets.map((a) => a.h ?? 0))].sort((a, b) => a - b);
+  if (!levels.length) return v;
+  const shift = (a: TileAsset, from: number, by: number): TileAsset => ((a.h ?? 0) >= from ? cleanAsset({ ...a, h: (a.h ?? 0) + by }) : a);
+  if (levels[0] > 0) {
+    if (dir < 0 && levels[0] < 1) return v;
+    return { ...v, assets: v.assets.map((a) => shift(a, 0, dir)) };
+  }
+  if (levels.length === 1) {
+    if (dir < 0) return v;
+    return { ...v, assets: [...v.assets, ...v.assets.map((a) => cleanAsset({ ...structuredClone(a), h: (a.h ?? 0) + 1 }))] };
+  }
+  const floor = levels[levels.length - 2];
+  if (dir > 0) {
+    const copies = v.assets.filter((a) => (a.h ?? 0) === floor).map((a) => cleanAsset({ ...structuredClone(a), h: floor + 1 }));
+    const moved = v.assets.map((a) => shift(a, floor + 1, 1));
+    return { ...v, assets: [...moved, ...copies] };
+  }
+  if (levels.length < 3) return v;
+  return { ...v, assets: v.assets.filter((a) => (a.h ?? 0) !== floor).map((a) => shift(a, floor, -1)) };
+}
+
+/** Every tile of layer `layer`, one storey taller or lower (see variantStorey). */
+export function layerStorey<T extends Drawable>(config: T, layer: string, dir: 1 | -1): T {
+  let out = config;
+  for (const t of tilesOf(config)) {
+    if (t.layer !== layer) continue;
+    out = editTileDrawing(out, t.name, (d) => ({ ...d, variants: d.variants.map((v) => variantStorey(v, dir)) }));
+  }
+  return out;
+}
+
+/** The storeys of layer `layer`: its tiles' highest ground-based stack, roof not counted (0: nothing drawn). */
+export function layerStoreys(config: Drawable, layer: string): number {
+  let most = 0;
+  for (const t of tilesOf(config)) {
+    if (t.layer !== layer) continue;
+    for (const v of t.tile.variants) {
+      const levels = [...new Set(v.assets.map((a) => a.h ?? 0))].sort((a, b) => a - b);
+      if (!levels.length || levels[0] > 0) continue;
+      most = Math.max(most, levels.length > 1 ? levels.length - 1 : 1);
+    }
+  }
+  return most;
+}
+
+// ---------- names ----------
+
+/** The layout part of a config name: `townhouse_b` -> `townhouse` (a name with no look letter is its own layout). */
+export const layoutOf = (name: string): string => name.replace(/_[a-z]$/, "");
+
+/** The next free look of `name`'s layout: `townhouse_a` (with `_b` taken) -> `townhouse_c`. */
+export function nextLookName(name: string, taken: readonly string[]): string {
+  const base = layoutOf(name);
+  for (let c = 97; c <= 122; c++) {
+    const n = `${base}_${String.fromCharCode(c)}`;
+    if (!taken.includes(n)) return n;
+  }
+  return `${base}_copy`;
+}

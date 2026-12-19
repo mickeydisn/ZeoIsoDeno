@@ -793,6 +793,14 @@ starts at row `k × span`, so the slot views work as for a sheet.
   `@iso-engine/asset/sufix.ts`), `off` (`{ x, y }` in tiles at r0, turned
   with the tile). In the Building Asset Editor's Tile tab, a selected asset
   shows its four pictures on each turn: a click on the one that fits sets `keyR`.
+- **Names**: `<layout>_<look>`. The same layout with another letter means other
+  assets or colours. Sizes (`sizes`) and layer colours (`layerTint`) belong to
+  the look (the asset editor saves them). The how-to for people is
+  `apps/generator-building-asset/README.md`. Don't write configs from a script:
+  use the editor's New look / Copy as…, Layers (colour, storeys − / +:
+  `layerStorey` in `assets/model.ts`) and Check (`assets/health.ts`: each size,
+  20 seeds, warns when the first grow phase's layer is missing). From the
+  shell: `deno task building:check [name...]`.
 - Deep links: `/generator-building/#<name>` opens that file;
   `/generator-building-asset/#<name>/<tile>[/<variant>]` that tile. Each app
   links to the other (the tile row's "Edit assets", the Layout editor button),

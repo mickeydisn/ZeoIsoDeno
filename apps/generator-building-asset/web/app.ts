@@ -21,6 +21,8 @@ import {
   coverage,
   drawingOf,
   editTileDrawing,
+  layoutOf,
+  nextLookName,
   tilesOf,
 } from "@iso-engine/generator/building/assets/model.ts";
 import { checkTileAssets } from "@iso-engine/generator/building/assets/check.ts";
@@ -343,6 +345,7 @@ export class BuildingAssetApp implements AppContext {
     const summary = this.buildings.find((b) => b.name === this.current);
     byId("stageTitle").textContent = summary ? `${summary.title} (${summary.name})` : "No building";
     byId<HTMLButtonElement>("btnDuplicate").disabled = !this.current;
+    byId<HTMLButtonElement>("btnNewLook").disabled = !this.current;
     byId<HTMLAnchorElement>("layoutLink").href = appHref(`/generator-building/${this.current ? `#${encodeURIComponent(this.current)}` : ""}`);
     const dirty = this.dirty;
     byId<HTMLButtonElement>("btnSave").disabled = !dirty;
@@ -403,17 +406,31 @@ export class BuildingAssetApp implements AppContext {
     this.setStatus(`${redo ? "Redo" : "Undo"}: ${step.label}`);
   }
 
-  private async duplicate(): Promise<void> {
+  /**
+   * A copy of the open building. `look`: as the next free look of its layout
+   * (townhouse_a -> townhouse_b), no question; else asks the name (another name = a new layout).
+   */
+  private async duplicate(look = false): Promise<void> {
     if (!this.current) return;
     if (this.dirty && !confirm("The copy is made from the saved config: save first?")) return;
     if (this.dirty) await this.save();
-    const to = prompt(`Duplicate ${this.current} as (letters, digits, _ -): same layout, another look.`, `${this.current}_b`)?.trim();
+    const next = nextLookName(this.current, this.buildings.map((b) => b.name));
+    const to = look ? next : prompt(
+      `Copy ${this.current} as (letters, digits, _ -).\n` +
+        `· ${layoutOf(this.current)}_<letter>: another look of the same layout (assets, colours).\n` +
+        `· <new name>_a: a new layout to change in the layout editor.`,
+      next,
+    )?.trim();
     if (!to) return;
     try {
       await duplicateBuilding(this.current, to);
       await this.refreshState();
       await this.openNow(to);
-      this.setStatus(`Created ${to}.json, a copy of the layout and drawing. Change its assets here.`);
+      this.setStatus(
+        layoutOf(to) === layoutOf(this.current)
+          ? `Created ${to}.json: the same layout. Change its assets, layer colours and storeys here.`
+          : `Created ${to}.json: a new layout. Change its phases in the layout editor, its look here.`,
+      );
     } catch (error) {
       this.setStatus(`Duplicate: ${(error as Error).message}`, "error");
     }
@@ -429,6 +446,7 @@ export class BuildingAssetApp implements AppContext {
     byId("btnSave").addEventListener("click", () => void this.save());
     byId("btnRevert").addEventListener("click", () => this.revert());
     byId("btnDuplicate").addEventListener("click", () => void this.duplicate());
+    byId("btnNewLook").addEventListener("click", () => void this.duplicate(true));
     const scale = byId<HTMLInputElement>("viewScale");
     scale.addEventListener("change", () => this.setPrefs({ scale: Number(scale.value) }));
     const bg = byId<HTMLSelectElement>("viewBg");

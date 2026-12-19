@@ -65,8 +65,11 @@ Deno.test("duplicate: a copy under a new name, refused over an existing one", as
   await using t = await sandbox();
   assertEquals((await duplicateBuilding(t.store, "house_a", "house_b")).created, "house_b");
   const copy = (await t.store.read("generator-building", "house_b"))!.value as BuildingConfig;
-  assertEquals([copy.id, copy.name], ["house_b", `${house.name} (copy)`]);
+  assertEquals([copy.id, copy.name], ["house_b", `${house.name} (look b)`], "the same layout: another look");
   assertEquals(copy.listFaceKey, house.listFaceKey);
+  await duplicateBuilding(t.store, "house_b", "barn_a");
+  const barn = (await t.store.read("generator-building", "barn_a"))!.value as BuildingConfig;
+  assertEquals(barn.name, `${house.name} (copy)`, "another name: a new layout, one mark only");
   const e = await assertRejects(() => duplicateBuilding(t.store, "house_a", "house_b"), ConfigError);
   assertEquals(e.status, 409);
 });

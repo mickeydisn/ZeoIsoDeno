@@ -22,7 +22,7 @@ import { ConfigError, type ConfigStore } from "../../libs/server/config/store.ts
 import { BUILDING_CONF_DIR } from "@iso-engine/config/paths.ts";
 import { assetLabelsOf } from "@iso-engine/asset/assetLabel.ts";
 import type { TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
-import { applyDrawings, coverage } from "@iso-engine/generator/building/assets/model.ts";
+import { applyDrawings, coverage, layoutOf } from "@iso-engine/generator/building/assets/model.ts";
 import { checkTileAssets } from "@iso-engine/generator/building/assets/check.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { BuildingSummary } from "./web/types.ts";
@@ -132,7 +132,10 @@ export async function duplicateBuilding(store: ConfigStore, name: string, to: st
   const stored = await store.read("generator-building", name);
   if (!stored) throw new ConfigError(404, `${name}.json not found`);
   const src = stored.value as BuildingConfig;
-  const copy = { ...src, id: to, name: `${src.name ?? name} (copy)` };
+  // Another look of the same layout (townhouse_a -> townhouse_b): "(look b)"; else a new layout: "(copy)".
+  const look = layoutOf(to) === layoutOf(name) && /_([a-z])$/.exec(to)?.[1];
+  const title = String(src.name ?? name).replace(/ \((copy|look [a-z])\)$/, "");
+  const copy = { ...src, id: to, name: `${title} (${look ? `look ${look}` : "copy"})` };
   const { entry } = await store.write("generator-building", to, copy, { create: true, by });
   return { created: to, rev: entry.rev };
 }

@@ -15,8 +15,11 @@
  *   (view state), edit one: every asset using it changes.
  * - Sizes (config `sizes`): the grow steps the building can be grown at, shared by
  *   its grow phases in their ratio; Preview shows one in the Building tab.
- * - Layer colours (config `layerTint`): one colour change per layer, over every
- *   asset of the layer's tiles (on top of their own sufix).
+ * - Layers: per layer, its colour change (config `layerTint`, over every asset of
+ *   the layer's tiles, on top of their own sufix) and its storeys (− / +: every
+ *   tile of the layer one floor lower / taller, roofs moved with it).
+ * - Check: places the building for 20 seeds at each size and lists what goes
+ *   wrong (a seed that does not place, a building with no tile of a grown layer).
  */
 import { byId, h } from "../../../../libs/web/dom.ts";
 import { drawStackThumb } from "../../../../libs/web/assetStack.ts";
@@ -24,9 +27,12 @@ import {
   addAsset,
   addVariant,
   buildingColours,
+  layerStorey,
+  layerStoreys,
   phaseGrowTotal,
   setLayerTint,
   setSizes,
+  buildingSizes,
   sizeOf,
   tilesOf,
   duplicateVariant,
@@ -40,11 +46,16 @@ import {
   variantShares,
 } from "@iso-engine/generator/building/assets/model.ts";
 import { directionOf } from "@iso-engine/generator/building/place.ts";
+import { type BuildingHealth, sizeHealth } from "@iso-engine/generator/building/assets/health.ts";
+import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import { formatSufix, parseSufix, SUFIX_NEUTRAL, SUFIX_RANGES, type SufixValues } from "@iso-engine/asset/sufix.ts";
 import type { TileAsset, TileRef } from "../types.ts";
 import type { AppContext } from "./context.ts";
 
-type SectionId = "tile" | "variants" | "stack" | "colour" | "bcolours" | "sizes" | "ltint";
+type SectionId = "tile" | "variants" | "stack" | "colour" | "bcolours" | "sizes" | "ltint" | "check";
+
+/** Seeds per size of the Check section. */
+const CHECK_SEEDS = 20;
 
 const hex = (rgb?: readonly number[]) =>
   rgb ? "#" + rgb.map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0")).join("") : "#000000";
@@ -66,6 +77,8 @@ export class InspectorView {
   /** The building colour being edited: its text now (it changes as the sliders move). */
   private editingColour: string | null = null;
   private drag: { kind: "variant" | "asset"; index: number } | null = null;
+  /** The last check: of which building and config text. */
+  private health: { key: string; result: BuildingHealth } | null = null;
 
   constructor(private readonly ctx: AppContext) {
     this.root.addEventListener("toggle", (event) => {
@@ -96,7 +109,7 @@ export class InspectorView {
     if (!ctx.config) nodes.push(h("p", { class: "hint pad" }, "Pick a building on the left."));
     else if (!ref) {
       nodes.push(h("p", { class: "hint pad" }, "Pick a tile type on the left, or a cell of the Building tab."));
-      nodes.push(this.buildingColoursSec("bcolours"), this.sizesSec(), this.layerTintSec());
+      nodes.push(this.buildingColoursSec("bcolours"), this.sizesSec(), this.layerTintSec(), this.checkSec());
     } else {
       const d = ref.tile;
       nodes.push(this.tileSec(ref), this.variantsSec(ref));
@@ -104,7 +117,7 @@ export class InspectorView {
       if (v) nodes.push(this.stackSec(ref, ctx.sel.variant));
       const a = v?.assets[ctx.sel.asset ?? -1];
       if (a) nodes.push(this.colourSec(a));
-      nodes.push(this.buildingColoursSec("bcolours-tile"), this.sizesSec(), this.layerTintSec());
+      nodes.push(this.buildingColoursSec("bcolours-tile"), this.sizesSec(), this.layerTintSec(), this.checkSec());
     }
     this.root.replaceChildren(...nodes);
     this.drawCanvases();
@@ -445,17 +458,70 @@ export class InspectorView {
             spellcheck: false,
           }),
         ),
-        h("button", { type: "button", dataset: { act: "ltint-edit", layer } }, layer === editing ? "Done" : "Edit"),
+        h(
+          "span",
+          { class: "storeys", title: "Storeys: every tile of the layer one floor lower / taller (the roofs move with it)" },
+          h("button", { type: "button", class: "ico", dataset: { act: "storey", layer, dir: "-1" }, disabled: layerStoreys(cfg, layer) < 2 }, "−"),
+          h("span", { class: "hint" }, `${layerStoreys(cfg, layer)} fl.`),
+          h("button", { type: "button", class: "ico", dataset: { act: "storey", layer, dir: "1" } }, "+"),
+        ),
+        h("button", { type: "button", dataset: { act: "ltint-edit", layer } }, layer === editing ? "Done" : "Colour"),
         tint[layer] ? h("button", { type: "button", class: "ico", dataset: { act: "ltint-clear", layer }, title: "No colour change" }, "✕") : null,
       )
     );
     const values = editing ? parseSufix(tint[editing]) : null;
-    return this.section("ltint", "Layer colours", `${Object.keys(tint).length}`, [
-      h("p", { class: "hint" }, "One colour change per layer, over every asset of its tiles (on top of each asset's own colour). The game draws it too."),
+    return this.section("ltint", "Layers", `${layers.length}`, [
+      h("p", { class: "hint" }, "Colour: one change per layer, over every asset of its tiles (on top of each asset's own colour); the game draws it too. Storeys − / +: a floor less / more on every tile of the layer."),
       ...rows,
       ...(editing && values ? [h("h3", { class: "sec" }, `Layer ${editing}`), ...this.sliders(values, "ltint")] : []),
       ...(editing && !values ? [h("p", { class: "hint" }, "This text is not one the editor reads: edit it above.")] : []),
     ]);
+  }
+
+  private checkSec(): HTMLDetailsElement {
+    const key = `${this.ctx.current}|${JSON.stringify(this.ctx.config)}`;
+    const res = this.health?.result;
+    const first = (this.ctx.config?.phases ?? []).find((p) => p.kind === "grow" && p.count > 0 && p.target);
+    const main = first?.kind === "grow" ? first.target : "";
+    const stale = !!this.health && this.health.key !== key;
+    const body: Node[] = [
+      h("p", { class: "hint" }, `Places the building for ${CHECK_SEEDS} seeds at each size, as the game does.`),
+      h("div", { class: "btn-row" }, h("button", { type: "button", dataset: { act: "check" } }, res ? "Check again" : "Run check")),
+    ];
+    if (res) {
+      if (stale) body.push(h("p", { class: "hint" }, "Changed since this check."));
+      for (const s of res.sizes) {
+        const miss = Object.entries(s.missing).filter(([, n]) => n).map(([l, n]) => `no ${l}: ${n}`).join(", ");
+        body.push(h("p", { class: "check-line" }, h("b", null, `${s.name} (${s.grow})`), ` placed ${s.placed}/${s.seeds} · cells ${s.cells.min}–${s.cells.max}${miss ? ` · ${miss}` : ""}`));
+      }
+      body.push(
+        res.warnings.length
+          ? h("ul", { class: "check-warn" }, ...res.warnings.map((w) => h("li", null, w)))
+          : h("p", { class: "check-ok" }, `All good: every size places${main ? ` and grows its main layer, ${main}` : ""}. Other layers missing are only counted.`),
+      );
+    }
+    const hint = !res ? "not run" : res.warnings.length ? `${res.warnings.length} warning${res.warnings.length === 1 ? "" : "s"}` : "ok";
+    return this.section("check", "Check", hint, body);
+  }
+
+  /** Checks the edited building, one size at a time (the page stays responsive between them). */
+  private async runCheck(): Promise<void> {
+    const { ctx } = this;
+    if (!ctx.config) return;
+    const key = `${ctx.current}|${JSON.stringify(ctx.config)}`;
+    const cfg = normalizeConfig(structuredClone(ctx.config));
+    const result: BuildingHealth = { sizes: [], warnings: [] };
+    for (const size of buildingSizes(cfg)) {
+      ctx.setStatus(`Checking ${size.name}…`);
+      await new Promise((r) => setTimeout(r, 0));
+      const part = sizeHealth(cfg, size, CHECK_SEEDS);
+      result.sizes.push(part.size);
+      result.warnings.push(...part.warnings);
+    }
+    this.health = { key, result };
+    const n = result.warnings.length;
+    ctx.setStatus(n ? `Check: ${n} warning${n === 1 ? "" : "s"} (see Check).` : "Check: all good.");
+    this.render();
   }
 
   /** Every picture of the inspector. */
@@ -585,6 +651,12 @@ export class InspectorView {
         this.editingLayer = this.editingLayer === btn.dataset.layer ? null : btn.dataset.layer!;
         ctx.sealHistory();
         return this.render();
+      case "storey": {
+        const dir = Number(btn.dataset.dir) < 0 ? -1 : 1;
+        return ctx.editConfig((cfg) => layerStorey(cfg, btn.dataset.layer!, dir), dir > 0 ? "storey +" : "storey −");
+      }
+      case "check":
+        return void this.runCheck();
       case "ltint-clear":
         return ctx.editConfig((cfg) => setLayerTint(cfg, btn.dataset.layer!, ""), "layer colour");
       case "bcolour-edit":

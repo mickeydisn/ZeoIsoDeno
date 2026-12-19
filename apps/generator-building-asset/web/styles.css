@@ -121,3 +121,8 @@ details.off .field-row input { width: 72px; }
 .inspector-body .variant-row .field.inline input[type="number"],
 .inspector-body .stack-line .field.inline input[type="number"] { width: 64px; }
 .inspector-body details.off .field input[type="number"] { width: 72px; }
+.storeys { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+.storeys .hint { min-width: 30px; text-align: center; }
+.check-line { margin: 2px 0; font-size: 12px; }
+.check-warn { margin: 4px 0; padding-left: 18px; color: var(--warn, #e0a030); font-size: 12px; }
+.check-ok { margin: 4px 0; color: var(--ok, #5c5); font-size: 12px; }
