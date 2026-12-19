@@ -1,7 +1,7 @@
 /** Building Asset Editor app types: the API state and the selection. The model types are the engine's. */
-import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
+import type { BuildingConfig, TileAsset, TileVariant } from "@iso-engine/generator/building/types.ts";
 import type { TileIssue } from "@iso-engine/generator/building/assets/check.ts";
-import type { coverage } from "@iso-engine/generator/building/assets/model.ts";
+import type { coverage, TileDrawing } from "@iso-engine/generator/building/assets/model.ts";
 
 export * from "@iso-engine/generator/building/types.ts";
 export type { TileIssue } from "@iso-engine/generator/building/assets/check.ts";
@@ -33,3 +33,41 @@ export interface LoadedBuilding {
   value: BuildingConfig;
   issues: TileIssue[];
 }
+
+export type StageTab = "tile" | "building";
+export type TileFilter = "all" | "none" | "issues";
+export type Background = "dark" | "light" | "checker" | "grass";
+
+/** What the last click was on: Ctrl+C copies it. */
+export type Focus = "tile" | "variant" | "asset";
+
+export interface Selection {
+  /** The tile type shown in the inspector (its name). */
+  tile: string | null;
+  variant: number;
+  /** The asset of the variant's stack (index), null: none. */
+  asset: number | null;
+  focus: Focus;
+  /** The tile types selected together (shift / ctrl click), the current one included. */
+  multi: string[];
+}
+
+/** The browser preferences (localStorage "generator-building-asset"). */
+export interface ViewPrefs {
+  scale: number;
+  bg: Background;
+  grid: boolean;
+  faces: boolean;
+  highlight: boolean;
+  tab: StageTab;
+  filter: TileFilter;
+  seed: number;
+  /** Names given to the colours of each building (building -> sufix -> name): view state, not config. */
+  colourNames: Record<string, Record<string, string>>;
+}
+
+/** What Ctrl+C holds. */
+export type Clip =
+  | { kind: "asset"; asset: TileAsset }
+  | { kind: "variant"; variant: TileVariant }
+  | { kind: "tile"; drawing: TileDrawing };

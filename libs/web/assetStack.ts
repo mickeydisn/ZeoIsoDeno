@@ -98,17 +98,20 @@ export function splitKey(key: string): { label: string; dir: string; sufix: stri
 }
 
 /**
- * The sprites of a stack of assets on tile (x, y), turned by quarter turn `r`,
- * in paint order. `stack`: an id copied into each sprite (to tell stacks apart).
+ * The sprites of map items already turned (`{ key: "wall_NE#H4", lvl, off }`, what the
+ * building's actions put on a tile) on tile (x, y), in stack order.
  */
-export function stackSprites(assets: readonly StackAsset[], r: number, at: Pt = { x: 0, y: 0 }, stack = 0): Sprite[] {
+export function itemSprites(
+  items: readonly { key: string; lvl?: number; off?: { x: number; y: number } }[],
+  at: Pt = { x: 0, y: 0 },
+  stack = 0,
+): Sprite[] {
   const out: Sprite[] = [];
-  assets.forEach((asset, index) => {
-    if (!asset.key) return;
-    const a = rotated(asset, r);
-    const { label, dir, sufix } = splitKey(a.key ?? "");
-    const ox = a.off?.x ?? 0, oy = a.off?.y ?? 0;
-    const p = isoPoint(at.x + ox, at.y + oy, a.h ?? 0);
+  items.forEach((item, index) => {
+    if (!item.key) return;
+    const { label, dir, sufix } = splitKey(item.key);
+    const ox = item.off?.x ?? 0, oy = item.off?.y ?? 0;
+    const p = isoPoint(at.x + ox, at.y + oy, item.lvl ?? 0);
     out.push({
       index,
       stack,
@@ -120,10 +123,23 @@ export function stackSprites(assets: readonly StackAsset[], r: number, at: Pt = 
       w: ASSET_DRAW_W,
       h: ASSET_DRAW_H,
       depth: at.x + ox + at.y + oy,
-      lvl: a.h ?? 0,
+      lvl: item.lvl ?? 0,
     });
   });
   return out;
+}
+
+/**
+ * The sprites of a stack of assets on tile (x, y), turned by quarter turn `r`
+ * (`rotated()` of the building engine), in stack order. `stack`: an id copied into
+ * each sprite (to tell stacks apart).
+ */
+export function stackSprites(assets: readonly StackAsset[], r: number, at: Pt = { x: 0, y: 0 }, stack = 0): Sprite[] {
+  const items = assets.map((asset) => {
+    const a = asset.key ? rotated(asset, r) : asset;
+    return { key: a.key ?? "", lvl: a.h ?? 0, off: a.off };
+  });
+  return itemSprites(items, at, stack);
 }
 
 /** Sprites of several tiles in the game's paint order (far first, then by level; stable). */

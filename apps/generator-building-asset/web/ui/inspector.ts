@@ -1,0 +1,615 @@
+/// <reference lib="dom" />
+/**
+ * Right column: the drawing of the selected tile type.
+ * - Tile: pick (cell / building), empty, ground colours rgb / rgbT; with several
+ *   tiles selected, these apply to all of them.
+ * - Variants: one card per variant (name, weight and share, on / off,
+ *   duplicate, copy, remove, drag to reorder), "+ Variant".
+ * - Stack: the assets of the selected variant, top (highest h) to bottom:
+ *   picture, key (opens the picker), keyR (four buttons showing the asset
+ *   turned), h, colour (opens the colour editor), offset (folded), remove,
+ *   drag to reorder; "+ Asset".
+ * - Colour: the colour editor of the selected asset's sufix (sliders, live
+ *   preview, text, the building's colours first).
+ * - Building colours: every sufix of the building, its use count, a name
+ *   (view state), edit one: every asset using it changes.
+ */
+import { byId, h } from "../../../../libs/web/dom.ts";
+import { drawStackThumb } from "../../../../libs/web/assetStack.ts";
+import {
+  addAsset,
+  addVariant,
+  buildingColours,
+  duplicateVariant,
+  moveAsset,
+  moveVariant,
+  removeAsset,
+  removeVariant,
+  replaceColour,
+  setAsset,
+  setVariant,
+  variantShares,
+} from "@iso-engine/generator/building/assets/model.ts";
+import { formatSufix, parseSufix, SUFIX_NEUTRAL, SUFIX_RANGES, type SufixValues } from "@iso-engine/asset/sufix.ts";
+import type { TileAsset, TileRef } from "../types.ts";
+import type { AppContext } from "./context.ts";
+
+type SectionId = "tile" | "variants" | "stack" | "colour" | "bcolours";
+
+const hex = (rgb?: readonly number[]) =>
+  rgb ? "#" + rgb.map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0")).join("") : "#000000";
+const rgbOf = (hexText: string): [number, number, number] =>
+  [1, 3, 5].map((i) => parseInt(hexText.slice(i, i + 2), 16)) as [number, number, number];
+
+const SLIDERS: [keyof SufixValues, string, string][] = [
+  ["hue", "H", "Hue (degrees)"],
+  ["saturation", "S", "Saturation (%; empty in the text = 19, the game's default)"],
+  ["contrast", "C", "C: towards white below 100 (the game's 'brightness' formula)"],
+  ["brightness", "B", "B: contrast around grey (the game's 'contrast' formula)"],
+];
+
+export class InspectorView {
+  private readonly root = byId("inspector");
+  private readonly closed = new Set<string>(["bcolours-tile"]);
+  /** The building colour being edited: its text now (it changes as the sliders move). */
+  private editingColour: string | null = null;
+  private drag: { kind: "variant" | "asset"; index: number } | null = null;
+
+  constructor(private readonly ctx: AppContext) {
+    this.root.addEventListener("toggle", (event) => {
+      const sec = event.target as HTMLDetailsElement;
+      const id = sec.dataset?.sec;
+      if (!id) return;
+      if (sec.open) this.closed.delete(id);
+      else this.closed.add(id);
+    }, true);
+    this.root.addEventListener("click", (e) => this.onClick(e));
+    this.root.addEventListener("change", (e) => this.onChange(e.target as HTMLInputElement, false));
+    this.root.addEventListener("input", (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.type === "range" || t.type === "color") this.onChange(t, true);
+    });
+    this.bindDrag();
+  }
+
+  // ---------- render ----------
+
+  render(): void {
+    const focused = this.root.contains(document.activeElement) ? document.activeElement as HTMLInputElement : null;
+    const focusId = focused?.id;
+    const caret = focused && "selectionStart" in focused && focused.type === "text" ? [focused.selectionStart, focused.selectionEnd] : null;
+    const { ctx } = this;
+    const ref = ctx.tile();
+    const nodes: Node[] = [];
+    if (!ctx.config) nodes.push(h("p", { class: "hint pad" }, "Pick a building on the left."));
+    else if (!ref) {
+      nodes.push(h("p", { class: "hint pad" }, "Pick a tile type on the left, or a cell of the Building tab."));
+      nodes.push(this.buildingColoursSec("bcolours"));
+    } else {
+      const d = ref.tile;
+      nodes.push(this.tileSec(ref), this.variantsSec(ref));
+      const v = d.variants[ctx.sel.variant];
+      if (v) nodes.push(this.stackSec(ref, ctx.sel.variant));
+      const a = v?.assets[ctx.sel.asset ?? -1];
+      if (a) nodes.push(this.colourSec(a));
+      nodes.push(this.buildingColoursSec("bcolours-tile"));
+    }
+    this.root.replaceChildren(...nodes);
+    this.drawCanvases();
+    if (focusId) {
+      const el = document.getElementById(focusId) as HTMLInputElement | null;
+      el?.focus();
+      if (el && caret && el.type === "text") el.setSelectionRange(caret[0], caret[1]);
+    }
+  }
+
+  /** Draws the pictures again (images arrived). */
+  redraw(): void {
+    this.drawCanvases();
+  }
+
+  private section(id: SectionId | "bcolours-tile", title: string, hint: string, body: Node[], extra?: Node): HTMLDetailsElement {
+    return h(
+      "details",
+      { class: "insp-sec disclose", open: !this.closed.has(id), dataset: { sec: id } },
+      h("summary", null, h("h2", null, title), h("span", { class: "hint", title: hint }, hint)),
+      ...(extra ? [extra] : []),
+      h("div", { class: "inspector-body" }, ...body),
+    );
+  }
+
+  private tileSec(ref: TileRef): HTMLDetailsElement {
+    const t = ref.tile;
+    const n = this.ctx.sel.multi.length;
+    const colour = (field: "rgb" | "rgbT", label: string, title: string) =>
+      h(
+        "div",
+        { class: "colour-field", title },
+        h("label", { class: "field" }, label, h("input", { id: `f-${field}`, type: "color", value: hex(t[field]), dataset: { f: field } })),
+        t[field]
+          ? h("button", { type: "button", class: "ico", title: `No ${label}`, dataset: { act: `clear-${field}` } }, "✕")
+          : h("span", { class: "hint" }, "none"),
+      );
+    return this.section("tile", "Tile", n > 1 ? `${n} tiles: the fields below apply to all` : `${ref.name} · ${ref.layer || "-"}`, [
+      h(
+        "p",
+        { class: "hint mono faces" },
+        `N ${t.face[0] ?? "∅"} · E ${t.face[1] ?? "∅"} · S ${t.face[2] ?? "∅"} · W ${t.face[3] ?? "∅"}`,
+      ),
+      h(
+        "div",
+        { class: "field-row" },
+        h(
+          "label",
+          { class: "field", title: "cell: each cell rolls its variant; building: one roll per building for this tile type (every wall of a house alike)" },
+          "Pick",
+          h(
+            "select",
+            { id: "f-pick", dataset: { f: "pick" } },
+            h("option", { value: "cell", selected: t.pick !== "building" }, "each cell"),
+            h("option", { value: "building", selected: t.pick === "building" }, "once per building"),
+          ),
+        ),
+        h("label", { class: "check", title: "Clear the tile's items (with no variant: drawn as bare ground)" }, h("input", { id: "f-empty", type: "checkbox", checked: !!t.empty, dataset: { f: "empty" } }), " Empty"),
+      ),
+      h("div", { class: "field-row" }, colour("rgb", "Ground", "Ground colour of the tile (rgb)"), colour("rgbT", "Ground T", "Ground colour drawn first (rgbT)")),
+      h(
+        "div",
+        { class: "btn-row" },
+        h("button", { type: "button", dataset: { act: "copy-tile" }, title: "Copy every variant of this tile (Ctrl+C with the tile list focused)" }, "Copy tile"),
+        h("button", {
+          type: "button",
+          dataset: { act: "paste" },
+          disabled: !this.ctx.clip,
+          title: this.ctx.clip ? `Paste the copied ${this.ctx.clip.kind} on the selected tile(s) (Ctrl+V)` : "Nothing copied",
+        }, this.ctx.clip ? `Paste ${this.ctx.clip.kind}` : "Paste"),
+      ),
+    ]);
+  }
+
+  private variantsSec(ref: TileRef): HTMLDetailsElement {
+    const { variants } = ref.tile;
+    const shares = variantShares(variants);
+    const sel = this.ctx.sel.variant;
+    const cards = variants.map((v, i) =>
+      h(
+        "div",
+        { class: `variant-card${i === sel ? " is-active" : ""}${v.weight > 0 ? "" : " is-off"}`, dataset: { variant: String(i) } },
+        h("span", { class: "grip", draggable: true, title: "Drag to reorder", dataset: { drag: "variant" } }, "⠿"),
+        h("canvas", { class: "thumb", width: 40, height: 46, dataset: { vthumb: String(i) } }),
+        h(
+          "div",
+          { class: "variant-main" },
+          h("input", { id: `v-name-${i}`, type: "text", class: "vname", placeholder: `variant ${i + 1}`, value: v.name ?? "", dataset: { f: "vname", i: String(i) }, spellcheck: false }),
+          h(
+            "div",
+            { class: "variant-row" },
+            h("label", { class: "check", title: "Off: weight 0, kept but never rolled" }, h("input", { type: "checkbox", checked: v.weight > 0, dataset: { f: "von", i: String(i) } }), " on"),
+            h("label", { class: "field inline", title: "Weight: the variant is rolled weight / total of the time" }, "w", h("input", { id: `v-w-${i}`, type: "number", min: "0", step: "1", value: String(v.weight), dataset: { f: "vweight", i: String(i) } })),
+            h("span", { class: "share" }, `${Math.round(shares[i] * 1000) / 10} %`),
+            h("span", { class: "hint" }, `${v.assets.length} asset${v.assets.length === 1 ? "" : "s"}`),
+          ),
+        ),
+        h(
+          "div",
+          { class: "variant-acts" },
+          h("button", { type: "button", class: "ico", title: "Duplicate", dataset: { act: "vdup", i: String(i) } }, "⧉"),
+          h("button", { type: "button", class: "ico", title: "Copy (paste on another tile)", dataset: { act: "vcopy", i: String(i) } }, "⎘"),
+          h("button", { type: "button", class: "ico danger", title: "Remove", dataset: { act: "vdel", i: String(i) } }, "✕"),
+        ),
+      )
+    );
+    return this.section("variants", "Variants", ref.tile.pick === "building" ? "one roll per building" : "one roll per cell", [
+      ...cards,
+      ...(variants.length ? [] : [h("p", { class: "hint" }, "No variant: the game draws nothing on this tile type.")]),
+      h(
+        "div",
+        { class: "btn-row" },
+        h("button", { type: "button", class: "primary", dataset: { act: "vadd-copy" }, disabled: !variants[sel], title: "A copy of the selected variant: change one asset of it" }, "+ Copy of selected"),
+        h("button", { type: "button", dataset: { act: "vadd" } }, "+ Empty variant"),
+      ),
+    ]);
+  }
+
+  private stackSec(ref: TileRef, vi: number): HTMLDetailsElement {
+    const v = ref.tile.variants[vi];
+    // Top (highest h) to bottom; ties: the one drawn last on top.
+    const order = v.assets.map((a, i) => ({ a, i })).sort((x, y) => (y.a.h ?? 0) - (x.a.h ?? 0) || y.i - x.i);
+    const known = (k: string) => this.ctx.images.has(k);
+    const rows = order.map(({ a, i }) =>
+      h(
+        "div",
+        { class: `stack-row${i === this.ctx.sel.asset ? " is-active" : ""}`, dataset: { asset: String(i) } },
+        h("span", { class: "grip", draggable: true, title: "Drag to reorder (draw order, among equal heights)", dataset: { drag: "asset" } }, "⠿"),
+        h("canvas", { class: "thumb", width: 40, height: 46, dataset: { athumb: String(i) } }),
+        h(
+          "div",
+          { class: "stack-main" },
+          h(
+            "div",
+            { class: "stack-line" },
+            h("button", {
+              type: "button",
+              class: `keybtn mono${known(a.key) ? "" : " unknown"}`,
+              title: known(a.key) ? "Pick another asset" : `Unknown asset "${a.key}": pick one`,
+              dataset: { act: "akey", i: String(i), pickerOpen: "" },
+            }, a.key || "pick…"),
+            h("label", { class: "field inline", title: "Height (levels)" }, "h", h("input", { id: `a-h-${i}`, type: "number", step: "0.25", value: String(a.h ?? 0), dataset: { f: "ah", i: String(i) } })),
+          ),
+          h(
+            "div",
+            { class: "stack-line" },
+            h(
+              "div",
+              { class: "dirs", title: "keyR: the asset turned against the tile" },
+              ...[0, 1, 2, 3].map((k) =>
+                h(
+                  "button",
+                  { type: "button", class: `dir${(a.keyR ?? 0) === k ? " is-on" : ""}`, title: `keyR ${k}`, dataset: { act: "akeyr", i: String(i), k: String(k) } },
+                  h("canvas", { width: 26, height: 30, dataset: { dthumb: `${i}:${k}` } }),
+                )
+              ),
+            ),
+            h("button", {
+              type: "button",
+              class: "swatch",
+              title: a.sufix ? `Colour ${a.sufix}: edit` : "No colour change: edit",
+              dataset: { act: "acolour", i: String(i) },
+            }, h("canvas", { width: 26, height: 30, dataset: { sthumb: String(i) } }), h("span", { class: "mono" }, a.sufix ? "#" : "–")),
+            h("button", { type: "button", class: "ico", title: "Copy this asset", dataset: { act: "acopy", i: String(i) } }, "⎘"),
+            h("button", { type: "button", class: "ico danger", title: "Remove", dataset: { act: "adel", i: String(i) } }, "✕"),
+          ),
+          h(
+            "details",
+            { class: "off", open: !!a.off },
+            h("summary", { class: "hint" }, a.off ? `offset ${a.off.x}, ${a.off.y}` : "offset"),
+            h(
+              "div",
+              { class: "field-row" },
+              h("label", { class: "field inline" }, "x", h("input", { id: `a-ox-${i}`, type: "number", step: "0.05", value: String(a.off?.x ?? 0), dataset: { f: "aox", i: String(i) } })),
+              h("label", { class: "field inline" }, "y", h("input", { id: `a-oy-${i}`, type: "number", step: "0.05", value: String(a.off?.y ?? 0), dataset: { f: "aoy", i: String(i) } })),
+            ),
+          ),
+        ),
+      )
+    );
+    return this.section("stack", "Stack", `${v.name || `variant ${vi + 1}`} · ${v.assets.length} asset${v.assets.length === 1 ? "" : "s"}`, [
+      ...rows,
+      ...(v.assets.length ? [] : [h("p", { class: "hint" }, "Empty stack.")]),
+      h(
+        "div",
+        { class: "btn-row" },
+        h("button", { type: "button", class: "primary", dataset: { act: "aadd", pickerOpen: "" }, title: "Pick an asset: it goes on top of the stack" }, "+ Asset"),
+      ),
+    ]);
+  }
+
+  private colourSec(a: TileAsset): HTMLDetailsElement {
+    const values = parseSufix(a.sufix);
+    const named = this.ctx.prefs.colourNames[this.ctx.current ?? ""] ?? {};
+    const colours = buildingColours(this.ctx.config!).filter((c) => c.sufix);
+    colours.sort((x, y) => Number(!!named[y.sufix]) - Number(!!named[x.sufix]));
+    return this.section("colour", "Colour", a.sufix || "none", [
+      h("canvas", { class: "colour-preview checker", width: 192, height: 224, dataset: { preview: "" } }),
+      ...(values
+        ? this.sliders(values, "sufix")
+        : [h("p", { class: "hint" }, "This text is not one the editor reads: edit it below, it is kept as it is.")]),
+      h("label", { class: "field" }, "Text (sufix)", h("input", { id: "f-sufix", type: "text", class: "mono", value: a.sufix ?? "", placeholder: "#H0_S100_C100_B100", dataset: { f: "sufix" }, spellcheck: false })),
+      h(
+        "div",
+        { class: "btn-row" },
+        h("button", { type: "button", dataset: { act: "sufix-clear" }, disabled: !a.sufix }, "No colour change"),
+      ),
+      ...(colours.length
+        ? [
+          h("h3", { class: "sec" }, "Pick a colour of the building"),
+          h(
+            "div",
+            { class: "chips" },
+            ...colours.map((c) =>
+              h("button", {
+                type: "button",
+                class: `chip${c.sufix === a.sufix ? " is-active" : ""}`,
+                title: `${c.sufix} (${c.count} use${c.count === 1 ? "" : "s"})`,
+                dataset: { act: "sufix-pick", sufix: c.sufix },
+              }, named[c.sufix] || c.sufix)
+            ),
+          ),
+        ]
+        : []),
+    ]);
+  }
+
+  private sliders(values: SufixValues, target: "sufix" | "bcolour"): Node[] {
+    return SLIDERS.map(([k, letter, title]) => {
+      const r = SUFIX_RANGES[k];
+      return h(
+        "div",
+        { class: "slider", title },
+        h("span", { class: "mono" }, letter),
+        h("input", { id: `${target}-${k}-r`, type: "range", min: String(r.min), max: String(r.max), step: String(r.step), value: String(values[k]), dataset: { f: target, k } }),
+        h("input", { id: `${target}-${k}-n`, type: "number", min: String(r.min), max: String(r.max), step: String(r.step), value: String(values[k]), dataset: { f: target, k } }),
+      );
+    });
+  }
+
+  private buildingColoursSec(id: "bcolours" | "bcolours-tile"): HTMLDetailsElement {
+    const building = this.ctx.current ?? "";
+    const named = this.ctx.prefs.colourNames[building] ?? {};
+    const colours = buildingColours(this.ctx.config!);
+    const editing = this.editingColour;
+    const rows = colours.map((c) =>
+      h(
+        "div",
+        { class: `bcolour${c.sufix === editing ? " is-active" : ""}` },
+        h("canvas", { class: "thumb", width: 32, height: 37, dataset: { cthumb: c.labels[0] ?? "", csufix: c.sufix } }),
+        h(
+          "div",
+          { class: "bcolour-main" },
+          h("input", {
+            id: `cname-${c.sufix || "none"}`,
+            type: "text",
+            placeholder: c.sufix ? "name (wall, roof…)" : "no colour change",
+            value: named[c.sufix] ?? "",
+            disabled: !c.sufix,
+            dataset: { f: "cname", sufix: c.sufix },
+            spellcheck: false,
+          }),
+          h("span", { class: "hint mono" }, `${c.sufix || "(none)"} · ${c.count} use${c.count === 1 ? "" : "s"}`),
+        ),
+        c.sufix
+          ? h("button", { type: "button", dataset: { act: "bcolour-edit", sufix: c.sufix }, title: "Edit: every asset using this colour changes" }, c.sufix === editing ? "Done" : "Edit")
+          : null,
+      )
+    );
+    const values = editing ? parseSufix(editing) : null;
+    return this.section(id, "Building colours", `${colours.filter((c) => c.sufix).length}`, [
+      ...rows,
+      ...(colours.length ? [] : [h("p", { class: "hint" }, "No asset yet.")]),
+      ...(editing && values ? [h("h3", { class: "sec" }, `Editing ${named[editing] || editing}`), ...this.sliders(values, "bcolour")] : []),
+      h("p", { class: "hint" }, "Names are kept in this browser only. Editing a colour changes every asset that uses it."),
+    ]);
+  }
+
+  /** Every picture of the inspector. */
+  private drawCanvases(): void {
+    const ref = this.ctx.tile();
+    const images = this.ctx.images;
+    const v = ref?.tile.variants[this.ctx.sel.variant];
+    for (const c of this.root.querySelectorAll<HTMLCanvasElement>("canvas")) {
+      const d = c.dataset;
+      if (d.vthumb !== undefined) drawStackThumb(c, images, ref?.tile.variants[+d.vthumb]?.assets ?? []);
+      else if (d.athumb !== undefined) {
+        const a = v?.assets[+d.athumb];
+        drawStackThumb(c, images, a ? [{ ...a, h: 0, off: undefined }] : []);
+      } else if (d.dthumb !== undefined) {
+        const [i, k] = d.dthumb.split(":").map(Number);
+        const a = v?.assets[i];
+        drawStackThumb(c, images, a ? [{ key: a.key, keyR: k, sufix: a.sufix }] : []);
+      } else if (d.sthumb !== undefined) {
+        const a = v?.assets[+d.sthumb];
+        drawStackThumb(c, images, a ? [{ key: a.key, keyR: a.keyR, sufix: a.sufix }] : []);
+      } else if (d.preview !== undefined) {
+        const a = v?.assets[this.ctx.sel.asset ?? -1];
+        drawStackThumb(c, images, a ? [{ key: a.key, keyR: a.keyR, sufix: a.sufix }] : []);
+      } else if (d.cthumb !== undefined) {
+        drawStackThumb(c, images, d.cthumb ? [{ key: d.cthumb, sufix: d.csufix || undefined }] : []);
+      }
+    }
+  }
+
+  // ---------- events ----------
+
+  private onClick(e: Event): void {
+    const t = e.target as Element;
+    const btn = t.closest<HTMLElement>("[data-act]");
+    const { ctx } = this;
+    if (!btn) {
+      // A click on a card or a row selects it.
+      if (t.closest("input, select, button, label, summary, details.off")) return;
+      const card = t.closest<HTMLElement>("[data-variant]");
+      const row = t.closest<HTMLElement>("[data-asset]");
+      if (row) ctx.select(ctx.sel.tile, { variant: ctx.sel.variant, asset: +row.dataset.asset!, focus: "asset" });
+      else if (card) ctx.select(ctx.sel.tile, { variant: +card.dataset.variant!, asset: null, focus: "variant" });
+      return;
+    }
+    const i = Number(btn.dataset.i);
+    const vi = ctx.sel.variant;
+    const act = btn.dataset.act!;
+    switch (act) {
+      case "copy-tile":
+        return ctx.copy("tile");
+      case "paste":
+        return ctx.paste();
+      case "clear-rgb":
+      case "clear-rgbT": {
+        const f = act === "clear-rgb" ? "rgb" : "rgbT";
+        return ctx.editTiles(ctx.sel.multi, (d) => {
+          const out = { ...d };
+          delete out[f];
+          return out;
+        }, `no ${f}`);
+      }
+      case "vadd":
+        ctx.editTile((d) => addVariant(d), "add variant");
+        return ctx.select(ctx.sel.tile, { variant: ctx.tile()!.tile.variants.length - 1, asset: null, focus: "variant" });
+      case "vadd-copy":
+        ctx.editTile((d) => addVariant(d, vi), "copy variant");
+        return ctx.select(ctx.sel.tile, { variant: ctx.tile()!.tile.variants.length - 1, asset: null, focus: "variant" });
+      case "vdup":
+        ctx.editTile((d) => duplicateVariant(d, i), "duplicate variant");
+        return ctx.select(ctx.sel.tile, { variant: i + 1, asset: null, focus: "variant" });
+      case "vcopy":
+        ctx.select(ctx.sel.tile, { variant: i, asset: null, focus: "variant" });
+        return ctx.copy("variant");
+      case "vdel": {
+        const v = ctx.tile()?.tile.variants[i];
+        if (v?.assets.length && !confirm(`Remove ${v.name || `variant ${i + 1}`} (${v.assets.length} assets)?`)) return;
+        ctx.editTile((d) => removeVariant(d, i), "remove variant");
+        return ctx.select(ctx.sel.tile, { variant: Math.max(0, Math.min(i, ctx.tile()!.tile.variants.length - 1)), asset: null });
+      }
+      case "akey":
+        return ctx.pickAsset(btn, ctx.tile()?.tile.variants[vi]?.assets[i]?.key, (label) => {
+          ctx.editTile((d) => setAsset(d, vi, i, { key: label }), "asset");
+          ctx.select(ctx.sel.tile, { variant: vi, asset: i, focus: "asset" });
+        });
+      case "aadd":
+        return ctx.pickAsset(btn, undefined, (label) => {
+          ctx.editTile((d) => addAsset(d, vi, { key: label }), "add asset");
+          ctx.select(ctx.sel.tile, { variant: vi, asset: ctx.tile()!.tile.variants[vi].assets.length - 1, focus: "asset" });
+        });
+      case "akeyr":
+        ctx.editTile((d) => setAsset(d, vi, i, { keyR: Number(btn.dataset.k) }), "direction");
+        return ctx.select(ctx.sel.tile, { variant: vi, asset: i, focus: "asset" });
+      case "acolour":
+        this.closed.delete("colour");
+        return ctx.select(ctx.sel.tile, { variant: vi, asset: i, focus: "asset" });
+      case "acopy":
+        ctx.select(ctx.sel.tile, { variant: vi, asset: i, focus: "asset" });
+        return ctx.copy("asset");
+      case "adel":
+        ctx.editTile((d) => removeAsset(d, vi, i), "remove asset");
+        return ctx.select(ctx.sel.tile, { variant: vi, asset: null, focus: "variant" });
+      case "sufix-clear":
+        return ctx.editTile((d) => setAsset(d, vi, ctx.sel.asset!, { sufix: undefined }), "colour");
+      case "sufix-pick":
+        return ctx.editTile((d) => setAsset(d, vi, ctx.sel.asset!, { sufix: btn.dataset.sufix }), "colour");
+      case "bcolour-edit":
+        this.editingColour = this.editingColour === btn.dataset.sufix ? null : btn.dataset.sufix!;
+        ctx.sealHistory();
+        return this.render();
+    }
+  }
+
+  private onChange(input: HTMLInputElement, live: boolean): void {
+    const { ctx } = this;
+    const f = input.dataset.f;
+    if (!f) return;
+    const i = Number(input.dataset.i);
+    const vi = ctx.sel.variant;
+    const num = Number(input.value);
+    switch (f) {
+      case "pick":
+        return ctx.editTiles(ctx.sel.multi, (d) => {
+          const out = { ...d };
+          if (input.value === "building") out.pick = "building";
+          else delete out.pick;
+          return out;
+        }, "pick");
+      case "empty":
+        return ctx.editTiles(ctx.sel.multi, (d) => ({ ...d, empty: input.checked }), "empty");
+      case "rgb":
+      case "rgbT":
+        return ctx.editTiles(ctx.sel.multi, (d) => ({ ...d, [f]: rgbOf(input.value) }), f, live ? `${f}:${ctx.sel.tile}` : undefined);
+      case "vname":
+        return ctx.editTile((d) => setVariant(d, i, { name: input.value.trim() }), "variant name");
+      case "vweight":
+        if (!Number.isFinite(num) || num < 0) return void (input.value = String(ctx.tile()?.tile.variants[i]?.weight ?? 1));
+        return ctx.editTile((d) => setVariant(d, i, { weight: num }), "weight");
+      case "von": {
+        const w = ctx.tile()?.tile.variants[i]?.weight ?? 0;
+        if (!input.checked && w > 0) this.offWeights.set(`${ctx.sel.tile}:${i}`, w);
+        return ctx.editTile((d) => setVariant(d, i, { weight: input.checked ? Math.max(1, this.lastWeight(i)) : 0 }), input.checked ? "variant on" : "variant off");
+      }
+      case "ah":
+        if (!Number.isFinite(num)) return;
+        return ctx.editTile((d) => setAsset(d, vi, i, { h: num }), "height");
+      case "aox":
+      case "aoy": {
+        if (!Number.isFinite(num)) return;
+        const a = ctx.tile()?.tile.variants[vi]?.assets[i];
+        const off = { x: a?.off?.x ?? 0, y: a?.off?.y ?? 0, [f === "aox" ? "x" : "y"]: num };
+        return ctx.editTile((d) => setAsset(d, vi, i, { off }), "offset");
+      }
+      case "sufix": {
+        const a = ctx.tile()?.tile.variants[vi]?.assets[ctx.sel.asset ?? -1];
+        if (!a) return;
+        let text: string;
+        if (input.dataset.k) {
+          const values = parseSufix(a.sufix) ?? { ...SUFIX_NEUTRAL };
+          values[input.dataset.k as keyof SufixValues] = num;
+          text = formatSufix(values);
+        } else text = input.value.trim();
+        ctx.editTile((d) => setAsset(d, vi, ctx.sel.asset!, { sufix: text || undefined }), "colour", live ? `sufix:${ctx.sel.tile}:${vi}:${ctx.sel.asset}` : undefined);
+        if (!live) ctx.sealHistory();
+        return;
+      }
+      case "cname": {
+        const building = ctx.current ?? "";
+        const names = { ...(ctx.prefs.colourNames[building] ?? {}) };
+        if (input.value.trim()) names[input.dataset.sufix!] = input.value.trim();
+        else delete names[input.dataset.sufix!];
+        return ctx.setPrefs({ colourNames: { ...ctx.prefs.colourNames, [building]: names } });
+      }
+      case "bcolour": {
+        const from = this.editingColour;
+        if (!from || !input.dataset.k) return;
+        const values = parseSufix(from) ?? { ...SUFIX_NEUTRAL };
+        values[input.dataset.k as keyof SufixValues] = num;
+        const to = formatSufix(values);
+        if (!to || to === from) return;
+        // The name follows the colour.
+        const building = ctx.current ?? "";
+        const names = { ...(ctx.prefs.colourNames[building] ?? {}) };
+        if (names[from]) {
+          names[to] = names[from];
+          delete names[from];
+          ctx.setPrefs({ colourNames: { ...ctx.prefs.colourNames, [building]: names } });
+        }
+        this.editingColour = to;
+        ctx.editConfig((cfg) => replaceColour(cfg, from, to).config, "building colour", live ? "bcolour" : undefined);
+        if (!live) ctx.sealHistory();
+        return;
+      }
+    }
+  }
+
+  /** The weight a variant had before it was switched off (this session), else 1. */
+  private readonly offWeights = new Map<string, number>();
+  private lastWeight(i: number): number {
+    return this.offWeights.get(`${this.ctx.sel.tile}:${i}`) ?? 1;
+  }
+
+  // ---------- drag to reorder ----------
+
+  private bindDrag(): void {
+    this.root.addEventListener("dragstart", (e) => {
+      const grip = (e.target as Element).closest<HTMLElement>("[data-drag]");
+      if (!grip) return;
+      const kind = grip.dataset.drag as "variant" | "asset";
+      const host = grip.closest<HTMLElement>(kind === "variant" ? "[data-variant]" : "[data-asset]")!;
+      this.drag = { kind, index: Number(kind === "variant" ? host.dataset.variant : host.dataset.asset) };
+      e.dataTransfer?.setData("text/plain", String(this.drag.index));
+      if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+      host.classList.add("is-dragging");
+    });
+    this.root.addEventListener("dragover", (e) => {
+      if (!this.drag) return;
+      const over = (e.target as Element).closest(this.drag.kind === "variant" ? "[data-variant]" : "[data-asset]");
+      if (over) e.preventDefault();
+    });
+    this.root.addEventListener("drop", (e) => {
+      const drag = this.drag;
+      this.drag = null;
+      if (!drag) return;
+      const over = (e.target as Element).closest<HTMLElement>(drag.kind === "variant" ? "[data-variant]" : "[data-asset]");
+      if (!over) return;
+      e.preventDefault();
+      const to = Number(drag.kind === "variant" ? over.dataset.variant : over.dataset.asset);
+      if (to === drag.index) return this.render();
+      const { ctx } = this;
+      if (drag.kind === "variant") {
+        ctx.editTile((d) => moveVariant(d, drag.index, to), "reorder variants");
+        ctx.select(ctx.sel.tile, { variant: to, asset: null, focus: "variant" });
+      } else {
+        const vi = ctx.sel.variant;
+        ctx.editTile((d) => moveAsset(d, vi, drag.index, to), "reorder stack");
+        ctx.select(ctx.sel.tile, { variant: vi, asset: to, focus: "asset" });
+      }
+    });
+    this.root.addEventListener("dragend", () => {
+      this.drag = null;
+      this.root.querySelectorAll(".is-dragging").forEach((n) => n.classList.remove("is-dragging"));
+    });
+  }
+}
