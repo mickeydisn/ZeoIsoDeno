@@ -1,0 +1,297 @@
+/**
+ * Building Asset Editor model: the drawing of each tile type of a building
+ * config (`variants`, `pick`, `empty`, `rgb`, `rgbT`), edited without touching
+ * the layout (faces, layers, links, phases: the Building Config Editor's).
+ *
+ * Every edit returns a new value and leaves its input unchanged, so the app
+ * keeps an undo history of plain JSON states.
+ */
+import type { BuildingConfig, TileAsset, TileDef, TilePick, TileVariant } from "../types.ts";
+import { formatSufix, parseSufix } from "../../../asset/sufix.ts";
+
+/** The fields of a tile the Building Asset Editor owns. */
+export const DRAWING_KEYS = ["pick", "variants", "empty", "rgb", "rgbT"] as const;
+
+export interface TileDrawing {
+  variants: TileVariant[];
+  pick?: TilePick;
+  empty?: boolean;
+  rgb?: [number, number, number];
+  rgbT?: [number, number, number];
+}
+
+export type TileList = "startTileOptions" | "listFaceKey";
+
+/** A tile type of a building, where it lives. */
+export interface TileRef {
+  name: string;
+  list: TileList;
+  /** Index in its list. */
+  at: number;
+  layer: string;
+  tile: TileDef;
+}
+
+type Drawable = Pick<BuildingConfig, "startTileOptions" | "listFaceKey">;
+
+// ---------- tiles ----------
+
+/** Every tile type: the start tiles (layer "start"), then listFaceKey. */
+export function tilesOf(config: Drawable): TileRef[] {
+  const out: TileRef[] = [];
+  (config.startTileOptions ?? []).forEach((tile, at) =>
+    out.push({ name: tile.name ?? "", list: "startTileOptions", at, layer: "start", tile })
+  );
+  (config.listFaceKey ?? []).forEach((tile, at) =>
+    out.push({ name: tile.name ?? "", list: "listFaceKey", at, layer: tile.layer ?? "", tile })
+  );
+  return out;
+}
+
+export const tileByName = (config: Drawable, name: string): TileRef | undefined =>
+  tilesOf(config).find((t) => t.name === name);
+
+/** The drawing fields of a tile (copies). */
+export function drawingOf(tile: Partial<TileDef>): TileDrawing {
+  const out: TileDrawing = { variants: structuredClone(tile.variants ?? []) };
+  if (tile.pick === "building") out.pick = "building";
+  if (tile.empty !== undefined) out.empty = !!tile.empty;
+  if (tile.rgb) out.rgb = [...tile.rgb] as [number, number, number];
+  if (tile.rgbT) out.rgbT = [...tile.rgbT] as [number, number, number];
+  return out;
+}
+
+/** `tile` with the drawing fields of `drawing` (the missing ones removed). */
+function withDrawing(tile: TileDef, drawing: TileDrawing): TileDef {
+  const out = { ...tile } as TileDef & Record<string, unknown>;
+  for (const k of DRAWING_KEYS) delete out[k];
+  const d = drawingOf(drawing as Partial<TileDef>);
+  out.variants = d.variants;
+  if (d.pick) out.pick = d.pick;
+  if (d.empty !== undefined) out.empty = d.empty;
+  if (d.rgb) out.rgb = d.rgb;
+  if (d.rgbT) out.rgbT = d.rgbT;
+  return out;
+}
+
+/** The config with tile `name`'s drawing replaced (nothing else changes). Unknown name: the same config. */
+export function setTileDrawing<T extends Drawable>(config: T, name: string, drawing: TileDrawing): T {
+  const ref = tileByName(config, name);
+  if (!ref) return config;
+  const list = [...config[ref.list]];
+  list[ref.at] = withDrawing(ref.tile, drawing);
+  return { ...config, [ref.list]: list };
+}
+
+/** The config with tile `name`'s drawing changed by `edit` (which gets a copy). */
+export function editTileDrawing<T extends Drawable>(config: T, name: string, edit: (d: TileDrawing) => TileDrawing | void): T {
+  const ref = tileByName(config, name);
+  if (!ref) return config;
+  const d = drawingOf(ref.tile);
+  return setTileDrawing(config, name, edit(d) ?? d);
+}
+
+/**
+ * `stored` with the drawing of every tile of `incoming` that has the same name
+ * (the Building Asset Editor's save: faces, phases, everything else stay `stored`'s).
+ */
+export function applyDrawings<T extends Drawable>(stored: T, incoming: Drawable): T {
+  let out = stored;
+  for (const t of tilesOf(incoming)) {
+    if (t.name && tileByName(out, t.name)) out = setTileDrawing(out, t.name, drawingOf(t.tile));
+  }
+  return out;
+}
+
+/**
+ * `incoming` with the drawing of each of its tiles taken from the tile of the same
+ * name in `stored` (the Building Config Editor's save: it never changes the drawing).
+ * A new tile keeps its own (empty) drawing.
+ */
+export function keepDrawings<T extends Drawable>(incoming: T, stored: Drawable): T {
+  let out = incoming;
+  for (const t of tilesOf(stored)) {
+    if (t.name && tileByName(out, t.name)) out = setTileDrawing(out, t.name, drawingOf(t.tile));
+  }
+  return out;
+}
+
+// ---------- variants ----------
+
+export const newVariant = (copy?: TileVariant): TileVariant =>
+  copy ? structuredClone(copy) : { weight: 1, assets: [] };
+
+/** The share (0..1) of each variant in the rolls. */
+export function variantShares(variants: readonly TileVariant[]): number[] {
+  const w = variants.map((v) => (Number.isFinite(v.weight) && v.weight > 0 ? v.weight : 0));
+  const total = w.reduce((a, b) => a + b, 0);
+  return w.map((x) => (total > 0 ? x / total : 0));
+}
+
+/** A list with item `from` moved to index `to` (clamped). */
+export function moved<T>(list: readonly T[], from: number, to: number): T[] {
+  const out = [...list];
+  if (from < 0 || from >= out.length) return out;
+  const [item] = out.splice(from, 1);
+  out.splice(Math.max(0, Math.min(out.length, to)), 0, item);
+  return out;
+}
+
+export function addVariant(d: TileDrawing, copyOf?: number): TileDrawing {
+  const src = copyOf === undefined ? undefined : d.variants[copyOf];
+  const v = newVariant(src);
+  if (src?.name) v.name = `${src.name} copy`;
+  return { ...d, variants: [...d.variants, v] };
+}
+
+export function duplicateVariant(d: TileDrawing, i: number): TileDrawing {
+  if (!d.variants[i]) return d;
+  const v = newVariant(d.variants[i]);
+  if (v.name) v.name = `${v.name} copy`;
+  const variants = [...d.variants];
+  variants.splice(i + 1, 0, v);
+  return { ...d, variants };
+}
+
+export const removeVariant = (d: TileDrawing, i: number): TileDrawing => ({ ...d, variants: d.variants.filter((_, k) => k !== i) });
+
+export const moveVariant = (d: TileDrawing, from: number, to: number): TileDrawing => ({ ...d, variants: moved(d.variants, from, to) });
+
+export function setVariant(d: TileDrawing, i: number, patch: Partial<TileVariant>): TileDrawing {
+  if (!d.variants[i]) return d;
+  const v: TileVariant = { ...d.variants[i], ...patch };
+  if ("weight" in patch) v.weight = Math.max(0, Number.isFinite(patch.weight) ? patch.weight! : 0);
+  if ("name" in patch && !patch.name) delete v.name;
+  const variants = [...d.variants];
+  variants[i] = v;
+  return { ...d, variants };
+}
+
+// ---------- the stack of a variant ----------
+
+export function cleanAsset(a: TileAsset): TileAsset {
+  const out: TileAsset = { key: a.key };
+  if (a.keyR !== undefined) out.keyR = ((Math.round(a.keyR) % 4) + 4) % 4;
+  if (a.h !== undefined && Number.isFinite(a.h)) out.h = a.h;
+  if (a.sufix) out.sufix = a.sufix;
+  if (a.off && (a.off.x || a.off.y)) out.off = { x: a.off.x || 0, y: a.off.y || 0 };
+  return out;
+}
+
+function editStack(d: TileDrawing, vi: number, edit: (assets: TileAsset[]) => TileAsset[]): TileDrawing {
+  const v = d.variants[vi];
+  if (!v) return d;
+  const variants = [...d.variants];
+  variants[vi] = { ...v, assets: edit([...v.assets]) };
+  return { ...d, variants };
+}
+
+/** Adds an asset on top of the stack (one level above the highest). */
+export function addAsset(d: TileDrawing, vi: number, asset?: Partial<TileAsset>): TileDrawing {
+  return editStack(d, vi, (assets) => {
+    const top = assets.reduce((m, a) => Math.max(m, a.h ?? 0), 0);
+    return [...assets, cleanAsset({ key: "", keyR: 0, h: assets.length ? top + 1 : 1, ...asset } as TileAsset)];
+  });
+}
+
+export const removeAsset = (d: TileDrawing, vi: number, ai: number): TileDrawing =>
+  editStack(d, vi, (assets) => assets.filter((_, k) => k !== ai));
+
+export const moveAsset = (d: TileDrawing, vi: number, from: number, to: number): TileDrawing =>
+  editStack(d, vi, (assets) => moved(assets, from, to));
+
+export function setAsset(d: TileDrawing, vi: number, ai: number, patch: Partial<TileAsset>): TileDrawing {
+  return editStack(d, vi, (assets) => {
+    if (!assets[ai]) return assets;
+    const a = { ...assets[ai], ...patch } as TileAsset & Record<string, unknown>;
+    for (const k of Object.keys(patch)) if ((patch as Record<string, unknown>)[k] === undefined) delete a[k];
+    assets[ai] = cleanAsset(a);
+    return assets;
+  });
+}
+
+// ---------- copy ----------
+
+/** `to` gets a copy of the variants and pick of `from` (its own ground colours and `empty` stay). */
+export function copyDrawing(from: TileDrawing, to: TileDrawing): TileDrawing {
+  const out: TileDrawing = { ...to, variants: structuredClone(from.variants) };
+  if (from.pick) out.pick = from.pick;
+  else delete out.pick;
+  return out;
+}
+
+// ---------- coverage ----------
+
+/** Whether a tile type draws something: "drawn" (an asset in a variant with weight), "empty" (marked empty, nothing to draw), "none". */
+export function tileCoverage(tile: Partial<TileDef>): "drawn" | "empty" | "none" {
+  const drawn = (tile.variants ?? []).some((v) => (v.weight ?? 1) > 0 && v.assets?.some((a) => a.key));
+  return drawn ? "drawn" : tile.empty ? "empty" : "none";
+}
+
+/**
+ * How much of a building is drawn: "all" (every tile type drawn or marked
+ * empty), "some", "none" (no asset anywhere); with the counts.
+ */
+export function coverage(config: Drawable): { mark: "all" | "some" | "none"; drawn: number; empty: number; total: number } {
+  const tiles = tilesOf(config);
+  let drawn = 0, empty = 0;
+  for (const t of tiles) {
+    const c = tileCoverage(t.tile);
+    if (c === "drawn") drawn++;
+    else if (c === "empty") empty++;
+  }
+  const mark = !drawn ? "none" : drawn + empty >= tiles.length ? "all" : "some";
+  return { mark, drawn, empty, total: tiles.length };
+}
+
+// ---------- colours ----------
+
+/** A sufix value of the building and the assets that use it. */
+export interface BuildingColour {
+  sufix: string;
+  count: number;
+  /** Labels coloured by it. */
+  labels: string[];
+}
+
+/** The distinct `sufix` values of the building's assets, most used first ("" = no colour change). */
+export function buildingColours(config: Drawable): BuildingColour[] {
+  const by = new Map<string, BuildingColour>();
+  for (const t of tilesOf(config)) {
+    for (const v of t.tile.variants ?? []) {
+      for (const a of v.assets ?? []) {
+        const s = a.sufix ?? "";
+        const c = by.get(s) ?? by.set(s, { sufix: s, count: 0, labels: [] }).get(s)!;
+        c.count++;
+        if (a.key && !c.labels.includes(a.key)) c.labels.push(a.key);
+      }
+    }
+  }
+  return [...by.values()].sort((a, b) => b.count - a.count || a.sufix.localeCompare(b.sufix));
+}
+
+/** Every asset with sufix `from` gets `to` ("" removes it); the count of assets changed. */
+export function replaceColour<T extends Drawable>(config: T, from: string, to: string): { config: T; count: number } {
+  let count = 0;
+  let out = config;
+  for (const t of tilesOf(config)) {
+    if (!(t.tile.variants ?? []).some((v) => v.assets.some((a) => (a.sufix ?? "") === from))) continue;
+    out = editTileDrawing(out, t.name, (d) => {
+      d.variants = d.variants.map((v) => ({
+        ...v,
+        assets: v.assets.map((a) => {
+          if ((a.sufix ?? "") !== from) return a;
+          count++;
+          return cleanAsset({ ...a, sufix: to || undefined });
+        }),
+      }));
+    });
+  }
+  return { config: out, count };
+}
+
+/** The sufix text normalised (`H4_S20` -> `#H4_S20_C100_B100`); an unknown text is kept as it is. */
+export function normalSufix(text: string): string {
+  const v = parseSufix(text);
+  return v ? formatSufix(v) : text;
+}
