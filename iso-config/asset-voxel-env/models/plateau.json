@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "archetype": "broadleaf",
+  "style": "lowpoly",
+  "description": "Couronne plate sur tronc penché, une branche",
+  "palette": {},
+  "params": {
+    "height": [0.85, 0.95],
+    "trunk": {
+      "bend": 0.14,
+      "segments": 3
+    },
+    "branches": {
+      "count": 1,
+      "start": 0.5,
+      "end": 0.5,
+      "angle": [60, 70],
+      "length": 0.18,
+      "tip": 0.1,
+      "tipTall": 0.8
+    },
+    "crown": {
+      "size": [0.28, 0.31],
+      "tall": [0.7, 0.8],
+      "top": 0.6,
+      "bottom": 0.5
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "archetype": "broadleaf",
+  "style": "lowpoly",
+  "description": "Arbuste : petit oeuf, tronc court",
+  "palette": {},
+  "params": {
+    "height": [0.35, 0.4],
+    "trunk": {
+      "radius": 0.045
+    },
+    "crown": {
+      "size": [0.19, 0.21],
+      "tall": [1.5, 1.6],
+      "top": 0.3
+    }
+  }
+}

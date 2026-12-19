@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "archetype": "pine",
+  "style": "lowpoly",
+  "description": "Pin au ras du sol, large",
+  "palette": {},
+  "params": {
+    "height": [1.15, 1.25],
+    "trunk": {
+      "length": 0.05
+    },
+    "tiers": {
+      "count": 4,
+      "base": 0.34
+    }
+  }
+}

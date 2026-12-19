@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "archetype": "tuft",
+  "style": "lowpoly",
+  "description": "Trois grandes feuilles (plant_bush*Triangle)",
+  "palette": {},
+  "params": {
+    "leaves": {
+      "count": 3,
+      "length": [0.32, 0.38],
+      "width": 0.12,
+      "angle": [30, 45]
+    }
+  }
+}

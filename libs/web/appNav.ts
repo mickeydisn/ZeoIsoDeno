@@ -106,6 +106,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Assets",
   },
   {
+    id: "asset-voxel-env",
+    icon: "🌲",
+    name: "Voxel Environment",
+    path: "/asset-voxel-env/",
+    hint: "Procedural trees, rocks and plants: models, variants, sheets",
+    section: "Assets",
+  },
+  {
     id: "generator-building",
     icon: "🏗️",
     name: "Building Config Editor",

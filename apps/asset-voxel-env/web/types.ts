@@ -1,0 +1,41 @@
+/** Types of the Voxel Environment app: the engine's, plus the app's own (API state, selection). */
+export * from "@iso-engine/asset/voxelEnv/types.ts";
+import type { ModelConf, SheetConf } from "@iso-engine/asset/voxelEnv/types.ts";
+
+/** An old asset of the same label: its sheet (relative to img/asset-opti) and row. */
+export interface OldAsset {
+  src: string;
+  row: number;
+}
+
+export interface ServerState {
+  models: Record<string, string>;
+  sheets: Record<string, string>;
+  old: Record<string, OldAsset>;
+}
+
+/** A config as loaded: the text on disk and the value being edited. */
+export interface Edited<T> {
+  saved: string;
+  conf: T;
+  /** Problems of the file as read (shown in the status line). */
+  problems: string[];
+}
+
+export type ModelEntry = Edited<ModelConf>;
+export type SheetEntry = Edited<SheetConf>;
+
+/** What the stage and the inspector show: a model alone, or a row of a sheet (its model and seed). */
+export type Selection =
+  | { kind: "model"; model: string }
+  | { kind: "row"; sheet: string; row: number };
+
+/** Browser preferences (localStorage "asset-voxel-env"). */
+export interface Prefs {
+  sel?: Selection;
+  zoom: number;
+  grid: boolean;
+  old: boolean;
+  /** Seed shown for a model alone (a row has its own). */
+  seeds: Record<string, number>;
+}

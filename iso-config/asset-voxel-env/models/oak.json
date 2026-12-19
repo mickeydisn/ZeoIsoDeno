@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "archetype": "broadleaf",
+  "style": "lowpoly",
+  "description": "Chêne : oeuf large et racines",
+  "palette": {},
+  "params": {
+    "height": [0.62, 0.7],
+    "trunk": {
+      "radius": 0.07,
+      "bend": 0.04
+    },
+    "roots": {
+      "count": 5,
+      "length": [0.14, 0.2]
+    },
+    "crown": {
+      "size": [0.34, 0.36],
+      "tall": [1.05, 1.15]
+    }
+  }
+}

@@ -5,6 +5,8 @@
  *                             (removes it when the sheet has none left)
  *   asset-composer <name>     exports its groups: <output>/<group>.png, <output>/<anim>/anim-<n>.png
  *   asset-manager <group>     checks the config against its sheet (missing file, rows beyond the sheet)
+ *   asset-voxel-env <sheet>   renders img/asset-gen/<out> of a Voxel Environment sheet from its models
+ *                             (the Row Composer's config of that folder exports it on)
  *
  * Image builders are incremental: each output has a signature (its inputs'
  * bytes and the config part it comes from, BuildState). An output whose
@@ -56,6 +58,11 @@ import { isAnimFileName } from "@iso-engine/asset/animFolder.ts";
 import type { ConfigDomainId } from "@iso-engine/config/pipeline.ts";
 import type { ConfigEntry } from "@iso-engine/config/types.ts";
 import { readPngSize } from "../files.ts";
+import { VOXEL_ENV_MODELS_DIR } from "@iso-engine/config/paths.ts";
+import { checkModel, checkSheet } from "@iso-engine/asset/voxelEnv/conf.ts";
+import { renderSheet as renderVoxelSheet } from "@iso-engine/asset/voxelEnv/sheet.ts";
+import { sheetOutput } from "@iso-engine/asset/voxelEnv/exports.ts";
+import type { ModelConf } from "@iso-engine/asset/voxelEnv/types.ts";
 
 /** Bumped when a renderer changes: every output is rendered again. */
 export const RENDER_VERSION = 1;
@@ -387,7 +394,50 @@ const managerCheck: Builder = {
   },
 };
 
+// ---------- asset-voxel-env ----------
+
+/** Bumped when the Voxel Environment's generators or rasteriser change their pictures. */
+export const VOXEL_RENDER_VERSION = 1;
+
+/**
+ * A Voxel Environment sheet: its PNG (img/asset-gen/<out>), rendered by the
+ * engine from the models its rows cite (read from iso-config). Signature: the
+ * sheet and those models. A sheet that is gone leaves its PNG (as the Sheet
+ * Editor leaves its _fixed files).
+ */
+const voxelEnvBuilder: Builder = {
+  kind: "image",
+  async build(ctx, name, entry) {
+    const out: BuildResult = { files: [], issues: [] };
+    if (!entry) return out;
+    const { conf: sheet, problems } = checkSheet(entry.value);
+    if (problems.length) return { files: [], issues: problems.map((p) => `${name}: ${p}`) };
+    const models: Record<string, ModelConf> = {};
+    const inputs: string[] = [];
+    for (const m of new Set(sheet.rows.map((r) => r.model))) {
+      const abs = `${ctx.root}/${VOXEL_ENV_MODELS_DIR}/${m}.json`;
+      try {
+        const checked = checkModel(JSON.parse(await Deno.readTextFile(abs)));
+        if (checked.problems.length) out.issues.push(`model ${m}: ${checked.problems[0]}`);
+        else models[m] = checked.conf, inputs.push(abs);
+      } catch {
+        out.issues.push(`model ${m}: not found`);
+      }
+    }
+    const rel = cleanRel(sheetOutput(sheet));
+    const signature = JSON.stringify([RENDER_VERSION, VOXEL_RENDER_VERSION, sheet, models]);
+    try {
+      // Rows whose model is missing stay empty (already reported above).
+      if (await output(ctx, rel, signature, inputs, () => Promise.resolve(renderVoxelSheet(sheet, models).image))) out.files.push(rel);
+    } catch (error) {
+      out.issues.push(`${name}: ${(error as Error).message}`);
+    }
+    return out;
+  },
+};
+
 export const BUILDERS: Partial<Record<ConfigDomainId, Builder>> = {
+  "asset-voxel-env": voxelEnvBuilder,
   "asset-sheet-editor": sheetBuilder,
   "asset-composer": composerBuilder,
   "asset-manager": managerCheck,

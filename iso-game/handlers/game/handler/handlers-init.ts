@@ -20,7 +20,10 @@ import { log } from "@iso-engine/core/log.ts";
 
 // -------------------------------------
 
-export interface EventInitWorker extends TBaseMessage<"initWorker"> {}
+export interface EventInitWorker extends TBaseMessage<"initWorker"> {
+  /** The map config to play (iso-config/generator-map/<map>); absent: "default". From the page's ?map= (e.g. default-max). */
+  map?: string;
+}
 
 const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   EventInitWorker
@@ -35,9 +38,9 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
   log.debug("== Load Word", _ctx);
   world.init();
 
-  // The map config (iso-config/generator-map/default) before any chunk is made.
-  log.debug("== Load Map Config");
-  mapGen.setConf(await loadMapConf(self.location.origin));
+  // The map config (iso-config/generator-map/default, or the page's ?map=) before any chunk is made.
+  log.debug("== Load Map Config", _data.map ?? "default");
+  mapGen.setConf(await loadMapConf(self.location.origin, _data.map || undefined));
 
   // The building configs (iso-config/generator-building, `game: true`).
   await loadBuildingConfs(self.location.origin);

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "archetype": "pine",
+  "style": "lowpoly",
+  "description": "Grand pin : long tronc, couronne haute",
+  "palette": {},
+  "params": {
+    "height": [1.9, 2],
+    "trunk": {
+      "radius": 0.04,
+      "length": 0.4
+    },
+    "tiers": {
+      "count": [3, 4],
+      "base": 0.24,
+      "top": 0.1
+    }
+  }
+}

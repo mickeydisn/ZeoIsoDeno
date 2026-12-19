@@ -41,6 +41,12 @@ const asRecord = (v: unknown): Record<string, unknown> => (v && typeof v === "ob
 /** The asset label of a map item key: "rockLarge_NE#C110" -> "rockLarge". */
 export const itemAsset = (key: string): string => /^(.*?)(_NE|_SE|_SW|_NW)?(#.*)?$/.exec(key)![1];
 
+/** The folder of img/asset-gen a Voxel Environment sheet writes into (from its `out`). */
+const voxelGenDir = (value: unknown): string => {
+  const out = cleanRel(String(asRecord(value).out ?? ""));
+  return genDir(out.includes("/") ? out.slice(0, out.lastIndexOf("/")) : "");
+};
+
 /** The folder of img/asset-gen a sheet-editor config is about (its name). */
 const genDir = (dir: string) => cleanRel(`${ASSET_GEN_DIRECTORY_PATH}/${dir}`);
 
@@ -49,13 +55,25 @@ const genDir = (dir: string) => cleanRel(`${ASSET_GEN_DIRECTORY_PATH}/${dir}`);
  * config of the domains it depends on (no finer link).
  */
 const READS: Partial<Record<ConfigDomainId, (e: GraphEntry, all: GraphEntry[]) => ConfigKey[] | "all">> = {
+  "asset-voxel-env": (e, all) => {
+    // A Voxel Environment sheet reads the models its rows cite.
+    const rows = asRecord(e.value).rows;
+    const models = new Set((Array.isArray(rows) ? rows : []).map((r) => String(asRecord(r).model ?? "")));
+    return all.filter((m) => m.domain === "asset-voxel-model" && models.has(m.name)).map((m) => configKey(m.domain, m.name));
+  },
   "asset-sheet-editor": (e, all) =>
-    // An animation variant exports its sheets into img/asset-gen/<exportDir>.
-    all.filter((v) => v.domain === "generator-animation" && asRecord(v.value).exportDir === e.name)
-      .map((v) => configKey(v.domain, v.name)),
+    // An animation variant exports its sheets into img/asset-gen/<exportDir>; a Voxel Environment sheet into its out folder.
+    all.filter((v) =>
+      (v.domain === "generator-animation" && asRecord(v.value).exportDir === e.name) ||
+      (v.domain === "asset-voxel-env" && voxelGenDir(v.value) === genDir(e.name))
+    ).map((v) => configKey(v.domain, v.name)),
   "asset-composer": (e, all) => {
     const source = summarize(e.name, e.value).source;
-    return all.filter((s) => s.domain === "asset-sheet-editor" && genDir(s.name) === source).map((s) => configKey(s.domain, s.name));
+    // Its source folder's Sheet Editor config, and the Voxel Environment sheets written there (rendered in the same run).
+    return all.filter((s) =>
+      (s.domain === "asset-sheet-editor" && genDir(s.name) === source) ||
+      (s.domain === "asset-voxel-env" && voxelGenDir(s.value) === source)
+    ).map((s) => configKey(s.domain, s.name));
   },
   "asset-manager": (e, all) => {
     const src = cleanRel(`${ASSET_DIRECTORY_PATH}/${cleanRel(asRecord(e.value).src)}`);

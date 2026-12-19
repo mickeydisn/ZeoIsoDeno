@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "archetype": "rock",
+  "style": "lowpoly",
+  "description": "Dalle avec un petit bloc dessus (stone_smallTop*)",
+  "palette": {},
+  "params": {
+    "height": [0.14, 0.16],
+    "radius": [0.22, 0.25],
+    "block": {
+      "sides": 6,
+      "taper": 0.25,
+      "cuts": 3,
+      "bevel": 0.4,
+      "tilt": 60
+    },
+    "top": {
+      "count": 1,
+      "size": 0.4,
+      "height": 0.9
+    }
+  }
+}
