@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "archetype": "house",
+  "style": "lowpoly",
+  "description": "Colony: white shells, teal band, dome roof",
+  "palette": { "wall": "#e4e7ea", "base": "#7d8a93", "band": "#2f9e98", "trim": "#b7c1c8", "post": "#cfd6db", "pipe": "#93a1aa", "glass": "#1f4a5a", "door": "#6c7a84", "roof": "#eef1f3", "roofBase": "#c9d1d6", "panel": "#244a5c" },
+  "params": {
+    "wall": {
+      "panels": 2,
+      "windows": [0.2, 0.5],
+      "details": [0.2, 0.4]
+    },
+    "roof": {
+      "kind": "dome",
+      "cap": 0.7,
+      "radius": 0.6,
+      "segments": 5
+    }
+  }
+}

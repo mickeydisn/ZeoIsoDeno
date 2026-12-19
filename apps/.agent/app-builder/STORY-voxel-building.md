@@ -91,6 +91,15 @@ iso-config/asset-voxel-building/
 - Chaîne existante ensuite : Row Composer `asset-composer/voxel-building.json`
   (un groupe par look) -> `img/asset-opti/voxel-building/<look>.png` ->
   Asset Manager `asset-manager/vb_<look>.json` (`mgroup` `voxel-building`).
+- Couleurs et style par look (19/12/2026) : un calque ou une tuile peut avoir
+  sa `palette` (rôle -> `"#rrggbb"` ou **liste** de couleurs) et ses
+  `overrides` (style de murs : `{ "wall": { "windows": [0.2, 0.6] } }`).
+  Avec une liste, chaque bâtiment porte **une** des couleurs, choisie par sa
+  graine (`buildingFaces(..., { scheme })`, par défaut la graine) : même
+  indice pour tous les rôles. Les feuilles PNG prennent la 1re couleur.
+  Plages `[min, max]` : seulement fenêtres, panneaux, détails (épaisseur,
+  hauteur de bande, pente du toit fixes, sinon deux tuiles voisines ne se
+  raccordent plus).
 - `lookDrawing(look, building)` donne, pour chaque tuile, ses `variants` au
   format du jeu (`TileVariant[]`, une pile de tranches `h = k`) : ce qu'un
   bâtiment 3D dessinerait dans le jeu (étape 6).
@@ -197,3 +206,34 @@ passage (comme voxel-env).
   seulement dans `asset-composer` et `game-iso` (déjà là avant).
 - Pas encore cliqués dans le navigateur : New look, Duplicate, Delete,
   Revert. 3D calculée sans worker (peut saccader sur un très gros bâtiment).
+
+### 19/12/2026 (suite) : les 30 bâtiments des recettes en 3D, couleurs et style réglables
+
+- **Moteur** : `LayerLook.palette` / `TileLook.palette` (`LookPalette`, une
+  couleur ou une liste de 1 à 8), contrôlés et formatés par `conf.ts` ;
+  `TilePlan.palette` ; `tileFaces(..., scheme)` ; `buildingFaces(..., { scheme })`
+  (par défaut la graine) ; `schemeColor`.
+- **App** : chaque calque a un volet « Colours & style » : par rôle du kit,
+  la couleur du kit en grisé, `+` pour une couleur propre au calque, encore
+  `+` pour une variante de couleur (une par bâtiment), `×` pour l'enlever ;
+  « Wall style » (beaucoup / peu de fenêtres, aveugle épais, varié) qui
+  remplit les overrides du calque ; la tuile a aussi ses couleurs. Dans la
+  vue 3D, changer la graine change aussi les couleurs.
+- **Configs** (`tools/themes.ts`, `--force` pour réécrire) : 20 kits
+  `house|fence|corridor|yard_<thème>` pour timber, stone, tech, colony,
+  frontier, et **30 looks** `<layout>_a|b|c` (thème pris dans
+  `generator-building-recipe/catalogue.json`). Maisons : `storeys: auto`
+  (H 1, H2 2, H3 3, HW 2), 3 variantes, 3 jeux de couleurs ; étages
+  (H2, H3, HW) avec leur couleur propre ; clôtures F2 / F3 plus hautes ;
+  `FP` en jardin. Puis `tools/exports.ts` : 30 `asset-manager/vb_<look>.json`.
+  Le serveur a rendu les 30 feuilles (`asset-gen` et `asset-opti`).
+- **Prêt pour game-world3d** : `buildingFaces(look, building, kits, { seed, envModels })`
+  fait tout le bâtiment (sans DOM) ; test `apps/asset-voxel-building/tests/themes_test.ts`
+  (les 30 looks valides, chaque tuile dessinée, bâtiment entier en 3D,
+  graines -> couleurs). Poids, graine 5 : 10 000 à 106 000 triangles par
+  bâtiment (100 à 210 par cellule) ; cultures (blé, bambou : jusqu'à
+  1 750 triangles par tuile) retirées des cours des thèmes.
+- **Contrôlé dans Chrome** : manor_a (timber, graine 1 puis 2 : autre plan,
+  autres couleurs) et citadel_b (tech, 741 cellules), volets couleurs et
+  « Wall style » présents. Rien sauvegardé depuis l'app.
+- Pas fait : brancher game-world3d (ses bâtiments sont encore des boîtes).

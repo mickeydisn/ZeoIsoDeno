@@ -38,3 +38,14 @@
 .vb-row-note { font-size: 11px; color: var(--muted); margin-left: auto; }
 .sidebar .menu-item { display: flex; align-items: center; gap: 6px; }
 .sidebar .menu-item .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* A look's colours and wall style (layer rows, tile section). */
+.vb-more { margin-top: 4px; }
+.vb-more > summary { cursor: pointer; font-size: 12px; color: var(--muted, #888); }
+.vb-more[open] > summary { margin-bottom: 4px; }
+.vb-lrow { display: grid; grid-template-columns: 70px 1fr; gap: 4px; align-items: center; margin-bottom: 3px; font-size: 12px; }
+.vb-lrow.changed .name { color: var(--accent); }
+.vb-sws { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.vb-sw { display: inline-flex; align-items: center; }
+.vb-sw input[type="color"] { width: 30px; height: 20px; padding: 0; }
+.vb-ghost { display: inline-block; width: 30px; height: 20px; border: 1px dashed var(--muted, #888); opacity: 0.55; }

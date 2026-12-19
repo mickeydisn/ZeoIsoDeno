@@ -36,6 +36,9 @@ export class Scene3D {
   private controls: OrbitControls;
   readonly world = new ChunkWorld(this.camera);
   private houses: THREE.InstancedMesh | null = null;
+  /** The city's real buildings (Voxel Building looks), one mesh each. */
+  private real = new THREE.Group();
+  private realMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
   /** Earth under the world and around its edge. */
   private base: THREE.Mesh | null = null;
   private fog = new THREE.Fog(SKY, 1000, 3000);
@@ -110,6 +113,7 @@ export class Scene3D {
     this.effects.shadows = on;
     this.world.shadows = on;
     if (this.houses) this.houses.castShadow = this.houses.receiveShadow = on;
+    this.real.traverse((o) => (o.castShadow = o.receiveShadow = on));
     this.actors.group.traverse((o) => (o.castShadow = on));
   }
 
@@ -391,6 +395,11 @@ export class Scene3D {
       this.houses.dispose();
       this.houses = null;
     }
+    for (const o of [...this.real.children]) {
+      (o as THREE.Mesh).geometry.dispose();
+      this.real.remove(o);
+    }
+    if (!this.real.parent) this.scene.add(this.real);
     const r = this.world.centre;
     // the city and the characters are tiles: shown at grain 1 only
     if (!r || !this.world.ready || this.world.grain !== 1) {
@@ -403,14 +412,31 @@ export class Scene3D {
     const m = new THREE.Matrix4();
     const color = new THREE.Color();
 
-    // buildings: 2 to 4 tiles high, one colour per building
-    const built = building ? building.reduce((a, b) => a + (b ? 1 : 0), 0) : 0;
+    // real buildings: their Voxel Building look, the floor on the top of their (flattened) level
+    const meshes = this.world.city?.meshes ?? [];
+    const realIds = new Set(meshes.map((b) => b.id + 1));
+    for (const b of meshes) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(b.positions, 3));
+      g.setAttribute("normal", new THREE.BufferAttribute(b.normals, 3));
+      g.setAttribute("color", new THREE.BufferAttribute(b.colors, 3));
+      g.setIndex(new THREE.BufferAttribute(b.index, 1));
+      g.computeBoundingSphere();
+      const mesh = new THREE.Mesh(g, this.realMaterial);
+      mesh.position.y = this.world.top(b.lvl);
+      mesh.castShadow = mesh.receiveShadow = this.effects.shadows;
+      mesh.name = b.look;
+      this.real.add(mesh);
+    }
+
+    // the other buildings (preview blocks): 2 to 4 tiles high, one colour per building
+    const built = building ? building.reduce((a, b) => a + (b && !realIds.has(b) ? 1 : 0), 0) : 0;
     if (building && built) {
       this.houses = new THREE.InstancedMesh(this.box, new THREE.MeshLambertMaterial(), built);
       let k = 0;
       for (let i = 0; i < n; i++) {
         const b = building[i];
-        if (!b) continue;
+        if (!b || realIds.has(b)) continue;
         const h = 2 + ((b * 7) % 3), base = top(i);
         m.makeScale(1, h, 1).setPosition(r.x + (i % r.size), base + h / 2, r.y + Math.floor(i / r.size));
         this.houses.setMatrixAt(k, m);

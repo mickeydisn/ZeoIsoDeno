@@ -14,10 +14,15 @@ import { SPECIES_NAMES } from "./actors.ts";
 import type { View } from "./player.ts";
 import { CHUNK, type GroundMode } from "./chunks.ts";
 import { Flora, type VoxelEnvFiles } from "./flora.ts";
+import { checkKit, checkLook } from "@iso-engine/asset/voxelBuilding/conf.ts";
+import { checkModel } from "@iso-engine/asset/voxelEnv/conf.ts";
+import type { VoxelData } from "./buildings.ts";
 
 const API = "/game-world/api";
 /** The Voxel Environment's models and sheets: the items' 3D models. */
 const VOXEL_API = "/asset-voxel-env/api";
+/** The Voxel Building's looks and kits: the city's real buildings. */
+const BUILDING_API = "/asset-voxel-building/api";
 /** The map config shown first. */
 const DEFAULT_CONFIG = "default-max";
 
@@ -36,6 +41,36 @@ let state: ServerState = { worlds: [], configs: {} };
 let conf: MapConf;
 let baseFreq = 1;
 let lastError = "";
+
+/** The Voxel Building files (texts) as the worker's data; a bad file is left out. */
+function voxelData(files: { looks: Record<string, string>; kits: Record<string, string>; envModels: Record<string, string>; buildings: Record<string, string> }): VoxelData {
+  const d: VoxelData = { looks: {}, kits: {}, envModels: {}, buildings: {} };
+  const each = (texts: Record<string, string>, put: (name: string, v: unknown) => void) => {
+    for (const [name, text] of Object.entries(texts)) {
+      try {
+        put(name, JSON.parse(text));
+      } catch {
+        console.warn(`Bâtiments 3D : ${name} illisible`);
+      }
+    }
+  };
+  each(files.kits, (n, v) => {
+    const r = checkKit(v);
+    if (!r.problems.length) d.kits[n] = r.conf;
+  });
+  each(files.envModels, (n, v) => {
+    const r = checkModel(v);
+    if (!r.problems.length) d.envModels[n] = r.conf;
+  });
+  each(files.buildings, (n, v) => (d.buildings[n] = v as VoxelData["buildings"][string]));
+  // every look but the template (default), whose kits are all there
+  each(files.looks, (n, v) => {
+    const r = checkLook(v);
+    const kits = [...Object.values(r.conf.layers), ...Object.values(r.conf.tiles)].map((l) => l.kit).filter(Boolean);
+    if (n !== "default" && !r.problems.length && kits.every((k) => d.kits[k!])) d.looks[n] = r.conf;
+  });
+  return d;
+}
 
 /** A new world with the current settings: every chunk is generated again. */
 function generate(): void {
@@ -56,7 +91,7 @@ setInterval(() => {
   const p = world.progress();
   const tiles = world.side * world.grain;
   const grain = world.grain > 1 ? `, grain 1 case sur ${world.grain}` : "";
-  const town = world.city ? `, ville : ${world.city.roads} routes, ${world.city.buildings} bâtiments` : "";
+  const town = world.city ? `, ville : ${world.city.roads} routes, ${world.city.buildings} bâtiments (${world.city.real} en 3D)` : "";
   const load = p.ready < p.total || p.busy ? ` : ${p.ready} / ${p.total} chunks prêts…` : ` : ${p.total} chunks`;
   const pl = world.plantStats();
   const plants = pl.tris ? `, végétation ${(pl.tris / 1e6).toFixed(2)} M triangles (${pl.full} chunks détaillés, ${pl.proxy} simplifiés)` : "";
@@ -302,6 +337,12 @@ try {
     if (flora.problems.length) console.warn("Végétation :", flora.problems);
   } catch (e) {
     console.warn("Végétation : modèles Voxel Environment non chargés, cônes à la place.", e);
+  }
+  // the city's real buildings; without them the city has blocks
+  try {
+    world.voxel = voxelData(await fetchJson(`${BUILDING_API}/state`, { cache: "no-store" }));
+  } catch (e) {
+    console.warn("Bâtiments 3D : looks Voxel Building non chargés, blocs à la place.", e);
   }
   await refresh();
   const names = Object.keys(state.configs);

@@ -52,6 +52,16 @@ export interface KitConf {
 /** Storeys of a layer's tiles: a number, or "auto" (read from the tile's 2D drawing). */
 export type Storeys = number | "auto";
 
+/**
+ * A colour of a look's palette: one "#rrggbb", or several: a building picks one
+ * of them by its colour scheme (the same index for every role, modulo the list's
+ * length), so each building of the game can wear other colours.
+ */
+export type LookColor = string | string[];
+
+/** Colours by role (wall, roof, band, ...) over the kit's palette. */
+export type LookPalette = Record<string, LookColor>;
+
 /** What a layer of the building draws. */
 export interface LayerLook {
   kit: string;
@@ -59,8 +69,10 @@ export interface LayerLook {
   storeys?: Storeys;
   /** Looks of each tile type (rows of the sheet): seed + 0, seed + 1, ... Default 1. */
   variants?: number;
-  /** Parameters over the kit's, for this layer. */
+  /** Parameters over the kit's, for this layer (wall style: windows, panels, ...; a range [min, max] varies by variant). */
   overrides?: ParamTree;
+  /** Colours over the kit's, for this layer. */
+  palette?: LookPalette;
 }
 
 /** One tile type's own settings, over its layer's. */
@@ -69,6 +81,8 @@ export interface TileLook {
   storeys?: Storeys;
   variants?: number;
   overrides?: ParamTree;
+  /** Colours over its layer's. */
+  palette?: LookPalette;
   /** Draw nothing for this tile type. */
   skip?: boolean;
 }

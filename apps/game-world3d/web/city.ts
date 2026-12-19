@@ -15,20 +15,28 @@ import { MapActions } from "@iso-engine/map/actions/mapActions.ts";
 import { BoundedSource, GeneratorSource } from "@iso-engine/map/source.ts";
 import { noSync } from "@iso-engine/map/sync.ts";
 import type { Tile } from "@iso-engine/map/tile.ts";
+import { type BuildingPick, type PlacedBuilding, realBuildings } from "./buildings.ts";
 
 /** Tiles covered by one building (the City editor's default). */
 const BUILD_SIZE = 14;
+/** Time given to growing real buildings (ms); past it the rest are preview blocks. */
+const REAL_BUDGET = 4000;
 
 export interface CityInfo {
   /** Building number + 1 of each sample, 0 = none. */
   building: Uint16Array;
   roads: number;
   buildings: number;
+  /** The real buildings (a look each); the others are preview blocks. */
+  placed: PlacedBuilding[];
   ms: number;
 }
 
-/** Grows a city from the free tile nearest the region's centre and changes `r` in place. */
-export function addCity(conf: MapConf, r: MapRegion): CityInfo {
+/**
+ * Grows a city from the free tile nearest the region's centre and changes `r` in place.
+ * `picks`: the real buildings it may build (none: preview blocks only).
+ */
+export function addCity(conf: MapConf, r: MapRegion, picks: BuildingPick[] = []): CityInfo {
   const t0 = performance.now();
   const { x: x0, y: y0, size } = r;
   const source = new GeneratorSource();
@@ -40,7 +48,9 @@ export function addCity(conf: MapConf, r: MapRegion): CityInfo {
   const half = Math.floor(size / 2);
   const start = nearestFree(regionArrays(store, x0, y0, size, conf.world.waterLvl), half, half);
   const seed = (Math.imul(x0 | 0, 73856093) ^ Math.imul(y0 | 0, 19349663) ^ hash(conf.world.seed)) >>> 0;
-  const world = new MapCityWorld(store, new MapActions(store), previewBuildings(BUILD_SIZE, seed), { x: x0, y: y0, size });
+  const placed: PlacedBuilding[] = [];
+  const maker = realBuildings(picks, { seed, waterLvl: conf.world.waterLvl, budgetMs: REAL_BUDGET, fallback: previewBuildings(BUILD_SIZE, seed), placed });
+  const world = new MapCityWorld(store, new MapActions(store), maker, { x: x0, y: y0, size });
   const run = new SimCity(world, x0 + start.x, y0 + start.y, cityParamOf(defaultCityConf())).run();
 
   const building = new Uint16Array(size * size);
@@ -59,6 +69,7 @@ export function addCity(conf: MapConf, r: MapRegion): CityInfo {
     building,
     roads: run.steps.filter((s) => s.kind === "road" || s.kind === "connect").length,
     buildings: run.steps.filter((s) => s.kind === "building").length,
+    placed,
     ms: performance.now() - t0,
   };
 }

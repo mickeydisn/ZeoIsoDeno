@@ -2,9 +2,13 @@
 /**
  * Right column, three modes by the selection:
  *  - a look: its building (read only), description, seed, and one row per
- *    layer of the building: kit, storeys, variants;
+ *    layer of the building: kit, storeys, variants, and (folded) its colours
+ *    and wall style over the kit's;
  *  - a tile type: its own kit, storeys, variants and skip over its layer's,
- *    and the parameters it changes (JSON);
+ *    the parameters it changes (JSON) and its colours;
+ *
+ * A look colour is one colour or several: with several, each building wears
+ * one of them, picked by its seed (the 3D view's seed; the game's building number).
  *  - a kit: archetype (read only), description, palette, then one section per
  *    group of parameters, made from the archetype's field spec (fields.ts).
  *
@@ -16,10 +20,10 @@
  */
 import { h } from "../../../../libs/web/dom.ts";
 import { BUILDING_ARCHETYPES } from "@iso-engine/asset/voxelBuilding/archetypes.ts";
-import { MAX_STOREYS, MAX_VARIANTS } from "@iso-engine/asset/voxelBuilding/conf.ts";
+import { MAX_SCHEMES, MAX_STOREYS, MAX_VARIANTS } from "@iso-engine/asset/voxelBuilding/conf.ts";
 import { type EnvField, getParam, kitFields, setParam } from "@iso-engine/asset/voxelBuilding/fields.ts";
 import { isRange } from "@iso-engine/asset/voxelEnv/params.ts";
-import type { LayerLook, ParamTree, ParamValue, Storeys, TileLook } from "../types.ts";
+import type { LayerLook, LookPalette, ParamTree, ParamValue, Storeys, TileLook } from "../types.ts";
 import type { VoxelBuildingApp } from "../app.ts";
 
 /** Choices of the text fields that have a fixed list (by path; `role` fields list the palette). */
@@ -41,6 +45,34 @@ function readStoreys(text: string): Storeys | undefined | null {
   if (t === "auto") return "auto";
   const n = Number(t);
   return Number.isFinite(n) && n >= 0 && n <= MAX_STOREYS ? n : null;
+}
+
+/** Wall styles a layer can take in one click (the kit's parameters it changes); ranges vary by variant. */
+const WALL_STYLES: Record<string, ParamTree | null> = {
+  "kit's own": null,
+  "many windows": { wall: { windows: [0.5, 0.8], panels: [2, 3] } },
+  "few windows": { wall: { windows: [0, 0.2], details: [0.5, 0.8] } },
+  "blind, thick": { wall: { windows: 0, thick: 0.16, panels: 1, details: [0.6, 0.9] } },
+  "varied": { wall: { windows: [0.1, 0.7], panels: [1, 3], details: [0.2, 0.8], bandAt: [0.14, 0.24] } },
+};
+
+const firstColor = (c: string | string[] | undefined): string | undefined => (Array.isArray(c) ? c[0] : c);
+
+/** A JSON object box: `save(undefined)` when empty, red while it does not parse. */
+function jsonBox(cur: ParamTree | undefined, placeholder: string, save: (v: ParamTree | undefined) => void): HTMLTextAreaElement {
+  const box = h("textarea", { class: "vb-json", value: cur ? JSON.stringify(cur) : "", attrs: { placeholder } });
+  box.addEventListener("change", () => {
+    const t = box.value.trim();
+    try {
+      const v = t ? JSON.parse(t) : undefined;
+      if (v !== undefined && (typeof v !== "object" || Array.isArray(v))) throw new Error("an object");
+      box.classList.remove("error");
+      save(v && Object.keys(v).length ? v as ParamTree : undefined);
+    } catch {
+      box.classList.add("error");
+    }
+  });
+  return box;
 }
 
 export class Inspector {
@@ -157,14 +189,100 @@ export class Inspector {
       });
       const editKit = h("button", { type: "button", title: "Edit this kit", disabled: !cur || !kitNames.includes(cur.kit) }, "Edit kit");
       editKit.addEventListener("click", () => cur && app.select({ kind: "kit", kit: cur.kit }));
+      const more = cur ? this.layerStyle(layer, cur, house) : null;
       return h(
         "div",
         { class: "vb-layer" },
         h("div", { class: "vb-layer-h" }, h("span", { class: "badge" }, layer), editKit),
         h("div", { class: "vb-layer-f" }, kit, h("label", { class: "field" }, "storeys", storeys), h("label", { class: "field" }, "variants", variants)),
+        more,
       );
     });
     return sec("Layers", "a kit per layer of the building", true, ...(items.length ? items : [h("p", { class: "empty" }, "No layer.")]));
+  }
+
+  /** A layer's colours and wall style over its kit's (folded; open when the layer changes any). */
+  private layerStyle(layer: string, cur: LayerLook, house: boolean): HTMLElement {
+    const app = this.app;
+    const edit = (fn: (l: LayerLook) => LayerLook) => app.editLook((c) => {
+      if (c.layers[layer]) c.layers[layer] = fn({ ...c.layers[layer] });
+      return c;
+    });
+    const savePal = (p: LookPalette | undefined) => edit((l) => {
+      const out = { ...l };
+      if (p) out.palette = p;
+      else delete out.palette;
+      return out;
+    });
+    const saveOver = (v: ParamTree | undefined) => edit((l) => {
+      const out = { ...l };
+      if (v) out.overrides = v;
+      else delete out.overrides;
+      return out;
+    });
+    const over = jsonBox(cur.overrides, house ? '{ "wall": { "windows": [0.2, 0.6] } }' : '{ "post": 0.08 }', saveOver);
+    let style: HTMLSelectElement | null = null;
+    if (house) {
+      const now = JSON.stringify(cur.overrides ?? null);
+      style = h("select", { title: "A wall style in one click: it fills the overrides below (ranges vary by variant: give the layer 2 or more variants)" },
+        ...Object.entries(WALL_STYLES).map(([n, v]) => h("option", { value: n, selected: JSON.stringify(v) === now }, n)));
+      if (!Object.values(WALL_STYLES).some((v) => JSON.stringify(v) === now)) style.prepend(h("option", { value: "", selected: true }, "custom"));
+      style.addEventListener("change", () => {
+        if (!style!.value) return;
+        const v = WALL_STYLES[style!.value];
+        over.value = v ? JSON.stringify(v) : "";
+        over.classList.remove("error");
+        saveOver(v ?? undefined);
+      });
+    }
+    const changed = !!(cur.palette || cur.overrides);
+    return h(
+      "details",
+      { class: "vb-more disclose", open: changed },
+      h("summary", null, changed ? "Colours & style (changed)" : "Colours & style"),
+      this.paletteEditor(cur.kit, cur.palette, undefined, savePal),
+      style ? h("label", { class: "field" }, "Wall style", style) : null,
+      h("label", { class: "field", attrs: { title: "Kit parameters changed for this layer (JSON), applied when the box loses focus. A range [min, max] is drawn by each variant." } }, "Overrides", over),
+    );
+  }
+
+  /**
+   * Colours of a look's layer or tile over its kit's: per role, none (the kit's,
+   * shown greyed) or one or more colours (+ adds one: a colour scheme).
+   */
+  private paletteEditor(kitName: string | undefined, cur: LookPalette | undefined, inherited: LookPalette | undefined, save: (p: LookPalette | undefined) => void): HTMLElement {
+    const kit = kitName ? this.app.kits.get(kitName)?.conf : undefined;
+    const arch = kit ? BUILDING_ARCHETYPES.get(kit.archetype) : undefined;
+    const roles = [...new Set([...Object.keys(arch?.palette ?? {}), ...Object.keys(kit?.palette ?? {}), ...Object.keys(cur ?? {})])];
+    const pal: LookPalette = { ...(cur ?? {}) };
+    const box = h("div", { class: "vb-lpal" });
+    const draw = () => box.replaceChildren(...roles.map((role) => {
+      const base = firstColor(inherited?.[role]) ?? kit?.palette[role] ?? arch?.palette[role] ?? "#9a9a9a";
+      const list = pal[role] === undefined ? [] : Array.isArray(pal[role]) ? [...pal[role] as string[]] : [pal[role] as string];
+      const set = (l: string[]) => {
+        if (!l.length) delete pal[role];
+        else pal[role] = l.length === 1 ? l[0] : [...l];
+        save(Object.keys(pal).length ? { ...pal } : undefined);
+      };
+      const swatches = list.map((c, i) => {
+        const input = h("input", { type: "color", value: c, title: list.length > 1 ? `colour ${i + 1} of ${list.length}: a building wears one of them, by its seed` : c });
+        input.addEventListener("input", () => (list[i] = input.value, set(list)));
+        const del = h("button", { type: "button", class: "reset ico", title: "Remove this colour" }, "×");
+        del.addEventListener("click", () => (list.splice(i, 1), set(list), draw()));
+        return h("span", { class: "vb-sw" }, input, del);
+      });
+      const add = h("button", {
+        type: "button",
+        class: "ico",
+        disabled: list.length >= MAX_SCHEMES,
+        title: list.length ? "Add a colour: each building wears one of them, by its seed" : "Give this role its own colour here",
+      }, "+");
+      add.addEventListener("click", () => (list.push(list[list.length - 1] ?? base), set(list), draw()));
+      const ghost = list.length ? null : h("span", { class: "vb-ghost", style: { background: base }, attrs: { title: `the kit's colour (${base})` } });
+      return h("div", { class: `vb-lrow${list.length ? " changed" : ""}` }, h("span", { class: "name" }, role), h("span", { class: "vb-sws" }, ghost, ...swatches, add));
+    }));
+    draw();
+    return box;
   }
 
   // ---------- a tile type ----------
@@ -217,23 +335,18 @@ export class Inspector {
       else delete out.skip;
       return out;
     }));
-    const over = h("textarea", { class: "vb-json", value: cur.overrides ? JSON.stringify(cur.overrides) : "", attrs: { placeholder: '{ "wall": { "windows": 0 } }' } });
-    over.addEventListener("change", () => {
-      const t = over.value.trim();
-      try {
-        const v = t ? JSON.parse(t) : undefined;
-        if (v !== undefined && (typeof v !== "object" || Array.isArray(v))) throw new Error("an object");
-        over.classList.remove("error");
-        edit((x) => {
-          const out = { ...x };
-          if (v && Object.keys(v).length) out.overrides = v as ParamTree;
-          else delete out.overrides;
-          return out;
-        });
-      } catch {
-        over.classList.add("error");
-      }
-    });
+    const over = jsonBox(cur.overrides, '{ "wall": { "windows": 0 } }', (v) => edit((x) => {
+      const out = { ...x };
+      if (v) out.overrides = v;
+      else delete out.overrides;
+      return out;
+    }));
+    const pal = this.paletteEditor(cur.kit ?? layerLook?.kit, cur.palette, layerLook?.palette, (p) => edit((x) => {
+      const out = { ...x };
+      if (p) out.palette = p;
+      else delete out.palette;
+      return out;
+    }));
     const effective = cur.kit ?? layerLook?.kit;
     const editKit = h("button", { type: "button", disabled: !effective || !app.kits.has(effective) }, "Edit kit");
     editKit.addEventListener("click", () => effective && app.select({ kind: "kit", kit: effective }));
@@ -247,6 +360,7 @@ export class Inspector {
       h("div", { class: "field-row" }, h("label", { class: "field" }, "Storeys", storeys), h("label", { class: "field" }, "Variants", variants)),
       h("label", { class: "check" }, skip, " Skip (draw nothing for this tile type)"),
       h("label", { class: "field", attrs: { title: "Kit parameters changed for this tile only (JSON). Applied when the box loses focus." } }, "Overrides", over),
+      h("div", { class: "field" }, h("span", null, "Colours (over the layer's)"), pal),
       h("div", { class: "btn-row" }, editKit, back),
     );
   }

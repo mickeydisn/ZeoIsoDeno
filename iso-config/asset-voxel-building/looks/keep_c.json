@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "building": "keep_c",
+  "description": "3D look of keep_c: Keep, frontier theme. House colours: one scheme per building (by its seed).",
+  "seed": 1,
+  "layers": {
+    "0": { "kit": "yard_frontier", "variants": 4 },
+    "F": { "kit": "fence_frontier" },
+    "F2": { "kit": "fence_frontier", "overrides": { "height": 0.52 } },
+    "H": { "kit": "house_frontier", "storeys": "auto", "variants": 3, "palette": { "band": ["#c45a2b", "#d08a2e", "#8f3f2a"], "wall": ["#a7795a", "#9b8a6e", "#b5876a"] } },
+    "H2": { "kit": "house_frontier", "storeys": "auto", "variants": 3, "palette": { "band": ["#c45a2b", "#d08a2e", "#8f3f2a"], "roof": "#7a5a46", "wall": ["#a7795a", "#9b8a6e", "#b5876a"] } }
+  },
+  "tiles": {}
+}

@@ -21,6 +21,7 @@ import { Flora, SEEDS } from "./flora.ts";
 import { addGrain, type GroundUniforms } from "./groundFx.ts";
 import { animateMist, disposeMist, mistGroup } from "./mist.ts";
 import type { WorkerIn } from "./worker.ts";
+import type { BuildingMesh, VoxelData } from "./buildings.ts";
 
 /** Tiles per chunk side (two chunks of the engine's smoothing). */
 export const CHUNK = 64;
@@ -68,6 +69,10 @@ export type GroundMode = "cubes" | "flat" | "natural";
 export interface CityStats {
   roads: number;
   buildings: number;
+  /** How many are real buildings (a Voxel Building look each); the others are blocks. */
+  real: number;
+  /** The real buildings' meshes. */
+  meshes: BuildingMesh[];
   ms: number;
 }
 
@@ -133,6 +138,8 @@ export class ChunkWorld {
   onCentre: () => void = () => {};
   onError: (msg: string) => void = () => {};
 
+  /** The Voxel Building files the city builds with (set before `start`; null: blocks only). */
+  voxel: VoxelData | null = null;
   /** Centre area, step 1, with the city's changes; null until it comes. */
   centre: Cells | null = null;
   city: CityStats | null = null;
@@ -231,7 +238,7 @@ export class ChunkWorld {
     this.chunkCount = chunks;
     this.side = chunks * CHUNK;
     this.place(this.ox, this.oy);
-    for (const s of this.slots) s.worker.postMessage({ type: "conf", gen: this.gen, conf } satisfies WorkerIn);
+    for (const s of this.slots) s.worker.postMessage({ type: "conf", gen: this.gen, conf, voxel: this.voxel } satisfies WorkerIn);
     this.onCentre();
   }
 
@@ -259,7 +266,7 @@ export class ChunkWorld {
     this.ghost = ghost;
     this.grain = grain;
     this.gen++;
-    for (const s of this.slots) s.worker.postMessage({ type: "conf", gen: this.gen, conf: this.conf! } satisfies WorkerIn);
+    for (const s of this.slots) s.worker.postMessage({ type: "conf", gen: this.gen, conf: this.conf!, voxel: this.voxel } satisfies WorkerIn);
     this.overviewWin = -1;
     this.chunks = [];
     this.setUnit();

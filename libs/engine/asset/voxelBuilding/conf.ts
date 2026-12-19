@@ -8,16 +8,20 @@
 import { VOXEL_BUILDING_CONF_VERSION } from "../../config/paths.ts";
 import { checkTree, formatTree, inlineTree, orderedKeys } from "../voxelEnv/conf.ts";
 import { BUILDING_ARCHETYPES } from "./archetypes.ts";
-import type { KitConf, LayerLook, LookConf, ParamTree, Storeys, TileLook } from "./types.ts";
+import type { KitConf, LayerLook, LookConf, LookPalette, ParamTree, Storeys, TileLook } from "./types.ts";
 
 export { VOXEL_BUILDING_CONF_VERSION };
 
 const NAME_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+/** A palette role: a kit's (wall, roof, ...) or a Voxel Environment model's (env.<model>.<role>). */
+const ROLE_RE = /^[A-Za-z0-9_.-]{1,64}$/;
 const IND = "  ";
 /** Most variants of a tile type, and most storeys. */
 export const MAX_VARIANTS = 8;
 export const MAX_STOREYS = 8;
+/** Most colours of one role in a look's palette (colour schemes). */
+export const MAX_SCHEMES = 8;
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
@@ -91,6 +95,24 @@ function checkOverrides(v: unknown, p: string, problems: string[]): ParamTree | 
   return Object.keys(o).length ? o : undefined;
 }
 
+/** A look's palette: role -> "#rrggbb" or a list of 1 to MAX_SCHEMES of them. Undefined when empty. */
+function checkLookPalette(v: unknown, p: string, problems: string[]): LookPalette | undefined {
+  if (v === undefined) return undefined;
+  if (!isObj(v)) {
+    problems.push(`${p}: must be an object`);
+    return undefined;
+  }
+  const out: LookPalette = {};
+  for (const [role, c] of Object.entries(v)) {
+    if (!ROLE_RE.test(role)) problems.push(`${p}: bad role name "${role}"`);
+    else if (typeof c === "string" && COLOR_RE.test(c)) out[role] = c.toLowerCase();
+    else if (Array.isArray(c) && c.length >= 1 && c.length <= MAX_SCHEMES && c.every((x) => typeof x === "string" && COLOR_RE.test(x))) {
+      out[role] = c.length === 1 ? (c[0] as string).toLowerCase() : c.map((x) => (x as string).toLowerCase());
+    } else problems.push(`${p}.${role}: a colour "#rrggbb" or a list of 1 to ${MAX_SCHEMES} colours`);
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 /** A look file -> the look and its problems. */
 export function checkLook(raw: unknown): { conf: LookConf; problems: string[] } {
   const problems: string[] = [];
@@ -113,9 +135,11 @@ export function checkLook(raw: unknown): { conf: LookConf; problems: string[] } 
     const out: LayerLook = { kit };
     const st = checkStoreys(l.storeys, `${p}.storeys`, problems), va = checkVariants(l.variants, `${p}.variants`, problems);
     const ov = checkOverrides(l.overrides, `${p}.overrides`, problems);
+    const pa = checkLookPalette(l.palette, `${p}.palette`, problems);
     if (st !== undefined) out.storeys = st;
     if (va !== undefined) out.variants = va;
     if (ov) out.overrides = ov;
+    if (pa) out.palette = pa;
     layers[name] = out;
   }
   const tiles: Record<string, TileLook> = {};
@@ -138,15 +162,21 @@ export function checkLook(raw: unknown): { conf: LookConf; problems: string[] } 
     }
     const st = checkStoreys(t.storeys, `${p}.storeys`, problems), va = checkVariants(t.variants, `${p}.variants`, problems);
     const ov = checkOverrides(t.overrides, `${p}.overrides`, problems);
+    const pa = checkLookPalette(t.palette, `${p}.palette`, problems);
     if (st !== undefined) out.storeys = st;
     if (va !== undefined) out.variants = va;
     if (ov) out.overrides = ov;
+    if (pa) out.palette = pa;
     if (Object.keys(out).length) tiles[name] = out;
   }
   return { conf: { version: VOXEL_BUILDING_CONF_VERSION, building, description, seed, layers, tiles }, problems };
 }
 
 const byName = (a: string, b: string) => a.localeCompare(b, "en", { numeric: true });
+
+/** A palette on one line, roles sorted. */
+const inlinePalette = (p: LookPalette): string =>
+  `{ ${Object.keys(p).sort().map((r) => `${JSON.stringify(r)}: ${Array.isArray(p[r]) ? `[${(p[r] as string[]).map((c) => JSON.stringify(c)).join(", ")}]` : JSON.stringify(p[r])}`).join(", ")} }`;
 
 function entryLine(e: LayerLook | TileLook): string {
   const parts: string[] = [];
@@ -155,6 +185,7 @@ function entryLine(e: LayerLook | TileLook): string {
   if (e.storeys !== undefined) parts.push(`"storeys": ${JSON.stringify(e.storeys)}`);
   if (e.variants !== undefined) parts.push(`"variants": ${e.variants}`);
   if (e.overrides && Object.keys(e.overrides).length) parts.push(`"overrides": ${inlineTree(e.overrides)}`);
+  if (e.palette && Object.keys(e.palette).length) parts.push(`"palette": ${inlinePalette(e.palette)}`);
   return parts.length ? `{ ${parts.join(", ")} }` : "{}";
 }
 

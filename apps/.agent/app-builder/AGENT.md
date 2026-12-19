@@ -813,7 +813,12 @@ starts at row `k × span`, so the slot views work as for a sheet.
   Story: `apps/.agent/app-builder/STORY-voxel-building.md`.
 - **Configs** `iso-config/asset-voxel-building/`: `kits/<kit>.json` (domain `asset-voxel-kit`: a recipe, archetype
   house | fence | corridor | yard, palette, params) and `looks/<look>.json` (domain `asset-voxel-building`: the kit of each
-  layer of a building, storeys, variants, per-tile overrides). `iso-config/generator-building/` is READ ONLY here.
+  layer of a building, storeys, variants, overrides, and `palette`: colours over the kit's, per layer or tile; a list of
+  colours = one per building, picked by its seed / `scheme`). `iso-config/generator-building/` is READ ONLY here.
+- **Themes**: `tools/themes.ts` writes the kits `house|fence|corridor|yard_<theme>` (timber, stone, tech, colony,
+  frontier) and a look per recipe building (`<layout>_a|b|c` of `iso-config/generator-building-recipe/catalogue.json`).
+- **For game-world3d**: `buildingFaces(look, building, kits, { seed, envModels, scheme })` (`voxelBuilding/building.ts`,
+  pure) gives a whole building as coloured faces.
 - **Builder**: a look's save renders `img/asset-gen/voxel-building/vb_<look>.png` (one row per tile, variant, level
   slice); the composer and Asset Manager configs come from `tools/exports.ts`; `tools/looks.ts` makes a look per building.
 - **App**: Looks and Kits on the left, the whole building in 3D (three.js, `EnvOrbitView`) over the tiles with their 4

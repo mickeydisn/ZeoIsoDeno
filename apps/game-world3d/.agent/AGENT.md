@@ -50,6 +50,7 @@ To read the scene from the browser console, add for the test only
 | `web/effects.ts` | `Effects`: sun shadows (the shadow box follows the view) and colour grading (post shader + FXAA through `EffectComposer`, only when it is on) |
 | `web/cells.ts` | `Cells`: the 5 layers of a region the view needs; `resample` (coarser copy) and `overlay` (centre area over a chunk). Pure, used by the worker too |
 | `web/actors.ts` | `Actors`: rigger characters (species, poses, presets of `apps/asset-voxel-rigger`) walking on dry land, one tile high (× size). Each is moved by the iso game's `CityEntity` (`iso-game/world/entity`: wait, random goal ±20 tiles, `PathFactory` path) on a `WalkMap` of the terrain; Walk while moving, a random animation while resting. Shown only here, not saved with the world |
+| `web/buildings.ts` | The city's real buildings: `realBuildings` (a city `BuildingMaker`: a building config with a Voxel Building look, picked by weight `1 / size²`, grown at its smallest size from the tile the city chose, roads, other buildings, water and steps over 2 levels blocked, its cells flattened and marked; past 4 s, or when it does not grow, a preview block), `buildingMeshes` (each one's look drawn by `cellsFaces` of `@iso-engine/asset/voxelBuilding`, its colours by its seed, as y-up arrays for the page), `VoxelData` (looks, kits, Voxel Environment models, building configs) |
 | `web/city.ts` | `addCity`: the engine's city generator (`@iso-engine/generator/city`: `SimCity` on a `MapStore` + `MapCityWorld`, default city config, preview buildings of 14 tiles) grown from the free tile nearest the centre; writes the new levels, road colours and cleared items back into the region and returns the building number of each tile |
 | `web/worker.ts` | `conf` message: compiles the map once per world. `cells` message: `generateRegion` of one square (chunk, overview or centre area), then `addCity` for the centre area when "Ville au centre" is on |
 | `web/styles.css` | Two columns, the scene, the button row, the effects' options |
@@ -206,7 +207,12 @@ size, the view, the ground mode, the effects and the city are not.
 - The city (about 2 s) and the characters stay on the centre area (tile 0).
   Its tiles are written over the chunks they cover (`overlay`), so far chunks
   show the city's roads too. Toggling the city makes a new world. Buildings
-  are boxes 2 to 4 tiles high; characters do not walk on them.
+  are real buildings: the looks of `iso-config/asset-voxel-building` (read
+  through `/asset-voxel-building/api/state` at start, sent to the workers with
+  the map config), grown and drawn in the worker (`buildings.ts`), one mesh
+  each, lifted to the top of their level. The ones past the time budget are
+  boxes 2 to 4 tiles high. Characters walk on neither. With default-max:
+  41 buildings, 36 real, about 4.5 s and 0.33 M triangles.
 - They stand on the column tops: in "Flat" and "Naturel" they can float or
   sink a little on slopes.
 

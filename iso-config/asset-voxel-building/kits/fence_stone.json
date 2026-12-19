@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "fence",
+  "style": "lowpoly",
+  "description": "Stone: solid wall panels",
+  "palette": { "base": "#6d685f", "band": "#8d877c", "post": "#a59f93", "rail": "#9a9488", "panel": "#b8b2a6", "frame": "#8d877c" },
+  "params": {
+    "kind": "panel",
+    "height": 0.46,
+    "thick": 0.08
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "yard",
+  "style": "lowpoly",
+  "description": "Colony: tanks, barrels and low bushes",
+  "palette": { "plate": "#7a6248", "metal": "#cfd6db", "band": "#2f9e98", "crate": "#c9a46a", "trim": "#8f7350" },
+  "params": {
+    "items": "tank,barrel,env:bush",
+    "count": [1, 2],
+    "empty": 0.35
+  }
+}

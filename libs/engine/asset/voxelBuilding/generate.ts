@@ -17,7 +17,7 @@ import { BUILDING_ARCHETYPES } from "./archetypes.ts";
 import { tileShape } from "./edges.ts";
 import { MAX_VARIANTS } from "./conf.ts";
 import { autoStoreys } from "./storeys.ts";
-import type { ColoredFace, KitConf, LookConf, ParamTree, TileShape, Vec3 } from "./types.ts";
+import type { ColoredFace, KitConf, LookConf, LookPalette, ParamTree, TileShape, Vec3 } from "./types.ts";
 
 /** What one tile type of a look draws. */
 export interface TilePlan {
@@ -30,6 +30,8 @@ export interface TilePlan {
   storeys?: number;
   variants: number;
   overrides?: ParamTree;
+  /** Colours given by the look (its layer's, then the tile's), over the kit's. */
+  palette?: LookPalette;
 }
 
 /** Every tile type of a building, with its layer ("start" for the start tiles). */
@@ -62,7 +64,8 @@ export function planTiles(
     const storeys = want === "auto" ? (kit.archetype === "house" ? autoStoreys(def, tiles) : undefined) : want;
     const variants = Math.max(1, Math.min(MAX_VARIANTS, T?.variants ?? L?.variants ?? 1));
     const overrides = L?.overrides || T?.overrides ? mergeParams(L?.overrides ?? {}, T?.overrides) : undefined;
-    plans.push({ tile: name, def, shape: tileShape(def.face, layer), kitName, kit, storeys, variants, overrides });
+    const palette = L?.palette || T?.palette ? { ...L?.palette, ...T?.palette } : undefined;
+    plans.push({ tile: name, def, shape: tileShape(def.face, layer), kitName, kit, storeys, variants, overrides, palette });
   }
   for (const name of Object.keys(look.tiles)) {
     if (!tiles.some((t) => t.name === name)) problems.push(`tiles.${name}: no such tile in ${look.building}`);
@@ -81,10 +84,18 @@ export function planParams(plan: TilePlan): ParamTree {
   return mergeParams(arch.defaults, plan.kit.params, plan.overrides);
 }
 
-/** The colour of a role: the kit's palette, its archetype's, or a Voxel Environment model's ("env.<model>.<role>"). */
-function roleColors(plan: TilePlan, envModels: Record<string, ModelConf>): (role: string) => Vec3 {
+/** A look colour for colour scheme `scheme`: the colour itself, or the list's entry `scheme` (modulo its length). */
+export const schemeColor = (c: string | string[], scheme: number): string =>
+  Array.isArray(c) ? c[((Math.trunc(scheme) % c.length) + c.length) % c.length] : c;
+
+/**
+ * The colour of a role: the look's (colour scheme `scheme`), the kit's palette,
+ * its archetype's, or a Voxel Environment model's ("env.<model>.<role>").
+ */
+function roleColors(plan: TilePlan, envModels: Record<string, ModelConf>, scheme: number): (role: string) => Vec3 {
   const arch = BUILDING_ARCHETYPES.get(plan.kit.archetype)!;
   const palette: Record<string, string> = { ...arch.palette, ...plan.kit.palette };
+  for (const [role, c] of Object.entries(plan.palette ?? {})) palette[role] = schemeColor(c, scheme);
   const cache = new Map<string, Vec3>();
   return (role) => {
     let c = cache.get(role);
@@ -103,13 +114,15 @@ function roleColors(plan: TilePlan, envModels: Record<string, ModelConf>): (role
 /**
  * Variant `v` of a tile type: its flat faces, coloured (palette, a small random
  * light change per face, darker at the foot over the first level, the same on
- * every tile so neighbours match).
+ * every tile so neighbours match). `scheme`: which colour of the look's colour
+ * lists (0: the first, the one of the sheets).
  */
 export function tileFaces(
   look: Pick<LookConf, "seed">,
   plan: TilePlan,
   v: number,
   envModels: Record<string, ModelConf> = {},
+  scheme = 0,
 ): ColoredFace[] {
   const arch = BUILDING_ARCHETYPES.get(plan.kit.archetype);
   if (!arch) return [];
@@ -118,7 +131,7 @@ export function tileFaces(
   const prims = arch.generate(params, plan.shape, { seed, storeys: plan.storeys, envModels });
   const shade = sub(params, "shade"), srng = subRng(seed, "shade-params");
   const jitter = pick(shade.faceJitter, srng, 0.03), ao = pick(shade.heightAO, srng, 0.15);
-  const color = roleColors(plan, envModels), rng = subRng(seed, "shade");
+  const color = roleColors(plan, envModels, scheme), rng = subRng(seed, "shade");
   return modelFaces(prims).map((f) => {
     const base = color(f.role);
     const z = f.pts.reduce((s, p) => s + p[2], 0) / f.pts.length;

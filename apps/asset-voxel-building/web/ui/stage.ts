@@ -95,7 +95,7 @@ export class Stage {
 
   /** The slices of variant `v` of a plan, rendered in the 4 directions (kept by the plan's settings). */
   private rendered(look: LookConf, plan: TilePlan, v: number): Rendered {
-    const key = JSON.stringify([plan.tile, v, look.seed, plan.kit, plan.overrides, plan.storeys, plan.shape, this.app.envRev]);
+    const key = JSON.stringify([plan.tile, v, look.seed, plan.kit, plan.overrides, plan.palette, plan.storeys, plan.shape, this.app.envRev]);
     const hit = this.cache.get(key);
     if (hit) return hit;
     const faces = tileFaces(look, plan, v, this.app.envModels);

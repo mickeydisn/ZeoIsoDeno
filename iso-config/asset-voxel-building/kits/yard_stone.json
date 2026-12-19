@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "yard",
+  "style": "lowpoly",
+  "description": "Stone: boulders and standing stones",
+  "palette": { "plate": "#8a857b", "metal": "#9a9488", "band": "#8d877c", "crate": "#a08a6a", "trim": "#6d685f" },
+  "params": {
+    "items": "env:rock_small,env:stone_boulder,env:stone_tall",
+    "count": [1, 2],
+    "empty": 0.35
+  }
+}
