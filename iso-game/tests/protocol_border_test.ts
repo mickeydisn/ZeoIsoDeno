@@ -11,7 +11,7 @@
  *   deno test -A iso-game/tests
  */
 import { assertEquals } from "@std/assert";
-import { dirname, fromFileUrl, join, relative, resolve } from "jsr:@std/path@1";
+import { dirname, fromFileUrl, join, relative, resolve, SEPARATOR } from "jsr:@std/path@1";
 
 const GAME = resolve(dirname(fromFileUrl(import.meta.url)), "..");
 const ROOT = resolve(GAME, "..");
@@ -62,8 +62,9 @@ Deno.test("web app imports the engine only from iso-game/protocol/", async () =>
   for await (const file of tsFiles(WEB_JS)) {
     if (file === entry) continue;
     for (const spec of await imports(file)) {
-      const t = target(file, spec).replace(/^@iso-game\//, GAME + "/");
-      if (t.startsWith(GAME + "/") && !t.startsWith(protocol + "/")) {
+      // "/" on Linux, "\\" on Windows
+      const t = spec.startsWith("@iso-game/") ? join(GAME, spec.slice(10)) : target(file, spec);
+      if (t.startsWith(GAME + SEPARATOR) && !t.startsWith(protocol + SEPARATOR)) {
         bad.push(`${relative(ROOT, file)}: ${spec}`);
       }
     }

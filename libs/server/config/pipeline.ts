@@ -155,8 +155,10 @@ export class ConfigPipeline {
     const watcher = this.imageWatcher;
     void (async () => {
       for await (const event of watcher) {
-        for (const path of event.paths) {
-          const root = [this.root, real].find((r) => path.startsWith(r + "/"));
+        for (const raw of event.paths) {
+          // Windows reports "D:\repo\img\…": compare with "/"
+          const path = raw.replaceAll("\\", "/");
+          const root = [this.root, real].map((r) => r.replaceAll("\\", "/")).find((r) => path.startsWith(r + "/"));
           if (!root) continue;
           const rel = path.slice(root.length + 1);
           const file = rel.slice(rel.lastIndexOf("/") + 1);

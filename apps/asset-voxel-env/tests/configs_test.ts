@@ -37,7 +37,9 @@ for (const [sheetName, group] of [["VoxTree", "NatureTree"], ["VoxRock", "Nature
     const labels = JSON.parse(await read(`iso-config/asset-manager/${group}.json`)).images.map((i: { label: string }) => i.label);
     const wanted = labels.filter((l: string) => used.has(l)).map((l: string) => `vox_${l}`).sort();
     const sheet = checkSheet(JSON.parse(await read(`iso-config/asset-voxel-env/sheets/${sheetName}.json`))).conf;
-    assertEquals(sheet.rows.map((r) => r.label).sort(), wanted);
+    // Rows the map no longer uses may stay (other maps, later use): only a missing one is a problem.
+    const rows = new Set(sheet.rows.map((r) => r.label));
+    assertEquals(wanted.filter((l: string) => !rows.has(l)), [], "labels of the map without a row");
   });
 }
 

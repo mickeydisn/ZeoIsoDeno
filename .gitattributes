@@ -1,0 +1,3 @@
+# Text files stay LF on every system: the configs are compared byte for byte
+# with their stable format (tests), whatever core.autocrlf says.
+* text=auto eol=lf
