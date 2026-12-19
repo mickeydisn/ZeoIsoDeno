@@ -1,6 +1,6 @@
 /**
  * One tile in a layer. Closed: picture, weight, edges and depth.
- * Open: compass of edge selects, flags and delete.
+ * Open: compass of edge selects, flags and delete, the assets drawn on it.
  */
 import type {
   BuildingConfig,
@@ -67,11 +67,31 @@ const faceText = (t: TileDef) =>
     : "any")
   ).join(" ");
 
+/** The Building Asset Editor, on tile `tile` of building `file`. */
+export const assetEditorUrl = (file: string, tile: string): string =>
+  `/generator-building-asset/#${encodeURIComponent(file)}/${encodeURIComponent(tile)}`;
+
+/**
+ * What the game draws on the tile: a picture of its first variant (drawn by
+ * TileThumbs into the canvas) and a link to edit it in the Building Asset Editor.
+ * `file`: the open file ("" = not saved yet: no link).
+ */
+function renderTileAssets(t: TileDef, i: number, file: string): string {
+  const n = t.variants?.length ?? 0;
+  const what = t.empty && !n ? "empty" : `${n} variant${n === 1 ? "" : "s"}`;
+  const link = file && t.name
+    ? `<a class="btn" href="${esc(assetEditorUrl(file, t.name))}" title="Assets drawn on ${esc(t.name)}, in the Building Asset Editor (it reads the saved file: Save first)">Edit assets</a>`
+    : `<span class="small" title="The Building Asset Editor reads the saved file">save to edit assets</span>`;
+  return `<div class="tile-assets"><canvas class="tile-thumb" data-thumb="${i}" width="46" height="54" title="first variant"></canvas>
+    <span class="small">${what}</span>${link}</div>`;
+}
+
 export function renderTileRow(
   cfg: BuildingConfig,
   t: TileDef,
   i: number,
   depth: number,
+  file = "",
 ): string {
   const layer = tileLayer(t);
   const edgeSelect = (side: number) =>
@@ -105,5 +125,6 @@ export function renderTileRow(
   }> empty</label>
       <span><button data-dt="${i}">✕ delete</button></span>
     </div>
+    ${renderTileAssets(t, i, file)}
   </div></details>`;
 }

@@ -42,7 +42,10 @@ const composer = {
     rows: [{ file: "s.png", index: 0, cells: [] }],
   }],
 };
-const building = { id: "b", listFaceKey: { a: { assets: ["thing"] } } };
+const building = {
+  id: "b",
+  listFaceKey: [{ name: "a", face: [null, null, null, null], variants: [{ weight: 1, assets: [{ key: "thing", keyR: 0 }] }] }],
+};
 
 /** A sandbox repository: a sheet, a composer config exporting it, an asset config of the export, a building using the asset. */
 async function sandbox() {
@@ -106,7 +109,7 @@ Deno.test("relations: sheet -> composer -> asset -> building", async () => {
   assertEquals(configGraph([]).toJSON(), { nodes: [], edges: [] });
 });
 
-Deno.test("pipeline: a sheet change renders its _fixed, exports the composer group, checks the asset, tells the building", async () => {
+Deno.test("pipeline: a sheet change renders its _fixed, exports the composer group, checks the asset, checks the building", async () => {
   await using t = await sandbox();
   await t.store.watch(20);
   t.pipeline.start();
@@ -116,7 +119,7 @@ Deno.test("pipeline: a sheet change renders its _fixed, exports the composer gro
     `build asset-sheet-editor/t ${FIXED}`,
     `build asset-composer/t ${EXPORT}`,
     "build asset-manager/Thing",
-    "impact generator-building/b",
+    "build generator-building/b",
     "impact generator-city/default",
   ]);
   const first = await t.pixel(EXPORT, 100, 150);
@@ -138,7 +141,7 @@ Deno.test("pipeline: a sheet change renders its _fixed, exports the composer gro
     `build asset-sheet-editor/t ${FIXED}`,
     `build asset-composer/t ${EXPORT}`,
     "build asset-manager/Thing",
-    "impact generator-building/b",
+    "build generator-building/b",
     "impact generator-city/default",
   ]);
   const second = await t.pixel(EXPORT, 100, 150);
@@ -223,4 +226,48 @@ Deno.test("pipeline: force renders every output again; a lone _fixed is copied b
     summary(t.events)[0].includes("img/asset-gen/t/s.png"),
     summary(t.events).join(" | "),
   );
+});
+
+Deno.test("pipeline: a label renamed in the Asset Manager gives its buildings an issue, and back", async () => {
+  await using t = await sandbox();
+  t.pipeline.start();
+  await new Promise((r) => setTimeout(r, 60));
+  await t.pipeline.idle();
+  const issuesOf = () => t.events.filter((e) => e.kind === "build" && e.domain === "generator-building").at(-1)?.issues;
+
+  t.events.length = 0;
+  await t.store.write("asset-manager", "Thing", { ...asset, images: [{ label: "thing2", row: 0 }] });
+  await new Promise((r) => setTimeout(r, 60));
+  await t.pipeline.idle();
+  assertEquals(issuesOf(), ['a / variant 1: unknown asset "thing"']);
+
+  t.events.length = 0;
+  await t.store.write("asset-manager", "Thing", asset);
+  await new Promise((r) => setTimeout(r, 60));
+  await t.pipeline.idle();
+  assertEquals(issuesOf(), []);
+});
+
+Deno.test("routes: /api/config/usage, both ways", async () => {
+  const { Application } = await import("https://deno.land/x/oak/mod.ts");
+  const { configRoutes } = await import("../routes.ts");
+  await using t = await sandbox();
+  const app = new Application();
+  app.use(configRoutes(t.store, t.pipeline).routes());
+  const get = async (path: string) => {
+    const res = await app.handle(new Request(`http://x${path}`));
+    return { status: res!.status, body: await res!.json() };
+  };
+  await new Promise((r) => setTimeout(r, 60));
+  await t.pipeline.idle();
+  const use = { label: "thing", building: "b", tile: "a", layer: "", variant: 0, index: 0 };
+  assertEquals((await get("/api/config/usage")).body, { labels: { thing: [use] } });
+  assertEquals((await get("/api/config/usage/asset-manager/Thing")).body, { name: "Thing", labels: { thing: [use] } });
+  assertEquals((await get("/api/config/usage/generator-building/b")).body, {
+    name: "b",
+    configs: [{ name: "Thing", labels: ["thing"] }],
+    unknown: [],
+  });
+  assertEquals((await get("/api/config/usage/generator-map/x")).status, 404);
+  assertEquals((await get("/api/config/usage/asset-manager/Nope")).status, 404);
 });

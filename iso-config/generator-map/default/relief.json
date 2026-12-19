@@ -19,8 +19,8 @@
       { "byte": 0, "lvl": -144 },
       { "byte": 32, "lvl": -32 },
       { "byte": 64, "lvl": 79 },
-      { "byte": 64, "lvl": 80, "pin": true },
-      { "byte": 196, "lvl": 196, "pin": true },
+      { "byte": 70, "lvl": 95, "pin": true },
+      { "byte": 191, "lvl": 178, "pin": true },
       { "byte": 224, "lvl": 324 },
       { "byte": 500, "lvl": 1476 }
     ],
@@ -28,8 +28,9 @@
       { "byte": 0, "lvl": -144 },
       { "byte": 32, "lvl": -32 },
       { "byte": 64, "lvl": 79 },
-      { "byte": 64, "lvl": 80, "pin": true },
-      { "byte": 160, "lvl": 128 },
+      { "byte": 73, "lvl": 91, "pin": true },
+      { "byte": 110, "lvl": 93 },
+      { "byte": 166, "lvl": 132 },
       { "byte": 196, "lvl": 196, "pin": true },
       { "byte": 224, "lvl": 324 },
       { "byte": 500, "lvl": 1476 }

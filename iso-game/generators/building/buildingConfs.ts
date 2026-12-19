@@ -7,6 +7,7 @@
  */
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
+import { buildingSizes } from "@iso-engine/generator/building/assets/model.ts";
 import { log } from "@iso-engine/core/log.ts";
 
 export interface BuildingConfigInfo {
@@ -15,6 +16,8 @@ export interface BuildingConfigInfo {
   description: string;
   defaultGrowLoop: number;
   defaultEndLoop: number;
+  /** The config's sizes (grow steps in all; none: one, the phases' own). */
+  sizes: { name: string; grow: number }[];
 }
 
 const confs = new Map<string, BuildingConfig>();
@@ -64,5 +67,14 @@ export function getBuildingConfigList(): BuildingConfigInfo[] {
     description: c.description ?? "",
     defaultGrowLoop: c.growLoopCount,
     defaultEndLoop: c.endLoopMax,
+    sizes: buildingSizes(c),
   }));
+}
+
+/** The grow steps of one of config `id`'s sizes, chosen by `roll` (0..1); undefined: unknown config. */
+export function rollBuildingGrow(id: string, roll: number): number | undefined {
+  const cfg = confs.get(id);
+  if (!cfg) return undefined;
+  const sizes = buildingSizes(cfg);
+  return sizes[Math.min(sizes.length - 1, Math.floor(Math.max(0, roll) * sizes.length))].grow;
 }

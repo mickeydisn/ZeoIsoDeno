@@ -15,7 +15,7 @@
  */
 import type { Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
-import { exists, fail } from "../../libs/server/files.ts";
+import { exists } from "../../libs/server/files.ts";
 import { ASSET_CONF_NAME, MAP_CONF_DIR } from "@iso-engine/config/paths.ts";
 import {
   defaultMapConf,
@@ -23,13 +23,10 @@ import {
 } from "@iso-engine/generator/map/conf.ts";
 import { MAP_TEMPLATE } from "@iso-engine/generator/map/model.ts";
 import { MAP_FILES, type MapFiles } from "@iso-engine/generator/map/types.ts";
-import { cleanRel } from "@iso-engine/core/path.ts";
 import { ConfigError } from "../../libs/server/config/store.ts";
 import { addStoreRoutes } from "../../libs/server/config/http.ts";
-import {
-  ASSET_IMG_ABS,
-  readAssetConfFiles,
-} from "../../libs/server/assetConfigFiles.ts";
+import { addAssetImageRoute } from "../../libs/server/assetRoutes.ts";
+import { readAssetConfFiles } from "../../libs/server/assetConfigFiles.ts";
 
 export const MAP_API = "/generator-map/api";
 export const CONFIG_DIR = pathFrom(import.meta.url, `../../${MAP_CONF_DIR}`);
@@ -86,17 +83,8 @@ export function addConfigRoutes(router: Router): void {
     };
   });
 
-  /** A sheet of img/asset-opti (the items' pictures), also when the app runs alone. */
-  router.get(`${MAP_API}/image`, async (ctx) => {
-    const rel = cleanRel(ctx.request.url.searchParams.get("path"));
-    const path = `${ASSET_IMG_ABS}/${rel}`;
-    if (!rel.toLowerCase().endsWith(".png") || !(await exists(path))) {
-      return fail(ctx, 404, "image not found");
-    }
-    ctx.response.type = "image/png";
-    ctx.response.headers.set("Cache-Control", "no-cache");
-    ctx.response.body = await Deno.readFile(path);
-  });
+  // A sheet of img/asset-opti (the items' pictures), also when the app runs alone.
+  addAssetImageRoute(router, MAP_API);
 
   // Saves and deletes go through the config store: checked and formatted there, and every app hears the change.
   addStoreRoutes(router, {

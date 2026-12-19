@@ -35,6 +35,12 @@
 .slot-bar input.label.dup { border-color: var(--warn); }
 .slot-bar .warn { color: var(--warn); font-size: 12px; }
 .slot-bar .err { color: var(--danger); font-size: 12px; }
+.slot-bar .used-by { font-size: 12px; color: var(--info); text-decoration: none; white-space: nowrap; }
+.slot-bar .used-by:hover { text-decoration: underline; }
+.used-list { display: grid; gap: 6px; }
+.used-list .lbl { font-family: var(--mono); font-size: 12px; }
+.used-list a { font-size: 12px; color: var(--info); text-decoration: none; }
+.used-list a:hover { text-decoration: underline; }
 
 /* The cells of a slot: one canvas, direction tags laid over it in a grid. */
 .shot { position: relative; width: max-content; max-width: 100%; overflow: auto; border-radius: 6px; line-height: 0; }

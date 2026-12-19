@@ -64,7 +64,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -76,7 +75,8 @@
         }
       ],
       "layer": "X",
-      "name": "X1"
+      "name": "X1",
+      "variants": []
     },
     {
       "face": [
@@ -90,7 +90,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -102,7 +101,8 @@
         }
       ],
       "layer": "X",
-      "name": "X2"
+      "name": "X2",
+      "variants": []
     },
     {
       "face": [
@@ -116,7 +116,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -128,7 +127,8 @@
         }
       ],
       "layer": "X",
-      "name": "X2opp"
+      "name": "X2opp",
+      "variants": []
     },
     {
       "face": [
@@ -142,7 +142,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -154,7 +153,8 @@
         }
       ],
       "layer": "X",
-      "name": "X3"
+      "name": "X3",
+      "variants": []
     },
     {
       "face": [
@@ -168,7 +168,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -180,7 +179,8 @@
         }
       ],
       "layer": "X",
-      "name": "X4"
+      "name": "X4",
+      "variants": []
     },
     {
       "face": [
@@ -193,7 +193,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -205,7 +204,8 @@
         }
       ],
       "layer": "C",
-      "name": "CorridorSingle"
+      "name": "CorridorSingle",
+      "variants": []
     },
     {
       "face": [
@@ -218,7 +218,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -230,7 +229,15 @@
         }
       ],
       "layer": "C",
-      "name": "CorridorDoor"
+      "name": "CorridorDoor",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelDoor_001", "keyR": 1, "h": 0 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -243,7 +250,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -255,7 +261,22 @@
         }
       ],
       "layer": "C",
-      "name": "CorridorPath"
+      "name": "CorridorPath",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "corridor_windowClosed", "keyR": 1, "h": 0 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "corridor_windowClosed", "keyR": 1, "h": 0 },
+            { "key": "corridor_detailed", "keyR": 1, "h": 0 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -268,7 +289,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -280,7 +300,15 @@
         }
       ],
       "layer": "C",
-      "name": "CorridorCorner"
+      "name": "CorridorCorner",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "corridor_corner", "keyR": 1, "h": 0 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -293,7 +321,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -305,7 +332,15 @@
         }
       ],
       "layer": "C",
-      "name": "CorridorTJoin"
+      "name": "CorridorTJoin",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "corridor_split", "keyR": 1, "h": 0 }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -318,7 +353,6 @@
       "allowMove": true,
       "isFrise": true,
       "color": "#5aa0d6",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -330,7 +364,15 @@
         }
       ],
       "layer": "C",
-      "name": "CorridorCrossJoin"
+      "name": "CorridorCrossJoin",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "corridor_cross", "keyR": 0, "h": 0 }
+          ]
+        }
+      ]
     }
   ],
   "layerColor": {

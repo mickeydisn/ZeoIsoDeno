@@ -72,7 +72,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -84,7 +83,8 @@
         }
       ],
       "layer": "X",
-      "name": "X1"
+      "name": "X1",
+      "variants": []
     },
     {
       "face": [
@@ -98,7 +98,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -110,7 +109,8 @@
         }
       ],
       "layer": "X",
-      "name": "X2"
+      "name": "X2",
+      "variants": []
     },
     {
       "face": [
@@ -124,7 +124,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -136,7 +135,8 @@
         }
       ],
       "layer": "X",
-      "name": "X2opp"
+      "name": "X2opp",
+      "variants": []
     },
     {
       "face": [
@@ -150,7 +150,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -162,7 +161,8 @@
         }
       ],
       "layer": "X",
-      "name": "X3"
+      "name": "X3",
+      "variants": []
     },
     {
       "face": [
@@ -176,7 +176,6 @@
       "isFrise": false,
       "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -188,7 +187,8 @@
         }
       ],
       "layer": "X",
-      "name": "X4"
+      "name": "X4",
+      "variants": []
     },
     {
       "face": [
@@ -201,7 +201,6 @@
       "allowMove": true,
       "isFrise": false,
       "color": "#9fbf63",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -213,7 +212,8 @@
         }
       ],
       "layer": "F",
-      "name": "FenceCorner"
+      "name": "FenceCorner",
+      "variants": []
     },
     {
       "face": [
@@ -226,7 +226,6 @@
       "allowMove": true,
       "isFrise": false,
       "color": "#9fbf63",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -238,7 +237,8 @@
         }
       ],
       "layer": "F",
-      "name": "FenceCornerInner"
+      "name": "FenceCornerInner",
+      "variants": []
     },
     {
       "face": [
@@ -251,7 +251,6 @@
       "allowMove": true,
       "isFrise": false,
       "color": "#9fbf63",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -263,7 +262,8 @@
         }
       ],
       "layer": "F",
-      "name": "FenceWall"
+      "name": "FenceWall",
+      "variants": []
     },
     {
       "face": [
@@ -276,7 +276,6 @@
       "allowMove": true,
       "isFrise": false,
       "color": "#f2f2f2",
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -288,7 +287,8 @@
         }
       ],
       "layer": "O",
-      "name": "FenceCorner"
+      "name": "T1",
+      "variants": []
     }
   ],
   "layerColor": {

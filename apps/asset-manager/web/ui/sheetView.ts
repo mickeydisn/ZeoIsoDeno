@@ -17,6 +17,8 @@ import {
   isAnimImgType,
 } from "@iso-engine/asset/sheetConfig.ts";
 import { animStrip } from "../../../../libs/web/animPreview.ts";
+import { appHref } from "../../../../libs/web/appNav.ts";
+import { describeUses, useHash } from "@iso-engine/generator/building/assets/usage.ts";
 import {
   duplicateLabels,
   imageAtRow,
@@ -44,6 +46,8 @@ interface SlotRefs {
   axes: HTMLInputElement;
   axesBox: HTMLElement;
   note: HTMLElement;
+  /** The buildings that draw the label (link to the Building Asset Editor). */
+  used: HTMLAnchorElement;
   tags: HTMLElement[];
 }
 
@@ -60,12 +64,24 @@ export class SheetView {
       const row = Number(input.closest<HTMLElement>("[data-row]")?.dataset.row);
       if (Number.isNaN(row)) return;
       const slot = this.slots.get(row);
+      const labelAt = (c: TypeAssetGroupConfig) => c.images[imageAtRow(c, row)]?.label;
       if (input.dataset.use !== undefined) {
-        ctx.edit((e) =>
-          setRowUsed(e.config, row, input.checked, slot?.label.value)
-        );
+        ctx.edit((e) => {
+          const old = labelAt(e.config);
+          if (!input.checked && old && !ctx.confirmDrop([old], "Leave out this asset")) {
+            input.checked = true;
+            return false;
+          }
+          return setRowUsed(e.config, row, input.checked, slot?.label.value);
+        });
       } else if (input.dataset.label !== undefined) {
-        ctx.edit((e) => setRowLabel(e.config, row, input.value));
+        ctx.edit((e) => {
+          const old = labelAt(e.config);
+          if (!setRowLabel(e.config, row, input.value)) return false;
+          const now = labelAt(e.config);
+          if (old && now && old !== now) ctx.confirmRename(e, old, now);
+          return true;
+        });
       } else if (input.dataset.axes !== undefined) {
         ctx.edit((e) => setRow8Axes(e.config, row, input.checked));
       }
@@ -267,6 +283,7 @@ export class SheetView {
           title: "Cut 4 more cells: N W S E (columns 5 to 8)",
         }),
         note: h("span"),
+        used: h("a", { class: "used-by", hidden: true }),
         tags,
       };
       refs.axesBox.append(refs.axes, " 8 dir");
@@ -293,6 +310,7 @@ export class SheetView {
           refs.label,
           refs.axesBox,
           refs.note,
+          refs.used,
         ),
         playing ? this.animNode(item, config, row) : h(
           "div",
@@ -444,6 +462,16 @@ export class SheetView {
           ? `label also in ${elsewhere.join(", ")}`
           : "label twice in this group")
         : "";
+
+      // Drawn by buildings: a mark, its tiles in the title, a link to the first one.
+      const uses = image ? this.ctx.state.usage[image.label] ?? [] : [];
+      s.used.hidden = !uses.length;
+      if (uses.length) {
+        const buildings = new Set(uses.map((u) => u.building));
+        s.used.textContent = `▦ ${buildings.size} building${buildings.size > 1 ? "s" : ""}`;
+        s.used.title = `Drawn by ${describeUses(uses)}. Open in the Building Asset Editor.`;
+        s.used.href = appHref(`/generator-building-asset/${useHash(uses[0])}`);
+      }
 
       const cols = s.tags.length / assetRowSpan(config.imgType);
       const cells = slotCells(config, row);

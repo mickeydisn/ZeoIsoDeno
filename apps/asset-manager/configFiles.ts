@@ -31,6 +31,7 @@ import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
 import { exists, fail, readPngSize } from "../../libs/server/files.ts";
 import { cleanRel } from "@iso-engine/core/path.ts";
+import { renameAssetLabel } from "@iso-engine/generator/building/assets/rename.ts";
 import { animFileIndex, isAnimFolder } from "@iso-engine/asset/animFolder.ts";
 import type { SheetInfo } from "@iso-engine/asset/manager/types.ts";
 
@@ -129,6 +130,24 @@ export function addConfigRoutes(router: Router): void {
     }
   });
 
+  // A label renamed here, in the buildings too: one store write per building that draws it.
+  router.post(`${API}/rename-label`, async (ctx) => {
+    let body: { from?: unknown; to?: unknown };
+    try {
+      body = await ctx.request.body.json();
+    } catch (e) {
+      return fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
+    }
+    const from = typeof body.from === "string" ? body.from.trim() : "";
+    const to = typeof body.to === "string" ? body.to.trim() : "";
+    if (!from || !to) return fail(ctx, 400, "from and to: two labels");
+    try {
+      ctx.response.body = await renameLabelInBuildings(from, to, writerOf(ctx));
+    } catch (error) {
+      answerStoreError(ctx, error);
+    }
+  });
+
   router.delete(`${API}/configs/:name`, async (ctx) => {
     const conf = confParam(ctx);
     if (!conf) return;
@@ -141,4 +160,22 @@ export function addConfigRoutes(router: Router): void {
       answerStoreError(ctx, error);
     }
   });
+}
+
+/** Renames asset label `from` to `to` in every building config; the buildings changed, with their asset count. */
+export async function renameLabelInBuildings(
+  from: string,
+  to: string,
+  by?: string,
+  store = configStore,
+): Promise<{ buildings: { name: string; count: number }[] }> {
+  const { entries } = await store.readAll("generator-building");
+  const buildings: { name: string; count: number }[] = [];
+  for (const e of entries) {
+    const { config, count } = renameAssetLabel(e.value, from, to);
+    if (!count) continue;
+    await store.write("generator-building", e.name, config, { expect: e.rev, by });
+    buildings.push({ name: e.name, count });
+  }
+  return { buildings };
 }

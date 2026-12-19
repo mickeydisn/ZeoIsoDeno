@@ -1,0 +1,59 @@
+/* =====================================================================
+   The asset picker (lib/web/assetPicker.ts): a floating panel of every
+   Asset Manager label, by group, with its picture. Link it in the page:
+     <link rel="stylesheet" href="./lib/css/assetPicker.css">
+   ===================================================================== */
+.asset-picker {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
+}
+.asset-picker[hidden] { display: none; }
+.picker-head { display: flex; gap: 8px; padding: 10px; border-bottom: 1px solid var(--line); }
+.picker-head input { flex: 1; min-width: 0; }
+.picker-body { flex: 1; min-height: 0; overflow: auto; padding: 0 10px 10px; }
+.picker-sec h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 0 6px;
+  background: var(--surface);
+  font-size: 12px;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+.picker-sec h3 a { margin-left: auto; font-weight: 400; color: var(--info); text-decoration: none; }
+.picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 4px; }
+.picker-item {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  padding: 4px;
+  border-color: transparent;
+  background: var(--surface-2);
+}
+.picker-item:hover { border-color: var(--line); background: var(--hover); }
+.picker-item.is-active { border-color: var(--accent); }
+.picker-item canvas { width: 64px; height: 72px; }
+.picker-item span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 400;
+}
+.picker-dirs { display: flex; align-items: center; gap: 8px; min-height: 88px; padding: 6px 10px; border-top: 1px solid var(--line); }
+.picker-dirs .mono { font-size: 12px; min-width: 110px; }
+.picker-dirs figure { margin: 0; text-align: center; }
+.picker-dirs figcaption { font-family: var(--mono); font-size: 10px; color: var(--muted); }

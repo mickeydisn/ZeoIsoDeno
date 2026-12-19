@@ -57,6 +57,8 @@ import {
 import { isAnimFileName } from "@iso-engine/asset/animFolder.ts";
 import type { ConfigDomainId } from "@iso-engine/config/pipeline.ts";
 import type { ConfigEntry } from "@iso-engine/config/types.ts";
+import { assetLabelsOf, type GraphEntry } from "@iso-engine/config/relations.ts";
+import { checkTileAssets, issueLines } from "@iso-engine/generator/building/assets/check.ts";
 import { readPngSize } from "../files.ts";
 import { VOXEL_ENV_MODELS_DIR } from "@iso-engine/config/paths.ts";
 import { checkModel, checkSheet } from "@iso-engine/asset/voxelEnv/conf.ts";
@@ -84,6 +86,8 @@ export interface BuildContext {
   decode(abs: string): Promise<Raster>;
   /** Render and write every output, whatever its signature says. */
   force?: boolean;
+  /** Every config of the run's graph, with its value (a check reads the configs upstream). */
+  configs?: readonly GraphEntry[];
 }
 
 export interface Builder {
@@ -436,9 +440,27 @@ const voxelEnvBuilder: Builder = {
   },
 };
 
+// ---------- generator-building ----------
+
+/**
+ * Checks a building's drawing against the Asset Manager labels (no file made):
+ * a label renamed or removed in the Asset Manager gives its buildings an issue at once.
+ */
+const buildingCheck: Builder = {
+  kind: "check",
+  build(ctx, _name, entry) {
+    if (!entry) return Promise.resolve({ files: [], issues: [] });
+    const labels = new Set(
+      (ctx.configs ?? []).filter((c) => c.domain === "asset-manager").flatMap((c) => assetLabelsOf(c.value)),
+    );
+    return Promise.resolve({ files: [], issues: issueLines(checkTileAssets(entry.value, labels)) });
+  },
+};
+
 export const BUILDERS: Partial<Record<ConfigDomainId, Builder>> = {
   "asset-voxel-env": voxelEnvBuilder,
   "asset-sheet-editor": sheetBuilder,
   "asset-composer": composerBuilder,
   "asset-manager": managerCheck,
+  "generator-building": buildingCheck,
 };

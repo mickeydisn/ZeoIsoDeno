@@ -23,12 +23,13 @@ import {
   slotCount,
   useAllRows,
 } from "@iso-engine/asset/manager/model.ts";
-import type { ConfEntry, SheetItem } from "../types.ts";
+import { useHash } from "@iso-engine/generator/building/assets/usage.ts";
+import type { ConfEntry, SheetItem, TypeAssetGroupConfig } from "../types.ts";
 import type { AppContext } from "./context.ts";
 
 const LAYOUTS = ASSET_IMG_TYPES;
 
-type SectionId = "config" | "anim" | "source" | "rows" | "file";
+type SectionId = "config" | "anim" | "source" | "rows" | "used" | "file";
 
 export class InspectorView {
   private readonly root = byId("inspector");
@@ -357,6 +358,7 @@ export class InspectorView {
           }, "Default names"),
         )],
       ),
+      this.usedBy(config),
       this.section("file", "File", dirty ? "unsaved" : "", [
         h("p", { class: "hint mono" }, `${state.confDir}/${config.group}.json`),
         h("button", {
@@ -373,6 +375,40 @@ export class InspectorView {
     ];
   }
 
+  /** The building tiles that draw the labels of this config, each a link to the Building Asset Editor. */
+  private usedBy(config: TypeAssetGroupConfig): HTMLDetailsElement {
+    const { usage } = this.ctx.state;
+    const used = config.images.filter((im) => usage[im.label]?.length);
+    const buildings = new Set(used.flatMap((im) => usage[im.label].map((u) => u.building)));
+    const body: Node[] = used.length
+      ? [h(
+        "div",
+        { class: "used-list" },
+        ...used.map((im) =>
+          h(
+            "div",
+            null,
+            h("div", { class: "lbl" }, im.label),
+            ...usage[im.label].map((u) =>
+              h("a", {
+                href: appHref(`/generator-building-asset/${useHash(u)}`),
+                title: `Building Asset Editor: ${u.building}, tile ${u.tile} (layer ${u.layer || "-"}), variant ${
+                  u.variant + 1
+                }, asset ${u.index + 1}`,
+              }, `${u.building} › ${u.tile} · v${u.variant + 1}`)
+            ).flatMap((a, i) => (i ? [h("span", { class: "hint" }, " · "), a] : [a])),
+          )
+        ),
+      )]
+      : [h("p", { class: "hint" }, "No building draws these assets.")];
+    return this.section(
+      "used",
+      "Used by",
+      used.length ? `${buildings.size} building${buildings.size > 1 ? "s" : ""}` : "",
+      body,
+    );
+  }
+
   private run(action: string): void {
     const { ctx } = this;
     const entry = ctx.currentEntry();
@@ -387,7 +423,8 @@ export class InspectorView {
           entry &&
           confirm(
             `Leave out the ${entry.config.images.length} assets of "${entry.config.group}"?`,
-          )
+          ) &&
+          ctx.confirmDrop(entry.config.images.map((im) => im.label), "Use none")
         ) {
           ctx.edit((e) => e.config.images.splice(0).length);
         }
@@ -398,7 +435,8 @@ export class InspectorView {
             `Replace every label by its default name (<group>_<${
               entry && isFolderConf(entry.config) ? "animation" : "row"
             }>)?`,
-          )
+          ) &&
+          (!entry || ctx.confirmDrop(entry.config.images.map((im) => im.label), "Default names renames them"))
         ) {
           ctx.edit((e) => resetLabels(e.config));
         }
@@ -406,7 +444,8 @@ export class InspectorView {
       case "delete":
         if (
           entry &&
-          confirm(`Delete the config "${entry.config.group}"? The sheet stays.`)
+          confirm(`Delete the config "${entry.config.group}"? The sheet stays.`) &&
+          ctx.confirmDrop(entry.config.images.map((im) => im.label), `Delete "${entry.config.group}"`)
         ) {
           void ctx.deleteEntry(entry);
         }

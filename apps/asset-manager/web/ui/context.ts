@@ -1,7 +1,7 @@
 /** What the views (sheetList, sheetView, inspector) call back into: AssetManagerApp. */
 import type { ComposerConfig, SheetCache } from "../api.ts";
 import type { AnimSettings, AnimTicker } from "../../../../libs/web/animPreview.ts";
-import type { ConfEntry, SheetFilter, SheetInfo, SheetItem } from "../types.ts";
+import type { AssetUse, ConfEntry, SheetFilter, SheetInfo, SheetItem } from "../types.ts";
 
 export interface AppState {
   imageDir: string;
@@ -20,6 +20,8 @@ export interface AppState {
   composer: ComposerConfig[];
   /** Animation preview of the "anim" layout (view only, shared with the Row Composer). */
   anim: AnimSettings;
+  /** Label -> the building tiles that draw it (GET /api/config/usage). */
+  usage: Record<string, AssetUse[]>;
 }
 
 export interface RenderOptions {
@@ -43,4 +45,8 @@ export interface AppContext {
   saveEntry(entry: ConfEntry): Promise<void>;
   deleteEntry(entry: ConfEntry): Promise<void>;
   setStatus(message: string, kind?: "error"): void;
+  /** A label of `entry` renamed: asks whether the buildings that draw it follow (applied when the entry is saved). False: cancelled. */
+  confirmRename(entry: ConfEntry, from: string, to: string): boolean;
+  /** Asks before `labels` stop being assets (untick, delete), when buildings draw them. False: cancelled. */
+  confirmDrop(labels: string[], what: string): boolean;
 }

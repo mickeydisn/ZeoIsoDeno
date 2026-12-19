@@ -16,7 +16,31 @@ export interface TileFunction {
   size: number;
 }
 
-/** A tile definition, as stored in `listFaceKey`. */
+/**
+ * One asset drawn on a tile: an Asset Manager label (`wallBlock`, no direction, no `#` part),
+ * `keyR`: its picture on the tile at r0 (0 NE, 1 NW, 2 SW, 3 SE; each turn of the tile takes
+ * the next one, `rotated()` in place.ts), at height `h`, coloured by `sufix`
+ * (`#H<hue>_S<sat>_C<contrast>_B<bright>`), moved by `off` (tile units, at r0: turned with the tile).
+ */
+export interface TileAsset {
+  key: string;
+  keyR?: number;
+  h?: number;
+  sufix?: string;
+  off?: { x: number; y: number };
+}
+
+/** A look of a tile type: a stack of assets drawn together. `weight` 0 = switched off (kept). */
+export interface TileVariant {
+  weight: number;
+  name?: string;
+  assets: TileAsset[];
+}
+
+/** Who rolls a tile type's variant: each cell, or once per building (every cell of that type alike). */
+export type TilePick = "cell" | "building";
+
+/** A tile definition, as stored in `listFaceKey` / `startTileOptions`. */
 export interface TileDef {
   face: Face;
   weight: number;
@@ -24,19 +48,18 @@ export interface TileDef {
   isFrise: boolean;
   color: string;
   empty?: boolean;
-  assets: unknown[];
   functions: TileFunction[];
   layer?: string;
+  /** The tile type: unique in the config, stable (the Building Asset Editor links to it). */
   name?: string;
   /**
-   * How the game draws the tile (the editor ignores these). `key`, `keyR`,
-   * `sufix`, `h`: a single asset; `assets[].key` and `functions[].key` follow
-   * the same rotation rule. `rgb` / `rgbT`: ground colours.
+   * How the game draws the tile (the layout editor ignores these): one variant is picked per
+   * cell (or per building, `pick`) by weight; no variant = nothing drawn. Edited by the
+   * Building Asset Editor (`@iso-engine/generator/building/assets/`).
    */
-  key?: string;
-  keyR?: number;
-  sufix?: string;
-  h?: number;
+  variants: TileVariant[];
+  pick?: TilePick;
+  /** Ground colours. */
   rgb?: [number, number, number];
   rgbT?: [number, number, number];
 }
@@ -101,12 +124,32 @@ export interface LegacyGrowLoop {
   close?: boolean;
 }
 
+/**
+ * A size the building grows at: `grow` steps in all, shared by its grow phases in their
+ * ratio (`withSteps` in place.ts).
+ */
+export interface BuildingSize {
+  name: string;
+  grow: number;
+}
+
 export interface BuildingConfig {
   id: string;
   name: string;
   description?: string;
   /** A building the game can place (listed by the game's catalogue). */
   game?: boolean;
+  /**
+   * The sizes to choose from (the Building Asset Editor's preview, the game's city);
+   * none: the phases' own counts. Edited by the Building Asset Editor.
+   */
+  sizes?: BuildingSize[];
+  /**
+   * Per layer: a colour change (sufix text, `#H<hue>_S<sat>_C<c>_B<b>`) over every asset
+   * of the layer's tiles, on top of each asset's own (`combineSufix`). Edited by the
+   * Building Asset Editor.
+   */
+  layerTint?: Record<string, string>;
   /** Config format version (2 = phases). */
   version?: number;
   /** Run in order after the start tile. */

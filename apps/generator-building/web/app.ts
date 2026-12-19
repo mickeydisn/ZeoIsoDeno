@@ -30,6 +30,7 @@ import {
 import { FilesPanel } from "./ui/panels/filesPanel.ts";
 import { CheckPanel } from "./ui/panels/checkPanel.ts";
 import { ImportPanel } from "./ui/panels/importPanel.ts";
+import { TileThumbs } from "./ui/tileThumbs.ts";
 
 export class EditorApp implements EditorContext {
   readonly state: EditorState = createInitialState();
@@ -41,6 +42,8 @@ export class EditorApp implements EditorContext {
   private readonly generator = new GeneratorPanel();
   private readonly replay = new ReplayPanel();
   private readonly importer = new ImportPanel(byId("importbox"));
+  /** First-variant pictures of the tiles, in the layers panel. */
+  private readonly thumbs = new TileThumbs();
   private readonly files = new FilesPanel(
     byId("filebox"),
     (list) => this.importer.setFiles(list),
@@ -69,6 +72,7 @@ export class EditorApp implements EditorContext {
     this.replay.bind(this);
     this.checks.bind(this);
     this.rerender();
+    void this.thumbs.load();
     // Then default.json from iso-config/generator-building/ replaces the built-in config.
     void this.files.start(this);
   }
@@ -79,6 +83,7 @@ export class EditorApp implements EditorContext {
     this.configRoot.innerHTML = renderConfigPanel(cfg);
     this.leftRoot.innerHTML = renderLayersPanel(this.state);
     this.restoreOpen(this.leftRoot);
+    this.thumbs.draw(this.leftRoot, cfg);
     this.rerenderGraph();
     this.refreshDerived();
   };

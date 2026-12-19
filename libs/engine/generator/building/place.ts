@@ -6,8 +6,10 @@
  */
 import type { MapStore } from "../../map/store.ts";
 import type { MapAction } from "../../map/actions/actions/registry.ts";
-import type { BuildingConfig, ClosePhase, GrowPhase, TileDef } from "./types.ts";
+import type { BuildingConfig, ClosePhase, GrowPhase, TileAsset, TileDef } from "./types.ts";
 import { type GenerationResult, generateLayout, type StartTileChoice } from "./generate/generator.ts";
+import { pickVariantIndex } from "./assets/pick.ts";
+import { combineSufix } from "../../asset/sufix.ts";
 
 /** The mark a building leaves on a tile (`tile.building`): what the debug panel shows. */
 export class BuildingMark {
@@ -15,6 +17,9 @@ export class BuildingMark {
     readonly type: string,
     readonly face: (string | null)[],
     readonly building: unknown,
+    /** The tile type (its name) and the variant it drew (-1: none). */
+    readonly tile: string = "",
+    readonly variant: number = -1,
   ) {}
 
   toJsonInfo() {
@@ -22,6 +27,8 @@ export class BuildingMark {
       possibleFace: [this.face],
       isFaceConfigured: true,
       isFaceConfiguredType: this.type,
+      tile: this.tile,
+      variant: this.variant,
       computePosibleFace: [this.face],
       score: 0,
       building: this.building,
@@ -35,6 +42,10 @@ export interface PlacedCell {
   y: number;
   type: string;
   face: (string | null)[];
+  /** The tile type (its `name`, "" when unnamed). */
+  tile: string;
+  /** The variant the cell drew (index in the tile's `variants`), -1 when none. */
+  variant: number;
 }
 
 export type PlaceResult =
@@ -42,45 +53,77 @@ export type PlaceResult =
   | { ok: false; error: string };
 
 const ATTEMPTS = 5;
-const DIRECTIONS = ["_NW", "_NE", "_SE", "_SW"];
+/**
+ * The asset directions in the order a tile turns: the sheet's column order (ASSET_DIRS_4),
+ * counter-clockwise on screen, as the faces turn (`expandRotations`: N -> E -> S -> W, on
+ * screen bottom-right -> top-right -> top-left -> bottom-left). Each picture is named by
+ * where the asset points: a corner fence `_NE` closes the right corner, `_NW` the top one.
+ */
+const DIRECTIONS = ["_NE", "_NW", "_SW", "_SE"];
 
 type Keyed = { key?: string; keyR?: number; sufix?: string; h?: number; off?: { x: number; y: number } };
 
-/** An asset / function / tile key turned for quarter turn `r` (the `_NW`… suffix, the offset mirrored). */
-function rotated<T extends Keyed>(item: T, r: number): T {
+/** The direction suffix of index `dir` (0 NE, 1 NW, 2 SW, 3 SE). */
+export const directionOf = (dir: number): string => DIRECTIONS[((dir % 4) + 4) % 4];
+
+/** The direction index an asset with `keyR` shows on its tile turned `r` quarter turns. */
+export const directionAt = (keyR: number, r: number): number => (((keyR + r) % 4) + 4) % 4;
+
+/** The `keyR` that shows direction `dir` on the tile turned `r` (the other turns follow). */
+export const keyRFor = (dir: number, r: number): number => (((dir - r) % 4) + 4) % 4;
+
+/** An offset (tile units) turned `r` quarter turns with its tile: N (0, -1) -> E (1, 0). */
+export function rotateOff(off: { x: number; y: number }, r: number): { x: number; y: number } {
+  let { x, y } = off;
+  for (let i = 0; i < ((r % 4) + 4) % 4; i++) [x, y] = [-y, x];
+  return { x: x + 0, y: y + 0 };
+}
+
+/**
+ * An asset / function key turned for quarter turn `r` of its tile: `keyR` is the picture
+ * shown at r0 (0 NE, 1 NW, 2 SW, 3 SE), each turn takes the next one; the sufix
+ * appended, the offset turned with the tile. Shared with the Building Asset Editor's previews.
+ */
+export function rotated<T extends Keyed>(item: T, r: number): T {
   const out = { ...item };
   if (!out.key) return out;
-  const dir = (r + 4 - (out.keyR || 0)) % 4;
-  out.key = out.key + DIRECTIONS[dir] + (out.sufix || "");
-  if (out.off) {
-    out.off = { x: dir < 2 ? out.off.x : -out.off.x, y: dir === 0 || dir === 3 ? out.off.y : -out.off.y };
-  }
+  out.key = out.key + directionOf(directionAt(out.keyR || 0, r)) + (out.sufix || "");
+  if (out.off) out.off = rotateOff(out.off, r);
   return out;
 }
 
-type Drawn = TileDef & { lvl?: number };
+/** `assets` with the colour of their layer (`layerTint`) over their own sufix. */
+export function tintedAssets(assets: readonly TileAsset[], tint: string | undefined): TileAsset[] {
+  if (!tint) return [...assets];
+  return assets.map((a) => {
+    const sufix = combineSufix(a.sufix, tint);
+    const out = { ...a };
+    if (sufix) out.sufix = sufix;
+    else delete out.sufix;
+    return out;
+  });
+}
 
-/** The actions that draw one tile of the building, in the rotation `r`. */
-function drawTile(x: number, y: number, def: TileDef, r: number, lvl: number): MapAction[] {
+/** The layer colour of tile `def` in `cfg` (start tiles: layer "start"). */
+export const layerTintOf = (cfg: Pick<BuildingConfig, "layerTint">, def: TileDef): string | undefined =>
+  cfg.layerTint?.[def.layer ?? "start"] || undefined;
+
+/** The actions that draw one tile of the building, in the rotation `r`, with its picked assets. */
+function drawTile(x: number, y: number, def: TileDef, r: number, lvl: number, assets: readonly TileAsset[]): MapAction[] {
   const out: MapAction[] = [];
   const act = (conf: Record<string, unknown>) => out.push({ ...conf, x, y } as unknown as MapAction);
-  const tile = rotated(def as Drawn & Keyed, r) as Drawn & Keyed;
-  const assets = (def.assets as Keyed[]).map((a) => rotated(a, r));
-  const functions = (def.functions as Keyed[]).map((f) => rotated(f, r));
+  const functions = ((def.functions ?? []) as Keyed[]).map((f) => rotated(f, r));
 
-  if (tile.rgbT) act({ func: "colorSquare", size: 1, color: tile.rgbT });
-  if (tile.rgb) act({ func: "colorSquare", size: 1, color: tile.rgb });
+  if (def.rgbT) act({ func: "colorSquare", size: 1, color: def.rgbT });
+  if (def.rgb) act({ func: "colorSquare", size: 1, color: def.rgb });
   for (const f of functions) act(f as Record<string, unknown>);
 
   if (def.empty) act({ func: "clearItem" });
   if (assets.length) {
     act({ func: "clearItem" });
-    for (const a of assets) {
+    for (const a of assets.map((a) => rotated(a, r))) {
       if (a.key) act({ func: "itemAddKey", assetKey: a.key, h: a.h ?? 0, off: a.off });
     }
-  } else if (tile.key) {
-    act({ func: "clearItem" });
-    act({ func: "itemForceKey", assetKey: tile.key, h: def.h ?? 0 });
   }
   if (lvl) act({ func: "lvlSet", lvl });
   if (!def.allowMove) act({ func: "setBlocked", isBlock: true });
@@ -88,29 +131,52 @@ function drawTile(x: number, y: number, def: TileDef, r: number, lvl: number): M
   return out;
 }
 
-/** The config with the caller's step counts: one grow phase of `grow` steps, one close phase of `close`. */
-function withSteps(cfg: BuildingConfig, grow: number, close: number): BuildingConfig {
+/**
+ * The config grown `grow` steps in all: its grow phases share them in their own ratio
+ * (a phase of 0 stays 0; none above 0: the first one takes them all). `close`: the
+ * steps of the first close phase (omitted: the config's).
+ */
+export function withSteps(cfg: BuildingConfig, grow: number, close?: number): BuildingConfig {
   const phases = structuredClone(cfg.phases);
-  const firstGrow = phases.find((p): p is GrowPhase => p.kind === "grow");
+  const grows = phases.filter((p): p is GrowPhase => p.kind === "grow");
+  const total = grows.reduce((n, p) => n + p.count, 0);
+  if (grows.length && total <= 0) grows[0].count = grow;
+  else if (total > 0) {
+    // Largest remainders: the counts add up to `grow` exactly.
+    const exact = grows.map((p) => (p.count * grow) / total);
+    const counts = exact.map(Math.floor);
+    let left = Math.round(grow) - counts.reduce((a, b) => a + b, 0);
+    const order = exact.map((e, i) => [e - counts[i], i] as const).sort((a, b) => b[0] - a[0]);
+    for (const [, i] of order) {
+      if (left <= 0) break;
+      if (grows[i].count > 0) {
+        counts[i]++;
+        left--;
+      }
+    }
+    grows.forEach((p, i) => (p.count = counts[i]));
+  }
   const firstClose = phases.find((p): p is ClosePhase => p.kind === "close");
-  if (firstGrow) firstGrow.count = grow;
-  if (firstClose) firstClose.maxSteps = close;
+  if (firstClose && close !== undefined) firstClose.maxSteps = close;
   return { ...cfg, phases };
 }
 
 /**
  * Grows a building of `cfg` at (x, y) on `map`. Frise tiles (roads) stay free.
  * Nothing is written: apply `actions` to the map and mark `cells` yourself.
- * `steps` are the grow / close step counts.
+ * `steps`: the grow steps in all (shared by the grow phases, `withSteps`) and the close steps.
  */
 export function placeBuilding(
   cfg: BuildingConfig,
   map: MapStore,
   x: number,
   y: number,
-  steps: { grow: number; close: number } | null = null,
-  /** The editor's own seed and start tile: one attempt with that seed (else the tile's seed, up to 5 tries). */
-  opts: { seed?: number; startTile?: StartTileChoice | null } = {},
+  steps: { grow: number; close?: number } | null = null,
+  /**
+   * The editor's own seed and start tile: one attempt with that seed (else the tile's seed, up to 5 tries).
+   * `variantSeed`: the seed of the variant rolls (default: the layout's seed), to re-roll the looks only.
+   */
+  opts: { seed?: number; startTile?: StartTileChoice | null; variantSeed?: number } = {},
 ): PlaceResult {
   const start = map.getTile(x, y);
   const stepped = steps ? withSteps(cfg, steps.grow, steps.close) : cfg;
@@ -118,9 +184,11 @@ export function placeBuilding(
   const attempts = opts.seed === undefined ? ATTEMPTS : 1;
   // The start tile may not fit next to a road: try other seeds (other start rotations) a few times.
   let result: GenerationResult = { ok: false, error: "no attempt" };
+  let seed = baseSeed;
   for (let attempt = 0; attempt < attempts && !result.ok; attempt++) {
+    seed = baseSeed + attempt;
     result = generateLayout(stepped, {
-      seed: baseSeed + attempt,
+      seed,
       isBlocked: (cx, cy) => map.getTile(cx, cy).isFrise,
       start: { x, y },
       startTile: opts.startTile ?? null,
@@ -131,11 +199,23 @@ export function placeBuilding(
   const lvl = start.lvl;
   const actions: MapAction[] = [];
   const cells: PlacedCell[] = [];
+  const variantSeed = opts.variantSeed ?? seed;
   for (const cell of result.cells.values()) {
     if (!cell.configured || cell.blocked) continue;
     const def = cell.conf?.t;
-    if (def) actions.push(...drawTile(cell.x, cell.y, def, cell.conf!.r, lvl));
-    cells.push({ x: cell.x, y: cell.y, type: cell.type, face: cell.face ?? [null, null, null, null] });
+    const variant = def ? pickVariantIndex(def, { seed: variantSeed, x: cell.x - x, y: cell.y - y }) : -1;
+    if (def) {
+      const assets = tintedAssets(def.variants?.[variant]?.assets ?? [], layerTintOf(cfg, def));
+      actions.push(...drawTile(cell.x, cell.y, def, cell.conf!.r, lvl, assets));
+    }
+    cells.push({
+      x: cell.x,
+      y: cell.y,
+      type: cell.type,
+      face: cell.face ?? [null, null, null, null],
+      tile: def?.name ?? "",
+      variant,
+    });
   }
   return { ok: true, actions, cells, building: { x, y, config: cfg.id } };
 }

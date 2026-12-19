@@ -11,6 +11,8 @@ import { normalizeConfig } from "@iso-engine/generator/building/config/normalize
 /** Mutable editor state shared by all panels. */
 export interface EditorState {
   cfg: BuildingConfig;
+  /** Name of the file the config was opened from / saved to ("" = none, set by the Files panel). */
+  file: string;
   /** Config before the last import ("Undo import"), cleared when a file is opened. */
   undo: { json: string; label: string } | null;
   /** Cell keys ("x,y") forced to X X X X. */
@@ -46,6 +48,7 @@ export interface EditorContext {
 export function createInitialState(): EditorState {
   return {
     cfg: normalizeConfig(createDefaultConfig()),
+    file: "",
     undo: null,
     blocked: new Set(),
     start: { x: 0, y: 0 },

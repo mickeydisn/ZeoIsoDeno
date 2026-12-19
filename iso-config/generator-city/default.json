@@ -40,8 +40,12 @@
   "mainBuilding": {
     "count": 60,
     "buildList": [
-      "lab_border_a",
-      "manor_a"
+      "shed_a",
+      "homestead_a",
+      "homestead_b",
+      "townhouse_a",
+      "greenhouse_farm_a",
+      "cargo_depot_a"
     ],
     "length": 8,
     "minDist": 4,

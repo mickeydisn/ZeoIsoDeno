@@ -4,7 +4,8 @@
   },
   "tasks": {
     "start": "deno run  --allow-ffi  --unstable-ffi  --watch --allow-net --allow-read --allow-write --allow-env --allow-sys --allow-run ./webServer.ts",
-    "ass-conf": "deno run  --allow-read --allow-write --allow-env --allow-sys --allow-run ./apps/assets-manager/build-tools/gen-asset-conf.ts"
+    "ass-conf": "deno run  --allow-read --allow-write --allow-env --allow-sys --allow-run ./apps/assets-manager/build-tools/gen-asset-conf.ts",
+    "building:check": "deno run --allow-read ./apps/generator-building-asset/check.ts"
   },
   "imports": {
     "@std/assert": "jsr:@std/assert@1",

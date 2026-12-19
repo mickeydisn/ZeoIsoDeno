@@ -1,26 +1,27 @@
 {
-  "id": "lab_border_a",
-  "name": "Lab Border",
-  "description": "A laboratory with border walls, fence, and corridor sections. Structured organic growth.",
+  "id": "manor_a",
+  "name": "Manor",
+  "description": "A larger manor building with fence, platform, and manor walls. Expansive organic growth pattern.",
   "game": true,
-  "growLoopCount": 20,
-  "endLoopMax": 100,
+  "growLoopCount": 25,
+  "endLoopMax": 120,
   "faceLinkWeight": {
-    "0": 1,
+    "0": 100,
     "X": 0,
-    "F_out": 0,
-    "F_l": 1,
-    "F_r": 1,
-    "F_in": 5,
-    "FP_out": 0,
-    "FP_r": 10,
-    "FP_l": 10,
-    "FP_in": 15,
-    "CL_outD": 0,
-    "CL_out": 0,
-    "CL_r": 20,
-    "CL_l": 20,
-    "CL_in": 25
+    "F_out": 1,
+    "F_in": 25,
+    "F_l": 15,
+    "F_r": 15,
+    "FP_out": 1,
+    "FP_in": 10,
+    "FP_r": 5,
+    "FP_l": 5,
+    "WM_out": 1,
+    "WM_outD": 1,
+    "WM_in": 25,
+    "WM_r": 15,
+    "WM_l": 15,
+    "0D": 1
   },
   "faceLinks": [
     [
@@ -45,39 +46,52 @@
     ],
     [
       "FP_in",
-      "CL_out"
+      "0"
+    ],
+    [
+      "0D",
+      "WM_outD"
     ],
     [
       "FP_in",
-      "CL_outD"
+      "WM_out"
     ],
     [
-      "CL_in",
-      "CL_in"
+      "WM_l",
+      "WM_r"
+    ],
+    [
+      "WM_in",
+      "WM_in"
     ]
   ],
   "startTileOptions": [
     {
       "face": [
-        "X",
-        "X",
-        "X",
-        "X"
+        "0",
+        "0",
+        "0",
+        "0D"
       ],
       "weight": 1,
       "allowMove": true,
       "isFrise": false,
       "empty": true,
-      "assets": [],
       "functions": [],
-      "name": "T1"
+      "name": "S1",
+      "variants": [],
+      "rgb": [
+        0,
+        0,
+        0
+      ]
     }
   ],
   "listTileOptions": [],
   "listFaceKey": [
     {
       "face": [
-        "X",
+        null,
         null,
         null,
         null
@@ -85,8 +99,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": false,
+      "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -97,22 +111,22 @@
           "size": 7
         }
       ],
+      "layer": "X",
       "name": "T1",
-      "layer": "X",
-      "color": "#5c6b7a"
+      "variants": []
     },
     {
       "face": [
         "X",
-        "X",
+        null,
         null,
         null
       ],
       "weight": 1,
       "allowMove": true,
       "isFrise": false,
+      "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -123,9 +137,35 @@
           "size": 7
         }
       ],
+      "layer": "X",
       "name": "T2",
+      "variants": []
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        null,
+        null
+      ],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
       "layer": "X",
-      "color": "#5c6b7a"
+      "name": "T3",
+      "variants": []
     },
     {
       "face": [
@@ -137,8 +177,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": false,
+      "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -149,9 +189,9 @@
           "size": 7
         }
       ],
-      "name": "T3",
       "layer": "X",
-      "color": "#5c6b7a"
+      "name": "T4",
+      "variants": []
     },
     {
       "face": [
@@ -163,8 +203,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": false,
+      "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -175,9 +215,9 @@
           "size": 7
         }
       ],
-      "name": "T4",
       "layer": "X",
-      "color": "#5c6b7a"
+      "name": "T5",
+      "variants": []
     },
     {
       "face": [
@@ -189,8 +229,8 @@
       "weight": 1,
       "allowMove": true,
       "isFrise": false,
+      "color": "#5c6b7a",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -201,9 +241,9 @@
           "size": 7
         }
       ],
-      "name": "T5",
       "layer": "X",
-      "color": "#5c6b7a"
+      "name": "T6",
+      "variants": []
     },
     {
       "face": [
@@ -212,18 +252,11 @@
         "F_r",
         "F_l"
       ],
-      "weight": 1,
+      "weight": 1000,
       "allowMove": true,
       "isFrise": false,
+      "color": "#9fbf63",
       "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "fence_corner",
-          "keyR": 0,
-          "sufix": "#H180_S50_C150_B115"
-        }
-      ],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -234,9 +267,16 @@
           "size": 7
         }
       ],
-      "name": "T6",
       "layer": "F",
-      "color": "#9fbf63"
+      "name": "T7",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "fence_corner", "keyR": 1, "h": 0, "sufix": "#H152_S50_C150_B115" }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -245,18 +285,11 @@
         "F_out",
         "F_r"
       ],
-      "weight": 100,
+      "weight": 2000,
       "allowMove": true,
       "isFrise": false,
+      "color": "#9fbf63",
       "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "fence_simple",
-          "keyR": 2,
-          "sufix": "#H180_S50_C150_B115"
-        }
-      ],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -267,9 +300,16 @@
           "size": 7
         }
       ],
-      "name": "T7",
       "layer": "F",
-      "color": "#9fbf63"
+      "name": "T8",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "fence_simple", "keyR": 3, "h": 0, "sufix": "#H152_S50_C150_B115" }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -278,11 +318,11 @@
         "F_l",
         "F_r"
       ],
-      "weight": 100,
+      "weight": 2000,
       "allowMove": true,
       "isFrise": false,
+      "color": "#9fbf63",
       "empty": false,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -293,22 +333,22 @@
           "size": 7
         }
       ],
-      "name": "T8",
       "layer": "F",
-      "color": "#9fbf63"
+      "name": "T9",
+      "variants": []
     },
     {
       "face": [
         "0",
         "0",
         "0",
-        "0"
+        "0D"
       ],
-      "weight": 1,
+      "weight": 100000,
       "allowMove": true,
       "isFrise": true,
+      "color": "#808080",
       "empty": true,
-      "assets": [],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -319,14 +359,14 @@
           "size": 7
         }
       ],
-      "name": "T9",
+      "layer": "0",
+      "name": "T10",
+      "variants": [],
       "rgb": [
         128,
         128,
         128
-      ],
-      "layer": "0",
-      "color": "#808080"
+      ]
     },
     {
       "face": [
@@ -335,18 +375,11 @@
         "FP_r",
         "FP_l"
       ],
-      "weight": 1,
+      "weight": 5000,
       "allowMove": true,
       "isFrise": true,
+      "color": "#d8b97f",
       "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "platform_cornerOpen",
-          "keyR": 1,
-          "sufix": "#H180_S50_C150_B115"
-        }
-      ],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -357,9 +390,16 @@
           "size": 7
         }
       ],
-      "name": "T10",
       "layer": "FP",
-      "color": "#d8b97f"
+      "name": "T11",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "platform_cornerOpen", "keyR": 2, "h": 0, "sufix": "#H152_S50_C150_B115" }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -368,18 +408,11 @@
         "FP_out",
         "FP_r"
       ],
-      "weight": 400,
+      "weight": 10000,
       "allowMove": true,
       "isFrise": true,
+      "color": "#d8b97f",
       "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "platform_side",
-          "keyR": 0,
-          "sufix": "#H180_S50_C150_B115"
-        }
-      ],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -390,9 +423,16 @@
           "size": 7
         }
       ],
-      "name": "T11",
       "layer": "FP",
-      "color": "#d8b97f"
+      "name": "T12",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "platform_side", "keyR": 1, "h": 0, "sufix": "#H152_S50_C150_B115" }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -401,18 +441,11 @@
         "FP_l",
         "FP_r"
       ],
-      "weight": 500,
+      "weight": 10000,
       "allowMove": true,
       "isFrise": true,
+      "color": "#d8b97f",
       "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "platform_cornerDot",
-          "keyR": 1,
-          "sufix": "#H180_S50_C150_B115"
-        }
-      ],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -423,35 +456,99 @@
           "size": 7
         }
       ],
-      "name": "T12",
       "layer": "FP",
-      "color": "#d8b97f"
+      "name": "T13",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "platform_cornerDot", "keyR": 2, "h": 0, "sufix": "#H152_S50_C150_B115" }
+          ]
+        }
+      ]
     },
     {
       "face": [
-        "CL_in",
-        "CL_out",
-        "CL_outD",
-        "CL_out"
+        "WM_r",
+        "WM_in",
+        "WM_l",
+        "WM_outD"
+      ],
+      "weight": 30000,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5d3bce",
+      "empty": false,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "WM",
+      "name": "T14",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "roofHigh", "keyR": 0, "h": 2, "sufix": "#H0_S1_C128_B64" },
+            { "key": "wallWindowGlass", "keyR": 2, "h": 1, "sufix": "#H142_S20_C150_B115" },
+            { "key": "wallDoor", "keyR": 2, "h": 0, "sufix": "#H142_S20_C150_B115" }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "WM_r",
+        "WM_in",
+        "WM_l",
+        "WM_out"
+      ],
+      "weight": 30000,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5d3bce",
+      "empty": false,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "WM",
+      "name": "T15",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "roofHigh", "keyR": 0, "h": 2, "sufix": "#H0_S1_C128_B64" },
+            { "key": "wallWindowGlass", "keyR": 2, "h": 1, "sufix": "#H142_S20_C150_B115" },
+            { "key": "wallWindowGlass", "keyR": 2, "h": 0, "sufix": "#H142_S20_C150_B115" }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "WM_r",
+        "WM_in",
+        "WM_l",
+        "WM_out"
       ],
       "weight": 1,
       "allowMove": true,
       "isFrise": true,
+      "color": "#5d3bce",
       "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "platform_center",
-          "keyR": 0,
-          "sufix": "#H170_S90_C100_B115"
-        },
-        {
-          "h": 0,
-          "key": "Lab5_corridor_end",
-          "keyR": 2,
-          "sufix": "#H170_S90_C100_B115"
-        }
-      ],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -462,128 +559,31 @@
           "size": 7
         }
       ],
-      "name": "T13",
-      "layer": "CL",
-      "color": "#5aa0d6"
-    },
-    {
-      "face": [
-        "CL_in",
-        "CL_out",
-        "CL_in",
-        "CL_out"
-      ],
-      "weight": 3000,
-      "allowMove": true,
-      "isFrise": true,
-      "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "Lab5_corridor_",
-          "keyR": 0,
-          "sufix": "#H170_S90_C100_B115"
-        }
-      ],
-      "functions": [
-        {
-          "func": "lvlAvgSquare",
-          "size": 5
-        },
-        {
-          "func": "lvlAvgSquare",
-          "size": 7
-        }
-      ],
-      "name": "T14",
-      "layer": "CL",
-      "color": "#5aa0d6"
-    },
-    {
-      "face": [
-        "CL_in",
-        "CL_out",
-        "CL_in",
-        "CL_out"
-      ],
-      "weight": 1000,
-      "allowMove": true,
-      "isFrise": true,
-      "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "Lab5_corridor_detailed",
-          "keyR": 0,
-          "sufix": "#H170_S90_C100_B115"
-        }
-      ],
-      "functions": [
-        {
-          "func": "lvlAvgSquare",
-          "size": 5
-        },
-        {
-          "func": "lvlAvgSquare",
-          "size": 7
-        }
-      ],
-      "name": "T15",
-      "layer": "CL",
-      "color": "#5aa0d6"
-    },
-    {
-      "face": [
-        "CL_in",
-        "CL_out",
-        "CL_in",
-        "CL_out"
-      ],
-      "weight": 1000,
-      "allowMove": true,
-      "isFrise": true,
-      "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "Lab5_corridor_window",
-          "keyR": 0,
-          "sufix": "#H170_S90_C100_B115"
-        }
-      ],
-      "functions": [
-        {
-          "func": "lvlAvgSquare",
-          "size": 5
-        },
-        {
-          "func": "lvlAvgSquare",
-          "size": 7
-        }
-      ],
+      "layer": "WM",
       "name": "T16",
-      "layer": "CL",
-      "color": "#5aa0d6"
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "roofHighWindow", "keyR": 0, "h": 2, "sufix": "#H0_S1_C128_B64" },
+            { "key": "wallWindowGlass", "keyR": 2, "h": 1, "sufix": "#H142_S20_C150_B115" },
+            { "key": "wallWindowGlass", "keyR": 2, "h": 0, "sufix": "#H142_S20_C150_B115" }
+          ]
+        }
+      ]
     },
     {
       "face": [
-        "CL_in",
-        "CL_in",
-        "CL_out",
-        "CL_out"
+        "WM_r",
+        "WM_l",
+        "WM_out",
+        "WM_out"
       ],
-      "weight": 1000,
+      "weight": 30000,
       "allowMove": true,
       "isFrise": true,
+      "color": "#5d3bce",
       "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "Lab5_corridor_corner",
-          "keyR": 3,
-          "sufix": "#H170_S90_C100_B115"
-        }
-      ],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -594,35 +594,31 @@
           "size": 7
         }
       ],
+      "layer": "WM",
       "name": "T17",
-      "layer": "CL",
-      "color": "#5aa0d6"
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "roofHighCorner", "keyR": 0, "h": 2, "sufix": "#H0_S1_C128_B64" },
+            { "key": "wallCorner", "keyR": 3, "h": 1, "sufix": "#H142_S20_C150_B115" },
+            { "key": "wallCorner", "keyR": 3, "h": 0, "sufix": "#H142_S20_C150_B115" }
+          ]
+        }
+      ]
     },
     {
       "face": [
-        "CL_in",
-        "CL_in",
-        "CL_out",
-        "CL_out"
+        "WM_in",
+        "WM_in",
+        "WM_l",
+        "WM_r"
       ],
-      "weight": 1000,
+      "weight": 40000,
       "allowMove": true,
       "isFrise": true,
+      "color": "#5d3bce",
       "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "platform_center",
-          "keyR": 0,
-          "sufix": "#H170_S90_C100_B115"
-        },
-        {
-          "h": 0,
-          "key": "Lab5_corridor_cornerRound",
-          "keyR": 3,
-          "sufix": "#H170_S90_C100_B115"
-        }
-      ],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -633,29 +629,29 @@
           "size": 7
         }
       ],
+      "layer": "WM",
       "name": "T18",
-      "layer": "CL",
-      "color": "#5aa0d6"
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "roofHighCornerInner", "keyR": 0, "h": 2, "sufix": "#H0_S1_C128_B64" }
+          ]
+        }
+      ]
     },
     {
       "face": [
-        "CL_in",
-        "CL_in",
-        "CL_in",
-        "CL_out"
+        "WM_in",
+        "WM_in",
+        "WM_in",
+        "WM_in"
       ],
-      "weight": 10000,
+      "weight": 30000,
       "allowMove": true,
       "isFrise": true,
+      "color": "#5d3bce",
       "empty": false,
-      "assets": [
-        {
-          "h": 0,
-          "key": "Lab5_corridor_split",
-          "keyR": 0,
-          "sufix": "#H170_S90_C100_B115"
-        }
-      ],
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -666,72 +662,47 @@
           "size": 7
         }
       ],
+      "layer": "WM",
       "name": "T19",
-      "layer": "CL",
-      "color": "#5aa0d6"
-    },
-    {
-      "face": [
-        "CL_in",
-        "CL_in",
-        "CL_in",
-        "CL_in"
-      ],
-      "weight": 10000,
-      "allowMove": true,
-      "isFrise": true,
-      "empty": false,
-      "assets": [
+      "variants": [
         {
-          "h": 0,
-          "key": "Lab5_corridor_cross",
-          "keyR": 0,
-          "sufix": "#H170_S90_C100_B115"
+          "weight": 1,
+          "assets": [
+            { "key": "roofHighPoint", "keyR": 0, "h": 3, "sufix": "#H0_S1_C128_B64" },
+            { "key": "wallBlock", "keyR": 1, "h": 2, "sufix": "#H142_S20_C150_B115" }
+          ]
         }
-      ],
-      "functions": [
-        {
-          "func": "lvlAvgSquare",
-          "size": 5
-        },
-        {
-          "func": "lvlAvgSquare",
-          "size": 7
-        }
-      ],
-      "name": "T20",
-      "layer": "CL",
-      "color": "#5aa0d6"
+      ]
     }
   ],
   "edgeFactor": {
-    "0": 1,
+    "0": 100,
     "X": 0,
-    "F_out": 0,
-    "F_l": 1,
-    "F_r": 1,
-    "F_in": 5,
-    "FP_out": 0,
-    "FP_r": 10,
-    "FP_l": 10,
-    "FP_in": 15,
-    "CL_outD": 0,
-    "CL_out": 0,
-    "CL_r": 20,
-    "CL_l": 20,
-    "CL_in": 25
+    "F_out": 1,
+    "F_in": 25,
+    "F_l": 15,
+    "F_r": 15,
+    "FP_out": 1,
+    "FP_in": 10,
+    "FP_r": 5,
+    "FP_l": 5,
+    "WM_out": 1,
+    "WM_outD": 1,
+    "WM_in": 25,
+    "WM_r": 15,
+    "WM_l": 15
   },
   "phases": [
     {
       "kind": "grow",
-      "count": 20,
+      "count": 25,
       "target": "",
       "bias": "radial",
       "targetFirst": false
     },
     {
       "kind": "close",
-      "maxSteps": 100,
+      "maxSteps": 120,
       "select": "nearestToNull",
       "margin": 2,
       "repairs": 50
@@ -743,13 +714,14 @@
     "X": "#5c6b7a",
     "F": "#9fbf63",
     "FP": "#d8b97f",
-    "CL": "#5aa0d6"
+    "WM": "#5d3bce",
+    "0D": "#45ce3b"
   },
   "edgeColor": {
     "out": "#d9534f",
+    "in": "#3fa34d",
     "l": "#e0a030",
     "r": "#4a90d9",
-    "in": "#3fa34d",
     "outD": "#a64ca6"
   }
 }

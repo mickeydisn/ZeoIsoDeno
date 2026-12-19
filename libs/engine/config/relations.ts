@@ -6,7 +6,9 @@
  *   composer <name>      <- sheet-editor <dir>   when it reads img/asset-gen/<dir>
  *   manager <group>      <- composer <name>      when its src is in the composer's output folder
  *   map <name>           <- manager <group>      when an item uses one of its asset labels
- *   building <name>      <- manager <group>      when a tile lists one of its asset labels
+ *   building <name>      <- manager <group>      when a variant of a tile draws one of its asset labels
+ *                                                 (every manager config while a label is found in none:
+ *                                                 a renamed or removed label is checked again)
  *   city                 <- every map and building config (no finer link known yet)
  *
  *   const graph = configGraph(entries);
@@ -18,6 +20,8 @@ import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "./paths.ts";
 import { cleanRel } from "../core/path.ts";
 import { summarize } from "../asset/composer/summary.ts";
 import { CONFIG_DOMAIN_IDS, type ConfigDomainId, domainInfo } from "./pipeline.ts";
+import { assetLabelsOf, itemAsset } from "../asset/assetLabel.ts";
+import { buildingLabels } from "../generator/building/assets/usage.ts";
 
 /** "<domain>/<name>". */
 export type ConfigKey = `${ConfigDomainId}/${string}`;
@@ -38,8 +42,7 @@ export interface GraphEntry {
 
 const asRecord = (v: unknown): Record<string, unknown> => (v && typeof v === "object" ? v as Record<string, unknown> : {});
 
-/** The asset label of a map item key: "rockLarge_NE#C110" -> "rockLarge". */
-export const itemAsset = (key: string): string => /^(.*?)(_NE|_SE|_SW|_NW)?(#.*)?$/.exec(key)![1];
+export { assetLabelsOf, itemAsset };
 
 /** The folder of img/asset-gen a Voxel Environment sheet writes into (from its `out`). */
 const voxelGenDir = (value: unknown): string => {
@@ -88,12 +91,13 @@ const READS: Partial<Record<ConfigDomainId, (e: GraphEntry, all: GraphEntry[]) =
     return assetsUsing(new Set((Array.isArray(items) ? items : []).map((it) => itemAsset(String(asRecord(it).key ?? "")))), all);
   },
   "generator-building": (e, all) => {
-    const tiles = Object.values(asRecord(asRecord(e.value).listFaceKey));
-    const labels = tiles.flatMap((t) => {
-      const assets = asRecord(t).assets;
-      return (Array.isArray(assets) ? assets : []).map((a) => String(typeof a === "string" ? a : asRecord(a).label ?? ""));
-    });
-    return assetsUsing(new Set(labels.filter(Boolean)), all);
+    const labels = buildingLabels(e.value);
+    const found = assetsUsing(labels, all);
+    const known = new Set(all.filter((m) => m.domain === "asset-manager").flatMap((m) => assetLabelsOf(m.value)));
+    if ([...labels].some((l) => !known.has(l))) {
+      return all.filter((m) => m.domain === "asset-manager").map((m) => configKey(m.domain, m.name));
+    }
+    return found;
   },
 };
 

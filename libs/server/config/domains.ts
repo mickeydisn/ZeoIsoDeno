@@ -41,6 +41,7 @@ import {
   formatModel as formatVoxelModel,
   formatSheet as formatVoxelSheet,
 } from "@iso-engine/asset/voxelEnv/conf.ts";
+import { formatBuildingConfig } from "@iso-engine/generator/building/config/format.ts";
 import type { DomainHandler, DomainHandlers } from "./store.ts";
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
@@ -118,7 +119,7 @@ const mapGenerator: DomainHandler = {
 const building: DomainHandler = {
   prepare(_name, value) {
     return isObject(value)
-      ? { text: jsonText(value) }
+      ? { text: formatBuildingConfig(value) }
       : { error: "not a JSON object" };
   },
   locked: ["default"],
