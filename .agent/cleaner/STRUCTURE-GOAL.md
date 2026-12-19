@@ -83,8 +83,8 @@ ZeoIsoDeno/
 │  │  ├─ asset/                 assetConfigFiles, assetRoutes, builders (sheet, composer, manager), configHandlers
 │  │  ├─ voxel/                 voxelFiles (readFolder, readOldAssets), builders (env, building)
 │  │  ├─ building/              builders, usage route
-│  │  ├─ map/                   mapConfigs (readMapConfigs — today: apps/generator-map/configFiles.ts)
-│  │  └─ world/                 serverDatabase, worldRoutes (today: apps/game-world/worldFiles.ts),
+│  │  ├─ map/                   mapConfigs (readMapConfigs) — done
+│  │  └─ world/                 serverDatabase, worldFiles (addWorldRoutes) — done,
 │  │                            mapRouter, userRouter (user as a parameter)
 │  │
 │  ├─ tests/                    tests of libs/web, libs/server, structure_test (check-deps as a test)

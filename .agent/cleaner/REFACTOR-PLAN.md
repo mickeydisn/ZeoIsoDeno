@@ -56,6 +56,18 @@ from `data/`.
 | `apps/game-world3d/web/actors.ts` → `apps/asset-voxel-rigger/web/client/**` (10 imports) | the character rig | see Step 3b: `constants.ts`, `types.ts` (pure) → `libs/3d-engine/character/`; `pose.ts`, `presets.ts`, `buildCharacter.ts`, `partStyle.ts`, `species.ts` (three.js) → `libs/3d-web/character/` |
 | `apps/other-tools/web/_archive/js/main.ts` → `apps/iso-game/…` | dead paths | gone with Step 1 |
 
+**Done (19/12/2026).** No app imports another app any more (R4: 0).
+`libs/server/map/mapConfigs.ts` (`readMapConfigs`, `MAP_CONFIG_DIR`);
+`libs/server/voxel/voxelFiles.ts` (`readFolder`, `readOldAssets`,
+`readVoxelEnvState`, `addVoxelEnvStateRoute`); `apps/game-world/worldFiles.ts`
+moved whole to `libs/server/world/worldFiles.ts` (not split into a
+`worldRoutes.ts`). game-world3d alone (`serve.ts` standalone) now mounts only
+the voxel-env `GET /state` it reads, no longer the editor's save routes.
+The 7 rig files are in `libs/3d-web/character/` (all 7, also `constants.ts`
+and `types.ts`: see Step 3b). Left on purpose: `apps/game-world3d -> libs/3d-web`
+(10 imports, R16), gone when game-world3d moves to `iso-3d/` (Step 3b).
+check-deps: 20 → 15 links, 66 → 61 imports.
+
 ---
 
 ## Step 3. Apps → game only through the protocol (R5) — 3 links
@@ -86,7 +98,7 @@ Facts (Haiku analysis, 19/12/2026): `three` is imported by 19 files only:
 | `game-world3d/web/actors.ts` imports `iso-game/world/world.ts`, `cityEntity.ts` | through `iso-game/protocol` + `runtime` (Step 3, option A); the mapping game event → 3D actor in `iso-3d/bridge/` |
 | `game-world3d/web/flora.ts` → `iso-game/render/asset/assetUtils.ts` | `libs/engine/asset/assetFilter.ts` (Step 3) |
 | `libs/web/voxelEnvThree.ts` | `libs/3d-web/voxelEnvThree.ts` |
-| rigger `web/client/constants.ts`, `types.ts` | `libs/3d-engine/character/` |
+| rigger `web/client/constants.ts`, `types.ts` | `libs/3d-web/character/` (done in Step 2: the rigger imports them everywhere, and a voxel editor may import only `libs/3d-web/`, R16) |
 | rigger `pose`, `presets`, `buildCharacter`, `partStyle`, `species` | `libs/3d-web/character/`; the rigger app imports them there |
 | voxel editors' 3D view (`asset-voxel-env/web/ui/stage.ts:11`, `asset-voxel-building/web/ui/stage.ts:16`, rigger `main.ts`) | keep in `apps/` (owner's choice); the three.js part is loaded by a dynamic `import()` of `libs/3d-web/`, so the editor still opens and saves if it fails |
 | `webServer.ts` mounts `game-world3d` (imports l.26, routes l.161-163) | `iso-3d/serve3d.ts` mounts the 3D routers; `webServer.ts` loads it with a dynamic import **only if the file exists** |

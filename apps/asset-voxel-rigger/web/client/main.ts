@@ -26,7 +26,7 @@ import {
   SHEET,
   SPEED_PRESETS,
   STICK_PRESETS,
-} from "./constants.ts";
+} from "../../../../libs/3d-web/character/constants.ts";
 import { mountAppNav } from "../../../../libs/web/appNav.ts";
 import type {
   AppearanceConfig,
@@ -34,15 +34,15 @@ import type {
   PartStyle,
   Pose,
   TransformMode,
-} from "./types.ts";
-import { buildCharacter } from "./character/buildCharacter.ts";
-import { blend, capture, loadRaw } from "./animation/pose.ts";
-import { buildPresets } from "./animation/presets.ts";
+} from "../../../../libs/3d-web/character/types.ts";
+import { buildCharacter } from "../../../../libs/3d-web/character/buildCharacter.ts";
+import { blend, capture, loadRaw } from "../../../../libs/3d-web/character/pose.ts";
+import { buildPresets } from "../../../../libs/3d-web/character/presets.ts";
 import { createStackBaker, createStackState } from "./render/stackView.ts";
 import { renderSpriteSheet } from "./render/spriteSheet.ts";
 import { createFx } from "./render/fx.ts";
-import { createSpecies, SPECIES } from "./character/species.ts";
-import { applyStyles, groupOf } from "./character/partStyle.ts";
+import { createSpecies, SPECIES } from "../../../../libs/3d-web/character/species.ts";
+import { applyStyles, groupOf } from "../../../../libs/3d-web/character/partStyle.ts";
 import {
   applyConfig,
   defaultPalette,

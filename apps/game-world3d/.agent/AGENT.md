@@ -58,7 +58,7 @@ To read the scene from the browser console, add for the test only
 ## Data
 
 The app has no config folder and no API of its own. It uses the World app's API
-(`apps/game-world/worldFiles.ts`):
+(`libs/server/world/worldFiles.ts`):
 
 - `GET /game-world/api/state`: the worlds and the files of each
   `iso-config/generator-map/` folder.

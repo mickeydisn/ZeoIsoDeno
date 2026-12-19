@@ -4,8 +4,8 @@
 
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { D2R } from "../constants.ts";
-import type { Pose, PoseDef, Vec3 } from "../types.ts";
+import { D2R } from "./constants.ts";
+import type { Pose, PoseDef, Vec3 } from "./types.ts";
 
 const _v1 = new THREE.Vector3();
 const _v2 = new THREE.Vector3();

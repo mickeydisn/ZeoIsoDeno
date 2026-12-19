@@ -5,8 +5,8 @@
 
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { MARK, ROLE_COLORS } from "../constants.ts";
-import type { Vec3 } from "../types.ts";
+import { MARK, ROLE_COLORS } from "./constants.ts";
+import type { Vec3 } from "./types.ts";
 
 export interface CharacterRig {
   world: THREE.Group;

@@ -15,7 +15,7 @@
  *   DELETE /game-world/api/worlds/:name          -> deletes <name>.db (not default)
  */
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
-import { exists, fail } from "../../libs/server/files.ts";
+import { exists, fail } from "../files.ts";
 import {
   closeWorld,
   createWorldDb,
@@ -24,9 +24,9 @@ import {
   WORLD_DIR,
   worldDb,
   worldFile as fileOf,
-} from "../../libs/server/world/serverDatabase.ts";
+} from "./serverDatabase.ts";
 import { SERVER_DB_PATH, WORLD_DB_DIR } from "@iso-engine/world/const.ts";
-import { readMapConfigs } from "../generator-map/configFiles.ts";
+import { readMapConfigs } from "../map/mapConfigs.ts";
 import {
   formatMapFiles,
   parseMapFiles,

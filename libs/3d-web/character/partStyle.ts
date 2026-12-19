@@ -8,8 +8,8 @@
 
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { PART_GROUPS } from "../constants.ts";
-import type { AppearanceConfig } from "../types.ts";
+import { PART_GROUPS } from "./constants.ts";
+import type { AppearanceConfig } from "./types.ts";
 
 const GROUP_OF = new Map<string, string>();
 PART_GROUPS.forEach(([id, , joints]) =>

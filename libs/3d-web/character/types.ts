@@ -90,7 +90,7 @@ export interface AppearanceConfig {
   styles: Record<string, PartStyle>;
   /** Default edge rounding of all parts (0-1); a species sets it, styles override it */
   round?: number;
-  /** Character species (see character/species.ts), e.g. "Fox" */
+  /** Character species (see libs/3d-web/character/species.ts), e.g. "Fox" */
   species: string;
 }
 

@@ -11,7 +11,7 @@ import {
   listWorlds,
   readDeltas,
   readWorld,
-} from "../worldFiles.ts";
+} from "../../../libs/server/world/worldFiles.ts";
 import {
   closeWorld,
   WORLD_DIR,

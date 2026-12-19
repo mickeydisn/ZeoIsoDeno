@@ -7,7 +7,7 @@
  * Alone:            deno run -A apps/game-world/serve.ts  (port 8089)
  */
 import { defineWebApp } from "../../libs/server/webApp.ts";
-import { addWorldRoutes } from "./worldFiles.ts";
+import { addWorldRoutes } from "../../libs/server/world/worldFiles.ts";
 
 export const WORLD_MOUNT = "/game-world";
 

@@ -7,9 +7,9 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { blend } from "../../asset-voxel-rigger/web/client/animation/pose.ts";
-import { PLAYBACK } from "../../asset-voxel-rigger/web/client/constants.ts";
-import type { Pose } from "../../asset-voxel-rigger/web/client/types.ts";
+import { blend } from "../../../libs/3d-web/character/pose.ts";
+import { PLAYBACK } from "../../../libs/3d-web/character/constants.ts";
+import type { Pose } from "../../../libs/3d-web/character/types.ts";
 import { type Character, disposeCharacter, makeCharacter } from "./actors.ts";
 
 export type View = "first" | "third";

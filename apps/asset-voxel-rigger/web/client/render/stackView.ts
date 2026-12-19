@@ -3,8 +3,8 @@
  */
 
 import * as THREE from "three";
-import { SHEET, STACK } from "../constants.ts";
-import type { BakedSlices, BoxDesc, Pose, StackState } from "../types.ts";
+import { SHEET, STACK } from "../../../../../libs/3d-web/character/constants.ts";
+import type { BakedSlices, BoxDesc, Pose, StackState } from "../../../../../libs/3d-web/character/types.ts";
 
 const LV = new THREE.Vector3(-0.4, 0.8, 0.6).normalize();
 const bb = new THREE.Box3();

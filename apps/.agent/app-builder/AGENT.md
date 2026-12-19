@@ -667,7 +667,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
   Generator's engine through the shared map (`BoundedSource` over `GeneratorSource`;
   `regionArrays` in `sim/run.ts` reads it as arrays): the game's levels, water and colours.
   `GET /api/state` also returns the map configs (`readMapConfigs` of
-  `generator-map/configFiles.ts`). `TestSource` (lakes and rocks, in
+  `libs/server/map/mapConfigs.ts`). `TestSource` (lakes and rocks, in
   `@iso-engine/map/source.ts`) is for the pathfinder tests only.
 - The map config, city area, view, filters, layers and replay speed are browser preferences
   (`localStorage` "tools-city"), not part of the config.

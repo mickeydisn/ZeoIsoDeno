@@ -27,7 +27,7 @@ import {
 import { cleanRel } from "@iso-engine/core/path.ts";
 import { addStoreRoutes } from "../../libs/server/config/http.ts";
 import { ASSET_IMG_ABS } from "../../libs/server/assetConfigFiles.ts";
-import { readFolder, readOldAssets } from "../asset-voxel-env/configFiles.ts";
+import { readFolder, readOldAssets } from "../../libs/server/voxel/voxelFiles.ts";
 
 export const VOXEL_BUILDING_API = "/asset-voxel-building/api";
 const KITS_ABS = pathFrom(import.meta.url, `../../${VOXEL_BUILDING_KITS_DIR}`);

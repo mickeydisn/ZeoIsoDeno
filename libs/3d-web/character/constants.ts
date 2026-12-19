@@ -107,7 +107,7 @@ export const ROLE_COLORS: Record<string, number> = {
   mouth: 0xb4574f,
   wood: 0x8a5a2b,
   trim: 0x555b6b,
-  // species roles (see character/species.ts)
+  // species roles (see libs/3d-web/character/species.ts)
   muzzle: 0xe8d5b5,
   nose: 0x2a2220,
   bone: 0xd8c9a8,
@@ -123,7 +123,7 @@ export const ROLE_COLORS: Record<string, number> = {
   glove: 0x3b404e,
   pad: 0xd9dde4,
   padD: 0x3b404c,
-  // outfit roles (human characters, see character/species.ts)
+  // outfit roles (human characters, see libs/3d-web/character/species.ts)
   hat: 0xc0392b,
   cloth: 0xf4f4f4,
   accent: 0x2f6fb0,

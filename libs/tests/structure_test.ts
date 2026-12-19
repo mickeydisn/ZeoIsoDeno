@@ -6,25 +6,21 @@
  * when a refactor step fixes a link, remove its line here (the list only shrinks).
  * Same pattern as iso-game/tests/layers_test.ts.
  */
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "jsr:@std/assert";
 import { brokenImports } from "../../.agent/cleaner/check-deps.ts";
 
-/** Broken imports at the start of the clean-up (19/12/2026): `file  =>  target`. */
+/** Broken imports still left (19/12/2026), `file  =>  target`. The game-world3d -> libs/3d-web lines go away when game-world3d moves to iso-3d/ (plan step 3b). */
 const KNOWN: string[] = [
-  "apps/asset-voxel-building/configFiles.ts  =>  apps/asset-voxel-env/configFiles.ts",
   "apps/asset-voxel-env/tools/format.ts  =>  iso-config/asset-voxel-env",
-  "apps/game-world/worldFiles.ts  =>  apps/generator-map/configFiles.ts",
-  "apps/game-world3d/serve.ts  =>  apps/asset-voxel-env/configFiles.ts",
-  "apps/game-world3d/serve.ts  =>  apps/game-world/worldFiles.ts",
-  "apps/game-world3d/web/actors.ts  =>  apps/asset-voxel-rigger/web/client/animation/pose.ts",
-  "apps/game-world3d/web/actors.ts  =>  apps/asset-voxel-rigger/web/client/animation/presets.ts",
-  "apps/game-world3d/web/actors.ts  =>  apps/asset-voxel-rigger/web/client/character/buildCharacter.ts",
-  "apps/game-world3d/web/actors.ts  =>  apps/asset-voxel-rigger/web/client/character/partStyle.ts",
-  "apps/game-world3d/web/actors.ts  =>  apps/asset-voxel-rigger/web/client/character/species.ts",
-  "apps/game-world3d/web/actors.ts  =>  apps/asset-voxel-rigger/web/client/constants.ts",
-  "apps/game-world3d/web/actors.ts  =>  apps/asset-voxel-rigger/web/client/types.ts",
   "apps/game-world3d/web/actors.ts  =>  iso-game/world/entity/cityEntity.ts",
   "apps/game-world3d/web/actors.ts  =>  iso-game/world/world.ts",
+  "apps/game-world3d/web/actors.ts  =>  libs/3d-web/character/buildCharacter.ts",
+  "apps/game-world3d/web/actors.ts  =>  libs/3d-web/character/constants.ts",
+  "apps/game-world3d/web/actors.ts  =>  libs/3d-web/character/partStyle.ts",
+  "apps/game-world3d/web/actors.ts  =>  libs/3d-web/character/pose.ts",
+  "apps/game-world3d/web/actors.ts  =>  libs/3d-web/character/presets.ts",
+  "apps/game-world3d/web/actors.ts  =>  libs/3d-web/character/species.ts",
+  "apps/game-world3d/web/actors.ts  =>  libs/3d-web/character/types.ts",
   "apps/game-world3d/web/actors.ts  =>  three",
   "apps/game-world3d/web/chunks.ts  =>  three",
   "apps/game-world3d/web/effects.ts  =>  three",
@@ -36,13 +32,12 @@ const KNOWN: string[] = [
   "apps/game-world3d/web/flora.ts  =>  three",
   "apps/game-world3d/web/groundFx.ts  =>  three",
   "apps/game-world3d/web/mist.ts  =>  three",
-  "apps/game-world3d/web/player.ts  =>  apps/asset-voxel-rigger/web/client/animation/pose.ts",
-  "apps/game-world3d/web/player.ts  =>  apps/asset-voxel-rigger/web/client/constants.ts",
-  "apps/game-world3d/web/player.ts  =>  apps/asset-voxel-rigger/web/client/types.ts",
+  "apps/game-world3d/web/player.ts  =>  libs/3d-web/character/constants.ts",
+  "apps/game-world3d/web/player.ts  =>  libs/3d-web/character/pose.ts",
+  "apps/game-world3d/web/player.ts  =>  libs/3d-web/character/types.ts",
   "apps/game-world3d/web/player.ts  =>  three",
   "apps/game-world3d/web/scene.ts  =>  three",
   "apps/game-world3d/web/scene.ts  =>  three/addons/controls/OrbitControls.js",
-  "apps/generator-city/configFiles.ts  =>  apps/generator-map/configFiles.ts",
   "apps/generator-map/web/ui/assetThumbs.ts  =>  iso-game/render/asset/assetUtils.ts",
   "libs/engine/asset/voxelBuilding/building.ts  =>  libs/engine/generator/building/generate/generator.ts",
   "libs/engine/asset/voxelBuilding/building.ts  =>  libs/engine/generator/building/place.ts",

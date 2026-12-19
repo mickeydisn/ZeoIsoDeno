@@ -23,7 +23,7 @@ import {
   formatCityConf,
 } from "@iso-engine/generator/city/conf.ts";
 import { parseBuildingTypes } from "@iso-engine/generator/city/model.ts";
-import { readMapConfigs } from "../generator-map/configFiles.ts";
+import { readMapConfigs } from "../../libs/server/map/mapConfigs.ts";
 import { addStoreRoutes } from "../../libs/server/config/http.ts";
 
 export const TOOLS_CITY_API = "/generator-city/api";

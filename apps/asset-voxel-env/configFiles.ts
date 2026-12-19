@@ -10,49 +10,28 @@
  *   PUT    /asset-voxel-env/api/sheets/:name    -> through the config store (domain asset-voxel-env)
  *   DELETE /asset-voxel-env/api/sheets/:name
  *   GET    /asset-voxel-env/api/image?path=     -> a PNG of img/asset-opti (also when the app runs alone)
+ *
+ * The reading (state) is in libs/server/voxel/voxelFiles.ts, shared with the other apps.
  */
 import type { Router } from "https://deno.land/x/oak/mod.ts";
-import { pathFrom } from "../../libs/server/webApp.ts";
 import { exists, fail } from "../../libs/server/files.ts";
-import { ASSET_CONF_NAME, VOXEL_ENV_MODELS_DIR, VOXEL_ENV_SHEETS_DIR } from "@iso-engine/config/paths.ts";
 import { cleanRel } from "@iso-engine/core/path.ts";
 import { addStoreRoutes } from "../../libs/server/config/http.ts";
-import { ASSET_IMG_ABS, readAssetConfFiles } from "../../libs/server/assetConfigFiles.ts";
+import { ASSET_IMG_ABS } from "../../libs/server/assetConfigFiles.ts";
+// The state read and its route are shared (also used by the Voxel Building app and the 3D world).
+import {
+  addVoxelEnvStateRoute,
+  readFolder,
+  readOldAssets,
+  VOXEL_ENV_API,
+} from "../../libs/server/voxel/voxelFiles.ts";
 
-export const VOXEL_ENV_API = "/asset-voxel-env/api";
-const MODELS_ABS = pathFrom(import.meta.url, `../../${VOXEL_ENV_MODELS_DIR}`);
-const SHEETS_ABS = pathFrom(import.meta.url, `../../${VOXEL_ENV_SHEETS_DIR}`);
-
-/** Every JSON config of a folder as text, by name, sorted. */
-export async function readFolder(dir: string): Promise<Record<string, string>> {
-  await Deno.mkdir(dir, { recursive: true });
-  const names: string[] = [];
-  for await (const e of Deno.readDir(dir)) {
-    if (e.isFile && e.name.endsWith(".json") && ASSET_CONF_NAME.test(e.name.slice(0, -5))) names.push(e.name.slice(0, -5));
-  }
-  const out: Record<string, string> = {};
-  for (const n of names.sort()) out[n] = await Deno.readTextFile(`${dir}/${n}.json`);
-  return out;
-}
-
-/** The old assets, by label: their sheet (relative to img/asset-opti) and row. */
-export async function readOldAssets(): Promise<Record<string, { src: string; row: number }>> {
-  const out: Record<string, { src: string; row: number }> = {};
-  for (const f of await readAssetConfFiles()) {
-    const c = f.config as { src?: string; images?: { label: string; row?: number; file?: string }[] };
-    if (!c.src || !Array.isArray(c.images)) continue;
-    c.images.forEach((im, i) => {
-      if (!im.file && !(im.label in out)) out[im.label] = { src: c.src!, row: im.row ?? i };
-    });
-  }
-  return out;
-}
+// Re-exported, in case another file imports them from here.
+export { VOXEL_ENV_API, readFolder, readOldAssets };
 
 /** Adds the API routes. Register before mountWebApp's static route. */
 export function addConfigRoutes(router: Router): void {
-  router.get(`${VOXEL_ENV_API}/state`, async (ctx) => {
-    ctx.response.body = { models: await readFolder(MODELS_ABS), sheets: await readFolder(SHEETS_ABS), old: await readOldAssets() };
-  });
+  addVoxelEnvStateRoute(router);
 
   router.get(`${VOXEL_ENV_API}/image`, async (ctx) => {
     const rel = cleanRel(ctx.request.url.searchParams.get("path"));

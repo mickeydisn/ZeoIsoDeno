@@ -12,13 +12,13 @@ import * as THREE from "three";
 import { CityEntity } from "@iso-game/world/entity/cityEntity.ts";
 import type { World } from "@iso-game/world/world.ts";
 import type { MapStore } from "@iso-engine/map/store.ts";
-import { blend } from "../../asset-voxel-rigger/web/client/animation/pose.ts";
-import { buildPresets } from "../../asset-voxel-rigger/web/client/animation/presets.ts";
-import { buildCharacter, type CharacterRig } from "../../asset-voxel-rigger/web/client/character/buildCharacter.ts";
-import { applyStyles } from "../../asset-voxel-rigger/web/client/character/partStyle.ts";
-import { createSpecies, SPECIES } from "../../asset-voxel-rigger/web/client/character/species.ts";
-import { PLAYBACK, PRESET_GROUPS, ROLE_COLORS, STICK_PRESETS } from "../../asset-voxel-rigger/web/client/constants.ts";
-import type { AppearanceConfig, Pose, PresetFactory } from "../../asset-voxel-rigger/web/client/types.ts";
+import { blend } from "../../../libs/3d-web/character/pose.ts";
+import { buildPresets } from "../../../libs/3d-web/character/presets.ts";
+import { buildCharacter, type CharacterRig } from "../../../libs/3d-web/character/buildCharacter.ts";
+import { applyStyles } from "../../../libs/3d-web/character/partStyle.ts";
+import { createSpecies, SPECIES } from "../../../libs/3d-web/character/species.ts";
+import { PLAYBACK, PRESET_GROUPS, ROLE_COLORS, STICK_PRESETS } from "../../../libs/3d-web/character/constants.ts";
+import type { AppearanceConfig, Pose, PresetFactory } from "../../../libs/3d-web/character/types.ts";
 
 /** Seconds an animation is played before another one is drawn. */
 const MIN_PLAY = 4, MAX_PLAY = 10;
