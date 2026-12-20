@@ -1,11 +1,15 @@
 import type { MapSync, SaveOptions } from "@iso-engine/map/sync.ts";
-import { serverSync } from "@iso-engine/map/sync.ts";
+import { type ServerSync, serverSync } from "@iso-engine/map/sync.ts";
 import type { SentDelta } from "@iso-engine/world/api.ts";
 import type { MapWebPersistence } from "./mapWebPersistence.ts";
 import { log } from "@iso-engine/core/log.ts";
 
-/** The game's server: its own db, the "default" world. */
+/** The server client of the "default" world (used when none is given). */
 export const gameServer = serverSync("", "default");
+
+/** The server client of a world. */
+export const serverFor = (world = "default"): ServerSync =>
+  world === "default" ? gameServer : serverSync("", world);
 
 /**
  * The game's sync: IndexedDB first (the most recent local state, authoritative
@@ -19,7 +23,10 @@ export class CachedSync implements MapSync {
   private ready: () => void = () => {};
   private readonly gate = new Promise<void>((resolve) => this.ready = resolve);
 
-  constructor(private readonly web: MapWebPersistence) {}
+  constructor(
+    private readonly web: MapWebPersistence,
+    private readonly server: ServerSync = gameServer,
+  ) {}
 
   /** Let the chunks read their saved tiles. */
   open(): void {
@@ -30,7 +37,7 @@ export class CachedSync implements MapSync {
     await this.gate;
     const webDeltas = await this.web.loadChunkDeltas(cx, cy);
     if (webDeltas && webDeltas.length > 0) return webDeltas;
-    const serverDeltas = await gameServer.loadChunk(cx, cy);
+    const serverDeltas = await this.server.loadChunk(cx, cy);
     if (!serverDeltas.length) {
       log.debug(`[CachedSync] no saved deltas for chunk ${cx}_${cy}`);
     }

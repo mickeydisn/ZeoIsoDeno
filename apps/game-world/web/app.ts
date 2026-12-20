@@ -17,8 +17,12 @@ import {
   isTyping,
   readLocal,
   setStatusLine,
+  warnBeforeUnload,
   writeLocal,
 } from "../../../libs/web/dom.ts";
+import { AssetImages } from "../../../libs/web/assetStack.ts";
+import { AssetPicker } from "../../../libs/web/assetPicker.ts";
+import type { AssetLabelInfo } from "@iso-engine/asset/assetLabel.ts";
 import { typedNum } from "@iso-engine/core/num.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import { layerOf } from "@iso-engine/generator/map/layers.ts";
@@ -40,12 +44,34 @@ import {
   type WorldTransform,
 } from "../../../libs/web/blockMap.ts";
 import { NavMap, navMapParts } from "../../../libs/web/navMap.ts";
+import { type EngineState, EngineClient } from "./engine.ts";
+import { TopDownRenderer } from "./render/topDown.ts";
+import { regionCovers, visibleTiles, withMargin } from "@iso-engine/world/topdown.ts";
+import type { ToScreen } from "@iso-game/protocol/toScreen.ts";
+import { mountCellPanel, withItem } from "./ui/cellPanel.ts";
+import { Toolbar } from "./ui/toolbar.ts";
+import { mountSyncBar, pushedText } from "./ui/syncBar.ts";
+import {
+  brushArea,
+  defaultToolState,
+  shortcutList,
+  stepBrush,
+  toolClick,
+  toolDef,
+  toolForKey,
+  toolHint,
+  toolProblem,
+  type ToolId,
+  toolSetup,
+} from "./tools.ts";
 import {
   createWorld,
   deleteWorld,
+  fetchAssets,
   fetchDeltas,
   fetchState,
   fetchWorld,
+  imageUrl,
 } from "./api.ts";
 import {
   BLOCK,
@@ -165,7 +191,6 @@ export class WorldApp {
   private readonly listRoot = byId<HTMLSelectElement>("configSelect");
   private readonly tileRoot = byId("tileBox");
   private readonly hoverInfo = byId("hoverInfo");
-  private readonly hoverHint = this.hoverInfo.textContent ?? "";
 
   private prefs = loadPrefs();
   private worlds: WorldInfo[] = [];
@@ -184,6 +209,70 @@ export class WorldApp {
   /** Hides the new world fields (set in bindSidebar). */
   private closeNew = () => {};
 
+  /** The game engine of the open world (a worker), and what it draws on the map. */
+  private readonly engineStatus = byId("engineStatus");
+  private cell: ToScreen["cellDetail"] | null = null;
+  private regionTimer = 0;
+  private retryTimer = 0;
+  private toolTimer = 0;
+  private syncTimer = 0;
+
+  /** The toolbar's state (Select by default), and what the engine says is not synced yet. */
+  private readonly tools = defaultToolState();
+  private pending = 0;
+  private syncing = false;
+  private readonly toolbar = new Toolbar(byId("toolbar"), this.tools, {
+    onTool: (id) => this.setTool(id),
+    onChange: () => this.toolChanged(),
+  });
+  private readonly cellPanel = mountCellPanel(byId("cellPanel"), {
+    onEdit: (x, y, edit) => this.engine.editTile(x, y, edit),
+    onReset: (x, y) => this.engine.resetTiles(x, y, 1),
+    onAddItem: (anchor, x, y) => void this.pickItem(anchor, x, y),
+    onGoto: (x, y) => this.map.setView(x + 0.5, y + 0.5, Math.max(1, this.v.pixel)),
+  });
+  private readonly syncBar = mountSyncBar(() => this.syncToServer());
+
+  /** The asset picker of the Cell panel (labels read on first use). */
+  private assetLabels: AssetLabelInfo[] | null = null;
+  private readonly images = new AssetImages([], imageUrl, () => this.picker.refresh());
+  private readonly picker = new AssetPicker(this.images, [], byId("pickerHost"));
+
+  private readonly topDown = new TopDownRenderer(() => this.map.requestDraw());
+  private readonly engine = new EngineClient({
+    onState: (st, detail) => this.onEngineState(st, detail),
+    onReady: (e) => {
+      // Ask what is on screen, and the selected cell again.
+      this.cellPanel.render(this.cell, "ready");
+      this.setPending(e.pending);
+      this.requestRegion(true);
+      const p = this.v.pinned;
+      if (p) this.engine.select(p.x, p.y);
+      // A new worker knows no tool: tell it the active one, and read its building list.
+      this.engine.sendAll(toolSetup(this.tools));
+      void this.engine.buildingList().then((list) => this.toolbar.setBuildings(list));
+    },
+    onSync: (e) => this.onSync(e),
+    onTool: (e) => this.onToolExecuted(e),
+    onRegion: (e) => {
+      this.topDown.setRegion(e.region, e.loaded, e.buildings, e.cities);
+      this.map.requestDraw();
+      // Some chunks still read their saved tiles: ask again shortly.
+      if (!e.loaded) {
+        clearTimeout(this.retryTimer);
+        this.retryTimer = window.setTimeout(() => this.requestRegion(true), 400);
+      }
+    },
+    onCell: (c) => {
+      this.cell = c;
+      this.cellPanel.render(c, this.engine.state);
+    },
+    onEntities: (e) => {
+      this.topDown.setEntities(e.entities);
+      this.showEngineStatus();
+    },
+  });
+
   /** The nav map (lib/web/navMap.ts): the map, the Position and Map filters panels, the + − keys. */
   private readonly map = new NavMap<Saved>(navMapParts(), this.prefs.filters, {
     layer: () => LAYER,
@@ -195,11 +284,7 @@ export class WorldApp {
     onLoad: () => this.scheduleLoaded(),
     onView: () => this.onView(),
     onHover: (t, s) => this.onHover(t, s),
-    onPin: (p) => {
-      this.v.pinned = p;
-      this.renderTileInfo();
-      this.savePrefs();
-    },
+    onPin: (p) => this.onPin(p),
     dataKey: (b) => b.data.deltas ? b.data.deltas.size : -1,
     levels: (b, lvl) => {
       if (b.data.deltas) {
@@ -210,7 +295,15 @@ export class WorldApp {
     },
     paintKey: () => `${this.prefs.saved.frise}|${this.prefs.saved.block}`,
     paint: (b, px) => this.paintSaved(b, px),
-    draw: (ctx, t) => this.drawSaved(ctx, t),
+    draw: (ctx, t) => {
+      this.topDown.drawTiles(ctx, t);
+      this.drawSaved(ctx, t);
+      // Entities move between two events: keep drawing while one glides.
+      if (this.topDown.drawOverlays(ctx, t)) {
+        requestAnimationFrame(() => this.map.requestDraw());
+      }
+      this.drawBrush(ctx, t);
+    },
   }, {
     position: {
       buttons:
@@ -250,11 +343,36 @@ export class WorldApp {
           "A dot on the saved tiles that hold an item the generator did not put there. Shown at one sample per tile.",
         checked: this.prefs.saved.customItems,
       },
+      {
+        key: "buildings",
+        label: "Buildings",
+        title: "Engine: the tiles and outline of the buildings, with their name. Needs the map zoomed in.",
+        checked: this.prefs.saved.buildings,
+      },
+      {
+        key: "cities",
+        label: "Cities",
+        title: "Engine: the city centre, its name and its road nodes. Needs the map zoomed in.",
+        checked: this.prefs.saved.cities,
+      },
+      {
+        key: "entities",
+        label: "Entities",
+        title: "Engine: the citizens, moving. Needs the map zoomed in.",
+        checked: this.prefs.saved.entities,
+      },
+      {
+        key: "changed",
+        label: "Changed tiles",
+        title: "Engine: the tiles that differ from the generated original (pink). Needs the map zoomed in.",
+        checked: this.prefs.saved.changed,
+      },
     ],
     onFilter: (key, checked) => {
       const s = this.prefs.saved;
       if (checked !== undefined && key in s) {
         s[key as keyof SavedFilters] = checked;
+        this.topDown.setLayers({ ...s });
       }
       this.savePrefsSoon();
     },
@@ -272,6 +390,14 @@ export class WorldApp {
     this.bindHeader();
     this.bindSidebar();
     this.bindKeys();
+    this.topDown.setLayers({ ...this.prefs.saved });
+    this.cellPanel.render(null, this.engine.state);
+    this.syncBar.set(0, false);
+    byId("keysHelp").textContent = shortcutList();
+    this.hoverInfo.textContent = this.baseHint();
+    // Changes wait in this browser until pushed: warn before the page is left.
+    warnBeforeUnload(() => this.pending > 0);
+    window.addEventListener("pagehide", () => this.engine.stop());
     // Where the last world was left, before the canvas' first resize reports a view.
     this.map.setPinned(this.v.pinned);
     this.map.setView(this.v.x, this.v.y, this.v.pixel);
@@ -352,6 +478,7 @@ export class WorldApp {
       this.renderPanels();
       setStatusLine(this.status, "");
       document.title = `${name} · World`;
+      this.startEngine(name);
     } catch (e) {
       setStatusLine(
         this.status,
@@ -583,6 +710,220 @@ export class WorldApp {
     this.v.pixel = this.map.pixel;
     this.syncPosition();
     this.savePrefsSoon();
+    this.requestRegionSoon();
+  }
+
+  // ---------- engine ----------
+
+  /** Starts the engine for a world (the one of the old world is ended). */
+  private startEngine(name: string): void {
+    clearTimeout(this.regionTimer);
+    clearTimeout(this.retryTimer);
+    this.topDown.clear();
+    this.cell = null;
+    this.cellPanel.render(null, "starting");
+    this.setPending(0);
+    this.setSyncing(false);
+    this.engine.start(name);
+  }
+
+  private onEngineState(state: EngineState, detail?: string): void {
+    this.engineStatus.classList.toggle("error", state === "error");
+    this.showEngineStatus(detail);
+    // No engine, nothing waiting in it (the saves stay in the browser).
+    if (state !== "ready") {
+      this.setPending(0);
+      this.setSyncing(false);
+    }
+  }
+
+  // ---------- sync ----------
+
+  private setPending(n: number): void {
+    this.pending = Math.max(0, n | 0);
+    this.syncBar.set(this.pending, this.syncing);
+  }
+
+  private setSyncing(on: boolean): void {
+    this.syncing = on;
+    clearTimeout(this.syncTimer);
+    if (on) {
+      // The engine never answered: do not keep the button locked.
+      this.syncTimer = window.setTimeout(() => {
+        this.setSyncing(false);
+        setStatusLine(this.status, "The engine did not answer the sync", "error");
+      }, 60_000);
+    }
+    this.syncBar.set(this.pending, this.syncing);
+  }
+
+  /** The "Sync to server" button: push the waiting chunks (the answer is `onSync`). */
+  private syncToServer(): void {
+    if (!this.engine.ready || this.pending <= 0 || this.syncing) return;
+    this.setSyncing(true);
+    setStatusLine(this.status, "Pushing to the server…");
+    this.engine.syncNow();
+  }
+
+  private onSync(e: ToScreen["syncStatus"]): void {
+    if (e.pushed !== undefined || e.failed !== undefined) {
+      const failed = e.failed ?? 0;
+      this.syncing = false;
+      clearTimeout(this.syncTimer);
+      setStatusLine(this.status, pushedText(e.pushed ?? 0, failed), failed > 0 ? "error" : undefined);
+    }
+    this.setPending(e.pending);
+  }
+
+  // ---------- tools ----------
+
+  /** The hover line when no tile is under the pointer. */
+  private baseHint(): string {
+    const sel = this.tools.tool === "select";
+    return `${toolHint(this.tools)}. Drag to pan, wheel to zoom${sel ? "" : ", Esc for Select"}. ↑ ↓ change the world.`;
+  }
+
+  private setTool(id: ToolId): void {
+    this.tools.tool = id;
+    this.toolChanged();
+    this.toolbar.render();
+  }
+
+  /** The tool or one of its settings changed: tell the engine, redraw the brush. */
+  private toolChanged(): void {
+    this.engine.sendAll(toolSetup(this.tools));
+    if (!this.map.hover) this.hoverInfo.textContent = this.baseHint();
+    else this.onHover(this.map.hover, this.map.sampleAt(this.map.hover));
+    this.map.requestDraw();
+  }
+
+  /** A click of the map (the NavMap's pin: a click that was not a drag). */
+  private onPin(p: Tile | null): void {
+    const tool = this.tools.tool;
+    if (tool !== "select") {
+      // Clicking the selected tile again unpins it, but with a tool it is still a click.
+      const at = p ?? this.v.pinned;
+      if (!at) return;
+      if (!p) this.map.setPinned(at);
+      this.v.pinned = at;
+      this.engine.select(at.x, at.y);
+      this.renderTileInfo();
+      this.savePrefs();
+      this.applyTool(at.x, at.y);
+      return;
+    }
+    this.v.pinned = p;
+    if (p) this.engine.select(p.x, p.y);
+    else {
+      this.cell = null;
+      this.cellPanel.render(null, this.engine.state);
+    }
+    this.renderTileInfo();
+    this.savePrefs();
+  }
+
+  /** Runs the active tool at a tile: only when the engine's tiles are shown (one sample per tile). */
+  private applyTool(x: number, y: number): void {
+    const problem = toolProblem(this.tools);
+    if (problem) return setStatusLine(this.status, problem, "error");
+    if (!this.engine.ready || !this.topDown.active || this.map.step !== 1) {
+      return setStatusLine(this.status, "Zoom in to use the tools (256 tiles wide at most)", "error");
+    }
+    this.engine.sendAll(toolClick(this.tools, x, y));
+    // The game's tools (raise, paint, building…) do not report back: `onToolExecuted` redraws.
+    setStatusLine(this.status, "");
+  }
+
+  /** A game tool ran: read the region and the cell again, and once more for a slow building. */
+  private onToolExecuted(e: ToScreen["toolExecuted"]): void {
+    if (!e.success) {
+      const name = this.tools.tool === "select" ? "Tool" : toolDef(this.tools.tool).label;
+      setStatusLine(this.status, `${name}: ${e.reason ?? "nothing done"}`, "error");
+    }
+    const again = () => {
+      this.requestRegion(true);
+      const p = this.v.pinned;
+      if (p) this.engine.select(p.x, p.y);
+    };
+    again();
+    clearTimeout(this.toolTimer);
+    this.toolTimer = window.setTimeout(again, 600);
+  }
+
+  /** The area the next click touches, outlined on the map (a brush of 3 or 5, the reset area). */
+  private drawBrush(ctx: CanvasRenderingContext2D, t: WorldTransform): void {
+    const h = this.map.hover;
+    if (!h || this.tools.tool === "select" || !this.topDown.active || this.map.step !== 1) return;
+    const a = brushArea(this.tools, h.x, h.y);
+    const x = t.sx(a.x0), y = t.sy(a.y0);
+    const w = (a.x1 - a.x0 + 1) * t.ppt, hh = (a.y1 - a.y0 + 1) * t.ppt;
+    ctx.save();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#e0a030";
+    ctx.strokeRect(x + 1, y + 1, w - 2, hh - 2);
+    ctx.restore();
+  }
+
+  // ---------- items ----------
+
+  /** "Add item": the asset picker next to the button; the item goes on top of the cell's items. */
+  private async pickItem(anchor: Element, x: number, y: number): Promise<void> {
+    try {
+      if (!this.assetLabels) {
+        this.assetLabels = await fetchAssets();
+        this.images.setLabels(this.assetLabels);
+        this.picker.setLabels(this.assetLabels);
+      }
+    } catch (e) {
+      return setStatusLine(this.status, `Assets not read: ${(e as Error).message}`, "error");
+    }
+    this.picker.open(anchor, {
+      onPick: (label) => {
+        const c = this.cell;
+        if (c && c.x === x && c.y === y) this.engine.editTile(x, y, { items: withItem(c.tile.items, label) });
+      },
+    });
+  }
+
+  private showEngineStatus(detail?: string): void {
+    const st = this.engine.state;
+    const text = st === "ready"
+      ? (this.topDown.active
+        ? `Engine: ready · ${this.topDown.entityCount} entities`
+        : "Engine: ready · zoom in to see it")
+      : st === "error"
+      ? `Engine failed: ${detail ?? "unknown error"}`
+      : `Engine: ${st}`;
+    this.engineStatus.textContent = text;
+    if (st !== "ready") this.cellPanel.render(this.cell, st);
+  }
+
+  /** The view moved: ask the engine for the visible tiles once it stops (debounced). */
+  private requestRegionSoon(): void {
+    clearTimeout(this.regionTimer);
+    this.regionTimer = window.setTimeout(() => this.requestRegion(false), 150);
+  }
+
+  /**
+   * Asks the tiles on screen (plus a margin) when at most 256 × 256 are
+   * visible; zoomed out further, the engine's tiles are hidden and only the
+   * generated blocks and saved overlays show. `force` asks even if the last
+   * region already covers the view.
+   */
+  private requestRegion(force: boolean): void {
+    const t = this.map.transform;
+    const vis = visibleTiles(t.wx(0), t.wy(0), t.wx(t.w), t.wy(t.h));
+    const was = this.topDown.active;
+    this.topDown.active = !!vis && this.engine.ready;
+    if (this.topDown.active !== was) {
+      this.map.requestDraw();
+      this.showEngineStatus();
+    }
+    if (!vis || !this.engine.ready) return;
+    const have = this.topDown.region;
+    if (!force && have && this.topDown.loaded && regionCovers(have, vis)) return;
+    const r = withMargin(vis, 24);
+    this.engine.viewRegion(r.x0, r.y0, r.x1, r.y1);
   }
 
   /** The Position panel, and its Saved area button (disabled when the world has no saved chunk). */
@@ -625,20 +966,25 @@ export class WorldApp {
     if (!this.v.pinned) return;
     this.v.pinned = null;
     this.map.setPinned(null);
+    this.cell = null;
+    this.cellPanel.render(null, this.engine.state);
     this.renderTileInfo();
     this.savePrefs();
   }
 
   private onHover(t: Tile | null, s: MapSample<Saved> | null): void {
-    if (!t) this.hoverInfo.textContent = this.hoverHint;
+    const tool = `[${toolDef(this.tools.tool).label}${
+      toolDef(this.tools.tool).brush && this.tools.brush > 1 ? ` ${this.tools.brush}×${this.tools.brush}` : ""
+    }] `;
+    if (!t) this.hoverInfo.textContent = this.baseHint();
     else if (!s || !this.conf) {
-      this.hoverInfo.textContent = `(${t.x}, ${t.y}) · not loaded`;
+      this.hoverInfo.textContent = `${tool}(${t.x}, ${t.y}) · not loaded`;
     } else {
       const r = s.block.region, conf = this.conf, i = s.i;
       const b = conf.biomes.biomes[r.biome[i]];
       const it = r.item[i];
       const saved = this.savedState(s);
-      this.hoverInfo.textContent = [
+      this.hoverInfo.textContent = tool + [
         `(${s.x}, ${s.y})`,
         `lvl ${r.fields.lvl[i].toFixed(1)}`,
         b ? b.name : "",
@@ -736,6 +1082,20 @@ export class WorldApp {
       if (isTyping() || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       const names = this.worlds.map((w) => w.name);
       const at = names.indexOf(this.prefs.current);
+      // Tool shortcuts (the list is in the Keys section): a letter picks a tool, [ ] the brush.
+      const tool = toolForKey(ev.key);
+      if (tool) {
+        this.setTool(tool);
+        ev.preventDefault();
+        return;
+      }
+      if (ev.key === "[" || ev.key === "]") {
+        this.tools.brush = stepBrush(this.tools.brush, ev.key === "]" ? 1 : -1);
+        this.toolChanged();
+        this.toolbar.render();
+        ev.preventDefault();
+        return;
+      }
       switch (ev.key) {
         case "ArrowUp":
         case "ArrowDown": {
@@ -744,8 +1104,10 @@ export class WorldApp {
           break;
         }
         case "Escape":
-          if (!this.v.pinned) return;
-          this.unpin();
+          // First Esc: back to Select; then it lets go of the selected tile.
+          if (this.tools.tool !== "select") this.setTool("select");
+          else if (this.v.pinned) this.unpin();
+          else return;
           break;
         default:
           return;

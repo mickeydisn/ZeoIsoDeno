@@ -85,12 +85,13 @@ function rule(a: string, b: string, f: string): string | null {
   }
   // R4: an app never imports another app.
   if (top(a) === "apps" && top(b) === "apps") return "R4 no app -> app";
-  // R5: only the game page reaches iso-game, and only protocol/ + runtime/.
+  // R5: only the game pages reach iso-game, and only protocol/ + runtime/.
+  // game-world runs the same engine in a top-down editor view (apps/game-world/.agent/MASTER-PLAN.md).
   if (top(a) === "apps" && top(b) === "iso-game") {
-    const gameApp = a === "apps/game-iso";
+    const gameApp = a === "apps/game-iso" || a === "apps/game-world";
     if (gameApp && ["iso-game/protocol", "iso-game/runtime"].includes(b)) return null;
     if (gameApp && isTest(f)) return null;
-    return "R5 only game-iso (and iso-3d) reach the game, through protocol/runtime";
+    return "R5 only game-iso, game-world (and iso-3d) reach the game, through protocol/runtime";
   }
   // R6: code never imports iso-config (it is read at run time through the config store).
   if (b === "iso-config" && !isTest(f)) return "R6 no import of iso-config";

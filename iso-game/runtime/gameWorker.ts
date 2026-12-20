@@ -8,7 +8,11 @@ import type {
   GameLoop,
   TGameHandlerContext,
 } from "@iso-game/handlers/game/contexts.ts";
-import { createServices, type GameServices } from "./services.ts";
+import {
+  createServices,
+  type GameServices,
+  servicesOptionsFromSearch,
+} from "./services.ts";
 import { FrameLoop } from "./loop.ts";
 import { ToolService } from "@iso-game/tools/toolService.ts";
 import { FEATURES } from "@iso-game/features/index.ts";
@@ -18,7 +22,9 @@ import { FEATURES } from "@iso-game/features/index.ts";
  * and hands the frame loop (`loop.ts`) to the handlers as `ctx.gameloop`.
  */
 export class GameWorker implements GameLoop {
-  public services: GameServices = createServices();
+  public services: GameServices = createServices(
+    servicesOptionsFromSearch(self.location?.search ?? ""),
+  );
   public gameHandler: GameMessageHandler;
 
   public assetLoader!: AssetLoaderOpti;

@@ -131,3 +131,22 @@ one `defineStructure` line in its `registry.ts`.
 
 No git hook is installed; call the script from `.git/hooks/pre-commit` if you
 want it on every commit.
+
+## 6. One engine, several views (worlds, headless)
+
+- `createServices({ world?, autoSync? })` (`runtime/services.ts`): defaults
+  `"default"` / `true` = the game as before. Another world gets its own server
+  client and its own IndexedDB (`<WEB_DB_NAME>__<world>`); with `autoSync` off
+  nothing is pushed to the server on its own (no interval, no push at start).
+  `MapSyncManager` has `pendingCount()` and `forceSync()` (`{ pushed, failed }`).
+- `servicesOptionsFromSearch(search)` reads the worker URL query
+  `?world=<name>&autoSync=0`, so the page picks the world when it starts the worker.
+- `features/worldView/` is the headless top-down view of `apps/game-world`:
+  `viewInit` boots the world and the entity loop with no canvas drawer, then
+  `viewRegion`, `viewSelect`, `editTile`, `resetTiles`, `placeCity`, `syncNow`
+  answer with `regionTiles`, `cellDetail`, `entities`, `syncStatus`,
+  `worldReady`. Pure helpers: `libs/engine/world/view.ts` and `topdown.ts`.
+- `sync.markChunkReset(chunk)` queues a chunk whose tiles went back to the
+  generated terrain, so the reset is saved and synced (a reset tile has no delta
+  left, item boxes included).
+- Invariant 3 holds here too: the view edits go through the tile actions.

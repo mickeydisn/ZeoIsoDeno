@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="./lib/css/theme.css">
   <link rel="stylesheet" href="./lib/css/base.css">
   <link rel="stylesheet" href="./lib/css/mapView.css">
+  <link rel="stylesheet" href="./lib/css/assetPicker.css">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./main.ts"></script>
 </head>
@@ -16,7 +17,9 @@
   Left: the open world, what is loaded, the position and zoom, the filters over the map
   (ui/inspector.ts, app.ts, libs/web/navMap.ts)
   | the endless map of the world, loaded block by block, the same as the Map Generator's (libs/web/blockMap.ts)
-  | right: the World section (pick, new, delete, reload), then the tile under the pointer (ui/sidebar.ts).
+  | right: the World section (pick, new, delete, reload), the Cell (ui/cellPanel.ts: the engine's cell, editable),
+    the tile under the pointer (ui/sidebar.ts) and the keys.
+  Over the map: the toolbar (ui/toolbar.ts, tools.ts). Header: the sync bar (ui/syncBar.ts).
 -->
 <div class="shell">
   <header class="top">
@@ -25,7 +28,12 @@
         <h1>World</h1>
         <p>Saved worlds: a map config of iso-config/generator-map and the tiles the game saved (iso-game/map/persistence), one db per world.</p>
       </div>
+      <div class="params sync-bar" aria-label="Server sync">
+        <span class="sync-text" id="syncText" role="status" title="The game saves in this browser. Nothing goes to the server until you push it.">All synced</span>
+        <button type="button" class="primary" id="btnSync" disabled title="Push the local changes of this world to the server">Sync to server</button>
+      </div>
       <div class="status" id="status" role="status" aria-live="polite">Loading…</div>
+      <div class="status engine-status" id="engineStatus" role="status" title="The game engine running this world">Engine: stopped</div>
     </div>
   </header>
 
@@ -56,12 +64,13 @@
         <summary><h2>Map filters</h2><span class="hint">drawn over the map</span></summary>
         <div class="inspector-body">
           <div class="filters" id="mapFilters"></div>
-          <p class="help">Tick a filter to draw it over the map. Saved, Frise, Block and Custom items show what the game saved in this world.</p>
+          <p class="help">Tick a filter to draw it over the map. Saved, Frise, Block and Custom items show what the game saved in this world. Buildings, Cities, Entities and Changed tiles come from the game engine and appear when the map is zoomed in (256 tiles wide at most).</p>
         </div>
       </details>
     </aside>
 
     <main class="main">
+      <div class="map-bar tool-bar" id="toolbar"></div>
       <div class="map-wrap"><canvas id="map"></canvas></div>
       <div class="map-hover mono" id="hoverInfo">Drag to pan, wheel to zoom, click to select a tile. ↑ ↓ change the world.</div>
     </main>
@@ -93,15 +102,32 @@
         </div>
       </details>
 
-      <details class="insp-sec disclose" id="secTile" open>
+      <details class="insp-sec disclose" id="secCell" open>
+        <summary><h2>Cell</h2><span class="hint" id="cellHint">the selected tile, in the engine</span></summary>
+        <div class="inspector-body">
+          <div id="cellPanel"></div>
+          <p class="help">Changes apply at once and stay in this browser until you use Sync to server. Colour, height, Block, Frise and items are editable; Reset this cell puts it back to the generated map.</p>
+        </div>
+      </details>
+
+      <details class="insp-sec disclose" id="secTile">
         <summary><h2>Tile</h2><span class="hint" id="tileHint"></span></summary>
         <div class="inspector-body">
           <div id="tileBox"></div>
-          <p class="help">Point at the map to read a tile, click to keep it selected, Esc to let go.</p>
+          <p class="help">The generated tile under the pointer (or the selected one) and what the game saved on it. Point at the map to read a tile, click to keep it selected, Esc to let go.</p>
+        </div>
+      </details>
+
+      <details class="insp-sec disclose" id="secKeys">
+        <summary><h2>Keys</h2><span class="hint">tools</span></summary>
+        <div class="inspector-body">
+          <p class="hint" id="keysHelp"></p>
+          <p class="hint">A click applies the tool, a drag pans the map. Tools work when the map is zoomed in (256 tiles wide at most).</p>
         </div>
       </details>
     </aside>
   </div>
 </div>
+<div id="pickerHost"></div>
 </body>
 </html>

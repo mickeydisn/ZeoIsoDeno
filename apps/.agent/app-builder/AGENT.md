@@ -16,7 +16,7 @@ Reference apps, best one to copy first:
 | Sheet Editor | `/asset-sheet-editor/` | `apps/asset-sheet-editor/` | **The model for the side menus** (section 6). One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save writes the config and the server pipeline renders the `_fixed.png` (`@iso-engine/asset/sheet/`) |
 | City Config Editor | `/generator-city/` | `apps/generator-city/` | **The model for the header** (section 4). A game generator ported to run on a square of the game's world in a web worker, drawn over the nav map (`lib/web/navMap.ts`), a replay of its steps, fields made from a spec shared with the game (`@iso-engine/generator/city/`) |
 | Map Generator | `/generator-map/` | `apps/generator-map/` | A config **folder** of several files (one per step), a game generator ported with a golden test against the game, every intermediate layer shown on the endless map (`lib/web/worldView.ts`, `lib/web/mapGenPool.ts`), a worker that caches its first step (`@iso-engine/generator/map/`) |
-| World | `/game-world/` | `apps/game-world/` | **The model for an app on the game's db.** Saved worlds, one SQLite file each, read and written through `iso-game/map/persistence`; the Map Generator's endless map, without its editor (`@iso-engine/world/`) |
+| World | `/game-world/` | `apps/game-world/` | **The model for an app on the game's db, and the one that runs the game engine.** Saved worlds, one SQLite file each (`iso-game/map/persistence`); the Map Generator's endless map, plus the `iso-game` worker run headless per world as a top-down editor (place city / building, reset to original, cell panel, manual "Sync to server"). Notes: `apps/game-world/.agent/AGENT.md` (`@iso-engine/world/`) |
 
 `apps/game-iso/` (the game page) and `apps/other-tools/` (older tools)
 are older and don't follow this pattern. Don't use them as models.
@@ -799,6 +799,14 @@ starts at row `k × span`, so the slot views work as for a sheet.
   Saved, Frise, Block, Custom items). The map bar keeps only the zoom. Right column: Position, Tile.
 - The view of each world (centre, pixel size, selected tile) and the filters
   are browser preferences (`localStorage` "game-world").
+- **The engine runs here too** (`web/engineWorker.ts`, `web/engine.ts`): the
+  `iso-game` worker, headless, one per open world (`?world=<name>&autoSync=0`).
+  Edits are saved in the browser (IndexedDB `<WEB_DB_NAME>__<world>`) and pushed
+  only by the "Sync to server" button. `serve.ts` adds `addAssetRoutes` (asset
+  picker of the Cell panel); run alone it also adds `mapRouter` (the map API of
+  the sync). The building list the engine places comes only from the main
+  server (an app never imports another app). Details:
+  `apps/game-world/.agent/AGENT.md`.
 
 ### Building configs (Building Config Editor, Building Asset Editor)
 
