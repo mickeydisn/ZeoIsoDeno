@@ -1,0 +1,113 @@
+/* =====================================================================
+   Big plan page (big-plan.html), on top of styles.css.
+   1. layout   2. filter bar   3. sections   4. review   5. new ideas
+   ===================================================================== */
+
+/* ---------- 1. layout ---------- */
+.plan { width: min(980px, 100% - 40px); margin: 0 auto; padding: 24px 0 60px; flex: 1; }
+.plan-summary { font-size: 16px; line-height: 1.55; margin: 10px 0; max-width: 75ch; }
+.plan h2 { font-size: 20px; letter-spacing: -.02em; margin: 0 0 4px; }
+
+/* ---------- 2. filter bar ---------- */
+.plan-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 12px; }
+.plan-tools { display: flex; gap: 10px; align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  --control-h: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ---------- 3. sections ---------- */
+.sections { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.bp-sec { border: 1px solid var(--line); border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 92%, transparent); }
+.bp-sec.is-validate { border-left: 4px solid var(--ok); }
+.bp-sec.is-refine { border-left: 4px solid var(--warn); }
+.bp-sec.is-rejected { border-left: 4px solid var(--danger); opacity: .6; }
+.bp-sec.is-dragging { opacity: .4; }
+.bp-sec.drop-before { box-shadow: 0 -3px 0 var(--accent); }
+.bp-sec.drop-after { box-shadow: 0 3px 0 var(--accent); }
+.bp-sec summary {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.bp-sec summary::-webkit-details-marker { display: none; }
+.bp-sec summary::before { content: "▸"; color: var(--muted); transition: transform .15s; grid-column: 1; }
+.bp-sec[open] summary::before { transform: rotate(90deg); }
+.handle { cursor: grab; color: var(--muted); user-select: none; padding: 0 2px; }
+.bp-sec-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; }
+.bp-sec-title strong { font-size: 15px; }
+.bp-sec-move { display: flex; gap: 2px; }
+.bp-sec-move button { --control-h: 26px; padding: 0 7px; font-size: 12px; }
+.score {
+  min-width: 46px;
+  text-align: center;
+  font-family: var(--mono);
+  font-weight: 700;
+  padding: 3px 6px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent) calc(var(--s) * 1%), var(--surface-2));
+  color: var(--text);
+}
+.badge { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+.badge.validate { background: var(--ok); color: #111; }
+.badge.refine { background: var(--warn); color: #111; }
+.badge.rejected { background: var(--danger); color: #111; }
+.badge.wait { background: var(--info); color: #111; }
+
+.bp-sec-body { padding: 4px 18px 16px 40px; display: grid; gap: 10px; }
+.bp-sec-body h4 { margin: 6px 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.bp-sec-body p { margin: 0; line-height: 1.5; }
+.bp-sec-body ul { margin: 0; padding-left: 18px; line-height: 1.5; }
+.where { display: flex; flex-wrap: wrap; gap: 6px; }
+.where code { font-size: 12px; padding: 1px 6px; border-radius: 5px; background: var(--surface-2); }
+.note { padding: 10px 12px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--info) 12%, transparent); }
+
+/* ---------- 4. review ---------- */
+.review { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.review textarea, .plan-new textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+}
+.verdicts { display: flex; flex-wrap: wrap; gap: 8px; }
+.verdicts button { font-weight: 700; letter-spacing: .03em; }
+.verdicts button.validate.on { background: var(--ok); border-color: var(--ok); color: #111; }
+.verdicts button.refine.on { background: var(--warn); border-color: var(--warn); color: #111; }
+.verdicts button.rejected.on { background: var(--danger); border-color: var(--danger); color: #111; }
+
+/* ---------- 5. new ideas ---------- */
+.plan-new { margin-top: 32px; display: grid; gap: 8px; }
+.plan-new .btn { justify-self: start; }
+.ideas-pending { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.ideas-pending li { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; padding: 8px 12px; border: 1px dashed var(--line); border-radius: var(--radius-sm); }
+.ideas-pending button { --control-h: 26px; padding: 0 8px; }
+
+@media (max-width: 640px) {
+  .bp-sec summary { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .handle, .bp-sec-move { display: none; }
+  .bp-sec-body { padding-left: 14px; }
+}

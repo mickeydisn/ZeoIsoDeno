@@ -201,6 +201,7 @@ function heroButtons(): void {
   if (play3d) hero.append(h("a", { class: "btn big", href: appHref(play3d.path) }, "Open in 3D"));
   hero.append(
     h("a", { class: "btn big", href: "/home/docs.html" }, "Read the module docs"),
+    h("a", { class: "btn big", href: "/home/big-plan.html" }, "The big plan"),
     h("a", { class: "btn big ghost", href: "#sections" }, "All tools ↓"),
   );
 }
