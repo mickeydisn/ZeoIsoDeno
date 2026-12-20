@@ -1,7 +1,7 @@
 {
-  "refreshedAt": "2026-12-20T13:00:00Z",
-  "gitHead": "0be613d",
-  "summary": "Le moteur et les outils sont solides : carte par chunks, générateurs de carte, ville, bâtiments et animations, une quinzaine d'éditeurs, des tests de structure. Mais le jeu n'a pas encore de boucle : pas de but, pas de ressources, pas de menu de partie ni de son. Le plan est rangé par zone (libs, iso-game, apps, jeu 2D, jeu 3D, projet), et chaque section dit de quoi elle dépend. Les 3 prochaines étapes : 1) écrire la boucle de jeu, 2) finir le générateur de bâtiments, 3) faire que la ville choisisse de vrais bâtiments.",
+  "refreshedAt": "2026-12-20T14:30:00Z",
+  "gitHead": "7c814b5",
+  "summary": "Le moteur et les outils sont solides : carte par chunks, générateurs de carte, ville, bâtiments et animations, une quinzaine d'éditeurs, 63 fichiers de tests et des garde-fous de structure. Mais le jeu n'a pas encore de boucle : pas de but, pas de ressources, pas de menu de partie, pas de HUD ni de son. Ce tableau de bord range tout le backlog par zone, avec les tâches de chaque section et ce qui bloque quoi. Les 3 prochaines étapes : 1) écrire la boucle de jeu, 2) finir les 3 cas restants du générateur de bâtiments, 3) faire que la ville choisisse de vrais bâtiments.",
   "sections": [
     {
       "id": "boucle-de-jeu",
@@ -12,362 +12,164 @@
       ],
       "dependsOn": [],
       "score": 90,
-      "scoreWhy": "Impact max (sans elle pas de jeu) et elle oriente presque toutes les autres sections.",
+      "scoreWhy": "Impact max : sans elle pas de jeu, et presque toutes les sections de gameplay en dépendent.",
       "effort": "M",
-      "why": "Aujourd'hui game-iso est un bac à sable d'édition. Un jeu a besoin d'un but, d'une ressource qui manque et d'une progression. Tant que ce n'est pas écrit, on ne sait pas quels menus, outils ou générateurs prioriser.",
-      "state": "Le joueur marche (ZQSD), monte les marches, pose du terrain, des couleurs, des assets, des bâtiments et fabrique des potions. Il n'y a ni objectif, ni ressource, ni score, ni fin de partie.",
+      "why": "game-iso est un bac à sable d'édition. Un jeu a besoin d'un but, d'une ressource qui manque et d'une progression. Tant que ce n'est pas écrit, on ne sait pas quoi prioriser.",
+      "state": "Aucun document de design. Le joueur marche, monte les marches, pose terrain, couleurs, assets, bâtiments, fabrique des potions. Pas d'objectif, pas de ressource, pas de fin.",
       "ideas": [
-        "Écrire une page « design du jeu » : le joueur, son but, la boucle de 5 minutes et celle d'1 heure.",
-        "Choisir le genre : construction de colonie, exploration, gestion de ville… et ce qui le rend unique.",
-        "Lister les 3 ressources de base et ce qui les produit et les consomme.",
-        "Faire un prototype jouable de 10 minutes avant d'ajouter du contenu."
+        "Tester la boucle sur papier avant de coder.",
+        "Garder les outils d'édition comme « mode créatif »."
       ],
-      "nextStep": "Écrire un document de design d'une page (but, ressources, boucle courte) et le valider ici.",
+      "nextStep": "Écrire le document de design d'une page et le valider ici.",
       "where": [
-        "apps/game-iso",
+        "iso-game/.agent/AGENT.md",
         "iso-game/features"
-      ]
-    },
-    {
-      "id": "ville-avec-batiments",
-      "title": "Le générateur de ville choisit de vrais bâtiments",
-      "area": "libs",
-      "tags": [
-        "generators"
       ],
-      "dependsOn": [
-        "finir-generateur-batiments"
-      ],
-      "score": 84,
-      "scoreWhy": "Bug connu et ouvert, code déjà là ; la ville dans le jeu en dépend.",
-      "effort": "S",
-      "why": "Le générateur de ville (pur TS, dans libs/engine) doit sortir des bâtiments valides, pas seulement des routes. C'est la base du contenu des cartes.",
-      "state": "La ville pose les routes ; les bâtiments par défaut ne sont pas des ids valides. Case non cochée « une ville générée contient des bâtiments » (Review_03, Phase 20).",
-      "ideas": [
-        "Brancher le catalogue de recettes de bâtiments sur le générateur de ville.",
-        "Un test : une ville générée avec une graine donnée contient au moins N bâtiments.",
-        "Des quartiers par thème (stone, tech, colony…) avec les looks existants."
-      ],
-      "nextStep": "Corriger les ids de bâtiments par défaut et ajouter le test « la ville contient des bâtiments ».",
-      "where": [
-        "libs/engine/generator/city",
-        "iso-game/.agent/builder/Review_03.md"
-      ]
-    },
-    {
-      "id": "finir-generateur-batiments",
-      "title": "Finir et commiter le générateur de bâtiments par recettes",
-      "area": "libs",
-      "tags": [
-        "generators",
-        "tools",
-        "quality"
-      ],
-      "dependsOn": [],
-      "score": 80,
-      "scoreWhy": "Presque fini (étapes 0 à 9 faites), mais rien n'est commité : risque de perte.",
-      "effort": "S",
-      "why": "Beaucoup de travail non commité (thèmes, recettes, 20+ configs). Le figer protège ce travail et le rend utilisable par la ville.",
-      "state": "12 layouts × 4 looks, catalogue dans iso-config/generator-building-recipe/. Matrice de tests à 25/28. Étape 9 « rien commité ».",
-      "ideas": [
-        "Faire passer les 3 cas restants de la matrice.",
-        "Commiter par petits blocs : thèmes, recettes, configs.",
-        "Ajouter les nouveaux thèmes (glass, hazard, solar) à la page docs."
-      ],
-      "nextStep": "Lancer deno task building:matrix, corriger les 3 échecs, puis commiter.",
-      "where": [
-        "libs/engine/generator/building",
-        "apps/generator-building/.agent/PLAN.md",
-        "apps/generator-building/.agent/MATRIX.md",
-        "iso-config/generator-building-recipe"
-      ]
-    },
-    {
-      "id": "construction-en-jeu",
-      "title": "Construire en jeu avec des règles",
-      "area": "iso-game",
-      "tags": [
-        "gameplay",
-        "tools",
-        "interface"
-      ],
-      "dependsOn": [
-        "recolte-et-ressources"
-      ],
-      "score": 66,
-      "scoreWhy": "Les outils existent déjà ; il manque le coût et les règles pour en faire du gameplay.",
-      "effort": "M",
-      "why": "Les outils d'édition (terrain, bâtiment, asset) sont des outils de développeur. En jeu, construire doit coûter quelque chose et suivre des règles.",
-      "state": "Outils dans iso-game/features (*.tools.ts) : asset, building, color, terrain, layer, itemsBox, potion. Ils sont tous libres et gratuits.",
-      "ideas": [
-        "Séparer « mode éditeur » et « mode joueur » dans le même jeu.",
-        "Un coût en ressources pour chaque construction.",
-        "Un menu de construction rapide avec raccourcis clavier."
-      ],
-      "nextStep": "Après la boucle de jeu : ajouter un mode joueur où l'outil bâtiment coûte une ressource.",
-      "where": [
-        "iso-game/features/building",
-        "iso-game/features/terrain",
-        "iso-game/tools"
-      ]
-    },
-    {
-      "id": "hud-et-menus-de-partie",
-      "title": "Menus de partie (titre, pause, options)",
-      "area": "game-iso",
-      "tags": [
-        "interface",
-        "gameplay"
-      ],
-      "dependsOn": [
-        "boucle-de-jeu"
-      ],
-      "score": 62,
-      "scoreWhy": "Indispensable pour une démo ; dépend seulement de la boucle de jeu.",
-      "effort": "M",
-      "why": "Un joueur a besoin d'un écran titre, d'un menu pause et d'options. Le menu actuel est un menu d'édition.",
-      "state": "headMenu.ts avec les sections asset, building, color, fly, potion, terrain, view et des dialogues. Pas d'écran titre, pas de pause, pas de HUD de partie.",
-      "ideas": [
-        "Écran titre : nouvelle partie, continuer, options.",
-        "Menu pause sur Échap.",
-        "Cacher les menus d'édition en mode joueur."
-      ],
-      "nextStep": "Faire le menu pause (Échap) dans apps/game-iso.",
-      "where": [
-        "apps/game-iso/web/js/menu/headMenu.ts",
-        "apps/game-iso/web/js/menu/dialogs",
-        "iso-game/protocol"
-      ]
-    },
-    {
-      "id": "inventaire-et-ressources",
-      "title": "Modèle d'inventaire et de ressources",
-      "area": "libs",
-      "tags": [
-        "gameplay"
-      ],
-      "dependsOn": [
-        "boucle-de-jeu"
-      ],
-      "score": 60,
-      "scoreWhy": "Base de la boucle de jeu ; un début existe (itemsBox, potions).",
-      "effort": "M",
-      "why": "Sans ressources, aucune décision pour le joueur. Le modèle (pur TS, testable) va dans libs/engine pour que le jeu et les éditeurs le partagent.",
-      "state": "itemsBox et potions (fabriquer, lister, utiliser) existent séparément. Pas d'inventaire global ni de récolte.",
-      "ideas": [
-        "Un modèle d'inventaire unique : objets, quantités, recettes.",
-        "Fusionner potions et itemsBox dans ce modèle.",
-        "Les objets et recettes décrits en JSON dans iso-config."
-      ],
-      "nextStep": "Écrire le modèle d'inventaire et ses tests dans libs/engine.",
-      "where": [
-        "libs/engine/world",
-        "iso-game/features/itemsBox",
-        "iso-game/features/potion"
-      ]
-    },
-    {
-      "id": "sauvegarde-de-partie",
-      "title": "Sauvegarde de partie",
-      "area": "iso-game",
-      "tags": [
-        "infra"
-      ],
-      "dependsOn": [
-        "format-de-sauvegarde"
-      ],
-      "score": 55,
-      "scoreWhy": "La carte se sauve déjà ; il faut y ajouter l'état du joueur une fois la boucle définie.",
-      "effort": "M",
-      "why": "Un jeu doit reprendre où on l'a laissé : position, inventaire, objectifs, pas seulement la carte.",
-      "state": "La carte se sauve dans IndexedDB puis dans SQLite si vide (cachedPersistence.ts). Le test manuel dans le navigateur n'est pas fait (STORY_001).",
-      "ideas": [
-        "Faire le test navigateur de la sauvegarde de carte.",
-        "Sauver et recharger le fichier « partie » (format de libs/engine).",
-        "Plusieurs emplacements de sauvegarde, liés à game-world."
-      ],
-      "nextStep": "Faire le test manuel de STORY_001 (Phase 5.5 et 6.6) et noter ce qui casse.",
-      "where": [
-        "iso-game/map/persistence/map/cachedPersistence.ts",
-        "iso-game/.agent/builder/STORY_001.md",
-        "apps/game-world"
-      ]
-    },
-    {
-      "id": "habitants-vivants",
-      "title": "Des habitants qui vivent",
-      "area": "iso-game",
-      "tags": [
-        "gameplay"
-      ],
-      "dependsOn": [
-        "ville-dans-le-jeu",
-        "recolte-et-ressources"
-      ],
-      "score": 50,
-      "scoreWhy": "Rend le monde vivant, mais vient après ressources et bâtiments.",
-      "effort": "M",
-      "why": "Des villes avec des habitants qui travaillent et se déplacent donnent vie au monde et peuvent devenir le cœur d'un jeu de gestion.",
-      "state": "CitizenBehavior.ts existe. Les citoyens n'ont ni métier, ni besoin, ni lien avec les bâtiments.",
-      "ideas": [
-        "Un métier par type de bâtiment.",
-        "Des besoins simples (manger, dormir) qui créent la demande de ressources.",
-        "Utiliser le générateur d'animations pour les marches."
-      ],
-      "nextStep": "Relier un citoyen à un bâtiment « travail » et à un bâtiment « maison ».",
-      "where": [
-        "iso-game/world/entity/CitizenBehavior.ts",
-        "libs/engine/generator/anim"
-      ]
-    },
-    {
-      "id": "pipeline-assets",
-      "title": "Un seul chemin des images au jeu",
-      "area": "apps",
-      "tags": [
-        "tools",
-        "content"
-      ],
-      "dependsOn": [],
-      "score": 48,
-      "scoreWhy": "Beaucoup d'éditeurs d'assets ; les simplifier fait gagner du temps sur tout le contenu.",
-      "effort": "M",
-      "why": "Six éditeurs d'assets (sheet, composer, manager, voxel env, voxel building, rigger). Un chemin clair image → jeu rend la création de contenu rapide.",
-      "state": "Les éditeurs marchent mais chacun a son propre flux. La pipeline de config reconstruit ce qui dépend d'un changement.",
-      "ideas": [
-        "Une page « ajouter un asset » qui guide pas à pas.",
-        "Fusionner les éditeurs qui font presque la même chose.",
-        "Un aperçu direct de l'asset sur la carte du jeu."
-      ],
-      "nextStep": "Dessiner le chemin actuel d'une image jusqu'au jeu et noter les étapes en trop.",
-      "where": [
-        "apps/asset-manager",
-        "apps/asset-composer",
-        "apps/asset-sheet-editor",
-        "libs/server/config/pipeline.ts"
+      "tasks": [
+        {
+          "id": "genre",
+          "title": "Choisir le genre et ce qui rend le jeu unique",
+          "state": "todo",
+          "detail": "Colonie, exploration, gestion de ville… en une phrase.",
+          "effort": "S"
+        },
+        {
+          "id": "but",
+          "title": "Écrire le but du joueur (court terme et long terme)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "ressources",
+          "title": "Lister 3 ressources de base : qui les produit, qui les consomme",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "boucle-5-min",
+          "title": "Décrire la boucle de 5 minutes (ce que le joueur fait en boucle)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "boucle-1-h",
+          "title": "Décrire la progression sur 1 heure (déblocages, villes, objectifs)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "doc-design",
+          "title": "Ranger le tout dans un document de design d'une page",
+          "state": "todo",
+          "detail": "Par exemple iso-game/.agent/GAME-DESIGN.md, lu par les agents.",
+          "effort": "S"
+        },
+        {
+          "id": "prototype",
+          "title": "Faire un prototype jouable de 10 minutes avec ces règles",
+          "state": "todo",
+          "effort": "M"
+        }
       ]
     },
     {
       "id": "nettoyage-structure",
-      "title": "Finir le nettoyage de la structure",
+      "title": "Finir le nettoyage de la structure (REFACTOR-PLAN)",
       "area": "project",
       "tags": [
         "quality"
       ],
       "dependsOn": [],
       "score": 46,
-      "scoreWhy": "Plan déjà écrit et étapes 0 à 2 faites ; utile mais n'apporte rien au joueur.",
+      "scoreWhy": "Plan écrit, étapes 0 à 2 faites ; utile pour la suite mais rien pour le joueur.",
       "effort": "L",
-      "why": "Une structure propre (qui importe quoi) garde le code facile à changer quand le jeu grandit.",
-      "state": "REFACTOR-PLAN : étapes 0, 1, 2 faites ; 3 à 10 à faire. 15 liens cassés restants (liste KNOWN). map/sync.ts et asset/voxelBuilding/ pas encore déplacés.",
+      "why": "Une structure propre (qui importe quoi) garde le code facile à changer quand le jeu grandit. C'est le travail du skill de structure.",
+      "state": "Étapes 0, 1, 2 faites (19/12). 3b commencée (pages 3D supprimées, libs/3d-web/character existe). 61 entrées dans la liste KNOWN des imports cassés.",
       "ideas": [
-        "Faire une étape par séance, en gardant les tests verts.",
-        "Faire baisser la liste KNOWN à chaque étape.",
-        "Trancher le conflit sur apps/other-tools (garder ou supprimer)."
+        "Une étape par séance, tests verts à chaque fois.",
+        "Trancher le sort de apps/other-tools (gardé pour l'instant)."
       ],
-      "nextStep": "Faire l'étape 3 du REFACTOR-PLAN avec le skill de structure (.agent/cleaner/SKILL-clean-structure.md).",
+      "nextStep": "Faire l'étape 3 avec le skill de structure.",
       "where": [
         ".agent/cleaner/SKILL-clean-structure.md",
         ".agent/cleaner/REFACTOR-PLAN.md",
-        "libs/tests/structure_test.ts"
-      ]
-    },
-    {
-      "id": "monde-3d",
-      "title": "Direction 3D : choisir son rôle",
-      "area": "game-3d",
-      "tags": [
-        "interface"
+        ".agent/cleaner/STRUCTURE-GOAL.md"
       ],
-      "dependsOn": [],
-      "score": 44,
-      "scoreWhy": "Prototype avancé, mais il faut d'abord choisir : jeu 2D iso, 3D, ou les deux.",
-      "effort": "L",
-      "why": "game-world3d permet de marcher dans le monde en 3D. Deux rendus à maintenir coûtent cher : il faut décider le rôle de chacun.",
-      "state": "game-world3d : marche, course, saut, première personne, sauvegarde de mondes, sans tests. L'ancienne page game-iso-3d (indexIsoThree.html) est supprimée depuis le 20/12.",
-      "ideas": [
-        "Décider : la 3D est-elle le jeu, une vue bonus, ou un outil ?",
-        "Ajouter des tests au pont 2D → 3D.",
-        "Ranger la 3D à part (iso-3d/), comme prévu dans le REFACTOR-PLAN."
-      ],
-      "nextStep": "Choisir le rôle de la 3D (ici, avec VALIDATE / REJECTED).",
-      "where": [
-        "apps/game-world3d/.agent/AGENT.md",
-        ".agent/cleaner/REFACTOR-PLAN.md"
-      ],
-      "agentNote": {
-        "at": "2026-12-20T12:00:00Z",
-        "text": "L'ancienne page 3D est supprimée, comme tu l'as demandé. Il reste à choisir le rôle de la 3D."
-      }
-    },
-    {
-      "id": "son-et-musique",
-      "title": "Son et musique",
-      "area": "game-iso",
-      "tags": [
-        "content",
-        "gameplay"
-      ],
-      "dependsOn": [
-        "evenements-de-partie"
-      ],
-      "score": 38,
-      "scoreWhy": "Fait beaucoup pour le ressenti, mais rien n'existe et ce n'est pas bloquant.",
-      "effort": "M",
-      "why": "Un jeu sans son paraît vide. Des sons de pas, de construction et une musique d'ambiance changent tout le ressenti.",
-      "state": "Aucun son ni musique dans le jeu.",
-      "ideas": [
-        "Un petit module audio côté page, qui écoute les événements de partie.",
-        "Sons de pas, de pose, d'interface.",
-        "Une musique d'ambiance par thème de ville."
-      ],
-      "nextStep": "Ajouter un module audio qui joue un son à la pose d'un bâtiment.",
-      "where": [
-        "apps/game-iso/web"
-      ]
-    },
-    {
-      "id": "menus-tactiles",
-      "title": "Corriger les menus (tactile et bugs)",
-      "area": "game-iso",
-      "tags": [
-        "interface"
-      ],
-      "dependsOn": [],
-      "score": 36,
-      "scoreWhy": "Liste déjà prête et rapide à faire, impact moyen.",
-      "effort": "S",
-      "why": "Les menus du jeu ont des bugs connus et ne sont pas pratiques au toucher.",
-      "state": "REVIEW-PROPOSAL.md liste des bugs et des propositions, aucune cochée.",
-      "ideas": [
-        "Corriger d'abord les bugs, puis le tactile.",
-        "Boutons plus grands sur mobile."
-      ],
-      "nextStep": "Corriger les bugs listés dans REVIEW-PROPOSAL.md.",
-      "where": [
-        "apps/game-iso/web/js/menu/REVIEW-PROPOSAL.md"
-      ]
-    },
-    {
-      "id": "decouper-gros-fichiers",
-      "title": "Découper les gros fichiers",
-      "area": "iso-game",
-      "tags": [
-        "quality"
-      ],
-      "dependsOn": [],
-      "score": 32,
-      "scoreWhy": "Dette connue (Review_02 Phase 16), sans urgence.",
-      "effort": "M",
-      "why": "Les très gros fichiers ralentissent chaque changement et cachent des bugs.",
-      "state": "Review_02 Phase 16 : les « god files » ne sont pas découpés.",
-      "ideas": [
-        "Découper un fichier quand on doit le modifier pour une autre raison.",
-        "Un test qui signale les fichiers de plus de 600 lignes."
-      ],
-      "nextStep": "Lister les 5 plus gros fichiers et en découper un.",
-      "where": [
-        "iso-game/.agent/builder/Review_02.md"
+      "tasks": [
+        {
+          "id": "etape-0",
+          "title": "Étape 0 : test de structure",
+          "state": "done",
+          "where": [
+            "libs/tests/structure_test.ts"
+          ]
+        },
+        {
+          "id": "etape-1",
+          "title": "Étape 1 : racine propre, Dockerfile, bases dans data/",
+          "state": "done"
+        },
+        {
+          "id": "etape-2",
+          "title": "Étape 2 : plus de lien d'app à app",
+          "state": "done"
+        },
+        {
+          "id": "etape-3",
+          "title": "Étape 3 : les apps passent par le protocole du jeu",
+          "state": "todo",
+          "detail": "assetFilter vers libs/engine/asset, actors.ts de la 3D (option A).",
+          "effort": "M"
+        },
+        {
+          "id": "etape-4",
+          "title": "Étape 4 : les tests lisent les vraies configs par le store",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "etape-5",
+          "title": "Étape 5 : moteur pur (plus de fetch dans libs/engine)",
+          "state": "todo",
+          "detail": "map/source.ts, map/sync.ts, asset/sheetConfig.ts.",
+          "effort": "M"
+        },
+        {
+          "id": "etape-6",
+          "title": "Étape 6 : couches du moteur et registry/",
+          "state": "todo",
+          "effort": "M",
+          "where": [
+            "libs/engine"
+          ]
+        },
+        {
+          "id": "etape-7",
+          "title": "Étape 7 : libs génériques, registre serveur",
+          "state": "todo",
+          "detail": "builders.ts, domains.ts ; userRouter a un utilisateur « mickey-test » codé en dur.",
+          "effort": "M"
+        },
+        {
+          "id": "etape-8",
+          "title": "Étape 8 : iso-game sans cycle",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "etape-9-10",
+          "title": "Étapes 9 et 10 : vieux fichiers et alias",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "known",
+          "title": "Faire baisser la liste KNOWN à chaque étape",
+          "state": "doing",
+          "where": [
+            "libs/tests/structure_test.ts"
+          ]
+        }
       ]
     },
     {
@@ -379,18 +181,128 @@
       ],
       "dependsOn": [],
       "score": 30,
-      "scoreWhy": "Plusieurs vérifs manuelles en attente ; utile avant une démo.",
+      "scoreWhy": "Plusieurs vérifications manuelles en attente ; utile avant une démo.",
       "effort": "S",
-      "why": "Les tests Deno ne voient pas la page. Un petit test qui ouvre le jeu et vérifie qu'il démarre évite les mauvaises surprises.",
-      "state": "Environ 65 fichiers de tests Deno. Vérifs navigateur de STORY_001 (5.5, 6.6) pas faites.",
+      "why": "Les tests Deno ne voient pas les pages. Un test qui ouvre chaque app et lit la console évite les mauvaises surprises.",
+      "state": "63 fichiers de tests Deno (libs 36, apps 19, iso-game 8). Aucun test navigateur. Vérifications de STORY_001 (5.5, 6.6) pas faites.",
       "ideas": [
-        "Un test « fumée » : chaque app s'ouvre sans erreur dans la console.",
         "Le lancer avant chaque commit important."
       ],
-      "nextStep": "Écrire la liste des pages à ouvrir et les erreurs à surveiller.",
+      "nextStep": "Écrire la liste des pages et des erreurs à surveiller.",
       "where": [
-        "iso-game/.agent/builder/STORY_001.md",
-        "libs/web/appNav.ts"
+        "iso-game/.agent/builder/STORY_001.md"
+      ],
+      "tasks": [
+        {
+          "id": "liste-pages",
+          "title": "Lister les pages à ouvrir (APP_LINKS) et les erreurs à surveiller",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "libs/web/appNav.ts"
+          ]
+        },
+        {
+          "id": "fumee",
+          "title": "Test « fumée » : chaque app s'ouvre sans erreur de console",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "story-001",
+          "title": "Faire les vérifications manuelles de STORY_001 (5.5, 6.6)",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "iso-game/.agent/builder/STORY_001.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "integration-continue",
+      "title": "Intégration continue (tests à chaque push)",
+      "area": "project",
+      "tags": [
+        "infra",
+        "quality"
+      ],
+      "dependsOn": [],
+      "score": 28,
+      "scoreWhy": "Petit, protège tout le reste ; aucun CI aujourd'hui.",
+      "effort": "S",
+      "why": "Les garde-fous (structure, couches, protocole) ne servent que s'ils tournent à chaque push.",
+      "state": "Pas de dossier .github. Les garde-fous existent et tournent avec deno test -A.",
+      "ideas": [],
+      "nextStep": "Ajouter la GitHub Action deno test.",
+      "where": [
+        "AGENT.md",
+        "deno.json"
+      ],
+      "tasks": [
+        {
+          "id": "action",
+          "title": "Ajouter une GitHub Action : deno test -A",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "check",
+          "title": "Ajouter deno check des points d'entrée des apps",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "badge",
+          "title": "Afficher l'état des tests dans un README",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "tache-deno-cassee",
+      "title": "Outillage : tâches deno et README",
+      "area": "project",
+      "tags": [
+        "infra"
+      ],
+      "dependsOn": [],
+      "score": 20,
+      "scoreWhy": "Petits correctifs rapides, sans impact joueur.",
+      "effort": "S",
+      "why": "Des tâches cassées et l'absence de README ralentissent chaque nouvelle session.",
+      "state": "deno.json : la tâche ass-conf pointe vers apps/assets-manager/build-tools, qui n'existe pas. Pas de README à la racine.",
+      "ideas": [],
+      "nextStep": "Réparer la tâche ass-conf.",
+      "where": [
+        "deno.json"
+      ],
+      "tasks": [
+        {
+          "id": "ass-conf",
+          "title": "Réparer ou supprimer la tâche ass-conf",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "deno.json"
+          ]
+        },
+        {
+          "id": "readme",
+          "title": "Écrire un README racine : lancer, structure, liens vers AGENT.md",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "docs-stale",
+          "title": "Corriger iso-game/.agent/AGENT.md (renvois vers des fichiers absents)",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "iso-game/.agent/AGENT.md"
+          ]
+        }
       ]
     },
     {
@@ -408,40 +320,237 @@
         "construction-en-jeu"
       ],
       "score": 24,
-      "scoreWhy": "But à moyen terme : attend une boucle de jeu et des menus.",
+      "scoreWhy": "But à moyen terme : attend la boucle, les menus et la sauvegarde.",
       "effort": "L",
       "why": "Montrer le jeu tôt (itch.io, amis) donne des retours réels et de la motivation.",
-      "state": "Dockerfile prêt (webServer.ts, port 8090). Pas de version « joueur » séparée des outils.",
-      "ideas": [
-        "Une page d'accueil joueur, sans les outils.",
-        "Publier sur itch.io une démo de 10 minutes.",
-        "Un journal de développement (devlog)."
-      ],
-      "nextStep": "Attendre la boucle de jeu, puis faire une build joueur sans les éditeurs.",
+      "state": "Dockerfile prêt (deno 2.1.8, port 8090, webServer.ts). Pas de version joueur séparée des outils.",
+      "ideas": [],
+      "nextStep": "Attendre la boucle de jeu, puis faire la page joueur.",
       "where": [
         "Dockerfile",
         "webServer.ts"
+      ],
+      "tasks": [
+        {
+          "id": "build-joueur",
+          "title": "Une page joueur sans les éditeurs",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "hebergement",
+          "title": "Choisir l'hébergement (itch.io, serveur Docker)",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "Dockerfile"
+          ]
+        },
+        {
+          "id": "devlog",
+          "title": "Commencer un journal de développement",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "retours",
+          "title": "Faire jouer 3 personnes et noter leurs retours",
+          "state": "todo",
+          "effort": "S"
+        }
       ]
     },
     {
-      "id": "tache-deno-cassee",
-      "title": "Réparer la tâche deno « ass-conf »",
-      "area": "project",
+      "id": "finir-generateur-batiments",
+      "title": "Finir le générateur de bâtiments par recettes",
+      "area": "libs",
       "tags": [
-        "infra"
+        "generators"
       ],
       "dependsOn": [],
-      "score": 20,
-      "scoreWhy": "Petit, 5 minutes, sans impact joueur.",
+      "score": 72,
+      "scoreWhy": "Commité ; il reste 3 cas de la matrice et le catalogue, et la ville en dépend.",
       "effort": "S",
-      "why": "Une tâche de deno.json pointe vers apps/assets-manager/, qui n'existe pas.",
-      "state": "deno.json : la tâche ass-conf est cassée.",
+      "why": "Le générateur par recettes est la source des bâtiments de la ville. Il doit passer toute la matrice avant d'être branché.",
+      "state": "Compilation, modules, règles, faisabilité et audit faits (19/12). Tout est commité (7c814b5, 20/12). Matrice 25/28. Catalogue 10/10, mais la décision 8 passe à 12 layouts × 4 looks.",
       "ideas": [
-        "La pointer vers apps/asset-manager ou la supprimer."
+        "Ajouter les nouveaux thèmes (glass, hazard, solar) à la page docs."
       ],
-      "nextStep": "Corriger ou supprimer la tâche dans deno.json.",
+      "nextStep": "Lancer deno task building:matrix et corriger les 3 échecs.",
       "where": [
-        "deno.json"
+        "libs/engine/generator/building",
+        "apps/generator-building/.agent/PLAN.md",
+        "apps/generator-building/.agent/MATRIX.md"
+      ],
+      "tasks": [
+        {
+          "id": "compile",
+          "title": "Compilation des sockets en labels, modules",
+          "state": "done",
+          "where": [
+            "libs/engine/generator/building/recipe"
+          ]
+        },
+        {
+          "id": "regles",
+          "title": "Règles, faisabilité et audit (0 violation)",
+          "state": "done"
+        },
+        {
+          "id": "m09",
+          "title": "Corriger le cas m09 de la matrice (HW 83 %)",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "apps/generator-building/.agent/MATRIX.md"
+          ]
+        },
+        {
+          "id": "m11",
+          "title": "Corriger le cas m11 (1 cellule non résolue en grand)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "m27",
+          "title": "Corriger le cas m27 (H 67 %)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "catalogue",
+          "title": "Vérifier le catalogue à 12 layouts × 4 looks",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "iso-config/generator-building-recipe/catalogue.json"
+          ]
+        },
+        {
+          "id": "commit",
+          "title": "Commiter le moteur, les thèmes, les recettes et les configs",
+          "state": "done",
+          "detail": "Commit 7c814b5 du 20/12."
+        }
+      ]
+    },
+    {
+      "id": "ville-avec-batiments",
+      "title": "Le générateur de ville choisit de vrais bâtiments",
+      "area": "libs",
+      "tags": [
+        "generators"
+      ],
+      "dependsOn": [
+        "finir-generateur-batiments"
+      ],
+      "score": 84,
+      "scoreWhy": "Bug connu, priorité haute dans Review_03 ; la ville dans le jeu en dépend.",
+      "effort": "S",
+      "why": "Le générateur de ville (pur TS) doit sortir des bâtiments valides, pas seulement des routes. C'est la base du contenu des cartes.",
+      "state": "La simulation pose routes et bâtiments, la config est vérifiée. Mais la buildList par défaut donne des ids qui n'existent pas (WcBuildConf_LabBorderA au lieu de lab_border_a). Le test golden utilise de faux bâtiments.",
+      "ideas": [],
+      "nextStep": "Corriger les ids de la buildList et ajouter le test.",
+      "where": [
+        "libs/engine/generator/city",
+        "iso-game/.agent/builder/Review_03.md"
+      ],
+      "tasks": [
+        {
+          "id": "sim",
+          "title": "Simulation des routes et des bâtiments",
+          "state": "done",
+          "where": [
+            "libs/engine/generator/city"
+          ]
+        },
+        {
+          "id": "conf",
+          "title": "Vérification du fichier de config de ville",
+          "state": "done"
+        },
+        {
+          "id": "ids",
+          "title": "Corriger les ids de la buildList par défaut",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "iso-config/generator-building/default.json"
+          ]
+        },
+        {
+          "id": "golden",
+          "title": "Golden test avec de vrais bâtiments (pas previewBuildings)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "test-batiments",
+          "title": "Test : une ville générée contient au moins N bâtiments",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "quartiers",
+          "title": "Des quartiers par thème (stone, tech, colony…)",
+          "state": "todo",
+          "effort": "M"
+        }
+      ]
+    },
+    {
+      "id": "inventaire-et-ressources",
+      "title": "Modèle d'inventaire et de ressources",
+      "area": "libs",
+      "tags": [
+        "gameplay"
+      ],
+      "dependsOn": [
+        "boucle-de-jeu"
+      ],
+      "score": 60,
+      "scoreWhy": "Base de la boucle ; débloque récolte, sauvegarde, éditeur et écran d'inventaire.",
+      "effort": "M",
+      "why": "Sans ressources, aucune décision pour le joueur. Le modèle (pur TS, testable) va dans libs/engine pour que le jeu et les éditeurs le partagent.",
+      "state": "Rien dans libs/ (aucun fichier inventaire, ressource, économie). Les potions ont leur propre état dans iso-game.",
+      "ideas": [
+        "Les potions deviennent des objets comme les autres."
+      ],
+      "nextStep": "Écrire les types et leurs tests.",
+      "where": [
+        "libs/engine"
+      ],
+      "tasks": [
+        {
+          "id": "dossier",
+          "title": "Créer le domaine libs/engine/inventory (pur, sans Deno)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "objets",
+          "title": "Types : objet, pile, inventaire, capacité",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "recettes",
+          "title": "Recettes : entrées → sorties",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "config",
+          "title": "Objets et recettes décrits en JSON dans iso-config, avec normalize/validate",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "tests",
+          "title": "Tests : ajouter, retirer, fabriquer, plein",
+          "state": "todo",
+          "effort": "S"
+        }
       ]
     },
     {
@@ -458,15 +567,266 @@
       "scoreWhy": "Petit, mais attend le modèle d'inventaire.",
       "effort": "S",
       "why": "La carte se sauve déjà, pas la partie. Il faut un format pur (joueur, inventaire, temps, objectifs) que le jeu et game-world lisent.",
-      "state": "Seule la carte a un format de sauvegarde (chunks).",
-      "ideas": [
-        "Un type « SaveGame » versionné, avec normalize/validate comme les configs.",
-        "Un test aller-retour : sauver puis relire donne la même partie."
-      ],
-      "nextStep": "Écrire le type SaveGame et son test aller-retour.",
+      "state": "SQLite et méta du monde faits. Deltas de tuile faits. Dette : 6 champs de tuile écrits 8 fois, toJsonSave/fromJsonSave morts (Review_03).",
+      "ideas": [],
+      "nextStep": "Écrire le type SaveGame et son test.",
       "where": [
-        "libs/engine/world",
-        "libs/engine/config"
+        "libs/engine/world"
+      ],
+      "tasks": [
+        {
+          "id": "sqlite",
+          "title": "Persistance SQLite et méta du monde",
+          "state": "done",
+          "where": [
+            "libs/server/world",
+            "libs/engine/world"
+          ]
+        },
+        {
+          "id": "deltas",
+          "title": "Deltas de tuile",
+          "state": "done",
+          "where": [
+            "libs/engine/map/tileDelta.ts"
+          ]
+        },
+        {
+          "id": "dette",
+          "title": "Nettoyer les champs de tuile dupliqués et le code mort de sauvegarde",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "iso-game/.agent/builder/Review_03.md"
+          ]
+        },
+        {
+          "id": "itemsbox",
+          "title": "Vérifier que les boîtes d'objets s'effacent bien (Review_03)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "savegame",
+          "title": "Type SaveGame versionné, avec normalize/validate",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "aller-retour",
+          "title": "Test aller-retour : sauver puis relire donne la même partie",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "objectifs-et-quetes",
+      "title": "Modèle d'objectifs et de quêtes",
+      "area": "libs",
+      "tags": [
+        "gameplay"
+      ],
+      "dependsOn": [
+        "boucle-de-jeu"
+      ],
+      "score": 48,
+      "scoreWhy": "Donne un but au joueur ; attend la boucle de jeu.",
+      "effort": "M",
+      "why": "Un objectif (construire 3 maisons, récolter 50 bois) guide le joueur. Le modèle pur décrit les conditions ; le jeu les vérifie.",
+      "state": "Rien dans libs/ ni dans iso-game.",
+      "ideas": [],
+      "nextStep": "Écrire les types et 3 conditions de base.",
+      "where": [
+        "libs/engine"
+      ],
+      "tasks": [
+        {
+          "id": "types",
+          "title": "Types : objectif, condition, récompense",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "conditions",
+          "title": "Conditions de base : avoir N objets, poser N bâtiments, visiter une zone",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "chaine",
+          "title": "Enchaîner les objectifs (déblocages)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "config",
+          "title": "Objectifs en JSON dans iso-config",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "tests",
+          "title": "Tests des conditions",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "temps-jour-nuit",
+      "title": "Modèle du temps (jour, nuit, saisons)",
+      "area": "libs",
+      "tags": [
+        "gameplay"
+      ],
+      "dependsOn": [
+        "boucle-de-jeu"
+      ],
+      "score": 26,
+      "scoreWhy": "Ambiance et rythme ; pas indispensable pour la démo.",
+      "effort": "S",
+      "why": "Un temps de jeu rythme la récolte, les habitants et l'ambiance.",
+      "state": "Rien : la boucle tourne, sans horloge de jeu.",
+      "ideas": [],
+      "nextStep": "Écrire l'horloge et ses tests.",
+      "where": [
+        "libs/engine/core"
+      ],
+      "tasks": [
+        {
+          "id": "horloge",
+          "title": "Horloge pure : minutes de jeu, jour, vitesse",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "phases",
+          "title": "Phases : aube, jour, crépuscule, nuit",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "tests",
+          "title": "Tests de l'horloge",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "tests-libs-manquants",
+      "title": "Tests des libs sans tests",
+      "area": "libs",
+      "tags": [
+        "quality"
+      ],
+      "dependsOn": [],
+      "score": 32,
+      "scoreWhy": "Plusieurs domaines sans aucun test ; sécurise le nettoyage.",
+      "effort": "M",
+      "why": "Les domaines sans tests cassent sans bruit pendant les déplacements de fichiers.",
+      "state": "Sans test : libs/web, engine/iso, engine/raster, engine/config, server/world, server/map, server/voxel. Aucun TODO dans libs/.",
+      "ideas": [],
+      "nextStep": "Commencer par libs/engine/iso.",
+      "where": [
+        "libs/engine",
+        "libs/server"
+      ],
+      "tasks": [
+        {
+          "id": "iso",
+          "title": "Tests de libs/engine/iso (maths isométriques)",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "libs/engine/iso"
+          ]
+        },
+        {
+          "id": "raster",
+          "title": "Tests de libs/engine/raster (PNG)",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "libs/engine/raster"
+          ]
+        },
+        {
+          "id": "config",
+          "title": "Tests de libs/engine/config",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "libs/engine/config"
+          ]
+        },
+        {
+          "id": "server",
+          "title": "Tests de libs/server/world, map, voxel",
+          "state": "todo",
+          "effort": "M",
+          "where": [
+            "libs/server"
+          ]
+        },
+        {
+          "id": "web",
+          "title": "Tests des helpers purs de libs/web",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "libs/web"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "couches-du-moteur",
+      "title": "Couches du moteur dans le bon sens",
+      "area": "libs",
+      "tags": [
+        "quality"
+      ],
+      "dependsOn": [
+        "nettoyage-structure"
+      ],
+      "score": 34,
+      "scoreWhy": "Dette de structure connue ; à faire avec les étapes 5 à 7 du REFACTOR-PLAN.",
+      "effort": "M",
+      "why": "Le skill de structure veut des couches L0 à L6 sans import vers le haut. Aujourd'hui engine/map et engine/config importent des couches plus hautes.",
+      "state": "engine/map importe engine/world et generator/map ; engine/config/relations.ts aussi ; asset/voxelBuilding importe generator/building. registry/ (L6) n'existe pas.",
+      "ideas": [],
+      "nextStep": "Suivre l'étape 6 du REFACTOR-PLAN.",
+      "where": [
+        "libs/engine",
+        ".agent/cleaner/SKILL-clean-structure.md"
+      ],
+      "tasks": [
+        {
+          "id": "map",
+          "title": "Sortir les imports vers le haut de engine/map",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "config",
+          "title": "Déplacer config/relations.ts et pipeline.ts",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "voxel",
+          "title": "Déplacer asset/voxelBuilding vers generator/",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "registry",
+          "title": "Créer libs/engine/registry (L6) pour le câblage",
+          "state": "todo",
+          "effort": "M"
+        }
       ]
     },
     {
@@ -482,16 +842,48 @@
       "score": 70,
       "scoreWhy": "Dernier pas pour voir des villes pleines dans le jeu.",
       "effort": "S",
-      "why": "Le jeu applique la liste d'actions du générateur de ville sur la carte. Une fois que la ville sort des bâtiments, l'adaptateur doit les poser.",
-      "state": "cityAdapter.ts applique déjà les routes. Les bâtiments ne sont pas posés (Review_02 l.452).",
-      "ideas": [
-        "Poser les bâtiments par l'adaptateur, sans recalculer la ville.",
-        "Vérifier dans le navigateur avec 3 graines."
-      ],
-      "nextStep": "Poser les bâtiments dans cityAdapter.ts et vérifier dans game-iso.",
+      "why": "Le jeu applique la liste d'actions du générateur de ville. Une fois que la ville sort des bâtiments, l'adaptateur doit les poser.",
+      "state": "Le clic génère la ville et l'adaptateur applique les routes (testé). Les bâtiments ne sont pas posés.",
+      "ideas": [],
+      "nextStep": "Poser les bâtiments dans cityAdapter.ts.",
       "where": [
-        "iso-game/generators/city/cityAdapter.ts",
-        "iso-game/.agent/builder/Review_02.md"
+        "iso-game/generators/city/cityAdapter.ts"
+      ],
+      "tasks": [
+        {
+          "id": "pipeline",
+          "title": "Clic → générateur de ville → adaptateur",
+          "state": "done",
+          "where": [
+            "iso-game/generators/city/cityAdapter.ts"
+          ]
+        },
+        {
+          "id": "test-routes",
+          "title": "Test de l'adaptateur (routes)",
+          "state": "done"
+        },
+        {
+          "id": "poser",
+          "title": "Poser les bâtiments par l'adaptateur, sans recalculer la ville",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "verif",
+          "title": "Vérifier dans le navigateur avec 3 graines",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "review",
+          "title": "Cocher Review_03 (l.292, l.301) et mettre AGENT.md à jour",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "iso-game/.agent/builder/Review_03.md"
+          ]
+        }
       ]
     },
     {
@@ -505,20 +897,130 @@
         "inventaire-et-ressources"
       ],
       "score": 58,
-      "scoreWhy": "Fait vivre le modèle d'inventaire dans le jeu ; débloque construction, habitants et HUD.",
+      "scoreWhy": "Fait vivre l'inventaire dans le jeu ; débloque construction, habitants, HUD.",
       "effort": "M",
-      "why": "Le joueur doit gagner des ressources sur la carte (bois, pierre…) et les dépenser. C'est le cœur de la boucle.",
-      "state": "Rien de tel aujourd'hui ; le clic souris va déjà au worker.",
-      "ideas": [
-        "Une action « récolter » sur une tuile.",
-        "L'inventaire dans l'état du monde (worker).",
-        "Un message du protocole quand l'inventaire change."
-      ],
-      "nextStep": "Ajouter l'action récolter et l'inventaire dans l'état du monde.",
+      "why": "Le joueur doit gagner des ressources sur la carte et les dépenser. C'est le cœur de la boucle.",
+      "state": "Aucune action de récolte. L'inventaire n'existe que pour les potions ; on peut ramasser des boîtes d'objets.",
+      "ideas": [],
+      "nextStep": "Mettre l'inventaire dans l'état du monde.",
       "where": [
-        "iso-game/world",
-        "iso-game/protocol",
-        "iso-game/features"
+        "iso-game/features",
+        "iso-game/protocol"
+      ],
+      "tasks": [
+        {
+          "id": "etat",
+          "title": "Inventaire du joueur dans l'état du monde (worker)",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "iso-game/runtime"
+          ]
+        },
+        {
+          "id": "action",
+          "title": "Action « récolter » sur une tuile (bois, pierre…)",
+          "state": "todo",
+          "effort": "M",
+          "where": [
+            "iso-game/features"
+          ]
+        },
+        {
+          "id": "potions",
+          "title": "Passer les potions sur le modèle d'inventaire",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "iso-game/features/potion"
+          ]
+        },
+        {
+          "id": "itemsbox",
+          "title": "Les boîtes d'objets remplissent l'inventaire",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "iso-game/features/itemsBox"
+          ]
+        },
+        {
+          "id": "message",
+          "title": "Message du protocole quand l'inventaire change",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "tests",
+          "title": "Tests de la récolte",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "construction-en-jeu",
+      "title": "Construire en jeu avec des règles",
+      "area": "iso-game",
+      "tags": [
+        "gameplay",
+        "tools"
+      ],
+      "dependsOn": [
+        "recolte-et-ressources"
+      ],
+      "score": 66,
+      "scoreWhy": "Les outils existent ; il manque coût et règles pour en faire du gameplay.",
+      "effort": "M",
+      "why": "Les outils d'édition sont des outils de développeur. En jeu, construire doit coûter et suivre des règles.",
+      "state": "L'outil place_building marche. Aucun coût, pas de mode joueur, pas de suppression de bâtiment, pas de test de l'outil.",
+      "ideas": [
+        "Un menu de construction rapide avec raccourcis clavier."
+      ],
+      "nextStep": "Ajouter le mode joueur et le coût.",
+      "where": [
+        "iso-game/features/building",
+        "iso-game/tools"
+      ],
+      "tasks": [
+        {
+          "id": "outil",
+          "title": "Outil poser un bâtiment",
+          "state": "done",
+          "where": [
+            "iso-game/features/building"
+          ]
+        },
+        {
+          "id": "mode",
+          "title": "Mode joueur et mode créatif (éditeur)",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "cout",
+          "title": "Coût en ressources par bâtiment",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "regles",
+          "title": "Règles de pose : terrain plat, route proche…",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "supprimer",
+          "title": "Supprimer un bâtiment (et rendre une partie du coût)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "tests",
+          "title": "Tests de l'outil bâtiment",
+          "state": "todo",
+          "effort": "S"
+        }
       ]
     },
     {
@@ -532,43 +1034,431 @@
         "recolte-et-ressources"
       ],
       "score": 50,
-      "scoreWhy": "Petit pont qui débloque le HUD et le son.",
+      "scoreWhy": "Petit pont qui débloque le HUD, le son et les notifications.",
       "effort": "S",
-      "why": "Le HUD et le son vivent dans la page ; ils doivent apprendre ce qui se passe dans le worker par le protocole (ressource gagnée, bâtiment posé, objectif atteint).",
-      "state": "Le protocole typé existe et chaque événement a un handler (protocol_test).",
-      "ideas": [
-        "Quelques événements : inventaire changé, bâtiment posé, objectif.",
-        "Les garder petits et typés dans iso-game/protocol."
-      ],
-      "nextStep": "Ajouter l'événement « inventaire changé » au protocole, avec son test.",
+      "why": "La page apprend ce qui se passe dans le worker par le protocole : ressource gagnée, bâtiment posé, objectif atteint.",
+      "state": "11 événements typés existent (FPS, tileInfo, toolExecuted, itemsBox, potions…). Rien pour la récolte, le coût, les habitants, le temps.",
+      "ideas": [],
+      "nextStep": "Ajouter l'événement « inventaire changé ».",
       "where": [
-        "iso-game/protocol",
-        "apps/game-iso/tests/protocol_test.ts"
+        "iso-game/protocol"
+      ],
+      "tasks": [
+        {
+          "id": "existant",
+          "title": "Protocole typé et test des handlers",
+          "state": "done",
+          "where": [
+            "iso-game/protocol",
+            "apps/game-iso/tests/protocol_test.ts"
+          ]
+        },
+        {
+          "id": "inventaire",
+          "title": "Événement « inventaire changé »",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "construit",
+          "title": "Événement « bâtiment posé » (avec coût)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "objectif",
+          "title": "Événement « objectif atteint »",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "son",
+          "title": "Événements pour les sons (pas, pose, récolte)",
+          "state": "todo",
+          "effort": "S"
+        }
       ]
     },
     {
-      "id": "hud-de-partie",
-      "title": "HUD de partie",
-      "area": "game-iso",
+      "id": "habitants-vivants",
+      "title": "Des habitants qui vivent",
+      "area": "iso-game",
       "tags": [
-        "interface",
         "gameplay"
       ],
       "dependsOn": [
-        "evenements-de-partie"
+        "ville-dans-le-jeu",
+        "recolte-et-ressources"
       ],
-      "score": 52,
-      "scoreWhy": "Le joueur doit voir ses ressources et son objectif ; attend les événements.",
-      "effort": "S",
-      "why": "Un HUD minimal montre au joueur ce qu'il a et ce qu'il doit faire.",
-      "state": "Pas de HUD de partie ; seulement les menus d'édition.",
-      "ideas": [
-        "Ressources en haut, objectif en cours.",
-        "Plus tard : mini-carte."
-      ],
-      "nextStep": "Afficher les ressources à partir de l'événement « inventaire changé ».",
+      "score": 50,
+      "scoreWhy": "Rend le monde vivant ; vient après bâtiments et ressources.",
+      "effort": "M",
+      "why": "Des habitants qui travaillent et se déplacent donnent vie au monde et peuvent devenir le cœur d'un jeu de gestion.",
+      "state": "21 citoyens créés au démarrage, avec une chaîne de comportement et un chemin (PathFactory). CitizenBehavior.ts n'est pas branché. Aucun test.",
+      "ideas": [],
+      "nextStep": "Relier un citoyen à un bâtiment travail et un bâtiment maison.",
       "where": [
-        "apps/game-iso/web/js"
+        "iso-game/world/entity/CitizenBehavior.ts"
+      ],
+      "tasks": [
+        {
+          "id": "creation",
+          "title": "Création des citoyens et déplacements",
+          "state": "done",
+          "where": [
+            "iso-game/world/entity"
+          ]
+        },
+        {
+          "id": "brancher",
+          "title": "Brancher CitizenBehavior.ts",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "metiers",
+          "title": "Un métier par type de bâtiment",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "besoins",
+          "title": "Besoins simples (manger, dormir)",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "tests",
+          "title": "Tests des entités",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "sauvegarde-de-partie",
+      "title": "Sauvegarde de partie",
+      "area": "iso-game",
+      "tags": [
+        "infra"
+      ],
+      "dependsOn": [
+        "format-de-sauvegarde"
+      ],
+      "score": 55,
+      "scoreWhy": "La carte se sauve déjà ; il manque l'état du joueur et les tests.",
+      "effort": "M",
+      "why": "Un jeu doit reprendre où on l'a laissé : position, inventaire, objectifs, habitants.",
+      "state": "IndexedDB d'abord, puis le serveur ; envoi groupé. Tests manuels de STORY_001 (5.5, 6.6) pas faits. Aucun test de persistance.",
+      "ideas": [],
+      "nextStep": "Faire les tests manuels de STORY_001.",
+      "where": [
+        "iso-game/map/persistence/map/cachedPersistence.ts"
+      ],
+      "tasks": [
+        {
+          "id": "carte",
+          "title": "Sauvegarde de la carte (IndexedDB puis serveur)",
+          "state": "done",
+          "where": [
+            "iso-game/map/persistence"
+          ]
+        },
+        {
+          "id": "manuel",
+          "title": "Faire les tests manuels de STORY_001 5.5 et 6.6",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "iso-game/.agent/builder/STORY_001.md"
+          ]
+        },
+        {
+          "id": "tests",
+          "title": "Tests de la persistance",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "partie",
+          "title": "Sauver et relire le SaveGame (joueur, inventaire, temps)",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "emplacements",
+          "title": "Plusieurs emplacements de sauvegarde, liés à game-world",
+          "state": "todo",
+          "effort": "M"
+        }
+      ]
+    },
+    {
+      "id": "interactions-joueur",
+      "title": "Interactions du joueur avec le monde",
+      "area": "iso-game",
+      "tags": [
+        "gameplay",
+        "interface"
+      ],
+      "dependsOn": [],
+      "score": 42,
+      "scoreWhy": "Rend le monde réactif ; une partie est indépendante de la boucle.",
+      "effort": "M",
+      "why": "Aujourd'hui les outils agissent sur les tuiles seulement. Le joueur doit pouvoir cliquer un bâtiment ou un habitant.",
+      "state": "Clavier ZQSD et souris vers le worker. Collisions : seulement la montée des marches. Caméra qui suit le joueur, sans zoom côté moteur. Un TODO sur les axes du clavier.",
+      "ideas": [],
+      "nextStep": "Ajouter le clic sur un bâtiment.",
+      "where": [
+        "iso-game/handlers",
+        "iso-game/protocol"
+      ],
+      "tasks": [
+        {
+          "id": "deplacement",
+          "title": "Déplacement clavier et souris",
+          "state": "done",
+          "where": [
+            "iso-game/protocol/input.ts"
+          ]
+        },
+        {
+          "id": "clic-batiment",
+          "title": "Cliquer un bâtiment : infos et actions",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "clic-habitant",
+          "title": "Cliquer un habitant : infos",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "collisions",
+          "title": "Collisions avec les entités et les bâtiments",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "zoom",
+          "title": "Zoom de la caméra côté moteur",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "todo-axes",
+          "title": "Régler le TODO des axes du clavier",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "iso-game/handlers"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "horloge-de-jeu",
+      "title": "Le temps dans le jeu",
+      "area": "iso-game",
+      "tags": [
+        "gameplay"
+      ],
+      "dependsOn": [
+        "temps-jour-nuit"
+      ],
+      "score": 22,
+      "scoreWhy": "Après le modèle du temps ; ambiance.",
+      "effort": "S",
+      "why": "Le monde avance avec l'horloge : récolte, habitants, lumière.",
+      "state": "La boucle tourne (world.tick toutes les 4 images), sans horloge.",
+      "ideas": [],
+      "nextStep": "Brancher l'horloge sur la boucle.",
+      "where": [
+        "iso-game/runtime"
+      ],
+      "tasks": [
+        {
+          "id": "tick",
+          "title": "Brancher l'horloge sur world.tick",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "iso-game/runtime/loop.ts"
+          ]
+        },
+        {
+          "id": "lumiere",
+          "title": "Teinte jour / nuit dans le rendu",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "iso-game/render"
+          ]
+        },
+        {
+          "id": "evenement",
+          "title": "Événement « nouvelle journée » pour la page",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "decouper-gros-fichiers",
+      "title": "Découper les gros fichiers et finir les reviews",
+      "area": "iso-game",
+      "tags": [
+        "quality"
+      ],
+      "dependsOn": [],
+      "score": 30,
+      "scoreWhy": "Dette connue, sans urgence.",
+      "effort": "M",
+      "why": "Les gros fichiers ralentissent chaque changement et cachent des bugs.",
+      "state": "Un seul fichier de code au-dessus de 400 lignes dans iso-game : CitizenTraits.ts (609). Review_02 : « découper les 4 god files » et renommage pas faits.",
+      "ideas": [],
+      "nextStep": "Découper CitizenTraits.ts.",
+      "where": [
+        "iso-game/.agent/builder/Review_02.md"
+      ],
+      "tasks": [
+        {
+          "id": "traits",
+          "title": "Découper CitizenTraits.ts (609 lignes)",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "iso-game/world/entity/CitizenTraits.ts"
+          ]
+        },
+        {
+          "id": "god-files",
+          "title": "Finir Review_02 Phase 16 (god files)",
+          "state": "todo",
+          "effort": "M",
+          "where": [
+            "iso-game/.agent/builder/Review_02.md"
+          ]
+        },
+        {
+          "id": "renommage",
+          "title": "Appliquer la règle de nommage de AGENT.md §3",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "tile-cell",
+          "title": "Review_03 : Tile.cell (optionnel)",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "cycle-du-bus",
+      "title": "Supprimer le cycle du bus de messages",
+      "area": "iso-game",
+      "tags": [
+        "quality"
+      ],
+      "dependsOn": [],
+      "score": 26,
+      "scoreWhy": "3 fichiers en cycle connu ; petit et isolé.",
+      "effort": "S",
+      "why": "Un cycle d'imports rend le code fragile. Le test des couches le tolère pour l'instant.",
+      "state": "3 fichiers de core/bus en cycle (liste KNOWN_CYCLE_FILES). Les règles de couches sont tenues (PHASE_13 vide).",
+      "ideas": [],
+      "nextStep": "Sortir les types du bus.",
+      "where": [
+        "iso-game/core",
+        "iso-game/tests/layers_test.ts"
+      ],
+      "tasks": [
+        {
+          "id": "types",
+          "title": "Sortir les types partagés dans un fichier commun",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "iso-game/core"
+          ]
+        },
+        {
+          "id": "liste",
+          "title": "Vider KNOWN_CYCLE_FILES",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "iso-game/tests/layers_test.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pipeline-assets",
+      "title": "Un seul chemin des images au jeu",
+      "area": "apps",
+      "tags": [
+        "tools",
+        "content"
+      ],
+      "dependsOn": [],
+      "score": 48,
+      "scoreWhy": "Simplifier ce chemin fait gagner du temps sur tout le contenu.",
+      "effort": "M",
+      "why": "Aujourd'hui une image passe par 3 éditeurs avant le jeu, avec des doublons. Un chemin clair rend la création de contenu rapide.",
+      "state": "Chemin : img/asset-gen → Sheet Editor (_fixed.png) → Row Composer (img/asset-opti) → Asset Manager → le jeu. Doublons : config composer créée par 2 apps, 3 écrivains d'asset-manager, tileIsoSection.ts en double, inspector voxel env et building presque identiques.",
+      "ideas": [],
+      "nextStep": "Faire créer la config composer par une seule app.",
+      "where": [
+        "apps/asset-manager",
+        "apps/asset-composer",
+        "apps/asset-sheet-editor"
+      ],
+      "tasks": [
+        {
+          "id": "carte",
+          "title": "Décrire le chemin actuel (rapport du 20/12)",
+          "state": "done"
+        },
+        {
+          "id": "composer",
+          "title": "Une seule app crée la config composer",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "apps/asset-sheet-editor",
+            "apps/asset-composer"
+          ]
+        },
+        {
+          "id": "manager",
+          "title": "Un seul écrivain d'asset-manager (les autres passent par lui)",
+          "state": "todo",
+          "effort": "M",
+          "where": [
+            "apps/asset-manager"
+          ]
+        },
+        {
+          "id": "tileiso",
+          "title": "Partager tileIsoSection dans libs/web",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "voxel-ui",
+          "title": "Partager l'inspector et compare entre voxel env et voxel building",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "guide",
+          "title": "Une page « ajouter un asset » qui guide pas à pas",
+          "state": "todo",
+          "effort": "M"
+        }
       ]
     },
     {
@@ -585,17 +1475,698 @@
       "score": 40,
       "scoreWhy": "Utile pour faire du contenu vite, une fois le modèle écrit.",
       "effort": "M",
-      "why": "Comme les générateurs ont leurs éditeurs, les objets, ressources et recettes doivent s'éditer dans une app, et pas à la main dans le JSON.",
+      "why": "Les objets, ressources et recettes doivent s'éditer dans une app, pas à la main dans le JSON.",
       "state": "Rien : les potions sont décrites dans le code.",
-      "ideas": [
-        "Une app fine sur le modèle de libs/engine.",
-        "Les données dans iso-config, via le config store."
-      ],
-      "nextStep": "Après le modèle : créer l'app avec la recette d'app de STRUCTURE-GOAL.",
+      "ideas": [],
+      "nextStep": "Après le modèle : créer l'app.",
       "where": [
         "iso-config",
         ".agent/cleaner/STRUCTURE-GOAL.md"
+      ],
+      "tasks": [
+        {
+          "id": "app",
+          "title": "Créer l'app (recette d'app de apps/.agent/app-builder)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "liste",
+          "title": "Liste et édition des objets",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "recettes",
+          "title": "Édition des recettes",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "store",
+          "title": "Enregistrer dans iso-config par le config store",
+          "state": "todo",
+          "effort": "S"
+        }
       ]
+    },
+    {
+      "id": "regles-structure-apps",
+      "title": "Les apps respectent les règles de structure",
+      "area": "apps",
+      "tags": [
+        "quality"
+      ],
+      "dependsOn": [],
+      "score": 36,
+      "scoreWhy": "Quelques liens interdits connus ; petits correctifs.",
+      "effort": "S",
+      "why": "Le skill de structure interdit à une app d'importer le jeu (sauf game-iso par le protocole) et demande la 3D en import dynamique.",
+      "state": "generator-map importe @iso-game (assetUtils). three.js importé en statique dans les vues des éditeurs voxel. generator-map et generator-city ont une copie d'un générateur du jeu.",
+      "ideas": [],
+      "nextStep": "Corriger l'import de generator-map.",
+      "where": [
+        ".agent/cleaner/SKILL-clean-structure.md"
+      ],
+      "tasks": [
+        {
+          "id": "generator-map",
+          "title": "generator-map n'importe plus iso-game (assetThumbs.ts)",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "apps/generator-map/web/ui/assetThumbs.ts"
+          ]
+        },
+        {
+          "id": "three",
+          "title": "three.js en import() dynamique dans les éditeurs voxel",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "apps/asset-voxel-building/web/ui/stage.ts",
+            "apps/asset-voxel-env/web/ui/stage.ts"
+          ]
+        },
+        {
+          "id": "copies",
+          "title": "Retirer les copies de générateurs (generator-map, generator-city)",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "rig",
+          "title": "Config du rig vers iso-config/3d-*",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "apps/asset-voxel-rigger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "undo-dans-les-editeurs",
+      "title": "Annuler / refaire dans tous les éditeurs",
+      "area": "apps",
+      "tags": [
+        "tools",
+        "interface"
+      ],
+      "dependsOn": [],
+      "score": 30,
+      "scoreWhy": "Confort important pour créer du contenu ; un helper existe déjà.",
+      "effort": "M",
+      "why": "Sans annuler, une erreur dans un éditeur coûte cher.",
+      "state": "generator-building-asset a annuler/refaire. Absent (d'après grep) : asset-composer, asset-manager, voxel env et building, generator-map, generator-city, generator-animation, game-world. libs/web/history.ts existe.",
+      "ideas": [],
+      "nextStep": "Brancher libs/web/history.ts dans generator-map.",
+      "where": [
+        "libs/web/history.ts"
+      ],
+      "tasks": [
+        {
+          "id": "modele",
+          "title": "Annuler / refaire dans generator-building-asset",
+          "state": "done"
+        },
+        {
+          "id": "map",
+          "title": "generator-map",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "apps/generator-map"
+          ]
+        },
+        {
+          "id": "city",
+          "title": "generator-city",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "apps/generator-city"
+          ]
+        },
+        {
+          "id": "assets",
+          "title": "asset-composer et asset-manager",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "voxel",
+          "title": "Éditeurs voxel",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "tests-des-apps",
+      "title": "Tests des apps",
+      "area": "apps",
+      "tags": [
+        "quality"
+      ],
+      "dependsOn": [],
+      "score": 28,
+      "scoreWhy": "Deux apps sans tests ; à faire avant de les modifier.",
+      "effort": "S",
+      "why": "Les apps sans tests cassent sans bruit.",
+      "state": "Sans test : asset-voxel-rigger, generator-building (l'app ; ses tests sont dans libs). game-world : 2 tests.",
+      "ideas": [],
+      "nextStep": "Écrire les tests du rigger.",
+      "where": [
+        "apps"
+      ],
+      "tasks": [
+        {
+          "id": "rigger",
+          "title": "Tests de asset-voxel-rigger",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "apps/asset-voxel-rigger"
+          ]
+        },
+        {
+          "id": "building",
+          "title": "Tests de l'app generator-building",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "apps/generator-building"
+          ]
+        },
+        {
+          "id": "world",
+          "title": "Plus de tests pour game-world",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "apps/game-world"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "looks-dans-la-3d",
+      "title": "Voir les nouveaux looks de bâtiments dans l'éditeur voxel",
+      "area": "apps",
+      "tags": [
+        "tools",
+        "generators"
+      ],
+      "dependsOn": [
+        "finir-generateur-batiments"
+      ],
+      "score": 32,
+      "scoreWhy": "Dernier point ouvert du plan du générateur de bâtiments.",
+      "effort": "S",
+      "why": "Les looks des recettes doivent s'ouvrir dans l'éditeur voxel building pour être vérifiés.",
+      "state": "PLAN.md l.319 : « ouvrir les nouveaux looks dans l'app voxel building » pas fait.",
+      "ideas": [],
+      "nextStep": "Ouvrir un look dans l'éditeur voxel.",
+      "where": [
+        "apps/generator-building/.agent/PLAN.md"
+      ],
+      "tasks": [
+        {
+          "id": "ouvrir",
+          "title": "Ouvrir les looks dans asset-voxel-building",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "apps/asset-voxel-building"
+          ]
+        },
+        {
+          "id": "verif",
+          "title": "Vérifier les 4 looks de chaque layout",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "gros-fichiers-apps",
+      "title": "Découper les gros fichiers des apps",
+      "area": "apps",
+      "tags": [
+        "quality"
+      ],
+      "dependsOn": [],
+      "score": 20,
+      "scoreWhy": "Dette de confort ; à faire quand on touche ces fichiers.",
+      "effort": "M",
+      "why": "Des fichiers de plus de 1000 lignes ralentissent chaque changement.",
+      "state": "generator-map app.ts 1526 et inspector.ts 1211 ; generator-animation app.ts 1411 ; rigger main.ts 1123 ; voxel-building inspector.ts 997.",
+      "ideas": [],
+      "nextStep": "Découper generator-map/web/app.ts.",
+      "where": [
+        "apps/generator-map"
+      ],
+      "tasks": [
+        {
+          "id": "map",
+          "title": "generator-map : app.ts et inspector.ts",
+          "state": "todo",
+          "effort": "M",
+          "where": [
+            "apps/generator-map"
+          ]
+        },
+        {
+          "id": "anim",
+          "title": "generator-animation : app.ts",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "apps/generator-animation"
+          ]
+        },
+        {
+          "id": "rigger",
+          "title": "asset-voxel-rigger : main.ts",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "vieux",
+          "title": "Vérifier et supprimer les vieilles pages (composer-3.1.html, building_config_editor.html)",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "hud-et-menus-de-partie",
+      "title": "Menus de partie (titre, pause, options)",
+      "area": "game-iso",
+      "tags": [
+        "interface"
+      ],
+      "dependsOn": [
+        "boucle-de-jeu"
+      ],
+      "score": 62,
+      "scoreWhy": "Indispensable pour une démo ; dépend seulement de la boucle de jeu.",
+      "effort": "M",
+      "why": "Un joueur a besoin d'un écran titre, d'un menu pause et d'options. Le menu actuel est un menu d'édition.",
+      "state": "main.ts démarre directement le jeu. Pas de pause (seul visibilitychange arrête le rendu). Pas d'options, pas d'écran de chargement ni d'erreur.",
+      "ideas": [],
+      "nextStep": "Faire le menu pause (Échap).",
+      "where": [
+        "apps/game-iso/web/js/menu",
+        "apps/game-iso/web/indexIso.html"
+      ],
+      "tasks": [
+        {
+          "id": "titre",
+          "title": "Écran titre : nouvelle partie, continuer, options",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "pause",
+          "title": "Menu pause sur Échap",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "options",
+          "title": "Options : touches, volume, graphismes",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "chargement",
+          "title": "Écran de chargement (pendant initWorker)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "erreur",
+          "title": "Écran d'erreur lisible (au lieu de console.error)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "mode-joueur",
+          "title": "Cacher les menus d'édition en mode joueur",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "hud-de-partie",
+      "title": "HUD de partie et notifications",
+      "area": "game-iso",
+      "tags": [
+        "interface",
+        "gameplay"
+      ],
+      "dependsOn": [
+        "evenements-de-partie"
+      ],
+      "score": 52,
+      "scoreWhy": "Le joueur doit voir ses ressources et son objectif ; attend les événements.",
+      "effort": "S",
+      "why": "Un HUD minimal montre au joueur ce qu'il a et ce qu'il doit faire.",
+      "state": "Pas de HUD (rien sur ressources, objectif, vie). Pas de notifications. Mini-carte présente (clic seulement).",
+      "ideas": [],
+      "nextStep": "Afficher les ressources à partir de l'événement « inventaire changé ».",
+      "where": [
+        "apps/game-iso/web/js"
+      ],
+      "tasks": [
+        {
+          "id": "ressources",
+          "title": "Ressources en haut de l'écran",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "objectif",
+          "title": "Objectif en cours",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "toasts",
+          "title": "Notifications courtes (objet gagné, bâtiment posé)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "minicarte",
+          "title": "Mini-carte : position du joueur et zoom",
+          "state": "doing",
+          "effort": "S",
+          "where": [
+            "apps/game-iso/web/indexIso.html"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ecran-inventaire",
+      "title": "Écran d'inventaire et menu de construction",
+      "area": "game-iso",
+      "tags": [
+        "interface",
+        "gameplay"
+      ],
+      "dependsOn": [
+        "recolte-et-ressources"
+      ],
+      "score": 44,
+      "scoreWhy": "Le joueur doit voir et utiliser ses objets ; aujourd'hui éclaté en dialogues.",
+      "effort": "M",
+      "why": "Un écran d'inventaire unique et un menu de construction avec les coûts rendent les actions claires.",
+      "state": "itemsBoxDialog et potionListDialog séparés, pas d'écran dédié. buildingMenu existe (menu d'édition).",
+      "ideas": [],
+      "nextStep": "Faire l'écran d'inventaire.",
+      "where": [
+        "apps/game-iso/web/js/menu"
+      ],
+      "tasks": [
+        {
+          "id": "ecran",
+          "title": "Écran d'inventaire (touche I)",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "fusion",
+          "title": "Fusionner boîte d'objets et liste de potions dans cet écran",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "apps/game-iso/web/js/menu/dialogs"
+          ]
+        },
+        {
+          "id": "construction",
+          "title": "Menu de construction avec les coûts",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "raccourcis",
+          "title": "Raccourcis clavier pour les bâtiments",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "son-et-musique",
+      "title": "Son et musique",
+      "area": "game-iso",
+      "tags": [
+        "content"
+      ],
+      "dependsOn": [
+        "evenements-de-partie"
+      ],
+      "score": 38,
+      "scoreWhy": "Fait beaucoup pour le ressenti, mais rien n'existe et ce n'est pas bloquant.",
+      "effort": "M",
+      "why": "Un jeu sans son paraît vide.",
+      "state": "Aucun son ni musique.",
+      "ideas": [],
+      "nextStep": "Ajouter le module audio.",
+      "where": [
+        "apps/game-iso/web"
+      ],
+      "tasks": [
+        {
+          "id": "module",
+          "title": "Module audio côté page, qui écoute les événements",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "pas",
+          "title": "Sons de pas et de pose",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "ui",
+          "title": "Sons d'interface",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "musique",
+          "title": "Musique d'ambiance par thème de ville",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "volume",
+          "title": "Réglage du volume (dans les options)",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "menus-tactiles",
+      "title": "Finir la revue des menus (REVIEW-PROPOSAL)",
+      "area": "game-iso",
+      "tags": [
+        "interface",
+        "quality"
+      ],
+      "dependsOn": [],
+      "score": 34,
+      "scoreWhy": "Bugs presque tous corrigés ; il reste le refactor des menus.",
+      "effort": "M",
+      "why": "Les menus d'édition doivent rester simples à changer avant d'ajouter les menus de partie.",
+      "state": "Bugs B1 à B9 corrigés, tactile fait (Phase 3). Ouverts : B10 (force du pinceau), B11 à vérifier, taille du pinceau par outil, Phases 2 et 4 (état unique, onSelect, toolId, destroy, CSS, radio).",
+      "ideas": [],
+      "nextStep": "Corriger B10.",
+      "where": [
+        "apps/game-iso/web/js/menu/REVIEW-PROPOSAL.md"
+      ],
+      "tasks": [
+        {
+          "id": "bugs",
+          "title": "Bugs B1 à B9",
+          "state": "done"
+        },
+        {
+          "id": "tactile",
+          "title": "Tactile : cibles, swipe, paysage",
+          "state": "done"
+        },
+        {
+          "id": "b10",
+          "title": "B10 : force du pinceau (réglage moteur manquant)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "b11",
+          "title": "B11 : vérifier le commentaire HTML cassé",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "apps/game-iso/web/indexIso.html"
+          ]
+        },
+        {
+          "id": "pinceau",
+          "title": "Taille du pinceau par outil ou globale (à décider)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "etat",
+          "title": "Phase 2 : état unique et callbacks onSelect/onParam",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "phase-4",
+          "title": "Phase 4 : toolId, destroy, CSS, radio",
+          "state": "todo",
+          "effort": "M"
+        }
+      ]
+    },
+    {
+      "id": "aide-et-tutoriel",
+      "title": "Aide et tutoriel",
+      "area": "game-iso",
+      "tags": [
+        "interface"
+      ],
+      "dependsOn": [
+        "boucle-de-jeu"
+      ],
+      "score": 30,
+      "scoreWhy": "Utile pour la démo ; attend la boucle.",
+      "effort": "S",
+      "why": "Un nouveau joueur doit comprendre les touches et le but sans aide extérieure.",
+      "state": "Pas d'aide ni de tutoriel. Infos de tuile au survol seulement ; pas d'infobulles sur les boutons.",
+      "ideas": [],
+      "nextStep": "Ajouter les infobulles.",
+      "where": [
+        "apps/game-iso/web/js/menu"
+      ],
+      "tasks": [
+        {
+          "id": "infobulles",
+          "title": "Infobulles sur les boutons des menus",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "touches",
+          "title": "Écran d'aide des touches (touche H)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "tutoriel",
+          "title": "Tutoriel de la première partie",
+          "state": "todo",
+          "effort": "M"
+        }
+      ]
+    },
+    {
+      "id": "decouper-headmenu",
+      "title": "Découper les gros fichiers de game-iso",
+      "area": "game-iso",
+      "tags": [
+        "quality"
+      ],
+      "dependsOn": [],
+      "score": 26,
+      "scoreWhy": "headMenu.ts fait 1194 lignes ; à faire avec la revue des menus.",
+      "effort": "M",
+      "why": "Les gros fichiers de la page ralentissent l'ajout des menus de partie.",
+      "state": "headMenu.ts 1194, stylesIso.css 915, potionListDialog.ts 488, assetMenu.ts 431, craftPotionDialog.ts 408.",
+      "ideas": [],
+      "nextStep": "Découper headMenu.ts.",
+      "where": [
+        "apps/game-iso/web/js/menu/headMenu.ts"
+      ],
+      "tasks": [
+        {
+          "id": "headmenu",
+          "title": "Découper headMenu.ts",
+          "state": "todo",
+          "effort": "M",
+          "where": [
+            "apps/game-iso/web/js/menu/headMenu.ts"
+          ]
+        },
+        {
+          "id": "css",
+          "title": "Découper stylesIso.css par partie",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "apps/game-iso/web/stylesIso.css"
+          ]
+        },
+        {
+          "id": "dialogs",
+          "title": "Alléger les dialogues de potions",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "monde-3d",
+      "title": "Direction 3D : choisir son rôle",
+      "area": "game-3d",
+      "tags": [
+        "business"
+      ],
+      "dependsOn": [],
+      "score": 44,
+      "scoreWhy": "Décision qui oriente toute la zone 3D.",
+      "effort": "S",
+      "why": "game-world3d permet de marcher dans le monde en 3D. Deux rendus coûtent cher : il faut décider le rôle de chacun.",
+      "state": "Prototype avancé : 18 fichiers, environ 4 100 lignes. Marche, course, saut, première personne, vue libre et satellite, sauvegarde des mondes. L'ancienne page game-iso-3d est supprimée (20/12).",
+      "ideas": [],
+      "nextStep": "Choisir le rôle de la 3D.",
+      "where": [
+        "apps/game-world3d/.agent/AGENT.md"
+      ],
+      "tasks": [
+        {
+          "id": "ancienne-page",
+          "title": "Supprimer l'ancienne page indexIsoThree.html",
+          "state": "done"
+        },
+        {
+          "id": "options",
+          "title": "Lister les options : jeu en 3D, vue bonus, outil",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "decider",
+          "title": "Décider ici (VALIDATE / REJECTED)",
+          "state": "todo",
+          "effort": "S"
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-20T12:00:00Z",
+        "text": "L'ancienne page 3D est supprimée, comme tu l'as demandé. Il reste à choisir le rôle de la 3D."
+      }
     },
     {
       "id": "isoler-la-3d",
@@ -609,24 +2180,122 @@
         "nettoyage-structure"
       ],
       "score": 34,
-      "scoreWhy": "Prévu par le skill de structure ; attend le choix du rôle de la 3D.",
+      "scoreWhy": "Étape 3b du REFACTOR-PLAN ; attend le choix du rôle de la 3D.",
       "effort": "M",
       "why": "Le skill de structure veut la 3D isolée au-dessus de la 2D : iso-3d/, libs/3d-engine, libs/3d-web. La 2D doit marcher sans la 3D.",
-      "state": "game-world3d est encore dans apps/ ; les liens 3D du menu sont dans appNav.ts.",
-      "ideas": [
-        "Déplacer game-world3d vers iso-3d/ avec serve3d.ts.",
-        "Sortir les helpers three.js vers libs/3d-web."
-      ],
-      "nextStep": "Suivre les étapes 3D du REFACTOR-PLAN avec le skill de structure.",
+      "state": "libs/3d-web/character existe (7 fichiers). iso-3d/ et libs/3d-engine absents. webServer.ts monte encore game-world3d en dur. Pas d'alias dans deno.json.",
+      "ideas": [],
+      "nextStep": "Suivre l'étape 3b avec le skill de structure.",
       "where": [
         "apps/game-world3d",
-        ".agent/cleaner/SKILL-clean-structure.md",
         ".agent/cleaner/REFACTOR-PLAN.md"
+      ],
+      "tasks": [
+        {
+          "id": "character",
+          "title": "Rig des personnages dans libs/3d-web/character",
+          "state": "done",
+          "where": [
+            "libs/3d-web/character"
+          ]
+        },
+        {
+          "id": "dossier",
+          "title": "Créer iso-3d/ et y déplacer game-world3d",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "serve3d",
+          "title": "iso-3d/serve3d.ts, chargé par webServer.ts seulement s'il existe",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "webServer.ts"
+          ]
+        },
+        {
+          "id": "appnav",
+          "title": "Le lien 3D du menu vient de serve3d.ts",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "libs/web/appNav.ts"
+          ]
+        },
+        {
+          "id": "voxelenv",
+          "title": "Déplacer libs/web/voxelEnvThree.ts vers libs/3d-web",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "libs/web/voxelEnvThree.ts"
+          ]
+        },
+        {
+          "id": "alias",
+          "title": "Alias @iso-3d/ @3d-engine/ @3d-web/ dans deno.json",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "no-3d-test",
+          "title": "Test libs/tests/no_3d_test.ts : la 2D n'importe rien de la 3D",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "pont-3d-par-protocole",
+      "title": "La 3D lit le jeu par le protocole",
+      "area": "game-3d",
+      "tags": [
+        "quality"
+      ],
+      "dependsOn": [
+        "nettoyage-structure"
+      ],
+      "score": 36,
+      "scoreWhy": "Étape 3 du REFACTOR-PLAN (option A) ; supprime des imports interdits.",
+      "effort": "M",
+      "why": "La 3D importe des classes du jeu en direct. Elle doit passer par le protocole, comme la page 2D.",
+      "state": "actors.ts importe CityEntity et World de iso-game ; flora.ts importe une fonction de rendu du jeu.",
+      "ideas": [],
+      "nextStep": "Faire passer actors.ts par le protocole.",
+      "where": [
+        "apps/game-world3d/web/actors.ts"
+      ],
+      "tasks": [
+        {
+          "id": "actors",
+          "title": "actors.ts passe par le protocole",
+          "state": "todo",
+          "effort": "M",
+          "where": [
+            "apps/game-world3d/web/actors.ts"
+          ]
+        },
+        {
+          "id": "flora",
+          "title": "flora.ts n'importe plus iso-game",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "apps/game-world3d/web/flora.ts"
+          ]
+        },
+        {
+          "id": "known",
+          "title": "Retirer ces lignes de la liste KNOWN",
+          "state": "todo",
+          "effort": "S"
+        }
       ]
     },
     {
       "id": "tests-pont-3d",
-      "title": "Tests du pont 2D → 3D",
+      "title": "Tests de la 3D",
       "area": "game-3d",
       "tags": [
         "quality"
@@ -635,17 +2304,123 @@
         "isoler-la-3d"
       ],
       "score": 26,
-      "scoreWhy": "Protège la 3D une fois rangée ; pas avant.",
+      "scoreWhy": "Protège la 3D une fois rangée.",
       "effort": "S",
-      "why": "game-world3d n'a pas de tests. Le pont qui transforme les données 2D en scène 3D doit être testé pour ne pas casser quand la 2D change.",
+      "why": "game-world3d n'a aucun test : seulement une vérification manuelle dans le navigateur.",
       "state": "Aucun test dans apps/game-world3d.",
-      "ideas": [
-        "Tester la conversion d'un chunk 2D en données de scène.",
-        "Un test qui vérifie que la 2D n'importe rien de la 3D."
-      ],
+      "ideas": [],
       "nextStep": "Écrire un premier test sur la conversion d'un chunk.",
       "where": [
         "apps/game-world3d/.agent/AGENT.md"
+      ],
+      "tasks": [
+        {
+          "id": "chunk",
+          "title": "Tester la conversion d'un chunk 2D en données de scène",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "save",
+          "title": "Tester la sauvegarde d'un monde",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "personnages-3d",
+      "title": "Personnages en 3D",
+      "area": "game-3d",
+      "tags": [
+        "gameplay"
+      ],
+      "dependsOn": [
+        "monde-3d"
+      ],
+      "score": 22,
+      "scoreWhy": "Utile si la 3D devient le jeu ; attend la décision.",
+      "effort": "M",
+      "why": "Les personnages 3D existent mais ne sont ni sauvés, ni bien posés sur le terrain.",
+      "state": "Rig dans libs/3d-web/character. Non sauvés avec le monde ; marchent seulement sur terre sèche ; flottent sur les pentes.",
+      "ideas": [],
+      "nextStep": "Attendre la décision sur la 3D.",
+      "where": [
+        "libs/3d-web/character"
+      ],
+      "tasks": [
+        {
+          "id": "rig",
+          "title": "Rig et animation des personnages",
+          "state": "done"
+        },
+        {
+          "id": "sauver",
+          "title": "Sauver les personnages avec le monde",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "pentes",
+          "title": "Coller les pieds au terrain sur les pentes",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "eau",
+          "title": "Gérer l'eau et les zones non sèches",
+          "state": "todo",
+          "effort": "S"
+        }
+      ]
+    },
+    {
+      "id": "performance-3d",
+      "title": "Performance et rendu 3D",
+      "area": "game-3d",
+      "tags": [
+        "content"
+      ],
+      "dependsOn": [
+        "monde-3d"
+      ],
+      "score": 18,
+      "scoreWhy": "Déjà correct (LOD fait) ; améliorations plus tard.",
+      "effort": "M",
+      "why": "Les grands mondes doivent rester fluides.",
+      "state": "Budget de 6 ms par image, LOD par paliers fait, ombres réglables. chunks.ts fait 1012 lignes. Fusion des chunks lointains et eau : idées.",
+      "ideas": [],
+      "nextStep": "Attendre la décision sur la 3D.",
+      "where": [
+        "apps/game-world3d/web/chunks.ts"
+      ],
+      "tasks": [
+        {
+          "id": "lod",
+          "title": "LOD par paliers et budget par image",
+          "state": "done"
+        },
+        {
+          "id": "fusion",
+          "title": "Fusionner les chunks lointains",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "eau",
+          "title": "Rendu de l'eau",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "chunks",
+          "title": "Découper chunks.ts (1012 lignes)",
+          "state": "todo",
+          "effort": "S",
+          "where": [
+            "apps/game-world3d/web/chunks.ts"
+          ]
+        }
       ]
     }
   ]

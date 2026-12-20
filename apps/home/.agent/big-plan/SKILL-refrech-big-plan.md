@@ -1,19 +1,23 @@
 ---
 name: refresh-big-plan
-description: Refreshes "The big plan" (/home/big-plan.html), the master plan of the ZeoIsoDeno indie game - which tools, engine parts, menus, interactions and actions to build, and what comes next - split by area (libs, iso-game, apps, game-iso, game-3d, project) with the dependencies between sections. Reads what the owner wrote on the page (VALIDATE / TO REFINE / REJECTED, comments, order, new ideas), refreshes the module docs and explores the code through Haiku sub agents, then rewrites apps/home/.agent/big-plan/plan.json. Use it when someone says "refresh the big plan", "update the plan", "what is next?", "grand plan", after the owner reviewed the page, or after a big feature landed.
+description: Refreshes "The big plan" (/home/big-plan.html), the full backlog dashboard of the ZeoIsoDeno indie game - which tools, engine parts, menus, interactions and actions to build, what is done and what comes next - split by area (libs, iso-game, apps, game-iso, game-3d, project), each section with its tasks (sub-sections, todo/doing/done) and the dependencies between sections. Reads what the owner wrote on the page (VALIDATE / TO REFINE / REJECTED, comments, order, new ideas), refreshes the module docs and explores the code through Haiku sub agents, then rewrites apps/home/.agent/big-plan/plan.json. Use it when someone says "refresh the big plan", "update the plan", "what is next?", "grand plan", after the owner reviewed the page, or after a big feature landed.
 ---
 
 # Refresh the big plan
 
-The page `/home/big-plan.html` shows the master plan. Its interface
+The page `/home/big-plan.html` is the **full backlog dashboard** of the
+project: progress per area, the next tasks ready to start, then every
+section with its **tasks** (sub-sections). It must be detailed: every open
+item the explorers find (plans, reviews, TODOs, missing tests, gaps for a
+playable game) is a task somewhere. Its interface
 (titles, buttons, filters, area and tag labels) is **English**, like every
 app of the project. Only the **text of the plan** (`plan.json`: summary,
 sections, `agentNote`) is **French**. Two files feed it:
 
 | File | Written by | Holds |
 |---|---|---|
-| `apps/home/.agent/big-plan/plan.json` | **this skill** | the sections: area, dependencies, idea, tags, score, state, next step, agent's answer |
-| `apps/home/.agent/big-plan/review.json` | the page (the owner) | per section: status, comment; the owner's order; new ideas |
+| `apps/home/.agent/big-plan/plan.json` | **this skill** | the sections: area, dependencies, tasks, idea, tags, score, state, next step, agent's answer |
+| `apps/home/.agent/big-plan/review.json` | the page (the owner) | per section and per task (`<section>/<task>`): status, comment; the owner's order; new ideas |
 
 Never edit `review.json` by hand, except to empty `newIdeas` in step 6.
 Types and checks of both: `apps/home/web/big-plan/model.ts`.
@@ -70,8 +74,11 @@ deno run --allow-read apps/home/.agent/big-plan/bigPlanReport.ts
 ```
 
 It prints, area by area: each section with its status, comment (and whether
-it is newer than the agent's last answer), its dependencies both ways; then
-the new ideas and the problems of `plan.json`. Rules for each status:
+it is newer than the agent's last answer), its dependencies both ways, its
+task progress, and the verdicts and comments on its tasks; then the new
+ideas and the problems of `plan.json`. A verdict on a task works like on a
+section (below), for that task only: `rejected` → remove the task or mark it
+parked in its `detail`; `refine` → rewrite or split it. Rules for each status:
 
 | Status | What to do |
 |---|---|
@@ -96,15 +103,17 @@ from step 2:
 > `<plan.json gitHead>`. Sections of this area: `<id: title, nextStep>` ….
 > 1. Run `git log --oneline <gitHead>..HEAD -- <folders>` and
 >    `git status --short -- <folders>`: what changed since the last plan.
-> 2. For each section: is it done, started, or not started? Give the facts
->    and the paths that prove it (read headers, exports, tests, TODOs; do
->    not copy code).
+> 2. For each section and each of its tasks: done, doing or todo? Give the
+>    facts and the paths that prove it (read headers, exports, tests, TODOs;
+>    do not copy code). Propose concrete sub-tasks (3–8 per section), each
+>    one session to a few days of work.
 > 3. Read the plans and reviews of the area (`.agent/**/*.md` in it): open
 >    items, with file and line.
 > 4. New needs you see for a playable game in this area (missing menus,
 >    actions, tools, engine parts), and what each one would depend on.
 > 5. Cross links you notice that break `.agent/cleaner/SKILL-clean-structure.md`.
-> Report in at most 350 words, with paths. Facts only, no code.
+> Report in at most 700 words, grouped by topic, each item as
+> `title | done/doing/todo | paths`. Facts only, no code.
 
 Folders per area: `libs` → `libs/`; `iso-game` → `iso-game/`; `apps` →
 `apps/` except `game-iso`, `game-world3d`, `home`; `game-iso` →
@@ -138,6 +147,13 @@ Each section (`PlanSection` in `model.ts`):
 - `title`, `why`, `state` (what exists today, with facts from the reports),
   `ideas` (2–6 bullets), `nextStep` (one concrete step), `where` (paths to
   open first, inside its area, they must exist);
+- `tasks`: the sub-sections, **3 to 8 per section**, in the order to do them.
+  Each task (`PlanTask`): `id` kebab-case, stable, unique in the section;
+  `title` (one action, French); `state` `todo` / `doing` / `done` from the
+  explorers' facts (keep done tasks: they show progress); optional `detail`
+  (one sentence, the fact or the line that proves it), `effort` S/M/L,
+  `where` (paths, must exist). A section with every task done is finished:
+  keep it one refresh so the owner sees it, then remove it;
 - `tags`: 0–3 topic tags of `TAGS` in `model.ts` (`interface`, `tools`,
   `gameplay`, `content`, `generators`, `infra`, `quality`, `business`). The
   area already says engine, iso-game or 3D;
@@ -154,7 +170,12 @@ Each section (`PlanSection` in `model.ts`):
 
 Also set the top fields: `refreshedAt` (ISO date), `gitHead`
 (`git rev-parse --short HEAD`), `summary` (3–5 sentences: where the game is,
-the top 3 next steps). 10 to 30 sections; merge before adding.
+the top 3 next steps). 30 to 60 sections, 150 to 300 tasks: detailed, but a
+task is never a single line of code. Merge sections before adding.
+
+The plan is large: write it with a short script (in the scratchpad) that
+builds the JSON from helper functions, rather than by hand, and keep the
+ids of the previous `plan.json`.
 
 All text of `plan.json` is **French**: the only French content of the
 project. Simple words, short sentences. Ids, areas, tags and every label of
@@ -169,11 +190,12 @@ deno check apps/home/web/bigPlan.ts
 deno run --allow-read apps/home/.agent/big-plan/bigPlanReport.ts
 ```
 
-The tests must pass (valid plan, paths exist, no cycle, no dependency against
-the direction) and the report must end with "plan.json problems: none".
+The tests must pass (valid plan, tasks valid, paths of sections and tasks
+exist, no cycle, no dependency against the direction) and the report must end with "plan.json problems: none".
 Then remove the handled entries from `newIdeas` in `review.json` (only those
 you turned into or merged with a section).
 
-Report in a few lines (French): sections added / changed / parked per area,
-the top 3 by score with what they wait for, the doc sub agent's result, cross
+Report in a few lines (French): sections and tasks added / changed / done /
+parked per area, the task progress, the top 3 by score with what they wait
+for, the doc sub agent's result, cross
 links the explorers found (for the Cleaner), and questions for the owner.

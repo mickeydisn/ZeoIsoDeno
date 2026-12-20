@@ -1,6 +1,6 @@
 /**
  * The big plan stays readable by its page: plan.json and review.json are valid,
- * and every path a section names exists.
+ * and every path a section or a task names exists.
  */
 import { assertEquals } from "@std/assert";
 import { loadPlan, loadReview } from "../bigPlan.ts";
@@ -28,7 +28,7 @@ Deno.test("review.json is valid", async () => {
 Deno.test("every path of the plan exists", async () => {
   const missing: string[] = [];
   for (const s of (await loadPlan()).sections) {
-    for (const p of s.where) {
+    for (const p of [...s.where, ...(s.tasks ?? []).flatMap((t) => t.where ?? [])]) {
       try {
         await Deno.stat(new URL(p, ROOT));
       } catch {

@@ -1,12 +1,14 @@
 /// <reference lib="dom" />
 /**
- * Big plan page (big-plan.html): the sections of plan.json (their text is
- * French, the page itself English like every app), each
- * closed by default, grouped by area (libs, iso-game, apps, game-iso, game-3d,
- * project) with their dependencies, that the owner orders (drag or ↑ ↓ inside
- * an area), comments and marks
- * VALIDATE / TO REFINE / REJECTED. Every change is saved to review.json
- * (PUT /home/api/big-plan). Model: big-plan/model.ts.
+ * Big plan page (big-plan.html): the backlog dashboard of the project.
+ * Top: progress per area and the next tasks ready to start. Below: the
+ * sections of plan.json (their text is French, the page itself English like
+ * every app) grouped by area (libs, iso-game, apps, game-iso, game-3d,
+ * project), closed by default, with their dependencies and their tasks
+ * (sub-sections). The owner orders sections (drag or ↑ ↓ inside an area),
+ * comments sections and tasks and marks them VALIDATE / TO REFINE / REJECTED.
+ * Every change is saved to review.json (PUT /home/api/big-plan).
+ * Model: big-plan/model.ts.
  */
 import { mountAppNav } from "../../../libs/web/appNav.ts";
 import { byId, h } from "../../../libs/web/dom.ts";
@@ -18,15 +20,19 @@ import {
   EFFORTS,
   emptyPlan,
   emptyReview,
+  neededBy,
   ownerOrder,
   type Plan,
   type PlanSection,
+  type PlanTask,
+  progress,
   type Review,
   type Status,
   STATUSES,
   TAGS,
   type TagId,
-  neededBy,
+  TASK_STATES,
+  taskKey,
   unanswered,
 } from "./big-plan/model.ts";
 
@@ -34,13 +40,18 @@ const API = "/home/api/big-plan";
 const STATUS_ORDER: (Status | "none")[] = ["validate", "refine", "none", "rejected"];
 /** The three buttons (a click again on the pressed one clears the status). */
 const VERDICTS: Record<Status, string> = { validate: "VALIDATE", refine: "TO REFINE", rejected: "REJECTED" };
+const VERDICT_ICONS: Record<Status, string> = { validate: "✓", refine: "~", rejected: "✕" };
+const NEXT_UP = 10;
 
 let plan: Plan = emptyPlan();
 let review: Review = emptyReview();
 let sort: "owner" | "score" | "status" | "deps" = "owner";
 let usersOf = new Map<string, string[]>();
+let hideDone = false;
 const shownTags = new Set<TagId>();
 const openIds = new Set<string>();
+/** Tasks whose comment box is open. */
+const openComments = new Set<string>();
 
 // ---------------------------------------------------------------- save
 
@@ -64,17 +75,23 @@ function save(delay = 500): void {
   }, delay);
 }
 
-const item = (id: string) => (review.items[id] ??= {});
-const touch = (id: string) => (item(id).updatedAt = new Date().toISOString());
+const item = (key: string) => (review.items[key] ??= {});
+const touch = (key: string) => (item(key).updatedAt = new Date().toISOString());
+
+function setVerdict(key: string, st: Status): void {
+  const cur = item(key);
+  cur.status = cur.status === st ? undefined : st;
+  touch(key);
+  render();
+  save(0);
+}
 
 // ---------------------------------------------------------------- order
 
-/** The owner's order, completed with every section (so a move is always well defined). */
-function fullOrder(): string[] {
-  return ownerOrder(plan.sections, review.order).map((s) => s.id);
-}
-
 const sectionOf = (id: string) => plan.sections.find((s) => s.id === id);
+
+/** The owner's order, completed with every section (so a move is always well defined). */
+const fullOrder = () => ownerOrder(plan.sections, review.order).map((s) => s.id);
 
 function moveTo(id: string, targetId: string, after: boolean): void {
   if (sectionOf(id)?.area !== sectionOf(targetId)?.area) return; // order is kept inside an area
@@ -107,11 +124,85 @@ function sorted(): PlanSection[] {
   return list;
 }
 
-// ---------------------------------------------------------------- render
+// ---------------------------------------------------------------- dashboard
+
+/** A section is ready when every section it depends on has all its tasks done. */
+function isReady(s: PlanSection): boolean {
+  return s.dependsOn.every((d) => {
+    const dep = sectionOf(d);
+    return !dep || (dep.tasks.length > 0 && dep.tasks.every((t) => t.state === "done"));
+  });
+}
+
+const rejected = (key: string) => review.items[key]?.status === "rejected";
+
+/** The next tasks: the first open task of each ready, not rejected section, best score first. */
+function nextUp(): { s: PlanSection; t: PlanTask }[] {
+  return plan.sections
+    .filter((s) => !rejected(s.id) && isReady(s))
+    .map((s) => ({ s, t: s.tasks.find((t) => t.state !== "done" && !rejected(taskKey(s.id, t.id))) }))
+    .filter((x): x is { s: PlanSection; t: PlanTask } => !!x.t)
+    .sort((a, b) => (review.items[b.s.id]?.status === "validate" ? 1 : 0) - (review.items[a.s.id]?.status === "validate" ? 1 : 0) || b.s.score - a.s.score)
+    .slice(0, NEXT_UP);
+}
+
+const bar = (p: { done: number; doing: number; total: number }) =>
+  h(
+    "span",
+    { class: "bar", title: `${p.done} done, ${p.doing} in progress, ${p.total} tasks` },
+    h("span", { class: "bar-done", style: { width: `${p.total ? (p.done / p.total) * 100 : 0}%` } }),
+    h("span", { class: "bar-doing", style: { width: `${p.total ? (p.doing / p.total) * 100 : 0}%` } }),
+  );
+
+function renderDashboard(): void {
+  const all = progress(plan.sections);
+  const cards = AREA_ORDER.map((area) => {
+    const list = plan.sections.filter((s) => s.area === area);
+    if (!list.length) return false;
+    const p = progress(list);
+    const verdicts = list.filter((s) => review.items[s.id]?.status).length;
+    return h(
+      "a",
+      { class: "dash-card", href: `#area-${area}` },
+      h("strong", {}, AREAS[area].label),
+      h("span", { class: "dash-num" }, `${p.done}/${p.total}`),
+      bar(p),
+      h("span", { class: "hint" }, `${list.length} sections · ${p.doing} in progress · ${verdicts} reviewed`),
+    );
+  });
+  const next = nextUp().map(({ s, t }) => {
+    const link = h("button", { type: "button", class: "next-link" }, h("span", { lang: "fr" }, t.title));
+    link.addEventListener("click", () => goTo(s.id));
+    return h(
+      "li",
+      {},
+      h("span", { class: `state ${t.state}` }, TASK_STATES[t.state]),
+      link,
+      h("span", { class: "hint", lang: "fr" }, s.title),
+      h("span", { class: "tag" }, AREAS[s.area].label),
+      t.effort && h("span", { class: "tag" }, t.effort),
+      h("span", { class: "score small" }, s.score),
+    );
+  });
+  byId("dashboard").replaceChildren(
+    h(
+      "div",
+      { class: "dash-total" },
+      h("strong", {}, `${all.done}/${all.total} tasks done`),
+      bar(all),
+      h("span", { class: "hint" }, `${all.doing} in progress · ${plan.sections.length} sections`),
+    ),
+    h("div", { class: "dash-cards" }, ...cards),
+    h("h3", {}, "Next up", h("span", { class: "hint" }, " — first open task of each section ready to start (its dependencies done)")),
+    next.length ? h("ol", { class: "next-up" }, ...next) : h("p", { class: "hint" }, "No task ready."),
+  );
+}
+
+// ---------------------------------------------------------------- sections
 
 const tagChip = (t: TagId) => h("span", { class: "tag" }, TAGS[t] ?? t);
 
-/** Opens a section and scrolls to it (a dependency link). */
+/** Opens a section and scrolls to it (a dependency link, a next-up task). */
 function goTo(id: string): void {
   openIds.add(id);
   if (shownTags.size && !sectionOf(id)?.tags.some((t) => shownTags.has(t))) shownTags.clear();
@@ -119,7 +210,7 @@ function goTo(id: string): void {
   document.getElementById(`s-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-/** The links to other sections: title, area, the owner's verdict. */
+/** The links to other sections: title, area, progress, the owner's verdict. */
 function depLinks(ids: string[]): HTMLElement {
   const ul = h("ul", { class: "deps" });
   for (const id of ids) {
@@ -127,12 +218,14 @@ function depLinks(ids: string[]): HTMLElement {
     const st = review.items[id]?.status;
     const link = h("button", { type: "button", class: "dep-link" }, h("span", { lang: "fr" }, d?.title ?? id));
     link.addEventListener("click", () => goTo(id));
+    const p = d && progress([d]);
     ul.append(
       h(
         "li",
         {},
         link,
         d && h("span", { class: "tag" }, AREAS[d.area].label),
+        p && h("span", { class: "hint mono" }, `${p.done}/${p.total}`),
         st && h("span", { class: `badge ${st}` }, STATUSES[st]),
       ),
     );
@@ -140,27 +233,67 @@ function depLinks(ids: string[]): HTMLElement {
   return ul;
 }
 
-function sectionBody(s: PlanSection): HTMLElement {
-  const it = review.items[s.id] ?? {};
-  const comment = h("textarea", { rows: 3, placeholder: "Your comment for Claude…", value: it.comment ?? "" });
-  comment.addEventListener("input", () => {
-    item(s.id).comment = comment.value;
-    touch(s.id);
+function commentBox(key: string, rows: number, placeholder: string): HTMLTextAreaElement {
+  const box = h("textarea", { rows, placeholder, value: review.items[key]?.comment ?? "" });
+  box.addEventListener("input", () => {
+    item(key).comment = box.value;
+    touch(key);
     save();
   });
+  return box;
+}
+
+function taskRow(s: PlanSection, t: PlanTask): HTMLElement {
+  const key = taskKey(s.id, t.id);
+  const it = review.items[key];
+  const verdicts = h("span", { class: "task-verdicts" });
+  for (const st of Object.keys(VERDICTS) as Status[]) {
+    const on = it?.status === st;
+    const btn = h(
+      "button",
+      { type: "button", class: `${st}${on ? " on" : ""}`, title: VERDICTS[st], attrs: { "aria-pressed": String(on) } },
+      VERDICT_ICONS[st],
+    );
+    btn.addEventListener("click", () => setVerdict(key, st));
+    verdicts.append(btn);
+  }
+  const hasComment = !!it?.comment?.trim();
+  const talk = h("button", { type: "button", class: `talk${hasComment ? " on" : ""}`, title: "Comment" }, "💬");
+  talk.addEventListener("click", () => {
+    openComments.has(key) ? openComments.delete(key) : openComments.add(key);
+    render();
+  });
+  return h(
+    "li",
+    { class: `task ${t.state}${it?.status ? ` is-${it.status}` : ""}` },
+    h(
+      "div",
+      { class: "task-line" },
+      h("span", { class: `state ${t.state}` }, TASK_STATES[t.state]),
+      h("span", { class: "task-title", lang: "fr" }, t.title),
+      t.effort && h("span", { class: "tag", title: EFFORTS[t.effort] }, t.effort),
+      unanswered(it, s.agentNote) && h("span", { class: "badge wait" }, "comment waiting"),
+      verdicts,
+      talk,
+    ),
+    t.detail && h("p", { class: "task-detail", lang: "fr" }, t.detail),
+    t.where?.length && h("div", { class: "where" }, ...t.where.map((p) => h("code", { class: "mono" }, p))),
+    (openComments.has(key) || hasComment) && commentBox(key, 2, "Your comment on this task…"),
+  );
+}
+
+function sectionBody(s: PlanSection): HTMLElement {
+  const it = review.items[s.id] ?? {};
   const verdicts = h("div", { class: "verdicts" });
   for (const [st, label] of Object.entries(VERDICTS) as [Status, string][]) {
     const on = it.status === st;
     const btn = h("button", { type: "button", class: `${st}${on ? " on" : ""}`, attrs: { "aria-pressed": String(on) } }, label);
-    btn.addEventListener("click", () => {
-      const cur = item(s.id);
-      cur.status = cur.status === st ? undefined : st;
-      touch(s.id);
-      render();
-      save(0);
-    });
+    btn.addEventListener("click", () => setVerdict(s.id, st));
     verdicts.append(btn);
   }
+  const tasks = s.tasks.filter((t) => !hideDone || t.state !== "done");
+  const users = usersOf.get(s.id) ?? [];
+  const p = progress([s]);
   return h(
     "div",
     { class: "bp-sec-body" },
@@ -168,20 +301,22 @@ function sectionBody(s: PlanSection): HTMLElement {
     h("p", { lang: "fr" }, s.why),
     h("h4", {}, "Where we are"),
     h("p", { lang: "fr" }, s.state),
-    s.ideas.length > 0 && h("h4", {}, "Ideas"),
+    h("h4", {}, `Tasks · ${p.done}/${p.total} done`, hideDone && p.done ? h("span", { class: "hint" }, " (done ones hidden)") : false),
+    tasks.length ? h("ol", { class: "tasks" }, ...tasks.map((t) => taskRow(s, t))) : h("p", { class: "hint" }, "No task."),
+    s.ideas.length > 0 && h("h4", {}, "Ideas for later"),
     s.ideas.length > 0 && h("ul", { lang: "fr" }, ...s.ideas.map((i) => h("li", {}, i))),
     h("h4", {}, "Next step"),
     h("p", { lang: "fr" }, s.nextStep || "—"),
     s.dependsOn.length > 0 && h("h4", {}, "Depends on (do first)"),
     s.dependsOn.length > 0 && depLinks(s.dependsOn),
-    (usersOf.get(s.id) ?? []).length > 0 && h("h4", {}, "Needed by"),
-    (usersOf.get(s.id) ?? []).length > 0 && depLinks(usersOf.get(s.id)!),
+    users.length > 0 && h("h4", {}, "Needed by"),
+    users.length > 0 && depLinks(users),
     h("h4", {}, "Score and effort"),
     h("p", { class: "hint" }, s.score + "/100 — ", h("span", { lang: "fr" }, s.scoreWhy), ` · Effort: ${s.effort} (${EFFORTS[s.effort]})`),
     s.where.length > 0 && h("h4", {}, "Files"),
     s.where.length > 0 && h("div", { class: "where" }, ...s.where.map((p) => h("code", { class: "mono" }, p))),
     s.agentNote && h("div", { class: "note" }, h("strong", {}, "Claude's answer: "), h("span", { lang: "fr" }, s.agentNote.text)),
-    h("div", { class: "review" }, h("h4", {}, "My verdict"), verdicts, comment),
+    h("div", { class: "review" }, h("h4", {}, "My verdict on the section"), verdicts, commentBox(s.id, 3, "Your comment for Claude…")),
   );
 }
 
@@ -197,6 +332,9 @@ function sectionCard(s: PlanSection): HTMLElement {
   const down = h("button", { type: "button", title: "Move down" }, "↓");
   up.addEventListener("click", (e) => (e.preventDefault(), moveBy(s.id, -1)));
   down.addEventListener("click", (e) => (e.preventDefault(), moveBy(s.id, 1)));
+  const users = usersOf.get(s.id) ?? [];
+  const p = progress([s]);
+  const taskComments = s.tasks.filter((t) => unanswered(review.items[taskKey(s.id, t.id)], s.agentNote)).length;
 
   details.append(
     h(
@@ -210,15 +348,16 @@ function sectionCard(s: PlanSection): HTMLElement {
         ...s.tags.map(tagChip),
         s.fromOwner && h("span", { class: "tag" }, "your idea"),
         it?.status && h("span", { class: `badge ${it.status}` }, STATUSES[it.status]),
-        unanswered(it, s.agentNote) && h("span", { class: "badge wait" }, "comment waiting"),
-        s.dependsOn.some((d) => review.items[d]?.status === "rejected") &&
+        (unanswered(it, s.agentNote) || taskComments > 0) && h("span", { class: "badge wait" }, "comment waiting"),
+        s.dependsOn.some((d) => rejected(d)) &&
           h("span", { class: "badge rejected", title: "A section it depends on is rejected" }, "blocked"),
       ),
+      h("span", { class: "sec-progress" }, bar(p), h("span", { class: "hint mono" }, `${p.done}/${p.total}`)),
       h(
         "span",
         { class: "dep-count hint", title: "Depends on · needed by" },
         s.dependsOn.length ? `⬑ ${s.dependsOn.length}` : "",
-        (usersOf.get(s.id) ?? []).length ? ` ⬏ ${usersOf.get(s.id)!.length}` : "",
+        users.length ? ` ⬏ ${users.length}` : "",
       ),
       h("span", { class: "bp-sec-move" }, up, down),
       h("span", { class: "score", style: { "--s": String(Math.round(s.score * 0.6)) }, title: "\"Next\" score" }, s.score),
@@ -254,18 +393,37 @@ function sectionCard(s: PlanSection): HTMLElement {
 }
 
 function renderFilter(): void {
-  const bar = byId("tagFilter");
-  bar.replaceChildren();
+  const filter = byId("tagFilter");
+  filter.replaceChildren();
   const used = new Set(plan.sections.flatMap((s) => s.tags));
   const all = h("button", { type: "button", class: `chip${shownTags.size ? "" : " on"}` }, "All");
   all.addEventListener("click", () => (shownTags.clear(), render()));
-  bar.append(all);
+  filter.append(all);
   for (const t of Object.keys(TAGS) as TagId[]) {
     if (!used.has(t)) continue;
     const n = plan.sections.filter((s) => s.tags.includes(t)).length;
     const chip = h("button", { type: "button", class: `chip${shownTags.has(t) ? " on" : ""}` }, `${TAGS[t]} · ${n}`);
     chip.addEventListener("click", () => (shownTags.has(t) ? shownTags.delete(t) : shownTags.add(t), render()));
-    bar.append(chip);
+    filter.append(chip);
+  }
+}
+
+function renderAreas(shown: PlanSection[]): void {
+  const groups = byId("sections");
+  groups.replaceChildren();
+  for (const area of AREA_ORDER) {
+    const list = shown.filter((s) => s.area === area);
+    if (!list.length) continue;
+    const { label, paths } = AREAS[area];
+    const p = progress(list);
+    groups.append(
+      h(
+        "section",
+        { class: "area", id: `area-${area}` },
+        h("h2", {}, label, h("span", { class: "hint mono" }, ` ${paths}`), h("span", { class: "area-progress" }, bar(p), ` ${p.done}/${p.total}`)),
+        h("ol", { class: "sections" }, ...list.map(sectionCard)),
+      ),
+    );
   }
 }
 
@@ -283,34 +441,16 @@ function renderIdeas(): void {
   }
 }
 
-function renderAreas(shown: PlanSection[]): void {
-  const groups = byId("sections");
-  const nav = byId("areaNav");
-  groups.replaceChildren();
-  nav.replaceChildren();
-  for (const area of AREA_ORDER) {
-    const list = shown.filter((s) => s.area === area);
-    if (!list.length) continue;
-    const { label, paths } = AREAS[area];
-    nav.append(h("a", { class: "chip btn", href: `#area-${area}` }, `${label} · ${list.length}`));
-    groups.append(
-      h(
-        "section",
-        { class: "area", id: `area-${area}` },
-        h("h2", {}, label, h("span", { class: "hint mono" }, ` ${paths}`)),
-        h("ol", { class: "sections" }, ...list.map(sectionCard)),
-      ),
-    );
-  }
-}
-
 function render(): void {
+  // Keep the scroll position: a full redraw must not move the page.
+  const y = window.scrollY;
+  renderDashboard();
   renderFilter();
-  const shown = sorted().filter((s) => !shownTags.size || s.tags.some((t) => shownTags.has(t)));
-  renderAreas(shown);
+  renderAreas(sorted().filter((s) => !shownTags.size || s.tags.some((t) => shownTags.has(t))));
   byId("empty").hidden = plan.sections.length > 0;
   byId("toggleAll").textContent = openIds.size ? "Close all" : "Open all";
   renderIdeas();
+  window.scrollTo(0, y);
 }
 
 // ---------------------------------------------------------------- start
@@ -318,7 +458,10 @@ function render(): void {
 async function start(): Promise<void> {
   mountAppNav("home");
   ({ plan, review } = await fetchJson<{ plan: Plan; review: Review }>(API));
-  for (const s of plan.sections) s.dependsOn ??= [];
+  for (const s of plan.sections) {
+    s.dependsOn ??= [];
+    s.tasks ??= [];
+  }
   usersOf = neededBy(plan.sections);
   byId("summary").textContent = plan.summary;
   byId("refreshed").textContent = plan.refreshedAt
@@ -327,6 +470,8 @@ async function start(): Promise<void> {
 
   const sortSel = byId("sort") as HTMLSelectElement;
   sortSel.addEventListener("change", () => ((sort = sortSel.value as typeof sort), render()));
+  const hide = byId("hideDone") as HTMLInputElement;
+  hide.addEventListener("change", () => ((hideDone = hide.checked), render()));
   byId("toggleAll").addEventListener("click", () => {
     if (openIds.size) openIds.clear();
     else for (const s of plan.sections) openIds.add(s.id);

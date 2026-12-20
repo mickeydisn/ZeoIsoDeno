@@ -16,7 +16,7 @@
     <div class="top-row">
       <div class="brand">
         <h1>The big plan</h1>
-        <p>The development plan of the game: tools, engine, menus, actions. And what comes next.</p>
+        <p>The backlog dashboard of the project: tools, engine, menus, actions. What is done, and what comes next.</p>
       </div>
       <div class="status" id="status" role="status" aria-live="polite">Loading the plan…</div>
     </div>
@@ -28,14 +28,14 @@
       <!-- The plan itself (plan.json) is written in French. -->
       <p class="plan-summary" id="summary" lang="fr"></p>
       <p class="hint">
-        Open a section, give your verdict (<strong>VALIDATE</strong>, <strong>TO REFINE</strong>,
-        <strong>REJECTED</strong>) and a comment. Put the sections in your order (drag, or ↑ ↓).
+        Open a section to see its tasks. Give your verdict (<strong>VALIDATE</strong>, <strong>TO REFINE</strong>,
+        <strong>REJECTED</strong>) and a comment on a section, or on one task (✓ ~ ✕ and 💬). Put the sections in your order (drag, or ↑ ↓).
         Sections are grouped by area (as in the structure rules); ⬑ = depends on, ⬏ = needed by.
         Everything saves on its own. Then ask Claude: "refresh the big plan".
       </p>
     </section>
 
-    <nav class="chips area-nav" id="areaNav" aria-label="Areas"></nav>
+    <section class="dashboard" id="dashboard" aria-label="Progress"></section>
 
     <section class="plan-bar">
       <div class="chips" id="tagFilter" aria-label="Filter by tag"></div>
@@ -49,6 +49,7 @@
             <option value="deps">Dependency order</option>
           </select>
         </label>
+        <label class="field inline"><input type="checkbox" id="hideDone"> <span class="hint">Hide done tasks</span></label>
         <button class="btn" type="button" id="toggleAll">Open all</button>
       </div>
     </section>
