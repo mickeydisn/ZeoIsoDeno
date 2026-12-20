@@ -937,7 +937,7 @@
       "name": "HouseIn",
       "variants": [
         {
-          "weight": 2,
+          "weight": 4,
           "name": "deck",
           "assets": [
             { "key": "Wall-Cube_001", "keyR": 0, "h": 3 }
@@ -945,25 +945,9 @@
         },
         {
           "weight": 1,
-          "name": "dome",
-          "assets": [
-            { "key": "Wall-Cube_001", "keyR": 0, "h": 3 },
-            { "key": "Roof-Dome_003", "keyR": 0, "h": 4 }
-          ]
-        },
-        {
-          "weight": 1,
           "name": "antenna",
           "assets": [
             { "key": "Wall-Cube_003", "keyR": 0, "h": 3 }
-          ]
-        },
-        {
-          "weight": 1,
-          "name": "glass dome",
-          "assets": [
-            { "key": "Wall-Cube_001", "keyR": 0, "h": 3 },
-            { "key": "Roof-Dome_009", "keyR": 1, "h": 4 }
           ]
         }
       ]

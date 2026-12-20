@@ -367,22 +367,19 @@
         {
           "weight": 3,
           "assets": [
-            { "key": "Wall-Cube_003", "h": 1 },
-            { "key": "Roof-Dome_004", "h": 2 }
+            { "key": "Wall-Cube_003", "h": 1 }
           ]
         },
         {
           "weight": 2,
           "assets": [
-            { "key": "Wall-Cube_004", "h": 1 },
-            { "key": "Roof-Dome_004", "h": 2 }
+            { "key": "Wall-Cube_004", "h": 1 }
           ]
         },
         {
           "weight": 1,
           "assets": [
-            { "key": "Wall-Cube_005", "h": 1 },
-            { "key": "Roof-Dome_004", "h": 2 }
+            { "key": "Wall-Cube_005", "h": 1 }
           ]
         }
       ]
@@ -965,22 +962,19 @@
         {
           "weight": 3,
           "assets": [
-            { "key": "Wall-Cube_003" },
-            { "key": "Roof-Dome_004", "h": 1 }
+            { "key": "Wall-Cube_003" }
           ]
         },
         {
           "weight": 2,
           "assets": [
-            { "key": "Wall-Cube_004" },
-            { "key": "Roof-Dome_004", "h": 1 }
+            { "key": "Wall-Cube_004" }
           ]
         },
         {
           "weight": 1,
           "assets": [
-            { "key": "Wall-Cube_005" },
-            { "key": "Roof-Dome_004", "h": 1 }
+            { "key": "Wall-Cube_005" }
           ]
         }
       ]
@@ -1202,22 +1196,19 @@
         {
           "weight": 3,
           "assets": [
-            { "key": "Wall-Cube_003" },
-            { "key": "Roof-Dome_004", "h": 1 }
+            { "key": "Wall-Cube_003" }
           ]
         },
         {
           "weight": 2,
           "assets": [
-            { "key": "Wall-Cube_004" },
-            { "key": "Roof-Dome_004", "h": 1 }
+            { "key": "Wall-Cube_004" }
           ]
         },
         {
           "weight": 1,
           "assets": [
-            { "key": "Wall-Cube_005" },
-            { "key": "Roof-Dome_004", "h": 1 }
+            { "key": "Wall-Cube_005" }
           ]
         }
       ]
@@ -1251,24 +1242,21 @@
           "weight": 3,
           "assets": [
             { "key": "Wall-Cube_003" },
-            { "key": "Wall-Cube_003", "h": 1 },
-            { "key": "Roof-Dome_004", "h": 2 }
+            { "key": "Wall-Cube_003", "h": 1 }
           ]
         },
         {
           "weight": 2,
           "assets": [
             { "key": "Wall-Cube_004" },
-            { "key": "Wall-Cube_004", "h": 1 },
-            { "key": "Roof-Dome_004", "h": 2 }
+            { "key": "Wall-Cube_004", "h": 1 }
           ]
         },
         {
           "weight": 1,
           "assets": [
             { "key": "Wall-Cube_005" },
-            { "key": "Wall-Cube_005", "h": 1 },
-            { "key": "Roof-Dome_004", "h": 2 }
+            { "key": "Wall-Cube_005", "h": 1 }
           ]
         }
       ]
@@ -1448,22 +1436,19 @@
         {
           "weight": 3,
           "assets": [
-            { "key": "Wall-Cube_003", "h": 1 },
-            { "key": "Roof-Dome_004", "h": 2 }
+            { "key": "Wall-Cube_003", "h": 1 }
           ]
         },
         {
           "weight": 2,
           "assets": [
-            { "key": "Wall-Cube_004", "h": 1 },
-            { "key": "Roof-Dome_004", "h": 2 }
+            { "key": "Wall-Cube_004", "h": 1 }
           ]
         },
         {
           "weight": 1,
           "assets": [
-            { "key": "Wall-Cube_005", "h": 1 },
-            { "key": "Roof-Dome_004", "h": 2 }
+            { "key": "Wall-Cube_005", "h": 1 }
           ]
         }
       ]

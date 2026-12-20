@@ -6,8 +6,8 @@
  * House tiles stack one wall per storey of their layer (h 0..n-1: the ground floor from the
  * `ground` tags, the others from `upper`) and their roof on top (h n); a door wall has its door
  * on the ground floor; an inside tile is a block at the top storey; a lone tile a stack of
- * blocks. Walls, roofs and fences roll one variant per building (`pick: building`), so a house
- * stays alike; tunnels and props roll per cell.
+ * blocks (flat: no roof on them). Walls, roofs and fences roll one variant per building
+ * (`pick: building`), so a house stays alike; tunnels and props roll per cell.
  */
 import type { BuildingConfig, TileAsset, TileDef, TileVariant } from "../types.ts";
 import type { CompileReport } from "./compile.ts";
@@ -34,8 +34,6 @@ export interface Theme {
   roof: Pick;
   /** house.block tags (style "cube"): inside and lone tiles. */
   block: string[];
-  /** roof.top tags (style "Dome") on inside tiles; none: a flat block. */
-  top?: string[];
   /** house.door tags (style "walk"). */
   door: string[];
   fence: Pick;
@@ -102,7 +100,6 @@ export function applyTheme(
     corner: rowsOf(roles, "roof.corner", theme.roof.style, theme.roof.tags),
   };
   const blocks = rowsOf(roles, "house.block", "cube", theme.block);
-  const tops = theme.top ? rowsOf(roles, "roof.top", "Dome", theme.top) : [];
   const doors = rowsOf(roles, "house.door", "walk", theme.door);
   const fence = {
     wall: rowsOf(roles, "fence.wall", theme.fence.style, theme.fence.tags),
@@ -129,7 +126,6 @@ export function applyTheme(
     Array.from({ length: s }, (_, h) => asset(at(h === 0 ? ground : upper, i + h), role, h));
 
   const drawHouse = (part: string, s: number): TileVariant[] => {
-    const top = (i: number, h: number) => (tops.length ? [asset(at(tops, i), "roof.top", h)] : []);
     switch (part) {
       case "wall":
         return variants(n, (i) => [...stack(s, i, walls.ground, walls.upper, "house.wall"), asset(at(roof.wall, i), "roof.wall", s)]);
@@ -145,9 +141,9 @@ export function applyTheme(
       case "innerCorner":
         return variants(Math.min(n, roof.inner.length), (i) => [asset(at(roof.inner, i), "roof.innerCorner", s)]);
       case "in":
-        return variants(Math.min(n, Math.max(blocks.length, tops.length || 1)), (i) => [asset(at(blocks, i), "house.block", s - 1), ...top(i, s)]);
+        return variants(Math.min(n, blocks.length), (i) => [asset(at(blocks, i), "house.block", s - 1)]);
       case "single":
-        return variants(Math.min(n, blocks.length), (i) => [...Array.from({ length: s }, (_, h) => asset(at(blocks, i), "house.block", h)), ...top(i, s)]);
+        return variants(Math.min(n, blocks.length), (i) => Array.from({ length: s }, (_, h) => asset(at(blocks, i), "house.block", h)));
     }
     return [];
   };

@@ -443,22 +443,19 @@
         {
           "weight": 3,
           "assets": [
-            { "key": "Wall-Cube_003" },
-            { "key": "Roof-Dome_004", "h": 1 }
+            { "key": "Wall-Cube_003" }
           ]
         },
         {
           "weight": 2,
           "assets": [
-            { "key": "Wall-Cube_004" },
-            { "key": "Roof-Dome_004", "h": 1 }
+            { "key": "Wall-Cube_004" }
           ]
         },
         {
           "weight": 1,
           "assets": [
-            { "key": "Wall-Cube_005" },
-            { "key": "Roof-Dome_004", "h": 1 }
+            { "key": "Wall-Cube_005" }
           ]
         }
       ]
@@ -680,22 +677,19 @@
         {
           "weight": 3,
           "assets": [
-            { "key": "Wall-Cube_003" },
-            { "key": "Roof-Dome_004", "h": 1 }
+            { "key": "Wall-Cube_003" }
           ]
         },
         {
           "weight": 2,
           "assets": [
-            { "key": "Wall-Cube_004" },
-            { "key": "Roof-Dome_004", "h": 1 }
+            { "key": "Wall-Cube_004" }
           ]
         },
         {
           "weight": 1,
           "assets": [
-            { "key": "Wall-Cube_005" },
-            { "key": "Roof-Dome_004", "h": 1 }
+            { "key": "Wall-Cube_005" }
           ]
         }
       ]

@@ -1,0 +1,14 @@
+{
+  "id": "solar",
+  "label": "Solar",
+  "walls": { "style": "A", "ground": ["plain", "frame"], "upper": ["window"] },
+  "roof": { "style": "A", "tags": ["solar"] },
+  "block": ["tech", "plain"],
+  "door": ["plain"],
+  "fence": { "style": "A", "tags": ["plain"] },
+  "gate": "arch",
+  "tunnel": { "path": ["window", "plain"] },
+  "props": ["machine_generator", "satelliteDish", "machine_wireless", "plant_bush", "tree_pineRoundA", "bench"],
+  "crops": ["crops_wheatStageB", "crops_leafsStageB"],
+  "tint": { "house": "#H90_S120_C100_B105", "fence": "#H90_S120_C100_B105", "tunnel": "#H90_S120_C100_B105" }
+}

@@ -320,11 +320,11 @@ Deno.test("axes: a core starts from its middle and grows inside out; the margin 
   assertEquals(config.retryUnresolved, 3);
 });
 
-Deno.test("catalogue: the file gives 10 game layouts with 3 looks each; bad entries are refused", () => {
+Deno.test("catalogue: the file gives 12 game layouts with 4 looks each; bad entries are refused", () => {
   const cat: Catalogue = JSON.parse(Deno.readTextFileSync(new URL("../../../../../iso-config/generator-building-recipe/catalogue.json", import.meta.url)));
   const list = catalogueRecipes(cat);
-  assertEquals(list.length, 10);
-  assert(list.every((r) => r.recipe.game && r.entry.looks.length === 3));
+  assertEquals(list.length, 12);
+  assert(list.every((r) => r.recipe.game && r.entry.looks.length === 4));
   assertEquals(lookName("cottage", 2), "cottage_c");
   const bad = structuredClone(cat);
   (bad.layouts[0].axes as unknown as Record<string, unknown>).storeys = "castle";
@@ -437,7 +437,7 @@ Deno.test("theme: walls stack one per storey, the roof on top, the door on the g
   assert(tile("HouseWall").variants[0].assets.at(-1)!.key.startsWith("Roof-C"));
   assertEquals(tile("HouseWall").pick, "building");
   assertEquals(tile("TunnelT").variants[0].assets[0].keyR, 1);
-  assertEquals(look.startTileOptions[0].variants[0].assets.map((a) => a.h ?? 0), [2, 3]); // block at the top storey, antenna on it
+  assertEquals(look.startTileOptions[0].variants[0].assets.map((a) => a.h ?? 0), [2]); // block at the top storey, flat
   assertEquals(Object.keys(look.layerTint ?? {}).sort(), ["CL", "F", "H", "H2", "H3"]);
   assertEquals([look.id, look.name, look.description], ["t_b", "Tech Test", "A test. Look: tech."]);
   assert(config.listFaceKey.every((t) => t.variants.length === 0), "applyTheme leaves its input alone");
@@ -452,6 +452,8 @@ Deno.test("theme: every catalogue look draws its house walls and fences with kno
       for (const t of look.listFaceKey.filter((t) => /^House.*(Wall|Corner)$/.test(t.name ?? "") || /^Fence\d*(Wall|Corner)$/.test(t.name ?? ""))) {
         assert(t.variants.length > 0 && t.variants.every((v) => v.assets.length > 0), `${look.id} ${t.name}: drawn`);
       }
+      const keys = [...look.listFaceKey, ...look.startTileOptions].flatMap((t) => t.variants.flatMap((v) => v.assets.map((a) => a.key)));
+      assert(!keys.some((k) => k.startsWith("Roof-Dome")), `${look.id}: Roof-Dome is never used`);
     });
   }
 });

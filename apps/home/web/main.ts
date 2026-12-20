@@ -20,7 +20,7 @@ import { isoColumn, svgEl } from "./iso.ts";
 
 /** Apps the hero buttons open, by id (not by their order in APP_LINKS). */
 const PLAY_ID = "game-iso";
-const PLAY_3D_ID = "game-iso-3d";
+const PLAY_3D_ID = "game-world3d";
 /** Number keys 1..MAX_KEYS open a card. */
 const MAX_KEYS = 9;
 
@@ -201,6 +201,7 @@ function heroButtons(): void {
   if (play3d) hero.append(h("a", { class: "btn big", href: appHref(play3d.path) }, "Open in 3D"));
   hero.append(
     h("a", { class: "btn big", href: "/home/docs.html" }, "Read the module docs"),
+    h("a", { class: "btn big", href: "/home/big-plan.html" }, "The big plan"),
     h("a", { class: "btn big ghost", href: "#sections" }, "All tools ↓"),
   );
 }

@@ -2,7 +2,7 @@
   "id": "stone",
   "label": "Stone",
   "walls": { "style": "B", "ground": ["plain"], "upper": ["plain", "window"] },
-  "roof": { "style": "B", "tags": ["plain"] },
+  "roof": { "style": "B", "tags": ["plain", "panel", "hatch", "glass"] },
   "block": ["plain"],
   "door": ["plain"],
   "fence": { "style": "B", "tags": ["plain", "solid"] },

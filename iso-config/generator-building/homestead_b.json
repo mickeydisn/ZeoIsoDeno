@@ -761,7 +761,7 @@
           "name": "window",
           "assets": [
             { "key": "Wall-B_005", "keyR": 3, "h": 0 },
-            { "key": "Roof-Dome_002", "keyR": 1, "h": 1 }
+            { "key": "Roof-B_002", "keyR": 1, "h": 1 }
           ]
         }
       ]
@@ -794,7 +794,7 @@
           "weight": 1,
           "name": "dome",
           "assets": [
-            { "key": "Roof-Dome_001", "keyR": 3, "h": 1 }
+            { "key": "Roof-B_001", "keyR": 3, "h": 1 }
           ]
         }
       ]
@@ -828,7 +828,7 @@
           "name": "window",
           "assets": [
             { "key": "Wall-B_004", "keyR": 1, "h": 0 },
-            { "key": "Roof-Dome_000", "keyR": 3, "h": 1 }
+            { "key": "Roof-B_000", "keyR": 3, "h": 1 }
           ]
         },
         {
@@ -836,7 +836,7 @@
           "name": "panel",
           "assets": [
             { "key": "Wall-B_000", "keyR": 1, "h": 0 },
-            { "key": "Roof-Dome_000", "keyR": 3, "h": 1 }
+            { "key": "Roof-B_000", "keyR": 3, "h": 1 }
           ]
         }
       ]

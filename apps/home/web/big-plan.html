@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZeoIso · The big plan</title>
+  <link rel="stylesheet" href="/home/lib/css/theme.css">
+  <link rel="stylesheet" href="/home/lib/css/base.css">
+  <link rel="stylesheet" href="/home/styles.css">
+  <link rel="stylesheet" href="/home/big-plan.css">
+  <script type="module" src="/home/bigPlan.ts"></script>
+</head>
+<body>
+<div class="home">
+  <header class="top">
+    <div class="top-row">
+      <div class="brand">
+        <h1>The big plan</h1>
+        <p>The backlog dashboard of the project: tools, engine, menus, actions. What is done, and what comes next.</p>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite">Loading the plan…</div>
+    </div>
+  </header>
+
+  <main class="plan">
+    <section class="plan-intro">
+      <p class="eyebrow" id="refreshed">Not refreshed yet</p>
+      <!-- The plan itself (plan.json) is written in French. -->
+      <p class="plan-summary" id="summary" lang="fr"></p>
+      <p class="hint">
+        Open a section to see its tasks. Give your verdict (<strong>VALIDATE</strong>, <strong>TO REFINE</strong>,
+        <strong>REJECTED</strong>) and a comment on a section, or on one task (✓ ~ ✕ and 💬). Put the sections in your order (drag, or ↑ ↓).
+        Sections are grouped by area (as in the structure rules); ⬑ = depends on, ⬏ = needed by.
+        Everything saves on its own. Then ask Claude: "refresh the big plan".
+      </p>
+    </section>
+
+    <section class="dashboard" id="dashboard" aria-label="Progress"></section>
+
+    <section class="plan-bar">
+      <div class="chips" id="tagFilter" aria-label="Filter by tag"></div>
+      <div class="plan-tools">
+        <label class="field inline">
+          <span class="hint">Sort</span>
+          <select id="sort">
+            <option value="owner">My order</option>
+            <option value="score">"Next" score</option>
+            <option value="status">My verdict</option>
+            <option value="deps">Dependency order</option>
+          </select>
+        </label>
+        <label class="field inline"><input type="checkbox" id="hideDone"> <span class="hint">Hide done tasks</span></label>
+        <button class="btn" type="button" id="toggleAll">Open all</button>
+      </div>
+    </section>
+
+    <div id="sections"></div>
+    <p class="hint" id="empty" hidden>The plan is empty: ask Claude to refresh it.</p>
+
+    <section class="plan-new">
+      <h2>Suggest an idea</h2>
+      <p class="hint">Claude turns it into a section (or adds it to one) at the next refresh.</p>
+      <textarea id="newIdea" rows="3" placeholder="E.g. a quick build menu with keyboard shortcuts…"></textarea>
+      <button class="btn primary" type="button" id="addIdea">Add the idea</button>
+      <ul class="ideas-pending" id="ideas"></ul>
+    </section>
+  </main>
+</div>
+</body>
+</html>

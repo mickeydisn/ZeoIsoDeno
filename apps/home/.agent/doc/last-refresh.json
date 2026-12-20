@@ -1,5 +1,5 @@
 {
- "date": "2026-12-19T23:04:58.511Z",
+ "date": "2026-12-20T10:07:47.462Z",
  "files": {
   "iso-game/.agent/AGENT.md": "2f6ea9cd1bfd3be48727dd4b5c7dee0975c422ba",
   "iso-game/.agent/builder/Review_01.md": "067eefc5f9363ba750ea81c2b166bccaae5950d5",
@@ -249,7 +249,7 @@
   "libs/engine/generator/building/recipe/modules.ts": "b942ac5b9329f68855a924a0eeb84d4b0c2fb932",
   "libs/engine/generator/building/recipe/pairwise.ts": "00743ccc7a449c3eb0bc7328a200fbfb8c1f30b1",
   "libs/engine/generator/building/recipe/rules.ts": "3b8a3a50620566986ea947d464ae158d2422522b",
-  "libs/engine/generator/building/recipe/theme.ts": "e28bcace7fb95814becbe0b331f84b42c5a0bbb7",
+  "libs/engine/generator/building/recipe/theme.ts": "6fd74986a08b3461aae4b0e8244f3be98f03aa7b",
   "libs/engine/generator/building/recipe/types.ts": "c6e40c01d46ba8f216da58bac0891d6de6b90e87",
   "libs/engine/generator/building/tests/assets_model_test.ts": "4b2463dc67bc6ab5e4199752514cc9a9215a6365",
   "libs/engine/generator/building/tests/compose_test.ts": "08fcba1e4a0369163ca2c88159e4949dd0e634be",
@@ -264,7 +264,7 @@
   "libs/engine/generator/building/tests/golden/generator.json": "5c085dd8cafd32c283cb671edcd1c914bef14804",
   "libs/engine/generator/building/tests/graphCheck_test.ts": "9ad5af609cf192f8c48ac9402034e083c7873ead",
   "libs/engine/generator/building/tests/place_test.ts": "0eed00b4b9749a20a4ee22b7130a5448e9d308df",
-  "libs/engine/generator/building/tests/recipe_compile_test.ts": "783268e9bf35668a9da75f2fb498ed3a7dc1f7a1",
+  "libs/engine/generator/building/tests/recipe_compile_test.ts": "cf3a24eac99bff6f61b02c8acea8407577e06826",
   "libs/engine/generator/building/tests/rules_test.ts": "2707a6e6d11af409094afcefb4b4badb56e560fb",
   "libs/engine/generator/building/tests/scenarios.ts": "bae2420a721a8485c4f248dc5731b3d319ebd12f",
   "libs/engine/generator/building/tests/sizes_tint_test.ts": "8d1d9eb16cb52b3ff4db454978b4ad46c955f0a7",
@@ -377,7 +377,7 @@
   "libs/tests/history_test.ts": "24fbdc99297dabd97e64d8b8da3a56993e8bc6f9",
   "libs/tests/structure_test.ts": "6f3c1dff638fbeb5e5a70c8286eecfd4fbeb5213",
   "libs/web/animPreview.ts": "d8843aaa84a240f45abd66eabfd8b81a61c5b8a1",
-  "libs/web/appNav.ts": "03e0f56836ad3e440babc5c698ed1c09e7bb87bb",
+  "libs/web/appNav.ts": "49420419275be197a0feaa408f4d85da182a7fc9",
   "libs/web/appShell.ts": "0be8615c326bd975d591f980dc9f6f302630cd7c",
   "libs/web/assetPicker.ts": "4a1c84536aaba7c5b5564b184ff3d28497214a93",
   "libs/web/assetStack.ts": "0b0f34f9a49dd71e83a9c08eb840d427dac976f0",

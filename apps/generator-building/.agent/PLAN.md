@@ -225,8 +225,8 @@ family + options, e.g.
 | --- | --- | --- | --- | --- | --- |
 | `timber` (a) | Wall-A | Roof-A | Fence-A | TunnelPath | warm |
 | `stone` (b) | Wall-B | Roof-B | Fence-B | TunnelPath / TJoin | grey |
-| `tech` (c) | Wall-A + Wall-Cube | Roof-C + Roof-Dome | Fence-C | all tunnel sheets | cold (`layerTint`) |
-| `colony` (d) | Wall-Cube | Roof-Dome | Fence-B | TunnelPath + TunnelXJoin | white / pale blue |
+| `tech` (c) | Wall-A + Wall-Cube | Roof-C | Fence-C | all tunnel sheets | cold (`layerTint`) |
+| `colony` (d) | Wall-B + Wall-Cube | Roof-B glass / panel | Fence-B | TunnelPath + TunnelXJoin | white / pale blue |
 | `frontier` (e) | Wall-B | Roof-C | Fence-C | TunnelPath + TunnelCorner | rust / sand |
 
 Each layout gets **3 looks** among the 5 themes, chosen to fit it (for
@@ -328,6 +328,13 @@ recipe, see the compiled labels and the audit). Not in this first plan.
 4. Fences (nested rings, gates): **depends on the config**.
 5. Names: the 6 proposed **+ 4 more** → `hamlet`, `manor`, `warren`, `outpost` (section 3).
 6. Looks: `timber / stone / tech` **+ 2 more** → `colony`, `frontier` (section 4.2).
+7. (20/12/2026) **Roof-Dome is never used**: out of `banana3-roles.json` (no `roof.top`, the
+   `top` theme option is gone: inside tiles are flat blocks), of the themes and of the
+   hand-made buildings. Roof-B rows are listed by roof type (wall, inner corner, corner) in
+   the Asset Manager and tagged `plain / panel / hatch / glass` in the roles.
+8. (20/12/2026) **12 layouts × 4 looks**: `stronghold` and `compound` added (both PASS,
+   40 seeds × 3 sizes); 3 more themes `solar`, `hazard`, `glass`; each layout has a 4th
+   look (`_d`). Each hand-made family got one more look (restyled rows + layer colour).
 
 ## 8. Risks
 

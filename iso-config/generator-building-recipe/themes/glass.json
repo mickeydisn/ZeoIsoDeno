@@ -1,0 +1,13 @@
+{
+  "id": "glass",
+  "label": "Glass",
+  "walls": { "style": "A", "ground": ["window", "plain"], "upper": ["window", "frame"] },
+  "roof": { "style": "C", "tags": ["glass", "plain"] },
+  "block": ["round", "plain"],
+  "door": ["plain"],
+  "fence": { "style": "B", "tags": ["solid", "plain"] },
+  "gate": "arch",
+  "tunnel": { "path": ["window"], "extraCorners": true },
+  "props": ["rock_crystals", "rock_crystalsLargeA", "plant_bushLarge", "tree_pineTallA", "satelliteDish_detailed"],
+  "tint": { "house": "#H220_S140_C100_B110", "fence": "#H220_S140_C100_B110", "tunnel": "#H220_S140_C100_B110" }
+}
