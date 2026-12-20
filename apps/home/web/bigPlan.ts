@@ -2,7 +2,9 @@
 /**
  * Big plan page (big-plan.html): the sections of plan.json (their text is
  * French, the page itself English like every app), each
- * closed by default, that the owner orders (drag or ↑ ↓), comments and marks
+ * closed by default, grouped by area (libs, iso-game, apps, game-iso, game-3d,
+ * project) with their dependencies, that the owner orders (drag or ↑ ↓ inside
+ * an area), comments and marks
  * VALIDATE / TO REFINE / REJECTED. Every change is saved to review.json
  * (PUT /home/api/big-plan). Model: big-plan/model.ts.
  */
@@ -10,6 +12,9 @@ import { mountAppNav } from "../../../libs/web/appNav.ts";
 import { byId, h } from "../../../libs/web/dom.ts";
 import { fetchJson, jsonBody } from "../../../libs/web/http.ts";
 import {
+  AREA_ORDER,
+  AREAS,
+  dependencyOrder,
   EFFORTS,
   emptyPlan,
   emptyReview,
@@ -21,6 +26,7 @@ import {
   STATUSES,
   TAGS,
   type TagId,
+  neededBy,
   unanswered,
 } from "./big-plan/model.ts";
 
@@ -31,7 +37,8 @@ const VERDICTS: Record<Status, string> = { validate: "VALIDATE", refine: "TO REF
 
 let plan: Plan = emptyPlan();
 let review: Review = emptyReview();
-let sort: "owner" | "score" | "status" = "owner";
+let sort: "owner" | "score" | "status" | "deps" = "owner";
+let usersOf = new Map<string, string[]>();
 const shownTags = new Set<TagId>();
 const openIds = new Set<string>();
 
@@ -67,7 +74,10 @@ function fullOrder(): string[] {
   return ownerOrder(plan.sections, review.order).map((s) => s.id);
 }
 
+const sectionOf = (id: string) => plan.sections.find((s) => s.id === id);
+
 function moveTo(id: string, targetId: string, after: boolean): void {
+  if (sectionOf(id)?.area !== sectionOf(targetId)?.area) return; // order is kept inside an area
   const order = fullOrder().filter((x) => x !== id);
   const at = order.indexOf(targetId);
   order.splice(after ? at + 1 : at, 0, id);
@@ -79,7 +89,8 @@ function moveTo(id: string, targetId: string, after: boolean): void {
 }
 
 function moveBy(id: string, step: number): void {
-  const order = fullOrder();
+  const area = sectionOf(id)?.area;
+  const order = fullOrder().filter((x) => sectionOf(x)?.area === area);
   const i = order.indexOf(id), j = i + step;
   if (j < 0 || j >= order.length) return;
   moveTo(id, order[j], step > 0);
@@ -88,6 +99,7 @@ function moveBy(id: string, step: number): void {
 function sorted(): PlanSection[] {
   const list = ownerOrder(plan.sections, review.order);
   if (sort === "score") return list.sort((a, b) => b.score - a.score);
+  if (sort === "deps") return dependencyOrder(list);
   if (sort === "status") {
     const rank = (s: PlanSection) => STATUS_ORDER.indexOf(review.items[s.id]?.status ?? "none");
     return list.sort((a, b) => rank(a) - rank(b));
@@ -98,6 +110,35 @@ function sorted(): PlanSection[] {
 // ---------------------------------------------------------------- render
 
 const tagChip = (t: TagId) => h("span", { class: "tag" }, TAGS[t] ?? t);
+
+/** Opens a section and scrolls to it (a dependency link). */
+function goTo(id: string): void {
+  openIds.add(id);
+  if (shownTags.size && !sectionOf(id)?.tags.some((t) => shownTags.has(t))) shownTags.clear();
+  render();
+  document.getElementById(`s-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/** The links to other sections: title, area, the owner's verdict. */
+function depLinks(ids: string[]): HTMLElement {
+  const ul = h("ul", { class: "deps" });
+  for (const id of ids) {
+    const d = sectionOf(id);
+    const st = review.items[id]?.status;
+    const link = h("button", { type: "button", class: "dep-link" }, h("span", { lang: "fr" }, d?.title ?? id));
+    link.addEventListener("click", () => goTo(id));
+    ul.append(
+      h(
+        "li",
+        {},
+        link,
+        d && h("span", { class: "tag" }, AREAS[d.area].label),
+        st && h("span", { class: `badge ${st}` }, STATUSES[st]),
+      ),
+    );
+  }
+  return ul;
+}
 
 function sectionBody(s: PlanSection): HTMLElement {
   const it = review.items[s.id] ?? {};
@@ -131,6 +172,10 @@ function sectionBody(s: PlanSection): HTMLElement {
     s.ideas.length > 0 && h("ul", { lang: "fr" }, ...s.ideas.map((i) => h("li", {}, i))),
     h("h4", {}, "Next step"),
     h("p", { lang: "fr" }, s.nextStep || "—"),
+    s.dependsOn.length > 0 && h("h4", {}, "Depends on (do first)"),
+    s.dependsOn.length > 0 && depLinks(s.dependsOn),
+    (usersOf.get(s.id) ?? []).length > 0 && h("h4", {}, "Needed by"),
+    (usersOf.get(s.id) ?? []).length > 0 && depLinks(usersOf.get(s.id)!),
     h("h4", {}, "Score and effort"),
     h("p", { class: "hint" }, s.score + "/100 — ", h("span", { lang: "fr" }, s.scoreWhy), ` · Effort: ${s.effort} (${EFFORTS[s.effort]})`),
     s.where.length > 0 && h("h4", {}, "Files"),
@@ -143,7 +188,10 @@ function sectionBody(s: PlanSection): HTMLElement {
 function sectionCard(s: PlanSection): HTMLElement {
   const it = review.items[s.id];
   const details = h("details", { class: `bp-sec${it?.status ? ` is-${it.status}` : ""}`, open: openIds.has(s.id) });
-  details.addEventListener("toggle", () => (details.open ? openIds.add(s.id) : openIds.delete(s.id)));
+  details.addEventListener("toggle", () => {
+    details.open ? openIds.add(s.id) : openIds.delete(s.id);
+    byId("toggleAll").textContent = openIds.size ? "Close all" : "Open all";
+  });
 
   const up = h("button", { type: "button", title: "Move up" }, "↑");
   const down = h("button", { type: "button", title: "Move down" }, "↓");
@@ -163,6 +211,14 @@ function sectionCard(s: PlanSection): HTMLElement {
         s.fromOwner && h("span", { class: "tag" }, "your idea"),
         it?.status && h("span", { class: `badge ${it.status}` }, STATUSES[it.status]),
         unanswered(it, s.agentNote) && h("span", { class: "badge wait" }, "comment waiting"),
+        s.dependsOn.some((d) => review.items[d]?.status === "rejected") &&
+          h("span", { class: "badge rejected", title: "A section it depends on is rejected" }, "blocked"),
+      ),
+      h(
+        "span",
+        { class: "dep-count hint", title: "Depends on · needed by" },
+        s.dependsOn.length ? `⬑ ${s.dependsOn.length}` : "",
+        (usersOf.get(s.id) ?? []).length ? ` ⬏ ${usersOf.get(s.id)!.length}` : "",
       ),
       h("span", { class: "bp-sec-move" }, up, down),
       h("span", { class: "score", style: { "--s": String(Math.round(s.score * 0.6)) }, title: "\"Next\" score" }, s.score),
@@ -170,7 +226,7 @@ function sectionCard(s: PlanSection): HTMLElement {
     sectionBody(s),
   );
 
-  const li = h("li", { draggable: true, dataset: { id: s.id } }, details);
+  const li = h("li", { draggable: true, id: `s-${s.id}`, dataset: { id: s.id } }, details);
   li.addEventListener("dragstart", (e) => {
     e.dataTransfer?.setData("text/plain", s.id);
     details.classList.add("is-dragging");
@@ -227,11 +283,31 @@ function renderIdeas(): void {
   }
 }
 
+function renderAreas(shown: PlanSection[]): void {
+  const groups = byId("sections");
+  const nav = byId("areaNav");
+  groups.replaceChildren();
+  nav.replaceChildren();
+  for (const area of AREA_ORDER) {
+    const list = shown.filter((s) => s.area === area);
+    if (!list.length) continue;
+    const { label, paths } = AREAS[area];
+    nav.append(h("a", { class: "chip btn", href: `#area-${area}` }, `${label} · ${list.length}`));
+    groups.append(
+      h(
+        "section",
+        { class: "area", id: `area-${area}` },
+        h("h2", {}, label, h("span", { class: "hint mono" }, ` ${paths}`)),
+        h("ol", { class: "sections" }, ...list.map(sectionCard)),
+      ),
+    );
+  }
+}
+
 function render(): void {
   renderFilter();
-  const list = byId("sections");
   const shown = sorted().filter((s) => !shownTags.size || s.tags.some((t) => shownTags.has(t)));
-  list.replaceChildren(...shown.map(sectionCard));
+  renderAreas(shown);
   byId("empty").hidden = plan.sections.length > 0;
   byId("toggleAll").textContent = openIds.size ? "Close all" : "Open all";
   renderIdeas();
@@ -242,6 +318,8 @@ function render(): void {
 async function start(): Promise<void> {
   mountAppNav("home");
   ({ plan, review } = await fetchJson<{ plan: Plan; review: Review }>(API));
+  for (const s of plan.sections) s.dependsOn ??= [];
+  usersOf = neededBy(plan.sections);
   byId("summary").textContent = plan.summary;
   byId("refreshed").textContent = plan.refreshedAt
     ? `Refreshed ${new Date(plan.refreshedAt).toLocaleDateString([], { dateStyle: "long" })} · ${plan.sections.length} sections · commit ${plan.gitHead}`

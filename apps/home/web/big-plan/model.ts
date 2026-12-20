@@ -6,16 +6,30 @@
  * Pure TS: used by the page, the server (bigPlan.ts) and the tests.
  */
 
-/** The tags a section can carry, with their label. */
+/**
+ * The areas of the plan, bottom to top, as in .agent/cleaner/SKILL-clean-structure.md.
+ * Every section lives in one area. `rank` gives the import direction: a code
+ * section depends only on sections of the same or a lower rank. `project`
+ * (design, release, structure) has no rank: it may depend on and be needed by any area.
+ */
+export const AREAS = {
+  libs: { label: "Engine & libs", paths: "libs/engine, libs/web, libs/server", rank: 0 },
+  "iso-game": { label: "Iso game engine", paths: "iso-game/", rank: 1 },
+  apps: { label: "Tools (apps)", paths: "apps/* editors and generators", rank: 2 },
+  "game-iso": { label: "Game iso (2D)", paths: "apps/game-iso", rank: 2 },
+  "game-3d": { label: "Game 3D", paths: "apps/game-world3d → iso-3d/, libs/3d-*", rank: 3 },
+  project: { label: "Project", paths: "game design, structure, release", rank: null },
+} as const satisfies Record<string, { label: string; paths: string; rank: number | null }>;
+export type AreaId = keyof typeof AREAS;
+export const AREA_ORDER = Object.keys(AREAS) as AreaId[];
+
+/** The topic tags a section can carry (the area already says where it lives). */
 export const TAGS = {
   interface: "Interface",
   tools: "Tools",
-  engine: "Engine",
-  "iso-game-engine": "Iso game engine",
   gameplay: "Gameplay",
   content: "Content",
   generators: "Generators",
-  "3d": "3D",
   infra: "Infra",
   quality: "Quality",
   business: "Release",
@@ -35,7 +49,10 @@ export interface PlanSection {
   /** Stable kebab-case id: review.json is keyed by it. */
   id: string;
   title: string;
+  area: AreaId;
   tags: TagId[];
+  /** Ids of the sections that must be done before this one. */
+  dependsOn: string[];
   /** 0–100: how much it should be next. */
   score: number;
   scoreWhy: string;
@@ -86,25 +103,73 @@ export const emptyReview = (): Review => ({ order: [], items: {}, newIdeas: [] }
 
 export const emptyPlan = (): Plan => ({ refreshedAt: "", gitHead: "", summary: "", sections: [] });
 
+/** A dependency cycle among the sections (ids, first repeated at the end), or null. */
+export function findCycle(sections: PlanSection[]): string[] | null {
+  const deps = new Map(sections.map((s) => [s.id, s.dependsOn ?? []]));
+  const state = new Map<string, 1 | 2>(); // 1 = on the path, 2 = done
+  const path: string[] = [];
+  const visit = (id: string): string[] | null => {
+    if (state.get(id) === 2) return null;
+    if (state.get(id) === 1) return [...path.slice(path.indexOf(id)), id];
+    state.set(id, 1);
+    path.push(id);
+    for (const d of deps.get(id) ?? []) {
+      const cycle = deps.has(d) ? visit(d) : null;
+      if (cycle) return cycle;
+    }
+    path.pop();
+    state.set(id, 2);
+    return null;
+  };
+  for (const s of sections) {
+    const cycle = visit(s.id);
+    if (cycle) return cycle;
+  }
+  return null;
+}
+
 /** The problems of a plan (empty when it is valid). */
 export function planProblems(plan: Plan): string[] {
   const out: string[] = [];
-  const ids = new Set<string>();
   if (!Array.isArray(plan.sections)) return ["sections is not a list"];
+  const byId = new Map<string, PlanSection>();
   for (const s of plan.sections) {
     const at = `section "${s.id}"`;
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(s.id ?? "")) out.push(`${at}: id must be kebab-case`);
-    if (ids.has(s.id)) out.push(`${at}: duplicate id`);
-    ids.add(s.id);
+    if (byId.has(s.id)) out.push(`${at}: duplicate id`);
+    byId.set(s.id, s);
     if (!s.title) out.push(`${at}: no title`);
-    if (!Array.isArray(s.tags) || s.tags.length < 1 || s.tags.length > 3) out.push(`${at}: 1 to 3 tags`);
+    if (!(s.area in AREAS)) out.push(`${at}: unknown area "${s.area}"`);
+    if (!Array.isArray(s.tags) || s.tags.length > 3) out.push(`${at}: 0 to 3 tags`);
     for (const t of s.tags ?? []) if (!(t in TAGS)) out.push(`${at}: unknown tag "${t}"`);
+    if (!Array.isArray(s.dependsOn)) out.push(`${at}: dependsOn must be a list`);
     if (!Number.isInteger(s.score) || s.score < 0 || s.score > 100) out.push(`${at}: score must be an integer 0–100`);
     if (!(s.effort in EFFORTS)) out.push(`${at}: effort must be S, M or L`);
     if (!Array.isArray(s.ideas) || !Array.isArray(s.where)) out.push(`${at}: ideas and where must be lists`);
     if (s.agentNote && (!s.agentNote.at || !s.agentNote.text)) out.push(`${at}: agentNote needs at and text`);
   }
+  for (const s of plan.sections) {
+    for (const d of s.dependsOn ?? []) {
+      const dep = byId.get(d);
+      if (!dep) out.push(`section "${s.id}": depends on unknown "${d}"`);
+      else if (d === s.id) out.push(`section "${s.id}": depends on itself`);
+      else if (!dependencyAllowed(s.area, dep.area)) {
+        out.push(`section "${s.id}" (${s.area}) depends on "${d}" (${dep.area}): against the import direction`);
+      }
+    }
+  }
+  const cycle = findCycle(plan.sections);
+  if (cycle) out.push(`dependency cycle: ${cycle.join(" → ")}`);
   return out;
+}
+
+/** May a section of area `from` depend on one of area `to`? (same direction as the imports) */
+export function dependencyAllowed(from: AreaId, to: AreaId): boolean {
+  const a = AREAS[from]?.rank, b = AREAS[to]?.rank;
+  if (a === null || b === null || a === undefined || b === undefined) return true;
+  if (from === "apps" && to === "game-iso") return false; // an app never imports another app
+  if (from === "game-iso" && to === "apps") return false;
+  return b <= a;
 }
 
 /** The problems of a review (empty when it is valid). */
@@ -129,6 +194,39 @@ export function ownerOrder(sections: PlanSection[], order: string[]): PlanSectio
     const ra = rank.get(a.id) ?? Infinity, rb = rank.get(b.id) ?? Infinity;
     return ra !== rb ? ra - rb : b.score - a.score;
   });
+}
+
+/** For each section id, the ids of the sections that depend on it. */
+export function neededBy(sections: PlanSection[]): Map<string, string[]> {
+  const out = new Map<string, string[]>(sections.map((s) => [s.id, []]));
+  for (const s of sections) for (const d of s.dependsOn ?? []) out.get(d)?.push(s.id);
+  return out;
+}
+
+/**
+ * The sections so that each comes after what it depends on (dependencies
+ * outside `sections` are ignored); among the ready ones, the best score first.
+ */
+export function dependencyOrder(sections: PlanSection[]): PlanSection[] {
+  const ids = new Set(sections.map((s) => s.id));
+  const left = new Map(sections.map((s) => [s.id, (s.dependsOn ?? []).filter((d) => ids.has(d) && d !== s.id).length]));
+  const users = neededBy(sections);
+  const byId = new Map(sections.map((s) => [s.id, s]));
+  const out: PlanSection[] = [];
+  const ready = sections.filter((s) => left.get(s.id) === 0);
+  while (ready.length) {
+    ready.sort((a, b) => b.score - a.score);
+    const s = ready.shift()!;
+    out.push(s);
+    for (const u of users.get(s.id) ?? []) {
+      const n = left.get(u)! - 1;
+      left.set(u, n);
+      if (n === 0) ready.push(byId.get(u)!);
+    }
+  }
+  // A cycle (refused by planProblems) would leave sections out: add them last.
+  for (const s of sections) if (!out.includes(s)) out.push(s);
+  return out;
 }
 
 /** True when the owner wrote a comment after the agent's last answer. */

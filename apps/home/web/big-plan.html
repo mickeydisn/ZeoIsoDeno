@@ -30,9 +30,12 @@
       <p class="hint">
         Open a section, give your verdict (<strong>VALIDATE</strong>, <strong>TO REFINE</strong>,
         <strong>REJECTED</strong>) and a comment. Put the sections in your order (drag, or ↑ ↓).
+        Sections are grouped by area (as in the structure rules); ⬑ = depends on, ⬏ = needed by.
         Everything saves on its own. Then ask Claude: "refresh the big plan".
       </p>
     </section>
+
+    <nav class="chips area-nav" id="areaNav" aria-label="Areas"></nav>
 
     <section class="plan-bar">
       <div class="chips" id="tagFilter" aria-label="Filter by tag"></div>
@@ -43,13 +46,14 @@
             <option value="owner">My order</option>
             <option value="score">"Next" score</option>
             <option value="status">My verdict</option>
+            <option value="deps">Dependency order</option>
           </select>
         </label>
         <button class="btn" type="button" id="toggleAll">Open all</button>
       </div>
     </section>
 
-    <ol class="sections" id="sections"></ol>
+    <div id="sections"></div>
     <p class="hint" id="empty" hidden>The plan is empty: ask Claude to refresh it.</p>
 
     <section class="plan-new">

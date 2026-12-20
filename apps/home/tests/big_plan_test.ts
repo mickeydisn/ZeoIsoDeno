@@ -4,7 +4,16 @@
  */
 import { assertEquals } from "@std/assert";
 import { loadPlan, loadReview } from "../bigPlan.ts";
-import { ownerOrder, planProblems, reviewProblems, unanswered } from "../web/big-plan/model.ts";
+import {
+  dependencyAllowed,
+  dependencyOrder,
+  findCycle,
+  ownerOrder,
+  type PlanSection,
+  planProblems,
+  reviewProblems,
+  unanswered,
+} from "../web/big-plan/model.ts";
 
 const ROOT = new URL("../../../", import.meta.url);
 
@@ -36,4 +45,17 @@ Deno.test("owner order and unanswered comments", () => {
   assertEquals(unanswered({ comment: "x", updatedAt: "2026-12-21" }, { at: "2026-12-20", text: "ok" }), true);
   assertEquals(unanswered({ comment: "x", updatedAt: "2026-12-19" }, { at: "2026-12-20", text: "ok" }), false);
   assertEquals(unanswered({ comment: " " }, undefined), false);
+});
+
+Deno.test("dependencies: cycles, direction, order", () => {
+  const s = (id: string, score: number, dependsOn: string[] = []) => ({ id, score, dependsOn }) as PlanSection;
+  assertEquals(findCycle([s("a", 1, ["b"]), s("b", 1, ["c"]), s("c", 1, ["a"])]), ["a", "b", "c", "a"]);
+  assertEquals(findCycle([s("a", 1, ["b"]), s("b", 1)]), null);
+  assertEquals(dependencyOrder([s("a", 90, ["b"]), s("b", 10), s("c", 50)]).map((x) => x.id), ["c", "b", "a"]);
+  assertEquals(dependencyAllowed("iso-game", "libs"), true);
+  assertEquals(dependencyAllowed("libs", "iso-game"), false);
+  assertEquals(dependencyAllowed("iso-game", "game-3d"), false);
+  assertEquals(dependencyAllowed("apps", "game-iso"), false);
+  assertEquals(dependencyAllowed("libs", "project"), true);
+  assertEquals(dependencyAllowed("project", "game-3d"), true);
 });

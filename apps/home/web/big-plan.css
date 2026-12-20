@@ -32,6 +32,16 @@
 }
 
 /* ---------- 3. sections ---------- */
+.area-nav { margin-top: 14px; }
+.area-nav a { text-decoration: none; }
+.area { scroll-margin-top: 80px; margin-top: 22px; }
+.area > h2 { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.area > h2 .hint { font-size: 12px; font-weight: 400; }
+.bp-sec li, .sections > li { scroll-margin-top: 80px; }
+.dep-count { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+.deps { list-style: none; padding: 0 !important; display: grid; gap: 4px; }
+.deps li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dep-link { --control-h: 28px; padding: 0 10px; font-size: 13px; }
 .sections { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .bp-sec { border: 1px solid var(--line); border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 92%, transparent); }
 .bp-sec.is-validate { border-left: 4px solid var(--ok); }
@@ -42,7 +52,7 @@
 .bp-sec.drop-after { box-shadow: 0 3px 0 var(--accent); }
 .bp-sec summary {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
@@ -107,7 +117,7 @@
 .ideas-pending button { --control-h: 26px; padding: 0 8px; }
 
 @media (max-width: 640px) {
-  .bp-sec summary { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .bp-sec summary { grid-template-columns: auto minmax(0, 1fr) auto auto; }
   .handle, .bp-sec-move { display: none; }
   .bp-sec-body { padding-left: 14px; }
 }
