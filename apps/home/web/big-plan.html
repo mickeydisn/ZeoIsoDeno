@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr" translate="no">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="google" content="notranslate">
-  <title>ZeoIso · Le grand plan</title>
+  <title>ZeoIso · The big plan</title>
   <link rel="stylesheet" href="/home/lib/css/theme.css">
   <link rel="stylesheet" href="/home/lib/css/base.css">
   <link rel="stylesheet" href="/home/styles.css">
@@ -16,47 +15,48 @@
   <header class="top">
     <div class="top-row">
       <div class="brand">
-        <h1>Le grand plan</h1>
-        <p>Le plan de développement du jeu : outils, moteur, menus, actions. Et la suite.</p>
+        <h1>The big plan</h1>
+        <p>The development plan of the game: tools, engine, menus, actions. And what comes next.</p>
       </div>
-      <div class="status" id="status" role="status" aria-live="polite">Chargement du plan…</div>
+      <div class="status" id="status" role="status" aria-live="polite">Loading the plan…</div>
     </div>
   </header>
 
   <main class="plan">
     <section class="plan-intro">
-      <p class="eyebrow" id="refreshed">Pas encore rafraîchi</p>
-      <p class="plan-summary" id="summary"></p>
+      <p class="eyebrow" id="refreshed">Not refreshed yet</p>
+      <!-- The plan itself (plan.json) is written in French. -->
+      <p class="plan-summary" id="summary" lang="fr"></p>
       <p class="hint">
-        Ouvre une section, donne ton avis (<strong>VALIDER</strong>, <strong>À AFFINER</strong>,
-        <strong>REJETER</strong>) et un commentaire. Range les sections dans ton ordre (glisser ou ↑ ↓).
-        Tout est enregistré tout seul. Ensuite, demande à Claude : « rafraîchis le grand plan ».
+        Open a section, give your verdict (<strong>VALIDATE</strong>, <strong>TO REFINE</strong>,
+        <strong>REJECTED</strong>) and a comment. Put the sections in your order (drag, or ↑ ↓).
+        Everything saves on its own. Then ask Claude: "refresh the big plan".
       </p>
     </section>
 
     <section class="plan-bar">
-      <div class="chips" id="tagFilter" aria-label="Filtrer par tag"></div>
+      <div class="chips" id="tagFilter" aria-label="Filter by tag"></div>
       <div class="plan-tools">
         <label class="field inline">
-          <span class="hint">Trier</span>
+          <span class="hint">Sort</span>
           <select id="sort">
-            <option value="owner">Mon ordre</option>
-            <option value="score">Score « à faire ensuite »</option>
-            <option value="status">Mon avis</option>
+            <option value="owner">My order</option>
+            <option value="score">"Next" score</option>
+            <option value="status">My verdict</option>
           </select>
         </label>
-        <button class="btn" type="button" id="toggleAll">Tout ouvrir</button>
+        <button class="btn" type="button" id="toggleAll">Open all</button>
       </div>
     </section>
 
     <ol class="sections" id="sections"></ol>
-    <p class="hint" id="empty" hidden>Le plan est vide : demande à Claude de le rafraîchir.</p>
+    <p class="hint" id="empty" hidden>The plan is empty: ask Claude to refresh it.</p>
 
     <section class="plan-new">
-      <h2>Proposer une idée</h2>
-      <p class="hint">Claude en fera une section (ou l'ajoutera à une section) au prochain rafraîchissement.</p>
-      <textarea id="newIdea" rows="3" placeholder="Ex. : un menu de construction rapide avec raccourcis clavier…"></textarea>
-      <button class="btn primary" type="button" id="addIdea">Ajouter l'idée</button>
+      <h2>Suggest an idea</h2>
+      <p class="hint">Claude turns it into a section (or adds it to one) at the next refresh.</p>
+      <textarea id="newIdea" rows="3" placeholder="E.g. a quick build menu with keyboard shortcuts…"></textarea>
+      <button class="btn primary" type="button" id="addIdea">Add the idea</button>
       <ul class="ideas-pending" id="ideas"></ul>
     </section>
   </main>

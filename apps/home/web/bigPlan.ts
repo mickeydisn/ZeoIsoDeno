@@ -1,8 +1,9 @@
 /// <reference lib="dom" />
 /**
- * Big plan page (big-plan.html, in French): the sections of plan.json, each
+ * Big plan page (big-plan.html): the sections of plan.json (their text is
+ * French, the page itself English like every app), each
  * closed by default, that the owner orders (drag or ↑ ↓), comments and marks
- * VALIDER / À AFFINER / REJETER. Every change is saved to review.json
+ * VALIDATE / TO REFINE / REJECTED. Every change is saved to review.json
  * (PUT /home/api/big-plan). Model: big-plan/model.ts.
  */
 import { mountAppNav } from "../../../libs/web/appNav.ts";
@@ -26,7 +27,7 @@ import {
 const API = "/home/api/big-plan";
 const STATUS_ORDER: (Status | "none")[] = ["validate", "refine", "none", "rejected"];
 /** The three buttons (a click again on the pressed one clears the status). */
-const VERDICTS: Record<Status, string> = { validate: "VALIDER", refine: "À AFFINER", rejected: "REJETER" };
+const VERDICTS: Record<Status, string> = { validate: "VALIDATE", refine: "TO REFINE", rejected: "REJECTED" };
 
 let plan: Plan = emptyPlan();
 let review: Review = emptyReview();
@@ -45,13 +46,13 @@ const status = (text: string, kind = "") => {
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 function save(delay = 500): void {
   clearTimeout(saveTimer);
-  status("Modifications non enregistrées…", "warn");
+  status("Unsaved changes…", "warn");
   saveTimer = setTimeout(async () => {
     try {
       review = await fetchJson<Review>(API, jsonBody("PUT", review));
-      status(`Enregistré à ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`);
+      status(`Saved at ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`);
     } catch (error) {
-      status(`Échec de l'enregistrement : ${(error as Error).message}`, "error");
+      status(`Save failed: ${(error as Error).message}`, "error");
     }
   }, delay);
 }
@@ -100,7 +101,7 @@ const tagChip = (t: TagId) => h("span", { class: "tag" }, TAGS[t] ?? t);
 
 function sectionBody(s: PlanSection): HTMLElement {
   const it = review.items[s.id] ?? {};
-  const comment = h("textarea", { rows: 3, placeholder: "Ton commentaire pour Claude…", value: it.comment ?? "" });
+  const comment = h("textarea", { rows: 3, placeholder: "Your comment for Claude…", value: it.comment ?? "" });
   comment.addEventListener("input", () => {
     item(s.id).comment = comment.value;
     touch(s.id);
@@ -122,20 +123,20 @@ function sectionBody(s: PlanSection): HTMLElement {
   return h(
     "div",
     { class: "bp-sec-body" },
-    h("h4", {}, "Pourquoi"),
-    h("p", {}, s.why),
-    h("h4", {}, "Où on en est"),
-    h("p", {}, s.state),
-    s.ideas.length > 0 && h("h4", {}, "Idées"),
-    s.ideas.length > 0 && h("ul", {}, ...s.ideas.map((i) => h("li", {}, i))),
-    h("h4", {}, "Prochaine étape"),
-    h("p", {}, s.nextStep || "—"),
-    h("h4", {}, "Score et effort"),
-    h("p", { class: "hint" }, `${s.score}/100 — ${s.scoreWhy} · Effort : ${s.effort} (${EFFORTS[s.effort]})`),
-    s.where.length > 0 && h("h4", {}, "Fichiers"),
+    h("h4", {}, "Why"),
+    h("p", { lang: "fr" }, s.why),
+    h("h4", {}, "Where we are"),
+    h("p", { lang: "fr" }, s.state),
+    s.ideas.length > 0 && h("h4", {}, "Ideas"),
+    s.ideas.length > 0 && h("ul", { lang: "fr" }, ...s.ideas.map((i) => h("li", {}, i))),
+    h("h4", {}, "Next step"),
+    h("p", { lang: "fr" }, s.nextStep || "—"),
+    h("h4", {}, "Score and effort"),
+    h("p", { class: "hint" }, s.score + "/100 — ", h("span", { lang: "fr" }, s.scoreWhy), ` · Effort: ${s.effort} (${EFFORTS[s.effort]})`),
+    s.where.length > 0 && h("h4", {}, "Files"),
     s.where.length > 0 && h("div", { class: "where" }, ...s.where.map((p) => h("code", { class: "mono" }, p))),
-    s.agentNote && h("div", { class: "note" }, h("strong", {}, "Réponse de Claude : "), s.agentNote.text),
-    h("div", { class: "review" }, h("h4", {}, "Mon avis"), verdicts, comment),
+    s.agentNote && h("div", { class: "note" }, h("strong", {}, "Claude's answer: "), h("span", { lang: "fr" }, s.agentNote.text)),
+    h("div", { class: "review" }, h("h4", {}, "My verdict"), verdicts, comment),
   );
 }
 
@@ -144,8 +145,8 @@ function sectionCard(s: PlanSection): HTMLElement {
   const details = h("details", { class: `bp-sec${it?.status ? ` is-${it.status}` : ""}`, open: openIds.has(s.id) });
   details.addEventListener("toggle", () => (details.open ? openIds.add(s.id) : openIds.delete(s.id)));
 
-  const up = h("button", { type: "button", title: "Monter" }, "↑");
-  const down = h("button", { type: "button", title: "Descendre" }, "↓");
+  const up = h("button", { type: "button", title: "Move up" }, "↑");
+  const down = h("button", { type: "button", title: "Move down" }, "↓");
   up.addEventListener("click", (e) => (e.preventDefault(), moveBy(s.id, -1)));
   down.addEventListener("click", (e) => (e.preventDefault(), moveBy(s.id, 1)));
 
@@ -153,18 +154,18 @@ function sectionCard(s: PlanSection): HTMLElement {
     h(
       "summary",
       {},
-      h("span", { class: "handle", title: "Glisser pour ranger" }, "⠿"),
+      h("span", { class: "handle", title: "Drag to reorder" }, "⠿"),
       h(
         "span",
         { class: "bp-sec-title" },
-        h("strong", {}, s.title),
+        h("strong", { lang: "fr" }, s.title),
         ...s.tags.map(tagChip),
-        s.fromOwner && h("span", { class: "tag" }, "ton idée"),
+        s.fromOwner && h("span", { class: "tag" }, "your idea"),
         it?.status && h("span", { class: `badge ${it.status}` }, STATUSES[it.status]),
-        unanswered(it, s.agentNote) && h("span", { class: "badge wait" }, "commentaire en attente"),
+        unanswered(it, s.agentNote) && h("span", { class: "badge wait" }, "comment waiting"),
       ),
       h("span", { class: "bp-sec-move" }, up, down),
-      h("span", { class: "score", style: { "--s": String(Math.round(s.score * 0.6)) }, title: "Score « à faire ensuite »" }, s.score),
+      h("span", { class: "score", style: { "--s": String(Math.round(s.score * 0.6)) }, title: "\"Next\" score" }, s.score),
     ),
     sectionBody(s),
   );
@@ -200,7 +201,7 @@ function renderFilter(): void {
   const bar = byId("tagFilter");
   bar.replaceChildren();
   const used = new Set(plan.sections.flatMap((s) => s.tags));
-  const all = h("button", { type: "button", class: `chip${shownTags.size ? "" : " on"}` }, "Tout");
+  const all = h("button", { type: "button", class: `chip${shownTags.size ? "" : " on"}` }, "All");
   all.addEventListener("click", () => (shownTags.clear(), render()));
   bar.append(all);
   for (const t of Object.keys(TAGS) as TagId[]) {
@@ -216,13 +217,13 @@ function renderIdeas(): void {
   const list = byId("ideas");
   list.replaceChildren();
   for (const idea of review.newIdeas) {
-    const del = h("button", { type: "button", title: "Retirer" }, "✕");
+    const del = h("button", { type: "button", title: "Remove" }, "✕");
     del.addEventListener("click", () => {
       review.newIdeas = review.newIdeas.filter((i) => i.id !== idea.id);
       renderIdeas();
       save(0);
     });
-    list.append(h("li", {}, h("span", {}, idea.text, h("span", { class: "hint" }, " — en attente du rafraîchissement")), del));
+    list.append(h("li", {}, h("span", {}, idea.text, h("span", { class: "hint" }, " — waiting for the next refresh")), del));
   }
 }
 
@@ -232,7 +233,7 @@ function render(): void {
   const shown = sorted().filter((s) => !shownTags.size || s.tags.some((t) => shownTags.has(t)));
   list.replaceChildren(...shown.map(sectionCard));
   byId("empty").hidden = plan.sections.length > 0;
-  byId("toggleAll").textContent = openIds.size ? "Tout fermer" : "Tout ouvrir";
+  byId("toggleAll").textContent = openIds.size ? "Close all" : "Open all";
   renderIdeas();
 }
 
@@ -243,8 +244,8 @@ async function start(): Promise<void> {
   ({ plan, review } = await fetchJson<{ plan: Plan; review: Review }>(API));
   byId("summary").textContent = plan.summary;
   byId("refreshed").textContent = plan.refreshedAt
-    ? `Rafraîchi le ${new Date(plan.refreshedAt).toLocaleDateString("fr-FR", { dateStyle: "long" })} · ${plan.sections.length} sections · commit ${plan.gitHead}`
-    : "Pas encore rafraîchi";
+    ? `Refreshed ${new Date(plan.refreshedAt).toLocaleDateString([], { dateStyle: "long" })} · ${plan.sections.length} sections · commit ${plan.gitHead}`
+    : "Not refreshed yet";
 
   const sortSel = byId("sort") as HTMLSelectElement;
   sortSel.addEventListener("change", () => ((sort = sortSel.value as typeof sort), render()));
@@ -264,7 +265,7 @@ async function start(): Promise<void> {
   });
 
   render();
-  status("Prêt");
+  status("Ready");
 }
 
-start().catch((error) => status(`Impossible de charger le plan : ${(error as Error).message}`, "error"));
+start().catch((error) => status(`Could not load the plan: ${(error as Error).message}`, "error"));

@@ -1,28 +1,29 @@
 /**
  * The big plan (big-plan.html): its two files and their checks.
+ * Labels here are English (the page UI); the text of plan.json is French.
  * plan.json is written by the refresh-big-plan skill, review.json by the page
  * (the owner's status, comment and order per section, and new ideas).
  * Pure TS: used by the page, the server (bigPlan.ts) and the tests.
  */
 
-/** The tags a section can carry, with their French label. */
+/** The tags a section can carry, with their label. */
 export const TAGS = {
   interface: "Interface",
-  tools: "Outils",
-  engine: "Moteur",
-  "iso-game-engine": "Moteur du jeu iso",
+  tools: "Tools",
+  engine: "Engine",
+  "iso-game-engine": "Iso game engine",
   gameplay: "Gameplay",
-  content: "Contenu",
-  generators: "Générateurs",
+  content: "Content",
+  generators: "Generators",
   "3d": "3D",
   infra: "Infra",
-  quality: "Qualité",
-  business: "Sortie du jeu",
+  quality: "Quality",
+  business: "Release",
 } as const;
 export type TagId = keyof typeof TAGS;
 
 export type Effort = "S" | "M" | "L";
-export const EFFORTS: Record<Effort, string> = { S: "une séance", M: "quelques jours", L: "des semaines" };
+export const EFFORTS: Record<Effort, string> = { S: "one session", M: "a few days", L: "weeks" };
 
 export interface AgentNote {
   /** ISO date of the answer: a comment saved after it is still unanswered. */
@@ -59,7 +60,7 @@ export interface Plan {
 }
 
 export type Status = "validate" | "refine" | "rejected";
-export const STATUSES: Record<Status, string> = { validate: "Validé", refine: "À affiner", rejected: "Rejeté" };
+export const STATUSES: Record<Status, string> = { validate: "Validated", refine: "To refine", rejected: "Rejected" };
 
 export interface ReviewItem {
   status?: Status;

@@ -103,7 +103,7 @@ Facts (Haiku analysis, 19/12/2026): `three` is imported by 19 files only:
 | voxel editors' 3D view (`asset-voxel-env/web/ui/stage.ts:11`, `asset-voxel-building/web/ui/stage.ts:16`, rigger `main.ts`) | keep in `apps/` (owner's choice); the three.js part is loaded by a dynamic `import()` of `libs/3d-web/`, so the editor still opens and saves if it fails |
 | `webServer.ts` mounts `game-world3d` (imports l.26, routes l.161-163) | `iso-3d/serve3d.ts` mounts the 3D routers; `webServer.ts` loads it with a dynamic import **only if the file exists** |
 | `libs/web/appNav.ts` l.56-57, 69-72: 3D links in `APP_LINKS` | the 3D links come from `iso-3d/serve3d.ts` (same mechanism as Step 7 `GET /api/apps`) |
-| `apps/game-iso/web/indexIsoThree.html`, `indexIsoThree_ref.html` (3D page, three from CDN) | **delete** (owner's choice 19/12/2026) + its `appNav` entry |
+| `apps/game-iso/web/indexIsoThree.html`, `indexIsoThree_ref.html` (3D page, three from CDN) | **deleted** 20/12/2026 (owner's choice 19/12/2026), with its `appNav` entry |
 | `deno.json` `three`, `three/addons/` | keep; add aliases `@iso-3d/`, `@3d-engine/`, `@3d-web/` |
 | `iso-config/`: no 3D-only config today | a new config read only by the 3D goes to `iso-config/3d-<name>/` (domain `3d-<name>`) |
 | `iso-config/generator-building-recipe/catalogue.json`: `"looks": [...]` names voxel looks | voxel looks make 2D sprites → allowed (2D → 2D). Check again if a look gets 3D-only fields |
@@ -241,4 +241,4 @@ Not counted by `check-deps.ts` (same top module), seen in the graph:
 3. `apps/other-tools/` → kept.
 4. The 3D is isolated: `iso-3d/` (game-world3d + 3D-only tools), `libs/3d-engine/`, `libs/3d-web/`, `iso-config/3d-*`. 3D → 2D, never 2D → 3D.
 5. The voxel editors (`asset-voxel-env`, `asset-voxel-building`, `asset-voxel-rigger`) stay in `apps/`, with an optional 3D preview.
-6. `apps/game-iso/web/indexIsoThree.html` and `_ref.html` → deleted.
+6. `apps/game-iso/web/indexIsoThree.html` and `_ref.html` → deleted (done 20/12/2026).

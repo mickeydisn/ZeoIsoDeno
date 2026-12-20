@@ -5,8 +5,10 @@ description: Refreshes "Le grand plan" (/home/big-plan.html), the master plan of
 
 # Refresh the big plan
 
-The page `/home/big-plan.html` (the only page of the project written in
-**French**) shows the master plan. Two files feed it:
+The page `/home/big-plan.html` shows the master plan. Its interface
+(titles, buttons, filters, tag labels) is **English**, like every app of the
+project. Only the **text of the plan** (`plan.json`: summary, sections,
+`agentNote`) is **French**. Two files feed it:
 
 | File | Written by | Holds |
 |---|---|---|
@@ -90,8 +92,10 @@ Also set the top fields: `refreshedAt` (ISO date), `gitHead`
 (`git rev-parse --short HEAD`), `summary` (3–5 sentences: where the game is,
 the top 3 next steps). 8 to 20 sections; merge before adding.
 
-All text of `plan.json` is **French** (this page only). Simple words, short
-sentences: the owner reads with Chrome, no auto-translation here.
+All text of `plan.json` is **French**: the only French content of the
+project. Simple words, short sentences. Ids, tags and every label of the page
+stay English (`model.ts`, `bigPlan.ts`, `big-plan.html`): never translate the
+interface.
 
 ## 5. Check and close
 

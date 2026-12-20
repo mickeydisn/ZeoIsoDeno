@@ -20,7 +20,7 @@ import { isoColumn, svgEl } from "./iso.ts";
 
 /** Apps the hero buttons open, by id (not by their order in APP_LINKS). */
 const PLAY_ID = "game-iso";
-const PLAY_3D_ID = "game-iso-3d";
+const PLAY_3D_ID = "game-world3d";
 /** Number keys 1..MAX_KEYS open a card. */
 const MAX_KEYS = 9;
 
