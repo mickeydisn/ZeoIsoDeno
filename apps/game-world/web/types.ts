@@ -22,6 +22,11 @@ export interface SavedFilters {
   block: boolean;
   /** A dot on the saved tiles that hold an item the generator did not put there. */
   customItems: boolean;
+  /** Engine layers (drawn when the map is close enough): buildings, cities, citizens, tiles changed from the original. */
+  buildings: boolean;
+  cities: boolean;
+  entities: boolean;
+  changed: boolean;
 }
 
 export const DEFAULT_SAVED_FILTERS: SavedFilters = {
@@ -29,6 +34,10 @@ export const DEFAULT_SAVED_FILTERS: SavedFilters = {
   frise: false,
   block: false,
   customItems: false,
+  buildings: true,
+  cities: true,
+  entities: true,
+  changed: false,
 };
 
 /** Where the map of a world was left: centre in world tiles, pixel size, selected tile. */

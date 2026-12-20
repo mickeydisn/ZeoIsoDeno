@@ -3,7 +3,7 @@
  * Provides save/load functionality for chunk deltas.
  */
 
-import { mapDB } from "../db/mapWebDatabase.ts";
+import { mapDB, type MapWebDatabase } from "../db/mapWebDatabase.ts";
 import { log } from "@iso-engine/core/log.ts";
 
 export class MapWebPersistence {
@@ -13,9 +13,12 @@ export class MapWebPersistence {
   private flushing = false;
   private readonly SAVE_DEBOUNCE_MS = 1000; // Debounce saves by 1 second
 
+  /** `db`: the world's IndexedDB (default: the default world's). */
+  constructor(public readonly db: MapWebDatabase = mapDB) {}
+
   async init(): Promise<void> {
     if (this.initialized) return;
-    await mapDB.init();
+    await this.db.init();
     this.initialized = true;
     log.debug("[WebPersistence] Initialized");
   }
@@ -31,7 +34,7 @@ export class MapWebPersistence {
     at = Date.now(),
   ): Promise<void> {
     if (!this.initialized) await this.init();
-    if (deltas.length === 0) return;
+    // An empty list clears the chunk (a reset); the caller decides.
 
     const key = `${cx}_${cy}`;
     this.saveQueue.set(key, { deltas, at });
@@ -69,7 +72,7 @@ export class MapWebPersistence {
         for (const [key, { deltas, at }] of entries) {
           const [cx, cy] = key.split("_").map(Number);
           try {
-            await mapDB.saveDeltas(cx, cy, deltas, at);
+            await this.db.saveDeltas(cx, cy, deltas, at);
             log.debug(
               `[WebPersistence] Saved ${deltas.length} deltas for chunk ${cx}_${cy}`,
             );
@@ -99,7 +102,7 @@ export class MapWebPersistence {
     if (!this.initialized) await this.init();
 
     try {
-      const deltas = await mapDB.loadDeltas(cx, cy);
+      const deltas = await this.db.loadDeltas(cx, cy);
       log.debug(
         `[WebPersistence] Loaded ${deltas.length} deltas for chunk ${cx}_${cy}`,
       );
@@ -118,7 +121,7 @@ export class MapWebPersistence {
    */
   async hasChunkDeltas(cx: number, cy: number): Promise<boolean> {
     if (!this.initialized) await this.init();
-    return mapDB.hasDeltas(cx, cy);
+    return this.db.hasDeltas(cx, cy);
   }
 
   /**
@@ -126,6 +129,6 @@ export class MapWebPersistence {
    */
   async getAllSavedChunkIds(): Promise<string[]> {
     if (!this.initialized) await this.init();
-    return mapDB.getAllChunkIds();
+    return this.db.getAllChunkIds();
   }
 }

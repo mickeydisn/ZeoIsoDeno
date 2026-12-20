@@ -46,3 +46,21 @@ Deno.test("serverSync sends the world and the contract bodies", async () => {
     globalThis.fetch = real;
   }
 });
+
+Deno.test("serverSync: an empty list is sent only with replace (a clear)", async () => {
+  const calls: unknown[] = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = ((_url: string, init?: RequestInit) => {
+    calls.push(JSON.parse(init!.body as string));
+    return Promise.resolve(new Response(JSON.stringify({ success: true })));
+  }) as typeof fetch;
+  try {
+    const sync = serverSync("http://h", "w1");
+    await sync.saveChunk(1, 1, []);
+    assertEquals(calls.length, 0);
+    await sync.saveChunk(1, 1, [], { replace: true, updatedAt: 3 });
+    assertEquals(calls, [{ world: "w1", cx: 1, cy: 1, deltas: [], replace: true, updatedAt: 3 }]);
+  } finally {
+    globalThis.fetch = real;
+  }
+});

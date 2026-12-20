@@ -31,6 +31,30 @@
 #tileBox dl.stats { grid-template-columns: 84px 1fr; }
 .saved-line { margin: 2px 0 6px; font-size: 12px; }
 
+.engine-status { flex: none; min-width: 0; text-align: right; }
+
+/* Header: the sync bar. */
+.sync-bar { display: flex; align-items: center; gap: 10px; flex: none; }
+.sync-text { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.sync-text.is-pending { color: var(--warn); }
+
+/* Toolbar over the map (.map-bar of mapView.css). */
+.tool-bar { flex-direction: column; align-items: stretch; gap: 6px; }
+.tool-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.tool-row button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tool-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.tool-opts .field.inline { margin: 0; }
+.tool-opts input[type="color"] { width: 40px; padding: 0 2px; }
+.tool-opts input[type="range"] { width: 110px; }
+
+/* Cell section. */
+.cell-stats { grid-template-columns: 70px 1fr; }
+.cell-stats input[type="number"] { width: 90px; }
+.cell-stats input[type="color"] { width: 40px; padding: 0 2px; vertical-align: middle; }
+.cell-items { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.cell-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.cell-item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); }
+
 /* ---------- 4. world ---------- */
 .problems { border: 1px solid var(--warn); border-radius: var(--radius-sm); padding: 6px 10px; font-size: 12px; color: var(--warn); margin-top: 8px; }
 .problems ul { margin: 4px 0 0; padding-left: 18px; max-height: 160px; overflow: auto; }

@@ -1149,7 +1149,7 @@
       "scoreWhy": "La carte se sauve déjà ; il manque l'état du joueur et les tests.",
       "effort": "M",
       "why": "Un jeu doit reprendre où on l'a laissé : position, inventaire, objectifs, habitants.",
-      "state": "IndexedDB d'abord, puis le serveur ; envoi groupé. Tests manuels de STORY_001 (5.5, 6.6) pas faits. Aucun test de persistance.",
+      "state": "IndexedDB d'abord, puis le serveur ; envoi groupé. Tests manuels de STORY_001 (5.5, 6.6) pas faits. Chaque monde a maintenant sa base locale et sa synchronisation manuelle (game-world), avec des tests.",
       "ideas": [],
       "nextStep": "Faire les tests manuels de STORY_001.",
       "where": [
@@ -1188,7 +1188,7 @@
         {
           "id": "emplacements",
           "title": "Plusieurs emplacements de sauvegarde, liés à game-world",
-          "state": "todo",
+          "state": "done",
           "effort": "M"
         }
       ]
@@ -1206,7 +1206,7 @@
       "scoreWhy": "Rend le monde réactif ; une partie est indépendante de la boucle.",
       "effort": "M",
       "why": "Aujourd'hui les outils agissent sur les tuiles seulement. Le joueur doit pouvoir cliquer un bâtiment ou un habitant.",
-      "state": "Clavier ZQSD et souris vers le worker. Collisions : seulement la montée des marches. Caméra qui suit le joueur, sans zoom côté moteur. Un TODO sur les axes du clavier.",
+      "state": "Clavier ZQSD et souris vers le worker. Collisions : seulement la montée des marches. Caméra qui suit le joueur, sans zoom côté moteur. Un TODO sur les axes du clavier. Dans game-world (vue éditeur), cliquer une cellule montre bâtiment et habitants ; pas encore dans game-iso.",
       "ideas": [],
       "nextStep": "Ajouter le clic sur un bâtiment.",
       "where": [
@@ -1225,13 +1225,13 @@
         {
           "id": "clic-batiment",
           "title": "Cliquer un bâtiment : infos et actions",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
           "id": "clic-habitant",
           "title": "Cliquer un habitant : infos",
-          "state": "todo",
+          "state": "doing",
           "effort": "S"
         },
         {
@@ -1634,7 +1634,7 @@
       "scoreWhy": "Deux apps sans tests ; à faire avant de les modifier.",
       "effort": "S",
       "why": "Les apps sans tests cassent sans bruit.",
-      "state": "Sans test : asset-voxel-rigger, generator-building (l'app ; ses tests sont dans libs). game-world : 2 tests.",
+      "state": "Sans test : asset-voxel-rigger, generator-building (l'app ; ses tests sont dans libs). game-world : tests des outils et du serveur.",
       "ideas": [],
       "nextStep": "Écrire les tests du rigger.",
       "where": [
@@ -1662,7 +1662,7 @@
         {
           "id": "world",
           "title": "Plus de tests pour game-world",
-          "state": "todo",
+          "state": "done",
           "effort": "S",
           "where": [
             "apps/game-world"

@@ -4,24 +4,50 @@
 //
 // The map model (`map/`, `entity/`) takes what it needs from its caller:
 // `createMapModel()` builds the map, the world and the actions with `new`.
-// Only the save queue, the persistence and the browser database are still
-// singletons (they live in `map/persistence/`).
+// Each world has its own server client and browser database (the "default"
+// world keeps the game's historical ones).
 import type { MapStore } from "@iso-engine/map/store.ts";
 import type { GeneratorSource } from "@iso-engine/map/source.ts";
 import type { MapActions } from "@iso-engine/map/actions/mapActions.ts";
 import { createMapModel } from "@iso-game/runtime/mapModel.ts";
 import { MapSyncManager } from "@iso-game/map/persistence/db/mapSyncManager.ts";
 import { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
-import { CachedSync } from "@iso-game/map/persistence/map/cachedPersistence.ts";
 import {
-  mapDB,
+  CachedSync,
+  serverFor,
+} from "@iso-game/map/persistence/map/cachedPersistence.ts";
+import {
+  createMapDB,
   type MapWebDatabase,
 } from "@iso-game/map/persistence/db/mapWebDatabase.ts";
 import { GameState } from "@iso-game/runtime/state/gameState.ts";
 import { World } from "@iso-game/world/world.ts";
 import { BuildingActions } from "@iso-game/generators/building/buildingActions.ts";
 
+export type ServicesOptions = {
+  /** The saved world to play (its own server db and IndexedDB). Default "default". */
+  world?: string;
+  /** Push to the server on a timer. false: only `sync.forceSync()` pushes. Default true. */
+  autoSync?: boolean;
+};
+
+/**
+ * Read the options from a worker URL query: `?world=<name>&autoSync=0`.
+ * The worker's services are built when it starts, before any message.
+ */
+export function servicesOptionsFromSearch(search: string): ServicesOptions {
+  const q = new URLSearchParams(search);
+  return {
+    world: q.get("world") || undefined,
+    autoSync: q.get("autoSync") === "0" || q.get("autoSync") === "false"
+      ? false
+      : undefined,
+  };
+}
+
 export type GameServices = {
+  /** The world played ("default" = the game). */
+  worldName: string;
   /** Tiles and chunks (generates missing chunks). */
   map: MapStore;
   /** The terrain generator (@iso-engine/generator/map) and its map config. */
@@ -45,10 +71,15 @@ export type GameServices = {
 };
 
 /** Build the services once, when the worker starts. */
-export function createServices(): GameServices {
-  const persistence = new MapWebPersistence();
-  const sync = new MapSyncManager(persistence);
-  const chunkSync = new CachedSync(persistence);
+export function createServices(opts: ServicesOptions = {}): GameServices {
+  const worldName = opts.world || "default";
+  const server = serverFor(worldName);
+  const persistence = new MapWebPersistence(createMapDB(worldName));
+  const sync = new MapSyncManager(persistence, {
+    autoSync: opts.autoSync ?? true,
+    server,
+  });
+  const chunkSync = new CachedSync(persistence, server);
   const model = createMapModel(({ map, actions }) => {
     const world = new World();
     const buildActions = new BuildingActions({ world, map, actions });
@@ -61,11 +92,12 @@ export function createServices(): GameServices {
   });
   return {
     ...model,
+    worldName,
     mapGen: model.map.source as GeneratorSource,
     sync,
     persistence,
     chunkSync,
-    db: mapDB,
+    db: persistence.db,
     state: new GameState(),
   };
 }
