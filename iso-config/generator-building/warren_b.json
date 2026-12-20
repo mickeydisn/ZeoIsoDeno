@@ -437,22 +437,19 @@
         {
           "weight": 3,
           "assets": [
-            { "key": "Wall-Cube_006" },
-            { "key": "Roof-Dome_003", "h": 1 }
+            { "key": "Wall-Cube_006" }
           ]
         },
         {
           "weight": 2,
           "assets": [
-            { "key": "Wall-Cube_001" },
-            { "key": "Roof-Dome_009", "h": 1 }
+            { "key": "Wall-Cube_001" }
           ]
         },
         {
           "weight": 1,
           "assets": [
-            { "key": "Wall-Cube_000" },
-            { "key": "Roof-Dome_003", "h": 1 }
+            { "key": "Wall-Cube_000" }
           ]
         }
       ]
@@ -486,21 +483,21 @@
           "weight": 3,
           "assets": [
             { "key": "Wall-B_011", "keyR": 3 },
-            { "key": "Roof-Dome_002", "keyR": 1, "h": 1 }
+            { "key": "Roof-B_011", "keyR": 1, "h": 1 }
           ]
         },
         {
           "weight": 2,
           "assets": [
             { "key": "Wall-B_011", "keyR": 3 },
-            { "key": "Roof-Dome_002", "keyR": 1, "h": 1 }
+            { "key": "Roof-B_004", "keyR": 1, "h": 1 }
           ]
         },
         {
           "weight": 1,
           "assets": [
             { "key": "Wall-B_011", "keyR": 3 },
-            { "key": "Roof-Dome_002", "keyR": 1, "h": 1 }
+            { "key": "Roof-B_011", "keyR": 1, "h": 1 }
           ]
         }
       ]
@@ -531,9 +528,15 @@
       "pick": "building",
       "variants": [
         {
+          "weight": 2,
+          "assets": [
+            { "key": "Roof-B_010", "keyR": 3, "h": 1 }
+          ]
+        },
+        {
           "weight": 1,
           "assets": [
-            { "key": "Roof-Dome_001", "keyR": 3, "h": 1 }
+            { "key": "Roof-B_003", "keyR": 3, "h": 1 }
           ]
         }
       ]
@@ -567,21 +570,21 @@
           "weight": 3,
           "assets": [
             { "key": "Wall-B_010", "keyR": 1 },
-            { "key": "Roof-Dome_000", "keyR": 3, "h": 1 }
+            { "key": "Roof-B_009", "keyR": 3, "h": 1 }
           ]
         },
         {
           "weight": 2,
           "assets": [
             { "key": "Wall-B_010", "keyR": 1 },
-            { "key": "Roof-Dome_000", "keyR": 3, "h": 1 }
+            { "key": "Roof-B_005", "keyR": 3, "h": 1 }
           ]
         },
         {
           "weight": 1,
           "assets": [
             { "key": "Wall-B_010", "keyR": 1 },
-            { "key": "Roof-Dome_000", "keyR": 3, "h": 1 }
+            { "key": "Roof-B_009", "keyR": 3, "h": 1 }
           ]
         }
       ]
@@ -615,21 +618,21 @@
           "weight": 3,
           "assets": [
             { "key": "Walk-Door_000", "keyR": 1 },
-            { "key": "Roof-Dome_000", "keyR": 3, "h": 1 }
+            { "key": "Roof-B_009", "keyR": 3, "h": 1 }
           ]
         },
         {
           "weight": 2,
           "assets": [
             { "key": "Walk-Door_002", "keyR": 1 },
-            { "key": "Roof-Dome_000", "keyR": 3, "h": 1 }
+            { "key": "Roof-B_005", "keyR": 3, "h": 1 }
           ]
         },
         {
           "weight": 1,
           "assets": [
             { "key": "Walk-Door_003", "keyR": 1 },
-            { "key": "Roof-Dome_000", "keyR": 3, "h": 1 }
+            { "key": "Roof-B_009", "keyR": 3, "h": 1 }
           ]
         }
       ]
@@ -662,22 +665,19 @@
         {
           "weight": 3,
           "assets": [
-            { "key": "Wall-Cube_006" },
-            { "key": "Roof-Dome_003", "h": 1 }
+            { "key": "Wall-Cube_006" }
           ]
         },
         {
           "weight": 2,
           "assets": [
-            { "key": "Wall-Cube_001" },
-            { "key": "Roof-Dome_009", "h": 1 }
+            { "key": "Wall-Cube_001" }
           ]
         },
         {
           "weight": 1,
           "assets": [
-            { "key": "Wall-Cube_000" },
-            { "key": "Roof-Dome_003", "h": 1 }
+            { "key": "Wall-Cube_000" }
           ]
         }
       ]
@@ -985,21 +985,21 @@
           "weight": 3,
           "assets": [
             { "key": "Walk-Door_000", "keyR": 1 },
-            { "key": "Roof-Dome_000", "keyR": 3, "h": 1 }
+            { "key": "Roof-B_009", "keyR": 3, "h": 1 }
           ]
         },
         {
           "weight": 2,
           "assets": [
             { "key": "Walk-Door_002", "keyR": 1 },
-            { "key": "Roof-Dome_000", "keyR": 3, "h": 1 }
+            { "key": "Roof-B_005", "keyR": 3, "h": 1 }
           ]
         },
         {
           "weight": 1,
           "assets": [
             { "key": "Walk-Door_003", "keyR": 1 },
-            { "key": "Roof-Dome_000", "keyR": 3, "h": 1 }
+            { "key": "Roof-B_009", "keyR": 3, "h": 1 }
           ]
         }
       ]

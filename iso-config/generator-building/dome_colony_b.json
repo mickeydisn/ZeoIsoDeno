@@ -1,0 +1,955 @@
+{
+  "id": "dome_colony_b",
+  "name": "Violet Colony",
+  "description": "The Dome Colony layout with grey-panel walls, metal and glass roofs, a solid fence, in violet (layer colours).",
+  "game": true,
+  "version": 3,
+  "phases": [
+    {
+      "kind": "grow",
+      "count": 70,
+      "target": "H",
+      "bias": "radial",
+      "targetFirst": true
+    },
+    {
+      "kind": "grow",
+      "count": 18,
+      "target": "CL",
+      "bias": "contain",
+      "targetFirst": true
+    },
+    {
+      "kind": "grow",
+      "count": 30,
+      "target": "FP",
+      "bias": "radial",
+      "targetFirst": false
+    },
+    {
+      "kind": "close",
+      "maxSteps": 380,
+      "select": "nearestToNull",
+      "margin": 2,
+      "repairs": 50
+    }
+  ],
+  "growLoopCount": 118,
+  "endLoopMax": 380,
+  "faceLinkWeight": {
+    "X": 0,
+    "F_out": 32,
+    "F_l": 1,
+    "F_r": 1,
+    "F_in": 1,
+    "FP_out": 64,
+    "FP_r": 1,
+    "FP_l": 1,
+    "FP_in": 64,
+    "CL_outD": 1,
+    "CL_out": 1,
+    "CL_r": 1,
+    "CL_l": 1,
+    "CL_in": 1,
+    "0_all": 64,
+    "H_out": 128,
+    "H_outD": 128,
+    "H_l": 128,
+    "H_r": 128,
+    "H_eq": 128
+  },
+  "edgeFactor": {
+    "X": 0,
+    "F_out": 1,
+    "F_l": 1,
+    "F_r": 1,
+    "F_in": 1,
+    "FP_out": 1,
+    "FP_r": 1,
+    "FP_l": 1,
+    "FP_in": 1,
+    "CL_outD": 1,
+    "CL_out": 1,
+    "CL_r": 1,
+    "CL_l": 1,
+    "CL_in": 1,
+    "0_all": 1,
+    "H_out": 1,
+    "H_outD": 1,
+    "H_l": 1,
+    "H_r": 1,
+    "H_eq": 1
+  },
+  "faceLinks": [
+    [
+      "X",
+      "X"
+    ],
+    [
+      "X",
+      "F_out"
+    ],
+    [
+      "F_l",
+      "F_r"
+    ],
+    [
+      "F_in",
+      "FP_out"
+    ],
+    [
+      "FP_l",
+      "FP_r"
+    ],
+    [
+      "FP_in",
+      "CL_out"
+    ],
+    [
+      "FP_in",
+      "CL_outD"
+    ],
+    [
+      "CL_in",
+      "CL_in"
+    ],
+    [
+      "0_all",
+      "0_all"
+    ],
+    [
+      "H_l",
+      "H_r"
+    ],
+    [
+      "H_eq",
+      "H_eq"
+    ],
+    [
+      "FP_in",
+      "H_out"
+    ],
+    [
+      "FP_in",
+      "H_outD"
+    ],
+    [
+      "FP_in",
+      "0_all"
+    ],
+    [
+      "0_all",
+      "CL_out"
+    ],
+    [
+      "0_all",
+      "H_out"
+    ]
+  ],
+  "startTileOptions": [],
+  "listTileOptions": [],
+  "listFaceKey": [
+    {
+      "face": [
+        "X",
+        null,
+        null,
+        null
+      ],
+      "weight": 4,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "T1",
+      "variants": []
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        null,
+        null
+      ],
+      "weight": 4,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "T2",
+      "variants": []
+    },
+    {
+      "face": [
+        "X",
+        null,
+        "X",
+        null
+      ],
+      "weight": 4,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "T3",
+      "variants": []
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        "X",
+        null
+      ],
+      "weight": 4,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "T4",
+      "variants": []
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        "X",
+        "X"
+      ],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "T5",
+      "variants": []
+    },
+    {
+      "face": [
+        "F_out",
+        "F_out",
+        "F_r",
+        "F_l"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#9fbf63",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "F",
+      "name": "T6",
+      "variants": [
+        {
+          "weight": 1,
+          "name": "low",
+          "assets": [
+            { "key": "Fence-B_009", "keyR": 3, "h": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "F_in",
+        "F_l",
+        "F_out",
+        "F_r"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#9fbf63",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "F",
+      "name": "T7",
+      "variants": [
+        {
+          "weight": 1,
+          "name": "low",
+          "assets": [
+            { "key": "Fence-B_008", "keyR": 1, "h": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "F_in",
+        "F_in",
+        "F_l",
+        "F_r"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#9fbf63",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "F",
+      "name": "T8",
+      "variants": []
+    },
+    {
+      "face": [
+        "0_all",
+        "0_all",
+        "0_all",
+        "0_all"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#808080",
+      "empty": true,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "0",
+      "name": "T9",
+      "variants": [
+        {
+          "weight": 3,
+          "name": "empty",
+          "assets": []
+        },
+        {
+          "weight": 1,
+          "name": "crystals",
+          "assets": [
+            { "key": "rock_crystals", "keyR": 0, "h": 0 }
+          ]
+        },
+        {
+          "weight": 1,
+          "name": "crystals large",
+          "assets": [
+            { "key": "rock_crystalsLargeA", "keyR": 0, "h": 0 }
+          ]
+        },
+        {
+          "weight": 1,
+          "name": "meteor",
+          "assets": [
+            { "key": "meteor_detailed", "keyR": 0, "h": 0 }
+          ]
+        },
+        {
+          "weight": 1,
+          "name": "crater",
+          "assets": [
+            { "key": "crater", "keyR": 0, "h": 0 }
+          ]
+        },
+        {
+          "weight": 1,
+          "name": "rocks",
+          "assets": [
+            { "key": "rocksTall", "keyR": 0, "h": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "FP_out",
+        "FP_out",
+        "FP_r",
+        "FP_l"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#d8b97f",
+      "empty": false,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "FP",
+      "name": "T10",
+      "variants": [],
+      "rgb": [
+        176,
+        98,
+        70
+      ],
+      "rgbT": [
+        120,
+        64,
+        48
+      ]
+    },
+    {
+      "face": [
+        "FP_in",
+        "FP_l",
+        "FP_out",
+        "FP_r"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#d8b97f",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "FP",
+      "name": "T11",
+      "variants": [],
+      "rgb": [
+        168,
+        92,
+        66
+      ],
+      "rgbT": [
+        128,
+        70,
+        52
+      ]
+    },
+    {
+      "face": [
+        "FP_in",
+        "FP_in",
+        "FP_l",
+        "FP_r"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#d8b97f",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "FP",
+      "name": "T12",
+      "variants": [],
+      "rgb": [
+        160,
+        88,
+        62
+      ],
+      "rgbT": [
+        140,
+        78,
+        58
+      ]
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_out",
+        "CL_outD",
+        "CL_out"
+      ],
+      "weight": 50,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5aa0d6",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "CL",
+      "name": "T13",
+      "variants": [
+        {
+          "weight": 1,
+          "name": "door",
+          "assets": [
+            { "key": "TunnelDoor_001", "keyR": 1, "h": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_out",
+        "CL_in",
+        "CL_out"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5aa0d6",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "CL",
+      "name": "T14",
+      "variants": [
+        {
+          "weight": 2,
+          "name": "plain",
+          "assets": [
+            { "key": "TunnelPath_000", "keyR": 1, "h": 0 }
+          ]
+        },
+        {
+          "weight": 1,
+          "name": "glass",
+          "assets": [
+            { "key": "TunnelPath_009", "keyR": 1, "h": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_in",
+        "CL_out",
+        "CL_out"
+      ],
+      "weight": 50,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5aa0d6",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "CL",
+      "name": "T15",
+      "variants": [
+        {
+          "weight": 1,
+          "name": "round",
+          "assets": [
+            { "key": "corridor_cornerRound", "keyR": 3, "h": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_in",
+        "CL_in",
+        "CL_out"
+      ],
+      "weight": 13,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5aa0d6",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "CL",
+      "name": "T16",
+      "variants": [
+        {
+          "weight": 1,
+          "name": "split",
+          "assets": [
+            { "key": "corridor_split", "keyR": 1, "h": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_in",
+        "CL_in",
+        "CL_in"
+      ],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5aa0d6",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "CL",
+      "name": "T17",
+      "variants": [
+        {
+          "weight": 1,
+          "name": "cross",
+          "assets": [
+            { "key": "corridor_cross", "keyR": 0, "h": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "H_out",
+        "H_out",
+        "H_out",
+        "H_out"
+      ],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#c97b5a",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseSingle",
+      "variants": [
+        {
+          "weight": 1,
+          "name": "cube",
+          "assets": [
+            { "key": "Wall-Cube_001", "keyR": 0, "h": 0 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "H_out",
+        "H_out",
+        "H_r",
+        "H_l"
+      ],
+      "weight": 50,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#c97b5a",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseCorner",
+      "variants": [
+        {
+          "weight": 1,
+          "name": "dome",
+          "assets": [
+            { "key": "Wall-B_001", "keyR": 3, "h": 0 },
+            { "key": "Roof-B_011", "keyR": 1, "h": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "H_eq",
+        "H_eq",
+        "H_l",
+        "H_r"
+      ],
+      "weight": 50,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#c97b5a",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseCornerInner",
+      "variants": [
+        {
+          "weight": 1,
+          "name": "dome",
+          "assets": [
+            { "key": "Roof-B_010", "keyR": 3, "h": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "H_eq",
+        "H_l",
+        "H_out",
+        "H_r"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#c97b5a",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseWall",
+      "variants": [
+        {
+          "weight": 3,
+          "name": "dome",
+          "assets": [
+            { "key": "Wall-B_000", "keyR": 1, "h": 0 },
+            { "key": "Roof-B_009", "keyR": 3, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "name": "dome window",
+          "assets": [
+            { "key": "Wall-B_004", "keyR": 1, "h": 0 },
+            { "key": "Roof-B_009", "keyR": 3, "h": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "H_eq",
+        "H_l",
+        "H_outD",
+        "H_r"
+      ],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#c97b5a",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseWallDoor",
+      "variants": []
+    },
+    {
+      "face": [
+        "H_eq",
+        "H_eq",
+        "H_eq",
+        "H_eq"
+      ],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#c97b5a",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseIn",
+      "variants": [
+        {
+          "weight": 1,
+          "name": "cube",
+          "assets": [
+            { "key": "Wall-Cube_001", "keyR": 0, "h": 0 }
+          ]
+        }
+      ]
+    }
+  ],
+  "layerColor": {
+    "0": "#808080",
+    "X": "#5c6b7a",
+    "F": "#9fbf63",
+    "FP": "#d8b97f",
+    "CL": "#5aa0d6",
+    "H": "#c97b5a"
+  },
+  "edgeColor": {
+    "out": "#f02019",
+    "l": "#8f8f8f",
+    "r": "#707070",
+    "in": "#3cb44c",
+    "outD": "#a64ca6",
+    "all": "#e6e6e6",
+    "eq": "#ce453b"
+  },
+  "sizes": [
+    {
+      "name": "small",
+      "grow": 71
+    },
+    {
+      "name": "medium",
+      "grow": 118
+    },
+    {
+      "name": "large",
+      "grow": 177
+    }
+  ],
+  "layerTint": {
+    "CL": "#H290_S110_C100_B100",
+    "F": "#H290_S110_C100_B100",
+    "H": "#H290_S110_C100_B100"
+  }
+}

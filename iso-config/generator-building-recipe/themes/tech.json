@@ -4,7 +4,6 @@
   "walls": { "style": "A", "ground": ["plain"], "upper": ["window"] },
   "roof": { "style": "C", "tags": ["plain", "glass"] },
   "block": ["tech"],
-  "top": ["antenna"],
   "door": ["plain"],
   "fence": { "style": "C", "tags": ["plain"] },
   "gate": "open",

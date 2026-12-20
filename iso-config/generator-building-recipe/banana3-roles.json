@@ -37,36 +37,28 @@
       "keyR": 3,
       "styles": {
         "A": { "plain": ["Roof-A_000", "Roof-A_006"], "solar": ["Roof-A_003", "Roof-A_009"] },
-        "B": { "plain": ["Roof-B_000", "Roof-B_005", "Roof-B_008", "Roof-B_009"] },
-        "C": { "plain": ["Roof-C_000", "Roof-C_003", "Roof-C_006"], "glass": ["Roof-C_009"] },
-        "Dome": { "plain": ["Roof-Dome_000"] }
+        "B": { "plain": ["Roof-B_000"], "panel": ["Roof-B_005"], "hatch": ["Roof-B_008"], "glass": ["Roof-B_009"] },
+        "C": { "plain": ["Roof-C_000", "Roof-C_003", "Roof-C_006"], "glass": ["Roof-C_009"] }
       },
-      "evidence": "mined A 0 3 6 9, B 0, C 0 3 6, Dome 0 (r3); silhouette B 5 8 9 (r3, margin 0.3), C 9"
+      "evidence": "mined A 0 3 6 9, B 0, C 0 3 6 (r3); silhouette B 5 8 9 (r3, margin 0.3), C 9. Roof-Dome is never used."
     },
     "roof.innerCorner": {
       "keyR": 3,
       "styles": {
         "A": { "plain": ["Roof-A_001", "Roof-A_007"], "solar": ["Roof-A_004", "Roof-A_010"] },
-        "B": { "plain": ["Roof-B_001", "Roof-B_003", "Roof-B_006", "Roof-B_010"] },
-        "C": { "plain": ["Roof-C_001", "Roof-C_004", "Roof-C_007"], "glass": ["Roof-C_010"] },
-        "Dome": { "plain": ["Roof-Dome_001"] }
+        "B": { "plain": ["Roof-B_001"], "panel": ["Roof-B_003"], "hatch": ["Roof-B_006"], "glass": ["Roof-B_010"] },
+        "C": { "plain": ["Roof-C_001", "Roof-C_004", "Roof-C_007"], "glass": ["Roof-C_010"] }
       },
-      "evidence": "mined A 1 4 7 10, B 1, C 1 4 7, Dome 1 (r3); silhouette B 3 6 10 (r3, margin 0.2), C 10"
+      "evidence": "mined A 1 4 7 10, B 1, C 1 4 7 (r3); silhouette B 3 6 10 (r3, margin 0.2), C 10"
     },
     "roof.corner": {
       "keyR": 1,
       "styles": {
         "A": { "plain": ["Roof-A_002", "Roof-A_008"], "solar": ["Roof-A_005", "Roof-A_011"] },
-        "B": { "plain": ["Roof-B_002", "Roof-B_004", "Roof-B_007", "Roof-B_011"] },
-        "C": { "plain": ["Roof-C_002", "Roof-C_005", "Roof-C_008"], "glass": ["Roof-C_011"] },
-        "Dome": { "plain": ["Roof-Dome_002"], "pyramid": ["Roof-Dome_006", "Roof-Dome_007", "Roof-Dome_008", "Roof-Dome_011"] }
+        "B": { "plain": ["Roof-B_002"], "panel": ["Roof-B_004"], "hatch": ["Roof-B_007"], "glass": ["Roof-B_011"] },
+        "C": { "plain": ["Roof-C_002", "Roof-C_005", "Roof-C_008"], "glass": ["Roof-C_011"] }
       },
-      "evidence": "mined A 2 5 8 11, B 2, C 2 5 8, Dome 2 (r1); silhouette B 4 7 11 (r1, margin 0.3), Dome 6 7 8 11 (r1, margin 0.22), C 11"
-    },
-    "roof.top": {
-      "keyR": 0,
-      "styles": { "Dome": { "plain": ["Roof-Dome_003"], "antenna": ["Roof-Dome_004"], "glass": ["Roof-Dome_009"] } },
-      "evidence": "mined: on top of house.in cubes (r0; 9 also r1)"
+      "evidence": "mined A 2 5 8 11, B 2, C 2 5 8 (r1); silhouette B 4 7 11 (r1, margin 0.3), C 11. The same index in roof.wall, roof.innerCorner and roof.corner is one roof type."
     },
     "fence.wall": {
       "keyR": 1,

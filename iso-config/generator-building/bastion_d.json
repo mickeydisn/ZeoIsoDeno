@@ -1,0 +1,1763 @@
+{
+  "id": "bastion_d",
+  "name": "Glass Bastion",
+  "description": "Fortified: two nested fences with gates, a two-storey core, tunnels to the doors and the yard. Look: glass.",
+  "game": true,
+  "sizes": [
+    {
+      "name": "small",
+      "grow": 65
+    },
+    {
+      "name": "medium",
+      "grow": 95
+    },
+    {
+      "name": "large",
+      "grow": 135
+    }
+  ],
+  "retryUnresolved": 3,
+  "version": 3,
+  "phases": [
+    {
+      "kind": "grow",
+      "count": 15,
+      "target": "H2",
+      "bias": "reach",
+      "targetFirst": true
+    },
+    {
+      "kind": "grow",
+      "count": 30,
+      "target": "H",
+      "bias": "reach",
+      "targetFirst": true
+    },
+    {
+      "kind": "grow",
+      "count": 25,
+      "target": "CL",
+      "bias": "focus",
+      "targetFirst": true
+    },
+    {
+      "kind": "grow",
+      "count": 18,
+      "target": "FP",
+      "bias": "radial",
+      "targetFirst": false
+    },
+    {
+      "kind": "close",
+      "maxSteps": 900,
+      "select": "edgeDistance",
+      "margin": 4,
+      "repairs": 50,
+      "nullBoost": 512,
+      "repairRadius": 6
+    }
+  ],
+  "growLoopCount": 88,
+  "endLoopMax": 900,
+  "edgeFactor": {
+    "X": 0,
+    "F_out": 1,
+    "F_r": 1,
+    "F_r-corner-innerCorner": 1,
+    "F_r-gate": 1,
+    "F_l": 1,
+    "F_l-corner-innerCorner": 1,
+    "F_l-gate": 1,
+    "F_in": 1,
+    "F_outD": 1,
+    "F2_out": 1,
+    "F2_r": 1,
+    "F2_r-corner-innerCorner": 1,
+    "F2_r-gate": 1,
+    "F2_l": 1,
+    "F2_l-corner-innerCorner": 1,
+    "F2_l-gate": 1,
+    "F2_in": 1,
+    "F2_outD": 1,
+    "FP_out": 1,
+    "FP_r": 1,
+    "FP_l": 1,
+    "FP_in": 1,
+    "0_all": 1,
+    "H_out": 1,
+    "H_r": 1,
+    "H_r-corner": 1,
+    "H_r-innerCorner": 1,
+    "H_r-door": 1,
+    "H_l": 1,
+    "H_l-corner": 1,
+    "H_l-innerCorner": 1,
+    "H_l-door": 1,
+    "H_eq": 1,
+    "H_outD": 1,
+    "H2_out": 1,
+    "H2_r": 1,
+    "H2_r-corner": 1,
+    "H2_l": 1,
+    "H2_l-corner": 1,
+    "H2_eq": 1,
+    "CL_in": 1,
+    "CL_out": 1,
+    "CL_outD": 1
+  },
+  "faceLinkWeight": {
+    "X": 0,
+    "F_out": 1,
+    "F_r": 1,
+    "F_r-corner-innerCorner": 1,
+    "F_r-gate": 1,
+    "F_l": 1,
+    "F_l-corner-innerCorner": 1,
+    "F_l-gate": 1,
+    "F_in": 1,
+    "F_outD": 1,
+    "F2_out": 2,
+    "F2_r": 1,
+    "F2_r-corner-innerCorner": 1,
+    "F2_r-gate": 1,
+    "F2_l": 1,
+    "F2_l-corner-innerCorner": 1,
+    "F2_l-gate": 1,
+    "F2_in": 1,
+    "F2_outD": 2,
+    "FP_out": 8,
+    "FP_r": 1,
+    "FP_l": 1,
+    "FP_in": 1,
+    "0_all": 1,
+    "H_out": 32,
+    "H_r": 1,
+    "H_r-corner": 1,
+    "H_r-innerCorner": 1,
+    "H_r-door": 1,
+    "H_l": 1,
+    "H_l-corner": 1,
+    "H_l-innerCorner": 1,
+    "H_l-door": 1,
+    "H_eq": 1,
+    "H_outD": 32,
+    "H2_out": 128,
+    "H2_r": 128,
+    "H2_r-corner": 128,
+    "H2_l": 128,
+    "H2_l-corner": 128,
+    "H2_eq": 128,
+    "CL_in": 1,
+    "CL_out": 1,
+    "CL_outD": 1
+  },
+  "faceLinks": [
+    [
+      "X",
+      "X"
+    ],
+    [
+      "X",
+      "F_out"
+    ],
+    [
+      "X",
+      "F_outD"
+    ],
+    [
+      "F_r",
+      "F_l"
+    ],
+    [
+      "F_r",
+      "F_l-corner-innerCorner"
+    ],
+    [
+      "F_r",
+      "F_l-gate"
+    ],
+    [
+      "F_r-corner-innerCorner",
+      "F_l"
+    ],
+    [
+      "F_r-corner-innerCorner",
+      "F_l-corner-innerCorner"
+    ],
+    [
+      "F_r-gate",
+      "F_l"
+    ],
+    [
+      "F_in",
+      "F2_out"
+    ],
+    [
+      "F_in",
+      "F2_outD"
+    ],
+    [
+      "F2_r",
+      "F2_l"
+    ],
+    [
+      "F2_r",
+      "F2_l-corner-innerCorner"
+    ],
+    [
+      "F2_r",
+      "F2_l-gate"
+    ],
+    [
+      "F2_r-corner-innerCorner",
+      "F2_l"
+    ],
+    [
+      "F2_r-corner-innerCorner",
+      "F2_l-corner-innerCorner"
+    ],
+    [
+      "F2_r-gate",
+      "F2_l"
+    ],
+    [
+      "F2_in",
+      "FP_out"
+    ],
+    [
+      "FP_r",
+      "FP_l"
+    ],
+    [
+      "FP_in",
+      "0_all"
+    ],
+    [
+      "FP_in",
+      "H_out"
+    ],
+    [
+      "FP_in",
+      "H_outD"
+    ],
+    [
+      "FP_in",
+      "CL_out"
+    ],
+    [
+      "FP_in",
+      "CL_outD"
+    ],
+    [
+      "0_all",
+      "0_all"
+    ],
+    [
+      "0_all",
+      "H_out"
+    ],
+    [
+      "0_all",
+      "CL_out"
+    ],
+    [
+      "H_r",
+      "H_l"
+    ],
+    [
+      "H_r",
+      "H_l-corner"
+    ],
+    [
+      "H_r",
+      "H_l-innerCorner"
+    ],
+    [
+      "H_r",
+      "H_l-door"
+    ],
+    [
+      "H_r-corner",
+      "H_l"
+    ],
+    [
+      "H_r-corner",
+      "H_l-innerCorner"
+    ],
+    [
+      "H_r-innerCorner",
+      "H_l"
+    ],
+    [
+      "H_r-innerCorner",
+      "H_l-corner"
+    ],
+    [
+      "H_r-innerCorner",
+      "H_l-innerCorner"
+    ],
+    [
+      "H_r-door",
+      "H_l"
+    ],
+    [
+      "H_r-door",
+      "H_l-door"
+    ],
+    [
+      "H_eq",
+      "H_eq"
+    ],
+    [
+      "H_eq",
+      "H2_out"
+    ],
+    [
+      "H_outD",
+      "CL_outD"
+    ],
+    [
+      "H2_r",
+      "H2_l"
+    ],
+    [
+      "H2_r",
+      "H2_l-corner"
+    ],
+    [
+      "H2_r-corner",
+      "H2_l"
+    ],
+    [
+      "H2_eq",
+      "H2_eq"
+    ],
+    [
+      "CL_in",
+      "CL_in"
+    ]
+  ],
+  "startTileOptions": [
+    {
+      "face": [
+        "H2_eq",
+        "H2_eq",
+        "H2_eq",
+        "H2_eq"
+      ],
+      "weight": 60,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H2",
+      "name": "HouseH2InStart",
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Wall-Cube_006", "h": 1 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Wall-Cube_001", "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-Cube_000", "h": 1 }
+          ]
+        }
+      ]
+    }
+  ],
+  "listTileOptions": [],
+  "listFaceKey": [
+    {
+      "face": [
+        "X",
+        null,
+        null,
+        null
+      ],
+      "weight": 4,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "X1",
+      "variants": []
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        null,
+        null
+      ],
+      "weight": 4,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "X2",
+      "variants": []
+    },
+    {
+      "face": [
+        "X",
+        null,
+        "X",
+        null
+      ],
+      "weight": 4,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "X2opp",
+      "variants": []
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        "X",
+        null
+      ],
+      "weight": 4,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "X3",
+      "variants": []
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        "X",
+        "X"
+      ],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "X",
+      "name": "X4",
+      "variants": []
+    },
+    {
+      "face": [
+        "F_out",
+        "F_out",
+        "F_r-corner-innerCorner",
+        "F_l-corner-innerCorner"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#9fbf63",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "F",
+      "name": "FenceCorner",
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Fence-B_009", "keyR": 3 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Fence-B_001", "keyR": 3 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Fence-B_003", "keyR": 3 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "F_in",
+        "F_l",
+        "F_out",
+        "F_r"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#9fbf63",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "F",
+      "name": "FenceWall",
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Fence-B_008", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Fence-B_000", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Fence-B_002", "keyR": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "F_in",
+        "F_in",
+        "F_l-corner-innerCorner",
+        "F_r-corner-innerCorner"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#9fbf63",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "F",
+      "name": "FenceCornerInner",
+      "variants": []
+    },
+    {
+      "face": [
+        "F_in",
+        "F_l-gate",
+        "F_outD",
+        "F_r-gate"
+      ],
+      "weight": 15,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#9fbf63",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "F",
+      "name": "FenceGate",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Walk-Door_001", "keyR": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "F2_out",
+        "F2_out",
+        "F2_r-corner-innerCorner",
+        "F2_l-corner-innerCorner"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#cece3b",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "F2",
+      "name": "Fence2Corner",
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Fence-B_009", "keyR": 3 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Fence-B_001", "keyR": 3 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Fence-B_003", "keyR": 3 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "F2_in",
+        "F2_l",
+        "F2_out",
+        "F2_r"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#cece3b",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "F2",
+      "name": "Fence2Wall",
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Fence-B_008", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Fence-B_000", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Fence-B_002", "keyR": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "F2_in",
+        "F2_in",
+        "F2_l-corner-innerCorner",
+        "F2_r-corner-innerCorner"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#cece3b",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "F2",
+      "name": "Fence2CornerInner",
+      "variants": []
+    },
+    {
+      "face": [
+        "F2_in",
+        "F2_l-gate",
+        "F2_outD",
+        "F2_r-gate"
+      ],
+      "weight": 15,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#cece3b",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "F2",
+      "name": "Fence2Gate",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Walk-Door_001", "keyR": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "FP_out",
+        "FP_out",
+        "FP_r",
+        "FP_l"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#d8b97f",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "FP",
+      "name": "YardCorner",
+      "variants": []
+    },
+    {
+      "face": [
+        "FP_in",
+        "FP_l",
+        "FP_out",
+        "FP_r"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#d8b97f",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "FP",
+      "name": "YardWall",
+      "variants": []
+    },
+    {
+      "face": [
+        "FP_in",
+        "FP_in",
+        "FP_l",
+        "FP_r"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#d8b97f",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "FP",
+      "name": "YardCornerInner",
+      "variants": []
+    },
+    {
+      "face": [
+        "0_all",
+        "0_all",
+        "0_all",
+        "0_all"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#808080",
+      "empty": true,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "0",
+      "name": "Prop",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "rock_crystals" }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "rock_crystalsLargeA" }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "plant_bushLarge" }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "tree_pineTallA" }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "satelliteDish_detailed" }
+          ]
+        },
+        {
+          "weight": 5,
+          "assets": []
+        }
+      ]
+    },
+    {
+      "face": [
+        "H_out",
+        "H_out",
+        "H_out",
+        "H_out"
+      ],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#b1ce3b",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseSingle",
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Wall-Cube_006" }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Wall-Cube_001" }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-Cube_000" }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "H_out",
+        "H_out",
+        "H_r-corner",
+        "H_l-corner"
+      ],
+      "weight": 50,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#b1ce3b",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseCorner",
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Wall-A_005", "keyR": 3 },
+            { "key": "Roof-C_011", "keyR": 1, "h": 1 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Wall-A_001", "keyR": 3 },
+            { "key": "Roof-C_002", "keyR": 1, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-A_003", "keyR": 3 },
+            { "key": "Roof-C_005", "keyR": 1, "h": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "H_eq",
+        "H_eq",
+        "H_l-innerCorner",
+        "H_r-innerCorner"
+      ],
+      "weight": 50,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#b1ce3b",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseCornerInner",
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Roof-C_010", "keyR": 3, "h": 1 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Roof-C_001", "keyR": 3, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Roof-C_004", "keyR": 3, "h": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "H_eq",
+        "H_l",
+        "H_out",
+        "H_r"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#b1ce3b",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseWall",
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Wall-A_004", "keyR": 1 },
+            { "key": "Roof-C_009", "keyR": 3, "h": 1 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Wall-A_000", "keyR": 1 },
+            { "key": "Roof-C_000", "keyR": 3, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-A_002", "keyR": 1 },
+            { "key": "Roof-C_003", "keyR": 3, "h": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "H_eq",
+        "H_l-door",
+        "H_outD",
+        "H_r-door"
+      ],
+      "weight": 80,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#b1ce3b",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseWallDoor",
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Walk-Door_000", "keyR": 1 },
+            { "key": "Roof-C_009", "keyR": 3, "h": 1 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Walk-Door_002", "keyR": 1 },
+            { "key": "Roof-C_000", "keyR": 3, "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Walk-Door_003", "keyR": 1 },
+            { "key": "Roof-C_003", "keyR": 3, "h": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "H_eq",
+        "H_eq",
+        "H_eq",
+        "H_eq"
+      ],
+      "weight": 60,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#b1ce3b",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HouseIn",
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Wall-Cube_006" }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Wall-Cube_001" }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-Cube_000" }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "H2_out",
+        "H2_out",
+        "H2_out",
+        "H2_out"
+      ],
+      "weight": 0,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#3bce40",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H2",
+      "name": "HouseH2Single",
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Wall-Cube_006" },
+            { "key": "Wall-Cube_006", "h": 1 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Wall-Cube_001" },
+            { "key": "Wall-Cube_001", "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-Cube_000" },
+            { "key": "Wall-Cube_000", "h": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "H2_out",
+        "H2_out",
+        "H2_r-corner",
+        "H2_l-corner"
+      ],
+      "weight": 50,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#3bce40",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H2",
+      "name": "HouseH2Corner",
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Wall-A_005", "keyR": 3 },
+            { "key": "Wall-A_005", "keyR": 3, "h": 1 },
+            { "key": "Roof-C_011", "keyR": 1, "h": 2 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Wall-A_001", "keyR": 3 },
+            { "key": "Wall-A_005", "keyR": 3, "h": 1 },
+            { "key": "Roof-C_002", "keyR": 1, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-A_003", "keyR": 3 },
+            { "key": "Wall-A_005", "keyR": 3, "h": 1 },
+            { "key": "Roof-C_005", "keyR": 1, "h": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "H2_eq",
+        "H2_eq",
+        "H2_l",
+        "H2_r"
+      ],
+      "weight": 50,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#3bce40",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H2",
+      "name": "HouseH2CornerInner",
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Roof-C_010", "keyR": 3, "h": 2 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Roof-C_001", "keyR": 3, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Roof-C_004", "keyR": 3, "h": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "H2_eq",
+        "H2_l",
+        "H2_out",
+        "H2_r"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#3bce40",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H2",
+      "name": "HouseH2Wall",
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Wall-A_004", "keyR": 1 },
+            { "key": "Wall-A_009", "keyR": 1, "h": 1 },
+            { "key": "Roof-C_009", "keyR": 3, "h": 2 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Wall-A_000", "keyR": 1 },
+            { "key": "Wall-A_004", "keyR": 1, "h": 1 },
+            { "key": "Roof-C_000", "keyR": 3, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-A_002", "keyR": 1 },
+            { "key": "Wall-A_009", "keyR": 1, "h": 1 },
+            { "key": "Roof-C_003", "keyR": 3, "h": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "H2_eq",
+        "H2_eq",
+        "H2_eq",
+        "H2_eq"
+      ],
+      "weight": 60,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#3bce40",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H2",
+      "name": "HouseH2In",
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Wall-Cube_006", "h": 1 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Wall-Cube_001", "h": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-Cube_000", "h": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_out",
+        "CL_outD",
+        "CL_out"
+      ],
+      "weight": 80,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5aa0d6",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "CL",
+      "name": "TunnelDoor",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelDoor_000", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelDoor_001", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelDoor_002", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelDoor_003", "keyR": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_out",
+        "CL_in",
+        "CL_out"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5aa0d6",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "CL",
+      "name": "TunnelPath",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelPath_008", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelPath_010", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelPath_012", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelPath_016", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelPath_018", "keyR": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_in",
+        "CL_out",
+        "CL_out"
+      ],
+      "weight": 50,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5aa0d6",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "CL",
+      "name": "TunnelCorner",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelCorner_001", "keyR": 3 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelCorner_002", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelCorner_003", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelCorner_004", "keyR": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_in",
+        "CL_in",
+        "CL_out"
+      ],
+      "weight": 30,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5aa0d6",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "CL",
+      "name": "TunnelT",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelTJoin_000", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelTJoin_001", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelTJoin_002", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelTJoin_003", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelTJoin_004", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelTJoin_005", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelTJoin_006", "keyR": 1 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelTJoin_007", "keyR": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "face": [
+        "CL_in",
+        "CL_in",
+        "CL_in",
+        "CL_in"
+      ],
+      "weight": 5,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#5aa0d6",
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "CL",
+      "name": "TunnelX",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "TunnelXJoin_000" }
+          ]
+        }
+      ]
+    }
+  ],
+  "layerColor": {
+    "0": "#808080",
+    "X": "#5c6b7a",
+    "F": "#9fbf63",
+    "F2": "#cece3b",
+    "FP": "#d8b97f",
+    "H": "#b1ce3b",
+    "CL": "#5aa0d6",
+    "H2": "#3bce40"
+  },
+  "edgeColor": {
+    "out": "#d9534f",
+    "r": "#4a90d9",
+    "r-corner-innerCorner": "#4a90d9",
+    "r-gate": "#4a90d9",
+    "l": "#e0a030",
+    "l-corner-innerCorner": "#e0a030",
+    "l-gate": "#e0a030",
+    "in": "#3fa34d",
+    "outD": "#a64ca6",
+    "all": "#3baece",
+    "r-corner": "#4a90d9",
+    "r-innerCorner": "#4a90d9",
+    "r-door": "#4a90d9",
+    "l-corner": "#e0a030",
+    "l-innerCorner": "#e0a030",
+    "l-door": "#e0a030",
+    "eq": "#ce453b"
+  },
+  "layerTint": {
+    "F": "#H220_S140_C100_B110",
+    "F2": "#H220_S140_C100_B110",
+    "H": "#H220_S140_C100_B110",
+    "H2": "#H220_S140_C100_B110",
+    "CL": "#H220_S140_C100_B110"
+  }
+}

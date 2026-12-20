@@ -1,0 +1,13 @@
+{
+  "id": "hazard",
+  "label": "Hazard",
+  "walls": { "style": "B", "ground": ["grille", "lintel"], "upper": ["window", "plain"] },
+  "roof": { "style": "B", "tags": ["hatch", "panel"] },
+  "block": ["tech"],
+  "door": ["plain"],
+  "fence": { "style": "C", "tags": ["low", "plain"] },
+  "gate": "open",
+  "tunnel": { "path": ["tech", "window"], "extraCorners": true, "frames": true },
+  "props": ["crateStrong", "barrels_rail", "machine_barrelLarge", "machine_generatorLarge", "barrel", "crate"],
+  "tint": { "house": "#H25_S160_C100_B100", "fence": "#H25_S160_C100_B100", "tunnel": "#H25_S160_C100_B100" }
+}
