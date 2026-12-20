@@ -25,16 +25,27 @@ export interface MapDelta {
   timestamp: number;
 }
 
+/**
+ * The IndexedDB name of a world. The "default" world keeps the game's
+ * historical name (saved games stay readable); another world gets its own db.
+ */
+export function webDbName(world = "default"): string {
+  return world === "default" ? WEB_DB_NAME : `${WEB_DB_NAME}__${world}`;
+}
+
 export class MapWebDatabase {
   private db: IDBDatabase | null = null;
   private initPromise: Promise<void> | null = null;
+
+  /** `name`: the IndexedDB name (see `webDbName`). */
+  constructor(private readonly name: string = WEB_DB_NAME) {}
 
   async init(): Promise<void> {
     if (this.db) return;
     if (this.initPromise) return this.initPromise;
 
     this.initPromise = new Promise((resolve, reject) => {
-      const request = indexedDB.open(WEB_DB_NAME, WEB_DB_VERSION);
+      const request = indexedDB.open(this.name, WEB_DB_VERSION);
 
       request.onerror = () => {
         log.error("[MapDB] Failed to open database:", request.error);
@@ -162,8 +173,7 @@ export class MapWebDatabase {
     deltas: any[],
     timestamp = Date.now(),
   ): Promise<void> {
-    if (deltas.length === 0) return;
-
+    // An empty list clears the chunk's saved tiles (a reset to the original).
     const db = await this.ensureReady();
     const chunkId = `${cx}_${cy}`;
 
@@ -278,5 +288,10 @@ export class MapWebDatabase {
   }
 }
 
-// Singleton instance
+/** The db of one world (potions and chunks live in the same db). */
+export function createMapDB(world = "default"): MapWebDatabase {
+  return world === "default" ? mapDB : new MapWebDatabase(webDbName(world));
+}
+
+// The default world's db (the game's historical one).
 export const mapDB = new MapWebDatabase();

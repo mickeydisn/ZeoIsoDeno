@@ -1,5 +1,6 @@
 /** fetch() wrappers of the API of worldFiles.ts. */
 import { fetchJson, jsonBody } from "../../../libs/web/http.ts";
+import type { AssetLabelInfo } from "@iso-engine/asset/assetLabel.ts";
 import type { MapFiles, TileDelta, WorldInfo, WorldState } from "./types.ts";
 
 const API = "./api";
@@ -21,6 +22,13 @@ export async function fetchDeltas(name: string, x0: number, y0: number, x1: numb
   const out = await fetchJson<{ deltas: TileDelta[] }>(`${API}/worlds/${encodeURIComponent(name)}/deltas?${q}`, { cache: "no-store" });
   return out.deltas;
 }
+
+/** Every label of the Asset Manager (for the Cell panel's asset picker). */
+export const fetchAssets = (): Promise<AssetLabelInfo[]> =>
+  fetchJson<{ labels: AssetLabelInfo[] }>(`${API}/assets`).then((r) => r.labels);
+
+/** URL of a PNG sheet of img/asset-opti. */
+export const imageUrl = (src: string): string => `${API}/image?path=${encodeURIComponent(src)}`;
 
 export const createWorld = (name: string, mapConfig: string, description: string): Promise<WorldState> =>
   fetchJson(`${API}/worlds/${encodeURIComponent(name)}`, jsonBody("PUT", { mapConfig, description }));

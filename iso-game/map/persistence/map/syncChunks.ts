@@ -12,8 +12,9 @@
  * the local db has nothing for a chunk.
  */
 
-import { mapDB } from "../db/mapWebDatabase.ts";
-import { gameServer } from "./cachedPersistence.ts";
+import { mapDB, type MapWebDatabase } from "../db/mapWebDatabase.ts";
+import type { ServerSync } from "@iso-engine/map/sync.ts";
+import { gameServer as defaultServer } from "./cachedPersistence.ts";
 import { log } from "@iso-engine/core/log.ts";
 
 export interface SyncResult {
@@ -23,10 +24,13 @@ export interface SyncResult {
   failed: number;
 }
 
-export async function syncChunksAtStart(): Promise<SyncResult> {
+export async function syncChunksAtStart(
+  db: MapWebDatabase = mapDB,
+  gameServer: ServerSync = defaultServer,
+): Promise<SyncResult> {
   const out: SyncResult = { pushed: 0, pulled: 0, same: 0, failed: 0 };
   const [local, server] = await Promise.all([
-    mapDB.getAllChunkMeta(),
+    db.getAllChunkMeta(),
     gameServer.chunkTimes(),
   ]);
   const serverAt = new Map(server.map((c) => [`${c.cx}_${c.cy}`, c.updated]));
@@ -36,7 +40,7 @@ export async function syncChunksAtStart(): Promise<SyncResult> {
     const remoteAt = serverAt.get(meta.id);
     try {
       if (remoteAt === undefined || localAt > remoteAt) {
-        const deltas = await mapDB.loadDeltas(cx, cy);
+        const deltas = await db.loadDeltas(cx, cy);
         if (!deltas.length) continue;
         await gameServer.saveChunk(cx, cy, deltas, {
           replace: true,
@@ -50,7 +54,7 @@ export async function syncChunksAtStart(): Promise<SyncResult> {
           .filter((r: any) => r.data && typeof r.data === "object")
           .map((r: any) => ({ x: r.x, y: r.y, ...r.data }));
         if (!deltas.length) continue;
-        await mapDB.saveDeltas(cx, cy, deltas, remoteAt);
+        await db.saveDeltas(cx, cy, deltas, remoteAt);
         out.pulled++;
       } else {
         out.same++;

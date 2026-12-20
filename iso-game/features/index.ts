@@ -11,6 +11,7 @@ import { potionFeature } from "@iso-game/features/potion/index.ts";
 import { buildingFeature } from "@iso-game/features/building/index.ts";
 import { viewFeature } from "@iso-game/features/view/index.ts";
 import { queryFeature } from "@iso-game/features/query/index.ts";
+import { worldViewFeature } from "@iso-game/features/worldView/index.ts";
 
 export const FEATURES = [
   layerFeature,
@@ -22,6 +23,7 @@ export const FEATURES = [
   potionFeature,
   viewFeature,
   queryFeature,
+  worldViewFeature,
 ] as const;
 
 export type GameFeatures = typeof FEATURES;

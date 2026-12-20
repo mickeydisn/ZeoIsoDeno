@@ -67,7 +67,8 @@ export function serverSync(baseUrl = "", world = "default"): ServerSync {
     },
 
     async saveChunk(cx, cy, deltas, opts = {}) {
-      if (deltas.length === 0) return;
+      // An empty list is a clear of the chunk, only with `replace`.
+      if (deltas.length === 0 && !opts.replace) return;
       const body: MapSaveBody = {
         world,
         cx,

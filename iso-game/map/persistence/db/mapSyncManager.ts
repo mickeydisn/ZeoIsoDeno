@@ -1,22 +1,57 @@
 /**
  * MapSyncManager handles the synchronization of map deltas.
  * Flow: Memory -> WebPersistence (IndexedDB) -> RemotePersistence (SQLite)
+ *
+ * `autoSync` true (the game): a 5 s timer pushes changed chunks and the game
+ * levels both dbs at start. `autoSync` false (world editor): nothing goes to
+ * the server on its own; `pendingCount()` says how many chunks wait and
+ * `forceSync()` pushes them (the "Sync to server" button).
  */
 
-import { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
-import { gameServer } from "@iso-game/map/persistence/map/cachedPersistence.ts";
+import type { MapWebPersistence } from "@iso-game/map/persistence/map/mapWebPersistence.ts";
+import { serverFor } from "@iso-game/map/persistence/map/cachedPersistence.ts";
 import { syncChunksAtStart } from "@iso-game/map/persistence/map/syncChunks.ts";
-import { Chunk } from "@iso-engine/map/chunk.ts";
+import type { ServerSync } from "@iso-engine/map/sync.ts";
+import type { Chunk } from "@iso-engine/map/chunk.ts";
 import { log } from "@iso-engine/core/log.ts";
+
+export interface SyncManagerOptions {
+  /** Push on a timer and level the dbs at start. Default true. */
+  autoSync?: boolean;
+  /** The world's server client (default: the "default" world's). */
+  server?: ServerSync;
+}
+
+/** What a push did: chunks sent, chunks that failed (kept for the next push). */
+export interface PushResult {
+  pushed: number;
+  failed: number;
+}
 
 export class MapSyncManager {
   /** Chunk → when it was last changed (ms): the same time goes to both dbs. */
   private dirtyChunks: Map<Chunk, number> = new Map();
+  /** Chunks where saved tiles were removed: the server copy must be replaced, even by nothing. */
+  private resetChunks: Set<Chunk> = new Set();
+  /** Chunks marked dirty in this batch: their local save is made once, after it. */
+  private toSave: Map<Chunk, number> = new Map();
   private syncInterval: number | null = null;
   private readonly SYNC_PERIOD_MS = 5000; // Sync to remote every 5 seconds
+  readonly autoSync: boolean;
+  private readonly server: ServerSync;
 
-  constructor(private persistence: MapWebPersistence) {
-    this.startSyncLoop();
+  constructor(
+    private persistence: MapWebPersistence,
+    opts: SyncManagerOptions = {},
+  ) {
+    this.autoSync = opts.autoSync ?? true;
+    this.server = opts.server ?? serverFor("default");
+    if (this.autoSync) this.startSyncLoop();
+  }
+
+  /** Chunks changed and not yet on the server. */
+  pendingCount(): number {
+    return this.dirtyChunks.size;
   }
 
   /**
@@ -26,11 +61,36 @@ export class MapSyncManager {
     const at = Date.now();
     this.dirtyChunks.set(chunk, at);
 
-    // Save to local storage immediately (debounced in WebPersistence)
-    const deltas = chunk.getDeltas();
-    if (deltas.length > 0) {
-      this.persistence.saveChunkDeltas(chunk.cx, chunk.cy, deltas, at);
+    // Save to local storage (debounced in WebPersistence). A tool changes many
+    // tiles of a chunk in one go (a building: thousands): read the chunk's
+    // deltas once, after the batch, not once per tile.
+    const waiting = this.toSave.size > 0;
+    this.toSave.set(chunk, at);
+    if (!waiting) queueMicrotask(() => this.saveWaiting());
+  }
+
+  /** Writes the deltas of the chunks marked since the last time (one read per chunk). */
+  private saveWaiting(): void {
+    const list = [...this.toSave];
+    this.toSave.clear();
+    for (const [chunk, at] of list) {
+      const deltas = chunk.getDeltas();
+      if (deltas.length > 0) {
+        this.persistence.saveChunkDeltas(chunk.cx, chunk.cy, deltas, at);
+      }
     }
+  }
+
+  /**
+   * Like `markChunkDirty`, for a chunk where tiles went back to the original:
+   * the saved rows are replaced (locally now, on the server at the next
+   * push), so the removed deltas do not come back. Works when no delta is left.
+   */
+  markChunkReset(chunk: Chunk): void {
+    const at = Date.now();
+    this.dirtyChunks.set(chunk, at);
+    this.resetChunks.add(chunk);
+    this.persistence.saveChunkDeltas(chunk.cx, chunk.cy, chunk.getDeltas(), at);
   }
 
   /**
@@ -47,42 +107,38 @@ export class MapSyncManager {
   /**
    * Pushes all local deltas to the remote server.
    */
-  async syncToRemote(): Promise<void> {
-    const hadChunks = this.dirtyChunks.size > 0;
+  async syncToRemote(): Promise<PushResult> {
+    const out: PushResult = { pushed: 0, failed: 0 };
+    if (this.dirtyChunks.size === 0) return out;
 
-    if (!hadChunks) return;
+    const chunksToSync = Array.from(this.dirtyChunks);
+    this.dirtyChunks.clear();
+    log.debug(
+      `[MapSyncManager] Syncing ${chunksToSync.length} chunks to remote...`,
+    );
 
-    // --- Sync chunks ---
-    if (hadChunks) {
-      const chunksToSync = Array.from(this.dirtyChunks);
-      this.dirtyChunks.clear();
-
-      log.debug(
-        `[MapSyncManager] Syncing ${chunksToSync.length} chunks to remote...`,
-      );
-
-      for (const [chunk, at] of chunksToSync) {
-        const deltas = chunk.getDeltas();
-        if (deltas.length > 0) {
-          try {
-            await gameServer.saveChunk(chunk.cx, chunk.cy, deltas, {
-              replace: false,
-              updatedAt: at,
-            });
-            log.debug(
-              `[MapSyncManager] Remote sync successful for chunk ${chunk.cx}_${chunk.cy}`,
-            );
-          } catch (error) {
-            log.error(
-              `[MapSyncManager] Remote sync failed for chunk ${chunk.cx}_${chunk.cy}:`,
-              error,
-            );
-            // If remote sync fails, add it back to dirty chunks for next attempt
-            if (!this.dirtyChunks.has(chunk)) this.dirtyChunks.set(chunk, at);
-          }
-        }
+    for (const [chunk, at] of chunksToSync) {
+      const deltas = chunk.getDeltas();
+      const isReset = this.resetChunks.has(chunk);
+      if (deltas.length === 0 && !isReset) continue;
+      try {
+        await this.server.saveChunk(chunk.cx, chunk.cy, deltas, {
+          replace: isReset,
+          updatedAt: at,
+        });
+        if (!this.dirtyChunks.has(chunk)) this.resetChunks.delete(chunk);
+        out.pushed++;
+      } catch (error) {
+        out.failed++;
+        log.error(
+          `[MapSyncManager] Remote sync failed for chunk ${chunk.cx}_${chunk.cy}:`,
+          error,
+        );
+        // Keep it for the next attempt, unless it changed again meanwhile.
+        if (!this.dirtyChunks.has(chunk)) this.dirtyChunks.set(chunk, at);
       }
     }
+    return out;
   }
 
   /**
@@ -91,18 +147,20 @@ export class MapSyncManager {
    */
   async syncAtStart(): Promise<void> {
     await this.persistence.flushSaveQueue();
+    // A manual world never pushes on its own: it reads local, then server.
+    if (!this.autoSync) return;
     try {
-      await syncChunksAtStart();
+      await syncChunksAtStart(this.persistence.db, this.server);
     } catch (error) {
       log.error("[MapSyncManager] Startup sync failed:", error);
     }
   }
 
   /**
-   * Forces immediate synchronization of chunks.
+   * Pushes the waiting chunks now (works with autoSync off: the button).
    */
-  async forceSync(): Promise<void> {
+  async forceSync(): Promise<PushResult> {
     await this.persistence.flushSaveQueue();
-    await this.syncToRemote();
+    return await this.syncToRemote();
   }
 }

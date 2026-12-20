@@ -17,6 +17,14 @@ import {
   itemsBoxCleared,
 } from "./handler-itemsBox.ts";
 
+import {
+  cellDetail,
+  entities,
+  regionTiles,
+  syncStatus,
+  worldReady,
+} from "./handler-worldView.ts";
+
 // ----
 
 // -------------------------------------------------
@@ -36,4 +44,9 @@ export const initScreenHandler = [
   itemsBoxPicked,
   itemsBoxOverlayOpen,
   itemsBoxCleared,
+  worldReady,
+  regionTiles,
+  cellDetail,
+  entities,
+  syncStatus,
 ] as const;

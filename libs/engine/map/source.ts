@@ -195,6 +195,32 @@ export async function loadMapConf(
   }
 }
 
+/**
+ * The map config of a saved world: the map files kept with the world
+ * (`GET /game-world/api/worlds/:name`, the same as the World app reads).
+ * The game's defaults when the world cannot be read.
+ */
+export async function loadWorldMapConf(
+  baseUrl: string,
+  world: string,
+): Promise<MapConf> {
+  try {
+    const response = await fetch(
+      `${baseUrl}/game-world/api/worlds/${encodeURIComponent(world)}`,
+    );
+    if (!response.ok) throw new Error(`status ${response.status}`);
+    const { files } = await response.json() as { files: Partial<MapFiles> };
+    const { conf, problems } = parseMapFiles(files ?? {});
+    if (problems.length) {
+      log.warn(`[GeneratorSource] world "${world}": ${problems.join("; ")}`);
+    }
+    return conf;
+  } catch (e) {
+    log.warn(`[GeneratorSource] world "${world}" config not loaded, using the defaults:`, e);
+    return defaultMapConf();
+  }
+}
+
 /** A square of another source: tiles outside it are not loaded (the city's pathfinder refuses them). */
 export class BoundedSource implements ChunkSource {
   constructor(
