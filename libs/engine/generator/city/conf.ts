@@ -142,7 +142,7 @@ export type CityConf = CityPathParam & {
   camp?: CampConf;
 };
 
-/** The camp of the first age: its huts, and their distance from the fire (tiles). */
+/** The camp of the first age (no hut: a bare clearing): its huts, and their distance from the fire (tiles). */
 export interface CampConf {
   huts: number;
   radius: number;
@@ -532,8 +532,8 @@ export function checkCityConf(
   if (src.camp !== undefined) {
     const c = isObj(src.camp) ? src.camp : {};
     const int = (v: unknown, min: number, max: number) => typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
-    if (int(c.huts, 1, 16) && int(c.radius, 4, 20)) out.camp = { huts: c.huts, radius: c.radius };
-    else problems.push("camp: must be {huts: 1 to 16, radius: 4 to 20}, dropped");
+    if (int(c.huts, 0, 16) && int(c.radius, 4, 20)) out.camp = { huts: c.huts, radius: c.radius };
+    else problems.push("camp: must be {huts: 0 to 16, radius: 4 to 20}, dropped");
   }
   const known = new Set([
     "camp",

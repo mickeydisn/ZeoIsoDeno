@@ -23,7 +23,6 @@ import { footprint, footprintSize, placeable, PLACEABLES } from "../placeable.ts
 import type { Scene3D } from "../scene.ts";
 import { PALETTE } from "../look/palette.ts";
 import { colorOf } from "./icons.ts";
-import { Badges } from "./badges.ts";
 import { logRoads } from "./logPath.ts";
 import { type Box, type Disc, pushOut, type Solids } from "./solids.ts";
 import { pathStrength } from "./trails.ts";
@@ -79,7 +78,6 @@ export class Works {
   private shown = new Map<number, Shown>();
   private walkers = new Map<number, Walker>();
   private fires = new Fires();
-  private badges = new Badges();
   /** The inside of the huts, on the ground. */
   private huts: Box[] = [];
   private lights = new Map<number, THREE.Sprite>();
@@ -114,7 +112,7 @@ export class Works {
     this.goodCells.renderOrder = 16;
     this.goodCells.frustumCulled = false;
     this.goodCells.visible = false;
-    this.group.add(this.fires.group, this.badges.group, this.ghostCells, this.goodCells, this.linkBox, this.zoneArea, this.zoneMarks, this.zoneEdge);
+    this.group.add(this.fires.group, this.ghostCells, this.goodCells, this.linkBox, this.zoneArea, this.zoneMarks, this.zoneEdge);
   }
 
   /** Lowest, highest and mean ground of a set of tiles, and whether water or a building of the world is there. Null: not loaded. */
@@ -323,7 +321,6 @@ export class Works {
       changed = true;
     }
     if (changed) this.fires.set([...this.shown.values()].flatMap((o) => o.fires));
-    this.badges.sync(s, rules, (p) => this.shown.get(p.id)?.mesh.position ?? null);
     this.syncPaths(s);
     this.syncLights(s, rules);
   }
