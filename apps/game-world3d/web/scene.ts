@@ -48,7 +48,8 @@ export class Scene3D {
   private houses: THREE.InstancedMesh | null = null;
   /** The city's real buildings (Voxel Building looks), one mesh each. */
   private real = new THREE.Group();
-  private realMaterial = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 6, specular: 0x0a0a0a });
+  /** The buildings' material (the game's own buildings use it too). */
+  readonly realMaterial = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 6, specular: 0x0a0a0a });
   /** Earth under the world and around its edge. */
   private base: THREE.Mesh | null = null;
   private fog = new THREE.Fog(SKY, 1000, 3000);

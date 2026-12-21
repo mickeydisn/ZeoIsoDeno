@@ -10,6 +10,8 @@ import { h } from "../../../../libs/web/dom.ts";
 import { visibleObjectives } from "@iso-engine/game/objectives.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
+import { availableBuilds, researchStatus } from "@iso-engine/game/state.ts";
+import { modelOf } from "./works.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { colorOf, iconUrl } from "./icons.ts";
 
@@ -19,6 +21,11 @@ export interface HudHandlers {
   craft(recipe: string): void;
   cancel(index: number): void;
   newGame(): void;
+  build(id: string): void;
+  path(): void;
+  research(id: string): void;
+  take(id: number, item: string, n: number): void;
+  deposit(id: number, item: string, n: number): void;
 }
 
 /** What the tooltip shows. */
@@ -45,6 +52,11 @@ export class Hud {
   private tipEl = h("div", { class: "jeu-tip", hidden: true });
   private hold = h("div", { class: "jeu-hold", hidden: true });
   private keys = h("div", { class: "jeu-keys" });
+  private builds = h("div", { class: "jeu-builds", hidden: true });
+  private depot = h("div", { class: "jeu-panel depot", hidden: true });
+  private promptEl = h("div", { class: "jeu-prompt", hidden: true });
+  private depotId: number | null = null;
+  private tool: string | null = null;
   private signs = new Map<string, string>();
   private msgTimer = 0;
   private lastGain: { item: string; n: number; el: HTMLElement; text: HTMLElement; at: number } | null = null;
@@ -53,7 +65,9 @@ export class Hud {
 
   constructor(host: HTMLElement, private rules: Rules, private say: Say, private on: HudHandlers) {
     this.keys.textContent = say("ui_controls");
-    this.root.append(this.objectives, this.msg, this.queue, this.gains, this.bar, this.keys, this.panel, this.tipEl, this.hold);
+    this.root.append(this.objectives, this.msg, this.queue, this.gains, this.bar, this.keys, this.builds, this.promptEl, this.panel, this.depot, this.tipEl, this.hold);
+    this.builds.addEventListener("click", (e) => this.buildClick(e.target as HTMLElement));
+    this.depot.addEventListener("click", (e) => this.depotClick(e.target as HTMLElement));
     host.append(this.root);
     // the panel and the queue: delegated clicks, so they survive the redraws
     this.panel.addEventListener("click", (e) => this.panelClick(e.target as HTMLElement));
@@ -81,7 +95,92 @@ export class Hud {
     }
   }
 
+  /** Opens or closes the build bar (key B). */
+  toggleBuilds(): void {
+    this.builds.hidden = !this.builds.hidden;
+    this.signs.delete("builds");
+    if (this.state) this.render(this.state);
+  }
+
+  /** The tool in the player's hand: a building's id, "path", or null. */
+  setTool(tool: string | null): void {
+    this.tool = tool;
+    this.keys.textContent = this.say(tool === null ? "ui_controls" : tool === "path" ? "ui_path_help" : "ui_build_help");
+    if (this.state) this.drawBuilds(this.state);
+  }
+
+  openDepot(id: number): void {
+    this.closePanel();
+    this.depotId = id;
+    this.depot.hidden = false;
+    this.signs.delete("depot");
+    if (this.state) this.drawDepot(this.state);
+  }
+
+  /** What E does here ("" : nothing). */
+  prompt(text: string): void {
+    this.promptEl.hidden = !text;
+    if (this.promptEl.textContent !== text) this.promptEl.textContent = text;
+  }
+
+  private cost(s: GameState, list: { id: string; n: number }[]): HTMLElement[] {
+    return list.map((st) => {
+      const have = count(s.inventory, st.id);
+      return h("span", { class: have >= st.n ? "ok" : "no", title: nameOf(this.rules, st.id) },
+        h("i", { style: { "background-image": `url(${iconUrl(st.id)})` } }), `${have} / ${st.n}`);
+    });
+  }
+
+  private drawBuilds(s: GameState): void {
+    if (this.builds.hidden) return;
+    const list = availableBuilds(s, this.rules).filter((b) => modelOf(b) && !(b.max !== undefined && s.placed.filter((p) => p.build === b.id).length >= b.max));
+    if (!this.changed("builds", [s.inventory, list.map((b) => b.id), this.tool])) return;
+    this.builds.replaceChildren(
+      ...list.map((b) =>
+        h("button", { type: "button", class: this.tool === b.id ? "card on" : "card", dataset: { build: b.id } },
+          h("b", {}, b.name), h("span", { class: "cost" }, ...this.cost(s, b.cost)))
+      ),
+      h("button", { type: "button", class: this.tool === "path" ? "card on" : "card", dataset: { path: "1" } },
+        h("b", {}, `${this.say("ui_path")} (C)`), h("span", { class: "cost" }, this.say("ui_free"))),
+    );
+  }
+
+  private buildClick(t: HTMLElement): void {
+    const b = t.closest<HTMLElement>("button");
+    if (b?.dataset.build) this.on.build(b.dataset.build);
+    else if (b?.dataset.path) this.on.path();
+    b?.blur(); // the keys stay the game's
+  }
+
+  private drawDepot(s: GameState): void {
+    if (this.depotId === null) return;
+    const p = s.placed.find((x) => x.id === this.depotId), def = p && this.rules.builds.find((b) => b.id === p.build);
+    if (!p || !def) return this.closePanel();
+    if (!this.changed("depot", [p.store, s.inventory, p.id])) return;
+    const row = (id: string, n: number, act: "take" | "deposit") =>
+      h("div", { class: "jeu-recipe" }, this.slot(id, n), h("div", { class: "name" }, nameOf(this.rules, id)),
+        h("button", { type: "button", dataset: { [act]: id, n: String(n) } }, this.say(act === "take" ? "ui_take" : "ui_deposit")));
+    const bag = this.rules.items.filter((i) => !i.tool).map((i) => ({ id: i.id, n: count(s.inventory, i.id) })).filter((x) => x.n > 0);
+    this.depot.replaceChildren(
+      h("div", { class: "head" }, h("h2", {}, `${def.name} : ${p.store.reduce((n, x) => n + x.n, 0)} / ${def.capacity ?? 0}`),
+        h("button", { type: "button", class: "x", dataset: { close: "1" }, attrs: { "aria-label": this.say("ui_close") } }, "✕")),
+      ...(p.store.length ? p.store.map((x) => row(x.id, x.n, "take")) : [h("em", {}, this.say("ui_empty"))]),
+      h("h2", {}, this.say("ui_bag")),
+      ...(bag.length ? bag.map((x) => row(x.id, x.n, "deposit")) : [h("em", {}, this.say("ui_empty"))]),
+    );
+  }
+
+  private depotClick(t: HTMLElement): void {
+    const b = t.closest<HTMLElement>("button");
+    if (!b || this.depotId === null) return;
+    if (b.dataset.close) this.closePanel();
+    else if (b.dataset.take) this.on.take(this.depotId, b.dataset.take, Number(b.dataset.n));
+    else if (b.dataset.deposit) this.on.deposit(this.depotId, b.dataset.deposit, Number(b.dataset.n));
+  }
+
   closePanel(): void {
+    this.depot.hidden = true;
+    this.depotId = null;
     this.panel.hidden = true;
     this.confirming = false;
   }
@@ -92,6 +191,8 @@ export class Hud {
     this.drawBar(s);
     this.drawObjectives(s);
     this.drawQueue(s);
+    this.drawBuilds(s);
+    this.drawDepot(s);
     if (this.panelOpen) this.drawPanel(s);
   }
 
@@ -165,7 +266,7 @@ export class Hud {
   }
 
   private drawPanel(s: GameState): void {
-    if (!this.changed("panel", [s.inventory, s.tools, s.queue.map((j) => j.recipe), this.confirming])) return;
+    if (!this.changed("panel", [s.inventory, s.tools, s.queue.map((j) => j.recipe), this.confirming, s.research, s.unlocks])) return;
     const totals = this.rules.items.filter((i) => !i.tool).map((i) => ({ id: i.id, n: count(s.inventory, i.id) })).filter((t) => t.n > 0);
     const recipes = this.rules.recipes.map((r) => {
       const owned = this.rules.items.find((i) => i.id === r.out.id)?.tool && s.tools.includes(r.out.id);
@@ -190,6 +291,14 @@ export class Hud {
         h("i", { style: { "background-image": `url(${iconUrl(t.id)})` } }), `${nameOf(this.rules, t.id)} ${t.n}`)) : [h("em", {}, this.say("ui_empty_bag"))])),
       h("h2", {}, this.say("ui_craft")),
       ...recipes,
+      h("h2", { class: "next" }, this.say("ui_research")),
+      ...this.rules.unlocks.map((u) => {
+        const known = s.unlocks.includes(u.id), run = s.research?.unlock === u.id ? researchStatus(s, this.rules) : null;
+        return h("div", { class: `jeu-recipe research${known ? " done" : ""}` },
+          h("div", { class: "info" }, h("div", { class: "name" }, u.name), h("div", { class: "at" }, u.text),
+            h("div", { class: "cost" }, ...(run ? [run.waiting ? this.say(run.waiting.code, run.waiting.vars) : `${run.fed} / ${run.need}`] : known ? [] : this.cost(s, u.cost)))),
+          h("button", { type: "button", dataset: { research: u.id }, disabled: known || !!s.research }, this.say(known ? "ui_known" : "ui_start")));
+      }),
       this.confirming
         ? h("div", { class: "confirm" }, h("p", {}, this.say("ui_confirm")),
           h("button", { type: "button", class: "danger", dataset: { yes: "1" } }, this.say("ui_yes")),
@@ -202,6 +311,7 @@ export class Hud {
     const b = t.closest<HTMLElement>("button");
     if (!b) return;
     if (b.dataset.craft) this.on.craft(b.dataset.craft);
+    else if (b.dataset.research) this.on.research(b.dataset.research);
     else if (b.dataset.close) this.closePanel();
     else if (b.dataset.ask || b.dataset.no) this.setConfirm(!!b.dataset.ask);
     else if (b.dataset.yes) {

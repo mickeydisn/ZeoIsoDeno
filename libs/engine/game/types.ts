@@ -381,6 +381,8 @@ export type Action =
   | { type: "cancel"; index: number }
   | { type: "place"; build: string; x: number; y: number; r: number; cells: Point[] }
   | { type: "work"; id: number; dt: number }
+  /** Takes a building back: its cost and what it holds return to the bag. */
+  | { type: "dismantle"; id: number }
   | { type: "path"; tiles: Point[]; on: boolean }
   | { type: "research"; unlock: string }
   | { type: "deposit"; id: number; item: string; n: number }
@@ -401,6 +403,7 @@ export type GameEvent =
   | { type: "cancelled"; recipe: string }
   | { type: "placed"; id: number; build: string }
   | { type: "built"; id: number; build: string }
+  | { type: "dismantled"; id: number; build: string }
   | { type: "pathChanged"; on: boolean; n: number }
   | { type: "deposited"; id: number; item: string; n: number }
   | { type: "taken"; id: number; item: string; n: number }

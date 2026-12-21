@@ -147,6 +147,8 @@ function handle(c: Ctx, a: Action) {
       return place(c, a);
     case "work":
       return work(c, a.id, a.dt);
+    case "dismantle":
+      return dismantle(c, a.id);
     case "path":
       return paths(c, a.tiles, a.on);
     case "research":
@@ -385,6 +387,20 @@ function work(c: Ctx, id: number, dt: number) {
     s.age = def.ageUp;
     c.events.push({ type: "ageUp", age: s.age, builds: rules.builds.filter((b) => b.age === s.age).map((b) => b.id) });
   }
+}
+
+/** Takes a building back, whole or not: what it cost and what it holds go to the bag, or nothing changes. */
+function dismantle(c: Ctx, id: number) {
+  const { s, rules } = c;
+  const p = placedOf(s, id);
+  const def = p && buildOf(rules, p.build);
+  if (!p || !def) throw new Refusal("unknown");
+  if (s.player && dist(s.player, centerOf(p)) > rules.settings.placeReach) throw new Refusal("far", { n: rules.settings.placeReach });
+  if (p.built && def.ageUp !== undefined) throw new Refusal("keep_totem", { build: def.name });
+  if (s.citizens.some((z) => z.home === id)) throw new Refusal("lived_in", { build: def.name });
+  for (const st of [...def.cost, ...p.store, ...p.input]) if (st.n > 0) give(c, st.id, st.n);
+  s.placed = s.placed.filter((q) => q !== p); // its worker sees that the post is gone and walks home
+  c.events.push({ type: "dismantled", id, build: p.build });
 }
 
 // ---------- paths ----------

@@ -12,7 +12,11 @@
 import * as THREE from "three";
 import { fetchJson } from "../../../../libs/web/http.ts";
 import { checkRules, harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.ts";
-import type { Action, GameEvent, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
+import { flows } from "@iso-engine/game/flows.ts";
+import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
+import { count } from "@iso-engine/game/inventory.ts";
+import { reduce } from "@iso-engine/game/state.ts";
+import type { Action, GameEvent, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { ChunkWorld, PlantRef } from "../chunks.ts";
 import type { Mode, Scene3D } from "../scene.ts";
 import { groundPoint, inReach, segmentDistance } from "./aim.ts";
@@ -20,12 +24,17 @@ import { Hud, type Tip } from "./hud.ts";
 import { plantName } from "./names.ts";
 import { PlantFx } from "./plantFx.ts";
 import { GameSession } from "./session.ts";
+import { lineTiles } from "./trails.ts";
+import { cellsAt, modelOf, Works } from "./works.ts";
 
 const RULES_API = "/game-rules/api/state";
 const RULES_FILE = "prehistoire";
 /** The tooltip comes after the pointer rested on a plant this long (seconds). */
 const TIP_DELAY = 0.4;
 const GOLD = 0xffd36b, RED = 0xff7a6b, WHITE = 0xffffff, ACCENT = 0xf2a33a;
+
+/** What the mouse does, when it does not harvest: place a building, or draw paths. */
+type Tool = { kind: "build"; id: string; model: string } | { kind: "path" };
 
 /** What the mouse points at, this frame. */
 interface Aim {
@@ -58,6 +67,19 @@ export class GameView {
   /** Tiles whose plants are shown taken now ("x,y"). */
   private applied = new Set<string>();
   private view: WorldView;
+  readonly works: Works;
+  private tool: Tool | null = null;
+  private turn = 0;
+  /** Drawing (left button) or erasing (right button) paths, from this tile. */
+  private stroke: { on: boolean; last: Point } | null = null;
+  /** E is held near a site: the player builds. */
+  private working = false;
+  private workT = 0;
+  private syncT = 0;
+  private ghostKey = "";
+  private ghostWhy = "";
+  /** Tiles under a building or a path: their small plants are hidden. */
+  private covered = new Set<string>();
   private ray = new THREE.Raycaster();
   private ring = new THREE.Mesh(new THREE.RingGeometry(0.88, 1, 48).rotateX(-Math.PI / 2), overlay(GOLD));
   private reachCircle = new THREE.Mesh(new THREE.RingGeometry(0.985, 1, 96).rotateX(-Math.PI / 2), overlay(WHITE, 0.55));
@@ -72,6 +94,8 @@ export class GameView {
     this.world = scene.world;
     this.canvas = host.querySelector("canvas")!;
     this.fx = new PlantFx(this.world);
+    this.works = new Works(scene);
+    scene.player.group.add(this.works.group);
     this.view = {
       near: (x, y, radius) => {
         const out: { x: number; y: number; sheet: string; label: string }[] = [];
@@ -84,13 +108,7 @@ export class GameView {
         }
         return out;
       },
-      blocked: (cells) => {
-        for (const c of cells) {
-          const g = this.world.groundAt(c.x + 0.5, c.y + 0.5);
-          if (!g || !g.dry) return this.rules ? say(this.rules, "ground_taken") : "ground_taken";
-        }
-        return null;
-      },
+      blocked: (cells) => this.works.blocked(cells),
     };
     for (const o of [this.ring, this.reachCircle, this.square, this.mark]) {
       o.visible = false;
@@ -115,6 +133,11 @@ export class GameView {
         craft: (id) => this.act({ type: "craft", recipe: id }),
         cancel: (i) => this.act({ type: "cancel", index: i }),
         newGame: () => this.newGame(),
+        build: (id) => this.pickBuild(id),
+        path: () => this.setTool({ kind: "path" }),
+        research: (id) => this.act({ type: "research", unlock: id }),
+        take: (id, item, n) => this.act({ type: "take", id, item, n }),
+        deposit: (id, item, n) => this.act({ type: "deposit", id, item, n }),
       });
     } catch (e) {
       console.warn("Game rules not loaded: no game.", e);
@@ -132,6 +155,7 @@ export class GameView {
       this.session?.save();
       this.hud?.show(false);
       this.holding = false;
+      this.setTool(null);
     } else if (was === "free") void this.enter();
     else this.hud?.show(mode === "player");
   }
@@ -154,6 +178,7 @@ export class GameView {
       this.scene.player.spawn(s.state.player.x + k, s.state.player.y + k);
     }
     this.syncTaken();
+    this.syncWorks(0, true);
     this.host.classList.add("jeu");
     this.hud.show(this.prev === "player");
     this.hud.render(s.state);
@@ -165,7 +190,164 @@ export class GameView {
     this.session.save();
     this.session = null;
     this.applied.clear();
+    this.covered.clear();
     this.world.taken.clear();
+    this.setTool(null);
+    this.works.clear();
+  }
+
+  // ---------- building ----------
+
+  private setTool(t: Tool | null): void {
+    this.tool = t;
+    this.stroke = null;
+    this.ghostKey = "";
+    this.works.ghost(null);
+    this.hud?.setTool(t ? (t.kind === "path" ? "path" : t.id) : null);
+  }
+
+  private pickBuild(id: string): void {
+    const def = this.rules?.builds.find((b) => b.id === id), model = def && modelOf(def);
+    if (model) this.setTool({ kind: "build", id, model });
+  }
+
+  /** Draws what the state holds; the small plants under buildings and paths are hidden. */
+  private syncWorks(dt: number, now = false): void {
+    const s = this.session?.state;
+    if (!s || !this.rules) return;
+    this.syncT += dt;
+    if (!now && this.syncT < 0.25) return;
+    this.syncT = 0;
+    this.works.sync(s, this.rules);
+    const want = new Set(Object.keys(s.paths));
+    for (const p of s.placed) for (const c of p.cells) want.add(tileKey(c.x, c.y));
+    const xy = (k: string) => k.split(",").map(Number) as [number, number];
+    for (const k of [...this.covered]) {
+      if (want.has(k)) continue;
+      this.covered.delete(k);
+      if (!(k in s.harvested)) this.fx.grow(...xy(k));
+    }
+    for (const k of want) {
+      if (this.covered.has(k)) continue;
+      const [x, y] = xy(k), p = this.world.plantAt(x, y);
+      if (p?.tree) continue; // a path goes round the foot of a tree
+      this.covered.add(k);
+      this.fx.hide(x, y, true);
+    }
+  }
+
+  /** The building whose tiles are under the mouse. */
+  private hovered(): Placed | null {
+    const t = this.aim.tile, s = this.session?.state;
+    return (t && s?.placed.find((p) => p.cells.some((c) => c.x === t.x && c.y === t.y))) || null;
+  }
+
+  /** The nearest site the player can work on from here. */
+  private site(): Placed | null {
+    const s = this.session?.state, me = s?.player;
+    if (!s || !me || !this.rules) return null;
+    let best: Placed | null = null, bestD = this.rules.settings.workReach + 1;
+    for (const p of s.placed) {
+      if (p.built) continue;
+      const c = centerOf(p), d = Math.hypot(c.x - me.x, c.y - me.y);
+      if (d <= bestD) best = p, bestD = d;
+    }
+    return best;
+  }
+
+  /** The action that places the chosen building where the mouse is. */
+  private placing(): Extract<Action, { type: "place" }> | null {
+    const t = this.tool, at = this.aim.point;
+    if (t?.kind !== "build" || !at) return null;
+    const cells = cellsAt(t.model, at);
+    return { type: "place", build: t.id, x: cells[0].x, y: cells[0].y, r: this.turn, cells };
+  }
+
+  /** Each frame with a tool in hand: the ghost and why it is refused, or the path being drawn. */
+  private useTool(rules: Rules, s: GameSession, hud: Hud): void {
+    const t = this.tool!, r = this.canvas.getBoundingClientRect();
+    const mx = this.mouse.x - r.left, my = this.mouse.y - r.top;
+    if (t.kind === "path") {
+      const tile = this.aim.tile;
+      this.works.squares(tile ? [tile] : [], this.stroke && !this.stroke.on ? RED : GOLD);
+      if (tile && this.stroke && (tile.x !== this.stroke.last.x || tile.y !== this.stroke.last.y)) {
+        this.trace(lineTiles(this.stroke.last, tile), this.stroke.on);
+        this.stroke.last = tile;
+      }
+      return hud.tip(null);
+    }
+    const a = this.placing();
+    if (!a) {
+      this.works.ghost(null);
+      return hud.tip(null);
+    }
+    // the rules are asked again when the ghost moves, or the bag or the player's place changes
+    const key = JSON.stringify([a, s.state.inventory, s.state.placed.length, Math.round((s.state.player?.x ?? 0) * 2), Math.round((s.state.player?.y ?? 0) * 2)]);
+    if (key !== this.ghostKey) {
+      this.ghostKey = key;
+      const no = reduce(s.state, a, rules, this.view).events.find((e) => e.type === "refused");
+      this.ghostWhy = no?.type === "refused" ? no.text : "";
+      this.works.ghost(t.model, a.cells, a.r, !no);
+    }
+    const def = rules.builds.find((b) => b.id === t.id)!;
+    hud.tip({ name: def.name, gives: this.ghostWhy || say(rules, "ui_place_ok"), hint: "", far: !!this.ghostWhy, item: null }, mx, my);
+  }
+
+  private trace(tiles: Point[], on: boolean): void {
+    const s = this.session;
+    if (!s) return;
+    // tiles that are already right are not asked for; water and buildings are not walked on
+    const list = tiles.filter((t) => !!s.state.paths[tileKey(t.x, t.y)] !== on && (!on || this.works.groundOf([t])?.dry));
+    if (list.length) s.dispatch({ type: "path", tiles: list, on });
+  }
+
+  /** E held near a site: the work goes on; its bar is the ring at the mouse. */
+  private build(dt: number, s: GameSession): void {
+    const p = this.working ? this.site() : null;
+    if (!p) {
+      this.working = false;
+      return;
+    }
+    this.workT += dt;
+    if (this.workT < 0.1) return;
+    s.dispatch({ type: "work", id: p.id, dt: this.workT });
+    this.workT = 0;
+  }
+
+  /** The tooltip of the building under the mouse: how it goes and what can be done. */
+  private buildingTip(p: Placed, rules: Rules, s: GameSession, hud: Hud): void {
+    const def = rules.builds.find((b) => b.id === p.build)!;
+    const f = flows(s.state, rules).buildings.find((b) => b.id === p.id);
+    let line = "", hint = say(rules, "ui_take_back");
+    if (!p.built) line = say(rules, "ui_site", { n: Math.round(p.progress * 100) });
+    else if (def.role === "post") {
+      const n = f?.producedPerMin ?? 0, item = def.extractor ? nameOf(rules, def.extractor.item) : "";
+      line = f?.why ? say(rules, f.why.code, f.why.vars) : n > 0 ? say(rules, "ui_rate", { n, item }) : say(rules, "ui_works");
+    } else if (def.role === "depot") {
+      line = say(rules, "ui_store", { n: p.store.reduce((n, x) => n + x.n, 0), need: def.capacity ?? 0 });
+      hint = `${say(rules, "ui_open")} · ${hint}`;
+    } else if (def.houses) line = say(rules, "ui_home", { n: s.state.citizens.filter((z) => z.home === p.id).length, need: def.houses });
+    const r = this.canvas.getBoundingClientRect();
+    hud.tip({ name: def.name, gives: line, hint, far: !!f?.why && p.built, item: null }, this.mouse.x - r.left, this.mouse.y - r.top);
+  }
+
+  private down(button: number): void {
+    const s = this.session, tile = this.aim.tile;
+    if (!s) return;
+    if (this.tool?.kind === "path") {
+      if (!tile) return;
+      this.stroke = { on: button === 0, last: tile };
+      this.trace([tile], button === 0);
+    } else if (this.tool) {
+      const a = button === 0 ? this.placing() : null;
+      if (button === 2) this.setTool(null);
+      else if (a && s.dispatch(a).some((e) => e.type === "placed")) this.setTool(null);
+    } else {
+      const p = this.scene.player.view === "top" ? this.hovered() : null;
+      if (button === 2 && p) s.dispatch({ type: "dismantle", id: p.id });
+      else if (button === 0 && p?.built && this.rules!.builds.find((b) => b.id === p.build)?.role === "depot") this.hud?.openDepot(p.id);
+      else if (button === 0 && !p) this.holding = true;
+    }
   }
 
   /** The plants shown taken are the state's `harvested`; the ones that differ are hidden or grown. */
@@ -190,7 +372,10 @@ export class GameView {
     if (!s) return;
     const pos = this.scene.player.pos;
     s.restart({ start: { x: pos.x - this.world.tileShift / 2, y: pos.z - this.world.tileShift / 2 } });
+    this.setTool(null);
+    this.works.clear();
     this.syncTaken();
+    this.syncWorks(0, true);
     this.hud?.closePanel();
     this.hud?.render(s.state);
     this.hud?.message("");
@@ -217,8 +402,20 @@ export class GameView {
         case "regrown":
           for (const t of e.tiles) {
             this.applied.delete(`${t.x},${t.y}`);
-            this.fx.grow(t.x, t.y);
+            if (!this.covered.has(`${t.x},${t.y}`)) this.fx.grow(t.x, t.y);
           }
+          break;
+        case "plantTaken":
+          if (e.done) {
+            this.applied.add(`${e.x},${e.y}`);
+            this.fx.hide(e.x, e.y);
+          } else this.fx.shake(e.x, e.y);
+          break;
+        case "built":
+          hud.message(say(this.rules, "ui_built", { build: this.rules.builds.find((b) => b.id === e.build)?.name ?? "" }), "good");
+          break;
+        case "citizenArrived":
+          hud.message(say(this.rules, "ui_new_citizen", { name: this.session.state.citizens.find((z) => z.id === e.id)?.name ?? "" }), "good");
           break;
         case "gain":
           hud.gain(e.item, e.n);
@@ -239,6 +436,7 @@ export class GameView {
           break;
       }
     }
+    if (events.some((e) => e.type === "placed" || e.type === "built" || e.type === "dismantled" || e.type === "pathChanged")) this.syncWorks(0, true);
     if (events.some((e) => e.type !== "refused")) hud.render(this.session.state);
   }
 
@@ -255,10 +453,22 @@ export class GameView {
     s.update(dt);
     hud.render(s.state);
 
+    this.syncWorks(dt);
+    this.works.update(dt, s.state, rules);
+    this.build(dt, s);
     this.findAim(me, rules);
+    const over = this.tool || pl.view !== "top" ? null : this.hovered();
+    if (this.tool || over) this.aim.plant = null; // the mouse is busy with something else
     this.light(rules);
     this.hold(dt, rules, s, hud);
-    this.tooltip(dt, rules, hud);
+    if (this.tool) this.useTool(rules, s, hud);
+    else if (over) this.buildingTip(over, rules, s, hud);
+    else this.tooltip(dt, rules, hud);
+    if (!over && !this.tool) {
+      const site = this.site();
+      if (site && !this.aim.plant) hud.prompt(say(rules, "ui_site", { n: Math.round(site.progress * 100) }));
+      else hud.prompt("");
+    } else hud.prompt("");
     this.clearTheWay(dt);
   }
 
@@ -351,7 +561,7 @@ export class GameView {
     const { plant, tile, far } = this.aim, world = this.world;
     const t = performance.now() / 1000;
     this.ring.visible = !!plant;
-    this.square.visible = !plant && !!tile && this.scene.player.view === "top";
+    this.square.visible = !plant && !!tile && !this.tool && this.scene.player.view === "top";
     this.reachCircle.visible = !!plant && far;
     const pl = this.scene.player;
     this.mark.visible = pl.view === "top";
@@ -462,23 +672,41 @@ export class GameView {
     });
     c.addEventListener("pointerleave", () => (this.mouse.inside = false));
     c.addEventListener("pointerdown", (e) => {
-      if (e.button === 0 && this.scene.mode === "player") {
+      if ((e.button === 0 || e.button === 2) && this.scene.mode === "player") {
         this.mouse = { x: e.clientX, y: e.clientY, inside: true };
-        this.holding = true;
+        this.down(e.button);
       }
     });
-    const stop = () => (this.holding = false);
+    const stop = () => {
+      this.holding = false;
+      this.stroke = null;
+    };
     window.addEventListener("pointerup", stop);
     window.addEventListener("blur", stop);
     window.addEventListener("pagehide", () => this.session?.save());
     window.addEventListener("visibilitychange", () => document.hidden && this.session?.save());
     window.addEventListener("keydown", (e) => {
       if (this.scene.mode !== "player" || (e.target as HTMLElement).closest?.("input[type=text], select, textarea")) return;
-      if (e.code === "KeyE" && !e.repeat) this.hud?.togglePanel();
-      else if (e.code === "Escape") this.hud?.closePanel();
+      if (e.code === "KeyE" && !e.repeat) {
+        // E builds the site at hand; with none, it opens the bag
+        if (this.site() && !this.hud?.panelOpen) this.working = true;
+        else this.hud?.togglePanel();
+      } else if (e.code === "KeyB" && !e.repeat) {
+        this.setTool(null);
+        this.hud?.toggleBuilds();
+      } else if (e.code === "KeyC" && !e.repeat) this.setTool(this.tool?.kind === "path" ? null : { kind: "path" });
+      else if (e.code === "KeyR" && !e.repeat && this.tool) this.turn = (this.turn + (e.shiftKey ? 3 : 1)) % 4;
+      else if (e.code === "Escape") {
+        if (this.tool) this.setTool(null);
+        else this.hud?.closePanel();
+      }
       else if (e.code === "KeyF") this.holding = true;
     });
-    window.addEventListener("keyup", (e) => e.code === "KeyF" && (this.holding = false));
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "KeyF") this.holding = false;
+      else if (e.code === "KeyE") this.working = false;
+    });
+    window.addEventListener("blur", () => (this.working = false));
   }
 }
 

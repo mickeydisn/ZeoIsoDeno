@@ -1,0 +1,390 @@
+/// <reference lib="dom" />
+/**
+ * What the player builds, drawn in the 3D world: the buildings and their sites, the ghost of the
+ * one about to be placed, the paths (trodden earth that joins by itself), the citizens at work and
+ * a light over each post (green: works, orange: stopped). It only shows the state, never changes it.
+ *
+ * The rules count in tiles; tile (x, y) covers [x, x + 1] × [y, y + 1] on the ground (`tileShift` = 0.5).
+ */
+// @ts-types="npm:@types/three@0.128.0"
+import * as THREE from "three";
+import { flows } from "@iso-engine/game/flows.ts";
+import { tileKey } from "@iso-engine/game/graph.ts";
+import type { BuildDef, Citizen, GameState, Placed, Point, Rules } from "@iso-engine/game/types.ts";
+import { blend } from "../../../../libs/3d-web/character/pose.ts";
+import type { Pose } from "../../../../libs/3d-web/character/types.ts";
+import { CITY_FOLK } from "../../../../libs/3d-web/character/species.ts";
+import { type Fire, Fires } from "../../../../libs/3d-web/look/fire.ts";
+import { type Character, disposeCharacter, makeCharacter } from "../actors.ts";
+import type { BuildingMesh } from "../buildings.ts";
+import type { ChunkWorld } from "../chunks.ts";
+import { footprint, footprintSize, placeable, PLACEABLES } from "../placeable.ts";
+import type { Scene3D } from "../scene.ts";
+import { colorOf } from "./icons.ts";
+import { pathStrength } from "./trails.ts";
+
+/** Rules' buildings drawn by a model of another name. */
+const MODELS: Record<string, string> = { campement_a: "hutte" };
+/** Steepest ground under a building, from its lowest to its highest corner (3D units). */
+const MAX_SLOPE = 0.75;
+/** Points per tile side of the drawn paths. */
+const FINE = 5;
+const EARTH = new THREE.Color(0x9a7048);
+
+/** The model of a building of the rules, or null (it cannot be placed yet). */
+export function modelOf(def: BuildDef): string | null {
+  const id = MODELS[def.building] ?? def.building;
+  return PLACEABLES.some((p) => p.id === id) ? id : null;
+}
+
+/** The tiles a building takes when the mouse is at `at` (3D point): centred on it. */
+export function cellsAt(model: string, at: { x: number; z: number }): Point[] {
+  const { w, h } = footprintSize(model);
+  return footprint(model, { x: Math.round(at.x - w / 2), y: Math.round(at.z - h / 2) });
+}
+
+interface Shown {
+  key: string;
+  mesh: THREE.Mesh;
+  fires: Fire[];
+}
+
+interface Walker {
+  char: Character;
+  frames: Pose[];
+  anim: string;
+  clock: number;
+  load: THREE.Mesh;
+}
+
+export class Works {
+  readonly group = new THREE.Group();
+  private shown = new Map<number, Shown>();
+  private walkers = new Map<number, Walker>();
+  private fires = new Fires();
+  private lights = new Map<number, THREE.Mesh>();
+  private ghostMesh: THREE.Mesh | null = null;
+  private ghostKey = "";
+  private ghostMat = new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.72, depthWrite: false });
+  private ghostCells = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.35, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+  private paths: THREE.Mesh | null = null;
+  private pathKey = "";
+  private pathEpoch = "";
+  private clock = 0;
+  private world: ChunkWorld;
+
+  constructor(private scene: Scene3D) {
+    this.world = scene.world;
+    this.ghostCells.renderOrder = 15;
+    this.ghostCells.frustumCulled = false;
+    this.ghostCells.visible = false;
+    this.group.add(this.fires.group, this.ghostCells);
+  }
+
+  /** Lowest, highest and mean ground of a set of tiles, and whether water or a building of the world is there. Null: not loaded. */
+  groundOf(cells: Point[]): { y: number; slope: number; dry: boolean } | null {
+    let lo = Infinity, hi = -Infinity, sum = 0, n = 0, dry = true;
+    for (const c of cells) {
+      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+        const g = this.world.groundAt(c.x + dx, c.y + dy);
+        if (!g) return null;
+        lo = Math.min(lo, g.y);
+        hi = Math.max(hi, g.y);
+        sum += g.y;
+        n++;
+        dry &&= g.dry;
+      }
+    }
+    return n ? { y: sum / n, slope: hi - lo, dry } : null;
+  }
+
+  /** Why the ground refuses a building, as a text code of the rules, or null. */
+  blocked(cells: Point[]): string | null {
+    const g = this.groundOf(cells);
+    if (!g || !g.dry) return "water_here";
+    if (g.slope > MAX_SLOPE) return "too_steep";
+    for (const c of cells) {
+      const p = this.world.plantAt(c.x, c.y);
+      if (p && (p.tree || p.sheet === "VoxRock")) return "plant_in_way";
+    }
+    return null;
+  }
+
+  // ---------- the ghost ----------
+
+  /** The building about to be placed (null: none); `ok`: the rules would accept it. */
+  ghost(model: string | null, cells: Point[] = [], r = 0, ok = true): void {
+    const key = model ? `${model}|${r}` : "";
+    if (key !== this.ghostKey) {
+      this.ghostKey = key;
+      if (this.ghostMesh) {
+        this.group.remove(this.ghostMesh);
+        this.ghostMesh.geometry.dispose();
+        this.ghostMesh = null;
+      }
+      if (model) {
+        this.ghostMesh = new THREE.Mesh(geometryOf(placeable(model, { x: 0, y: 0, r, seed: 1 })), this.ghostMat);
+        this.ghostMesh.renderOrder = 16;
+        this.group.add(this.ghostMesh);
+      }
+    }
+    this.ghostCells.visible = !!model && cells.length > 0;
+    if (!this.ghostMesh) return;
+    const g = cells.length ? this.groundOf(cells) : null;
+    this.ghostMesh.visible = !!g;
+    if (!g) return;
+    this.ghostMesh.position.set(cells[0].x + 0.5, g.y + 0.03 + g.slope * 0.35, cells[0].y + 0.5);
+    this.ghostMat.color.setHex(ok ? 0x86e86a : 0xff5a48);
+    this.squares(cells, ok ? 0x86e86a : 0xff5a48);
+  }
+
+  /** Coloured tiles on the ground (under the ghost, or where a path is about to go). */
+  squares(cells: Point[], color: number): void {
+    const pos: number[] = [];
+    const y = (x: number, z: number) => (this.world.groundAt(x, z)?.y ?? 0) + 0.06;
+    for (const c of cells) {
+      const [a, b, x1, z1] = [c.x + 0.04, c.y + 0.04, c.x + 0.96, c.y + 0.96];
+      const q = [[a, b], [a, z1], [x1, z1], [a, b], [x1, z1], [x1, b]];
+      for (const [x, z] of q) pos.push(x, y(x, z), z);
+    }
+    this.ghostCells.geometry.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    (this.ghostCells.material as THREE.MeshBasicMaterial).color.setHex(color);
+    this.ghostCells.visible = cells.length > 0;
+  }
+
+  // ---------- the state ----------
+
+  /** Shows `s`: call it often, only what changed is drawn again. */
+  sync(s: GameState, rules: Rules): void {
+    let changed = false;
+    const seen = new Set<number>();
+    for (const p of s.placed) {
+      seen.add(p.id);
+      const def = rules.builds.find((b) => b.id === p.build), model = def && modelOf(def);
+      if (!def || !model) continue;
+      const fill = p.built
+        ? def.role === "depot" ? Math.round((4 * p.store.reduce((n, x) => n + x.n, 0)) / Math.max(1, def.capacity ?? 1)) * 25 : 100
+        : Math.round(p.progress * 10) * 10;
+      const key = `${p.build}|${p.built}|${fill}|${p.r}`;
+      const old = this.shown.get(p.id);
+      if (old?.key === key) continue;
+      const g = this.groundOf(p.cells);
+      if (!g) continue; // its ground is not loaded yet: next time
+      if (old) this.drop(p.id, old);
+      const m = p.built
+        ? placeable(model, { x: 0, y: 0, r: p.r, seed: p.id, fill })
+        : placeable("chantier", { x: 0, y: 0, r: 0, seed: p.id, fill, size: footprintSize(model).w });
+      const mesh = new THREE.Mesh(geometryOf(m), this.scene.realMaterial);
+      mesh.position.set(p.cells[0].x + 0.5, g.y + 0.03 + g.slope * 0.35, p.cells[0].y + 0.5);
+      mesh.castShadow = mesh.receiveShadow = this.scene.effects.shadows;
+      mesh.name = p.build;
+      this.group.add(mesh);
+      const fires: Fire[] = [];
+      for (let i = 0; i < m.fires.length; i += 4) {
+        fires.push({ x: mesh.position.x + m.fires[i], y: g.y + m.fires[i + 1], z: mesh.position.z + m.fires[i + 2], size: m.fires[i + 3] });
+      }
+      this.shown.set(p.id, { key, mesh, fires });
+      changed = true;
+    }
+    for (const [id, o] of [...this.shown]) {
+      if (seen.has(id)) continue;
+      this.drop(id, o);
+      changed = true;
+    }
+    if (changed) this.fires.set([...this.shown.values()].flatMap((o) => o.fires));
+    this.syncPaths(s);
+    this.syncLights(s, rules);
+  }
+
+  private drop(id: number, o: Shown): void {
+    this.group.remove(o.mesh);
+    o.mesh.geometry.dispose();
+    this.shown.delete(id);
+  }
+
+  /** The paths: a fine sheet over the ground, opaque where people walk, its edge soft and uneven. */
+  private syncPaths(s: GameState): void {
+    const keys = Object.keys(s.paths), key = keys.join(" ");
+    // the ground may be drawn again with more detail: the sheet follows it
+    const epoch = `${this.world.plantsEpoch}`;
+    if (key === this.pathKey && (epoch === this.pathEpoch || !keys.length)) return;
+    this.pathKey = key;
+    this.pathEpoch = epoch;
+    if (this.paths) {
+      this.group.remove(this.paths);
+      this.paths.geometry.dispose();
+      this.paths = null;
+    }
+    if (!keys.length) return;
+    const on = (x: number, y: number) => !!s.paths[tileKey(x, y)];
+    const near = new Set<string>();
+    for (const k of keys) {
+      const [x, y] = k.split(",").map(Number);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) near.add(tileKey(x + dx, y + dy));
+    }
+    const pos: number[] = [], col: number[] = [], index: number[] = [];
+    for (const k of near) {
+      const [x, y] = k.split(",").map(Number);
+      const first = pos.length / 3, a: number[] = [];
+      for (let j = 0; j <= FINE; j++) {
+        for (let i = 0; i <= FINE; i++) {
+          const px = x + i / FINE, pz = y + j / FINE;
+          a.push(pathStrength(px, pz, on));
+          pos.push(px, (this.world.groundAt(px, pz)?.y ?? 0) + 0.035, pz);
+        }
+      }
+      if (!a.some((v) => v > 0)) {
+        pos.length = first * 3;
+        continue;
+      }
+      for (let i = 0; i < a.length; i++) {
+        const shade = 0.96 + 0.05 * Math.sin(pos[(first + i) * 3] * 1.7) + 0.05 * Math.sin(pos[(first + i) * 3 + 2] * 2.3 + pos[(first + i) * 3]);
+        col.push(EARTH.r * shade, EARTH.g * shade, EARTH.b * shade, a[i]);
+      }
+      for (let j = 0; j < FINE; j++) {
+        for (let i = 0; i < FINE; i++) {
+          const v = first + j * (FINE + 1) + i;
+          index.push(v, v + FINE + 1, v + 1, v + 1, v + FINE + 1, v + FINE + 2);
+        }
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 4));
+    g.setIndex(index);
+    g.computeVertexNormals();
+    this.paths = new THREE.Mesh(g, PATH_MATERIAL);
+    this.paths.receiveShadow = true;
+    this.paths.renderOrder = 1;
+    this.group.add(this.paths);
+  }
+
+  /** A small light over each post: green when it works, orange when it is stopped. */
+  private syncLights(s: GameState, rules: Rules): void {
+    const want = new Map(flows(s, rules).buildings.filter((b) => rules.builds.find((d) => d.id === b.build)?.role === "post").map((b) => [b.id, b.status]));
+    for (const [id, m] of [...this.lights]) {
+      if (want.has(id) && this.shown.has(id)) continue;
+      this.group.remove(m);
+      this.lights.delete(id);
+    }
+    for (const [id, status] of want) {
+      const at = this.shown.get(id), p = s.placed.find((x) => x.id === id);
+      if (!at || !p?.built) continue;
+      let m = this.lights.get(id);
+      if (!m) {
+        m = new THREE.Mesh(LIGHT_GEO, status === "ok" ? GREEN : ORANGE);
+        m.position.copy(at.mesh.position).add(new THREE.Vector3(0.5, 1.7, 0.5));
+        m.renderOrder = 18;
+        this.group.add(m);
+        this.lights.set(id, m);
+      }
+      m.material = status === "ok" ? GREEN : ORANGE;
+    }
+  }
+
+  // ---------- each frame ----------
+
+  update(dt: number, s: GameState, rules: Rules): void {
+    this.clock += dt;
+    this.fires.update(this.scene.player.pos, performance.now() / 1000);
+    const seen = new Set<number>();
+    for (const z of s.citizens) {
+      seen.add(z.id);
+      this.walk(z, dt, rules.settings.citizenSpeed);
+    }
+    for (const [id, w] of [...this.walkers]) {
+      if (seen.has(id)) continue;
+      this.group.remove(w.char.root);
+      disposeCharacter(w.char.root);
+      this.walkers.delete(id);
+    }
+  }
+
+  /** A citizen glides to where the rules say it is (they tick 4 times a second), and moves its legs. */
+  private walk(z: Citizen, dt: number, speed: number): void {
+    const x = z.x + 0.5, zz = z.y + 0.5, size = this.scene.player.opts.size;
+    let w = this.walkers.get(z.id);
+    if (!w) {
+      const char = makeCharacter(CITY_FOLK[z.id % CITY_FOLK.length]);
+      char.root.position.set(x, this.world.groundAt(x, zz)?.y ?? 0, zz);
+      const load = new THREE.Mesh(LOAD_GEO, new THREE.MeshLambertMaterial());
+      load.castShadow = true;
+      // on the back, in character heights
+      load.position.set(0, 0.66 / char.fit, -0.2 / char.fit);
+      load.scale.setScalar(1 / char.fit);
+      char.root.add(load);
+      char.root.traverse((o) => (o.castShadow = true));
+      this.group.add(char.root);
+      this.walkers.set(z.id, w = { char, frames: [], anim: "", clock: z.id, load });
+    }
+    const root = w.char.root, dx = x - root.position.x, dz = zz - root.position.z, d = Math.hypot(dx, dz);
+    root.scale.setScalar(w.char.fit * size);
+    let moved = 0;
+    if (d > 4) root.position.set(x, 0, zz);
+    else if (d > 0.01) {
+      // a little faster when it is late, so it never lags far behind
+      moved = Math.min(d, dt * speed * (d > 0.5 ? 1.5 : 1));
+      root.position.x += (dx / d) * moved;
+      root.position.z += (dz / d) * moved;
+      const turn = ((Math.atan2(dx, dz) - root.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      root.rotation.y += turn * Math.min(1, dt * 10);
+    }
+    const y = (this.world.groundAt(root.position.x, root.position.z)?.y ?? 0) - w.char.feet * size;
+    root.position.y += (y - root.position.y) * (d > 4 ? 1 : Math.min(1, dt * 12));
+    const anim = moved > 0 ? "Walk" : z.phase === "gather" && !z.why && w.char.presets[WORK] ? WORK : "Idle";
+    if (anim !== w.anim) {
+      w.anim = anim;
+      w.frames = w.char.decorate(w.char.presets[anim]());
+    }
+    w.clock += dt * (anim === "Walk" ? (4 * speed) / (w.char.stride.Walk * size) : anim === WORK ? 6 : 3);
+    const i = Math.floor(w.clock) % w.frames.length;
+    blend(w.char.rig.joints, w.char.rig.jointNames, w.frames[i], w.frames[(i + 1) % w.frames.length], w.clock % 1);
+    w.load.visible = !!z.carry?.n;
+    if (z.carry?.n) (w.load.material as THREE.MeshLambertMaterial).color.set(colorOf(z.carry.id));
+  }
+
+  /** The place of a building on the screen helpers: its middle, a little up. */
+  topOf(p: Placed): THREE.Vector3 | null {
+    const o = this.shown.get(p.id);
+    return o ? o.mesh.position.clone().add(new THREE.Vector3(0.5, 1, 0.5)) : null;
+  }
+
+  /** Another world, or no game: everything goes. */
+  clear(): void {
+    for (const [id, o] of [...this.shown]) this.drop(id, o);
+    for (const w of this.walkers.values()) {
+      this.group.remove(w.char.root);
+      disposeCharacter(w.char.root);
+    }
+    this.walkers.clear();
+    for (const m of this.lights.values()) this.group.remove(m);
+    this.lights.clear();
+    if (this.paths) {
+      this.group.remove(this.paths);
+      this.paths.geometry.dispose();
+      this.paths = null;
+    }
+    this.pathKey = "";
+    this.fires.set([]);
+    this.ghost(null);
+  }
+}
+
+/** The gesture of a citizen at its post. */
+const WORK = "Pickup";
+const LOAD_GEO = new THREE.IcosahedronGeometry(0.2, 1);
+const LIGHT_GEO = new THREE.SphereGeometry(0.13, 12, 8);
+const GREEN = new THREE.MeshBasicMaterial({ color: 0x7be05a, depthTest: false });
+const ORANGE = new THREE.MeshBasicMaterial({ color: 0xff9a2e, depthTest: false });
+const PATH_MATERIAL = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+
+function geometryOf(m: BuildingMesh): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(m.positions, 3));
+  g.setAttribute("normal", new THREE.BufferAttribute(m.normals, 3));
+  g.setAttribute("color", new THREE.BufferAttribute(m.colors, 3));
+  g.setAttribute("aFx", new THREE.BufferAttribute(m.fx, 4));
+  g.setIndex(new THREE.BufferAttribute(m.index, 1));
+  g.computeBoundingSphere();
+  return g;
+}
