@@ -9,7 +9,6 @@ import * as THREE from "three";
 import { majorityOf } from "@iso-engine/game/flows.ts";
 import type { GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { iconUrl } from "./icons.ts";
-import { PICTURES } from "./sprites.ts";
 
 const PIXELS = 128;
 
@@ -41,7 +40,6 @@ function plateOf(item: string): THREE.SpriteMaterial {
 /** What a building shows: what it makes, or what it holds most of; null: nothing. */
 export function badgeOf(p: Placed, rules: Rules): string | null {
   const def = p.built ? rules.builds.find((b) => b.id === p.build) : undefined;
-  if (PICTURES.has(p.build) && def?.role !== "depot") return null; // its picture says what it makes
   return def?.extractor?.item ?? def?.workshop?.out[0]?.id ?? (def?.role === "depot" ? majorityOf(p) : null);
 }
 

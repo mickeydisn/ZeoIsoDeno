@@ -400,7 +400,7 @@ export class GameView {
       this.ghostKey = key;
       const no = reduce(s.state, a, rules, this.view).events.find((e) => e.type === "refused");
       this.ghostWhy = no?.type === "refused" ? no.text : "";
-      this.works.ghost(t.model, a.cells, a.r, !no, t.id);
+      this.works.ghost(t.model, a.cells, a.r, !no);
     }
     const def = rules.builds.find((b) => b.id === t.id)!;
     hud.tip({ name: def.name, gives: this.ghostWhy || say(rules, "ui_place_ok"), hint: "", far: !!this.ghostWhy, item: null, more: this.showReach(def, a.cells ?? []) }, mx, my);
