@@ -140,13 +140,19 @@ Deno.test("recherche : la file de 5, on change l'ordre ou on annule sans rien pe
   const r = until(s, (t) => t.unlocks.includes("hotte") && t.research !== null, 100);
   assertEquals(r.s.research?.unlock, "grenier");
   assertEquals(r.s.studies, ["pont", "x1", "x2", "x3"]);
-  // arrêter la recherche en cours rend les fioles déjà prises
-  const stop = pass(r.s, 7);
-  const used = stop.stats.consumed.bark ?? 0;
-  const back = sim(stop, { type: "stopResearch" }).state;
+  // arrêter la recherche en cours garde ses fioles avec elle : la reprendre repart de là
+  let g = give(newGame(R, { seed: 1 }), { tablet: 5 });
+  g = sim(g, { type: "research", unlock: "gros" }).state;
+  g = pass(g, 13);
+  const fed = { ...g.research!.fed };
+  assertEquals(fed, { tablet: 2 });
+  const back = sim(g, { type: "stopResearch" }).state;
   assertEquals(back.research, null);
-  assertEquals(count(back.inventory, "bark"), count(stop.inventory, "bark") + (stop.research!.fed.bark ?? 0));
-  assert(used >= 0);
+  assertEquals(back.kept, { gros: fed });
+  assertEquals(count(back.inventory, "tablet"), 3); // rien n'est rendu au sac
+  const again = sim(back, { type: "research", unlock: "gros" }).state;
+  assertEquals(again.research!.fed, fed);
+  assertEquals(again.kept, {});
 });
 
 Deno.test("porteurs : les fioles d'une réserve arrivent à l'école sans le joueur", () => {

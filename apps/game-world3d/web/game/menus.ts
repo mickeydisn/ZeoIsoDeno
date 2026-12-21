@@ -1,0 +1,519 @@
+/// <reference lib="dom" />
+/**
+ * Les écrans autour du jeu : le chargement (vraie barre), l'écran titre, l'ouverture de l'histoire, le menu pause,
+ * les paramètres, le Livre de la civilisation, et la fenêtre de recherche (researchWindow.ts).
+ * La page n'a qu'une chose à faire : `mountMenus(...)` au début, puis `menus.start()` quand le monde est lancé.
+ *
+ * Adresses : `?jeu` = le jeu seul, avec écran titre ; `?jeu&direct` = le jeu seul qui entre dans la partie sans titre
+ * (pour les scripts d'essai) ; sans `?jeu` = la page de l'éditeur, qui garde seulement la touche T et les touches choisies.
+ * Les écrans montrent et demandent : le jeu lui-même reste dans gameView.ts.
+ */
+import { h } from "../../../../libs/web/dom.ts";
+import { parse } from "@iso-engine/game/save.ts";
+import type { Scene3D } from "../scene.ts";
+import { applySettings } from "./applySettings.ts";
+import type { GameView } from "./gameView.ts";
+import { foundIds, markFound } from "./livre.ts";
+import { TROUVAILLES } from "./livreDonnees.ts";
+import { ResearchUi } from "./researchWindow.ts";
+import { saveKey } from "./session.ts";
+import {
+  ACTIONS, defaultSettings, describeQuality, keyLabel, keyTranslator, keyWarnings, LIMITS, loadSettings, QUALITIES, type Quality,
+  saveSettings, type Settings,
+} from "./settings.ts";
+
+/** Les cinq phrases d'ouverture si le fichier de règles n'a pas `story_1`... (l'histoire est dans prehistoire.json). */
+const STORY_FALLBACK = [
+  "Le voyage devait durer longtemps. Il a duré plus.",
+  "La capsule a choisi un endroit. Elle n'a pas choisi la douceur.",
+  "Tu es vivant. La capsule, moins.",
+  "De la fumée, plus bas dans la vallée. Un feu. Des gens.",
+  "Ils te regardent venir. Aucun n'a l'air surpris.",
+];
+
+type View = "loading" | "title" | "story" | "pause" | "none";
+type Modal = "settings" | "livre" | null;
+
+export interface Menus {
+  /** À appeler quand le monde est lancé (la page a fini de tout lire). */
+  start(): void;
+  /** Le Livre de la civilisation : `trouver(id)` allume la page de cette trouvaille. */
+  livre: { trouver(id: string): boolean; trouvees(): string[] };
+  settings(): Settings;
+}
+
+export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, enterGame: () => void, store: Storage = localStorage): Menus {
+  const query = new URLSearchParams(location.search);
+  const gameOnly = query.has("jeu"), direct = query.has("direct");
+  // la page est servie en un seul fichier : le chemin part de la page, pas du module
+  document.head.append(h("link", { rel: "stylesheet", href: new URL("./game/menus.css", document.baseURI).href }));
+
+  let settings = loadSettings(store).settings;
+  let translate = keyTranslator(settings.keys);
+  let layout: { get(code: string): string | undefined } | undefined;
+  (navigator as unknown as { keyboard?: { getLayoutMap(): Promise<typeof layout> } }).keyboard?.getLayoutMap().then((m) => {
+    layout = m;
+    if (modal === "settings") drawKeys();
+  }).catch(() => {});
+
+  const root = h("div", { class: "zm-root" });
+  host.append(root);
+  let view: View = "none";
+  let modal: Modal = null;
+  let started = false;
+
+  const research = new ResearchUi(root, {
+    rules: () => jeu.rules,
+    state: () => jeu.session?.state ?? null,
+    start: (id) => {
+      const events = jeu.session?.dispatch({ type: "research", unlock: id }) ?? [];
+      const no = events.find((e) => e.type === "refused");
+      return no?.type === "refused" ? no.text : "";
+    },
+  });
+
+  const btn = (label: string, on: () => void, cls = "") => h("button", { type: "button", class: `zm-btn ${cls}`, onclick: on }, label);
+  const worldId = () => jeu.worldId();
+  const savedGame = () => {
+    const text = store.getItem(saveKey(worldId()));
+    return text ? parse(text).state : null;
+  };
+
+  // ---------- apply and keep ----------
+
+  function commit(): void {
+    saveSettings(store, settings);
+    applySettings(settings, scene, gameOnly);
+    translate = keyTranslator(settings.keys);
+    research.setScale(settings.textScale);
+  }
+  commit();
+
+  // ---------- the layers ----------
+
+  const loadBar = h("i", { style: { width: "0%" } });
+  const loadText = h("p", {}, "Lecture des données…");
+  const loading = h("div", { class: "zm-layer zm-loading", hidden: true },
+    h("div", { class: "zm-brand" }, h("h1", {}, "ZeoIso"), h("span", { class: "zm-rope" })),
+    h("div", { class: "zm-load-card" }, h("p", { class: "zm-load-t" }, "Le monde se prépare…"), h("span", { class: "zm-bar big" }, loadBar), loadText));
+
+  const titleMeta = h("span", { class: "zm-meta" });
+  const titleMenu = h("nav", { class: "zm-menu" });
+  const title = h("div", { class: "zm-layer zm-title", hidden: true },
+    h("div", { class: "zm-brand" }, h("h1", {}, "ZeoIso"), h("span", { class: "zm-rope" }), h("p", {}, "Un village à bâtir, au bout du monde.")), titleMenu);
+
+  const storyText = h("p", { class: "zm-story-t" });
+  const storyCount = h("span", { class: "zm-story-n" });
+  const story = h("div", { class: "zm-layer zm-story", hidden: true, tabIndex: 0 },
+    storyText, h("p", { class: "zm-story-h" }, "Clique pour continuer"), storyCount, btn("Passer l'histoire", () => endStory(), "small ghost zm-skip"));
+
+  const pauseMenu = h("nav", { class: "zm-menu" });
+  const pause = h("div", { class: "zm-layer zm-pause zm-dim", hidden: true },
+    h("section", { class: "zm-panel zm-small" }, h("h2", {}, "Pause"), h("span", { class: "zm-rope" }), pauseMenu, h("p", { class: "zm-dimtext" }, "Le temps du jeu est arrêté.")));
+
+  const modalBox = h("section", { class: "zm-panel zm-wide", attrs: { role: "dialog" } });
+  const modalLayer = h("div", { class: "zm-layer zm-modal-layer zm-dim", hidden: true }, modalBox);
+  const toast = h("div", { class: "zm-toast", hidden: true });
+  root.append(loading, title, story, pause, modalLayer, toast);
+
+  function setView(v: View): void {
+    view = v;
+    loading.hidden = v !== "loading";
+    title.hidden = v !== "title";
+    story.hidden = v !== "story";
+    pause.hidden = v !== "pause";
+    root.dataset.view = v;
+    if (v === "title") scene.spin = true;
+    const first = root.querySelector<HTMLElement>(`.zm-layer:not([hidden]):not(.zm-modal-layer) button:not(:disabled)`);
+    if (v === "pause" || v === "title") first?.focus({ preventScroll: true });
+    if (v === "story") story.focus({ preventScroll: true });
+  }
+
+  /** Une fenêtre (ou un menu) cache le jeu : les touches du jeu ne passent plus. */
+  let leaving = false;
+  const blocking = () => leaving || view !== "none" || modal !== null || research.isOpen;
+
+  // ---------- loading ----------
+
+  let shown = 0;
+  function loadStep(): void {
+    if (view !== "loading") return;
+    const w = scene.world, p = w.progress();
+    const ready = started && w.ready && !!w.centre;
+    const target = ready ? 1 : Math.min(0.92, (started ? 0.12 : 0.04) + 0.8 * (p.total ? p.ready / p.total : 0));
+    shown = Math.min(1, shown + Math.max(0.004, (target - shown) * 0.12));
+    shown = Math.min(shown, target < 1 ? target : 1);
+    loadBar.style.width = `${Math.round(shown * 100)}%`;
+    loadText.textContent = !started ? "Lecture des données…" : ready ? "Presque prêt…" : p.total ? `Terrain : ${p.ready} sur ${p.total} morceaux` : "Le terrain se dessine…";
+    if (ready && shown >= 0.995) {
+      document.documentElement.classList.add("jeu-pret");
+      if (direct) {
+        setView("none");
+        enterGame();
+      } else showTitle();
+    }
+  }
+
+  // ---------- title ----------
+
+  function showTitle(): void {
+    const s = savedGame();
+    const minutes = s ? Math.max(1, Math.round(s.time / 60)) : 0;
+    titleMeta.textContent = s ? `Partie en cours : ${minutes} min de jeu, âge ${s.age}, ${s.citizens.length} habitant${s.citizens.length > 1 ? "s" : ""}.` : "Aucune partie gardée dans ce navigateur.";
+    titleMenu.replaceChildren(
+      btn("Continuer", () => play(), "big primary"),
+      titleMeta,
+      btn("Nouvelle partie", () => askNew(!!s), "big"),
+      btn("Paramètres", () => openModal("settings"), "big"),
+      btn("Livre de la civilisation", () => openModal("livre"), "big"),
+    );
+    (titleMenu.querySelector("button") as HTMLButtonElement).disabled = !s && !jeu.session;
+    setView("title");
+  }
+
+  function askNew(exists: boolean): void {
+    if (!exists && !jeu.session) return beginStory();
+    titleMenu.replaceChildren(
+      h("p", { class: "zm-ask" }, "Effacer la partie en cours et recommencer ?"),
+      btn("Oui, recommencer", () => beginStory(), "big danger"),
+      btn("Non, garder ma partie", () => showTitle(), "big primary"),
+    );
+    titleMenu.querySelector<HTMLElement>(".primary")?.focus({ preventScroll: true });
+  }
+
+  /** Entre dans le jeu (la partie gardée, ou la partie neuve du nouveau monde). */
+  function play(): void {
+    setView("none");
+    scene.spin = false;
+    scene.play();
+  }
+
+  // ---------- story ----------
+
+  let lines: string[] = [];
+  let at = 0;
+
+  function storyLines(): string[] {
+    const texts = jeu.rules?.texts ?? {};
+    const out: string[] = [];
+    for (let i = 1; texts[`story_${i}`]; i++) out.push(texts[`story_${i}`]);
+    return out.length ? out : STORY_FALLBACK;
+  }
+
+  function beginStory(): void {
+    lines = storyLines();
+    at = 0;
+    drawStory();
+    setView("story");
+  }
+
+  function drawStory(): void {
+    storyText.textContent = lines[at];
+    // la phrase se montre en douceur à chaque écran
+    storyText.style.animation = "none";
+    void storyText.offsetWidth;
+    storyText.style.animation = "";
+    storyCount.textContent = lines.map((_, i) => (i === at ? "●" : "○")).join(" ");
+  }
+
+  function nextStory(): void {
+    if (at + 1 < lines.length) {
+      at++;
+      drawStory();
+    } else endStory();
+  }
+
+  /** La partie neuve commence : l'ancienne est effacée (et jamais avant la fin de l'histoire). */
+  function endStory(): void {
+    jeu.forget();
+    store.removeItem(saveKey(worldId()));
+    play();
+  }
+
+  story.addEventListener("click", (e) => {
+    if (!(e.target as HTMLElement).closest(".zm-skip")) nextStory();
+  });
+
+  // ---------- pause ----------
+
+  function openPause(): void {
+    scene.paused = true;
+    scene.player.release();
+    jeu.session?.save();
+    pauseMenu.replaceChildren(
+      btn("Reprendre", () => resume(), "big primary"),
+      btn("Paramètres", () => openModal("settings"), "big"),
+      ...(jeu.tutorial && !jeu.tutorial.on ? [btn("Reprendre le tuto", () => {
+        jeu.tutorial?.restart();
+        resume();
+      }, "big")] : []),
+      btn("Livre de la civilisation", () => openModal("livre"), "big"),
+      btn("Sauver et revenir au titre", () => backToTitle(), "big"),
+    );
+    setView("pause");
+  }
+
+  function resume(): void {
+    setView("none");
+    scene.paused = false;
+  }
+
+  function backToTitle(): void {
+    jeu.session?.save();
+    pause.hidden = true;
+    leaving = true;
+    scene.leave();
+    // la vue de loin revient après le fondu ; le temps reste arrêté jusque-là
+    const wait = setInterval(() => {
+      if (scene.mode !== "free") return;
+      clearInterval(wait);
+      scene.paused = false;
+      leaving = false;
+      showTitle();
+    }, 100);
+  }
+
+  // ---------- modals: settings and the book ----------
+
+  const keysBox = h("div", { class: "zs-keys" });
+  let listening: string | null = null;
+
+  function openModal(m: Exclude<Modal, null>): void {
+    modal = m;
+    listening = null;
+    modalBox.replaceChildren(...(m === "settings" ? settingsBody() : livreBody()));
+    modalLayer.hidden = false;
+    modalBox.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+  }
+
+  function closeModal(): void {
+    modal = null;
+    listening = null;
+    modalLayer.hidden = true;
+    root.querySelector<HTMLElement>(".zm-layer:not([hidden]) button:not(:disabled)")?.focus({ preventScroll: true });
+  }
+
+  const head = (text: string) => h("header", { class: "zm-head" }, h("h2", {}, text), btn("Fermer", () => closeModal(), "small"));
+
+  /** Un curseur : il règle tout de suite, et dit sa valeur à côté. */
+  function slider(label: string, key: "brightness" | "textScale" | "cameraSpeed" | "startZoom" | "volume", say: (v: number) => string, note = ""): HTMLElement {
+    const lim = LIMITS[key];
+    const out = h("output", {}, say(settings[key]));
+    const input = h("input", { type: "range", min: String(lim.min), max: String(lim.max), step: String(lim.step), value: String(settings[key]), id: `zs-${key}` });
+    input.addEventListener("input", () => {
+      settings = { ...settings, [key]: Number(input.value) };
+      out.textContent = say(settings[key]);
+      commit();
+    });
+    return h("div", { class: "zs-row" }, h("label", { htmlFor: `zs-${key}` }, label), input, out, note ? h("p", { class: "zs-note" }, note) : null);
+  }
+
+  function settingsBody(): HTMLElement[] {
+    const desc = h("p", { class: "zs-note" }, describeQuality(settings.quality));
+    const seg = h("div", { class: "zs-seg", attrs: { role: "group", "aria-label": "Qualité" } });
+    const draw = () => seg.replaceChildren(...QUALITIES.map((q: Quality) =>
+      h("button", { type: "button", class: `zm-btn small${q === settings.quality ? " on" : ""}`, attrs: { "aria-pressed": String(q === settings.quality) }, onclick: () => {
+        settings = { ...settings, quality: q };
+        commit();
+        desc.textContent = describeQuality(q);
+        draw();
+      } }, q[0].toUpperCase() + q.slice(1))));
+    draw();
+    const note = h("p", { class: "zs-note ok", role: "status" });
+    drawKeys();
+    return [
+      head("Paramètres"),
+      h("div", { class: "zs-scroll" },
+        h("h3", {}, "Image"),
+        h("div", { class: "zs-row" }, h("label", {}, "Qualité"), seg, desc),
+        slider("Luminosité", "brightness", (v) => `${Math.round(v * 100)} %`),
+        h("h3", {}, "Confort"),
+        slider("Taille des textes et des boutons", "textScale", (v) => `${Math.round(v * 100)} %`),
+        slider("Vitesse de la caméra", "cameraSpeed", (v) => `× ${v.toFixed(1).replace(".", ",")}`),
+        slider("Zoom au départ (loin à près)", "startZoom", (v) => `environ ${Math.round(720 / v)} cases de haut`),
+        h("h3", {}, "Son"),
+        slider("Volume", "volume", (v) => `${Math.round(v * 100)} %`, "Le jeu n'a pas encore de son. Ce réglage est gardé pour plus tard."),
+        h("h3", {}, "Touches"),
+        h("p", { class: "zs-note" }, "Clique sur une touche, puis appuie sur la nouvelle. Échap annule. Les flèches marchent toujours."),
+        keysBox,
+        h("div", { class: "zs-foot" }, btn("Remettre par défaut", () => {
+          settings = defaultSettings();
+          commit();
+          openModal("settings");
+          modalBox.querySelector(".zs-note.ok")!.textContent = "Réglages remis par défaut.";
+        }, "danger small"), note)),
+    ];
+  }
+
+  function drawKeys(): void {
+    const warn = keyWarnings(settings.keys);
+    keysBox.replaceChildren(...ACTIONS.map((a) =>
+      h("div", { class: `zs-key${warn[a.id] ? " warn" : ""}` },
+        h("span", {}, a.label),
+        h("button", { type: "button", class: `zm-btn small key${listening === a.id ? " on" : ""}`, dataset: { action: a.id }, onclick: () => {
+          listening = listening === a.id ? null : a.id;
+          drawKeys();
+        } }, listening === a.id ? "Appuie sur une touche…" : keyLabel(settings.keys[a.id], layout)),
+        warn[a.id] ? h("em", {}, warn[a.id]) : null)));
+  }
+
+  function livreBody(): HTMLElement[] {
+    const found = new Set(foundIds(store, worldId()));
+    return [
+      head("Livre de la civilisation"),
+      h("p", { class: "zs-note pad" }, `${found.size} trouvaille${found.size > 1 ? "s" : ""} sur ${TROUVAILLES.length}. Chaque page se remplit quand tu trouves la chose dans le monde.`),
+      h("div", { class: "zl-grid" }, ...TROUVAILLES.map((t, i) => {
+        const on = found.has(t.id);
+        return h("article", { class: `zl-page${on ? " on" : ""}`, dataset: { id: t.id } },
+          h("span", { class: "zl-n" }, String(i + 1)),
+          h("b", {}, on ? t.nom : "???"),
+          h("span", { class: "zl-place" }, on ? t.lieu : "Page vide"),
+          h("p", {}, on ? t.phrase : "À trouver."));
+      })),
+    ];
+  }
+
+  // ---------- keys ----------
+
+  let synth = false;
+  /** Envoie au jeu une touche d'origine à la place de la touche choisie. */
+  function send(type: string, code: string, from: KeyboardEvent): void {
+    synth = true;
+    try {
+      document.body.dispatchEvent(new KeyboardEvent(type, { code, key: "", shiftKey: from.shiftKey, repeat: from.repeat, bubbles: true, cancelable: true }));
+    } finally {
+      synth = false;
+    }
+  }
+
+  /** Échap : ferme ce qui est ouvert, sinon met en pause. Vrai si la touche est prise. */
+  function escape(): boolean {
+    if (leaving) return true;
+    if (modal) {
+      closeModal();
+      return true;
+    }
+    if (research.isOpen) {
+      research.close();
+      return true;
+    }
+    if (view === "pause") {
+      resume();
+      return true;
+    }
+    if (view !== "none") return true;
+    if (!gameOnly || scene.mode !== "player" || jeu.hasTool) return false;
+    if (jeu.closeTop()) return true; // une fenêtre du jeu était ouverte
+    openPause();
+    return true;
+  }
+
+  const typing = (t: EventTarget | null) => !!(t as HTMLElement | null)?.closest?.("input[type=text], select, textarea");
+
+  function onKey(e: KeyboardEvent): void {
+    if (synth) return;
+    const down = e.type === "keydown";
+    if (down && listening) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.code !== "Escape") settings = { ...settings, keys: { ...settings.keys, [listening]: e.code } };
+      listening = null;
+      commit();
+      drawKeys();
+      return;
+    }
+    if (down && e.code === "Escape") {
+      if (!e.repeat && escape()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+      return;
+    }
+    const inside = root.contains(e.target as Node);
+    const t = translate(e.code);
+    const code = t === undefined ? e.code : t;
+    if (down && blocking()) {
+      if (code === "KeyT" && research.isOpen && !modal && view === "none" && !leaving) {
+        // T ferme la fenêtre qu'il a ouverte
+        if (!e.repeat) research.close();
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      } else if (!inside) e.stopImmediatePropagation(); // dans un menu, les touches ne vont pas au jeu
+      return;
+    }
+    if (scene.mode !== "player" || typing(e.target) || view !== "none" || modal || leaving) return;
+    if (down && code === "KeyT" && !e.repeat) {
+      research.toggle();
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (t === undefined) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (t !== null) send(e.type, t, e);
+  }
+  window.addEventListener("keydown", onKey, true);
+  window.addEventListener("keyup", onKey, true);
+  // dans nos écrans, les touches ne montent pas jusqu'au jeu
+  for (const type of ["keydown", "keyup"]) root.addEventListener(type, (e) => e.stopPropagation());
+  // un clic ailleurs annule le choix d'une touche
+  root.addEventListener("pointerdown", (e) => {
+    if (listening && !(e.target as HTMLElement).closest(".zs-key button")) {
+      listening = null;
+      drawKeys();
+    }
+  });
+
+  // ---------- each frame ----------
+
+  let prev = scene.mode;
+  const frame = () => {
+    if (scene.mode !== prev) {
+      if (scene.mode === "player" && prev === "free") scene.player.top.px = settings.startZoom;
+      if (scene.mode !== "player") research.close();
+      prev = scene.mode;
+    }
+    root.dataset.mode = scene.mode;
+    research.update();
+    loadStep();
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+
+  // ---------- the book ----------
+
+  let toastTimer = 0;
+  function say(text: string): void {
+    toast.textContent = text;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => (toast.hidden = true), 4000);
+  }
+
+  if (gameOnly) {
+    // le jeu seul : la barre de chargement couvre le monde jusqu'au titre
+    shown = 0;
+    setView("loading");
+    document.documentElement.classList.add("jeu-menus");
+  }
+
+  return {
+    start() {
+      started = true;
+      // la page règle ses effets à son démarrage : les paramètres du joueur passent après
+      commit();
+    },
+    livre: {
+      trouver(id) {
+        const fresh = markFound(store, worldId(), id);
+        const t = TROUVAILLES.find((x) => x.id === id);
+        if (fresh && t) say(`Livre de la civilisation : ${t.nom}`);
+        if (fresh && modal === "livre") openModal("livre");
+        return fresh;
+      },
+      trouvees: () => foundIds(store, worldId()),
+    },
+    settings: () => settings,
+  };
+}

@@ -154,14 +154,14 @@ try {
   check("nouvelle partie : l'arbre repousse", await p.evaluate((t: any) => (globalThis as any).__w3d.world.plantAt(t.x, t.y) !== null, tree));
   await shot("11-nouvelle-partie");
 
-  // --- trees between the camera and the player sink
+  // --- trees between the camera and the player stand, their leaves open
   const behind = (await plants("tree")).find((t: any) => t.d > 3);
   if (behind) {
     await walkTo({ x: behind.x, y: behind.y - 1.3 }, 0.5);
     await p.evaluate(() => { (globalThis as any).__w3d.player.top.px = 90; });
     await wait(1500);
-    await shot("12a-arbre-devant-abaisse");
-    check("des arbres abaisses", await p.evaluate(() => (globalThis as any).__jeu.fx.busy));
+    await shot("12a-arbre-devant");
+    check("le feuillage s'ouvre", await p.evaluate(() => (globalThis as any).__w3d.world.flora.wind.uSee.value[0].w > 0));
   }
 
   // --- three zooms: shots and images per second

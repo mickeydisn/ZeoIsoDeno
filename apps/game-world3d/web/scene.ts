@@ -104,7 +104,7 @@ export class Scene3D {
     this.listenPlayer();
     this.renderer.setAnimationLoop(() => {
       const now = performance.now() / 1000;
-      const dt = Math.min(0.1, this.lastFrame ? now - this.lastFrame : 0);
+      const dt = this.paused ? 0 : Math.min(0.1, this.lastFrame ? now - this.lastFrame : 0);
       this.lastFrame = now;
       if (this.mode === "player") {
         this.drive(dt);
@@ -136,6 +136,21 @@ export class Scene3D {
 
   /** Pixels drawn per screen pixel: the screen's own at most, less when the frames take too long. */
   private ratio = Math.min(devicePixelRatio, 2);
+  /** Menus : le temps s'arrête (le joueur, le jeu), la vue reste dessinée. */
+  paused = false;
+  /** Menus : au plus tant de pixels par pixel d'écran (netteté). */
+  private maxRatio = 2;
+  /** Menus : luminosité (1 = comme dessiné). */
+  set brightness(v: number) {
+    this.renderer.toneMappingExposure = 0.5 * v;
+  }
+  /** Menus : règle la netteté (pixels dessinés par pixel d'écran, au plus). */
+  setSharpness(v: number): void {
+    this.maxRatio = v;
+    this.ratio = Math.min(this.ratio, v);
+    this.renderer.setPixelRatio(this.ratio);
+    this.effects.resize(this.host.clientWidth, this.host.clientHeight);
+  }
   private slow = 0;
   private fast = 0;
   private sharpness(dt: number): void {
@@ -144,7 +159,7 @@ export class Scene3D {
       this.slow = 0;
       return;
     }
-    const most = Math.min(devicePixelRatio, 2), least = Math.min(most, 0.8);
+    const most = Math.min(devicePixelRatio, 2, this.maxRatio), least = Math.min(most, 0.8);
     // under 40 images a second for a second: fewer pixels; over 57 for five seconds: more again
     this.slow = dt > 1 / 40 ? this.slow + dt : Math.max(0, this.slow - dt);
     this.fast = dt < 1 / 57 ? this.fast + dt : 0;
@@ -190,6 +205,7 @@ export class Scene3D {
       const t = this.controls.target;
       this.player.spawn(t.x, t.z);
       this.setMode("player");
+      this.arrive();
     });
   }
 
@@ -247,7 +263,19 @@ export class Scene3D {
     this.onMode(mode);
   }
 
-  /** Full-screen transition: the view blurs into light, `mid` changes it, the light clears. */
+  /** Coming into the world: the camera falls through clouds that open; the game's screen waits for the ground. */
+  private arrive(): void {
+    this.player.top.arrive();
+    const clouds = document.createElement("div");
+    clouds.className = "arrive";
+    clouds.append(...Array.from({ length: 5 }, () => document.createElement("i")));
+    this.host.append(clouds);
+    this.host.classList.add("arriving");
+    setTimeout(() => this.host.classList.remove("arriving"), 2300);
+    setTimeout(() => clouds.remove(), 3000);
+  }
+
+  /** From one view to another: the picture sinks into the dark, `mid` changes it, it comes back. */
   private warp(mid: () => void): void {
     this.warping = true;
     this.host.classList.add("warping");

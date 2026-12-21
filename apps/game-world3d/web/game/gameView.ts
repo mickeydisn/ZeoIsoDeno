@@ -31,6 +31,8 @@ import { PlantFx } from "./plantFx.ts";
 import { GameSession } from "./session.ts";
 import { lineTiles } from "./trails.ts";
 import { History, type Piece } from "./undo.ts";
+import type { Guide } from "./tutorial.ts";
+import { TutorialView } from "./tutorialView.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
 
 const RULES_API = "/game-rules/api/state";
@@ -75,6 +77,9 @@ export class GameView {
   private view: WorldView;
   readonly works: Works;
   private tool: Tool | null = null;
+  tutorial: TutorialView | null = null;
+  /** The nearest source of what the tutorial asks for, looked for once a second. */
+  private source: { item: string; at: number; tile: Point | null } | null = null;
   private turn = 0;
   /** Un tracé de chemin en cours (bouton gauche : poser, bouton droit : effacer), parti de cette case. */
   private stroke: { on: boolean; start: Point } | null = null;
@@ -101,10 +106,8 @@ export class GameView {
   /** Four corners round what is aimed at (yellow, or red when it is too far). */
   private square = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(12), 3)), new THREE.LineBasicMaterial({ color: WHITE, transparent: true, opacity: 0.5, depthTest: false }));
   /** Last things the effects looked at: when they change the trees in the way are looked for again. */
-  private lowKey = "";
-  private lowAt = 0;
 
-  constructor(private scene: Scene3D, private host: HTMLElement, private worldId: () => string, private store: Storage = localStorage) {
+  constructor(private scene: Scene3D, private host: HTMLElement, readonly worldId: () => string, private store: Storage = localStorage) {
     this.world = scene.world;
     this.canvas = host.querySelector("canvas")!;
     this.fx = new PlantFx(this.world);
@@ -161,6 +164,8 @@ export class GameView {
         slot: (i) => this.useSlot(i),
         clearSlot: (i) => this.hotbar?.clear(i),
       });
+      this.tutorial = new TutorialView(r.rules, (code, vars) => say(r.rules, code, vars), this.store);
+      this.hud.root.append(this.tutorial.root, this.tutorial.arrow);
     } catch (e) {
       console.warn("Game rules not loaded: no game.", e);
     }
@@ -313,6 +318,11 @@ export class GameView {
     const want = new Set(Object.keys(s.paths));
     for (const p of s.placed) for (const c of p.cells) want.add(tileKey(c.x, c.y));
     const xy = (k: string) => k.split(",").map(Number) as [number, number];
+    // a shrub stands on the corner of its tile: the ones on the far corners lean over what was built
+    for (const k of [...want]) {
+      const [x, y] = xy(k);
+      for (const [ax, ay] of [[x + 1, y], [x, y + 1], [x + 1, y + 1]]) if (isShrub(this.world.plantAt(ax, ay))) want.add(tileKey(ax, ay));
+    }
     for (const k of [...this.covered]) {
       if (want.has(k)) continue;
       this.covered.delete(k);
@@ -321,7 +331,6 @@ export class GameView {
     for (const k of want) {
       if (this.covered.has(k)) continue;
       const [x, y] = xy(k), p = this.world.plantAt(x, y);
-      if (p?.tree) continue; // a path goes round the foot of a tree
       this.covered.add(k);
       this.fx.hide(x, y, true);
     }
@@ -558,7 +567,28 @@ export class GameView {
     }
   }
 
-  private newGame(): void {
+  /** For the menus: closes the windows of the game; false when none was open. */
+  closeTop(): boolean {
+    return this.hud?.closeTop() ?? false;
+  }
+
+  /** Pour les menus : un outil (bâtir, sentier) est en main. */
+  get hasTool(): boolean {
+    return !!this.tool;
+  }
+
+  /** Pour les menus : met la partie de côté sans la perdre (retour au titre) ; la suivante repart de zéro. */
+  forget(): void {
+    this.session?.save();
+    this.session = null;
+    this.applied.clear();
+    this.covered.clear();
+    this.world.taken.clear();
+    this.setTool(null);
+    this.works.clear();
+  }
+
+  newGame(): void {
     const s = this.session;
     if (!s) return;
     const pos = this.scene.player.pos;
@@ -668,9 +698,11 @@ export class GameView {
     if (!over && !this.tool) {
       const site = this.site();
       if (site && !this.aim.plant) hud.prompt(say(rules, "ui_site", { n: Math.round(site.progress * 100) }));
+      else if (pl.view !== "top" && this.aim.plant) hud.prompt(`${plantName(rules, this.aim.plant.sheet, this.aim.plant.label)} · F`);
       else hud.prompt("");
     } else hud.prompt("");
-    this.clearTheWay(dt);
+    this.clearTheWay();
+    this.tutorial?.update(s.state, this.inHand(), (g) => this.spotOf(g));
   }
 
   /** The plant under the mouse (top view) or in front of the player (on foot), and the tile under the mouse. */
@@ -761,7 +793,7 @@ export class GameView {
   private light(rules: Rules): void {
     const { plant, tile, far } = this.aim, world = this.world;
     const t = performance.now() / 1000;
-    this.ring.visible = !!plant;
+    this.ring.visible = !!plant && this.scene.player.view === "top"; // on foot the plant is named instead
     this.square.visible = !plant && !!tile && !this.tool && this.scene.player.view === "top";
     if (plant) {
       const p = this.placeOf(plant);
@@ -831,32 +863,56 @@ export class GameView {
     hud.tip(tip, this.mouse.x - r.left, this.mouse.y - r.top);
   }
 
-  /** Top view: the trees between the camera and the player, and between it and what is aimed at, sink. */
-  private clearTheWay(dt: number): void {
-    const pl = this.scene.player;
-    if (pl.view !== "top") {
-      if (this.lowKey) {
-        this.lowKey = "";
-        this.fx.lower([]);
-      }
-      return;
-    }
-    this.lowAt += dt;
-    const a = this.aim.point;
-    const key = `${Math.floor(pl.pos.x)},${Math.floor(pl.pos.z)}|${a ? `${Math.floor(a.x)},${Math.floor(a.z)}` : ""}|${this.world.plantsEpoch}`;
-    if (key === this.lowKey || this.lowAt < 0.1) return;
-    this.lowKey = key;
-    this.lowAt = 0;
-    const list = this.world.plantInstances(pl.pos.x - 1.8, pl.pos.z - 0.6, pl.pos.x + 1.8, pl.pos.z + 4.6);
-    if (a) {
-      const keep = this.aim.plant;
-      const fp = keep ? this.placeOf(keep) : null;
-      for (const p of this.world.plantInstances(a.x - 1.6, a.z - 0.6, a.x + 1.6, a.z + 4.6)) {
-        // the aimed plant itself stays whole
-        if (!(fp && Math.hypot(p.x - fp.x, p.z - fp.z) < 0.9)) list.push(p);
+  /** Where the thing the tutorial speaks of is on the screen (above it), or null. */
+  private spotOf(g: Guide): { x: number; y: number; width: number; height: number } | null {
+    const s = this.session!.state, k = this.world.tileShift / 2;
+    let at: Point | null = null, up = 1.4;
+    if (g.place !== undefined) {
+      const p = s.placed.find((q) => q.id === g.place), c = p && centerOf(p);
+      at = c ? { x: c.x + 0.5 + k, y: c.y + 0.5 + k } : null;
+    } else if (g.item) {
+      const now = performance.now();
+      if (!this.source || this.source.item !== g.item || now - this.source.at > 1000) this.source = { item: g.item, at: now, tile: this.nearestSource(g.item) };
+      const t = this.source.tile, plant = t && this.world.plantAt(t.x, t.y);
+      if (plant) {
+        const p = this.placeOf(plant);
+        at = { x: p.x, y: p.z };
+        up = Math.min(2.4, plant.height + 0.4);
       }
     }
-    this.fx.lower(list);
+    if (!at) return null;
+    const cam = this.scene.camera, v = new THREE.Vector3(at.x, (this.world.groundAt(at.x, at.y)?.y ?? 0) + up, at.y).project(cam);
+    const r = this.canvas.getBoundingClientRect(), side = v.z > 1 ? -1 : 1; // behind the camera (on foot): the other way
+    return { x: ((side * v.x + 1) / 2) * r.width, y: ((1 - side * v.y) / 2) * r.height, width: r.width, height: r.height };
+  }
+
+  /** The tile of the nearest plant or rock that gives `item`, within 40 tiles of the player. */
+  private nearestSource(item: string): Point | null {
+    const s = this.session!.state, rules = this.rules!, me = s.player;
+    if (!me) return null;
+    const cx = Math.floor(me.x), cy = Math.floor(me.y);
+    let best: Point | null = null, bestD = Infinity;
+    for (let r = 0; r <= 40 && r <= bestD + 1; r++) {
+      for (let i = -r; i <= r; i++) {
+        for (const [dx, dy] of [[i, -r], [i, r], [-r, i], [r, i]]) {
+          const x = cx + dx, y = cy + dy, d = Math.hypot(x + 0.5 - me.x, y + 0.5 - me.y);
+          if (d >= bestD || tileKey(x, y) in s.harvested) continue;
+          const p = this.world.plantAt(x, y);
+          if (!p || harvestRuleFor(rules, p.sheet, p.label)?.gives?.id !== item) continue;
+          best = { x, y };
+          bestD = d;
+        }
+      }
+    }
+    return best;
+  }
+
+  /** Top view: the leaves open in front of the player, and in front of the building in hand. The trees stand. */
+  private clearTheWay(): void {
+    const pl = this.scene.player, top = pl.view === "top", a = this.tool ? this.aim.point : null;
+    this.world.setSee(0, pl.pos.x, pl.pos.y + 0.6, pl.pos.z, top ? 1.7 : 0);
+    if (a) this.world.setSee(1, a.x, a.y + 0.3, a.z, top ? 2.6 : 0);
+    else this.world.setSee(1, 0, 0, 0, 0);
   }
 
   // ---------- the mouse and the keys ----------
@@ -910,6 +966,7 @@ export class GameView {
       else if (e.code === "KeyR" && !e.repeat && this.tool) this.turn = (this.turn + (e.shiftKey ? 3 : 1)) % 4;
       else if (e.code === "KeyP" && !e.repeat) this.hud?.toggleFlows();
       else if (e.code === "KeyJ" && !e.repeat) this.hud?.toggleJournal();
+      else if (e.code === "KeyH" && !e.repeat) this.hud?.toggleHelp();
       else if (e.code === "Escape") {
         if (this.stroke) {
           // le tracé en cours est annulé, l'outil reste en main
@@ -917,9 +974,7 @@ export class GameView {
           this.works.showRoute(null);
         } else if (this.tool) this.setTool(null);
         else {
-          this.hud?.closePanel();
-          this.hud?.closeFlows();
-          this.hud?.closeJournal();
+          this.hud?.closeTop();
         }
       }
       else if (e.code === "KeyF") this.holding = true;
@@ -945,6 +1000,9 @@ function corners(): THREE.BufferGeometry {
   }
   return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
 }
+
+/** A plant with no trunk, drawn like the trees: a building or a trail clears it. */
+const isShrub = (p: PlantRef | null): boolean => !!p?.tree && /bush|fern|reed/.test(p.label);
 
 /** A mark drawn over everything (the ground marks must be seen through trees). */
 function overlay(color: number, opacity = 0.9): THREE.MeshBasicMaterial {

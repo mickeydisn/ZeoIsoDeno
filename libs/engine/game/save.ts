@@ -211,6 +211,9 @@ export function parse(text: string): { state: GameState | null; problems: string
     };
   }
 
+  const kept: Record<string, Record<string, number>> = {};
+  for (const [id, fed] of Object.entries(isObj(r.kept) ? r.kept : {})) kept[id] = record(fed, `kept.${id}`, isNum, () => true);
+
   const st = isObj(r.stats) ? r.stats : {};
   const recent: LogEntry[] = [];
   for (const e of Array.isArray(st.recent) ? st.recent : []) {
@@ -246,6 +249,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     studies: strings(r.studies, "studies").filter((u, i, all) => all.indexOf(u) === i),
     seen: strings(r.seen, "seen"),
     ...(isNum(r.fedUntil) ? { fedUntil: r.fedUntil } : {}),
+    ...(Object.keys(kept).length ? { kept } : {}),
     stats: {
       produced: record(st.produced, "stats.produced", isNum, () => true),
       consumed: record(st.consumed, "stats.consumed", isNum, () => true),

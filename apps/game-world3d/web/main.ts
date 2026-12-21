@@ -20,6 +20,7 @@ import { checkModel } from "@iso-engine/asset/voxelEnv/conf.ts";
 import { checkCityConf, type CityConf } from "@iso-engine/generator/city/conf.ts";
 import type { VoxelData } from "./buildings.ts";
 import { GameView } from "./game/gameView.ts";
+import { mountMenus } from "./game/menus.ts";
 
 const API = "/game-world/api";
 /** The Voxel Environment's models and sheets: the items' 3D models. */
@@ -50,6 +51,8 @@ let baseFreq = 1;
 let lastError = "";
 /** The game of the world (rules, screen, harvest); it starts when the player walks in. */
 const jeu = new GameView(scene, byId("scene"), () => `${select("config").value}-${conf?.world.seed}`);
+/** Title, pause, settings, research window (game/menus.ts). */
+const menus = mountMenus(scene, jeu, byId("scene"), () => enterGame());
 
 /** The Voxel Building files (texts) as the worker's data; a bad file is left out. */
 function voxelData(files: { looks: Record<string, string>; kits: Record<string, string>; envModels: Record<string, string>; buildings: Record<string, string> }): VoxelData {
@@ -405,7 +408,7 @@ try {
   select("config").value = first;
   townOf(first);
   load(state.configs[first]);
-  if (GAME_ONLY) enterGame();
+  menus.start();
 } catch (e) {
   status((e as Error).message, true);
 }

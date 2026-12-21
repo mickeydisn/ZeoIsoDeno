@@ -20,6 +20,9 @@ export function colorOf(id: string): string {
   return `hsl(${h} 35% 58%)`;
 }
 
+/** Is there a painted picture for this id? */
+export const hasPicture = (id: string): boolean => id in ITEM_PICTURES;
+
 let sack = "";
 /** The icon of an item as an image address; an item with no picture yet gets a plain leather sack. */
 export function iconUrl(id: string): string {

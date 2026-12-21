@@ -129,7 +129,7 @@ export class Works {
     if (g.slope > MAX_SLOPE) return "too_steep";
     for (const c of cells) {
       const p = this.world.plantAt(c.x, c.y);
-      if (p && (p.tree || (p.sheet === "VoxRock" && !isOre(p.label)))) return "plant_in_way";
+      if (p && p.sheet === "VoxRock" && !isOre(p.label)) return "plant_in_way"; // a tree is felled by the building, a rock is not
     }
     return null;
   }
@@ -414,7 +414,7 @@ export class Works {
 
   /** A citizen glides to where the rules say it is (they tick 4 times a second), and moves its legs. */
   private walk(z: Citizen, dt: number, speed: number): void {
-    const x = z.x + 0.5, zz = z.y + 0.5, size = this.scene.player.opts.size;
+    const x = z.x + 0.5, zz = z.y + 0.5, size = this.scene.player.drawnSize;
     let w = this.walkers.get(z.id);
     if (!w) {
       const char = makeCharacter(CITY_FOLK[z.id % CITY_FOLK.length]);
@@ -451,7 +451,7 @@ export class Works {
     root.visible = !this.huts.some((h) => root.position.x > h.x0 && root.position.x < h.x1 && root.position.z > h.z0 && root.position.z < h.z1);
     const y = (this.world.groundAt(root.position.x, root.position.z)?.y ?? 0) - w.char.feet * size;
     root.position.y += (y - root.position.y) * (d > 4 ? 1 : Math.min(1, dt * 12));
-    const anim = moved > 0 ? "Walk" : z.phase === "gather" && !z.why && w.char.presets[WORK] ? WORK : "Idle";
+    const anim = moved > 0 ? "Walk" : (z.phase === "build" || (z.phase === "gather" && !z.why)) && w.char.presets[WORK] ? WORK : "Idle";
     if (anim !== w.anim) {
       w.anim = anim;
       w.frames = w.char.decorate(w.char.presets[anim]());

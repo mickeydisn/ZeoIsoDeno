@@ -11,6 +11,7 @@
  *   stepCitizens(ctx, dt)            the same on the private copy of the reducer
  */
 import type { Ctx } from "./ctx.ts";
+import { buildOn } from "./building.ts";
 import { random } from "./ctx.ts";
 import { centerOf, route, tileKey } from "./graph.ts";
 import { bestDepot, findJob, noDepotWhy } from "./jobs.ts";
@@ -34,8 +35,7 @@ import {
   why,
 } from "./walking.ts";
 import { stepWorkshops, workshopWhy } from "./workshops.ts";
-import { finishBuild } from "./building.ts";
-import type { Citizen, ExtractorDef, GameEvent, GameState, Placed, Rules } from "./types.ts";
+import type { Citizen, ExtractorDef, GameEvent, GameState, Placed, Point, Rules } from "./types.ts";
 
 // what other files import from here
 export { carryOf, depotRoom, MAX_STEP, stockTotal };
@@ -122,38 +122,43 @@ function arrivals(c: Ctx) {
   c.events.push({ type: "citizenArrived", id: cit.id, x: cit.x, y: cit.y });
 }
 
-// ---------- the builders ----------
+// ---------- helping on the building sites ----------
 
-/** How many citizens may help on building sites: the best research. */
-function buildersAllowed(c: Ctx): number {
-  let n = 0;
-  for (const id of c.s.unlocks) n = Math.max(n, c.rules.unlocks.find((u) => u.id === id)?.effects.builders ?? 0);
+/** A citizen builds this fast, next to the player's hands (1): helping never replaces them at the start. */
+const HELP_PACE = 0.5;
+/** How far from its hut (tiles, in a straight line) a citizen goes to help when no path leads there. */
+const HELP_REACH = 14;
+/** The same, with the research of the builders. */
+const HELP_REACH_FAR = 40;
+
+/** The research of the builders: 1 without it, else its `builders` (2 = they build twice as fast and come from farther). */
+function buildersOf(c: Ctx): number {
+  let n = 1;
+  for (const id of c.s.unlocks) n = Math.max(n, c.rules.unlocks.find((u) => u.id === id)?.effects.builders ?? 1);
   return n;
 }
 
-/** A citizen with no job goes to the nearest building site that a path links to its hut (the research of the builders). */
+/** A citizen without a job goes to the nearest building site where nobody helps yet. */
 function findSite(c: Ctx, cit: Citizen) {
   const s = c.s;
-  const allowed = buildersAllowed(c);
-  if (allowed <= 0) return;
-  if (s.citizens.filter((z) => z.phase === "toSite" || z.phase === "build").length >= allowed) return;
-  let best: { p: Placed; r: ReturnType<typeof route> } | null = null;
+  const reach = buildersOf(c) > 1 ? HELP_REACH_FAR : HELP_REACH;
+  let best: { p: Placed; route: Point[] } | null = null;
   let bestLen = Infinity;
   for (const p of s.placed) {
-    if (p.built) continue;
-    const r = routeBetween(c, cit.home, p.id);
-    if (!r) continue;
-    let len = 0;
-    for (let i = 1; i < r.length; i++) len += Math.hypot(r[i].x - r[i - 1].x, r[i].y - r[i - 1].y);
-    if (len < bestLen) {
-      best = { p, r };
-      bestLen = len;
+    if (p.built || s.citizens.some((z) => z.at === p.id && (z.phase === "toSite" || z.phase === "build"))) continue;
+    const to = centerOf(p), here = { x: cit.x, y: cit.y };
+    const d = Math.hypot(to.x - here.x, to.y - here.y);
+    const linked = routeBetween(c, cit.home, p.id);
+    if (!linked && d > reach) continue;
+    if (d < bestLen) {
+      best = { p, route: linked ?? [here, to] };
+      bestLen = d;
     }
   }
-  if (!best || !best.r) return;
+  if (!best) return;
   cit.at = best.p.id;
   cit.why = null;
-  goTo(cit, "toSite", best.r);
+  goTo(cit, "toSite", best.route);
 }
 
 // ---------- one citizen ----------
@@ -180,21 +185,16 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       return;
     }
     case "toSite": {
-      if (!walk(c, cit, dt)) return;
-      cit.phase = "build";
-      cit.timer = 0;
+      const site = cit.at == null ? undefined : placedOf(s, cit.at);
+      if (!site || site.built) return release(c, cit); // finished or gone meanwhile
+      if (walk(c, cit, dt)) cit.phase = "build";
       return;
     }
     case "build": {
-      // finishes the building site it stands at, at the pace of the player's hands
-      const site = cit.at === undefined || cit.at === null ? undefined : placedOf(s, cit.at);
-      const sdef = site && buildOf(c.rules, site.build);
-      if (!site || !sdef || site.built) return release(c, cit);
-      site.progress = Math.min(1, site.progress + dt / sdef.seconds);
-      if (site.progress >= 1) {
-        finishBuild(c, site, sdef);
-        release(c, cit);
-      }
+      const site = cit.at == null ? undefined : placedOf(s, cit.at);
+      const def = site && buildOf(c.rules, site.build);
+      if (site && def && !site.built) buildOn(c, site, def, dt * HELP_PACE * buildersOf(c));
+      if (!site || !def || site.built) release(c, cit);
       return;
     }
     case "toPost": {

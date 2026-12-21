@@ -4,16 +4,13 @@
  * (instances) of a chunk's mesh; here we only rewrite those copies' matrices:
  *   - shake: the plant sways when it is hit;
  *   - hide: it shrinks away when it is taken, and stays at zero size (the chunk skips it if it draws again);
- *   - grow: it grows back when it regrows;
- *   - lower: trees between the camera and the player (or the aimed plant) sink, so they hide nothing.
+ *   - grow: it grows back when it regrows.
  * Each touched copy has a record with its original matrix; the record goes when the copy is back to normal.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { ChunkWorld, PlantInstance } from "../chunks.ts";
 
-/** Height factor of a lowered tree. */
-export const LOWERED = 0.18;
 const SHAKE_SECONDS = 0.4;
 
 interface Rec {
@@ -21,11 +18,9 @@ interface Rec {
   i: number;
   /** The matrix before any effect. */
   orig: Float32Array;
-  /** Size now and wanted (1 = whole, 0 = gone), height factor now and wanted. */
+  /** Size now and wanted (1 = whole, 0 = gone). */
   size: number;
   sizeTo: number;
-  low: number;
-  lowTo: number;
   shake: number;
   /** Seconds a shake is still running; its phase. */
   shakeLeft: number;
@@ -49,7 +44,7 @@ export class PlantFx {
     if (!r) {
       const orig = new Float32Array(16);
       orig.set((p.mesh.instanceMatrix.array as Float32Array).subarray(p.i * 16, p.i * 16 + 16));
-      byIndex.set(p.i, r = { mesh: p.mesh, i: p.i, orig, size: 1, sizeTo: 1, low: 1, lowTo: 1, shake: 0, shakeLeft: 0, dirty: true });
+      byIndex.set(p.i, r = { mesh: p.mesh, i: p.i, orig, size: 1, sizeTo: 1, shake: 0, shakeLeft: 0, dirty: true });
     }
     return r;
   }
@@ -88,19 +83,6 @@ export class PlantFx {
     for (const p of recs) this.rec(p).sizeTo = 1;
   }
 
-  /** The trees of these copies sink; the ones sunk before and not in the list rise again. */
-  lower(list: PlantInstance[]): void {
-    const want = new Map<THREE.InstancedMesh, Set<number>>();
-    for (const p of list) {
-      if (!p.mesh.userData.tree) continue;
-      let s = want.get(p.mesh);
-      if (!s) want.set(p.mesh, s = new Set());
-      s.add(p.i);
-    }
-    for (const [mesh, byIndex] of this.recs) for (const r of byIndex.values()) if (!want.get(mesh)?.has(r.i)) r.lowTo = 1;
-    for (const p of list) if (p.mesh.userData.tree) this.rec(p).lowTo = LOWERED;
-  }
-
   /** Is there anything to move? (the page skips the lookups when not) */
   get busy(): boolean {
     return this.recs.size > 0;
@@ -117,14 +99,12 @@ export class PlantFx {
       }
       for (const [i, r] of byIndex) {
         const size = approach(r.size, r.sizeTo, dt * (r.sizeTo < r.size ? 7 : 1.6));
-        const low = approach(r.low, r.lowTo, dt * 5);
-        const moving = size !== r.size || low !== r.low || r.shakeLeft > 0 || r.dirty;
+        const moving = size !== r.size || r.shakeLeft > 0 || r.dirty;
         r.size = size;
-        r.low = low;
         r.dirty = false;
         if (!moving) {
           // at rest: normal again, record dropped (a plant that is gone keeps its record: zero size)
-          if (size === 1 && low === 1) byIndex.delete(i);
+          if (size === 1) byIndex.delete(i);
           continue;
         }
         r.shakeLeft = Math.max(0, r.shakeLeft - dt);
@@ -136,17 +116,12 @@ export class PlantFx {
     for (const mesh of this.touched) mesh.instanceMatrix.needsUpdate = true;
   }
 
-  /** The copy's matrix: the original, resized, lowered, swayed. */
+  /** The copy's matrix: the original, resized, swayed. */
   private write(r: Rec): void {
     const m = this.m.fromArray(r.orig);
     const e = m.elements;
     const k = r.size;
-    for (let c = 0; c < 3; c++) {
-      const f = c === 1 ? k * r.low : k;
-      e[c * 4] *= f;
-      e[c * 4 + 1] *= f;
-      e[c * 4 + 2] *= f;
-    }
+    for (let c = 0; c < 3; c++) for (let l = 0; l < 3; l++) e[c * 4 + l] *= k;
     if (r.shakeLeft > 0) {
       // a sway that dies out: more or less 0.14 radians (8 degrees) at first
       const t = r.shakeLeft / SHAKE_SECONDS, a = Math.sin((SHAKE_SECONDS - r.shakeLeft) * 38 + r.shake) * 0.14 * t;

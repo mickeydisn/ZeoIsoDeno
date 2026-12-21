@@ -14,8 +14,10 @@ const R = arbreRules((raw) => {
   u("toits", { houses: 1 });
   u("pain", { fed: { item: "bread", bonus: 0.25 } });
   u("pont_pierre", { bridgeMax: 40 });
-  u("batisseurs", { builders: 2 });
   u("plan", { stamp: true });
+  u("batisseurs", { builders: 2 });
+  // a very long building site (200 s of a pair of hands): to measure how fast the citizens build
+  raw.builds.push({ id: "long", name: "Long", building: "long", look: "long", role: "other", age: 1, seconds: 200, cost: [] });
 });
 const { sim, give, pass, put, hamlet } = harness(R);
 const with_ = (s: GameState, ...ids: string[]): GameState => ({ ...s, unlocks: [...s.unlocks, ...ids] }); // état modifié à la main : la recherche est faite
@@ -110,26 +112,24 @@ Deno.test("bridgeMax : le pont de pierre allonge de 16 à 40 cases d'eau", () =>
   assertEquals((no.events[0] as { reason: string }).reason, "too_much_water");
 });
 
-Deno.test("builders : les bâtisseurs finissent le chantier sans le joueur ; sans la recherche, il reste un chantier", () => {
-  const prep = (done: string[]) => {
+Deno.test("builders : les bâtisseurs construisent deux fois plus vite et viennent de plus loin (14 cases, puis 40)", () => {
+  const prep = (done: string[], x: number, y: number) => {
     const h = hamlet([]);
     let s = with_(h.s, ...done);
     s = pass(s, 30); // les habitants sont là, sans travail
-    s = sim(s, { type: "move", x: 10, y: 2 }).state;
-    s = sim(give(s, { wood: 10 }), { type: "place", build: "woodpile", x: 10, y: 1, r: 0, cells: [{ x: 10, y: 1 }] }).state;
-    assertEquals(s.placed.at(-1)!.built, false);
+    s = sim(s, { type: "move", x: x + 1, y }).state;
+    s = sim(s, { type: "place", build: "long", x, y, r: 0, cells: [{ x, y }] }).state;
     return s;
   };
-  const without = pass(prep([]), 120);
-  assertEquals(without.placed.at(-1)!.built, false);
-  assertEquals(without.placed.at(-1)!.progress, 0);
-  const helped = pass(prep(["batisseurs"]), 120);
-  assertEquals(helped.placed.at(-1)!.built, true);
-  // deux habitants au plus aident en même temps ; les autres restent à la maison
-  const mid = pass(prep(["batisseurs"]), 8);
-  assert(mid.citizens.filter((z) => z.phase === "toSite" || z.phase === "build").length <= 2);
-  // et ils rentrent chez eux une fois fini
-  assert(helped.citizens.every((z) => z.phase !== "build"));
+  const progress = (st: GameState) => st.placed.at(-1)!.progress;
+  // un habitant sans travail aide dès le début (au rythme de 0,5), la recherche double le rythme
+  const a = pass(prep([], 2, 1), 60), b = pass(prep(["batisseurs"], 2, 1), 60);
+  assert(progress(a) > 0.05, `sans la recherche : ${progress(a)}`);
+  assert(progress(b) >= 1.9 * progress(a) && progress(b) <= 2.1 * progress(a), `avec la recherche : ${progress(b)} contre ${progress(a)}`);
+  // un chantier loin du chemin (36 cases de la hutte) : personne sans la recherche, quelqu'un avec
+  const far0 = pass(prep([], 30, 20), 150), far1 = pass(prep(["batisseurs"], 30, 20), 150);
+  assertEquals(progress(far0), 0);
+  assert(progress(far1) > 0, "avec la recherche, ils viennent de loin");
 });
 
 Deno.test("stamp : le plan de quartier copie bâtiments et chemins ailleurs, en chantiers payés, tout ou rien", () => {

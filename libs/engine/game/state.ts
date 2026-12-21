@@ -11,10 +11,10 @@
  *
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
+import { buildOn } from "./building.ts";
 import type { Ctx } from "./ctx.ts";
 import { add, canAdd, count, emptyInventory, missing, pay, remove, resize, room } from "./inventory.ts";
 import { centerOf, tileKey } from "./graph.ts";
-import { finishBuild } from "./building.ts";
 import { updateObjectives } from "./objectives.ts";
 import { buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from "./rules.ts";
 import { made, prune, unused, used } from "./stats.ts";
@@ -516,9 +516,7 @@ function work(c: Ctx, id: number, dt: number) {
   if (p.built) throw new Refusal("already_built");
   if (s.player && dist(s.player, centerOf(p)) > rules.settings.workReach + 1) throw new Refusal("far", { n: rules.settings.workReach });
   const def = buildOf(rules, p.build)!;
-  p.progress = Math.min(1, p.progress + dt / def.seconds);
-  if (p.progress < 1) return;
-  finishBuild(c, p, def);
+  buildOn(c, p, def, dt);
 }
 
 /** Takes a building back, whole or not: what it cost and what it holds go to the bag, or nothing changes. */
@@ -685,9 +683,18 @@ function research(c: Ctx, id: string) {
   if (s.unlocks.includes(id)) throw new Refusal("researched", { name: u.name });
   const no = startRefusal(c, u);
   if (no) throw no;
-  if (s.research) throw new Refusal("researching", { name: unlockOf(rules, s.research.unlock)?.name ?? "" });
+  if (s.research?.unlock === id) throw new Refusal("researching", { name: u.name });
+  // the research running is put aside with the pieces it used: it goes on from there later (nothing is lost)
+  if (s.research && Object.keys(s.research.fed).length) (s.kept ??= {})[s.research.unlock] = s.research.fed;
   s.studies = s.studies.filter((x) => x !== id);
-  s.research = { unlock: id, fed: {}, acc: 0 };
+  begin(c, id);
+}
+
+/** Starts a research: it goes on from the pieces it had already used when it was put aside. */
+function begin(c: Ctx, id: string) {
+  const { s } = c;
+  s.research = { unlock: id, fed: s.kept?.[id] ?? {}, acc: 0 };
+  if (s.kept) delete s.kept[id];
   c.events.push({ type: "researchStarted", unlock: id });
 }
 
@@ -745,17 +752,15 @@ function restudy(c: Ctx, from: number, to: number) {
   s.studies = line;
 }
 
-/** Stops the research running: the vials already used come back to the bag (or nothing changes). */
+/**
+ * Stops the research running. The vials it had used are kept with it (`kept`): choosing it again goes on
+ * from there. Nothing is given back to the bag, nothing is lost, and the bag never has to have room.
+ */
 function stopResearch(c: Ctx) {
-  const { s, rules } = c;
+  const { s } = c;
   const r = s.research;
   if (!r) throw new Refusal("unknown");
-  const back = Object.entries(r.fed).filter(([, n]) => n > 0).map(([id, n]) => ({ id, n }));
-  if (!canAdd(s.inventory, rules.items, back)) throw new Refusal("bag_full");
-  for (const st of back) {
-    s.inventory = add(s.inventory, rules.items, st.id, st.n).inv;
-    unused(c, st.id, st.n);
-  }
+  if (Object.keys(r.fed).length) (s.kept ??= {})[r.unlock] = r.fed;
   s.research = null;
 }
 
@@ -770,8 +775,7 @@ function startNext(c: Ctx) {
     }
     if (startRefusal(c, u)) continue;
     s.studies = s.studies.filter((x) => x !== id);
-    s.research = { unlock: id, fed: {}, acc: 0 };
-    c.events.push({ type: "researchStarted", unlock: id });
+    begin(c, id);
     return;
   }
 }
@@ -818,6 +822,7 @@ function stepResearch(c: Ctx, dt: number) {
   if (lessonColour(u, r)) return;
   s.unlocks.push(u.id);
   s.research = null;
+  if (s.kept) delete s.kept[u.id];
   if (u.effects.bag !== undefined) s.inventory = resize(s.inventory, u.effects.bag);
   c.events.push({ type: "unlocked", unlock: u.id, builds: u.effects.builds ?? [] });
   startNext(c);

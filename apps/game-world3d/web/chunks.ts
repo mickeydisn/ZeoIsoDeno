@@ -502,6 +502,11 @@ export class ChunkWorld {
     this.flora.wind.uWind.value = strength;
   }
 
+  /** Opens the leaves in front of a point (see `SEE_POINTS` in flora.ts); radius 0 closes them. */
+  setSee(i: number, x: number, y: number, z: number, radius: number): void {
+    this.flora.wind.uSee.value[i].set(x, y, z, radius);
+  }
+
   /** Light mist over the mountains: every chunk's is made again or dropped. */
   setMist(on: boolean): void {
     if (on === this.mistOn) return;

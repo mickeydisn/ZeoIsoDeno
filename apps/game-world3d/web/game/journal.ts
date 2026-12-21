@@ -48,7 +48,9 @@ export class Journal {
     this.key = key;
     const say = this.say;
     const sections = OBJECTIVE_LINES.map((line) => {
-      const mine = quests.filter((q) => q.line === line);
+      const all = quests.filter((q) => q.line === line), at = all.findIndex((q) => q.state === "now");
+      // the last one done, the one in hand, the next one: the rest is still to discover
+      const mine = at < 0 ? all.slice(-1) : all.slice(Math.max(0, at - 1), at + 2);
       if (!mine.length) return null;
       return h("section", { class: "line" },
         h("h3", {}, say(`ui_line_${line}`)),

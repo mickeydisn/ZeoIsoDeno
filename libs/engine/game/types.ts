@@ -213,7 +213,7 @@ export interface UnlockDef {
     fed?: { item: string; bonus: number };
     /** A path crosses at most this many tiles of water in one go (replaces `settings.bridgeMax` when larger). */
     bridgeMax?: number;
-    /** This many citizens without a job go and finish the building sites. */
+    /** The citizens who help on the building sites work this many times faster (2 = twice) and come from farther. */
     builders?: number;
     /** The quarter plan: the action `stamp` copies buildings and their paths elsewhere. */
     stamp?: boolean;
@@ -334,7 +334,7 @@ export type CitizenPhase =
   | "toWork" // walking to a workshop (loaded with its input, or empty to collect)
   | "toStore" // walking to a reserve with what the workshop made
   | "handle" // loading or unloading at the building `at`
-  // a citizen without a job who helps to finish a building site (the research "les bâtisseurs"), the site is `at`
+  // a citizen without a job who helps to finish the building site `at`
   | "toSite"
   | "build";
 
@@ -439,6 +439,8 @@ export interface GameState {
   /** The hand craft queue; the first is running. */
   queue: Job[];
   research: ResearchRun | null;
+  /** Researches put aside for another one: the pieces they had already used, by research. Nothing is lost. */
+  kept?: Record<string, Record<string, number>>;
   stats: Stats;
   /** Objectives done. */
   done: string[];

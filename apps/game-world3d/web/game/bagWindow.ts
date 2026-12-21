@@ -1,61 +1,88 @@
 /// <reference lib="dom" />
 /**
- * La grande fenêtre du sac (touche E, loin d'un chantier) : deux moitiés.
- * À gauche, le sac (cases, quantités, survol = nom et à quoi ça sert) et, si une réserve est ouverte,
- * son contenu à côté. À droite, la fabrication rangée en onglets (Outils, Matières, Savoir).
- * Elle montre et demande : les actions partent par `on`, c'est le moteur qui décide.
- * Les textes viennent des règles. Tout est écrit à 14 pixels au moins.
+ * The inventory (key E): the bag on the left, a dense grid of squares; on the right two tabs. "Crafting": what can
+ * be made, a grid of pictures, one line per kind, buildings included (a building picked goes in the hand; what a
+ * research or an age still keeps closed is there, dark). "Character": the player, the tools, the numbers of the
+ * game. With a reserve open, its content takes the right side. No list to read: the name, the cost and the time come in a card that
+ * follows the mouse. It shows and asks; the rules decide.
  */
 import { h } from "../../../../libs/web/dom.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
-import { researchStatus } from "@iso-engine/game/state.ts";
-import type { GameState, Recipe, Rules } from "@iso-engine/game/types.ts";
+import { availableBuilds } from "@iso-engine/game/state.ts";
+import type { BuildDef, GameState, Recipe, Rules } from "@iso-engine/game/types.ts";
 import { clickAmount, type Tab, TABS, tabOf, useCode } from "./bagLogic.ts";
-import { colorOf, iconUrl } from "./icons.ts";
+import { buildIconUrl } from "./buildIcons.ts";
+import { iconUrl } from "./icons.ts";
+import { modelOf } from "./works.ts";
 
 type Say = (code: string, vars?: Record<string, string | number>) => string;
 
 export interface BagHandlers {
   craft(recipe: string, n: number): void;
-  research(id: string): void;
+  build(id: string): void;
+  path(): void;
   take(id: number, item: string, n: number): void;
   deposit(id: number, item: string, n: number): void;
   sort(): void;
-  newGame(): void;
 }
 
-/** Le nombre de fabrications lancées par Maj + clic. */
+/** What a shift click makes. */
 export const CRAFT_MANY = 5;
+/** Squares in a row, and rows shown at least (those the bag does not have yet are dark). */
+const COLS = 10, ROWS = 8;
+
+type Group = Tab | "builds";
+/** The lines of the building grid: a kind of building per line. */
+const BUILD_LINES: readonly (readonly BuildDef["role"][])[] = [["table", "fire", "totem", "relay"], ["home", "house", "depot"], ["post"], ["workshop"]];
+const GROUPS: readonly Group[] = ["builds", ...TABS];
+const GROUP_ICON: Record<Group, string> = { builds: "build_cabane_a", tools: "axe", matter: "rope", know: "tablet" };
+
+/** How many times a recipe can be made with what the bag holds. */
+export function canMake(s: GameState, list: { id: string; n: number }[]): number {
+  return list.length ? Math.min(...list.map((x) => Math.floor(count(s.inventory, x.id) / x.n))) : 0;
+}
 
 export class BagWindow {
   readonly root = h("div", { class: "jeu-bag", hidden: true });
   private left = h("div", { class: "half left" });
   private right = h("div", { class: "half right" });
-  private info = h("div", { class: "info-box" });
-  private tab: Tab = "tools";
+  private card = h("div", { class: "info-box", hidden: true });
+  private group: Group = "builds";
+  private page: "craft" | "self" = "craft";
   private depotId: number | null = null;
-  private confirming = false;
   private key = "";
   private state: GameState | null = null;
 
   constructor(private rules: Rules, private say: Say, private on: BagHandlers) {
-    this.root.append(this.left, this.right);
-    this.root.addEventListener("click", (e) => this.click(e as MouseEvent));
-    this.root.addEventListener("mouseover", (e) => this.hover(e.target as HTMLElement));
+    this.root.append(this.left, this.right, this.card);
+    this.root.addEventListener("click", (e) => this.click(e, e.shiftKey ? CRAFT_MANY : 1));
+    this.root.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      this.click(e, CRAFT_MANY);
+    });
+    this.root.addEventListener("mousemove", (e) => this.hover(e));
+    this.root.addEventListener("mouseleave", () => (this.card.hidden = true));
   }
 
   get isOpen(): boolean {
     return !this.root.hidden;
   }
 
-  /** Ouvre la fenêtre ; avec `depot`, le contenu de cette réserve s'affiche à côté du sac. */
+  /** Opens it; with `depot`, that reserve's content on the right. */
   open(depot: number | null = null): void {
     this.depotId = depot;
     this.root.hidden = false;
+    this.card.hidden = true;
     this.key = "";
-    this.tellDefault();
     if (this.state) this.render(this.state);
+  }
+
+  /** Opens it on the buildings. */
+  openBuilds(): void {
+    this.group = "builds";
+    this.page = "craft";
+    this.open();
   }
 
   toggle(): void {
@@ -66,127 +93,178 @@ export class BagWindow {
   close(): void {
     this.root.hidden = true;
     this.depotId = null;
-    this.confirming = false;
   }
 
-  /** Redessine ce qui a changé (presque rien si rien n'a changé). */
   render(s: GameState): void {
     this.state = s;
     if (!this.isOpen) return;
     const depot = this.depotId === null ? null : s.placed.find((p) => p.id === this.depotId) ?? null;
-    if (this.depotId !== null && !depot) return this.close(); // la réserve a été reprise
-    const key = JSON.stringify([s.inventory, s.tools, s.queue.map((j) => j.recipe), s.research, s.unlocks, depot?.store, this.tab, this.confirming]);
+    if (this.depotId !== null && !depot) return this.close(); // the reserve was taken back
+    const key = JSON.stringify([s.inventory, s.tools, s.age, s.unlocks, depot?.store, this.group, this.page, s.placed.length, this.page === "self" ? Math.floor(s.time / 5) : 0]);
     if (key === this.key) return;
     this.key = key;
-    this.drawLeft(s, depot?.store ?? null);
-    this.drawRight(s);
+    this.drawBag(s, !!depot);
+    if (depot) this.drawDepot(s, depot.build, depot.store);
+    else if (this.page === "self") this.drawSelf(s);
+    else this.drawCraft(s);
   }
 
-  // ---------- à gauche : le sac et la réserve ----------
-
-  private cell(item: string, n: number | null, data: Record<string, string> = {}): HTMLElement {
-    return h("button", { type: "button", class: "cell", dataset: { item, ...data }, style: { "--c": colorOf(item) } },
-      h("i", { style: { "background-image": `url(${iconUrl(item)})` } }), n !== null && n > 1 ? h("b", {}, n) : null);
+  private square(url: string | null, n: number | null, data: Record<string, string> = {}, extra = ""): HTMLElement {
+    if (!url) return h("div", { class: `cell empty ${extra}` });
+    return h("button", { type: "button", class: `cell ${extra}`, dataset: data }, h("i", { style: { "background-image": `url(${url})` } }), n !== null ? h("b", {}, n > 999 ? `${Math.floor(n / 100) / 10}k` : n) : null);
   }
 
-  private drawLeft(s: GameState, store: { id: string; n: number }[] | null): void {
-    const say = this.say, def = this.depotId === null ? null : this.rules.builds.find((b) => b.id === s.placed.find((p) => p.id === this.depotId)?.build);
-    const slots = Array.from({ length: s.inventory.size }, (_, i) => s.inventory.slots[i]);
-    const act = store ? "deposit" : "";
-    const bag = h("div", { class: "col" },
-      h("div", { class: "head" }, h("h2", {}, say("ui_bag")), h("span", { class: "small" }, say("ui_bag_count", { n: s.inventory.slots.length, size: s.inventory.size })),
-        h("button", { type: "button", dataset: { sort: "1" }, title: say("ui_sort_tip") }, say("ui_sort"))),
-      h("div", { class: "grid" }, ...slots.map((st) => st ? this.cell(st.id, st.n, act ? { [act]: st.id } : {}) : h("div", { class: "cell empty" }))),
-      s.tools.length ? h("div", { class: "tools" }, h("span", { class: "small" }, say("ui_tools")), ...s.tools.map((t) => this.cell(t, null))) : null,
+  private drawBag(s: GameState, toDepot: boolean): void {
+    const all = Math.max((ROWS + 1) * COLS, Math.ceil(s.inventory.size / COLS) * COLS);
+    this.left.replaceChildren(
+      h("div", { class: "bar" }, h("h2", {}, this.say("ui_bag")), h("button", { type: "button", dataset: { sort: "1" }, title: this.say("ui_sort_tip") }, this.say("ui_sort"))),
+      h("div", { class: "col" }, h("div", { class: "grid" }, ...Array.from({ length: all }, (_, i) => {
+        const st = s.inventory.slots[i];
+        if (st) return this.square(iconUrl(st.id), st.n, { item: st.id, ...(toDepot && { deposit: st.id }) });
+        return this.square(null, null, {}, i < s.inventory.size ? "" : "locked");
+      }))),
     );
-    const kids: (HTMLElement | null)[] = [bag];
-    if (store && def) {
-      kids.push(h("div", { class: "col depot" },
-        h("div", { class: "head" }, h("h2", {}, `${def.name} : ${store.reduce((n, x) => n + x.n, 0)} / ${def.capacity ?? 0}`)),
-        store.length
-          ? h("div", { class: "grid" }, ...store.map((x) => this.cell(x.id, x.n, { take: x.id })))
-          : h("em", {}, say("ui_empty")),
-        h("p", { class: "small" }, say("ui_depot_hint"))));
-    }
-    this.left.replaceChildren(h("div", { class: "cols" }, ...kids), this.info, this.confirming
-      ? h("div", { class: "confirm" }, h("p", {}, say("ui_confirm")), h("button", { type: "button", class: "danger", dataset: { yes: "1" } }, say("ui_yes")), h("button", { type: "button", dataset: { no: "1" } }, say("ui_no")))
-      : h("div", { class: "foot" }, h("button", { type: "button", dataset: { ask: "1" } }, say("ui_new_game"))));
   }
 
-  private tellDefault(): void {
-    this.info.textContent = this.say("ui_bag_hint");
-  }
-
-  /** Le survol d'une case : le nom de l'objet et à quoi il sert. */
-  private hover(t: HTMLElement): void {
-    const c = t.closest<HTMLElement>("[data-item]");
-    if (!c?.dataset.item) return;
-    this.info.replaceChildren(h("b", {}, nameOf(this.rules, c.dataset.item)), h("span", {}, this.say(useCode(this.rules, c.dataset.item))));
-  }
-
-  // ---------- à droite : la fabrication ----------
-
-  private drawRight(s: GameState): void {
-    const say = this.say;
-    const recipes = this.rules.recipes.filter((r) => tabOf(r, this.rules) === this.tab);
-    const row = (r: Recipe) => {
-      const owned = this.rules.items.find((i) => i.id === r.out.id)?.tool && s.tools.includes(r.out.id);
-      const table = r.at !== "hand" ? this.rules.builds.find((b) => b.id === r.at)?.name ?? r.at : null;
-      return h("div", { class: `recipe${owned ? " done" : ""}` },
-        this.cell(r.out.id, r.out.n),
-        h("div", { class: "text" }, h("b", {}, r.name),
-          h("div", { class: "cost" }, ...this.cost(s, r.in)), table ? h("small", {}, say("ui_at", { build: table })) : null),
-        h("button", { type: "button", dataset: { craft: r.id }, disabled: !!owned }, say("ui_make")));
-    };
-    const research = this.tab === "know" ? this.rules.unlocks.map((u) => {
-      const known = s.unlocks.includes(u.id), run = s.research?.unlock === u.id ? researchStatus(s, this.rules) : null;
-      return h("div", { class: `recipe research${known ? " done" : ""}` },
-        h("div", { class: "text" }, h("b", {}, u.name), h("small", {}, u.text),
-          h("div", { class: "cost" }, ...(run ? [run.waiting ? say(run.waiting.code, run.waiting.vars) : `${run.fed} / ${run.need}`] : known ? [] : this.cost(s, u.cost)))),
-        h("button", { type: "button", dataset: { research: u.id }, disabled: known || !!s.research }, say(known ? "ui_known" : "ui_start")));
-    }) : [];
-    const job = (j: GameState["queue"][number]) => this.rules.recipes.find((r) => r.id === j.recipe)?.name ?? j.recipe;
+  private drawDepot(s: GameState, build: string, store: { id: string; n: number }[]): void {
+    const def = this.rules.builds.find((b) => b.id === build), full = store.reduce((n, x) => n + x.n, 0), cap = def?.capacity ?? 0;
+    const cells = Math.max(ROWS * COLS, store.length);
     this.right.replaceChildren(
-      h("div", { class: "head" }, h("h2", {}, say("ui_craft")), h("button", { type: "button", class: "x", dataset: { close: "1" }, attrs: { "aria-label": say("ui_close") } }, "✕")),
-      h("div", { class: "tabs" }, ...TABS.map((t) => h("button", { type: "button", class: this.tab === t ? "on" : "", dataset: { tab: t } }, say(`ui_tab_${t}`)))),
-      h("p", { class: "small" }, say("ui_craft_hint", { n: CRAFT_MANY })),
-      ...recipes.map(row),
-      ...research,
-      ...(s.queue.length ? [h("p", { class: "small" }, `${say("ui_queue")} : ${s.queue.map(job).join(", ")}`)] : []),
+      h("div", { class: "bar" }, h("h2", {}, def?.name ?? ""), h("span", {}, `${full} / ${cap}`), this.cross()),
+      h("div", { class: "fill" }, h("i", { style: { width: `${cap ? Math.min(100, (100 * full) / cap) : 0}%` } })),
+      h("div", { class: "col depot" }, h("div", { class: "grid" }, ...Array.from({ length: cells }, (_, i) => (store[i] ? this.square(iconUrl(store[i].id), store[i].n, { item: store[i].id, take: store[i].id }) : this.square(null, null))))),
+      h("p", { class: "help" }, this.say("ui_depot_hint")),
     );
   }
 
-  private cost(s: GameState, list: { id: string; n: number }[]): HTMLElement[] {
-    return list.map((st) => {
-      const have = count(s.inventory, st.id);
-      return h("span", { class: have >= st.n ? "ok" : "no", title: nameOf(this.rules, st.id) }, h("i", { style: { "background-image": `url(${iconUrl(st.id)})` } }), `${have} / ${st.n}`);
+  private cross(): HTMLElement {
+    return h("button", { type: "button", class: "x", dataset: { close: "1" }, attrs: { "aria-label": this.say("ui_close") } }, "✕");
+  }
+
+  private builds(s: GameState): BuildDef[] {
+    return availableBuilds(s, this.rules).filter((b) => modelOf(b) && !(b.max !== undefined && s.placed.filter((p) => p.build === b.id).length >= b.max));
+  }
+
+  /** The line at the top of the right side: the pages, and the cross. */
+  private pages(): HTMLElement {
+    const page = (id: "craft" | "self", text: string) => h("button", { type: "button", class: this.page === id ? "page on" : "page", dataset: { page: id } }, text);
+    return h("div", { class: "bar pages" }, page("craft", this.say("ui_craft")), page("self", this.say("ui_self")), h("u", {}), this.cross());
+  }
+
+  private drawCraft(s: GameState): void {
+    const lines: HTMLElement[][] = this.group === "builds"
+      ? BUILD_LINES.map((roles, i) => [...(i === 0 ? [this.square(iconUrl("ui_path"), null, { path: "1" })] : []), ...this.buildSquares(s, roles)])
+      : [this.rules.recipes.filter((r) => tabOf(r, this.rules) === this.group).map((r) => {
+        const owned = this.rules.items.find((i) => i.id === r.out.id)?.tool && s.tools.includes(r.out.id), n = canMake(s, r.in);
+        return this.square(iconUrl(r.out.id), owned ? null : n || null, { craft: r.id }, owned ? "owned" : n ? "" : "short");
+      })];
+    // each kind starts a line; what is left of the line is a groove
+    const cells = lines.flatMap((line) => [...line, ...Array.from({ length: (COLS - (line.length % COLS)) % COLS }, () => this.square(null, null, {}, "groove"))]);
+    while (cells.length < ROWS * COLS) cells.push(this.square(null, null, {}, "groove"));
+    this.right.replaceChildren(
+      this.pages(),
+      h("div", { class: "tabs" }, ...GROUPS.map((g) => h("button", { type: "button", class: this.group === g ? "on" : "", dataset: { tab: g }, title: this.say(g === "builds" ? "ui_build" : `ui_tab_${g}`) }, h("i", { style: { "background-image": `url(${iconUrl(GROUP_ICON[g])})` } })))),
+      h("div", { class: "col" }, h("div", { class: "grid" }, ...cells)),
+    );
+  }
+
+  /** The buildings of these kinds: those that can be placed, then those still closed, dark. */
+  private buildSquares(s: GameState, roles: readonly BuildDef["role"][]): HTMLElement[] {
+    const can = this.builds(s), known = new Set(can.map((b) => b.id));
+    return this.rules.builds.filter((b) => roles.includes(b.role) && modelOf(b)).flatMap((b) => {
+      if (known.has(b.id)) return [this.square(buildIconUrl(b), canMake(s, b.cost) || null, { build: b.id }, canMake(s, b.cost) ? "" : "short")];
+      return this.opener(s, b) ? [this.square(buildIconUrl(b), null, { closed: b.id }, "closed")] : [];
     });
   }
 
-  // ---------- les clics ----------
+  /** What opens a building that is still closed; "": nothing does (there is one already, for instance). */
+  private opener(s: GameState, b: BuildDef): string {
+    if (availableBuilds(s, this.rules).some((x) => x.id === b.id)) return "";
+    const u = this.rules.unlocks.find((x) => x.effects.builds?.includes(b.id) && !s.unlocks.includes(x.id));
+    if (u) return this.say("ui_opens_research", { name: u.name });
+    return b.age > s.age ? this.say("ui_opens_age", { n: b.age }) : "";
+  }
 
-  private click(e: MouseEvent): void {
-    const b = (e.target as HTMLElement).closest<HTMLElement>("button");
-    const s = this.state;
+  private drawSelf(s: GameState): void {
+    const sum = (r: Record<string, number>) => Object.values(r).reduce((n, x) => n + x, 0);
+    const minutes = Math.floor(s.time / 60), row = (code: string, n: string | number) => h("div", { class: "stat" }, h("span", {}, this.say(code)), h("b", {}, typeof n === "number" ? n.toLocaleString("fr-FR") : n));
+    this.right.replaceChildren(
+      this.pages(),
+      h("div", { class: "self" }, h("i", { style: { "background-image": `url(${iconUrl("ui_player")})` } }), h("div", {}, h("h4", {}, this.say("ui_age_n", { n: s.age })), h("p", {}, this.say("ui_bag_size", { n: s.inventory.size })), h("p", {}, this.say("ui_folk", { n: s.citizens.length })))),
+      h("h3", {}, this.say("ui_tab_tools")),
+      h("div", { class: "grid" }, ...Array.from({ length: COLS }, (_, i) => (s.tools[i] ? this.square(iconUrl(s.tools[i]), null, { item: s.tools[i] }) : this.square(null, null)))),
+      h("h3", {}, this.say("ui_numbers")),
+      h("div", { class: "stats" },
+        row("ui_n_time", minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`), row("ui_n_built", s.placed.filter((p) => p.built).length), row("ui_n_paths", Object.keys(s.paths).length),
+        row("ui_n_made", sum(s.stats.produced)), row("ui_n_crafted", sum(s.stats.crafted)), row("ui_n_known", `${s.unlocks.length} / ${this.rules.unlocks.length}`)),
+    );
+  }
+
+  // ---------- the card that follows the mouse ----------
+
+  private hover(e: MouseEvent): void {
+    const c = (e.target as HTMLElement).closest<HTMLElement>(".cell[data-item], .cell[data-craft], .cell[data-build], .cell[data-closed], .cell[data-path]"), s = this.state;
+    this.card.hidden = !c || !s;
+    if (!c || !s) return;
+    const d = c.dataset, id = d.craft ?? d.build ?? d.closed ?? d.path ?? d.item!;
+    if (this.card.dataset.of !== `${id}|${this.key.length}`) {
+      this.card.dataset.of = `${id}|${this.key.length}`;
+      this.card.replaceChildren(...(d.path ? [h("h4", {}, this.say("ui_path")), h("p", {}, this.say("ui_path_what")), h("p", { class: "dim" }, `${this.say("ui_free")} · C`)] : d.craft ? this.recipeCard(s, this.rules.recipes.find((r) => r.id === d.craft)!) : d.build || d.closed ? this.buildCard(s, this.rules.builds.find((b) => b.id === (d.build ?? d.closed))!) : this.itemCard(s, d.item!)));
+    }
+    const box = this.root.getBoundingClientRect(), w = this.card.offsetWidth, hh = this.card.offsetHeight;
+    const x = Math.min(e.clientX + 18, innerWidth - w - 8), y = Math.min(e.clientY + 14, innerHeight - hh - 8);
+    this.card.style.transform = `translate(${Math.round(x - box.left)}px, ${Math.round(y - box.top)}px)`;
+  }
+
+  private costs(s: GameState, list: { id: string; n: number }[]): HTMLElement[] {
+    return list.map((st) => {
+      const have = count(s.inventory, st.id);
+      return h("div", { class: `line ${have >= st.n ? "ok" : "no"}` }, h("i", { style: { "background-image": `url(${iconUrl(st.id)})` } }), h("span", {}, nameOf(this.rules, st.id)), h("b", {}, `${have} / ${st.n}`));
+    });
+  }
+
+  private itemCard(s: GameState, id: string): HTMLElement[] {
+    const n = count(s.inventory, id);
+    return [h("h4", {}, nameOf(this.rules, id)), h("p", {}, this.say(useCode(this.rules, id))), ...(n ? [h("p", { class: "dim" }, this.say("ui_bag_total", { n }))] : [])];
+  }
+
+  private recipeCard(s: GameState, r: Recipe): HTMLElement[] {
+    const table = r.at !== "hand" ? this.rules.builds.find((b) => b.id === r.at)?.name ?? r.at : null;
+    return [h("h4", {}, r.out.n > 1 ? `${r.name} × ${r.out.n}` : r.name), ...this.costs(s, r.in), h("p", { class: "dim" }, this.say("ui_seconds", { n: r.seconds })),
+      ...(table ? [h("p", { class: "dim" }, this.say("ui_at", { build: table }))] : []), h("p", { class: "dim" }, this.say("ui_craft_hint", { n: CRAFT_MANY }))];
+  }
+
+  private buildCard(s: GameState, b: BuildDef): HTMLElement[] {
+    const w = b.workshop, out = w?.out[0], ex = b.extractor;
+    const does = ex ? this.say("ui_rate", { n: ex.perMin, item: nameOf(this.rules, ex.item) }) : w && out ? `${w.in.map((i) => `${i.n} ${nameOf(this.rules, i.id)}`).join(" + ")} → ${out.n} ${nameOf(this.rules, out.id)}` : b.houses ? this.say("ui_houses", { n: b.houses }) : b.capacity ? this.say("ui_holds", { n: b.capacity }) : "";
+    return [h("h4", {}, b.name), ...(does ? [h("p", {}, does)] : []), ...this.costs(s, b.cost), ((shut) => h("p", { class: shut ? "shut" : "dim" }, shut || this.say("ui_click_place")))(this.opener(s, b))];
+  }
+
+  // ---------- clicks ----------
+
+  private click(e: MouseEvent, times: number): void {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("button"), s = this.state;
     if (!b || !s) return;
     const d = b.dataset;
     if (d.close) this.close();
     else if (d.tab) {
-      this.tab = d.tab as Tab;
+      this.group = d.tab as Group;
       this.render(s);
-    } else if (d.craft) this.on.craft(d.craft, e.shiftKey ? CRAFT_MANY : 1);
-    else if (d.research) this.on.research(d.research);
-    else if (d.sort) this.on.sort();
-    else if (d.ask || d.no) {
-      this.confirming = !!d.ask;
+    } else if (d.page) {
+      this.page = d.page as "craft" | "self";
       this.render(s);
-    } else if (d.yes) {
-      this.confirming = false;
-      this.on.newGame();
-    } else if (this.depotId !== null && d.take) {
+    } else if (d.craft) this.on.craft(d.craft, times);
+    else if (d.build) {
+      this.close();
+      this.on.build(d.build);
+    } else if (d.path) {
+      this.close();
+      this.on.path();
+    } else if (d.sort) this.on.sort();
+    else if (this.depotId !== null && d.take) {
       const have = s.placed.find((p) => p.id === this.depotId)?.store.find((x) => x.id === d.take)?.n ?? 0;
-      this.on.take(this.depotId, d.take, clickAmount(this.rules, d.take, have, e.shiftKey));
-    } else if (this.depotId !== null && d.deposit) this.on.deposit(this.depotId, d.deposit, clickAmount(this.rules, d.deposit, count(s.inventory, d.deposit), e.shiftKey));
-    b.blur(); // les touches restent au jeu
+      this.on.take(this.depotId, d.take, clickAmount(this.rules, d.take, have, times > 1));
+    } else if (this.depotId !== null && d.deposit) this.on.deposit(this.depotId, d.deposit, clickAmount(this.rules, d.deposit, count(s.inventory, d.deposit), times > 1));
+    b.blur(); // the keys stay the game's
   }
 }

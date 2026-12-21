@@ -1,13 +1,13 @@
-/**
- * The end of a building site: it stands, and the age may change. Shared by the player's hands
- * (state.ts) and the citizens who help to build (workers.ts).
- */
+/** The work on a building site, by the player's hands (state.ts) or by a citizen (workers.ts). */
 import type { Ctx } from "./ctx.ts";
 import type { BuildDef, Placed } from "./types.ts";
 
-/** A building site is done: it stands, and the age may change. */
-export function finishBuild(c: Ctx, p: Placed, def: BuildDef) {
+/** `seconds` of work on the site `p`. The last one finishes it, and opens the next age when it is a totem. */
+export function buildOn(c: Ctx, p: Placed, def: BuildDef, seconds: number): void {
   const { s, rules } = c;
+  p.progress = Math.min(1, p.progress + seconds / def.seconds);
+  if (p.progress < 1 - 1e-9) return;
+  p.progress = 1;
   p.built = true;
   c.events.push({ type: "built", id: p.id, build: p.build });
   if (def.ageUp !== undefined && def.ageUp > s.age) {

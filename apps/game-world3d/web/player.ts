@@ -75,6 +75,9 @@ const GESTURE_EVERY = [8, 20], GESTURE_TIME = 2.6;
 
 /** Radius of a walker, in tiles. */
 export const BODY = 0.17;
+
+/** From above, people are drawn this much larger than the world, so that they are read at a glance. */
+const TOP_GROWN = 1.8;
 type Ground = (x: number, z: number) => { y: number; dry: boolean } | null;
 
 export class Player {
@@ -138,6 +141,11 @@ export class Player {
   act(name: string, seconds = 1.5): void {
     this.acting = name;
     this.actLeft = seconds;
+  }
+
+  /** The height people are drawn at in this view, in tiles. */
+  get drawnSize(): number {
+    return this.opts.size * this.grown;
   }
 
   setSize(size: number): void {
@@ -331,7 +339,7 @@ export class Player {
     this.animTime += dt * fps;
     const i = Math.floor(this.animTime) % 4;
     blend(c.rig.joints, c.rig.jointNames, this.frames[i], this.frames[(i + 1) % 4], this.animTime % 1);
-    c.root.position.set(this.pos.x, (Number.isNaN(this.pos.y) ? 0 : this.pos.y) - c.feet * this.opts.size, this.pos.z);
+    c.root.position.set(this.pos.x, (Number.isNaN(this.pos.y) ? 0 : this.pos.y) - c.feet * this.drawnSize, this.pos.z);
     c.tick(dt); // the cape follows the move
     // in first person the camera is in the head: the body is not drawn
     c.root.visible = this.view !== "first" && this.landed;
@@ -346,7 +354,7 @@ export class Player {
       -Math.cos(this.yaw) * Math.cos(this.pitch),
     );
     // drawn 1.25 times bigger in the top view, so it reads at the game's zoom
-    const grown = this.view === "top" ? 1.25 : 1;
+    const grown = this.view === "top" ? TOP_GROWN : 1;
     if (this.char && this.grown !== grown) {
       this.grown = grown;
       this.char.root.scale.setScalar(this.char.fit * this.opts.size * grown);
