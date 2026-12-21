@@ -32,6 +32,8 @@ export interface PlacedBuilding {
   cells: LayoutCell[];
 }
 
+/** How much larger than its tiles a camp of huts is drawn. */
+const CAMP_SCALE = 1.6;
 /** Most level difference with the start tile a building cell may have. */
 const MAX_STEP = 2;
 /** Tries of the generator per building (other seeds: other start rotations). */
@@ -223,6 +225,17 @@ export function buildingMeshes(placed: PlacedBuilding[], d: VoxelData, lvlAt: (x
     const round = Object.values(look.layers).some((l) => d.kits[l.kit]?.archetype === "hut");
     if (round) softHides(pos, nor, fx);
     else stretchWalls(pos, nor, index, WALL_STRETCH);
+    if (round) {
+      // seen from above, a camp must be found at a glance: larger than its tiles, round its middle
+      const mx = p.cells.reduce((t, c) => t + c.x, 0) / p.cells.length, mz = p.cells.reduce((t, c) => t + c.y, 0) / p.cells.length;
+      const grow = (a: ArrayLike<number> & { [i: number]: number }, step: number) => {
+        for (let i = 0; i < a.length; i += step) {
+          a[i] = mx + (a[i] - mx) * CAMP_SCALE, a[i + 1] *= CAMP_SCALE, a[i + 2] = mz + (a[i + 2] - mz) * CAMP_SCALE;
+          if (step === 4) a[i + 3] *= CAMP_SCALE;
+        }
+      };
+      grow(pos, 3), grow(fires, 4);
+    }
     out.push({ id: p.id, look: p.look, fx, fires, lvl: lvlAt(p.cells[0].x, p.cells[0].y), positions: pos, normals: nor, colors: m.colors, index });
   }
   return out;

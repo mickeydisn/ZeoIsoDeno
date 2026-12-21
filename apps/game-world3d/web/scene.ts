@@ -127,7 +127,8 @@ export class Scene3D {
       this.skyDome.update(this.effects.sunDir, now);
       this.fires.update(this.controls.target, now);
       this.grass.feet(this.mode === "player" ? this.player.pos : HIGH);
-      this.grass.update(this.world, this.controls.target, this.camera.position.distanceTo(this.controls.target), now);
+      // through the long lens of the view from above, blades would only be specks
+      this.grass.update(this.world, this.controls.target, this.camera.fov < 35 ? Infinity : this.camera.position.distanceTo(this.controls.target), now);
       this.effects.render();
     });
   }
