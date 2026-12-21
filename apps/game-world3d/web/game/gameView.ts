@@ -97,7 +97,7 @@ export class GameView {
     scene.player.group.add(this.works.group);
     this.view = {
       near: (x, y, radius) => {
-        const out: { x: number; y: number; sheet: string; label: string }[] = [];
+        const out: { x: number; y: number; sheet: string; label: string; n?: number }[] = [];
         for (let ty = Math.floor(y - radius); ty <= Math.ceil(y + radius); ty++) {
           for (let tx = Math.floor(x - radius); tx <= Math.ceil(x + radius); tx++) {
             if (Math.hypot(tx - x, ty - y) > radius) continue;
