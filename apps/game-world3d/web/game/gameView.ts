@@ -31,6 +31,8 @@ import { PlantFx } from "./plantFx.ts";
 import { GameSession } from "./session.ts";
 import { lineTiles } from "./trails.ts";
 import { History, type Piece } from "./undo.ts";
+import type { Guide } from "./tutorial.ts";
+import { TutorialView } from "./tutorialView.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
 
 const RULES_API = "/game-rules/api/state";
@@ -75,6 +77,9 @@ export class GameView {
   private view: WorldView;
   readonly works: Works;
   private tool: Tool | null = null;
+  tutorial: TutorialView | null = null;
+  /** The nearest source of what the tutorial asks for, looked for once a second. */
+  private source: { item: string; at: number; tile: Point | null } | null = null;
   private turn = 0;
   /** Un tracé de chemin en cours (bouton gauche : poser, bouton droit : effacer), parti de cette case. */
   private stroke: { on: boolean; start: Point } | null = null;
@@ -159,6 +164,8 @@ export class GameView {
         slot: (i) => this.useSlot(i),
         clearSlot: (i) => this.hotbar?.clear(i),
       });
+      this.tutorial = new TutorialView(r.rules, (code, vars) => say(r.rules, code, vars), this.store);
+      this.hud.root.append(this.tutorial.root, this.tutorial.arrow);
     } catch (e) {
       console.warn("Game rules not loaded: no game.", e);
     }
@@ -695,6 +702,7 @@ export class GameView {
       else hud.prompt("");
     } else hud.prompt("");
     this.clearTheWay();
+    this.tutorial?.update(s.state, this.inHand(), (g) => this.spotOf(g));
   }
 
   /** The plant under the mouse (top view) or in front of the player (on foot), and the tile under the mouse. */
@@ -853,6 +861,50 @@ export class GameView {
     if (tip.hint.startsWith("act_")) tip.hint = say(rules, "act_default");
     const r = this.canvas.getBoundingClientRect();
     hud.tip(tip, this.mouse.x - r.left, this.mouse.y - r.top);
+  }
+
+  /** Where the thing the tutorial speaks of is on the screen (above it), or null. */
+  private spotOf(g: Guide): { x: number; y: number; width: number; height: number } | null {
+    const s = this.session!.state, k = this.world.tileShift / 2;
+    let at: Point | null = null, up = 1.4;
+    if (g.place !== undefined) {
+      const p = s.placed.find((q) => q.id === g.place), c = p && centerOf(p);
+      at = c ? { x: c.x + 0.5 + k, y: c.y + 0.5 + k } : null;
+    } else if (g.item) {
+      const now = performance.now();
+      if (!this.source || this.source.item !== g.item || now - this.source.at > 1000) this.source = { item: g.item, at: now, tile: this.nearestSource(g.item) };
+      const t = this.source.tile, plant = t && this.world.plantAt(t.x, t.y);
+      if (plant) {
+        const p = this.placeOf(plant);
+        at = { x: p.x, y: p.z };
+        up = Math.min(2.4, plant.height + 0.4);
+      }
+    }
+    if (!at) return null;
+    const cam = this.scene.camera, v = new THREE.Vector3(at.x, (this.world.groundAt(at.x, at.y)?.y ?? 0) + up, at.y).project(cam);
+    const r = this.canvas.getBoundingClientRect(), side = v.z > 1 ? -1 : 1; // behind the camera (on foot): the other way
+    return { x: ((side * v.x + 1) / 2) * r.width, y: ((1 - side * v.y) / 2) * r.height, width: r.width, height: r.height };
+  }
+
+  /** The tile of the nearest plant or rock that gives `item`, within 40 tiles of the player. */
+  private nearestSource(item: string): Point | null {
+    const s = this.session!.state, rules = this.rules!, me = s.player;
+    if (!me) return null;
+    const cx = Math.floor(me.x), cy = Math.floor(me.y);
+    let best: Point | null = null, bestD = Infinity;
+    for (let r = 0; r <= 40 && r <= bestD + 1; r++) {
+      for (let i = -r; i <= r; i++) {
+        for (const [dx, dy] of [[i, -r], [i, r], [-r, i], [r, i]]) {
+          const x = cx + dx, y = cy + dy, d = Math.hypot(x + 0.5 - me.x, y + 0.5 - me.y);
+          if (d >= bestD || tileKey(x, y) in s.harvested) continue;
+          const p = this.world.plantAt(x, y);
+          if (!p || harvestRuleFor(rules, p.sheet, p.label)?.gives?.id !== item) continue;
+          best = { x, y };
+          bestD = d;
+        }
+      }
+    }
+    return best;
   }
 
   /** Top view: the leaves open in front of the player, and in front of the building in hand. The trees stand. */

@@ -235,3 +235,24 @@
 
 .jeu-prompt[hidden] { display: none; }
 .jeu-hotbar, .jeu-journal, .jeu-flows, .jeu-help, .jeu-queue, .jeu-msg, .jeu-tip { box-shadow: var(--raise), 0 4px 14px rgba(0, 0, 0, .45); }
+
+/* the tutorial: one card, one arrow in the world, a light round what to click */
+.jeu-tuto { position: absolute; left: 12px; top: 12px; width: 330px; background: var(--bg); border: 1px solid #0d0d0d; border-radius: 3px; box-shadow: var(--raise), 0 6px 20px rgba(0, 0, 0, .5); pointer-events: auto; font-size: 15px; }
+.jeu-tuto[hidden], .jeu-tuto-arrow[hidden] { display: none; }
+.jeu-tuto .head { display: flex; padding: 7px 12px; background: #e8cf9f; color: #1a140c; }
+.jeu-tuto .head b { flex: 1; font-size: 16px; }
+.jeu-tuto p { margin: 10px 12px; line-height: 1.45; }
+.jeu-tuto .needs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 12px 10px; }
+.jeu-tuto .needs span { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; background: #262526; box-shadow: var(--sink); font-weight: 600; }
+.jeu-tuto .needs i { width: 30px; height: 30px; background: center / contain no-repeat; }
+.jeu-tuto .ok { color: var(--ok); }
+.jeu-tuto .no { color: #ffd2a0; }
+.jeu-tuto .foot { display: flex; align-items: center; gap: 8px; padding: 0 12px 10px; }
+.jeu-tuto .foot > span { flex: 1; display: flex; gap: 5px; }
+.jeu-tuto kbd { min-width: 26px; padding: 2px 8px; box-sizing: border-box; text-align: center; font: 600 15px "Segoe UI", sans-serif; color: #1c140b; background: #d9c6a0; border-radius: 3px; box-shadow: 0 2px 0 #8a7650; }
+.jeu-tuto-arrow { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.jeu-tuto-arrow i { position: absolute; left: -17px; top: -44px; width: 34px; height: 40px; background: #ffd36b; clip-path: polygon(32% 0, 68% 0, 68% 48%, 100% 48%, 50% 100%, 0 48%, 32% 48%); filter: drop-shadow(0 0 2px #000); animation: tuto-arrow .7s ease-in-out infinite alternate; }
+.jeu-tuto-arrow::after { content: ""; position: absolute; left: -23px; top: -50px; width: 46px; height: 52px; z-index: -1; background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent); }
+@keyframes tuto-arrow { from { transform: translateY(-9px); } to { transform: translateY(0); } }
+@keyframes tuto-mark { from { outline-color: rgba(255, 211, 107, .25); } to { outline-color: #ffd36b; } }
+.jeu-hud:has(.jeu-bag:not([hidden])) .jeu-tuto-arrow { display: none; }
