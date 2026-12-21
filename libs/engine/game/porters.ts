@@ -256,6 +256,7 @@ function stockRatio(c: Ctx, w: { in: Stack[] }, p: Placed, self: Citizen): numbe
 
 /** Chooses a trip from where the carrier stands, and starts it. Nothing to carry: it waits. */
 function plan(c: Ctx, cit: Citizen) {
+  if (cit.quit && !cit.carry) return release(c, cit); // the crew was cut: leaves once its hands are empty
   const relayId = cit.job!;
   const at = cit.at ?? relayId;
   // something still in the hands (a path was cut, a reserve was full): put it in a reserve first

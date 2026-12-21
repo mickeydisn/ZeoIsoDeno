@@ -333,6 +333,7 @@
       "age": 1,
       "seconds": 3,
       "cost": [{ "id": "wood", "n": 5 }, { "id": "rope", "n": 2 }],
+      "places": 3,
       "extractor": { "item": "wood", "perMin": 12, "need": 6, "radius": 5 }
     },
     {
@@ -344,6 +345,7 @@
       "age": 1,
       "seconds": 3,
       "cost": [{ "id": "wood", "n": 4 }, { "id": "rope", "n": 2 }],
+      "places": 3,
       "extractor": { "item": "stone", "perMin": 8, "need": 4, "radius": 5, "fewCode": "few_rocks" }
     },
     {
@@ -355,6 +357,7 @@
       "age": 1,
       "seconds": 3,
       "cost": [{ "id": "wood", "n": 3 }, { "id": "rope", "n": 1 }],
+      "places": 3,
       "extractor": { "item": "fiber", "perMin": 10, "need": 6, "radius": 5, "fewCode": "few_plants" }
     },
     {
@@ -371,6 +374,7 @@
         { "id": "rope", "n": 4 },
         { "id": "tablet", "n": 3 }
       ],
+      "places": 2,
       "school": { "seconds": 3, "inCap": 10 }
     },
     {
@@ -421,6 +425,7 @@
       "age": 2,
       "seconds": 6,
       "cost": [{ "id": "wood", "n": 12 }, { "id": "stone", "n": 6 }],
+      "places": 2,
       "workshop": {
         "in": [{ "id": "fiber", "n": 3 }],
         "out": [{ "id": "rope", "n": 1 }],
@@ -438,6 +443,7 @@
       "age": 2,
       "seconds": 6,
       "cost": [{ "id": "wood", "n": 15 }, { "id": "rope", "n": 4 }],
+      "places": 2,
       "workshop": {
         "in": [{ "id": "wood", "n": 2 }],
         "out": [{ "id": "plank", "n": 1 }],
@@ -455,6 +461,7 @@
       "age": 2,
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 10 }, { "id": "stone", "n": 6 }],
+      "places": 2,
       "workshop": {
         "in": [{ "id": "stone", "n": 2 }],
         "out": [{ "id": "cutstone", "n": 1 }],
@@ -472,6 +479,7 @@
       "age": 2,
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 12 }, { "id": "rope", "n": 6 }],
+      "places": 2,
       "workshop": {
         "in": [{ "id": "plank", "n": 1 }, { "id": "flax", "n": 1 }],
         "out": [{ "id": "bark", "n": 1 }],
@@ -511,6 +519,7 @@
       "age": 2,
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }, { "id": "rope", "n": 3 }],
+      "places": 4,
       "extractor": { "item": "iron_ore", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_iron" }
     },
     {
@@ -522,6 +531,7 @@
       "age": 3,
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }, { "id": "rope", "n": 3 }],
+      "places": 4,
       "extractor": { "item": "copper_ore", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_copper" }
     },
     {
@@ -533,6 +543,7 @@
       "age": 2,
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }, { "id": "rope", "n": 3 }],
+      "places": 4,
       "extractor": { "item": "coal", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_coal" }
     },
     {
@@ -544,6 +555,7 @@
       "age": 2,
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }, { "id": "rope", "n": 3 }],
+      "places": 4,
       "extractor": { "item": "clay", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_clay" }
     },
     {
@@ -555,6 +567,7 @@
       "age": 2,
       "seconds": 7,
       "cost": [{ "id": "plank", "n": 10 }, { "id": "cutstone", "n": 8 }],
+      "places": 2,
       "workshop": {
         "in": [{ "id": "clay", "n": 2 }, { "id": "coal", "n": 1 }],
         "out": [{ "id": "brick", "n": 2 }],
@@ -572,6 +585,7 @@
       "age": 2,
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 8 }, { "id": "stone", "n": 4 }],
+      "places": 2,
       "workshop": {
         "in": [{ "id": "coal", "n": 1 }, { "id": "clay", "n": 1 }],
         "out": [{ "id": "soot", "n": 1 }],
@@ -589,6 +603,7 @@
       "age": 2,
       "seconds": 4,
       "cost": [{ "id": "plank", "n": 4 }, { "id": "rope", "n": 2 }],
+      "places": 3,
       "extractor": { "item": "flax", "perMin": 10, "need": 6, "radius": 5, "fewCode": "few_flax" }
     },
     {
@@ -600,6 +615,7 @@
       "age": 2,
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 10 }, { "id": "rope", "n": 4 }],
+      "places": 2,
       "workshop": {
         "in": [{ "id": "flax", "n": 3 }],
         "out": [{ "id": "cloth", "n": 1 }],
@@ -617,6 +633,7 @@
       "age": 2,
       "seconds": 4,
       "cost": [{ "id": "plank", "n": 4 }, { "id": "rope", "n": 2 }],
+      "places": 3,
       "extractor": { "item": "resin", "perMin": 6, "need": 6, "radius": 5, "fewCode": "few_pines" }
     },
     {
@@ -628,6 +645,7 @@
       "age": 2,
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 6 }],
+      "places": 2,
       "workshop": {
         "in": [{ "id": "resin", "n": 2 }, { "id": "coal", "n": 1 }],
         "out": [{ "id": "tar", "n": 1 }],
@@ -650,6 +668,7 @@
         { "id": "rope", "n": 4 },
         { "id": "brick", "n": 10 }
       ],
+      "places": 2,
       "workshop": {
         "in": [{ "id": "iron_ore", "n": 2 }, { "id": "coal", "n": 1 }],
         "out": [{ "id": "iron_ingot", "n": 1 }],
@@ -672,6 +691,7 @@
         { "id": "rope", "n": 4 },
         { "id": "brick", "n": 10 }
       ],
+      "places": 2,
       "workshop": {
         "in": [{ "id": "copper_ore", "n": 2 }, { "id": "coal", "n": 1 }],
         "out": [{ "id": "copper_ingot", "n": 1 }],
@@ -709,6 +729,7 @@
       "age": 3,
       "seconds": 8,
       "cost": [{ "id": "plank", "n": 20 }, { "id": "brick", "n": 10 }, { "id": "iron_ingot", "n": 5 }],
+      "places": 2,
       "workshop": {
         "in": [{ "id": "cloth", "n": 1 }, { "id": "copper_ingot", "n": 1 }],
         "out": [{ "id": "scroll", "n": 1 }],
@@ -726,6 +747,7 @@
       "age": 3,
       "seconds": 8,
       "cost": [{ "id": "cutstone", "n": 12 }, { "id": "brick", "n": 15 }, { "id": "iron_ingot", "n": 10 }],
+      "places": 2,
       "workshop": {
         "in": [{ "id": "iron_ingot", "n": 1 }],
         "out": [{ "id": "nail", "n": 4 }],
@@ -743,6 +765,7 @@
       "age": 3,
       "seconds": 8,
       "cost": [{ "id": "plank", "n": 20 }, { "id": "cutstone", "n": 8 }, { "id": "iron_ingot", "n": 10 }],
+      "places": 2,
       "workshop": {
         "in": [{ "id": "plank", "n": 2 }, { "id": "nail", "n": 2 }],
         "out": [{ "id": "beam", "n": 1 }],
@@ -771,6 +794,7 @@
       "age": 3,
       "seconds": 4,
       "cost": [{ "id": "plank", "n": 6 }, { "id": "rope", "n": 2 }],
+      "places": 3,
       "extractor": { "item": "grain", "perMin": 10, "need": 6, "radius": 5, "fewCode": "few_wheat" }
     },
     {
@@ -782,6 +806,7 @@
       "age": 3,
       "seconds": 7,
       "cost": [{ "id": "brick", "n": 15 }, { "id": "cutstone", "n": 8 }, { "id": "plank", "n": 6 }],
+      "places": 2,
       "workshop": {
         "in": [{ "id": "grain", "n": 2 }, { "id": "wood", "n": 1 }],
         "out": [{ "id": "bread", "n": 2 }],
@@ -1863,6 +1888,9 @@
     "switched_off": "Éteint : il ne travaille plus, personne n'y est affecté.",
     "nowhere_to_store": "Aucune réserve reliée n'accepte cet objet.",
     "enough_stock": "Assez en réserve : l'atelier attend qu'on en prenne.",
-    "conf_not_for": "{build} n'a pas ce réglage."
+    "conf_not_for": "{build} n'a pas ce réglage.",
+    "post_full": "{build} est complet : {n} personnes au plus.",
+    "crew_too_big": "{build} n'a que {n} places.",
+    "crew_short": "Il manque du monde : tous les habitants ont déjà un travail."
   }
 }

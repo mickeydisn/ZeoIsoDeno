@@ -9,10 +9,26 @@
  * citizen of a building that was switched off.
  */
 import { buildOf } from "./rules.ts";
-import type { BuildConf, BuildConfSet, BuildDef, GameState, Placed, Rules } from "./types.ts";
+import type { BuildConf, BuildConfSet, BuildDef, Citizen, GameState, Placed, Rules } from "./types.ts";
 
 /** The roles where a citizen works (they can be switched off and given a priority). */
 const WORKING = ["post", "workshop", "relay", "school"];
+
+/** How many citizens can work at a building at the same time. */
+export const placesOf = (def: BuildDef): number =>
+  def.places ?? (def.role === "relay" ? def.porters ?? 1 : def.role === "post" || def.role === "school" || def.workshop ? 1 : 0);
+
+/** The citizens working at the building `p` (a carrier has its relay as its job too). */
+export const crewOf = (s: GameState, p: Placed): Citizen[] => s.citizens.filter((z) => z.job === p.id);
+
+/** How many people are wanted at `p`: what the player set, else one (a relay: all its places), never more than the places. */
+export function wantedOf(def: BuildDef, p: Placed): number {
+  const places = placesOf(def);
+  return Math.min(places, p.conf?.crew ?? (def.role === "relay" ? places : Math.min(1, places)));
+}
+
+/** Each person after the first counts for 80 % of one: two at a workshop make it 1.8 times faster. */
+export const crewFactor = (n: number): number => (n > 1 ? 1 + 0.8 * (n - 1) : Math.max(n, 0));
 
 export const isOff = (p: Placed): boolean => p.conf?.off === true;
 
@@ -71,6 +87,15 @@ export function applyConf(rules: Rules, p: Placed, set: BuildConfSet): ConfRefus
       else delete conf.keep;
     }
   }
+  if ("crew" in set && set.crew !== undefined) {
+    if (!WORKING.includes(def.role)) return notFor(def);
+    const places = placesOf(def), normal = def.role === "relay" ? places : Math.min(1, places);
+    if (set.crew === null) delete conf.crew;
+    else if (typeof set.crew !== "number" || !Number.isInteger(set.crew) || set.crew < 0) return { code: "unknown", vars: {} };
+    else if (set.crew > places) return { code: "crew_too_big", vars: { build: def.name, n: places } };
+    else if (set.crew === normal) delete conf.crew; // the normal value clears it
+    else conf.crew = set.crew;
+  }
   if ("stopAt" in set && set.stopAt !== undefined) {
     if (!def.workshop) return notFor(def);
     if (set.stopAt === null) delete conf.stopAt;
@@ -99,6 +124,7 @@ export function cleanConf(raw: unknown, itemIds: (id: string) => boolean = () =>
     for (const [id, n] of Object.entries(r.keep)) if (typeof n === "number" && Number.isFinite(n) && n >= 1 && itemIds(id)) keep[id] = Math.floor(n);
     if (Object.keys(keep).length) conf.keep = keep;
   }
+  if (typeof r.crew === "number" && Number.isInteger(r.crew) && r.crew >= 0 && r.crew <= 20) conf.crew = r.crew;
   if (typeof r.stopAt === "number" && Number.isFinite(r.stopAt) && r.stopAt >= 1) conf.stopAt = Math.floor(r.stopAt);
   return Object.keys(conf).length ? conf : undefined;
 }

@@ -14,13 +14,14 @@
 import { buildOn } from "./building.ts";
 import type { Ctx } from "./ctx.ts";
 import { add, canAdd, count, emptyInventory, missing, pay, remove, resize, room } from "./inventory.ts";
-import { centerOf, tileKey } from "./graph.ts";
+import { centerOf, route, tileKey } from "./graph.ts";
 import { updateObjectives } from "./objectives.ts";
 import { buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from "./rules.ts";
 import { made, prune, unused, used } from "./stats.ts";
-import { applyConf, isOff, pruneFlow } from "./conf.ts";
+import { applyConf, crewFactor, crewOf, isOff, placesOf, pruneFlow, wantedOf } from "./conf.ts";
+import { bestDepotAny, callCrew, takeJob } from "./jobs.ts";
 import { amountOf, bridgeLimit, fedEffect, release } from "./walking.ts";
-import { isWorking } from "./workshops.ts";
+import { isWorking, workingCount } from "./workshops.ts";
 import { depotRoom, MAX_STEP, stepCitizens } from "./workers.ts";
 import type {
   Action,
@@ -166,6 +167,14 @@ export function reduce(
   rules: Rules,
   view?: WorldView,
 ): { state: GameState; events: GameEvent[] } {
+  // `move` is sent at every frame and changes one field: no copy of the whole state (the lists stay the same objects,
+  // which also keeps the memory of the routes below valid)
+  if (action.type === "move") {
+    if (!finite(action.x, action.y)) {
+      return { state, events: [{ type: "refused", action: "move", reason: "unknown", text: say(rules, "unknown") }] };
+    }
+    return { state: { ...state, player: { x: action.x, y: action.y } }, events: [] };
+  }
   const c: Ctx = { s: structuredClone(state), rules, events: [], view };
   const memory = ROUTE_MEMORY.get(state.paths);
   if (memory && memory.placed === state.placed) c.routes = memory.routes;
@@ -184,8 +193,8 @@ export function reduce(
       events: [{ type: "refused", action: action.type, reason: e.code, text: say(rules, e.code, e.vars) }],
     };
   }
-  if (action.type !== "move") updateObjectives(c);
-  if ((action.type === "tick" || action.type === "move") && c.routes) ROUTE_MEMORY.set(c.s.paths, { placed: c.s.placed, routes: c.routes });
+  updateObjectives(c);
+  if (action.type === "tick" && c.routes) ROUTE_MEMORY.set(c.s.paths, { placed: c.s.placed, routes: c.routes });
   return { state: c.s, events: c.events };
 }
 
@@ -223,6 +232,10 @@ function handle(c: Ctx, a: Action) {
       return stamp(c, a.ids, a.dx, a.dy);
     case "configure":
       return configure(c, a.id, a.set);
+    case "assign":
+      return assign(c, a.citizen, a.post);
+    case "free":
+      return free(c, a.citizen);
     case "deposit":
       return deposit(c, a.id, a.item, a.n);
     case "take":
@@ -533,8 +546,68 @@ function configure(c: Ctx, id: number, set: BuildConfSet) {
   if (!p) throw new Refusal("unknown");
   const no = applyConf(rules, p, set);
   if (no) throw new Refusal(no.code, no.vars);
-  if (isOff(p)) for (const z of s.citizens) if (z.job === p.id) release(c, z);
+  if (isOff(p)) {
+    for (const z of s.citizens) if (z.job === p.id) release(c, z);
+  } else if (set.crew !== undefined) adjustCrew(c, p);
   c.events.push({ type: "configured", id });
+}
+
+/**
+ * The crew wanted at `p` changed. More: the nearest free citizens that a path links to it come at once
+ * (else the next one that is freed). Fewer: the last ones that came go, the ones the player sent last of all;
+ * one that carries something puts it down first.
+ */
+function adjustCrew(c: Ctx, p: Placed) {
+  const def = buildOf(c.rules, p.build);
+  if (!def) return;
+  const want = wantedOf(def, p);
+  const crew = crewOf(c.s, p).filter((z) => !z.quit);
+  if (crew.length > want) {
+    const order = [...crew].sort((a, b) => Number(!!a.pinned) - Number(!!b.pinned) || (b.since ?? 0) - (a.since ?? 0) || b.id - a.id);
+    for (const z of order.slice(0, crew.length - want)) {
+      if (z.carry && z.carry.n > 0) z.quit = true;
+      else release(c, z);
+    }
+  } else if (crew.length < want) {
+    for (const z of crewOf(c.s, p)) delete z.quit; // one that was leaving stays: the crew grew again
+    callCrew(c, p);
+  }
+}
+
+/** The player sends this citizen to work at `postId`: it keeps that job (`pinned`). */
+function assign(c: Ctx, id: number, postId: number) {
+  const { s, rules } = c;
+  const cit = s.citizens.find((z) => z.id === id);
+  const post = placedOf(s, postId);
+  const def = post && buildOf(rules, post.build);
+  if (!cit || !post || !def || !post.built || placesOf(def) < 1 || isOff(post)) throw new Refusal("unknown");
+  const crew = crewOf(s, post).filter((z) => z !== cit);
+  if (crew.length >= placesOf(def)) throw new Refusal("post_full", { build: def.name, n: placesOf(def) });
+  if (!route(s, cit.home, post.id)) throw new Refusal("no_path_home", { build: def.name });
+  if (cit.job !== null && cit.job !== post.id) release(c, cit);
+  if (cit.job !== post.id) {
+    const ex = def.extractor;
+    takeJob(c, cit, post, ex ? bestDepotAny(c, post.id, ex.item) : null);
+  }
+  delete cit.quit;
+  cit.pinned = true;
+  // one more person is wanted here now (the crew the player asked for may be smaller)
+  if (crewOf(s, post).length > wantedOf(def, post)) {
+    const normal = def.role === "relay" ? placesOf(def) : Math.min(1, placesOf(def));
+    const crewNow = crewOf(s, post).length;
+    if (crewNow === normal) delete post.conf?.crew;
+    else (post.conf ??= {}).crew = crewNow;
+    if (post.conf && !Object.keys(post.conf).length) delete post.conf;
+  }
+  c.events.push({ type: "assigned", citizen: id, post: postId });
+}
+
+/** The player takes this citizen off its job: it goes home, and the automatic choice may give it another. */
+function free(c: Ctx, id: number) {
+  const cit = c.s.citizens.find((z) => z.id === id);
+  if (!cit || cit.job === null) throw new Refusal("unknown");
+  release(c, cit);
+  c.events.push({ type: "freed", citizen: id });
 }
 
 /** Takes a building back, whole or not: what it cost and what it holds go to the bag, or nothing changes. */
@@ -821,7 +894,7 @@ function stepResearch(c: Ctx, dt: number) {
     if (!col) break;
     const schools = teachingSchools(s, rules).filter((p) => amountOf(p.input, col.id) >= 1);
     const bag = count(s.inventory, col.id) >= 1;
-    const rate = (bag ? 1 / teach : 0) + schools.reduce((n, p) => n + 1 / buildOf(rules, p.build)!.school!.seconds, 0);
+    const rate = (bag ? 1 / teach : 0) + schools.reduce((n, p) => n + crewFactor(workingCount(s, p)) / buildOf(rules, p.build)!.school!.seconds, 0);
     if (rate <= 0) break; // the colour is missing: the lesson stops
     const toNext = (1 - r.acc) / rate;
     if (toNext > left + 1e-12) {

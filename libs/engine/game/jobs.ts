@@ -5,7 +5,7 @@
 import type { Ctx } from "./ctx.ts";
 import { route, routeLength } from "./graph.ts";
 import { buildOf, nameOf } from "./rules.ts";
-import { accepts, isOff, priorityOf } from "./conf.ts";
+import { accepts, crewOf, isOff, priorityOf, wantedOf } from "./conf.ts";
 import { depotRoom, goTo, why } from "./walking.ts";
 import type { Citizen, Placed, Why } from "./types.ts";
 
@@ -46,14 +46,12 @@ const JOB_ROLES: readonly string[] = ["post", "workshop", "relay", "school"];
 
 const jobsOf = (c: Ctx) => c.s.placed.filter((p) => p.built && !isOff(p) && JOB_ROLES.includes(buildOf(c.rules, p.build)?.role ?? ""));
 
-/** Is there a place left at this building? A relay has `porters` places, the others one. */
+/** Is there a place left at this building? As many people as wanted (see `conf.crew`): one, a relay all its places. */
 function isOpen(c: Ctx, p: Placed): boolean {
-  const def = buildOf(c.rules, p.build)!;
-  if (def.role === "relay") return c.s.citizens.filter((z) => z.job === p.id).length < (def.porters ?? 1);
-  return p.worker === null;
+  return crewOf(c.s, p).length < wantedOf(buildOf(c.rules, p.build)!, p);
 }
 
-const isStaffed = (c: Ctx, p: Placed) => p.worker !== null || c.s.citizens.some((z) => z.job === p.id);
+const isStaffed = (c: Ctx, p: Placed) => c.s.citizens.some((z) => z.job === p.id);
 
 /** Why this citizen cannot take this job now, or null when it can (and the depot to use, for a post). */
 function cannotTake(c: Ctx, cit: Citizen, post: Placed): { why: Why } | { depot: Placed | null } {
@@ -79,9 +77,13 @@ export function findJob(c: Ctx, cit: Citizen) {
     cit.why = why("no_post");
     return;
   }
-  const open = [...jobs.filter((p) => isOpen(c, p) && !isStaffed(c, p)), ...jobs.filter((p) => isOpen(c, p) && isStaffed(c, p))];
-  // the buildings set to priority 2 are served first, then the normal ones, then those set to 0 (the order above is kept inside each)
-  open.sort((a, b) => priorityOf(b) - priorityOf(a));
+  // fair: first one person at every building that has nobody, by priority (2, then 1, then 0; the oldest first),
+  // then the places in addition, by priority too
+  const byPriority = (a: Placed, b: Placed) => priorityOf(b) - priorityOf(a);
+  const open = [
+    ...jobs.filter((p) => isOpen(c, p) && !isStaffed(c, p)).sort(byPriority),
+    ...jobs.filter((p) => isOpen(c, p) && isStaffed(c, p)).sort(byPriority),
+  ];
   if (!open.length) {
     cit.why = why("post_taken");
     return;
@@ -93,17 +95,48 @@ export function findJob(c: Ctx, cit: Citizen) {
       reason = can.why;
       continue;
     }
-    const def = buildOf(c.rules, post.build)!;
-    cit.depot = can.depot ? can.depot.id : null;
-    if (def.role !== "relay") post.worker = cit.id;
-    cit.job = post.id;
-    cit.carry = null; // what was left in the hands of a former job is not this job's
-    cit.why = null;
-    goTo(cit, "toPost", route(s, cit.home, post.id)!);
-    c.events.push({ type: "citizenWorks", id: cit.id, post: post.id });
+    takeJob(c, cit, post, can.depot);
     return;
   }
   cit.why = reason;
+}
+
+/** The citizen goes to work at `post` (the paths link it to its hut). `depot`: where a post's pieces go. */
+export function takeJob(c: Ctx, cit: Citizen, post: Placed, depot: Placed | null) {
+  const def = buildOf(c.rules, post.build)!;
+  cit.depot = depot ? depot.id : null;
+  if (def.role !== "relay" && (post.worker === null || !c.s.citizens.some((z) => z.id === post.worker))) post.worker = cit.id;
+  cit.job = post.id;
+  cit.since = c.s.time;
+  cit.carry = null; // what was left in the hands of a former job is not this job's
+  cit.why = null;
+  goTo(cit, "toPost", route(c.s, cit.home, post.id)!);
+  c.events.push({ type: "citizenWorks", id: cit.id, post: post.id });
+}
+
+/**
+ * The player asked for more people at `post`: the free citizens that a path links to it, the nearest
+ * first, come at once. When there is none, the next one that is freed takes the place (see `findJob`).
+ */
+export function callCrew(c: Ctx, post: Placed) {
+  const def = buildOf(c.rules, post.build);
+  if (!def || !post.built || isOff(post)) return;
+  while (isOpen(c, post)) {
+    let best: { cit: Citizen; depot: Placed | null } | null = null;
+    let bestLen = Infinity;
+    for (const cit of c.s.citizens) {
+      if (cit.job !== null || cit.phase === "arriving" || cit.phase === "toSite" || cit.phase === "build") continue;
+      const can = cannotTake(c, cit, post);
+      if ("why" in can) continue;
+      const d = Math.hypot(cit.x - post.x, cit.y - post.y);
+      if (d < bestLen) {
+        best = { cit, depot: can.depot };
+        bestLen = d;
+      }
+    }
+    if (!best) return;
+    takeJob(c, best.cit, post, best.depot);
+  }
 }
 
 /**
@@ -112,13 +145,14 @@ export function findJob(c: Ctx, cit: Citizen) {
  * takes that job.
  */
 export function shouldMove(c: Ctx, cit: Citizen): boolean {
+  if (cit.pinned) return false; // the player sent it there
   const mates = c.s.citizens.filter((z) => z.job === cit.job && z !== cit);
   if (!mates.length) return false;
   return jobsOf(c).some((p) => p.id !== cit.job && isOpen(c, p) && !isStaffed(c, p) && !("why" in cannotTake(c, cit, p)));
 }
 
 /** A linked depot, even a full one (a full depot only makes the citizen wait). */
-function bestDepotAny(c: Ctx, postId: number, item?: string): Placed | null {
+export function bestDepotAny(c: Ctx, postId: number, item?: string): Placed | null {
   let best: Placed | null = null;
   let bestLen = Infinity;
   for (const d of c.s.placed) {

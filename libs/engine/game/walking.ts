@@ -164,7 +164,11 @@ export function goTo(cit: Citizen, phase: Citizen["phase"], points: Point[]) {
 /** The citizen leaves its job (it was lost or the way is cut) and walks home. */
 export function release(c: Ctx, cit: Citizen) {
   const post = cit.job === null ? undefined : placedOf(c.s, cit.job);
-  if (post && post.worker === cit.id) post.worker = null;
+  // the next one of the crew becomes the first
+  if (post && post.worker === cit.id) post.worker = c.s.citizens.find((z) => z !== cit && z.job === post.id)?.id ?? null;
+  delete cit.pinned;
+  delete cit.quit;
+  delete cit.since;
   cit.job = null;
   cit.depot = null;
   delete cit.at;

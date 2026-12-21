@@ -12,7 +12,7 @@ import type { Ctx } from "./ctx.ts";
 import { route } from "./graph.ts";
 import { buildOf } from "./rules.ts";
 import { made, used } from "./stats.ts";
-import { accepts, isOff } from "./conf.ts";
+import { accepts, crewFactor, isOff } from "./conf.ts";
 import { addTo, amountOf, boostOf, fedFactor, routeBetween, stockTotal, why } from "./walking.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, WorkshopDef, Why } from "./types.ts";
 
@@ -27,10 +27,12 @@ export function missingInput(p: Placed, w: WorkshopDef): string | null {
   return null;
 }
 
-/** A workshop that is built and has its worker at the workshop. */
+/** How many people work at the building now (at their place, not on their way). */
+export const workingCount = (s: GameState, p: Placed): number => s.citizens.filter((z) => z.job === p.id && z.phase === "work").length;
+
+/** A workshop (or school) that is built and has someone at work. */
 export function isWorking(s: GameState, p: Placed): boolean {
-  const worker = p.worker === null ? undefined : s.citizens.find((z) => z.id === p.worker);
-  return !!worker && worker.phase === "work";
+  return workingCount(s, p) > 0;
 }
 
 /** The pieces of `item` that the reserves linked to the workshop `p` hold. */
@@ -59,7 +61,7 @@ export function stepWorkshops(c: Ctx, dt: number) {
       }
     } else if (p.enough) delete p.enough;
     // a fed village and a water wheel near make the batch go faster
-    const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p));
+    const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p)) * crewFactor(workingCount(c.s, p));
     let left = dt;
     for (let guard = 0; guard < 50 && left > 1e-9; guard++) {
       if (p.cycle === undefined) {
@@ -103,7 +105,7 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   const w = def?.workshop;
   if (!def || !w) return null;
   if (isOff(p)) return why("switched_off");
-  const worker = p.worker === null ? undefined : s.citizens.find((z) => z.id === p.worker);
+  const worker = s.citizens.find((z) => z.job === p.id && z.phase === "work") ?? s.citizens.find((z) => z.job === p.id);
   if (!worker) {
     // the first citizen without a job tells why (no path to a hut...), else nobody lives here yet
     const idle = s.citizens.find((z) => z.job === null && z.why);
