@@ -252,6 +252,22 @@ async function main() {
   console.log("\nà l'arrêt :", f.buildings.filter((b) => b.status !== "ok").map((b) => `${b.build}#${b.id} ${b.status} ${b.why?.code ?? ""}`).join(" | "));
   console.log("réserves :", bot.s.placed.filter((p) => p.build === "woodpile" || p.build === "granary").map((p) => `#${p.id} ${p.store.map((x) => x.n + " " + x.id).join(",")}`).join(" | "));
   if (bot.refusals.length) console.log("\nrefus :", bot.refusals.slice(0, 10));
+  // --json=<file>: the same facts for outils/zeo_robot.py
+  const jsonArg = Deno.args.find((a) => a.startsWith("--json="));
+  if (jsonArg) {
+    const report = {
+      minutes: Number(mins(bot.time)),
+      age: bot.s.age,
+      citizens: bot.s.citizens.length,
+      deadTimes: gaps.length,
+      playerWaits: stalls.length,
+      neverMade: (Array.isArray(rules.items) ? rules.items.map((i) => i.id) : Object.keys(rules.items)).filter((id) => !bot.s.stats.produced[id]),
+      stopped: f.buildings.filter((b) => b.status !== "ok").map((b) => ({ build: b.build, id: b.id, status: b.status, why: b.why?.code ?? "" })),
+      objectivesMissed: rules.objectives.map((o) => o.id).filter((id) => !bot.s.done.includes(id)),
+      unlocksMissed: rules.unlocks.map((u) => u.id).filter((id) => !bot.s.unlocks.includes(id)),
+    };
+    await Deno.writeTextFile(jsonArg.slice(7), JSON.stringify(report));
+  }
 }
 
 if (import.meta.main) await main();
