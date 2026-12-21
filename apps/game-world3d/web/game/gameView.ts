@@ -81,10 +81,8 @@ export class GameView {
   /** Tiles under a building or a path: their small plants are hidden. */
   private covered = new Set<string>();
   private ray = new THREE.Raycaster();
-  private ring = new THREE.Mesh(new THREE.RingGeometry(0.88, 1, 48).rotateX(-Math.PI / 2), overlay(GOLD));
-  private reachCircle = new THREE.Mesh(new THREE.RingGeometry(0.985, 1, 96).rotateX(-Math.PI / 2), overlay(WHITE, 0.55));
-  /** A thin ring under the player, so it is found at any zoom (top view). */
-  private mark = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.58, 40).rotateX(-Math.PI / 2), overlay(ACCENT, 0.9));
+  private ring = new THREE.Mesh(corners(), overlay(GOLD));
+  /** Four corners round what is aimed at (yellow, or red when it is too far). */
   private square = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(12), 3)), new THREE.LineBasicMaterial({ color: WHITE, transparent: true, opacity: 0.5, depthTest: false }));
   /** Last things the effects looked at: when they change the trees in the way are looked for again. */
   private lowKey = "";
@@ -110,7 +108,7 @@ export class GameView {
       },
       blocked: (cells) => this.works.blocked(cells),
     };
-    for (const o of [this.ring, this.reachCircle, this.square, this.mark]) {
+    for (const o of [this.ring, this.square]) {
       o.visible = false;
       o.renderOrder = 20;
       o.frustumCulled = false;
@@ -556,16 +554,12 @@ export class GameView {
     return best;
   }
 
-  /** The marks on the ground: a ring round the aimed plant, the mouse's tile, the reach circle when it is too far. */
+  /** The marks on the ground: four corners round the aimed plant, and the mouse's tile. */
   private light(rules: Rules): void {
     const { plant, tile, far } = this.aim, world = this.world;
     const t = performance.now() / 1000;
     this.ring.visible = !!plant;
     this.square.visible = !plant && !!tile && !this.tool && this.scene.player.view === "top";
-    this.reachCircle.visible = !!plant && far;
-    const pl = this.scene.player;
-    this.mark.visible = pl.view === "top";
-    this.mark.position.set(pl.pos.x, (Number.isNaN(pl.pos.y) ? 0 : pl.pos.y) + 0.07, pl.pos.z);
     if (plant) {
       const p = this.placeOf(plant);
       const radius = (plant.tree ? 0.55 + Math.min(0.9, plant.height * 0.12) : 0.5) * (1 + 0.05 * Math.sin(t * 6));
@@ -580,10 +574,6 @@ export class GameView {
         a.setXYZ(i, x, (world.groundAt(x, z)?.y ?? 0) + 0.08, z);
       });
       a.needsUpdate = true;
-    }
-    if (this.reachCircle.visible) {
-      this.reachCircle.position.set(pl.pos.x, (Number.isNaN(pl.pos.y) ? 0 : pl.pos.y) + 0.08, pl.pos.z);
-      this.reachCircle.scale.setScalar(rules.settings.harvestReach + 0.5);
     }
   }
 
@@ -708,6 +698,19 @@ export class GameView {
     });
     window.addEventListener("blur", () => (this.working = false));
   }
+}
+
+/** Four corners of a square of half side 1, flat on the ground. */
+function corners(): THREE.BufferGeometry {
+  const L = 0.55, W = 0.14, pos: number[] = [];
+  const bar = (x0: number, z0: number, x1: number, z1: number) => pos.push(x0, 0, z0, x0, 0, z1, x1, 0, z1, x0, 0, z0, x1, 0, z1, x1, 0, z0);
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      bar(sx, sz, sx * (1 - L), sz * (1 - W));
+      bar(sx, sz, sx * (1 - W), sz * (1 - L));
+    }
+  }
+  return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
 }
 
 /** A mark drawn over everything (the ground marks must be seen through trees). */
