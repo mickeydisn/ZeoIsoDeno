@@ -408,6 +408,10 @@ export interface Citizen {
   quit?: true;
   /** Game time it took its job (the last one to come is the first to go when the crew is cut). */
   since?: number;
+  /** Carrier: the building it took its load from (a reserve, or a workshop's output). */
+  from?: number;
+  /** Carrier: its load fits nowhere for now. It still waits with it, but its place at the relay is open to another. */
+  stuck?: true;
 }
 
 /** One thing made or used, for the "last minute" numbers. */

@@ -118,9 +118,10 @@ Deno.test("work: a full pile stops the worker and says so; taking wood restarts 
   let s = structuredClone(c.state);
   s.placed.find((p) => p.id === c.pile)!.store = [{ id: "wood", n: 60 }];
   s = pass(s, 200).state;
-  assertEquals(s.citizens[0].why?.code, "depot_full");
+  assertEquals(s.citizens[0].why?.code, "reserve_full");
+  assertEquals(s.citizens[0].why?.vars?.item, "Bois");
   assertEquals(flows(s, rules).buildings.find((b) => b.id === c.pile)!.status, "blocked");
-  assertEquals(flows(s, rules).items.find((i) => i.item === "wood")!.blocker?.code, "depot_full");
+  assertEquals(flows(s, rules).items.find((i) => i.item === "wood")!.blocker?.code, "reserve_full");
   s = act(act(s, { type: "move", x: 2, y: 2 }).state, { type: "take", id: c.pile, item: "wood", n: 20 }).state;
   s = pass(s, 30).state;
   assertEquals(s.citizens[0].why, null);

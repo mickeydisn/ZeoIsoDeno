@@ -31,6 +31,7 @@ import {
   release,
   RETRY,
   routeBetween,
+  fullWhy,
   stockTotal,
   walk,
   why,
@@ -299,7 +300,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       const room = depotRoom(depot, def);
       const put = Math.min(room, carry.n);
       if (put <= 0) {
-        cit.why = why("depot_full", { build: def.name });
+        cit.why = fullWhy(c.rules, depot);
         cit.timer = set.dropSeconds - RETRY; // look again in a second
         return;
       }
@@ -310,7 +311,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       c.events.push({ type: "delivered", id: cit.id, item: carry.id, n: put, depot: depot.id });
       carry.n -= put;
       if (carry.n > 0) {
-        cit.why = why("depot_full", { build: def.name });
+        cit.why = fullWhy(c.rules, depot);
         cit.timer = set.dropSeconds - RETRY;
         return;
       }

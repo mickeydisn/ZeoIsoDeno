@@ -182,6 +182,8 @@ export function parse(text: string): { state: GameState | null; problems: string
       ...(e.pinned === true ? { pinned: true as const } : {}),
       ...(e.quit === true ? { quit: true as const } : {}),
       ...(isNum(e.since) ? { since: e.since } : {}),
+      ...(e.stuck === true ? { stuck: true as const } : {}),
+      ...(isNum(e.from) ? { from: e.from } : {}),
       ...(isObj(e.trip) && isNum(e.trip.work) && (e.trip.source === null || isNum(e.trip.source)) &&
           (e.trip.item === null || typeof e.trip.item === "string")
         ? { trip: { work: e.trip.work, source: e.trip.source, item: e.trip.item } }
