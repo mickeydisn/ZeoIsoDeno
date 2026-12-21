@@ -44,6 +44,6 @@ Deno.test("game rules file: GET /game-rules/api/state serves { rules: { name: te
   assert(res);
   assertEquals(res.status, 200);
   const body = await res.json();
-  assertEquals(Object.keys(body), ["rules"]);
+  assertEquals(Object.keys(body), ["rules", "buildings", "looks"]); // `rules` : le champ lu par le jeu
   assertEquals(checkRules(JSON.parse(body.rules.prehistoire)).problems, []);
 });
