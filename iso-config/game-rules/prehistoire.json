@@ -12,10 +12,10 @@
   ],
   "settings": {
     "bagSize": 12,
-    "harvestReach": 2.2,
-    "placeReach": 6,
-    "tableReach": 3,
-    "workReach": 3,
+    "harvestReach": 2.6,
+    "placeReach": 12,
+    "tableReach": 4,
+    "workReach": 5,
     "gestureSeconds": 0.8,
     "citizenSpeed": 1.2,
     "carry": 4,
@@ -1196,6 +1196,9 @@
     "ui_seconds": "{n} secondes",
     "ui_houses": "Loge {n} habitants",
     "ui_holds": "Garde {n} pièces",
-    "ui_click_place": "Clic : le poser"
+    "ui_click_place": "Clic : le poser",
+    "ui_help": "les touches",
+    "ui_path_what": "Relie tes bâtiments : les habitants passent par là.",
+    "ui_help_keys": "ZQSD = marcher | Maj = courir | Clic = récolter, poser | E = sac et fabrication | B = bâtiments | C = sentier | T = recherche | J = quêtes | P = production | 1 à 9 = barre rapide | A = prendre le même bâtiment | R = tourner | Ctrl Z = annuler | V = changer de vue | Échap = pause"
   }
 }

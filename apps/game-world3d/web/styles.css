@@ -38,26 +38,26 @@
 /* ---------- the game's screen (game/hud.ts): dark, plain, readable ---------- */
 .jeu .hud { display: none; }
 .jeu-hud {
-  --bg: rgba(31, 35, 41, .88); --line: #3d424a; --ink: #E8E6E1; --accent: #F2A33A; --dim: #9aa1ab; --ok: #8fd06a; --bad: #f08a72;
+  --bg: rgba(36, 31, 26, .88); --line: #4f4434; --ink: #efe6d4; --accent: #d99a3e; --dim: #b3a68f; --ok: #8fd06a; --bad: #f08a72;
   position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden;
   font: 14px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--ink); user-select: none;
 }
 .jeu-hud[hidden] { display: none; }
 .jeu-hud h2, .jeu-hud h3 { margin: 0 0 6px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); font-weight: 600; }
 .jeu-hud button {
-  pointer-events: auto; cursor: pointer; font: inherit; color: var(--ink); background: #2d3138;
+  pointer-events: auto; cursor: pointer; font: inherit; color: var(--ink); background: #3b342b;
   border: 1px solid var(--line); border-radius: 5px; padding: 4px 10px;
 }
-.jeu-hud button:hover:not(:disabled) { background: #3a4049; border-color: var(--accent); }
+.jeu-hud button:hover:not(:disabled) { background: #57493a; border-color: var(--accent); }
 .jeu-hud button:disabled { opacity: .45; cursor: default; }
 .jeu-hud button.danger { background: #7a3a30; border-color: #a5513f; }
 
 /* an item slot: its icon, its quantity */
 .jeu-slot {
   position: relative; width: 46px; height: 46px; flex: none; box-sizing: border-box;
-  border: 1px solid var(--line); border-bottom: 3px solid var(--c, var(--line)); border-radius: 5px; background: #20232a;
+  border: 1px solid var(--line); border-bottom: 3px solid var(--c, var(--line)); border-radius: 5px; background: #221d19;
 }
-.jeu-slot.empty { background: rgba(32, 35, 42, .6); border-bottom-color: var(--line); }
+.jeu-slot.empty { background: rgba(24, 20, 17, .6); border-bottom-color: var(--line); }
 .jeu-slot i { position: absolute; inset: 3px; background: center / contain no-repeat; }
 .jeu-slot b { position: absolute; right: 3px; bottom: 1px; font-size: 13px; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 
@@ -67,7 +67,11 @@
   background: var(--bg); border: 1px solid var(--line); border-radius: 8px; pointer-events: auto;
 }
 .jeu-sep { width: 1px; margin: 4px 6px; background: var(--line); }
-.jeu-keys { position: absolute; right: 12px; bottom: 12px; max-width: 310px; white-space: pre-line; text-align: right; font-size: 14px; color: var(--dim); text-shadow: 0 1px 2px #000; }
+.jeu-keys { position: absolute; right: 12px; bottom: 12px; font-size: 14px; color: var(--dim); text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+.jeu-keys b { color: var(--ink); }
+.jeu-help { position: absolute; left: 12px; bottom: 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; font-size: 14px; }
+.jeu-help[hidden] { display: none; }
+.jeu-help kbd { justify-self: start; min-width: 22px; padding: 1px 7px; text-align: center; font: 600 13px "Segoe UI", sans-serif; color: #1c140b; background: #d9c6a0; border-radius: 3px; box-shadow: 0 2px 0 #8a7650; }
 
 /* the objectives */
 .jeu-objectives { position: absolute; top: 12px; left: 12px; width: 270px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
@@ -105,7 +109,7 @@
 @keyframes jeu-rise { 0% { opacity: 0; transform: translateY(8px); } 12% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-46px); } }
 
 /* the bag and craft panel (E) */
-.jeu-panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 400px; max-height: 80%; overflow: auto; padding: 14px 16px; background: rgba(31, 35, 41, .95); border: 1px solid var(--line); border-radius: 10px; pointer-events: auto; }
+.jeu-panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 400px; max-height: 80%; overflow: auto; padding: 14px 16px; background: rgba(36, 31, 26, .95); border: 1px solid var(--line); border-radius: 10px; pointer-events: auto; }
 .jeu-panel[hidden] { display: none; }
 .jeu-panel .head { display: flex; justify-content: space-between; align-items: center; }
 .jeu-totals { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 12px; }
@@ -133,10 +137,6 @@
 .jeu-hold[hidden] { display: none; }
 
 /* building: the bar of buildings (B), what E does here, a depot's content */
-.jeu-builds { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: min(860px, 94%); padding: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; pointer-events: auto; }
-.jeu-builds[hidden], .jeu-prompt[hidden] { display: none; }
-.jeu-hud .jeu-builds .card { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 6px 10px; text-align: left; }
-.jeu-hud .jeu-builds .card.on { border-color: var(--accent); background: #4a3a22; }
 .jeu-hud .cost { display: flex; gap: 8px; font-size: 14px; color: var(--dim); }
 .jeu-hud .cost span { display: inline-flex; align-items: center; gap: 2px; }
 .jeu-hud .cost i { width: 18px; height: 18px; background: center / contain no-repeat; display: inline-block; }
@@ -152,7 +152,7 @@
 .jeu-seul .main, .jeu-seul .scene { width: 100vw !important; height: 100vh !important; }
 .jeu-seul .scene::after {
   content: "Le monde se prépare…"; position: absolute; inset: 0; z-index: 20; display: grid; place-items: center;
-  font: 600 22px "Segoe UI", system-ui, sans-serif; color: #E8E6E1; background: #1f2a1c; transition: opacity .8s; pointer-events: none;
+  font: 600 22px "Segoe UI", system-ui, sans-serif; color: #efe6d4; background: #1f2a1c; transition: opacity .8s; pointer-events: none;
 }
 .jeu-seul.jeu-pret .scene::after { opacity: 0; }
 
@@ -165,7 +165,7 @@
 .jeu-alerts .alert i { flex: none; width: 24px; height: 24px; background: center / contain no-repeat; }
 
 /* panneau de production (P) */
-.jeu-flows { position: absolute; right: 12px; top: 210px; width: 400px; max-height: calc(100% - 300px); overflow: auto; padding: 12px 14px; background: rgba(31, 35, 41, .95); border: 1px solid var(--line); border-radius: 8px; pointer-events: auto; }
+.jeu-flows { position: absolute; right: 12px; top: 210px; width: 400px; max-height: calc(100% - 300px); overflow: auto; padding: 12px 14px; background: rgba(36, 31, 26, .95); border: 1px solid var(--line); border-radius: 8px; pointer-events: auto; }
 .jeu-flows[hidden] { display: none; }
 .jeu-flows table { width: 100%; border-collapse: collapse; }
 .jeu-flows th { color: var(--dim); font-weight: 600; text-align: right; padding: 2px 4px; }
@@ -178,16 +178,14 @@
 .jeu-flows .key u { width: 10px; height: 16px; background: var(--c); border: 2px solid #2a2118; }
 
 /* barre rapide 1 à 9, juste au-dessus du sac */
-.jeu-hotbar { position: absolute; left: 50%; bottom: 78px; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
-.jeu-hud .jeu-hotbar .cell { position: relative; width: 52px; height: 52px; padding: 0; background: #2d3138; border-bottom: 3px solid var(--line); }
-.jeu-hotbar .cell.empty { background: rgba(32, 35, 41, .6); }
+.jeu-hotbar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.jeu-hud .jeu-hotbar .cell { position: relative; width: 52px; height: 52px; padding: 0; background: #3b342b; border-bottom: 3px solid var(--line); }
+.jeu-hotbar .cell.empty { background: rgba(24, 20, 17, .6); }
 .jeu-hotbar .cell i { position: absolute; inset: 5px; background: center / contain no-repeat; }
 .jeu-hotbar .cell b { position: absolute; left: 4px; top: 1px; font-size: 14px; color: var(--dim); text-shadow: 0 1px 2px #000; z-index: 1; }
 .jeu-hud .jeu-hotbar .cell.on { border-color: var(--accent); border-bottom-color: var(--accent); background: #4a3a22; }
 .jeu-hotbar .cell.on b { color: var(--accent); }
 .jeu-hotbar .cell.poor i { opacity: .4; }
-.jeu-builds .card b { display: flex; align-items: center; gap: 6px; }
-.jeu-builds .card .pic { width: 26px; height: 26px; background: center / contain no-repeat; display: inline-block; }
 
 /* la grande fenêtre du sac (E) : le sac à gauche, la fabrication à droite */
 .jeu-bag { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 10px; padding: 10px; background: #2b2723; border: 1px solid #0c0b0a; border-top-color: #6a5a44; border-radius: 4px; box-shadow: 0 12px 40px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 230, 180, .08); pointer-events: auto; font-size: 14px; }
@@ -224,7 +222,7 @@
 .jeu-bag .info-box .no b { color: var(--bad); }
 
 /* journal des quêtes (J) et fête d'une quête finie */
-.jeu-journal { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(620px, 94%); max-height: 86%; overflow: auto; padding: 14px 18px; background: rgba(31, 35, 41, .96); border: 1px solid var(--line); border-radius: 10px; pointer-events: auto; }
+.jeu-journal { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(620px, 94%); max-height: 86%; overflow: auto; padding: 14px 18px; background: rgba(36, 31, 26, .96); border: 1px solid var(--line); border-radius: 10px; pointer-events: auto; }
 .jeu-journal[hidden], .jeu-cheer[hidden] { display: none; }
 .jeu-journal .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .jeu-journal .head h2 { margin: 0; }
@@ -245,3 +243,5 @@
 .jeu-cheer small { display: block; color: #b9e6a0; font-size: 14px; }
 .jeu-cheer b { font-size: 16px; }
 @keyframes jeu-cheer { 0% { opacity: 0; transform: translate(-50%, -14px) scale(.96); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.03); } 22% { transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
+
+.jeu-prompt[hidden] { display: none; }

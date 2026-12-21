@@ -129,7 +129,7 @@ export class Works {
     if (g.slope > MAX_SLOPE) return "too_steep";
     for (const c of cells) {
       const p = this.world.plantAt(c.x, c.y);
-      if (p && (p.tree || (p.sheet === "VoxRock" && !isOre(p.label)))) return "plant_in_way";
+      if (p && ((p.tree && !/bush|fern|reed/.test(p.label)) || (p.sheet === "VoxRock" && !isOre(p.label)))) return "plant_in_way";
     }
     return null;
   }

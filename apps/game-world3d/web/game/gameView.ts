@@ -313,6 +313,11 @@ export class GameView {
     const want = new Set(Object.keys(s.paths));
     for (const p of s.placed) for (const c of p.cells) want.add(tileKey(c.x, c.y));
     const xy = (k: string) => k.split(",").map(Number) as [number, number];
+    // a shrub stands on the corner of its tile: the ones on the far corners lean over what was built
+    for (const k of [...want]) {
+      const [x, y] = xy(k);
+      for (const [ax, ay] of [[x + 1, y], [x, y + 1], [x + 1, y + 1]]) if (isShrub(this.world.plantAt(ax, ay))) want.add(tileKey(ax, ay));
+    }
     for (const k of [...this.covered]) {
       if (want.has(k)) continue;
       this.covered.delete(k);
@@ -321,7 +326,7 @@ export class GameView {
     for (const k of want) {
       if (this.covered.has(k)) continue;
       const [x, y] = xy(k), p = this.world.plantAt(x, y);
-      if (p?.tree) continue; // a path goes round the foot of a tree
+      if (p?.tree && !isShrub(p)) continue; // only a trunk stays
       this.covered.add(k);
       this.fx.hide(x, y, true);
     }
@@ -684,6 +689,7 @@ export class GameView {
     if (!over && !this.tool) {
       const site = this.site();
       if (site && !this.aim.plant) hud.prompt(say(rules, "ui_site", { n: Math.round(site.progress * 100) }));
+      else if (pl.view !== "top" && this.aim.plant) hud.prompt(`${plantName(rules, this.aim.plant.sheet, this.aim.plant.label)} · F`);
       else hud.prompt("");
     } else hud.prompt("");
     this.clearTheWay(dt);
@@ -777,7 +783,7 @@ export class GameView {
   private light(rules: Rules): void {
     const { plant, tile, far } = this.aim, world = this.world;
     const t = performance.now() / 1000;
-    this.ring.visible = !!plant;
+    this.ring.visible = !!plant && this.scene.player.view === "top"; // on foot the plant is named instead
     this.square.visible = !plant && !!tile && !this.tool && this.scene.player.view === "top";
     if (plant) {
       const p = this.placeOf(plant);
@@ -926,6 +932,7 @@ export class GameView {
       else if (e.code === "KeyR" && !e.repeat && this.tool) this.turn = (this.turn + (e.shiftKey ? 3 : 1)) % 4;
       else if (e.code === "KeyP" && !e.repeat) this.hud?.toggleFlows();
       else if (e.code === "KeyJ" && !e.repeat) this.hud?.toggleJournal();
+      else if (e.code === "KeyH" && !e.repeat) this.hud?.toggleHelp();
       else if (e.code === "Escape") {
         if (this.stroke) {
           // le tracé en cours est annulé, l'outil reste en main
@@ -961,6 +968,9 @@ function corners(): THREE.BufferGeometry {
   }
   return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
 }
+
+/** A plant with no trunk, drawn like the trees: a building or a trail clears it. */
+const isShrub = (p: PlantRef | null): boolean => !!p?.tree && /bush|fern|reed/.test(p.label);
 
 /** A mark drawn over everything (the ground marks must be seen through trees). */
 function overlay(color: number, opacity = 0.9): THREE.MeshBasicMaterial {

@@ -62,7 +62,7 @@ export class Hud {
   private tipEl = h("div", { class: "jeu-tip", hidden: true });
   private hold = h("div", { class: "jeu-hold", hidden: true });
   private keys = h("div", { class: "jeu-keys" });
-  private builds = h("div", { class: "jeu-builds", hidden: true });
+  private help = h("div", { class: "jeu-help", hidden: true });
   private promptEl = h("div", { class: "jeu-prompt", hidden: true });
   private tool: string | null = null;
   private signs = new Map<string, string>();
@@ -79,9 +79,14 @@ export class Hud {
   private alertT = 1;
 
   constructor(host: HTMLElement, private rules: Rules, private say: Say, private on: HudHandlers) {
-    this.keys.textContent = say("ui_controls") + "\n" + say("ui_keys_more");
+    this.keys.append(h("b", {}, "H"), ` : ${say("ui_help")}`);
+    for (const line of say("ui_help_keys").split(" | ")) {
+      const [key, what] = line.split(" = ");
+      this.help.append(h("kbd", {}, key), h("span", {}, what));
+    }
     this.bagWin = new BagWindow(rules, say, {
       build: (id) => this.on.build(id),
+      path: () => this.on.path(),
       craft: (id, n) => this.on.craft(id, n),
       take: (id, item, n) => this.on.take(id, item, n),
       deposit: (id, item, n) => this.on.deposit(id, item, n),
@@ -91,8 +96,7 @@ export class Hud {
     this.alerts = new Alerts(say, (id) => this.on.goTo(id));
     this.flowsPanel = new FlowsPanel(rules, say);
     this.hotbarView = new HotbarView(rules, say, { use: (i) => this.on.slot(i), clear: (i) => this.on.clearSlot(i) });
-    this.root.append(this.alerts.root, this.flowsPanel.root, this.hotbarView.root, this.msg, this.queue, this.gains, this.keys, this.builds, this.promptEl, this.bagWin.root, this.journal.root, this.journal.cheer, this.tipEl, this.hold);
-    this.builds.addEventListener("click", (e) => this.buildClick(e.target as HTMLElement));
+    this.root.append(this.alerts.root, this.flowsPanel.root, this.hotbarView.root, this.msg, this.queue, this.gains, this.keys, this.help, this.promptEl, this.bagWin.root, this.journal.root, this.journal.cheer, this.tipEl, this.hold);
     host.append(this.root);
     // la file de fabrication : clics délégués, pour survivre aux redessins
     this.queue.addEventListener("click", (e) => {
@@ -147,19 +151,23 @@ export class Hud {
     return this.flowsPanel.open;
   }
 
-  /** Opens or closes the build bar (key B). */
+  /** Key B: the inventory, on the buildings. */
   toggleBuilds(): void {
-    this.builds.hidden = !this.builds.hidden;
-    this.signs.delete("builds");
-    if (this.state) this.render(this.state);
+    if (this.bagWin.isOpen) this.bagWin.close();
+    else this.bagWin.openBuilds();
+  }
+
+  /** Key H: the list of the keys. */
+  toggleHelp(): void {
+    this.help.hidden = !this.help.hidden;
   }
 
   /** The tool in the player's hand: a building's id, "path", or null. */
   setTool(tool: string | null): void {
     this.tool = tool;
-    this.keys.textContent = this.say(tool === null ? "ui_controls" : tool === "path" ? "ui_path_help2" : "ui_build_help") + "\n" + this.say("ui_keys_more");
+    if (tool === null) this.keys.replaceChildren(h("b", {}, "H"), ` : ${this.say("ui_help")}`);
+    else this.keys.textContent = this.say(tool === "path" ? "ui_path_help2" : "ui_build_help");
     if (this.state) {
-      this.drawBuilds(this.state);
       this.hotbarView.render(this.hotbar, this.tool, this.state);
     }
   }
@@ -180,35 +188,6 @@ export class Hud {
     if (this.promptEl.textContent !== text) this.promptEl.textContent = text;
   }
 
-  private cost(s: GameState, list: { id: string; n: number }[]): HTMLElement[] {
-    return list.map((st) => {
-      const have = count(s.inventory, st.id);
-      return h("span", { class: have >= st.n ? "ok" : "no", title: nameOf(this.rules, st.id) },
-        h("i", { style: { "background-image": `url(${iconUrl(st.id)})` } }), `${have} / ${st.n}`);
-    });
-  }
-
-  private drawBuilds(s: GameState): void {
-    if (this.builds.hidden) return;
-    const list = availableBuilds(s, this.rules).filter((b) => modelOf(b) && !(b.max !== undefined && s.placed.filter((p) => p.build === b.id).length >= b.max));
-    if (!this.changed("builds", [s.inventory, list.map((b) => b.id), this.tool])) return;
-    this.builds.replaceChildren(
-      ...list.map((b) =>
-        h("button", { type: "button", class: this.tool === b.id ? "card on" : "card", dataset: { build: b.id } },
-          h("b", {}, h("i", { class: "pic", style: { "background-image": `url(${buildIconUrl(b)})` } }), b.name), h("span", { class: "cost" }, ...this.cost(s, b.cost)))
-      ),
-      h("button", { type: "button", class: this.tool === "path" ? "card on" : "card", dataset: { path: "1" } },
-        h("b", {}, h("i", { class: "pic", style: { "background-image": `url(${buildIconUrl("path")})` } }), `${this.say("ui_path")} (C)`), h("span", { class: "cost" }, this.say("ui_free"))),
-    );
-  }
-
-  private buildClick(t: HTMLElement): void {
-    const b = t.closest<HTMLElement>("button");
-    if (b?.dataset.build) this.on.build(b.dataset.build);
-    else if (b?.dataset.path) this.on.path();
-    b?.blur(); // the keys stay the game's
-  }
-
   closePanel(): void {
     this.bagWin.close();
   }
@@ -217,7 +196,6 @@ export class Hud {
   render(s: GameState): void {
     this.state = s;
     this.drawQueue(s);
-    this.drawBuilds(s);
     this.hotbarView.render(this.hotbar, this.tool, s);
     this.bagWin.render(s);
     this.journal.render(s);

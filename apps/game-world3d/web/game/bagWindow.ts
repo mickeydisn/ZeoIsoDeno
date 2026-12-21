@@ -20,6 +20,7 @@ type Say = (code: string, vars?: Record<string, string | number>) => string;
 export interface BagHandlers {
   craft(recipe: string, n: number): void;
   build(id: string): void;
+  path(): void;
   take(id: number, item: string, n: number): void;
   deposit(id: number, item: string, n: number): void;
   sort(): void;
@@ -71,6 +72,12 @@ export class BagWindow {
     this.card.hidden = true;
     this.key = "";
     if (this.state) this.render(this.state);
+  }
+
+  /** Opens it on the buildings. */
+  openBuilds(): void {
+    this.group = "builds";
+    this.open();
   }
 
   toggle(): void {
@@ -135,7 +142,7 @@ export class BagWindow {
 
   private drawCraft(s: GameState): void {
     const cells = this.group === "builds"
-      ? this.builds(s).map((b) => this.square(buildIconUrl(b), canMake(s, b.cost) || null, { build: b.id }, canMake(s, b.cost) ? "" : "short"))
+      ? [this.square(iconUrl("ui_path"), null, { path: "1" }), ...this.builds(s).map((b) => this.square(buildIconUrl(b), canMake(s, b.cost) || null, { build: b.id }, canMake(s, b.cost) ? "" : "short"))]
       : this.rules.recipes.filter((r) => tabOf(r, this.rules) === this.group).map((r) => {
         const owned = this.rules.items.find((i) => i.id === r.out.id)?.tool && s.tools.includes(r.out.id), n = canMake(s, r.in);
         return this.square(iconUrl(r.out.id), owned ? null : n || null, { craft: r.id }, owned ? "owned" : n ? "" : "short");
@@ -151,13 +158,13 @@ export class BagWindow {
   // ---------- the card that follows the mouse ----------
 
   private hover(e: MouseEvent): void {
-    const c = (e.target as HTMLElement).closest<HTMLElement>(".cell[data-item], .cell[data-craft], .cell[data-build]"), s = this.state;
+    const c = (e.target as HTMLElement).closest<HTMLElement>(".cell[data-item], .cell[data-craft], .cell[data-build], .cell[data-path]"), s = this.state;
     this.card.hidden = !c || !s;
     if (!c || !s) return;
-    const d = c.dataset, id = d.craft ?? d.build ?? d.item!;
+    const d = c.dataset, id = d.craft ?? d.build ?? d.path ?? d.item!;
     if (this.card.dataset.of !== `${id}|${this.key.length}`) {
       this.card.dataset.of = `${id}|${this.key.length}`;
-      this.card.replaceChildren(...(d.craft ? this.recipeCard(s, this.rules.recipes.find((r) => r.id === d.craft)!) : d.build ? this.buildCard(s, this.rules.builds.find((b) => b.id === d.build)!) : this.itemCard(s, d.item!)));
+      this.card.replaceChildren(...(d.path ? [h("h4", {}, this.say("ui_path")), h("p", {}, this.say("ui_path_what")), h("p", { class: "dim" }, `${this.say("ui_free")} · C`)] : d.craft ? this.recipeCard(s, this.rules.recipes.find((r) => r.id === d.craft)!) : d.build ? this.buildCard(s, this.rules.builds.find((b) => b.id === d.build)!) : this.itemCard(s, d.item!)));
     }
     const box = this.root.getBoundingClientRect(), w = this.card.offsetWidth, hh = this.card.offsetHeight;
     const x = Math.min(e.clientX + 18, innerWidth - w - 8), y = Math.min(e.clientY + 14, innerHeight - hh - 8);
@@ -202,6 +209,9 @@ export class BagWindow {
     else if (d.build) {
       this.close();
       this.on.build(d.build);
+    } else if (d.path) {
+      this.close();
+      this.on.path();
     } else if (d.sort) this.on.sort();
     else if (this.depotId !== null && d.take) {
       const have = s.placed.find((p) => p.id === this.depotId)?.store.find((x) => x.id === d.take)?.n ?? 0;
