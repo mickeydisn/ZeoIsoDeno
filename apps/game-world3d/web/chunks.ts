@@ -47,6 +47,10 @@ const SHADOW_FAR = 110;
 const BUILD_BUDGET = 6;
 /** Colour of the river tiles (peak type 1) in the column mode: the palette's water. */
 const RIVER = PALETTE.water.shallow;
+/** Half the picture's height at one unit, for the usual lens (45 degrees). */
+const LENS = Math.tan(Math.PI / 8);
+/** Weights of the average that rounds the paths. */
+const PATH_BLUR = [1, 2, 3, 2, 1].map((x) => x / 9);
 /** Colour of the road tiles in the column mode (the surface modes paint the cobbles in the shader). */
 const ROAD = PALETTE.road.stone;
 /** Colour a road or water vertex takes when no land is around it (the shader paints over it anyway). */
@@ -497,10 +501,12 @@ export class ChunkWorld {
   update(): void {
     if (!this.conf) return;
     const p = this.camera.position;
+    // a long lens brings things nearer: distances count as seen through the usual one
+    const lens = Math.tan(this.camera.fov * Math.PI / 360) / LENS;
     for (const c of this.chunks) {
       const dx = Math.max(Math.abs(p.x - c.mx) - CHUNK / 2, 0);
       const dz = Math.max(Math.abs(p.z - c.my) - CHUNK / 2, 0);
-      c.dist = Math.hypot(dx, dz, p.y);
+      c.dist = Math.hypot(dx, dz, p.y) * lens;
     }
     this.fitDetail();
     for (const c of this.chunks) {
@@ -813,6 +819,25 @@ export class ChunkWorld {
     for (let j = -1; j <= n; j++) {
       for (let i = -1; i <= n; i++) hs[(j + 1) * w + i + 1] = this.surfaceY(c.x + i * mod, c.y + j * mod, c, mod);
     }
+    // the roads' tiles, averaged over 5 × 5: their stairs become curves, and the path is narrower than its tiles
+    const rw = n + 4, onRoad = new Float32Array(rw * rw);
+    let roads = 0;
+    for (let j = 0; j < rw; j++) {
+      for (let i = 0; i < rw; i++) {
+        const s = this.sample(c.x + (i - 2) * mod, c.y + (j - 2) * mod, c);
+        if (s && isRoadColor(s[0].rgb[s[1] * 3], s[0].rgb[s[1] * 3 + 1], s[0].rgb[s[1] * 3 + 2])) onRoad[j * rw + i] = 1, roads++;
+      }
+    }
+    const path = (i: number, j: number): number => {
+      if (!roads) return 0;
+      const own = onRoad[(j + 2) * rw + i + 2];
+      if (mod > 1) return own;
+      let sum = 0;
+      for (let b = 0; b < 5; b++) for (let a = 0; a < 5; a++) sum += onRoad[(j + b) * rw + i + a] * PATH_BLUR[a] * PATH_BLUR[b];
+      // a path one or two tiles wide keeps its tiles
+      if (own && sum < 0.5) return 0.62;
+      return Math.min(1, Math.max(0, 0.5 + (sum - 0.69) * 1.6));
+    };
     const put = (tx: number, ty: number, i: number, j: number) => {
       const h = (a: number, b: number) => hs[(b + 1) * w + a + 1];
       pos.push(tx, h(i, j), ty);
@@ -833,7 +858,7 @@ export class ChunkWorld {
       col.push(color.r, color.g, color.b);
       // depth: rivers are shallow, the sea gets deeper below the water level
       const depth = d.peakType[q] === 1 ? 0.15 : Math.min(1, Math.max(0, (waterLvl - d.fLvl[q]) / 14)) * 0.85 + 0.1;
-      mask.push(road && !water ? 1 : 0, water ? 1 : 0, light, depth);
+      mask.push(water ? 0 : path(i, j), water ? 1 : 0, light, depth);
     };
     for (let j = 0; j < n; j++) {
       for (let i = 0; i < n; i++) put(c.x + i * mod, c.y + j * mod, i, j);

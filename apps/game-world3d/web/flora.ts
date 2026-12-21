@@ -51,6 +51,8 @@ export const LABEL_SCALE: Record<string, number> = {
 export const FLORA_SHRINK = 1 / 6;
 /** Under this height in the world (before `FLORA_SHRINK`) an item is small (pebbles): no proxy, drawn only near. */
 const SMALL = 0.3;
+/** The far trees' crowns are this much lighter: they have no sprigs to catch the sun. */
+const FAR_LIGHT = 1.5;
 /** Lighter than this (triangles), a plant keeps its own shape at a middling distance. */
 const MID_TRIS = 120;
 /** Quarter turns of each direction (the Voxel Environment's DIR_TURNS). */
@@ -257,7 +259,7 @@ function proxyOf(mesh: EnvMesh, tree: boolean, pine: boolean): FloraShape {
     a[3]++;
   }
   const mean = (a: number[]) => [a[0] / a[3], a[1] / a[3], a[2] / a[3]];
-  const crown = high[3] ? mean(high) : mean(low), foot = low[3] ? mean(low) : crown;
+  const crown = (high[3] ? mean(high) : mean(low)).map((x) => Math.min(1, x * (tree ? FAR_LIGHT : 1))), foot = low[3] ? mean(low) : crown;
   // y-up: an egg of 16 triangles on a trunk of 6 for a tree (its light rounded: a crown, not a crystal),
   // a diamond of 8 for the rest
   const pos: number[] = [], cols: number[] = [], nor: number[] = [], marks: number[] = [], uvs: number[] = [];

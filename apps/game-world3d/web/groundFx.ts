@@ -118,6 +118,44 @@ vec3 gRock(vec3 c, vec3 p, vec3 n, float px) {
   return mix(c, uOlive * (0.55 + 0.35 * gNoise(p.xz * 2.0)), ledge * 0.62);
 }
 
+// What lies on the land, by areas: stones, dark clumps, small flowers, dead leaves
+vec3 gLitter(vec3 c, vec2 t, float px, inout float h) {
+  float area = gNoise(t * 0.09 + 61.0), wet = gNoise(t * 0.13 + 23.0);
+  // clumps: soft dark tufts with a lit top
+  vec2 q = t / 1.15, id = floor(q), f = fract(q) - 0.5;
+  vec2 o = (vec2(gHash(id + 1.7), gHash(id + 8.3)) - 0.5) * 0.5;
+  float r = 0.16 + 0.2 * gHash(id + 5.5), d = length(f - o) + (gNoise(t * 7.0) - 0.5) * 0.16;
+  float clump = step(0.42, gHash(id + 3.3) * (0.5 + wet)) * (1.0 - smoothstep(r * 0.6, r, d));
+  c = mix(c, c * mix(vec3(0.62, 0.72, 0.56), vec3(1.16, 1.2, 0.9), smoothstep(-0.1, 0.16, (f - o).x - (f - o).y)), clump * 0.75);
+  h += clump * 0.03;
+  // stones: a lit side, a shadow beside them
+  for (int i = 0; i < 2; i++) {
+    float s = i == 0 ? 1.7 : 0.62, fade = 1.0 - smoothstep(0.08 * s, 0.22 * s, px);
+    q = t / s + float(i) * 13.7; id = floor(q); f = fract(q) - 0.5;
+    o = (vec2(gHash(id + 2.9), gHash(id + 6.1)) - 0.5) * 0.55;
+    r = 0.07 + 0.1 * gHash(id + 4.7);
+    float turn = gHash(id + 7.7) * 3.14;
+    vec2 g = f - o, e = vec2(g.x * cos(turn) + g.y * sin(turn), (g.y * cos(turn) - g.x * sin(turn)) * 1.5);
+    float on = step(0.93 - 0.4 * smoothstep(0.45, 0.75, area), gHash(id + 9.9)) * fade;
+    float dist = length(e) + (gNoise(t * 11.0 / s) - 0.5) * 0.04;
+    float dark = 1.0 - smoothstep(r * 0.8, r * 1.5, length(g + vec2(-0.025, -0.03)));
+    c *= 1.0 - 0.3 * dark * on;
+    float stone = (1.0 - smoothstep(r * 0.86, r, dist)) * on;
+    vec3 grey = mix(vec3(0.50, 0.49, 0.45), vec3(0.60, 0.55, 0.46), gHash(id + 12.0)) * (0.85 + 0.9 * dot(g, vec2(0.7, 0.7)) / r * 0.3 + 0.2 * gNoise(t * 24.0));
+    c = mix(c, grey, stone);
+    h += stone * 0.022 * s * (1.0 - dist / r * 0.8);
+  }
+  // flowers and dead leaves, a few pixels each
+  q = t / 0.3; id = floor(q); f = fract(q) - 0.5;
+  o = (vec2(gHash(id + 31.0), gHash(id + 37.0)) - 0.5) * 0.5;
+  float dotOn = (1.0 - smoothstep(0.09, 0.15, length(f - o))) * (1.0 - smoothstep(0.03, 0.09, px));
+  float bloom = step(0.9, gHash(id + 41.0)) * smoothstep(0.6, 0.7, gNoise(t * 0.16 + 90.0));
+  float leaf = step(0.86, gHash(id + 47.0)) * smoothstep(0.55, 0.7, 1.0 - wet);
+  vec3 petal = mix(vec3(0.78, 0.74, 0.62), vec3(0.72, 0.52, 0.22), step(0.6, gNoise(t * 0.05 + 7.0)));
+  c = mix(c, petal, dotOn * bloom * 0.85);
+  return mix(c, vec3(0.42, 0.29, 0.16), dotOn * leaf * (1.0 - bloom) * 0.6);
+}
+
 // Land: t = place in tiles, px = tiles per screen pixel
 vec3 gLand(vec3 c, vec2 t, float px, vec3 n) {
   float L = dot(c, vec3(0.299, 0.587, 0.114));
@@ -156,7 +194,9 @@ vec3 gLand(vec3 c, vec2 t, float px, vec3 n) {
   vec3 bare = mix(muted, gEarth(c, t, px), brown);
   float earthBump = gBump * brown;
   vec3 land = mix(bare, target, grassy);
-  float landBump = mix(earthBump, blade * 0.006 * near + gNoise(t * 1.7 + 5.0) * 0.06 * mid, grassy);
+  float litter = 0.0;
+  land = mix(land, gLitter(land, t, px, litter), smoothstep(0.4, 0.8, max(grassy, brown * 0.8)));
+  float landBump = litter + mix(earthBump, blade * 0.006 * near + gNoise(t * 1.7 + 5.0) * 0.06 * mid, grassy);
   if (rock > 0.0) {
     vec3 stone = gRock(mix(vec3(0.46, 0.44, 0.41), c, grey), vGroundWorld * uTiles, n, px);
     land = mix(land, stone, rock);
@@ -213,7 +253,7 @@ const FRAGMENT = /* glsl */ `
     vec2 gt = vGroundWorld.xz * uTiles;
     // a screen pixel in tiles and the masks' slopes: before any branch
     float gpx = fwidth(gt.x) + fwidth(gt.y);
-    float rv = vMask.x + (gNoise(gt * 2.7) - 0.5) * 0.34 + (gNoise(gt * 9.0) - 0.5) * 0.12;
+    float rv = vMask.x + (gNoise(gt * 2.7) - 0.5) * 0.20 + (gNoise(gt * 9.0) - 0.5) * 0.09;
     float wv = vMask.y + (gNoise(gt * 2.3 + 11.0) - 0.5) * 0.30 + (gNoise(gt * 7.0 + 3.0) - 0.5) * 0.10;
     float aaR = fwidth(rv) * 0.7 + 0.01, aaW = fwidth(wv) * 0.7 + 0.01;
 
