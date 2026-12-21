@@ -285,59 +285,82 @@ function flipY(prims: Primitive[]): Primitive[] {
 }
 
 function totemNorth(p: ParamTree, rng: Rng): Primitive[] {
-  const k = pick(p.scale, rng, 1) * 1.22; // haut : le plus grand repère de l'âge 1
+  const k = pick(p.scale, rng, 1) * 1.22; // tall: the biggest landmark of age 1
   const out: Primitive[] = [];
-  const R = 0.3, H = (z: number) => z * k; // un mât épais : la masse compte plus que la hauteur
-  // pied : quelques grosses pierres calées contre le tronc brut (pas de disque de terre)
-  const n = 9;
-  for (let i = 0; i < n; i++) {
-    const t = (i / n) * Math.PI * 2, s = 0.13 + 0.05 * rng();
-    out.push(rock(i % 2 ? "stone" : "stoneDark", 0.46 * Math.cos(t), 0.46 * Math.sin(t), s * 0.45, s * 1.3, s * 1.1, s * 0.9, rng, 0.16));
+  const R = 0.3, H = (z: number) => z * k;
+  const box = (role: string, sx: number, sy: number, sz: number, x: number, y: number, z: number, tilt = 0): Primitive =>
+    ({ shape: "box", size: [sx, sy, sz], role, pos: [x, y, z], rot: [0, tilt, 0] });
+  const ring = (role: string, z: number, h: number, r = R * 1.08): Primitive => ({ shape: "frustum", r0: r, r1: r, h, sides: 12, role, pos: [0, 0, z] });
+  // a ring of mossy stones around the foot
+  for (let i = 0; i < 9; i++) {
+    const t = (i / 9) * Math.PI * 2, s = 0.13 + 0.05 * rng();
+    out.push(rock(i % 3 ? "stone" : "moss", 0.46 * Math.cos(t), 0.46 * Math.sin(t), s * 0.45, s * 1.3, s * 1.1, s * 0.9, rng, 0.16));
   }
-  out.push({ shape: "frustum", r0: R * 1.25, r1: R * 1.05, h: H(0.4), sides: 14, role: "log", pos: [0, 0, 0] });
-  out.push({ shape: "frustum", r0: R * 1.02, r1: R * 1.02, h: 0.05, sides: 14, role: "rope", pos: [0, 0, H(0.38)] });
-  // le mât en sections peintes
-  out.push({ shape: "frustum", r0: R * 1.04, r1: R * 1.0, h: H(0.55), sides: 14, role: "paintRed", pos: [0, 0, H(0.42)] });
-  for (let i = 0; i < 2; i++) out.push({ shape: "box", size: [0.34, 0.05, 0.08], role: "paintCream", pos: [0, -R * 0.98, H(0.56) + i * 0.17], rot: [0, 0, 0] });
-  out.push({ shape: "frustum", r0: R * 1.08, r1: R * 1.08, h: 0.06, sides: 14, role: "paintBlue", pos: [0, 0, H(0.95)] });
-  out.push({ shape: "frustum", r0: R * 1.02, r1: R * 1.0, h: H(0.62), sides: 14, role: "paintOchre", pos: [0, 0, H(1.01)] });
-  out.push({ shape: "frustum", r0: R * 1.08, r1: R * 1.08, h: 0.06, sides: 14, role: "paintBlue", pos: [0, 0, H(1.63)] });
-  out.push({ shape: "frustum", r0: R * 1.0, r1: R * 1.0, h: H(0.4), sides: 14, role: "paintRed", pos: [0, 0, H(1.69)] });
-  // le grand visage (côté nord) : sourcils, gros yeux, nez, bouche aux dents
-  const fz = H(1.34), fy = -R * 0.97;
-  out.push({ shape: "box", size: [0.5, 0.05, 0.07], role: "paintBlack", pos: [0, fy - 0.01, fz + 0.2], rot: [0, 0, 0] });
-  for (const s of [-1, 1]) {
-    out.push(rock("paintCream", s * 0.12, fy, fz + 0.08, 0.09, 0.04, 0.075, rng, 0.03, 1));
-    out.push(rock("paintBlack", s * 0.12, fy - 0.03, fz + 0.08, 0.04, 0.02, 0.04, rng, 0, 0));
-    out.push({ shape: "box", size: [0.2, 0.04, 0.05], role: "paintBlack", pos: [s * 0.12, fy - 0.015, fz + 0.2], rot: [0, s * 0.3, 0] });
+  // the trunk: dark weathered wood with vertical grain and two cracks
+  out.push({ shape: "frustum", r0: R * 1.18, r1: R, h: H(0.3), sides: 12, role: "totemWood", pos: [0, 0, 0] });
+  out.push({ shape: "frustum", r0: R, r1: R * 0.94, h: H(1.9), sides: 12, role: "totemWood", pos: [0, 0, H(0.3)] });
+  for (let i = 0; i < 14; i++) {
+    const t = (i / 14) * Math.PI * 2 + rng() * 0.2, r = R * 0.97, z = H(0.05 + rng() * 0.5);
+    out.push(rod([r * Math.cos(t), r * Math.sin(t), z], [r * 0.95 * Math.cos(t), r * 0.95 * Math.sin(t), z + H(0.7 + rng() * 0.9)], 0.018, 0.008, i % 2 ? "totemGrain" : "totemDark", 4));
   }
-  out.push({ shape: "frustum", r0: 0.075, r1: 0.03, h: 0.2, sides: 6, role: "paintRed", pos: [0, fy + 0.03, fz - 0.07], rot: [Math.PI / 2 + 0.15, 0, 0] });
-  out.push({ shape: "box", size: [0.4, 0.06, 0.15], role: "paintBlack", pos: [0, fy - 0.005, fz - 0.28] });
-  for (let i = 0; i < 5; i++) out.push({ shape: "box", size: [0.055, 0.04, 0.07], role: "paintCream", pos: [-0.16 + i * 0.08, fy - 0.03, fz - 0.24] });
-  // le crâne à cornes qui couronne le mât
-  const tz = H(2.1);
-  out.push({ shape: "frustum", r0: R * 0.92, r1: R * 0.82, h: 0.1, sides: 14, role: "logCut", pos: [0, 0, tz - 0.02] });
-  out.push(rock("paintCream", 0, -0.08, tz + 0.12, 0.2, 0.2, 0.16, rng, 0.04, 1));
-  out.push({ shape: "frustum", r0: 0.1, r1: 0.04, h: 0.22, sides: 7, role: "paintCream", pos: [0, -0.2, tz + 0.04], rot: [Math.PI / 2 + 0.5, 0, 0] });
-  for (const s of [-1, 1]) {
-    out.push(rock("paintBlack", s * 0.075, -0.24, tz + 0.15, 0.04, 0.025, 0.04, rng, 0, 0));
-    out.push(rod([s * 0.14, -0.02, tz + 0.16], [s * 0.38, 0, tz + 0.3], 0.05, 0.035, "paintCream", 7));
-    out.push(rod([s * 0.38, 0, tz + 0.3], [s * 0.5, 0, tz + 0.55], 0.035, 0.008, "paintCream", 7));
+  // three carved faces in relief, one above the other (the middle one is the biggest)
+  const face = (z: number, h: number, w: number, skin: string) => {
+    const y = -R * 0.98;
+    out.push(box(skin, w, 0.09, h, 0, y, z - h / 2));
+    for (const s of [-1, 1]) {
+      out.push(box("totemDark", w * 0.52, 0.13, h * 0.17, s * w * 0.24, y - 0.05, z + h * 0.24, s * -0.32)); // brow
+      out.push(rock("totemBone", s * w * 0.23, y - 0.05, z + h * 0.1, w * 0.15, 0.035, h * 0.13, rng, 0.03, 1));
+      out.push(rock("totemDark", s * w * 0.23, y - 0.085, z + h * 0.1, w * 0.07, 0.02, h * 0.07, rng, 0, 0));
+      out.push(box("totemBone", w * 0.07, 0.04, h * 0.42, s * w * 0.46, y - 0.04, z - h * 0.3, s * 0.2)); // cheek stripe
+    }
+    out.push(rod([0, y - 0.04, z + h * 0.22], [0, y - 0.15, z - h * 0.12], 0.035, 0.065, "totemBone", 6)); // nose
+    out.push(box("totemDark", w * 0.7, 0.12, h * 0.25, 0, y - 0.03, z - h * 0.44));
+    for (let i = 0; i < 5; i++) out.push(box("totemBone", w * 0.08, 0.04, h * 0.1, (i - 2) * w * 0.13, y - 0.1, z - h * 0.29));
+    out.push(box(skin, w * 0.8, 0.14, h * 0.07, 0, y - 0.05, z - h * 0.52)); // lower lip
+  };
+  face(H(0.53), H(0.36), 0.5, "totemRed");
+  face(H(1.06), H(0.52), 0.6, "totemRedDark");
+  face(H(1.56), H(0.34), 0.5, "totemRed");
+  // old painted bands and rope bindings between the faces
+  for (const z of [0.29, 0.74, 1.35]) {
+    out.push(ring("totemBlue", H(z), H(0.05), R * 1.04));
+    for (let i = 0; i < 3; i++) out.push(ring("rope", H(z + 0.055) + i * 0.028, 0.022, R * 1.1));
   }
-  // les bras : une traverse sculptée, cornes aux deux bouts, plumes qui pendent
-  const bz = H(1.78);
-  out.push(rod([-0.72, 0, bz], [0.72, 0, bz], 0.075, 0.075, "paintRed", 8));
+  // the arms: a lashed crossbar ending in horns, with long hanging feathers
+  const bz = H(1.84);
+  out.push(rod([-0.68, 0, bz], [0.68, 0, bz], 0.078, 0.078, "totemWood", 8));
   for (const s of [-1, 1]) {
-    out.push({ shape: "frustum", r0: 0.085, r1: 0.085, h: 0.07, sides: 8, role: "paintBlue", pos: [s * 0.52, 0, bz], rot: [0, Math.PI / 2, 0] });
-    out.push(rod([s * 0.72, 0, bz], [s * 0.9, 0, bz + 0.12], 0.07, 0.045, "paintCream", 7));
-    out.push(rod([s * 0.9, 0, bz + 0.12], [s * 0.98, 0, bz + 0.4], 0.045, 0.008, "paintCream", 7));
-    for (let j = 0; j < 3; j++) out.push({ shape: "box", size: [0.05, 0.015, 0.34 - j * 0.07], role: j === 1 ? "paintRed" : "paintCream", pos: [s * (0.5 + j * 0.1), -0.04, bz - 0.2 - j * 0.02], rot: [0, s * 0.08, 0] });
+    for (let i = 0; i < 5; i++) out.push(rod([s * (0.44 + i * 0.045), 0, bz], [s * (0.465 + i * 0.045), 0, bz], 0.095, 0.095, i % 2 ? "totemRed" : "rope", 8));
+    out.push(rope([s * 0.34, -0.09, bz + 0.09], [s * 0.2, -R, bz - 0.12], 0, 0.018, "rope", 1)[0]);
+    out.push(rod([s * 0.68, 0, bz], [s * 0.86, 0, bz + 0.07], 0.072, 0.05, "totemBone", 7));
+    out.push(rod([s * 0.86, 0, bz + 0.07], [s * 0.95, 0, bz + 0.3], 0.05, 0.008, "totemBone", 7));
+    for (let j = 0; j < 3; j++) {
+      const x = s * (0.42 + j * 0.13), len = 0.46 - j * 0.07 + rng() * 0.08, sway = s * (0.02 + rng() * 0.07), top = bz - 0.08;
+      out.push(rod([x, -0.07, top], [x + sway * 0.5, -0.09, top - len * 0.45], 0.012, 0.05, j === 1 ? "totemRed" : "feather", 4));
+      out.push(rod([x + sway * 0.5, -0.09, top - len * 0.45], [x + sway, -0.1, top - len], 0.05, 0.006, j === 1 ? "totemRedDark" : "featherB", 4));
+    }
   }
-  // deux braseros de pierre au pied : de vraies flammes
+  // the head of the pole: a worn cut top, big horns and a cracked bison skull
+  const tz = H(2.2);
+  out.push({ shape: "frustum", r0: R * 0.96, r1: R * 0.8, h: 0.14, sides: 12, role: "totemRedDark", pos: [0, 0, tz - 0.02] });
+  out.push({ shape: "frustum", r0: R * 0.78, r1: R * 0.74, h: 0.02, sides: 12, role: "logCut", pos: [0, 0, tz + 0.12] });
   for (const s of [-1, 1]) {
-    out.push({ shape: "frustum", r0: 0.17, r1: 0.12, h: 0.2, sides: 9, role: "stoneDark", pos: [s * 0.72, -0.62, 0] });
-    out.push({ shape: "frustum", r0: 0.1, r1: 0.04, h: 0.22, sides: 7, role: "fire", pos: [s * 0.72, -0.62, 0.2] });
-    out.push({ shape: "frustum", r0: 0.05, r1: 0.01, h: 0.18, sides: 6, role: "flame", pos: [s * 0.72, -0.62, 0.22] });
+    out.push(rod([s * 0.22, -0.05, tz + 0.02], [s * 0.52, -0.05, tz + 0.1], 0.07, 0.052, "totemBone", 7));
+    out.push(rod([s * 0.52, -0.05, tz + 0.1], [s * 0.62, -0.05, tz + 0.42], 0.052, 0.008, "totemBone", 7));
+  }
+  const sy = -R - 0.06, sk = tz - 0.02;
+  out.push(rock("totemBone", 0, sy, sk, 0.17, 0.11, 0.13, rng, 0.12, 1));
+  out.push({ shape: "frustum", r0: 0.035, r1: 0.11, h: 0.26, sides: 5, role: "totemBone", pos: [0, sy - 0.08, sk - 0.27], rot: [-0.12, 0, 0] });
+  for (const s of [-1, 1]) out.push(rock("totemDark", s * 0.08, sy - 0.1, sk, 0.045, 0.025, 0.04, rng, 0, 0));
+  out.push(rod([0.01, sy - 0.11, sk + 0.11], [-0.03, sy - 0.12, sk - 0.02], 0.008, 0.008, "totemDark", 3));
+  // two rough torches: crooked stakes, a charred wrapped head, a real flame
+  for (const s of [-1, 1]) {
+    const x = s * 0.74, y = -0.6;
+    out.push(rod([x, y, 0], [x + s * 0.06, y - 0.03, 0.62], 0.05, 0.038, "totemWood", 5));
+    out.push(rod([x + s * 0.05, y - 0.025, 0.52], [x + s * 0.075, y - 0.038, 0.72], 0.06, 0.085, "totemDark", 6));
+    out.push(rod([x + s * 0.05, y - 0.025, 0.54], [x + s * 0.052, y - 0.026, 0.58], 0.074, 0.074, "rope", 6));
+    out.push({ shape: "frustum", r0: 0.07, r1: 0.015, h: 0.24, sides: 5, role: "fire", pos: [x + s * 0.075, y - 0.038, 0.71] });
+    out.push({ shape: "frustum", r0: 0.035, r1: 0.005, h: 0.18, sides: 4, role: "flame", pos: [x + s * 0.075, y - 0.038, 0.73] });
   }
   return out;
 }
@@ -448,6 +471,8 @@ export const camp: BuildingArchetype = {
     fibre: "#c9ae62", fibreB: "#b39a4e",
     paintRed: "#9c3f26", paintOchre: "#b9873c", paintCream: "#f2ebd8", paintBlack: "#2a2220", paintBlue: "#4c6b73",
     stake: "#5aa9ff", stakeTop: "#d6e9ff", ropeBlue: "#5aa9ff", ropeGhost: "#9fc4ec",
+    totemWood: "#4a3024", totemGrain: "#6b4a36", totemDark: "#24150f", totemRed: "#764237", totemRedDark: "#55302a",
+    totemBone: "#c7b89a", totemBlue: "#465457", feather: "#b9ab90", featherB: "#6d5b4a", moss: "#66704a",
     wicker: "#c9a45a", wickerDark: "#8d6e34", berry: "#d9534f",
   },
   materials: {
@@ -456,6 +481,8 @@ export const camp: BuildingArchetype = {
     ember: "plain", fire: "fire", flame: "fire", log: "bark", logCut: "wood", wood: "bark", woodB: "bark", woodDark: "bark", woodCut: "wood",
     pole: "bark", polePale: "bark", rope: "plain", cloth: "plain", fibre: "thatch", fibreB: "thatch",
     stake: "wood", stakeTop: "plain", ropeBlue: "plain", ropeGhost: "plain",
+    totemWood: "bark", totemGrain: "bark", totemDark: "wood", totemRed: "wood", totemRedDark: "wood", totemBone: "rock", totemBlue: "wood",
+    feather: "plain", featherB: "plain", moss: "rock",
   },
   generate(params: ParamTree, _shape: TileShape, ctx: KitContext): Primitive[] {
     const name = String(params.piece ?? "stone_slab");
