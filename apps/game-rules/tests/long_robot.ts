@@ -53,6 +53,8 @@ function waitFor(bot: Bot, what: string, ok: () => boolean, max = 3600) {
 const reserveIds: number[] = [];
 /** The times when the player waited more than DEAD seconds for the camp (what for, and what stood still). */
 const stalls: string[] = [];
+/** Every wait of more than 45 s for a made thing (what, for which building): shows where the camp is slow. */
+const waits: string[] = [];
 
 /** Waits (the camp works) until the reserves hold `n` of `item` in all, then takes them. Says what it waited for. */
 function fetch(bot: Bot, pile: number, item: string, n: number, why: string, max = 1500) {
@@ -60,7 +62,9 @@ function fetch(bot: Bot, pile: number, item: string, n: number, why: string, max
   const held = () => count(bot.s.inventory, item);
   const inReserve = (id: number) => bot.s.placed.find((p) => p.id === id)?.store.find((x) => x.id === item)?.n ?? 0;
   const total = () => ids.reduce((s, id) => s + inReserve(id), 0);
+  const t0 = bot.time;
   waitFor(bot, `${item} x${n} pour ${why}`, () => held() + total() >= n, max);
+  if (bot.time - t0 > 45) waits.push(`${mins(t0)} min : ${Math.round(bot.time - t0)} s pour ${item} x${n} (${why})`);
   for (const id of ids) {
     const take = Math.min(inReserve(id), n - held());
     if (take <= 0) continue;
@@ -69,25 +73,44 @@ function fetch(bot: Bot, pile: number, item: string, n: number, why: string, max
   }
 }
 
+/** Draws a path from building `id` to the nearest path tile of the camp (the tiles of one chain join the buildings they touch). */
+function joinNetwork(bot: Bot, id: number) {
+  const me = bot.s.placed.find((p) => p.id === id)!;
+  let best: { x: number; y: number } | null = null, bd = Infinity;
+  for (const k of Object.keys(bot.s.paths)) {
+    const [x, y] = k.split(",").map(Number);
+    const d = Math.max(Math.abs(x - me.x), Math.abs(y - me.y));
+    if (d > 1 && d < bd) { bd = d; best = { x, y }; }
+  }
+  if (!best) return;
+  bot.walkTo(me, 2);
+  bot.think(3); // choose the tool
+  for (let i = 1; i < bd; i++) {
+    const t = { x: Math.round(me.x + (best.x - me.x) * i / bd), y: Math.round(me.y + (best.y - me.y) * i / bd) };
+    bot.walkTo(t, 1);
+    bot.send({ type: "path", tiles: [t], on: true });
+  }
+}
+
 /** Builds `build` once the camp has made what it costs: raw things by hand, made things from the reserve. */
 function make(bot: Bot, pile: number, build: string, near: { x: number; y: number }, link = true): number {
   const def = bot.rules.builds.find((b) => b.id === build)!;
   const raw = ["wood", "stone", "fiber"];
+  const tm = bot.time;
   emptyBag(bot, pile, ["tablet"]);
   for (const c of def.cost) if (!raw.includes(c.id) && c.id !== "rope" && c.id !== "tablet") fetch(bot, pile, c.id, c.n, build);
+  const tf = bot.time;
   let id: number;
   try {
     id = buildWhenReady(bot, build, near);
   } catch (e) {
     throw new Error(`${(e as Error).message} (sac : ${bot.s.inventory.slots.map((x) => x.n + " " + x.id).join(", ")})`);
   }
-  // a path links two buildings only when one chain of tiles touches both: so each building gets a path to every reserve
-  if (link) for (const r of [pile, ...reserveIds]) bot.path(id, r);
+  if (bot.time - tm > 60) waits.push(`${mins(tm)} min : ${Math.round(tf - tm)} s à attendre le camp + ${Math.round(bot.time - tf)} s de ramassage/pose pour bâtir ${build} (coût ${def.cost.map((c) => c.n + " " + c.id).join(", ")})`);
+  // Path tiles that touch join into one network: a player draws ONE short link from the new building to the
+  // nearest tile of the camp's network (not a path to every building).
   if (build === "woodpile") reserveIds.push(id);
-  // and a citizen can work there only when a path links its home to the building: a path to every home
-  if (link && def.role !== "home" && def.role !== "house" && def.role !== "depot") {
-    for (const h of bot.s.placed.filter((p) => p.built && ["home", "house"].includes(bot.rules.builds.find((d) => d.id === p.build)!.role))) bot.path(id, h.id);
-  }
+  if (link) joinNetwork(bot, id);
   return id;
 }
 
@@ -168,7 +191,7 @@ async function main() {
     // the workshops stop when there is enough, so that they do not eat what the next building needs
     bot.send({ type: "configure", id: a2.engraver, set: { stopAt: 25 } });
     bot.send({ type: "configure", id: a2.rope, set: { stopAt: 12 } });
-    study("grenier", "charbon", "terre_cuite", "tissage", "mines", "goudron", "halle");
+    study("grenier", "charbon", "terre_cuite", "tissage", "mines", "goudron"); // the line holds 5 after the one running: the hall comes when there is room
     for (let i = 0; i < 2; i++) { // the bag holds only 16 pieces: five vials at a time (Ama takes them from the bag as she teaches)
       emptyBag(bot, pile);
       tablets(5, false);
@@ -204,6 +227,7 @@ async function main() {
     make(bot, pile, "resintap", { x: 53, y: 25 });
     make(bot, pile, "tarpit", { x: 40, y: 16 });
     // the hall
+    study("outils_fer", "halle");
     waitFor(bot, "la recherche de la halle", () => bot.s.unlocks.includes("halle"));
     make(bot, pile, "hall", { x: 20, y: 26 });
   } catch (e) {
@@ -211,6 +235,7 @@ async function main() {
   }
 
   // report
+  if (Deno.env.get("WAITS")) console.log(waits.join("\n"));
   console.log(`\njoué ${mins(bot.time)} min, âge ${bot.s.age}, habitants ${bot.s.citizens.length}, refus ${bot.refusals.length}`);
   for (const j of bot.journal) console.log(`${mins(j.t).padStart(6)}  ${j.what}`);
   let last = 0;

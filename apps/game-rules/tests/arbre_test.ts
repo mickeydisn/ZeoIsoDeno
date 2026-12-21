@@ -102,7 +102,7 @@ Deno.test("minerais : fer, charbon, argile et cuivre refusés à la main sans le
   assertEquals(hit(s, "vox_ore_stone").events.some((e) => e.type === "gesture"), true);
   // m_ironfind : on est allé toucher le fer
   let t = s;
-  for (const id of ["m_wood", "m_stone", "m_slab", "m_rope", "m_axe", "m_fire", "m_hut", "m_citizen", "m_pile", "m_post", "m_path", "m_tablet", "m_research", "m_school", "m_bridge"]) t = { ...t, done: [...t.done, id] };
+  for (const id of ["m_wood", "m_stone", "m_slab", "m_rope", "m_axe", "m_pick", "m_knife", "m_fire", "m_hut", "m_citizen", "m_pile", "m_post", "m_path", "m_tablet", "m_research", "m_school", "m_bridge"]) t = { ...t, done: [...t.done, id] };
   assert(!t.done.includes("m_ironfind"));
   t = hit(t, "vox_ore_iron").state;
   t = sim(t, { type: "move", x: 0, y: 0 }).state; // une action quelconque : les quêtes se relisent
