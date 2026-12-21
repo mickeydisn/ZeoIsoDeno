@@ -941,6 +941,14 @@
     "ui_research_done": "Recherche finie : {name}",
     "plant_ore_iron": "Minerai de fer",
     "plant_ore_copper": "Minerai de cuivre",
-    "plant_ore_coal": "Charbon"
+    "plant_ore_coal": "Charbon",
+    "ui_path_help2": "Glisser : tracer · R : autre coude · Maj : ligne droite · Clic droit glissé : effacer · Échap : annuler",
+    "ui_route_cells": "{n} cases",
+    "ui_route_links": "Relie : {names}",
+    "ui_route_dangling": "Ce chemin ne mène à aucun bâtiment.",
+    "ui_route_bridge": "Pont : {n} bois (tu en as {have})",
+    "ui_route_wood": "Il faut {n} bois pour le pont, tu en as {have}.",
+    "ui_route_erase": "{n} cases à effacer",
+    "ui_no_road": "Aucun chemin ne touche ce bâtiment."
   }
 }

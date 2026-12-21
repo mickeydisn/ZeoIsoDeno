@@ -161,7 +161,7 @@ export class Hud {
   /** The tool in the player's hand: a building's id, "path", or null. */
   setTool(tool: string | null): void {
     this.tool = tool;
-    this.keys.textContent = this.say(tool === null ? "ui_controls" : tool === "path" ? "ui_path_help" : "ui_build_help") + "\n" + this.say("ui_keys_more");
+    this.keys.textContent = this.say(tool === null ? "ui_controls" : tool === "path" ? "ui_path_help2" : "ui_build_help") + "\n" + this.say("ui_keys_more");
     if (this.state) {
       this.drawBuilds(this.state);
       this.hotbarView.render(this.hotbar, this.tool, this.state);

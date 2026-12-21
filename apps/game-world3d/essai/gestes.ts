@@ -41,7 +41,7 @@ try {
       const d = Math.hypot(x, y);
       if (trees >= 7 && (!best || d < best.d)) best = { x: X, y: Y, d, trees };
     }
-    if (best) for (let b = -1; b < 6; b++) for (let a = -1; a < 10; a++) if (w.plantAt(best.x + a, best.y + b)) s.harvested[`${best.x + a},${best.y + b}`] = null;
+    if (best) for (let b = 0; b < 5; b++) for (let a = 0; a < 9; a++) if (w.plantAt(best.x + a, best.y + b)) s.harvested[`${best.x + a},${best.y + b}`] = null;
     j.syncTaken();
     if (best) g.__w3d.player.spawn(best.x + 4.5, best.y + 3.5);
     return best;
@@ -174,23 +174,103 @@ try {
   await click(X + 5.5, Y + 3.5);
   await press("Digit4");
   await click(X + 8, Y + 1);
+  console.log("poste:", await ev(() => document.querySelector(".jeu-msg")?.textContent), await hand());
 
   // ---------- on bâtit tout (E), un habitant arrive ----------
   await ev(() => { const j = (globalThis as any).__jeu; for (const p of j.session.state.placed) { p.built = true; p.progress = 1; } j.syncWorks(0, true); });
   await ev((x: number, z: number) => (globalThis as any).__w3d.player.spawn(x, z), X + 4.5, Y + 3.5);
   const faster = (sec: number) => ev((n: number) => { for (let i = 0; i < n * 4; i++) (globalThis as any).__jeu.session.dispatch({ type: "tick", dt: 0.25 }); }, sec);
+  // ---------- chemins : trois gestes pour relier hutte, poste et réserve ----------
   await press("KeyC");
-  const drag = async (pts: number[][]) => {
+  const drag = async (pts: number[][], opts: { button?: "left" | "right"; shift?: boolean; shotBefore?: string; key?: string } = {}) => {
     const a = await at(pts[0][0], pts[0][1]);
     await p.mouse.move(a.x, a.y);
     await wait(80);
-    await p.mouse.down();
-    for (const [x, z] of pts.slice(1)) { const c = await at(x, z); await p.mouse.move(c.x, c.y, { steps: 6 }); await wait(100); }
-    await p.mouse.up();
+    if (opts.shift) await p.keyboard.down("Shift");
+    await p.mouse.down({ button: opts.button ?? "left" });
+    for (const [x, z] of pts.slice(1)) { const c = await at(x, z); await p.mouse.move(c.x, c.y, { steps: 6 }); await wait(120); }
+    if (opts.key) { await p.keyboard.press(opts.key as any); await wait(150); }
+    if (opts.shotBefore) await shot(opts.shotBefore);
+    await p.mouse.up({ button: opts.button ?? "left" });
+    if (opts.shift) await p.keyboard.up("Shift");
+    await wait(250);
+    console.log("  geste", JSON.stringify(opts), "main:", await hand(), "cases:", Object.keys((await st()).paths).length, "msg:", await ev(() => document.querySelector(".jeu-msg")?.textContent));
   };
-  await drag([[X + 1.5, Y + 2.5], [X + 5.5, Y + 2.5], [X + 8.5, Y + 2.5]]);
+  const nPaths = async () => Object.keys((await st()).paths).length;
+  const tileHas = async (t: string) => !!(await st()).paths[t];
+  // geste 1 : de la hutte au poste (on part de la hutte : le tracé s'accroche au bord)
+  await drag([[X + 0.5, Y + 0.5], [X + 4.5, Y + 2.5], [X + 7.5, Y + 0.5]], { shotBefore: "route-01-fantome-hutte-poste" });
+  const n1 = await nPaths();
+  check("geste 1 : hutte vers poste, un chemin posé d'un coup", n1 >= 5, n1);
+  const s1 = await st();
+  const hutP = s1.placed.find((x: any) => x.build === "hut"), gatP = s1.placed.find((x: any) => x.build === "gatherer");
+  console.log("bâtiments", JSON.stringify(s1.placed.map((x: any) => [x.build, x.cells[0]])));
+  const side = (pl: any) => pl.cells.some((c: any) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => s1.paths[`${c.x + dx},${c.y + dy}`]));
+  check("le chemin touche la hutte et le poste par un côté", side(hutP) && side(gatP));
+  check("aucune diagonale : chaque case touche une autre par un côté", Object.keys(s1.paths).every((k) => { const [x, y] = k.split(",").map(Number); return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => s1.paths[`${x + dx},${y + dy}`]); }));
+  // geste 2 : du poste à la réserve
+  await drag([[X + 7.5, Y + 0.5], [X + 5.5, Y + 3.5]], { shotBefore: "route-02-fantome-poste-reserve" });
+  const n2 = await nPaths();
+  check("geste 2 : poste vers réserve", n2 > n1, [n1, n2]);
+  // R : l'autre coude (le fantôme change, on regarde le tracé avant de relâcher)
+  
+  await drag([[X + 5.5, Y + 3.5], [X + 1.5, Y + 3.5], [X + 0.5, Y + 4.5]], { key: "KeyR", shotBefore: "route-03-autre-coude" });
+  const n3 = await nPaths();
+  check("geste 3 : réserve vers hutte, chemin posé", n3 > n2, [n2, n3]);
+  await shot("route-04-trois-gestes");
+  // une rangée de 6 cases libres (ni arbre, ni rocher, ni eau, ni chemin, ni bâtiment)
+  const row = await ev((X: number, Y: number) => {
+    const j = (globalThis as any).__jeu, w = (globalThis as any).__w3d.world, st = j.session.state;
+    const taken = new Set<string>([...Object.keys(st.paths), ...st.placed.flatMap((q: any) => q.cells.map((c: any) => `${c.x},${c.y}`))]);
+    let best: any = null;
+    for (let y = Y - 10; y < Y + 16; y++) for (let x = X - 10; x < X + 18; x++) {
+      let ok = true;
+      for (let i = 0; i < 6 && ok; i++) {
+        const t = { x: x + i, y }, q = w.plantAt(t.x, t.y);
+        ok = !taken.has(`${t.x},${t.y}`) && !(q && (q.tree || q.sheet === "VoxRock")) && j.works.groundOf([t])?.dry === true && !j.works.blocked([t]);
+      }
+      const d = Math.hypot(x - X, y - Y);
+      if (ok && (!best || d < best.d)) best = { x, y, d };
+    }
+    return best;
+  }, X, Y);
+  console.log("rangée libre", JSON.stringify(row));
+  // Maj : la ligne droite
+  const nA = await nPaths();
+  const keysA = new Set(Object.keys((await st()).paths));
+  await drag([[row.x + 0.5, row.y + 0.5], [row.x + 4.5, row.y + 1.5]], { shift: true, shotBefore: "route-07-ligne-droite" });
+  const sB = await st();
+  const ys = new Set(Object.keys(sB.paths).filter((k) => !keysA.has(k)).map((k) => k.split(",")[1]));
+  check("Maj : une ligne droite (une seule rangée)", (await nPaths()) === nA + 5 && ys.size === 1, [...ys]);
+  // un arbre sur le trajet : rien n'est posé, le jeu dit pourquoi
+  const tree = await ev((X: number, Y: number) => {
+    const w = (globalThis as any).__w3d.world;
+    for (let y = Y + 5; y < Y + 8; y++) for (let x = X - 4; x < X + 12; x++) { const q = w.plantAt(x, y); if (q?.tree && !w.plantAt(x - 1, y)?.tree && !w.plantAt(x + 1, y)?.tree) return { x, y }; }
+    return null;
+  }, X, Y);
+  if (tree) {
+    const nT = await nPaths();
+    await ev(() => { const m = document.querySelector(".jeu-msg"); if (m) { m.textContent = ""; m.className = "jeu-msg"; } });
+    await drag([[tree.x - 1.5, tree.y + 0.5], [tree.x + 2.5, tree.y + 0.5]], { shift: true, shotBefore: "route-05-case-rouge" });
+    const msg2 = await ev(() => document.querySelector(".jeu-msg")?.textContent);
+    check("arbre sur le trajet : rien posé, la raison est dite", (await nPaths()) === nT && /arbre|rocher/i.test(msg2 ?? ""), msg2);
+  } else console.log("pas d'arbre isolé trouvé pour le test de la case rouge");
+  // effacer : clic droit glissé (même geste, en rouge)
+  const nE = await nPaths();
+  await drag([[row.x + 0.5, row.y + 0.5], [row.x + 3.5, row.y + 0.5]], { button: "right", shotBefore: "route-06-effacer" });
+  check("clic droit glissé : 4 cases effacées", (await nPaths()) === nE - 4, [nE, await nPaths()]);
+  // Échap pendant le tracé : rien n'est posé et la main garde le sentier
+  const nX = await nPaths();
+  const a0 = await at(row.x + 0.5, row.y + 0.5);
+  await p.mouse.move(a0.x, a0.y);
+  await p.mouse.down();
+  const a1 = await at(row.x + 4.5, row.y + 0.5);
+  await p.mouse.move(a1.x, a1.y, { steps: 5 });
   await press("Escape");
-  await drag([[X + 5.5, Y + 2.5], [X + 5.5, Y + 3.5]]);
+  await p.mouse.up();
+  await wait(200);
+  check("Échap annule le tracé, l'outil reste en main", (await nPaths()) === nX && (await hand()) === "path", [await hand(), (await nPaths()) - nX]);
+  await press("Escape");
   let go = false;
   for (let i = 0; i < 24 && !go; i++) { await faster(5); go = (await st()).citizens.some((c: any) => c.phase === "toDepot"); }
   check("la partie tourne : un habitant porte", go);
@@ -204,7 +284,7 @@ try {
       const cells = [0, 1, 2, 3].map((i) => ({ x: X + a + (i % 2), y: Y + b + Math.floor(i / 2) }));
       s.placed.push({ ...JSON.parse(JSON.stringify(post)), id: s.nextId++, build, x: cells[0].x, y: cells[0].y, cells, built, progress: built ? 1 : 0.4, worker: null, ...extra });
     };
-    add("gatherer", 3, -2, true); // personne ne l'occupe : il attend (jaune)
+    add("gatherer", 3, -2, true, { empty: "plants_regrow" }); // les plantes repoussent : il attend (jaune)
     add("gatherer", 6, -2, true, { empty: "plants_gone" }); // plus de plantes : bloqué (rouge)
     add("hut", 0, 3, false); // un chantier (bleu)
     j.syncWorks(0, true);

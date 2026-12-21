@@ -242,3 +242,91 @@ Deno.test("quêtes : les objectifs du fichier, faits, en cours, à venir ; l'âg
   assert(isNextAge(cabin, s.state, rules));
   assert(!isNextAge({ ...cabin, when: { type: "built" as const, build: "hut", n: 1 } }, s.state, rules));
 });
+
+// ---------- le tracé des chemins ----------
+import { blockAt, edgeTile, elbow, planErase, planRoute, straightLine, touches, type RouteInput } from "../web/game/routing.ts";
+
+const P = (x: number, y: number) => ({ x, y });
+const keys = (l: { x: number; y: number }[]) => l.map((p) => `${p.x},${p.y}`).join(" ");
+/** Un monde sans rien de gênant, que chaque test garnit. */
+const route = (o: Partial<RouteInput> & Pick<RouteInput, "start" | "end">): ReturnType<typeof planRoute> =>
+  planRoute({ buildings: [], hasPath: () => false, reasonOf: () => null, isWater: () => false, bridge: { cost: 2, max: 16, wood: 100 }, ...o });
+
+Deno.test("chemins : un seul coude en L, le grand côté d'abord, jamais de diagonale", () => {
+  assertEquals(keys(elbow(P(0, 0), P(3, 1), true)), "0,0 1,0 2,0 3,0 3,1");
+  assertEquals(keys(elbow(P(0, 0), P(3, 1), false)), "0,0 0,1 1,1 2,1 3,1");
+  const r = route({ start: P(0, 0), end: P(5, 2) });
+  assertEquals(r.horizFirst, true); // 5 > 2 : on va d'abord en x
+  assertEquals(keys(r.all), "0,0 1,0 2,0 3,0 4,0 5,0 5,1 5,2");
+  assertEquals(route({ start: P(0, 0), end: P(2, 6) }).horizFirst, false);
+  // R inverse le coude ; vers la gauche et le haut aussi
+  assertEquals(keys(route({ start: P(0, 0), end: P(5, 2), flip: true }).all), "0,0 0,1 0,2 1,2 2,2 3,2 4,2 5,2");
+  assertEquals(keys(route({ start: P(4, 4), end: P(2, 3) }).all), "4,4 3,4 2,4 2,3");
+  // jamais de diagonale : deux cases qui se suivent se touchent par un côté
+  for (const [a, b, f] of [[P(0, 0), P(7, -4), false], [P(9, 9), P(1, 2), true], [P(3, 3), P(3, 3), false]] as const) {
+    const all = route({ start: a, end: b, flip: f }).all;
+    for (let i = 1; i < all.length; i++) assertEquals(Math.abs(all[i].x - all[i - 1].x) + Math.abs(all[i].y - all[i - 1].y), 1);
+  }
+  // Maj : la ligne droite, sur le grand côté
+  assertEquals(keys(straightLine(P(0, 0), P(5, 2))), "0,0 1,0 2,0 3,0 4,0 5,0");
+  assertEquals(keys(route({ start: P(0, 0), end: P(1, 4), straight: true }).all), "0,0 0,1 0,2 0,3 0,4");
+});
+
+Deno.test("chemins : on s'accroche au bord d'un bâtiment, au départ et à l'arrivée", () => {
+  const hut = { id: 1, cells: [P(0, 0), P(1, 0), P(0, 1), P(1, 1)] };
+  const pile = { id: 2, cells: [P(8, 1)] };
+  // clic dans la hutte, glisser vers la réserve : le départ est la case libre la plus proche de la réserve
+  assertEquals(edgeTile(hut, P(8, 1), [hut, pile]), P(2, 1)); // le côté est, à la hauteur de la réserve
+  const r = route({ start: P(0, 0), end: P(8, 1), buildings: [hut, pile] });
+  assertEquals(r.all[0].x >= 2 || r.all[0].y >= 2 || r.all[0].x < 0 || r.all[0].y < 0, true);
+  assertEquals(blockAt(r.all[0], [hut, pile]), null); // jamais sur un bâtiment
+  assertEquals(r.all[r.all.length - 1], P(7, 1)); // l'arrivée : le bord ouest de la réserve
+  assertEquals(r.linked.sort(), [1, 2]);
+  assertEquals(r.ok, true);
+  assertEquals(r.dangling, false);
+  // un bout qui ne touche rien : on le dit, sans bloquer
+  const lone = route({ start: P(0, 0), end: P(5, 0) });
+  assertEquals([lone.dangling, lone.ok, lone.linked], [true, true, []]);
+  // même bâtiment aux deux bouts : rien à tracer
+  assertEquals(route({ start: P(0, 0), end: P(1, 1), buildings: [hut] }).tiles, []);
+  assert(touches([P(5, 5)], (p) => p.x === 6 && p.y === 5));
+});
+
+Deno.test("chemins : cases gênées en rouge avec la raison, l'autre coude d'abord, le minerai ne gêne pas", () => {
+  const tree = P(3, 0);
+  const reasonOf = (p: { x: number; y: number }) => (p.x === tree.x && p.y === tree.y ? "plant_in_way" : null);
+  // le coude par le haut passe sur l'arbre : le jeu prend l'autre coude, sans rien refuser
+  const r = route({ start: P(0, 0), end: P(5, 3), reasonOf });
+  assertEquals(r.bad, []);
+  assertEquals(r.horizFirst, false);
+  assert(r.ok);
+  // deux coudes gênés : on garde le voulu, ses cases rouges disent pourquoi, rien n'est posable
+  const both = route({ start: P(0, 0), end: P(5, 3), reasonOf: (p) => ((p.x === 3 && p.y === 0) || (p.x === 0 && p.y === 2) ? "plant_in_way" : p.x === 4 && p.y === 3 ? "too_steep" : null) });
+  assertEquals(both.ok, false);
+  assert(both.bad.length >= 1 && both.bad.every((b) => b.reason === "plant_in_way" || b.reason === "too_steep"));
+  // un bâtiment sur le trajet : sol pris
+  const wall = route({ start: P(0, 0), end: P(5, 0), straight: true, buildings: [{ id: 9, cells: [P(2, 0)] }] });
+  assertEquals(wall.bad.map((b) => b.reason), ["ground_taken"]);
+  // un chemin déjà posé ne gêne plus et n'est pas reposé
+  const old = route({ start: P(0, 0), end: P(3, 0), hasPath: (p) => p.x === 1, reasonOf: (p) => (p.x === 1 ? "plant_in_way" : null) });
+  assertEquals(keys(old.tiles), "0,0 2,0 3,0");
+  assert(old.ok);
+});
+
+Deno.test("chemins : l'eau demande le pont de rondins, compte le bois et ses limites", () => {
+  const wet = (p: { x: number; y: number }) => p.x >= 2 && p.x <= 4;
+  const none = route({ start: P(0, 0), end: P(6, 0), isWater: wet, bridge: { cost: undefined, max: 16, wood: 50 } });
+  assertEquals([none.ok, none.bad.length, none.bad[0].reason], [false, 3, "need_bridge"]);
+  const ok = route({ start: P(0, 0), end: P(6, 0), isWater: wet, bridge: { cost: 2, max: 16, wood: 50 } });
+  assertEquals([ok.ok, ok.water, ok.wood], [true, 3, 6]);
+  const poor = route({ start: P(0, 0), end: P(6, 0), isWater: wet, bridge: { cost: 2, max: 16, wood: 4 } });
+  assertEquals([poor.ok, poor.short, poor.bad.length], [false, true, 0]);
+  const long = route({ start: P(0, 0), end: P(6, 0), isWater: wet, bridge: { cost: 2, max: 2, wood: 50 } });
+  assertEquals([long.ok, long.bad[0].reason], [false, "too_much_water"]);
+});
+
+Deno.test("chemins : effacer suit la même forme et ne touche que les chemins", () => {
+  const road = new Set(["1,0", "2,0", "5,0"]);
+  const gone = planErase({ start: P(0, 0), end: P(5, 0), buildings: [], hasPath: (p) => road.has(`${p.x},${p.y}`) });
+  assertEquals(keys(gone), "1,0 2,0 5,0");
+});

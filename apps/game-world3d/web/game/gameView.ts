@@ -23,6 +23,7 @@ import type { Mode, Scene3D } from "../scene.ts";
 import { groundPoint, inReach, segmentDistance } from "./aim.ts";
 import { sortBag } from "./bagLogic.ts";
 import { Hotbar, PATH } from "./hotbar.ts";
+import { type Route, planErase, planRoute, touches } from "./routing.ts";
 import { Hud, type Tip } from "./hud.ts";
 import { plantName } from "./names.ts";
 import { PlantFx } from "./plantFx.ts";
@@ -74,8 +75,13 @@ export class GameView {
   readonly works: Works;
   private tool: Tool | null = null;
   private turn = 0;
-  /** Drawing (left button) or erasing (right button) paths, from this tile. */
-  private stroke: { on: boolean; last: Point } | null = null;
+  /** Un tracé de chemin en cours (bouton gauche : poser, bouton droit : effacer), parti de cette case. */
+  private stroke: { on: boolean; start: Point } | null = null;
+  /** R : l'autre coude. Maj tenue : la ligne droite. */
+  private flip = false;
+  private shift = false;
+  /** Le dernier tracé calculé (pour le poser au relâchement) et sa clé. */
+  private plan: { route: Route | null; erase: Point[]; key: string } = { route: null, erase: [], key: "" };
   /** La barre rapide du monde en cours, et l'historique des poses (Ctrl+Z). */
   private hotbar: Hotbar | null = null;
   private history = new History((a) => this.session?.dispatch(a) ?? []);
@@ -116,6 +122,8 @@ export class GameView {
         return out;
       },
       blocked: (cells) => this.works.blocked(cells),
+      // les cases d'eau : un chemin y devient un pont de rondins (la règle `path` le compte)
+      water: (tiles) => tiles.filter((t) => this.works.groundOf([t])?.dry === false),
     };
     for (const o of [this.ring, this.square]) {
       o.visible = false;
@@ -219,6 +227,7 @@ export class GameView {
   private setTool(t: Tool | null): void {
     this.tool = t;
     this.stroke = null;
+    this.works.showRoute(null);
     this.ghostKey = "";
     this.works.ghost(null);
     this.hud?.setTool(t ? (t.kind === "path" ? "path" : t.id) : null);
@@ -354,15 +363,7 @@ export class GameView {
   private useTool(rules: Rules, s: GameSession, hud: Hud): void {
     const t = this.tool!, r = this.canvas.getBoundingClientRect();
     const mx = this.mouse.x - r.left, my = this.mouse.y - r.top;
-    if (t.kind === "path") {
-      const tile = this.aim.tile;
-      this.works.squares(tile ? [tile] : [], this.stroke && !this.stroke.on ? RED : GOLD);
-      if (tile && this.stroke && (tile.x !== this.stroke.last.x || tile.y !== this.stroke.last.y)) {
-        this.trace(lineTiles(this.stroke.last, tile), this.stroke.on);
-        this.stroke.last = tile;
-      }
-      return hud.tip(null);
-    }
+    if (t.kind === "path") return this.useRoute(rules, s, hud, mx, my);
     const sr = this.series;
     if (sr?.one && this.aim.tile && (this.aim.tile.x !== sr.last.x || this.aim.tile.y !== sr.last.y)) {
       // la ligne : chaque case entre la dernière et la souris reçoit un bâtiment
@@ -390,12 +391,79 @@ export class GameView {
     hud.tip({ name: def.name, gives: this.ghostWhy || say(rules, "ui_place_ok"), hint: "", far: !!this.ghostWhy, item: null }, mx, my);
   }
 
-  private trace(tiles: Point[], on: boolean): void {
-    const s = this.session;
-    if (!s) return;
-    // tiles that are already right are not asked for; water and buildings are not walked on
-    const list = tiles.filter((t) => !!s.state.paths[tileKey(t.x, t.y)] !== on && (!on || this.works.groundOf([t])?.dry));
-    if (list.length) s.dispatch({ type: "path", tiles: list, on });
+  /** Le monde vu par le calcul du tracé : bâtiments, chemins, sol, eau, pont. */
+  private routeWorld(rules: Rules, st: GameSession["state"]) {
+    const water = (p: Point) => this.works.groundOf([p])?.dry === false;
+    const bridge = (() => {
+      let cost: number | undefined;
+      for (const id of st.unlocks) {
+        const b = rules.unlocks.find((u) => u.id === id)?.effects.bridge;
+        if (b !== undefined) cost = Math.min(cost ?? b, b);
+      }
+      return { cost, max: rules.settings.bridgeMax ?? 16, wood: count(st.inventory, "wood") };
+    })();
+    return {
+      buildings: st.placed.map((p) => ({ id: p.id, cells: p.cells })),
+      hasPath: (p: Point) => !!st.paths[tileKey(p.x, p.y)],
+      reasonOf: (p: Point) => {
+        const r = this.works.blocked([p]);
+        return r === "water_here" ? null : r; // l'eau se compte à part : pont de rondins
+      },
+      isWater: water,
+      bridge,
+    };
+  }
+
+  /** Chaque image avec l'outil sentier : la case visée, ou le tracé entier (fantôme) tant que le bouton est tenu. */
+  private useRoute(rules: Rules, s: GameSession, hud: Hud, mx: number, my: number): void {
+    const tile = this.aim.tile, st = s.state;
+    if (!this.stroke || !tile) {
+      this.plan = { route: null, erase: [], key: "" };
+      this.works.showRoute(null);
+      this.works.squares(tile ? [tile] : [], GOLD);
+      return hud.tip(null);
+    }
+    const world = this.routeWorld(rules, st), { start, on } = this.stroke;
+    const key = JSON.stringify([start, tile, on, this.flip, this.shift, Object.keys(st.paths).length, st.placed.length, world.bridge.wood]);
+    if (key !== this.plan.key) {
+      const input = { start, end: tile, flip: this.flip, straight: this.shift, ...world };
+      if (on) this.plan = { route: planRoute(input), erase: [], key };
+      else this.plan = { route: null, erase: planErase(input), key };
+      const r = this.plan.route;
+      this.works.showRoute({
+        good: on ? r!.tiles.filter((t) => !r!.bad.some((b) => b.tile.x === t.x && b.tile.y === t.y)) : this.plan.erase,
+        bad: on ? r!.bad.map((b) => b.tile) : [],
+        erase: !on,
+        links: (r?.linked ?? []).map((id) => st.placed.find((p) => p.id === id)?.cells ?? []).filter((c) => c.length),
+        on: (x, y) => !!st.paths[tileKey(x, y)],
+      });
+    }
+    const r = this.plan.route;
+    if (!r) {
+      hud.tip({ name: say(rules, "ui_route_erase", { n: this.plan.erase.length }), gives: "", hint: "", far: true, item: null }, mx, my);
+      return;
+    }
+    const names = r.linked.map((id) => rules.builds.find((b) => b.id === st.placed.find((p) => p.id === id)?.build)?.name ?? "").filter(Boolean);
+    const hint = r.bad.length ? say(rules, r.bad[0].reason, { n: rules.settings.bridgeMax }) : r.short ? say(rules, "ui_route_wood", { n: r.wood, have: world.bridge.wood }) : r.water ? say(rules, "ui_route_bridge", { n: r.wood, have: world.bridge.wood }) : r.dangling ? say(rules, "ui_route_dangling") : "";
+    hud.tip({ name: say(rules, "ui_route_cells", { n: r.tiles.length }), gives: names.length ? say(rules, "ui_route_links", { names: names.join(", ") }) : "", hint, far: !r.ok && (r.bad.length > 0 || r.short), item: null }, mx, my);
+  }
+
+  /** Le bouton est relâché : le tracé est posé d'un coup, ou refusé en disant pourquoi. */
+  private endRoute(): void {
+    const s = this.session, st = this.stroke, p = this.plan;
+    this.stroke = null;
+    this.works.showRoute(null);
+    this.plan = { route: null, erase: [], key: "" };
+    if (!s || !st || !this.rules || !this.hud) return;
+    if (!st.on) {
+      if (p.erase.length) s.dispatch({ type: "path", tiles: p.erase, on: false });
+      return;
+    }
+    const r = p.route;
+    if (!r || !r.tiles.length) return;
+    if (r.bad.length) this.hud.message(say(this.rules, r.bad[0].reason, { n: this.rules.settings.bridgeMax }), "bad");
+    else if (r.short) this.hud.message(say(this.rules, "ui_route_wood", { n: r.wood, have: count(s.state.inventory, "wood") }), "bad");
+    else s.dispatch({ type: "path", tiles: r.tiles, on: true });
   }
 
   /** E held near a site: the work goes on; its bar is the ring at the mouse. */
@@ -421,7 +489,9 @@ export class GameView {
     if (this.dwell < TIP_DELAY) return hud.tip(null);
     const def = rules.builds.find((b) => b.id === p.build)!;
     const f = flows(s.state, rules).buildings.find((b) => b.id === p.id);
-    const cause = f?.why && p.built ? say(rules, f.why.code, f.why.vars) : "";
+    const roadRole = def.role === "home" || def.role === "depot" || def.role === "post" || !!def.workshop;
+    const noRoad = p.built && roadRole && !touches(p.cells, (c) => !!s.state.paths[tileKey(c.x, c.y)]);
+    const cause = f?.why && p.built ? say(rules, f.why.code, f.why.vars) : noRoad ? say(rules, "ui_no_road") : "";
     let line = "", hint = say(rules, "ui_take_back");
     if (!p.built) line = say(rules, "ui_site", { n: Math.round(p.progress * 100) });
     else if (def.role === "post" || def.workshop) {
@@ -440,9 +510,15 @@ export class GameView {
     const s = this.session, tile = this.aim.tile;
     if (!s) return;
     if (this.tool?.kind === "path") {
+      // le clic droit pendant un tracé le défait ; sinon il commence l'effacement
+      if (this.stroke?.on && button === 2) {
+        this.stroke = null;
+        this.works.showRoute(null);
+        return;
+      }
       if (!tile) return;
-      this.stroke = { on: button === 0, last: tile };
-      this.trace([tile], button === 0);
+      this.stroke = { on: button === 0, start: tile };
+      this.flip = false;
     } else if (this.tool) {
       if (button === 2) return this.setTool(null);
       const a = this.placing(), piece = a && this.place(a);
@@ -782,6 +858,7 @@ export class GameView {
     const c = this.canvas;
     c.addEventListener("pointermove", (e) => {
       this.mouse = { x: e.clientX, y: e.clientY, inside: true };
+      this.shift = e.shiftKey;
     });
     c.addEventListener("pointerleave", () => (this.mouse.inside = false));
     c.addEventListener("pointerdown", (e) => {
@@ -792,7 +869,7 @@ export class GameView {
     });
     const stop = () => {
       this.holding = false;
-      this.stroke = null;
+      if (this.stroke) this.endRoute();
       this.endSeries();
     };
     window.addEventListener("pointerup", stop);
@@ -800,6 +877,7 @@ export class GameView {
     window.addEventListener("pagehide", () => this.session?.save());
     window.addEventListener("visibilitychange", () => document.hidden && this.session?.save());
     window.addEventListener("keydown", (e) => {
+      this.shift = e.shiftKey;
       if (this.scene.mode !== "player" || (e.target as HTMLElement).closest?.("input[type=text], select, textarea")) return;
       if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "z" || e.key.toLowerCase() === "y")) {
         // les lettres se lisent par e.key : le Z de l'AZERTY n'est pas la même touche que sur QWERTY
@@ -821,11 +899,16 @@ export class GameView {
         this.setTool(null);
         this.hud?.toggleBuilds();
       } else if (e.code === "KeyC" && !e.repeat) this.setTool(this.tool?.kind === "path" ? null : { kind: "path" });
+      else if (e.code === "KeyR" && !e.repeat && this.tool?.kind === "path") this.flip = !this.flip; // l'autre coude
       else if (e.code === "KeyR" && !e.repeat && this.tool) this.turn = (this.turn + (e.shiftKey ? 3 : 1)) % 4;
       else if (e.code === "KeyP" && !e.repeat) this.hud?.toggleFlows();
       else if (e.code === "KeyJ" && !e.repeat) this.hud?.toggleJournal();
       else if (e.code === "Escape") {
-        if (this.tool) this.setTool(null);
+        if (this.stroke) {
+          // le tracé en cours est annulé, l'outil reste en main
+          this.stroke = null;
+          this.works.showRoute(null);
+        } else if (this.tool) this.setTool(null);
         else {
           this.hud?.closePanel();
           this.hud?.closeFlows();
@@ -835,6 +918,7 @@ export class GameView {
       else if (e.code === "KeyF") this.holding = true;
     });
     window.addEventListener("keyup", (e) => {
+      this.shift = e.shiftKey;
       if (e.code === "KeyF") this.holding = false;
       else if (e.code === "KeyE") this.working = false;
     });
