@@ -2,7 +2,7 @@
  * Les données des constructions posables de l'âge 1, dans les formats de papa :
  * une config `generator-building` (une seule case, aucune phase de croissance),
  * un look et un kit `asset-voxel-building`. Ce fichier est la SOURCE : le script
- * `outils/batiments/ecrire-configs.ts` en écrit les JSON dans
+ * `apps/game-world3d/tools/write-configs.ts` en écrit les JSON dans
  * `iso-config/batiments-posables/` (un test vérifie qu'ils restent identiques).
  *
  * Pourquoi une seule case par config : le générateur de papa fait pousser les
