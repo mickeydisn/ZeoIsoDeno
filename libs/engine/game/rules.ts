@@ -19,6 +19,7 @@ import {
   type HarvestRule,
   type ItemDef,
   type ObjectiveDef,
+  type OrderDef,
   OBJECTIVE_LINES,
   type ObjectiveLine,
   type Recipe,
@@ -304,7 +305,16 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         seconds: r.num(x.seconds, `${w}.workshop.seconds`, 10, 0.1, 3600),
         inCap: Math.floor(r.num(x.inCap, `${w}.workshop.inCap`, 20, 1, 10000)),
         outCap: Math.floor(r.num(x.outCap, `${w}.workshop.outCap`, 20, 1, 10000)),
+        ...(x.byCap !== undefined ? { byCap: Math.floor(r.num(x.byCap, `${w}.workshop.byCap`, 8, 1, 10000)) } : {}),
       };
+      if (x.aux !== undefined) {
+        const a = isObject(x.aux) ? x.aux : {};
+        const item = r.str(a.item, `${w}.workshop.aux.item`);
+        const saves = r.str(a.saves, `${w}.workshop.aux.saves`);
+        if (!itemIds.has(item)) r.bad(`${w}.workshop.aux.item`, `unknown item "${item}"`);
+        if (!ws.in.some((i) => i.id === saves)) r.bad(`${w}.workshop.aux.saves`, `"${saves}" is not an input`);
+        ws.aux = { item, saves, n: Math.floor(r.num(a.n, `${w}.workshop.aux.n`, 1, 1, 100)) };
+      }
       b.workshop = ws;
     }
     if (e.school !== undefined) {
@@ -324,6 +334,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       };
     }
     if (e.needWater !== undefined) b.needWater = e.needWater === true;
+    if (e.salvage !== undefined) b.salvage = r.stacks(e.salvage, `${w}.salvage`, itemIds);
     if (role === "school" && !b.school) r.bad(w, "a school needs `school`");
     if (b.school && role !== "school") r.bad(w, "`school` belongs to the role \"school\"");
     if (role === "home" || role === "house") {
@@ -492,6 +503,39 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   });
   checkChains(r, rules.objectives);
 
+  // orders of the capsule (optional)
+  if (src.orders !== undefined) {
+    const orders: OrderDef[] = [];
+    const ids = new Set<string>();
+    r.list(src.orders, "orders").forEach((e, i) => {
+      const w = `orders[${i}]`;
+      if (!isObject(e)) return r.bad(w, "expected an object");
+      const id = r.str(e.id, `${w}.id`);
+      if (!id || ids.has(id)) return r.bad(w, `order id "${id}" empty or twice`);
+      ids.add(id);
+      const item = typeof e.item === "string" && itemIds.has(e.item) ? e.item : "";
+      if (!item) r.bad(`${w}.item`, `unknown item ${JSON.stringify(e.item)}`);
+      const plans = r.list(e.plans, `${w}.plans`).filter((p): p is string => {
+        const ok = typeof p === "string" && unlockIds.has(p);
+        if (!ok) r.bad(`${w}.plans`, `unknown unlock ${JSON.stringify(p)}`);
+        return ok;
+      });
+      orders.push({
+        id,
+        text: r.str(e.text, `${w}.text`, id),
+        age: Math.floor(r.num(e.age, `${w}.age`, 1, 1, 100)),
+        item,
+        perMin: r.num(e.perMin, `${w}.perMin`, 1, 0.1, 1e6),
+        seconds: r.num(e.seconds, `${w}.seconds`, 60, 1, 36000),
+        plans,
+      });
+    });
+    rules.orders = orders;
+    for (const code of orders.length ? ["order_unknown", "order_busy", "order_none", "order_choose", "plan_unknown"] : []) {
+      if (!isObject(src.texts) || !(code in src.texts)) r.bad(`texts.${code}`, "missing (the file has orders)");
+    }
+  }
+
   // texts
   if (isObject(src.texts)) {
     for (const [k, v] of Object.entries(src.texts)) {
@@ -499,6 +543,17 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       else r.bad(`texts.${k}`, "expected a text");
     }
   } else r.bad("texts", "missing");
+  // start: the wreck beside the player
+  if (src.start !== undefined) {
+    const st = isObject(src.start) ? src.start : {};
+    if (!isObject(src.start)) r.bad("start", "expected an object");
+    const wr = isObject(st.wreck) ? st.wreck : null;
+    if (wr) {
+      const build = typeof wr.build === "string" && buildIds.has(wr.build) ? wr.build : null;
+      if (!build) r.bad("start.wreck.build", "unknown build");
+      else rules.start = { wreck: { build, dx: Math.floor(r.num(wr.dx, "start.wreck.dx", 2, -50, 50)), dy: Math.floor(r.num(wr.dy, "start.wreck.dy", 0, -50, 50)) } };
+    }
+  }
   for (const code of REQUIRED_TEXTS) if (!(code in rules.texts)) r.bad(`texts.${code}`, "missing");
   for (const b of rules.builds) {
     const code = b.extractor?.fewCode;
@@ -514,6 +569,8 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       else oreOf.set(item, u.id);
     }
   }
+  if (rules.builds.some((b) => b.workshop?.byCap !== undefined) && !("byproduct_full" in rules.texts)) r.bad("texts.byproduct_full", "missing (some workshop has a by-product)");
+  if (rules.builds.some((b) => b.workshop?.byCap !== undefined) && !("byproduct_near" in rules.texts)) r.bad("texts.byproduct_near", "missing (some workshop has a by-product)");
   if (oreOf.size && !("ore_unknown" in rules.texts)) r.bad("texts.ore_unknown", "missing (some research opens an ore)");
 
   checkNoDeadEnd(r, rules);
@@ -560,6 +617,10 @@ function checkCondition(r: Reader, v: unknown, where: string, c: CondCtx): Condi
     case "seen": {
       const item = known(v.item, c.itemIds, "item");
       return item ? { type: "seen", item } : null;
+    }
+    case "salvaged": {
+      const build = known(v.build, c.buildIds, "build");
+      return build ? { type: "salvaged", build } : null;
     }
     case "age":
       return { type: "age", n: n() };
@@ -701,6 +762,7 @@ export const nameOf = (rules: Rules, id: string) => itemOf(rules, id)?.name ?? i
 export const buildOf = (rules: Rules, id: string) => rules.builds.find((b) => b.id === id);
 export const recipeOf = (rules: Rules, id: string) => rules.recipes.find((x) => x.id === id);
 export const unlockOf = (rules: Rules, id: string) => rules.unlocks.find((u) => u.id === id);
+export const orderOf = (rules: Rules, id: string) => rules.orders?.find((o) => o.id === id);
 export const objectiveOf = (rules: Rules, id: string) => rules.objectives.find((o) => o.id === id);
 
 /**
@@ -790,10 +852,13 @@ export function formatRules(rules: Rules): string {
       workshop: b.workshop,
       school: b.school,
       boost: b.boost,
+      salvage: b.salvage,
     })),
     objectives: rules.objectives,
     unlocks: rules.unlocks,
+    orders: rules.orders,
     texts: rules.texts,
+    start: rules.start,
   };
   return pretty(body) + "\n";
 }

@@ -20,7 +20,7 @@ Deno.test("tutorial: every step is a quest of the rules, and every text exists",
 Deno.test("tutorial: walk, then wood, one step at a time", () => {
   assertEquals(guide(start(), rules, 0, null)?.id, "walk");
   const g = guide(start(), rules, WALK, null)!;
-  assertEquals([g.id, g.item, g.at, g.of], ["wood", "wood", 2, STEPS.length]);
+  assertEquals([g.id, g.item, g.at, g.of], ["wood", "wood", STEPS.findIndex((s) => s.id === "wood") + 1, STEPS.length]);
 });
 
 Deno.test("tutorial: a building goes from gathering to the menu, the place, the site", () => {

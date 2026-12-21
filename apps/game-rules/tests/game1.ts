@@ -9,6 +9,7 @@ import { Bot } from "./bot.ts";
 export function playFirstGame(rules: Rules, pause = 1): Bot {
   const bot = new Bot(rules, pause);
   bot.think(8); // looks around, finds the keys
+  bot.salvage(); // first step: search the capsule
   bot.ensure("wood", 5);
   bot.ensure("stone", 3);
   bot.build("slab", { x: -3, y: 1 });
@@ -16,6 +17,13 @@ export function playFirstGame(rules: Rules, pause = 1): Bot {
   bot.ensure("wood", 2);
   bot.ensure("stone", 1);
   bot.craftAtSlab("axe");
+  // the next two steps of the first quests: a flint pick for the stone, a flint knife for the grass
+  bot.ensureRopes(1);
+  bot.ensure("wood", 3);
+  bot.ensure("stone", 3);
+  bot.ensure("fiber", 2);
+  bot.craftAtSlab("pickaxe");
+  bot.craftAtSlab("knife");
   const fire = bot.build("campfire", { x: 2, y: 2 });
   const hut = bot.build("hut", { x: 3, y: -2 });
   // the post and the pile: gather while the citizen walks in

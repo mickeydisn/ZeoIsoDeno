@@ -155,8 +155,10 @@ export interface Settings {
   cameraSpeed: number;
   /** Zoom de départ en pixels par case : 24 (loin) à 90 (près). */
   startZoom: number;
-  /** 0 à 1. Le jeu n'a pas encore de son : le réglage est gardé pour plus tard. */
+  /** 0 à 1 (game/sound.ts). */
   volume: number;
+  /** Sound cut, the volume kept. */
+  muted: boolean;
   keys: Keys;
 }
 
@@ -169,7 +171,7 @@ export const LIMITS = {
 } as const;
 
 export function defaultSettings(): Settings {
-  return { version: SETTINGS_VERSION, quality: "moyenne", brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, volume: 0.7, keys: defaultKeys() };
+  return { version: SETTINGS_VERSION, quality: "moyenne", brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, volume: 0.7, muted: false, keys: defaultKeys() };
 }
 
 /** Un nombre dans ses limites, arrondi à son pas ; sinon la valeur d'origine. */
@@ -200,6 +202,7 @@ export function normalizeSettings(raw: unknown): Settings {
     cameraSpeed: round(number(r.cameraSpeed, LIMITS.cameraSpeed, d.cameraSpeed)),
     startZoom: round(number(r.startZoom, LIMITS.startZoom, d.startZoom)),
     volume: round(number(r.volume, LIMITS.volume, d.volume)),
+    muted: r.muted === true,
     keys,
   };
 }

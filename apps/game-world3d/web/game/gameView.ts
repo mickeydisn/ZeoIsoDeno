@@ -16,7 +16,7 @@ import { flows, placesOf, reachOf } from "@iso-engine/game/flows.ts";
 import { centerOf, linked, tileKey } from "@iso-engine/game/graph.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { reduce } from "@iso-engine/game/state.ts";
-import type { Action, BuildDef, GameEvent, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
+import type { Action, BuildDef, GameEvent, GameState, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { ChunkWorld, PlantRef } from "../chunks.ts";
 import { footprintSize } from "../placeable.ts";
 import { isOre } from "../flora.ts";
@@ -31,6 +31,8 @@ import { PlantFx } from "./plantFx.ts";
 import { GameSession } from "./session.ts";
 import { lineTiles } from "./trails.ts";
 import { History, type Piece } from "./undo.ts";
+import { alertsOf } from "./alerts.ts";
+import { newCauses, sound, workshopLoudness } from "./sound.ts";
 import { hasWindow } from "./machine.ts";
 import type { Guide } from "./tutorial.ts";
 import { TutorialView } from "./tutorialView.ts";
@@ -182,6 +184,7 @@ export class GameView {
     this.host.classList.toggle("jeu", mode !== "free" && !!this.hud);
     if (mode === "free") {
       this.session?.save();
+      sound.ambient(false);
       this.hud?.show(false);
       this.holding = false;
       this.setTool(null);
@@ -196,7 +199,7 @@ export class GameView {
     if (this.session?.worldId !== id) {
       this.session?.save();
       const pos = this.scene.player.pos;
-      this.session = new GameSession(this.rules, id, this.store, this.view, { start: { x: pos.x, y: pos.z } });
+      this.session = new GameSession(this.rules, id, this.store, this.view, { start: { x: pos.x, y: pos.z }, wreck: true });
       this.session.onEvents = (events, action) => this.events(events, action);
     }
     const s = this.session;
@@ -631,6 +634,8 @@ export class GameView {
   forget(): void {
     this.session?.save();
     this.session = null;
+    this.heard = null;
+    sound.ambient(false);
     this.applied.clear();
     this.covered.clear();
     this.world.taken.clear();
@@ -642,7 +647,8 @@ export class GameView {
     const s = this.session;
     if (!s) return;
     const pos = this.scene.player.pos;
-    s.restart({ start: { x: pos.x - this.world.tileShift / 2, y: pos.z - this.world.tileShift / 2 } });
+    this.heard = null;
+    s.restart({ start: { x: pos.x - this.world.tileShift / 2, y: pos.z - this.world.tileShift / 2 }, wreck: true });
     this.setTool(null);
     this.history.clear();
     this.works.clear();
@@ -671,6 +677,7 @@ export class GameView {
   private events(events: GameEvent[], _action: Action): void {
     const hud = this.hud;
     if (!hud || !this.session || !this.rules) return;
+    sound.events(events);
     for (const e of events) {
       switch (e.type) {
         case "gesture":
@@ -712,6 +719,9 @@ export class GameView {
           if (o) hud.celebrate(o.text);
           break;
         }
+        case "byproductNear":
+          hud.message(say(this.rules, "byproduct_near", { item: nameOf(this.rules, e.item) }), "bad");
+          break;
         case "ageUp":
           hud.message(this.rules.ages.find((a) => a.id === e.age)?.name ?? "", "good");
           break;
@@ -723,6 +733,23 @@ export class GameView {
 
   // ---------- each frame ----------
 
+  /** The causes already shouted, and the time to the next look at the village. */
+  private heard: Set<string> | null = null;
+  private listenIn = 0;
+
+  /** The sounds that come from the village, looked at once a second or so: a new stuck cause, a workshop working near by. */
+  private hearVillage(dt: number, state: GameState, rules: Rules, me: { x: number; y: number }): void {
+    sound.ambient(true);
+    this.listenIn -= dt;
+    if (this.listenIn > 0) return;
+    this.listenIn = 1.2;
+    const stuck = alertsOf(state, rules, (code) => code).filter((a) => a.level === "stuck").map((a) => a.code);
+    if (newCauses(this.heard, stuck).length) sound.play("alert");
+    this.heard = new Set(stuck);
+    const ids = new Set(flows(state, rules).buildings.filter((f) => f.status === "ok" && rules.builds.find((b) => b.id === f.build)?.workshop).map((f) => f.id));
+    sound.play("workshop", workshopLoudness(me, state.placed.filter((b) => ids.has(b.id))));
+  }
+
   private frame(dt: number): void {
     const s = this.session, hud = this.hud, rules = this.rules;
     this.fx.update(dt);
@@ -733,6 +760,7 @@ export class GameView {
     s.move(me.x, me.y, dt);
     s.update(dt);
     hud.render(s.state);
+    this.hearVillage(dt, s.state, rules, me);
 
     this.syncWorks(dt);
     this.works.update(dt, s.state, rules);

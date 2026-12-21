@@ -184,6 +184,9 @@ export const NOISE_INFO: Record<
   },
 };
 
+/** Peak settings that an older file may lack: the default (no effect) is used without a note. */
+export const PEAK_OPTIONAL = ["riverWarp", "riverWarpSize", "riverWidth", "riverBank", "riverSand", "riverFord"];
+
 export const PEAK_FIELDS: MapField[] = [
   {
     key: "riverPeak",
@@ -218,6 +221,54 @@ export const PEAK_FIELDS: MapField[] = [
     min: 0,
     max: 100,
     hint: "Depth on the river's banks.",
+  },
+  {
+    key: "riverWarp",
+    label: "River meander",
+    kind: "num",
+    min: 0,
+    max: 200,
+    hint: "Tiles the river is pushed sideways by a slow noise: 0 = straight, 30 = meanders.",
+  },
+  {
+    key: "riverWarpSize",
+    label: "Meander length",
+    kind: "num",
+    min: 4,
+    max: 500,
+    hint: "Wavelength (tiles) of the meanders.",
+  },
+  {
+    key: "riverWidth",
+    label: "Width change",
+    kind: "num",
+    min: 0,
+    max: 0.9,
+    hint: "How much the river's width changes along its way (0: constant).",
+  },
+  {
+    key: "riverBank",
+    label: "Bank roughness",
+    kind: "num",
+    min: 0,
+    max: 0.9,
+    hint: "Small irregularities of the banks (0: smooth).",
+  },
+  {
+    key: "riverSand",
+    label: "Sand bars",
+    kind: "num",
+    min: 0,
+    max: 3,
+    hint: "Width of the sand bars on the banks, in river widths (0: none).",
+  },
+  {
+    key: "riverFord",
+    label: "Fords",
+    kind: "num",
+    min: 0,
+    max: 0.5,
+    hint: "Share of the river that is a shallow gravel ford, walkable (0: none).",
   },
   {
     key: "talusPeak",
@@ -484,6 +535,12 @@ function gameDefaults(): MapConf {
       riverErosion: .55,
       riverDepth: 3,
       riverBase: 1,
+      riverWarp: 0,
+      riverWarpSize: 48,
+      riverWidth: 0,
+      riverBank: 0,
+      riverSand: 0,
+      riverFord: 0,
       talusPeak: .04,
       talusErosion: .55,
       talusHeight: 10,
@@ -800,8 +857,13 @@ export function checkRelief(
       c.note(key, "missing, set to the defaults");
       return structuredClone(fb);
     }
+    // the river settings added later are optional: an old file keeps the straight river without a note
+    const old = Object.fromEntries(
+      PEAK_OPTIONAL.map((k) => [k, (fb as Record<string, unknown>)[k]]),
+    );
+    const given = key === "peak" ? { ...old, ...(raw[key] as Raw) } : raw[key] as Raw;
     c.unknown(raw[key] as Raw, specs.map((f) => f.key), key);
-    return fields(c, raw[key] as Raw, specs, fb, `${key}.`);
+    return fields(c, given as Raw, specs, fb, `${key}.`);
   };
   const peak = sub("peak", PEAK_FIELDS, d.peak);
   const curve = sub("curve", CURVE_FIELDS, d.curve);

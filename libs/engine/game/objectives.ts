@@ -9,9 +9,10 @@
  * a past event: a loaded game finds the same objectives as the one that was saved.
  */
 import type { Ctx } from "./ctx.ts";
-import { objectiveOf } from "./rules.ts";
+import { createRng } from "../core/rng.ts";
+import { objectiveOf, orderOf, unlockOf } from "./rules.ts";
 import { perMinute } from "./stats.ts";
-import { OBJECTIVE_LINES, type Condition, type GameState, type ObjectiveDef, type Rules } from "./types.ts";
+import { OBJECTIVE_LINES, type Condition, type GameState, type ObjectiveDef, type OrderDef, type Rules } from "./types.ts";
 
 /** How far a condition is: `have` out of `need`, in the unit of the condition. */
 export function progressOf(cond: Condition, s: GameState, rules: Rules): { have: number; need: number } {
@@ -31,6 +32,9 @@ export function progressOf(cond: Condition, s: GameState, rules: Rules): { have:
       return { have: s.unlocks.includes(cond.unlock) ? 1 : 0, need: 1 };
     case "seen":
       return { have: (s.seen ?? []).includes(cond.item) ? 1 : 0, need: 1 };
+    case "salvaged":
+      // the wreck is a site that has not been worked to its end yet
+      return { have: s.placed.some((p) => p.build === cond.build && !p.built) ? 0 : 1, need: 1 };
     case "age":
       return { have: s.age, need: cond.n };
     case "rate":
@@ -96,4 +100,60 @@ export function updateObjectives(c: Ctx) {
       c.events.push({ type: "objectiveDone", id: o.id, line, next: o.next ?? null });
     }
   }
+}
+
+// ---------- the orders of the capsule ----------
+
+/** How many plans the player chooses from. */
+export const PLANS_OFFERED = 3;
+
+/** The plans of an order that can still be given: not done, and not the research running. */
+function plansLeft(s: GameState, o: OrderDef): string[] {
+  return o.plans.filter((id, i) => !s.unlocks.includes(id) && s.research?.unlock !== id && o.plans.indexOf(id) === i);
+}
+
+/** The orders the player can take now: of this age or before, not fulfilled, with a plan left to give. */
+export function openOrders(s: GameState, rules: Rules): OrderDef[] {
+  return (rules.orders ?? []).filter((o) => o.age <= s.age && !(s.ordersDone ?? []).includes(o.id) && plansLeft(s, o).length > 0);
+}
+
+/**
+ * The plans an order gives: drawn from the seed of the game and the name of the order only, so the
+ * same game always gets the same three, and no draw of the rest of the game is moved.
+ */
+export function drawPlans(s: GameState, o: OrderDef): string[] {
+  let seed = s.seed | 0;
+  for (const ch of o.id) seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619);
+  const rng = createRng(seed);
+  const left = plansLeft(s, o);
+  const out: string[] = [];
+  while (left.length && out.length < PLANS_OFFERED) out.push(left.splice(Math.floor(rng() * left.length), 1)[0]);
+  return out;
+}
+
+/** The plans still to choose from: the ones offered that were not researched since. */
+export const offeredPlans = (s: GameState, rules: Rules): string[] =>
+  (s.offer ?? []).filter((id) => !s.unlocks.includes(id) && !!unlockOf(rules, id));
+
+/**
+ * Counts the time the pace of the order taken has held; a pace that falls puts it back to zero.
+ * Called at each step of time.
+ */
+export function stepOrder(c: Ctx, dt: number) {
+  const { s, rules } = c;
+  if (s.offer && !offeredPlans(s, rules).length) delete s.offer; // all researched in the meantime
+  if (!s.order) return;
+  const o = orderOf(rules, s.order.id);
+  if (!o) {
+    delete s.order; // the rules no longer have it
+    return;
+  }
+  const rate = Math.round(perMinute(s, rules, o.item, "in", "building") * 10) / 10;
+  s.order.held = rate >= o.perMin ? s.order.held + dt : 0;
+  if (s.order.held < o.seconds - 1e-6) return;
+  const plans = drawPlans(s, o);
+  delete s.order;
+  (s.ordersDone ??= []).push(o.id);
+  if (plans.length) s.offer = plans;
+  c.events.push({ type: "orderDone", order: o.id, plans });
 }

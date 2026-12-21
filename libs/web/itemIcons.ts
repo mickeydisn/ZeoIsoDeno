@@ -23,10 +23,18 @@ export function colorOf(id: string): string {
 /** Is there a painted picture for this id? */
 export const hasPicture = (id: string): boolean => id in ITEM_PICTURES;
 
+/** Items with no painted picture yet borrow a near one (see "Icônes à faire" in agents/lots/fabrications-objectifs.md). */
+export const NEAR_PICTURE: Record<string, string> = {
+  pickaxe: "axe", knife: "axe", torch: "wood", basket: "rope", peg: "wood", thatch: "fiber", bucket: "rope",
+  pot: "clay", hinge: "nail", wheel: "plank", lamp: "resin",
+};
+
 let sack = "";
 /** The icon of an item as an image address; an item with no picture yet gets a plain leather sack. */
 export function iconUrl(id: string): string {
   if (ITEM_PICTURES[id]) return ITEM_PICTURES[id];
+  const near = NEAR_PICTURE[id];
+  if (near && ITEM_PICTURES[near]) return ITEM_PICTURES[near];
   if (sack) return sack;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 96;

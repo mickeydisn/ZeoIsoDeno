@@ -142,6 +142,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       built: e.built === true,
       store: stacks(e.store, "placed.store"),
       input: stacks(e.input, "placed.input"),
+      ...(e.by !== undefined ? { by: stacks(e.by, "placed.by") } : {}),
       worker: isNum(e.worker) ? e.worker : null,
       supply: isNum(e.supply) ? e.supply : null,
       ...(cleanConf(e.conf) ? { conf: cleanConf(e.conf) } : {}),
@@ -288,6 +289,12 @@ export function parse(text: string): { state: GameState | null; problems: string
       recent,
     },
     done: strings(r.done, "done"),
+    ...(isObj(r.order) && typeof r.order.id === "string"
+      ? { order: { id: r.order.id, held: isNum(r.order.held) ? Math.max(0, r.order.held) : 0 } }
+      : {}),
+    ...(r.offer !== undefined ? { offer: strings(r.offer, "offer") } : {}),
+    ...(isNum(r.plansRefused) ? { plansRefused: Math.max(0, Math.floor(r.plansRefused)) } : {}),
+    ...(r.ordersDone !== undefined ? { ordersDone: strings(r.ordersDone, "ordersDone") } : {}),
     unlocks: strings(r.unlocks, "unlocks"),
     lastGesture: isNum(r.lastGesture) ? r.lastGesture : -1e9,
   };

@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "archetype": "camp",
+  "archetype": "camp_dessin",
   "style": "lowpoly",
-  "description": "A painted totem pole",
+  "description": "A carved and painted totem pole",
   "palette": {},
   "params": {
     "piece": "totem",
     "scale": [
-      0.96,
-      1.08
+      0.97,
+      1.06
     ]
   }
 }

@@ -20,9 +20,10 @@ Deno.test("game rules file: 0 problem on the real prehistoire.json, and its text
   assertEquals(rules.items.filter((i) => !i.tool).map((i) => i.id), [
     "wood", "stone", "fiber", "rope", "tablet", // age 1
     "plank", "cutstone", "bark", "iron_ore", "copper_ore", "coal", "iron_ingot", "copper_ingot", // age 2
+    "sawdust", "ash", // by-products of the carpenter and the kiln
     "clay", "brick", "flax", "cloth", "resin", "tar", // âge 2 : argile, lin et résine donnent briques, toile et goudron
     "soot", // âge 2 : la fiole de suie (charbon + argile)
-    "nail", "beam", "grain", "bread", "scroll", // âge 3 : clous, poutre, blé, pain, fiole de métal
+    "nail", "beam", "grain", "bread", "scroll", "torch", "basket", "peg", "thatch", "bucket", "pot", "hinge", "wheel", "lamp", // piquet, chaume, seau, pot, charnière, roue, lampe : âge 3 : clous, poutre, blé, pain, fiole de métal
     "root", "meat", "hide", "cooked_meat", "smoked_meat", "milk", "seed_tree", // food: gathering, hunting, cooking, the goats and the seeds
   ]);
   assert(rules.items.filter((i) => !i.tool).every((i) => i.color), "every item has its colour");

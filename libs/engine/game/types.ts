@@ -130,6 +130,10 @@ export interface WorkshopDef {
   /** Max pieces waiting: of each input item (`inCap`), and in the whole output stock (`outCap`). */
   inCap: number;
   outCap: number;
+  /** By-products: when set, the outputs after the first have their own heap, `byCap` pieces of each at most. */
+  byCap?: number;
+  /** An extra input, never required: `n` of `item` (a by-product) replace one piece of the input `saves`. */
+  aux?: { item: string; n: number; saves: string };
 }
 
 /**
@@ -179,6 +183,11 @@ export interface BuildDef {
   max?: number;
   /** Once built, the age becomes this. */
   ageUp?: number;
+  /**
+   * A wreck (the capsule): placed at the start of a game, free. The player works on it like on a site,
+   * and when the work is done it goes away and the bag takes these pieces.
+   */
+  salvage?: Stack[];
 }
 
 export type Condition =
@@ -191,6 +200,8 @@ export type Condition =
   /** A hand harvest of this ore was refused once: the player touched it and learned it exists. */
   | { type: "seen"; item: string }
   | { type: "age"; n: number }
+  /** No wreck of this build is left to search (also true in a game that never had one: an old save). */
+  | { type: "salvaged"; build: string }
   | { type: "rate"; item: string; perMin: number }
   /** Every item of `items` is brought in by a building at `perMin` or more (the camp works alone). */
   | { type: "automated"; items: string[]; perMin: number };
@@ -247,6 +258,25 @@ export interface UnlockDef {
   needs?: string[];
 }
 
+/**
+ * An order of the capsule, optional: keep making `perMin` of `item` a minute for `seconds` in a row.
+ * The reward is one "plan of the future" out of three: a research given at once, drawn from `plans`.
+ */
+export interface OrderDef {
+  id: string;
+  /** Shown to the player. */
+  text: string;
+  /** The order is offered from this age on. */
+  age: number;
+  item: string;
+  /** What the buildings must bring in, per minute (measured as in the flow view). */
+  perMin: number;
+  /** How long the pace must hold without falling, in game seconds. */
+  seconds: number;
+  /** The researches the three plans are drawn from. */
+  plans: string[];
+}
+
 export interface AgeDef {
   id: number;
   name: string;
@@ -285,6 +315,8 @@ export interface Settings {
 }
 
 export interface Rules {
+  /** The orders of the capsule (a file without them has none). */
+  orders?: OrderDef[];
   version: number;
   description: string;
   /** The age a new game starts in. */
@@ -299,6 +331,8 @@ export interface Rules {
   unlocks: UnlockDef[];
   /** Text shown to the player, by code. `{item}`, `{need}`... are replaced. */
   texts: Record<string, string>;
+  /** How a new game starts: a wreck beside the player (see `BuildDef.salvage`). Absent: nothing around. */
+  start?: { wreck?: { build: string; dx: number; dy: number } };
 }
 
 // ---------- the state ----------
@@ -360,6 +394,8 @@ export interface Placed {
   store: Stack[];
   /** Workshop: the input waiting. */
   input: Stack[];
+  /** The by-product heaps of a workshop with `byCap`. */
+  by?: Stack[];
   /** Post: the citizen that works there. */
   worker: number | null;
   /** What the player set (see BuildConf). */
@@ -517,6 +553,15 @@ export interface GameState {
   stats: Stats;
   /** Objectives done. */
   done: string[];
+  // The orders of the capsule: these fields are absent until the player takes a first order.
+  /** The order taken: how many seconds its pace has held in a row. */
+  order?: { id: string; held: number };
+  /** The plans (research ids) waiting for the player to choose one. */
+  offer?: string[];
+  /** Orders fulfilled: none of them is offered twice. */
+  ordersDone?: string[];
+  /** Plans turned down (three for each offer refused): kept for a later "no plan at all" challenge. */
+  plansRefused?: number;
   /** Researches done. */
   unlocks: string[];
   /** Game time of the last gesture on a plant. */
@@ -584,7 +629,15 @@ export type Action =
   | { type: "stopResearch" }
   | { type: "deposit"; id: number; item: string; n: number }
   | { type: "take"; id: number; item: string; n: number }
-  | { type: "tick"; dt: number };
+  | { type: "tick"; dt: number }
+  /** Takes an order of the capsule (one at a time). */
+  | { type: "takeOrder"; order: string }
+  /** Puts the order aside: the time held is lost, nothing else. */
+  | { type: "dropOrder" }
+  /** Keeps one of the plans offered. */
+  | { type: "choosePlan"; plan: string }
+  /** Turns down all the plans offered: the order stays fulfilled, nothing is given. */
+  | { type: "refusePlans" };
 
 export type GameEvent =
   | { type: "refused"; action: Action["type"]; reason: string; text: string }
@@ -611,6 +664,7 @@ export type GameEvent =
   | { type: "delivered"; id: number; item: string; n: number; depot: number }
   /** A workshop finished a batch: `n` of `item` are in its output stock. */
   | { type: "workshopMade"; id: number; item: string; n: number }
+  | { type: "byproductNear"; id: number; item: string }
   /** A carrier put `n` of `item` in the input stock of a workshop. */
   | { type: "fed"; id: number; workshop: number; item: string; n: number }
   /** A carrier brought `n` of `item` made by a workshop to a reserve. */
@@ -619,6 +673,8 @@ export type GameEvent =
   | { type: "unlocked"; unlock: string; builds: string[] }
   | { type: "objectiveDone"; id: string; line: string; next: string | null }
   | { type: "ageUp"; age: number; builds: string[] }
+  /** An order is fulfilled; `plans`: the choice now waiting (empty: there was no plan left to give). */
+  | { type: "orderDone"; order: string; plans: string[] }
   /** A quarter was copied: the ids of the new building sites. */
   | { type: "stamped"; ids: number[] }
   /** The village ate: `n` of `item`. */
