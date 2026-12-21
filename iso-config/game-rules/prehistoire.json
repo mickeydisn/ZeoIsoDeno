@@ -116,6 +116,27 @@
     },
     {
       "sheet": "VoxRock",
+      "label": "vox_ore_stone",
+      "gives": { "id": "stone", "n": 120 },
+      "hits": 120,
+      "regrow": null
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_stone_mid",
+      "gives": { "id": "stone", "n": 60 },
+      "hits": 60,
+      "regrow": null
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_stone_low",
+      "gives": { "id": "stone", "n": 30 },
+      "hits": 30,
+      "regrow": null
+    },
+    {
+      "sheet": "VoxRock",
       "label": "vox_ore_iron",
       "gives": { "id": "iron_ore", "n": 120 },
       "hits": 120,
@@ -732,8 +753,8 @@
     },
     {
       "id": "sentier_dame",
-      "name": "Le sentier damé",
-      "text": "Les habitants marchent 40 % plus vite sur les sentiers.",
+      "name": "Les chemins de rondins",
+      "text": "Tes sentiers de terre deviennent des chemins de rondins : les habitants marchent 40 % plus vite.",
       "cost": [{ "id": "bark", "n": 15 }],
       "seconds": 3,
       "effects": { "walk": 0.4 }
@@ -892,6 +913,7 @@
     "ui_research_done": "Recherche finie : {name}",
     "plant_ore_iron": "Minerai de fer",
     "plant_ore_copper": "Minerai de cuivre",
-    "plant_ore_coal": "Charbon"
+    "plant_ore_coal": "Charbon",
+    "ui_left": "Reste {n}"
   }
 }

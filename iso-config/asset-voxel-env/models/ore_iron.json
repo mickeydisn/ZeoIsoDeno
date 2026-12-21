@@ -5,10 +5,10 @@
   "description": "Minerai au sol : fer",
   "palette": { "ore": "#4b5054", "oreLight": "#626a70", "oreDark": "#37393a" },
   "params": {
-    "count": 36,
-    "size": [0.09, 0.17],
-    "flat": 0.62,
+    "count": 24,
+    "size": [0.05, 0.125],
+    "flat": 0.8,
     "spread": 1.16,
-    "sink": 0.72
+    "sink": 0.42
   }
 }

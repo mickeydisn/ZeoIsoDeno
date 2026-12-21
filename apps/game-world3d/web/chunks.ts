@@ -17,6 +17,7 @@
 import * as THREE from "three";
 import type { MapConf, MapRegionRequest } from "@iso-engine/generator/map/types.ts";
 import { type Cells, overlay, resample } from "./cells.ts";
+import { type CompiledMap, compileMap, oreAmountAt } from "@iso-engine/generator/map/generate.ts";
 import { Flora, type FloraLabel, oreGround, SEEDS } from "./flora.ts";
 import { addGrain, type GroundUniforms } from "./groundFx.ts";
 import { animateMist, disposeMist, mistGroup } from "./mist.ts";
@@ -207,6 +208,10 @@ export class ChunkWorld {
   grain = 1;
   /** Tiles whose plants the game took: not drawn (see `hideTiles`). */
   readonly taken = new Set<number>();
+  /** The ore of the tiles asked for so far, and the map it was read from. */
+  private ores = new Map<number, number>();
+  private oreOf: MapConf | null = null;
+  private oreMap: CompiledMap | null = null;
   /** Counts the plants drawn again (the game's effects look again at what is on screen). */
   plantsEpoch = 0;
   /** The last grain's meshes, shrunk to the new one, shown until the new grain is drawn. */
@@ -251,6 +256,7 @@ export class ChunkWorld {
   private m = new THREE.Matrix4();
   private v = new THREE.Vector3();
   private color = new THREE.Color();
+  private soil = new THREE.Color();
 
   constructor(private camera: THREE.PerspectiveCamera) {
     for (const mat of [this.groundMat, this.flatMat, this.smoothMat]) addGrain(mat, this.groundFx);
@@ -897,10 +903,10 @@ export class ChunkWorld {
         const l = this.landAround(tx, ty, c, mod);
         color.setRGB(l[0] / 255, l[1] / 255, l[2] / 255);
       } else color.setRGB(d.rgb[q * 3] / 255, d.rgb[q * 3 + 1] / 255, d.rgb[q * 3 + 2] / 255);
-      // no grass on an ore field: bare earth under the lumps
+      // the ground of an ore field is a little stained, no more
       const it = mod === 1 ? d.item[q] : -1;
       const below = it >= 0 && !road && !water ? this.flora.labels[this.flora.itemLabel[it] ?? 0] : undefined;
-      if (below?.flat) color.setRGB(...oreGround(below.name));
+      if (below?.flat) color.lerp(this.soil.setRGB(...oreGround(below.name)), 0.22);
       color.multiplyScalar(light);
       col.push(color.r, color.g, color.b);
       // depth: rivers are shallow, the sea gets deeper below the water level
@@ -1228,6 +1234,20 @@ export class ChunkWorld {
     if (!label || label.name === "cone") return null;
     const box = label.shapes[0].geo.boundingBox ?? (label.shapes[0].geo.computeBoundingBox(), label.shapes[0].geo.boundingBox);
     return { x: tx, y: ty, sheet: label.sheet, label: label.name, height: (box?.max.y ?? 1) * label.scale, tree: label.tree };
+  }
+
+  /** The pieces in an ore tile (undefined: the tile has none). */
+  oreAt(tx: number, ty: number): number | undefined {
+    if (!this.conf) return undefined;
+    if (this.oreOf !== this.conf) {
+      this.oreOf = this.conf;
+      this.oreMap = compileMap(this.conf);
+      this.ores.clear();
+    }
+    const k = tileId(tx, ty);
+    let n = this.ores.get(k);
+    if (n === undefined) this.ores.set(k, n = oreAmountAt(this.oreMap!, tx, ty));
+    return n || undefined;
   }
 
   /** The copies drawn inside the rectangle [x0, x1) × [z0, z1) (3D units), of the chunks that hold it. */

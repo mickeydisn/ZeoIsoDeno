@@ -122,6 +122,8 @@ vec3 cfToRgb(vec3 h) {
 vec3 cfForest(vec3 c, float bark) {
   vec3 h = cfToHsl(c);
   if (bark > 0.0) return vec3(0.40, 0.31, 0.22) * (0.45 + 1.1 * h.z);
+  // pale stones: weathered, not chalk
+  if (h.y < 0.25 && h.z > 0.45) return c * vec3(0.62, 0.585, 0.52);
   if (h.x < 0.16 || h.x > 0.5) return c;
   return cfToRgb(vec3(mix(h.x, 0.235, 0.5), h.y * 0.58, h.z * 0.74));
 }

@@ -14,6 +14,7 @@ interface CompiledKind {
   chance: number;
   size: [number, number];
   from: number;
+  amount: [number, number];
 }
 
 /** The biome index at a world tile, -1 in or beside the water. */
@@ -59,7 +60,7 @@ export function compileDeposits(items: ItemsConf, biomeIds: readonly string[], s
   const at = new Map(items.items.map((it, i) => [label(it.key), i]));
   const kinds = conf.kinds.map((k) => {
     const rich = at.get(k.ore) ?? -1;
-    return { items: DEPOSIT_RICHNESS.map((r) => at.get(k.ore + r) ?? rich) as [number, number, number], biomes: new Set(k.b), weight: k.weight, chance: k.chance ?? 1, size: k.size ?? conf.size, from: k.from ?? 0 };
+    return { items: DEPOSIT_RICHNESS.map((r) => at.get(k.ore + r) ?? rich) as [number, number, number], biomes: new Set(k.b), weight: k.weight, chance: k.chance ?? 1, size: k.size ?? conf.size, from: k.from ?? 0, amount: k.amount ?? [60, 600] };
   });
   let h = 2166136261;
   for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
@@ -136,30 +137,52 @@ function patchOf(c: CompiledDeposits, i: number, j: number, biomeAt: BiomeAt): P
   return p;
 }
 
-/** The item of the deposit on tile (x, y) of a biome, or -1. `biomeAt`: the biome of any tile, -1 where the water is. */
-export function depositAt(c: CompiledDeposits, x: number, y: number, biome: number, biomeAt: BiomeAt): number {
-  const item = (p: Patch): number => {
+/** The patch on tile (x, y) of a biome and how deep in it the tile is (0: its middle, 1: its rim), or null. */
+function patchAt(c: CompiledDeposits, x: number, y: number, biome: number, biomeAt: BiomeAt): { p: Patch; d: number } | null {
+  const inside = (p: Patch): { p: Patch; d: number } | null => {
+    if (Math.abs(x - p.x) > p.r * 1.5 || Math.abs(y - p.y) > p.r * 1.5) return null;
     const d = depth(c.seed, p.a, p.b, x - p.x, y - p.y, p.r);
     // the rim is broken: more and more bare tiles
-    if (d >= 1 || (d > 0.72 && roll(c.seed, x, y, 21) < (d - 0.72) * 2.4)) return -1;
-    return c.kinds[p.kind].items[d < 0.45 ? 0 : d < 0.75 ? 1 : 2];
+    return d >= 1 || (d > 0.72 && roll(c.seed, x, y, 21) < (d - 0.72) * 2.4) ? null : { p, d };
   };
   for (const p of c.start) {
-    const it = Math.abs(x - p.x) < p.r * 1.5 && Math.abs(y - p.y) < p.r * 1.5 ? item(p) : -1;
-    if (it >= 0) return it;
+    const found = inside(p);
+    if (found) return found;
   }
-  const { cell } = c.conf, cx = Math.floor(x / cell), cy = Math.floor(y / cell);
   // only the cells a patch may reach this tile from
-  const reach = c.widest * 1.5, i0 = Math.max(cx - 1, Math.floor((x - reach) / cell)), i1 = Math.min(cx + 1, Math.floor((x + reach) / cell));
+  const { cell } = c.conf, cx = Math.floor(x / cell), cy = Math.floor(y / cell), reach = c.widest * 1.5;
+  const i0 = Math.max(cx - 1, Math.floor((x - reach) / cell)), i1 = Math.min(cx + 1, Math.floor((x + reach) / cell));
   const j0 = Math.max(cy - 1, Math.floor((y - reach) / cell)), j1 = Math.min(cy + 1, Math.floor((y + reach) / cell));
   for (let j = j0; j <= j1; j++) {
     for (let i = i0; i <= i1; i++) {
       const p = patchOf(c, i, j, biomeAt);
       // a patch stops at the edge of its biome
-      if (!p || p.biome !== biome || Math.abs(x - p.x) > p.r * 1.5 || Math.abs(y - p.y) > p.r * 1.5) continue;
-      const it = item(p);
-      if (it >= 0) return it;
+      const found = p && p.biome === biome ? inside(p) : null;
+      if (found) return found;
     }
   }
-  return -1;
+  return null;
+}
+
+/** The item of the deposit on tile (x, y) of a biome, or -1. `biomeAt`: the biome of any tile, -1 where the water is. */
+export function depositAt(c: CompiledDeposits, x: number, y: number, biome: number, biomeAt: BiomeAt): number {
+  const found = patchAt(c, x, y, biome, biomeAt);
+  return found ? c.kinds[found.p.kind].items[found.d < 0.45 ? 0 : found.d < 0.75 ? 1 : 2] : -1;
+}
+
+/** Fewest and most pieces a tile may hold. */
+const FEWEST = 20, MOST = 100000;
+/** From this far of the start (tiles), a patch may be as rich as its sort gets. */
+const RICH_FAR = 700;
+
+/** The pieces of ore in tile (x, y), 0 when it has none. Always the same: a tile asks for itself. */
+export function depositAmount(c: CompiledDeposits, x: number, y: number, biome: number, biomeAt: BiomeAt): number {
+  const found = patchAt(c, x, y, biome, biomeAt);
+  if (!found) return 0;
+  const { p, d } = found, [lo, hi] = c.kinds[p.kind].amount;
+  // some patches are poor, a few very rich, and the far ones richer
+  const far = Math.min(1, Math.hypot(p.x, p.y) / RICH_FAR), luck = roll(c.seed, p.a, p.b, 8);
+  const top = lo * (hi / lo) ** Math.min(1, 0.28 + 0.45 * far + 0.45 * luck * luck);
+  const n = top * (0.12 + 0.88 * (1 - d) ** 1.3) * (0.75 + 0.5 * roll(c.seed, x, y, 22));
+  return Math.round(Math.min(MOST, Math.max(FEWEST, n)));
 }

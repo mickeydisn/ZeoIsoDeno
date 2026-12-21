@@ -5,10 +5,10 @@
   "description": "Minerai au sol : cuivre",
   "palette": { "ore": "#6b4531", "oreLight": "#8c5f42", "oreDark": "#4b3325" },
   "params": {
-    "count": 36,
-    "size": [0.09, 0.17],
-    "flat": 0.62,
+    "count": 24,
+    "size": [0.05, 0.125],
+    "flat": 0.8,
     "spread": 1.16,
-    "sink": 0.72
+    "sink": 0.42
   }
 }

@@ -1,7 +1,7 @@
 /** Deposits and banks of a real map: scattered, by biome, the same from any region; nothing grows in the water. */
 import { assert, assertEquals } from "@std/assert";
 import { formatMapFiles, parseMapFiles } from "../conf.ts";
-import { compileMap, generateRegion } from "../generate.ts";
+import { compileMap, generateRegion, oreAmountAt } from "../generate.ts";
 import { MAP_FILES } from "../types.ts";
 
 const dir = new URL("../../../../../iso-config/generator-map/bois-vallee/", import.meta.url);
@@ -168,4 +168,22 @@ Deno.test("banks: no tree, rock or ore in the water nor beside it", () => {
     }
   }
   assert(tiles > 200);
+});
+
+Deno.test("amounts: 20 to 100 000 pieces a tile, richer in the middle, iron far richer than stone, and always the same", () => {
+  const S = 512, r = at(-S / 2, -S / 2, S), all: Record<string, number[]> = {};
+  const deep: number[] = [], rim: number[] = [];
+  for (let k = 0; k < r.item.length; k++) {
+    const m = r.item[k] < 0 ? null : /vox_ore_([a-z]+?)(_mid|_low)?_NE/.exec(conf.items.items[r.item[k]].key);
+    if (!m) continue;
+    const n = oreAmountAt(cm, (k % S) - S / 2, Math.floor(k / S) - S / 2);
+    assert(n >= 20 && n <= 100000 && Number.isInteger(n), `${m[1]}: ${n}`);
+    (all[m[1]] ??= []).push(n);
+    if (m[1] === "iron") (m[2] === "_low" ? rim : m[2] ? [] : deep).push(n);
+  }
+  const mean = (l: number[]) => l.reduce((a, b) => a + b, 0) / l.length;
+  assert(mean(deep) > mean(rim) * 1.5);
+  assert(mean(all.iron) > mean(all.stone) * 2, `${mean(all.iron)} ${mean(all.stone)}`);
+  console.log(Object.entries(all).map(([k, l]) => `${k} ${Math.min(...l)} a ${Math.max(...l)}`).join(" | "));
+  assertEquals(oreAmountAt(compileMap(conf), 100, 95), oreAmountAt(cm, 100, 95));
 });

@@ -1136,6 +1136,7 @@ function checkDeposits(c: Checker, raw: unknown, biomeIds: readonly string[]): D
       weight: c.num(k, "weight", `${p}.kinds[${i}].weight`, 1, { min: 0, max: 1000 }),
       ...(k.chance !== undefined && { chance: c.num(k, "chance", `${p}.kinds[${i}].chance`, 1, { min: 0, max: 1 }) }),
       ...(Array.isArray(k.size) && { size: [Math.max(1, Math.min(60, Number(k.size[0]) || 4)), Math.max(1, Math.min(60, Number(k.size[1]) || 4))] as [number, number] }),
+      ...(Array.isArray(k.amount) && { amount: [Math.max(20, Math.min(1e5, Number(k.amount[0]) || 60)), Math.max(20, Math.min(1e5, Number(k.amount[1]) || 600))] as [number, number] }),
       ...(k.from !== undefined && { from: c.num(k, "from", `${p}.kinds[${i}].from`, 0, { min: 0, max: 1e4 }) }),
     })),
     start: list(raw.start, "start").map((s, i) => ({
