@@ -49,12 +49,12 @@ Deno.test("crew : plus de monde appelle tout de suite le plus proche relié, un 
   const big = conf(s, h.id.poste, { crew: 4 });
   assertEquals(reason(big.events), "crew_too_big");
   assertEquals(big.state, s);
-  // un poste : deux personnes ramassent deux fois plus (le bois de 100 s, une fois installés)
+  // un poste : deux personnes ramassent deux fois plus (le bois de 180 s, une fois installés)
   const wood = (t: GameState) => t.stats.produced.wood ?? 0;
-  const one = pass(s, 30, FOREST), oneB = pass(one, 120, FOREST);
-  const two = pass(conf(s, h.id.poste, { crew: 2 }).state, 30, FOREST), twoB = pass(two, 120, FOREST);
+  const one = pass(s, 30, FOREST), oneB = pass(one, 180, FOREST);
+  const two = pass(conf(s, h.id.poste, { crew: 2 }).state, 30, FOREST), twoB = pass(two, 180, FOREST);
   const rate1 = wood(oneB) - wood(one), rate2 = wood(twoB) - wood(two);
-  console.log(`bois en 120 s : ${rate1} avec 1 personne, ${rate2} avec 2`);
+  console.log(`bois en 180 s : ${rate1} avec 1 personne, ${rate2} avec 2`);
   assert(rate2 >= 1.7 * rate1 && rate2 <= 2.3 * rate1, `${rate2} contre ${rate1}`);
   // un atelier : 2 personnes = 1,8 fois plus vite (l'entrée est toujours pleine, la sortie vidée à la main)
   const planks = (set: boolean) => {

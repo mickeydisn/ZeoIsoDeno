@@ -6,7 +6,7 @@
 import type { Ctx } from "./ctx.ts";
 import { bumpTraffic } from "./conf.ts";
 import { centerOf, route, routeLength, tileKey } from "./graph.ts";
-import { unlockOf } from "./rules.ts";
+import { buildOf, nameOf, unlockOf } from "./rules.ts";
 import type { BuildDef, Citizen, GameState, Placed, Point, Rules, Why } from "./types.ts";
 
 /** How often (game seconds) a waiting citizen looks again. */
@@ -183,6 +183,8 @@ export function release(c: Ctx, cit: Citizen) {
   delete cit.pinned;
   delete cit.quit;
   delete cit.since;
+  delete cit.stuck;
+  delete cit.from;
   cit.job = null;
   cit.depot = null;
   delete cit.at;
@@ -192,4 +194,10 @@ export function release(c: Ctx, cit: Citizen) {
   cit.route = home ? [centerOf(home)] : [];
   cit.leg = 0;
   cit.timer = 0;
+}
+
+/** "Reserve full of X": the full reserve says what fills it (its biggest stack), so the player knows what to take out. */
+export function fullWhy(rules: Rules, depot: Placed): Why {
+  const big = [...depot.store].sort((a, b) => b.n - a.n)[0];
+  return why("reserve_full", { item: big ? nameOf(rules, big.id) : "", build: buildOf(rules, depot.build)?.name ?? "" });
 }

@@ -44,7 +44,7 @@ export const serialize = (state: GameState): string => JSON.stringify(state);
 const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const PHASES: readonly CitizenPhase[] = [
-  "arriving", "idle", "home", "toPost", "gather", "toDepot", "drop",
+  "arriving", "idle", "home", "toPost", "gather", "toPlant", "cut", "fromPlant", "toDepot", "drop",
   "work", "wait", "toSource", "toWork", "toStore", "handle", "toSite", "build",
 ];
 const TILE_KEY = /^-?\d+,-?\d+$/;
@@ -165,7 +165,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       ? { id: e.carry.id, n: Math.floor(e.carry.n) }
       : null;
     // a citizen in the middle of a trip with a broken route just goes home
-    const lost = !route.length && ["arriving", "home", "toPost", "toDepot", "toSource", "toWork", "toStore", "toSite"].includes(phase);
+    const lost = !route.length && ["arriving", "home", "toPost", "toPlant", "fromPlant", "toDepot", "toSource", "toWork", "toStore", "toSite"].includes(phase);
     citizens.push({
       id: e.id,
       name: typeof e.name === "string" ? e.name : "",
@@ -182,7 +182,10 @@ export function parse(text: string): { state: GameState | null; problems: string
       ...(isNum(e.at) ? { at: e.at } : {}),
       ...(e.pinned === true ? { pinned: true as const } : {}),
       ...(e.quit === true ? { quit: true as const } : {}),
+      ...(isObj(e.target) && isNum(e.target.x) && isNum(e.target.y) ? { target: { x: e.target.x, y: e.target.y } } : {}),
       ...(isNum(e.since) ? { since: e.since } : {}),
+      ...(e.stuck === true ? { stuck: true as const } : {}),
+      ...(isNum(e.from) ? { from: e.from } : {}),
       ...(isObj(e.trip) && isNum(e.trip.work) && (e.trip.source === null || isNum(e.trip.source)) &&
           (e.trip.item === null || typeof e.trip.item === "string")
         ? { trip: { work: e.trip.work, source: e.trip.source, item: e.trip.item } }
