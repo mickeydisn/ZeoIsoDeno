@@ -914,6 +914,11 @@
     "plant_ore_iron": "Minerai de fer",
     "plant_ore_copper": "Minerai de cuivre",
     "plant_ore_coal": "Charbon",
-    "ui_left": "Reste {n}"
+    "ui_left": "Reste {n}",
+    "story_1": "Le voyage devait durer longtemps. Il a duré plus.",
+    "story_2": "La capsule a choisi un endroit. Elle n'a pas choisi la douceur.",
+    "story_3": "Tu es vivant. La capsule, moins.",
+    "story_4": "De la fumée, plus bas dans la vallée. Un feu. Des gens.",
+    "story_5": "Ils te regardent venir. Aucun n'a l'air surpris."
   }
 }

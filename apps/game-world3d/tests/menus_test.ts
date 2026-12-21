@@ -1,0 +1,207 @@
+/**
+ * Les parties pures des écrans du jeu : paramètres (gardés, réparés), touches et doublons,
+ * placement de l'arbre des recherches, état des cartes, Livre de la civilisation.
+ *
+ *   deno test -A apps/game-world3d/tests/menus_test.ts
+ */
+import { assert, assertEquals } from "@std/assert";
+import { checkRules } from "@iso-engine/game/rules.ts";
+import { say } from "@iso-engine/game/rules.ts";
+import { newGame } from "@iso-engine/game/state.ts";
+import type { UnlockDef } from "@iso-engine/game/types.ts";
+import {
+  ACTIONS, defaultKeys, defaultSettings, duplicates, keyLabel, keyTranslator, keyWarnings, loadSettings, normalizeSettings, PRESETS, QUALITIES,
+  saveSettings, SETTINGS_KEY, type SettingsStore,
+} from "../web/game/settings.ts";
+import { cardStatus, layoutTree, opensNext, runningProgress, unlockedBy } from "../web/game/researchTree.ts";
+import { foundIds, markFound } from "../web/game/livre.ts";
+import { TROUVAILLES } from "../web/game/livreDonnees.ts";
+
+const text = await Deno.readTextFile(new URL("../../../iso-config/game-rules/prehistoire.json", import.meta.url));
+const { rules } = checkRules(JSON.parse(text));
+
+function store(): SettingsStore & { data: Map<string, string> } {
+  const data = new Map<string, string>();
+  return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v) };
+}
+
+// ---------- paramètres ----------
+
+Deno.test("paramètres : sans rien de gardé, ceux d'origine ; ce qu'on garde revient tel quel", () => {
+  const s = store();
+  const a = loadSettings(s);
+  assertEquals(a.settings, defaultSettings());
+  assertEquals(a.repaired, false);
+  const mine = { ...defaultSettings(), quality: "haute" as const, brightness: 1.2, textScale: 1.25, keys: { ...defaultKeys(), vue: "KeyX" } };
+  saveSettings(s, mine);
+  assertEquals(loadSettings(s), { settings: mine, repaired: false });
+});
+
+Deno.test("paramètres abîmés : texte cassé, mauvais types, valeurs hors limites sont réparés champ par champ", () => {
+  const s = store();
+  s.data.set(SETTINGS_KEY, "{pas du json");
+  assertEquals(loadSettings(s), { settings: defaultSettings(), repaired: true });
+  s.data.set(SETTINGS_KEY, "[1,2]");
+  assertEquals(loadSettings(s).settings, defaultSettings());
+  s.data.set(SETTINGS_KEY, JSON.stringify({ quality: "ultra", brightness: "clair", textScale: 9, cameraSpeed: -3, startZoom: null, volume: 0.5, keys: { vue: "KeyX", sac: 42, sauter: "pas une touche!", inconnue: "KeyZ" } }));
+  const r = loadSettings(s);
+  assertEquals(r.repaired, true);
+  const x = r.settings;
+  assertEquals(x.quality, "moyenne"); // inconnue : celle d'origine
+  assertEquals(x.brightness, 1); // pas un nombre
+  assertEquals(x.textScale, 1.5); // trop grand : ramené à la limite
+  assertEquals(x.cameraSpeed, 0.5); // trop petit
+  assertEquals(x.startZoom, 64);
+  assertEquals(x.volume, 0.5); // bon : gardé
+  assertEquals(x.keys.vue, "KeyX"); // bonne touche : gardée
+  assertEquals(x.keys.sac, "KeyE"); // mauvaise : d'origine
+  assertEquals(x.keys.sauter, "Space");
+  assertEquals("inconnue" in x.keys, false);
+  // et le résultat est stable : le réparer encore ne change rien
+  assertEquals(normalizeSettings(x), x);
+});
+
+Deno.test("paramètres : les nombres sont arrondis à leur pas, NaN et l'infini refusés", () => {
+  assertEquals(normalizeSettings({ brightness: 1.0123 }).brightness, 1);
+  assertEquals(normalizeSettings({ textScale: Infinity }).textScale, 1);
+  assertEquals(normalizeSettings({ cameraSpeed: NaN }).cameraSpeed, 1);
+  assertEquals(normalizeSettings({ startZoom: 65 }).startZoom, 66); // pas de 2 à partir de 24
+  assertEquals(normalizeSettings({ startZoom: 1000 }).startZoom, 90);
+});
+
+Deno.test("qualités : trois, de la plus légère à la plus lourde", () => {
+  assertEquals(QUALITIES, ["basse", "moyenne", "haute"]);
+  assert(PRESETS.basse.plants < PRESETS.moyenne.plants && PRESETS.moyenne.plants < PRESETS.haute.plants);
+  assert(PRESETS.basse.sharpness < PRESETS.moyenne.sharpness && PRESETS.moyenne.sharpness < PRESETS.haute.sharpness);
+  assertEquals(PRESETS.basse.shadow, 0);
+});
+
+// ---------- touches ----------
+
+Deno.test("touches d'origine : aucun doublon, aucun avertissement", () => {
+  assertEquals(duplicates(defaultKeys()), {});
+  assertEquals(keyWarnings(defaultKeys()), {});
+  assertEquals(new Set(ACTIONS.map((a) => a.id)).size, ACTIONS.length);
+});
+
+Deno.test("touches : une touche prise deux fois avertit les deux actions ; une touche du jeu avertit aussi", () => {
+  const keys = { ...defaultKeys(), vue: "KeyB" }; // B sert déjà à construire
+  assertEquals(duplicates(keys), { KeyB: ["vue", "construire"] });
+  const w = keyWarnings(keys);
+  assert(w.vue.includes("Construire") && w.construire.includes("Changer de vue"));
+  const pris = keyWarnings({ ...defaultKeys(), vue: "KeyP" });
+  assert(pris.vue.includes("déjà prise par le jeu"));
+  assertEquals(keyWarnings({ ...defaultKeys(), vue: "Digit3" }).vue.includes("3"), true);
+});
+
+Deno.test("touches : le nom montré suit le clavier de la personne", () => {
+  assertEquals(keyLabel("KeyW"), "W");
+  assertEquals(keyLabel("KeyW", { get: () => "z" }), "Z"); // clavier français
+  assertEquals(keyLabel("Space"), "Espace");
+  assertEquals(keyLabel("ShiftLeft"), "Maj gauche");
+  assertEquals(keyLabel("Digit4"), "4");
+});
+
+Deno.test("touches : le traducteur envoie la touche d'origine, coupe l'ancienne, laisse le reste", () => {
+  const t = keyTranslator({ ...defaultKeys(), vue: "KeyX" });
+  assertEquals(t("KeyX"), "KeyV"); // la nouvelle fait l'action
+  assertEquals(t("KeyV"), null); // l'ancienne ne fait plus rien
+  assertEquals(t("KeyB"), undefined); // les autres passent
+  assertEquals(t("ArrowUp"), undefined);
+  // un échange : avancer prend la touche de reculer, reculer prend celle d'avancer
+  const swap = keyTranslator({ ...defaultKeys(), avancer: "KeyS", reculer: "KeyW" });
+  assertEquals(swap("KeyS"), "KeyW");
+  assertEquals(swap("KeyW"), "KeyS");
+  // sans changement : rien ne bouge
+  assertEquals(keyTranslator(defaultKeys())("KeyW"), undefined);
+});
+
+// ---------- arbre ----------
+
+const U = (id: string, needs?: string[]): UnlockDef => ({ id, name: id, text: "", cost: [], seconds: 1, effects: {}, needs });
+
+Deno.test("arbre : de gauche à droite selon needs, une ligne par carte dans une colonne (règles réelles)", () => {
+  const lay = layoutTree(rules.unlocks);
+  const at = (id: string) => lay.nodes.find((n) => n.id === id)!;
+  assertEquals(lay.nodes.length, rules.unlocks.length);
+  for (const u of rules.unlocks) for (const need of u.needs ?? []) assert(at(need).col < at(u.id).col, `${need} avant ${u.id}`);
+  assertEquals([at("hotte").col, at("pont").col, at("mines").col, at("outils_fer").col], [0, 1, 1, 2]);
+  assertEquals(at("outils_fer").col, at("mines").col + 1);
+  const seen = new Set<string>();
+  for (const n of lay.nodes) {
+    const k = `${n.col}/${n.row}`;
+    assert(!seen.has(k), `deux cartes en ${k}`);
+    seen.add(k);
+  }
+  assertEquals(lay.links.length, rules.unlocks.reduce((n, u) => n + (u.needs?.length ?? 0), 0));
+  assertEquals(lay.cols, 3);
+});
+
+Deno.test("arbre : une recherche de plus se place seule ; prérequis inconnu, cercle et vide ne cassent rien", () => {
+  const lay = layoutTree([U("a"), U("b", ["a"]), U("c", ["a", "b"]), U("d", ["zzz"])]);
+  const col = (id: string) => lay.nodes.find((n) => n.id === id)!.col;
+  assertEquals([col("a"), col("b"), col("c"), col("d")], [0, 1, 2, 0]); // c après b, d n'a pas de vrai prérequis
+  const cercle = layoutTree([U("a", ["b"]), U("b", ["a"])]);
+  assertEquals(cercle.nodes.length, 2);
+  assert(cercle.cols >= 1 && cercle.cols <= 2);
+  assertEquals(layoutTree([]), { nodes: [], links: [], cols: 0, rows: 0 });
+  // un enfant se met en face de son parent
+  const e = layoutTree([U("a"), U("b"), U("c", ["b"])]);
+  assertEquals(e.nodes.find((n) => n.id === "c")!.row, e.nodes.find((n) => n.id === "b")!.row);
+});
+
+Deno.test("cartes : découverte, en cours, possible, bloquée, avec la raison et ce qui manque", () => {
+  const say_ = (c: string, v?: Record<string, string | number>) => say(rules, c, v);
+  const s = newGame(rules);
+  const hotte = rules.unlocks.find((u) => u.id === "hotte")!, pont = rules.unlocks.find((u) => u.id === "pont")!;
+  let st = cardStatus(s, rules, hotte, say_);
+  assertEquals([st.kind, st.canStart, st.missing], ["possible", true, [{ id: "tablet", n: 5 }]]);
+  st = cardStatus(s, rules, pont, say_);
+  assertEquals(st.kind, "blocked");
+  assert(st.reason.includes("La hotte"), st.reason);
+  // une recherche en cours : l'autre ne peut pas partir, mais n'est pas bloquée pour autant
+  const run = { ...s, research: { unlock: "hotte", fed: { tablet: 2 }, acc: 1.5 } };
+  st = cardStatus(run, rules, hotte, say_);
+  assertEquals(st.kind, "running");
+  assert(st.progress > 0.4 && st.progress < 0.5, String(st.progress)); // (2 + 1,5/6) / 5
+  const grenier = rules.unlocks.find((u) => u.id === "grenier")!;
+  const other = cardStatus(run, rules, grenier, say_);
+  assertEquals([other.kind, other.canStart], ["possible", false]);
+  assert(other.reason.includes("La hotte"));
+  assertEquals(cardStatus({ ...s, unlocks: ["hotte"] }, rules, hotte, say_).kind, "known");
+  assertEquals(cardStatus({ ...s, unlocks: ["hotte"] }, rules, pont, say_).kind, "possible");
+  assertEquals(runningProgress(s, rules), null);
+  assertEquals(runningProgress(run, rules)?.name, "La hotte");
+});
+
+Deno.test("cartes : ce qu'elle débloque, et ce qu'elle ouvre ensuite", () => {
+  const find = (id: string) => rules.unlocks.find((u) => u.id === id)!;
+  const names = ["ironmine", "coalmine", "smelter_iron"].map((b) => rules.builds.find((x) => x.id === b)!.name);
+  assertEquals(unlockedBy(rules, find("mines")), names);
+  assert(unlockedBy(rules, find("hotte")).join().includes("16 cases"));
+  assertEquals(opensNext(rules, "hotte").map((u) => u.id).sort(), ["brouette", "pont"]);
+  // un effet inconnu est montré quand même
+  assert(unlockedBy(rules, { ...find("hotte"), effects: { vol: 3 } as never }).includes("vol : 3"));
+});
+
+// ---------- histoire et livre ----------
+
+Deno.test("histoire : cinq phrases d'ouverture dans le fichier de règles", () => {
+  for (let i = 1; i <= 5; i++) assert((rules.texts[`story_${i}`] ?? "").length > 10, `story_${i}`);
+});
+
+Deno.test("livre : une trouvaille s'inscrit une fois, par monde ; un id inconnu ou un texte abîmé est laissé de côté", () => {
+  const s = store();
+  assertEquals(foundIds(s, "m1"), []);
+  assertEquals(markFound(s, "m1", TROUVAILLES[0].id), true);
+  assertEquals(markFound(s, "m1", TROUVAILLES[0].id), false);
+  assertEquals(markFound(s, "m1", "n_existe_pas"), false);
+  assertEquals(foundIds(s, "m1"), [TROUVAILLES[0].id]);
+  assertEquals(foundIds(s, "m2"), []);
+  s.data.set("zeoiso-livre-m3", "pas du json");
+  assertEquals(foundIds(s, "m3"), []);
+  s.data.set("zeoiso-livre-m4", JSON.stringify([TROUVAILLES[1].id, 5, "inconnu", TROUVAILLES[1].id]));
+  assertEquals(foundIds(s, "m4"), [TROUVAILLES[1].id]);
+  assertEquals(TROUVAILLES.length, 12);
+  assertEquals(new Set(TROUVAILLES.map((t) => t.id)).size, 12);
+});

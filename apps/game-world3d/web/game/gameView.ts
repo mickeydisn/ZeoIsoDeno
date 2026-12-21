@@ -89,7 +89,7 @@ export class GameView {
   private lowKey = "";
   private lowAt = 0;
 
-  constructor(private scene: Scene3D, private host: HTMLElement, private worldId: () => string, private store: Storage = localStorage) {
+  constructor(private scene: Scene3D, private host: HTMLElement, readonly worldId: () => string, private store: Storage = localStorage) {
     this.world = scene.world;
     this.canvas = host.querySelector("canvas")!;
     this.fx = new PlantFx(this.world);
@@ -367,7 +367,23 @@ export class GameView {
     }
   }
 
-  private newGame(): void {
+  /** Pour les menus : un outil (bâtir, sentier) est en main. */
+  get hasTool(): boolean {
+    return !!this.tool;
+  }
+
+  /** Pour les menus : met la partie de côté sans la perdre (retour au titre) ; la suivante repart de zéro. */
+  forget(): void {
+    this.session?.save();
+    this.session = null;
+    this.applied.clear();
+    this.covered.clear();
+    this.world.taken.clear();
+    this.setTool(null);
+    this.works.clear();
+  }
+
+  newGame(): void {
     const s = this.session;
     if (!s) return;
     const pos = this.scene.player.pos;
