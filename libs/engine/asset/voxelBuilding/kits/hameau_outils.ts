@@ -7,6 +7,7 @@
 import { alignZ } from "../../voxelEnv/primitives.ts";
 import type { Primitive, Vec3 } from "../../voxelEnv/types.ts";
 import { rock, rod } from "./camp.ts";
+import { earthHull } from "./dessin_outils.ts";
 
 export type Rng = () => number;
 
@@ -45,7 +46,8 @@ export function turned(prims: Primitive[], a: number): Primitive[] {
 
 /** Un disque posé au sol (terre battue), ovale si sx != sy. */
 export const pad = (role: string, r: number, sx = 1, sy = 1, h = 0.012, z = 0, sides = 20): Primitive =>
-  ({ shape: "frustum", r0: r, r1: r, h, sides, role, pos: [0, 0, z], scale: [sx, sy, 1] });
+  // beaten earth under a building is never a disc: an uneven patch (puddles, spoil and clay stay round-ish)
+  role.startsWith("earth") ? earthHull(role, r * sx, r * sy, h, z, sides) : { shape: "frustum", r0: r, r1: r, h, sides, role, pos: [0, 0, z], scale: [sx, sy, 1] };
 
 /** Un toit à deux pans (planches ou chaume), le faîtage le long de x, centré en (cx, cy), l'égout à z0.
  *  Rangées de planches qui se chevauchent : on voit les rangs depuis le dessus. `len` le long de x, `wid` en y, `H` la montée. */

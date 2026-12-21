@@ -46,6 +46,22 @@ export function earthPatch(role: string, r: number, sx = 1, sy = 1, seed = 1, sh
 }
 
 /**
+ * One uneven slab of beaten earth as a single primitive (no disc): an irregular convex polygon of unlike sides,
+ * `rx` x `ry` half size at most. Use it where a kit used to lay a round pad under a building.
+ */
+export function earthHull(role: string, rx: number, ry = rx, h = 0.012, z = 0, seed = 1, shrink = 0.9): Primitive {
+  const rnd = seeded(seed * 31 + Math.round(rx * 100));
+  const n = 13, phase = rnd() * Math.PI * 2, planes: Plane[] = [];
+  for (let i = 0; i < n; i++) {
+    const ang = phase + ((i + (rnd() - 0.5) * 0.55) * Math.PI * 2) / n;
+    const c = Math.cos(ang), s = Math.sin(ang), e = 1 / Math.hypot(c / rx, s / ry);
+    planes.push([c, s, 0, e * shrink * (0.82 + 0.24 * rnd())]);
+  }
+  planes.push([0, 0, 1, h], [0, 0, -1, -z]);
+  return { shape: "hull", planes, role, pos: [0, 0, 0] };
+}
+
+/**
  * A rough slab: a convex block with `n` unequal sides, slightly different at the top and bottom, leaning a little.
  * (rx, ry): half size; z0..z1: height; `lean`: how far the top is pushed sideways (a fraction of the half size).
  */

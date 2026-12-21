@@ -141,9 +141,9 @@ const age2 = (id: string, name: string, desc: string): Entry =>
   entry(id, name, desc, `hameau_${id}`, kit("hameau", desc, { piece: id }), AGE2_COLORS);
 
 const ENTRIES: Entry[] = [
-  entry("pierre_plate", "Stone slab", "Age 1: a flat oval stone to cut flints on, chips around. 1 x 1.", "camp_stone_slab",
-    kit("camp", "A flat stone, a hammer stone, flints and chips", { piece: "stone_slab", count: [6, 9], scale: [0.95, 1.08] }),
-    { stone: ["#8f908b", "#9a9b95", "#868883"], stoneTop: ["#b4b4ac", "#bdbcb3", "#aaaca6"] }),
+  entry("pierre_plate", "Stone slab", "Age 1: a work table, a thick hewn grey slab on four stone legs, flints, a hammer stone and a small basket. 1 x 1.", "camp_stone_slab",
+    kit("camp_dessin", "A thick stone slab on four stone legs, flints, a hammer, a basket", { piece: "slab", scale: [0.9, 0.96] }),
+    { slab: ["#5f5d58", "#595750", "#66645f"], slabTop: ["#7d7b72", "#76746a", "#84827a"], legStone: ["#4f4e4b", "#494845", "#565450"] }),
   entry("feu_de_camp", "Camp fire", "Age 1: a ring of stones, ash, logs and embers. 1 x 1.", "camp_fire_ring",
     kit("camp", "A ring of stones round a fire of leaning logs", { piece: "fire_ring" })),
   entry("hutte", "Hut", "Age 1: one round hut of big sewn skins with torn edges, lashed poles over them, a worn red band, an open door with two red flaps and a bone lintel. 2 x 2, door to the south (towards the camera).", "hut_age1",
