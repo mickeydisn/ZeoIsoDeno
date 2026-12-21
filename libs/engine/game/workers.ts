@@ -13,7 +13,7 @@
 import type { Ctx } from "./ctx.ts";
 import { buildOn } from "./building.ts";
 import { random } from "./ctx.ts";
-import { centerOf, route, tileKey } from "./graph.ts";
+import { centerOf, tileKey } from "./graph.ts";
 import { isOff } from "./conf.ts";
 import { bestDepot, findJob, noDepotWhy } from "./jobs.ts";
 import { stepPorter } from "./porters.ts";
@@ -280,7 +280,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       }
       cit.depot = depot.id;
       cit.why = null;
-      goTo(cit, "toDepot", route(s, post.id, depot.id)!);
+      goTo(cit, "toDepot", routeBetween(c, post.id, depot.id)!);
       return;
     }
     case "toDepot": {
@@ -317,7 +317,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       cit.carry = null;
       cit.why = null;
       if (cit.quit) return release(c, cit); // it put down what it carried, then leaves
-      const back = cit.job === null ? null : route(s, depot.id, cit.job);
+      const back = cit.job === null ? null : routeBetween(c, depot.id, cit.job);
       if (back) goTo(cit, "toPost", back);
       else release(c, cit); // the path was cut: go home and look again
       return;

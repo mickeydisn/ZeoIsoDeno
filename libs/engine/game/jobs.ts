@@ -3,10 +3,10 @@
  * a post delivers to, and why a citizen cannot take a job.
  */
 import type { Ctx } from "./ctx.ts";
-import { route, routeLength } from "./graph.ts";
+import { routeLength } from "./graph.ts";
 import { buildOf, nameOf } from "./rules.ts";
 import { accepts, crewOf, isOff, priorityOf, wantedOf } from "./conf.ts";
-import { depotRoom, goTo, why } from "./walking.ts";
+import { depotRoom, goTo, routeBetween, why } from "./walking.ts";
 import type { Citizen, Placed, Why } from "./types.ts";
 
 /** The linked depot with room that is the shortest way from the post. */
@@ -18,7 +18,7 @@ export function bestDepot(c: Ctx, postId: number, item?: string): Placed | null 
     if (!d.built || def?.role !== "depot") continue;
     if (item !== undefined && !accepts(d, item)) continue; // a reserve set to take other things only
     if (depotRoom(d, def) <= 0) continue;
-    const r = route(c.s, postId, d.id);
+    const r = routeBetween(c, postId, d.id);
     if (!r) continue;
     const len = routeLength(r);
     if (len < bestLen) {
@@ -33,7 +33,7 @@ export function bestDepot(c: Ctx, postId: number, item?: string): Placed | null 
 export function noDepotWhy(c: Ctx, postId: number, item?: string): Why {
   const depots = c.s.placed.filter((d) => d.built && buildOf(c.rules, d.build)?.role === "depot");
   if (!depots.length) return why("no_depot_built");
-  const linkedOnes = depots.filter((d) => route(c.s, postId, d.id));
+  const linkedOnes = depots.filter((d) => routeBetween(c, postId, d.id));
   if (!linkedOnes.length) return why("no_path_depot");
   if (item !== undefined && !linkedOnes.some((d) => accepts(d, item))) return why("nowhere_to_store");
   return why("depot_full", { build: buildOf(c.rules, linkedOnes[0].build)?.name ?? "" });
@@ -56,7 +56,7 @@ const isStaffed = (c: Ctx, p: Placed) => c.s.citizens.some((z) => z.job === p.id
 /** Why this citizen cannot take this job now, or null when it can (and the depot to use, for a post). */
 function cannotTake(c: Ctx, cit: Citizen, post: Placed): { why: Why } | { depot: Placed | null } {
   const def = buildOf(c.rules, post.build)!;
-  if (!route(c.s, cit.home, post.id)) return { why: why("no_path_home", { build: def.name }) };
+  if (!routeBetween(c, cit.home, post.id)) return { why: why("no_path_home", { build: def.name }) };
   if (def.role !== "post") return { depot: null };
   const ex = def.extractor!;
   if (post.supply !== null && post.supply < ex.need) return { why: why(ex.fewCode ?? "few_trees", { n: post.supply, need: ex.need }) };
@@ -110,7 +110,7 @@ export function takeJob(c: Ctx, cit: Citizen, post: Placed, depot: Placed | null
   cit.since = c.s.time;
   cit.carry = null; // what was left in the hands of a former job is not this job's
   cit.why = null;
-  goTo(cit, "toPost", route(c.s, cit.home, post.id)!);
+  goTo(cit, "toPost", routeBetween(c, cit.home, post.id)!);
   c.events.push({ type: "citizenWorks", id: cit.id, post: post.id });
 }
 
@@ -158,7 +158,7 @@ export function bestDepotAny(c: Ctx, postId: number, item?: string): Placed | nu
   for (const d of c.s.placed) {
     if (!d.built || buildOf(c.rules, d.build)?.role !== "depot") continue;
     if (item !== undefined && !accepts(d, item)) continue;
-    const r = route(c.s, postId, d.id);
+    const r = routeBetween(c, postId, d.id);
     if (!r) continue;
     const len = routeLength(r);
     if (len < bestLen) {
