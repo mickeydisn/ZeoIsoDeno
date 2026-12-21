@@ -111,6 +111,8 @@ export interface BuildingMesh {
   id: number;
   look: string;
   lvl: number;
+  /** No bricks nor roof tiles on it (hides, bones), and no wall stretch. */
+  plain: boolean;
   positions: Float32Array;
   normals: Float32Array;
   colors: Float32Array;
@@ -158,8 +160,9 @@ export function buildingMeshes(placed: PlacedBuilding[], d: VoxelData, lvlAt: (x
     }
     const index = new Uint32Array(m.index.length);
     for (let i = 0; i < index.length; i += 3) index[i] = m.index[i], index[i + 1] = m.index[i + 2], index[i + 2] = m.index[i + 1];
-    stretchWalls(pos, nor, index, WALL_STRETCH);
-    out.push({ id: p.id, look: p.look, lvl: lvlAt(p.cells[0].x, p.cells[0].y), positions: pos, normals: nor, colors: m.colors, index });
+    const plain = Object.values(look.layers).some((l) => d.kits[l.kit]?.archetype === "hut");
+    if (!plain) stretchWalls(pos, nor, index, WALL_STRETCH);
+    out.push({ id: p.id, look: p.look, plain, lvl: lvlAt(p.cells[0].x, p.cells[0].y), positions: pos, normals: nor, colors: m.colors, index });
   }
   return out;
 }

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "hut",
+  "style": "lowpoly",
+  "description": "Age 1: a dome of sewn hides held by stones, two tusks at the door",
+  "palette": { "hide": "#a37a52", "hideB": "#8a6240", "hideC": "#b8926a", "dark": "#1d1510", "bone": "#e6dcc3", "stone": "#8a857a", "pole": "#5e4630", "paint": "#9c3f26" },
+  "params": {
+    "kind": "dome"
+  }
+}

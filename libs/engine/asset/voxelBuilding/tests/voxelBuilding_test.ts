@@ -153,3 +153,23 @@ Deno.test("timber details: off by default (same drawing), each one adds its own 
   assertEquals(faces({ lit: 1 }).length, off.length); // the same windows, another colour
   assert(kitFields("house").some((g) => JSON.stringify(g).includes("brace")));
 });
+
+Deno.test("yard props: every name draws something that stands on the ground, inside its tile", () => {
+  for (const items of ["barrel", "crate", "tank", "campfire", "workbench", "woodpile", "slab", "rack", "sticks", "bones"]) {
+    const kit: KitConf = { ...defaultKit("yard"), params: { items, count: 1, empty: 0, spread: 0, scale: 1 } as ParamTree };
+    const faces = tileFaces(LOOK, plan(kit, ["H_eq", "H_eq", "H_eq", "H_eq"]), 0);
+    assert(faces.length > 0, items);
+    for (const f of faces) for (const p of f.pts) assert(Math.abs(p[0]) <= 0.5 && Math.abs(p[1]) <= 0.5 && p[2] >= -0.02, `${items} ${p}`);
+  }
+});
+
+Deno.test("huts: a doorway on the door side, above the ground, both kinds", () => {
+  for (const kind of ["dome", "tipi"]) {
+    const kit: KitConf = { ...defaultKit("hut"), params: { kind } as ParamTree };
+    const faces = tileFaces(LOOK, plan(kit, ["H_outD", "H_out", "H_out", "H_out"]), 0);
+    assert(faces.length > 100, kind);
+    for (const f of faces) for (const p of f.pts) assert(Math.hypot(p[0], p[1]) <= 0.9 && p[2] >= -0.06, `${kind} ${p}`);
+    const dark = faces.filter((f) => f.color[0] < 0.13);
+    assert(dark.length > 0 && dark.every((f) => f.pts.every((p) => p[1] <= 0.02)), `${kind}: the doorway is on the N side`);
+  }
+});

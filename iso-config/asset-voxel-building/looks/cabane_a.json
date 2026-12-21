@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "building": "cabane_a",
+  "description": "Age 2: a hut of branches and thatch, its fire, its workbench",
+  "seed": 1,
+  "layers": {
+    "FP": { "kit": "yard_camp", "variants": 4 },
+    "H": { "kit": "house_cabane", "storeys": 0.72, "variants": 3, "palette": { "roof": ["#b89b5c", "#a8894e", "#c4a868"], "wall": ["#8a6a45", "#7a5c3c", "#957550"] } }
+  },
+  "tiles": {
+    "CampBench": { "overrides": { "count": 1, "empty": 0, "items": "workbench", "scale": 1, "spread": 0.06 } },
+    "CampFire": { "overrides": { "count": 1, "empty": 0, "items": "campfire", "scale": 1.25, "spread": 0.06 } },
+    "CampWood": { "overrides": { "count": 1, "empty": 0, "items": "woodpile,woodpile,barrel", "scale": 1.1, "spread": 0.06 } }
+  }
+}
