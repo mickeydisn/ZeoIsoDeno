@@ -37,8 +37,7 @@ function build(s: GameState, id: string, x: number, y: number): GameState {
 Deno.test("fichier : aucun problème, texte exactement celui de formatRules, aucun avertissement sur un objet sans usage ou un coût impossible", () => {
   assertEquals(problems, []);
   assertEquals(formatRules(R), text.replace(/\r\n/g, "\n"));
-  // (le lingot de cuivre n'a pas encore d'usage : il en aura avec l'âge 3)
-  const bad = balanceIssues(R).filter((i) => !["post_faible"].includes(i.code) && i.id !== "copper_ingot");
+  const bad = balanceIssues(R).filter((i) => !["post_faible"].includes(i.code));
   assertEquals(bad.map((i) => `${i.code} ${i.id}`), []);
 });
 
@@ -61,18 +60,30 @@ Deno.test("halle : 'La Grande halle' demande sa recherche, puis le bâtiment fai
   assertEquals((sim(s, { type: "dismantle", id: s.placed.at(-1)!.id }).events[0] as { reason: string }).reason, "keep_totem");
 });
 
-Deno.test("sac : le coût de la halle tient dans le sac de la hotte", () => {
+Deno.test("beffroi : le bâtiment fait passer à l'âge 4", () => {
+  let s = newGame(R, { seed: 1, start: { x: 0, y: 0 } });
+  s = { ...give(s, costOf("belfry")), age: 3, unlocks: ["beffroi"] };
+  s = build(s, "belfry", 5, 5);
+  assertEquals(s.age, 4);
+  assertEquals(R.ages.map((a) => a.id), [1, 2, 3, 4]);
+});
+
+Deno.test("sac : le coût de la halle et celui du beffroi tiennent dans le sac de leur époque", () => {
   const slots = (b: string) => R.builds.find((x) => x.id === b)!.cost.reduce((n, c) => n + Math.ceil(c.n / R.items.find((i) => i.id === c.id)!.stack), 0);
   assert(slots("hall") <= 16, `halle : ${slots("hall")} cases, le sac de la hotte en a 16`);
+  assert(slots("belfry") <= 24, `beffroi : ${slots("belfry")} cases, le grand sac en a 24`);
 });
 
 Deno.test("recherches : chaque bâtiment de l'âge 2 et 3 attend sa recherche, et le minerai sa découverte", () => {
   let s = { ...newGame(R, { seed: 1 }), age: 3 };
   const open = (st: GameState) => availableBuilds(st, R).map((b) => b.id);
-  for (const id of ["kiln", "claypit", "grinder", "loom", "resintap", "tarpit", "cabane_b", "coalmine", "ironmine", "smelter_iron"]) {
+  for (const id of ["kiln", "claypit", "grinder", "loom", "resintap", "tarpit", "cabane_b", "coalmine", "ironmine", "smelter_iron", "coppermine", "forge", "bakery", "waterwheel", "timberhouse", "warehouse", "belfry", "scriptorium"]) {
     assert(!open(s).includes(id), `${id} est ouvert sans recherche`);
   }
   for (const id of ["flaxpicker", "carpenter", "engraver", "relay", "school"]) assert(open(s).includes(id), `${id} doit être ouvert`);
+  // une recherche de l'âge 3 attend l'âge 3
+  const early = sim({ ...s, age: 2 }, { type: "research", unlock: "cuivre" });
+  assertEquals((early.events[0] as { reason: string }).reason, "needs_first");
   // la sève, la suie, l'ocre et le métal sont les seules choses des coûts de recherche
   const vials = new Set(["tablet", "bark", "soot", "scroll"]);
   assertEquals(R.unlocks.filter((u) => u.cost.some((c) => !vials.has(c.id))).map((u) => u.id), []);
@@ -80,10 +91,10 @@ Deno.test("recherches : chaque bâtiment de l'âge 2 et 3 attend sa recherche, e
   assert(open(s).includes("kiln") && open(s).includes("grinder") && open(s).includes("claypit"));
 });
 
-Deno.test("minerais : fer, charbon et argile refusés à la main sans leur découverte ; la pierre reste libre ; m_ironfind se valide au premier refus", () => {
+Deno.test("minerais : fer, charbon, argile et cuivre refusés à la main sans leur découverte ; la pierre reste libre ; m_ironfind se valide au premier refus", () => {
   let s = newGame(R, { seed: 1, start: { x: 0, y: 0 } });
   const hit = (st: GameState, label: string) => sim(st, { type: "harvest", x: 1, y: 1, sheet: "VoxRock", label });
-  for (const [label, item] of [["vox_ore_iron", "iron_ore"], ["vox_ore_coal", "coal"], ["vox_ore_clay", "clay"]]) {
+  for (const [label, item] of [["vox_ore_iron", "iron_ore"], ["vox_ore_coal", "coal"], ["vox_ore_clay", "clay"], ["vox_ore_copper", "copper_ore"]]) {
     const r = hit(s, label);
     assertEquals((r.events[0] as { reason: string }).reason, "ore_unknown", label);
     assert(r.state.seen.includes(item));
