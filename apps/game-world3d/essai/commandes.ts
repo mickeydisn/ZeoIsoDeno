@@ -20,6 +20,8 @@ export async function orders(p: any, check: (n: string, ok: boolean, info?: unkn
     await wait(500);
   };
 
+  // the trial before this one researched a plan: without it, three are left to offer
+  await ev(() => { const s = (globalThis as any).__jeu.session.state; s.unlocks = s.unlocks.filter((id: string) => id !== "hotte"); s.research = null; });
   await p.keyboard.press("KeyO");
   await wait(400);
   check("O ouvre les commandes", /24 bois/.test(await text()), await text());
@@ -44,11 +46,12 @@ export async function orders(p: any, check: (n: string, ok: boolean, info?: unkn
   const second = (await state()).offer ?? [];
   await click(".zm-orders [data-refuse]");
   const s = await state();
-  check("Aucun plan : rien de donné, 3 refus comptés", !s.offer && s.plansRefused === 3 && second.every((id: string) => id === chosen || !s.unlocks.includes(id)), second);
+  // a plan already known (chosen at the first order) is not offered again
+  check("Aucun plan : rien de donné, les refus comptés", !s.offer && second.length >= 2 && s.plansRefused === second.length && second.every((id: string) => id === chosen || !s.unlocks.includes(id)), second);
   await ev(() => (globalThis as any).__jeu.session.save());
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.waitForFunction(() => (globalThis as any).__w3d?.mode === "player" && (globalThis as any).__jeu?.session, { timeout: 40000 });
   await wait(1500);
   const back = await state();
-  check("après rechargement : même état", back.unlocks.includes(chosen) && back.plansRefused === 3 && !back.offer && !back.order && back.ordersDone?.join() === "order_wood,order_brick", { done: back.ordersDone, refused: back.plansRefused });
+  check("après rechargement : même état", back.unlocks.includes(chosen) && back.plansRefused === second.length && !back.offer && !back.order && back.ordersDone?.join() === "order_wood,order_brick", { done: back.ordersDone, refused: back.plansRefused });
 }
