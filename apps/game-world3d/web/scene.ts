@@ -42,7 +42,7 @@ export class Scene3D {
   readonly actors = new Actors();
   private renderer = new THREE.WebGLRenderer({ antialias: true });
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(FOV, 1, 1, 8000);
+  readonly camera = new THREE.PerspectiveCamera(FOV, 1, 1, 8000);
   private controls: OrbitControls;
   readonly world = new ChunkWorld(this.camera);
   private houses: THREE.InstancedMesh | null = null;
@@ -66,6 +66,8 @@ export class Scene3D {
   mode: Mode = "free";
   /** Called after the mode changed (the page shows its buttons and hints). */
   onMode: (mode: Mode) => void = () => {};
+  /** Called each frame in the player mode, after the player moved (the game's own work). */
+  onFrame: (dt: number) => void = () => {};
   private warpEl = document.createElement("div");
   private hud = document.createElement("div");
   private warping = false;
@@ -103,8 +105,10 @@ export class Scene3D {
       const now = performance.now() / 1000;
       const dt = Math.min(0.1, this.lastFrame ? now - this.lastFrame : 0);
       this.lastFrame = now;
-      if (this.mode === "player") this.drive(dt);
-      else {
+      if (this.mode === "player") {
+        this.drive(dt);
+        this.onFrame(dt);
+      } else {
         this.step();
         this.zoomLimit();
         this.controls.update();
@@ -113,7 +117,7 @@ export class Scene3D {
       this.player.group.visible = this.mode !== "free" && this.world.grain === 1;
       this.follow();
       // the haze starts past the world's far edge, wherever the camera is
-      const dist = this.mode === "player" ? 40 : this.camera.position.distanceTo(this.controls.target);
+      const dist = this.mode === "player" ? (this.player.view === "top" ? this.player.top.distance : 40) : this.camera.position.distanceTo(this.controls.target);
       this.fog.near = dist + this.world.side * 0.8;
       this.fog.far = dist + this.world.side * 2.5;
       this.world.update();
