@@ -292,6 +292,14 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         outCap: Math.floor(r.num(x.outCap, `${w}.workshop.outCap`, 20, 1, 10000)),
         ...(x.byCap !== undefined ? { byCap: Math.floor(r.num(x.byCap, `${w}.workshop.byCap`, 8, 1, 10000)) } : {}),
       };
+      if (x.aux !== undefined) {
+        const a = isObject(x.aux) ? x.aux : {};
+        const item = r.str(a.item, `${w}.workshop.aux.item`);
+        const saves = r.str(a.saves, `${w}.workshop.aux.saves`);
+        if (!itemIds.has(item)) r.bad(`${w}.workshop.aux.item`, `unknown item "${item}"`);
+        if (!ws.in.some((i) => i.id === saves)) r.bad(`${w}.workshop.aux.saves`, `"${saves}" is not an input`);
+        ws.aux = { item, saves, n: Math.floor(r.num(a.n, `${w}.workshop.aux.n`, 1, 1, 100)) };
+      }
       b.workshop = ws;
     }
     if (e.school !== undefined) {
@@ -492,6 +500,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     }
   }
   if (rules.builds.some((b) => b.workshop?.byCap !== undefined) && !("byproduct_full" in rules.texts)) r.bad("texts.byproduct_full", "missing (some workshop has a by-product)");
+  if (rules.builds.some((b) => b.workshop?.byCap !== undefined) && !("byproduct_near" in rules.texts)) r.bad("texts.byproduct_near", "missing (some workshop has a by-product)");
   if (oreOf.size && !("ore_unknown" in rules.texts)) r.bad("texts.ore_unknown", "missing (some research opens an ore)");
 
   checkNoDeadEnd(r, rules);

@@ -6,7 +6,7 @@ import { assert, assertEquals } from "@std/assert";
 import { parse, serialize } from "../save.ts";
 import { flowOf, give, hamlet, FIBRE, pass, perMin, put, R, sim, TREES, why } from "./hameau.ts";
 import { flows } from "../flows.ts";
-import { fullByProduct, outputRoom, workshopWhy } from "../workshops.ts";
+import { missingInput, outputRoom, workshopWhy } from "../workshops.ts";
 
 // ---------- tests ----------
 
@@ -222,34 +222,31 @@ const byRules = (() => {
   const w = rules.builds.find((b) => b.id === "ropewalk")!.workshop!;
   w.out = [{ id: "rope", n: 1 }, { id: "sawdust", n: 1 }];
   w.byCap = 3;
+  rules.builds.find((b) => b.id === "carpenter")!.workshop!.aux = { item: "sawdust", n: 1, saves: "wood" };
   return rules;
 })();
 
-Deno.test("sous-produit : son tas plein arrête l'atelier, avec sa raison ; vidé, il repart", () => {
+Deno.test("sous-produit : bloque seulement avec un débouché, à tas plein ; l'appoint remplace une entrée", () => {
   const w = byRules.builds.find((b) => b.id === "ropewalk")!.workshop!;
-  const at = (store: { id: string; n: number }[]) => ({ store }) as Parameters<typeof outputRoom>[0];
-  // the by-product does not take the place of the product: 8 ropes are the limit, sawdust apart
-  assert(outputRoom(at([{ id: "rope", n: 7 }, { id: "sawdust", n: 2 }]), w));
-  assert(!outputRoom(at([{ id: "rope", n: 8 }]), w));
-  assert(!outputRoom(at([{ id: "sawdust", n: 3 }]), w));
-  assertEquals(fullByProduct(at([{ id: "sawdust", n: 3 }]), w), "sawdust");
-
   const h = hamlet([["pile", "woodpile", 14], ["cordier", "ropewalk", 6]], { fiber: 30 });
   const s = pass(h.s, 60);
   const shop = s.placed.find((p) => p.id === h.id.cordier)!;
   shop.input = [{ id: "fiber", n: 12 }];
-  shop.store = [{ id: "sawdust", n: 3 }];
+  shop.store = [];
+  shop.by = [{ id: "sawdust", n: 3 }];
+  // nothing built uses it yet: the heap stops nobody
+  assertEquals(workshopWhy(s, byRules, shop), null);
+  // once such a workshop is built (here the carpenter of the test rules), the full heap stops it
+  s.placed.push({ ...shop, id: 999, build: "carpenter" });
   const stopped = workshopWhy(s, byRules, shop);
   assertEquals(stopped?.code, "byproduct_full");
   assertEquals(stopped?.vars, { item: "Sciure" });
-  shop.store = [{ id: "sawdust", n: 2 }];
+  shop.by = [{ id: "sawdust", n: 2 }];
   assertEquals(workshopWhy(s, byRules, shop), null);
-});
-
-Deno.test("sous-produit : sans byCap, deux sorties partagent le tas comme avant", () => {
-  const w = { ...byRules.builds.find((b) => b.id === "ropewalk")!.workshop!, byCap: undefined };
-  const p = { store: [{ id: "sawdust", n: 6 }] } as Parameters<typeof outputRoom>[0];
-  assert(outputRoom(p, w));
-  p.store = [{ id: "sawdust", n: 7 }];
-  assert(!outputRoom(p, w));
+  // 2 fibres and 1 sawdust make a batch instead of 3 fibres
+  const x = { ...w, aux: { item: "sawdust", n: 1, saves: "fiber" } };
+  shop.input = [{ id: "fiber", n: 2 }];
+  assertEquals(missingInput(shop, x), "fiber");
+  shop.input.push({ id: "sawdust", n: 1 });
+  assertEquals(missingInput(shop, x), null);
 });
