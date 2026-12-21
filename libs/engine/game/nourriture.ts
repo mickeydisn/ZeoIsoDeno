@@ -103,6 +103,14 @@ export function seedsOf(c: Ctx, rule: HarvestRule) {
 
 // ---------- the nurseries ----------
 
+/** Is a plant giving `item` put in the ground within `radius` tiles of `mid` (grown or not)? Its post is not dry. */
+export function seedComing(c: Ctx, mid: Point, radius: number, item: string): boolean {
+  return Object.entries(c.s.planted ?? {}).some(([k, e]) => {
+    const [x, y] = k.split(",").map(Number);
+    return Math.hypot(x - mid.x, y - mid.y) <= radius && harvestRuleFor(c.rules, e.sheet, e.label)?.gives?.id === item;
+  });
+}
+
 /** The free cells around a nursery, nearest first (then by place): nothing built, no path, no plant, not water or a slope. */
 function freeCells(c: Ctx, p: Placed, def: BuildDef): Point[] {
   const { s } = c;

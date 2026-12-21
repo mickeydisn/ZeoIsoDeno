@@ -14,7 +14,7 @@ import type { Ctx } from "./ctx.ts";
 import { buildOn } from "./building.ts";
 import { random } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
-import { regrowOf, seedsOf } from "./nourriture.ts";
+import { regrowOf, seedComing, seedsOf } from "./nourriture.ts";
 import { isOff } from "./conf.ts";
 import { bestDepot, findJob, noDepotWhy, placesOpen } from "./jobs.ts";
 import { stepPorter } from "./porters.ts";
@@ -449,7 +449,7 @@ function pickPlant(c: Ctx, post: Placed, ex: ExtractorDef, cit: Citizen) {
   const { alive, coming } = plantsOf(c, post, ex);
   const free = alive.find((p) => !taken.has(tileKey(p.x, p.y)));
   if (free) return free;
-  return alive.length || coming ? "regrow" as const : "gone" as const; // (all alive ones are being cut by others: wait)
+  return alive.length || coming || seedComing(c, centerOf(post), ex.radius, ex.item) ? "regrow" as const : "gone" as const; // (all alive ones are being cut by others: wait)
 }
 
 /** Takes one piece from the plant at `at` (false: it is gone; "more": it still has pieces). The plant disappears once all its pieces are taken. */

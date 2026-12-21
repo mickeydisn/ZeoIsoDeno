@@ -58,6 +58,9 @@ export function playAge2(bot: Bot): Age2 {
   bot.path(hut3, pile);
   const hut4 = buildWhenReady(bot, "hut", { x: 23, y: 7 }); // one more job than before (the flax picker): one more bed
   bot.path(hut4, pile);
+  // the straight line to the pile runs over the second hut and leaves a gap there: one tile round it
+  bot.walkTo({ x: 20, y: 9 }, 1);
+  bot.send({ type: "path", tiles: [{ x: 20, y: 9 }], on: true });
   // the carpenter: wood by hand for the first planks
   const carpenter = buildWhenReady(bot, "carpenter", { x: 11, y: 11 });
   bot.path(carpenter, pile);
@@ -67,11 +70,19 @@ export function playAge2(bot: Bot): Age2 {
 
   // wild trees do not grow back: the research of the seeds (6 tablets), then a nursery beside the wood post plants the seeds
   // that the cut trees leave in the reserve (the loop: wood post cuts, nursery plants, trees grow, the post cuts again)
+  bot.ensure("stone", 6); // a vial is 1 stone and 1 fibre: without them the craft is refused
+  bot.ensure("fiber", 6);
   bot.craftAtSlab("tablet", 6);
   bot.waitUntil(() => count(bot.s.inventory, "tablet") >= 6, 90);
   bot.send({ type: "research", unlock: "graines" });
   bot.waitUntil(() => bot.s.unlocks.includes("graines"), 120);
-  buildWhenReady(bot, "nursery_tree", { x: 14, y: 7 });
+  // beside the wood post, so what it plants is in the post's reach; the seeds picked up by hand go to the reserve
+  buildWhenReady(bot, "nursery_tree", { x: 17, y: 4 });
+  const seeds = count(bot.s.inventory, "seed_tree");
+  if (seeds) {
+    bot.walkTo(bot.s.placed.find((p) => p.id === pile)!, 2);
+    bot.send({ type: "deposit", id: pile, item: "seed_tree", n: seeds });
+  }
 
   // 30 planks by hand (6 per 12 wood, 30 s of work each time) : the flax picker (4), the relay (8) and the engraver (12)
   for (let i = 0; i < 5; i++) {
