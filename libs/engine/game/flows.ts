@@ -1,0 +1,95 @@
+/**
+ * Everything has a flow you can see: what each item makes and uses per minute, what is in
+ * stock, and what blocks it; what each building makes and uses, and why it stands still.
+ *
+ *   flows(state, rules) -> { items, buildings }
+ *
+ * Pure: it only reads the state. The numbers are measured over the last minute
+ * (`settings.windowSeconds`), not promised by the rules.
+ */
+import { count } from "./inventory.ts";
+import { buildOf } from "./rules.ts";
+import { perMinute } from "./stats.ts";
+import { depotRoom, stockTotal } from "./workers.ts";
+import type { GameState, Placed, Rules, Why } from "./types.ts";
+
+export interface ItemFlow {
+  item: string;
+  name: string;
+  /** Made / used per minute, over the last minute. */
+  producedPerMin: number;
+  consumedPerMin: number;
+  /** In the bag and in every depot. */
+  stock: number;
+  /** The link that stops its production, or null. */
+  blocker: Why | null;
+}
+
+export interface BuildingFlow {
+  id: number;
+  build: string;
+  name: string;
+  /** "building": not finished; "ok": works or has nothing to do; "blocked": stopped, see `why`. */
+  status: "building" | "ok" | "blocked";
+  /** 0..1 while it is being built. */
+  progress: number;
+  producedPerMin: number;
+  consumedPerMin: number;
+  /** Post: the plants alive around it when it was placed (what is left to take), or null if unknown. */
+  supply: number | null;
+  why: Why | null;
+}
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+export function flows(s: GameState, rules: Rules): { items: ItemFlow[]; buildings: BuildingFlow[] } {
+  const buildings = s.placed.map((p) => buildingFlow(s, rules, p));
+  const items: ItemFlow[] = rules.items.filter((i) => !i.tool).map((i) => {
+    let stock = count(s.inventory, i.id);
+    for (const p of s.placed) for (const st of p.store) if (st.id === i.id) stock += st.n;
+    // the producers of this item: if they are all stopped, the first one says what blocks
+    const producers = buildings.filter((b) => buildOf(rules, b.build)?.extractor?.item === i.id && b.status !== "building");
+    const stopped = producers.length > 0 && producers.every((b) => b.status === "blocked");
+    return {
+      item: i.id,
+      name: i.name,
+      producedPerMin: round1(perMinute(s, rules, i.id, "in")),
+      consumedPerMin: round1(perMinute(s, rules, i.id, "out")),
+      stock,
+      blocker: stopped ? producers[0].why : null,
+    };
+  });
+  return { items, buildings };
+}
+
+function buildingFlow(s: GameState, rules: Rules, p: Placed): BuildingFlow {
+  const def = buildOf(rules, p.build);
+  const base = {
+    id: p.id,
+    build: p.build,
+    name: def?.name ?? p.build,
+    progress: p.progress,
+    supply: p.supply,
+    producedPerMin: round1(perMinute(s, rules, null, "in", p.id)),
+    consumedPerMin: round1(perMinute(s, rules, null, "out", p.id)),
+  };
+  if (!p.built) {
+    return { ...base, status: "building", why: { code: "under_construction", vars: { n: Math.round(p.progress * 100) } } };
+  }
+  const stopped = (why: Why): BuildingFlow => ({ ...base, status: "blocked", why });
+  const ok: BuildingFlow = { ...base, status: "ok", why: null };
+  if (def?.role === "post") {
+    const worker = s.citizens.find((z) => z.id === p.worker);
+    if (worker) return worker.why ? stopped(worker.why) : ok;
+    // nobody works here: the first citizen without a job tells why, else nobody lives here yet
+    const idle = s.citizens.find((z) => z.job === null && z.why);
+    return stopped(idle?.why ?? { code: "no_citizen" });
+  }
+  if (def?.role === "depot" && depotRoom(p, def) <= 0) return stopped({ code: "depot_full", vars: { build: def.name } });
+  if (def?.workshop) {
+    const w = def.workshop;
+    if (!w.in.every((need) => (p.input.find((x) => x.id === need.id)?.n ?? 0) >= need.n)) return stopped({ code: "input_empty" });
+    if (stockTotal(p) >= w.outCap) return stopped({ code: "output_full" });
+  }
+  return ok;
+}
