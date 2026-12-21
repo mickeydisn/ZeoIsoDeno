@@ -1,0 +1,117 @@
+/* =====================================================================
+   Les règles du jeu. Thème, boutons, colonnes : lib/css/base.css. Ici seulement ce qui est propre à la page.
+   Le texte est plus grand que chez papa et les icônes plus visibles : la page est pour Gaïlen.
+   1. taille  2. listes de gauche  3. tableau  4. fiche  5. chaîne  6. à corriger
+   ===================================================================== */
+
+/* ---------- 1. taille ---------- */
+:root { --font-size: 17px; --control-h: 44px; }
+#gameRules .workspace { --side-w: 270px; --insp-w: 430px; }
+.brand h1 { font-size: 22px; }
+.brand p { font-size: 14px; }
+.hint, .help { font-size: 13px; }
+.status { font-size: 15px; }
+.status.ok, .save-msg.ok { color: var(--ok); }
+.item-icon { display: block; flex: none; image-rendering: auto; }
+
+/* ---------- 2. gauche ---------- */
+.side-list { display: flex; flex-direction: column; gap: 3px; padding: 0 10px 8px; }
+.menu-item { min-height: 44px; font-size: 16px; }
+.section-btn .sec-icon { width: 1.6em; text-align: center; font-size: 20px; flex: none; }
+.badge.err { color: var(--danger); }
+.side-help { padding: 0 12px 10px; }
+.insp-sec > summary h2 { font-size: 13px; }
+
+/* ---------- 3. milieu ---------- */
+.main { display: flex; flex-direction: column; min-height: 0; }
+.stage-h h2 { font-family: var(--sans); font-size: 20px; }
+.add-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.add-bar[hidden] { display: none; }
+.add-bar input { flex: 1; max-width: 360px; }
+.stage { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px 20px; }
+table.rows { width: 100%; border-collapse: separate; border-spacing: 0 4px; }
+table.rows th { text-align: left; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 4px 10px; font-weight: 600; }
+table.rows td { padding: 8px 10px; background: var(--surface); border-block: 1px solid var(--line); vertical-align: middle; }
+table.rows td:first-child { border-left: 1px solid var(--line); border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+table.rows td:last-child { border-right: 1px solid var(--line); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+table.rows tr[data-row] { cursor: pointer; }
+table.rows tr[data-row]:hover td { background: var(--surface-2); }
+table.rows tr.is-selected td { background: var(--surface-2); border-color: var(--accent); }
+table.rows tr:focus-visible { outline: none; }
+table.rows td.empty { text-align: center; border-radius: var(--radius-sm); }
+table.rows.small td { padding: 5px 10px; }
+.name-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.name-cell b { font-weight: 600; }
+.name-cell small { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+.stack-line { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.stack-chip { display: inline-flex; align-items: center; gap: 3px; }
+.stack-chip b { font-family: var(--mono); font-size: 15px; }
+.flow { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* ---------- 4. fiche ---------- */
+.form-title { display: flex; align-items: center; gap: 6px; font-family: var(--sans); font-size: 14px; color: var(--text); }
+.form { display: flex; flex-direction: column; gap: 12px; }
+.form .field .label { font-weight: 600; font-size: 14px; }
+.form .field input[type="number"] { width: 100%; }
+.form textarea { width: 100%; resize: vertical; }
+.sec { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.stack-editor { display: flex; flex-direction: column; gap: 6px; }
+.stack-row { display: flex; align-items: center; gap: 8px; }
+.stack-row input { width: 76px; flex: none; }
+.stack-row select { flex: 1; min-width: 0; }
+.stack-row .times { color: var(--muted); }
+.icon-btn { width: 36px; min-height: 36px; padding: 0; flex: none; }
+.add-btn { align-self: flex-start; }
+.calc { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: var(--bg); border: 1px dashed var(--line); border-radius: var(--radius-sm); }
+.calc-row { display: grid; grid-template-columns: 9em 1fr; gap: 8px; align-items: center; font-size: 15px; }
+.calc-row .label { color: var(--muted); font-size: 13px; }
+.calc-row .val { overflow-wrap: anywhere; }
+.checks { display: flex; flex-direction: column; }
+.fold { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 10px; }
+.fold > summary { cursor: pointer; font-weight: 600; font-size: 14px; display: flex; gap: 8px; align-items: center; }
+.fold textarea { margin-top: 8px; font-size: 13px; }
+.bad { color: var(--danger); }
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px 20px; margin-bottom: 14px; }
+.settings .field .label { font-weight: 600; font-size: 14px; }
+.settings .field input[type="number"], .settings .field input[type="text"] { width: 100%; }
+.dirty-text { font-size: 14px; color: var(--ok); }
+.dirty-text.is-dirty { color: var(--accent); font-weight: 600; }
+.save-msg { font-size: 14px; min-height: 1.3em; }
+.save-msg.error { color: var(--danger); font-weight: 600; }
+.btn.play { background: var(--ok); border-color: var(--ok); color: #10200a; font-weight: 700; font-size: 20px; min-height: 56px; text-decoration: none; justify-content: center; }
+.btn.play:hover { filter: brightness(1.1); }
+.config-sec .file-actions button { min-height: 44px; }
+.json-section { display: flex; flex-direction: column; gap: 8px; height: 100%; }
+.json-area { flex: 1; min-height: 320px; width: 100%; font-size: 14px; font-weight: 400; line-height: 1.4; resize: none; white-space: pre; }
+.json-msg.bad { color: var(--danger); font-weight: 600; }
+
+/* ---------- 5. chaîne ---------- */
+.chain-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.chain-col h3, .chain-block h3 { margin: 0; font-size: 16px; }
+.chain-col { display: flex; flex-direction: column; gap: 8px; }
+.chain-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; cursor: pointer; transition: opacity .12s, border-color .12s; }
+.chain-card:hover, .chain-card:focus-visible { border-color: var(--accent); outline: none; }
+.chain-card.dim { opacity: .28; }
+.card-head { display: flex; align-items: center; gap: 10px; font-size: 17px; }
+.chain-card .src { color: var(--ok); font-size: 13px; }
+.chain-card .use { color: var(--info); font-size: 13px; }
+.chain-card .warn-line { color: var(--warn); font-size: 13px; font-weight: 600; }
+.chain-block { margin-top: 22px; display: flex; flex-direction: column; gap: 8px; }
+.chain-block table { max-width: 640px; }
+.ratio { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 16px; }
+
+/* ---------- 6. à corriger ---------- */
+.issues { flex: none; max-height: 24vh; overflow: auto; border-top: 1px solid var(--line); background: var(--surface); }
+.issues > summary { padding: 8px 16px; position: sticky; top: 0; background: var(--surface); }
+.issues > summary h2 { margin: 0; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.issues .count.has-errors { color: var(--danger); }
+#issueList { list-style: none; margin: 0; padding: 0 16px 10px; display: flex; flex-direction: column; gap: 4px; }
+#issueList li { font-size: 15px; }
+#issueList li.ok { color: var(--ok); }
+#issueList button.link { width: 100%; text-align: left; justify-content: flex-start; min-height: 0; padding: 6px 10px; background: transparent; border-color: transparent; font-weight: 400; display: block; height: auto; line-height: 1.4; }
+#issueList button.link:hover { background: var(--hover); border-color: var(--line); }
+#issueList .tag { display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid currentColor; }
+#issueList li.err .tag { color: var(--danger); }
+#issueList li.warn .tag { color: var(--warn); }
+#issueList li.err { color: var(--text); }
+.form .field-row { align-items: flex-start; }
