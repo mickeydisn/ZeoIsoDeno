@@ -515,13 +515,15 @@ export interface GameState {
   stats: Stats;
   /** Objectives done. */
   done: string[];
-  // The orders of the capsule: all three fields are absent until the player takes a first order.
+  // The orders of the capsule: these fields are absent until the player takes a first order.
   /** The order taken: how many seconds its pace has held in a row. */
   order?: { id: string; held: number };
   /** The plans (research ids) waiting for the player to choose one. */
   offer?: string[];
   /** Orders fulfilled: none of them is offered twice. */
   ordersDone?: string[];
+  /** Plans turned down (three for each offer refused): kept for a later "no plan at all" challenge. */
+  plansRefused?: number;
   /** Researches done. */
   unlocks: string[];
   /** Game time of the last gesture on a plant. */
@@ -593,7 +595,9 @@ export type Action =
   /** Puts the order aside: the time held is lost, nothing else. */
   | { type: "dropOrder" }
   /** Keeps one of the plans offered. */
-  | { type: "choosePlan"; plan: string };
+  | { type: "choosePlan"; plan: string }
+  /** Turns down all the plans offered: the order stays fulfilled, nothing is given. */
+  | { type: "refusePlans" };
 
 export type GameEvent =
   | { type: "refused"; action: Action["type"]; reason: string; text: string }

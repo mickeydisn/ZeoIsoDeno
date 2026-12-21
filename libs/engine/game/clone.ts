@@ -33,7 +33,7 @@ function citizen(z: Citizen): Citizen {
 const KNOWN = new Set([
   "version", "world", "seed", "draws", "time", "age", "player", "inventory", "tools", "placed", "nextId", "harvested", "hits",
   "paths", "bridges", "citizens", "arrivalAt", "queue", "research", "studies", "kept", "stats", "done", "unlocks", "lastGesture",
-  "seen", "fedUntil", "traffic", "trips", "order", "offer", "ordersDone",
+  "seen", "fedUntil", "traffic", "trips", "order", "offer", "ordersDone", "plansRefused",
 ]);
 
 export function cloneForTick(s: GameState): GameState {

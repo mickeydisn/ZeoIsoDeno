@@ -7,6 +7,7 @@ import { drawPlans, openOrders } from "../objectives.ts";
 import { checkRules, formatRules } from "../rules.ts";
 import { parse, serialize } from "../save.ts";
 import { newGame, reduce } from "../state.ts";
+import { give } from "./helpers.ts";
 import type { Action, GameEvent, GameState } from "../types.ts";
 
 const raw = JSON.parse(Deno.readTextFileSync(new URL("./fixtures/rules.json", import.meta.url)));
@@ -44,7 +45,7 @@ Deno.test("orders: the rules are read and written back", () => {
 
 Deno.test("orders: nothing is added to a game that takes none", () => {
   const { state } = supply(game(), 300, 30);
-  assert(!("order" in state) && !("offer" in state) && !("ordersDone" in state));
+  assert(!("order" in state) && !("offer" in state) && !("ordersDone" in state) && !("plansRefused" in state));
 });
 
 Deno.test("orders: a pace held long enough gives three plans, one is kept", () => {
@@ -98,4 +99,38 @@ Deno.test("orders: saved and loaded, and an older save is still read", () => {
   const old = parse(Deno.readTextFileSync(new URL("./fixtures/save_v1.json", import.meta.url))).state!;
   assert(!("order" in old) && !("offer" in old) && !("ordersDone" in old));
   assertEquals(act(old, { type: "takeOrder", order: "o1" }).state.order, { id: "o1", held: 0 });
+});
+
+/** Researches by the work of the village every plan not known yet. */
+function researchTheRest(s: GameState) {
+  s = give(s, { wood: 20 });
+  for (const id of PLANS.filter((p) => !s.unlocks.includes(p))) {
+    s = act(s, { type: "research", unlock: id }).state;
+    for (let t = 0; t < 600 && !s.unlocks.includes(id); t++) s = act(s, { type: "tick", dt: 1 }).state;
+  }
+  return s;
+}
+
+Deno.test("orders: the plans can be refused, the order stays fulfilled", () => {
+  const offered = supply(taken(), 200, 12).state;
+  const { state } = act(offered, { type: "refusePlans" });
+  assertEquals(state.offer, undefined);
+  assertEquals(state.unlocks, []);
+  assertEquals(state.ordersDone, ["o1"]);
+  assertEquals(state.plansRefused, 3);
+  assertEquals(parse(serialize(state)).state, state);
+  assertEquals(refusedAs(act(state, { type: "refusePlans" }).events), "plan_unknown");
+  // the next order can be taken
+  const two = checkRules({ ...raw, orders: [...raw.orders, { ...raw.orders[0], id: "o2" }] }).rules;
+  assertEquals(reduce(state, { type: "takeOrder", order: "o2" }, two).state.order, { id: "o2", held: 0 });
+});
+
+Deno.test("orders: plans not chosen or refused are researched later, the games meet again", () => {
+  const offered = supply(taken(), 200, 12).state;
+  const ends = [
+    act(offered, { type: "choosePlan", plan: offered.offer![0] }).state,
+    act(offered, { type: "choosePlan", plan: offered.offer![1] }).state,
+    act(offered, { type: "refusePlans" }).state,
+  ].map((s) => [...researchTheRest(s).unlocks].sort());
+  for (const e of ends) assertEquals(e, [...PLANS].sort());
 });

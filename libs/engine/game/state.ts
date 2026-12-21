@@ -164,7 +164,7 @@ const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<C
 
 /** The actions that change neither the path tiles nor the cells of a building: the routes kept stay true after them. */
 const KEEPS_ROUTES = new Set<Action["type"]>([
-  "tick", "work", "harvest", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan",
+  "tick", "work", "harvest", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans",
 ]);
 
 /** `fast: false` makes a tick copy the whole state like the other actions (the test compares the two). */
@@ -258,6 +258,8 @@ function handle(c: Ctx, a: Action) {
       return dropOrder(c);
     case "choosePlan":
       return choosePlan(c, a.plan);
+    case "refusePlans":
+      return refusePlans(c);
     default:
       throw new Refusal("unknown");
   }
@@ -955,6 +957,14 @@ function takeOrder(c: Ctx, id: string) {
 function dropOrder(c: Ctx) {
   if (!c.s.order) throw new Refusal("order_none");
   delete c.s.order;
+}
+
+/** No plan is wanted: they all stay to be researched the normal way. */
+function refusePlans(c: Ctx) {
+  const n = offeredPlans(c.s, c.rules).length;
+  if (!n) throw new Refusal("plan_unknown");
+  delete c.s.offer;
+  c.s.plansRefused = (c.s.plansRefused ?? 0) + n;
 }
 
 /**
