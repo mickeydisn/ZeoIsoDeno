@@ -263,6 +263,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     };
     if (e.houses !== undefined) b.houses = Math.floor(r.num(e.houses, `${w}.houses`, 1, 1, 100));
     if (e.porters !== undefined) b.porters = Math.floor(r.num(e.porters, `${w}.porters`, 1, 1, 100));
+    if (e.places !== undefined) b.places = Math.floor(r.num(e.places, `${w}.places`, 1, 1, 20));
     if (e.capacity !== undefined) b.capacity = Math.floor(r.num(e.capacity, `${w}.capacity`, 50, 1, 100000));
     if (e.max !== undefined) b.max = Math.floor(r.num(e.max, `${w}.max`, 1, 1, 1000));
     if (e.ageUp !== undefined) b.ageUp = Math.floor(r.num(e.ageUp, `${w}.ageUp`, 2, 1, 99));
@@ -753,6 +754,7 @@ export function formatRules(rules: Rules): string {
       cost: b.cost,
       houses: b.houses,
       porters: b.porters,
+      places: b.places,
       capacity: b.capacity,
       max: b.max,
       ageUp: b.ageUp,

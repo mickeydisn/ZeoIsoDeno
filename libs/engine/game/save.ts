@@ -179,6 +179,9 @@ export function parse(text: string): { state: GameState | null; problems: string
       leg: isNum(e.leg) ? Math.max(0, Math.floor(e.leg)) : 0,
       timer: isNum(e.timer) ? e.timer : 0,
       ...(isNum(e.at) ? { at: e.at } : {}),
+      ...(e.pinned === true ? { pinned: true as const } : {}),
+      ...(e.quit === true ? { quit: true as const } : {}),
+      ...(isNum(e.since) ? { since: e.since } : {}),
       ...(isObj(e.trip) && isNum(e.trip.work) && (e.trip.source === null || isNum(e.trip.source)) &&
           (e.trip.item === null || typeof e.trip.item === "string")
         ? { trip: { work: e.trip.work, source: e.trip.source, item: e.trip.item } }
@@ -193,8 +196,7 @@ export function parse(text: string): { state: GameState | null; problems: string
   for (const z of citizens) {
     if (z.job === null || PORTER_PHASES.includes(z.phase)) continue;
     const post = placed.find((p) => p.id === z.job)!;
-    if (post.worker === null) post.worker = z.id;
-    else if (post.worker !== z.id) z.job = null;
+    if (post.worker === null) post.worker = z.id; // (several people may work at one building: the first one is `worker`)
   }
 
   // the craft queue

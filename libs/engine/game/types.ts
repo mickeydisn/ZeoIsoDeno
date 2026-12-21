@@ -141,6 +141,8 @@ export interface BuildDef {
   houses?: number;
   /** Relay: how many citizens work as carriers from it. */
   porters?: number;
+  /** How many citizens can work here at once (a post, a workshop, a school; a relay: its `porters`). Default 1. */
+  places?: number;
   extractor?: ExtractorDef;
   workshop?: WorkshopDef;
   school?: SchoolDef;
@@ -306,6 +308,8 @@ export interface BuildConf {
   only?: string[];
   keep?: Record<string, number>;
   stopAt?: number;
+  /** How many people are wanted here, from 0 to the places (normally 1; a relay: all its places). */
+  crew?: number;
 }
 
 /** What `configure` asks for: only what is given changes; null or the normal value clears it. */
@@ -315,6 +319,7 @@ export interface BuildConfSet {
   only?: string[] | null;
   keep?: Record<string, number> | null;
   stopAt?: number | null;
+  crew?: number | null;
 }
 
 /** A building put on the map. `built` stays false until the player has held E long enough. */
@@ -397,6 +402,12 @@ export interface Citizen {
   /** Carrier: the building it stands at (or last reached), and the trip it is on. */
   at?: number | null;
   trip?: Trip | null;
+  /** The player sent this one to its job: the automatic choice does not move it any more. */
+  pinned?: true;
+  /** The crew was cut: it finishes what it carries, then leaves its job. */
+  quit?: true;
+  /** Game time it took its job (the last one to come is the first to go when the crew is cut). */
+  since?: number;
 }
 
 /** One thing made or used, for the "last minute" numbers. */
@@ -519,6 +530,10 @@ export type Action =
   | { type: "work"; id: number; dt: number }
   /** Sets a building: see BuildConfSet. A setting that does not fit the building is refused. */
   | { type: "configure"; id: number; set: BuildConfSet }
+  /** Sends this citizen to work at `post` (a post, a workshop, a school, a relay): it keeps that job (`pinned`). */
+  | { type: "assign"; citizen: number; post: number }
+  /** Takes the citizen off its job; it goes home and the automatic choice may give it another. */
+  | { type: "free"; citizen: number }
   /** Takes a building back: its cost and what it holds return to the bag. */
   | { type: "dismantle"; id: number }
   | { type: "path"; tiles: Point[]; on: boolean }
@@ -573,4 +588,6 @@ export type GameEvent =
   /** The village ate: `n` of `item`. */
   | { type: "ate"; item: string; n: number }
   /** The settings of a building changed. */
-  | { type: "configured"; id: number };
+  | { type: "configured"; id: number }
+  | { type: "assigned"; citizen: number; post: number }
+  | { type: "freed"; citizen: number };

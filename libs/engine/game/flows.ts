@@ -11,7 +11,7 @@ import { count } from "./inventory.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { buildOf, harvestRuleFor } from "./rules.ts";
 import { perMinute } from "./stats.ts";
-import { trafficAt } from "./conf.ts";
+import { placesOf, trafficAt, wantedOf } from "./conf.ts";
 import { depotRoom, postsFactor, stockTotal } from "./walking.ts";
 import { workshopWhy } from "./workshops.ts";
 import type { BuildDef, ExtractorDef, GameState, Placed, Point, Rules, Stack, WorldView, Why } from "./types.ts";
@@ -53,10 +53,12 @@ export interface BuildingFlow {
   /** Relay: the deliveries of its carriers per minute, and the pieces per delivery (last minute). */
   tripsPerMin?: number;
   avgLoad?: number;
+  /** Posts, workshops, schools, relays: how many people work here now, and how many are wanted (`conf.crew`, or the normal). */
+  workers?: number;
+  wanted?: number;
 }
 
-/** How many citizens can work at a building at the same time. */
-export const placesOf = (def: BuildDef): number => def.role === "relay" ? def.porters ?? 1 : def.role === "post" || def.workshop ? 1 : 0;
+export { placesOf };
 
 /** What a post reaches when its middle is at `mid`: the tiles that still hold its item, and the pieces in them. */
 export function reachOf(s: GameState, rules: Rules, mid: Point, ex: ExtractorDef, view: WorldView): { tiles: Point[]; pieces: number } {
@@ -136,7 +138,21 @@ export function majorityOf(p: Placed): string | null {
   return best;
 }
 
+/** How many people work at the building and how many are wanted; "crew_short" when the missing ones cannot come (everyone has a job). */
 function buildingFlow(s: GameState, rules: Rules, p: Placed, view?: WorldView): BuildingFlow {
+  const f = buildingFlowCore(s, rules, p, view);
+  const def = buildOf(rules, p.build);
+  if (!def || !p.built || placesOf(def) < 1) return f;
+  const workers = s.citizens.filter((z) => z.job === p.id).length, wanted = wantedOf(def, p);
+  const out: BuildingFlow = { ...f, workers, wanted };
+  if (wanted > workers && !p.conf?.off && s.citizens.length > 0 && s.citizens.every((z) => z.job !== null)) {
+    // nobody is free to come: with nobody at work the building stops, with someone it goes on slower than wanted
+    return workers === 0 ? { ...out, status: "blocked", why: { code: "crew_short" } } : { ...out, why: out.why ?? { code: "crew_short" } };
+  }
+  return out;
+}
+
+function buildingFlowCore(s: GameState, rules: Rules, p: Placed, view?: WorldView): BuildingFlow {
   const def = buildOf(rules, p.build);
   const left = def?.extractor && view?.near ? postLeft(s, rules, p, def.extractor, view) : undefined;
   const base = {
@@ -158,8 +174,8 @@ function buildingFlow(s: GameState, rules: Rules, p: Placed, view?: WorldView): 
   if (def?.role === "post") {
     // no plant to take: say so first (the worker, if any, waits or has left)
     if (p.empty) return stopped({ code: p.empty, vars: { item: rules.items.find((i) => i.id === def.extractor?.item)?.name ?? "" } });
-    const worker = s.citizens.find((z) => z.id === p.worker);
-    if (worker) return worker.why ? stopped(worker.why) : ok;
+    const crew = s.citizens.filter((z) => z.job === p.id);
+    if (crew.length) return crew.every((z) => z.why) ? stopped(crew[0].why!) : ok; // stopped only when nobody can work
     // nobody works here: the first citizen without a job tells why, else nobody lives here yet
     const idle = s.citizens.find((z) => z.job === null && z.why);
     return stopped(idle?.why ?? { code: "no_citizen" });
@@ -176,8 +192,7 @@ function buildingFlow(s: GameState, rules: Rules, p: Placed, view?: WorldView): 
   }
   if (def?.role === "school") {
     // a school teaches when its master is at work; the lesson itself is the research's business
-    const worker = s.citizens.find((z) => z.id === p.worker);
-    if (!worker) return stopped(s.citizens.find((z) => z.job === null && z.why)?.why ?? { code: "no_citizen" });
+    if (!s.citizens.some((z) => z.job === p.id)) return stopped(s.citizens.find((z) => z.job === null && z.why)?.why ?? { code: "no_citizen" });
     return ok;
   }
   if (def?.role === "relay") {

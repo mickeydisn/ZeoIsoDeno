@@ -214,7 +214,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       // a workshop's worker stays at it; the workshop itself makes the pieces (see workshops.ts)
       const work = cit.job === null ? undefined : placedOf(s, cit.job);
       const wdef = work && buildOf(c.rules, work.build);
-      if (!work || !(wdef?.workshop || wdef?.school) || isOff(work)) return release(c, cit);
+      if (!work || !(wdef?.workshop || wdef?.school) || isOff(work) || cit.quit) return release(c, cit);
       cit.timer += dt;
       if (cit.timer < RETRY) return;
       cit.timer = 0;
@@ -232,13 +232,14 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       const post = cit.job === null ? undefined : placedOf(s, cit.job);
       const ex = post && buildOf(c.rules, post.build)?.extractor;
       if (!post || !ex || isOff(post)) return release(c, cit);
+      if (cit.quit && !(cit.carry && cit.carry.n > 0)) return release(c, cit); // the crew was cut: leaves with empty hands
       if (post.supply !== null && post.supply < ex.need) {
         cit.why = why(ex.fewCode ?? "few_trees", { n: post.supply, need: ex.need });
         return;
       }
       const cap = carryOf(s, c.rules);
       const carry = cit.carry ?? (cit.carry = { id: ex.item, n: 0 });
-      if (carry.n < cap) {
+      if (carry.n < cap && !cit.quit) { // (one that must leave only takes what it carries to the reserve)
         cit.why = null;
         cit.timer += dt;
         const unit = 60 / (ex.perMin * postsFactor(s, c.rules) * fedFactor(s, c.rules));
@@ -315,6 +316,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       }
       cit.carry = null;
       cit.why = null;
+      if (cit.quit) return release(c, cit); // it put down what it carried, then leaves
       const back = cit.job === null ? null : route(s, depot.id, cit.job);
       if (back) goTo(cit, "toPost", back);
       else release(c, cit); // the path was cut: go home and look again
