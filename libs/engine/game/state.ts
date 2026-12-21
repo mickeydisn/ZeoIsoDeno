@@ -12,6 +12,7 @@
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
 import { buildOn } from "./building.ts";
+import { cloneForTick } from "./clone.ts";
 import type { Ctx } from "./ctx.ts";
 import { add, canAdd, count, emptyInventory, missing, pay, remove, resize, room } from "./inventory.ts";
 import { centerOf, route, tileKey } from "./graph.ts";
@@ -161,6 +162,9 @@ function oreLocked(s: GameState, rules: Rules, item: string): boolean {
  */
 const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<Ctx["routes"]> }>();
 
+/** `fast: false` makes a tick copy the whole state like the other actions (the test compares the two). */
+export const TICK_CLONE = { fast: true };
+
 export function reduce(
   state: GameState,
   action: Action,
@@ -175,7 +179,8 @@ export function reduce(
     }
     return { state: { ...state, player: { x: action.x, y: action.y } }, events: [] };
   }
-  const c: Ctx = { s: structuredClone(state), rules, events: [], view };
+  // time changes little of the state: a tick copies only that (see clone.ts); the other actions copy everything
+  const c: Ctx = { s: action.type === "tick" && TICK_CLONE.fast ? cloneForTick(state) : structuredClone(state), rules, events: [], view };
   const memory = ROUTE_MEMORY.get(state.paths);
   if (memory && memory.placed === state.placed) c.routes = memory.routes;
   try {
