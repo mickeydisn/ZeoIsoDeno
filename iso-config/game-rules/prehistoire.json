@@ -163,7 +163,7 @@
     },
     {
       "id": "woodpile",
-      "name": "Tas de bois",
+      "name": "Réserve",
       "building": "tas_de_bois",
       "look": "tas_de_bois",
       "role": "depot",
@@ -181,7 +181,29 @@
       "age": 1,
       "seconds": 3,
       "cost": [{ "id": "wood", "n": 5 }, { "id": "rope", "n": 2 }],
-      "extractor": { "item": "wood", "perMin": 7, "need": 6, "radius": 5 }
+      "extractor": { "item": "wood", "perMin": 12, "need": 6, "radius": 5 }
+    },
+    {
+      "id": "stonepicker",
+      "name": "Ramasseur de pierres",
+      "building": "poste_pierres",
+      "look": "poste_pierres",
+      "role": "post",
+      "age": 1,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 4 }, { "id": "rope", "n": 2 }],
+      "extractor": { "item": "stone", "perMin": 8, "need": 4, "radius": 5, "fewCode": "few_rocks" }
+    },
+    {
+      "id": "fibrepicker",
+      "name": "Cueilleur de fibres",
+      "building": "poste_fibres",
+      "look": "poste_fibres",
+      "role": "post",
+      "age": 1,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 3 }, { "id": "rope", "n": 1 }],
+      "extractor": { "item": "fiber", "perMin": 10, "need": 6, "radius": 5, "fewCode": "few_plants" }
     },
     {
       "id": "totem",
@@ -283,21 +305,21 @@
     {
       "id": "m_pile",
       "line": "minute",
-      "text": "Pose un tas de bois : c'est là que l'habitant déposera ce qu'il coupe.",
+      "text": "Pose une réserve : c'est là que l'habitant déposera ce qu'il rapporte (bois, pierre, fibres).",
       "when": { "type": "built", "build": "woodpile", "n": 1 },
       "next": "m_post"
     },
     {
       "id": "m_post",
       "line": "minute",
-      "text": "Pose un poste de cueilleur au milieu d'au moins 6 arbres.",
+      "text": "Pose un poste de cueilleur au milieu d'au moins 6 arbres : 12 bois par minute sans toi.",
       "when": { "type": "built", "build": "gatherer", "n": 1 },
       "next": "m_path"
     },
     {
       "id": "m_path",
       "line": "minute",
-      "text": "Trace un sentier de la hutte au poste, puis du poste au tas de bois.",
+      "text": "Trace un sentier de la hutte au poste, puis du poste à la réserve.",
       "when": { "type": "employed", "n": 1 },
       "next": "m_tablet"
     },
@@ -317,8 +339,8 @@
     {
       "id": "l_rate",
       "line": "long",
-      "text": "Un campement qui tourne seul : 18 bois par minute sans toi (3 postes reliés).",
-      "when": { "type": "rate", "item": "wood", "perMin": 18 }
+      "text": "Un campement qui tourne seul : un poste de bois, un de pierres et un de fibres, tous trois reliés à la réserve.",
+      "when": { "type": "automated", "items": ["wood", "stone", "fiber"], "perMin": 3 }
     },
     {
       "id": "p_totem",
@@ -342,7 +364,7 @@
     "gesture_busy": "Doucement, le geste n'est pas fini.",
     "nothing_here": "Il n'y a rien à prendre ici.",
     "already_cut": "Déjà pris : ça repousse bientôt.",
-    "bag_full": "Ton sac est plein : dépose au tas de bois ou fabrique quelque chose.",
+    "bag_full": "Ton sac est plein : dépose à la réserve ou fabrique quelque chose.",
     "not_enough": "Pas assez de {item} : il en faut {need}, tu en as {have}.",
     "unknown": "Je ne comprends pas cette demande.",
     "no_table": "Il faut d'abord bâtir : {build}.",
@@ -352,20 +374,22 @@
     "ground_taken": "Le sol est déjà pris ici.",
     "too_many": "Un seul suffit : {build} ({n} au plus).",
     "few_trees": "Pas assez d'arbres autour : {n} sur {need}.",
+    "few_rocks": "Pas assez de rochers autour : {n} sur {need}.",
+    "few_plants": "Pas assez de plantes à fibres autour : {n} sur {need}.",
     "already_built": "C'est déjà bâti.",
     "path_nothing": "Rien à changer sur ces cases.",
     "depot_full": "{build} est plein.",
     "depot_empty": "Il n'y a plus de {item} ici.",
-    "no_depot": "Approche-toi d'un tas de bois déjà bâti.",
+    "no_depot": "Approche-toi d'une réserve déjà bâtie.",
     "researching": "Une recherche est déjà en cours : {name}.",
     "researched": "{name} est déjà découvert.",
     "no_job": "Cette fabrication n'existe pas dans la file.",
     "no_citizen": "Aucun habitant ne travaille ici.",
-    "no_post": "Aucun poste de cueilleur n'est bâti.",
+    "no_post": "Aucun poste n'est bâti.",
     "post_taken": "Tous les postes ont déjà un habitant.",
     "no_path_home": "Pas de sentier entre ma hutte et le poste.",
-    "no_depot_built": "Aucun tas de bois n'est bâti.",
-    "no_path_depot": "Pas de sentier entre le poste et un tas de bois.",
+    "no_depot_built": "Aucune réserve n'est bâtie.",
+    "no_path_depot": "Pas de sentier entre le poste et une réserve.",
     "under_construction": "En construction : {n} %.",
     "research_wait": "La recherche attend des tablettes : {n} sur {need}.",
     "input_empty": "Il manque ce qu'il faut à l'entrée.",
@@ -409,6 +433,8 @@
     "ui_crafted": "Fabriqué : {item}",
     "ui_controls": "ZQSD : marcher · Clic maintenu : récolter · E : sac · V : vue · Molette : zoom",
     "ui_empty_bag": "Le sac est vide : récolte un arbre.",
-    "ui_too_far": "Trop loin"
+    "ui_too_far": "Trop loin",
+    "plants_regrow": "Plus de {item} autour du poste : ça repousse, patience.",
+    "plants_gone": "Plus de {item} autour du poste, et rien ne repousse : reprends le poste et pose-le ailleurs."
   }
 }

@@ -67,6 +67,9 @@ export const REQUIRED_TEXTS: readonly string[] = [
   "research_wait",
   "input_empty",
   "output_full",
+  // a post with no plant left
+  "plants_regrow",
+  "plants_gone",
 ];
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -251,6 +254,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         perMin: r.num(x.perMin, `${w}.extractor.perMin`, 6, 0.1, 10000),
         need: Math.floor(r.num(x.need, `${w}.extractor.need`, 1, 0, 1000)),
         radius: r.num(x.radius, `${w}.extractor.radius`, 5, 1, 100),
+        ...(x.fewCode !== undefined ? { fewCode: r.str(x.fewCode, `${w}.extractor.fewCode`) } : {}),
       };
       b.extractor = ex;
     }
@@ -383,6 +387,10 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     }
   } else r.bad("texts", "missing");
   for (const code of REQUIRED_TEXTS) if (!(code in rules.texts)) r.bad(`texts.${code}`, "missing");
+  for (const b of rules.builds) {
+    const code = b.extractor?.fewCode;
+    if (code && !(code in rules.texts)) r.bad(`texts.${code}`, `missing (used by ${b.id})`);
+  }
 
   checkNoDeadEnd(r, rules);
   return { rules, problems: r.problems };
@@ -429,6 +437,14 @@ function checkCondition(r: Reader, v: unknown, where: string, c: CondCtx): Condi
     case "rate": {
       const item = known(v.item, c.itemIds, "item");
       return item ? { type: "rate", item, perMin: r.num(v.perMin, `${where}.perMin`, 1, 0, 1e6) } : null;
+    }
+    case "automated": {
+      const items = r.list(v.items, `${where}.items`).filter((i): i is string => {
+        const ok = typeof i === "string" && c.itemIds.has(i);
+        if (!ok) r.bad(`${where}.items`, `unknown item ${JSON.stringify(i)}`);
+        return ok;
+      });
+      return items.length ? { type: "automated", items, perMin: r.num(v.perMin, `${where}.perMin`, 1, 0, 1e6) } : null;
     }
   }
   return (r.bad(`${where}.type`, `unknown condition ${JSON.stringify(v.type)}`), null);

@@ -345,7 +345,7 @@ function place(c: Ctx, a: Extract<Action, { type: "place" }>) {
       if (s.harvested[tileKey(it.x, it.y)] !== undefined) return false;
       return harvestRuleFor(rules, it.sheet, it.label)?.gives?.id === ex.item;
     }).length;
-    if (supply < ex.need) throw new Refusal("few_trees", { n: supply, need: ex.need });
+    if (supply < ex.need) throw new Refusal(ex.fewCode ?? "few_trees", { n: supply, need: ex.need });
   }
   const miss = missing(s.inventory, def.cost);
   if (miss) throw new Refusal("not_enough", { item: nameOf(rules, miss.id), need: miss.need, have: miss.have });

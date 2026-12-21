@@ -47,6 +47,9 @@ export function makeWorld(): Plant[] {
   scatter(7, -25, -4, 1, 3.5, "VoxRock", ["vox_rockLarge", "vox_stone_largeC"]);
   scatter(6, -21, 2, 1, 4, "VoxRock", ["vox_stone_smallC", "vox_rockSmall"]);
   scatter(30, 0, 0, 4, 14, "VoxFlower", ["vox_grass", "vox_grass_large", "vox_flower_redA"]);
+  // a meadow of fibre plants beside the rocks (added after the others: they stay where they were)
+  scatter(14, -19, -7, 1, 4, "VoxFlower", ["vox_plant_bush", "vox_crops_wheatA"]);
+  scatter(9, -28, -7, 1, 3, "VoxRock", ["vox_rockLarge", "vox_stone_largeC"]); // a second quarry
   return [...plants.values()];
 }
 
