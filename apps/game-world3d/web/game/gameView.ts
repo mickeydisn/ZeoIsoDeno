@@ -18,6 +18,7 @@ import { count } from "@iso-engine/game/inventory.ts";
 import { reduce } from "@iso-engine/game/state.ts";
 import type { Action, GameEvent, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { ChunkWorld, PlantRef } from "../chunks.ts";
+import { isOre } from "../flora.ts";
 import type { Mode, Scene3D } from "../scene.ts";
 import { groundPoint, inReach, segmentDistance } from "./aim.ts";
 import { Hud, type Tip } from "./hud.ts";
@@ -101,12 +102,13 @@ export class GameView {
           for (let tx = Math.floor(x - radius); tx <= Math.ceil(x + radius); tx++) {
             if (Math.hypot(tx - x, ty - y) > radius) continue;
             const p = this.world.plantAt(tx, ty, true);
-            if (p) out.push({ x: tx, y: ty, sheet: p.sheet, label: p.label });
+            if (p) out.push({ x: tx, y: ty, sheet: p.sheet, label: p.label, n: isOre(p.label) ? this.world.oreAt(tx, ty) : undefined });
           }
         }
         return out;
       },
       blocked: (cells) => this.works.blocked(cells),
+      amount: (x, y) => this.world.oreAt(x, y),
     };
     for (const o of [this.ring, this.square]) {
       o.visible = false;
@@ -615,7 +617,10 @@ export class GameView {
     const gives = rule?.gives;
     const tip: Tip = {
       name: plantName(rules, p.sheet, p.label),
-      gives: gives ? say(rules, "ui_gives", { n: gives.n, item: nameOf(rules, gives.id) }) : say(rules, "ui_nothing"),
+      gives: gives
+        ? isOre(p.label)
+          ? say(rules, "ui_left", { n: Math.max(0, (this.world.oreAt(p.x, p.y) ?? gives.n) - (this.session?.state.hits[key] ?? 0)).toLocaleString("fr-FR") })
+          : say(rules, "ui_gives", { n: gives.n, item: nameOf(rules, gives.id) }) : say(rules, "ui_nothing"),
       hint: this.aim.far ? say(rules, "ui_too_far") : gives ? say(rules, `act_${gives.id}`) : "",
       far: this.aim.far,
       item: gives?.id ?? null,

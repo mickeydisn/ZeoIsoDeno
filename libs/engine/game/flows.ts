@@ -60,7 +60,7 @@ function postLeft(s: GameState, rules: Rules, p: Placed, ex: ExtractorDef, view:
     if (rule?.gives?.id !== ex.item) continue;
     const key = tileKey(pl.x, pl.y);
     if (key in s.harvested) continue;
-    pieces += Math.max(0, rule.gives.n - (s.hits[key] ?? 0));
+    pieces += Math.max(0, (pl.n ?? rule.gives.n) - (s.hits[key] ?? 0));
   }
   const pace = ex.perMin * postsFactor(s, rules);
   return { pieces, minutes: Math.round(pieces / pace * 10) / 10 };

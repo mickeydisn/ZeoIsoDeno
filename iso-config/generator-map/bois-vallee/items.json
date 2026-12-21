@@ -1483,11 +1483,11 @@
     "size": [4, 9],
     "clear": 34,
     "kinds": [
-      { "ore": "vox_ore_stone", "b": ["1", "-2", "2", "-6", "mont1"], "weight": 2, "chance": 0.7, "size": [4, 7], "from": 0 },
-      { "ore": "vox_ore_coal", "b": ["1"], "weight": 3, "chance": 0.65, "size": [4, 7], "from": 60 },
-      { "ore": "vox_ore_clay", "b": ["-2"], "weight": 3, "chance": 0.5, "size": [3.5, 6], "from": 0 },
-      { "ore": "vox_ore_copper", "b": ["2", "-6"], "weight": 3, "chance": 0.45, "size": [4, 7], "from": 120 },
-      { "ore": "vox_ore_iron", "b": ["mont1"], "weight": 3, "chance": 0.4, "size": [5, 9], "from": 100 }
+      { "ore": "vox_ore_stone", "b": ["1", "-2", "2", "-6", "mont1"], "weight": 2, "chance": 0.7, "size": [4, 7], "amount": [40, 5000], "from": 0 },
+      { "ore": "vox_ore_coal", "b": ["1"], "weight": 3, "chance": 0.65, "size": [4, 7], "amount": [150, 20000], "from": 60 },
+      { "ore": "vox_ore_clay", "b": ["-2"], "weight": 3, "chance": 0.5, "size": [3.5, 6], "amount": [80, 8000], "from": 0 },
+      { "ore": "vox_ore_copper", "b": ["2", "-6"], "weight": 3, "chance": 0.45, "size": [4, 7], "amount": [400, 60000], "from": 120 },
+      { "ore": "vox_ore_iron", "b": ["mont1"], "weight": 3, "chance": 0.4, "size": [5, 9], "amount": [500, 100000], "from": 100 }
     ],
     "start": [
       { "ore": "vox_ore_stone", "x": -30, "y": 16, "r": 5 },

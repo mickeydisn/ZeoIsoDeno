@@ -211,7 +211,7 @@ export class Works {
 
   /** The paths: a fine sheet over the ground, opaque where people walk, its edge soft and uneven. */
   private syncPaths(s: GameState): void {
-    const keys = Object.keys(s.paths), key = keys.join(" ");
+    const keys = Object.keys(s.paths), decked = s.unlocks.includes(LOG_ROADS), key = `${decked} ${keys.join(" ")}`;
     // the ground may be drawn again with more detail: the sheet follows it
     const epoch = `${this.world.plantsEpoch}`;
     if (key === this.pathKey && (epoch === this.pathEpoch || !keys.length)) return;
@@ -269,7 +269,9 @@ export class Works {
     this.paths.renderOrder = 1;
     this.group.add(this.paths);
     const tiles = keys.map((k) => k.split(",").map(Number)).map(([x, y]) => ({ x, y }));
-    this.logs = logRoads(tiles, on, (x, z) => this.world.groundAt(x, z)?.y ?? 0, this.scene.effects.shadows);
+    // bare earth at first; logs once they are discovered, and always over the water
+    const laid = decked ? tiles : tiles.filter((t) => s.bridges?.[tileKey(t.x, t.y)]);
+    this.logs = logRoads(laid, on, (x, z) => this.world.groundAt(x, z)?.y ?? 0, this.scene.effects.shadows);
     if (this.logs) this.group.add(this.logs);
   }
 
@@ -389,6 +391,8 @@ export class Works {
   }
 }
 
+/** The research that turns the trails into log roads. */
+const LOG_ROADS = "sentier_dame";
 /** The gesture of a citizen at its post. */
 const WORK = "Pickup";
 const LOAD_GEO = new THREE.IcosahedronGeometry(0.2, 1);

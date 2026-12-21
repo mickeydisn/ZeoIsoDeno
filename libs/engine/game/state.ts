@@ -201,9 +201,10 @@ function harvest(c: Ctx, a: Extract<Action, { type: "harvest" }>) {
   if (s.player && dist(s.player, a) > reach + 0.5) throw new Refusal("far", { n: reach });
   if (s.time - s.lastGesture < rules.settings.gestureSeconds * 0.9) throw new Refusal("gesture_busy");
 
-  const total = rule.gives.n;
+  const own = c.view?.amount?.(a.x, a.y);
+  const total = own !== undefined && own > 0 ? Math.floor(own) : rule.gives.n;
   const taken = s.hits[key] ?? 0;
-  const step = Math.ceil(total / hitsNeeded(rule, s)); // pieces per gesture: more with the tool
+  const step = Math.ceil(rule.gives.n / hitsNeeded(rule, s)); // pieces per gesture: more with the tool
   const n = Math.min(step, total - taken);
   const r = add(s.inventory, rules.items, rule.gives.id, n);
   if (r.left > 0) throw new Refusal("bag_full");
