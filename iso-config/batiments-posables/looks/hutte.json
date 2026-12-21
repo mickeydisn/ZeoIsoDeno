@@ -1,7 +1,7 @@
 {
   "version": 1,
   "building": "hutte",
-  "description": "Age 1: one round hut of hides on bent poles, tusks at the door. 2 x 2, door to the north.",
+  "description": "Age 1: one round hut of big sewn skins with torn edges, lashed poles over them, a worn red band, an open door with two red flaps and a bone lintel. 2 x 2, door to the south (towards the camera).",
   "seed": 1,
   "layers": {
     "H": {
@@ -9,19 +9,24 @@
       "variants": 3,
       "palette": {
         "hide": [
-          "#a37a52",
-          "#94704f",
-          "#ad8560"
+          "#bfa77c",
+          "#b69e74",
+          "#c7b186"
         ],
         "hideB": [
-          "#8a6240",
-          "#7a5a40",
-          "#8f6a48"
+          "#a98f66",
+          "#9f865e",
+          "#b3996f"
         ],
         "hideC": [
-          "#b8926a",
-          "#a88867",
-          "#c4a27c"
+          "#cdb88d",
+          "#c4af85",
+          "#d3bf96"
+        ],
+        "hideD": [
+          "#b49a6e",
+          "#ab9166",
+          "#bca276"
         ]
       }
     }

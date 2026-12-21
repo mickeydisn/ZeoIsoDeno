@@ -1,7 +1,7 @@
 {
   "version": 1,
   "building": "hutte_tipi",
-  "description": "Age 1: a cone of pale hides on long poles, a painted line. 2 x 2, door to the north.",
+  "description": "Age 1: a tall cone of pale skins on long lashed poles, a worn red band. 2 x 2, door to the south.",
   "seed": 1,
   "layers": {
     "H": {
@@ -9,19 +9,24 @@
       "variants": 3,
       "palette": {
         "hide": [
-          "#b8976c",
-          "#a98a63",
-          "#c4a67e"
+          "#c8b488",
+          "#bea980",
+          "#d0bd92"
         ],
         "hideB": [
-          "#a3825a",
-          "#957650",
-          "#ae8f68"
+          "#b19970",
+          "#a79067",
+          "#b9a178"
         ],
         "hideC": [
-          "#c9ab82",
-          "#b89a72",
-          "#d2b78f"
+          "#d4c39a",
+          "#cbba91",
+          "#dacaa2"
+        ],
+        "hideD": [
+          "#bba27a",
+          "#b19971",
+          "#c3ab82"
         ]
       }
     }

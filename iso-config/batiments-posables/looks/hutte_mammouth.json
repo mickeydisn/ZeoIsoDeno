@@ -1,7 +1,7 @@
 {
   "version": 1,
   "building": "hutte_mammouth",
-  "description": "Age 1: a dark dome covered with tusks and bones. 2 x 2, door to the north.",
+  "description": "Age 1: a dark dome of skins covered with tusks and bones. 2 x 2, door to the south.",
   "seed": 1,
   "layers": {
     "H": {
@@ -9,19 +9,24 @@
       "variants": 3,
       "palette": {
         "hide": [
-          "#80603f",
-          "#75583c",
-          "#8c6b48"
+          "#8c7152",
+          "#82694c",
+          "#967a5a"
         ],
         "hideB": [
-          "#6b4e33",
-          "#604630",
-          "#76583b"
+          "#76603f",
+          "#6c573c",
+          "#806a48"
         ],
         "hideC": [
-          "#967350",
-          "#896a4b",
-          "#a07e5a"
+          "#9e8461",
+          "#947a58",
+          "#a88e6a"
+        ],
+        "hideD": [
+          "#836a49",
+          "#79613f",
+          "#8d7352"
         ]
       }
     }
