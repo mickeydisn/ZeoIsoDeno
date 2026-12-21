@@ -195,10 +195,13 @@ function bestStoreDepot(c: Ctx, from: number, _at: number, item?: string): Place
   return best;
 }
 
-/** Why nothing takes `item` from `from`: no reserve linked, or the linked ones are set to take other things. */
+/** Why nothing takes `item` from `from`: no reserve linked, the linked ones are set to take other things, or they are full. */
 function noStoreWhy(c: Ctx, from: number, item: string) {
   const linked = c.s.placed.filter((d) => isDepot(c, d) && distanceBetween(c, from, d.id) !== Infinity);
-  return linked.length && linked.every((d) => !accepts(d, item)) ? why("nowhere_to_store") : why("no_path_reserve");
+  if (linked.length && linked.every((d) => !accepts(d, item))) return why("nowhere_to_store");
+  // the reserves that take it are linked but have no room left: say so (it is not a path problem)
+  const taking = linked.find((d) => accepts(d, item));
+  return taking ? why("depot_full", { build: buildOf(c.rules, taking.build)?.name ?? "" }) : why("no_path_reserve");
 }
 
 /**

@@ -198,3 +198,17 @@ Deno.test("relais : la mémoire des routes ne change aucun résultat", () => {
   for (let t = 0; t < 80; t += 0.25) without = structuredClone(sim(structuredClone(without), { type: "tick", dt: 0.25 }).state); // chaque copie perd la mémoire
   assertEquals(withMemory, without);
 });
+
+Deno.test("relais : une réserve pleine qui prend l'objet le dit (depot_full), ce n'est pas un défaut de sentier", () => {
+  const h = hamlet([["pile", "woodpile", 14], ["cordier", "ropewalk", 6], ["relais", "relay", 10]], { fiber: 30 });
+  let s = pass(h.s, 60); // the carriers are at work
+  const porter = s.citizens.find((z) => z.job === h.id.relais)!;
+  assert(porter, "un porteur est au relais");
+  // it holds a rope, and the only reserve (which takes rope) fills up with stones
+  porter.carry = { id: "rope", n: 4 };
+  porter.phase = "wait";
+  porter.timer = 10;
+  s.placed.find((p) => p.id === h.id.pile)!.store = [{ id: "stone", n: 60 }];
+  s = pass(s, 5);
+  assertEquals(s.citizens.find((z) => z.id === porter.id)!.why?.code, "depot_full");
+});
