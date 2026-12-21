@@ -71,7 +71,7 @@ export class Bot {
   private reading = 0;
 
   constructor(readonly rules: Rules, readonly pause = 1) {
-    this.s = newGame(rules, { seed: 3, start: { x: 0, y: 0 }, arrival: { x: -90, y: 10 }, world: "bot" });
+    this.s = newGame(rules, { seed: 3, start: { x: 0, y: 0 }, arrival: { x: -90, y: 10 }, world: "bot", wreck: true });
   }
 
   get time() {
@@ -100,6 +100,19 @@ export class Bot {
     }
     this.events.push(...r.events);
     return r.events;
+  }
+
+  /** Searches the wreck beside the start (the capsule): walks up, holds the key until it is gone. */
+  salvage() {
+    const wreck = this.s.placed.find((p) => this.rules.builds.find((b) => b.id === p.build)?.salvage);
+    if (!wreck) return;
+    const def = this.rules.builds.find((b) => b.id === wreck.build)!;
+    this.walkTo(wreck, 2);
+    for (let t = 0; t < def.seconds + 0.5 && this.s.placed.some((p) => p.id === wreck.id); t += STEP) {
+      this.send({ type: "work", id: wreck.id, dt: STEP });
+      this.send({ type: "tick", dt: STEP });
+    }
+    if (this.s.placed.some((p) => p.id === wreck.id)) throw new Error(`capsule not searched: ${this.refusals.at(-1)}`);
   }
 
   /** Time passes (the camp works, the queue crafts) while the player stands still. */
@@ -162,7 +175,10 @@ export class Bot {
       const pile = this.s.placed.find((p) => p.built && p.build === "woodpile" && (p.store.find((x) => x.id === item)?.n ?? 0) >= Math.min(missing, 4));
       if (missing > 0 && pile && dist(pile, this.pos) < 14) {
         this.walkTo(pile, 2);
-        this.send({ type: "take", id: pile.id, item, n: missing });
+        // the carriers may have emptied it while the player walked: take what is left, if any
+        const left = this.s.placed.find((q) => q.id === pile.id)?.store.find((x) => x.id === item)?.n ?? 0;
+        if (left > 0) this.send({ type: "take", id: pile.id, item, n: Math.min(missing, left) });
+        else this.pick(this.sources(item)[0]);
         this.think(0.5);
         continue;
       }

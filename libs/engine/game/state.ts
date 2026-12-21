@@ -52,9 +52,23 @@ export interface NewGameOptions {
   start?: Point;
   /** A point at the edge of the map: citizens walk in from its direction. */
   arrival?: Point;
+  /** Put the wreck of `rules.start` beside the player (the page and the robot do; most tests start with nothing around). */
+  wreck?: boolean;
 }
 
 export function newGame(rules: Rules, options: NewGameOptions = {}): GameState {
+  const state = freshState(rules, options);
+  // the wreck (the capsule) beside the player: a free site that is searched, then gone
+  const wreck = rules.start?.wreck, def = wreck && buildOf(rules, wreck.build);
+  if (options.wreck && wreck && def?.salvage && options.start) {
+    const x = Math.floor(options.start.x) + wreck.dx, y = Math.floor(options.start.y) + wreck.dy;
+    const cells = [{ x, y }, { x: x + 1, y }, { x, y: y + 1 }, { x: x + 1, y: y + 1 }];
+    state.placed.push({ id: state.nextId++, build: def.id, x, y, r: 0, cells, progress: 0, built: false, store: [], input: [], worker: null, supply: null });
+  }
+  return state;
+}
+
+function freshState(rules: Rules, options: NewGameOptions): GameState {
   return {
     version: STATE_VERSION,
     world: { id: options.world ?? "default", arrival: options.arrival ?? { x: -200, y: 0 } },
@@ -543,7 +557,31 @@ function work(c: Ctx, id: number, dt: number) {
   if (p.built) throw new Refusal("already_built");
   if (s.player && dist(s.player, centerOf(p)) > rules.settings.workReach + 1) throw new Refusal("far", { n: rules.settings.workReach });
   const def = buildOf(rules, p.build)!;
+  if (def.salvage) return searchWreck(c, p, def, dt);
   buildOn(c, p, def, dt);
+}
+
+/** Work on a wreck: when it is done, it goes and the bag takes its pieces (a refusal while they do not fit). */
+function searchWreck(c: Ctx, p: Placed, def: BuildDef, dt: number) {
+  const { s, rules } = c;
+  const progress = Math.min(1, p.progress + dt / def.seconds);
+  if (progress < 1 - 1e-9) {
+    p.progress = progress;
+    return;
+  }
+  let inv = s.inventory;
+  for (const st of def.salvage!) {
+    const r = add(inv, rules.items, st.id, st.n);
+    if (r.left > 0) throw new Refusal("bag_full");
+    inv = r.inv;
+  }
+  s.inventory = inv;
+  for (const st of def.salvage!) {
+    made(c, st.id, st.n);
+    c.events.push({ type: "gain", item: st.id, n: st.n });
+  }
+  s.placed = s.placed.filter((q) => q !== p);
+  c.events.push({ type: "dismantled", id: p.id, build: p.build });
 }
 
 /**
@@ -625,7 +663,7 @@ function dismantle(c: Ctx, id: number) {
   const { s, rules } = c;
   const p = placedOf(s, id);
   const def = p && buildOf(rules, p.build);
-  if (!p || !def) throw new Refusal("unknown");
+  if (!p || !def || def.salvage) throw new Refusal("unknown"); // a wreck is searched, not taken back
   if (s.player && dist(s.player, centerOf(p)) > rules.settings.placeReach) throw new Refusal("far", { n: rules.settings.placeReach });
   if (p.built && def.ageUp !== undefined) throw new Refusal("keep_totem", { build: def.name });
   if (s.citizens.some((z) => z.home === id)) throw new Refusal("lived_in", { build: def.name });

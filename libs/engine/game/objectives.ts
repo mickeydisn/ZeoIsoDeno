@@ -31,6 +31,9 @@ export function progressOf(cond: Condition, s: GameState, rules: Rules): { have:
       return { have: s.unlocks.includes(cond.unlock) ? 1 : 0, need: 1 };
     case "seen":
       return { have: (s.seen ?? []).includes(cond.item) ? 1 : 0, need: 1 };
+    case "salvaged":
+      // the wreck is a site that has not been worked to its end yet
+      return { have: s.placed.some((p) => p.build === cond.build && !p.built) ? 0 : 1, need: 1 };
     case "age":
       return { have: s.age, need: cond.n };
     case "rate":

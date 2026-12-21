@@ -917,9 +917,33 @@
       ],
       "max": 1,
       "ageUp": 4
+    },
+    {
+      "id": "capsule",
+      "name": "Capsule écrasée",
+      "building": "chantier",
+      "look": "chantier",
+      "role": "other",
+      "age": 99,
+      "seconds": 8,
+      "cost": [],
+      "salvage": [
+        { "id": "nail", "n": 4 },
+        { "id": "rope", "n": 2 },
+        { "id": "torch", "n": 2 },
+        { "id": "bread", "n": 3 },
+        { "id": "fiber", "n": 3 }
+      ]
     }
   ],
   "objectives": [
+    {
+      "id": "m_capsule",
+      "line": "minute",
+      "text": "Fouille ta capsule écrasée : approche-toi et tiens F. Il y a des pièces de métal, de la corde, des torches et des rations.",
+      "when": { "type": "salvaged", "build": "capsule" },
+      "next": "m_wood"
+    },
     {
       "id": "m_wood",
       "line": "minute",
@@ -1857,6 +1881,7 @@
     "quest_help_built": "Touche B : choisis le bâtiment, clique pour le poser, tiens E pour le bâtir.",
     "quest_help_population": "Un feu et une hutte attirent un habitant.",
     "quest_help_employed": "Touche C : trace un sentier du poste à la hutte.",
+    "quest_help_salvaged": "Approche-toi de la capsule et tiens le clic ou F : elle donne ton premier équipement.",
     "quest_help_unlocked": "Touche E, onglet Savoir : clique sur Rechercher.",
     "quest_help_age": "Touche B : bâtis le Totem du clan.",
     "quest_help_rate": "Touche P : regarde ce que tes postes font par minute.",
@@ -2023,6 +2048,9 @@
     "item_use_pickaxe": "Casse la pierre 2 fois plus vite.",
     "item_use_knife": "Coupe les fibres 2 fois plus vite.",
     "item_use_torch": "Éclaire les mines : la mine de cuivre en demande.",
-    "item_use_basket": "Le grenier en demande : on y range le grain et le lin."
-  }
+    "item_use_basket": "Le grenier en demande : on y range le grain et le lin.",
+    "tuto_capsule": "Ta capsule",
+    "tuto_capsule_do": "Ta capsule est écrasée, tu n'as rien d'autre. Approche-toi et tiens {key} pour la fouiller : métal, corde, torches, rations."
+  },
+  "start": { "wreck": { "build": "capsule", "dx": 2, "dy": 0 } }
 }

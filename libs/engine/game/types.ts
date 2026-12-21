@@ -156,6 +156,11 @@ export interface BuildDef {
   max?: number;
   /** Once built, the age becomes this. */
   ageUp?: number;
+  /**
+   * A wreck (the capsule): placed at the start of a game, free. The player works on it like on a site,
+   * and when the work is done it goes away and the bag takes these pieces.
+   */
+  salvage?: Stack[];
 }
 
 export type Condition =
@@ -168,6 +173,8 @@ export type Condition =
   /** A hand harvest of this ore was refused once: the player touched it and learned it exists. */
   | { type: "seen"; item: string }
   | { type: "age"; n: number }
+  /** No wreck of this build is left to search (also true in a game that never had one: an old save). */
+  | { type: "salvaged"; build: string }
   | { type: "rate"; item: string; perMin: number }
   /** Every item of `items` is brought in by a building at `perMin` or more (the camp works alone). */
   | { type: "automated"; items: string[]; perMin: number };
@@ -276,6 +283,8 @@ export interface Rules {
   unlocks: UnlockDef[];
   /** Text shown to the player, by code. `{item}`, `{need}`... are replaced. */
   texts: Record<string, string>;
+  /** How a new game starts: a wreck beside the player (see `BuildDef.salvage`). Absent: nothing around. */
+  start?: { wreck?: { build: string; dx: number; dy: number } };
 }
 
 // ---------- the state ----------

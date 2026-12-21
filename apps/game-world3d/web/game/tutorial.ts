@@ -40,6 +40,8 @@ interface Step {
 
 /** The steps, in order. `quest` ids are those of the rules' step-by-step line. */
 export const STEPS: readonly Step[] = [
+  // the capsule is searched first (a game with no wreck, an old save: already done)
+  { id: "capsule", quest: "m_capsule" },
   { id: "walk" },
   { id: "wood", quest: "m_wood", gather: { id: "wood", n: 5 } },
   { id: "stone", quest: "m_stone", gather: { id: "stone", n: 3 } },
@@ -64,6 +66,7 @@ export function guide(s: GameState, rules: Rules, walked: number, tool: string |
   const stands = (st: Step) => !!st.build && s.placed.some((p) => p.build === st.build && p.built);
   const sent = s.placed.some((p) => (p.conf?.crew ?? 0) > 1);
   const i = STEPS.findIndex((st) => {
+    if (st.id === "capsule") return s.placed.some((p) => p.build === rules.start?.wreck?.build && !p.built);
     if (st.id === "walk") return walked < WALK && !s.done.length;
     if (st.id === "crew") return !sent;
     return !stands(st) && !(st.quest && s.done.includes(st.quest));
@@ -82,6 +85,7 @@ export function guide(s: GameState, rules: Rules, walked: number, tool: string |
     return { ...g, text: "tuto_gather", keys: ["click"], item: made ? made.in.find((c) => count(s.inventory, c.id) < c.n)!.id : item };
   };
 
+  if (st.id === "capsule") return { ...g, keys: ["sac"], place: s.placed.find((p) => p.build === rules.start?.wreck?.build)?.id };
   if (st.id === "walk") return { ...g, keys: ["move", "courir"] };
   if (st.gather) {
     const have = Math.min(st.gather.n, s.stats.produced[st.gather.id] ?? 0);

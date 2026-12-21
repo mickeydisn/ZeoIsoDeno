@@ -9,6 +9,7 @@ import { Bot } from "./bot.ts";
 export function playFirstGame(rules: Rules, pause = 1): Bot {
   const bot = new Bot(rules, pause);
   bot.think(8); // looks around, finds the keys
+  bot.salvage(); // first step: search the capsule
   bot.ensure("wood", 5);
   bot.ensure("stone", 3);
   bot.build("slab", { x: -3, y: 1 });
