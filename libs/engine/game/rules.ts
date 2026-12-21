@@ -19,6 +19,7 @@ import {
   type HarvestRule,
   type ItemDef,
   type ObjectiveDef,
+  type OrderDef,
   OBJECTIVE_LINES,
   type ObjectiveLine,
   type Recipe,
@@ -468,6 +469,39 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   });
   checkChains(r, rules.objectives);
 
+  // orders of the capsule (optional)
+  if (src.orders !== undefined) {
+    const orders: OrderDef[] = [];
+    const ids = new Set<string>();
+    r.list(src.orders, "orders").forEach((e, i) => {
+      const w = `orders[${i}]`;
+      if (!isObject(e)) return r.bad(w, "expected an object");
+      const id = r.str(e.id, `${w}.id`);
+      if (!id || ids.has(id)) return r.bad(w, `order id "${id}" empty or twice`);
+      ids.add(id);
+      const item = typeof e.item === "string" && itemIds.has(e.item) ? e.item : "";
+      if (!item) r.bad(`${w}.item`, `unknown item ${JSON.stringify(e.item)}`);
+      const plans = r.list(e.plans, `${w}.plans`).filter((p): p is string => {
+        const ok = typeof p === "string" && unlockIds.has(p);
+        if (!ok) r.bad(`${w}.plans`, `unknown unlock ${JSON.stringify(p)}`);
+        return ok;
+      });
+      orders.push({
+        id,
+        text: r.str(e.text, `${w}.text`, id),
+        age: Math.floor(r.num(e.age, `${w}.age`, 1, 1, 100)),
+        item,
+        perMin: r.num(e.perMin, `${w}.perMin`, 1, 0.1, 1e6),
+        seconds: r.num(e.seconds, `${w}.seconds`, 60, 1, 36000),
+        plans,
+      });
+    });
+    rules.orders = orders;
+    for (const code of ["order_unknown", "order_busy", "order_none", "order_choose", "plan_unknown"]) {
+      if (!isObject(src.texts) || !(code in src.texts)) r.bad(`texts.${code}`, "missing (the file has orders)");
+    }
+  }
+
   // texts
   if (isObject(src.texts)) {
     for (const [k, v] of Object.entries(src.texts)) {
@@ -677,6 +711,7 @@ export const nameOf = (rules: Rules, id: string) => itemOf(rules, id)?.name ?? i
 export const buildOf = (rules: Rules, id: string) => rules.builds.find((b) => b.id === id);
 export const recipeOf = (rules: Rules, id: string) => rules.recipes.find((x) => x.id === id);
 export const unlockOf = (rules: Rules, id: string) => rules.unlocks.find((u) => u.id === id);
+export const orderOf = (rules: Rules, id: string) => rules.orders?.find((o) => o.id === id);
 export const objectiveOf = (rules: Rules, id: string) => rules.objectives.find((o) => o.id === id);
 
 /**
@@ -766,6 +801,7 @@ export function formatRules(rules: Rules): string {
     })),
     objectives: rules.objectives,
     unlocks: rules.unlocks,
+    orders: rules.orders,
     texts: rules.texts,
   };
   return pretty(body) + "\n";

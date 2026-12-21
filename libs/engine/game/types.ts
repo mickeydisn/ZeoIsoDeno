@@ -224,6 +224,25 @@ export interface UnlockDef {
   needs?: string[];
 }
 
+/**
+ * An order of the capsule, optional: keep making `perMin` of `item` a minute for `seconds` in a row.
+ * The reward is one "plan of the future" out of three: a research given at once, drawn from `plans`.
+ */
+export interface OrderDef {
+  id: string;
+  /** Shown to the player. */
+  text: string;
+  /** The order is offered from this age on. */
+  age: number;
+  item: string;
+  /** What the buildings must bring in, per minute (measured as in the flow view). */
+  perMin: number;
+  /** How long the pace must hold without falling, in game seconds. */
+  seconds: number;
+  /** The researches the three plans are drawn from. */
+  plans: string[];
+}
+
 export interface AgeDef {
   id: number;
   name: string;
@@ -262,6 +281,8 @@ export interface Settings {
 }
 
 export interface Rules {
+  /** The orders of the capsule (a file without them has none). */
+  orders?: OrderDef[];
   version: number;
   description: string;
   /** The age a new game starts in. */
@@ -494,6 +515,13 @@ export interface GameState {
   stats: Stats;
   /** Objectives done. */
   done: string[];
+  // The orders of the capsule: all three fields are absent until the player takes a first order.
+  /** The order taken: how many seconds its pace has held in a row. */
+  order?: { id: string; held: number };
+  /** The plans (research ids) waiting for the player to choose one. */
+  offer?: string[];
+  /** Orders fulfilled: none of them is offered twice. */
+  ordersDone?: string[];
   /** Researches done. */
   unlocks: string[];
   /** Game time of the last gesture on a plant. */
@@ -559,7 +587,13 @@ export type Action =
   | { type: "stopResearch" }
   | { type: "deposit"; id: number; item: string; n: number }
   | { type: "take"; id: number; item: string; n: number }
-  | { type: "tick"; dt: number };
+  | { type: "tick"; dt: number }
+  /** Takes an order of the capsule (one at a time). */
+  | { type: "takeOrder"; order: string }
+  /** Puts the order aside: the time held is lost, nothing else. */
+  | { type: "dropOrder" }
+  /** Keeps one of the plans offered. */
+  | { type: "choosePlan"; plan: string };
 
 export type GameEvent =
   | { type: "refused"; action: Action["type"]; reason: string; text: string }
@@ -592,6 +626,8 @@ export type GameEvent =
   | { type: "unlocked"; unlock: string; builds: string[] }
   | { type: "objectiveDone"; id: string; line: string; next: string | null }
   | { type: "ageUp"; age: number; builds: string[] }
+  /** An order is fulfilled; `plans`: the choice now waiting (empty: there was no plan left to give). */
+  | { type: "orderDone"; order: string; plans: string[] }
   /** A quarter was copied: the ids of the new building sites. */
   | { type: "stamped"; ids: number[] }
   /** The village ate: `n` of `item`. */
