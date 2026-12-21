@@ -112,13 +112,19 @@ const look = (building: string, kitName: string, description: string, palette?: 
 });
 
 /** Les peaux, l'ivoire et la peinture du campement (looks hutte_a, hutte_b et hutte_c) : ce que le joueur bâtit leur ressemble. */
-const DOME = { hide: ["#b09770", "#a68e68", "#baa17a"], hideB: ["#97805f", "#8d7757", "#a18967"], hideC: ["#c0a67e", "#b69d76", "#c8ae86"], hideD: ["#8a7352", "#806a4b", "#947c5a"] };
-const TIPI = { hide: ["#b8a07a", "#ae9772", "#c0a982"], hideB: ["#927a58", "#887152", "#9c8460"], hideC: ["#c6af88", "#bda780", "#ceb78f"], hideD: ["#86704f", "#7d6849", "#907957"] };
-const MAMMOTH = { hide: ["#7a6148", "#70593f", "#846a4f"], hideB: ["#5f4c34", "#56452f", "#695438"], hideC: ["#8a7253", "#80694c", "#947b5b"], hideD: ["#544230", "#4b3b2b", "#5d4a36"] };
-const HUT_COLORS = { hide: "#b09770", hideB: "#97805f", hideC: "#c0a67e", hideD: "#8a7352", dark: "#1c140d", bone: "#cfc4a8", pole: "#6e4c30", paint: "#7d3a2b", cloth: "#7f3b2d" };
+const DOME = { hide: ["#a37a52", "#94704f", "#ad8560"], hideB: ["#8a6240", "#7a5a40", "#8f6a48"], hideC: ["#b8926a", "#a88867", "#c4a27c"] };
+const TIPI = { hide: ["#b8976c", "#a98a63", "#c4a67e"], hideB: ["#a3825a", "#957650", "#ae8f68"], hideC: ["#c9ab82", "#b89a72", "#d2b78f"] };
+const MAMMOTH = { hide: ["#80603f", "#75583c", "#8c6b48"], hideB: ["#6b4e33", "#604630", "#76583b"], hideC: ["#967350", "#896a4b", "#a07e5a"] };
+const HUT_COLORS = { hide: "#a37a52", hideB: "#8a6240", hideC: "#b8926a", dark: "#1d1510", bone: "#e6dcc3", stone: "#8a857a", pole: "#5e4630", paint: "#9c3f26" };
 
-const HUT_PARAMS: ParamTree = { kind: "dome", radius: [0.73, 0.79], height: [1.3, 1.45], doorW: 0.46, doorH: 0.7, poles: [9, 11] };
-const CHIEF_PARAMS: ParamTree = { kind: "mammoth", radius: [1.24, 1.3], height: [1.5, 1.64], doorW: 0.7, doorH: 1.05, tusks: 8, poles: [10, 12], paint: 1 };
+const HUT_PARAMS: ParamTree = {
+  kind: "dome", radius: [0.82, 0.88], height: [1.04, 1.16], hides: [12, 14], sag: 0.06, doorW: 0.52, doorH: 0.74,
+  stones: [16, 20], tusks: 2, poles: [6, 8], stitches: 4,
+};
+const CHIEF_PARAMS: ParamTree = {
+  kind: "dome", radius: [1.24, 1.3], height: [1.5, 1.64], hides: [17, 19], sag: 0.07, doorW: 0.7, doorH: 1.05,
+  stones: [24, 28], tusks: 14, poles: [8, 10], stitches: 5,
+};
 
 /** Un kit et un look par construction. */
 interface Entry { building: BuildingConfig; kitName: string; kit: KitConf; look: LookConf }
@@ -141,19 +147,20 @@ const age2 = (id: string, name: string, desc: string): Entry =>
   entry(id, name, desc, `hameau_${id}`, kit("hameau", desc, { piece: id }), AGE2_COLORS);
 
 const ENTRIES: Entry[] = [
-  entry("pierre_plate", "Stone slab", "Age 1: a work table, a thick hewn grey slab on four stone legs, flints, a hammer stone and a small basket. 1 x 1.", "camp_stone_slab",
-    kit("camp_dessin", "A thick stone slab on four stone legs, flints, a hammer, a basket", { piece: "slab", scale: [0.9, 0.96] }),
-    { slab: ["#5f5d58", "#595750", "#66645f"], slabTop: ["#7d7b72", "#76746a", "#84827a"], legStone: ["#4f4e4b", "#494845", "#565450"] }),
+  entry("pierre_plate", "Stone slab", "Age 1: a flat oval stone to cut flints on, chips around. 1 x 1.", "camp_stone_slab",
+    kit("camp", "A flat stone, a hammer stone, flints and chips", { piece: "stone_slab", count: [6, 9], scale: [0.95, 1.08] }),
+    { stone: ["#8f908b", "#9a9b95", "#868883"], stoneTop: ["#b4b4ac", "#bdbcb3", "#aaaca6"] }),
   entry("feu_de_camp", "Camp fire", "Age 1: a ring of stones, ash, logs and embers. 1 x 1.", "camp_fire_ring",
     kit("camp", "A ring of stones round a fire of leaning logs", { piece: "fire_ring" })),
-  entry("hutte", "Hut", "Age 1: one round hut of big sewn skins with torn edges, lashed poles over them, a worn red band, an open door with two red flaps and a bone lintel. 2 x 2, door to the south (towards the camera).", "hut_age1",
-    kit("hut_dessin", "Age 1: a dome of sewn skins, lashed poles, a red band, an open door", HUT_PARAMS, HUT_COLORS),
+  entry("hutte", "Hut", "Age 1: one round hut of hides on bent poles, tusks at the door. 2 x 2, door to the north.", "hut_age1",
+    kit("hut", "Age 1: a dome of hides held by stones, bold colours, painted line, four tusks", HUT_PARAMS,
+      HUT_COLORS),
     DOME),
-  entry("hutte_tipi", "Tipi", "Age 1: a tall cone of pale skins on long lashed poles, a worn red band. 2 x 2, door to the south.", "hut_age1_tipi",
-    kit("hut_dessin", "Age 1: a tall cone of skins on long poles, a red band", { kind: "tipi", radius: [0.73, 0.77], height: [1.5, 1.65], doorW: 0.42, doorH: 0.7, poles: 10 }, HUT_COLORS),
+  entry("hutte_tipi", "Tipi", "Age 1: a cone of pale hides on long poles, a painted line. 2 x 2, door to the north.", "hut_age1_tipi",
+    kit("hut", "Age 1: a cone of hides on long poles, a painted line", { kind: "tipi", radius: [0.8, 0.85], height: [1.5, 1.65], hides: 11, sag: 0.03, doorW: 0.42, doorH: 0.7, stones: 20, poles: 9, paint: 0.07 }, HUT_COLORS),
     TIPI),
-  entry("hutte_mammouth", "Mammoth hut", "Age 1: a dark dome of skins covered with tusks and bones. 2 x 2, door to the south.", "hut_age1_mammoth",
-    kit("hut_dessin", "Age 1: a dark dome covered with mammoth tusks", { kind: "mammoth", radius: [0.73, 0.77], height: [1.3, 1.42], doorW: 0.46, doorH: 0.7, tusks: 9, poles: 9, paint: 0 }, HUT_COLORS),
+  entry("hutte_mammouth", "Mammoth hut", "Age 1: a dark dome covered with tusks and bones. 2 x 2, door to the north.", "hut_age1_mammoth",
+    kit("hut", "Age 1: a dome covered with mammoth tusks", { kind: "dome", radius: [0.82, 0.86], height: [1.08, 1.16], hides: 13, doorW: 0.52, doorH: 0.72, stones: 20, tusks: 14, poles: 5 }, HUT_COLORS),
     MAMMOTH),
   entry("tas_de_bois", "Wood pile", "Age 1: the store. Square rows of logs between four stakes, 5 levels of filling. 1 x 1.", "camp_wood_pile",
     kit("camp", "Logs stacked in square rows between four stakes (fill 0, 25, 50, 75, 100)", { piece: "wood_pile", fill: 100 }),
@@ -172,7 +179,7 @@ const ENTRIES: Entry[] = [
   entry("chantier", "Building site", "Age 1: four blue stakes and a blue rope that fills with progress. 2 x 2 by default (1 to 3).", "camp_site",
     kit("camp", "Four stakes and a rope filling with progress", { piece: "site", span: 2, fill: 0 })),
   entry("hutte_chef", "Chief's hut", "Age 1: the chief's hut, larger. 3 x 3, door to the north.", "hut_chief",
-    kit("hut_dessin", "A large dome of skins with tusks", CHIEF_PARAMS,
+    kit("hut", "A large dome of hides with six tusks", CHIEF_PARAMS,
       HUT_COLORS),
     MAMMOTH),
   entry("rondins_sieges", "Log seats", "Age 1: three upright logs to sit on. Small prop.", "camp_log_seats", kit("camp", "Upright logs", { piece: "log_seats" })),

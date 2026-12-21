@@ -1,9 +1,8 @@
 /**
  * Le kit « camp_dessin » : les constructions posables de l'âge 1 redessinées d'après les peintures
- * de Gaïlen (totem, pierre plate, feu, réserve de bois, postes). Même emprise, mêmes noms de pièces
+ * de Gaïlen (totem). Même emprise, mêmes noms de pièces
  * que le kit « camp » (camp.ts), qui reste en place pour le chantier et les petits objets de décor.
  *   totem         tronc écorcé peint, visages sculptés, crâne à cornes, plumes       2 × 2
- *   slab          la table : grosse dalle épaisse sur quatre pieds de pierre, outils   1 × 1
  * Repère : x vers l'est, y vers le sud, z vers le haut ; l'origine est le centre de l'emprise.
  * Le « devant » des objets (visages du totem, entrée) regarde vers +y, vers la caméra du jeu.
  * Matières : voir wallFx.ts (stripped, paint, skin, dryrock, wicker, soil).
@@ -14,7 +13,7 @@ import type { Primitive, Vec3 } from "../../voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { bentStick } from "./hut.ts";
-import { boulder, earthPatch, flake, roughSlab, tuft, type Rng } from "./dessin_outils.ts";
+import { boulder, earthPatch, roughSlab, tuft, type Rng } from "./dessin_outils.ts";
 
 export const CAMP_DESSIN_DEFAULTS: ParamTree = {
   piece: "totem",
@@ -27,9 +26,6 @@ export const CAMP_DESSIN_DEFAULTS: ParamTree = {
 const stick = (a: Vec3, b: Vec3, r0: number, r1: number, role: string, sides = 6): Primitive => ({
   shape: "frustum", r0, r1, h: Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), sides, role, pos: a, rot: alignZ([b[0] - a[0], b[1] - a[1], b[2] - a[2]]),
 });
-
-/** Une ficelle enroulée : un petit manchon autour d'un bâton, entre a et b, un peu plus gros que lui. */
-const lashing = (a: Vec3, b: Vec3, r: number, role = "rope"): Primitive => stick(a, b, r, r, role, 7);
 
 // ---------- le totem ----------
 
@@ -194,76 +190,14 @@ function totem(p: ParamTree, rng: Rng): Primitive[] {
 type Plane4 = [number, number, number, number];
 
 /** A stone block with straight, slightly leaning sides: half sizes (hx, hy), from z0 to z1, the top a little tilted. */
-function stoneBlock(role: string, x: number, y: number, z0: number, z1: number, hx: number, hy: number, rng: Rng, lean = 0.12, tilt = 0.04, rot = 0): Primitive {
-  const j = () => 0.9 + 0.2 * rng(), pl: Plane4[] = [];
-  const lx = (rng() - 0.5) * lean, ly = (rng() - 0.5) * lean;
-  pl.push([1, 0, lx, hx * j()], [-1, 0, -lx, hx * j()], [0, 1, ly, hy * j()], [0, -1, -ly, hy * j()]);
-  // chamfered corners, unequal: a hewn edge, not a sawn one
-  for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) pl.push([a * 0.7, b * 0.7, 0, (hx + hy) * 0.5 * (0.98 + 0.18 * rng())]);
-  pl.push([(rng() - 0.5) * tilt, (rng() - 0.5) * tilt, 1, z1], [(rng() - 0.5) * 0.06, (rng() - 0.5) * 0.06, -1, -z0]);
-  return { shape: "hull", planes: pl, role, pos: [x, y, 0], rot: [0, 0, rot] };
-}
-
-/** Table: a thick grey-brown slab with hewn edges on four stone legs, flints, a hammer stone, a basket. 1 x 1. */
-function slab(p: ParamTree, rng: Rng): Primitive[] {
-  const k = pick(p.scale, rng, 1), HX = 0.46 * k, HY = 0.31 * k, rot = (rng() - 0.5) * 0.1, ZB = 0.36, ZT = 0.5;
-  const out: Primitive[] = [...earthPatch("earth", 0.5, 1, 0.95, 21, 0.9)];
-  // the four legs: unequal blocks, a little crooked, in the colour of the rock under the moss
-  for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-    const h = ZB + 0.03;
-    out.push(stoneBlock("legStone", sx * (HX - 0.09) + (rng() - 0.5) * 0.03, sy * (HY - 0.045) + (rng() - 0.5) * 0.03, 0, h, 0.078 + 0.02 * rng(), 0.07 + 0.018 * rng(), rng, 0.2, 0.05, (rng() - 0.5) * 0.5));
-    // a small wedge stone at the foot
-    out.push(boulder("stoneDark", sx * (HX - 0.12) + sx * 0.07, sy * (HY - 0.07) + sy * 0.05, 0, 0.035, 0.03, 0.03, rng, 8));
-  }
-  // the slab itself: a thick, hewn block (side face), with a paler worked top and a darker layer line
-  out.push({ ...stoneBlock("slab", 0, 0, ZB, ZT, HX, HY, rng, 0.04, 0.03), rot: [0, 0, rot] });
-  out.push({ ...stoneBlock("slabTop", 0.005, 0, ZT - 0.012, ZT + 0.014, HX * 0.955, HY * 0.93, rng, 0.02, 0.025), rot: [0, 0, rot] });
-  // chips knocked off the edge, a lip along the front
-  out.push({ ...stoneBlock("slabDark", 0.02, HY * 0.97, ZB + 0.025, ZB + 0.052, HX * 0.82, 0.022, rng, 0.02, 0.01), rot: [0, 0, rot] });
-  // moss and lichen on the top and the edge
-  for (let i = 0; i < 5; i++) {
-    const x = (rng() - 0.5) * HX * 1.6, y = (rng() - 0.5) * HY * 1.5;
-    out.push({ shape: "blob", detail: 0, role: i % 2 ? "lichen" : "moss", jitter: 0.25, seed: Math.floor(rng() * 999), pos: [x, y, ZT + 0.012], rot: [0, 0, rng() * 6], scale: [0.03 + 0.03 * rng(), 0.022 + 0.02 * rng(), 0.006] });
-  }
-  for (let i = 0; i < 3; i++) out.push({ shape: "blob", detail: 0, role: "moss", jitter: 0.25, seed: i * 7 + 2, pos: [(rng() - 0.5) * HX * 1.5, HY * 0.99, ZB + 0.01 + 0.03 * rng()], rot: [0, 0, rng() * 6], scale: [0.04 + 0.03 * rng(), 0.012, 0.018] });
-
-  // on the slab: the big flint core (cool blue-grey), an ochre stone, pebbles, flakes, the hammer
-  const top = ZT + 0.012;
-  out.push({ ...boulder("flint", -0.04, 0.0, top, 0.16, 0.065, 0.04, rng, 9), rot: [0, 0, 0.35] });
-  out.push({ ...boulder("flintPale", -0.04, 0.0, top + 0.03, 0.105, 0.04, 0.016, rng, 8), rot: [0, 0, 0.35] });
-  out.push({ ...boulder("ochre", -0.31, 0.02, top, 0.095, 0.07, 0.045, rng, 8), rot: [0, 0, -0.5] });
-  for (const [x, y, s] of [[0.0, 0.1, 0.034], [-0.12, 0.13, 0.028], [-0.2, -0.12, 0.026], [0.1, 0.11, 0.022], [0.17, -0.02, 0.02]]) {
-    out.push(boulder(s > 0.03 ? "stoneDark" : "pebble", x, y, top, s * 1.1, s, s * 0.6, rng, 8));
-  }
-  for (let i = 0; i < 6; i++) out.push(flake(i % 2 ? "flintPale" : "flint", 0.12 + 0.2 * rng(), -0.12 + 0.2 * rng(), top, 0.035 + 0.03 * rng(), rng));
-  // the hammer: a grey stone head lashed to a bent wooden handle
-  const hb: Vec3 = [0.16, -0.12, top + 0.06], he: Vec3 = [0.4, 0.08, top + 0.04];
-  out.push(stick(hb, he, 0.03, 0.024, "handle", 6));
-  out.push({ shape: "hull", role: "hammerHead", pos: [0.15, -0.13, top + 0.06], rot: [0, 0, 0.8], planes: [[1, 0, 0, 0.09], [-1, 0, 0, 0.09], [0, 1, 0, 0.05], [0, -1, 0, 0.05], [0, 0, 1, 0.05], [0, 0, -1, 0.05], [1, 1, 1, 0.14], [-1, -1, 1, 0.14]] });
-  out.push(lashing([0.2, -0.1, top + 0.06], [0.24, -0.06, top + 0.058], 0.036, "rope"));
-
-  // beside the table: a small wicker basket with flints in it, chips and a few tufts on the ground
-  const bx = -0.32, by = 0.33, prof: [number, number][] = [[0.07, 0], [0.095, 0.05], [0.105, 0.1], [0.098, 0.135], [0.088, 0.14]];
-  out.push({ shape: "lathe", profile: prof, sides: 9, role: "wicker", pos: [bx, by, 0], phase: 0.3 });
-  out.push({ shape: "frustum", r0: 0.088, r1: 0.088, h: 0.008, sides: 9, role: "wickerDark", pos: [bx, by, 0.1] });
-  for (let i = 0; i < 4; i++) out.push(boulder(i % 2 ? "flint" : "flintPale", bx + (rng() - 0.5) * 0.08, by + (rng() - 0.5) * 0.08, 0.125, 0.034, 0.03, 0.026, rng, 8));
-  for (let i = 0; i < 7; i++) {
-    const a = rng() * 6.28, d = 0.22 + 0.2 * rng();
-    out.push(boulder(i % 3 ? "slabDark" : "pebble", 0.95 * d * Math.cos(a), 0.95 * d * Math.sin(a), 0.004, 0.026 + 0.022 * rng(), 0.022 + 0.016 * rng(), 0.018, rng, 7));
-  }
-  for (let i = 0; i < 5; i++) out.push(flake(i % 2 ? "flintPale" : "slabDark", -0.4 + 0.8 * rng(), 0.3 + 0.1 * rng(), 0.004, 0.04 + 0.03 * rng(), rng));
-  for (const [x, y] of [[0.36, 0.38], [-0.38, -0.36], [0.38, -0.38]]) out.push(...tuft(x, y, rng, 6, 0.12));
-  return out;
-}
-
-const PIECES: Record<string, (p: ParamTree, rng: Rng) => Primitive[]> = { totem, slab };
+const PIECES: Record<string, (p: ParamTree, rng: Rng) => Primitive[]> = { totem };
 
 /** Les noms des pièces que le kit sait dessiner. */
 export const CAMP_DESSIN_PIECES = Object.keys(PIECES);
 
 export const campDessin: BuildingArchetype = {
   id: "camp_dessin",
-  label: "Camp, painted look: the age 1 buildings drawn after the paintings (totem, slab, fire, wood pile, posts)",
+  label: "Camp, painted look: the age 1 buildings drawn after the paintings (totem)",
   defaults: CAMP_DESSIN_DEFAULTS,
   palette: {
     earth: "#6e5233",
@@ -271,7 +205,7 @@ export const campDessin: BuildingArchetype = {
     paintRed: "#7d3c29", paintCream: "#b3a78c", paintBlack: "#231c19", paintBlue: "#5b7172",
     bone: "#8c826a", skull: "#a89a70", horn: "#a89870", woodTop: "#b3945f", plume: "#b8ae94", plumeRed: "#84402f", rope: "#c9ad7c",
     grass: "#8e8a4c", stoneDark: "#6a6b66",
-    slab: "#5f5d58", slabTop: "#7d7b72", slabDark: "#47443f", legStone: "#4f4e4b", moss: "#6f7a3c", lichen: "#b2a55e",
+    moss: "#6f7a3c", lichen: "#b2a55e",
     flint: "#3f4c58", flintPale: "#6c7b86", ochre: "#9a6f3e", pebble: "#7a7266", handle: "#7a5233", hammerHead: "#6f716c",
     wicker: "#8a6a3c", wickerDark: "#5e4528",
   },
@@ -279,7 +213,7 @@ export const campDessin: BuildingArchetype = {
     earth: "soil", wood: "stripped", woodCut: "stripped", woodRing: "plain", woodDark: "plain", log: "stripped", logCut: "wood",
     paintRed: "paint", paintCream: "paint", paintBlack: "paint", paintBlue: "paint",
     bone: "bone", skull: "skin", horn: "bone", woodTop: "plain", plume: "skin", plumeRed: "skin", rope: "plain", grass: "leaf", stoneDark: "dryrock",
-    slab: "dryrock", slabTop: "dryrock", slabDark: "dryrock", legStone: "dryrock", moss: "leaf", lichen: "leaf",
+    moss: "leaf", lichen: "leaf",
     flint: "dryrock", flintPale: "dryrock", ochre: "dryrock", pebble: "dryrock", handle: "stripped", hammerHead: "dryrock",
     wicker: "wicker", wickerDark: "wicker",
   },

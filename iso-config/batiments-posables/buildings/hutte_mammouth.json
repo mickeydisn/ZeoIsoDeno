@@ -1,7 +1,7 @@
 {
   "id": "hutte_mammouth",
   "name": "Mammoth hut",
-  "description": "Age 1: a dark dome of skins covered with tusks and bones. 2 x 2, door to the south.",
+  "description": "Age 1: a dark dome covered with tusks and bones. 2 x 2, door to the north.",
   "version": 3,
   "sizes": [
     {

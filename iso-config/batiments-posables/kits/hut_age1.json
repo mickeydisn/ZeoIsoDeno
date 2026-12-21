@@ -1,34 +1,44 @@
 {
   "version": 1,
-  "archetype": "hut_dessin",
+  "archetype": "hut",
   "style": "lowpoly",
-  "description": "Age 1: a dome of sewn skins, lashed poles, a red band, an open door",
+  "description": "Age 1: a dome of hides held by stones, bold colours, painted line, four tusks",
   "palette": {
-    "hide": "#b09770",
-    "hideB": "#97805f",
-    "hideC": "#c0a67e",
-    "hideD": "#8a7352",
-    "dark": "#1c140d",
-    "bone": "#cfc4a8",
-    "pole": "#6e4c30",
-    "paint": "#7d3a2b",
-    "cloth": "#7f3b2d"
+    "hide": "#a37a52",
+    "hideB": "#8a6240",
+    "hideC": "#b8926a",
+    "dark": "#1d1510",
+    "bone": "#e6dcc3",
+    "stone": "#8a857a",
+    "pole": "#5e4630",
+    "paint": "#9c3f26"
   },
   "params": {
     "kind": "dome",
     "radius": [
-      0.73,
-      0.79
+      0.82,
+      0.88
     ],
     "height": [
-      1.3,
-      1.45
+      1.04,
+      1.16
     ],
-    "doorW": 0.46,
-    "doorH": 0.7,
+    "hides": [
+      12,
+      14
+    ],
+    "sag": 0.06,
+    "doorW": 0.52,
+    "doorH": 0.74,
+    "stones": [
+      16,
+      20
+    ],
+    "tusks": 2,
     "poles": [
-      9,
-      11
-    ]
+      6,
+      8
+    ],
+    "stitches": 4
   }
 }

@@ -1,5 +1,5 @@
 /**
- * Small drawing tools shared by the age 1 kits that follow the paintings (camp_dessin.ts, hut_dessin.ts):
+ * Small drawing tools shared by the age 1 kits that follow the paintings (camp_dessin.ts):
  * an uneven patch of beaten earth, rough hull slabs, tufts of dry grass, weathered logs, split wood.
  * Each function returns primitives in the frame of the footprint: x east, y south, z up, origin at the centre.
  * Nothing here is round and clean on purpose: radii, heights and angles all wander a little.
@@ -102,16 +102,6 @@ export function tuft(x: number, y: number, rng: Rng, blades = 9, h = 0.15, role 
   return out;
 }
 
-/** A flat chip or flake lying on the ground (wood or stone), pointed, a few millimetres high. */
-export function flake(role: string, x: number, y: number, z: number, len: number, rng: Rng): Primitive {
-  const w = len * (0.4 + 0.25 * rng());
-  const a = rng() * Math.PI;
-  return {
-    shape: "hull", role, pos: [x, y, z], rot: [0, 0, a],
-    planes: [[1, 0.5, 0, len * 0.5], [1, -0.5, 0, len * 0.5], [-1, 0.5, 0, len * 0.5], [-1, -0.5, 0, len * 0.5], [0, 1, 0, w * 0.5], [0, -1, 0, w * 0.5], [0, 0.05, 1, 0.012], [0, 0, -1, 0]],
-  };
-}
-
 /**
  * A weathered log lying between a and b: a rough trunk of `sides` sides, the bark gone, pale cut ends.
  * Two rings of slightly different radius make it uneven.
@@ -122,33 +112,5 @@ export function oldLog(a: Vec3, b: Vec3, r: number, body: string, cut: string, r
   const out: Primitive[] = [{ shape: "lathe", profile: [[r * 0.92, 0], [r * (1.0 + 0.05 * rng()), l * 0.3], [r * (0.94 + 0.06 * rng()), l * 0.7], [r * 0.9, l]], sides, role: body, pos: a, rot, phase: rng() * 3 }];
   const cap = (p: Vec3, k: number): Primitive => ({ shape: "frustum", r0: r * 0.8, r1: r * 0.78, h: 0.012, sides, role: cut, pos: [p[0] + u[0] * k, p[1] + u[1] * k, p[2] + u[2] * k], rot });
   out.push(cap(a, -0.006), cap(b, -0.006));
-  return out;
-}
-
-/** Same wood and rope tints as the age 2 kits (rustique.ts / hameau.ts), so both ages look alike. */
-export const ALLURE_TINTS = { pole: "#6e4c30", poleDark: "#5c3d22", rope: "#c9ad7c", ropeDark: "#6e5a3f", cut: "#e6c48a" };
-
-/** A small driven stake: a short thick post, a little crooked, with a pale cut-bone cap and a rope turn under it. */
-export function stake(x: number, y: number, h: number, rng: Rng, wood = "pole", cap = "bone", rope = "rope"): Primitive[] {
-  const lx = (rng() - 0.5) * 0.12, ly = (rng() - 0.5) * 0.12, r = 0.03 + 0.012 * rng();
-  const d: Vec3 = [lx, ly, 1], top: Vec3 = [x + lx * h, y + ly * h, h];
-  return [
-    { shape: "frustum", r0: r * 1.1, r1: r, h, sides: 6, role: wood, pos: [x, y, 0], rot: alignZ(d) },
-    { shape: "frustum", r0: r * 1.18, r1: r * 1.18, h: 0.035, sides: 7, role: rope, pos: [x + lx * h * 0.72, y + ly * h * 0.72, h * 0.72], rot: alignZ(d) },
-    { shape: "blob", detail: 0, role: cap, jitter: 0.1, seed: Math.floor(rng() * 999), pos: top, scale: [r * 1.2, r * 1.2, r * 1.1] },
-  ];
-}
-
-/**
- * A pole lashed over a curved surface: thick segments from point to point, with a rope turn
- * at every joint (the lashings of the paintings: one at each junction).
- */
-export function lashedPole(pts: Vec3[], r: number, wood = "pole", rope = "rope", every = 2): Primitive[] {
-  const out: Primitive[] = [];
-  for (let j = 0; j + 1 < pts.length; j++) {
-    const a = pts[j], b = pts[j + 1], d: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], rr = r * (1 - 0.12 * (j / pts.length));
-    out.push({ shape: "frustum", r0: rr, r1: rr * 0.94, h: Math.hypot(...d) * 1.03, sides: 6, role: wood, pos: a, rot: alignZ(d) });
-    if (j % every === 1 || j === 0) out.push({ shape: "frustum", r0: rr * 1.35, r1: rr * 1.35, h: 0.04, sides: 7, role: rope, pos: [a[0] - d[0] * 0.05, a[1] - d[1] * 0.05, a[2] - d[2] * 0.05 - 0.01], rot: alignZ(d) });
-  }
   return out;
 }

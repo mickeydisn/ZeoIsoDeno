@@ -1,14 +1,18 @@
 {
   "version": 1,
-  "archetype": "camp_dessin",
+  "archetype": "camp",
   "style": "lowpoly",
-  "description": "A thick stone slab on four stone legs, flints, a hammer, a basket",
+  "description": "A flat stone, a hammer stone, flints and chips",
   "palette": {},
   "params": {
-    "piece": "slab",
+    "piece": "stone_slab",
+    "count": [
+      6,
+      9
+    ],
     "scale": [
-      0.9,
-      0.96
+      0.95,
+      1.08
     ]
   }
 }

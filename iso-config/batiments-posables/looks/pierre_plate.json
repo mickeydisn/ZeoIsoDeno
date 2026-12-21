@@ -1,27 +1,22 @@
 {
   "version": 1,
   "building": "pierre_plate",
-  "description": "Age 1: a work table, a thick hewn grey slab on four stone legs, flints, a hammer stone and a small basket. 1 x 1.",
+  "description": "Age 1: a flat oval stone to cut flints on, chips around. 1 x 1.",
   "seed": 1,
   "layers": {
     "H": {
       "kit": "camp_stone_slab",
       "variants": 3,
       "palette": {
-        "slab": [
-          "#5f5d58",
-          "#595750",
-          "#66645f"
+        "stone": [
+          "#8f908b",
+          "#9a9b95",
+          "#868883"
         ],
-        "slabTop": [
-          "#7d7b72",
-          "#76746a",
-          "#84827a"
-        ],
-        "legStone": [
-          "#4f4e4b",
-          "#494845",
-          "#565450"
+        "stoneTop": [
+          "#b4b4ac",
+          "#bdbcb3",
+          "#aaaca6"
         ]
       }
     }
