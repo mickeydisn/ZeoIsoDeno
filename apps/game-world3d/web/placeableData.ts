@@ -112,10 +112,10 @@ const look = (building: string, kitName: string, description: string, palette?: 
 });
 
 /** Les peaux, l'ivoire et la peinture du campement (looks hutte_a, hutte_b et hutte_c) : ce que le joueur bâtit leur ressemble. */
-const DOME = { hide: ["#bfa77c", "#b69e74", "#c7b186"], hideB: ["#a98f66", "#9f865e", "#b3996f"], hideC: ["#cdb88d", "#c4af85", "#d3bf96"], hideD: ["#b49a6e", "#ab9166", "#bca276"] };
-const TIPI = { hide: ["#c8b488", "#bea980", "#d0bd92"], hideB: ["#b19970", "#a79067", "#b9a178"], hideC: ["#d4c39a", "#cbba91", "#dacaa2"], hideD: ["#bba27a", "#b19971", "#c3ab82"] };
-const MAMMOTH = { hide: ["#8c7152", "#82694c", "#967a5a"], hideB: ["#76603f", "#6c573c", "#806a48"], hideC: ["#9e8461", "#947a58", "#a88e6a"], hideD: ["#836a49", "#79613f", "#8d7352"] };
-const HUT_COLORS = { hide: "#bfa77c", hideB: "#a98f66", hideC: "#cdb88d", hideD: "#b49a6e", dark: "#2c2016", bone: "#e0d6bc", pole: "#6a4c32", paint: "#98402c", cloth: "#9a4a36" };
+const DOME = { hide: ["#a78e69", "#9d855f", "#b19973"], hideB: ["#8f7554", "#856c4c", "#997f5d"], hideC: ["#b49c76", "#aa926c", "#bda47e"], hideD: ["#9a8160", "#917858", "#a48a68"] };
+const TIPI = { hide: ["#b19a74", "#a8916b", "#baa37d"], hideB: ["#97805e", "#8d7757", "#a18966"], hideC: ["#bda680", "#b49d78", "#c5ae88"], hideD: ["#a38b68", "#998262", "#ab9370"] };
+const MAMMOTH = { hide: ["#7a6148", "#70593f", "#846a4f"], hideB: ["#665238", "#5c4a33", "#705a3f"], hideC: ["#8a7253", "#80694c", "#947b5b"], hideD: ["#725b41", "#685238", "#7c6448"] };
+const HUT_COLORS = { hide: "#a78e69", hideB: "#8f7554", hideC: "#b49c76", hideD: "#9a8160", dark: "#1c140d", bone: "#cfc4a8", pole: "#6e4c30", paint: "#7d3a2b", cloth: "#7f3b2d" };
 
 const HUT_PARAMS: ParamTree = { kind: "dome", radius: [0.73, 0.79], height: [1.04, 1.16], doorW: 0.44, doorH: 0.62, poles: [6, 8] };
 const CHIEF_PARAMS: ParamTree = { kind: "mammoth", radius: [1.24, 1.3], height: [1.5, 1.64], doorW: 0.7, doorH: 1.05, tusks: 8, poles: [6, 7], paint: 1 };
@@ -168,7 +168,7 @@ const ENTRIES: Entry[] = [
     { fibre: ["#c9ae62", "#d2b96f", "#bfa458"], fibreB: ["#b39a4e", "#bba458", "#a88f45"] }),
   entry("totem_clan", "Clan totem", "Age 1: a tall pole of stripped, weathered wood, carved with stacked faces and painted dull red, cream and black; a horned skull, horn arms with feathers. 2 x 2.", "camp_totem",
     kit("camp_dessin", "A carved and painted totem pole", { piece: "totem", scale: [0.97, 1.06] }),
-    { paintRed: ["#8f3e2b", "#86402e", "#98452f"], paintBlue: ["#6d8788", "#728a84", "#6a7f88"], paintCream: ["#d8ccb0", "#d2c5a8", "#decfb4"] }),
+    { paintRed: ["#6a3226", "#703629", "#632f24"], paintBlue: ["#5b7172", "#607468", "#586a72"], paintCream: ["#b3a78c", "#aca085", "#baae92"] }),
   entry("chantier", "Building site", "Age 1: four blue stakes and a blue rope that fills with progress. 2 x 2 by default (1 to 3).", "camp_site",
     kit("camp", "Four stakes and a rope filling with progress", { piece: "site", span: 2, fill: 0 })),
   entry("hutte_chef", "Chief's hut", "Age 1: the chief's hut, larger. 3 x 3, door to the north.", "hut_chief",

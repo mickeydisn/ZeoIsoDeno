@@ -65,7 +65,7 @@ function totem(p: ParamTree, rng: Rng): Primitive[] {
   }
   out.push({ shape: "lathe", profile, sides: 12, role: "wood", pos: [0, 0, 0], phase: 0.2 });
   // le bout coupé, clair, rugueux : un bloc à pans inégaux, le dessus penché, quelques éclats de bois qui dépassent
-  out.push({ ...roughSlab("woodCut", 0, 0, H - 0.01, H + 0.05, R(H) * 0.98, R(H) * 0.98, rng, 11, 0.3, 0.1), pos: [0, 0, 0] });
+  out.push({ ...roughSlab("woodCut", 0, 0, H - 0.01, H + 0.03, R(H) * 0.98, R(H) * 0.98, rng, 11, 0.3, 0.1), pos: [0, 0, 0] });
   for (let i = 0; i < 4; i++) {
     const a = rng() * 6.28, d = R(H) * (0.55 + 0.35 * rng());
     out.push(stick([d * Math.cos(a), d * Math.sin(a), H], [d * Math.cos(a) * 0.85, d * Math.sin(a) * 0.85, H + 0.08 + 0.06 * rng()], 0.014, 0.002, "woodCut", 4));
@@ -193,13 +193,13 @@ export const campDessin: BuildingArchetype = {
   defaults: CAMP_DESSIN_DEFAULTS,
   palette: {
     earth: "#6e5233",
-    wood: "#8b7358", woodCut: "#b59a6e", woodRing: "#b4955f", woodDark: "#5e4730", log: "#6f5538", logCut: "#d8b983",
-    paintRed: "#80382a", paintCream: "#d8ccb0", paintBlack: "#2a2320", paintBlue: "#6d8788",
-    bone: "#ddd2b8", horn: "#cdbf9f", plume: "#d9cfb5", plumeRed: "#a2523d", rope: "#b39a6d",
+    wood: "#6e5842", woodCut: "#8f7550", woodRing: "#b4955f", woodDark: "#5e4730", log: "#6f5538", logCut: "#d8b983",
+    paintRed: "#6a3226", paintCream: "#b3a78c", paintBlack: "#231c19", paintBlue: "#5b7172",
+    bone: "#8c826a", horn: "#9a8d74", plume: "#b8ae94", plumeRed: "#84402f", rope: "#c9ad7c",
     grass: "#8e8a4c", stoneDark: "#6a6b66",
   },
   materials: {
-    earth: "soil", wood: "stripped", woodCut: "wood", woodRing: "wood", woodDark: "stripped", log: "stripped", logCut: "wood",
+    earth: "soil", wood: "stripped", woodCut: "stripped", woodRing: "wood", woodDark: "stripped", log: "stripped", logCut: "wood",
     paintRed: "paint", paintCream: "paint", paintBlack: "paint", paintBlue: "paint",
     bone: "bone", horn: "bone", plume: "skin", plumeRed: "skin", rope: "plain", grass: "leaf", stoneDark: "dryrock",
   },

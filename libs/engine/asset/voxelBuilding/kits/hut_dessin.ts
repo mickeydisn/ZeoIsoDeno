@@ -14,7 +14,7 @@ import type { Primitive, Vec3 } from "../../voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { bentStick } from "./hut.ts";
-import { boulder, earthPatch, tuft, type Rng } from "./dessin_outils.ts";
+import { ALLURE_TINTS, boulder, earthPatch, lashedPole, stake, tuft, type Rng } from "./dessin_outils.ts";
 
 export const HUT_DESSIN_DEFAULTS: ParamTree = {
   kind: "dome",
@@ -48,8 +48,8 @@ export const hutDessin: BuildingArchetype = {
   label: "Hut, painted look: a dome or a cone of sewn skins, lashed poles, a red band, an open door with red flaps",
   defaults: HUT_DESSIN_DEFAULTS,
   palette: {
-    hide: "#bfa77c", hideB: "#a98f66", hideC: "#cdb88d", hideD: "#b49a6e", hideSoot: "#6f5a42", under: "#54402b",
-    dark: "#2c2016", bone: "#e0d6bc", pole: "#6a4c32", paint: "#98402c", cloth: "#9a4a36", rope: "#a98f63", thread: "#3c2c1d",
+    hide: "#a78e69", hideB: "#8f7554", hideC: "#b49c76", hideD: "#9a8160", hideSoot: "#5a4733", under: "#2b2016",
+    dark: "#1c140d", bone: "#cfc4a8", pole: ALLURE_TINTS.pole, paint: "#7d3a2b", cloth: "#7f3b2d", rope: ALLURE_TINTS.rope, thread: "#3c2c1d",
     earth: "#6e5233", grass: "#8e8a4c", stone: "#75756f",
   },
   materials: {
@@ -154,8 +154,8 @@ export const hutDessin: BuildingArchetype = {
       const role = s.ring === 0 ? "hideSoot" : roles[Math.min(roles.length - 1, Math.floor(rng() * 4))];
       out.push({ shape: "hull", role, planes: cell(s, k, extra), pos: [0, 0, 0], scale: [R, R, H] });
       // la bande de peinture rouge usée, sur le rang bas, bords irréguliers
-      if (s.ring === 2 && pick(params.paint, rng, 1) > 0) {
-        const b0 = 0.06 + 0.05 * rng(), b1 = 0.38 + 0.06 * rng(), a = rng() * 6.28;
+      if (s.ring >= 1 && pick(params.paint, rng, 1) > 0) {
+        const b0 = 0.1 + 0.05 * rng(), b1 = 0.5 + 0.06 * rng(), a = rng() * 6.28;
         out.push({
           shape: "hull", role: "paint", pos: [0, 0, 0], scale: [R, R, H],
           planes: cell(s, k + 0.012, [...extra, [Math.cos(a) * 0.08, Math.sin(a) * 0.08, 1, b1], [Math.cos(a + 1) * 0.06, Math.sin(a + 1) * 0.06, -1, -b0]]),
@@ -168,19 +168,15 @@ export const hutDessin: BuildingArchetype = {
     for (let i = 0; i < poles; i++) {
       const ph0 = PH + half + 0.25 + (spread * (i + 0.5)) / poles + (rng() - 0.5) * 0.18, drift = (rng() - 0.5) * 0.5;
       const ths = [1.5, 1.3, 1.1, 0.9, 0.7, 0.5, tipi ? 0.14 : 0.3];
-      const pts = ths.map((th, j) => dome(th, ph0 + drift * (j / (ths.length - 1)), 0.028));
-      for (let j = 0; j + 1 < pts.length; j++) {
-        const r0 = 0.03 - 0.004 * (j / ths.length), r1 = 0.03 - 0.004 * ((j + 1) / ths.length);
-        out.push({ shape: "frustum", r0, r1, h: Math.hypot(pts[j + 1][0] - pts[j][0], pts[j + 1][1] - pts[j][1], pts[j + 1][2] - pts[j][2]) * 1.02, sides: 5, role: "pole", pos: pts[j], rot: alignZ([pts[j + 1][0] - pts[j][0], pts[j + 1][1] - pts[j][1], pts[j + 1][2] - pts[j][2]]) });
-      }
+      const pts = ths.map((th, j) => dome(th, ph0 + drift * (j / (ths.length - 1)), 0.034));
+      out.push(...lashedPole(pts, 0.04, "pole", "rope", 1));
       // les ligatures de corde, et le bout d'os au sol
-      for (const j of [1, 2, 4]) out.push({ shape: "frustum", r0: 0.043, r1: 0.043, h: 0.04, sides: 6, role: "rope", pos: [pts[j][0], pts[j][1], pts[j][2] - 0.02], rot: alignZ([pts[j + 1][0] - pts[j][0], pts[j + 1][1] - pts[j][1], pts[j + 1][2] - pts[j][2]]) });
       out.push({ shape: "blob", detail: 0, role: "bone", jitter: 0.12, seed: i + 3, pos: [pts[0][0] * 1.03, pts[0][1] * 1.03, 0.04], scale: [0.045, 0.045, 0.07], rot: [0, 0, rng() * 6] });
       // le haut de la perche dépasse du dôme : la gerbe du sommet
       const top = pts[pts.length - 1], ang = ph0 + drift + Math.PI;
       const lift = tipi ? 0.55 : 0.4;
       const end: Vec3 = [top[0] * 0.2 + 0.06 * Math.cos(ang), top[1] * 0.2 + 0.06 * Math.sin(ang), top[2] + lift * (0.8 + 0.4 * rng())];
-      out.push({ shape: "frustum", r0: 0.024, r1: 0.014, h: Math.hypot(end[0] - top[0], end[1] - top[1], end[2] - top[2]), sides: 5, role: "pole", pos: top, rot: alignZ([end[0] - top[0], end[1] - top[1], end[2] - top[2]]) });
+      out.push({ shape: "frustum", r0: 0.032, r1: 0.018, h: Math.hypot(end[0] - top[0], end[1] - top[1], end[2] - top[2]), sides: 5, role: "pole", pos: top, rot: alignZ([end[0] - top[0], end[1] - top[1], end[2] - top[2]]) });
     }
     // le lien qui serre la gerbe, et le trou à fumée sombre dessous
     const zt = H * holeZ + (tipi ? 0.1 : 0.08);
@@ -197,8 +193,8 @@ export const hutDessin: BuildingArchetype = {
       out.push(stickAB([s * hw, y0, 0], [s * hw, yTop, doorH + 0.12], 0.034, 0.03, "pole"));
       // pan rouge : trois plis tirés de côté, collés au mur penché
       const x0 = s * (hw - 0.01), dx = s * 0.045;
-      out.push({ shape: "box", size: [0.13, 0.02, doorH * 0.98], role: "cloth", pos: [x0 - dx * 0.6, y0 - 0.005, 0.0], rot: [lean, 0, s * -0.1] });
-      out.push({ shape: "box", size: [0.11, 0.02, doorH * 0.92], role: "paint", pos: [x0 - dx * 2.3, y0 - 0.03, 0.02], rot: [lean, 0, s * 0.12] });
+      out.push({ shape: "box", size: [0.16, 0.025, doorH * 0.98], role: "cloth", pos: [x0 - dx * 0.2, y0 - 0.005, 0.0], rot: [lean, 0, s * -0.1] });
+      out.push({ shape: "box", size: [0.13, 0.025, doorH * 0.92], role: "paint", pos: [x0 - dx * 2.3, y0 - 0.03, 0.02], rot: [lean, 0, s * 0.12] });
       out.push({ shape: "box", size: [0.08, 0.018, doorH * 0.84], role: "cloth", pos: [x0 - dx * 3.5, y0 - 0.045, 0.04], rot: [lean, 0, s * -0.07] });
     }
     // le linteau : un gros os, ses deux bouts renflés
@@ -210,9 +206,9 @@ export const hutDessin: BuildingArchetype = {
     }
 
     // des piquets de bois qui retiennent le bord des peaux, liés d'une corde
-    for (let i = 0; i < 7; i++) {
-      const a = PH + half + 0.4 + ((Math.PI * 2 - 2 * half - 0.8) * (i + rng() * 0.4)) / 7, r = R + 0.06;
-      out.push(stickAB([r * Math.cos(a), r * Math.sin(a), 0], [(r - 0.03) * Math.cos(a), (r - 0.03) * Math.sin(a), 0.12], 0.02, 0.014, "pole"));
+    for (let i = 0; i < 9; i++) {
+      const a = PH + half + 0.35 + ((Math.PI * 2 - 2 * half - 0.7) * (i + rng() * 0.4)) / 9, r = R + 0.09;
+      out.push(...stake(r * Math.cos(a), r * Math.sin(a), 0.1 + 0.05 * rng(), rng));
     }
     // la couronne de pierres qui lestent le bas des peaux (sauf à l'entrée)
     const nSt = 18;

@@ -4,15 +4,15 @@
   "style": "lowpoly",
   "description": "Age 1: a dark dome covered with mammoth tusks",
   "palette": {
-    "hide": "#bfa77c",
-    "hideB": "#a98f66",
-    "hideC": "#cdb88d",
-    "hideD": "#b49a6e",
-    "dark": "#2c2016",
-    "bone": "#e0d6bc",
-    "pole": "#6a4c32",
-    "paint": "#98402c",
-    "cloth": "#9a4a36"
+    "hide": "#a78e69",
+    "hideB": "#8f7554",
+    "hideC": "#b49c76",
+    "hideD": "#9a8160",
+    "dark": "#1c140d",
+    "bone": "#cfc4a8",
+    "pole": "#6e4c30",
+    "paint": "#7d3a2b",
+    "cloth": "#7f3b2d"
   },
   "params": {
     "kind": "mammoth",
