@@ -16,7 +16,7 @@ let done = false;
 
 export function useFilmLight(renderer: THREE.WebGLRenderer): void {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.6;
+  renderer.toneMappingExposure = 0.5;
   if (done) return;
   done = true;
   const chunk = THREE.ShaderChunk as unknown as Record<string, string>;

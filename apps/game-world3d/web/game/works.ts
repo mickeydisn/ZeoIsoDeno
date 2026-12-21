@@ -23,6 +23,7 @@ import { footprint, footprintSize, placeable, PLACEABLES } from "../placeable.ts
 import type { Scene3D } from "../scene.ts";
 import { PALETTE } from "../look/palette.ts";
 import { colorOf } from "./icons.ts";
+import { Badges } from "./badges.ts";
 import { logRoads } from "./logPath.ts";
 import { pathStrength } from "./trails.ts";
 
@@ -65,6 +66,7 @@ export class Works {
   private shown = new Map<number, Shown>();
   private walkers = new Map<number, Walker>();
   private fires = new Fires();
+  private badges = new Badges();
   private lights = new Map<number, THREE.Sprite>();
   private ghostMesh: THREE.Mesh | null = null;
   private ghostKey = "";
@@ -82,7 +84,7 @@ export class Works {
     this.ghostCells.renderOrder = 15;
     this.ghostCells.frustumCulled = false;
     this.ghostCells.visible = false;
-    this.group.add(this.fires.group, this.ghostCells);
+    this.group.add(this.fires.group, this.badges.group, this.ghostCells);
   }
 
   /** Lowest, highest and mean ground of a set of tiles, and whether water or a building of the world is there. Null: not loaded. */
@@ -196,6 +198,7 @@ export class Works {
       changed = true;
     }
     if (changed) this.fires.set([...this.shown.values()].flatMap((o) => o.fires));
+    this.badges.sync(s, rules, (p) => this.shown.get(p.id)?.mesh.position ?? null);
     this.syncPaths(s);
     this.syncLights(s, rules);
   }

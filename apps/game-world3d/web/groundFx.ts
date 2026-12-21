@@ -96,6 +96,13 @@ vec3 gEarth(vec3 c, vec2 t, float px) {
   vec2 o = (vec2(gHash(id + 7.1), gHash(id + 4.9)) - 0.5) * 0.5;
   float peb = step(0.8, h) * (1.0 - smoothstep(0.1 + 0.16 * gHash(id), 0.18 + 0.16 * gHash(id), length((f - o) * vec2(1.0, 1.35))));
   gBump = eh + peb * fine * 0.016;
+  // seen from above: crumbs and scuffs, darker than dry sand
+  float on = 1.0 - smoothstep(0.035, 0.11, px);
+  float crumbs = gNoise(t * 7.0 + 51.0) * 0.35 + gNoise(t * 18.0 + 8.0) * 0.35 + gNoise(t * 41.0 + 3.0) * 0.3;
+  c *= 0.8 * (1.0 + (crumbs - 0.5) * 0.95 * on);
+  float grit = step(0.8, gHash(floor(t / 0.075) + 11.0)) * smoothstep(0.5, 0.62, gNoise(t * 1.9 + 77.0)) * on;
+  c = mix(c, vec3(0.47, 0.42, 0.34) * (0.7 + 0.5 * crumbs), grit * 0.5);
+  gBump += crumbs * 0.022 * on;
   return mix(c, vec3(0.56, 0.53, 0.47) * (0.75 + 0.5 * gHash(id + 1.0)), peb * fine * 0.85);
 }
 
@@ -129,8 +136,8 @@ vec3 gLitter(vec3 c, vec2 t, float px, inout float h) {
   vec2 o = (vec2(gHash(id + 1.7), gHash(id + 8.3)) - 0.5) * 0.5;
   float r = 0.16 + 0.2 * gHash(id + 5.5), d = length(f - o) + (gNoise(t * 7.0) - 0.5) * 0.16;
   float clump = step(0.42, gHash(id + 3.3) * (0.5 + wet)) * (1.0 - smoothstep(r * 0.6, r, d));
-  c = mix(c, c * mix(vec3(0.62, 0.72, 0.56), vec3(1.16, 1.2, 0.9), smoothstep(-0.1, 0.16, (f - o).x - (f - o).y)), clump * 0.75);
-  h += clump * 0.03;
+  c = mix(c, c * mix(vec3(0.6, 0.7, 0.54), vec3(1.08, 1.12, 0.9), smoothstep(-0.1, 0.16, (f - o).x - (f - o).y)), clump * 0.3);
+  h += clump * 0.012;
   // stones: a lit side, a shadow beside them
   for (int i = 0; i < 2; i++) {
     float s = i == 0 ? 1.7 : 0.62, fade = 1.0 - smoothstep(0.08 * s, 0.22 * s, px);
@@ -183,6 +190,16 @@ vec3 gLand(vec3 c, vec2 t, float px, vec3 n) {
   target *= 1.0 + (blade - 0.5) * 0.4 * near;
   target = mix(target, target * vec3(1.22, 1.2, 0.9), smoothstep(0.66, 0.8, blade) * near * 0.7);
   target *= 1.0 - 0.1 * smoothstep(0.5, 0.9, gNoise(t * 3.4 + 31.0)) * mid;
+  // seen from above: a rough turf, dark between its tufts, and dry soil showing through in patches
+  float turfOn = 1.0 - smoothstep(0.035, 0.11, px);
+  float g1 = gNoise(t * 8.0 + 2.0), g2 = gNoise(t * 19.0 + 5.0), g3 = gNoise(t * 43.0 + 9.0);
+  float turf = g1 * 0.4 + g2 * 0.36 + g3 * 0.24;
+  target *= 1.0 + (turf - 0.52) * 1.5 * turfOn;
+  target = mix(target, target * vec3(1.3, 1.34, 0.9), smoothstep(0.6, 0.74, g2 * 0.55 + g3 * 0.45) * turfOn * 0.55);
+  float soil = smoothstep(0.5, 0.64, gNoise(t * 0.21 + 70.0) * 0.55 + gNoise(t * 1.1 + 11.0) * 0.25 + (g1 * 0.6 + g2 * 0.4) * 0.2);
+  vec3 dirt = vec3(0.35, 0.265, 0.18) * (0.62 + 0.76 * turf);
+  dirt = mix(dirt, vec3(0.52, 0.42, 0.30) * (0.8 + 0.4 * g3), step(0.78, gHash(floor(t / 0.07) + 3.0)) * step(0.55, g2) * turfOn * 0.6);
+  target = mix(target * 0.86, dirt, soil * 0.86);
   // the biome's light stays: a forest floor is darker than a meadow
   target *= mix(1.0, L / uRefLight, 0.85);
   // the map's own green counts for half; brown ground is earth, its edge eaten by tufts
@@ -199,7 +216,7 @@ vec3 gLand(vec3 c, vec2 t, float px, vec3 n) {
   vec3 land = mix(bare, target, grassy);
   float litter = 0.0;
   land = mix(land, gLitter(land, t, px, litter), smoothstep(0.4, 0.8, max(grassy, brown * 0.8)));
-  float landBump = litter + mix(earthBump, blade * 0.006 * near + gNoise(t * 1.7 + 5.0) * 0.06 * mid, grassy);
+  float landBump = litter + mix(earthBump, blade * 0.006 * near + gNoise(t * 1.7 + 5.0) * 0.06 * mid + turf * 0.03 * turfOn, grassy);
   if (rock > 0.0) {
     vec3 stone = gRock(mix(vec3(0.46, 0.44, 0.41), c, grey), vGroundWorld * uTiles, n, px);
     land = mix(land, stone, rock);

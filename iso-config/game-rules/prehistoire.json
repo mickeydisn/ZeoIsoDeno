@@ -116,6 +116,27 @@
     },
     {
       "sheet": "VoxRock",
+      "label": "vox_ore_stone",
+      "gives": { "id": "stone", "n": 120 },
+      "hits": 120,
+      "regrow": null
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_stone_mid",
+      "gives": { "id": "stone", "n": 60 },
+      "hits": 60,
+      "regrow": null
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_stone_low",
+      "gives": { "id": "stone", "n": 30 },
+      "hits": 30,
+      "regrow": null
+    },
+    {
+      "sheet": "VoxRock",
       "label": "vox_ore_iron",
       "gives": { "id": "iron_ore", "n": 120 },
       "hits": 120,

@@ -251,6 +251,7 @@ export class ChunkWorld {
   private m = new THREE.Matrix4();
   private v = new THREE.Vector3();
   private color = new THREE.Color();
+  private soil = new THREE.Color();
 
   constructor(private camera: THREE.PerspectiveCamera) {
     for (const mat of [this.groundMat, this.flatMat, this.smoothMat]) addGrain(mat, this.groundFx);
@@ -897,10 +898,10 @@ export class ChunkWorld {
         const l = this.landAround(tx, ty, c, mod);
         color.setRGB(l[0] / 255, l[1] / 255, l[2] / 255);
       } else color.setRGB(d.rgb[q * 3] / 255, d.rgb[q * 3 + 1] / 255, d.rgb[q * 3 + 2] / 255);
-      // no grass on an ore field: bare earth under the lumps
+      // the ground of an ore field is a little stained, no more
       const it = mod === 1 ? d.item[q] : -1;
       const below = it >= 0 && !road && !water ? this.flora.labels[this.flora.itemLabel[it] ?? 0] : undefined;
-      if (below?.flat) color.setRGB(...oreGround(below.name));
+      if (below?.flat) color.lerp(this.soil.setRGB(...oreGround(below.name)), 0.22);
       color.multiplyScalar(light);
       col.push(color.r, color.g, color.b);
       // depth: rivers are shallow, the sea gets deeper below the water level
