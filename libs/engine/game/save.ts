@@ -34,7 +34,7 @@ type Obj = Record<string, unknown>;
  * `Citizen.at` and `trip`, new phases), so a version 1 save is already a valid version 2.
  */
 export const MIGRATIONS: Record<number, (raw: Obj) => Obj> = {
-  1: (raw) => raw,
+  1: (raw) => raw, // no bridge in a version 1 save: `bridges` is read as empty
 };
 
 export const serialize = (state: GameState): string => JSON.stringify(state);
@@ -237,6 +237,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     harvested: record(r.harvested, "harvested", (e): e is number | null => e === null || isNum(e), (k) => TILE_KEY.test(k)),
     hits: record(r.hits, "hits", isNum, (k) => TILE_KEY.test(k)),
     paths: record(r.paths, "paths", (e): e is true => e === true, (k) => TILE_KEY.test(k)),
+    bridges: {},
     citizens,
     arrivalAt: isNum(r.arrivalAt) ? r.arrivalAt : null,
     queue,
@@ -251,5 +252,8 @@ export function parse(text: string): { state: GameState | null; problems: string
     unlocks: strings(r.unlocks, "unlocks"),
     lastGesture: isNum(r.lastGesture) ? r.lastGesture : -1e9,
   };
+  // the bridges are tiles of the paths (version 1 saves have none)
+  const bridges = record(r.bridges, "bridges", (e): e is true => e === true, (k) => TILE_KEY.test(k));
+  for (const k of Object.keys(bridges)) if (state.paths[k]) state.bridges[k] = true;
   return { state, problems };
 }

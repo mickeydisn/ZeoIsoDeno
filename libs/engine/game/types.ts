@@ -177,7 +177,11 @@ export interface UnlockDef {
     walk?: number;
     /** Posts work this much faster (0.5 = 50 % more). */
     posts?: number;
+    /** Paths may cross water: this many wood per tile of water (given back when the tile is erased). */
+    bridge?: number;
   };
+  /** Researches that must be done first. */
+  needs?: string[];
 }
 
 export interface AgeDef {
@@ -208,6 +212,8 @@ export interface Settings {
   arrivalDistance: number;
   /** The "last minute" of the statistics. */
   windowSeconds: number;
+  /** A path laid in one go crosses at most this many tiles of water. */
+  bridgeMax: number;
   names: string[];
 }
 
@@ -380,6 +386,8 @@ export interface GameState {
   hits: Record<string, number>;
   /** Path tiles: "x,y" -> true. */
   paths: Record<string, true>;
+  /** The path tiles that are on water (a bridge was paid for them): "x,y" -> true. */
+  bridges: Record<string, true>;
   citizens: Citizen[];
   /** The next arrival, in game time, or null. */
   arrivalAt: number | null;
@@ -403,6 +411,8 @@ export interface WorldView {
   near?(x: number, y: number, radius: number): { x: number; y: number; sheet: string; label: string }[];
   /** A reason (a text) when the cells cannot be built on (water, slope...), or null. */
   blocked?(cells: Point[]): string | null;
+  /** The tiles among `tiles` that are water (a path there needs the bridge research). */
+  water?(tiles: Point[]): Point[];
 }
 
 // ---------- actions and events ----------
@@ -437,7 +447,7 @@ export type GameEvent =
   | { type: "placed"; id: number; build: string }
   | { type: "built"; id: number; build: string }
   | { type: "dismantled"; id: number; build: string }
-  | { type: "pathChanged"; on: boolean; n: number }
+  | { type: "pathChanged"; on: boolean; n: number; water?: number }
   | { type: "deposited"; id: number; item: string; n: number }
   | { type: "taken"; id: number; item: string; n: number }
   | { type: "citizenArrived"; id: number; x: number; y: number }

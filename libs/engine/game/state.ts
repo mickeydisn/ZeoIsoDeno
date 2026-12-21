@@ -61,6 +61,7 @@ export function newGame(rules: Rules, options: NewGameOptions = {}): GameState {
     harvested: {},
     hits: {},
     paths: {},
+    bridges: {},
     citizens: [],
     arrivalAt: null,
     queue: [],
@@ -114,6 +115,14 @@ class Refusal {
 
 // ---------- reduce ----------
 
+/**
+ * Routes between buildings are kept from one tick to the next, because a tick changes neither the
+ * paths nor the buildings. The memory belongs to a state: it is found again from the `paths` of the
+ * state that comes back from `reduce`, and only if its `placed` list is the same one. Any other
+ * action (a build, a path...) starts again from nothing. It only saves time: it never changes a result.
+ */
+const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<Ctx["routes"]> }>();
+
 export function reduce(
   state: GameState,
   action: Action,
@@ -121,6 +130,8 @@ export function reduce(
   view?: WorldView,
 ): { state: GameState; events: GameEvent[] } {
   const c: Ctx = { s: structuredClone(state), rules, events: [], view };
+  const memory = ROUTE_MEMORY.get(state.paths);
+  if (memory && memory.placed === state.placed) c.routes = memory.routes;
   try {
     handle(c, action);
   } catch (e) {
@@ -132,6 +143,7 @@ export function reduce(
     };
   }
   if (action.type !== "move") updateObjectives(c);
+  if ((action.type === "tick" || action.type === "move") && c.routes) ROUTE_MEMORY.set(c.s.paths, { placed: c.s.placed, routes: c.routes });
   return { state: c.s, events: c.events };
 }
 
@@ -347,7 +359,8 @@ function place(c: Ctx, a: Extract<Action, { type: "place" }>) {
   let supply: number | null = null;
   if (def.extractor && c.view?.near) {
     const ex = def.extractor;
-    supply = c.view.near(a.x, a.y, ex.radius).filter((it) => {
+    const mid = centerOf({ x: a.x, y: a.y, cells } as Placed); // the middle of the cells (a 3 x 3 mine)
+    supply = c.view.near(mid.x, mid.y, ex.radius).filter((it) => {
       if (s.harvested[tileKey(it.x, it.y)] !== undefined) return false;
       return harvestRuleFor(rules, it.sheet, it.label)?.gives?.id === ex.item;
     }).length;
@@ -409,25 +422,74 @@ function dismantle(c: Ctx, id: number) {
 
 // ---------- paths ----------
 
+/** Wood per tile of water, from the best bridge research; undefined: paths cannot cross water yet. */
+function bridgeCost(s: GameState, rules: Rules): number | undefined {
+  let cost: number | undefined;
+  for (const id of s.unlocks) {
+    const b = unlockOf(rules, id)?.effects.bridge;
+    if (b !== undefined) cost = Math.min(cost ?? b, b);
+  }
+  return cost;
+}
+
+/**
+ * Draws or erases path tiles. On water (when the page says which tiles are water, `view.water`)
+ * a path needs the bridge research and costs wood per tile of water, given back when the tile is
+ * erased. Without `view.water` nothing is water and nothing changes.
+ */
 function paths(c: Ctx, tiles: Point[], on: boolean) {
-  const { s } = c;
+  const { s, rules } = c;
   if (!Array.isArray(tiles) || !tiles.every((t) => finite(t?.x, t?.y))) throw new Refusal("unknown");
   const taken = new Set<string>();
   if (on) for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
+  const wet = new Set<string>();
+  if (on && c.view?.water) for (const w of c.view.water(tiles)) wet.add(tileKey(w.x, w.y));
   let n = 0;
+  let water = 0; // tiles of water laid, or erased
   for (const t of tiles) {
     const k = tileKey(t.x, t.y);
     if (on) {
       if (taken.has(k) || s.paths[k]) continue;
       s.paths[k] = true;
+      if (wet.has(k)) {
+        s.bridges[k] = true;
+        water++;
+      }
     } else {
       if (!s.paths[k]) continue;
       delete s.paths[k];
+      if (s.bridges[k]) {
+        delete s.bridges[k];
+        water++;
+      }
     }
     n++;
   }
   if (n === 0) throw new Refusal("path_nothing");
-  c.events.push({ type: "pathChanged", on, n });
+  if (water > 0) {
+    const cost = bridgeCost(s, rules);
+    if (on) {
+      if (cost === undefined) throw new Refusal("need_bridge");
+      if (water > rules.settings.bridgeMax) throw new Refusal("too_much_water", { n: rules.settings.bridgeMax });
+      const price = [{ id: "wood", n: water * cost }];
+      const miss = price[0].n > 0 ? missing(s.inventory, price) : null;
+      if (miss) throw new Refusal("not_enough", { item: nameOf(rules, miss.id), need: miss.need, have: miss.have });
+      if (price[0].n > 0) {
+        s.inventory = pay(s.inventory, price)!;
+        used(c, "wood", price[0].n);
+      }
+    } else {
+      // the wood of the bridge comes back to the bag
+      const back = water * (cost ?? 0);
+      if (back > 0) {
+        const r = add(s.inventory, rules.items, "wood", back);
+        if (r.left > 0) throw new Refusal("bag_full");
+        s.inventory = r.inv;
+        unused(c, "wood", back);
+      }
+    }
+  }
+  c.events.push({ type: "pathChanged", on, n, ...(water ? { water } : {}) });
 }
 
 // ---------- depot ----------
@@ -485,6 +547,9 @@ function research(c: Ctx, id: string) {
   const u = unlockOf(rules, id);
   if (!u) throw new Refusal("unknown");
   if (s.unlocks.includes(id)) throw new Refusal("researched", { name: u.name });
+  for (const need of u.needs ?? []) {
+    if (!s.unlocks.includes(need)) throw new Refusal("needs_first", { name: u.name, need: unlockOf(rules, need)?.name ?? need });
+  }
   if (s.research) throw new Refusal("researching", { name: unlockOf(rules, s.research.unlock)?.name ?? "" });
   s.research = { unlock: id, fed: {}, acc: 0 };
   c.events.push({ type: "researchStarted", unlock: id });

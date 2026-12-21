@@ -8,11 +8,12 @@
  * (`settings.windowSeconds`), not promised by the rules.
  */
 import { count } from "./inventory.ts";
-import { buildOf } from "./rules.ts";
+import { centerOf, tileKey } from "./graph.ts";
+import { buildOf, harvestRuleFor } from "./rules.ts";
 import { perMinute } from "./stats.ts";
-import { depotRoom, stockTotal } from "./walking.ts";
+import { depotRoom, postsFactor, stockTotal } from "./walking.ts";
 import { workshopWhy } from "./workshops.ts";
-import type { GameState, Placed, Rules, Stack, Why } from "./types.ts";
+import type { ExtractorDef, GameState, Placed, Rules, Stack, WorldView, Why } from "./types.ts";
 
 export interface ItemFlow {
   item: string;
@@ -44,8 +45,25 @@ export interface BuildingFlow {
   fill?: number;
   /** Workshop: what waits at its input and in its output, and how far the batch in progress is (0..1). */
   workshop?: { input: Stack[]; output: Stack[]; progress: number };
+  /** Post: the pieces still to take around it, and the minutes they last at the post's pace (null: never ends). */
+  left?: { pieces: number; minutes: number };
   /** Relay: how many carriers work from it. */
   porters?: number;
+}
+
+/** The pieces still to take around a post (the plants alive, minus what was already taken), and for how long. */
+function postLeft(s: GameState, rules: Rules, p: Placed, ex: ExtractorDef, view: WorldView): { pieces: number; minutes: number } {
+  const mid = centerOf(p);
+  let pieces = 0;
+  for (const pl of view.near!(mid.x, mid.y, ex.radius)) {
+    const rule = harvestRuleFor(rules, pl.sheet, pl.label);
+    if (rule?.gives?.id !== ex.item) continue;
+    const key = tileKey(pl.x, pl.y);
+    if (key in s.harvested) continue;
+    pieces += Math.max(0, rule.gives.n - (s.hits[key] ?? 0));
+  }
+  const pace = ex.perMin * postsFactor(s, rules);
+  return { pieces, minutes: Math.round(pieces / pace * 10) / 10 };
 }
 
 function workshopState(rules: Rules, p: Placed): NonNullable<BuildingFlow["workshop"]> {
@@ -59,8 +77,11 @@ function workshopState(rules: Rules, p: Placed): NonNullable<BuildingFlow["works
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-export function flows(s: GameState, rules: Rules): { items: ItemFlow[]; buildings: BuildingFlow[] } {
-  const buildings = s.placed.map((p) => buildingFlow(s, rules, p));
+/**
+ * `view` (optional) lets a mine tell what is left under it: without it `left` is absent.
+ */
+export function flows(s: GameState, rules: Rules, view?: WorldView): { items: ItemFlow[]; buildings: BuildingFlow[] } {
+  const buildings = s.placed.map((p) => buildingFlow(s, rules, p, view));
   const items: ItemFlow[] = rules.items.filter((i) => !i.tool).map((i) => {
     let stock = count(s.inventory, i.id);
     for (const p of s.placed) for (const st of p.store) if (st.id === i.id) stock += st.n;
@@ -95,9 +116,11 @@ export function majorityOf(p: Placed): string | null {
   return best;
 }
 
-function buildingFlow(s: GameState, rules: Rules, p: Placed): BuildingFlow {
+function buildingFlow(s: GameState, rules: Rules, p: Placed, view?: WorldView): BuildingFlow {
   const def = buildOf(rules, p.build);
+  const left = def?.extractor && view?.near ? postLeft(s, rules, p, def.extractor, view) : undefined;
   const base = {
+    ...(left ? { left } : {}),
     id: p.id,
     build: p.build,
     name: def?.name ?? p.build,

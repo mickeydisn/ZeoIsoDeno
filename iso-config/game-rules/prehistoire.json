@@ -21,9 +21,10 @@
     "carry": 4,
     "dropSeconds": 1,
     "arrivalFirst": 15,
-    "arrivalEvery": 120,
+    "arrivalEvery": 90,
     "arrivalDistance": 24,
     "windowSeconds": 60,
+    "bridgeMax": 16,
     "names": ["Ama", "Tolo", "Kira", "Bran", "Isel", "Nuru"]
   },
   "items": [
@@ -116,22 +117,64 @@
     {
       "sheet": "VoxRock",
       "label": "vox_ore_iron",
-      "gives": { "id": "iron_ore", "n": 40 },
-      "hits": 20,
+      "gives": { "id": "iron_ore", "n": 120 },
+      "hits": 120,
+      "regrow": null
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_iron_mid",
+      "gives": { "id": "iron_ore", "n": 60 },
+      "hits": 60,
+      "regrow": null
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_iron_low",
+      "gives": { "id": "iron_ore", "n": 30 },
+      "hits": 30,
       "regrow": null
     },
     {
       "sheet": "VoxRock",
       "label": "vox_ore_copper",
-      "gives": { "id": "copper_ore", "n": 40 },
-      "hits": 20,
+      "gives": { "id": "copper_ore", "n": 120 },
+      "hits": 120,
+      "regrow": null
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_copper_mid",
+      "gives": { "id": "copper_ore", "n": 60 },
+      "hits": 60,
+      "regrow": null
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_copper_low",
+      "gives": { "id": "copper_ore", "n": 30 },
+      "hits": 30,
       "regrow": null
     },
     {
       "sheet": "VoxRock",
       "label": "vox_ore_coal",
-      "gives": { "id": "coal", "n": 40 },
-      "hits": 20,
+      "gives": { "id": "coal", "n": 120 },
+      "hits": 120,
+      "regrow": null
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_coal_mid",
+      "gives": { "id": "coal", "n": 60 },
+      "hits": 60,
+      "regrow": null
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_coal_low",
+      "gives": { "id": "coal", "n": 30 },
+      "hits": 30,
       "regrow": null
     },
     { "sheet": "VoxFlower", "gives": { "id": "fiber", "n": 2 }, "hits": 2, "regrow": 60 },
@@ -372,7 +415,7 @@
       "age": 2,
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }, { "id": "rope", "n": 3 }],
-      "extractor": { "item": "iron_ore", "perMin": 10, "need": 4, "radius": 4, "fewCode": "few_iron" }
+      "extractor": { "item": "iron_ore", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_iron" }
     },
     {
       "id": "coppermine",
@@ -380,10 +423,10 @@
       "building": "mine_cuivre",
       "look": "mine_cuivre",
       "role": "post",
-      "age": 2,
+      "age": 3,
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }, { "id": "rope", "n": 3 }],
-      "extractor": { "item": "copper_ore", "perMin": 10, "need": 4, "radius": 4, "fewCode": "few_copper" }
+      "extractor": { "item": "copper_ore", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_copper" }
     },
     {
       "id": "coalmine",
@@ -394,7 +437,7 @@
       "age": 2,
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }, { "id": "rope", "n": 3 }],
-      "extractor": { "item": "coal", "perMin": 10, "need": 4, "radius": 4, "fewCode": "few_coal" }
+      "extractor": { "item": "coal", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_coal" }
     },
     {
       "id": "smelter_iron",
@@ -408,7 +451,7 @@
       "workshop": {
         "in": [{ "id": "iron_ore", "n": 2 }, { "id": "coal", "n": 1 }],
         "out": [{ "id": "iron_ingot", "n": 1 }],
-        "seconds": 10,
+        "seconds": 12,
         "inCap": 12,
         "outCap": 8
       }
@@ -419,13 +462,13 @@
       "building": "bas_fourneau_cuivre",
       "look": "bas_fourneau_cuivre",
       "role": "workshop",
-      "age": 2,
+      "age": 3,
       "seconds": 7,
       "cost": [{ "id": "plank", "n": 12 }, { "id": "cutstone", "n": 8 }, { "id": "rope", "n": 4 }],
       "workshop": {
         "in": [{ "id": "copper_ore", "n": 2 }, { "id": "coal", "n": 1 }],
         "out": [{ "id": "copper_ingot", "n": 1 }],
-        "seconds": 10,
+        "seconds": 12,
         "inCap": 12,
         "outCap": 8
       }
@@ -521,7 +564,7 @@
       "line": "minute",
       "text": "Recherche la hotte : porteurs et sac plus grands. Continue de bâtir pendant qu'elle avance.",
       "when": { "type": "unlocked", "unlock": "hotte" },
-      "next": "m_ropewalk"
+      "next": "m_bridge"
     },
     {
       "id": "l_rate",
@@ -534,54 +577,131 @@
       "id": "p_totem",
       "line": "phase",
       "text": "Passe à l'âge du bois : bâtis le Totem du clan.",
-      "when": { "type": "age", "n": 2 },
-      "next": "p_granary"
+      "when": { "type": "age", "n": 2 }
     },
     {
-      "id": "m_ropewalk",
+      "id": "m_bridge",
       "line": "minute",
-      "text": "Bâtis un cordier : il fait la corde à ta place (3 fibres pour 1 corde).",
-      "when": { "type": "built", "build": "ropewalk", "n": 1 },
+      "text": "Recherche le pont de rondins : le fer est de l'autre côté de la rivière.",
+      "when": { "type": "unlocked", "unlock": "pont" },
+      "next": "m_ironfind"
+    },
+    {
+      "id": "m_ironfind",
+      "line": "minute",
+      "text": "Trouve le fer : passe la rivière vers l'est, cherche le minerai bleu au sol et ramasses-en un morceau.",
+      "when": { "type": "produced", "item": "iron_ore", "n": 1 },
+      "next": "m_cabane"
+    },
+    {
+      "id": "m_cabane",
+      "line": "minute",
+      "text": "Bâtis une cabane de bois : 3 habitants de plus.",
+      "when": { "type": "built", "build": "cabane_a", "n": 1 },
       "next": "m_carpenter"
     },
     {
       "id": "m_carpenter",
       "line": "minute",
-      "text": "Bâtis un charpentier : 2 bois pour 1 planche. Déposes-y du bois à la main pour la première planche.",
+      "text": "Pose un charpentier : il fait des planches avec le bois (dépose-y du bois à la main pour la première).",
       "when": { "type": "built", "build": "carpenter", "n": 1 },
       "next": "m_relay"
     },
     {
       "id": "m_relay",
       "line": "minute",
-      "text": "Bâtis un relais de porteurs, relié par des sentiers aux réserves et aux ateliers : ils font les trajets.",
+      "text": "Pose un relais de porteurs près de la réserve : ils nourrissent les ateliers.",
       "when": { "type": "built", "build": "relay", "n": 1 },
+      "next": "m_plank"
+    },
+    {
+      "id": "m_plank",
+      "line": "minute",
+      "text": "Obtiens 10 planches sans les porter toi-même.",
+      "when": { "type": "produced", "item": "plank", "n": 10 },
+      "next": "m_ropemaker"
+    },
+    {
+      "id": "m_ropemaker",
+      "line": "minute",
+      "text": "Pose un cordier : fini la corde à la main.",
+      "when": { "type": "built", "build": "ropewalk", "n": 1 },
       "next": "m_engraver"
     },
     {
       "id": "m_engraver",
       "line": "minute",
-      "text": "Bâtis un graveur : planche + corde donnent une écorce peinte, le savoir de l'âge du bois.",
-      "when": { "type": "built", "build": "engraver", "n": 1 }
+      "text": "Pose un graveur : il fabrique le savoir tout seul.",
+      "when": { "type": "built", "build": "engraver", "n": 1 },
+      "next": "m_granary"
+    },
+    {
+      "id": "m_granary",
+      "line": "minute",
+      "text": "Recherche le grenier, puis bâtis-en un.",
+      "when": { "type": "built", "build": "granary", "n": 1 },
+      "next": "m_mines"
+    },
+    {
+      "id": "m_mines",
+      "line": "minute",
+      "text": "Recherche les mines.",
+      "when": { "type": "unlocked", "unlock": "mines" },
+      "next": "m_mine"
+    },
+    {
+      "id": "m_mine",
+      "line": "minute",
+      "text": "Pose une mine de fer sur le minerai, avec une hutte et une réserve à côté.",
+      "when": { "type": "built", "build": "ironmine", "n": 1 },
+      "next": "m_coal"
+    },
+    {
+      "id": "m_coal",
+      "line": "minute",
+      "text": "Pose une mine de charbon sur le charbon, tout près.",
+      "when": { "type": "built", "build": "coalmine", "n": 1 },
+      "next": "m_bloomery"
+    },
+    {
+      "id": "m_bloomery",
+      "line": "minute",
+      "text": "Pose un bas fourneau à moins de 10 cases de la réserve.",
+      "when": { "type": "built", "build": "smelter_iron", "n": 1 },
+      "next": "m_iron"
+    },
+    {
+      "id": "m_iron",
+      "line": "minute",
+      "text": "Sors ton premier lingot de fer.",
+      "when": { "type": "produced", "item": "iron_ingot", "n": 1 },
+      "next": "m_tools"
+    },
+    {
+      "id": "m_tools",
+      "line": "minute",
+      "text": "Recherche les outils de fer : tous les postes vont plus vite.",
+      "when": { "type": "unlocked", "unlock": "outils_fer" }
     },
     {
       "id": "l_rope",
       "line": "long",
-      "text": "Un cordier qui tourne seul : 6 cordes par minute, sans toucher à rien.",
-      "when": { "type": "rate", "item": "rope", "perMin": 6 },
-      "next": "l_bark"
+      "text": "10 cordes par minute sans toi.",
+      "when": { "type": "rate", "item": "rope", "perMin": 10 },
+      "next": "l_iron"
     },
     {
-      "id": "l_bark",
+      "id": "l_iron",
       "line": "long",
-      "text": "Une chaîne fibres, corde, écorce peinte qui tourne toute seule : 3 écorces par minute.",
-      "when": { "type": "rate", "item": "bark", "perMin": 3 }
+      "text": "5 lingots de fer par minute : une mine, du charbon, un fourneau.",
+      "when": { "type": "rate", "item": "iron_ingot", "perMin": 5 },
+      "next": "l_people"
     },
     {
-      "id": "p_granary",
-      "line": "phase",
-      "text": "Cherche le grenier avec 10 écorces peintes.",
-      "when": { "type": "unlocked", "unlock": "grenier" }
+      "id": "l_people",
+      "line": "long",
+      "text": "Un hameau de 12 habitants.",
+      "when": { "type": "population", "n": 12 }
     }
   ],
   "unlocks": [
@@ -594,11 +714,20 @@
       "effects": { "carry": 8, "bag": 16 }
     },
     {
+      "id": "pont",
+      "name": "Le pont de rondins",
+      "text": "Tes chemins passent la rivière : 2 bois par case d'eau, rendus quand tu effaces.",
+      "cost": [{ "id": "tablet", "n": 8 }],
+      "needs": ["hotte"],
+      "seconds": 3,
+      "effects": { "bridge": 2 }
+    },
+    {
       "id": "grenier",
       "name": "Le grenier",
       "text": "Un grand magasin de 200 pièces pour garder le surplus des ateliers.",
       "cost": [{ "id": "bark", "n": 10 }],
-      "seconds": 5,
+      "seconds": 3,
       "effects": { "builds": ["granary"] }
     },
     {
@@ -606,7 +735,7 @@
       "name": "Le sentier damé",
       "text": "Les habitants marchent 40 % plus vite sur les sentiers.",
       "cost": [{ "id": "bark", "n": 15 }],
-      "seconds": 5,
+      "seconds": 3,
       "effects": { "walk": 0.4 }
     },
     {
@@ -614,15 +743,26 @@
       "name": "La brouette",
       "text": "Les porteurs prennent 15 pièces par trajet.",
       "cost": [{ "id": "bark", "n": 20 }],
-      "seconds": 5,
+      "needs": ["hotte"],
+      "seconds": 3,
       "effects": { "carry": 15 }
+    },
+    {
+      "id": "mines",
+      "name": "Les mines",
+      "text": "Mine de fer, mine de charbon et bas fourneau : on sort le métal du sol.",
+      "cost": [{ "id": "bark", "n": 25 }],
+      "needs": ["grenier"],
+      "seconds": 3,
+      "effects": { "builds": ["ironmine", "coalmine", "smelter_iron"] }
     },
     {
       "id": "outils_fer",
       "name": "Les outils de fer",
-      "text": "Tous les postes travaillent 50 % plus vite.",
-      "cost": [{ "id": "iron_ingot", "n": 10 }, { "id": "copper_ingot", "n": 5 }],
-      "seconds": 6,
+      "text": "Tous les postes et toutes les mines travaillent 50 % plus vite.",
+      "cost": [{ "id": "bark", "n": 30 }, { "id": "iron_ingot", "n": 20 }],
+      "needs": ["mines"],
+      "seconds": 3,
       "effects": { "posts": 0.5 }
     }
   ],
@@ -666,6 +806,9 @@
     "no_path_reserve": "Pas de sentier entre l'atelier et une réserve.",
     "nothing_to_carry": "Rien à porter pour l'instant.",
     "not_input": "{build} n'utilise pas : {item}.",
+    "need_bridge": "Il faut d'abord la recherche du pont de rondins pour tracer un chemin sur l'eau.",
+    "too_much_water": "Trop d'eau d'un coup : un pont fait {n} cases d'eau au plus.",
+    "needs_first": "{name} demande d'abord : {need}.",
     "plant_tree": "Arbre",
     "plant_pine": "Pin",
     "plant_palm": "Palmier",
@@ -734,12 +877,9 @@
     "ui_known": "Découvert",
     "ui_new_citizen": "{name} rejoint le campement !",
     "ui_built": "Bâti : {build}",
-    "few_iron": "Pas assez de filons de fer autour : {n} sur {need}.",
-    "few_copper": "Pas assez de filons de cuivre autour : {n} sur {need}.",
-    "few_coal": "Pas assez de filons de charbon autour : {n} sur {need}.",
-    "plant_ore_iron": "Filon de fer",
-    "plant_ore_copper": "Filon de cuivre",
-    "plant_ore_coal": "Filon de charbon",
+    "few_iron": "Pas assez de minerai de fer autour : {n} cases sur {need}.",
+    "few_copper": "Pas assez de minerai de cuivre autour : {n} cases sur {need}.",
+    "few_coal": "Pas assez de charbon autour : {n} cases sur {need}.",
     "act_iron_ore": "Tenir le clic : piocher",
     "act_copper_ore": "Tenir le clic : piocher",
     "act_coal": "Tenir le clic : piocher",
@@ -749,6 +889,9 @@
     "ui_porters": "{n} porteurs",
     "ui_feed": "Déposer à la main",
     "ui_working": "Atelier en marche",
-    "ui_research_done": "Recherche finie : {name}"
+    "ui_research_done": "Recherche finie : {name}",
+    "plant_ore_iron": "Minerai de fer",
+    "plant_ore_copper": "Minerai de cuivre",
+    "plant_ore_coal": "Charbon"
   }
 }

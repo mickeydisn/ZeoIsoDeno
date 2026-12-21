@@ -73,6 +73,10 @@ export const REQUIRED_TEXTS: readonly string[] = [
   "no_path_reserve",
   "nothing_to_carry",
   "not_input",
+  // paths on water, researches
+  "need_bridge",
+  "too_much_water",
+  "needs_first",
   // a post with no plant left
   "plants_regrow",
   "plants_gone",
@@ -92,6 +96,7 @@ export const DEFAULT_SETTINGS: Settings = {
   arrivalEvery: 120,
   arrivalDistance: 24,
   windowSeconds: 60,
+  bridgeMax: 16,
   names: ["Ama", "Tolo"],
 };
 
@@ -188,6 +193,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       arrivalEvery: r.num(s.arrivalEvery, "settings.arrivalEvery", d.arrivalEvery, 0, 3600),
       arrivalDistance: r.num(s.arrivalDistance, "settings.arrivalDistance", d.arrivalDistance, 1, 500),
       windowSeconds: r.num(s.windowSeconds, "settings.windowSeconds", d.windowSeconds, 5, 3600),
+      bridgeMax: Math.floor(r.num(s.bridgeMax, "settings.bridgeMax", d.bridgeMax, 1, 500)),
       names: Array.isArray(s.names) && s.names.length && s.names.every((n) => typeof n === "string" && n)
         ? s.names as string[]
         : (r.bad("settings.names", "expected a list of names"), [...d.names]),
@@ -332,7 +338,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       sheet,
       ...(label !== undefined ? { label } : {}),
       gives,
-      hits: Math.floor(r.num(e.hits, `${w}.hits`, 1, 1, 100)),
+      hits: Math.floor(r.num(e.hits, `${w}.hits`, 1, 1, 1000)),
       regrow: e.regrow === null ? null : r.num(e.regrow, `${w}.regrow`, 60, 1, 1e7),
     };
     if (e.tool !== undefined) {
@@ -357,6 +363,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     const effects: UnlockDef["effects"] = {};
     if (fx.carry !== undefined) effects.carry = Math.floor(r.num(fx.carry, `${w}.effects.carry`, 4, 1, 1000));
     if (fx.bag !== undefined) effects.bag = Math.floor(r.num(fx.bag, `${w}.effects.bag`, 12, 1, 200));
+    if (fx.bridge !== undefined) effects.bridge = Math.floor(r.num(fx.bridge, `${w}.effects.bridge`, 2, 0, 100));
     if (fx.walk !== undefined) effects.walk = r.num(fx.walk, `${w}.effects.walk`, 0.4, 0.01, 10);
     if (fx.posts !== undefined) effects.posts = r.num(fx.posts, `${w}.effects.posts`, 0.5, 0.01, 10);
     if (fx.builds !== undefined) {
@@ -366,15 +373,38 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         return ok;
       });
     }
+    const needs = e.needs === undefined ? [] : r.list(e.needs, `${w}.needs`).filter((n): n is string => typeof n === "string");
     rules.unlocks.push({
       id,
       name: r.str(e.name, `${w}.name`, id),
       text: r.optStr(e.text, `${w}.text`),
       cost: r.stacks(e.cost, `${w}.cost`, itemIds),
+      ...(needs.length ? { needs } : {}),
       seconds: r.num(e.seconds, `${w}.seconds`, 3, 0.1, 600),
       effects,
     });
   });
+
+  // the researches that a research needs must exist, and not loop
+  for (const u of rules.unlocks) {
+    for (const n of u.needs ?? []) {
+      if (!unlockIds.has(n)) r.bad(`unlock ${u.id}`, `needs "${n}", which does not exist`);
+      else if (n === u.id) r.bad(`unlock ${u.id}`, "needs itself");
+    }
+  }
+  for (const u of rules.unlocks) {
+    const seen = new Set<string>();
+    for (const todo = [...(u.needs ?? [])]; todo.length;) {
+      const id = todo.pop()!;
+      if (id === u.id) {
+        r.bad(`unlock ${u.id}`, "needs itself through other researches (a loop)");
+        break;
+      }
+      if (seen.has(id)) continue;
+      seen.add(id);
+      todo.push(...(rules.unlocks.find((x) => x.id === id)?.needs ?? []));
+    }
+  }
 
   // objectives
   const objIds = new Set<string>();

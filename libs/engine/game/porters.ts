@@ -17,6 +17,7 @@
 import type { Ctx } from "./ctx.ts";
 import { buildOf } from "./rules.ts";
 import { outputRoom } from "./workshops.ts";
+import { shouldMove } from "./jobs.ts";
 import {
   addTo,
   amountOf,
@@ -255,6 +256,7 @@ function plan(c: Ctx, cit: Citizen) {
   }
   cit.why = why("nothing_to_carry");
   waitHere(cit, at);
+  if (shouldMove(c, cit)) release(c, cit); // the second carrier is needed elsewhere
 }
 
 function waitHere(cit: Citizen, at: number) {
