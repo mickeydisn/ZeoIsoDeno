@@ -34,6 +34,12 @@ export function progressOf(cond: Condition, s: GameState, rules: Rules): { have:
     case "rate":
       // what the posts brought in the last minute, not what the player picked
       return { have: Math.round(perMinute(s, rules, cond.item, "in", "building") * 10) / 10, need: cond.perMin };
+    case "automated":
+      // how many of the items a building brings in by itself, at the asked pace or more
+      return {
+        have: cond.items.filter((item) => perMinute(s, rules, item, "in", "building") >= cond.perMin).length,
+        need: cond.items.length,
+      };
   }
 }
 

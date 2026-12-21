@@ -12,10 +12,10 @@
  */
 import type { Ctx } from "./ctx.ts";
 import { random } from "./ctx.ts";
-import { centerOf, route, routeLength } from "./graph.ts";
-import { buildOf } from "./rules.ts";
+import { centerOf, route, routeLength, tileKey } from "./graph.ts";
+import { buildOf, harvestRuleFor, nameOf } from "./rules.ts";
 import { made, picked } from "./stats.ts";
-import type { BuildDef, Citizen, GameEvent, GameState, Placed, Point, Rules, Why } from "./types.ts";
+import type { BuildDef, Citizen, ExtractorDef, GameEvent, GameState, Placed, Point, Rules, Why } from "./types.ts";
 
 /** How often (game seconds) a waiting citizen looks again. */
 const RETRY = 1;
@@ -184,7 +184,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       const ex = post && buildOf(c.rules, post.build)?.extractor;
       if (!post || !ex) return release(c, cit);
       if (post.supply !== null && post.supply < ex.need) {
-        cit.why = why("few_trees", { n: post.supply, need: ex.need });
+        cit.why = why(ex.fewCode ?? "few_trees", { n: post.supply, need: ex.need });
         return;
       }
       const cap = carryOf(s, c.rules);
@@ -194,11 +194,29 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
         cit.timer += dt;
         const unit = 60 / ex.perMin;
         while (cit.timer >= unit && carry.n < cap) {
+          // a piece comes from a real plant near the post, which is then taken from the world
+          const took = takeFromGround(c, post, ex);
+          if (took !== "ok") {
+            post.empty = took === "gone" ? "plants_gone" : "plants_regrow";
+            cit.timer = unit - RETRY; // look again in a second
+            break;
+          }
+          delete post.empty;
           cit.timer -= unit;
           carry.n++;
           picked(c, ex.item, post.id);
         }
-        if (carry.n < cap) return;
+        if (carry.n < cap && !post.empty) return;
+        if (post.empty) {
+          const code = post.empty;
+          cit.why = why(code, { item: nameOf(c.rules, ex.item) });
+          if (carry.n === 0) {
+            // nothing in hand: a post whose plants will never come back lets its worker go
+            if (code === "plants_gone") release(c, cit);
+            return;
+          }
+          // a partial load is carried to the depot rather than kept
+        }
         cit.timer = RETRY; // choose a depot now
       }
       // the load is full: look for a depot
@@ -254,6 +272,44 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       return;
     }
   }
+}
+
+/**
+ * One piece for a post, taken from the nearest plant alive around it: the plant is marked taken
+ * once all its pieces are gone (it grows back after its `regrow`, or never for a rock).
+ *   "ok"     a piece was taken (or the world is unknown: nothing to take from, the post works);
+ *   "regrow" no plant now, but some grow back: wait;
+ *   "gone"   no plant alive and none coming back: the post is dry for good.
+ */
+function takeFromGround(c: Ctx, post: Placed, ex: ExtractorDef): "ok" | "regrow" | "gone" {
+  const near = c.view?.near;
+  if (!near) return "ok";
+  const s = c.s;
+  let best: { x: number; y: number; d: number; n: number; regrow: number | null } | null = null;
+  let coming = false;
+  for (const pl of near(post.x, post.y, ex.radius)) {
+    const rule = harvestRuleFor(c.rules, pl.sheet, pl.label);
+    if (!rule?.gives || rule.gives.id !== ex.item) continue;
+    const until = s.harvested[tileKey(pl.x, pl.y)];
+    if (until !== undefined) {
+      if (until !== null) coming = true;
+      continue;
+    }
+    const d = Math.hypot(pl.x - post.x, pl.y - post.y);
+    if (!best || d < best.d || (d === best.d && (pl.x < best.x || (pl.x === best.x && pl.y < best.y)))) {
+      best = { x: pl.x, y: pl.y, d, n: rule.gives.n, regrow: rule.regrow };
+    }
+  }
+  if (!best) return coming ? "regrow" : "gone";
+  const key = tileKey(best.x, best.y);
+  const taken = (s.hits[key] ?? 0) + 1;
+  const done = taken >= best.n;
+  if (done) {
+    s.harvested[key] = best.regrow === null ? null : s.time + best.regrow;
+    delete s.hits[key];
+  } else s.hits[key] = taken;
+  c.events.push({ type: "plantTaken", post: post.id, x: best.x, y: best.y, item: ex.item, done, regrow: best.regrow });
+  return "ok";
 }
 
 /** The citizen leaves its post (it was lost or the way is cut) and walks home. */
@@ -321,7 +377,11 @@ function findJob(c: Ctx, cit: Citizen) {
       continue;
     }
     if (post.supply !== null && post.supply < ex.need) {
-      reason = why("few_trees", { n: post.supply, need: ex.need });
+      reason = why(ex.fewCode ?? "few_trees", { n: post.supply, need: ex.need });
+      continue;
+    }
+    if (post.empty === "plants_gone") {
+      reason = why("plants_gone", { item: nameOf(c.rules, ex.item) });
       continue;
     }
     const depot = bestDepotAny(c, post.id);

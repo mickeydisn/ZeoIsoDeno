@@ -76,3 +76,41 @@ Deno.test("partie: a whole first game reaches age 2 in 8 to 12 minutes of game t
   // the three objective lines are still readable at the end of the game
   assert(bot.s.done.includes("p_totem"));
 });
+
+Deno.test("partie : après l'âge 2, un poste de chaque ressource tourne seul, et le poste de pierres s'épuise avec sa cause", async () => {
+  const rules = await realRules();
+  const bot = playFirstGame(rules);
+  const hut2 = bot.build("hut", { x: -22, y: -2 });
+  const stonePost = bot.build("stonepicker", { x: -27, y: -6 });
+  const fibrePost = bot.build("fibrepicker", { x: -20, y: -6 });
+  const pile = bot.build("woodpile", { x: -22, y: -5 });
+  bot.path(hut2, stonePost);
+  bot.path(stonePost, pile);
+  bot.path(hut2, fibrePost);
+  bot.path(fibrePost, pile);
+  // the long objective needs a citizen for each post: they walk in one every two minutes
+  // the player spends what the camp brings (a reserve holds only 60): the reserves are emptied now and then
+  const spend = () => bot.s.placed.forEach((p) => { if (p.build === "woodpile") p.store = []; });
+  for (let t = 0; t < 900 && !bot.s.done.includes("l_rate"); t += 15) {
+    bot.wait(15);
+    spend();
+  }
+  console.log(`l_rate fait à ${(bot.marks.l_rate / 60).toFixed(1)} min, citoyens ${bot.s.citizens.length}`);
+  const f = flows(bot.s, rules);
+  if (!bot.s.done.includes("l_rate")) {
+    console.log(JSON.stringify(bot.s.citizens.map((z) => [z.name, z.home, z.job, z.phase, z.why?.code])));
+    console.log(JSON.stringify(f.buildings.map((b) => [b.id, b.build, b.status, b.why?.code, b.producedPerMin])));
+  }
+  console.log(f.items.filter((i) => ["wood", "stone", "fiber"].includes(i.item)).map((i) => `${i.item} ${i.producedPerMin}/min`).join(" | "));
+  assert(bot.s.done.includes("l_rate"), "l'objectif long est fait");
+  // the rocks do not grow back: after a while the stone post stops and says why
+  for (let t = 0; t < 900 && flows(bot.s, rules).buildings.find((b) => b.id === stonePost)!.why?.code !== "plants_gone"; t += 15) {
+    bot.wait(15);
+    spend();
+  }
+  const post = flows(bot.s, rules).buildings.find((b) => b.id === stonePost)!;
+  console.log(`poste de pierres : ${post.status}, ${post.why?.code} à ${(bot.time / 60).toFixed(1)} min`);
+  assertEquals(post.why?.code, "plants_gone");
+  // the fibre post goes on (its plants grow back)
+  assert(flows(bot.s, rules).buildings.find((b) => b.id === fibrePost)!.status === "ok");
+});

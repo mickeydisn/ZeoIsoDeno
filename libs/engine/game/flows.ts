@@ -38,6 +38,9 @@ export interface BuildingFlow {
   /** Post: the plants alive around it when it was placed (what is left to take), or null if unknown. */
   supply: number | null;
   why: Why | null;
+  /** Depot: the item it holds most of (null: empty or not a depot), and how full it is (0..1). */
+  majority?: string | null;
+  fill?: number;
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -62,6 +65,19 @@ export function flows(s: GameState, rules: Rules): { items: ItemFlow[]; building
   return { items, buildings };
 }
 
+/** The item a depot holds most of (the first one on a tie), or null when it is empty. */
+export function majorityOf(p: Placed): string | null {
+  let best: string | null = null;
+  let n = 0;
+  for (const st of p.store) {
+    if (st.n > n) {
+      best = st.id;
+      n = st.n;
+    }
+  }
+  return best;
+}
+
 function buildingFlow(s: GameState, rules: Rules, p: Placed): BuildingFlow {
   const def = buildOf(rules, p.build);
   const base = {
@@ -79,13 +95,19 @@ function buildingFlow(s: GameState, rules: Rules, p: Placed): BuildingFlow {
   const stopped = (why: Why): BuildingFlow => ({ ...base, status: "blocked", why });
   const ok: BuildingFlow = { ...base, status: "ok", why: null };
   if (def?.role === "post") {
+    // no plant to take: say so first (the worker, if any, waits or has left)
+    if (p.empty) return stopped({ code: p.empty, vars: { item: rules.items.find((i) => i.id === def.extractor?.item)?.name ?? "" } });
     const worker = s.citizens.find((z) => z.id === p.worker);
     if (worker) return worker.why ? stopped(worker.why) : ok;
     // nobody works here: the first citizen without a job tells why, else nobody lives here yet
     const idle = s.citizens.find((z) => z.job === null && z.why);
     return stopped(idle?.why ?? { code: "no_citizen" });
   }
-  if (def?.role === "depot" && depotRoom(p, def) <= 0) return stopped({ code: "depot_full", vars: { build: def.name } });
+  if (def?.role === "depot") {
+    const fill = { majority: majorityOf(p), fill: Math.min(1, stockTotal(p) / Math.max(1, def.capacity ?? 1)) };
+    if (depotRoom(p, def) <= 0) return { ...stopped({ code: "depot_full", vars: { build: def.name } }), ...fill };
+    return { ...ok, ...fill };
+  }
   if (def?.workshop) {
     const w = def.workshop;
     if (!w.in.every((need) => (p.input.find((x) => x.id === need.id)?.n ?? 0) >= need.n)) return stopped({ code: "input_empty" });

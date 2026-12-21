@@ -184,6 +184,28 @@
       "extractor": { "item": "wood", "perMin": 7, "need": 6, "radius": 5 }
     },
     {
+      "id": "stonepicker",
+      "name": "Ramasseur de pierres",
+      "building": "poste_pierres",
+      "look": "poste_pierres",
+      "role": "post",
+      "age": 1,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 4 }, { "id": "rope", "n": 2 }],
+      "extractor": { "item": "stone", "perMin": 8, "need": 4, "radius": 5, "fewCode": "few_rocks" }
+    },
+    {
+      "id": "fibrepicker",
+      "name": "Cueilleur de fibres",
+      "building": "poste_fibres",
+      "look": "poste_fibres",
+      "role": "post",
+      "age": 1,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 3 }, { "id": "rope", "n": 1 }],
+      "extractor": { "item": "fiber", "perMin": 10, "need": 6, "radius": 5, "fewCode": "few_plants" }
+    },
+    {
       "id": "totem",
       "name": "Totem du clan",
       "building": "totem_clan",
@@ -369,6 +391,10 @@
     "under_construction": "En construction : {n} %.",
     "research_wait": "La recherche attend des tablettes : {n} sur {need}.",
     "input_empty": "Il manque ce qu'il faut à l'entrée.",
-    "output_full": "La sortie est pleine."
+    "output_full": "La sortie est pleine.",
+    "few_rocks": "Pas assez de rochers autour : {n} sur {need}.",
+    "few_plants": "Pas assez de plantes à fibres autour : {n} sur {need}.",
+    "plants_regrow": "Plus de {item} autour du poste : ça repousse, patience.",
+    "plants_gone": "Plus de {item} autour du poste, et rien ne repousse : reprends le poste et pose-le ailleurs."
   }
 }

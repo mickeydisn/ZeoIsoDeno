@@ -86,6 +86,8 @@ export interface ExtractorDef {
   /** How many plants of that kind must be alive within `radius` tiles. */
   need: number;
   radius: number;
+  /** Text code of the refusal when too few plants stand around (default "few_trees"). */
+  fewCode?: string;
 }
 
 /**
@@ -134,7 +136,9 @@ export type Condition =
   | { type: "employed"; n: number }
   | { type: "unlocked"; unlock: string }
   | { type: "age"; n: number }
-  | { type: "rate"; item: string; perMin: number };
+  | { type: "rate"; item: string; perMin: number }
+  /** Every item of `items` is brought in by a building at `perMin` or more (the camp works alone). */
+  | { type: "automated"; items: string[]; perMin: number };
 
 /** The three lines of objectives. */
 export type ObjectiveLine = "minute" | "long" | "phase";
@@ -244,6 +248,11 @@ export interface Placed {
   worker: number | null;
   /** Post: how many plants were around when it was placed (null: the page did not say). */
   supply: number | null;
+  /**
+   * Post: why no plant can be taken now, a text code ("plants_regrow": waiting for them to grow
+   * back; "plants_gone": none will ever come back, move the post). Absent: it can work.
+   */
+  empty?: string;
 }
 
 export type CitizenPhase =
@@ -384,6 +393,8 @@ export type GameEvent =
   | { type: "gesture"; x: number; y: number; item: string; n: number; done: boolean; regrow: number | null }
   /** Plants that came back. */
   | { type: "regrown"; tiles: Point[] }
+  /** A post took one piece from a plant (the plant is `done`: gone until `regrow`). */
+  | { type: "plantTaken"; post: number; x: number; y: number; item: string; done: boolean; regrow: number | null }
   | { type: "gain"; item: string; n: number }
   | { type: "queued"; recipe: string; n: number }
   | { type: "crafted"; recipe: string; item: string; n: number }
