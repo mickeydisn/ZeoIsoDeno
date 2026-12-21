@@ -147,6 +147,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       ...(cleanConf(e.conf) ? { conf: cleanConf(e.conf) } : {}),
       ...(e.enough === true ? { enough: true as const } : {}),
       ...(isNum(e.cycle) && e.cycle >= 0 ? { cycle: e.cycle } : {}),
+      ...(isNum(e.stage) && e.stage >= 0 ? { stage: Math.floor(e.stage) } : {}),
     });
   }
   const placedIds = new Set(placed.map((p) => p.id));

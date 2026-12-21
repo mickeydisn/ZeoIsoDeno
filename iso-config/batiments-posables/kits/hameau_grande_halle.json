@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "hameau",
+  "style": "lowpoly",
+  "description": "A great timber hall with a porch and braziers",
+  "palette": {},
+  "params": {
+    "piece": "grande_halle"
+  }
+}

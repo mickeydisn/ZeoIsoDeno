@@ -45,6 +45,9 @@ export const PLACEABLES: PlaceableDef[] = [
   { id: "porte_lances", label: "Porte-lances", w: 0, h: 0, deco: true },
   { id: "hutte_tipi", label: "Hutte (tipi)", w: 2, h: 2 },
   { id: "hutte_mammouth", label: "Hutte (défenses)", w: 2, h: 2 },
+  // les monuments : la halle (âge 2) et le beffroi (âge 3), kit « hameau »
+  { id: "grande_halle", label: "Grande halle", w: 4, h: 4 },
+  { id: "beffroi", label: "Beffroi", w: 3, h: 3 },
   // âge 2 : le hameau de bois (kit « hameau »)
   { id: "cordier", label: "Cordier", w: 3, h: 3 },
   { id: "charpentier", label: "Charpentier", w: 3, h: 3 },
@@ -186,6 +189,10 @@ const ENTRIES: Entry[] = [
   entry("panier", "Basket", "Age 1: a round wicker basket with berries. Small prop.", "camp_basket", kit("camp", "A basket", { piece: "basket" })),
   entry("meule", "Quern", "Age 1: a round grinding stone. Small prop.", "camp_quern", kit("camp", "A quern", { piece: "quern" })),
   entry("porte_lances", "Spear rack", "Age 1: a tripod with leaning spears. Small prop.", "camp_spear_rack", kit("camp", "A spear rack", { piece: "spear_rack" })),
+  entry("grande_halle", "Great hall", "Age 2: a long log hall on a stone plinth, a big plank roof with crossed beam ends, a porch with painted posts, two braziers, banners. 4 x 4, door to the north.", "hameau_grande_halle",
+    kit("hameau", "A great timber hall with a porch and braziers", { piece: "grande_halle" }), AGE2_COLORS),
+  entry("beffroi", "Belfry", "Age 3: a stone and brick base, a timber tower, an open gallery with a bronze bell, a pointed roof, a brazier. 3 x 3, door to the north.", "hameau_beffroi",
+    kit("hameau", "A belfry with a bronze bell", { piece: "beffroi" }), AGE2_COLORS),
   age2("cordier", "Ropewalk", "Age 2: two long ropes stretched between A-frame trestles, a reel, fibres, coils of rope (fill = coils). 3 x 3."),
   age2("charpentier", "Carpenter", "Age 2: a big log on trestles with a pit saw, a pile of planks (fill), rounds, a block and axe, a lean-to. 3 x 3."),
   age2("tailleur", "Stonecutter", "Age 2: a block being dressed with chisel and mallet, a stack of cut blocks (fill), a sled and rollers. 3 x 3."),

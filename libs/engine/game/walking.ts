@@ -36,8 +36,8 @@ export function speedOf(s: GameState, rules: Rules): number {
 }
 
 /** How much faster the posts work: 1 at the start, 1.5 with the iron tools. */
-export function postsFactor(s: GameState, rules: Rules): number {
-  let more = 0;
+export function postsFactor(s: GameState, rules: Rules, post?: Placed): number {
+  let more = post ? auraOf(s, rules, post) : 0; // the monuments near the post
   for (const id of s.unlocks) more += unlockOf(rules, id)?.effects.posts ?? 0;
   return 1 + more;
 }
@@ -84,6 +84,20 @@ export function boostOf(s: GameState, rules: Rules, p: Placed): number {
     if (Math.hypot(here.x - there.x, here.y - there.y) <= b.radius) best = Math.max(best, b.bonus);
   }
   return best;
+}
+
+/** What the monuments built within their radius add to the pace of this building (0.15 = 15 % faster); the monuments add up. */
+export function auraOf(s: GameState, rules: Rules, p: Placed): number {
+  let sum = 0;
+  const here = centerOf(p);
+  for (const q of s.placed) {
+    if (!q.built || q === p) continue;
+    const a = rules.builds.find((d) => d.id === q.build)?.aura;
+    if (!a) continue;
+    const there = centerOf(q);
+    if (Math.hypot(here.x - there.x, here.y - there.y) <= a.radius) sum += a.bonus;
+  }
+  return sum;
 }
 
 export const stockTotal = (p: Placed) => p.store.reduce((n, st) => n + st.n, 0);

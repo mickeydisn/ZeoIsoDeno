@@ -270,51 +270,74 @@ function fibrePost(p: ParamTree, rng: Rng): Primitive[] {
   return out;
 }
 
-/** Totem du clan : mât haut sculpté et peint, ailes, bannières, cercle de pierres. 2 × 2. */
+/** Totem du clan : gros mât trapu sculpté et peint (visage, crâne à cornes, bras à cornes et plumes), pierres et deux braseros. 2 × 2. */
 function totem(p: ParamTree, rng: Rng): Primitive[] {
-  const k = pick(p.scale, rng, 1);
-  const out: Primitive[] = [earth(0.97, 1, 0.97)];
-  out.push({ shape: "frustum", r0: 0.55, r1: 0.4, h: 0.16, sides: 16, role: "earthLight", pos: [0, 0, 0] });
-  // cercle de pierres au pied
-  const n = 12;
+  // dessiné face au nord, puis retourné : le visage regarde la caméra (le sud)
+  return flipY(totemNorth(p, rng));
+}
+
+/** Le miroir nord-sud d'une scène (y devient -y). */
+function flipY(prims: Primitive[]): Primitive[] {
+  return prims.map((q) => {
+    const pos = q.pos ?? [0, 0, 0], rot = q.rot ?? [0, 0, 0];
+    return { ...q, pos: [pos[0], -pos[1], pos[2]] as Vec3, rot: [-rot[0], rot[1], -rot[2]] as Vec3 };
+  });
+}
+
+function totemNorth(p: ParamTree, rng: Rng): Primitive[] {
+  const k = pick(p.scale, rng, 1) * 1.22; // haut : le plus grand repère de l'âge 1
+  const out: Primitive[] = [];
+  const R = 0.3, H = (z: number) => z * k; // un mât épais : la masse compte plus que la hauteur
+  // pied : quelques grosses pierres calées contre le tronc brut (pas de disque de terre)
+  const n = 9;
   for (let i = 0; i < n; i++) {
-    const t = (i / n) * Math.PI * 2, s = 0.1 + 0.03 * rng();
-    out.push(rock(i % 2 ? "stone" : "stoneDark", 0.78 * Math.cos(t), 0.78 * Math.sin(t), s * 0.5, s * 1.2, s, s * 0.85, rng, 0.14));
+    const t = (i / n) * Math.PI * 2, s = 0.13 + 0.05 * rng();
+    out.push(rock(i % 2 ? "stone" : "stoneDark", 0.46 * Math.cos(t), 0.46 * Math.sin(t), s * 0.45, s * 1.3, s * 1.1, s * 0.9, rng, 0.16));
   }
+  out.push({ shape: "frustum", r0: R * 1.25, r1: R * 1.05, h: H(0.4), sides: 14, role: "log", pos: [0, 0, 0] });
+  out.push({ shape: "frustum", r0: R * 1.02, r1: R * 1.02, h: 0.05, sides: 14, role: "rope", pos: [0, 0, H(0.38)] });
   // le mât en sections peintes
-  const H = (z: number) => z * k, R = 0.2;
-  out.push({ shape: "frustum", r0: R * 1.12, r1: R, h: H(0.62), sides: 14, role: "paintRed", pos: [0, 0, 0.14] });
-  out.push({ shape: "frustum", r0: R * 1.04, r1: R * 1.04, h: 0.05, sides: 14, role: "paintBlack", pos: [0, 0, H(0.5)] });
-  out.push({ shape: "frustum", r0: R * 1.0, r1: R * 0.98, h: H(0.6), sides: 14, role: "paintOchre", pos: [0, 0, H(0.76)] });
-  out.push({ shape: "frustum", r0: R * 0.98, r1: R * 0.98, h: H(0.52), sides: 14, role: "paintBlack", pos: [0, 0, H(1.36)] });
-  for (let i = 0; i < 3; i++) out.push({ shape: "frustum", r0: R * 1.02, r1: R * 1.02, h: 0.045, sides: 14, role: "paintCream", pos: [0, 0, H(1.46) + i * 0.15] });
-  // le visage de la section ochre (côté nord) : yeux, nez, bouche, sourcils
-  const fz = H(1.12), fy = -R * 0.95;
+  out.push({ shape: "frustum", r0: R * 1.04, r1: R * 1.0, h: H(0.55), sides: 14, role: "paintRed", pos: [0, 0, H(0.42)] });
+  for (let i = 0; i < 2; i++) out.push({ shape: "box", size: [0.34, 0.05, 0.08], role: "paintCream", pos: [0, -R * 0.98, H(0.56) + i * 0.17], rot: [0, 0, 0] });
+  out.push({ shape: "frustum", r0: R * 1.08, r1: R * 1.08, h: 0.06, sides: 14, role: "paintBlue", pos: [0, 0, H(0.95)] });
+  out.push({ shape: "frustum", r0: R * 1.02, r1: R * 1.0, h: H(0.62), sides: 14, role: "paintOchre", pos: [0, 0, H(1.01)] });
+  out.push({ shape: "frustum", r0: R * 1.08, r1: R * 1.08, h: 0.06, sides: 14, role: "paintBlue", pos: [0, 0, H(1.63)] });
+  out.push({ shape: "frustum", r0: R * 1.0, r1: R * 1.0, h: H(0.4), sides: 14, role: "paintRed", pos: [0, 0, H(1.69)] });
+  // le grand visage (côté nord) : sourcils, gros yeux, nez, bouche aux dents
+  const fz = H(1.34), fy = -R * 0.97;
+  out.push({ shape: "box", size: [0.5, 0.05, 0.07], role: "paintBlack", pos: [0, fy - 0.01, fz + 0.2], rot: [0, 0, 0] });
   for (const s of [-1, 1]) {
-    out.push(rock("paintCream", s * 0.085, fy, fz, 0.058, 0.03, 0.05, rng, 0.04, 1));
-    out.push(rock("paintBlack", s * 0.085, fy - 0.022, fz, 0.026, 0.014, 0.026, rng, 0.0, 0));
-    out.push({ shape: "box", size: [0.12, 0.03, 0.03], role: "paintBlack", pos: [s * 0.085, fy - 0.01, fz + 0.075], rot: [0, s * 0.35, 0] });
+    out.push(rock("paintCream", s * 0.12, fy, fz + 0.08, 0.09, 0.04, 0.075, rng, 0.03, 1));
+    out.push(rock("paintBlack", s * 0.12, fy - 0.03, fz + 0.08, 0.04, 0.02, 0.04, rng, 0, 0));
+    out.push({ shape: "box", size: [0.2, 0.04, 0.05], role: "paintBlack", pos: [s * 0.12, fy - 0.015, fz + 0.2], rot: [0, s * 0.3, 0] });
   }
-  out.push({ shape: "frustum", r0: 0.055, r1: 0.02, h: 0.15, sides: 6, role: "paintRed", pos: [0, fy + 0.02, fz - 0.1], rot: [Math.PI / 2 + 0.2, 0, 0] });
-  out.push({ shape: "box", size: [0.2, 0.04, 0.06], role: "paintBlack", pos: [0, fy, H(0.9)] });
-  // la tête d'oiseau : cou, tête blanche, grand bec ochre, aile peinte de chaque côté
-  const hz = H(1.9);
-  out.push({ shape: "frustum", r0: R * 0.95, r1: R * 1.1, h: H(0.18), sides: 14, role: "paintRed", pos: [0, 0, H(1.86) - 0.08] });
-  out.push(rock("paintCream", 0, 0, hz + 0.22, 0.25, 0.23, 0.26, rng, 0.03, 1));
-  out.push({ shape: "frustum", r0: 0.09, r1: 0.012, h: 0.3, sides: 7, role: "paintOchre", pos: [0, -0.17, hz + 0.2], rot: [Math.PI / 2 + 0.28, 0, 0] });
+  out.push({ shape: "frustum", r0: 0.075, r1: 0.03, h: 0.2, sides: 6, role: "paintRed", pos: [0, fy + 0.03, fz - 0.07], rot: [Math.PI / 2 + 0.15, 0, 0] });
+  out.push({ shape: "box", size: [0.4, 0.06, 0.15], role: "paintBlack", pos: [0, fy - 0.005, fz - 0.28] });
+  for (let i = 0; i < 5; i++) out.push({ shape: "box", size: [0.055, 0.04, 0.07], role: "paintCream", pos: [-0.16 + i * 0.08, fy - 0.03, fz - 0.24] });
+  // le crâne à cornes qui couronne le mât
+  const tz = H(2.1);
+  out.push({ shape: "frustum", r0: R * 0.92, r1: R * 0.82, h: 0.1, sides: 14, role: "logCut", pos: [0, 0, tz - 0.02] });
+  out.push(rock("paintCream", 0, -0.08, tz + 0.12, 0.2, 0.2, 0.16, rng, 0.04, 1));
+  out.push({ shape: "frustum", r0: 0.1, r1: 0.04, h: 0.22, sides: 7, role: "paintCream", pos: [0, -0.2, tz + 0.04], rot: [Math.PI / 2 + 0.5, 0, 0] });
   for (const s of [-1, 1]) {
-    out.push(rock("paintBlack", s * 0.1, -0.16, hz + 0.3, 0.04, 0.025, 0.04, rng, 0, 0));
-    for (let j = 0; j < 3; j++) {
-      out.push({ shape: "box", size: [0.28, 0.05, 0.36 - j * 0.07], role: j % 2 ? "paintOchre" : "paintRed", pos: [s * (0.3 + j * 0.2), 0.02, hz - 0.06 + j * 0.03], rot: [0, s * (0.12 + j * 0.05), 0] });
-    }
+    out.push(rock("paintBlack", s * 0.075, -0.24, tz + 0.15, 0.04, 0.025, 0.04, rng, 0, 0));
+    out.push(rod([s * 0.14, -0.02, tz + 0.16], [s * 0.38, 0, tz + 0.3], 0.05, 0.035, "paintCream", 7));
+    out.push(rod([s * 0.38, 0, tz + 0.3], [s * 0.5, 0, tz + 0.55], 0.035, 0.008, "paintCream", 7));
   }
-  // la barre aux deux bannières, qui pendent du mât
-  const bz = H(1.34);
-  out.push(rod([-0.58, 0, bz + 0.45], [0.58, 0, bz + 0.45], 0.022, 0.022, "pole", 6));
+  // les bras : une traverse sculptée, cornes aux deux bouts, plumes qui pendent
+  const bz = H(1.78);
+  out.push(rod([-0.72, 0, bz], [0.72, 0, bz], 0.075, 0.075, "paintRed", 8));
   for (const s of [-1, 1]) {
-    out.push({ shape: "box", size: [0.2, 0.02, 0.5], role: s < 0 ? "paintBlue" : "paintRed", pos: [s * 0.46, -0.02, bz - 0.04], rot: [0.05, 0, s * 0.03] });
-    out.push({ shape: "box", size: [0.2, 0.02, 0.07], role: "paintCream", pos: [s * 0.46, -0.03, bz - 0.08] });
-    out.push(rod([s * 0.46 - 0.07, 0, bz + 0.45], [s * 0.46 - 0.07, -0.01, bz + 0.2], 0.008, 0.008, "rope", 4));
+    out.push({ shape: "frustum", r0: 0.085, r1: 0.085, h: 0.07, sides: 8, role: "paintBlue", pos: [s * 0.52, 0, bz], rot: [0, Math.PI / 2, 0] });
+    out.push(rod([s * 0.72, 0, bz], [s * 0.9, 0, bz + 0.12], 0.07, 0.045, "paintCream", 7));
+    out.push(rod([s * 0.9, 0, bz + 0.12], [s * 0.98, 0, bz + 0.4], 0.045, 0.008, "paintCream", 7));
+    for (let j = 0; j < 3; j++) out.push({ shape: "box", size: [0.05, 0.015, 0.34 - j * 0.07], role: j === 1 ? "paintRed" : "paintCream", pos: [s * (0.5 + j * 0.1), -0.04, bz - 0.2 - j * 0.02], rot: [0, s * 0.08, 0] });
+  }
+  // deux braseros de pierre au pied : de vraies flammes
+  for (const s of [-1, 1]) {
+    out.push({ shape: "frustum", r0: 0.17, r1: 0.12, h: 0.2, sides: 9, role: "stoneDark", pos: [s * 0.72, -0.62, 0] });
+    out.push({ shape: "frustum", r0: 0.1, r1: 0.04, h: 0.22, sides: 7, role: "fire", pos: [s * 0.72, -0.62, 0.2] });
+    out.push({ shape: "frustum", r0: 0.05, r1: 0.01, h: 0.18, sides: 6, role: "flame", pos: [s * 0.72, -0.62, 0.22] });
   }
   return out;
 }
@@ -429,6 +452,7 @@ export const camp: BuildingArchetype = {
   },
   materials: {
     earth: "plain", earthLight: "plain", stone: "rock", stoneTop: "rock", stoneDark: "rock", flint: "rock", ash: "rock",
+    paintRed: "wood", paintOchre: "wood", paintCream: "wood", paintBlack: "wood", paintBlue: "wood",
     ember: "plain", fire: "fire", flame: "fire", log: "bark", logCut: "wood", wood: "bark", woodB: "bark", woodDark: "bark", woodCut: "wood",
     pole: "bark", polePale: "bark", rope: "plain", cloth: "plain", fibre: "thatch", fibreB: "thatch",
     stake: "wood", stakeTop: "plain", ropeBlue: "plain", ropeGhost: "plain",

@@ -13,7 +13,7 @@ import { route } from "./graph.ts";
 import { buildOf } from "./rules.ts";
 import { made, used } from "./stats.ts";
 import { accepts, crewFactor, isOff } from "./conf.ts";
-import { addTo, amountOf, boostOf, fedFactor, routeBetween, stockTotal, why } from "./walking.ts";
+import { addTo, amountOf, auraOf, boostOf, fedFactor, routeBetween, stockTotal, why } from "./walking.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, WorkshopDef, Why } from "./types.ts";
 
 const outTotal = (w: WorkshopDef) => w.out.reduce((n, st) => n + st.n, 0);
@@ -61,7 +61,7 @@ export function stepWorkshops(c: Ctx, dt: number) {
       }
     } else if (p.enough) delete p.enough;
     // a fed village and a water wheel near make the batch go faster
-    const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p)) * crewFactor(workingCount(c.s, p));
+    const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p) + auraOf(c.s, c.rules, p)) * crewFactor(workingCount(c.s, p));
     let left = dt;
     for (let guard = 0; guard < 50 && left > 1e-9; guard++) {
       if (p.cycle === undefined) {

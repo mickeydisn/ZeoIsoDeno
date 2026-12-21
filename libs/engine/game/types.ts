@@ -156,6 +156,14 @@ export interface BuildDef {
   max?: number;
   /** Once built, the age becomes this. */
   ageUp?: number;
+  /** A monument: the work is cut in stages. Only the first stage is paid at the placing; the next ones when the work reaches them (`cost` is the total). */
+  stages?: { name: string; cost: Stack[] }[];
+  /** A monument goes near the camp: a built `of` (a build id) within `radius` tiles. */
+  near?: { of: string; radius: number };
+  /** A monument lasts: the posts and the workshops within `radius` tiles work `bonus` faster (0.15 = 15 %). It adds up with the other monuments. */
+  aura?: { radius: number; bonus: number };
+  /** A rite every `every` seconds once built (an event for the page: bell, smoke, gathering). */
+  rite?: { every: number };
 }
 
 export type Condition =
@@ -345,6 +353,8 @@ export interface Placed {
   enough?: true;
   /** Workshop: seconds done of the batch being made (0: none running). */
   cycle?: number;
+  /** A monument in stages: how many stages are paid (absent: an old save or a building without stages, all paid). */
+  stage?: number;
   /** Post: how many plants were around when it was placed (null: the page did not say). */
   supply: number | null;
   /**
@@ -583,6 +593,10 @@ export type GameEvent =
   | { type: "unlocked"; unlock: string; builds: string[] }
   | { type: "objectiveDone"; id: string; line: string; next: string | null }
   | { type: "ageUp"; age: number; builds: string[] }
+  /** A stage of a monument is paid and the work goes on (`stage` of `of`). */
+  | { type: "stage"; id: number; build: string; stage: number; of: number }
+  /** A monument holds its rite. */
+  | { type: "rite"; id: number; build: string }
   /** A quarter was copied: the ids of the new building sites. */
   | { type: "stamped"; ids: number[] }
   /** The village ate: `n` of `item`. */

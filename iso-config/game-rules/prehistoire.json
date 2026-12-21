@@ -384,7 +384,7 @@
       "look": "totem_clan",
       "role": "totem",
       "age": 1,
-      "seconds": 6,
+      "seconds": 60,
       "cost": [
         { "id": "wood", "n": 28 },
         { "id": "stone", "n": 10 },
@@ -392,7 +392,18 @@
         { "id": "tablet", "n": 5 }
       ],
       "max": 1,
-      "ageUp": 2
+      "ageUp": 2,
+      "stages": [
+        { "name": "Fondations", "cost": [{ "id": "wood", "n": 8 }, { "id": "stone", "n": 10 }] },
+        { "name": "Charpente", "cost": [{ "id": "wood", "n": 12 }, { "id": "rope", "n": 3 }] },
+        {
+          "name": "Finitions",
+          "cost": [{ "id": "wood", "n": 8 }, { "id": "rope", "n": 2 }, { "id": "tablet", "n": 5 }]
+        }
+      ],
+      "near": { "of": "campfire", "radius": 12 },
+      "aura": { "radius": 12, "bonus": 0.15 },
+      "rite": { "every": 90 }
     },
     {
       "id": "cabane_a",
@@ -707,7 +718,7 @@
       "look": "grande_halle",
       "role": "totem",
       "age": 2,
-      "seconds": 15,
+      "seconds": 150,
       "cost": [
         { "id": "plank", "n": 100 },
         { "id": "cutstone", "n": 40 },
@@ -718,7 +729,29 @@
         { "id": "tar", "n": 20 }
       ],
       "max": 1,
-      "ageUp": 3
+      "ageUp": 3,
+      "stages": [
+        {
+          "name": "Fondations",
+          "cost": [{ "id": "cutstone", "n": 40 }, { "id": "brick", "n": 30 }, { "id": "plank", "n": 20 }]
+        },
+        {
+          "name": "Charpente",
+          "cost": [{ "id": "plank", "n": 60 }, { "id": "iron_ingot", "n": 20 }, { "id": "tar", "n": 10 }]
+        },
+        {
+          "name": "Finitions",
+          "cost": [
+            { "id": "plank", "n": 20 },
+            { "id": "bark", "n": 40 },
+            { "id": "cloth", "n": 20 },
+            { "id": "tar", "n": 10 }
+          ]
+        }
+      ],
+      "near": { "of": "totem", "radius": 14 },
+      "aura": { "radius": 16, "bonus": 0.2 },
+      "rite": { "every": 120 }
     },
     {
       "id": "scriptorium",
@@ -845,7 +878,7 @@
       "look": "beffroi",
       "role": "totem",
       "age": 3,
-      "seconds": 20,
+      "seconds": 240,
       "cost": [
         { "id": "beam", "n": 60 },
         { "id": "brick", "n": 150 },
@@ -854,7 +887,24 @@
         { "id": "scroll", "n": 60 }
       ],
       "max": 1,
-      "ageUp": 4
+      "ageUp": 4,
+      "stages": [
+        {
+          "name": "Fondations",
+          "cost": [{ "id": "cutstone", "n": 80 }, { "id": "brick", "n": 100 }]
+        },
+        {
+          "name": "Charpente",
+          "cost": [{ "id": "beam", "n": 60 }, { "id": "brick", "n": 50 }, { "id": "copper_ingot", "n": 20 }]
+        },
+        {
+          "name": "Finitions",
+          "cost": [{ "id": "copper_ingot", "n": 20 }, { "id": "scroll", "n": 60 }]
+        }
+      ],
+      "near": { "of": "hall", "radius": 16 },
+      "aura": { "radius": 22, "bonus": 0.25 },
+      "rite": { "every": 150 }
     }
   ],
   "objectives": [
@@ -1699,6 +1749,14 @@
     "water_here": "On ne bâtit pas ici : eau ou hutte du camp.",
     "too_steep": "Trop pentu : cherche un sol plus plat.",
     "plant_in_way": "Un rocher gêne : récolte-le d'abord.",
+    "near_camp": "{build} se pose près du camp : à moins de {n} cases de : {of}.",
+    "ui_monument": "Monument",
+    "ui_stage": "Étape {n} sur {of} : {name}",
+    "ui_stage_wait": "En attente des matériaux de l'étape : {name}",
+    "ui_stage_paid": "Matériaux de l'étape suivante : pris au sac ou aux réserves à moins de 30 cases.",
+    "ui_aura": "Effet durable : +{n} % de vitesse aux postes et aux ateliers à moins de {r} cases.",
+    "ui_rite": "Un rite tous les {n} secondes : le clan se rassemble.",
+    "ui_rite_now": "Le clan se rassemble autour de : {build}.",
     "keep_totem": "{build} : le clan y tient, il reste.",
     "lived_in": "{build} : des habitants y vivent.",
     "ui_build": "Construire",

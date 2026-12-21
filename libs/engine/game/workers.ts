@@ -242,7 +242,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       if (carry.n < cap && !cit.quit) { // (one that must leave only takes what it carries to the reserve)
         cit.why = null;
         cit.timer += dt;
-        const unit = 60 / (ex.perMin * postsFactor(s, c.rules) * fedFactor(s, c.rules));
+        const unit = 60 / (ex.perMin * postsFactor(s, c.rules, post) * fedFactor(s, c.rules));
         while (cit.timer >= unit && carry.n < cap) {
           // a piece comes from a real plant near the post, which is then taken from the world
           const took = takeFromGround(c, post, ex);
