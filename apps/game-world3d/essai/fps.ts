@@ -1,7 +1,7 @@
 /** Measures images per second in the player view. deno run -A fps.ts <port> <view: third|top> */
-import puppeteer from "npm:puppeteer-core@23";
+import { launch } from "./lib.ts";
 const [port, view = "third"] = Deno.args;
-const b = await puppeteer.launch({ executablePath: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", headless: true, args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const b = await launch();
 try {
   const p = await b.newPage(); await p.setViewport({ width: 1280, height: 720 });
   p.on("pageerror", (e: any) => console.log("ERREUR PAGE", e.message));

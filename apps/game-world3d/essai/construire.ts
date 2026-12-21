@@ -1,10 +1,9 @@
-/** Browser trial of building: place with the mouse, build with E, paths, a citizen at work. deno run -A --no-lock construire.ts <port> <shots folder> */
-import puppeteer from "npm:puppeteer-core@23";
+/** Browser trial of building: place with the mouse, build with E (the paths and citizens part is out of date, see all.ts). deno run -A --no-lock construire.ts <port> <shots folder> */
+import { checker, launch, wait } from "./lib.ts";
 const [port, out] = Deno.args;
 await Deno.mkdir(out, { recursive: true });
-const b = await puppeteer.launch({ executablePath: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", headless: true, args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const check = (n: string, ok: boolean, info: unknown = "") => console.log(ok ? "OK  " : "RATE", n, typeof info === "string" ? info : JSON.stringify(info));
+const b = await launch();
+const { check, finish } = checker();
 try {
   const p = await b.newPage();
   await p.setViewport({ width: 1280, height: 720 });
@@ -48,9 +47,9 @@ try {
     return { x: ((q.x + 1) / 2) * r.width + r.left, y: ((1 - q.y) / 2) * r.height + r.top };
   }, x, z);
   const st = () => ev(() => JSON.parse(JSON.stringify((globalThis as any).__jeu.session.state)));
-  await p.keyboard.press("KeyB");
-  await wait(300);
   const put = async (id: string, x: number, z: number, name = "") => {
+    await p.keyboard.press("KeyB"); // a click on a building closes the window: B opens it again
+    await wait(300);
     await p.click(`[data-build=${id}]`);
     const q = await at(x, z);
     await p.mouse.move(q.x, q.y);
@@ -68,6 +67,8 @@ try {
   await put("woodpile", X + 5.5, Y + 3.5);
   await put("gatherer", X + 8, Y + 1);
   await shot("02-chantiers");
+  await p.keyboard.press("KeyB");
+  await wait(300);
   await p.click("[data-build=slab]");
   const q = await at(X + 1, Y + 1);
   await p.mouse.move(q.x, q.y);
@@ -147,4 +148,5 @@ try {
   check("clic droit reprend le feu", !(await st()).placed.some((x: any) => x.build === "campfire"));
   const fps = await ev(() => new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; performance.now() - t0 > 3000 ? res(Math.round(n / 3)) : requestAnimationFrame(f); }; requestAnimationFrame(f); }));
   console.log("IMAGES/S", fps);
+  finish();
 } finally { await b.close(); }
