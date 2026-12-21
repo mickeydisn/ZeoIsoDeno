@@ -1134,6 +1134,9 @@ function checkDeposits(c: Checker, raw: unknown, biomeIds: readonly string[]): D
       ore: String(k.ore ?? ""),
       b: (Array.isArray(k.b) ? k.b : []).map(String).filter((id) => biomeIds.includes(id) || (c.note(`${p}.kinds[${i}].b`, `"${id}" is not a biome id, dropped`), false)),
       weight: c.num(k, "weight", `${p}.kinds[${i}].weight`, 1, { min: 0, max: 1000 }),
+      ...(k.chance !== undefined && { chance: c.num(k, "chance", `${p}.kinds[${i}].chance`, 1, { min: 0, max: 1 }) }),
+      ...(Array.isArray(k.size) && { size: [Math.max(1, Math.min(60, Number(k.size[0]) || 4)), Math.max(1, Math.min(60, Number(k.size[1]) || 4))] as [number, number] }),
+      ...(k.from !== undefined && { from: c.num(k, "from", `${p}.kinds[${i}].from`, 0, { min: 0, max: 1e4 }) }),
     })),
     start: list(raw.start, "start").map((s, i) => ({
       ore: String(s.ore ?? ""),

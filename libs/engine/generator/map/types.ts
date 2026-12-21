@@ -206,7 +206,14 @@ export interface ItemDef {
 export interface DepositKind {
   ore: string;
   b: string[];
+  /** Its share against the other sorts of the same biome. */
   weight: number;
+  /** Its rarity: of the patches drawn for it, how many are kept (0 to 1; default 1). */
+  chance?: number;
+  /** Its own radius (default: the map's `size`). */
+  size?: [number, number];
+  /** Never nearer the start than this (tiles). */
+  from?: number;
 }
 
 /** Patches of ore scattered over the map (deposits.ts). */

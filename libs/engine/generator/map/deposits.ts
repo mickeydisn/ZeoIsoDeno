@@ -11,6 +11,9 @@ interface CompiledKind {
   items: [number, number, number];
   biomes: Set<string>;
   weight: number;
+  chance: number;
+  size: [number, number];
+  from: number;
 }
 
 /** The biome index at a world tile, -1 in or beside the water. */
@@ -41,6 +44,8 @@ export interface CompiledDeposits {
   byBiome: number[][];
   start: Patch[];
   patches: Map<string, Patch | null>;
+  /** The largest radius of all. */
+  widest: number;
   seed: number;
 }
 
@@ -54,7 +59,7 @@ export function compileDeposits(items: ItemsConf, biomeIds: readonly string[], s
   const at = new Map(items.items.map((it, i) => [label(it.key), i]));
   const kinds = conf.kinds.map((k) => {
     const rich = at.get(k.ore) ?? -1;
-    return { items: DEPOSIT_RICHNESS.map((r) => at.get(k.ore + r) ?? rich) as [number, number, number], biomes: new Set(k.b), weight: k.weight };
+    return { items: DEPOSIT_RICHNESS.map((r) => at.get(k.ore + r) ?? rich) as [number, number, number], biomes: new Set(k.b), weight: k.weight, chance: k.chance ?? 1, size: k.size ?? conf.size, from: k.from ?? 0 };
   });
   let h = 2166136261;
   for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
@@ -67,6 +72,7 @@ export function compileDeposits(items: ItemsConf, biomeIds: readonly string[], s
       return kind < 0 || kinds[kind].items[0] < 0 ? [] : [{ x: s.x, y: s.y, r: s.r, kind, a: i, b: -7777, rank: 2 }];
     }),
     patches: new Map(),
+    widest: Math.max(conf.size[1], ...kinds.map((k) => k.size[1])),
     seed: h | 0,
   };
 }
@@ -98,18 +104,19 @@ function drawn(c: CompiledDeposits, i: number, j: number): Patch | null {
   return { x, y, r: size[0] + (size[1] - size[0]) * k * k, kind: -1, a: i, b: j, rank: roll(c.seed, i, j, 6) };
 }
 
-const touch = (p: Patch, q: Patch) => Math.hypot(p.x - q.x, p.y - q.y) < (p.r + q.r) * 1.35 + GAP;
+/** Could they touch? Each sort has its own size, so the widest radius counts. */
+const touch = (c: CompiledDeposits, p: Patch, q: Patch) => Math.hypot(p.x - q.x, p.y - q.y) < (Math.max(p.r, c.widest) + Math.max(q.r, c.widest)) * 1.35 + GAP;
 
 /** The patch cell (i, j) keeps: it touches no other one, and its ore is of the biome at its middle. Kept in memory. */
 function patchOf(c: CompiledDeposits, i: number, j: number, biomeAt: BiomeAt): Patch | null {
   const key = `${i},${j}`, known = c.patches.get(key);
   if (known !== undefined) return known;
   let p = drawn(c, i, j);
-  if (p && c.start.some((s) => touch(p!, s))) p = null;
+  if (p && c.start.some((s) => touch(c, p!, s))) p = null;
   for (let b = j - 1; p && b <= j + 1; b++) {
     for (let a = i - 1; p && a <= i + 1; a++) {
       const q = a === i && b === j ? null : drawn(c, a, b);
-      if (q && q.rank > p.rank && touch(p, q)) p = null;
+      if (q && q.rank > p.rank && touch(c, p, q)) p = null;
     }
   }
   if (p) {
@@ -117,7 +124,12 @@ function patchOf(c: CompiledDeposits, i: number, j: number, biomeAt: BiomeAt): P
     let w = roll(c.seed, i, j, 5) * able.reduce((s, k) => s + c.kinds[k].weight, 0);
     p.kind = able.find((k) => (w -= c.kinds[k].weight) < 0) ?? able[able.length - 1] ?? -1;
     p.biome = biome;
-    if (p.kind < 0) p = null;
+    const kind = c.kinds[p.kind];
+    if (!kind || roll(c.seed, i, j, 7) >= kind.chance || Math.hypot(p.x, p.y) < kind.from) p = null;
+    else {
+      const k = roll(c.seed, i, j, 4);
+      p.r = kind.size[0] + (kind.size[1] - kind.size[0]) * k * k;
+    }
   }
   if (c.patches.size > MEMORY) c.patches.clear();
   c.patches.set(key, p);
@@ -138,7 +150,7 @@ export function depositAt(c: CompiledDeposits, x: number, y: number, biome: numb
   }
   const { cell } = c.conf, cx = Math.floor(x / cell), cy = Math.floor(y / cell);
   // only the cells a patch may reach this tile from
-  const reach = c.conf.size[1] * 1.5, i0 = Math.max(cx - 1, Math.floor((x - reach) / cell)), i1 = Math.min(cx + 1, Math.floor((x + reach) / cell));
+  const reach = c.widest * 1.5, i0 = Math.max(cx - 1, Math.floor((x - reach) / cell)), i1 = Math.min(cx + 1, Math.floor((x + reach) / cell));
   const j0 = Math.max(cy - 1, Math.floor((y - reach) / cell)), j1 = Math.min(cy + 1, Math.floor((y + reach) / cell));
   for (let j = j0; j <= j1; j++) {
     for (let i = i0; i <= i1; i++) {
