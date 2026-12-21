@@ -153,6 +153,12 @@ function buildingFlow(s: GameState, rules: Rules, p: Placed, view?: WorldView): 
     const code = workshopWhy(s, rules, p);
     return code ? { ...stopped(code), workshop: workshopState(rules, p) } : { ...ok, workshop: workshopState(rules, p) };
   }
+  if (def?.role === "school") {
+    // a school teaches when its master is at work; the lesson itself is the research's business
+    const worker = s.citizens.find((z) => z.id === p.worker);
+    if (!worker) return stopped(s.citizens.find((z) => z.job === null && z.why)?.why ?? { code: "no_citizen" });
+    return ok;
+  }
   if (def?.role === "relay") {
     // a relay works when carriers are posted to it; the first idle citizen tells why not
     const n = s.citizens.filter((z) => z.job === p.id).length;

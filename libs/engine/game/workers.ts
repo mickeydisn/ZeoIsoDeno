@@ -23,6 +23,8 @@ import {
   goTo,
   MAX_STEP,
   placedOf,
+  fedFactor,
+  housesBonus,
   postsFactor,
   release,
   RETRY,
@@ -32,6 +34,7 @@ import {
   why,
 } from "./walking.ts";
 import { stepWorkshops, workshopWhy } from "./workshops.ts";
+import { finishBuild } from "./building.ts";
 import type { Citizen, ExtractorDef, GameEvent, GameState, Placed, Rules } from "./types.ts";
 
 // what other files import from here
@@ -62,7 +65,7 @@ function beds(c: Ctx): number {
   for (const p of c.s.placed) {
     if (!p.built) continue;
     const def = buildOf(c.rules, p.build);
-    if (def && (def.role === "home" || def.role === "house")) n += def.houses ?? 0;
+    if (def && (def.role === "home" || def.role === "house")) n += (def.houses ?? 0) + housesBonus(c.s, c.rules);
   }
   return n;
 }
@@ -74,7 +77,7 @@ function freeHome(c: Ctx): Placed | null {
     const def = buildOf(c.rules, p.build);
     if (!def || (def.role !== "home" && def.role !== "house")) continue;
     const used = c.s.citizens.filter((z) => z.home === p.id).length;
-    if (used < (def.houses ?? 0)) return p;
+    if (used < (def.houses ?? 0) + housesBonus(c.s, c.rules)) return p;
   }
   return null;
 }
@@ -119,6 +122,40 @@ function arrivals(c: Ctx) {
   c.events.push({ type: "citizenArrived", id: cit.id, x: cit.x, y: cit.y });
 }
 
+// ---------- the builders ----------
+
+/** How many citizens may help on building sites: the best research. */
+function buildersAllowed(c: Ctx): number {
+  let n = 0;
+  for (const id of c.s.unlocks) n = Math.max(n, c.rules.unlocks.find((u) => u.id === id)?.effects.builders ?? 0);
+  return n;
+}
+
+/** A citizen with no job goes to the nearest building site that a path links to its hut (the research of the builders). */
+function findSite(c: Ctx, cit: Citizen) {
+  const s = c.s;
+  const allowed = buildersAllowed(c);
+  if (allowed <= 0) return;
+  if (s.citizens.filter((z) => z.phase === "toSite" || z.phase === "build").length >= allowed) return;
+  let best: { p: Placed; r: ReturnType<typeof route> } | null = null;
+  let bestLen = Infinity;
+  for (const p of s.placed) {
+    if (p.built) continue;
+    const r = routeBetween(c, cit.home, p.id);
+    if (!r) continue;
+    let len = 0;
+    for (let i = 1; i < r.length; i++) len += Math.hypot(r[i].x - r[i - 1].x, r[i].y - r[i - 1].y);
+    if (len < bestLen) {
+      best = { p, r };
+      bestLen = len;
+    }
+  }
+  if (!best || !best.r) return;
+  cit.at = best.p.id;
+  cit.why = null;
+  goTo(cit, "toSite", best.r);
+}
+
 // ---------- one citizen ----------
 
 
@@ -139,13 +176,32 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       if (cit.timer < RETRY) return;
       cit.timer = 0;
       findJob(c, cit);
+      if (cit.job === null) findSite(c, cit);
+      return;
+    }
+    case "toSite": {
+      if (!walk(c, cit, dt)) return;
+      cit.phase = "build";
+      cit.timer = 0;
+      return;
+    }
+    case "build": {
+      // finishes the building site it stands at, at the pace of the player's hands
+      const site = cit.at === undefined || cit.at === null ? undefined : placedOf(s, cit.at);
+      const sdef = site && buildOf(c.rules, site.build);
+      if (!site || !sdef || site.built) return release(c, cit);
+      site.progress = Math.min(1, site.progress + dt / sdef.seconds);
+      if (site.progress >= 1) {
+        finishBuild(c, site, sdef);
+        release(c, cit);
+      }
       return;
     }
     case "toPost": {
       if (!walk(c, cit, dt)) return;
       cit.timer = 0;
       const role = cit.job === null ? undefined : buildOf(c.rules, placedOf(s, cit.job)?.build ?? "")?.role;
-      if (role === "workshop") cit.phase = "work";
+      if (role === "workshop" || role === "school") cit.phase = "work";
       else if (role === "relay") {
         cit.phase = "wait";
         cit.at = cit.job;
@@ -156,11 +212,13 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
     case "work": {
       // a workshop's worker stays at it; the workshop itself makes the pieces (see workshops.ts)
       const work = cit.job === null ? undefined : placedOf(s, cit.job);
-      if (!work || !buildOf(c.rules, work.build)?.workshop) return release(c, cit);
+      const wdef = work && buildOf(c.rules, work.build);
+      if (!work || !(wdef?.workshop || wdef?.school)) return release(c, cit);
       cit.timer += dt;
       if (cit.timer < RETRY) return;
       cit.timer = 0;
-      cit.why = workshopWhy(s, c.rules, work, (_s, a, b) => routeBetween(c, a, b));
+      // a school has no batch to explain: its master is at work, or not there
+      cit.why = wdef.workshop ? workshopWhy(s, c.rules, work, (_s, a, b) => routeBetween(c, a, b)) : null;
       return;
     }
     case "wait":
@@ -182,7 +240,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       if (carry.n < cap) {
         cit.why = null;
         cit.timer += dt;
-        const unit = 60 / (ex.perMin * postsFactor(s, c.rules));
+        const unit = 60 / (ex.perMin * postsFactor(s, c.rules) * fedFactor(s, c.rules));
         while (cit.timer >= unit && carry.n < cap) {
           // a piece comes from a real plant near the post, which is then taken from the world
           const took = takeFromGround(c, post, ex);

@@ -35,6 +35,7 @@ type Obj = Record<string, unknown>;
  */
 export const MIGRATIONS: Record<number, (raw: Obj) => Obj> = {
   1: (raw) => raw, // no bridge in a version 1 save: `bridges` is read as empty
+  2: (raw) => raw, // version 3 adds `seen`, `studies` and `fedUntil`: all read as empty when absent
 };
 
 export const serialize = (state: GameState): string => JSON.stringify(state);
@@ -43,7 +44,7 @@ const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.i
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const PHASES: readonly CitizenPhase[] = [
   "arriving", "idle", "home", "toPost", "gather", "toDepot", "drop",
-  "work", "wait", "toSource", "toWork", "toStore", "handle",
+  "work", "wait", "toSource", "toWork", "toStore", "handle", "toSite", "build",
 ];
 const TILE_KEY = /^-?\d+,-?\d+$/;
 
@@ -160,7 +161,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       ? { id: e.carry.id, n: Math.floor(e.carry.n) }
       : null;
     // a citizen in the middle of a trip with a broken route just goes home
-    const lost = !route.length && ["arriving", "home", "toPost", "toDepot", "toSource", "toWork", "toStore"].includes(phase);
+    const lost = !route.length && ["arriving", "home", "toPost", "toDepot", "toSource", "toWork", "toStore", "toSite"].includes(phase);
     citizens.push({
       id: e.id,
       name: typeof e.name === "string" ? e.name : "",
@@ -242,6 +243,9 @@ export function parse(text: string): { state: GameState | null; problems: string
     arrivalAt: isNum(r.arrivalAt) ? r.arrivalAt : null,
     queue,
     research,
+    studies: strings(r.studies, "studies").filter((u, i, all) => all.indexOf(u) === i),
+    seen: strings(r.seen, "seen"),
+    ...(isNum(r.fedUntil) ? { fedUntil: r.fedUntil } : {}),
     stats: {
       produced: record(st.produced, "stats.produced", isNum, () => true),
       consumed: record(st.consumed, "stats.consumed", isNum, () => true),

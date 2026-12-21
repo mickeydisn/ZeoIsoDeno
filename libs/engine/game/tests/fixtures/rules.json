@@ -25,6 +25,8 @@
     "arrivalDistance": 24,
     "windowSeconds": 60,
     "bridgeMax": 16,
+    "teachSeconds": 6,
+    "mealSeconds": 180,
     "names": ["Ama", "Tolo", "Kira", "Bran", "Isel", "Nuru"]
   },
   "items": [

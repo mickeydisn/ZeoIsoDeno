@@ -15,7 +15,7 @@
  * Everything goes along the path tiles: no path, no trip.
  */
 import type { Ctx } from "./ctx.ts";
-import { buildOf } from "./rules.ts";
+import { buildOf, unlockOf } from "./rules.ts";
 import { outputRoom } from "./workshops.ts";
 import { shouldMove } from "./jobs.ts";
 import {
@@ -34,10 +34,27 @@ import {
   walk,
   why,
 } from "./walking.ts";
-import type { Citizen, Placed, Trip, WorkshopDef } from "./types.ts";
+import type { Citizen, Placed, Stack, Trip } from "./types.ts";
 
 const isDepot = (c: Ctx, p: Placed) => p.built && buildOf(c.rules, p.build)?.role === "depot";
 const isWorkshop = (c: Ctx, p: Placed) => p.built && !!buildOf(c.rules, p.build)?.workshop;
+const isSchool = (c: Ctx, p: Placed) => p.built && !!buildOf(c.rules, p.build)?.school;
+/** A building the carriers feed: a workshop, or a school. */
+const isFeed = (c: Ctx, p: Placed) => isWorkshop(c, p) || isSchool(c, p);
+
+/**
+ * What a building takes at its input: a workshop, its inputs; a school, one vial of each colour the
+ * research in progress still needs (nothing when no research runs).
+ */
+function feedOf(c: Ctx, p: Placed): { in: Stack[]; inCap: number } | null {
+  const def = buildOf(c.rules, p.build);
+  if (def?.workshop) return { in: def.workshop.in, inCap: def.workshop.inCap };
+  if (!def?.school) return null;
+  const r = c.s.research;
+  const u = r && unlockOf(c.rules, r.unlock);
+  if (!r || !u) return { in: [], inCap: def.school.inCap };
+  return { in: u.cost.filter((st) => (r.fed[st.id] ?? 0) < st.n).map((st) => ({ id: st.id, n: 1 })), inCap: def.school.inCap };
+}
 
 /** One step of a carrier. */
 export function stepPorter(c: Ctx, cit: Citizen, dt: number) {
@@ -70,7 +87,7 @@ export function stepPorter(c: Ctx, cit: Citizen, dt: number) {
       const here = cit.at === undefined || cit.at === null ? undefined : placedOf(c.s, cit.at);
       if (!here) return backToWait(cit, relay.id);
       if (isDepot(c, here)) return atDepot(c, cit, here);
-      if (isWorkshop(c, here)) return atWorkshop(c, cit, here);
+      if (isFeed(c, here)) return atWorkshop(c, cit, here);
       return backToWait(cit, relay.id);
     }
   }
@@ -115,7 +132,7 @@ function atDepot(c: Ctx, cit: Citizen, depot: Placed) {
 
 function atWorkshop(c: Ctx, cit: Citizen, work: Placed) {
   const set = c.rules.settings;
-  const w = buildOf(c.rules, work.build)!.workshop!;
+  const w = feedOf(c, work)!;
   const carry = cit.carry;
   if (carry) {
     // unload: the input stock of this item takes what fits
@@ -190,8 +207,8 @@ function stocked(c: Ctx, p: Placed, item: string, self: Citizen): number {
 }
 
 /** How full of inputs a workshop is, in batches: 0 = nothing, 1 = one batch ready... */
-function stockRatio(c: Ctx, w: WorkshopDef, p: Placed, self: Citizen): number {
-  return Math.min(...w.in.map((need) => stocked(c, p, need.id, self) / need.n));
+function stockRatio(c: Ctx, w: { in: Stack[] }, p: Placed, self: Citizen): number {
+  return w.in.length ? Math.min(...w.in.map((need) => stocked(c, p, need.id, self) / need.n)) : Infinity;
 }
 
 /** Chooses a trip from where the carrier stands, and starts it. Nothing to carry: it waits. */
@@ -216,14 +233,16 @@ function plan(c: Ctx, cit: Citizen) {
     if (outputRoom(p, w) || !p.store.length) continue;
     if (startCollect(c, cit, at, p)) return;
   }
-  // 2. the workshop most short of an input, fed from the nearest reserve that has it
-  const order = [...works].sort((a, b) => {
-    const ra = stockRatio(c, buildOf(c.rules, a.build)!.workshop!, a, cit);
-    const rb = stockRatio(c, buildOf(c.rules, b.build)!.workshop!, b, cit);
+  // 2. the workshop (or school) most short of an input, fed from the nearest reserve that has it
+  // (or from a school that has more of it than this one: the schools feed each other)
+  const feeds = c.s.placed.filter((p) => isFeed(c, p));
+  const order = [...feeds].sort((a, b) => {
+    const ra = stockRatio(c, feedOf(c, a)!, a, cit);
+    const rb = stockRatio(c, feedOf(c, b)!, b, cit);
     return ra - rb || a.id - b.id;
   });
   for (const p of order) {
-    const w = buildOf(c.rules, p.build)!.workshop!;
+    const w = feedOf(c, p)!;
     const items = [...w.in].sort((a, b) => stocked(c, p, a.id, cit) / a.n - stocked(c, p, b.id, cit) / b.n);
     for (const need of items) {
       const room = w.inCap - stocked(c, p, need.id, cit);
@@ -231,7 +250,8 @@ function plan(c: Ctx, cit: Citizen) {
       let src: Placed | null = null;
       let srcLen = Infinity;
       for (const d of c.s.placed) {
-        if (!isDepot(c, d) || amountOf(d.store, need.id) <= 0) continue;
+        const fromSchool = isSchool(c, d) && d.id !== p.id && amountOf(d.input, need.id) >= stocked(c, p, need.id, cit) + 2;
+        if (!(isDepot(c, d) && amountOf(d.store, need.id) > 0) && !fromSchool) continue;
         const toWork = distanceBetween(c, d.id, p.id);
         if (toWork === Infinity) continue;
         const len = distanceBetween(c, at, d.id) + toWork;
@@ -284,16 +304,19 @@ function startCollect(c: Ctx, cit: Citizen, at: number, work: Placed): boolean {
   return true;
 }
 
-/** At the reserve of the trip: takes a load of the item and walks to the workshop. */
+/** At the reserve (or the school) of the trip: takes a load of the item and walks to the workshop (or school). */
 function load(c: Ctx, cit: Citizen, depot: Placed) {
   const trip = cit.trip!;
   const work = placedOf(c.s, trip.work);
-  const w = work && buildOf(c.rules, work.build)?.workshop;
+  const w = work && feedOf(c, work);
   if (!work || !w || trip.item === null) return waitHere(cit, depot.id);
   const room = w.inCap - stocked(c, work, trip.item, cit);
-  const n = Math.min(carryOf(c.s, c.rules), room, amountOf(depot.store, trip.item));
+  // a school gives only half of what it has more than the other one: they end up level
+  const list = isSchool(c, depot) ? depot.input : depot.store;
+  const have = isSchool(c, depot) ? Math.floor((amountOf(list, trip.item) - stocked(c, work, trip.item, cit)) / 2) : amountOf(list, trip.item);
+  const n = Math.min(carryOf(c.s, c.rules), room, have);
   if (n <= 0 || !routeBetween(c, depot.id, work.id)) return waitHere(cit, depot.id);
-  takeFrom(depot.store, trip.item, n);
+  takeFrom(list, trip.item, n);
   cit.carry = { id: trip.item, n };
   go(c, cit, "toWork", depot.id, work.id);
 }

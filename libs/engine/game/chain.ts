@@ -173,7 +173,11 @@ export function chain(rules: Rules): ChainResult {
     get(r.out?.id)?.sources.push({ kind: "recipe", label: r.at === "hand" ? `${r.name} (à la main)` : r.name, perMin: r1((r.out.n * 60) / r.seconds), ref: r.id });
     for (const s of r.in ?? []) get(s.id)?.uses.push({ kind: "recipe", label: r.name, perMin: r.seconds > 0 ? r1((s.n * 60) / r.seconds) : null, n: s.n, ref: r.id });
   }
-  for (const u of rules.unlocks) for (const s of u.cost ?? []) get(s.id)?.uses.push({ kind: "unlock", label: u.name, perMin: null, n: s.n, ref: u.id });
+  for (const u of rules.unlocks) {
+    for (const s of u.cost ?? []) get(s.id)?.uses.push({ kind: "unlock", label: u.name, perMin: null, n: s.n, ref: u.id });
+    // the food of a fed village is eaten, one piece per citizen at each meal
+    if (u.effects?.fed) get(u.effects.fed.item)?.uses.push({ kind: "unlock", label: `${u.name} (repas du village)`, perMin: null, n: 1, ref: u.id });
+  }
 
   // niveau : brut (on le prend dans le monde), transformé (une recette ou un atelier le fait), final (rien ne s'en sert)
   for (const it of byId.values()) {
@@ -223,7 +227,7 @@ export function chain(rules: Rules): ChainResult {
 
 // ---------- les avertissements ----------
 
-/** Les 7 avertissements d'équilibre. Ils ne bloquent pas l'enregistrement. */
+/** Les 8 avertissements d'équilibre. Ils ne bloquent pas l'enregistrement. */
 export function balanceIssues(rules: Rules): BalanceIssue[] {
   const out: BalanceIssue[] = [];
   const c = chain(rules);
@@ -269,6 +273,15 @@ export function balanceIssues(rules: Rules): BalanceIssue[] {
   for (const b of rules.builds) {
     if (b.capacity !== undefined && b.capacity < carryMax) {
       out.push({ code: "reserve_petite", section: "builds", id: b.id, text: `${b.name} contient ${b.capacity} pièces, moins que la charge d'un porteur (${carryMax}).` });
+    }
+  }
+  // 6 bis. un bâtiment dont le coût ne tient dans aucun sac : on le paie avec le sac
+  const bagMax = Math.max(rules.settings.bagSize, ...rules.unlocks.map((u) => u.effects?.bag ?? 0));
+  const stackOf = (id: string) => rules.items.find((i) => i.id === id)?.stack ?? 20;
+  for (const b of rules.builds) {
+    const slots = (b.cost ?? []).reduce((n, s) => n + Math.ceil(s.n / stackOf(s.id)), 0);
+    if (slots > bagMax) {
+      out.push({ code: "cout_impossible", section: "builds", id: b.id, text: `${b.name} coûte ${slots} cases de sac, et le plus grand sac n'en a que ${bagMax} : personne ne pourra le payer.` });
     }
   }
   // 7. un atelier demande plus de 4 postes d'une même ressource

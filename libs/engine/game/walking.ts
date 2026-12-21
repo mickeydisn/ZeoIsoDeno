@@ -41,6 +41,50 @@ export function postsFactor(s: GameState, rules: Rules): number {
   return 1 + more;
 }
 
+/** Citizens that every home holds more than its `houses` (the research of the tarred roofs). */
+export function housesBonus(s: GameState, rules: Rules): number {
+  let more = 0;
+  for (const id of s.unlocks) more += unlockOf(rules, id)?.effects.houses ?? 0;
+  return more;
+}
+
+/** The research that makes a fed village work faster: { item eaten, bonus }, or null. */
+export function fedEffect(s: GameState, rules: Rules): { item: string; bonus: number } | null {
+  let best: { item: string; bonus: number } | null = null;
+  for (const id of s.unlocks) {
+    const f = unlockOf(rules, id)?.effects.fed;
+    if (f && (!best || f.bonus > best.bonus)) best = f;
+  }
+  return best;
+}
+
+/** 1, or 1 + the bonus while the village is fed. It speeds up the posts and the workshops. */
+export function fedFactor(s: GameState, rules: Rules): number {
+  const f = fedEffect(s, rules);
+  return f && (s.fedUntil ?? 0) > s.time ? 1 + f.bonus : 1;
+}
+
+/** How many tiles of water one path may cross: the setting, or more with a bridge research. */
+export function bridgeLimit(s: GameState, rules: Rules): number {
+  let n = rules.settings.bridgeMax;
+  for (const id of s.unlocks) n = Math.max(n, unlockOf(rules, id)?.effects.bridgeMax ?? 0);
+  return n;
+}
+
+/** The speed bonus of the workshop `p`: the best built `boost` building (a water wheel) near enough. */
+export function boostOf(s: GameState, rules: Rules, p: Placed): number {
+  let best = 0;
+  const here = centerOf(p);
+  for (const q of s.placed) {
+    if (!q.built || q === p) continue;
+    const b = rules.builds.find((d) => d.id === q.build)?.boost;
+    if (!b) continue;
+    const there = centerOf(q);
+    if (Math.hypot(here.x - there.x, here.y - there.y) <= b.radius) best = Math.max(best, b.bonus);
+  }
+  return best;
+}
+
 export const stockTotal = (p: Placed) => p.store.reduce((n, st) => n + st.n, 0);
 
 /** Pieces that still fit in a depot. */
