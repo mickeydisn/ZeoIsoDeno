@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "hameau",
+  "style": "lowpoly",
+  "description": "Age 2: a big log on trestles with a pit saw, a pile of planks (fill), rounds, a block and axe, a lean-to. 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "charpentier"
+  }
+}

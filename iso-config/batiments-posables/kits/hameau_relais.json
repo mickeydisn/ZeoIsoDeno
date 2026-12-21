@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "hameau",
+  "style": "lowpoly",
+  "description": "Age 2: a thatched shelter, baskets on a carrying pole, a loaded wheelbarrow, a flag. 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "relais"
+  }
+}

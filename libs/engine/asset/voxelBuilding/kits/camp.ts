@@ -43,18 +43,18 @@ export const fillLevel = (percent: number): number => Math.max(0, Math.min(FILL_
 type Rng = () => number;
 
 /** Un bâton droit de a à b, de rayon r0 à r1. */
-function rod(a: Vec3, b: Vec3, r0: number, r1: number, role: string, sides = 7): Primitive {
+export function rod(a: Vec3, b: Vec3, r0: number, r1: number, role: string, sides = 7): Primitive {
   const d: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
   return { shape: "frustum", r0, r1, h: Math.hypot(...d), sides, role, pos: a, rot: alignZ(d) };
 }
 
 /** Un galet ou une pierre irrégulière (blob), posé en (x, y, z). */
-function rock(role: string, x: number, y: number, z: number, sx: number, sy: number, sz: number, rng: Rng, jitter = 0.16, detail = 1): Primitive {
+export function rock(role: string, x: number, y: number, z: number, sx: number, sy: number, sz: number, rng: Rng, jitter = 0.16, detail = 1): Primitive {
   return { shape: "blob", detail, role, jitter, seed: Math.floor(rng() * 100000), pos: [x, y, z], rot: [0, 0, rng() * Math.PI * 2], scale: [sx, sy, sz] };
 }
 
 /** Un disque plat (ovale si sx != sy), posé au sol. */
-function disc(role: string, r: number, h: number, z = 0, sx = 1, sy = 1, angle = 0, sides = 22): Primitive {
+export function disc(role: string, r: number, h: number, z = 0, sx = 1, sy = 1, angle = 0, sides = 22): Primitive {
   return { shape: "frustum", r0: r, r1: r, h, sides, role, pos: [0, 0, z], scale: [sx, sy, 1], rot: [0, 0, angle] };
 }
 
@@ -62,7 +62,7 @@ function disc(role: string, r: number, h: number, z = 0, sx = 1, sy = 1, angle =
 const earth = (r: number, sx = 1, sy = 1): Primitive => disc("earth", r, 0.012, 0, sx, sy, 0);
 
 /** Un tronc couché, entre a et b, avec ses deux bouts clairs. */
-function log(a: Vec3, b: Vec3, r: number, body: string, cut: string): Primitive[] {
+export function log(a: Vec3, b: Vec3, r: number, body: string, cut: string): Primitive[] {
   const d: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d), u = d.map((v) => v / l) as Vec3;
   const rot = alignZ(d);
   const cap = (p: Vec3): Primitive => ({ shape: "frustum", r0: r * 0.8, r1: r * 0.8, h: 0.012, sides: 8, role: cut, pos: p, rot });
@@ -74,7 +74,7 @@ function log(a: Vec3, b: Vec3, r: number, body: string, cut: string): Primitive[
 }
 
 /** Une corde molle entre deux points : petits tronçons le long d'une courbe qui pend de `sag`. */
-function rope(a: Vec3, b: Vec3, sag: number, r: number, role: string, pieces = 6): Primitive[] {
+export function rope(a: Vec3, b: Vec3, sag: number, r: number, role: string, pieces = 6): Primitive[] {
   const at = (t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t - sag * Math.sin(Math.PI * t)];
   const out: Primitive[] = [];
   for (let i = 0; i < pieces; i++) out.push(rod(at(i / pieces), at((i + 1) / pieces), r, r, role, 5));
@@ -82,7 +82,7 @@ function rope(a: Vec3, b: Vec3, sag: number, r: number, role: string, pieces = 6
 }
 
 /** Une botte : fagot ficelé en deux endroits, plus large vers le haut (axe z, base en b). */
-function bundle(x: number, y: number, z: number, r: number, h: number, tilt: [number, number], role: string, band: string, rng: Rng): Primitive[] {
+export function bundle(x: number, y: number, z: number, r: number, h: number, tilt: [number, number], role: string, band: string, rng: Rng): Primitive[] {
   const rot: Vec3 = [tilt[0], tilt[1], rng() * 6];
   return [
     { shape: "frustum", r0: r * 0.7, r1: r * 1.0, h, sides: 9, role, pos: [x, y, z], rot },

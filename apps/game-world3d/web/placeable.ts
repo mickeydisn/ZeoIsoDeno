@@ -22,7 +22,7 @@ import { fillLevel } from "@iso-engine/asset/voxelBuilding/kits/camp.ts";
 import type { ColoredFace, LookConf, ParamTree, Vec3 } from "@iso-engine/asset/voxelBuilding/types.ts";
 import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
 import type { BuildingMesh } from "./buildings.ts";
-import { PIECE_TILE, PLACEABLE_DATA, PLACEABLES, type PlaceableData, type PlaceableDef } from "./placeableData.ts";
+import { AGE2, PIECE_TILE, PLACEABLE_DATA, PLACEABLES, type PlaceableData, type PlaceableDef } from "./placeableData.ts";
 
 export { PLACEABLES, NINE } from "./placeableData.ts";
 export type { PlaceableDef } from "./placeableData.ts";
@@ -74,6 +74,8 @@ export const variantOf = (seed: number, id: string): number => ((Math.imul(seed 
 function overridesFor(id: string, o: PlaceOpts): ParamTree | undefined {
   if (id === "tas_de_bois") return { fill: fillLevel(o.fill ?? 100) * 25 };
   if (id === "chantier") return { fill: Math.max(0, Math.min(100, o.fill ?? 0)), span: siteSize(o.size) };
+  // âge 2 : le remplissage (0 à 100) fait grandir le tas de sortie ; sans `fill`, le kit prend 60
+  if (o.fill !== undefined && AGE2.includes(id)) return { fill: Math.max(0, Math.min(100, o.fill)) };
   return undefined;
 }
 
@@ -132,7 +134,9 @@ export function placeableFaces(id: string, o: PlaceOpts, data: PlaceableData = P
   if (!plan) throw new Error(`"${id}" : case de départ introuvable`);
   const v = variantOf(o.seed, id);
   const faces = tileFaces(look, plan, v, {}, v);
-  const { w, h } = footprintSize(id, o.size), q = ((Math.round(o.r) % 4) + 4) % 4;
+  const { w, h } = footprintSize(id, o.size);
+  // une emprise qui n'est pas carrée (cabane 2 × 3) ne tourne que par demi-tours : elle ne change jamais de cases
+  const q = (((Math.round(o.r) % 4) + 4) % 4) & (w === h ? 3 : 2);
   // centre de l'emprise : la case (x, y) a son centre en (x, y)
   const cx = o.x + (Math.max(w, 1) - 1) / 2, cy = o.y + (Math.max(h, 1) - 1) / 2;
   return faces.map((f) => ({

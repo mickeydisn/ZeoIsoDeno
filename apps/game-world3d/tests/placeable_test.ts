@@ -2,7 +2,7 @@
 import { assert, assertEquals, assertNotEquals } from "@std/assert";
 import { generateWithRetries } from "@iso-engine/generator/building/place.ts";
 import { footprint, footprintSize, placeable, PLACEABLES, variantOf } from "../web/placeable.ts";
-import { PLACEABLE_DATA } from "../web/placeableData.ts";
+import { AGE2, PLACEABLE_DATA } from "../web/placeableData.ts";
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];
 
@@ -57,4 +57,32 @@ Deno.test("posables : les JSON de iso-config/batiments-posables sont ceux de pla
     assertEquals(names, Object.keys(PLACEABLE_DATA[part]).map((n) => n + ".json").sort());
     for (const [n, c] of Object.entries(PLACEABLE_DATA[part])) assertEquals(JSON.parse(await Deno.readTextFile(new URL(`${part}/${n}.json`, root))), JSON.parse(JSON.stringify(c)));
   }
+});
+
+Deno.test("posables âge 2 : 6 000 triangles au plus, 3 variantes qui ne se ressemblent pas, le remplissage fait grandir le tas", () => {
+  const at = { x: 0, y: 0, r: 0 };
+  assertEquals(AGE2.length, 17);
+  for (const id of AGE2) {
+    const tri = (seed: number, fill?: number) => placeable(id, { ...at, seed, fill }).index.length / 3;
+    for (const seed of SEEDS) assert(tri(seed, 100) <= 6000, `${id} : ${tri(seed, 100)} triangles`);
+    // trois variantes : les points ne sont pas les mêmes (miroir ou autre dessin)
+    const looks = new Set(Array.from({ length: 30 }, (_, s) => variantOf(s, id)).map((v) => {
+      const seed = Array.from({ length: 30 }, (_, s) => s).find((s) => variantOf(s, id) === v)!;
+      const pos = placeable(id, { ...at, seed }).positions;
+      let sig = 0;
+      for (let i = 0; i < pos.length; i++) sig += pos[i] * ((i * 31) % 97 + 1);
+      return sig.toFixed(2);
+    }));
+    assertEquals(looks.size, 3, `${id} : les trois variantes se ressemblent`);
+  }
+  // le tas de sortie : plus de triangles quand on remplit (les maisons, le relais et la tour du fourneau n'en ont pas)
+  for (const id of AGE2.filter((i) => !["cabane_a", "cabane_b", "relais"].includes(i))) {
+    assert(placeable(id, { ...at, seed: 1, fill: 100 }).index.length > placeable(id, { ...at, seed: 1, fill: 0 }).index.length, `${id} : le remplissage ne change rien`);
+  }
+});
+
+Deno.test("posables âge 2 : la cabane 2 × 3 ne tourne que par demi-tours (elle garde ses cases)", () => {
+  const a = placeable("cabane_a", { x: 0, y: 0, r: 1, seed: 1 }), b = placeable("cabane_a", { x: 0, y: 0, r: 0, seed: 1 });
+  assertEquals([...a.positions], [...b.positions]);
+  assertNotEquals([...placeable("cabane_a", { x: 0, y: 0, r: 2, seed: 1 }).positions], [...b.positions]);
 });

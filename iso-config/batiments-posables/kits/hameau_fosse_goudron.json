@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "hameau",
+  "style": "lowpoly",
+  "description": "Age 2: a black tar pit ringed with stones, a stack of billets, a plank gutter to a barrel, pots (fill), a small fire. 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "fosse_goudron"
+  }
+}

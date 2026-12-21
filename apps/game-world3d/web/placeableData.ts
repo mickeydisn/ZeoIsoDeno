@@ -45,7 +45,29 @@ export const PLACEABLES: PlaceableDef[] = [
   { id: "porte_lances", label: "Porte-lances", w: 0, h: 0, deco: true },
   { id: "hutte_tipi", label: "Hutte (tipi)", w: 2, h: 2 },
   { id: "hutte_mammouth", label: "Hutte (défenses)", w: 2, h: 2 },
+  // âge 2 : le hameau de bois (kit « hameau »)
+  { id: "cordier", label: "Cordier", w: 3, h: 3 },
+  { id: "charpentier", label: "Charpentier", w: 3, h: 3 },
+  { id: "tailleur", label: "Tailleur de pierre", w: 3, h: 3 },
+  { id: "graveur", label: "Graveur", w: 3, h: 3 },
+  { id: "relais", label: "Relais de porteurs", w: 2, h: 2 },
+  { id: "grenier", label: "Grenier", w: 3, h: 3 },
+  { id: "mine_fer", label: "Mine de fer", w: 3, h: 3 },
+  { id: "mine_charbon", label: "Charbonnage", w: 3, h: 3 },
+  { id: "bas_fourneau", label: "Bas fourneau", w: 2, h: 2 },
+  { id: "cabane_a", label: "Cabane de bois", w: 2, h: 3 },
+  { id: "cabane_b", label: "Grande cabane de bois", w: 3, h: 3 },
+  // âge 2 : le lot de règles suivant
+  { id: "four_briques", label: "Four à briques", w: 2, h: 2 },
+  { id: "metier_tisser", label: "Métier à tisser", w: 3, h: 3 },
+  { id: "fosse_goudron", label: "Fosse à goudron", w: 2, h: 2 },
+  { id: "glaisiere", label: "Glaisière", w: 3, h: 3 },
+  { id: "cueilleur_lin", label: "Poste de lin", w: 2, h: 2 },
+  { id: "resinier", label: "Résinier", w: 2, h: 2 },
 ];
+
+/** Les constructions de l'âge 2 : leur `fill` (0 à 100) fait grandir le tas de sortie. */
+export const AGE2 = PLACEABLES.slice(PLACEABLES.findIndex((p) => p.id === "cordier")).map((p) => p.id);
 
 /** Les 9 constructions du lot P2 (sans la hutte du chef ni le décor). */
 export const NINE = PLACEABLES.slice(0, 9).map((p) => p.id);
@@ -111,6 +133,19 @@ function entry(id: string, name: string, desc: string, kitName: string, k: KitCo
   return { building: oneTile(id, name, desc), kitName, kit: k, look: look(id, kitName, desc, palette) };
 }
 
+/** Les variantes de couleur du bois, du chaume et de la pierre de l'âge 2 (3 teintes par rôle, une par variante). */
+const AGE2_COLORS: LookConf["layers"][string]["palette"] = {
+  log: ["#7a5636", "#6f4e31", "#85603c"], logB: ["#6e4c30", "#654529", "#795536"],
+  plank: ["#a37a4a", "#957040", "#b0854f"], plankB: ["#8f6a3f", "#835f36", "#9b7446"], wall: ["#9c7648", "#8e6a40", "#a88050"],
+  roofWood: ["#8c6a42", "#7f5f3a", "#997549"], roofWoodB: ["#7a5a37", "#6e5030", "#86643e"],
+  thatch: ["#a8935c", "#b19c64", "#9d8955"], thatchB: ["#8f7b48", "#988450", "#826f41"],
+  stone: ["#8f908b", "#9a9b95", "#868883"], stoneTop: ["#b4b4ac", "#bdbcb3", "#aaaca6"],
+};
+
+/** Les bâtiments de l'âge 2 : un seul kit « hameau », la pièce dit lequel. */
+const age2 = (id: string, name: string, desc: string): Entry =>
+  entry(id, name, desc, `hameau_${id}`, kit("hameau", desc, { piece: id }), AGE2_COLORS);
+
 const ENTRIES: Entry[] = [
   entry("pierre_plate", "Stone slab", "Age 1: a flat oval stone to cut flints on, chips around. 1 x 1.", "camp_stone_slab",
     kit("camp", "A flat stone, a hammer stone, flints and chips", { piece: "stone_slab", count: [6, 9], scale: [0.95, 1.08] }),
@@ -151,6 +186,23 @@ const ENTRIES: Entry[] = [
   entry("panier", "Basket", "Age 1: a round wicker basket with berries. Small prop.", "camp_basket", kit("camp", "A basket", { piece: "basket" })),
   entry("meule", "Quern", "Age 1: a round grinding stone. Small prop.", "camp_quern", kit("camp", "A quern", { piece: "quern" })),
   entry("porte_lances", "Spear rack", "Age 1: a tripod with leaning spears. Small prop.", "camp_spear_rack", kit("camp", "A spear rack", { piece: "spear_rack" })),
+  age2("cordier", "Ropewalk", "Age 2: two long ropes stretched between A-frame trestles, a reel, fibres, coils of rope (fill = coils). 3 x 3."),
+  age2("charpentier", "Carpenter", "Age 2: a big log on trestles with a pit saw, a pile of planks (fill), rounds, a block and axe, a lean-to. 3 x 3."),
+  age2("tailleur", "Stonecutter", "Age 2: a block being dressed with chisel and mallet, a stack of cut blocks (fill), a sled and rollers. 3 x 3."),
+  age2("graveur", "Engraver", "Age 2: painted barks drying flat on a rack, paint pots on a table, a thatched shelter, a pile of barks (fill). 3 x 3."),
+  age2("relais", "Porters' relay", "Age 2: a thatched shelter, baskets on a carrying pole, a loaded wheelbarrow, a flag. 2 x 2."),
+  age2("grenier", "Granary", "Age 2: a plank store on stilts with stone rat guards, thatched roof, ladder, sacks (fill). 3 x 3."),
+  age2("mine_fer", "Iron mine", "Age 2: a timbered shaft with a windlass and bucket, a heap of grey-blue ore (fill), a barrow. 3 x 3. No big earth disc: ore shows around."),
+  age2("mine_charbon", "Coal mine", "Age 2: a timbered shaft with a windlass and bucket, a heap of black coal (fill), baskets. 3 x 3. No big earth disc."),
+  age2("bas_fourneau", "Bloomery", "Age 2: a clay tower with bands, a glowing mouth, bellows, ore and charcoal heaps, ingots (fill), smoke. 2 x 2."),
+  age2("cabane_a", "Log cabin", "Age 2: a small log cabin with a plank roof and a stone chimney. 2 wide x 3 long, door to the north (turns by half turns only)."),
+  age2("cabane_b", "Large log cabin", "Age 2: a large log cabin with a thatched roof and a stone chimney. 3 x 3, door to the north."),
+  age2("four_briques", "Brick kiln", "Age 2: a brick dome kiln with a glowing mouth and chimney, fired bricks (fill), raw bricks drying, logs. 2 x 2."),
+  age2("metier_tisser", "Loom", "Age 2: a ground loom with half-woven cloth, a thatched shelter, wool baskets, dye pot, rolls of cloth (fill). 3 x 3."),
+  age2("fosse_goudron", "Tar pit", "Age 2: a black tar pit ringed with stones, a stack of billets, a plank gutter to a barrel, pots (fill), a small fire. 2 x 2."),
+  age2("glaisiere", "Clay pit", "Age 2: an orange clay pit with a rim of spoil, a puddle, clay bricks drying (fill), a barrow on planks. 3 x 3."),
+  age2("cueilleur_lin", "Flax post", "Age 2: a retting trough, flax stooks, a drying rack, tied bundles (fill), a scutching board. 2 x 2."),
+  age2("resinier", "Resin tapper", "Age 2: a pine tapped with chevron cuts and cups, a pot on a tripod over a fire, resin lumps (fill), a barrel. 2 x 2."),
 ];
 
 /** Tout ce que `placeable` lit : les configs, les looks et les kits (les mêmes formes que les fichiers de papa). */

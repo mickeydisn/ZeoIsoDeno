@@ -1,0 +1,44 @@
+{
+  "id": "cordier",
+  "name": "Ropewalk",
+  "description": "Age 2: two long ropes stretched between A-frame trestles, a reel, fibres, coils of rope (fill = coils). 3 x 3.",
+  "version": 3,
+  "sizes": [
+    {
+      "name": "small",
+      "grow": 1
+    }
+  ],
+  "retryUnresolved": 0,
+  "phases": [],
+  "growLoopCount": 0,
+  "endLoopMax": 0,
+  "edgeFactor": {},
+  "faceLinkWeight": {},
+  "faceLinks": [],
+  "startTileOptions": [
+    {
+      "face": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#c97b5a",
+      "empty": false,
+      "functions": [],
+      "layer": "H",
+      "name": "Piece",
+      "variants": []
+    }
+  ],
+  "listTileOptions": [],
+  "listFaceKey": [],
+  "layerColor": {
+    "H": "#b1ce3b"
+  },
+  "edgeColor": {}
+}
