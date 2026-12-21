@@ -108,6 +108,8 @@ export interface WorkshopDef {
   /** Max pieces waiting: of each input item (`inCap`), and in the whole output stock (`outCap`). */
   inCap: number;
   outCap: number;
+  /** By-products: when set, the outputs after the first have their own heap, `byCap` pieces of each at most. */
+  byCap?: number;
 }
 
 /**

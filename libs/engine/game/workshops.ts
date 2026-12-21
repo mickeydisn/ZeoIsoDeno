@@ -16,10 +16,23 @@ import { accepts, crewFactor, isOff } from "./conf.ts";
 import { addTo, amountOf, boostOf, depotRoom, fedFactor, fullWhy, routeBetween, stockTotal, why } from "./walking.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, WorkshopDef, Why } from "./types.ts";
 
-const outTotal = (w: WorkshopDef) => w.out.reduce((n, st) => n + st.n, 0);
+/** The by-products: the outputs after the first one, when the workshop gives them their own heap (`byCap`). */
+const byProducts = (w: WorkshopDef) => (w.byCap === undefined ? [] : w.out.slice(1));
 
-/** Does the output stock have room for one more batch? */
-export const outputRoom = (p: Placed, w: WorkshopDef) => stockTotal(p) + outTotal(w) <= w.outCap;
+/** The by-product whose heap has no room for one more batch, or null. */
+export const fullByProduct = (p: Placed, w: WorkshopDef): string | null =>
+  byProducts(w).find((o) => amountOf(p.store, o.id) + o.n > w.byCap!)?.id ?? null;
+
+/** Does the output stock (without the by-products) have room for one more batch? */
+function mainRoom(p: Placed, w: WorkshopDef): boolean {
+  const by = byProducts(w);
+  const main = by.length ? w.out.slice(0, 1) : w.out;
+  const held = stockTotal(p) - by.reduce((n, o) => n + amountOf(p.store, o.id), 0);
+  return held + main.reduce((n, o) => n + o.n, 0) <= w.outCap;
+}
+
+/** Is there room for one more batch, the by-products included? */
+export const outputRoom = (p: Placed, w: WorkshopDef) => mainRoom(p, w) && fullByProduct(p, w) === null;
 
 /** The first input the workshop lacks for a batch, or null when it has them all. */
 export function missingInput(p: Placed, w: WorkshopDef): string | null {
@@ -117,10 +130,14 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   if (!outputRoom(p, w)) {
     // full: because no linked reserve takes what it makes, or only because the carriers are late
     const linked = s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot" && routeOf(s, p.id, d.id));
-    if (linked.length && p.store.every((st) => !linked.some((d) => accepts(d, st.id)))) return why("nowhere_to_store");
+    // what stops it: the full by-product if that is the cause, else anything that waits there
+    const by = mainRoom(p, w) ? fullByProduct(p, w) : null;
+    const waiting = by === null ? p.store : p.store.filter((st) => st.id === by);
+    if (linked.length && waiting.every((st) => !linked.some((d) => accepts(d, st.id)))) return why("nowhere_to_store");
     // the reserves that take it are all full: say what fills the first of them
-    const taking = linked.filter((d) => p.store.some((st) => accepts(d, st.id)));
+    const taking = linked.filter((d) => waiting.some((st) => accepts(d, st.id)));
     if (taking.length && taking.every((d) => depotRoom(d, buildOf(rules, d.build)) <= 0)) return fullWhy(rules, taking[0]);
+    if (by !== null) return why("byproduct_full", { item: rules.items.find((i) => i.id === by)?.name ?? by });
     return why("output_full");
   }
   const lacking = missingInput(p, w);

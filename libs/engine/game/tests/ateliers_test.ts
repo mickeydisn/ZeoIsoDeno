@@ -6,6 +6,7 @@ import { assert, assertEquals } from "@std/assert";
 import { parse, serialize } from "../save.ts";
 import { flowOf, give, hamlet, FIBRE, pass, perMin, put, R, sim, TREES, why } from "./hameau.ts";
 import { flows } from "../flows.ts";
+import { fullByProduct, outputRoom, workshopWhy } from "../workshops.ts";
 
 // ---------- tests ----------
 
@@ -211,4 +212,44 @@ Deno.test("relais : une réserve pleine qui prend l'objet le dit (reserve_full),
   s.placed.find((p) => p.id === h.id.pile)!.store = [{ id: "stone", n: 60 }];
   s = pass(s, 5);
   assertEquals(s.citizens.find((z) => z.id === porter.id)!.why?.code, "reserve_full");
+});
+
+// ---------- by-products (sawdust, ash): their own heap, and the workshop stops when it is full ----------
+
+const byRules = (() => {
+  const rules = structuredClone(R);
+  rules.items.push({ ...rules.items.find((i) => i.id === "rope")!, id: "sawdust", name: "Sciure" });
+  const w = rules.builds.find((b) => b.id === "ropewalk")!.workshop!;
+  w.out = [{ id: "rope", n: 1 }, { id: "sawdust", n: 1 }];
+  w.byCap = 3;
+  return rules;
+})();
+
+Deno.test("sous-produit : son tas plein arrête l'atelier, avec sa raison ; vidé, il repart", () => {
+  const w = byRules.builds.find((b) => b.id === "ropewalk")!.workshop!;
+  const at = (store: { id: string; n: number }[]) => ({ store }) as Parameters<typeof outputRoom>[0];
+  // the by-product does not take the place of the product: 8 ropes are the limit, sawdust apart
+  assert(outputRoom(at([{ id: "rope", n: 7 }, { id: "sawdust", n: 2 }]), w));
+  assert(!outputRoom(at([{ id: "rope", n: 8 }]), w));
+  assert(!outputRoom(at([{ id: "sawdust", n: 3 }]), w));
+  assertEquals(fullByProduct(at([{ id: "sawdust", n: 3 }]), w), "sawdust");
+
+  const h = hamlet([["pile", "woodpile", 14], ["cordier", "ropewalk", 6]], { fiber: 30 });
+  const s = pass(h.s, 60);
+  const shop = s.placed.find((p) => p.id === h.id.cordier)!;
+  shop.input = [{ id: "fiber", n: 12 }];
+  shop.store = [{ id: "sawdust", n: 3 }];
+  const stopped = workshopWhy(s, byRules, shop);
+  assertEquals(stopped?.code, "byproduct_full");
+  assertEquals(stopped?.vars, { item: "Sciure" });
+  shop.store = [{ id: "sawdust", n: 2 }];
+  assertEquals(workshopWhy(s, byRules, shop), null);
+});
+
+Deno.test("sous-produit : sans byCap, deux sorties partagent le tas comme avant", () => {
+  const w = { ...byRules.builds.find((b) => b.id === "ropewalk")!.workshop!, byCap: undefined };
+  const p = { store: [{ id: "sawdust", n: 6 }] } as Parameters<typeof outputRoom>[0];
+  assert(outputRoom(p, w));
+  p.store = [{ id: "sawdust", n: 7 }];
+  assert(!outputRoom(p, w));
 });

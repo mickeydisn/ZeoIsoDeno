@@ -290,6 +290,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         seconds: r.num(x.seconds, `${w}.workshop.seconds`, 10, 0.1, 3600),
         inCap: Math.floor(r.num(x.inCap, `${w}.workshop.inCap`, 20, 1, 10000)),
         outCap: Math.floor(r.num(x.outCap, `${w}.workshop.outCap`, 20, 1, 10000)),
+        ...(x.byCap !== undefined ? { byCap: Math.floor(r.num(x.byCap, `${w}.workshop.byCap`, 8, 1, 10000)) } : {}),
       };
       b.workshop = ws;
     }
@@ -490,6 +491,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       else oreOf.set(item, u.id);
     }
   }
+  if (rules.builds.some((b) => b.workshop?.byCap !== undefined) && !("byproduct_full" in rules.texts)) r.bad("texts.byproduct_full", "missing (some workshop has a by-product)");
   if (oreOf.size && !("ore_unknown" in rules.texts)) r.bad("texts.ore_unknown", "missing (some research opens an ore)");
 
   checkNoDeadEnd(r, rules);
