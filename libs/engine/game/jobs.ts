@@ -6,7 +6,7 @@ import type { Ctx } from "./ctx.ts";
 import { routeLength } from "./graph.ts";
 import { buildOf, nameOf } from "./rules.ts";
 import { accepts, crewOf, isOff, priorityOf, wantedOf } from "./conf.ts";
-import { depotRoom, goTo, routeBetween, why } from "./walking.ts";
+import { depotRoom, fullWhy, goTo, routeBetween, why } from "./walking.ts";
 import type { Citizen, Placed, Why } from "./types.ts";
 
 /** The linked depot with room that is the shortest way from the post. */
@@ -36,7 +36,7 @@ export function noDepotWhy(c: Ctx, postId: number, item?: string): Why {
   const linkedOnes = depots.filter((d) => routeBetween(c, postId, d.id));
   if (!linkedOnes.length) return why("no_path_depot");
   if (item !== undefined && !linkedOnes.some((d) => accepts(d, item))) return why("nowhere_to_store");
-  return why("depot_full", { build: buildOf(c.rules, linkedOnes[0].build)?.name ?? "" });
+  return fullWhy(c.rules, linkedOnes.find((d) => item === undefined || accepts(d, item)) ?? linkedOnes[0]);
 }
 
 // ---------- jobs ----------
@@ -66,6 +66,16 @@ function cannotTake(c: Ctx, cit: Citizen, post: Placed): { why: Why } | { depot:
   return { depot };
 }
 
+/** The jobs with a free place: those with nobody first, then the places in addition, each by priority. */
+export function placesOpen(c: Ctx): Placed[] {
+  const byPriority = (a: Placed, b: Placed) => priorityOf(b) - priorityOf(a);
+  const jobs = jobsOf(c);
+  return [
+    ...jobs.filter((p) => isOpen(c, p) && !isStaffed(c, p)).sort(byPriority),
+    ...jobs.filter((p) => isOpen(c, p) && isStaffed(c, p)).sort(byPriority),
+  ];
+}
+
 /**
  * Takes a job that the paths link to the hut, or says why not. A building without any worker
  * comes first (the oldest first), then the second carrier of a relay. A post also needs a reserve linked.
@@ -79,11 +89,7 @@ export function findJob(c: Ctx, cit: Citizen) {
   }
   // fair: first one person at every building that has nobody, by priority (2, then 1, then 0; the oldest first),
   // then the places in addition, by priority too
-  const byPriority = (a: Placed, b: Placed) => priorityOf(b) - priorityOf(a);
-  const open = [
-    ...jobs.filter((p) => isOpen(c, p) && !isStaffed(c, p)).sort(byPriority),
-    ...jobs.filter((p) => isOpen(c, p) && isStaffed(c, p)).sort(byPriority),
-  ];
+  const open = placesOpen(c);
   if (!open.length) {
     cit.why = why("post_taken");
     return;

@@ -199,7 +199,7 @@ Deno.test("relais : la mémoire des routes ne change aucun résultat", () => {
   assertEquals(withMemory, without);
 });
 
-Deno.test("relais : une réserve pleine qui prend l'objet le dit (depot_full), ce n'est pas un défaut de sentier", () => {
+Deno.test("relais : une réserve pleine qui prend l'objet le dit (reserve_full), ce n'est pas un défaut de sentier", () => {
   const h = hamlet([["pile", "woodpile", 14], ["cordier", "ropewalk", 6], ["relais", "relay", 10]], { fiber: 30 });
   let s = pass(h.s, 60); // the carriers are at work
   const porter = s.citizens.find((z) => z.job === h.id.relais)!;
@@ -210,5 +210,5 @@ Deno.test("relais : une réserve pleine qui prend l'objet le dit (depot_full), c
   porter.timer = 10;
   s.placed.find((p) => p.id === h.id.pile)!.store = [{ id: "stone", n: 60 }];
   s = pass(s, 5);
-  assertEquals(s.citizens.find((z) => z.id === porter.id)!.why?.code, "depot_full");
+  assertEquals(s.citizens.find((z) => z.id === porter.id)!.why?.code, "reserve_full");
 });

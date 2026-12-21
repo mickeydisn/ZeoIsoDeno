@@ -359,7 +359,10 @@ export type CitizenPhase =
   | "idle" // at home, looking for a job
   | "home" // walking back home
   | "toPost"
-  | "gather"
+  | "gather" // at the post: starts the next piece, or looks for a depot when the load is full
+  | "toPlant" // walking from the post to the plant it will cut
+  | "cut" // at the plant: the cutting gesture, for the real time of a piece
+  | "fromPlant" // walking back to the post with the piece
   | "toDepot"
   | "drop"
   | "work" // a workshop's worker, at the workshop
@@ -408,6 +411,12 @@ export interface Citizen {
   quit?: true;
   /** Game time it took its job (the last one to come is the first to go when the crew is cut). */
   since?: number;
+  /** Extractor: the plant (a tile) it walks to, cuts and brings back from. No other one takes the same. */
+  target?: Point;
+  /** Carrier: the building it took its load from (a reserve, or a workshop's output). */
+  from?: number;
+  /** Carrier: its load fits nowhere for now. It still waits with it, but its place at the relay is open to another. */
+  stuck?: true;
 }
 
 /** One thing made or used, for the "last minute" numbers. */

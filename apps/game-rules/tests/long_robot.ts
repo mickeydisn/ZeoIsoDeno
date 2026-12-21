@@ -132,7 +132,7 @@ function watchReserves(bot: Bot) {
 
 
 async function main() {
-  LIMIT.seconds = Number(Deno.args[0] ?? 240) * 60;
+  LIMIT.seconds = Number(Deno.args.find((a) => !a.startsWith("--")) ?? 240) * 60;
   const { rules, problems } = checkRules(JSON.parse((await readRules(CONFIG_DIR)).prehistoire));
   if (problems.length) throw new Error(JSON.stringify(problems));
   const bot = playFirstGame(rules);
@@ -227,6 +227,28 @@ async function main() {
   console.log("\nà l'arrêt :", f.buildings.filter((b) => b.status !== "ok").map((b) => `${b.build}#${b.id} ${b.status} ${b.why?.code ?? ""}`).join(" | "));
   console.log("réserves :", bot.s.placed.filter((p) => p.build === "woodpile" || p.build === "granary").map((p) => `#${p.id} ${p.store.map((x) => x.n + " " + x.id).join(",")}`).join(" | "));
   if (bot.refusals.length) console.log("\nrefus :", bot.refusals.slice(0, 10));
+
+  // the same findings as a JSON file, for the report tool (outils/zeo_robot.py): --json=path
+  const jsonArg = Deno.args.find((a) => a.startsWith("--json="));
+  if (jsonArg) {
+    const st = bot.s.stats;
+    const report = {
+      minutes: Number(mins(bot.time)),
+      age: bot.s.age,
+      citizens: bot.s.citizens.length,
+      // items of the rules that nothing ever produced or crafted
+      neverMade: rules.items.map((i) => i.id).filter((id) => !(st.produced[id] ?? 0) && !(st.crafted[id] ?? 0)),
+      // buildings standing still at the end, with the cause
+      stopped: f.buildings.filter((b) => b.status !== "ok").map((b) => ({ build: b.build, id: b.id, status: b.status, why: b.why?.code ?? "" })),
+      // objectives of the rules not done, and researches not done
+      objectivesMissed: rules.objectives.map((o) => o.id).filter((id) => !bot.s.done.includes(id)),
+      unlocksMissed: rules.unlocks.map((u) => u.id).filter((id) => !bot.s.unlocks.includes(id)),
+      deadTimes: gaps.length,
+      playerWaits: stalls.length,
+      refusals: bot.refusals.length,
+    };
+    Deno.writeTextFileSync(jsonArg.slice("--json=".length), JSON.stringify(report, null, 1));
+  }
 }
 
 if (import.meta.main) await main();
