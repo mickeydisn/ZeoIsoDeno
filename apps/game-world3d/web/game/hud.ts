@@ -268,7 +268,7 @@ export class Hud {
     this.msg.textContent = text;
     this.msg.className = `jeu-msg show ${kind}`;
     clearTimeout(this.msgTimer);
-    this.msgTimer = setTimeout(() => (this.msg.className = "jeu-msg"), MESSAGE_SECONDS * 1000);
+    this.msgTimer = window.setTimeout(() => (this.msg.className = "jeu-msg"), MESSAGE_SECONDS * 1000);
   }
 
   get messageText(): string {
