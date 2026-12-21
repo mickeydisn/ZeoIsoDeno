@@ -24,6 +24,7 @@ export const HUT_DEFAULTS: ParamTree = {
   tusks: 2,
   poles: 6,
   paint: 0,
+  stitches: 5,
   shade: { faceJitter: 0.05, heightAO: 0.18 },
 };
 
@@ -49,8 +50,9 @@ export const hut: BuildingArchetype = {
   defaults: HUT_DEFAULTS,
   palette: {
     hide: "#a37a52", hideB: "#8a6240", hideC: "#b8926a", dark: "#1d1510", bone: "#e6dcc3",
-    stone: "#8a857a", pole: "#5e4630", paint: "#9c3f26",
+    stone: "#8a857a", pole: "#5e4630", paint: "#9c3f26", thread: "#d9c8a4",
   },
+  materials: { hide: "hide", hideB: "hide", hideC: "hide", paint: "hide", dark: "plain", bone: "bone", stone: "rock", pole: "bark", thread: "plain" },
   generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primitive[] {
     const out: Primitive[] = [];
     const rng = subRng(ctx.seed, "hut");
@@ -92,6 +94,18 @@ export const hut: BuildingArchetype = {
       if (paint > 0) out.push(panel(a, b, cut + 0.05, cut + 0.05 + paint, k + 0.033, "paint"));
     }
     const at = (a: number, r: number, z: number): Vec3 => [r * Math.cos(a), r * Math.sin(a), z];
+
+    // stitches over the seams between two hides
+    const stitches = pickInt(params.stitches, rng, 5);
+    for (let i = 1; i < n && stitches > 0; i++) {
+      const a = theta + half + (span * i) / n, wide = 1.03 / Math.cos(span / n / 2);
+      for (let j = 0; j < stitches; j++) {
+        const t = 0.12 + (0.62 * (j + 0.5)) / stitches, f = t * (Math.PI / 2);
+        const r = tipi ? R * (1 - t) * wide : R * Math.cos(f) * wide * 1.015, z = tipi ? H * t : H * Math.sin(f) * 1.03;
+        const tilt = tipi ? Math.atan2(R, H) : f;
+        out.push({ shape: "box", size: [0.012, 0.055, 0.013], role: "thread", pos: at(a, r - 0.004, z), rot: [j % 2 ? 0.45 : -0.45, -tilt, a] });
+      }
+    }
 
     // poles: out of the smoke hole (dome) or all along the cone (tipi)
     const poles = pickInt(params.poles, rng, 6);

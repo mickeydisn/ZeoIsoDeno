@@ -11,6 +11,7 @@
  * (in tiles), z up (in levels); the origin is the centre of the tile, on the ground.
  */
 import type { ParamTree, Vec3 } from "../voxelEnv/types.ts";
+import type { Material } from "./materials.ts";
 
 export type { ParamTree, ParamValue, Vec3 } from "../voxelEnv/types.ts";
 
@@ -46,6 +47,8 @@ export interface KitConf {
   style: "lowpoly" | "rounded" | "voxel";
   description: string;
   palette: Record<string, string>;
+  /** What the roles are made of (materials.ts), for the 3D world's patterns. */
+  materials?: Record<string, Material>;
   params: ParamTree;
 }
 
@@ -105,6 +108,8 @@ export interface LookConf {
 export interface ColoredFace {
   pts: Vec3[];
   color: Vec3;
+  /** What it is made of, when its kit says it. */
+  material?: Material;
 }
 
 /** A row of a look's sheet: one level slice of one variant of one tile type. */

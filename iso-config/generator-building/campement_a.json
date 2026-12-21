@@ -209,7 +209,167 @@
       ],
       "layer": "FP",
       "name": "CampFire",
-      "variants": []
+      "variants": [],
+      "rgb": [
+        140,
+        112,
+        74
+      ]
+    },
+    {
+      "face": [
+        "FP_side",
+        "FP_l",
+        "FP_out",
+        "FP_r"
+      ],
+      "weight": 60,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#d8b97f",
+      "empty": false,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "FP",
+      "name": "CampSlab",
+      "variants": [],
+      "rgb": [
+        134,
+        110,
+        74
+      ]
+    },
+    {
+      "face": [
+        "FP_side",
+        "FP_l",
+        "FP_out",
+        "FP_r"
+      ],
+      "weight": 60,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#d8b97f",
+      "empty": false,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "FP",
+      "name": "CampRack",
+      "variants": [],
+      "rgb": [
+        134,
+        110,
+        74
+      ]
+    },
+    {
+      "face": [
+        "FP_side",
+        "FP_l",
+        "FP_out",
+        "FP_r"
+      ],
+      "weight": 45,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#d8b97f",
+      "empty": false,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "FP",
+      "name": "CampSticks",
+      "variants": [],
+      "rgb": [
+        134,
+        110,
+        74
+      ]
+    },
+    {
+      "face": [
+        "FP_side",
+        "FP_l",
+        "FP_out",
+        "FP_r"
+      ],
+      "weight": 45,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#d8b97f",
+      "empty": false,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "FP",
+      "name": "CampBones",
+      "variants": [],
+      "rgb": [
+        134,
+        110,
+        74
+      ]
+    },
+    {
+      "face": [
+        "FP_side",
+        "FP_l",
+        "FP_out",
+        "FP_r"
+      ],
+      "weight": 30,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#d8b97f",
+      "empty": false,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "FP",
+      "name": "CampGrass",
+      "variants": [],
+      "rgb": [
+        134,
+        110,
+        74
+      ]
     },
     {
       "face": [
@@ -239,15 +399,15 @@
     },
     {
       "face": [
-        "FP_side",
-        "FP_l",
-        "FP_out",
-        "FP_r"
+        "H_outD",
+        "H_out",
+        "H_out",
+        "H_out"
       ],
-      "weight": 60,
+      "weight": 0,
       "allowMove": true,
       "isFrise": true,
-      "color": "#d8b97f",
+      "color": "#c97b5a",
       "empty": false,
       "functions": [
         {
@@ -259,113 +419,14 @@
           "size": 7
         }
       ],
-      "layer": "FP",
-      "name": "CampSlab",
-      "variants": []
-    },
-    {
-      "face": [
-        "FP_side",
-        "FP_l",
-        "FP_out",
-        "FP_r"
-      ],
-      "weight": 60,
-      "allowMove": true,
-      "isFrise": true,
-      "color": "#d8b97f",
-      "empty": false,
-      "functions": [
-        {
-          "func": "lvlAvgSquare",
-          "size": 5
-        },
-        {
-          "func": "lvlAvgSquare",
-          "size": 7
-        }
-      ],
-      "layer": "FP",
-      "name": "CampRack",
-      "variants": []
-    },
-    {
-      "face": [
-        "FP_side",
-        "FP_l",
-        "FP_out",
-        "FP_r"
-      ],
-      "weight": 45,
-      "allowMove": true,
-      "isFrise": true,
-      "color": "#d8b97f",
-      "empty": false,
-      "functions": [
-        {
-          "func": "lvlAvgSquare",
-          "size": 5
-        },
-        {
-          "func": "lvlAvgSquare",
-          "size": 7
-        }
-      ],
-      "layer": "FP",
-      "name": "CampSticks",
-      "variants": []
-    },
-    {
-      "face": [
-        "FP_side",
-        "FP_l",
-        "FP_out",
-        "FP_r"
-      ],
-      "weight": 45,
-      "allowMove": true,
-      "isFrise": true,
-      "color": "#d8b97f",
-      "empty": false,
-      "functions": [
-        {
-          "func": "lvlAvgSquare",
-          "size": 5
-        },
-        {
-          "func": "lvlAvgSquare",
-          "size": 7
-        }
-      ],
-      "layer": "FP",
-      "name": "CampBones",
-      "variants": []
-    },
-    {
-      "face": [
-        "FP_side",
-        "FP_l",
-        "FP_out",
-        "FP_r"
-      ],
-      "weight": 30,
-      "allowMove": true,
-      "isFrise": true,
-      "color": "#d8b97f",
-      "empty": false,
-      "functions": [
-        {
-          "func": "lvlAvgSquare",
-          "size": 5
-        },
-        {
-          "func": "lvlAvgSquare",
-          "size": 7
-        }
-      ],
-      "layer": "FP",
-      "name": "CampGrass",
-      "variants": []
+      "layer": "H",
+      "name": "HutGround",
+      "variants": [],
+      "rgb": [
+        128,
+        104,
+        70
+      ]
     }
   ],
   "layerColor": {

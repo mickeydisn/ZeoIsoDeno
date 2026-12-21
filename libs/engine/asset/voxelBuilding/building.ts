@@ -73,7 +73,7 @@ export function cellsFaces(
       faces.push({ pts: f.pts.map((p) => {
         const q = turnPoint(p, cell.r);
         return [q[0] + cell.x, q[1] + cell.y, q[2]] as Vec3;
-      }), color: f.color });
+      }), color: f.color, ...(f.material && { material: f.material }) });
     }
   }
   return { faces, cells };

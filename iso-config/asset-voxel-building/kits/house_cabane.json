@@ -4,6 +4,7 @@
   "style": "lowpoly",
   "description": "Age 2: walls of upright branches tied together, a thick thatch roof",
   "palette": { "wall": "#8a6a45", "base": "#5a4530", "band": "#c2a56a", "trim": "#5b4128", "post": "#4a3422", "pipe": "#5b4128", "glass": "#2a2018", "lit": "#ffb14a", "door": "#3a2a1c", "roof": "#b89b5c", "roofBase": "#8f743f", "panel": "#5b4128" },
+  "materials": { "wall": "bark", "base": "bark", "band": "bark", "trim": "bark", "post": "bark", "door": "wood", "roof": "thatch", "roofBase": "thatch" },
   "params": {
     "wall": {
       "thick": 0.09,

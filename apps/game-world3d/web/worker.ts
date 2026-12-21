@@ -50,7 +50,7 @@ self.onmessage = (ev: MessageEvent<WorkerIn>) => {
       info.ms += performance.now() - t1;
     }
     const city = info ? { roads: info.roads, buildings: info.buildings, real: info.placed.length, meshes, ms: info.ms } : null;
-    const buffers = [...cellsBuffers(cells), ...meshes.flatMap((m) => [m.positions.buffer, m.normals.buffer, m.colors.buffer, m.index.buffer])];
+    const buffers = [...cellsBuffers(cells), ...meshes.flatMap((m) => [m.positions.buffer, m.normals.buffer, m.colors.buffer, m.fx.buffer, m.index.buffer])];
     postMessage({ id, gen, cells, city, ms: performance.now() - t0 }, { transfer: buffers });
   } catch (e) {
     postMessage({ id, gen, error: (e as Error).message });

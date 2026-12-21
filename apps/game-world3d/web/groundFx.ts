@@ -1,18 +1,51 @@
 /// <reference lib="dom" />
 /**
- * A grain on the ground, so a biome is not one flat colour: value noise of
- * the world position, in three sizes (a few tiles, one tile, a quarter of a
- * tile), that lightens or darkens the colour by up to ± strength / 2. Computed
- * in the shader (no texture to load), on the ground's three materials.
+ * The look of the ground, computed in the shader (no texture to load), on its
+ * three materials:
+ * - the grain: value noise of the world position (strength `uGrain`, 0 = off);
+ * - painted grass: soft patches of sage, olive, ochre and bare earth over the
+ *   map's own colours, blades and small stones from near; brown ground (a camp)
+ *   is trodden earth with a ragged grassy edge;
+ * - roads: trodden earth with ruts and pebbles, or cobbles (`PALETTE.road.paved`),
+ *   with a crisp, uneven edge;
+ * - water: deep blue-green, soft reflections, a light line along the bank.
+ *
+ * Roads and water come from the mesh's attribute `aMask` (chunks.ts): (road,
+ * water, light of the occlusion, depth). Between a road tile and a grass tile
+ * it passes 0.5, where the shader cuts it, moved a little by a noise. Colours:
+ * `look/palette.ts`.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import { PALETTE } from "./look/palette.ts";
 
-/** Strength (0 = off) and size (cycles per unit) of the grain, shared by the materials. */
+/** Strength (0 = off) and size of the grain, tiles per 3D unit and time, shared by the materials. */
 export interface GroundUniforms {
   uGrain: { value: number };
   uGrainScale: { value: number };
+  /** Tiles per 3D unit (the world's grain): the patterns stay the same from far. */
+  uTiles: { value: number };
+  /** Seconds, for the water. */
+  uTime: { value: number };
 }
+
+/** The colours, from the palette. */
+const color = (hex: number) => ({ value: new THREE.Color(hex) });
+const PAINT = {
+  uSauge: color(PALETTE.grass.sauge),
+  uOlive: color(PALETTE.grass.olive),
+  uOcre: color(PALETTE.grass.ocre),
+  uTerre: color(PALETTE.grass.terre),
+  uRefLight: { value: PALETTE.grass.refLight },
+  uRoadStone: color(PALETTE.road.stone),
+  uRoadMortar: color(PALETTE.road.mortar),
+  uRoadEarth: color(PALETTE.road.earth),
+  uPaved: { value: PALETTE.road.paved },
+  uWShallow: color(PALETTE.water.shallow),
+  uWDeep: color(PALETTE.water.deep),
+  uWFoam: color(PALETTE.water.foam),
+  uWSky: color(PALETTE.water.sky),
+};
 
 const VERTEX = /* glsl */ `
   {
@@ -21,22 +54,149 @@ const VERTEX = /* glsl */ `
     gw = instanceMatrix * gw;
 #endif
     vGroundWorld = (modelMatrix * gw).xyz;
+    vMask = aMask;
   }
 `;
 
 const NOISE = /* glsl */ `
 uniform float uGrain;
 uniform float uGrainScale;
+uniform float uTiles;
+uniform float uTime;
+uniform vec3 uSauge, uOlive, uOcre, uTerre;
+uniform float uRefLight;
+uniform float uPaved;
+uniform vec3 uRoadStone, uRoadMortar, uRoadEarth;
+uniform vec3 uWShallow, uWDeep, uWFoam, uWSky;
 varying vec3 vGroundWorld;
+varying vec4 vMask;
 float gHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float gNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(gHash(i), gHash(i + vec2(1.0, 0.0)), u.x), mix(gHash(i + vec2(0.0, 1.0)), gHash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
+
+// Trodden earth: stains, ruts, pebbles
+vec3 gEarth(vec3 c, vec2 t, float px) {
+  float fine = 1.0 - smoothstep(0.008, 0.03, px), mid = 1.0 - smoothstep(0.05, 0.16, px);
+  c *= 0.82 + 0.36 * (gNoise(t * 1.3) * 0.6 + gNoise(t * 4.7 + 3.0) * 0.4);
+  c *= 1.0 + (gNoise(t * 26.0) - 0.5) * 0.26 * fine;
+  c *= 1.0 - 0.2 * smoothstep(0.62, 0.8, gNoise(vec2(t.x * 2.0 + t.y * 0.6, t.y * 7.0))) * mid;
+  vec2 q = t / 0.055, id = floor(q), f = fract(q) - 0.5;
+  float h = gHash(id + 2.3);
+  vec2 o = (vec2(gHash(id + 7.1), gHash(id + 4.9)) - 0.5) * 0.5;
+  float peb = step(0.8, h) * (1.0 - smoothstep(0.1 + 0.16 * gHash(id), 0.18 + 0.16 * gHash(id), length((f - o) * vec2(1.0, 1.35))));
+  return mix(c, vec3(0.56, 0.53, 0.47) * (0.75 + 0.5 * gHash(id + 1.0)), peb * fine * 0.85);
+}
+
+// Land: t = place in tiles, px = tiles per screen pixel
+vec3 gLand(vec3 c, vec2 t, float px) {
+  float L = dot(c, vec3(0.299, 0.587, 0.114));
+  // sand, rock and snow keep their colour, a little softer
+  vec3 muted = mix(vec3(L), c, 0.82) * vec3(1.02, 1.0, 0.96);
+  float leafy = smoothstep(0.03, 0.16, c.g - c.b) * smoothstep(-0.10, 0.02, c.g - c.r);
+  float dry = smoothstep(0.0, 0.14, c.r - c.g * 0.82);
+  float A = gNoise(t * 0.035), B = gNoise(t * 0.11 + 17.0), C = gNoise(t * 0.3 + 41.0);
+  float mid = 1.0 - smoothstep(0.10, 0.30, px);
+  float fine = 1.0 - smoothstep(0.03, 0.07, px);
+  vec3 target = mix(uSauge, uOlive, smoothstep(0.30, 0.70, A));
+  float oc = clamp(dry * 0.85 + smoothstep(0.62, 0.80, B) * 0.5, 0.0, 1.0);
+  target = mix(target, uOcre, oc);
+  target = mix(target, uTerre, smoothstep(0.78, 0.9, C) * 0.55);
+  float F1 = gNoise(t * 1.7 + 5.0), F2 = gNoise(t * 6.0 + 9.0);
+  target *= 1.0 + (F1 - 0.5) * 0.14 * mid + (F2 - 0.5) * 0.14 * fine;
+  target = mix(target, uOlive * 0.85, smoothstep(0.7, 0.9, F2) * 0.15 * fine);
+  // blades: short strokes that lean here and there, a darker foot between tufts
+  float near = 1.0 - smoothstep(0.005, 0.02, px);
+  vec2 b = t + (vec2(gNoise(t * 3.0), gNoise(t * 3.0 + 9.0)) - 0.5) * 0.16;
+  float blade = gNoise(vec2(b.x * 120.0, b.y * 27.0)) * 0.55 + gNoise(vec2(b.x * 66.0 + b.y * 18.0 + 5.0, b.y * 44.0 - b.x * 15.0)) * 0.45;
+  target *= 1.0 + (blade - 0.5) * 0.7 * near;
+  target = mix(target, target * vec3(1.22, 1.2, 0.9), smoothstep(0.66, 0.8, blade) * near * 0.7);
+  target *= 1.0 - 0.1 * smoothstep(0.5, 0.9, gNoise(t * 3.4 + 31.0)) * mid;
+  // the biome's light stays: a forest floor is darker than a meadow
+  target *= mix(1.0, L / uRefLight, 0.85);
+  // the map's own green counts for half; brown ground is earth, its edge eaten by tufts
+  target = mix(target, muted * (target / max(vec3(0.05), vec3(dot(target, vec3(0.299, 0.587, 0.114))))) * 0.5 + target * 0.5, 0.35);
+  float brown = smoothstep(0.02, 0.10, c.r - c.g) * smoothstep(0.08, 0.2, c.r - c.b) * (1.0 - smoothstep(0.62, 0.75, L));
+  float tuft = (gNoise(t * 5.0) - 0.5) * 0.7 + (gNoise(t * 17.0) - 0.5) * 0.4;
+  float grassy = smoothstep(0.35, 0.65, leafy + tuft * (1.0 - abs(leafy * 2.0 - 1.0)) * 1.4);
+  return mix(mix(muted, gEarth(c, t, px), brown), target, grassy);
+}
+
+// Cobbles (22 cm when a tile is 3 m) in broken rows, slabs of one metre from farther
+vec3 gCobbles(vec2 t, float px) {
+  vec2 q = t / 0.33;
+  float rowS = floor(q.y);
+  q.x += rowS * 0.37;
+  vec2 fq = fract(q);
+  float hs = gHash(vec2(floor(q.x), rowS) + 3.1);
+  vec3 slab = uRoadStone * (0.9 + 0.2 * hs) * vec3(1.0 + (hs - 0.5) * 0.06, 1.0, 1.0 - (hs - 0.5) * 0.08);
+  float lineS = min(min(fq.x, 1.0 - fq.x), min(fq.y, 1.0 - fq.y));
+  float fadeS = 1.0 - smoothstep(0.04, 0.12, px);
+  slab = mix(slab, uRoadMortar * 0.95, (1.0 - smoothstep(0.02, 0.055, lineS)) * fadeS);
+
+  float fadeC = 1.0 - smoothstep(0.015, 0.042, px);
+  if (fadeC <= 0.0) return slab;
+  vec2 p = t / 0.075;
+  float row = floor(p.y);
+  float rh = gHash(vec2(row, 1.7));
+  p.x = p.x * (0.8 + 0.4 * rh) + rh * 31.0 + row * 0.5;
+  vec2 id = vec2(floor(p.x), row);
+  vec2 f = fract(p);
+  float h = gHash(id + 0.5);
+  vec2 d2 = abs(f - 0.5) * 2.0;
+  float e = max(d2.x, d2.y);
+  vec3 stone = uRoadStone * (0.80 + 0.32 * h) * mix(vec3(1.0), vec3(1.06, 0.99, 0.90), gHash(id + 9.1));
+  stone *= 1.0 - 0.22 * smoothstep(0.45, 0.85, e);
+  stone *= 1.0 - 0.18 * step(0.9, gHash(id + 4.4));
+  vec3 cob = mix(stone, uRoadMortar * 0.9, smoothstep(0.82, 0.95, e));
+  return mix(slab, cob, fadeC);
+}
+
+// Water: depth d, place t in tiles, direction to the camera v
+vec3 gWater(vec2 t, float d, vec3 v) {
+  vec3 w = mix(uWShallow, uWDeep, d);
+  float rip = gNoise(t * 3.0 + vec2(uTime * 0.12, uTime * 0.07)) * 0.6 + gNoise(t * 7.0 - vec2(uTime * 0.09, uTime * 0.11)) * 0.4;
+  w *= 0.93 + 0.14 * smoothstep(0.35, 0.75, rip);
+  float fres = pow(1.0 - clamp(v.y, 0.0, 1.0), 3.0);
+  w = mix(w, uWSky, 0.03 + 0.34 * fres);
+  float glint = smoothstep(0.80, 0.95, gNoise(t * 14.0 + vec2(uTime * 0.3, uTime * 0.2)));
+  return w + uWSky * glint * (0.04 + 0.1 * fres);
+}
 `;
 
 const FRAGMENT = /* glsl */ `
+  {
+    vec2 gt = vGroundWorld.xz * uTiles;
+    // a screen pixel in tiles and the masks' slopes: before any branch
+    float gpx = fwidth(gt.x) + fwidth(gt.y);
+    float rv = vMask.x + (gNoise(gt * 2.7) - 0.5) * 0.34 + (gNoise(gt * 9.0) - 0.5) * 0.12;
+    float wv = vMask.y + (gNoise(gt * 2.3 + 11.0) - 0.5) * 0.30 + (gNoise(gt * 7.0 + 3.0) - 0.5) * 0.10;
+    float aaR = fwidth(rv) * 0.7 + 0.01, aaW = fwidth(wv) * 0.7 + 0.01;
+
+    vec3 col = gLand(diffuseColor.rgb, gt, gpx);
+    if (vMask.x > 0.25) {
+      float road = smoothstep(0.5 - aaR, 0.5 + aaR, rv);
+      float rim = road * (1.0 - smoothstep(0.58 - aaR, 0.58 + aaR, rv));
+      vec3 rc = mix(gEarth(uRoadEarth * 1.12, gt, gpx), gCobbles(gt, gpx), uPaved);
+      rc = mix(rc, uRoadEarth, smoothstep(0.62, 0.82, gNoise(gt * 0.9 + 3.0)) * 0.35);
+      rc = mix(rc, uRoadEarth * 0.8, rim * 0.85);
+      col = mix(col, rc * vMask.z, road);
+    }
+    if (vMask.y > 0.2) {
+      float wm = smoothstep(0.5 - aaW, 0.5 + aaW, wv);
+      // the bank: wet dark earth, then a light line on the water
+      float wet = smoothstep(0.3, 0.5, wv) * (1.0 - wm);
+      col = mix(col, col * 0.78, wet * 0.6);
+      vec3 view = normalize(cameraPosition - vGroundWorld);
+      vec3 wc = gWater(gt, vMask.w, view);
+      float shore = wm * (1.0 - smoothstep(0.56, 0.74, wv));
+      wc = mix(wc, uWFoam, shore * 0.6);
+      col = mix(col, wc * vMask.z, wm);
+    }
+    diffuseColor.rgb = col;
+  }
   if (uGrain > 0.0) {
     vec2 gp = vGroundWorld.xz * uGrainScale;
     float g = gNoise(gp * 0.25) * 0.35 + gNoise(gp) * 0.4 + gNoise(gp * 4.0) * 0.25;
@@ -44,13 +204,16 @@ const FRAGMENT = /* glsl */ `
   }
 `;
 
-/** Adds the grain to a ground material (Lambert or Phong). */
+/** Adds the painted ground to a ground material (Lambert or Phong). */
 export function addGrain(mat: THREE.Material, u: GroundUniforms): void {
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uGrain = u.uGrain;
     shader.uniforms.uGrainScale = u.uGrainScale;
+    shader.uniforms.uTiles = u.uTiles;
+    shader.uniforms.uTime = u.uTime;
+    Object.assign(shader.uniforms, PAINT);
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vGroundWorld;")
+      .replace("#include <common>", "#include <common>\nvarying vec3 vGroundWorld;\nattribute vec4 aMask;\nvarying vec4 vMask;")
       .replace("#include <project_vertex>", `#include <project_vertex>\n${VERTEX}`);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>\n${NOISE}`)

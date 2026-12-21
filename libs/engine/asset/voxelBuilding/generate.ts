@@ -16,6 +16,7 @@ import type { BuildingConfig, TileDef } from "../../generator/building/types.ts"
 import { BUILDING_ARCHETYPES } from "./archetypes.ts";
 import { tileShape } from "./edges.ts";
 import { MAX_VARIANTS } from "./conf.ts";
+import { envMaterial } from "./materials.ts";
 import { autoStoreys } from "./storeys.ts";
 import type { ColoredFace, KitConf, LookConf, LookPalette, ParamTree, TileShape, Vec3 } from "./types.ts";
 
@@ -136,7 +137,10 @@ export function tileFaces(
     const base = color(f.role);
     const z = f.pts.reduce((s, p) => s + p[2], 0) / f.pts.length;
     const k = (1 - ao * (1 - Math.max(0, Math.min(1, z)))) * (1 + jitter * (rng() * 2 - 1));
-    return { pts: f.pts, color: [base[0] * k, base[1] * k, base[2] * k] as Vec3 };
+    const face: ColoredFace = { pts: f.pts, color: [base[0] * k, base[1] * k, base[2] * k] as Vec3 };
+    const material = f.role.startsWith("env.") ? envMaterial(f.role) : plan.kit.materials?.[f.role] ?? arch.materials?.[f.role];
+    if (material) face.material = material;
+    return face;
   });
 }
 

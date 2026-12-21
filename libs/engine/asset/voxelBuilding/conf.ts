@@ -8,6 +8,7 @@
 import { VOXEL_BUILDING_CONF_VERSION } from "../../config/paths.ts";
 import { checkTree, formatTree, inlineTree, orderedKeys } from "../voxelEnv/conf.ts";
 import { BUILDING_ARCHETYPES } from "./archetypes.ts";
+import { isMaterial, type Material, MATERIALS } from "./materials.ts";
 import type { KitConf, LayerLook, LookConf, LookPalette, ParamTree, Storeys, TileLook } from "./types.ts";
 
 export { VOXEL_BUILDING_CONF_VERSION };
@@ -48,13 +49,22 @@ export function checkKit(raw: unknown): { conf: KitConf; problems: string[] } {
     if (typeof c === "string" && COLOR_RE.test(c)) palette[role] = c.toLowerCase();
     else problems.push(`palette.${role}: a colour "#rrggbb"`);
   }
+  const materials: Record<string, Material> = {};
+  if (src.materials !== undefined && !isObj(src.materials)) problems.push("materials: must be an object");
+  for (const [role, m] of Object.entries(isObj(src.materials) ? src.materials : {})) {
+    if (isMaterial(m)) materials[role] = m;
+    else problems.push(`materials.${role}: one of ${MATERIALS.join(", ")}`);
+  }
   const params = checkTree(src.params, arch?.defaults, "params", problems);
-  return { conf: { version: VOXEL_BUILDING_CONF_VERSION, archetype, style: "lowpoly", description, palette, params }, problems };
+  const conf: KitConf = { version: VOXEL_BUILDING_CONF_VERSION, archetype, style: "lowpoly", description, palette, params };
+  if (Object.keys(materials).length) conf.materials = materials;
+  return { conf, problems };
 }
 
 export function formatKit(conf: KitConf): string {
   const arch = BUILDING_ARCHETYPES.get(conf.archetype);
   const roles = orderedKeys(conf.palette, arch?.palette);
+  const mats = orderedKeys(conf.materials ?? {}, arch?.palette);
   const palette = roles.length ? `{ ${roles.map((r) => `${JSON.stringify(r)}: ${JSON.stringify(conf.palette[r])}`).join(", ")} }` : "{}";
   return [
     "{",
@@ -63,6 +73,7 @@ export function formatKit(conf: KitConf): string {
     `${IND}"style": ${JSON.stringify(conf.style)},`,
     `${IND}"description": ${JSON.stringify(conf.description)},`,
     `${IND}"palette": ${palette},`,
+    ...(mats.length ? [`${IND}"materials": { ${mats.map((r) => `${JSON.stringify(r)}: ${JSON.stringify(conf.materials![r])}`).join(", ")} },`] : []),
     `${IND}"params": ${formatTree(conf.params, arch?.defaults, 1)}`,
     "}",
   ].join("\n") + "\n";

@@ -10,6 +10,7 @@ import { generateWithRetries, withSteps } from "@iso-engine/generator/building/p
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import { cellsFaces, type LayoutCell, layoutCells } from "@iso-engine/asset/voxelBuilding/building.ts";
 import { facesMesh } from "@iso-engine/asset/voxelBuilding/generate.ts";
+import { materialId } from "@iso-engine/asset/voxelBuilding/materials.ts";
 import type { KitConf, LookConf } from "@iso-engine/asset/voxelBuilding/types.ts";
 import type { ModelConf } from "@iso-engine/asset/voxelEnv/types.ts";
 import type { BuildingMaker, MapCityWorld } from "@iso-engine/generator/city/mapWorld.ts";
@@ -35,11 +36,12 @@ const MAX_STEP = 2;
 /** Tries of the generator per building (other seeds: other start rotations). */
 const ATTEMPTS = 3;
 
-/** Marks a tile as covered by a building (what the city's preview buildings do). */
-function cover(world: MapCityWorld, t: Tile, id: number, lvl: number): void {
+/** Marks a tile as covered by a building (what the city's preview buildings do); `rgb`: its ground's colour. */
+function cover(world: MapCityWorld, t: Tile, id: number, lvl: number, rgb?: [number, number, number]): void {
   t.building = { toJsonInfo: () => ({ possibleFace: [], isFaceConfigured: false, isFaceConfiguredType: "", computePosibleFace: [], score: 0, building: null }) };
   world.noteBuild(t, id + 1);
   t.lvl = lvl;
+  if (rgb) t.color = [...rgb];
 }
 
 /** How often a building comes: 1 / (its smallest size)², so cottages are common and citadels (about 1 s to grow) rare. */
@@ -85,7 +87,8 @@ export function realBuildings(
     }
     spent += performance.now() - t0;
     if (!cells.length) return opts.fallback(world, x, y, id, type);
-    for (const c of cells) cover(world, world.getTile(c.x, c.y), id, lvl);
+    const rgb = new Map(pick.building.listFaceKey.map((d) => [d.name, d.rgb]));
+    for (const c of cells) cover(world, world.getTile(c.x, c.y), id, lvl, rgb.get(c.tile));
     return cells.length;
   };
 }
@@ -111,11 +114,11 @@ export interface BuildingMesh {
   id: number;
   look: string;
   lvl: number;
-  /** No bricks nor roof tiles on it (hides, bones), and no wall stretch. */
-  plain: boolean;
   positions: Float32Array;
   normals: Float32Array;
   colors: Float32Array;
+  /** Two numbers per vertex: its material (`materialId`) and a random number of its face, 0 to 1. */
+  fx: Float32Array;
   index: Uint32Array;
 }
 
@@ -152,6 +155,13 @@ export function buildingMeshes(placed: PlacedBuilding[], d: VoxelData, lvlAt: (x
     const { faces } = cellsFaces(look, b, d.kits, p.cells, { seed: p.seed, envModels: d.envModels });
     if (!faces.length) continue;
     const m = facesMesh(faces);
+    // facesMesh gives each face its own vertices, in the faces' order
+    const fx = new Float32Array((m.positions.length / 3) * 2);
+    let v = 0;
+    faces.forEach((f, i) => {
+      const id = materialId(f.material), roll = ((Math.imul(i + 1, 2654435761) ^ p.seed) >>> 0) / 0x100000000;
+      for (let k = 0; k < f.pts.length; k++, v++) fx[v * 2] = id, fx[v * 2 + 1] = roll;
+    });
     // map (x E, y S, z up) -> page (x, z up as y, y as z): a mirror, so the triangles turn the other way
     const pos = new Float32Array(m.positions.length), nor = new Float32Array(m.normals.length);
     for (let i = 0; i < pos.length; i += 3) {
@@ -160,9 +170,9 @@ export function buildingMeshes(placed: PlacedBuilding[], d: VoxelData, lvlAt: (x
     }
     const index = new Uint32Array(m.index.length);
     for (let i = 0; i < index.length; i += 3) index[i] = m.index[i], index[i + 1] = m.index[i + 2], index[i + 2] = m.index[i + 1];
-    const plain = Object.values(look.layers).some((l) => d.kits[l.kit]?.archetype === "hut");
-    if (!plain) stretchWalls(pos, nor, index, WALL_STRETCH);
-    out.push({ id: p.id, look: p.look, plain, lvl: lvlAt(p.cells[0].x, p.cells[0].y), positions: pos, normals: nor, colors: m.colors, index });
+    const round = Object.values(look.layers).some((l) => d.kits[l.kit]?.archetype === "hut");
+    if (!round) stretchWalls(pos, nor, index, WALL_STRETCH);
+    out.push({ id: p.id, look: p.look, fx, lvl: lvlAt(p.cells[0].x, p.cells[0].y), positions: pos, normals: nor, colors: m.colors, index });
   }
   return out;
 }

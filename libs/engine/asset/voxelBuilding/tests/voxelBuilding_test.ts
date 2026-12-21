@@ -173,3 +173,15 @@ Deno.test("huts: a doorway on the door side, above the ground, both kinds", () =
     assert(dark.length > 0 && dark.every((f) => f.pts.every((p) => p[1] <= 0.02)), `${kind}: the doorway is on the N side`);
   }
 });
+
+Deno.test("materials: a kit's, over its archetype's; kept by the format; unknown ones refused", () => {
+  const raw = { ...defaultKit("house"), materials: { wall: "plaster", roof: "tiles" } };
+  const { conf, problems } = checkKit(raw);
+  assertEquals(problems, []);
+  assertEquals(checkKit(JSON.parse(formatKit(conf))).conf.materials, { wall: "plaster", roof: "tiles" });
+  const faces = tileFaces(LOOK, plan(conf, ["H_out", "H_l", "H_eq", "H_r"], 1, NO_RANDOM), 0);
+  assert(faces.some((f) => f.material === "plaster") && faces.some((f) => f.material === undefined));
+  assert(tileFaces(LOOK, plan(defaultKit("hut"), ["H_outD", "H_out", "H_out", "H_out"]), 0).some((f) => f.material === "hide"));
+  assert(checkKit({ ...raw, materials: { wall: "cheese" } }).problems.length > 0);
+  assert(!formatKit(defaultKit("house")).includes("materials")); // a kit without them keeps its file
+});

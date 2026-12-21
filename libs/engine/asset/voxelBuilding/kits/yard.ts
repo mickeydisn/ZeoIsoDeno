@@ -143,6 +143,7 @@ export const yard: BuildingArchetype = {
   label: "Yard: a slab and props or Voxel Environment models (env:<model>) set apart",
   defaults: YARD_DEFAULTS,
   palette: { plate: "#9aa1ab", metal: "#bfc7d1", band: "#f2a52c", crate: "#c9a46a", trim: "#8f7350", log: "#7a5636", stone: "#8a857a", ash: "#3a3430", fire: "#ff8a2a", flame: "#ffd76a", hide: "#a37a52", bone: "#e6dcc3" },
+  materials: { log: "bark", stone: "rock", ash: "rock", fire: "fire", flame: "fire", hide: "hide", bone: "bone", crate: "wood", trim: "wood" },
   generate(params: ParamTree, _shape: TileShape, ctx: KitContext): Primitive[] {
     const out: Primitive[] = [];
     const rng = subRng(ctx.seed, "yard");

@@ -35,6 +35,7 @@ export const BUILDING_FIELD_HELP: Record<string, string> = {
   sag: "how differently the hides hang (0 = smooth)",
   stones: "stones on the foot of the hides",
   tusks: "tusks: the first two frame the door, the others lean on the hut",
+  stitches: "stitches along each seam between two hides (0 = none)",
   poles: "poles coming out at the top",
   paint: "height of the painted line on the hides (0 = none)",
   kind: "hut: dome or tipi; roof: hip, dome, flat or none; fence: rails, panel, mesh or bars",

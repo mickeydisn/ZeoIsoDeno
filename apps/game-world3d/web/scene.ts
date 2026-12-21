@@ -43,8 +43,6 @@ export class Scene3D {
   /** The city's real buildings (Voxel Building looks), one mesh each. */
   private real = new THREE.Group();
   private realMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
-  /** The same with no bricks nor roof tiles (huts of hides). */
-  private plainMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
   /** Earth under the world and around its edge. */
   private base: THREE.Mesh | null = null;
   private fog = new THREE.Fog(SKY, 1000, 3000);
@@ -428,9 +426,10 @@ export class Scene3D {
       g.setAttribute("position", new THREE.BufferAttribute(b.positions, 3));
       g.setAttribute("normal", new THREE.BufferAttribute(b.normals, 3));
       g.setAttribute("color", new THREE.BufferAttribute(b.colors, 3));
+      g.setAttribute("aFx", new THREE.BufferAttribute(b.fx, 2));
       g.setIndex(new THREE.BufferAttribute(b.index, 1));
       g.computeBoundingSphere();
-      const mesh = new THREE.Mesh(g, b.plain ? this.plainMaterial : this.realMaterial);
+      const mesh = new THREE.Mesh(g, this.realMaterial);
       mesh.position.y = this.world.top(b.lvl);
       mesh.castShadow = mesh.receiveShadow = this.effects.shadows;
       mesh.name = b.look;
