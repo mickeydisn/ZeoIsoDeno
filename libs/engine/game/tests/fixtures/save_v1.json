@@ -1,0 +1,327 @@
+{
+ "version": 1,
+ "world": {
+  "id": "default",
+  "arrival": {
+   "x": -100,
+   "y": 0
+  }
+ },
+ "seed": 7,
+ "draws": 2,
+ "time": 130,
+ "age": 1,
+ "player": {
+  "x": 0,
+  "y": 0
+ },
+ "inventory": {
+  "size": 13,
+  "slots": [
+   {
+    "id": "wood",
+    "n": 18
+   },
+   {
+    "id": "wood",
+    "n": 20
+   },
+   {
+    "id": "wood",
+    "n": 20
+   },
+   {
+    "id": "wood",
+    "n": 20
+   },
+   {
+    "id": "stone",
+    "n": 20
+   },
+   {
+    "id": "stone",
+    "n": 20
+   },
+   {
+    "id": "stone",
+    "n": 4
+   },
+   {
+    "id": "fiber",
+    "n": 16
+   },
+   {
+    "id": "fiber",
+    "n": 20
+   },
+   {
+    "id": "fiber",
+    "n": 20
+   },
+   {
+    "id": "rope",
+    "n": 10
+   }
+  ]
+ },
+ "tools": [],
+ "placed": [
+  {
+   "id": 1,
+   "build": "hut",
+   "x": 0,
+   "y": 0,
+   "r": 0,
+   "cells": [
+    {
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "progress": 1,
+   "built": true,
+   "store": [],
+   "input": [],
+   "worker": null,
+   "supply": null
+  },
+  {
+   "id": 2,
+   "build": "campfire",
+   "x": -2,
+   "y": 3,
+   "r": 0,
+   "cells": [
+    {
+     "x": -2,
+     "y": 3
+    }
+   ],
+   "progress": 1,
+   "built": true,
+   "store": [],
+   "input": [],
+   "worker": null,
+   "supply": null
+  },
+  {
+   "id": 3,
+   "build": "gatherer",
+   "x": 4,
+   "y": 0,
+   "r": 0,
+   "cells": [
+    {
+     "x": 4,
+     "y": 0
+    }
+   ],
+   "progress": 1,
+   "built": true,
+   "store": [],
+   "input": [],
+   "worker": 5,
+   "supply": null
+  },
+  {
+   "id": 4,
+   "build": "woodpile",
+   "x": 2,
+   "y": 2,
+   "r": 0,
+   "cells": [
+    {
+     "x": 2,
+     "y": 2
+    }
+   ],
+   "progress": 1,
+   "built": true,
+   "store": [
+    {
+     "id": "wood",
+     "n": 8
+    }
+   ],
+   "input": [],
+   "worker": null,
+   "supply": null
+  }
+ ],
+ "nextId": 7,
+ "harvested": {},
+ "hits": {},
+ "paths": {
+  "1,0": true,
+  "2,0": true,
+  "3,0": true,
+  "2,1": true
+ },
+ "citizens": [
+  {
+   "id": 5,
+   "name": "Ama",
+   "home": 1,
+   "job": 3,
+   "depot": 4,
+   "phase": "gather",
+   "x": 4,
+   "y": 0,
+   "carry": {
+    "id": "wood",
+    "n": 2
+   },
+   "route": [
+    {
+     "x": 2,
+     "y": 2
+    },
+    {
+     "x": 2,
+     "y": 1
+    },
+    {
+     "x": 3,
+     "y": 0
+    },
+    {
+     "x": 4,
+     "y": 0
+    }
+   ],
+   "leg": 4,
+   "timer": 1.1071428571428577,
+   "why": null
+  },
+  {
+   "id": 6,
+   "name": "Ama",
+   "home": 1,
+   "job": null,
+   "depot": null,
+   "phase": "arriving",
+   "x": -18.299999999999986,
+   "y": 0,
+   "carry": null,
+   "route": [
+    {
+     "x": 0,
+     "y": 0
+    }
+   ],
+   "leg": 0,
+   "timer": 0,
+   "why": null
+  }
+ ],
+ "arrivalAt": null,
+ "queue": [],
+ "research": {
+  "unlock": "hotte",
+  "fed": {
+   "tablet": 2
+  },
+  "acc": 0
+ },
+ "stats": {
+  "produced": {
+   "wood": 8,
+   "rope": 2
+  },
+  "consumed": {
+   "wood": 22,
+   "fiber": 12,
+   "stone": 6,
+   "rope": 2,
+   "tablet": 2
+  },
+  "crafted": {
+   "rope": 2
+  },
+  "recent": [
+   {
+    "t": 79,
+    "item": "wood",
+    "n": 1,
+    "kind": "in",
+    "from": 3
+   },
+   {
+    "t": 87.5,
+    "item": "wood",
+    "n": 1,
+    "kind": "in",
+    "from": 3
+   },
+   {
+    "t": 96,
+    "item": "wood",
+    "n": 1,
+    "kind": "in",
+    "from": 3
+   },
+   {
+    "t": 104.75,
+    "item": "wood",
+    "n": 1,
+    "kind": "in",
+    "from": 3
+   },
+   {
+    "t": 120,
+    "item": "fiber",
+    "n": 3,
+    "kind": "out"
+   },
+   {
+    "t": 120,
+    "item": "fiber",
+    "n": 3,
+    "kind": "out"
+   },
+   {
+    "t": 120.5,
+    "item": "wood",
+    "n": 1,
+    "kind": "in",
+    "from": 3
+   },
+   {
+    "t": 122,
+    "item": "rope",
+    "n": 1,
+    "kind": "in"
+   },
+   {
+    "t": 124,
+    "item": "rope",
+    "n": 1,
+    "kind": "in"
+   },
+   {
+    "t": 124,
+    "item": "tablet",
+    "n": 1,
+    "kind": "out"
+   },
+   {
+    "t": 128,
+    "item": "tablet",
+    "n": 1,
+    "kind": "out"
+   },
+   {
+    "t": 129,
+    "item": "wood",
+    "n": 1,
+    "kind": "in",
+    "from": 3
+   }
+  ]
+ },
+ "done": [
+  "m_wood"
+ ],
+ "unlocks": [],
+ "lastGesture": -1000000000
+}

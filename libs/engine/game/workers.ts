@@ -12,36 +12,30 @@
  */
 import type { Ctx } from "./ctx.ts";
 import { random } from "./ctx.ts";
-import { centerOf, route, routeLength, tileKey } from "./graph.ts";
+import { centerOf, route, tileKey } from "./graph.ts";
+import { bestDepot, findJob, noDepotWhy } from "./jobs.ts";
+import { stepPorter } from "./porters.ts";
 import { buildOf, harvestRuleFor, nameOf } from "./rules.ts";
 import { made, picked } from "./stats.ts";
-import type { BuildDef, Citizen, ExtractorDef, GameEvent, GameState, Placed, Point, Rules, Why } from "./types.ts";
+import {
+  carryOf,
+  depotRoom,
+  goTo,
+  MAX_STEP,
+  placedOf,
+  postsFactor,
+  release,
+  RETRY,
+  routeBetween,
+  stockTotal,
+  walk,
+  why,
+} from "./walking.ts";
+import { stepWorkshops, workshopWhy } from "./workshops.ts";
+import type { Citizen, ExtractorDef, GameEvent, GameState, Placed, Rules } from "./types.ts";
 
-/** How often (game seconds) a waiting citizen looks again. */
-const RETRY = 1;
-/** A step of the simulation is never longer than this, so a big `dt` walks the same way as small ones. */
-export const MAX_STEP = 0.25;
-
-const placedOf = (s: GameState, id: number) => s.placed.find((p) => p.id === id);
-
-/** Pieces a carrier takes in one trip: the starting load, or the best research. */
-export function carryOf(s: GameState, rules: Rules): number {
-  let n = rules.settings.carry;
-  for (const id of s.unlocks) {
-    const c = rules.unlocks.find((u) => u.id === id)?.effects.carry;
-    if (c !== undefined && c > n) n = c;
-  }
-  return n;
-}
-
-export const stockTotal = (p: Placed) => p.store.reduce((n, st) => n + st.n, 0);
-
-/** Pieces that still fit in a depot. */
-export function depotRoom(p: Placed, def: BuildDef | undefined): number {
-  return Math.max(0, (def?.capacity ?? 0) - stockTotal(p));
-}
-
-const why = (code: string, vars?: Why["vars"]): Why => ({ code, ...(vars ? { vars } : {}) });
+// what other files import from here
+export { carryOf, depotRoom, MAX_STEP, stockTotal };
 
 /** Pure version: `state` is not touched. */
 export function tickCitizens(state: GameState, dt: number, rules: Rules): { state: GameState; events: GameEvent[] } {
@@ -58,6 +52,7 @@ export function tickCitizens(state: GameState, dt: number, rules: Rules): { stat
 export function stepCitizens(c: Ctx, dt: number) {
   arrivals(c);
   for (const cit of c.s.citizens) stepCitizen(c, cit, dt);
+  stepWorkshops(c, dt);
 }
 
 // ---------- arrivals ----------
@@ -126,33 +121,6 @@ function arrivals(c: Ctx) {
 
 // ---------- one citizen ----------
 
-/** Walks along the route; true when the end is reached. */
-function walk(c: Ctx, cit: Citizen, dt: number): boolean {
-  let reach = c.rules.settings.citizenSpeed * dt;
-  while (cit.leg < cit.route.length) {
-    const to = cit.route[cit.leg];
-    const dx = to.x - cit.x, dy = to.y - cit.y;
-    const d = Math.hypot(dx, dy);
-    if (d <= reach) {
-      cit.x = to.x;
-      cit.y = to.y;
-      reach -= d;
-      cit.leg++;
-    } else {
-      cit.x += dx / d * reach;
-      cit.y += dy / d * reach;
-      return false;
-    }
-  }
-  return true;
-}
-
-function goTo(cit: Citizen, phase: Citizen["phase"], points: Point[]) {
-  cit.phase = phase;
-  cit.route = points;
-  cit.leg = 1; // point 0 is where the citizen already stands (the middle of a building)
-  cit.timer = 0;
-}
 
 function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
   const s = c.s;
@@ -175,10 +143,32 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
     }
     case "toPost": {
       if (!walk(c, cit, dt)) return;
-      cit.phase = "gather";
       cit.timer = 0;
+      const role = cit.job === null ? undefined : buildOf(c.rules, placedOf(s, cit.job)?.build ?? "")?.role;
+      if (role === "workshop") cit.phase = "work";
+      else if (role === "relay") {
+        cit.phase = "wait";
+        cit.at = cit.job;
+        cit.timer = RETRY; // look for a trip at once
+      } else cit.phase = "gather";
       return;
     }
+    case "work": {
+      // a workshop's worker stays at it; the workshop itself makes the pieces (see workshops.ts)
+      const work = cit.job === null ? undefined : placedOf(s, cit.job);
+      if (!work || !buildOf(c.rules, work.build)?.workshop) return release(c, cit);
+      cit.timer += dt;
+      if (cit.timer < RETRY) return;
+      cit.timer = 0;
+      cit.why = workshopWhy(s, c.rules, work, (_s, a, b) => routeBetween(c, a, b));
+      return;
+    }
+    case "wait":
+    case "toSource":
+    case "toWork":
+    case "toStore":
+    case "handle":
+      return stepPorter(c, cit, dt);
     case "gather": {
       const post = cit.job === null ? undefined : placedOf(s, cit.job);
       const ex = post && buildOf(c.rules, post.build)?.extractor;
@@ -192,7 +182,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       if (carry.n < cap) {
         cit.why = null;
         cit.timer += dt;
-        const unit = 60 / ex.perMin;
+        const unit = 60 / (ex.perMin * postsFactor(s, c.rules));
         while (cit.timer >= unit && carry.n < cap) {
           // a piece comes from a real plant near the post, which is then taken from the world
           const took = takeFromGround(c, post, ex);
@@ -287,7 +277,8 @@ function takeFromGround(c: Ctx, post: Placed, ex: ExtractorDef): "ok" | "regrow"
   const s = c.s;
   let best: { x: number; y: number; d: number; n: number; regrow: number | null } | null = null;
   let coming = false;
-  for (const pl of near(post.x, post.y, ex.radius)) {
+  const mid = centerOf(post); // a big post (3 x 3) takes from the plants around its middle
+  for (const pl of near(mid.x, mid.y, ex.radius)) {
     const rule = harvestRuleFor(c.rules, pl.sheet, pl.label);
     if (!rule?.gives || rule.gives.id !== ex.item) continue;
     const until = s.harvested[tileKey(pl.x, pl.y)];
@@ -295,7 +286,7 @@ function takeFromGround(c: Ctx, post: Placed, ex: ExtractorDef): "ok" | "regrow"
       if (until !== null) coming = true;
       continue;
     }
-    const d = Math.hypot(pl.x - post.x, pl.y - post.y);
+    const d = Math.hypot(pl.x - mid.x, pl.y - mid.y);
     if (!best || d < best.d || (d === best.d && (pl.x < best.x || (pl.x === best.x && pl.y < best.y)))) {
       best = { x: pl.x, y: pl.y, d, n: rule.gives.n, regrow: rule.regrow };
     }
@@ -310,109 +301,4 @@ function takeFromGround(c: Ctx, post: Placed, ex: ExtractorDef): "ok" | "regrow"
   } else s.hits[key] = taken;
   c.events.push({ type: "plantTaken", post: post.id, x: best.x, y: best.y, item: ex.item, done, regrow: best.regrow });
   return "ok";
-}
-
-/** The citizen leaves its post (it was lost or the way is cut) and walks home. */
-function release(c: Ctx, cit: Citizen) {
-  const post = cit.job === null ? undefined : placedOf(c.s, cit.job);
-  if (post && post.worker === cit.id) post.worker = null;
-  cit.job = null;
-  cit.depot = null;
-  const home = placedOf(c.s, cit.home);
-  cit.phase = "home";
-  cit.route = home ? [centerOf(home)] : [];
-  cit.leg = 0;
-  cit.timer = 0;
-}
-
-/** The linked depot with room that is the shortest way from the post. */
-function bestDepot(c: Ctx, postId: number): Placed | null {
-  let best: Placed | null = null;
-  let bestLen = Infinity;
-  for (const d of c.s.placed) {
-    const def = buildOf(c.rules, d.build);
-    if (!d.built || def?.role !== "depot") continue;
-    if (depotRoom(d, def) <= 0) continue;
-    const r = route(c.s, postId, d.id);
-    if (!r) continue;
-    const len = routeLength(r);
-    if (len < bestLen) {
-      best = d;
-      bestLen = len;
-    }
-  }
-  return best;
-}
-
-/** Why a full-handed citizen finds no depot. */
-function noDepotWhy(c: Ctx, postId: number): Why {
-  const depots = c.s.placed.filter((d) => d.built && buildOf(c.rules, d.build)?.role === "depot");
-  if (!depots.length) return why("no_depot_built");
-  const linkedOnes = depots.filter((d) => route(c.s, postId, d.id));
-  if (!linkedOnes.length) return why("no_path_depot");
-  return why("depot_full", { build: buildOf(c.rules, linkedOnes[0].build)?.name ?? "" });
-}
-
-// ---------- jobs ----------
-
-/** Takes a post that the paths link to the hut and to a depot, or says why not. */
-function findJob(c: Ctx, cit: Citizen) {
-  const s = c.s;
-  const free = s.placed.filter((p) => p.built && buildOf(c.rules, p.build)?.role === "post");
-  const open = free.filter((p) => p.worker === null);
-  if (!free.length) {
-    cit.why = why("no_post");
-    return;
-  }
-  if (!open.length) {
-    cit.why = why("post_taken");
-    return;
-  }
-  let reason: Why = why("no_path_home");
-  for (const post of open) {
-    const ex = buildOf(c.rules, post.build)!.extractor!;
-    const toHome = route(s, cit.home, post.id);
-    if (!toHome) {
-      reason = why("no_path_home", { build: buildOf(c.rules, post.build)!.name });
-      continue;
-    }
-    if (post.supply !== null && post.supply < ex.need) {
-      reason = why(ex.fewCode ?? "few_trees", { n: post.supply, need: ex.need });
-      continue;
-    }
-    if (post.empty === "plants_gone") {
-      reason = why("plants_gone", { item: nameOf(c.rules, ex.item) });
-      continue;
-    }
-    const depot = bestDepotAny(c, post.id);
-    if (!depot) {
-      reason = noDepotWhy(c, post.id);
-      continue;
-    }
-    post.worker = cit.id;
-    cit.job = post.id;
-    cit.depot = depot.id;
-    cit.why = null;
-    goTo(cit, "toPost", toHome);
-    c.events.push({ type: "citizenWorks", id: cit.id, post: post.id });
-    return;
-  }
-  cit.why = reason;
-}
-
-/** A linked depot, even a full one (a full depot only makes the citizen wait). */
-function bestDepotAny(c: Ctx, postId: number): Placed | null {
-  let best: Placed | null = null;
-  let bestLen = Infinity;
-  for (const d of c.s.placed) {
-    if (!d.built || buildOf(c.rules, d.build)?.role !== "depot") continue;
-    const r = route(c.s, postId, d.id);
-    if (!r) continue;
-    const len = routeLength(r);
-    if (len < bestLen) {
-      best = d;
-      bestLen = len;
-    }
-  }
-  return best;
 }
