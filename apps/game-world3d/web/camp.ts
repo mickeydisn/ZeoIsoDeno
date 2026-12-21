@@ -1,7 +1,7 @@
 /**
  * The first age's camp, in place of the city: huts in a ring round a fire,
  * their doors towards it, on trodden earth, thin trails going out. Asked by
- * `camp` in a generator-city config. Pure (no DOM): runs in the worker.
+ * `camp` in a generator-city config; with no hut it is a bare clearing. Pure (no DOM): runs in the worker.
  */
 import type { CampConf } from "@iso-engine/generator/city/conf.ts";
 import type { MapCityWorld } from "@iso-engine/generator/city/mapWorld.ts";
@@ -53,6 +53,8 @@ export function layCamp(
       if (to !== t.lvl) t.lvl = to;
     }
   }
+  // no hut asked: the start of a game, where nothing is built yet (no fire, no trail, no trodden earth)
+  if (!conf.huts) return { roads: 0, buildings: 0 };
   const paint = (px: number, py: number, rgb: [number, number, number]) => {
     if (!wet(px, py)) world.getTile(px, py).color = [...rgb];
   };

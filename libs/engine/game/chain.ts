@@ -260,6 +260,7 @@ export function balanceIssues(rules: Rules): BalanceIssue[] {
   const ageUps = new Set(rules.builds.filter((b) => b.ageUp !== undefined).map((b) => b.ageUp));
   const opened = new Set(rules.unlocks.flatMap((u) => u.effects?.builds ?? []));
   for (const b of rules.builds) {
+    if (b.salvage) continue; // a wreck is never in the menu: the start places it
     if (b.age > rules.age && !ageUps.has(b.age)) {
       out.push({ code: "age_jamais", section: "builds", id: b.id, text: `${b.name} demande l'âge ${b.age}, mais aucun bâtiment ne donne cet âge.` });
     }

@@ -1,0 +1,38 @@
+/**
+ * The crashed capsule in the real page: the tutorial starts with "Ta capsule", the player holds the work key (E)
+ * beside it, the capsule goes and the bag gets its pieces; the first picture (800 px wide) is kept.
+ *   deno run -A --no-lock capsule.ts <port> <folder of the pictures>
+ */
+import { checker, launch, wait } from "./lib.ts";
+const [port, out] = Deno.args;
+await Deno.mkdir(out, { recursive: true });
+const b = await launch();
+const c = checker();
+try {
+  const p = await b.newPage();
+  await p.setViewport({ width: 800, height: 450 });
+  p.on("pageerror", (x: any) => c.check("page sans erreur", false, x.message));
+  await p.goto(`http://127.0.0.1:${port}/game-world3d/?jeu&direct`, { waitUntil: "domcontentloaded" });
+  await p.waitForFunction(() => (globalThis as any).__jeu?.session && document.querySelector(".jeu-tuto:not([hidden])"), { timeout: 60000 });
+  await wait(3000);
+  const card = () => p.evaluate(() => ({ title: document.querySelector(".jeu-tuto .head b")?.textContent, text: document.querySelector(".jeu-tuto p")?.textContent, keys: [...document.querySelectorAll(".jeu-tuto kbd")].map((k) => k.textContent) }));
+  const st = () => p.evaluate(() => { const s = (globalThis as any).__jeu.session.state; return { capsule: s.placed.filter((q: any) => q.build === "capsule").length, bag: Object.fromEntries(["nail", "rope", "torch", "bread", "fiber"].map((id) => [id, s.inventory.slots.filter((x: any) => x.id === id).reduce((n: number, x: any) => n + x.n, 0)])), done: s.done }; });
+  let k: any = await card(), s: any = await st();
+  c.check("depart : la capsule est a cote du joueur", s.capsule === 1, s);
+  c.check("le tutoriel commence par la capsule", k.title === "Ta capsule" && /fouiller/.test(k.text ?? ""), k);
+  c.check("la carte nomme la touche de travail (E)", k.keys.includes("E"), k);
+  await p.screenshot({ path: `${out}/depart-800.png` as any });
+  await p.keyboard.down("KeyE");
+  await wait(11000); // the search takes 8 s
+  await p.keyboard.up("KeyE");
+  await wait(800);
+  s = await st(); k = await card();
+  c.check("la capsule a disparu", s.capsule === 0, s);
+  c.check("le sac a recu les objets", s.bag.nail >= 4 && s.bag.rope >= 2 && s.bag.torch >= 2 && s.bag.bread >= 3, s.bag);
+  c.check("la quete m_capsule est faite", s.done.includes("m_capsule"), s.done);
+  c.check("le tutoriel passe a la suite", k.title !== "Ta capsule", k);
+  await p.screenshot({ path: `${out}/apres-fouille-800.png` as any });
+} finally {
+  await b.close();
+  c.finish();
+}

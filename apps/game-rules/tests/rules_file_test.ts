@@ -22,7 +22,7 @@ Deno.test("game rules file: 0 problem on the real prehistoire.json, and its text
     "plank", "cutstone", "bark", "iron_ore", "copper_ore", "coal", "iron_ingot", "copper_ingot", // age 2
     "clay", "brick", "flax", "cloth", "resin", "tar", // âge 2 : argile, lin et résine donnent briques, toile et goudron
     "soot", // âge 2 : la fiole de suie (charbon + argile)
-    "nail", "beam", "grain", "bread", "scroll", // âge 3 : clous, poutre, blé, pain, fiole de métal
+    "nail", "beam", "grain", "bread", "scroll", "torch", "basket", "peg", "thatch", "bucket", "pot", "hinge", "wheel", "lamp", // piquet, chaume, seau, pot, charnière, roue, lampe : âge 3 : clous, poutre, blé, pain, fiole de métal
   ]);
   assert(rules.items.filter((i) => !i.tool).every((i) => i.color), "every item has its colour");
   assertEquals(rules.objectives.filter((o) => o.next === undefined).map((o) => o.line).sort(), ["long", "minute", "phase"]);
