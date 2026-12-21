@@ -151,6 +151,50 @@ try {
     await p.keyboard.press("Escape");
     await wait(300);
     check("Échap ferme les paramètres, pas la pause", !(await visible(".zm-wide")) && (await visible(".zm-pause")));
+    // sauvegardes : 3 emplacements, fichier abîmé refusé, fichier bon rechargé
+    const cost = await ev(() => {
+      const s = (globalThis as any).__jeu.session, times: number[] = [];
+      for (let i = 0; i < 30; i++) { const t = performance.now(); s.save(); s.autoSave(); times.push(performance.now() - t); }
+      times.sort((a, b) => a - b);
+      // a big game: the same save with 5000 paths and 3000 harvested plants
+      const small = s.state, big = structuredClone(small), sizes = [JSON.stringify(small).length], slow: number[] = [];
+      for (let i = 0; i < 5000; i++) big.paths[`${i},${-i}`] = 1;
+      for (let i = 0; i < 3000; i++) big.harvested[`${-i},${i}`] = 1;
+      s.state = big;
+      for (let i = 0; i < 15; i++) { const t = performance.now(); s.save(); s.autoSave(); slow.push(performance.now() - t); }
+      sizes.push(JSON.stringify(big).length);
+      s.state = small;
+      for (let i = 0; i < 3; i++) s.autoSave();
+      s.save();
+      slow.sort((a, b) => a - b);
+      return { median: +times[15].toFixed(2), max: +times[29].toFixed(2), bigMedian: +slow[7].toFixed(2), bigMax: +slow[14].toFixed(2), sizes };
+    });
+    console.log("enregistrement (principal + automatique), ms :", JSON.stringify(cost));
+    check("enregistrer prend moins d'une image (16 ms)", cost.median < 16 && cost.bigMedian < 16, cost);
+    await click("Sauvegardes");
+    check("3 sauvegardes automatiques affichées", (await ev(() => document.querySelectorAll(".zm-auto").length)) === 3);
+    await shot("2c-sauvegardes");
+    const state = () => jeu("JSON.stringify(j.session.state)") as Promise<string>;
+    const before = await state();
+    const pick = async (name: string, text: string) => {
+      await Deno.writeTextFile(`${out}/${name}`, text);
+      await ((await p.$(".zm-save-file")) as any).uploadFile(`${out}/${name}`);
+      await wait(400);
+    };
+    await pick("abime.json", before.slice(0, 80));
+    check("fichier abîmé refusé avec une phrase", await ev(() => !!document.querySelector(".zm-save-error")?.textContent?.includes("abîmé")));
+    check("la partie en cours n'a pas bougé", (await state()) === before);
+    await shot("2d-fichier-abime");
+    await click("Retour");
+    const other = JSON.parse(before);
+    other.inventory.slots = [{ id: "bark", n: 9 }];
+    await pick("bon.json", JSON.stringify(other));
+    await click("Oui, charger");
+    await inGame();
+    await wait(1500);
+    check("fichier bon : la partie chargée est là", (await jeu("j.session.state.inventory.slots[0]?.n")) === 9);
+    await p.keyboard.press("Escape");
+    await wait(400);
     await click("Sauver et revenir au titre");
     await p.waitForSelector(".zm-title:not([hidden])", { timeout: 15000 });
     check("retour au titre", true);

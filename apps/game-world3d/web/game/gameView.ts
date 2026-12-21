@@ -634,6 +634,7 @@ export class GameView {
   forget(): void {
     this.session?.save();
     this.session = null;
+    this.history.clear();
     this.heard = null;
     sound.ambient(false);
     this.applied.clear();
