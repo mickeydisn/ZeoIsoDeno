@@ -5,7 +5,9 @@
  * right side of the bag (bagWindow.ts). It shows and asks; the rules decide.
  */
 import { h } from "../../../../libs/web/dom.ts";
+import { crewFactor, priorityOf, wantedOf } from "@iso-engine/game/conf.ts";
 import { flows, placesOf } from "@iso-engine/game/flows.ts";
+import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import type { BuildDef, GameState, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 import { postsFactor } from "@iso-engine/game/walking.ts";
@@ -51,15 +53,55 @@ export function machineBody(s: GameState, rules: Rules, say: Say, p: Placed): HT
       h("div", { class: "run" }, h("i", { class: "pic", style: { "background-image": `url(${buildIconUrl(def)})` } })),
       h("div", { class: "side" }, h("div", { class: "cell big" }, h("i", { style: { "background-image": `url(${iconUrl(def.extractor.item)})` } })))));
   }
-  const pace = promised(s, rules, def), most = pace[0]?.n ?? 0;
+  // several people go faster: a post adds them up, a workshop a little less
+  const wanted = wantedOf(def, p), speed = w ? crewFactor(Math.max(1, wanted)) : Math.max(1, wanted);
+  const pace = promised(s, rules, def), most = Math.round((pace[0]?.n ?? 0) * speed * 10) / 10;
   if (most) {
     const now = f.producedPerMin, part = Math.min(1, now / most);
     out.push(h("h3", {}, say("ui_pace")), h("div", { class: "pace" }, h("div", { class: "fill" }, h("i", { style: { width: `${Math.round(part * 100)}%` } })), h("b", {}, say("ui_pace_n", { n: now.toLocaleString("fr-FR"), max: most.toLocaleString("fr-FR") }))));
   }
-  const places = placesOf(def), facts = def.extractor ? [say("ui_reach", { n: def.extractor.radius })] : [];
-  if (facts.length) out.push(h("p", { class: "help" }, facts.join(" · ")));
-  out.push(h("h3", {}, `${say("ui_workers")} : ${people.length} / ${places}`), h("div", { class: "stats" }, ...(people.length ? people.map((z) => row(z.name, z.why ? say(z.why.code, z.why.vars) : z.carry?.n ? say("ui_carries", { n: z.carry.n, item: nameOf(rules, z.carry.id) }) : say(z.phase === "toPost" ? "ui_on_way" : "ui_at_work"))) : [row(say("ui_nobody"), "")])));
+  const places = placesOf(def);
+  const slots = Array.from({ length: places }, (_, k) => h("i", { class: k < people.length ? "here" : k < wanted ? "asked" : "" }));
+  out.push(h("div", { class: "crew" }, h("h3", {}, say("ui_crew")), h("div", { class: "slots" }, ...slots),
+    h("button", { type: "button", dataset: { crew: String(wanted - 1) }, disabled: wanted <= 0, title: say("ui_crew_less") }, "−"), h("b", {}, `${wanted} / ${places}`),
+    h("button", { type: "button", dataset: { crew: String(wanted + 1) }, disabled: wanted >= places, title: say("ui_crew_more") }, "+")));
+  out.push(h("div", { class: "stats" }, ...people.map((z) => row(z.name, z.why ? say(z.why.code, z.why.vars) : z.carry?.n ? say("ui_carries", { n: z.carry.n, item: nameOf(rules, z.carry.id) }) : say(z.phase === "toPost" ? "ui_on_way" : "ui_at_work"))),
+    ...(people.length < wanted ? [row(say(s.citizens.length ? "ui_waiting" : "ui_nobody"), "")] : [])));
+  out.push(...settings(s, rules, say, p, def));
   return out;
+}
+
+/** The numbers a workshop can stop at (0: never). */
+const STOPS = [0, 20, 50, 100, 200] as const;
+
+/** What the player can set: on or off, who is served first, and when a workshop has made enough. */
+function settings(s: GameState, rules: Rules, say: Say, p: Placed, def: BuildDef): HTMLElement[] {
+  const pick = (name: string, options: { value: string; text: string; on: boolean }[]) =>
+    h("div", { class: "pick" }, h("span", {}, name), ...options.map((o) => h("button", { type: "button", class: o.on ? "on" : "", dataset: { set: o.value } }, o.text)));
+  const off = p.conf?.off === true, first = priorityOf(p), stop = p.conf?.stopAt ?? 0;
+  return [
+    h("h3", {}, say("ui_settings")),
+    pick(say("ui_run"), [{ value: "off:0", text: say("ui_on"), on: !off }, { value: "off:1", text: say("ui_off"), on: off }]),
+    pick(say("ui_first"), [0, 1, 2].map((n) => ({ value: `priority:${n}`, text: say(`ui_first_${n}`), on: first === n }))),
+    ...(def.workshop ? [pick(say("ui_stop_at"), STOPS.map((n) => ({ value: `stopAt:${n}`, text: n ? String(n) : say("ui_never"), on: stop === n })))] : []),
+  ];
+}
+
+/** How many of an item a reserve can keep back from the carriers; a right click goes to the next. */
+const KEEPS = [0, 10, 20, 50, 100];
+export const nextKeep = (n: number): number => KEEPS[(KEEPS.indexOf(n) + 1) % KEEPS.length];
+
+/** What a reserve takes: every item seen in the game, dark when it is refused, with the number kept back. */
+export function reserveSettings(s: GameState, rules: Rules, say: Say, p: Placed): HTMLElement[] {
+  const only = p.conf?.only, items = rules.items.filter((i) => !i.tool && ((s.stats.produced[i.id] ?? 0) > 0 || count(s.inventory, i.id) > 0 || p.store.some((x) => x.id === i.id) || only?.includes(i.id)));
+  return [
+    h("div", { class: "pick" }, h("span", {}, say("ui_accepts")), h("button", { type: "button", class: only ? "" : "on", dataset: { all: "1" } }, say("ui_all"))),
+    h("div", { class: "grid" }, ...items.map((i) => {
+      const keep = p.conf?.keep?.[i.id] ?? 0, yes = !only || only.includes(i.id);
+      return h("button", { type: "button", class: `cell ${yes ? "" : "closed"}`, dataset: { item: i.id, accept: i.id, keep: String(keep) } }, h("i", { style: { "background-image": `url(${iconUrl(i.id)})` } }), keep ? h("b", {}, `≥${keep}`) : null);
+    })),
+    h("p", { class: "help" }, say("ui_accepts_hint")),
+  ];
 }
 
 /** How far the batch in progress is, 0 to 1. */

@@ -44,6 +44,11 @@ Deno.test("tutorial: a building that stands is not asked again while its quest w
   assertEquals(guide(start({ done: until("pile"), placed }), rules, 9, null)!.id, "post");
 });
 
-Deno.test("tutorial: over once the camp works alone", () => {
-  assertEquals(guide(start({ done: STEPS.flatMap((x) => (x.quest ? [x.quest] : [])) }), rules, 0, null), null);
+Deno.test("tutorial: then people are sent to the post, a second site is made, and it is over", () => {
+  const post = (build: string, conf?: { crew: number }) => ({ id: build.length, build, x: 0, y: 0, r: 0, cells: [{ x: 0, y: 0 }], progress: 1, built: true, store: [], input: [], worker: null, supply: 9, conf });
+  const done = STEPS.flatMap((x) => (x.quest ? [x.quest] : []));
+  const g = guide(start({ done, placed: [post("gatherer")] }), rules, 0, null)!;
+  assertEquals([g.id, g.place], ["crew", 8]);
+  assertEquals(guide(start({ done, placed: [post("gatherer", { crew: 2 })] }), rules, 0, null)!.id, "stonepost");
+  assertEquals(guide(start({ done, placed: [post("gatherer", { crew: 2 }), post("stonepicker")] }), rules, 0, null), null);
 });

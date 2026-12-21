@@ -156,6 +156,7 @@ export class GameView {
       this.hud = new Hud(this.host, r.rules, (code, vars) => say(r.rules, code, vars), {
         craft: (id, n) => this.act({ type: "craft", recipe: id, n }),
         sort: () => this.sortBag(),
+        set: (id, set) => this.act({ type: "configure", id, set }),
         cancel: (i) => this.act({ type: "cancel", index: i }),
         newGame: () => this.newGame(),
         build: (id) => this.pickBuild(id),

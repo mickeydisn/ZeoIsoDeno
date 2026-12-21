@@ -161,7 +161,7 @@
 /* the inventory (E): the bag on the left, crafting or the character on the right */
 .jeu-bag { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 8px; padding: 8px; background: var(--frame); border: 1px solid #0d0d0d; border-radius: 3px; box-shadow: var(--raise), 0 14px 44px rgba(0, 0, 0, .7); pointer-events: auto; font-size: 14px; }
 .jeu-bag[hidden], .jeu-bag .info-box[hidden] { display: none; }
-.jeu-bag .half { display: flex; flex-direction: column; gap: 8px; width: 460px; height: 470px; max-height: 82vh; padding: 8px; box-sizing: border-box; background: var(--well); border-radius: 2px; box-shadow: var(--sink); }
+.jeu-bag .half { display: flex; flex-direction: column; gap: 8px; width: 460px; height: 560px; max-height: 84vh; padding: 8px; box-sizing: border-box; background: var(--well); border-radius: 2px; box-shadow: var(--sink); }
 .jeu-hud .jeu-bag .bar { display: flex; align-items: center; gap: 8px; min-height: 30px; height: auto; background: none; overflow: visible; }
 .jeu-bag .bar h2 { flex: 1; margin: 0; font-size: 16px; color: var(--title); letter-spacing: 0; text-transform: none; }
 .jeu-bag .pages { gap: 0; margin: -8px -8px 0; padding: 0 6px 0 0; background: var(--frame); }
@@ -211,6 +211,19 @@
 .jeu-bag .make .fill i, .jeu-bag .pace .fill i { background: linear-gradient(#8fd06a, #5b9a3c); }
 .jeu-bag .pace { display: flex; align-items: center; gap: 12px; }
 .jeu-bag .pace .fill { flex: 1; }
+.jeu-bag .machine { display: flex; flex-direction: column; gap: 7px; }
+.jeu-bag .crew { display: flex; align-items: center; gap: 8px; }
+.jeu-bag .crew h3 { margin: 0; }
+.jeu-bag .crew .slots { flex: 1; display: flex; gap: 4px; }
+.jeu-bag .crew .slots i { width: 20px; height: 26px; background: radial-gradient(circle at 50% 28%, var(--p, #4a4a4a) 0 5px, transparent 6px), radial-gradient(ellipse at 50% 100%, var(--p, #4a4a4a) 0 10px, transparent 11px); }
+.jeu-bag .crew .slots .here { --p: #8fd06a; }
+.jeu-bag .crew .slots .asked { --p: #e0b040; }
+.jeu-hud .jeu-bag .crew button { width: 34px; height: 30px; padding: 0; font-size: 20px; line-height: 1; }
+.jeu-bag .crew b { min-width: 42px; text-align: center; }
+.jeu-bag .pick { display: flex; align-items: center; gap: 3px; }
+.jeu-bag .pick span { width: 88px; color: var(--dim); }
+.jeu-hud .jeu-bag .pick button { flex: 1; padding: 4px 6px; }
+.jeu-hud .jeu-bag .pick button.on, .jeu-hud .jeu-bag .bar button.on { background: var(--accent); color: #1a140c; font-weight: 600; }
 .jeu-bag .info-box { position: absolute; left: 0; top: 0; z-index: 3; width: max-content; min-width: 210px; max-width: 320px; padding: 0 0 8px; background: var(--frame); border: 1px solid #0d0d0d; border-radius: 2px; box-shadow: 0 8px 24px rgba(0, 0, 0, .75); pointer-events: none; }
 .jeu-bag .info-box h4 { margin: 0 0 6px; padding: 6px 10px; background: #e8cf9f; color: #1a140c; font-size: 15px; }
 .jeu-bag .info-box p { margin: 3px 10px; }

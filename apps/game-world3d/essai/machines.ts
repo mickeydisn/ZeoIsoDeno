@@ -21,7 +21,7 @@ try {
     s.nextId = 500; s.age = 2; s.inventory.size = 30; s.inventory.slots = [{ id: "wood", n: 20 }, { id: "wood", n: 20 }, { id: "stone", n: 12 }];
     put(100, "hut", -5, -3); put(101, "carpenter", -2, -3); put(102, "gatherer", 1, -3, { supply: 9 }); put(103, "woodpile", 1, 1, { store: [{ id: "wood", n: 14 }, { id: "rope", n: 5 }] });
     for (let x = -5; x < 6; x++) s.paths[`${X + x},${Y - 1}`] = true;
-    [["Ama", 101, "work"], ["Tolo", 102, "gather"]].forEach(([name, job, phase], i) => { s.citizens.push({ id: 200 + i, name, home: 100, job, depot: null, phase, x: X, y: Y, carry: null, route: [], leg: 0, timer: 0, why: null }); s.placed.find((q: any) => q.id === job).worker = 200 + i; });
+    [["Ama", 101, "work"], ["Tolo", 102, "gather"], ["Kira", null, "idle"]].forEach(([name, job, phase], i) => { s.citizens.push({ id: 200 + i, name, home: 100, job, depot: null, phase, x: X, y: Y, carry: null, route: [], leg: 0, timer: 0, why: null }); if (job) s.placed.find((q: any) => q.id === job).worker = 200 + i; });
     S.dispatch({ type: "tick", dt: 0.1 });
   });
   await wait(800);
@@ -32,7 +32,12 @@ try {
   await click(101); check("a click opens its window", await p.evaluate(() => !!document.querySelector(".jeu-bag:not([hidden]) .make")));
   await wait(4000); await p.screenshot({ path: `${out}/1-charpentier.png` as any });
   check("the bar of the batch moves", await p.evaluate(() => parseFloat((document.querySelector("[data-cycle]") as any).style.width) > 5));
+  await p.click("[data-crew=\"2\"]"); await wait(1500); const crew = await p.evaluate(() => (globalThis as any).__jeu.session.state.citizens.filter((z: any) => z.job === 101).length); check("+ sends a second person", crew === 2, crew);
+  await p.click("[data-set=\"stopAt:50\"]"); await p.click("[data-set=\"priority:2\"]"); await wait(300); const conf = await p.evaluate(() => (globalThis as any).__jeu.session.state.placed.find((x: any) => x.id === 101).conf); check("the settings are kept", conf.stopAt === 50 && conf.priority === 2 && conf.crew === 2, conf);
+  await p.screenshot({ path: `${out}/4-equipe.png` as any });
   await p.keyboard.press("Escape"); await wait(250); await click(102); await wait(200); await p.screenshot({ path: `${out}/2-poste.png` as any });
   await p.keyboard.press("Escape"); await wait(250); await click(103); await wait(200); await p.screenshot({ path: `${out}/3-reserve.png` as any });
+  await p.click("[data-sets]"); await wait(250); await p.click("[data-accept=wood]"); await wait(200); await p.click("[data-accept=wood]", { button: "right" }); await wait(300);
+  const only = await p.evaluate(() => (globalThis as any).__jeu.session.state.placed.find((x: any) => x.id === 103).conf); check("a reserve takes only wood, and keeps 10", only?.only?.join() === "wood" && only?.keep?.wood === 10, only); await p.screenshot({ path: `${out}/5-reglages.png` as any });
   await p.keyboard.press("Escape"); await wait(250); await click(103, true, "right"); q = await st(103); check("Ctrl + right click empties the reserve", !q.store.length, q);
 } finally { await b.close(); }
