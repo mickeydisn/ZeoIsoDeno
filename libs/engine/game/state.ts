@@ -16,7 +16,7 @@ import { cloneForTick } from "./clone.ts";
 import type { Ctx } from "./ctx.ts";
 import { add, canAdd, count, emptyInventory, missing, pay, remove, resize, room } from "./inventory.ts";
 import { centerOf, route, tileKey } from "./graph.ts";
-import { updateObjectives } from "./objectives.ts";
+import { offeredPlans, openOrders, stepOrder, updateObjectives } from "./objectives.ts";
 import { buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from "./rules.ts";
 import { made, prune, unused, used } from "./stats.ts";
 import { applyConf, crewFactor, crewOf, isOff, placesOf, pruneFlow, wantedOf } from "./conf.ts";
@@ -164,7 +164,7 @@ const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<C
 
 /** The actions that change neither the path tiles nor the cells of a building: the routes kept stay true after them. */
 const KEEPS_ROUTES = new Set<Action["type"]>([
-  "tick", "work", "harvest", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free",
+  "tick", "work", "harvest", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans",
 ]);
 
 /** `fast: false` makes a tick copy the whole state like the other actions (the test compares the two). */
@@ -252,6 +252,14 @@ function handle(c: Ctx, a: Action) {
       return take(c, a.id, a.item, a.n);
     case "tick":
       return tick(c, a.dt);
+    case "takeOrder":
+      return takeOrder(c, a.order);
+    case "dropOrder":
+      return dropOrder(c);
+    case "choosePlan":
+      return choosePlan(c, a.plan);
+    case "refusePlans":
+      return refusePlans(c);
     default:
       throw new Refusal("unknown");
   }
@@ -921,12 +929,58 @@ function stepResearch(c: Ctx, dt: number) {
     r.fed[col.id] = (r.fed[col.id] ?? 0) + 1;
   }
   if (lessonColour(u, r)) return;
-  s.unlocks.push(u.id);
   s.research = null;
-  if (s.kept) delete s.kept[u.id];
-  if (u.effects.bag !== undefined) s.inventory = resize(s.inventory, u.effects.bag);
-  c.events.push({ type: "unlocked", unlock: u.id, builds: u.effects.builds ?? [] });
+  learn(c, u);
   startNext(c);
+}
+
+/** A research is known: by the work of the village, or given by a plan of the capsule. */
+function learn(c: Ctx, u: UnlockDef) {
+  const { s } = c;
+  s.unlocks.push(u.id);
+  if (s.kept) delete s.kept[u.id];
+  // after a plan of the capsule, a smaller bag researched later never shrinks the bigger one
+  if (u.effects.bag !== undefined && (!s.ordersDone || u.effects.bag > s.inventory.size)) s.inventory = resize(s.inventory, u.effects.bag);
+  c.events.push({ type: "unlocked", unlock: u.id, builds: u.effects.builds ?? [] });
+}
+
+// ---------- orders of the capsule ----------
+
+function takeOrder(c: Ctx, id: string) {
+  const { s, rules } = c;
+  if (s.offer && offeredPlans(s, rules).length) throw new Refusal("order_choose");
+  if (s.order) throw new Refusal("order_busy");
+  if (!openOrders(s, rules).some((o) => o.id === id)) throw new Refusal("order_unknown");
+  s.order = { id, held: 0 };
+}
+
+function dropOrder(c: Ctx) {
+  if (!c.s.order) throw new Refusal("order_none");
+  delete c.s.order;
+}
+
+/** No plan is wanted: they all stay to be researched the normal way. */
+function refusePlans(c: Ctx) {
+  const n = offeredPlans(c.s, c.rules).length;
+  if (!n) throw new Refusal("plan_unknown");
+  delete c.s.offer;
+  c.s.plansRefused = (c.s.plansRefused ?? 0) + n;
+}
+
+/**
+ * The plan chosen is known at once, whatever its age and the researches it needs. It leaves the
+ * line of the next researches; if it was the one running, the next one starts.
+ */
+function choosePlan(c: Ctx, id: string) {
+  const { s, rules } = c;
+  const u = unlockOf(rules, id);
+  if (!u || !offeredPlans(s, rules).includes(id)) throw new Refusal("plan_unknown");
+  delete s.offer;
+  s.studies = s.studies.filter((x) => x !== id);
+  const running = s.research?.unlock === id;
+  if (running) s.research = null;
+  learn(c, u);
+  if (running) startNext(c);
 }
 
 /** A fed village: when the meal is due and there is enough of the food in the reserves, the village eats it. */
@@ -973,6 +1027,7 @@ function tick(c: Ctx, dt: number) {
     stepResearch(c, step);
     stepMeal(c);
     stepCitizens(c, step);
+    stepOrder(c, step);
     prune(s, rules);
     pruneFlow(s, rules);
   }
