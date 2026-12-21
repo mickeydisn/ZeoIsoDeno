@@ -14,13 +14,18 @@
 import { buildOn } from "./building.ts";
 import type { Ctx } from "./ctx.ts";
 import { add, canAdd, count, emptyInventory, missing, pay, remove, resize, room } from "./inventory.ts";
-import { centerOf, tileKey } from "./graph.ts";
+import { centerOf, route, tileKey } from "./graph.ts";
 import { updateObjectives } from "./objectives.ts";
 import { buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from "./rules.ts";
 import { made, prune, unused, used } from "./stats.ts";
+import { applyConf, crewFactor, crewOf, isOff, placesOf, pruneFlow, wantedOf } from "./conf.ts";
+import { bestDepotAny, callCrew, takeJob } from "./jobs.ts";
+import { amountOf, bridgeLimit, fedEffect, release } from "./walking.ts";
+import { isWorking, workingCount } from "./workshops.ts";
 import { depotRoom, MAX_STEP, stepCitizens } from "./workers.ts";
 import type {
   Action,
+  BuildConfSet,
   BuildDef,
   GameEvent,
   GameState,
@@ -28,13 +33,15 @@ import type {
   Job,
   Placed,
   Point,
+  ResearchRun,
   Rules,
   Stack,
+  UnlockDef,
   WorldView,
 } from "./types.ts";
 
 /** The save format. `save.ts` migrates older ones. */
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
 
 export interface NewGameOptions {
   seed?: number;
@@ -67,10 +74,12 @@ export function newGame(rules: Rules, options: NewGameOptions = {}): GameState {
     arrivalAt: null,
     queue: [],
     research: null,
+    studies: [],
     stats: { produced: {}, consumed: {}, crafted: {}, recent: [] },
     done: [],
     unlocks: [],
     lastGesture: -1e9,
+    seen: [],
   };
 }
 
@@ -96,22 +105,50 @@ export function hitsNeeded(rule: HarvestRule, s: GameState): number {
   return Math.max(1, Math.ceil(rule.hits / speed));
 }
 
-/** Where a research stands, and what it waits for. */
+/**
+ * The vial the next lesson takes: one lesson takes the colours together, in the proportion of the
+ * cost, so it is the colour that is the most behind (the smallest `used / asked`; the first one on a tie).
+ */
+export function lessonColour(u: UnlockDef, r: ResearchRun): Stack | null {
+  let best: Stack | null = null;
+  let ratio = Infinity;
+  for (const st of u.cost) {
+    const done = r.fed[st.id] ?? 0;
+    if (done >= st.n) continue;
+    if (done / st.n < ratio) {
+      best = st;
+      ratio = done / st.n;
+    }
+  }
+  return best;
+}
+
+/** The schools that can teach now: built, with their master at work. */
+const teachingSchools = (s: GameState, rules: Rules) =>
+  s.placed.filter((p) => p.built && buildOf(rules, p.build)?.school && isWorking(s, p));
+
+/** Where a research stands, and what it waits for (the colour that is missing, when one is). */
 export function researchStatus(s: GameState, rules: Rules) {
   const r = s.research;
   const u = r && unlockOf(rules, r.unlock);
   if (!r || !u) return null;
-  const next = u.cost.find((st) => (r.fed[st.id] ?? 0) < st.n);
+  const next = lessonColour(u, r);
   const need = u.cost.reduce((n, st) => n + st.n, 0);
-  const fed = u.cost.reduce((n, st) => n + (r.fed[st.id] ?? 0), 0);
-  const waiting = next && count(s.inventory, next.id) < 1
+  const fed = u.cost.reduce((n, st) => n + Math.min(st.n, r.fed[st.id] ?? 0), 0);
+  const waiting = next && count(s.inventory, next.id) < 1 && !teachingSchools(s, rules).some((p) => amountOf(p.input, next.id) >= 1)
     ? { code: "research_wait", vars: { item: nameOf(rules, next.id), n: fed, need } }
     : null;
   return { unlock: u.id, fed, need, waiting };
 }
 
 class Refusal {
-  constructor(readonly code: string, readonly vars: Record<string, string | number> = {}) {}
+  /** `keep`: the refusal still keeps what it learned (the state is not given back untouched). */
+  constructor(readonly code: string, readonly vars: Record<string, string | number> = {}, readonly keep = false) {}
+}
+
+/** An ore that a research still keeps closed. */
+function oreLocked(s: GameState, rules: Rules, item: string): boolean {
+  return rules.unlocks.some((u) => u.effects.ores?.includes(item) && !s.unlocks.includes(u.id));
 }
 
 // ---------- reduce ----------
@@ -130,6 +167,14 @@ export function reduce(
   rules: Rules,
   view?: WorldView,
 ): { state: GameState; events: GameEvent[] } {
+  // `move` is sent at every frame and changes one field: no copy of the whole state (the lists stay the same objects,
+  // which also keeps the memory of the routes below valid)
+  if (action.type === "move") {
+    if (!finite(action.x, action.y)) {
+      return { state, events: [{ type: "refused", action: "move", reason: "unknown", text: say(rules, "unknown") }] };
+    }
+    return { state: { ...state, player: { x: action.x, y: action.y } }, events: [] };
+  }
   const c: Ctx = { s: structuredClone(state), rules, events: [], view };
   const memory = ROUTE_MEMORY.get(state.paths);
   if (memory && memory.placed === state.placed) c.routes = memory.routes;
@@ -137,14 +182,19 @@ export function reduce(
     handle(c, action);
   } catch (e) {
     if (!(e instanceof Refusal)) throw e;
+    if (e.keep) {
+      // this refusal taught something (an ore was touched): keep it
+      updateObjectives(c);
+      return { state: c.s, events: [...c.events, { type: "refused", action: action.type, reason: e.code, text: say(rules, e.code, e.vars) }] };
+    }
     // a refusal changes nothing: give back the state we were given
     return {
       state,
       events: [{ type: "refused", action: action.type, reason: e.code, text: say(rules, e.code, e.vars) }],
     };
   }
-  if (action.type !== "move") updateObjectives(c);
-  if ((action.type === "tick" || action.type === "move") && c.routes) ROUTE_MEMORY.set(c.s.paths, { placed: c.s.placed, routes: c.routes });
+  updateObjectives(c);
+  if (action.type === "tick" && c.routes) ROUTE_MEMORY.set(c.s.paths, { placed: c.s.placed, routes: c.routes });
   return { state: c.s, events: c.events };
 }
 
@@ -170,6 +220,22 @@ function handle(c: Ctx, a: Action) {
       return paths(c, a.tiles, a.on);
     case "research":
       return research(c, a.unlock);
+    case "study":
+      return study(c, a.unlock);
+    case "unstudy":
+      return unstudy(c, a.index);
+    case "restudy":
+      return restudy(c, a.from, a.to);
+    case "stopResearch":
+      return stopResearch(c);
+    case "stamp":
+      return stamp(c, a.ids, a.dx, a.dy);
+    case "configure":
+      return configure(c, a.id, a.set);
+    case "assign":
+      return assign(c, a.citizen, a.post);
+    case "free":
+      return free(c, a.citizen);
     case "deposit":
       return deposit(c, a.id, a.item, a.n);
     case "take":
@@ -198,6 +264,11 @@ function harvest(c: Ctx, a: Extract<Action, { type: "harvest" }>) {
   if (key in s.harvested) throw new Refusal("already_cut");
   const rule = harvestRuleFor(rules, a.sheet, a.label);
   if (!rule || !rule.gives) throw new Refusal("nothing_here");
+  if (oreLocked(s, rules, rule.gives.id)) {
+    // the player touches an ore that is still unknown: refused, but now seen
+    if (!s.seen.includes(rule.gives.id)) s.seen.push(rule.gives.id);
+    throw new Refusal("ore_unknown", {}, true);
+  }
   const reach = rules.settings.harvestReach;
   if (s.player && dist(s.player, a) > reach + 0.5) throw new Refusal("far", { n: reach });
   if (s.time - s.lastGesture < rules.settings.gestureSeconds * 0.9) throw new Refusal("gesture_busy");
@@ -342,15 +413,21 @@ function stepQueue(c: Ctx, dt: number) {
 // ---------- place and build ----------
 
 function place(c: Ctx, a: Extract<Action, { type: "place" }>) {
+  placeOne(c, a, true);
+}
+
+/** Puts one building site on the map (`reach`: the player must be near it). Returns it. */
+function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean): Placed {
   const { s, rules } = c;
   const def = buildOf(rules, a.build);
   if (!def) throw new Refusal("unknown");
   if (!finite(a.x, a.y, a.r)) throw new Refusal("unknown");
   if (!availableBuilds(s, rules).some((b) => b.id === def.id)) throw new Refusal("age_low", { build: def.name });
+  if (def.extractor && oreLocked(s, rules, def.extractor.item)) throw new Refusal("ore_unknown");
   if (def.max !== undefined && s.placed.filter((p) => p.build === def.id).length >= def.max) {
     throw new Refusal("too_many", { build: def.name, n: def.max });
   }
-  if (s.player && dist(s.player, a) > rules.settings.placeReach) throw new Refusal("far", { n: rules.settings.placeReach });
+  if (reach && s.player && dist(s.player, a) > rules.settings.placeReach) throw new Refusal("far", { n: rules.settings.placeReach });
   const cells = a.cells?.length ? a.cells.map((p) => ({ x: p.x, y: p.y })) : [{ x: a.x, y: a.y }];
   if (!cells.every((p) => finite(p.x, p.y))) throw new Refusal("unknown");
   const taken = new Set<string>();
@@ -358,6 +435,20 @@ function place(c: Ctx, a: Extract<Action, { type: "place" }>) {
   if (cells.some((p) => taken.has(tileKey(p.x, p.y)) || s.paths[tileKey(p.x, p.y)])) throw new Refusal("ground_taken");
   const blocked = c.view?.blocked?.(cells);
   if (blocked) throw new Refusal(blocked);
+  if (def.needWater && c.view?.water) {
+    // beside the water: one of the tiles around the cells is water
+    const own = new Set(cells.map((p) => tileKey(p.x, p.y)));
+    const ring = new Map<string, Point>();
+    for (const p of cells) {
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          const k = tileKey(p.x + dx, p.y + dy);
+          if (!own.has(k)) ring.set(k, { x: p.x + dx, y: p.y + dy });
+        }
+      }
+    }
+    if (!c.view.water([...ring.values()]).length) throw new Refusal("need_water", { build: def.name });
+  }
   let supply: number | null = null;
   if (def.extractor && c.view?.near) {
     const ex = def.extractor;
@@ -388,6 +479,50 @@ function place(c: Ctx, a: Extract<Action, { type: "place" }>) {
   };
   s.placed.push(p);
   c.events.push({ type: "placed", id: p.id, build: def.id });
+  return p;
+}
+
+/**
+ * The quarter plan: copies the buildings `ids` and the path tiles around them `dx`, `dy` tiles away.
+ * The copies are building sites (the cost is paid now, from the bag). Everything or nothing.
+ */
+function stamp(c: Ctx, ids: number[], dx: number, dy: number) {
+  const { s, rules } = c;
+  if (!Array.isArray(ids) || !ids.length || ids.length > 60 || !finite(dx, dy)) throw new Refusal("unknown");
+  if (!s.unlocks.some((id) => unlockOf(rules, id)?.effects.stamp)) throw new Refusal("need_plan");
+  dx = Math.round(dx);
+  dy = Math.round(dy);
+  if (dx === 0 && dy === 0) throw new Refusal("unknown");
+  const from = [...new Set(ids)].map((id) => placedOf(s, id));
+  if (from.some((p) => !p || !p.built)) throw new Refusal("unknown");
+  const src = from as Placed[];
+  // the player stands near the new quarter
+  let mx = 0, my = 0;
+  for (const p of src) {
+    const m = centerOf(p);
+    mx += m.x;
+    my += m.y;
+  }
+  const mid = { x: mx / src.length + dx, y: my / src.length + dy };
+  if (s.player && dist(s.player, mid) > rules.settings.placeReach * 2) throw new Refusal("far", { n: rules.settings.placeReach * 2 });
+  // the path tiles of the quarter: those inside the frame of the buildings, with 2 tiles around
+  const xs = src.flatMap((p) => p.cells.map((k) => k.x)), ys = src.flatMap((p) => p.cells.map((k) => k.y));
+  const [x0, x1, y0, y1] = [Math.min(...xs) - 2, Math.max(...xs) + 2, Math.min(...ys) - 2, Math.max(...ys) + 2];
+  const tiles: Point[] = [];
+  for (const k of Object.keys(s.paths)) {
+    const [x, y] = k.split(",").map(Number);
+    if (x >= x0 && x <= x1 && y >= y0 && y <= y1) tiles.push({ x: x + dx, y: y + dy });
+  }
+  const made: number[] = [];
+  for (const p of src) {
+    const site = placeOne(c, { type: "place", build: p.build, x: p.x + dx, y: p.y + dy, r: p.r, cells: p.cells.map((k) => ({ x: k.x + dx, y: k.y + dy })) }, false);
+    made.push(site.id);
+  }
+  const taken = new Set<string>();
+  for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
+  const fresh = tiles.filter((t) => !taken.has(tileKey(t.x, t.y)) && !s.paths[tileKey(t.x, t.y)]);
+  if (fresh.length) paths(c, fresh, true);
+  c.events.push({ type: "stamped", ids: made });
 }
 
 /** The player holds E on a building site: `dt` seconds of work. */
@@ -399,6 +534,80 @@ function work(c: Ctx, id: number, dt: number) {
   if (s.player && dist(s.player, centerOf(p)) > rules.settings.workReach + 1) throw new Refusal("far", { n: rules.settings.workReach });
   const def = buildOf(rules, p.build)!;
   buildOn(c, p, def, dt);
+}
+
+/**
+ * Sets a building (see BuildConf). A setting that does not fit the building is refused with its reason,
+ * and nothing changes. A building switched off lets its citizen go: it walks home and looks for another job.
+ */
+function configure(c: Ctx, id: number, set: BuildConfSet) {
+  const { s, rules } = c;
+  const p = placedOf(s, id);
+  if (!p) throw new Refusal("unknown");
+  const no = applyConf(rules, p, set);
+  if (no) throw new Refusal(no.code, no.vars);
+  if (isOff(p)) {
+    for (const z of s.citizens) if (z.job === p.id) release(c, z);
+  } else if (set.crew !== undefined) adjustCrew(c, p);
+  c.events.push({ type: "configured", id });
+}
+
+/**
+ * The crew wanted at `p` changed. More: the nearest free citizens that a path links to it come at once
+ * (else the next one that is freed). Fewer: the last ones that came go, the ones the player sent last of all;
+ * one that carries something puts it down first.
+ */
+function adjustCrew(c: Ctx, p: Placed) {
+  const def = buildOf(c.rules, p.build);
+  if (!def) return;
+  const want = wantedOf(def, p);
+  const crew = crewOf(c.s, p).filter((z) => !z.quit);
+  if (crew.length > want) {
+    const order = [...crew].sort((a, b) => Number(!!a.pinned) - Number(!!b.pinned) || (b.since ?? 0) - (a.since ?? 0) || b.id - a.id);
+    for (const z of order.slice(0, crew.length - want)) {
+      if (z.carry && z.carry.n > 0) z.quit = true;
+      else release(c, z);
+    }
+  } else if (crew.length < want) {
+    for (const z of crewOf(c.s, p)) delete z.quit; // one that was leaving stays: the crew grew again
+    callCrew(c, p);
+  }
+}
+
+/** The player sends this citizen to work at `postId`: it keeps that job (`pinned`). */
+function assign(c: Ctx, id: number, postId: number) {
+  const { s, rules } = c;
+  const cit = s.citizens.find((z) => z.id === id);
+  const post = placedOf(s, postId);
+  const def = post && buildOf(rules, post.build);
+  if (!cit || !post || !def || !post.built || placesOf(def) < 1 || isOff(post)) throw new Refusal("unknown");
+  const crew = crewOf(s, post).filter((z) => z !== cit);
+  if (crew.length >= placesOf(def)) throw new Refusal("post_full", { build: def.name, n: placesOf(def) });
+  if (!route(s, cit.home, post.id)) throw new Refusal("no_path_home", { build: def.name });
+  if (cit.job !== null && cit.job !== post.id) release(c, cit);
+  if (cit.job !== post.id) {
+    const ex = def.extractor;
+    takeJob(c, cit, post, ex ? bestDepotAny(c, post.id, ex.item) : null);
+  }
+  delete cit.quit;
+  cit.pinned = true;
+  // one more person is wanted here now (the crew the player asked for may be smaller)
+  if (crewOf(s, post).length > wantedOf(def, post)) {
+    const normal = def.role === "relay" ? placesOf(def) : Math.min(1, placesOf(def));
+    const crewNow = crewOf(s, post).length;
+    if (crewNow === normal) delete post.conf?.crew;
+    else (post.conf ??= {}).crew = crewNow;
+    if (post.conf && !Object.keys(post.conf).length) delete post.conf;
+  }
+  c.events.push({ type: "assigned", citizen: id, post: postId });
+}
+
+/** The player takes this citizen off its job: it goes home, and the automatic choice may give it another. */
+function free(c: Ctx, id: number) {
+  const cit = c.s.citizens.find((z) => z.id === id);
+  if (!cit || cit.job === null) throw new Refusal("unknown");
+  release(c, cit);
+  c.events.push({ type: "freed", citizen: id });
 }
 
 /** Takes a building back, whole or not: what it cost and what it holds go to the bag, or nothing changes. */
@@ -465,7 +674,7 @@ function paths(c: Ctx, tiles: Point[], on: boolean) {
     const cost = bridgeCost(s, rules);
     if (on) {
       if (cost === undefined) throw new Refusal("need_bridge");
-      if (water > rules.settings.bridgeMax) throw new Refusal("too_much_water", { n: rules.settings.bridgeMax });
+      if (water > bridgeLimit(s, rules)) throw new Refusal("too_much_water", { n: bridgeLimit(s, rules) });
       const price = [{ id: "wood", n: water * cost }];
       const miss = price[0].n > 0 ? missing(s.inventory, price) : null;
       if (miss) throw new Refusal("not_enough", { item: nameOf(rules, miss.id), need: miss.need, have: miss.have });
@@ -493,7 +702,7 @@ function paths(c: Ctx, tiles: Point[], on: boolean) {
 function depotOf(c: Ctx, id: number) {
   const p = placedOf(c.s, id);
   const def = p && buildOf(c.rules, p.build);
-  if (!p || !def || !p.built || (def.role !== "depot" && def.role !== "workshop")) throw new Refusal("no_depot");
+  if (!p || !def || !p.built || (def.role !== "depot" && def.role !== "workshop" && def.role !== "school")) throw new Refusal("no_depot");
   if (c.s.player && dist(c.s.player, centerOf(p)) > c.rules.settings.tableReach) throw new Refusal("far", { n: c.rules.settings.tableReach });
   return { p, def };
 }
@@ -504,16 +713,20 @@ function deposit(c: Ctx, id: number, item: string, n: number) {
   if (!itemOf(rules, item) || !finite(n) || n <= 0) throw new Refusal("unknown");
   const have = count(s.inventory, item);
   if (have <= 0) throw new Refusal("not_enough", { item: nameOf(rules, item), need: Math.floor(n), have });
-  // a workshop takes only its inputs, up to its input stock; a reserve takes anything, up to its capacity
+  // a workshop takes only its inputs, up to its input stock; a school takes the vials, up to its stock of each colour;
+  // a reserve takes anything, up to its capacity
   let space: number;
   if (def.workshop) {
     if (!def.workshop.in.some((x) => x.id === item)) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
     space = Math.max(0, def.workshop.inCap - (p.input.find((x) => x.id === item)?.n ?? 0));
+  } else if (def.school) {
+    if (!rules.unlocks.some((u) => u.cost.some((st) => st.id === item))) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
+    space = Math.max(0, def.school.inCap - amountOf(p.input, item));
   } else space = depotRoom(p, def);
   const put = Math.min(Math.floor(n), have, space);
   if (put <= 0) throw new Refusal("depot_full", { build: def.name });
   s.inventory = remove(s.inventory, item, put)!;
-  const list = def.workshop ? p.input : p.store;
+  const list = def.workshop || def.school ? p.input : p.store;
   const slot = list.find((x) => x.id === item);
   if (slot) slot.n += put;
   else list.push({ id: item, n: put });
@@ -522,40 +735,151 @@ function deposit(c: Ctx, id: number, item: string, n: number) {
 
 function take(c: Ctx, id: number, item: string, n: number) {
   const { s, rules } = c;
-  const { p } = depotOf(c, id);
+  const { p, def } = depotOf(c, id);
   if (!itemOf(rules, item) || !finite(n) || n <= 0) throw new Refusal("unknown");
-  const slot = p.store.find((x) => x.id === item);
+  const taking = def.school ? p.input : p.store; // a school gives its vials back
+  const slot = taking.find((x) => x.id === item);
   if (!slot || slot.n <= 0) throw new Refusal("depot_empty", { item: nameOf(rules, item) });
   const got = Math.min(Math.floor(n), slot.n, room(s.inventory, rules.items, item));
   if (got <= 0) throw new Refusal("bag_full");
   s.inventory = add(s.inventory, rules.items, item, got).inv;
   slot.n -= got;
-  if (slot.n <= 0) p.store = p.store.filter((x) => x !== slot);
+  if (slot.n <= 0) {
+    if (def.school) p.input = p.input.filter((x) => x !== slot);
+    else p.store = p.store.filter((x) => x !== slot);
+  }
   c.events.push({ type: "taken", id, item, n: got });
   c.events.push({ type: "gain", item, n: got });
 }
 
 // ---------- research ----------
 
+/** The most research waiting in the line. */
+export const STUDY_LINE = 5;
+
+/** Does a research start now? (its needs are done, and the age is there.) Says why not. */
+function startRefusal(c: Ctx, u: UnlockDef): Refusal | null {
+  const { s, rules } = c;
+  for (const need of u.needs ?? []) {
+    if (!s.unlocks.includes(need)) return new Refusal("needs_first", { name: u.name, need: unlockOf(rules, need)?.name ?? need });
+  }
+  if (u.age !== undefined && s.age < u.age) return new Refusal("research_age", { name: u.name, n: u.age });
+  return null;
+}
+
 function research(c: Ctx, id: string) {
   const { s, rules } = c;
   const u = unlockOf(rules, id);
   if (!u) throw new Refusal("unknown");
   if (s.unlocks.includes(id)) throw new Refusal("researched", { name: u.name });
-  for (const need of u.needs ?? []) {
-    if (!s.unlocks.includes(need)) throw new Refusal("needs_first", { name: u.name, need: unlockOf(rules, need)?.name ?? need });
-  }
+  const no = startRefusal(c, u);
+  if (no) throw no;
   if (s.research?.unlock === id) throw new Refusal("researching", { name: u.name });
-  // the research running is put aside with the pieces it used: it goes on from there later
+  // the research running is put aside with the pieces it used: it goes on from there later (nothing is lost)
   if (s.research && Object.keys(s.research.fed).length) (s.kept ??= {})[s.research.unlock] = s.research.fed;
+  s.studies = s.studies.filter((x) => x !== id);
+  begin(c, id);
+}
+
+/** Starts a research: it goes on from the pieces it had already used when it was put aside. */
+function begin(c: Ctx, id: string) {
+  const { s } = c;
   s.research = { unlock: id, fed: s.kept?.[id] ?? {}, acc: 0 };
   if (s.kept) delete s.kept[id];
   c.events.push({ type: "researchStarted", unlock: id });
 }
 
-/** The research eats its pieces one by one, as they are in the bag: tablets that arrive late make it wait. */
+/**
+ * Is this line of waiting researches in a good order? Each one needs researches done, or running,
+ * or earlier in the line. Gives the first one that is not, with what it lacks.
+ */
+function lineProblem(s: GameState, rules: Rules, line: string[]): Refusal | null {
+  const known = new Set([...s.unlocks, ...(s.research ? [s.research.unlock] : [])]);
+  for (const id of line) {
+    const u = unlockOf(rules, id)!;
+    for (const need of u.needs ?? []) {
+      if (!known.has(need)) return new Refusal("needs_first", { name: u.name, need: unlockOf(rules, need)?.name ?? need });
+    }
+    known.add(id);
+  }
+  return null;
+}
+
+/** Puts a research in the line of the next ones. With nothing running, it simply starts. */
+function study(c: Ctx, id: string) {
+  const { s, rules } = c;
+  const u = unlockOf(rules, id);
+  if (!u) throw new Refusal("unknown");
+  if (s.unlocks.includes(id)) throw new Refusal("researched", { name: u.name });
+  if (s.research?.unlock === id || s.studies.includes(id)) throw new Refusal("study_twice", { name: u.name });
+  if (!s.research && !s.studies.length) return research(c, id);
+  if (s.studies.length >= STUDY_LINE) throw new Refusal("study_full", { n: STUDY_LINE });
+  if (u.age !== undefined && s.age < u.age) throw new Refusal("research_age", { name: u.name, n: u.age });
+  const line = [...s.studies, id];
+  const no = lineProblem(s, rules, line);
+  if (no) throw no;
+  s.studies = line;
+}
+
+/** Takes a research out of the line: it had used nothing, so nothing is lost. */
+function unstudy(c: Ctx, index: number) {
+  const { s, rules } = c;
+  if (!finite(index) || !s.studies[index]) throw new Refusal("unknown");
+  const line = s.studies.filter((_, i) => i !== index);
+  const no = lineProblem(s, rules, line);
+  if (no) throw new Refusal("study_needed", { name: unlockOf(rules, s.studies[index])?.name ?? "" });
+  s.studies = line;
+}
+
+/** Changes the place of a research in the line, as long as every one still comes after what it needs. */
+function restudy(c: Ctx, from: number, to: number) {
+  const { s, rules } = c;
+  if (!finite(from, to) || !s.studies[from] || to < 0 || to >= s.studies.length) throw new Refusal("unknown");
+  const line = [...s.studies];
+  const [one] = line.splice(from, 1);
+  line.splice(to, 0, one);
+  const no = lineProblem(s, rules, line);
+  if (no) throw no;
+  s.studies = line;
+}
+
+/**
+ * Stops the research running. The vials it had used are kept with it (`kept`): choosing it again goes on
+ * from there. Nothing is given back to the bag, nothing is lost, and the bag never has to have room.
+ */
+function stopResearch(c: Ctx) {
+  const { s } = c;
+  const r = s.research;
+  if (!r) throw new Refusal("unknown");
+  if (Object.keys(r.fed).length) (s.kept ??= {})[r.unlock] = r.fed;
+  s.research = null;
+}
+
+/** The next research of the line that can start, or nothing. */
+function startNext(c: Ctx) {
+  const { s, rules } = c;
+  for (const id of s.studies) {
+    const u = unlockOf(rules, id);
+    if (!u || s.unlocks.includes(id)) {
+      s.studies = s.studies.filter((x) => x !== id);
+      return startNext(c);
+    }
+    if (startRefusal(c, u)) continue;
+    s.studies = s.studies.filter((x) => x !== id);
+    begin(c, id);
+    return;
+  }
+}
+
+/**
+ * The research learns for `dt` seconds. A lesson takes one vial of the colour that is the most behind
+ * (so the colours go together, in the proportion of the cost). The teachers add up: Ama, who takes
+ * the vial from the bag (one per `teachSeconds`), and every school at work, which takes it from its
+ * own stock (one per its `school.seconds`). A colour that nobody has stops the lesson.
+ */
 function stepResearch(c: Ctx, dt: number) {
   const { s, rules } = c;
+  if (!s.research && s.studies.length) startNext(c);
   const r = s.research;
   if (!r) return;
   const u = unlockOf(rules, r.unlock);
@@ -563,23 +887,56 @@ function stepResearch(c: Ctx, dt: number) {
     s.research = null;
     return;
   }
-  for (;;) {
-    const next = u.cost.find((st) => (r.fed[st.id] ?? 0) < st.n);
-    if (!next) break;
-    if (count(s.inventory, next.id) < 1) return; // waits for the piece
-    const use = Math.min(dt, u.seconds - r.acc);
-    r.acc += use;
-    dt -= use;
-    if (r.acc < u.seconds - 1e-9) return;
-    s.inventory = remove(s.inventory, next.id, 1)!;
-    used(c, next.id, 1);
-    r.fed[next.id] = (r.fed[next.id] ?? 0) + 1;
+  const teach = rules.settings.teachSeconds;
+  r.acc = Math.min(Math.max(0, r.acc), 1);
+  for (let left = dt; left > 1e-9;) {
+    const col = lessonColour(u, r);
+    if (!col) break;
+    const schools = teachingSchools(s, rules).filter((p) => amountOf(p.input, col.id) >= 1);
+    const bag = count(s.inventory, col.id) >= 1;
+    const rate = (bag ? 1 / teach : 0) + schools.reduce((n, p) => n + crewFactor(workingCount(s, p)) / buildOf(rules, p.build)!.school!.seconds, 0);
+    if (rate <= 0) break; // the colour is missing: the lesson stops
+    const toNext = (1 - r.acc) / rate;
+    if (toNext > left + 1e-12) {
+      r.acc += rate * left;
+      break;
+    }
+    left -= toNext;
     r.acc = 0;
+    // the vial comes from a school first (the fullest), else from the bag
+    const from = [...schools].sort((a, b) => amountOf(b.input, col.id) - amountOf(a.input, col.id) || a.id - b.id)[0];
+    if (from) from.input = from.input.map((x) => x.id === col.id ? { id: x.id, n: x.n - 1 } : x).filter((x) => x.n > 0);
+    else s.inventory = remove(s.inventory, col.id, 1)!;
+    used(c, col.id, 1, from?.id);
+    r.fed[col.id] = (r.fed[col.id] ?? 0) + 1;
   }
+  if (lessonColour(u, r)) return;
   s.unlocks.push(u.id);
   s.research = null;
+  if (s.kept) delete s.kept[u.id];
   if (u.effects.bag !== undefined) s.inventory = resize(s.inventory, u.effects.bag);
   c.events.push({ type: "unlocked", unlock: u.id, builds: u.effects.builds ?? [] });
+  startNext(c);
+}
+
+/** A fed village: when the meal is due and there is enough of the food in the reserves, the village eats it. */
+function stepMeal(c: Ctx) {
+  const { s, rules } = c;
+  const f = fedEffect(s, rules);
+  if (!f || (s.fedUntil ?? 0) > s.time || !s.citizens.length) return;
+  const depots = s.placed.filter((p) => p.built && buildOf(rules, p.build)?.role === "depot");
+  const need = s.citizens.length;
+  if (depots.reduce((n, p) => n + amountOf(p.store, f.item), 0) < need) return;
+  let left = need;
+  for (const p of depots) {
+    const take = Math.min(left, amountOf(p.store, f.item));
+    if (take <= 0) continue;
+    p.store = p.store.map((x) => x.id === f.item ? { id: x.id, n: x.n - take } : x).filter((x) => x.n > 0);
+    left -= take;
+  }
+  used(c, f.item, need);
+  s.fedUntil = s.time + rules.settings.mealSeconds;
+  c.events.push({ type: "ate", item: f.item, n: need });
 }
 
 // ---------- time ----------
@@ -604,8 +961,10 @@ function tick(c: Ctx, dt: number) {
     }
     stepQueue(c, step);
     stepResearch(c, step);
+    stepMeal(c);
     stepCitizens(c, step);
     prune(s, rules);
+    pruneFlow(s, rules);
   }
   if (regrown.length) c.events.push({ type: "regrown", tiles: regrown });
 }

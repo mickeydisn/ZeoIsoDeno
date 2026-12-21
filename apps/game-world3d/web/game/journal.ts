@@ -79,6 +79,6 @@ export class Journal {
     void this.cheer.offsetWidth;
     this.cheer.style.animation = "";
     clearTimeout(this.cheerTimer);
-    this.cheerTimer = setTimeout(() => (this.cheer.hidden = true), CHEER_SECONDS * 1000);
+    this.cheerTimer = window.setTimeout(() => (this.cheer.hidden = true), CHEER_SECONDS * 1000);
   }
 }

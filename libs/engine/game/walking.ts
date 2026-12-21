@@ -4,7 +4,8 @@
  * Used by workers.ts (posts, arrivals), workshops.ts and porters.ts.
  */
 import type { Ctx } from "./ctx.ts";
-import { centerOf, route, routeLength } from "./graph.ts";
+import { bumpTraffic } from "./conf.ts";
+import { centerOf, route, routeLength, tileKey } from "./graph.ts";
 import { unlockOf } from "./rules.ts";
 import type { BuildDef, Citizen, GameState, Placed, Point, Rules, Why } from "./types.ts";
 
@@ -39,6 +40,50 @@ export function postsFactor(s: GameState, rules: Rules): number {
   let more = 0;
   for (const id of s.unlocks) more += unlockOf(rules, id)?.effects.posts ?? 0;
   return 1 + more;
+}
+
+/** Citizens that every home holds more than its `houses` (the research of the tarred roofs). */
+export function housesBonus(s: GameState, rules: Rules): number {
+  let more = 0;
+  for (const id of s.unlocks) more += unlockOf(rules, id)?.effects.houses ?? 0;
+  return more;
+}
+
+/** The research that makes a fed village work faster: { item eaten, bonus }, or null. */
+export function fedEffect(s: GameState, rules: Rules): { item: string; bonus: number } | null {
+  let best: { item: string; bonus: number } | null = null;
+  for (const id of s.unlocks) {
+    const f = unlockOf(rules, id)?.effects.fed;
+    if (f && (!best || f.bonus > best.bonus)) best = f;
+  }
+  return best;
+}
+
+/** 1, or 1 + the bonus while the village is fed. It speeds up the posts and the workshops. */
+export function fedFactor(s: GameState, rules: Rules): number {
+  const f = fedEffect(s, rules);
+  return f && (s.fedUntil ?? 0) > s.time ? 1 + f.bonus : 1;
+}
+
+/** How many tiles of water one path may cross: the setting, or more with a bridge research. */
+export function bridgeLimit(s: GameState, rules: Rules): number {
+  let n = rules.settings.bridgeMax;
+  for (const id of s.unlocks) n = Math.max(n, unlockOf(rules, id)?.effects.bridgeMax ?? 0);
+  return n;
+}
+
+/** The speed bonus of the workshop `p`: the best built `boost` building (a water wheel) near enough. */
+export function boostOf(s: GameState, rules: Rules, p: Placed): number {
+  let best = 0;
+  const here = centerOf(p);
+  for (const q of s.placed) {
+    if (!q.built || q === p) continue;
+    const b = rules.builds.find((d) => d.id === q.build)?.boost;
+    if (!b) continue;
+    const there = centerOf(q);
+    if (Math.hypot(here.x - there.x, here.y - there.y) <= b.radius) best = Math.max(best, b.bonus);
+  }
+  return best;
 }
 
 export const stockTotal = (p: Placed) => p.store.reduce((n, st) => n + st.n, 0);
@@ -98,6 +143,8 @@ export function walk(c: Ctx, cit: Citizen, dt: number): boolean {
       cit.y = to.y;
       reach -= d;
       cit.leg++;
+      // the pieces it carries went over this path tile (the flow view)
+      if (cit.carry && cit.carry.n > 0 && c.s.paths[tileKey(to.x, to.y)]) bumpTraffic(c.s, c.rules, tileKey(to.x, to.y), cit.carry.n);
     } else {
       cit.x += dx / d * reach;
       cit.y += dy / d * reach;
@@ -117,7 +164,11 @@ export function goTo(cit: Citizen, phase: Citizen["phase"], points: Point[]) {
 /** The citizen leaves its job (it was lost or the way is cut) and walks home. */
 export function release(c: Ctx, cit: Citizen) {
   const post = cit.job === null ? undefined : placedOf(c.s, cit.job);
-  if (post && post.worker === cit.id) post.worker = null;
+  // the next one of the crew becomes the first
+  if (post && post.worker === cit.id) post.worker = c.s.citizens.find((z) => z !== cit && z.job === post.id)?.id ?? null;
+  delete cit.pinned;
+  delete cit.quit;
+  delete cit.since;
   cit.job = null;
   cit.depot = null;
   delete cit.at;

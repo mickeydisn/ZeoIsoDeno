@@ -243,6 +243,10 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
     pauseMenu.replaceChildren(
       btn("Reprendre", () => resume(), "big primary"),
       btn("Paramètres", () => openModal("settings"), "big"),
+      ...(jeu.tutorial && !jeu.tutorial.on ? [btn("Reprendre le tuto", () => {
+        jeu.tutorial?.restart();
+        resume();
+      }, "big")] : []),
       btn("Livre de la civilisation", () => openModal("livre"), "big"),
       btn("Sauver et revenir au titre", () => backToTitle(), "big"),
     );
@@ -484,7 +488,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
     toast.textContent = text;
     toast.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => (toast.hidden = true), 4000);
+    toastTimer = window.setTimeout(() => (toast.hidden = true), 4000);
   }
 
   if (gameOnly) {

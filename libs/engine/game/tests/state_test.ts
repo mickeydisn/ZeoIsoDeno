@@ -209,13 +209,13 @@ Deno.test("research: tablets are used one by one while time passes, the game goe
   let s = give(game(), { tablet: 5 });
   s = act(s, { type: "research", unlock: "hotte" }).state;
   assertEquals(researchStatus(s, rules)?.fed, 0);
-  s = pass(s, 4.1).state;
+  s = pass(s, 6.1).state; // Ama teaches one vial every 6 seconds
   assertEquals(researchStatus(s, rules)?.fed, 1);
   assertEquals(count(s.inventory, "tablet"), 4);
   // meanwhile the player works: it is not blocked
   s = pass(act(s, tree(1)).state, 1).state;
   assertEquals(wood(s), 1);
-  s = pass(s, 20).state;
+  s = pass(s, 24).state;
   assert(s.unlocks.includes("hotte"));
   assertEquals(s.research, null);
   assertEquals(s.inventory.size, 16);
@@ -303,4 +303,16 @@ Deno.test("reduce: no clock, no random, no Deno, no DOM in the rules code", () =
       assert(!bad.test(code), `${e.name} uses ${bad}`);
     }
   }
+});
+
+Deno.test("move: the player moves without a copy of the lists, the old state is untouched, a bad place is refused", () => {
+  const s = game();
+  const r = act(s, { type: "move", x: 3, y: 4 });
+  assertEquals(r.state.player, { x: 3, y: 4 });
+  assertEquals(s.player, { x: 0, y: 0 }); // the state we were given did not change
+  assert(r.state.placed === s.placed && r.state.paths === s.paths && r.state.inventory === s.inventory, "the lists are shared, not copied");
+  assertEquals(r.events, []);
+  const bad = act(s, { type: "move", x: NaN, y: 1 });
+  assertEquals(bad.state, s);
+  assertEquals(refused(bad.events)?.reason, "unknown");
 });

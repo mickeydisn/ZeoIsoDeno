@@ -12,6 +12,7 @@
  * Older formats: `MIGRATIONS[v]` turns a save of version v into version v + 1. Add one there
  * each time STATE_VERSION grows, and the old saves keep loading.
  */
+import { cleanConf } from "./conf.ts";
 import { emptyInventory } from "./inventory.ts";
 import { STATE_VERSION } from "./state.ts";
 import type {
@@ -35,6 +36,7 @@ type Obj = Record<string, unknown>;
  */
 export const MIGRATIONS: Record<number, (raw: Obj) => Obj> = {
   1: (raw) => raw, // no bridge in a version 1 save: `bridges` is read as empty
+  2: (raw) => raw, // version 3 adds `seen`, `studies` and `fedUntil`: all read as empty when absent
 };
 
 export const serialize = (state: GameState): string => JSON.stringify(state);
@@ -142,6 +144,8 @@ export function parse(text: string): { state: GameState | null; problems: string
       input: stacks(e.input, "placed.input"),
       worker: isNum(e.worker) ? e.worker : null,
       supply: isNum(e.supply) ? e.supply : null,
+      ...(cleanConf(e.conf) ? { conf: cleanConf(e.conf) } : {}),
+      ...(e.enough === true ? { enough: true as const } : {}),
       ...(isNum(e.cycle) && e.cycle >= 0 ? { cycle: e.cycle } : {}),
     });
   }
@@ -175,6 +179,9 @@ export function parse(text: string): { state: GameState | null; problems: string
       leg: isNum(e.leg) ? Math.max(0, Math.floor(e.leg)) : 0,
       timer: isNum(e.timer) ? e.timer : 0,
       ...(isNum(e.at) ? { at: e.at } : {}),
+      ...(e.pinned === true ? { pinned: true as const } : {}),
+      ...(e.quit === true ? { quit: true as const } : {}),
+      ...(isNum(e.since) ? { since: e.since } : {}),
       ...(isObj(e.trip) && isNum(e.trip.work) && (e.trip.source === null || isNum(e.trip.source)) &&
           (e.trip.item === null || typeof e.trip.item === "string")
         ? { trip: { work: e.trip.work, source: e.trip.source, item: e.trip.item } }
@@ -189,8 +196,7 @@ export function parse(text: string): { state: GameState | null; problems: string
   for (const z of citizens) {
     if (z.job === null || PORTER_PHASES.includes(z.phase)) continue;
     const post = placed.find((p) => p.id === z.job)!;
-    if (post.worker === null) post.worker = z.id;
-    else if (post.worker !== z.id) z.job = null;
+    if (post.worker === null) post.worker = z.id; // (several people may work at one building: the first one is `worker`)
   }
 
   // the craft queue
@@ -210,6 +216,17 @@ export function parse(text: string): { state: GameState | null; problems: string
     };
   }
 
+  // the counters of the flow view: a few numbers per path tile that carriers used in the last minutes (they fade, see conf.ts)
+  const traffic: Record<string, [number, number]> = {};
+  if (isObj(r.traffic)) {
+    for (const [k, e] of Object.entries(r.traffic)) {
+      if (TILE_KEY.test(k) && Array.isArray(e) && isNum(e[0]) && isNum(e[1]) && e[0] > 0) traffic[k] = [e[0], e[1]];
+    }
+  }
+  const trips: { t: number; relay: number; n: number }[] = [];
+  for (const e of Array.isArray(r.trips) ? r.trips : []) {
+    if (isObj(e) && isNum(e.t) && isNum(e.relay) && isNum(e.n)) trips.push({ t: e.t, relay: e.relay, n: e.n });
+  }
   const kept: Record<string, Record<string, number>> = {};
   for (const [id, fed] of Object.entries(isObj(r.kept) ? r.kept : {})) kept[id] = record(fed, `kept.${id}`, isNum, () => true);
 
@@ -245,6 +262,11 @@ export function parse(text: string): { state: GameState | null; problems: string
     arrivalAt: isNum(r.arrivalAt) ? r.arrivalAt : null,
     queue,
     research,
+    studies: strings(r.studies, "studies").filter((u, i, all) => all.indexOf(u) === i),
+    seen: strings(r.seen, "seen"),
+    ...(isNum(r.fedUntil) ? { fedUntil: r.fedUntil } : {}),
+    ...(Object.keys(traffic).length ? { traffic } : {}),
+    ...(trips.length ? { trips } : {}),
     ...(Object.keys(kept).length ? { kept } : {}),
     stats: {
       produced: record(st.produced, "stats.produced", isNum, () => true),

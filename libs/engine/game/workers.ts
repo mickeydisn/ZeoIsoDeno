@@ -14,6 +14,7 @@ import type { Ctx } from "./ctx.ts";
 import { buildOn } from "./building.ts";
 import { random } from "./ctx.ts";
 import { centerOf, route, tileKey } from "./graph.ts";
+import { isOff } from "./conf.ts";
 import { bestDepot, findJob, noDepotWhy } from "./jobs.ts";
 import { stepPorter } from "./porters.ts";
 import { buildOf, harvestRuleFor, nameOf } from "./rules.ts";
@@ -24,6 +25,8 @@ import {
   goTo,
   MAX_STEP,
   placedOf,
+  fedFactor,
+  housesBonus,
   postsFactor,
   release,
   RETRY,
@@ -63,7 +66,7 @@ function beds(c: Ctx): number {
   for (const p of c.s.placed) {
     if (!p.built) continue;
     const def = buildOf(c.rules, p.build);
-    if (def && (def.role === "home" || def.role === "house")) n += def.houses ?? 0;
+    if (def && (def.role === "home" || def.role === "house")) n += (def.houses ?? 0) + housesBonus(c.s, c.rules);
   }
   return n;
 }
@@ -75,7 +78,7 @@ function freeHome(c: Ctx): Placed | null {
     const def = buildOf(c.rules, p.build);
     if (!def || (def.role !== "home" && def.role !== "house")) continue;
     const used = c.s.citizens.filter((z) => z.home === p.id).length;
-    if (used < (def.houses ?? 0)) return p;
+    if (used < (def.houses ?? 0) + housesBonus(c.s, c.rules)) return p;
   }
   return null;
 }
@@ -126,10 +129,20 @@ function arrivals(c: Ctx) {
 const HELP_PACE = 0.5;
 /** How far from its hut (tiles, in a straight line) a citizen goes to help when no path leads there. */
 const HELP_REACH = 14;
+/** The same, with the research of the builders. */
+const HELP_REACH_FAR = 40;
+
+/** The research of the builders: 1 without it, else its `builders` (2 = they build twice as fast and come from farther). */
+function buildersOf(c: Ctx): number {
+  let n = 1;
+  for (const id of c.s.unlocks) n = Math.max(n, c.rules.unlocks.find((u) => u.id === id)?.effects.builders ?? 1);
+  return n;
+}
 
 /** A citizen without a job goes to the nearest building site where nobody helps yet. */
 function findSite(c: Ctx, cit: Citizen) {
   const s = c.s;
+  const reach = buildersOf(c) > 1 ? HELP_REACH_FAR : HELP_REACH;
   let best: { p: Placed; route: Point[] } | null = null;
   let bestLen = Infinity;
   for (const p of s.placed) {
@@ -137,7 +150,7 @@ function findSite(c: Ctx, cit: Citizen) {
     const to = centerOf(p), here = { x: cit.x, y: cit.y };
     const d = Math.hypot(to.x - here.x, to.y - here.y);
     const linked = routeBetween(c, cit.home, p.id);
-    if (!linked && d > HELP_REACH) continue;
+    if (!linked && d > reach) continue;
     if (d < bestLen) {
       best = { p, route: linked ?? [here, to] };
       bestLen = d;
@@ -181,7 +194,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
     case "build": {
       const site = cit.at == null ? undefined : placedOf(s, cit.at);
       const def = site && buildOf(c.rules, site.build);
-      if (site && def && !site.built) buildOn(c, site, def, dt * HELP_PACE);
+      if (site && def && !site.built) buildOn(c, site, def, dt * HELP_PACE * buildersOf(c));
       if (!site || !def || site.built) release(c, cit);
       return;
     }
@@ -189,7 +202,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       if (!walk(c, cit, dt)) return;
       cit.timer = 0;
       const role = cit.job === null ? undefined : buildOf(c.rules, placedOf(s, cit.job)?.build ?? "")?.role;
-      if (role === "workshop") cit.phase = "work";
+      if (role === "workshop" || role === "school") cit.phase = "work";
       else if (role === "relay") {
         cit.phase = "wait";
         cit.at = cit.job;
@@ -200,11 +213,13 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
     case "work": {
       // a workshop's worker stays at it; the workshop itself makes the pieces (see workshops.ts)
       const work = cit.job === null ? undefined : placedOf(s, cit.job);
-      if (!work || !buildOf(c.rules, work.build)?.workshop) return release(c, cit);
+      const wdef = work && buildOf(c.rules, work.build);
+      if (!work || !(wdef?.workshop || wdef?.school) || isOff(work) || cit.quit) return release(c, cit);
       cit.timer += dt;
       if (cit.timer < RETRY) return;
       cit.timer = 0;
-      cit.why = workshopWhy(s, c.rules, work, (_s, a, b) => routeBetween(c, a, b));
+      // a school has no batch to explain: its master is at work, or not there
+      cit.why = wdef.workshop ? workshopWhy(s, c.rules, work, (_s, a, b) => routeBetween(c, a, b)) : null;
       return;
     }
     case "wait":
@@ -216,17 +231,18 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
     case "gather": {
       const post = cit.job === null ? undefined : placedOf(s, cit.job);
       const ex = post && buildOf(c.rules, post.build)?.extractor;
-      if (!post || !ex) return release(c, cit);
+      if (!post || !ex || isOff(post)) return release(c, cit);
+      if (cit.quit && !(cit.carry && cit.carry.n > 0)) return release(c, cit); // the crew was cut: leaves with empty hands
       if (post.supply !== null && post.supply < ex.need) {
         cit.why = why(ex.fewCode ?? "few_trees", { n: post.supply, need: ex.need });
         return;
       }
       const cap = carryOf(s, c.rules);
       const carry = cit.carry ?? (cit.carry = { id: ex.item, n: 0 });
-      if (carry.n < cap) {
+      if (carry.n < cap && !cit.quit) { // (one that must leave only takes what it carries to the reserve)
         cit.why = null;
         cit.timer += dt;
-        const unit = 60 / (ex.perMin * postsFactor(s, c.rules));
+        const unit = 60 / (ex.perMin * postsFactor(s, c.rules) * fedFactor(s, c.rules));
         while (cit.timer >= unit && carry.n < cap) {
           // a piece comes from a real plant near the post, which is then taken from the world
           const took = takeFromGround(c, post, ex);
@@ -257,9 +273,9 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       cit.timer += dt;
       if (cit.timer < RETRY) return;
       cit.timer = 0;
-      const depot = bestDepot(c, post.id);
+      const depot = bestDepot(c, post.id, ex.item);
       if (!depot) {
-        cit.why = noDepotWhy(c, post.id);
+        cit.why = noDepotWhy(c, post.id, ex.item);
         return;
       }
       cit.depot = depot.id;
@@ -300,6 +316,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       }
       cit.carry = null;
       cit.why = null;
+      if (cit.quit) return release(c, cit); // it put down what it carried, then leaves
       const back = cit.job === null ? null : route(s, depot.id, cit.job);
       if (back) goTo(cit, "toPost", back);
       else release(c, cit); // the path was cut: go home and look again

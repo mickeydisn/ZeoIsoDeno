@@ -3,16 +3,11 @@
  * Ctrl+Z / Ctrl+Y, fanions, panneau de production (P), alertes, inventaire (E) et quêtes (J).
  * deno run -A --no-lock gestes.ts <port> <dossier des captures>
  */
-import puppeteer from "npm:puppeteer-core@23";
+import { checker, launch, wait } from "./lib.ts";
 const [port, out] = Deno.args;
 await Deno.mkdir(out, { recursive: true });
-const b = await puppeteer.launch({ executablePath: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", headless: true, args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-let rate = 0;
-const check = (n: string, ok: boolean, info: unknown = "") => {
-  if (!ok) rate++;
-  console.log(ok ? "OK  " : "RATE", n, typeof info === "string" ? info : JSON.stringify(info));
-};
+const b = await launch();
+const { check, finish } = checker();
 try {
   const p = await b.newPage();
   await p.setViewport({ width: 1280, height: 720 });
@@ -74,12 +69,11 @@ try {
   const slots = () => ev(() => (globalThis as any).__jeu.hotbar.slots);
 
   // ---------- G3 : barre rapide ----------
-  await press("KeyB");
-  for (const id of ["campfire", "hut", "woodpile", "gatherer"]) { await p.click(`[data-build=${id}]`); await wait(100); }
-  await press("Escape");
+  // a click on a building closes the window and puts it in hand: B opens it again for each one
+  for (const id of ["campfire", "hut", "woodpile", "gatherer"]) { await press("KeyB"); await p.click(`[data-build=${id}]`); await wait(100); }
+  await press("Escape"); // the hand is emptied
   let s = await st();
   check("choisir au menu range seul dans la barre", JSON.stringify(await slots()) === JSON.stringify(["campfire", "hut", "woodpile", "gatherer", null, null, null, null, null]), await slots());
-  await press("KeyB"); // ferme le menu
   await press("Digit1");
   check("touche 1 : le feu en main", (await hand()) === "campfire", await hand());
   await press("Digit1");
@@ -253,7 +247,8 @@ try {
     await ev(() => { const m = document.querySelector(".jeu-msg"); if (m) { m.textContent = ""; m.className = "jeu-msg"; } });
     await drag([[tree.x - 1.5, tree.y + 0.5], [tree.x + 2.5, tree.y + 0.5]], { shift: true, shotBefore: "route-05-case-rouge" });
     const msg2 = await ev(() => document.querySelector(".jeu-msg")?.textContent);
-    check("arbre sur le trajet : rien posé, la raison est dite", (await nPaths()) === nT && /arbre|rocher/i.test(msg2 ?? ""), msg2);
+    // trees no longer block a trail: it is laid under the tree, with no refusal (a rock or water still refuses)
+    check("arbre sur le trajet : le sentier passe, sans refus", (await nPaths()) > nT && !/arbre|rocher|sol/i.test(msg2 ?? ""), [(await nPaths()) - nT, msg2]);
   } else console.log("pas d'arbre isolé trouvé pour le test de la case rouge");
   // effacer : clic droit glissé (même geste, en rouge)
   const nE = await nPaths();
@@ -337,8 +332,8 @@ try {
   const invInfo = await ev(() => document.querySelector(".jeu-bag .info-box")!.textContent);
   check("survol : nom et usage", /\S+.{12,}/.test(invInfo ?? ""), invInfo);
   await shot("inv-01-sac-et-fabrication");
-  const invOnglets = await ev(() => [...document.querySelectorAll(".jeu-bag .tabs button")].map((b: any) => b.textContent));
-  check("trois onglets : Outils, Matières, Savoir", JSON.stringify(invOnglets) === JSON.stringify(["Outils", "Matières", "Savoir"]), invOnglets);
+  const invOnglets = await ev(() => [...document.querySelectorAll(".jeu-bag .tabs button")].map((b: any) => b.title)); // the tabs are icons now: the name is in the title
+  check("quatre onglets : Construire, Outils, Matières, Savoir", JSON.stringify(invOnglets) === JSON.stringify(["Construire", "Outils", "Matières", "Savoir"]), invOnglets);
   await ev(() => { const sl = (globalThis as any).__jeu.session.state.inventory; sl.slots = sl.slots.filter((x: any) => x.id !== "fiber").concat([{ id: "fiber", n: 20 }]); });
   await wait(400);
   await p.click(".jeu-bag [data-tab=matter]");
@@ -403,5 +398,5 @@ try {
   // ---------- images par seconde ----------
   const fps = await ev(() => new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; performance.now() - t0 > 3000 ? res(Math.round(n / 3)) : requestAnimationFrame(f); }; requestAnimationFrame(f); }));
   console.log("IMAGES/S", fps);
-  console.log(rate ? `${rate} RATE` : "TOUT EST BON");
+  finish();
 } finally { await b.close(); }

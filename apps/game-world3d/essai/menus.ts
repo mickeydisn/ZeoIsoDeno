@@ -3,20 +3,15 @@
  *   deno run -A --no-lock menus.ts <port> <dossier des captures> <suite> [largeur hauteur]
  * Suites (indépendantes, chacune environ une minute) : titre | pause | recherche | reglages | direct
  */
-import puppeteer from "npm:puppeteer-core@23";
+import { checker, launch, wait } from "./lib.ts";
 const [port, out, suite = "titre", W = "1280", H = "720"] = Deno.args;
 await Deno.mkdir(out, { recursive: true });
-const b = await puppeteer.launch({ executablePath: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", headless: true, args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-let bad = 0;
-const check = (n: string, ok: boolean, info: unknown = "") => {
-  if (!ok) bad++;
-  console.log(ok ? "OK  " : "RATE", `[${suite}]`, n, typeof info === "string" ? info : JSON.stringify(info));
-};
+const b = await launch();
+const { check, fail, finish } = checker(suite);
 try {
   const p = await b.newPage();
   await p.setViewport({ width: Number(W), height: Number(H) });
-  p.on("pageerror", (e: any) => { bad++; console.log("ERREUR PAGE", e.message); });
+  p.on("pageerror", (e: any) => { fail(); console.log("ERREUR PAGE", e.message); });
   p.on("console", (m: any) => m.type() === "error" && !/404/.test(m.text()) && console.log("CONSOLE", m.text().slice(0, 400)));
   const ev = (f: any, ...a: any[]): Promise<any> => p.evaluate(f, ...a);
   const tag = Number(W) === 1280 ? "" : `-${W}`;
@@ -334,10 +329,10 @@ try {
     await shot("1-jeu");
   }
 } catch (e) {
-  bad++;
+  fail();
   console.log("ECHEC", (e as Error).message);
   try { await (await b.pages())[0]?.screenshot({ path: `${out}/${suite}-echec.png` as any }); } catch { /* rien */ }
 } finally {
   await b.close();
 }
-console.log(bad ? `[${suite}] ${bad} problème(s)` : `[${suite}] tout est bon`);
+finish();
