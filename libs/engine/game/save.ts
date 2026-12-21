@@ -142,6 +142,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       built: e.built === true,
       store: stacks(e.store, "placed.store"),
       input: stacks(e.input, "placed.input"),
+      ...(e.by !== undefined ? { by: stacks(e.by, "placed.by") } : {}),
       worker: isNum(e.worker) ? e.worker : null,
       supply: isNum(e.supply) ? e.supply : null,
       ...(cleanConf(e.conf) ? { conf: cleanConf(e.conf) } : {}),

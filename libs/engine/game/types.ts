@@ -108,6 +108,10 @@ export interface WorkshopDef {
   /** Max pieces waiting: of each input item (`inCap`), and in the whole output stock (`outCap`). */
   inCap: number;
   outCap: number;
+  /** By-products: when set, the outputs after the first have their own heap, `byCap` pieces of each at most. */
+  byCap?: number;
+  /** An extra input, never required: `n` of `item` (a by-product) replace one piece of the input `saves`. */
+  aux?: { item: string; n: number; saves: string };
 }
 
 /**
@@ -156,6 +160,11 @@ export interface BuildDef {
   max?: number;
   /** Once built, the age becomes this. */
   ageUp?: number;
+  /**
+   * A wreck (the capsule): placed at the start of a game, free. The player works on it like on a site,
+   * and when the work is done it goes away and the bag takes these pieces.
+   */
+  salvage?: Stack[];
 }
 
 export type Condition =
@@ -168,6 +177,8 @@ export type Condition =
   /** A hand harvest of this ore was refused once: the player touched it and learned it exists. */
   | { type: "seen"; item: string }
   | { type: "age"; n: number }
+  /** No wreck of this build is left to search (also true in a game that never had one: an old save). */
+  | { type: "salvaged"; build: string }
   | { type: "rate"; item: string; perMin: number }
   /** Every item of `items` is brought in by a building at `perMin` or more (the camp works alone). */
   | { type: "automated"; items: string[]; perMin: number };
@@ -297,6 +308,8 @@ export interface Rules {
   unlocks: UnlockDef[];
   /** Text shown to the player, by code. `{item}`, `{need}`... are replaced. */
   texts: Record<string, string>;
+  /** How a new game starts: a wreck beside the player (see `BuildDef.salvage`). Absent: nothing around. */
+  start?: { wreck?: { build: string; dx: number; dy: number } };
 }
 
 // ---------- the state ----------
@@ -358,6 +371,8 @@ export interface Placed {
   store: Stack[];
   /** Workshop: the input waiting. */
   input: Stack[];
+  /** The by-product heaps of a workshop with `byCap`. */
+  by?: Stack[];
   /** Post: the citizen that works there. */
   worker: number | null;
   /** What the player set (see BuildConf). */
@@ -622,6 +637,7 @@ export type GameEvent =
   | { type: "delivered"; id: number; item: string; n: number; depot: number }
   /** A workshop finished a batch: `n` of `item` are in its output stock. */
   | { type: "workshopMade"; id: number; item: string; n: number }
+  | { type: "byproductNear"; id: number; item: string }
   /** A carrier put `n` of `item` in the input stock of a workshop. */
   | { type: "fed"; id: number; workshop: number; item: string; n: number }
   /** A carrier brought `n` of `item` made by a workshop to a reserve. */

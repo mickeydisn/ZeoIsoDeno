@@ -42,6 +42,8 @@ const isDepot = (c: Ctx, p: Placed) => p.built && buildOf(c.rules, p.build)?.rol
 // a building that is switched off is forgotten by the carriers
 const isWorkshop = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.workshop;
 const isSchool = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.school;
+/** A workshop with a by-product heap of this item. */
+const isHeap = (c: Ctx, p: Placed, item: string) => isWorkshop(c, p) && !!p.by && amountOf(p.by, item) > 0;
 /** A building the carriers feed: a workshop, or a school. */
 const isFeed = (c: Ctx, p: Placed) => isWorkshop(c, p) || isSchool(c, p);
 
@@ -49,9 +51,9 @@ const isFeed = (c: Ctx, p: Placed) => isWorkshop(c, p) || isSchool(c, p);
  * What a building takes at its input: a workshop, its inputs; a school, one vial of each colour the
  * research in progress still needs (nothing when no research runs).
  */
-function feedOf(c: Ctx, p: Placed): { in: Stack[]; inCap: number } | null {
+function feedOf(c: Ctx, p: Placed): { in: Stack[]; inCap: number; aux?: { item: string; n: number } } | null {
   const def = buildOf(c.rules, p.build);
-  if (def?.workshop) return { in: def.workshop.in, inCap: def.workshop.inCap };
+  if (def?.workshop) return { in: def.workshop.in, inCap: def.workshop.inCap, aux: def.workshop.aux };
   if (!def?.school) return null;
   const r = c.s.research;
   const u = r && unlockOf(c.rules, r.unlock);
@@ -218,7 +220,7 @@ function atWorkshop(c: Ctx, cit: Citizen, work: Placed) {
   }
   if (carry) {
     // unload: the input stock of this item takes what fits
-    const isInput = w.in.some((x) => x.id === carry.id);
+    const isInput = w.in.some((x) => x.id === carry.id) || w.aux?.item === carry.id;
     const put = isInput ? Math.min(carry.n, Math.max(0, w.inCap - amountOf(work.input, carry.id))) : 0;
     if (put > 0) {
       addTo(work.input, carry.id, put);
@@ -377,7 +379,7 @@ function plan(c: Ctx, cit: Citizen) {
   // 1. a workshop that is stopped by its full output
   for (const p of works) {
     const w = buildOf(c.rules, p.build)!.workshop!;
-    if (outputRoom(p, w) || !p.store.length) continue;
+    if (outputRoom(c.s, c.rules, p, w) || !p.store.length) continue;
     if (startCollect(c, cit, at, p)) return;
   }
   // 2. the workshop (or school) most short of an input, fed from the nearest reserve that has it
@@ -391,6 +393,7 @@ function plan(c: Ctx, cit: Citizen) {
   for (const p of order) {
     const w = feedOf(c, p)!;
     const items = [...w.in].sort((a, b) => stocked(c, p, a.id, cit) / a.n - stocked(c, p, b.id, cit) / b.n);
+    if (w.aux) items.push({ id: w.aux.item, n: w.aux.n }); // the extra input comes last, from a heap
     for (const need of items) {
       const room = w.inCap - stocked(c, p, need.id, cit);
       if (room < Math.min(carry, need.n)) continue;
@@ -399,7 +402,7 @@ function plan(c: Ctx, cit: Citizen) {
       for (const d of c.s.placed) {
         const fromSchool = isSchool(c, d) && d.id !== p.id && amountOf(d.input, need.id) >= stocked(c, p, need.id, cit) + 2;
         // a reserve gives only what is above its `keep` for this item
-        if (!(isDepot(c, d) && amountOf(d.store, need.id) - keptOf(d, need.id) > 0) && !fromSchool) continue;
+        if (!(isDepot(c, d) && amountOf(d.store, need.id) - keptOf(d, need.id) > 0) && !fromSchool && !(isHeap(c, d, need.id) && amountOf(d.by!, need.id) >= carry)) continue;
         const toWork = distanceBetween(c, d.id, p.id);
         if (toWork === Infinity) continue;
         const len = distanceBetween(c, at, d.id) + toWork;
@@ -466,7 +469,7 @@ function load(c: Ctx, cit: Citizen, depot: Placed) {
   if (!work || !w || trip.item === null) return waitHere(cit, depot.id);
   const room = w.inCap - stocked(c, work, trip.item, cit);
   // a school gives only half of what it has more than the other one: they end up level
-  const list = isSchool(c, depot) ? depot.input : depot.store;
+  const list = isSchool(c, depot) ? depot.input : isHeap(c, depot, trip.item) ? depot.by! : depot.store;
   const have = isSchool(c, depot)
     ? Math.floor((amountOf(list, trip.item) - stocked(c, work, trip.item, cit)) / 2)
     : amountOf(list, trip.item) - keptOf(depot, trip.item);

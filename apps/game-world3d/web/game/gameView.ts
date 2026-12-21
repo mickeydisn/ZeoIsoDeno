@@ -199,7 +199,7 @@ export class GameView {
     if (this.session?.worldId !== id) {
       this.session?.save();
       const pos = this.scene.player.pos;
-      this.session = new GameSession(this.rules, id, this.store, this.view, { start: { x: pos.x, y: pos.z } });
+      this.session = new GameSession(this.rules, id, this.store, this.view, { start: { x: pos.x, y: pos.z }, wreck: true });
       this.session.onEvents = (events, action) => this.events(events, action);
     }
     const s = this.session;
@@ -649,7 +649,7 @@ export class GameView {
     if (!s) return;
     const pos = this.scene.player.pos;
     this.heard = null;
-    s.restart({ start: { x: pos.x - this.world.tileShift / 2, y: pos.z - this.world.tileShift / 2 } });
+    s.restart({ start: { x: pos.x - this.world.tileShift / 2, y: pos.z - this.world.tileShift / 2 }, wreck: true });
     this.setTool(null);
     this.history.clear();
     this.works.clear();
@@ -720,6 +720,9 @@ export class GameView {
           if (o) hud.celebrate(o.text);
           break;
         }
+        case "byproductNear":
+          hud.message(say(this.rules, "byproduct_near", { item: nameOf(this.rules, e.item) }), "bad");
+          break;
         case "ageUp":
           hud.message(this.rules.ages.find((a) => a.id === e.age)?.name ?? "", "good");
           break;
