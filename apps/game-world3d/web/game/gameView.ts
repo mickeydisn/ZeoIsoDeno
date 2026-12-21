@@ -21,6 +21,7 @@ import type { ChunkWorld, PlantRef } from "../chunks.ts";
 import { footprintSize } from "../placeable.ts";
 import type { Mode, Scene3D } from "../scene.ts";
 import { groundPoint, inReach, segmentDistance } from "./aim.ts";
+import { sortBag } from "./bagLogic.ts";
 import { Hotbar, PATH } from "./hotbar.ts";
 import { Hud, type Tip } from "./hud.ts";
 import { plantName } from "./names.ts";
@@ -136,7 +137,8 @@ export class GameView {
       if (r.problems.length) console.warn("Game rules:", r.problems);
       this.rules = r.rules;
       this.hud = new Hud(this.host, r.rules, (code, vars) => say(r.rules, code, vars), {
-        craft: (id) => this.act({ type: "craft", recipe: id }),
+        craft: (id, n) => this.act({ type: "craft", recipe: id, n }),
+        sort: () => this.sortBag(),
         cancel: (i) => this.act({ type: "cancel", index: i }),
         newGame: () => this.newGame(),
         build: (id) => this.pickBuild(id),
@@ -489,6 +491,15 @@ export class GameView {
     this.hud?.closePanel();
     this.hud?.render(s.state);
     this.hud?.message("");
+  }
+
+  /** Bouton « Ranger » : le sac est trié (piles réunies, ordre des règles). Rien ne change au jeu, seulement l'ordre des cases. */
+  private sortBag(): void {
+    const s = this.session;
+    if (!s || !this.rules) return;
+    s.state.inventory = sortBag(s.state.inventory, this.rules);
+    s.save();
+    this.hud?.render(s.state);
   }
 
   /** The player asks something of the rules. */

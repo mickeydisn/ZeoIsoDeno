@@ -14,6 +14,7 @@ import { lookOf } from "../web/game/status.ts";
 import { alertsOf, MAX_ALERTS } from "../web/game/alerts.ts";
 import { rowsOf } from "../web/game/flowsPanel.ts";
 import { Hotbar, hotbarKey, PATH, SLOTS } from "../web/game/hotbar.ts";
+import { clickAmount, sortBag, tabOf, useCode } from "../web/game/bagLogic.ts";
 import { History, HISTORY_SIZE, type Piece } from "../web/game/undo.ts";
 
 const text = await Deno.readTextFile(new URL("../../../iso-config/game-rules/prehistoire.json", import.meta.url));
@@ -194,4 +195,26 @@ Deno.test("annuler : une ligne est un seul geste, 20 gestes au plus, un refus es
   assert(o.refused.length > 0, "le refus doit être dit");
   assertEquals(h3.undoable, 1);
   assertEquals(count(s.state.inventory, "wood") > 0, true);
+});
+
+Deno.test("sac : Ranger réunit les piles, les fabrications ont leur onglet, un clic déplace une pile", () => {
+  const messy = { size: 12, slots: [{ id: "stone", n: 5 }, { id: "wood", n: 7 }, { id: "stone", n: 18 }, { id: "wood", n: 20 }, { id: "fiber", n: 2 }] };
+  const sorted = sortBag(messy, rules);
+  // 25 bois = 20 + 5, 23 pierres = 20 + 3, 2 fibres, dans l'ordre du fichier (bois, pierre, fibres)
+  assertEquals(sorted.slots, [{ id: "wood", n: 20 }, { id: "wood", n: 7 }, { id: "stone", n: 20 }, { id: "stone", n: 3 }, { id: "fiber", n: 2 }]);
+  for (const id of ["wood", "stone", "fiber"]) assertEquals(count(sorted, id), count(messy, id));
+  assertEquals(sorted.size, 12);
+  // les outils, les matières, le savoir
+  const tab = (id: string) => tabOf(rules.recipes.find((r) => r.id === id)!, rules);
+  assertEquals([tab("axe"), tab("rope"), tab("tablet")], ["tools", "matter", "know"]);
+  assertEquals(clickAmount(rules, "wood", 35, false), 20); // une pile
+  assertEquals(clickAmount(rules, "wood", 35, true), 35); // Maj : tout
+  assertEquals(clickAmount(rules, "wood", 6, false), 6);
+  // chaque objet a son texte « à quoi ça sert », les inconnus ont le texte commun
+  for (const i of rules.items) assert(useCode(rules, i.id).startsWith("item_use_"), i.id);
+  assertEquals(useCode(rules, "unobtainium"), "item_use_default");
+});
+
+Deno.test("textes : jamais d'accent abîmé dans le fichier de règles", () => {
+  for (const [code, t] of Object.entries(rules.texts)) assert(!/Ã|Â|�/.test(t), code);
 });

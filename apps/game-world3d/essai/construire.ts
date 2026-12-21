@@ -133,6 +133,7 @@ try {
   await p.keyboard.press("Escape");
   await p.keyboard.press("KeyE");
   await wait(200);
+  await p.click("[data-tab=know]");
   await p.click("[data-research]");
   await wait(300);
   await shot("06-recherche");

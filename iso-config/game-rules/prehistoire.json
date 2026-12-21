@@ -478,6 +478,22 @@
     "ui_undone": "Annulé.",
     "ui_redone": "Refait.",
     "ui_nothing_undo": "Rien à annuler.",
-    "ui_nothing_redo": "Rien à refaire."
+    "ui_nothing_redo": "Rien à refaire.",
+    "ui_tab_tools": "Outils",
+    "ui_tab_matter": "Matières",
+    "ui_tab_know": "Savoir",
+    "ui_sort": "Ranger",
+    "ui_sort_tip": "Réunit les piles et trie le sac",
+    "ui_bag_count": "{n} cases sur {size}",
+    "ui_bag_hint": "Passe sur un objet : son nom et à quoi il sert.",
+    "ui_depot_hint": "Clic : une pile. Maj + clic : tout.",
+    "ui_craft_hint": "Clic : 1. Maj + clic : {n}.",
+    "item_use_wood": "Sert à bâtir et à fabriquer.",
+    "item_use_stone": "Sert à bâtir, tailler et graver.",
+    "item_use_fiber": "Se tresse en corde.",
+    "item_use_rope": "Sert aux postes et aux outils.",
+    "item_use_tablet": "Du savoir gravé : sert à chercher.",
+    "item_use_axe": "Coupe les arbres 2 fois plus vite.",
+    "item_use_default": "Une ressource du monde."
   }
 }

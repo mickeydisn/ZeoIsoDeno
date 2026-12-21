@@ -244,6 +244,63 @@ try {
   await ev(() => (globalThis as any).__w3d.player.spawn((globalThis as any).__w3d.player.pos.x + 0.3, (globalThis as any).__w3d.player.pos.z));
   await wait(600);
 
+  // ---------- inventaire (E) ----------
+  await ev((x: number, z: number) => (globalThis as any).__w3d.player.spawn(x, z), X + 4.5, Y + 3.5);
+  await ev(() => { const j = (globalThis as any).__jeu; j.session.state.placed = j.session.state.placed.filter((q: any) => q.built); j.syncWorks(0, true); }); // le chantier d'essai part : E ouvrirait sinon le travail
+  await wait(500);
+  await press("KeyE");
+  await wait(300);
+  const invOuvert = await ev(() => !document.querySelector<HTMLElement>(".jeu-bag")!.hidden);
+  check("E ouvre la grande fenêtre du sac", invOuvert);
+  await p.hover(".jeu-bag .left .grid .cell:not(.empty)");
+  await wait(200);
+  const invInfo = await ev(() => document.querySelector(".jeu-bag .info-box")!.textContent);
+  check("survol : nom et usage", /\S+.{12,}/.test(invInfo ?? ""), invInfo);
+  await shot("inv-01-sac-et-fabrication");
+  const invOnglets = await ev(() => [...document.querySelectorAll(".jeu-bag .tabs button")].map((b: any) => b.textContent));
+  check("trois onglets : Outils, Matières, Savoir", JSON.stringify(invOnglets) === JSON.stringify(["Outils", "Matières", "Savoir"]), invOnglets);
+  await ev(() => { const sl = (globalThis as any).__jeu.session.state.inventory; sl.slots = sl.slots.filter((x: any) => x.id !== "fiber").concat([{ id: "fiber", n: 20 }]); });
+  await wait(400);
+  await p.click(".jeu-bag [data-tab=matter]");
+  await wait(150);
+  const invF0 = await ev(() => (globalThis as any).__jeu.session.state.queue.length);
+  const clickNode = (sel: string, shiftKey = false) => ev((sel: string, shiftKey: boolean) => document.querySelector(sel)!.dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey })), sel, shiftKey);
+  await clickNode(".jeu-bag [data-craft=rope]");
+  await wait(150);
+  const invF1 = await ev(() => (globalThis as any).__jeu.session.state.queue.length);
+  await clickNode(".jeu-bag [data-craft=rope]", true);
+  await wait(150);
+  const invF2 = await ev(() => (globalThis as any).__jeu.session.state.queue.length);
+  check("clic : 1 corde ; Maj + clic : 5 de plus", invF1 === invF0 + 1 && invF2 === invF1 + 5, [invF0, invF1, invF2]);
+  await shot("inv-02-onglet-matieres");
+  await p.click(".jeu-bag [data-tab=know]");
+  await wait(150);
+  await shot("inv-03-onglet-savoir");
+  // le même instant avant et après : la file de fabrication ne bouge pas entre les deux
+  const sorted = await ev(() => {
+    const tot = () => { const a: any = {}; for (const s of (globalThis as any).__jeu.session.state.inventory.slots) a[s.id] = (a[s.id] ?? 0) + s.n; return JSON.stringify(Object.entries(a).sort()); };
+    const avant = tot();
+    (document.querySelector(".jeu-bag [data-sort]") as HTMLElement).click();
+    return { avant, apres: tot() };
+  });
+  check("Ranger : mêmes quantités", sorted.avant === sorted.apres, sorted);
+  await wait(200);
+  await press("Escape");
+  const invPile = (await st()).placed.find((x: any) => x.build === "woodpile");
+  const dq = await at(invPile.cells[0].x + 0.5, invPile.cells[0].y + 0.5);
+  await p.mouse.move(dq.x, dq.y);
+  await wait(300);
+  await p.mouse.click(dq.x, dq.y);
+  await wait(400);
+  check("réserve ouverte : son contenu à côté du sac", await ev(() => !!document.querySelector(".jeu-bag .col.depot .cell[data-take]")));
+  await shot("inv-04-reserve-a-cote");
+  const invStock = () => ev(() => (globalThis as any).__jeu.session.state.placed.find((x: any) => x.build === "woodpile").store.reduce((n: number, x: any) => n + x.n, 0));
+  const invN0 = await invStock();
+  await clickNode(".jeu-bag .depot .cell[data-take]");
+  await wait(200);
+  check("clic sur la réserve : une pile prise", (await invStock()) < invN0, [invN0, await invStock()]);
+  await press("Escape");
+
   // ---------- images par seconde ----------
   const fps = await ev(() => new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; performance.now() - t0 > 3000 ? res(Math.round(n / 3)) : requestAnimationFrame(f); }; requestAnimationFrame(f); }));
   console.log("IMAGES/S", fps);
