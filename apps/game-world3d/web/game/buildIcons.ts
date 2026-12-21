@@ -1,121 +1,84 @@
 /// <reference lib="dom" />
 /**
- * Les icônes des bâtiments (barre rapide, menu de construction) : un dessin simple par sorte, tracé par le code.
- * Aucun rond. Les postes montrent l'objet qu'ils ramassent.
+ * The icons of the buildings (quick bar, build menu): a small photo of the building's own 3D model, taken
+ * once on first use, so the icon is the very thing that will stand on the ground.
  */
+// @ts-types="npm:@types/three@0.128.0"
+import * as THREE from "three";
 import type { BuildDef } from "@iso-engine/game/types.ts";
+import { footprintSize, placeable } from "../placeable.ts";
+import { addWallTexture } from "../wallFx.ts";
 import { iconUrl } from "./icons.ts";
+import { modelOf } from "./works.ts";
 
-type Ctx = CanvasRenderingContext2D;
-const INK = "#2a2118";
+const SIZE = 112;
 
-/** Les dessins, par rôle. */
-const DRAW: Record<string, (c: Ctx) => void> = {
-  // une dalle plate
-  table(c) {
-    c.fillStyle = "#b9b2a4";
-    c.fillRect(5, 22, 38, 14);
-    c.fillStyle = "#d8d2c4";
-    c.fillRect(5, 16, 38, 8);
-    c.strokeStyle = INK;
-    c.lineWidth = 2;
-    c.strokeRect(5, 16, 38, 20);
-  },
-  // un feu : trois bûches et une flamme
-  fire(c) {
-    c.fillStyle = "#8a5a28";
-    c.fillRect(6, 36, 36, 6);
-    c.fillStyle = "#F2A33A";
-    c.beginPath();
-    c.moveTo(24, 4);
-    c.lineTo(36, 30);
-    c.lineTo(12, 30);
-    c.closePath();
-    c.fill();
-    c.fillStyle = "#ffd36b";
-    c.beginPath();
-    c.moveTo(24, 16);
-    c.lineTo(30, 30);
-    c.lineTo(18, 30);
-    c.closePath();
-    c.fill();
-  },
-  // une hutte : un toit pointu et un mur
-  home(c) {
-    c.fillStyle = "#c9a36b";
-    c.fillRect(10, 26, 28, 16);
-    c.fillStyle = "#8a5a28";
-    c.beginPath();
-    c.moveTo(24, 5);
-    c.lineTo(44, 28);
-    c.lineTo(4, 28);
-    c.closePath();
-    c.fill();
-    c.fillStyle = INK;
-    c.fillRect(21, 32, 7, 10);
-  },
-  // un tas de bois
-  depot(c) {
-    c.fillStyle = "#C9772B";
-    for (const [x, y] of [[6, 30], [24, 30], [15, 18]]) c.fillRect(x, y, 18, 10);
-    c.fillStyle = "#f1d3a3";
-    for (const [x, y] of [[6, 30], [24, 30], [15, 18]]) c.fillRect(x, y, 4, 10);
-  },
-  // un totem : trois blocs empilés
-  totem(c) {
-    c.fillStyle = "#8a5a28";
-    c.fillRect(14, 4, 20, 38);
-    c.fillStyle = "#F2A33A";
-    c.fillRect(14, 10, 20, 6);
-    c.fillStyle = "#5FB8E8";
-    c.fillRect(14, 22, 20, 6);
-    c.fillStyle = INK;
-    c.fillRect(19, 12, 4, 2);
-    c.fillRect(26, 12, 4, 2);
-  },
-};
-DRAW.house = DRAW.home;
+interface Studio {
+  renderer: THREE.WebGLRenderer;
+  scene: THREE.Scene;
+  camera: THREE.OrthographicCamera;
+  material: THREE.MeshPhongMaterial;
+}
+let studio: Studio | null = null;
+
+function open(): Studio {
+  if (studio) return studio;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setSize(SIZE, SIZE);
+  renderer.setClearColor(0, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.72;
+  renderer.shadowMap.enabled = true;
+  const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(0xffe0b4, 3.3);
+  sun.position.set(-5, 9, 3);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 24 });
+  sun.shadow.bias = -0.002;
+  scene.add(sun, new THREE.HemisphereLight(0xa9c8f2, 0x6b5638, 0.75));
+  const material = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 6, specular: 0x0a0a0a });
+  addWallTexture(material);
+  return studio = { renderer, scene, camera: new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 60), material };
+}
 
 const cache = new Map<string, string>();
 
-/** L'icône d'un bâtiment des règles, ou du sentier (`def` = "path"), en adresse d'image. */
+/** The icon of a building of the rules, or of the trail tool, as an image address. */
 export function buildIconUrl(def: BuildDef | "path"): string {
-  const key = def === "path" ? "path" : def.id;
-  const known = cache.get(key);
+  if (def === "path") return iconUrl("ui_path");
+  const model = modelOf(def);
+  if (!model) return iconUrl("ui_build");
+  const known = cache.get(model);
   if (known) return known;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 48;
-  const c = canvas.getContext("2d")!;
-  if (def === "path") {
-    // une bande de terre battue
-    c.fillStyle = "#9a7a52";
-    c.beginPath();
-    c.moveTo(4, 36);
-    c.lineTo(18, 12);
-    c.lineTo(32, 12);
-    c.lineTo(44, 36);
-    c.closePath();
-    c.fill();
-    c.fillStyle = "#c2a478";
-    c.fillRect(22, 16, 4, 6);
-    c.fillRect(21, 28, 6, 6);
-  } else if (def.extractor || def.workshop) {
-    // un poste : un piquet et l'objet qu'il ramasse
-    c.fillStyle = "#8a5a28";
-    c.fillRect(8, 6, 5, 38);
-    c.fillStyle = "#e8e1cf";
-    c.fillRect(13, 6, 24, 14);
-    const item = def.extractor?.item ?? def.workshop?.out[0]?.id;
-    if (item) {
-      const img = new Image();
-      img.onload = () => {
-        c.drawImage(img, 18, 18, 28, 28);
-        cache.set(key, canvas.toDataURL());
-      };
-      img.src = iconUrl(item);
-    }
-  } else (DRAW[def.role] ?? DRAW.table)(c);
-  const url = canvas.toDataURL();
-  cache.set(key, url);
+  const { renderer, scene, camera, material } = open();
+  const m = placeable(model, { x: 0, y: 0, r: 0, seed: 1, fill: 100 });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(m.positions, 3));
+  g.setAttribute("normal", new THREE.BufferAttribute(m.normals, 3));
+  g.setAttribute("color", new THREE.BufferAttribute(m.colors, 3));
+  g.setAttribute("aFx", new THREE.BufferAttribute(m.fx, 4));
+  g.setIndex(new THREE.BufferAttribute(m.index, 1));
+  const mesh = new THREE.Mesh(g, material);
+  mesh.castShadow = mesh.receiveShadow = true;
+  scene.add(mesh);
+  // framed on its own corners, seen a little lower than in the game
+  const { w, h } = footprintSize(model), mid = new THREE.Vector3((w - 1) / 2, 0, (h - 1) / 2);
+  camera.position.copy(mid).add(new THREE.Vector3(9, 13, 13));
+  camera.lookAt(mid);
+  camera.updateMatrixWorld();
+  const p = new THREE.Vector3(), lo = new THREE.Vector2(1e9, 1e9), hi = new THREE.Vector2(-1e9, -1e9);
+  for (let i = 0; i < m.positions.length; i += 3) {
+    p.fromArray(m.positions, i).applyMatrix4(camera.matrixWorldInverse);
+    lo.set(Math.min(lo.x, p.x), Math.min(lo.y, p.y));
+    hi.set(Math.max(hi.x, p.x), Math.max(hi.y, p.y));
+  }
+  const half = Math.max(hi.x - lo.x, hi.y - lo.y) * 0.515, cx = (lo.x + hi.x) / 2, cy = (lo.y + hi.y) / 2;
+  Object.assign(camera, { left: cx - half, right: cx + half, top: cy + half, bottom: cy - half });
+  camera.updateProjectionMatrix();
+  renderer.render(scene, camera);
+  const url = renderer.domElement.toDataURL("image/webp", 0.92);
+  scene.remove(mesh);
+  g.dispose();
+  cache.set(model, url);
   return url;
 }
