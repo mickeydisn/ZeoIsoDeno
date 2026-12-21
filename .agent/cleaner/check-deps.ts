@@ -11,7 +11,7 @@
  * Read-only: it never writes a file.
  */
 
-const ROOT = new URL("../../", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+const ROOT = decodeURIComponent(new URL("../../", import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, "$1");
 const ALIAS: Record<string, string> = {
   "@iso-game/": "iso-game/",
   "@iso-web/": "apps/game-iso/web/",

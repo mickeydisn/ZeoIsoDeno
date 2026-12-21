@@ -488,7 +488,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
     toast.textContent = text;
     toast.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => (toast.hidden = true), 4000);
+    toastTimer = window.setTimeout(() => (toast.hidden = true), 4000);
   }
 
   if (gameOnly) {

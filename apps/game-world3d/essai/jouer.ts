@@ -3,13 +3,13 @@
  * reload the page and find the game again, then a new game with its confirmation; shots and images per second.
  * deno run -A --config <worktree>/deno.json jouer.ts <port> <shots folder>
  */
-import puppeteer from "npm:puppeteer-core@23";
+import { checker, launch, wait } from "./lib.ts";
 const [port, out] = Deno.args;
 await Deno.mkdir(out, { recursive: true });
-const b = await puppeteer.launch({ executablePath: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", headless: true, args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const b = await launch();
 const results: Record<string, unknown> = {};
-const check = (name: string, ok: boolean, info?: unknown) => { results[name] = ok; console.log(ok ? "OK " : "RATE", name, info ?? ""); };
+const c = checker();
+const check = (name: string, ok: boolean, info?: unknown) => { results[name] = ok; c.check(name, ok, info); };
 try {
   const p = await b.newPage();
   await p.setViewport({ width: 1280, height: 720 });
@@ -27,18 +27,19 @@ try {
   const state = () => p.evaluate(() => JSON.parse(JSON.stringify((globalThis as any).__jeu.session.state)));
   const bag = async (id: string) => (await state()).inventory.slots.filter((s: any) => s.id === id).reduce((n: number, s: any) => n + s.n, 0);
   // the plants around the player, nearest first
-  const plants = (kind: "tree" | "fiber") => p.evaluate((kind: string) => {
+  const plants = (kind: "tree" | "fiber", n = 6) => p.evaluate((kind: string, n: number) => {
     const g = globalThis as any, w = g.__w3d.world, pos = g.__w3d.player.pos, out: any[] = [];
     const taken = g.__jeu.session.state.harvested;
     for (let dy = -22; dy <= 22; dy++) for (let dx = -22; dx <= 22; dx++) {
       const r = w.plantAt(Math.floor(pos.x) + dx, Math.floor(pos.z) + dy);
       if (!r || taken[`${r.x},${r.y}`] !== undefined) continue;
       const tree = r.sheet === "VoxTree" && /tree_(?!bush|fern|reed|small)/.test(r.label);
-      const fiber = (r.sheet === "VoxFlower" && !/mushroom|cactus|crops/.test(r.label)) || /bush|fern|reed/.test(r.label) && r.sheet === "VoxTree";
+      // only the flowers give fibres now (the shrubs of the tree sheet give nothing)
+      const fiber = r.sheet === "VoxFlower" && !/mushroom|cactus|crops/.test(r.label);
       if ((kind === "tree" && tree) || (kind === "fiber" && fiber && !tree)) out.push({ ...r, d: Math.hypot(r.x - pos.x, r.y - pos.z) });
     }
-    return out.sort((a, b) => a.d - b.d).slice(0, 6);
-  }, kind);
+    return out.sort((a, b) => a.d - b.d).slice(0, n);
+  }, kind, n);
   // where a plant is on the screen (its middle height)
   const screenOf = (pl: any) => p.evaluate((pl: any) => {
     const g = globalThis as any, s = g.__w3d, w = s.world, k = pl.tree ? 0 : w.tileShift;
@@ -59,6 +60,7 @@ try {
     }
   };
   const harvest = async (pl: any, ms: number) => {
+    await wait(700); // the camera follows the walker: let it settle, or a small plant is aimed in the wrong place
     const sc = await screenOf(pl);
     await p.mouse.move(sc.x, sc.y);
     await wait(700);
@@ -74,16 +76,21 @@ try {
   const trees = await plants("tree");
   check("arbres a portee de marche", trees.length > 0, trees[0]);
   const tree = trees[0];
-  // an aim that is too far: red ring, thin reach circle, "too far"
-  const farTree = trees.find((t: any) => t.d > 5) ?? trees[trees.length - 1];
-  const fsc = await screenOf(farTree);
+  await walkTo(tree);
+  await shot("02-pres-de-l-arbre");
+  // an aim that is too far (once at the tree, where the flowers are near): red ring, thin reach circle, "too far"
+  // (a tree, or a flower, beyond the reach of 2.6 tiles AND on the screen, or the pointer would never rest on it)
+  await wait(700); // the camera follows the walker: let it settle
+  let farTree = trees[trees.length - 1], fsc = await screenOf(farTree);
+  for (const t of [...(await plants("fiber", 80)), ...trees].filter((t: any) => t.d > 3.5)) {
+    const q = await screenOf(t);
+    if (q.x > 80 && q.x < 1200 && q.y > 80 && q.y < 640) { farTree = t; fsc = q; break; }
+  }
   await p.mouse.move(fsc.x, fsc.y);
   await wait(900);
   await shot("02a-vise-trop-loin");
   const farTip = await p.evaluate(() => document.querySelector(".jeu-tip:not([hidden])")?.textContent ?? "");
   check("trop loin : infobulle et cercle", /Trop loin/.test(farTip), farTip);
-  await walkTo(tree);
-  await shot("02-pres-de-l-arbre");
   const sc = await screenOf(tree);
   await p.mouse.move(sc.x, sc.y);
   await wait(900);
@@ -99,7 +106,12 @@ try {
   await shot("05-apres-recolte");
   const wood = await bag("wood");
   check("sac : 3 bois apres l'arbre", wood === 3, wood);
-  check("le sac affiche le bois (a l'ecran)", await p.evaluate(() => /3/.test(document.querySelector(".jeu-bar .jeu-slot b")?.textContent ?? "")));
+  // the bag is a window now (key E): its wood cell shows the count
+  await p.keyboard.press("KeyE");
+  await wait(400);
+  check("le sac affiche le bois (a l'ecran)", await p.evaluate(() => /3/.test(document.querySelector(".jeu-bag .cell[data-item=wood] b")?.textContent ?? "")));
+  await p.keyboard.press("KeyE");
+  await wait(200);
   check("l'arbre a disparu de la carte", await p.evaluate((t: any) => (globalThis as any).__w3d.world.plantAt(t.x, t.y) === null, tree));
 
   // --- fibres then a rope
@@ -117,6 +129,8 @@ try {
   await p.keyboard.press("KeyE");
   await wait(400);
   await shot("06-panneau-sac-fabrication");
+  await p.click(".jeu-bag [data-tab=matter]"); // the rope is on the "Matières" tab
+  await wait(200);
   await p.click("[data-craft=rope]");
   await wait(600);
   await shot("07-fabrication-en-file");
@@ -138,17 +152,9 @@ try {
   check("rechargee : l'arbre coupe reste absent", await p.evaluate((t: any) => (globalThis as any).__w3d.world.plantAt(t.x, t.y) === null, tree));
   await shot("09-apres-rechargement");
 
-  // --- new game, with the in-page confirmation
-  await p.keyboard.press("KeyE");
-  await wait(300);
-  await p.click("[data-ask]");
-  await wait(300);
-  await shot("10-confirmation-nouvelle-partie");
-  check("confirmation dans la page", await p.evaluate(() => !!document.querySelector(".jeu-panel .confirm")));
-  await p.click("[data-no]");
-  check("« non » garde la partie", (await bag("rope")) === 1);
-  await p.click("[data-ask]");
-  await p.click("[data-yes]");
+  // --- new game (its confirmation is on the title screen: see `menus.ts titre`)
+  check("une corde dans le sac avant", (await bag("rope")) === 1);
+  await p.evaluate(() => (globalThis as any).__jeu.newGame());
   await wait(500);
   check("nouvelle partie : sac vide", (await state()).inventory.slots.length === 0);
   check("nouvelle partie : l'arbre repousse", await p.evaluate((t: any) => (globalThis as any).__w3d.world.plantAt(t.x, t.y) !== null, tree));
@@ -175,4 +181,5 @@ try {
   }
   console.log("IMAGES/S", JSON.stringify(fpsList));
   console.log("RESULTAT", JSON.stringify(results));
+  c.finish();
 } finally { await b.close(); }

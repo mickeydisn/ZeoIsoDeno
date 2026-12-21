@@ -6,7 +6,7 @@
  * - Each frame: the clock ticks, the player's place is sent, the plant under the mouse is found and lit,
  *   and a held click makes one gesture at a time on it.
  * - The rules' events draw the rest: a plant sways and goes, a gain rises, a message shows.
- * The mouse's tile is kept in `cursor` for what comes next (placing buildings, tracing paths).
+ * The mouse's tile is kept in `aim.tile` for what comes next (placing buildings, tracing paths).
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
@@ -58,8 +58,6 @@ interface Aim {
 export class GameView {
   session: GameSession | null = null;
   rules: Rules | null = null;
-  /** The tile under the mouse in the top view (null: none), as the plants are drawn. For the next lots. */
-  cursor: Point | null = null;
   /** The plant aimed at (top view: under the mouse; on foot: in front), or null. */
   aim: Aim = { plant: null, tile: null, point: null, far: false };
   private hud: Hud | null = null;
@@ -778,7 +776,6 @@ export class GameView {
     } else aim.plant = this.plantInFront(me, reach);
     if (aim.plant) aim.far = !inReach(me, aim.plant, reach);
     this.aim = aim;
-    this.cursor = aim.tile;
   }
 
   private ndc(): THREE.Vector2 {
