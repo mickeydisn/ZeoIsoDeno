@@ -190,6 +190,7 @@ try {
     other.inventory.slots = [{ id: "bark", n: 9 }];
     await pick("bon.json", JSON.stringify(other));
     await click("Oui, charger");
+    await p.waitForFunction(() => (globalThis as any).__jeu?.session?.state.inventory.slots[0]?.n === 9, { timeout: 30000 }).catch(() => {});
     await inGame();
     await wait(1500);
     check("fichier bon : la partie chargée est là", (await jeu("j.session.state.inventory.slots[0]?.n")) === 9);
