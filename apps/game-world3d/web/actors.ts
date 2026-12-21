@@ -21,7 +21,6 @@ import { buildPresets } from "../../../libs/3d-web/character/presets.ts";
 import { buildCharacter, type CharacterRig } from "../../../libs/3d-web/character/buildCharacter.ts";
 import { clothMaterial } from "../../../libs/3d-web/look/cloth.ts";
 import { applyStyles } from "../../../libs/3d-web/character/partStyle.ts";
-import type { SculptData } from "../../../libs/3d-web/character/sculpt/load.ts";
 import { CITY_FOLK, createSpecies, PLAYER_SPECIES, SPECIES } from "../../../libs/3d-web/character/species.ts";
 import { PLAYBACK, PRESET_GROUPS, ROLE_COLORS, STICK_PRESETS } from "../../../libs/3d-web/character/constants.ts";
 import type { AppearanceConfig, Pose, PresetFactory } from "../../../libs/3d-web/character/types.ts";
@@ -157,7 +156,7 @@ function mergeParts(root: THREE.Object3D): void {
   const groups: THREE.Object3D[] = [];
   root.traverse((o) => !(o instanceof THREE.Mesh) && groups.push(o));
   for (const g of groups) {
-    const parts = g.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && !(o instanceof THREE.SkinnedMesh) && !o.userData.j && !(o.material as THREE.Material).transparent);
+    const parts = g.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && !(o instanceof THREE.SkinnedMesh) && !o.userData.j && !o.userData.keep && !(o.material as THREE.Material).transparent);
     if (!parts.length) continue;
     const pos: number[] = [], nor: number[] = [], col: number[] = [];
     const v = new THREE.Vector3(), nm = new THREE.Matrix3();
@@ -378,6 +377,8 @@ export interface Character {
   feet: number;
   /** Distance walked in one cycle of Walk / Run, in character heights (for the cadence). */
   stride: { Walk: number; Run: number };
+  /** What moves by itself (the player's cape): call it each frame after the animation. */
+  tick: (dt: number) => void;
 }
 
 /**
@@ -394,13 +395,13 @@ const OTHERS = SPECIES_NAMES.filter((n) => n !== PLAYER_SPECIES && !CITY_FOLK.in
 /** An inhabitant: mostly one of the 4 of the town, sometimes another species. */
 export const randomResident = (): string => Math.random() < OTHER_SHARE ? pick(OTHERS) : pick(CITY_FOLK);
 
-/** Height of the soles of a sculpted character, in its present pose. */
-function soles(rig: CharacterRig, d: SculptData): number {
+/** Height of the soles of a sculpted or hand-built character (`base`: its joints' rest places), in its present pose. */
+function soles(rig: CharacterRig, base: Record<string, number[]>): number {
   let root: THREE.Object3D = rig.joints.hips;
   while (root.parent) root = root.parent;
   root.updateMatrixWorld(true);
   // the ankle at rest is as high as the bones between it and the ground
-  const rest = ["hips", "hpL", "knL", "anL"].reduce((y, n) => y + d.meta.base[n][1], 0);
+  const rest = ["hips", "hpL", "knL", "anL"].reduce((y, n) => y + base[n][1], 0);
   const at = new THREE.Vector3();
   return Math.min(...["anL", "anR"].map((n) => rig.joints[n].getWorldPosition(at).y)) - rest;
 }
@@ -420,13 +421,15 @@ export function makeCharacter(name = randomResident()): Character {
     rig.parts,
   );
   const presets = buildPresets(rig.joints, rig.jointNames);
-  const sculpt = SPECIES[name].sculpt;
-  if (sculpt) {
+  const def = SPECIES[name];
+  // a sculpted or hand-built body stands on the soles of its resting pose
+  const shaped = def.sculpt ? { height: def.sculpt.meta.height, base: def.sculpt.meta.base } : def.body === "built" ? { height: def.height!, base: def.skeleton! } : null;
+  if (shaped) {
     // it stands on the soles of its resting pose (long legs bend more than the rigger's short ones)
     const rest = species.decorate(presets[REST]());
     blend(rig.joints, rig.jointNames, rest[0], rest[0], 0);
   }
-  const { height, bottom } = sculpt ? { height: sculpt.meta.height, bottom: soles(rig, sculpt) } : measure(root);
+  const { height, bottom } = shaped ? { height: shaped.height, bottom: soles(rig, shaped.base) } : measure(root);
   mergeParts(root);
   const c: Character = {
     root,
@@ -436,6 +439,7 @@ export function makeCharacter(name = randomResident()): Character {
     fit: 1 / height,
     feet: bottom / height,
     stride: STRIDE,
+    tick: species.tick,
   };
   return c;
 }
