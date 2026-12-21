@@ -40,9 +40,9 @@ Deno.test("paths: strong in the middle, nothing two tiles away, neighbours joine
   assertEquals(lineTiles({ x: 0, y: 0 }, { x: 3, y: 1 }).map((t) => t.x), [0, 1, 2, 3]);
 });
 
-Deno.test("models: every building of age 1 can be drawn, on whole tiles", () => {
+Deno.test("models: every building of ages 1 and 2 can be drawn, on whole tiles", () => {
   const known = new Set(PLACEABLES.map((p) => p.id));
-  for (const b of rules.builds.filter((b) => b.age === 1)) {
+  for (const b of rules.builds.filter((b) => b.age <= 2)) {
     const id = b.building === "campement_a" ? "hutte" : b.building;
     assert(known.has(id), b.id);
     assert(footprintSize(id).w >= 1);

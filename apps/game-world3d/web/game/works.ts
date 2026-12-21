@@ -172,7 +172,9 @@ export class Works {
       const def = rules.builds.find((b) => b.id === p.build), model = def && modelOf(def, p.id);
       if (!def || !model) continue;
       const fill = p.built
-        ? def.role === "depot" ? Math.round((4 * p.store.reduce((n, x) => n + x.n, 0)) / Math.max(1, def.capacity ?? 1)) * 25 : 100
+        ? def.role === "depot" || def.workshop
+          ? Math.min(100, Math.round((4 * p.store.reduce((n, x) => n + x.n, 0)) / Math.max(1, def.capacity ?? def.workshop?.outCap ?? 20)) * 25)
+          : 100
         : Math.round(p.progress * 10) * 10;
       const key = `${p.build}|${p.built}|${fill}|${p.r}`;
       const old = this.shown.get(p.id);
