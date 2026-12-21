@@ -86,6 +86,7 @@ export class Player {
   /** Camera distance in third person, in character heights. */
   dist = 6;
   private vy = 0;
+  private grown = 1;
   /** Wheel pushed out at the farthest camera. */
   private push = 0;
   private onGround = false;
@@ -122,7 +123,7 @@ export class Player {
 
   setSize(size: number): void {
     this.opts.size = size;
-    this.char?.root.scale.setScalar(this.char.fit * size);
+    this.char?.root.scale.setScalar(this.char.fit * size * this.grown);
   }
 
   /** The player on tile (x, z), falling onto the ground once it is loaded. */
@@ -317,6 +318,12 @@ export class Player {
       Math.sin(this.pitch),
       -Math.cos(this.yaw) * Math.cos(this.pitch),
     );
+    // drawn 1.25 times bigger in the top view, so it reads at the game's zoom
+    const grown = this.view === "top" ? 1.25 : 1;
+    if (this.char && this.grown !== grown) {
+      this.grown = grown;
+      this.char.root.scale.setScalar(this.char.fit * this.opts.size * grown);
+    }
     if (this.view === "top") {
       this.top.place(camera, new THREE.Vector3(this.pos.x, y + h * 0.4, this.pos.z));
       return;

@@ -7,12 +7,12 @@
 
 /** The colour of each item. An item not listed gets a colour made from its name (see `colorOf`). */
 export const COLORS: Record<string, string> = {
-  wood: "#c98b45",
-  stone: "#8fa0b3",
-  fiber: "#86c24f",
-  rope: "#e6d28f",
-  tablet: "#5bb6d8",
-  axe: "#e9edf0",
+  wood: "#C9772B",
+  stone: "#9FB2C2",
+  fiber: "#E6D36A",
+  rope: "#E8B98A",
+  tablet: "#5FB8E8",
+  axe: "#E8E6E1",
 };
 
 /** A colour for every item: the fixed one, else a hue taken from the id (the same each time). */

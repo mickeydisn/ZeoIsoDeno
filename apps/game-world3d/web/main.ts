@@ -19,6 +19,7 @@ import { checkKit, checkLook } from "@iso-engine/asset/voxelBuilding/conf.ts";
 import { checkModel } from "@iso-engine/asset/voxelEnv/conf.ts";
 import { checkCityConf, type CityConf } from "@iso-engine/generator/city/conf.ts";
 import type { VoxelData } from "./buildings.ts";
+import { GameView } from "./game/gameView.ts";
 
 const API = "/game-world/api";
 /** The Voxel Environment's models and sheets: the items' 3D models. */
@@ -47,6 +48,8 @@ let state: ServerState = { worlds: [], configs: {} };
 let conf: MapConf;
 let baseFreq = 1;
 let lastError = "";
+/** The game of the world (rules, screen, harvest); it starts when the player walks in. */
+const jeu = new GameView(scene, byId("scene"), () => `${select("config").value}-${conf?.world.seed}`);
 
 /** The Voxel Building files (texts) as the worker's data; a bad file is left out. */
 function voxelData(files: { looks: Record<string, string>; kits: Record<string, string>; envModels: Record<string, string>; buildings: Record<string, string> }): VoxelData {
@@ -100,6 +103,7 @@ function generate(): void {
   const town = select("town").value;
   if (world.voxel) world.voxel.town = town === DEFAULT_TOWN ? null : towns[town] ?? null;
   lastError = "";
+  jeu.worldChanged();
   scene.start(conf, Number(select("size").value), input("city").checked);
   draw();
 }
@@ -313,6 +317,7 @@ scene.onMode = (mode: Mode) => {
   byId("btnPlay").hidden = mode !== "free";
   byId("btnLeave").hidden = mode === "free";
   select("pView").value = player.view;
+  jeu.onMode(mode);
   // the keys go to the scene, not to the button just clicked
   (document.activeElement as HTMLElement | null)?.blur();
 };
@@ -333,7 +338,8 @@ window.addEventListener("keydown", (e) => {
   if (scene.mode === "player") {
     if (typing(e)) return;
     if (e.code === "KeyV" && !e.repeat) {
-      player.setView(player.view === "first" ? "third" : "first");
+      // top (the game) -> 3rd person -> 1st person -> top
+      player.setView(player.view === "top" ? "third" : player.view === "third" ? "first" : "top");
       select("pView").value = player.view;
     }
     if (PLAYER_KEYS.has(e.code)) {

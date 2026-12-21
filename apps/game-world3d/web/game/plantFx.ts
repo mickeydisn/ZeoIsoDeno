@@ -48,7 +48,7 @@ export class PlantFx {
     let r = byIndex.get(p.i);
     if (!r) {
       const orig = new Float32Array(16);
-      orig.set(p.mesh.instanceMatrix.array.subarray(p.i * 16, p.i * 16 + 16));
+      orig.set((p.mesh.instanceMatrix.array as Float32Array).subarray(p.i * 16, p.i * 16 + 16));
       byIndex.set(p.i, r = { mesh: p.mesh, i: p.i, orig, size: 1, sizeTo: 1, low: 1, lowTo: 1, shake: 0, shakeLeft: 0, dirty: true });
     }
     return r;
@@ -158,7 +158,7 @@ export class PlantFx {
       e[13] = r.orig[13];
       e[14] = r.orig[14];
     }
-    r.mesh.instanceMatrix.array.set(e, r.i * 16);
+    (r.mesh.instanceMatrix.array as Float32Array).set(e, r.i * 16);
   }
 }
 
