@@ -20,6 +20,7 @@ import { type Cells, overlay, resample } from "./cells.ts";
 import { Flora, SEEDS } from "./flora.ts";
 import { addGrain, type GroundUniforms } from "./groundFx.ts";
 import { animateMist, disposeMist, mistGroup } from "./mist.ts";
+import { isRoadColor, PALETTE } from "./look/palette.ts";
 import type { WorkerIn } from "./worker.ts";
 import type { BuildingMesh, VoxelData } from "./buildings.ts";
 
@@ -42,8 +43,12 @@ const LEVEL = 0.35;
 const MAX_RELIEF = 30;
 /** Time given each frame to building meshes (ms). */
 const BUILD_BUDGET = 6;
-/** Colour of the river tiles (peak type 1). */
-const RIVER = 0x3d7fc1;
+/** Colour of the river tiles (peak type 1) in the column mode: the palette's water. */
+const RIVER = PALETTE.water.shallow;
+/** Colour of the road tiles in the column mode (the surface modes paint the cobbles in the shader). */
+const ROAD = PALETTE.road.stone;
+/** Colour a road or water vertex takes when no land is around it (the shader paints over it anyway). */
+const LAND_FALLBACK = [100, 150, 62];
 /** Triangles of full models allowed per sample of the "Detail" budget (300 000 -> 1.5 M triangles). */
 const FULL_TRIS = 5;
 
@@ -136,6 +141,8 @@ function columnGeometry(): THREE.BufferGeometry {
   const index = Array.from(g.getIndex()!.array);
   g.setIndex([...index.slice(0, 18), ...index.slice(24)]);
   g.clearGroups();
+  // the ground shader reads a mask (road, water, light, depth): none here
+  g.setAttribute("aMask", new THREE.Float32BufferAttribute(new Float32Array(24 * 4), 4));
   return g;
 }
 
@@ -197,7 +204,7 @@ export class ChunkWorld {
   private flatMat = new THREE.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 0, specular: 0x000000 });
   private smoothMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   /** The ground's grain (groundFx.ts): strength 0 = off. */
-  private groundFx: GroundUniforms = { uGrain: { value: 0.22 }, uGrainScale: { value: 0.9 } };
+  private groundFx: GroundUniforms = { uGrain: { value: 0.22 }, uGrainScale: { value: 0.9 }, uTiles: { value: 1 }, uTime: { value: 0 } };
   private mistOn = true;
   private frustum = new THREE.Frustum();
   private viewProj = new THREE.Matrix4();
@@ -276,6 +283,7 @@ export class ChunkWorld {
     this.group.add(ghost);
     this.ghost = ghost;
     this.grain = grain;
+    this.groundFx.uTiles.value = grain;
     this.gen++;
     for (const s of this.slots) s.worker.postMessage({ type: "conf", gen: this.gen, conf: this.conf!, voxel: this.voxel } satisfies WorkerIn);
     this.overviewWin = -1;
@@ -490,6 +498,7 @@ export class ChunkWorld {
     // what moves: the wind in the vegetation, the mist
     const t = performance.now() / 1000;
     this.flora.tick(t);
+    this.groundFx.uTime.value = t % 3600;
     for (const c of this.chunks) if (c.mist?.visible) animateMist(c.mist, t);
   }
 
@@ -716,28 +725,73 @@ export class ChunkWorld {
     return sum / n;
   }
 
+  /** Is sample `i` of `d` water (sea or river)? The same test as `groundAt`. */
+  private isWater(d: Cells, i: number): boolean {
+    return d.peakType[i] === 1 || Math.floor(d.fLvl[i]) < (this.conf?.world.waterLvl ?? 0);
+  }
+
+  /** Colour (0-255) of the land around tile (tx, ty): mean of the samples that are neither road nor water, 1 to 3 steps away. */
+  private landAround(tx: number, ty: number, own: Chunk, mod: number): number[] {
+    for (let ring = 1; ring <= 3; ring++) {
+      let r = 0, g = 0, b = 0, n = 0;
+      for (const [dx, dy] of ChunkWorld.DIRS8) {
+        const s = this.sample(tx + dx * ring * mod, ty + dy * ring * mod, own);
+        if (!s) continue;
+        const [d, i] = s, cr = d.rgb[i * 3], cg = d.rgb[i * 3 + 1], cb = d.rgb[i * 3 + 2];
+        if (this.isWater(d, i) || isRoadColor(cr, cg, cb)) continue;
+        r += cr, g += cg, b += cb, n++;
+      }
+      if (n) return [r / n, g / n, b / n];
+    }
+    return LAND_FALLBACK;
+  }
+  private static DIRS8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+
   /**
    * One surface per chunk, its vertices on the tiles every `mod` tiles, its last
    * row and column on the neighbours' first ones, so chunks of the same detail
    * join. A skirt hangs from its four edges, under the joins between details.
+   *
+   * Besides the colour, each vertex carries a mask `aMask` = (road, water, light,
+   * depth) for the ground shader (groundFx.ts): it paints crisp roads and water
+   * where the mask passes 0.5. A road or water vertex takes the colour of the land
+   * around it, so no grey or blue fringe bleeds into the grass. The normals are
+   * computed from the heights around, neighbour chunks included, so the light does
+   * not change at a chunk's edge (the bands seen on the ground).
    */
   private drawSurface(c: Chunk, mod: number, k: number): void {
     const n = k + 1, color = this.color;
-    const pos: number[] = [], col: number[] = [], idx: number[] = [];
-    const put = (tx: number, ty: number, y: number) => {
-      pos.push(tx, y, ty);
+    const waterLvl = this.conf?.world.waterLvl ?? 0;
+    const pos: number[] = [], col: number[] = [], idx: number[] = [], mask: number[] = [], nor: number[] = [];
+    // heights on a grid one ring wider than the chunk (for the normals)
+    const w = n + 2, hs = new Float32Array(w * w);
+    for (let j = -1; j <= n; j++) {
+      for (let i = -1; i <= n; i++) hs[(j + 1) * w + i + 1] = this.surfaceY(c.x + i * mod, c.y + j * mod, c, mod);
+    }
+    const put = (tx: number, ty: number, i: number, j: number) => {
+      const h = (a: number, b: number) => hs[(b + 1) * w + a + 1];
+      pos.push(tx, h(i, j), ty);
+      // normal of the surface y = f(x, z): (-df/dx, 1, -df/dz)
+      const nx = -(h(i + 1, j) - h(i - 1, j)) / (2 * mod), nz = -(h(i, j + 1) - h(i, j - 1)) / (2 * mod);
+      const len = Math.hypot(nx, 1, nz);
+      nor.push(nx / len, 1 / len, nz / len);
       const s = this.sample(tx, ty, c) ?? this.sample(Math.min(tx, c.x + CHUNK - 1), Math.min(ty, c.y + CHUNK - 1), c)!;
-      const [d, i] = s;
-      if (d.peakType[i] === 1) color.setHex(RIVER);
-      else color.setRGB(d.rgb[i * 3] / 255, d.rgb[i * 3 + 1] / 255, d.rgb[i * 3 + 2] / 255);
-      color.multiplyScalar(this.light(tx, ty, c, mod));
+      const [d, q] = s;
+      const road = isRoadColor(d.rgb[q * 3], d.rgb[q * 3 + 1], d.rgb[q * 3 + 2]);
+      const water = this.isWater(d, q);
+      const light = this.light(tx, ty, c, mod);
+      if (road || water) {
+        const l = this.landAround(tx, ty, c, mod);
+        color.setRGB(l[0] / 255, l[1] / 255, l[2] / 255);
+      } else color.setRGB(d.rgb[q * 3] / 255, d.rgb[q * 3 + 1] / 255, d.rgb[q * 3 + 2] / 255);
+      color.multiplyScalar(light);
       col.push(color.r, color.g, color.b);
+      // depth: rivers are shallow, the sea gets deeper below the water level
+      const depth = d.peakType[q] === 1 ? 0.15 : Math.min(1, Math.max(0, (waterLvl - d.fLvl[q]) / 14)) * 0.85 + 0.1;
+      mask.push(road && !water ? 1 : 0, water ? 1 : 0, light, depth);
     };
     for (let j = 0; j < n; j++) {
-      for (let i = 0; i < n; i++) {
-        const tx = c.x + i * mod, ty = c.y + j * mod;
-        put(tx, ty, this.surfaceY(tx, ty, c, mod));
-      }
+      for (let i = 0; i < n; i++) put(c.x + i * mod, c.y + j * mod, i, j);
     }
     for (let j = 0; j < k; j++) {
       for (let i = 0; i < k; i++) {
@@ -759,6 +813,7 @@ export class ChunkWorld {
         for (const v of e) {
           pos.push(pos[v * 3], y < 0 ? pos[v * 3 + 1] : 0, pos[v * 3 + 2]);
           col.push(col[v * 3], col[v * 3 + 1], col[v * 3 + 2]);
+          mask.push(mask[v * 4], mask[v * 4 + 1], mask[v * 4 + 2], mask[v * 4 + 3]);
         }
       }
       for (let t = 0; t < k; t++) idx.push(top + t, foot + t, top + t + 1, top + t + 1, foot + t, foot + t + 1);
@@ -766,8 +821,12 @@ export class ChunkWorld {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    g.setAttribute("aMask", new THREE.Float32BufferAttribute(mask, 4));
     g.setIndex(idx);
     g.computeVertexNormals();
+    // the surface's own normals (from the heights around), over the ones of its triangles; the skirts keep theirs
+    const normals = g.getAttribute("normal") as THREE.BufferAttribute;
+    for (let v = 0; v < n * n; v++) normals.setXYZ(v, nor[v * 3], nor[v * 3 + 1], nor[v * 3 + 2]);
     c.ground = new THREE.Mesh(g, this.mode === "flat" ? this.flatMat : this.smoothMat);
   }
 
@@ -788,6 +847,7 @@ export class ChunkWorld {
           cubes.setMatrixAt(r * k + col, m);
           // the engine paints rivers black; in 3D they are water
           if (d.peakType[i] === 1) color.setHex(RIVER);
+          else if (isRoadColor(d.rgb[i * 3], d.rgb[i * 3 + 1], d.rgb[i * 3 + 2])) color.setHex(ROAD);
           else color.setRGB(d.rgb[i * 3] / 255, d.rgb[i * 3 + 1] / 255, d.rgb[i * 3 + 2] / 255);
           color.multiplyScalar(this.light(c.x + col * mod, c.y + r * mod, c, mod));
           cubes.setColorAt(r * k + col, color);
