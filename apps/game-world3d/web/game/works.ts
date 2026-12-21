@@ -414,7 +414,7 @@ export class Works {
 
   /** A citizen glides to where the rules say it is (they tick 4 times a second), and moves its legs. */
   private walk(z: Citizen, dt: number, speed: number): void {
-    const x = z.x + 0.5, zz = z.y + 0.5, size = this.scene.player.opts.size;
+    const x = z.x + 0.5, zz = z.y + 0.5, size = this.scene.player.drawnSize;
     let w = this.walkers.get(z.id);
     if (!w) {
       const char = makeCharacter(CITY_FOLK[z.id % CITY_FOLK.length]);
