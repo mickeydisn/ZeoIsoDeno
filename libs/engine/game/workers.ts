@@ -15,7 +15,7 @@ import { buildOn } from "./building.ts";
 import { random } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { isOff } from "./conf.ts";
-import { bestDepot, findJob, noDepotWhy } from "./jobs.ts";
+import { bestDepot, findJob, noDepotWhy, placesOpen } from "./jobs.ts";
 import { stepPorter } from "./porters.ts";
 import { buildOf, harvestRuleFor, nameOf } from "./rules.ts";
 import { made, picked } from "./stats.ts";
@@ -30,12 +30,17 @@ import {
   postsFactor,
   release,
   RETRY,
+  speedOf,
   routeBetween,
+  fullWhy,
   stockTotal,
   walk,
   why,
 } from "./walking.ts";
 import { stepWorkshops, workshopWhy } from "./workshops.ts";
+
+/** The shortest cutting gesture, in game seconds (the walk is taken off the time of a piece, never more than that). */
+const MIN_CUT = 0.8;
 import type { Citizen, ExtractorDef, GameEvent, GameState, Placed, Point, Rules } from "./types.ts";
 
 // what other files import from here
@@ -71,16 +76,37 @@ function beds(c: Ctx): number {
   return n;
 }
 
-/** A hut of the camp with a free bed. */
+/**
+ * A hut of the camp with a free bed. Preferably one that a path links to a building that lacks people
+ * (first one with nobody at all), so the newcomer can work there; else the first free one.
+ */
 function freeHome(c: Ctx): Placed | null {
+  const free = freeHomes(c);
+  if (free.length < 2) return free[0] ?? null;
+  const lacking = jobsLacking(c);
+  for (const p of lacking) {
+    const home = free.find((h) => routeBetween(c, h.id, p.id));
+    if (home) return home;
+  }
+  return free[0];
+}
+
+/** The buildings that still have a free place, those with nobody first. */
+function jobsLacking(c: Ctx): Placed[] {
+  return placesOpen(c);
+}
+
+/** The huts with a free bed, in the order of the camp. */
+function freeHomes(c: Ctx): Placed[] {
+  const out: Placed[] = [];
   for (const p of c.s.placed) {
     if (!p.built) continue;
     const def = buildOf(c.rules, p.build);
     if (!def || (def.role !== "home" && def.role !== "house")) continue;
     const used = c.s.citizens.filter((z) => z.home === p.id).length;
-    if (used < (def.houses ?? 0) + housesBonus(c.s, c.rules)) return p;
+    if (used < (def.houses ?? 0) + housesBonus(c.s, c.rules)) out.push(p);
   }
-  return null;
+  return out;
 }
 
 function arrivals(c: Ctx) {
@@ -241,20 +267,36 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       const carry = cit.carry ?? (cit.carry = { id: ex.item, n: 0 });
       if (carry.n < cap && !cit.quit) { // (one that must leave only takes what it carries to the reserve)
         cit.why = null;
-        cit.timer += dt;
-        const unit = 60 / (ex.perMin * postsFactor(s, c.rules) * fedFactor(s, c.rules));
-        while (cit.timer >= unit && carry.n < cap) {
-          // a piece comes from a real plant near the post, which is then taken from the world
-          const took = takeFromGround(c, post, ex);
-          if (took !== "ok") {
-            post.empty = took === "gone" ? "plants_gone" : "plants_regrow";
-            cit.timer = unit - RETRY; // look again in a second
-            break;
+        if (!c.view?.near) {
+          // no world to walk in (a test without plants): the piece comes at once, the worker stays at the post
+          cit.timer += dt;
+          const unit = pieceSeconds(c, ex);
+          while (cit.timer >= unit && carry.n < cap) {
+            const took = takeFromGround(c, post, ex);
+            if (took !== "ok") {
+              post.empty = took === "gone" ? "plants_gone" : "plants_regrow";
+              cit.timer = unit - RETRY; // look again in a second
+              break;
+            }
+            delete post.empty;
+            cit.timer -= unit;
+            carry.n++;
+            picked(c, ex.item, post.id);
           }
-          delete post.empty;
-          cit.timer -= unit;
-          carry.n++;
-          picked(c, ex.item, post.id);
+        } else {
+          // the worker walks to the nearest plant alive in reach, cuts it, and brings the piece back (phases toPlant, cut, fromPlant)
+          cit.timer += dt;
+          if (!post.empty || cit.timer >= RETRY) {
+            const pick = pickPlant(c, post, ex, cit);
+            if (typeof pick !== "string") {
+              delete post.empty;
+              cit.target = { x: pick.x, y: pick.y };
+              goTo(cit, "toPlant", [{ x: cit.x, y: cit.y }, { x: pick.x, y: pick.y }]);
+              return;
+            }
+            post.empty = pick === "gone" ? "plants_gone" : "plants_regrow";
+            cit.timer = 0;
+          }
         }
         if (carry.n < cap && !post.empty) return;
         if (post.empty) {
@@ -283,6 +325,47 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       goTo(cit, "toDepot", routeBetween(c, post.id, depot.id)!);
       return;
     }
+    case "toPlant": {
+      const post = cit.job === null ? undefined : placedOf(s, cit.job);
+      const ex = post && buildOf(c.rules, post.build)?.extractor;
+      if (!post || !ex || isOff(post)) return release(c, cit);
+      cit.timer += dt;
+      if (!walk(c, cit, dt)) return;
+      // arrived: the cut lasts what is left of the piece's time once the way back is taken off (at least MIN_CUT)
+      cit.phase = "cut";
+      cit.timer = Math.min(cit.timer, pieceSeconds(c, ex) - backSeconds(c, cit, post) - MIN_CUT);
+      return;
+    }
+    case "cut": {
+      const post = cit.job === null ? undefined : placedOf(s, cit.job);
+      const ex = post && buildOf(c.rules, post.build)?.extractor;
+      if (!post || !ex || isOff(post)) return release(c, cit);
+      cit.timer += dt;
+      if (cit.timer < pieceSeconds(c, ex) - backSeconds(c, cit, post)) return;
+      // the piece is taken from the plant (if another taker or a regrow did not remove it meanwhile), and carried back
+      const got = cit.target ? takeAt(c, post, ex, cit.target) : false;
+      if (got) {
+        const carry = cit.carry ?? (cit.carry = { id: ex.item, n: 0 });
+        carry.n++;
+        picked(c, ex.item, post.id);
+        // the plant still has pieces and the hands are not full: cut again before walking back (the walk is shared by the pieces)
+        if (got === "more" && carry.n < carryOf(s, c.rules) && !cit.quit) {
+          cit.timer -= pieceSeconds(c, ex);
+          return;
+        }
+      }
+      delete cit.target;
+      goTo(cit, "fromPlant", [{ x: cit.x, y: cit.y }, centerOf(post)]);
+      return;
+    }
+    case "fromPlant": {
+      const post = cit.job === null ? undefined : placedOf(s, cit.job);
+      if (!post || isOff(post)) return release(c, cit);
+      if (!walk(c, cit, dt)) return;
+      cit.phase = "gather";
+      cit.timer = (cit.carry?.n ?? 0) >= carryOf(s, c.rules) ? RETRY : 0; // a full load looks for a depot at once
+      return;
+    }
     case "toDepot": {
       if (!walk(c, cit, dt)) return;
       cit.phase = "drop";
@@ -299,7 +382,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       const room = depotRoom(depot, def);
       const put = Math.min(room, carry.n);
       if (put <= 0) {
-        cit.why = why("depot_full", { build: def.name });
+        cit.why = fullWhy(c.rules, depot);
         cit.timer = set.dropSeconds - RETRY; // look again in a second
         return;
       }
@@ -310,7 +393,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       c.events.push({ type: "delivered", id: cit.id, item: carry.id, n: put, depot: depot.id });
       carry.n -= put;
       if (carry.n > 0) {
-        cit.why = why("depot_full", { build: def.name });
+        cit.why = fullWhy(c.rules, depot);
         cit.timer = set.dropSeconds - RETRY;
         return;
       }
@@ -323,6 +406,65 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       return;
     }
   }
+}
+
+/** Game seconds of one piece at a post (the walk out, the cut and the walk back together). */
+function pieceSeconds(c: Ctx, ex: ExtractorDef): number {
+  return 60 / (ex.perMin * postsFactor(c.s, c.rules) * fedFactor(c.s, c.rules));
+}
+
+/** Seconds the worker needs to walk from where it stands back to its post. */
+function backSeconds(c: Ctx, cit: Citizen, post: Placed): number {
+  const mid = centerOf(post);
+  return Math.hypot(cit.x - mid.x, cit.y - mid.y) / speedOf(c.s, c.rules);
+}
+
+/** The plants in reach of the post that give the post's item and are alive (the nearest first, then by place). */
+function plantsOf(c: Ctx, post: Placed, ex: ExtractorDef) {
+  const s = c.s;
+  const mid = centerOf(post); // a big post (3 x 3) takes from the plants around its middle
+  const alive: { x: number; y: number; d: number; n: number; regrow: number | null }[] = [];
+  let coming = false;
+  for (const pl of c.view?.near?.(mid.x, mid.y, ex.radius) ?? []) {
+    const rule = harvestRuleFor(c.rules, pl.sheet, pl.label);
+    if (!rule?.gives || rule.gives.id !== ex.item) continue;
+    const until = s.harvested[tileKey(pl.x, pl.y)];
+    if (until !== undefined) {
+      if (until !== null) coming = true;
+      continue;
+    }
+    alive.push({ x: pl.x, y: pl.y, d: Math.hypot(pl.x - mid.x, pl.y - mid.y), n: pl.n ?? rule.gives.n, regrow: rule.regrow });
+  }
+  alive.sort((a, b) => a.d - b.d || a.x - b.x || a.y - b.y);
+  return { alive, coming };
+}
+
+/**
+ * The plant a worker walks to: the nearest one alive that no other worker is going to.
+ * "regrow": none now but some grow back; "gone": none and none coming back.
+ */
+function pickPlant(c: Ctx, post: Placed, ex: ExtractorDef, cit: Citizen) {
+  const taken = new Set(c.s.citizens.filter((z) => z !== cit && z.target).map((z) => tileKey(z.target!.x, z.target!.y)));
+  const { alive, coming } = plantsOf(c, post, ex);
+  const free = alive.find((p) => !taken.has(tileKey(p.x, p.y)));
+  if (free) return free;
+  return alive.length || coming ? "regrow" as const : "gone" as const; // (all alive ones are being cut by others: wait)
+}
+
+/** Takes one piece from the plant at `at` (false: it is gone; "more": it still has pieces). The plant disappears once all its pieces are taken. */
+function takeAt(c: Ctx, post: Placed, ex: ExtractorDef, at: Point): false | "more" | "last" {
+  const best = plantsOf(c, post, ex).alive.find((p) => p.x === at.x && p.y === at.y);
+  if (!best) return false;
+  const s = c.s;
+  const key = tileKey(best.x, best.y);
+  const taken = (s.hits[key] ?? 0) + 1;
+  const done = taken >= best.n;
+  if (done) {
+    s.harvested[key] = best.regrow === null ? null : s.time + best.regrow;
+    delete s.hits[key];
+  } else s.hits[key] = taken;
+  c.events.push({ type: "plantTaken", post: post.id, x: best.x, y: best.y, item: ex.item, done, regrow: best.regrow });
+  return done ? "last" : "more";
 }
 
 /**

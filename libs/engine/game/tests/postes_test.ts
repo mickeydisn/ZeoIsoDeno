@@ -112,3 +112,26 @@ Deno.test("objectif long : un poste de chaque ressource qui apporte seul", () =>
   s.stats.recent.push({ t: 0, item: "stone", n: 5, kind: "in", from: 9 });
   assertEquals(progressOf(cond, s, rules).have, 1);
 });
+
+Deno.test("le bûcheron s'éloigne du poste, coupe un arbre, revient avec du bois ; deux ne prennent pas le même arbre", () => {
+  const trees: Plant[] = [[8, 0], [4, 5], [9, -2]].map(([x, y]) => ({ x, y, sheet: "VoxTree", label: "vox_tree_oak" }));
+  const view = worldOf(trees);
+  const c = campWith("gatherer", view);
+  let s = c.s;
+  const post = s.placed.find((p) => p.id === c.post)!;
+  const mid = post.cells.reduce((m, q) => ({ x: m.x + q.x / post.cells.length, y: m.y + q.y / post.cells.length }), { x: 0, y: 0 });
+  let far = 0, cut = false, back = false;
+  for (let t = 0; t < 120; t += 0.25) {
+    s = pass(s, 0.25, view);
+    const z = s.citizens.find((q) => q.job === c.post)!;
+    far = Math.max(far, Math.hypot(z.x - mid.x, z.y - mid.y));
+    if (z.phase === "cut") cut = true;
+    if (z.phase === "fromPlant" && z.carry?.n) back = true; // il rapporte le bois en main
+  }
+  assert(far > 1.5, `le bûcheron est allé jusqu'à l'arbre (loin : ${far.toFixed(1)})`);
+  assert(cut && back, "il coupe puis revient avec du bois");
+  assert((s.stats.produced.wood ?? 0) > 0, "du bois arrive dans la réserve");
+  // jamais deux habitants sur le même arbre
+  const targets = s.citizens.filter((q) => q.target).map((q) => `${q.target!.x},${q.target!.y}`);
+  assertEquals(new Set(targets).size, targets.length);
+});

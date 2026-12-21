@@ -13,7 +13,7 @@ import { route } from "./graph.ts";
 import { buildOf } from "./rules.ts";
 import { made, used } from "./stats.ts";
 import { accepts, crewFactor, isOff } from "./conf.ts";
-import { addTo, amountOf, boostOf, fedFactor, routeBetween, stockTotal, why } from "./walking.ts";
+import { addTo, amountOf, boostOf, depotRoom, fedFactor, fullWhy, routeBetween, stockTotal, why } from "./walking.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, WorkshopDef, Why } from "./types.ts";
 
 const outTotal = (w: WorkshopDef) => w.out.reduce((n, st) => n + st.n, 0);
@@ -118,6 +118,9 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
     // full: because no linked reserve takes what it makes, or only because the carriers are late
     const linked = s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot" && routeOf(s, p.id, d.id));
     if (linked.length && p.store.every((st) => !linked.some((d) => accepts(d, st.id)))) return why("nowhere_to_store");
+    // the reserves that take it are all full: say what fills the first of them
+    const taking = linked.filter((d) => p.store.some((st) => accepts(d, st.id)));
+    if (taking.length && taking.every((d) => depotRoom(d, buildOf(rules, d.build)) <= 0)) return fullWhy(rules, taking[0]);
     return why("output_full");
   }
   const lacking = missingInput(p, w);
@@ -130,5 +133,8 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   if (!relays.length) return why("no_relay", { item });
   const relayIds = new Set(relays.map((r) => r.id));
   if (!s.citizens.some((z) => z.job !== null && relayIds.has(z.job))) return why("no_porter", { item });
+  // a reserve holds it, but no path links that reserve to this workshop: say so, the stock is not lost
+  const apart = depots.find((d) => amountOf(d.store, lacking) > 0 && !routeOf(s, p.id, d.id));
+  if (apart) return why("reserve_not_linked", { item, build: buildOf(rules, apart.build)?.name ?? "" });
   return why("input_empty", { item });
 }

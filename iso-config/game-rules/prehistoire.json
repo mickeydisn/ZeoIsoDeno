@@ -2107,6 +2107,8 @@
     "tuto_end_do": "Tes habitants coupent, ramassent et rangent sans toi. Clique sur un bâtiment pour régler son équipe. J montre la suite, T ouvre les recherches.",
     "switched_off": "Éteint : il ne travaille plus, personne n'y est affecté.",
     "nowhere_to_store": "Aucune réserve reliée n'accepte cet objet.",
+    "reserve_full": "Réserve pleine de {item} : il n'y a plus de place pour le reste.",
+    "reserve_not_linked": "{item} : une réserve en a, mais aucun sentier ne la relie à cet atelier.",
     "enough_stock": "Assez en réserve : l'atelier attend qu'on en prenne.",
     "conf_not_for": "{build} n'a pas ce réglage.",
     "ui_ready": "Prête à recevoir et à donner.",
