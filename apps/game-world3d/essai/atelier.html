@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Atelier ZeoIso</title>
+<style>
+  body { background: #1c1c1e; color: #eee; font: 14px sans-serif; margin: 12px; }
+  .ligne { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 10px; }
+  figure { margin: 0; } figcaption { font-size: 12px; color: #aaa; }
+  img { image-rendering: auto; background: #000; }
+  pre { background: #2a2a2c; padding: 8px; margin: 0; white-space: pre-wrap; }
+</style>
+<h3>Atelier : <select id="nom"></select> <small id="maj"></small></h3>
+<div class="ligne" id="vues"></div>
+<pre id="juge"></pre>
+<script>
+// The page asks every second which files changed (/atelier/etat.json) and reloads only those pictures,
+// so a new `zeo.py planche <building>` shows up in about one second, with no click.
+const vues = [["dessin", "dessin"], ["v64", "64 px par case (taille reelle)"], ["v110", "110 px par case (taille reelle)"], ["grande", "grande vue 220 px"]];
+let etat = {};
+const nom = document.getElementById("nom");
+nom.onchange = () => { location.hash = nom.value; dessine(true); };
+async function tourne() {
+  try {
+    const nouveau = await (await fetch("etat.json", { cache: "no-store" })).json();
+    const deja = [...nom.options].map((o) => o.value).join();
+    if (deja !== nouveau.noms.join()) {
+      nom.innerHTML = nouveau.noms.map((n) => `<option>${n}</option>`).join("");
+      nom.value = nouveau.noms.includes(location.hash.slice(1)) ? location.hash.slice(1) : nouveau.noms[0];
+    }
+    const change = JSON.stringify(nouveau.dates[nom.value]) !== JSON.stringify(etat[nom.value]);
+    etat = nouveau.dates;
+    if (change) dessine(true);
+  } catch (e) { document.getElementById("maj").textContent = "serveur absent"; }
+}
+async function dessine() {
+  const n = nom.value, t = Date.now();
+  if (!n) return;
+  document.getElementById("vues").innerHTML = vues.map(([f, l]) => `<figure><img src="f/${n}/${f}.png?${t}"><figcaption>${l}</figcaption></figure>`).join("");
+  document.getElementById("juge").textContent = await (await fetch(`f/${n}/juge.txt?${t}`)).text();
+  document.getElementById("maj").textContent = "mis a jour " + new Date().toLocaleTimeString();
+}
+setInterval(tourne, 1000); tourne();
+</script>

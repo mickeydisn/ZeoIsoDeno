@@ -59,9 +59,14 @@ export class BagWindow {
   private sets = false;
   private key = "";
   private state: GameState | null = null;
+  /** A button of the mouse is down on the window: nothing is drawn again before it is up, or the click would be lost. */
+  private held = false;
 
   constructor(private rules: Rules, private say: Say, private on: BagHandlers) {
     this.root.append(this.left, this.right, this.card);
+    this.root.addEventListener("pointerdown", () => (this.held = true));
+    // after the click, which comes just behind
+    for (const up of ["pointerup", "pointercancel", "blur"]) globalThis.addEventListener(up, () => setTimeout(() => (this.held = false)));
     this.root.addEventListener("click", (e) => this.click(e, e.shiftKey ? CRAFT_MANY : 1));
     this.root.addEventListener("contextmenu", (e) => {
       e.preventDefault();
@@ -78,6 +83,7 @@ export class BagWindow {
   /** Opens it; with `depot`, that building (a reserve, a post, a workshop, a relay) on the right. */
   open(depot: number | null = null): void {
     this.sets = false;
+    this.held = false;
     this.depotId = depot;
     this.root.hidden = false;
     this.card.hidden = true;
@@ -109,7 +115,7 @@ export class BagWindow {
     if (this.depotId !== null && !depot) return this.close(); // the reserve was taken back
     const key = JSON.stringify([s.inventory, s.tools, s.age, s.unlocks, depot?.store, depot && this.beat(s, depot), this.group, this.page, s.placed.length, this.page === "self" ? Math.floor(s.time / 5) : 0]);
     if (depot) this.right.querySelectorAll<HTMLElement>("[data-cycle]").forEach((el) => (el.style.width = `${cycleOf(this.rules, depot) * 100}%`));
-    if (key === this.key) return;
+    if (key === this.key || this.held) return;
     this.key = key;
     const role = depot && this.rules.builds.find((b) => b.id === depot.build)?.role;
     this.drawBag(s, !!depot);

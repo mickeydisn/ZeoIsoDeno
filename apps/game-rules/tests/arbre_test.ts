@@ -122,7 +122,7 @@ Deno.test("recherche : sans aucune école, la hotte se finit avec le sac (Ama, 6
 });
 
 Deno.test("réglages : les textes des causes et du refus sont dans le fichier, sans « Â » parasite", () => {
-  for (const code of ["switched_off", "nowhere_to_store", "enough_stock", "conf_not_for", "ore_unknown", "research_wait"]) {
+  for (const code of ["switched_off", "nowhere_to_store", "enough_stock", "conf_not_for", "ore_unknown", "research_wait", "reserve_full", "reserve_not_linked"]) {
     assert(R.texts[code], code);
   }
   // un « Â » de trop vient d'un texte lu deux fois en UTF-8 : seul le mot « Âge » le porte légitimement

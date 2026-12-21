@@ -63,6 +63,8 @@ export class Bot {
   /** When each milestone happened, in game seconds. */
   readonly marks: Record<string, number> = {};
   readonly refusals: string[] = [];
+  /** What moved the game on, with its game time (the long robot reads the gaps between two lines). */
+  readonly journal: { t: number; what: string }[] = [];
   events: GameEvent[] = [];
   pos: Point = { x: 0, y: 0 };
   /** Seconds the player will spend reading the new objective before acting. */
@@ -86,7 +88,12 @@ export class Bot {
     this.s = r.state;
     for (const e of r.events) {
       if (e.type === "refused") this.refusals.push(`${this.s.time.toFixed(0)}s ${e.action}: ${e.reason}`);
+      if (e.type === "built") this.journal.push({ t: this.s.time, what: `built ${e.build}` });
+      if (e.type === "unlocked") this.journal.push({ t: this.s.time, what: `unlocked ${e.unlock}` });
+      if (e.type === "ageUp") this.journal.push({ t: this.s.time, what: `age ${e.age}` });
+      if (e.type === "citizenArrived") this.journal.push({ t: this.s.time, what: "citizen arrived" });
       if (e.type === "objectiveDone") {
+        this.journal.push({ t: this.s.time, what: `objective ${e.id}` });
         this.marks[e.id] = this.s.time;
         this.reading += 6; // a first-time player reads the text and looks for the key
       }

@@ -1,0 +1,67 @@
+/**
+ * The copy of a state that a `tick` works on. `structuredClone` of the whole state was three quarters
+ * of the time of a step, and most of the state (the path tiles, the routes, the cells of a building)
+ * is never changed by time. So a tick copies only what time changes and shares the rest:
+ *
+ *   - shared as they are: `paths`, `bridges`, `world`, `player`, `cells` of a building, `route` of a citizen,
+ *     the entries of the statistics log and the counters of the flow view (they are replaced, never changed);
+ *   - copied one level deep: the lists and records that time adds to or removes from;
+ *   - copied with their content: what time changes inside (the stock of a building, the pieces a citizen carries, the craft queue).
+ *
+ * The rule that makes this safe: the code that runs in a tick never changes a shared thing in place, it
+ * replaces it. `clone_test.ts` plays a long game both ways and compares them, and checks that the state it was
+ * given is not touched. A field this file does not know is copied whole, so a new field is safe by default.
+ */
+import type { Citizen, GameState, Placed } from "./types.ts";
+
+const stack = <T extends { id: string; n: number }>(l: T[]): T[] => l.map((x) => ({ ...x }));
+
+function placed(p: Placed): Placed {
+  const q: Placed = { ...p, store: stack(p.store), input: stack(p.input) };
+  if (p.conf) q.conf = structuredClone(p.conf);
+  return q;
+}
+
+function citizen(z: Citizen): Citizen {
+  const q: Citizen = { ...z };
+  if (z.carry) q.carry = { ...z.carry };
+  if (z.trip) q.trip = { ...z.trip };
+  if (z.target) q.target = { ...z.target };
+  return q;
+}
+
+const KNOWN = new Set([
+  "version", "world", "seed", "draws", "time", "age", "player", "inventory", "tools", "placed", "nextId", "harvested", "hits",
+  "paths", "bridges", "citizens", "arrivalAt", "queue", "research", "studies", "kept", "stats", "done", "unlocks", "lastGesture",
+  "seen", "fedUntil", "traffic", "trips",
+]);
+
+export function cloneForTick(s: GameState): GameState {
+  const out: GameState = {
+    ...s,
+    tools: [...s.tools],
+    placed: s.placed.map(placed),
+    harvested: { ...s.harvested },
+    hits: { ...s.hits },
+    citizens: s.citizens.map(citizen),
+    queue: s.queue.map((j) => ({ ...j, paid: stack(j.paid), owed: stack(j.owed) })),
+    research: s.research ? { ...s.research, fed: { ...s.research.fed } } : null,
+    studies: [...s.studies],
+    stats: {
+      produced: { ...s.stats.produced },
+      consumed: { ...s.stats.consumed },
+      crafted: { ...s.stats.crafted },
+      recent: [...s.stats.recent],
+    },
+    done: [...s.done],
+    unlocks: [...s.unlocks],
+    seen: [...s.seen],
+    // the bag is replaced by the functions of inventory.ts (they return a new one), never changed in place
+  };
+  if (s.kept) out.kept = structuredClone(s.kept);
+  if (s.traffic) out.traffic = { ...s.traffic };
+  if (s.trips) out.trips = [...s.trips];
+  // a field added later and not listed here: copied whole, so it can never be shared by mistake
+  for (const k of Object.keys(s)) if (!KNOWN.has(k)) (out as unknown as Record<string, unknown>)[k] = structuredClone((s as unknown as Record<string, unknown>)[k]);
+  return out;
+}

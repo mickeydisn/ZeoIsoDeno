@@ -282,3 +282,9 @@
 @keyframes tuto-arrow { from { transform: translateY(-9px); } to { transform: translateY(0); } }
 @keyframes tuto-mark { from { outline-color: rgba(255, 211, 107, .25); } to { outline-color: #ffd36b; } }
 .jeu-hud:has(.jeu-bag:not([hidden])) .jeu-tuto-arrow { display: none; }
+/* a window is open: the card becomes one line above it, so that it never covers the squares (the alerts keep the right side) */
+.jeu-hud:has(.jeu-bag:not([hidden])) .jeu-tuto:not([hidden]) { display: flex; align-items: center; gap: 12px; top: 6px; width: auto; max-width: calc(100% - 420px); min-height: 52px; max-height: 60px; overflow: hidden; }
+.jeu-hud:has(.jeu-bag:not([hidden])) .jeu-tuto .head { align-self: stretch; align-items: center; gap: 10px; white-space: nowrap; }
+.jeu-hud:has(.jeu-bag:not([hidden])) .jeu-tuto p { margin: 0 12px 0 0; line-height: 1.25; }
+.jeu-hud:has(.jeu-bag:not([hidden])) .jeu-tuto .needs { flex-wrap: nowrap; margin: 0 8px 0 0; }
+.jeu-hud:has(.jeu-bag:not([hidden])) .jeu-tuto .foot { display: none; }

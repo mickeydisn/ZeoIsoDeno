@@ -19,7 +19,7 @@ export const placesOf = (def: BuildDef): number =>
   def.places ?? (def.role === "relay" ? def.porters ?? 1 : def.role === "post" || def.role === "school" || def.workshop ? 1 : 0);
 
 /** The citizens working at the building `p` (a carrier has its relay as its job too). */
-export const crewOf = (s: GameState, p: Placed): Citizen[] => s.citizens.filter((z) => z.job === p.id);
+export const crewOf = (s: GameState, p: Placed): Citizen[] => s.citizens.filter((z) => z.job === p.id && !z.stuck);
 
 /** How many people are wanted at `p`: what the player set, else one (a relay: all its places), never more than the places. */
 export function wantedOf(def: BuildDef, p: Placed): number {

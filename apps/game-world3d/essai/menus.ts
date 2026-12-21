@@ -169,7 +169,7 @@ try {
     await wait(500);
     check("T ouvre la fenêtre de recherche", await visible(".zm-research"));
     const cards = await ev(() => [...document.querySelectorAll(".zr-card")].map((c: any) => [c.dataset.id, c.className.replace("zr-card ", "")]));
-    check("une carte par recherche", cards.length === 7, cards);
+    check("une carte par recherche", cards.length === await ev(() => (globalThis as any).__jeu.session.rules.unlocks.length), cards.length);
     await shot("1-arbre");
     check("pont est bloquée (il faut la hotte)", cards.find((c: any) => c[0] === "pont")[1].startsWith("blocked"), cards);
     const mins = await ev(() => [...document.querySelectorAll(".zr-card")].every((c: any) => c.getBoundingClientRect().width > 0 && [...c.querySelectorAll("*")].every((e: any) => parseFloat(getComputedStyle(e).fontSize) >= 14)));
@@ -283,7 +283,8 @@ try {
     await wait(300);
     const v2 = await jeu("w.player.view");
     check("l'ancienne touche (V) ne fait plus rien", v0 === v1, [v0, v1]);
-    check("la nouvelle touche (X) change la vue", v2 !== v1, [v1, v2]);
+    // the game alone keeps the game view all the time, as in Factorio: even the new key does not change it
+    check("dans le jeu, la vue reste celle du jeu", v2 === "top" && v1 === "top", [v1, v2]);
   }
 
   if (suite === "grand-texte") {

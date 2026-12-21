@@ -497,7 +497,7 @@ export class Works {
     root.visible = !this.huts.some((h) => root.position.x > h.x0 && root.position.x < h.x1 && root.position.z > h.z0 && root.position.z < h.z1);
     const y = (this.world.groundAt(root.position.x, root.position.z)?.y ?? 0) - w.char.feet * size;
     root.position.y += (y - root.position.y) * (d > 4 ? 1 : Math.min(1, dt * 12));
-    const anim = moved > 0 ? "Walk" : (z.phase === "build" || (z.phase === "gather" && !z.why)) && w.char.presets[WORK] ? WORK : "Idle";
+    const anim = moved > 0 ? "Walk" : (z.phase === "build" || ((z.phase === "gather" || z.phase === "cut") && !z.why)) && w.char.presets[WORK] ? WORK : "Idle";
     if (anim !== w.anim) {
       w.anim = anim;
       w.frames = w.char.decorate(w.char.presets[anim]());
