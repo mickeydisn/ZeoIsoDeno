@@ -50,6 +50,7 @@ const RIVER = PALETTE.water.shallow;
 /** Half the picture's height at one unit, for the usual lens (45 degrees). */
 const LENS = Math.tan(Math.PI / 8);
 /** Weights of the average that rounds the paths. */
+const BANK_BLUR = [1, 2, 3, 4, 3, 2, 1].map((x) => x / 16);
 const PATH_BLUR = [1, 2, 3, 2, 1].map((x) => x / 9);
 /** Colour of the road tiles in the column mode (the surface modes paint the cobbles in the shader). */
 const ROAD = PALETTE.road.stone;
@@ -819,6 +820,22 @@ export class ChunkWorld {
     for (let j = -1; j <= n; j++) {
       for (let i = -1; i <= n; i++) hs[(j + 1) * w + i + 1] = this.surfaceY(c.x + i * mod, c.y + j * mod, c, mod);
     }
+    // the water's tiles, averaged the same way: its depth, its shallows and its sand follow the bank
+    const wet = new Float32Array((n + 6) * (n + 6)), ww = n + 6;
+    let waters = 0;
+    for (let j = 0; j < ww; j++) {
+      for (let i = 0; i < ww; i++) {
+        const s = this.sample(c.x + (i - 3) * mod, c.y + (j - 3) * mod, c);
+        if (s && this.isWater(s[0], s[1])) wet[j * ww + i] = 1, waters++;
+      }
+    }
+    const flood = (i: number, j: number): number => {
+      if (!waters || waters === ww * ww) return waters ? 1 : 0;
+      if (mod > 2) return wet[(j + 3) * ww + i + 3];
+      let sum = 0;
+      for (let b = 0; b < 7; b++) for (let a = 0; a < 7; a++) sum += wet[(j + b) * ww + i + a] * BANK_BLUR[a] * BANK_BLUR[b];
+      return sum;
+    };
     // the roads' tiles, averaged over 5 × 5: their stairs become curves, and the path is narrower than its tiles
     const rw = n + 4, onRoad = new Float32Array(rw * rw);
     let roads = 0;
@@ -858,7 +875,7 @@ export class ChunkWorld {
       col.push(color.r, color.g, color.b);
       // depth: rivers are shallow, the sea gets deeper below the water level
       const depth = d.peakType[q] === 1 ? 0.15 : Math.min(1, Math.max(0, (waterLvl - d.fLvl[q]) / 14)) * 0.85 + 0.1;
-      mask.push(water ? 0 : path(i, j), water ? 1 : 0, light, depth);
+      mask.push(water ? 0 : path(i, j), flood(i, j), light, depth);
     };
     for (let j = 0; j < n; j++) {
       for (let i = 0; i < n; i++) put(c.x + i * mod, c.y + j * mod, i, j);

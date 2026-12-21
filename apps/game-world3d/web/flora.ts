@@ -108,6 +108,13 @@ vec3 cfToRgb(vec3 h) {
   float q = h.z < 0.5 ? h.z * (1.0 + h.y) : h.z + h.y - h.z * h.y, p = 2.0 * h.z - q;
   return vec3(cfHue(p, q, h.x + 1.0 / 3.0), cfHue(p, q, h.x), cfHue(p, q, h.x - 1.0 / 3.0));
 }
+// The forest's own tones: leaves dull and dark, towards olive, bark brown: what is built must stand out
+vec3 cfForest(vec3 c, float bark) {
+  vec3 h = cfToHsl(c);
+  if (bark > 0.0) return vec3(0.40, 0.31, 0.22) * (0.45 + 1.1 * h.z);
+  if (h.x < 0.16 || h.x > 0.5) return c;
+  return cfToRgb(vec3(mix(h.x, 0.235, 0.5), h.y * 0.58, h.z * 0.74));
+}
 vec3 cfApply(vec3 c, vec3 f) {
   if (f.y <= 0.0) return c;
   if (f.x != 0.0) {
@@ -224,6 +231,7 @@ export function floraMaterial(wind: WindUniforms): THREE.MeshPhongMaterial {
 #ifdef USE_INSTANCING_COLOR
   vColor = cfApply(vColor, instanceColor);
 #endif
+  vColor = cfForest(vColor, step(0.25, aCrown) * (1.0 - step(0.75, aCrown)));
   vCrown = aCrown;
   vLeafUv = uv;
   vLeafPos = position;

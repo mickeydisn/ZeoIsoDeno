@@ -7,10 +7,10 @@
  */
 export const PALETTE = {
   grass: {
-    sauge: 0x5d6a42,
-    olive: 0x686639,
-    ocre: 0x7c6b45,
-    terre: 0x5c4730,
+    sauge: 0x545a38,
+    olive: 0x5c5834,
+    ocre: 0x6e5c3c,
+    terre: 0x54412d,
     /** Mean light of the green biomes: keeps forests darker than meadows. */
     refLight: 0.47,
   },
@@ -19,13 +19,14 @@ export const PALETTE = {
     paved: 0,
     stone: 0xb9ae98,
     mortar: 0x6f665a,
-    earth: 0x745d42,
+    earth: 0x7a6146,
   },
   water: {
-    shallow: 0x2f5c66,
-    deep: 0x173844,
+    shallow: 0x577a68,
+    deep: 0x24443f,
     foam: 0xdce9de,
     sky: 0xb0c8d8,
+    sand: 0xa8956c,
   },
 };
 

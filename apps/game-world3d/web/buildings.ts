@@ -58,7 +58,7 @@ export const pickWeight = (b: BuildingConfig): number => 1 / Math.max(1, b.sizes
  */
 export function realBuildings(
   picks: BuildingPick[],
-  opts: { seed: number; waterLvl: number; budgetMs: number; fallback: BuildingMaker; placed: PlacedBuilding[] },
+  opts: { seed: number; waterLvl: number; budgetMs: number; fallback: BuildingMaker; placed: PlacedBuilding[]; /** The start tile's quarter turn wanted at a tile. */ turn?: (x: number, y: number) => number | undefined },
 ): BuildingMaker {
   let spent = 0;
   const sums: number[] = [];
@@ -73,6 +73,7 @@ export function realBuildings(
     const roll = (((Math.imul(id + 1, 2654435761) ^ opts.seed) >>> 0) / 0x100000000) * total;
     const pick = picks[Math.max(0, sums.findIndex((s) => roll < s))];
     const lvl = start.lvl;
+    const turn = opts.turn?.(x, y);
     const isBlocked = (cx: number, cy: number) => {
       const t = world.getTile(cx, cy);
       return !t.isLoaded || !!t.building || t.isFrise || t.isBlock || t.peakType === "river" || t.lvl < opts.waterLvl || Math.abs(t.lvl - lvl) > MAX_STEP;
@@ -82,7 +83,7 @@ export function realBuildings(
     const seed = (opts.seed + Math.imul(id, 7919)) >>> 0;
     let cells: LayoutCell[] = [];
     try {
-      const { result, seed: used } = generateWithRetries(cfg, { isBlocked, start: { x, y }, startTile: null }, seed, ATTEMPTS);
+      const { result, seed: used } = generateWithRetries(cfg, { isBlocked, start: { x, y }, startTile: turn === undefined ? null : { index: 0, rotation: turn } }, seed, ATTEMPTS);
       if (result.ok) {
         cells = layoutCells(result);
         // squeezed between two others, some grow a fence and no house

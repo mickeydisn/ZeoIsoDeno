@@ -46,6 +46,7 @@ const PAINT = {
   uWDeep: color(PALETTE.water.deep),
   uWFoam: color(PALETTE.water.foam),
   uWSky: color(PALETTE.water.sky),
+  uWSand: color(PALETTE.water.sand),
 };
 
 const VERTEX = /* glsl */ `
@@ -68,7 +69,7 @@ uniform vec3 uSauge, uOlive, uOcre, uTerre;
 uniform float uRefLight;
 uniform float uPaved;
 uniform vec3 uRoadStone, uRoadMortar, uRoadEarth;
-uniform vec3 uWShallow, uWDeep, uWFoam, uWSky;
+uniform vec3 uWShallow, uWDeep, uWFoam, uWSky, uWSand;
 varying vec3 vGroundWorld;
 varying vec4 vMask;
 /** Height of the pattern, lit as relief, and how much it shines (water). */
@@ -86,8 +87,10 @@ vec3 gEarth(vec3 c, vec2 t, float px) {
   float fine = 1.0 - smoothstep(0.008, 0.03, px), mid = 1.0 - smoothstep(0.05, 0.16, px);
   c *= 0.82 + 0.36 * (gNoise(t * 1.3) * 0.6 + gNoise(t * 4.7 + 3.0) * 0.4);
   c *= 1.0 + (gNoise(t * 26.0) - 0.5) * 0.26 * fine;
-  c *= 1.0 - 0.2 * smoothstep(0.62, 0.8, gNoise(vec2(t.x * 2.0 + t.y * 0.6, t.y * 7.0))) * mid;
-  float eh = (gNoise(t * 4.7 + 3.0) * 0.05 + gNoise(vec2(t.x * 2.0 + t.y * 0.6, t.y * 7.0)) * 0.03) * mid + gNoise(t * 26.0) * 0.008 * fine;
+  // footworn patches
+  float worn = gNoise(t * 2.3 + 40.0) * 0.6 + gNoise(t * 6.1 + 13.0) * 0.4;
+  c *= 1.0 - 0.16 * smoothstep(0.55, 0.75, worn) * mid;
+  float eh = (gNoise(t * 4.7 + 3.0) * 0.05 + worn * 0.03) * mid + gNoise(t * 26.0) * 0.008 * fine;
   vec2 q = t / 0.055, id = floor(q), f = fract(q) - 0.5;
   float h = gHash(id + 2.3);
   vec2 o = (vec2(gHash(id + 7.1), gHash(id + 4.9)) - 0.5) * 0.5;
@@ -254,7 +257,7 @@ const FRAGMENT = /* glsl */ `
     // a screen pixel in tiles and the masks' slopes: before any branch
     float gpx = fwidth(gt.x) + fwidth(gt.y);
     float rv = vMask.x + (gNoise(gt * 2.7) - 0.5) * 0.20 + (gNoise(gt * 9.0) - 0.5) * 0.09;
-    float wv = vMask.y + (gNoise(gt * 2.3 + 11.0) - 0.5) * 0.30 + (gNoise(gt * 7.0 + 3.0) - 0.5) * 0.10;
+    float wv = vMask.y + (gNoise(gt * 0.8 + 11.0) - 0.5) * 0.14 + (gNoise(gt * 3.0 + 3.0) - 0.5) * 0.035;
     float aaR = fwidth(rv) * 0.7 + 0.01, aaW = fwidth(wv) * 0.7 + 0.01;
 
     vec3 gn = normalize(cross(dFdy(vGroundWorld), dFdx(vGroundWorld)));
@@ -269,19 +272,27 @@ const FRAGMENT = /* glsl */ `
       col = mix(col, rc * vMask.z, road);
       landBump = mix(landBump, gBump + 0.03, road);
     }
-    if (vMask.y > 0.2) {
+    if (vMask.y > 0.02) {
       float wm = smoothstep(0.5 - aaW, 0.5 + aaW, wv);
-      // the bank: wet dark earth, then a light line on the water
-      float wet = smoothstep(0.3, 0.5, wv) * (1.0 - wm);
-      col = mix(col, col * 0.78, wet * 0.6);
+      // the bank: grass, then a strip of sand of uneven width, wet along the water
+      float strip = 0.36 - 0.24 * smoothstep(0.3, 0.75, gNoise(gt * 0.17 + 71.0));
+      float sandy = smoothstep(strip - 0.05, strip + 0.05, wv + (gNoise(gt * 1.3 + 4.0) - 0.5) * 0.12);
+      vec3 sand = uWSand * (0.86 + 0.2 * gNoise(gt * 2.1) + 0.12 * (gNoise(gt * 21.0) - 0.5));
+      sand *= 1.0 - 0.36 * smoothstep(0.4, 0.5, wv);
+      col = mix(col, sand * vMask.z, sandy * (1.0 - wm));
       vec3 view = normalize(cameraPosition - vGroundWorld);
-      vec3 wc = gWater(gt, vMask.w, view);
-      float shore = wm * (1.0 - smoothstep(0.56, 0.74, wv));
-      wc = mix(wc, uWFoam, shore * 0.6);
+      // shallow and clear by the bank, dark in the middle, with sand banks here and there
+      float deep = smoothstep(0.52, 0.98, wv + (gNoise(gt * 0.35 + 8.0) - 0.5) * 0.3);
+      vec3 wc = gWater(gt, deep, view);
+      wc = mix(mix(sand, uWShallow, 0.62), wc, smoothstep(0.5, 0.72, wv));
+      // a thin foam that comes and goes, broken along the bank
+      float lap = wv - 0.525 - 0.012 * sin(uTime * 0.9 + gNoise(gt * 0.6) * 9.0);
+      float foam = (1.0 - smoothstep(0.0, 0.016 + aaW, abs(lap))) * smoothstep(0.35, 0.7, gNoise(gt * 1.9 + uTime * 0.05));
+      wc = mix(wc, uWFoam, foam * 0.35);
       col = mix(col, wc * vMask.z, wm);
-      float wave = gNoise(gt * 2.2 + vec2(uTime * 0.35, uTime * 0.22)) * 0.05 + gNoise(gt * 6.5 - vec2(uTime * 0.5, uTime * 0.38)) * 0.018;
-      landBump = mix(landBump, wave * (1.0 - smoothstep(0.1, 0.5, gpx)), wm);
-      gShine = wm;
+      float wave = gNoise(gt * 1.6 + vec2(uTime * 0.35, uTime * 0.22)) * 0.05 + gNoise(gt * 5.0 - vec2(uTime * 0.5, uTime * 0.38)) * 0.02;
+      landBump = mix(landBump * (1.0 - sandy * 0.7), wave * deep * (1.0 - smoothstep(0.1, 0.5, gpx)), wm);
+      gShine = wm * (0.3 + 0.7 * deep);
     }
     diffuseColor.rgb = col;
     gBump = landBump / uTiles;

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "peak": {
-    "riverPeak": 0.004,
+    "riverPeak": 0.0042,
     "riverErosion": 0.3,
     "riverDepth": 3,
     "riverBase": 1,

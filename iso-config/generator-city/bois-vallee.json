@@ -2,6 +2,7 @@
   "version": 1,
   "description": "Age 1, prehistoire : un campement de huttes au bord des sentiers.",
   "count": 18,
+  "camp": { "huts": 8, "radius": 8 },
   "mainRoad": {
     "length": 11,
     "minDist": 9,
