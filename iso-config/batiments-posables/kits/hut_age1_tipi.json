@@ -4,10 +4,10 @@
   "style": "lowpoly",
   "description": "Age 1: a tall cone of skins on long poles, a red band",
   "palette": {
-    "hide": "#a78e69",
-    "hideB": "#8f7554",
-    "hideC": "#b49c76",
-    "hideD": "#9a8160",
+    "hide": "#b09770",
+    "hideB": "#97805f",
+    "hideC": "#c0a67e",
+    "hideD": "#8a7352",
     "dark": "#1c140d",
     "bone": "#cfc4a8",
     "pole": "#6e4c30",
@@ -26,6 +26,6 @@
     ],
     "doorW": 0.42,
     "doorH": 0.7,
-    "poles": 9
+    "poles": 10
   }
 }

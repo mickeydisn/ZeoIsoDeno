@@ -4,10 +4,10 @@
   "style": "lowpoly",
   "description": "A large dome of skins with tusks",
   "palette": {
-    "hide": "#a78e69",
-    "hideB": "#8f7554",
-    "hideC": "#b49c76",
-    "hideD": "#9a8160",
+    "hide": "#b09770",
+    "hideB": "#97805f",
+    "hideC": "#c0a67e",
+    "hideD": "#8a7352",
     "dark": "#1c140d",
     "bone": "#cfc4a8",
     "pole": "#6e4c30",
@@ -28,8 +28,8 @@
     "doorH": 1.05,
     "tusks": 8,
     "poles": [
-      6,
-      7
+      10,
+      12
     ],
     "paint": 1
   }

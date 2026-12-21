@@ -64,12 +64,18 @@ function totem(p: ParamTree, rng: Rng): Primitive[] {
     profile.push([R(z) * (1 + (rng() - 0.5) * 0.05), z]);
   }
   out.push({ shape: "lathe", profile, sides: 12, role: "wood", pos: [0, 0, 0], phase: 0.2 });
-  // le bout coupé, clair, rugueux : un bloc à pans inégaux, le dessus penché, quelques éclats de bois qui dépassent
-  out.push({ ...roughSlab("woodCut", 0, 0, H - 0.01, H + 0.03, R(H) * 0.98, R(H) * 0.98, rng, 11, 0.3, 0.1), pos: [0, 0, 0] });
-  for (let i = 0; i < 4; i++) {
-    const a = rng() * 6.28, d = R(H) * (0.55 + 0.35 * rng());
-    out.push(stick([d * Math.cos(a), d * Math.sin(a), H], [d * Math.cos(a) * 0.85, d * Math.sin(a) * 0.85, H + 0.08 + 0.06 * rng()], 0.014, 0.002, "woodCut", 4));
+  // the sawn top: pale wood with growth rings, a few splits and a rough, slightly tilted edge
+  out.push({ ...roughSlab("woodTop", 0, 0, H - 0.01, H + 0.03, R(H) * 0.98, R(H) * 0.98, rng, 11, 0.3, 0.02), pos: [0, 0, 0] });
+  const zt = H + 0.034;
+  for (let i = 0; i < 5; i++) {
+    const rr = R(H) * (0.9 - 0.17 * i);
+    out.push({ shape: "frustum", r0: rr, r1: rr, h: 0.003, sides: 12, role: i % 2 === 0 ? "woodRing" : "woodTop", pos: [rng() * 0.012, rng() * 0.012, zt + 0.0015 * i] });
   }
+  for (let i = 0; i < 4; i++) {
+    const a = rng() * 6.28, l = R(H) * (0.5 + 0.4 * rng());
+    out.push({ shape: "box", size: [l, 0.012, 0.004], role: "woodDark", pos: [Math.cos(a) * l * 0.5, Math.sin(a) * l * 0.5, zt + 0.009], rot: [0, 0, a] });
+  }
+  out.push({ shape: "frustum", r0: 0.035, r1: 0.035, h: 0.004, sides: 7, role: "woodDark", pos: [0.02, -0.01, zt + 0.012] });
 
   // la peinture : des anneaux de couleur sur le tronc, les bords un peu de travers
   const band = (role: string, z0: number, z1: number, tilt = 0.035) => out.push(paintBand(role, z0 * k, z1 * k, H, tilt * (rng() > 0.5 ? 1 : -1), rng() * 3));
@@ -95,21 +101,21 @@ function totem(p: ParamTree, rng: Rng): Primitive[] {
   for (const s of [-1, 1]) {
     out.push({ shape: "frustum", r0: 0.036, r1: 0.026, h: 0.24, sides: 6, role: "paintBlack", pos: at(s * 0.01, zf + 0.153 + (s < 0 ? 0 : 0), 0.045), rot: [0, s * (Math.PI / 2 + 0.28), 0] });
     // l'œil : orbite creuse sombre, paupière claire en amande, pupille noire
-    out.push({ shape: "blob", detail: 1, role: "paintBlack", jitter: 0.04, seed: 3, pos: at(s * 0.105, zf + 0.06, 0.012), scale: [0.088, 0.036, 0.06] });
+    out.push({ shape: "blob", detail: 1, role: "paintBlack", jitter: 0.04, seed: 3, pos: at(s * 0.105, zf + 0.06, 0.012), scale: [0.1, 0.05, 0.07] });
     out.push({ shape: "blob", detail: 1, role: "paintCream", jitter: 0.04, seed: 5, pos: at(s * 0.105, zf + 0.06, 0.034), scale: [0.076, 0.022, 0.044], rot: [0, 0, -s * 0.25] });
     out.push({ shape: "blob", detail: 0, role: "paintBlack", jitter: 0.0, pos: at(s * 0.098, zf + 0.06, 0.05), scale: [0.026, 0.016, 0.028] });
     // la joue claire sous l'œil
     out.push({ shape: "blob", detail: 1, role: "paintCream", jitter: 0.06, seed: 9, pos: at(s * 0.14, zf - 0.075, 0.016), scale: [0.075, 0.028, 0.05], rot: [0, 0, s * 0.35] });
   }
   // le nez : un coin épais qui sort du tronc, crème, un côté plus sombre
-  out.push({ shape: "frustum", r0: 0.062, r1: 0.016, h: 0.115, sides: 4, role: "paintCream", pos: at(0, zf - 0.015, -0.01), rot: [Math.PI / 2 + 0.55, 0, 0.0], phase: Math.PI / 4 });
+  out.push({ shape: "frustum", r0: 0.085, r1: 0.02, h: 0.16, sides: 4, role: "paintCream", pos: at(0, zf - 0.015, -0.01), rot: [Math.PI / 2 + 0.55, 0, 0.0], phase: Math.PI / 4 });
   out.push({ shape: "blob", detail: 0, role: "paintRed", jitter: 0.1, seed: 4, pos: at(0, zf - 0.065, 0.11), scale: [0.06, 0.03, 0.022] });
   // la bouche : lèvres rouges épaisses, ouverture noire, deux rangées de dents
-  out.push({ shape: "blob", detail: 1, role: "paintRed", jitter: 0.05, seed: 6, pos: at(0, zf - 0.205, 0.015), scale: [0.15, 0.034, 0.072] });
-  out.push({ shape: "blob", detail: 1, role: "paintBlack", jitter: 0.03, seed: 7, pos: at(0, zf - 0.205, 0.04), scale: [0.12, 0.022, 0.045] });
+  out.push({ shape: "blob", detail: 1, role: "paintRed", jitter: 0.05, seed: 6, pos: at(0, zf - 0.205, 0.015), scale: [0.17, 0.05, 0.085] });
+  out.push({ shape: "blob", detail: 1, role: "paintBlack", jitter: 0.03, seed: 7, pos: at(0, zf - 0.205, 0.04), scale: [0.14, 0.034, 0.056] });
   for (let i = 0; i < 7; i++) {
     const x = (i - 3) * 0.035;
-    out.push({ shape: "box", size: [0.026, 0.016, 0.03], role: "paintCream", pos: at(x, zf - 0.186, 0.052), rot: [0, 0, (rng() - 0.5) * 0.2] });
+    out.push({ shape: "box", size: [0.032, 0.024, 0.036], role: "paintCream", pos: at(x, zf - 0.186, 0.052), rot: [0, 0, (rng() - 0.5) * 0.2] });
     if (i > 0 && i < 6) out.push({ shape: "box", size: [0.024, 0.014, 0.026], role: "paintCream", pos: at(x + 0.012, zf - 0.246, 0.052), rot: [0, 0, (rng() - 0.5) * 0.2] });
   }
   // le menton qui finit en pointe rouge
@@ -140,8 +146,8 @@ function totem(p: ParamTree, rng: Rng): Primitive[] {
 
   // --- le crâne à cornes, devant, tout en haut ---
   const zs = 1.5 * k, ys = R(1.5) + 0.045;
-  out.push({ shape: "blob", detail: 1, role: "bone", jitter: 0.07, seed: 21, pos: [0, ys, zs + 0.24], scale: [0.17, 0.085, 0.14], rot: [0.28, 0, 0] });
-  out.push({ shape: "frustum", r0: 0.1, r1: 0.04, h: 0.24, sides: 6, role: "bone", pos: [0, ys + 0.035, zs + 0.18], rot: [Math.PI + 0.55, 0, 0], phase: 0.5 });
+  out.push({ shape: "blob", detail: 1, role: "skull", jitter: 0.07, seed: 21, pos: [0, ys, zs + 0.24], scale: [0.17, 0.085, 0.14], rot: [0.28, 0, 0] });
+  out.push({ shape: "frustum", r0: 0.1, r1: 0.04, h: 0.24, sides: 6, role: "skull", pos: [0, ys + 0.035, zs + 0.18], rot: [Math.PI + 0.55, 0, 0], phase: 0.5 });
   out.push({ shape: "blob", detail: 0, role: "paintBlack", jitter: 0.05, seed: 22, pos: [-0.075, ys + 0.062, zs + 0.27], scale: [0.04, 0.028, 0.036] });
   out.push({ shape: "blob", detail: 0, role: "paintBlack", jitter: 0.05, seed: 23, pos: [0.075, ys + 0.062, zs + 0.27], scale: [0.04, 0.028, 0.036] });
   out.push({ shape: "blob", detail: 0, role: "paintBlack", jitter: 0.05, seed: 24, pos: [-0.018, ys + 0.1, zs + 0.06], scale: [0.016, 0.012, 0.022] });
@@ -163,9 +169,9 @@ function totem(p: ParamTree, rng: Rng): Primitive[] {
     out.push(stick([s * 0.4, 0, az + 0.03], [s * 0.43, 0, az + 0.028], 0.078, 0.076, "rope", 8));
     // les plumes : de longues lames pointues qui pendent d'une lanière, crème avec un bord rouge, un peu de travers
     for (let i = 0; i < 3; i++) {
-      const x = s * (0.46 + 0.05 * i), len = 0.34 + 0.1 * rng() - 0.04 * i, sway = (rng() - 0.5) * 0.18 + s * 0.05 * i;
-      out.push({ shape: "frustum", r0: 0.034, r1: 0.003, h: len, sides: 4, role: i === 1 ? "plumeRed" : "plume", pos: [x, 0.02 + 0.012 * i, az - 0.05], rot: [Math.PI + 0.05, sway, 0], scale: [1, 0.22, 1], phase: Math.PI / 4 });
-      out.push({ shape: "frustum", r0: 0.02, r1: 0.002, h: len * 0.7, sides: 4, role: i === 1 ? "plume" : "plumeRed", pos: [x + sway * 0.04, 0.03 + 0.012 * i, az - 0.06], rot: [Math.PI + 0.05, sway, 0], scale: [1, 0.25, 1], phase: Math.PI / 4 });
+      const x = s * (0.46 + 0.05 * i), len = 0.48 + 0.1 * rng() - 0.04 * i, sway = (rng() - 0.5) * 0.18 + s * 0.05 * i;
+      out.push({ shape: "frustum", r0: 0.056, r1: 0.004, h: len, sides: 4, role: i === 1 ? "plumeRed" : "plume", pos: [x, 0.02 + 0.012 * i, az - 0.05], rot: [Math.PI + 0.05, sway, 0], scale: [1, 0.3, 1], phase: Math.PI / 4 });
+      out.push({ shape: "frustum", r0: 0.036, r1: 0.003, h: len * 0.7, sides: 4, role: i === 1 ? "plume" : "plumeRed", pos: [x + sway * 0.04, 0.03 + 0.012 * i, az - 0.06], rot: [Math.PI + 0.05, sway, 0], scale: [1, 0.32, 1], phase: Math.PI / 4 });
     }
     out.push(stick([s * 0.47, 0.0, az - 0.04], [s * 0.46, 0.01, az - 0.26], 0.007, 0.007, "rope", 4));
   }
@@ -193,15 +199,15 @@ export const campDessin: BuildingArchetype = {
   defaults: CAMP_DESSIN_DEFAULTS,
   palette: {
     earth: "#6e5233",
-    wood: "#6e5842", woodCut: "#8f7550", woodRing: "#b4955f", woodDark: "#5e4730", log: "#6f5538", logCut: "#d8b983",
-    paintRed: "#6a3226", paintCream: "#b3a78c", paintBlack: "#231c19", paintBlue: "#5b7172",
-    bone: "#8c826a", horn: "#9a8d74", plume: "#b8ae94", plumeRed: "#84402f", rope: "#c9ad7c",
+    wood: "#6e5842", woodCut: "#8f7550", woodRing: "#a8895a", woodDark: "#5e4730", log: "#6f5538", logCut: "#d8b983",
+    paintRed: "#7d3c29", paintCream: "#b3a78c", paintBlack: "#231c19", paintBlue: "#5b7172",
+    bone: "#8c826a", skull: "#a89a70", horn: "#a89870", woodTop: "#b3945f", plume: "#b8ae94", plumeRed: "#84402f", rope: "#c9ad7c",
     grass: "#8e8a4c", stoneDark: "#6a6b66",
   },
   materials: {
-    earth: "soil", wood: "stripped", woodCut: "stripped", woodRing: "wood", woodDark: "stripped", log: "stripped", logCut: "wood",
+    earth: "soil", wood: "stripped", woodCut: "stripped", woodRing: "plain", woodDark: "plain", log: "stripped", logCut: "wood",
     paintRed: "paint", paintCream: "paint", paintBlack: "paint", paintBlue: "paint",
-    bone: "bone", horn: "bone", plume: "skin", plumeRed: "skin", rope: "plain", grass: "leaf", stoneDark: "dryrock",
+    bone: "bone", skull: "skin", horn: "bone", woodTop: "plain", plume: "skin", plumeRed: "skin", rope: "plain", grass: "leaf", stoneDark: "dryrock",
   },
   generate(params: ParamTree, _shape: TileShape, ctx: KitContext): Primitive[] {
     const name = String(params.piece ?? "totem");

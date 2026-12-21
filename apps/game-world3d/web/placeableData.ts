@@ -112,13 +112,13 @@ const look = (building: string, kitName: string, description: string, palette?: 
 });
 
 /** Les peaux, l'ivoire et la peinture du campement (looks hutte_a, hutte_b et hutte_c) : ce que le joueur bâtit leur ressemble. */
-const DOME = { hide: ["#a78e69", "#9d855f", "#b19973"], hideB: ["#8f7554", "#856c4c", "#997f5d"], hideC: ["#b49c76", "#aa926c", "#bda47e"], hideD: ["#9a8160", "#917858", "#a48a68"] };
-const TIPI = { hide: ["#b19a74", "#a8916b", "#baa37d"], hideB: ["#97805e", "#8d7757", "#a18966"], hideC: ["#bda680", "#b49d78", "#c5ae88"], hideD: ["#a38b68", "#998262", "#ab9370"] };
-const MAMMOTH = { hide: ["#7a6148", "#70593f", "#846a4f"], hideB: ["#665238", "#5c4a33", "#705a3f"], hideC: ["#8a7253", "#80694c", "#947b5b"], hideD: ["#725b41", "#685238", "#7c6448"] };
-const HUT_COLORS = { hide: "#a78e69", hideB: "#8f7554", hideC: "#b49c76", hideD: "#9a8160", dark: "#1c140d", bone: "#cfc4a8", pole: "#6e4c30", paint: "#7d3a2b", cloth: "#7f3b2d" };
+const DOME = { hide: ["#b09770", "#a68e68", "#baa17a"], hideB: ["#97805f", "#8d7757", "#a18967"], hideC: ["#c0a67e", "#b69d76", "#c8ae86"], hideD: ["#8a7352", "#806a4b", "#947c5a"] };
+const TIPI = { hide: ["#b8a07a", "#ae9772", "#c0a982"], hideB: ["#927a58", "#887152", "#9c8460"], hideC: ["#c6af88", "#bda780", "#ceb78f"], hideD: ["#86704f", "#7d6849", "#907957"] };
+const MAMMOTH = { hide: ["#7a6148", "#70593f", "#846a4f"], hideB: ["#5f4c34", "#56452f", "#695438"], hideC: ["#8a7253", "#80694c", "#947b5b"], hideD: ["#544230", "#4b3b2b", "#5d4a36"] };
+const HUT_COLORS = { hide: "#b09770", hideB: "#97805f", hideC: "#c0a67e", hideD: "#8a7352", dark: "#1c140d", bone: "#cfc4a8", pole: "#6e4c30", paint: "#7d3a2b", cloth: "#7f3b2d" };
 
-const HUT_PARAMS: ParamTree = { kind: "dome", radius: [0.73, 0.79], height: [1.04, 1.16], doorW: 0.44, doorH: 0.62, poles: [6, 8] };
-const CHIEF_PARAMS: ParamTree = { kind: "mammoth", radius: [1.24, 1.3], height: [1.5, 1.64], doorW: 0.7, doorH: 1.05, tusks: 8, poles: [6, 7], paint: 1 };
+const HUT_PARAMS: ParamTree = { kind: "dome", radius: [0.73, 0.79], height: [1.3, 1.45], doorW: 0.46, doorH: 0.7, poles: [9, 11] };
+const CHIEF_PARAMS: ParamTree = { kind: "mammoth", radius: [1.24, 1.3], height: [1.5, 1.64], doorW: 0.7, doorH: 1.05, tusks: 8, poles: [10, 12], paint: 1 };
 
 /** Un kit et un look par construction. */
 interface Entry { building: BuildingConfig; kitName: string; kit: KitConf; look: LookConf }
@@ -150,10 +150,10 @@ const ENTRIES: Entry[] = [
     kit("hut_dessin", "Age 1: a dome of sewn skins, lashed poles, a red band, an open door", HUT_PARAMS, HUT_COLORS),
     DOME),
   entry("hutte_tipi", "Tipi", "Age 1: a tall cone of pale skins on long lashed poles, a worn red band. 2 x 2, door to the south.", "hut_age1_tipi",
-    kit("hut_dessin", "Age 1: a tall cone of skins on long poles, a red band", { kind: "tipi", radius: [0.73, 0.77], height: [1.5, 1.65], doorW: 0.42, doorH: 0.7, poles: 9 }, HUT_COLORS),
+    kit("hut_dessin", "Age 1: a tall cone of skins on long poles, a red band", { kind: "tipi", radius: [0.73, 0.77], height: [1.5, 1.65], doorW: 0.42, doorH: 0.7, poles: 10 }, HUT_COLORS),
     TIPI),
   entry("hutte_mammouth", "Mammoth hut", "Age 1: a dark dome of skins covered with tusks and bones. 2 x 2, door to the south.", "hut_age1_mammoth",
-    kit("hut_dessin", "Age 1: a dark dome covered with mammoth tusks", { kind: "mammoth", radius: [0.73, 0.77], height: [1.08, 1.16], doorW: 0.44, doorH: 0.62, tusks: 9, poles: 5, paint: 0 }, HUT_COLORS),
+    kit("hut_dessin", "Age 1: a dark dome covered with mammoth tusks", { kind: "mammoth", radius: [0.73, 0.77], height: [1.3, 1.42], doorW: 0.46, doorH: 0.7, tusks: 9, poles: 9, paint: 0 }, HUT_COLORS),
     MAMMOTH),
   entry("tas_de_bois", "Wood pile", "Age 1: the store. Square rows of logs between four stakes, 5 levels of filling. 1 x 1.", "camp_wood_pile",
     kit("camp", "Logs stacked in square rows between four stakes (fill 0, 25, 50, 75, 100)", { piece: "wood_pile", fill: 100 }),

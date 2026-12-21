@@ -4,10 +4,10 @@
   "style": "lowpoly",
   "description": "Age 1: a dark dome covered with mammoth tusks",
   "palette": {
-    "hide": "#a78e69",
-    "hideB": "#8f7554",
-    "hideC": "#b49c76",
-    "hideD": "#9a8160",
+    "hide": "#b09770",
+    "hideB": "#97805f",
+    "hideC": "#c0a67e",
+    "hideD": "#8a7352",
     "dark": "#1c140d",
     "bone": "#cfc4a8",
     "pole": "#6e4c30",
@@ -21,13 +21,13 @@
       0.77
     ],
     "height": [
-      1.08,
-      1.16
+      1.3,
+      1.42
     ],
-    "doorW": 0.44,
-    "doorH": 0.62,
+    "doorW": 0.46,
+    "doorH": 0.7,
     "tusks": 9,
-    "poles": 5,
+    "poles": 9,
     "paint": 0
   }
 }
