@@ -145,7 +145,7 @@
           <label class="field">Count <span class="hint" id="actorOut"></span>
             <input type="range" id="actorCount" min="0" max="60" step="1" value="20"></label>
           <label class="field">Size (in tiles) <span class="hint" id="actorSizeOut"></span>
-            <input type="range" id="actorSize" min="0.25" max="1.5" step="0.05" value="0.5"></label>
+            <input type="range" id="actorSize" min="0.25" max="1.5" step="0.05" value="0.6"></label>
           <button type="button" id="btnActors">Shuffle inhabitants</button>
           <p class="help">Shuffle picks new species and new spots for everyone.</p>
         </div>
@@ -163,7 +163,7 @@
         <div class="inspector-body">
           <label class="field">Species <select id="pSpecies"></select></label>
           <label class="field">Size (in tiles) <span class="hint" id="pSizeOut"></span>
-            <input type="range" id="pSize" min="0.25" max="1.5" step="0.05" value="0.5"></label>
+            <input type="range" id="pSize" min="0.25" max="1.5" step="0.05" value="0.6"></label>
           <button type="button" id="btnPRandom">Random</button>
           <p class="help">Speed, jump and camera distances follow the character's size.</p>
         </div>
@@ -191,11 +191,11 @@
         <summary><h2>Movement</h2><span class="hint">Speed and jumps</span></summary>
         <div class="inspector-body">
           <label class="field">Speed <span class="hint" id="pSpeedOut"></span>
-            <input type="range" id="pSpeed" min="1" max="30" step="0.5" value="4"></label>
+            <input type="range" id="pSpeed" min="0.6" max="30" step="0.1" value="1.6"></label>
           <label class="field">Run (Shift) <span class="hint" id="pRunOut"></span>
-            <input type="range" id="pRun" min="1" max="5" step="0.1" value="2.2"></label>
+            <input type="range" id="pRun" min="1" max="5" step="0.1" value="2"></label>
           <label class="field">Jump <span class="hint" id="pJumpOut"></span>
-            <input type="range" id="pJump" min="0.6" max="10" step="0.1" value="2.4"></label>
+            <input type="range" id="pJump" min="0.6" max="10" step="0.1" value="0.8"></label>
           <label class="field">Step height <span class="hint" id="pStepOut"></span>
             <input type="range" id="pStep" min="0.4" max="8" step="0.1" value="1.6"></label>
           <p class="help">Step height is the highest ledge you climb by walking. Higher ledges need a jump.</p>

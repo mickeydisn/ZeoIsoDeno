@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { blend } from "../../../libs/3d-web/character/pose.ts";
 import { PLAYBACK, STICK_PRESETS } from "../../../libs/3d-web/character/constants.ts";
 import type { Pose } from "../../../libs/3d-web/character/types.ts";
-import { ANIMATIONS, type Character, disposeCharacter, makeCharacter } from "./actors.ts";
+import { type Character, disposeCharacter, makeCharacter } from "./actors.ts";
 
 export type View = "first" | "third";
 
@@ -33,20 +33,29 @@ export interface PlayerOptions {
   far: number;
 }
 
+/**
+ * Scale of the refonte: 1 tile = 3 m, a character 0.6 tile (1.8 m), walking
+ * 1.6 tiles / s (the cadence of the steps follows it), running twice faster,
+ * jumping 0.8 of its height. NB: `main.ts` / `index.html` read their own slider
+ * values at start and override `size`, `speed`, `run`, `jump`, `step`.
+ */
 export const PLAYER_DEFAULTS: PlayerOptions = {
-  species: "Human",
-  size: 0.5,
-  speed: 4,
-  run: 2.2,
-  jump: 2.4,
+  species: "Astronaute",
+  size: 0.6,
+  speed: 1.6,
+  run: 2,
+  jump: 0.8,
   step: 1.6,
   fov: 70,
   sensitivity: 25,
   far: 60,
 };
 
-/** Gravity, character heights per second² (28 tiles / s² at the default size 0.5). */
-const GRAVITY = 56;
+/**
+ * Gravity, character heights per second² (10.8 tiles / s² at size 0.6): a jump
+ * of 0.8 height lasts about 0.6 s, as long as the Jump animation (4 frames at 6 / s).
+ */
+const GRAVITY = 18;
 /** Nearest camera in third person, in character heights: nearer is first person. */
 const NEAR = 1.6;
 /** Camera distance factor per wheel pixel (a 100-pixel notch: × 1.22). */
@@ -55,11 +64,9 @@ const ZOOM = 0.002;
 const PUSH = 250;
 /** Eye height in first person, share of the character's height. */
 const EYE = 0.9;
-/** Standing still, the player plays another random animation every IDLE_EVERY seconds (as the iso game's characters). */
-const IDLE_EVERY = 2;
-/** Moves that look wrong on the spot: never drawn for a standing player. */
-const NOT_IDLE = new Set(["Walk", "Run", "Jump", "Fall", "Die"]);
-const IDLE_ANIMATIONS = ANIMATIONS.filter((a) => !NOT_IDLE.has(a));
+/** Standing still: a calm Idle; every GESTURE_EVERY seconds (8 to 20, drawn each time) a small gesture lasting GESTURE_TIME. */
+const GESTURES = ["Shrug", "Yawn", "Think"];
+const GESTURE_EVERY = [8, 20], GESTURE_TIME = 2.6;
 
 type Ground = (x: number, z: number) => { y: number; dry: boolean } | null;
 
@@ -85,9 +92,10 @@ export class Player {
   private anim = "";
   private frames: Pose[] = [];
   private animTime = 0;
-  /** The random animation played while standing, and for how long it has played (s). */
+  /** The gesture being played while standing ("" = calm Idle), seconds since the last change, and when the next gesture comes. */
   private idleAnim = "";
   private idleTime = 0;
+  private nextGesture = 10;
 
   constructor() {
     this.setSpecies(this.opts.species);
@@ -257,24 +265,34 @@ export class Player {
     if (!c) return;
     let name = !this.onGround && this.landed ? (this.vy > 0 ? "Jump" : "Fall") : moving ? (running ? "Run" : "Walk") : "Idle";
     if (name === "Idle") {
-      // standing: a new random animation every IDLE_EVERY seconds
+      // standing: calm Idle, and now and then a short gesture
       this.idleTime += dt;
-      if (!this.idleAnim || this.idleTime >= IDLE_EVERY) {
-        this.idleAnim = IDLE_ANIMATIONS[Math.floor(Math.random() * IDLE_ANIMATIONS.length)];
+      if (this.idleAnim && this.idleTime >= GESTURE_TIME) {
+        this.idleAnim = "";
+        this.idleTime = 0;
+        this.nextGesture = GESTURE_EVERY[0] + Math.random() * (GESTURE_EVERY[1] - GESTURE_EVERY[0]);
+      } else if (!this.idleAnim && this.idleTime >= this.nextGesture) {
+        this.idleAnim = GESTURES[Math.floor(Math.random() * GESTURES.length)];
         this.idleTime = 0;
       }
-      name = this.idleAnim;
-    } else this.idleAnim = "";
+      if (this.idleAnim) name = this.idleAnim;
+    } else {
+      this.idleAnim = "";
+      this.idleTime = 0;
+    }
     if (name !== this.anim) {
       this.anim = name;
       this.frames = c.decorate(c.presets[name]());
       c.rig.stick.visible = STICK_PRESETS.has(name);
     }
-    const fps = moving ? (running ? 12 : 8) : PLAYBACK.DEFAULT_FPS;
+    // walking: 4 frames = one stride (2 steps); the cadence follows the speed, so the feet do not slide
+    const speed = this.opts.speed * (running ? this.opts.run : 1);
+    const stride = running ? c.stride.Run : c.stride.Walk;
+    const fps = moving ? Math.min(30, (4 * speed) / (stride * this.opts.size)) : PLAYBACK.DEFAULT_FPS;
     this.animTime += dt * fps;
     const i = Math.floor(this.animTime) % 4;
     blend(c.rig.joints, c.rig.jointNames, this.frames[i], this.frames[(i + 1) % 4], this.animTime % 1);
-    c.root.position.set(this.pos.x, (Number.isNaN(this.pos.y) ? 0 : this.pos.y) - c.feet * c.root.scale.y, this.pos.z);
+    c.root.position.set(this.pos.x, (Number.isNaN(this.pos.y) ? 0 : this.pos.y) - c.feet * this.opts.size, this.pos.z);
     // in first person the camera is in the head: the body is not drawn
     c.root.visible = this.view === "third" && this.landed;
   }
