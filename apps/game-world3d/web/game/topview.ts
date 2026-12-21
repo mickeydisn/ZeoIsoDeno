@@ -13,6 +13,8 @@ export const TOP_PITCH = 60;
 export const TOP_FOV = 25;
 /** Pixels per tile at the start, nearest, farthest. */
 export const TOP_PX = 64, TOP_PX_MAX = 90, TOP_PX_MIN = 24;
+/** The arrival: pixels per tile up in the sky, and how long the fall lasts. */
+const SKY_PX = 7, FALL_SECONDS = 2.6;
 /** Wheel pixels to a zoom factor (a 100-pixel notch: x 1.15). */
 const ZOOM = 0.0014;
 
@@ -33,6 +35,8 @@ export class TopView {
   /** What the camera looks at, gliding toward the player. */
   readonly focus = new THREE.Vector3();
   private placed = false;
+  /** Coming down on the world: how far (0 to 1), or 1 when it is over. */
+  private falling = 1;
   private last = 0;
   /** Un regard donné ailleurs (clic sur une alerte) : la caméra y reste jusqu'à `until`, ou jusqu'à ce que le joueur bouge. */
   private glance: { at: THREE.Vector3; from: THREE.Vector3 | null; until: number } | null = null;
@@ -40,6 +44,12 @@ export class TopView {
   /** La caméra va voir `at` pendant `seconds` ; elle revient dès que le joueur marche. */
   look(at: THREE.Vector3, seconds = 4): void {
     this.glance = { at: at.clone(), from: null, until: performance.now() / 1000 + seconds };
+  }
+
+  /** The camera starts high in the sky and comes down on the player. */
+  arrive(): void {
+    this.falling = 0;
+    this.shown = SKY_PX;
   }
 
   /** The wheel turned by `delta` pixels (> 0 = out). */
@@ -63,7 +73,11 @@ export class TopView {
       this.focus.copy(target);
       this.placed = true;
     } else this.focus.lerp(target, 1 - Math.exp(-dt * 7 * this.speed));
-    this.shown += (this.px - this.shown) * (1 - Math.exp(-dt * 15 * this.speed));
+    if (this.falling < 1) {
+      this.falling = Math.min(1, this.falling + dt / FALL_SECONDS);
+      const k = 1 - (1 - this.falling) ** 3;
+      this.shown = SKY_PX * (this.px / SKY_PX) ** k;
+    } else this.shown += (this.px - this.shown) * (1 - Math.exp(-dt * 15 * this.speed));
     const d = distanceFor(this.viewHeight / this.shown), pitch = THREE.MathUtils.degToRad(TOP_PITCH);
     camera.position.set(this.focus.x, this.focus.y + d * Math.sin(pitch), this.focus.z + d * Math.cos(pitch));
     camera.lookAt(this.focus);

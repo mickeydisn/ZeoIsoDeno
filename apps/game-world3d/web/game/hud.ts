@@ -7,7 +7,6 @@
  * Texts come from the rules file (`say`), never from here.
  */
 import { h } from "../../../../libs/web/dom.ts";
-import { visibleObjectives } from "@iso-engine/game/objectives.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { availableBuilds, researchStatus } from "@iso-engine/game/state.ts";
@@ -57,8 +56,6 @@ const MESSAGE_SECONDS = 4;
 
 export class Hud {
   readonly root = h("div", { class: "jeu-hud", hidden: true });
-  private bar = h("div", { class: "jeu-bar" });
-  private objectives = h("div", { class: "jeu-objectives" });
   private queue = h("div", { class: "jeu-queue", hidden: true });
   private msg = h("div", { class: "jeu-msg" });
   private gains = h("div", { class: "jeu-gains" });
@@ -84,18 +81,17 @@ export class Hud {
   constructor(host: HTMLElement, private rules: Rules, private say: Say, private on: HudHandlers) {
     this.keys.textContent = say("ui_controls") + "\n" + say("ui_keys_more");
     this.bagWin = new BagWindow(rules, say, {
+      build: (id) => this.on.build(id),
       craft: (id, n) => this.on.craft(id, n),
-      research: (id) => this.on.research(id),
       take: (id, item, n) => this.on.take(id, item, n),
       deposit: (id, item, n) => this.on.deposit(id, item, n),
       sort: () => this.on.sort(),
-      newGame: () => this.on.newGame(),
     });
     this.journal = new Journal(rules, say);
     this.alerts = new Alerts(say, (id) => this.on.goTo(id));
     this.flowsPanel = new FlowsPanel(rules, say);
     this.hotbarView = new HotbarView(rules, say, { use: (i) => this.on.slot(i), clear: (i) => this.on.clearSlot(i) });
-    this.root.append(this.alerts.root, this.flowsPanel.root, this.hotbarView.root, this.objectives, this.msg, this.queue, this.gains, this.bar, this.keys, this.builds, this.promptEl, this.bagWin.root, this.journal.root, this.journal.cheer, this.tipEl, this.hold);
+    this.root.append(this.alerts.root, this.flowsPanel.root, this.hotbarView.root, this.msg, this.queue, this.gains, this.keys, this.builds, this.promptEl, this.bagWin.root, this.journal.root, this.journal.cheer, this.tipEl, this.hold);
     this.builds.addEventListener("click", (e) => this.buildClick(e.target as HTMLElement));
     host.append(this.root);
     // la file de fabrication : clics délégués, pour survivre aux redessins
@@ -220,8 +216,6 @@ export class Hud {
   /** Redraws what changed in the state (cheap when nothing did). */
   render(s: GameState): void {
     this.state = s;
-    this.drawBar(s);
-    this.drawObjectives(s);
     this.drawQueue(s);
     this.drawBuilds(s);
     this.hotbarView.render(this.hotbar, this.tool, s);
@@ -254,33 +248,6 @@ export class Hud {
       if (n !== null && n > 1) el.append(h("b", {}, n));
     }
     return el;
-  }
-
-  private drawBar(s: GameState): void {
-    if (!this.changed("bar", [s.inventory, s.tools])) return;
-    const slots = Array.from({ length: s.inventory.size }, (_, i) => s.inventory.slots[i]);
-    this.bar.replaceChildren(
-      ...slots.map((st) => this.slot(st?.id ?? null, st?.n ?? null)),
-      ...(s.tools.length ? [h("span", { class: "jeu-sep" })] : []),
-      ...s.tools.map((t) => this.slot(t, null, "tool")),
-    );
-  }
-
-  private drawObjectives(s: GameState): void {
-    const list = visibleObjectives(s, this.rules);
-    if (!this.changed("obj", list)) return;
-    this.objectives.replaceChildren(
-      h("h3", {}, this.say("ui_objectives")),
-      ...list.map((o) =>
-        h("div", { class: `jeu-obj ${o.line}` },
-          h("span", { class: "t" }, o.text),
-          o.need > 1
-            ? h("span", { class: "n" }, `${Math.min(o.have, o.need)} / ${o.need}`)
-            : null,
-          h("span", { class: "bar" }, h("i", { style: { width: `${Math.min(100, (100 * o.have) / Math.max(1, o.need))}%` } }))
-        )
-      ),
-    );
   }
 
   private drawQueue(s: GameState): void {

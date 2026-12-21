@@ -205,6 +205,7 @@ export class Scene3D {
       const t = this.controls.target;
       this.player.spawn(t.x, t.z);
       this.setMode("player");
+      this.arrive();
     });
   }
 
@@ -262,7 +263,19 @@ export class Scene3D {
     this.onMode(mode);
   }
 
-  /** Full-screen transition: the view blurs into light, `mid` changes it, the light clears. */
+  /** Coming into the world: the camera falls through clouds that open; the game's screen waits for the ground. */
+  private arrive(): void {
+    this.player.top.arrive();
+    const clouds = document.createElement("div");
+    clouds.className = "arrive";
+    clouds.append(...Array.from({ length: 5 }, () => document.createElement("i")));
+    this.host.append(clouds);
+    this.host.classList.add("arriving");
+    setTimeout(() => this.host.classList.remove("arriving"), 2300);
+    setTimeout(() => clouds.remove(), 3000);
+  }
+
+  /** From one view to another: the picture sinks into the dark, `mid` changes it, it comes back. */
   private warp(mid: () => void): void {
     this.warping = true;
     this.host.classList.add("warping");

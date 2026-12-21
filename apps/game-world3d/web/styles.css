@@ -18,18 +18,21 @@
 }
 .hud[hidden] { display: none; }
 
-/* full-screen transition (scene.ts warp, 450 ms each way): blur, zoom and light streaks */
-.scene canvas { transition: transform .45s ease-in, filter .45s ease-in; }
-.scene.warping canvas { transform: scale(1.15); filter: blur(8px) brightness(1.35) saturate(.7); }
-.warp {
-  position: absolute; inset: 0; pointer-events: none; opacity: 0;
-  transition: opacity .45s ease-in-out;
-  background:
-    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, 0) 0deg 4deg, rgba(255, 255, 255, .45) 4deg 5deg),
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .95) 0 12%, rgba(215, 232, 250, .85) 38%, rgba(140, 185, 230, .75) 75%);
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0 35%, rgba(0, 0, 0, .85) 100%);
-  mask-image: radial-gradient(circle at 50% 50%, #000 0 35%, rgba(0, 0, 0, .85) 100%);
-}
+/* from one view to another (scene.ts warp, 450 ms each way): the picture sinks into the dark, no flash */
+.scene canvas { transition: filter .45s ease-in-out; }
+.scene.warping canvas { filter: brightness(.05) saturate(.6); }
+.warp { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .45s ease-in-out; background: #0b0a08; }
+/* coming down on the world: clouds open while the camera falls, then the screen of the game comes */
+.arrive { position: absolute; inset: -20%; pointer-events: none; z-index: 4; }
+.arrive i { position: absolute; width: 90%; height: 80%; border-radius: 50%; background: radial-gradient(closest-side, rgba(226, 220, 206, .95), rgba(196, 190, 178, .6) 45%, rgba(180, 176, 168, 0)); filter: blur(14px); animation: arrive-cloud 2.6s cubic-bezier(.3, .1, .3, 1) forwards; }
+.arrive i:nth-child(1) { left: -30%; top: -20%; --x: -95%; --y: -30%; }
+.arrive i:nth-child(2) { right: -30%; top: -10%; --x: 95%; --y: -20%; animation-delay: .1s; }
+.arrive i:nth-child(3) { left: -20%; bottom: -30%; --x: -80%; --y: 70%; animation-delay: .18s; }
+.arrive i:nth-child(4) { right: -25%; bottom: -25%; --x: 85%; --y: 75%; animation-delay: .05s; }
+.arrive i:nth-child(5) { left: 8%; top: 12%; --x: 0; --y: -110%; }
+@keyframes arrive-cloud { 0% { opacity: 1; } 70% { opacity: .8; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.9); } }
+.jeu-hud { transition: opacity .6s; }
+.arriving .jeu-hud { opacity: 0; }
 .scene.warping .warp { opacity: 1; }
 
 /* ---------- the game's screen (game/hud.ts): dark, plain, readable ---------- */
@@ -187,36 +190,38 @@
 .jeu-builds .card .pic { width: 26px; height: 26px; background: center / contain no-repeat; display: inline-block; }
 
 /* la grande fenêtre du sac (E) : le sac à gauche, la fabrication à droite */
-.jeu-bag { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 18px; width: min(940px, 96%); max-height: 92%; padding: 16px 18px; background: rgba(31, 35, 41, .96); border: 1px solid var(--line); border-radius: 10px; pointer-events: auto; overflow: auto; }
-.jeu-bag[hidden] { display: none; }
-.jeu-bag .half { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.jeu-bag .left { flex: 0 0 auto; }
-.jeu-bag .right { flex: 1 1 340px; padding-left: 18px; border-left: 1px solid var(--line); }
-.jeu-bag .cols { display: flex; gap: 18px; }
-.jeu-bag .head { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
-.jeu-bag .head h2 { margin: 0; }
-.jeu-bag .small, .jeu-bag small { color: var(--dim); font-size: 14px; }
-.jeu-bag .grid { display: grid; grid-template-columns: repeat(4, 58px); gap: 4px; margin-top: 6px; }
-.jeu-hud .jeu-bag .cell { position: relative; width: 58px; height: 58px; padding: 0; background: #2d3138; border-bottom: 3px solid var(--c, var(--line)); }
-.jeu-hud .jeu-bag .cell.empty { background: rgba(32, 35, 41, .6); border-bottom-color: var(--line); pointer-events: none; }
-.jeu-bag .cell i { position: absolute; inset: 6px; background: center / contain no-repeat; }
-.jeu-bag .cell b { position: absolute; right: 3px; bottom: 1px; font-size: 14px; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
-.jeu-bag .tools { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
-.jeu-bag .info-box { display: flex; flex-direction: column; min-height: 44px; padding: 6px 10px; background: rgba(0, 0, 0, .25); border-left: 4px solid var(--accent); }
-.jeu-bag .tabs { display: flex; gap: 6px; }
-.jeu-hud .jeu-bag .tabs button { flex: 1; padding: 6px 10px; }
-.jeu-hud .jeu-bag .tabs button.on { background: #4a3a22; border-color: var(--accent); }
-.jeu-bag .recipe { display: grid; grid-template-columns: 58px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
-.jeu-bag .recipe.research { grid-template-columns: 1fr auto; }
-.jeu-bag .recipe.done { opacity: .5; }
-.jeu-bag .recipe .text { display: flex; flex-direction: column; gap: 2px; }
-.jeu-bag .cost { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-.jeu-bag .cost span { display: inline-flex; align-items: center; gap: 4px; }
-.jeu-bag .cost i { position: static; width: 20px; height: 20px; background: center / contain no-repeat; display: inline-block; }
-.jeu-bag .cost .ok { color: var(--ok); }
-.jeu-bag .cost .no { color: var(--bad); }
-.jeu-bag .foot, .jeu-bag .confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: auto; }
-.jeu-bag .confirm p { margin: 0; flex-basis: 100%; }
+.jeu-bag { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 10px; padding: 10px; background: #2b2723; border: 1px solid #0c0b0a; border-top-color: #6a5a44; border-radius: 4px; box-shadow: 0 12px 40px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 230, 180, .08); pointer-events: auto; font-size: 14px; }
+.jeu-bag[hidden], .jeu-bag .info-box[hidden] { display: none; }
+.jeu-bag .half { display: flex; flex-direction: column; gap: 8px; width: 452px; padding: 8px; background: #1d1a17; border-radius: 3px; box-shadow: inset 0 0 0 1px #0f0d0b; }
+.jeu-bag .bar { display: flex; align-items: center; gap: 10px; min-height: 28px; height: auto; background: none; overflow: visible; }
+.jeu-bag .bar h2 { flex: 1; margin: 0; font-size: 15px; color: #f0dcb4; letter-spacing: 0; text-transform: none; }
+.jeu-bag .grid { display: grid; grid-template-columns: repeat(10, 42px); gap: 2px; justify-content: center; max-height: 46vh; overflow-y: auto; scrollbar-width: thin; }
+.jeu-hud .jeu-bag .cell { position: relative; box-sizing: border-box; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 2px; background: #45403a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -2px 0 rgba(0, 0, 0, .35); }
+.jeu-hud .jeu-bag .cell:hover:not(.empty) { background: #c98a35; }
+.jeu-hud .jeu-bag .cell.empty { background: #2a2622; box-shadow: inset 0 2px 3px rgba(0, 0, 0, .55); pointer-events: none; }
+.jeu-hud .jeu-bag .cell.locked { background: repeating-linear-gradient(45deg, #171412 0 5px, #1c1916 5px 10px); box-shadow: none; }
+.jeu-hud .jeu-bag .cell.short { background: #4e2a22; }
+.jeu-hud .jeu-bag .cell.owned { opacity: .4; }
+.jeu-bag .cell i { position: absolute; inset: 3px; background: center / contain no-repeat; }
+.jeu-bag .cell b { position: absolute; right: 2px; bottom: 0; font-size: 13px; line-height: 15px; color: #fff; text-shadow: 0 1px 1px #000, 0 0 3px #000, 0 0 2px #000; }
+.jeu-bag .grid.tools { padding-top: 8px; border-top: 1px solid #38322b; }
+.jeu-bag .tabs { display: flex; gap: 2px; }
+.jeu-hud .jeu-bag .tabs button { position: relative; flex: 1; height: 58px; padding: 0; border: 0; border-radius: 3px 3px 0 0; background: #35302a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
+.jeu-hud .jeu-bag .tabs button:hover { background: #55483a; }
+.jeu-hud .jeu-bag .tabs button.on { background: #c98a35; }
+.jeu-bag .tabs i { position: absolute; inset: 6px; background: center / contain no-repeat; }
+.jeu-bag .fill { height: 6px; background: #0f0d0b; border-radius: 3px; overflow: hidden; }
+.jeu-bag .fill i { display: block; height: 100%; background: #c98a35; }
+.jeu-bag .help { margin: 0; color: var(--dim); }
+.jeu-bag .info-box { position: absolute; left: 0; top: 0; z-index: 3; width: max-content; min-width: 190px; max-width: 320px; padding: 0 0 8px; background: #1a1714; border: 1px solid #6a5a44; border-radius: 3px; box-shadow: 0 8px 24px rgba(0, 0, 0, .7); pointer-events: none; }
+.jeu-bag .info-box h4 { margin: 0 0 6px; padding: 6px 10px; background: #c98a35; color: #1a120a; font-size: 15px; }
+.jeu-bag .info-box p { margin: 3px 10px; }
+.jeu-bag .info-box .dim { color: var(--dim); }
+.jeu-bag .info-box .line { display: flex; align-items: center; gap: 8px; padding: 1px 10px; }
+.jeu-bag .info-box .line i { width: 24px; height: 24px; background: center / contain no-repeat; }
+.jeu-bag .info-box .line span { flex: 1; }
+.jeu-bag .info-box .ok b { color: var(--ok); }
+.jeu-bag .info-box .no b { color: var(--bad); }
 
 /* journal des quêtes (J) et fête d'une quête finie */
 .jeu-journal { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(620px, 94%); max-height: 86%; overflow: auto; padding: 14px 18px; background: rgba(31, 35, 41, .96); border: 1px solid var(--line); border-radius: 10px; pointer-events: auto; }
