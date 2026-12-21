@@ -1,0 +1,374 @@
+{
+  "version": 1,
+  "description": "Fixture of the game tests: the same shape as iso-config/game-rules/prehistoire.json, with numbers of its own (the tests do not break when the real numbers are tuned).",
+  "age": 1,
+  "ages": [
+    { "id": 1, "name": "Âge 1 : la préhistoire", "text": "Tu as tout à faire de tes mains." },
+    {
+      "id": 2,
+      "name": "Âge 2 : le hameau de bois",
+      "text": "Le campement devient un hameau : les cabanes de bois sont ouvertes."
+    }
+  ],
+  "settings": {
+    "bagSize": 12,
+    "harvestReach": 2.2,
+    "placeReach": 6,
+    "tableReach": 3,
+    "workReach": 3,
+    "gestureSeconds": 0.8,
+    "citizenSpeed": 1.2,
+    "carry": 4,
+    "dropSeconds": 1,
+    "arrivalFirst": 5,
+    "arrivalEvery": 120,
+    "arrivalDistance": 24,
+    "windowSeconds": 60,
+    "names": ["Ama", "Tolo", "Kira", "Bran", "Isel", "Nuru"]
+  },
+  "items": [
+    { "id": "wood", "name": "Bois", "stack": 20 },
+    { "id": "stone", "name": "Pierre", "stack": 20 },
+    { "id": "fiber", "name": "Fibres", "stack": 20 },
+    { "id": "rope", "name": "Corde", "stack": 20 },
+    { "id": "tablet", "name": "Tablette gravée", "stack": 20 },
+    { "id": "axe", "name": "Hache de silex", "stack": 1, "tool": true }
+  ],
+  "recipes": [
+    {
+      "id": "rope",
+      "name": "Corde",
+      "at": "hand",
+      "in": [{ "id": "fiber", "n": 3 }],
+      "out": { "id": "rope", "n": 1 },
+      "seconds": 2
+    },
+    {
+      "id": "axe",
+      "name": "Hache de silex",
+      "at": "slab",
+      "in": [{ "id": "wood", "n": 2 }, { "id": "stone", "n": 1 }, { "id": "rope", "n": 1 }],
+      "out": { "id": "axe", "n": 1 },
+      "seconds": 4
+    },
+    {
+      "id": "tablet",
+      "name": "Tablette gravée",
+      "at": "slab",
+      "in": [{ "id": "stone", "n": 1 }, { "id": "fiber", "n": 1 }],
+      "out": { "id": "tablet", "n": 1 },
+      "seconds": 3
+    }
+  ],
+  "harvest": [
+    {
+      "sheet": "VoxTree",
+      "gives": { "id": "wood", "n": 3 },
+      "hits": 3,
+      "regrow": 240,
+      "tool": { "item": "axe", "speed": 2 }
+    },
+    {
+      "sheet": "VoxTree",
+      "label": "vox_tree_bush*",
+      "gives": { "id": "fiber", "n": 2 },
+      "hits": 2,
+      "regrow": 120
+    },
+    {
+      "sheet": "VoxTree",
+      "label": "vox_tree_fern",
+      "gives": { "id": "fiber", "n": 1 },
+      "hits": 1,
+      "regrow": 60
+    },
+    {
+      "sheet": "VoxTree",
+      "label": "vox_tree_reed",
+      "gives": { "id": "fiber", "n": 2 },
+      "hits": 2,
+      "regrow": 60
+    },
+    { "sheet": "VoxTree", "label": "vox_cactus*", "gives": null, "hits": 1, "regrow": null },
+    { "sheet": "VoxRock", "gives": { "id": "stone", "n": 4 }, "hits": 4, "regrow": null },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_stone_small*",
+      "gives": { "id": "stone", "n": 2 },
+      "hits": 2,
+      "regrow": 300
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_rockSmall",
+      "gives": { "id": "stone", "n": 2 },
+      "hits": 2,
+      "regrow": 300
+    },
+    { "sheet": "VoxFlower", "gives": { "id": "fiber", "n": 2 }, "hits": 2, "regrow": 60 },
+    {
+      "sheet": "VoxFlower",
+      "label": "vox_plant_bush*",
+      "gives": { "id": "fiber", "n": 2 },
+      "hits": 2,
+      "regrow": 120
+    },
+    {
+      "sheet": "VoxFlower",
+      "label": "vox_crops_wheat*",
+      "gives": { "id": "fiber", "n": 3 },
+      "hits": 3,
+      "regrow": 90
+    },
+    {
+      "sheet": "VoxFlower",
+      "label": "vox_crops_bamboo*",
+      "gives": { "id": "wood", "n": 2 },
+      "hits": 2,
+      "regrow": 120
+    },
+    { "sheet": "VoxFlower", "label": "vox_mushroom*", "gives": null, "hits": 1, "regrow": null }
+  ],
+  "builds": [
+    {
+      "id": "slab",
+      "name": "Pierre plate",
+      "building": "pierre_plate",
+      "look": "pierre_plate",
+      "role": "table",
+      "age": 1,
+      "seconds": 3,
+      "cost": [{ "id": "stone", "n": 3 }]
+    },
+    {
+      "id": "campfire",
+      "name": "Feu de camp",
+      "building": "feu_de_camp",
+      "look": "feu_de_camp",
+      "role": "fire",
+      "age": 1,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 3 }, { "id": "stone", "n": 2 }]
+    },
+    {
+      "id": "hut",
+      "name": "Hutte",
+      "building": "campement_a",
+      "look": "hutte_a",
+      "role": "home",
+      "age": 1,
+      "seconds": 4,
+      "cost": [{ "id": "wood", "n": 10 }, { "id": "fiber", "n": 6 }, { "id": "stone", "n": 4 }],
+      "houses": 2
+    },
+    {
+      "id": "woodpile",
+      "name": "Tas de bois",
+      "building": "tas_de_bois",
+      "look": "tas_de_bois",
+      "role": "depot",
+      "age": 1,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 4 }],
+      "capacity": 60
+    },
+    {
+      "id": "gatherer",
+      "name": "Poste de cueilleur",
+      "building": "poste_cueilleur",
+      "look": "poste_cueilleur",
+      "role": "post",
+      "age": 1,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 5 }, { "id": "rope", "n": 2 }],
+      "extractor": { "item": "wood", "perMin": 7, "need": 6, "radius": 5 }
+    },
+    {
+      "id": "totem",
+      "name": "Totem du clan",
+      "building": "totem_clan",
+      "look": "totem_clan",
+      "role": "totem",
+      "age": 1,
+      "seconds": 6,
+      "cost": [
+        { "id": "wood", "n": 20 },
+        { "id": "stone", "n": 10 },
+        { "id": "rope", "n": 5 },
+        { "id": "tablet", "n": 5 }
+      ],
+      "max": 1,
+      "ageUp": 2
+    },
+    {
+      "id": "cabane_a",
+      "name": "Cabane de bois",
+      "building": "cabane_a",
+      "look": "cabane_a",
+      "role": "house",
+      "age": 2,
+      "seconds": 5,
+      "cost": [{ "id": "wood", "n": 14 }, { "id": "stone", "n": 4 }],
+      "houses": 3
+    },
+    {
+      "id": "cabane_b",
+      "name": "Grande cabane de bois",
+      "building": "cabane_b",
+      "look": "cabane_b",
+      "role": "house",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "wood", "n": 18 }, { "id": "stone", "n": 6 }],
+      "houses": 4
+    }
+  ],
+  "objectives": [
+    {
+      "id": "m_wood",
+      "line": "minute",
+      "text": "Ramasse 5 bois : approche-toi d'un arbre et appuie sur E.",
+      "when": { "type": "produced", "item": "wood", "n": 5 },
+      "next": "m_stone"
+    },
+    {
+      "id": "m_stone",
+      "line": "minute",
+      "text": "Ramasse 3 pierres sur les rochers, près de l'eau.",
+      "when": { "type": "produced", "item": "stone", "n": 3 },
+      "next": "m_slab"
+    },
+    {
+      "id": "m_slab",
+      "line": "minute",
+      "text": "Pose la pierre plate (touche B) puis tiens E pour la bâtir : c'est ton établi.",
+      "when": { "type": "built", "build": "slab", "n": 1 },
+      "next": "m_rope"
+    },
+    {
+      "id": "m_rope",
+      "line": "minute",
+      "text": "Fabrique une corde avec 3 fibres (cueille l'herbe).",
+      "when": { "type": "crafted", "recipe": "rope", "n": 1 },
+      "next": "m_axe"
+    },
+    {
+      "id": "m_axe",
+      "line": "minute",
+      "text": "Fabrique la hache de silex sur la pierre plate : tu couperas 2 fois plus vite.",
+      "when": { "type": "crafted", "recipe": "axe", "n": 1 },
+      "next": "m_fire"
+    },
+    {
+      "id": "m_fire",
+      "line": "minute",
+      "text": "Pose un feu de camp : la lumière attire les habitants.",
+      "when": { "type": "built", "build": "campfire", "n": 1 },
+      "next": "m_hut"
+    },
+    {
+      "id": "m_hut",
+      "line": "minute",
+      "text": "Pose une hutte : un abri pour 2 habitants.",
+      "when": { "type": "built", "build": "hut", "n": 1 },
+      "next": "m_citizen"
+    },
+    {
+      "id": "m_citizen",
+      "line": "minute",
+      "text": "Accueille un habitant : il arrive à pied près du feu.",
+      "when": { "type": "population", "n": 1 },
+      "next": "m_pile"
+    },
+    {
+      "id": "m_pile",
+      "line": "minute",
+      "text": "Pose un tas de bois : c'est là que l'habitant déposera ce qu'il coupe.",
+      "when": { "type": "built", "build": "woodpile", "n": 1 },
+      "next": "m_post"
+    },
+    {
+      "id": "m_post",
+      "line": "minute",
+      "text": "Pose un poste de cueilleur au milieu d'au moins 6 arbres.",
+      "when": { "type": "built", "build": "gatherer", "n": 1 },
+      "next": "m_path"
+    },
+    {
+      "id": "m_path",
+      "line": "minute",
+      "text": "Trace un sentier de la hutte au poste, puis du poste au tas de bois.",
+      "when": { "type": "employed", "n": 1 },
+      "next": "m_tablet"
+    },
+    {
+      "id": "m_tablet",
+      "line": "minute",
+      "text": "Grave 5 tablettes de savoir sur la pierre plate.",
+      "when": { "type": "crafted", "recipe": "tablet", "n": 5 },
+      "next": "m_research"
+    },
+    {
+      "id": "m_research",
+      "line": "minute",
+      "text": "Recherche la hotte : porteurs et sac plus grands. Continue de bâtir pendant qu'elle avance.",
+      "when": { "type": "unlocked", "unlock": "hotte" }
+    },
+    {
+      "id": "l_rate",
+      "line": "long",
+      "text": "Un campement qui tourne seul : 20 bois par minute sans toi (3 postes reliés).",
+      "when": { "type": "rate", "item": "wood", "perMin": 20 }
+    },
+    {
+      "id": "p_totem",
+      "line": "phase",
+      "text": "Passe à l'âge du bois : bâtis le Totem du clan.",
+      "when": { "type": "age", "n": 2 }
+    }
+  ],
+  "unlocks": [
+    {
+      "id": "hotte",
+      "name": "La hotte",
+      "text": "Les porteurs prennent 8 pièces au lieu de 4, et ton sac passe à 16 cases.",
+      "cost": [{ "id": "tablet", "n": 5 }],
+      "seconds": 4,
+      "effects": { "carry": 8, "bag": 16 }
+    }
+  ],
+  "texts": {
+    "far": "Trop loin : approche-toi (à moins de {n} cases).",
+    "gesture_busy": "Doucement, le geste n'est pas fini.",
+    "nothing_here": "Il n'y a rien à prendre ici.",
+    "already_cut": "Déjà pris : ça repousse bientôt.",
+    "bag_full": "Ton sac est plein : dépose au tas de bois ou fabrique quelque chose.",
+    "not_enough": "Pas assez de {item} : il en faut {need}, tu en as {have}.",
+    "unknown": "Je ne comprends pas cette demande.",
+    "no_table": "Il faut d'abord bâtir : {build}.",
+    "far_table": "Trop loin de {build} : approche-toi pour fabriquer.",
+    "have_tool": "Tu as déjà : {item}.",
+    "age_low": "{build} n'est pas encore disponible.",
+    "ground_taken": "Le sol est déjà pris ici.",
+    "too_many": "Un seul suffit : {build} ({n} au plus).",
+    "few_trees": "Pas assez d'arbres autour : {n} sur {need}.",
+    "already_built": "C'est déjà bâti.",
+    "path_nothing": "Rien à changer sur ces cases.",
+    "depot_full": "{build} est plein.",
+    "depot_empty": "Il n'y a plus de {item} ici.",
+    "no_depot": "Approche-toi d'un tas de bois déjà bâti.",
+    "researching": "Une recherche est déjà en cours : {name}.",
+    "researched": "{name} est déjà découvert.",
+    "no_job": "Cette fabrication n'existe pas dans la file.",
+    "no_citizen": "Aucun habitant ne travaille ici.",
+    "no_post": "Aucun poste de cueilleur n'est bâti.",
+    "post_taken": "Tous les postes ont déjà un habitant.",
+    "no_path_home": "Pas de sentier entre ma hutte et le poste.",
+    "no_depot_built": "Aucun tas de bois n'est bâti.",
+    "no_path_depot": "Pas de sentier entre le poste et un tas de bois.",
+    "under_construction": "En construction : {n} %.",
+    "research_wait": "La recherche attend des tablettes : {n} sur {need}.",
+    "input_empty": "Il manque ce qu'il faut à l'entrée.",
+    "output_full": "La sortie est pleine."
+  }
+}

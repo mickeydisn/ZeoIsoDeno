@@ -58,7 +58,8 @@ one exception: the voxel editors and `libs/3d-web/` (section 2.3).
 
 ### 2.2 The layers inside `libs/engine`
 
-`L0 core < L1 iso, raster < L2 config < L3 asset, map < L4 generator < L5 world < L6 registry`
+`L0 core < L1 iso, raster < L2 config < L3 asset, map, game < L4 generator < L5 world < L6 registry`
+(`game` = the pure rules of the game, `libs/engine/game/`; it imports `core` only.)
 
 A domain imports only domains of a **lower** layer. Two domains of the same
 layer never import each other. If two domains need each other, the shared

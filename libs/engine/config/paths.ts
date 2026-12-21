@@ -38,6 +38,12 @@ export const CITY_CONF_DIR = `${CONF_DIR}/generator-city`;
 export const CITY_CONF_VERSION = 1;
 
 /**
+ * Game rules (apps/game-rules): one JSON per age set, the Rules of @iso-engine/game/types.ts
+ * (items, recipes, harvest, builds, objectives, research, texts).
+ */
+export const GAME_RULES_CONF_DIR = `${CONF_DIR}/game-rules`;
+
+/**
  * Map generator configs (Map Generator app): one folder per map style, with
  * one JSON file per step of the terrain (world, noise, relief, biomes, items).
  * default/ holds the game's values (iso-game/map/factory).

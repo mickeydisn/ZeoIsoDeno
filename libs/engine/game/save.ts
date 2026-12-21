@@ -1,0 +1,238 @@
+/**
+ * Saving a game: the state as text, and the text back as a state.
+ *
+ *   serialize(state)      -> text (JSON)
+ *   parse(text)           -> { state, problems }
+ *
+ * `parse` never throws and never trusts the text. A damaged save gives `state: null` only
+ * when nothing can be saved from it (not JSON, not an object, a newer format); otherwise it
+ * keeps what is sound, repairs or drops the rest, and lists every repair in `problems`, so
+ * the page can say "your game was loaded, but ... was lost".
+ *
+ * Older formats: `MIGRATIONS[v]` turns a save of version v into version v + 1. Add one there
+ * each time STATE_VERSION grows, and the old saves keep loading.
+ */
+import { emptyInventory } from "./inventory.ts";
+import { STATE_VERSION } from "./state.ts";
+import type {
+  Citizen,
+  CitizenPhase,
+  GameState,
+  Job,
+  LogEntry,
+  Placed,
+  Point,
+  ResearchRun,
+  Stack,
+} from "./types.ts";
+
+type Obj = Record<string, unknown>;
+
+/** Old format -> next format, keyed by the old version. Empty: version 1 is the first. */
+export const MIGRATIONS: Record<number, (raw: Obj) => Obj> = {};
+
+export const serialize = (state: GameState): string => JSON.stringify(state);
+
+const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const PHASES: readonly CitizenPhase[] = ["arriving", "idle", "home", "toPost", "gather", "toDepot", "drop"];
+const TILE_KEY = /^-?\d+,-?\d+$/;
+
+export function parse(text: string): { state: GameState | null; problems: string[] } {
+  const problems: string[] = [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return { state: null, problems: ["the save is not readable (not JSON)"] };
+  }
+  if (!isObj(parsed)) return { state: null, problems: ["the save is not an object"] };
+  let raw: Obj = parsed;
+  if (!isNum(raw.version) || raw.version < 1) return { state: null, problems: ["the save has no version"] };
+  let version: number = raw.version;
+  if (version > STATE_VERSION) return { state: null, problems: [`the save is from a newer game (version ${version})`] };
+  while (version < STATE_VERSION) {
+    const up = MIGRATIONS[version];
+    if (!up) return { state: null, problems: [`no way to read a version ${version} save`] };
+    raw = up(raw);
+    version++;
+    raw.version = version;
+  }
+  const r = raw;
+  const bad = (what: string) => problems.push(what);
+
+  const num = (v: unknown, what: string, def: number) => {
+    if (isNum(v)) return v;
+    bad(`${what}: not a number, using ${def}`);
+    return def;
+  };
+  const point = (v: unknown): Point | null => (isObj(v) && isNum(v.x) && isNum(v.y) ? { x: v.x, y: v.y } : null);
+  const stacks = (v: unknown, what: string): Stack[] => {
+    if (!Array.isArray(v)) {
+      if (v !== undefined) bad(`${what}: not a list, emptied`);
+      return [];
+    }
+    const out: Stack[] = [];
+    for (const e of v) {
+      if (isObj(e) && typeof e.id === "string" && isNum(e.n) && e.n > 0) out.push({ id: e.id, n: Math.floor(e.n) });
+      else bad(`${what}: a stack was dropped`);
+    }
+    return out;
+  };
+  const strings = (v: unknown, what: string): string[] => {
+    if (!Array.isArray(v)) {
+      if (v !== undefined) bad(`${what}: not a list, emptied`);
+      return [];
+    }
+    return v.filter((e): e is string => typeof e === "string");
+  };
+  const record = <T>(v: unknown, what: string, ok: (e: unknown) => e is T, keyOk: (k: string) => boolean): Record<string, T> => {
+    const out: Record<string, T> = {};
+    if (v === undefined) return out;
+    if (!isObj(v)) {
+      bad(`${what}: not a table, emptied`);
+      return out;
+    }
+    let dropped = 0;
+    for (const [k, e] of Object.entries(v)) {
+      if (keyOk(k) && ok(e)) out[k] = e;
+      else dropped++;
+    }
+    if (dropped) bad(`${what}: ${dropped} entries dropped`);
+    return out;
+  };
+
+  // the bag
+  const invRaw = isObj(r.inventory) ? r.inventory : {};
+  if (!isObj(r.inventory)) bad("inventory: missing, emptied");
+  const size = Math.max(1, Math.floor(num(invRaw.size, "inventory.size", 12)));
+  let slots = stacks(invRaw.slots, "inventory.slots");
+  if (slots.length > size) {
+    bad("inventory: more stacks than slots, the extra ones were dropped");
+    slots = slots.slice(0, size);
+  }
+
+  // buildings
+  const placed: Placed[] = [];
+  for (const e of Array.isArray(r.placed) ? r.placed : []) {
+    if (!isObj(e) || !isNum(e.id) || typeof e.build !== "string" || !isNum(e.x) || !isNum(e.y)) {
+      bad("placed: a building was dropped");
+      continue;
+    }
+    const cells = (Array.isArray(e.cells) ? e.cells : []).map(point).filter((p): p is Point => !!p);
+    placed.push({
+      id: e.id,
+      build: e.build,
+      x: e.x,
+      y: e.y,
+      r: isNum(e.r) ? e.r : 0,
+      cells: cells.length ? cells : [{ x: e.x, y: e.y }],
+      progress: isNum(e.progress) ? Math.min(1, Math.max(0, e.progress)) : (e.built === true ? 1 : 0),
+      built: e.built === true,
+      store: stacks(e.store, "placed.store"),
+      input: stacks(e.input, "placed.input"),
+      worker: isNum(e.worker) ? e.worker : null,
+      supply: isNum(e.supply) ? e.supply : null,
+    });
+  }
+  const placedIds = new Set(placed.map((p) => p.id));
+
+  // citizens
+  const citizens: Citizen[] = [];
+  for (const e of Array.isArray(r.citizens) ? r.citizens : []) {
+    if (!isObj(e) || !isNum(e.id) || !isNum(e.x) || !isNum(e.y) || !isNum(e.home) || !placedIds.has(e.home)) {
+      bad("citizens: a citizen was dropped (no home)");
+      continue;
+    }
+    const route = (Array.isArray(e.route) ? e.route : []).map(point).filter((p): p is Point => !!p);
+    const phase = PHASES.includes(e.phase as CitizenPhase) ? e.phase as CitizenPhase : "home";
+    const carry = isObj(e.carry) && typeof e.carry.id === "string" && isNum(e.carry.n) && e.carry.n > 0
+      ? { id: e.carry.id, n: Math.floor(e.carry.n) }
+      : null;
+    // a citizen in the middle of a trip with a broken route just goes home
+    const lost = !route.length && ["arriving", "home", "toPost", "toDepot"].includes(phase);
+    citizens.push({
+      id: e.id,
+      name: typeof e.name === "string" ? e.name : "",
+      home: e.home,
+      job: isNum(e.job) && placedIds.has(e.job) ? e.job : null,
+      depot: isNum(e.depot) && placedIds.has(e.depot) ? e.depot : null,
+      phase: lost ? "home" : phase,
+      x: e.x,
+      y: e.y,
+      carry,
+      route,
+      leg: isNum(e.leg) ? Math.max(0, Math.floor(e.leg)) : 0,
+      timer: isNum(e.timer) ? e.timer : 0,
+      why: isObj(e.why) && typeof e.why.code === "string" ? { code: e.why.code, ...(isObj(e.why.vars) ? { vars: e.why.vars as Record<string, string | number> } : {}) } : null,
+    });
+  }
+  const citizenIds = new Set(citizens.map((z) => z.id));
+  for (const p of placed) if (p.worker !== null && !citizenIds.has(p.worker)) p.worker = null;
+  for (const z of citizens) {
+    if (z.job === null) continue;
+    const post = placed.find((p) => p.id === z.job)!;
+    if (post.worker === null) post.worker = z.id;
+    else if (post.worker !== z.id) z.job = null;
+  }
+
+  // the craft queue
+  const queue: Job[] = [];
+  for (const e of Array.isArray(r.queue) ? r.queue : []) {
+    if (isObj(e) && typeof e.recipe === "string") {
+      queue.push({ recipe: e.recipe, t: isNum(e.t) ? e.t : 0, paid: stacks(e.paid, "queue.paid"), owed: stacks(e.owed, "queue.owed") });
+    } else bad("queue: a craft was dropped");
+  }
+
+  let research: ResearchRun | null = null;
+  if (isObj(r.research) && typeof r.research.unlock === "string") {
+    research = {
+      unlock: r.research.unlock,
+      fed: record(r.research.fed, "research.fed", isNum, () => true),
+      acc: isNum(r.research.acc) ? r.research.acc : 0,
+    };
+  }
+
+  const st = isObj(r.stats) ? r.stats : {};
+  const recent: LogEntry[] = [];
+  for (const e of Array.isArray(st.recent) ? st.recent : []) {
+    if (isObj(e) && isNum(e.t) && typeof e.item === "string" && isNum(e.n) && (e.kind === "in" || e.kind === "out")) {
+      recent.push({ t: e.t, item: e.item, n: e.n, kind: e.kind, ...(isNum(e.from) ? { from: e.from } : {}) });
+    }
+  }
+
+  const world = isObj(r.world) ? r.world : {};
+  const arrival = point(world.arrival) ?? { x: -200, y: 0 };
+  const maxId = Math.max(0, ...placed.map((p) => p.id), ...citizens.map((z) => z.id));
+
+  const state: GameState = {
+    version: STATE_VERSION,
+    world: { id: typeof world.id === "string" ? world.id : "default", arrival },
+    seed: Math.floor(num(r.seed, "seed", 1)) | 0,
+    draws: Math.max(0, Math.floor(num(r.draws, "draws", 0))),
+    time: Math.max(0, num(r.time, "time", 0)),
+    age: Math.max(1, Math.floor(num(r.age, "age", 1))),
+    player: point(r.player),
+    inventory: { ...emptyInventory(size), slots },
+    tools: strings(r.tools, "tools"),
+    placed,
+    nextId: Math.max(Math.floor(num(r.nextId, "nextId", maxId + 1)), maxId + 1),
+    harvested: record(r.harvested, "harvested", (e): e is number | null => e === null || isNum(e), (k) => TILE_KEY.test(k)),
+    hits: record(r.hits, "hits", isNum, (k) => TILE_KEY.test(k)),
+    paths: record(r.paths, "paths", (e): e is true => e === true, (k) => TILE_KEY.test(k)),
+    citizens,
+    arrivalAt: isNum(r.arrivalAt) ? r.arrivalAt : null,
+    queue,
+    research,
+    stats: {
+      produced: record(st.produced, "stats.produced", isNum, () => true),
+      consumed: record(st.consumed, "stats.consumed", isNum, () => true),
+      crafted: record(st.crafted, "stats.crafted", isNum, () => true),
+      recent,
+    },
+    done: strings(r.done, "done"),
+    unlocks: strings(r.unlocks, "unlocks"),
+    lastGesture: isNum(r.lastGesture) ? r.lastGesture : -1e9,
+  };
+  return { state, problems };
+}

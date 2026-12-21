@@ -212,6 +212,19 @@ export const DOC_GROUPS: DocGroup[] = [
         ],
       },
       {
+        path: "libs/engine/game",
+        title: "Game rules",
+        role: "The rules of the game as pure functions: (state, action, rules) gives a new state and events. The numbers are in iso-config/game-rules.",
+        imports: "L0 core only.",
+        features: [
+          { name: "Rules file", what: "checkRules / formatRules: the rules JSON checked, repaired and written in a stable text; say() gives the French texts.", where: ["libs/engine/game/rules.ts", "libs/engine/game/types.ts"] },
+          { name: "State and reducer", what: "newGame and reduce(state, action, rules): harvest, craft queue, place, work, path, research, deposit, take, tick. Pure, seeded, never changes the old state.", where: ["libs/engine/game/state.ts", "libs/engine/game/inventory.ts"] },
+          { name: "Camp graph and citizens", what: "Buildings linked by path tiles; citizens arrive, take a post, pick, carry and drop; each one says why it does not work.", where: ["libs/engine/game/graph.ts", "libs/engine/game/workers.ts"] },
+          { name: "Objectives and flows", what: "Three lines of objectives read from the state; per-minute made / used / stock and the blocking link of every item and building.", where: ["libs/engine/game/objectives.ts", "libs/engine/game/flows.ts", "libs/engine/game/stats.ts"] },
+          { name: "Save", what: "serialize / parse: a damaged save is repaired and every repair is listed; MIGRATIONS keeps old versions readable.", where: ["libs/engine/game/save.ts"] },
+        ],
+      },
+      {
         path: "libs/engine/map/actions",
         title: "Tile actions",
         role: "Every map edit as serializable data: actions, shapes, structures and the cmd builder.",
