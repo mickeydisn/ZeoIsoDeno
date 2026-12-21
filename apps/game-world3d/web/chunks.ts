@@ -200,9 +200,9 @@ export class ChunkWorld {
   private box = columnGeometry();
   /** The items' models (Voxel Environment); until `setFlora`, cones only. */
   private flora = new Flora(null);
-  private groundMat = new THREE.MeshLambertMaterial();
-  private flatMat = new THREE.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 0, specular: 0x000000 });
-  private smoothMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  private groundMat = new THREE.MeshPhongMaterial({ shininess: 30, specular: 0x000000 });
+  private flatMat = new THREE.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 60, specular: 0xffffff });
+  private smoothMat = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0xffffff });
   /** The ground's grain (groundFx.ts): strength 0 = off. */
   private groundFx: GroundUniforms = { uGrain: { value: 0.22 }, uGrainScale: { value: 0.9 }, uTiles: { value: 1 }, uTime: { value: 0 } };
   private mistOn = true;
@@ -1054,6 +1054,18 @@ export class ChunkWorld {
     const top = h(x0, z0) * (1 - fx) + h(x0 + 1, z0) * fx;
     const bottom = h(x0, z0 + 1) * (1 - fx) + h(x0 + 1, z0 + 1) * fx;
     return { y: top * (1 - fz) + bottom * fz, dry };
+  }
+
+  /** Green ground at (x, z), its height and its map colour (0-255); null on a road, water, rock or earth (a green yard has grass; under a house it does not show). */
+  grassAt(x: number, z: number): { y: number; r: number; g: number; b: number } | null {
+    const tx = Math.round(x), ty = Math.round(z);
+    const own = this.byKey.get(`${Math.floor(tx / CHUNK) * CHUNK},${Math.floor(ty / CHUNK) * CHUNK}`);
+    const s = own && this.sample(tx, ty, own);
+    if (!s || s[0].step !== 1) return null;
+    const [d, i] = s, r = d.rgb[i * 3], g = d.rgb[i * 3 + 1], b = d.rgb[i * 3 + 2];
+    if (g < r || g < b + 18 || isRoadColor(r, g, b) || this.isWater(d, i)) return null;
+    const at = this.groundAt(x, z);
+    return at ? { y: at.y, r, g, b } : null;
   }
 
   /** The first ground point the ray hits, or null. Only the chunks the ray crosses are tested, nearest first. */

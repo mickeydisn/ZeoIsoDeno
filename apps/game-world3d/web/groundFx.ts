@@ -17,6 +17,7 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import { BUMP_GLSL } from "../../../libs/3d-web/look/light.ts";
 import { PALETTE } from "./look/palette.ts";
 
 /** Strength (0 = off) and size of the grain, tiles per 3D unit and time, shared by the materials. */
@@ -70,6 +71,9 @@ uniform vec3 uRoadStone, uRoadMortar, uRoadEarth;
 uniform vec3 uWShallow, uWDeep, uWFoam, uWSky;
 varying vec3 vGroundWorld;
 varying vec4 vMask;
+/** Height of the pattern, lit as relief, and how much it shines (water). */
+float gBump = 0.0, gShine = 0.0;
+${BUMP_GLSL}
 float gHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float gNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -83,15 +87,39 @@ vec3 gEarth(vec3 c, vec2 t, float px) {
   c *= 0.82 + 0.36 * (gNoise(t * 1.3) * 0.6 + gNoise(t * 4.7 + 3.0) * 0.4);
   c *= 1.0 + (gNoise(t * 26.0) - 0.5) * 0.26 * fine;
   c *= 1.0 - 0.2 * smoothstep(0.62, 0.8, gNoise(vec2(t.x * 2.0 + t.y * 0.6, t.y * 7.0))) * mid;
+  float eh = (gNoise(t * 4.7 + 3.0) * 0.05 + gNoise(vec2(t.x * 2.0 + t.y * 0.6, t.y * 7.0)) * 0.03) * mid + gNoise(t * 26.0) * 0.008 * fine;
   vec2 q = t / 0.055, id = floor(q), f = fract(q) - 0.5;
   float h = gHash(id + 2.3);
   vec2 o = (vec2(gHash(id + 7.1), gHash(id + 4.9)) - 0.5) * 0.5;
   float peb = step(0.8, h) * (1.0 - smoothstep(0.1 + 0.16 * gHash(id), 0.18 + 0.16 * gHash(id), length((f - o) * vec2(1.0, 1.35))));
+  gBump = eh + peb * fine * 0.016;
   return mix(c, vec3(0.56, 0.53, 0.47) * (0.75 + 0.5 * gHash(id + 1.0)), peb * fine * 0.85);
 }
 
+// Rock: strata, ridges and cracks from the mountain down to the stone in front of the eyes
+vec3 gRock(vec3 c, vec3 p, vec3 n, float px) {
+  vec2 side = normalize(vec2(-n.z, n.x) + 1e-4);
+  vec2 q = mix(vec2(dot(p.xz, side), p.y * 1.3), p.xz, smoothstep(0.75, 0.95, n.y));
+  float h = 0.0, light = 0.0, a = 1.0, f = 0.045;
+  for (int i = 0; i < 6; i++) {
+    // an octave smaller than a pixel is left out
+    float seen = 1.0 - smoothstep(0.25, 0.7, px * f * 2.0);
+    float r = 1.0 - abs(gNoise(q * f + float(i) * 7.7) * 2.0 - 1.0);
+    h += r * a * seen * 0.16 / f * 0.22;
+    light += (r - 0.5) * a * seen;
+    a *= 0.72; f *= 2.35;
+  }
+  float strata = gNoise(vec2(dot(p.xz, side) * 0.03, p.y * 0.55 + gNoise(p.xz * 0.05) * 4.0));
+  c *= 0.84 + 0.42 * light + 0.3 * (strata - 0.5);
+  c = mix(c, c * vec3(1.14, 1.0, 0.84), smoothstep(0.45, 0.75, gNoise(q * 0.09 + 3.0)) * 0.7);
+  // grass and moss hold on the ledges
+  float ledge = smoothstep(0.72, 0.9, n.y) * smoothstep(0.45, 0.65, gNoise(p.xz * 0.14) * 0.6 + gNoise(p.xz * 0.9) * 0.4);
+  gBump = h * (1.0 - 0.6 * ledge);
+  return mix(c, uOlive * (0.55 + 0.35 * gNoise(p.xz * 2.0)), ledge * 0.62);
+}
+
 // Land: t = place in tiles, px = tiles per screen pixel
-vec3 gLand(vec3 c, vec2 t, float px) {
+vec3 gLand(vec3 c, vec2 t, float px, vec3 n) {
   float L = dot(c, vec3(0.299, 0.587, 0.114));
   // sand, rock and snow keep their colour, a little softer
   vec3 muted = mix(vec3(L), c, 0.82) * vec3(1.02, 1.0, 0.96);
@@ -111,7 +139,7 @@ vec3 gLand(vec3 c, vec2 t, float px) {
   float near = 1.0 - smoothstep(0.005, 0.02, px);
   vec2 b = t + (vec2(gNoise(t * 3.0), gNoise(t * 3.0 + 9.0)) - 0.5) * 0.16;
   float blade = gNoise(vec2(b.x * 120.0, b.y * 27.0)) * 0.55 + gNoise(vec2(b.x * 66.0 + b.y * 18.0 + 5.0, b.y * 44.0 - b.x * 15.0)) * 0.45;
-  target *= 1.0 + (blade - 0.5) * 0.7 * near;
+  target *= 1.0 + (blade - 0.5) * 0.4 * near;
   target = mix(target, target * vec3(1.22, 1.2, 0.9), smoothstep(0.66, 0.8, blade) * near * 0.7);
   target *= 1.0 - 0.1 * smoothstep(0.5, 0.9, gNoise(t * 3.4 + 31.0)) * mid;
   // the biome's light stays: a forest floor is darker than a meadow
@@ -121,7 +149,21 @@ vec3 gLand(vec3 c, vec2 t, float px) {
   float brown = smoothstep(0.02, 0.10, c.r - c.g) * smoothstep(0.08, 0.2, c.r - c.b) * (1.0 - smoothstep(0.62, 0.75, L));
   float tuft = (gNoise(t * 5.0) - 0.5) * 0.7 + (gNoise(t * 17.0) - 0.5) * 0.4;
   float grassy = smoothstep(0.35, 0.65, leafy + tuft * (1.0 - abs(leafy * 2.0 - 1.0)) * 1.4);
-  return mix(mix(muted, gEarth(c, t, px), brown), target, grassy);
+  // grey ground, and any slope too steep for grass, is rock (snow stays snow)
+  float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
+  float grey = (1.0 - smoothstep(0.05, 0.13, mx - mn)) * (1.0 - smoothstep(0.72, 0.84, L));
+  float rock = max(grey, (1.0 - smoothstep(0.5, 0.68, n.y)) * (1.0 - smoothstep(0.72, 0.84, L)));
+  vec3 bare = mix(muted, gEarth(c, t, px), brown);
+  float earthBump = gBump * brown;
+  vec3 land = mix(bare, target, grassy);
+  float landBump = mix(earthBump, blade * 0.006 * near + gNoise(t * 1.7 + 5.0) * 0.06 * mid, grassy);
+  if (rock > 0.0) {
+    vec3 stone = gRock(mix(vec3(0.46, 0.44, 0.41), c, grey), vGroundWorld * uTiles, n, px);
+    land = mix(land, stone, rock);
+    landBump = mix(landBump, gBump, rock);
+  }
+  gBump = landBump;
+  return land;
 }
 
 // Cobbles (22 cm when a tile is 3 m) in broken rows, slabs of one metre from farther
@@ -175,7 +217,9 @@ const FRAGMENT = /* glsl */ `
     float wv = vMask.y + (gNoise(gt * 2.3 + 11.0) - 0.5) * 0.30 + (gNoise(gt * 7.0 + 3.0) - 0.5) * 0.10;
     float aaR = fwidth(rv) * 0.7 + 0.01, aaW = fwidth(wv) * 0.7 + 0.01;
 
-    vec3 col = gLand(diffuseColor.rgb, gt, gpx);
+    vec3 gn = normalize(cross(dFdy(vGroundWorld), dFdx(vGroundWorld)));
+    vec3 col = gLand(diffuseColor.rgb, gt, gpx, gn.y < 0.0 ? -gn : gn);
+    float landBump = gBump;
     if (vMask.x > 0.25) {
       float road = smoothstep(0.5 - aaR, 0.5 + aaR, rv);
       float rim = road * (1.0 - smoothstep(0.58 - aaR, 0.58 + aaR, rv));
@@ -183,6 +227,7 @@ const FRAGMENT = /* glsl */ `
       rc = mix(rc, uRoadEarth, smoothstep(0.62, 0.82, gNoise(gt * 0.9 + 3.0)) * 0.35);
       rc = mix(rc, uRoadEarth * 0.8, rim * 0.85);
       col = mix(col, rc * vMask.z, road);
+      landBump = mix(landBump, gBump + 0.03, road);
     }
     if (vMask.y > 0.2) {
       float wm = smoothstep(0.5 - aaW, 0.5 + aaW, wv);
@@ -194,8 +239,12 @@ const FRAGMENT = /* glsl */ `
       float shore = wm * (1.0 - smoothstep(0.56, 0.74, wv));
       wc = mix(wc, uWFoam, shore * 0.6);
       col = mix(col, wc * vMask.z, wm);
+      float wave = gNoise(gt * 2.2 + vec2(uTime * 0.35, uTime * 0.22)) * 0.05 + gNoise(gt * 6.5 - vec2(uTime * 0.5, uTime * 0.38)) * 0.018;
+      landBump = mix(landBump, wave * (1.0 - smoothstep(0.1, 0.5, gpx)), wm);
+      gShine = wm;
     }
     diffuseColor.rgb = col;
+    gBump = landBump / uTiles;
   }
   if (uGrain > 0.0) {
     vec2 gp = vGroundWorld.xz * uGrainScale;
@@ -217,6 +266,8 @@ export function addGrain(mat: THREE.Material, u: GroundUniforms): void {
       .replace("#include <project_vertex>", `#include <project_vertex>\n${VERTEX}`);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>\n${NOISE}`)
-      .replace("#include <color_fragment>", `#include <color_fragment>\n${FRAGMENT}`);
+      .replace("#include <color_fragment>", `#include <color_fragment>\n${FRAGMENT}`)
+      .replace("#include <specularmap_fragment>", "float specularStrength = gShine * 0.55;")
+      .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  normal = bumpNormal(-vViewPosition, normal, gBump);");
   };
 }

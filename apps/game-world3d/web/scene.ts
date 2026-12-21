@@ -14,11 +14,14 @@ import { ChunkWorld, GRAINS } from "./chunks.ts";
 import { Effects } from "./effects.ts";
 import { Player } from "./player.ts";
 import { WALL_STRETCH } from "./buildings.ts";
+import { Grass } from "../../../libs/3d-web/look/grass.ts";
+import { LIGHT, useFilmLight } from "../../../libs/3d-web/look/light.ts";
+import { HORIZON, Sky } from "../../../libs/3d-web/look/sky.ts";
 import { addWallTexture } from "./wallFx.ts";
 
 /** Wall colours of the buildings, picked by building number. */
 const WALLS = [0xe8dcc4, 0xd9c7a7, 0xc9a27e, 0xf2efe6, 0xb88a6a, 0xd6d0c4];
-const SKY = 0x87b6d9;
+const SKY = HORIZON;
 /** Field of view of the free and satellite views. */
 const FOV = 45;
 /** Half of the full-screen transition, in ms (the CSS uses the same). */
@@ -42,7 +45,7 @@ export class Scene3D {
   private houses: THREE.InstancedMesh | null = null;
   /** The city's real buildings (Voxel Building looks), one mesh each. */
   private real = new THREE.Group();
-  private realMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
+  private realMaterial = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 6, specular: 0x0a0a0a });
   /** Earth under the world and around its edge. */
   private base: THREE.Mesh | null = null;
   private fog = new THREE.Fog(SKY, 1000, 3000);
@@ -51,7 +54,9 @@ export class Scene3D {
   /** Where the view glides to after a click, and from where. */
   private glide: { from: THREE.Vector3; to: THREE.Vector3; t0: number } | null = null;
   private ray = new THREE.Raycaster();
-  private sun = new THREE.DirectionalLight(0xffffff, 0.6);
+  private sun = new THREE.DirectionalLight(LIGHT.sun, LIGHT.sunOff);
+  private skyDome = new Sky();
+  readonly grass = new Grass();
   readonly effects: Effects;
   readonly player = new Player();
   mode: Mode = "free";
@@ -67,8 +72,9 @@ export class Scene3D {
     addWallTexture(this.realMaterial);
     host.appendChild(this.renderer.domElement);
     this.scene.background = new THREE.Color(SKY);
-    const sky = new THREE.HemisphereLight(0xffffff, 0x445533, 0.75);
-    this.scene.add(sky);
+    useFilmLight(this.renderer);
+    const sky = new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.skyOff);
+    this.scene.add(sky, this.skyDome.mesh, this.grass.mesh);
     this.sun.position.set(1, 2, 0.5);
     this.scene.add(this.sun);
     this.effects = new Effects(this.renderer, this.scene, this.camera, this.sun, sky);
@@ -109,6 +115,8 @@ export class Scene3D {
       this.world.update();
       this.actors.update(performance.now() / 1000);
       this.effects.follow(this.controls.target, Math.min(this.world.side / 2 + 8, Math.max(dist * 0.9, 30)));
+      this.skyDome.update(this.effects.sunDir, now);
+      this.grass.update(this.world, this.controls.target, this.camera.position.distanceTo(this.controls.target), now);
       this.effects.render();
     });
   }
@@ -395,6 +403,7 @@ export class Scene3D {
 
   /** Buildings and characters on the centre area (step 1, its city's changes in it). */
   private showCentre(): void {
+    this.grass.reset();
     if (this.houses) {
       this.scene.remove(this.houses);
       (this.houses.material as THREE.Material).dispose();
@@ -439,7 +448,7 @@ export class Scene3D {
     // the other buildings (preview blocks): 2 to 4 tiles high, one colour per building
     const built = building ? building.reduce((a, b) => a + (b && !realIds.has(b) ? 1 : 0), 0) : 0;
     if (building && built) {
-      const mat = new THREE.MeshLambertMaterial();
+      const mat = new THREE.MeshPhongMaterial({ shininess: 0, specular: 0x000000 });
       addWallTexture(mat);
       this.houses = new THREE.InstancedMesh(this.box, mat, built);
       let k = 0;

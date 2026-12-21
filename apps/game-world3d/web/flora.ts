@@ -17,8 +17,8 @@
  *   grass, rock), not the bark or the petals.
  *
  * A label with no model (an old key) is drawn as the old green cone.
- * Each model also has a proxy of 8 triangles (a diamond in its crown and
- * trunk colours) for the chunks farther away. Configs and lib are only read.
+ * Each model also has a proxy of 8 or 16 triangles (in its crown and trunk
+ * colours) for the chunks farther away. Configs and lib are only read.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
@@ -29,6 +29,7 @@ import { itemAsset } from "@iso-engine/config/relations.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { canvasFilterStrToValue } from "@iso-game/render/asset/assetUtils.ts";
 import { envGeometry } from "../../../libs/web/voxelEnvThree.ts";
+import { BUMP_GLSL } from "../../../libs/3d-web/look/light.ts";
 
 /** Shapes per label (the model's seed, seed + 1, ...). */
 export const SEEDS = 3;
@@ -143,14 +144,121 @@ const WIND_GLSL = /* glsl */ `
 #endif
 `;
 
+const LEAF_VARYINGS = /* glsl */ `
+varying float vCrown;
+varying float vCrownUp;
+varying float vLeafSeed;
+varying vec3 vLeafPos;
+`;
+
+const LEAF_GLSL = /* glsl */ `
+float lfHash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float lfNoise(vec3 p) {
+  vec3 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(lfHash(i), lfHash(i + vec3(1, 0, 0)), f.x), mix(lfHash(i + vec3(0, 1, 0)), lfHash(i + vec3(1, 1, 0)), f.x), f.y),
+    mix(mix(lfHash(i + vec3(0, 0, 1)), lfHash(i + vec3(1, 0, 1)), f.x), mix(lfHash(i + vec3(0, 1, 1)), lfHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+/** Leaves: the nearest of random points, each one long and lying its own way (its distance, its own number). */
+vec2 lfCells(vec3 p) {
+  // the 8 cells round the point are enough (27 would cost three times more)
+  vec3 i = floor(p - 0.5), f = p - i;
+  float d = 9.0, id = 0.0;
+  for (int x = 0; x <= 1; x++) for (int y = 0; y <= 1; y++) for (int z = 0; z <= 1; z++) {
+    vec3 g = vec3(float(x), float(y), float(z)), c = i + g;
+    float h = lfHash(c);
+    vec3 o = 0.2 + 0.6 * vec3(h, fract(h * 57.31), fract(h * 113.7));
+    float id2 = fract(h * 29.17), a = id2 * 6.28;
+    vec3 r = g + o - f;
+    // a leaf: narrow across, long along its own direction
+    vec3 dir = normalize(vec3(cos(a), 0.7 * sin(a * 3.0) - 0.35, sin(a)));
+    float al = dot(r, dir), e = length(vec2(al * 0.62, length(r - al * dir) * 1.45));
+    if (e < d) { d = e; id = id2; }
+  }
+  return vec2(d, id);
+}
+`;
+
+/**
+ * Trees from near: the crown is a mass of leaves (each its own green, dark
+ * hollows between the clumps, a ragged outline where leaves are cut out), the
+ * trunk has furrowed bark. `vCrown`: 1 leaves, 0.5 bark, 0 anything else.
+ */
+const LEAF_FRAGMENT = /* glsl */ `
+  float leafH = 0.0;
+  if (vCrown > 0.75) {
+    float px = length(fwidth(vLeafPos));
+    float fine = 1.0 - smoothstep(0.02, 0.07, px);
+    vec3 q = vLeafPos + vLeafSeed * 17.0;
+    float clump = lfNoise(q * 5.5) * 0.65 + lfNoise(q * 12.0) * 0.35;
+    // from far the clumps are smaller than a pixel: their mean
+    clump = mix(clump, 0.5, smoothstep(0.08, 0.3, px));
+    diffuseColor.rgb *= 0.45 + 1.05 * clump;
+    // darker inside and below, where the light does not reach
+    diffuseColor.rgb *= 0.72 + 0.28 * smoothstep(-0.6, 0.7, vCrownUp);
+    diffuseColor.rgb *= 0.88 + 0.24 * vLeafSeed;
+    leafH = clump * 0.16 * (1.0 - smoothstep(0.05, 0.2, px));
+    if (fine > 0.0) {
+      vec2 leaf = lfCells(q * 19.0);
+      float body = 1.0 - smoothstep(0.12, 0.62, leaf.x);
+      diffuseColor.rgb *= mix(1.0, (0.42 + 0.8 * body) * (0.62 + 0.76 * leaf.y), fine);
+      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.2, 0.7), step(0.8, leaf.y) * 0.5 * fine);
+      leafH += (body * 0.022 + leaf.y * 0.012) * fine;
+      // the outline: seen from the side, only the leaves stay
+      float rim = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)));
+      if (leaf.x > mix(9.0, 0.34, smoothstep(0.42, 0.8, rim) * fine)) discard;
+    }
+  } else if (vCrown > 0.25) {
+    float px = length(fwidth(vLeafPos));
+    float fine = 1.0 - smoothstep(0.012, 0.045, px);
+    float a = atan(vLeafPos.z, vLeafPos.x);
+    float furrow = lfNoise(vec3(a * 6.0 + lfNoise(vLeafPos * 9.0) * 1.6, vLeafPos.y * 5.0, vLeafSeed * 9.0));
+    float grain = lfNoise(vec3(a * 19.0, vLeafPos.y * 22.0, 3.0));
+    diffuseColor.rgb *= mix(1.0, 0.5 + 0.75 * furrow + 0.25 * grain, fine);
+    // moss at the foot
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.26, 0.32, 0.14), (1.0 - smoothstep(0.0, 0.4, vLeafPos.y)) * smoothstep(0.45, 0.7, lfNoise(vLeafPos * 8.0)) * 0.55);
+    leafH = (furrow * 0.03 + grain * 0.006) * fine;
+  }
+`;
+
+/**
+ * Marks the vertices of a tree (`aCrown`: 1 leaves, 0.5 bark) and rounds the
+ * light on its crown: a corner shared by several leaf faces takes their mean normal.
+ */
+function markTree(g: THREE.BufferGeometry): void {
+  const pos = g.getAttribute("position"), col = g.getAttribute("color"), nor = g.getAttribute("normal"), n = pos.count;
+  const crown = new Float32Array(n), sums = new Map<string, [number, number, number]>();
+  const key = (i: number) => `${pos.getX(i).toFixed(3)},${pos.getY(i).toFixed(3)},${pos.getZ(i).toFixed(3)}`;
+  for (let i = 0; i < n; i++) {
+    // the models' leaves are turquoise or green (recoloured later), their bark is red-brown or pale
+    const leaf = col.getY(i) > col.getX(i) * 1.12;
+    crown[i] = leaf ? 1 : 0.5;
+    if (!leaf) continue;
+    const s = sums.get(key(i)) ?? [0, 0, 0];
+    s[0] += nor.getX(i), s[1] += nor.getY(i), s[2] += nor.getZ(i);
+    sums.set(key(i), s);
+  }
+  for (let i = 0; i < n; i++) {
+    const s = crown[i] === 1 ? sums.get(key(i)) : undefined;
+    const l = s ? Math.hypot(...s) : 0;
+    if (s && l > 1e-6) nor.setXYZ(i, s[0] / l, s[1] / l, s[2] / l);
+  }
+  g.setAttribute("aCrown", new THREE.BufferAttribute(crown, 1));
+}
+
+/** The models that are trees (a trunk and a crown), not tufts nor cacti. */
+const TREE_KINDS = new Set(["broadleaf", "pine", "cone"]);
+
 /** The material of every item: vertex colours, the instance colour as the colour filter, the wind. */
-export function floraMaterial(wind: WindUniforms): THREE.MeshLambertMaterial {
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+export function floraMaterial(wind: WindUniforms): THREE.MeshPhongMaterial {
+  const mat = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 8, specular: 0x050505 });
+  // a shape with no `aCrown` (grass, flowers, stones) reads 0
+  (mat as unknown as { defaultAttributeValues: Record<string, number[]> }).defaultAttributeValues = { aCrown: [0] };
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = wind.uTime;
     shader.uniforms.uWind = wind.uWind;
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", `#include <common>\nuniform float uTime;\nuniform float uWind;\n${FILTER_GLSL}`)
+      .replace("#include <common>", `#include <common>\nuniform float uTime;\nuniform float uWind;\nattribute float aCrown;\n${LEAF_VARYINGS}\n${FILTER_GLSL}`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>\n${WIND_GLSL}`)
       .replace(
         "#include <color_vertex>",
@@ -160,14 +268,25 @@ export function floraMaterial(wind: WindUniforms): THREE.MeshLambertMaterial {
 #endif
 #ifdef USE_INSTANCING_COLOR
   vColor = cfApply(vColor, instanceColor);
+#endif
+  vCrown = aCrown;
+  vCrownUp = normal.y;
+  vLeafPos = position;
+#ifdef USE_INSTANCING
+  vLeafPos *= length(instanceMatrix[1].xyz);
+  vLeafSeed = fract(instanceMatrix[3][0] * 0.137 + instanceMatrix[3][2] * 0.219);
 #endif`,
       );
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>\n${LEAF_VARYINGS}\n${BUMP_GLSL}\n${LEAF_GLSL}`)
+      .replace("#include <color_fragment>", `#include <color_fragment>\n${LEAF_FRAGMENT}`)
+      .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  normal = bumpNormal(-vViewPosition, normal, leafH);");
   };
   return mat;
 }
 
-/** A cheap stand-in of a mesh: a diamond as wide and tall as it, trunk colour at the foot, crown colour above. */
-function proxyOf(mesh: EnvMesh): FloraShape {
+/** A cheap stand-in of a mesh, as wide and tall as it, trunk colour at the foot, crown colour above. */
+function proxyOf(mesh: EnvMesh, tree: boolean): FloraShape {
   const p = mesh.positions, col = mesh.colors;
   let top = 0, r = 0.05;
   for (let i = 0; i < p.length; i += 3) {
@@ -183,22 +302,37 @@ function proxyOf(mesh: EnvMesh): FloraShape {
   }
   const mean = (a: number[]) => [a[0] / a[3], a[1] / a[3], a[2] / a[3]];
   const crown = high[3] ? mean(high) : mean(low), foot = low[3] ? mean(low) : crown;
-  const mid = top * 0.55, w = r * 0.8;
-  // y-up: foot at 0, a ring of 4 at mid, the tip at top; faces counter-clockwise seen from outside
-  const ring = [[w, 0], [0, w], [-w, 0], [0, -w]];
-  const pos: number[] = [], cols: number[] = [];
+  // y-up: an egg of 16 triangles for a tree (its light rounded, so it reads as a crown and not as a crystal),
+  // a diamond of 8 for the rest
+  const pos: number[] = [], cols: number[] = [], nor: number[] = [], marks: number[] = [];
+  const levels = tree ? [[0, 0.12], [0.62, 0.42], [0.85, 0.72], [0, 1]] : [[0, 0], [0.8, 0.55], [0, 1]];
+  const at = (k: number, i: number): number[] => {
+    const a = ((i % 4) + (k % 2) * 0.5) * (Math.PI / 2), w = levels[k][0] * r;
+    return [w * Math.cos(a), levels[k][1] * top, -w * Math.sin(a)];
+  };
+  const put = (k: number, i: number) => {
+    const p = at(k, i), y = (levels[k][1] - 0.55) / 0.45, c = levels[k][1] < 0.2 ? foot : crown;
+    const n = [p[0] / r, y * 0.8, p[2] / r], l = Math.hypot(...n) || 1;
+    pos.push(...p), cols.push(...c), nor.push(n[0] / l, n[1] / l, n[2] / l), marks.push(1);
+  };
+  const last = levels.length - 1;
   for (let i = 0; i < 4; i++) {
-    const a = ring[i], b = ring[(i + 1) % 4];
-    pos.push(0, top, 0, b[0], mid, b[1], a[0], mid, a[1]);
-    pos.push(0, 0, 0, a[0], mid, a[1], b[0], mid, b[1]);
-    cols.push(...crown, ...crown, ...crown, ...foot, ...crown, ...crown);
+    put(1, i), put(0, i), put(1, i + 1);
+    put(last - 1, i), put(last - 1, i + 1), put(last, i);
+    for (let k = 1; k < last - 1; k++) {
+      put(k, i), put(k, i + 1), put(k + 1, i);
+      put(k, i + 1), put(k + 1, i + 1), put(k + 1, i);
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
-  g.computeVertexNormals();
+  if (tree) {
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute("aCrown", new THREE.Float32BufferAttribute(marks, 1));
+  } else g.computeVertexNormals();
   g.computeBoundingSphere();
-  return { geo: g, tris: 8 };
+  return { geo: g, tris: pos.length / 9 };
 }
 
 /** The old cone, standing on its base, with its colour as vertex colour. */
@@ -294,6 +428,7 @@ export class Flora {
         const meshes = Array.from({ length: SEEDS }, (_, s) => generateModel(model, row.seed + s, row.overrides));
         const shapes = meshes.map((m) => {
           const geo = envGeometry(m);
+          if (TREE_KINDS.has(model.archetype)) markTree(geo);
           geo.computeBoundingSphere();
           return { geo, tris: m.index.length / 3 };
         });
@@ -305,7 +440,7 @@ export class Flora {
         this.labels.push({
           name,
           shapes,
-          proxy: small ? null : proxyOf(meshes[0]),
+          proxy: small ? null : proxyOf(meshes[0], TREE_KINDS.has(model.archetype)),
           small,
           tree: row.sheet === "VoxTree",
           scale: row.sheet === "VoxTree" ? scale : scale * FLORA_SHRINK,
