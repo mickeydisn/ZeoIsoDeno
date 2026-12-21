@@ -272,7 +272,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
     scene.leave();
     // la vue de loin revient après le fondu ; le temps reste arrêté jusque-là
     const wait = setInterval(() => {
-      if (scene.mode !== "free") return;
+      if (scene.mode !== "free" || scene.busy) return; // play() waits for the end of the fade
       clearInterval(wait);
       scene.paused = false;
       leaving = false;

@@ -133,6 +133,8 @@ try {
     await p.keyboard.press("Escape");
     await wait(300);
     check("Échap avec un outil : pas de pause", !(await visible(".zm-pause")) && !(await jeu("j.hasTool")));
+    // beside the crashed capsule E searches it instead of opening the bag: take it off this game
+    await jeu("j.session.state.placed = j.session.state.placed.filter((q) => q.build !== 'capsule')");
     // le sac ouvert : Échap le ferme
     await p.keyboard.press("KeyE");
     await wait(300);
@@ -190,7 +192,6 @@ try {
     other.inventory.slots = [{ id: "bark", n: 9 }];
     await pick("bon.json", JSON.stringify(other));
     await click("Oui, charger");
-    await p.waitForFunction(() => (globalThis as any).__jeu?.session?.state.inventory.slots[0]?.n === 9, { timeout: 30000 }).catch(() => {});
     await inGame();
     await wait(1500);
     check("fichier bon : la partie chargée est là", (await jeu("j.session.state.inventory.slots[0]?.n")) === 9);
