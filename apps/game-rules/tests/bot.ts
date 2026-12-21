@@ -41,7 +41,7 @@ export function makeWorld(): Plant[] {
       if (put(cx + Math.cos(a) * d, cy + Math.sin(a) * d, sheet, labels[Math.floor(rnd() * labels.length)])) placed++;
     }
   };
-  scatter(26, 0, 0, 5, 18, "VoxTree", ["vox_tree_oak", "vox_tree_birch", "vox_tree_pineRoundA"]);
+  scatter(26, 0, 0, 5, 18, "VoxTree", ["vox_tree_oak", "vox_tree_birch", "vox_tree_broad"]);
   scatter(14, 15, 6, 1, 4, "VoxTree", ["vox_tree_oak", "vox_tree_broad"]); // the grove
   scatter(7, 0, 0, 6, 16, "VoxTree", ["vox_tree_bushRound", "vox_tree_fern"]);
   scatter(7, -25, -4, 1, 3.5, "VoxRock", ["vox_rockLarge", "vox_stone_largeC"]);

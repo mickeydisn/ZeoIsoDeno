@@ -20,6 +20,7 @@ Deno.test("game rules file: 0 problem on the real prehistoire.json, and its text
   assertEquals(rules.items.filter((i) => !i.tool).map((i) => i.id), [
     "wood", "stone", "fiber", "rope", "tablet", // age 1
     "plank", "cutstone", "bark", "iron_ore", "copper_ore", "coal", "iron_ingot", "copper_ingot", // age 2
+    "clay", "brick", "flax", "cloth", "resin", "tar", // âge 2 : argile, lin et résine donnent briques, toile et goudron
   ]);
   assert(rules.items.filter((i) => !i.tool).every((i) => i.color), "every item has its colour");
   assertEquals(rules.objectives.filter((o) => o.next === undefined).map((o) => o.line).sort(), ["long", "minute", "phase"]);
