@@ -228,10 +228,6 @@ vec3 gLand(vec3 c, vec2 t, float px, vec3 n) {
     land = mix(land, stone, rock);
     landBump = mix(landBump, gBump, rock);
   }
-  // snow on the flat ground, patchy at its edges
-  float snowOn = uSnow * smoothstep(0.55, 0.85, n.y) * smoothstep(0.15, 0.55, 0.5 + (gNoise(t * 0.4 + 3.0) - 0.5) * 0.9 + uSnow * 0.5);
-  land = mix(land, vec3(0.88, 0.91, 0.96) * (0.94 + 0.06 * gNoise(t * 9.0)), snowOn);
-  landBump = mix(landBump, 0.0, snowOn * 0.7);
   gBump = landBump;
   return land;
 }
@@ -290,6 +286,7 @@ const FRAGMENT = /* glsl */ `
     vec3 gn = normalize(cross(dFdy(vGroundWorld), dFdx(vGroundWorld)));
     vec3 col = gLand(diffuseColor.rgb, gt, gpx, gn.y < 0.0 ? -gn : gn);
     float landBump = gBump;
+    float roadKeep = 0.0;
     if (vMask.x > 0.25) {
       float road = smoothstep(0.5 - aaR, 0.5 + aaR, rv);
       float rim = road * (1.0 - smoothstep(0.58 - aaR, 0.58 + aaR, rv));
@@ -298,6 +295,16 @@ const FRAGMENT = /* glsl */ `
       rc = mix(rc, uRoadEarth * 0.8, rim * 0.85);
       col = mix(col, rc * vMask.z, road);
       landBump = mix(landBump, gBump + 0.03, road);
+      // trodden earth keeps less snow
+      roadKeep = road * 0.55;
+    }
+    // snow on the flat ground (not under water), patchy at its edges, thinner on the trodden roads
+    {
+      float snowFlat = smoothstep(0.55, 0.85, abs(gn.y));
+      float snowPatch = smoothstep(0.15, 0.55, 0.5 + (gNoise(gt * 0.4 + 3.0) - 0.5) * 0.9 + uSnow * 0.5);
+      float snowOn = uSnow * snowFlat * snowPatch * (1.0 - roadKeep);
+      col = mix(col, vec3(0.88, 0.91, 0.96) * (0.94 + 0.06 * gNoise(gt * 9.0)), snowOn);
+      landBump = mix(landBump, 0.0, snowOn * 0.7);
     }
     if (vMask.y > 0.02) {
       float wm = smoothstep(0.5 - aaW, 0.5 + aaW, wv);

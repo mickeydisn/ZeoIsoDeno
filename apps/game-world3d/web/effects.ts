@@ -75,6 +75,8 @@ export class Effects {
   readonly sunDir = new THREE.Vector3();
   /** The hour's strength of the sun and of the sky against the golden afternoon (1). */
   private dayK = { sun: 1, sky: 1 };
+  /** The warmth of the grading set by the page, before the night cools it. */
+  private warmth0 = 0.3;
 
   constructor(
     private renderer: THREE.WebGLRenderer,
@@ -119,6 +121,8 @@ export class Effects {
     this.sky.groundColor.copy(d.ground);
     this.sunDir.copy(d.dir);
     this.shadows = this.shadowOn; // sets the strengths again
+    // the night cools the picture (blue shadows), the day keeps the page's warmth
+    (this.grade.uniforms as { warmth: { value: number } }).warmth.value = this.warmth0 * (1 - d.night) - 2.4 * d.night;
   }
 
   setShadowOptions(o: ShadowOptions): void {
@@ -162,6 +166,7 @@ export class Effects {
     u.saturation.value = o.saturation;
     u.contrast.value = o.contrast;
     u.warmth.value = o.warmth;
+    this.warmth0 = o.warmth;
     u.vignette.value = o.vignette;
   }
 

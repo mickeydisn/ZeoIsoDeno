@@ -23,16 +23,16 @@ interface Key {
 
 // golden afternoon (16.5) = the colours the game had before the clock
 const KEYS: Key[] = [
-  { h: 0, sun: 0x8aa8e8, sunK: 0.3, sky: 0x6a86c8, ground: 0x2c3448, skyK: 0.5, horizon: 0x1d2c4c, mid: 0x142240, top: 0x0a1330 },
-  { h: 4.8, sun: 0x8aa8e8, sunK: 0.3, sky: 0x6a86c8, ground: 0x2c3448, skyK: 0.5, horizon: 0x1f2e50, mid: 0x16264a, top: 0x0c1636 },
-  { h: 6.3, sun: 0xffa86a, sunK: 0.55, sky: 0xb8a4c0, ground: 0x6a5a4c, skyK: 0.65, horizon: 0xf0b890, mid: 0xc4a0b4, top: 0x5a72a4 },
+  { h: 0, sun: 0x6f93ff, sunK: 0.3, sky: 0x5a80f0, ground: 0x2c3c78, skyK: 1.0, horizon: 0x1d2c4c, mid: 0x142240, top: 0x0a1330 },
+  { h: 4.8, sun: 0x6f93ff, sunK: 0.3, sky: 0x5a80f0, ground: 0x2c3c78, skyK: 1.0, horizon: 0x1f2e50, mid: 0x16264a, top: 0x0c1636 },
+  { h: 6.3, sun: 0xffa86a, sunK: 0.85, sky: 0xb8a4c0, ground: 0x6a5a4c, skyK: 0.9, horizon: 0xf0b890, mid: 0xc4a0b4, top: 0x5a72a4 },
   { h: 9, sun: 0xffe6c0, sunK: 0.9, sky: 0xb4cef0, ground: 0x7a6a4e, skyK: 0.95, horizon: 0xe6dccb, mid: 0xa0c2dc, top: 0x4a80b8 },
   { h: 13, sun: 0xfff4e4, sunK: 1.1, sky: 0xb8d4f5, ground: 0x7d6e52, skyK: 1.0, horizon: 0xdfe6e8, mid: 0x8fbbe0, top: 0x3f78b8 },
   { h: 16.5, sun: 0xffdcae, sunK: 1.0, sky: 0xa9c8f2, ground: 0x7d6a4c, skyK: 1.0, horizon: 0xd9dcd6, mid: 0x9fc0dc, top: 0x4a7fb5 },
-  { h: 19, sun: 0xff8040, sunK: 0.55, sky: 0xb48ca0, ground: 0x6a5444, skyK: 0.65, horizon: 0xe89460, mid: 0x9c7c9c, top: 0x34487c },
+  { h: 19, sun: 0xff8040, sunK: 0.85, sky: 0xb48ca0, ground: 0x6a5444, skyK: 0.85, horizon: 0xe89460, mid: 0x9c7c9c, top: 0x34487c },
   { h: 20.5, sun: 0x8070b8, sunK: 0.35, sky: 0x7a80c0, ground: 0x3c3c50, skyK: 0.55, horizon: 0x4e4a74, mid: 0x2c3460, top: 0x121c44 },
-  { h: 22, sun: 0x8aa8e8, sunK: 0.3, sky: 0x6a86c8, ground: 0x2c3448, skyK: 0.5, horizon: 0x1d2c4c, mid: 0x142240, top: 0x0a1330 },
-  { h: 24, sun: 0x8aa8e8, sunK: 0.3, sky: 0x6a86c8, ground: 0x2c3448, skyK: 0.5, horizon: 0x1d2c4c, mid: 0x142240, top: 0x0a1330 },
+  { h: 22, sun: 0x6f93ff, sunK: 0.3, sky: 0x5a80f0, ground: 0x2c3c78, skyK: 1.0, horizon: 0x1d2c4c, mid: 0x142240, top: 0x0a1330 },
+  { h: 24, sun: 0x6f93ff, sunK: 0.3, sky: 0x5a80f0, ground: 0x2c3c78, skyK: 1.0, horizon: 0x1d2c4c, mid: 0x142240, top: 0x0a1330 },
 ];
 
 export interface Daylight {
