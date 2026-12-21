@@ -121,3 +121,33 @@ Deno.test("cause : le stock est dans une réserve que rien ne relie à l'atelier
   s = pass(s, 60);
   assertEquals(why(s, h.id.carpenter), "reserve_not_linked");
 });
+
+Deno.test("porteur : il ne prend à l'atelier que ce que la réserve peut recevoir (pas de charge bloquée dans les mains)", () => {
+  const h = hamlet([["pile", "woodpile", 14], ["cordier", "ropewalk", 6], ["relais", "relay", 10]]);
+  let s = pass(h.s, 60);
+  at(s, h.id.pile).store = [{ id: "stone", n: 58 }]; // room for 2 pieces only
+  at(s, h.id.cordier).store = [{ id: "rope", n: 8 }];
+  at(s, h.id.cordier).input = [];
+  const rope = total(s, "rope");
+  s = pass(s, 60);
+  assert(!s.citizens.some((z) => z.stuck), "aucun porteur ne reste figé avec une charge");
+  assert(s.citizens.every((z) => !z.carry || z.carry.n <= 2), "pas de charge de plus de 2 en route");
+  assertEquals(total(s, "rope"), rope, "aucune corde perdue ni créée");
+});
+
+Deno.test("porteur : il ne ramasse pas sans fin des planches que personne ne manque, pendant qu'un autre atelier attend sa matière", () => {
+  // the carpenter's output is full of planks, the engraver has all it needs, the reserves take nothing more of them
+  // (full), and the rope maker waits for fibres that a reserve holds: the carriers must feed the rope maker
+  const h = hamlet([["pile", "woodpile", 14], ["charp", "carpenter", 6], ["grav", "engraver", 22], ["cordier", "ropewalk", 30], ["relais", "relay", 10]]);
+  let s = pass(h.s, 400);
+  const r = at(s, h.id.pile);
+  r.store = [{ id: "stone", n: 40 }, { id: "fiber", n: 20 }];
+  at(s, h.id.charp).store = [{ id: "plank", n: 8 }];
+  at(s, h.id.charp).input = [];
+  at(s, h.id.grav).input = [{ id: "plank", n: 6 }, { id: "rope", n: 6 }];
+  at(s, h.id.cordier).input = [];
+  at(s, h.id.cordier).store = [];
+  s = pass(s, 150);
+  const fed = amount(s, h.id.cordier, "rope") > 0 || at(s, h.id.cordier).input.some((x) => x.id === "fiber" && x.n > 0) || at(s, h.id.cordier).cycle !== undefined;
+  assert(fed, `le cordier a reçu ses fibres (cause : ${why(s, h.id.cordier)})`);
+});
