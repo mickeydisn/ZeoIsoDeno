@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "description": "Age 1, prehistoire : un campement de huttes au bord des sentiers.",
+  "description": "Age 1, prehistoire : une clairiere nue, rien n'est construit au depart.",
   "count": 18,
-  "camp": { "huts": 8, "radius": 8 },
+  "camp": { "huts": 0, "radius": 8 },
   "mainRoad": {
     "length": 11,
     "minDist": 9,
