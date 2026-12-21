@@ -15,6 +15,7 @@ import { applySettings } from "./applySettings.ts";
 import type { GameView } from "./gameView.ts";
 import { foundIds, markFound } from "./livre.ts";
 import { TROUVAILLES } from "./livreDonnees.ts";
+import { OrdersUi } from "./ordersWindow.ts";
 import { ResearchUi } from "./researchWindow.ts";
 import { saveKey } from "./session.ts";
 import {
@@ -69,6 +70,15 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
     start: (id) => {
       const events = jeu.session?.dispatch({ type: "research", unlock: id }) ?? [];
       const no = events.find((e) => e.type === "refused");
+      return no?.type === "refused" ? no.text : "";
+    },
+  });
+
+  const orders = new OrdersUi(root, {
+    rules: () => jeu.rules,
+    state: () => jeu.session?.state ?? null,
+    act: (a) => {
+      const no = (jeu.session?.dispatch(a) ?? []).find((e) => e.type === "refused");
       return no?.type === "refused" ? no.text : "";
     },
   });
@@ -134,7 +144,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
 
   /** Une fenêtre (ou un menu) cache le jeu : les touches du jeu ne passent plus. */
   let leaving = false;
-  const blocking = () => leaving || view !== "none" || modal !== null || research.isOpen;
+  const blocking = () => leaving || view !== "none" || modal !== null || research.isOpen || orders.isOpen;
 
   // ---------- loading ----------
 
@@ -408,6 +418,10 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
       closeModal();
       return true;
     }
+    if (orders.isOpen) {
+      orders.close();
+      return true;
+    }
     if (research.isOpen) {
       research.close();
       return true;
@@ -453,12 +467,22 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
         if (!e.repeat) research.close();
         e.preventDefault();
         e.stopImmediatePropagation();
+      } else if (code === "KeyO" && orders.isOpen && !modal && view === "none" && !leaving) {
+        if (!e.repeat) orders.close();
+        e.preventDefault();
+        e.stopImmediatePropagation();
       } else if (!inside) e.stopImmediatePropagation(); // dans un menu, les touches ne vont pas au jeu
       return;
     }
     if (scene.mode !== "player" || typing(e.target) || view !== "none" || modal || leaving) return;
     if (down && code === "KeyT" && !e.repeat) {
       research.toggle();
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (down && code === "KeyO" && !e.repeat) {
+      orders.toggle();
       e.preventDefault();
       e.stopImmediatePropagation();
       return;
@@ -486,11 +510,15 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
   const frame = () => {
     if (scene.mode !== prev) {
       if (scene.mode === "player" && prev === "free") scene.player.top.px = settings.startZoom;
-      if (scene.mode !== "player") research.close();
+      if (scene.mode !== "player") {
+        research.close();
+        orders.close();
+      }
       prev = scene.mode;
     }
     root.dataset.mode = scene.mode;
     research.update();
+    orders.update(scene.mode === "player" && view === "none" && !modal && !leaving && !research.isOpen);
     loadStep();
     requestAnimationFrame(frame);
   };

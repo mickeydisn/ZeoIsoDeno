@@ -181,3 +181,23 @@
 .zr-face .zm-bar { position: absolute; left: 4px; right: 4px; bottom: 4px; height: 8px; }
 .zr-pay { flex: none; display: flex; justify-content: center; gap: 4px; height: 28px; padding: 2px; box-sizing: border-box; background: #353435; border-top: 1px solid #101010; }
 .zr-in { width: 24px; height: 24px; background: center / contain no-repeat; }
+
+/* ---------- les commandes de la capsule ---------- */
+.zm-orders { position: absolute; inset: 0; z-index: 2; pointer-events: auto; display: flex; align-items: center; justify-content: center; background: rgba(10, 10, 10, .5); }
+.zm-orders[hidden], .zo-mini[hidden] { display: none; }
+.zo-panel { width: min(860px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+.zo-body { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.zo-row, .zo-card { background: #262526; border-radius: 2px; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .6), 0 1px 0 rgba(255, 255, 255, .08); padding: 10px 12px; }
+.zo-row { display: flex; align-items: center; gap: 12px; }
+.zo-row > div { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.zo-rate.ok { color: var(--zm-ok); }
+.zo-rate.bad { color: var(--zm-bad); }
+.zo-lead { margin: 4px 0; text-align: center; }
+.zo-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.zo-card { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.zo-card .zr-pic { width: 72px; height: 72px; }
+.zo-card p { flex: 1; margin: 0; }
+.zo-body > .zm-dimtext { text-align: center; }
+.zo-refuse { align-self: center; }
+.zo-mini { position: absolute; top: 72px; right: 12px; padding: 6px 12px; font: inherit; color: var(--zm-ink); background: var(--zm-panel); border: 1px solid var(--zm-gold); border-radius: 3px; pointer-events: auto; cursor: pointer; }
+.zm-root:not([data-mode=player]) .zo-mini, .zm-root:not([data-view=none]) .zo-mini { display: none; }

@@ -3,6 +3,7 @@
  *   deno run -A --no-lock menus.ts <port> <dossier des captures> <suite> [largeur hauteur]
  * Suites (indépendantes, chacune environ une minute) : titre | pause | recherche | reglages | direct
  */
+import { orders } from "./commandes.ts";
 import { checker, launch, wait } from "./lib.ts";
 const [port, out, suite = "titre", W = "1280", H = "720"] = Deno.args;
 await Deno.mkdir(out, { recursive: true });
@@ -194,6 +195,7 @@ try {
     check("Échap ferme la fenêtre", !(await visible(".zm-research")));
     check("la petite barre est en haut de l'écran de jeu", await visible(".zm-mini"));
     await shot("3-petite-barre");
+    await orders(p, check, shot); // the orders of the capsule (commandes.ts)
     // les tablettes arrivent : la hotte se finit, le pont devient possible
     await ev(() => { const s = (globalThis as any).__jeu.session; s.state.inventory.slots = [{ id: "tablet", n: 9 }]; });
     await faster(40);
