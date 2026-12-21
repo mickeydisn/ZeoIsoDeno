@@ -102,7 +102,7 @@ export const DEFAULT_SETTINGS: Settings = {
   names: ["Ama", "Tolo"],
 };
 
-const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "school", "other"];
+const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "school", "nursery", "other"];
 
 // ---------- small readers ----------
 
@@ -281,6 +281,20 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       };
       b.extractor = ex;
     }
+    if (e.planter !== undefined) {
+      const x = isObject(e.planter) ? e.planter : {};
+      if (!isObject(e.planter)) r.bad(`${w}.planter`, "expected an object");
+      const item = r.str(x.item, `${w}.planter.item`);
+      if (!itemIds.has(item)) r.bad(`${w}.planter.item`, `unknown item "${item}"`);
+      b.planter = {
+        item,
+        sheet: r.str(x.sheet, `${w}.planter.sheet`),
+        label: r.str(x.label, `${w}.planter.label`),
+        perMin: r.num(x.perMin, `${w}.planter.perMin`, 3, 0.1, 600),
+        radius: r.num(x.radius, `${w}.planter.radius`, 5, 1, 100),
+        grow: r.num(x.grow, `${w}.planter.grow`, 180, 1, 1e7),
+      };
+    }
     if (e.workshop !== undefined) {
       const x = isObject(e.workshop) ? e.workshop : {};
       if (!isObject(e.workshop)) r.bad(`${w}.workshop`, "expected an object");
@@ -319,6 +333,8 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     if (role === "workshop" && !b.workshop) r.bad(w, "a workshop needs `workshop`");
     if (b.workshop && role !== "workshop") r.bad(w, "`workshop` belongs to the role \"workshop\"");
     if (role === "depot" && !b.capacity) r.bad(w, "a depot needs `capacity`");
+    if (role === "nursery" && !b.planter) r.bad(w, "a nursery needs `planter`");
+    if (b.planter && role !== "nursery") r.bad(w, "`planter` belongs to the role \"nursery\"");
     if (role === "post" && !b.extractor) r.bad(w, "a post needs `extractor`");
     rules.builds.push(b);
   });
@@ -366,6 +382,13 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       hits: Math.floor(r.num(e.hits, `${w}.hits`, 1, 1, 1000)),
       regrow: e.regrow === null ? null : r.num(e.regrow, `${w}.regrow`, 60, 1, 1e7),
     };
+    if (e.wild !== undefined) rule.wild = e.wild === null ? null : r.num(e.wild, `${w}.wild`, 60, 1, 1e7);
+    if (e.bonus !== undefined) {
+      const bo = isObject(e.bonus) ? e.bonus : {};
+      const id = r.str(bo.id, `${w}.bonus.id`);
+      if (!itemIds.has(id)) r.bad(`${w}.bonus.id`, `unknown item "${id}"`);
+      rule.bonus = { id, n: Math.floor(r.num(bo.n, `${w}.bonus.n`, 1, 1, 100)), needs: r.str(bo.needs, `${w}.bonus.needs`) };
+    }
     if (e.tool !== undefined) {
       const t = isObject(e.tool) ? e.tool : {};
       const item = r.str(t.item, `${w}.tool.item`);
@@ -397,6 +420,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       const item = r.str(f.item, `${w}.effects.fed.item`);
       if (!itemIds.has(item)) r.bad(`${w}.effects.fed.item`, `unknown item "${item}"`);
       effects.fed = { item, bonus: r.num(f.bonus, `${w}.effects.fed.bonus`, 0.25, 0.01, 10) };
+      if (f.slow !== undefined) effects.fed.slow = r.num(f.slow, `${w}.effects.fed.slow`, 0.1, 0.01, 0.9);
     }
     if (fx.stamp !== undefined) effects.stamp = fx.stamp === true;
     if (fx.ores !== undefined) {
@@ -741,6 +765,8 @@ export function formatRules(rules: Rules): string {
       gives: h.gives,
       hits: h.hits,
       regrow: h.regrow,
+      wild: h.wild,
+      bonus: h.bonus,
       tool: h.tool,
     })),
     builds: rules.builds.map((b) => ({
@@ -760,6 +786,7 @@ export function formatRules(rules: Rules): string {
       ageUp: b.ageUp,
       needWater: b.needWater,
       extractor: b.extractor,
+      planter: b.planter,
       workshop: b.workshop,
       school: b.school,
       boost: b.boost,

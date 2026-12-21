@@ -50,6 +50,8 @@ export function makeWorld(): Plant[] {
   // a meadow of fibre plants beside the rocks (added after the others: they stay where they were)
   scatter(14, -19, -7, 1, 4, "VoxFlower", ["vox_plant_bush", "vox_crops_wheatA"]);
   scatter(9, -28, -7, 1, 3, "VoxRock", ["vox_rockLarge", "vox_stone_largeC"]); // a second quarry
+  // a real grove at the wood post: a wild tree cut does not grow back, so a post that works for 25 minutes needs about 60 trees around it
+  scatter(70, 15, 6, 0.5, 5.4, "VoxTree", ["vox_tree_oak", "vox_tree_birch", "vox_tree_broad"]);
   return [...plants.values()];
 }
 

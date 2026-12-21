@@ -1,0 +1,174 @@
+/**
+ * Food, hunting and planting. Pure: nothing here touches the page.
+ *
+ *  - `regrowOf`      when a cut plant is back (a wild tree never; a planted one yes);
+ *  - `animalsNear`   the wild game of the world, computed from the seed (never stored in the save);
+ *  - `withFarm`      the world view of the page plus the planted plants and the game animals;
+ *  - `stepNurseries` the nurseries put seeds in the ground (trees, wheat).
+ */
+import { createRng } from "../core/rng.ts";
+import type { Ctx } from "./ctx.ts";
+import { centerOf, tileKey } from "./graph.ts";
+import { harvestRuleFor, unlockOf } from "./rules.ts";
+import { addTo, amountOf, depotRoom } from "./walking.ts";
+import type { BuildDef, GameState, HarvestRule, Placed, Point, Rules, WorldView } from "./types.ts";
+
+/** Seconds before the plant at `key` is back, or null (never). Wild plants may follow `rule.wild`. */
+export function regrowOf(s: GameState, rule: HarvestRule, key: string): number | null {
+  const planted = s.planted !== undefined && key in s.planted;
+  if (!planted && rule.wild !== undefined) return rule.wild;
+  return rule.regrow;
+}
+
+/** What a finished gesture also gives (the seeds of a cut tree), or null (nothing, or the research is not done). */
+export function bonusOf(s: GameState, rule: HarvestRule): { id: string; n: number } | null {
+  const b = rule.bonus;
+  return b && s.unlocks.includes(b.needs) ? { id: b.id, n: b.n } : null;
+}
+
+// ---------- the wild game ----------
+
+/** One chunk of the world is this many tiles wide (a herd lives in a chunk). */
+const CHUNK = 10;
+const SHEET_GAME = "Faune";
+export const GAME_MEAT = "faune_gibier";
+export const GAME_HIDE = "faune_peau";
+
+/**
+ * The animals within `radius` of (x, y), from the world seed. Same seed, same animals: no save.
+ * About half of the chunks hold a herd of 3 to 6 beasts; one in three gives hides (hares, foxes), the others meat.
+ * They never get fewer: a beast that was taken comes back after the `regrow` of its rule (it fled, it returns).
+ */
+export function animalsNear(seed: number, x: number, y: number, radius: number) {
+  const out: { x: number; y: number; sheet: string; label: string }[] = [];
+  const c0x = Math.floor((x - radius) / CHUNK), c1x = Math.floor((x + radius) / CHUNK);
+  const c0y = Math.floor((y - radius) / CHUNK), c1y = Math.floor((y + radius) / CHUNK);
+  for (let cx = c0x; cx <= c1x; cx++) {
+    for (let cy = c0y; cy <= c1y; cy++) {
+      const rnd = createRng((seed * 7919 + cx * 104729 + cy * 1299709) >>> 0);
+      if (rnd() >= 0.5) continue; // no herd in this chunk
+      const n = 3 + Math.floor(rnd() * 4);
+      for (let i = 0; i < n; i++) {
+        const ax = cx * CHUNK + Math.floor(rnd() * CHUNK);
+        const ay = cy * CHUNK + Math.floor(rnd() * CHUNK);
+        if (Math.hypot(ax - x, ay - y) > radius) continue;
+        out.push({ x: ax, y: ay, sheet: SHEET_GAME, label: i % 3 === 2 ? GAME_HIDE : GAME_MEAT });
+      }
+    }
+  }
+  return out;
+}
+
+// ---------- the view ----------
+
+/**
+ * The page's world view, plus what the rules own: the plants put in the ground (once grown) and the game.
+ * A plant the page still shows at a place where a seed was put is hidden until it is grown.
+ * Without `view.near` (a test without a world) nothing changes.
+ */
+export function withFarm(view: WorldView | undefined, s: GameState): WorldView | undefined {
+  if (!view?.near) return view;
+  const near = view.near;
+  return {
+    ...view,
+    near(x, y, radius) {
+      const planted = s.planted ?? {};
+      const out = near(x, y, radius).filter((p) => {
+        const e = planted[tileKey(p.x, p.y)];
+        return !e || e.t <= s.time; // a seed not grown yet is not a plant
+      });
+      const here = new Set(out.map((p) => tileKey(p.x, p.y)));
+      for (const [k, e] of Object.entries(planted)) {
+        if (e.t > s.time || here.has(k)) continue;
+        const [px, py] = k.split(",").map(Number);
+        if (Math.hypot(px - x, py - y) <= radius) out.push({ x: px, y: py, sheet: e.sheet, label: e.label });
+      }
+      for (const a of animalsNear(s.seed, x, y, radius)) out.push(a);
+      return out;
+    },
+  };
+}
+
+/** The seeds a cut tree also gives (once the research is done), put in the first reserve with room (a post cut it). */
+export function seedsOf(c: Ctx, rule: HarvestRule) {
+  const more = bonusOf(c.s, rule);
+  if (!more) return;
+  for (const p of c.s.placed) {
+    const def = c.rules.builds.find((b) => b.id === p.build);
+    if (!p.built || def?.role !== "depot" || depotRoom(p, def) < more.n) continue;
+    addTo(p.store, more.id, more.n);
+    return;
+  }
+}
+
+// ---------- the nurseries ----------
+
+/** The free cells around a nursery, nearest first (then by place): nothing built, no path, no plant, not water or a slope. */
+function freeCells(c: Ctx, p: Placed, def: BuildDef): Point[] {
+  const { s } = c;
+  const mid = centerOf(p);
+  const r = def.planter!.radius;
+  const taken = new Set<string>();
+  for (const q of s.placed) for (const cell of q.cells) taken.add(tileKey(cell.x, cell.y));
+  const out: Point[] = [];
+  for (let x = Math.floor(mid.x - r); x <= Math.ceil(mid.x + r); x++) {
+    for (let y = Math.floor(mid.y - r); y <= Math.ceil(mid.y + r); y++) {
+      const k = tileKey(x, y);
+      if (Math.hypot(x - mid.x, y - mid.y) > r || taken.has(k) || k in s.paths || (s.planted && k in s.planted)) continue;
+      if (c.view?.blocked?.([{ x, y }])) continue;
+      out.push({ x, y });
+    }
+  }
+  out.sort((a, b) => Math.hypot(a.x - mid.x, a.y - mid.y) - Math.hypot(b.x - mid.x, b.y - mid.y) || a.x - b.x || a.y - b.y);
+  // a cell holding a live plant (or one that is coming back) is not free; the stump of a wild tree cut for good is
+  const live = new Set<string>();
+  for (const pl of c.view?.near?.(mid.x, mid.y, r + 1) ?? []) {
+    if (pl.sheet === SHEET_GAME) continue;
+    const k = tileKey(pl.x, pl.y);
+    if (s.harvested[k] !== null) live.add(k);
+  }
+  return out.filter((q) => !live.has(tileKey(q.x, q.y)));
+}
+
+/** Takes one `item` from the reserves (as the meal does). False: there is none. */
+function takeSeed(c: Ctx, item: string): boolean {
+  for (const p of c.s.placed) {
+    const def = c.rules.builds.find((b) => b.id === p.build);
+    if (!p.built || def?.role !== "depot" || amountOf(p.store, item) < 1) continue;
+    p.store = p.store.map((x) => x.id === item ? { id: x.id, n: x.n - 1 } : x).filter((x) => x.n > 0);
+    return true;
+  }
+  return false;
+}
+
+/**
+ * The nurseries work while the village has people: every `60 / perMin` seconds (faster fed, like the posts)
+ * one seed from the reserves goes into a free cell of the zone. The plant can be cut after `grow` seconds
+ * (a wild plant under it that was cut for good is replaced). Nothing happens without a world view.
+ */
+export function stepNurseries(c: Ctx, dt: number, speed: number) {
+  const { s, rules } = c;
+  if (!c.view?.near || !s.citizens.length) return;
+  for (const p of s.placed) {
+    const def = rules.builds.find((b) => b.id === p.build);
+    const pl = def?.planter;
+    if (!p.built || !pl) continue;
+    p.cycle = (p.cycle ?? 0) + dt * speed;
+    const every = 60 / pl.perMin;
+    if (p.cycle < every) continue;
+    // time is up: plant one seed if there is one and a free cell, else wait (the time is not stored up)
+    p.cycle = every;
+    const cell = freeCells(c, p, def).at(0);
+    if (!cell || !takeSeed(c, pl.item)) continue;
+    const k = tileKey(cell.x, cell.y);
+    s.planted = { ...(s.planted ?? {}), [k]: { t: s.time + pl.grow, sheet: pl.sheet, label: pl.label } };
+    delete s.harvested[k];
+    delete s.hits[k];
+    p.cycle = 0;
+    c.events.push({ type: "planted", x: cell.x, y: cell.y, sheet: pl.sheet, label: pl.label, t: s.time + pl.grow });
+  }
+}
+
+/** The rule of a plant (a helper for the tests and the page). */
+export const ruleOf = (rules: Rules, sheet: string, label: string) => harvestRuleFor(rules, sheet, label);
+export const researchDone = (s: GameState, rules: Rules, id: string) => !!unlockOf(rules, id) && s.unlocks.includes(id);

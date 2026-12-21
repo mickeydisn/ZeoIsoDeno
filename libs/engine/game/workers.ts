@@ -14,6 +14,7 @@ import type { Ctx } from "./ctx.ts";
 import { buildOn } from "./building.ts";
 import { random } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
+import { regrowOf, seedsOf } from "./nourriture.ts";
 import { isOff } from "./conf.ts";
 import { bestDepot, findJob, noDepotWhy, placesOpen } from "./jobs.ts";
 import { stepPorter } from "./porters.ts";
@@ -41,7 +42,7 @@ import { stepWorkshops, workshopWhy } from "./workshops.ts";
 
 /** The shortest cutting gesture, in game seconds (the walk is taken off the time of a piece, never more than that). */
 const MIN_CUT = 0.8;
-import type { Citizen, ExtractorDef, GameEvent, GameState, Placed, Point, Rules } from "./types.ts";
+import type { Citizen, ExtractorDef, GameEvent, GameState, HarvestRule, Placed, Point, Rules } from "./types.ts";
 
 // what other files import from here
 export { carryOf, depotRoom, MAX_STEP, stockTotal };
@@ -423,7 +424,7 @@ function backSeconds(c: Ctx, cit: Citizen, post: Placed): number {
 function plantsOf(c: Ctx, post: Placed, ex: ExtractorDef) {
   const s = c.s;
   const mid = centerOf(post); // a big post (3 x 3) takes from the plants around its middle
-  const alive: { x: number; y: number; d: number; n: number; regrow: number | null }[] = [];
+  const alive: { x: number; y: number; d: number; n: number; regrow: number | null; rule: HarvestRule }[] = [];
   let coming = false;
   for (const pl of c.view?.near?.(mid.x, mid.y, ex.radius) ?? []) {
     const rule = harvestRuleFor(c.rules, pl.sheet, pl.label);
@@ -433,7 +434,7 @@ function plantsOf(c: Ctx, post: Placed, ex: ExtractorDef) {
       if (until !== null) coming = true;
       continue;
     }
-    alive.push({ x: pl.x, y: pl.y, d: Math.hypot(pl.x - mid.x, pl.y - mid.y), n: pl.n ?? rule.gives.n, regrow: rule.regrow });
+    alive.push({ x: pl.x, y: pl.y, d: Math.hypot(pl.x - mid.x, pl.y - mid.y), n: pl.n ?? rule.gives.n, regrow: regrowOf(s, rule, tileKey(pl.x, pl.y)), rule });
   }
   alive.sort((a, b) => a.d - b.d || a.x - b.x || a.y - b.y);
   return { alive, coming };
@@ -462,6 +463,7 @@ function takeAt(c: Ctx, post: Placed, ex: ExtractorDef, at: Point): false | "mor
   if (done) {
     s.harvested[key] = best.regrow === null ? null : s.time + best.regrow;
     delete s.hits[key];
+    seedsOf(c, best.rule);
   } else s.hits[key] = taken;
   c.events.push({ type: "plantTaken", post: post.id, x: best.x, y: best.y, item: ex.item, done, regrow: best.regrow });
   return done ? "last" : "more";
@@ -478,7 +480,7 @@ function takeFromGround(c: Ctx, post: Placed, ex: ExtractorDef): "ok" | "regrow"
   const near = c.view?.near;
   if (!near) return "ok";
   const s = c.s;
-  let best: { x: number; y: number; d: number; n: number; regrow: number | null } | null = null;
+  let best: { x: number; y: number; d: number; n: number; regrow: number | null; rule: HarvestRule } | null = null;
   let coming = false;
   const mid = centerOf(post); // a big post (3 x 3) takes from the plants around its middle
   for (const pl of near(mid.x, mid.y, ex.radius)) {
@@ -491,7 +493,7 @@ function takeFromGround(c: Ctx, post: Placed, ex: ExtractorDef): "ok" | "regrow"
     }
     const d = Math.hypot(pl.x - mid.x, pl.y - mid.y);
     if (!best || d < best.d || (d === best.d && (pl.x < best.x || (pl.x === best.x && pl.y < best.y)))) {
-      best = { x: pl.x, y: pl.y, d, n: pl.n ?? rule.gives.n, regrow: rule.regrow };
+      best = { x: pl.x, y: pl.y, d, n: pl.n ?? rule.gives.n, regrow: regrowOf(s, rule, tileKey(pl.x, pl.y)), rule };
     }
   }
   if (!best) return coming ? "regrow" : "gone";
@@ -501,6 +503,7 @@ function takeFromGround(c: Ctx, post: Placed, ex: ExtractorDef): "ok" | "regrow"
   if (done) {
     s.harvested[key] = best.regrow === null ? null : s.time + best.regrow;
     delete s.hits[key];
+    seedsOf(c, best.rule);
   } else s.hits[key] = taken;
   c.events.push({ type: "plantTaken", post: post.id, x: best.x, y: best.y, item: ex.item, done, regrow: best.regrow });
   return "ok";

@@ -65,6 +65,14 @@ export function playAge2(bot: Bot): Age2 {
   const fibrePost = buildWhenReady(bot, "fibrepicker", { x: 22, y: 13 });
   bot.path(fibrePost, pile);
 
+  // wild trees do not grow back: the research of the seeds (6 tablets), then a nursery beside the wood post plants the seeds
+  // that the cut trees leave in the reserve (the loop: wood post cuts, nursery plants, trees grow, the post cuts again)
+  bot.craftAtSlab("tablet", 6);
+  bot.waitUntil(() => count(bot.s.inventory, "tablet") >= 6, 90);
+  bot.send({ type: "research", unlock: "graines" });
+  bot.waitUntil(() => bot.s.unlocks.includes("graines"), 120);
+  buildWhenReady(bot, "nursery_tree", { x: 14, y: 7 });
+
   // 30 planks by hand (6 per 12 wood, 30 s of work each time) : the flax picker (4), the relay (8) and the engraver (12)
   for (let i = 0; i < 5; i++) {
     bot.waitUntil(() => stock(bot, carpenter, "plank") >= 6, 120);
