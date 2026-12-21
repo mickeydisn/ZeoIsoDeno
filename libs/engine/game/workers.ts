@@ -11,6 +11,7 @@
  *   stepCitizens(ctx, dt)            the same on the private copy of the reducer
  */
 import type { Ctx } from "./ctx.ts";
+import { buildOn } from "./building.ts";
 import { random } from "./ctx.ts";
 import { centerOf, route, tileKey } from "./graph.ts";
 import { bestDepot, findJob, noDepotWhy } from "./jobs.ts";
@@ -32,7 +33,7 @@ import {
   why,
 } from "./walking.ts";
 import { stepWorkshops, workshopWhy } from "./workshops.ts";
-import type { Citizen, ExtractorDef, GameEvent, GameState, Placed, Rules } from "./types.ts";
+import type { Citizen, ExtractorDef, GameEvent, GameState, Placed, Point, Rules } from "./types.ts";
 
 // what other files import from here
 export { carryOf, depotRoom, MAX_STEP, stockTotal };
@@ -119,6 +120,35 @@ function arrivals(c: Ctx) {
   c.events.push({ type: "citizenArrived", id: cit.id, x: cit.x, y: cit.y });
 }
 
+// ---------- helping on the building sites ----------
+
+/** A citizen builds this fast, next to the player's hands (1): helping never replaces them at the start. */
+const HELP_PACE = 0.5;
+/** How far from its hut (tiles, in a straight line) a citizen goes to help when no path leads there. */
+const HELP_REACH = 14;
+
+/** A citizen without a job goes to the nearest building site where nobody helps yet. */
+function findSite(c: Ctx, cit: Citizen) {
+  const s = c.s;
+  let best: { p: Placed; route: Point[] } | null = null;
+  let bestLen = Infinity;
+  for (const p of s.placed) {
+    if (p.built || s.citizens.some((z) => z.at === p.id && (z.phase === "toSite" || z.phase === "build"))) continue;
+    const to = centerOf(p), here = { x: cit.x, y: cit.y };
+    const d = Math.hypot(to.x - here.x, to.y - here.y);
+    const linked = routeBetween(c, cit.home, p.id);
+    if (!linked && d > HELP_REACH) continue;
+    if (d < bestLen) {
+      best = { p, route: linked ?? [here, to] };
+      bestLen = d;
+    }
+  }
+  if (!best) return;
+  cit.at = best.p.id;
+  cit.why = null;
+  goTo(cit, "toSite", best.route);
+}
+
 // ---------- one citizen ----------
 
 
@@ -139,6 +169,20 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       if (cit.timer < RETRY) return;
       cit.timer = 0;
       findJob(c, cit);
+      if (cit.job === null) findSite(c, cit);
+      return;
+    }
+    case "toSite": {
+      const site = cit.at == null ? undefined : placedOf(s, cit.at);
+      if (!site || site.built) return release(c, cit); // finished or gone meanwhile
+      if (walk(c, cit, dt)) cit.phase = "build";
+      return;
+    }
+    case "build": {
+      const site = cit.at == null ? undefined : placedOf(s, cit.at);
+      const def = site && buildOf(c.rules, site.build);
+      if (site && def && !site.built) buildOn(c, site, def, dt * HELP_PACE);
+      if (!site || !def || site.built) release(c, cit);
       return;
     }
     case "toPost": {

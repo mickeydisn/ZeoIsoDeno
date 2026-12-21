@@ -291,7 +291,10 @@ export type CitizenPhase =
   | "toSource" // walking, empty, to the reserve it loads at
   | "toWork" // walking to a workshop (loaded with its input, or empty to collect)
   | "toStore" // walking to a reserve with what the workshop made
-  | "handle"; // loading or unloading at the building `at`
+  | "handle" // loading or unloading at the building `at`
+  // a citizen without a job who helps to finish the building site `at`
+  | "toSite"
+  | "build";
 
 /** What a carrier is doing: feed `work` with `item` from the reserve `source`, or only collect. */
 export interface Trip {
@@ -394,6 +397,8 @@ export interface GameState {
   /** The hand craft queue; the first is running. */
   queue: Job[];
   research: ResearchRun | null;
+  /** Researches put aside for another one: the pieces they had already used, by research. Nothing is lost. */
+  kept?: Record<string, Record<string, number>>;
   stats: Stats;
   /** Objectives done. */
   done: string[];

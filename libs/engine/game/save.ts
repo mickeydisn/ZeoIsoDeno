@@ -43,7 +43,7 @@ const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.i
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const PHASES: readonly CitizenPhase[] = [
   "arriving", "idle", "home", "toPost", "gather", "toDepot", "drop",
-  "work", "wait", "toSource", "toWork", "toStore", "handle",
+  "work", "wait", "toSource", "toWork", "toStore", "handle", "toSite", "build",
 ];
 const TILE_KEY = /^-?\d+,-?\d+$/;
 
@@ -160,7 +160,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       ? { id: e.carry.id, n: Math.floor(e.carry.n) }
       : null;
     // a citizen in the middle of a trip with a broken route just goes home
-    const lost = !route.length && ["arriving", "home", "toPost", "toDepot", "toSource", "toWork", "toStore"].includes(phase);
+    const lost = !route.length && ["arriving", "home", "toPost", "toDepot", "toSource", "toWork", "toStore", "toSite"].includes(phase);
     citizens.push({
       id: e.id,
       name: typeof e.name === "string" ? e.name : "",
@@ -210,6 +210,9 @@ export function parse(text: string): { state: GameState | null; problems: string
     };
   }
 
+  const kept: Record<string, Record<string, number>> = {};
+  for (const [id, fed] of Object.entries(isObj(r.kept) ? r.kept : {})) kept[id] = record(fed, `kept.${id}`, isNum, () => true);
+
   const st = isObj(r.stats) ? r.stats : {};
   const recent: LogEntry[] = [];
   for (const e of Array.isArray(st.recent) ? st.recent : []) {
@@ -242,6 +245,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     arrivalAt: isNum(r.arrivalAt) ? r.arrivalAt : null,
     queue,
     research,
+    ...(Object.keys(kept).length ? { kept } : {}),
     stats: {
       produced: record(st.produced, "stats.produced", isNum, () => true),
       consumed: record(st.consumed, "stats.consumed", isNum, () => true),

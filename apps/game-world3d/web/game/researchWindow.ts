@@ -36,7 +36,7 @@ export class ResearchUi {
   constructor(host: HTMLElement, private d: ResearchDeps) {
     const close = h("button", { type: "button", class: "zm-btn small", dataset: { close: "1" } }, "Fermer (T)");
     this.win.append(h("section", { class: "zm-panel zr-panel", attrs: { role: "dialog", "aria-label": "Recherche" } },
-      h("header", { class: "zr-head" }, h("h2", {}, "Recherche"), h("p", {}, "Une recherche à la fois. Les pièces sont prises dans ton sac, une par une."), close),
+      h("header", { class: "zr-head" }, h("h2", {}, "Recherche"), h("p", {}, "Les pièces sont prises dans ton sac, une par une. Tu peux changer de recherche : rien n'est perdu."), close),
       h("div", { class: "zr-scroll" }, this.tree),
       this.detail, this.note));
     this.win.addEventListener("click", (e) => this.click(e.target as HTMLElement));
@@ -111,7 +111,7 @@ export class ResearchUi {
     }
     if (!this.isOpen || !rules || !s) return;
     // les barres qui avancent à chaque instant : la largeur seule bouge, la carte n'est pas refaite
-    const sign = JSON.stringify([s.inventory, s.unlocks, s.research?.unlock, s.research?.fed, rules.unlocks.map((u) => u.id), this.scale]);
+    const sign = JSON.stringify([s.inventory, s.unlocks, s.research?.unlock, s.research?.fed, s.kept, rules.unlocks.map((u) => u.id), this.scale]);
     if (sign !== this.sign) {
       this.sign = sign;
       this.draw(rules, s);
@@ -158,7 +158,7 @@ export class ResearchUi {
   private chips(rules: Rules, s: GameState, u: UnlockDef, have: number[]): HTMLElement[] {
     const run = s.research?.unlock === u.id ? s.research : null;
     return u.cost.map((c, i) => {
-      const got = have[i] + (run?.fed[c.id] ?? 0);
+      const got = have[i] + ((run?.fed ?? s.kept?.[u.id])?.[c.id] ?? 0);
       return h("span", { class: got >= c.n ? "ok" : "no", title: nameOf(rules, c.id) },
         h("i", { style: { "background-image": `url(${iconUrl(c.id)})` } }), `${got} / ${c.n}`);
     });

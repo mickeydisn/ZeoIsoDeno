@@ -104,9 +104,10 @@ export function cardStatus(
 ): CardStatus {
   const have = u.cost.map((c) => count(s.inventory, c.id));
   const run = s.research?.unlock === u.id ? s.research : null;
+  const fedOf = run?.fed ?? s.kept?.[u.id] ?? {}; // a research put aside keeps its pieces
   // les pièces déjà données à une recherche en cours ne manquent plus
   const missing = u.cost
-    .map((c, i) => ({ id: c.id, n: Math.max(0, c.n - (run?.fed[c.id] ?? 0) - have[i]) }))
+    .map((c, i) => ({ id: c.id, n: Math.max(0, c.n - (fedOf[c.id] ?? 0) - have[i]) }))
     .filter((m) => m.n > 0);
   if (s.unlocks.includes(u.id)) return { kind: "known", reason: "", missing: [], have, canStart: false, progress: 1 };
   if (run) {
@@ -117,8 +118,6 @@ export function cardStatus(
   if (first) {
     return { kind: "blocked", reason: say("needs_first", { name: u.name, need: unlockOf(rules, first)!.name }), missing, have, canStart: false, progress: 0 };
   }
-  const other = s.research && unlockOf(rules, s.research.unlock);
-  if (other) return { kind: "possible", reason: say("researching", { name: other.name }), missing, have, canStart: false, progress: 0 };
   return { kind: "possible", reason: "", missing, have, canStart: true, progress: 0 };
 }
 

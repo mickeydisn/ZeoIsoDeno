@@ -11,6 +11,7 @@
  *
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
+import { buildOn } from "./building.ts";
 import type { Ctx } from "./ctx.ts";
 import { add, canAdd, count, emptyInventory, missing, pay, remove, resize, room } from "./inventory.ts";
 import { centerOf, tileKey } from "./graph.ts";
@@ -397,14 +398,7 @@ function work(c: Ctx, id: number, dt: number) {
   if (p.built) throw new Refusal("already_built");
   if (s.player && dist(s.player, centerOf(p)) > rules.settings.workReach + 1) throw new Refusal("far", { n: rules.settings.workReach });
   const def = buildOf(rules, p.build)!;
-  p.progress = Math.min(1, p.progress + dt / def.seconds);
-  if (p.progress < 1) return;
-  p.built = true;
-  c.events.push({ type: "built", id: p.id, build: p.build });
-  if (def.ageUp !== undefined && def.ageUp > s.age) {
-    s.age = def.ageUp;
-    c.events.push({ type: "ageUp", age: s.age, builds: rules.builds.filter((b) => b.age === s.age).map((b) => b.id) });
-  }
+  buildOn(c, p, def, dt);
 }
 
 /** Takes a building back, whole or not: what it cost and what it holds go to the bag, or nothing changes. */
@@ -551,8 +545,11 @@ function research(c: Ctx, id: string) {
   for (const need of u.needs ?? []) {
     if (!s.unlocks.includes(need)) throw new Refusal("needs_first", { name: u.name, need: unlockOf(rules, need)?.name ?? need });
   }
-  if (s.research) throw new Refusal("researching", { name: unlockOf(rules, s.research.unlock)?.name ?? "" });
-  s.research = { unlock: id, fed: {}, acc: 0 };
+  if (s.research?.unlock === id) throw new Refusal("researching", { name: u.name });
+  // the research running is put aside with the pieces it used: it goes on from there later
+  if (s.research && Object.keys(s.research.fed).length) (s.kept ??= {})[s.research.unlock] = s.research.fed;
+  s.research = { unlock: id, fed: s.kept?.[id] ?? {}, acc: 0 };
+  if (s.kept) delete s.kept[id];
   c.events.push({ type: "researchStarted", unlock: id });
 }
 
