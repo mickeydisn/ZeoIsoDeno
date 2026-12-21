@@ -175,9 +175,10 @@ vec3 gLitter(vec3 c, vec2 t, float px, inout float h) {
 
 // Autumn: drifts of russet and ochre leaves, tufts of yellowed grass
 vec3 gAutumn(vec3 c, vec2 t, float px, inout float h) {
-  float drift = gNoise(t * 0.55 + 33.0) * 0.65 + gNoise(t * 1.9 + 4.0) * 0.35;
-  float heap = smoothstep(0.5, 0.68, drift) * uAutumn;
-  c = mix(c, vec3(0.44, 0.22, 0.07) * (0.8 + 0.4 * gNoise(t * 7.0)), heap * 0.45);
+  float drift = gNoise(t * 0.45 + 33.0) * 0.72 + gNoise(t * 1.9 + 4.0) * 0.28;
+  float heap = smoothstep(0.45, 0.55, drift) * uAutumn;
+  vec3 bed = mix(vec3(0.55, 0.17, 0.03), vec3(0.82, 0.50, 0.08), smoothstep(0.35, 0.65, gNoise(t * 1.3 + 71.0)));
+  c = mix(c, bed * (0.7 + 0.6 * gNoise(t * 7.0)), heap * 0.82);
   float fade = 1.0 - smoothstep(0.05, 0.14, px);
   for (int i = 0; i < 2; i++) {
     vec2 q = t / 0.15 + float(i) * 7.37, id = floor(q), f = fract(q) - 0.5;
@@ -196,8 +197,8 @@ vec3 gAutumn(vec3 c, vec2 t, float px, inout float h) {
   f -= (vec2(gHash(id + 13.0), gHash(id + 17.0)) - 0.5) * 0.45;
   float blades = gNoise(vec2(atan(f.y, f.x) * 7.0, id.x * 3.1 + id.y));
   float r = length(f) * (1.5 - blades);
-  float tuft = (1.0 - smoothstep(0.12, 0.24, r)) * step(0.45, gHash(id + 19.0)) * uAutumn * (1.0 - heap);
-  c = mix(c, vec3(0.78, 0.62, 0.22) * (0.65 + 0.7 * blades), tuft * 0.9);
+  float tuft = (1.0 - smoothstep(0.18, 0.34, r)) * step(0.3, gHash(id + 19.0)) * uAutumn * (1.0 - heap);
+  c = mix(c, vec3(0.95, 0.76, 0.22) * (0.7 + 0.7 * blades), tuft);
   h += tuft * 0.02;
   return c;
 }
@@ -259,7 +260,6 @@ vec3 gLand(vec3 c, vec2 t, float px, vec3 n) {
     land = mix(land, stone, rock);
     landBump = mix(landBump, gBump, rock);
   }
-  if (uAutumn > 0.0) land = mix(gAutumn(land, t, px, landBump), land, rock);
   gBump = landBump;
   return land;
 }
@@ -330,6 +330,8 @@ const FRAGMENT = /* glsl */ `
       // trodden earth keeps less snow
       roadKeep = road * 0.55;
     }
+    // autumn leaves lie over the grown and the trodden ground, hardly on the roads
+    if (uAutumn > 0.0) col = mix(col, gAutumn(col, gt, gpx, landBump), smoothstep(0.55, 0.85, abs(gn.y)) * (1.0 - roadKeep));
     // snow on the flat ground (not under water), patchy at its edges, thinner on the trodden roads
     {
       float snowFlat = smoothstep(0.55, 0.85, abs(gn.y));

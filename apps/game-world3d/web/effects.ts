@@ -24,6 +24,10 @@ const GradeShader = {
     saturation: { value: 1.2 },
     contrast: { value: 1.1 },
     warmth: { value: 0.3 },
+    // split toning of the hour: dark tones, light tones (0.5 grey: unchanged), and the blue of the night
+    shade: { value: new THREE.Color(0.5, 0.5, 0.5) },
+    lit: { value: new THREE.Color(0.5, 0.5, 0.5) },
+    moon: { value: 0 },
     vignette: { value: 0.4 },
   },
   vertexShader: /* glsl */ `
@@ -34,7 +38,8 @@ const GradeShader = {
     }`,
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse;
-    uniform float saturation, contrast, warmth, vignette;
+    uniform float saturation, contrast, warmth, vignette, moon;
+    uniform vec3 shade, lit;
     varying vec2 vUv;
     void main() {
       vec4 c = texture2D(tDiffuse, vUv);
@@ -43,6 +48,11 @@ const GradeShader = {
       col = mix(vec3(l), col, saturation);
       col = (col - 0.5) * contrast + 0.5;
       col *= vec3(1.0 + warmth * 0.1, 1.0 + warmth * 0.02, 1.0 - warmth * 0.1);
+      float tone = dot(col, vec3(0.299, 0.587, 0.114));
+      // the night turns all to slate blue but the light of the fires
+      float glow = smoothstep(0.14, 0.34, col.r - col.b) * smoothstep(0.3, 0.55, tone);
+      col = mix(col, vec3(tone) * vec3(0.66, 0.88, 1.45), moon * (1.0 - glow));
+      col *= 2.0 * mix(shade, lit, smoothstep(0.12, 0.5, tone));
       vec2 d = vUv - 0.5;
       col *= 1.0 - vignette * dot(d, d) * 1.6;
       gl_FragColor = vec4(clamp(col, 0.0, 1.0), c.a);
@@ -122,7 +132,11 @@ export class Effects {
     this.sunDir.copy(d.dir);
     this.shadows = this.shadowOn; // sets the strengths again
     // the hour cools or warms the page's own grading
-    (this.grade.uniforms as { warmth: { value: number } }).warmth.value = this.warmth0 * (1 - d.night) + d.warm;
+    const u = this.grade.uniforms as { warmth: { value: number }; moon: { value: number }; shade: { value: THREE.Color }; lit: { value: THREE.Color } };
+    u.warmth.value = this.warmth0 * (1 - d.night) + d.warm;
+    u.moon.value = 0.8 * d.night;
+    u.shade.value.copy(d.shade);
+    u.lit.value.copy(d.lit);
   }
 
   setShadowOptions(o: ShadowOptions): void {

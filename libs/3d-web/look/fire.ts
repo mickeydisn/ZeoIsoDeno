@@ -155,9 +155,9 @@ export class Fires {
     this.lights.forEach((light, i) => {
       const f = near[i];
       // by day only the nearest one counts
-      const k = !f ? 0 : i === 0 ? 1 + 0.9 * this.night : 1.7 * this.night;
+      const k = !f ? 0 : i === 0 ? 1 + 1.4 * this.night : 2.0 * this.night;
       if (f) light.position.set(f.x, f.y + f.size * 0.7, f.z);
-      light.distance = 6 + 2 * this.night;
+      light.distance = 6 + this.night;
       light.intensity = k * (1.7 + 0.35 * Math.sin(seconds * 11 + i * 2) + 0.25 * Math.sin(seconds * 17.3 + 1 + i));
     });
   }
