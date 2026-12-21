@@ -16,6 +16,8 @@ import {
   type CurvePoint,
   FOLDS,
   type ItemDef,
+  type BanksConf,
+  type DepositsConf,
   type ItemsConf,
   MAP_FILES,
   type MapConf,
@@ -1114,6 +1116,34 @@ export function checkBiomes(
   };
 }
 
+function checkDeposits(c: Checker, raw: unknown, biomeIds: readonly string[]): DepositsConf | undefined {
+  if (!isObj(raw)) return void c.note("deposits", "not an object, dropped");
+  const p = "deposits", list = (v: unknown, name: string): Raw[] => (Array.isArray(v) ? v.filter(isObj) : (c.note(`${p}.${name}`, "not a list, set to empty"), []));
+  const size = Array.isArray(raw.size) ? raw.size : [];
+  const lo = Math.min(60, Math.max(1, Number(size[0]) || 4)), hi = Math.min(60, Math.max(lo, Number(size[1]) || lo));
+  if (lo !== size[0] || hi !== size[1]) c.note(`${p}.size`, `not [min, max] from 1 to 60, set to [${lo}, ${hi}]`);
+  const cell = c.num(raw, "cell", `${p}.cell`, 64, { min: 8, max: 1024, int: true });
+  // a patch reaches the cells next to its own, not farther
+  if (hi * 1.5 > cell) c.note(`${p}.size`, "a patch is larger than its cell: it will be cut");
+  return {
+    cell,
+    chance: c.num(raw, "chance", `${p}.chance`, 0.6, { min: 0, max: 1 }),
+    size: [lo, hi],
+    clear: c.num(raw, "clear", `${p}.clear`, 0, { min: 0, max: 1e4 }),
+    kinds: list(raw.kinds, "kinds").map((k, i) => ({
+      ore: String(k.ore ?? ""),
+      b: (Array.isArray(k.b) ? k.b : []).map(String).filter((id) => biomeIds.includes(id) || (c.note(`${p}.kinds[${i}].b`, `"${id}" is not a biome id, dropped`), false)),
+      weight: c.num(k, "weight", `${p}.kinds[${i}].weight`, 1, { min: 0, max: 1000 }),
+    })),
+    start: list(raw.start, "start").map((s, i) => ({
+      ore: String(s.ore ?? ""),
+      x: c.num(s, "x", `${p}.start[${i}].x`, 0, { min: -200, max: 200, int: true }),
+      y: c.num(s, "y", `${p}.start[${i}].y`, 0, { min: -200, max: 200, int: true }),
+      r: c.num(s, "r", `${p}.start[${i}].r`, 6, { min: 1, max: 60 }),
+    })),
+  };
+}
+
 export function checkItems(
   raw: unknown,
   biomeIds: readonly string[],
@@ -1172,8 +1202,17 @@ export function checkItems(
       });
     });
   }
-  c.unknown(raw, ["version", "items"], "");
-  return { conf: { version, items }, problems: c.problems };
+  c.unknown(raw, ["version", "items", "deposits", "banks"], "");
+  const deposits = raw.deposits === undefined ? undefined : checkDeposits(c, raw.deposits, biomeIds);
+  let banks: BanksConf | undefined;
+  if (isObj(raw.banks)) {
+    banks = {
+      river: c.num(raw.banks, "river", "banks.river", 1, { min: 0, max: 20 }),
+      sea: c.num(raw.banks, "sea", "banks.sea", 0, { min: 0, max: 100 }),
+      keep: (Array.isArray(raw.banks.keep) ? raw.banks.keep : []).map(String).filter(Boolean),
+    };
+  } else if (raw.banks !== undefined) c.note("banks", "not an object, dropped");
+  return { conf: { version, items, ...(deposits && { deposits }), ...(banks && { banks }) }, problems: c.problems };
 }
 
 /** Each file checked in turn (biomes need the relief types, items the biome ids). */
@@ -1367,7 +1406,12 @@ function formatItems(i: ItemsConf): string {
   );
   return `{\n  "version": ${i.version},\n  "items": [\n${
     rows.join(",\n")
-  }\n  ]\n}\n`;
+  }\n  ]${i.deposits ? `,\n  "deposits": ${formatDeposits(i.deposits)}` : ""}${i.banks ? `,\n  "banks": ${inline(i.banks)}` : ""}\n}\n`;
+}
+
+function formatDeposits(d: DepositsConf): string {
+  const rows = (l: unknown[]) => (l.length ? `[\n${l.map((x) => `      ${inline(x)}`).join(",\n")}\n    ]` : "[]");
+  return `{\n    "cell": ${d.cell},\n    "chance": ${d.chance},\n    "size": ${inline(d.size)},\n    "clear": ${d.clear},\n    "kinds": ${rows(d.kinds)},\n    "start": ${rows(d.start)}\n  }`;
 }
 
 export function formatMapFile(key: MapFileKey, conf: MapConf): string {

@@ -49,7 +49,7 @@ export const LABEL_SCALE: Record<string, number> = {
 };
 /** The earth under an ore field, by ore (0 to 1). */
 export const oreGround = (label: string): [number, number, number] =>
-  label.includes("coal") ? [0.29, 0.235, 0.185] : label.includes("copper") ? [0.38, 0.29, 0.21] : [0.37, 0.325, 0.28];
+  label.includes("clay") ? [0.45, 0.3, 0.2] : label.includes("stone") ? [0.39, 0.35, 0.29] : label.includes("coal") ? [0.29, 0.235, 0.185] : label.includes("copper") ? [0.38, 0.29, 0.21] : [0.37, 0.325, 0.28];
 /** Labels that cover their whole tile, lying on the slope: the ores (sheet VoxRock). */
 export const isOre = (label: string): boolean => label.startsWith("vox_ore_");
 /** Every item but the trees is drawn this much smaller (several of them share a tile: see `COPIES_MIN` of chunks.ts). */
