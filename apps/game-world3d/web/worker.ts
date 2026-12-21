@@ -40,7 +40,7 @@ self.onmessage = (ev: MessageEvent<WorkerIn>) => {
   try {
     const t0 = performance.now();
     const region = generateRegion(conf, req, undefined, compiled);
-    const info = msg.city && req.step === 1 ? addCity(conf, region, picks) : null;
+    const info = msg.city && req.step === 1 ? addCity(conf, region, picks, voxel?.town ?? null) : null;
     const cells = cellsOf(region, info?.building);
     let meshes: BuildingMesh[] = [];
     if (info && voxel) {

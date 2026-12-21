@@ -17,6 +17,7 @@ import { CHUNK, type GroundMode } from "./chunks.ts";
 import { Flora, type VoxelEnvFiles } from "./flora.ts";
 import { checkKit, checkLook } from "@iso-engine/asset/voxelBuilding/conf.ts";
 import { checkModel } from "@iso-engine/asset/voxelEnv/conf.ts";
+import { checkCityConf, type CityConf } from "@iso-engine/generator/city/conf.ts";
 import type { VoxelData } from "./buildings.ts";
 
 const API = "/game-world/api";
@@ -24,8 +25,12 @@ const API = "/game-world/api";
 const VOXEL_API = "/asset-voxel-env/api";
 /** The Voxel Building's looks and kits: the city's real buildings. */
 const BUILDING_API = "/asset-voxel-building/api";
+/** The City Config Editor's cities: the town's roads and building types. */
+const CITY_API = "/generator-city/api";
+/** The town of the engine's own settings, with every building. */
+const DEFAULT_TOWN = "default";
 /** The map config shown first. */
-const DEFAULT_CONFIG = "default-max";
+const DEFAULT_CONFIG = "bois-vallee";
 
 interface ServerState {
   worlds: WorldInfo[];
@@ -73,9 +78,27 @@ function voxelData(files: { looks: Record<string, string>; kits: Record<string, 
   return d;
 }
 
+const towns: Record<string, CityConf> = {};
+
+/** Reads the City Config Editor's cities into the "Town" menu. */
+async function loadTowns(): Promise<void> {
+  const { configs } = await fetchJson<{ configs: Record<string, string> }>(`${CITY_API}/state`, { cache: "no-store" });
+  for (const [name, text] of Object.entries(configs)) {
+    const r = checkCityConf(JSON.parse(text));
+    if (!r.problems.length) towns[name] = r.conf;
+  }
+}
+
+/** The map's own town, when a city has its name; else the default one. */
+function townOf(map: string): void {
+  select("town").value = towns[map] ? map : DEFAULT_TOWN;
+}
+
 /** A new world with the current settings: every chunk is generated again. */
 function generate(): void {
   if (!conf) return;
+  const town = select("town").value;
+  if (world.voxel) world.voxel.town = town === DEFAULT_TOWN ? null : towns[town] ?? null;
   lastError = "";
   scene.start(conf, Number(select("size").value), input("city").checked);
   draw();
@@ -149,6 +172,7 @@ world.budget = Number(select("detail").value);
 byId("btnSat").addEventListener("click", () => (scene.mode === "player" ? scene.toSatellite() : scene.satellite()));
 byId("btnHome").addEventListener("click", () => (scene.mode === "free" ? scene.home() : scene.leave()));
 input("city").addEventListener("change", generate);
+select("town").addEventListener("change", generate);
 input("height").addEventListener("input", draw);
 input("mountains").addEventListener("input", draw);
 input("items").addEventListener("change", draw);
@@ -201,7 +225,10 @@ input("actorCount").addEventListener("input", setActors);
 input("actorSize").addEventListener("input", setActors);
 byId("btnActors").addEventListener("click", () => scene.actors.shuffle());
 setActors();
-select("config").addEventListener("change", () => load(state.configs[select("config").value]));
+select("config").addEventListener("change", () => {
+  townOf(select("config").value);
+  load(state.configs[select("config").value]);
+});
 
 byId("btnRandom").addEventListener("click", () => {
   input("seed").value = Math.random().toString(36).slice(2, 10);
@@ -347,11 +374,19 @@ try {
   } catch (e) {
     console.warn("3D buildings: Voxel Building looks not loaded, using blocks instead.", e);
   }
+  // the cities of the editor; without them only the default one
+  try {
+    await loadTowns();
+  } catch (e) {
+    console.warn("Towns: City Config Editor not loaded, using the default city.", e);
+  }
+  select("town").replaceChildren(...[DEFAULT_TOWN, ...Object.keys(towns).filter((n) => n !== DEFAULT_TOWN)].map((n) => new Option(n, n)));
   await refresh();
   const names = Object.keys(state.configs);
   select("config").replaceChildren(...names.map((n) => new Option(n, n)));
   const first = names.includes(DEFAULT_CONFIG) ? DEFAULT_CONFIG : names.includes("default") ? "default" : names[0];
   select("config").value = first;
+  townOf(first);
   load(state.configs[first]);
 } catch (e) {
   status((e as Error).message, true);

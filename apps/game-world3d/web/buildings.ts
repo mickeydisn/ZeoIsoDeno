@@ -14,6 +14,7 @@ import { materialId } from "@iso-engine/asset/voxelBuilding/materials.ts";
 import type { ColoredFace, KitConf, LookConf } from "@iso-engine/asset/voxelBuilding/types.ts";
 import type { ModelConf } from "@iso-engine/asset/voxelEnv/types.ts";
 import type { BuildingMaker, MapCityWorld } from "@iso-engine/generator/city/mapWorld.ts";
+import type { CityConf } from "@iso-engine/generator/city/conf.ts";
 import type { Tile } from "@iso-engine/map/tile.ts";
 
 /** A building the city may build: a look and its building config. */
@@ -63,6 +64,8 @@ export function realBuildings(
   const total = sums[sums.length - 1] ?? 0;
   return (world, x, y, id, type) => {
     const start = world.getTile(x, y);
+    // nothing stands in a river
+    if (start.peakType === "river") return 0;
     if (!picks.length || spent > opts.budgetMs || !start.isLoaded || start.building) return opts.fallback(world, x, y, id, type);
     const t0 = performance.now();
     const roll = (((Math.imul(id + 1, 2654435761) ^ opts.seed) >>> 0) / 0x100000000) * total;
@@ -70,7 +73,7 @@ export function realBuildings(
     const lvl = start.lvl;
     const isBlocked = (cx: number, cy: number) => {
       const t = world.getTile(cx, cy);
-      return !t.isLoaded || !!t.building || t.isFrise || t.isBlock || t.lvl < opts.waterLvl || Math.abs(t.lvl - lvl) > MAX_STEP;
+      return !t.isLoaded || !!t.building || t.isFrise || t.isBlock || t.peakType === "river" || t.lvl < opts.waterLvl || Math.abs(t.lvl - lvl) > MAX_STEP;
     };
     const grow = pick.building.sizes?.[0]?.grow;
     const cfg = grow ? withSteps(pick.building, grow) : pick.building;
@@ -80,6 +83,10 @@ export function realBuildings(
       const { result, seed: used } = generateWithRetries(cfg, { isBlocked, start: { x, y }, startTile: null }, seed, ATTEMPTS);
       if (result.ok) {
         cells = layoutCells(result);
+        // squeezed between two others, some grow a fence and no house
+        const house = new Set(pick.building.listFaceKey.filter((t) => t.layer?.startsWith("H")).map((t) => t.name));
+        const starts = new Set((pick.building.startTileOptions ?? []).map((t) => t.name));
+        if (house.size && !cells.some((c) => house.has(c.tile) || starts.has(c.tile))) cells = [];
         if (cells.length) opts.placed.push({ id, look: pick.look, seed: used, cells });
       }
     } catch {
@@ -100,11 +107,13 @@ export interface VoxelData {
   envModels: Record<string, ModelConf>;
   /** generator-building configs by name (the looks' buildings). */
   buildings: Record<string, BuildingConfig>;
+  /** The city of the City Config Editor to grow (its roads, its building types); null: the default one, with every look. */
+  town?: CityConf | null;
 }
 
-/** The buildings the city may build: every look whose building config is there. */
+/** The buildings the city may build: every look whose building config is there and, with a town, in its list of types. */
 export const picksOf = (d: VoxelData): BuildingPick[] =>
-  Object.entries(d.looks).filter(([, l]) => d.buildings[l.building]).map(([look, l]) => ({ look, building: d.buildings[l.building] }));
+  Object.entries(d.looks).filter(([, l]) => d.buildings[l.building] && (!d.town || d.town.mainBuilding.buildList.includes(l.building))).map(([look, l]) => ({ look, building: d.buildings[l.building] }));
 
 /**
  * One real building drawn: a mesh in the page's frame (y up; x, z = map tiles),

@@ -5,7 +5,7 @@
  * (one sample = one tile), where the region and the map have the same tiles.
  * Pure (no DOM): runs in the worker.
  */
-import { cityParamOf, defaultCityConf } from "@iso-engine/generator/city/conf.ts";
+import { type CityConf, cityParamOf, defaultCityConf } from "@iso-engine/generator/city/conf.ts";
 import { SimCity } from "@iso-engine/generator/city/sim/city.ts";
 import { MapCityWorld, previewBuildings } from "@iso-engine/generator/city/mapWorld.ts";
 import { nearestFree, regionArrays } from "@iso-engine/generator/city/sim/run.ts";
@@ -34,9 +34,10 @@ export interface CityInfo {
 
 /**
  * Grows a city from the free tile nearest the region's centre and changes `r` in place.
- * `picks`: the real buildings it may build (none: preview blocks only).
+ * `picks`: the real buildings it may build (none: preview blocks only). `town`:
+ * a city of the City Config Editor; it builds only real buildings, no blocks.
  */
-export function addCity(conf: MapConf, r: MapRegion, picks: BuildingPick[] = []): CityInfo {
+export function addCity(conf: MapConf, r: MapRegion, picks: BuildingPick[] = [], town: CityConf | null = null): CityInfo {
   const t0 = performance.now();
   const { x: x0, y: y0, size } = r;
   const source = new GeneratorSource();
@@ -49,9 +50,9 @@ export function addCity(conf: MapConf, r: MapRegion, picks: BuildingPick[] = [])
   const start = nearestFree(regionArrays(store, x0, y0, size, conf.world.waterLvl), half, half);
   const seed = (Math.imul(x0 | 0, 73856093) ^ Math.imul(y0 | 0, 19349663) ^ hash(conf.world.seed)) >>> 0;
   const placed: PlacedBuilding[] = [];
-  const maker = realBuildings(picks, { seed, waterLvl: conf.world.waterLvl, budgetMs: REAL_BUDGET, fallback: previewBuildings(BUILD_SIZE, seed), placed });
+  const maker = realBuildings(picks, { seed, waterLvl: conf.world.waterLvl, budgetMs: REAL_BUDGET, fallback: town ? () => 0 : previewBuildings(BUILD_SIZE, seed), placed });
   const world = new MapCityWorld(store, new MapActions(store), maker, { x: x0, y: y0, size });
-  const run = new SimCity(world, x0 + start.x, y0 + start.y, cityParamOf(defaultCityConf())).run();
+  const run = new SimCity(world, x0 + start.x, y0 + start.y, cityParamOf(town ?? defaultCityConf())).run();
 
   const building = new Uint16Array(size * size);
   for (const s of run.steps) {
