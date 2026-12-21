@@ -514,7 +514,7 @@ export class Scene3D {
       size: r.size,
       top: Float32Array.from({ length: n }, (_, i) => top(i)),
       lvl: Int32Array.from({ length: n }, (_, i) => Math.round(r.lvl[i])),
-      dry: Uint8Array.from({ length: n }, (_, i) => +(Math.floor(r.fLvl[i]) >= this.waterLvl && r.peakType[i] !== 1 && !building?.[i])),
+      dry: Uint8Array.from({ length: n }, (_, i) => +(Math.floor(r.fLvl[i]) >= this.waterLvl && r.peakType[i] !== 1 && !building?.[i] && !this.world.isTrunk(r.item[i]))),
       spawn: [],
     };
     const margin = Math.floor(r.size / 8);

@@ -27,7 +27,7 @@ import {
   type SpecialBiome,
 } from "./types.ts";
 
-import { type CompiledDeposits, compileDeposits, depositAt } from "./deposits.ts";
+import { type CompiledDeposits, compileDeposits, depositAmount, depositAt } from "./deposits.ts";
 
 type ColorFn = (lvl: number, flore: number) => [number, number, number];
 
@@ -295,14 +295,22 @@ export interface TilesGrid {
   item: Int16Array;
 }
 
-export function tilesGrid(cm: CompiledMap, ng: NoiseGrid): TilesGrid {
-  // one tile looked at alone, without its deposit
+/** The biome of one tile, looked at alone; -1 in the water. */
+function biomeOf(cm: CompiledMap, x: number, y: number): number {
   const bare = { ...cm, deposits: null };
-  const biomeAt = (x: number, y: number): number => {
-    const one = tilesGrid(bare, noiseGrid(bare, { x0: x, y0: y, w: 1, h: 1, step: 1 }));
-    const wet = one.peakType[0] === 1 || one.biome[0] === cm.special.ocean || one.biome[0] === cm.special.river;
-    return wet ? -1 : one.biome[0];
-  };
+  const one = tilesGrid(bare, noiseGrid(bare, { x0: x, y0: y, w: 1, h: 1, step: 1 }));
+  const wet = one.peakType[0] === 1 || one.biome[0] === cm.special.ocean || one.biome[0] === cm.special.river;
+  return wet ? -1 : one.biome[0];
+}
+
+/** The pieces of ore in the tile (x, y) of the world (0: none). */
+export function oreAmountAt(cm: CompiledMap, x: number, y: number): number {
+  const at = (a: number, b: number) => biomeOf(cm, a, b);
+  return cm.deposits ? depositAmount(cm.deposits, x, y, at(x, y), at) : 0;
+}
+
+export function tilesGrid(cm: CompiledMap, ng: NoiseGrid): TilesGrid {
+  const biomeAt = (x: number, y: number): number => biomeOf(cm, x, y);
   const n = ng.w * ng.h;
   const { world, relief, biomes } = cm.conf;
   const pk = relief.peak, cv = relief.curve;

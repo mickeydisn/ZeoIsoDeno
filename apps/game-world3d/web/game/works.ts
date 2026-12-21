@@ -23,7 +23,9 @@ import { footprint, footprintSize, placeable, PLACEABLES } from "../placeable.ts
 import type { Scene3D } from "../scene.ts";
 import { PALETTE } from "../look/palette.ts";
 import { colorOf } from "./icons.ts";
+import { Badges } from "./badges.ts";
 import { logRoads } from "./logPath.ts";
+import { type Box, type Disc, pushOut, type Solids } from "./solids.ts";
 import { pathStrength } from "./trails.ts";
 import { FLAG_SIZE, flagMaterial } from "./flags.ts";
 import { lookOf } from "./status.ts";
@@ -68,6 +70,9 @@ export class Works {
   private shown = new Map<number, Shown>();
   private walkers = new Map<number, Walker>();
   private fires = new Fires();
+  private badges = new Badges();
+  /** The inside of the huts, on the ground. */
+  private huts: Box[] = [];
   private lights = new Map<number, THREE.Sprite>();
   private ghostMesh: THREE.Mesh | null = null;
   private ghostKey = "";
@@ -76,6 +81,8 @@ export class Works {
   /** Le tracé en cours : rondins fantômes bleus, cases rouges, contour vert des bâtiments reliés. */
   private routeLogs: THREE.InstancedMesh | null = null;
   private routeKey = "";
+  /** Les cases de terre du tracé à venir : à plat, en bleu (les rondins ne servent qu'aux ponts). */
+  private goodCells = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x5aa9ff, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
   private linkBox = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x5bd66b, depthTest: false, transparent: true }));
   private paths: THREE.Mesh | null = null;
   private logs: THREE.InstancedMesh | null = null;
@@ -92,7 +99,10 @@ export class Works {
     this.linkBox.renderOrder = 19;
     this.linkBox.frustumCulled = false;
     this.linkBox.visible = false;
-    this.group.add(this.fires.group, this.ghostCells, this.linkBox);
+    this.goodCells.renderOrder = 16;
+    this.goodCells.frustumCulled = false;
+    this.goodCells.visible = false;
+    this.group.add(this.fires.group, this.badges.group, this.ghostCells, this.goodCells, this.linkBox);
   }
 
   /** Lowest, highest and mean ground of a set of tiles, and whether water or a building of the world is there. Null: not loaded. */
@@ -171,8 +181,8 @@ export class Works {
    * `bad` : les cases gênées (rouges) ; `erase` : on efface (cases rouges, pas de rondins) ;
    * `links` : les bâtiments qui seront reliés (un contour carré vert chacun).
    */
-  showRoute(r: { good: Point[]; bad: Point[]; erase: boolean; links: Point[][]; on: (x: number, y: number) => boolean } | null): void {
-    const key = r ? JSON.stringify([r.good, r.bad, r.erase, r.links]) : "";
+  showRoute(r: { good: Point[]; bad: Point[]; wet: Point[]; erase: boolean; links: Point[][]; on: (x: number, y: number) => boolean } | null): void {
+    const key = r ? JSON.stringify([r.good, r.bad, r.wet, r.erase, r.links]) : "";
     if (key === this.routeKey) return;
     this.routeKey = key;
     if (this.routeLogs) {
@@ -181,11 +191,26 @@ export class Works {
       this.routeLogs = null;
     }
     this.linkBox.visible = false;
+    this.goodCells.visible = false;
     if (!r) return this.squares([], 0);
     this.squares(r.erase ? r.good : r.bad, 0xff5a48);
-    if (!r.erase && r.good.length) {
-      const set = new Set(r.good.map((t) => tileKey(t.x, t.y)));
-      const logs = logRoads(r.good, (x, y) => set.has(tileKey(x, y)) || r.on(x, y), (x, z) => this.world.groundAt(x, z)?.y ?? 0, false);
+    if (!r.erase) {
+      // la terre : des cases bleues à plat ; l'eau : des rondins (un pont)
+      const wetKeys = new Set(r.wet.map((t) => tileKey(t.x, t.y)));
+      const dry = r.good.filter((t) => !wetKeys.has(tileKey(t.x, t.y)));
+      const pos: number[] = [];
+      const gy = (x: number, z: number) => (this.world.groundAt(x, z)?.y ?? 0) + 0.07;
+      for (const c of dry) {
+        const [a, b, x1, z1] = [c.x + 0.06, c.y + 0.06, c.x + 0.94, c.y + 0.94];
+        for (const [x, z] of [[a, b], [a, z1], [x1, z1], [a, b], [x1, z1], [x1, b]]) pos.push(x, gy(x, z), z);
+      }
+      this.goodCells.geometry.dispose();
+      this.goodCells.geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      this.goodCells.visible = pos.length > 0;
+    }
+    if (!r.erase && r.wet.length) {
+      const set = new Set(r.wet.map((t) => tileKey(t.x, t.y)));
+      const logs = logRoads(r.wet, (x, y) => set.has(tileKey(x, y)) || r.on(x, y), (x, z) => this.world.groundAt(x, z)?.y ?? 0, false);
       if (logs) {
         const white = new THREE.Color(0xffffff);
         for (let i = 0; i < logs.count; i++) logs.setColorAt(i, white);
@@ -247,6 +272,7 @@ export class Works {
       changed = true;
     }
     if (changed) this.fires.set([...this.shown.values()].flatMap((o) => o.fires));
+    this.badges.sync(s, rules, (p) => this.shown.get(p.id)?.mesh.position ?? null);
     this.syncPaths(s);
     this.syncLights(s, rules);
   }
@@ -317,7 +343,9 @@ export class Works {
     this.paths.renderOrder = 1;
     this.group.add(this.paths);
     const tiles = keys.map((k) => k.split(",").map(Number)).map(([x, y]) => ({ x, y }));
-    this.logs = logRoads(tiles, on, (x, z) => this.world.groundAt(x, z)?.y ?? 0, this.scene.effects.shadows);
+    // trails are bare earth; logs only make the bridges
+    const laid = tiles.filter((t) => s.bridges?.[tileKey(t.x, t.y)]);
+    this.logs = logRoads(laid, on, (x, z) => this.world.groundAt(x, z)?.y ?? 0, this.scene.effects.shadows);
     if (this.logs) this.group.add(this.logs);
   }
 
@@ -363,6 +391,10 @@ export class Works {
   // ---------- each frame ----------
 
   update(dt: number, s: GameState, rules: Rules): void {
+    this.huts = s.placed.filter((p) => p.built && rules.builds.find((b) => b.id === p.build)?.houses).map((p) => ({
+      x0: Math.min(...p.cells.map((c) => c.x)) + 0.3, z0: Math.min(...p.cells.map((c) => c.y)) + 0.3,
+      x1: Math.max(...p.cells.map((c) => c.x)) + 0.7, z1: Math.max(...p.cells.map((c) => c.y)) + 0.7,
+    }));
     this.clock += dt;
     this.fires.update(this.scene.player.pos, performance.now() / 1000);
     const seen = new Set<number>();
@@ -407,6 +439,14 @@ export class Works {
       const turn = ((Math.atan2(dx, dz) - root.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
       root.rotation.y += turn * Math.min(1, dt * 10);
     }
+    // they go round the trunks; one that has entered its hut is not seen
+    const trunks = this.world.trunksNear(root.position.x, root.position.z, 1);
+    if (trunks.length) {
+      const free = pushOut({ discs: trunks, boxes: [] }, root.position.x, root.position.z, 0.16);
+      root.position.x = free.x;
+      root.position.z = free.z;
+    }
+    root.visible = !this.huts.some((h) => root.position.x > h.x0 && root.position.x < h.x1 && root.position.z > h.z0 && root.position.z < h.z1);
     const y = (this.world.groundAt(root.position.x, root.position.z)?.y ?? 0) - w.char.feet * size;
     root.position.y += (y - root.position.y) * (d > 4 ? 1 : Math.min(1, dt * 12));
     const anim = moved > 0 ? "Walk" : z.phase === "gather" && !z.why && w.char.presets[WORK] ? WORK : "Idle";
@@ -419,6 +459,24 @@ export class Works {
     blend(w.char.rig.joints, w.char.rig.jointNames, w.frames[i], w.frames[(i + 1) % w.frames.length], w.clock % 1);
     w.load.visible = !!z.carry?.n;
     if (z.carry?.n) (w.load.material as THREE.MeshLambertMaterial).color.set(colorOf(z.carry.id));
+  }
+
+  /** What nobody walks through near (x, z): trunks, buildings, and (for the player) the citizens. */
+  solidsNear(s: GameState, x: number, z: number, people = true): Solids {
+    const boxes = s.placed.filter((p) => p.built).flatMap((p) => {
+      const x0 = Math.min(...p.cells.map((c) => c.x)), z0 = Math.min(...p.cells.map((c) => c.y)), x1 = Math.max(...p.cells.map((c) => c.x)) + 1, z1 = Math.max(...p.cells.map((c) => c.y)) + 1;
+      // a building leaves a little of its tiles free: people pass between two of them
+      const m = 0.18;
+      return x < x0 - 2 || x > x1 + 2 || z < z0 - 2 || z > z1 + 2 ? [] : [{ x0: x0 + m, z0: z0 + m, x1: x1 - m, z1: z1 - m }];
+    });
+    const discs: Disc[] = this.world.trunksNear(x, z, 1.5);
+    if (people) {
+      for (const w of this.walkers.values()) {
+        const at = w.char.root.position;
+        if (w.char.root.visible && Math.hypot(at.x - x, at.z - z) < 2) discs.push({ x: at.x, z: at.z, r: 0.17 });
+      }
+    }
+    return { discs, boxes };
   }
 
   /** The place of a building on the screen helpers: its middle, a little up. */

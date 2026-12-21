@@ -214,6 +214,8 @@ export interface DepositKind {
   size?: [number, number];
   /** Never nearer the start than this (tiles). */
   from?: number;
+  /** Pieces in one tile, from the poorest to the richest (default 60 to 600): more in the middle of a patch, and far from the start. */
+  amount?: [number, number];
 }
 
 /** Patches of ore scattered over the map (deposits.ts). */

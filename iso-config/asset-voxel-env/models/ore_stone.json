@@ -1,1 +1,14 @@
-{"version": 1, "archetype": "ore", "style": "lowpoly", "description": "Minerai au sol : pierre", "palette": {"ore": "#86837b", "oreLight": "#a3a096", "oreDark": "#625f59"}, "params": {"count": 36, "size": [0.09, 0.17], "flat": 0.62, "spread": 1.16, "sink": 0.72}}
+{
+  "version": 1,
+  "archetype": "ore",
+  "style": "lowpoly",
+  "description": "Minerai au sol : pierre",
+  "palette": { "ore": "#86837b", "oreLight": "#a3a096", "oreDark": "#625f59" },
+  "params": {
+    "count": 24,
+    "size": [0.05, 0.125],
+    "flat": 0.8,
+    "spread": 1.16,
+    "sink": 0.42
+  }
+}

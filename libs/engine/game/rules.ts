@@ -532,7 +532,8 @@ function checkChains(r: Reader, objectives: ObjectiveDef[]) {
  */
 function checkNoDeadEnd(r: Reader, rules: Rules) {
   const renewable = new Set<string>();
-  for (const h of rules.harvest) if (h.gives && h.regrow !== null) renewable.add(h.gives.id);
+  // an ore deposit (`vox_ore_*`) never grows back, but the map scatters deposits without end: the next one is farther away, never missing
+  for (const h of rules.harvest) if (h.gives && (h.regrow !== null || h.label?.startsWith("vox_ore_"))) renewable.add(h.gives.id);
   // what a recipe or a workshop makes from things that come back comes back too
   const makers: { in: Stack[]; out: Stack[] }[] = [
     ...rules.recipes.map((rec) => ({ in: rec.in, out: [rec.out] })),

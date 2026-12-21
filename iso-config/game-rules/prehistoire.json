@@ -41,7 +41,13 @@
     { "id": "copper_ore", "name": "Minerai de cuivre", "stack": 20, "color": "#C98A4B" },
     { "id": "coal", "name": "Charbon", "stack": 20, "color": "#3A3A40" },
     { "id": "iron_ingot", "name": "Lingot de fer", "stack": 20, "color": "#8D9BC4" },
-    { "id": "copper_ingot", "name": "Lingot de cuivre", "stack": 20, "color": "#E0A15F" }
+    { "id": "copper_ingot", "name": "Lingot de cuivre", "stack": 20, "color": "#E0A15F" },
+    { "id": "clay", "name": "Argile", "stack": 20, "color": "#A9623F" },
+    { "id": "brick", "name": "Brique", "stack": 20, "color": "#B85C40" },
+    { "id": "flax", "name": "Lin", "stack": 20, "color": "#7F92CF" },
+    { "id": "cloth", "name": "Toile", "stack": 20, "color": "#BFAE8A" },
+    { "id": "resin", "name": "Résine", "stack": 20, "color": "#E2A33A" },
+    { "id": "tar", "name": "Goudron", "stack": 20, "color": "#4A4038" }
   ],
   "recipes": [
     {
@@ -113,6 +119,27 @@
       "gives": { "id": "stone", "n": 2 },
       "hits": 2,
       "regrow": 300
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_stone",
+      "gives": { "id": "stone", "n": 120 },
+      "hits": 120,
+      "regrow": null
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_stone_mid",
+      "gives": { "id": "stone", "n": 60 },
+      "hits": 60,
+      "regrow": null
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_stone_low",
+      "gives": { "id": "stone", "n": 30 },
+      "hits": 30,
+      "regrow": null
     },
     {
       "sheet": "VoxRock",
@@ -199,7 +226,42 @@
       "hits": 2,
       "regrow": 120
     },
-    { "sheet": "VoxFlower", "label": "vox_mushroom*", "gives": null, "hits": 1, "regrow": null }
+    { "sheet": "VoxFlower", "label": "vox_mushroom*", "gives": null, "hits": 1, "regrow": null },
+    {
+      "sheet": "VoxTree",
+      "label": "vox_tree_pine*",
+      "gives": { "id": "resin", "n": 3 },
+      "hits": 3,
+      "regrow": 120
+    },
+    {
+      "sheet": "VoxFlower",
+      "label": "vox_flower_purple*",
+      "gives": { "id": "flax", "n": 2 },
+      "hits": 2,
+      "regrow": 60
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_clay",
+      "gives": { "id": "clay", "n": 120 },
+      "hits": 120,
+      "regrow": null
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_clay_mid",
+      "gives": { "id": "clay", "n": 60 },
+      "hits": 60,
+      "regrow": null
+    },
+    {
+      "sheet": "VoxRock",
+      "label": "vox_ore_clay_low",
+      "gives": { "id": "clay", "n": 30 },
+      "hits": 30,
+      "regrow": null
+    }
   ],
   "builds": [
     {
@@ -440,6 +502,90 @@
       "extractor": { "item": "coal", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_coal" }
     },
     {
+      "id": "claypit",
+      "name": "Glaisière",
+      "building": "glaisiere",
+      "look": "glaisiere",
+      "role": "post",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }, { "id": "rope", "n": 3 }],
+      "extractor": { "item": "clay", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_clay" }
+    },
+    {
+      "id": "kiln",
+      "name": "Four à briques",
+      "building": "four_briques",
+      "look": "four_briques",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 7,
+      "cost": [{ "id": "plank", "n": 10 }, { "id": "cutstone", "n": 8 }],
+      "workshop": {
+        "in": [{ "id": "clay", "n": 2 }, { "id": "coal", "n": 1 }],
+        "out": [{ "id": "brick", "n": 2 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "flaxpicker",
+      "name": "Cueilleur de lin",
+      "building": "cueilleur_lin",
+      "look": "cueilleur_lin",
+      "role": "post",
+      "age": 2,
+      "seconds": 4,
+      "cost": [{ "id": "plank", "n": 4 }, { "id": "rope", "n": 2 }],
+      "extractor": { "item": "flax", "perMin": 10, "need": 6, "radius": 5, "fewCode": "few_flax" }
+    },
+    {
+      "id": "loom",
+      "name": "Métier à tisser",
+      "building": "metier_tisser",
+      "look": "metier_tisser",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 10 }, { "id": "rope", "n": 4 }],
+      "workshop": {
+        "in": [{ "id": "flax", "n": 3 }],
+        "out": [{ "id": "cloth", "n": 1 }],
+        "seconds": 9,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "resintap",
+      "name": "Résinier",
+      "building": "resinier",
+      "look": "resinier",
+      "role": "post",
+      "age": 2,
+      "seconds": 4,
+      "cost": [{ "id": "plank", "n": 4 }, { "id": "rope", "n": 2 }],
+      "extractor": { "item": "resin", "perMin": 6, "need": 6, "radius": 5, "fewCode": "few_pines" }
+    },
+    {
+      "id": "tarpit",
+      "name": "Fosse à goudron",
+      "building": "fosse_goudron",
+      "look": "fosse_goudron",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 6 }],
+      "workshop": {
+        "in": [{ "id": "resin", "n": 2 }, { "id": "coal", "n": 1 }],
+        "out": [{ "id": "tar", "n": 1 }],
+        "seconds": 20,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
       "id": "smelter_iron",
       "name": "Bas fourneau (fer)",
       "building": "bas_fourneau",
@@ -447,7 +593,12 @@
       "role": "workshop",
       "age": 2,
       "seconds": 7,
-      "cost": [{ "id": "plank", "n": 12 }, { "id": "cutstone", "n": 8 }, { "id": "rope", "n": 4 }],
+      "cost": [
+        { "id": "plank", "n": 12 },
+        { "id": "cutstone", "n": 8 },
+        { "id": "rope", "n": 4 },
+        { "id": "brick", "n": 10 }
+      ],
       "workshop": {
         "in": [{ "id": "iron_ore", "n": 2 }, { "id": "coal", "n": 1 }],
         "out": [{ "id": "iron_ingot", "n": 1 }],
@@ -661,6 +812,27 @@
       "line": "minute",
       "text": "Pose une mine de charbon sur le charbon, tout près.",
       "when": { "type": "built", "build": "coalmine", "n": 1 },
+      "next": "m_clay"
+    },
+    {
+      "id": "m_clay",
+      "line": "minute",
+      "text": "Trouve l'argile, dans la prairie fleurie : pose une glaisière dessus.",
+      "when": { "type": "built", "build": "claypit", "n": 1 },
+      "next": "m_kiln"
+    },
+    {
+      "id": "m_kiln",
+      "line": "minute",
+      "text": "Pose un four à briques : 2 argiles et 1 charbon font 2 briques.",
+      "when": { "type": "built", "build": "kiln", "n": 1 },
+      "next": "m_brick"
+    },
+    {
+      "id": "m_brick",
+      "line": "minute",
+      "text": "Fais 10 briques : il en faut pour le bas fourneau.",
+      "when": { "type": "produced", "item": "brick", "n": 10 },
       "next": "m_bloomery"
     },
     {
@@ -681,7 +853,56 @@
       "id": "m_tools",
       "line": "minute",
       "text": "Recherche les outils de fer : tous les postes vont plus vite.",
-      "when": { "type": "unlocked", "unlock": "outils_fer" }
+      "when": { "type": "unlocked", "unlock": "outils_fer" },
+      "next": "m_flax"
+    },
+    {
+      "id": "m_flax",
+      "line": "minute",
+      "text": "Pose un cueilleur de lin au milieu des fleurs violettes.",
+      "when": { "type": "built", "build": "flaxpicker", "n": 1 },
+      "next": "m_loom"
+    },
+    {
+      "id": "m_loom",
+      "line": "minute",
+      "text": "Pose un métier à tisser : 3 lins font 1 toile.",
+      "when": { "type": "built", "build": "loom", "n": 1 },
+      "next": "m_cloth"
+    },
+    {
+      "id": "m_cloth",
+      "line": "minute",
+      "text": "Fais 10 toiles pour la brouette.",
+      "when": { "type": "produced", "item": "cloth", "n": 10 },
+      "next": "m_barrow"
+    },
+    {
+      "id": "m_barrow",
+      "line": "minute",
+      "text": "Recherche la brouette : les porteurs prennent 15 pièces.",
+      "when": { "type": "unlocked", "unlock": "brouette" },
+      "next": "m_resin"
+    },
+    {
+      "id": "m_resin",
+      "line": "minute",
+      "text": "Pose un résinier au milieu des pins.",
+      "when": { "type": "built", "build": "resintap", "n": 1 },
+      "next": "m_tarpit"
+    },
+    {
+      "id": "m_tarpit",
+      "line": "minute",
+      "text": "Pose une fosse à goudron : 2 résines et 1 charbon font 1 goudron.",
+      "when": { "type": "built", "build": "tarpit", "n": 1 },
+      "next": "m_tar"
+    },
+    {
+      "id": "m_tar",
+      "line": "minute",
+      "text": "Sors ton premier goudron.",
+      "when": { "type": "produced", "item": "tar", "n": 1 }
     },
     {
       "id": "l_rope",
@@ -695,6 +916,13 @@
       "line": "long",
       "text": "5 lingots de fer par minute : une mine, du charbon, un fourneau.",
       "when": { "type": "rate", "item": "iron_ingot", "perMin": 5 },
+      "next": "l_brick"
+    },
+    {
+      "id": "l_brick",
+      "line": "long",
+      "text": "8 briques par minute sans toi.",
+      "when": { "type": "rate", "item": "brick", "perMin": 8 },
       "next": "l_people"
     },
     {
@@ -733,7 +961,7 @@
     {
       "id": "sentier_dame",
       "name": "Le sentier damé",
-      "text": "Les habitants marchent 40 % plus vite sur les sentiers.",
+      "text": "La terre est tassée : les habitants marchent 40 % plus vite sur les sentiers.",
       "cost": [{ "id": "bark", "n": 15 }],
       "seconds": 3,
       "effects": { "walk": 0.4 }
@@ -742,7 +970,7 @@
       "id": "brouette",
       "name": "La brouette",
       "text": "Les porteurs prennent 15 pièces par trajet.",
-      "cost": [{ "id": "bark", "n": 20 }],
+      "cost": [{ "id": "bark", "n": 20 }, { "id": "cloth", "n": 10 }],
       "needs": ["hotte"],
       "seconds": 3,
       "effects": { "carry": 15 }
@@ -949,6 +1177,15 @@
     "ui_route_bridge": "Pont : {n} bois (tu en as {have})",
     "ui_route_wood": "Il faut {n} bois pour le pont, tu en as {have}.",
     "ui_route_erase": "{n} cases à effacer",
-    "ui_no_road": "Aucun chemin ne touche ce bâtiment."
+    "ui_no_road": "Aucun chemin ne touche ce bâtiment.",
+    "ui_left": "Reste {n}",
+    "few_clay": "Pas assez d'argile autour : {n} cases sur {need}.",
+    "few_flax": "Pas assez de lin autour : {n} sur {need}.",
+    "few_pines": "Pas assez de pins autour : {n} sur {need}.",
+    "act_clay": "Tenir le clic : creuser",
+    "act_flax": "Tenir le clic : cueillir",
+    "act_resin": "Tenir le clic : recueillir",
+    "plant_ore_stone": "Pierre",
+    "plant_ore_clay": "Argile"
   }
 }

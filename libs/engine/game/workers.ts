@@ -288,7 +288,7 @@ function takeFromGround(c: Ctx, post: Placed, ex: ExtractorDef): "ok" | "regrow"
     }
     const d = Math.hypot(pl.x - mid.x, pl.y - mid.y);
     if (!best || d < best.d || (d === best.d && (pl.x < best.x || (pl.x === best.x && pl.y < best.y)))) {
-      best = { x: pl.x, y: pl.y, d, n: rule.gives.n, regrow: rule.regrow };
+      best = { x: pl.x, y: pl.y, d, n: pl.n ?? rule.gives.n, regrow: rule.regrow };
     }
   }
   if (!best) return coming ? "regrow" : "gone";
