@@ -28,6 +28,7 @@ import type { EnvMesh, ModelConf, SheetRow } from "@iso-engine/asset/voxelEnv/ty
 import { itemAsset } from "@iso-engine/config/relations.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { canvasFilterStrToValue } from "@iso-game/render/asset/assetUtils.ts";
+import { oreMaterial } from "./oreFx.ts";
 import { envGeometry } from "../../../libs/web/voxelEnvThree.ts";
 import { LEAF_DEFAULTS, LEAF_UV, leafyTree, PLAIN_UV, sprigDepth, sprigSheet } from "../../../libs/3d-web/look/leaves.ts";
 import { BUMP_GLSL } from "../../../libs/3d-web/look/light.ts";
@@ -343,6 +344,8 @@ export class Flora {
   /** The wind: `uTime` set each frame (`tick`), `uWind` 0 = off. */
   readonly wind: WindUniforms = { uTime: { value: 0 }, uWind: { value: 1 } };
   readonly material = floraMaterial(this.wind);
+  /** The ores' own look: grain, cracks and flecks that shine. */
+  readonly oreMaterial = oreMaterial();
   /** The shadows of the trees, cut out like their leaves. */
   readonly depth = sprigDepth();
   /** Label 0 is the cone (an item with no model). */

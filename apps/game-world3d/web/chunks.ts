@@ -1055,7 +1055,7 @@ export class ChunkWorld {
     for (const [key, n] of counts) {
       const label = labels[Math.floor(key / SEEDS)];
       const geo = full ? label.shapes[key % SEEDS] : far(label)!;
-      const mesh = new THREE.InstancedMesh(geo.geo, material, n);
+      const mesh = new THREE.InstancedMesh(geo.geo, label.flat ? this.flora.oreMaterial : material, n);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
       mesh.count = 0;
       mesh.frustumCulled = false;
