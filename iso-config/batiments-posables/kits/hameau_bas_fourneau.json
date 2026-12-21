@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "hameau",
+  "style": "lowpoly",
+  "description": "Age 2: a clay tower with bands, a glowing mouth, bellows, ore and charcoal heaps, ingots (fill), smoke. 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "bas_fourneau"
+  }
+}
