@@ -5,11 +5,11 @@
 import type { Point } from "@iso-engine/game/types.ts";
 import { segmentDistance } from "./aim.ts";
 
-/** Half width of a path, and of its soft edge, in tiles. */
-const HALF = 0.34, SOFT = 0.2;
+/** From the middle of a path to where nothing of it is left, in tiles; its edge is drawn at half of it. */
+const REACH = 0.92;
 
 /**
- * 0 (grass) to 0.95 (trodden earth) at (px, pz). The path runs between the middles of its tiles:
+ * 0 (grass) to 1 (the middle of the path; its edge is at 0.5) at (px, pz). The path runs between the middles of its tiles:
  * neighbours by a side are joined, and by a corner when no side already joins them.
  */
 export function pathStrength(px: number, pz: number, on: (x: number, y: number) => boolean): number {
@@ -25,9 +25,7 @@ export function pathStrength(px: number, pz: number, on: (x: number, y: number) 
       }
     }
   }
-  // an uneven edge, always the same at the same place
-  const rough = 0.06 * Math.sin(px * 5.1 + pz * 2.3) + 0.04 * Math.sin(pz * 9.7 - px * 3.9);
-  return 0.95 * Math.max(0, Math.min(1, (HALF + SOFT + rough - d) / SOFT));
+  return Math.max(0, 1 - d / REACH);
 }
 
 /** The tiles from `a` to `b`, both included, one step at a time (a fast mouse skips no tile). */

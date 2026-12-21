@@ -9,14 +9,14 @@
       "variants": 3,
       "palette": {
         "stone": [
-          "#9fb2c2",
-          "#a8b8c4",
-          "#97aec0"
+          "#8f908b",
+          "#9a9b95",
+          "#868883"
         ],
         "stoneTop": [
-          "#c4d3de",
-          "#cbd7e0",
-          "#bccfdd"
+          "#b4b4ac",
+          "#bdbcb3",
+          "#aaaca6"
         ]
       }
     }

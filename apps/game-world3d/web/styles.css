@@ -142,3 +142,13 @@
 .jeu-prompt { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); padding: 6px 12px; background: var(--bg); border: 1px solid var(--accent); border-radius: 6px; }
 .jeu-panel h2.next { margin-top: 14px; }
 .jeu-recipe.research { grid-template-columns: 1fr auto; }
+
+/* ?jeu : the game alone in the window; a plain cover until the world is drawn */
+.jeu-seul .sidebar, .jeu-seul .inspector, .jeu-seul header.top { display: none !important; }
+.jeu-seul .workspace { display: block !important; height: 100vh !important; }
+.jeu-seul .main, .jeu-seul .scene { width: 100vw !important; height: 100vh !important; }
+.jeu-seul .scene::after {
+  content: "Le monde se prépare…"; position: absolute; inset: 0; z-index: 20; display: grid; place-items: center;
+  font: 600 22px "Segoe UI", system-ui, sans-serif; color: #E8E6E1; background: #1f2a1c; transition: opacity .8s; pointer-events: none;
+}
+.jeu-seul.jeu-pret .scene::after { opacity: 0; }

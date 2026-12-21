@@ -207,7 +207,7 @@ export class GameView {
   }
 
   private pickBuild(id: string): void {
-    const def = this.rules?.builds.find((b) => b.id === id), model = def && modelOf(def);
+    const def = this.rules?.builds.find((b) => b.id === id), model = def && modelOf(def, this.session?.state.nextId);
     if (model) this.setTool({ kind: "build", id, model });
   }
 

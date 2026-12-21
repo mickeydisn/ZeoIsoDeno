@@ -9,14 +9,14 @@
       "variants": 3,
       "palette": {
         "fibre": [
-          "#e6d36a",
-          "#ecdc78",
-          "#dfc95c"
+          "#c9ae62",
+          "#d2b96f",
+          "#bfa458"
         ],
         "fibreB": [
-          "#d4bf49",
-          "#dac957",
-          "#cbb53c"
+          "#b39a4e",
+          "#bba458",
+          "#a88f45"
         ]
       }
     }

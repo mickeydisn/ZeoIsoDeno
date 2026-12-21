@@ -361,6 +361,17 @@ window.addEventListener("keydown", (e) => {
   scene.pan(d[0] * CHUNK, d[1] * CHUNK);
 });
 
+/** `?jeu` in the address: the game alone, in the whole window, without the editor around it. */
+const GAME_ONLY = new URLSearchParams(location.search).has("jeu");
+document.documentElement.classList.toggle("jeu-seul", GAME_ONLY);
+
+/** Walks in as soon as the centre of the world is drawn. */
+function enterGame(): void {
+  if (!world.ready || !world.centre) return void setTimeout(enterGame, 200);
+  scene.play();
+  setTimeout(() => document.documentElement.classList.add("jeu-pret"), 450);
+}
+
 mountAppNav("game-world3d");
 mountHelpToggle("game-world3d");
 rememberSections("game-world3d");
@@ -394,6 +405,7 @@ try {
   select("config").value = first;
   townOf(first);
   load(state.configs[first]);
+  if (GAME_ONLY) enterGame();
 } catch (e) {
   status((e as Error).message, true);
 }

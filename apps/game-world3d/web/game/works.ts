@@ -20,20 +20,21 @@ import type { BuildingMesh } from "../buildings.ts";
 import type { ChunkWorld } from "../chunks.ts";
 import { footprint, footprintSize, placeable, PLACEABLES } from "../placeable.ts";
 import type { Scene3D } from "../scene.ts";
+import { PALETTE } from "../look/palette.ts";
 import { colorOf } from "./icons.ts";
 import { pathStrength } from "./trails.ts";
 
-/** Rules' buildings drawn by a model of another name. */
-const MODELS: Record<string, string> = { campement_a: "hutte" };
 /** Steepest ground under a building, from its lowest to its highest corner (3D units). */
 const MAX_SLOPE = 0.75;
 /** Points per tile side of the drawn paths. */
 const FINE = 5;
-const EARTH = new THREE.Color(0x9a7048);
 
-/** The model of a building of the rules, or null (it cannot be placed yet). */
-export function modelOf(def: BuildDef): string | null {
-  const id = MODELS[def.building] ?? def.building;
+/** The camp's three kinds of huts: building number `n` gets one, always the same. */
+const HUTS = ["hutte", "hutte_tipi", "hutte_mammouth"];
+
+/** The model of a building of the rules (number `n` when it is known), or null: it cannot be placed yet. */
+export function modelOf(def: BuildDef, n = 0): string | null {
+  const id = def.building === "campement_a" ? HUTS[n % HUTS.length] : def.building;
   return PLACEABLES.some((p) => p.id === id) ? id : null;
 }
 
@@ -160,7 +161,7 @@ export class Works {
     const seen = new Set<number>();
     for (const p of s.placed) {
       seen.add(p.id);
-      const def = rules.builds.find((b) => b.id === p.build), model = def && modelOf(def);
+      const def = rules.builds.find((b) => b.id === p.build), model = def && modelOf(def, p.id);
       if (!def || !model) continue;
       const fill = p.built
         ? def.role === "depot" ? Math.round((4 * p.store.reduce((n, x) => n + x.n, 0)) / Math.max(1, def.capacity ?? 1)) * 25 : 100
@@ -238,8 +239,7 @@ export class Works {
         continue;
       }
       for (let i = 0; i < a.length; i++) {
-        const shade = 0.96 + 0.05 * Math.sin(pos[(first + i) * 3] * 1.7) + 0.05 * Math.sin(pos[(first + i) * 3 + 2] * 2.3 + pos[(first + i) * 3]);
-        col.push(EARTH.r * shade, EARTH.g * shade, EARTH.b * shade, a[i]);
+        col.push(1, 1, 1, a[i]);
       }
       for (let j = 0; j < FINE; j++) {
         for (let i = 0; i < FINE; i++) {
@@ -376,7 +376,30 @@ const LOAD_GEO = new THREE.IcosahedronGeometry(0.2, 1);
 const LIGHT_GEO = new THREE.SphereGeometry(0.13, 12, 8);
 const GREEN = new THREE.MeshBasicMaterial({ color: 0x7be05a, depthTest: false });
 const ORANGE = new THREE.MeshBasicMaterial({ color: 0xff9a2e, depthTest: false });
+/** The camp's trodden earth: stains, worn patches, pebbles, and a ragged darker edge (as the roads of groundFx.ts). */
 const PATH_MATERIAL = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+PATH_MATERIAL.onBeforeCompile = (sh) => {
+  sh.uniforms.uEarth = { value: new THREE.Color(PALETTE.road.earth) };
+  sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vPlace;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPlace = position.xz;");
+  sh.fragmentShader = sh.fragmentShader
+    .replace("#include <common>", `#include <common>
+varying vec2 vPlace;
+uniform vec3 uEarth;
+float pHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float pNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(pHash(i), pHash(i + vec2(1.0, 0.0)), u.x), mix(pHash(i + vec2(0.0, 1.0)), pHash(i + vec2(1.0, 1.0)), u.x), u.y);
+}`)
+    .replace("#include <color_fragment>", `
+  vec2 t = vPlace;
+  float edge = vColor.a + (pNoise(t * 5.0) - 0.5) * 0.22 + (pNoise(t * 17.0) - 0.5) * 0.12;
+  vec3 e = uEarth * (0.82 + 0.36 * (pNoise(t * 1.3) * 0.6 + pNoise(t * 4.7 + 3.0) * 0.4));
+  e *= 1.0 + (pNoise(t * 26.0) - 0.5) * 0.26;
+  e *= 1.0 - 0.16 * smoothstep(0.55, 0.75, pNoise(t * 2.3 + 40.0) * 0.6 + pNoise(t * 6.1 + 13.0) * 0.4);
+  e = mix(e, uEarth * 0.6, (1.0 - smoothstep(0.53, 0.6, edge)) * 0.85);
+  diffuseColor.rgb = e;
+  diffuseColor.a = smoothstep(0.47, 0.52, edge);`);
+};
 
 function geometryOf(m: BuildingMesh): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();

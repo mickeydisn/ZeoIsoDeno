@@ -4,14 +4,14 @@
   "style": "lowpoly",
   "description": "A large dome of hides with six tusks",
   "palette": {
-    "hide": "#c2602f",
-    "hideB": "#a64d25",
-    "hideC": "#d9763f",
+    "hide": "#a37a52",
+    "hideB": "#8a6240",
+    "hideC": "#b8926a",
     "dark": "#1d1510",
-    "bone": "#f1e9d2",
+    "bone": "#e6dcc3",
     "stone": "#8a857a",
     "pole": "#5e4630",
-    "paint": "#f2e6c4"
+    "paint": "#9c3f26"
   },
   "params": {
     "kind": "dome",
@@ -34,12 +34,11 @@
       24,
       28
     ],
-    "tusks": 6,
+    "tusks": 14,
     "poles": [
       8,
       10
     ],
-    "paint": 0.15,
     "stitches": 5
   }
 }
