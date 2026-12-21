@@ -145,10 +145,17 @@ vec3 cfApply(vec3 c, vec3 f) {
 }
 `;
 
+/**
+ * The points that the leaves must not hide (the player, the building in hand): place, and radius
+ * of the opening in tiles (0 = none).
+ */
+export const SEE_POINTS = 2;
+
 /** The wind: time (s) and strength (0 = still), shared by the items' material. */
 export interface WindUniforms {
   uTime: { value: number };
   uWind: { value: number };
+  uSee: { value: THREE.Vector4[] };
 }
 
 /**
@@ -198,6 +205,16 @@ float lfNoise(vec3 p) {
 const LEAF_FRAGMENT = /* glsl */ `
   float leafH = 0.0;
   if (vCrown > 0.75) {
+    // the leaves between the camera and a point to see open, with a soft edge; the tree stands
+    vec3 at = -vViewPosition;
+    for (int i = 0; i < SEE_POINTS; i++) {
+      if (uSee[i].w <= 0.0) continue;
+      vec3 see = (viewMatrix * vec4(uSee[i].xyz, 1.0)).xyz;
+      if (at.z < see.z + 0.5) continue; // behind it, or beside it
+      float open = 1.0 - smoothstep(uSee[i].w * 0.45, uSee[i].w, length(at.xy * (see.z / at.z) - see.xy));
+      float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+      if (grain < open * 0.88) discard;
+    }
     vec4 sprig = texture2D(uSprigs, vLeafUv);
     // from far the small holes close: the crown keeps its mass
     vec2 texel = fwidth(vLeafUv) * vec2(1024.0, 256.0);
@@ -230,6 +247,7 @@ export function floraMaterial(wind: WindUniforms): THREE.MeshPhongMaterial {
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = wind.uTime;
     shader.uniforms.uWind = wind.uWind;
+    shader.uniforms.uSee = wind.uSee;
     shader.uniforms.uSprigs = { value: sprigSheet() };
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>\nuniform float uTime;\nuniform float uWind;\nattribute float aCrown;\nattribute vec2 aLeaf;\n${LEAF_VARYINGS}\n${FILTER_GLSL}`)
@@ -253,7 +271,7 @@ export function floraMaterial(wind: WindUniforms): THREE.MeshPhongMaterial {
 #endif`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\nuniform sampler2D uSprigs;\n${LEAF_VARYINGS}\n${BUMP_GLSL}\n${LEAF_GLSL}`)
+      .replace("#include <common>", `#include <common>\n#define SEE_POINTS ${SEE_POINTS}\nuniform vec4 uSee[SEE_POINTS];\nuniform sampler2D uSprigs;\n${LEAF_VARYINGS}\n${BUMP_GLSL}\n${LEAF_GLSL}`)
       .replace("#include <color_fragment>", `#include <color_fragment>\n${LEAF_FRAGMENT}`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
   // a sprig is lit as the crown it sits on, whichever side is seen
@@ -344,7 +362,7 @@ export interface VoxelEnvFiles {
 
 export class Flora {
   /** The wind: `uTime` set each frame (`tick`), `uWind` 0 = off. */
-  readonly wind: WindUniforms = { uTime: { value: 0 }, uWind: { value: 1 } };
+  readonly wind: WindUniforms = { uTime: { value: 0 }, uWind: { value: 1 }, uSee: { value: Array.from({ length: SEE_POINTS }, () => new THREE.Vector4()) } };
   readonly material = floraMaterial(this.wind);
   /** The ores' own look: grain, cracks and flecks that shine. */
   readonly oreMaterial = oreMaterial();

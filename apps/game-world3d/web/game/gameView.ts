@@ -101,8 +101,6 @@ export class GameView {
   /** Four corners round what is aimed at (yellow, or red when it is too far). */
   private square = new THREE.LineLoop(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(12), 3)), new THREE.LineBasicMaterial({ color: WHITE, transparent: true, opacity: 0.5, depthTest: false }));
   /** Last things the effects looked at: when they change the trees in the way are looked for again. */
-  private lowKey = "";
-  private lowAt = 0;
 
   constructor(private scene: Scene3D, private host: HTMLElement, readonly worldId: () => string, private store: Storage = localStorage) {
     this.world = scene.world;
@@ -692,7 +690,7 @@ export class GameView {
       else if (pl.view !== "top" && this.aim.plant) hud.prompt(`${plantName(rules, this.aim.plant.sheet, this.aim.plant.label)} · F`);
       else hud.prompt("");
     } else hud.prompt("");
-    this.clearTheWay(dt);
+    this.clearTheWay();
   }
 
   /** The plant under the mouse (top view) or in front of the player (on foot), and the tile under the mouse. */
@@ -853,32 +851,12 @@ export class GameView {
     hud.tip(tip, this.mouse.x - r.left, this.mouse.y - r.top);
   }
 
-  /** Top view: the trees between the camera and the player, and between it and what is aimed at, sink. */
-  private clearTheWay(dt: number): void {
-    const pl = this.scene.player;
-    if (pl.view !== "top") {
-      if (this.lowKey) {
-        this.lowKey = "";
-        this.fx.lower([]);
-      }
-      return;
-    }
-    this.lowAt += dt;
-    const a = this.aim.point;
-    const key = `${Math.floor(pl.pos.x)},${Math.floor(pl.pos.z)}|${a ? `${Math.floor(a.x)},${Math.floor(a.z)}` : ""}|${this.world.plantsEpoch}`;
-    if (key === this.lowKey || this.lowAt < 0.1) return;
-    this.lowKey = key;
-    this.lowAt = 0;
-    const list = this.world.plantInstances(pl.pos.x - 1.8, pl.pos.z - 0.6, pl.pos.x + 1.8, pl.pos.z + 4.6);
-    if (a) {
-      const keep = this.aim.plant;
-      const fp = keep ? this.placeOf(keep) : null;
-      for (const p of this.world.plantInstances(a.x - 1.6, a.z - 0.6, a.x + 1.6, a.z + 4.6)) {
-        // the aimed plant itself stays whole
-        if (!(fp && Math.hypot(p.x - fp.x, p.z - fp.z) < 0.9)) list.push(p);
-      }
-    }
-    this.fx.lower(list);
+  /** Top view: the leaves open in front of the player, and in front of the building in hand. The trees stand. */
+  private clearTheWay(): void {
+    const pl = this.scene.player, top = pl.view === "top", a = this.tool ? this.aim.point : null;
+    this.world.setSee(0, pl.pos.x, pl.pos.y + 0.6, pl.pos.z, top ? 1.7 : 0);
+    if (a) this.world.setSee(1, a.x, a.y + 0.3, a.z, top ? 2.6 : 0);
+    else this.world.setSee(1, 0, 0, 0, 0);
   }
 
   // ---------- the mouse and the keys ----------
