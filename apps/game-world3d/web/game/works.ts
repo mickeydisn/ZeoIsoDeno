@@ -481,12 +481,6 @@ export class Works {
     return { discs, boxes };
   }
 
-  /** The place of a building on the screen helpers: its middle, a little up. */
-  topOf(p: Placed): THREE.Vector3 | null {
-    const o = this.shown.get(p.id);
-    return o ? o.mesh.position.clone().add(new THREE.Vector3(0.5, 1, 0.5)) : null;
-  }
-
   /** Another world, or no game: everything goes. */
   clear(): void {
     for (const [id, o] of [...this.shown]) this.drop(id, o);

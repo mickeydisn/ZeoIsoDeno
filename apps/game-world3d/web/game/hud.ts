@@ -147,10 +147,6 @@ export class Hud {
     this.flowsPanel.close();
   }
 
-  get flowsOpen(): boolean {
-    return this.flowsPanel.open;
-  }
-
   /** Key B: the inventory, on the buildings. */
   toggleBuilds(): void {
     if (this.bagWin.isOpen) this.bagWin.close();
@@ -269,10 +265,6 @@ export class Hud {
     this.msg.className = `jeu-msg show ${kind}`;
     clearTimeout(this.msgTimer);
     this.msgTimer = window.setTimeout(() => (this.msg.className = "jeu-msg"), MESSAGE_SECONDS * 1000);
-  }
-
-  get messageText(): string {
-    return this.msg.classList.contains("show") ? this.msg.textContent ?? "" : "";
   }
 
   /** "+3 Bois" rises over the bar; gains of the same item in a row add up. */
