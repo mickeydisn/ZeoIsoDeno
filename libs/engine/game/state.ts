@@ -12,6 +12,7 @@
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
 import { buildOn } from "./building.ts";
+import { cloneForTick } from "./clone.ts";
 import type { Ctx } from "./ctx.ts";
 import { add, canAdd, count, emptyInventory, missing, pay, remove, resize, room } from "./inventory.ts";
 import { centerOf, route, tileKey } from "./graph.ts";
@@ -156,10 +157,18 @@ function oreLocked(s: GameState, rules: Rules, item: string): boolean {
 /**
  * Routes between buildings are kept from one tick to the next, because a tick changes neither the
  * paths nor the buildings. The memory belongs to a state: it is found again from the `paths` of the
- * state that comes back from `reduce`, and only if its `placed` list is the same one. Any other
- * action (a build, a path...) starts again from nothing. It only saves time: it never changes a result.
+ * state that comes back from `reduce`, and only if its `placed` list is the same one. A tick and the
+ * actions of KEEPS_ROUTES hand the memory on; a build, a path, a stamp... start again from nothing. It only saves time: it never changes a result.
  */
 const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<Ctx["routes"]> }>();
+
+/** The actions that change neither the path tiles nor the cells of a building: the routes kept stay true after them. */
+const KEEPS_ROUTES = new Set<Action["type"]>([
+  "tick", "work", "harvest", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free",
+]);
+
+/** `fast: false` makes a tick copy the whole state like the other actions (the test compares the two). */
+export const TICK_CLONE = { fast: true };
 
 export function reduce(
   state: GameState,
@@ -175,7 +184,8 @@ export function reduce(
     }
     return { state: { ...state, player: { x: action.x, y: action.y } }, events: [] };
   }
-  const c: Ctx = { s: structuredClone(state), rules, events: [], view };
+  // time changes little of the state: a tick copies only that (see clone.ts); the other actions copy everything
+  const c: Ctx = { s: action.type === "tick" && TICK_CLONE.fast ? cloneForTick(state) : structuredClone(state), rules, events: [], view };
   const memory = ROUTE_MEMORY.get(state.paths);
   if (memory && memory.placed === state.placed) c.routes = memory.routes;
   try {
@@ -194,7 +204,7 @@ export function reduce(
     };
   }
   updateObjectives(c);
-  if (action.type === "tick" && c.routes) ROUTE_MEMORY.set(c.s.paths, { placed: c.s.placed, routes: c.routes });
+  if (KEEPS_ROUTES.has(action.type) && c.routes) ROUTE_MEMORY.set(c.s.paths, { placed: c.s.placed, routes: c.routes });
   return { state: c.s, events: c.events };
 }
 
