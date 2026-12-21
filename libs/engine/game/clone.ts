@@ -26,6 +26,7 @@ function citizen(z: Citizen): Citizen {
   const q: Citizen = { ...z };
   if (z.carry) q.carry = { ...z.carry };
   if (z.trip) q.trip = { ...z.trip };
+  if (z.target) q.target = { ...z.target };
   return q;
 }
 
