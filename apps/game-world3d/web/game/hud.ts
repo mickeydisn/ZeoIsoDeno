@@ -16,6 +16,7 @@ import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { colorOf, iconUrl } from "./icons.ts";
 import { Alerts } from "./alerts.ts";
 import { BagWindow } from "./bagWindow.ts";
+import { Journal } from "./journal.ts";
 import { buildIconUrl } from "./buildIcons.ts";
 import type { Hotbar } from "./hotbar.ts";
 import { HotbarView } from "./hotbarView.ts";
@@ -73,6 +74,7 @@ export class Hud {
   private state: GameState | null = null;
   private alerts: Alerts;
   private bagWin: BagWindow;
+  private journal: Journal;
   private hotbar: Hotbar | null = null;
   private hotbarView: HotbarView;
   private flowsPanel: FlowsPanel;
@@ -89,10 +91,11 @@ export class Hud {
       sort: () => this.on.sort(),
       newGame: () => this.on.newGame(),
     });
+    this.journal = new Journal(rules, say);
     this.alerts = new Alerts(say, (id) => this.on.goTo(id));
     this.flowsPanel = new FlowsPanel(rules, say);
     this.hotbarView = new HotbarView(rules, say, { use: (i) => this.on.slot(i), clear: (i) => this.on.clearSlot(i) });
-    this.root.append(this.alerts.root, this.flowsPanel.root, this.hotbarView.root, this.objectives, this.msg, this.queue, this.gains, this.bar, this.keys, this.builds, this.promptEl, this.bagWin.root, this.tipEl, this.hold);
+    this.root.append(this.alerts.root, this.flowsPanel.root, this.hotbarView.root, this.objectives, this.msg, this.queue, this.gains, this.bar, this.keys, this.builds, this.promptEl, this.bagWin.root, this.journal.root, this.journal.cheer, this.tipEl, this.hold);
     this.builds.addEventListener("click", (e) => this.buildClick(e.target as HTMLElement));
     host.append(this.root);
     // la file de fabrication : clics délégués, pour survivre aux redessins
@@ -107,6 +110,7 @@ export class Hud {
     if (!on) {
       this.closePanel();
       this.closeFlows();
+      this.closeJournal();
     }
   }
 
@@ -118,6 +122,20 @@ export class Hud {
   togglePanel(): void {
     this.bagWin.toggle();
     if (this.state) this.bagWin.render(this.state);
+  }
+
+  /** Ouvre ou ferme le journal des quêtes (touche J). */
+  toggleJournal(): void {
+    this.journal.toggle();
+  }
+
+  closeJournal(): void {
+    this.journal.close();
+  }
+
+  /** Une quête finie se fête deux secondes à l'écran. */
+  celebrate(text: string): void {
+    this.journal.celebrate(text);
   }
 
   /** Ouvre ou ferme le panneau de production (touche P). */
@@ -208,6 +226,7 @@ export class Hud {
     this.drawBuilds(s);
     this.hotbarView.render(this.hotbar, this.tool, s);
     this.bagWin.render(s);
+    this.journal.render(s);
     // les alertes quatre fois par seconde, le panneau de production une fois
     const now = performance.now(), dt = Math.min(1, (now - this.lastT) / 1000);
     this.lastT = now;

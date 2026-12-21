@@ -549,7 +549,7 @@ export class GameView {
           break;
         case "objectiveDone": {
           const o = this.rules.objectives.find((x) => x.id === e.id);
-          if (o) hud.message(say(this.rules, "ui_done", { text: o.text }), "good");
+          if (o) hud.celebrate(o.text);
           break;
         }
         case "ageUp":
@@ -823,11 +823,13 @@ export class GameView {
       } else if (e.code === "KeyC" && !e.repeat) this.setTool(this.tool?.kind === "path" ? null : { kind: "path" });
       else if (e.code === "KeyR" && !e.repeat && this.tool) this.turn = (this.turn + (e.shiftKey ? 3 : 1)) % 4;
       else if (e.code === "KeyP" && !e.repeat) this.hud?.toggleFlows();
+      else if (e.code === "KeyJ" && !e.repeat) this.hud?.toggleJournal();
       else if (e.code === "Escape") {
         if (this.tool) this.setTool(null);
         else {
           this.hud?.closePanel();
           this.hud?.closeFlows();
+          this.hud?.closeJournal();
         }
       }
       else if (e.code === "KeyF") this.holding = true;

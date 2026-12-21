@@ -217,3 +217,26 @@
 .jeu-bag .cost .no { color: var(--bad); }
 .jeu-bag .foot, .jeu-bag .confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: auto; }
 .jeu-bag .confirm p { margin: 0; flex-basis: 100%; }
+
+/* journal des quêtes (J) et fête d'une quête finie */
+.jeu-journal { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(620px, 94%); max-height: 86%; overflow: auto; padding: 14px 18px; background: rgba(31, 35, 41, .96); border: 1px solid var(--line); border-radius: 10px; pointer-events: auto; }
+.jeu-journal[hidden], .jeu-cheer[hidden] { display: none; }
+.jeu-journal .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.jeu-journal .head h2 { margin: 0; }
+.jeu-journal .small, .jeu-journal small { color: var(--dim); font-size: 14px; }
+.jeu-journal .line h3 { margin: 14px 0 4px; }
+.jeu-journal .quest { display: grid; grid-template-columns: 26px 1fr auto; gap: 2px 8px; align-items: start; padding: 6px 4px; border-top: 1px solid var(--line); }
+.jeu-journal .quest u { text-decoration: none; font-weight: 700; text-align: center; }
+.jeu-journal .quest .what { display: flex; flex-direction: column; }
+.jeu-journal .quest.done { color: var(--ok); }
+.jeu-journal .quest.done .t { text-decoration: line-through; text-decoration-color: rgba(143, 208, 106, .5); }
+.jeu-journal .quest.now { background: rgba(242, 163, 58, .1); border-left: 4px solid var(--accent); }
+.jeu-journal .quest.now u { color: var(--accent); }
+.jeu-journal .quest.later { color: var(--dim); opacity: .6; }
+.jeu-journal .quest .n { color: var(--dim); font-variant-numeric: tabular-nums; }
+.jeu-journal .quest .bar { grid-column: 2 / -1; }
+.jeu-cheer { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: min(560px, 92%); padding: 12px 20px; background: rgba(33, 52, 28, .94); border: 2px solid #8fd06a; border-radius: 8px; pointer-events: none; animation: jeu-cheer 2s ease-out forwards; }
+.jeu-cheer u { text-decoration: none; font-size: 28px; font-weight: 700; color: #8fd06a; }
+.jeu-cheer small { display: block; color: #b9e6a0; font-size: 14px; }
+.jeu-cheer b { font-size: 16px; }
+@keyframes jeu-cheer { 0% { opacity: 0; transform: translate(-50%, -14px) scale(.96); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.03); } 22% { transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }

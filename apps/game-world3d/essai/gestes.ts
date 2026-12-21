@@ -301,6 +301,25 @@ try {
   check("clic sur la réserve : une pile prise", (await invStock()) < invN0, [invN0, await invStock()]);
   await press("Escape");
 
+  // ---------- quêtes (J) ----------
+  await press("KeyJ");
+  await wait(300);
+  const jOuvert = await ev(() => !document.querySelector<HTMLElement>(".jeu-journal")!.hidden);
+  const jQuetes = await ev(() => [...document.querySelectorAll(".jeu-journal .quest")].map((q: any) => q.className));
+  check("J ouvre le journal : faites, en cours, à venir", jOuvert && jQuetes.some((c: string) => c.includes("done")) && jQuetes.some((c: string) => c.includes("now")) && jQuetes.some((c: string) => c.includes("later")), jQuetes);
+  const jAide = await ev(() => document.querySelector(".jeu-journal .quest.now small")?.textContent);
+  check("la quête en cours dit quelle touche utiliser", !!jAide && jAide.length > 10, jAide);
+  await shot("quetes-01-journal");
+  await press("KeyJ");
+  // une quête qui se finit : la fête dure deux secondes, le jeu n'est pas bloqué
+  await ev(() => { const j = (globalThis as any).__jeu; j.session.state.stats.produced.stone = 3; j.session.dispatch({ type: "tick", dt: 0.25 }); });
+  await wait(500);
+  const fete = await ev(() => { const c = document.querySelector<HTMLElement>(".jeu-cheer")!; return { visible: !c.hidden, bloque: getComputedStyle(c).pointerEvents, txt: c.textContent }; });
+  check("quête finie : la bannière s'affiche sans prendre la souris", fete.visible && fete.bloque === "none", fete);
+  await shot("quetes-02-fete");
+  await wait(2200);
+  check("la bannière part après 2 secondes", await ev(() => document.querySelector<HTMLElement>(".jeu-cheer")!.hidden));
+
   // ---------- images par seconde ----------
   const fps = await ev(() => new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; performance.now() - t0 > 3000 ? res(Math.round(n / 3)) : requestAnimationFrame(f); }; requestAnimationFrame(f); }));
   console.log("IMAGES/S", fps);

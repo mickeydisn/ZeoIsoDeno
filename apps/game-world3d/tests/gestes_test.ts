@@ -15,6 +15,7 @@ import { alertsOf, MAX_ALERTS } from "../web/game/alerts.ts";
 import { rowsOf } from "../web/game/flowsPanel.ts";
 import { Hotbar, hotbarKey, PATH, SLOTS } from "../web/game/hotbar.ts";
 import { clickAmount, sortBag, tabOf, useCode } from "../web/game/bagLogic.ts";
+import { chainOf, isNextAge, questsOf } from "../web/game/quests.ts";
 import { History, HISTORY_SIZE, type Piece } from "../web/game/undo.ts";
 
 const text = await Deno.readTextFile(new URL("../../../iso-config/game-rules/prehistoire.json", import.meta.url));
@@ -217,4 +218,27 @@ Deno.test("sac : Ranger réunit les piles, les fabrications ont leur onglet, un 
 
 Deno.test("textes : jamais d'accent abîmé dans le fichier de règles", () => {
   for (const [code, t] of Object.entries(rules.texts)) assert(!/Ã|Â|�/.test(t), code);
+});
+
+Deno.test("quêtes : les objectifs du fichier, faits, en cours, à venir ; l'âge suivant reste caché", () => {
+  const s = game();
+  s.state.done = [];
+  let q = questsOf(s.state, rules);
+  // toutes les quêtes du fichier, chacune une fois, en chaînes
+  assertEquals(q.map((x) => x.id).sort(), rules.objectives.map((o) => o.id).sort());
+  for (const line of ["minute", "long", "phase"] as const) assertEquals(q.filter((x) => x.line === line && x.state === "now").length, 1, line);
+  assertEquals(q.find((x) => x.line === "minute" && x.state === "now")!.id, chainOf(rules, "minute")[0].id);
+  assert(q.filter((x) => x.line === "minute" && x.state === "later").length > 5);
+  // une quête faite passe en « done », la suivante devient « now » avec son avancement
+  s.dispatch({ type: "tick", dt: 0.25 });
+  s.state.stats.produced.wood = 5;
+  s.dispatch({ type: "tick", dt: 0.25 });
+  q = questsOf(s.state, rules);
+  assertEquals(q.find((x) => x.id === "m_wood")!.state, "done");
+  assertEquals(q.find((x) => x.id === "m_stone")!.state, "now");
+  assert(q.every((x) => x.help.startsWith("quest_help_") && x.help in rules.texts), "chaque quête a sa phrase d'aide");
+  // le texte de l'âge suivant : une quête à venir qui demande une cabane (âge 2) est cachée
+  const cabin = { id: "x", line: "minute" as const, text: "Pose une cabane de bois", when: { type: "built" as const, build: "cabane_a", n: 1 } };
+  assert(isNextAge(cabin, s.state, rules));
+  assert(!isNextAge({ ...cabin, when: { type: "built" as const, build: "hut", n: 1 } }, s.state, rules));
 });

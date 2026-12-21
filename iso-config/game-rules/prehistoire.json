@@ -494,6 +494,22 @@
     "item_use_rope": "Sert aux postes et aux outils.",
     "item_use_tablet": "Du savoir gravé : sert à chercher.",
     "item_use_axe": "Coupe les arbres 2 fois plus vite.",
-    "item_use_default": "Une ressource du monde."
+    "item_use_default": "Une ressource du monde.",
+    "ui_journal": "Quêtes",
+    "ui_quests_done": "Faites : {n} sur {total}",
+    "ui_quest_done": "Quête finie !",
+    "ui_quest_hidden": "À découvrir plus tard.",
+    "ui_line_minute": "Pas à pas",
+    "ui_line_long": "Le campement tout seul",
+    "ui_line_phase": "L'âge suivant",
+    "quest_help_produced": "Va près d'un arbre ou d'un rocher et tiens le clic.",
+    "quest_help_crafted": "Touche E : ouvre le sac, puis clique sur Fabriquer.",
+    "quest_help_built": "Touche B : choisis le bâtiment, clique pour le poser, tiens E pour le bâtir.",
+    "quest_help_population": "Un feu et une hutte attirent un habitant.",
+    "quest_help_employed": "Touche C : trace un sentier du poste à la hutte.",
+    "quest_help_unlocked": "Touche E, onglet Savoir : clique sur Rechercher.",
+    "quest_help_age": "Touche B : bâtis le Totem du clan.",
+    "quest_help_rate": "Touche P : regarde ce que tes postes font par minute.",
+    "quest_help_automated": "Touche P : regarde ce que tes postes font par minute."
   }
 }
