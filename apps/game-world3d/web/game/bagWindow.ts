@@ -10,10 +10,11 @@ import { h } from "../../../../libs/web/dom.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
-import type { BuildDef, GameState, Recipe, Rules } from "@iso-engine/game/types.ts";
+import type { BuildDef, GameState, Placed, Recipe, Rules } from "@iso-engine/game/types.ts";
 import { clickAmount, type Tab, TABS, tabOf, useCode } from "./bagLogic.ts";
 import { buildIconUrl } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
+import { cycleOf, machineBody, statusLine } from "./machine.ts";
 import { modelOf } from "./works.ts";
 
 type Say = (code: string, vars?: Record<string, string | number>) => string;
@@ -69,7 +70,7 @@ export class BagWindow {
     return !this.root.hidden;
   }
 
-  /** Opens it; with `depot`, that reserve's content on the right. */
+  /** Opens it; with `depot`, that building (a reserve, a post, a workshop, a relay) on the right. */
   open(depot: number | null = null): void {
     this.depotId = depot;
     this.root.hidden = false;
@@ -100,11 +101,14 @@ export class BagWindow {
     if (!this.isOpen) return;
     const depot = this.depotId === null ? null : s.placed.find((p) => p.id === this.depotId) ?? null;
     if (this.depotId !== null && !depot) return this.close(); // the reserve was taken back
-    const key = JSON.stringify([s.inventory, s.tools, s.age, s.unlocks, depot?.store, this.group, this.page, s.placed.length, this.page === "self" ? Math.floor(s.time / 5) : 0]);
+    const key = JSON.stringify([s.inventory, s.tools, s.age, s.unlocks, depot?.store, depot && this.beat(s, depot), this.group, this.page, s.placed.length, this.page === "self" ? Math.floor(s.time / 5) : 0]);
+    if (depot) this.right.querySelectorAll<HTMLElement>("[data-cycle]").forEach((el) => (el.style.width = `${cycleOf(this.rules, depot) * 100}%`));
     if (key === this.key) return;
     this.key = key;
+    const role = depot && this.rules.builds.find((b) => b.id === depot.build)?.role;
     this.drawBag(s, !!depot);
-    if (depot) this.drawDepot(s, depot.build, depot.store);
+    if (depot && role === "depot") this.drawDepot(s, depot);
+    else if (depot) this.right.replaceChildren(h("div", { class: "bar" }, h("h2", {}, this.rules.builds.find((b) => b.id === depot.build)?.name ?? ""), this.cross()), ...machineBody(s, this.rules, this.say, depot), h("p", { class: "help" }, this.say("ui_machine_hint")));
     else if (this.page === "self") this.drawSelf(s);
     else this.drawCraft(s);
   }
@@ -126,11 +130,18 @@ export class BagWindow {
     );
   }
 
-  private drawDepot(s: GameState, build: string, store: { id: string; n: number }[]): void {
+  /** What makes the window of a building be drawn again: its stocks, its people, and the numbers every second. */
+  private beat(s: GameState, p: Placed): unknown[] {
+    return [Math.floor(s.time), p.input, p.worker];
+  }
+
+  private drawDepot(s: GameState, p: Placed): void {
+    const { build, store } = p;
     const def = this.rules.builds.find((b) => b.id === build), full = store.reduce((n, x) => n + x.n, 0), cap = def?.capacity ?? 0;
     const cells = Math.max(ROWS * COLS, store.length);
     this.right.replaceChildren(
       h("div", { class: "bar" }, h("h2", {}, def?.name ?? ""), h("span", {}, `${full} / ${cap}`), this.cross()),
+      statusLine(s, this.rules, this.say, p),
       h("div", { class: "fill" }, h("i", { style: { width: `${cap ? Math.min(100, (100 * full) / cap) : 0}%` } })),
       h("div", { class: "col depot" }, h("div", { class: "grid" }, ...Array.from({ length: cells }, (_, i) => (store[i] ? this.square(iconUrl(store[i].id), store[i].n, { item: store[i].id, take: store[i].id }) : this.square(null, null))))),
       h("p", { class: "help" }, this.say("ui_depot_hint")),
@@ -261,6 +272,8 @@ export class BagWindow {
       this.close();
       this.on.path();
     } else if (d.sort) this.on.sort();
+    else if (this.depotId !== null && d.pour) this.on.deposit(this.depotId, d.pour, count(s.inventory, d.pour));
+    else if (this.depotId !== null && d.empty) this.on.take(this.depotId, d.empty, s.placed.find((p) => p.id === this.depotId)?.store.find((x) => x.id === d.empty)?.n ?? 0);
     else if (this.depotId !== null && d.take) {
       const have = s.placed.find((p) => p.id === this.depotId)?.store.find((x) => x.id === d.take)?.n ?? 0;
       this.on.take(this.depotId, d.take, clickAmount(this.rules, d.take, have, times > 1));

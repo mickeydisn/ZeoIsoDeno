@@ -31,6 +31,7 @@ import { PlantFx } from "./plantFx.ts";
 import { GameSession } from "./session.ts";
 import { lineTiles } from "./trails.ts";
 import { History, type Piece } from "./undo.ts";
+import { hasWindow } from "./machine.ts";
 import type { Guide } from "./tutorial.ts";
 import { TutorialView } from "./tutorialView.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
@@ -493,6 +494,21 @@ export class GameView {
   }
 
   /** L'info-bulle du bâtiment sous la souris, après 0,4 s : le nom, le débit par minute, et la cause s'il est arrêté. */
+  private windowOf(p: Placed): boolean {
+    return hasWindow(this.rules!.builds.find((b) => b.id === p.build));
+  }
+
+  /** Ctrl + click: all that the building takes goes in and what it made comes out; with the right button a reserve is emptied. */
+  private swap(p: Placed, out: boolean): void {
+    const s = this.session!, def = this.rules!.builds.find((b) => b.id === p.build);
+    const has = (item: string) => count(s.state.inventory, item);
+    if (def?.workshop) {
+      for (const o of [...p.store]) this.act({ type: "take", id: p.id, item: o.id, n: o.n });
+      for (const i of def.workshop.in) if (has(i.id) && (p.input.find((x) => x.id === i.id)?.n ?? 0) < def.workshop.inCap) this.act({ type: "deposit", id: p.id, item: i.id, n: has(i.id) });
+    } else if (def?.role === "depot" && out) { for (const o of [...p.store]) this.act({ type: "take", id: p.id, item: o.id, n: o.n }); }
+    else if (def?.role === "depot") { for (const id of new Set(s.state.inventory.slots.map((x) => x.id))) this.act({ type: "deposit", id: p.id, item: id, n: has(id) }); }
+  }
+
   private buildingTip(p: Placed, rules: Rules, s: GameSession, hud: Hud, dt: number): void {
     const key = `b${p.id}`;
     if (key !== this.dwellKey) {
@@ -510,7 +526,7 @@ export class GameView {
     else if (def.role === "post" || def.workshop) {
       const item = def.extractor ? nameOf(rules, def.extractor.item) : def.workshop ? nameOf(rules, def.workshop.out[0]?.id ?? "") : "";
       line = say(rules, "ui_rate", { n: f?.producedPerMin ?? 0, item });
-      if (cause) hint = cause;
+      hint = cause || `${say(rules, "ui_open")} · ${hint}`;
     } else if (def.role === "depot") {
       line = say(rules, "ui_store", { n: p.store.reduce((n, x) => n + x.n, 0), need: def.capacity ?? 0 });
       hint = cause || `${say(rules, "ui_open")} · ${hint}`;
@@ -519,7 +535,7 @@ export class GameView {
     hud.tip({ name: def.name, gives: line, hint, far: !!cause, item: null }, this.mouse.x - r.left, this.mouse.y - r.top);
   }
 
-  private down(button: number, shift = false): void {
+  private down(button: number, shift = false, ctrl = false): void {
     const s = this.session, tile = this.aim.tile;
     if (!s) return;
     if (this.tool?.kind === "path") {
@@ -541,11 +557,12 @@ export class GameView {
       this.series = { pieces: [piece], last: a.cells![0], one, keep: shift, moved: false };
     } else {
       const p = this.scene.player.view === "top" ? this.hovered() : null;
-      if (button === 2 && p) {
+      if (ctrl && p?.built && this.windowOf(p)) this.swap(p, button === 2);
+      else if (button === 2 && p) {
         const piece: Piece = { id: p.id, build: p.build, x: p.x, y: p.y, r: p.r, cells: p.cells.map((c) => ({ ...c })) };
         if (s.dispatch({ type: "dismantle", id: p.id }).some((e) => e.type === "dismantled")) this.history.record({ kind: "taken", pieces: [piece] });
       }
-      else if (button === 0 && p?.built && this.rules!.builds.find((b) => b.id === p.build)?.role === "depot") this.hud?.openDepot(p.id);
+      else if (button === 0 && p?.built && this.windowOf(p)) this.hud?.openDepot(p.id);
       else if (button === 0 && !p) this.holding = true;
     }
   }
@@ -927,7 +944,7 @@ export class GameView {
     c.addEventListener("pointerdown", (e) => {
       if ((e.button === 0 || e.button === 2) && this.scene.mode === "player") {
         this.mouse = { x: e.clientX, y: e.clientY, inside: true };
-        this.down(e.button, e.shiftKey);
+        this.down(e.button, e.shiftKey, e.ctrlKey);
       }
     });
     const stop = () => {

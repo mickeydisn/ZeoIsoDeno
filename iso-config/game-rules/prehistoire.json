@@ -1165,7 +1165,7 @@
     "ui_batch": "Fabrication : {n} %",
     "ui_porters": "{n} porteurs",
     "ui_feed": "Déposer à la main",
-    "ui_working": "Atelier en marche",
+    "ui_working": "Au travail.",
     "ui_research_done": "Recherche finie : {name}",
     "plant_ore_iron": "Minerai de fer",
     "plant_ore_copper": "Minerai de cuivre",
@@ -1199,7 +1199,7 @@
     "ui_click_place": "Clic : le poser",
     "ui_help": "les touches",
     "ui_path_what": "Relie tes bâtiments : les habitants passent par là.",
-    "ui_help_keys": "ZQSD = marcher | Maj = courir | Clic = récolter, poser | E = sac et fabrication | B = bâtiments | C = sentier | T = recherche | J = quêtes | P = production | 1 à 9 = barre rapide | A = prendre le même bâtiment | R = tourner | Ctrl Z = annuler | V = changer de vue | Échap = pause",
+    "ui_help_keys": "ZQSD = marcher | Maj = courir | Clic = récolter, poser | Ctrl clic = remplir ou vider un bâtiment | E = sac et fabrication | B = bâtiments | C = sentier | T = recherche | J = quêtes | P = production | 1 à 9 = barre rapide | A = prendre le même bâtiment | R = tourner | Ctrl Z = annuler | V = changer de vue | Échap = pause",
     "ui_self": "Personnage",
     "ui_opens_research": "Fermé : recherche « {name} »",
     "ui_opens_age": "Fermé : âge {n}",
@@ -1250,6 +1250,17 @@
     "tuto_leave": "Passer le tuto",
     "tuto_ok": "Compris",
     "tuto_end": "Ton campement travaille tout seul",
-    "tuto_end_do": "Un habitant coupe le bois et le range sans toi. Maintenant, agrandis : J montre la suite, T ouvre les recherches."
+    "tuto_end_do": "Un habitant coupe le bois et le range sans toi. Maintenant, agrandis : J montre la suite, T ouvre les recherches.",
+    "ui_ready": "Prête à recevoir et à donner.",
+    "ui_pour": "Clic : y mettre {item} de ton sac",
+    "ui_empty_it": "Clic : prendre {item}",
+    "ui_pace": "Rythme",
+    "ui_pace_n": "{n} / {max} par minute",
+    "ui_workers": "Qui travaille ici",
+    "ui_nobody": "Personne pour le moment",
+    "ui_carries": "porte {n} {item}",
+    "ui_on_way": "en route",
+    "ui_at_work": "au travail",
+    "ui_machine_hint": "Ctrl + clic sur un bâtiment : tout y mettre et tout prendre, sans ouvrir la fenêtre."
   }
 }

@@ -198,6 +198,18 @@
 .jeu-bag .fill { height: 6px; background: #111; overflow: hidden; }
 .jeu-bag .fill i { display: block; height: 100%; background: var(--accent); }
 .jeu-bag .help { margin: 0; color: var(--dim); }
+.jeu-bag .health { display: flex; align-items: center; gap: 10px; padding: 7px 10px; background: #1c1c1c; box-shadow: var(--sink); }
+.jeu-bag .health u { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+.jeu-bag .make { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px 8px; background: #1c1c1c; box-shadow: var(--sink); }
+.jeu-bag .make .side { display: flex; gap: 4px; }
+.jeu-hud .jeu-bag .cell.big { width: 62px; height: 62px; }
+.jeu-bag .run { flex: 1; max-width: 170px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--dim); }
+.jeu-bag .run .fill { width: 100%; }
+.jeu-bag .pic { width: 104px; height: 104px; background: center / contain no-repeat; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .6)); }
+.jeu-bag .make .fill, .jeu-bag .pace .fill { height: 14px; box-shadow: inset 0 1px 3px #000; }
+.jeu-bag .make .fill i, .jeu-bag .pace .fill i { background: linear-gradient(#8fd06a, #5b9a3c); }
+.jeu-bag .pace { display: flex; align-items: center; gap: 12px; }
+.jeu-bag .pace .fill { flex: 1; }
 .jeu-bag .info-box { position: absolute; left: 0; top: 0; z-index: 3; width: max-content; min-width: 210px; max-width: 320px; padding: 0 0 8px; background: var(--frame); border: 1px solid #0d0d0d; border-radius: 2px; box-shadow: 0 8px 24px rgba(0, 0, 0, .75); pointer-events: none; }
 .jeu-bag .info-box h4 { margin: 0 0 6px; padding: 6px 10px; background: #e8cf9f; color: #1a140c; font-size: 15px; }
 .jeu-bag .info-box p { margin: 3px 10px; }
