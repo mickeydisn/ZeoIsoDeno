@@ -28,10 +28,30 @@ app.use(async (ctx: any, next: any) => {
     if (g) ctx.response.body += `\n;globalThis.__jeu = ${g[1]};`;
   }
 });
+// The atelier page (essai/atelier.html): the pictures written by `zeo.py planche` in captures/planches/<building>/,
+// shown at their real size; /atelier/etat.json lets the page see in a second that a file has changed.
+const PLANCHES = Deno.env.get("ZEO_PLANCHES") ?? "D:/ZeoIso - Refonte visuelle/captures/planches";
+const atelier = new Router();
+atelier.get("/atelier/", async (ctx: any) => { ctx.response.type = "text/html"; ctx.response.body = await Deno.readTextFile(`${root}/apps/game-world3d/essai/atelier.html`); });
+atelier.get("/atelier/etat.json", async (ctx: any) => {
+  const noms: string[] = [], dates: Record<string, number[]> = {};
+  for await (const e of Deno.readDir(PLANCHES)) {
+    if (!e.isDirectory) continue;
+    noms.push(e.name);
+    dates[e.name] = [];
+    for await (const f of Deno.readDir(`${PLANCHES}/${e.name}`)) dates[e.name].push((await Deno.stat(`${PLANCHES}/${e.name}/${f.name}`)).mtime?.getTime() ?? 0);
+  }
+  ctx.response.body = { noms: noms.sort(), dates };
+});
+atelier.get("/atelier/f/:nom/:fichier", async (ctx: any) => {
+  const { nom, fichier } = ctx.params;
+  if (!/^[\w-]+$/.test(nom) || !/^[\w-]+\.(png|txt)$/.test(fichier)) { ctx.response.status = 404; return; }
+  try { ctx.response.body = await Deno.readFile(`${PLANCHES}/${nom}/${fichier}`); ctx.response.type = fichier.endsWith("png") ? "image/png" : "text/plain; charset=utf-8"; } catch { ctx.response.status = 404; }
+});
 const world = new Router();
 addWorldRoutes(world);
 const rules = new Router();
 addGameRulesRoutes(rules);
-for (const r of [world, rules, toolsCityRouter, mapGeneratorRouter, buildingRouter, voxelBuildingRouter, voxelEnvRouter, voxelRiggerRouter, world3dRouter]) app.use(r.routes());
+for (const r of [atelier, world, rules, toolsCityRouter, mapGeneratorRouter, buildingRouter, voxelBuildingRouter, voxelEnvRouter, voxelRiggerRouter, world3dRouter]) app.use(r.routes());
 app.addEventListener("listen", () => console.log(`PRET http://localhost:${port}/game-world3d/`));
 await app.listen({ hostname: "127.0.0.1", port: Number(port) });
