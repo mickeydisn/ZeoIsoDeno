@@ -87,10 +87,11 @@ export const rock: Archetype = {
     block: { sides: 6, taper: 0.25, jitter: 0.15, stretch: 1, cuts: 2, bevel: 0.25, tilt: 50, under: 0, sink: 0.05 },
     cluster: { count: 0, spread: 0.8, shrink: 0.6, lower: 0.55, vary: 0.25 },
     top: { count: 0, size: 0.45, height: 0.5 },
+    ore: { count: 0, size: 0.4 },
     crown: { role: "rock" },
     shade: { faceJitter: 0.05, heightAO: 0.15 },
   },
-  palette: { rock: "#cafdff", rockDark: "#9cc8d0" },
+  palette: { rock: "#cafdff", rockDark: "#9cc8d0", ore: "#c8733a" },
   generate(params, seed) {
     const role = str(sub(params, "crown").role, "rock");
     const rng = subRng(seed, "size");
@@ -118,6 +119,14 @@ export const rock: Archetype = {
     for (let i = 0; i < nt; i++) {
       const r = R * pick(t.size, trng, 0.45), h = H * pick(t.height, trng, 0.5), off = (R - r) * 0.5 * trng(), az = trng() * 2 * Math.PI;
       prims.push(block(r, h, [Math.cos(az) * off, Math.sin(az) * off, H * (1 - sink) - h * 0.15], { ...shape, under: 0 }, trng, role, 0));
+    }
+
+    // Lumps of ore stuck in the rock, on its sides and its top.
+    const o = sub(params, "ore"), org = subRng(seed, "ore"), no = pickInt(o.count, org, 0), oz = org() * 2 * Math.PI;
+    for (let i = 0; i < no; i++) {
+      const r = R * pick(o.size, org, 0.4) * (0.8 + 0.4 * org()), az = oz + i * GOLDEN, up = (i + 0.5) / no;
+      const d = R * (1.15 - 0.75 * up);
+      prims.push(block(r, r * 1.5, [Math.cos(az) * d, Math.sin(az) * d, H * up * 0.92], { ...shape, sides: 5, under: 0 }, org, "ore", 0.1));
     }
     return prims;
   },

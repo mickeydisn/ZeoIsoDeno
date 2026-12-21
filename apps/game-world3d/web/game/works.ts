@@ -22,6 +22,7 @@ import { footprint, footprintSize, placeable, PLACEABLES } from "../placeable.ts
 import type { Scene3D } from "../scene.ts";
 import { PALETTE } from "../look/palette.ts";
 import { colorOf } from "./icons.ts";
+import { logRoads } from "./logPath.ts";
 import { pathStrength } from "./trails.ts";
 
 /** Steepest ground under a building, from its lowest to its highest corner (3D units). */
@@ -69,6 +70,7 @@ export class Works {
   private ghostMat = new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.72, depthWrite: false });
   private ghostCells = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.35, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
   private paths: THREE.Mesh | null = null;
+  private logs: THREE.InstancedMesh | null = null;
   private pathKey = "";
   private pathEpoch = "";
   private clock = 0;
@@ -216,6 +218,11 @@ export class Works {
       this.paths.geometry.dispose();
       this.paths = null;
     }
+    if (this.logs) {
+      this.group.remove(this.logs);
+      this.logs.dispose();
+      this.logs = null;
+    }
     if (!keys.length) return;
     const on = (x: number, y: number) => !!s.paths[tileKey(x, y)];
     const near = new Set<string>();
@@ -257,6 +264,9 @@ export class Works {
     this.paths.receiveShadow = true;
     this.paths.renderOrder = 1;
     this.group.add(this.paths);
+    const tiles = keys.map((k) => k.split(",").map(Number)).map(([x, y]) => ({ x, y }));
+    this.logs = logRoads(tiles, on, (x, z) => this.world.groundAt(x, z)?.y ?? 0, this.scene.effects.shadows);
+    if (this.logs) this.group.add(this.logs);
   }
 
   /** A sign over a post that is stopped (nothing over one that works); the tooltip says why. */
@@ -363,6 +373,11 @@ export class Works {
       this.group.remove(this.paths);
       this.paths.geometry.dispose();
       this.paths = null;
+    }
+    if (this.logs) {
+      this.group.remove(this.logs);
+      this.logs.dispose();
+      this.logs = null;
     }
     this.pathKey = "";
     this.fires.set([]);

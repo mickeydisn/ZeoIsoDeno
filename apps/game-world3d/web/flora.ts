@@ -46,7 +46,12 @@ export const LABEL_SCALE: Record<string, number> = {
   vox_crops_bambooStageB: 1.6,
   vox_crops_wheatStageA: 1.8,
   vox_crops_wheatStageB: 1.8,
+  vox_ore_iron: 1.15,
+  vox_ore_copper: 1.15,
+  vox_ore_coal: 1.15,
 };
+/** Labels drawn like the trees: their own size, one per tile (the ores: a deposit is counted rock by rock). */
+const ALONE = /^vox_ore_/;
 /** Every item but the trees is drawn this much smaller (several of them share a tile: see `COPIES_MIN` of chunks.ts). */
 export const FLORA_SHRINK = 1 / 6;
 /** Under this height in the world (before `FLORA_SHRINK`) an item is small (pebbles): no proxy, drawn only near. */
@@ -434,8 +439,8 @@ export class Flora {
           proxy: small ? null : proxyOf(meshes[0], leafy, pine),
           mid: leafy ? dress(envGeometry(meshes[0]), 1.9) : shapes[0].tris < MID_TRIS ? shapes[0] : null,
           small,
-          tree: row.sheet === "VoxTree",
-          scale: row.sheet === "VoxTree" ? scale : scale * FLORA_SHRINK,
+          tree: row.sheet === "VoxTree" || ALONE.test(name),
+          scale: row.sheet === "VoxTree" || ALONE.test(name) ? scale : scale * FLORA_SHRINK,
           tris: shapes.reduce((s, x) => s + x.tris, 0) / shapes.length,
         });
       } catch (e) {

@@ -20,6 +20,9 @@
     { "label": "vox_stone_tallE", "model": "stone_tall", "seed": 16, "overrides": { "cluster": { "count": 0 }, "height": 0.55, "radius": 0.2 } },
     { "label": "vox_stone_tallF", "model": "stone_tall", "seed": 17, "overrides": { "height": 0.65 } },
     { "label": "vox_stone_tallH", "model": "stone_tall", "seed": 18, "overrides": { "height": 0.85, "radius": 0.17 } },
-    { "label": "vox_stone_tallJ", "model": "stone_tall", "seed": 19, "overrides": { "height": 0.75 } }
+    { "label": "vox_stone_tallJ", "model": "stone_tall", "seed": 19, "overrides": { "height": 0.75 } },
+    { "label": "vox_ore_iron", "model": "ore_iron", "seed": 20 },
+    { "label": "vox_ore_copper", "model": "ore_copper", "seed": 21 },
+    { "label": "vox_ore_coal", "model": "ore_coal", "seed": 22 }
   ]
 }

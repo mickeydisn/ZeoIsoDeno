@@ -26,6 +26,9 @@
     {"row":15,"label":"vox_stone_tallE"},
     {"row":16,"label":"vox_stone_tallF"},
     {"row":17,"label":"vox_stone_tallH"},
-    {"row":18,"label":"vox_stone_tallJ"}
+    {"row":18,"label":"vox_stone_tallJ"},
+    {"row":19,"label":"vox_ore_iron"},
+    {"row":20,"label":"vox_ore_copper"},
+    {"row":21,"label":"vox_ore_coal"}
   ]
 }
