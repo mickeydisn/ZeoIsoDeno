@@ -59,18 +59,18 @@ const grandeHalle: Piece = (_p, rng) => {
   // le grand toit : planches en rangées, bouts de poutres croisés aux pignons, bannières
   const rz = wz + rows * rh - 0.02;
   const RW = W + 0.4, RH = 0.8, rhw = RW / 2 - 0.045, alpha = Math.atan2(RH, rhw), slope = Math.hypot(RH, rhw);
-  out.push(...gable("roofWood", "roofWoodB", "plankB", 0, y0, rz, L + 0.4, RW, RH, 6, 0.06));
+  out.push(...gable("roofWood", "roofWoodB", "plankB", 0, y0, rz, L + 0.34, RW, RH, 6, 0.06));
   // trois bandes peintes qui descendent chaque pan, et le faîtage rouge : on lit la halle de loin
   for (const x of [-1.2, 0, 1.2]) for (const s of [-1, 1]) {
     out.push(box(x === 0 ? "paintOchre" : "paintRed", 0.34, slope * 1.0, 0.04, x, y0 + s * rhw / 2, rz + RH / 2 + 0.11, 0, -s * alpha));
   }
   out.push(box("paintRed", L + 0.45, 0.2, 0.1, 0, y0, rz + RH - 0.03));
   for (const s of [-1, 1]) {
-    out.push(rod([s * (hx + 0.05), y0 - 0.5, rz + RH + 0.3], [s * (hx + 0.19), y0 + 0.5, rz + RH - 0.35], 0.04, 0.035, "log", 6));
-    out.push(rod([s * (hx + 0.05), y0 + 0.5, rz + RH + 0.3], [s * (hx + 0.19), y0 - 0.5, rz + RH - 0.35], 0.04, 0.035, "log", 6));
+    out.push(rod([s * (hx + 0.05), y0 - 0.5, rz + RH + 0.3], [s * (hx + 0.14), y0 + 0.5, rz + RH - 0.35], 0.04, 0.035, "log", 6));
+    out.push(rod([s * (hx + 0.05), y0 + 0.5, rz + RH + 0.3], [s * (hx + 0.14), y0 - 0.5, rz + RH - 0.35], 0.04, 0.035, "log", 6));
     out.push(cyl("paintCream", 0.06, 0.14, s * (hx + 0.12), y0, rz + RH + 0.2, 6));
   }
-  out.push(...trunk([-hx - 0.2, y0, rz + RH + 0.04], [hx + 0.2, y0, rz + RH + 0.04], 0.07, "woodDark", "logCut", 7));
+  out.push(...trunk([-hx - 0.12, y0, rz + RH + 0.04], [hx + 0.12, y0, rz + RH + 0.04], 0.07, "woodDark", "logCut", 7));
   // le trou à fumée du faîtage
   out.push(box("dark", 0.5, 0.35, 0.12, 0.7, y0, rz + RH - 0.1), ...smoke(0.7, y0, rz + RH + 0.1, 3, rng, 0.08));
   // trois mâts à fanions sur le faîtage
