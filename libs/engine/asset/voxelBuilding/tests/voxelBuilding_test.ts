@@ -137,3 +137,19 @@ Deno.test("relations: a look reads its kits, their env models and its building",
   assert(g.impact(configKey("generator-building", "shed_a")).includes(look));
   assert(g.downstream(look).includes(configKey("asset-composer", "voxel-building")));
 });
+
+Deno.test("timber details: off by default (same drawing), each one adds its own parts inside the tile", () => {
+  const kit = defaultKit("house");
+  const face: Face = ["H_out", "H_l", "H_eq", "H_r"];
+  const wall = { windows: 0.5, panels: 3 };
+  const faces = (over: ParamTree) => tileFaces(LOOK, plan(kit, face, 2, { wall: { ...wall, ...over } }), 0);
+  const off = faces({});
+  assertEquals(JSON.stringify(faces({ brace: 0, panes: 0, joists: 0, lit: 0 })), JSON.stringify(off));
+  for (const [name, v] of [["brace", 1], ["panes", 2], ["joists", 4]] as const) {
+    const on = faces({ [name]: v });
+    assert(on.length > off.length, name);
+    for (const f of on) for (const p of f.pts) assert(Math.abs(p[0]) <= 0.6 && p[1] >= -0.65 && p[2] >= -1e-6, `${name} ${p}`);
+  }
+  assertEquals(faces({ lit: 1 }).length, off.length); // the same windows, another colour
+  assert(kitFields("house").some((g) => JSON.stringify(g).includes("brace")));
+});

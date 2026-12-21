@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "archetype": "house",
+  "style": "lowpoly",
+  "description": "Colombage (etape 0): cream plaster, dark beams, stone plinth, steep tile roof",
+  "palette": { "wall": "#ebdcb8", "base": "#8a857a", "band": "#46321f", "trim": "#46321f", "post": "#46321f", "pipe": "#7d6a58", "glass": "#34404a", "door": "#6b4426", "roof": "#b4532f", "roofBase": "#46321f", "panel": "#3b3a3a" },
+  "params": {
+    "wall": {
+      "base": 0.18,
+      "band": 0.06,
+      "bandAt": 0,
+      "post": 0.05,
+      "panels": 3,
+      "seam": 0.045,
+      "windows": 0.6,
+      "winW": 0.26,
+      "winH": 0.34,
+      "doorW": 0.36,
+      "doorH": 0.62,
+      "relief": 0.03,
+      "details": 0,
+      "brace": 0.9,
+      "panes": 2,
+      "joists": 4,
+      "lit": 0.5
+    },
+    "roof": {
+      "pitch": 1.5,
+      "cap": 2,
+      "eave": 0.1
+    }
+  }
+}

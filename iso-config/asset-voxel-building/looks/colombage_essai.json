@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "building": "terrace_a",
+  "description": "Colombage (etape 0), after the drawing P2_maison",
+  "seed": 1,
+  "layers": {
+    "0": { "kit": "yard_timber", "variants": 4, "overrides": { "items": "env:bush,env:broadleaf,crate,barrel" }, "palette": { "env.broadleaf.bark": "#6b4a2e", "env.broadleaf.leaf": "#5a8a3a", "env.broadleaf.leafDark": "#46702e", "env.bush.leaf": "#6a9a42", "env.bush.leafDark": "#4e7a32" } },
+    "F": { "kit": "fence_timber" },
+    "FP": { "kit": "yard_garden", "variants": 4, "overrides": { "items": "env:bush,env:broadleaf" }, "palette": { "env.broadleaf.bark": "#6b4a2e", "env.broadleaf.leaf": "#5a8a3a", "env.broadleaf.leafDark": "#46702e", "env.bush.leaf": "#6a9a42", "env.bush.leafDark": "#4e7a32" } },
+    "H": { "kit": "house_colombage_essai", "storeys": "auto", "variants": 3, "palette": { "roof": ["#b4532f", "#4d5864", "#8c4a34"], "wall": ["#ebdcb8", "#e2c89a", "#efe7d2"] } },
+    "H2": { "kit": "house_colombage_essai", "storeys": "auto", "variants": 3, "palette": { "roof": ["#b4532f", "#4d5864", "#8c4a34"], "wall": ["#ebdcb8", "#e2c89a", "#efe7d2"] } }
+  },
+  "tiles": {}
+}

@@ -42,6 +42,10 @@ export interface WallParams {
   doorH: number;
   relief: number;
   details: number;
+  brace: number;
+  panes: number;
+  joists: number;
+  lit: number;
 }
 
 export const WALL_DEFAULTS: ParamTree = {
@@ -60,6 +64,10 @@ export const WALL_DEFAULTS: ParamTree = {
   doorH: 0.68,
   relief: 0.02,
   details: 0.45,
+  brace: 0,
+  panes: 0,
+  joists: 0,
+  lit: 0,
 };
 
 export function wallParams(tree: ParamTree, rng: () => number): WallParams {
@@ -79,6 +87,10 @@ export function wallParams(tree: ParamTree, rng: () => number): WallParams {
     doorH: pick(tree.doorH, rng, 0.68),
     relief: pick(tree.relief, rng, 0.02),
     details: pick(tree.details, rng, 0.45),
+    brace: pick(tree.brace, rng, 0),
+    panes: pickInt(tree.panes, rng, 0),
+    joists: pickInt(tree.joists, rng, 0),
+    lit: pick(tree.lit, rng, 0),
   };
 }
 
@@ -106,6 +118,7 @@ export function wallAlongN(w: WallParams, height: number, door: boolean, rng: ()
   // Windows: one chance per panel and storey; the door takes the middle of the ground floor.
   const doorHalf = door ? w.doorW / 2 + 0.05 : -1;
   const busy = new Set<string>();
+  const windows: { cx: number; z0: number; ww: number; glass: BoxPrim }[] = [];
   for (let k = 0; k < storeys; k++) {
     for (let i = 0; i < w.panels; i++) {
       const cx = -0.5 + (i + 0.5) / w.panels;
@@ -118,7 +131,9 @@ export function wallAlongN(w: WallParams, height: number, door: boolean, rng: ()
       if (ww <= 0.04) continue;
       busy.add(`${k}:${i}`);
       out.push(box("trim", cx, y - r * 0.75, z0 - 0.02, ww + 0.04, t + r * 1.5, w.winH + 0.04));
-      out.push(box("glass", cx, y - r * 1.1, z0, ww, t + r * 2.2, w.winH));
+      const glass = box("glass", cx, y - r * 1.1, z0, ww, t + r * 2.2, w.winH);
+      out.push(glass);
+      windows.push({ cx, z0, ww, glass });
     }
   }
   // Details on the panels left free: a vent (a dark grille) or a pipe running up the panel.
@@ -145,6 +160,52 @@ export function wallAlongN(w: WallParams, height: number, door: boolean, rng: ()
     const dh = Math.min(w.doorH, height - 0.04);
     out.push(box("trim", 0, y - r * 0.75, 0, w.doorW + 0.06, t + r * 1.5, dh + 0.03));
     out.push(box("door", 0, y - r * 1.1, 0, w.doorW, t + r * 2.2, dh));
+  }
+  out.push(...timberDetails(w, height, storeys, door ? doorHalf : -1, busy, windows, rng));
+  return out;
+}
+
+/**
+ * The timber-frame details, all off by default: lit windows, glazing bars, joist
+ * ends under each upper storey, slanted beams on the panels with no window. Drawn
+ * last, and `rng` is used only by the details that are on: a wall without them
+ * keeps its drawing.
+ */
+function timberDetails(
+  w: WallParams, height: number, storeys: number, doorHalf: number, busy: Set<string>,
+  windows: { cx: number; z0: number; ww: number; glass: BoxPrim }[], rng: () => number,
+): Primitive[] {
+  const out: Primitive[] = [];
+  const t = w.thick, r = w.relief, y = -0.5 + t / 2;
+  if (w.lit > 0) { for (const win of windows) if (rng() < w.lit) win.glass.role = "lit"; }
+  if (w.panes > 1) {
+    const bar = 0.014;
+    for (const { cx, z0, ww } of windows) {
+      for (let i = 1; i < w.panes; i++) out.push(box("trim", cx - ww / 2 + (ww * i) / w.panes, y - r * 1.3, z0, bar, t + r * 2.6, w.winH));
+      for (let i = 1; i <= w.panes; i++) out.push(box("trim", cx, y - r * 1.3, z0 + (w.winH * i) / (w.panes + 1) - bar / 2, ww, t + r * 2.6, bar));
+    }
+  }
+  if (w.joists > 0) {
+    for (let k = 1; k < storeys; k++) {
+      for (let i = 0; i < w.joists; i++) out.push(box("post", -0.5 + (i + 0.5) / w.joists, y - r * 2, k + w.bandAt - 0.055, 0.05, t + r * 4, 0.05));
+    }
+  }
+  if (w.brace > 0) {
+    const pw = 1 / w.panels, beam = Math.max(0.03, w.seam);
+    for (let k = 0; k < storeys; k++) {
+      for (let i = 0; i < w.panels; i++) {
+        const cx = -0.5 + (i + 0.5) * pw;
+        if (busy.has(`${k}:${i}`) || rng() >= w.brace) continue;
+        if (k === 0 && doorHalf > 0 && Math.abs(cx) < doorHalf + pw / 2) continue;
+        const z0 = k === 0 ? w.base : k + w.bandAt + w.band, z1 = Math.min(k + 1, height);
+        // it leans towards the nearest end of the wall; the inset keeps its corners inside the panel
+        const lean = cx < 0 || (cx === 0 && k % 2 === 0) ? -1 : 1;
+        const dx = pw - w.post - 2 * beam, dz = z1 - z0 - beam;
+        if (dx <= 0.05 || dz <= 0.1) continue;
+        const b = box("trim", cx - (lean * dx) / 2, y - r * 0.4, z0 + beam / 2, beam, t + r * 0.8, Math.hypot(dx, dz));
+        out.push({ ...b, rot: [0, lean * Math.atan2(dx, dz), 0] });
+      }
+    }
   }
   return out;
 }
