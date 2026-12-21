@@ -2,7 +2,7 @@
 /**
  * What the player builds, drawn in the 3D world: the buildings and their sites, the ghost of the
  * one about to be placed, the paths (trodden earth that joins by itself), the citizens at work and
- * a sign over each post that is stopped. It only shows the state, never changes it.
+ * a flag on each post, workshop and site (green works, yellow waits, red stuck, blue site). It only shows the state, never changes it.
  *
  * The rules count in tiles; tile (x, y) covers [x, x + 1] × [y, y + 1] on the ground (`tileShift` = 0.5).
  */
@@ -27,6 +27,9 @@ import { Badges } from "./badges.ts";
 import { logRoads } from "./logPath.ts";
 import { type Box, type Disc, pushOut, type Solids } from "./solids.ts";
 import { pathStrength } from "./trails.ts";
+import { FLAG_SIZE, flagMaterial } from "./flags.ts";
+import { lookOf } from "./status.ts";
+import { touches } from "./routing.ts";
 
 /** Steepest ground under a building, from its lowest to its highest corner (3D units). */
 const MAX_SLOPE = 0.75;
@@ -75,6 +78,12 @@ export class Works {
   private ghostKey = "";
   private ghostMat = new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.72, depthWrite: false });
   private ghostCells = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.35, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+  /** Le tracé en cours : rondins fantômes bleus, cases rouges, contour vert des bâtiments reliés. */
+  private routeLogs: THREE.InstancedMesh | null = null;
+  private routeKey = "";
+  /** Les cases de terre du tracé à venir : à plat, en bleu (les rondins ne servent qu'aux ponts). */
+  private goodCells = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x5aa9ff, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+  private linkBox = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x5bd66b, depthTest: false, transparent: true }));
   private paths: THREE.Mesh | null = null;
   private logs: THREE.InstancedMesh | null = null;
   private pathKey = "";
@@ -87,7 +96,13 @@ export class Works {
     this.ghostCells.renderOrder = 15;
     this.ghostCells.frustumCulled = false;
     this.ghostCells.visible = false;
-    this.group.add(this.fires.group, this.badges.group, this.ghostCells);
+    this.linkBox.renderOrder = 19;
+    this.linkBox.frustumCulled = false;
+    this.linkBox.visible = false;
+    this.goodCells.renderOrder = 16;
+    this.goodCells.frustumCulled = false;
+    this.goodCells.visible = false;
+    this.group.add(this.fires.group, this.badges.group, this.ghostCells, this.goodCells, this.linkBox);
   }
 
   /** Lowest, highest and mean ground of a set of tiles, and whether water or a building of the world is there. Null: not loaded. */
@@ -159,6 +174,62 @@ export class Works {
     this.ghostCells.geometry.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     (this.ghostCells.material as THREE.MeshBasicMaterial).color.setHex(color);
     this.ghostCells.visible = cells.length > 0;
+  }
+
+  /**
+   * Le tracé d'un chemin en cours (null : rien). `good` : les cases qui seront posées (rondins fantômes bleus) ;
+   * `bad` : les cases gênées (rouges) ; `erase` : on efface (cases rouges, pas de rondins) ;
+   * `links` : les bâtiments qui seront reliés (un contour carré vert chacun).
+   */
+  showRoute(r: { good: Point[]; bad: Point[]; wet: Point[]; erase: boolean; links: Point[][]; on: (x: number, y: number) => boolean } | null): void {
+    const key = r ? JSON.stringify([r.good, r.bad, r.wet, r.erase, r.links]) : "";
+    if (key === this.routeKey) return;
+    this.routeKey = key;
+    if (this.routeLogs) {
+      this.group.remove(this.routeLogs);
+      this.routeLogs.dispose();
+      this.routeLogs = null;
+    }
+    this.linkBox.visible = false;
+    this.goodCells.visible = false;
+    if (!r) return this.squares([], 0);
+    this.squares(r.erase ? r.good : r.bad, 0xff5a48);
+    if (!r.erase) {
+      // la terre : des cases bleues à plat ; l'eau : des rondins (un pont)
+      const wetKeys = new Set(r.wet.map((t) => tileKey(t.x, t.y)));
+      const dry = r.good.filter((t) => !wetKeys.has(tileKey(t.x, t.y)));
+      const pos: number[] = [];
+      const gy = (x: number, z: number) => (this.world.groundAt(x, z)?.y ?? 0) + 0.07;
+      for (const c of dry) {
+        const [a, b, x1, z1] = [c.x + 0.06, c.y + 0.06, c.x + 0.94, c.y + 0.94];
+        for (const [x, z] of [[a, b], [a, z1], [x1, z1], [a, b], [x1, z1], [x1, b]]) pos.push(x, gy(x, z), z);
+      }
+      this.goodCells.geometry.dispose();
+      this.goodCells.geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      this.goodCells.visible = pos.length > 0;
+    }
+    if (!r.erase && r.wet.length) {
+      const set = new Set(r.wet.map((t) => tileKey(t.x, t.y)));
+      const logs = logRoads(r.wet, (x, y) => set.has(tileKey(x, y)) || r.on(x, y), (x, z) => this.world.groundAt(x, z)?.y ?? 0, false);
+      if (logs) {
+        const white = new THREE.Color(0xffffff);
+        for (let i = 0; i < logs.count; i++) logs.setColorAt(i, white);
+        logs.material = GHOST_LOGS;
+        logs.renderOrder = 17;
+        this.routeLogs = logs;
+        this.group.add(logs);
+      }
+    }
+    const pos: number[] = [];
+    const y = (x: number, z: number) => (this.world.groundAt(x, z)?.y ?? 0) + 0.12;
+    for (const cells of r.links) {
+      const x0 = Math.min(...cells.map((c) => c.x)) - 0.06, x1 = Math.max(...cells.map((c) => c.x)) + 1.06;
+      const z0 = Math.min(...cells.map((c) => c.y)) - 0.06, z1 = Math.max(...cells.map((c) => c.y)) + 1.06;
+      for (const [a, b, c, d] of [[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]]) pos.push(a, y(a, b), b, c, y(c, d), d);
+    }
+    this.linkBox.geometry.dispose();
+    this.linkBox.geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    this.linkBox.visible = pos.length > 0;
   }
 
   // ---------- the state ----------
@@ -280,25 +351,41 @@ export class Works {
     if (this.logs) this.group.add(this.logs);
   }
 
-  /** A sign over a post that is stopped (nothing over one that works); the tooltip says why. */
+  /** Un fanion au coin nord-est de chaque poste, atelier, réserve bloquée et chantier. Son humeur vient de `lookOf`. */
   private syncLights(s: GameState, rules: Rules): void {
-    const want = new Map(flows(s, rules).buildings.filter((b) => b.status !== "ok" && rules.builds.find((d) => d.id === b.build)?.role === "post").map((b) => [b.id, b.status]));
+    const want = new Map<number, { look: NonNullable<ReturnType<typeof lookOf>>; key: string }>();
+    for (const f of flows(s, rules).buildings) {
+      const look = lookOf(f, rules.builds.find((d) => d.id === f.build), rules);
+      let mood = look;
+      // un bâtiment bâti sans chemin qui le touche : fanion jaune (l'info-bulle dit « aucun chemin »)
+      const placed = s.placed.find((p) => p.id === f.id), def = rules.builds.find((d) => d.id === f.build);
+      if (!mood && placed?.built && (def?.role === "home" || def?.role === "depot") && !touches(placed.cells, (c) => !!s.paths[tileKey(c.x, c.y)])) mood = { mood: "wait", item: null };
+      if (mood) want.set(f.id, { look: mood, key: `${mood.mood}|${mood.item ?? ""}` });
+    }
     for (const [id, m] of [...this.lights]) {
       if (want.has(id) && this.shown.has(id)) continue;
       this.group.remove(m);
       this.lights.delete(id);
     }
-    for (const id of want.keys()) {
-      const at = this.shown.get(id), p = s.placed.find((x) => x.id === id);
-      if (!at || !p?.built) continue;
+    for (const [id, w] of want) {
+      const p = s.placed.find((x) => x.id === id);
+      if (!p || !this.shown.has(id)) continue;
       let m = this.lights.get(id);
       if (!m) {
-        m = new THREE.Sprite(stopSign());
-        m.scale.setScalar(0.6);
-        m.position.copy(at.mesh.position).add(new THREE.Vector3(0.5, 1.7, 0.5));
+        m = new THREE.Sprite(flagMaterial(w.look));
+        m.center.set(0.125, 0); // le pied du mât est sur le coin
+        m.scale.setScalar(FLAG_SIZE);
+        // coin nord-est : x le plus grand + 1, y le plus petit (le haut de l'écran est -z)
+        const x = Math.max(...p.cells.map((c) => c.x)) + 1, z = Math.min(...p.cells.map((c) => c.y));
+        m.position.set(x, (this.world.groundAt(x, z)?.y ?? 0) + 0.03, z);
         m.renderOrder = 18;
         this.group.add(m);
         this.lights.set(id, m);
+        m.userData.key = "";
+      }
+      if (m.userData.key !== w.key) {
+        m.userData.key = w.key;
+        m.material = flagMaterial(w.look);
       }
     }
   }
@@ -423,35 +510,16 @@ export class Works {
     this.pathKey = "";
     this.fires.set([]);
     this.ghost(null);
+    this.showRoute(null);
   }
 }
+
+/** Les rondins fantômes du tracé : bleus, un peu transparents, vus à travers les arbres. */
+const GHOST_LOGS = new THREE.MeshBasicMaterial({ color: 0x5aa9ff, transparent: true, opacity: 0.8, depthTest: false });
 
 /** The gesture of a citizen at its post. */
 const WORK = "Pickup";
 const LOAD_GEO = new THREE.IcosahedronGeometry(0.2, 1);
-/** The sign of a stopped post: a yellow triangle and its "!", drawn on first use. */
-let sign: THREE.SpriteMaterial | null = null;
-function stopSign(): THREE.SpriteMaterial {
-  if (sign) return sign;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 64;
-  const c = canvas.getContext("2d")!;
-  c.lineJoin = "round";
-  c.lineWidth = 7;
-  c.fillStyle = "#f2b13a";
-  c.strokeStyle = "#2a2118";
-  c.beginPath();
-  c.moveTo(32, 8);
-  c.lineTo(58, 55);
-  c.lineTo(6, 55);
-  c.closePath();
-  c.stroke();
-  c.fill();
-  c.fillStyle = "#2a2118";
-  c.fillRect(29, 24, 6, 16);
-  c.fillRect(29, 44, 6, 6);
-  return sign = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), depthTest: false, transparent: true });
-}
 /** The camp's trodden earth: stains, worn patches, pebbles, and a ragged darker edge (as the roads of groundFx.ts). */
 const PATH_MATERIAL = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 PATH_MATERIAL.onBeforeCompile = (sh) => {
