@@ -45,7 +45,7 @@ function put(s: GameState, build: string, x: number, y: number, view?: WorldView
 function hamlet(parts: [name: string, build: string, x: number, view?: WorldView][]) {
   let s = give(newGame(R, { seed: 5, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } }), { wood: 100, stone: 100, fiber: 60, rope: 40, plank: 200, cutstone: 120, brick: 0 });
   // l'âge 2, la hotte et les mines sont déjà là
-  s = { ...s, age: 2, unlocks: ["hotte", "grenier", "mines"] };
+  s = { ...s, age: 2, unlocks: ["hotte", "grenier", "charbon", "terre_cuite", "mines", "tissage", "goudron"] };
   const id: Record<string, number> = {};
   for (const [name, build, x, view] of [["hut1", "hut", 0], ["hut2", "hut", -2], ["hut3", "hut", -4], ["fire", "campfire", -6], ...parts] as [string, string, number, WorldView?][]) {
     const y = name.startsWith("hut") || name === "fire" ? -1 : 1;
@@ -79,6 +79,7 @@ Deno.test("ressources : pin -> résine, fleur violette -> lin, argile au sol ; l
   // à la main : 1 pièce par geste
   for (const label of ["vox_ore_stone_low", "vox_ore_clay_low"]) {
     let s = sim(give(newGame(R, { seed: 1, start: { x: 40, y: 40 } }), {}), { type: "move", x: 40, y: 40 }).state;
+    s = { ...s, unlocks: ["terre_cuite"] }; // l'argile se prend à la main seulement après sa découverte ; la pierre est libre
     let got = 0;
     for (let i = 0; i < 6; i++) {
       s = pass(s, 1);
@@ -92,12 +93,13 @@ Deno.test("ressources : pin -> résine, fleur violette -> lin, argile au sol ; l
 });
 
 Deno.test("ressources : la liste des objets, bâtiments et recherches neufs", () => {
-  assertEquals(R.items.slice(-6).map((i) => i.id), ["clay", "brick", "flax", "cloth", "resin", "tar"]);
+  const ids = R.items.map((i) => i.id);
+  assertEquals(ids.slice(ids.indexOf("clay"), ids.indexOf("tar") + 1), ["clay", "brick", "flax", "cloth", "resin", "tar"]);
   const models = Object.fromEntries(["claypit", "kiln", "flaxpicker", "loom", "resintap", "tarpit"].map((id) => [id, R.builds.find((b) => b.id === id)!.building]));
   assertEquals(models, { claypit: "glaisiere", kiln: "four_briques", flaxpicker: "cueilleur_lin", loom: "metier_tisser", resintap: "resinier", tarpit: "fosse_goudron" });
-  // le bas fourneau veut 10 briques, la brouette 10 toiles
+  // le bas fourneau veut 10 briques ; la brouette se paie en fioles (20 de sève, 10 de suie), plus en toile
   assert(R.builds.find((b) => b.id === "smelter_iron")!.cost.some((c) => c.id === "brick" && c.n === 10));
-  assert(R.unlocks.find((u) => u.id === "brouette")!.cost.some((c) => c.id === "cloth" && c.n === 10));
+  assertEquals(R.unlocks.find((u) => u.id === "brouette")!.cost, [{ id: "bark", n: 20 }, { id: "soot", n: 10 }]);
   // les bâtiments neufs sont de l'âge 2 : l'âge 3 n'existe pas
   for (const id of Object.keys(models)) assertEquals(R.builds.find((b) => b.id === id)!.age, 2);
 });

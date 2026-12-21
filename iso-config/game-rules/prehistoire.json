@@ -8,6 +8,16 @@
       "id": 2,
       "name": "Âge 2 : le hameau de bois",
       "text": "Le campement devient un hameau : des ateliers tournent seuls, les porteurs les nourrissent, les cabanes de bois sont ouvertes."
+    },
+    {
+      "id": 3,
+      "name": "Âge 3 : le bourg",
+      "text": "Le hameau a un toit commun. Il lui manque une voix."
+    },
+    {
+      "id": 4,
+      "name": "Âge 4 : la cité de pierre",
+      "text": "Une cloche de cuivre sonne sur le bourg. Quelque part, quelqu'un l'a peut-être entendue."
     }
   ],
   "settings": {
@@ -25,6 +35,8 @@
     "arrivalDistance": 24,
     "windowSeconds": 60,
     "bridgeMax": 16,
+    "teachSeconds": 6,
+    "mealSeconds": 180,
     "names": ["Ama", "Tolo", "Kira", "Bran", "Isel", "Nuru"]
   },
   "items": [
@@ -32,11 +44,11 @@
     { "id": "stone", "name": "Pierre", "stack": 20, "color": "#9FB2C2" },
     { "id": "fiber", "name": "Fibres", "stack": 20, "color": "#E6D36A" },
     { "id": "rope", "name": "Corde", "stack": 20, "color": "#E8B98A" },
-    { "id": "tablet", "name": "Tablette gravée", "stack": 20, "color": "#5FB8E8" },
+    { "id": "tablet", "name": "Fiole d'ocre", "stack": 20, "color": "#C4572E" },
     { "id": "axe", "name": "Hache de silex", "stack": 1, "tool": true },
     { "id": "plank", "name": "Planche", "stack": 20, "color": "#F2C28B" },
     { "id": "cutstone", "name": "Pierre taillée", "stack": 20, "color": "#D5DEE6" },
-    { "id": "bark", "name": "Écorce peinte", "stack": 20, "color": "#5FB8E8" },
+    { "id": "bark", "name": "Fiole de sève", "stack": 20, "color": "#5BAE5B" },
     { "id": "iron_ore", "name": "Minerai de fer", "stack": 20, "color": "#6E7FA8" },
     { "id": "copper_ore", "name": "Minerai de cuivre", "stack": 20, "color": "#C98A4B" },
     { "id": "coal", "name": "Charbon", "stack": 20, "color": "#3A3A40" },
@@ -47,7 +59,8 @@
     { "id": "flax", "name": "Lin", "stack": 20, "color": "#7F92CF" },
     { "id": "cloth", "name": "Toile", "stack": 20, "color": "#BFAE8A" },
     { "id": "resin", "name": "Résine", "stack": 20, "color": "#E2A33A" },
-    { "id": "tar", "name": "Goudron", "stack": 20, "color": "#4A4038" }
+    { "id": "tar", "name": "Goudron", "stack": 20, "color": "#4A4038" },
+    { "id": "soot", "name": "Fiole de suie", "stack": 20, "color": "#3A3A40" }
   ],
   "recipes": [
     {
@@ -68,7 +81,7 @@
     },
     {
       "id": "tablet",
-      "name": "Tablette gravée",
+      "name": "Fiole d'ocre",
       "at": "slab",
       "in": [{ "id": "stone", "n": 1 }, { "id": "fiber", "n": 1 }],
       "out": { "id": "tablet", "n": 1 },
@@ -340,6 +353,22 @@
       "extractor": { "item": "fiber", "perMin": 10, "need": 6, "radius": 5, "fewCode": "few_plants" }
     },
     {
+      "id": "school",
+      "name": "École",
+      "building": "ecole",
+      "look": "ecole",
+      "role": "school",
+      "age": 1,
+      "seconds": 6,
+      "cost": [
+        { "id": "wood", "n": 15 },
+        { "id": "stone", "n": 8 },
+        { "id": "rope", "n": 4 },
+        { "id": "tablet", "n": 3 }
+      ],
+      "school": { "seconds": 3, "inCap": 10 }
+    },
+    {
       "id": "totem",
       "name": "Totem du clan",
       "building": "totem_clan",
@@ -431,7 +460,7 @@
     },
     {
       "id": "engraver",
-      "name": "Graveur",
+      "name": "Préparateur",
       "building": "graveur",
       "look": "graveur",
       "role": "workshop",
@@ -439,7 +468,7 @@
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 12 }, { "id": "rope", "n": 6 }],
       "workshop": {
-        "in": [{ "id": "plank", "n": 1 }, { "id": "rope", "n": 1 }],
+        "in": [{ "id": "plank", "n": 1 }, { "id": "flax", "n": 1 }],
         "out": [{ "id": "bark", "n": 1 }],
         "seconds": 10,
         "inCap": 6,
@@ -525,6 +554,23 @@
         "in": [{ "id": "clay", "n": 2 }, { "id": "coal", "n": 1 }],
         "out": [{ "id": "brick", "n": 2 }],
         "seconds": 12,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "grinder",
+      "name": "Mortier",
+      "building": "mortier",
+      "look": "mortier",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "stone", "n": 4 }],
+      "workshop": {
+        "in": [{ "id": "coal", "n": 1 }, { "id": "clay", "n": 1 }],
+        "out": [{ "id": "soot", "n": 1 }],
+        "seconds": 10,
         "inCap": 12,
         "outCap": 8
       }
@@ -623,6 +669,26 @@
         "inCap": 12,
         "outCap": 8
       }
+    },
+    {
+      "id": "hall",
+      "name": "Grande halle",
+      "building": "grande_halle",
+      "look": "grande_halle",
+      "role": "totem",
+      "age": 2,
+      "seconds": 15,
+      "cost": [
+        { "id": "plank", "n": 100 },
+        { "id": "cutstone", "n": 40 },
+        { "id": "bark", "n": 40 },
+        { "id": "brick", "n": 30 },
+        { "id": "iron_ingot", "n": 20 },
+        { "id": "cloth", "n": 20 },
+        { "id": "tar", "n": 20 }
+      ],
+      "max": 1,
+      "ageUp": 3
     }
   ],
   "objectives": [
@@ -706,7 +772,7 @@
     {
       "id": "m_tablet",
       "line": "minute",
-      "text": "Grave 5 tablettes de savoir sur la pierre plate.",
+      "text": "Prépare 5 fioles d'ocre sur la pierre plate.",
       "when": { "type": "crafted", "recipe": "tablet", "n": 5 },
       "next": "m_research"
     },
@@ -715,7 +781,7 @@
       "line": "minute",
       "text": "Recherche la hotte : porteurs et sac plus grands. Continue de bâtir pendant qu'elle avance.",
       "when": { "type": "unlocked", "unlock": "hotte" },
-      "next": "m_bridge"
+      "next": "m_school"
     },
     {
       "id": "l_rate",
@@ -728,7 +794,8 @@
       "id": "p_totem",
       "line": "phase",
       "text": "Passe à l'âge du bois : bâtis le Totem du clan.",
-      "when": { "type": "age", "n": 2 }
+      "when": { "type": "age", "n": 2 },
+      "next": "p_hall"
     },
     {
       "id": "m_bridge",
@@ -740,8 +807,8 @@
     {
       "id": "m_ironfind",
       "line": "minute",
-      "text": "Trouve le fer : passe la rivière vers l'est, cherche le minerai bleu au sol et ramasses-en un morceau.",
-      "when": { "type": "produced", "item": "iron_ore", "n": 1 },
+      "text": "Passe la rivière vers l'est. Touche le minerai bleu.",
+      "when": { "type": "seen", "item": "iron_ore" },
       "next": "m_cabane"
     },
     {
@@ -777,21 +844,21 @@
       "line": "minute",
       "text": "Pose un cordier : fini la corde à la main.",
       "when": { "type": "built", "build": "ropewalk", "n": 1 },
-      "next": "m_engraver"
+      "next": "m_lin5"
     },
     {
       "id": "m_engraver",
       "line": "minute",
-      "text": "Pose un graveur : il fabrique le savoir tout seul.",
+      "text": "Pose un préparateur : il fait les fioles de sève.",
       "when": { "type": "built", "build": "engraver", "n": 1 },
-      "next": "m_granary"
+      "next": "m_vial2"
     },
     {
       "id": "m_granary",
       "line": "minute",
       "text": "Recherche le grenier, puis bâtis-en un.",
       "when": { "type": "built", "build": "granary", "n": 1 },
-      "next": "m_mines"
+      "next": "m_charbon"
     },
     {
       "id": "m_mines",
@@ -805,21 +872,21 @@
       "line": "minute",
       "text": "Pose une mine de fer sur le minerai, avec une hutte et une réserve à côté.",
       "when": { "type": "built", "build": "ironmine", "n": 1 },
-      "next": "m_coal"
+      "next": "m_kiln"
     },
     {
       "id": "m_coal",
       "line": "minute",
       "text": "Pose une mine de charbon sur le charbon, tout près.",
       "when": { "type": "built", "build": "coalmine", "n": 1 },
-      "next": "m_clay"
+      "next": "m_terre"
     },
     {
       "id": "m_clay",
       "line": "minute",
       "text": "Trouve l'argile, dans la prairie fleurie : pose une glaisière dessus.",
       "when": { "type": "built", "build": "claypit", "n": 1 },
-      "next": "m_kiln"
+      "next": "m_grinder"
     },
     {
       "id": "m_kiln",
@@ -854,7 +921,7 @@
       "line": "minute",
       "text": "Recherche les outils de fer : tous les postes vont plus vite.",
       "when": { "type": "unlocked", "unlock": "outils_fer" },
-      "next": "m_flax"
+      "next": "m_tissage"
     },
     {
       "id": "m_flax",
@@ -873,7 +940,7 @@
     {
       "id": "m_cloth",
       "line": "minute",
-      "text": "Fais 10 toiles pour la brouette.",
+      "text": "Fais 10 toiles : la Grande halle en demandera.",
       "when": { "type": "produced", "item": "cloth", "n": 10 },
       "next": "m_barrow"
     },
@@ -882,7 +949,7 @@
       "line": "minute",
       "text": "Recherche la brouette : les porteurs prennent 15 pièces.",
       "when": { "type": "unlocked", "unlock": "brouette" },
-      "next": "m_resin"
+      "next": "m_goudron"
     },
     {
       "id": "m_resin",
@@ -902,14 +969,15 @@
       "id": "m_tar",
       "line": "minute",
       "text": "Sors ton premier goudron.",
-      "when": { "type": "produced", "item": "tar", "n": 1 }
+      "when": { "type": "produced", "item": "tar", "n": 1 },
+      "next": "m_halle"
     },
     {
       "id": "l_rope",
       "line": "long",
       "text": "10 cordes par minute sans toi.",
       "when": { "type": "rate", "item": "rope", "perMin": 10 },
-      "next": "l_iron"
+      "next": "l_schools"
     },
     {
       "id": "l_iron",
@@ -930,6 +998,95 @@
       "line": "long",
       "text": "Un hameau de 12 habitants.",
       "when": { "type": "population", "n": 12 }
+    },
+    {
+      "id": "m_school",
+      "line": "minute",
+      "text": "Assieds-toi. Les autres aussi. Bâtis le cercle d'Ama.",
+      "when": { "type": "built", "build": "school", "n": 1 },
+      "next": "m_bridge"
+    },
+    {
+      "id": "m_lin5",
+      "line": "minute",
+      "text": "La sève veut du lin. Les fleurs bleues, au nord. Rapportes-en 5.",
+      "when": { "type": "produced", "item": "flax", "n": 5 },
+      "next": "m_engraver"
+    },
+    {
+      "id": "m_vial2",
+      "line": "minute",
+      "text": "L'ocre ne suffit plus. Prépare 5 fioles de sève.",
+      "when": { "type": "produced", "item": "bark", "n": 5 },
+      "next": "m_granary"
+    },
+    {
+      "id": "m_charbon",
+      "line": "minute",
+      "text": "Cette pierre noire brûle. Apprends pourquoi.",
+      "when": { "type": "unlocked", "unlock": "charbon" },
+      "next": "m_coal"
+    },
+    {
+      "id": "m_terre",
+      "line": "minute",
+      "text": "Ma terre se fend. Apprends la bonne.",
+      "when": { "type": "unlocked", "unlock": "terre_cuite" },
+      "next": "m_clay"
+    },
+    {
+      "id": "m_grinder",
+      "line": "minute",
+      "text": "Le noir s'écrase et se garde. Pose un mortier.",
+      "when": { "type": "built", "build": "grinder", "n": 1 },
+      "next": "m_soot"
+    },
+    {
+      "id": "m_soot",
+      "line": "minute",
+      "text": "5 fioles de suie. Tu vas te salir.",
+      "when": { "type": "produced", "item": "soot", "n": 5 },
+      "next": "m_mines"
+    },
+    {
+      "id": "m_tissage",
+      "line": "minute",
+      "text": "Le lin devient toile. Recherche le tissage.",
+      "when": { "type": "unlocked", "unlock": "tissage" },
+      "next": "m_flax"
+    },
+    {
+      "id": "m_goudron",
+      "line": "minute",
+      "text": "Les pins pleurent de la résine. Recherche le goudron.",
+      "when": { "type": "unlocked", "unlock": "goudron" },
+      "next": "m_resin"
+    },
+    {
+      "id": "m_halle",
+      "line": "minute",
+      "text": "Un toit commun pour tout le monde. Recherche la Grande halle.",
+      "when": { "type": "unlocked", "unlock": "halle" },
+      "next": "m_hall"
+    },
+    {
+      "id": "m_hall",
+      "line": "minute",
+      "text": "Rassemble le nécessaire et bâtis la Grande halle.",
+      "when": { "type": "built", "build": "hall", "n": 1 }
+    },
+    {
+      "id": "l_schools",
+      "line": "long",
+      "text": "Une école ne suffit pas. Bâtis-en une seconde.",
+      "when": { "type": "built", "build": "school", "n": 2 },
+      "next": "l_iron"
+    },
+    {
+      "id": "p_hall",
+      "line": "phase",
+      "text": "Le hameau devient bourg : bâtis la Grande halle.",
+      "when": { "type": "age", "n": 3 }
     }
   ],
   "unlocks": [
@@ -959,6 +1116,30 @@
       "effects": { "builds": ["granary"] }
     },
     {
+      "id": "charbon",
+      "name": "Le charbon",
+      "text": "La pierre noire brûle : on peut la creuser, et poser un charbonnage.",
+      "cost": [{ "id": "bark", "n": 8 }, { "id": "tablet", "n": 5 }],
+      "seconds": 3,
+      "effects": { "ores": ["coal"], "builds": ["coalmine"] }
+    },
+    {
+      "id": "tissage",
+      "name": "Le tissage",
+      "text": "Le lin devient de la toile : un métier à tisser.",
+      "cost": [{ "id": "bark", "n": 12 }],
+      "seconds": 3,
+      "effects": { "builds": ["loom"] }
+    },
+    {
+      "id": "grande_cabane",
+      "name": "La grande cabane",
+      "text": "Quatre habitants sous un même toit.",
+      "cost": [{ "id": "bark", "n": 12 }],
+      "seconds": 3,
+      "effects": { "builds": ["cabane_b"] }
+    },
+    {
       "id": "sentier_dame",
       "name": "Le sentier damé",
       "text": "La terre est tassée : les habitants marchent 40 % plus vite sur les sentiers.",
@@ -967,10 +1148,19 @@
       "effects": { "walk": 0.4 }
     },
     {
+      "id": "terre_cuite",
+      "name": "La terre cuite",
+      "text": "L'argile se creuse et passe au feu : glaisière, four à briques et mortier.",
+      "cost": [{ "id": "bark", "n": 15 }, { "id": "tablet", "n": 5 }],
+      "needs": ["grenier"],
+      "seconds": 3,
+      "effects": { "ores": ["clay"], "builds": ["claypit", "kiln", "grinder"] }
+    },
+    {
       "id": "brouette",
       "name": "La brouette",
       "text": "Les porteurs prennent 15 pièces par trajet.",
-      "cost": [{ "id": "bark", "n": 20 }, { "id": "cloth", "n": 10 }],
+      "cost": [{ "id": "bark", "n": 20 }, { "id": "soot", "n": 10 }],
       "needs": ["hotte"],
       "seconds": 3,
       "effects": { "carry": 15 }
@@ -978,20 +1168,47 @@
     {
       "id": "mines",
       "name": "Les mines",
-      "text": "Mine de fer, mine de charbon et bas fourneau : on sort le métal du sol.",
-      "cost": [{ "id": "bark", "n": 25 }],
-      "needs": ["grenier"],
+      "text": "Mine de fer et bas fourneau : on creuse le métal.",
+      "cost": [{ "id": "bark", "n": 25 }, { "id": "soot", "n": 10 }],
+      "needs": ["charbon", "terre_cuite"],
       "seconds": 3,
-      "effects": { "builds": ["ironmine", "coalmine", "smelter_iron"] }
+      "effects": { "ores": ["iron_ore"], "builds": ["ironmine", "smelter_iron"] }
+    },
+    {
+      "id": "goudron",
+      "name": "Le goudron",
+      "text": "La résine cuite rend tout étanche : un résinier et une fosse à goudron.",
+      "cost": [{ "id": "bark", "n": 20 }, { "id": "soot", "n": 15 }],
+      "needs": ["mines"],
+      "seconds": 3,
+      "effects": { "builds": ["resintap", "tarpit"] }
     },
     {
       "id": "outils_fer",
       "name": "Les outils de fer",
       "text": "Tous les postes et toutes les mines travaillent 50 % plus vite.",
-      "cost": [{ "id": "bark", "n": 30 }, { "id": "iron_ingot", "n": 20 }],
+      "cost": [{ "id": "bark", "n": 30 }, { "id": "soot", "n": 30 }],
       "needs": ["mines"],
       "seconds": 3,
       "effects": { "posts": 0.5 }
+    },
+    {
+      "id": "toits_goudron",
+      "name": "Les toits goudronnés",
+      "text": "Le goudron rend les toits étanches : chaque logis loge 1 habitant de plus.",
+      "cost": [{ "id": "bark", "n": 25 }, { "id": "soot", "n": 25 }],
+      "needs": ["goudron"],
+      "seconds": 3,
+      "effects": { "houses": 1 }
+    },
+    {
+      "id": "halle",
+      "name": "La Grande halle",
+      "text": "Le hameau mérite un toit commun, assez grand pour tous.",
+      "cost": [{ "id": "bark", "n": 40 }, { "id": "soot", "n": 40 }],
+      "needs": ["outils_fer", "terre_cuite"],
+      "seconds": 3,
+      "effects": { "builds": ["hall"] }
     }
   ],
   "texts": {
@@ -1026,7 +1243,7 @@
     "no_depot_built": "Aucune réserve n'est bâtie.",
     "no_path_depot": "Pas de sentier entre le poste et une réserve.",
     "under_construction": "En construction : {n} %.",
-    "research_wait": "La recherche attend des tablettes : {n} sur {need}.",
+    "research_wait": "La leçon s'arrête : il manque une fiole de {item} ({n} sur {need}).",
     "input_empty": "Il manque {item} à l'entrée.",
     "output_full": "La sortie est pleine.",
     "no_relay": "Aucun relais de porteurs : bâtis-en un pour apporter {item}.",
@@ -1135,7 +1352,7 @@
     "item_use_stone": "Sert à bâtir, tailler et graver.",
     "item_use_fiber": "Se tresse en corde.",
     "item_use_rope": "Sert aux postes et aux outils.",
-    "item_use_tablet": "Du savoir gravé : sert à chercher.",
+    "item_use_tablet": "Une fiole d'ocre : l'école s'en sert pour chercher.",
     "item_use_axe": "Coupe les arbres 2 fois plus vite.",
     "item_use_default": "Une ressource du monde.",
     "ui_journal": "Quêtes",
@@ -1186,6 +1403,16 @@
     "act_flax": "Tenir le clic : cueillir",
     "act_resin": "Tenir le clic : recueillir",
     "plant_ore_stone": "Pierre",
-    "plant_ore_clay": "Argile"
+    "plant_ore_clay": "Argile",
+    "research_age": "{name} demande l'âge {n}.",
+    "study_twice": "{name} est déjà dans la file.",
+    "study_full": "La file est pleine : {n} recherches au plus.",
+    "study_needed": "Une recherche de la file a besoin de {name} : retire-la d'abord.",
+    "ore_unknown": "Tu ne sais pas travailler ça. Pas encore.",
+    "need_plan": "Il faut d'abord la recherche du plan de quartier.",
+    "need_water": "{build} se pose au bord de l'eau.",
+    "quest_help_seen": "Va près du minerai bleu et tiens le clic : tu verras ce qu'il te manque.",
+    "item_use_bark": "Une fiole de sève : plus de recherches s'ouvrent avec elle.",
+    "item_use_soot": "Une fiole de suie : pour les savoirs du feu et du métal."
   }
 }
