@@ -113,12 +113,32 @@ export class Scene3D {
       this.fog.near = dist + this.world.side * 0.8;
       this.fog.far = dist + this.world.side * 2.5;
       this.world.update();
-      this.actors.update(performance.now() / 1000);
+      this.actors.update(performance.now() / 1000, this.camera.position);
+      this.sharpness(dt);
       this.effects.follow(this.controls.target, Math.min(this.world.side / 2 + 8, Math.max(dist * 0.9, 30)));
       this.skyDome.update(this.effects.sunDir, now);
       this.grass.update(this.world, this.controls.target, this.camera.position.distanceTo(this.controls.target), now);
       this.effects.render();
     });
+  }
+
+  /** Pixels drawn per screen pixel: the screen's own at most, less when the frames take too long. */
+  private ratio = Math.min(devicePixelRatio, 2);
+  private slow = 0;
+  private fast = 0;
+  private sharpness(dt: number): void {
+    if (dt <= 0 || dt >= 0.1) return;
+    const most = Math.min(devicePixelRatio, 2), least = Math.min(most, 0.75);
+    // under 40 images a second for a second: fewer pixels; over 57 for five seconds: more again
+    this.slow = dt > 1 / 40 ? this.slow + dt : Math.max(0, this.slow - dt);
+    this.fast = dt < 1 / 57 ? this.fast + dt : 0;
+    let to = this.ratio;
+    if (this.slow > 1) to = Math.max(least, this.ratio * 0.85), this.slow = 0;
+    else if (this.fast > 5) to = Math.min(most, this.ratio * 1.1), this.fast = 0;
+    if (Math.abs(to - this.ratio) < 0.01) return;
+    this.ratio = to;
+    this.renderer.setPixelRatio(to);
+    this.effects.resize(this.host.clientWidth, this.host.clientHeight);
   }
 
   /** Sun shadows on the ground, the buildings and the characters. */

@@ -27,6 +27,9 @@ const TICK = 1 / 60;
 /** Walk cycle speed, in animation frames per second. */
 const WALK_FPS = 8;
 
+/** Farther than this (in character heights) an inhabitant is a few pixels: not drawn; and with no shadow. */
+const SEEN_FAR = 130, SHADOW_FAR = 45;
+
 /** The terrain as the characters see it. Tile i is at column i % size, row floor(i / size). */
 export interface Ground {
   size: number;
@@ -101,6 +104,8 @@ interface Actor extends Character {
   /** Last place, to know if it walks and where to look. */
   last: THREE.Vector3;
   still: number;
+  /** Near enough to cast a shadow. */
+  near?: boolean;
 }
 
 /** The rigger's default role colours, as hex strings. */
@@ -115,6 +120,47 @@ function play(a: Actor, name: string, now: number): void {
   a.frames = a.decorate(a.presets[name]());
   a.rig.stick.visible = STICK_PRESETS.has(name);
   a.until = now + MIN_PLAY + Math.random() * (MAX_PLAY - MIN_PLAY);
+}
+
+/**
+ * One mesh per joint instead of one per box (about 50 draws per character
+ * become 20): the boxes of a joint never move against each other, their colours
+ * go in the vertices.
+ */
+function mergeParts(root: THREE.Object3D): void {
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const groups: THREE.Object3D[] = [];
+  root.traverse((o) => !(o instanceof THREE.Mesh) && groups.push(o));
+  for (const g of groups) {
+    const parts = g.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && !o.userData.j);
+    if (!parts.length) continue;
+    const pos: number[] = [], nor: number[] = [], col: number[] = [];
+    const v = new THREE.Vector3(), nm = new THREE.Matrix3();
+    for (const p of parts) {
+      g.remove(p);
+      if (p.visible) {
+        p.updateMatrix();
+        nm.getNormalMatrix(p.matrix);
+        const flat = p.geometry.index ? p.geometry.toNonIndexed() : p.geometry;
+        const a = flat.getAttribute("position"), b = flat.getAttribute("normal"), c = (p.material as THREE.MeshLambertMaterial).color;
+        for (let i = 0; i < a.count; i++) {
+          v.fromBufferAttribute(a as THREE.BufferAttribute, i).applyMatrix4(p.matrix);
+          pos.push(v.x, v.y, v.z);
+          v.fromBufferAttribute(b as THREE.BufferAttribute, i).applyMatrix3(nm).normalize();
+          nor.push(v.x, v.y, v.z);
+          col.push(c.r, c.g, c.b);
+        }
+      }
+      p.geometry.dispose();
+      (p.material as THREE.Material).dispose();
+    }
+    if (!pos.length) continue;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    g.add(new THREE.Mesh(geo, material));
+  }
 }
 
 /** Height and lowest point of the visible meshes, at rest. */
@@ -176,8 +222,8 @@ export class Actors {
     this.count = n;
   }
 
-  /** Call once per frame, `now` in seconds. */
-  update(now: number): void {
+  /** Call once per frame, `now` in seconds. `eye`: the camera; an inhabitant too far to be seen is not drawn. */
+  update(now: number, eye?: THREE.Vector3): void {
     const dt = Math.min(0.1, this.lastTime ? now - this.lastTime : 0);
     this.lastTime = now;
     this.acc += dt;
@@ -196,6 +242,16 @@ export class Actors {
     for (const a of this.list) {
       if (!ground || !a.root.visible) continue;
       this.follow(a, ground, dt, now);
+      if (eye) {
+        const d = eye.distanceTo(a.root.position) / this.scale;
+        a.rig.world.visible = d < SEEN_FAR;
+        const near = d < SHADOW_FAR;
+        if (a.near !== near) {
+          a.near = near;
+          a.root.traverse((o) => (o.castShadow = near));
+        }
+        if (d >= SEEN_FAR) continue;
+      }
       const t = now * (a.anim === "Walk" ? WALK_FPS : PLAYBACK.DEFAULT_FPS) + a.phase;
       const i = Math.floor(t) % 4;
       blend(a.rig.joints, a.rig.jointNames, a.frames[i], a.frames[(i + 1) % 4], t % 1);
@@ -297,6 +353,7 @@ export function makeCharacter(name = pick(SPECIES_NAMES)): Character {
     rig.parts,
   );
   const { height, bottom } = measure(root);
+  mergeParts(root);
   return {
     root,
     rig,

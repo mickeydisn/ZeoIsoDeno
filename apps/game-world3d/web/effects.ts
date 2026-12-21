@@ -69,6 +69,7 @@ export class Effects {
   private fxaa: ShaderPass;
   private gradeOn = false;
   private shadowOn = false;
+  private frame = 1;
   /** Towards the sun. */
   readonly sunDir = new THREE.Vector3();
 
@@ -157,6 +158,10 @@ export class Effects {
   }
 
   render(): void {
+    // the sun stands still and the wind is soft: its shadows are drawn every other frame
+    this.renderer.shadowMap.autoUpdate = false;
+    this.frame = (this.frame + 1) % 2;
+    if (this.frame === 0) this.renderer.shadowMap.needsUpdate = true;
     if (this.gradeOn) this.composer.render();
     else this.renderer.render(this.scene, this.camera);
   }

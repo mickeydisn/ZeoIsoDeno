@@ -41,6 +41,8 @@ const OVERVIEW = 128;
 /** Height of one tile level, in tiles, and of the whole relief at most (at height 1). */
 const LEVEL = 0.35;
 const MAX_RELIEF = 30;
+/** Farther than this from the camera, trees cast no shadow (units). */
+const SHADOW_FAR = 110;
 /** Time given each frame to building meshes (ms). */
 const BUILD_BUDGET = 6;
 /** Colour of the river tiles (peak type 1) in the column mode: the palette's water. */
@@ -374,10 +376,19 @@ export class ChunkWorld {
   set shadows(on: boolean) {
     this.shadowsOn = on;
     for (const c of this.chunks) {
-      for (const m of [c.ground, c.plants]) m?.traverse((o) => (o.castShadow = o.receiveShadow = on));
+      c.ground?.traverse((o) => (o.castShadow = o.receiveShadow = on));
+      c.plants?.traverse((o) => (o.receiveShadow = on));
+      this.castPlants(c, on && c.dist < SHADOW_FAR);
     }
   }
   private shadowsOn = false;
+
+  /** The chunk's trees cast shadows, or not (the small plants never do: nobody sees them, and they are many). */
+  private castPlants(c: Chunk, on: boolean): void {
+    if (!c.plants || c.plants.userData.casts === on) return;
+    c.plants.userData.casts = on;
+    for (const m of c.plants.children) m.castShadow = on && m.userData.tree === true;
+  }
 
   /** Ambient occlusion baked in the colours: strength 0 (off) to 1, reach in tiles. */
   setOcclusion(strength: number, reach: number): void {
@@ -938,7 +949,8 @@ export class ChunkWorld {
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
       mesh.count = 0;
       mesh.frustumCulled = false;
-      mesh.castShadow = mesh.receiveShadow = this.shadowsOn;
+      mesh.receiveShadow = this.shadowsOn;
+      mesh.userData.tree = label.tree;
       meshes.set(key, mesh);
       group.add(mesh);
       tris += geo.tris * n;
@@ -984,6 +996,7 @@ export class ChunkWorld {
     group.matrixAutoUpdate = false;
     group.visible = c.ground?.visible ?? true;
     c.plants = group;
+    this.castPlants(c, this.shadowsOn && c.dist < SHADOW_FAR);
     c.plantTris = tris;
     this.group.add(group);
   }
@@ -1026,6 +1039,7 @@ export class ChunkWorld {
       const seen = this.frustum.intersectsBox(c.box);
       c.ground.visible = seen;
       if (c.plants) c.plants.visible = seen;
+      this.castPlants(c, this.shadowsOn && c.dist < SHADOW_FAR);
       if (c.mist) c.mist.visible = seen;
     }
   }
