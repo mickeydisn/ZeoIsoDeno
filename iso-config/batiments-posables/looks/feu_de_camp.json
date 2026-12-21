@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "feu_de_camp",
+  "description": "Age 1: a ring of stones, ash, logs and embers. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "camp_fire_ring",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

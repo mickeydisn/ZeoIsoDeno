@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "camp",
+  "style": "lowpoly",
+  "description": "A spear rack",
+  "palette": {},
+  "params": {
+    "piece": "spear_rack"
+  }
+}

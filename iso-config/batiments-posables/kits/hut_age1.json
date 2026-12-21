@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "archetype": "hut",
+  "style": "lowpoly",
+  "description": "Age 1: a dome of hides held by stones, bold colours, painted line, four tusks",
+  "palette": {
+    "hide": "#c2602f",
+    "hideB": "#a64d25",
+    "hideC": "#d9763f",
+    "dark": "#1d1510",
+    "bone": "#f1e9d2",
+    "stone": "#8a857a",
+    "pole": "#5e4630",
+    "paint": "#f2e6c4"
+  },
+  "params": {
+    "kind": "dome",
+    "radius": [
+      0.82,
+      0.88
+    ],
+    "height": [
+      1.04,
+      1.16
+    ],
+    "hides": [
+      12,
+      14
+    ],
+    "sag": 0.06,
+    "doorW": 0.52,
+    "doorH": 0.74,
+    "stones": [
+      16,
+      20
+    ],
+    "tusks": 4,
+    "poles": [
+      6,
+      8
+    ],
+    "paint": 0.1,
+    "stitches": 4
+  }
+}

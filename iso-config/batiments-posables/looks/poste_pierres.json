@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "building": "poste_pierres",
+  "description": "Age 1: a sled with curled runners loaded with grey-blue stones. 2 x 2.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "camp_stone_post",
+      "variants": 3,
+      "palette": {
+        "stone": [
+          "#9fb2c2",
+          "#a8b8c4",
+          "#97aec0"
+        ],
+        "stoneTop": [
+          "#c4d3de",
+          "#cbd7e0",
+          "#bccfdd"
+        ]
+      }
+    }
+  },
+  "tiles": {}
+}

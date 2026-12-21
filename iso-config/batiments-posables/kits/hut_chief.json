@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "archetype": "hut",
+  "style": "lowpoly",
+  "description": "A large dome of hides with six tusks",
+  "palette": {
+    "hide": "#c2602f",
+    "hideB": "#a64d25",
+    "hideC": "#d9763f",
+    "dark": "#1d1510",
+    "bone": "#f1e9d2",
+    "stone": "#8a857a",
+    "pole": "#5e4630",
+    "paint": "#f2e6c4"
+  },
+  "params": {
+    "kind": "dome",
+    "radius": [
+      1.24,
+      1.3
+    ],
+    "height": [
+      1.5,
+      1.64
+    ],
+    "hides": [
+      17,
+      19
+    ],
+    "sag": 0.07,
+    "doorW": 0.7,
+    "doorH": 1.05,
+    "stones": [
+      24,
+      28
+    ],
+    "tusks": 6,
+    "poles": [
+      8,
+      10
+    ],
+    "paint": 0.15,
+    "stitches": 5
+  }
+}

@@ -1,4 +1,5 @@
-/** The building archetypes a kit can name: house, fence, corridor, yard, hut. */
+/** The building archetypes a kit can name: house, fence, corridor, yard, hut, camp. */
+import { camp } from "./kits/camp.ts";
 import { corridor } from "./kits/corridor.ts";
 import { fence } from "./kits/fence.ts";
 import { house } from "./kits/house.ts";
@@ -8,7 +9,7 @@ import { yard } from "./kits/yard.ts";
 
 export type { BuildingArchetype, KitContext } from "./kits/kit.ts";
 
-const LIST: BuildingArchetype[] = [house, fence, corridor, yard, hut];
+const LIST: BuildingArchetype[] = [house, fence, corridor, yard, hut, camp];
 
 export const BUILDING_ARCHETYPES: ReadonlyMap<string, BuildingArchetype> = new Map(LIST.map((a) => [a.id, a]));
 export const buildingArchetypeIds = (): string[] => LIST.map((a) => a.id);

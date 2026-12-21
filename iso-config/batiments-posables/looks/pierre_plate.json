@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "building": "pierre_plate",
+  "description": "Age 1: a flat oval stone to cut flints on, chips around. 1 x 1.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "camp_stone_slab",
+      "variants": 3,
+      "palette": {
+        "stone": [
+          "#9fb2c2",
+          "#a8b8c4",
+          "#97aec0"
+        ],
+        "stoneTop": [
+          "#c4d3de",
+          "#cbd7e0",
+          "#bccfdd"
+        ]
+      }
+    }
+  },
+  "tiles": {}
+}

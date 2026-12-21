@@ -59,6 +59,9 @@ export const BUILDING_FIELD_HELP: Record<string, string> = {
   items: "comma list: barrel, crate, tank, campfire, workbench, woodpile, slab, rack, sticks, bones, env:<Voxel Environment model>",
   empty: "chance of an empty tile (0..1)",
   scale: "size of each item",
+  piece: "camp: stone_slab, fire_ring, wood_pile, gather_post, stone_post, fibre_post, totem, site, log_seats, basket, quern, spear_rack",
+  fill: "camp: how full, in percent (wood pile: 5 steps 0, 25, 50, 75, 100; site: progress of the rope)",
+  span: "camp site: side, in tiles",
   spread: "radius of the area the items stand in, in tiles",
 };
 

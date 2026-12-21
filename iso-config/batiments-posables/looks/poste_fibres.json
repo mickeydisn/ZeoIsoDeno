@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "building": "poste_fibres",
+  "description": "Age 1: a straw yellow drying rack with bundles, bundles standing beside. 2 x 2.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "camp_fibre_post",
+      "variants": 3,
+      "palette": {
+        "fibre": [
+          "#e6d36a",
+          "#ecdc78",
+          "#dfc95c"
+        ],
+        "fibreB": [
+          "#d4bf49",
+          "#dac957",
+          "#cbb53c"
+        ]
+      }
+    }
+  },
+  "tiles": {}
+}
