@@ -7,6 +7,7 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import { pushOut, type Solids } from "./game/solids.ts";
 import { blend } from "../../../libs/3d-web/character/pose.ts";
 import { PLAYBACK, STICK_PRESETS } from "../../../libs/3d-web/character/constants.ts";
 import type { Pose } from "../../../libs/3d-web/character/types.ts";
@@ -72,12 +73,16 @@ const EYE = 0.9;
 const GESTURES = ["Shrug", "Yawn", "Think"];
 const GESTURE_EVERY = [8, 20], GESTURE_TIME = 2.6;
 
+/** Radius of a walker, in tiles. */
+export const BODY = 0.17;
 type Ground = (x: number, z: number) => { y: number; dry: boolean } | null;
 
 export class Player {
   readonly group = new THREE.Group();
   opts: PlayerOptions = { ...PLAYER_DEFAULTS };
   view: View = "third";
+  /** What stands near a point and cannot be walked through (the page tells). */
+  solids: (x: number, z: number) => Solids = () => ({ discs: [], boxes: [] });
   /** The camera of the "top" view. */
   readonly top = new TopView();
   /** Feet position, in tiles. */
@@ -232,7 +237,9 @@ export class Player {
       const step = this.opts.speed * (running ? this.opts.run : 1) * dt;
       // whole move, else along one axis only: the player slides along walls and shores
       moving = this.tryMove(dx * step, dz * step, ground) || this.tryMove(dx * step, 0, ground) ||
-        this.tryMove(0, dz * step, ground);
+        this.tryMove(0, dz * step, ground) ||
+        // face to face with a trunk: round it, by the side that is free
+        [0.9, -0.9, 1.35, -1.35].some((a) => this.tryMove((dx * Math.cos(a) - dz * Math.sin(a)) * step, (dx * Math.sin(a) + dz * Math.cos(a)) * step, ground));
       const body = this.char?.root;
       if (body) {
         const want = Math.atan2(dx, dz);
@@ -279,7 +286,8 @@ export class Player {
   /** Moves by (dx, dz) if the ground there is loaded, walkable and not a step too high. */
   private tryMove(dx: number, dz: number, ground: Ground): boolean {
     if (!dx && !dz) return false;
-    const x = this.pos.x + dx, z = this.pos.z + dz;
+    const { x, z } = pushOut(this.solids(this.pos.x, this.pos.z), this.pos.x + dx, this.pos.z + dz, BODY);
+    if (Math.hypot(x - this.pos.x, z - this.pos.z) < Math.hypot(dx, dz) * 0.25) return false;
     const g = ground(x, z);
     if (!g || !g.dry || g.y - this.pos.y > this.opts.step * this.opts.size) return false;
     this.pos.x = x;

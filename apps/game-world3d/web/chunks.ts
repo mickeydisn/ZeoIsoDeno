@@ -1236,6 +1236,25 @@ export class ChunkWorld {
     return { x: tx, y: ty, sheet: label.sheet, label: label.name, height: (box?.max.y ?? 1) * label.scale, tree: label.tree };
   }
 
+  /** Is this item of the map a tree with a trunk? */
+  isTrunk(item: number): boolean {
+    const l = item < 0 ? undefined : this.flora.labels[this.flora.itemLabel[item] ?? 0];
+    return !!l?.tree && l.name !== "cone" && !/bush|fern|reed/.test(l.name);
+  }
+
+  /** The trunks and the large rocks around (x, z), as discs nobody walks through. */
+  trunksNear(x: number, z: number, radius: number): { x: number; z: number; r: number }[] {
+    const out: { x: number; z: number; r: number }[] = [];
+    for (let ty = Math.floor(z - radius); ty <= Math.ceil(z + radius); ty++) {
+      for (let tx = Math.floor(x - radius); tx <= Math.ceil(x + radius); tx++) {
+        const p = this.plantAt(tx, ty);
+        if (!p?.tree || /bush|fern|reed/.test(p.label)) continue;
+        out.push({ x: tx, z: ty, r: /small/i.test(p.label) ? 0.1 : 0.16 });
+      }
+    }
+    return out;
+  }
+
   /** The pieces in an ore tile (undefined: the tile has none). */
   oreAt(tx: number, ty: number): number | undefined {
     if (!this.conf) return undefined;

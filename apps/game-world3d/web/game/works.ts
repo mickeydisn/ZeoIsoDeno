@@ -25,6 +25,7 @@ import { PALETTE } from "../look/palette.ts";
 import { colorOf } from "./icons.ts";
 import { Badges } from "./badges.ts";
 import { logRoads } from "./logPath.ts";
+import { type Box, type Disc, pushOut, type Solids } from "./solids.ts";
 import { pathStrength } from "./trails.ts";
 
 /** Steepest ground under a building, from its lowest to its highest corner (3D units). */
@@ -67,6 +68,8 @@ export class Works {
   private walkers = new Map<number, Walker>();
   private fires = new Fires();
   private badges = new Badges();
+  /** The inside of the huts, on the ground. */
+  private huts: Box[] = [];
   private lights = new Map<number, THREE.Sprite>();
   private ghostMesh: THREE.Mesh | null = null;
   private ghostKey = "";
@@ -211,7 +214,7 @@ export class Works {
 
   /** The paths: a fine sheet over the ground, opaque where people walk, its edge soft and uneven. */
   private syncPaths(s: GameState): void {
-    const keys = Object.keys(s.paths), decked = s.unlocks.includes(LOG_ROADS), key = `${decked} ${keys.join(" ")}`;
+    const keys = Object.keys(s.paths), key = keys.join(" ");
     // the ground may be drawn again with more detail: the sheet follows it
     const epoch = `${this.world.plantsEpoch}`;
     if (key === this.pathKey && (epoch === this.pathEpoch || !keys.length)) return;
@@ -269,8 +272,8 @@ export class Works {
     this.paths.renderOrder = 1;
     this.group.add(this.paths);
     const tiles = keys.map((k) => k.split(",").map(Number)).map(([x, y]) => ({ x, y }));
-    // bare earth at first; logs once they are discovered, and always over the water
-    const laid = decked ? tiles : tiles.filter((t) => s.bridges?.[tileKey(t.x, t.y)]);
+    // trails are bare earth; logs only make the bridges
+    const laid = tiles.filter((t) => s.bridges?.[tileKey(t.x, t.y)]);
     this.logs = logRoads(laid, on, (x, z) => this.world.groundAt(x, z)?.y ?? 0, this.scene.effects.shadows);
     if (this.logs) this.group.add(this.logs);
   }
@@ -301,6 +304,10 @@ export class Works {
   // ---------- each frame ----------
 
   update(dt: number, s: GameState, rules: Rules): void {
+    this.huts = s.placed.filter((p) => p.built && rules.builds.find((b) => b.id === p.build)?.houses).map((p) => ({
+      x0: Math.min(...p.cells.map((c) => c.x)) + 0.3, z0: Math.min(...p.cells.map((c) => c.y)) + 0.3,
+      x1: Math.max(...p.cells.map((c) => c.x)) + 0.7, z1: Math.max(...p.cells.map((c) => c.y)) + 0.7,
+    }));
     this.clock += dt;
     this.fires.update(this.scene.player.pos, performance.now() / 1000);
     const seen = new Set<number>();
@@ -345,6 +352,14 @@ export class Works {
       const turn = ((Math.atan2(dx, dz) - root.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
       root.rotation.y += turn * Math.min(1, dt * 10);
     }
+    // they go round the trunks; one that has entered its hut is not seen
+    const trunks = this.world.trunksNear(root.position.x, root.position.z, 1);
+    if (trunks.length) {
+      const free = pushOut({ discs: trunks, boxes: [] }, root.position.x, root.position.z, 0.16);
+      root.position.x = free.x;
+      root.position.z = free.z;
+    }
+    root.visible = !this.huts.some((h) => root.position.x > h.x0 && root.position.x < h.x1 && root.position.z > h.z0 && root.position.z < h.z1);
     const y = (this.world.groundAt(root.position.x, root.position.z)?.y ?? 0) - w.char.feet * size;
     root.position.y += (y - root.position.y) * (d > 4 ? 1 : Math.min(1, dt * 12));
     const anim = moved > 0 ? "Walk" : z.phase === "gather" && !z.why && w.char.presets[WORK] ? WORK : "Idle";
@@ -357,6 +372,24 @@ export class Works {
     blend(w.char.rig.joints, w.char.rig.jointNames, w.frames[i], w.frames[(i + 1) % w.frames.length], w.clock % 1);
     w.load.visible = !!z.carry?.n;
     if (z.carry?.n) (w.load.material as THREE.MeshLambertMaterial).color.set(colorOf(z.carry.id));
+  }
+
+  /** What nobody walks through near (x, z): trunks, buildings, and (for the player) the citizens. */
+  solidsNear(s: GameState, x: number, z: number, people = true): Solids {
+    const boxes = s.placed.filter((p) => p.built).flatMap((p) => {
+      const x0 = Math.min(...p.cells.map((c) => c.x)), z0 = Math.min(...p.cells.map((c) => c.y)), x1 = Math.max(...p.cells.map((c) => c.x)) + 1, z1 = Math.max(...p.cells.map((c) => c.y)) + 1;
+      // a building leaves a little of its tiles free: people pass between two of them
+      const m = 0.18;
+      return x < x0 - 2 || x > x1 + 2 || z < z0 - 2 || z > z1 + 2 ? [] : [{ x0: x0 + m, z0: z0 + m, x1: x1 - m, z1: z1 - m }];
+    });
+    const discs: Disc[] = this.world.trunksNear(x, z, 1.5);
+    if (people) {
+      for (const w of this.walkers.values()) {
+        const at = w.char.root.position;
+        if (w.char.root.visible && Math.hypot(at.x - x, at.z - z) < 2) discs.push({ x: at.x, z: at.z, r: 0.17 });
+      }
+    }
+    return { discs, boxes };
   }
 
   /** The place of a building on the screen helpers: its middle, a little up. */
@@ -391,8 +424,6 @@ export class Works {
   }
 }
 
-/** The research that turns the trails into log roads. */
-const LOG_ROADS = "sentier_dame";
 /** The gesture of a citizen at its post. */
 const WORK = "Pickup";
 const LOAD_GEO = new THREE.IcosahedronGeometry(0.2, 1);

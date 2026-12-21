@@ -753,8 +753,8 @@
     },
     {
       "id": "sentier_dame",
-      "name": "Les chemins de rondins",
-      "text": "Tes sentiers de terre deviennent des chemins de rondins : les habitants marchent 40 % plus vite.",
+      "name": "Le sentier damé",
+      "text": "La terre est tassée : les habitants marchent 40 % plus vite sur les sentiers.",
       "cost": [{ "id": "bark", "n": 15 }],
       "seconds": 3,
       "effects": { "walk": 0.4 }

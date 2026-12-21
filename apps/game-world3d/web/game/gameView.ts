@@ -95,6 +95,7 @@ export class GameView {
     this.fx = new PlantFx(this.world);
     this.works = new Works(scene);
     scene.player.group.add(this.works.group);
+    scene.player.solids = (x, z) => (this.session ? this.works.solidsNear(this.session.state, x, z) : { discs: this.world.trunksNear(x, z, 1.5), boxes: [] });
     this.view = {
       near: (x, y, radius) => {
         const out: { x: number; y: number; sheet: string; label: string; n?: number }[] = [];
