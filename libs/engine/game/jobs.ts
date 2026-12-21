@@ -5,16 +5,18 @@
 import type { Ctx } from "./ctx.ts";
 import { route, routeLength } from "./graph.ts";
 import { buildOf, nameOf } from "./rules.ts";
+import { accepts, isOff, priorityOf } from "./conf.ts";
 import { depotRoom, goTo, why } from "./walking.ts";
 import type { Citizen, Placed, Why } from "./types.ts";
 
 /** The linked depot with room that is the shortest way from the post. */
-export function bestDepot(c: Ctx, postId: number): Placed | null {
+export function bestDepot(c: Ctx, postId: number, item?: string): Placed | null {
   let best: Placed | null = null;
   let bestLen = Infinity;
   for (const d of c.s.placed) {
     const def = buildOf(c.rules, d.build);
     if (!d.built || def?.role !== "depot") continue;
+    if (item !== undefined && !accepts(d, item)) continue; // a reserve set to take other things only
     if (depotRoom(d, def) <= 0) continue;
     const r = route(c.s, postId, d.id);
     if (!r) continue;
@@ -28,20 +30,21 @@ export function bestDepot(c: Ctx, postId: number): Placed | null {
 }
 
 /** Why a full-handed citizen finds no depot. */
-export function noDepotWhy(c: Ctx, postId: number): Why {
+export function noDepotWhy(c: Ctx, postId: number, item?: string): Why {
   const depots = c.s.placed.filter((d) => d.built && buildOf(c.rules, d.build)?.role === "depot");
   if (!depots.length) return why("no_depot_built");
   const linkedOnes = depots.filter((d) => route(c.s, postId, d.id));
   if (!linkedOnes.length) return why("no_path_depot");
+  if (item !== undefined && !linkedOnes.some((d) => accepts(d, item))) return why("nowhere_to_store");
   return why("depot_full", { build: buildOf(c.rules, linkedOnes[0].build)?.name ?? "" });
 }
 
 // ---------- jobs ----------
 
 /** The jobs of the camp: posts, workshops and relays (the carriers' base). */
-const JOB_ROLES: readonly string[] = ["post", "workshop", "relay"];
+const JOB_ROLES: readonly string[] = ["post", "workshop", "relay", "school"];
 
-const jobsOf = (c: Ctx) => c.s.placed.filter((p) => p.built && JOB_ROLES.includes(buildOf(c.rules, p.build)?.role ?? ""));
+const jobsOf = (c: Ctx) => c.s.placed.filter((p) => p.built && !isOff(p) && JOB_ROLES.includes(buildOf(c.rules, p.build)?.role ?? ""));
 
 /** Is there a place left at this building? A relay has `porters` places, the others one. */
 function isOpen(c: Ctx, p: Placed): boolean {
@@ -60,8 +63,8 @@ function cannotTake(c: Ctx, cit: Citizen, post: Placed): { why: Why } | { depot:
   const ex = def.extractor!;
   if (post.supply !== null && post.supply < ex.need) return { why: why(ex.fewCode ?? "few_trees", { n: post.supply, need: ex.need }) };
   if (post.empty === "plants_gone") return { why: why("plants_gone", { item: nameOf(c.rules, ex.item) }) };
-  const depot = bestDepotAny(c, post.id);
-  if (!depot) return { why: noDepotWhy(c, post.id) };
+  const depot = bestDepotAny(c, post.id, ex.item);
+  if (!depot) return { why: noDepotWhy(c, post.id, ex.item) };
   return { depot };
 }
 
@@ -77,6 +80,8 @@ export function findJob(c: Ctx, cit: Citizen) {
     return;
   }
   const open = [...jobs.filter((p) => isOpen(c, p) && !isStaffed(c, p)), ...jobs.filter((p) => isOpen(c, p) && isStaffed(c, p))];
+  // the buildings set to priority 2 are served first, then the normal ones, then those set to 0 (the order above is kept inside each)
+  open.sort((a, b) => priorityOf(b) - priorityOf(a));
   if (!open.length) {
     cit.why = why("post_taken");
     return;
@@ -113,11 +118,12 @@ export function shouldMove(c: Ctx, cit: Citizen): boolean {
 }
 
 /** A linked depot, even a full one (a full depot only makes the citizen wait). */
-function bestDepotAny(c: Ctx, postId: number): Placed | null {
+function bestDepotAny(c: Ctx, postId: number, item?: string): Placed | null {
   let best: Placed | null = null;
   let bestLen = Infinity;
   for (const d of c.s.placed) {
     if (!d.built || buildOf(c.rules, d.build)?.role !== "depot") continue;
+    if (item !== undefined && !accepts(d, item)) continue;
     const r = route(c.s, postId, d.id);
     if (!r) continue;
     const len = routeLength(r);

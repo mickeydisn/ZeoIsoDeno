@@ -134,8 +134,10 @@ Deno.test("rule 11: pines only in the pine forest, flax only in the meadow; both
     if (m) (seen[m[1]] ??= {})[biomeId(r, k)] = (seen[m[1]]?.[biomeId(r, k)] ?? 0) + 1;
   }
   assertEquals(Object.keys(seen.vox_tree_pine), ["-6"]);
-  assertEquals(Object.keys(seen.vox_flower_purple), ["-2"]);
+  // le lin pousse en prairie, et dans une petite tache de plaine à 36 cases du camp (le lin de l'âge 2 : la prairie est à 120 cases)
+  assertEquals(Object.keys(seen.vox_flower_purple).sort(), ["-2", "1"]);
   assert(seen.vox_tree_pine["-6"] > 3000 && seen.vox_flower_purple["-2"] > 3000);
+  assert(seen.vox_flower_purple["1"] > 50 && seen.vox_flower_purple["1"] < 0.25 * seen.vox_flower_purple["-2"], `lin de plaine : ${seen.vox_flower_purple["1"]}`);
   // the pine forest is a tenth of the land near the camp
   const forest = r.biome.filter((b) => conf.biomes.biomes[b].id === "-6").length / (S * S);
   assert(forest > 0.05, `pine forest covers ${(forest * 100).toFixed(1)} %`);

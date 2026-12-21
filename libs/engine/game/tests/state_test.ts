@@ -209,13 +209,13 @@ Deno.test("research: tablets are used one by one while time passes, the game goe
   let s = give(game(), { tablet: 5 });
   s = act(s, { type: "research", unlock: "hotte" }).state;
   assertEquals(researchStatus(s, rules)?.fed, 0);
-  s = pass(s, 4.1).state;
+  s = pass(s, 6.1).state; // Ama teaches one vial every 6 seconds
   assertEquals(researchStatus(s, rules)?.fed, 1);
   assertEquals(count(s.inventory, "tablet"), 4);
   // meanwhile the player works: it is not blocked
   s = pass(act(s, tree(1)).state, 1).state;
   assertEquals(wood(s), 1);
-  s = pass(s, 20).state;
+  s = pass(s, 24).state;
   assert(s.unlocks.includes("hotte"));
   assertEquals(s.research, null);
   assertEquals(s.inventory.size, 16);

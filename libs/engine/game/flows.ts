@@ -11,6 +11,7 @@ import { count } from "./inventory.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { buildOf, harvestRuleFor } from "./rules.ts";
 import { perMinute } from "./stats.ts";
+import { trafficAt } from "./conf.ts";
 import { depotRoom, postsFactor, stockTotal } from "./walking.ts";
 import { workshopWhy } from "./workshops.ts";
 import type { BuildDef, ExtractorDef, GameState, Placed, Point, Rules, Stack, WorldView, Why } from "./types.ts";
@@ -49,6 +50,9 @@ export interface BuildingFlow {
   left?: { pieces: number; minutes: number };
   /** Relay: how many carriers work from it. */
   porters?: number;
+  /** Relay: the deliveries of its carriers per minute, and the pieces per delivery (last minute). */
+  tripsPerMin?: number;
+  avgLoad?: number;
 }
 
 /** How many citizens can work at a building at the same time. */
@@ -90,7 +94,7 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 /**
  * `view` (optional) lets a mine tell what is left under it: without it `left` is absent.
  */
-export function flows(s: GameState, rules: Rules, view?: WorldView): { items: ItemFlow[]; buildings: BuildingFlow[] } {
+export function flows(s: GameState, rules: Rules, view?: WorldView): { items: ItemFlow[]; buildings: BuildingFlow[]; tiles: Record<string, number> } {
   const buildings = s.placed.map((p) => buildingFlow(s, rules, p, view));
   const items: ItemFlow[] = rules.items.filter((i) => !i.tool).map((i) => {
     let stock = count(s.inventory, i.id);
@@ -110,7 +114,13 @@ export function flows(s: GameState, rules: Rules, view?: WorldView): { items: It
       blocker: stopped ? producers[0].why : null,
     };
   });
-  return { items, buildings };
+  // the pieces that went over each path tile in the last minute (the tiles nobody used are left out)
+  const tiles: Record<string, number> = {};
+  for (const k of Object.keys(s.traffic ?? {})) {
+    const n = Math.round(trafficAt(s, rules, k) * 10) / 10;
+    if (n >= 0.1 && s.paths[k]) tiles[k] = n;
+  }
+  return { items, buildings, tiles };
 }
 
 /** The item a depot holds most of (the first one on a tie), or null when it is empty. */
@@ -143,6 +153,7 @@ function buildingFlow(s: GameState, rules: Rules, p: Placed, view?: WorldView): 
     return { ...base, status: "building", why: { code: "under_construction", vars: { n: Math.round(p.progress * 100) } } };
   }
   const stopped = (why: Why): BuildingFlow => ({ ...base, status: "blocked", why });
+  if (p.conf?.off) return stopped({ code: "switched_off" }); // the player turned it off
   const ok: BuildingFlow = { ...base, status: "ok", why: null };
   if (def?.role === "post") {
     // no plant to take: say so first (the worker, if any, waits or has left)
@@ -163,11 +174,20 @@ function buildingFlow(s: GameState, rules: Rules, p: Placed, view?: WorldView): 
     const code = workshopWhy(s, rules, p);
     return code ? { ...stopped(code), workshop: workshopState(rules, p) } : { ...ok, workshop: workshopState(rules, p) };
   }
+  if (def?.role === "school") {
+    // a school teaches when its master is at work; the lesson itself is the research's business
+    const worker = s.citizens.find((z) => z.id === p.worker);
+    if (!worker) return stopped(s.citizens.find((z) => z.job === null && z.why)?.why ?? { code: "no_citizen" });
+    return ok;
+  }
   if (def?.role === "relay") {
     // a relay works when carriers are posted to it; the first idle citizen tells why not
     const n = s.citizens.filter((z) => z.job === p.id).length;
     if (n === 0) return stopped(s.citizens.find((z) => z.job === null && z.why)?.why ?? { code: "no_citizen" });
-    return { ...ok, porters: n };
+    // the deliveries of its carriers in the last minute
+    const mine = (s.trips ?? []).filter((t) => t.relay === p.id && t.t >= s.time - rules.settings.windowSeconds);
+    const per = 60 / rules.settings.windowSeconds;
+    return { ...ok, porters: n, tripsPerMin: round1(mine.length * per), avgLoad: mine.length ? round1(mine.reduce((m, t) => m + t.n, 0) / mine.length) : 0 };
   }
   return ok;
 }

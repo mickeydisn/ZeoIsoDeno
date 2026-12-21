@@ -169,7 +169,7 @@ Deno.test("grenier : seulement après la recherche, et il garde 200 pièces", ()
   assertEquals(no.events[0].type, "refused");
   let s = give(h.s, { bark: 1 });
   s = sim(s, { type: "research", unlock: "grenier" }).state;
-  s = pass(s, 5);
+  s = pass(s, 8);
   assert(s.unlocks.includes("grenier"));
   const r = put(s, "granary", 20, 1);
   assertEquals(R.builds.find((b) => b.id === "granary")!.capacity, 200);
@@ -182,7 +182,7 @@ Deno.test("sauvegarde : une partie de l'âge 1 (version 1) se rouvre et continue
   const r = parse(text);
   assertEquals(r.problems, []);
   assert(r.state !== null);
-  assertEquals(r.state!.version, 2);
+  assertEquals(r.state!.version, 3);
   assert(r.state!.citizens.length > 0 && r.state!.placed.length > 0);
   // elle continue de tourner : le poste apporte du bois, et on peut la resauver et la relire
   const before = r.state!.stats.produced.wood ?? 0;

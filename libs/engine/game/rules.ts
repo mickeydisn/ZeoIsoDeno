@@ -97,10 +97,12 @@ export const DEFAULT_SETTINGS: Settings = {
   arrivalDistance: 24,
   windowSeconds: 60,
   bridgeMax: 16,
+  teachSeconds: 6,
+  mealSeconds: 180,
   names: ["Ama", "Tolo"],
 };
 
-const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "other"];
+const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "school", "other"];
 
 // ---------- small readers ----------
 
@@ -194,6 +196,9 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       arrivalDistance: r.num(s.arrivalDistance, "settings.arrivalDistance", d.arrivalDistance, 1, 500),
       windowSeconds: r.num(s.windowSeconds, "settings.windowSeconds", d.windowSeconds, 5, 3600),
       bridgeMax: Math.floor(r.num(s.bridgeMax, "settings.bridgeMax", d.bridgeMax, 1, 500)),
+      // these two came later: a file without them takes the default quietly
+      teachSeconds: s.teachSeconds === undefined ? d.teachSeconds : r.num(s.teachSeconds, "settings.teachSeconds", d.teachSeconds, 0.5, 600),
+      mealSeconds: s.mealSeconds === undefined ? d.mealSeconds : r.num(s.mealSeconds, "settings.mealSeconds", d.mealSeconds, 10, 36000),
       names: Array.isArray(s.names) && s.names.length && s.names.every((n) => typeof n === "string" && n)
         ? s.names as string[]
         : (r.bad("settings.names", "expected a list of names"), [...d.names]),
@@ -287,6 +292,25 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       };
       b.workshop = ws;
     }
+    if (e.school !== undefined) {
+      const x = isObject(e.school) ? e.school : {};
+      if (!isObject(e.school)) r.bad(`${w}.school`, "expected an object");
+      b.school = {
+        seconds: r.num(x.seconds, `${w}.school.seconds`, 3, 0.1, 3600),
+        inCap: Math.floor(r.num(x.inCap, `${w}.school.inCap`, 10, 1, 10000)),
+      };
+    }
+    if (e.boost !== undefined) {
+      const x = isObject(e.boost) ? e.boost : {};
+      if (!isObject(e.boost)) r.bad(`${w}.boost`, "expected an object");
+      b.boost = {
+        radius: r.num(x.radius, `${w}.boost.radius`, 5, 1, 100),
+        bonus: r.num(x.bonus, `${w}.boost.bonus`, 0.5, 0.01, 10),
+      };
+    }
+    if (e.needWater !== undefined) b.needWater = e.needWater === true;
+    if (role === "school" && !b.school) r.bad(w, "a school needs `school`");
+    if (b.school && role !== "school") r.bad(w, "`school` belongs to the role \"school\"");
     if (role === "home" || role === "house") {
       if (!b.houses) r.bad(w, "a home needs `houses`");
     }
@@ -364,6 +388,23 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     if (fx.carry !== undefined) effects.carry = Math.floor(r.num(fx.carry, `${w}.effects.carry`, 4, 1, 1000));
     if (fx.bag !== undefined) effects.bag = Math.floor(r.num(fx.bag, `${w}.effects.bag`, 12, 1, 200));
     if (fx.bridge !== undefined) effects.bridge = Math.floor(r.num(fx.bridge, `${w}.effects.bridge`, 2, 0, 100));
+    if (fx.bridgeMax !== undefined) effects.bridgeMax = Math.floor(r.num(fx.bridgeMax, `${w}.effects.bridgeMax`, 16, 1, 500));
+    if (fx.houses !== undefined) effects.houses = Math.floor(r.num(fx.houses, `${w}.effects.houses`, 1, 1, 100));
+    if (fx.builders !== undefined) effects.builders = Math.floor(r.num(fx.builders, `${w}.effects.builders`, 1, 1, 100));
+    if (fx.fed !== undefined) {
+      const f = isObject(fx.fed) ? fx.fed : {};
+      const item = r.str(f.item, `${w}.effects.fed.item`);
+      if (!itemIds.has(item)) r.bad(`${w}.effects.fed.item`, `unknown item "${item}"`);
+      effects.fed = { item, bonus: r.num(f.bonus, `${w}.effects.fed.bonus`, 0.25, 0.01, 10) };
+    }
+    if (fx.stamp !== undefined) effects.stamp = fx.stamp === true;
+    if (fx.ores !== undefined) {
+      effects.ores = r.list(fx.ores, `${w}.effects.ores`).filter((i): i is string => {
+        const ok = typeof i === "string" && itemIds.has(i);
+        if (!ok) r.bad(`${w}.effects.ores`, `unknown item ${JSON.stringify(i)}`);
+        return ok;
+      });
+    }
     if (fx.walk !== undefined) effects.walk = r.num(fx.walk, `${w}.effects.walk`, 0.4, 0.01, 10);
     if (fx.posts !== undefined) effects.posts = r.num(fx.posts, `${w}.effects.posts`, 0.5, 0.01, 10);
     if (fx.builds !== undefined) {
@@ -380,6 +421,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       text: r.optStr(e.text, `${w}.text`),
       cost: r.stacks(e.cost, `${w}.cost`, itemIds),
       ...(needs.length ? { needs } : {}),
+      ...(e.age !== undefined ? { age: Math.floor(r.num(e.age, `${w}.age`, 1, 1, 99)) } : {}),
       seconds: r.num(e.seconds, `${w}.seconds`, 3, 0.1, 600),
       effects,
     });
@@ -438,7 +480,19 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     if (code && !(code in rules.texts)) r.bad(`texts.${code}`, `missing (used by ${b.id})`);
   }
 
+  // an ore that a research opens: in one research only, and the refusal needs its text
+  const oreOf = new Map<string, string>();
+  for (const u of rules.unlocks) {
+    for (const item of u.effects.ores ?? []) {
+      const other = oreOf.get(item);
+      if (other) r.bad(`unlock ${u.id}`, `ore "${item}" is already opened by "${other}"`);
+      else oreOf.set(item, u.id);
+    }
+  }
+  if (oreOf.size && !("ore_unknown" in rules.texts)) r.bad("texts.ore_unknown", "missing (some research opens an ore)");
+
   checkNoDeadEnd(r, rules);
+  checkKnowledgeCircle(r, rules);
   return { rules, problems: r.problems };
 }
 
@@ -477,6 +531,10 @@ function checkCondition(r: Reader, v: unknown, where: string, c: CondCtx): Condi
     case "unlocked": {
       const unlock = known(v.unlock, c.unlockIds, "unlock");
       return unlock ? { type: "unlocked", unlock } : null;
+    }
+    case "seen": {
+      const item = known(v.item, c.itemIds, "item");
+      return item ? { type: "seen", item } : null;
     }
     case "age":
       return { type: "age", n: n() };
@@ -559,6 +617,55 @@ function checkNoDeadEnd(r: Reader, rules: Rules) {
   for (const u of rules.unlocks) if (u.effects.builds?.length) u.cost.forEach((s) => needed.add(s.id));
   for (const id of needed) {
     if (!renewable.has(id)) r.bad(`item ${id}`, "is needed but nothing that comes back gives it: the game could get stuck");
+  }
+}
+
+/**
+ * "Savoir sans cercle": the vials a research asks for must be makeable without that research and
+ * without the ones that need it. Otherwise the research could never start.
+ */
+function checkKnowledgeCircle(r: Reader, rules: Rules) {
+  for (const u of rules.unlocks) {
+    // the research itself and everything that (through `needs`) comes after it
+    const closed = new Set([u.id]);
+    for (let changed = true; changed;) {
+      changed = false;
+      for (const x of rules.unlocks) {
+        if (!closed.has(x.id) && (x.needs ?? []).some((n) => closed.has(n))) {
+          closed.add(x.id);
+          changed = true;
+        }
+      }
+    }
+    const shut = rules.unlocks.filter((x) => closed.has(x.id));
+    const lockedBuilds = new Set(shut.flatMap((x) => x.effects.builds ?? []));
+    const lockedOres = new Set(shut.flatMap((x) => x.effects.ores ?? []));
+    // what can be had with all the rest of the game
+    const have = new Set<string>();
+    for (const h of rules.harvest) if (h.gives && !lockedOres.has(h.gives.id)) have.add(h.gives.id);
+    const tables = new Set(rules.builds.filter((b) => b.role === "table" && !lockedBuilds.has(b.id)).map((b) => b.id));
+    const makers: { in: Stack[]; out: Stack[] }[] = [
+      ...rules.recipes.filter((x) => x.at === "hand" || tables.has(x.at)).map((x) => ({ in: x.in, out: [x.out] })),
+      ...rules.builds.filter((b) => b.workshop && !lockedBuilds.has(b.id)).map((b) => b.workshop!),
+    ];
+    for (const b of rules.builds) {
+      if (b.extractor && !lockedBuilds.has(b.id) && !lockedOres.has(b.extractor.item)) have.add(b.extractor.item);
+    }
+    for (let changed = true; changed;) {
+      changed = false;
+      for (const m of makers) {
+        if (!m.in.every((st) => have.has(st.id))) continue;
+        for (const o of m.out) {
+          if (!have.has(o.id)) {
+            have.add(o.id);
+            changed = true;
+          }
+        }
+      }
+    }
+    for (const st of u.cost) {
+      if (!have.has(st.id)) r.bad(`unlock ${u.id}`, `asks for "${st.id}", which cannot be made without this research (a circle)`);
+    }
   }
 }
 
@@ -649,8 +756,11 @@ export function formatRules(rules: Rules): string {
       capacity: b.capacity,
       max: b.max,
       ageUp: b.ageUp,
+      needWater: b.needWater,
       extractor: b.extractor,
       workshop: b.workshop,
+      school: b.school,
+      boost: b.boost,
     })),
     objectives: rules.objectives,
     unlocks: rules.unlocks,

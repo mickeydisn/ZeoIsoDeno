@@ -79,6 +79,7 @@ export type BuildRole =
   | "house" // a later house (age 2): houses citizens
   | "workshop" // turns inputs into outputs; a citizen works there, carriers feed it
   | "relay" // the base of the carriers: `porters` citizens take their job here
+  | "school" // a master teaches: it eats the vials of the research in progress
   | "other";
 
 /** A post that a citizen works at: picks `item` from the plants around it. */
@@ -109,6 +110,22 @@ export interface WorkshopDef {
   outCap: number;
 }
 
+/**
+ * A school: one master works there (like a workshop). It holds up to `inCap` vials of each colour
+ * (the player or the carriers of a relay bring them) and uses one every `seconds` for the research
+ * in progress.
+ */
+export interface SchoolDef {
+  seconds: number;
+  inCap: number;
+}
+
+/** A building that makes the workshops around it faster (a water wheel): `bonus` 0.5 = 50 % faster, within `radius` tiles. */
+export interface BoostDef {
+  radius: number;
+  bonus: number;
+}
+
 export interface BuildDef {
   id: string;
   name: string;
@@ -126,6 +143,11 @@ export interface BuildDef {
   porters?: number;
   extractor?: ExtractorDef;
   workshop?: WorkshopDef;
+  school?: SchoolDef;
+  /** Makes the workshops near it faster. */
+  boost?: BoostDef;
+  /** Only beside water (the page says which tiles are water). */
+  needWater?: boolean;
   /** Total pieces the depot holds. */
   capacity?: number;
   /** At most this many may be placed. */
@@ -141,6 +163,8 @@ export type Condition =
   | { type: "population"; n: number }
   | { type: "employed"; n: number }
   | { type: "unlocked"; unlock: string }
+  /** A hand harvest of this ore was refused once: the player touched it and learned it exists. */
+  | { type: "seen"; item: string }
   | { type: "age"; n: number }
   | { type: "rate"; item: string; perMin: number }
   /** Every item of `items` is brought in by a building at `perMin` or more (the camp works alone). */
@@ -164,10 +188,12 @@ export interface UnlockDef {
   id: string;
   name: string;
   text: string;
-  /** Delivered one piece at a time while the research runs. */
+  /** The vials of the research: used one at a time while it runs (Ama takes them from the bag, a school from its stock). */
   cost: Stack[];
-  /** Seconds the research takes to use one piece. */
+  /** Kept for the editors. The pace comes from `settings.teachSeconds` and from each school's `school.seconds`. */
   seconds: number;
+  /** The research may be started from this age on. */
+  age?: number;
   /** What it changes: the carrier's load, the player's bag, builds that become available. */
   effects: {
     carry?: number;
@@ -179,6 +205,18 @@ export interface UnlockDef {
     posts?: number;
     /** Paths may cross water: this many wood per tile of water (given back when the tile is erased). */
     bridge?: number;
+    /** These items (ores) cannot be picked, nor mined, before this research is done. */
+    ores?: string[];
+    /** Every home and house holds this many more citizens. */
+    houses?: number;
+    /** A fed village (one `item` per citizen eaten each `settings.mealSeconds`) works `bonus` faster (0.25 = 25 %). */
+    fed?: { item: string; bonus: number };
+    /** A path crosses at most this many tiles of water in one go (replaces `settings.bridgeMax` when larger). */
+    bridgeMax?: number;
+    /** The citizens who help on the building sites work this many times faster (2 = twice) and come from farther. */
+    builders?: number;
+    /** The quarter plan: the action `stamp` copies buildings and their paths elsewhere. */
+    stamp?: boolean;
   };
   /** Researches that must be done first. */
   needs?: string[];
@@ -214,6 +252,10 @@ export interface Settings {
   windowSeconds: number;
   /** A path laid in one go crosses at most this many tiles of water. */
   bridgeMax: number;
+  /** Ama takes one vial from the bag every this many seconds, even with no school. */
+  teachSeconds: number;
+  /** A fed village eats once every this many seconds. */
+  mealSeconds: number;
   names: string[];
 }
 
@@ -249,6 +291,32 @@ export interface Why {
   vars?: Record<string, string | number>;
 }
 
+/**
+ * What the player set on a building (`configure`). Only what differs from the normal is kept:
+ * a building with nothing set has no `conf`.
+ *   off       the building stops: its citizen is freed, the carriers forget it
+ *   priority  0 or 2 (1 is normal): citizens without a job and carriers serve 2 first, then 1, then 0
+ *   only      reserve: the items it accepts (the others go to another linked reserve; the hands may always put anything)
+ *   keep      reserve: the carriers do not take an item from it below this number
+ *   stopAt    workshop: stops when the linked reserves hold this many of its product, and starts again 10 % lower
+ */
+export interface BuildConf {
+  off?: true;
+  priority?: 0 | 2;
+  only?: string[];
+  keep?: Record<string, number>;
+  stopAt?: number;
+}
+
+/** What `configure` asks for: only what is given changes; null or the normal value clears it. */
+export interface BuildConfSet {
+  off?: boolean;
+  priority?: 0 | 1 | 2;
+  only?: string[] | null;
+  keep?: Record<string, number> | null;
+  stopAt?: number | null;
+}
+
 /** A building put on the map. `built` stays false until the player has held E long enough. */
 export interface Placed {
   id: number;
@@ -266,6 +334,10 @@ export interface Placed {
   input: Stack[];
   /** Post: the citizen that works there. */
   worker: number | null;
+  /** What the player set (see BuildConf). */
+  conf?: BuildConf;
+  /** Workshop with `stopAt`: it has stopped because the reserves hold enough of its product. */
+  enough?: true;
   /** Workshop: seconds done of the batch being made (0: none running). */
   cycle?: number;
   /** Post: how many plants were around when it was placed (null: the page did not say). */
@@ -360,9 +432,9 @@ export interface Job {
 
 export interface ResearchRun {
   unlock: string;
-  /** Pieces delivered so far, by item. */
+  /** Vials used so far, by item. */
   fed: Record<string, number>;
-  /** Seconds toward the next piece. */
+  /** How far the vial being taught is (0 to 1; teachers add up). */
   acc: number;
 }
 
@@ -406,6 +478,20 @@ export interface GameState {
   unlocks: string[];
   /** Game time of the last gesture on a plant. */
   lastGesture: number;
+  /** The researches waiting after the one running (at most 5), in the order they will start. */
+  studies: string[];
+  /** Ores the player touched without knowing how to work them (see the condition "seen"). */
+  seen: string[];
+  /** The village is fed until this game time (see the effect `fed`). */
+  fedUntil?: number;
+  /**
+   * Pieces carried over each path tile, for the flow view: "x,y" -> [pieces, game time], the pieces
+   * fading out with a time constant of `windowSeconds` (so the number is about "the last minute").
+   * Only the tiles used in the last minutes are kept (the others fade out and go), so it stays small.
+   */
+  traffic?: Record<string, [number, number]>;
+  /** The deliveries of the carriers in the last minute: which relay, how many pieces. */
+  trips?: { t: number; relay: number; n: number }[];
 }
 
 // ---------- the world, as the page sees it ----------
@@ -431,10 +517,22 @@ export type Action =
   | { type: "cancel"; index: number }
   | { type: "place"; build: string; x: number; y: number; r: number; cells: Point[] }
   | { type: "work"; id: number; dt: number }
+  /** Sets a building: see BuildConfSet. A setting that does not fit the building is refused. */
+  | { type: "configure"; id: number; set: BuildConfSet }
   /** Takes a building back: its cost and what it holds return to the bag. */
   | { type: "dismantle"; id: number }
   | { type: "path"; tiles: Point[]; on: boolean }
+  /** The quarter plan: copies these buildings (and the path tiles around them) `dx`, `dy` tiles away, as building sites. */
+  | { type: "stamp"; ids: number[]; dx: number; dy: number }
   | { type: "research"; unlock: string }
+  /** Puts a research in the line of the next ones (at most 5). */
+  | { type: "study"; unlock: string }
+  /** Takes the research at `index` out of the line (nothing is lost: it had used nothing). */
+  | { type: "unstudy"; index: number }
+  /** Moves a research of the line to another place of the line. */
+  | { type: "restudy"; from: number; to: number }
+  /** Stops the research running: the vials it had used come back to the bag. */
+  | { type: "stopResearch" }
   | { type: "deposit"; id: number; item: string; n: number }
   | { type: "take"; id: number; item: string; n: number }
   | { type: "tick"; dt: number };
@@ -469,4 +567,10 @@ export type GameEvent =
   | { type: "researchStarted"; unlock: string }
   | { type: "unlocked"; unlock: string; builds: string[] }
   | { type: "objectiveDone"; id: string; line: string; next: string | null }
-  | { type: "ageUp"; age: number; builds: string[] };
+  | { type: "ageUp"; age: number; builds: string[] }
+  /** A quarter was copied: the ids of the new building sites. */
+  | { type: "stamped"; ids: number[] }
+  /** The village ate: `n` of `item`. */
+  | { type: "ate"; item: string; n: number }
+  /** The settings of a building changed. */
+  | { type: "configured"; id: number };

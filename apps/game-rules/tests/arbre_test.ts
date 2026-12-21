@@ -1,0 +1,136 @@
+/**
+ * L'arbre sur les VRAIES règles (iso-config/game-rules/prehistoire.json) : la halle mène à l'âge 3,
+ * le beffroi à l'âge 4, les bâtiments attendent leur recherche, les minerais attendent leur découverte,
+ * le fichier reste exactement celui que formatRules écrit, et le jeu n'a pas d'avertissement d'équilibre grave.
+ *
+ *   deno test -A apps/game-rules/tests/arbre_test.ts
+ */
+import { assert, assertEquals } from "@std/assert";
+import { balanceIssues } from "@iso-engine/game/chain.ts";
+import { add, count } from "@iso-engine/game/inventory.ts";
+import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
+import { availableBuilds, newGame, reduce } from "@iso-engine/game/state.ts";
+import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
+import { CONFIG_DIR, readRules } from "../configFiles.ts";
+
+const text = (await readRules(CONFIG_DIR)).prehistoire;
+const { rules: R, problems } = checkRules(JSON.parse(text));
+
+const sim = (s: GameState, a: Action, rules: Rules = R) => reduce(s, a, rules);
+/** Le sac grandit pour un essai : c'est la preuve que le coût est payé, pas celle que le sac le porte (le test de sac est à part). */
+function give(s: GameState, items: Record<string, number>): GameState {
+  const out = structuredClone(s);
+  out.inventory.size = 60;
+  for (const [id, n] of Object.entries(items)) out.inventory = add(out.inventory, R.items, id, n).inv;
+  return out;
+}
+const costOf = (build: string) => Object.fromEntries(R.builds.find((b) => b.id === build)!.cost.map((c) => [c.id, c.n]));
+/** Pose et bâtit (le joueur est à côté, la main fait tout le travail). */
+function build(s: GameState, id: string, x: number, y: number): GameState {
+  s = sim(s, { type: "move", x: x + 1, y }).state;
+  const p = sim(s, { type: "place", build: id, x, y, r: 0, cells: [{ x, y }] });
+  const placed = p.events.find((e) => e.type === "placed");
+  if (!placed || placed.type !== "placed") throw new Error(`${id} : ${JSON.stringify(p.events)}`);
+  return sim(p.state, { type: "work", id: placed.id, dt: 1000 }).state;
+}
+
+Deno.test("fichier : aucun problème, texte exactement celui de formatRules, aucun avertissement sur un objet sans usage ou un coût impossible", () => {
+  assertEquals(problems, []);
+  assertEquals(formatRules(R), text.replace(/\r\n/g, "\n"));
+  const bad = balanceIssues(R).filter((i) => !["post_faible"].includes(i.code));
+  assertEquals(bad.map((i) => `${i.code} ${i.id}`), []);
+});
+
+Deno.test("halle : 'La Grande halle' demande sa recherche, puis le bâtiment fait passer à l'âge 3", () => {
+  let s = newGame(R, { seed: 1, start: { x: 0, y: 0 } });
+  s = give(s, { ...costOf("hall") });
+  // sans la recherche : refusé
+  const no = sim(s, { type: "place", build: "hall", x: 5, y: 5, r: 0, cells: [{ x: 5, y: 5 }] });
+  assertEquals(no.events[0].type, "refused");
+  assertEquals(s.age, 1);
+  // la recherche (état modifié à la main : la recherche elle-même est testée plus bas), puis la halle
+  s = { ...s, age: 2, unlocks: ["halle"] };
+  s = build(s, "hall", 5, 5);
+  assertEquals(s.age, 3);
+  assert(s.done.includes("p_hall"), "la quête de phase est faite");
+  assertEquals(s.placed.at(-1)!.built, true);
+  // un seul exemplaire, et on ne la reprend pas
+  const twice = sim(give(s, costOf("hall")), { type: "place", build: "hall", x: 15, y: 5, r: 0, cells: [{ x: 15, y: 5 }] });
+  assertEquals((twice.events[0] as { reason: string }).reason, "too_many");
+  assertEquals((sim(s, { type: "dismantle", id: s.placed.at(-1)!.id }).events[0] as { reason: string }).reason, "keep_totem");
+});
+
+Deno.test("beffroi : le bâtiment fait passer à l'âge 4", () => {
+  let s = newGame(R, { seed: 1, start: { x: 0, y: 0 } });
+  s = { ...give(s, costOf("belfry")), age: 3, unlocks: ["beffroi"] };
+  s = build(s, "belfry", 5, 5);
+  assertEquals(s.age, 4);
+  assertEquals(R.ages.map((a) => a.id), [1, 2, 3, 4]);
+});
+
+Deno.test("sac : le coût de la halle et celui du beffroi tiennent dans le sac de leur époque", () => {
+  const slots = (b: string) => R.builds.find((x) => x.id === b)!.cost.reduce((n, c) => n + Math.ceil(c.n / R.items.find((i) => i.id === c.id)!.stack), 0);
+  assert(slots("hall") <= 16, `halle : ${slots("hall")} cases, le sac de la hotte en a 16`);
+  assert(slots("belfry") <= 24, `beffroi : ${slots("belfry")} cases, le grand sac en a 24`);
+});
+
+Deno.test("recherches : chaque bâtiment de l'âge 2 et 3 attend sa recherche, et le minerai sa découverte", () => {
+  let s = { ...newGame(R, { seed: 1 }), age: 3 };
+  const open = (st: GameState) => availableBuilds(st, R).map((b) => b.id);
+  for (const id of ["kiln", "claypit", "grinder", "loom", "resintap", "tarpit", "cabane_b", "coalmine", "ironmine", "smelter_iron", "coppermine", "forge", "bakery", "waterwheel", "timberhouse", "warehouse", "belfry", "scriptorium"]) {
+    assert(!open(s).includes(id), `${id} est ouvert sans recherche`);
+  }
+  for (const id of ["flaxpicker", "carpenter", "engraver", "relay", "school"]) assert(open(s).includes(id), `${id} doit être ouvert`);
+  // une recherche de l'âge 3 attend l'âge 3
+  const early = sim({ ...s, age: 2 }, { type: "research", unlock: "cuivre" });
+  assertEquals((early.events[0] as { reason: string }).reason, "needs_first");
+  // la sève, la suie, l'ocre et le métal sont les seules choses des coûts de recherche
+  const vials = new Set(["tablet", "bark", "soot", "scroll"]);
+  assertEquals(R.unlocks.filter((u) => u.cost.some((c) => !vials.has(c.id))).map((u) => u.id), []);
+  s = { ...s, unlocks: ["terre_cuite"] };
+  assert(open(s).includes("kiln") && open(s).includes("grinder") && open(s).includes("claypit"));
+});
+
+Deno.test("minerais : fer, charbon, argile et cuivre refusés à la main sans leur découverte ; la pierre reste libre ; m_ironfind se valide au premier refus", () => {
+  let s = newGame(R, { seed: 1, start: { x: 0, y: 0 } });
+  const hit = (st: GameState, label: string) => sim(st, { type: "harvest", x: 1, y: 1, sheet: "VoxRock", label });
+  for (const [label, item] of [["vox_ore_iron", "iron_ore"], ["vox_ore_coal", "coal"], ["vox_ore_clay", "clay"], ["vox_ore_copper", "copper_ore"]]) {
+    const r = hit(s, label);
+    assertEquals((r.events[0] as { reason: string }).reason, "ore_unknown", label);
+    assert(r.state.seen.includes(item));
+  }
+  assertEquals(hit(s, "vox_ore_stone").events.some((e) => e.type === "gesture"), true);
+  // m_ironfind : on est allé toucher le fer
+  let t = s;
+  for (const id of ["m_wood", "m_stone", "m_slab", "m_rope", "m_axe", "m_fire", "m_hut", "m_citizen", "m_pile", "m_post", "m_path", "m_tablet", "m_research", "m_school", "m_bridge"]) t = { ...t, done: [...t.done, id] };
+  assert(!t.done.includes("m_ironfind"));
+  t = hit(t, "vox_ore_iron").state;
+  t = sim(t, { type: "move", x: 0, y: 0 }).state; // une action quelconque : les quêtes se relisent
+  assert(t.done.includes("m_ironfind"), "m_ironfind validée par le refus");
+  // après la découverte : accepté
+  const known = { ...s, unlocks: ["charbon", "terre_cuite", "mines"] };
+  assertEquals(hit(known, "vox_ore_iron").events.some((e) => e.type === "gesture"), true);
+  assertEquals(count(hit(known, "vox_ore_coal").state.inventory, "coal"), 1);
+});
+
+Deno.test("recherche : sans aucune école, la hotte se finit avec le sac (Ama, 6 s par fiole)", () => {
+  let s = give(newGame(R, { seed: 1 }), { tablet: 5 });
+  s = sim(s, { type: "research", unlock: "hotte" }).state;
+  for (let t = 0; t < 31 && !s.unlocks.includes("hotte"); t += 0.5) s = sim(s, { type: "tick", dt: 0.5 }).state;
+  assert(s.unlocks.includes("hotte"));
+  assertEquals(s.inventory.size, 16); // la hotte : le sac passe à 16 cases
+});
+
+Deno.test("réglages : les textes des causes et du refus sont dans le fichier, sans « Â » parasite", () => {
+  for (const code of ["switched_off", "nowhere_to_store", "enough_stock", "conf_not_for", "ore_unknown", "research_wait"]) {
+    assert(R.texts[code], code);
+  }
+  // un « Â » de trop vient d'un texte lu deux fois en UTF-8 : seul le mot « Âge » le porte légitimement
+  for (const [k, v] of Object.entries(R.texts)) assert(!/Â(?!ge)/.test(v), `texts.${k} : ${v}`);
+  // un réglage refusé parle français, avec le nom du bâtiment
+  let s = newGame(R, { seed: 1, start: { x: 0, y: 0 } });
+  s = give(s, { wood: 20 });
+  s = build(s, "woodpile", 3, 3);
+  const r = sim(s, { type: "configure", id: s.placed[0].id, set: { off: true } });
+  assertEquals((r.events[0] as { text: string }).text, "Réserve n'a pas ce réglage.");
+});

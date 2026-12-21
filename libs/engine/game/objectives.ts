@@ -29,6 +29,8 @@ export function progressOf(cond: Condition, s: GameState, rules: Rules): { have:
       return { have: s.citizens.filter((z) => z.job !== null).length, need: cond.n };
     case "unlocked":
       return { have: s.unlocks.includes(cond.unlock) ? 1 : 0, need: 1 };
+    case "seen":
+      return { have: (s.seen ?? []).includes(cond.item) ? 1 : 0, need: 1 };
     case "age":
       return { have: s.age, need: cond.n };
     case "rate":
