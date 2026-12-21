@@ -1,0 +1,118 @@
+/**
+ * Le magasin des règles, sur un dossier temporaire (jamais le vrai iso-config) :
+ * lecture, enregistrement, refus en français, champ inconnu protégé, 409, création, suppression.
+ *
+ *   deno test -A apps/game-rules/tests/configFiles_test.ts
+ */
+import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { Application, Router } from "https://deno.land/x/oak/mod.ts";
+import { CONFIG_HANDLERS } from "../../../libs/server/config/domains.ts";
+import { ConfigStore } from "../../../libs/server/config/store.ts";
+import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
+import { addGameRulesRoutes } from "../configFiles.ts";
+import { frenchProblem, lostFields } from "../problemsFr.ts";
+
+const fixture = new URL("../../../libs/engine/game/tests/fixtures/rules.json", import.meta.url);
+const rulesText = formatRules(checkRules(JSON.parse(Deno.readTextFileSync(fixture))).rules);
+
+async function sandbox() {
+  const root = await Deno.makeTempDir({ prefix: "game-rules-" });
+  const store = new ConfigStore(root, CONFIG_HANDLERS);
+  await store.write("game-rules", "essai", JSON.parse(rulesText));
+  // un faux dossier de bâtiments posables
+  await Deno.mkdir(`${root}/posables/buildings`, { recursive: true });
+  await Deno.mkdir(`${root}/posables/looks`, { recursive: true });
+  await Deno.writeTextFile(`${root}/posables/buildings/pierre_plate.json`, "{}");
+  await Deno.writeTextFile(`${root}/posables/looks/pierre_plate.json`, "{}");
+  const router = new Router();
+  addGameRulesRoutes(router, store, `${root}/posables`);
+  const app = new Application();
+  app.use(router.routes());
+  const call = async (path: string, init?: RequestInit) => {
+    const res = (await app.handle(new Request(`http://x/game-rules/api${path}`, init)))!;
+    return { status: res.status, headers: res.headers, body: await res.json() };
+  };
+  const put = (name: string, value: unknown, rev?: string, query = "") =>
+    call(`/configs/${name}${query}`, { method: "PUT", headers: { "Content-Type": "application/json", ...(rev ? { "If-Match": `"${rev}"` } : {}) }, body: JSON.stringify(value) });
+  return { store, call, put, root, [Symbol.asyncDispose]: async () => { store.close(); await Deno.remove(root, { recursive: true }); } };
+}
+
+Deno.test("état : les règles en texte, les bâtiments et les looks", async () => {
+  await using t = await sandbox();
+  const s = await t.call("/state");
+  assertEquals(s.status, 200);
+  assertEquals(Object.keys(s.body.rules), ["essai"]);
+  assertEquals(s.body.buildings, ["pierre_plate"]);
+  assertEquals(s.body.looks, ["pierre_plate"]);
+  assertEquals(JSON.parse(s.body.rules.essai).version, 1);
+});
+
+Deno.test("fiche : valeur, rev, ETag, 0 problème", async () => {
+  await using t = await sandbox();
+  const got = await t.call("/configs/essai");
+  assertEquals(got.headers.get("ETag"), `"${got.body.rev}"`);
+  assertEquals(got.body.problems, []);
+  assertEquals((await t.call("/configs/nexistepas")).status, 404);
+  assertEquals((await t.call("/configs/bad..name")).status, 400);
+});
+
+Deno.test("enregistrer : changer un débit ne change que cette ligne du fichier", async () => {
+  await using t = await sandbox();
+  const got = await t.call("/configs/essai");
+  const v = structuredClone(got.body.value);
+  v.builds.find((b: { id: string }) => b.id === "gatherer").extractor.perMin = 13;
+  const res = await t.put("essai", v, got.body.rev);
+  assertEquals(res.status, 200);
+  const after = await Deno.readTextFile(`${t.root}/iso-config/game-rules/essai.json`);
+  const a = rulesText.split("\n"), b = after.split("\n");
+  assertEquals(a.length, b.length);
+  const diff = a.map((l, i) => [l, b[i]]).filter(([x, y]) => x !== y);
+  assertEquals(diff.length, 1, JSON.stringify(diff));
+  assertStringIncludes(diff[0][1], '"perMin": 13');
+});
+
+Deno.test("refus : un objet inconnu dans un coût, dit en français", async () => {
+  await using t = await sandbox();
+  const got = await t.call("/configs/essai");
+  const v = structuredClone(got.body.value);
+  v.builds[2].cost = [{ id: "fantome", n: 3 }];
+  const res = await t.put("essai", v, got.body.rev);
+  assertEquals(res.status, 400);
+  assertStringIncludes(res.body.error, "« fantome »");
+  assertStringIncludes(res.body.error, "n'existe pas");
+  assertStringIncludes(res.body.error, "coût");
+  // le fichier n'a pas bougé
+  assertEquals(await Deno.readTextFile(`${t.root}/iso-config/game-rules/essai.json`), rulesText);
+});
+
+Deno.test("refus : un champ que le code ne connaît pas serait effacé, on le dit", async () => {
+  await using t = await sandbox();
+  const got = await t.call("/configs/essai");
+  const v = structuredClone(got.body.value);
+  v.builds[0].futur = { a: 1 };
+  const res = await t.put("essai", v, got.body.rev);
+  assertEquals(res.status, 400);
+  assertStringIncludes(res.body.error, "builds[0].futur");
+});
+
+Deno.test("409 si la rev a changé ; création ?new=1 ; 409 si le fichier existe ; suppression", async () => {
+  await using t = await sandbox();
+  const got = await t.call("/configs/essai");
+  const v = structuredClone(got.body.value);
+  v.settings.carry = 5;
+  assertEquals((await t.put("essai", v, got.body.rev)).status, 200);
+  assertEquals((await t.put("essai", v, got.body.rev)).status, 409);
+  assertEquals((await t.put("copie", got.body.value, undefined, "?new=1")).status, 200);
+  assertEquals((await t.put("copie", got.body.value, undefined, "?new=1")).status, 409);
+  const del = await t.call("/configs/copie", { method: "DELETE" });
+  assertEquals(del.status, 200);
+  assertEquals((await t.call("/configs/copie")).status, 404);
+});
+
+Deno.test("frenchProblem et lostFields", () => {
+  const doc = { builds: [{ id: "a", name: "Un poste" }] };
+  assertEquals(frenchProblem('builds[0].cost[1]: unknown item "x"', doc), "Bâtiment « Un poste » (n° 1), coût ligne 2 : l'objet « x » n'existe pas (regarde la liste des objets).");
+  assertEquals(frenchProblem("texts.far: missing", doc), "Texte « far » : il manque.");
+  assertEquals(lostFields({ a: 1, b: [{ c: 2, d: 3 }] }, { a: 1, b: [{ c: 2 }] }), ["b[0].d"]);
+  assert(lostFields({ a: 1 }, { a: 1, z: 2 }).length === 0);
+});

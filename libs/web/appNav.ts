@@ -66,6 +66,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Game",
   },
   {
+    id: "game-rules",
+    icon: "📜",
+    name: "Game Rules",
+    path: "/game-rules/",
+    hint: "Items, recipes, buildings, research and objectives of the game, with the production chain",
+    section: "Game",
+  },
+  {
     id: "asset-sheet-editor",
     icon: "✏️",
     name: "Sheet Editor",

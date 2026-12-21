@@ -202,9 +202,50 @@ export interface ItemDef {
   cFilter: string;
 }
 
+/** A sort of deposit: its ore (the label of its items: `ore`, `ore`_mid, `ore`_low), the biomes that hold it, how often. */
+export interface DepositKind {
+  ore: string;
+  b: string[];
+  /** Its share against the other sorts of the same biome. */
+  weight: number;
+  /** Its rarity: of the patches drawn for it, how many are kept (0 to 1; default 1). */
+  chance?: number;
+  /** Its own radius (default: the map's `size`). */
+  size?: [number, number];
+  /** Never nearer the start than this (tiles). */
+  from?: number;
+}
+
+/** Patches of ore scattered over the map (deposits.ts). */
+export interface DepositsConf {
+  /** Side of the cells the land is cut in (tiles): one patch at most in each. */
+  cell: number;
+  /** Chance that a cell holds a patch. */
+  chance: number;
+  /** Smallest and largest radius (tiles). */
+  size: [number, number];
+  /** No scattered patch this near the start (tiles). */
+  clear: number;
+  kinds: DepositKind[];
+  /** Patches always there, near the start: centre, radius. */
+  start: { ore: string; x: number; y: number; r: number }[];
+}
+
+/** Where the water keeps the plants away. */
+export interface BanksConf {
+  /** Bare bank along the rivers: the river's own width times this (1: none). */
+  river: number;
+  /** Bare levels above the sea. */
+  sea: number;
+  /** Words of the labels that do grow there, at the water's edge only (reeds). */
+  keep: string[];
+}
+
 export interface ItemsConf {
   version: number;
   items: ItemDef[];
+  deposits?: DepositsConf;
+  banks?: BanksConf;
 }
 
 // ---------- whole config ----------

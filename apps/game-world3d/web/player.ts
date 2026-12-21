@@ -41,11 +41,13 @@ export interface PlayerOptions {
  * jumping 0.8 of its height. NB: `main.ts` / `index.html` read their own slider
  * values at start and override `size`, `speed`, `run`, `jump`, `step`.
  */
+/** From this speed (character heights per second) legs run. */
+const BRISK = 4;
 export const PLAYER_DEFAULTS: PlayerOptions = {
   species: "Astronaute",
   size: 0.6,
-  speed: 1.6,
-  run: 2,
+  speed: 4.2,
+  run: 1.7,
   jump: 0.8,
   step: 1.6,
   fov: 70,
@@ -101,6 +103,9 @@ export class Player {
   private idleAnim = "";
   private idleTime = 0;
   private nextGesture = 10;
+  /** A gesture asked for (`act`), and the seconds it still lasts. */
+  private acting = "";
+  private actLeft = 0;
 
   constructor() {
     this.setSpecies(this.opts.species);
@@ -119,6 +124,15 @@ export class Player {
     this.anim = "";
     this.idleAnim = "";
     this.setSize(this.opts.size);
+  }
+
+  /**
+   * Plays an animation of the rigger ("Chop", "Mine"...) for `seconds`, while the player stands.
+   * The game calls it when the player harvests (the axe appears in the right hand).
+   */
+  act(name: string, seconds = 1.5): void {
+    this.acting = name;
+    this.actLeft = seconds;
   }
 
   setSize(size: number): void {
@@ -276,7 +290,11 @@ export class Player {
   private animate(dt: number, moving: boolean, running = false): void {
     const c = this.char;
     if (!c) return;
-    let name = !this.onGround && this.landed ? (this.vy > 0 ? "Jump" : "Fall") : moving ? (running ? "Run" : "Walk") : "Idle";
+    let name = !this.onGround && this.landed ? (this.vy > 0 ? "Jump" : "Fall") : moving ? (running || this.opts.speed > BRISK * this.opts.size ? "Run" : "Walk") : "Idle";
+    if (this.actLeft > 0) {
+      this.actLeft -= dt;
+      if (name === "Idle") name = this.acting;
+    }
     if (name === "Idle") {
       // standing: calm Idle, and now and then a short gesture
       this.idleTime += dt;
@@ -306,6 +324,7 @@ export class Player {
     const i = Math.floor(this.animTime) % 4;
     blend(c.rig.joints, c.rig.jointNames, this.frames[i], this.frames[(i + 1) % 4], this.animTime % 1);
     c.root.position.set(this.pos.x, (Number.isNaN(this.pos.y) ? 0 : this.pos.y) - c.feet * this.opts.size, this.pos.z);
+    c.tick(dt); // the cape follows the move
     // in first person the camera is in the head: the body is not drawn
     c.root.visible = this.view !== "first" && this.landed;
   }

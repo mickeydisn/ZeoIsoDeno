@@ -8,10 +8,12 @@
  * (`settings.windowSeconds`), not promised by the rules.
  */
 import { count } from "./inventory.ts";
-import { buildOf } from "./rules.ts";
+import { centerOf, tileKey } from "./graph.ts";
+import { buildOf, harvestRuleFor } from "./rules.ts";
 import { perMinute } from "./stats.ts";
-import { depotRoom, stockTotal } from "./workers.ts";
-import type { GameState, Placed, Rules, Why } from "./types.ts";
+import { depotRoom, postsFactor, stockTotal } from "./walking.ts";
+import { workshopWhy } from "./workshops.ts";
+import type { ExtractorDef, GameState, Placed, Rules, Stack, WorldView, Why } from "./types.ts";
 
 export interface ItemFlow {
   item: string;
@@ -41,17 +43,53 @@ export interface BuildingFlow {
   /** Depot: the item it holds most of (null: empty or not a depot), and how full it is (0..1). */
   majority?: string | null;
   fill?: number;
+  /** Workshop: what waits at its input and in its output, and how far the batch in progress is (0..1). */
+  workshop?: { input: Stack[]; output: Stack[]; progress: number };
+  /** Post: the pieces still to take around it, and the minutes they last at the post's pace (null: never ends). */
+  left?: { pieces: number; minutes: number };
+  /** Relay: how many carriers work from it. */
+  porters?: number;
+}
+
+/** The pieces still to take around a post (the plants alive, minus what was already taken), and for how long. */
+function postLeft(s: GameState, rules: Rules, p: Placed, ex: ExtractorDef, view: WorldView): { pieces: number; minutes: number } {
+  const mid = centerOf(p);
+  let pieces = 0;
+  for (const pl of view.near!(mid.x, mid.y, ex.radius)) {
+    const rule = harvestRuleFor(rules, pl.sheet, pl.label);
+    if (rule?.gives?.id !== ex.item) continue;
+    const key = tileKey(pl.x, pl.y);
+    if (key in s.harvested) continue;
+    pieces += Math.max(0, rule.gives.n - (s.hits[key] ?? 0));
+  }
+  const pace = ex.perMin * postsFactor(s, rules);
+  return { pieces, minutes: Math.round(pieces / pace * 10) / 10 };
+}
+
+function workshopState(rules: Rules, p: Placed): NonNullable<BuildingFlow["workshop"]> {
+  const seconds = buildOf(rules, p.build)?.workshop?.seconds ?? 1;
+  return {
+    input: p.input.map((x) => ({ ...x })),
+    output: p.store.map((x) => ({ ...x })),
+    progress: p.cycle === undefined ? 0 : Math.min(1, p.cycle / seconds),
+  };
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-export function flows(s: GameState, rules: Rules): { items: ItemFlow[]; buildings: BuildingFlow[] } {
-  const buildings = s.placed.map((p) => buildingFlow(s, rules, p));
+/**
+ * `view` (optional) lets a mine tell what is left under it: without it `left` is absent.
+ */
+export function flows(s: GameState, rules: Rules, view?: WorldView): { items: ItemFlow[]; buildings: BuildingFlow[] } {
+  const buildings = s.placed.map((p) => buildingFlow(s, rules, p, view));
   const items: ItemFlow[] = rules.items.filter((i) => !i.tool).map((i) => {
     let stock = count(s.inventory, i.id);
     for (const p of s.placed) for (const st of p.store) if (st.id === i.id) stock += st.n;
     // the producers of this item: if they are all stopped, the first one says what blocks
-    const producers = buildings.filter((b) => buildOf(rules, b.build)?.extractor?.item === i.id && b.status !== "building");
+    const producers = buildings.filter((b) => {
+      const d = buildOf(rules, b.build);
+      return (d?.extractor?.item === i.id || d?.workshop?.out.some((o) => o.id === i.id)) && b.status !== "building";
+    });
     const stopped = producers.length > 0 && producers.every((b) => b.status === "blocked");
     return {
       item: i.id,
@@ -78,9 +116,11 @@ export function majorityOf(p: Placed): string | null {
   return best;
 }
 
-function buildingFlow(s: GameState, rules: Rules, p: Placed): BuildingFlow {
+function buildingFlow(s: GameState, rules: Rules, p: Placed, view?: WorldView): BuildingFlow {
   const def = buildOf(rules, p.build);
+  const left = def?.extractor && view?.near ? postLeft(s, rules, p, def.extractor, view) : undefined;
   const base = {
+    ...(left ? { left } : {}),
     id: p.id,
     build: p.build,
     name: def?.name ?? p.build,
@@ -109,9 +149,15 @@ function buildingFlow(s: GameState, rules: Rules, p: Placed): BuildingFlow {
     return { ...ok, ...fill };
   }
   if (def?.workshop) {
-    const w = def.workshop;
-    if (!w.in.every((need) => (p.input.find((x) => x.id === need.id)?.n ?? 0) >= need.n)) return stopped({ code: "input_empty" });
-    if (stockTotal(p) >= w.outCap) return stopped({ code: "output_full" });
+    // the workshop says why it stands still (nobody, no path, no carrier, no input, output full)
+    const code = workshopWhy(s, rules, p);
+    return code ? { ...stopped(code), workshop: workshopState(rules, p) } : { ...ok, workshop: workshopState(rules, p) };
+  }
+  if (def?.role === "relay") {
+    // a relay works when carriers are posted to it; the first idle citizen tells why not
+    const n = s.citizens.filter((z) => z.job === p.id).length;
+    if (n === 0) return stopped(s.citizens.find((z) => z.job === null && z.why)?.why ?? { code: "no_citizen" });
+    return { ...ok, porters: n };
   }
   return ok;
 }

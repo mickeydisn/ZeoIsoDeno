@@ -26,6 +26,15 @@
     {"row":15,"label":"vox_stone_tallE"},
     {"row":16,"label":"vox_stone_tallF"},
     {"row":17,"label":"vox_stone_tallH"},
-    {"row":18,"label":"vox_stone_tallJ"}
+    {"row":18,"label":"vox_stone_tallJ"},
+    {"row":19,"label":"vox_ore_iron"},
+    {"row":20,"label":"vox_ore_iron_mid"},
+    {"row":21,"label":"vox_ore_iron_low"},
+    {"row":22,"label":"vox_ore_copper"},
+    {"row":23,"label":"vox_ore_copper_mid"},
+    {"row":24,"label":"vox_ore_copper_low"},
+    {"row":25,"label":"vox_ore_coal"},
+    {"row":26,"label":"vox_ore_coal_mid"},
+    {"row":27,"label":"vox_ore_coal_low"}
   ]
 }

@@ -4,13 +4,15 @@
  * Also the seeded randomness.
  */
 import { createRng } from "../core/rng.ts";
-import type { GameEvent, GameState, Rules, WorldView } from "./types.ts";
+import type { GameEvent, GameState, Point, Rules, WorldView } from "./types.ts";
 
 export interface Ctx {
   s: GameState;
   rules: Rules;
   events: GameEvent[];
   view?: WorldView;
+  /** Routes between buildings, kept while time passes (see `routeBetween`). */
+  routes?: Map<string, Point[] | null>;
 }
 
 /**

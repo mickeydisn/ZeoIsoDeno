@@ -24,6 +24,7 @@
     "arrivalEvery": 120,
     "arrivalDistance": 24,
     "windowSeconds": 60,
+    "bridgeMax": 16,
     "names": ["Ama", "Tolo", "Kira", "Bran", "Isel", "Nuru"]
   },
   "items": [
@@ -392,6 +393,14 @@
     "research_wait": "La recherche attend des tablettes : {n} sur {need}.",
     "input_empty": "Il manque ce qu'il faut à l'entrée.",
     "output_full": "La sortie est pleine.",
+    "no_relay": "Aucun relais de porteurs : bâtis-en un pour apporter {item}.",
+    "no_porter": "Aucun porteur ne travaille au relais : il manque {item}.",
+    "no_path_reserve": "Pas de sentier entre l'atelier et une réserve.",
+    "nothing_to_carry": "Rien à porter pour l'instant.",
+    "not_input": "{build} n'utilise pas : {item}.",
+    "need_bridge": "Il faut d'abord le pont de rondins.",
+    "too_much_water": "Trop d'eau : {n} cases au plus.",
+    "needs_first": "{name} demande d'abord : {need}.",
     "few_rocks": "Pas assez de rochers autour : {n} sur {need}.",
     "few_plants": "Pas assez de plantes à fibres autour : {n} sur {need}.",
     "plants_regrow": "Plus de {item} autour du poste : ça repousse, patience.",

@@ -17,7 +17,7 @@
 import * as THREE from "three";
 import type { MapConf, MapRegionRequest } from "@iso-engine/generator/map/types.ts";
 import { type Cells, overlay, resample } from "./cells.ts";
-import { Flora, SEEDS, type FloraLabel } from "./flora.ts";
+import { Flora, type FloraLabel, oreGround, SEEDS } from "./flora.ts";
 import { addGrain, type GroundUniforms } from "./groundFx.ts";
 import { animateMist, disposeMist, mistGroup } from "./mist.ts";
 import { isRoadColor, PALETTE } from "./look/palette.ts";
@@ -621,7 +621,7 @@ export class ChunkWorld {
     for (const it of c.data!.item) {
       if (it < 0) continue;
       const label = labels[itemLabel[it] ?? 0];
-      if (label) t += label.tris * (label.tree ? 1 : COPIES_AVG);
+      if (label) t += label.tris * (label.tree || label.flat ? 1 : COPIES_AVG);
     }
     c.est = t;
     c.estOf = c.data;
@@ -635,7 +635,7 @@ export class ChunkWorld {
     let t = 0;
     for (const it of c.data!.item) {
       const label = it < 0 ? undefined : labels[itemLabel[it] ?? 0];
-      if (label) t += ((label.mid ?? label.proxy)?.tris ?? 0) * (label.tree ? 1 : COPIES_AVG);
+      if (label) t += ((label.mid ?? label.proxy)?.tris ?? 0) * (label.tree || label.flat ? 1 : COPIES_AVG);
     }
     c.midEst = t;
     c.midOf = c.data;
@@ -897,6 +897,10 @@ export class ChunkWorld {
         const l = this.landAround(tx, ty, c, mod);
         color.setRGB(l[0] / 255, l[1] / 255, l[2] / 255);
       } else color.setRGB(d.rgb[q * 3] / 255, d.rgb[q * 3 + 1] / 255, d.rgb[q * 3 + 2] / 255);
+      // no grass on an ore field: bare earth under the lumps
+      const it = mod === 1 ? d.item[q] : -1;
+      const below = it >= 0 && !road && !water ? this.flora.labels[this.flora.itemLabel[it] ?? 0] : undefined;
+      if (below?.flat) color.setRGB(...oreGround(below.name));
       color.multiplyScalar(light);
       col.push(color.r, color.g, color.b);
       // depth: rivers are shallow, the sea gets deeper below the water level
@@ -1032,7 +1036,7 @@ export class ChunkWorld {
         const li = itemLabel[it] ?? 0, label = labels[li];
         if (!full && !far(label)) continue;
         let h = tileHash(c.x + col * mod, c.y + r * mod);
-        const n = label.tree ? 1 : COPIES_MIN + (h % (COPIES_MAX - COPIES_MIN + 1));
+        const n = label.tree || label.flat ? 1 : COPIES_MIN + (h % (COPIES_MAX - COPIES_MIN + 1));
         for (let j = 0; j < n; j++) {
           h = rehash(h + j);
           const key = li * SEEDS + (full ? h % label.shapes.length : 0);
@@ -1051,7 +1055,7 @@ export class ChunkWorld {
     for (const [key, n] of counts) {
       const label = labels[Math.floor(key / SEEDS)];
       const geo = full ? label.shapes[key % SEEDS] : far(label)!;
-      const mesh = new THREE.InstancedMesh(geo.geo, material, n);
+      const mesh = new THREE.InstancedMesh(geo.geo, label.flat ? this.flora.oreMaterial : material, n);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
       mesh.count = 0;
       mesh.frustumCulled = false;
@@ -1072,7 +1076,8 @@ export class ChunkWorld {
       const tx = c.x + col * mod, ty = c.y + r * mod;
       // a tree stands where it always did: on the sample's vertex, or in the column's middle
       const tree = trees[q];
-      const u = tree ? (surface ? 0 : 0.5) : unit(rehash(h ^ 0x9e37)), v = tree ? (surface ? 0 : 0.5) : unit(rehash(h ^ 0x7f4a));
+      const flat = labels[Math.floor(key / SEEDS)].flat;
+      const u = flat ? 0.5 : tree ? (surface ? 0 : 0.5) : unit(rehash(h ^ 0x9e37)), v = flat ? 0.5 : tree ? (surface ? 0 : 0.5) : unit(rehash(h ^ 0x7f4a));
       let x: number, z: number, y: number;
       if (surface) {
         // the cell from this sample's vertex to the next ones
@@ -1092,9 +1097,15 @@ export class ChunkWorld {
         z = ty - 0.5 + (tree ? 0.5 : 0.08 + v * 0.84) * mod;
         y = this.top(d.lvl[i]);
       }
-      const sc = labels[Math.floor(key / SEEDS)].scale * (tree ? 1 : 0.75 + 0.5 * unit(rehash(h ^ 0x51ed)));
-      const angle = (itemTurns[it] ?? 0) * Math.PI / 2 + (tree ? 0 : unit(rehash(h ^ 0x2c1b)) * Math.PI * 2);
-      m.makeRotationY(angle).scale(this.v.set(sc, sc, sc)).setPosition(x, y, z);
+      const sc = labels[Math.floor(key / SEEDS)].scale * (flat ? mod : tree ? 1 : 0.75 + 0.5 * unit(rehash(h ^ 0x51ed)));
+      const angle = (itemTurns[it] ?? 0) * Math.PI / 2 + (tree || flat ? 0 : unit(rehash(h ^ 0x2c1b)) * Math.PI * 2);
+      m.makeRotationY(angle + (flat ? (h % 4) * Math.PI / 2 : 0)).scale(this.v.set(sc, sc, sc)).setPosition(x, y, z);
+      if (flat && surface) {
+        // lying on the slope: the height changes with x and z as the ground does
+        const hs = corners.get(s)!, e = m.elements;
+        const gx = (hs[1] + hs[3] - hs[0] - hs[2]) / (2 * mod), gz = (hs[2] + hs[3] - hs[0] - hs[1]) / (2 * mod);
+        for (let a = 0; a < 3; a++) e[a * 4 + 1] += gx * e[a * 4] + gz * e[a * 4 + 2];
+      }
       mesh.setMatrixAt(mesh.count, m);
       colors.set(itemFilter.subarray(it * 3, it * 3 + 3));
       (mesh.instanceColor!.array as Float32Array).set(colors, mesh.count * 3);

@@ -7,9 +7,8 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
-import { count } from "@iso-engine/game/inventory.ts";
 import { flows } from "@iso-engine/game/flows.ts";
-import { Bot } from "./bot.ts";
+import { playFirstGame } from "./game1.ts";
 import { CONFIG_DIR, readRules } from "../configFiles.ts";
 
 async function realRules() {
@@ -17,41 +16,6 @@ async function realRules() {
   const { rules, problems } = checkRules(JSON.parse(text));
   assertEquals(problems, []);
   return rules;
-}
-
-/** The plan's first ten minutes, as a player would do them. Returns the bot at the end. */
-export function playFirstGame(rules: Awaited<ReturnType<typeof realRules>>, pause = 1): Bot {
-  const bot = new Bot(rules, pause);
-  bot.think(8); // looks around, finds the keys
-  bot.ensure("wood", 5);
-  bot.ensure("stone", 3);
-  bot.build("slab", { x: -3, y: 1 });
-  bot.ensureRopes(1);
-  bot.ensure("wood", 2);
-  bot.ensure("stone", 1);
-  bot.craftAtSlab("axe");
-  const fire = bot.build("campfire", { x: 2, y: 2 });
-  const hut = bot.build("hut", { x: 3, y: -2 });
-  // the post and the pile: gather while the citizen walks in
-  const post = bot.build("gatherer", { x: 15, y: 6 });
-  const pile = bot.build("woodpile", { x: 15, y: 9 });
-  bot.path(hut, post);
-  bot.path(post, pile);
-  // the tablets, then the research while we carry on
-  bot.ensure("stone", 5);
-  bot.ensure("fiber", 5);
-  bot.craftAtSlab("tablet", 5);
-  bot.waitUntil(() => count(bot.s.inventory, "tablet") >= 5, 60);
-  bot.send({ type: "research", unlock: "hotte" });
-  // the Totem: wood, stone, ropes, 5 more tablets
-  bot.ensureCost("totem", { tablet: -5 });
-  bot.ensure("stone", 5);
-  bot.ensure("fiber", 5);
-  bot.craftAtSlab("tablet", 5);
-  bot.waitUntil(() => count(bot.s.inventory, "tablet") >= 5, 60);
-  bot.build("totem", { x: 0, y: 4 });
-  void fire;
-  return bot;
 }
 
 Deno.test("partie: a whole first game reaches age 2 in 8 to 12 minutes of game time", async () => {

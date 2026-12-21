@@ -27,6 +27,8 @@ import {
   type SpecialBiome,
 } from "./types.ts";
 
+import { type CompiledDeposits, compileDeposits, depositAt } from "./deposits.ts";
+
 type ColorFn = (lvl: number, flore: number) => [number, number, number];
 
 /** A config ready to generate: simplex, compiled colours, scales and item rules. */
@@ -43,6 +45,10 @@ export interface CompiledMap {
   special: Record<SpecialBiome, number>;
   /** Per biome: item indexes, last added first (FactoryBiomes unshifts). */
   itemsByBiome: number[][];
+  /** The patches of ore, if the map has some. */
+  deposits: CompiledDeposits | null;
+  /** Per item: it grows at the water's edge (`banks.keep`). */
+  edgeItem: boolean[];
 }
 
 /**
@@ -147,6 +153,8 @@ export function compileMap(conf: MapConf): CompiledMap {
     matrix,
     special,
     itemsByBiome,
+    deposits: compileDeposits(conf.items, biomes.map((b) => b.id), conf.world.seed),
+    edgeItem: conf.items.items.map((it) => (conf.items.banks?.keep ?? []).some((w) => it.key.includes(w))),
   };
 }
 
@@ -288,6 +296,13 @@ export interface TilesGrid {
 }
 
 export function tilesGrid(cm: CompiledMap, ng: NoiseGrid): TilesGrid {
+  // one tile looked at alone, without its deposit
+  const bare = { ...cm, deposits: null };
+  const biomeAt = (x: number, y: number): number => {
+    const one = tilesGrid(bare, noiseGrid(bare, { x0: x, y0: y, w: 1, h: 1, step: 1 }));
+    const wet = one.peakType[0] === 1 || one.biome[0] === cm.special.ocean || one.biome[0] === cm.special.river;
+    return wet ? -1 : one.biome[0];
+  };
   const n = ng.w * ng.h;
   const { world, relief, biomes } = cm.conf;
   const pk = relief.peak, cv = relief.curve;
@@ -305,7 +320,7 @@ export function tilesGrid(cm: CompiledMap, ng: NoiseGrid): TilesGrid {
     rgb: new Uint8Array(n * 3),
     item: new Int16Array(n).fill(-1),
   };
-  const items = cm.conf.items.items;
+  const items = cm.conf.items.items, banks = cm.conf.items.banks;
   const c = new Uint8Array(4);
 
   for (let k = 0; k < n; k++) {
@@ -401,8 +416,21 @@ export function tilesGrid(cm: CompiledMap, ng: NoiseGrid): TilesGrid {
 
     // genItems: the biome's conditions, last added first.
     const flore = ng.raw.rFlore[k] * 255;
+    // nothing grows in the water; along it, a bare bank where only the plants of the edge stand
+    const river = eroLvl > pk.riverErosion ? peakLocal / pk.riverPeak : Infinity;
+    const bank = banks ? river < banks.river || lvl < waterLvl + banks.sea : false;
+    // a deposit takes its tiles before the plants
+    if (cm.deposits && !bank && peakType !== 1 && lvl >= waterLvl) {
+      const ore = depositAt(cm.deposits, ng.x0 + (k % ng.w) * ng.step, ng.y0 + Math.floor(k / ng.w) * ng.step, biome, biomeAt);
+      if (ore >= 0) {
+        out.item[k] = ore;
+        continue;
+      }
+    }
     for (const ii of cm.itemsByBiome[biome]) {
       const it = items[ii];
+      // the middle of the water stays open, the edge has its reeds
+      if (bank && (lvl < waterLvl || river < 0.75 || river > 1.35 || !cm.edgeItem[ii])) continue;
       if (
         (flore * 1024 | 0) % it.flore.mod == it.flore.eq &&
         flore >= it.flore.min && flore < it.flore.max &&
