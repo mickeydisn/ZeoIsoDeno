@@ -1,0 +1,297 @@
+/**
+ * The carriers of a relay. Each one loops between the reserves and the workshops:
+ *
+ *   wait -> toSource -> handle (load) -> toWork -> handle (unload, take what was made)
+ *        -> toStore -> handle (drop) -> [next trip, loaded again if the reserve is the same]
+ *
+ * So a trip reserve -> workshop -> reserve carries something on both legs. The choice of the
+ * trip is simple and the same every time:
+ *   1. a workshop whose output is full is emptied first (it is stopped);
+ *   2. else the workshop that is the most short of an input is fed (the lowest stock compared
+ *      with what a batch needs; the older building first on a tie), from the nearest reserve that
+ *      holds the item;
+ *   3. else a workshop with a load of finished pieces is emptied.
+ * A carrier takes the load of the `carry` rule (the hotte, the wheelbarrow make it bigger).
+ * Everything goes along the path tiles: no path, no trip.
+ */
+import type { Ctx } from "./ctx.ts";
+import { buildOf } from "./rules.ts";
+import { outputRoom } from "./workshops.ts";
+import {
+  addTo,
+  amountOf,
+  carryOf,
+  depotRoom,
+  distanceBetween,
+  goTo,
+  placedOf,
+  RETRY,
+  release,
+  routeBetween,
+  stockTotal,
+  takeFrom,
+  walk,
+  why,
+} from "./walking.ts";
+import type { Citizen, Placed, Trip, WorkshopDef } from "./types.ts";
+
+const isDepot = (c: Ctx, p: Placed) => p.built && buildOf(c.rules, p.build)?.role === "depot";
+const isWorkshop = (c: Ctx, p: Placed) => p.built && !!buildOf(c.rules, p.build)?.workshop;
+
+/** One step of a carrier. */
+export function stepPorter(c: Ctx, cit: Citizen, dt: number) {
+  const relay = cit.job === null ? undefined : placedOf(c.s, cit.job);
+  if (!relay || buildOf(c.rules, relay.build)?.role !== "relay") return release(c, cit);
+  // the building it stands at went away: back to the relay
+  if (cit.at !== undefined && cit.at !== null && !placedOf(c.s, cit.at)) cit.at = relay.id;
+  switch (cit.phase) {
+    case "wait": {
+      cit.timer += dt;
+      if (cit.timer < RETRY) return;
+      cit.timer = 0;
+      return plan(c, cit);
+    }
+    case "toSource":
+    case "toWork":
+    case "toStore": {
+      if (!walk(c, cit, dt)) return;
+      // it stands at the building it walked to
+      if (cit.phase === "toSource") cit.at = cit.trip?.source ?? relay.id;
+      else if (cit.phase === "toWork") cit.at = cit.trip?.work ?? relay.id;
+      else cit.at = cit.depot ?? relay.id;
+      cit.phase = "handle";
+      cit.timer = 0;
+      return;
+    }
+    case "handle": {
+      cit.timer += dt;
+      if (cit.timer < c.rules.settings.dropSeconds) return;
+      const here = cit.at === undefined || cit.at === null ? undefined : placedOf(c.s, cit.at);
+      if (!here) return backToWait(cit, relay.id);
+      if (isDepot(c, here)) return atDepot(c, cit, here);
+      if (isWorkshop(c, here)) return atWorkshop(c, cit, here);
+      return backToWait(cit, relay.id);
+    }
+  }
+}
+
+function backToWait(cit: Citizen, at: number) {
+  cit.phase = "wait";
+  cit.at = at;
+  cit.timer = RETRY; // look for a trip at once
+  delete cit.trip;
+}
+
+// ---------- at a reserve ----------
+
+function atDepot(c: Ctx, cit: Citizen, depot: Placed) {
+  const set = c.rules.settings;
+  const def = buildOf(c.rules, depot.build)!;
+  const carry = cit.carry;
+  if (carry) {
+    const put = Math.min(depotRoom(depot, def), carry.n);
+    if (put <= 0) {
+      cit.why = why("depot_full", { build: def.name });
+      cit.timer = set.dropSeconds - RETRY; // look again in a second
+      return;
+    }
+    addTo(depot.store, carry.id, put);
+    c.events.push({ type: "stored", id: cit.id, depot: depot.id, item: carry.id, n: put });
+    carry.n -= put;
+    if (carry.n > 0) {
+      cit.why = why("depot_full", { build: def.name });
+      cit.timer = set.dropSeconds - RETRY;
+      return;
+    }
+    cit.carry = null;
+  }
+  cit.why = null;
+  delete cit.trip;
+  plan(c, cit);
+}
+
+// ---------- at a workshop ----------
+
+function atWorkshop(c: Ctx, cit: Citizen, work: Placed) {
+  const set = c.rules.settings;
+  const w = buildOf(c.rules, work.build)!.workshop!;
+  const carry = cit.carry;
+  if (carry) {
+    // unload: the input stock of this item takes what fits
+    const isInput = w.in.some((x) => x.id === carry.id);
+    const put = isInput ? Math.min(carry.n, Math.max(0, w.inCap - amountOf(work.input, carry.id))) : 0;
+    if (put > 0) {
+      addTo(work.input, carry.id, put);
+      c.events.push({ type: "fed", id: cit.id, workshop: work.id, item: carry.id, n: put });
+      carry.n -= put;
+    }
+    if (carry.n <= 0) cit.carry = null;
+  }
+  if (!cit.carry && work.store.length) {
+    // take what the workshop made: one kind, up to a load
+    const st = work.store[0];
+    const n = Math.min(st.n, carryOf(c.s, c.rules));
+    takeFrom(work.store, st.id, n);
+    cit.carry = { id: st.id, n };
+  }
+  delete cit.trip;
+  if (cit.carry) {
+    const depot = bestStoreDepot(c, work.id, cit.at ?? work.id);
+    if (!depot) {
+      cit.why = why("no_path_reserve");
+      cit.timer = set.dropSeconds - RETRY; // look again in a second
+      return;
+    }
+    cit.depot = depot.id;
+    cit.why = null;
+    return go(c, cit, "toStore", work.id, depot.id);
+  }
+  cit.why = null;
+  plan(c, cit);
+}
+
+/** The reserve with room that a path links to `from`, nearest first (the older one on a tie). */
+function bestStoreDepot(c: Ctx, from: number, _at: number): Placed | null {
+  let best: Placed | null = null;
+  let bestLen = Infinity;
+  for (const d of c.s.placed) {
+    if (!isDepot(c, d) || depotRoom(d, buildOf(c.rules, d.build)) <= 0) continue;
+    const len = distanceBetween(c, from, d.id);
+    if (len < bestLen) {
+      best = d;
+      bestLen = len;
+    }
+  }
+  return best;
+}
+
+// ---------- the choice of the next trip ----------
+
+/** Walks from the building the carrier stands at to another one. False: no path. */
+function go(c: Ctx, cit: Citizen, phase: Citizen["phase"], from: number, to: number): boolean {
+  const r = routeBetween(c, from, to);
+  if (!r) return false;
+  goTo(cit, phase, r);
+  return true;
+}
+
+/**
+ * What the workshop has of `item` at its input, plus what other carriers are already bringing
+ * (so two carriers do not take the same trip). A carrier on its way to load counts for a full load.
+ */
+function stocked(c: Ctx, p: Placed, item: string, self: Citizen): number {
+  let n = amountOf(p.input, item);
+  for (const z of c.s.citizens) {
+    if (z === self || z.trip?.work !== p.id || z.trip.item !== item) continue;
+    n += z.carry && z.carry.id === item ? z.carry.n : carryOf(c.s, c.rules);
+  }
+  return n;
+}
+
+/** How full of inputs a workshop is, in batches: 0 = nothing, 1 = one batch ready... */
+function stockRatio(c: Ctx, w: WorkshopDef, p: Placed, self: Citizen): number {
+  return Math.min(...w.in.map((need) => stocked(c, p, need.id, self) / need.n));
+}
+
+/** Chooses a trip from where the carrier stands, and starts it. Nothing to carry: it waits. */
+function plan(c: Ctx, cit: Citizen) {
+  const relayId = cit.job!;
+  const at = cit.at ?? relayId;
+  // something still in the hands (a path was cut, a reserve was full): put it in a reserve first
+  if (cit.carry) {
+    const depot = bestStoreDepot(c, at, at);
+    if (depot && go(c, cit, "toStore", at, depot.id)) {
+      cit.depot = depot.id;
+      return;
+    }
+    cit.why = why("no_path_reserve");
+    return waitHere(cit, at);
+  }
+  const carry = carryOf(c.s, c.rules);
+  const works = c.s.placed.filter((p) => isWorkshop(c, p));
+  // 1. a workshop that is stopped by its full output
+  for (const p of works) {
+    const w = buildOf(c.rules, p.build)!.workshop!;
+    if (outputRoom(p, w) || !p.store.length) continue;
+    if (startCollect(c, cit, at, p)) return;
+  }
+  // 2. the workshop most short of an input, fed from the nearest reserve that has it
+  const order = [...works].sort((a, b) => {
+    const ra = stockRatio(c, buildOf(c.rules, a.build)!.workshop!, a, cit);
+    const rb = stockRatio(c, buildOf(c.rules, b.build)!.workshop!, b, cit);
+    return ra - rb || a.id - b.id;
+  });
+  for (const p of order) {
+    const w = buildOf(c.rules, p.build)!.workshop!;
+    const items = [...w.in].sort((a, b) => stocked(c, p, a.id, cit) / a.n - stocked(c, p, b.id, cit) / b.n);
+    for (const need of items) {
+      const room = w.inCap - stocked(c, p, need.id, cit);
+      if (room < Math.min(carry, need.n)) continue;
+      let src: Placed | null = null;
+      let srcLen = Infinity;
+      for (const d of c.s.placed) {
+        if (!isDepot(c, d) || amountOf(d.store, need.id) <= 0) continue;
+        const toWork = distanceBetween(c, d.id, p.id);
+        if (toWork === Infinity) continue;
+        const len = distanceBetween(c, at, d.id) + toWork;
+        if (len < srcLen) {
+          src = d;
+          srcLen = len;
+        }
+      }
+      if (!src) continue;
+      const trip: Trip = { work: p.id, source: src.id, item: need.id };
+      cit.trip = trip;
+      cit.why = null;
+      if (src.id === at) return load(c, cit, src);
+      if (go(c, cit, "toSource", at, src.id)) return;
+      delete cit.trip;
+    }
+  }
+  // 3. a workshop with a load of finished pieces
+  for (const p of works) {
+    const w = buildOf(c.rules, p.build)!.workshop!;
+    if (stockTotal(p) >= Math.min(carry, w.outCap) && startCollect(c, cit, at, p)) return;
+  }
+  cit.why = why("nothing_to_carry");
+  waitHere(cit, at);
+}
+
+function waitHere(cit: Citizen, at: number) {
+  cit.phase = "wait";
+  cit.at = at;
+  cit.timer = 0;
+  delete cit.trip;
+}
+
+/** A trip with nothing to load: go to the workshop and bring what it made to a reserve. */
+function startCollect(c: Ctx, cit: Citizen, at: number, work: Placed): boolean {
+  if (!bestStoreDepot(c, work.id, at)) return false;
+  cit.trip = { work: work.id, source: null, item: null };
+  if (at === work.id) {
+    cit.phase = "handle";
+    cit.timer = 0;
+    cit.why = null;
+    return true;
+  }
+  if (!go(c, cit, "toWork", at, work.id)) {
+    delete cit.trip;
+    return false;
+  }
+  cit.why = null;
+  return true;
+}
+
+/** At the reserve of the trip: takes a load of the item and walks to the workshop. */
+function load(c: Ctx, cit: Citizen, depot: Placed) {
+  const trip = cit.trip!;
+  const work = placedOf(c.s, trip.work);
+  const w = work && buildOf(c.rules, work.build)?.workshop;
+  if (!work || !w || trip.item === null) return waitHere(cit, depot.id);
+  const room = w.inCap - stocked(c, work, trip.item, cit);
+  const n = Math.min(carryOf(c.s, c.rules), room, amountOf(depot.store, trip.item));
+  if (n <= 0 || !routeBetween(c, depot.id, work.id)) return waitHere(cit, depot.id);
+  takeFrom(depot.store, trip.item, n);
+  cit.carry = { id: trip.item, n };
+  go(c, cit, "toWork", depot.id, work.id);
+}

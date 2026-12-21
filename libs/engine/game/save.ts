@@ -28,14 +28,23 @@ import type {
 
 type Obj = Record<string, unknown>;
 
-/** Old format -> next format, keyed by the old version. Empty: version 1 is the first. */
-export const MIGRATIONS: Record<number, (raw: Obj) => Obj> = {};
+/**
+ * Old format -> next format, keyed by the old version.
+ * 1 -> 2 (age 2, workshops and carriers): the new fields are all optional (`Placed.cycle`,
+ * `Citizen.at` and `trip`, new phases), so a version 1 save is already a valid version 2.
+ */
+export const MIGRATIONS: Record<number, (raw: Obj) => Obj> = {
+  1: (raw) => raw,
+};
 
 export const serialize = (state: GameState): string => JSON.stringify(state);
 
 const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
-const PHASES: readonly CitizenPhase[] = ["arriving", "idle", "home", "toPost", "gather", "toDepot", "drop"];
+const PHASES: readonly CitizenPhase[] = [
+  "arriving", "idle", "home", "toPost", "gather", "toDepot", "drop",
+  "work", "wait", "toSource", "toWork", "toStore", "handle",
+];
 const TILE_KEY = /^-?\d+,-?\d+$/;
 
 export function parse(text: string): { state: GameState | null; problems: string[] } {
@@ -133,6 +142,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       input: stacks(e.input, "placed.input"),
       worker: isNum(e.worker) ? e.worker : null,
       supply: isNum(e.supply) ? e.supply : null,
+      ...(isNum(e.cycle) && e.cycle >= 0 ? { cycle: e.cycle } : {}),
     });
   }
   const placedIds = new Set(placed.map((p) => p.id));
@@ -150,7 +160,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       ? { id: e.carry.id, n: Math.floor(e.carry.n) }
       : null;
     // a citizen in the middle of a trip with a broken route just goes home
-    const lost = !route.length && ["arriving", "home", "toPost", "toDepot"].includes(phase);
+    const lost = !route.length && ["arriving", "home", "toPost", "toDepot", "toSource", "toWork", "toStore"].includes(phase);
     citizens.push({
       id: e.id,
       name: typeof e.name === "string" ? e.name : "",
@@ -164,13 +174,20 @@ export function parse(text: string): { state: GameState | null; problems: string
       route,
       leg: isNum(e.leg) ? Math.max(0, Math.floor(e.leg)) : 0,
       timer: isNum(e.timer) ? e.timer : 0,
+      ...(isNum(e.at) ? { at: e.at } : {}),
+      ...(isObj(e.trip) && isNum(e.trip.work) && (e.trip.source === null || isNum(e.trip.source)) &&
+          (e.trip.item === null || typeof e.trip.item === "string")
+        ? { trip: { work: e.trip.work, source: e.trip.source, item: e.trip.item } }
+        : {}),
       why: isObj(e.why) && typeof e.why.code === "string" ? { code: e.why.code, ...(isObj(e.why.vars) ? { vars: e.why.vars as Record<string, string | number> } : {}) } : null,
     });
   }
   const citizenIds = new Set(citizens.map((z) => z.id));
   for (const p of placed) if (p.worker !== null && !citizenIds.has(p.worker)) p.worker = null;
+  // the carriers of a relay share the building: only posts and workshops have one worker
+  const PORTER_PHASES: readonly CitizenPhase[] = ["wait", "toSource", "toWork", "toStore", "handle"];
   for (const z of citizens) {
-    if (z.job === null) continue;
+    if (z.job === null || PORTER_PHASES.includes(z.phase)) continue;
     const post = placed.find((p) => p.id === z.job)!;
     if (post.worker === null) post.worker = z.id;
     else if (post.worker !== z.id) z.job = null;

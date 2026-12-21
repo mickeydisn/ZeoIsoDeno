@@ -67,6 +67,12 @@ export const REQUIRED_TEXTS: readonly string[] = [
   "research_wait",
   "input_empty",
   "output_full",
+  // why a workshop or a carrier does not work
+  "no_relay",
+  "no_porter",
+  "no_path_reserve",
+  "nothing_to_carry",
+  "not_input",
   // a post with no plant left
   "plants_regrow",
   "plants_gone",
@@ -89,7 +95,7 @@ export const DEFAULT_SETTINGS: Settings = {
   names: ["Ama", "Tolo"],
 };
 
-const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "other"];
+const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "other"];
 
 // ---------- small readers ----------
 
@@ -217,6 +223,10 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       stack: tool ? 1 : Math.floor(r.num(e.stack, `${w}.stack`, 20, 1, 9999)),
       ...(tool ? { tool } : {}),
     };
+    if (e.color !== undefined) {
+      if (typeof e.color === "string" && /^#[0-9A-Fa-f]{6}$/.test(e.color)) item.color = e.color;
+      else r.bad(`${w}.color`, `expected a colour like "#C9772B", got ${JSON.stringify(e.color)}`);
+    }
     rules.items.push(item);
   });
 
@@ -241,6 +251,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       seconds: r.num(e.seconds, `${w}.seconds`, 3, 0.1, 600),
     };
     if (e.houses !== undefined) b.houses = Math.floor(r.num(e.houses, `${w}.houses`, 1, 1, 100));
+    if (e.porters !== undefined) b.porters = Math.floor(r.num(e.porters, `${w}.porters`, 1, 1, 100));
     if (e.capacity !== undefined) b.capacity = Math.floor(r.num(e.capacity, `${w}.capacity`, 50, 1, 100000));
     if (e.max !== undefined) b.max = Math.floor(r.num(e.max, `${w}.max`, 1, 1, 1000));
     if (e.ageUp !== undefined) b.ageUp = Math.floor(r.num(e.ageUp, `${w}.ageUp`, 2, 1, 99));
@@ -273,6 +284,9 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     if (role === "home" || role === "house") {
       if (!b.houses) r.bad(w, "a home needs `houses`");
     }
+    if (role === "relay" && !b.porters) r.bad(w, "a relay needs `porters`");
+    if (role === "workshop" && !b.workshop) r.bad(w, "a workshop needs `workshop`");
+    if (b.workshop && role !== "workshop") r.bad(w, "`workshop` belongs to the role \"workshop\"");
     if (role === "depot" && !b.capacity) r.bad(w, "a depot needs `capacity`");
     if (role === "post" && !b.extractor) r.bad(w, "a post needs `extractor`");
     rules.builds.push(b);
@@ -343,6 +357,8 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     const effects: UnlockDef["effects"] = {};
     if (fx.carry !== undefined) effects.carry = Math.floor(r.num(fx.carry, `${w}.effects.carry`, 4, 1, 1000));
     if (fx.bag !== undefined) effects.bag = Math.floor(r.num(fx.bag, `${w}.effects.bag`, 12, 1, 200));
+    if (fx.walk !== undefined) effects.walk = r.num(fx.walk, `${w}.effects.walk`, 0.4, 0.01, 10);
+    if (fx.posts !== undefined) effects.posts = r.num(fx.posts, `${w}.effects.posts`, 0.5, 0.01, 10);
     if (fx.builds !== undefined) {
       effects.builds = r.list(fx.builds, `${w}.effects.builds`).filter((b): b is string => {
         const ok = typeof b === "string" && buildIds.has(b);
@@ -487,19 +503,29 @@ function checkChains(r: Reader, objectives: ObjectiveDef[]) {
 function checkNoDeadEnd(r: Reader, rules: Rules) {
   const renewable = new Set<string>();
   for (const h of rules.harvest) if (h.gives && h.regrow !== null) renewable.add(h.gives.id);
+  // what a recipe or a workshop makes from things that come back comes back too
+  const makers: { in: Stack[]; out: Stack[] }[] = [
+    ...rules.recipes.map((rec) => ({ in: rec.in, out: [rec.out] })),
+    ...rules.builds.filter((b) => b.workshop).map((b) => b.workshop!),
+  ];
   for (let changed = true; changed;) {
     changed = false;
-    for (const rec of rules.recipes) {
-      if (!renewable.has(rec.out.id) && rec.in.every((s) => renewable.has(s.id))) {
-        renewable.add(rec.out.id);
-        changed = true;
+    for (const m of makers) {
+      if (!m.in.every((s) => renewable.has(s.id))) continue;
+      for (const o of m.out) {
+        if (!renewable.has(o.id)) {
+          renewable.add(o.id);
+          changed = true;
+        }
       }
     }
   }
+  // what is needed to build, to craft, or to open a build by research. The inputs of a workshop and
+  // the cost of a research that opens no build are not: a mine that runs dry only stops its chain.
   const needed = new Set<string>();
   for (const rec of rules.recipes) rec.in.forEach((s) => needed.add(s.id));
   for (const b of rules.builds) b.cost.forEach((s) => needed.add(s.id));
-  for (const u of rules.unlocks) u.cost.forEach((s) => needed.add(s.id));
+  for (const u of rules.unlocks) if (u.effects.builds?.length) u.cost.forEach((s) => needed.add(s.id));
   for (const id of needed) {
     if (!renewable.has(id)) r.bad(`item ${id}`, "is needed but nothing that comes back gives it: the game could get stuck");
   }
@@ -588,6 +614,7 @@ export function formatRules(rules: Rules): string {
       seconds: b.seconds,
       cost: b.cost,
       houses: b.houses,
+      porters: b.porters,
       capacity: b.capacity,
       max: b.max,
       ageUp: b.ageUp,

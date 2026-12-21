@@ -33,6 +33,8 @@ export interface ItemDef {
   /** Pieces per slot of the bag. */
   stack: number;
   tool?: boolean;
+  /** Colour of the item on screen (#RRGGBB): the load, the pile, the icon, the counter. */
+  color?: string;
 }
 
 /** "hand" (anywhere) or the id of a build with role "table" (the player stands near it). */
@@ -75,6 +77,8 @@ export type BuildRole =
   | "post" // an extractor: a citizen works there
   | "totem" // the end of an age
   | "house" // a later house (age 2): houses citizens
+  | "workshop" // turns inputs into outputs; a citizen works there, carriers feed it
+  | "relay" // the base of the carriers: `porters` citizens take their job here
   | "other";
 
 /** A post that a citizen works at: picks `item` from the plants around it. */
@@ -91,16 +95,16 @@ export interface ExtractorDef {
 }
 
 /**
- * A workshop turns inputs into outputs (planned: wood + fibres -> a product).
- * Types only for now: the first game does not use it. The rules reducer keeps
- * `input` and `store` on every placed building so it can be added without a
- * new save format.
+ * A workshop turns inputs into outputs. One citizen works there (`Placed.worker`); the carriers
+ * of a relay bring the inputs from a reserve and take the outputs back to a reserve (the player
+ * can also do it by hand with `deposit` and `take`). It starts a batch only when every input is
+ * there and the output stock has room; the inputs are used at the start of the batch.
  */
 export interface WorkshopDef {
   in: Stack[];
   out: Stack[];
   seconds: number;
-  /** Max pieces waiting in the input stock, and in the output stock. */
+  /** Max pieces waiting: of each input item (`inCap`), and in the whole output stock (`outCap`). */
   inCap: number;
   outCap: number;
 }
@@ -118,6 +122,8 @@ export interface BuildDef {
   /** Seconds the player holds E to build it by hand. */
   seconds: number;
   houses?: number;
+  /** Relay: how many citizens work as carriers from it. */
+  porters?: number;
   extractor?: ExtractorDef;
   workshop?: WorkshopDef;
   /** Total pieces the depot holds. */
@@ -163,7 +169,15 @@ export interface UnlockDef {
   /** Seconds the research takes to use one piece. */
   seconds: number;
   /** What it changes: the carrier's load, the player's bag, builds that become available. */
-  effects: { carry?: number; bag?: number; builds?: string[] };
+  effects: {
+    carry?: number;
+    bag?: number;
+    builds?: string[];
+    /** Citizens walk this much faster (0.4 = 40 % more). */
+    walk?: number;
+    /** Posts work this much faster (0.5 = 50 % more). */
+    posts?: number;
+  };
 }
 
 export interface AgeDef {
@@ -246,6 +260,8 @@ export interface Placed {
   input: Stack[];
   /** Post: the citizen that works there. */
   worker: number | null;
+  /** Workshop: seconds done of the batch being made (0: none running). */
+  cycle?: number;
   /** Post: how many plants were around when it was placed (null: the page did not say). */
   supply: number | null;
   /**
@@ -262,7 +278,21 @@ export type CitizenPhase =
   | "toPost"
   | "gather"
   | "toDepot"
-  | "drop";
+  | "drop"
+  | "work" // a workshop's worker, at the workshop
+  // the carriers of a relay
+  | "wait" // at its station, looking for a trip
+  | "toSource" // walking, empty, to the reserve it loads at
+  | "toWork" // walking to a workshop (loaded with its input, or empty to collect)
+  | "toStore" // walking to a reserve with what the workshop made
+  | "handle"; // loading or unloading at the building `at`
+
+/** What a carrier is doing: feed `work` with `item` from the reserve `source`, or only collect. */
+export interface Trip {
+  work: number;
+  source: number | null;
+  item: string | null;
+}
 
 export interface Citizen {
   id: number;
@@ -283,6 +313,9 @@ export interface Citizen {
   timer: number;
   /** Why the citizen is not working, or null. */
   why: Why | null;
+  /** Carrier: the building it stands at (or last reached), and the trip it is on. */
+  at?: number | null;
+  trip?: Trip | null;
 }
 
 /** One thing made or used, for the "last minute" numbers. */
@@ -410,6 +443,12 @@ export type GameEvent =
   | { type: "citizenArrived"; id: number; x: number; y: number }
   | { type: "citizenWorks"; id: number; post: number }
   | { type: "delivered"; id: number; item: string; n: number; depot: number }
+  /** A workshop finished a batch: `n` of `item` are in its output stock. */
+  | { type: "workshopMade"; id: number; item: string; n: number }
+  /** A carrier put `n` of `item` in the input stock of a workshop. */
+  | { type: "fed"; id: number; workshop: number; item: string; n: number }
+  /** A carrier brought `n` of `item` made by a workshop to a reserve. */
+  | { type: "stored"; id: number; depot: number; item: string; n: number }
   | { type: "researchStarted"; unlock: string }
   | { type: "unlocked"; unlock: string; builds: string[] }
   | { type: "objectiveDone"; id: string; line: string; next: string | null }

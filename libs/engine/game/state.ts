@@ -33,7 +33,7 @@ import type {
 } from "./types.ts";
 
 /** The save format. `save.ts` migrates older ones. */
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
 
 export interface NewGameOptions {
   seed?: number;
@@ -78,10 +78,14 @@ const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const placedOf = (s: GameState, id: number) => s.placed.find((p) => p.id === id);
 const finite = (...n: unknown[]) => n.every((v) => typeof v === "number" && Number.isFinite(v));
 
-/** The builds the menu offers now: the ones of this age, and the ones a research opened. */
+/**
+ * The builds the menu offers now: the ones of this age, and the ones a research opened.
+ * A build that some research opens is offered only after that research (even if its age came).
+ */
 export function availableBuilds(s: GameState, rules: Rules): BuildDef[] {
   const opened = new Set(rules.unlocks.filter((u) => s.unlocks.includes(u.id)).flatMap((u) => u.effects.builds ?? []));
-  return rules.builds.filter((b) => b.age <= s.age || opened.has(b.id));
+  const gated = new Set(rules.unlocks.flatMap((u) => u.effects.builds ?? []));
+  return rules.builds.filter((b) => opened.has(b.id) || (b.age <= s.age && !gated.has(b.id)));
 }
 
 /** Gestures a plant needs now: fewer with the tool. */
@@ -428,10 +432,11 @@ function paths(c: Ctx, tiles: Point[], on: boolean) {
 
 // ---------- depot ----------
 
+/** A reserve or a workshop built and near enough: what the hands can deposit in and take from. */
 function depotOf(c: Ctx, id: number) {
   const p = placedOf(c.s, id);
   const def = p && buildOf(c.rules, p.build);
-  if (!p || !def || def.role !== "depot" || !p.built) throw new Refusal("no_depot");
+  if (!p || !def || !p.built || (def.role !== "depot" && def.role !== "workshop")) throw new Refusal("no_depot");
   if (c.s.player && dist(c.s.player, centerOf(p)) > c.rules.settings.tableReach) throw new Refusal("far", { n: c.rules.settings.tableReach });
   return { p, def };
 }
@@ -442,12 +447,19 @@ function deposit(c: Ctx, id: number, item: string, n: number) {
   if (!itemOf(rules, item) || !finite(n) || n <= 0) throw new Refusal("unknown");
   const have = count(s.inventory, item);
   if (have <= 0) throw new Refusal("not_enough", { item: nameOf(rules, item), need: Math.floor(n), have });
-  const put = Math.min(Math.floor(n), have, depotRoom(p, def));
+  // a workshop takes only its inputs, up to its input stock; a reserve takes anything, up to its capacity
+  let space: number;
+  if (def.workshop) {
+    if (!def.workshop.in.some((x) => x.id === item)) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
+    space = Math.max(0, def.workshop.inCap - (p.input.find((x) => x.id === item)?.n ?? 0));
+  } else space = depotRoom(p, def);
+  const put = Math.min(Math.floor(n), have, space);
   if (put <= 0) throw new Refusal("depot_full", { build: def.name });
   s.inventory = remove(s.inventory, item, put)!;
-  const slot = p.store.find((x) => x.id === item);
+  const list = def.workshop ? p.input : p.store;
+  const slot = list.find((x) => x.id === item);
   if (slot) slot.n += put;
-  else p.store.push({ id: item, n: put });
+  else list.push({ id: item, n: put });
   c.events.push({ type: "deposited", id, item, n: put });
 }
 
