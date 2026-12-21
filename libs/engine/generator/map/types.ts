@@ -118,6 +118,16 @@ export interface PeakConf {
   /** River value: -(riverDepth * factor + riverBase). */
   riverDepth: number;
   riverBase: number;
+  /** Natural river (all 0 = the old straight tracing): meander (tiles of shift), its wavelength (tiles). */
+  riverWarp: number;
+  riverWarpSize: number;
+  /** Width change along the river (0..1), and roughness of the banks (0..1). */
+  riverWidth: number;
+  riverBank: number;
+  /** Sand bars on the banks: width in river widths (0: none). */
+  riverSand: number;
+  /** Share of the river length that is a ford (0..1): a gravel crossing the player can walk. */
+  riverFord: number;
   /** Talus: local peak under talusPeak and erosion under talusErosion; value talusHeight * factor. */
   talusPeak: number;
   talusErosion: number;

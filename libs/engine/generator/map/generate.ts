@@ -250,6 +250,32 @@ export interface NoiseGrid extends Grid {
   fDensity: Float64Array;
 }
 
+/** A slow noise in [-1, 1] around world (x, y); `size` is its wavelength in tiles, `salt` makes another noise. */
+function slow(cm: CompiledMap, x: number, y: number, size: number, salt: number): number {
+  return cm.simplex.noise2D(x / size + salt, y / size + salt * 0.7);
+}
+
+/** Where the peak and erosion noises are read: pushed sideways by a slow noise, so the river meanders (riverWarp 0: nowhere moved). */
+function warped(cm: CompiledMap, x: number, y: number): [number, number] {
+  const pk = cm.conf.relief.peak;
+  if (!(pk.riverWarp > 0)) return [x, y];
+  const a = pk.riverWarp, s = pk.riverWarpSize;
+  // two octaves: the long bends, and smaller irregular ones
+  const dx = a * slow(cm, x, y, s, 31.1) + a * 0.35 * slow(cm, x, y, s / 3, 47.3);
+  const dy = a * slow(cm, x, y, s, 83.9) + a * 0.35 * slow(cm, x, y, s / 3, 12.7);
+  return [x + dx, y + dy];
+}
+
+/** How much wider (>1) or narrower (<1) the river is at (x, y): slow width changes and rough banks. 1 when both are 0. */
+const FORD_SALT = 8.2; // moves the fords along the river (this one keeps the start camp on open water)
+function riverScale(cm: CompiledMap, x: number, y: number): number {
+  const pk = cm.conf.relief.peak;
+  if (!(pk.riverWidth > 0) && !(pk.riverBank > 0)) return 1;
+  const w = 1 + pk.riverWidth * slow(cm, x, y, 70, 5.5);
+  const b = 1 + pk.riverBank * (0.7 * slow(cm, x, y, 9, 9.1) + 0.3 * slow(cm, x, y, 4, 2.3));
+  return Math.max(0.25, w * b);
+}
+
 export function noiseGrid(cm: CompiledMap, g: Grid): NoiseGrid {
   const n = g.w * g.h;
   const raw = Object.fromEntries(
@@ -266,7 +292,11 @@ export function noiseGrid(cm: CompiledMap, g: Grid): NoiseGrid {
       const x = g.x0 + i * g.step;
       const k = j * g.w + i;
       for (const [field, key] of RAW_OF) {
-        raw[field][k] = noiseAt(cm, layers[key], x, y);
+        // only the river's noises are moved by the meander
+        if (field === "rPeak" || field === "rErosion") {
+          const [wx, wy] = warped(cm, x, y);
+          raw[field][k] = noiseAt(cm, layers[key], wx, wy);
+        } else raw[field][k] = noiseAt(cm, layers[key], x, y);
       }
       // getFunc*: byte of the raw value (the game computes the raw value again: same number).
       fHydro[k] = raw.rHydro[k] * 256 & 0xFF;
@@ -340,10 +370,25 @@ export function tilesGrid(cm: CompiledMap, ng: NoiseGrid): TilesGrid {
     const peakLvl = ng.raw.rPeak[k];
     const peakLocal: number = (1 - eroLvl) * peakLvl;
     let peakType = 0, peakValue = 0;
-    if (peakLocal < pk.riverPeak && eroLvl > pk.riverErosion) {
-      const factor = 1 - peakLocal * (1 / pk.riverPeak);
-      peakType = 1;
-      peakValue = -(pk.riverDepth * factor + pk.riverBase);
+    // world position of the tile, and this tile's river width (the setting, times the width changes)
+    const wx = ng.x0 + (k % ng.w) * ng.step, wy = ng.y0 + Math.floor(k / ng.w) * ng.step;
+    const riverPeak = pk.riverPeak * riverScale(cm, wx, wy);
+    // a ford: a stretch of the river that is shallow gravel instead of water
+    const ford = pk.riverFord > 0 && slow(cm, wx, wy, 60, FORD_SALT) > 1 - 4.5 * pk.riverFord;
+    let sand = false;
+    if (peakLocal < riverPeak && eroLvl > pk.riverErosion) {
+      const factor = 1 - peakLocal * (1 / riverPeak);
+      if (ford) {
+        // walkable: not a river tile, a little under the banks
+        peakValue = -pk.riverBase;
+        sand = true;
+      } else {
+        peakType = 1;
+        peakValue = -(pk.riverDepth * factor + pk.riverBase);
+      }
+    } else if (pk.riverSand > 0 && eroLvl > pk.riverErosion && peakLocal < riverPeak * (1 + pk.riverSand) && slow(cm, wx, wy, 14, 3.7) > 0.15) {
+      // a sand bar on the bank
+      sand = true;
     } else if (peakLocal < pk.talusPeak && eroLvl < pk.talusErosion) {
       const factor = 1 - peakLocal * (1 / pk.talusPeak);
       peakType = 2;
@@ -371,7 +416,8 @@ export function tilesGrid(cm: CompiledMap, ng: NoiseGrid): TilesGrid {
     else if (lvl >= waterLvl && lvl < waterLvl + biomes.beachBand) {
       biome = cm.special.beach;
     } else if (lvl == mountLvl) biome = cm.special.mountEdge;
-    else if (peakValue < 0) biome = cm.special.river;
+    else if (peakValue < 0 && !sand) biome = cm.special.river;
+    else if (sand) biome = cm.special.beach;
     out.climate[k] = climate;
     out.biome[k] = biome;
 
@@ -425,7 +471,7 @@ export function tilesGrid(cm: CompiledMap, ng: NoiseGrid): TilesGrid {
     // genItems: the biome's conditions, last added first.
     const flore = ng.raw.rFlore[k] * 255;
     // nothing grows in the water; along it, a bare bank where only the plants of the edge stand
-    const river = eroLvl > pk.riverErosion ? peakLocal / pk.riverPeak : Infinity;
+    const river = eroLvl > pk.riverErosion ? peakLocal / riverPeak : Infinity;
     const bank = banks ? river < banks.river || lvl < waterLvl + banks.sea : false;
     // a deposit takes its tiles before the plants
     if (cm.deposits && !bank && peakType !== 1 && lvl >= waterLvl) {

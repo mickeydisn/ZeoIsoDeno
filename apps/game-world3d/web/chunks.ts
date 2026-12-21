@@ -915,8 +915,10 @@ export class ChunkWorld {
       color.multiplyScalar(light);
       col.push(color.r, color.g, color.b);
       // depth: rivers are shallow, the sea gets deeper below the water level
-      const depth = d.peakType[q] === 1 ? 0.15 : Math.min(1, Math.max(0, (waterLvl - d.fLvl[q]) / 14)) * 0.85 + 0.1;
-      mask.push(water ? 0 : path(i, j), flood(i, j), light, depth);
+      // a river is clear at its edge and darker towards the middle (the more water around the vertex, the deeper)
+      const wetHere = flood(i, j);
+      const depth = d.peakType[q] === 1 ? 0.1 + 0.3 * Math.min(1, Math.max(0, (wetHere - 0.5) * 2)) : Math.min(1, Math.max(0, (waterLvl - d.fLvl[q]) / 14)) * 0.85 + 0.1;
+      mask.push(water ? 0 : path(i, j), wetHere, light, depth);
     };
     for (let j = 0; j < n; j++) {
       for (let i = 0; i < n; i++) put(c.x + i * mod, c.y + j * mod, i, j);
