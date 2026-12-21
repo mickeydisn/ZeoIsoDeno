@@ -98,7 +98,7 @@ export class OrdersUi {
     const icon = (id: string) => h("i", { class: "zr-pic", style: { "background-image": `url(${iconUrl(id)})` } });
     if (offer.length) {
       this.body.replaceChildren(
-        h("p", { class: "zo-lead" }, "Commande réussie. Garde un plan du futur."),
+        h("p", { class: "zo-lead" }, "Commande réussie. Choisis un plan à garder."),
         h("div", { class: "zo-cards" }, ...offer.map((id) => {
           const u = unlockOf(rules, id)!;
           return h("article", { class: "zo-card" }, icon(id), h("b", {}, u.name), h("p", {}, u.text), h("button", { type: "button", class: "zm-btn", dataset: { plan: id } }, "Choisir"));
@@ -114,7 +114,7 @@ export class OrdersUi {
         h("span", { class: "zo-rate" }),
         h("span", { class: "zm-bar big" }, h("i", {})),
         h("span", { class: "zo-held" }),
-      ), h("button", { type: "button", class: "zm-btn", dataset: { drop: "1" } }, "Abandonner")));
+      ), h("button", { type: "button", class: "zm-btn ghost", dataset: { drop: "1" } }, "Abandonner")));
       return this.live(o, rules, rate, held);
     }
     this.body.replaceChildren(...(open.length
@@ -130,6 +130,6 @@ export class OrdersUi {
     line.className = `zo-rate ${lost ? "bad" : "ok"}`;
     line.textContent = `${nameOf(rules, o.item)} : ${rate} / ${o.perMin} par minute`;
     this.body.querySelector<HTMLElement>(".zm-bar i")!.style.width = `${Math.min(100, (held / o.seconds) * 100)}%`;
-    this.body.querySelector<HTMLElement>(".zo-held")!.textContent = lost ? `Débit trop bas : le temps repart de zéro (${o.seconds} s à tenir).` : `Tenu ${held} s sur ${o.seconds} s.`;
+    this.body.querySelector<HTMLElement>(".zo-held")!.textContent = lost ? `Débit trop bas : le temps repart de zéro (${o.seconds} s à tenir).` : `Temps tenu : ${held} s sur ${o.seconds}.`;
   }
 }

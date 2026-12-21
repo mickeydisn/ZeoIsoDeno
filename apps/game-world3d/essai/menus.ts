@@ -195,7 +195,6 @@ try {
     check("Échap ferme la fenêtre", !(await visible(".zm-research")));
     check("la petite barre est en haut de l'écran de jeu", await visible(".zm-mini"));
     await shot("3-petite-barre");
-    await orders(p, check, shot); // the orders of the capsule (commandes.ts)
     // les tablettes arrivent : la hotte se finit, le pont devient possible
     await ev(() => { const s = (globalThis as any).__jeu.session; s.state.inventory.slots = [{ id: "tablet", n: 9 }]; });
     await faster(40);
@@ -209,6 +208,7 @@ try {
     await p.keyboard.press("KeyT");
     await wait(300);
     check("T referme la fenêtre", !(await visible(".zm-research")));
+    await orders(p, check, shot); // the orders of the capsule (commandes.ts)
   }
 
   if (suite === "reglages") {

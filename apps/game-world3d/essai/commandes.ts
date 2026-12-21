@@ -28,7 +28,7 @@ export async function orders(p: any, check: (n: string, ok: boolean, info?: unkn
   await click(".zm-orders [data-take=order_wood]");
   check("Prendre lance la commande", (await state()).order?.id === "order_wood");
   await fed("wood", 30, 70);
-  check("débit et temps tenu affichés", /30 \/ 24 par minute/.test(await text()) && /Tenu 7\d s sur 120/.test(await text()), await text());
+  check("débit et temps tenu affichés", /30 \/ 24 par minute/.test(await text()) && /Temps tenu : 7\d s sur 120/.test(await text()), await text());
   await shot("4-commande-en-cours");
   await fed("wood", 0, 121);
   const offer = (await state()).offer ?? [];
