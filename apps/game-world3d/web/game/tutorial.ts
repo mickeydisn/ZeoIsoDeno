@@ -51,6 +51,8 @@ export const STEPS: readonly Step[] = [
   { id: "pile", quest: "m_pile", build: "woodpile" },
   { id: "post", quest: "m_post", build: "gatherer" },
   { id: "path", quest: "m_path" },
+  { id: "crew" },
+  { id: "stonepost", build: "stonepicker" },
 ];
 
 /** How far the player walks before the first step is done, in tiles. */
@@ -60,7 +62,12 @@ export const WALK = 6;
 export function guide(s: GameState, rules: Rules, walked: number, tool: string | null): Guide | null {
   // a quest waits for the one before it (the citizen on its way): what already stands is done all the same
   const stands = (st: Step) => !!st.build && s.placed.some((p) => p.build === st.build && p.built);
-  const i = STEPS.findIndex((st) => (st.quest ? !s.done.includes(st.quest) && !stands(st) : walked < WALK && !s.done.length));
+  const sent = s.placed.some((p) => (p.conf?.crew ?? 0) > 1);
+  const i = STEPS.findIndex((st) => {
+    if (st.id === "walk") return walked < WALK && !s.done.length;
+    if (st.id === "crew") return !sent;
+    return !stands(st) && !(st.quest && s.done.includes(st.quest));
+  });
   if (i < 0) return null;
   const st = STEPS[i];
   const g: Guide = { id: st.id, at: i + 1, of: STEPS.length, title: `tuto_${st.id}`, text: `tuto_${st.id}_do`, keys: [], needs: [], marks: [] };
@@ -79,6 +86,10 @@ export function guide(s: GameState, rules: Rules, walked: number, tool: string |
   if (st.gather) {
     const have = Math.min(st.gather.n, s.stats.produced[st.gather.id] ?? 0);
     return { ...g, keys: ["click"], needs: [{ ...st.gather, have }], item: st.gather.id };
+  }
+  if (st.id === "crew") {
+    const post = s.placed.find((p) => p.build === "gatherer" && p.built);
+    return { ...g, keys: ["click"], place: post?.id, marks: ["[data-crew]:last-of-type"] };
   }
   if (st.build) {
     const site = s.placed.find((p) => p.build === st.build && !p.built);

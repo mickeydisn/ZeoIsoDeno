@@ -11,7 +11,7 @@ import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { availableBuilds, researchStatus } from "@iso-engine/game/state.ts";
 import { modelOf } from "./works.ts";
-import type { GameState, Rules } from "@iso-engine/game/types.ts";
+import type { BuildConfSet, GameState, Rules } from "@iso-engine/game/types.ts";
 import { colorOf, iconUrl } from "./icons.ts";
 import { Alerts } from "./alerts.ts";
 import { BagWindow } from "./bagWindow.ts";
@@ -27,6 +27,7 @@ export interface HudHandlers {
   craft(recipe: string, n: number): void;
   /** Ranger le sac (bouton « Ranger »). */
   sort(): void;
+  set(id: number, set: BuildConfSet): void;
   cancel(index: number): void;
   newGame(): void;
   build(id: string): void;
@@ -50,6 +51,8 @@ export interface Tip {
   hint: string;
   far: boolean;
   item: string | null;
+  /** More lines: what the building reaches, the places to work. */
+  more?: string[];
 }
 
 const MESSAGE_SECONDS = 4;
@@ -91,6 +94,7 @@ export class Hud {
       take: (id, item, n) => this.on.take(id, item, n),
       deposit: (id, item, n) => this.on.deposit(id, item, n),
       sort: () => this.on.sort(),
+      set: (id, set) => this.on.set(id, set),
     });
     this.journal = new Journal(rules, say);
     this.alerts = new Alerts(say, (id) => this.on.goTo(id));
@@ -145,10 +149,6 @@ export class Hud {
 
   closeFlows(): void {
     this.flowsPanel.close();
-  }
-
-  get flowsOpen(): boolean {
-    return this.flowsPanel.open;
   }
 
   /** Key B: the inventory, on the buildings. */
@@ -268,11 +268,7 @@ export class Hud {
     this.msg.textContent = text;
     this.msg.className = `jeu-msg show ${kind}`;
     clearTimeout(this.msgTimer);
-    this.msgTimer = setTimeout(() => (this.msg.className = "jeu-msg"), MESSAGE_SECONDS * 1000);
-  }
-
-  get messageText(): string {
-    return this.msg.classList.contains("show") ? this.msg.textContent ?? "" : "";
+    this.msgTimer = window.setTimeout(() => (this.msg.className = "jeu-msg"), MESSAGE_SECONDS * 1000);
   }
 
   /** "+3 Bois" rises over the bar; gains of the same item in a row add up. */
@@ -303,7 +299,7 @@ export class Hud {
     if (this.signs.get("tip") !== key) {
       this.signs.set("tip", key);
       this.tipEl.className = `jeu-tip${t.far ? " far" : ""}`;
-      this.tipEl.replaceChildren(h("b", {}, t.name), h("span", {}, t.gives), h("em", {}, t.hint));
+      this.tipEl.replaceChildren(h("b", {}, t.name), h("span", {}, t.gives), ...(t.more ?? []).map((line) => h("span", { class: "more" }, line)), h("em", {}, t.hint));
     }
     this.tipEl.style.transform = `translate(${Math.round(x + 18)}px, ${Math.round(y + 18)}px)`;
   }

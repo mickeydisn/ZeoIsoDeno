@@ -6,17 +6,17 @@
  * - Each frame: the clock ticks, the player's place is sent, the plant under the mouse is found and lit,
  *   and a held click makes one gesture at a time on it.
  * - The rules' events draw the rest: a plant sways and goes, a gain rises, a message shows.
- * The mouse's tile is kept in `cursor` for what comes next (placing buildings, tracing paths).
+ * The mouse's tile is kept in `aim.tile` for what comes next (placing buildings, tracing paths).
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { fetchJson } from "../../../../libs/web/http.ts";
 import { checkRules, harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.ts";
-import { flows } from "@iso-engine/game/flows.ts";
-import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
+import { flows, placesOf, reachOf } from "@iso-engine/game/flows.ts";
+import { centerOf, linked, tileKey } from "@iso-engine/game/graph.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { reduce } from "@iso-engine/game/state.ts";
-import type { Action, GameEvent, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
+import type { Action, BuildDef, GameEvent, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { ChunkWorld, PlantRef } from "../chunks.ts";
 import { footprintSize } from "../placeable.ts";
 import { isOre } from "../flora.ts";
@@ -31,6 +31,7 @@ import { PlantFx } from "./plantFx.ts";
 import { GameSession } from "./session.ts";
 import { lineTiles } from "./trails.ts";
 import { History, type Piece } from "./undo.ts";
+import { hasWindow } from "./machine.ts";
 import type { Guide } from "./tutorial.ts";
 import { TutorialView } from "./tutorialView.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
@@ -57,8 +58,6 @@ interface Aim {
 export class GameView {
   session: GameSession | null = null;
   rules: Rules | null = null;
-  /** The tile under the mouse in the top view (null: none), as the plants are drawn. For the next lots. */
-  cursor: Point | null = null;
   /** The plant aimed at (top view: under the mouse; on foot: in front), or null. */
   aim: Aim = { plant: null, tile: null, point: null, far: false };
   private hud: Hud | null = null;
@@ -77,6 +76,8 @@ export class GameView {
   private view: WorldView;
   readonly works: Works;
   private tool: Tool | null = null;
+  /** What `showReach` shows now. */
+  private reach: { key: string; lines: string[] } = { key: "", lines: [] };
   tutorial: TutorialView | null = null;
   /** The nearest source of what the tutorial asks for, looked for once a second. */
   private source: { item: string; at: number; tile: Point | null } | null = null;
@@ -153,6 +154,7 @@ export class GameView {
       this.hud = new Hud(this.host, r.rules, (code, vars) => say(r.rules, code, vars), {
         craft: (id, n) => this.act({ type: "craft", recipe: id, n }),
         sort: () => this.sortBag(),
+        set: (id, set) => this.act({ type: "configure", id, set }),
         cancel: (i) => this.act({ type: "cancel", index: i }),
         newGame: () => this.newGame(),
         build: (id) => this.pickBuild(id),
@@ -400,7 +402,7 @@ export class GameView {
       this.works.ghost(t.model, a.cells, a.r, !no);
     }
     const def = rules.builds.find((b) => b.id === t.id)!;
-    hud.tip({ name: def.name, gives: this.ghostWhy || say(rules, "ui_place_ok"), hint: "", far: !!this.ghostWhy, item: null }, mx, my);
+    hud.tip({ name: def.name, gives: this.ghostWhy || say(rules, "ui_place_ok"), hint: "", far: !!this.ghostWhy, item: null, more: this.showReach(def, a.cells ?? []) }, mx, my);
   }
 
   /** Le monde vu par le calcul du tracé : bâtiments, chemins, sol, eau, pont. */
@@ -493,14 +495,61 @@ export class GameView {
   }
 
   /** L'info-bulle du bâtiment sous la souris, après 0,4 s : le nom, le débit par minute, et la cause s'il est arrêté. */
+  private windowOf(p: Placed): boolean {
+    return hasWindow(this.rules!.builds.find((b) => b.id === p.build));
+  }
+
+  /**
+   * Shows on the ground what a building reaches (`p`: it stands; else it is in hand over `cells`), and says it: the
+   * width of its area, what there is to take in it, the places to work. Looked at again when it moves, or each second.
+   */
+  private showReach(def: BuildDef | null, cells: Point[], p: Placed | null = null): string[] {
+    const s = this.session?.state, rules = this.rules;
+    if (!def || !s || !rules || !cells.length) {
+      if (this.reach.key) this.works.zone(null);
+      this.reach = { key: "", lines: [] };
+      return [];
+    }
+    const key = `${def.id}|${p?.id ?? ""}|${cells[0].x},${cells[0].y}|${cells.length}|${Math.floor(s.time)}`;
+    if (key === this.reach.key) return this.reach.lines;
+    const ex = def.extractor, lines: string[] = [], area: Point[] = [], links: Point[][] = [];
+    let marks: Point[] = [];
+    if (ex) {
+      const mid = centerOf({ x: cells[0].x, y: cells[0].y, cells } as Placed), found = reachOf(s, rules, mid, ex, this.view), r = ex.radius;
+      for (let y = Math.floor(mid.y - r); y <= Math.ceil(mid.y + r); y++) for (let x = Math.floor(mid.x - r); x <= Math.ceil(mid.x + r); x++) if (Math.hypot(x - mid.x, y - mid.y) <= r) area.push({ x, y });
+      marks = found.tiles;
+      lines.push(say(rules, "ui_reach", { n: r }), say(rules, "ui_reach_has", { n: found.tiles.length, pieces: found.pieces.toLocaleString("fr-FR"), item: nameOf(rules, ex.item) }));
+    } else if (p && (def.role === "relay" || def.role === "depot" || def.workshop)) {
+      const near = s.placed.filter((q) => q.id !== p.id && q.built && (rules.builds.find((b) => b.id === q.build)?.role ?? "other") !== "totem" && linked(s, p.id, q.id));
+      links.push(...near.map((q) => q.cells));
+      lines.push(say(rules, "ui_linked", { n: near.length }));
+    }
+    const places = placesOf(def);
+    if (places) lines.push(say(rules, "ui_places", { n: p ? s.citizens.filter((z) => z.job === p.id).length : 0, max: places }));
+    this.works.zone(area.length || links.length ? { area, marks, links } : null);
+    this.reach = { key, lines };
+    return lines;
+  }
+
+  /** Ctrl + click: all that the building takes goes in and what it made comes out; with the right button a reserve is emptied. */
+  private swap(p: Placed, out: boolean): void {
+    const s = this.session!, def = this.rules!.builds.find((b) => b.id === p.build);
+    const has = (item: string) => count(s.state.inventory, item);
+    if (def?.workshop) {
+      for (const o of [...p.store]) this.act({ type: "take", id: p.id, item: o.id, n: o.n });
+      for (const i of def.workshop.in) if (has(i.id) && (p.input.find((x) => x.id === i.id)?.n ?? 0) < def.workshop.inCap) this.act({ type: "deposit", id: p.id, item: i.id, n: has(i.id) });
+    } else if (def?.role === "depot" && out) { for (const o of [...p.store]) this.act({ type: "take", id: p.id, item: o.id, n: o.n }); }
+    else if (def?.role === "depot") { for (const id of new Set(s.state.inventory.slots.map((x) => x.id))) this.act({ type: "deposit", id: p.id, item: id, n: has(id) }); }
+  }
+
   private buildingTip(p: Placed, rules: Rules, s: GameSession, hud: Hud, dt: number): void {
     const key = `b${p.id}`;
     if (key !== this.dwellKey) {
       this.dwellKey = key;
       this.dwell = 0;
     } else this.dwell += dt;
+    const def = rules.builds.find((b) => b.id === p.build)!, more = this.showReach(def, p.cells, p);
     if (this.dwell < TIP_DELAY) return hud.tip(null);
-    const def = rules.builds.find((b) => b.id === p.build)!;
     const f = flows(s.state, rules).buildings.find((b) => b.id === p.id);
     const roadRole = def.role === "home" || def.role === "depot" || def.role === "post" || !!def.workshop;
     const noRoad = p.built && roadRole && !touches(p.cells, (c) => !!s.state.paths[tileKey(c.x, c.y)]);
@@ -510,16 +559,16 @@ export class GameView {
     else if (def.role === "post" || def.workshop) {
       const item = def.extractor ? nameOf(rules, def.extractor.item) : def.workshop ? nameOf(rules, def.workshop.out[0]?.id ?? "") : "";
       line = say(rules, "ui_rate", { n: f?.producedPerMin ?? 0, item });
-      if (cause) hint = cause;
+      hint = cause || `${say(rules, "ui_open")} · ${hint}`;
     } else if (def.role === "depot") {
       line = say(rules, "ui_store", { n: p.store.reduce((n, x) => n + x.n, 0), need: def.capacity ?? 0 });
       hint = cause || `${say(rules, "ui_open")} · ${hint}`;
     } else if (def.houses) line = say(rules, "ui_home", { n: s.state.citizens.filter((z) => z.home === p.id).length, need: def.houses });
     const r = this.canvas.getBoundingClientRect();
-    hud.tip({ name: def.name, gives: line, hint, far: !!cause, item: null }, this.mouse.x - r.left, this.mouse.y - r.top);
+    hud.tip({ name: def.name, gives: line, hint, far: !!cause, item: null, more }, this.mouse.x - r.left, this.mouse.y - r.top);
   }
 
-  private down(button: number, shift = false): void {
+  private down(button: number, shift = false, ctrl = false): void {
     const s = this.session, tile = this.aim.tile;
     if (!s) return;
     if (this.tool?.kind === "path") {
@@ -541,11 +590,12 @@ export class GameView {
       this.series = { pieces: [piece], last: a.cells![0], one, keep: shift, moved: false };
     } else {
       const p = this.scene.player.view === "top" ? this.hovered() : null;
-      if (button === 2 && p) {
+      if (ctrl && p?.built && this.windowOf(p)) this.swap(p, button === 2);
+      else if (button === 2 && p) {
         const piece: Piece = { id: p.id, build: p.build, x: p.x, y: p.y, r: p.r, cells: p.cells.map((c) => ({ ...c })) };
         if (s.dispatch({ type: "dismantle", id: p.id }).some((e) => e.type === "dismantled")) this.history.record({ kind: "taken", pieces: [piece] });
       }
-      else if (button === 0 && p?.built && this.rules!.builds.find((b) => b.id === p.build)?.role === "depot") this.hud?.openDepot(p.id);
+      else if (button === 0 && p?.built && this.windowOf(p)) this.hud?.openDepot(p.id);
       else if (button === 0 && !p) this.holding = true;
     }
   }
@@ -692,6 +742,7 @@ export class GameView {
     if (this.tool || over) this.aim.plant = null; // the mouse is busy with something else
     this.light(rules);
     this.hold(dt, rules, s, hud);
+    if (!over && this.tool?.kind !== "build") this.showReach(null, []);
     if (this.tool) this.useTool(rules, s, hud);
     else if (over) this.buildingTip(over, rules, s, hud, dt);
     else this.tooltip(dt, rules, hud);
@@ -725,7 +776,6 @@ export class GameView {
     } else aim.plant = this.plantInFront(me, reach);
     if (aim.plant) aim.far = !inReach(me, aim.plant, reach);
     this.aim = aim;
-    this.cursor = aim.tile;
   }
 
   private ndc(): THREE.Vector2 {
@@ -927,7 +977,7 @@ export class GameView {
     c.addEventListener("pointerdown", (e) => {
       if ((e.button === 0 || e.button === 2) && this.scene.mode === "player") {
         this.mouse = { x: e.clientX, y: e.clientY, inside: true };
-        this.down(e.button, e.shiftKey);
+        this.down(e.button, e.shiftKey, e.ctrlKey);
       }
     });
     const stop = () => {

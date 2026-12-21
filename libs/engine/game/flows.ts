@@ -14,7 +14,7 @@ import { perMinute } from "./stats.ts";
 import { placesOf, trafficAt, wantedOf } from "./conf.ts";
 import { depotRoom, postsFactor, stockTotal } from "./walking.ts";
 import { workshopWhy } from "./workshops.ts";
-import type { ExtractorDef, GameState, Placed, Rules, Stack, WorldView, Why } from "./types.ts";
+import type { BuildDef, ExtractorDef, GameState, Placed, Point, Rules, Stack, WorldView, Why } from "./types.ts";
 
 export interface ItemFlow {
   item: string;
@@ -60,17 +60,24 @@ export interface BuildingFlow {
 
 export { placesOf };
 
-/** The pieces still to take around a post (the plants alive, minus what was already taken), and for how long. */
-function postLeft(s: GameState, rules: Rules, p: Placed, ex: ExtractorDef, view: WorldView): { pieces: number; minutes: number } {
-  const mid = centerOf(p);
+/** What a post reaches when its middle is at `mid`: the tiles that still hold its item, and the pieces in them. */
+export function reachOf(s: GameState, rules: Rules, mid: Point, ex: ExtractorDef, view: WorldView): { tiles: Point[]; pieces: number } {
+  const tiles: Point[] = [];
   let pieces = 0;
   for (const pl of view.near!(mid.x, mid.y, ex.radius)) {
     const rule = harvestRuleFor(rules, pl.sheet, pl.label);
     if (rule?.gives?.id !== ex.item) continue;
     const key = tileKey(pl.x, pl.y);
     if (key in s.harvested) continue;
+    tiles.push({ x: pl.x, y: pl.y });
     pieces += Math.max(0, (pl.n ?? rule.gives.n) - (s.hits[key] ?? 0));
   }
+  return { tiles, pieces };
+}
+
+/** The pieces still to take around a post (the plants alive, minus what was already taken), and for how long. */
+function postLeft(s: GameState, rules: Rules, p: Placed, ex: ExtractorDef, view: WorldView): { pieces: number; minutes: number } {
+  const { pieces } = reachOf(s, rules, centerOf(p), ex, view);
   const pace = ex.perMin * postsFactor(s, rules);
   return { pieces, minutes: Math.round(pieces / pace * 10) / 10 };
 }

@@ -7,13 +7,15 @@
  * follows the mouse. It shows and asks; the rules decide.
  */
 import { h } from "../../../../libs/web/dom.ts";
+import { placesOf } from "@iso-engine/game/flows.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
-import type { BuildDef, GameState, Recipe, Rules } from "@iso-engine/game/types.ts";
+import type { BuildConfSet, BuildDef, GameState, Placed, Recipe, Rules } from "@iso-engine/game/types.ts";
 import { clickAmount, type Tab, TABS, tabOf, useCode } from "./bagLogic.ts";
 import { buildIconUrl } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
+import { cycleOf, machineBody, nextKeep, reserveSettings, statusLine } from "./machine.ts";
 import { modelOf } from "./works.ts";
 
 type Say = (code: string, vars?: Record<string, string | number>) => string;
@@ -25,12 +27,14 @@ export interface BagHandlers {
   take(id: number, item: string, n: number): void;
   deposit(id: number, item: string, n: number): void;
   sort(): void;
+  /** Sets a building (its crew, its settings). */
+  set(id: number, set: BuildConfSet): void;
 }
 
 /** What a shift click makes. */
 export const CRAFT_MANY = 5;
 /** Squares in a row, and rows shown at least (those the bag does not have yet are dark). */
-const COLS = 10, ROWS = 8;
+const COLS = 10, ROWS = 10;
 
 type Group = Tab | "builds";
 /** The lines of the building grid: a kind of building per line. */
@@ -51,6 +55,8 @@ export class BagWindow {
   private group: Group = "builds";
   private page: "craft" | "self" = "craft";
   private depotId: number | null = null;
+  /** The settings of a reserve are shown in place of its content. */
+  private sets = false;
   private key = "";
   private state: GameState | null = null;
 
@@ -69,8 +75,9 @@ export class BagWindow {
     return !this.root.hidden;
   }
 
-  /** Opens it; with `depot`, that reserve's content on the right. */
+  /** Opens it; with `depot`, that building (a reserve, a post, a workshop, a relay) on the right. */
   open(depot: number | null = null): void {
+    this.sets = false;
     this.depotId = depot;
     this.root.hidden = false;
     this.card.hidden = true;
@@ -100,11 +107,14 @@ export class BagWindow {
     if (!this.isOpen) return;
     const depot = this.depotId === null ? null : s.placed.find((p) => p.id === this.depotId) ?? null;
     if (this.depotId !== null && !depot) return this.close(); // the reserve was taken back
-    const key = JSON.stringify([s.inventory, s.tools, s.age, s.unlocks, depot?.store, this.group, this.page, s.placed.length, this.page === "self" ? Math.floor(s.time / 5) : 0]);
+    const key = JSON.stringify([s.inventory, s.tools, s.age, s.unlocks, depot?.store, depot && this.beat(s, depot), this.group, this.page, s.placed.length, this.page === "self" ? Math.floor(s.time / 5) : 0]);
+    if (depot) this.right.querySelectorAll<HTMLElement>("[data-cycle]").forEach((el) => (el.style.width = `${cycleOf(this.rules, depot) * 100}%`));
     if (key === this.key) return;
     this.key = key;
+    const role = depot && this.rules.builds.find((b) => b.id === depot.build)?.role;
     this.drawBag(s, !!depot);
-    if (depot) this.drawDepot(s, depot.build, depot.store);
+    if (depot && role === "depot") this.drawDepot(s, depot);
+    else if (depot) this.right.replaceChildren(h("div", { class: "bar" }, h("h2", {}, this.rules.builds.find((b) => b.id === depot.build)?.name ?? ""), this.cross()), h("div", { class: "col machine" }, ...machineBody(s, this.rules, this.say, depot)));
     else if (this.page === "self") this.drawSelf(s);
     else this.drawCraft(s);
   }
@@ -126,14 +136,21 @@ export class BagWindow {
     );
   }
 
-  private drawDepot(s: GameState, build: string, store: { id: string; n: number }[]): void {
+  /** What makes the window of a building be drawn again: its stocks, its people, and the numbers every second. */
+  private beat(s: GameState, p: Placed): unknown[] {
+    return [Math.floor(s.time), p.input, p.worker, p.conf, this.sets];
+  }
+
+  private drawDepot(s: GameState, p: Placed): void {
+    const { build, store } = p;
     const def = this.rules.builds.find((b) => b.id === build), full = store.reduce((n, x) => n + x.n, 0), cap = def?.capacity ?? 0;
     const cells = Math.max(ROWS * COLS, store.length);
     this.right.replaceChildren(
-      h("div", { class: "bar" }, h("h2", {}, def?.name ?? ""), h("span", {}, `${full} / ${cap}`), this.cross()),
+      h("div", { class: "bar" }, h("h2", {}, def?.name ?? ""), h("span", {}, `${full} / ${cap}`), h("button", { type: "button", class: this.sets ? "on" : "", dataset: { sets: "1" } }, this.say("ui_settings")), this.cross()),
+      statusLine(s, this.rules, this.say, p),
       h("div", { class: "fill" }, h("i", { style: { width: `${cap ? Math.min(100, (100 * full) / cap) : 0}%` } })),
-      h("div", { class: "col depot" }, h("div", { class: "grid" }, ...Array.from({ length: cells }, (_, i) => (store[i] ? this.square(iconUrl(store[i].id), store[i].n, { item: store[i].id, take: store[i].id }) : this.square(null, null))))),
-      h("p", { class: "help" }, this.say("ui_depot_hint")),
+      ...(this.sets ? [h("div", { class: "col" }, ...reserveSettings(s, this.rules, this.say, p))] : [h("div", { class: "col depot" }, h("div", { class: "grid" }, ...Array.from({ length: cells }, (_, i) => (store[i] ? this.square(iconUrl(store[i].id), store[i].n, { item: store[i].id, take: store[i].id }) : this.square(null, null))))),
+        h("p", { class: "help" }, this.say("ui_depot_hint"))]),
     );
   }
 
@@ -237,7 +254,8 @@ export class BagWindow {
   private buildCard(s: GameState, b: BuildDef): HTMLElement[] {
     const w = b.workshop, out = w?.out[0], ex = b.extractor;
     const does = ex ? this.say("ui_rate", { n: ex.perMin, item: nameOf(this.rules, ex.item) }) : w && out ? `${w.in.map((i) => `${i.n} ${nameOf(this.rules, i.id)}`).join(" + ")} → ${out.n} ${nameOf(this.rules, out.id)}` : b.houses ? this.say("ui_houses", { n: b.houses }) : b.capacity ? this.say("ui_holds", { n: b.capacity }) : "";
-    return [h("h4", {}, b.name), ...(does ? [h("p", {}, does)] : []), ...this.costs(s, b.cost), ((shut) => h("p", { class: shut ? "shut" : "dim" }, shut || this.say("ui_click_place")))(this.opener(s, b))];
+    const places = placesOf(b), facts = [...(ex ? [this.say("ui_reach", { n: ex.radius })] : []), ...(places ? [this.say("ui_places_max", { n: places })] : [])];
+    return [h("h4", {}, b.name), ...(does ? [h("p", {}, does)] : []), ...facts.map((t) => h("p", { class: "dim" }, t)), ...this.costs(s, b.cost), ((shut) => h("p", { class: shut ? "shut" : "dim" }, shut || this.say("ui_click_place")))(this.opener(s, b))];
   }
 
   // ---------- clicks ----------
@@ -247,6 +265,23 @@ export class BagWindow {
     if (!b || !s) return;
     const d = b.dataset;
     if (d.close) this.close();
+    else if (this.depotId !== null && d.crew) this.on.set(this.depotId, { crew: Number(d.crew) });
+    else if (this.depotId !== null && d.set) {
+      const [what, n] = d.set.split(":");
+      this.on.set(this.depotId, what === "off" ? { off: n === "1" } : what === "priority" ? { priority: Number(n) as 0 | 1 | 2 } : { stopAt: Number(n) || null });
+    } else if (d.sets) {
+      this.sets = !this.sets;
+      this.render(s);
+    } else if (this.depotId !== null && d.all) this.on.set(this.depotId, { only: null, keep: null });
+    else if (this.depotId !== null && d.accept) {
+      const p = s.placed.find((q) => q.id === this.depotId)!, keep = { ...p.conf?.keep, [d.accept]: nextKeep(Number(d.keep)) };
+      if (e.type === "contextmenu") this.on.set(this.depotId, { keep: Object.fromEntries(Object.entries(keep).filter(([, n]) => n > 0)) });
+      else {
+        // the first click on "everything" keeps this item alone; the next ones add and take away
+        const only = p.conf?.only, next = !only ? [d.accept] : only.includes(d.accept) ? only.filter((x) => x !== d.accept) : [...only, d.accept];
+        this.on.set(this.depotId, { only: next.length ? next : null });
+      }
+    }
     else if (d.tab) {
       this.group = d.tab as Group;
       this.render(s);
@@ -261,6 +296,8 @@ export class BagWindow {
       this.close();
       this.on.path();
     } else if (d.sort) this.on.sort();
+    else if (this.depotId !== null && d.pour) this.on.deposit(this.depotId, d.pour, count(s.inventory, d.pour));
+    else if (this.depotId !== null && d.empty) this.on.take(this.depotId, d.empty, s.placed.find((p) => p.id === this.depotId)?.store.find((x) => x.id === d.empty)?.n ?? 0);
     else if (this.depotId !== null && d.take) {
       const have = s.placed.find((p) => p.id === this.depotId)?.store.find((x) => x.id === d.take)?.n ?? 0;
       this.on.take(this.depotId, d.take, clickAmount(this.rules, d.take, have, times > 1));
