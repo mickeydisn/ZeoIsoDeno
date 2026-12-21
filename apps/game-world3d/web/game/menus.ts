@@ -399,11 +399,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
     }
     if (view !== "none") return true;
     if (!gameOnly || scene.mode !== "player" || jeu.hasTool) return false;
-    if (host.querySelector(".jeu-panel:not([hidden])")) return false; // le sac ou la réserve : le jeu les ferme
-    if (host.querySelector(".jeu-builds:not([hidden])")) {
-      send("keydown", "KeyB", new KeyboardEvent("keydown"));
-      return true;
-    }
+    if (jeu.closeTop()) return true; // une fenêtre du jeu était ouverte
     openPause();
     return true;
   }

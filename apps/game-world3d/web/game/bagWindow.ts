@@ -1,8 +1,9 @@
 /// <reference lib="dom" />
 /**
- * The inventory (key E): the bag on the left, a dense grid of squares; on the right what can be made, a grid
- * of pictures sorted in groups, buildings included (a building picked goes in the hand). With a reserve open,
- * its content takes the right side. No list to read: the name, the cost and the time come in a card that
+ * The inventory (key E): the bag on the left, a dense grid of squares; on the right two tabs. "Crafting": what can
+ * be made, a grid of pictures, one line per kind, buildings included (a building picked goes in the hand; what a
+ * research or an age still keeps closed is there, dark). "Character": the player, the tools, the numbers of the
+ * game. With a reserve open, its content takes the right side. No list to read: the name, the cost and the time come in a card that
  * follows the mouse. It shows and asks; the rules decide.
  */
 import { h } from "../../../../libs/web/dom.ts";
@@ -29,11 +30,13 @@ export interface BagHandlers {
 /** What a shift click makes. */
 export const CRAFT_MANY = 5;
 /** Squares in a row, and rows shown at least (those the bag does not have yet are dark). */
-const COLS = 10, ROWS = 5;
+const COLS = 10, ROWS = 8;
 
 type Group = Tab | "builds";
+/** The lines of the building grid: a kind of building per line. */
+const BUILD_LINES: readonly (readonly BuildDef["role"][])[] = [["table", "fire", "totem", "relay"], ["home", "house", "depot"], ["post"], ["workshop"]];
 const GROUPS: readonly Group[] = ["builds", ...TABS];
-const GROUP_ICON: Record<Group, string> = { builds: "ui_build", tools: "axe", matter: "rope", know: "ui_research" };
+const GROUP_ICON: Record<Group, string> = { builds: "build_cabane_a", tools: "axe", matter: "rope", know: "tablet" };
 
 /** How many times a recipe can be made with what the bag holds. */
 export function canMake(s: GameState, list: { id: string; n: number }[]): number {
@@ -46,6 +49,7 @@ export class BagWindow {
   private right = h("div", { class: "half right" });
   private card = h("div", { class: "info-box", hidden: true });
   private group: Group = "builds";
+  private page: "craft" | "self" = "craft";
   private depotId: number | null = null;
   private key = "";
   private state: GameState | null = null;
@@ -77,6 +81,7 @@ export class BagWindow {
   /** Opens it on the buildings. */
   openBuilds(): void {
     this.group = "builds";
+    this.page = "craft";
     this.open();
   }
 
@@ -95,11 +100,12 @@ export class BagWindow {
     if (!this.isOpen) return;
     const depot = this.depotId === null ? null : s.placed.find((p) => p.id === this.depotId) ?? null;
     if (this.depotId !== null && !depot) return this.close(); // the reserve was taken back
-    const key = JSON.stringify([s.inventory, s.tools, s.age, s.unlocks, depot?.store, this.group, s.placed.length]);
+    const key = JSON.stringify([s.inventory, s.tools, s.age, s.unlocks, depot?.store, this.group, this.page, s.placed.length, this.page === "self" ? Math.floor(s.time / 5) : 0]);
     if (key === this.key) return;
     this.key = key;
     this.drawBag(s, !!depot);
     if (depot) this.drawDepot(s, depot.build, depot.store);
+    else if (this.page === "self") this.drawSelf(s);
     else this.drawCraft(s);
   }
 
@@ -109,7 +115,7 @@ export class BagWindow {
   }
 
   private drawBag(s: GameState, toDepot: boolean): void {
-    const all = Math.max(ROWS * COLS, Math.ceil(s.inventory.size / COLS) * COLS);
+    const all = Math.max((ROWS + 1) * COLS, Math.ceil(s.inventory.size / COLS) * COLS);
     this.left.replaceChildren(
       h("div", { class: "bar" }, h("h2", {}, this.say("ui_bag")), h("button", { type: "button", dataset: { sort: "1" }, title: this.say("ui_sort_tip") }, this.say("ui_sort"))),
       h("div", { class: "col" }, h("div", { class: "grid" }, ...Array.from({ length: all }, (_, i) => {
@@ -117,7 +123,6 @@ export class BagWindow {
         if (st) return this.square(iconUrl(st.id), st.n, { item: st.id, ...(toDepot && { deposit: st.id }) });
         return this.square(null, null, {}, i < s.inventory.size ? "" : "locked");
       }))),
-      h("div", { class: "grid tools" }, ...Array.from({ length: COLS }, (_, i) => (s.tools[i] ? this.square(iconUrl(s.tools[i]), null, { item: s.tools[i] }, "tool") : this.square(null, null, {}, "tool")))),
     );
   }
 
@@ -140,31 +145,71 @@ export class BagWindow {
     return availableBuilds(s, this.rules).filter((b) => modelOf(b) && !(b.max !== undefined && s.placed.filter((p) => p.build === b.id).length >= b.max));
   }
 
+  /** The line at the top of the right side: the pages, and the cross. */
+  private pages(): HTMLElement {
+    const page = (id: "craft" | "self", text: string) => h("button", { type: "button", class: this.page === id ? "page on" : "page", dataset: { page: id } }, text);
+    return h("div", { class: "bar pages" }, page("craft", this.say("ui_craft")), page("self", this.say("ui_self")), h("u", {}), this.cross());
+  }
+
   private drawCraft(s: GameState): void {
-    const cells = this.group === "builds"
-      ? [this.square(iconUrl("ui_path"), null, { path: "1" }), ...this.builds(s).map((b) => this.square(buildIconUrl(b), canMake(s, b.cost) || null, { build: b.id }, canMake(s, b.cost) ? "" : "short"))]
-      : this.rules.recipes.filter((r) => tabOf(r, this.rules) === this.group).map((r) => {
+    const lines: HTMLElement[][] = this.group === "builds"
+      ? BUILD_LINES.map((roles, i) => [...(i === 0 ? [this.square(iconUrl("ui_path"), null, { path: "1" })] : []), ...this.buildSquares(s, roles)])
+      : [this.rules.recipes.filter((r) => tabOf(r, this.rules) === this.group).map((r) => {
         const owned = this.rules.items.find((i) => i.id === r.out.id)?.tool && s.tools.includes(r.out.id), n = canMake(s, r.in);
         return this.square(iconUrl(r.out.id), owned ? null : n || null, { craft: r.id }, owned ? "owned" : n ? "" : "short");
-      });
-    while (cells.length < ROWS * COLS) cells.push(this.square(null, null));
+      })];
+    // each kind starts a line; what is left of the line is a groove
+    const cells = lines.flatMap((line) => [...line, ...Array.from({ length: (COLS - (line.length % COLS)) % COLS }, () => this.square(null, null, {}, "groove"))]);
+    while (cells.length < ROWS * COLS) cells.push(this.square(null, null, {}, "groove"));
     this.right.replaceChildren(
-      h("div", { class: "bar" }, h("h2", {}, this.say("ui_craft")), this.cross()),
+      this.pages(),
       h("div", { class: "tabs" }, ...GROUPS.map((g) => h("button", { type: "button", class: this.group === g ? "on" : "", dataset: { tab: g }, title: this.say(g === "builds" ? "ui_build" : `ui_tab_${g}`) }, h("i", { style: { "background-image": `url(${iconUrl(GROUP_ICON[g])})` } })))),
-      h("div", { class: "grid" }, ...cells),
+      h("div", { class: "col" }, h("div", { class: "grid" }, ...cells)),
+    );
+  }
+
+  /** The buildings of these kinds: those that can be placed, then those still closed, dark. */
+  private buildSquares(s: GameState, roles: readonly BuildDef["role"][]): HTMLElement[] {
+    const can = this.builds(s), known = new Set(can.map((b) => b.id));
+    return this.rules.builds.filter((b) => roles.includes(b.role) && modelOf(b)).flatMap((b) => {
+      if (known.has(b.id)) return [this.square(buildIconUrl(b), canMake(s, b.cost) || null, { build: b.id }, canMake(s, b.cost) ? "" : "short")];
+      return this.opener(s, b) ? [this.square(buildIconUrl(b), null, { closed: b.id }, "closed")] : [];
+    });
+  }
+
+  /** What opens a building that is still closed; "": nothing does (there is one already, for instance). */
+  private opener(s: GameState, b: BuildDef): string {
+    if (availableBuilds(s, this.rules).some((x) => x.id === b.id)) return "";
+    const u = this.rules.unlocks.find((x) => x.effects.builds?.includes(b.id) && !s.unlocks.includes(x.id));
+    if (u) return this.say("ui_opens_research", { name: u.name });
+    return b.age > s.age ? this.say("ui_opens_age", { n: b.age }) : "";
+  }
+
+  private drawSelf(s: GameState): void {
+    const sum = (r: Record<string, number>) => Object.values(r).reduce((n, x) => n + x, 0);
+    const minutes = Math.floor(s.time / 60), row = (code: string, n: string | number) => h("div", { class: "stat" }, h("span", {}, this.say(code)), h("b", {}, typeof n === "number" ? n.toLocaleString("fr-FR") : n));
+    this.right.replaceChildren(
+      this.pages(),
+      h("div", { class: "self" }, h("i", { style: { "background-image": `url(${iconUrl("ui_player")})` } }), h("div", {}, h("h4", {}, this.say("ui_age_n", { n: s.age })), h("p", {}, this.say("ui_bag_size", { n: s.inventory.size })), h("p", {}, this.say("ui_folk", { n: s.citizens.length })))),
+      h("h3", {}, this.say("ui_tab_tools")),
+      h("div", { class: "grid" }, ...Array.from({ length: COLS }, (_, i) => (s.tools[i] ? this.square(iconUrl(s.tools[i]), null, { item: s.tools[i] }) : this.square(null, null)))),
+      h("h3", {}, this.say("ui_numbers")),
+      h("div", { class: "stats" },
+        row("ui_n_time", minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`), row("ui_n_built", s.placed.filter((p) => p.built).length), row("ui_n_paths", Object.keys(s.paths).length),
+        row("ui_n_made", sum(s.stats.produced)), row("ui_n_crafted", sum(s.stats.crafted)), row("ui_n_known", `${s.unlocks.length} / ${this.rules.unlocks.length}`)),
     );
   }
 
   // ---------- the card that follows the mouse ----------
 
   private hover(e: MouseEvent): void {
-    const c = (e.target as HTMLElement).closest<HTMLElement>(".cell[data-item], .cell[data-craft], .cell[data-build], .cell[data-path]"), s = this.state;
+    const c = (e.target as HTMLElement).closest<HTMLElement>(".cell[data-item], .cell[data-craft], .cell[data-build], .cell[data-closed], .cell[data-path]"), s = this.state;
     this.card.hidden = !c || !s;
     if (!c || !s) return;
-    const d = c.dataset, id = d.craft ?? d.build ?? d.path ?? d.item!;
+    const d = c.dataset, id = d.craft ?? d.build ?? d.closed ?? d.path ?? d.item!;
     if (this.card.dataset.of !== `${id}|${this.key.length}`) {
       this.card.dataset.of = `${id}|${this.key.length}`;
-      this.card.replaceChildren(...(d.path ? [h("h4", {}, this.say("ui_path")), h("p", {}, this.say("ui_path_what")), h("p", { class: "dim" }, `${this.say("ui_free")} · C`)] : d.craft ? this.recipeCard(s, this.rules.recipes.find((r) => r.id === d.craft)!) : d.build ? this.buildCard(s, this.rules.builds.find((b) => b.id === d.build)!) : this.itemCard(s, d.item!)));
+      this.card.replaceChildren(...(d.path ? [h("h4", {}, this.say("ui_path")), h("p", {}, this.say("ui_path_what")), h("p", { class: "dim" }, `${this.say("ui_free")} · C`)] : d.craft ? this.recipeCard(s, this.rules.recipes.find((r) => r.id === d.craft)!) : d.build || d.closed ? this.buildCard(s, this.rules.builds.find((b) => b.id === (d.build ?? d.closed))!) : this.itemCard(s, d.item!)));
     }
     const box = this.root.getBoundingClientRect(), w = this.card.offsetWidth, hh = this.card.offsetHeight;
     const x = Math.min(e.clientX + 18, innerWidth - w - 8), y = Math.min(e.clientY + 14, innerHeight - hh - 8);
@@ -192,7 +237,7 @@ export class BagWindow {
   private buildCard(s: GameState, b: BuildDef): HTMLElement[] {
     const w = b.workshop, out = w?.out[0], ex = b.extractor;
     const does = ex ? this.say("ui_rate", { n: ex.perMin, item: nameOf(this.rules, ex.item) }) : w && out ? `${w.in.map((i) => `${i.n} ${nameOf(this.rules, i.id)}`).join(" + ")} → ${out.n} ${nameOf(this.rules, out.id)}` : b.houses ? this.say("ui_houses", { n: b.houses }) : b.capacity ? this.say("ui_holds", { n: b.capacity }) : "";
-    return [h("h4", {}, b.name), ...(does ? [h("p", {}, does)] : []), ...this.costs(s, b.cost), h("p", { class: "dim" }, this.say("ui_click_place"))];
+    return [h("h4", {}, b.name), ...(does ? [h("p", {}, does)] : []), ...this.costs(s, b.cost), ((shut) => h("p", { class: shut ? "shut" : "dim" }, shut || this.say("ui_click_place")))(this.opener(s, b))];
   }
 
   // ---------- clicks ----------
@@ -204,6 +249,9 @@ export class BagWindow {
     if (d.close) this.close();
     else if (d.tab) {
       this.group = d.tab as Group;
+      this.render(s);
+    } else if (d.page) {
+      this.page = d.page as "craft" | "self";
       this.render(s);
     } else if (d.craft) this.on.craft(d.craft, times);
     else if (d.build) {

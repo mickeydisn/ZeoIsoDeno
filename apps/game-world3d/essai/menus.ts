@@ -141,10 +141,10 @@ try {
     // le sac ouvert : Échap le ferme
     await p.keyboard.press("KeyE");
     await wait(300);
-    check("E ouvre le sac", await visible(".jeu-panel"));
+    check("E ouvre le sac", await visible(".jeu-bag"));
     await p.keyboard.press("Escape");
     await wait(300);
-    check("Échap ferme le sac, sans pause", !(await visible(".jeu-panel")) && !(await visible(".zm-pause")));
+    check("Échap ferme le sac, sans pause", !(await visible(".jeu-bag")) && !(await visible(".zm-pause")));
     await p.keyboard.press("Escape");
     await wait(300);
     check("Échap encore : la pause", await visible(".zm-pause"));
@@ -182,12 +182,13 @@ try {
     const fit = await ev(() => { const r = document.querySelector(".zr-panel")!.getBoundingClientRect(); return r.bottom <= innerHeight && r.right <= innerWidth && r.left >= 0 && r.top >= 0; });
     check("la fenêtre tient dans l'écran", fit);
     const hoverCard = await ev(() => { const q = document.querySelector(".zr-card[data-id=mines]")!.getBoundingClientRect(); return { x: q.left + 30, y: q.top + 20 }; });
-    await p.mouse.move(hoverCard.x, hoverCard.y);
+    await p.mouse.click(hoverCard.x, hoverCard.y);
     await wait(250);
     const det = await ev(() => document.querySelector(".zr-detail")!.textContent);
-    check("le bandeau montre la carte visée", /mines/i.test(det), det);
+    check("le côté gauche montre la recherche choisie", /mines/i.test(det), det);
     // lancer la hotte (5 tablettes : on en a 3, elle attend le reste)
-    await click("Rechercher", ".zr-card[data-id=hotte]");
+    await p.click(".zr-card[data-id=hotte]");
+    await p.click(".zr-go [data-start=hotte]");
     check("la recherche est lancée", (await jeu("j.session.state.research?.unlock")) === "hotte");
     await faster(8);
     await wait(500);

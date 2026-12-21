@@ -192,6 +192,16 @@ export class Hud {
     this.bagWin.close();
   }
 
+  /** Closes every window of the game that is open; false when there was none. */
+  closeTop(): boolean {
+    const open = [this.bagWin.root, this.journal.root, this.flowsPanel.root, this.help].some((w) => !w.hidden);
+    this.closePanel();
+    this.closeJournal();
+    this.closeFlows();
+    this.help.hidden = true;
+    return open;
+  }
+
   /** Redraws what changed in the state (cheap when nothing did). */
   render(s: GameState): void {
     this.state = s;

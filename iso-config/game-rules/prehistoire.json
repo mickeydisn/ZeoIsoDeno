@@ -86,21 +86,21 @@
     {
       "sheet": "VoxTree",
       "label": "vox_tree_bush*",
-      "gives": { "id": "fiber", "n": 2 },
+      "gives": { "id": "fiber", "n": 3 },
       "hits": 2,
       "regrow": 120
     },
     {
       "sheet": "VoxTree",
       "label": "vox_tree_fern",
-      "gives": { "id": "fiber", "n": 1 },
+      "gives": { "id": "fiber", "n": 2 },
       "hits": 1,
       "regrow": 60
     },
     {
       "sheet": "VoxTree",
       "label": "vox_tree_reed",
-      "gives": { "id": "fiber", "n": 2 },
+      "gives": { "id": "fiber", "n": 3 },
       "hits": 2,
       "regrow": 60
     },
@@ -204,11 +204,11 @@
       "hits": 30,
       "regrow": null
     },
-    { "sheet": "VoxFlower", "gives": { "id": "fiber", "n": 2 }, "hits": 2, "regrow": 60 },
+    { "sheet": "VoxFlower", "gives": { "id": "fiber", "n": 3 }, "hits": 2, "regrow": 60 },
     {
       "sheet": "VoxFlower",
       "label": "vox_plant_bush*",
-      "gives": { "id": "fiber", "n": 2 },
+      "gives": { "id": "fiber", "n": 3 },
       "hits": 2,
       "regrow": 120
     },
@@ -348,7 +348,7 @@
       "age": 1,
       "seconds": 6,
       "cost": [
-        { "id": "wood", "n": 20 },
+        { "id": "wood", "n": 28 },
         { "id": "stone", "n": 10 },
         { "id": "rope", "n": 5 },
         { "id": "tablet", "n": 5 }
@@ -1081,7 +1081,7 @@
     "plants_gone": "Plus de {item} autour du poste, et rien ne repousse : reprends le poste et pose-le ailleurs.",
     "water_here": "On ne bâtit pas ici : eau ou hutte du camp.",
     "too_steep": "Trop pentu : cherche un sol plus plat.",
-    "plant_in_way": "Un arbre ou un rocher gêne : récolte-le d'abord.",
+    "plant_in_way": "Un rocher gêne : récolte-le d'abord.",
     "keep_totem": "{build} : le clan y tient, il reste.",
     "lived_in": "{build} : des habitants y vivent.",
     "ui_build": "Construire",
@@ -1199,6 +1199,19 @@
     "ui_click_place": "Clic : le poser",
     "ui_help": "les touches",
     "ui_path_what": "Relie tes bâtiments : les habitants passent par là.",
-    "ui_help_keys": "ZQSD = marcher | Maj = courir | Clic = récolter, poser | E = sac et fabrication | B = bâtiments | C = sentier | T = recherche | J = quêtes | P = production | 1 à 9 = barre rapide | A = prendre le même bâtiment | R = tourner | Ctrl Z = annuler | V = changer de vue | Échap = pause"
+    "ui_help_keys": "ZQSD = marcher | Maj = courir | Clic = récolter, poser | E = sac et fabrication | B = bâtiments | C = sentier | T = recherche | J = quêtes | P = production | 1 à 9 = barre rapide | A = prendre le même bâtiment | R = tourner | Ctrl Z = annuler | V = changer de vue | Échap = pause",
+    "ui_self": "Personnage",
+    "ui_opens_research": "Fermé : recherche « {name} »",
+    "ui_opens_age": "Fermé : âge {n}",
+    "ui_age_n": "Tu es à l'âge {n}",
+    "ui_bag_size": "Sac : {n} cases",
+    "ui_folk": "Habitants : {n}",
+    "ui_numbers": "En chiffres",
+    "ui_n_time": "Temps de jeu",
+    "ui_n_built": "Bâtiments debout",
+    "ui_n_paths": "Cases de sentier",
+    "ui_n_made": "Pièces produites",
+    "ui_n_crafted": "Objets faits à la main",
+    "ui_n_known": "Recherches faites"
   }
 }

@@ -324,7 +324,6 @@ export class GameView {
     for (const k of want) {
       if (this.covered.has(k)) continue;
       const [x, y] = xy(k), p = this.world.plantAt(x, y);
-      if (p?.tree && !isShrub(p)) continue; // only a trunk stays
       this.covered.add(k);
       this.fx.hide(x, y, true);
     }
@@ -559,6 +558,11 @@ export class GameView {
       const [x, y] = k.split(",").map(Number);
       this.fx.hide(x, y, true);
     }
+  }
+
+  /** For the menus: closes the windows of the game; false when none was open. */
+  closeTop(): boolean {
+    return this.hud?.closeTop() ?? false;
   }
 
   /** Pour les menus : un outil (bâtir, sentier) est en main. */
@@ -918,9 +922,7 @@ export class GameView {
           this.works.showRoute(null);
         } else if (this.tool) this.setTool(null);
         else {
-          this.hud?.closePanel();
-          this.hud?.closeFlows();
-          this.hud?.closeJournal();
+          this.hud?.closeTop();
         }
       }
       else if (e.code === "KeyF") this.holding = true;

@@ -1,14 +1,14 @@
 /// <reference lib="dom" />
 /**
- * The icons of the buildings (quick bar, build menu): a small photo of the building's own 3D model, taken
- * once on first use, so the icon is the very thing that will stand on the ground.
+ * The icons of the buildings (quick bar, build menu): the painted picture `build_<id>` when there is one, else a
+ * small photo of the building's own 3D model, taken once on first use.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { BuildDef } from "@iso-engine/game/types.ts";
 import { footprintSize, placeable } from "../placeable.ts";
 import { addWallTexture } from "../wallFx.ts";
-import { iconUrl } from "./icons.ts";
+import { hasPicture, iconUrl } from "./icons.ts";
 import { modelOf } from "./works.ts";
 
 const SIZE = 112;
@@ -46,6 +46,7 @@ const cache = new Map<string, string>();
 /** The icon of a building of the rules, or of the trail tool, as an image address. */
 export function buildIconUrl(def: BuildDef | "path"): string {
   if (def === "path") return iconUrl("ui_path");
+  if (hasPicture(`build_${def.id}`)) return iconUrl(`build_${def.id}`);
   const model = modelOf(def);
   if (!model) return iconUrl("ui_build");
   const known = cache.get(model);
