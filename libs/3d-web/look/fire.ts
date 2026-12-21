@@ -2,13 +2,17 @@
 /**
  * Fires: tongues of flame that dance, sparks and a thread of smoke, drawn on
  * cards that turn to the camera (one instanced mesh for every fire of the
- * world), and one flickering light at the fire nearest the view.
+ * world), and a flickering light at the fire nearest the view; in the dark,
+ * the few next ones light their own halo too.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 
 /** Cards of a fire: 3 flames, 5 puffs of smoke, 1 card of sparks. */
 const CARDS = [0, 0, 0, 1, 1, 1, 1, 1, 2];
+
+/** Lights shared by the fires around the view. */
+const HALOS = 6;
 
 /** A fire: its foot and its size (height of the flames), in world units. */
 export interface Fire {
@@ -21,7 +25,8 @@ export interface Fire {
 export class Fires {
   readonly group = new THREE.Group();
   private mesh: THREE.InstancedMesh | null = null;
-  private light = new THREE.PointLight(0xff8a3a, 0, 7, 2);
+  // their number never changes: a change would recompile every material
+  private lights = Array.from({ length: HALOS }, () => new THREE.PointLight(0xff8a3a, 0, 7, 2));
   private fires: Fire[] = [];
   /** 0 day, 1 night: the fire's light grows and reaches farther in the dark. */
   night = 0;
@@ -111,7 +116,7 @@ export class Fires {
   });
 
   constructor() {
-    this.group.add(this.light);
+    this.group.add(...this.lights);
   }
 
   /** The fires of the world, instead of the ones before. */
@@ -142,16 +147,18 @@ export class Fires {
     this.group.add(mesh);
   }
 
-  /** Each frame: the flames' clock, and the light at the fire nearest `target`. */
+  /** Each frame: the flames' clock, and the lights at the fires nearest `target`. */
   update(target: THREE.Vector3, seconds: number): void {
     this.u.uTime.value = seconds;
-    let best: Fire | null = null, d = 20;
-    for (const f of this.fires) {
-      const e = Math.hypot(f.x - target.x, f.z - target.z);
-      if (e < d) d = e, best = f;
-    }
-    if (best) this.light.position.set(best.x, best.y + best.size * 0.7, best.z);
-    this.light.distance = 7 + 6 * this.night;
-    this.light.intensity = best ? (1.7 + 0.35 * Math.sin(seconds * 11) + 0.25 * Math.sin(seconds * 17.3 + 1)) * (1 + 1.2 * this.night) : 0;
+    const far = (f: Fire) => Math.hypot(f.x - target.x, f.z - target.z);
+    const near = this.fires.filter((f) => far(f) < 30).sort((a, b) => far(a) - far(b));
+    this.lights.forEach((light, i) => {
+      const f = near[i];
+      // by day only the nearest one counts
+      const k = !f ? 0 : i === 0 ? 1 + 0.9 * this.night : 1.7 * this.night;
+      if (f) light.position.set(f.x, f.y + f.size * 0.7, f.z);
+      light.distance = 6 + 2 * this.night;
+      light.intensity = k * (1.7 + 0.35 * Math.sin(seconds * 11 + i * 2) + 0.25 * Math.sin(seconds * 17.3 + 1 + i));
+    });
   }
 }

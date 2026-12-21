@@ -41,6 +41,7 @@ const PAINT = {
   uRefLight: { value: PALETTE.grass.refLight },
   uSeasonGrass: SEASON.grass,
   uSnow: SEASON.snow,
+  uAutumn: SEASON.autumn,
   uRoadStone: color(PALETTE.road.stone),
   uRoadMortar: color(PALETTE.road.mortar),
   uRoadEarth: color(PALETTE.road.earth),
@@ -72,6 +73,7 @@ uniform vec3 uSauge, uOlive, uOcre, uTerre;
 uniform float uRefLight;
 uniform vec3 uSeasonGrass;
 uniform float uSnow;
+uniform float uAutumn;
 uniform float uPaved;
 uniform vec3 uRoadStone, uRoadMortar, uRoadEarth;
 uniform vec3 uWShallow, uWDeep, uWFoam, uWSky, uWSand;
@@ -171,6 +173,35 @@ vec3 gLitter(vec3 c, vec2 t, float px, inout float h) {
   return mix(c, vec3(0.42, 0.29, 0.16), dotOn * leaf * (1.0 - bloom) * 0.6);
 }
 
+// Autumn: drifts of russet and ochre leaves, tufts of yellowed grass
+vec3 gAutumn(vec3 c, vec2 t, float px, inout float h) {
+  float drift = gNoise(t * 0.55 + 33.0) * 0.65 + gNoise(t * 1.9 + 4.0) * 0.35;
+  float heap = smoothstep(0.5, 0.68, drift) * uAutumn;
+  c = mix(c, vec3(0.44, 0.22, 0.07) * (0.8 + 0.4 * gNoise(t * 7.0)), heap * 0.45);
+  float fade = 1.0 - smoothstep(0.05, 0.14, px);
+  for (int i = 0; i < 2; i++) {
+    vec2 q = t / 0.15 + float(i) * 7.37, id = floor(q), f = fract(q) - 0.5;
+    f -= (vec2(gHash(id + 3.1), gHash(id + 8.9)) - 0.5) * 0.35;
+    float a = gHash(id + 5.3) * 6.28;
+    vec2 g = vec2(f.x * cos(a) + f.y * sin(a), (f.y * cos(a) - f.x * sin(a)) * 1.9);
+    float on = step(0.93 - 0.8 * smoothstep(0.46, 0.66, drift), gHash(id + 1.9)) * uAutumn;
+    float leaf = (1.0 - smoothstep(0.3, 0.38, length(g))) * on * fade;
+    float k = gHash(id + 6.7);
+    vec3 tint = k < 0.4 ? vec3(0.66, 0.26, 0.05) : k < 0.75 ? vec3(0.80, 0.52, 0.10) : vec3(0.52, 0.14, 0.04);
+    c = mix(c, tint * (0.85 + 0.6 * g.y), leaf);
+    h += leaf * 0.008;
+  }
+  // straw tufts, away from the drifts
+  vec2 q = t / 0.8, id = floor(q), f = fract(q) - 0.5;
+  f -= (vec2(gHash(id + 13.0), gHash(id + 17.0)) - 0.5) * 0.45;
+  float blades = gNoise(vec2(atan(f.y, f.x) * 7.0, id.x * 3.1 + id.y));
+  float r = length(f) * (1.5 - blades);
+  float tuft = (1.0 - smoothstep(0.12, 0.24, r)) * step(0.45, gHash(id + 19.0)) * uAutumn * (1.0 - heap);
+  c = mix(c, vec3(0.78, 0.62, 0.22) * (0.65 + 0.7 * blades), tuft * 0.9);
+  h += tuft * 0.02;
+  return c;
+}
+
 // Land: t = place in tiles, px = tiles per screen pixel
 vec3 gLand(vec3 c, vec2 t, float px, vec3 n) {
   float L = dot(c, vec3(0.299, 0.587, 0.114));
@@ -228,6 +259,7 @@ vec3 gLand(vec3 c, vec2 t, float px, vec3 n) {
     land = mix(land, stone, rock);
     landBump = mix(landBump, gBump, rock);
   }
+  if (uAutumn > 0.0) land = mix(gAutumn(land, t, px, landBump), land, rock);
   gBump = landBump;
   return land;
 }

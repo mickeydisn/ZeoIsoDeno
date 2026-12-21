@@ -16,6 +16,8 @@ export const SEASON = {
   leaf: { value: new THREE.Color(1, 1, 1) },
   /** Snow on the flat ground, 0 to 1. */
   snow: { value: 0 },
+  /** Fallen leaves and yellowed grass on the ground, 0 to 1. */
+  autumn: { value: 0 },
 };
 
 interface Key {
@@ -47,6 +49,8 @@ export function seasonLook(season: number, t: number): void {
   SEASON.grass.value.setRGB(lerp(a.grass[0], b.grass[0], f), lerp(a.grass[1], b.grass[1], f), lerp(a.grass[2], b.grass[2], f));
   SEASON.leaf.value.setRGB(lerp(a.leaf[0], b.leaf[0], f), lerp(a.leaf[1], b.leaf[1], f), lerp(a.leaf[2], b.leaf[2], f));
   SEASON.snow.value = lerp(a.snow, b.snow, f);
+  // full around the middle of autumn (keyframe 2), gone at the middle of the seasons beside it
+  SEASON.autumn.value = Math.min(1, 1.6 * Math.max(0, 1 - Math.abs(p - 2)));
   const fall = lerp(a.fall, b.fall, f);
   // autumn (keyframe 2) drops leaves, winter (3) snow: choose by the nearer keyframe
   const near = f < 0.5 ? i % 4 : (i + 1) % 4;

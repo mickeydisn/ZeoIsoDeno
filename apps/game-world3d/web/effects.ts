@@ -121,8 +121,8 @@ export class Effects {
     this.sky.groundColor.copy(d.ground);
     this.sunDir.copy(d.dir);
     this.shadows = this.shadowOn; // sets the strengths again
-    // the night cools the picture (blue shadows), the day keeps the page's warmth
-    (this.grade.uniforms as { warmth: { value: number } }).warmth.value = this.warmth0 * (1 - d.night) - 2.4 * d.night;
+    // the hour cools or warms the page's own grading
+    (this.grade.uniforms as { warmth: { value: number } }).warmth.value = this.warmth0 * (1 - d.night) + d.warm;
   }
 
   setShadowOptions(o: ShadowOptions): void {

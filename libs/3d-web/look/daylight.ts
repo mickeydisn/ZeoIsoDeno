@@ -16,23 +16,30 @@ interface Key {
   ground: number;
   /** Strength of the sky's light against the afternoon (1). */
   skyK: number;
+  /** Added to the warmth of the grading (negative: colder). */
+  warm: number;
+  /** Tone mapping exposure factor. */
+  exp: number;
   horizon: number;
   mid: number;
   top: number;
 }
 
-// golden afternoon (16.5) = the colours the game had before the clock
+// golden afternoon (16.5) = the colours the game had before the clock.
+// Dawn is clear, pink and cold; dusk orange gold against violet shade; the night
+// a cold blue, where only the fires keep some orange.
+const NIGHT = { sun: 0x6c94ff, sunK: 0.3, sky: 0x4c78f0, ground: 0x1c2c6c, skyK: 0.8, warm: -3.4, exp: 0.95, horizon: 0x172646, mid: 0x101c3c, top: 0x080f2a };
 const KEYS: Key[] = [
-  { h: 0, sun: 0x6f93ff, sunK: 0.3, sky: 0x5a80f0, ground: 0x2c3c78, skyK: 1.0, horizon: 0x1d2c4c, mid: 0x142240, top: 0x0a1330 },
-  { h: 4.8, sun: 0x6f93ff, sunK: 0.3, sky: 0x5a80f0, ground: 0x2c3c78, skyK: 1.0, horizon: 0x1f2e50, mid: 0x16264a, top: 0x0c1636 },
-  { h: 6.3, sun: 0xffa86a, sunK: 0.85, sky: 0xb8a4c0, ground: 0x6a5a4c, skyK: 0.9, horizon: 0xf0b890, mid: 0xc4a0b4, top: 0x5a72a4 },
-  { h: 9, sun: 0xffe6c0, sunK: 0.9, sky: 0xb4cef0, ground: 0x7a6a4e, skyK: 0.95, horizon: 0xe6dccb, mid: 0xa0c2dc, top: 0x4a80b8 },
-  { h: 13, sun: 0xfff4e4, sunK: 1.1, sky: 0xb8d4f5, ground: 0x7d6e52, skyK: 1.0, horizon: 0xdfe6e8, mid: 0x8fbbe0, top: 0x3f78b8 },
-  { h: 16.5, sun: 0xffdcae, sunK: 1.0, sky: 0xa9c8f2, ground: 0x7d6a4c, skyK: 1.0, horizon: 0xd9dcd6, mid: 0x9fc0dc, top: 0x4a7fb5 },
-  { h: 19, sun: 0xff8040, sunK: 0.85, sky: 0xb48ca0, ground: 0x6a5444, skyK: 0.85, horizon: 0xe89460, mid: 0x9c7c9c, top: 0x34487c },
-  { h: 20.5, sun: 0x8070b8, sunK: 0.35, sky: 0x7a80c0, ground: 0x3c3c50, skyK: 0.55, horizon: 0x4e4a74, mid: 0x2c3460, top: 0x121c44 },
-  { h: 22, sun: 0x6f93ff, sunK: 0.3, sky: 0x5a80f0, ground: 0x2c3c78, skyK: 1.0, horizon: 0x1d2c4c, mid: 0x142240, top: 0x0a1330 },
-  { h: 24, sun: 0x6f93ff, sunK: 0.3, sky: 0x5a80f0, ground: 0x2c3c78, skyK: 1.0, horizon: 0x1d2c4c, mid: 0x142240, top: 0x0a1330 },
+  { h: 0, ...NIGHT },
+  { h: 4.8, ...NIGHT },
+  { h: 6.6, sun: 0xffc4cc, sunK: 0.95, sky: 0xa6c6ff, ground: 0x6c78a8, skyK: 1.3, warm: -1.3, exp: 1.2, horizon: 0xf2c4c8, mid: 0xbcb4dc, top: 0x6684bc },
+  { h: 9, sun: 0xffe6c0, sunK: 0.95, sky: 0xb4cef0, ground: 0x7a6a4e, skyK: 0.95, warm: -0.2, exp: 1.0, horizon: 0xe6dccb, mid: 0xa0c2dc, top: 0x4a80b8 },
+  { h: 13, sun: 0xfff4e4, sunK: 1.1, sky: 0xb8d4f5, ground: 0x7d6e52, skyK: 1.0, warm: 0, exp: 1.0, horizon: 0xdfe6e8, mid: 0x8fbbe0, top: 0x3f78b8 },
+  { h: 16.5, sun: 0xffdcae, sunK: 1.0, sky: 0xa9c8f2, ground: 0x7d6a4c, skyK: 1.0, warm: 0, exp: 1.0, horizon: 0xd9dcd6, mid: 0x9fc0dc, top: 0x4a7fb5 },
+  { h: 19.2, sun: 0xffa028, sunK: 1.55, sky: 0x8a6ce0, ground: 0x56409a, skyK: 1.05, warm: 0.3, exp: 1.08, horizon: 0xf09858, mid: 0x9c74a8, top: 0x3c4088 },
+  { h: 20.5, sun: 0x8c70c8, sunK: 0.4, sky: 0x7468c8, ground: 0x342c68, skyK: 0.75, warm: -1.6, exp: 1.0, horizon: 0x4e4474, mid: 0x2c2e60, top: 0x121844 },
+  { h: 22, ...NIGHT },
+  { h: 24, ...NIGHT },
 ];
 
 export interface Daylight {
@@ -48,13 +55,15 @@ export interface Daylight {
   dir: THREE.Vector3;
   /** 0 full day, 1 deep night (lights and stars follow it). */
   night: number;
-  /** Tone mapping exposure factor (the night is lifted a little). */
+  /** Added to the warmth of the grading. */
+  warm: number;
+  /** Tone mapping exposure factor. */
   exposure: number;
 }
 
 const out: Daylight = {
   sun: new THREE.Color(), sunK: 1, sky: new THREE.Color(), ground: new THREE.Color(), skyK: 1,
-  horizon: new THREE.Color(), mid: new THREE.Color(), top: new THREE.Color(), dir: new THREE.Vector3(), night: 0, exposure: 1,
+  horizon: new THREE.Color(), mid: new THREE.Color(), top: new THREE.Color(), dir: new THREE.Vector3(), night: 0, warm: 0, exposure: 1,
 };
 const c1 = new THREE.Color();
 const mix = (to: THREE.Color, a: number, b: number, f: number) => to.set(a).lerp(c1.set(b), f);
@@ -75,17 +84,29 @@ export function daylight(hour: number, season: number): Daylight {
   out.sunK = a.sunK + (b.sunK - a.sunK) * s;
   out.skyK = a.skyK + (b.skyK - a.skyK) * s;
   out.night = Math.min(1, Math.max(0, (0.6 - out.sunK) / 0.3));
-  out.exposure = 1 + 0.25 * out.night;
+  out.warm = a.warm + (b.warm - a.warm) * s;
+  out.exposure = a.exp + (b.exp - a.exp) * s;
   // the sun climbs higher in summer (55 deg) than in winter (26 deg)
   const maxElev = 26 + 30 * summerOf(season);
   let elev: number;
   if (hour >= 6 && hour <= 19.5) elev = maxElev * Math.sin(Math.PI * (hour - 6) / 13.5);
   else elev = 40 * Math.sin(Math.PI * (((hour - 19.5 + 24) % 24) / 10.5));
-  elev = Math.max(9, elev); // low sun = endless shadows: kept above the horizon
-  const turn = 135 + (16.5 - hour) * 14;
+  // lower than this, a hut's shadow crosses the whole screen in a dark band
+  elev = Math.max(24, elev);
+  // the sun goes round without ever lying along the screen's vertical (90 or 270):
+  // shadows fall aslant at dawn and dusk
+  const turn = turnOf(hour);
   const h = THREE.MathUtils.degToRad(elev), t = THREE.MathUtils.degToRad(turn);
   out.dir.set(Math.cos(h) * Math.cos(t), Math.sin(h), Math.cos(h) * Math.sin(t));
   return out;
+}
+
+const TURNS = [[0, 90], [6, 30], [9, 60], [13, 115], [16.5, 135], [19.5, 150], [24, 90]];
+function turnOf(hour: number): number {
+  let i = 0;
+  while (i < TURNS.length - 2 && hour >= TURNS[i + 1][0]) i++;
+  const [h0, t0] = TURNS[i], [h1, t1] = TURNS[i + 1];
+  return t0 + (t1 - t0) * Math.min(1, Math.max(0, (hour - h0) / (h1 - h0)));
 }
 
 /** 0 at mid-winter, 1 at mid-summer; `season` 0 spring..3 winter with a fraction (spring starts at 0). */
