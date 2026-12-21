@@ -1,0 +1,271 @@
+/// <reference lib="dom" />
+/**
+ * The game's screen, in HTML over the 3D scene: the bag bar (bottom centre), the three objectives
+ * (top right), the craft queue (bottom left), one message at a time (top centre), the gains
+ * ("+3 Bois") and the bag and craft panel (key E). Dark and plain; the icons are drawn by code (icons.ts).
+ * It only shows what it is given and calls back what the player asks: it never changes the game itself.
+ * Texts come from the rules file (`say`), never from here.
+ */
+import { h } from "../../../../libs/web/dom.ts";
+import { visibleObjectives } from "@iso-engine/game/objectives.ts";
+import { count } from "@iso-engine/game/inventory.ts";
+import { nameOf } from "@iso-engine/game/rules.ts";
+import type { GameState, Rules } from "@iso-engine/game/types.ts";
+import { colorOf, iconUrl } from "./icons.ts";
+
+export type Say = (code: string, vars?: Record<string, string | number>) => string;
+
+export interface HudHandlers {
+  craft(recipe: string): void;
+  cancel(index: number): void;
+  newGame(): void;
+}
+
+/** What the tooltip shows. */
+export interface Tip {
+  name: string;
+  /** "Donne 3 Bois" */
+  gives: string;
+  /** "Tenir le clic : couper", or "Trop loin". */
+  hint: string;
+  far: boolean;
+  item: string | null;
+}
+
+const MESSAGE_SECONDS = 4;
+
+export class Hud {
+  readonly root = h("div", { class: "jeu-hud", hidden: true });
+  private bar = h("div", { class: "jeu-bar" });
+  private objectives = h("div", { class: "jeu-objectives" });
+  private queue = h("div", { class: "jeu-queue", hidden: true });
+  private msg = h("div", { class: "jeu-msg" });
+  private gains = h("div", { class: "jeu-gains" });
+  private panel = h("div", { class: "jeu-panel", hidden: true });
+  private tipEl = h("div", { class: "jeu-tip", hidden: true });
+  private hold = h("div", { class: "jeu-hold", hidden: true });
+  private keys = h("div", { class: "jeu-keys" });
+  private signs = new Map<string, string>();
+  private msgTimer = 0;
+  private lastGain: { item: string; n: number; el: HTMLElement; text: HTMLElement; at: number } | null = null;
+  private confirming = false;
+  private state: GameState | null = null;
+
+  constructor(host: HTMLElement, private rules: Rules, private say: Say, private on: HudHandlers) {
+    this.keys.textContent = say("ui_controls");
+    this.root.append(this.objectives, this.msg, this.queue, this.gains, this.bar, this.keys, this.panel, this.tipEl, this.hold);
+    host.append(this.root);
+    // the panel and the queue: delegated clicks, so they survive the redraws
+    this.panel.addEventListener("click", (e) => this.panelClick(e.target as HTMLElement));
+    this.queue.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>("[data-cancel]");
+      if (b) this.on.cancel(Number(b.dataset.cancel));
+    });
+  }
+
+  show(on: boolean): void {
+    this.root.hidden = !on;
+    if (!on) this.closePanel();
+  }
+
+  get panelOpen(): boolean {
+    return !this.panel.hidden;
+  }
+
+  togglePanel(): void {
+    if (this.panelOpen) this.closePanel();
+    else {
+      this.panel.hidden = false;
+      this.signs.delete("panel");
+      if (this.state) this.render(this.state);
+    }
+  }
+
+  closePanel(): void {
+    this.panel.hidden = true;
+    this.confirming = false;
+  }
+
+  /** Redraws what changed in the state (cheap when nothing did). */
+  render(s: GameState): void {
+    this.state = s;
+    this.drawBar(s);
+    this.drawObjectives(s);
+    this.drawQueue(s);
+    if (this.panelOpen) this.drawPanel(s);
+  }
+
+  private changed(key: string, sign: unknown): boolean {
+    const text = JSON.stringify(sign);
+    if (this.signs.get(key) === text) return false;
+    this.signs.set(key, text);
+    return true;
+  }
+
+  private slot(item: string | null, n: number | null, extra = ""): HTMLElement {
+    const el = h("div", { class: `jeu-slot${item ? "" : " empty"} ${extra}` });
+    if (item) {
+      el.title = nameOf(this.rules, item);
+      el.style.setProperty("--c", colorOf(item));
+      el.append(h("i", { style: { "background-image": `url(${iconUrl(item)})` } }));
+      if (n !== null && n > 1) el.append(h("b", {}, n));
+    }
+    return el;
+  }
+
+  private drawBar(s: GameState): void {
+    if (!this.changed("bar", [s.inventory, s.tools])) return;
+    const slots = Array.from({ length: s.inventory.size }, (_, i) => s.inventory.slots[i]);
+    this.bar.replaceChildren(
+      ...slots.map((st) => this.slot(st?.id ?? null, st?.n ?? null)),
+      ...(s.tools.length ? [h("span", { class: "jeu-sep" })] : []),
+      ...s.tools.map((t) => this.slot(t, null, "tool")),
+    );
+  }
+
+  private drawObjectives(s: GameState): void {
+    const list = visibleObjectives(s, this.rules);
+    if (!this.changed("obj", list)) return;
+    this.objectives.replaceChildren(
+      h("h3", {}, this.say("ui_objectives")),
+      ...list.map((o) =>
+        h("div", { class: `jeu-obj ${o.line}` },
+          h("span", { class: "t" }, o.text),
+          o.need > 1
+            ? h("span", { class: "n" }, `${Math.min(o.have, o.need)} / ${o.need}`)
+            : null,
+          h("span", { class: "bar" }, h("i", { style: { width: `${Math.min(100, (100 * o.have) / Math.max(1, o.need))}%` } }))
+        )
+      ),
+    );
+  }
+
+  private drawQueue(s: GameState): void {
+    const ids = s.queue.map((j) => j.recipe);
+    if (this.changed("queue", ids)) {
+      this.queue.hidden = !ids.length;
+      this.queue.replaceChildren(
+        h("h3", {}, this.say("ui_craft")),
+        ...s.queue.map((j, i) => {
+          const rec = this.rules.recipes.find((r) => r.id === j.recipe);
+          const item = rec?.out.id ?? j.recipe;
+          return h("div", { class: "jeu-job", title: `${this.say("ui_cancel")} : ${rec?.name ?? j.recipe}` },
+            this.slot(item, null),
+            h("span", { class: "bar" }, h("i", {})),
+            h("button", { type: "button", class: "x", dataset: { cancel: String(i) }, attrs: { "aria-label": this.say("ui_cancel") } }, "✕"),
+          );
+        }),
+      );
+    }
+    // the running craft's bar moves at every tick
+    const first = s.queue[0];
+    const rec = first && this.rules.recipes.find((r) => r.id === first.recipe);
+    const bar = this.queue.querySelector<HTMLElement>(".jeu-job .bar i");
+    if (bar && rec) bar.style.width = `${Math.min(100, (100 * first.t) / rec.seconds)}%`;
+  }
+
+  private drawPanel(s: GameState): void {
+    if (!this.changed("panel", [s.inventory, s.tools, s.queue.map((j) => j.recipe), this.confirming])) return;
+    const totals = this.rules.items.filter((i) => !i.tool).map((i) => ({ id: i.id, n: count(s.inventory, i.id) })).filter((t) => t.n > 0);
+    const recipes = this.rules.recipes.map((r) => {
+      const owned = this.rules.items.find((i) => i.id === r.out.id)?.tool && s.tools.includes(r.out.id);
+      const table = r.at !== "hand" ? this.rules.builds.find((b) => b.id === r.at)?.name ?? r.at : null;
+      return h("div", { class: `jeu-recipe${owned ? " done" : ""}` },
+        this.slot(r.out.id, r.out.n),
+        h("div", { class: "info" },
+          h("div", { class: "name" }, r.name),
+          h("div", { class: "cost" }, ...r.in.map((st) => {
+            const have = count(s.inventory, st.id);
+            return h("span", { class: have >= st.n ? "ok" : "no", title: nameOf(this.rules, st.id) },
+              h("i", { style: { "background-image": `url(${iconUrl(st.id)})` } }), `${have} / ${st.n}`);
+          })),
+          table ? h("div", { class: "at" }, this.say("ui_at", { build: table })) : null,
+        ),
+        h("button", { type: "button", dataset: { craft: r.id }, disabled: !!owned }, this.say("ui_make")),
+      );
+    });
+    this.panel.replaceChildren(
+      h("div", { class: "head" }, h("h2", {}, this.say("ui_bag")), h("button", { type: "button", class: "x", dataset: { close: "1" }, attrs: { "aria-label": this.say("ui_close") } }, "✕")),
+      h("div", { class: "jeu-totals" }, ...(totals.length ? totals.map((t) => h("span", { style: { "--c": colorOf(t.id) } },
+        h("i", { style: { "background-image": `url(${iconUrl(t.id)})` } }), `${nameOf(this.rules, t.id)} ${t.n}`)) : [h("em", {}, this.say("ui_empty_bag"))])),
+      h("h2", {}, this.say("ui_craft")),
+      ...recipes,
+      this.confirming
+        ? h("div", { class: "confirm" }, h("p", {}, this.say("ui_confirm")),
+          h("button", { type: "button", class: "danger", dataset: { yes: "1" } }, this.say("ui_yes")),
+          h("button", { type: "button", dataset: { no: "1" } }, this.say("ui_no")))
+        : h("div", { class: "foot" }, h("button", { type: "button", dataset: { ask: "1" } }, this.say("ui_new_game"))),
+    );
+  }
+
+  private panelClick(t: HTMLElement): void {
+    const b = t.closest<HTMLElement>("button");
+    if (!b) return;
+    if (b.dataset.craft) this.on.craft(b.dataset.craft);
+    else if (b.dataset.close) this.closePanel();
+    else if (b.dataset.ask || b.dataset.no) this.setConfirm(!!b.dataset.ask);
+    else if (b.dataset.yes) {
+      this.setConfirm(false);
+      this.on.newGame();
+    }
+  }
+
+  private setConfirm(on: boolean): void {
+    this.confirming = on;
+    if (this.state) this.drawPanel(this.state);
+  }
+
+  /** One message at a time: a new one replaces the one shown. */
+  message(text: string, kind: "info" | "bad" | "good" = "info"): void {
+    if (!text) return;
+    this.msg.textContent = text;
+    this.msg.className = `jeu-msg show ${kind}`;
+    clearTimeout(this.msgTimer);
+    this.msgTimer = setTimeout(() => (this.msg.className = "jeu-msg"), MESSAGE_SECONDS * 1000);
+  }
+
+  get messageText(): string {
+    return this.msg.classList.contains("show") ? this.msg.textContent ?? "" : "";
+  }
+
+  /** "+3 Bois" rises over the bar; gains of the same item in a row add up. */
+  gain(item: string, n: number): void {
+    const now = performance.now();
+    const g = this.lastGain;
+    if (g && g.item === item && now - g.at < 900 && g.el.isConnected) {
+      g.n += n;
+      g.at = now;
+      g.text.textContent = this.say("ui_gain", { n: g.n, item: nameOf(this.rules, item) });
+      g.el.style.animation = "none";
+      void g.el.offsetWidth; // restarts the rise
+      g.el.style.animation = "";
+      return;
+    }
+    const text = h("span", {}, this.say("ui_gain", { n, item: nameOf(this.rules, item) }));
+    const el = h("div", { class: "jeu-gain", style: { "--c": colorOf(item) } }, h("i", { style: { "background-image": `url(${iconUrl(item)})` } }), text);
+    this.gains.append(el);
+    this.lastGain = { item, n, el, text, at: now };
+    setTimeout(() => el.remove(), 1700);
+  }
+
+  /** The tooltip near the cursor (null: hidden). */
+  tip(t: Tip | null, x = 0, y = 0): void {
+    this.tipEl.hidden = !t;
+    if (!t) return;
+    const key = JSON.stringify(t);
+    if (this.signs.get("tip") !== key) {
+      this.signs.set("tip", key);
+      this.tipEl.className = `jeu-tip${t.far ? " far" : ""}`;
+      this.tipEl.replaceChildren(h("b", {}, t.name), h("span", {}, t.gives), h("em", {}, t.hint));
+    }
+    this.tipEl.style.transform = `translate(${Math.round(x + 18)}px, ${Math.round(y + 18)}px)`;
+  }
+
+  /** The ring that fills while a gesture is made (null: hidden). */
+  holding(frac: number | null, x = 0, y = 0): void {
+    this.hold.hidden = frac === null;
+    if (frac === null) return;
+    this.hold.style.transform = `translate(${Math.round(x - 14)}px, ${Math.round(y - 14)}px)`;
+    this.hold.style.setProperty("--p", `${Math.round(frac * 360)}deg`);
+  }
+}

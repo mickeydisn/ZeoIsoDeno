@@ -88,6 +88,28 @@ const rehash = (h: number) => {
   return (h ^ (h >>> 16)) >>> 0;
 };
 const unit = (h: number) => h / 0x100000000;
+/** One number per tile (the game's plants taken are kept by it). */
+export const tileId = (x: number, y: number) => (x + 0x100000) * 0x200000 + (y + 0x100000);
+
+/** A plant of the map as the game sees it: its tile, its sheet and label. */
+export interface PlantRef {
+  x: number;
+  y: number;
+  sheet: string;
+  label: string;
+  /** Height of the model in the world (tiles), to find it under the mouse. */
+  height: number;
+  /** Stands on the vertex of its tile (one per tile); the others are spread inside the cell. */
+  tree: boolean;
+}
+
+/** One copy of a plant on screen: the instance of a chunk's mesh, and where it stands. */
+export interface PlantInstance {
+  mesh: THREE.InstancedMesh;
+  i: number;
+  x: number;
+  z: number;
+}
 
 /** How the ground is drawn: columns, a faceted surface (low poly), or a smooth one with softened heights. */
 export type GroundMode = "cubes" | "flat" | "natural";
@@ -183,6 +205,10 @@ export class ChunkWorld {
    * tiles. Heights are divided by it too, so the scene is the world shrunk.
    */
   grain = 1;
+  /** Tiles whose plants the game took: not drawn (see `hideTiles`). */
+  readonly taken = new Set<number>();
+  /** Counts the plants drawn again (the game's effects look again at what is on screen). */
+  plantsEpoch = 0;
   /** The last grain's meshes, shrunk to the new one, shown until the new grain is drawn. */
   private ghost: THREE.Group | null = null;
   /** Unit at the middle of the world (a chunk corner): the world follows the view. */
@@ -993,6 +1019,8 @@ export class ChunkWorld {
     const { itemLabel, itemTurns, itemFilter, labels, material } = this.flora;
     const far = (l: FloraLabel) => (tier === Tier.Mid ? l.mid ?? l.proxy : l.proxy);
     const full = tier === Tier.Full, surface = this.mode !== "cubes";
+    const hasTaken = this.taken.size > 0;
+    this.plantsEpoch++;
     // every copy: its shape (label * SEEDS + seed), the sample it stands on, its hash (place, turn, size)
     const shapes: number[] = [], samples: number[] = [], hashes: number[] = [], trees: boolean[] = [];
     const counts = new Map<number, number>();
@@ -1000,6 +1028,7 @@ export class ChunkWorld {
       for (let col = 0; col < k; col++) {
         const it = d.item[r * f * d.size + col * f];
         if (it < 0) continue;
+        if (hasTaken && mod === 1 && this.taken.has(tileId(c.x + col, c.y + r))) continue;
         const li = itemLabel[it] ?? 0, label = labels[li];
         if (!full && !far(label)) continue;
         let h = tileHash(c.x + col * mod, c.y + r * mod);
@@ -1158,6 +1187,85 @@ export class ChunkWorld {
     if (g < r || g < b + 18 || isRoadColor(r, g, b) || this.isWater(d, i)) return null;
     const at = this.groundAt(x, z);
     return at ? { y: at.y, r, g, b } : null;
+  }
+
+  // ---------- plants, for the game ----------
+
+  /** Added to a tile (tx, ty) to get the middle of its plants' cell: they stand between vertex tx and tx + 1 on a surface. */
+  get tileShift(): number {
+    return this.mode === "cubes" ? 0 : 0.5;
+  }
+
+  /** The tile under the 3D point (x, z), as the plants are drawn. */
+  tileOf(x: number, z: number): { x: number; y: number } {
+    return this.mode === "cubes" ? { x: Math.round(x), y: Math.round(z) } : { x: Math.floor(x), y: Math.floor(z) };
+  }
+
+  /**
+   * The plant of tile (tx, ty), or null: no plant, not loaded, or not at full detail (grain 1 only).
+   * A plant the game took is null unless `withTaken`.
+   */
+  plantAt(tx: number, ty: number, withTaken = false): PlantRef | null {
+    if (this.grain !== 1 || !this.flora.size) return null;
+    if (!withTaken && this.taken.has(tileId(tx, ty))) return null;
+    const own = this.byKey.get(`${Math.floor(tx / CHUNK) * CHUNK},${Math.floor(ty / CHUNK) * CHUNK}`);
+    const d = own?.data;
+    if (!d || d.step !== 1) return null;
+    const it = d.item[(ty - d.y) * d.size + (tx - d.x)];
+    if (it === undefined || it < 0) return null;
+    const label = this.flora.labels[this.flora.itemLabel[it] ?? 0];
+    if (!label || label.name === "cone") return null;
+    const box = label.shapes[0].geo.boundingBox ?? (label.shapes[0].geo.computeBoundingBox(), label.shapes[0].geo.boundingBox);
+    return { x: tx, y: ty, sheet: label.sheet, label: label.name, height: (box?.max.y ?? 1) * label.scale, tree: label.tree };
+  }
+
+  /** The copies drawn inside the rectangle [x0, x1) × [z0, z1) (3D units), of the chunks that hold it. */
+  plantInstances(x0: number, z0: number, x1: number, z1: number): PlantInstance[] {
+    const out: PlantInstance[] = [];
+    for (let cy = Math.floor(z0 / CHUNK) * CHUNK; cy < z1; cy += CHUNK) {
+      for (let cx = Math.floor(x0 / CHUNK) * CHUNK; cx < x1; cx += CHUNK) {
+        const g = this.byKey.get(`${cx},${cy}`)?.plants;
+        if (!g) continue;
+        for (const mesh of g.children as THREE.InstancedMesh[]) {
+          const a = mesh.instanceMatrix.array;
+          for (let i = 0; i < mesh.count; i++) {
+            const x = a[i * 16 + 12], z = a[i * 16 + 14];
+            if (x >= x0 && x < x1 && z >= z0 && z < z1) out.push({ mesh, i, x, z });
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  /** The copies of one tile. */
+  tileInstances(tx: number, ty: number): PlantInstance[] {
+    const s = this.mode === "cubes" ? -0.5 : 0;
+    return this.plantInstances(tx + s, ty + s, tx + s + 1, ty + s + 1);
+  }
+
+  /** A mesh still drawn: its chunk has not drawn its plants again since. */
+  alive(mesh: THREE.Object3D): boolean {
+    return mesh.parent?.parent === this.group;
+  }
+
+  /** The number `taken` holds for a tile. */
+  tileKeyOf(x: number, y: number): number {
+    return tileId(x, y);
+  }
+
+  /** The plants of these tiles are not drawn again until `showTiles`. */
+  hideTiles(tiles: { x: number; y: number }[]): void {
+    for (const t of tiles) this.taken.add(tileId(t.x, t.y));
+  }
+
+  /** Draws these tiles' plants again: the chunk that holds them draws its plants again. */
+  showTiles(tiles: { x: number; y: number }[]): void {
+    for (const t of tiles) {
+      this.taken.delete(tileId(t.x, t.y));
+      const c = this.byKey.get(`${Math.floor(t.x / CHUNK) * CHUNK},${Math.floor(t.y / CHUNK) * CHUNK}`);
+      if (c) c.plantsDirty = true;
+    }
   }
 
   /** The first ground point the ray hits, or null. Only the chunks the ray crosses are tested, nearest first. */

@@ -173,10 +173,11 @@
         <summary><h2>Camera</h2><span class="hint">Game view</span></summary>
         <div class="inspector-body">
           <label class="field">View <select id="pView">
+            <option value="top">Top (the game)</option>
             <option value="third" selected>3rd person</option>
             <option value="first">1st person</option>
           </select></label>
-          <p class="help">The V key switches between views.</p>
+          <p class="help">The V key switches between views. Walking in starts the game in the top view.</p>
           <label class="field">Field of view <span class="hint" id="pFovOut"></span>
             <input type="range" id="pFov" min="40" max="110" step="1" value="70"></label>
           <label class="field">Mouse sensitivity <span class="hint" id="pSensOut"></span>

@@ -11,8 +11,10 @@ import { blend } from "../../../libs/3d-web/character/pose.ts";
 import { PLAYBACK, STICK_PRESETS } from "../../../libs/3d-web/character/constants.ts";
 import type { Pose } from "../../../libs/3d-web/character/types.ts";
 import { type Character, disposeCharacter, makeCharacter } from "./actors.ts";
+import { TopView } from "./game/topview.ts";
 
-export type View = "first" | "third";
+/** "top": the game view (see game/topview.ts). */
+export type View = "first" | "third" | "top";
 
 /** What the "Player" tab sets. */
 export interface PlayerOptions {
@@ -74,6 +76,8 @@ export class Player {
   readonly group = new THREE.Group();
   opts: PlayerOptions = { ...PLAYER_DEFAULTS };
   view: View = "third";
+  /** The camera of the "top" view. */
+  readonly top = new TopView();
   /** Feet position, in tiles. */
   readonly pos = new THREE.Vector3();
   /** Where the view looks: turn around the vertical, and up / down (radians). */
@@ -82,6 +86,7 @@ export class Player {
   /** Camera distance in third person, in character heights. */
   dist = 6;
   private vy = 0;
+  private grown = 1;
   /** Wheel pushed out at the farthest camera. */
   private push = 0;
   private onGround = false;
@@ -118,7 +123,7 @@ export class Player {
 
   setSize(size: number): void {
     this.opts.size = size;
-    this.char?.root.scale.setScalar(this.char.fit * size);
+    this.char?.root.scale.setScalar(this.char.fit * size * this.grown);
   }
 
   /** The player on tile (x, z), falling onto the ground once it is loaded. */
@@ -140,6 +145,7 @@ export class Player {
 
   /** The mouse moved by (dx, dy) pixels while dragging. */
   look(dx: number, dy: number): void {
+    if (this.view === "top") return; // that view does not turn
     const k = THREE.MathUtils.degToRad(this.opts.sensitivity) / 100;
     this.yaw -= dx * k;
     this.pitch = THREE.MathUtils.clamp(this.pitch - dy * k, -1.45, 1.3);
@@ -152,6 +158,10 @@ export class Player {
    * user keeps zooming out: time for the satellite view.
    */
   zoom(delta: number): boolean {
+    if (this.view === "top") {
+      this.top.zoom(delta);
+      return false;
+    }
     if (delta < 0) {
       this.push = 0;
       if (this.view === "third") {
@@ -177,6 +187,7 @@ export class Player {
   }
 
   setView(view: View): void {
+    if (view === "top" && this.view !== "top") this.top.reset();
     this.view = view;
     if (view === "third") this.dist = Math.max(this.dist, 4);
   }
@@ -184,6 +195,7 @@ export class Player {
   /** Moves the player by the keys held, for `dt` seconds. */
   update(dt: number, ground: Ground): void {
     const h = this.opts.size, k = this.keys;
+    if (this.view === "top") this.yaw = 0; // screen up is -z: the keys follow the screen
     let g = ground(this.pos.x, this.pos.z);
     // the ground is not loaded yet (a new world, back from far): wait for it
     if (!g) return this.animate(dt, false);
@@ -295,7 +307,7 @@ export class Player {
     blend(c.rig.joints, c.rig.jointNames, this.frames[i], this.frames[(i + 1) % 4], this.animTime % 1);
     c.root.position.set(this.pos.x, (Number.isNaN(this.pos.y) ? 0 : this.pos.y) - c.feet * this.opts.size, this.pos.z);
     // in first person the camera is in the head: the body is not drawn
-    c.root.visible = this.view === "third" && this.landed;
+    c.root.visible = this.view !== "first" && this.landed;
   }
 
   /** The camera where the player looks from, `ground` keeps it above the terrain. */
@@ -306,6 +318,20 @@ export class Player {
       Math.sin(this.pitch),
       -Math.cos(this.yaw) * Math.cos(this.pitch),
     );
+    // drawn 1.25 times bigger in the top view, so it reads at the game's zoom
+    const grown = this.view === "top" ? 1.25 : 1;
+    if (this.char && this.grown !== grown) {
+      this.grown = grown;
+      this.char.root.scale.setScalar(this.char.fit * this.opts.size * grown);
+    }
+    if (this.view === "top") {
+      this.top.place(camera, new THREE.Vector3(this.pos.x, y + h * 0.4, this.pos.z));
+      return;
+    }
+    if (camera.near !== 0.05) {
+      camera.near = 0.05;
+      camera.updateProjectionMatrix();
+    }
     if (this.view === "first") {
       camera.position.set(this.pos.x, y + h * EYE, this.pos.z);
       camera.lookAt(camera.position.clone().add(dir));

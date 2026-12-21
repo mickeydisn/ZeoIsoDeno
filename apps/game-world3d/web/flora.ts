@@ -68,6 +68,8 @@ export interface FloraShape {
 /** A label's look: its shapes (one per seed), its proxy, its size. */
 export interface FloraLabel {
   name: string;
+  /** The Voxel Environment sheet of the label ("" for the cone). */
+  sheet: string;
   shapes: FloraShape[];
   proxy: FloraShape | null;
   /** Seen from a middling distance: a tree with fewer and bigger sprigs, else its first shape when it is light. */
@@ -351,7 +353,7 @@ export class Flora {
 
   constructor(files: VoxelEnvFiles | null) {
     const cone = coneShape();
-    this.labels = [{ name: "cone", shapes: [cone], proxy: cone, mid: null, small: false, tree: true, scale: 1, tris: cone.tris }];
+    this.labels = [{ name: "cone", sheet: "", shapes: [cone], proxy: cone, mid: null, small: false, tree: true, scale: 1, tris: cone.tris }];
     if (!files) return;
     for (const [name, text] of Object.entries(files.models)) {
       try {
@@ -427,6 +429,7 @@ export class Flora {
         index = this.labels.length;
         this.labels.push({
           name,
+          sheet: row.sheet,
           shapes,
           proxy: small ? null : proxyOf(meshes[0], leafy, pine),
           mid: leafy ? dress(envGeometry(meshes[0]), 1.9) : shapes[0].tris < MID_TRIS ? shapes[0] : null,
