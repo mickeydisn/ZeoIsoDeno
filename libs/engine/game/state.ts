@@ -16,12 +16,13 @@ import { cloneForTick } from "./clone.ts";
 import type { Ctx } from "./ctx.ts";
 import { add, canAdd, count, emptyInventory, missing, pay, remove, resize, room } from "./inventory.ts";
 import { centerOf, route, tileKey } from "./graph.ts";
-import { updateObjectives } from "./objectives.ts";
+import { bonusOf, regrowOf, stepNurseries, withFarm } from "./nourriture.ts";
+import { offeredPlans, openOrders, stepOrder, updateObjectives } from "./objectives.ts";
 import { buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from "./rules.ts";
 import { made, prune, unused, used } from "./stats.ts";
 import { applyConf, crewFactor, crewOf, isOff, placesOf, pruneFlow, wantedOf } from "./conf.ts";
 import { bestDepotAny, callCrew, takeJob } from "./jobs.ts";
-import { amountOf, bridgeLimit, fedEffect, release } from "./walking.ts";
+import { amountOf, bridgeLimit, fedEffect, fedFactor, release } from "./walking.ts";
 import { isWorking, workingCount } from "./workshops.ts";
 import { depotRoom, MAX_STEP, stepCitizens } from "./workers.ts";
 import type {
@@ -52,9 +53,23 @@ export interface NewGameOptions {
   start?: Point;
   /** A point at the edge of the map: citizens walk in from its direction. */
   arrival?: Point;
+  /** Put the wreck of `rules.start` beside the player (the page and the robot do; most tests start with nothing around). */
+  wreck?: boolean;
 }
 
 export function newGame(rules: Rules, options: NewGameOptions = {}): GameState {
+  const state = freshState(rules, options);
+  // the wreck (the capsule) beside the player: a free site that is searched, then gone
+  const wreck = rules.start?.wreck, def = wreck && buildOf(rules, wreck.build);
+  if (options.wreck && wreck && def?.salvage && options.start) {
+    const x = Math.floor(options.start.x) + wreck.dx, y = Math.floor(options.start.y) + wreck.dy;
+    const cells = [{ x, y }, { x: x + 1, y }, { x, y: y + 1 }, { x: x + 1, y: y + 1 }];
+    state.placed.push({ id: state.nextId++, build: def.id, x, y, r: 0, cells, progress: 0, built: false, store: [], input: [], worker: null, supply: null });
+  }
+  return state;
+}
+
+function freshState(rules: Rules, options: NewGameOptions): GameState {
   return {
     version: STATE_VERSION,
     world: { id: options.world ?? "default", arrival: options.arrival ?? { x: -200, y: 0 } },
@@ -164,7 +179,7 @@ const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<C
 
 /** The actions that change neither the path tiles nor the cells of a building: the routes kept stay true after them. */
 const KEEPS_ROUTES = new Set<Action["type"]>([
-  "tick", "work", "harvest", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free",
+  "tick", "work", "harvest", "craft", "cancel", "deposit", "take", "research", "study", "unstudy", "restudy", "stopResearch", "configure", "assign", "free", "takeOrder", "dropOrder", "choosePlan", "refusePlans",
 ]);
 
 /** `fast: false` makes a tick copy the whole state like the other actions (the test compares the two). */
@@ -185,7 +200,7 @@ export function reduce(
     return { state: { ...state, player: { x: action.x, y: action.y } }, events: [] };
   }
   // time changes little of the state: a tick copies only that (see clone.ts); the other actions copy everything
-  const c: Ctx = { s: action.type === "tick" && TICK_CLONE.fast ? cloneForTick(state) : structuredClone(state), rules, events: [], view };
+  const c: Ctx = { s: action.type === "tick" && TICK_CLONE.fast ? cloneForTick(state) : structuredClone(state), rules, events: [], view: withFarm(view, state) };
   const memory = ROUTE_MEMORY.get(state.paths);
   if (memory && memory.placed === state.placed) c.routes = memory.routes;
   try {
@@ -252,6 +267,14 @@ function handle(c: Ctx, a: Action) {
       return take(c, a.id, a.item, a.n);
     case "tick":
       return tick(c, a.dt);
+    case "takeOrder":
+      return takeOrder(c, a.order);
+    case "dropOrder":
+      return dropOrder(c);
+    case "choosePlan":
+      return choosePlan(c, a.plan);
+    case "refusePlans":
+      return refusePlans(c);
     default:
       throw new Refusal("unknown");
   }
@@ -295,10 +318,17 @@ function harvest(c: Ctx, a: Extract<Action, { type: "harvest" }>) {
   made(c, rule.gives.id, n);
   const done = taken + n >= total;
   if (done) {
-    s.harvested[key] = rule.regrow === null ? null : s.time + rule.regrow;
+    const back = regrowOf(s, rule, key); // a wild tree cut does not come back; a planted one does
+    s.harvested[key] = back === null ? null : s.time + back;
     delete s.hits[key];
+    const more = bonusOf(s, rule); // the seeds of a cut tree (once the research is done)
+    if (more) {
+      const g = add(s.inventory, rules.items, more.id, more.n);
+      s.inventory = g.inv;
+      if (g.left < more.n) c.events.push({ type: "gain", item: more.id, n: more.n - g.left });
+    }
   } else s.hits[key] = taken + n;
-  c.events.push({ type: "gesture", x: a.x, y: a.y, item: rule.gives.id, n, done, regrow: rule.regrow });
+  c.events.push({ type: "gesture", x: a.x, y: a.y, item: rule.gives.id, n, done, regrow: regrowOf(s, rule, key) });
   c.events.push({ type: "gain", item: rule.gives.id, n });
 }
 
@@ -552,7 +582,31 @@ function work(c: Ctx, id: number, dt: number) {
   if (p.built) throw new Refusal("already_built");
   if (s.player && dist(s.player, centerOf(p)) > rules.settings.workReach + 1) throw new Refusal("far", { n: rules.settings.workReach });
   const def = buildOf(rules, p.build)!;
+  if (def.salvage) return searchWreck(c, p, def, dt);
   buildOn(c, p, def, dt);
+}
+
+/** Work on a wreck: when it is done, it goes and the bag takes its pieces (a refusal while they do not fit). */
+function searchWreck(c: Ctx, p: Placed, def: BuildDef, dt: number) {
+  const { s, rules } = c;
+  const progress = Math.min(1, p.progress + dt / def.seconds);
+  if (progress < 1 - 1e-9) {
+    p.progress = progress;
+    return;
+  }
+  let inv = s.inventory;
+  for (const st of def.salvage!) {
+    const r = add(inv, rules.items, st.id, st.n);
+    if (r.left > 0) throw new Refusal("bag_full");
+    inv = r.inv;
+  }
+  s.inventory = inv;
+  for (const st of def.salvage!) {
+    made(c, st.id, st.n);
+    c.events.push({ type: "gain", item: st.id, n: st.n });
+  }
+  s.placed = s.placed.filter((q) => q !== p);
+  c.events.push({ type: "dismantled", id: p.id, build: p.build });
 }
 
 /**
@@ -634,7 +688,7 @@ function dismantle(c: Ctx, id: number) {
   const { s, rules } = c;
   const p = placedOf(s, id);
   const def = p && buildOf(rules, p.build);
-  if (!p || !def) throw new Refusal("unknown");
+  if (!p || !def || def.salvage) throw new Refusal("unknown"); // a wreck is searched, not taken back
   if (s.player && dist(s.player, centerOf(p)) > rules.settings.placeReach) throw new Refusal("far", { n: rules.settings.placeReach });
   if (p.built && def.ageUp !== undefined) throw new Refusal("keep_totem", { build: def.name });
   if (s.citizens.some((z) => z.home === id)) throw new Refusal("lived_in", { build: def.name });
@@ -932,12 +986,58 @@ function stepResearch(c: Ctx, dt: number) {
     r.fed[col.id] = (r.fed[col.id] ?? 0) + 1;
   }
   if (lessonColour(u, r)) return;
-  s.unlocks.push(u.id);
   s.research = null;
-  if (s.kept) delete s.kept[u.id];
-  if (u.effects.bag !== undefined) s.inventory = resize(s.inventory, u.effects.bag);
-  c.events.push({ type: "unlocked", unlock: u.id, builds: u.effects.builds ?? [] });
+  learn(c, u);
   startNext(c);
+}
+
+/** A research is known: by the work of the village, or given by a plan of the capsule. */
+function learn(c: Ctx, u: UnlockDef) {
+  const { s } = c;
+  s.unlocks.push(u.id);
+  if (s.kept) delete s.kept[u.id];
+  // after a plan of the capsule, a smaller bag researched later never shrinks the bigger one
+  if (u.effects.bag !== undefined && (!s.ordersDone || u.effects.bag > s.inventory.size)) s.inventory = resize(s.inventory, u.effects.bag);
+  c.events.push({ type: "unlocked", unlock: u.id, builds: u.effects.builds ?? [] });
+}
+
+// ---------- orders of the capsule ----------
+
+function takeOrder(c: Ctx, id: string) {
+  const { s, rules } = c;
+  if (s.offer && offeredPlans(s, rules).length) throw new Refusal("order_choose");
+  if (s.order) throw new Refusal("order_busy");
+  if (!openOrders(s, rules).some((o) => o.id === id)) throw new Refusal("order_unknown");
+  s.order = { id, held: 0 };
+}
+
+function dropOrder(c: Ctx) {
+  if (!c.s.order) throw new Refusal("order_none");
+  delete c.s.order;
+}
+
+/** No plan is wanted: they all stay to be researched the normal way. */
+function refusePlans(c: Ctx) {
+  const n = offeredPlans(c.s, c.rules).length;
+  if (!n) throw new Refusal("plan_unknown");
+  delete c.s.offer;
+  c.s.plansRefused = (c.s.plansRefused ?? 0) + n;
+}
+
+/**
+ * The plan chosen is known at once, whatever its age and the researches it needs. It leaves the
+ * line of the next researches; if it was the one running, the next one starts.
+ */
+function choosePlan(c: Ctx, id: string) {
+  const { s, rules } = c;
+  const u = unlockOf(rules, id);
+  if (!u || !offeredPlans(s, rules).includes(id)) throw new Refusal("plan_unknown");
+  delete s.offer;
+  s.studies = s.studies.filter((x) => x !== id);
+  const running = s.research?.unlock === id;
+  if (running) s.research = null;
+  learn(c, u);
+  if (running) startNext(c);
 }
 
 /** A fed village: when the meal is due and there is enough of the food in the reserves, the village eats it. */
@@ -984,7 +1084,9 @@ function tick(c: Ctx, dt: number) {
     stepResearch(c, step);
     stepMeal(c);
     stepRites(c, step);
+    stepNurseries(c, step, fedFactor(s, rules));
     stepCitizens(c, step);
+    stepOrder(c, step);
     prune(s, rules);
     pruneFlow(s, rules);
   }

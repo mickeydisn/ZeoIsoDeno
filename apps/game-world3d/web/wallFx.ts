@@ -186,8 +186,73 @@ const FRAGMENT = /* glsl */ `
     } else if (kind == M_GLASS) {
       c = mix(c, vec3(0.5, 0.6, 0.68), 0.35 * smoothstep(0.3, 0.8, wNoise(uv * 3.0 + roll * 5.0)));
       wShine = 1.0;
+    } else if (kind == M_SOIL) {
+      // soil under the buildings: large dry and damp places, coarse grain, small pebbles, a few thin cracks (it must sit well on the rough ground)
+      vec2 q = p.xz + roll * 3.0;
+      float blotch = wFbm(q * 3.4);
+      c *= 0.8 + 0.4 * blotch;
+      c = mix(c, c * vec3(1.2, 1.1, 0.92), smoothstep(0.54, 0.7, wFbm(q * 6.5 + 11.0)) * 0.6);
+      float grain = wHash(floor(q / 0.011));
+      c *= 1.0 + (grain - 0.5) * 0.22 * fine;
+      vec2 pk = floor(q * 20.0), pq = fract(q * 20.0) - 0.5 - (vec2(wHash(pk + 3.0), wHash(pk + 7.0)) - 0.5) * 0.5;
+      float peb = wHash(pk) > 0.84 ? 1.0 - smoothstep(0.1, 0.24, length(pq)) : 0.0;
+      c = mix(c, vec3(dot(c, vec3(0.33))) * 1.3 + 0.03, peb * 0.65 * mid);
+      c *= 1.0 - 0.25 * wCrack(q * 5.0 + 2.0, 0.012) * mid;
+      wH = (0.02 * blotch + 0.016 * peb) * mid + 0.005 * grain * fine;
     } else if (kind == M_LIT) {
       wGlow = pow(c, vec3(2.2)) * 0.9;
+    } else if (kind == M_STRIPPED) {
+      // stripped wood, old: long grey-brown fibres, deep splits along the grain, pale worn places, dark in the cracks
+      vec2 g = flatTop ? p.xz * 6.0 : vec2(uv.x * 3.0, uv.y);
+      float fibre = wNoise(vec2(g.x * 26.0 + wNoise(g * vec2(3.0, 1.0)) * 5.0, g.y * 2.2));
+      float split = wCrack(vec2(g.x * 7.0 + wNoise(g * vec2(2.0, 0.7)) * 2.4, g.y * 0.9) + 3.0, 0.045);
+      float worn = smoothstep(0.45, 0.72, wFbm(vec2(g.x * 2.0, g.y * 1.1) + 9.0));
+      c *= 0.7 + 0.5 * mix(0.5, fibre, mid);
+      c = mix(c, vec3(dot(c, vec3(0.33))) * 1.12 + 0.025, worn * 0.5);
+      c *= 1.0 - 0.62 * split * mid;
+      c = mix(c, c * 0.62, foot * 0.55);
+      wH = (0.012 * fibre - 0.03 * split) * mid + 0.005 * fibre * fine;
+    } else if (kind == M_PAINT) {
+      // old paint on wood: the colour wears through in patches and along the grain, thin cracks, the wood shows grey under it
+      vec2 g = vec2(uv.x * 3.0, uv.y);
+      float fibre = wNoise(vec2(g.x * 30.0, g.y * 2.6));
+      float wear = smoothstep(0.47, 0.68, wFbm(vec2(g.x * 3.2, g.y * 1.6) + roll * 0.0 + 4.0) + 0.18 * (fibre - 0.5));
+      vec3 wood = vec3(dot(c, vec3(0.33))) * 1.15 + vec3(0.07, 0.05, 0.03);
+      c *= 0.82 + 0.3 * wFbm(g * 5.0);
+      c = mix(c, wood * (0.7 + 0.5 * fibre), wear * 0.75);
+      c *= 1.0 - 0.45 * wCrack(vec2(g.x * 6.0, g.y * 0.8) + 2.0, 0.03) * mid;
+      wH = (0.006 * fibre - 0.012 * wear) * mid;
+    } else if (kind == M_SKIN) {
+      // sewn skin: soft stains, darker patches, creases, a rough edge of dirt at the foot
+      vec2 q = uv + roll * 5.0;
+      float stain = wFbm(q * 2.4);
+      c *= 0.8 + 0.4 * stain;
+      c = mix(c, c * vec3(0.78, 0.66, 0.52), smoothstep(0.55, 0.74, wFbm(q * 4.2 + 9.0)) * 0.7);
+      c = mix(c, c * 1.18 + 0.02, smoothstep(0.58, 0.72, wFbm(q * 7.0 + 3.0)) * 0.5);
+      c *= 1.0 - 0.2 * wCrack(q * 5.5 + 2.0, 0.03) * mid;
+      c *= 1.0 + (wHash(floor(q / 0.01)) - 0.5) * 0.1 * fine;
+      c = mix(c, vec3(0.3, 0.22, 0.14), foot * 0.5);
+      wH = (0.02 * stain + 0.012 * wFbm(q * 12.0)) * mid;
+    } else if (kind == M_DRYROCK) {
+      // dry stone: no moss, pale chipped edges, grey speckles, thin dark cracks, brown where it touches the ground
+      vec2 q = (flatTop ? p.xz : uv) + roll * 3.0;
+      float broad = wFbm(q * 7.0);
+      c *= 0.78 + 0.42 * broad;
+      c *= 1.0 + (wHash(floor(q / 0.007)) - 0.5) * 0.2 * fine;
+      c = mix(c, c * vec3(1.1, 1.06, 0.95) + 0.03, smoothstep(0.55, 0.7, wFbm(q * 15.0 + 5.0)) * 0.5);
+      c *= 1.0 - 0.45 * wCrack(q * 8.0 + 1.0, 0.018) * mid;
+      c = mix(c, c * vec3(0.7, 0.6, 0.5), foot * 0.4);
+      wH = (0.035 * broad - 0.014 * wCrack(q * 8.0 + 1.0, 0.03)) * mid + 0.01 * wFbm(q * 34.0) * fine;
+      wShine = 0.05;
+    } else if (kind == M_WICKER) {
+      // wicker: rows of woven strands, over and under, darker in the gaps
+      float row = uv.y / 0.028;
+      float u = uv.x / 0.03 + mod(floor(row), 2.0) * 0.5;
+      float over = step(0.5, fract(u * 0.5 + floor(row) * 0.5));
+      float seam = 1.0 - smoothstep(0.0, 0.16, min(fract(row), 1.0 - fract(row)));
+      c *= 0.78 + 0.34 * wHash(vec2(floor(u), floor(row))) * mix(1.0, over + 0.4, mid);
+      c *= 1.0 - 0.32 * seam * mid;
+      wH = (0.012 * (1.0 - seam) * (0.6 + 0.4 * over)) * mid;
     }
     diffuseColor.rgb = c;
   }

@@ -252,11 +252,33 @@ try {
     // Échap pendant le choix d'une touche annule
     const keys = await ev(() => JSON.parse(localStorage.getItem("zeoiso-reglages")!).keys);
     check("la touche choisie est gardée", keys.vue === "KeyX" && keys.construire === "KeyB", keys);
+    await ev(() => {
+      const v = document.querySelector<HTMLInputElement>("#zs-volume")!;
+      v.value = "0.25";
+      v.dispatchEvent(new Event("input", { bubbles: true }));
+      v.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await ev(() => document.querySelector<HTMLButtonElement>("#zs-muted")!.click());
+    // the real WebAudio: count the sources started, and the errors of the page
+    const errors: string[] = [];
+    p.on("pageerror", (e: unknown) => errors.push(String(e)));
+    await p.evaluateOnNewDocument(() => {
+      const w = window as any;
+      w.started = 0;
+      for (const C of [OscillatorNode, AudioBufferSourceNode]) {
+        const start = C.prototype.start;
+        C.prototype.start = function (this: any, ...a: any[]) {
+          w.started++;
+          return (start as any).apply(this, a);
+        };
+      }
+    });
     // recharger : tout est gardé
     await p.reload({ waitUntil: "domcontentloaded" });
     await p.waitForSelector(".zm-title:not([hidden])", { timeout: 60000 });
     const after = await ev(() => JSON.parse(localStorage.getItem("zeoiso-reglages")!));
     check("après rechargement : qualité basse gardée", after.quality === "basse", after.quality);
+    check("après rechargement : volume et coupure du son gardés", after.volume === 0.25 && after.muted === true, [after.volume, after.muted]);
     const scale2 = await ev(() => getComputedStyle(document.documentElement).getPropertyValue("--zt"));
     check("après rechargement : taille du texte appliquée", Math.abs(Number(scale2) - after.textScale) < 0.001, [scale2, after.textScale]);
     const shadows = await jeu("w.effects.shadows");
@@ -264,6 +286,14 @@ try {
     await click("Paramètres");
     const pressed = await ev(() => [...document.querySelectorAll(".zs-seg button")].map((b: any) => b.getAttribute("aria-pressed")));
     check("l'écran montre la qualité gardée", pressed.join() === "true,false,false", pressed);
+    const started = () => ev(() => (window as any).started as number);
+    check("son coupé : rien ne sonne", (await started()) === 0, await started());
+    await ev(() => document.querySelector<HTMLButtonElement>("#zs-muted")!.click());
+    await p.mouse.click(5, 5);
+    await ev(() => document.querySelector<HTMLButtonElement>("#zs-muted")!.click());
+    await ev(() => document.querySelector<HTMLButtonElement>("#zs-muted")!.click());
+    check("son remis : un clic de menu sonne", (await started()) > 0, await started());
+    check("aucune erreur de la page", errors.length === 0, errors);
     await shot("4-apres-rechargement");
     // touche réellement changée en jeu : V -> X change la vue
     await click("Remettre par défaut");

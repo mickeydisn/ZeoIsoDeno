@@ -158,6 +158,11 @@ export function chain(rules: Rules): ChainResult {
       note: h.tool ? `avec ${nameOf(rules, h.tool.item)} : ${r1(handRate(h.gives, h.hits, g, h.tool.speed))} par minute` : undefined,
     });
   }
+  // sources : les graines laissées par un arbre coupé (une fois la recherche faite)
+  for (const h of rules.harvest) {
+    if (!h.gives || !h.bonus) continue;
+    get(h.bonus.id)?.sources.push({ kind: "hand", label: `${h.sheet}${h.label ? ` · ${h.label}` : ""} (graines)`, perMin: r1(handRate({ id: h.bonus.id, n: h.bonus.n }, h.hits, g)) });
+  }
   // sources : les postes, les ateliers, les recettes ; usages : ateliers, recettes, coûts
   for (const b of rules.builds) {
     if (b.extractor) get(b.extractor.item)?.sources.push({ kind: "post", label: b.name, perMin: b.extractor.perMin, ref: b.id });
@@ -167,7 +172,10 @@ export function chain(rules: Rules): ChainResult {
         get(s.id)?.uses.push({ kind: "workshop", label: b.name, perMin: r1((s.n * 60) / b.workshop.seconds), n: s.n, ref: b.id });
       }
     }
+    const x = b.workshop?.aux;
+    if (x) get(x.item)?.uses.push({ kind: "workshop", label: b.name, perMin: r1((x.n * 60) / b.workshop!.seconds), n: x.n, ref: b.id });
     for (const s of b.cost ?? []) get(s.id)?.uses.push({ kind: "build", label: b.name, perMin: null, n: s.n, ref: b.id });
+    if (b.planter) get(b.planter.item)?.uses.push({ kind: "build", label: `${b.name} (plante)`, perMin: b.planter.perMin, n: 1, ref: b.id });
   }
   for (const r of rules.recipes) {
     get(r.out?.id)?.sources.push({ kind: "recipe", label: r.at === "hand" ? `${r.name} (à la main)` : r.name, perMin: r1((r.out.n * 60) / r.seconds), ref: r.id });
@@ -260,6 +268,7 @@ export function balanceIssues(rules: Rules): BalanceIssue[] {
   const ageUps = new Set(rules.builds.filter((b) => b.ageUp !== undefined).map((b) => b.ageUp));
   const opened = new Set(rules.unlocks.flatMap((u) => u.effects?.builds ?? []));
   for (const b of rules.builds) {
+    if (b.salvage) continue; // a wreck is never in the menu: the start places it
     if (b.age > rules.age && !ageUps.has(b.age)) {
       out.push({ code: "age_jamais", section: "builds", id: b.id, text: `${b.name} demande l'âge ${b.age}, mais aucun bâtiment ne donne cet âge.` });
     }

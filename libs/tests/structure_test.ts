@@ -78,7 +78,6 @@ const KNOWN: string[] = [
   "apps/game-world3d/web/effects.ts  =>  libs/3d-web/look/light.ts",
   "apps/game-world3d/web/flora.ts  =>  libs/3d-web/look/leaves.ts",
   "apps/game-world3d/web/flora.ts  =>  libs/3d-web/look/light.ts",
-  "apps/game-world3d/web/game/badges.ts  =>  three",
   "apps/game-world3d/web/game/buildIcons.ts  =>  three",
   "apps/game-world3d/web/game/flags.ts  =>  three",
   "apps/game-world3d/web/game/gameView.ts  =>  three",

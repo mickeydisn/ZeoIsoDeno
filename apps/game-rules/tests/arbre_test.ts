@@ -92,8 +92,8 @@ Deno.test("recherches : chaque bâtiment de l'âge 2 et 3 attend sa recherche, e
   // une recherche de l'âge 3 attend l'âge 3
   const early = sim({ ...s, age: 2 }, { type: "research", unlock: "cuivre" });
   assertEquals((early.events[0] as { reason: string }).reason, "needs_first");
-  // la sève, la suie, l'ocre et le métal sont les seules choses des coûts de recherche
-  const vials = new Set(["tablet", "bark", "soot", "scroll"]);
+  // la sève, la suie, l'ocre, le métal et (cuisson, élevage) un peu de nourriture sont les seules choses des coûts de recherche
+  const vials = new Set(["tablet", "bark", "soot", "scroll", "root", "smoked_meat"]); // + the food of the two cooking researches
   assertEquals(R.unlocks.filter((u) => u.cost.some((c) => !vials.has(c.id))).map((u) => u.id), []);
   s = { ...s, unlocks: ["terre_cuite"] };
   assert(open(s).includes("kiln") && open(s).includes("grinder") && open(s).includes("claypit"));
@@ -104,13 +104,13 @@ Deno.test("minerais : fer, charbon, argile et cuivre refusés à la main sans le
   const hit = (st: GameState, label: string) => sim(st, { type: "harvest", x: 1, y: 1, sheet: "VoxRock", label });
   for (const [label, item] of [["vox_ore_iron", "iron_ore"], ["vox_ore_coal", "coal"], ["vox_ore_clay", "clay"], ["vox_ore_copper", "copper_ore"]]) {
     const r = hit(s, label);
-    assertEquals((r.events[0] as { reason: string }).reason, "ore_unknown", label);
+    assertEquals((r.events.find((e) => e.type === "refused") as { reason: string }).reason, "ore_unknown", label);
     assert(r.state.seen.includes(item));
   }
   assertEquals(hit(s, "vox_ore_stone").events.some((e) => e.type === "gesture"), true);
   // m_ironfind : on est allé toucher le fer
   let t = s;
-  for (const id of ["m_wood", "m_stone", "m_slab", "m_rope", "m_axe", "m_fire", "m_hut", "m_citizen", "m_pile", "m_post", "m_path", "m_tablet", "m_research", "m_school", "m_bridge"]) t = { ...t, done: [...t.done, id] };
+  for (const id of ["m_capsule", "m_wood", "m_stone", "m_slab", "m_rope", "m_axe", "m_pick", "m_knife", "m_fire", "m_hut", "m_citizen", "m_pile", "m_post", "m_path", "m_tablet", "m_research", "m_school", "m_bridge"]) t = { ...t, done: [...t.done, id] };
   assert(!t.done.includes("m_ironfind"));
   t = hit(t, "vox_ore_iron").state;
   t = sim(t, { type: "move", x: 0, y: 0 }).state; // une action quelconque : les quêtes se relisent

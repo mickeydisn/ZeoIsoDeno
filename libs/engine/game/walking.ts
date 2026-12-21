@@ -50,8 +50,8 @@ export function housesBonus(s: GameState, rules: Rules): number {
 }
 
 /** The research that makes a fed village work faster: { item eaten, bonus }, or null. */
-export function fedEffect(s: GameState, rules: Rules): { item: string; bonus: number } | null {
-  let best: { item: string; bonus: number } | null = null;
+export function fedEffect(s: GameState, rules: Rules): { item: string; bonus: number; slow?: number } | null {
+  let best: { item: string; bonus: number; slow?: number } | null = null;
   for (const id of s.unlocks) {
     const f = unlockOf(rules, id)?.effects.fed;
     if (f && (!best || f.bonus > best.bonus)) best = f;
@@ -62,7 +62,9 @@ export function fedEffect(s: GameState, rules: Rules): { item: string; bonus: nu
 /** 1, or 1 + the bonus while the village is fed. It speeds up the posts and the workshops. */
 export function fedFactor(s: GameState, rules: Rules): number {
   const f = fedEffect(s, rules);
-  return f && (s.fedUntil ?? 0) > s.time ? 1 + f.bonus : 1;
+  if (!f) return 1;
+  if ((s.fedUntil ?? 0) > s.time) return 1 + f.bonus;
+  return 1 - (f.slow ?? 0); // a hungry village slows down (never worse than that, nobody dies)
 }
 
 /** How many tiles of water one path may cross: the setting, or more with a bridge research. */

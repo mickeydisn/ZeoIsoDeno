@@ -142,6 +142,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       built: e.built === true,
       store: stacks(e.store, "placed.store"),
       input: stacks(e.input, "placed.input"),
+      ...(e.by !== undefined ? { by: stacks(e.by, "placed.by") } : {}),
       worker: isNum(e.worker) ? e.worker : null,
       supply: isNum(e.supply) ? e.supply : null,
       ...(cleanConf(e.conf) ? { conf: cleanConf(e.conf) } : {}),
@@ -221,6 +222,15 @@ export function parse(text: string): { state: GameState | null; problems: string
   }
 
   // the counters of the flow view: a few numbers per path tile that carriers used in the last minutes (they fade, see conf.ts)
+  // the plants a nursery put in the ground (absent in an old save: none)
+  const planted: Record<string, { t: number; sheet: string; label: string }> = {};
+  if (isObj(r.planted)) {
+    for (const [k, e] of Object.entries(r.planted)) {
+      if (TILE_KEY.test(k) && isObj(e) && isNum(e.t) && typeof e.sheet === "string" && typeof e.label === "string") {
+        planted[k] = { t: e.t, sheet: e.sheet, label: e.label };
+      }
+    }
+  }
   const traffic: Record<string, [number, number]> = {};
   if (isObj(r.traffic)) {
     for (const [k, e] of Object.entries(r.traffic)) {
@@ -269,6 +279,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     studies: strings(r.studies, "studies").filter((u, i, all) => all.indexOf(u) === i),
     seen: strings(r.seen, "seen"),
     ...(isNum(r.fedUntil) ? { fedUntil: r.fedUntil } : {}),
+    ...(Object.keys(planted).length ? { planted } : {}),
     ...(Object.keys(traffic).length ? { traffic } : {}),
     ...(trips.length ? { trips } : {}),
     ...(Object.keys(kept).length ? { kept } : {}),
@@ -279,6 +290,12 @@ export function parse(text: string): { state: GameState | null; problems: string
       recent,
     },
     done: strings(r.done, "done"),
+    ...(isObj(r.order) && typeof r.order.id === "string"
+      ? { order: { id: r.order.id, held: isNum(r.order.held) ? Math.max(0, r.order.held) : 0 } }
+      : {}),
+    ...(r.offer !== undefined ? { offer: strings(r.offer, "offer") } : {}),
+    ...(isNum(r.plansRefused) ? { plansRefused: Math.max(0, Math.floor(r.plansRefused)) } : {}),
+    ...(r.ordersDone !== undefined ? { ordersDone: strings(r.ordersDone, "ordersDone") } : {}),
     unlocks: strings(r.unlocks, "unlocks"),
     lastGesture: isNum(r.lastGesture) ? r.lastGesture : -1e9,
   };
