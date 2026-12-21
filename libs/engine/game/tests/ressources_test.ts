@@ -43,7 +43,7 @@ function put(s: GameState, build: string, x: number, y: number, view?: WorldView
 
 /** Un hameau le long de la rue y = 0 : trois huttes, un feu, puis les bâtiments demandés. */
 function hamlet(parts: [name: string, build: string, x: number, view?: WorldView][]) {
-  let s = give(newGame(R, { seed: 5, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } }), { wood: 100, stone: 100, fiber: 60, rope: 40, plank: 200, cutstone: 120, brick: 0 });
+  let s = give(newGame(R, { seed: 5, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } }), { wood: 100, stone: 100, fiber: 60, rope: 40, plank: 200, cutstone: 120, brick: 0, bucket: 10, peg: 10, thatch: 10, pot: 10, hinge: 10, wheel: 10, lamp: 10 });
   // l'âge 2, la hotte et les mines sont déjà là
   s = { ...s, age: 2, unlocks: ["hotte", "grenier", "charbon", "terre_cuite", "mines", "tissage", "goudron"] };
   const id: Record<string, number> = {};

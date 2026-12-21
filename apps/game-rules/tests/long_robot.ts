@@ -92,13 +92,31 @@ function joinNetwork(bot: Bot, id: number) {
   }
 }
 
+/** A piece the player makes by hand or on the slab (peg, bucket, pot, hinge...): the raw inputs from the plants, the made ones from the reserve. */
+function handMade(bot: Bot, pile: number, rec: Bot["rules"]["recipes"][number], n: number, why: string) {
+  const times = Math.ceil((n - count(bot.s.inventory, rec.out.id)) / rec.out.n);
+  if (times <= 0) return;
+  for (const c of rec.in) {
+    if (bot.sources(c.id).length || c.id === "rope") bot.ensure(c.id, c.n * times);
+    else fetch(bot, pile, c.id, c.n * times, why);
+  }
+  if (rec.at === "slab") bot.craftAtSlab(rec.id, times);
+  else bot.send({ type: "craft", recipe: rec.id, n: times });
+  bot.waitUntil(() => count(bot.s.inventory, rec.out.id) >= n, 120);
+}
+
 /** Builds `build` once the camp has made what it costs: raw things by hand, made things from the reserve. */
 function make(bot: Bot, pile: number, build: string, near: { x: number; y: number }, link = true): number {
   const def = bot.rules.builds.find((b) => b.id === build)!;
   const raw = ["wood", "stone", "fiber"];
   const tm = bot.time;
   emptyBag(bot, pile, ["tablet"]);
-  for (const c of def.cost) if (!raw.includes(c.id) && c.id !== "rope" && c.id !== "tablet") fetch(bot, pile, c.id, c.n, build);
+  for (const c of def.cost) {
+    if (raw.includes(c.id) || c.id === "rope" || c.id === "tablet") continue;
+    const hand = bot.rules.recipes.find((r) => r.out.id === c.id && (r.at === "hand" || r.at === "slab"));
+    if (hand && !bot.sources(c.id).length) handMade(bot, pile, hand, c.n, build);
+    else fetch(bot, pile, c.id, c.n, build);
+  }
   const tf = bot.time;
   let id: number;
   try {

@@ -148,7 +148,7 @@ export class Bot {
   }
 
   /** The plants alive that give `item`, nearest first. */
-  private sources(item: string): Plant[] {
+  sources(item: string): Plant[] {
     return this.plants
       .filter((p) => this.alive(p) && harvestRuleFor(this.rules, p.sheet, p.label)?.gives?.id === item)
       .sort((a, b) => dist(a, this.pos) - dist(b, this.pos));

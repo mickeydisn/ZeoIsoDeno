@@ -69,7 +69,14 @@
     { "id": "pickaxe", "name": "Pioche de silex", "stack": 1, "tool": true },
     { "id": "knife", "name": "Couteau de silex", "stack": 1, "tool": true },
     { "id": "torch", "name": "Torche", "stack": 20, "color": "#F0A030" },
-    { "id": "basket", "name": "Panier", "stack": 20, "color": "#B58A52" }
+    { "id": "basket", "name": "Panier", "stack": 20, "color": "#B58A52" },
+    { "id": "peg", "name": "Piquet", "stack": 20, "color": "#9C6B3F" },
+    { "id": "thatch", "name": "Chaume", "stack": 20, "color": "#D2B35E" },
+    { "id": "bucket", "name": "Seau", "stack": 20, "color": "#8A6A44" },
+    { "id": "pot", "name": "Pot d'argile", "stack": 20, "color": "#B5683F" },
+    { "id": "hinge", "name": "Charnière", "stack": 20, "color": "#8E959B" },
+    { "id": "wheel", "name": "Roue", "stack": 20, "color": "#A57A4A" },
+    { "id": "lamp", "name": "Lampe à huile", "stack": 20, "color": "#E0A040" }
   ],
   "recipes": [
     {
@@ -127,6 +134,62 @@
       "in": [{ "id": "fiber", "n": 6 }, { "id": "rope", "n": 1 }],
       "out": { "id": "basket", "n": 1 },
       "seconds": 5
+    },
+    {
+      "id": "peg",
+      "name": "Piquet",
+      "at": "slab",
+      "in": [{ "id": "wood", "n": 1 }, { "id": "stone", "n": 1 }],
+      "out": { "id": "peg", "n": 3 },
+      "seconds": 2
+    },
+    {
+      "id": "thatch",
+      "name": "Chaume",
+      "at": "slab",
+      "in": [{ "id": "fiber", "n": 3 }],
+      "out": { "id": "thatch", "n": 2 },
+      "seconds": 3
+    },
+    {
+      "id": "bucket",
+      "name": "Seau",
+      "at": "slab",
+      "in": [{ "id": "wood", "n": 2 }, { "id": "rope", "n": 1 }],
+      "out": { "id": "bucket", "n": 1 },
+      "seconds": 4
+    },
+    {
+      "id": "pot",
+      "name": "Pot d'argile",
+      "at": "slab",
+      "in": [{ "id": "clay", "n": 3 }],
+      "out": { "id": "pot", "n": 1 },
+      "seconds": 4
+    },
+    {
+      "id": "hinge",
+      "name": "Charnière",
+      "at": "slab",
+      "in": [{ "id": "iron_ingot", "n": 1 }],
+      "out": { "id": "hinge", "n": 2 },
+      "seconds": 4
+    },
+    {
+      "id": "wheel",
+      "name": "Roue",
+      "at": "slab",
+      "in": [{ "id": "plank", "n": 3 }, { "id": "rope", "n": 1 }, { "id": "nail", "n": 2 }],
+      "out": { "id": "wheel", "n": 1 },
+      "seconds": 6
+    },
+    {
+      "id": "lamp",
+      "name": "Lampe à huile",
+      "at": "slab",
+      "in": [{ "id": "clay", "n": 1 }, { "id": "resin", "n": 1 }, { "id": "fiber", "n": 1 }],
+      "out": { "id": "lamp", "n": 1 },
+      "seconds": 4
     }
   ],
   "harvest": [
@@ -459,7 +522,13 @@
       "role": "house",
       "age": 2,
       "seconds": 5,
-      "cost": [{ "id": "plank", "n": 8 }, { "id": "stone", "n": 4 }, { "id": "rope", "n": 2 }],
+      "cost": [
+        { "id": "plank", "n": 8 },
+        { "id": "stone", "n": 4 },
+        { "id": "rope", "n": 2 },
+        { "id": "peg", "n": 2 },
+        { "id": "thatch", "n": 1 }
+      ],
       "houses": 3
     },
     {
@@ -470,7 +539,13 @@
       "role": "house",
       "age": 2,
       "seconds": 6,
-      "cost": [{ "id": "plank", "n": 10 }, { "id": "stone", "n": 6 }, { "id": "rope", "n": 3 }],
+      "cost": [
+        { "id": "plank", "n": 10 },
+        { "id": "stone", "n": 6 },
+        { "id": "rope", "n": 3 },
+        { "id": "peg", "n": 3 },
+        { "id": "thatch", "n": 2 }
+      ],
       "houses": 4
     },
     {
@@ -553,7 +628,7 @@
       "role": "relay",
       "age": 2,
       "seconds": 5,
-      "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 2 }],
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 2 }, { "id": "peg", "n": 4 }],
       "porters": 2
     },
     {
@@ -616,7 +691,12 @@
       "role": "post",
       "age": 2,
       "seconds": 6,
-      "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }, { "id": "rope", "n": 3 }],
+      "cost": [
+        { "id": "plank", "n": 8 },
+        { "id": "cutstone", "n": 4 },
+        { "id": "rope", "n": 3 },
+        { "id": "bucket", "n": 1 }
+      ],
       "places": 4,
       "extractor": { "item": "clay", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_clay" }
     },
@@ -646,7 +726,7 @@
       "role": "workshop",
       "age": 2,
       "seconds": 6,
-      "cost": [{ "id": "plank", "n": 8 }, { "id": "stone", "n": 4 }],
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "stone", "n": 4 }, { "id": "pot", "n": 1 }],
       "places": 2,
       "workshop": {
         "in": [{ "id": "coal", "n": 1 }, { "id": "clay", "n": 1 }],
@@ -694,7 +774,7 @@
       "role": "post",
       "age": 2,
       "seconds": 4,
-      "cost": [{ "id": "plank", "n": 4 }, { "id": "rope", "n": 2 }],
+      "cost": [{ "id": "plank", "n": 4 }, { "id": "rope", "n": 2 }, { "id": "bucket", "n": 1 }],
       "places": 3,
       "extractor": { "item": "resin", "perMin": 6, "need": 6, "radius": 5, "fewCode": "few_pines" }
     },
@@ -706,7 +786,7 @@
       "role": "workshop",
       "age": 2,
       "seconds": 6,
-      "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 6 }],
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 6 }, { "id": "bucket", "n": 2 }],
       "places": 2,
       "workshop": {
         "in": [{ "id": "resin", "n": 2 }, { "id": "coal", "n": 1 }],
@@ -790,7 +870,12 @@
       "role": "workshop",
       "age": 3,
       "seconds": 8,
-      "cost": [{ "id": "plank", "n": 20 }, { "id": "brick", "n": 10 }, { "id": "iron_ingot", "n": 5 }],
+      "cost": [
+        { "id": "plank", "n": 20 },
+        { "id": "brick", "n": 10 },
+        { "id": "iron_ingot", "n": 5 },
+        { "id": "lamp", "n": 2 }
+      ],
       "places": 2,
       "workshop": {
         "in": [{ "id": "cloth", "n": 1 }, { "id": "copper_ingot", "n": 1 }],
@@ -844,7 +929,12 @@
       "role": "house",
       "age": 3,
       "seconds": 8,
-      "cost": [{ "id": "beam", "n": 10 }, { "id": "brick", "n": 12 }, { "id": "plank", "n": 6 }],
+      "cost": [
+        { "id": "beam", "n": 10 },
+        { "id": "brick", "n": 12 },
+        { "id": "plank", "n": 6 },
+        { "id": "hinge", "n": 4 }
+      ],
       "houses": 5
     },
     {
@@ -867,7 +957,12 @@
       "role": "workshop",
       "age": 3,
       "seconds": 7,
-      "cost": [{ "id": "brick", "n": 15 }, { "id": "cutstone", "n": 8 }, { "id": "plank", "n": 6 }],
+      "cost": [
+        { "id": "brick", "n": 15 },
+        { "id": "cutstone", "n": 8 },
+        { "id": "plank", "n": 6 },
+        { "id": "pot", "n": 2 }
+      ],
       "places": 2,
       "workshop": {
         "in": [{ "id": "grain", "n": 2 }, { "id": "wood", "n": 1 }],
@@ -885,7 +980,12 @@
       "role": "depot",
       "age": 3,
       "seconds": 10,
-      "cost": [{ "id": "beam", "n": 20 }, { "id": "brick", "n": 30 }, { "id": "cutstone", "n": 20 }],
+      "cost": [
+        { "id": "beam", "n": 20 },
+        { "id": "brick", "n": 30 },
+        { "id": "cutstone", "n": 20 },
+        { "id": "hinge", "n": 6 }
+      ],
       "capacity": 600
     },
     {
@@ -896,7 +996,12 @@
       "role": "other",
       "age": 3,
       "seconds": 10,
-      "cost": [{ "id": "beam", "n": 12 }, { "id": "tar", "n": 10 }, { "id": "copper_ingot", "n": 5 }],
+      "cost": [
+        { "id": "beam", "n": 12 },
+        { "id": "tar", "n": 10 },
+        { "id": "copper_ingot", "n": 5 },
+        { "id": "wheel", "n": 2 }
+      ],
       "needWater": true,
       "boost": { "radius": 5, "bonus": 0.5 }
     },
@@ -2050,7 +2155,14 @@
     "item_use_torch": "Éclaire les mines : la mine de cuivre en demande.",
     "item_use_basket": "Le grenier en demande : on y range le grain et le lin.",
     "tuto_capsule": "Ta capsule",
-    "tuto_capsule_do": "Ta capsule est écrasée, tu n'as rien d'autre. Approche-toi et tiens {key} pour la fouiller : métal, corde, torches, rations."
+    "tuto_capsule_do": "Ta capsule est écrasée, tu n'as rien d'autre. Approche-toi et tiens {key} pour la fouiller : métal, corde, torches, rations.",
+    "item_use_peg": "Un piquet : il marque et tient les fondations des cabanes et des relais.",
+    "item_use_thatch": "Du chaume : le toit des cabanes.",
+    "item_use_bucket": "Un seau : les fosses d'argile, de résine et de goudron en demandent.",
+    "item_use_pot": "Un pot d'argile : le moulin et le four à pain en demandent.",
+    "item_use_hinge": "Une charnière : portes et volets de la maison à colombages et de l'entrepôt.",
+    "item_use_wheel": "Une roue : la roue à eau en demande deux.",
+    "item_use_lamp": "Une lampe à huile : le scriptorium en demande pour lire le soir."
   },
   "start": { "wreck": { "build": "capsule", "dx": 2, "dy": 0 } }
 }
