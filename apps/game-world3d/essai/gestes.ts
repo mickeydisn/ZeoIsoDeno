@@ -247,7 +247,8 @@ try {
     await ev(() => { const m = document.querySelector(".jeu-msg"); if (m) { m.textContent = ""; m.className = "jeu-msg"; } });
     await drag([[tree.x - 1.5, tree.y + 0.5], [tree.x + 2.5, tree.y + 0.5]], { shift: true, shotBefore: "route-05-case-rouge" });
     const msg2 = await ev(() => document.querySelector(".jeu-msg")?.textContent);
-    check("arbre sur le trajet : rien posé, la raison est dite", (await nPaths()) === nT && /arbre|rocher/i.test(msg2 ?? ""), msg2);
+    // trees no longer block a trail: it is laid under the tree, with no refusal (a rock or water still refuses)
+    check("arbre sur le trajet : le sentier passe, sans refus", (await nPaths()) > nT && !/arbre|rocher|sol/i.test(msg2 ?? ""), [(await nPaths()) - nT, msg2]);
   } else console.log("pas d'arbre isolé trouvé pour le test de la case rouge");
   // effacer : clic droit glissé (même geste, en rouge)
   const nE = await nPaths();
