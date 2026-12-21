@@ -65,6 +65,15 @@ interface Walker {
   load: THREE.Mesh;
 }
 
+/** A patch of tiles on the ground, seen through what stands on it. */
+function flat(color: number, opacity: number): THREE.Mesh {
+  const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
+  m.renderOrder = 14;
+  m.frustumCulled = false;
+  m.visible = false;
+  return m;
+}
+
 export class Works {
   readonly group = new THREE.Group();
   private shown = new Map<number, Shown>();
@@ -77,6 +86,9 @@ export class Works {
   private ghostMesh: THREE.Mesh | null = null;
   private ghostKey = "";
   private ghostMat = new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.72, depthWrite: false });
+  private zoneArea = flat(0x6fc4ff, 0.16);
+  private zoneMarks = flat(0xffd36b, 0.42);
+  private zoneEdge = flat(0x9ad8ff, 0.95);
   private ghostCells = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.35, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
   /** Le tracé en cours : rondins fantômes bleus, cases rouges, contour vert des bâtiments reliés. */
   private routeLogs: THREE.InstancedMesh | null = null;
@@ -102,7 +114,7 @@ export class Works {
     this.goodCells.renderOrder = 16;
     this.goodCells.frustumCulled = false;
     this.goodCells.visible = false;
-    this.group.add(this.fires.group, this.badges.group, this.ghostCells, this.goodCells, this.linkBox);
+    this.group.add(this.fires.group, this.badges.group, this.ghostCells, this.goodCells, this.linkBox, this.zoneArea, this.zoneMarks, this.zoneEdge);
   }
 
   /** Lowest, highest and mean ground of a set of tiles, and whether water or a building of the world is there. Null: not loaded. */
@@ -160,6 +172,43 @@ export class Works {
     this.ghostMesh.position.set(cells[0].x + 0.5, g.y + 0.03 + g.slope * 0.35, cells[0].y + 0.5);
     this.ghostMat.color.setHex(ok ? 0x86e86a : 0xff5a48);
     this.squares(cells, ok ? 0x86e86a : 0xff5a48);
+  }
+
+  /**
+   * What a building reaches (null: nothing): its area as one tinted patch with a border that follows the tiles, the
+   * tiles where there is something to take, brighter, and a frame round each building it is linked to.
+   */
+  zone(z: { area: Point[]; marks: Point[]; links: Point[][] } | null): void {
+    this.zoneArea.visible = this.zoneMarks.visible = this.zoneEdge.visible = !!z;
+    if (!z) return;
+    const h = (x: number, y: number) => (this.world.groundAt(x, y)?.y ?? 0) + 0.05;
+    const patch = (cells: Point[], m: number) => {
+      const pos: number[] = [];
+      for (const c of cells) {
+        const a = c.x + m, b = c.y + m, d = c.x + 1 - m, e = c.y + 1 - m;
+        for (const [x, y] of [[a, b], [a, e], [d, e], [a, b], [d, e], [d, b]]) pos.push(x, h(x, y), y);
+      }
+      return new THREE.Float32BufferAttribute(pos, 3);
+    };
+    this.zoneArea.geometry.setAttribute("position", patch(z.area, 0));
+    this.zoneMarks.geometry.setAttribute("position", patch(z.marks, 0.12));
+    const line: number[] = [], w = 0.05;
+    // the border: a thin strip on each side of a tile that has no neighbour in the set
+    const border = (cells: Point[]) => {
+      const inside = new Set(cells.map((c) => tileKey(c.x, c.y)));
+      const strip = (x0: number, y0: number, x1: number, y1: number) => {
+        for (const [x, y] of [[x0, y0], [x0, y1], [x1, y1], [x0, y0], [x1, y1], [x1, y0]]) line.push(x, h(x, y) + 0.02, y);
+      };
+      for (const { x, y } of cells) {
+        if (!inside.has(tileKey(x, y - 1))) strip(x - w, y - w, x + 1 + w, y + w);
+        if (!inside.has(tileKey(x, y + 1))) strip(x - w, y + 1 - w, x + 1 + w, y + 1 + w);
+        if (!inside.has(tileKey(x - 1, y))) strip(x - w, y - w, x + w, y + 1 + w);
+        if (!inside.has(tileKey(x + 1, y))) strip(x + 1 - w, y - w, x + 1 + w, y + 1 + w);
+      }
+    };
+    border(z.area);
+    z.links.forEach(border);
+    this.zoneEdge.geometry.setAttribute("position", new THREE.Float32BufferAttribute(line, 3));
   }
 
   /** Coloured tiles on the ground (under the ghost, or where a path is about to go). */

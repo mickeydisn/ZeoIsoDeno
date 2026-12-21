@@ -5,7 +5,7 @@
  * right side of the bag (bagWindow.ts). It shows and asks; the rules decide.
  */
 import { h } from "../../../../libs/web/dom.ts";
-import { flows } from "@iso-engine/game/flows.ts";
+import { flows, placesOf } from "@iso-engine/game/flows.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import type { BuildDef, GameState, Placed, Rules, Stack } from "@iso-engine/game/types.ts";
 import { postsFactor } from "@iso-engine/game/walking.ts";
@@ -56,7 +56,9 @@ export function machineBody(s: GameState, rules: Rules, say: Say, p: Placed): HT
     const now = f.producedPerMin, part = Math.min(1, now / most);
     out.push(h("h3", {}, say("ui_pace")), h("div", { class: "pace" }, h("div", { class: "fill" }, h("i", { style: { width: `${Math.round(part * 100)}%` } })), h("b", {}, say("ui_pace_n", { n: now.toLocaleString("fr-FR"), max: most.toLocaleString("fr-FR") }))));
   }
-  out.push(h("h3", {}, say("ui_workers")), h("div", { class: "stats" }, ...(people.length ? people.map((z) => row(z.name, z.why ? say(z.why.code, z.why.vars) : z.carry?.n ? say("ui_carries", { n: z.carry.n, item: nameOf(rules, z.carry.id) }) : say(z.phase === "toPost" ? "ui_on_way" : "ui_at_work"))) : [row(say("ui_nobody"), "")])));
+  const places = placesOf(def), facts = def.extractor ? [say("ui_reach", { n: def.extractor.radius })] : [];
+  if (facts.length) out.push(h("p", { class: "help" }, facts.join(" · ")));
+  out.push(h("h3", {}, `${say("ui_workers")} : ${people.length} / ${places}`), h("div", { class: "stats" }, ...(people.length ? people.map((z) => row(z.name, z.why ? say(z.why.code, z.why.vars) : z.carry?.n ? say("ui_carries", { n: z.carry.n, item: nameOf(rules, z.carry.id) }) : say(z.phase === "toPost" ? "ui_on_way" : "ui_at_work"))) : [row(say("ui_nobody"), "")])));
   return out;
 }
 

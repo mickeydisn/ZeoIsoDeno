@@ -103,6 +103,7 @@
 .jeu-tip { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; padding: 6px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; white-space: nowrap; }
 .jeu-tip[hidden] { display: none; }
 .jeu-tip em { font-style: normal; color: var(--dim); font-size: 14px; }
+.jeu-tip .more { color: #bfe4ff; }
 .jeu-tip.far { border-color: #a5513f; }
 .jeu-tip.far em { color: var(--bad); }
 .jeu-hold { position: absolute; left: 0; top: 0; width: 44px; height: 8px; border: 1px solid #2a2118; background: linear-gradient(90deg, #ffd36b var(--w, 0%), rgba(0, 0, 0, .55) 0); }

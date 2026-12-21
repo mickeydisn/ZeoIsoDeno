@@ -7,6 +7,7 @@
  * follows the mouse. It shows and asks; the rules decide.
  */
 import { h } from "../../../../libs/web/dom.ts";
+import { placesOf } from "@iso-engine/game/flows.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
@@ -248,7 +249,8 @@ export class BagWindow {
   private buildCard(s: GameState, b: BuildDef): HTMLElement[] {
     const w = b.workshop, out = w?.out[0], ex = b.extractor;
     const does = ex ? this.say("ui_rate", { n: ex.perMin, item: nameOf(this.rules, ex.item) }) : w && out ? `${w.in.map((i) => `${i.n} ${nameOf(this.rules, i.id)}`).join(" + ")} → ${out.n} ${nameOf(this.rules, out.id)}` : b.houses ? this.say("ui_houses", { n: b.houses }) : b.capacity ? this.say("ui_holds", { n: b.capacity }) : "";
-    return [h("h4", {}, b.name), ...(does ? [h("p", {}, does)] : []), ...this.costs(s, b.cost), ((shut) => h("p", { class: shut ? "shut" : "dim" }, shut || this.say("ui_click_place")))(this.opener(s, b))];
+    const places = placesOf(b), facts = [...(ex ? [this.say("ui_reach", { n: ex.radius })] : []), ...(places ? [this.say("ui_places_max", { n: places })] : [])];
+    return [h("h4", {}, b.name), ...(does ? [h("p", {}, does)] : []), ...facts.map((t) => h("p", { class: "dim" }, t)), ...this.costs(s, b.cost), ((shut) => h("p", { class: shut ? "shut" : "dim" }, shut || this.say("ui_click_place")))(this.opener(s, b))];
   }
 
   // ---------- clicks ----------

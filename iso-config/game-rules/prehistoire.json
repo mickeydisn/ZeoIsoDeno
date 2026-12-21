@@ -1261,6 +1261,11 @@
     "ui_carries": "porte {n} {item}",
     "ui_on_way": "en route",
     "ui_at_work": "au travail",
-    "ui_machine_hint": "Ctrl + clic sur un bâtiment : tout y mettre et tout prendre, sans ouvrir la fenêtre."
+    "ui_machine_hint": "Ctrl + clic sur un bâtiment : tout y mettre et tout prendre, sans ouvrir la fenêtre.",
+    "ui_reach": "Portée : {n} cases tout autour",
+    "ui_reach_has": "Dans la zone : {pieces} {item} sur {n} cases",
+    "ui_linked": "Bâtiments reliés par un sentier : {n}",
+    "ui_places": "Places de travail : {n} sur {max}",
+    "ui_places_max": "Places de travail : {n}"
   }
 }

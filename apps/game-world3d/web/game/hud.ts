@@ -50,6 +50,8 @@ export interface Tip {
   hint: string;
   far: boolean;
   item: string | null;
+  /** More lines: what the building reaches, the places to work. */
+  more?: string[];
 }
 
 const MESSAGE_SECONDS = 4;
@@ -303,7 +305,7 @@ export class Hud {
     if (this.signs.get("tip") !== key) {
       this.signs.set("tip", key);
       this.tipEl.className = `jeu-tip${t.far ? " far" : ""}`;
-      this.tipEl.replaceChildren(h("b", {}, t.name), h("span", {}, t.gives), h("em", {}, t.hint));
+      this.tipEl.replaceChildren(h("b", {}, t.name), h("span", {}, t.gives), ...(t.more ?? []).map((line) => h("span", { class: "more" }, line)), h("em", {}, t.hint));
     }
     this.tipEl.style.transform = `translate(${Math.round(x + 18)}px, ${Math.round(y + 18)}px)`;
   }

@@ -12,11 +12,11 @@
 import * as THREE from "three";
 import { fetchJson } from "../../../../libs/web/http.ts";
 import { checkRules, harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.ts";
-import { flows } from "@iso-engine/game/flows.ts";
-import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
+import { flows, placesOf, reachOf } from "@iso-engine/game/flows.ts";
+import { centerOf, linked, tileKey } from "@iso-engine/game/graph.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { reduce } from "@iso-engine/game/state.ts";
-import type { Action, GameEvent, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
+import type { Action, BuildDef, GameEvent, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { ChunkWorld, PlantRef } from "../chunks.ts";
 import { footprintSize } from "../placeable.ts";
 import { isOre } from "../flora.ts";
@@ -78,6 +78,8 @@ export class GameView {
   private view: WorldView;
   readonly works: Works;
   private tool: Tool | null = null;
+  /** What `showReach` shows now. */
+  private reach: { key: string; lines: string[] } = { key: "", lines: [] };
   tutorial: TutorialView | null = null;
   /** The nearest source of what the tutorial asks for, looked for once a second. */
   private source: { item: string; at: number; tile: Point | null } | null = null;
@@ -401,7 +403,7 @@ export class GameView {
       this.works.ghost(t.model, a.cells, a.r, !no);
     }
     const def = rules.builds.find((b) => b.id === t.id)!;
-    hud.tip({ name: def.name, gives: this.ghostWhy || say(rules, "ui_place_ok"), hint: "", far: !!this.ghostWhy, item: null }, mx, my);
+    hud.tip({ name: def.name, gives: this.ghostWhy || say(rules, "ui_place_ok"), hint: "", far: !!this.ghostWhy, item: null, more: this.showReach(def, a.cells ?? []) }, mx, my);
   }
 
   /** Le monde vu par le calcul du tracé : bâtiments, chemins, sol, eau, pont. */
@@ -498,6 +500,38 @@ export class GameView {
     return hasWindow(this.rules!.builds.find((b) => b.id === p.build));
   }
 
+  /**
+   * Shows on the ground what a building reaches (`p`: it stands; else it is in hand over `cells`), and says it: the
+   * width of its area, what there is to take in it, the places to work. Looked at again when it moves, or each second.
+   */
+  private showReach(def: BuildDef | null, cells: Point[], p: Placed | null = null): string[] {
+    const s = this.session?.state, rules = this.rules;
+    if (!def || !s || !rules || !cells.length) {
+      if (this.reach.key) this.works.zone(null);
+      this.reach = { key: "", lines: [] };
+      return [];
+    }
+    const key = `${def.id}|${p?.id ?? ""}|${cells[0].x},${cells[0].y}|${cells.length}|${Math.floor(s.time)}`;
+    if (key === this.reach.key) return this.reach.lines;
+    const ex = def.extractor, lines: string[] = [], area: Point[] = [], links: Point[][] = [];
+    let marks: Point[] = [];
+    if (ex) {
+      const mid = centerOf({ x: cells[0].x, y: cells[0].y, cells } as Placed), found = reachOf(s, rules, mid, ex, this.view), r = ex.radius;
+      for (let y = Math.floor(mid.y - r); y <= Math.ceil(mid.y + r); y++) for (let x = Math.floor(mid.x - r); x <= Math.ceil(mid.x + r); x++) if (Math.hypot(x - mid.x, y - mid.y) <= r) area.push({ x, y });
+      marks = found.tiles;
+      lines.push(say(rules, "ui_reach", { n: r }), say(rules, "ui_reach_has", { n: found.tiles.length, pieces: found.pieces.toLocaleString("fr-FR"), item: nameOf(rules, ex.item) }));
+    } else if (p && (def.role === "relay" || def.role === "depot" || def.workshop)) {
+      const near = s.placed.filter((q) => q.id !== p.id && q.built && (rules.builds.find((b) => b.id === q.build)?.role ?? "other") !== "totem" && linked(s, p.id, q.id));
+      links.push(...near.map((q) => q.cells));
+      lines.push(say(rules, "ui_linked", { n: near.length }));
+    }
+    const places = placesOf(def);
+    if (places) lines.push(say(rules, "ui_places", { n: p ? s.citizens.filter((z) => z.job === p.id).length : 0, max: places }));
+    this.works.zone(area.length || links.length ? { area, marks, links } : null);
+    this.reach = { key, lines };
+    return lines;
+  }
+
   /** Ctrl + click: all that the building takes goes in and what it made comes out; with the right button a reserve is emptied. */
   private swap(p: Placed, out: boolean): void {
     const s = this.session!, def = this.rules!.builds.find((b) => b.id === p.build);
@@ -515,8 +549,8 @@ export class GameView {
       this.dwellKey = key;
       this.dwell = 0;
     } else this.dwell += dt;
+    const def = rules.builds.find((b) => b.id === p.build)!, more = this.showReach(def, p.cells, p);
     if (this.dwell < TIP_DELAY) return hud.tip(null);
-    const def = rules.builds.find((b) => b.id === p.build)!;
     const f = flows(s.state, rules).buildings.find((b) => b.id === p.id);
     const roadRole = def.role === "home" || def.role === "depot" || def.role === "post" || !!def.workshop;
     const noRoad = p.built && roadRole && !touches(p.cells, (c) => !!s.state.paths[tileKey(c.x, c.y)]);
@@ -532,7 +566,7 @@ export class GameView {
       hint = cause || `${say(rules, "ui_open")} · ${hint}`;
     } else if (def.houses) line = say(rules, "ui_home", { n: s.state.citizens.filter((z) => z.home === p.id).length, need: def.houses });
     const r = this.canvas.getBoundingClientRect();
-    hud.tip({ name: def.name, gives: line, hint, far: !!cause, item: null }, this.mouse.x - r.left, this.mouse.y - r.top);
+    hud.tip({ name: def.name, gives: line, hint, far: !!cause, item: null, more }, this.mouse.x - r.left, this.mouse.y - r.top);
   }
 
   private down(button: number, shift = false, ctrl = false): void {
@@ -709,6 +743,7 @@ export class GameView {
     if (this.tool || over) this.aim.plant = null; // the mouse is busy with something else
     this.light(rules);
     this.hold(dt, rules, s, hud);
+    if (!over && this.tool?.kind !== "build") this.showReach(null, []);
     if (this.tool) this.useTool(rules, s, hud);
     else if (over) this.buildingTip(over, rules, s, hud, dt);
     else this.tooltip(dt, rules, hud);
