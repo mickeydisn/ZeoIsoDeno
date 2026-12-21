@@ -6,7 +6,9 @@
  * sheets ignore them.
  */
 export const MATERIALS = [
-  "none", "plain", "hide", "bone", "rock", "bark", "wood", "thatch", "plaster", "masonry", "tiles", "leaf", "fire", "glass", "lit",
+  "none", "plain", "hide", "bone", "rock", "bark", "wood", "thatch", "plaster", "masonry", "tiles", "leaf", "fire", "glass", "lit", "soil",
+  // age 1, drawn like the paintings: stripped weathered wood, worn paint, sewn skin, dry stone, wicker
+  "stripped", "paint", "skin", "dryrock", "wicker",
 ] as const;
 export type Material = typeof MATERIALS[number];
 

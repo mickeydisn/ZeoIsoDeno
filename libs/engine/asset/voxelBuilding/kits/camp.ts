@@ -21,6 +21,7 @@ import type { Primitive, Vec3 } from "../../voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { bentStick } from "./hut.ts";
+import { earthHull } from "./dessin_outils.ts";
 
 export const CAMP_DEFAULTS: ParamTree = {
   piece: "stone_slab",
@@ -59,7 +60,7 @@ export function disc(role: string, r: number, h: number, z = 0, sx = 1, sy = 1, 
 }
 
 /** Terre battue sombre sous l'objet : il se lit sur un sol terne. */
-const earth = (r: number, sx = 1, sy = 1): Primitive => disc("earth", r, 0.012, 0, sx, sy, 0);
+const earth = (r: number, sx = 1, sy = 1): Primitive => earthHull("earth", r * sx, r * sy, 0.012, 0, Math.round(r * 100));
 
 /** Un tronc couché, entre a et b, avec ses deux bouts clairs. */
 export function log(a: Vec3, b: Vec3, r: number, body: string, cut: string): Primitive[] {
@@ -274,7 +275,7 @@ function fibrePost(p: ParamTree, rng: Rng): Primitive[] {
 function totem(p: ParamTree, rng: Rng): Primitive[] {
   const k = pick(p.scale, rng, 1);
   const out: Primitive[] = [earth(0.97, 1, 0.97)];
-  out.push({ shape: "frustum", r0: 0.55, r1: 0.4, h: 0.16, sides: 16, role: "earthLight", pos: [0, 0, 0] });
+  out.push(earthHull("earthLight", 0.5, 0.46, 0.14, 0, 7, 0.95));
   // cercle de pierres au pied
   const n = 12;
   for (let i = 0; i < n; i++) {
