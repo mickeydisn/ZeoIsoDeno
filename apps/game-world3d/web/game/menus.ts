@@ -21,6 +21,7 @@ import {
   ACTIONS, defaultSettings, describeQuality, keyLabel, keyTranslator, keyWarnings, LIMITS, loadSettings, QUALITIES, type Quality,
   saveSettings, type Settings,
 } from "./settings.ts";
+import { listenToPage, sound } from "./sound.ts";
 
 /** Les cinq phrases d'ouverture si le fichier de règles n'a pas `story_1`... (l'histoire est dans prehistoire.json). */
 const STORY_FALLBACK = [
@@ -83,11 +84,13 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
 
   function commit(): void {
     saveSettings(store, settings);
+    sound.setVolume(settings.volume, settings.muted);
     applySettings(settings, scene, gameOnly);
     translate = keyTranslator(settings.keys);
     research.setScale(settings.textScale);
   }
   commit();
+  listenToPage();
 
   // ---------- the layers ----------
 
@@ -296,6 +299,17 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
   const head = (text: string) => h("header", { class: "zm-head" }, h("h2", {}, text), btn("Fermer", () => closeModal(), "small"));
 
   /** Un curseur : il règle tout de suite, et dit sa valeur à côté. */
+  function muteButton(): HTMLElement {
+    const b = h("button", { type: "button", class: `zm-btn small${settings.muted ? " on" : ""}`, attrs: { id: "zs-muted", "aria-pressed": String(settings.muted) }, onclick: () => {
+      settings = { ...settings, muted: !settings.muted };
+      commit();
+      b.classList.toggle("on", settings.muted);
+      b.setAttribute("aria-pressed", String(settings.muted));
+      b.textContent = settings.muted ? "Son coupé" : "Couper le son";
+    } }, settings.muted ? "Son coupé" : "Couper le son");
+    return b;
+  }
+
   function slider(label: string, key: "brightness" | "textScale" | "cameraSpeed" | "startZoom" | "volume", say: (v: number) => string, note = ""): HTMLElement {
     const lim = LIMITS[key];
     const out = h("output", {}, say(settings[key]));
@@ -332,7 +346,8 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
         slider("Vitesse de la caméra", "cameraSpeed", (v) => `× ${v.toFixed(1).replace(".", ",")}`),
         slider("Zoom au départ (loin à près)", "startZoom", (v) => `environ ${Math.round(720 / v)} cases de haut`),
         h("h3", {}, "Son"),
-        slider("Volume", "volume", (v) => `${Math.round(v * 100)} %`, "Le jeu n'a pas encore de son. Ce réglage est gardé pour plus tard."),
+        slider("Volume", "volume", (v) => `${Math.round(v * 100)} %`),
+        muteButton(),
         h("h3", {}, "Touches"),
         h("p", { class: "zs-note" }, "Clique sur une touche, puis appuie sur la nouvelle. Échap annule. Les flèches marchent toujours."),
         keysBox,
