@@ -65,6 +65,13 @@
 .jeu-slot i { position: absolute; inset: 3px; background: center / contain no-repeat; }
 .jeu-slot b { position: absolute; right: 3px; bottom: 1px; font-size: 13px; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 
+.jeu-clock { position: absolute; left: 12px; top: 12px; padding: 6px 10px 8px; background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--c, var(--accent)); border-radius: 3px; font-size: 15px; color: var(--ink); box-shadow: var(--raise), 0 4px 14px rgba(0, 0, 0, .45); }
+.jeu-clock[data-season="0"] { --c: #8fc05a; }
+.jeu-clock[data-season="1"] { --c: #e6c33c; }
+.jeu-clock[data-season="2"] { --c: #d9772b; }
+.jeu-clock[data-season="3"] { --c: #9cc4e6; }
+.jeu-clock s { display: block; position: relative; height: 4px; margin-top: 5px; background: linear-gradient(90deg, #1b2644 0 22%, #e9b46a 28% 40%, #f4e6b8 45% 62%, #e09a35 72% 78%, #1b2644 86% 100%); border: 1px solid var(--line); }
+.jeu-clock s i { position: absolute; top: -3px; width: 4px; height: 8px; margin-left: -2px; background: var(--ink); border: 1px solid var(--line); }
 .jeu-keys { position: absolute; right: 12px; bottom: 12px; font-size: 14px; color: var(--dim); text-shadow: 0 1px 2px #000, 0 0 4px #000; }
 .jeu-keys b { color: var(--ink); }
 .jeu-help { position: absolute; left: 12px; bottom: 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; font-size: 14px; }

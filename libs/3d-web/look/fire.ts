@@ -23,6 +23,8 @@ export class Fires {
   private mesh: THREE.InstancedMesh | null = null;
   private light = new THREE.PointLight(0xff8a3a, 0, 7, 2);
   private fires: Fire[] = [];
+  /** 0 day, 1 night: the fire's light grows and reaches farther in the dark. */
+  night = 0;
   private u = { uTime: { value: 0 } };
   private material = new THREE.ShaderMaterial({
     uniforms: this.u,
@@ -149,6 +151,7 @@ export class Fires {
       if (e < d) d = e, best = f;
     }
     if (best) this.light.position.set(best.x, best.y + best.size * 0.7, best.z);
-    this.light.intensity = best ? 1.7 + 0.35 * Math.sin(seconds * 11) + 0.25 * Math.sin(seconds * 17.3 + 1) : 0;
+    this.light.distance = 7 + 6 * this.night;
+    this.light.intensity = best ? (1.7 + 0.35 * Math.sin(seconds * 11) + 0.25 * Math.sin(seconds * 17.3 + 1)) * (1 + 1.2 * this.night) : 0;
   }
 }

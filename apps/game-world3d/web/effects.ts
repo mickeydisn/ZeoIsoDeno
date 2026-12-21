@@ -15,6 +15,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 // @ts-types="npm:@types/three@0.128.0/examples/jsm/shaders/FXAAShader.d.ts"
 import { FXAAShader } from "three/addons/shaders/FXAAShader.js";
+import type { Daylight } from "../../../libs/3d-web/look/daylight.ts";
 import { LIGHT } from "../../../libs/3d-web/look/light.ts";
 
 const GradeShader = {
@@ -72,6 +73,8 @@ export class Effects {
   private frame = 1;
   /** Towards the sun. */
   readonly sunDir = new THREE.Vector3();
+  /** The hour's strength of the sun and of the sky against the golden afternoon (1). */
+  private dayK = { sun: 1, sky: 1 };
 
   constructor(
     private renderer: THREE.WebGLRenderer,
@@ -103,8 +106,19 @@ export class Effects {
     this.shadowOn = on;
     this.sun.castShadow = on;
     // a shadow only takes away the sun's light: the sun gets stronger and the sky weaker, so it shows
-    this.sun.intensity = on ? LIGHT.sunOn : LIGHT.sunOff;
-    this.sky.intensity = on ? LIGHT.skyOn : LIGHT.skyOff;
+    this.sun.intensity = (on ? LIGHT.sunOn : LIGHT.sunOff) * this.dayK.sun;
+    this.sky.intensity = (on ? LIGHT.skyOn : LIGHT.skyOff) * this.dayK.sky;
+  }
+
+  /** The light of the hour: colours, strengths and the direction of the sun (or the moon). */
+  setDaylight(d: Daylight): void {
+    this.dayK.sun = d.sunK;
+    this.dayK.sky = d.skyK;
+    this.sun.color.copy(d.sun);
+    this.sky.color.copy(d.sky);
+    this.sky.groundColor.copy(d.ground);
+    this.sunDir.copy(d.dir);
+    this.shadows = this.shadowOn; // sets the strengths again
   }
 
   setShadowOptions(o: ShadowOptions): void {

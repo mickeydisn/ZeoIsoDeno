@@ -11,6 +11,7 @@
  *
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
+import { regrowFactor } from "./clock.ts";
 import { buildOn } from "./building.ts";
 import { cloneForTick } from "./clone.ts";
 import type { Ctx } from "./ctx.ts";
@@ -295,7 +296,7 @@ function harvest(c: Ctx, a: Extract<Action, { type: "harvest" }>) {
   made(c, rule.gives.id, n);
   const done = taken + n >= total;
   if (done) {
-    s.harvested[key] = rule.regrow === null ? null : s.time + rule.regrow;
+    s.harvested[key] = rule.regrow === null ? null : s.time + rule.regrow * regrowFactor(s.time, rules.settings);
     delete s.hits[key];
   } else s.hits[key] = taken + n;
   c.events.push({ type: "gesture", x: a.x, y: a.y, item: rule.gives.id, n, done, regrow: rule.regrow });

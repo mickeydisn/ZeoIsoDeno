@@ -18,6 +18,9 @@ import { type Fire, Fires } from "../../../libs/3d-web/look/fire.ts";
 import { Grass } from "../../../libs/3d-web/look/grass.ts";
 import { LIGHT, useFilmLight } from "../../../libs/3d-web/look/light.ts";
 import { HORIZON, Sky } from "../../../libs/3d-web/look/sky.ts";
+import { daylight } from "../../../libs/3d-web/look/daylight.ts";
+import { seasonLook } from "../../../libs/3d-web/look/season.ts";
+import { Fall } from "./fall.ts";
 import { addWallTexture } from "./wallFx.ts";
 
 /** Wall colours of the buildings, picked by building number. */
@@ -60,6 +63,14 @@ export class Scene3D {
   private ray = new THREE.Raycaster();
   private sun = new THREE.DirectionalLight(LIGHT.sun, LIGHT.sunOff);
   private skyDome = new Sky();
+  /** Leaves and snow that fall round the view. */
+  private fall = new Fall();
+  /** Warm light round the player in the dark. */
+  private lamp = new THREE.PointLight(0xffc880, 0, 11, 2);
+  /** The clock of the game (hour, season) once the game gives it; until then the sliders of the page rule the sun. */
+  private clock: { hour: number; season: number } | null = null;
+  private exposureK = 1;
+  private brightnessK = 1;
   readonly grass = new Grass();
   private fires = new Fires();
   readonly effects: Effects;
@@ -81,7 +92,7 @@ export class Scene3D {
     this.scene.background = new THREE.Color(SKY);
     useFilmLight(this.renderer);
     const sky = new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.skyOff);
-    this.scene.add(sky, this.skyDome.mesh, this.grass.mesh, this.fires.group);
+    this.scene.add(sky, this.skyDome.mesh, this.grass.mesh, this.fires.group, this.fall.points, this.lamp);
     this.sun.position.set(1, 2, 0.5);
     this.scene.add(this.sun);
     this.effects = new Effects(this.renderer, this.scene, this.camera, this.sun, sky);
@@ -125,6 +136,7 @@ export class Scene3D {
       this.actors.update(performance.now() / 1000, this.camera.position);
       this.sharpness(dt);
       this.effects.follow(this.controls.target, Math.min(this.world.side / 2 + 8, Math.max(dist * 0.9, 30)));
+      this.applyClock(now);
       this.skyDome.update(this.effects.sunDir, now);
       this.fires.update(this.controls.target, now);
       this.grass.feet(this.mode === "player" ? this.player.pos : HIGH);
@@ -142,7 +154,32 @@ export class Scene3D {
   private maxRatio = 2;
   /** Menus : luminosité (1 = comme dessiné). */
   set brightness(v: number) {
-    this.renderer.toneMappingExposure = 0.5 * v;
+    this.brightnessK = v;
+    this.renderer.toneMappingExposure = 0.5 * v * this.exposureK;
+  }
+
+  /** The game's clock: hour 0 to 24, season 0 (spring) to 3 (winter) with its fraction. */
+  setClock(hour: number, season: number): void {
+    this.clock = { hour, season };
+  }
+
+  /** Each frame: the light, the sky, the haze and the season of the hour. */
+  private applyClock(now: number): void {
+    const k = this.clock;
+    if (!k) return;
+    const d = daylight(k.hour, k.season);
+    this.effects.setDaylight(d);
+    this.skyDome.setColors(d.horizon, d.mid, d.top, d.sun, d.night);
+    (this.scene.background as THREE.Color).copy(d.horizon);
+    this.fog.color.copy(d.horizon);
+    this.exposureK = d.exposure;
+    this.renderer.toneMappingExposure = 0.5 * this.brightnessK * d.exposure;
+    this.fires.night = d.night;
+    // the lamp of the one who walks: always a little, more in the dark
+    this.lamp.intensity = this.mode === "player" ? 2.2 * d.night : 0;
+    this.lamp.position.copy(this.player.pos).y += 2.2;
+    seasonLook(Math.floor(k.season), k.season - Math.floor(k.season));
+    this.fall.update(this.controls.target, this.camera.position.distanceTo(this.controls.target), now, this.mode === "player" ? this.player.pos : null);
   }
   /** Menus : règle la netteté (pixels dessinés par pixel d'écran, au plus). */
   setSharpness(v: number): void {

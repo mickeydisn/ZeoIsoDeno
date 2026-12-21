@@ -19,6 +19,7 @@
 import * as THREE from "three";
 import { BUMP_GLSL } from "../../../libs/3d-web/look/light.ts";
 import { PALETTE } from "./look/palette.ts";
+import { SEASON } from "../../../libs/3d-web/look/season.ts";
 
 /** Strength (0 = off) and size of the grain, tiles per 3D unit and time, shared by the materials. */
 export interface GroundUniforms {
@@ -38,6 +39,8 @@ const PAINT = {
   uOcre: color(PALETTE.grass.ocre),
   uTerre: color(PALETTE.grass.terre),
   uRefLight: { value: PALETTE.grass.refLight },
+  uSeasonGrass: SEASON.grass,
+  uSnow: SEASON.snow,
   uRoadStone: color(PALETTE.road.stone),
   uRoadMortar: color(PALETTE.road.mortar),
   uRoadEarth: color(PALETTE.road.earth),
@@ -67,6 +70,8 @@ uniform float uTiles;
 uniform float uTime;
 uniform vec3 uSauge, uOlive, uOcre, uTerre;
 uniform float uRefLight;
+uniform vec3 uSeasonGrass;
+uniform float uSnow;
 uniform float uPaved;
 uniform vec3 uRoadStone, uRoadMortar, uRoadEarth;
 uniform vec3 uWShallow, uWDeep, uWFoam, uWSky, uWSand;
@@ -213,6 +218,7 @@ vec3 gLand(vec3 c, vec2 t, float px, vec3 n) {
   float rock = max(grey, (1.0 - smoothstep(0.5, 0.68, n.y)) * (1.0 - smoothstep(0.72, 0.84, L)));
   vec3 bare = mix(muted, gEarth(c, t, px), brown);
   float earthBump = gBump * brown;
+  target *= uSeasonGrass;
   vec3 land = mix(bare, target, grassy);
   float litter = 0.0;
   land = mix(land, gLitter(land, t, px, litter), smoothstep(0.4, 0.8, max(grassy, brown * 0.8)));
@@ -222,6 +228,10 @@ vec3 gLand(vec3 c, vec2 t, float px, vec3 n) {
     land = mix(land, stone, rock);
     landBump = mix(landBump, gBump, rock);
   }
+  // snow on the flat ground, patchy at its edges
+  float snowOn = uSnow * smoothstep(0.55, 0.85, n.y) * smoothstep(0.15, 0.55, 0.5 + (gNoise(t * 0.4 + 3.0) - 0.5) * 0.9 + uSnow * 0.5);
+  land = mix(land, vec3(0.88, 0.91, 0.96) * (0.94 + 0.06 * gNoise(t * 9.0)), snowOn);
+  landBump = mix(landBump, 0.0, snowOn * 0.7);
   gBump = landBump;
   return land;
 }
