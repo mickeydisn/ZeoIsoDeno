@@ -66,6 +66,9 @@ the voxel-env `GET /state` it reads, no longer the editor's save routes.
 The 7 rig files are in `libs/3d-web/character/` (all 7, also `constants.ts`
 and `types.ts`: see Step 3b). Left on purpose: `apps/game-world3d -> libs/3d-web`
 (10 imports, R16), gone when game-world3d moves to `iso-3d/` (Step 3b).
+
+Also written in `KNOWN` of `libs/tests/structure_test.ts` (on purpose, not hidden): the `three` and `libs/3d-web/look` imports of the game on top of the engine
+(`apps/game-world3d/web/game/*` and the look files). They leave in Step 3b, with the rest of game-world3d.
 check-deps: 20 → 15 links, 66 → 61 imports.
 
 ---
