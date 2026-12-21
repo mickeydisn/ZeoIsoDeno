@@ -30,6 +30,7 @@ import { pathStrength } from "./trails.ts";
 import { FLAG_SIZE, flagMaterial } from "./flags.ts";
 import { lookOf } from "./status.ts";
 import { touches } from "./routing.ts";
+import { PICTURES, Sprite } from "./sprites.ts";
 
 /** Steepest ground under a building, from its lowest to its highest corner (3D units). */
 const MAX_SLOPE = 0.75;
@@ -54,6 +55,8 @@ export function cellsAt(model: string, at: { x: number; z: number }): Point[] {
 interface Shown {
   key: string;
   mesh: THREE.Mesh;
+  /** Its picture, seen from above in place of the model. */
+  sprite: Sprite | null;
   fires: Fire[];
 }
 
@@ -85,6 +88,7 @@ export class Works {
   private lights = new Map<number, THREE.Sprite>();
   private ghostMesh: THREE.Mesh | null = null;
   private ghostKey = "";
+  private ghostSprite: Sprite | null = null;
   private ghostMat = new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.72, depthWrite: false });
   private zoneArea = flat(0x6fc4ff, 0.16);
   private zoneMarks = flat(0xffd36b, 0.42);
@@ -149,8 +153,8 @@ export class Works {
   // ---------- the ghost ----------
 
   /** The building about to be placed (null: none); `ok`: the rules would accept it. */
-  ghost(model: string | null, cells: Point[] = [], r = 0, ok = true): void {
-    const key = model ? `${model}|${r}` : "";
+  ghost(model: string | null, cells: Point[] = [], r = 0, ok = true, build = ""): void {
+    const painted = !!model && PICTURES.has(build) && this.scene.player.view === "top", key = model ? `${model}|${r}|${painted ? ok : ""}` : "";
     if (key !== this.ghostKey) {
       this.ghostKey = key;
       if (this.ghostMesh) {
@@ -158,13 +162,29 @@ export class Works {
         this.ghostMesh.geometry.dispose();
         this.ghostMesh = null;
       }
-      if (model) {
+      if (this.ghostSprite) {
+        this.group.remove(this.ghostSprite.root);
+        this.ghostSprite.dispose();
+        this.ghostSprite = null;
+      }
+      if (painted) {
+        this.ghostSprite = new Sprite(build, 1, ok ? 0xb8ffa0 : 0xff8a78);
+        this.group.add(this.ghostSprite.root);
+      } else if (model) {
         this.ghostMesh = new THREE.Mesh(geometryOf(placeable(model, { x: 0, y: 0, r, seed: 1 })), this.ghostMat);
         this.ghostMesh.renderOrder = 16;
         this.group.add(this.ghostMesh);
       }
     }
     this.ghostCells.visible = !!model && cells.length > 0;
+    if (this.ghostSprite) {
+      const at = cells.length ? this.groundOf(cells) : null;
+      this.ghostSprite.root.visible = !!at;
+      if (!at) return;
+      this.ghostSprite.place(cells, at.y + at.slope * 0.35);
+      this.ghostSprite.turn(this.scene.camera);
+      return this.squares(cells, ok ? 0x86e86a : 0xff5a48);
+    }
     if (!this.ghostMesh) return;
     const g = cells.length ? this.groundOf(cells) : null;
     this.ghostMesh.visible = !!g;
@@ -314,7 +334,13 @@ export class Works {
       for (let i = 0; i < m.fires.length; i += 4) {
         fires.push({ x: mesh.position.x + m.fires[i], y: g.y + m.fires[i + 1], z: mesh.position.z + m.fires[i + 2], size: m.fires[i + 3] });
       }
-      this.shown.set(p.id, { key, mesh, fires });
+      let sprite: Sprite | null = null;
+      if (PICTURES.has(p.build)) {
+        sprite = new Sprite(p.build, p.built ? 1 : Math.max(0, Math.round(p.progress * 10) / 10));
+        sprite.place(p.cells, g.y + g.slope * 0.35);
+        this.group.add(sprite.root);
+      }
+      this.shown.set(p.id, { key, mesh, sprite, fires });
       changed = true;
     }
     for (const [id, o] of [...this.shown]) {
@@ -322,13 +348,35 @@ export class Works {
       this.drop(id, o);
       changed = true;
     }
-    if (changed) this.fires.set([...this.shown.values()].flatMap((o) => o.fires));
+    if (changed) this.wasTop = null;
+    this.face();
     this.badges.sync(s, rules, (p) => this.shown.get(p.id)?.mesh.position ?? null);
     this.syncPaths(s);
     this.syncLights(s, rules);
   }
 
+  private wasTop: boolean | null = null;
+
+  /** From above the pictures stand for the models, and face the camera; on foot the models are back. */
+  private face(): void {
+    const top = this.scene.player.view === "top";
+    if (top !== this.wasTop) {
+      this.wasTop = top;
+      for (const o of this.shown.values()) {
+        o.mesh.visible = !(top && o.sprite);
+        if (o.sprite) o.sprite.root.visible = top;
+      }
+      // a painted fire has its flames already
+      this.fires.set([...this.shown.values()].flatMap((o) => (top && o.sprite ? [] : o.fires)));
+    }
+    if (top) for (const o of this.shown.values()) o.sprite?.turn(this.scene.camera);
+  }
+
   private drop(id: number, o: Shown): void {
+    if (o.sprite) {
+      this.group.remove(o.sprite.root);
+      o.sprite.dispose();
+    }
     this.group.remove(o.mesh);
     o.mesh.geometry.dispose();
     this.shown.delete(id);
@@ -447,6 +495,7 @@ export class Works {
       x1: Math.max(...p.cells.map((c) => c.x)) + 0.7, z1: Math.max(...p.cells.map((c) => c.y)) + 0.7,
     }));
     this.clock += dt;
+    this.face();
     this.fires.update(this.scene.player.pos, performance.now() / 1000);
     const seen = new Set<number>();
     for (const z of s.citizens) {
