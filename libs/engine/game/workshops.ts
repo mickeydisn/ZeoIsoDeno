@@ -14,16 +14,42 @@ import { buildOf } from "./rules.ts";
 import { made, used } from "./stats.ts";
 import { accepts, crewFactor, isOff } from "./conf.ts";
 import { addTo, amountOf, boostOf, depotRoom, fedFactor, fullWhy, routeBetween, stockTotal, why } from "./walking.ts";
-import type { BuildDef, GameState, Placed, Point, Rules, WorkshopDef, Why } from "./types.ts";
+import type { BuildDef, GameState, Placed, Point, Rules, Stack, WorkshopDef, Why } from "./types.ts";
 
-const outTotal = (w: WorkshopDef) => w.out.reduce((n, st) => n + st.n, 0);
+/** The by-products: the outputs after the first one, when the workshop gives them their own heap (`byCap`). */
+const byProducts = (w: WorkshopDef) => (w.byCap === undefined ? [] : w.out.slice(1));
 
-/** Does the output stock have room for one more batch? */
-export const outputRoom = (p: Placed, w: WorkshopDef) => stockTotal(p) + outTotal(w) <= w.outCap;
+/** The share of a heap from which the player is warned. */
+const NEAR = 0.8;
+
+/** Has the player built a workshop that uses this by-product? Without one, it stops nobody. */
+function hasOutlet(s: GameState, rules: Rules, item: string): boolean {
+  return s.placed.some((p) => p.built && !isOff(p) && buildOf(rules, p.build)?.workshop?.aux?.item === item);
+}
+
+/** The by-product whose heap has no room for one more batch and can be used somewhere, or null. */
+export const fullByProduct = (s: GameState, rules: Rules, p: Placed, w: WorkshopDef): string | null =>
+  byProducts(w).find((o) => amountOf(p.by ?? [], o.id) + o.n > w.byCap! && hasOutlet(s, rules, o.id))?.id ?? null;
+
+/** Does the output stock (the by-products are apart) have room for one more batch? */
+function mainRoom(p: Placed, w: WorkshopDef): boolean {
+  const main = w.byCap === undefined ? w.out : w.out.slice(0, 1);
+  return stockTotal(p) + main.reduce((n, o) => n + o.n, 0) <= w.outCap;
+}
+
+/** Is there room for one more batch, the by-products included? */
+export const outputRoom = (s: GameState, rules: Rules, p: Placed, w: WorkshopDef) => mainRoom(p, w) && fullByProduct(s, rules, p, w) === null;
+
+/** The inputs one batch takes now: with enough of the extra input (`aux`), it replaces one piece of another. */
+function batchOf(p: Placed, w: WorkshopDef): Stack[] {
+  const x = w.aux;
+  if (!x || amountOf(p.input, x.item) < x.n) return w.in;
+  return [...w.in.map((i) => i.id === x.saves ? { id: i.id, n: i.n - 1 } : i), { id: x.item, n: x.n }].filter((i) => i.n > 0);
+}
 
 /** The first input the workshop lacks for a batch, or null when it has them all. */
 export function missingInput(p: Placed, w: WorkshopDef): string | null {
-  for (const need of w.in) if (amountOf(p.input, need.id) < need.n) return need.id;
+  for (const need of batchOf(p, w)) if (amountOf(p.input, need.id) < need.n) return need.id;
   return null;
 }
 
@@ -67,8 +93,8 @@ export function stepWorkshops(c: Ctx, dt: number) {
       if (p.cycle === undefined) {
         if (p.enough) break; // enough in the reserves: no new batch (the one that runs is finished)
         // start a batch: everything must be there, and room for the result
-        if (missingInput(p, w) !== null || !outputRoom(p, w)) break;
-        for (const need of w.in) {
+        if (missingInput(p, w) !== null || !outputRoom(c.s, c.rules, p, w)) break;
+        for (const need of batchOf(p, w)) {
           p.input = p.input.map((x) => x.id === need.id ? { id: x.id, n: x.n - need.n } : x).filter((x) => x.n > 0);
           used(c, need.id, need.n, p.id);
         }
@@ -80,12 +106,23 @@ export function stepWorkshops(c: Ctx, dt: number) {
       if (p.cycle < w.seconds - 1e-9) break;
       delete p.cycle;
       for (const out of w.out) {
-        addTo(p.store, out.id, out.n);
+        if (byProducts(w).includes(out)) heap(c, p, w, out);
+        else addTo(p.store, out.id, out.n);
         made(c, out.id, out.n, p.id);
         c.events.push({ type: "workshopMade", id: p.id, item: out.id, n: out.n });
       }
     }
   }
+}
+
+/** Puts a by-product on its heap (what does not fit is lost) and warns once as it gets nearly full. */
+function heap(c: Ctx, p: Placed, w: WorkshopDef, out: Stack) {
+  const held = amountOf(p.by ?? [], out.id);
+  const put = Math.min(out.n, w.byCap! - held);
+  if (put <= 0) return;
+  addTo(p.by ??= [], out.id, put);
+  const near = Math.ceil(w.byCap! * NEAR);
+  if (held < near && held + put >= near && hasOutlet(c.s, c.rules, out.id)) c.events.push({ type: "byproductNear", id: p.id, item: out.id });
 }
 
 /** The reserves (built depots) a path links to the building `id`. */
@@ -114,12 +151,17 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   if (worker.phase !== "work") return null; // on its way
   if (p.cycle !== undefined) return null; // a batch is running
   if (p.enough) return why("enough_stock");
-  if (!outputRoom(p, w)) {
+  if (!outputRoom(s, rules, p, w)) {
     // full: because no linked reserve takes what it makes, or only because the carriers are late
     const linked = s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot" && routeOf(s, p.id, d.id));
-    if (linked.length && p.store.every((st) => !linked.some((d) => accepts(d, st.id)))) return why("nowhere_to_store");
+    // what stops it: the full by-product if that is the cause, else anything that waits there
+    // a by-product never goes to a reserve: only what uses it empties its heap
+    const by = mainRoom(p, w) ? fullByProduct(s, rules, p, w) : null;
+    if (by !== null) return why("byproduct_full", { item: rules.items.find((i) => i.id === by)?.name ?? by });
+    const waiting = p.store;
+    if (linked.length && waiting.every((st) => !linked.some((d) => accepts(d, st.id)))) return why("nowhere_to_store");
     // the reserves that take it are all full: say what fills the first of them
-    const taking = linked.filter((d) => p.store.some((st) => accepts(d, st.id)));
+    const taking = linked.filter((d) => waiting.some((st) => accepts(d, st.id)));
     if (taking.length && taking.every((d) => depotRoom(d, buildOf(rules, d.build)) <= 0)) return fullWhy(rules, taking[0]);
     return why("output_full");
   }

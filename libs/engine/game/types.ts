@@ -108,6 +108,10 @@ export interface WorkshopDef {
   /** Max pieces waiting: of each input item (`inCap`), and in the whole output stock (`outCap`). */
   inCap: number;
   outCap: number;
+  /** By-products: when set, the outputs after the first have their own heap, `byCap` pieces of each at most. */
+  byCap?: number;
+  /** An extra input, never required: `n` of `item` (a by-product) replace one piece of the input `saves`. */
+  aux?: { item: string; n: number; saves: string };
 }
 
 /**
@@ -367,6 +371,8 @@ export interface Placed {
   store: Stack[];
   /** Workshop: the input waiting. */
   input: Stack[];
+  /** The by-product heaps of a workshop with `byCap`. */
+  by?: Stack[];
   /** Post: the citizen that works there. */
   worker: number | null;
   /** What the player set (see BuildConf). */
@@ -631,6 +637,7 @@ export type GameEvent =
   | { type: "delivered"; id: number; item: string; n: number; depot: number }
   /** A workshop finished a batch: `n` of `item` are in its output stock. */
   | { type: "workshopMade"; id: number; item: string; n: number }
+  | { type: "byproductNear"; id: number; item: string }
   /** A carrier put `n` of `item` in the input stock of a workshop. */
   | { type: "fed"; id: number; workshop: number; item: string; n: number }
   /** A carrier brought `n` of `item` made by a workshop to a reserve. */

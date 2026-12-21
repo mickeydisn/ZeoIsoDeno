@@ -167,6 +167,8 @@ export function chain(rules: Rules): ChainResult {
         get(s.id)?.uses.push({ kind: "workshop", label: b.name, perMin: r1((s.n * 60) / b.workshop.seconds), n: s.n, ref: b.id });
       }
     }
+    const x = b.workshop?.aux;
+    if (x) get(x.item)?.uses.push({ kind: "workshop", label: b.name, perMin: r1((x.n * 60) / b.workshop!.seconds), n: x.n, ref: b.id });
     for (const s of b.cost ?? []) get(s.id)?.uses.push({ kind: "build", label: b.name, perMin: null, n: s.n, ref: b.id });
   }
   for (const r of rules.recipes) {

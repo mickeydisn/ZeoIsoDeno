@@ -719,6 +719,9 @@ export class GameView {
           if (o) hud.celebrate(o.text);
           break;
         }
+        case "byproductNear":
+          hud.message(say(this.rules, "byproduct_near", { item: nameOf(this.rules, e.item) }), "bad");
+          break;
         case "ageUp":
           hud.message(this.rules.ages.find((a) => a.id === e.age)?.name ?? "", "good");
           break;

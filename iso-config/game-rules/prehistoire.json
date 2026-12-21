@@ -54,6 +54,8 @@
     { "id": "coal", "name": "Charbon", "stack": 20, "color": "#3A3A40" },
     { "id": "iron_ingot", "name": "Lingot de fer", "stack": 20, "color": "#8D9BC4" },
     { "id": "copper_ingot", "name": "Lingot de cuivre", "stack": 20, "color": "#E0A15F" },
+    { "id": "sawdust", "name": "Sciure", "stack": 20, "color": "#D8B07A" },
+    { "id": "ash", "name": "Cendre", "stack": 20, "color": "#9A9691" },
     { "id": "clay", "name": "Argile", "stack": 20, "color": "#A9623F" },
     { "id": "brick", "name": "Brique", "stack": 20, "color": "#B85C40" },
     { "id": "flax", "name": "Lin", "stack": 20, "color": "#7F92CF" },
@@ -578,10 +580,11 @@
       "places": 2,
       "workshop": {
         "in": [{ "id": "wood", "n": 2 }],
-        "out": [{ "id": "plank", "n": 1 }],
+        "out": [{ "id": "plank", "n": 1 }, { "id": "sawdust", "n": 1 }],
         "seconds": 5,
         "inCap": 12,
-        "outCap": 8
+        "outCap": 8,
+        "byCap": 200
       }
     },
     {
@@ -712,10 +715,12 @@
       "places": 2,
       "workshop": {
         "in": [{ "id": "clay", "n": 2 }, { "id": "coal", "n": 1 }],
-        "out": [{ "id": "brick", "n": 2 }],
+        "out": [{ "id": "brick", "n": 2 }, { "id": "ash", "n": 1 }],
         "seconds": 12,
         "inCap": 12,
-        "outCap": 8
+        "outCap": 8,
+        "byCap": 80,
+        "aux": { "item": "sawdust", "saves": "coal", "n": 3 }
       }
     },
     {
@@ -763,7 +768,8 @@
         "out": [{ "id": "cloth", "n": 1 }],
         "seconds": 9,
         "inCap": 12,
-        "outCap": 8
+        "outCap": 8,
+        "aux": { "item": "ash", "saves": "flax", "n": 1 }
       }
     },
     {
@@ -2153,6 +2159,8 @@
     "tuto_stonepost": "Un deuxième site",
     "tuto_stonepost_do": "Ouvre les bâtiments avec {key} et clique sur le ramasseur de pierres.",
     "tuto_stonepost_where": "Pose-le près des rochers : la zone bleue montre ce qu'il atteint. Relie-le ensuite par un sentier.",
+    "byproduct_full": "Plein de {item} : construis ou relance ce qui l'utilise (four à briques pour la sciure, métier à tisser pour la cendre).",
+    "byproduct_near": "Le tas de {item} est presque plein.",
     "item_use_pickaxe": "Casse la pierre 2 fois plus vite.",
     "item_use_knife": "Coupe les fibres 2 fois plus vite.",
     "item_use_torch": "Éclaire les mines : la mine de cuivre en demande.",
