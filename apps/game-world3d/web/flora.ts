@@ -46,12 +46,12 @@ export const LABEL_SCALE: Record<string, number> = {
   vox_crops_bambooStageB: 1.6,
   vox_crops_wheatStageA: 1.8,
   vox_crops_wheatStageB: 1.8,
-  vox_ore_iron: 1.15,
-  vox_ore_copper: 1.15,
-  vox_ore_coal: 1.15,
 };
-/** Labels drawn like the trees: their own size, one per tile (the ores: a deposit is counted rock by rock). */
-const ALONE = /^vox_ore_/;
+/** The earth under an ore field, by ore (0 to 1). */
+export const oreGround = (label: string): [number, number, number] =>
+  label.includes("coal") ? [0.29, 0.235, 0.185] : label.includes("copper") ? [0.38, 0.29, 0.21] : [0.37, 0.325, 0.28];
+/** Labels that cover their whole tile, lying on the slope: the ores (sheet VoxRock). */
+export const isOre = (label: string): boolean => label.startsWith("vox_ore_");
 /** Every item but the trees is drawn this much smaller (several of them share a tile: see `COPIES_MIN` of chunks.ts). */
 export const FLORA_SHRINK = 1 / 6;
 /** Under this height in the world (before `FLORA_SHRINK`) an item is small (pebbles): no proxy, drawn only near. */
@@ -82,6 +82,8 @@ export interface FloraLabel {
   small: boolean;
   /** A tree (sheet VoxTree): its own size, one per tile, in the middle of it. */
   tree: boolean;
+  /** A layer on the ground that covers its tile (an ore): one per tile, laid on the slope. */
+  flat: boolean;
   /** Size in the world (SHEET_SCALE, LABEL_SCALE). */
   scale: number;
   /** Mean triangles of its shapes. */
@@ -358,7 +360,7 @@ export class Flora {
 
   constructor(files: VoxelEnvFiles | null) {
     const cone = coneShape();
-    this.labels = [{ name: "cone", sheet: "", shapes: [cone], proxy: cone, mid: null, small: false, tree: true, scale: 1, tris: cone.tris }];
+    this.labels = [{ name: "cone", sheet: "", shapes: [cone], proxy: cone, mid: null, small: false, tree: true, flat: false, scale: 1, tris: cone.tris }];
     if (!files) return;
     for (const [name, text] of Object.entries(files.models)) {
       try {
@@ -430,17 +432,21 @@ export class Flora {
         let top = 0;
         for (let i = 2; i < meshes[0].positions.length; i += 3) top = Math.max(top, meshes[0].positions[i]);
         const scale = LABEL_SCALE[name] ?? SHEET_SCALE[row.sheet] ?? 1;
-        const small = top * scale < SMALL;
+        const small = !isOre(name) && top * scale < SMALL;
+        // from afar, a few bigger lumps
+        const rough = isOre(name) ? envGeometry(generateModel(model, row.seed, { count: 7, size: [0.15, 0.22], flat: 0.4, sink: 0.6 })) : null;
+        const roughShape = rough && { geo: rough, tris: (rough.index?.count ?? rough.getAttribute("position").count) / 3 };
         index = this.labels.length;
         this.labels.push({
           name,
           sheet: row.sheet,
           shapes,
-          proxy: small ? null : proxyOf(meshes[0], leafy, pine),
-          mid: leafy ? dress(envGeometry(meshes[0]), 1.9) : shapes[0].tris < MID_TRIS ? shapes[0] : null,
+          proxy: roughShape ?? (small ? null : proxyOf(meshes[0], leafy, pine)),
+          mid: roughShape ? shapes[0] : leafy ? dress(envGeometry(meshes[0]), 1.9) : shapes[0].tris < MID_TRIS ? shapes[0] : null,
           small,
-          tree: row.sheet === "VoxTree" || ALONE.test(name),
-          scale: row.sheet === "VoxTree" || ALONE.test(name) ? scale : scale * FLORA_SHRINK,
+          tree: row.sheet === "VoxTree",
+          flat: isOre(name),
+          scale: isOre(name) ? 1 : row.sheet === "VoxTree" ? scale : scale * FLORA_SHRINK,
           tris: shapes.reduce((s, x) => s + x.tris, 0) / shapes.length,
         });
       } catch (e) {

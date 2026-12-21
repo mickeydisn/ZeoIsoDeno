@@ -18,6 +18,7 @@ import { type Fire, Fires } from "../../../../libs/3d-web/look/fire.ts";
 import { type Character, disposeCharacter, makeCharacter } from "../actors.ts";
 import type { BuildingMesh } from "../buildings.ts";
 import type { ChunkWorld } from "../chunks.ts";
+import { isOre } from "../flora.ts";
 import { footprint, footprintSize, placeable, PLACEABLES } from "../placeable.ts";
 import type { Scene3D } from "../scene.ts";
 import { PALETTE } from "../look/palette.ts";
@@ -108,7 +109,7 @@ export class Works {
     if (g.slope > MAX_SLOPE) return "too_steep";
     for (const c of cells) {
       const p = this.world.plantAt(c.x, c.y);
-      if (p && (p.tree || p.sheet === "VoxRock")) return "plant_in_way";
+      if (p && (p.tree || (p.sheet === "VoxRock" && !isOre(p.label)))) return "plant_in_way";
     }
     return null;
   }

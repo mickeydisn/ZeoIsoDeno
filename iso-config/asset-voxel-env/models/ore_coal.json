@@ -1,26 +1,14 @@
 {
   "version": 1,
-  "archetype": "rock",
+  "archetype": "ore",
   "style": "lowpoly",
-  "description": "Rocher de charbon",
-  "palette": { "rock": "#4a4744", "rockDark": "#4a4744", "ore": "#17161a" },
+  "description": "Minerai au sol : charbon",
+  "palette": { "ore": "#2b2826", "oreLight": "#3c3936", "oreDark": "#1c1a19" },
   "params": {
-    "height": [0.5, 0.62],
-    "radius": [0.3, 0.36],
-    "block": {
-      "taper": 0.4,
-      "cuts": 3,
-      "bevel": 0.25
-    },
-    "cluster": {
-      "count": 3,
-      "spread": 0.75,
-      "shrink": 0.62,
-      "lower": 0.55
-    },
-    "ore": {
-      "count": 9,
-      "size": [0.42, 0.55]
-    }
+    "count": 36,
+    "size": [0.09, 0.17],
+    "flat": 0.62,
+    "spread": 1.16,
+    "sink": 0.72
   }
 }

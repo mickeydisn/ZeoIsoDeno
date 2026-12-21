@@ -1,26 +1,14 @@
 {
   "version": 1,
-  "archetype": "rock",
+  "archetype": "ore",
   "style": "lowpoly",
-  "description": "Rocher de minerai de fer",
-  "palette": { "rock": "#574f48", "rockDark": "#574f48", "ore": "#4c6078" },
+  "description": "Minerai au sol : fer",
+  "palette": { "ore": "#4b5054", "oreLight": "#626a70", "oreDark": "#37393a" },
   "params": {
-    "height": [0.5, 0.62],
-    "radius": [0.3, 0.36],
-    "block": {
-      "taper": 0.4,
-      "cuts": 3,
-      "bevel": 0.25
-    },
-    "cluster": {
-      "count": 3,
-      "spread": 0.75,
-      "shrink": 0.62,
-      "lower": 0.55
-    },
-    "ore": {
-      "count": 9,
-      "size": [0.42, 0.55]
-    }
+    "count": 36,
+    "size": [0.09, 0.17],
+    "flat": 0.62,
+    "spread": 1.16,
+    "sink": 0.72
   }
 }
