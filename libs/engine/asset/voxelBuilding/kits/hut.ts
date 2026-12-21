@@ -67,7 +67,7 @@ export const hut: BuildingArchetype = {
     const skin = (m: number, k: number): Plane[] => {
       const c = Math.cos(m), s = Math.sin(m);
       if (tipi) return [[c, s, R / H, R * k]];
-      return [0.12, 0.5, 0.88, 1.28].map((f) => {
+      return [0.08, 0.34, 0.6, 0.86, 1.12, 1.4].map((f) => {
         const cf = Math.cos(f), sf = Math.sin(f);
         return [c * cf, s * cf, sf, Math.hypot(R * cf, H * sf) * k] as Plane;
       });
@@ -76,7 +76,8 @@ export const hut: BuildingArchetype = {
     const panel = (a: number, b: number, z0: number, z1: number, k: number, role: string): HullPrim => ({
       shape: "hull",
       role,
-      planes: [...skin((a + b) / 2, k), [Math.sin(a), -Math.cos(a), 0, 0], [-Math.sin(b), Math.cos(b), 0, 0], [0, 0, -1, -z0], [0, 0, 1, z1]],
+      // two facets across a panel: the hut is round, not a dice
+      planes: [...skin(a + (b - a) * 0.25, k), ...skin(a + (b - a) * 0.75, k), [Math.sin(a), -Math.cos(a), 0, 0], [-Math.sin(b), Math.cos(b), 0, 0], [0, 0, -1, -z0], [0, 0, 1, z1]],
     });
     const roles = ["hide", "hideB", "hideC"];
     const role = () => roles[Math.floor(rng() * roles.length)];

@@ -73,7 +73,8 @@ function prop(name: string): Primitive[] {
       const out: Primitive[] = [{ shape: "frustum", r0: 0.12, r1: 0.1, h: 0.015, sides: 8, role: "ash" }];
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;
-        out.push({ shape: "box", size: [0.06, 0.05, 0.045 + 0.012 * (i % 3)], role: "stone", pos: [0.145 * Math.cos(a), 0.145 * Math.sin(a), 0], rot: [0, 0, a] });
+        const k = 0.034 + 0.005 * (i % 3);
+        out.push({ shape: "blob", detail: 1, role: "stone", jitter: 0.12, seed: i + 1, pos: [0.15 * Math.cos(a), 0.15 * Math.sin(a), k * 0.6], rot: [0, 0, a], scale: [k, k * 1.25, k * 0.85] });
       }
       // logs leaning on each other, the flames between them
       for (let i = 0; i < 4; i++) {

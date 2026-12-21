@@ -14,6 +14,7 @@ import { ChunkWorld, GRAINS } from "./chunks.ts";
 import { Effects } from "./effects.ts";
 import { Player } from "./player.ts";
 import { WALL_STRETCH } from "./buildings.ts";
+import { type Fire, Fires } from "../../../libs/3d-web/look/fire.ts";
 import { Grass } from "../../../libs/3d-web/look/grass.ts";
 import { LIGHT, useFilmLight } from "../../../libs/3d-web/look/light.ts";
 import { HORIZON, Sky } from "../../../libs/3d-web/look/sky.ts";
@@ -26,6 +27,8 @@ const SKY = HORIZON;
 const FOV = 45;
 /** Half of the full-screen transition, in ms (the CSS uses the same). */
 const WARP_MS = 450;
+/** Nobody walks in the grass. */
+const HIGH = new THREE.Vector3(0, 1e4, 0);
 /** At the coarsest grain the free and satellite views zoom out this much past the limit. */
 const FAR_OUT = 1.5;
 
@@ -57,6 +60,7 @@ export class Scene3D {
   private sun = new THREE.DirectionalLight(LIGHT.sun, LIGHT.sunOff);
   private skyDome = new Sky();
   readonly grass = new Grass();
+  private fires = new Fires();
   readonly effects: Effects;
   readonly player = new Player();
   mode: Mode = "free";
@@ -74,7 +78,7 @@ export class Scene3D {
     this.scene.background = new THREE.Color(SKY);
     useFilmLight(this.renderer);
     const sky = new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.skyOff);
-    this.scene.add(sky, this.skyDome.mesh, this.grass.mesh);
+    this.scene.add(sky, this.skyDome.mesh, this.grass.mesh, this.fires.group);
     this.sun.position.set(1, 2, 0.5);
     this.scene.add(this.sun);
     this.effects = new Effects(this.renderer, this.scene, this.camera, this.sun, sky);
@@ -117,6 +121,8 @@ export class Scene3D {
       this.sharpness(dt);
       this.effects.follow(this.controls.target, Math.min(this.world.side / 2 + 8, Math.max(dist * 0.9, 30)));
       this.skyDome.update(this.effects.sunDir, now);
+      this.fires.update(this.controls.target, now);
+      this.grass.feet(this.mode === "player" ? this.player.pos : HIGH);
       this.grass.update(this.world, this.controls.target, this.camera.position.distanceTo(this.controls.target), now);
       this.effects.render();
     });
@@ -438,6 +444,7 @@ export class Scene3D {
     const r = this.world.centre;
     // the city and the characters are tiles: shown at grain 1 only
     if (!r || !this.world.ready || this.world.grain !== 1) {
+      this.fires.set([]);
       this.actors.place({ size: 1, top: [0], lvl: [0], dry: [0], spawn: [] });
       return;
     }
@@ -450,12 +457,16 @@ export class Scene3D {
     // real buildings: their Voxel Building look, the floor on the top of their (flattened) level
     const meshes = this.world.city?.meshes ?? [];
     const realIds = new Set(meshes.map((b) => b.id + 1));
+    const fires: Fire[] = [];
     for (const b of meshes) {
+      for (let i = 0; i < b.fires.length; i += 4) {
+        fires.push({ x: b.fires[i], y: this.world.top(b.lvl) + b.fires[i + 1], z: b.fires[i + 2], size: b.fires[i + 3] });
+      }
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.BufferAttribute(b.positions, 3));
       g.setAttribute("normal", new THREE.BufferAttribute(b.normals, 3));
       g.setAttribute("color", new THREE.BufferAttribute(b.colors, 3));
-      g.setAttribute("aFx", new THREE.BufferAttribute(b.fx, 2));
+      g.setAttribute("aFx", new THREE.BufferAttribute(b.fx, 4));
       g.setIndex(new THREE.BufferAttribute(b.index, 1));
       g.computeBoundingSphere();
       const mesh = new THREE.Mesh(g, this.realMaterial);
@@ -464,6 +475,8 @@ export class Scene3D {
       mesh.name = b.look;
       this.real.add(mesh);
     }
+
+    this.fires.set(fires);
 
     // the other buildings (preview blocks): 2 to 4 tiles high, one colour per building
     const built = building ? building.reduce((a, b) => a + (b && !realIds.has(b) ? 1 : 0), 0) : 0;

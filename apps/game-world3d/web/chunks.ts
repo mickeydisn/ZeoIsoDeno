@@ -52,7 +52,7 @@ const ROAD = PALETTE.road.stone;
 /** Colour a road or water vertex takes when no land is around it (the shader paints over it anyway). */
 const LAND_FALLBACK = [100, 150, 62];
 /** Triangles of full models allowed per sample of the "Detail" budget (300 000 -> 1.5 M triangles). */
-const FULL_TRIS = 5;
+const FULL_TRIS = 7;
 
 /** How a chunk's items are drawn: none, proxies (8 triangles), the full models. */
 const enum Tier {
@@ -951,6 +951,7 @@ export class ChunkWorld {
       mesh.frustumCulled = false;
       mesh.receiveShadow = this.shadowsOn;
       mesh.userData.tree = label.tree;
+      mesh.customDepthMaterial = this.flora.depth;
       meshes.set(key, mesh);
       group.add(mesh);
       tris += geo.tris * n;

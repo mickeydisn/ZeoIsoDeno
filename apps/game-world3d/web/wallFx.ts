@@ -3,7 +3,8 @@
  * The patterns of the buildings' materials, computed in the shader from the
  * world position, the normal and the material of the face (no texture to load).
  * The material comes from the kit (@iso-engine/asset/voxelBuilding/materials.ts)
- * through the vertex attribute `aFx` (its number, a random number of the face).
+ * through the vertex attribute `aFx` (its number, a random number of the face,
+ * where the face looks).
  * A face with no material (0), and the preview blocks, keep the first look:
  * bricks on the walls, rows of tiles on the sloped roofs, a grain on flat tops.
  * Sizes are in tiles (1 tile = 3 m). A pattern fades out where a pixel is bigger
@@ -18,7 +19,7 @@ import { MATERIALS } from "@iso-engine/asset/voxelBuilding/materials.ts";
 const VARYINGS = /* glsl */ `
 varying vec3 vWallWorld;
 varying vec3 vWallNormal;
-varying vec2 vWallFx;
+varying vec4 vWallFx;
 varying float vWallUp;
 `;
 
@@ -60,7 +61,8 @@ const FRAGMENT = /* glsl */ `
   {
     int kind = int(floor(vWallFx.x + 0.5));
     float roll = vWallFx.y;
-    vec3 n = normalize(vWallNormal);
+    // the face's own direction (the light's may be rounded over several faces)
+    vec3 n = vWallFx.w > 1.5 ? normalize(vWallNormal) : vec3(cos(vWallFx.z) * sqrt(max(0.0, 1.0 - vWallFx.w * vWallFx.w)), vWallFx.w, sin(vWallFx.z) * sqrt(max(0.0, 1.0 - vWallFx.w * vWallFx.w)));
     vec3 p = vWallWorld;
     float px = length(fwidth(p));
     float fine = 1.0 - smoothstep(0.006, 0.022, px), mid = 1.0 - smoothstep(0.03, 0.09, px);
@@ -193,11 +195,11 @@ const FRAGMENT = /* glsl */ `
 
 /** Adds the materials' patterns to a building material (Phong, instanced or not). */
 export function addWallTexture(mat: THREE.Material): void {
-  // a mesh with no `aFx` (the preview blocks) reads 0, 0: no material
-  (mat as unknown as { defaultAttributeValues: Record<string, number[]> }).defaultAttributeValues = { aFx: [0, 0] };
+  // a mesh with no `aFx` (the preview blocks) has no material, and its own normals
+  (mat as unknown as { defaultAttributeValues: Record<string, number[]> }).defaultAttributeValues = { aFx: [0, 0, 0, 2] };
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", `#include <common>\nattribute vec2 aFx;\n${VARYINGS}`)
+      .replace("#include <common>", `#include <common>\nattribute vec4 aFx;\n${VARYINGS}`)
       .replace("#include <project_vertex>", `#include <project_vertex>\n${VERTEX}`);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>\n${DEFINES}\n${COMMON}`)

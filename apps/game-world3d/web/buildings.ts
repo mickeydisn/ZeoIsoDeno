@@ -11,7 +11,7 @@ import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import { cellsFaces, type LayoutCell, layoutCells } from "@iso-engine/asset/voxelBuilding/building.ts";
 import { facesMesh } from "@iso-engine/asset/voxelBuilding/generate.ts";
 import { materialId } from "@iso-engine/asset/voxelBuilding/materials.ts";
-import type { KitConf, LookConf } from "@iso-engine/asset/voxelBuilding/types.ts";
+import type { ColoredFace, KitConf, LookConf } from "@iso-engine/asset/voxelBuilding/types.ts";
 import type { ModelConf } from "@iso-engine/asset/voxelEnv/types.ts";
 import type { BuildingMaker, MapCityWorld } from "@iso-engine/generator/city/mapWorld.ts";
 import type { Tile } from "@iso-engine/map/tile.ts";
@@ -117,9 +117,11 @@ export interface BuildingMesh {
   positions: Float32Array;
   normals: Float32Array;
   colors: Float32Array;
-  /** Two numbers per vertex: its material (`materialId`) and a random number of its face, 0 to 1. */
+  /** Four numbers per vertex: its material (`materialId`), a random number of its face (0 to 1), where the face looks (its angle, how much up), for the pattern. */
   fx: Float32Array;
   index: Uint32Array;
+  /** Its fires (x, height, z, size): the page draws real flames there. */
+  fires: number[];
 }
 
 /** Walls are drawn this much higher than the look's (the roof keeps its own shape, lifted on them). */
@@ -146,21 +148,60 @@ export function stretchWalls(pos: Float32Array, nor: Float32Array, index: Uint32
   for (let i = 1; i < pos.length; i += 3) pos[i] = pos[i] <= eaves ? pos[i] * k : pos[i] + eaves * (k - 1);
 }
 
+/** Where the faces made of fire are: one fire per heap of them (x, height, z, size). */
+function firesOf(faces: ColoredFace[]): number[] {
+  const heaps: { x: number; z: number; low: number; top: number }[] = [];
+  for (const f of faces) {
+    if (f.material !== "fire") continue;
+    for (const [x, z, y] of f.pts) {
+      const h = heaps.find((q) => Math.hypot(q.x - x, q.z - z) < 0.45);
+      if (h) h.low = Math.min(h.low, y), h.top = Math.max(h.top, y);
+      else heaps.push({ x, z, low: y, top: y });
+    }
+  }
+  return heaps.flatMap((h) => [h.x, h.low, h.z, (h.top - h.low) * 1.5]);
+}
+
+/** Rounds the light on the hides: a corner shared by several faces of hide takes their mean normal (not over a sharp fold). */
+function softHides(pos: Float32Array, nor: Float32Array, fx: Float32Array): void {
+  const hide = materialId("hide"), sums = new Map<string, number[]>();
+  const key = (i: number) => `${pos[i * 3].toFixed(2)},${pos[i * 3 + 1].toFixed(2)},${pos[i * 3 + 2].toFixed(2)}`;
+  const n = pos.length / 3;
+  for (let i = 0; i < n; i++) {
+    if (fx[i * 4] !== hide) continue;
+    const k = key(i), s = sums.get(k) ?? [0, 0, 0];
+    for (let q = 0; q < 3; q++) s[q] += nor[i * 3 + q];
+    sums.set(k, s);
+  }
+  for (let i = 0; i < n; i++) {
+    if (fx[i * 4] !== hide) continue;
+    const s = sums.get(key(i))!, l = Math.hypot(...s);
+    if (l < 1e-6 || (s[0] * nor[i * 3] + s[1] * nor[i * 3 + 1] + s[2] * nor[i * 3 + 2]) / l < 0.75) continue;
+    for (let q = 0; q < 3; q++) nor[i * 3 + q] = s[q] / l;
+  }
+}
+
 /** The meshes of the placed buildings; `lvlAt` gives a tile's level (they are flattened to it). */
 export function buildingMeshes(placed: PlacedBuilding[], d: VoxelData, lvlAt: (x: number, y: number) => number): BuildingMesh[] {
   const out: BuildingMesh[] = [];
   for (const p of placed) {
     const look = d.looks[p.look], b = look && d.buildings[look.building];
     if (!b) continue;
-    const { faces } = cellsFaces(look, b, d.kits, p.cells, { seed: p.seed, envModels: d.envModels });
+    const { faces: all } = cellsFaces(look, b, d.kits, p.cells, { seed: p.seed, envModels: d.envModels });
+    // the kit's still flames make place for real ones
+    const faces = all.filter((f) => f.material !== "fire"), fires = firesOf(all);
     if (!faces.length) continue;
     const m = facesMesh(faces);
     // facesMesh gives each face its own vertices, in the faces' order
-    const fx = new Float32Array((m.positions.length / 3) * 2);
+    const fx = new Float32Array((m.positions.length / 3) * 4);
     let v = 0;
     faces.forEach((f, i) => {
       const id = materialId(f.material), roll = ((Math.imul(i + 1, 2654435761) ^ p.seed) >>> 0) / 0x100000000;
-      for (let k = 0; k < f.pts.length; k++, v++) fx[v * 2] = id, fx[v * 2 + 1] = roll;
+      for (let k = 0; k < f.pts.length; k++, v++) {
+        // page frame: x, z up, y
+        const n = m.normals.subarray(v * 3, v * 3 + 3);
+        fx.set([id, roll, Math.atan2(n[1], n[0]), n[2]], v * 4);
+      }
     });
     // map (x E, y S, z up) -> page (x, z up as y, y as z): a mirror, so the triangles turn the other way
     const pos = new Float32Array(m.positions.length), nor = new Float32Array(m.normals.length);
@@ -171,8 +212,9 @@ export function buildingMeshes(placed: PlacedBuilding[], d: VoxelData, lvlAt: (x
     const index = new Uint32Array(m.index.length);
     for (let i = 0; i < index.length; i += 3) index[i] = m.index[i], index[i + 1] = m.index[i + 2], index[i + 2] = m.index[i + 1];
     const round = Object.values(look.layers).some((l) => d.kits[l.kit]?.archetype === "hut");
-    if (!round) stretchWalls(pos, nor, index, WALL_STRETCH);
-    out.push({ id: p.id, look: p.look, fx, lvl: lvlAt(p.cells[0].x, p.cells[0].y), positions: pos, normals: nor, colors: m.colors, index });
+    if (round) softHides(pos, nor, fx);
+    else stretchWalls(pos, nor, index, WALL_STRETCH);
+    out.push({ id: p.id, look: p.look, fx, fires, lvl: lvlAt(p.cells[0].x, p.cells[0].y), positions: pos, normals: nor, colors: m.colors, index });
   }
   return out;
 }
