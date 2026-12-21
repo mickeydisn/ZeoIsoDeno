@@ -291,6 +291,32 @@ export interface Why {
   vars?: Record<string, string | number>;
 }
 
+/**
+ * What the player set on a building (`configure`). Only what differs from the normal is kept:
+ * a building with nothing set has no `conf`.
+ *   off       the building stops: its citizen is freed, the carriers forget it
+ *   priority  0 or 2 (1 is normal): citizens without a job and carriers serve 2 first, then 1, then 0
+ *   only      reserve: the items it accepts (the others go to another linked reserve; the hands may always put anything)
+ *   keep      reserve: the carriers do not take an item from it below this number
+ *   stopAt    workshop: stops when the linked reserves hold this many of its product, and starts again 10 % lower
+ */
+export interface BuildConf {
+  off?: true;
+  priority?: 0 | 2;
+  only?: string[];
+  keep?: Record<string, number>;
+  stopAt?: number;
+}
+
+/** What `configure` asks for: only what is given changes; null or the normal value clears it. */
+export interface BuildConfSet {
+  off?: boolean;
+  priority?: 0 | 1 | 2;
+  only?: string[] | null;
+  keep?: Record<string, number> | null;
+  stopAt?: number | null;
+}
+
 /** A building put on the map. `built` stays false until the player has held E long enough. */
 export interface Placed {
   id: number;
@@ -308,6 +334,10 @@ export interface Placed {
   input: Stack[];
   /** Post: the citizen that works there. */
   worker: number | null;
+  /** What the player set (see BuildConf). */
+  conf?: BuildConf;
+  /** Workshop with `stopAt`: it has stopped because the reserves hold enough of its product. */
+  enough?: true;
   /** Workshop: seconds done of the batch being made (0: none running). */
   cycle?: number;
   /** Post: how many plants were around when it was placed (null: the page did not say). */
@@ -454,6 +484,14 @@ export interface GameState {
   seen: string[];
   /** The village is fed until this game time (see the effect `fed`). */
   fedUntil?: number;
+  /**
+   * Pieces carried over each path tile, for the flow view: "x,y" -> [pieces, game time], the pieces
+   * fading out with a time constant of `windowSeconds` (so the number is about "the last minute").
+   * Only the tiles used in the last minutes are kept (the others fade out and go), so it stays small.
+   */
+  traffic?: Record<string, [number, number]>;
+  /** The deliveries of the carriers in the last minute: which relay, how many pieces. */
+  trips?: { t: number; relay: number; n: number }[];
 }
 
 // ---------- the world, as the page sees it ----------
@@ -479,6 +517,8 @@ export type Action =
   | { type: "cancel"; index: number }
   | { type: "place"; build: string; x: number; y: number; r: number; cells: Point[] }
   | { type: "work"; id: number; dt: number }
+  /** Sets a building: see BuildConfSet. A setting that does not fit the building is refused. */
+  | { type: "configure"; id: number; set: BuildConfSet }
   /** Takes a building back: its cost and what it holds return to the bag. */
   | { type: "dismantle"; id: number }
   | { type: "path"; tiles: Point[]; on: boolean }
@@ -531,4 +571,6 @@ export type GameEvent =
   /** A quarter was copied: the ids of the new building sites. */
   | { type: "stamped"; ids: number[] }
   /** The village ate: `n` of `item`. */
-  | { type: "ate"; item: string; n: number };
+  | { type: "ate"; item: string; n: number }
+  /** The settings of a building changed. */
+  | { type: "configured"; id: number };

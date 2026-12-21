@@ -73,12 +73,12 @@ export function harness(R: Rules) {
   };
   const street = (from: number, to: number): Point[] => Array.from({ length: to - from + 1 }, (_, i) => ({ x: from + i, y: 0 }));
   /** Three huts and a fire above the street y = 0, the `parts` under it (x = their place), then citizens come and take the jobs. */
-  const hamlet = (parts: [name: string, build: string, x: number][], stock: Record<string, number> = {}) => {
+  const hamlet = (parts: [name: string, build: string, x: number, view?: WorldView][], stock: Record<string, number> = {}) => {
     let s = give(newGame(R, { seed: 5, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } }), { wood: 200, stone: 100, fiber: 100, rope: 20 });
     const id: Record<string, number> = {};
-    for (const [name, build, x] of [["hut1", "hut", 0], ["hut2", "hut", -2], ["hut3", "hut", -4], ["fire", "campfire", -6], ...parts] as [string, string, number][]) {
+    for (const [name, build, x, view] of [["hut1", "hut", 0], ["hut2", "hut", -2], ["hut3", "hut", -4], ["fire", "campfire", -6], ...parts] as [string, string, number, WorldView?][]) {
       const y = name.startsWith("hut") || name === "fire" ? -1 : 1;
-      const r = put(s, build, x, y);
+      const r = put(s, build, x, y, view);
       s = r.s;
       id[name] = r.id;
     }

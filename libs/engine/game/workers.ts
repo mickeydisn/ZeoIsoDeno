@@ -14,6 +14,7 @@ import type { Ctx } from "./ctx.ts";
 import { buildOn } from "./building.ts";
 import { random } from "./ctx.ts";
 import { centerOf, route, tileKey } from "./graph.ts";
+import { isOff } from "./conf.ts";
 import { bestDepot, findJob, noDepotWhy } from "./jobs.ts";
 import { stepPorter } from "./porters.ts";
 import { buildOf, harvestRuleFor, nameOf } from "./rules.ts";
@@ -213,7 +214,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       // a workshop's worker stays at it; the workshop itself makes the pieces (see workshops.ts)
       const work = cit.job === null ? undefined : placedOf(s, cit.job);
       const wdef = work && buildOf(c.rules, work.build);
-      if (!work || !(wdef?.workshop || wdef?.school)) return release(c, cit);
+      if (!work || !(wdef?.workshop || wdef?.school) || isOff(work)) return release(c, cit);
       cit.timer += dt;
       if (cit.timer < RETRY) return;
       cit.timer = 0;
@@ -230,7 +231,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
     case "gather": {
       const post = cit.job === null ? undefined : placedOf(s, cit.job);
       const ex = post && buildOf(c.rules, post.build)?.extractor;
-      if (!post || !ex) return release(c, cit);
+      if (!post || !ex || isOff(post)) return release(c, cit);
       if (post.supply !== null && post.supply < ex.need) {
         cit.why = why(ex.fewCode ?? "few_trees", { n: post.supply, need: ex.need });
         return;
@@ -271,9 +272,9 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       cit.timer += dt;
       if (cit.timer < RETRY) return;
       cit.timer = 0;
-      const depot = bestDepot(c, post.id);
+      const depot = bestDepot(c, post.id, ex.item);
       if (!depot) {
-        cit.why = noDepotWhy(c, post.id);
+        cit.why = noDepotWhy(c, post.id, ex.item);
         return;
       }
       cit.depot = depot.id;

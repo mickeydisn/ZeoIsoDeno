@@ -1561,7 +1561,7 @@
     {
       "id": "batisseurs",
       "name": "Les bâtisseurs",
-      "text": "Deux habitants sans travail finissent tes chantiers.",
+      "text": "Les habitants qui t'aident à bâtir vont deux fois plus vite, et viennent de plus loin.",
       "cost": [{ "id": "scroll", "n": 60 }, { "id": "bark", "n": 60 }],
       "needs": ["colombages"],
       "seconds": 3,
@@ -1859,6 +1859,10 @@
     "tuto_leave": "Passer le tuto",
     "tuto_ok": "Compris",
     "tuto_end": "Ton campement travaille tout seul",
-    "tuto_end_do": "Un habitant coupe le bois et le range sans toi. Maintenant, agrandis : J montre la suite, T ouvre les recherches."
+    "tuto_end_do": "Un habitant coupe le bois et le range sans toi. Maintenant, agrandis : J montre la suite, T ouvre les recherches.",
+    "switched_off": "Éteint : il ne travaille plus, personne n'y est affecté.",
+    "nowhere_to_store": "Aucune réserve reliée n'accepte cet objet.",
+    "enough_stock": "Assez en réserve : l'atelier attend qu'on en prenne.",
+    "conf_not_for": "{build} n'a pas ce réglage."
   }
 }

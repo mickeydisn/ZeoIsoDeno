@@ -4,7 +4,8 @@
  * Used by workers.ts (posts, arrivals), workshops.ts and porters.ts.
  */
 import type { Ctx } from "./ctx.ts";
-import { centerOf, route, routeLength } from "./graph.ts";
+import { bumpTraffic } from "./conf.ts";
+import { centerOf, route, routeLength, tileKey } from "./graph.ts";
 import { unlockOf } from "./rules.ts";
 import type { BuildDef, Citizen, GameState, Placed, Point, Rules, Why } from "./types.ts";
 
@@ -142,6 +143,8 @@ export function walk(c: Ctx, cit: Citizen, dt: number): boolean {
       cit.y = to.y;
       reach -= d;
       cit.leg++;
+      // the pieces it carries went over this path tile (the flow view)
+      if (cit.carry && cit.carry.n > 0 && c.s.paths[tileKey(to.x, to.y)]) bumpTraffic(c.s, c.rules, tileKey(to.x, to.y), cit.carry.n);
     } else {
       cit.x += dx / d * reach;
       cit.y += dy / d * reach;

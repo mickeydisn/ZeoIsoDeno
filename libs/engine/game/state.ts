@@ -18,11 +18,13 @@ import { centerOf, tileKey } from "./graph.ts";
 import { updateObjectives } from "./objectives.ts";
 import { buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from "./rules.ts";
 import { made, prune, unused, used } from "./stats.ts";
-import { amountOf, bridgeLimit, fedEffect } from "./walking.ts";
+import { applyConf, isOff, pruneFlow } from "./conf.ts";
+import { amountOf, bridgeLimit, fedEffect, release } from "./walking.ts";
 import { isWorking } from "./workshops.ts";
 import { depotRoom, MAX_STEP, stepCitizens } from "./workers.ts";
 import type {
   Action,
+  BuildConfSet,
   BuildDef,
   GameEvent,
   GameState,
@@ -219,6 +221,8 @@ function handle(c: Ctx, a: Action) {
       return stopResearch(c);
     case "stamp":
       return stamp(c, a.ids, a.dx, a.dy);
+    case "configure":
+      return configure(c, a.id, a.set);
     case "deposit":
       return deposit(c, a.id, a.item, a.n);
     case "take":
@@ -517,6 +521,20 @@ function work(c: Ctx, id: number, dt: number) {
   if (s.player && dist(s.player, centerOf(p)) > rules.settings.workReach + 1) throw new Refusal("far", { n: rules.settings.workReach });
   const def = buildOf(rules, p.build)!;
   buildOn(c, p, def, dt);
+}
+
+/**
+ * Sets a building (see BuildConf). A setting that does not fit the building is refused with its reason,
+ * and nothing changes. A building switched off lets its citizen go: it walks home and looks for another job.
+ */
+function configure(c: Ctx, id: number, set: BuildConfSet) {
+  const { s, rules } = c;
+  const p = placedOf(s, id);
+  if (!p) throw new Refusal("unknown");
+  const no = applyConf(rules, p, set);
+  if (no) throw new Refusal(no.code, no.vars);
+  if (isOff(p)) for (const z of s.citizens) if (z.job === p.id) release(c, z);
+  c.events.push({ type: "configured", id });
 }
 
 /** Takes a building back, whole or not: what it cost and what it holds go to the bag, or nothing changes. */
@@ -873,6 +891,7 @@ function tick(c: Ctx, dt: number) {
     stepMeal(c);
     stepCitizens(c, step);
     prune(s, rules);
+    pruneFlow(s, rules);
   }
   if (regrown.length) c.events.push({ type: "regrown", tiles: regrown });
 }

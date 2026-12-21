@@ -120,3 +120,17 @@ Deno.test("recherche : sans aucune école, la hotte se finit avec le sac (Ama, 6
   assert(s.unlocks.includes("hotte"));
   assertEquals(s.inventory.size, 16); // la hotte : le sac passe à 16 cases
 });
+
+Deno.test("réglages : les textes des causes et du refus sont dans le fichier, sans « Â » parasite", () => {
+  for (const code of ["switched_off", "nowhere_to_store", "enough_stock", "conf_not_for", "ore_unknown", "research_wait"]) {
+    assert(R.texts[code], code);
+  }
+  // un « Â » de trop vient d'un texte lu deux fois en UTF-8 : seul le mot « Âge » le porte légitimement
+  for (const [k, v] of Object.entries(R.texts)) assert(!/Â(?!ge)/.test(v), `texts.${k} : ${v}`);
+  // un réglage refusé parle français, avec le nom du bâtiment
+  let s = newGame(R, { seed: 1, start: { x: 0, y: 0 } });
+  s = give(s, { wood: 20 });
+  s = build(s, "woodpile", 3, 3);
+  const r = sim(s, { type: "configure", id: s.placed[0].id, set: { off: true } });
+  assertEquals((r.events[0] as { text: string }).text, "Réserve n'a pas ce réglage.");
+});
