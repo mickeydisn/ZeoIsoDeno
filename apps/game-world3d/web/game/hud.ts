@@ -14,6 +14,11 @@ import { availableBuilds, researchStatus } from "@iso-engine/game/state.ts";
 import { modelOf } from "./works.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { colorOf, iconUrl } from "./icons.ts";
+import { Alerts } from "./alerts.ts";
+import { buildIconUrl } from "./buildIcons.ts";
+import type { Hotbar } from "./hotbar.ts";
+import { HotbarView } from "./hotbarView.ts";
+import { FlowsPanel } from "./flowsPanel.ts";
 
 export type Say = (code: string, vars?: Record<string, string | number>) => string;
 
@@ -26,6 +31,11 @@ export interface HudHandlers {
   research(id: string): void;
   take(id: number, item: string, n: number): void;
   deposit(id: number, item: string, n: number): void;
+  /** Un clic sur une alerte : la caméra va voir ce bâtiment. */
+  goTo(id: number): void;
+  /** Clic gauche, ou clic droit (vider), sur une case de la barre rapide. */
+  slot(i: number): void;
+  clearSlot(i: number): void;
 }
 
 /** What the tooltip shows. */
@@ -62,10 +72,19 @@ export class Hud {
   private lastGain: { item: string; n: number; el: HTMLElement; text: HTMLElement; at: number } | null = null;
   private confirming = false;
   private state: GameState | null = null;
+  private alerts: Alerts;
+  private hotbar: Hotbar | null = null;
+  private hotbarView: HotbarView;
+  private flowsPanel: FlowsPanel;
+  private lastT = performance.now();
+  private alertT = 1;
 
   constructor(host: HTMLElement, private rules: Rules, private say: Say, private on: HudHandlers) {
-    this.keys.textContent = say("ui_controls");
-    this.root.append(this.objectives, this.msg, this.queue, this.gains, this.bar, this.keys, this.builds, this.promptEl, this.panel, this.depot, this.tipEl, this.hold);
+    this.keys.textContent = say("ui_controls") + "\n" + say("ui_keys_more");
+    this.alerts = new Alerts(say, (id) => this.on.goTo(id));
+    this.flowsPanel = new FlowsPanel(rules, say);
+    this.hotbarView = new HotbarView(rules, say, { use: (i) => this.on.slot(i), clear: (i) => this.on.clearSlot(i) });
+    this.root.append(this.alerts.root, this.flowsPanel.root, this.hotbarView.root, this.objectives, this.msg, this.queue, this.gains, this.bar, this.keys, this.builds, this.promptEl, this.panel, this.depot, this.tipEl, this.hold);
     this.builds.addEventListener("click", (e) => this.buildClick(e.target as HTMLElement));
     this.depot.addEventListener("click", (e) => this.depotClick(e.target as HTMLElement));
     host.append(this.root);
@@ -79,7 +98,10 @@ export class Hud {
 
   show(on: boolean): void {
     this.root.hidden = !on;
-    if (!on) this.closePanel();
+    if (!on) {
+      this.closePanel();
+      this.closeFlows();
+    }
   }
 
   get panelOpen(): boolean {
@@ -95,6 +117,19 @@ export class Hud {
     }
   }
 
+  /** Ouvre ou ferme le panneau de production (touche P). */
+  toggleFlows(): void {
+    this.flowsPanel.toggle(this.state);
+  }
+
+  closeFlows(): void {
+    this.flowsPanel.close();
+  }
+
+  get flowsOpen(): boolean {
+    return this.flowsPanel.open;
+  }
+
   /** Opens or closes the build bar (key B). */
   toggleBuilds(): void {
     this.builds.hidden = !this.builds.hidden;
@@ -105,8 +140,17 @@ export class Hud {
   /** The tool in the player's hand: a building's id, "path", or null. */
   setTool(tool: string | null): void {
     this.tool = tool;
-    this.keys.textContent = this.say(tool === null ? "ui_controls" : tool === "path" ? "ui_path_help" : "ui_build_help");
-    if (this.state) this.drawBuilds(this.state);
+    this.keys.textContent = this.say(tool === null ? "ui_controls" : tool === "path" ? "ui_path_help" : "ui_build_help") + "\n" + this.say("ui_keys_more");
+    if (this.state) {
+      this.drawBuilds(this.state);
+      this.hotbarView.render(this.hotbar, this.tool, this.state);
+    }
+  }
+
+  /** La barre rapide du monde en cours (null : aucune). */
+  setHotbar(bar: Hotbar | null): void {
+    this.hotbar = bar;
+    if (this.state) this.hotbarView.render(bar, this.tool, this.state);
   }
 
   openDepot(id: number): void {
@@ -138,10 +182,10 @@ export class Hud {
     this.builds.replaceChildren(
       ...list.map((b) =>
         h("button", { type: "button", class: this.tool === b.id ? "card on" : "card", dataset: { build: b.id } },
-          h("b", {}, b.name), h("span", { class: "cost" }, ...this.cost(s, b.cost)))
+          h("b", {}, h("i", { class: "pic", style: { "background-image": `url(${buildIconUrl(b)})` } }), b.name), h("span", { class: "cost" }, ...this.cost(s, b.cost)))
       ),
       h("button", { type: "button", class: this.tool === "path" ? "card on" : "card", dataset: { path: "1" } },
-        h("b", {}, `${this.say("ui_path")} (C)`), h("span", { class: "cost" }, this.say("ui_free"))),
+        h("b", {}, h("i", { class: "pic", style: { "background-image": `url(${buildIconUrl("path")})` } }), `${this.say("ui_path")} (C)`), h("span", { class: "cost" }, this.say("ui_free"))),
     );
   }
 
@@ -192,8 +236,18 @@ export class Hud {
     this.drawObjectives(s);
     this.drawQueue(s);
     this.drawBuilds(s);
+    this.hotbarView.render(this.hotbar, this.tool, s);
     this.drawDepot(s);
     if (this.panelOpen) this.drawPanel(s);
+    // les alertes quatre fois par seconde, le panneau de production une fois
+    const now = performance.now(), dt = Math.min(1, (now - this.lastT) / 1000);
+    this.lastT = now;
+    this.alertT += dt;
+    if (this.alertT >= 0.25) {
+      this.alertT = 0;
+      this.alerts.update(s, this.rules);
+    }
+    this.flowsPanel.update(dt, s);
   }
 
   private changed(key: string, sign: unknown): boolean {
@@ -371,11 +425,12 @@ export class Hud {
     this.tipEl.style.transform = `translate(${Math.round(x + 18)}px, ${Math.round(y + 18)}px)`;
   }
 
-  /** The ring that fills while a gesture is made (null: hidden). */
+  /** The bar that fills while a gesture is made (null: hidden). */
   holding(frac: number | null, x = 0, y = 0): void {
     this.hold.hidden = frac === null;
     if (frac === null) return;
-    this.hold.style.transform = `translate(${Math.round(x - 14)}px, ${Math.round(y - 14)}px)`;
-    this.hold.style.setProperty("--p", `${Math.round(frac * 360)}deg`);
+    // une barre sous la souris (pas de rond)
+    this.hold.style.transform = `translate(${Math.round(x - 22)}px, ${Math.round(y + 22)}px)`;
+    this.hold.style.setProperty("--w", `${Math.round(frac * 100)}%`);
   }
 }

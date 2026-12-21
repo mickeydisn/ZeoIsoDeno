@@ -461,6 +461,23 @@
     "ui_start": "Rechercher",
     "ui_known": "Découvert",
     "ui_new_citizen": "{name} rejoint le campement !",
-    "ui_built": "Bâti : {build}"
+    "ui_built": "Bâti : {build}",
+    "ui_flows": "Production",
+    "ui_flows_made": "Fait par minute",
+    "ui_flows_used": "Utilisé par minute",
+    "ui_flows_stock": "En stock",
+    "ui_flows_empty": "Rien n'est encore fait.",
+    "ui_state_work": "Travaille",
+    "ui_state_wait": "Attend",
+    "ui_state_stuck": "Bloqué",
+    "ui_state_site": "Chantier",
+    "ui_alert_go": "Clic : aller voir",
+    "ui_keys_more": "1 à 9 : barre rapide · A : pipette · P : production · J : quêtes · Ctrl+Z : annuler",
+    "ui_slot_empty": "Case {n} vide : Maj + {n} y range ce que tu tiens.",
+    "ui_slot_stored": "Rangé dans la case {n}.",
+    "ui_undone": "Annulé.",
+    "ui_redone": "Refait.",
+    "ui_nothing_undo": "Rien à annuler.",
+    "ui_nothing_redo": "Rien à refaire."
   }
 }

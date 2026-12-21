@@ -37,10 +37,10 @@
 .jeu-hud {
   --bg: rgba(31, 35, 41, .88); --line: #3d424a; --ink: #E8E6E1; --accent: #F2A33A; --dim: #9aa1ab; --ok: #8fd06a; --bad: #f08a72;
   position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden;
-  font: 13px/1.35 "Segoe UI", system-ui, sans-serif; color: var(--ink); user-select: none;
+  font: 14px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--ink); user-select: none;
 }
 .jeu-hud[hidden] { display: none; }
-.jeu-hud h2, .jeu-hud h3 { margin: 0 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); font-weight: 600; }
+.jeu-hud h2, .jeu-hud h3 { margin: 0 0 6px; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); font-weight: 600; }
 .jeu-hud button {
   pointer-events: auto; cursor: pointer; font: inherit; color: var(--ink); background: #2d3138;
   border: 1px solid var(--line); border-radius: 5px; padding: 4px 10px;
@@ -64,7 +64,7 @@
   background: var(--bg); border: 1px solid var(--line); border-radius: 8px; pointer-events: auto;
 }
 .jeu-sep { width: 1px; margin: 4px 6px; background: var(--line); }
-.jeu-keys { position: absolute; right: 12px; bottom: 12px; max-width: 300px; text-align: right; font-size: 11px; color: var(--dim); text-shadow: 0 1px 2px #000; }
+.jeu-keys { position: absolute; right: 12px; bottom: 12px; max-width: 310px; white-space: pre-line; text-align: right; font-size: 14px; color: var(--dim); text-shadow: 0 1px 2px #000; }
 
 /* the objectives */
 .jeu-objectives { position: absolute; top: 12px; left: 12px; width: 270px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
@@ -116,25 +116,25 @@
 .jeu-recipe .cost span { display: inline-flex; align-items: center; gap: 3px; }
 .jeu-recipe .cost .ok { color: var(--ok); }
 .jeu-recipe .cost .no { color: var(--bad); }
-.jeu-recipe .at { color: var(--dim); font-size: 12px; }
+.jeu-recipe .at { color: var(--dim); font-size: 14px; }
 .jeu-panel .foot, .jeu-panel .confirm { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .jeu-panel .confirm p { margin: 0; flex-basis: 100%; }
 
 /* what the mouse points at */
 .jeu-tip { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; padding: 6px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; white-space: nowrap; }
 .jeu-tip[hidden] { display: none; }
-.jeu-tip em { font-style: normal; color: var(--dim); font-size: 12px; }
+.jeu-tip em { font-style: normal; color: var(--dim); font-size: 14px; }
 .jeu-tip.far { border-color: #a5513f; }
 .jeu-tip.far em { color: var(--bad); }
-.jeu-hold { position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(#ffd36b var(--p, 0deg), rgba(255, 255, 255, .15) 0); -webkit-mask: radial-gradient(circle, transparent 9px, #000 10px); mask: radial-gradient(circle, transparent 9px, #000 10px); }
+.jeu-hold { position: absolute; left: 0; top: 0; width: 44px; height: 8px; border: 1px solid #2a2118; background: linear-gradient(90deg, #ffd36b var(--w, 0%), rgba(0, 0, 0, .55) 0); }
 .jeu-hold[hidden] { display: none; }
 
 /* building: the bar of buildings (B), what E does here, a depot's content */
-.jeu-builds { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: min(860px, 94%); padding: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; pointer-events: auto; }
+.jeu-builds { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: max-content; max-width: min(860px, 94%); padding: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; pointer-events: auto; }
 .jeu-builds[hidden], .jeu-prompt[hidden] { display: none; }
 .jeu-hud .jeu-builds .card { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 6px 10px; text-align: left; }
 .jeu-hud .jeu-builds .card.on { border-color: var(--accent); background: #4a3a22; }
-.jeu-hud .cost { display: flex; gap: 8px; font-size: 12px; color: var(--dim); }
+.jeu-hud .cost { display: flex; gap: 8px; font-size: 14px; color: var(--dim); }
 .jeu-hud .cost span { display: inline-flex; align-items: center; gap: 2px; }
 .jeu-hud .cost i { width: 18px; height: 18px; background: center / contain no-repeat; display: inline-block; }
 .jeu-hud .cost .ok { color: var(--ok); }
@@ -152,3 +152,36 @@
   font: 600 22px "Segoe UI", system-ui, sans-serif; color: #E8E6E1; background: #1f2a1c; transition: opacity .8s; pointer-events: none;
 }
 .jeu-seul.jeu-pret .scene::after { opacity: 0; }
+
+/* alertes (trois lignes au plus, en haut à droite) */
+.jeu-alerts { position: absolute; top: 12px; right: 12px; width: 360px; display: flex; flex-direction: column; gap: 6px; }
+.jeu-alerts[hidden] { display: none; }
+.jeu-hud .jeu-alerts .alert { display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 10px; background: var(--bg); border-left: 6px solid var(--c); white-space: normal; }
+.jeu-alerts .alert span { flex: 1; }
+.jeu-alerts .alert u { flex: none; width: 10px; height: 18px; background: var(--c); border: 2px solid #2a2118; }
+.jeu-alerts .alert i { flex: none; width: 24px; height: 24px; background: center / contain no-repeat; }
+
+/* panneau de production (P) */
+.jeu-flows { position: absolute; right: 12px; top: 210px; width: 400px; max-height: calc(100% - 300px); overflow: auto; padding: 12px 14px; background: rgba(31, 35, 41, .95); border: 1px solid var(--line); border-radius: 8px; pointer-events: auto; }
+.jeu-flows[hidden] { display: none; }
+.jeu-flows table { width: 100%; border-collapse: collapse; }
+.jeu-flows th { color: var(--dim); font-weight: 600; text-align: right; padding: 2px 4px; }
+.jeu-flows td { padding: 4px; text-align: right; font-variant-numeric: tabular-nums; border-top: 1px solid var(--line); }
+.jeu-flows td.who { text-align: left; color: var(--c); font-weight: 600; white-space: nowrap; }
+.jeu-flows td.who i { display: inline-block; width: 22px; height: 22px; vertical-align: middle; margin-right: 6px; background: center / contain no-repeat; }
+.jeu-flows tr.why td { text-align: left; color: var(--bad); border-top: 0; padding-top: 0; }
+.jeu-flows .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.jeu-flows .key { display: inline-flex; align-items: center; gap: 6px; }
+.jeu-flows .key u { width: 10px; height: 16px; background: var(--c); border: 2px solid #2a2118; }
+
+/* barre rapide 1 à 9, juste au-dessus du sac */
+.jeu-hotbar { position: absolute; left: 50%; bottom: 78px; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.jeu-hud .jeu-hotbar .cell { position: relative; width: 52px; height: 52px; padding: 0; background: #2d3138; border-bottom: 3px solid var(--line); }
+.jeu-hotbar .cell.empty { background: rgba(32, 35, 41, .6); }
+.jeu-hotbar .cell i { position: absolute; inset: 5px; background: center / contain no-repeat; }
+.jeu-hotbar .cell b { position: absolute; left: 4px; top: 1px; font-size: 14px; color: var(--dim); text-shadow: 0 1px 2px #000; z-index: 1; }
+.jeu-hud .jeu-hotbar .cell.on { border-color: var(--accent); border-bottom-color: var(--accent); background: #4a3a22; }
+.jeu-hotbar .cell.on b { color: var(--accent); }
+.jeu-hotbar .cell.poor i { opacity: .4; }
+.jeu-builds .card b { display: flex; align-items: center; gap: 6px; }
+.jeu-builds .card .pic { width: 26px; height: 26px; background: center / contain no-repeat; display: inline-block; }

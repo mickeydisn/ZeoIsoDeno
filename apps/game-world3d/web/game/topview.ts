@@ -32,6 +32,13 @@ export class TopView {
   readonly focus = new THREE.Vector3();
   private placed = false;
   private last = 0;
+  /** Un regard donné ailleurs (clic sur une alerte) : la caméra y reste jusqu'à `until`, ou jusqu'à ce que le joueur bouge. */
+  private glance: { at: THREE.Vector3; from: THREE.Vector3 | null; until: number } | null = null;
+
+  /** La caméra va voir `at` pendant `seconds` ; elle revient dès que le joueur marche. */
+  look(at: THREE.Vector3, seconds = 4): void {
+    this.glance = { at: at.clone(), from: null, until: performance.now() / 1000 + seconds };
+  }
 
   /** The wheel turned by `delta` pixels (> 0 = out). */
   zoom(delta: number): void {
@@ -43,6 +50,12 @@ export class TopView {
     const now = performance.now() / 1000;
     const dt = Math.min(0.1, this.last ? now - this.last : 0);
     this.last = now;
+    const g = this.glance;
+    if (g) {
+      g.from ??= target.clone();
+      if (now > g.until || target.distanceTo(g.from) > 0.15) this.glance = null;
+      else target = g.at;
+    }
     // a jump of the player (a new world, back from far) is not followed slowly
     if (!this.placed || this.focus.distanceTo(target) > 30) {
       this.focus.copy(target);

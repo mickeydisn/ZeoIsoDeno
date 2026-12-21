@@ -2,7 +2,7 @@
 /**
  * What the player builds, drawn in the 3D world: the buildings and their sites, the ghost of the
  * one about to be placed, the paths (trodden earth that joins by itself), the citizens at work and
- * a sign over each post that is stopped. It only shows the state, never changes it.
+ * a flag on each post, workshop and site (green works, yellow waits, red stuck, blue site). It only shows the state, never changes it.
  *
  * The rules count in tiles; tile (x, y) covers [x, x + 1] × [y, y + 1] on the ground (`tileShift` = 0.5).
  */
@@ -23,6 +23,8 @@ import type { Scene3D } from "../scene.ts";
 import { PALETTE } from "../look/palette.ts";
 import { colorOf } from "./icons.ts";
 import { pathStrength } from "./trails.ts";
+import { FLAG_SIZE, flagMaterial } from "./flags.ts";
+import { lookOf } from "./status.ts";
 
 /** Steepest ground under a building, from its lowest to its highest corner (3D units). */
 const MAX_SLOPE = 0.75;
@@ -259,25 +261,37 @@ export class Works {
     this.group.add(this.paths);
   }
 
-  /** A sign over a post that is stopped (nothing over one that works); the tooltip says why. */
+  /** Un fanion au coin nord-est de chaque poste, atelier, réserve bloquée et chantier. Son humeur vient de `lookOf`. */
   private syncLights(s: GameState, rules: Rules): void {
-    const want = new Map(flows(s, rules).buildings.filter((b) => b.status !== "ok" && rules.builds.find((d) => d.id === b.build)?.role === "post").map((b) => [b.id, b.status]));
+    const want = new Map<number, { look: NonNullable<ReturnType<typeof lookOf>>; key: string }>();
+    for (const f of flows(s, rules).buildings) {
+      const look = lookOf(f, rules.builds.find((d) => d.id === f.build), rules);
+      if (look) want.set(f.id, { look, key: `${look.mood}|${look.item ?? ""}` });
+    }
     for (const [id, m] of [...this.lights]) {
       if (want.has(id) && this.shown.has(id)) continue;
       this.group.remove(m);
       this.lights.delete(id);
     }
-    for (const id of want.keys()) {
-      const at = this.shown.get(id), p = s.placed.find((x) => x.id === id);
-      if (!at || !p?.built) continue;
+    for (const [id, w] of want) {
+      const p = s.placed.find((x) => x.id === id);
+      if (!p || !this.shown.has(id)) continue;
       let m = this.lights.get(id);
       if (!m) {
-        m = new THREE.Sprite(stopSign());
-        m.scale.setScalar(0.6);
-        m.position.copy(at.mesh.position).add(new THREE.Vector3(0.5, 1.7, 0.5));
+        m = new THREE.Sprite(flagMaterial(w.look));
+        m.center.set(0.125, 0); // le pied du mât est sur le coin
+        m.scale.setScalar(FLAG_SIZE);
+        // coin nord-est : x le plus grand + 1, y le plus petit (le haut de l'écran est -z)
+        const x = Math.max(...p.cells.map((c) => c.x)) + 1, z = Math.min(...p.cells.map((c) => c.y));
+        m.position.set(x, (this.world.groundAt(x, z)?.y ?? 0) + 0.03, z);
         m.renderOrder = 18;
         this.group.add(m);
         this.lights.set(id, m);
+        m.userData.key = "";
+      }
+      if (m.userData.key !== w.key) {
+        m.userData.key = w.key;
+        m.material = flagMaterial(w.look);
       }
     }
   }
@@ -373,29 +387,6 @@ export class Works {
 /** The gesture of a citizen at its post. */
 const WORK = "Pickup";
 const LOAD_GEO = new THREE.IcosahedronGeometry(0.2, 1);
-/** The sign of a stopped post: a yellow triangle and its "!", drawn on first use. */
-let sign: THREE.SpriteMaterial | null = null;
-function stopSign(): THREE.SpriteMaterial {
-  if (sign) return sign;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 64;
-  const c = canvas.getContext("2d")!;
-  c.lineJoin = "round";
-  c.lineWidth = 7;
-  c.fillStyle = "#f2b13a";
-  c.strokeStyle = "#2a2118";
-  c.beginPath();
-  c.moveTo(32, 8);
-  c.lineTo(58, 55);
-  c.lineTo(6, 55);
-  c.closePath();
-  c.stroke();
-  c.fill();
-  c.fillStyle = "#2a2118";
-  c.fillRect(29, 24, 6, 16);
-  c.fillRect(29, 44, 6, 6);
-  return sign = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), depthTest: false, transparent: true });
-}
 /** The camp's trodden earth: stains, worn patches, pebbles, and a ragged darker edge (as the roads of groundFx.ts). */
 const PATH_MATERIAL = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 PATH_MATERIAL.onBeforeCompile = (sh) => {

@@ -18,13 +18,16 @@ import { count } from "@iso-engine/game/inventory.ts";
 import { reduce } from "@iso-engine/game/state.ts";
 import type { Action, GameEvent, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { ChunkWorld, PlantRef } from "../chunks.ts";
+import { footprintSize } from "../placeable.ts";
 import type { Mode, Scene3D } from "../scene.ts";
 import { groundPoint, inReach, segmentDistance } from "./aim.ts";
+import { Hotbar, PATH } from "./hotbar.ts";
 import { Hud, type Tip } from "./hud.ts";
 import { plantName } from "./names.ts";
 import { PlantFx } from "./plantFx.ts";
 import { GameSession } from "./session.ts";
 import { lineTiles } from "./trails.ts";
+import { History, type Piece } from "./undo.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
 
 const RULES_API = "/game-rules/api/state";
@@ -72,6 +75,11 @@ export class GameView {
   private turn = 0;
   /** Drawing (left button) or erasing (right button) paths, from this tile. */
   private stroke: { on: boolean; last: Point } | null = null;
+  /** La barre rapide du monde en cours, et l'historique des poses (Ctrl+Z). */
+  private hotbar: Hotbar | null = null;
+  private history = new History((a) => this.session?.dispatch(a) ?? []);
+  /** Une série de poses en cours (clic tenu ou Maj) : les pièces posées, qui comptent pour un seul geste à annuler. */
+  private series: { pieces: Piece[]; last: Point; one: boolean; keep: boolean; moved: boolean } | null = null;
   /** E is held near a site: the player builds. */
   private working = false;
   private workT = 0;
@@ -136,6 +144,9 @@ export class GameView {
         research: (id) => this.act({ type: "research", unlock: id }),
         take: (id, item, n) => this.act({ type: "take", id, item, n }),
         deposit: (id, item, n) => this.act({ type: "deposit", id, item, n }),
+        goTo: (id) => this.goTo(id),
+        slot: (i) => this.useSlot(i),
+        clearSlot: (i) => this.hotbar?.clear(i),
       });
     } catch (e) {
       console.warn("Game rules not loaded: no game.", e);
@@ -169,6 +180,11 @@ export class GameView {
       this.session.onEvents = (events, action) => this.events(events, action);
     }
     const s = this.session;
+    if (this.hotbar?.worldId !== id) {
+      this.hotbar = new Hotbar(this.store, id);
+      this.history.clear();
+    }
+    this.hud.setHotbar(this.hotbar);
     // the camera of the game, and the player where the game left it
     this.scene.player.setView("top");
     if (s.state.player) {
@@ -190,6 +206,8 @@ export class GameView {
     this.applied.clear();
     this.covered.clear();
     this.world.taken.clear();
+    this.hotbar = null;
+    this.history.clear();
     this.setTool(null);
     this.works.clear();
   }
@@ -204,9 +222,70 @@ export class GameView {
     this.hud?.setTool(t ? (t.kind === "path" ? "path" : t.id) : null);
   }
 
-  private pickBuild(id: string): void {
-    const def = this.rules?.builds.find((b) => b.id === id), model = def && modelOf(def, this.session?.state.nextId);
-    if (model) this.setTool({ kind: "build", id, model });
+  private pickBuild(id: string, model?: string | null): void {
+    const def = this.rules?.builds.find((b) => b.id === id);
+    model ??= def && modelOf(def, this.session?.state.nextId);
+    if (!model) return;
+    this.setTool({ kind: "build", id, model });
+    this.hotbar?.put(id); // un bâtiment choisi se range seul dans la première case libre
+    this.hud?.setHotbar(this.hotbar);
+  }
+
+  /** Ce que la main tient : l'id du bâtiment, "path", ou rien. */
+  private inHand(): string | null {
+    return this.tool ? (this.tool.kind === "path" ? PATH : this.tool.id) : null;
+  }
+
+  /** Touche 1 à 9 ou clic sur une case : prendre son contenu en main (le reprendre le lâche). Case vide : y ranger l'outil en main. */
+  private useSlot(i: number, store = false): void {
+    const bar = this.hotbar, hand = this.inHand();
+    if (!bar || !this.hud || !this.rules) return;
+    const v = bar.slots[i];
+    if (store || !v) {
+      if (!hand) return this.hud.message(say(this.rules, "ui_slot_empty", { n: i + 1 }), "info");
+      bar.set(i, hand);
+      this.hud.setHotbar(bar);
+      return this.hud.message(say(this.rules, "ui_slot_stored", { n: i + 1 }), "good");
+    }
+    if (v === hand) return this.setTool(null);
+    if (v === PATH) this.setTool({ kind: "path" });
+    else this.pickBuild(v);
+  }
+
+  /** Pipette : sur un bâtiment, prend le même en main avec la même rotation ; sur un sentier, le sentier ; dans le vide, lâche. */
+  private pipette(): void {
+    const s = this.session, rules = this.rules, p = this.hovered(), tile = this.aim.tile;
+    if (!s || !rules) return;
+    const def = p && rules.builds.find((b) => b.id === p.build);
+    if (p && def) {
+      this.turn = p.r;
+      this.pickBuild(def.id, modelOf(def, p.id));
+    } else if (tile && s.state.paths[tileKey(tile.x, tile.y)]) this.setTool({ kind: "path" });
+    else this.setTool(null);
+  }
+
+  /** Une pose du joueur : le moteur répond, et la pièce posée est rendue (null : refusée). */
+  private place(a: Extract<Action, { type: "place" }>): Piece | null {
+    const e = this.session?.dispatch(a).find((x) => x.type === "placed");
+    return e?.type === "placed" ? { id: e.id, build: a.build, x: a.x, y: a.y, r: this.turn, cells: a.cells ?? [] } : null;
+  }
+
+  /** Fin d'un geste de pose : tout ce qui a été posé s'annule d'un coup ; la main est vidée sauf si on a tenu Maj ou tiré une ligne. */
+  private endSeries(): void {
+    const s = this.series;
+    if (!s) return;
+    this.series = null;
+    this.history.record({ kind: "made", pieces: s.pieces });
+    if (!s.keep && !s.moved) this.setTool(null);
+  }
+
+  /** Ctrl+Z (rien à refaire : false) ou Ctrl+Y. */
+  private undo(redo: boolean): void {
+    if (!this.hud || !this.rules) return;
+    const o = redo ? this.history.redo() : this.history.undo();
+    if (o.refused) this.hud.message(o.refused, "bad");
+    else if (!o.done) this.hud.message(say(this.rules, redo ? "ui_nothing_redo" : "ui_nothing_undo"), "info");
+    else this.hud.message(say(this.rules, redo ? "ui_redone" : "ui_undone"), "good");
   }
 
   /** Draws what the state holds; the small plants under buildings and paths are hidden. */
@@ -253,6 +332,14 @@ export class GameView {
     return best;
   }
 
+  /** Un clic sur une alerte : la caméra va voir le bâtiment. */
+  private goTo(id: number): void {
+    const p = this.session?.state.placed.find((x) => x.id === id);
+    if (!p) return;
+    const c = centerOf(p), x = c.x + 0.5, z = c.y + 0.5; // le milieu des cases
+    this.scene.player.top.look(new THREE.Vector3(x, (this.world.groundAt(x, z)?.y ?? 0) + 0.4, z));
+  }
+
   /** The action that places the chosen building where the mouse is. */
   private placing(): Extract<Action, { type: "place" }> | null {
     const t = this.tool, at = this.aim.point;
@@ -273,6 +360,16 @@ export class GameView {
         this.stroke.last = tile;
       }
       return hud.tip(null);
+    }
+    const sr = this.series;
+    if (sr?.one && this.aim.tile && (this.aim.tile.x !== sr.last.x || this.aim.tile.y !== sr.last.y)) {
+      // la ligne : chaque case entre la dernière et la souris reçoit un bâtiment
+      for (const c of lineTiles(sr.last, this.aim.tile).slice(1)) {
+        const piece = this.place({ type: "place", build: t.id, x: c.x, y: c.y, r: this.turn, cells: [c] });
+        if (piece) sr.pieces.push(piece);
+      }
+      sr.last = this.aim.tile;
+      sr.moved = true;
     }
     const a = this.placing();
     if (!a) {
@@ -312,24 +409,32 @@ export class GameView {
     this.workT = 0;
   }
 
-  /** The tooltip of the building under the mouse: how it goes and what can be done. */
-  private buildingTip(p: Placed, rules: Rules, s: GameSession, hud: Hud): void {
+  /** L'info-bulle du bâtiment sous la souris, après 0,4 s : le nom, le débit par minute, et la cause s'il est arrêté. */
+  private buildingTip(p: Placed, rules: Rules, s: GameSession, hud: Hud, dt: number): void {
+    const key = `b${p.id}`;
+    if (key !== this.dwellKey) {
+      this.dwellKey = key;
+      this.dwell = 0;
+    } else this.dwell += dt;
+    if (this.dwell < TIP_DELAY) return hud.tip(null);
     const def = rules.builds.find((b) => b.id === p.build)!;
     const f = flows(s.state, rules).buildings.find((b) => b.id === p.id);
+    const cause = f?.why && p.built ? say(rules, f.why.code, f.why.vars) : "";
     let line = "", hint = say(rules, "ui_take_back");
     if (!p.built) line = say(rules, "ui_site", { n: Math.round(p.progress * 100) });
-    else if (def.role === "post") {
-      const n = f?.producedPerMin ?? 0, item = def.extractor ? nameOf(rules, def.extractor.item) : "";
-      line = f?.why ? say(rules, f.why.code, f.why.vars) : n > 0 ? say(rules, "ui_rate", { n, item }) : say(rules, "ui_works");
+    else if (def.role === "post" || def.workshop) {
+      const item = def.extractor ? nameOf(rules, def.extractor.item) : def.workshop ? nameOf(rules, def.workshop.out[0]?.id ?? "") : "";
+      line = say(rules, "ui_rate", { n: f?.producedPerMin ?? 0, item });
+      if (cause) hint = cause;
     } else if (def.role === "depot") {
       line = say(rules, "ui_store", { n: p.store.reduce((n, x) => n + x.n, 0), need: def.capacity ?? 0 });
-      hint = `${say(rules, "ui_open")} · ${hint}`;
+      hint = cause || `${say(rules, "ui_open")} · ${hint}`;
     } else if (def.houses) line = say(rules, "ui_home", { n: s.state.citizens.filter((z) => z.home === p.id).length, need: def.houses });
     const r = this.canvas.getBoundingClientRect();
-    hud.tip({ name: def.name, gives: line, hint, far: !!f?.why && p.built, item: null }, this.mouse.x - r.left, this.mouse.y - r.top);
+    hud.tip({ name: def.name, gives: line, hint, far: !!cause, item: null }, this.mouse.x - r.left, this.mouse.y - r.top);
   }
 
-  private down(button: number): void {
+  private down(button: number, shift = false): void {
     const s = this.session, tile = this.aim.tile;
     if (!s) return;
     if (this.tool?.kind === "path") {
@@ -337,12 +442,18 @@ export class GameView {
       this.stroke = { on: button === 0, last: tile };
       this.trace([tile], button === 0);
     } else if (this.tool) {
-      const a = button === 0 ? this.placing() : null;
-      if (button === 2) this.setTool(null);
-      else if (a && s.dispatch(a).some((e) => e.type === "placed")) this.setTool(null);
+      if (button === 2) return this.setTool(null);
+      const a = this.placing(), piece = a && this.place(a);
+      if (!a || !piece || this.tool.kind !== "build") return;
+      // une seule case : tenir le clic et glisser pose une ligne ; Maj garde la main pleine
+      const one = (({ w, h }) => w === 1 && h === 1)(footprintSize(this.tool.model));
+      this.series = { pieces: [piece], last: a.cells![0], one, keep: shift, moved: false };
     } else {
       const p = this.scene.player.view === "top" ? this.hovered() : null;
-      if (button === 2 && p) s.dispatch({ type: "dismantle", id: p.id });
+      if (button === 2 && p) {
+        const piece: Piece = { id: p.id, build: p.build, x: p.x, y: p.y, r: p.r, cells: p.cells.map((c) => ({ ...c })) };
+        if (s.dispatch({ type: "dismantle", id: p.id }).some((e) => e.type === "dismantled")) this.history.record({ kind: "taken", pieces: [piece] });
+      }
       else if (button === 0 && p?.built && this.rules!.builds.find((b) => b.id === p.build)?.role === "depot") this.hud?.openDepot(p.id);
       else if (button === 0 && !p) this.holding = true;
     }
@@ -371,6 +482,7 @@ export class GameView {
     const pos = this.scene.player.pos;
     s.restart({ start: { x: pos.x - this.world.tileShift / 2, y: pos.z - this.world.tileShift / 2 } });
     this.setTool(null);
+    this.history.clear();
     this.works.clear();
     this.syncTaken();
     this.syncWorks(0, true);
@@ -460,7 +572,7 @@ export class GameView {
     this.light(rules);
     this.hold(dt, rules, s, hud);
     if (this.tool) this.useTool(rules, s, hud);
-    else if (over) this.buildingTip(over, rules, s, hud);
+    else if (over) this.buildingTip(over, rules, s, hud, dt);
     else this.tooltip(dt, rules, hud);
     if (!over && !this.tool) {
       const site = this.site();
@@ -664,12 +776,13 @@ export class GameView {
     c.addEventListener("pointerdown", (e) => {
       if ((e.button === 0 || e.button === 2) && this.scene.mode === "player") {
         this.mouse = { x: e.clientX, y: e.clientY, inside: true };
-        this.down(e.button);
+        this.down(e.button, e.shiftKey);
       }
     });
     const stop = () => {
       this.holding = false;
       this.stroke = null;
+      this.endSeries();
     };
     window.addEventListener("pointerup", stop);
     window.addEventListener("blur", stop);
@@ -677,7 +790,19 @@ export class GameView {
     window.addEventListener("visibilitychange", () => document.hidden && this.session?.save());
     window.addEventListener("keydown", (e) => {
       if (this.scene.mode !== "player" || (e.target as HTMLElement).closest?.("input[type=text], select, textarea")) return;
-      if (e.code === "KeyE" && !e.repeat) {
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "z" || e.key.toLowerCase() === "y")) {
+        // les lettres se lisent par e.key : le Z de l'AZERTY n'est pas la même touche que sur QWERTY
+        e.preventDefault();
+        if (!e.repeat) this.undo(e.key.toLowerCase() === "y" || e.shiftKey);
+        return;
+      }
+      const digit = /^Digit([1-9])$/.exec(e.code);
+      if (digit && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        this.useSlot(Number(digit[1]) - 1, e.shiftKey);
+        return;
+      }
+      if (e.code === "KeyQ" && !e.repeat && !e.ctrlKey) this.pipette(); // la touche A de l'AZERTY (Q de Factorio) : la marche est sur KeyA
+      else if (e.code === "KeyE" && !e.repeat) {
         // E builds the site at hand; with none, it opens the bag
         if (this.site() && !this.hud?.panelOpen) this.working = true;
         else this.hud?.togglePanel();
@@ -686,9 +811,13 @@ export class GameView {
         this.hud?.toggleBuilds();
       } else if (e.code === "KeyC" && !e.repeat) this.setTool(this.tool?.kind === "path" ? null : { kind: "path" });
       else if (e.code === "KeyR" && !e.repeat && this.tool) this.turn = (this.turn + (e.shiftKey ? 3 : 1)) % 4;
+      else if (e.code === "KeyP" && !e.repeat) this.hud?.toggleFlows();
       else if (e.code === "Escape") {
         if (this.tool) this.setTool(null);
-        else this.hud?.closePanel();
+        else {
+          this.hud?.closePanel();
+          this.hud?.closeFlows();
+        }
       }
       else if (e.code === "KeyF") this.holding = true;
     });
