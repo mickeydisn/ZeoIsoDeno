@@ -15,7 +15,7 @@ import { buildOn } from "./building.ts";
 import { random } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { isOff } from "./conf.ts";
-import { bestDepot, findJob, noDepotWhy } from "./jobs.ts";
+import { bestDepot, findJob, noDepotWhy, placesOpen } from "./jobs.ts";
 import { stepPorter } from "./porters.ts";
 import { buildOf, harvestRuleFor, nameOf } from "./rules.ts";
 import { made, picked } from "./stats.ts";
@@ -72,16 +72,37 @@ function beds(c: Ctx): number {
   return n;
 }
 
-/** A hut of the camp with a free bed. */
+/**
+ * A hut of the camp with a free bed. Preferably one that a path links to a building that lacks people
+ * (first one with nobody at all), so the newcomer can work there; else the first free one.
+ */
 function freeHome(c: Ctx): Placed | null {
+  const free = freeHomes(c);
+  if (free.length < 2) return free[0] ?? null;
+  const lacking = jobsLacking(c);
+  for (const p of lacking) {
+    const home = free.find((h) => routeBetween(c, h.id, p.id));
+    if (home) return home;
+  }
+  return free[0];
+}
+
+/** The buildings that still have a free place, those with nobody first. */
+function jobsLacking(c: Ctx): Placed[] {
+  return placesOpen(c);
+}
+
+/** The huts with a free bed, in the order of the camp. */
+function freeHomes(c: Ctx): Placed[] {
+  const out: Placed[] = [];
   for (const p of c.s.placed) {
     if (!p.built) continue;
     const def = buildOf(c.rules, p.build);
     if (!def || (def.role !== "home" && def.role !== "house")) continue;
     const used = c.s.citizens.filter((z) => z.home === p.id).length;
-    if (used < (def.houses ?? 0) + housesBonus(c.s, c.rules)) return p;
+    if (used < (def.houses ?? 0) + housesBonus(c.s, c.rules)) out.push(p);
   }
-  return null;
+  return out;
 }
 
 function arrivals(c: Ctx) {
