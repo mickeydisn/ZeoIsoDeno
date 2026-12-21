@@ -497,7 +497,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       });
     });
     rules.orders = orders;
-    for (const code of ["order_unknown", "order_busy", "order_none", "order_choose", "plan_unknown"]) {
+    for (const code of orders.length ? ["order_unknown", "order_busy", "order_none", "order_choose", "plan_unknown"] : []) {
       if (!isObject(src.texts) || !(code in src.texts)) r.bad(`texts.${code}`, "missing (the file has orders)");
     }
   }

@@ -1611,6 +1611,7 @@
       "effects": { "builds": ["belfry"] }
     }
   ],
+  "orders": [],
   "texts": {
     "far": "Trop loin : approche-toi (à moins de {n} cases).",
     "gesture_busy": "Doucement, le geste n'est pas fini.",
