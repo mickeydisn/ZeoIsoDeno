@@ -340,7 +340,8 @@ window.addEventListener("keydown", (e) => {
   }
   if (scene.mode === "player") {
     if (typing(e)) return;
-    if (e.code === "KeyV" && !e.repeat) {
+    // the game alone (?jeu) keeps the game view all the time, as in Factorio; the editor can still change it
+    if (e.code === "KeyV" && !e.repeat && !GAME_ONLY) {
       // top (the game) -> 3rd person -> 1st person -> top
       player.setView(player.view === "top" ? "third" : player.view === "third" ? "first" : "top");
       select("pView").value = player.view;

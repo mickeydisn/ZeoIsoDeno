@@ -283,7 +283,8 @@ try {
     await wait(300);
     const v2 = await jeu("w.player.view");
     check("l'ancienne touche (V) ne fait plus rien", v0 === v1, [v0, v1]);
-    check("la nouvelle touche (X) change la vue", v2 !== v1, [v1, v2]);
+    // the game alone keeps the game view all the time, as in Factorio: even the new key does not change it
+    check("dans le jeu, la vue reste celle du jeu", v2 === "top" && v1 === "top", [v1, v2]);
   }
 
   if (suite === "grand-texte") {
