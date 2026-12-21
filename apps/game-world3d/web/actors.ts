@@ -21,6 +21,7 @@ import { buildPresets } from "../../../libs/3d-web/character/presets.ts";
 import { buildCharacter, type CharacterRig } from "../../../libs/3d-web/character/buildCharacter.ts";
 import { clothMaterial } from "../../../libs/3d-web/look/cloth.ts";
 import { applyStyles } from "../../../libs/3d-web/character/partStyle.ts";
+import type { SculptData } from "../../../libs/3d-web/character/sculpt/load.ts";
 import { CITY_FOLK, createSpecies, PLAYER_SPECIES, SPECIES } from "../../../libs/3d-web/character/species.ts";
 import { PLAYBACK, PRESET_GROUPS, ROLE_COLORS, STICK_PRESETS } from "../../../libs/3d-web/character/constants.ts";
 import type { AppearanceConfig, Pose, PresetFactory } from "../../../libs/3d-web/character/types.ts";
@@ -40,6 +41,8 @@ const TICK = 1 / 60;
 
 /** Farther than this (in character heights) an inhabitant is a few pixels: not drawn; and with no shadow. */
 const SEEN_FAR = 130, SHADOW_FAR = 45;
+/** The layers of fur are drawn up to here. */
+const FUR_FAR = 9;
 
 /** The terrain as the characters see it. Tile i is at column i % size, row floor(i / size). */
 export interface Ground {
@@ -117,6 +120,7 @@ interface Actor extends Character {
   still: number;
   /** Near enough to cast a shadow. */
   near?: boolean;
+  furry?: boolean;
   /** Animation clock (frames), advanced by the real speed while it walks. */
   clock: number;
   /** Walking speed measured on its moves (tiles / s), smoothed. */
@@ -153,7 +157,7 @@ function mergeParts(root: THREE.Object3D): void {
   const groups: THREE.Object3D[] = [];
   root.traverse((o) => !(o instanceof THREE.Mesh) && groups.push(o));
   for (const g of groups) {
-    const parts = g.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && !o.userData.j && !(o.material as THREE.Material).transparent);
+    const parts = g.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && !(o instanceof THREE.SkinnedMesh) && !o.userData.j && !(o.material as THREE.Material).transparent);
     if (!parts.length) continue;
     const pos: number[] = [], nor: number[] = [], col: number[] = [];
     const v = new THREE.Vector3(), nm = new THREE.Matrix3();
@@ -269,7 +273,12 @@ export class Actors {
         const near = d < SHADOW_FAR;
         if (a.near !== near) {
           a.near = near;
-          a.root.traverse((o) => (o.castShadow = near));
+          a.root.traverse((o) => (o.castShadow = near && !o.userData.fur));
+        }
+        const furry = d < FUR_FAR;
+        if (a.furry !== furry) {
+          a.furry = furry;
+          a.root.traverse((o) => o.userData.fur && (o.visible = furry));
         }
         if (d >= SEEN_FAR) continue;
       }
@@ -385,22 +394,15 @@ const OTHERS = SPECIES_NAMES.filter((n) => n !== PLAYER_SPECIES && !CITY_FOLK.in
 /** An inhabitant: mostly one of the 4 of the town, sometimes another species. */
 export const randomResident = (): string => Math.random() < OTHER_SHARE ? pick(OTHERS) : pick(CITY_FOLK);
 
-/**
- * Height and lowest point of a "folk" character: from its soles to the top of
- * its head (a basket, a tool or a pick above the head does not count).
- */
-function measureFolk(root: THREE.Object3D, rig: CharacterRig): { height: number; bottom: number } {
+/** Height of the soles of a sculpted character, in its present pose. */
+function soles(rig: CharacterRig, d: SculptData): number {
+  let root: THREE.Object3D = rig.joints.hips;
+  while (root.parent) root = root.parent;
   root.updateMatrixWorld(true);
-  const top = new THREE.Box3(), foot = new THREE.Box3(), part = new THREE.Box3();
-  const add = (box: THREE.Box3, j: THREE.Object3D) =>
-    j.children.forEach((o) => {
-      if (!(o instanceof THREE.Mesh) || !o.visible) return;
-      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-      box.union(part.copy(o.geometry.boundingBox!).applyMatrix4(o.matrixWorld));
-    });
-  for (const n of ["head", "hairF", "hairB"]) add(top, rig.joints[n]);
-  for (const n of ["anL", "anR"]) add(foot, rig.joints[n]);
-  return { height: top.max.y - foot.min.y, bottom: foot.min.y };
+  // the ankle at rest is as high as the bones between it and the ground
+  const rest = ["hips", "hpL", "knL", "anL"].reduce((y, n) => y + d.meta.base[n][1], 0);
+  const at = new THREE.Vector3();
+  return Math.min(...["anL", "anR"].map((n) => rig.joints[n].getWorldPosition(at).y)) - rest;
 }
 
 /** A character of the Voxel Rigger, of species `name` (an inhabitant of the town if none). */
@@ -418,13 +420,13 @@ export function makeCharacter(name = randomResident()): Character {
     rig.parts,
   );
   const presets = buildPresets(rig.joints, rig.jointNames);
-  const folk = SPECIES[name].body === "folk";
-  if (folk) {
+  const sculpt = SPECIES[name].sculpt;
+  if (sculpt) {
     // it stands on the soles of its resting pose (long legs bend more than the rigger's short ones)
     const rest = species.decorate(presets[REST]());
     blend(rig.joints, rig.jointNames, rest[0], rest[0], 0);
   }
-  const { height, bottom } = folk ? measureFolk(root, rig) : measure(root);
+  const { height, bottom } = sculpt ? { height: sculpt.meta.height, bottom: soles(rig, sculpt) } : measure(root);
   mergeParts(root);
   const c: Character = {
     root,

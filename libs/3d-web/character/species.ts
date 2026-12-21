@@ -9,7 +9,11 @@
 import * as THREE from "three";
 import type { CharacterRig } from "./buildCharacter.ts";
 import type { Pose, Quat, Vec3 } from "./types.ts";
-import { ASTRO_SKELETON, buildFolk, type FolkCtx, type FolkJob, FOLK_SKELETON } from "./folk.ts";
+import { sculptMeshes, skeletonOf } from "./sculpt/load.ts";
+import type { SculptData } from "./sculpt/load.ts";
+import { ASTRONAUT } from "./sculpt/astronaut.data.ts";
+import { MAN } from "./sculpt/man.data.ts";
+import { WOMAN } from "./sculpt/woman.data.ts";
 
 type OutfitItem =
   | "cap"
@@ -67,11 +71,13 @@ export interface SpeciesDef {
   /** Default edge rounding of every part, 0 (blocky) to 1 */
   round?: number;
   /**
-   * "folk": the base boxes are removed and the rounded body of `folk.ts` is
-   * built instead (refonte visuelle), on the same joints and animations.
+   * "folk": the base boxes are removed and a sculpted body
+   * (`sculpt`) hangs on the same joints, with the same animations.
    */
   body?: "folk";
-  job?: FolkJob;
+  sculpt?: SculptData;
+  /** Parts of the sculpture left out. */
+  hide?: string[];
   /** New base positions of some joints (restored when the species changes) */
   skeleton?: Record<string, Vec3>;
 }
@@ -528,118 +534,52 @@ for (const [name, def] of Object.entries(HUMANS)) {
   SPECIES[name] = { ...def, kind: "human" };
 }
 
-/**
- * Refonte visuelle : l'astronaute du joueur et les habitants médiévaux.
- * Couleurs sourdes de l'image cible (écru, ocre, bleu ardoise, rouge brique, brun).
- */
+/** The sculpted characters (`sculpt/`): colours of their roles. */
 const folkPalette = (more: Record<string, string>): Record<string, string> => ({
-  skin: "#e2b48e",
-  hair: "#6e4426",
-  eye: "#3a2418",
-  white: "#efe9df",
-  mouth: "#a5574f",
-  nose: "#d69f79",
-  tunic: "#cdb98e",
-  pants: "#6f5f4d",
-  boot: "#4e3524",
-  belt: "#6b4a2e",
-  hat: "#4f6678",
-  cloth: "#d9c9a3",
-  accent: "#a5523a",
-  metal: "#8d949c",
-  prop: "#8a6a44",
-  visor: "#33495a",
-  lamp: "#f0b84a",
-  wicker: "#a07a44",
-  log: "#8a6038",
-  pack: "#d3cbb4",
-  packD: "#bcb298",
-  glove: "#b4562a",
+  skin: "#c9956c",
+  lips: "#a8604e",
+  hair: "#3a271b",
+  white: "#e9e2d6",
+  iris: "#5b3a22",
+  pupil: "#0c0a09",
+  // the astronaut
+  suit: "#cbc3ae",
+  shell: "#d3cdbc",
+  boot: "#6f4229",
+  sole: "#2f241d",
+  belt: "#5f3f28",
+  accent: "#a04e2a",
+  metal: "#a9a69c",
+  pack: "#c9bd9f",
+  packD: "#a99a78",
+  glove: "#7a4a30",
+  visor: "#cfe0e8",
+  // the people of the first age
+  fur: "#7d5c3e",
+  furB: "#5a4632",
+  bone: "#e2d6bd",
   ...more,
 });
 
-/** Les habitants de la ville (ceux que `actors.ts` tire en premier). */
-export const CITY_FOLK = ["Colon", "Mineur", "Porteur", "Bâtisseuse"];
-/** Le joueur. */
+/** The town's inhabitants (the ones `actors.ts` picks first). */
+export const CITY_FOLK = ["Chasseur", "Cueilleuse", "Ancien", "Tanneuse"];
+/** The player. */
 export const PLAYER_SPECIES = "Astronaute";
 
+const sculpted = (sculpt: SculptData, palette: Record<string, string>, hide: string[] = []): SpeciesDef => ({
+  palette: folkPalette(palette),
+  body: "folk",
+  sculpt,
+  hide,
+  skeleton: skeletonOf(sculpt),
+});
+
 const FOLKS: Record<string, SpeciesDef> = {
-  Astronaute: {
-    palette: folkPalette({
-      tunic: "#d8d2c0",
-      pants: "#cfc8b4",
-      boot: "#7a4a30",
-      belt: "#6b4a2e",
-      hat: "#e0dac8",
-      accent: "#b4562a",
-      glove: "#cdbf9f",
-      pack: "#d6cdb6",
-      packD: "#bcb298",
-      visor: "#bcd4e0",
-      metal: "#a9a69c",
-      sole: "#3b2a20",
-      inside: "#4a463f",
-    }),
-    body: "folk",
-    job: "astronaut",
-    skeleton: ASTRO_SKELETON,
-  },
-  Colon: {
-    palette: folkPalette({}),
-    body: "folk",
-    job: "colon",
-    skeleton: FOLK_SKELETON,
-    hidePack: true,
-  },
-  Mineur: {
-    palette: folkPalette({
-      skin: "#d6a47e",
-      hair: "#3b2a20",
-      nose: "#c88f6a",
-      tunic: "#8a6a48",
-      pants: "#4f6678",
-      boot: "#3f2c20",
-      hat: "#7b6a52",
-      belt: "#4a3424",
-      prop: "#7a5a38",
-      metal: "#7d848c",
-    }),
-    body: "folk",
-    job: "miner",
-    skeleton: FOLK_SKELETON,
-    hidePack: true,
-  },
-  Porteur: {
-    palette: folkPalette({
-      skin: "#e6bd98",
-      hair: "#8a5a2a",
-      tunic: "#a5523a",
-      pants: "#6f5f4d",
-      hat: "#cdb98e",
-      cloth: "#8a6a48",
-      belt: "#6b4a2e",
-    }),
-    body: "folk",
-    job: "porter",
-    skeleton: FOLK_SKELETON,
-    hidePack: true,
-  },
-  "Bâtisseuse": {
-    palette: folkPalette({
-      skin: "#e8c09c",
-      hair: "#3b2418",
-      tunic: "#4f6678",
-      pants: "#6f5f4d",
-      hat: "#a5523a",
-      cloth: "#d9c9a3",
-      metal: "#7d848c",
-      prop: "#8a6a44",
-    }),
-    body: "folk",
-    job: "builder",
-    skeleton: FOLK_SKELETON,
-    hidePack: true,
-  },
+  Astronaute: sculpted(ASTRONAUT, {}),
+  Chasseur: sculpted(MAN, {}),
+  Cueilleuse: sculpted(WOMAN, { skin: "#c08a62", lips: "#a5604c", hair: "#2f2018", fur: "#a5835a", furB: "#6b523a" }),
+  Ancien: sculpted(MAN, { skin: "#b88460", hair: "#a39a8c", fur: "#5d5146", furB: "#8a7a64", iris: "#5a6a72" }),
+  Tanneuse: sculpted(WOMAN, { skin: "#d2a07a", hair: "#8a4a26", fur: "#6b4a32", furB: "#a08560", iris: "#4d6a48" }, ["teeth"]),
 };
 for (const [name, def] of Object.entries(FOLKS)) {
   SPECIES[name] = { ...def, kind: "human", round: 0 };
@@ -678,8 +618,6 @@ export function createSpecies(
   const moved = new Set<string>();
   /** Base meshes taken off by a "folk" species, and where they hung. */
   const detached: [THREE.Mesh, THREE.Object3D][] = [];
-  /** Tool groups added by a species. */
-  const groups: THREE.Object3D[] = [];
 
   /** A mesh of any shape on a joint (or tool group); `add` below is the box version. */
   function addGeo(
@@ -719,21 +657,6 @@ export function createSpecies(
     return addGeo(parent, role, new THREE.BoxGeometry(w, h, d), x, y, z);
   }
 
-  /** Context given to `folk.ts`. */
-  const folkCtx: FolkCtx = {
-    joints,
-    add: addGeo,
-    group(parent, p, r = [0, 0, 0]) {
-      const g = new THREE.Group();
-      g.name = parent.name; // same name as the joint: the parts panel files it with that joint
-      g.position.set(p[0], p[1], p[2]);
-      g.rotation.set(r[0], r[1], r[2]);
-      parent.add(g);
-      groups.push(g);
-      return g;
-    },
-  };
-
   function clear() {
     // give the base body back
     for (const [m, parent] of detached) parent.add(m);
@@ -752,8 +675,6 @@ export function createSpecies(
       if (i >= 0) rig.parts.splice(i, 1);
     }
     added.length = 0;
-    for (const g of groups) g.parent?.remove(g);
-    groups.length = 0;
     for (const k of Object.keys(counters)) delete counters[k];
     joints.hairF.visible = joints.hairB.visible = joints.pack.visible = true;
     for (const n of EXTRA_JOINTS) {
@@ -954,7 +875,13 @@ export function createSpecies(
         joints[n].position.set(b[0], b[1], b[2]);
         moved.add(n);
       }
-      buildFolk(folkCtx, d.job ?? "colon");
+      if (d.sculpt) {
+        for (const m of sculptMeshes(d.sculpt, joints, getPalette(), d.hide)) {
+          joints.hips.parent!.add(m);
+          m.userData.species = true;
+          added.push(m);
+        }
+      }
       return [...EXTRA_JOINTS, ...moved];
     }
 

@@ -110,6 +110,7 @@ export class Player {
     this.opts.species = name;
     this.char = makeCharacter(name);
     this.group.add(this.char.root);
+    this.char.root.traverse((o) => (o.castShadow = !o.userData.fur));
     this.anim = "";
     this.idleAnim = "";
     this.setSize(this.opts.size);

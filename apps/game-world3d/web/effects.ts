@@ -83,7 +83,6 @@ export class Effects {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     sun.shadow.bias = -0.0004;
-    sun.shadow.normalBias = 0.4;
     scene.add(sun.target);
     this.composer = new EffectComposer(renderer);
     this.composer.addPass(new RenderPass(scene, camera));
@@ -125,7 +124,9 @@ export class Effects {
    * shadow box covers what the camera sees around it (wider when it is higher).
    */
   follow(target: THREE.Vector3, reach: number): void {
-    const half = Math.max(40, reach);
+    const half = Math.max(30, reach);
+    // about two texels: more would take the shadow of what is low, the people first
+    this.sun.shadow.normalBias = (half * 4) / this.sun.shadow.mapSize.x;
     this.sun.target.position.copy(target);
     this.sun.position.copy(target).addScaledVector(this.sunDir, half * 3);
     const cam = this.sun.shadow.camera;

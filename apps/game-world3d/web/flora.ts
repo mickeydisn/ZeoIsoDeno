@@ -51,6 +51,8 @@ export const LABEL_SCALE: Record<string, number> = {
 export const FLORA_SHRINK = 1 / 6;
 /** Under this height in the world (before `FLORA_SHRINK`) an item is small (pebbles): no proxy, drawn only near. */
 const SMALL = 0.3;
+/** Lighter than this (triangles), a plant keeps its own shape at a middling distance. */
+const MID_TRIS = 120;
 /** Quarter turns of each direction (the Voxel Environment's DIR_TURNS). */
 const TURNS: Record<string, number> = { NE: 0, NW: 1, SW: 2, SE: 3 };
 /** The old cone, for an item whose label has no model. */
@@ -66,6 +68,8 @@ export interface FloraLabel {
   name: string;
   shapes: FloraShape[];
   proxy: FloraShape | null;
+  /** Seen from a middling distance: a tree with fewer and bigger sprigs, else its first shape when it is light. */
+  mid: FloraShape | null;
   small: boolean;
   /** A tree (sheet VoxTree): its own size, one per tile, in the middle of it. */
   tree: boolean;
@@ -337,7 +341,7 @@ export class Flora {
 
   constructor(files: VoxelEnvFiles | null) {
     const cone = coneShape();
-    this.labels = [{ name: "cone", shapes: [cone], proxy: cone, small: false, tree: true, scale: 1, tris: cone.tris }];
+    this.labels = [{ name: "cone", shapes: [cone], proxy: cone, mid: null, small: false, tree: true, scale: 1, tris: cone.tris }];
     if (!files) return;
     for (const [name, text] of Object.entries(files.models)) {
       try {
@@ -395,11 +399,16 @@ export class Flora {
     if (row && model) {
       try {
         const meshes = Array.from({ length: SEEDS }, (_, s) => generateModel(model, row.seed + s, row.overrides));
+        const pine = model.archetype === "pine", leafy = TREE_KINDS.has(model.archetype);
+        const sprigs = pine ? { needles: true, size: 0.26, area: 0.021 } : { needles: false, size: 0.2, area: 0.0135 };
+        const dress = (geo: THREE.BufferGeometry, bigger = 1): FloraShape => {
+          const o = { ...sprigs, size: sprigs.size * bigger, area: sprigs.area * bigger * bigger * 1.15 ** (bigger - 1) };
+          const g = leafyTree(geo, row.seed + geo.getAttribute("position").count, o);
+          return { geo: g, tris: g.getAttribute("position").count / 3 };
+        };
         const shapes = meshes.map((m) => {
           const geo = envGeometry(m);
-          if (!TREE_KINDS.has(model.archetype)) return { geo, tris: m.index.length / 3 };
-          const leafy = leafyTree(geo, row.seed + geo.getAttribute("position").count, model.archetype === "pine" ? { needles: true, size: 0.26, area: 0.021 } : { needles: false, size: 0.2, area: 0.0135 });
-          return { geo: leafy, tris: leafy.getAttribute("position").count / 3 };
+          return leafy ? dress(geo) : { geo, tris: m.index.length / 3 };
         });
         let top = 0;
         for (let i = 2; i < meshes[0].positions.length; i += 3) top = Math.max(top, meshes[0].positions[i]);
@@ -409,7 +418,8 @@ export class Flora {
         this.labels.push({
           name,
           shapes,
-          proxy: small ? null : proxyOf(meshes[0], TREE_KINDS.has(model.archetype), model.archetype === "pine"),
+          proxy: small ? null : proxyOf(meshes[0], leafy, pine),
+          mid: leafy ? dress(envGeometry(meshes[0]), 1.9) : shapes[0].tris < MID_TRIS ? shapes[0] : null,
           small,
           tree: row.sheet === "VoxTree",
           scale: row.sheet === "VoxTree" ? scale : scale * FLORA_SHRINK,

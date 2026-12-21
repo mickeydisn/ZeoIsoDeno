@@ -17,7 +17,7 @@
 import * as THREE from "three";
 import type { MapConf, MapRegionRequest } from "@iso-engine/generator/map/types.ts";
 import { type Cells, overlay, resample } from "./cells.ts";
-import { Flora, SEEDS } from "./flora.ts";
+import { Flora, SEEDS, type FloraLabel } from "./flora.ts";
 import { addGrain, type GroundUniforms } from "./groundFx.ts";
 import { animateMist, disposeMist, mistGroup } from "./mist.ts";
 import { isRoadColor, PALETTE } from "./look/palette.ts";
@@ -53,12 +53,15 @@ const ROAD = PALETTE.road.stone;
 const LAND_FALLBACK = [100, 150, 62];
 /** Triangles of full models allowed per sample of the "Detail" budget (300 000 -> 1.5 M triangles). */
 const FULL_TRIS = 7;
+/** The same for the lighter trees of the middling distance, and how far they go (units). */
+const MID_TRIS = 5, MID_FAR = 110;
 
-/** How a chunk's items are drawn: none, proxies (8 triangles), the full models. */
+/** How a chunk's items are drawn: none, proxies (8 triangles), the full models, lighter trees between them. */
 const enum Tier {
   None = 0,
   Proxy = 1,
   Full = 2,
+  Mid = 3,
 }
 
 /** Mist puffs over a chunk whose ground is mostly above the mountain level, their width (units). */
@@ -118,6 +121,10 @@ interface Chunk {
   plantTris: number;
   /** The items' tier changed: only they are drawn again. */
   plantsDirty: boolean;
+  /** Drawn with the lighter trees, their triangles, the data these were counted on. */
+  mid: boolean;
+  midEst: number;
+  midOf: Chunk["data"];
   /** Triangles of the full models of `estOf` (its data at step 1). */
   est: number;
   estOf: Cells | null;
@@ -351,6 +358,9 @@ export class ChunkWorld {
           full: false,
           plantTris: 0,
           plantsDirty: false,
+          mid: false,
+          midEst: 0,
+          midOf: null,
           est: 0,
           estOf: null,
         });
@@ -557,6 +567,16 @@ export class ChunkWorld {
       c.full = true;
       left -= t;
     }
+    // then trees with fewer leaves, as far as their own share goes
+    left = this.items ? this.budget * MID_TRIS : -1;
+    for (const c of this.chunks) c.mid = false;
+    for (const c of near) {
+      if (c.full) continue;
+      const t = this.midTris(c);
+      if (t > left || c.dist > MID_FAR) break;
+      c.mid = true;
+      left -= t;
+    }
     for (const c of this.chunks) if (c.shown && !c.dirty && this.tierOf(c) !== c.tier) c.plantsDirty = true;
   }
 
@@ -575,9 +595,23 @@ export class ChunkWorld {
     return t;
   }
 
+  /** Triangles of a chunk's items at the middling distance. */
+  private midTris(c: Chunk): number {
+    if (c.midOf === c.data) return c.midEst;
+    const { itemLabel, labels } = this.flora;
+    let t = 0;
+    for (const it of c.data!.item) {
+      const label = it < 0 ? undefined : labels[itemLabel[it] ?? 0];
+      if (label) t += ((label.mid ?? label.proxy)?.tris ?? 0) * (label.tree ? 1 : COPIES_AVG);
+    }
+    c.midEst = t;
+    c.midOf = c.data;
+    return t;
+  }
+
   private tierOf(c: Chunk): Tier {
     if (!this.items || !c.shown || c.shown > 2) return Tier.None;
-    return c.shown === 1 && c.full ? Tier.Full : Tier.Proxy;
+    return c.shown > 1 ? Tier.Proxy : c.full ? Tier.Full : c.mid ? Tier.Mid : Tier.Proxy;
   }
 
   // ---------- requests ----------
@@ -915,6 +949,7 @@ export class ChunkWorld {
     if (tier === Tier.None) return;
     const d = c.data!, mod = c.shown, f = mod / d.step, k = CHUNK / mod;
     const { itemLabel, itemTurns, itemFilter, labels, material } = this.flora;
+    const far = (l: FloraLabel) => (tier === Tier.Mid ? l.mid ?? l.proxy : l.proxy);
     const full = tier === Tier.Full, surface = this.mode !== "cubes";
     // every copy: its shape (label * SEEDS + seed), the sample it stands on, its hash (place, turn, size)
     const shapes: number[] = [], samples: number[] = [], hashes: number[] = [], trees: boolean[] = [];
@@ -924,7 +959,7 @@ export class ChunkWorld {
         const it = d.item[r * f * d.size + col * f];
         if (it < 0) continue;
         const li = itemLabel[it] ?? 0, label = labels[li];
-        if (!full && !label.proxy) continue;
+        if (!full && !far(label)) continue;
         let h = tileHash(c.x + col * mod, c.y + r * mod);
         const n = label.tree ? 1 : COPIES_MIN + (h % (COPIES_MAX - COPIES_MIN + 1));
         for (let j = 0; j < n; j++) {
@@ -944,7 +979,7 @@ export class ChunkWorld {
     let tris = 0;
     for (const [key, n] of counts) {
       const label = labels[Math.floor(key / SEEDS)];
-      const geo = full ? label.shapes[key % SEEDS] : label.proxy!;
+      const geo = full ? label.shapes[key % SEEDS] : far(label)!;
       const mesh = new THREE.InstancedMesh(geo.geo, material, n);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
       mesh.count = 0;
