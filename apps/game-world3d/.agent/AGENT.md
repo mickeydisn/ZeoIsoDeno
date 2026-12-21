@@ -6,6 +6,8 @@ the terrain in 3D (three.js), save it as a world of the World app.
 Read `apps/.agent/app-builder/AGENT.md` first: server pattern, header, shared
 helpers and CSS. This file only says what is specific to this app.
 
+The game added on top of the engine (« Jouer ») is described in `GAME.md`, next to this file.
+
 ## Run and check
 
 ```sh
@@ -14,8 +16,9 @@ deno task start                          # main server, /game-world3d/ on SERVER
 deno check apps/game-world3d/web/main.ts apps/game-world3d/web/worker.ts apps/game-world3d/serve.ts
 ```
 
-The app has no tests of its own. After a change, check it in a browser, with
-no error in the console:
+The world viewer has no tests of its own (the game on top of it has: see
+`GAME.md`). After a change to the viewer, check it in a browser, with no error
+in the console:
 
 - the terrain shows and every chunk loads (status "N chunks");
 - "Monde au hasard" changes it; "Enregistrer" makes a world (delete it
