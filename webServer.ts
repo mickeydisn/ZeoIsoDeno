@@ -76,6 +76,15 @@ router.get("/img/(.*)", serveStatic2);
 const app = new Application();
 const port = SERVER_PORT;
 
+// A browser tab that closes (or reloads) while the SSE stream /api/config/events is open makes
+// Oak write to a dead socket. That's normal, so don't log it as a server error.
+app.addEventListener("error", (evt) => {
+  const url = evt.context?.request.url.pathname ?? "";
+  if (url.endsWith("/events")) {
+    evt.preventDefault();
+  }
+});
+
 // Middleware to add required headers
 app.use(async (ctx: Context, next) => {
   ctx.response.headers.set("Cross-Origin-Opener-Policy", "same-origin");

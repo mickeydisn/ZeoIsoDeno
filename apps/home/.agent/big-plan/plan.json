@@ -1,7 +1,7 @@
 {
-  "refreshedAt": "2026-12-20T14:30:00Z",
-  "gitHead": "7c814b5",
-  "summary": "Le moteur et les outils sont solides : carte par chunks, générateurs de carte, ville, bâtiments et animations, une quinzaine d'éditeurs, 63 fichiers de tests et des garde-fous de structure. Mais le jeu n'a pas encore de boucle : pas de but, pas de ressources, pas de menu de partie, pas de HUD ni de son. Ce tableau de bord range tout le backlog par zone, avec les tâches de chaque section et ce qui bloque quoi. Les 3 prochaines étapes : 1) écrire la boucle de jeu, 2) finir les 3 cas restants du générateur de bâtiments, 3) faire que la ville choisisse de vrais bâtiments.",
+  "refreshedAt": "2026-12-21T12:00:00Z",
+  "gitHead": "e1f2723",
+  "summary": "Le design du jeu est écrit : un jeu long de la famille de Factorio, joué sur un graphe de nœuds, avec des biomes, des gisements qui s'épuisent, des bâtisseurs et un jeu bâti sur game-world3d. Le moteur et les éditeurs sont solides, mais aucune règle du design n'est encore codée. Les 3 prochaines étapes : 1) valider le document et nommer les ressources du premier biome, 2) finir le générateur de bâtiments pour que la ville ait de vrais bâtiments, 3) poser les modèles purs (inventaire, graphe, gisements) puis le prototype de 10 minutes.",
   "sections": [
     {
       "id": "boucle-de-jeu",
@@ -12,15 +12,17 @@
       ],
       "dependsOn": [],
       "score": 90,
-      "scoreWhy": "Impact max : sans elle pas de jeu, et presque toutes les sections de gameplay en dépendent.",
+      "scoreWhy": "Le design est écrit, mais rien n'est validé ni codé : presque toutes les sections de gameplay attendent encore ses noms et ses règles.",
       "effort": "M",
       "why": "game-iso est un bac à sable d'édition. Un jeu a besoin d'un but, d'une ressource qui manque et d'une progression. Tant que ce n'est pas écrit, on ne sait pas quoi prioriser.",
-      "state": "Aucun document de design. Le joueur marche, monte les marches, pose terrain, couleurs, assets, bâtiments, fabrique des potions. Pas d'objectif, pas de ressource, pas de fin.",
+      "state": "Document de design écrit (v0.3 + ajouts du 20/12 dans tmp/) : jeu long de la famille de Factorio, graphe de nœuds, biomes, logistique, science, métiers, saisons, bâtisseurs, personnage et vues, DLC espace plus tard. Pas encore rangé dans iso-game/.agent ni validé. Aucun code du jeu n'applique ces règles.",
       "ideas": [
         "Tester la boucle sur papier avant de coder.",
-        "Garder les outils d'édition comme « mode créatif »."
+        "Garder les outils d'édition comme « mode créatif ».",
+        "Le premier prototype : une ville vide, nœuds, 3–4 bâtiments, production → craft → recherche, un déblocage.",
+        "Premier automatisme en moins de 15 minutes de jeu."
       ],
-      "nextStep": "Écrire le document de design d'une page et le valider ici.",
+      "nextStep": "Valider le document, le ranger dans iso-game/.agent/GAME-DESIGN.md, puis nommer les 3 ressources du premier biome et ses 4–5 premiers bâtiments.",
       "where": [
         "iso-game/.agent/AGENT.md",
         "iso-game/features"
@@ -29,39 +31,43 @@
         {
           "id": "genre",
           "title": "Choisir le genre et ce qui rend le jeu unique",
-          "state": "todo",
-          "detail": "Colonie, exploration, gestion de ville… en une phrase.",
+          "state": "done",
+          "detail": "Fait : jeu long de la famille de Factorio, graphe de nœuds, multi-biomes.",
           "effort": "S"
         },
         {
           "id": "but",
           "title": "Écrire le but du joueur (court terme et long terme)",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Fait : 4 horizons (court, moyen, long, très long) + victoire soft."
         },
         {
           "id": "ressources",
           "title": "Lister 3 ressources de base : qui les produit, qui les consomme",
-          "state": "todo",
-          "effort": "S"
+          "state": "doing",
+          "effort": "S",
+          "detail": "3 ressources par biome, niveaux 1 à Final. Les noms et les 4–5 premiers bâtiments restent à définir."
         },
         {
           "id": "boucle-5-min",
           "title": "Décrire la boucle de 5 minutes (ce que le joueur fait en boucle)",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Fait : 6 étapes, du graphe à la science."
         },
         {
           "id": "boucle-1-h",
           "title": "Décrire la progression sur 1 heure (déblocages, villes, objectifs)",
-          "state": "todo",
-          "effort": "S"
+          "state": "done",
+          "effort": "S",
+          "detail": "Fait : tableau des phases (ville unique → vue satellite)."
         },
         {
           "id": "doc-design",
           "title": "Ranger le tout dans un document de design d'une page",
-          "state": "todo",
-          "detail": "Par exemple iso-game/.agent/GAME-DESIGN.md, lu par les agents.",
+          "state": "doing",
+          "detail": "GAME-DESIGN v0.3 + ajouts dans tmp/. À valider, puis à ranger dans iso-game/.agent/GAME-DESIGN.md.",
           "effort": "S"
         },
         {
@@ -69,8 +75,25 @@
           "title": "Faire un prototype jouable de 10 minutes avec ces règles",
           "state": "todo",
           "effort": "M"
+        },
+        {
+          "id": "decisions",
+          "title": "Noter les décisions du 20/12 : pas d'argent, construction à la main d'abord, pas de téléporteur, jeu bâti sur game-world3d",
+          "state": "done",
+          "detail": "Écrites dans la version « ce qui a changé » du document.",
+          "effort": "S"
+        },
+        {
+          "id": "noms-ressources",
+          "title": "Nommer les 3 ressources du premier biome et lister ses 4–5 premiers bâtiments",
+          "state": "todo",
+          "effort": "S"
         }
-      ]
+      ],
+      "agentNote": {
+        "at": "2026-12-21T12:00:00Z",
+        "text": "Le nouveau document répond à genre, but, boucle de 5 minutes et phases : ces tâches sont faites. Restent : valider, ranger le fichier, nommer les ressources. J'ai ajouté les sections nées du design (graphe, logistique, science, bâtisseurs, liens entre villes, flux)."
+      }
     },
     {
       "id": "nettoyage-structure",
@@ -357,6 +380,12 @@
           "title": "Faire jouer 3 personnes et noter leurs retours",
           "state": "todo",
           "effort": "S"
+        },
+        {
+          "id": "perf-grande-ville",
+          "title": "Tester tôt les performances d'une grande ville",
+          "state": "todo",
+          "effort": "S"
         }
       ]
     },
@@ -444,7 +473,7 @@
       "dependsOn": [
         "finir-generateur-batiments"
       ],
-      "score": 84,
+      "score": 72,
       "scoreWhy": "Bug connu, priorité haute dans Review_03 ; la ville dans le jeu en dépend.",
       "effort": "S",
       "why": "Le générateur de ville (pur TS) doit sortir des bâtiments valides, pas seulement des routes. C'est la base du contenu des cartes.",
@@ -514,7 +543,9 @@
       "why": "Sans ressources, aucune décision pour le joueur. Le modèle (pur TS, testable) va dans libs/engine pour que le jeu et les éditeurs le partagent.",
       "state": "Rien dans libs/ (aucun fichier inventaire, ressource, économie). Les potions ont leur propre état dans iso-game.",
       "ideas": [
-        "Les potions deviennent des objets comme les autres."
+        "Les potions deviennent des objets comme les autres.",
+        "Pas d'argent : tout se paie en matériaux.",
+        "Un seul modèle d'inventaire pour le jeu et les éditeurs."
       ],
       "nextStep": "Écrire les types et leurs tests.",
       "where": [
@@ -550,8 +581,30 @@
           "title": "Tests : ajouter, retirer, fabriquer, plein",
           "state": "todo",
           "effort": "S"
+        },
+        {
+          "id": "debit-machines",
+          "title": "Débit des machines et temps de recette (tout est proportionnel)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "chaines",
+          "title": "Chaînes imbriquées : une recette peut demander un objet fabriqué ailleurs",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "materiaux-demolition",
+          "title": "Coût en matériaux d'un bâtiment, et part rendue à la démolition",
+          "state": "todo",
+          "effort": "S"
         }
-      ]
+      ],
+      "agentNote": {
+        "at": "2026-12-21T12:00:00Z",
+        "text": "Le design demande des recettes avec débit, des chaînes imbriquées et une démolition qui rend des matériaux : trois tâches ajoutées. Pas d'argent dans le modèle."
+      }
     },
     {
       "id": "format-de-sauvegarde",
@@ -670,8 +723,30 @@
           "title": "Tests des conditions",
           "state": "todo",
           "effort": "S"
+        },
+        {
+          "id": "trois-objectifs",
+          "title": "Trois objectifs visibles : dans la minute, dans les 30 minutes, pour la phase",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "paliers-prod",
+          "title": "Paliers de production : produire une quantité débloque la suite",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "difficulte",
+          "title": "4 niveaux de difficulté (facile à très difficile), sans piège ni récompense au hasard",
+          "state": "todo",
+          "effort": "S"
         }
-      ]
+      ],
+      "agentNote": {
+        "at": "2026-12-21T12:00:00Z",
+        "text": "Ajouté : les trois objectifs permanents, les paliers de production et les 4 difficultés du nouveau design."
+      }
     },
     {
       "id": "temps-jour-nuit",
@@ -683,8 +758,8 @@
       "dependsOn": [
         "boucle-de-jeu"
       ],
-      "score": 26,
-      "scoreWhy": "Ambiance et rythme ; pas indispensable pour la démo.",
+      "score": 34,
+      "scoreWhy": "Le design en fait une règle de jeu (saisons, nuit éclairée), plus seulement de l'ambiance.",
       "effort": "S",
       "why": "Un temps de jeu rythme la récolte, les habitants et l'ambiance.",
       "state": "Rien : la boucle tourne, sans horloge de jeu.",
@@ -711,8 +786,30 @@
           "title": "Tests de l'horloge",
           "state": "todo",
           "effort": "S"
+        },
+        {
+          "id": "saisons",
+          "title": "Saisons : l'hiver demande plus de nourriture et arrête les champs",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "meteo",
+          "title": "Météo (pluie, brouillard, neige) : ambiance et petit effet sur la production",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "nuit-eclairage",
+          "title": "La nuit, on ne travaille que là où c'est éclairé",
+          "state": "todo",
+          "effort": "S"
         }
-      ]
+      ],
+      "agentNote": {
+        "at": "2026-12-21T12:00:00Z",
+        "text": "Saisons, météo et nuit éclairée sont dans le design : tâches ajoutées. Ces règles ralentissent mais ne détruisent jamais."
+      }
     },
     {
       "id": "tests-libs-manquants",
@@ -969,7 +1066,7 @@
       "dependsOn": [
         "recolte-et-ressources"
       ],
-      "score": 66,
+      "score": 58,
       "scoreWhy": "Les outils existent ; il manque coût et règles pour en faire du gameplay.",
       "effort": "M",
       "why": "Les outils d'édition sont des outils de développeur. En jeu, construire doit coûter et suivre des règles.",
@@ -1020,8 +1117,24 @@
           "title": "Tests de l'outil bâtiment",
           "state": "todo",
           "effort": "S"
+        },
+        {
+          "id": "table-craft",
+          "title": "Petite table de craft : le joueur fabrique et pose tout à la main au départ",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "regles-pose-graphe",
+          "title": "Règles de pose : terrain plat, nœud ou route proche, zone de ressource ; démolir rend les matériaux, jamais de remplacement automatique",
+          "state": "todo",
+          "effort": "S"
         }
-      ]
+      ],
+      "agentNote": {
+        "at": "2026-12-21T12:00:00Z",
+        "text": "Construire à la main d'abord (décidé le 20/12) : table de craft, règles de pose et démolition ajoutées. Les bâtisseurs vont dans leur propre section."
+      }
     },
     {
       "id": "evenements-de-partie",
@@ -1132,8 +1245,36 @@
           "title": "Tests des entités",
           "state": "todo",
           "effort": "S"
+        },
+        {
+          "id": "rendement",
+          "title": "Choisir le nombre de travailleurs par bâtiment ; rendement affiché ; ils se gênent s'il y en a trop",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "metiers-visibles",
+          "title": "Métiers visibles : tenue et outils (mineur, porteur, bâtisseur)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "besoins-simples",
+          "title": "Besoins simples : manger, dormir, se chauffer ; la population consomme en continu",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "simu-lointaine",
+          "title": "De près : habitants simulés un par un ; de loin : calculés (grandes villes)",
+          "state": "todo",
+          "effort": "L"
         }
-      ]
+      ],
+      "agentNote": {
+        "at": "2026-12-21T12:00:00Z",
+        "text": "Le design ajoute rendement par travailleur, métiers visibles, besoins et simulation de loin : 4 tâches. Une route qui arrive fait venir un travailleur : règle centrale."
+      }
     },
     {
       "id": "sauvegarde-de-partie",
@@ -1145,7 +1286,7 @@
       "dependsOn": [
         "format-de-sauvegarde"
       ],
-      "score": 55,
+      "score": 45,
       "scoreWhy": "La carte se sauve déjà ; il manque l'état du joueur et les tests.",
       "effort": "M",
       "why": "Un jeu doit reprendre où on l'a laissé : position, inventaire, objectifs, habitants.",
@@ -1190,6 +1331,12 @@
           "title": "Plusieurs emplacements de sauvegarde, liés à game-world",
           "state": "done",
           "effort": "M"
+        },
+        {
+          "id": "auto-partie",
+          "title": "Sauvegarde automatique de la partie ; rien ne se perd hors jeu",
+          "state": "todo",
+          "effort": "S"
         }
       ]
     },
@@ -1817,6 +1964,18 @@
           "title": "Cacher les menus d'édition en mode joueur",
           "state": "todo",
           "effort": "S"
+        },
+        {
+          "id": "vitesses-jeu",
+          "title": "Vitesses de jeu et pause du temps",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "creatif-partie",
+          "title": "Séparer mode Créatif (tous les éditeurs) et mode Partie (menus d'édition cachés)",
+          "state": "todo",
+          "effort": "S"
         }
       ]
     },
@@ -1831,7 +1990,7 @@
       "dependsOn": [
         "evenements-de-partie"
       ],
-      "score": 52,
+      "score": 50,
       "scoreWhy": "Le joueur doit voir ses ressources et son objectif ; attend les événements.",
       "effort": "S",
       "why": "Un HUD minimal montre au joueur ce qu'il a et ce qu'il doit faire.",
@@ -1972,6 +2131,18 @@
           "title": "Réglage du volume (dans les options)",
           "state": "todo",
           "effort": "S"
+        },
+        {
+          "id": "theme-epoques",
+          "title": "Un thème court réorchestré à chaque époque, musique rare avec de vrais silences",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "volumes",
+          "title": "4 volumes séparés ; ambiance qui change selon l'endroit regardé",
+          "state": "todo",
+          "effort": "S"
         }
       ]
     },
@@ -2078,6 +2249,12 @@
           "title": "Tutoriel de la première partie",
           "state": "todo",
           "effort": "M"
+        },
+        {
+          "id": "ou-jen-etais",
+          "title": "Écran « où j'en étais » au retour après une pause ; aide qu'on peut rouvrir",
+          "state": "todo",
+          "effort": "S"
         }
       ]
     },
@@ -2134,8 +2311,8 @@
         "business"
       ],
       "dependsOn": [],
-      "score": 44,
-      "scoreWhy": "Décision qui oriente toute la zone 3D.",
+      "score": 64,
+      "scoreWhy": "Décidé le 20/12 : le jeu se construit sur game-world3d. Il porte donc les vues, le personnage et la vue satellite.",
       "effort": "S",
       "why": "game-world3d permet de marcher dans le monde en 3D. Deux rendus coûtent cher : il faut décider le rôle de chacun.",
       "state": "Prototype avancé : 18 fichiers, environ 4 100 lignes. Marche, course, saut, première personne, vue libre et satellite, sauvegarde des mondes. L'ancienne page game-iso-3d est supprimée (20/12).",
@@ -2161,11 +2338,23 @@
           "title": "Décider ici (VALIDATE / REJECTED)",
           "state": "todo",
           "effort": "S"
+        },
+        {
+          "id": "base-du-jeu",
+          "title": "Faire de game-world3d la base du jeu : mêmes règles que le 2D, via le protocole",
+          "state": "todo",
+          "effort": "L"
+        },
+        {
+          "id": "regles-partagees",
+          "title": "Les règles du jeu tournent dans iso-game ; la 2D marche sans la 3D",
+          "state": "todo",
+          "effort": "M"
         }
       ],
       "agentNote": {
-        "at": "2026-12-20T12:00:00Z",
-        "text": "L'ancienne page 3D est supprimée, comme tu l'as demandé. Il reste à choisir le rôle de la 3D."
+        "at": "2026-12-21T12:00:00Z",
+        "text": "Décision du 20/12 : le jeu se construit sur game-world3d. La section monte en priorité. Les règles restent dans iso-game (la 2D marche sans la 3D), donc le lien 3D → 2D par protocole compte plus qu'avant."
       }
     },
     {
@@ -2256,7 +2445,7 @@
       "dependsOn": [
         "nettoyage-structure"
       ],
-      "score": 36,
+      "score": 40,
       "scoreWhy": "Étape 3 du REFACTOR-PLAN (option A) ; supprime des imports interdits.",
       "effort": "M",
       "why": "La 3D importe des classes du jeu en direct. Elle doit passer par le protocole, comme la page 2D.",
@@ -2422,6 +2611,630 @@
           ]
         }
       ]
+    },
+    {
+      "id": "graphe-de-noeuds",
+      "title": "Modèle du graphe de nœuds et de la logistique",
+      "area": "libs",
+      "tags": [
+        "gameplay"
+      ],
+      "dependsOn": [
+        "inventaire-et-ressources",
+        "ville-avec-batiments"
+      ],
+      "score": 62,
+      "scoreWhy": "Le graphe est le jeu : tout (travailleurs, transport, flux) en dépend. Prêt dès que l'inventaire existe.",
+      "effort": "L",
+      "why": "Le design dit que la ville est un graphe de nœuds : les habitants passent obligatoirement par eux, une route fait venir un travailleur, des dépôts relais et des priorités règlent la logistique. Le modèle pur (testable) va dans libs/engine.",
+      "state": "Le générateur de ville produit déjà des nœuds avec un système de libertés, mais rien ne les traite comme des points d'action ni des chemins de travailleurs.",
+      "ideas": [
+        "Un nœud porte des actions : étendre, construire, déconstruire, améliorer, inspecter, poser un dépôt.",
+        "Capacité par lien : porteur 4, hotte 8, brouette 15, charrette 60, wagonnet 120 (départ).",
+        "Les sentiers s'usent : un chemin apparaît là où l'on passe."
+      ],
+      "nextStep": "Écrire les types nœud, lien, dépôt et un test de chemin d'un travailleur.",
+      "where": [
+        "libs/engine/generator/city"
+      ],
+      "tasks": [
+        {
+          "id": "types",
+          "title": "Types : nœud, lien, dépôt, capacité",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "chemin",
+          "title": "Chemin d'un travailleur le long des nœuds (pas de nœud = pas de circulation)",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "actions",
+          "title": "Actions d'un nœud : étendre, construire, déconstruire, améliorer, inspecter",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "depots",
+          "title": "Dépôts relais et priorités de livraison (urgent, normal, quand il reste)",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "saturation",
+          "title": "Saturation d'un lien et bouchons (données pour l'affichage)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "usure-sentier",
+          "title": "Usure des sentiers : un chemin apparaît et peut être pavé",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "tests",
+          "title": "Tests du graphe : chemin, plein, relais",
+          "state": "todo",
+          "effort": "S"
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-21T12:00:00Z",
+        "text": "Section née du design du 20/12 : le graphe de nœuds est le cœur du gameplay."
+      }
+    },
+    {
+      "id": "gisements-et-biomes",
+      "title": "Gisements, biomes et ressources par biome",
+      "area": "libs",
+      "tags": [
+        "gameplay",
+        "generators"
+      ],
+      "dependsOn": [
+        "inventaire-et-ressources"
+      ],
+      "score": 50,
+      "scoreWhy": "Les ressources naissent du noise : sans gisements, pas de production ni de raison de coloniser.",
+      "effort": "M",
+      "why": "Chaque biome a 3 ressources propres, le noise dit où elles se trouvent, les gisements ont des tailles différentes et s'épuisent. Le nombre de biomes est celui que le générateur de carte crée.",
+      "state": "Le générateur de carte donne altitude, humidité, température, donc des biomes. Aucune ressource ni gisement n'y est attaché.",
+      "ideas": [
+        "Gisement gros = grande zone et beaucoup d'exploitations.",
+        "Temps restant affiché, gisement suivant indiqué, outil « déménager l'exploitation ».",
+        "Une mine épuisée devient étang, parc ou grotte."
+      ],
+      "nextStep": "Choisir comment un biome donne ses 3 ressources, puis un test sur une carte.",
+      "where": [
+        "libs/engine/map"
+      ],
+      "tasks": [
+        {
+          "id": "ressources-biome",
+          "title": "Lier chaque biome du générateur à 3 ressources propres",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "noise-gisements",
+          "title": "Noise de gisements : zones possibles par ressource",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "tailles",
+          "title": "Tailles de gisements très différentes",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "epuisement",
+          "title": "Épuisement, temps restant et gisement suivant",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "reconversion",
+          "title": "Reconversion d'une mine épuisée",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "niveaux-tech",
+          "title": "Niveaux de craft : 1 biome, +1 biome, 3 biomes, 4+, tous",
+          "state": "todo",
+          "effort": "S"
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-21T12:00:00Z",
+        "text": "Section née du design : ressources par biome, gisements qui s'épuisent."
+      }
+    },
+    {
+      "id": "science-et-techs",
+      "title": "Science, techs et déblocages",
+      "area": "libs",
+      "tags": [
+        "gameplay"
+      ],
+      "dependsOn": [
+        "inventaire-et-ressources",
+        "objectifs-et-quetes"
+      ],
+      "score": 40,
+      "scoreWhy": "Donne la raison de produire (déblocages), mais vient après l'inventaire et les objectifs.",
+      "effort": "M",
+      "why": "La recherche marche comme les fioles de Factorio : fabriquer beaucoup d'objets de savoir ; les grands déblocages demandent niveaux de savoir et grandes quantités de matériaux. Des déblocages en JSON dans iso-config.",
+      "state": "Aucun arbre de technologies ni de science.",
+      "ideas": [
+        "Déblocages : vitesse du perso, jetpack, brush d'upgrade, styles, outils de plan.",
+        "Les styles suivent l'époque : bois, pierre, puis tech, glass, solar.",
+        "Une nouvelle phase ne remet jamais rien à zéro."
+      ],
+      "nextStep": "Écrire le type « tech » (coût, prérequis, déblocage) et un petit arbre de 5 techs.",
+      "where": [
+        "libs/engine"
+      ],
+      "tasks": [
+        {
+          "id": "type-tech",
+          "title": "Type tech : coût en savoir et matériaux, prérequis, déblocage",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "arbre-json",
+          "title": "Arbre des techs en JSON dans iso-config, avec normalize/validate",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "fioles",
+          "title": "Objets de savoir à fabriquer en masse (comme les fioles)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "styles-epoque",
+          "title": "Styles qui suivent l'époque (bois → pierre → moderne)",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "arbre-metiers",
+          "title": "Arbre des métiers : écoles pour les métiers avancés et les scientifiques",
+          "state": "todo",
+          "effort": "S"
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-21T12:00:00Z",
+        "text": "Section née du design : science difficile, déblocages et styles par époque."
+      }
+    },
+    {
+      "id": "graphe-en-jeu",
+      "title": "Graphe jouable : étendre, construire, relier",
+      "area": "iso-game",
+      "tags": [
+        "gameplay"
+      ],
+      "dependsOn": [
+        "graphe-de-noeuds",
+        "ville-dans-le-jeu"
+      ],
+      "score": 55,
+      "scoreWhy": "Branche le générateur de ville comme gameplay principal (étape 3 du design).",
+      "effort": "L",
+      "why": "Le joueur manipule le graphe : il étend un nœud, pose un bâtiment, le relie par une route et voit un travailleur arriver.",
+      "state": "Les nœuds existent dans le générateur ; le jeu ne les rend pas actionnables.",
+      "ideas": [
+        "Un seul geste : étendre ou construire depuis un nœud.",
+        "Pose d'un extracteur seulement sur une zone de ressource.",
+        "Route posée → un travailleur sort et produit."
+      ],
+      "nextStep": "Rendre un nœud cliquable avec les actions étendre et construire.",
+      "where": [
+        "iso-game/features"
+      ],
+      "tasks": [
+        {
+          "id": "noeud-actionnable",
+          "title": "Nœud sélectionnable avec un menu d'actions",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "etendre",
+          "title": "Étendre : créer un nœud voisin",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "relier",
+          "title": "Relier un bâtiment par une route, puis faire sortir le travailleur",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "inspecter",
+          "title": "Inspecter un nœud : ce qui passe, manque, bloque",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "plans-quartier",
+          "title": "Plans de quartier : enregistrer un morceau de ville et le reposer",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "prototype-10-min",
+          "title": "Prototype de 10 minutes : ville vide, nœuds, 3–4 bâtiments, production → craft → recherche",
+          "state": "todo",
+          "effort": "L"
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-21T12:00:00Z",
+        "text": "Section née du design : c'est le prototype jouable demandé en étape 3–4."
+      }
+    },
+    {
+      "id": "batisseurs-et-assistant",
+      "title": "Bâtisseurs et assistant de construction",
+      "area": "iso-game",
+      "tags": [
+        "gameplay"
+      ],
+      "dependsOn": [
+        "construction-en-jeu",
+        "habitants-vivants"
+      ],
+      "score": 28,
+      "scoreWhy": "Vient après la construction à la main ; sans effet sur le premier prototype.",
+      "effort": "L",
+      "why": "Après la table de craft, le joueur débloque des bâtisseurs (personnages, pas des robots) qui construisent seuls les plans posés de n'importe où, comme les robots de Factorio. Un assistant propose des plans transparents que le joueur valide.",
+      "state": "Rien : pas de plan fantôme ni de chantier.",
+      "ideas": [
+        "Les bâtisseurs prennent les matériaux dans les dépôts.",
+        "Plus tard : plus nombreux, plus rapides, mieux équipés.",
+        "L'assistant ne joue jamais à la place du joueur."
+      ],
+      "nextStep": "Plan fantôme (ghost) posé depuis n'importe où, sans bâtisseur encore.",
+      "where": [
+        "iso-game/features/building"
+      ],
+      "tasks": [
+        {
+          "id": "ghost",
+          "title": "Plans fantômes posés depuis n'importe où sur la carte",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "chantier",
+          "title": "Chantier : liste des matériaux manquants",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "batisseur",
+          "title": "Bâtisseur : marche jusqu'au chantier, prend au dépôt, construit",
+          "state": "todo",
+          "effort": "L"
+        },
+        {
+          "id": "assistant",
+          "title": "Assistant : propose des plans selon style et consignes ; le joueur valide",
+          "state": "todo",
+          "effort": "L"
+        },
+        {
+          "id": "prefabs",
+          "title": "Éléments préfabriqués à débloquer (maison, pont, quartier)",
+          "state": "todo",
+          "effort": "S"
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-21T12:00:00Z",
+        "text": "Section née du design : bâtisseurs après la construction à la main (décidé le 20/12)."
+      }
+    },
+    {
+      "id": "liens-entre-villes",
+      "title": "Liens de transport entre villes",
+      "area": "iso-game",
+      "tags": [
+        "gameplay"
+      ],
+      "dependsOn": [
+        "graphe-en-jeu",
+        "gisements-et-biomes"
+      ],
+      "score": 30,
+      "scoreWhy": "Fonder d'autres villes et mélanger les biomes, c'est la suite de la ville unique.",
+      "effort": "L",
+      "why": "Les villes se relient par des liens de plus en plus rapides : sentier et porteurs, cheval et charrette, route, bateau, train, avion. Pas de téléporteur (décidé le 20/12). Chaque ville est un nœud d'un graphe plus grand.",
+      "state": "Rien : une seule carte, pas de seconde ville.",
+      "ideas": [
+        "Gares, ports et aéroports sont des nœuds de connexion.",
+        "Tapis roulants seulement à certains endroits, dès l'ère mécanique.",
+        "Une ville ne grandit que si une route lui apporte des matériaux."
+      ],
+      "nextStep": "Poser une 2e ville et un lien sentier + porteurs entre les deux.",
+      "where": [
+        "iso-game/features"
+      ],
+      "tasks": [
+        {
+          "id": "seconde-ville",
+          "title": "Fonder une 2e ville, avec sa config de biome",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "sentier-porteurs",
+          "title": "Lien sentier : des porteurs vont d'une ville à l'autre",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "cheval-route",
+          "title": "Cheval, charrette et route",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "bateau",
+          "title": "Bateau pour relier les côtes",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "train-avion",
+          "title": "Train puis avion (longue distance)",
+          "state": "todo",
+          "effort": "L"
+        },
+        {
+          "id": "croissance-ville",
+          "title": "Une ville ne grandit que si les matériaux arrivent par un lien",
+          "state": "todo",
+          "effort": "S"
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-21T12:00:00Z",
+        "text": "Section née du design : transports du pied à l'avion, sans téléporteur."
+      }
+    },
+    {
+      "id": "exploration-et-voisins",
+      "title": "Exploration, voisins et commerce",
+      "area": "iso-game",
+      "tags": [
+        "gameplay",
+        "content"
+      ],
+      "dependsOn": [
+        "liens-entre-villes"
+      ],
+      "score": 14,
+      "scoreWhy": "Contenu de milieu de partie : utile, mais loin du premier prototype.",
+      "effort": "M",
+      "why": "La carte se dévoile en explorant. On rencontre d'autres villes : les proches peuvent venir, les lointaines commercent. Elles passent des commandes contre savoirs ou habitants.",
+      "state": "Rien : carte entièrement visible.",
+      "ideas": [
+        "Beauté et amitié attirent les villages lointains.",
+        "Ruines et grottes à reliques, ouvertes par un savoir plus tardif.",
+        "Livre de la civilisation : chaque première fois y est écrite."
+      ],
+      "nextStep": "Brouillard de carte : une zone cachée qui se dévoile quand le joueur passe.",
+      "where": [
+        "iso-game/map"
+      ],
+      "tasks": [
+        {
+          "id": "brouillard",
+          "title": "Carte dévoilée au fur et à mesure",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "villages",
+          "title": "Villages voisins : venir ou commercer",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "commandes",
+          "title": "Commandes des voisins contre savoirs ou habitants",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "reliques",
+          "title": "Ruines et grottes à reliques",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "livre",
+          "title": "Livre de la civilisation et étoiles de quartier",
+          "state": "todo",
+          "effort": "S"
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-21T12:00:00Z",
+        "text": "Section née du design : exploration et voisins."
+      }
+    },
+    {
+      "id": "flux-et-lisibilite",
+      "title": "Lisibilité : icônes de blocage et écran des flux",
+      "area": "game-iso",
+      "tags": [
+        "interface",
+        "gameplay"
+      ],
+      "dependsOn": [
+        "graphe-en-jeu",
+        "recolte-et-ressources"
+      ],
+      "score": 36,
+      "scoreWhy": "Sans lisibilité, le joueur ne sait pas pourquoi rien ne produit : indispensable dès le prototype.",
+      "effort": "M",
+      "why": "Un jeu à la Factorio se résout en voyant les blocages : icône sur chaque bâtiment bloqué, écran des flux, calques de production, bouchons visibles.",
+      "state": "Aucune icône de blocage ni écran de flux.",
+      "ideas": [
+        "Causes : manque, plein, pas de travailleur, pas de route.",
+        "Calques de production au dézoom.",
+        "Écran qui montre quel lien sature."
+      ],
+      "nextStep": "Icône au-dessus d'un bâtiment sans route.",
+      "where": [
+        "apps/game-iso/web/js"
+      ],
+      "tasks": [
+        {
+          "id": "icones-blocage",
+          "title": "Icône au-dessus d'un bâtiment bloqué, avec sa cause",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "ecran-flux",
+          "title": "Écran des flux : manque, entassé, lien saturé, travailleurs",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "calques",
+          "title": "Calques de production sur la carte au dézoom",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "bouchons",
+          "title": "Bouchons visibles sur les liens",
+          "state": "todo",
+          "effort": "S"
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-21T12:00:00Z",
+        "text": "Section née du design : lisibilité des flux."
+      }
+    },
+    {
+      "id": "vues-et-zoom",
+      "title": "Zoom continu, vue satellite et contrôle du personnage",
+      "area": "game-3d",
+      "tags": [
+        "gameplay",
+        "interface"
+      ],
+      "dependsOn": [
+        "monde-3d",
+        "personnages-3d"
+      ],
+      "score": 40,
+      "scoreWhy": "Découle de la décision de bâtir sur game-world3d ; dépend du monde 3D et des personnages.",
+      "effort": "L",
+      "why": "Un zoom continu à la molette va de toute la carte jusqu'au personnage, sans paliers. En vue de gestion on bâtit ; en zoomant on prend le contrôle du personnage (1re ou 3e personne) ; la vue satellite ouvre le continent.",
+      "state": "game-world3d a déjà une vue 1re/3e personne et un générateur de monde ; pas de zoom continu ni de vue satellite de jeu.",
+      "ideas": [
+        "Échap ramène de la vue satellite au personnage.",
+        "Vitesse et champ de vision réglables.",
+        "Personnage créé au départ : apparence réglable et une compétence parmi 4 ou 5."
+      ],
+      "nextStep": "Zoom continu de la vue de gestion au personnage dans game-world3d.",
+      "where": [
+        "apps/game-world3d/web"
+      ],
+      "tasks": [
+        {
+          "id": "zoom-continu",
+          "title": "Zoom continu à la molette, sans changement d'écran",
+          "state": "todo",
+          "effort": "L"
+        },
+        {
+          "id": "prise-controle",
+          "title": "Passer de la vue de gestion au personnage (1re ou 3e personne)",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "vue-satellite",
+          "title": "Vue satellite : dézoom très loin, plein écran, Échap pour revenir",
+          "state": "todo",
+          "effort": "M"
+        },
+        {
+          "id": "createur-perso",
+          "title": "Création du personnage : apparence et compétence de départ",
+          "state": "todo",
+          "effort": "M"
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-21T12:00:00Z",
+        "text": "Section née du design : vues du personnage et vue satellite."
+      }
+    },
+    {
+      "id": "dlc-espace",
+      "title": "DLC espace (plus tard)",
+      "area": "project",
+      "tags": [
+        "business"
+      ],
+      "dependsOn": [],
+      "score": 4,
+      "scoreWhy": "Hors du jeu de base ; seulement à garder en tête.",
+      "effort": "L",
+      "why": "Après la victoire soft, un DLC ouvrira l'espace : fusée, autres planètes, nouveaux biomes. Ce n'est pas dans le jeu de base, mais les cartes emboîtées, la sauvegarde et les ressources par biome doivent le permettre.",
+      "state": "Rien, volontairement.",
+      "ideas": [
+        "Chaque planète devient un nœud d'un graphe plus grand.",
+        "La fusée demande niveaux de savoir et grandes quantités de matériaux."
+      ],
+      "nextStep": "Rien avant la démo : relire le format de sauvegarde pour les cartes emboîtées.",
+      "where": [
+        "AGENT.md"
+      ],
+      "tasks": [
+        {
+          "id": "cartes-emboitees",
+          "title": "Vérifier que le format de sauvegarde permet des cartes emboîtées",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "ressources-planete",
+          "title": "Vérifier que les ressources par biome peuvent venir d'une autre planète",
+          "state": "todo",
+          "effort": "S"
+        },
+        {
+          "id": "fusee",
+          "title": "Fusée et planètes (DLC)",
+          "state": "todo",
+          "effort": "S"
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-21T12:00:00Z",
+        "text": "Section née du design : DLC espace, à garder en tête seulement."
+      }
     }
   ]
 }
