@@ -1186,6 +1186,11 @@
     "act_flax": "Tenir le clic : cueillir",
     "act_resin": "Tenir le clic : recueillir",
     "plant_ore_stone": "Pierre",
-    "plant_ore_clay": "Argile"
+    "plant_ore_clay": "Argile",
+    "story_1": "Le voyage devait durer longtemps. Il a duré plus.",
+    "story_2": "La capsule a choisi un endroit. Elle n'a pas choisi la douceur.",
+    "story_3": "Tu es vivant. La capsule, moins.",
+    "story_4": "De la fumée, plus bas dans la vallée. Un feu. Des gens.",
+    "story_5": "Ils te regardent venir. Aucun n'a l'air surpris."
   }
 }

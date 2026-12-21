@@ -25,6 +25,8 @@ export function distanceFor(tiles: number, pitchDeg = TOP_PITCH, fovDeg = TOP_FO
 export class TopView {
   /** Pixels per tile wanted, and the ones shown now (it glides, about 150 ms). */
   px = TOP_PX;
+  /** Menus : vitesse de la caméra (suivi et zoom), 1 = d'origine. */
+  speed = 1;
   private shown = TOP_PX;
   /** Height of the picture on the screen, in pixels (the page tells it each frame). */
   viewHeight = 720;
@@ -42,7 +44,7 @@ export class TopView {
 
   /** The wheel turned by `delta` pixels (> 0 = out). */
   zoom(delta: number): void {
-    this.px = THREE.MathUtils.clamp(this.px * Math.exp(-delta * ZOOM), TOP_PX_MIN, TOP_PX_MAX);
+    this.px = THREE.MathUtils.clamp(this.px * Math.exp(-delta * ZOOM * this.speed), TOP_PX_MIN, TOP_PX_MAX);
   }
 
   /** The camera above `target` (the player's body). */
@@ -60,8 +62,8 @@ export class TopView {
     if (!this.placed || this.focus.distanceTo(target) > 30) {
       this.focus.copy(target);
       this.placed = true;
-    } else this.focus.lerp(target, 1 - Math.exp(-dt * 7));
-    this.shown += (this.px - this.shown) * (1 - Math.exp(-dt * 15));
+    } else this.focus.lerp(target, 1 - Math.exp(-dt * 7 * this.speed));
+    this.shown += (this.px - this.shown) * (1 - Math.exp(-dt * 15 * this.speed));
     const d = distanceFor(this.viewHeight / this.shown), pitch = THREE.MathUtils.degToRad(TOP_PITCH);
     camera.position.set(this.focus.x, this.focus.y + d * Math.sin(pitch), this.focus.z + d * Math.cos(pitch));
     camera.lookAt(this.focus);
