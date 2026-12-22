@@ -61,6 +61,7 @@ try {
     await shot("2-titre");
     // nouvelle partie : sans partie gardée, on va droit à l'histoire
     await click("Nouvelle partie");
+    await click("Partie normale");
     check("l'histoire s'ouvre (écran 1 sur 5)", await visible(".zm-story"));
     const first = await ev(() => document.querySelector(".zm-story-t")!.textContent);
     await shot("3-histoire");
@@ -88,6 +89,7 @@ try {
     check("Continuer est dégrisé", !(await ev(() => (document.querySelector(".zm-title .zm-btn") as HTMLButtonElement).disabled)));
     await shot("6-titre-avec-partie");
     await click("Nouvelle partie");
+    await click("Partie normale");
     check("avec une partie : confirmation demandée", await ev(() => document.querySelector(".zm-title")!.textContent!.includes("Effacer")));
     await shot("7-confirmation");
     await click("Non, garder");
@@ -101,11 +103,32 @@ try {
     await click("Sauver et revenir au titre");
     await p.waitForSelector(".zm-title:not([hidden])", { timeout: 15000 });
     await click("Nouvelle partie");
+    await click("Partie normale");
     await click("Oui, recommencer");
     for (let i = 0; i < 5; i++) { await p.mouse.click(Number(W) / 2, Number(H) / 2); await wait(150); }
     await inGame();
     await wait(1500);
     check("nouvelle partie confirmée : sac vide", (await jeu("j.session.state.inventory.slots.length")) === 0);
+    // "Tout débloqué": its own save, everything open, the normal game left as it is
+    await p.keyboard.press("Escape");
+    await wait(300);
+    await click("Sauver et revenir au titre");
+    await p.waitForSelector(".zm-title:not([hidden])", { timeout: 15000 });
+    const normal = () => ev(() => Object.keys(localStorage).filter((k) => k.startsWith("zeoiso-partie-")).map((k) => localStorage.getItem(k)).join());
+    const kept = await normal();
+    await wait(600);
+    await click("Nouvelle partie");
+    const choice = await ev(() => document.querySelector(".zm-title .zm-menu")!.textContent);
+    check("Nouvelle partie : le choix du type de partie", /Tout débloqué \(pour tester\)/.test(choice), choice);
+    await click("Tout débloqué (pour tester)");
+    await inGame();
+    await wait(1500);
+    check("Tout débloqué : la mention reste à l'écran", await visible(".free-panel"));
+    check("Tout débloqué : toutes les recherches faites", await jeu("j.session.state.unlocks.length === j.rules.unlocks.length"));
+    await click("Objets", ".free-panel");
+    await click("+ 5 habitants", ".free-panel");
+    await shot("8-tout-debloque");
+    check("Tout débloqué : la partie normale n'a pas bougé", kept === (await normal()));
   }
 
   if (suite === "pause") {

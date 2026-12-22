@@ -32,6 +32,8 @@ import { Hud, type Tip } from "./hud.ts";
 import { plantName } from "./names.ts";
 import { PlantFx } from "./plantFx.ts";
 import { GameSession } from "./session.ts";
+import { freePanel } from "./freePanel.ts";
+import { finishSites, freeRules, freeStore, unlockAll } from "./freePlay.ts";
 import { lineTiles } from "./trails.ts";
 import { History, type Piece } from "./undo.ts";
 import { alertsOf } from "./alerts.ts";
@@ -62,6 +64,10 @@ interface Aim {
 
 export class GameView {
   session: GameSession | null = null;
+  /** The "Tout débloqué" mode (freePlay.ts), and the rules as read from the file. */
+  free = false;
+  private baseRules: Rules | null = null;
+  private panel: ReturnType<typeof freePanel> | null = null;
   rules: Rules | null = null;
   /** The plant aimed at (top view: under the mouse; on foot: in front), or null. */
   aim: Aim = { plant: null, tile: null, point: null, far: false };
@@ -157,6 +163,8 @@ export class GameView {
       const r = checkRules(JSON.parse(rules[RULES_FILE]));
       if (r.problems.length) console.warn("Game rules:", r.problems);
       this.rules = r.rules;
+      this.baseRules = structuredClone(r.rules);
+      this.panel = freePanel(this.host, () => this.session, () => this.session && this.hud?.render(this.session.state));
       this.hud = new Hud(this.host, r.rules, (code, vars) => keyText(code, say(r.rules, code, vars), vars), {
         craft: (id, n) => this.act({ type: "craft", recipe: id, n }),
         sort: () => this.sortBag(),
@@ -186,6 +194,7 @@ export class GameView {
     const was = this.prev;
     this.prev = mode;
     this.host.classList.toggle("jeu", mode !== "free" && !!this.hud);
+    this.panel?.show(this.free && mode !== "free");
     if (mode === "free") {
       this.session?.save();
       sound.ambient(false);
@@ -203,12 +212,13 @@ export class GameView {
     if (this.session?.worldId !== id) {
       this.session?.save();
       const pos = this.scene.player.pos;
-      this.session = new GameSession(this.rules, id, this.store, this.view, { start: { x: pos.x, y: pos.z }, wreck: true });
+      this.session = new GameSession(this.rules, id, this.free ? freeStore(this.store) : this.store, this.view, { start: { x: pos.x, y: pos.z }, wreck: true });
       this.session.onEvents = (events, action) => this.events(events, action);
+      if (this.free) unlockAll(this.session);
     }
     const s = this.session;
     if (this.hotbar?.worldId !== id) {
-      this.hotbar = new Hotbar(this.store, id);
+      this.hotbar = new Hotbar(this.free ? freeStore(this.store) : this.store, id);
       this.history.clear();
     }
     this.hud.setHotbar(this.hotbar);
@@ -222,6 +232,7 @@ export class GameView {
     this.syncWorks(0, true);
     this.host.classList.add("jeu");
     this.hud.show(this.prev === "player");
+    this.panel?.show(this.free);
     this.hud.render(s.state);
   }
 
@@ -648,6 +659,20 @@ export class GameView {
     return !!this.tool;
   }
 
+  /** For the menus: goes to the normal games or to the free ones (the game shown is put away first). */
+  setFree(free: boolean): void {
+    if (free === this.free || !this.rules || !this.baseRules) return;
+    this.forget();
+    this.hotbar = null;
+    this.free = free;
+    // the same object, so that the screen's parts that hold it see the new values
+    Object.assign(this.rules, free ? freeRules(this.baseRules) : structuredClone(this.baseRules));
+    // a build with no model could not be placed: it borrows the wood pile, in this mode only
+    if (free) for (const b of this.rules.builds) if (!modelOf(b)) b.building = "woodpile";
+    if (this.tutorial) this.tutorial.root.hidden = this.tutorial.arrow.hidden = free;
+    this.panel?.show(false);
+  }
+
   /** Pour les menus : met la partie de côté sans la perdre (retour au titre) ; la suivante repart de zéro. */
   forget(): void {
     this.session?.save();
@@ -671,6 +696,7 @@ export class GameView {
     this.setTool(null);
     this.history.clear();
     this.works.clear();
+    if (this.free) unlockAll(s);
     this.syncTaken();
     this.syncWorks(0, true);
     this.hud?.closePanel();
@@ -806,7 +832,7 @@ export class GameView {
       else hud.prompt("");
     } else hud.prompt("");
     this.clearTheWay();
-    this.tutorial?.update(s.state, this.inHand(), (g) => this.spotOf(g));
+    if (!this.free) this.tutorial?.update(s.state, this.inHand(), (g) => this.spotOf(g));
   }
 
   /** The plant under the mouse (top view) or in front of the player (on foot), and the tile under the mouse. */
