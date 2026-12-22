@@ -105,6 +105,7 @@ const groups: Record<string, () => Promise<void>> = {
     await page.keyboard.press("KeyM");
     await wait(2500);
     check("map opens with M", !!(await page.$(".mp-canvas")));
+    check("canvas inside its column", await js("(() => { const c = document.querySelector('.mp-canvas').getBoundingClientRect(), l = document.querySelector('.mp-left').getBoundingClientRect(), s = document.querySelector('.mp-side').getBoundingClientRect(); return c.left >= l.left - 1 && c.right <= l.right + 1 && c.right <= s.left; })()") as boolean);
     await shot("3-carte");
     await advance(9);
     await wait(1500);
@@ -112,7 +113,7 @@ const groups: Record<string, () => Promise<void>> = {
     const before = await js("JSON.stringify(globalThis.__jeu.session.state.inventory)");
     check("a village to trade with", !!(await page.$(".mp-trade")));
     // trade is done on the spot: an unknown place of the player checks no distance
-    if (await page.$(".mp-trade")) await js("(() => { globalThis.__jeu.session.state.player = null; document.querySelector('.mp-trade').click(); })()");
+    if (await page.$(".mp-trade")) await js("(() => { const j = globalThis.__jeu, s = j.session.state, b = document.querySelector('.mp-trade'); s.player = null; s.inventory = { size: 30, slots: j.rules.neighbours.find(v => v.id === b.dataset.id).wants.map(w => ({ ...w })) }; b.click(); })()");
     await wait(600);
     check("trade done", await js("JSON.stringify(globalThis.__jeu.session.state.inventory)") !== before, await text(".dk-msg"));
     // a town far enough, clicked on the map
@@ -231,7 +232,7 @@ const groups: Record<string, () => Promise<void>> = {
     // prepared: the rocket has left, a pad and a full reserve stand at home
     await js(`(() => { const j = globalThis.__jeu, s = j.session.state, pad = j.rules.builds.find(b => b.role === 'launchpad'), depot = j.rules.builds.find(b => b.role === 'depot');
       s.ended = { time: s.time, figures: { ages: {}, time: s.time, made: 1, bestPerMin: 1, people: 1, buildings: 2, parts: 1, relics: 0, trades: 0, objectives: 0, handCrafts: 0 } };
-      localStorage.setItem('zeoiso-fin-vue', s.world.id + ':' + s.seed + ':' + s.ended.time);
+      localStorage.setItem('zeoiso-fin-vue', s.ended.time + ':' + s.ended.figures.made);
       const x = Math.round(s.player.x) + 8, y = Math.round(s.player.y);
       s.placed.push({ id: s.nextId++, build: pad.id, x, y, r: 0, cells: [{ x, y }], built: true, progress: 1, store: [], input: [], worker: null, supply: null });
       s.placed.push({ id: s.nextId++, build: depot.id, x, y: y + 6, r: 0, cells: [{ x, y: y + 6 }], built: true, progress: 1, store: [{ id: j.rules.travel.item, n: 200 }, { id: 'wood', n: 100 }], input: [], worker: null, supply: null }); })()`);

@@ -12,3 +12,5 @@
 .dk-panel .mp-tabs button.on { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
 .mp-mini { bottom: 14px; right: 14px; width: 180px; height: 180px; border-radius: 14px; overflow: hidden; }
 .mp-mini canvas { position: static; width: 100%; height: 100%; display: block; }
+/* over the page rule for the 3D canvas: the map stays in its column */
+.dk-panel .mp-left canvas.mp-canvas { position: static !important; inset: auto !important; width: 100% !important; height: auto !important; max-height: 54vh; }

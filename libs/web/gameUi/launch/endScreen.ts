@@ -37,7 +37,7 @@ export class EndScreen {
   update(s: GameState, rules: Rules): void {
     if (this.root.parentElement !== document.body) document.body.append(this.root);
     if (!s.ended || !this.root.hidden) return;
-    const seen = `${s.world.id}:${s.seed}:${s.ended.time}`;
+    const seen = `${s.ended.time}:${s.ended.figures.made}`; // the same on every world
     if (localStorage.getItem(END_KEY) === seen) return;
     this.show(s, rules, () => localStorage.setItem(END_KEY, seen));
   }
