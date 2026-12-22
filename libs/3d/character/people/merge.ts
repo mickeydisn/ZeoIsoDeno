@@ -4,15 +4,17 @@ import * as THREE from "three";
 import type { People } from "./load.ts";
 import { tileOf, type Tile } from "./atlas.ts";
 import { type Body, dress } from "./clothes.ts";
-import { logParts, toolParts } from "./tools.ts";
-import { backParts, hatParts } from "./hats.ts";
+import { basketParts, logParts, toolParts } from "./tools.ts";
 import { type Look, outfit } from "./outfit.ts";
 import { beard, heavy, offFace } from "./hair.ts";
 import { faceShell } from "./face.ts";
-import { bareArms, bareHead, straight, type Rest } from "./cover.ts";
+import { straight } from "./woman.ts";
 
-/** Kind of a vertex (shader): 0 body, 2 log, 3 sack; + NO_LINE: no dark outline around it. */
-export const LOG = 2, SACK = 3, NO_LINE = 8;
+/**
+ * Kind of a vertex (shader): 0 body, 2 log, 3 sack; + NO_LINE: no dark outline around it; + PLAIN: tied or held, so
+ * without the soft fill and rim the body has.
+ */
+export const LOG = 2, SACK = 3, NO_LINE = 8, PLAIN = 16;
 
 interface Added {
   g: THREE.BufferGeometry;
@@ -68,42 +70,31 @@ function join(list: Added[]): THREE.BufferGeometry {
 
 /** The geometry of `look` at detail `lod` (0 close, 1 near, 2 far), in the rest pose. */
 export function buildPerson(people: People, look: Look, lod: number): THREE.BufferGeometry {
-  const { sex } = look, wear = outfit(look), names = people.file.joints, file = people.file.sexes[sex]!;
+  const { sex } = look, wear = outfit(people.parts, look), names = people.file.joints, file = people.file.sexes[sex]!;
   const part = (piece: string) => people.geometry(sex, piece, lod);
   const list: Added[] = [], cloud: Float32Array[] = [];
-  const rest: Rest = (n) => new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().fromArray(file.joints[names.indexOf(n)].inverse).invert());
-  const sleeves = wear.worn.some(([piece]) => piece === "sleeves");
-  const scarf = wear.hat?.[0] === "scarf";
+  const rest = (n: string) => new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().fromArray(file.joints[names.indexOf(n)].inverse).invert());
   for (const [piece, tile, tint] of wear.worn) {
-    // under a hat or a headscarf no bun sticks out
-    if (wear.hat && piece === "hair_buns") continue;
     const source = part(piece);
-    const g = piece === "hair_long" ? offFace(source, part("eyes")) : piece === "brows" ? heavy(source)
-      : piece === "arms" ? bareArms(source, rest, sleeves) : piece === "head" ? bareHead(source, rest, sex === "male")
-      : piece === "tunic" && sex === "female" ? straight(source, rest) : source;
-    list.push({ g, tile, tint, kind: /hair|brows|eyes|apron|skirt|dress/.test(piece) ? NO_LINE : 0 });
-    if (/tunic|skirt|trousers|apron|dress/.test(piece)) cloud.push(g.getAttribute("position").array as Float32Array);
+    const g = piece === "hair_long" ? offFace(source, part("eyes")) : piece === "brows" ? heavy(source, wear.brow)
+      : sex === "female" && piece === "tunic" ? straight(source, rest("spine_03"), rest("pelvis"))
+      : sex === "female" && piece === "head" ? straight(source, rest("spine_03"), rest("pelvis"), 0.09, rest("neck_01").y - 0.02)
+      : source;
+    list.push({ g, tile, tint, kind: /hair|brows|eyes|apron|skirt/.test(piece) ? NO_LINE : 0 });
+    if (/tunic|skirt|trousers|apron/.test(piece)) cloud.push(g.getAttribute("position").array as Float32Array);
   }
-  if (wear.beard !== undefined) list.push({ g: beard(part("head"), part("eyes")), tile: "hair", tint: wear.beard });
+  if (wear.beard !== undefined) list.push({ g: beard(part("head"), part("eyes")), tile: "hair", tint: wear.beard, kind: NO_LINE });
   const chest = rest("spine_03");
-  if (scarf) list.push({ g: part("hood"), tile: "cloth", tint: wear.hat![1] });
-  else if (wear.hat) {
-    const head = part("head"), eyes = part("eyes");
-    head.computeBoundingBox();
-    eyes.computeBoundingBox();
-    const at = eyes.boundingBox!.getCenter(new THREE.Vector3());
-    for (const p of hatParts(wear.hat[0] as "cap", new THREE.Vector3(at.x, head.boundingBox!.max.y, at.z - 0.085))) list.push({ ...p, tint: wear.hat[1], joint: names.indexOf("Head") });
-  }
-  if (wear.back) for (const p of backParts(wear.back[0], chest)) list.push({ ...p, tint: wear.back[1], joint: names.indexOf("spine_03") });
-  if (people.painted("face_bearded") && wear.beard !== undefined) list.push({ g: faceShell(part("head"), part("eyes")), tile: "face", kind: NO_LINE });
   // what is tied, held and carried: only seen from near enough
   if (lod < 2) {
     const body: Body = { pieces: [], cloud, rest };
     dress(body, wear.ties);
-    for (const p of body.pieces) list.push({ g: p.g, tile: p.tile, joint: names.indexOf(p.joint), kind: NO_LINE });
+    for (const p of body.pieces) list.push({ g: p.g, tile: p.tile, joint: names.indexOf(p.joint), kind: NO_LINE + PLAIN });
   }
-  if (wear.tool) for (const p of toolParts(wear.tool)) list.push({ ...p, joint: names.length });
-  for (const p of logParts()) list.push({ ...p, joint: names.length + 1, kind: LOG });
+  const held = NO_LINE + PLAIN;
+  if (wear.basket) for (const p of basketParts(wear.basket, chest)) list.push({ ...p, joint: names.indexOf("spine_03"), kind: PLAIN });
+  if (wear.tool) for (const p of toolParts(wear.tool)) list.push({ ...p, joint: names.length, kind: held });
+  for (const p of logParts()) list.push({ ...p, joint: names.length + 1, kind: held + LOG });
   // the sack on the back, for the other loads (tinted by what is in it)
   const sack = new THREE.SphereGeometry(0.2, 9, 7).scale(1, 1.15, 0.8).translate(chest.x, chest.y - 0.06, chest.z - 0.24);
   list.push({ g: sack, tile: "trousers", joint: names.indexOf("spine_03"), kind: SACK });

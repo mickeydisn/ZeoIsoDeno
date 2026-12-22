@@ -1,12 +1,13 @@
 /** Reads iso-config/3d-people: geometries, textures, materials and clips, built once and shared by every person. */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import type { Parts } from "./outfit.ts";
 import { type ClipEntry, type MeshEntry, NORMAL_ONE, type PeopleFile, POSITION_ONE, QUAT_ONE, type Range, type Sex, UV_ONE } from "./format.ts";
 
 export class People {
   private geometries = new Map<string, THREE.BufferGeometry>();
   private clips = new Map<string, THREE.AnimationClip>();
-  constructor(readonly file: PeopleFile, private bin: ArrayBuffer, private textures: Record<string, THREE.Texture>) {}
+  constructor(readonly file: PeopleFile, readonly parts: Parts, private bin: ArrayBuffer, private textures: Record<string, THREE.Texture>) {}
 
   private read<T>(type: new (b: ArrayBuffer, at: number, n: number) => T, [at, n]: Range): T {
     return new type(this.bin, at, n);
@@ -86,5 +87,6 @@ export async function loadPeople(base: string): Promise<People> {
     t.anisotropy = 4;
     textures[`painted:${name}`] = t;
   }));
-  return new People(file, bin, textures);
+  const parts: Parts = await (await get("parts.json")).json();
+  return new People(file, parts, bin, textures);
 }

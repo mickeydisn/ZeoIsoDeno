@@ -2,6 +2,7 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { Tile } from "./atlas.ts";
+import type { Tie } from "./outfit.ts";
 
 /** One thing worn or held: geometry with `uv`, following one joint, textured by one tile of the atlas. */
 export interface Piece {
@@ -74,7 +75,7 @@ function band(body: Body, joint: string, from: THREE.Vector3, to: THREE.Vector3,
 
 /** A round strap or rope along a curve. */
 function cord(body: Body, joint: string, points: THREE.Vector3[], radius: number, tile: Tile): void {
-  wear(body, joint, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 16, radius, 5), tile);
+  wear(body, joint, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 24, radius, 5), tile);
 }
 
 /** The front (side = 1) or back (-1) of the clothes at (x, y). */
@@ -87,10 +88,10 @@ function surface(body: Body, x: number, y: number, side: 1 | -1): THREE.Vector3 
 }
 
 /** What is tied over the clothes: the rope belt and its ends, the strap across the chest, the collar lace, cords. */
-export function dress(body: Body, what: { belt?: boolean; strap?: boolean; lace?: boolean; cords?: boolean }): void {
+export function dress(body: Body, ties: Tie[]): void {
   const hip = body.rest("pelvis").y + 0.09, chest = body.rest("neck_01").y;
   const point = (x: number, y: number) => new THREE.Vector3(x, y, 0);
-  if (what.belt) {
+  if (ties.includes("belt")) {
     for (const [dy, out] of [[0.04, 0.012], [0.0, 0.018]]) band(body, "pelvis", point(0, hip + dy), point(0, hip + dy - 0.032), 0.34, "rope", out);
     const knot = surface(body, -0.11, hip + 0.02, 1).add(new THREE.Vector3(0, 0, 0.035));
     for (const [dx, long] of [[-0.035, 0.2], [0.025, 0.27]]) {
@@ -98,11 +99,11 @@ export function dress(body: Body, what: { belt?: boolean; strap?: boolean; lace?
     }
   }
   // one strap from the left shoulder to the right hip, lying on the chest and the back
-  for (const side of what.strap ? [1, -1] as const : []) {
+  for (const side of ties.includes("strap") ? [1, -1] as const : []) {
     const path = [0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => surface(body, 0.17 - 0.34 * t, chest - 0.08 - t * (chest - hip - 0.12), side));
     cord(body, "spine_02", path, 0.012, "leather");
   }
-  for (let i = 0; what.lace && i < 3; i++) {
+  for (let i = 0; ties.includes("lace") && i < 3; i++) {
     const y = chest - 0.1 - i * 0.035;
     const a = surface(body, -0.028, y, 1), b = surface(body, 0.028, y - 0.03, 1);
     cord(body, "spine_03", [a, a.clone().lerp(b, 0.5).add(new THREE.Vector3(0, 0, 0.008)), b], 0.005, "rope");
@@ -111,8 +112,8 @@ export function dress(body: Body, what: { belt?: boolean; strap?: boolean; lace?
     const knee = body.rest(`calf_${s}`), foot = body.rest(`foot_${s}`), leg = (t: number) => knee.clone().lerp(foot, t);
     // a thick sole under each boot
     const sole = new THREE.CylinderGeometry(0.5, 0.5, 0.035, 12).scale(0.17, 1, 0.3).translate(foot.x, 0.018, foot.z + 0.07);
-    wear(body, `foot_${s}`, sole, "leather");
-    if (!what.cords) continue;
+    if (ties.includes("soles")) wear(body, `foot_${s}`, sole, "leather");
+    if (!ties.includes("cords")) continue;
     for (const t of [0.3, 0.55, 0.8]) band(body, `calf_${s}`, leg(t), leg(t + 0.05), 0.13, "rope", 0.008);
     const elbow = body.rest(`lowerarm_${s}`), wrist = body.rest(`hand_${s}`), arm = (t: number) => elbow.clone().lerp(wrist, t);
     for (const t of [0.3, 0.8]) band(body, `lowerarm_${s}`, arm(t), arm(t + 0.05), 0.12, "rope", 0.004);

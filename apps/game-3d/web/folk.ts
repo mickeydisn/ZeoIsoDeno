@@ -5,13 +5,8 @@ import type { Look } from "../../../libs/3d/character/people/outfit.ts";
 import type { ClipName } from "../../../libs/3d/character/people/poser.ts";
 import { TOOLS } from "../../../libs/3d/character/people/outfit.ts";
 
-/** The same citizen, the same person; far away (`lod` 2) two faces are enough. */
-export const lookOfCitizen = (trade: Trade, age: number, id: number, lod: number): Look => ({
-  sex: id % 2 ? "female" : "male",
-  trade,
-  age,
-  v: (id >> 1) % (lod < 2 ? 4 : 2),
-});
+/** The same citizen, the same person. */
+export const lookOfCitizen = (trade: Trade, age: number, id: number): Look => ({ sex: id % 2 ? "female" : "male", trade, age, v: 0 });
 
 /** What he is doing now. */
 export function clipOf(z: Citizen, trade: Trade, moving: boolean): ClipName {

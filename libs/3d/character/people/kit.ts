@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import type { Sex } from "./format.ts";
 import { loadPeople, type People } from "./load.ts";
-import { makeAtlas } from "./atlas.ts";
+import { makeAtlas, makeRelief } from "./atlas.ts";
 import { type ClipName, CLIPS, Poser } from "./poser.ts";
 import { peopleMaterials } from "./material.ts";
 import { buildPerson } from "./merge.ts";
@@ -25,9 +25,11 @@ export class Kit {
   private baked = new Map<Sex, Baked>();
   private geometries = new Map<string, THREE.BufferGeometry>();
   private atlas: THREE.Texture;
+  private relief: THREE.Texture;
 
   constructor(readonly people: People) {
     this.atlas = makeAtlas(people);
+    this.relief = makeRelief(people);
     for (const sex of Object.keys(people.file.sexes) as Sex[]) this.baked.set(sex, this.bake(sex));
   }
 
@@ -49,7 +51,7 @@ export class Kit {
     poses.needsUpdate = true;
     const height = 1.83;
     const stride = { Walk: poser.stride("walk") / height, Run: poser.stride("run") / height };
-    return { clips, materials: peopleMaterials(this.atlas, poses), height, stride };
+    return { clips, materials: peopleMaterials(this.atlas, this.relief, poses), height, stride };
   }
 
   of(sex: Sex): Baked {

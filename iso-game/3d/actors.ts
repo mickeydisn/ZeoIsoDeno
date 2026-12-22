@@ -427,16 +427,9 @@ function soles(rig: CharacterRig, base: Record<string, number[]>): number {
 
 /** The species we draw as realistic people (libs/3d/character/people); the creatures stay the rigger's. */
 const isPerson = (name: string) => name === PLAYER_SPECIES || CITY_FOLK.includes(name) || SPECIES[name].kind === "human";
-/** The species the new game screen proposes: the player's body. */
-const HEROES: Record<string, "astronaut" | "worker" | "mage"> = { [PLAYER_SPECIES]: "astronaut", Worker: "worker", Wizard: "mage" };
 const WOMEN = ["Cueilleuse", "Tanneuse", "Maid"];
-
-/** What the person of species `name` looks like, in the colours its palette holds now. */
-function lookOf(name: string): Look {
-  const palette = { ...DEFAULT_PALETTE, ...SPECIES[name].palette }, style = HEROES[name];
-  const look: Look = { sex: WOMEN.includes(name) ? "female" : "male", trade: "none", age: 1, v: SPECIES_NAMES.indexOf(name) % 4 };
-  return style ? { ...look, hero: { style, suit: new THREE.Color(palette.suit).getHex(), accent: new THREE.Color(palette.accent).getHex() } } : look;
-}
+/** What the person of species `name` looks like (all made from the validated lumberjack for now). */
+const lookOf = (name: string): Look => ({ sex: WOMEN.includes(name) ? "female" : "male", trade: "none", age: 1, v: 0 });
 
 /** A character of species `name` (an inhabitant of the town if none). */
 export function makeCharacter(name = randomResident()): Character {

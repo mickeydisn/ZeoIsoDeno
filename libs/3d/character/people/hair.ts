@@ -28,7 +28,7 @@ export function beard(head: THREE.BufferGeometry, eyes: THREE.BufferGeometry): T
   return g;
 }
 
-/** Hair without the locks that fall over the face, its surface only a little uneven (no clumps). */
+/** The long hair without the locks that fall over the face, pushed out in uneven locks (as validated). */
 export function offFace(source: THREE.BufferGeometry, eyes: THREE.BufferGeometry): THREE.BufferGeometry {
   eyes.computeBoundingBox();
   const eye = eyes.boundingBox!.getCenter(new THREE.Vector3());
@@ -39,18 +39,18 @@ export function offFace(source: THREE.BufferGeometry, eyes: THREE.BufferGeometry
   }
   const g = source.clone(), p = g.getAttribute("position") as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
-    const k = 0.006 + 0.008 * Math.abs(Math.sin(P.getX(i) * 90) * Math.sin(P.getY(i) * 70 + P.getZ(i) * 80));
+    const k = 0.006 + 0.026 * Math.abs(Math.sin(P.getX(i) * 190) * Math.sin(P.getY(i) * 150 + P.getZ(i) * 170));
     p.setXYZ(i, P.getX(i) + N.getX(i) * k, P.getY(i) + N.getY(i) * k, P.getZ(i) + N.getZ(i) * k);
   }
   g.setIndex(kept);
   return g;
 }
 
-/** A brow a little thicker and further out (not a mask). */
-export function heavy(source: THREE.BufferGeometry): THREE.BufferGeometry {
+/** A heavier brow: thicker (`thick` times), lower, further out. */
+export function heavy(source: THREE.BufferGeometry, thick: number): THREE.BufferGeometry {
   const g = source.clone(), p = g.getAttribute("position") as THREE.BufferAttribute;
   g.computeBoundingBox();
   const mid = g.boundingBox!.getCenter(new THREE.Vector3());
-  for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i), mid.y + (p.getY(i) - mid.y) * 1.3 - 0.002, p.getZ(i) + 0.006);
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * 1.08, mid.y + (p.getY(i) - mid.y) * thick - 0.006, p.getZ(i) + 0.01);
   return g;
 }

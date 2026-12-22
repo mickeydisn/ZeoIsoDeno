@@ -516,7 +516,7 @@ export class Works {
   /** One citizen, at detail `lod`, doing what he does. */
   private draw(z: Citizen, w: Walker, lod: number, size: number, dt: number, speed: number): void {
     w.seen = true;
-    const look = lookOfCitizen(w.trade, this.age, z.id, lod), clip = clipOf(z, w.trade, w.moved > 0);
+    const look = lookOfCitizen(w.trade, this.age, z.id), clip = clipOf(z, w.trade, w.moved > 0);
     // walking, the cadence follows the ground covered, so the feet do not slide
     const stride = kit()?.of(look.sex).stride.Walk ?? 0.8;
     w.clock += w.moved > 0 ? Math.min(w.moved, dt * speed * 1.5) / (stride * size) : dt / (kit()?.of(look.sex).clips[clip].seconds ?? 1);
