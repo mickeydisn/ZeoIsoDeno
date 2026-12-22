@@ -102,11 +102,13 @@ Deno.test("rule 7: the rarer the ore, the fewer patches in its own biomes (stone
   const S = 500, r = at(-1000, -1000, S, 4), { list } = patchesOf(r), area: Record<string, number> = {};
   for (let k = 0; k < S * S; k++) for (const [ore, b] of Object.entries(home)) if (b.includes(biomeId(r, k))) area[ore] = (area[ore] ?? 0) + 16;
   const rate = (ore: string) => (1e5 * list.filter((p) => p.ore === ore).length) / area[ore];
-  const [stone, coal, clay, iron, copper] = ["stone", "coal", "clay", "iron", "copper"].map(rate);
+  const [stone, coal, clay, iron, copper, oil] = ["stone", "coal", "clay", "iron", "copper", "oil"].map(rate);
   assert(stone > coal && stone > clay, `stone ${stone} coal ${coal} clay ${clay}`);
   assert(Math.abs(coal - clay) < 0.35 * Math.max(coal, clay), `coal ${coal} clay ${clay}`);
   assert(coal > iron && clay > iron, `coal ${coal} clay ${clay} iron ${iron}`);
   assert(iron > copper && copper > 0, `iron ${iron} copper ${copper}`);
+  // oil is of the last age: there, and no more frequent than stone
+  assert(oil > 0 && oil < stone, `oil ${oil}`);
 });
 
 Deno.test("rule 8: within 200 tiles of the camp, 1 to 5 patches of stone, coal, clay and iron", () => {

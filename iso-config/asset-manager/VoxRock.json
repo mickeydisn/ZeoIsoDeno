@@ -41,6 +41,9 @@
     {"row":30,"label":"vox_ore_stone_low"},
     {"row":31,"label":"vox_ore_clay"},
     {"row":32,"label":"vox_ore_clay_mid"},
-    {"row":33,"label":"vox_ore_clay_low"}
+    {"row":33,"label":"vox_ore_clay_low"},
+    {"row":34,"label":"vox_ore_oil"},
+    {"row":35,"label":"vox_ore_oil_mid"},
+    {"row":36,"label":"vox_ore_oil_low"}
   ]
 }

@@ -35,6 +35,9 @@
     { "label": "vox_ore_stone_low", "model": "ore_stone", "seed": 31, "overrides": { "count": 6, "size": [0.05, 0.1] } },
     { "label": "vox_ore_clay", "model": "ore_clay", "seed": 32 },
     { "label": "vox_ore_clay_mid", "model": "ore_clay", "seed": 33, "overrides": { "count": 14 } },
-    { "label": "vox_ore_clay_low", "model": "ore_clay", "seed": 34, "overrides": { "count": 6, "size": [0.05, 0.1] } }
+    { "label": "vox_ore_clay_low", "model": "ore_clay", "seed": 34, "overrides": { "count": 6, "size": [0.05, 0.1] } },
+    { "label": "vox_ore_oil", "model": "ore_oil", "seed": 35 },
+    { "label": "vox_ore_oil_mid", "model": "ore_oil", "seed": 36, "overrides": { "count": 14 } },
+    { "label": "vox_ore_oil_low", "model": "ore_oil", "seed": 37, "overrides": { "count": 6, "size": [0.05, 0.1] } }
   ]
 }
