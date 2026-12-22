@@ -46,7 +46,7 @@ Deno.test("vehicles: one mesh per look, and the load keeps its colour", () => {
   const meshes = movers.group.children as THREE.InstancedMesh[];
   assertEquals(meshes.map((m) => m.count).sort(), [2, 2]);
   const loads = meshes.find((m) => m.geometry.type === "BoxGeometry")!;
-  assertEquals(Array.from(loads.instanceColor!.array.slice(0, 3)), [1, 0, 0]);
+  assertEquals(Array.from(loads.instanceColor!.array as Float32Array).slice(0, 3), [1, 0, 0]);
 });
 
 Deno.test("far plants of several chunks become one instanced mesh per shape", () => {
