@@ -259,6 +259,7 @@ export class GameView {
     await this.ready;
     if (!this.rules || !this.hud || this.prev === "free") return;
     // past the title screen: the sounds are computed in their own thread
+    void fetch("/game-3d/api/music").then((r) => r.ok ? r.json() : { files: {} }).then((m) => sound.setRecorded(m.files)).catch(() => {});
     void sound.bank.load("/game-3d/api/sounds", () => new Worker(new URL("./soundWorker.ts", import.meta.url), { type: "module" }));
     const id = this.worldId();
     if (this.session?.worldId !== id) {
@@ -858,7 +859,7 @@ export class GameView {
     this.cards.update(s.state, rules, dt, !this.free && !!this.tutorial?.on && !s.state.planet);
     worldLink(this.scene).fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
     sound.setWeather(info.weather?.kind ?? "clear", info.weather?.power);
-    this.soundScape.update(dt, s.state, rules, pl.pos, me);
+    this.soundScape.update(dt, s.state, rules, pl.pos, me, pl.view === "top" ? 0.4 : 0);
     this.hearVillage(dt, s.state, rules, me);
 
     this.syncWorks(dt);

@@ -1,7 +1,83 @@
 {
  "level": "step",
  "variants": 5,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "stepGrass",
+  "nom": "Pas dans l'herbe",
+  "cat": "Jeu 2",
+  "duree": 0.3,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 100,
+     "poids": 0.2,
+     "claque": 0.05,
+     "corps": 300,
+     "chute": 1.0
+    },
+    "gain": -6
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 2600,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -6,
+    "dec": 0.06,
+    "att": 0.012
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "blanc",
+     "type": "bande",
+     "freq": 3600,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -16,
+    "debut": 0.08,
+    "dec": 0.05,
+    "att": 0.01
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 80,
+     "freq": 2800,
+     "taille": 2,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "gain": -20,
+    "debut": 0.03,
+    "dec": 0.08
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.07,
+     "duree": 0.3,
+     "taille": 0.3,
+     "sombre": 0.75
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "pas-herbe",
   "nom": "Pas dans l'herbe",

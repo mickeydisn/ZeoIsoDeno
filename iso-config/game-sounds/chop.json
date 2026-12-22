@@ -1,7 +1,76 @@
 {
  "level": "gesture",
- "variants": 4,
+ "variants": 5,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "chop",
+  "nom": "Hache dans le tronc",
+  "cat": "Jeu 2",
+  "duree": 0.55,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 95,
+     "poids": 0.45,
+     "claque": 0.7,
+     "corps": 700,
+     "chute": 1.0
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 170,
+     "resonne": 1.5,
+     "durete": 0.75,
+     "casse": 0.3
+    },
+    "gain": 3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 390,
+     "resonne": 0.8,
+     "durete": 0.8,
+     "casse": 0.3
+    },
+    "gain": -4,
+    "debut": 0.006
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 90,
+     "freq": 2200,
+     "taille": 3,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "gain": -14,
+    "debut": 0.035,
+    "dec": 0.08
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.12,
+     "duree": 0.5,
+     "taille": 0.45,
+     "sombre": 0.65
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "couper-bois",
   "nom": "Hache dans le bois",

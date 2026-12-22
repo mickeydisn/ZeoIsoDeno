@@ -7,6 +7,7 @@ import type { SoundName } from "./effects.ts";
 /** Sounds that run on until told to stop. */
 export const LOOP_NAMES = [
   "wind", "river", "crickets", "rain", "downpour", "storm",
+  "leaves", "insects", "village", "hull", "sail", "paddle", "boatEngine",
   "workshop", "belt", "saw", "campfire", "furnace", "drill", "press", "generator", "train",
 ] as const;
 export type LoopName = typeof LOOP_NAMES[number];
@@ -19,4 +20,6 @@ export const RENDER_ORDER: readonly ClipName[] = [
   "river", "crickets", "placeSoft", "placeMetal", "buildWood", "buildStone", "buildSoft", "buildMetal", "demolish", "sort",
   "campfire", "workshop", "saw", "rain", "downpour", "thunderFar", "thunderNear", "storm", "stepSnow",
   "forge", "furnace", "belt", "drill", "press", "steam", "train", "generator", "robot", "countdown", "rocket", "orbit",
+  "headFlint", "headMetal", "headPower", "rockBreak", "leaves", "insects", "village", "owl", "crow", "gull", "animal",
+  "hull", "sail", "paddle", "boatEngine",
 ];

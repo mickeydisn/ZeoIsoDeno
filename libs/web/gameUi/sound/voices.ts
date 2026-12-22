@@ -5,7 +5,8 @@
 
 export type VoiceName =
   | "drum" | "flute" | "wood" | "pluck" | "bell" | "organ" | "choir" | "handDrum" | "reed" | "tick" | "gear"
-  | "chuff" | "whistle" | "radio" | "synth" | "pad" | "bass";
+  | "chuff" | "whistle" | "radio" | "synth" | "pad" | "bass"
+  | "deep" | "bone" | "breath" | "bow" | "iron" | "analog" | "analogBass" | "airy";
 
 export interface Voice {
   /** Partials: waveform, frequency ratio, level. Empty: the noise alone. */
@@ -45,6 +46,15 @@ export const VOICES: Record<VoiceName, Voice> = {
   synth: { partials: [["sawtooth", 0.995, 0.5], ["sawtooth", 1.005, 0.5], ["sine", 0.5, 0.4]], attack: 0.03, release: 0.6, sustain: 0.7, cut: 2600, level: 0.13 },
   pad: { partials: [["triangle", 0.996, 0.6], ["triangle", 1.004, 0.6]], attack: 0.7, release: 1.4, sustain: 0.9, cut: 1400, level: 0.11 },
   bass: { partials: [["sine", 1, 1], ["triangle", 2, 0.2]], attack: 0.02, release: 0.25, sustain: 0.6, cut: 700, level: 0.26 },
+  // the slow music of the second round (compose.ts)
+  deep: { partials: [["sine", 1, 1], ["sine", 1.004, 0.6], ["triangle", 2, 0.25]], attack: 0.6, release: 2.5, sustain: 0.85, cut: 500, level: 0.16 },
+  bone: { partials: [["sine", 1, 1], ["sine", 2.57, 0.35], ["sine", 4.9, 0.08]], noise: 0.2, noiseHz: 1400, attack: 0.004, release: 0.6, sustain: 0, level: 0.2 },
+  breath: { partials: [], noise: 1, noiseHz: 520, attack: 2.2, release: 3, sustain: 0.8, level: 0.07 },
+  bow: { partials: [["sawtooth", 0.996, 0.5], ["sawtooth", 1.004, 0.5], ["sine", 0.5, 0.5]], attack: 2.8, release: 4, sustain: 0.85, cut: 620, vibrato: 0.35, level: 0.09 },
+  iron: { partials: [["sine", 1, 1], ["sine", 2.09, 0.4], ["sine", 3.39, 0.18]], noise: 0.08, noiseHz: 3200, attack: 0.003, release: 2.2, sustain: 0, level: 0.11 },
+  analog: { partials: [["sawtooth", 0.993, 0.5], ["square", 1.007, 0.3], ["sine", 0.5, 0.5]], attack: 1.6, release: 3, sustain: 0.8, cut: 750, level: 0.085 },
+  analogBass: { partials: [["square", 1, 0.5], ["sine", 0.5, 1]], attack: 0.015, release: 0.3, sustain: 0, cut: 420, level: 0.22 },
+  airy: { partials: [["sine", 1, 1], ["sine", 1.5, 0.3], ["triangle", 2.003, 0.15]], noise: 0.05, noiseHz: 1800, attack: 3.5, release: 5, sustain: 0.85, cut: 1600, level: 0.08 },
 };
 
 /**

@@ -29,6 +29,10 @@ export interface Synth {
   stopMusic(): void;
   /** Continuous layers, 0 to 1, reached slowly. null: all stops. */
   layers(levels: { wind: number; river: number; rain: number } | null): void;
+  /** Plays a recorded piece on the music bus; `ended` once it is over or cannot be played. */
+  track?(url: string, ended: () => void): void;
+  /** Cuts the highs of the ambience (seen from high up). */
+  muffle?(hz: number): void;
   /** The volume of each bus, and of everything. */
   volumes(levels: Levels, master: number): void;
 }
@@ -62,6 +66,13 @@ export function makeSynth(ctx: BaseAudioContext, random: () => number = Math.ran
     g.connect(master);
     return [b, g];
   })) as Record<Bus, GainNode>;
+
+  // the ambience goes through a lowpass, wide open on the ground
+  const haze = ctx.createBiquadFilter();
+  haze.type = "lowpass";
+  haze.frequency.value = 12000;
+  buses.ambience.disconnect();
+  buses.ambience.connect(haze).connect(master);
 
   // two seconds of noise, shared by everything that needs it
   const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
@@ -123,8 +134,18 @@ export function makeSynth(ctx: BaseAudioContext, random: () => number = Math.ran
     return { level, stop };
   };
 
+  let recorded: HTMLAudioElement | null = null;
+
   return {
     now: () => ctx.currentTime,
+    track(url, ended) {
+      if (typeof Audio === "undefined" || !(ctx instanceof AudioContext)) return ended();
+      recorded?.pause();
+      recorded = new Audio(url);
+      recorded.onended = recorded.onerror = () => ended();
+      ctx.createMediaElementSource(recorded).connect(buses.music);
+      recorded.play().catch(ended);
+    },
     tones(tones, bus, gain, done) {
       let left = tones.length;
       if (!left) return done(); // a sound that has no bip
@@ -169,6 +190,8 @@ export function makeSynth(ctx: BaseAudioContext, random: () => number = Math.ran
       notes.add(cut);
     },
     stopMusic() {
+      recorded?.pause();
+      recorded = null;
       for (const cut of notes) cut();
     },
     layers(want) {
@@ -179,6 +202,9 @@ export function makeSynth(ctx: BaseAudioContext, random: () => number = Math.ran
       }
       layers ??= { wind: startLayer("wind"), river: startLayer("river"), rain: startLayer("rain") };
       for (const name of Object.keys(LAYERS) as Layer[]) layers[name].level.gain.setTargetAtTime(want[name] * LAYERS[name].gain, ctx.currentTime, FADE / 3);
+    },
+    muffle(hz) {
+      haze.frequency.setTargetAtTime(hz, ctx.currentTime, 0.8);
     },
     volumes(levels, all) {
       master.gain.setTargetAtTime(all, ctx.currentTime, 0.05);
