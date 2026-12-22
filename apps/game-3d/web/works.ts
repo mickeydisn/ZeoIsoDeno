@@ -134,6 +134,8 @@ export class Works {
   private logs: THREE.Group | null = null;
   private pathKey = "";
   private pathEpoch = "";
+  private pathsAt = 0;
+  private flagsAt = 0;
   private clock = 0;
   private ticks = 0;
   private world: ChunkWorld;
@@ -319,8 +321,13 @@ export class Works {
 
   /** Shows `s`: call it often, only what changed is drawn again. */
   sync(s: GameState, rules: Rules): void {
+    const before = this.shown.size;
     this.syncBuildings(s, rules);
     this.syncPaths(s);
+    // the flags read the flows of the whole village: once a second is enough, at once when a building comes or goes
+    const now = performance.now();
+    if (this.shown.size === before && now - this.flagsAt < 1000) return;
+    this.flagsAt = now;
     this.syncLights(s, rules);
   }
 
@@ -388,8 +395,12 @@ export class Works {
   private syncPaths(s: GameState): void {
     const keys = Object.keys(s.paths), key = `${woodStyle()} ${keys.map((k) => `${k}:${s.paths[k]}`).join(" ")}`;
     // the ground may be drawn again with more detail: the sheet follows it
-    const epoch = `${this.world.plantsEpoch}`;
-    if (key === this.pathKey && (epoch === this.pathEpoch || !keys.length)) return;
+    const epoch = `${this.world.groundEpoch}`, now = performance.now();
+    if (key === this.pathKey) {
+      // the sheet of a big town takes time: it follows the ground, not more than every two seconds
+      if (epoch === this.pathEpoch || !keys.length || now - this.pathsAt < 2000) return;
+    }
+    this.pathsAt = now;
     this.pathKey = key;
     this.pathEpoch = epoch;
     if (this.paths) {
@@ -412,6 +423,14 @@ export class Works {
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) near.add(tileKey(x + dx, y + dy));
     }
     const pos: number[] = [], col: number[] = [], index: number[] = [];
+    // neighbour tiles share their edges: each height is asked once
+    const heights = new Map<number, number>();
+    const height = (x: number, z: number) => {
+      const at = Math.round(x * FINE) * 1e6 + Math.round(z * FINE);
+      let y = heights.get(at);
+      if (y === undefined) heights.set(at, y = (this.world.groundAt(x, z)?.y ?? 0) + 0.035);
+      return y;
+    };
     for (const k of near) {
       const [x, y] = k.split(",").map(Number);
       const first = pos.length / 3, a: number[] = [];
@@ -419,13 +438,15 @@ export class Works {
         for (let i = 0; i <= FINE; i++) {
           const px = x + i / FINE, pz = y + j / FINE;
           a.push(pathStrength(px, pz, earth));
-          pos.push(px, (this.world.groundAt(px, pz)?.y ?? 0) + 0.035, pz);
+          pos.push(px, 0, pz);
         }
       }
       if (!a.some((v) => v > 0)) {
         pos.length = first * 3;
         continue;
       }
+      // the ground is asked only for the tiles that show
+      for (let i = first; i < pos.length / 3; i++) pos[i * 3 + 1] = height(pos[i * 3], pos[i * 3 + 2]);
       for (let i = 0; i < a.length; i++) {
         col.push(1, 1, 1, a[i]);
       }

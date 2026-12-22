@@ -315,6 +315,8 @@ export class ChunkWorld extends ChunkQueries {
 
     c.shown = mod;
     c.dirty = false;
+    // only near ground moves what is laid on it: a far chunk drawn again changes nothing under a path
+    if (mod === 1) this.groundEpoch++;
     this.drawPlants(c);
     this.freeMist(c);
     this.drawMist(c);

@@ -94,6 +94,9 @@ export abstract class ChunkState {
   protected aoReach = 4;
   protected static DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]];
 
+  /** Counts the grounds drawn again (what lies on the ground follows it). */
+  groundEpoch = 0;
+
   constructor(protected camera: THREE.PerspectiveCamera) {}
 
   /** Top of the column of a tile level (3D height). */
