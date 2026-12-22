@@ -1,5 +1,5 @@
 /* The dock of the later systems and its one panel. */
-.dk-root { position: absolute; inset: 0; pointer-events: none; font-size: 18px; color: var(--ink); }
+.dk-root { position: absolute; inset: 0; pointer-events: none; font-size: calc(18px * var(--zt, 1)); color: var(--ink); }
 .dk-dock { position: absolute; left: 12px; bottom: 130px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; pointer-events: auto; }
 .dk-btn, .dk-panel button, .dk-panel input, .dk-card button { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 3px; padding: 5px 12px; cursor: pointer; }
 .dk-panel button:hover:not(:disabled), .dk-btn:hover { border-color: var(--accent); }
@@ -13,6 +13,6 @@
 .dk-body { overflow: auto; padding: 8px 14px 14px; }
 .dk-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 5px 0; border-bottom: 1px solid var(--line); }
 .dk-row > .grow { flex: 1; min-width: 14em; }
-.dk-card { pointer-events: auto; position: absolute; right: 12px; bottom: 130px; max-width: 340px; background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 3px; padding: 8px 12px; font-size: 18px; color: var(--ink); }
+.dk-card { pointer-events: auto; position: absolute; right: 12px; bottom: 130px; max-width: 340px; background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 3px; padding: 8px 12px; font-size: calc(18px * var(--zt, 1)); color: var(--ink); }
 .dk-card[hidden] { display: none; }
 .dk-muted { opacity: .7; }

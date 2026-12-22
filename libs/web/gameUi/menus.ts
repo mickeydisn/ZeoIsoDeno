@@ -541,7 +541,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       ...(refused ? [h("p", { class: "zs-alert" }, refused)] : []),
       ...(clashes ? [h("p", { class: "zs-alert" }, `${clashes} touches en conflit : elles sont marquées en dessous.`)] : []),
       ...KEY_GROUPS.flatMap((g) => [h("h4", {}, g), ...ACTIONS.filter((a) => a.group === g).map(row)]),
-      h("p", { class: "zs-note" }, "Fixes : Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom). M est réservée à la carte."),
+      h("p", { class: "zs-note" }, "Fixes : Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom), M (la carte), L (le livre)."),
     );
   }
 

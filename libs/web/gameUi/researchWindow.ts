@@ -182,7 +182,7 @@ export class ResearchUi {
   }
 
   private tile(u: UnlockDef, kind: CardKind, p: { x: number; y: number }, w: number, ht: number): HTMLElement {
-    return h("article", { class: `zr-card ${kind}${u.id === this.selected ? " sel" : ""}`, dataset: { id: u.id }, tabIndex: 0, title: `${u.name} · ${KIND_NAME[kind]}`,
+    return h("article", { class: `zr-card ${kind}${u.id === this.selected ? " sel" : ""}`, dataset: { id: u.id }, tabIndex: 0, title: u.auto && kind !== "known" ? `${u.name} · vient toute seule` : `${u.name} · ${KIND_NAME[kind]}`,
       style: { left: `${p.x}px`, top: `${p.y}px`, width: `${w}px`, height: `${ht}px` } },
       h("div", { class: "zr-face" }, this.icon(u.id, "zr-icon"), kind === "known" ? h("em", {}, "✓") : null, kind === "running" ? h("span", { class: "zm-bar" }, h("i", { dataset: { live: "1" } })) : null),
       h("div", { class: "zr-pay" }, ...u.cost.map((c) => this.icon(c.id, "zr-in"))));
