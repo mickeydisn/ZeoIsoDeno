@@ -327,7 +327,7 @@ export class StageView {
     const { stage } = this;
 
     stage.addEventListener("pointerdown", (event) => {
-      const canvas = (event.target as Element).closest<HTMLCanvasElement>?.(
+      const canvas = (event.target as Element).closest?.<HTMLCanvasElement>(
         "canvas[data-file]",
       );
       if (!canvas || event.button !== 0) return;
@@ -342,8 +342,8 @@ export class StageView {
 
     stage.addEventListener("click", (event) => {
       const target = event.target as Element;
-      const grip = target.closest<HTMLElement>?.(".grip[data-drag]");
-      const anim = target.closest<HTMLElement>?.("[data-select]");
+      const grip = target.closest?.<HTMLElement>(".grip[data-drag]");
+      const anim = target.closest?.<HTMLElement>("[data-select]");
       const data = grip?.dataset.drag ?? anim?.dataset.select;
       if (!data) return;
       const { file, index } = JSON.parse(data) as {

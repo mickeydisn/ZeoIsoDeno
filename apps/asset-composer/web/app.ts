@@ -25,6 +25,8 @@
  * renders the PNG whose rows changed, and reports. View settings (zoom, shown group, guides) are
  * saved quietly on their own.
  */
+import { FileHistories } from "../../../libs/web/history.ts";
+import { mountUndo, typingKey } from "../../../libs/web/undoButtons.ts";
 import {
   ASSET_DIRECTORY_PATH,
   ASSET_GEN_DIRECTORY_PATH,
@@ -124,6 +126,9 @@ export class ComposerApp implements ComposerContext {
   private readonly tileIso = new TileIsoSection(this);
   /** Quiet save of view settings, waiting for its debounce. */
   private saveTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Undo / redo of each open config, as its text. */
+  private readonly histories = new FileHistories<string>();
+  private refreshUndo = () => {};
   private dirty = false;
   /** Force all is running. */
   private forcing = false;
@@ -148,6 +153,7 @@ export class ComposerApp implements ComposerContext {
     this.bindHeader();
     bindDragDrop(this, this.stage);
     this.bindKeyboard();
+    this.bindUndo();
     this.listenToPipeline();
     this.syncForm();
     this.render();
@@ -353,6 +359,11 @@ export class ComposerApp implements ComposerContext {
   save(): void {
     clearTimeout(this.saveTimer);
     this.saveTimer = undefined;
+    const name = this.workspace.server;
+    if (name) {
+      this.histories.commit(name, this.configText(), typingKey());
+      this.refreshUndo();
+    }
     if (!this.workspace.writable) return;
     if (this.contentKey() !== this.savedKey) return this.setDirty(true);
     // Only view settings changed: nothing to render, save them quietly.
@@ -864,6 +875,26 @@ export class ComposerApp implements ComposerContext {
   }
 
   /** Ctrl/Cmd+S saves. Left / right arrows select the previous / next cell. */
+  private bindUndo(): void {
+    const step = (way: "undo" | "redo") => {
+      const name = this.workspace.server;
+      const text = name ? this.histories.step(name, way) : null;
+      if (text === null) return;
+      this.applyConfig(text);
+      this.clearSelection();
+      this.render();
+      this.save();
+    };
+    this.refreshUndo = mountUndo({
+      before: this.els.btnReload,
+      undo: () => step("undo"),
+      redo: () => step("redo"),
+      canUndo: () => this.histories.can(this.workspace.server ?? "", "undo"),
+      canRedo: () => this.histories.can(this.workspace.server ?? "", "redo"),
+      seal: () => this.histories.seal(this.workspace.server ?? ""),
+    });
+  }
+
   private bindKeyboard(): void {
     document.addEventListener("keydown", (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
