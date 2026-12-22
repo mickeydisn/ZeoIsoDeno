@@ -66,3 +66,21 @@ All of it is optional: a rules file without these entries behaves as before.
 | The pad takes every repaired part and `launch.needs`; countdown, figures, film | `ending.ts` | `tests/ending_test.ts` |
 | Never a dead end: each part and launch need has a source | `origin.ts`, `worldRules.ts` | `tests/ending_test.ts`, `apps/game-rules/tests/world_test.ts` |
 | Several worlds in one save text | `worldSave.ts` | `tests/ending_test.ts` |
+
+## Life systems (difficulty, weather, night, needs, builders, prefabs, far crowds)
+
+Every number is optional in the rules: a file without them plays as before. Types in `lifeTypes.ts`,
+checks in `lifeRules.ts`, save fields in `lifeSave.ts`. Tests: `tests/life_test.ts`, `tests/far_test.ts`.
+
+| Rule | Where |
+|---|---|
+| Difficulty (`difficulties`, action `difficulty`): costs, hunger, winter, departures; "normal" is the plain game | `difficulty.ts` |
+| Weather is a pure function of the seed and the time; from `weatherFrom` it changes walking and the fields | `weather.ts` |
+| From `nightFrom`, a post or workshop out of every light (`BuildDef.light`) works at `nightWork` at night | `light.ts` |
+| From `needsFrom`: food, sleep, warmth slow the work (0.7 at worst on normal); fields stop in winter | `needs.ts` |
+| `UnlockDef.auto`: a research given by itself once its condition holds (never researched by hand) | `milestones.ts` |
+| `place` with `plan: true`: a ghost site; builders carry its pieces from the reserves, then build | `builders.ts` |
+| Prefabs and saved quarter plans lay ghost sites and paths, everything or nothing | `blueprint.ts` |
+| The assistant suggests up to 3 builds from what stands still (reads only) | `assistant.ts` |
+| Above `nearCitizens`, the post workers far from the player are computed by rate (same output within 5 %) | `far.ts` |
+| The trade of a citizen (for its look) | `trades.ts` |

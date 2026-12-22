@@ -64,6 +64,7 @@ export function research(c: Ctx, id: string) {
   const { s, rules } = c;
   const u = unlockOf(rules, id);
   if (!u) throw new Refusal("unknown");
+  if (u.auto) throw new Refusal("auto_only", { name: u.name });
   if (s.unlocks.includes(id)) throw new Refusal("researched", { name: u.name });
   const no = startRefusal(c, u);
   if (no) throw no;
@@ -103,6 +104,7 @@ export function study(c: Ctx, id: string) {
   const { s, rules } = c;
   const u = unlockOf(rules, id);
   if (!u) throw new Refusal("unknown");
+  if (u.auto) throw new Refusal("auto_only", { name: u.name });
   if (s.unlocks.includes(id)) throw new Refusal("researched", { name: u.name });
   if (s.research?.unlock === id || s.studies.includes(id)) throw new Refusal("study_twice", { name: u.name });
   if (!s.research && !s.studies.length) return research(c, id);
