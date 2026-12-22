@@ -83,6 +83,23 @@ const groups: Record<string, () => Promise<void>> = {
     check("needs shown at a later age", (await page.$$(".ds-need")).length === 3);
     await shot("day");
   },
+  async build() {
+    await title();
+    await js("localStorage.clear()");
+    await newGame("easy");
+    check("first minutes: no dock button", !(await page.$(".dk-btn")));
+    await js(`(() => { const j = globalThis.__jeu, s = j.session.state; s.age = 3; s.unlocks.push(...j.rules.unlocks.filter(u => u.effects.stamp).map(u => u.id)); })()`);
+    await wait(800);
+    await click('.dk-btn[data-window="plans"]');
+    await wait(300);
+    check("plans window", !!(await page.$(".pl-capture")));
+    await click(".pl-capture");
+    await wait(600);
+    check("quarter captured (or refused with words)", !!(await page.$(".pl-use")) || (await text(".dk-msg")).length > 0, await text(".dk-panel"));
+    await shot("build-plans");
+    await click(".dk-close");
+    check("closed", !(await page.$(".pl-capture")));
+  },
 };
 
 await groups[group]();

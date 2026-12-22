@@ -11,10 +11,11 @@ import { placesOf } from "@iso-engine/game/flows.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { availableBuilds } from "@iso-engine/game/state.ts";
-import type { BuildConfSet, BuildDef, GameState, Placed, Recipe, Rules } from "@iso-engine/game/types.ts";
+import type { Action, BuildConfSet, BuildDef, GameState, Placed, Recipe, Rules } from "@iso-engine/game/types.ts";
 import { clickAmount, type Tab, TABS, tabOf, useCode } from "./bagLogic.ts";
 import { buildIconUrl, canPlace } from "./buildIcons.ts";
 import { iconUrl } from "./icons.ts";
+import { buildingExtras } from "./build/buildingExtras.ts";
 import { cycleOf, machineBody, nextKeep, reserveSettings, statusLine } from "./machine.ts";
 
 type Say = (code: string, vars?: Record<string, string | number>) => string;
@@ -26,6 +27,8 @@ export interface BagHandlers {
   take(id: number, item: string, n: number): void;
   deposit(id: number, item: string, n: number): void;
   sort(): void;
+  /** Upgrades and reconversions of the open building. */
+  act(a: Action): void;
   /** Sets a building (its crew, its settings). */
   set(id: number, set: BuildConfSet): void;
 }
@@ -119,7 +122,7 @@ export class BagWindow {
     const role = depot && this.rules.builds.find((b) => b.id === depot.build)?.role;
     this.drawBag(s, !!depot);
     if (depot && role === "depot") this.drawDepot(s, depot);
-    else if (depot) this.right.replaceChildren(h("div", { class: "bar" }, h("h2", {}, this.rules.builds.find((b) => b.id === depot.build)?.name ?? ""), this.cross()), h("div", { class: "col machine" }, ...machineBody(s, this.rules, this.say, depot)));
+    else if (depot) this.right.replaceChildren(h("div", { class: "bar" }, h("h2", {}, this.rules.builds.find((b) => b.id === depot.build)?.name ?? ""), this.cross()), h("div", { class: "col machine" }, ...machineBody(s, this.rules, this.say, depot), ...buildingExtras(s, this.rules, depot, (a) => this.on.act(a))));
     else if (this.page === "self") this.drawSelf(s);
     else this.drawCraft(s);
   }
