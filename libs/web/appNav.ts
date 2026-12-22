@@ -190,18 +190,31 @@ export const MENU_3D_PATH = "/apps/menu-3d.json";
 export async function allAppLinks(): Promise<readonly AppLink[]> {
   // Asked to the server of this page; an app alone on its own port asks the main server.
   const read = (url: string): Promise<AppLink[] | null> => fetch(url).then((r) => r.status === 200 ? r.json() : null).catch(() => null);
+  await askServer();
   const main = appHref(MENU_3D_PATH);
   const extra = await read(MENU_3D_PATH) ?? (main === MENU_3D_PATH ? null : await read(main)) ?? [];
   const at = APP_LINKS.findIndex((a) => a.id === "game-world") + 1;
   return [...APP_LINKS.slice(0, at), ...extra, ...APP_LINKS.slice(at)];
 }
 
-/** URL of an app: same origin on the main server, else the main server's port. */
+let servedHere = false;
+let asked: Promise<void> | null = null;
+
+/** Asks the server of this page, once, whether it serves every app (libs/server/webApp.ts appsAnswers). */
+export function askServer(): Promise<void> {
+  return asked ??= fetch("/apps/server.json")
+    .then((r) => r.status === 200 ? r.json() : null)
+    .then((j) => void (servedHere = j?.main === true))
+    .catch(() => {});
+}
+
+/** URL of an app: same origin when it serves it (askServer, or the main server's port), else the main server's port. */
 export function appHref(
   path: string,
   loc: { protocol: string; hostname: string; port: string } = location,
+  here = servedHere,
 ): string {
-  if (loc.port === String(SERVER_PORT)) return path;
+  if (here || loc.port === String(SERVER_PORT)) return path;
   return `${loc.protocol}//${loc.hostname}:${SERVER_PORT}${path}`;
 }
 
@@ -269,6 +282,7 @@ export function mountAppNav(current: string): void {
   ));
   const fill = (links: readonly AppLink[]) => {
     menu.querySelectorAll(":scope > :not(.app-link-home)").forEach((el) => el.remove());
+    if (!atHome) menu.querySelector("a")!.href = appHref(HOME_LINK.path);
     for (const section of APP_SECTIONS) {
       menu.append(h("div", { class: "app-nav-sec" }, section));
       for (const app of links.filter((a) => a.section === section)) {

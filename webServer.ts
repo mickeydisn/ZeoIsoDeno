@@ -29,7 +29,7 @@ import { assetManagerRouter } from "./apps/asset-manager/serve.ts";
 import { homeRouter } from "./apps/home/serve.ts";
 import { assetConfigRouter } from "./libs/server/asset/assetConfigFiles.ts";
 import { configStoreRouter } from "./libs/server/config/index.ts";
-import { noMenu3d } from "./libs/server/webApp.ts";
+import { appsAnswers } from "./libs/server/webApp.ts";
 import { SERVER_PORT } from "@iso-engine/config/paths.ts";
 import { mapRouter } from "./libs/server/world/mapRouter.ts";
 import { createUserRouter } from "./libs/server/world/userRouter.ts";
@@ -178,7 +178,8 @@ if (await Deno.stat(new URL("./apps/game-3d/serve.ts", import.meta.url)).catch((
     app.use(r.routes());
     app.use(r.allowedMethods());
   }
-} else app.use(noMenu3d);
+}
+app.use(appsAnswers(true));
 // /game-rules/  (Game Rules Editor) and /game-rules/api/state  (the rules of the game: iso-config/game-rules)
 app.use(gameRulesRouter.routes());
 app.use(gameRulesRouter.allowedMethods());
