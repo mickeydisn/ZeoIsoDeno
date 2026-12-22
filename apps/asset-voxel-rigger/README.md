@@ -20,9 +20,8 @@ asset-voxel-rigger/
 └── web/
     ├── index.html
     ├── styles.css
-    ├── config/
-    │   └── appearance.json   # Editable colors, light, FX, species
     └── client/
+        ├── app/              # The page by job: scene, posing, animations, view, parts, sheet
         ├── constants.ts      # All magic numbers, labels, preset groups
         ├── types.ts          # Shared TypeScript types
         ├── config.ts         # Load / apply / dump appearance.json
@@ -48,7 +47,7 @@ deno run -A apps/asset-voxel-rigger/serve.ts   # standalone, port 8788
 
 ## Editable config
 
-Edit `web/config/appearance.json` (or the in-app JSON panel) to change:
+Edit `iso-config/3d-rig/appearance.json` (or the in-app JSON panel) to change:
 
 - Background / export background
 - FOV

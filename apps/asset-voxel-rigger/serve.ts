@@ -22,6 +22,8 @@ const RENDER_DIR = `${Deno.cwd()}/${ASSET_DIRECTORY_PATH}/perso-render`;
 
 /** Folder (under ASSET_DIRECTORY_PATH) and Asset Manager group (mgroup) of the renders. */
 const RENDER_FOLDER = "perso-render";
+/** The look of the rigger (palette, light, effects): a 3D config. */
+export const RIG_CONF_FILE = `${Deno.cwd()}/iso-config/3d-rig/appearance.json`;
 const safe = (s: string) => s.replace(/[^A-Za-z0-9_-]/g, "_");
 
 /**
@@ -93,7 +95,12 @@ const app = defineWebApp(import.meta.url, {
   mount: VOXEL_RIGGER_MOUNT,
   port: 8788,
   routes: (router) =>
-    router.post(`${VOXEL_RIGGER_MOUNT}/api/render`, saveRender),
+    router
+      .get(`${VOXEL_RIGGER_MOUNT}/config/appearance.json`, async (ctx) => {
+        ctx.response.type = "application/json";
+        ctx.response.body = await Deno.readTextFile(RIG_CONF_FILE);
+      })
+      .post(`${VOXEL_RIGGER_MOUNT}/api/render`, saveRender),
 });
 export const voxelRiggerRouter = app.router;
 
