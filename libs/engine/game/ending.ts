@@ -16,7 +16,7 @@ export function launchNeeds(rules: Rules): Stack[] {
   return [...(rules.parts ?? []).map((p) => ({ id: p.fixed, n: 1 })), ...rules.launch.needs];
 }
 
-const padOf = (s: GameState, rules: Rules): Placed | undefined => s.placed.find((p) => p.built && buildOf(rules, p.build)?.role === "launchpad");
+export const padOf = (s: GameState, rules: Rules): Placed | undefined => s.placed.find((p) => p.built && buildOf(rules, p.build)?.role === "launchpad");
 
 /** What the pad still lacks. */
 export function launchMissing(s: GameState, rules: Rules): Stack[] {
