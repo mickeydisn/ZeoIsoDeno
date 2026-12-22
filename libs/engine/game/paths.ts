@@ -1,14 +1,15 @@
 /** The action `path`: draws or erases path tiles, pays them, and the bridges on water. */
+import { recheckLinks } from "./towns.ts";
 import { beltStroke } from "./belts.ts";
-import { finite, give, Refusal } from "./common.ts";
+import { finite, give, Refusal, spend } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { revealed } from "./fog.ts"; // World systems
 import { tileKey } from "./graph.ts";
-import { add, count, missing, pay } from "./inventory.ts";
+import { add, missing, pay } from "./inventory.ts";
 import { improves, kindOf, stockOf, tileOf } from "./roads.ts";
-import { buildOf, nameOf, say, unlockOf } from "./rules.ts";
+import { nameOf, say, unlockOf } from "./rules.ts";
 import { unused, used } from "./stats.ts";
-import { addTo, amountOf, bridgeLimit, takeFrom } from "./walking.ts";
+import { addTo, bridgeLimit } from "./walking.ts";
 import type { GameState, PathKind, PathTile, Point, Rules } from "./types.ts";
 
 // ---------- paths ----------
@@ -116,21 +117,6 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
     }
   }
   if (kind === "belt" || s.belts) beltStroke(c, tiles, on);
+  if (water) recheckLinks(c);
   c.events.push({ type: "pathChanged", on, n, ...(water ? { water } : {}) });
-}
-
-/** Takes `n` of `item` from the bag, then from the reserves (the caller checked that they are there). */
-function spend(c: Ctx, item: string, n: number) {
-  const { s, rules } = c;
-  const fromBag = Math.min(n, count(s.inventory, item));
-  if (fromBag > 0) s.inventory = pay(s.inventory, [{ id: item, n: fromBag }])!;
-  let left = n - fromBag;
-  for (const p of s.placed) {
-    if (left <= 0) break;
-    if (!p.built || buildOf(rules, p.build)?.role !== "depot") continue;
-    const k = Math.min(left, amountOf(p.store, item));
-    if (k > 0) takeFrom(p.store, item, k);
-    left -= k;
-  }
-  used(c, item, n);
 }

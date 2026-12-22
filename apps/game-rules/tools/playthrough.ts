@@ -5,13 +5,15 @@
  *   deno task game:play [difficulty] [last age] [first age] [keep]
  *
  * A save is kept at the start of each age (%TEMP%/zeoiso-robot, or ROBOT_SAVES): `first age` starts from there.
+ * Without a save there, the game kept in tests/checkpoints/ is taken; `now` goes on from the last ten minutes, or
+ * from `resume`, where the long run was left (age 9).
  * `keep` also writes them in tests/checkpoints/, for full_game_test.ts.
  */
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { parse, serialize } from "../../../libs/engine/game/save.ts";
 import type { GameState, Rules } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { keep } from "./robot/checkpoints.ts";
+import { keep, recall } from "./robot/checkpoints.ts";
 import { Brain } from "./robot/brain.ts";
 import { colony } from "./robot/colony.ts";
 import { Player } from "./robot/player.ts";
@@ -71,7 +73,7 @@ export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): R
     p.pos = o.from.pos;
   } else p.salvage();
   const begin = p.s.time;
-  let result = "";
+  let result = p.s.ended ? "launched" : ""; // a game taken up again after the launch: only the colony is left
   while (!result) {
     const age = p.s.age, start = p.s.ageAt?.[age] ?? p.s.time, waited = new Map<string, number>(), crew = { work: 0, walk: 0, idle: 0, stopped: 0 };
     let mark = "", since = p.s.time, all = 0;
@@ -125,19 +127,33 @@ if (import.meta.main) {
   const dir = Deno.env.get("ROBOT_SAVES") ?? `${Deno.env.get("TEMP") ?? "/tmp"}/zeoiso-robot`;
   const file = (age: number | string) => `${dir}/${difficulty}-age${age}.json`;
   Deno.mkdirSync(dir, { recursive: true });
+  // the save of an earlier run on this PC, else the game kept in tests/checkpoints (`resume`: where the long run stands)
+  const saved = (name: string): Checkpoint => {
+    try {
+      return JSON.parse(Deno.readTextFileSync(file(name)));
+    } catch (e) {
+      if (!(e instanceof Deno.errors.NotFound)) throw e;
+      return recall(rules, name === "now" || name === "resume" ? "resume" : `age${name}`);
+    }
+  };
+  const from: Checkpoint | undefined = first === "1" ? undefined : saved(first);
+  let newest = from;
   const run = playthrough(rules, realWorld(rules), {
     difficulty: difficulty as GameState["difficulty"],
     lastAge: Number(last),
-    from: first === "1" ? undefined : JSON.parse(Deno.readTextFileSync(file(first))),
+    from,
     onAge: (age, at) => {
       Deno.writeTextFileSync(file(age), JSON.stringify(at));
       if (kept) keep(rules, `age${age}`, at);
     },
-    onMinutes: (at) => Deno.writeTextFileSync(file("now"), JSON.stringify(at)),
+    onMinutes: (at) => Deno.writeTextFileSync(file("now"), JSON.stringify(newest = at)),
     onRow: (row) => console.log(JSON.stringify(row)),
   });
   Deno.writeTextFileSync(file("end"), JSON.stringify(checkpointOf(run.player)));
   if (run.result === "launched") {
+    Deno.writeTextFileSync(file("now"), JSON.stringify(checkpointOf(run.player)));
+    if (kept && newest && newest !== from) keep(rules, "launch", newest);
+    console.log(`launched at ${(run.player.s.ended!.time / 60).toFixed(0)} min of game, ${run.player.s.citizens.length} people`);
     const c = colony(rules, run.player, run.brain, (r, map) => realWorld(r, 144, map));
     console.log(JSON.stringify({ colony: c.result, home: c.home, goals: c.goals, people: c.people }));
     if (kept) keep(rules, "moon", checkpointOf(c.player));

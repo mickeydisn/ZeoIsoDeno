@@ -3,17 +3,38 @@
 <head>
   <meta charset="utf-8">
   <title>Game sounds</title>
+  <link rel="icon" href="data:,">
   <style>
     body { font: 14px system-ui, sans-serif; margin: 16px; background: #1d2126; color: #e8e8e8 }
     table { border-collapse: collapse } td, th { border-bottom: 1px solid #333; padding: 3px 10px; text-align: left }
-    button { cursor: pointer; min-width: 64px }
+    button { cursor: pointer; min-width: 64px; margin-right: 4px }
+    button.on { background: #7fbf7f; color: #000 }
+    label { display: inline-block; margin: 0 16px 8px 0 } textarea { width: 420px; height: 160px }
   </style>
 </head>
 <body>
   <h1>Game sounds</h1>
-  <p>Every sound of the game, as the game renders it (iso-config/game-sounds). Each click on a short sound takes the next draw.</p>
+  <p>Every sound of the game, as the game renders it. Each click on a short sound takes the next draw. "Before" is the recipe of the first round.</p>
   <p id="state">Rendering...</p>
-  <table><thead><tr><th>Sound</th><th></th><th>In the Atelier</th><th>Family</th><th>Draws</th><th>Seconds</th><th>Peak dB</th><th>Loudness dB</th></tr></thead><tbody id="list"></tbody></table>
+  <h2>Ambience</h2>
+  <div>
+    <label>Hour <input type="range" id="hour" min="0" max="23" value="12"> <span id="hourShown">12 h</span></label>
+    <label>Forest <input type="range" id="forest" min="0" max="1" step="0.1" value="0.7"></label>
+    <label>Water <input type="range" id="water" min="0" max="1" step="0.1" value="0"></label>
+    <label>People <input type="range" id="people" min="0" max="1" step="0.1" value="0"></label>
+    <label>Beasts <input type="range" id="cattle" min="0" max="1" step="0.1" value="0"></label>
+    <label>Fire <input type="range" id="fire" min="0" max="1" step="0.1" value="0"></label>
+    <label>Seen from high <input type="range" id="height" min="0" max="1" step="0.1" value="0"></label>
+    <label>Boat <select id="boat"><option value="">none</option><option value="hull">rowing</option><option value="sail">sail</option><option value="paddle">paddle wheel</option><option value="engine">engine</option></select></label>
+  </div>
+  <p><button id="before">Before</button><button id="after">After</button><button id="silence">Stop</button> <span id="ambienceVerdict"></span></p>
+  <h2>Music</h2>
+  <p><label>Start at second <input type="number" id="from" value="0" min="0" max="200" step="10"></label> <span id="length"></span></p>
+  <table><tbody id="music"></tbody></table>
+  <h2>My list</h2>
+  <textarea id="verdicts" placeholder="je garde / je refuse"></textarea>
+  <h2>Sounds</h2>
+  <table><thead><tr><th>Sound</th><th>Before</th><th>After</th><th>Choice</th><th>Name</th><th>Draws</th><th>Seconds</th><th>Peak dB</th><th>Loudness dB</th></tr></thead><tbody id="list"></tbody></table>
   <script type="module" src="./sons.ts"></script>
 </body>
 </html>

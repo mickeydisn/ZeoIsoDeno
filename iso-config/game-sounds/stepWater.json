@@ -1,7 +1,68 @@
 {
  "level": "step",
  "variants": 5,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "stepWater",
+  "nom": "Pas dans l'eau",
+  "cat": "Jeu 2",
+  "duree": 0.45,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 90,
+     "poids": 0.3,
+     "claque": 0.05,
+     "corps": 500,
+     "chute": 1.0
+    },
+    "gain": -5
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "blanc",
+     "type": "bande",
+     "freq": 1400,
+     "q": 0.8,
+     "balaye": -2,
+     "largeur": 0
+    },
+    "gain": -5,
+    "dec": 0.12,
+    "att": 0.008
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 45,
+     "freq": 900,
+     "taille": 8,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "gain": -10,
+    "debut": 0.05,
+    "dec": 0.18
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.07,
+     "duree": 0.3,
+     "taille": 0.3,
+     "sombre": 0.75
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "pas-eau",
   "nom": "Pas dans l'eau",

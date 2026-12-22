@@ -34,7 +34,14 @@
     { "id": "radio", "name": "Radio", "stack": 20, "color": "#8E5A3C" },
     { "id": "tape", "name": "Bande magnétique", "stack": 20, "color": "#59423A" },
     { "id": "navcore_broken", "name": "Coeur de navigation abîmé", "stack": 20, "color": "#4A4766" },
-    { "id": "navcore_fixed", "name": "Coeur de navigation", "stack": 20, "color": "#8A6FE0" }
+    { "id": "navcore_fixed", "name": "Coeur de navigation", "stack": 20, "color": "#8A6FE0" },
+    {
+      "id": "drill",
+      "name": "Perceuse électrique",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "hammer", "tier": 5, "speed": 3, "reach": 3 }
+    }
   ],
   "recipes": [
     {
@@ -49,6 +56,15 @@
       ],
       "out": { "id": "navcore_fixed", "n": 1 },
       "seconds": 12
+    },
+    {
+      "id": "drill",
+      "name": "Perceuse électrique",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 2 }, { "id": "wire", "n": 6 }, { "id": "battery", "n": 1 }],
+      "out": { "id": "drill", "n": 1 },
+      "seconds": 10,
+      "needs": "electricite"
     }
   ],
   "builds": [
@@ -115,13 +131,13 @@
       "age": 8,
       "seconds": 20,
       "cost": [
-        { "id": "brick", "n": 80 },
+        { "id": "brick", "n": 50 },
         { "id": "steel", "n": 30 },
         { "id": "dynamo", "n": 4 },
         { "id": "pipe", "n": 12 },
         { "id": "boiler_part", "n": 2 }
       ],
-      "power": { "gives": 20, "grid": "electric", "fuel": { "item": "coal", "perMin": 12 } }
+      "power": { "gives": 20, "grid": "electric", "fuel": { "item": "coal", "perMin": 8 } }
     },
     {
       "id": "pole",
@@ -277,23 +293,23 @@
       "age": 8,
       "seconds": 240,
       "cost": [
-        { "id": "steel", "n": 120 },
-        { "id": "wire", "n": 120 },
-        { "id": "battery", "n": 100 },
-        { "id": "bulb", "n": 120 },
-        { "id": "radio", "n": 100 },
-        { "id": "crystal", "n": 100 }
+        { "id": "steel", "n": 80 },
+        { "id": "wire", "n": 80 },
+        { "id": "battery", "n": 50 },
+        { "id": "bulb", "n": 60 },
+        { "id": "radio", "n": 50 },
+        { "id": "crystal", "n": 50 }
       ],
       "max": 1,
       "stages": [
-        { "name": "Socle", "cost": [{ "id": "steel", "n": 60 }, { "id": "wire", "n": 48 }] },
+        { "name": "Socle", "cost": [{ "id": "steel", "n": 40 }, { "id": "wire", "n": 32 }] },
         {
           "name": "Mât",
-          "cost": [{ "id": "steel", "n": 60 }, { "id": "wire", "n": 72 }, { "id": "battery", "n": 100 }]
+          "cost": [{ "id": "steel", "n": 40 }, { "id": "wire", "n": 48 }, { "id": "battery", "n": 50 }]
         },
         {
           "name": "Signal",
-          "cost": [{ "id": "bulb", "n": 120 }, { "id": "radio", "n": 100 }, { "id": "crystal", "n": 100 }]
+          "cost": [{ "id": "bulb", "n": 60 }, { "id": "radio", "n": 50 }, { "id": "crystal", "n": 50 }]
         }
       ],
       "aura": { "radius": 24, "bonus": 0.25 },
@@ -491,7 +507,7 @@
       "id": "batteries",
       "name": "Les batteries",
       "text": "De la force en boîte et une chambre toujours froide.",
-      "cost": [{ "id": "tape", "n": 25 }],
+      "cost": [{ "id": "tape", "n": 20 }],
       "age": 8,
       "seconds": 3,
       "effects": { "builds": ["batteryworks", "coldroom"] },
@@ -501,7 +517,7 @@
       "id": "rail_electrique",
       "name": "Le rail électrique",
       "text": "Le train sans fumée, plus rapide que le vent.",
-      "cost": [{ "id": "tape", "n": 30 }],
+      "cost": [{ "id": "tape", "n": 20 }],
       "age": 8,
       "seconds": 3,
       "effects": {},
@@ -511,7 +527,7 @@
       "id": "antenne",
       "name": "L'antenne",
       "text": "Un mât si haut qu'il parle aux étoiles.",
-      "cost": [{ "id": "tape", "n": 40 }],
+      "cost": [{ "id": "tape", "n": 25 }],
       "age": 8,
       "seconds": 3,
       "effects": { "builds": ["antenna"] },
@@ -529,6 +545,7 @@
       "plans": ["eclairage", "batteries", "rail_electrique"]
     }
   ],
+  "texts": { "item_use_drill": "Monte les chantiers 3 fois plus vite, atteint 3 cases plus loin." },
   "parts": [
     {
       "id": "navcore",

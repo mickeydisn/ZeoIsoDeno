@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "age1",
+  "style": "lowpoly",
+  "description": "Age 1: an A-frame rack of golden sheaves, baskets. 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "fibrePicker",
+    "fill": 100
+  }
+}

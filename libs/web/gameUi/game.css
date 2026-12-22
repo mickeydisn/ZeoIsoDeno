@@ -87,7 +87,7 @@
 .jeu-prompt { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); padding: 6px 12px; background: var(--bg); border: 1px solid var(--accent); border-radius: 3px; }
 
 /* alertes (trois lignes au plus, en haut à droite) */
-.jeu-alerts { position: absolute; top: 12px; right: 12px; width: 360px; display: flex; flex-direction: column; gap: 6px; }
+.jeu-alerts { position: absolute; top: 116px; right: 12px; width: 360px; display: flex; flex-direction: column; gap: 6px; }
 .jeu-alerts[hidden] { display: none; }
 .jeu-hud .jeu-alerts .alert { display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 10px; background: var(--bg); border-left: 6px solid var(--c); white-space: normal; }
 .jeu-alerts .alert span { flex: 1; }
@@ -116,6 +116,13 @@
 .jeu-hud .jeu-hotbar .cell.on { border-color: var(--accent); border-bottom-color: var(--accent); background: #6b4c1f; }
 .jeu-hotbar .cell.on b { color: var(--accent); }
 .jeu-hotbar .cell.poor i { opacity: .4; }
+.jeu-hud .jeu-pinned { position: absolute; left: 12px; bottom: 96px; display: flex; align-items: center; gap: 8px; padding: 4px 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; font-size: 18px; pointer-events: auto; }
+.jeu-hud .jeu-pinned[hidden] { display: none; }
+.jeu-pinned i { width: 26px; height: 26px; background: center / contain no-repeat; }
+.jeu-hotbar .belt { display: flex; gap: 4px; padding-right: 6px; margin-right: 2px; border-right: 1px solid var(--line); }
+.jeu-hotbar .belt[hidden] { display: none; }
+.jeu-hud .jeu-hotbar .belt .cell.tool { background: rgba(24, 20, 17, .6); }
+.jeu-hud .jeu-hotbar .belt .cell.tool.on { background: #6b4c1f; }
 
 /* the inventory (E): the bag on the left, crafting or the character on the right */
 .jeu-bag { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 8px; padding: 8px; background: var(--frame); border: 1px solid #0d0d0d; border-radius: 3px; box-shadow: var(--raise), 0 14px 44px rgba(0, 0, 0, .7); pointer-events: auto; font-size: 18px; }
@@ -224,8 +231,15 @@
 /* the tutorial: one card, one arrow in the world, a light round what to click */
 .jeu-tuto { position: absolute; left: 12px; top: 12px; width: 330px; background: var(--bg); border: 1px solid #0d0d0d; border-radius: 3px; box-shadow: var(--raise), 0 6px 20px rgba(0, 0, 0, .5); pointer-events: auto; font-size: 18px; }
 .jeu-tuto[hidden], .jeu-tuto-arrow[hidden] { display: none; }
-.jeu-tuto .head { display: flex; padding: 7px 12px; background: #e8cf9f; color: #1a140c; }
+.jeu-tuto .head { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 7px 12px; background: #e8cf9f; color: #1a140c; }
 .jeu-tuto .head b { flex: 1; font-size: 18px; }
+.jeu-tuto .head i, .jeu-tuto .visit i { width: 30px; height: 30px; background: center / contain no-repeat; display: inline-block; vertical-align: middle; }
+.jeu-tuto .head span { font-weight: 700; white-space: nowrap; }
+.jeu-tuto p[hidden] { display: none; }
+.jeu-tuto .stuck { display: block; white-space: normal; height: auto; line-height: 1.3; width: 100%; box-sizing: border-box; padding: 6px 12px; border: 0; text-align: left; font: inherit; font-size: 16px; color: #fff; background: #7a2f22; cursor: pointer; }
+.jeu-tuto .visit { padding: 6px 12px 8px; border-top: 2px solid #e8cf9f; }
+.jeu-tuto .visit div { display: flex; align-items: center; gap: 10px; }
+.jeu-tuto .visit button { margin-left: auto; }
 .jeu-tuto p { margin: 10px 12px; line-height: 1.45; }
 .jeu-tuto .needs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 12px 10px; }
 .jeu-tuto .needs span { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; background: #262526; box-shadow: var(--sink); font-weight: 600; }
@@ -254,3 +268,7 @@
 /* the screen comes once the camera has landed */
 .jeu-hud { transition: opacity .6s; }
 .arriving .jeu-hud { opacity: 0; }
+.jeu-outing { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; font: 600 16px "Segoe UI", sans-serif; color: #fff; background: #3a2a14; border: 2px solid #ffd36b; border-radius: 20px; box-shadow: 0 0 14px #ffd36b; pointer-events: auto; cursor: pointer; white-space: nowrap; }
+.jeu-outing[hidden] { display: none; }
+.jeu-outing i { width: 30px; height: 30px; background: center / contain no-repeat; }
+.jeu-outing:not(.far)::after { content: ""; position: absolute; left: calc(50% - 14px); top: calc(100% + 4px); width: 28px; height: 12px; border: 3px solid #ffd36b; border-radius: 50%; }

@@ -1,7 +1,140 @@
 {
  "level": "gesture",
- "variants": 1,
+ "variants": 5,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "buildWood",
+  "nom": "Charpente",
+  "cat": "Jeu 2",
+  "duree": 1.0,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 100,
+     "poids": 0.4,
+     "claque": 0.6,
+     "corps": 600,
+     "chute": 1.0
+    },
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 210,
+     "resonne": 1.6,
+     "durete": 0.7,
+     "casse": 0.3
+    },
+    "gain": -1
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 60,
+     "freq": 2000,
+     "taille": 3,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "gain": -18,
+    "debut": 0.03,
+    "dec": 0.06
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 100,
+     "poids": 0.4,
+     "claque": 0.6,
+     "corps": 600,
+     "chute": 1.0
+    },
+    "gain": -5,
+    "debut": 0.2
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 210,
+     "resonne": 1.6,
+     "durete": 0.7,
+     "casse": 0.3
+    },
+    "gain": -3,
+    "debut": 0.2
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 60,
+     "freq": 2000,
+     "taille": 3,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "gain": -20,
+    "debut": 0.23,
+    "dec": 0.06
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 100,
+     "poids": 0.4,
+     "claque": 0.6,
+     "corps": 600,
+     "chute": 1.0
+    },
+    "debut": 0.47
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 210,
+     "resonne": 1.6,
+     "durete": 0.7,
+     "casse": 0.3
+    },
+    "gain": 2,
+    "debut": 0.47
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 60,
+     "freq": 2000,
+     "taille": 3,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "gain": -15,
+    "debut": 0.5,
+    "dec": 0.06
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.14,
+     "duree": 0.7,
+     "taille": 0.45,
+     "sombre": 0.65
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "finir-wood",
   "nom": "Bâtiment fini (Wood)",

@@ -17,6 +17,7 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import { GROUND_PACK, LAND_PACK, PACK_SAMPLE } from "./groundPack.ts";
 import { BUMP_GLSL } from "../../libs/3d/look/light.ts";
 import { PALETTE } from "./look/palette.ts";
 import { SEASON } from "../../libs/3d/look/season.ts";
@@ -325,6 +326,7 @@ const FRAGMENT = /* glsl */ `
     vec3 gn = normalize(cross(dFdy(vGroundWorld), dFdx(vGroundWorld)));
     vec3 col = gLand(diffuseColor.rgb, gt, gpx, gn.y < 0.0 ? -gn : gn);
     float landBump = gBump;
+    col *= mix(vec3(1.0), packLand(diffuseColor.rgb, gt, abs(gn.y)), 0.85);
     float roadKeep = 0.0;
     if (vMask.x > 0.25) {
       float road = smoothstep(0.5 - aaR, 0.5 + aaR, rv);
@@ -332,6 +334,7 @@ const FRAGMENT = /* glsl */ `
       vec3 rc = mix(gEarth(uRoadEarth * 1.12, gt, gpx), gCobbles(gt, gpx), uPaved);
       rc = mix(rc, uRoadEarth, smoothstep(0.62, 0.82, gNoise(gt * 0.9 + 3.0)) * 0.35);
       rc = mix(rc, uRoadEarth * 0.8, rim * 0.85);
+      rc *= packAt(uPaved > 0.5 ? uGround[9] : uGround[5], gt, 0.9);
       col = mix(col, rc * vMask.z, road);
       landBump = mix(landBump, gBump + 0.03, road);
       // trodden earth keeps less snow
@@ -401,12 +404,12 @@ export function addGrain(mat: THREE.Material, u: GroundUniforms): void {
     shader.uniforms.uGrainScale = u.uGrainScale;
     shader.uniforms.uTiles = u.uTiles;
     shader.uniforms.uTime = u.uTime;
-    Object.assign(shader.uniforms, PAINT);
+    Object.assign(shader.uniforms, PAINT, GROUND_PACK);
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vGroundWorld;\nattribute vec4 aMask;\nvarying vec4 vMask;")
       .replace("#include <project_vertex>", `#include <project_vertex>\n${VERTEX}`);
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\n${NOISE}`)
+      .replace("#include <common>", `#include <common>\n${NOISE}\n${PACK_SAMPLE}\n${LAND_PACK}`)
       .replace("#include <color_fragment>", `#include <color_fragment>\n${FRAGMENT}`)
       .replace("#include <specularmap_fragment>", "float specularStrength = gShine * 0.55;")
       .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  normal = bumpNormal(-vViewPosition, normal, gBump);");

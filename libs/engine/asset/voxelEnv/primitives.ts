@@ -11,6 +11,8 @@ export interface Face {
   role: ColorRole;
   /** The moving part it belongs to (see Placement.part). */
   part?: number;
+  /** Which primitive of its model it comes from: what varies per part, not per face. */
+  solid?: number;
 }
 
 // ---------- vectors ----------

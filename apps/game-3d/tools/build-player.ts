@@ -29,7 +29,7 @@ async function bundle(entry: string): Promise<string> {
     entryPoints: [new URL(entry, ROOT).href],
     write: false,
     bundle: true,
-    minify: true,
+    minify: !Deno.args.includes("--readable"), // readable names, for the profiles
     format: "esm",
   });
   return result.outputFiles[0].text;
@@ -44,8 +44,7 @@ async function page(): Promise<void> {
   }
   if (!html.includes('src="./main.ts"')) throw new Error("index.html: the script of the page was not found");
   html = html.replace('src="./main.ts"', 'src="./main.js"');
-  // no icon file: without this a static host answers 404 to the browser's favicon request
-  await write("index.html", html.replace("</head>", '  <link rel="icon" href="data:,">\n</head>'));
+  await write("index.html", html);
 }
 
 /** The texture pack of the buildings, when it has been built (tools/texture-pack.py). */

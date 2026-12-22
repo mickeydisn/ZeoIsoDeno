@@ -10,14 +10,14 @@ import { availableBuilds } from "../../../../libs/engine/game/state.ts";
 import { housesBonus } from "../../../../libs/engine/game/walking.ts";
 import type { BuildDef, Placed, Point, Stack } from "../../../../libs/engine/game/types.ts";
 import { type Bill, billOf, outs, WILD } from "./plan.ts";
+import { FAR, Outposts } from "./outposts.ts";
 import { CAMP, dist, Player } from "./player.ts";
+import { gridSpot, power } from "./power.ts";
 
 /** People wanted at each age, room in the camp's reserves, schools. */
 const PEOPLE = [10, 30, 46, 60, 74, 88, 100, 112, 124];
 const ROOM = [120, 700, 1200, 1800, 2600, 3400, 4200, 5000, 6000];
 const SCHOOLS = [1, 2, 3, 3, 3, 3, 3, 3, 3];
-/** A resource farther than this is dug from an outpost with its own huts and reserves. */
-const FAR = 26;
 const LIGHT = 22;
 
 export class Brain {
@@ -25,20 +25,22 @@ export class Brain {
   /** What the last building wanted lacked. */
   lack = "";
   private staffed = -1e9;
-  private billed = -1e9;
+  billed = -1e9;
   private asked: Stack[] = [];
-  private visited = new Map<string, number>();
+  readonly visited = new Map<string, number>();
+
+  private out = new Outposts(this);
 
   constructor(readonly p: Player) {}
 
-  private get age() {
+  get age() {
     return Math.min(9, this.p.s.age);
   }
 
-  private people = () => this.p.s.citizens.length;
+  people = () => this.p.s.citizens.length;
   private beds = (at?: Point) => this.p.s.placed.reduce((n, q) => n + (!at || dist(q, at) < CAMP ? (this.p.def(q.build).houses ?? -9) + housesBonus(this.p.s, this.p.rules) : 0) * Number(!!this.p.def(q.build).houses), 0);
   private idle = () => this.p.s.citizens.filter((z) => z.job === null && z.phase !== "arriving" && dist(z, this.p.land.camp) < CAMP).length;
-  private open = (id: string) => availableBuilds(this.p.s, this.p.rules).some((b) => b.id === id);
+  open = (id: string) => availableBuilds(this.p.s, this.p.rules).some((b) => b.id === id);
 
   /** One decision. Gives what was missing, or "" when something was done. */
   step(): string {
@@ -57,9 +59,9 @@ export class Brain {
       const now = p.s.placed.find((q) => q.id === site.id)!;
       if (now.built || `${now.progress} ${JSON.stringify(now.due)}` !== before) return "";
     }
-    if (this.haul()) return "";
+    if (this.out.haul()) return "";
     if (this.build()) return "";
-    if (this.links()) return "";
+    if (this.out.links()) return "";
     if (this.world()) return "";
     this.hands();
     return this.lack;
@@ -68,7 +70,7 @@ export class Brain {
   /** A post with nothing left to cut and no nursery beside it is taken back: its pieces serve elsewhere. */
   private tidy() {
     const { p } = this;
-    const dry = p.s.placed.find((q) => q.empty === "plants_gone" && dist(q, p.pos) < CAMP && !p.s.placed.some((n) => p.def(n.build).planter && dist(n, q) < 7));
+    const dry = p.s.placed.find((q) => q.empty === "plants_gone" && !p.def(q.build).extractor?.restPerMin && dist(q, p.pos) < CAMP && !p.s.placed.some((n) => p.def(n.build).planter && dist(n, q) < 7));
     if (!dry || p.s.inventory.slots.length > p.s.inventory.size - 3) return;
     p.walkTo(dry, 3);
     p.send({ type: "dismantle", id: dry.id });
@@ -77,9 +79,9 @@ export class Brain {
   // ---------- buildings ----------
 
   /** The buildings wanted, the most urgent first. */
-  private wishes(): { id: string; at?: Point }[] {
-    const { p, age } = this, out: { id: string; at?: Point }[] = [], n = (id: string) => p.all(id).length;
-    const want = (id: string, at?: Point) => void out.push({ id, at });
+  private wishes(): { id: string; at?: Point & { to?: Point } }[] {
+    const { p, age } = this, out: { id: string; at?: Point & { to?: Point } }[] = [], n = (id: string) => p.all(id).length;
+    const want = (id: string, at?: Point & { to?: Point }) => void out.push({ id, at });
     for (const id of ["campfire", "hut", "slab", "woodpile"]) if (!n(id)) want(id);
     if (p.depots().length && p.space() < 25) want("woodpile");
     if (p.s.ended) return out; // the rocket left: what is made now is for the hold (colony.ts)
@@ -99,7 +101,7 @@ export class Brain {
       if (dark) want("campfire", dark);
     }
     if (!p.all(this.bill.monument.id).length && (age > 1 || this.people() >= 5) && this.open(this.bill.monument.id)) want(this.bill.monument.id);
-    this.power(want);
+    power(p, this, want);
     // the makers that lack, then more of those that have too much to do
     const T = this.horizon();
     const makers = [...this.bill.minutes].filter(([id]) => this.open(id)).map(([id, m]) => {
@@ -110,7 +112,7 @@ export class Brain {
     for (const m of makers) {
       const item = m.def.extractor?.item, src = item && !WILD.includes(item) ? p.land.source(item) : null;
       if (src && dist(src, p.land.camp) > FAR) continue; // an outpost: see `trip`
-      want(m.id, this.grid(m.def));
+      want(m.id, gridSpot(p, m.def));
     }
     if (this.open("nursery_tree") && n("nursery_tree") < Math.min(8, n("gatherer") + 1)) want("nursery_tree", p.all("gatherer")[n("nursery_tree") % Math.max(1, n("gatherer"))]);
     if ((this.bill.need.get("grain") ?? 0) > 60 && this.open("field") && n("field") < 4) want("field", p.all("reaper")[0] ?? p.all("grainpicker")[0]);
@@ -145,7 +147,7 @@ export class Brain {
       const no = p.lacks(cost, short);
       if (!no) {
         const at = w.at ? { x: w.at.x, y: w.at.y } : undefined;
-        if (p.raise(w.id, at)) {
+        if (p.raise(w.id, at, false, w.at?.to)) {
           this.billed = -1e9;
           return true;
         }
@@ -169,47 +171,6 @@ export class Brain {
     p.empty(cost);
     // the outputs of the workshops do not count for the monument: they go to the bag
     for (const c of cost) if (p.held(c.id) + p.stored(c.id, p.depots(site, 29)) < c.n) p.fetch(c.id, c.n);
-  }
-
-  // ---------- power ----------
-
-  /** Where the next pole goes: by the power plant, then step by step along a straight line to a machine without power. */
-  private wire(plant: Placed, users: Placed[]): Point | null {
-    const { p } = this, r = p.def("pole").pole!.radius - 0.5, line = p.all("pole").filter((x) => dist(x, plant) < r), rest = p.all("pole").filter((x) => !line.includes(x));
-    if (!line.length) return { x: plant.x, y: plant.y };
-    for (let i = 0; i < line.length; i++) for (const x of [...rest]) if (dist(x, line[i]) <= r * 2) line.push(...rest.splice(rest.indexOf(x), 1));
-    const dark = users.find((q) => !line.some((x) => dist(x, q) < r));
-    if (!dark) return null;
-    const last = line.sort((a, b) => dist(a, dark) - dist(b, dark))[0], k = Math.min(1, 10 / dist(last, dark));
-    return { x: last.x + (dark.x - last.x) * k, y: last.y + (dark.y - last.y) * k };
-  }
-
-  /** An electric machine stands near the power plant; a steam one by the steam engine that has the most left to give (the grid reaches 12 steps of path). */
-  private grid(def: BuildDef): Point | undefined {
-    const { p } = this;
-    if (!def.power?.needs) return undefined;
-    if (def.power.grid === "electric") return p.s.placed.find((q) => p.def(q.build).power?.fuel && p.def(q.build).power!.grid === "electric");
-    const steam = p.s.placed.filter((q) => p.def(q.build).power?.grid === "steam");
-    const left = (g: Placed) => steam.filter((q) => dist(q, g) < 10).reduce((n, q) => n + (p.def(q.build).power!.gives ?? 0) - (p.def(q.build).power!.needs ?? 0), 0);
-    return steam.filter((g) => p.def(g.build).power!.gives).sort((a, b) => left(b) - left(a))[0];
-  }
-
-  private power(want: (id: string, at?: Point) => void) {
-    const { p } = this;
-    for (const grid of ["steam", "electric"] as const) {
-      const users = p.s.placed.filter((q) => p.def(q.build).power?.needs && p.def(q.build).power!.grid === grid && dist(q, p.land.camp) < 90);
-      const gen = p.rules.builds.find((b) => b.power?.gives && !b.power.sun && b.power.grid === grid)!;
-      const gives = p.all(gen.id).length * gen.power!.gives!, asks = users.reduce((n, q) => n + (q.conf?.off ? 0 : p.def(q.build).power!.needs!), 0);
-      const soon = this.bill.missing.map((id) => p.def(id)).find((d) => d.power?.grid === grid && d.power.needs && this.open(d.id));
-      if (this.open(gen.id) && (soon || asks > gives) && gives < asks + (soon?.power!.needs ?? 0)) want(gen.id, p.all(gen.id)[0]);
-      // a steam machine out of reach of every engine gets one beside it
-      const cold = grid === "steam" && this.open(gen.id) && users.find((q) => q.built && !q.conf?.off && !p.all(gen.id).some((g) => dist(g, q) < 10));
-      if (cold) want(gen.id, cold);
-      if (grid === "electric" && this.open("pole") && p.all(gen.id)[0]) {
-        const at = this.wire(p.all(gen.id)[0], users.filter((q) => q.built));
-        if (at) want("pole", at);
-      }
-    }
   }
 
   // ---------- the people ----------
@@ -268,7 +229,7 @@ export class Brain {
 
   // ---------- the player's hands ----------
 
-  private raws(): string[] {
+  raws(): string[] {
     return [...this.bill.need.keys()].filter((i) => this.p.world.of(i).length > 0 && !this.p.rules.unlocks.some((u) => u.effects.ores?.includes(i) && !this.p.s.unlocks.includes(u.id)));
   }
 
@@ -311,7 +272,7 @@ export class Brain {
       p.empty();
       return p.wait(4);
     }
-    if (top.far) return this.trip(top.item, top.src, top.need);
+    if (top.far) return this.out.trip(top.item, top.src, top.need);
     p.empty([]);
     p.pick(top.item, Math.max(20, Math.min(top.need, 60)), p.pos);
     p.empty([]);
@@ -333,81 +294,6 @@ export class Brain {
       }
     }
     return did;
-  }
-
-  /** The outposts not too far get a road (and a bridge): the people of the camp work there, the carriers go and fetch. */
-  private links(): boolean {
-    const { p } = this;
-    if (!p.s.unlocks.includes("pont")) return false;
-    for (const mine of p.s.placed.filter((q) => q.built && p.def(q.build).extractor && dist(q, p.land.camp) > CAMP && dist(q, p.land.camp) < 62)) {
-      const k = `road ${mine.x},${mine.y}`;
-      if (p.s.time - (this.visited.get(k) ?? -1e9) < 300) continue;
-      this.visited.set(k, p.s.time);
-      const way = p.land.link(mine);
-      if (!way) continue;
-      if (way.wet && (p.lacks([{ id: "wood", n: way.wet * 2 }]) || !p.fetch("wood", way.wet * 2))) continue;
-      if (p.send({ type: "path", tiles: way.tiles, on: true }).some((e) => e.type === "pathChanged")) return true;
-    }
-    return false;
-  }
-
-  /** What the camp is out of and an outpost has ready comes first: a run of a minute, and the machines go on. */
-  private haul(): boolean {
-    const { p } = this;
-    if (p.space() < 100) return false;
-    for (const item of this.raws()) {
-      const need = this.bill.need.get(item)!, src = p.land.source(item)!;
-      if (need < 40 || p.have(item) > Math.min(80, need / 3) || dist(src, p.land.camp) <= FAR || p.s.time - (this.visited.get(item) ?? -1e9) < 90) continue;
-      if (p.stored(item, p.depots(src, 20)) < 100) continue;
-      this.trip(item, src, need);
-      return true;
-    }
-    return false;
-  }
-
-  /** Goes to a far resource: builds or enlarges the outpost when much is asked, loads its reserves, digs the rest by hand. */
-  private trip(item: string, src: Point, need: number) {
-    const { p } = this;
-    this.visited.set(item, p.s.time);
-    const rate = (b: BuildDef) => b.extractor!.perMin * placesOf(b);
-    const def = p.rules.builds.filter((b) => b.extractor?.item === item && !b.power && this.open(b.id)).sort((a, b) => rate(b) - rate(a))[0];
-    p.empty();
-    const list: string[] = [], here = p.s.placed.filter((q) => dist(q, src) < 20);
-    const n = (id: string) => here.filter((q) => q.build === id).length;
-    if (def && this.people() >= 10 && p.role("relay").length && need > 60) {
-      if (!n("campfire")) list.push("campfire");
-      const mines = Math.min(this.age >= 7 ? 5 : 3, Math.round(0.4 + need / (def.extractor!.perMin * placesOf(def) * 12)));
-      for (let k = n(def.id); k < mines; k++) list.push(def.id);
-      const beds = here.reduce((k, q) => k + (p.def(q.build).houses ?? 0), 0);
-      for (let k = beds; k < mines * placesOf(def); k += 2) list.push("hut");
-      const full = p.capacity(p.depots(src, 20));
-      for (let k = full; k < Math.min(need, 120 + 120 * this.age); k += 60) list.push("woodpile");
-    }
-    // what can be paid now, within the bag
-    const load: Stack[] = [], go: string[] = [];
-    for (const id of list) {
-      const next = [...load];
-      for (const c of p.cost(p.def(id))) {
-        const k = next.findIndex((x) => x.id === c.id);
-        if (k < 0) next.push({ ...c });
-        else next[k] = { id: c.id, n: next[k].n + c.n };
-      }
-      if (p.lacks(next) || next.reduce((k, x) => k + Math.ceil(x.n / 20), 0) > p.s.inventory.size - 2) break;
-      load.splice(0, load.length, ...next);
-      go.push(id);
-    }
-    if (list.length && !go.includes(def!.id) && !n(def!.id)) go.length = load.length = 0;
-    for (const c of load) p.fetch(c.id, c.n);
-    p.as("trip", () => p.walkTo(src, 6));
-    for (const id of go) p.raise(id, src, true);
-    const depots = p.depots(src, 20), free = () => p.bagRoom(item), want = Math.min(need * 1.3 + 80, 20 * (p.s.inventory.size - 1));
-    p.take(item, Math.min(want, p.held(item) + free()), depots);
-    const dug = p.held(item);
-    if (p.held(item) < Math.min(want, here.some((q) => q.build === def?.id) ? 80 : 160 + 40 * this.age)) p.pick(item, Math.min(want, 160 + 40 * this.age) - p.held(item), src);
-    if (Deno.env.get("ROBOT_LOG")) console.log(`    trip ${item}: need ${need}, built ${go.join(" ") || "-"} of ${list.join(" ") || "-"}, took ${dug}, brings ${p.held(item)}, ${((p.s.time - this.visited.get(item)!) / 60).toFixed(1)} min`);
-    p.as("trip", () => p.walkTo(p.land.camp, 8));
-    p.empty();
-    this.billed = -1e9;
   }
 
   // ---------- the world: parts of the capsule, the launch ----------

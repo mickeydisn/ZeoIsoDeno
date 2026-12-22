@@ -345,19 +345,19 @@
       "age": 6,
       "seconds": 240,
       "cost": [
-        { "id": "brick", "n": 100 },
-        { "id": "steel", "n": 60 },
-        { "id": "gear", "n": 60 },
-        { "id": "rail", "n": 60 },
-        { "id": "machine_part", "n": 40 }
+        { "id": "brick", "n": 80 },
+        { "id": "steel", "n": 40 },
+        { "id": "gear", "n": 40 },
+        { "id": "rail", "n": 40 },
+        { "id": "machine_part", "n": 24 }
       ],
       "max": 1,
       "stages": [
-        { "name": "Fondations", "cost": [{ "id": "brick", "n": 100 }, { "id": "steel", "n": 20 }] },
-        { "name": "Fourneaux", "cost": [{ "id": "steel", "n": 40 }, { "id": "gear", "n": 60 }] },
+        { "name": "Fondations", "cost": [{ "id": "brick", "n": 80 }, { "id": "steel", "n": 15 }] },
+        { "name": "Fourneaux", "cost": [{ "id": "steel", "n": 25 }, { "id": "gear", "n": 40 }] },
         {
           "name": "Atelier",
-          "cost": [{ "id": "rail", "n": 60 }, { "id": "machine_part", "n": 40 }]
+          "cost": [{ "id": "rail", "n": 40 }, { "id": "machine_part", "n": 24 }]
         }
       ],
       "aura": { "radius": 24, "bonus": 0.25 },
@@ -530,7 +530,7 @@
       "id": "machines_outils",
       "name": "Les machines-outils",
       "text": "Des machines qui fabriquent des morceaux de machines.",
-      "cost": [{ "id": "blueprint", "n": 20 }],
+      "cost": [{ "id": "blueprint", "n": 15 }],
       "age": 6,
       "seconds": 3,
       "effects": { "builds": ["toolroom", "steamsaw"] },
@@ -540,7 +540,7 @@
       "id": "maisons_brique",
       "name": "Les maisons de brique",
       "text": "Huit habitants sous le même toit, bien au chaud.",
-      "cost": [{ "id": "blueprint", "n": 20 }],
+      "cost": [{ "id": "blueprint", "n": 12 }],
       "age": 6,
       "seconds": 3,
       "effects": { "builds": ["brickhouse"] }
@@ -549,7 +549,7 @@
       "id": "fonderie",
       "name": "La fonderie à vapeur",
       "text": "La vapeur souffle le feu : trois aciers à la fois.",
-      "cost": [{ "id": "blueprint", "n": 25 }],
+      "cost": [{ "id": "blueprint", "n": 15 }],
       "age": 6,
       "seconds": 3,
       "effects": { "builds": ["steamfoundry"] },
@@ -559,7 +559,7 @@
       "id": "rail_mine",
       "name": "Le rail de mine",
       "text": "Deux lignes de fer : les charges roulent sans effort.",
-      "cost": [{ "id": "blueprint", "n": 30 }],
+      "cost": [{ "id": "blueprint", "n": 20 }],
       "age": 6,
       "seconds": 3,
       "effects": { "builds": ["railmill"] },
@@ -569,7 +569,7 @@
       "id": "grande_forge",
       "name": "La grande forge",
       "text": "Un feu assez grand pour forger tout un âge.",
-      "cost": [{ "id": "blueprint", "n": 40 }],
+      "cost": [{ "id": "blueprint", "n": 25 }],
       "age": 6,
       "seconds": 3,
       "effects": { "builds": ["greatforge"] },

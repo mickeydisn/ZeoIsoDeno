@@ -155,6 +155,8 @@ export interface Town {
 }
 
 export interface Link {
+  /** A bridge closed its way on water: nothing moves. */
+  cut?: true;
   id: number;
   a: number;
   b: number;
@@ -226,6 +228,8 @@ export type WorldEvent =
   | { type: "townFounded"; id: number }
   | { type: "townGrew"; id: number; level: number }
   | { type: "linked"; id: number }
+  | { type: "linkCut"; id: number }
+  | { type: "linkOpen"; id: number }
   | { type: "unlinked"; id: number }
   | { type: "launching"; seconds: number }
   | { type: "launched"; time: number }

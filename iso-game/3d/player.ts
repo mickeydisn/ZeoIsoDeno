@@ -96,6 +96,8 @@ export class Player {
   view: View = "third";
   /** What stands near a point and cannot be walked through (the page tells). */
   solids: (x: number, z: number) => Solids = () => ({ discs: [], boxes: [] });
+  /** Aboard a boat (null: on foot): he moves on water only, at the boat's pace, and stands on its deck. */
+  boat: { pace: number; deck: number; wet: (x: number, z: number) => boolean } | null = null;
   /** The camera of the "top" view. */
   readonly top = new TopView();
   /** Feet position, in tiles. */
@@ -238,7 +240,7 @@ export class Player {
     if (!g) return this.animate(dt, false);
     if (!this.landed) {
       // first time on this ground: on the nearest dry tile
-      if (!g.dry) g = this.nearestDry(ground) ?? g;
+      if (!g.dry && !this.boat) g = this.nearestDry(ground) ?? g;
       this.pos.y = g.y;
       this.landed = true;
     }
@@ -252,7 +254,7 @@ export class Player {
       const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
       const len = Math.hypot(fwd, side);
       const dx = (fx * fwd - fz * side) / len, dz = (fz * fwd + fx * side) / len;
-      const step = this.opts.speed * this.pace * (running ? this.opts.run : 1) * (this.wading ? WADE_PACE : 1) * dt;
+      const step = this.boat ? this.opts.speed * this.boat.pace * dt : this.opts.speed * this.pace * (running ? this.opts.run : 1) * (this.wading ? WADE_PACE : 1) * dt;
       // whole move, else along one axis only: the player slides along walls and shores
       moving = this.tryMove(dx * step, dz * step, ground) || this.tryMove(dx * step, 0, ground) ||
         this.tryMove(0, dz * step, ground) ||
@@ -266,7 +268,7 @@ export class Player {
       }
     }
     const under = ground(this.pos.x, this.pos.z);
-    if (this.onGround && k.has("Space")) {
+    if (this.onGround && k.has("Space") && !this.boat) {
       this.vy = Math.sqrt(2 * GRAVITY * h * this.opts.jump);
       this.onGround = false;
     }
@@ -281,9 +283,10 @@ export class Player {
         this.onGround = true;
       } else this.onGround = false;
     }
-    this.wading = !!under?.wade && this.onGround;
+    this.wading = !this.boat && !!under?.wade && this.onGround;
     this.splash.update(dt, this.pos, this.wading && moving);
-    this.animate(dt, moving, running);
+    // aboard, the legs rest: the boat moves
+    this.animate(dt, moving && !this.boat, running);
   }
 
   /** Moves the player to the nearest loaded dry tile (rings up to 96 tiles away) and returns its ground. */
@@ -309,7 +312,7 @@ export class Player {
     const { x, z } = pushOut(this.solids(this.pos.x, this.pos.z), this.pos.x + dx, this.pos.z + dz, BODY);
     if (Math.hypot(x - this.pos.x, z - this.pos.z) < Math.hypot(dx, dz) * 0.25) return false;
     const g = ground(x, z);
-    if (!g || !(g.dry || g.wade) || g.y - this.pos.y > this.opts.step * this.opts.size) return false;
+    if (this.boat ? !g || !this.boat.wet(x, z) : !g || !(g.dry || g.wade) || g.y - this.pos.y > this.opts.step * this.opts.size) return false;
     this.pos.x = x;
     this.pos.z = z;
     return true;
@@ -351,7 +354,7 @@ export class Player {
     this.animTime += dt * fps;
     const i = Math.floor(this.animTime) % 4;
     blend(c.rig.joints, c.rig.jointNames, this.frames[i], this.frames[(i + 1) % 4], this.animTime % 1);
-    c.root.position.set(this.pos.x, (Number.isNaN(this.pos.y) ? 0 : this.pos.y) - c.feet * this.drawnSize, this.pos.z);
+    c.root.position.set(this.pos.x, (Number.isNaN(this.pos.y) ? 0 : this.pos.y) + (this.boat?.deck ?? 0) - c.feet * this.drawnSize, this.pos.z);
     c.tick(dt); // the cape follows the move
     // in first person the camera is in the head: the body is not drawn
     c.root.visible = !(this.view === "first" && this.eyes > 0.7) && this.landed;

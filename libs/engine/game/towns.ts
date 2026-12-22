@@ -3,6 +3,7 @@
  * item (and one back) between two towns (0: the camp). A town grows when the links have brought
  * what its next level wants. All at each tick, in O(links + towns).
  */
+import { findWaterway, quayReach } from "./waterway.ts";
 import type { Ctx } from "./ctx.ts";
 import { areaSize, homeOf, revealed } from "./fog.ts";
 import { nameOf } from "./rules.ts";
@@ -40,8 +41,32 @@ export function foundTown(c: Ctx, a: Extract<Action, { type: "foundTown" }>): Wh
   return null;
 }
 
-/** Some water on the way (looked at every 4 tiles); true when the page cannot tell. */
-function waterway(c: Ctx, a: Point, b: Point): boolean {
+/** The path tiles laid on water: no boat passes under them. */
+function bridgesOf(c: Ctx): Set<string> {
+  return new Set(Object.keys(c.s.bridges));
+}
+
+/** After a path was laid or erased on water: the water links that lost or found their way. */
+export function recheckLinks(c: Ctx): void {
+  const { s, rules } = c, navigable = c.view?.navigable;
+  if (!navigable) return;
+  for (const l of s.links ?? []) {
+    const a = townAt(s, l.a), b = townAt(s, l.b);
+    if (!a || !b || !rules.links?.find((d) => d.id === l.kind)?.water) continue;
+    const open = !!findWaterway(a, b, navigable, bridgesOf(c), quayReach(s.placed));
+    if (open === !l.cut) continue;
+    if (open) delete l.cut;
+    else l.cut = true;
+    c.events.push({ type: open ? "linkOpen" : "linkCut", id: l.id });
+  }
+}
+
+/**
+ * A way on water from one place to the other. A page that only knows water tile by tile is asked for
+ * some water on the way (every 4 tiles); true when it cannot tell at all.
+ */
+function canSail(c: Ctx, a: Point, b: Point): boolean {
+  if (c.view?.navigable) return !!findWaterway(a, b, c.view.navigable, bridgesOf(c), quayReach(c.s.placed));
   if (!c.view?.water) return true;
   const n = Math.max(1, Math.floor(Math.hypot(b.x - a.x, b.y - a.y) / 4));
   const tiles = Array.from({ length: n + 1 }, (_, i) => ({ x: Math.round(a.x + ((b.x - a.x) * i) / n), y: Math.round(a.y + ((b.y - a.y) * i) / n) }));
@@ -58,7 +83,7 @@ export function makeLink(c: Ctx, a: Extract<Action, { type: "link" }>): Why | nu
     return { code: "needs_first", vars: { name: def.name, need: rules.unlocks.find((u) => u.id === def.needs)?.name ?? def.needs } };
   }
   if (s.links?.some((l) => l.kind === a.kind && l.a === a.a && l.b === a.b && l.item === a.item)) return { code: "link_exists" };
-  if (def.water && !waterway(c, from, to)) return { code: "need_water", vars: { build: def.name } };
+  if (def.water && !canSail(c, from, to)) return { code: "need_water", vars: { build: def.name } };
   const tens = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 10));
   const cost = def.cost.map((st) => ({ id: st.id, n: st.n * tens }));
   const miss = lacking(c, cost);
@@ -80,7 +105,7 @@ export function unlink(c: Ctx, id: number): Why | null {
 /** Pieces per minute a link carries (the page shows it). */
 export function linkRate(s: GameState, rules: Rules, link: Link): number {
   const def = rules.links?.find((l) => l.id === link.kind), a = townAt(s, link.a), b = townAt(s, link.b);
-  if (!def || !a || !b) return 0;
+  if (!def || !a || !b || link.cut) return 0;
   const tens = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y) / 10);
   return (def.load * 60) / (def.tripSeconds * tens);
 }
@@ -130,6 +155,7 @@ export function stepTowns(c: Ctx, dt: number): void {
     }
   }
   for (const l of s.links ?? []) {
+    if (l.cut) continue;
     l.acc += (linkRate(s, rules, l) * dt) / 60;
     const n = Math.floor(l.acc + 1e-9);
     if (n < 1) continue;

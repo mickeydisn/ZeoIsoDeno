@@ -48,9 +48,17 @@ one optional order of the capsule, one danger that slows down and never destroys
 | Fog | the map opens by age, by scouts (watchtower) and by radio; nothing is lost in the fog | `fog.ts` |
 | Neighbours | villages on the map: they ask, they trade, some people move in; never a war | `neighbours.ts` |
 | Towns and links | from age 5 a second town is founded elsewhere; it grows only when a link brings what it needs. A link has a kind (porters, horse cart, boat, train, plane) with a cost by distance and a flow per minute | `towns.ts` |
+| Boats | a boat link sails on water only; the page shows one to three boats that wait at the quays (look by age and load), and none when a bridge cuts the way. The player takes a raft (age 1), canoe (2), fishing boat (3) or sailing ship (5) from any shore with the V key | `waterway.ts`, `sailing.ts` |
+| Visits | every 4 minutes someone waits 3 minutes: a citizen's wish (a feast), a merchant, a traveller's gift. Always optional, nothing is lost | `visits.ts` |
+| To do | one line always on screen: a picture, a verb, a count, the key; it works back from the next goal, a click shows the place; a stopped building says why and how to repair | `libs/web/gameUi/todo.ts` |
+| Moments | first hut, 10/25/50/100 people, new age, a feast: a short banner with pictures | `libs/web/gameUi/moments.ts` |
 | Assistant | proposes ready plans (from the prefabs unlocked and the shortage seen); the player says yes or no | `assistant.ts` |
 
 Far towns are **computed** (flows per minute), the near one is simulated citizen by citizen.
+
+## Tools, materials and paths (optional: the main chain never asks for them)
+
+Tools by age, crafted at the slab: flint (age 1), iron (2), bronze (3), steel (4), powered (9, the drill at 8). Axe, pickaxe, knife, hammer, shovel: each tier faster, with more pieces a gesture or a longer reach. Charcoal saves coal, leather and bronze make tools, gravel and concrete make roads. Paths from trodden earth to asphalt, drawn over one another to upgrade.
 
 ## The 2D page and the 3D page
 

@@ -107,7 +107,7 @@ Deno.test("ressources : la liste des objets, bâtiments et recherches neufs", ()
 
 // ---------- les chaînes ----------
 
-Deno.test("briques : 0 par minute sans charbon, environ 10 avec une glaisière et une mine de charbon", () => {
+Deno.test("briques : 0 par minute sans charbon, environ 12 avec une glaisière et une mine de charbon", () => {
   const clay = field(22, 0, "VoxRock", "vox_ore_clay_low"), coal = field(32, 0, "VoxRock", "vox_ore_coal_low");
   // argile seule : le four attend le charbon
   const w1 = world(clay);
@@ -122,8 +122,8 @@ Deno.test("briques : 0 par minute sans charbon, environ 10 avec une glaisière e
   const s2 = pass(b.s, 360, w2);
   const rate = perMin(s2, "brick");
   console.log(`briques : ${have(s2, "brick")} en 6 min, ${rate}/min`);
-  // le four fait 2 briques toutes les 12 s : 10 par minute au plus
-  assert(rate >= 6 && rate <= 10.1, `briques par minute : ${rate}`);
+  // le four fait 3 briques toutes les 12 s (2 avant : trop de charbon par brique) : 15 par minute au plus
+  assert(rate >= 9 && rate <= 15.1, `briques par minute : ${rate}`);
   assert(have(s2, "brick") >= 20);
 });
 

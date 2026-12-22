@@ -14,7 +14,8 @@
 import * as THREE from "three";
 import { fetchJson } from "../../../libs/web/http.ts";
 import { clockOf, clockText, lightHour, sunText } from "@iso-engine/game/clock.ts";
-import { checkRules, nameOf, say } from "@iso-engine/game/rules.ts";
+import { gesture } from "@iso-engine/game/tools.ts";
+import { checkRules, harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.ts";
 import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { reduce } from "@iso-engine/game/state.ts";
@@ -23,6 +24,7 @@ import type { ChunkWorld, PlantRef } from "@iso-game/3d/chunks.ts";
 import { footprintSize } from "@iso-game/3d/placeable.ts";
 import { isOre } from "@iso-game/3d/flora.ts";
 import type { Mode, Scene3D } from "@iso-game/3d/scene.ts";
+import { Sailor } from "./sailor.ts";
 import { sortBag } from "../../../libs/web/gameUi/bagLogic.ts";
 import { Hotbar, PATH } from "../../../libs/web/gameUi/hotbar.ts";
 import { actionOf, FIXED_KEYS, keyName, liveKeys } from "../../../libs/web/gameUi/settings.ts";
@@ -62,6 +64,11 @@ import { DayStrip } from "../../../libs/web/gameUi/day/dayStrip.ts";
 import { dayInfo } from "../../../libs/web/gameUi/day/dayText.ts";
 import { substeps } from "../../../libs/web/gameUi/day/speed.ts";
 import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
+import { OutingView } from "../../../libs/web/gameUi/outingView.ts";
+import { OUTING_REACH, outingNow } from "@iso-engine/game/outings.ts";
+import { momentsOf } from "../../../libs/web/gameUi/moments.ts";
+import { buildIconUrl } from "../../../libs/web/gameUi/buildIcons.ts";
+import { iconUrl } from "../../../libs/web/gameUi/icons.ts";
 import { type Aim, Aiming } from "./aiming.ts";
 import { GuideSpot } from "./guideSpot.ts";
 import { RouteTool } from "./routeTool.ts";
@@ -105,10 +112,12 @@ export class GameView {
   private tips: Tips;
   private guide: GuideSpot;
   private soundScape: SoundScape;
+  private sailor: Sailor;
   private tool: Tool | null = null;
   /** "The same one next to it" (extend.ts). */
   private extending: Help = { from: null };
   tutorial: TutorialView | null = null;
+  private outing: OutingView | null = null;
   private turn = 0;
   readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
   private chosen: NewGameChoice | null = null;
@@ -146,6 +155,7 @@ export class GameView {
     this.canvas = host.querySelector("canvas")!;
     this.fx = new PlantFx(this.world);
     this.works = new Works(scene);
+    this.sailor = new Sailor(scene);
     this.aiming = new Aiming(scene, this.canvas);
     this.route = new RouteTool(this.works);
     this.guide = new GuideSpot(scene, this.canvas, this.aiming);
@@ -167,6 +177,8 @@ export class GameView {
       // les cases d'eau : un chemin y devient un pont de rondins (la règle `path` le compte)
       water: (tiles) => tiles.filter((t) => this.works.groundOf([t])?.dry === false),
       amount: (x, y) => this.world.oreAt(x, y),
+      // rule tiles are centred half a tile further in 3D
+      navigable: (tiles) => tiles.filter((t) => this.world.wetTile(t.x, t.y)),
     };
     this.tips = new Tips(this.world, this.works, this.aiming, this.view);
     this.ready = this.loadRules();
@@ -200,8 +212,15 @@ export class GameView {
         slot: (i) => this.useSlot(i),
         clearSlot: (i) => this.hotbar?.clear(i),
       });
-      this.tutorial = new TutorialView(r.rules, (code, vars) => keyText(code, say(r.rules, code, vars), vars), this.store);
-      this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root, this.cards.root);
+      this.tutorial = new TutorialView(r.rules, (code, vars) => keyText(code, say(r.rules, code, vars), vars), this.store, {
+        go: (t) => this.goToThing(t),
+        visit: (n) => this.session?.dispatch({ type: "visit", n }),
+      });
+      this.outing = new OutingView(() => {
+        const o = this.session && this.rules && outingNow(this.session.state, this.rules, this.view), k = this.world.tileShift / 2;
+        if (o) this.lookAt(o.at.x + k + 0.5, o.at.y + k + 0.5);
+      });
+      this.hud.root.append(this.outing.root, this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root, this.cards.root);
       window.addEventListener("keydown", (e) => {
         if (this.prev !== "player" || e.repeat || e.ctrlKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
         if (this.windows.key(e)) e.preventDefault(), sound.play("menu");
@@ -240,6 +259,7 @@ export class GameView {
     await this.ready;
     if (!this.rules || !this.hud || this.prev === "free") return;
     // past the title screen: the sounds are computed in their own thread
+    void fetch("/game-3d/api/music").then((r) => r.ok ? r.json() : { files: {} }).then((m) => sound.setRecorded(m.files)).catch(() => {});
     void sound.bank.load("/game-3d/api/sounds", () => new Worker(new URL("./soundWorker.ts", import.meta.url), { type: "module" }));
     const id = this.worldId();
     if (this.session?.worldId !== id) {
@@ -265,6 +285,8 @@ export class GameView {
     this.scene.player.setView("top");
     if (s.state.player) {
       const k = this.world.tileShift / 2;
+      // aboard: the boat first, or the player would be put ashore
+      this.sailor.update(s.state);
       this.scene.player.spawn(s.state.player.x + k, s.state.player.y + k);
     }
     this.syncTaken();
@@ -444,6 +466,13 @@ export class GameView {
     if (!p) return;
     const c = centerOf(p);
     this.lookAt(c.x + 0.5, c.y + 0.5); // le milieu des cases
+  }
+
+  /** A click on the "to do" line: the building, or the nearest tree or rock that gives the item. */
+  private goToThing(t: { place?: number; item?: string }): void {
+    if (t.place !== undefined) return this.goTo(t.place);
+    const at = t.item && this.session && this.rules ? this.guide.spotOf(t.item, this.session.state, this.rules, this.view) : null;
+    if (at) this.lookAt(at.x, at.y);
   }
 
   private lookAt(x: number, z: number): void {
@@ -705,8 +734,8 @@ export class GameView {
   }
 
   /** The player asks something of the rules. */
-  private act(a: Action): void {
-    this.session?.dispatch(a);
+  private act(a: Action): GameEvent[] {
+    return this.session?.dispatch(a) ?? [];
   }
 
   /** What the rules answered: the page draws it. */
@@ -714,6 +743,10 @@ export class GameView {
     const hud = this.hud;
     if (!hud || !this.session || !this.rules) return;
     sound.events(events, this.rules);
+    for (const e of events) {
+      if (e.type === "linkCut") hud.message("Un pont barre la route du bateau : la liaison est arrêtée.", "info");
+      if (e.type === "linkOpen") hud.message("La voie est libre : le bateau repart.", "good");
+    }
     if (events.some((e) => e.type === "launching")) sound.liftoff(COUNTDOWN, CLIMB);
     this.network?.events(events, this.session.state, this.rules);
     if (events.some((e) => e.type === "travelled")) {
@@ -769,6 +802,11 @@ export class GameView {
           break;
       }
     }
+    for (const m of momentsOf(events, this.session.state, this.rules)) {
+      const builds = m.builds.map((id) => this.rules!.builds.find((b) => b.id === id)!).map(buildIconUrl);
+      hud.celebrate(m.text, m.title, [...m.items.map(iconUrl), ...builds]);
+      sound.play("research");
+    }
     if (events.some((e) => e.type === "placed" || e.type === "built" || e.type === "dismantled" || e.type === "pathChanged")) this.syncWorks(0, true);
     if (events.some((e) => e.type !== "refused")) hud.render(this.session.state);
   }
@@ -801,6 +839,7 @@ export class GameView {
       hud.setClock(clockText(k, rules.settings), k.hour / 24, k.season, sunText(k));
     }
     this.fx.update(dt);
+    this.sailor.update(s && this.prev === "player" ? s.state : null);
     this.scene.player.top.viewHeight = this.canvas.clientHeight || 720;
     if (!s || !hud || !rules || this.prev !== "player") return;
     const pl = this.scene.player, k = this.world.tileShift / 2;
@@ -820,19 +859,21 @@ export class GameView {
     this.cards.update(s.state, rules, dt, !this.free && !!this.tutorial?.on && !s.state.planet);
     worldLink(this.scene).fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
     sound.setWeather(info.weather?.kind ?? "clear", info.weather?.power);
-    this.soundScape.update(dt, s.state, rules, pl.pos, me);
+    this.soundScape.update(dt, s.state, rules, pl.pos, me, pl.view === "top" ? 0.4 : 0);
     this.hearVillage(dt, s.state, rules, me);
 
     this.syncWorks(dt);
     this.works.update(dt, s.state, rules);
     (this.network ??= new Network(this.scene, this.works.group)).update(dt, s.state, rules);
     this.build(dt, s);
-    this.aiming.find(me, rules.settings.harvestReach);
+    this.aiming.find(me, rules.settings.harvestReach + Math.max(0, ...rules.items.map((i) => s.state.tools.includes(i.id) && i.use?.family !== "hammer" ? i.use?.reach ?? 0 : 0)));
     const over = this.tool || pl.view !== "top" ? null : this.hovered();
     if (this.tool || over) this.aim.plant = null; // the mouse is busy with something else
     this.aiming.show(!!this.tool);
     this.hold(dt, rules, s, hud);
     if (!over && this.tool?.kind !== "build") this.tips.showReach(s.state, rules, null, []);
+    const plant = this.aim.plant, plantRule = plant && harvestRuleFor(rules, plant.sheet, plant.label);
+    hud.aimTool(plantRule ? gesture(plantRule, s.state, rules).item : undefined);
     if (this.tool) this.useTool(rules, s, hud);
     else if (over) this.tips.building(over, rules, s, hud, dt);
     else this.tips.plant(dt, rules, s, hud, pl.view === "top");
@@ -843,7 +884,15 @@ export class GameView {
       else hud.prompt("");
     } else hud.prompt("");
     this.clearTheWay();
+    if (!this.free) this.goOut(s, rules, me);
     if (!this.free) this.tutorial?.update(s.state, this.inHand(), (g) => this.guide.of(g, s.state, rules));
+  }
+
+  /** The outing of the moment: its mark, and done by walking onto it. */
+  private goOut(s: GameSession, rules: Rules, me: { x: number; y: number }): void {
+    const o = outingNow(s.state, rules, this.view), k = this.world.tileShift / 2;
+    if (o && Math.hypot(me.x - o.at.x - 0.5, me.y - o.at.y - 0.5) < OUTING_REACH - 0.5) s.dispatch({ type: "search", n: o.n });
+    this.outing?.update(o, o && this.guide.screen({ x: o.at.x + 0.5 + k, y: o.at.y + 0.5 + k }, 1.6));
   }
 
   /** A held click (or F) makes a gesture on the aimed plant, one every `gestureSeconds`. */
@@ -935,6 +984,7 @@ export class GameView {
       } else if (action === "pipette") this.pipette();
       else if (action === "etendre") this.extend();
       else if (action === "sac") this.hud?.togglePanel();
+      else if (action === "bateau" && this.session) this.sailor.toggle(() => this.session!.state, (a) => this.act(a), (text) => this.hud?.message(text, "info"));
       else if (action === "construire") {
         this.setTool(null);
         this.hud?.toggleBuilds();

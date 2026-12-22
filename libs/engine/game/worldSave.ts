@@ -63,7 +63,7 @@ export function cleanWorld(r: Obj, bad: (why: string) => void): WorldState {
     const ids = new Set([0, ...(out.towns ?? []).map((t) => t.id)]);
     out.links = list("links", r.links, (e): Link | null =>
       isNum(e.id) && isNum(e.a) && isNum(e.b) && ids.has(e.a) && ids.has(e.b) && typeof e.kind === "string" && typeof e.item === "string"
-        ? { id: e.id, a: e.a, b: e.b, kind: e.kind, item: e.item, ...(typeof e.back === "string" ? { back: e.back } : {}), acc: isNum(e.acc) ? e.acc : 0 }
+        ? { id: e.id, a: e.a, b: e.b, kind: e.kind, item: e.item, ...(typeof e.back === "string" ? { back: e.back } : {}), ...(e.cut === true ? { cut: true as const } : {}), acc: isNum(e.acc) ? e.acc : 0 }
         : null);
   }
   if (isObject(r.launch) && isNum(r.launch.t)) out.launch = { t: r.launch.t };

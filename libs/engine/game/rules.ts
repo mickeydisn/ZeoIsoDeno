@@ -10,12 +10,13 @@
  * Same pattern as the city config (@iso-engine/generator/city/conf.ts).
  * Pure: the editor app, the server and the game share it.
  */
+import { TOOL_FAMILIES } from "./tools.ts";
 import { isObject } from "../core/json.ts";
 import { PATH_KINDS } from "./roads.ts";
 import { checkMachineLinks, checkMachines, checkMachineSettings } from "./rulesMachines.ts";
 import { checkPlanetRules } from "./planetRules.ts";
 import { checkWorldRules } from "./worldRules.ts";
-import { type AgeDef, type BuildDef, type BuildRole, type ExtractorDef, type HarvestRule, type ItemDef, type ObjectiveDef, type OrderDef, OBJECTIVE_LINES, type ObjectiveLine, type Recipe, type Rules, type Settings, type UnlockDef, type WorkshopDef } from "./types.ts";
+import { type AgeDef, type BuildDef, type BuildRole, type ExtractorDef, type HarvestRule, type ItemDef, type ObjectiveDef, type OrderDef, OBJECTIVE_LINES, type ObjectiveLine, type Recipe, type Rules, type Settings, type UnlockDef, type Why, type WorkshopDef } from "./types.ts";
 
 // life systems
 import { lifeRules, lifeSettings } from "./lifeRules.ts";
@@ -183,6 +184,16 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       stack: tool ? 1 : Math.floor(r.num(e.stack, `${w}.stack`, 20, 1, 9999)),
       ...(tool ? { tool } : {}),
     };
+    if (e.use !== undefined) {
+      const u = isObject(e.use) ? e.use : {};
+      const family = TOOL_FAMILIES.find((x) => x === u.family);
+      if (!family || !tool) r.bad(`${w}.use`, `a tool needs a family among ${TOOL_FAMILIES.join(", ")}`);
+      else {
+        item.use = { family, tier: Math.floor(r.num(u.tier, `${w}.use.tier`, 1, 1, 20)), speed: r.num(u.speed, `${w}.use.speed`, 2, 1, 100) };
+        if (u.more !== undefined) item.use.more = Math.floor(r.num(u.more, `${w}.use.more`, 1, 0, 100));
+        if (u.reach !== undefined) item.use.reach = r.num(u.reach, `${w}.use.reach`, 1, 0, 20);
+      }
+    }
     if (e.color !== undefined) {
       if (typeof e.color === "string" && /^#[0-9A-Fa-f]{6}$/.test(e.color)) item.color = e.color;
       else r.bad(`${w}.color`, `expected a colour like "#C9772B", got ${JSON.stringify(e.color)}`);
@@ -225,6 +236,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         item,
         perMin: r.num(x.perMin, `${w}.extractor.perMin`, 6, 0.1, 10000),
         ...(x.regrowPerMin !== undefined ? { regrowPerMin: r.num(x.regrowPerMin, `${w}.extractor.regrowPerMin`, 4, 0.1, 10000) } : {}),
+        ...(x.restPerMin !== undefined ? { restPerMin: r.num(x.restPerMin, `${w}.extractor.restPerMin`, 10, 0.1, 10000) } : {}),
         need: Math.floor(r.num(x.need, `${w}.extractor.need`, 1, 0, 1000)),
         radius: r.num(x.radius, `${w}.extractor.radius`, 5, 1, 100),
         ...(x.vein !== undefined ? { vein: r.str(x.vein, `${w}.extractor.vein`) } : {}),
@@ -344,6 +356,8 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       out,
       seconds: r.num(e.seconds, `${w}.seconds`, 1, 0, 3600),
     };
+    if (e.needs !== undefined) rec.needs = r.str(e.needs, `${w}.needs`);
+    if (e.optional === true) rec.optional = true;
     rules.recipes.push(rec);
   });
 
@@ -378,6 +392,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       const item = r.str(t.item, `${w}.tool.item`);
       if (!itemIds.has(item)) r.bad(`${w}.tool.item`, `unknown item "${item}"`);
       rule.tool = { item, speed: r.num(t.speed, `${w}.tool.speed`, 2, 1, 100) };
+      if (t.tier !== undefined) rule.tool.tier = Math.floor(r.num(t.tier, `${w}.tool.tier`, 1, 1, 20));
     }
     rules.harvest.push(rule);
   });
@@ -441,6 +456,9 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     }
   });
 
+  for (const rec of rules.recipes) {
+    if (rec.needs !== undefined && !unlockIds.has(rec.needs)) r.bad(`recipe ${rec.id}`, `needs "${rec.needs}", which does not exist`);
+  }
   // the researches that a research needs must exist, and not loop
   for (const u of rules.unlocks) {
     for (const n of u.needs ?? []) {
@@ -535,6 +553,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   for (const b of rules.builds) {
     const code = b.extractor?.fewCode;
     if (code && !(code in rules.texts)) r.bad(`texts.${code}`, `missing (used by ${b.id})`);
+    if (b.extractor?.restPerMin) for (const k of ["seam_low", "seam_slow"]) if (!(k in rules.texts)) r.bad(`texts.${k}`, `missing (used by ${b.id})`);
     if (b.extractor?.vein && !("vein_empty" in rules.texts)) r.bad("texts.vein_empty", `missing (used by ${b.id})`);
   }
 
@@ -565,7 +584,13 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
 
 export const itemOf = (rules: Rules, id: string) => rules.items.find((i) => i.id === id);
 export const nameOf = (rules: Rules, id: string) => itemOf(rules, id)?.name ?? id;
-export const buildOf = (rules: Rules, id: string) => rules.builds.find((b) => b.id === id);
+/** The builds by id, made once per list: the steps of a big town ask hundreds of thousands of times a second. */
+const builds = new WeakMap<Rules["builds"], { n: number; byId: Map<string, Rules["builds"][number]> }>();
+export function buildOf(rules: Rules, id: string): Rules["builds"][number] | undefined {
+  let at = builds.get(rules.builds);
+  if (!at || at.n !== rules.builds.length) builds.set(rules.builds, at = { n: rules.builds.length, byId: new Map(rules.builds.map((b) => [b.id, b])) });
+  return at.byId.get(id);
+}
 export const recipeOf = (rules: Rules, id: string) => rules.recipes.find((x) => x.id === id);
 export const unlockOf = (rules: Rules, id: string) => rules.unlocks.find((u) => u.id === id);
 export const orderOf = (rules: Rules, id: string) => rules.orders?.find((o) => o.id === id);
@@ -581,6 +606,12 @@ export function postRule(rules: Rules, ex: ExtractorDef, sheet: string, label: s
 /** The reason of a post that will never find anything again. */
 export function goneCode(ex: ExtractorDef): "plants_gone" | "vein_empty" {
   return ex.vein ? "vein_empty" : "plants_gone";
+}
+
+/** What to say of it: a worked-out seam that still gives a little does not ask to be moved. */
+export function goneWhy(rules: Rules, ex: ExtractorDef): Why {
+  const item = nameOf(rules, ex.item);
+  return ex.restPerMin ? { code: "seam_slow", vars: { item, n: ex.restPerMin } } : { code: goneCode(ex), vars: { item } };
 }
 
 /**

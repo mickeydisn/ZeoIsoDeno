@@ -1,0 +1,104 @@
+{
+ "level": "ambient",
+ "variants": 3,
+ "vary": true,
+ "gain": -4,
+ "recipe": {
+  "format": 1,
+  "id": "crow",
+  "nom": "Un corbeau au loin",
+  "cat": "Jeu 2",
+  "duree": 1.2,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 520,
+     "voyelle": "a",
+     "vers": "e",
+     "taille": 0.5,
+     "souffle": 0.3,
+     "rauque": 0.8,
+     "glisse": -4
+    },
+    "dec": 0.12
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 500,
+     "voyelle": "a",
+     "vers": "e",
+     "taille": 0.5,
+     "souffle": 0.3,
+     "rauque": 0.8,
+     "glisse": -5
+    },
+    "gain": -3,
+    "debut": 0.34,
+    "dec": 0.12
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.4,
+     "duree": 1.6,
+     "taille": 0.8,
+     "sombre": 0.45
+    }
+   }
+  ]
+ },
+ "before": {
+  "format": 1,
+  "id": "crow",
+  "nom": "Un corbeau au loin",
+  "cat": "Jeu 2",
+  "duree": 1.2,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 520,
+     "voyelle": "a",
+     "vers": "e",
+     "taille": 0.5,
+     "souffle": 0.3,
+     "rauque": 0.8,
+     "glisse": -4
+    },
+    "dec": 0.12
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 500,
+     "voyelle": "a",
+     "vers": "e",
+     "taille": 0.5,
+     "souffle": 0.3,
+     "rauque": 0.8,
+     "glisse": -5
+    },
+    "gain": -3,
+    "debut": 0.34,
+    "dec": 0.12
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.4,
+     "duree": 1.6,
+     "taille": 0.8,
+     "sombre": 0.45
+    }
+   }
+  ]
+ }
+}

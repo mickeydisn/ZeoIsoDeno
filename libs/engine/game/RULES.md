@@ -36,6 +36,14 @@ The step of the reducer is measured by `tests/bench_test.ts` (it prints the mill
 3. Write the test first in `tests/`, on a small state (`tests/helpers.ts`).
 4. Run the replay test. If the fingerprint moves and it should, renew it in the same commit (see `apps/game-3d/.agent/GAME.md`).
 
+## Tools, materials, paths
+
+- `items[].use = { family, tier, speed, more?, reach? }` (tools only; families: axe, pickaxe, knife, hammer, shovel). `tools.ts` takes the best owned tool of the family a harvest rule names (`harvest[].tool.item` names the family through any of its items). `speed` divides the gestures, `more` adds pieces a gesture, `reach` adds tiles. `tool.tier` (iron, coal, copper veins: 2) keeps weaker tools out. An item without `use` keeps the old rule (own the named item).
+- Hammer: a building site goes `speed` times faster, `reach` tiles further. A post can be given a spare set (action `equip`, paid like the tool): it works 10 % faster per tier (`Placed.gear`).
+- `recipes[].needs`: the research that opens a recipe. `recipes[].optional`: another way to get an item of the main chain; never made by itself as an ingredient (nor by the test robot).
+- Materials, each with two uses or more: charcoal (briquettes = coal, bronze), leather (iron and bronze tools), bronze ingot (four tools), gravel (path, concrete), concrete (asphalt, parpaings = cut stone).
+- Paths, slow to fast: earth, planks, gravel (age 2), cobbles (3), flagstone (4), asphalt (9), rails. A stroke of a better kind upgrades the tiles under it. Cobbles no longer turn dark at age 9: asphalt is its own kind.
+
 ## Machines
 
 One module each; a rules file that gives none of these numbers plays as before.
@@ -53,6 +61,9 @@ One module each; a rules file that gives none of these numbers plays as before.
 - **Belts** (`belts.ts`): directed as drawn, from the output of the building at the start to the input or reserve at the end,
   `settings.beltPerMin`, no citizen, electric power at one end (`beltPower`). `belt_no_source`, `belt_no_target`, `no_power`.
 - **Trails** (`traffic.ts`): with `settings.trailSteps`, a tile walked that often becomes a free dirt path (event `trail`).
+- **Worked-out seams** (`extractor.restPerMin`, `nourriture.ts`): a mine whose ore is all taken still gives that many pieces a
+  minute at most (a quarter of a full crew), in pockets of 24, for ever; a new one must stand on a fresh seam. The flow view
+  warns before (`seam_low`: 5 minutes left) and after (`seam_slow`). Test: `tests/filons_test.ts`.
 - **Upgrade / reconvert** (`upgrade.ts`): `build.upgrades` / `build.reconvert` (empty vein only); pays the new cost minus
   `settings.upgradeBack` of the old; monuments refused. `actionsOf(state, rules, id)` lists what a building offers.
 - **Robot relays** (`robots.ts`): `build.robots` - carriers in `state.robots`, not citizens.
@@ -69,9 +80,14 @@ All of it is optional: a rules file without these entries behaves as before.
 | The place of a part, relic or village comes from the seed; picked up only when seen and near | `parts.ts` | `tests/fog_parts_test.ts` |
 | Villages trade `wants` for `gives`, once per `tradeSeconds`; `trust` trades bring a newcomer | `neighbours.ts` | `tests/towns_test.ts` |
 | A town produces its biome, grows only with what links bring; needs the effect `towns` | `towns.ts` | `tests/towns_test.ts` |
+| A water link needs a way on water from a quay near each place (20 tiles): 8 directions, off the coast when there is room | `waterway.ts`, `towns.ts` | `tests/waterway_test.ts` |
+| Aboard: a boat is taken within 2 tiles of water, paid once; a later age gives a faster one with a bigger bag | `sailing.ts` | `tests/sailing_test.ts` |
+| A bridge across cuts a boat link (nothing moves, the player is told) until the way is open again | `towns.ts` | `tests/cut_link_test.ts` |
+| Fishing (age 2), shipyard (age 3: boats at half price, one more per link), lighthouse (quays 35 tiles away instead of 20) | `sailing.ts`, `waterway.ts`, age files | `tests/fishing_rules_test.ts` |
 | The pad takes every repaired part and `launch.needs`; countdown, figures, film | `ending.ts` | `tests/ending_test.ts` |
 | Never a dead end: each part and launch need has a source | `origin.ts`, `worldRules.ts` | `tests/ending_test.ts`, `apps/game-rules/tests/world_test.ts` |
 | Several worlds in one save text | `worldSave.ts` | `tests/ending_test.ts` |
+| Visits: from minute 4, one every 4 minutes for 3 minutes; drawn from seed and number, only the last answered is saved; asks only for things already made; action `visit` | `visits.ts` | `libs/web/gameUi/tests/todo_test.ts` |
 | After the launch: travel with a limited cargo, cargo flights, the other worlds frozen in `state.worlds`; each planet filters the rules (`rulesOn`) | `planets.ts`, `planetRules.ts` | `apps/game-rules/tests/planets_test.ts` |
 
 ## Life systems (difficulty, weather, night, needs, builders, prefabs, far crowds)

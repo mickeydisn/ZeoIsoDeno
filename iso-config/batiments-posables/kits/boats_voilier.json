@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "boats",
+  "style": "lowpoly",
+  "description": "Two dirty sails, a stern castle, cargo on deck. Moving thing.",
+  "palette": {},
+  "params": {
+    "piece": "voilier"
+  }
+}

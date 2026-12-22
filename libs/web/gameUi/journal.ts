@@ -71,14 +71,15 @@ export class Journal {
   }
 
   /** Une quête est finie : une bannière de deux secondes, qui ne prend pas la souris. */
-  celebrate(text: string): void {
+  celebrate(text: string, title?: string, pictures: string[] = []): void {
     this.cheer.hidden = false;
-    this.cheer.replaceChildren(h("u", {}, "✓"), h("div", {}, h("small", {}, this.say("ui_quest_done")), h("b", {}, text)));
+    this.cheer.replaceChildren(h("u", {}, "✓"), h("div", {}, h("small", {}, title ?? this.say("ui_quest_done")), h("b", {}, text),
+      pictures.length ? h("p", {}, ...pictures.map((src) => h("img", { src, width: 44, height: 44, alt: "" }))) : null));
     // on relance l'animation si une autre quête suit de près
     this.cheer.style.animation = "none";
     void this.cheer.offsetWidth;
     this.cheer.style.animation = "";
     clearTimeout(this.cheerTimer);
-    this.cheerTimer = window.setTimeout(() => (this.cheer.hidden = true), CHEER_SECONDS * 1000);
+    this.cheerTimer = window.setTimeout(() => (this.cheer.hidden = true), CHEER_SECONDS * (pictures.length || title ? 2500 : 1000));
   }
 }

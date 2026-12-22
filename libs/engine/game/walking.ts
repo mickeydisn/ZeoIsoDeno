@@ -84,7 +84,7 @@ export function boostOf(s: GameState, rules: Rules, p: Placed): number {
   const here = centerOf(p);
   for (const q of s.placed) {
     if (!q.built || q === p) continue;
-    const b = rules.builds.find((d) => d.id === q.build)?.boost;
+    const b = buildOf(rules, q.build)?.boost;
     if (!b) continue;
     const there = centerOf(q);
     if (Math.hypot(here.x - there.x, here.y - there.y) <= b.radius) best = Math.max(best, b.bonus);
@@ -98,7 +98,7 @@ export function auraOf(s: GameState, rules: Rules, p: Placed): number {
   const here = centerOf(p);
   for (const q of s.placed) {
     if (!q.built || q === p) continue;
-    const a = rules.builds.find((d) => d.id === q.build)?.aura;
+    const a = buildOf(rules, q.build)?.aura;
     if (!a) continue;
     const there = centerOf(q);
     if (Math.hypot(here.x - there.x, here.y - there.y) <= a.radius) sum += a.bonus;

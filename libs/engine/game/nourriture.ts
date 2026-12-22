@@ -12,7 +12,7 @@ import type { Ctx } from "./ctx.ts";
 import { accepts } from "./conf.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { count } from "./inventory.ts";
-import { harvestRuleFor, postRule, unlockOf } from "./rules.ts";
+import { goneCode, harvestRuleFor, postRule, unlockOf } from "./rules.ts";
 import { addTo, amountOf, depotRoom } from "./walking.ts";
 import type { BuildDef, GameState, HarvestRule, Placed, Point, Rules, WorldView } from "./types.ts";
 
@@ -205,30 +205,36 @@ export function stepNurseries(c: Ctx, dt: number, speed: number) {
   }
 }
 
+/** Pieces in the pocket that opens again in a worked-out seam. */
+export const POCKET = 24;
+
 /**
  * Wild plants come back by themselves where a post ran out of them, slowly (`extractor.regrowPerMin`
  * pieces a minute, about a third of what the post cuts): a post never stops for good, a nursery does
- * much better. Nothing happens without a world view.
+ * much better. A worked-out seam does the same with ore (`restPerMin`): a small pocket of POCKET
+ * pieces opens again in the nearest tile, so a mine never falls to zero. Nothing happens without a world view.
  */
 export function stepRegrowth(c: Ctx, dt: number) {
   const { s, rules } = c;
   if (!c.view?.near) return;
   for (const p of s.placed) {
-    if (!p.built || p.empty !== "plants_gone") continue;
+    if (!p.built || !p.empty) continue;
     const ex = rules.builds.find((b) => b.id === p.build)?.extractor;
-    if (!ex?.regrowPerMin) continue;
+    const pace = ex?.regrowPerMin ?? ex?.restPerMin;
+    if (!ex || !pace || p.empty !== goneCode(ex)) continue;
     const mid = centerOf(p);
     const stumps = c.view.near(mid.x, mid.y, ex.radius)
       .flatMap((pl) => {
         const rule = postRule(rules, ex, pl.sheet, pl.label), k = tileKey(pl.x, pl.y);
-        return rule?.gives && s.harvested[k] === null ? [{ x: pl.x, y: pl.y, k, n: rule.gives.n }] : [];
+        return rule?.gives && s.harvested[k] === null ? [{ x: pl.x, y: pl.y, k, n: ex.restPerMin ? POCKET : rule.gives.n, whole: pl.n ?? rule.gives.n }] : [];
       })
       .sort((a, b) => Math.hypot(a.x - mid.x, a.y - mid.y) - Math.hypot(b.x - mid.x, b.y - mid.y) || a.x - b.x || a.y - b.y);
     const stump = stumps.at(0);
     if (!stump) continue;
     p.cycle = (p.cycle ?? 0) + dt;
-    if (p.cycle < (stump.n * 60) / ex.regrowPerMin) continue;
+    if (p.cycle < (stump.n * 60) / pace) continue;
     delete s.harvested[stump.k];
+    if (stump.whole > stump.n) s.hits[stump.k] = stump.whole - stump.n;
     delete p.cycle;
     delete p.empty;
     c.events.push({ type: "regrown", tiles: [{ x: stump.x, y: stump.y }] });

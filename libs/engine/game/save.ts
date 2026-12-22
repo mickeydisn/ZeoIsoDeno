@@ -18,6 +18,7 @@ import { isObject, isNum } from "../core/json.ts";
 import type { PathTile } from "./types.ts";
 import { cleanConf } from "./conf.ts";
 import { emptyInventory } from "./inventory.ts";
+import { cleanSail } from "./sailing.ts";
 import { loadMachines } from "./saveMachines.ts";
 import { STATE_VERSION } from "./state.ts";
 import { cleanWorld } from "./worldSave.ts";
@@ -153,6 +154,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       ...(isNum(e.cycle) && e.cycle >= 0 ? { cycle: e.cycle } : {}),
       ...(isNum(e.age) && e.age >= 1 ? { age: Math.floor(e.age) } : {}),
       ...(isNum(e.stage) && e.stage >= 0 ? { stage: Math.floor(e.stage) } : {}),
+      ...(typeof e.gear === "string" ? { gear: e.gear } : {}),
       ...savedSite(e), // life: ghost pieces, cost factor
     });
   }
@@ -243,7 +245,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     nextId: Math.max(Math.floor(num(r.nextId, "nextId", maxId + 1)), maxId + 1),
     harvested: record(r.harvested, "harvested", (e): e is number | null => e === null || isNum(e), (k) => TILE_KEY.test(k)),
     hits: record(r.hits, "hits", isNum, (k) => TILE_KEY.test(k)),
-    paths: record(r.paths, "paths", (e): e is PathTile => e === true || e === "earth" || e === "stone" || e === "rail" || e === "erail" || e === "belt", (k) => TILE_KEY.test(k)),
+    paths: record(r.paths, "paths", (e): e is PathTile => e === true || e === "earth" || e === "gravel" || e === "stone" || e === "flagstone" || e === "asphalt" || e === "rail" || e === "erail" || e === "belt", (k) => TILE_KEY.test(k)),
     bridges: {},
     citizens,
     arrivalAt: isNum(r.arrivalAt) ? r.arrivalAt : null,
@@ -255,6 +257,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     ...(r.famine === true ? { famine: true as const } : {}),
     ...(typeof r.planet === "string" ? { planet: r.planet } : {}),
     ...(r.flag === true ? { flag: true as const } : {}),
+    ...(isObject(r.sail) ? { sail: cleanSail(r.sail) } : {}),
     ...(isObject(r.planted) ? { planted } : {}),
     ...(isObject(r.traffic) ? { traffic } : {}),
     ...(Array.isArray(r.trips) ? { trips } : {}),
@@ -270,6 +273,9 @@ export function parse(text: string): { state: GameState | null; problems: string
       ? { order: { id: r.order.id, held: isNum(r.order.held) ? Math.max(0, r.order.held) : 0 } }
       : {}),
     ...(r.offer !== undefined ? { offer: strings(r.offer, "offer") } : {}),
+    ...(isNum(r.visited) ? { visited: Math.floor(r.visited) } : {}),
+    ...(r.outing && isNum((r.outing as { n?: unknown }).n) && isNum((r.outing as { done?: unknown }).done) ? { outing: r.outing as { n: number; done: number } } : {}),
+    ...(isNum(r.plansFound) ? { plansFound: Math.floor(r.plansFound) } : {}),
     ...(isNum(r.plansRefused) ? { plansRefused: Math.max(0, Math.floor(r.plansRefused)) } : {}),
     ...(r.ordersDone !== undefined ? { ordersDone: strings(r.ordersDone, "ordersDone") } : {}),
     unlocks: strings(r.unlocks, "unlocks"),
