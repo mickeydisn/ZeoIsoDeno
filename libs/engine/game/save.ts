@@ -152,6 +152,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       ...(cleanConf(e.conf) ? { conf: cleanConf(e.conf) } : {}),
       ...(e.enough === true ? { enough: true as const } : {}),
       ...(isNum(e.cycle) && e.cycle >= 0 ? { cycle: e.cycle } : {}),
+      ...(isNum(e.age) && e.age >= 1 ? { age: Math.floor(e.age) } : {}),
       ...(isNum(e.stage) && e.stage >= 0 ? { stage: Math.floor(e.stage) } : {}),
       ...savedSite(e), // life: ghost pieces, cost factor
     });

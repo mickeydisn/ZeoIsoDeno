@@ -466,6 +466,8 @@ export interface Placed extends LifePlaced {
   y: number;
   r: number;
   cells: Point[];
+  /** The age it was placed in: its look stays that one (absent: an old save). */
+  age?: number;
   /** 0..1, the hand work done. */
   progress: number;
   built: boolean;

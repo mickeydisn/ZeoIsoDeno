@@ -28,7 +28,7 @@ import { pathStrength } from "../../../libs/web/gameUi/trails.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
 import { FLAG_SIZE, flagMaterial } from "./flags.ts";
 import { lookOf } from "../../../libs/web/gameUi/status.ts";
-import { eraModel } from "../../../libs/web/gameUi/build/eraLook.ts";
+import { ASPHALT_AGE, eraModel } from "../../../libs/web/gameUi/build/eraLook.ts";
 import { touches } from "../../../libs/web/gameUi/routing.ts";
 import { BuildingModels } from "./buildingGeometry.ts";
 import { Crowd, speciesOf } from "./folk.ts";
@@ -44,7 +44,7 @@ const HUTS = ["hutte", "hutte_tipi", "hutte_mammouth"];
 
 /** The model of a building of the rules (number `n` when it is known), or null: it cannot be placed yet. */
 export function modelOf(def: BuildDef, n = 0, age = 1): string | null {
-  const id = def.building === "campement_a" ? HUTS[n % HUTS.length] : eraModel(def.building, age);
+  const id = def.building === "campement_a" ? HUTS[n % HUTS.length] : eraModel(def, age);
   return PLACEABLES.some((p) => p.id === id) ? id : null;
 }
 
@@ -91,11 +91,11 @@ function flat(color: number, opacity: number): THREE.Mesh {
   return m;
 }
 
-/** The cobbles are the slices of wood, turned to pale stone. */
-function greyed(g: THREE.BufferGeometry): void {
+/** The cobbles are the slices of wood, turned to stone: pale (`light` 1.9), or dark asphalt in the last ages. */
+function greyed(g: THREE.BufferGeometry, light: number): void {
   const col = g.getAttribute("color") as THREE.BufferAttribute | undefined;
   for (let i = 0; col && i < col.count; i++) {
-    const l = Math.min(1, (col.getX(i) * 0.3 + col.getY(i) * 0.59 + col.getZ(i) * 0.11) * 1.9);
+    const l = Math.min(1, (col.getX(i) * 0.3 + col.getY(i) * 0.59 + col.getZ(i) * 0.11) * light);
     col.setXYZ(i, l, l * 1.01, l * 1.02);
   }
 }
@@ -331,7 +331,7 @@ export class Works {
     this.pending = false;
     for (const p of s.placed) {
       seen.add(p.id);
-      const def = rules.builds.find((b) => b.id === p.build), model = def && modelOf(def, p.id, s.age);
+      const def = rules.builds.find((b) => b.id === p.build), model = def && modelOf(def, p.id, p.age ?? def.age);
       if (!def || !model) continue;
       const fill = p.built
         ? def.role === "depot" || def.workshop
@@ -386,7 +386,7 @@ export class Works {
 
   /** The paths: a fine sheet over the ground, opaque where people walk, its edge soft and uneven. */
   private syncPaths(s: GameState): void {
-    const keys = Object.keys(s.paths), key = `${woodStyle()} ${keys.map((k) => `${k}:${s.paths[k]}`).join(" ")}`;
+    const keys = Object.keys(s.paths), key = `${woodStyle()} ${s.age >= ASPHALT_AGE} ${keys.map((k) => `${k}:${s.paths[k]}`).join(" ")}`;
     // the ground may be drawn again with more detail: the sheet follows it
     const epoch = `${this.world.plantsEpoch}`;
     if (key === this.pathKey && (epoch === this.pathEpoch || !keys.length)) return;
@@ -457,7 +457,7 @@ export class Works {
       };
       const part = woodPaths(tiles.filter((t) => laid(t.x, t.y)), laid, (x, z) => this.world.groundAt(x, z)?.y ?? 0, over, this.scene.effects.shadows, stone ? "paves" : undefined);
       if (!part) continue;
-      if (stone) for (const o of part.children as THREE.Mesh[]) greyed(o.geometry);
+      if (stone) for (const o of part.children as THREE.Mesh[]) greyed(o.geometry, s.age >= ASPHALT_AGE ? 0.45 : 1.9);
       logs.add(...part.children);
     }
     this.logs = logs.children.length ? logs : null;

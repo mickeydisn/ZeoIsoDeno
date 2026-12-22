@@ -529,6 +529,7 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
     y: a.y,
     r: ((Math.round(a.r) % 4) + 4) % 4,
     cells,
+    age: s.age,
     progress: 0,
     built: false,
     store: [],

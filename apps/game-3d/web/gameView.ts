@@ -68,6 +68,7 @@ import { RouteTool } from "./routeTool.ts";
 import { SoundScape } from "./soundScape.ts";
 import { Tips, siteText } from "./tips.ts";
 import { afterPlace, type Help } from "../../../libs/web/gameUi/build/extend.ts";
+import { setPhotoAge } from "./buildPhoto.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
 import { paceAt } from "@iso-engine/game/roads.ts";
 import { Network } from "./network.ts";
@@ -809,6 +810,7 @@ export class GameView {
     this.advice.update(later, dt, (code) => say(rules, code));
     this.mini.update(later, dt);
     this.ending.update(s.state, rules);
+    setPhotoAge(s.state.age);
     this.help.update(s.state, rules, dt);
     worldLink(this.scene).fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
     sound.setWeather(info.weather?.kind ?? "clear");

@@ -14,11 +14,22 @@ const tab = (id: string) => s.press(`#HeadMenuIcons [data-tab-id="${id}"]`);
 /** The level of the tile under AT. */
 async function level(s: Session): Promise<{ position: string; level: number }> {
   await tab("inspect");
-  await s.page.mouse.move(AT.x + 40, AT.y + 20);
-  await wait(200);
-  await s.page.mouse.move(AT.x, AT.y);
-  await wait(800);
-  return await s.page.$eval("#infoCell", (cell) => {
+  // right after a reload the map may not be drawn yet: a move made then finds no tile, and the pointer
+  // stays on the corner of the view (-15, -15). Move again until it is on a tile.
+  let read = { position: "(-15, -15)", level: NaN };
+  for (let i = 0; i < 10 && read.position === "(-15, -15)"; i++) {
+    await s.page.mouse.move(AT.x + 40, AT.y + 20);
+    await wait(200);
+    await s.page.mouse.move(AT.x, AT.y);
+    await wait(800);
+    read = await readCell(s);
+    if (i) console.log("under the pointer, move", i + 1, "->", read.position);
+  }
+  return read;
+}
+
+function readCell(s: Session): Promise<{ position: string; level: number }> {
+  return s.page.$eval("#infoCell", (cell) => {
     const value = (label: string) =>
       [...cell.querySelectorAll(".inspect-row")].find((r) => r.textContent!.includes(label))?.querySelector(".inspect-value")?.textContent ?? "";
     return { position: value("Position:"), level: Number(value("Level:")) };
@@ -42,6 +53,8 @@ if (edited.level <= before.level) console.log(said.filter((t) => /click|tool|err
 await wait(7000); // IndexedDB (1 s debounce) then the server (every 5 s)
 
 await s.load();
+await s.shot("06-reloaded");
+console.log("under the pointer:", await s.page.evaluate((x: number, y: number) => document.elementFromPoint(x, y)?.outerHTML.slice(0, 80), AT.x, AT.y));
 const local = await level(s);
 check("after a reload, the tile is still raised (IndexedDB)", local.level === edited.level, [edited, local]);
 
@@ -56,6 +69,16 @@ const server = await level(s);
 check("after clearing the site data, the tile comes from the server", server.level === edited.level, [edited, server]);
 await s.shot("06-from-server");
 
+// the player walks away from the start: it must be found there again
+const walked = async () => await s.page.evaluate(() => localStorage.getItem("game-iso.player"));
+await s.page.keyboard.down("ArrowUp");
+await wait(1500);
+await s.page.keyboard.up("ArrowUp");
+await wait(1500);
+const place = await walked();
+check("the player walked and its place is kept", !!place && place !== '{"x":0,"y":0}', place);
+await s.load();
+check("after a reload, the player is where it left", await walked() === place, [place, await walked()]);
 check("no console error", s.errors.length === 0, s.errors.slice(0, 8));
 await browser.close();
 finish();
