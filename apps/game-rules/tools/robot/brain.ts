@@ -57,6 +57,7 @@ export class Brain {
       if (now.built || `${now.progress} ${JSON.stringify(now.due)}` !== before) return "";
     }
     if (this.build()) return "";
+    if (this.links()) return "";
     if (this.world()) return "";
     this.hands();
     return this.lack;
@@ -261,7 +262,8 @@ export class Brain {
       const need = this.bill.need.get(item)!, stock = p.have(item), src = p.land.source(item)!;
       const far = dist(src, p.land.camp) > FAR;
       const rate = p.s.placed.filter((q) => q.built && !q.conf?.off && dist(q, p.land.camp) < CAMP).reduce((n, q) => n + outs(p.def(q.build), item), 0);
-      return { item, need, far, src, short: Math.max(0, need - rate * 4) / (stock + 25) };
+      const since = far ? Math.min(1, (p.s.time - (this.visited.get(item) ?? -1e9)) / 400) : 1;
+      return { item, need, far, src, short: Math.max(0, need - rate * 4) / (stock + 25) * since };
     }).filter((x) => x.short > 0 && !(x.far && this.p.s.time - (this.visited.get(x.item) ?? -1e9) < 60));
     list.sort((a, b) => b.short * (b.far ? 0.8 : 1) - a.short * (a.far ? 0.8 : 1));
     const wanted = this.lack.split(": ")[1], first = list.find((x) => x.item === wanted) ?? (wanted && p.world.of(wanted).length && dist(p.land.source(wanted)!, p.land.camp) <= FAR ? { item: wanted, need: 30, far: false, src: p.land.camp } : undefined);
@@ -294,6 +296,22 @@ export class Brain {
       }
     }
     return did;
+  }
+
+  /** The outposts not too far get a road (and a bridge): the people of the camp work there, the carriers go and fetch. */
+  private links(): boolean {
+    const { p } = this;
+    if (!p.s.unlocks.includes("pont")) return false;
+    for (const mine of p.s.placed.filter((q) => q.built && p.def(q.build).extractor && dist(q, p.land.camp) > CAMP && dist(q, p.land.camp) < 62)) {
+      const k = `road ${mine.x},${mine.y}`;
+      if (p.s.time - (this.visited.get(k) ?? -1e9) < 300) continue;
+      this.visited.set(k, p.s.time);
+      const way = p.land.link(mine);
+      if (!way) continue;
+      if (way.wet && (p.lacks([{ id: "wood", n: way.wet * 2 }]) || !p.fetch("wood", way.wet * 2))) continue;
+      if (p.send({ type: "path", tiles: way.tiles, on: true }).some((e) => e.type === "pathChanged")) return true;
+    }
+    return false;
   }
 
   /** Goes to a far resource: builds or enlarges the outpost when much is asked, loads its reserves, digs the rest by hand. */
@@ -332,7 +350,9 @@ export class Brain {
     for (const id of go) p.raise(id, src);
     const depots = p.depots(src, 20), free = () => p.bagRoom(item), want = Math.min(need * 1.3 + 80, 20 * (p.s.inventory.size - 1));
     p.take(item, Math.min(want, p.held(item) + free()), depots);
-    if (p.held(item) < Math.min(want, 160 + 40 * this.age)) p.pick(item, Math.min(want, 160 + 40 * this.age) - p.held(item), src);
+    const dug = p.held(item);
+    if (p.held(item) < Math.min(want, here.some((q) => q.build === def?.id) ? 80 : 160 + 40 * this.age)) p.pick(item, Math.min(want, 160 + 40 * this.age) - p.held(item), src);
+    if (Deno.env.get("ROBOT_LOG")) console.log(`    trip ${item}: need ${need}, built ${go.join(" ") || "-"} of ${list.join(" ") || "-"}, took ${dug}, brings ${p.held(item)}, ${((p.s.time - this.visited.get(item)!) / 60).toFixed(1)} min`);
     p.as("trip", () => p.walkTo(p.land.camp, 8));
     p.empty();
     this.billed = -1e9;

@@ -9,8 +9,9 @@ import type { Action, BuildDef, GameEvent, GameState, Placed, Point, Rules, Stac
 import { Land } from "./land.ts";
 import type { RobotWorld } from "./world.ts";
 
-/** The walk of the player (tiles per second), as the page has it. */
-export const SPEED = 1.6;
+/** The pace of the page's player (iso-game/3d/player.ts), in tiles per second: 4.2 walking, 7.1 running. The robot runs on the long ways only, a little slower than the best. */
+const WALK = 4.2;
+const RUN = 6;
 export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 /** A reserve nearer than this belongs to the camp; the others are the outposts. */
 export const CAMP = 30;
@@ -61,10 +62,10 @@ export class Player {
 
   walkTo(to: Point, reach = 1.5) {
     while (dist(this.pos, to) > reach + 0.02) {
-      const d = dist(this.pos, to), step = Math.min(SPEED, d - reach);
+      const d = dist(this.pos, to), speed = d > 25 ? RUN : WALK, step = Math.min(speed, d - reach);
       this.pos = { x: this.pos.x + (to.x - this.pos.x) * step / d, y: this.pos.y + (to.y - this.pos.y) * step / d };
       this.send({ type: "move", ...this.pos });
-      this.wait(Math.min(1, step / SPEED));
+      this.wait(Math.min(1, step / speed));
     }
   }
 

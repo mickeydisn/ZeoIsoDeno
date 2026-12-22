@@ -114,6 +114,42 @@ export class Land {
     return out;
   }
 
+  /**
+   * The road from an outpost to the camp along the streets, with bridges where the river is in the way
+   * (null: linked already, or no way). `wet`: tiles of water, each costs wood.
+   */
+  link(at: Point): { tiles: Point[]; wet: number } | null {
+    const { p } = this, paths = Object.keys(p.s.paths).map((k) => k.split(",").map(Number));
+    const start = paths.filter(([x, y]) => dist({ x, y }, at) < 14).map(([x, y]) => ({ x, y }));
+    if (!start.length) return null;
+    const taken = new Set(p.s.placed.flatMap((q) => q.cells.map((c) => key(c.x, c.y))));
+    const cost = new Map(start.map((t) => [key(t.x, t.y), 0])), from = new Map<string, Point>();
+    // by growing cost: a tile of water is worth 6 of land
+    const rows: Point[][] = [start];
+    for (let c = 0; c < rows.length && c < 600; c++) {
+      for (const t of rows[c] ?? []) {
+        const k = key(t.x, t.y);
+        if (cost.get(k) !== c) continue;
+        if (p.s.paths[k] && dist(t, this.camp) < 20) {
+          const tiles: Point[] = [];
+          for (let q: Point | undefined = t; q; q = from.get(key(q.x, q.y))) if (!p.s.paths[key(q.x, q.y)]) tiles.push(q);
+          return tiles.length ? { tiles, wet: tiles.filter((q) => p.world.water(q.x, q.y)).length } : null;
+        }
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const q = { x: t.x + dx, y: t.y + dy }, kq = key(q.x, q.y);
+          if ((q.x % PITCH && q.y % PITCH) || taken.has(kq) || !revealed(p.s, p.rules, q.x, q.y)) continue;
+          const next = c + (p.s.paths[kq] ? 0 : p.world.water(q.x, q.y) ? 6 : 1);
+          if (next >= (cost.get(kq) ?? Infinity)) continue;
+          cost.set(kq, next);
+          if (p.s.paths[kq] && next === c) rows[c].push(q);
+          else (rows[next] ??= []).push(q);
+          from.set(kq, t);
+        }
+      }
+    }
+    return null;
+  }
+
   /** The tiles to lay: the streets round the lot, and the way along the streets to the nearest path. */
   private join(ring: Point[], taken: Set<string>, far: number): Point[] | null {
     const { p } = this, laid = (t: Point) => !!p.s.paths[key(t.x, t.y)];

@@ -268,7 +268,7 @@
       "places": 2,
       "workshop": {
         "in": [{ "id": "plank", "n": 1 }, { "id": "flax", "n": 1 }],
-        "out": [{ "id": "bark", "n": 1 }],
+        "out": [{ "id": "bark", "n": 2 }],
         "seconds": 10,
         "inCap": 6,
         "outCap": 8

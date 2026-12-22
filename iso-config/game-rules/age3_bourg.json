@@ -119,7 +119,7 @@
       "places": 2,
       "workshop": {
         "in": [{ "id": "cloth", "n": 1 }, { "id": "copper_ingot", "n": 1 }],
-        "out": [{ "id": "scroll", "n": 1 }],
+        "out": [{ "id": "scroll", "n": 2 }],
         "seconds": 15,
         "inCap": 6,
         "outCap": 8
