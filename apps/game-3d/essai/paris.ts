@@ -5,7 +5,7 @@
  *   deno run -A --no-lock paris.ts <port> <folder of the pictures>
  */
 import { launch, wait } from "./lib.ts";
-const [port, out] = Deno.args, base = `http://127.0.0.1:${port}/game-3d/?direct`;
+const [port, out, prefix = "premier"] = Deno.args, base = `http://127.0.0.1:${port}/game-3d/?direct`;
 
 /** [build, x, y, w, turn] from the middle of the square's boulevard. North is -y. */
 const BUILDS: [string, number, number, number, number][] = [];
@@ -71,9 +71,9 @@ try {
     await p.screenshot({ path: `${out}/${name}.png` as any });
     console.log("OK", name);
   };
-  await shoot("premier", 20000);
+  await shoot(prefix, 20000);
   await p.evaluate(() => ((globalThis as any).__w3d.player.top.px = 27));
-  await shoot("premier-ciel", 8000);
+  await shoot(`${prefix}-ciel`, 8000);
   const frame = await p.evaluate(() => new Promise<string>((done) => {
     let n = 0;
     const start = performance.now(), w = (globalThis as any).__w3d;
@@ -86,7 +86,7 @@ try {
     w.player.top.px = 64;
     s.time = Math.ceil(s.time / 1440) * 1440 + 900;
   });
-  await shoot("premier-nuit", 9000);
+  await shoot(`${prefix}-nuit`, 9000);
 } finally {
   await b.close();
 }

@@ -166,7 +166,8 @@ export class ChunkWorld extends ChunkQueries {
     const tree = this.flora.treeOf(name, seed);
     if (!tree) return null;
     const mesh = new THREE.InstancedMesh(tree.geo, this.flora.material, 1);
-    mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3), 3);
+    // dulled as the forest is (hue, saturation, brightness): the raw leaves look like plastic
+    mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array([0, 0.6, 0.55]), 3);
     mesh.setMatrixAt(0, new THREE.Matrix4().makeRotationY(seed * 2.4).scale(new THREE.Vector3().setScalar(tree.scale * 0.55)));
     mesh.customDepthMaterial = this.flora.depth;
     mesh.castShadow = mesh.receiveShadow = true;
