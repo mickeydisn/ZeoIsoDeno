@@ -189,6 +189,8 @@ function contactShade(colors: Float32Array, pos: Float32Array, base: number): vo
   }
 }
 
+const HIDE = materialId("hide");
+
 /** One mesh of the page from flat faces (map frame, taken from `at`), in the page's frame (y up). */
 function meshOfFaces(all: ColoredFace[], seed: number, at: Vec3 = [0, 0, 0]): Omit<BuildingMesh, "id" | "look" | "lvl" | "fires"> {
   const faces = all.map((f, i) => ({ ...f, i }));
@@ -196,7 +198,8 @@ function meshOfFaces(all: ColoredFace[], seed: number, at: Vec3 = [0, 0, 0]): Om
   const fx = new Float32Array((m.positions.length / 3) * 4);
   let v = 0;
   faces.forEach((f, i) => {
-    const mat = materialId(f.material), roll = ((Math.imul(f.i + 1, 2654435761) ^ seed) >>> 0) / 0x100000000;
+    // a sewn hide is one cloth: its pattern must not change from one face to the next
+    const mat = materialId(f.material), roll = ((Math.imul(mat === HIDE ? 1 : f.i + 1, 2654435761) ^ seed) >>> 0) / 0x100000000;
     for (let k = 0; k < f.pts.length; k++, v++) {
       const n = m.normals.subarray(v * 3, v * 3 + 3);
       fx.set([mat, roll, Math.atan2(n[1], n[0]), n[2]], v * 4);

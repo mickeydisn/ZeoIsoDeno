@@ -22,6 +22,8 @@ const browser = await launch();
 try {
   const page = await browser.newPage();
   page.on("pageerror", (e: any) => console.log("PAGE ERROR", e.message));
+  // a shader that does not compile only shows on the console
+  page.on("console", (m: any) => m.type() === "error" && console.log("PAGE CONSOLE", m.text().slice(0, 600)));
   await page.goto(`http://127.0.0.1:${port}/?ids=${ids}&px=${px}&cols=${cols}&fit=${fit}`);
   await page.waitForFunction(() => (globalThis as any).__done, { timeout: 90000 });
   const canvas = await page.$("canvas");

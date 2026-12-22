@@ -31,12 +31,12 @@ export const GRADE = "  gl_FragColor.rgb = mix(vec3(dot(gl_FragColor.rgb, vec3(0
 
 /** The sun and the sky of a dull late afternoon (with the sun's shadows, and without). */
 export const LIGHT = {
-  exposure: 0.43,
+  exposure: 0.46,
   sun: 0xf8ddba,
   sky: 0x97aac4,
   ground: 0x4a3f30,
   sunOn: 2.9,
-  skyOn: 0.68,
+  skyOn: 0.84,
   sunOff: 1.7,
   skyOff: 1.2,
 };

@@ -27,10 +27,11 @@ function parts() {
     for (let x = 0; x < SIZE; x++) {
       const u = x / (SIZE - 1) * 2 - 1, v = y / (SIZE - 1) * 2 - 1;
       // a rounded square, its edge pushed in and out by the noise
-      const d = Math.pow(u ** 4 + v ** 4, 0.25) + (noise(x / 9, y / 9) - 0.5) * 0.35 + (noise(x / 3, y / 3) - 0.5) * 0.12;
-      const a = Math.min(1, Math.max(0, (0.98 - d) / 0.42));
+      const d = Math.pow(u ** 4 + v ** 4, 0.25) + (noise(x / 16, y / 16) - 0.5) * 0.26 + (noise(x / 6, y / 6) - 0.5) * 0.08;
+      // nothing left before the border of the picture: no straight edge
+      const fade = Math.min(1, Math.max(0, (0.84 - d) / 0.5)), a = fade * fade * (3 - 2 * fade);
       const tone = 0.7 + 0.6 * noise(x / 4 + 31, y / 4 + 7) * noise(x / 13, y / 13 + 5);
-      data.set([48 * tone, 37 * tone, 25 * tone, 235 * a], (y * SIZE + x) * 4);
+      data.set([48 * tone, 37 * tone, 25 * tone, 220 * a], (y * SIZE + x) * 4);
     }
   }
   const map = new THREE.DataTexture(data, SIZE, SIZE, THREE.RGBAFormat);
@@ -46,7 +47,7 @@ function parts() {
 export function groundDecal(w: number, h: number, seed: number): THREE.Mesh {
   const { geometry, material } = parts();
   const mesh = new THREE.Mesh(geometry, material);
-  const k = 1.34;
+  const k = 1.5;
   mesh.scale.set(Math.max(1, w) * k, 1, Math.max(1, h) * k);
   mesh.position.set((Math.max(1, w) - 1) / 2, 0.004, (Math.max(1, h) - 1) / 2);
   mesh.rotation.y = (seed % 4) * Math.PI / 2 * (w === h ? 1 : 0);
