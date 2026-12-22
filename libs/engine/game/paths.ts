@@ -1,4 +1,5 @@
 /** The action `path`: draws or erases path tiles, pays them, and the bridges on water. */
+import { beltStroke } from "./belts.ts";
 import { finite, give, Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
 import { tileKey } from "./graph.ts";
@@ -33,6 +34,7 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
   if (!Array.isArray(tiles) || !tiles.every((t) => finite(t?.x, t?.y))) throw new Refusal("unknown");
   const def = rules.settings.pathKinds[kind];
   if (!def) throw new Refusal("unknown");
+  if (on && def.needs && !s.unlocks.includes(def.needs)) throw new Refusal("needs_first", { name: def.name ?? kind, need: unlockOf(rules, def.needs)?.name ?? def.needs });
   const taken = new Set<string>();
   if (on) for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
   const wet = new Set<string>();
@@ -105,6 +107,7 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
       unused(c, st.id, half);
     }
   }
+  if (kind === "belt" || s.belts) beltStroke(c, tiles, on);
   c.events.push({ type: "pathChanged", on, n, ...(water ? { water } : {}) });
 }
 

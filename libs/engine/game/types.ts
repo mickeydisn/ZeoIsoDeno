@@ -15,8 +15,8 @@
 import type { PATH_KINDS } from "./roads.ts";
 
 /** A path tile in the state: `true` is planks (every path of an older save). */
-export type PathTile = true | "earth" | "stone";
-export type PathKind = "earth" | "planks" | "stone";
+export type PathTile = true | "earth" | "stone" | "rail" | "erail" | "belt";
+export type PathKind = "earth" | "planks" | "stone" | "rail" | "erail" | "belt";
 
 export interface Point {
   x: number;
@@ -207,6 +207,16 @@ export interface BuildDef {
    * and when the work is done it goes away and the bag takes these pieces.
    */
   salvage?: Stack[];
+  // machines
+  /** Gives or needs power on a grid; a generator may burn `fuel` or work with the `sun` (see power.ts). */
+  power?: { gives?: number; needs?: number; grid: "steam" | "electric"; fuel?: { item: string; perMin: number }; radius?: number; sun?: true };
+  /** An electric pole: the buildings within `radius` of it are on its network. */
+  pole?: { radius: number };
+  /** A relay whose carriers are robots, not citizens (see robots.ts). */
+  robots?: true;
+  /** The builds this one may become, and those it may become once its vein is empty (see upgrade.ts). */
+  upgrades?: string[];
+  reconvert?: string[];
 }
 
 export type Condition =
@@ -345,6 +355,21 @@ export interface Settings {
   /** Spring, summer, autumn, winter. */
   seasonNames: string[];
   names: string[];
+  // machines
+  /** An upgrade or a reconversion gives back this share of the old cost. */
+  upgradeBack: number;
+  /** Pieces of fuel a generator holds; pieces a minute of a belt; the power a belt takes from its grid. */
+  fuelCap: number;
+  beltPerMin: number;
+  beltPower: number;
+  /** A tile walked this many times without a path becomes a dirt path (absent: never). */
+  trailSteps?: number;
+}
+
+/** A line of belt, from the first tile drawn to the last; `acc`: the part of a piece not moved yet. */
+export interface Belt {
+  tiles: string[];
+  acc: number;
 }
 
 export interface Rules {
@@ -446,6 +471,8 @@ export interface Placed {
    * back; "plants_gone": none will ever come back, move the post). Absent: it can work.
    */
   empty?: string;
+  /** Generator: seconds left of the piece of fuel that burns. */
+  burn?: number;
 }
 
 export type CitizenPhase =
@@ -511,6 +538,8 @@ export interface Citizen {
   from?: number;
   /** Carrier: its load fits nowhere for now. It still waits with it, but its place at the relay is open to another. */
   stuck?: true;
+  /** A carrier of a robot relay (it lives in `state.robots`, not in `citizens`). */
+  robot?: true;
 }
 
 /** One thing made or used, for the "last minute" numbers. */
@@ -619,6 +648,11 @@ export interface GameState {
   traffic?: Record<string, [number, number]>;
   /** The deliveries of the carriers in the last minute: which relay, how many pieces. */
   trips?: { t: number; relay: number; n: number }[];
+  // machines: all absent until the game has one
+  belts?: Belt[];
+  /** Times each tile without a path was walked (with `settings.trailSteps`). */
+  wear?: Record<string, number>;
+  robots?: Citizen[];
 }
 
 // ---------- the world, as the page sees it ----------
@@ -675,7 +709,10 @@ export type Action =
   /** Keeps one of the plans offered. */
   | { type: "choosePlan"; plan: string }
   /** Turns down all the plans offered: the order stays fulfilled, nothing is given. */
-  | { type: "refusePlans" };
+  | { type: "refusePlans" }
+  // machines (`cells`: the new footprint, when the building needs another one)
+  | { type: "upgrade"; id: number; build: string; cells?: Point[] }
+  | { type: "reconvert"; id: number; into: string; cells?: Point[] };
 
 export type GameEvent =
   | { type: "refused"; action: Action["type"]; reason: string; text: string }
@@ -724,4 +761,8 @@ export type GameEvent =
   /** The settings of a building changed. */
   | { type: "configured"; id: number }
   | { type: "assigned"; citizen: number; post: number }
+  | { type: "upgraded"; id: number; build: string }
+  | { type: "reconverted"; id: number; build: string }
+  /** The grass wore into a dirt path. */
+  | { type: "trail"; x: number; y: number }
   | { type: "freed"; citizen: number };

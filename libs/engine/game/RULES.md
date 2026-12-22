@@ -33,3 +33,21 @@ The step of the reducer is measured by `tests/bench_test.ts` (it prints the mill
 2. Write the rule in the reducer or in the module of its job, with no DOM and no clock.
 3. Write the test first in `tests/`, on a small state (`tests/helpers.ts`).
 4. Run the replay test. If the fingerprint moves and it should, renew it in the same commit (see `apps/game-3d/.agent/GAME.md`).
+
+## Machines
+
+One module each; a rules file that gives none of these numbers plays as before.
+
+- **Power** (`power.ts`): `build.power { grid: "steam"|"electric", gives?, needs?, fuel?: { item, perMin }, radius?, sun? }`,
+  `build.pole { radius }`. Steam: linked by paths, at most `radius` (12) steps from the generator. Electric: in the radius of
+  poles that touch. Factor = min(1, given/needed); no grid = 0 (`no_power`), short = slower (`power_low`). Fuel burns only
+  while the grid is asked; `sun` gives by day. Carriers feed generators like workshops.
+- **Path kinds**: `rail` and `erail` (faster, `load` times the carried load when the whole trip is on them), `belt`.
+  A kind may have `needs` (a research), `cap` (pieces per minute: above it the carriers slow, at least 0.4, `jam`).
+- **Belts** (`belts.ts`): directed as drawn, from the output of the building at the start to the input or reserve at the end,
+  `settings.beltPerMin`, no citizen, electric power at one end (`beltPower`). `belt_no_source`, `belt_no_target`, `no_power`.
+- **Trails** (`traffic.ts`): with `settings.trailSteps`, a tile walked that often becomes a free dirt path (event `trail`).
+- **Upgrade / reconvert** (`upgrade.ts`): `build.upgrades` / `build.reconvert` (empty vein only); pays the new cost minus
+  `settings.upgradeBack` of the old; monuments refused. `actionsOf(state, rules, id)` lists what a building offers.
+- **Robot relays** (`robots.ts`): `build.robots` - carriers in `state.robots`, not citizens.
+- **Flow view** (`flows.ts`, `flowsMachines.ts`): `belts`, the next vein of a mine (`next`), generator without fuel, jam.

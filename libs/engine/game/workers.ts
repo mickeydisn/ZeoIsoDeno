@@ -16,6 +16,7 @@ import { random } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { regrowOf, seedComing, seedsOf } from "./nourriture.ts";
 import { isOff } from "./conf.ts";
+import { powerFactor } from "./power.ts";
 import { bestDepot, findJob, noDepotWhy, placesOpen } from "./jobs.ts";
 import { stepPorter } from "./porters.ts";
 import { buildOf, goneCode, nameOf, postRule } from "./rules.ts";
@@ -269,6 +270,10 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       if (cit.quit && !(cit.carry && cit.carry.n > 0)) return release(c, cit); // the crew was cut: leaves with empty hands
       if (post.supply !== null && post.supply < ex.need) {
         cit.why = why(ex.fewCode ?? "few_trees", { n: post.supply, need: ex.need });
+        return;
+      }
+      if (powerFactor(s, c.rules, post) <= 0) { // machines
+        cit.why = why("no_power");
         return;
       }
       const cap = carryOf(s, c.rules);

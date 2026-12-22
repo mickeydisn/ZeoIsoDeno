@@ -25,6 +25,11 @@ import { made, prune, unused, used } from "./stats.ts";
 import { applyConf, crewOf, isOff, placesOf, pruneFlow, wantedOf } from "./conf.ts";
 import { bestDepotAny, callCrew, takeJob } from "./jobs.ts";
 import { amountOf, fedEffect, fedFactor, release } from "./walking.ts";
+// machines
+import { stepBelts } from "./belts.ts";
+import { stepPower } from "./power.ts";
+import { stepRobots } from "./robots.ts";
+import { reconvert, upgrade } from "./upgrade.ts";
 import { dist, finite, give, placedOf, Refusal } from "./common.ts";
 import { paths } from "./paths.ts";
 import { research, restudy, stepResearch, stopResearch, study, unstudy } from "./research.ts";
@@ -235,6 +240,10 @@ function handle(c: Ctx, a: Action) {
       return choosePlan(c, a.plan);
     case "refusePlans":
       return refusePlans(c);
+    case "upgrade": // machines
+      return upgrade(c, a.id, a.build, a.cells, (id) => availableBuilds(c.s, c.rules).some((b) => b.id === id));
+    case "reconvert":
+      return reconvert(c, a.id, a.into, a.cells, (id) => availableBuilds(c.s, c.rules).some((b) => b.id === id));
     default:
       throw new Refusal("unknown");
   }
@@ -523,7 +532,7 @@ function stamp(c: Ctx, ids: number[], dx: number, dy: number) {
   for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
   const fresh = tiles.filter((t) => !taken.has(tileKey(t.x, t.y)) && !s.paths[tileKey(t.x, t.y)]);
   // each kind is copied as it is (and paid)
-  for (const kind of ["earth", "planks", "stone"] as const) {
+  for (const kind of ["earth", "planks", "stone", "rail", "erail"] as const) { // a belt is drawn again by hand
     const same = fresh.filter((f) => kindOf(s.paths[tileKey(f.x - dx, f.y - dy)]) === kind);
     if (same.length) paths(c, same, true, kind);
   }
@@ -661,7 +670,7 @@ function dismantle(c: Ctx, id: number) {
 function depotOf(c: Ctx, id: number) {
   const p = placedOf(c.s, id);
   const def = p && buildOf(c.rules, p.build);
-  if (!p || !def || !p.built || (def.role !== "depot" && def.role !== "workshop" && def.role !== "school")) throw new Refusal("no_depot");
+  if (!p || !def || !p.built || (def.role !== "depot" && def.role !== "workshop" && def.role !== "school" && !def.power?.fuel)) throw new Refusal("no_depot");
   if (c.s.player && dist(c.s.player, centerOf(p)) > c.rules.settings.tableReach) throw new Refusal("far", { n: c.rules.settings.tableReach });
   return { p, def };
 }
@@ -672,6 +681,7 @@ function deposit(c: Ctx, id: number, item: string, n: number) {
   if (!itemOf(rules, item) || !finite(n) || n <= 0) throw new Refusal("unknown");
   const have = count(s.inventory, item);
   if (have <= 0) throw new Refusal("not_enough", { item: nameOf(rules, item), need: Math.floor(n), have });
+  // a generator takes its fuel
   // a workshop takes only its inputs, up to its input stock; a school takes the vials, up to its stock of each colour;
   // a reserve takes anything, up to its capacity
   let space: number;
@@ -681,11 +691,14 @@ function deposit(c: Ctx, id: number, item: string, n: number) {
   } else if (def.school) {
     if (!rules.unlocks.some((u) => u.cost.some((st) => st.id === item))) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
     space = Math.max(0, def.school.inCap - amountOf(p.input, item));
+  } else if (def.power?.fuel) {
+    if (def.power.fuel.item !== item) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
+    space = Math.max(0, rules.settings.fuelCap - amountOf(p.input, item));
   } else space = depotRoom(p, def);
   const put = Math.min(Math.floor(n), have, space);
   if (put <= 0) throw new Refusal("depot_full", { build: def.name });
   s.inventory = remove(s.inventory, item, put)!;
-  const list = def.workshop || def.school ? p.input : p.store;
+  const list = def.workshop || def.school || def.power?.fuel ? p.input : p.store;
   const slot = list.find((x) => x.id === item);
   if (slot) slot.n += put;
   else list.push({ id: item, n: put });
@@ -696,7 +709,7 @@ function take(c: Ctx, id: number, item: string, n: number) {
   const { s, rules } = c;
   const { p, def } = depotOf(c, id);
   if (!itemOf(rules, item) || !finite(n) || n <= 0) throw new Refusal("unknown");
-  const taking = def.school ? p.input : p.store; // a school gives its vials back
+  const taking = def.school || def.power?.fuel ? p.input : p.store; // a school gives its vials back, a generator its fuel
   const slot = taking.find((x) => x.id === item);
   if (!slot || slot.n <= 0) throw new Refusal("depot_empty", { item: nameOf(rules, item) });
   const got = Math.min(Math.floor(n), slot.n, room(s.inventory, rules.items, item));
@@ -704,7 +717,7 @@ function take(c: Ctx, id: number, item: string, n: number) {
   s.inventory = add(s.inventory, rules.items, item, got).inv;
   slot.n -= got;
   if (slot.n <= 0) {
-    if (def.school) p.input = p.input.filter((x) => x !== slot);
+    if (def.school || def.power?.fuel) p.input = p.input.filter((x) => x !== slot);
     else p.store = p.store.filter((x) => x !== slot);
   }
   c.events.push({ type: "taken", id, item, n: got });
@@ -755,8 +768,11 @@ function tick(c: Ctx, dt: number) {
     stepResearch(c, step);
     stepMeal(c);
     stepRites(c, step);
+    stepPower(c, step); // machines: fuel, then belts and robots after the people
     stepNurseries(c, step, fedFactor(s, rules));
     stepCitizens(c, step);
+    stepRobots(c, step);
+    stepBelts(c, step);
     stepOrder(c, step);
     prune(s, rules);
     pruneFlow(s, rules);
