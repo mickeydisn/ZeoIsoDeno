@@ -2,7 +2,7 @@
  * The colour modifier of an asset key: `wallBlock_NE#H4_S20_C150_B115`, the
  * `sufix` of a building's tile asset. Parse / format of the text, and the
  * colour transform the game applies (moved from the game's
- * `iso-game/render/asset/assetUtils.ts`, which imports it), so the tools'
+ * `libs/engine/asset/assetFilter.ts`, which imports it), so the tools'
  * previews show what the game draws.
  *
  * The game's quirks are kept on purpose (changing them would change every

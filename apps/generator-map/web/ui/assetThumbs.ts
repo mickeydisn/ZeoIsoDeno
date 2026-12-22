@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * Pictures of the items: the NE cell of an asset, its colour filter applied
- * the way the game does it (assetLoaderOpti.getAsset: colorVariation of
+ * the way the game does it (assetLoaderOpti.getAsset: recolor of
  * canvasFilterStrToValue; no filter = the raw cell).
  *
  * The Items tab writes <canvas data-asset="label" data-filter="..."> and calls
@@ -9,10 +9,7 @@
  */
 import { BitmapCache } from "../../../../libs/web/http.ts";
 import type { AssetCell } from "@iso-engine/generator/map/items.ts";
-import {
-  canvasFilterStrToValue,
-  colorVariation,
-} from "@iso-game/render/asset/assetUtils.ts";
+import { canvasFilterStrToValue, recolor } from "@iso-engine/asset/assetFilter.ts";
 import { imageUrl } from "../api.ts";
 
 type Picture = OffscreenCanvas | null;
@@ -60,7 +57,7 @@ export class AssetThumbs {
         cell.h,
       );
       return filter
-        ? colorVariation(c, canvasFilterStrToValue(filter)) ?? c
+        ? recolor(c, canvasFilterStrToValue(filter), (w, h) => new OffscreenCanvas(w, h)) ?? c
         : c;
     } catch {
       return null;
