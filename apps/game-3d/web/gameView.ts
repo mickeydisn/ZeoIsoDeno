@@ -105,7 +105,7 @@ export class GameView {
   private soundScape: SoundScape;
   private tool: Tool | null = null;
   /** "The same one next to it" (extend.ts). */
-  private help: Help = { from: null };
+  private placingHelp: Help = { from: null };
   tutorial: TutorialView | null = null;
   private turn = 0;
   readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
@@ -288,7 +288,7 @@ export class GameView {
 
   private setTool(t: Tool | null): void {
     this.tool = t;
-    this.help.from = null;
+    this.placingHelp.from = null;
     this.route.cancel();
     this.ghostKey = "";
     this.works.ghost(null);
@@ -346,7 +346,7 @@ export class GameView {
     if (!p) return this.hud?.message(say(this.rules!, "ui_extend_none"), "info");
     this.pipette();
     if (this.tool?.kind !== "build") return;
-    this.help.from = p.id;
+    this.placingHelp.from = p.id;
     this.hud?.message(say(this.rules!, "ui_extend"), "info");
   }
 
@@ -354,7 +354,7 @@ export class GameView {
   private place(a: Extract<Action, { type: "place" }>): Piece | null {
     const e = this.session?.dispatch(a).find((x) => x.type === "placed");
     if (e?.type !== "placed") return null;
-    afterPlace(this.help, this.session!, this.rules!, this.view, e.id, (text) => this.hud?.message(text, "info"));
+    afterPlace(this.placingHelp, this.session!, this.rules!, this.view, e.id, (text) => this.hud?.message(text, "info"));
     return { id: e.id, build: a.build, x: a.x, y: a.y, r: this.turn, cells: a.cells ?? [] };
   }
 
