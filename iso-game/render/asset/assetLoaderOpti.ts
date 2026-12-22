@@ -13,7 +13,8 @@ import {
   TypeAssetImageConfig,
 } from "@iso-engine/asset/sheetConfig.ts";
 import { ASSET_CELL_H, ASSET_CELL_W } from "@iso-engine/config/paths.ts";
-import { canvasFilterStrToValue, colorVariation } from "./assetUtils.ts";
+import { colorVariation } from "./assetUtils.ts";
+import { canvasFilterStrToValue } from "@iso-engine/asset/assetFilter.ts";
 import { log } from "@iso-engine/core/log.ts";
 
 export type TypeAsset = {

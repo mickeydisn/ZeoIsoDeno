@@ -81,6 +81,10 @@ check-deps: 20 → 15 links, 66 → 61 imports.
 
 ---
 
+**Done (22/12/2026), assetFilter.** The pure filter functions are in `libs/engine/asset/assetFilter.ts`
+(the game, the Map Generator and `iso-game/3d/flora.ts` import them there). The canvas part stays
+with each side: `assetUtils.ts` (game), `libs/web/asset/colorVariation.ts` (tools).
+
 ## Step 3b. Isolate the 3D (R16, R17) — owner, 19/12/2026 — DONE 22/12/2026
 
 The owner's last word (22/12/2026) replaces the `iso-3d/`, `libs/3d-web/`, `libs/3d-engine/` idea: what only the 3D

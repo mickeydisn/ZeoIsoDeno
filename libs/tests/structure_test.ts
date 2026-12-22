@@ -12,7 +12,6 @@ import { brokenImports } from "../../.agent/cleaner/check-deps.ts";
 /** Broken imports still left (19/12/2026), `file  =>  target`. */
 const KNOWN: string[] = [
   "apps/asset-voxel-env/tools/format.ts  =>  iso-config/asset-voxel-env",
-  "apps/generator-map/web/ui/assetThumbs.ts  =>  iso-game/render/asset/assetUtils.ts",
   // The tests of the buildings read the real files, in one place.
   "libs/engine/generator/building/tests/buildings.ts  =>  iso-config",
   "libs/engine/generator/building/tests/recipe_compile_test.ts  =>  iso-config",
