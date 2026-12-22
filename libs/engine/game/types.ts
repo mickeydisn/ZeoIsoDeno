@@ -122,6 +122,8 @@ export interface ExtractorDef {
   item: string;
   /** Nominal speed while gathering, items per minute. */
   perMin: number;
+  /** Pieces a minute that wild plants give back by themselves once none is left in reach (absent: never). */
+  regrowPerMin?: number;
   /** How many plants of that kind must be alive within `radius` tiles. */
   need: number;
   radius: number;

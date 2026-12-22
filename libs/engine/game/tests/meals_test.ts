@@ -3,7 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { needsWhy } from "../needs.ts";
 import { checkRules } from "../rules.ts";
 import { newGame, reduce } from "../state.ts";
-import type { GameState, Placed } from "../types.ts";
+import type { GameState, Placed, WorldView } from "../types.ts";
 
 const raw = JSON.parse(Deno.readTextFileSync(new URL("./fixtures/rules.json", import.meta.url)));
 const item = (id: string) => ({ ...raw.items[0], id, name: id });
@@ -59,3 +59,19 @@ Deno.test("meal: not enough food at all, nothing is eaten", () => {
   assertEquals(meal([{ id: "bread", n: 2 }]).left("bread"), 2);
 });
 
+Deno.test("wild plants: a post that ran out gets one back now and then, never stops for good", () => {
+  const tree = { x: 2, y: 2, sheet: "VoxTree", label: "vox_tree_oak" };
+  const view: WorldView = { near: () => [tree] };
+  let s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
+  const post = put(s, "woodcut", 0, 0, { empty: "plants_gone" });
+  s.harvested["2,2"] = null;
+  const at = () => s.placed.find((p) => p.id === post.id)!;
+  const n = rules.harvest.find((h) => h.sheet === "VoxTree")!.gives!.n;
+  const wait = (seconds: number) => {
+    for (let t = 0; t < seconds; t++) s = reduce(s, { type: "tick", dt: 1 }, rules, view).state;
+  };
+  wait(n * 15 - 2); // 4 pieces a minute: 15 s a piece
+  assertEquals([s.harvested["2,2"], at().empty], [null, "plants_gone"]);
+  wait(4);
+  assertEquals(["2,2" in s.harvested, at().empty], [false, undefined]);
+});

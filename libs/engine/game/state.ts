@@ -25,7 +25,7 @@ import { cloneForTick } from "./clone.ts";
 import type { Ctx } from "./ctx.ts";
 import { add, canAdd, count, emptyInventory, missing, pay, remove, room } from "./inventory.ts";
 import { centerOf, route, tileKey } from "./graph.ts";
-import { bonusOf, regrowOf, stepNurseries, withFarm } from "./nourriture.ts";
+import { bonusOf, regrowOf, stepNurseries, stepRegrowth, withFarm } from "./nourriture.ts";
 import { stepOrder, updateObjectives } from "./objectives.ts";
 import { buildOf, harvestRuleFor, itemOf, nameOf, postRule, recipeOf, say, unlockOf } from "./rules.ts";
 import { made, prune, unused, used } from "./stats.ts";
@@ -813,6 +813,7 @@ function tick(c: Ctx, dt: number) {
     stepRites(c, step);
     stepPower(c, step); // machines: fuel, then belts and robots after the people
     stepNurseries(c, step, fedFactor(s, rules));
+    stepRegrowth(c, step);
     stepCitizens(c, step);
     stepRobots(c, step);
     stepBelts(c, step);

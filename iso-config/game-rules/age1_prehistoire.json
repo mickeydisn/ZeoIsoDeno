@@ -374,7 +374,7 @@
       "seconds": 3,
       "cost": [{ "id": "wood", "n": 5 }, { "id": "rope", "n": 2 }],
       "places": 3,
-      "extractor": { "item": "wood", "perMin": 12, "need": 6, "radius": 5 }
+      "extractor": { "item": "wood", "perMin": 12, "regrowPerMin": 4, "need": 6, "radius": 5 }
     },
     {
       "id": "stonepicker",
