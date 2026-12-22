@@ -116,6 +116,8 @@ const groups: Record<string, () => Promise<void>> = {
     if (await page.$(".mp-trade")) await js("(() => { const j = globalThis.__jeu, s = j.session.state, b = document.querySelector('.mp-trade'); s.player = null; s.inventory = { size: 30, slots: j.rules.neighbours.find(v => v.id === b.dataset.id).wants.map(w => ({ ...w })) }; b.click(); })()");
     await wait(600);
     check("trade done", await js("JSON.stringify(globalThis.__jeu.session.state.inventory)") !== before, await text(".dk-msg"));
+    await advance(9);
+    await wait(600);
     // a town far enough, clicked on the map
     const box = await (await page.$(".mp-canvas"))!.boundingBox();
     for (const [fx, fy] of [[0.2, 0.2], [0.8, 0.25], [0.2, 0.8], [0.75, 0.75], [0.5, 0.1]]) {
@@ -133,6 +135,27 @@ const groups: Record<string, () => Promise<void>> = {
     await wait(800);
     check("layer and the list of what stands still", !!(await page.$(".mp-side h3")), await text(".mp-side"));
     await shot("carte-couche");
+    // a workshop with nothing to work on: it is listed, and "Y aller" leads there
+    await js(`(() => { const j = globalThis.__jeu, s = j.session.state, def = j.rules.builds.find(b => b.workshop);
+      const x = Math.round(s.player?.x ?? 0) + 10, y = Math.round(s.player?.y ?? 0) + 4;
+      s.placed.push({ id: s.nextId++, build: def.id, x, y, r: 0, cells: [{ x, y }], built: true, progress: 1, store: [], input: [], worker: null, supply: null }); })()`);
+    await wait(2500);
+    await click('.mp-tabs [data-layer="production"]');
+    await wait(1200);
+    check("a blockage is listed with Y aller", !!(await page.$(".mp-go")), await text(".mp-side"));
+    await shot("carte-blocage");
+    if (await page.$(".mp-go")) await click(".mp-go");
+    await wait(800);
+    await click(".dk-close");
+    await page.keyboard.press("KeyE");
+    await wait(900);
+    for (const cell of await page.$$(".jeu-bag .cell[data-build]")) {
+      await cell.hover();
+      await wait(150);
+      if ((await text(".jeu-bag .info-box")).includes("par minute")) break;
+    }
+    check("rates per minute in a tooltip", (await text(".jeu-bag")).includes("par minute"), await js("document.querySelector('.jeu-bag .info-box')?.textContent ?? ''"));
+    await shot("debits");
   },
   async build() {
     await title();
