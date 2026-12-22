@@ -1,6 +1,6 @@
 /**
  * Pictures of a town the robot built by playing (a kept game, *.json.gz of apps/game-rules/tests/checkpoints/):
- * the usual zoom in its middle, wider, wider still. The robot plays on a map of its own: the town is moved to the
+ * the usual zoom in its middle, then the view from the sky. The robot plays on a map of its own: the town is moved to the
  * arrival place of the real one, so a building may stand on a slope or in water. The light server must run (serveur.ts).
  *   deno run -A --no-lock town.ts <port> <kept game> <folder of the pictures>
  */
@@ -46,12 +46,14 @@ try {
     const s = (globalThis as any).__jeu.session.state;
     s.time = Math.ceil(s.time / 1440) * 1440 + 180;
   });
-  for (const [name, dist] of [["near", 0], ["wide", 34], ["town", 62]] as const) {
-    if (dist) await p.evaluate((d: number) => ((globalThis as any).__w3d.player.top.distance = d), dist);
-    await wait(name === "near" ? 14000 : 9000);
+  const shot = async (name: string, ms: number) => {
+    await wait(ms);
     await p.screenshot({ path: `${out}/${name}.png` as any });
     console.log("OK", name, await p.evaluate(() => (globalThis as any).__jeu.works.shown.size), "drawn");
-  }
+  };
+  await shot("near", 8000);
+  await p.evaluate(() => (globalThis as any).__w3d.toSatellite());
+  await shot("sky", 9000);
 } finally {
   await b.close();
 }
