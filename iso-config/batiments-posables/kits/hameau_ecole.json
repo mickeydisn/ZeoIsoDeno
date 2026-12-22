@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "hameau",
+  "style": "lowpoly",
+  "description": "Age 2: log benches in a circle round a small fire, a standing stone carved on its south face under a hide awning with four coloured pennants, a shelf of vials in four colours, a crate of vials (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "ecole"
+  }
+}

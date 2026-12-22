@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "bourg",
+  "style": "lowpoly",
+  "description": "Age 3: a round stone tower with a conical tile roof, a copper still on its brick furnace, vials in the four colours on a shelf, herbs drying, crates of vials (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "alchimiste"
+  }
+}

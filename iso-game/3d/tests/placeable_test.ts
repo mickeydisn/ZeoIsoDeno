@@ -2,7 +2,7 @@
 import { assert, assertEquals, assertNotEquals } from "@std/assert";
 import { generateWithRetries } from "@iso-engine/generator/building/place.ts";
 import { footprint, footprintSize, placeable, PLACEABLES, variantOf } from "../placeable.ts";
-import { AGE2, PLACEABLE_DATA } from "../placeableData.ts";
+import { AGE2, AGE3, PLACEABLE_DATA } from "../placeableData.ts";
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];
 
@@ -61,7 +61,8 @@ Deno.test("posables : les JSON de iso-config/batiments-posables sont ceux de pla
 
 Deno.test("posables âge 2 : 6 000 triangles au plus, 3 variantes qui ne se ressemblent pas, le remplissage fait grandir le tas", () => {
   const at = { x: 0, y: 0, r: 0 };
-  assertEquals(AGE2.length, 17);
+  // 17 first ones, then the school, the mortar and the redrawn great hall
+  assertEquals(AGE2.length, 20);
   for (const id of AGE2) {
     const tri = (seed: number, fill?: number) => placeable(id, { ...at, seed, fill }).index.length / 3;
     for (const seed of SEEDS) assert(tri(seed, 100) <= 6000, `${id} : ${tri(seed, 100)} triangles`);
@@ -85,4 +86,19 @@ Deno.test("posables âge 2 : la cabane 2 × 3 ne tourne que par demi-tours (elle
   const a = placeable("cabane_a", { x: 0, y: 0, r: 1, seed: 1 }), b = placeable("cabane_a", { x: 0, y: 0, r: 0, seed: 1 });
   assertEquals([...a.positions], [...b.positions]);
   assertNotEquals([...placeable("cabane_a", { x: 0, y: 0, r: 2, seed: 1 }).positions], [...b.positions]);
+});
+
+Deno.test("posables ages 3 to 5: 6000 triangles at most, relics and walls included", () => {
+  for (const id of AGE3) {
+    for (const seed of SEEDS) {
+      const tri = placeable(id, { x: 0, y: 0, r: 0, seed, fill: 100 }).index.length / 3;
+      assert(tri <= 6000, `${id}: ${tri} triangles`);
+    }
+  }
+});
+
+Deno.test("windmill: the sails are a moving part, apart from the tower", () => {
+  const m = placeable("moulin_vent", { x: 0, y: 0, r: 0, seed: 1, split: true });
+  assertEquals(m.moving?.length, 1);
+  assert(m.moving![0].index.length > 0);
 });

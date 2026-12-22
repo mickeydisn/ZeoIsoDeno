@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "bourg",
+  "style": "lowpoly",
+  "description": "Age 3: two storeys of pale plaster and dark beams, a tile roof, a brick chimney, a cabbage garden and a well. 3 x 3, door to the south.",
+  "palette": {},
+  "params": {
+    "piece": "maison_colombages"
+  }
+}

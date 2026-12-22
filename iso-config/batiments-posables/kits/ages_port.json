@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "ages",
+  "style": "lowpoly",
+  "description": "Age 5: a stone quay, a plank pier, a treadwheel crane and a boat.",
+  "palette": {},
+  "params": {
+    "piece": "port"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "ages",
+  "style": "lowpoly",
+  "description": "Age 4: a vat of white pulp, a screw press, white sheets drying on racks, reams of paper.",
+  "palette": {},
+  "params": {
+    "piece": "papeterie"
+  }
+}

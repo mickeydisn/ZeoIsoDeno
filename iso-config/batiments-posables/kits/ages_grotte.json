@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "ages",
+  "style": "lowpoly",
+  "description": "A mound of rocks with a dark mouth, an old relic.",
+  "palette": {},
+  "params": {
+    "piece": "grotte"
+  }
+}

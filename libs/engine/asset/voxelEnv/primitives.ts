@@ -9,6 +9,8 @@ import type { BlobPrim, BoxPrim, ColorRole, FrustumPrim, HullPrim, LathePrim, Pl
 export interface Face {
   pts: Vec3[];
   role: ColorRole;
+  /** The moving part it belongs to (see Placement.part). */
+  part?: number;
 }
 
 // ---------- vectors ----------
@@ -79,7 +81,7 @@ function place(prim: Primitive, faces: Vec3[][]): Face[] {
   const at = placer(prim), flip = mirrored(prim);
   return faces.map((f) => {
     const pts = f.map(at);
-    return { pts: flip ? pts.reverse() : pts, role: prim.role };
+    return prim.part ? { pts: flip ? pts.reverse() : pts, role: prim.role, part: prim.part } : { pts: flip ? pts.reverse() : pts, role: prim.role };
   });
 }
 

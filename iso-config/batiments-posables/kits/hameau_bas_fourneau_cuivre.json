@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "hameau",
+  "style": "lowpoly",
+  "description": "Age 3: like the iron bloomery with a redder clay tower; orange copper ore with green stones, orange ingots (fill), green slag. 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "bas_fourneau_cuivre"
+  }
+}

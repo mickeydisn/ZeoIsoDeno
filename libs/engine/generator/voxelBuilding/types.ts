@@ -115,6 +115,8 @@ export interface ColoredFace {
   color: Vec3;
   /** What it is made of, when its kit says it. */
   material?: Material;
+  /** The moving part it belongs to (1, 2, ...), none if fixed. */
+  part?: number;
 }
 
 /** A row of a look's sheet: one level slice of one variant of one tile type. */
