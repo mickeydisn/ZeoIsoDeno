@@ -66,8 +66,10 @@ import { substeps } from "../../../libs/web/gameUi/day/speed.ts";
 import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
 import { OutingView } from "../../../libs/web/gameUi/outingView.ts";
 import { OutingScene } from "./outingScene.ts";
+import { startSpot } from "./startSpot.ts";
 import { outingNow } from "@iso-engine/game/outings.ts";
 import { visitNow } from "@iso-engine/game/visits.ts";
+import { flyToBag } from "../../../libs/web/gameUi/flyReward.ts";
 import { momentsOf } from "../../../libs/web/gameUi/moments.ts";
 import { buildIconUrl } from "../../../libs/web/gameUi/buildIcons.ts";
 import { iconUrl } from "../../../libs/web/gameUi/icons.ts";
@@ -148,6 +150,7 @@ export class GameView {
   /** The site the held click is building. */
   private working: number | null = null;
   private workT = 0;
+  private flewAt = 0;
   private syncT = 0;
   private ghostKey = "";
   private ghostWhy = "";
@@ -270,7 +273,7 @@ export class GameView {
     if (this.session?.worldId !== id) {
       this.session?.save();
       const pos = this.scene.player.pos;
-      this.session = new GameSession(this.whole ??= structuredClone(this.rules), id, this.free ? freeStore(this.store) : this.store, this.view, { start: { x: pos.x, y: pos.z }, wreck: true });
+      this.session = new GameSession(this.whole ??= structuredClone(this.rules), id, this.free ? freeStore(this.store) : this.store, this.view, { start: startSpot({ x: pos.x, y: pos.z }, this.view), wreck: true });
       this.session.onEvents = (events, action) => this.events(events, action);
       this.showPlanet();
       if (this.free) unlockAll(this.session);
@@ -794,6 +797,7 @@ export class GameView {
           break;
         case "gain":
           hud.gain(e.item, e.n);
+          this.flyFromMouse(e.item);
           break;
         case "refused":
           if (e.reason !== "gesture_busy") hud.message(e.text, "bad");
@@ -803,7 +807,8 @@ export class GameView {
           break;
         case "objectiveDone": {
           const o = this.rules.objectives.find((x) => x.id === e.id);
-          if (o) hud.celebrate(o.text);
+          // what was done, not how to do it
+          if (o) hud.celebrate(o.text.split(" : ")[0], "Fait !");
           break;
         }
         case "byproductNear":
@@ -901,7 +906,7 @@ export class GameView {
     } else hud.prompt("");
     this.clearTheWay();
     if (!this.free) this.goOut(s, rules, me, dt);
-    if (!this.free) this.tutorial?.update(s.state, this.inHand(), (g) => this.guide.of(g, s.state, rules));
+    if (!this.free) this.tutorial?.update(s.state, this.inHand(), (g) => this.guide.of(g, s.state, rules, this.view));
   }
 
   /** The outing of the moment (for the trials too). */
@@ -909,9 +914,18 @@ export class GameView {
     return this.session && this.rules ? outingNow(this.session.state, this.rules, this.view) : null;
   }
 
+  /** What was just picked leaves the mouse for the bag (one flight at a time). */
+  private flyFromMouse(item: string): void {
+    const now = performance.now(), r = this.canvas.getBoundingClientRect();
+    if (now - this.flewAt < 450) return;
+    this.flewAt = now;
+    flyToBag(this.hud!.root, { x: this.aiming.mouse.x - r.left, y: this.aiming.mouse.y - r.top }, item);
+  }
+
   /** The outing of the moment: its thing in the world, its mark, and its steps done on the spot. */
   private goOut(s: GameSession, rules: Rules, me: { x: number; y: number }, dt: number): void {
-    const o = outingNow(s.state, rules, this.view), k = this.world.tileShift / 2;
+    const o = this.tutorial?.learning ? null : outingNow(s.state, rules, this.view), k = this.world.tileShift / 2;
+    this.host.classList.toggle("jeu-learning", !!this.tutorial?.learning);
     if (!this.outingScene) {
       this.outingScene = new OutingScene(this.scene.realMaterial, (x, z) => this.world.groundAt(x, z)?.y ?? 0, k);
       this.works.group.add(this.outingScene.group);
