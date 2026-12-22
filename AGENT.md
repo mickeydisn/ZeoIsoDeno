@@ -13,6 +13,8 @@ libs/server/   server helpers for the apps (Deno-only)
 Structure rules (who may import whom, where a new file goes, the 3D kept on
 top of the 2D): `.agent/cleaner/SKILL-clean-structure.md`.
 
+Tools and modules added since `c19e6a22b`: `documents/what-was-added.md`.
+
 ## The contract between `@iso-engine/` and `iso-game/`
 
 **`@iso-engine/`** — *what the game and the editors both need.* Pure

@@ -1,0 +1,22 @@
+# Browser trials
+
+Scripts that drive the real game in a browser and check what the player sees.
+
+## Run them
+All of them, one after the other (starts and stops its own light server):
+
+    deno run -A --no-lock apps/game-world3d/essai/all.ts [port] [shots folder]
+
+One by one: start `serveur.ts "<repository>" <port>`, then
+`deno run -A --no-lock apps/game-world3d/essai/<trial>.ts <port> <folder>`.
+
+| Kind | Files |
+|---|---|
+| Checks | `jouer`, `gestes`, `machines`, `collisions`, `menus`, `capsule`, `tuto`, `commandes` (part of `menus`), `construire` (partly out of date) |
+| Picture boards | `planche` (one building), `chemin`, `cycle` (day and seasons), `portee` |
+| Speed | `fps`, `mesure`, `conso` |
+| Shared | `lib.ts`, `serveur.ts`, `atelier.html` (page that shows the boards) |
+
+`serveur.ts` adds `globalThis.__w3d` and `globalThis.__jeu` to the page so a
+trial can look inside; the game code is not changed. The boards folder is set by
+the `ZEO_PLANCHES` environment variable.
