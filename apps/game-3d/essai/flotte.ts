@@ -10,7 +10,7 @@ await Deno.mkdir(out, { recursive: true });
 const b = await launch();
 try {
   const p = await b.newPage();
-  await p.setViewport({ width: 1600, height: 900 });
+  await p.setViewport({ width: 1600, height: 900, deviceScaleFactor: 2 });
   p.on("pageerror", (e: any) => console.log("ERREUR PAGE", e.message));
   p.on("console", (m: any) => m.type() === "error" && console.log("CONSOLE", m.text().slice(0, 300)));
   await p.evaluateOnNewDocument(() => (localStorage.clear(), localStorage.setItem("zeoiso-tuto", "1")));
@@ -44,22 +44,28 @@ try {
     };
     tick();`);
   const view = (dist: number) => run(`const s = w.__spot; w.controls.target.set(s.x, s.y, s.z); w.camera.position.set(s.x, s.y + ${dist} * 0.82, s.z + ${dist} * 0.57); w.controls.update();`);
-  const scene = async (name: string, boats: unknown, dist: number, hour: number) => {
+  const scene = async (name: string, boats: unknown, dist: number, hour: number, width = 420) => {
     await run(`w.__boats = ${JSON.stringify(boats)}; (w.__clock ??= w.setClock).call(w, ${hour}, 1); w.setClock = () => {};`);
     await view(dist);
-    await wait(5000);
-    await p.screenshot({ path: `${out}/${name}.png` as any });
+    await wait(9000);
+    // the part of the screen round the boats, at twice the pixels
+    const c = await run(`const s = w.__spot, v = w.controls.target.clone().set(s.x, s.y, s.z).project(w.camera); return { x: (v.x + 1) * 800, y: (1 - v.y) * 450 };`) as { x: number; y: number };
+    const height = width * 0.56;
+    await p.screenshot({ path: `${out}/${name}.png` as any, clip: { x: Math.max(0, c.x - width / 2), y: Math.max(0, c.y - height / 2), width, height } });
     console.log("shot", name);
   };
-  const three = [["radeau", -3.8, 1.2, 0x8c6640, "logs"], ["voilier", 0, -0.6, 0xc3ae86, "sacks"], ["vapeur", 4.4, 1.6, 0x3b3835, "lumps"]];
-  await scene("trois-jour", three, 12, 13);
-  await scene("trois-nuit", three, 12, 23);
+  const three = [["radeau", -3.6, 1, 0x8c6640, "logs"], ["voilier", 0, -0.6, 0xc3ae86, "sacks"], ["vapeur", 3.8, 1.4, 0x3b3835, "lumps"]];
   const all = [
     ["radeau", -4.6, -2.2, 0x8c6640, "logs"], ["pirogue", -1.6, -2.4], ["barque_peche", 1.3, -2.3, 0x85603c, "casks"], ["voilier", 5, -2.1, 0xc3ae86, "sacks"],
     ["peniche", -3.6, 1.6, 0x9a9488, "lumps"], ["vapeur", 0.8, 1.8, 0x3b3835, "lumps"], ["cargo", 5.6, 1.6, 0xa98a58, "crates"],
   ];
-  await scene("flotte-jour", all, 15.5, 13);
-  await scene("flotte-nuit", all, 15.5, 23);
+  // the first view comes out of the fade of the free view: let it pass
+  await view(18);
+  await wait(8000);
+  await scene("flotte-jour", all, 18, 13, 1450);
+  await scene("flotte-nuit", all, 18, 23, 1450);
+  await scene("trois-jour", three, 15, 13, 1150);
+  await scene("trois-nuit", three, 15, 23, 1150);
 } finally {
   await b.close();
 }

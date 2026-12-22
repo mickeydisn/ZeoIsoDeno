@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { pathLength, type Point, pointAt } from "./path.ts";
 
-const FOAM = 600, PUFFS = 200;
+const FOAM = 1200, PUFFS = 200;
 
 const soft = (geometry: THREE.BufferGeometry, color: number, opacity: number, count: number): THREE.InstancedMesh => {
   const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshLambertMaterial({ color, transparent: true, opacity, depthWrite: false }), count);
@@ -17,7 +17,7 @@ const soft = (geometry: THREE.BufferGeometry, color: number, opacity: number, co
 
 export class MoverFx {
   readonly group = new THREE.Group();
-  private foam = soft(new THREE.CircleGeometry(1, 7).rotateX(-Math.PI / 2), 0xdbe6e4, 0.3, FOAM);
+  private foam = soft(new THREE.CircleGeometry(1, 7).rotateX(-Math.PI / 2), 0xdbe6e4, 0.2, FOAM);
   private puffs = soft(new THREE.IcosahedronGeometry(1, 1), 0x8d8780, 0.35, PUFFS);
   private m = new THREE.Matrix4();
   private q = new THREE.Quaternion();
@@ -37,13 +37,13 @@ export class MoverFx {
   wake(points: Point[], t: number, length: number, beam: number, time: number): void {
     const all = pathLength(points);
     if (!all) return;
-    for (let i = 0; i < 9; i++) {
-      const k = (i + (time * 1.6) % 1) / 9, back = length * 0.4 + k * (1.2 + length * 0.7);
+    for (let i = 0; i < 18; i++) {
+      const k = (i + (time * 3.2) % 1) / 18, back = length * 0.4 + k * (1.2 + length * 0.7);
       const share = t - back / all;
       if (share <= 0) break;
-      const p = pointAt(points, share), sx = Math.sin(p.yaw), sz = Math.cos(p.yaw), open = beam * 0.45 + k * 0.55, r = 0.09 * (1 - k * 0.6) + 0.02;
-      for (const s of [-1, 1]) this.disc(this.foam, p.x + s * sx * open, p.y + 0.025, p.z + s * sz * open, r * 1.9, r, r * 0.7, p.yaw - s * 0.35);
-      if (i < 5) this.disc(this.foam, p.x + sx * Math.sin(i * 7) * 0.08, p.y + 0.02, p.z + sz * Math.sin(i * 5) * 0.08, r * 1.6, r, beam * 0.22 * (1 - k), p.yaw);
+      const p = pointAt(points, share), sx = Math.sin(p.yaw), sz = Math.cos(p.yaw), open = beam * 0.45 + k * 0.55, r = 0.045 * (1 - k * 0.6) + 0.012;
+      for (const s of [-1, 1]) this.disc(this.foam, p.x + s * sx * open, p.y + 0.025, p.z + s * sz * open, r * 3.4, r, r * 0.8, p.yaw - s * 0.3);
+      if (i < 9) this.disc(this.foam, p.x + sx * Math.sin(i * 7) * 0.08, p.y + 0.02, p.z + sz * Math.sin(i * 5) * 0.08, r * 1.6, r, beam * 0.22 * (1 - k), p.yaw);
     }
   }
 
