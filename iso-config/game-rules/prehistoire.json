@@ -1516,6 +1516,25 @@
         "inCap": 16,
         "outCap": 12
       }
+    },
+    {
+      "id": "quarry",
+      "name": "Carrière",
+      "building": "poste_pierres",
+      "look": "poste_pierres",
+      "role": "post",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 3 }],
+      "places": 4,
+      "extractor": {
+        "item": "stone",
+        "perMin": 10,
+        "need": 4,
+        "radius": 4,
+        "vein": "vox_ore_stone",
+        "fewCode": "few_vein"
+      }
     }
   ],
   "objectives": [
@@ -2791,7 +2810,9 @@
     "item_use_pot": "Un pot d'argile : le moulin et le four à pain en demandent.",
     "item_use_hinge": "Une charnière : portes et volets de la maison à colombages et de l'entrepôt.",
     "item_use_wheel": "Une roue : la roue à eau en demande deux.",
-    "item_use_lamp": "Une lampe à huile : le scriptorium en demande pour lire le soir."
+    "item_use_lamp": "Une lampe à huile : le scriptorium en demande pour lire le soir.",
+    "few_vein": "Pas assez de filon de pierre autour : {n} cases sur {need}.",
+    "vein_empty": "Filon vide : plus de {item} sous la carrière. Pose-la sur un autre filon."
   },
   "start": { "wreck": { "build": "capsule", "dx": 2, "dy": 0 } }
 }
