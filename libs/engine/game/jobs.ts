@@ -3,7 +3,7 @@
  * a post delivers to, and why a citizen cannot take a job.
  */
 import type { Ctx } from "./ctx.ts";
-import { buildOf, goneCode, nameOf } from "./rules.ts";
+import { buildOf, goneCode, goneWhy } from "./rules.ts";
 import { accepts, crewOf, isOff, priorityOf, wantedOf } from "./conf.ts";
 import { depotRoom, fullWhy, goTo, nearestOf, routeBetween, spanBetween, why } from "./walking.ts";
 import { centerOf } from "./graph.ts";
@@ -53,7 +53,7 @@ function cannotTake(c: Ctx, cit: Citizen, post: Placed): { why: Why } | { depot:
   const ex = def.extractor!;
   if (post.supply !== null && post.supply < ex.need) return { why: why(ex.fewCode ?? "few_trees", { n: post.supply, need: ex.need }) };
   const gone = goneCode(ex); // a seed on its way keeps the plant post waiting
-  if (post.empty === gone && !(gone === "plants_gone" && seedComing(c, centerOf(post), ex.radius, ex.item))) return { why: why(gone, { item: nameOf(c.rules, ex.item) }) };
+  if (post.empty === gone && !(gone === "plants_gone" && seedComing(c, centerOf(post), ex.radius, ex.item))) return { why: goneWhy(c.rules, ex) };
   const depot = bestDepotAny(c, post.id, ex.item);
   if (!depot) return { why: noDepotWhy(c, post.id, ex.item) };
   return { depot };

@@ -124,6 +124,8 @@ export interface ExtractorDef {
   perMin: number;
   /** Pieces a minute that wild plants give back by themselves once none is left in reach (absent: never). */
   regrowPerMin?: number;
+  /** Ore: pieces a minute that a worked-out seam still gives, for ever, in small pockets (absent: the mine is dead). */
+  restPerMin?: number;
   /** How many plants of that kind must be alive within `radius` tiles. */
   need: number;
   radius: number;

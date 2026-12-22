@@ -9,7 +9,8 @@
  */
 import { count } from "./inventory.ts";
 import { centerOf, newGraphIndex, route, tileKey } from "./graph.ts";
-import { buildOf, postRule } from "./rules.ts";
+import { buildOf, goneCode, goneWhy, nameOf, postRule } from "./rules.ts";
+import { POCKET } from "./nourriture.ts";
 import { perMinute } from "./stats.ts";
 import { placesOf, trafficAt, wantedOf } from "./conf.ts";
 import { type BeltFlow, beltFlows, generatorWhy, jamWhy, nextVein } from "./flowsMachines.ts";
@@ -146,12 +147,20 @@ export function majorityOf(p: Placed): string | null {
   return best;
 }
 
+/** A mine that will soon live on what its seam gives slowly, or already does: a warning, it goes on. */
+function seamWhy(rules: Rules, def: BuildDef | undefined, pieces?: number): Why | null {
+  const ex = def?.extractor;
+  if (!ex?.restPerMin || pieces === undefined) return null;
+  if (pieces <= POCKET) return goneWhy(rules, ex);
+  return pieces < ex.perMin * placesOf(def!) * 5 ? { code: "seam_low", vars: { n: Math.round(pieces), item: nameOf(rules, ex.item) } } : null;
+}
+
 /** How many people work at the building and how many are wanted; "crew_short" when the missing ones cannot come (everyone has a job). */
 function buildingFlow(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn, view?: WorldView): BuildingFlow {
   const core = buildingFlowCore(s, rules, p, routeOf, view);
   const def = buildOf(rules, p.build);
   // machines: a warning that does not stop the building (short of power, a jam at its door)
-  const warn = core.status === "ok" && !core.why ? powerWhy(s, rules, p) ?? jamWhy(s, rules, p) : null;
+  const warn = core.status === "ok" && !core.why ? powerWhy(s, rules, p) ?? jamWhy(s, rules, p) ?? seamWhy(rules, def, core.left?.pieces) : null;
   const next = def?.extractor?.vein && p.built && view?.near ? nextVein(s, rules, p, def.extractor, view) : null;
   const f: BuildingFlow = { ...core, ...(warn ? { why: warn } : {}), ...(next ? { next } : {}) };
   if (!def || !p.built || placesOf(def) < 1) return f;
@@ -189,6 +198,7 @@ function buildingFlowCore(s: GameState, rules: Rules, p: Placed, routeOf: RouteF
   if (empty) return stopped(empty);
   if (def?.role === "post") {
     // no plant to take: say so first (the worker, if any, waits or has left)
+    if (p.empty && def.extractor && p.empty === goneCode(def.extractor)) return stopped(goneWhy(rules, def.extractor));
     if (p.empty) return stopped({ code: p.empty, vars: { item: rules.items.find((i) => i.id === def.extractor?.item)?.name ?? "" } });
     const crew = s.citizens.filter((z) => z.job === p.id);
     if (crew.length) return crew.every((z) => z.why) ? stopped(crew[0].why!) : ok; // stopped only when nobody can work

@@ -7,6 +7,7 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
+import { parse } from "@iso-engine/game/save.ts";
 import { playthrough } from "../tools/playthrough.ts";
 import { keptGames, recall } from "../tools/robot/checkpoints.ts";
 import { realWorld } from "../tools/robot/world.ts";
@@ -32,7 +33,7 @@ Deno.test("full game: the kept games are there (without them, no age after the f
 for (const name of keptGames().filter((n) => n.startsWith("age"))) {
   Deno.test(`full game: ${name}, ${SLICE} minutes from the kept game: the village works, makes things and loses nobody`, () => {
     const from = recall(rules, name);
-    const before = playthrough(rules, world, { from, minutes: 0.01 }).player.s;
+    const before = parse(from.save).state!;
     const { player, result } = playthrough(rules, world, { from, minutes: SLICE });
     const made = (s: typeof before) => Object.values(s.stats.produced).reduce((n, x) => n + x, 0);
     assert(!result.startsWith("stuck"), result);

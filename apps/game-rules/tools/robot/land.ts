@@ -22,6 +22,7 @@ export class Land {
   readonly bad = new Set<string>();
   private sizes = new Map<string, { w: number; h: number }>();
   private far = new Map<string, Point | null>();
+  private turn = -1;
 
   constructor(private p: Player) {}
 
@@ -34,26 +35,30 @@ export class Land {
     return s;
   }
 
-  /** The best place for `item`: a rich patch, as near the camp as possible (known from the map). */
+  /** The best place for `item`: a rich patch, as near the camp as possible, where something is left (looked at again every ten minutes). */
   source(item: string): Point | null {
+    const { p } = this, turn = Math.floor(p.s.time / 600);
+    if (turn !== this.turn) [this.turn, this.far] = [turn, new Map()];
     let at = this.far.get(item);
     if (at !== undefined) return at;
     at = null;
     let best = -Infinity;
-    for (const q of this.p.world.of(item)) {
+    for (const q of p.world.of(item)) {
       const d = dist(q, this.camp);
       if (d > 280 || (q.x + q.y) % 2) continue;
-      const worth = Math.min(30, this.p.world.density(item, q.x, q.y, 5)) * 4 - d;
+      const left = p.world.around(q.x, q.y, 5).filter((z) => z.item === item && p.s.harvested[key(z.x, z.y)] !== null).length;
+      const worth = Math.min(30, left) * 4 - d - (left < 4 ? 500 : 0);
       if (worth > best) [best, at] = [worth, { x: q.x, y: q.y }];
     }
     this.far.set(item, at);
     return at;
   }
 
-  /** The nearest free place for `def` around `at`, with the streets it needs. */
-  spot(def: BuildDef, at: Point, outpost = false): Spot | null {
+  /** The nearest free place for `def` around `at`, with the streets it needs. `to`: see `polePlace`. */
+  spot(def: BuildDef, at: Point, outpost = false, to?: Point): Spot | null {
     const { p } = this, { w, h } = this.size(def), taken = new Set<string>();
     for (const q of p.s.placed) for (const c of q.cells) taken.add(key(c.x, c.y));
+    if (to) return this.polePlace(def, at, to, taken);
     const across = (n: number) => Math.ceil((n + 1) / PITCH), nx = across(w), ny = across(h);
     const near = def.near && p.all(def.near.of).find((q) => q.built);
     const from = near ? { x: near.x, y: near.y } : at;
@@ -92,6 +97,20 @@ export class Land {
           if (!road) continue;
           [best, worth] = [{ x, y, cells, road }, value];
         }
+      }
+    }
+    return best;
+  }
+
+  /** A pole needs no street: any free tile, in reach of the pole at `at` and the nearest to `to`. */
+  private polePlace(def: BuildDef, at: Point, to: Point, taken: Set<string>): Spot | null {
+    const { p } = this, reach = def.pole!.radius * 2 - 1.5;
+    let best: Spot | null = null, left = dist(at, to) - 1;
+    for (let x = Math.ceil(at.x - reach); x <= at.x + reach; x++) {
+      for (let y = Math.ceil(at.y - reach); y <= at.y + reach; y++) {
+        const cells = [{ x, y }], d = dist({ x, y }, to);
+        if (d >= left || dist({ x, y }, at) > reach || x % PITCH === 0 || y % PITCH === 0 || taken.has(key(x, y)) || p.s.paths[key(x, y)] || this.bad.has(`${def.id} ${x},${y}`) || !revealed(p.s, p.rules, x, y) || p.world.view.blocked!(cells)) continue;
+        [best, left] = [{ x, y, cells, road: [] }, d];
       }
     }
     return best;

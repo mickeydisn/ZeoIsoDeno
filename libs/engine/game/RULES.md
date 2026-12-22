@@ -53,6 +53,9 @@ One module each; a rules file that gives none of these numbers plays as before.
 - **Belts** (`belts.ts`): directed as drawn, from the output of the building at the start to the input or reserve at the end,
   `settings.beltPerMin`, no citizen, electric power at one end (`beltPower`). `belt_no_source`, `belt_no_target`, `no_power`.
 - **Trails** (`traffic.ts`): with `settings.trailSteps`, a tile walked that often becomes a free dirt path (event `trail`).
+- **Worked-out seams** (`extractor.restPerMin`, `nourriture.ts`): a mine whose ore is all taken still gives that many pieces a
+  minute at most (a quarter of a full crew), in pockets of 24, for ever; a new one must stand on a fresh seam. The flow view
+  warns before (`seam_low`: 5 minutes left) and after (`seam_slow`). Test: `tests/filons_test.ts`.
 - **Upgrade / reconvert** (`upgrade.ts`): `build.upgrades` / `build.reconvert` (empty vein only); pays the new cost minus
   `settings.upgradeBack` of the old; monuments refused. `actionsOf(state, rules, id)` lists what a building offers.
 - **Robot relays** (`robots.ts`): `build.robots` - carriers in `state.robots`, not citizens.

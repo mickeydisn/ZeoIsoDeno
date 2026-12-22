@@ -141,7 +141,7 @@
       "places": 2,
       "workshop": {
         "in": [{ "id": "iron_ingot", "n": 2 }, { "id": "coal", "n": 2 }],
-        "out": [{ "id": "steel", "n": 1 }],
+        "out": [{ "id": "steel", "n": 2 }],
         "seconds": 18,
         "inCap": 12,
         "outCap": 8

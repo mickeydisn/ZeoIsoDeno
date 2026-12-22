@@ -11,6 +11,7 @@
     }
   ],
   "settings": {
+    "fuelCap": 36,
     "nightFrom": 2,
     "nightWork": 0.5,
     "weatherFrom": 2,
@@ -1157,6 +1158,8 @@
     "item_use_wheel": "Une roue : la roue à eau en demande deux.",
     "item_use_lamp": "Une lampe à huile : le scriptorium en demande pour lire le soir.",
     "few_vein": "Pas assez de filon de pierre autour : {n} cases sur {need}.",
+    "seam_low": "Le filon s'épuise : encore {n} {item} ici. Prépare une mine sur un autre filon.",
+    "seam_slow": "Filon épuisé : la mine ne remonte plus que {n} {item} par minute. Un filon plus loin donnera bien plus.",
     "vein_empty": "Filon vide : plus de {item} sous la carrière. Pose-la sur un autre filon.",
     "in_fog": "Cet endroit est encore dans le brouillard : va voir d'abord.",
     "already_found": "Tu l'as déjà trouvé.",
