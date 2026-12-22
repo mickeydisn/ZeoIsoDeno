@@ -12,6 +12,7 @@
  * Older formats: `MIGRATIONS[v]` turns a save of version v into version v + 1. Add one there
  * each time STATE_VERSION grows, and the old saves keep loading.
  */
+import { savedCitizen } from "./saveCitizens.ts";
 import { savedLife, savedSite } from "./lifeSave.ts"; // life systems
 import { isObject } from "../core/json.ts";
 import type { PathTile } from "./types.ts";
@@ -49,10 +50,6 @@ export const MIGRATIONS: Record<number, (raw: Obj) => Obj> = {
 export const serialize = (state: GameState): string => JSON.stringify(state);
 
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
-const PHASES: readonly CitizenPhase[] = [
-  "arriving", "idle", "home", "toPost", "gather", "toPlant", "cut", "fromPlant", "toDepot", "drop",
-  "work", "wait", "toSource", "toWork", "toStore", "handle", "toSite", "build", "fetch", "haul",
-];
 const TILE_KEY = /^-?\d+,-?\d+$/;
 
 export function parse(text: string): { state: GameState | null; problems: string[] } {
@@ -150,6 +147,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       input: stacks(e.input, "placed.input"),
       ...(e.by !== undefined ? { by: stacks(e.by, "placed.by") } : {}),
       worker: isNum(e.worker) ? e.worker : null,
+      ...(typeof e.empty === "string" ? { empty: e.empty } : {}),
       supply: isNum(e.supply) ? e.supply : null,
       ...(cleanConf(e.conf) ? { conf: cleanConf(e.conf) } : {}),
       ...(e.enough === true ? { enough: true as const } : {}),
@@ -163,53 +161,20 @@ export function parse(text: string): { state: GameState | null; problems: string
   // citizens
   const citizens: Citizen[] = [];
   for (const e of Array.isArray(r.citizens) ? r.citizens : []) {
-    if (!isObject(e) || !isNum(e.id) || !isNum(e.x) || !isNum(e.y) || !isNum(e.home) || !placedIds.has(e.home)) {
-      bad("citizens: a citizen was dropped (no home)");
-      continue;
-    }
-    const route = (Array.isArray(e.route) ? e.route : []).map(point).filter((p): p is Point => !!p);
-    const phase = PHASES.includes(e.phase as CitizenPhase) ? e.phase as CitizenPhase : "home";
-    const carry = isObject(e.carry) && typeof e.carry.id === "string" && isNum(e.carry.n) && e.carry.n > 0
-      ? { id: e.carry.id, n: Math.floor(e.carry.n) }
-      : null;
-    // a citizen in the middle of a trip with a broken route just goes home
-    const lost = !route.length && ["arriving", "home", "toPost", "toPlant", "fromPlant", "toDepot", "toSource", "toWork", "toStore", "toSite", "fetch", "haul"].includes(phase);
-    citizens.push({
-      id: e.id,
-      name: typeof e.name === "string" ? e.name : "",
-      home: e.home,
-      job: isNum(e.job) && placedIds.has(e.job) ? e.job : null,
-      depot: isNum(e.depot) && placedIds.has(e.depot) ? e.depot : null,
-      phase: lost ? "home" : phase,
-      x: e.x,
-      y: e.y,
-      carry,
-      route,
-      leg: isNum(e.leg) ? Math.max(0, Math.floor(e.leg)) : 0,
-      timer: isNum(e.timer) ? e.timer : 0,
-      ...(isNum(e.at) ? { at: e.at } : {}),
-      ...(e.pinned === true ? { pinned: true as const } : {}),
-      ...(e.quit === true ? { quit: true as const } : {}),
-      ...(isObject(e.target) && isNum(e.target.x) && isNum(e.target.y) ? { target: { x: e.target.x, y: e.target.y } } : {}),
-      ...(isNum(e.since) ? { since: e.since } : {}),
-      ...(e.stuck === true ? { stuck: true as const } : {}),
-      ...(e.far === true ? { far: true as const } : {}),
-      ...(isNum(e.from) ? { from: e.from } : {}),
-      ...(isObject(e.trip) && isNum(e.trip.work) && (e.trip.source === null || isNum(e.trip.source)) &&
-          (e.trip.item === null || typeof e.trip.item === "string")
-        ? { trip: { work: e.trip.work, source: e.trip.source, item: e.trip.item } }
-        : {}),
-      why: isObject(e.why) && typeof e.why.code === "string" ? { code: e.why.code, ...(isObject(e.why.vars) ? { vars: e.why.vars as Record<string, string | number> } : {}) } : null,
-    });
+    const z = savedCitizen(e, placedIds);
+    if (z) citizens.push(z);
+    else bad("citizens: a citizen was dropped (no home)");
   }
   const citizenIds = new Set(citizens.map((z) => z.id));
+  // the buildings whose worker is gone, or not written at all (a damaged save): the first one of its crew takes the place
+  const orphans = new Set((Array.isArray(r.placed) ? r.placed : []).filter((e) => isObject(e) && e.worker !== null && !citizenIds.has(e.worker as number)).map((e) => (e as Obj).id));
   for (const p of placed) if (p.worker !== null && !citizenIds.has(p.worker)) p.worker = null;
   // the carriers of a relay share the building: only posts and workshops have one worker
   const PORTER_PHASES: readonly CitizenPhase[] = ["wait", "toSource", "toWork", "toStore", "handle"];
   for (const z of citizens) {
     if (z.job === null || PORTER_PHASES.includes(z.phase)) continue;
     const post = placed.find((p) => p.id === z.job)!;
-    if (post.worker === null) post.worker = z.id; // (several people may work at one building: the first one is `worker`)
+    if (post.worker === null && orphans.has(post.id)) post.worker = z.id; // (several people may work at one building: the first one is `worker`)
   }
 
   // the craft queue
@@ -287,10 +252,10 @@ export function parse(text: string): { state: GameState | null; problems: string
     studies: strings(r.studies, "studies").filter((u, i, all) => all.indexOf(u) === i),
     seen: strings(r.seen, "seen"),
     ...(isNum(r.fedUntil) ? { fedUntil: r.fedUntil } : {}),
-    ...(Object.keys(planted).length ? { planted } : {}),
-    ...(Object.keys(traffic).length ? { traffic } : {}),
-    ...(trips.length ? { trips } : {}),
-    ...(Object.keys(kept).length ? { kept } : {}),
+    ...(isObject(r.planted) ? { planted } : {}),
+    ...(isObject(r.traffic) ? { traffic } : {}),
+    ...(Array.isArray(r.trips) ? { trips } : {}),
+    ...(isObject(r.kept) ? { kept } : {}),
     stats: {
       produced: record(st.produced, "stats.produced", isNum, () => true),
       consumed: record(st.consumed, "stats.consumed", isNum, () => true),
