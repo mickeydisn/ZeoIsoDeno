@@ -1,8 +1,8 @@
 import { assert } from "@std/assert";
 
 /** The rules files as written: what the fishing adds is never a dead end. */
-const files = [...Deno.readDirSync(new URL("../../../../iso-config/game-rules/", import.meta.url))].map((e) => e.name).filter((n) => /^age\d+_/.test(n));
-const all = files.map((n) => JSON.parse(Deno.readTextFileSync(new URL(`../../../../iso-config/game-rules/${n}`, import.meta.url))));
+const files = [...Deno.readDirSync(new URL("../../../iso-config/game-rules/", import.meta.url))].map((e) => e.name).filter((n) => /^age\d+_/.test(n));
+const all = files.map((n) => JSON.parse(Deno.readTextFileSync(new URL(`../../../iso-config/game-rules/${n}`, import.meta.url))));
 const list = (key: string) => all.flatMap((f) => f[key] ?? []);
 
 Deno.test("fishing: every new item has a source and a use, every new building its research", () => {

@@ -1,21 +1,21 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { todoOf } from "../todo.ts";
-import { momentsOf } from "../moments.ts";
-import { checkRules, say } from "../../../engine/game/rules.ts";
-import { parse, serialize } from "../../../engine/game/save.ts";
-import { OUTING_EVERY, OUTING_FIRST, outingNow } from "../../../engine/game/outings.ts";
-import { alertsOf } from "../alerts.ts";
-import { iconUrl } from "../icons.ts";
-import { VISIT_EVERY, VISIT_FIRST, VISIT_STAYS, visitNow } from "../../../engine/game/visits.ts";
-import { reduce } from "../../../engine/game/state.ts";
-import { readGameText } from "../../../server/rules/gameRules.ts";
+import { todoOf } from "../../../libs/web/gameUi/todo.ts";
+import { momentsOf } from "../../../libs/web/gameUi/moments.ts";
+import { checkRules, say } from "../../../libs/engine/game/rules.ts";
+import { parse, serialize } from "../../../libs/engine/game/save.ts";
+import { OUTING_EVERY, OUTING_FIRST, outingNow } from "../../../libs/engine/game/outings.ts";
+import { alertsOf } from "../../../libs/web/gameUi/alerts.ts";
+import { iconUrl } from "../../../libs/web/gameUi/icons.ts";
+import { VISIT_EVERY, VISIT_FIRST, VISIT_STAYS, visitNow } from "../../../libs/engine/game/visits.ts";
+import { reduce } from "../../../libs/engine/game/state.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const tell = (code: string, vars?: Record<string, string | number>) => say(rules!, code, vars);
 
 /** The game kept at the start of an age (tests/checkpoints), read as an old save is. */
 async function saved(age: number) {
-  const url = new URL(`../../../../apps/game-rules/tests/checkpoints/age${age}.json.gz`, import.meta.url);
+  const url = new URL(`./checkpoints/age${age}.json.gz`, import.meta.url);
   const bytes = await new Response((await fetch(url)).body!.pipeThrough(new DecompressionStream("gzip"))).text();
   const file = JSON.parse(bytes);
   const back = parse(file.save ?? bytes);
