@@ -41,3 +41,8 @@
   #HeadMenuIcons .hm-label { margin: 0; --menu-active-scale: 1.1; }
   #infoCell { flex-wrap: wrap; justify-content: center; max-width: 96vw; max-height: 35vh; overflow: auto; }
 }
+
+/* an open window has its own buttons where the hint sits: the hint waits */
+body:has(#mainDialog[open]) .rotate-hint {
+  display: none;
+}
