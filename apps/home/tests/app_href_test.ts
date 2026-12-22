@@ -2,8 +2,8 @@
 import { assertEquals } from "@std/assert";
 import { Application } from "https://deno.land/x/oak/mod.ts";
 import { SERVER_PORT } from "@iso-engine/config/paths.ts";
-import { appHref } from "../appNav.ts";
-import { appsAnswers } from "../../server/webApp.ts";
+import { appHref } from "../../../libs/web/appNav.ts";
+import { appsAnswers } from "../../../libs/server/webApp.ts";
 
 const at = (port: string) => ({ protocol: "http:", hostname: "localhost", port });
 
