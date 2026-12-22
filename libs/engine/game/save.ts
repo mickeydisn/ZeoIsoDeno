@@ -253,6 +253,8 @@ export function parse(text: string): { state: GameState | null; problems: string
     seen: strings(r.seen, "seen"),
     ...(isNum(r.fedUntil) ? { fedUntil: r.fedUntil } : {}),
     ...(r.famine === true ? { famine: true as const } : {}),
+    ...(typeof r.planet === "string" ? { planet: r.planet } : {}),
+    ...(r.flag === true ? { flag: true as const } : {}),
     ...(isObject(r.planted) ? { planted } : {}),
     ...(isObject(r.traffic) ? { traffic } : {}),
     ...(Array.isArray(r.trips) ? { trips } : {}),
@@ -280,5 +282,14 @@ export function parse(text: string): { state: GameState | null; problems: string
   const bridges = record(r.bridges, "bridges", (e): e is true => e === true, (k) => TILE_KEY.test(k));
   for (const k of Object.keys(bridges)) if (state.paths[k]) state.bridges[k] = true;
   loadMachines(r, state); // machines: belts, wear, fuel
+  if (isObject(r.worlds)) {
+    // the other worlds, frozen: each is read like a save of its own
+    state.worlds = {};
+    for (const [name, w] of Object.entries(r.worlds)) {
+      const got = parse(JSON.stringify(w));
+      if (got.state) state.worlds[name] = got.state;
+      problems.push(...got.problems.map((p) => `${name}: ${p}`));
+    }
+  }
   return { state, problems };
 }

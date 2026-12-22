@@ -17,6 +17,7 @@ import { deletePlan, type LayHooks, savePlan, usePlan, usePrefab } from "./bluep
 import { payFromBag } from "./builders.ts";
 import { difficultyOf, scaleCost } from "./difficulty.ts";
 import { stepMilestones } from "./milestones.ts";
+import { rulesOn } from "./planets.ts";
 import { stepMeal } from "./meals.ts";
 import { stepNeeds } from "./needs.ts";
 import { regrowFactor } from "./clock.ts";
@@ -180,7 +181,7 @@ export function reduce(
     return { state: { ...state, player: { x: action.x, y: action.y } }, events: [] };
   }
   // time changes little of the state: a tick copies only that (see clone.ts); the other actions copy everything
-  const c: Ctx = { s: action.type === "tick" && TICK_CLONE.fast ? cloneForTick(state) : structuredClone(state), rules, events: [], view: withFarm(view, state) };
+  const c: Ctx = { s: action.type === "tick" && TICK_CLONE.fast ? cloneForTick(state) : structuredClone(state), rules: rulesOn(rules, state.planet), events: [], view: withFarm(view, state) };
   const memory = ROUTE_MEMORY.get(state.paths);
   if (memory && memory.placed === state.placed) [c.routes, c.graph] = [memory.routes, memory.graph];
   try {

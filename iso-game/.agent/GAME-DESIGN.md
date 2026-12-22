@@ -76,3 +76,16 @@ says why. An old thing stays useful. A text is one short line. An optional thing
 | Link between towns | a good, one direction, a load, a trip time, "keep N over there"; no path finding out of the screen | Anno, Timberborn |
 | Difficulty | may change during the game; changes costs and needs, never the content | game accessibility guidelines |
 | Music | 60 to 90 s of theme, then 45 to 120 s of ambience alone | our choice |
+
+## After the rocket (`planets.ts`, `age10_ailleurs.json`)
+
+- Once the rocket has left, the pad offers "Partir vers...": **Lune rousse** or **Océane**. One world is played; the others wait **frozen**, with their own clock, in the same save.
+- The player keeps the bag, tools, researches, book, relics and done objectives. Buildings, people, reserves, orders and towns stay on their world.
+- Cargo: 200 pieces chosen from the reserves. Going out burns 20 rocket fuel; going home is free (the rocket keeps its way back), so nobody is stranded.
+- A cargo flight sends 100 pieces to a world already visited (10 rocket fuel), from the pad.
+- First landing: an empty world with a pad and a reserve holding the cargo. Home builds work there when their pieces come.
+- **Lune rousse**: red dry ground, no tree, no rain, cold nights (from the needs of the village). Iron and stone; a new ore, selenite. Quarry, lens oven; lens and light cell.
+- **Océane**: islands and much water, no coal. Iron, trees; coral. Coral picking, lime kiln; lime and sea glass.
+- Each planet: three objectives (extract, make 20, plant the flag). The **second flag** is its end; the game goes on.
+- A new ore reuses the copper voxel with another tint: the map config tints it, the planet's harvest rule says what it gives.
+

@@ -249,6 +249,8 @@ export type ObjectiveLine = "minute" | "long" | "phase";
 export const OBJECTIVE_LINES: readonly ObjectiveLine[] = ["minute", "long", "phase"];
 
 export interface ObjectiveDef {
+  /** Only on this planet (absent: home). */
+  planet?: string;
   id: string;
   line: ObjectiveLine;
   /** Shown to the player. */
@@ -664,6 +666,11 @@ export interface GameState extends WorldState, LifeState {
   fedUntil?: number;
   /** The last meal had to take food that a workshop or the rocket was waiting for. */
   famine?: true;
+  /** After the rocket (planets.ts): the planet played (absent: home) and the other worlds, frozen. */
+  planet?: string;
+  worlds?: Record<string, GameState>;
+  /** The second flag is planted on this world. */
+  flag?: true;
   /** Plants a nursery put in the ground: "x,y" -> { game time they are grown, what they are }. Wild plants are not here. */
   planted?: Record<string, { t: number; sheet: string; label: string }>;
   /**

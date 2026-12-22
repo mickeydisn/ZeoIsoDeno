@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "description": "Après la fusée : deux autres mondes, le voyage et le fret.",
+  "needs": ["age9_contemporain"],
+  "items": [
+    { "id": "selenite", "name": "Sélénite", "stack": 20, "color": "#B8E0E8" },
+    { "id": "moon_lens", "name": "Lentille de lune", "stack": 20, "color": "#D8F4FF" },
+    { "id": "moon_cell", "name": "Pile de lumière", "stack": 20, "color": "#8FD0FF" },
+    { "id": "coral", "name": "Corail", "stack": 20, "color": "#E8806A" },
+    { "id": "lime", "name": "Chaux", "stack": 20, "color": "#EDE8D8" },
+    { "id": "sea_glass", "name": "Verre de mer", "stack": 20, "color": "#6FC8B0" }
+  ],
+  "recipes": [
+    {
+      "id": "moon_cell",
+      "name": "Pile de lumière",
+      "at": "hand",
+      "in": [{ "id": "moon_lens", "n": 2 }, { "id": "iron_ingot", "n": 1 }],
+      "out": { "id": "moon_cell", "n": 1 },
+      "seconds": 4
+    },
+    {
+      "id": "sea_glass",
+      "name": "Verre de mer",
+      "at": "hand",
+      "in": [{ "id": "lime", "n": 2 }, { "id": "sand", "n": 1 }],
+      "out": { "id": "sea_glass", "n": 1 },
+      "seconds": 4
+    }
+  ],
+  "builds": [
+    {
+      "id": "selenite_quarry",
+      "name": "Carrière de sélénite",
+      "building": "poste_pierres",
+      "look": "poste_pierres",
+      "role": "post",
+      "age": 9,
+      "seconds": 8,
+      "cost": [{ "id": "wood", "n": 20 }, { "id": "stone", "n": 10 }],
+      "places": 3,
+      "planet": "lune",
+      "extractor": {
+        "item": "selenite",
+        "perMin": 8,
+        "need": 1,
+        "radius": 5,
+        "vein": "vox_ore_copper",
+        "fewCode": "few_ore"
+      }
+    },
+    {
+      "id": "lens_oven",
+      "name": "Four à lentilles",
+      "building": "verrerie",
+      "look": "verrerie",
+      "role": "workshop",
+      "age": 9,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 20 }, { "id": "iron_ingot", "n": 10 }],
+      "planet": "lune",
+      "workshop": {
+        "in": [{ "id": "selenite", "n": 2 }],
+        "out": [{ "id": "moon_lens", "n": 1 }],
+        "seconds": 8,
+        "inCap": 20,
+        "outCap": 20
+      },
+      "places": 2
+    },
+    {
+      "id": "flag_lune",
+      "name": "Deuxième drapeau",
+      "building": "totem_clan",
+      "look": "totem_clan",
+      "role": "decor",
+      "age": 9,
+      "seconds": 20,
+      "cost": [{ "id": "moon_cell", "n": 10 }, { "id": "moon_lens", "n": 10 }, { "id": "hull", "n": 5 }],
+      "max": 1,
+      "planet": "lune",
+      "flag": true
+    },
+    {
+      "id": "coral_post",
+      "name": "Cueillette de corail",
+      "building": "poste_pierres",
+      "look": "poste_pierres",
+      "role": "post",
+      "age": 9,
+      "seconds": 8,
+      "cost": [{ "id": "wood", "n": 20 }, { "id": "stone", "n": 10 }],
+      "places": 3,
+      "planet": "oceane",
+      "extractor": {
+        "item": "coral",
+        "perMin": 8,
+        "need": 1,
+        "radius": 5,
+        "vein": "vox_ore_copper",
+        "fewCode": "few_ore"
+      }
+    },
+    {
+      "id": "lime_kiln",
+      "name": "Four à chaux",
+      "building": "four_briques",
+      "look": "four_briques",
+      "role": "workshop",
+      "age": 9,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 20 }, { "id": "iron_ingot", "n": 10 }],
+      "planet": "oceane",
+      "workshop": {
+        "in": [{ "id": "coral", "n": 2 }],
+        "out": [{ "id": "lime", "n": 1 }],
+        "seconds": 8,
+        "inCap": 20,
+        "outCap": 20
+      },
+      "places": 2
+    },
+    {
+      "id": "flag_oceane",
+      "name": "Deuxième drapeau",
+      "building": "totem_clan",
+      "look": "totem_clan",
+      "role": "decor",
+      "age": 9,
+      "seconds": 20,
+      "cost": [{ "id": "sea_glass", "n": 10 }, { "id": "lime", "n": 10 }, { "id": "hull", "n": 5 }],
+      "max": 1,
+      "planet": "oceane",
+      "flag": true
+    }
+  ],
+  "objectives": [
+    {
+      "id": "m_lune",
+      "line": "minute",
+      "planet": "lune",
+      "text": "Pose une carrière de sélénite sur la veine claire.",
+      "when": { "type": "built", "build": "selenite_quarry", "n": 1 }
+    },
+    {
+      "id": "l_lune",
+      "line": "long",
+      "planet": "lune",
+      "text": "Fais fondre 20 lentilles de lune.",
+      "when": { "type": "produced", "item": "moon_lens", "n": 20 }
+    },
+    {
+      "id": "p_lune",
+      "line": "phase",
+      "planet": "lune",
+      "text": "Plante le deuxième drapeau sur la Lune rousse.",
+      "when": { "type": "built", "build": "flag_lune", "n": 1 }
+    },
+    {
+      "id": "m_oceane",
+      "line": "minute",
+      "planet": "oceane",
+      "text": "Pose une cueillette de corail près de la plage.",
+      "when": { "type": "built", "build": "coral_post", "n": 1 }
+    },
+    {
+      "id": "l_oceane",
+      "line": "long",
+      "planet": "oceane",
+      "text": "Cuis 20 tas de chaux.",
+      "when": { "type": "produced", "item": "lime", "n": 20 }
+    },
+    {
+      "id": "p_oceane",
+      "line": "phase",
+      "planet": "oceane",
+      "text": "Plante le deuxième drapeau sur Océane.",
+      "when": { "type": "built", "build": "flag_oceane", "n": 1 }
+    }
+  ],
+  "texts": {
+    "no_planet": "La fusée ne connaît pas encore ce monde.",
+    "no_rocket_yet": "La première fusée n'est pas encore partie.",
+    "here_already": "Tu es déjà ici.",
+    "cargo_full": "La soute ne prend que {n} pièces.",
+    "cargo_missing": "Il manque {n} {item} dans les réserves.",
+    "few_ore": "Pas de veine assez près."
+  },
+  "planets": [
+    {
+      "id": "lune",
+      "name": "Lune rousse",
+      "text": "Une lune sèche et rouge. Pas un arbre, pas de pluie, des nuits froides.",
+      "map": "lune-rousse",
+      "harvest": [
+        {
+          "sheet": "VoxRock",
+          "label": "vox_ore_copper",
+          "gives": { "id": "selenite", "n": 120 },
+          "hits": 120,
+          "regrow": null
+        },
+        {
+          "sheet": "VoxRock",
+          "label": "vox_ore_copper_mid",
+          "gives": { "id": "selenite", "n": 60 },
+          "hits": 60,
+          "regrow": null
+        },
+        {
+          "sheet": "VoxRock",
+          "label": "vox_ore_copper_low",
+          "gives": { "id": "selenite", "n": 30 },
+          "hits": 30,
+          "regrow": null
+        }
+      ],
+      "noRain": true,
+      "coldNights": true
+    },
+    {
+      "id": "oceane",
+      "name": "Océane",
+      "text": "Des îles dans une grande mer. Pas de charbon sous la terre.",
+      "map": "oceane",
+      "harvest": [
+        {
+          "sheet": "VoxRock",
+          "label": "vox_ore_copper",
+          "gives": { "id": "coral", "n": 120 },
+          "hits": 120,
+          "regrow": null
+        },
+        {
+          "sheet": "VoxRock",
+          "label": "vox_ore_copper_mid",
+          "gives": { "id": "coral", "n": 60 },
+          "hits": 60,
+          "regrow": null
+        },
+        {
+          "sheet": "VoxRock",
+          "label": "vox_ore_copper_low",
+          "gives": { "id": "coral", "n": 30 },
+          "hits": 30,
+          "regrow": null
+        }
+      ]
+    }
+  ],
+  "travel": { "item": "rocket_fuel", "fuel": 20, "cargo": 200, "flightFuel": 10, "flightCargo": 100 }
+}
