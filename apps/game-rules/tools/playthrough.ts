@@ -117,11 +117,14 @@ function turn(p: Player, plan: Plan): string {
 
 /** With no carrier yet (a relay costs planks), the player brings the workshops their inputs, as a player does. */
 function feed(p: Player) {
-  if (p.s.placed.some((q) => q.built && p.def(q.build).role === "relay")) return;
+  const carried = p.s.placed.some((q) => q.built && p.def(q.build).role === "relay");
+  // what no building makes (a pot) always comes from the player's hands
+  const byHand = (id: string) => !p.rules.builds.some((b) => b.extractor?.item === id || b.workshop?.out.some((o) => o.id === id));
   for (const q of p.s.placed) {
     const w = p.def(q.build).workshop;
-    if (!q.built || !w || q.conf?.off || !w.out.some((o) => o.id === "plank")) continue;
+    if (!q.built || !w || q.conf?.off) continue;
     for (const need of w.in) {
+      if (carried ? !byHand(need.id) : !w.out.some((o) => o.id === "plank")) continue;
       const n = Math.min(w.inCap - (q.input.find((x) => x.id === need.id)?.n ?? 0), 12);
       if (n < need.n * 2 || !p.fetch(need.id, n)) continue;
       p.walkTo(q, 2);
