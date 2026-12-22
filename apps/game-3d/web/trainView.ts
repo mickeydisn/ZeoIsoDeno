@@ -39,6 +39,7 @@ export class TrainView {
   private drawn = "";
   private stations = new THREE.Group();
   private stationsSig = "";
+  private waits = new Map<number, THREE.Sprite>();
   private cars = new Map<number, { cars: Car[]; at: number; key: string; way: number }>();
   private smoke: THREE.InstancedMesh;
   private puffs: { x: number; y: number; z: number; born: number }[] = [];
@@ -66,6 +67,7 @@ export class TrainView {
       this.train(t, dt);
     }
     for (const [id, v] of this.cars) if (!live.has(id)) (this.group.remove(...v.cars.map((c) => c.group)), this.cars.delete(id), this.heads.delete(id));
+    for (const [id, w] of this.waits) if (!live.has(id)) (this.group.remove(w), this.waits.delete(id));
     this.puffs = this.puffs.filter((p) => this.time - p.born < LIFE);
     const m = new THREE.Matrix4();
     this.puffs.forEach((p, i) => {
@@ -136,6 +138,10 @@ export class TrainView {
     const loco = v.cars[0].group;
     loco.updateMatrixWorld();
     this.heads.set(t.id, loco.position);
+    // it says where it waits for the track
+    let w = this.waits.get(t.id);
+    if (!w && t.why === "blocked") this.group.add((this.waits.set(t.id, w = sign("Voie occupée")), w));
+    if (w) (w.visible = t.why === "blocked", w.position.copy(loco.position).setY(loco.position.y + 1.9));
     // more puffs when it pulls
     if (Math.floor(this.time * (2 + t.speed * 2)) !== Math.floor((this.time - dt) * (2 + t.speed * 2)) && this.puffs.length < PUFFS) {
       const p = loco.localToWorld(new THREE.Vector3(0, 1.3, 0.72));

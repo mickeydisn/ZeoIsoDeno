@@ -18,6 +18,12 @@ export const TRAIN_COSTS: Record<"station" | "loco" | "wagon", Stack[]> = {
 };
 const NAMES = ["La Mine", "Le Bourg", "Les Forges", "Le Port", "La Colline", "Les Champs", "Le Moulin", "La Gare"];
 
+/** A line with two ends and nothing else: no place to pass. */
+function alone(net: Net, head: string): boolean {
+  const line = [...connected(net, head)];
+  return line.every((k) => net.get(k)!.length <= 2) && line.some((k) => net.get(k)!.length < 2);
+}
+
 /** Room behind `head`, along the rails: the tiles from the tail to the head, or null. */
 export function lay(net: Net, head: string, length: number, taken: Set<string>): string[] | null {
   const walk = (body: string[]): string[] | null => {
@@ -70,6 +76,8 @@ export function railAction(c: Ctx, a: RailOp): Why | null {
     const head = tileKey(st.x, st.y);
     const tiles = lay(net, head, lengthOf({ wagons }), new Set(rail.trains.flatMap(holds)));
     if (!tiles) return { code: "train_room" };
+    // one single track, no loop and no switch: two trains could never pass each other
+    if (alone(net, head) && rail.trains.some((t) => t.tiles.some((k) => connected(net, head).has(k)))) return { code: "need_loop" };
     // a line half full could lock itself
     const line = connected(net, head);
     const used = rail.trains.filter((t) => t.tiles.some((k) => line.has(k))).reduce((n, t) => n + lengthOf(t), 0);

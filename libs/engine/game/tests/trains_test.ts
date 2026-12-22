@@ -102,3 +102,29 @@ for (let seed = 1; seed <= 6; seed++) {
     for (const id of [one, two]) assert((arrived.get(id) ?? 0) >= 6, `train ${id} arrived ${arrived.get(id)} times; ${JSON.stringify(state.rail!.trains.map((t) => [t.why, t.tiles[Math.round(t.at)]]))}`);
   });
 }
+
+/** A single line along y = 0 (x 0..59), with a passing loop (a side track) in its middle when asked. */
+function single(loop: boolean): [GameState, number, number] {
+  const side = [...Array.from({ length: 17 }, (_, i) => ({ x: 22 + i, y: 2 })), { x: 22, y: 1 }, { x: 38, y: 1 }];
+  let s = world([...Array.from({ length: 60 }, (_, x) => ({ x, y: 0 })), ...(loop ? side : [])]), a: number, b: number;
+  [s, a] = station(s, 8, 0);
+  [s, b] = station(s, 52, 0);
+  s = run(s, { type: "rail", op: "train", station: a, wagons: 2 });
+  return [s, a, b];
+}
+
+Deno.test("trains: a second train is refused on a single track without a loop", () => {
+  const [s, , b] = single(false);
+  assertEquals(why(act(s, { type: "rail", op: "train", station: b, wagons: 2 }).events) !== undefined, true);
+});
+
+Deno.test("trains: two face to face pass each other at the loop, again and again", () => {
+  let [s, a, b] = single(true);
+  s = run(s, { type: "rail", op: "train", station: b, wagons: 2 });
+  const [one, two] = s.rail!.trains.map((t) => t.id);
+  const stops = (from: number, to: number) => [{ station: from, until: "time" as const, seconds: 2 }, { station: to, until: "time" as const, seconds: 2 }];
+  s = run(s, { type: "rail", op: "schedule", id: one, stops: stops(a, b) });
+  s = run(s, { type: "rail", op: "schedule", id: two, stops: stops(b, a) });
+  const { state, arrived } = watch(s, 600);
+  for (const id of [one, two]) assert((arrived.get(id) ?? 0) >= 8, `train ${id} arrived ${arrived.get(id)} times; ${JSON.stringify(state.rail!.trains.map((t) => [t.why, t.tiles[Math.round(t.at)]]))}`);
+});
