@@ -34,17 +34,15 @@ const CLIPS: Record<string, string> = {
   interact: "Interact", pickup: "PickUp_Table", kneel: "Fixing_Kneeling", chop: "Sword_Attack", hammer: "Punch_Cross",
   push: "Push_Loop", jump: "Jump_Loop", jumpStart: "Jump_Start", land: "Jump_Land", dance: "Dance_Loop",
 };
-/** The first person: the lumberjack. Name of the piece -> [file of the pack, material, triangles seen close]. */
-const PIECES: Record<Sex, Record<string, [string, string, number]>> = {
-  male: {
-    ranger_boots: ["Male_Ranger_Feet_Boots", "ranger", 900],
-  },
-  female: {},
+/** Pieces of the packs: name -> [file (`$` = Male or Female), material, triangles seen close]. */
+const PIECES: Record<string, [string, string, number]> = {
+  ranger_boots: ["$_Ranger_Feet_Boots", "ranger", 900],
+  hood: ["$_Ranger_Head_Hood", "cloth", 700],
 };
-/** Hair of the pack -> [name, triangles]. */
-const HAIR: Record<string, [string, number]> = {
-  Hair_Long: ["hair_long", 700], Hair_SimpleParted: ["hair_parted", 600], Hair_Beard: ["hair_beard", 500],
-  Eyebrows_Regular: ["brows", 150],
+/** Hair of the packs -> [name, triangles]. */
+const HAIR: Record<Sex, Record<string, [string, number]>> = {
+  male: { Hair_Long: ["hair_long", 700], Hair_SimpleParted: ["hair_parted", 600], Hair_Beard: ["hair_beard", 500], Eyebrows_Regular: ["brows", 150] },
+  female: { Hair_Long: ["hair_long", 700], Hair_SimpleParted: ["hair_parted", 600], Hair_Buns: ["hair_buns", 700], Eyebrows_Female: ["brows", 150] },
 };
 /** A citizen near gets 40 % of the triangles of a person seen close, one far 9 %. */
 const LODS = [1, 0.4, 0.09];
@@ -53,7 +51,7 @@ const library = loadModel(`${ANIMS}/Unreal-Godot/UAL1_Standard.glb`);
 const bin = new Bin();
 const file: PeopleFile = { fps: FPS, joints: [], sexes: {} };
 
-for (const sex of ["male"] as Sex[]) {
+for (const sex of ["male", "female"] as Sex[]) {
   const Sex = sex === "male" ? "Male" : "Female";
   const gltf = `${OUTFITS}/Exports/glTF (Godot-Unreal)`;
   const original = loadModel(`${gltf}/Outfits/${Sex}_Peasant.gltf`), skeleton = widen(original);
@@ -63,8 +61,8 @@ for (const sex of ["male"] as Sex[]) {
     parts[name] = { material, mesh: thicken(mesh, skeleton), budget };
   };
 
-  for (const [name, [source, material, budget]] of Object.entries(PIECES[sex])) {
-    const model = loadModel(`${gltf}/Modular Parts/${source}.gltf`);
+  for (const [name, [source, material, budget]] of Object.entries(PIECES)) {
+    const model = loadModel(`${gltf}/Modular Parts/${source.replace("$", Sex)}.gltf`);
     let mesh = join(model.primitives().map((p) => rebind(p, model, skeleton)));
     // of the boots only the foot: the wrapped shin is ours
     if (name === "ranger_boots") mesh = cut(mesh, skeleton.joints, (_, _x, y) => y < 0.17);
@@ -89,10 +87,13 @@ for (const sex of ["male"] as Sex[]) {
   const garment = (name: string, material: string, mesh: Primitive, budget: number) => parts[name] = { material, mesh, budget };
   garment("tunic", "tunic", layer(flesh, skeleton, (v) =>
     /^(spine|pelvis|clavicle)/.test(v.joint) && v.y > waist - 0.12 && v.y < neck - 0.02 + Math.abs(v.x) * 0.2 &&
-      !(v.z > 0 && Math.abs(v.x) < (v.y - neck + 0.16) * 0.35) ||
+      !(v.z > 0 && Math.abs(v.x) < (v.y - neck + (sex === "male" ? 0.16 : 0.07)) * 0.35) ||
     /^(upperarm|clavicle|spine_03)/.test(v.joint) && along(v.x, shoulder, elbow) < 0.58 + tear(v.y + v.z) && v.y > 1,
   (v) => 0.034 + 0.008 * Math.sin(v.y * 55 + v.x * 20), 14), 2600);
   garment("skirt", "tunic", hung([flesh], skeleton, waist + 0.02, (waist + knee) / 2 - 0.04, -Math.PI, Math.PI, 0.04, 0.1), 600);
+  garment("dress", "cloth", hung([flesh], skeleton, waist + 0.02, ankle + 0.16, -Math.PI, Math.PI, 0.045, 0.02), 700);
+  garment("sleeves", "cloth", layer(flesh, skeleton, (v) => /^(lowerarm|upperarm)_/.test(v.joint) && along(v.x, shoulder, elbow) > 0.45 && along(v.x, elbow, wrist) < 0.9,
+    () => 0.022, 6), 600);
   garment("apron", "red", hung([flesh], skeleton, waist, knee - 0.03, -0.5, 0.5, 0.135, 0.07), 200);
   garment("trousers", "trousers", layer(flesh, skeleton, (v) => /^(pelvis|thigh|calf)/.test(v.joint) && v.y < waist && v.y > ankle + 0.04,
     () => 0.012), 1200);
@@ -103,7 +104,7 @@ for (const sex of ["male"] as Sex[]) {
   garment("bracers", "straps", layer(flesh, skeleton, (v) => /^(lowerarm|hand)/.test(v.joint) && along(v.x, elbow, wrist) > 0.2 && along(v.x, elbow, wrist) < 0.92,
     (v) => 0.014 + 0.007 * Math.abs(Math.sin(v.x * 85 + v.z * 40))), 800);
 
-  for (const [source, [name, budget]] of Object.entries(HAIR)) {
+  for (const [source, [name, budget]] of Object.entries(HAIR[sex])) {
     const model = loadModel(`${BASE}/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/${source}.gltf`);
     add(name, "hair", join(model.primitives().map((p) => rebind(p, model, skeleton))), budget);
   }
@@ -144,6 +145,7 @@ const TEXTURES: Record<string, Texture> = {
   // all the pack's colours gone, then one brown-grey leather with its darks lifted
   ranger: { source: `${RANGER}_BaseColor.png`, orm: `${RANGER}_ORM.png`, size: 512, look: `hue=s=0,lutrgb=r='66+val*0.8':g='53+val*0.7':b='42+val*0.58',unsharp=7:7:1.0,noise=alls=8:allf=u` },
   ranger_normal: { source: `${RANGER}_Normal.png`, size: 512, look: "null" },
+  skin_female: { source: `${BASE_TEX}/T_Superhero_Female_Light_BaseColor.png`, size: 512, look: "eq=saturation=0.66:gamma=1.0:contrast=0.98,unsharp=5:5:0.7,noise=alls=4:allf=u" },
   skin_male: { source: `${BASE_TEX}/T_Superhero_Male_Ligh.png`, size: 512, look: "eq=saturation=0.66:gamma=1.0:contrast=0.98,unsharp=5:5:0.7,noise=alls=4:allf=u" },
   hair: { source: `${BASE}/Hairstyles/Textures/T_Hair_1_BaseColor.png`, size: 256, look: "eq=contrast=1.6:brightness=-0.05" },
   eyes: { source: `${BASE_TEX}/T_Eye_Brown.png`, size: 64, look: "eq=saturation=0.6:gamma=0.8" },

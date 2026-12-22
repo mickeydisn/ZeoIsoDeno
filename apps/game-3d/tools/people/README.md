@@ -7,7 +7,7 @@ Source: https://quaternius.com, free standard packs, CC0 1.0 (public domain): *M
 
 Needs ffmpeg in the PATH. Writes `iso-config/3d-people/` (meshes, clips, textures, licence). We keep the skeleton,
 the animations and the base meshes; the build (`shape.ts`), the textures (`textures.ts`) and the added pieces
-(`libs/3d/character/people/gear.ts`) are ours. So far: the lumberjack only, waiting for the author's yes.
+(`libs/3d/character/people/clothes.ts, tools.ts, hats.ts`) are ours. Both sexes, the trades and the ages are dressed in `libs/3d/character/people/outfit.ts`.
 
 | File | Job |
 |---|---|
