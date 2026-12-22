@@ -118,10 +118,8 @@ const map = mapParam && /^[A-Za-z0-9_-]{1,64}$/.test(mapParam) ? { map: mapParam
 const startTimer = setTimeout(() => showError("The game is taking too long to start. Is the server running?"), 60_000);
 await handler.sendMessageWithResponse({ action: "initWorker", ...map });
 clearTimeout(startTimer);
-await handler.sendMessageWithResponse({
-  action: "initCanvasMap",
-  mapConf: { mapGridSize: 30, mapGridTileScale: 1.5, mapGridMod: 1 },
-});
+// no answer to wait for: the worker reads the messages in order
+handler.send({ action: "initCanvasMap", mapConf: { mapGridSize: 30, mapGridTileScale: 1.5, mapGridMod: 1 } });
 handler.send({ action: "setBag", bag: load("bag", null) });
 handler.send({ action: "setClock", time: savedTime() });
 handler.send({ action: "startRender" });
