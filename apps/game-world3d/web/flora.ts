@@ -17,8 +17,8 @@
  *   grass, rock), not the bark or the petals.
  *
  * A label with no model (an old key) is drawn as the old green cone.
- * Each model also has a proxy of 8 triangles (a diamond in its crown and
- * trunk colours) for the chunks farther away. Configs and lib are only read.
+ * Each model also has a proxy of 8 or 22 triangles (in its crown and trunk
+ * colours) for the chunks farther away. Configs and lib are only read.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
@@ -28,8 +28,10 @@ import type { EnvMesh, ModelConf, SheetRow } from "@iso-engine/asset/voxelEnv/ty
 import { itemAsset } from "@iso-engine/config/relations.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { canvasFilterStrToValue } from "@iso-game/render/asset/assetUtils.ts";
+import { oreMaterial } from "./oreFx.ts";
 import { envGeometry } from "../../../libs/web/voxelEnvThree.ts";
-import { PALETTE } from "./look/palette.ts";
+import { LEAF_DEFAULTS, LEAF_UV, leafyTree, PLAIN_UV, sprigDepth, sprigSheet } from "../../../libs/3d-web/look/leaves.ts";
+import { BUMP_GLSL } from "../../../libs/3d-web/look/light.ts";
 
 /** Shapes per label (the model's seed, seed + 1, ...). */
 export const SEEDS = 3;
@@ -46,14 +48,23 @@ export const LABEL_SCALE: Record<string, number> = {
   vox_crops_wheatStageA: 1.8,
   vox_crops_wheatStageB: 1.8,
 };
+/** The earth under an ore field, by ore (0 to 1). */
+export const oreGround = (label: string): [number, number, number] =>
+  label.includes("clay") ? [0.45, 0.3, 0.2] : label.includes("stone") ? [0.39, 0.35, 0.29] : label.includes("coal") ? [0.29, 0.235, 0.185] : label.includes("copper") ? [0.38, 0.29, 0.21] : [0.37, 0.325, 0.28];
+/** Labels that cover their whole tile, lying on the slope: the ores (sheet VoxRock). */
+export const isOre = (label: string): boolean => label.startsWith("vox_ore_");
 /** Every item but the trees is drawn this much smaller (several of them share a tile: see `COPIES_MIN` of chunks.ts). */
 export const FLORA_SHRINK = 1 / 6;
 /** Under this height in the world (before `FLORA_SHRINK`) an item is small (pebbles): no proxy, drawn only near. */
 const SMALL = 0.3;
+/** The far trees' crowns are this much lighter: they have no sprigs to catch the sun. */
+const FAR_LIGHT = 1.5;
+/** Lighter than this (triangles), a plant keeps its own shape at a middling distance. */
+const MID_TRIS = 120;
 /** Quarter turns of each direction (the Voxel Environment's DIR_TURNS). */
 const TURNS: Record<string, number> = { NE: 0, NW: 1, SW: 2, SE: 3 };
 /** The old cone, for an item whose label has no model. */
-const CONE_COLOR = PALETTE.tree.cone;
+const CONE_COLOR = 0x2f6b34;
 
 export interface FloraShape {
   geo: THREE.BufferGeometry;
@@ -63,11 +74,17 @@ export interface FloraShape {
 /** A label's look: its shapes (one per seed), its proxy, its size. */
 export interface FloraLabel {
   name: string;
+  /** The Voxel Environment sheet of the label ("" for the cone). */
+  sheet: string;
   shapes: FloraShape[];
   proxy: FloraShape | null;
+  /** Seen from a middling distance: a tree with fewer and bigger sprigs, else its first shape when it is light. */
+  mid: FloraShape | null;
   small: boolean;
   /** A tree (sheet VoxTree): its own size, one per tile, in the middle of it. */
   tree: boolean;
+  /** A layer on the ground that covers its tile (an ore): one per tile, laid on the slope. */
+  flat: boolean;
   /** Size in the world (SHEET_SCALE, LABEL_SCALE). */
   scale: number;
   /** Mean triangles of its shapes. */
@@ -101,6 +118,15 @@ vec3 cfToRgb(vec3 h) {
   float q = h.z < 0.5 ? h.z * (1.0 + h.y) : h.z + h.y - h.z * h.y, p = 2.0 * h.z - q;
   return vec3(cfHue(p, q, h.x + 1.0 / 3.0), cfHue(p, q, h.x), cfHue(p, q, h.x - 1.0 / 3.0));
 }
+// The forest's own tones: leaves dull and dark, towards olive, bark brown: what is built must stand out
+vec3 cfForest(vec3 c, float bark) {
+  vec3 h = cfToHsl(c);
+  if (bark > 0.0) return vec3(0.40, 0.31, 0.22) * (0.45 + 1.1 * h.z);
+  // pale stones: weathered, not chalk
+  if (h.y < 0.25 && h.z > 0.45) return c * vec3(0.62, 0.585, 0.52);
+  if (h.x < 0.16 || h.x > 0.5) return c;
+  return cfToRgb(vec3(mix(h.x, 0.235, 0.5), h.y * 0.58, h.z * 0.74));
+}
 vec3 cfApply(vec3 c, vec3 f) {
   if (f.y <= 0.0) return c;
   if (f.x != 0.0) {
@@ -120,40 +146,16 @@ vec3 cfApply(vec3 c, vec3 f) {
 `;
 
 /**
- * Peinture de la végétation, après le filtre de couleur du biome (palette: `PALETTE.tree`) :
- * - le feuillage (teintes vertes à turquoise, ni claires comme la roche) devient un vert sourd,
- *   olive à sauge, varié d'un arbre à l'autre (hash de sa place), plus sombre à la base
- *   et plus chaud au sommet (`aH` = hauteur dans le modèle, 0 au pied, 1 au sommet) ;
- * - le tronc orangé devient brun gris ;
- * - la roche turquoise sans filtre devient grise.
- * Les fleurs, champignons et blés gardent leurs couleurs.
+ * The points that the leaves must not hide (the player, the building in hand): place, and radius
+ * of the opening in tiles (0 = none).
  */
-const f = (x: number) => x.toFixed(3);
-const T = PALETTE.tree;
-const PAINT_GLSL = /* glsl */ `
-vec3 fPaint(vec3 c, float h, float ih) {
-  vec3 hsl = cfToHsl(c);
-  float hue = hsl.x * 360.0, s = hsl.y, l = hsl.z;
-  float bark = smoothstep(4.0, 10.0, hue) * (1.0 - smoothstep(24.0, 30.0, hue)) * smoothstep(0.3, 0.5, s);
-  vec3 bc = cfToRgb(vec3((${f(T.barkHue)} + (ih - 0.5) * 6.0) / 360.0, ${f(T.barkSat)} + 0.08 * ih, clamp(l * ${f(T.barkLight)}, 0.16, 0.42)));
-  float leafHue = smoothstep(80.0, 100.0, hue) * (1.0 - smoothstep(225.0, 245.0, hue)) * smoothstep(0.10, 0.28, s);
-  float rock = smoothstep(0.62, 0.74, l);
-  float hh = ${f(T.leafHue)} + (hue - 100.0) * 0.18 + (ih - 0.5) * 16.0 - h * ${f(T.topWarm)};
-  float ss = mix(0.7, 1.0, clamp(s, 0.0, 1.0)) * ${f(T.leafSat)} * (0.85 + 0.3 * fract(ih * 7.3));
-  float ll = clamp(l * ${f(T.leafLight)}, 0.12, 0.5) * mix(${f(T.baseDark)}, ${f(T.topLight)}, h) * (0.92 + 0.16 * fract(ih * 3.7));
-  vec3 lc = cfToRgb(vec3(clamp(hh, 55.0, 130.0) / 360.0, ss, clamp(ll, 0.08, 0.6)));
-  vec3 stone = vec3(l) * vec3(1.03, 1.0, 0.94);
-  c = mix(c, bc, bark);
-  c = mix(c, lc, leafHue * (1.0 - rock));
-  c = mix(c, stone, leafHue * rock);
-  return c;
-}
-`;
+export const SEE_POINTS = 2;
 
 /** The wind: time (s) and strength (0 = still), shared by the items' material. */
 export interface WindUniforms {
   uTime: { value: number };
   uWind: { value: number };
+  uSee: { value: THREE.Vector4[] };
 }
 
 /**
@@ -171,18 +173,84 @@ const WIND_GLSL = /* glsl */ `
     float bend = uWind * gust * (0.05 * y + 0.035 * y * y);
     transformed.x += sin(ph) * bend;
     transformed.z += cos(ph * 0.83 + 1.3) * bend * 0.6;
+    // each sprig flutters on its own, more in the gusts
+    float fl = uTime * 3.4 + aLeaf.x;
+    transformed += vec3(sin(fl), 0.7 * sin(fl * 1.31 + 1.0), cos(fl * 0.87)) * aLeaf.y * uWind * (0.006 + 0.016 * gust * gust);
   }
 #endif
 `;
 
+const LEAF_VARYINGS = /* glsl */ `
+varying float vCrown;
+varying vec2 vLeafUv;
+varying float vLeafSeed;
+varying vec3 vLeafPos;
+`;
+
+const LEAF_GLSL = /* glsl */ `
+float lfHash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float lfNoise(vec3 p) {
+  vec3 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(lfHash(i), lfHash(i + vec3(1, 0, 0)), f.x), mix(lfHash(i + vec3(0, 1, 0)), lfHash(i + vec3(1, 1, 0)), f.x), f.y),
+    mix(mix(lfHash(i + vec3(0, 0, 1)), lfHash(i + vec3(1, 0, 1)), f.x), mix(lfHash(i + vec3(0, 1, 1)), lfHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+`;
+
+/**
+ * Trees: the sprigs are cut out by their sheet (`libs/3d-web/look/leaves.ts`),
+ * light shines through them; the trunk has furrowed bark. `vCrown`: 1 leaves,
+ * 0.5 bark, 0 anything else.
+ */
+const LEAF_FRAGMENT = /* glsl */ `
+  float leafH = 0.0;
+  if (vCrown > 0.75) {
+    // the leaves between the camera and a point to see open, with a soft edge; the tree stands
+    vec3 at = -vViewPosition;
+    for (int i = 0; i < SEE_POINTS; i++) {
+      if (uSee[i].w <= 0.0) continue;
+      vec3 see = (viewMatrix * vec4(uSee[i].xyz, 1.0)).xyz;
+      if (at.z < see.z + 0.5) continue; // behind it, or beside it
+      float open = 1.0 - smoothstep(uSee[i].w * 0.45, uSee[i].w, length(at.xy * (see.z / at.z) - see.xy));
+      float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+      if (grain < open * 0.88) discard;
+    }
+    vec4 sprig = texture2D(uSprigs, vLeafUv);
+    // from far the small holes close: the crown keeps its mass
+    vec2 texel = fwidth(vLeafUv) * vec2(1024.0, 256.0);
+    float far = max(texel.x, texel.y);
+    if (sprig.a * (1.0 + 0.22 * max(0.0, far - 1.0)) < 0.45) discard;
+    diffuseColor.rgb *= sprig.rgb * (0.85 + 0.3 * vLeafSeed);
+  } else if (vCrown > 0.25) {
+    float px = length(fwidth(vLeafPos));
+    float fine = 1.0 - smoothstep(0.012, 0.045, px);
+    if (fine > 0.0) {
+      float a = atan(vLeafPos.z, vLeafPos.x);
+      float furrow = lfNoise(vec3(a * 6.0 + lfNoise(vLeafPos * 9.0) * 1.6, vLeafPos.y * 5.0, vLeafSeed * 9.0));
+      float grain = lfNoise(vec3(a * 19.0, vLeafPos.y * 22.0, 3.0));
+      diffuseColor.rgb *= mix(1.0, 0.5 + 0.75 * furrow + 0.25 * grain, fine);
+      // moss at the foot
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.26, 0.32, 0.14), (1.0 - smoothstep(0.0, 0.4, vLeafPos.y)) * smoothstep(0.45, 0.7, lfNoise(vLeafPos * 8.0)) * 0.55);
+      leafH = (furrow * 0.03 + grain * 0.006) * fine;
+    }
+  }
+`;
+
+/** The models that are trees (a trunk and a crown), not tufts nor cacti. */
+const TREE_KINDS = new Set(["broadleaf", "pine", "cone"]);
+
 /** The material of every item: vertex colours, the instance colour as the colour filter, the wind. */
-export function floraMaterial(wind: WindUniforms): THREE.MeshLambertMaterial {
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+export function floraMaterial(wind: WindUniforms): THREE.MeshPhongMaterial {
+  const mat = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 8, specular: 0x050505, side: THREE.DoubleSide });
+  // grass, flowers and stones have no sprigs
+  (mat as unknown as { defaultAttributeValues: Record<string, number[]> }).defaultAttributeValues = LEAF_DEFAULTS;
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = wind.uTime;
     shader.uniforms.uWind = wind.uWind;
+    shader.uniforms.uSee = wind.uSee;
+    shader.uniforms.uSprigs = { value: sprigSheet() };
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", `#include <common>\nuniform float uTime;\nuniform float uWind;\nattribute float aH;\n${FILTER_GLSL}${PAINT_GLSL}`)
+      .replace("#include <common>", `#include <common>\nuniform float uTime;\nuniform float uWind;\nattribute float aCrown;\nattribute vec2 aLeaf;\n${LEAF_VARYINGS}\n${FILTER_GLSL}`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>\n${WIND_GLSL}`)
       .replace(
         "#include <color_vertex>",
@@ -193,47 +261,28 @@ export function floraMaterial(wind: WindUniforms): THREE.MeshLambertMaterial {
 #ifdef USE_INSTANCING_COLOR
   vColor = cfApply(vColor, instanceColor);
 #endif
-  {
-    float ih = 0.5;
+  vColor = cfForest(vColor, step(0.25, aCrown) * (1.0 - step(0.75, aCrown)));
+  vCrown = aCrown;
+  vLeafUv = uv;
+  vLeafPos = position;
 #ifdef USE_INSTANCING
-    ih = fract(sin(dot(vec2(instanceMatrix[3][0], instanceMatrix[3][2]), vec2(12.9898, 78.233))) * 43758.5453);
-#endif
-    vColor = fPaint(vColor, aH, ih);
-  }`,
+  vLeafPos *= length(instanceMatrix[1].xyz);
+  vLeafSeed = fract(instanceMatrix[3][0] * 0.137 + instanceMatrix[3][2] * 0.219);
+#endif`,
       );
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>\n#define SEE_POINTS ${SEE_POINTS}\nuniform vec4 uSee[SEE_POINTS];\nuniform sampler2D uSprigs;\n${LEAF_VARYINGS}\n${BUMP_GLSL}\n${LEAF_GLSL}`)
+      .replace("#include <color_fragment>", `#include <color_fragment>\n${LEAF_FRAGMENT}`)
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+  // a sprig is lit as the crown it sits on, whichever side is seen
+  if (vCrown > 0.75) normal = normalize(vNormal);
+  else normal = bumpNormal(-vViewPosition, normal, leafH);`);
   };
   return mat;
 }
 
-/**
- * Ajoute à une forme `aH` (hauteur 0 au pied, 1 au sommet, pour le dégradé du feuillage) ;
- * si `soften`, adoucit ses normales : la normale de la facette est mélangée avec la direction
- * qui part du centre du feuillage, de plus en plus vers le haut (le tronc garde ses facettes).
- * Le nombre de triangles ne change pas.
- */
-function shapeGeometry(geo: THREE.BufferGeometry, soften: boolean): void {
-  const p = geo.getAttribute("position") as THREE.BufferAttribute, n = geo.getAttribute("normal") as THREE.BufferAttribute;
-  let top = 0;
-  for (let i = 0; i < p.count; i++) top = Math.max(top, p.getY(i));
-  const cy = top * 0.55, aH = new Float32Array(p.count);
-  const k0 = PALETTE.tree.soften;
-  for (let i = 0; i < p.count; i++) {
-    const h = top > 1e-9 ? Math.max(0, p.getY(i)) / top : 0;
-    aH[i] = Math.min(1, h);
-    if (!soften || k0 <= 0) continue;
-    // 0 under a quarter of the height, 1 from a little over half
-    const t = Math.min(1, Math.max(0, (h - 0.25) / 0.3)), k = k0 * t * t * (3 - 2 * t);
-    if (k <= 0) continue;
-    const dx = p.getX(i), dy = p.getY(i) - cy, dz = p.getZ(i), dl = Math.hypot(dx, dy, dz) || 1;
-    const nx = n.getX(i) * (1 - k) + (dx / dl) * k, ny = n.getY(i) * (1 - k) + (dy / dl) * k, nz = n.getZ(i) * (1 - k) + (dz / dl) * k;
-    const nl = Math.hypot(nx, ny, nz) || 1;
-    n.setXYZ(i, nx / nl, ny / nl, nz / nl);
-  }
-  geo.setAttribute("aH", new THREE.BufferAttribute(aH, 1));
-}
-
-/** A cheap stand-in of a mesh: a diamond as wide and tall as it, trunk colour at the foot, crown colour above. */
-function proxyOf(mesh: EnvMesh): FloraShape {
+/** A cheap stand-in of a mesh, as wide and tall as it, trunk colour at the foot, crown colour above. */
+function proxyOf(mesh: EnvMesh, tree: boolean, pine: boolean): FloraShape {
   const p = mesh.positions, col = mesh.colors;
   let top = 0, r = 0.05;
   for (let i = 0; i < p.length; i += 3) {
@@ -248,24 +297,53 @@ function proxyOf(mesh: EnvMesh): FloraShape {
     a[3]++;
   }
   const mean = (a: number[]) => [a[0] / a[3], a[1] / a[3], a[2] / a[3]];
-  const crown = high[3] ? mean(high) : mean(low), foot = low[3] ? mean(low) : crown;
-  const mid = top * 0.55, w = r * 0.8;
-  // y-up: foot at 0, a ring of 4 at mid, the tip at top; faces counter-clockwise seen from outside
-  const ring = [[w, 0], [0, w], [-w, 0], [0, -w]];
-  const pos: number[] = [], cols: number[] = [];
+  const crown = (high[3] ? mean(high) : mean(low)).map((x) => Math.min(1, x * (tree ? FAR_LIGHT : 1))), foot = low[3] ? mean(low) : crown;
+  // y-up: an egg of 16 triangles on a trunk of 6 for a tree (its light rounded: a crown, not a crystal),
+  // a diamond of 8 for the rest
+  const pos: number[] = [], cols: number[] = [], nor: number[] = [], marks: number[] = [], uvs: number[] = [];
+  const low3 = pine ? 0.14 : 0.3;
+  const levels = tree ? (pine ? [[0, 0.1], [0.95, 0.2], [0.55, 0.55], [0, 1]] : [[0, 0.26], [0.86, 0.46], [0.8, 0.8], [0, 1]]) : [[0, 0], [0.8, 0.55], [0, 1]];
+  const at = (k: number, i: number): number[] => {
+    const a = ((i % 4) + (k % 2) * 0.5) * (Math.PI / 2), w = levels[k][0] * r;
+    return [w * Math.cos(a), levels[k][1] * top, -w * Math.sin(a)];
+  };
+  const put = (k: number, i: number) => {
+    const p = at(k, i), y = (levels[k][1] - 0.55) / 0.45, c = levels[k][1] < 0.2 ? foot : crown;
+    const n = [p[0] / r, y * 0.8, p[2] / r], l = Math.hypot(...n) || 1;
+    pos.push(...p), cols.push(...(tree ? crown : c)), nor.push(n[0] / l, n[1] / l, n[2] / l), marks.push(1);
+    // the sprig sheet wrapped round the egg: a leafy skin, holes along its edge
+    const turn = (uvs.length / 2 % 3) * (Math.PI * 2 / 3) + Math.floor(uvs.length / 6);
+    uvs.push(LEAF_UV.u + LEAF_UV.du * 0.93 * Math.cos(turn), LEAF_UV.v + LEAF_UV.dv * 0.93 * Math.sin(turn));
+  };
+  // a trunk of three sides
+  if (tree) {
+    for (let i = 0; i < 3; i++) {
+      const q = (j: number, y: number) => {
+        const a = (j % 3) * (Math.PI * 2 / 3), w = r * 0.13;
+        pos.push(w * Math.cos(a), y * top, -w * Math.sin(a)), cols.push(...foot), nor.push(Math.cos(a), 0, -Math.sin(a)), marks.push(0.5), uvs.push(...PLAIN_UV);
+      };
+      q(i, 0), q(i + 1, 0), q(i, low3 + 0.12), q(i + 1, 0), q(i + 1, low3 + 0.12), q(i, low3 + 0.12);
+    }
+  }
+  const last = levels.length - 1;
   for (let i = 0; i < 4; i++) {
-    const a = ring[i], b = ring[(i + 1) % 4];
-    pos.push(0, top, 0, b[0], mid, b[1], a[0], mid, a[1]);
-    pos.push(0, 0, 0, a[0], mid, a[1], b[0], mid, b[1]);
-    cols.push(...crown, ...crown, ...crown, ...foot, ...crown, ...crown);
+    put(1, i), put(0, i), put(1, i + 1);
+    put(last - 1, i), put(last - 1, i + 1), put(last, i);
+    for (let k = 1; k < last - 1; k++) {
+      put(k, i), put(k, i + 1), put(k + 1, i);
+      put(k, i + 1), put(k + 1, i + 1), put(k + 1, i);
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
-  g.computeVertexNormals();
+  if (tree) {
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+    g.setAttribute("aCrown", new THREE.Float32BufferAttribute(marks, 1));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  } else g.computeVertexNormals();
   g.computeBoundingSphere();
-  shapeGeometry(g, false);
-  return { geo: g, tris: 8 };
+  return { geo: g, tris: pos.length / 9 };
 }
 
 /** The old cone, standing on its base, with its colour as vertex colour. */
@@ -273,7 +351,6 @@ function coneShape(): FloraShape {
   const g = new THREE.ConeGeometry(0.4, 1.4, 5).translate(0, 0.7, 0);
   const c = new THREE.Color(CONE_COLOR), n = g.getAttribute("position").count;
   g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [c.r, c.g, c.b]).flat(), 3));
-  shapeGeometry(g, false);
   return { geo: g, tris: g.getIndex()!.count / 3 };
 }
 
@@ -285,8 +362,12 @@ export interface VoxelEnvFiles {
 
 export class Flora {
   /** The wind: `uTime` set each frame (`tick`), `uWind` 0 = off. */
-  readonly wind: WindUniforms = { uTime: { value: 0 }, uWind: { value: 1 } };
+  readonly wind: WindUniforms = { uTime: { value: 0 }, uWind: { value: 1 }, uSee: { value: Array.from({ length: SEE_POINTS }, () => new THREE.Vector4()) } };
   readonly material = floraMaterial(this.wind);
+  /** The ores' own look: grain, cracks and flecks that shine. */
+  readonly oreMaterial = oreMaterial();
+  /** The shadows of the trees, cut out like their leaves. */
+  readonly depth = sprigDepth();
   /** Label 0 is the cone (an item with no model). */
   readonly labels: FloraLabel[];
   /** Per item of the bound map config: its label, quarter turns, filter (H, S, C * 1000 + B). */
@@ -302,7 +383,7 @@ export class Flora {
 
   constructor(files: VoxelEnvFiles | null) {
     const cone = coneShape();
-    this.labels = [{ name: "cone", shapes: [cone], proxy: cone, small: false, tree: true, scale: 1, tris: cone.tris }];
+    this.labels = [{ name: "cone", sheet: "", shapes: [cone], proxy: cone, mid: null, small: false, tree: true, flat: false, scale: 1, tris: cone.tris }];
     if (!files) return;
     for (const [name, text] of Object.entries(files.models)) {
       try {
@@ -360,26 +441,35 @@ export class Flora {
     if (row && model) {
       try {
         const meshes = Array.from({ length: SEEDS }, (_, s) => generateModel(model, row.seed + s, row.overrides));
-        // crowns and bushes get softer normals; rocks and small plants keep their facets
-        const soft = row.sheet === "VoxTree" || /bush/i.test(name);
+        const pine = model.archetype === "pine", leafy = TREE_KINDS.has(model.archetype);
+        const sprigs = pine ? { needles: true, size: 0.26, area: 0.021 } : { needles: false, size: 0.2, area: 0.0135 };
+        const dress = (geo: THREE.BufferGeometry, bigger = 1): FloraShape => {
+          const o = { ...sprigs, size: sprigs.size * bigger, area: sprigs.area * bigger * bigger * 1.15 ** (bigger - 1) };
+          const g = leafyTree(geo, row.seed + geo.getAttribute("position").count, o);
+          return { geo: g, tris: g.getAttribute("position").count / 3 };
+        };
         const shapes = meshes.map((m) => {
           const geo = envGeometry(m);
-          shapeGeometry(geo, soft);
-          geo.computeBoundingSphere();
-          return { geo, tris: m.index.length / 3 };
+          return leafy ? dress(geo) : { geo, tris: m.index.length / 3 };
         });
         let top = 0;
         for (let i = 2; i < meshes[0].positions.length; i += 3) top = Math.max(top, meshes[0].positions[i]);
         const scale = LABEL_SCALE[name] ?? SHEET_SCALE[row.sheet] ?? 1;
-        const small = top * scale < SMALL;
+        const small = !isOre(name) && top * scale < SMALL;
+        // from afar, a few bigger lumps
+        const rough = isOre(name) ? envGeometry(generateModel(model, row.seed, { count: 7, size: [0.15, 0.22], flat: 0.4, sink: 0.6 })) : null;
+        const roughShape = rough && { geo: rough, tris: (rough.index?.count ?? rough.getAttribute("position").count) / 3 };
         index = this.labels.length;
         this.labels.push({
           name,
+          sheet: row.sheet,
           shapes,
-          proxy: small ? null : proxyOf(meshes[0]),
+          proxy: roughShape ?? (small ? null : proxyOf(meshes[0], leafy, pine)),
+          mid: roughShape ? shapes[0] : leafy ? dress(envGeometry(meshes[0]), 1.9) : shapes[0].tris < MID_TRIS ? shapes[0] : null,
           small,
           tree: row.sheet === "VoxTree",
-          scale: row.sheet === "VoxTree" ? scale : scale * FLORA_SHRINK,
+          flat: isOre(name),
+          scale: isOre(name) ? 1 : row.sheet === "VoxTree" ? scale : scale * FLORA_SHRINK,
           tris: shapes.reduce((s, x) => s + x.tris, 0) / shapes.length,
         });
       } catch (e) {

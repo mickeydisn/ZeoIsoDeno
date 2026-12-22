@@ -17,7 +17,8 @@
 import * as THREE from "three";
 import type { MapConf, MapRegionRequest } from "@iso-engine/generator/map/types.ts";
 import { type Cells, overlay, resample } from "./cells.ts";
-import { Flora, SEEDS } from "./flora.ts";
+import { type CompiledMap, compileMap, oreAmountAt } from "@iso-engine/generator/map/generate.ts";
+import { Flora, type FloraLabel, oreGround, SEEDS } from "./flora.ts";
 import { addGrain, type GroundUniforms } from "./groundFx.ts";
 import { animateMist, disposeMist, mistGroup } from "./mist.ts";
 import { isRoadColor, PALETTE } from "./look/palette.ts";
@@ -41,22 +42,32 @@ const OVERVIEW = 128;
 /** Height of one tile level, in tiles, and of the whole relief at most (at height 1). */
 const LEVEL = 0.35;
 const MAX_RELIEF = 30;
+/** Farther than this from the camera, trees cast no shadow (units). */
+const SHADOW_FAR = 110;
 /** Time given each frame to building meshes (ms). */
 const BUILD_BUDGET = 6;
 /** Colour of the river tiles (peak type 1) in the column mode: the palette's water. */
 const RIVER = PALETTE.water.shallow;
+/** Half the picture's height at one unit, for the usual lens (45 degrees). */
+const LENS = Math.tan(Math.PI / 8);
+/** Weights of the average that rounds the paths. */
+const BANK_BLUR = [1, 2, 3, 4, 3, 2, 1].map((x) => x / 16);
+const PATH_BLUR = [1, 2, 3, 2, 1].map((x) => x / 9);
 /** Colour of the road tiles in the column mode (the surface modes paint the cobbles in the shader). */
 const ROAD = PALETTE.road.stone;
 /** Colour a road or water vertex takes when no land is around it (the shader paints over it anyway). */
 const LAND_FALLBACK = [100, 150, 62];
 /** Triangles of full models allowed per sample of the "Detail" budget (300 000 -> 1.5 M triangles). */
-const FULL_TRIS = 5;
+const FULL_TRIS = 7;
+/** The same for the lighter trees of the middling distance, and how far they go (units). */
+const MID_TRIS = 5, MID_FAR = 110;
 
-/** How a chunk's items are drawn: none, proxies (8 triangles), the full models. */
+/** How a chunk's items are drawn: none, proxies (8 triangles), the full models, lighter trees between them. */
 const enum Tier {
   None = 0,
   Proxy = 1,
   Full = 2,
+  Mid = 3,
 }
 
 /** Mist puffs over a chunk whose ground is mostly above the mountain level, their width (units). */
@@ -78,6 +89,28 @@ const rehash = (h: number) => {
   return (h ^ (h >>> 16)) >>> 0;
 };
 const unit = (h: number) => h / 0x100000000;
+/** One number per tile (the game's plants taken are kept by it). */
+export const tileId = (x: number, y: number) => (x + 0x100000) * 0x200000 + (y + 0x100000);
+
+/** A plant of the map as the game sees it: its tile, its sheet and label. */
+export interface PlantRef {
+  x: number;
+  y: number;
+  sheet: string;
+  label: string;
+  /** Height of the model in the world (tiles), to find it under the mouse. */
+  height: number;
+  /** Stands on the vertex of its tile (one per tile); the others are spread inside the cell. */
+  tree: boolean;
+}
+
+/** One copy of a plant on screen: the instance of a chunk's mesh, and where it stands. */
+export interface PlantInstance {
+  mesh: THREE.InstancedMesh;
+  i: number;
+  x: number;
+  z: number;
+}
 
 /** How the ground is drawn: columns, a faceted surface (low poly), or a smooth one with softened heights. */
 export type GroundMode = "cubes" | "flat" | "natural";
@@ -116,6 +149,10 @@ interface Chunk {
   plantTris: number;
   /** The items' tier changed: only they are drawn again. */
   plantsDirty: boolean;
+  /** Drawn with the lighter trees, their triangles, the data these were counted on. */
+  mid: boolean;
+  midEst: number;
+  midOf: Chunk["data"];
   /** Triangles of the full models of `estOf` (its data at step 1). */
   est: number;
   estOf: Cells | null;
@@ -169,6 +206,14 @@ export class ChunkWorld {
    * tiles. Heights are divided by it too, so the scene is the world shrunk.
    */
   grain = 1;
+  /** Tiles whose plants the game took: not drawn (see `hideTiles`). */
+  readonly taken = new Set<number>();
+  /** The ore of the tiles asked for so far, and the map it was read from. */
+  private ores = new Map<number, number>();
+  private oreOf: MapConf | null = null;
+  private oreMap: CompiledMap | null = null;
+  /** Counts the plants drawn again (the game's effects look again at what is on screen). */
+  plantsEpoch = 0;
   /** The last grain's meshes, shrunk to the new one, shown until the new grain is drawn. */
   private ghost: THREE.Group | null = null;
   /** Unit at the middle of the world (a chunk corner): the world follows the view. */
@@ -200,9 +245,9 @@ export class ChunkWorld {
   private box = columnGeometry();
   /** The items' models (Voxel Environment); until `setFlora`, cones only. */
   private flora = new Flora(null);
-  private groundMat = new THREE.MeshLambertMaterial();
-  private flatMat = new THREE.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 0, specular: 0x000000 });
-  private smoothMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  private groundMat = new THREE.MeshPhongMaterial({ shininess: 30, specular: 0x000000 });
+  private flatMat = new THREE.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 60, specular: 0xffffff });
+  private smoothMat = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0xffffff });
   /** The ground's grain (groundFx.ts): strength 0 = off. */
   private groundFx: GroundUniforms = { uGrain: { value: 0.22 }, uGrainScale: { value: 0.9 }, uTiles: { value: 1 }, uTime: { value: 0 } };
   private mistOn = true;
@@ -211,6 +256,7 @@ export class ChunkWorld {
   private m = new THREE.Matrix4();
   private v = new THREE.Vector3();
   private color = new THREE.Color();
+  private soil = new THREE.Color();
 
   constructor(private camera: THREE.PerspectiveCamera) {
     for (const mat of [this.groundMat, this.flatMat, this.smoothMat]) addGrain(mat, this.groundFx);
@@ -349,6 +395,9 @@ export class ChunkWorld {
           full: false,
           plantTris: 0,
           plantsDirty: false,
+          mid: false,
+          midEst: 0,
+          midOf: null,
           est: 0,
           estOf: null,
         });
@@ -374,10 +423,19 @@ export class ChunkWorld {
   set shadows(on: boolean) {
     this.shadowsOn = on;
     for (const c of this.chunks) {
-      for (const m of [c.ground, c.plants]) m?.traverse((o) => (o.castShadow = o.receiveShadow = on));
+      c.ground?.traverse((o) => (o.castShadow = o.receiveShadow = on));
+      c.plants?.traverse((o) => (o.receiveShadow = on));
+      this.castPlants(c, on && c.dist < SHADOW_FAR);
     }
   }
   private shadowsOn = false;
+
+  /** The chunk's trees cast shadows, or not (the small plants never do: nobody sees them, and they are many). */
+  private castPlants(c: Chunk, on: boolean): void {
+    if (!c.plants || c.plants.userData.casts === on) return;
+    c.plants.userData.casts = on;
+    for (const m of c.plants.children) m.castShadow = on && m.userData.tree === true;
+  }
 
   /** Ambient occlusion baked in the colours: strength 0 (off) to 1, reach in tiles. */
   setOcclusion(strength: number, reach: number): void {
@@ -444,6 +502,11 @@ export class ChunkWorld {
     this.flora.wind.uWind.value = strength;
   }
 
+  /** Opens the leaves in front of a point (see `SEE_POINTS` in flora.ts); radius 0 closes them. */
+  setSee(i: number, x: number, y: number, z: number, radius: number): void {
+    this.flora.wind.uSee.value[i].set(x, y, z, radius);
+  }
+
   /** Light mist over the mountains: every chunk's is made again or dropped. */
   setMist(on: boolean): void {
     if (on === this.mistOn) return;
@@ -476,10 +539,12 @@ export class ChunkWorld {
   update(): void {
     if (!this.conf) return;
     const p = this.camera.position;
+    // a long lens brings things nearer: distances count as seen through the usual one
+    const lens = Math.tan(this.camera.fov * Math.PI / 360) / LENS;
     for (const c of this.chunks) {
       const dx = Math.max(Math.abs(p.x - c.mx) - CHUNK / 2, 0);
       const dz = Math.max(Math.abs(p.z - c.my) - CHUNK / 2, 0);
-      c.dist = Math.hypot(dx, dz, p.y);
+      c.dist = Math.hypot(dx, dz, p.y) * lens;
     }
     this.fitDetail();
     for (const c of this.chunks) {
@@ -546,6 +611,16 @@ export class ChunkWorld {
       c.full = true;
       left -= t;
     }
+    // then trees with fewer leaves, as far as their own share goes
+    left = this.items ? this.budget * MID_TRIS : -1;
+    for (const c of this.chunks) c.mid = false;
+    for (const c of near) {
+      if (c.full) continue;
+      const t = this.midTris(c);
+      if (t > left || c.dist > MID_FAR) break;
+      c.mid = true;
+      left -= t;
+    }
     for (const c of this.chunks) if (c.shown && !c.dirty && this.tierOf(c) !== c.tier) c.plantsDirty = true;
   }
 
@@ -557,16 +632,30 @@ export class ChunkWorld {
     for (const it of c.data!.item) {
       if (it < 0) continue;
       const label = labels[itemLabel[it] ?? 0];
-      if (label) t += label.tris * (label.tree ? 1 : COPIES_AVG);
+      if (label) t += label.tris * (label.tree || label.flat ? 1 : COPIES_AVG);
     }
     c.est = t;
     c.estOf = c.data;
     return t;
   }
 
+  /** Triangles of a chunk's items at the middling distance. */
+  private midTris(c: Chunk): number {
+    if (c.midOf === c.data) return c.midEst;
+    const { itemLabel, labels } = this.flora;
+    let t = 0;
+    for (const it of c.data!.item) {
+      const label = it < 0 ? undefined : labels[itemLabel[it] ?? 0];
+      if (label) t += ((label.mid ?? label.proxy)?.tris ?? 0) * (label.tree || label.flat ? 1 : COPIES_AVG);
+    }
+    c.midEst = t;
+    c.midOf = c.data;
+    return t;
+  }
+
   private tierOf(c: Chunk): Tier {
     if (!this.items || !c.shown || c.shown > 2) return Tier.None;
-    return c.shown === 1 && c.full ? Tier.Full : Tier.Proxy;
+    return c.shown > 1 ? Tier.Proxy : c.full ? Tier.Full : c.mid ? Tier.Mid : Tier.Proxy;
   }
 
   // ---------- requests ----------
@@ -768,6 +857,41 @@ export class ChunkWorld {
     for (let j = -1; j <= n; j++) {
       for (let i = -1; i <= n; i++) hs[(j + 1) * w + i + 1] = this.surfaceY(c.x + i * mod, c.y + j * mod, c, mod);
     }
+    // the water's tiles, averaged the same way: its depth, its shallows and its sand follow the bank
+    const wet = new Float32Array((n + 6) * (n + 6)), ww = n + 6;
+    let waters = 0;
+    for (let j = 0; j < ww; j++) {
+      for (let i = 0; i < ww; i++) {
+        const s = this.sample(c.x + (i - 3) * mod, c.y + (j - 3) * mod, c);
+        if (s && this.isWater(s[0], s[1])) wet[j * ww + i] = 1, waters++;
+      }
+    }
+    const flood = (i: number, j: number): number => {
+      if (!waters || waters === ww * ww) return waters ? 1 : 0;
+      if (mod > 2) return wet[(j + 3) * ww + i + 3];
+      let sum = 0;
+      for (let b = 0; b < 7; b++) for (let a = 0; a < 7; a++) sum += wet[(j + b) * ww + i + a] * BANK_BLUR[a] * BANK_BLUR[b];
+      return sum;
+    };
+    // the roads' tiles, averaged over 5 × 5: their stairs become curves, and the path is narrower than its tiles
+    const rw = n + 4, onRoad = new Float32Array(rw * rw);
+    let roads = 0;
+    for (let j = 0; j < rw; j++) {
+      for (let i = 0; i < rw; i++) {
+        const s = this.sample(c.x + (i - 2) * mod, c.y + (j - 2) * mod, c);
+        if (s && isRoadColor(s[0].rgb[s[1] * 3], s[0].rgb[s[1] * 3 + 1], s[0].rgb[s[1] * 3 + 2])) onRoad[j * rw + i] = 1, roads++;
+      }
+    }
+    const path = (i: number, j: number): number => {
+      if (!roads) return 0;
+      const own = onRoad[(j + 2) * rw + i + 2];
+      if (mod > 1) return own;
+      let sum = 0;
+      for (let b = 0; b < 5; b++) for (let a = 0; a < 5; a++) sum += onRoad[(j + b) * rw + i + a] * PATH_BLUR[a] * PATH_BLUR[b];
+      // a path one or two tiles wide keeps its tiles
+      if (own && sum < 0.5) return 0.62;
+      return Math.min(1, Math.max(0, 0.5 + (sum - 0.69) * 1.6));
+    };
     const put = (tx: number, ty: number, i: number, j: number) => {
       const h = (a: number, b: number) => hs[(b + 1) * w + a + 1];
       pos.push(tx, h(i, j), ty);
@@ -784,11 +908,17 @@ export class ChunkWorld {
         const l = this.landAround(tx, ty, c, mod);
         color.setRGB(l[0] / 255, l[1] / 255, l[2] / 255);
       } else color.setRGB(d.rgb[q * 3] / 255, d.rgb[q * 3 + 1] / 255, d.rgb[q * 3 + 2] / 255);
+      // the ground of an ore field is a little stained, no more
+      const it = mod === 1 ? d.item[q] : -1;
+      const below = it >= 0 && !road && !water ? this.flora.labels[this.flora.itemLabel[it] ?? 0] : undefined;
+      if (below?.flat) color.lerp(this.soil.setRGB(...oreGround(below.name)), 0.22);
       color.multiplyScalar(light);
       col.push(color.r, color.g, color.b);
       // depth: rivers are shallow, the sea gets deeper below the water level
-      const depth = d.peakType[q] === 1 ? 0.15 : Math.min(1, Math.max(0, (waterLvl - d.fLvl[q]) / 14)) * 0.85 + 0.1;
-      mask.push(road && !water ? 1 : 0, water ? 1 : 0, light, depth);
+      // a river is clear at its edge and darker towards the middle (the more water around the vertex, the deeper)
+      const wetHere = flood(i, j);
+      const depth = d.peakType[q] === 1 ? 0.1 + 0.3 * Math.min(1, Math.max(0, (wetHere - 0.5) * 2)) : Math.min(1, Math.max(0, (waterLvl - d.fLvl[q]) / 14)) * 0.85 + 0.1;
+      mask.push(water ? 0 : path(i, j), wetHere, light, depth);
     };
     for (let j = 0; j < n; j++) {
       for (let i = 0; i < n; i++) put(c.x + i * mod, c.y + j * mod, i, j);
@@ -904,7 +1034,10 @@ export class ChunkWorld {
     if (tier === Tier.None) return;
     const d = c.data!, mod = c.shown, f = mod / d.step, k = CHUNK / mod;
     const { itemLabel, itemTurns, itemFilter, labels, material } = this.flora;
+    const far = (l: FloraLabel) => (tier === Tier.Mid ? l.mid ?? l.proxy : l.proxy);
     const full = tier === Tier.Full, surface = this.mode !== "cubes";
+    const hasTaken = this.taken.size > 0;
+    this.plantsEpoch++;
     // every copy: its shape (label * SEEDS + seed), the sample it stands on, its hash (place, turn, size)
     const shapes: number[] = [], samples: number[] = [], hashes: number[] = [], trees: boolean[] = [];
     const counts = new Map<number, number>();
@@ -912,10 +1045,11 @@ export class ChunkWorld {
       for (let col = 0; col < k; col++) {
         const it = d.item[r * f * d.size + col * f];
         if (it < 0) continue;
+        if (hasTaken && mod === 1 && this.taken.has(tileId(c.x + col, c.y + r))) continue;
         const li = itemLabel[it] ?? 0, label = labels[li];
-        if (!full && !label.proxy) continue;
+        if (!full && !far(label)) continue;
         let h = tileHash(c.x + col * mod, c.y + r * mod);
-        const n = label.tree ? 1 : COPIES_MIN + (h % (COPIES_MAX - COPIES_MIN + 1));
+        const n = label.tree || label.flat ? 1 : COPIES_MIN + (h % (COPIES_MAX - COPIES_MIN + 1));
         for (let j = 0; j < n; j++) {
           h = rehash(h + j);
           const key = li * SEEDS + (full ? h % label.shapes.length : 0);
@@ -933,12 +1067,14 @@ export class ChunkWorld {
     let tris = 0;
     for (const [key, n] of counts) {
       const label = labels[Math.floor(key / SEEDS)];
-      const geo = full ? label.shapes[key % SEEDS] : label.proxy!;
-      const mesh = new THREE.InstancedMesh(geo.geo, material, n);
+      const geo = full ? label.shapes[key % SEEDS] : far(label)!;
+      const mesh = new THREE.InstancedMesh(geo.geo, label.flat ? this.flora.oreMaterial : material, n);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
       mesh.count = 0;
       mesh.frustumCulled = false;
-      mesh.castShadow = mesh.receiveShadow = this.shadowsOn;
+      mesh.receiveShadow = this.shadowsOn;
+      mesh.userData.tree = label.tree;
+      mesh.customDepthMaterial = this.flora.depth;
       meshes.set(key, mesh);
       group.add(mesh);
       tris += geo.tris * n;
@@ -953,7 +1089,8 @@ export class ChunkWorld {
       const tx = c.x + col * mod, ty = c.y + r * mod;
       // a tree stands where it always did: on the sample's vertex, or in the column's middle
       const tree = trees[q];
-      const u = tree ? (surface ? 0 : 0.5) : unit(rehash(h ^ 0x9e37)), v = tree ? (surface ? 0 : 0.5) : unit(rehash(h ^ 0x7f4a));
+      const flat = labels[Math.floor(key / SEEDS)].flat;
+      const u = flat ? 0.5 : tree ? (surface ? 0 : 0.5) : unit(rehash(h ^ 0x9e37)), v = flat ? 0.5 : tree ? (surface ? 0 : 0.5) : unit(rehash(h ^ 0x7f4a));
       let x: number, z: number, y: number;
       if (surface) {
         // the cell from this sample's vertex to the next ones
@@ -973,9 +1110,15 @@ export class ChunkWorld {
         z = ty - 0.5 + (tree ? 0.5 : 0.08 + v * 0.84) * mod;
         y = this.top(d.lvl[i]);
       }
-      const sc = labels[Math.floor(key / SEEDS)].scale * (tree ? 1 : 0.75 + 0.5 * unit(rehash(h ^ 0x51ed)));
-      const angle = (itemTurns[it] ?? 0) * Math.PI / 2 + (tree ? 0 : unit(rehash(h ^ 0x2c1b)) * Math.PI * 2);
-      m.makeRotationY(angle).scale(this.v.set(sc, sc, sc)).setPosition(x, y, z);
+      const sc = labels[Math.floor(key / SEEDS)].scale * (flat ? mod : tree ? 1 : 0.75 + 0.5 * unit(rehash(h ^ 0x51ed)));
+      const angle = (itemTurns[it] ?? 0) * Math.PI / 2 + (tree || flat ? 0 : unit(rehash(h ^ 0x2c1b)) * Math.PI * 2);
+      m.makeRotationY(angle + (flat ? (h % 4) * Math.PI / 2 : 0)).scale(this.v.set(sc, sc, sc)).setPosition(x, y, z);
+      if (flat && surface) {
+        // lying on the slope: the height changes with x and z as the ground does
+        const hs = corners.get(s)!, e = m.elements;
+        const gx = (hs[1] + hs[3] - hs[0] - hs[2]) / (2 * mod), gz = (hs[2] + hs[3] - hs[0] - hs[1]) / (2 * mod);
+        for (let a = 0; a < 3; a++) e[a * 4 + 1] += gx * e[a * 4] + gz * e[a * 4 + 2];
+      }
       mesh.setMatrixAt(mesh.count, m);
       colors.set(itemFilter.subarray(it * 3, it * 3 + 3));
       (mesh.instanceColor!.array as Float32Array).set(colors, mesh.count * 3);
@@ -984,6 +1127,7 @@ export class ChunkWorld {
     group.matrixAutoUpdate = false;
     group.visible = c.ground?.visible ?? true;
     c.plants = group;
+    this.castPlants(c, this.shadowsOn && c.dist < SHADOW_FAR);
     c.plantTris = tris;
     this.group.add(group);
   }
@@ -1026,6 +1170,7 @@ export class ChunkWorld {
       const seen = this.frustum.intersectsBox(c.box);
       c.ground.visible = seen;
       if (c.plants) c.plants.visible = seen;
+      this.castPlants(c, this.shadowsOn && c.dist < SHADOW_FAR);
       if (c.mist) c.mist.visible = seen;
     }
   }
@@ -1054,6 +1199,130 @@ export class ChunkWorld {
     const top = h(x0, z0) * (1 - fx) + h(x0 + 1, z0) * fx;
     const bottom = h(x0, z0 + 1) * (1 - fx) + h(x0 + 1, z0 + 1) * fx;
     return { y: top * (1 - fz) + bottom * fz, dry };
+  }
+
+  /** Green ground at (x, z), its height and its map colour (0-255); null on a road, water, rock or earth (a green yard has grass; under a house it does not show). */
+  grassAt(x: number, z: number): { y: number; r: number; g: number; b: number } | null {
+    const tx = Math.round(x), ty = Math.round(z);
+    const own = this.byKey.get(`${Math.floor(tx / CHUNK) * CHUNK},${Math.floor(ty / CHUNK) * CHUNK}`);
+    const s = own && this.sample(tx, ty, own);
+    if (!s || s[0].step !== 1) return null;
+    const [d, i] = s, r = d.rgb[i * 3], g = d.rgb[i * 3 + 1], b = d.rgb[i * 3 + 2];
+    if (g < r || g < b + 18 || isRoadColor(r, g, b) || this.isWater(d, i)) return null;
+    const at = this.groundAt(x, z);
+    return at ? { y: at.y, r, g, b } : null;
+  }
+
+  // ---------- plants, for the game ----------
+
+  /** Added to a tile (tx, ty) to get the middle of its plants' cell: they stand between vertex tx and tx + 1 on a surface. */
+  get tileShift(): number {
+    return this.mode === "cubes" ? 0 : 0.5;
+  }
+
+  /** The tile under the 3D point (x, z), as the plants are drawn. */
+  tileOf(x: number, z: number): { x: number; y: number } {
+    return this.mode === "cubes" ? { x: Math.round(x), y: Math.round(z) } : { x: Math.floor(x), y: Math.floor(z) };
+  }
+
+  /**
+   * The plant of tile (tx, ty), or null: no plant, not loaded, or not at full detail (grain 1 only).
+   * A plant the game took is null unless `withTaken`.
+   */
+  plantAt(tx: number, ty: number, withTaken = false): PlantRef | null {
+    if (this.grain !== 1 || !this.flora.size) return null;
+    if (!withTaken && this.taken.has(tileId(tx, ty))) return null;
+    const own = this.byKey.get(`${Math.floor(tx / CHUNK) * CHUNK},${Math.floor(ty / CHUNK) * CHUNK}`);
+    const d = own?.data;
+    if (!d || d.step !== 1) return null;
+    const it = d.item[(ty - d.y) * d.size + (tx - d.x)];
+    if (it === undefined || it < 0) return null;
+    const label = this.flora.labels[this.flora.itemLabel[it] ?? 0];
+    if (!label || label.name === "cone") return null;
+    const box = label.shapes[0].geo.boundingBox ?? (label.shapes[0].geo.computeBoundingBox(), label.shapes[0].geo.boundingBox);
+    return { x: tx, y: ty, sheet: label.sheet, label: label.name, height: (box?.max.y ?? 1) * label.scale, tree: label.tree };
+  }
+
+  /** Is this item of the map a tree with a trunk? */
+  isTrunk(item: number): boolean {
+    const l = item < 0 ? undefined : this.flora.labels[this.flora.itemLabel[item] ?? 0];
+    return !!l?.tree && l.name !== "cone" && !/bush|fern|reed/.test(l.name);
+  }
+
+  /** The trunks and the large rocks around (x, z), as discs nobody walks through. */
+  trunksNear(x: number, z: number, radius: number): { x: number; z: number; r: number }[] {
+    const out: { x: number; z: number; r: number }[] = [];
+    for (let ty = Math.floor(z - radius); ty <= Math.ceil(z + radius); ty++) {
+      for (let tx = Math.floor(x - radius); tx <= Math.ceil(x + radius); tx++) {
+        const p = this.plantAt(tx, ty);
+        if (!p?.tree || /bush|fern|reed/.test(p.label)) continue;
+        out.push({ x: tx, z: ty, r: /small/i.test(p.label) ? 0.1 : 0.16 });
+      }
+    }
+    return out;
+  }
+
+  /** The pieces in an ore tile (undefined: the tile has none). */
+  oreAt(tx: number, ty: number): number | undefined {
+    if (!this.conf) return undefined;
+    if (this.oreOf !== this.conf) {
+      this.oreOf = this.conf;
+      this.oreMap = compileMap(this.conf);
+      this.ores.clear();
+    }
+    const k = tileId(tx, ty);
+    let n = this.ores.get(k);
+    if (n === undefined) this.ores.set(k, n = oreAmountAt(this.oreMap!, tx, ty));
+    return n || undefined;
+  }
+
+  /** The copies drawn inside the rectangle [x0, x1) × [z0, z1) (3D units), of the chunks that hold it. */
+  plantInstances(x0: number, z0: number, x1: number, z1: number): PlantInstance[] {
+    const out: PlantInstance[] = [];
+    for (let cy = Math.floor(z0 / CHUNK) * CHUNK; cy < z1; cy += CHUNK) {
+      for (let cx = Math.floor(x0 / CHUNK) * CHUNK; cx < x1; cx += CHUNK) {
+        const g = this.byKey.get(`${cx},${cy}`)?.plants;
+        if (!g) continue;
+        for (const mesh of g.children as THREE.InstancedMesh[]) {
+          const a = mesh.instanceMatrix.array;
+          for (let i = 0; i < mesh.count; i++) {
+            const x = a[i * 16 + 12], z = a[i * 16 + 14];
+            if (x >= x0 && x < x1 && z >= z0 && z < z1) out.push({ mesh, i, x, z });
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  /** The copies of one tile. */
+  tileInstances(tx: number, ty: number): PlantInstance[] {
+    const s = this.mode === "cubes" ? -0.5 : 0;
+    return this.plantInstances(tx + s, ty + s, tx + s + 1, ty + s + 1);
+  }
+
+  /** A mesh still drawn: its chunk has not drawn its plants again since. */
+  alive(mesh: THREE.Object3D): boolean {
+    return mesh.parent?.parent === this.group;
+  }
+
+  /** The number `taken` holds for a tile. */
+  tileKeyOf(x: number, y: number): number {
+    return tileId(x, y);
+  }
+
+  /** The plants of these tiles are not drawn again until `showTiles`. */
+  hideTiles(tiles: { x: number; y: number }[]): void {
+    for (const t of tiles) this.taken.add(tileId(t.x, t.y));
+  }
+
+  /** Draws these tiles' plants again: the chunk that holds them draws its plants again. */
+  showTiles(tiles: { x: number; y: number }[]): void {
+    for (const t of tiles) {
+      this.taken.delete(tileId(t.x, t.y));
+      const c = this.byKey.get(`${Math.floor(t.x / CHUNK) * CHUNK},${Math.floor(t.y / CHUNK) * CHUNK}`);
+      if (c) c.plantsDirty = true;
+    }
   }
 
   /** The first ground point the ray hits, or null. Only the chunks the ray crosses are tested, nearest first. */

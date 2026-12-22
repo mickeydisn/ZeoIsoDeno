@@ -4,8 +4,12 @@
  * of the 3D world. Each one is driven by the iso game's `CityEntity`
  * (iso-game/world/entity): it waits, picks a random goal up to 20 tiles away,
  * finds a path (PathFactory) and walks it tile by tile. On the way it plays
- * the rigger's Walk; when it stands, a random animation. One character is one
- * tile high (times `size`).
+ * the rigger's Walk; when it stands, a calm Idle (and, rarely, a small gesture).
+ * One character is one tile high (times `size`).
+ *
+ * Scale of the refonte: 1 tile = 3 m, a character 0.6 tile (1.8 m), walking at
+ * 1.6 tiles / s. The step cadence follows the real speed (see `STRIDE`)
+ * so the feet do not slide.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
@@ -15,17 +19,29 @@ import type { MapStore } from "@iso-engine/map/store.ts";
 import { blend } from "../../../libs/3d-web/character/pose.ts";
 import { buildPresets } from "../../../libs/3d-web/character/presets.ts";
 import { buildCharacter, type CharacterRig } from "../../../libs/3d-web/character/buildCharacter.ts";
+import { clothMaterial } from "../../../libs/3d-web/look/cloth.ts";
 import { applyStyles } from "../../../libs/3d-web/character/partStyle.ts";
-import { createSpecies, SPECIES } from "../../../libs/3d-web/character/species.ts";
+import { CITY_FOLK, createSpecies, PLAYER_SPECIES, SPECIES } from "../../../libs/3d-web/character/species.ts";
 import { PLAYBACK, PRESET_GROUPS, ROLE_COLORS, STICK_PRESETS } from "../../../libs/3d-web/character/constants.ts";
 import type { AppearanceConfig, Pose, PresetFactory } from "../../../libs/3d-web/character/types.ts";
 
-/** Seconds an animation is played before another one is drawn. */
-const MIN_PLAY = 4, MAX_PLAY = 10;
+/** Seconds of calm Idle before the next check for a gesture. */
+const MIN_PLAY = 6, MAX_PLAY = 14;
+/** At rest: Idle; now and then (1 time in GESTURE_ODDS) a short gesture of this list, for GESTURE_TIME seconds. */
+const REST = "Idle";
+const GESTURES = ["Shrug", "Yawn", "Think"];
+const GESTURE_ODDS = 0.25, GESTURE_TIME = 2.6;
+/** Walking speed of the inhabitants, tiles per second (as the player's default). */
+const WALK_SPEED = 1.6;
+/** Share of the inhabitants drawn among the other species (animals, the rigger's humans). */
+const OTHER_SHARE = 0.1;
 /** The iso game ticks its entities once per drawn frame, at about 60 per second. */
 const TICK = 1 / 60;
-/** Walk cycle speed, in animation frames per second. */
-const WALK_FPS = 8;
+
+/** Farther than this (in character heights) an inhabitant is a few pixels: not drawn; and with no shadow. */
+const SEEN_FAR = 130, SHADOW_FAR = 45;
+/** The layers of fur are drawn up to here. */
+const FUR_FAR = 9;
 
 /** The terrain as the characters see it. Tile i is at column i % size, row floor(i / size). */
 export interface Ground {
@@ -101,6 +117,13 @@ interface Actor extends Character {
   /** Last place, to know if it walks and where to look. */
   last: THREE.Vector3;
   still: number;
+  /** Near enough to cast a shadow. */
+  near?: boolean;
+  furry?: boolean;
+  /** Animation clock (frames), advanced by the real speed while it walks. */
+  clock: number;
+  /** Walking speed measured on its moves (tiles / s), smoothed. */
+  speed: number;
 }
 
 /** The rigger's default role colours, as hex strings. */
@@ -114,7 +137,54 @@ function play(a: Actor, name: string, now: number): void {
   a.anim = name;
   a.frames = a.decorate(a.presets[name]());
   a.rig.stick.visible = STICK_PRESETS.has(name);
-  a.until = now + MIN_PLAY + Math.random() * (MAX_PLAY - MIN_PLAY);
+  a.until = now + (GESTURES.includes(name) ? GESTURE_TIME : MIN_PLAY + Math.random() * (MAX_PLAY - MIN_PLAY));
+}
+
+/**
+ * Distance (in character heights) walked in one cycle of Walk or Run: two long
+ * steps. The cadence follows the speed with it, so the feet hardly slide.
+ */
+const STRIDE = { Walk: 1.25, Run: 2.3 };
+
+/**
+ * One mesh per joint instead of one per box (about 50 draws per character
+ * become 20): the boxes of a joint never move against each other, their colours
+ * go in the vertices.
+ */
+function mergeParts(root: THREE.Object3D): void {
+  const material = clothMaterial();
+  const groups: THREE.Object3D[] = [];
+  root.traverse((o) => !(o instanceof THREE.Mesh) && groups.push(o));
+  for (const g of groups) {
+    const parts = g.children.filter((o): o is THREE.Mesh => o instanceof THREE.Mesh && !(o instanceof THREE.SkinnedMesh) && !o.userData.j && !o.userData.keep && !(o.material as THREE.Material).transparent);
+    if (!parts.length) continue;
+    const pos: number[] = [], nor: number[] = [], col: number[] = [];
+    const v = new THREE.Vector3(), nm = new THREE.Matrix3();
+    for (const p of parts) {
+      g.remove(p);
+      if (p.visible) {
+        p.updateMatrix();
+        nm.getNormalMatrix(p.matrix);
+        const flat = p.geometry.index ? p.geometry.toNonIndexed() : p.geometry;
+        const a = flat.getAttribute("position"), b = flat.getAttribute("normal"), c = (p.material as THREE.MeshLambertMaterial).color;
+        for (let i = 0; i < a.count; i++) {
+          v.fromBufferAttribute(a as THREE.BufferAttribute, i).applyMatrix4(p.matrix);
+          pos.push(v.x, v.y, v.z);
+          v.fromBufferAttribute(b as THREE.BufferAttribute, i).applyMatrix3(nm).normalize();
+          nor.push(v.x, v.y, v.z);
+          col.push(c.r, c.g, c.b);
+        }
+      }
+      p.geometry.dispose();
+      (p.material as THREE.Material).dispose();
+    }
+    if (!pos.length) continue;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    g.add(new THREE.Mesh(geo, material));
+  }
 }
 
 /** Height and lowest point of the visible meshes, at rest. */
@@ -176,8 +246,8 @@ export class Actors {
     this.count = n;
   }
 
-  /** Call once per frame, `now` in seconds. */
-  update(now: number): void {
+  /** Call once per frame, `now` in seconds. `eye`: the camera; an inhabitant too far to be seen is not drawn. */
+  update(now: number, eye?: THREE.Vector3): void {
     const dt = Math.min(0.1, this.lastTime ? now - this.lastTime : 0);
     this.lastTime = now;
     this.acc += dt;
@@ -196,7 +266,27 @@ export class Actors {
     for (const a of this.list) {
       if (!ground || !a.root.visible) continue;
       this.follow(a, ground, dt, now);
-      const t = now * (a.anim === "Walk" ? WALK_FPS : PLAYBACK.DEFAULT_FPS) + a.phase;
+      if (eye) {
+        const d = eye.distanceTo(a.root.position) / this.scale;
+        a.rig.world.visible = d < SEEN_FAR;
+        const near = d < SHADOW_FAR;
+        if (a.near !== near) {
+          a.near = near;
+          a.root.traverse((o) => (o.castShadow = near && !o.userData.fur));
+        }
+        const furry = d < FUR_FAR;
+        if (a.furry !== furry) {
+          a.furry = furry;
+          a.root.traverse((o) => o.userData.fur && (o.visible = furry));
+        }
+        if (d >= SEEN_FAR) continue;
+      }
+      // walking: the cadence follows the real speed (4 frames = 2 steps = one stride)
+      const fps = a.anim === "Walk"
+        ? Math.min(30, (4 * a.speed) / (a.stride.Walk * this.scale))
+        : PLAYBACK.DEFAULT_FPS;
+      a.clock += dt * fps;
+      const t = a.clock + a.phase;
       const i = Math.floor(t) % 4;
       blend(a.rig.joints, a.rig.jointNames, a.frames[i], a.frames[(i + 1) % 4], t % 1);
     }
@@ -206,10 +296,11 @@ export class Actors {
   private follow(a: Actor, g: Ground, dt: number, now: number): void {
     const e = a.entity, half = g.size / 2;
     const x = e.tile.x + e.offset.x - half, z = e.tile.y + e.offset.y - half;
-    const y = g.top[e.tile.y * g.size + e.tile.x] - a.feet * a.root.scale.y;
+    const y = g.top[e.tile.y * g.size + e.tile.x] - a.feet * this.scale;
     const p = a.root.position;
     const dx = x - a.last.x, dz = z - a.last.z;
-    const walking = dx * dx + dz * dz > 1e-6;
+    const walking = dx * dx + dz * dz > 1e-9;
+    if (dt > 0) a.speed += (Math.hypot(dx, dz) / dt - a.speed) * Math.min(1, dt * 8);
     p.x = x;
     p.z = z;
     p.y += (y - p.y) * Math.min(1, dt * 12);
@@ -221,7 +312,11 @@ export class Actors {
     } else {
       a.still += dt;
       // a short stop between two steps is not a stop
-      if (a.still > 0.25 && (a.anim === "Walk" || now > a.until)) play(a, pick(ANIMATIONS), now);
+      if (a.still > 0.25 && (a.anim === "Walk" || now > a.until)) {
+        // calm Idle; from time to time a small gesture, then back to Idle
+        const gesture = a.anim === REST && Math.random() < GESTURE_ODDS;
+        play(a, gesture ? pick(GESTURES) : REST, now);
+      }
     }
   }
 
@@ -238,10 +333,13 @@ export class Actors {
       phase: Math.random() * 4,
       last: new THREE.Vector3(),
       still: 0,
+      clock: 0,
+      speed: WALK_SPEED,
     };
+    actor.entity.speed = WALK_SPEED * TICK;
     // each one waits a different time before its first walk
     actor.entity.tickWaitingCount = Math.floor(Math.random() * 240);
-    play(actor, pick(ANIMATIONS), performance.now() / 1000);
+    play(actor, REST, performance.now() / 1000);
     return actor;
   }
 
@@ -258,7 +356,7 @@ export class Actors {
     e.clearGoal();
     e.nextGoalList = [{ id: "randomMove", waitCount: Math.floor(Math.random() * 240) }];
     const g = map.ground;
-    a.root.position.set(e.tile.x - g.size / 2, g.top[i] - a.feet * a.root.scale.y, e.tile.y - g.size / 2);
+    a.root.position.set(e.tile.x - g.size / 2, g.top[i] - a.feet * this.scale, e.tile.y - g.size / 2);
     a.last.copy(a.root.position);
   }
 
@@ -277,13 +375,39 @@ export interface Character {
   /** Scale that makes the character one unit high, and its lowest point at that scale. */
   fit: number;
   feet: number;
+  /** Distance walked in one cycle of Walk / Run, in character heights (for the cadence). */
+  stride: { Walk: number; Run: number };
+  /** What moves by itself (the player's cape): call it each frame after the animation. */
+  tick: (dt: number) => void;
 }
 
-/** The rigger's species, the choices of `makeCharacter`. */
-export const SPECIES_NAMES = Object.keys(SPECIES);
+/**
+ * The rigger's species, the choices of `makeCharacter`: the player's first,
+ * then the town's inhabitants, then the others.
+ */
+export const SPECIES_NAMES = [
+  PLAYER_SPECIES,
+  ...CITY_FOLK,
+  ...Object.keys(SPECIES).filter((n) => n !== PLAYER_SPECIES && !CITY_FOLK.includes(n)),
+];
+const OTHERS = SPECIES_NAMES.filter((n) => n !== PLAYER_SPECIES && !CITY_FOLK.includes(n));
 
-/** A character of the Voxel Rigger, of species `name` (a random one if none). */
-export function makeCharacter(name = pick(SPECIES_NAMES)): Character {
+/** An inhabitant: mostly one of the 4 of the town, sometimes another species. */
+export const randomResident = (): string => Math.random() < OTHER_SHARE ? pick(OTHERS) : pick(CITY_FOLK);
+
+/** Height of the soles of a sculpted or hand-built character (`base`: its joints' rest places), in its present pose. */
+function soles(rig: CharacterRig, base: Record<string, number[]>): number {
+  let root: THREE.Object3D = rig.joints.hips;
+  while (root.parent) root = root.parent;
+  root.updateMatrixWorld(true);
+  // the ankle at rest is as high as the bones between it and the ground
+  const rest = ["hips", "hpL", "knL", "anL"].reduce((y, n) => y + base[n][1], 0);
+  const at = new THREE.Vector3();
+  return Math.min(...["anL", "anR"].map((n) => rig.joints[n].getWorldPosition(at).y)) - rest;
+}
+
+/** A character of the Voxel Rigger, of species `name` (an inhabitant of the town if none). */
+export function makeCharacter(name = randomResident()): Character {
   const root = new THREE.Group();
   // buildCharacter only needs something to add the character to
   const rig = buildCharacter(root as unknown as THREE.Scene);
@@ -296,15 +420,28 @@ export function makeCharacter(name = pick(SPECIES_NAMES)): Character {
     { palette, parts: {}, styles: {}, round: SPECIES[name].round ?? 0 } as unknown as AppearanceConfig,
     rig.parts,
   );
-  const { height, bottom } = measure(root);
-  return {
+  const presets = buildPresets(rig.joints, rig.jointNames);
+  const def = SPECIES[name];
+  // a sculpted or hand-built body stands on the soles of its resting pose
+  const shaped = def.sculpt ? { height: def.sculpt.meta.height, base: def.sculpt.meta.base } : def.body === "built" ? { height: def.height!, base: def.skeleton! } : null;
+  if (shaped) {
+    // it stands on the soles of its resting pose (long legs bend more than the rigger's short ones)
+    const rest = species.decorate(presets[REST]());
+    blend(rig.joints, rig.jointNames, rest[0], rest[0], 0);
+  }
+  const { height, bottom } = shaped ? { height: shaped.height, bottom: soles(rig, shaped.base) } : measure(root);
+  mergeParts(root);
+  const c: Character = {
     root,
     rig,
-    presets: buildPresets(rig.joints, rig.jointNames),
+    presets,
     decorate: species.decorate,
     fit: 1 / height,
     feet: bottom / height,
+    stride: STRIDE,
+    tick: species.tick,
   };
+  return c;
 }
 
 export function disposeCharacter(root: THREE.Object3D): void {

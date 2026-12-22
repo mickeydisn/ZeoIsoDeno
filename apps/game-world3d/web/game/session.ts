@@ -1,0 +1,126 @@
+/**
+ * A game in progress: the rules, the state, the way to change it (`dispatch`), the clock
+ * (`tick`) and the save in the browser. It knows nothing of the 3D scene or the page's elements:
+ * what it needs from the world comes through a `WorldView`, what it saves goes to a `Store`.
+ * So it runs, and is tested, without a browser.
+ */
+import { reduce, newGame, type NewGameOptions } from "@iso-engine/game/state.ts";
+import { parse, serialize } from "@iso-engine/game/save.ts";
+import type { Action, GameEvent, GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
+
+/** The part of `localStorage` the session uses (tests give their own). */
+export interface Store {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+/** The clock sends a tick this often (game seconds), and a move at most this often. */
+export const TICK_EVERY = 0.25;
+export const MOVE_EVERY = 0.1;
+/** The save is written this long after the last change, and at least this often when it keeps changing. */
+export const SAVE_AFTER = 1.5;
+export const SAVE_EVERY = 10;
+
+/** The key a world's game is saved under. */
+export const saveKey = (worldId: string, slot = 1) => `zeoiso-partie-${worldId}-${slot}`;
+
+export class GameSession {
+  state: GameState;
+  /** Called with the events of each action (the page draws from them). */
+  onEvents: (events: GameEvent[], action: Action) => void = () => {};
+  /** Why the save found was not used (an old or broken file), or "". */
+  loadProblem = "";
+  private clock = 0;
+  private moveClock = 0;
+  private dirty = false;
+  private ticked = false;
+  private sinceChange = 0;
+  private sinceSave = 0;
+  private lastMove = { x: Number.NaN, y: Number.NaN };
+
+  constructor(
+    readonly rules: Rules,
+    readonly worldId: string,
+    private store: Store,
+    private view?: WorldView,
+    options: NewGameOptions = {},
+  ) {
+    const saved = this.read();
+    this.state = saved ?? newGame(rules, { ...options, world: worldId });
+    if (!saved) this.dirty = true;
+  }
+
+  /** The saved game of this world, or null (none, another world, or a file with problems). */
+  private read(): GameState | null {
+    const text = this.store.getItem(saveKey(this.worldId));
+    if (!text) return null;
+    const { state, problems } = parse(text);
+    if (!state || problems.length) {
+      this.loadProblem = problems[0] ?? "save";
+      return null;
+    }
+    if (state.world.id !== this.worldId) {
+      this.loadProblem = "other world";
+      return null;
+    }
+    return state;
+  }
+
+  /** Does the game reducer's work for one action; the page is told by `onEvents`. */
+  dispatch(action: Action): GameEvent[] {
+    const r = reduce(this.state, action, this.rules, this.view);
+    if (r.state !== this.state && action.type !== "move") this.touch();
+    this.state = r.state;
+    if (r.events.length) this.onEvents(r.events, action);
+    return r.events;
+  }
+
+  /** The player's place (in the game's tile space): sent now and then, not every frame. */
+  move(x: number, y: number, dt: number): void {
+    this.moveClock += dt;
+    if (this.moveClock < MOVE_EVERY || (Math.abs(x - this.lastMove.x) < 0.02 && Math.abs(y - this.lastMove.y) < 0.02)) return;
+    this.moveClock = 0;
+    this.lastMove = { x, y };
+    this.dispatch({ type: "move", x, y }); // a move alone makes no save: the place goes with the next one
+  }
+
+  /** The game clock: `dt` real seconds go by; the state gets ticks, the save is written when due. */
+  update(dt: number): void {
+    this.clock += dt;
+    if (this.clock >= TICK_EVERY) {
+      this.dispatch({ type: "tick", dt: this.clock });
+      this.clock = 0;
+      this.ticked = true;
+    }
+    this.sinceChange += dt;
+    this.sinceSave += dt;
+    // a change is written soon; the clock alone (time, crafts, regrowth) only every SAVE_EVERY seconds
+    if ((this.dirty && this.sinceChange >= SAVE_AFTER) || (this.ticked && this.sinceSave >= SAVE_EVERY)) this.save();
+  }
+
+  private touch(): void {
+    if (!this.dirty) this.sinceChange = 0;
+    this.dirty = true;
+  }
+
+  /** Writes the game to the browser now. */
+  save(): void {
+    try {
+      this.store.setItem(saveKey(this.worldId), serialize(this.state));
+      this.dirty = false;
+      this.ticked = false;
+      this.sinceSave = 0;
+    } catch (e) {
+      console.warn("Game: save failed", e);
+    }
+  }
+
+  /** A new game in this world: the old save is erased. */
+  restart(options: NewGameOptions = {}): void {
+    this.state = newGame(this.rules, { ...options, world: this.worldId });
+    this.store.removeItem(saveKey(this.worldId));
+    this.dirty = true;
+    this.save();
+  }
+}

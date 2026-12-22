@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "archetype": "hut",
+  "style": "lowpoly",
+  "description": "Age 1: the big hut of the camp, covered with mammoth tusks and bones",
+  "palette": { "hide": "#a37a52", "hideB": "#8a6240", "hideC": "#b8926a", "dark": "#1d1510", "bone": "#e6dcc3", "stone": "#8a857a", "pole": "#5e4630", "paint": "#9c3f26" },
+  "params": {
+    "kind": "dome",
+    "radius": 0.72,
+    "height": 0.95,
+    "hides": 13,
+    "doorW": 0.42,
+    "doorH": 0.58,
+    "stones": 20,
+    "tusks": 14,
+    "poles": 5
+  }
+}

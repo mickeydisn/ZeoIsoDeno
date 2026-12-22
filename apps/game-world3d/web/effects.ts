@@ -15,6 +15,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 // @ts-types="npm:@types/three@0.128.0/examples/jsm/shaders/FXAAShader.d.ts"
 import { FXAAShader } from "three/addons/shaders/FXAAShader.js";
+import { LIGHT } from "../../../libs/3d-web/look/light.ts";
 
 const GradeShader = {
   uniforms: {
@@ -68,7 +69,9 @@ export class Effects {
   private fxaa: ShaderPass;
   private gradeOn = false;
   private shadowOn = false;
-  private sunDir = new THREE.Vector3();
+  private frame = 1;
+  /** Towards the sun. */
+  readonly sunDir = new THREE.Vector3();
 
   constructor(
     private renderer: THREE.WebGLRenderer,
@@ -80,7 +83,6 @@ export class Effects {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     sun.shadow.bias = -0.0004;
-    sun.shadow.normalBias = 0.4;
     scene.add(sun.target);
     this.composer = new EffectComposer(renderer);
     this.composer.addPass(new RenderPass(scene, camera));
@@ -101,8 +103,8 @@ export class Effects {
     this.shadowOn = on;
     this.sun.castShadow = on;
     // a shadow only takes away the sun's light: the sun gets stronger and the sky weaker, so it shows
-    this.sun.intensity = on ? 1.05 : 0.6;
-    this.sky.intensity = on ? 0.45 : 0.75;
+    this.sun.intensity = on ? LIGHT.sunOn : LIGHT.sunOff;
+    this.sky.intensity = on ? LIGHT.skyOn : LIGHT.skyOff;
   }
 
   setShadowOptions(o: ShadowOptions): void {
@@ -122,7 +124,9 @@ export class Effects {
    * shadow box covers what the camera sees around it (wider when it is higher).
    */
   follow(target: THREE.Vector3, reach: number): void {
-    const half = Math.max(40, reach);
+    const half = Math.max(30, reach);
+    // about two texels: more would take the shadow of what is low, the people first
+    this.sun.shadow.normalBias = (half * 4) / this.sun.shadow.mapSize.x;
     this.sun.target.position.copy(target);
     this.sun.position.copy(target).addScaledVector(this.sunDir, half * 3);
     const cam = this.sun.shadow.camera;
@@ -155,6 +159,10 @@ export class Effects {
   }
 
   render(): void {
+    // the sun stands still and the wind is soft: its shadows are drawn every other frame
+    this.renderer.shadowMap.autoUpdate = false;
+    this.frame = (this.frame + 1) % 2;
+    if (this.frame === 0) this.renderer.shadowMap.needsUpdate = true;
     if (this.gradeOn) this.composer.render();
     else this.renderer.render(this.scene, this.camera);
   }

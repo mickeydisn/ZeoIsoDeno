@@ -14,15 +14,21 @@ import { ChunkWorld, GRAINS } from "./chunks.ts";
 import { Effects } from "./effects.ts";
 import { Player } from "./player.ts";
 import { WALL_STRETCH } from "./buildings.ts";
+import { type Fire, Fires } from "../../../libs/3d-web/look/fire.ts";
+import { Grass } from "../../../libs/3d-web/look/grass.ts";
+import { LIGHT, useFilmLight } from "../../../libs/3d-web/look/light.ts";
+import { HORIZON, Sky } from "../../../libs/3d-web/look/sky.ts";
 import { addWallTexture } from "./wallFx.ts";
 
 /** Wall colours of the buildings, picked by building number. */
 const WALLS = [0xe8dcc4, 0xd9c7a7, 0xc9a27e, 0xf2efe6, 0xb88a6a, 0xd6d0c4];
-const SKY = 0x87b6d9;
+const SKY = HORIZON;
 /** Field of view of the free and satellite views. */
 const FOV = 45;
 /** Half of the full-screen transition, in ms (the CSS uses the same). */
 const WARP_MS = 450;
+/** Nobody walks in the grass. */
+const HIGH = new THREE.Vector3(0, 1e4, 0);
 /** At the coarsest grain the free and satellite views zoom out this much past the limit. */
 const FAR_OUT = 1.5;
 
@@ -36,13 +42,14 @@ export class Scene3D {
   readonly actors = new Actors();
   private renderer = new THREE.WebGLRenderer({ antialias: true });
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(FOV, 1, 1, 8000);
+  readonly camera = new THREE.PerspectiveCamera(FOV, 1, 1, 8000);
   private controls: OrbitControls;
   readonly world = new ChunkWorld(this.camera);
   private houses: THREE.InstancedMesh | null = null;
   /** The city's real buildings (Voxel Building looks), one mesh each. */
   private real = new THREE.Group();
-  private realMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
+  /** The buildings' material (the game's own buildings use it too). */
+  readonly realMaterial = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 6, specular: 0x0a0a0a });
   /** Earth under the world and around its edge. */
   private base: THREE.Mesh | null = null;
   private fog = new THREE.Fog(SKY, 1000, 3000);
@@ -51,12 +58,17 @@ export class Scene3D {
   /** Where the view glides to after a click, and from where. */
   private glide: { from: THREE.Vector3; to: THREE.Vector3; t0: number } | null = null;
   private ray = new THREE.Raycaster();
-  private sun = new THREE.DirectionalLight(0xffffff, 0.6);
+  private sun = new THREE.DirectionalLight(LIGHT.sun, LIGHT.sunOff);
+  private skyDome = new Sky();
+  readonly grass = new Grass();
+  private fires = new Fires();
   readonly effects: Effects;
   readonly player = new Player();
   mode: Mode = "free";
   /** Called after the mode changed (the page shows its buttons and hints). */
   onMode: (mode: Mode) => void = () => {};
+  /** Called each frame in the player mode, after the player moved (the game's own work). */
+  onFrame: (dt: number) => void = () => {};
   private warpEl = document.createElement("div");
   private hud = document.createElement("div");
   private warping = false;
@@ -67,8 +79,9 @@ export class Scene3D {
     addWallTexture(this.realMaterial);
     host.appendChild(this.renderer.domElement);
     this.scene.background = new THREE.Color(SKY);
-    const sky = new THREE.HemisphereLight(0xffffff, 0x445533, 0.75);
-    this.scene.add(sky);
+    useFilmLight(this.renderer);
+    const sky = new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.skyOff);
+    this.scene.add(sky, this.skyDome.mesh, this.grass.mesh, this.fires.group);
     this.sun.position.set(1, 2, 0.5);
     this.scene.add(this.sun);
     this.effects = new Effects(this.renderer, this.scene, this.camera, this.sun, sky);
@@ -91,10 +104,12 @@ export class Scene3D {
     this.listenPlayer();
     this.renderer.setAnimationLoop(() => {
       const now = performance.now() / 1000;
-      const dt = Math.min(0.1, this.lastFrame ? now - this.lastFrame : 0);
+      const dt = this.paused ? 0 : Math.min(0.1, this.lastFrame ? now - this.lastFrame : 0);
       this.lastFrame = now;
-      if (this.mode === "player") this.drive(dt);
-      else {
+      if (this.mode === "player") {
+        this.drive(dt);
+        this.onFrame(dt);
+      } else {
         this.step();
         this.zoomLimit();
         this.controls.update();
@@ -103,14 +118,58 @@ export class Scene3D {
       this.player.group.visible = this.mode !== "free" && this.world.grain === 1;
       this.follow();
       // the haze starts past the world's far edge, wherever the camera is
-      const dist = this.mode === "player" ? 40 : this.camera.position.distanceTo(this.controls.target);
+      const dist = this.mode === "player" ? (this.player.view === "top" ? this.player.top.distance : 40) : this.camera.position.distanceTo(this.controls.target);
       this.fog.near = dist + this.world.side * 0.8;
       this.fog.far = dist + this.world.side * 2.5;
       this.world.update();
-      this.actors.update(performance.now() / 1000);
+      this.actors.update(performance.now() / 1000, this.camera.position);
+      this.sharpness(dt);
       this.effects.follow(this.controls.target, Math.min(this.world.side / 2 + 8, Math.max(dist * 0.9, 30)));
+      this.skyDome.update(this.effects.sunDir, now);
+      this.fires.update(this.controls.target, now);
+      this.grass.feet(this.mode === "player" ? this.player.pos : HIGH);
+      // through the long lens of the view from above, blades would only be specks
+      this.grass.update(this.world, this.controls.target, this.camera.fov < 35 ? Infinity : this.camera.position.distanceTo(this.controls.target), now);
       this.effects.render();
     });
+  }
+
+  /** Pixels drawn per screen pixel: the screen's own at most, less when the frames take too long. */
+  private ratio = Math.min(devicePixelRatio, 2);
+  /** Menus : le temps s'arrête (le joueur, le jeu), la vue reste dessinée. */
+  paused = false;
+  /** Menus : au plus tant de pixels par pixel d'écran (netteté). */
+  private maxRatio = 2;
+  /** Menus : luminosité (1 = comme dessiné). */
+  set brightness(v: number) {
+    this.renderer.toneMappingExposure = 0.5 * v;
+  }
+  /** Menus : règle la netteté (pixels dessinés par pixel d'écran, au plus). */
+  setSharpness(v: number): void {
+    this.maxRatio = v;
+    this.ratio = Math.min(this.ratio, v);
+    this.renderer.setPixelRatio(this.ratio);
+    this.effects.resize(this.host.clientWidth, this.host.clientHeight);
+  }
+  private slow = 0;
+  private fast = 0;
+  private sharpness(dt: number): void {
+    // while the world loads, the frames are slow for another reason
+    if (dt <= 0 || dt >= 0.1 || this.world.progress().busy) {
+      this.slow = 0;
+      return;
+    }
+    const most = Math.min(devicePixelRatio, 2, this.maxRatio), least = Math.min(most, 0.8);
+    // under 40 images a second for a second: fewer pixels; over 57 for five seconds: more again
+    this.slow = dt > 1 / 40 ? this.slow + dt : Math.max(0, this.slow - dt);
+    this.fast = dt < 1 / 57 ? this.fast + dt : 0;
+    let to = this.ratio;
+    if (this.slow > 1.5) to = Math.max(least, this.ratio * 0.85), this.slow = 0;
+    else if (this.fast > 5) to = Math.min(most, this.ratio * 1.1), this.fast = 0;
+    if (Math.abs(to - this.ratio) < 0.01) return;
+    this.ratio = to;
+    this.renderer.setPixelRatio(to);
+    this.effects.resize(this.host.clientWidth, this.host.clientHeight);
   }
 
   /** Sun shadows on the ground, the buildings and the characters. */
@@ -146,6 +205,7 @@ export class Scene3D {
       const t = this.controls.target;
       this.player.spawn(t.x, t.z);
       this.setMode("player");
+      this.arrive();
     });
   }
 
@@ -203,7 +263,19 @@ export class Scene3D {
     this.onMode(mode);
   }
 
-  /** Full-screen transition: the view blurs into light, `mid` changes it, the light clears. */
+  /** Coming into the world: the camera falls through clouds that open; the game's screen waits for the ground. */
+  private arrive(): void {
+    this.player.top.arrive();
+    const clouds = document.createElement("div");
+    clouds.className = "arrive";
+    clouds.append(...Array.from({ length: 5 }, () => document.createElement("i")));
+    this.host.append(clouds);
+    this.host.classList.add("arriving");
+    setTimeout(() => this.host.classList.remove("arriving"), 2300);
+    setTimeout(() => clouds.remove(), 3000);
+  }
+
+  /** From one view to another: the picture sinks into the dark, `mid` changes it, it comes back. */
   private warp(mid: () => void): void {
     this.warping = true;
     this.host.classList.add("warping");
@@ -395,6 +467,7 @@ export class Scene3D {
 
   /** Buildings and characters on the centre area (step 1, its city's changes in it). */
   private showCentre(): void {
+    this.grass.reset();
     if (this.houses) {
       this.scene.remove(this.houses);
       (this.houses.material as THREE.Material).dispose();
@@ -409,6 +482,7 @@ export class Scene3D {
     const r = this.world.centre;
     // the city and the characters are tiles: shown at grain 1 only
     if (!r || !this.world.ready || this.world.grain !== 1) {
+      this.fires.set([]);
       this.actors.place({ size: 1, top: [0], lvl: [0], dry: [0], spawn: [] });
       return;
     }
@@ -421,11 +495,16 @@ export class Scene3D {
     // real buildings: their Voxel Building look, the floor on the top of their (flattened) level
     const meshes = this.world.city?.meshes ?? [];
     const realIds = new Set(meshes.map((b) => b.id + 1));
+    const fires: Fire[] = [];
     for (const b of meshes) {
+      for (let i = 0; i < b.fires.length; i += 4) {
+        fires.push({ x: b.fires[i], y: this.world.top(b.lvl) + b.fires[i + 1], z: b.fires[i + 2], size: b.fires[i + 3] });
+      }
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.BufferAttribute(b.positions, 3));
       g.setAttribute("normal", new THREE.BufferAttribute(b.normals, 3));
       g.setAttribute("color", new THREE.BufferAttribute(b.colors, 3));
+      g.setAttribute("aFx", new THREE.BufferAttribute(b.fx, 4));
       g.setIndex(new THREE.BufferAttribute(b.index, 1));
       g.computeBoundingSphere();
       const mesh = new THREE.Mesh(g, this.realMaterial);
@@ -435,10 +514,12 @@ export class Scene3D {
       this.real.add(mesh);
     }
 
+    this.fires.set(fires);
+
     // the other buildings (preview blocks): 2 to 4 tiles high, one colour per building
     const built = building ? building.reduce((a, b) => a + (b && !realIds.has(b) ? 1 : 0), 0) : 0;
     if (building && built) {
-      const mat = new THREE.MeshLambertMaterial();
+      const mat = new THREE.MeshPhongMaterial({ shininess: 0, specular: 0x000000 });
       addWallTexture(mat);
       this.houses = new THREE.InstancedMesh(this.box, mat, built);
       let k = 0;
@@ -461,7 +542,7 @@ export class Scene3D {
       size: r.size,
       top: Float32Array.from({ length: n }, (_, i) => top(i)),
       lvl: Int32Array.from({ length: n }, (_, i) => Math.round(r.lvl[i])),
-      dry: Uint8Array.from({ length: n }, (_, i) => +(Math.floor(r.fLvl[i]) >= this.waterLvl && r.peakType[i] !== 1 && !building?.[i])),
+      dry: Uint8Array.from({ length: n }, (_, i) => +(Math.floor(r.fLvl[i]) >= this.waterLvl && r.peakType[i] !== 1 && !building?.[i] && !this.world.isTrunk(r.item[i]))),
       spawn: [],
     };
     const margin = Math.floor(r.size / 8);

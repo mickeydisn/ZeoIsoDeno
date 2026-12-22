@@ -25,7 +25,7 @@ export const corridor: BuildingArchetype = {
   defaults: CORRIDOR_DEFAULTS,
   palette: {
     wall: "#cdd4de", base: "#555c68", band: "#e99a22", trim: "#a3acb9", post: "#bcc4cf", pipe: "#8f99a7",
-    glass: "#2a3647", door: "#727d8c", roof: "#c2cad5", roofBase: "#b3bcc8", floor: "#7f8692", panel: "#2a3350",
+    glass: "#2a3647", lit: "#ffc766", door: "#727d8c", roof: "#c2cad5", roofBase: "#b3bcc8", floor: "#7f8692", panel: "#2a3350",
   },
   generate(params: ParamTree, shape: TileShape, ctx: KitContext): Primitive[] {
     const out: Primitive[] = [];

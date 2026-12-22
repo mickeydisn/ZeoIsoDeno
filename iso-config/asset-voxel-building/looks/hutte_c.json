@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "building": "campement_a",
+  "description": "Age 1, prehistory: the big hut of tusks and bones",
+  "seed": 1,
+  "layers": {
+    "FP": { "kit": "yard_prehistory", "variants": 4 },
+    "H": { "kit": "hut_mammoth", "variants": 3, "palette": { "hide": ["#80603f", "#75583c", "#8c6b48"], "hideB": ["#6b4e33", "#604630", "#76583b"], "hideC": ["#967350", "#896a4b", "#a07e5a"] } }
+  },
+  "tiles": {
+    "CampBones": { "overrides": { "count": 1, "empty": 0, "items": "bones", "scale": 1.1, "spread": 0.06 } },
+    "CampFire": { "overrides": { "count": 1, "empty": 0, "items": "campfire", "scale": 1.35, "spread": 0.06 } },
+    "CampRack": { "overrides": { "count": 1, "empty": 0, "items": "rack", "scale": 1.15, "spread": 0.06 } },
+    "CampSlab": { "overrides": { "count": 1, "empty": 0, "items": "slab", "scale": 1.1, "spread": 0.06 } },
+    "CampSticks": { "overrides": { "count": 1, "empty": 0, "items": "sticks", "scale": 1.1, "spread": 0.06 } }
+  }
+}

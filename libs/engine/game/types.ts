@@ -1,0 +1,658 @@
+/**
+ * The types of the game rules: what a rules file says (Rules), what a game
+ * is at one moment (GameState), what the player asks (Action) and what the
+ * rules answer (GameEvent).
+ *
+ * Pure and browser-safe: no DOM, no Deno, nothing but data. Every type here
+ * is plain JSON, so a state can be saved and an action sent to a worker.
+ *
+ * Positions use the tile coordinates of the map (x, y). A citizen's position
+ * is continuous (a tile and a fraction): the page only draws it.
+ * Text shown to the player lives in the rules file (`texts`, item names),
+ * in French; the code only knows codes like "bag_full".
+ */
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/** `n` pieces of the item `id`. */
+export interface Stack {
+  id: string;
+  n: number;
+}
+
+// ---------- the rules file ----------
+
+/** A thing the player can carry. A tool is owned, not stacked: it takes no slot of the bag. */
+export interface ItemDef {
+  id: string;
+  /** Shown to the player. */
+  name: string;
+  /** Pieces per slot of the bag. */
+  stack: number;
+  tool?: boolean;
+  /** Colour of the item on screen (#RRGGBB): the load, the pile, the icon, the counter. */
+  color?: string;
+}
+
+/** "hand" (anywhere) or the id of a build with role "table" (the player stands near it). */
+export type CraftPlace = string;
+
+export interface Recipe {
+  id: string;
+  name: string;
+  at: CraftPlace;
+  in: Stack[];
+  out: Stack;
+  /** Time to make one, in game seconds. */
+  seconds: number;
+}
+
+/**
+ * What a gesture on a plant gives. A rule matches a Voxel Environment sheet
+ * (VoxTree, VoxRock, VoxFlower) and, when `label` is set, one asset label. A
+ * label ending with `*` matches every label that starts the same way. The most
+ * precise rule wins: exact label, then the longest `prefix*`, then the sheet.
+ */
+export interface HarvestRule {
+  sheet: string;
+  label?: string;
+  /** What the whole plant gives, over all its gestures. null: nothing to take here (cactus). */
+  gives: Stack | null;
+  /** Gestures needed with the bare hand. */
+  hits: number;
+  /** Seconds before the plant is back. null: it never comes back. */
+  regrow: number | null;
+  /** A tool owned that makes it faster: the gestures needed are divided by `speed`. */
+  tool?: { item: string; speed: number };
+}
+
+export type BuildRole =
+  | "table" // a craft station
+  | "fire" // light, attracts citizens
+  | "home" // houses citizens
+  | "depot" // stock where carriers drop
+  | "post" // an extractor: a citizen works there
+  | "totem" // the end of an age
+  | "house" // a later house (age 2): houses citizens
+  | "workshop" // turns inputs into outputs; a citizen works there, carriers feed it
+  | "relay" // the base of the carriers: `porters` citizens take their job here
+  | "school" // a master teaches: it eats the vials of the research in progress
+  | "other";
+
+/** A post that a citizen works at: picks `item` from the plants around it. */
+export interface ExtractorDef {
+  /** The plants that count: those whose harvest rule gives `item`. */
+  item: string;
+  /** Nominal speed while gathering, items per minute. */
+  perMin: number;
+  /** How many plants of that kind must be alive within `radius` tiles. */
+  need: number;
+  radius: number;
+  /** Text code of the refusal when too few plants stand around (default "few_trees"). */
+  fewCode?: string;
+}
+
+/**
+ * A workshop turns inputs into outputs. One citizen works there (`Placed.worker`); the carriers
+ * of a relay bring the inputs from a reserve and take the outputs back to a reserve (the player
+ * can also do it by hand with `deposit` and `take`). It starts a batch only when every input is
+ * there and the output stock has room; the inputs are used at the start of the batch.
+ */
+export interface WorkshopDef {
+  in: Stack[];
+  out: Stack[];
+  seconds: number;
+  /** Max pieces waiting: of each input item (`inCap`), and in the whole output stock (`outCap`). */
+  inCap: number;
+  outCap: number;
+  /** By-products: when set, the outputs after the first have their own heap, `byCap` pieces of each at most. */
+  byCap?: number;
+  /** An extra input, never required: `n` of `item` (a by-product) replace one piece of the input `saves`. */
+  aux?: { item: string; n: number; saves: string };
+}
+
+/**
+ * A school: one master works there (like a workshop). It holds up to `inCap` vials of each colour
+ * (the player or the carriers of a relay bring them) and uses one every `seconds` for the research
+ * in progress.
+ */
+export interface SchoolDef {
+  seconds: number;
+  inCap: number;
+}
+
+/** A building that makes the workshops around it faster (a water wheel): `bonus` 0.5 = 50 % faster, within `radius` tiles. */
+export interface BoostDef {
+  radius: number;
+  bonus: number;
+}
+
+export interface BuildDef {
+  id: string;
+  name: string;
+  /** The id of its generator-building config, and of its Voxel Building look (for the page). */
+  building: string;
+  look: string;
+  cost: Stack[];
+  role: BuildRole;
+  /** Shown in the build menu from this age on. */
+  age: number;
+  /** Seconds the player holds E to build it by hand. */
+  seconds: number;
+  houses?: number;
+  /** Relay: how many citizens work as carriers from it. */
+  porters?: number;
+  /** How many citizens can work here at once (a post, a workshop, a school; a relay: its `porters`). Default 1. */
+  places?: number;
+  extractor?: ExtractorDef;
+  workshop?: WorkshopDef;
+  school?: SchoolDef;
+  /** Makes the workshops near it faster. */
+  boost?: BoostDef;
+  /** Only beside water (the page says which tiles are water). */
+  needWater?: boolean;
+  /** Total pieces the depot holds. */
+  capacity?: number;
+  /** At most this many may be placed. */
+  max?: number;
+  /** Once built, the age becomes this. */
+  ageUp?: number;
+  /**
+   * A wreck (the capsule): placed at the start of a game, free. The player works on it like on a site,
+   * and when the work is done it goes away and the bag takes these pieces.
+   */
+  salvage?: Stack[];
+}
+
+export type Condition =
+  | { type: "produced"; item: string; n: number }
+  | { type: "crafted"; recipe: string; n: number }
+  | { type: "built"; build: string; n: number }
+  | { type: "population"; n: number }
+  | { type: "employed"; n: number }
+  | { type: "unlocked"; unlock: string }
+  /** A hand harvest of this ore was refused once: the player touched it and learned it exists. */
+  | { type: "seen"; item: string }
+  | { type: "age"; n: number }
+  /** No wreck of this build is left to search (also true in a game that never had one: an old save). */
+  | { type: "salvaged"; build: string }
+  | { type: "rate"; item: string; perMin: number }
+  /** Every item of `items` is brought in by a building at `perMin` or more (the camp works alone). */
+  | { type: "automated"; items: string[]; perMin: number };
+
+/** The three lines of objectives. */
+export type ObjectiveLine = "minute" | "long" | "phase";
+export const OBJECTIVE_LINES: readonly ObjectiveLine[] = ["minute", "long", "phase"];
+
+export interface ObjectiveDef {
+  id: string;
+  line: ObjectiveLine;
+  /** Shown to the player. */
+  text: string;
+  when: Condition;
+  /** The objective shown after this one, in the same line. */
+  next?: string;
+}
+
+export interface UnlockDef {
+  id: string;
+  name: string;
+  text: string;
+  /** The vials of the research: used one at a time while it runs (Ama takes them from the bag, a school from its stock). */
+  cost: Stack[];
+  /** Kept for the editors. The pace comes from `settings.teachSeconds` and from each school's `school.seconds`. */
+  seconds: number;
+  /** The research may be started from this age on. */
+  age?: number;
+  /** What it changes: the carrier's load, the player's bag, builds that become available. */
+  effects: {
+    carry?: number;
+    bag?: number;
+    builds?: string[];
+    /** Citizens walk this much faster (0.4 = 40 % more). */
+    walk?: number;
+    /** Posts work this much faster (0.5 = 50 % more). */
+    posts?: number;
+    /** Paths may cross water: this many wood per tile of water (given back when the tile is erased). */
+    bridge?: number;
+    /** These items (ores) cannot be picked, nor mined, before this research is done. */
+    ores?: string[];
+    /** Every home and house holds this many more citizens. */
+    houses?: number;
+    /** A fed village (one `item` per citizen eaten each `settings.mealSeconds`) works `bonus` faster (0.25 = 25 %). */
+    fed?: { item: string; bonus: number };
+    /** A path crosses at most this many tiles of water in one go (replaces `settings.bridgeMax` when larger). */
+    bridgeMax?: number;
+    /** The citizens who help on the building sites work this many times faster (2 = twice) and come from farther. */
+    builders?: number;
+    /** The quarter plan: the action `stamp` copies buildings and their paths elsewhere. */
+    stamp?: boolean;
+  };
+  /** Researches that must be done first. */
+  needs?: string[];
+}
+
+/**
+ * An order of the capsule, optional: keep making `perMin` of `item` a minute for `seconds` in a row.
+ * The reward is one "plan of the future" out of three: a research given at once, drawn from `plans`.
+ */
+export interface OrderDef {
+  id: string;
+  /** Shown to the player. */
+  text: string;
+  /** The order is offered from this age on. */
+  age: number;
+  item: string;
+  /** What the buildings must bring in, per minute (measured as in the flow view). */
+  perMin: number;
+  /** How long the pace must hold without falling, in game seconds. */
+  seconds: number;
+  /** The researches the three plans are drawn from. */
+  plans: string[];
+}
+
+export interface AgeDef {
+  id: number;
+  name: string;
+  /** Shown when the age starts. */
+  text: string;
+}
+
+/** The numbers that are not about one item or one build. */
+export interface Settings {
+  bagSize: number;
+  /** Tiles from the player to a plant, to a depot, to a build site. */
+  harvestReach: number;
+  placeReach: number;
+  tableReach: number;
+  workReach: number;
+  /** Seconds of a gesture on a plant. */
+  gestureSeconds: number;
+  /** Citizens: tiles per second, load carried, seconds of the drop. */
+  citizenSpeed: number;
+  carry: number;
+  dropSeconds: number;
+  /** A citizen arrives this long after a fire and a free bed exist (the first), then every ...(the next). */
+  arrivalFirst: number;
+  arrivalEvery: number;
+  /** A citizen appears at most this far from its home, on the line to the map edge. */
+  arrivalDistance: number;
+  /** The "last minute" of the statistics. */
+  windowSeconds: number;
+  /** A path laid in one go crosses at most this many tiles of water. */
+  bridgeMax: number;
+  /** Ama takes one vial from the bag every this many seconds, even with no school. */
+  teachSeconds: number;
+  /** A fed village eats once every this many seconds. */
+  mealSeconds: number;
+  names: string[];
+}
+
+export interface Rules {
+  /** The orders of the capsule (a file without them has none). */
+  orders?: OrderDef[];
+  version: number;
+  description: string;
+  /** The age a new game starts in. */
+  age: number;
+  ages: AgeDef[];
+  settings: Settings;
+  items: ItemDef[];
+  recipes: Recipe[];
+  harvest: HarvestRule[];
+  builds: BuildDef[];
+  objectives: ObjectiveDef[];
+  unlocks: UnlockDef[];
+  /** Text shown to the player, by code. `{item}`, `{need}`... are replaced. */
+  texts: Record<string, string>;
+  /** How a new game starts: a wreck beside the player (see `BuildDef.salvage`). Absent: nothing around. */
+  start?: { wreck?: { build: string; dx: number; dy: number } };
+}
+
+// ---------- the state ----------
+
+export interface Inventory {
+  /** Number of slots. */
+  size: number;
+  /** At most `size` stacks, each no larger than its item's `stack`. */
+  slots: Stack[];
+}
+
+/** Why something does not work now: a code of `texts` and the numbers it names. */
+export interface Why {
+  code: string;
+  vars?: Record<string, string | number>;
+}
+
+/**
+ * What the player set on a building (`configure`). Only what differs from the normal is kept:
+ * a building with nothing set has no `conf`.
+ *   off       the building stops: its citizen is freed, the carriers forget it
+ *   priority  0 or 2 (1 is normal): citizens without a job and carriers serve 2 first, then 1, then 0
+ *   only      reserve: the items it accepts (the others go to another linked reserve; the hands may always put anything)
+ *   keep      reserve: the carriers do not take an item from it below this number
+ *   stopAt    workshop: stops when the linked reserves hold this many of its product, and starts again 10 % lower
+ */
+export interface BuildConf {
+  off?: true;
+  priority?: 0 | 2;
+  only?: string[];
+  keep?: Record<string, number>;
+  stopAt?: number;
+  /** How many people are wanted here, from 0 to the places (normally 1; a relay: all its places). */
+  crew?: number;
+}
+
+/** What `configure` asks for: only what is given changes; null or the normal value clears it. */
+export interface BuildConfSet {
+  off?: boolean;
+  priority?: 0 | 1 | 2;
+  only?: string[] | null;
+  keep?: Record<string, number> | null;
+  stopAt?: number | null;
+  crew?: number | null;
+}
+
+/** A building put on the map. `built` stays false until the player has held E long enough. */
+export interface Placed {
+  id: number;
+  build: string;
+  x: number;
+  y: number;
+  r: number;
+  cells: Point[];
+  /** 0..1, the hand work done. */
+  progress: number;
+  built: boolean;
+  /** Depot: what it holds. Workshop: the output. */
+  store: Stack[];
+  /** Workshop: the input waiting. */
+  input: Stack[];
+  /** The by-product heaps of a workshop with `byCap`. */
+  by?: Stack[];
+  /** Post: the citizen that works there. */
+  worker: number | null;
+  /** What the player set (see BuildConf). */
+  conf?: BuildConf;
+  /** Workshop with `stopAt`: it has stopped because the reserves hold enough of its product. */
+  enough?: true;
+  /** Workshop: seconds done of the batch being made (0: none running). */
+  cycle?: number;
+  /** Post: how many plants were around when it was placed (null: the page did not say). */
+  supply: number | null;
+  /**
+   * Post: why no plant can be taken now, a text code ("plants_regrow": waiting for them to grow
+   * back; "plants_gone": none will ever come back, move the post). Absent: it can work.
+   */
+  empty?: string;
+}
+
+export type CitizenPhase =
+  | "arriving" // walking in from the edge of the map
+  | "idle" // at home, looking for a job
+  | "home" // walking back home
+  | "toPost"
+  | "gather" // at the post: starts the next piece, or looks for a depot when the load is full
+  | "toPlant" // walking from the post to the plant it will cut
+  | "cut" // at the plant: the cutting gesture, for the real time of a piece
+  | "fromPlant" // walking back to the post with the piece
+  | "toDepot"
+  | "drop"
+  | "work" // a workshop's worker, at the workshop
+  // the carriers of a relay
+  | "wait" // at its station, looking for a trip
+  | "toSource" // walking, empty, to the reserve it loads at
+  | "toWork" // walking to a workshop (loaded with its input, or empty to collect)
+  | "toStore" // walking to a reserve with what the workshop made
+  | "handle" // loading or unloading at the building `at`
+  // a citizen without a job who helps to finish the building site `at`
+  | "toSite"
+  | "build";
+
+/** What a carrier is doing: feed `work` with `item` from the reserve `source`, or only collect. */
+export interface Trip {
+  work: number;
+  source: number | null;
+  item: string | null;
+}
+
+export interface Citizen {
+  id: number;
+  name: string;
+  /** The id of its hut. */
+  home: number;
+  /** The id of its post, or null. */
+  job: number | null;
+  depot: number | null;
+  phase: CitizenPhase;
+  x: number;
+  y: number;
+  carry: Stack | null;
+  /** Points to walk through, and the index of the next one. */
+  route: Point[];
+  leg: number;
+  /** Seconds in the current phase (gathering: toward the next piece). */
+  timer: number;
+  /** Why the citizen is not working, or null. */
+  why: Why | null;
+  /** Carrier: the building it stands at (or last reached), and the trip it is on. */
+  at?: number | null;
+  trip?: Trip | null;
+  /** The player sent this one to its job: the automatic choice does not move it any more. */
+  pinned?: true;
+  /** The crew was cut: it finishes what it carries, then leaves its job. */
+  quit?: true;
+  /** Game time it took its job (the last one to come is the first to go when the crew is cut). */
+  since?: number;
+  /** Extractor: the plant (a tile) it walks to, cuts and brings back from. No other one takes the same. */
+  target?: Point;
+  /** Carrier: the building it took its load from (a reserve, or a workshop's output). */
+  from?: number;
+  /** Carrier: its load fits nowhere for now. It still waits with it, but its place at the relay is open to another. */
+  stuck?: true;
+}
+
+/** One thing made or used, for the "last minute" numbers. */
+export interface LogEntry {
+  t: number;
+  item: string;
+  n: number;
+  kind: "in" | "out";
+  /** The id of the building it came from, if one. */
+  from?: number;
+}
+
+export interface Stats {
+  produced: Record<string, number>;
+  consumed: Record<string, number>;
+  crafted: Record<string, number>;
+  /** The last `windowSeconds` seconds. */
+  recent: LogEntry[];
+}
+
+/**
+ * A hand craft waiting or running. `paid`: the ingredients taken from the bag when it was queued
+ * (given back if it is cancelled). `owed`: ingredients that an earlier craft of the queue makes;
+ * they are taken from the bag when this craft starts.
+ */
+export interface Job {
+  recipe: string;
+  /** Seconds done. */
+  t: number;
+  paid: Stack[];
+  owed: Stack[];
+}
+
+export interface ResearchRun {
+  unlock: string;
+  /** Vials used so far, by item. */
+  fed: Record<string, number>;
+  /** How far the vial being taught is (0 to 1; teachers add up). */
+  acc: number;
+}
+
+export interface GameState {
+  /** Save format. */
+  version: number;
+  world: { id: string; arrival: Point };
+  /** Randomness: a seed and how many draws were made (see `random`). */
+  seed: number;
+  draws: number;
+  /** Game seconds since the start. Moves only by `tick`. */
+  time: number;
+  age: number;
+  /** Where the player stands (sent by `move`), or null when unknown: distances are then not checked. */
+  player: Point | null;
+  inventory: Inventory;
+  /** Tools owned (items with `tool`). */
+  tools: string[];
+  placed: Placed[];
+  nextId: number;
+  /** Plants taken: "x,y" -> the game time they are back, or null: never. */
+  harvested: Record<string, number | null>;
+  /** Pieces already taken from a plant not finished: "x,y" -> pieces. */
+  hits: Record<string, number>;
+  /** Path tiles: "x,y" -> true. */
+  paths: Record<string, true>;
+  /** The path tiles that are on water (a bridge was paid for them): "x,y" -> true. */
+  bridges: Record<string, true>;
+  citizens: Citizen[];
+  /** The next arrival, in game time, or null. */
+  arrivalAt: number | null;
+  /** The hand craft queue; the first is running. */
+  queue: Job[];
+  research: ResearchRun | null;
+  /** Researches put aside for another one: the pieces they had already used, by research. Nothing is lost. */
+  kept?: Record<string, Record<string, number>>;
+  stats: Stats;
+  /** Objectives done. */
+  done: string[];
+  // The orders of the capsule: these fields are absent until the player takes a first order.
+  /** The order taken: how many seconds its pace has held in a row. */
+  order?: { id: string; held: number };
+  /** The plans (research ids) waiting for the player to choose one. */
+  offer?: string[];
+  /** Orders fulfilled: none of them is offered twice. */
+  ordersDone?: string[];
+  /** Plans turned down (three for each offer refused): kept for a later "no plan at all" challenge. */
+  plansRefused?: number;
+  /** Researches done. */
+  unlocks: string[];
+  /** Game time of the last gesture on a plant. */
+  lastGesture: number;
+  /** The researches waiting after the one running (at most 5), in the order they will start. */
+  studies: string[];
+  /** Ores the player touched without knowing how to work them (see the condition "seen"). */
+  seen: string[];
+  /** The village is fed until this game time (see the effect `fed`). */
+  fedUntil?: number;
+  /**
+   * Pieces carried over each path tile, for the flow view: "x,y" -> [pieces, game time], the pieces
+   * fading out with a time constant of `windowSeconds` (so the number is about "the last minute").
+   * Only the tiles used in the last minutes are kept (the others fade out and go), so it stays small.
+   */
+  traffic?: Record<string, [number, number]>;
+  /** The deliveries of the carriers in the last minute: which relay, how many pieces. */
+  trips?: { t: number; relay: number; n: number }[];
+}
+
+// ---------- the world, as the page sees it ----------
+
+/** What the rules may ask the page's world. Optional: without it, the checks that need it pass. */
+export interface WorldView {
+  /** The plants within `radius` tiles of (x, y), alive or not (the rules skip the ones taken). */
+  near?(x: number, y: number, radius: number): { x: number; y: number; sheet: string; label: string; n?: number }[];
+  /** The pieces a plant of the map holds when it has its own number (an ore tile), or undefined: the rule's. */
+  amount?(x: number, y: number): number | undefined;
+  /** A reason (a text) when the cells cannot be built on (water, slope...), or null. */
+  blocked?(cells: Point[]): string | null;
+  /** The tiles among `tiles` that are water (a path there needs the bridge research). */
+  water?(tiles: Point[]): Point[];
+}
+
+// ---------- actions and events ----------
+
+export type Action =
+  | { type: "move"; x: number; y: number }
+  | { type: "harvest"; x: number; y: number; sheet: string; label: string }
+  | { type: "craft"; recipe: string; n?: number }
+  | { type: "cancel"; index: number }
+  | { type: "place"; build: string; x: number; y: number; r: number; cells: Point[] }
+  | { type: "work"; id: number; dt: number }
+  /** Sets a building: see BuildConfSet. A setting that does not fit the building is refused. */
+  | { type: "configure"; id: number; set: BuildConfSet }
+  /** Sends this citizen to work at `post` (a post, a workshop, a school, a relay): it keeps that job (`pinned`). */
+  | { type: "assign"; citizen: number; post: number }
+  /** Takes the citizen off its job; it goes home and the automatic choice may give it another. */
+  | { type: "free"; citizen: number }
+  /** Takes a building back: its cost and what it holds return to the bag. */
+  | { type: "dismantle"; id: number }
+  | { type: "path"; tiles: Point[]; on: boolean }
+  /** The quarter plan: copies these buildings (and the path tiles around them) `dx`, `dy` tiles away, as building sites. */
+  | { type: "stamp"; ids: number[]; dx: number; dy: number }
+  | { type: "research"; unlock: string }
+  /** Puts a research in the line of the next ones (at most 5). */
+  | { type: "study"; unlock: string }
+  /** Takes the research at `index` out of the line (nothing is lost: it had used nothing). */
+  | { type: "unstudy"; index: number }
+  /** Moves a research of the line to another place of the line. */
+  | { type: "restudy"; from: number; to: number }
+  /** Stops the research running: the vials it had used come back to the bag. */
+  | { type: "stopResearch" }
+  | { type: "deposit"; id: number; item: string; n: number }
+  | { type: "take"; id: number; item: string; n: number }
+  | { type: "tick"; dt: number }
+  /** Takes an order of the capsule (one at a time). */
+  | { type: "takeOrder"; order: string }
+  /** Puts the order aside: the time held is lost, nothing else. */
+  | { type: "dropOrder" }
+  /** Keeps one of the plans offered. */
+  | { type: "choosePlan"; plan: string }
+  /** Turns down all the plans offered: the order stays fulfilled, nothing is given. */
+  | { type: "refusePlans" };
+
+export type GameEvent =
+  | { type: "refused"; action: Action["type"]; reason: string; text: string }
+  /** One gesture on a plant: what it gave, and whether the plant is now gone. */
+  | { type: "gesture"; x: number; y: number; item: string; n: number; done: boolean; regrow: number | null }
+  /** Plants that came back. */
+  | { type: "regrown"; tiles: Point[] }
+  /** A post took one piece from a plant (the plant is `done`: gone until `regrow`). */
+  | { type: "plantTaken"; post: number; x: number; y: number; item: string; done: boolean; regrow: number | null }
+  | { type: "gain"; item: string; n: number }
+  | { type: "queued"; recipe: string; n: number }
+  | { type: "crafted"; recipe: string; item: string; n: number }
+  | { type: "cancelled"; recipe: string }
+  | { type: "placed"; id: number; build: string }
+  | { type: "built"; id: number; build: string }
+  | { type: "dismantled"; id: number; build: string }
+  | { type: "pathChanged"; on: boolean; n: number; water?: number }
+  | { type: "deposited"; id: number; item: string; n: number }
+  | { type: "taken"; id: number; item: string; n: number }
+  | { type: "citizenArrived"; id: number; x: number; y: number }
+  | { type: "citizenWorks"; id: number; post: number }
+  | { type: "delivered"; id: number; item: string; n: number; depot: number }
+  /** A workshop finished a batch: `n` of `item` are in its output stock. */
+  | { type: "workshopMade"; id: number; item: string; n: number }
+  | { type: "byproductNear"; id: number; item: string }
+  /** A carrier put `n` of `item` in the input stock of a workshop. */
+  | { type: "fed"; id: number; workshop: number; item: string; n: number }
+  /** A carrier brought `n` of `item` made by a workshop to a reserve. */
+  | { type: "stored"; id: number; depot: number; item: string; n: number }
+  | { type: "researchStarted"; unlock: string }
+  | { type: "unlocked"; unlock: string; builds: string[] }
+  | { type: "objectiveDone"; id: string; line: string; next: string | null }
+  | { type: "ageUp"; age: number; builds: string[] }
+  /** An order is fulfilled; `plans`: the choice now waiting (empty: there was no plan left to give). */
+  | { type: "orderDone"; order: string; plans: string[] }
+  /** A quarter was copied: the ids of the new building sites. */
+  | { type: "stamped"; ids: number[] }
+  /** The village ate: `n` of `item`. */
+  | { type: "ate"; item: string; n: number }
+  /** The settings of a building changed. */
+  | { type: "configured"; id: number }
+  | { type: "assigned"; citizen: number; post: number }
+  | { type: "freed"; citizen: number };

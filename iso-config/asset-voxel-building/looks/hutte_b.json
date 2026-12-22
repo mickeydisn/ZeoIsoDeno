@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "building": "campement_a",
+  "description": "Age 1, prehistory: a tipi of hides with a painted line",
+  "seed": 1,
+  "layers": {
+    "FP": { "kit": "yard_prehistory", "variants": 4 },
+    "H": { "kit": "hut_tipi", "variants": 3, "palette": { "hide": ["#b8976c", "#a98a63", "#c4a67e"], "hideB": ["#a3825a", "#957650", "#ae8f68"], "hideC": ["#c9ab82", "#b89a72", "#d2b78f"] } }
+  },
+  "tiles": {
+    "CampBones": { "overrides": { "count": 1, "empty": 0, "items": "bones", "scale": 1.1, "spread": 0.06 } },
+    "CampFire": { "overrides": { "count": 1, "empty": 0, "items": "campfire", "scale": 1.35, "spread": 0.06 } },
+    "CampRack": { "overrides": { "count": 1, "empty": 0, "items": "rack", "scale": 1.15, "spread": 0.06 } },
+    "CampSlab": { "overrides": { "count": 1, "empty": 0, "items": "slab", "scale": 1.1, "spread": 0.06 } },
+    "CampSticks": { "overrides": { "count": 1, "empty": 0, "items": "sticks", "scale": 1.1, "spread": 0.06 } }
+  }
+}

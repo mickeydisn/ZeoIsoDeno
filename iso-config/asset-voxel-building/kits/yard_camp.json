@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "archetype": "yard",
+  "style": "lowpoly",
+  "description": "Age 2: the ground around a hut: fire, workbench, firewood, tufts",
+  "palette": { "crate": "#c9a46a", "trim": "#6b4a2e", "log": "#7a5636", "env.fougere.leaf": "#5d6b38", "env.fougere.leafDark": "#46532b", "env.rock_small.rock": "#8a857a" },
+  "params": {
+    "items": "env:fougere",
+    "count": [0, 2],
+    "empty": 0.35,
+    "scale": [0.6, 0.9],
+    "spread": 0.3
+  }
+}

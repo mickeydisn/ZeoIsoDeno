@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "hameau",
+  "style": "lowpoly",
+  "description": "Age 2: a timbered shaft with a windlass and bucket, a heap of grey-blue ore (fill), a barrow. 3 x 3. No big earth disc: ore shows around.",
+  "palette": {},
+  "params": {
+    "piece": "mine_fer"
+  }
+}

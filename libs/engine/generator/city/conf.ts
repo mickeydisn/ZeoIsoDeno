@@ -138,7 +138,15 @@ export const DEFAULT_CITY_PARAM: CityPathParam = {
 export type CityConf = CityPathParam & {
   version: number;
   description: string;
+  /** A ring of huts round a fire instead of roads and streets (the first age); the city's own steps are not run. */
+  camp?: CampConf;
 };
+
+/** The camp of the first age (no hut: a bare clearing): its huts, and their distance from the fire (tiles). */
+export interface CampConf {
+  huts: number;
+  radius: number;
+}
 
 export type CitySectionKey =
   | "mainRoad"
@@ -399,7 +407,7 @@ export function defaultCityConf(): CityConf {
 
 /** The CityPathParam the game's City takes (drops version and description). */
 export function cityParamOf(conf: CityConf): CityPathParam {
-  const { version: _v, description: _d, ...param } = structuredClone(conf);
+  const { version: _v, description: _d, camp: _c, ...param } = structuredClone(conf);
   return param;
 }
 
@@ -521,7 +529,14 @@ export function checkCityConf(
     }
     out[section.key] = sec;
   }
+  if (src.camp !== undefined) {
+    const c = isObj(src.camp) ? src.camp : {};
+    const int = (v: unknown, min: number, max: number) => typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
+    if (int(c.huts, 0, 16) && int(c.radius, 4, 20)) out.camp = { huts: c.huts, radius: c.radius };
+    else problems.push("camp: must be {huts: 0 to 16, radius: 4 to 20}, dropped");
+  }
   const known = new Set([
+    "camp",
     "version",
     "description",
     "count",
@@ -545,6 +560,9 @@ export function formatCityConf(conf: CityConf): string {
     `${IND}"description": ${JSON.stringify(conf.description ?? "")}`,
     `${IND}"count": ${JSON.stringify(conf.count)}`,
   ];
+  if (conf.camp) {
+    top.push(`${IND}"camp": { "huts": ${conf.camp.huts}, "radius": ${conf.camp.radius} }`);
+  }
   for (const section of CITY_SECTIONS) {
     const sec = conf[section.key] as unknown as Record<string, unknown>;
     const body = section.fields.map((field) => {

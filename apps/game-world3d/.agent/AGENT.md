@@ -6,6 +6,8 @@ the terrain in 3D (three.js), save it as a world of the World app.
 Read `apps/.agent/app-builder/AGENT.md` first: server pattern, header, shared
 helpers and CSS. This file only says what is specific to this app.
 
+The game added on top of the engine (« Jouer ») is described in `GAME.md`, next to this file.
+
 ## Run and check
 
 ```sh
@@ -14,8 +16,9 @@ deno task start                          # main server, /game-world3d/ on SERVER
 deno check apps/game-world3d/web/main.ts apps/game-world3d/web/worker.ts apps/game-world3d/serve.ts
 ```
 
-The app has no tests of its own. After a change, check it in a browser, with
-no error in the console:
+The world viewer has no tests of its own (the game on top of it has: see
+`GAME.md`). After a change to the viewer, check it in a browser, with no error
+in the console:
 
 - the terrain shows and every chunk loads (status "N chunks");
 - "Monde au hasard" changes it; "Enregistrer" makes a world (delete it
@@ -44,8 +47,9 @@ To read the scene from the browser console, add for the test only
 | `web/player.ts` | `Player`: the character the user drives (`makeCharacter` of `actors.ts`), keys by physical place (`e.code`: WASD = ZQSD on AZERTY), gravity, jump, highest step, no sea / river / building (`ChunkWorld.groundAt`), first or third person camera, wheel zoom, Walk / Run / Idle / Jump / Fall |
 | `web/scene.ts` | `Scene3D`: modes `free` (orbit), `player` (the `Player` drives the camera, orbit off) and `satellite` (orbit from high above the player, `minDistance` locked, Escape back); the full-screen transition (`warp`, CSS `.scene.warping`), the hint over the scene (`.hud`); renderer, camera and orbit, click to recentre, zoom limit and grain, the `ChunkWorld`, the `Effects`, the base slab, the city's buildings and the characters |
 | `web/chunks.ts` | `ChunkWorld`: the square window of chunks that follows the view, detail by distance, grain, pool of workers. Per chunk: instanced columns or one surface (flat or natural), the items (see `flora.ts`), ambient occlusion baked in the colours; hidden out of view; `pick` for clicks |
-| `web/wallFx.ts` | The buildings' texture: bricks on the walls, rows of tiles on the sloped roofs, a faint grain on flat tops, from world position and normal in the shader (real buildings and blocks) |
-| `web/groundFx.ts` | The ground's grain: value noise of the world position in the ground materials' shader (strength `uGrain`, 0 = off) |
+| `web/wallFx.ts` | The patterns and relief of the buildings' materials (hide, bone, rock, bark, wood, thatch, plaster, masonry, tiles...), from the vertex attribute `aFx` (material of the kit's role, `@iso-engine/asset/voxelBuilding/materials.ts`); with no material: bricks on the walls, rows of tiles on the roofs |
+| `web/groundFx.ts` | The painted ground in the ground materials' shader: grass, trodden earth, rock on grey or steep ground, roads and water (vertex attribute `aMask` of `chunks.ts`), their relief; colours in `web/look/palette.ts`; the grain (`uGrain`, 0 = off) |
+| `libs/3d-web/look/` | `light.ts`: linear light and film curve for every material (`useFilmLight`, patches three's shader chunks once), the sun and sky colours, `BUMP_GLSL`; `sky.ts`: the sky dome; `grass.ts`: blades of grass round the target when the camera is near |
 | `web/mist.ts` | Mist puffs (soft sprites) over the mountain chunks, drifting and breathing (`animateMist` each frame) |
 | `web/flora.ts` | `Flora`: the items' 3D models from the Voxel Environment (models and sheets of `iso-config/asset-voxel-env`, read through `/asset-voxel-env/api/state`), 3 seeds per label, an 8-triangle proxy, the colour filter (`cFilter`) in the shader |
 | `web/effects.ts` | `Effects`: sun shadows (the shadow box follows the view) and colour grading (post shader + FXAA through `EffectComposer`, only when it is on) |

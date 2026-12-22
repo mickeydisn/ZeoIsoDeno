@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "camp",
+  "style": "lowpoly",
+  "description": "A sled loaded with stones, a pull rope, a heap and a hammer stone",
+  "palette": {},
+  "params": {
+    "piece": "stone_post"
+  }
+}

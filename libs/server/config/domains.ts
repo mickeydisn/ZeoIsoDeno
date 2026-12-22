@@ -42,6 +42,7 @@ import {
   formatSheet as formatVoxelSheet,
 } from "@iso-engine/asset/voxelEnv/conf.ts";
 import { checkKit, checkLook, formatKit, formatLook } from "@iso-engine/asset/voxelBuilding/conf.ts";
+import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
 import { formatBuildingConfig } from "@iso-engine/generator/building/config/format.ts";
 import type { DomainHandler, DomainHandlers } from "./store.ts";
 
@@ -142,6 +143,14 @@ const city: DomainHandler = {
   locked: ["default"],
 };
 
+/** Game rules: checked and formatted by the engine (@iso-engine/game/rules.ts); a file with a problem is refused. */
+const gameRules: DomainHandler = {
+  prepare(_name, value) {
+    const { rules, problems } = checkRules(value);
+    return problems.length ? { error: joinErrors(problems) } : { text: formatRules(rules) };
+  },
+};
+
 /** Voxel Environment models and sheets: checked and formatted by the engine (@iso-engine/asset/voxelEnv/conf.ts). */
 const voxelModel: DomainHandler = {
   prepare(_name, value) {
@@ -184,4 +193,5 @@ export const CONFIG_HANDLERS: DomainHandlers = {
   "generator-map": mapGenerator,
   "generator-building": building,
   "generator-city": city,
+  "game-rules": gameRules,
 };

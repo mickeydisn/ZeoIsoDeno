@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "building": "hutte",
+  "description": "Age 1: one round hut of hides on bent poles, tusks at the door. 2 x 2, door to the north.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "hut_age1",
+      "variants": 3,
+      "palette": {
+        "hide": [
+          "#a37a52",
+          "#94704f",
+          "#ad8560"
+        ],
+        "hideB": [
+          "#8a6240",
+          "#7a5a40",
+          "#8f6a48"
+        ],
+        "hideC": [
+          "#b8926a",
+          "#a88867",
+          "#c4a27c"
+        ]
+      }
+    }
+  },
+  "tiles": {}
+}

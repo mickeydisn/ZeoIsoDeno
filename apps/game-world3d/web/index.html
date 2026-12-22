@@ -51,6 +51,8 @@
           </select></label>
           <p class="help">A bigger world takes longer to build and uses a coarser grain.</p>
           <label class="check"><input type="checkbox" id="city" checked> City in the center</label>
+          <label class="field">Town <select id="town"></select></label>
+          <p class="help">A city of the City Config Editor: its roads and its building types. A town with the map's name comes with the map.</p>
         </div>
       </details>
 
@@ -143,7 +145,7 @@
           <label class="field">Count <span class="hint" id="actorOut"></span>
             <input type="range" id="actorCount" min="0" max="60" step="1" value="20"></label>
           <label class="field">Size (in tiles) <span class="hint" id="actorSizeOut"></span>
-            <input type="range" id="actorSize" min="0.25" max="1.5" step="0.05" value="0.5"></label>
+            <input type="range" id="actorSize" min="0.25" max="1.5" step="0.05" value="0.6"></label>
           <button type="button" id="btnActors">Shuffle inhabitants</button>
           <p class="help">Shuffle picks new species and new spots for everyone.</p>
         </div>
@@ -161,7 +163,7 @@
         <div class="inspector-body">
           <label class="field">Species <select id="pSpecies"></select></label>
           <label class="field">Size (in tiles) <span class="hint" id="pSizeOut"></span>
-            <input type="range" id="pSize" min="0.25" max="1.5" step="0.05" value="0.5"></label>
+            <input type="range" id="pSize" min="0.25" max="1.5" step="0.05" value="0.6"></label>
           <button type="button" id="btnPRandom">Random</button>
           <p class="help">Speed, jump and camera distances follow the character's size.</p>
         </div>
@@ -171,10 +173,11 @@
         <summary><h2>Camera</h2><span class="hint">Game view</span></summary>
         <div class="inspector-body">
           <label class="field">View <select id="pView">
+            <option value="top">Top (the game)</option>
             <option value="third" selected>3rd person</option>
             <option value="first">1st person</option>
           </select></label>
-          <p class="help">The V key switches between views.</p>
+          <p class="help">The V key switches between views. Walking in starts the game in the top view.</p>
           <label class="field">Field of view <span class="hint" id="pFovOut"></span>
             <input type="range" id="pFov" min="40" max="110" step="1" value="70"></label>
           <label class="field">Mouse sensitivity <span class="hint" id="pSensOut"></span>
@@ -189,11 +192,11 @@
         <summary><h2>Movement</h2><span class="hint">Speed and jumps</span></summary>
         <div class="inspector-body">
           <label class="field">Speed <span class="hint" id="pSpeedOut"></span>
-            <input type="range" id="pSpeed" min="1" max="30" step="0.5" value="4"></label>
+            <input type="range" id="pSpeed" min="0.6" max="30" step="0.1" value="4.2"></label>
           <label class="field">Run (Shift) <span class="hint" id="pRunOut"></span>
-            <input type="range" id="pRun" min="1" max="5" step="0.1" value="2.2"></label>
+            <input type="range" id="pRun" min="1" max="5" step="0.1" value="1.7"></label>
           <label class="field">Jump <span class="hint" id="pJumpOut"></span>
-            <input type="range" id="pJump" min="0.6" max="10" step="0.1" value="2.4"></label>
+            <input type="range" id="pJump" min="0.6" max="10" step="0.1" value="0.8"></label>
           <label class="field">Step height <span class="hint" id="pStepOut"></span>
             <input type="range" id="pStep" min="0.4" max="8" step="0.1" value="1.6"></label>
           <p class="help">Step height is the highest ledge you climb by walking. Higher ledges need a jump.</p>

@@ -20,6 +20,7 @@ import { buildingAssetRouter } from "./apps/generator-building-asset/serve.ts";
 import { composerRouter } from "./apps/asset-composer/serve.ts";
 import { sheetEditorRouter } from "./apps/asset-sheet-editor/serve.ts";
 import { toolsCityRouter } from "./apps/generator-city/serve.ts";
+import { gameRulesRouter } from "./apps/game-rules/serve.ts";
 import { mapGeneratorRouter } from "./apps/generator-map/serve.ts";
 import { animGeneratorRouter } from "./apps/generator-animation/serve.ts";
 import { worldRouter } from "./apps/game-world/serve.ts";
@@ -161,6 +162,9 @@ app.use(worldRouter.allowedMethods());
 // /game-world3d/  (3D world creator)
 app.use(world3dRouter.routes());
 app.use(world3dRouter.allowedMethods());
+// /game-rules/  (Game Rules Editor) and /game-rules/api/state  (the rules of the game: iso-config/game-rules)
+app.use(gameRulesRouter.routes());
+app.use(gameRulesRouter.allowedMethods());
 
 console.log(`Server running on http://localhost:${port}`);
 

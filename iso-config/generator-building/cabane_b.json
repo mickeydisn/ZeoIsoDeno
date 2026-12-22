@@ -1,0 +1,373 @@
+{
+  "id": "cabane_b",
+  "name": "Long Hut",
+  "description": "Age 2: the big hut of the camp, two tiles by two, the fire before its door.",
+  "version": 3,
+  "sizes": [
+    {
+      "name": "small",
+      "grow": 15
+    }
+  ],
+  "retryUnresolved": 3,
+  "phases": [
+    {
+      "kind": "grow",
+      "count": 3,
+      "target": "H",
+      "bias": "reach",
+      "targetFirst": true
+    },
+    {
+      "kind": "grow",
+      "count": 12,
+      "target": "FP",
+      "bias": "radial",
+      "targetFirst": true
+    },
+    {
+      "kind": "close",
+      "maxSteps": 200,
+      "select": "nearestToNull",
+      "margin": 1,
+      "repairs": 50
+    }
+  ],
+  "growLoopCount": 15,
+  "endLoopMax": 200,
+  "edgeFactor": {
+    "X": 0,
+    "FP_fire": 1,
+    "FP_l": 1,
+    "FP_out": 1,
+    "FP_r": 1,
+    "FP_side": 1,
+    "H_out": 1,
+    "H_r": 1,
+    "H_l": 1,
+    "H_outD": 1
+  },
+  "faceLinkWeight": {
+    "X": 0,
+    "FP_fire": 8,
+    "FP_l": 8,
+    "FP_out": 8,
+    "FP_r": 8,
+    "FP_side": 8,
+    "H_out": 64,
+    "H_r": 64,
+    "H_l": 64,
+    "H_outD": 64
+  },
+  "faceLinks": [
+    [
+      "X",
+      "X"
+    ],
+    [
+      "X",
+      "FP_out"
+    ],
+    [
+      "FP_r",
+      "FP_l"
+    ],
+    [
+      "FP_fire",
+      "H_outD"
+    ],
+    [
+      "FP_side",
+      "H_out"
+    ],
+    [
+      "H_r",
+      "H_l"
+    ]
+  ],
+  "startTileOptions": [
+    {
+      "face": [
+        "H_outD",
+        "H_out",
+        "H_r",
+        "H_l"
+      ],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#c97b5a",
+      "empty": false,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HutCornerDoor",
+      "variants": []
+    }
+  ],
+  "listTileOptions": [],
+  "listFaceKey": [
+    {
+      "face": [
+        "X",
+        null,
+        null,
+        null
+      ],
+      "weight": 4,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "functions": [],
+      "layer": "X",
+      "name": "X1",
+      "variants": []
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        null,
+        null
+      ],
+      "weight": 4,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "functions": [],
+      "layer": "X",
+      "name": "X2",
+      "variants": []
+    },
+    {
+      "face": [
+        "X",
+        null,
+        "X",
+        null
+      ],
+      "weight": 4,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "functions": [],
+      "layer": "X",
+      "name": "X2opp",
+      "variants": []
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        "X",
+        null
+      ],
+      "weight": 4,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "functions": [],
+      "layer": "X",
+      "name": "X3",
+      "variants": []
+    },
+    {
+      "face": [
+        "X",
+        "X",
+        "X",
+        "X"
+      ],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": false,
+      "color": "#5c6b7a",
+      "empty": true,
+      "functions": [],
+      "layer": "X",
+      "name": "X4",
+      "variants": []
+    },
+    {
+      "face": [
+        "FP_fire",
+        "FP_l",
+        "FP_out",
+        "FP_r"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#d8b97f",
+      "empty": false,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "FP",
+      "name": "CampFire",
+      "variants": []
+    },
+    {
+      "face": [
+        "FP_side",
+        "FP_l",
+        "FP_out",
+        "FP_r"
+      ],
+      "weight": 60,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#d8b97f",
+      "empty": false,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "FP",
+      "name": "CampBench",
+      "variants": []
+    },
+    {
+      "face": [
+        "FP_side",
+        "FP_l",
+        "FP_out",
+        "FP_r"
+      ],
+      "weight": 60,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#d8b97f",
+      "empty": false,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "FP",
+      "name": "CampWood",
+      "variants": []
+    },
+    {
+      "face": [
+        "FP_side",
+        "FP_l",
+        "FP_out",
+        "FP_r"
+      ],
+      "weight": 50,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#d8b97f",
+      "empty": false,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "FP",
+      "name": "CampGrass",
+      "variants": []
+    },
+    {
+      "face": [
+        "FP_out",
+        "FP_out",
+        "FP_r",
+        "FP_l"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#d8b97f",
+      "empty": false,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "FP",
+      "name": "CampCorner",
+      "variants": []
+    },
+    {
+      "face": [
+        "H_out",
+        "H_out",
+        "H_r",
+        "H_l"
+      ],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#c97b5a",
+      "empty": false,
+      "functions": [
+        {
+          "func": "lvlAvgSquare",
+          "size": 5
+        },
+        {
+          "func": "lvlAvgSquare",
+          "size": 7
+        }
+      ],
+      "layer": "H",
+      "name": "HutCorner",
+      "variants": []
+    }
+  ],
+  "layerColor": {
+    "X": "#5c6b7a",
+    "FP": "#d8b97f",
+    "H": "#b1ce3b"
+  },
+  "edgeColor": {
+    "out": "#d9534f",
+    "outD": "#a64ca6",
+    "r": "#4a90d9",
+    "l": "#e0a030",
+    "fire": "#ff8a2a",
+    "side": "#3fa34d"
+  }
+}

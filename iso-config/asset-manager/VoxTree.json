@@ -37,6 +37,13 @@
     {"row":26,"label":"vox_tree_small"},
     {"row":27,"label":"vox_tree_small_dark"},
     {"row":28,"label":"vox_tree_tall_dark"},
-    {"row":29,"label":"vox_tree_thin"}
+    {"row":29,"label":"vox_tree_thin"},
+    {"row":30,"label":"vox_tree_bushRound"},
+    {"row":31,"label":"vox_tree_bushRoundB"},
+    {"row":32,"label":"vox_tree_birch"},
+    {"row":33,"label":"vox_tree_broad"},
+    {"row":34,"label":"vox_tree_broadB"},
+    {"row":35,"label":"vox_tree_fern"},
+    {"row":36,"label":"vox_tree_reed"}
   ]
 }

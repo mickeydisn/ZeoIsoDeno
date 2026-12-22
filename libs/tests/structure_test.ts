@@ -72,6 +72,35 @@ const KNOWN: string[] = [
   "libs/server/config/tests/voxel_building_pipeline_test.ts  =>  iso-config/generator-building/shed_a.json",
   "libs/web/voxelEnvThree.ts  =>  three",
   "libs/web/voxelEnvThree.ts  =>  three/addons/controls/OrbitControls.js",
+  // The game on top of the engine (apps/game-world3d/web/game/*, our additions) and its 3D look files.
+  // Written down on purpose, not hidden: they leave with the rest of game-world3d at step 3b (REFACTOR-PLAN.md).
+  "apps/game-world3d/web/actors.ts  =>  libs/3d-web/look/cloth.ts",
+  "apps/game-world3d/web/effects.ts  =>  libs/3d-web/look/light.ts",
+  "apps/game-world3d/web/flora.ts  =>  libs/3d-web/look/leaves.ts",
+  "apps/game-world3d/web/flora.ts  =>  libs/3d-web/look/light.ts",
+  "apps/game-world3d/web/game/buildIcons.ts  =>  three",
+  "apps/game-world3d/web/game/flags.ts  =>  three",
+  "apps/game-world3d/web/game/gameView.ts  =>  three",
+  "apps/game-world3d/web/game/logPath.ts  =>  three",
+  "apps/game-world3d/web/game/plantFx.ts  =>  three",
+  "apps/game-world3d/web/game/topview.ts  =>  three",
+  "apps/game-world3d/web/game/works.ts  =>  libs/3d-web/character/pose.ts",
+  "apps/game-world3d/web/game/works.ts  =>  libs/3d-web/character/species.ts",
+  "apps/game-world3d/web/game/works.ts  =>  libs/3d-web/character/types.ts",
+  "apps/game-world3d/web/game/works.ts  =>  libs/3d-web/look/fire.ts",
+  "apps/game-world3d/web/game/works.ts  =>  three",
+  "apps/game-world3d/web/groundFx.ts  =>  libs/3d-web/look/light.ts",
+  "apps/game-world3d/web/oreFx.ts  =>  libs/3d-web/look/light.ts",
+  "apps/game-world3d/web/oreFx.ts  =>  three",
+  "apps/game-world3d/web/scene.ts  =>  libs/3d-web/look/fire.ts",
+  "apps/game-world3d/web/scene.ts  =>  libs/3d-web/look/grass.ts",
+  "apps/game-world3d/web/scene.ts  =>  libs/3d-web/look/light.ts",
+  "apps/game-world3d/web/scene.ts  =>  libs/3d-web/look/sky.ts",
+  "apps/game-world3d/web/wallFx.ts  =>  libs/3d-web/look/light.ts",
+  "apps/game-world3d/web/wallFx.ts  =>  three",
+  // Two engine tests that read a real config of the game (they could use a fixture).
+  "libs/engine/game/tests/ressources_test.ts  =>  iso-config/game-rules/prehistoire.json",
+  "libs/engine/generator/map/tests/deposits_test.ts  =>  iso-config/generator-map/bois-vallee",
 ];
 
 Deno.test("structure: no new broken import between modules", async () => {

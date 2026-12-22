@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "archetype": "camp",
+  "style": "lowpoly",
+  "description": "Four stakes and a rope filling with progress",
+  "palette": {},
+  "params": {
+    "piece": "site",
+    "span": 2,
+    "fill": 0
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "archetype": "ore",
+  "style": "lowpoly",
+  "description": "Minerai au sol : argile",
+  "palette": { "ore": "#a0683f", "oreLight": "#bb8357", "oreDark": "#784b2d" },
+  "params": {
+    "count": 24,
+    "size": [0.05, 0.125],
+    "flat": 0.8,
+    "spread": 1.16,
+    "sink": 0.42
+  }
+}

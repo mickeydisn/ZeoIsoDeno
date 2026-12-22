@@ -16,6 +16,8 @@ import {
   type CurvePoint,
   FOLDS,
   type ItemDef,
+  type BanksConf,
+  type DepositsConf,
   type ItemsConf,
   MAP_FILES,
   type MapConf,
@@ -182,6 +184,9 @@ export const NOISE_INFO: Record<
   },
 };
 
+/** Peak settings that an older file may lack: the default (no effect) is used without a note. */
+export const PEAK_OPTIONAL = ["riverWarp", "riverWarpSize", "riverWidth", "riverBank", "riverSand", "riverFord"];
+
 export const PEAK_FIELDS: MapField[] = [
   {
     key: "riverPeak",
@@ -216,6 +221,54 @@ export const PEAK_FIELDS: MapField[] = [
     min: 0,
     max: 100,
     hint: "Depth on the river's banks.",
+  },
+  {
+    key: "riverWarp",
+    label: "River meander",
+    kind: "num",
+    min: 0,
+    max: 200,
+    hint: "Tiles the river is pushed sideways by a slow noise: 0 = straight, 30 = meanders.",
+  },
+  {
+    key: "riverWarpSize",
+    label: "Meander length",
+    kind: "num",
+    min: 4,
+    max: 500,
+    hint: "Wavelength (tiles) of the meanders.",
+  },
+  {
+    key: "riverWidth",
+    label: "Width change",
+    kind: "num",
+    min: 0,
+    max: 0.9,
+    hint: "How much the river's width changes along its way (0: constant).",
+  },
+  {
+    key: "riverBank",
+    label: "Bank roughness",
+    kind: "num",
+    min: 0,
+    max: 0.9,
+    hint: "Small irregularities of the banks (0: smooth).",
+  },
+  {
+    key: "riverSand",
+    label: "Sand bars",
+    kind: "num",
+    min: 0,
+    max: 3,
+    hint: "Width of the sand bars on the banks, in river widths (0: none).",
+  },
+  {
+    key: "riverFord",
+    label: "Fords",
+    kind: "num",
+    min: 0,
+    max: 0.5,
+    hint: "Share of the river that is a shallow gravel ford, walkable (0: none).",
   },
   {
     key: "talusPeak",
@@ -482,6 +535,12 @@ function gameDefaults(): MapConf {
       riverErosion: .55,
       riverDepth: 3,
       riverBase: 1,
+      riverWarp: 0,
+      riverWarpSize: 48,
+      riverWidth: 0,
+      riverBank: 0,
+      riverSand: 0,
+      riverFord: 0,
       talusPeak: .04,
       talusErosion: .55,
       talusHeight: 10,
@@ -798,8 +857,13 @@ export function checkRelief(
       c.note(key, "missing, set to the defaults");
       return structuredClone(fb);
     }
+    // the river settings added later are optional: an old file keeps the straight river without a note
+    const old = Object.fromEntries(
+      PEAK_OPTIONAL.map((k) => [k, (fb as Record<string, unknown>)[k]]),
+    );
+    const given = key === "peak" ? { ...old, ...(raw[key] as Raw) } : raw[key] as Raw;
     c.unknown(raw[key] as Raw, specs.map((f) => f.key), key);
-    return fields(c, raw[key] as Raw, specs, fb, `${key}.`);
+    return fields(c, given as Raw, specs, fb, `${key}.`);
   };
   const peak = sub("peak", PEAK_FIELDS, d.peak);
   const curve = sub("curve", CURVE_FIELDS, d.curve);
@@ -1114,6 +1178,38 @@ export function checkBiomes(
   };
 }
 
+function checkDeposits(c: Checker, raw: unknown, biomeIds: readonly string[]): DepositsConf | undefined {
+  if (!isObj(raw)) return void c.note("deposits", "not an object, dropped");
+  const p = "deposits", list = (v: unknown, name: string): Raw[] => (Array.isArray(v) ? v.filter(isObj) : (c.note(`${p}.${name}`, "not a list, set to empty"), []));
+  const size = Array.isArray(raw.size) ? raw.size : [];
+  const lo = Math.min(60, Math.max(1, Number(size[0]) || 4)), hi = Math.min(60, Math.max(lo, Number(size[1]) || lo));
+  if (lo !== size[0] || hi !== size[1]) c.note(`${p}.size`, `not [min, max] from 1 to 60, set to [${lo}, ${hi}]`);
+  const cell = c.num(raw, "cell", `${p}.cell`, 64, { min: 8, max: 1024, int: true });
+  // a patch reaches the cells next to its own, not farther
+  if (hi * 1.5 > cell) c.note(`${p}.size`, "a patch is larger than its cell: it will be cut");
+  return {
+    cell,
+    chance: c.num(raw, "chance", `${p}.chance`, 0.6, { min: 0, max: 1 }),
+    size: [lo, hi],
+    clear: c.num(raw, "clear", `${p}.clear`, 0, { min: 0, max: 1e4 }),
+    kinds: list(raw.kinds, "kinds").map((k, i) => ({
+      ore: String(k.ore ?? ""),
+      b: (Array.isArray(k.b) ? k.b : []).map(String).filter((id) => biomeIds.includes(id) || (c.note(`${p}.kinds[${i}].b`, `"${id}" is not a biome id, dropped`), false)),
+      weight: c.num(k, "weight", `${p}.kinds[${i}].weight`, 1, { min: 0, max: 1000 }),
+      ...(k.chance !== undefined && { chance: c.num(k, "chance", `${p}.kinds[${i}].chance`, 1, { min: 0, max: 1 }) }),
+      ...(Array.isArray(k.size) && { size: [Math.max(1, Math.min(60, Number(k.size[0]) || 4)), Math.max(1, Math.min(60, Number(k.size[1]) || 4))] as [number, number] }),
+      ...(Array.isArray(k.amount) && { amount: [Math.max(20, Math.min(1e5, Number(k.amount[0]) || 60)), Math.max(20, Math.min(1e5, Number(k.amount[1]) || 600))] as [number, number] }),
+      ...(k.from !== undefined && { from: c.num(k, "from", `${p}.kinds[${i}].from`, 0, { min: 0, max: 1e4 }) }),
+    })),
+    start: list(raw.start, "start").map((s, i) => ({
+      ore: String(s.ore ?? ""),
+      x: c.num(s, "x", `${p}.start[${i}].x`, 0, { min: -200, max: 200, int: true }),
+      y: c.num(s, "y", `${p}.start[${i}].y`, 0, { min: -200, max: 200, int: true }),
+      r: c.num(s, "r", `${p}.start[${i}].r`, 6, { min: 1, max: 60 }),
+    })),
+  };
+}
+
 export function checkItems(
   raw: unknown,
   biomeIds: readonly string[],
@@ -1172,8 +1268,17 @@ export function checkItems(
       });
     });
   }
-  c.unknown(raw, ["version", "items"], "");
-  return { conf: { version, items }, problems: c.problems };
+  c.unknown(raw, ["version", "items", "deposits", "banks"], "");
+  const deposits = raw.deposits === undefined ? undefined : checkDeposits(c, raw.deposits, biomeIds);
+  let banks: BanksConf | undefined;
+  if (isObj(raw.banks)) {
+    banks = {
+      river: c.num(raw.banks, "river", "banks.river", 1, { min: 0, max: 20 }),
+      sea: c.num(raw.banks, "sea", "banks.sea", 0, { min: 0, max: 100 }),
+      keep: (Array.isArray(raw.banks.keep) ? raw.banks.keep : []).map(String).filter(Boolean),
+    };
+  } else if (raw.banks !== undefined) c.note("banks", "not an object, dropped");
+  return { conf: { version, items, ...(deposits && { deposits }), ...(banks && { banks }) }, problems: c.problems };
 }
 
 /** Each file checked in turn (biomes need the relief types, items the biome ids). */
@@ -1367,7 +1472,12 @@ function formatItems(i: ItemsConf): string {
   );
   return `{\n  "version": ${i.version},\n  "items": [\n${
     rows.join(",\n")
-  }\n  ]\n}\n`;
+  }\n  ]${i.deposits ? `,\n  "deposits": ${formatDeposits(i.deposits)}` : ""}${i.banks ? `,\n  "banks": ${inline(i.banks)}` : ""}\n}\n`;
+}
+
+function formatDeposits(d: DepositsConf): string {
+  const rows = (l: unknown[]) => (l.length ? `[\n${l.map((x) => `      ${inline(x)}`).join(",\n")}\n    ]` : "[]");
+  return `{\n    "cell": ${d.cell},\n    "chance": ${d.chance},\n    "size": ${inline(d.size)},\n    "clear": ${d.clear},\n    "kinds": ${rows(d.kinds)},\n    "start": ${rows(d.start)}\n  }`;
 }
 
 export function formatMapFile(key: MapFileKey, conf: MapConf): string {

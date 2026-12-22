@@ -132,6 +132,7 @@ export const house: BuildingArchetype = {
     post: "#bcc4cf",
     pipe: "#8f99a7",
     glass: "#2a3647",
+    lit: "#ffc766",
     door: "#727d8c",
     roof: "#c2cad5",
     roofBase: "#b3bcc8",

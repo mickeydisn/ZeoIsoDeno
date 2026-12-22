@@ -5,7 +5,7 @@
  * (one sample = one tile), where the region and the map have the same tiles.
  * Pure (no DOM): runs in the worker.
  */
-import { cityParamOf, defaultCityConf } from "@iso-engine/generator/city/conf.ts";
+import { type CityConf, cityParamOf, defaultCityConf } from "@iso-engine/generator/city/conf.ts";
 import { SimCity } from "@iso-engine/generator/city/sim/city.ts";
 import { MapCityWorld, previewBuildings } from "@iso-engine/generator/city/mapWorld.ts";
 import { nearestFree, regionArrays } from "@iso-engine/generator/city/sim/run.ts";
@@ -15,6 +15,7 @@ import { MapActions } from "@iso-engine/map/actions/mapActions.ts";
 import { BoundedSource, GeneratorSource } from "@iso-engine/map/source.ts";
 import { noSync } from "@iso-engine/map/sync.ts";
 import type { Tile } from "@iso-engine/map/tile.ts";
+import { layCamp } from "./camp.ts";
 import { type BuildingPick, type PlacedBuilding, realBuildings } from "./buildings.ts";
 
 /** Tiles covered by one building (the City editor's default). */
@@ -34,9 +35,10 @@ export interface CityInfo {
 
 /**
  * Grows a city from the free tile nearest the region's centre and changes `r` in place.
- * `picks`: the real buildings it may build (none: preview blocks only).
+ * `picks`: the real buildings it may build (none: preview blocks only). `town`:
+ * a city of the City Config Editor; it builds only real buildings, no blocks.
  */
-export function addCity(conf: MapConf, r: MapRegion, picks: BuildingPick[] = []): CityInfo {
+export function addCity(conf: MapConf, r: MapRegion, picks: BuildingPick[] = [], town: CityConf | null = null): CityInfo {
   const t0 = performance.now();
   const { x: x0, y: y0, size } = r;
   const source = new GeneratorSource();
@@ -49,29 +51,56 @@ export function addCity(conf: MapConf, r: MapRegion, picks: BuildingPick[] = [])
   const start = nearestFree(regionArrays(store, x0, y0, size, conf.world.waterLvl), half, half);
   const seed = (Math.imul(x0 | 0, 73856093) ^ Math.imul(y0 | 0, 19349663) ^ hash(conf.world.seed)) >>> 0;
   const placed: PlacedBuilding[] = [];
-  const maker = realBuildings(picks, { seed, waterLvl: conf.world.waterLvl, budgetMs: REAL_BUDGET, fallback: previewBuildings(BUILD_SIZE, seed), placed });
-  const world = new MapCityWorld(store, new MapActions(store), maker, { x: x0, y: y0, size });
-  const run = new SimCity(world, x0 + start.x, y0 + start.y, cityParamOf(defaultCityConf())).run();
-
-  const building = new Uint16Array(size * size);
-  for (const s of run.steps) {
-    for (let i = 0; i < s.journal.build.length; i += 2) building[s.journal.build[i]] = s.journal.build[i + 1];
-  }
-  for (const t of changed) {
-    const i = world.index(t);
-    if (i < 0) continue;
-    r.fields.lvl[i] = t.lvl;
-    r.rgb.set([t.color[0], t.color[1], t.color[2]], i * 3);
-    r.item[i] = -1;
-  }
-  for (let i = 0; i < building.length; i++) if (building[i]) r.item[i] = -1;
-  return {
-    building,
-    roads: run.steps.filter((s) => s.kind === "road" || s.kind === "connect").length,
-    buildings: run.steps.filter((s) => s.kind === "building").length,
+  let turn: number | undefined;
+  const maker = realBuildings(picks, {
+    turn: () => turn,
+    seed,
+    waterLvl: conf.world.waterLvl,
+    budgetMs: REAL_BUDGET,
+    fallback: town ? () => 0 : previewBuildings(BUILD_SIZE, seed),
     placed,
-    ms: performance.now() - t0,
-  };
+  });
+  const world = new MapCityWorld(store, new MapActions(store), maker, { x: x0, y: y0, size });
+  if (town?.camp) {
+    const water = regionArrays(store, x0, y0, size, conf.world.waterLvl).block;
+    const wet = (tx: number, ty: number) => {
+      const dx = tx - x0, dy = ty - y0;
+      return dx < 0 || dy < 0 || dx >= size || dy >= size || !!water[dy * size + dx];
+    };
+    const camp = layCamp(world, x0 + start.x, y0 + start.y, town.camp, seed, wet, (bx, by, id, t) => {
+      turn = t;
+      return maker(world, bx, by, id, "");
+    }, placed);
+    return finish(camp.roads, camp.buildings, []);
+  }
+  const run = new SimCity(world, x0 + start.x, y0 + start.y, cityParamOf(town ?? defaultCityConf())).run();
+
+  return finish(
+    run.steps.filter((s) => s.kind === "road" || s.kind === "connect").length,
+    run.steps.filter((s) => s.kind === "building").length,
+    run.steps.map((s) => s.journal.build),
+  );
+
+  /** Writes what changed back into the region. */
+  function finish(roads: number, buildings: number, marks: number[][]): CityInfo {
+    const building = new Uint16Array(size * size);
+    for (const m of marks) for (let i = 0; i < m.length; i += 2) building[m[i]] = m[i + 1];
+    for (const t of changed) {
+      const i = world.index(t);
+      if (i < 0) continue;
+      r.fields.lvl[i] = t.lvl;
+      r.rgb.set([t.color[0], t.color[1], t.color[2]], i * 3);
+      r.item[i] = -1;
+    }
+    for (let i = 0; i < building.length; i++) if (building[i]) r.item[i] = -1;
+    return {
+      building,
+      roads,
+      buildings,
+      placed,
+      ms: performance.now() - t0,
+    };
+  }
 }
 
 function hash(text: string): number {
