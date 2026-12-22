@@ -2,14 +2,13 @@
  * The World fields of a save, repaired like the others (see save.ts), and several worlds in one
  * text (`{ worlds: { earth: state, ... } }`), for planets later.
  */
-import { isObject } from "../core/json.ts";
+import { isObject, isNum } from "../core/json.ts";
 import { parse } from "./save.ts";
 import type { GameState, Stack } from "./types.ts";
 import type { Link, Town, WorldState } from "./worldTypes.ts";
 
 type Obj = Record<string, unknown>;
 
-const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
 function stacks(v: unknown): Stack[] {
   return (Array.isArray(v) ? v : []).filter((e): e is Stack => isObject(e) && typeof e.id === "string" && isNum(e.n) && e.n > 0).map((e) => ({ id: e.id, n: Math.floor(e.n) }));

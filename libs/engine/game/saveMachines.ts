@@ -1,10 +1,9 @@
 /** What a save keeps of the machines: the fuel burning, the belts, the wear of the grass, the robots. */
-import { isObject } from "../core/json.ts";
+import { isObject, isNum } from "../core/json.ts";
 import { savedCitizen } from "./saveCitizens.ts";
 import type { Belt, GameState } from "./types.ts";
 
 const TILE = /^-?\d+,-?\d+$/;
-const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
 /** The belts, the wear, and the fuel of the generators of `raw`, put into `state` (absent in an older save). */
 export function loadMachines(raw: Record<string, unknown>, state: GameState) {

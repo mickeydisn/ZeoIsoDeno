@@ -13,7 +13,7 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { Cape } from "./cape.ts";
-import { ball, Bucket, chain, loft, move, type Paint, profile, rbox, type Ring, slab, surface, tube, type V3 } from "./shapes.ts";
+import { ball, Bucket, chain, loft, move, type Paint, profile, rbox, type Ring, slab, surface, tube, type V3, smooth } from "./shapes.ts";
 
 /** Hauteur totale (soles à la pointe des cheveux), en unités du Rigger. */
 export const ASTRONAUT_HEIGHT = 21.75;
@@ -72,10 +72,6 @@ export const ASTRONAUT_PALETTE: Record<string, string> = {
   eye: "#2A1C15",
 };
 
-const smooth = (t: number) => {
-  const c = Math.min(1, Math.max(0, t));
-  return c * c * (3 - 2 * c);
-};
 const hash = (a: number, b = 0) => {
   const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
   return s - Math.floor(s);

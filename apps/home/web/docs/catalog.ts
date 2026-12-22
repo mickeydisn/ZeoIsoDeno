@@ -97,7 +97,7 @@ export const DOC_GROUPS: DocGroup[] = [
         path: "libs/engine/iso",
         title: "Iso geometry",
         role: "Isometric projection and shapes: from world coordinates to screen pixels.",
-        imports: "L1: engine asset/tileIso (tileOutline.ts only, a known break of the layers).",
+        imports: "L1: imports only engine core.",
         features: [
           { name: "Projector", what: "IsometricProjector: world (x, y, lvl) ↔ screen points, level grid.", where: ["libs/engine/iso/projector.ts"] },
           { name: "Tile outline", what: "The game's tile diamond, the form of an asset row seen in a cell, its outline and masks.", where: ["libs/engine/iso/tileOutline.ts"] },
