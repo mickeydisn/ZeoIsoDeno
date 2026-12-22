@@ -213,7 +213,7 @@
         "out": [{ "id": "bread", "n": 5 }],
         "seconds": 20,
         "inCap": 12,
-        "outCap": 8
+        "outCap": 10
       },
       "power": { "needs": 2, "grid": "steam" }
     },

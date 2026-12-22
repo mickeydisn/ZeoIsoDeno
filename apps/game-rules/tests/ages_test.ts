@@ -186,6 +186,15 @@ Deno.test("ages: everything the World asks exists and has a source", () => {
   assert(ALL.builds.some((b) => b.role === "launchpad" && b.stages?.length === 5));
 });
 
+Deno.test("ages: every workshop holds at least one batch of what it takes and makes", () => {
+  for (const b of ALL.builds) {
+    if (!b.workshop) continue;
+    const out = b.workshop.out.reduce((n, s) => n + s.n, 0);
+    assert(out <= b.workshop.outCap, `${b.id}: makes ${out}, holds ${b.workshop.outCap}`);
+    for (const s of b.workshop.in) assert(s.n <= b.workshop.inCap, `${b.id}: takes ${s.n} ${s.id}`);
+  }
+});
+
 Deno.test("ages: a second town is founded in age 5", () => {
   const r = upTo(5);
   const s = newGame(r, { start: { x: 0, y: 0 } });

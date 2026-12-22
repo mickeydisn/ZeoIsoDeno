@@ -220,7 +220,7 @@
         "out": [{ "id": "plank", "n": 9 }],
         "seconds": 14,
         "inCap": 12,
-        "outCap": 8
+        "outCap": 18
       },
       "power": { "needs": 1, "grid": "steam" }
     },
