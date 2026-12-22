@@ -474,6 +474,17 @@
       "appeal": 6
     },
     {
+      "id": "mur",
+      "name": "Mur",
+      "building": "mur_age1",
+      "look": "mur_age1",
+      "role": "decor",
+      "age": 1,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 3 }],
+      "appeal": 1
+    },
+    {
       "id": "banc",
       "name": "Banc",
       "building": "tas_de_bois",
@@ -908,6 +919,10 @@
     "ui_state_site": "Chantier",
     "ui_alert_go": "Clic : aller voir",
     "ui_keys_more": "1 à 9 : barre rapide · A : pipette · P : production · J : quêtes · Ctrl+Z : annuler",
+    "ui_no_path": "Pas de chemin tout près : pense à le relier.",
+    "ui_no_way": "Pas de place pour le chemin : trace-le toi-même.",
+    "ui_extend": "Pose-le à côté : le chemin se trace tout seul.",
+    "ui_extend_none": "Vise un bâtiment pour poser le même à côté.",
     "ui_slot_empty": "Case {n} vide : Maj + {n} y range ce que tu tiens.",
     "ui_slot_stored": "Rangé dans la case {n}.",
     "ui_undone": "Annulé.",

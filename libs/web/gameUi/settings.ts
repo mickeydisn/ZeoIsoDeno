@@ -80,6 +80,7 @@ export const ACTIONS: readonly ActionDef[] = [
   act("Construire", "sentier", "KeyC", "Tracer un sentier"),
   act("Construire", "tourner", "KeyR", "Tourner, autre coude"),
   act("Construire", "pipette", "KeyQ", "Pipette"),
+  act("Construire", "etendre", "KeyN", "Le même à côté, relié"),
   act("Construire", "recolter", "KeyF", "Récolter (tenir)"),
   act("Construire", "annuler", "Ctrl+z", "Annuler"),
   act("Construire", "refaire", "Ctrl+y", "Refaire"),

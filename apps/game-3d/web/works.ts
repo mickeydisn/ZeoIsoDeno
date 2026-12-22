@@ -29,6 +29,7 @@ import { pathStrength } from "../../../libs/web/gameUi/trails.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
 import { FLAG_SIZE, flagMaterial } from "./flags.ts";
 import { lookOf } from "../../../libs/web/gameUi/status.ts";
+import { eraModel } from "../../../libs/web/gameUi/build/eraLook.ts";
 import { touches } from "../../../libs/web/gameUi/routing.ts";
 
 /** Steepest ground under a building, from its lowest to its highest corner (3D units). */
@@ -40,8 +41,8 @@ const FINE = 5;
 const HUTS = ["hutte", "hutte_tipi", "hutte_mammouth"];
 
 /** The model of a building of the rules (number `n` when it is known), or null: it cannot be placed yet. */
-export function modelOf(def: BuildDef, n = 0): string | null {
-  const id = def.building === "campement_a" ? HUTS[n % HUTS.length] : def.building;
+export function modelOf(def: BuildDef, n = 0, age = 1): string | null {
+  const id = def.building === "campement_a" ? HUTS[n % HUTS.length] : eraModel(def.building, age);
   return PLACEABLES.some((p) => p.id === id) ? id : null;
 }
 
@@ -317,14 +318,14 @@ export class Works {
     const seen = new Set<number>();
     for (const p of s.placed) {
       seen.add(p.id);
-      const def = rules.builds.find((b) => b.id === p.build), model = def && modelOf(def, p.id);
+      const def = rules.builds.find((b) => b.id === p.build), model = def && modelOf(def, p.id, s.age);
       if (!def || !model) continue;
       const fill = p.built
         ? def.role === "depot" || def.workshop
           ? Math.min(100, Math.round((4 * p.store.reduce((n, x) => n + x.n, 0)) / Math.max(1, def.capacity ?? def.workshop?.outCap ?? 20)) * 25)
           : 100
         : Math.round(p.progress * 10) * 10;
-      const key = `${p.build}|${p.built}|${fill}|${p.r}`;
+      const key = `${p.build}|${model}|${p.built}|${fill}|${p.r}`;
       const old = this.shown.get(p.id);
       if (old?.key === key) continue;
       const g = this.groundOf(p.cells);
