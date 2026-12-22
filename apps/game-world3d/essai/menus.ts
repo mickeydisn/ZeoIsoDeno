@@ -116,14 +116,17 @@ try {
     await p.waitForSelector(".zm-title:not([hidden])", { timeout: 15000 });
     const normal = () => ev(() => Object.keys(localStorage).filter((k) => k.startsWith("zeoiso-partie-")).map((k) => localStorage.getItem(k)).join());
     const kept = await normal();
+    await wait(600);
     await click("Nouvelle partie");
+    const choice = await ev(() => document.querySelector(".zm-title .zm-menu")!.textContent);
+    check("Nouvelle partie : le choix du type de partie", /Tout débloqué \(pour tester\)/.test(choice), choice);
     await click("Tout débloqué (pour tester)");
     await inGame();
     await wait(1500);
     check("Tout débloqué : la mention reste à l'écran", await visible(".free-panel"));
     check("Tout débloqué : toutes les recherches faites", await jeu("j.session.state.unlocks.length === j.rules.unlocks.length"));
-    await click("Objets");
-    await click("+ 5 habitants");
+    await click("Objets", ".free-panel");
+    await click("+ 5 habitants", ".free-panel");
     await shot("8-tout-debloque");
     check("Tout débloqué : la partie normale n'a pas bougé", kept === (await normal()));
   }
