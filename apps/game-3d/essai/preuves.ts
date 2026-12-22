@@ -110,6 +110,7 @@ const groups: Record<string, () => Promise<void>> = {
     const errors: string[] = [];
     page.on('console', (m: any) => m.type() === 'error' && errors.push(m.text()));
     page.on('pageerror', (e: any) => errors.push(e.message));
+    page.on('response', (r: any) => r.status() >= 400 && console.log('BAD URL', r.status(), r.url()));
     await page.evaluateOnNewDocument("globalThis.__long = []; new PerformanceObserver(l => l.getEntries().forEach(e => __long.push(Math.round(e.duration)))).observe({ type: 'longtask', buffered: true })");
     const t0 = performance.now();
     await page.goto(url + 'sons.html', { waitUntil: 'load' });
