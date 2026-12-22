@@ -11,6 +11,9 @@
  * Pure: the editor app, the server and the game share it.
  */
 import { isObject } from "../core/json.ts";
+import { PATH_KINDS } from "./roads.ts";
+import { checkMachineLinks, checkMachines, checkMachineSettings } from "./rulesMachines.ts";
+import { checkWorldRules } from "./worldRules.ts";
 import {
   type AgeDef,
   type BuildDef,
@@ -31,10 +34,13 @@ import {
   type WorkshopDef,
 } from "./types.ts";
 
+// life systems
+import { lifeRules, lifeSettings } from "./lifeRules.ts";
+
 export const RULES_VERSION = 1;
 
 /** The fields of a rules file, in the order they are written. */
-export const RULES_KEYS = ["version", "description", "age", "ages", "settings", "items", "recipes", "harvest", "builds", "objectives", "unlocks", "orders", "texts", "start"] as const;
+export const RULES_KEYS = ["version", "description", "age", "ages", "settings", "items", "recipes", "harvest", "builds", "objectives", "unlocks", "orders", "texts", "start", "biomes", "parts", "relics", "neighbours", "links", "townLevels", "launch", "difficulties", "weather", "prefabs"] as const;
 
 /** Every code the game can show, so a file that forgets one is reported. */
 export const REQUIRED_TEXTS: readonly string[] = [
@@ -95,6 +101,7 @@ export const DEFAULT_SETTINGS: Settings = {
   workReach: 3,
   gestureSeconds: 0.8,
   citizenSpeed: 1.2,
+  pathKinds: PATH_KINDS,
   carry: 4,
   dropSeconds: 1,
   arrivalFirst: 8,
@@ -105,20 +112,27 @@ export const DEFAULT_SETTINGS: Settings = {
   bridgeMax: 16,
   teachSeconds: 6,
   mealSeconds: 180,
-  dayMinutes: 12,
-  seasonDays: 4,
-  startHour: 16,
+  dayMinutes: 24,
+  monthDays: 1,
+  startMonth: 3,
+  startHour: 9,
   winterRegrow: 1.6,
+  monthNames: ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"],
   seasonNames: ["Printemps", "Été", "Automne", "Hiver"],
   names: ["Ama", "Tolo"],
+  // machines
+  upgradeBack: 0.5,
+  fuelCap: 10,
+  beltPerMin: 480,
+  beltPower: 1,
 };
 
-const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "school", "nursery", "decor", "other"];
+const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "school", "nursery", "decor", "launchpad", "other"];
 
 // ---------- small readers ----------
 
 
-class Reader {
+export class Reader {
   problems: string[] = [];
 
   bad(where: string, why: string) {
@@ -192,6 +206,9 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     const s = src.settings;
     const d = DEFAULT_SETTINGS;
     rules.settings = {
+      // life: night, weather, needs, far crowds (the items are not read yet: kept by name)
+      ...lifeSettings(r, s, () => new Set((Array.isArray(src.items) ? src.items : []).map((i) => isObject(i) ? String(i.id) : ""))),
+      pathKinds: isObject(s.pathKinds) ? { ...d.pathKinds, ...(s.pathKinds as typeof d.pathKinds) } : d.pathKinds,
       bagSize: Math.floor(r.num(s.bagSize, "settings.bagSize", d.bagSize, 1, 200)),
       harvestReach: r.num(s.harvestReach, "settings.harvestReach", d.harvestReach, 0.5, 50),
       placeReach: r.num(s.placeReach, "settings.placeReach", d.placeReach, 0.5, 100),
@@ -212,16 +229,22 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       mealSeconds: s.mealSeconds === undefined ? d.mealSeconds : r.num(s.mealSeconds, "settings.mealSeconds", d.mealSeconds, 10, 36000),
       // the clock came later too
       dayMinutes: s.dayMinutes === undefined ? d.dayMinutes : r.num(s.dayMinutes, "settings.dayMinutes", d.dayMinutes, 1, 120),
-      seasonDays: Math.floor(s.seasonDays === undefined ? d.seasonDays : r.num(s.seasonDays, "settings.seasonDays", d.seasonDays, 1, 100)),
+      monthDays: Math.floor(s.monthDays === undefined ? d.monthDays : r.num(s.monthDays, "settings.monthDays", d.monthDays, 1, 100)),
+      startMonth: Math.floor(s.startMonth === undefined ? d.startMonth : r.num(s.startMonth, "settings.startMonth", d.startMonth, 1, 12)),
       startHour: s.startHour === undefined ? d.startHour : r.num(s.startHour, "settings.startHour", d.startHour, 0, 24),
       winterRegrow: s.winterRegrow === undefined ? d.winterRegrow : r.num(s.winterRegrow, "settings.winterRegrow", d.winterRegrow, 1, 10),
       seasonNames: Array.isArray(s.seasonNames) && s.seasonNames.length === 4 && s.seasonNames.every((n) => typeof n === "string" && n)
         ? s.seasonNames as string[]
         : [...d.seasonNames],
+      monthNames: Array.isArray(s.monthNames) && s.monthNames.length === 12 && s.monthNames.every((n) => typeof n === "string" && n)
+        ? s.monthNames as string[]
+        : [...d.monthNames],
       names: Array.isArray(s.names) && s.names.length && s.names.every((n) => typeof n === "string" && n)
         ? s.names as string[]
         : (r.bad("settings.names", "expected a list of names"), [...d.names]),
+      upgradeBack: d.upgradeBack, fuelCap: d.fuelCap, beltPerMin: d.beltPerMin, beltPower: d.beltPower, // machines
     };
+    checkMachineSettings(r, s, rules.settings, d);
   } else r.bad("settings", "missing");
 
   // ages
@@ -312,6 +335,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         label: r.str(x.label, `${w}.planter.label`),
         perMin: r.num(x.perMin, `${w}.planter.perMin`, 3, 0.1, 600),
         radius: r.num(x.radius, `${w}.planter.radius`, 5, 1, 100),
+        ...(x.winterStop === true ? { winterStop: true } : {}),
         grow: r.num(x.grow, `${w}.planter.grow`, 180, 1, 1e7),
       };
     }
@@ -371,8 +395,10 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       b.rite = { every: r.num(x.every, `${w}.rite.every`, 120, 5, 3600) };
     }
     if (e.appeal !== undefined) b.appeal = r.num(e.appeal, `${w}.appeal`, 1, 1, 100);
+    if (e.light !== undefined) b.light = { radius: r.num(isObject(e.light) ? e.light.radius : undefined, `${w}.light.radius`, 10, 1, 200) };
     if (e.needWater !== undefined) b.needWater = e.needWater === true;
     if (e.salvage !== undefined) b.salvage = r.stacks(e.salvage, `${w}.salvage`, itemIds);
+    checkMachines(r, e, w, b, itemIds);
     if (role === "school" && !b.school) r.bad(w, "a school needs `school`");
     if (b.school && role !== "school") r.bad(w, "`school` belongs to the role \"school\"");
     if (role === "home" || role === "house") {
@@ -499,6 +525,11 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       seconds: r.num(e.seconds, `${w}.seconds`, 3, 0.1, 600),
       effects,
     });
+    if (e.auto !== undefined) {
+      // a production milestone (a build or an unlock it names must come before in the file)
+      const when = checkCondition(r, e.auto, `${w}.auto`, { itemIds, recipeIds: new Set(), buildIds, unlockIds });
+      if (when) rules.unlocks[rules.unlocks.length - 1].auto = when;
+    }
   });
 
   // the researches that a research needs must exist, and not loop
@@ -612,8 +643,11 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   if (rules.builds.some((b) => b.workshop?.byCap !== undefined) && !("byproduct_near" in rules.texts)) r.bad("texts.byproduct_near", "missing (some workshop has a by-product)");
   if (oreOf.size && !("ore_unknown" in rules.texts)) r.bad("texts.ore_unknown", "missing (some research opens an ore)");
 
+  checkWorldRules(r, src, rules, itemIds); // World systems, before the dead-end guard (parts)
+  lifeRules(r, src, rules);
   checkNoDeadEnd(r, rules);
   checkKnowledgeCircle(r, rules);
+  checkMachineLinks(r, rules); // machines: the names and the texts of upgrades and power
   return { rules, problems: r.problems };
 }
 
@@ -717,6 +751,10 @@ function checkNoDeadEnd(r: Reader, rules: Rules) {
   const renewable = new Set<string>();
   // an ore deposit (`vox_ore_*`) never grows back, but the map scatters deposits without end: the next one is farther away, never missing
   for (const h of rules.harvest) if (h.gives && (h.regrow !== null || h.label?.startsWith("vox_ore_"))) renewable.add(h.gives.id);
+  // a part of the capsule is found on the map, once
+  for (const p of rules.parts ?? []) renewable.add(p.item);
+  // and the villages and the second towns bring theirs for ever
+  for (const f of [...rules.neighbours ?? [], ...(rules.biomes ?? []).filter((b) => !b.world)]) for (const g of f.gives) renewable.add(g.id);
   // what a recipe or a workshop makes from things that come back comes back too
   const makers: { in: Stack[]; out: Stack[] }[] = [
     ...rules.recipes.map((rec) => ({ in: rec.in, out: [rec.out] })),
@@ -862,6 +900,16 @@ function inline(v: unknown): string {
   return entries.length ? `{ ${entries.map(([k, e]) => `${JSON.stringify(k)}: ${inline(e)}`).join(", ")} }` : "{}";
 }
 
+/** The machine settings and path kinds that are still the default are not written: an old file stays the same. */
+function writtenSettings(set: Rules["settings"]): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...set };
+  for (const key of ["upgradeBack", "fuelCap", "beltPerMin", "beltPower"] as const) if (set[key] === DEFAULT_SETTINGS[key]) delete out[key];
+  const kinds: Record<string, unknown> = { ...set.pathKinds };
+  for (const k of ["rail", "erail", "belt"] as const) if (JSON.stringify(set.pathKinds[k]) === JSON.stringify(PATH_KINDS[k])) delete kinds[k];
+  out.pathKinds = kinds;
+  return out;
+}
+
 /** The stable text of a rules file. Lists of rules are one entry per line. */
 export function formatRules(rules: Rules): string {
   const body: Record<string, unknown> = {
@@ -869,7 +917,7 @@ export function formatRules(rules: Rules): string {
     description: rules.description,
     age: rules.age,
     ages: rules.ages,
-    settings: rules.settings,
+    settings: writtenSettings(rules.settings),
     items: rules.items,
     recipes: rules.recipes,
     harvest: rules.harvest.map((h) => ({
@@ -909,12 +957,31 @@ export function formatRules(rules: Rules): string {
       rite: b.rite,
       appeal: b.appeal,
       salvage: b.salvage,
+      power: b.power,
+      pole: b.pole,
+      robots: b.robots,
+      upgrades: b.upgrades,
+      reconvert: b.reconvert,
+      scout: b.scout,
+      trader: b.trader,
+      light: b.light,
     })),
     objectives: rules.objectives,
     unlocks: rules.unlocks,
     orders: rules.orders,
     texts: rules.texts,
     start: rules.start,
+    // World systems
+    biomes: rules.biomes,
+    parts: rules.parts,
+    relics: rules.relics,
+    neighbours: rules.neighbours,
+    links: rules.links,
+    townLevels: rules.townLevels,
+    launch: rules.launch,
+    difficulties: rules.difficulties,
+    weather: rules.weather,
+    prefabs: rules.prefabs,
   };
   return pretty(body) + "\n";
 }

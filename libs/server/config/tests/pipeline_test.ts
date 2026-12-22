@@ -4,7 +4,7 @@ import { configGraph } from "@iso-engine/registry/configGraph.ts";
 import { Raster } from "@iso-engine/raster/raster.ts";
 import { decodePng, encodePng } from "@iso-engine/raster/png.ts";
 import { emptySheetMods } from "@iso-engine/asset/sheet/model.ts";
-import { CONFIG_HANDLERS } from "../domains.ts";
+import { BUILDERS, CONFIG_HANDLERS } from "../../registry.ts";
 import { ConfigPipeline } from "../pipeline.ts";
 import { ConfigStore } from "../store.ts";
 
@@ -70,7 +70,7 @@ async function sandbox() {
   await store.write("generator-building-graph", "g", graph);
   await store.write("asset-building-kit", "k", kit);
   await store.write("building-config", "b", building);
-  const pipeline = new ConfigPipeline(store, undefined, 20);
+  const pipeline = new ConfigPipeline(store, BUILDERS, 20);
   const events: ConfigChange[] = [];
   store.bus.on({}, (c) => events.push(c));
   return {
@@ -255,9 +255,10 @@ Deno.test("pipeline: a label renamed in the Asset Manager gives its buildings an
 Deno.test("routes: /api/config/usage", async () => {
   const { Application } = await import("https://deno.land/x/oak/mod.ts");
   const { configRoutes } = await import("../routes.ts");
+  const { DOMAIN_ROUTES } = await import("../../registry.ts");
   await using t = await sandbox();
   const app = new Application();
-  app.use(configRoutes(t.store, t.pipeline).routes());
+  app.use(configRoutes(t.store, t.pipeline, undefined, DOMAIN_ROUTES).routes());
   const get = async (path: string) => {
     const res = await app.handle(new Request(`http://x${path}`));
     return { status: res!.status, body: await res!.json() };

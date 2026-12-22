@@ -15,10 +15,10 @@ import { ASSEMBLE_VERSION, type BuildingKit, type KitRole } from "./types.ts";
 import type { TileDef } from "../types.ts";
 import { assetConfigFor, composerConfigFor } from "../../../asset/voxelEnv/exports.ts";
 import type { ModelConf, SheetConf } from "../../../asset/voxelEnv/types.ts";
-import { VOXEL_BUILDING_CONF_VERSION } from "../../../asset/voxelBuilding/conf.ts";
-import { canStack, kit2dName, OWN_COLORS, VOXEL_KIT_GEN_DIR } from "../../../asset/voxelBuilding/relations.ts";
-import { lookSheetRows, renderLookSheet, type SheetRowFaces } from "../../../asset/voxelBuilding/sheet.ts";
-import type { KitConf, LookConf } from "../../../asset/voxelBuilding/types.ts";
+import { VOXEL_BUILDING_CONF_VERSION } from "../../voxelBuilding/conf.ts";
+import { canStack, kit2dName, OWN_COLORS, VOXEL_KIT_GEN_DIR } from "../../voxelBuilding/relations.ts";
+import { lookSheetRows, renderLookSheet, type SheetRowFaces } from "../../voxelBuilding/sheet.ts";
+import type { KitConf, LookConf } from "../../voxelBuilding/types.ts";
 
 const MGROUP = "voxel-kit";
 

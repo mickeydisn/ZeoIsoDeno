@@ -1,4 +1,4 @@
-import { readGameText } from "../../../libs/server/gameRules.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { GameSession, saveKey } from "../../../libs/web/gameUi/session.ts";

@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** Every piece of the kit in 3D (click one to see it alone), over a small building of one layer that wears it. */
-import { facesMesh, planTiles, tileFaces } from "@iso-engine/asset/voxelBuilding/generate.ts";
-import type { ColoredFace, KitConf, Vec3 } from "@iso-engine/asset/voxelBuilding/types.ts";
+import { facesMesh, planTiles, tileFaces } from "@iso-engine/generator/voxelBuilding/generate.ts";
+import type { ColoredFace, KitConf, Vec3 } from "@iso-engine/generator/voxelBuilding/types.ts";
 import { renderDirections } from "@iso-engine/asset/voxelEnv/sheet.ts";
 import { KIT_VARIANTS } from "@iso-engine/generator/building/assemble/assemble.ts";
 import { kitLook, kitRole, kitTiles } from "@iso-engine/generator/building/assemble/kit2d.ts";

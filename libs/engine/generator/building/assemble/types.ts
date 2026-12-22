@@ -7,7 +7,7 @@
  *
  * `assembleBuilding` (assemble.ts) puts them together: a BuildingConfig, what the generator and the game read.
  */
-import type { TileLook } from "../../../asset/voxelBuilding/types.ts";
+import type { TileLook } from "../../voxelBuilding/types.ts";
 import type { BuildingConfig, BuildingSize, Phase, TileDef, TilePick, TileVariant } from "../types.ts";
 
 export const ASSEMBLE_VERSION = 1;

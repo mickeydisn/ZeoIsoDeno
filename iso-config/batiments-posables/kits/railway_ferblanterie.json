@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "railway",
+  "style": "lowpoly",
+  "description": "Age 7: a stamping press, a giant bare can, a pyramid of shiny cans (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "ferblanterie"
+  }
+}

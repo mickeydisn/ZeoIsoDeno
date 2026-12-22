@@ -16,10 +16,13 @@ const WORKING = ["post", "workshop", "relay", "school"];
 
 /** How many citizens can work at a building at the same time. */
 export const placesOf = (def: BuildDef): number =>
-  def.places ?? (def.role === "relay" ? def.porters ?? 1 : def.role === "post" || def.role === "school" || def.workshop ? 1 : 0);
+  def.robots ? 0 : def.places ?? (def.role === "relay" ? def.porters ?? 1 : def.role === "post" || def.role === "school" || def.workshop ? 1 : 0);
 
 /** The citizens working at the building `p` (a carrier has its relay as its job too). */
 export const crewOf = (s: GameState, p: Placed): Citizen[] => s.citizens.filter((z) => z.job === p.id && !z.stuck);
+
+/** Every carrier of the village: the citizens and the robots. */
+export const carriers = (s: GameState): Citizen[] => (s.robots ? [...s.citizens, ...s.robots] : s.citizens);
 
 /** How many people are wanted at `p`: what the player set, else one (a relay: all its places), never more than the places. */
 export function wantedOf(def: BuildDef, p: Placed): number {

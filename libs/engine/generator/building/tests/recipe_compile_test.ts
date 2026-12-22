@@ -4,6 +4,7 @@
  *
  *   deno test --allow-read libs/engine/generator/building/tests/recipe_compile_test.ts
  */
+import { confJson, REAL_CONF } from "../../../config/tests/realConfig.ts";
 import { assert, assertEquals } from "@std/assert";
 import { compileRecipe, STRICT_CLOSE } from "../recipe/compile.ts";
 import { auditLayout, auditRecipe, auditText } from "../recipe/audit.ts";
@@ -15,7 +16,7 @@ import { AXIS_VALUES, type Axes, axesText, recipeFromAxes } from "../recipe/axes
 import { pairwiseAxes } from "../recipe/pairwise.ts";
 import { type Catalogue, catalogueRecipes, lookName } from "../recipe/catalogue.ts";
 import { generateWithRetries, withSteps } from "../place.ts";
-import { sideKind, tileShape } from "../../../asset/voxelBuilding/edges.ts";
+import { sideKind, tileShape } from "../../voxelBuilding/edges.ts";
 import { baseEdgeType } from "../config/labels.ts";
 import { edgeColor } from "../config/colors.ts";
 import { mineLooks, roleOf } from "../recipe/mine.ts";
@@ -320,7 +321,7 @@ Deno.test("axes: a core starts from its middle and grows inside out; the margin 
 });
 
 Deno.test("catalogue: the file gives 12 game layouts with 4 looks each; bad entries are refused", () => {
-  const cat: Catalogue = JSON.parse(Deno.readTextFileSync(new URL("../../../../../iso-config/generator-building-recipe/catalogue.json", import.meta.url)));
+  const cat: Catalogue = confJson("generator-building-recipe/catalogue.json");
   const list = catalogueRecipes(cat);
   assertEquals(list.length, 12);
   assert(list.every((r) => r.recipe.game && r.entry.looks.length === 4));
@@ -354,7 +355,7 @@ Deno.test("generateWithRetries: a good first seed is kept; retryUnresolved never
 // ---- step 6: the 3D and the colours read the base type ----
 
 Deno.test("3D: split labels keep their tile's shape (rules change no wall, door or corner)", () => {
-  const cat: Catalogue = JSON.parse(Deno.readTextFileSync(new URL("../../../../../iso-config/generator-building-recipe/catalogue.json", import.meta.url)));
+  const cat: Catalogue = confJson("generator-building-recipe/catalogue.json");
   for (const { recipe } of catalogueRecipes(cat)) {
     const strict = compileRecipe(recipe).config;
     const free = compileRecipe({ ...recipe, rules: [] }).config;
@@ -381,7 +382,7 @@ Deno.test("colours: a split type gets its base type's colour", () => {
 // ---- step 7: banana3 roles ----
 
 Deno.test("banana3 roles: every key is an Asset Manager label, every recipe role has a row", async () => {
-  const conf = new URL("../../../../../iso-config/", import.meta.url);
+  const conf = REAL_CONF;
   const roles = JSON.parse(Deno.readTextFileSync(new URL("generator-building-recipe/banana3-roles.json", conf))).roles as Record<
     string,
     { keyR: number; styles: Record<string, Record<string, string[]>>; more?: { keyR: number; rows: string[] } }
@@ -419,7 +420,7 @@ Deno.test("mine: tiles sorted by face shape; recipe tiles get the same roles as 
 
 // ---- step 8: themes ----
 
-const conf8 = new URL("../../../../../iso-config/generator-building-recipe/", import.meta.url);
+const conf8 = new URL("generator-building-recipe/", REAL_CONF);
 const ROLES: Roles = JSON.parse(Deno.readTextFileSync(new URL("banana3-roles.json", conf8))).roles;
 const theme = (id: string): Theme => JSON.parse(Deno.readTextFileSync(new URL(`themes/${id}.json`, conf8)));
 

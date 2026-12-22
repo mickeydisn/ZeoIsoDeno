@@ -14,6 +14,12 @@ import type { GameSession } from "../../../libs/web/gameUi/session.ts";
 import type { Aiming } from "./aiming.ts";
 import type { Works } from "./works.ts";
 
+/** What to do on a site not built yet: build it, or search it (a wreck). */
+export function siteText(rules: Rules, p: Placed): string {
+  const code = rules.builds.find((b) => b.id === p.build)?.salvage ? "ui_wreck" : "ui_site", n = Math.round(p.progress * 100);
+  return keyText(code, say(rules, code, { n }), { n });
+}
+
 /** The tooltip comes after the pointer rested this long on a thing (seconds). */
 const DELAY = 0.4;
 
@@ -70,7 +76,10 @@ export class Tips {
     const noRoad = p.built && roadRole && !touches(p.cells, (c) => !!s.state.paths[tileKey(c.x, c.y)]);
     const cause = f?.why && p.built ? say(rules, f.why.code, f.why.vars) : noRoad ? say(rules, "ui_no_road") : "";
     let line = "", hint = say(rules, "ui_take_back");
-    if (!p.built) line = keyText("ui_site", say(rules, "ui_site", { n: Math.round(p.progress * 100) }), { n: Math.round(p.progress * 100) });
+    if (!p.built) {
+      line = siteText(rules, p);
+      if (def.salvage) hint = ""; // a wreck is not taken back
+    }
     else if (def.role === "post" || def.workshop) {
       const item = def.extractor ? nameOf(rules, def.extractor.item) : def.workshop ? nameOf(rules, def.workshop.out[0]?.id ?? "") : "";
       line = say(rules, "ui_rate", { n: f?.producedPerMin ?? 0, item });

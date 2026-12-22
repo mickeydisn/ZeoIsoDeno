@@ -895,7 +895,7 @@
       "nextStep": "Décider si voxelBuilding passe dans generator/, comme dans le REFACTOR-PLAN.",
       "where": [
         "libs/engine/registry",
-        "libs/engine/asset/voxelBuilding",
+        "libs/engine/generator/voxelBuilding",
         ".agent/cleaner/REFACTOR-PLAN.md"
       ],
       "tasks": [

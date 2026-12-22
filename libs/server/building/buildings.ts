@@ -13,7 +13,7 @@ import type { ConfigDomainId } from "@iso-engine/config/pipeline.ts";
 import { type BuildingFiles, type BuildingLibrary, readLibrary } from "@iso-engine/generator/building/assemble/library.ts";
 import { configStore } from "../config/index.ts";
 import type { ConfigStore } from "../config/store.ts";
-import { addAssetRoutes } from "../assetRoutes.ts";
+import { addAssetRoutes } from "../asset/assetRoutes.ts";
 import { answerStoreError, writerOf } from "../config/http.ts";
 import { fail } from "../files.ts";
 import { readOldAssets } from "../voxel/voxelFiles.ts";

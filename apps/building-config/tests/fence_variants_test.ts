@@ -3,7 +3,7 @@
  * placement mixes both fences, and the Asset Manager's usage lists the kit under both labels.
  */
 import { assert, assertEquals } from "@std/assert";
-import { CONFIG_HANDLERS } from "../../../libs/server/config/domains.ts";
+import { CONFIG_HANDLERS } from "../../../libs/server/registry.ts";
 import { ConfigStore } from "../../../libs/server/config/store.ts";
 import { readBuildings } from "../../../libs/server/building/buildings.ts";
 import { MapStore } from "@iso-engine/map/store.ts";

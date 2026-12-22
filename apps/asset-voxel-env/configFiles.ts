@@ -20,7 +20,7 @@ import { cleanRel } from "@iso-engine/core/path.ts";
 import { addStoreRoutes } from "../../libs/server/config/http.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { writeExports } from "./exportConfigs.ts";
-import { ASSET_IMG_ABS } from "../../libs/server/assetConfigFiles.ts";
+import { ASSET_IMG_ABS } from "../../libs/server/asset/assetConfigFiles.ts";
 // The state read and its route are shared (also used by the Voxel Building app and the 3D world).
 import {
   addVoxelEnvStateRoute,

@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** 2D Building Kits: the pictures of one layer of a building, piece by piece (wall, corner, door...). */
-import { kit2dName } from "@iso-engine/asset/voxelBuilding/relations.ts";
+import { kit2dName } from "@iso-engine/generator/voxelBuilding/relations.ts";
 import { checkKit2d, defaultKit2d } from "@iso-engine/generator/building/assemble/conf.ts";
 import type { BuildingKit } from "@iso-engine/generator/building/assemble/types.ts";
 import { byId } from "../../../libs/web/dom.ts";

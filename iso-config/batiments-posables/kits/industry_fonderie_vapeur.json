@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "industry",
+  "style": "lowpoly",
+  "description": "Age 6: a glowing cupola furnace, a ladle, moulds, steel ingots (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "fonderie_vapeur"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "railway",
+  "style": "lowpoly",
+  "description": "Age 7: a brick station with a clock tower, a glass canopy, a train at the platform, crates (fill). 4 x 4.",
+  "palette": {},
+  "params": {
+    "piece": "gare"
+  }
+}

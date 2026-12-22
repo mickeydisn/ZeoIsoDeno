@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "railway",
+  "style": "lowpoly",
+  "description": "Age 7: a brick office, a pole with wires, a great envelope, dispatches (fill). 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "bureau_depeches"
+  }
+}

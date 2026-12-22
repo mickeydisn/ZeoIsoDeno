@@ -20,6 +20,8 @@ export interface Fire {
   y: number;
   z: number;
   size: number;
+  /** Only its thread of smoke: no flame, spark nor light. */
+  smoke?: boolean;
 }
 
 export class Fires {
@@ -137,7 +139,8 @@ export class Fires {
         rank = k && CARDS[k - 1] === kind ? rank + 1 : 0;
         const j = i * CARDS.length + k;
         card.set([kind, (i * 0.618) % 1, rank], j * 3);
-        mesh.setMatrixAt(j, m.makeScale(f.size, f.size, f.size).setPosition(f.x, f.y, f.z));
+        const size = f.smoke && kind !== 1 ? 0 : f.size;
+        mesh.setMatrixAt(j, m.makeScale(size, size, size).setPosition(f.x, f.y, f.z));
       });
     });
     g.setAttribute("aCard", new THREE.InstancedBufferAttribute(card, 3));
@@ -151,7 +154,7 @@ export class Fires {
   update(target: THREE.Vector3, seconds: number): void {
     this.u.uTime.value = seconds;
     const far = (f: Fire) => Math.hypot(f.x - target.x, f.z - target.z);
-    const near = this.fires.filter((f) => far(f) < 30).sort((a, b) => far(a) - far(b));
+    const near = this.fires.filter((f) => !f.smoke && far(f) < 30).sort((a, b) => far(a) - far(b));
     this.lights.forEach((light, i) => {
       const f = near[i];
       // by day only the nearest one counts

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "building": "capsule",
+  "description": "The start: a dented metal capsule half sunk in the earth, a porthole, the hatch open, a scorched furrow and debris. 2 x 2.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "camp_capsule",
+      "variants": 3
+    }
+  },
+  "tiles": {}
+}

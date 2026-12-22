@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "building": "gare",
+  "description": "Age 7: a brick station with a clock tower, a glass canopy, a train at the platform, crates (fill). 4 x 4.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "railway_gare",
+      "variants": 3,
+      "palette": {
+        "brick": [
+          "#a8533d",
+          "#9c4a38",
+          "#b25d42"
+        ],
+        "brickB": [
+          "#934834",
+          "#883f30",
+          "#9d5039"
+        ],
+        "slate": [
+          "#4d5662",
+          "#545160",
+          "#46585c"
+        ],
+        "slateB": [
+          "#414955",
+          "#474452",
+          "#3b4a4e"
+        ],
+        "wall": [
+          "#dfe4e9",
+          "#e6e4dc",
+          "#d5dde6"
+        ]
+      }
+    }
+  },
+  "tiles": {}
+}

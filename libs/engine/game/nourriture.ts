@@ -7,6 +7,7 @@
  *  - `stepNurseries` the nurseries put seeds in the ground (trees, wheat).
  */
 import { createRng } from "../core/rng.ts";
+import { fieldPace } from "./weather.ts";
 import type { Ctx } from "./ctx.ts";
 import { centerOf, tileKey } from "./graph.ts";
 import { harvestRuleFor, unlockOf } from "./rules.ts";
@@ -161,7 +162,7 @@ export function stepNurseries(c: Ctx, dt: number, speed: number) {
     const def = rules.builds.find((b) => b.id === p.build);
     const pl = def?.planter;
     if (!p.built || !pl) continue;
-    p.cycle = (p.cycle ?? 0) + dt * speed;
+    p.cycle = (p.cycle ?? 0) + dt * speed * fieldPace(s, rules, pl.winterStop);
     const every = 60 / pl.perMin;
     if (p.cycle < every) continue;
     // time is up: plant one seed if there is one and a free cell, else wait (the time is not stored up)

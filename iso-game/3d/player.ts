@@ -80,6 +80,8 @@ const TOP_GROWN = 1.8;
 type Ground = (x: number, z: number) => { y: number; dry: boolean } | null;
 
 export class Player {
+  /** How much faster the ground underfoot is walked (a path). */
+  pace = 1;
   readonly group = new THREE.Group();
   opts: PlayerOptions = { ...PLAYER_DEFAULTS };
   view: View = "third";
@@ -241,7 +243,7 @@ export class Player {
       const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
       const len = Math.hypot(fwd, side);
       const dx = (fx * fwd - fz * side) / len, dz = (fz * fwd + fx * side) / len;
-      const step = this.opts.speed * (running ? this.opts.run : 1) * dt;
+      const step = this.opts.speed * this.pace * (running ? this.opts.run : 1) * dt;
       // whole move, else along one axis only: the player slides along walls and shores
       moving = this.tryMove(dx * step, dz * step, ground) || this.tryMove(dx * step, 0, ground) ||
         this.tryMove(0, dz * step, ground) ||

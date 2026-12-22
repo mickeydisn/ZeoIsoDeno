@@ -287,6 +287,9 @@ Phase 20 is only partially started (test discovery and root tests are fixed).
 - [x] The game-facing tile/building API uses `building` instead of `wcBuild`;
   remaining simulator and historical `Wc` names should be cleaned separately.
 - [ ] *(Optional)* `Tile` holds `cell: GenCell`; `RawTile` deleted (2.2).
+  **Decided (22/12/2026): not done.** No gain for the player; it changes the tile model that the
+  renderer, the saves, the 3D and the golden / parity tests read. Do it only with a change that
+  needs a new `GenCell` field in the tile.
 
 ### Phase 20: The city builds again, and the docs match
 - [x] Default `buildList` uses real building ids; test that every id in any

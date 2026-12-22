@@ -2,7 +2,7 @@
 /**
  * City Config Editor: state, loading, saving, shortcuts, and the
  * edit -> simulate -> draw cycle. The panels in ui/ render and call back here.
- * The map is the nav map (lib/web/navMap.ts), the same as the Map
+ * The map is the nav map (lib/web/map/navMap.ts), the same as the Map
  * Generator's and the World's, with the city drawn over it (ui/stage.ts).
  */
 import {
@@ -58,7 +58,7 @@ import {
   type MapFilters,
   readFilters,
 } from "@iso-engine/generator/map/view.ts";
-import { NavMap, navMapParts } from "../../../libs/web/navMap.ts";
+import { NavMap, navMapParts } from "../../../libs/web/map/navMap.ts";
 import { SimClient } from "./simClient.ts";
 import { editDistricts } from "./ui/districts.ts";
 import { pathOf, refreshRow, renderInspector } from "./ui/inspector.ts";
@@ -182,7 +182,7 @@ export class CityApp {
     () => this.prefs.terrain,
     () => this.map.requestDraw(),
   );
-  /** The nav map (lib/web/navMap.ts): the map, the Position and Map filters panels, the + − keys. */
+  /** The nav map (lib/web/map/navMap.ts): the map, the Position and Map filters panels, the + − keys. */
   private readonly map = new NavMap<null>(navMapParts(), this.prefs.filters, {
     layer: () => LAYER,
     newData: () => null,

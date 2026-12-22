@@ -4,8 +4,8 @@ import {
   removeStoredPotion,
   storePotion,
 } from "@iso-game/features/potion/potion.store.ts";
-import {
-  gameAction,
+import { gameAction } from "@iso-game/tools/gameAction.ts";
+import type {
   TGameHandlerAction,
   TGameHandlerContext,
 } from "@iso-game/handlers/game/contexts.ts";

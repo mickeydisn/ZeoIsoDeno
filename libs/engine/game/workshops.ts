@@ -8,11 +8,15 @@
  * `workshopWhy` says in a code of the rules' texts why a workshop stands still (nobody, no path,
  * no carrier, nothing to work on, output full), or null when it works.
  */
+import { beltFeeds } from "./belts.ts";
 import type { Ctx } from "./ctx.ts";
+import { powerFactor, powerWhy } from "./power.ts";
 import { route } from "./graph.ts";
 import { buildOf } from "./rules.ts";
 import { made, used } from "./stats.ts";
-import { accepts, crewFactor, isOff } from "./conf.ts";
+import { accepts, carriers, crewFactor, isOff } from "./conf.ts";
+import { nightFactor } from "./light.ts"; // life: night work and needs
+import { needsFactor } from "./needs.ts";
 import { addTo, amountOf, auraOf, boostOf, depotRoom, fedFactor, fullWhy, routeBetween, stockTotal, why } from "./walking.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, Stack, WorkshopDef, Why } from "./types.ts";
 
@@ -87,8 +91,9 @@ export function stepWorkshops(c: Ctx, dt: number) {
       }
     } else if (p.enough) delete p.enough;
     // a fed village and a water wheel near make the batch go faster
-    const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p) + auraOf(c.s, c.rules, p)) * crewFactor(workingCount(c.s, p));
-    let left = dt;
+    const k = fedFactor(c.s, c.rules) * (1 + boostOf(c.s, c.rules, p) + auraOf(c.s, c.rules, p)) * crewFactor(workingCount(c.s, p)) * powerFactor(c.s, c.rules, p) * nightFactor(c, p) * needsFactor(c.s, c.rules);
+    const power = powerFactor(c.s, c.rules, p); // machines: no power, no work
+    let left = power > 0 ? dt : 0;
     for (let guard = 0; guard < 50 && left > 1e-9; guard++) {
       if (p.cycle === undefined) {
         if (p.enough) break; // enough in the reserves: no new batch (the one that runs is finished)
@@ -149,6 +154,8 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
     return idle?.why ?? why("no_citizen");
   }
   if (worker.phase !== "work") return null; // on its way
+  const dark = powerWhy(s, rules, p);
+  if (dark?.code === "no_power") return dark;
   if (p.cycle !== undefined) return null; // a batch is running
   if (p.enough) return why("enough_stock");
   if (!outputRoom(s, rules, p, w)) {
@@ -168,13 +175,14 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   const lacking = missingInput(p, w);
   if (lacking === null) return null;
   const item = rules.items.find((i) => i.id === lacking)?.name ?? lacking;
+  if (beltFeeds(s, p)) return why("input_empty", { item }); // a belt brings it: no carrier needed
   const depots = s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot");
   if (!depots.length) return why("no_depot_built");
   if (!linkedDepots(s, rules, p.id, routeOf).length) return why("no_path_reserve");
   const relays = s.placed.filter((r) => r.built && buildOf(rules, r.build)?.role === "relay");
   if (!relays.length) return why("no_relay", { item });
   const relayIds = new Set(relays.map((r) => r.id));
-  if (!s.citizens.some((z) => z.job !== null && relayIds.has(z.job))) return why("no_porter", { item });
+  if (!carriers(s).some((z) => z.job !== null && relayIds.has(z.job))) return why("no_porter", { item });
   // a reserve holds it, but no path links that reserve to this workshop: say so, the stock is not lost
   const apart = depots.find((d) => amountOf(d.store, lacking) > 0 && !routeOf(s, p.id, d.id));
   if (apart) return why("reserve_not_linked", { item, build: buildOf(rules, apart.build)?.name ?? "" });

@@ -14,7 +14,7 @@
 const ROOT = decodeURIComponent(new URL("../../", import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, "$1");
 const ALIAS: Record<string, string> = {
   "@iso-game/": "iso-game/",
-  "@iso-web/": "apps/game-iso/web/",
+  "@game-page/": "apps/game-iso/web/",
   "@iso-engine/": "libs/engine/",
 };
 const SKIP_DIRS = [".git", "img", "node_modules", "world_data", "documents", "__archive__", "_archive", ".agent"];

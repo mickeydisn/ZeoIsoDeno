@@ -158,6 +158,11 @@ export function chain(rules: Rules): ChainResult {
       note: h.tool ? `avec ${nameOf(rules, h.tool.item)} : ${r1(handRate(h.gives, h.hits, g, h.tool.speed))} par minute` : undefined,
     });
   }
+  // les pièces de la capsule : trouvées sur la carte, et réparées elles vont à la fusée
+  for (const p of rules.parts ?? []) {
+    get(p.item)?.sources.push({ kind: "hand", label: `${p.name} (à trouver)`, perMin: 0 });
+    get(p.fixed)?.uses.push({ kind: "build", label: "La fusée", perMin: null, n: 1, ref: p.id });
+  }
   // sources : les graines laissées par un arbre coupé (une fois la recherche faite)
   for (const h of rules.harvest) {
     if (!h.gives || !h.bonus) continue;
@@ -175,6 +180,7 @@ export function chain(rules: Rules): ChainResult {
     const x = b.workshop?.aux;
     if (x) get(x.item)?.uses.push({ kind: "workshop", label: b.name, perMin: r1((x.n * 60) / b.workshop!.seconds), n: x.n, ref: b.id });
     for (const s of b.cost ?? []) get(s.id)?.uses.push({ kind: "build", label: b.name, perMin: null, n: s.n, ref: b.id });
+    if (b.power?.fuel) get(b.power.fuel.item)?.uses.push({ kind: "workshop", label: b.name, perMin: b.power.fuel.perMin, n: 1, ref: b.id });
     if (b.planter) get(b.planter.item)?.uses.push({ kind: "build", label: `${b.name} (plante)`, perMin: b.planter.perMin, n: 1, ref: b.id });
   }
   for (const r of rules.recipes) {

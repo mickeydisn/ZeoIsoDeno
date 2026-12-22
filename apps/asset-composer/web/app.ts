@@ -28,8 +28,10 @@
 import {
   ASSET_DIRECTORY_PATH,
   ASSET_GEN_DIRECTORY_PATH,
+  ASSET_CONFIG_URL,
 } from "@iso-engine/config/paths.ts";
-import { fetchAssetConfig } from "@iso-engine/asset/sheetConfig.ts";
+import type { TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
+import { fetchJson } from "../../../libs/web/http.ts";
 import {
   isTyping,
   setStatusLine,
@@ -91,7 +93,7 @@ import {
   type RunReport,
 } from "../../../libs/web/configClient.ts";
 import { configKey } from "@iso-engine/config/relations.ts";
-import { AnimTicker, loadAnimSettings } from "../../../libs/web/animPreview.ts";
+import { AnimTicker, loadAnimSettings } from "../../../libs/web/anim/animPreview.ts";
 import {
   type ComposerContext,
   type Elements,
@@ -284,7 +286,7 @@ export class ComposerApp implements ComposerContext {
   /** The Asset Manager configs: the layout of each sheet of img/asset-opti. */
   private async loadAssetTypes(): Promise<void> {
     try {
-      const configs = await fetchAssetConfig();
+      const configs = await fetchJson<TypeAssetGroupConfig[]>(ASSET_CONFIG_URL);
       this.assetTypes = new Map(
         configs.map((
           c,

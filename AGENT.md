@@ -43,8 +43,8 @@ Direction: `iso-game/` → `@iso-engine/`, never the other way.
 | Test | Guards |
 |---|---|
 | `@iso-engine/tests/no_game_imports_test.ts` | `libs/engine` imports nothing from the game |
-| `libs/tests/structure_test.ts` | the module rules of `.agent/cleaner/check-deps.ts`; known broken imports are listed there (`KNOWN`) and must only shrink |
-| `iso-game/tests/layers_test.ts` | layer import rules and no import cycle; known breaks are listed there (`PHASE_13`, `KNOWN_CYCLE_FILES`) and must only shrink |
+| `libs/tests/structure_test.ts` | the module rules of `.agent/cleaner/check-deps.ts`; its list of known broken imports (`KNOWN`) is empty |
+| `iso-game/tests/layers_test.ts` | layer import rules and no import cycle; runtime imports only go down the layers; its lists of known breaks are empty |
 | `iso-game/tests/protocol_border_test.ts` | the page reaches the engine only through `protocol/` |
 | `apps/game-iso/tests/protocol_test.ts` | every worker→page event has a handler, every page→worker message has a handler |
 | `iso-game/.agent/check-border.sh` | no `Deno.`/DOM in the worker code |

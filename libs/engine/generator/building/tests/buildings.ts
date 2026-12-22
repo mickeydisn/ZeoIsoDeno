@@ -2,17 +2,10 @@
 import type { BuildingConfig } from "../types.ts";
 import { type BuildingFiles, readLibrary } from "../assemble/library.ts";
 import { graphConfig } from "../assemble/assemble.ts";
-
-const root = new URL("../../../../../iso-config/", import.meta.url);
+import { confFolder as readConf } from "../../../config/tests/realConfig.ts";
 
 /** Every JSON file of a folder of iso-config/, parsed, by name. */
-export function readConf(folder: string): Record<string, unknown> {
-  const dir = new URL(`${folder}/`, root);
-  return Object.fromEntries(
-    [...Deno.readDirSync(dir)].filter((e) => e.isFile && e.name.endsWith(".json")).map((e) => e.name.slice(0, -5)).sort()
-      .map((name) => [name, JSON.parse(Deno.readTextFileSync(new URL(`${name}.json`, dir)))]),
-  );
-}
+export { readConf };
 
 export const FILES: BuildingFiles = {
   graphs: readConf("generator-building-graph"),

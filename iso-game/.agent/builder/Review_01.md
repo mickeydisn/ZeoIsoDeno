@@ -281,8 +281,8 @@ responses. The "mouse → world tile" computation is copied three times
 
 ### 4.6 Layering leaks
 
-- The engine imports the web app: `@iso-web/js/main/keyboad.ts`,
-  `@iso-web/js/menu/...` (from `handlers/game/` and `handlers/screen/`).
+- The engine imports the web app: `@game-page/js/main/keyboad.ts`,
+  `@game-page/js/menu/...` (from `handlers/game/` and `handlers/screen/`).
 - `handlers/screen/` runs on the main thread, touches the DOM, and lives in
   the engine.
 - `map/generator/wcBuilding2/wcBuildAction.ts` imports
@@ -343,7 +343,7 @@ iso-game/
   protocol/                 Message TYPES only, shared with apps/game-iso/web
     toWorker.ts             union derived from the feature handlers
     toScreen.ts             every event the worker emits (FPS, tileInfo, toolExecuted, potionDBSynced…)
-    input.ts                key / mouse types (moved from @iso-web/keyboad.ts)
+    input.ts                key / mouse types (moved from @game-page/keyboad.ts)
 
   runtime/
     gameWorker.ts           ← gameWorker.ts (entry only: create services, start bus)
@@ -666,8 +666,8 @@ All with relative paths such as `../../../../iso-game/...`.
 
 **`iso-game/` imports the web app** (already listed in 4.6):
 `handlers/game/handler/{handlers-interaction,tickUpdateKeyboard}.ts` →
-`@iso-web/js/main/keyboad.ts` (only for the type `TypeKeysActionUpdate`);
-`handlers/screen/handler/*` → `@iso-web/js/menu/{sections/assetMenu,infoCard}.ts`.
+`@game-page/js/main/keyboad.ts` (only for the type `TypeKeysActionUpdate`);
+`handlers/screen/handler/*` → `@game-page/js/menu/{sections/assetMenu,infoCard}.ts`.
 
 **`apps/game-iso/web/js/` imports from `iso-game/`:**
 

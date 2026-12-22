@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "signal",
+  "style": "lowpoly",
+  "description": "Age 8: a giant red horseshoe magnet, magnets stacked (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "aimanterie"
+  }
+}

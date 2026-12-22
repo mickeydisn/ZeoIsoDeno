@@ -5,7 +5,7 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { add } from "@iso-engine/game/inventory.ts";
-import { readGameText } from "../../../libs/server/gameRules.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { flows } from "@iso-engine/game/flows.ts";
 import { checkRules, harvestRuleFor } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";

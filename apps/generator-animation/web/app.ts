@@ -57,7 +57,7 @@ import type {
   ViewMode,
 } from "./types.ts";
 import { ASSET_CONF_NAME, ASSET_DIRS_ANIM } from "@iso-engine/config/paths.ts";
-import { animFields, loadAnimSettings } from "../../../libs/web/animPreview.ts";
+import { animFields, loadAnimSettings } from "../../../libs/web/anim/animPreview.ts";
 import {
   byId,
   downloadBlob,
