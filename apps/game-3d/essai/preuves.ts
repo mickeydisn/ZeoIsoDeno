@@ -72,15 +72,46 @@ async function settle(planet: string) {
   const made = await js(`(() => { const j = globalThis.__jeu, s = ${state}, w = j.rules.builds.find(b => b.id === '${def.shop}').workshop;
     const depot = s.placed.find(p => j.rules.builds.find(b => b.id === p.build)?.role === 'depot');
     depot.store.push(...w.in.map(x => ({ id: x.id, n: 200 })), { id: 'ration', n: 200 }, { id: 'bread', n: 200 });
+    // people only walk on paths: every free tile round the camp, one by one
+    const taken = new Set(s.placed.flatMap(p => p.cells.map(c => c.x + ',' + c.y)));
+    const xs = s.placed.map(p => p.x), ys = s.placed.map(p => p.y);
+    for (let x = Math.min(...xs) - 2; x <= Math.max(...xs) + 4; x++) for (let y = Math.min(...ys) - 2; y <= Math.max(...ys) + 4; y++)
+      if (!taken.has(x + ',' + y)) j.session.dispatch({ type: 'path', tiles: [{ x, y }], on: true });
     for (let i = 0; i < 6000; i++) j.session.dispatch({ type: 'tick', dt: 0.25 });
     const now = j.session.state;
-    return { out: w.out[0].id, n: now.stats.produced[w.out[0].id] ?? 0, people: now.citizens.length, why: now.placed.filter(p => p.build === '${def.shop}').map(p => p.built + ' ' + p.worker) }; })()`) as { n: number };
+    return { out: w.out[0].id, n: now.stats.produced[w.out[0].id] ?? 0, people: now.citizens.length, why: now.citizens.map(c => [c.phase, c.job, c.why?.code].join(' ')), site: now.placed.map(p => [p.id, p.build, p.built, p.worker, p.x, p.y, p.input.map(i => i.id + i.n).join('+')].join(' ')), conf: now.time }; })()`) as { n: number };
   check(`${planet}: the workshop works`, made.n > 0, JSON.stringify(made));
   await wait(2000);
   await shot(`planete-${planet}`);
 }
 
 const groups: Record<string, () => Promise<void>> = {
+  async extra() {
+    let t0 = performance.now();
+    await title();
+    check('title screen shown', true, ((performance.now() - t0) / 1000).toFixed(1) + ' s first load');
+    t0 = performance.now();
+    await title();
+    check('title screen again', true, ((performance.now() - t0) / 1000).toFixed(1) + ' s with cache');
+    await js('localStorage.clear()');
+    await title();
+    await clickText('Nouvelle partie');
+    await clickText('Partie normale');
+    await page.waitForSelector('.ng-panel', { visible: true });
+    check('skill cards', (await page.$$('.ng-card')).length > 4, await text('.ng-panel'));
+    await shot('competences');
+    await click('.ng-go');
+    await click('.zm-skip');
+    await playing();
+    await advance(6);
+    await wait(2500);
+    check('phase name in the banner', /Aube|Matin|Jour|Soir|Nuit/.test(await text('.ds-root')), await text('.ds-root'));
+    await click('.dk-btn[data-window="book"]');
+    await wait(800);
+    check('book: levels of making', await js("(() => { const h = [...document.querySelectorAll('.dk-panel h3')].find(e => e.textContent.startsWith('Niveaux de fabrication')); h?.scrollIntoView(); return !!h; })()") as boolean);
+    await wait(800);
+    await shot('livre-niveaux');
+  },
   async end() {
     await title();
     await js("localStorage.clear()");
@@ -196,7 +227,7 @@ const groups: Record<string, () => Promise<void>> = {
     await shot("menu-pause");
     console.log("menu buttons:", await js("[...document.querySelectorAll('.zm-layer button')].filter(b => b.offsetParent).map(b => b.textContent.trim() + (b.title ? ' [' + b.title + ']' : '')).join(' / ')"));
     const made = await js(`JSON.stringify([${state}.age, ${state}.towns.length, ${state}.links.length])`);
-    check("save by hand, from the menu", await clickText("Sauvegarder"));
+    check("save by hand, from the menu", await clickText("Sauver et revenir au titre"));
     await wait(1200);
     await title();
     await clickText("Continuer");

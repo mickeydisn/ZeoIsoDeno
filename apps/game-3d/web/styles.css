@@ -46,3 +46,7 @@ body { margin: 0; overflow: hidden; background: #1f2a1c; }
   color: #f2ede4;
   cursor: pointer;
 }
+
+/* over a menu (title, new game, pause) the sky view button has nothing to do */
+body:has(.zm-layer:not([hidden])) .satellite-button { display: none; }
+.satellite-button, .hud { font-size: 18px; }
