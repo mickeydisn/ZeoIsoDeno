@@ -5,7 +5,7 @@
  * which domains it reads (`dependsOn`). The asset pipeline, for example:
  *
  *   asset-sheet-editor -> asset-composer -> asset-manager -> generator-map (biomes, items)
- *                                                         -> generator-building
+ *                                                         -> asset-building-kit -> building-config
  *
  * A tool listens to the changes "affecting" it (its own domain and every
  * domain upstream of it): see ConfigFilter in bus.ts.
@@ -17,13 +17,14 @@ import {
   ANIM_CONF_DIR,
   ASSET_CONF_DIR,
   BUILDING_CONF_DIR,
+  BUILDING_GRAPH_DIR,
+  BUILDING_KIT_DIR,
   CITY_CONF_DIR,
   COMPOSER_CONF_DIR,
   GAME_RULES_CONF_DIR,
   MAP_CONF_DIR,
   SHEET_EDITOR_CONF_DIR,
   VOXEL_BUILDING_KITS_DIR,
-  VOXEL_BUILDING_LOOKS_DIR,
   VOXEL_ENV_MODELS_DIR,
   VOXEL_ENV_SHEETS_DIR,
 } from "./paths.ts";
@@ -32,14 +33,15 @@ import {
 export const CONFIG_DOMAIN_IDS = [
   "asset-voxel-model",
   "asset-voxel-env",
-  "asset-voxel-kit",
-  "asset-voxel-building",
+  "asset-voxel-building-kit",
   "asset-sheet-editor",
   "asset-composer",
   "asset-manager",
   "generator-animation",
   "generator-map",
-  "generator-building",
+  "generator-building-graph",
+  "asset-building-kit",
+  "building-config",
   "generator-city",
   "game-rules",
 ] as const;
@@ -64,14 +66,8 @@ export const CONFIG_DOMAINS: Record<ConfigDomainId, ConfigDomainInfo> = {
   // Voxel Environment: a sheet reads the models it cites (READS); its PNG goes into img/asset-gen (step 6).
   "asset-voxel-model": { dir: VOXEL_ENV_MODELS_DIR, label: "Voxel Env models", dependsOn: [] },
   "asset-voxel-env": { dir: VOXEL_ENV_SHEETS_DIR, label: "Voxel Env sheets", dependsOn: ["asset-voxel-model"] },
-  // Voxel Building: a look reads its kits, the Voxel Environment models its yards use, and (READS) its
-  // building of generator-building, read from disk, never written. Its PNG goes into img/asset-gen/voxel-building.
-  "asset-voxel-kit": { dir: VOXEL_BUILDING_KITS_DIR, label: "Voxel Building kits", dependsOn: [] },
-  "asset-voxel-building": {
-    dir: VOXEL_BUILDING_LOOKS_DIR,
-    label: "Voxel Building looks",
-    dependsOn: ["asset-voxel-kit", "asset-voxel-model"],
-  },
+  // 3D building kits: one drawn in 2D (its `in2d`) has its PNG in img/asset-gen/voxel-kit.
+  "asset-voxel-building-kit": { dir: VOXEL_BUILDING_KITS_DIR, label: "Voxel Building Kits", dependsOn: ["asset-voxel-model"] },
   "asset-sheet-editor": { dir: SHEET_EDITOR_CONF_DIR, label: "Sheet Editor", dependsOn: [] },
   "asset-composer": { dir: COMPOSER_CONF_DIR, label: "Row Composer", dependsOn: ["asset-sheet-editor"] },
   "asset-manager": { dir: ASSET_CONF_DIR, label: "Asset Manager", dependsOn: ["asset-composer"] },
@@ -82,8 +78,16 @@ export const CONFIG_DOMAINS: Record<ConfigDomainId, ConfigDomainInfo> = {
     dependsOn: ["asset-manager"],
     parts: ["world", "noise", "relief", "biomes", "items"],
   },
-  "generator-building": { dir: BUILDING_CONF_DIR, label: "Building Generator", dependsOn: ["asset-manager"] },
-  "generator-city": { dir: CITY_CONF_DIR, label: "City Generator", dependsOn: ["generator-map", "generator-building"] },
+  // A building: a graph (what may grow) + a 2D and a 3D kit per layer + colours + growth steps. Nothing is copied:
+  // the game gets them assembled (@iso-engine/generator/building/assemble).
+  "generator-building-graph": { dir: BUILDING_GRAPH_DIR, label: "Building Graphs", dependsOn: [] },
+  "asset-building-kit": { dir: BUILDING_KIT_DIR, label: "Building Kits", dependsOn: ["asset-manager"] },
+  "building-config": {
+    dir: BUILDING_CONF_DIR,
+    label: "Buildings",
+    dependsOn: ["generator-building-graph", "asset-building-kit", "asset-voxel-building-kit"],
+  },
+  "generator-city": { dir: CITY_CONF_DIR, label: "City Generator", dependsOn: ["generator-map", "building-config"] },
   // Game rules: numbers and texts of the game, read by nothing else (the game worker and the page fetch them).
   "game-rules": { dir: GAME_RULES_CONF_DIR, label: "Game Rules", dependsOn: [] },
 };

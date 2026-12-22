@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "role": "fence",
+  "description": "Used by homestead",
+  "pieces": {
+    "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "Fence-B_004", "keyR": 2, "h": 0 }], "name": "mesh" }] },
+    "corner": { "variants": [{ "weight": 1, "assets": [{ "key": "Fence-B_005", "keyR": 1, "h": 0 }], "name": "mesh" }] }
+  },
+  "from": { "kit": "fence_rails" }
+}

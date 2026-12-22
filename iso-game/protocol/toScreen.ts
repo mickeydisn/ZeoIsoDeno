@@ -32,7 +32,7 @@ export interface InfoCardPosition {
 /** A building seen in a region: where it is and what it is made of. */
 export interface ViewBuilding {
   id: number;
-  /** The building config name (iso-config/generator-building). */
+  /** The building config name (iso-config/building-config). */
   config: string;
   /** Where the generator started it. */
   x: number;

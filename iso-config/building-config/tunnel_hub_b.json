@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "Gold Tunnel Hub",
+  "description": "The Tunnel Hub layout with light walls, flat roofs, a mesh fence, in gold (layer colours).",
+  "game": true,
+  "graph": "default",
+  "layers": {
+    "0": { "kit": "yard-tunnel-hub-a" },
+    "F": { "kit": "fence-tunnel-hub-b", "tint": "#H55_S140_C100_B105" },
+    "FP": { "kit": "yard-default" },
+    "CL": { "kit": "corridor-tunnel-hub-a", "tint": "#H55_S140_C100_B105" },
+    "H": { "kit": "house-tunnel-hub-b", "tint": "#H55_S140_C100_B105" }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 90, "target": "CL", "bias": "contain", "targetFirst": true },
+      { "kind": "grow", "count": 14, "target": "H", "bias": "radial", "targetFirst": true },
+      { "kind": "grow", "count": 30, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 380, "select": "nearestToNull", "margin": 2, "repairs": 50 }
+    ],
+    "sizes": [{ "name": "small", "grow": 80 }, { "name": "medium", "grow": 134 }, { "name": "large", "grow": 201 }],
+    "weights": { "T13": 40, "T16": 30, "T17": 3 }
+  }
+}

@@ -350,7 +350,7 @@ export const CITY_SECTIONS: readonly CitySection[] = [
         "buildList",
         "Types",
         "list",
-        "Used in turn. Ids of the game building configs (iso-config/generator-building, game: true).",
+        "Used in turn. Ids of the game building configs (iso-config/building-config, game: true).",
       ),
       LENGTH,
       MIN_DIST,

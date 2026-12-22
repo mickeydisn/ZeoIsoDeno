@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "Timber Burrow",
+  "description": "Small houses whose doors open on tunnels. Look: timber.",
+  "game": true,
+  "graph": "burrow",
+  "layers": {
+    "0": { "kit": "yard-timber", "kit3d": { "kit": "yard_timber", "variants": 4 } },
+    "F": { "kit": "fence-timber", "kit3d": { "kit": "fence_rails", "colors": "timber" } },
+    "FP": { "kit": "yard-timber-2", "kit3d": { "kit": "yard_garden", "variants": 4 } },
+    "H": { "kit": "house-timber", "kit3d": { "kit": "house_timber", "colors": "timber", "storeys": "auto", "variants": 3 } },
+    "CL": { "kit": "corridor-timber", "kit3d": { "kit": "corridor_panel", "colors": "timber" } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 24, "target": "H", "bias": "radial", "targetFirst": true },
+      { "kind": "grow", "count": 25, "target": "CL", "bias": "focus", "targetFirst": true },
+      { "kind": "grow", "count": 18, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 750, "select": "edgeDistance", "margin": 3, "repairs": 50, "nullBoost": 512, "repairRadius": 6 }
+    ],
+    "sizes": [{ "name": "small", "grow": 50 }, { "name": "medium", "grow": 80 }, { "name": "large", "grow": 120 }]
+  },
+  "seed3d": 1
+}

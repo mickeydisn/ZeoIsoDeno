@@ -4,11 +4,9 @@ import { BUILDING_ARCHETYPES } from "../archetypes.ts";
 import { checkKit, checkLook, defaultKit, defaultLook, formatKit, formatLook } from "../conf.ts";
 import { tileShape, turnPoint } from "../edges.ts";
 import { facesTop, planTiles, sliceCount, sliceFaces, SLICE_OVERLAP, tileFaces, type TilePlan } from "../generate.ts";
-import { lookDrawing } from "../exports.ts";
 import { kitFields } from "../fields.ts";
 import { lookSheetRows } from "../sheet.ts";
 import { autoStoreys } from "../storeys.ts";
-import { suggestLook } from "../suggest.ts";
 import type { KitConf, ParamTree } from "../types.ts";
 
 const tile = (name: string, layer: string, face: Face, assets: { key: string; h?: number }[] = []): TileDef => ({
@@ -95,19 +93,14 @@ const BUILDING = {
   ],
 } as unknown as BuildingConfig;
 
-Deno.test("a suggested look: kits by layer family, rows and labels, the game's drawing", () => {
-  const look = suggestLook("b", BUILDING, { house: "h", fence: "f" });
-  assertEquals(Object.keys(look.layers).sort(), ["F", "H"]);
-  assertEquals(look.layers.H.storeys, "auto");
+Deno.test("the sheet of a look: a row for each level of each tile its kits draw", () => {
+  const look = { ...defaultLook("b"), layers: { H: { kit: "h", storeys: "auto" as const }, F: { kit: "f" } } };
   const kits = { h: defaultKit("house"), f: defaultKit("fence") };
   const { plans, problems } = planTiles(look, BUILDING, kits);
   assertEquals(problems, []);
   assertEquals(plans.map((p) => p.tile), ["T6", "Wall", "In"]);
   const { rows } = lookSheetRows("b", look, BUILDING, kits);
   assert(rows.some((r) => r.label === "vb_b_Wall_0_1"), rows.map((r) => r.label).join());
-  const drawing = lookDrawing(rows);
-  assertEquals(drawing.Wall[0].assets.map((a) => a.h), [0, 1]);
-  assertEquals(drawing.In[0].assets.map((a) => a.h), [1]); // the inside tile: only its roof, at level 1
 });
 
 Deno.test("formats are stable and checks catch mistakes", () => {

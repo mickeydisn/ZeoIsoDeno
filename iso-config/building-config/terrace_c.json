@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "name": "Colony Terrace",
+  "description": "A low house and a two-storey house side by side, leaning on each other. Look: colony.",
+  "game": true,
+  "graph": "terrace",
+  "layers": {
+    "0": { "kit": "yard-colony", "kit3d": { "kit": "yard_colony", "variants": 4 } },
+    "F": { "kit": "fence-stone", "tint": "#H0_S20_C100_B110", "kit3d": { "kit": "fence_colony" } },
+    "H": {
+      "kit": "house-colony",
+      "tint": "#H0_S20_C100_B110",
+      "kit3d": { "kit": "house_colony", "colors": "colony-2", "storeys": "auto", "variants": 3 }
+    },
+    "H2": {
+      "kit": "house-colony-2",
+      "tint": "#H0_S20_C100_B110",
+      "kit3d": { "kit": "house_colony", "colors": "colony", "storeys": "auto", "variants": 3 }
+    }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 30, "target": "H", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 18, "target": "H2", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 18, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 750, "select": "edgeDistance", "margin": 3, "repairs": 50, "nullBoost": 512, "repairRadius": 6 }
+    ],
+    "sizes": [{ "name": "small", "grow": 36 }, { "name": "medium", "grow": 60 }, { "name": "large", "grow": 96 }]
+  },
+  "seed3d": 1
+}

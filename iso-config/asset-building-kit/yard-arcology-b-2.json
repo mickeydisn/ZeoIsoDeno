@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by arcology",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "rock_crystals", "keyR": 0, "h": 0 }], "name": "crystals" },
+        { "weight": 1, "assets": [{ "key": "rock_crystalsLargeA", "keyR": 0, "h": 0 }], "name": "crystals large" },
+        { "weight": 1, "assets": [{ "key": "meteor_detailed", "keyR": 0, "h": 0 }], "name": "meteor" },
+        { "weight": 1, "assets": [{ "key": "crater", "keyR": 0, "h": 0 }], "name": "crater" },
+        { "weight": 2, "assets": [], "name": "empty" }
+      ]
+    }
+  },
+  "from": { "kit": "yard_rocks" }
+}

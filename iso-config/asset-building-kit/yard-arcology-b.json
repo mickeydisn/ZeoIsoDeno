@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by arcology, dome_colony",
+  "pieces": {
+    "wall": { "variants": [], "rgb": [168, 92, 66], "rgbT": [128, 70, 52] },
+    "corner": { "variants": [], "rgb": [176, 98, 70], "rgbT": [120, 64, 48] },
+    "inner-corner": { "variants": [], "rgb": [160, 88, 62], "rgbT": [140, 78, 58] }
+  }
+}

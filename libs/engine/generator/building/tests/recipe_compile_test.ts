@@ -21,8 +21,7 @@ import { edgeColor } from "../config/colors.ts";
 import { mineLooks, roleOf } from "../recipe/mine.ts";
 import { applyTheme, type Roles, type Theme } from "../recipe/theme.ts";
 
-const dir = new URL("../../../../../iso-config/generator-building/", import.meta.url);
-const load = (name: string): BuildingConfig => JSON.parse(Deno.readTextFileSync(new URL(`${name}.json`, dir)));
+import { building as load } from "./buildings.ts";
 
 /** A face up to rotation: the smallest of its 4 turns. */
 const canon = (f: Face) => {

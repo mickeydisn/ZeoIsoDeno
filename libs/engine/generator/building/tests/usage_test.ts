@@ -1,56 +1,29 @@
-import { assert, assertEquals } from "@std/assert";
-import { assetUsage, buildingAssetUses } from "../assets/usage.ts";
-import { checkTileAssets } from "../assets/check.ts";
+import { assertEquals } from "@std/assert";
+import { assetUsage, assetUses, describeUses, useLink } from "../assets/usage.ts";
+import { checkDrawn, checkTileAssets } from "../assets/check.ts";
 import { assetLabelsOf } from "../../../asset/assetLabel.ts";
-import type { GraphEntry } from "../../../config/relations.ts";
-import type { ConfigDomainId } from "../../../config/pipeline.ts";
 
-const root = new URL("../../../../../iso-config/", import.meta.url);
-function readDomain(domain: ConfigDomainId): GraphEntry[] {
-  const dir = new URL(`${domain}/`, root);
-  return [...Deno.readDirSync(dir)].filter((e) => e.isFile && e.name.endsWith(".json")).map((e) => ({
-    domain,
-    name: e.name.slice(0, -5),
-    value: JSON.parse(Deno.readTextFileSync(new URL(e.name, dir))),
-  }));
-}
-// The real buildings, and the old ones kept for the tests (house_a, manor_a, …).
-const fixtures = new URL("./fixtures/", import.meta.url);
-const buildings = [
-  ...readDomain("generator-building"),
-  ...[...Deno.readDirSync(fixtures)].filter((e) => e.name.endsWith(".json")).map((e) => ({
-    domain: "generator-building" as ConfigDomainId,
-    name: e.name.slice(0, -5),
-    value: JSON.parse(Deno.readTextFileSync(new URL(e.name, fixtures))),
-  })),
-];
-const assets = readDomain("asset-manager");
-const house = buildings.find((b) => b.name === "house_a")!.value;
+import { FILES, readConf } from "./buildings.ts";
 
-Deno.test("buildingAssetUses: every asset of every variant, with its tile, layer and place", () => {
-  const cfg = {
-    listFaceKey: [
-      { name: "W", layer: "WH", variants: [
-        { weight: 3, assets: [{ key: "wallBlock", keyR: 0 }, { key: "roofPoint_NE#H0" }] },
-        { weight: 1, assets: [{ key: "wallWindow" }] },
-      ] },
-      { name: "G", layer: "X", variants: [] },
-    ],
-  };
-  assertEquals(buildingAssetUses("b", cfg), [
-    { label: "wallBlock", building: "b", tile: "W", layer: "WH", variant: 0, index: 0 },
-    { label: "roofPoint", building: "b", tile: "W", layer: "WH", variant: 0, index: 1 },
-    { label: "wallWindow", building: "b", tile: "W", layer: "WH", variant: 1, index: 0 },
+const kit = (key: string) => ({ pieces: { wall: { variants: [{ weight: 1, assets: [{ key }] }] } } });
+
+Deno.test("assetUses: every picture of a kit's pieces, and of the tiles a building draws itself", () => {
+  const wall = { variants: [{ weight: 3, assets: [{ key: "wallBlock", keyR: 0 }, { key: "roofPoint_NE#H0" }] }, { weight: 1, assets: [{ key: "wallWindow" }] }] };
+  assertEquals(assetUses("asset-building-kit", "k", { pieces: { wall, door: { variants: [] } } }), [
+    { label: "wallBlock", domain: "asset-building-kit", name: "k", part: "wall", variant: 0, index: 0 },
+    { label: "roofPoint", domain: "asset-building-kit", name: "k", part: "wall", variant: 0, index: 1 },
+    { label: "wallWindow", domain: "asset-building-kit", name: "k", part: "wall", variant: 1, index: 0 },
   ]);
-  assertEquals(buildingAssetUses("x", null), []);
-  assertEquals(buildingAssetUses("x", { listFaceKey: [{ variants: [{ assets: [null, { key: 3 }] }] }] }), []);
+  const own = { layers: { H: { kit: "k" } }, tiles: { T1: { draw: { variants: [{ weight: 1, assets: [{ key: "x" }] }] } }, T2: { look3d: {} } } };
+  assertEquals(assetUses("building-config", "b", own), [{ label: "x", domain: "building-config", name: "b", part: "T1", variant: 0, index: 0 }]);
+  assertEquals(assetUses("asset-building-kit", "x", null), []);
+  assertEquals(assetUses("asset-building-kit", "x", { pieces: { wall: { variants: [{ assets: [null, { key: 3 }] }] } } }), []);
 });
 
-Deno.test("assetUsage: wallBlock is drawn by house_a and manor_a", () => {
-  const usage = assetUsage(buildings);
-  const users = new Set((usage.get("wallBlock") ?? []).map((u) => u.building));
-  assert(users.has("house_a") && users.has("manor_a"), [...users].join());
-  assert(usage.get("wallBlock")!.every((u) => u.tile && u.variant === 0));
+Deno.test("assetUsage: who draws a label, and the link to it", () => {
+  const usage = assetUsage([{ domain: "asset-building-kit", name: "a", value: kit("w") }, { domain: "asset-building-kit", name: "b", value: kit("w") }]);
+  assertEquals(describeUses(usage.get("w")!), "a (wall), b (wall)");
+  assertEquals(useLink(usage.get("w")![0]), "/asset-building-kit/#a/wall");
 });
 
 Deno.test("checkTileAssets: unknown keys, keyR, weights, names", () => {
@@ -78,11 +51,9 @@ Deno.test("checkTileAssets: unknown keys, keyR, weights, names", () => {
   assertEquals(checkTileAssets(cfg, null).filter((i) => i.message.includes("unknown")), []);
 });
 
-Deno.test("checkTileAssets: the real buildings have no errors", () => {
-  const labels = new Set(assets.flatMap((a) => assetLabelsOf(a.value)));
-  for (const b of buildings) {
-    const errors = checkTileAssets(b.value, labels).filter((i) => i.level === "error");
-    assertEquals(errors, [], b.name);
+Deno.test("checkDrawn: every picture of the real kits and buildings is known by the Asset Manager", () => {
+  const labels = new Set(Object.values(readConf("asset-manager")).flatMap((a) => assetLabelsOf(a)));
+  for (const [name, v] of [...Object.entries(FILES.kits), ...Object.entries(FILES.buildings)]) {
+    assertEquals(checkDrawn(v, labels).map((i) => i.message), [], name);
   }
-  assert(buildingAssetUses("house_a", house).length > 10);
 });

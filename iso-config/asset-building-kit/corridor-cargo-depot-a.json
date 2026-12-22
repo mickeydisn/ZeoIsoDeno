@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "role": "corridor",
+  "description": "Used by cargo_depot",
+  "pieces": {
+    "inside": { "variants": [{ "weight": 1, "assets": [{ "key": "corridor_cross", "keyR": 0, "h": 0 }], "name": "cross" }] },
+    "path": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "TunnelPath_007", "keyR": 1, "h": 0 }], "name": "ribbed" },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_008", "keyR": 1, "h": 0 }], "name": "box" }
+      ]
+    },
+    "turn": { "variants": [{ "weight": 1, "assets": [{ "key": "corridor_corner", "keyR": 3, "h": 0 }], "name": "corner" }] },
+    "junction": { "variants": [{ "weight": 1, "assets": [{ "key": "corridor_split", "keyR": 1, "h": 0 }], "name": "split" }] },
+    "entrance": { "variants": [{ "weight": 1, "assets": [{ "key": "TunnelDoor_003", "keyR": 3, "h": 0 }], "name": "loading door" }] }
+  },
+  "from": { "kit": "corridor_panel" }
+}

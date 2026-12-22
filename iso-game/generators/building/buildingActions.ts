@@ -16,7 +16,7 @@ export interface BuildingActionConfig {
 
 export interface CreateBuildingConfig extends BuildingActionConfig {
   func: "createBuilding";
-  /** An id of the building configs (iso-config/generator-building, `game: true`). */
+  /** An id of the building configs (iso-config/building-config, `game: true`). */
   buildingType: string;
   growLoopCount: number;
   endLoopMax: number;

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Used by arcology",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Wall-B_002", "keyR": 2, "h": 0 },
+            { "key": "Wall-B_004", "keyR": 2, "h": 1 },
+            { "key": "Wall-B_004", "keyR": 2, "h": 2 },
+            { "key": "Roof-B_008", "keyR": 0, "h": 3 }
+          ],
+          "name": "three floors"
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-B_002", "keyR": 2, "h": 0 },
+            { "key": "Wall-B_000", "keyR": 2, "h": 1 },
+            { "key": "Wall-B_004", "keyR": 2, "h": 2 },
+            { "key": "Roof-B_008", "keyR": 0, "h": 3 }
+          ],
+          "name": "three floors B"
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-B_003", "keyR": 1, "h": 0 },
+            { "key": "Wall-B_005", "keyR": 1, "h": 1 },
+            { "key": "Wall-B_005", "keyR": 1, "h": 2 },
+            { "key": "Wall-B_001", "keyR": 1, "h": 3 },
+            { "key": "Roof-B_007", "keyR": 3, "h": 4 }
+          ],
+          "name": "tower"
+        }
+      ]
+    },
+    "inner-corner": { "variants": [{ "weight": 1, "assets": [{ "key": "Roof-B_006", "keyR": 1, "h": 3 }], "name": "roof" }] },
+    "inside": {
+      "variants": [
+        { "weight": 4, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 3 }], "name": "deck" },
+        { "weight": 1, "assets": [{ "key": "Wall-Cube_003", "keyR": 0, "h": 3 }], "name": "antenna" }
+      ]
+    },
+    "single": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-Cube_001", "keyR": 0, "h": 0 },
+            { "key": "Wall-Cube_005", "keyR": 1, "h": 0 },
+            { "key": "Wall-Cube_003", "keyR": 0, "h": 2 }
+          ],
+          "name": "tower"
+        }
+      ]
+    }
+  }
+}

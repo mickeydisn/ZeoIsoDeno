@@ -50,7 +50,7 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
     );
   }
 
-  // The building configs (iso-config/generator-building, `game: true`).
+  // The building configs (iso-config/building-config, `game: true`).
   await loadBuildingConfs(self.location.origin);
 
   log.debug("== Init Persistence");

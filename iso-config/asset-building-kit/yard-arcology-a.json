@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by arcology",
+  "pieces": {
+    "wall": { "variants": [], "rgb": [94, 100, 110], "rgbT": [82, 88, 98] },
+    "corner": { "variants": [], "rgb": [100, 106, 116], "rgbT": [74, 80, 90] },
+    "inner-corner": { "variants": [], "rgb": [88, 94, 104], "rgbT": [90, 96, 106] }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "name": "Colony Stronghold",
+  "description": "Three nested fences with a gate outside, a two-storey core and a two-storey wing, tunnels to the doors and the yard, strict corners and doors. Look: colony.",
+  "game": true,
+  "graph": "stronghold",
+  "layers": {
+    "0": { "kit": "yard-colony" },
+    "H2": { "kit": "house-colony-2", "tint": "#H0_S20_C100_B110" },
+    "F": { "kit": "fence-stone", "tint": "#H0_S20_C100_B110" },
+    "F2": { "kit": "fence-stone", "tint": "#H0_S20_C100_B110" },
+    "F3": { "kit": "fence-stone", "tint": "#H0_S20_C100_B110" },
+    "H": { "kit": "house-colony", "tint": "#H0_S20_C100_B110" },
+    "HW": { "kit": "house-colony-2", "tint": "#H0_S20_C100_B110" },
+    "CL": { "kit": "corridor-colony", "tint": "#H0_S20_C100_B110" }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 15, "target": "H2", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 30, "target": "H", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 24, "target": "HW", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 25, "target": "CL", "bias": "focus", "targetFirst": true },
+      { "kind": "grow", "count": 18, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 1050, "select": "edgeDistance", "margin": 5, "repairs": 50, "nullBoost": 512, "repairRadius": 6 }
+    ],
+    "sizes": [{ "name": "small", "grow": 80 }, { "name": "medium", "grow": 110 }, { "name": "large", "grow": 150 }]
+  }
+}

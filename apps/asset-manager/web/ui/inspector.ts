@@ -23,7 +23,7 @@ import {
   slotCount,
   useAllRows,
 } from "@iso-engine/asset/manager/model.ts";
-import { useHash } from "@iso-engine/generator/building/assets/usage.ts";
+import { useLink } from "@iso-engine/generator/building/assets/usage.ts";
 import type { ConfEntry, SheetItem, TypeAssetGroupConfig } from "../types.ts";
 import type { AppContext } from "./context.ts";
 
@@ -405,7 +405,7 @@ export class InspectorView {
   private usedBy(config: TypeAssetGroupConfig): HTMLDetailsElement {
     const { usage } = this.ctx.state;
     const used = config.images.filter((im) => usage[im.label]?.length);
-    const buildings = new Set(used.flatMap((im) => usage[im.label].map((u) => u.building)));
+    const buildings = new Set(used.flatMap((im) => usage[im.label].map((u) => u.name)));
     const body: Node[] = used.length
       ? [h(
         "div",
@@ -417,16 +417,14 @@ export class InspectorView {
             h("div", { class: "lbl" }, im.label),
             ...usage[im.label].map((u) =>
               h("a", {
-                href: appHref(`/generator-building-asset/${useHash(u)}`),
-                title: `Building Asset Editor: ${u.building}, tile ${u.tile} (layer ${u.layer || "-"}), variant ${
-                  u.variant + 1
-                }, asset ${u.index + 1}`,
-              }, `${u.building} › ${u.tile} · v${u.variant + 1}`)
+                href: appHref(useLink(u)),
+                title: `${u.domain === "building-config" ? "Building" : "2D kit"} ${u.name}, ${u.part}, variant ${u.variant + 1}, picture ${u.index + 1}`,
+              }, `${u.name} › ${u.part} · v${u.variant + 1}`)
             ).flatMap((a, i) => (i ? [h("span", { class: "hint" }, " · "), a] : [a])),
           )
         ),
       )]
-      : [h("p", { class: "hint" }, "No building draws these assets.")];
+      : [h("p", { class: "hint" }, "No building kit draws these assets.")];
     body.push(h(
       "p",
       { class: "help" },
@@ -435,7 +433,7 @@ export class InspectorView {
     return this.section(
       "used",
       "Used by",
-      used.length ? `${buildings.size} building${buildings.size > 1 ? "s" : ""}` : "",
+      used.length ? `${buildings.size} kit${buildings.size > 1 ? "s" : ""}` : "",
       body,
     );
   }

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "corridor",
+  "style": "lowpoly",
+  "description": "Low panelled tunnel, flat slab (TunnelPath, corridor_*)",
+  "palette": {},
+  "colors": {
+    "timber": { "band": "#7a5636", "base": "#5b4330", "door": "#5a3c26", "floor": "#7d6450", "glass": "#34404a", "panel": "#3b3a3a", "pipe": "#7d6a58", "post": "#6e5035", "roof": "#8c6844", "roofBase": "#6e5035", "trim": "#8c6844", "wall": "#b98a5a" }
+  },
+  "params": {}
+}

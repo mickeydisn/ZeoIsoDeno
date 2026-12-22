@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by default, tunnel_hub",
+  "pieces": {
+    "wall": { "variants": [], "rgb": [168, 77, 77], "rgbT": [180, 95, 95] },
+    "corner": { "variants": [], "rgb": [223, 129, 129], "rgbT": [120, 79, 79] },
+    "inner-corner": { "variants": [], "rgb": [163, 92, 92], "rgbT": [211, 130, 130] }
+  }
+}

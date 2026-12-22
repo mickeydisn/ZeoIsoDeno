@@ -7,9 +7,9 @@ export type Row = Record<string, any>;
 export interface ServerState {
   /** Un fichier par âge. */
   rules: Record<string, string>;
-  /** Les noms du domaine generator-building. */
+  /** Les noms des bâtiments (domaine building-config). */
   buildings: string[];
-  /** Les noms du domaine asset-voxel-building. */
+  /** Les noms des bâtiments qui ont une vue 3D. */
   looks: string[];
 }
 

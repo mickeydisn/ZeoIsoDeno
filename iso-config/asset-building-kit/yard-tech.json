@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by bastion, burrow, citadel, keep, manor, outpost",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "satelliteDish_large", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "satelliteDish", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "machine_wireless", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "machine_generator", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "machine_generatorLarge", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "machine_barrelLarge", "keyR": 0, "h": 0 }] },
+        { "weight": 6, "assets": [] }
+      ]
+    }
+  },
+  "from": { "kit": "yard_crates" }
+}

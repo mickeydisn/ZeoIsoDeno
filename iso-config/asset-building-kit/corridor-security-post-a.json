@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "role": "corridor",
+  "description": "Used by security_post",
+  "pieces": {
+    "inside": { "variants": [{ "weight": 1, "assets": [{ "key": "corridor_cross", "keyR": 0, "h": 0 }], "name": "cross" }] },
+    "path": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "TunnelPath_002", "keyR": 1, "h": 0 }], "name": "plain" },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_004", "keyR": 1, "h": 0 }], "name": "turret" },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_006", "keyR": 1, "h": 0 }], "name": "radar" },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_003", "keyR": 1, "h": 0 }], "name": "dish" }
+      ]
+    },
+    "turn": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "corridor_corner", "keyR": 3, "h": 0 }], "name": "corner" },
+        { "weight": 1, "assets": [{ "key": "TunnelCorner_001", "keyR": 3, "h": 0 }], "name": "corner B" }
+      ]
+    },
+    "junction": { "variants": [{ "weight": 1, "assets": [{ "key": "corridor_split", "keyR": 1, "h": 0 }], "name": "split" }] },
+    "entrance": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "TunnelDoor_002", "keyR": 3, "h": 0 }], "name": "antenna" },
+        { "weight": 1, "assets": [{ "key": "TunnelDoor_000", "keyR": 3, "h": 0 }], "name": "door" }
+      ]
+    }
+  },
+  "from": { "kit": "corridor_panel" }
+}

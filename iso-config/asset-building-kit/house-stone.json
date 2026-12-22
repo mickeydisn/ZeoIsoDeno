@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Used by bastion, citadel, cottage, hamlet, keep, manor",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 3, "assets": [{ "key": "Wall-B_000", "keyR": 2, "h": 0 }, { "key": "Roof-B_000", "keyR": 0, "h": 1 }] },
+        { "weight": 2, "assets": [{ "key": "Wall-B_002", "keyR": 2, "h": 0 }, { "key": "Roof-B_005", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "Wall-B_006", "keyR": 2, "h": 0 }, { "key": "Roof-B_008", "keyR": 0, "h": 1 }] }
+      ],
+      "pick": "building"
+    },
+    "door": {
+      "variants": [
+        { "weight": 3, "assets": [{ "key": "Walk-Door_000", "keyR": 0, "h": 0 }, { "key": "Roof-B_000", "keyR": 2, "h": 1 }] },
+        { "weight": 2, "assets": [{ "key": "Walk-Door_002", "keyR": 0, "h": 0 }, { "key": "Roof-B_005", "keyR": 2, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "Walk-Door_003", "keyR": 0, "h": 0 }, { "key": "Roof-B_008", "keyR": 2, "h": 1 }] }
+      ],
+      "pick": "building"
+    },
+    "corner": {
+      "variants": [
+        { "weight": 3, "assets": [{ "key": "Wall-B_001", "keyR": 1, "h": 0 }, { "key": "Roof-B_002", "keyR": 3, "h": 1 }] },
+        { "weight": 2, "assets": [{ "key": "Wall-B_003", "keyR": 1, "h": 0 }, { "key": "Roof-B_004", "keyR": 3, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "Wall-B_007", "keyR": 1, "h": 0 }, { "key": "Roof-B_007", "keyR": 3, "h": 1 }] }
+      ],
+      "pick": "building"
+    },
+    "inner-corner": {
+      "variants": [
+        { "weight": 3, "assets": [{ "key": "Roof-B_001", "keyR": 1, "h": 1 }] },
+        { "weight": 2, "assets": [{ "key": "Roof-B_003", "keyR": 1, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "Roof-B_006", "keyR": 1, "h": 1 }] }
+      ],
+      "pick": "building"
+    },
+    "inside": {
+      "variants": [
+        { "weight": 3, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }] },
+        { "weight": 2, "assets": [{ "key": "Wall-Cube_000", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "Wall-Cube_002", "keyR": 0, "h": 0 }] }
+      ],
+      "pick": "building"
+    },
+    "single": {
+      "variants": [
+        { "weight": 3, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }] },
+        { "weight": 2, "assets": [{ "key": "Wall-Cube_000", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "Wall-Cube_002", "keyR": 0, "h": 0 }] }
+      ],
+      "pick": "building"
+    }
+  },
+  "from": { "kit": "house_stone", "colors": "stone-2" }
+}

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "role": "hut",
+  "description": "Used by campement",
+  "pieces": {
+    "single-door": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "vb_hutte_a_Hut_0_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "vb_hutte_a_Hut_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "vb_hutte_a_Hut_2_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "vb_hutte_b_Hut_0_0", "keyR": 0, "h": 0 }, { "key": "vb_hutte_b_Hut_0_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "vb_hutte_b_Hut_1_0", "keyR": 0, "h": 0 }, { "key": "vb_hutte_b_Hut_1_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "vb_hutte_b_Hut_2_0", "keyR": 0, "h": 0 }, { "key": "vb_hutte_b_Hut_2_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "vb_hutte_c_Hut_0_0", "keyR": 0, "h": 0 }, { "key": "vb_hutte_c_Hut_0_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "vb_hutte_c_Hut_1_0", "keyR": 0, "h": 0 }, { "key": "vb_hutte_c_Hut_1_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "vb_hutte_c_Hut_2_0", "keyR": 0, "h": 0 }, { "key": "vb_hutte_c_Hut_2_1", "keyR": 0, "h": 1 }] }
+      ],
+      "pick": "building"
+    }
+  },
+  "from": { "kit": "hut_hides", "colors": "hutte-a" }
+}

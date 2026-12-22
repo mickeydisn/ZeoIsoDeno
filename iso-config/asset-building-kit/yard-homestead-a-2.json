@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by homestead",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "tree_oak", "keyR": 0, "h": 0 }], "name": "oak" },
+        { "weight": 2, "assets": [{ "key": "tree_default", "keyR": 0, "h": 0 }], "name": "tree" },
+        { "weight": 1, "assets": [{ "key": "tree_pineRoundA", "keyR": 0, "h": 0 }], "name": "pine" },
+        { "weight": 1, "assets": [{ "key": "plant_bushDetailed", "keyR": 0, "h": 0 }], "name": "bush" },
+        { "weight": 1, "assets": [], "name": "empty" }
+      ]
+    }
+  },
+  "from": { "kit": "yard_garden" }
+}

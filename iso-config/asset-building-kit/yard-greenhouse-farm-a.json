@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by greenhouse_farm",
+  "pieces": {
+    "wall": { "variants": [], "rgb": [116, 144, 80], "rgbT": [96, 120, 68] },
+    "corner": { "variants": [], "rgb": [122, 150, 86], "rgbT": [90, 112, 64] },
+    "inner-corner": {
+      "variants": [
+        { "weight": 4, "assets": [], "name": "plot" },
+        { "weight": 2, "assets": [{ "key": "crops_cornStageD", "keyR": 2, "h": 0 }], "name": "corn" },
+        { "weight": 2, "assets": [{ "key": "crops_wheatStageA", "keyR": 2, "h": 0 }], "name": "wheat" },
+        { "weight": 1, "assets": [{ "key": "crops_leafsStageA", "keyR": 2, "h": 0 }], "name": "leafs" },
+        { "weight": 1, "assets": [{ "key": "plant_bushLarge", "keyR": 2, "h": 0 }], "name": "bush" }
+      ],
+      "rgb": [110, 138, 76],
+      "rgbT": [104, 128, 72]
+    }
+  },
+  "from": { "kit": "yard_crops" }
+}

@@ -14,9 +14,10 @@ import { serveStatic as StaticRouterIso } from "./apps/game-iso/web/serveIso.ts"
 import { serveStatic as serveStaticPallet } from "./apps/other-tools/web/servePallet.ts";
 import { voxelRiggerRouter } from "./apps/asset-voxel-rigger/serve.ts";
 import { voxelEnvRouter } from "./apps/asset-voxel-env/serve.ts";
-import { voxelBuildingRouter } from "./apps/asset-voxel-building/serve.ts";
-import { buildingRouter } from "./apps/generator-building/serve.ts";
-import { buildingAssetRouter } from "./apps/generator-building-asset/serve.ts";
+import { buildingGraphRouter } from "./apps/generator-building-graph/serve.ts";
+import { voxelBuildingKitRouter } from "./apps/asset-voxel-building-kit/serve.ts";
+import { buildingKitRouter } from "./apps/asset-building-kit/serve.ts";
+import { buildingConfigRouter } from "./apps/building-config/serve.ts";
 import { composerRouter } from "./apps/asset-composer/serve.ts";
 import { sheetEditorRouter } from "./apps/asset-sheet-editor/serve.ts";
 import { toolsCityRouter } from "./apps/generator-city/serve.ts";
@@ -137,8 +138,6 @@ app.use(voxelRiggerRouter.routes());
 app.use(voxelRiggerRouter.allowedMethods());
 app.use(voxelEnvRouter.routes());
 app.use(voxelEnvRouter.allowedMethods());
-app.use(voxelBuildingRouter.routes());
-app.use(voxelBuildingRouter.allowedMethods());
 
 // /other-tools/
 const palletStaticRouter = new Router();
@@ -147,12 +146,11 @@ palletStaticRouter.get("/other-tools/(.*)", serveStaticPallet);
 app.use(palletStaticRouter.routes());
 app.use(palletStaticRouter.allowedMethods());
 
-// /generator-building/  (Building Config Editor)
-app.use(buildingRouter.routes());
-app.use(buildingRouter.allowedMethods());
-// /generator-building-asset/  (Building Asset Editor: the assets of each tile of a building)
-app.use(buildingAssetRouter.routes());
-app.use(buildingAssetRouter.allowedMethods());
+// The buildings, a tool for each layer of configs: the graph, the 3D kits, the 2D kits, then the building itself.
+for (const r of [buildingGraphRouter, voxelBuildingKitRouter, buildingKitRouter, buildingConfigRouter]) {
+  app.use(r.routes());
+  app.use(r.allowedMethods());
+}
 app.use(composerRouter.routes());
 app.use(composerRouter.allowedMethods());
 app.use(sheetEditorRouter.routes());

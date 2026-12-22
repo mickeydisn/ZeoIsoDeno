@@ -1,6 +1,6 @@
 /**
  * The city's buildings as real buildings: each one a layout of a building config
- * of iso-config/generator-building (one that has a Voxel Building look), grown
+ * of iso-config/building-config (one that has a Voxel Building look), grown
  * on the map from the tile the city chose, around what is already there (roads,
  * other buildings, water, steep ground: blocked, the building closes against
  * them), then drawn with their look (`buildingMeshes`) for the page.
@@ -103,12 +103,12 @@ export function realBuildings(
   };
 }
 
-/** What the worker needs to grow and draw the real buildings (parsed files of the Voxel Building). */
+/** What the worker needs to grow and draw the real buildings (@iso-engine/generator/building/assemble/library.ts). */
 export interface VoxelData {
   looks: Record<string, LookConf>;
   kits: Record<string, KitConf>;
   envModels: Record<string, ModelConf>;
-  /** generator-building configs by name (the looks' buildings). */
+  /** The buildings by name (the looks' layouts). */
   buildings: Record<string, BuildingConfig>;
   /** The city of the City Config Editor to grow (its roads, its building types); null: the default one, with every look. */
   town?: CityConf | null;

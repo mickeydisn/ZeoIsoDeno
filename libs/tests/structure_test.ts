@@ -18,21 +18,16 @@ const KNOWN: string[] = [
   "libs/engine/asset/voxelBuilding/building.ts  =>  libs/engine/generator/building/types.ts",
   "libs/engine/asset/voxelBuilding/edges.ts  =>  libs/engine/generator/building/config/labels.ts",
   "libs/engine/asset/voxelBuilding/edges.ts  =>  libs/engine/generator/building/types.ts",
-  "libs/engine/asset/voxelBuilding/exports.ts  =>  libs/engine/generator/building/types.ts",
   "libs/engine/asset/voxelBuilding/generate.ts  =>  libs/engine/generator/building/types.ts",
   "libs/engine/asset/voxelBuilding/sheet.ts  =>  libs/engine/generator/building/types.ts",
   "libs/engine/asset/voxelBuilding/storeys.ts  =>  libs/engine/generator/building/types.ts",
-  "libs/engine/asset/voxelBuilding/suggest.ts  =>  libs/engine/generator/building/types.ts",
   "libs/engine/asset/voxelBuilding/tests/voxelBuilding_test.ts  =>  libs/engine/generator/building/types.ts",
-  "libs/engine/generator/building/tests/assets_model_test.ts  =>  iso-config/generator-building",
+  // The tests of the buildings read the real files, in one place.
+  "libs/engine/generator/building/tests/buildings.ts  =>  iso-config",
   "libs/engine/generator/building/tests/recipe_compile_test.ts  =>  iso-config",
-  "libs/engine/generator/building/tests/recipe_compile_test.ts  =>  iso-config/generator-building",
   "libs/engine/generator/building/tests/recipe_compile_test.ts  =>  iso-config/generator-building-recipe",
   "libs/engine/generator/building/tests/recipe_compile_test.ts  =>  iso-config/generator-building-recipe/catalogue.json",
-  "libs/engine/generator/building/tests/usage_test.ts  =>  iso-config",
-  "libs/engine/generator/building/tests/variants_test.ts  =>  iso-config/generator-building",
   "libs/engine/iso/tileOutline.ts  =>  libs/engine/asset/tileIso/tileIsoConfig.ts",
-  "libs/server/config/tests/voxel_building_pipeline_test.ts  =>  iso-config/generator-building/shed_a.json",
   // An engine test that reads a real config of the game (it could use a fixture).
   "libs/engine/generator/map/tests/deposits_test.ts  =>  iso-config/generator-map/bois-vallee",
 ];

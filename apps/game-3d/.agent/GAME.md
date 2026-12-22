@@ -37,7 +37,7 @@ mounted like the others).
 ## How it hooks into your tools
 
 - **Map generator** (`libs/engine/generator/map/`): the game reads the world through `ChunkWorld` as before. New in the map config: `deposits` (veins of ore by biome: rarity, size, distance from the camp, a first vein guaranteed) and `banks` (nothing grows in water). Rules and their tests: `libs/engine/generator/map/RULES.md`.
-- **Voxel building kits** (`libs/engine/asset/voxelBuilding/`): the placeable buildings are a `generator-building` config of one tile plus a look and a kit of `asset-voxel-building`, so they are drawn by `cellsFaces` like the city's buildings. New kits: huts, cabins, camp props.
+- **Voxel building kits** (`libs/engine/asset/voxelBuilding/`): the placeable buildings are a building config of one tile (`iso-config/batiments-posables/`) plus a kit, so they are drawn by `cellsFaces` like the city's buildings. New kits: huts, cabins, camp props.
 - **City generator**: the camp is a small city config (`generator/city/conf.ts`); `iso-game/3d/city.ts` and `buildings.ts` keep the two chains: the city's buildings (generated) and the player's (placed).
 - **Config store**: `game-rules` is a normal domain (`libs/engine/config/paths.ts`, `pipeline.ts`, `libs/server/config/domains.ts`), mounted in `webServer.ts` and listed in `libs/web/appNav.ts`.
 - **Characters**: the rigger characters (`libs/3d/character/`) walk as the player and the citizens; `species.ts` has the extra species.

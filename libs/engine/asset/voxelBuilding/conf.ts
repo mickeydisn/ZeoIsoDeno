@@ -1,7 +1,7 @@
 /**
  * The config files of the Voxel Building: kits
- * (iso-config/asset-voxel-building/kits/<kit>.json) and looks
- * (iso-config/asset-voxel-building/looks/<look>.json). Checks and a stable,
+ * (iso-config/asset-voxel-building-kit/<kit>.json) and looks (put together from
+ * a building of iso-config/building-config, generator/building/assemble). Checks and a stable,
  * diff-friendly format (known keys in a fixed order, one layer and one tile
  * per line): saving an unchanged file rewrites the same bytes.
  */
@@ -55,9 +55,19 @@ export function checkKit(raw: unknown): { conf: KitConf; problems: string[] } {
     if (isMaterial(m)) materials[role] = m;
     else problems.push(`materials.${role}: one of ${MATERIALS.join(", ")}`);
   }
+  const colors: Record<string, LookPalette> = {};
+  if (src.colors !== undefined && !isObject(src.colors)) problems.push("colors: must be an object");
+  for (const [name, c] of Object.entries(isObject(src.colors) ? src.colors : {})) {
+    if (!NAME_RE.test(name)) problems.push(`colors: bad name "${name}"`);
+    else colors[name] = checkLookPalette(c, `colors.${name}`, problems) ?? {};
+  }
+  const in2d = Array.isArray(src.in2d) ? src.in2d.filter((c): c is string => typeof c === "string" && (c === "own" || !!colors[c])) : [];
+  if (src.in2d !== undefined && (!Array.isArray(src.in2d) || in2d.length !== src.in2d.length)) problems.push('in2d: names of colors, or "own"');
   const params = checkTree(src.params, arch?.defaults, "params", problems);
   const conf: KitConf = { version: VOXEL_BUILDING_CONF_VERSION, archetype, style: "lowpoly", description, palette, params };
   if (Object.keys(materials).length) conf.materials = materials;
+  if (Object.keys(colors).length) conf.colors = colors;
+  if (in2d.length) conf.in2d = in2d;
   return { conf, problems };
 }
 
@@ -74,6 +84,10 @@ export function formatKit(conf: KitConf): string {
     `${IND}"description": ${JSON.stringify(conf.description)},`,
     `${IND}"palette": ${palette},`,
     ...(mats.length ? [`${IND}"materials": { ${mats.map((r) => `${JSON.stringify(r)}: ${JSON.stringify(conf.materials![r])}`).join(", ")} },`] : []),
+    ...(conf.colors && Object.keys(conf.colors).length
+      ? [`${IND}"colors": {\n${Object.entries(conf.colors).map(([n, p]) => `${IND}${IND}${JSON.stringify(n)}: ${Object.keys(p).length ? inlinePalette(p) : "{}"}`).join(",\n")}\n${IND}},`]
+      : []),
+    ...(conf.in2d?.length ? [`${IND}"in2d": ${JSON.stringify(conf.in2d)},`] : []),
     `${IND}"params": ${formatTree(conf.params, arch?.defaults, 1)}`,
     "}",
   ].join("\n") + "\n";
@@ -130,7 +144,7 @@ export function checkLook(raw: unknown): { conf: LookConf; problems: string[] } 
   const src = isObject(raw) ? raw : (problems.push("not a JSON object"), {} as Record<string, unknown>);
   if (src.version !== VOXEL_BUILDING_CONF_VERSION) problems.push(`version: expected ${VOXEL_BUILDING_CONF_VERSION}`);
   const building = typeof src.building === "string" ? src.building : "";
-  if (!NAME_RE.test(building)) problems.push("building: a config name of iso-config/generator-building");
+  if (!NAME_RE.test(building)) problems.push("building: a config name of iso-config/building-config");
   const description = typeof src.description === "string" ? src.description : "";
   const seed = src.seed === undefined ? 1 : Number.isInteger(src.seed) ? src.seed as number : (problems.push("seed: an integer"), 1);
   const layers: Record<string, LayerLook> = {};

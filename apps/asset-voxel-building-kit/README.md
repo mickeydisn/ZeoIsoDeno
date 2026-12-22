@@ -1,0 +1,10 @@
+# 3D Building Kits (`/asset-voxel-building-kit/`)
+
+The shape of one layer of a building (house, hut, fence, corridor, yard) in 3D: a recipe with its parameters, its own
+colours and named sets of colours over them. *2D version* draws a set for the 2D game.
+
+How the four building tools work together: `apps/building-config/README.md`.
+
+- Configs: `iso-config/asset-voxel-building-kit/`
+- Page: `web/` · ui/colors.ts, ui/shape.ts, ui/kit.ts (settings), ui/stage.ts (the kit on a small building)
+- Format and assembly: `libs/engine/generator/building/assemble/`

@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Used by compound, outpost",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Wall-A_000", "keyR": 2, "h": 0 },
+            { "key": "Wall-A_004", "keyR": 2, "h": 1 },
+            { "key": "Roof-A_003", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Wall-A_002", "keyR": 2, "h": 0 },
+            { "key": "Wall-A_004", "keyR": 2, "h": 1 },
+            { "key": "Roof-A_009", "keyR": 0, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-A_006", "keyR": 2, "h": 0 },
+            { "key": "Wall-A_004", "keyR": 2, "h": 1 },
+            { "key": "Roof-A_003", "keyR": 0, "h": 2 }
+          ]
+        }
+      ],
+      "pick": "building"
+    },
+    "door": {
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Walk-Door_000", "keyR": 0, "h": 0 },
+            { "key": "Wall-A_004", "keyR": 0, "h": 1 },
+            { "key": "Roof-A_003", "keyR": 2, "h": 2 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Walk-Door_002", "keyR": 0, "h": 0 },
+            { "key": "Wall-A_004", "keyR": 0, "h": 1 },
+            { "key": "Roof-A_009", "keyR": 2, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Walk-Door_003", "keyR": 0, "h": 0 },
+            { "key": "Wall-A_004", "keyR": 0, "h": 1 },
+            { "key": "Roof-A_003", "keyR": 2, "h": 2 }
+          ]
+        }
+      ],
+      "pick": "building"
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Wall-A_001", "keyR": 1, "h": 0 },
+            { "key": "Wall-A_005", "keyR": 1, "h": 1 },
+            { "key": "Roof-A_005", "keyR": 3, "h": 2 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Wall-A_003", "keyR": 1, "h": 0 },
+            { "key": "Wall-A_005", "keyR": 1, "h": 1 },
+            { "key": "Roof-A_011", "keyR": 3, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-A_007", "keyR": 1, "h": 0 },
+            { "key": "Wall-A_005", "keyR": 1, "h": 1 },
+            { "key": "Roof-A_005", "keyR": 3, "h": 2 }
+          ]
+        }
+      ],
+      "pick": "building"
+    },
+    "inner-corner": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "Roof-A_004", "keyR": 1, "h": 2 }] },
+        { "weight": 1, "assets": [{ "key": "Roof-A_010", "keyR": 1, "h": 2 }] }
+      ],
+      "pick": "building"
+    },
+    "inside": {
+      "variants": [
+        { "weight": 3, "assets": [{ "key": "Wall-Cube_003", "keyR": 0, "h": 1 }] },
+        { "weight": 2, "assets": [{ "key": "Wall-Cube_004", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "Wall-Cube_005", "keyR": 0, "h": 1 }] }
+      ],
+      "pick": "building"
+    },
+    "single": {
+      "variants": [
+        { "weight": 3, "assets": [{ "key": "Wall-Cube_003", "keyR": 0, "h": 0 }, { "key": "Wall-Cube_003", "keyR": 0, "h": 1 }] },
+        { "weight": 2, "assets": [{ "key": "Wall-Cube_004", "keyR": 0, "h": 0 }, { "key": "Wall-Cube_004", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "Wall-Cube_005", "keyR": 0, "h": 0 }, { "key": "Wall-Cube_005", "keyR": 0, "h": 1 }] }
+      ],
+      "pick": "building"
+    }
+  }
+}

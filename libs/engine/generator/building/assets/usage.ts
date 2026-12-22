@@ -1,26 +1,27 @@
 /**
- * The link between the buildings and the Asset Manager, both ways:
- * which asset labels each building draws, tile by tile and variant by variant,
- * and for each label, the buildings that draw it.
+ * The link between the Asset Manager and what draws its labels: the 2D kits (piece by piece) and the buildings'
+ * own tiles, both ways.
  *
- * Read by the config graph (`@iso-engine/registry/configGraph.ts`), the pipeline's
- * check of the buildings, the Asset Manager ("Used by") and the Building Asset Editor.
- * Works on raw config values (as read from the files): never throws on a bad shape.
+ * Read by the config graph (`@iso-engine/registry/configGraph.ts`), the pipeline's checks and the Asset Manager
+ * ("Used by"). Works on raw config values (as read from the files): never throws on a bad shape.
  */
 import { assetLabelsOf, itemAsset } from "../../../asset/assetLabel.ts";
 
-/** One asset of one variant of one tile type of a building. */
+/** The domains that draw labels. */
+export type DrawingDomain = "asset-building-kit" | "building-config";
+
+/** One picture of one variant of one piece of a 2D kit, or of one tile a building draws itself. */
 export interface AssetUse {
   /** The Asset Manager label (`wallBlock`). */
   label: string;
-  /** The building config's name (file name). */
-  building: string;
-  /** The tile type's name. */
-  tile: string;
-  layer: string;
-  /** Index of the variant in the tile's `variants`. */
+  domain: DrawingDomain;
+  /** The name of the kit or building. */
+  name: string;
+  /** The kit's piece, or the building's tile. */
+  part: string;
+  /** Index of the variant. */
   variant: number;
-  /** Index of the asset in the variant's stack. */
+  /** Index of the picture in the variant's stack. */
   index: number;
 }
 
@@ -28,39 +29,38 @@ type Obj = Record<string, unknown>;
 export const asObj = (v: unknown): Obj => (v && typeof v === "object" ? v as Obj : {});
 export const asList = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
-/** Every asset use of building config `config` (named `name`), in file order (start tiles first). */
-export function buildingAssetUses(name: string, config: unknown): AssetUse[] {
-  const cfg = asObj(config);
+/** What a kit or a building draws, by piece or tile name. */
+export function drawnParts(config: unknown): [string, Obj][] {
+  const c = asObj(config);
+  return c.pieces
+    ? Object.entries(asObj(c.pieces)).map(([k, p]) => [k, asObj(p)])
+    : Object.entries(asObj(c.tiles)).filter(([, t]) => asObj(t).draw).map(([k, t]) => [k, asObj(asObj(t).draw)]);
+}
+
+/** Every use of a label in a 2D kit or a building, in file order. */
+export function assetUses(domain: DrawingDomain, name: string, config: unknown): AssetUse[] {
   const out: AssetUse[] = [];
-  for (const t of [...asList(cfg.startTileOptions), ...asList(cfg.listFaceKey)]) {
-    const tile = asObj(t);
-    asList(tile.variants).forEach((v, variant) => {
+  for (const [part, p] of drawnParts(config)) {
+    asList(p.variants).forEach((v, variant) => {
       asList(asObj(v).assets).forEach((a, index) => {
         const key = asObj(a).key;
-        if (typeof key !== "string" || !key) return;
-        out.push({
-          label: itemAsset(key),
-          building: name,
-          tile: String(tile.name ?? ""),
-          layer: String(tile.layer ?? ""),
-          variant,
-          index,
-        });
+        if (typeof key === "string" && key) out.push({ label: itemAsset(key), domain, name, part, variant, index });
       });
     });
   }
   return out;
 }
 
-/** The labels a building draws (each once). */
-export const buildingLabels = (config: unknown): Set<string> =>
-  new Set(buildingAssetUses("", config).map((u) => u.label));
+/** The labels a kit or a building draws itself (each once). */
+export const drawnLabels = (config: unknown): Set<string> => new Set(assetUses("asset-building-kit", "", config).map((u) => u.label));
 
-/** For each label, every use of it among `buildings` (name -> config value). */
-export function assetUsage(buildings: Iterable<{ name: string; value: unknown }>): Map<string, AssetUse[]> {
+type Entries = Iterable<{ domain: string; name: string; value: unknown }>;
+
+/** For each label, every use of it among `entries` (2D kits and buildings). */
+export function assetUsage(entries: Entries): Map<string, AssetUse[]> {
   const out = new Map<string, AssetUse[]>();
-  for (const b of buildings) {
-    for (const use of buildingAssetUses(b.name, b.value)) {
+  for (const e of entries) {
+    for (const use of assetUses(e.domain as DrawingDomain, e.name, e.value)) {
       const list = out.get(use.label);
       if (list) list.push(use);
       else out.set(use.label, [use]);
@@ -69,38 +69,19 @@ export function assetUsage(buildings: Iterable<{ name: string; value: unknown }>
   return out;
 }
 
-/** For each label of Asset Manager config `assetValue`: its uses among `buildings` (labels nobody uses: []). */
-export function assetConfigUsage(
-  assetValue: unknown,
-  buildings: Iterable<{ name: string; value: unknown }>,
-): Record<string, AssetUse[]> {
-  const usage = assetUsage(buildings);
+/** For each label of Asset Manager config `assetValue`: its uses among `entries` (labels nobody uses: []). */
+export function assetConfigUsage(assetValue: unknown, entries: Entries): Record<string, AssetUse[]> {
+  const usage = assetUsage(entries);
   return Object.fromEntries(assetLabelsOf(assetValue).map((l) => [l, usage.get(l) ?? []]));
 }
 
-/** What building `config` reads: for each Asset Manager config, the labels it uses there; and the labels found nowhere. */
-export function buildingAssetConfigs(
-  config: unknown,
-  assets: Iterable<{ name: string; value: unknown }>,
-): { configs: { name: string; labels: string[] }[]; unknown: string[] } {
-  const labels = buildingLabels(config);
-  const found = new Set<string>();
-  const configs: { name: string; labels: string[] }[] = [];
-  for (const a of assets) {
-    const used = assetLabelsOf(a.value).filter((l) => labels.has(l));
-    used.forEach((l) => found.add(l));
-    if (used.length) configs.push({ name: a.name, labels: [...new Set(used)] });
-  }
-  return { configs, unknown: [...labels].filter((l) => !found.has(l)) };
-}
-
-/** "house_a (T12, T24), manor_a (T3)": the buildings and tile types of `uses`. */
+/** "house-timber (wall, corner), manor_a (T3)": what draws, and where. */
 export function describeUses(uses: readonly AssetUse[]): string {
   const by = new Map<string, Set<string>>();
-  for (const u of uses) (by.get(u.building) ?? by.set(u.building, new Set()).get(u.building)!).add(u.tile);
-  return [...by].map(([b, tiles]) => `${b} (${[...tiles].join(", ")})`).join(", ");
+  for (const u of uses) (by.get(u.name) ?? by.set(u.name, new Set()).get(u.name)!).add(u.part);
+  return [...by].map(([b, parts]) => `${b} (${[...parts].join(", ")})`).join(", ");
 }
 
-/** The Building Asset Editor's deep link of a use: `#<building>/<tile>/<variant>`. */
-export const useHash = (u: Pick<AssetUse, "building" | "tile" | "variant">): string =>
-  `#${encodeURIComponent(u.building)}/${encodeURIComponent(u.tile)}/${u.variant}`;
+/** The page of a use, in the tool that owns it. */
+export const useLink = (u: Pick<AssetUse, "domain" | "name" | "part">): string =>
+  `/${u.domain}/#${encodeURIComponent(u.name)}/${encodeURIComponent(u.part)}`;

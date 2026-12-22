@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "role": "corridor",
+  "description": "Used by tunnel_hub",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "corridor_cross", "keyR": 0, "h": 0 }], "name": "cross" },
+        { "weight": 1, "assets": [{ "key": "TunnelXJoin_000", "keyR": 0, "h": 0 }], "name": "cross B" }
+      ]
+    },
+    "path": {
+      "variants": [
+        { "weight": 3, "assets": [{ "key": "corridor_detailed", "keyR": 1, "h": 0 }], "name": "detailed" },
+        { "weight": 2, "assets": [{ "key": "corridor_window", "keyR": 1, "h": 0 }], "name": "window" },
+        { "weight": 2, "assets": [{ "key": "TunnelPath_000", "keyR": 1, "h": 0 }], "name": "plain" },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_003", "keyR": 1, "h": 0 }], "name": "solar" },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_009", "keyR": 1, "h": 0 }], "name": "glass" },
+        { "weight": 1, "assets": [{ "key": "TunnelPath_007", "keyR": 1, "h": 0 }], "name": "ribbed" }
+      ]
+    },
+    "turn": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "corridor_corner", "keyR": 3, "h": 0 }], "name": "corner" },
+        { "weight": 1, "assets": [{ "key": "corridor_cornerRound", "keyR": 3, "h": 0 }], "name": "round" },
+        { "weight": 1, "assets": [{ "key": "corridor_cornerRoundWindow", "keyR": 3, "h": 0 }], "name": "round window" }
+      ]
+    },
+    "junction": { "variants": [{ "weight": 1, "assets": [{ "key": "corridor_split", "keyR": 1, "h": 0 }], "name": "split" }] },
+    "entrance": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "TunnelDoor_000", "keyR": 3, "h": 0 }], "name": "door" },
+        { "weight": 2, "assets": [{ "key": "TunnelDoor_001", "keyR": 3, "h": 0 }], "name": "door orange" },
+        { "weight": 1, "assets": [{ "key": "TunnelDoor_002", "keyR": 3, "h": 0 }], "name": "antenna" },
+        { "weight": 1, "assets": [{ "key": "TunnelDoor_003", "keyR": 3, "h": 0 }], "name": "dark" }
+      ]
+    }
+  },
+  "from": { "kit": "corridor_panel" }
+}

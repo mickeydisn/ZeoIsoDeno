@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "name": "Long Hut",
+  "description": "Age 2: the big hut of the camp, two tiles by two, the fire before its door.",
+  "graph": "cabane_b",
+  "layers": {
+    "H": { "kit": "hut-cabane-b", "kit3d": { "kit": "house_cabane", "colors": "cabane-a", "storeys": 0.85, "variants": 3 } },
+    "FP": { "kit": "yard-cabane-b", "kit3d": { "kit": "yard_camp", "variants": 4 } }
+  },
+  "tiles": {
+    "CampBench": {
+      "draw": {
+        "variants": [
+          { "weight": 1, "assets": [{ "key": "vb_cabane_b_CampBench_0_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_b_CampBench_1_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_b_CampBench_2_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_b_CampBench_3_0", "keyR": 0, "h": 0 }] }
+        ]
+      },
+      "look3d": { "overrides": { "count": 1, "empty": 0, "items": "workbench", "scale": 1, "spread": 0.06 } }
+    },
+    "CampWood": {
+      "draw": {
+        "variants": [
+          { "weight": 1, "assets": [{ "key": "vb_cabane_b_CampWood_0_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_b_CampWood_1_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_b_CampWood_2_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_b_CampWood_3_0", "keyR": 0, "h": 0 }] }
+        ]
+      },
+      "look3d": { "overrides": { "count": 1, "empty": 0, "items": "woodpile,woodpile,barrel", "scale": 1.1, "spread": 0.06 } }
+    },
+    "CampGrass": { "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "vb_cabane_b_CampGrass_1_0", "keyR": 0, "h": 0 }] }] } },
+    "CampFire": { "look3d": { "overrides": { "count": 1, "empty": 0, "items": "campfire", "scale": 1.25, "spread": 0.06 } } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 3, "target": "H", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 12, "target": "FP", "bias": "radial", "targetFirst": true },
+      { "kind": "close", "maxSteps": 200, "select": "nearestToNull", "margin": 1, "repairs": 50 }
+    ],
+    "sizes": [{ "name": "small", "grow": 15 }]
+  },
+  "seed3d": 1
+}

@@ -113,8 +113,8 @@ ZeoIsoDeno/
 │
 ├─ iso-config/                  ALL THE CONFIG — JSON only, no code, never imported
 │  ├─ asset-sheet-editor/  asset-composer/  asset-manager/
-│  ├─ asset-voxel-env/  asset-voxel-building/      (2D: they make sprite PNG)
-│  ├─ generator-map/  generator-city/  generator-building/  generator-building-recipe/
+│  ├─ asset-voxel-env/  asset-voxel-building-kit/      (2D: they make sprite PNG)
+│  ├─ generator-map/  generator-city/  generator-building-graph/  generator-building-recipe/
 │  ├─ generator-animation/      one folder per domain = the name of the app that edits it
 │  └─ 3d-<name>/                configs read ONLY by the 3D (3d-render: ground, light, effects)
 │                               a 2D config never holds a 3D-only setting
@@ -126,10 +126,10 @@ ZeoIsoDeno/
 │  ├─ game-world3d/             the settings of the 3D render, free camera (3D page)
 │  ├─ game-world/               saved worlds
 │  ├─ asset-sheet-editor/  asset-composer/  asset-manager/
-│  ├─ asset-voxel-env/  asset-voxel-building/  asset-voxel-rigger/
+│  ├─ asset-voxel-env/  asset-voxel-building-kit/  asset-voxel-rigger/
 │  │                            voxel editors: 2D apps with an OPTIONAL 3D preview (dynamic import of
 │  │                            libs/3d/); they open and save without it
-│  ├─ generator-map/  generator-city/  generator-building/  generator-building-asset/  generator-animation/
+│  ├─ generator-map/  generator-city/  generator-building-graph/  building-config/  generator-animation/
 │  ├─ home/
 │  └─ other-tools/              kept as is (owner's choice); web/_archive/ skipped by the check
 │     each app:  serve.ts · configFiles.ts · web/{index.html, main.ts, app.ts, api.ts, types.ts, ui/}
@@ -148,9 +148,9 @@ ZeoIsoDeno/
 |---|---|---|---|---|---|---|
 | Terrain map | `engine/generator/map/` | `web/map/` | `server/map/` | `generator-map/` | `generator-map` | `iso-game/generators/` (adapter) |
 | City | `engine/generator/city/` | `web/map/` | — | `generator-city/` | `generator-city` | `iso-game/generators/city/` |
-| Building | `engine/generator/building/` | `web/asset/` | `server/building/` | `generator-building/`, `-recipe/` | `generator-building`, `generator-building-asset` | `iso-game/generators/building/` |
+| Building | `engine/generator/building/` | `web/asset/` | `server/building/` | `generator-building-graph/`, `-recipe/` | `generator-building-graph`, `building-config` | `iso-game/generators/building/` |
 | Sprite sheets | `engine/asset/sheet/`, `composer/`, `manager/`, `tileIso/` | `web/asset/` | `server/asset/` | `asset-sheet-editor/`, `asset-composer/`, `asset-manager/` | the 3 `asset-*` apps | `iso-game/render/asset/` (loader) |
-| Voxel env + building (2D sprites) | `engine/generator/voxelEnv/`, `voxelBuilding/` | 3D preview: `3d/voxelEnvThree` | `server/voxel/` | `asset-voxel-env/`, `asset-voxel-building/` | `asset-voxel-env`, `asset-voxel-building` | as sprites (`asset-manager`) |
+| Voxel env + building (2D sprites) | `engine/generator/voxelEnv/`, `voxelBuilding/` | 3D preview: `3d/voxelEnvThree` | `server/voxel/` | `asset-voxel-env/`, `asset-voxel-building-kit/` | `asset-voxel-env`, `asset-voxel-building-kit` | as sprites (`asset-manager`) |
 | Character rig | `3d/character/` | `3d/character/` | — | `3d-<name>/` if any | `asset-voxel-rigger` | — |
 | **3D render** | `3d/renderConf` | `3d/look/` | — | `3d-render/` | `game-world3d` | `iso-game/3d/` |
 | **Game** | `engine/game/` (rules) | `web/gameUi/` | `server/gameRules` | `game-rules/` | `game-rules` | `game-3d` |

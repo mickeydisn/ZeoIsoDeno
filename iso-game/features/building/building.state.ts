@@ -1,6 +1,6 @@
 /** The building grown by place_building, set by the menu. */
 export class BuildingState {
-  private activeBuildingConfigId: string = "homestead_a"; // a building config id (iso-config/generator-building)
+  private activeBuildingConfigId: string = "homestead_a"; // a building config id (iso-config/building-config)
   private buildingGrowLoop: number = 20;
 
   setBuildingConfig(id: string): void {

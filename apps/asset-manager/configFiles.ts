@@ -31,6 +31,7 @@ import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, writerOf } from "../../libs/server/config/http.ts";
 import { exists, fail, readPngSize } from "../../libs/server/files.ts";
 import { cleanRel } from "@iso-engine/core/path.ts";
+import type { DrawingDomain } from "@iso-engine/generator/building/assets/usage.ts";
 import { renameAssetLabel } from "@iso-engine/generator/building/assets/rename.ts";
 import { animFileIndex, isAnimFolder } from "@iso-engine/asset/animFolder.ts";
 import type { SheetInfo } from "@iso-engine/asset/manager/types.ts";
@@ -162,20 +163,21 @@ export function addConfigRoutes(router: Router): void {
   });
 }
 
-/** Renames asset label `from` to `to` in every building config; the buildings changed, with their asset count. */
+/** Renames asset label `from` to `to` in every 2D kit and building that draws it; what changed, with its asset count. */
 export async function renameLabelInBuildings(
   from: string,
   to: string,
   by?: string,
   store = configStore,
-): Promise<{ buildings: { name: string; count: number }[] }> {
-  const { entries } = await store.readAll("generator-building");
-  const buildings: { name: string; count: number }[] = [];
-  for (const e of entries) {
-    const { config, count } = renameAssetLabel(e.value, from, to);
-    if (!count) continue;
-    await store.write("generator-building", e.name, config, { expect: e.rev, by });
-    buildings.push({ name: e.name, count });
+): Promise<{ changed: { domain: DrawingDomain; name: string; count: number }[] }> {
+  const changed: { domain: DrawingDomain; name: string; count: number }[] = [];
+  for (const domain of ["asset-building-kit", "building-config"] as const) {
+    for (const e of (await store.readAll(domain)).entries) {
+      const { config, count } = renameAssetLabel(e.value, from, to);
+      if (!count) continue;
+      await store.write(domain, e.name, config, { expect: e.rev, by });
+      changed.push({ domain, name: e.name, count });
+    }
   }
-  return { buildings };
+  return { changed };
 }

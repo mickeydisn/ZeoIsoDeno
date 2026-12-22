@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by burrow, compound, cottage, hamlet, manor, terrace",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "tree_oak", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "tree_default", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "tree_pineRoundA", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "plant_bushDetailed", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "plant_bush", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "bench", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "crate", "keyR": 0, "h": 0 }] },
+        { "weight": 7, "assets": [] }
+      ]
+    }
+  },
+  "from": { "kit": "yard_timber" }
+}

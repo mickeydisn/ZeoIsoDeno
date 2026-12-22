@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "name": "Frontier Cottage",
+  "description": "One clean little house: no wall two tiles long, the door away from the corners, a gate in the fence. Look: frontier.",
+  "game": true,
+  "graph": "cottage",
+  "layers": {
+    "0": { "kit": "yard-frontier", "kit3d": { "kit": "yard_frontier", "variants": 4 } },
+    "F": { "kit": "fence-tech", "tint": "#H340_S150_C100_B95", "kit3d": { "kit": "fence_frontier" } },
+    "H": {
+      "kit": "house-frontier",
+      "tint": "#H340_S150_C100_B95",
+      "kit3d": { "kit": "house_frontier", "colors": "frontier-2", "storeys": "auto", "variants": 3 }
+    }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 30, "target": "H", "bias": "reach", "targetFirst": true },
+      { "kind": "grow", "count": 18, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 750, "select": "edgeDistance", "margin": 3, "repairs": 50, "nullBoost": 512, "repairRadius": 6 }
+    ],
+    "sizes": [{ "name": "small", "grow": 36 }, { "name": "medium", "grow": 60 }, { "name": "large", "grow": 96 }]
+  },
+  "seed3d": 1
+}

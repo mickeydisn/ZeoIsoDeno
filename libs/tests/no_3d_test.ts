@@ -7,7 +7,7 @@ import { assertEquals } from "jsr:@std/assert";
 import { fromFileUrl } from "jsr:@std/path@1";
 
 const root = fromFileUrl(new URL("../../", import.meta.url));
-const APPS_3D = ["game-world3d", "game-3d"], VOXEL = ["asset-voxel-env", "asset-voxel-building", "asset-voxel-rigger"];
+const APPS_3D = ["game-world3d", "game-3d"], VOXEL = ["asset-voxel-env", "asset-voxel-building-kit", "building-config", "asset-voxel-rigger"];
 const IS_3D = /\/(libs|iso-game)\/3d\/|\/apps\/(game-world3d|game-3d)\/|(npm:|\/)three[@/]/;
 
 const exists = (path: string) => Deno.stat(root + path).then(() => true, () => false);

@@ -411,8 +411,8 @@
       "nextStep": "Lancer deno task building:matrix et corriger les 3 échecs.",
       "where": [
         "libs/engine/generator/building",
-        "apps/generator-building/.agent/PLAN.md",
-        "apps/generator-building/.agent/MATRIX.md"
+        "apps/generator-building-graph/.agent/PLAN.md",
+        "apps/generator-building-graph/.agent/MATRIX.md"
       ],
       "tasks": [
         {
@@ -434,7 +434,7 @@
           "state": "todo",
           "effort": "S",
           "where": [
-            "apps/generator-building/.agent/MATRIX.md"
+            "apps/generator-building-graph/.agent/MATRIX.md"
           ]
         },
         {
@@ -507,7 +507,7 @@
           "state": "todo",
           "effort": "S",
           "where": [
-            "iso-config/generator-building/default.json"
+            "iso-config/building-config/default.json"
           ]
         },
         {
@@ -1709,7 +1709,7 @@
           "state": "doing",
           "effort": "S",
           "where": [
-            "apps/asset-voxel-building/web/ui/stage.ts",
+            "apps/asset-voxel-building-kit/web/ui/stage.ts",
             "apps/asset-voxel-env/web/ui/stage.ts"
           ]
         },
@@ -1743,7 +1743,7 @@
       "scoreWhy": "Confort dans les éditeurs les plus utilisés.",
       "effort": "M",
       "why": "Sans annuler, une erreur dans un éditeur coûte cher.",
-      "state": "generator-building-asset sait annuler et refaire avec libs/web/history.ts. Manque dans generator-map, generator-city, asset-composer, asset-manager, voxel env et voxel building.",
+      "state": "Les outils de kits et building-config savent annuler et refaire (libs/web/studio). Manque dans generator-building-graph, generator-map, generator-city, asset-composer, asset-manager et voxel env.",
       "ideas": [],
       "nextStep": "Brancher libs/web/history.ts dans generator-map.",
       "where": [
@@ -1752,7 +1752,7 @@
       "tasks": [
         {
           "id": "modele",
-          "title": "Annuler / refaire dans generator-building-asset",
+          "title": "Annuler / refaire dans building-config et les kits",
           "state": "done"
         },
         {
@@ -1799,7 +1799,7 @@
       "scoreWhy": "Évite de casser un éditeur sans le voir.",
       "effort": "S",
       "why": "Les apps sans tests cassent sans bruit.",
-      "state": "asset-voxel-rigger n'a aucun test. generator-building teste ses familles et ses graphes. game-rules et game-world ont des tests.",
+      "state": "asset-voxel-rigger n'a aucun test. generator-building-graph et building-config testent leurs configs. game-rules et game-world ont des tests.",
       "ideas": [],
       "nextStep": "Écrire les tests du rigger.",
       "where": [
@@ -1817,11 +1817,11 @@
         },
         {
           "id": "building",
-          "title": "Tests de l'app generator-building",
-          "state": "doing",
+          "title": "Tests des outils bâtiment",
+          "state": "done",
           "effort": "S",
           "where": [
-            "apps/generator-building"
+            "apps/generator-building-graph"
           ]
         },
         {
@@ -1850,20 +1850,20 @@
       "scoreWhy": "Dernier point ouvert du plan du générateur de bâtiments.",
       "effort": "S",
       "why": "Les looks des recettes doivent s'ouvrir dans l'éditeur voxel building pour être vérifiés.",
-      "state": "PLAN.md l.319 : « ouvrir les nouveaux looks dans l'app voxel building » pas fait.",
+      "state": "Fait le 22/12 : building-config montre chaque bâtiment en 2D et en 3D, avec les couches qui n'ont pas de kit 3D. Reste à vérifier les 4 looks de chaque layout à l'œil.",
       "ideas": [],
-      "nextStep": "Ouvrir un look dans l'éditeur voxel.",
+      "nextStep": "Donner un kit 3D aux bâtiments encore en 2D (28 sur 78).",
       "where": [
-        "apps/generator-building/.agent/PLAN.md"
+        "apps/generator-building-graph/.agent/PLAN.md"
       ],
       "tasks": [
         {
           "id": "ouvrir",
-          "title": "Ouvrir les looks dans asset-voxel-building",
-          "state": "todo",
+          "title": "Voir chaque bâtiment en 2D et en 3D dans building-config",
+          "state": "done",
           "effort": "S",
           "where": [
-            "apps/asset-voxel-building"
+            "apps/building-config"
           ]
         },
         {
@@ -3345,14 +3345,16 @@
       ],
       "dependsOn": [],
       "score": 56,
-      "scoreWhy": "Retour direct sur l'usage ; un seul éditeur reste à reprendre.",
+      "scoreWhy": "Retour direct sur l'usage.",
       "effort": "M",
       "why": "Plusieurs éditeurs montraient trop de choses à la fois.",
-      "state": "Repris le 22/12 : asset-voxel-rigger, asset-voxel-env, generator-building, asset-voxel-building, et le menu de l'accueil. generator-building-asset n'est pas encore simplifié. Deux tests d'asset-voxel-building échouent : des configs exportées ne correspondent plus aux looks, et les 30 looks.",
-      "nextStep": "Noter ce qui gêne dans generator-building-asset, puis le simplifier.",
+      "state": "Fait le 22/12 : asset-voxel-rigger, asset-voxel-env, le menu de l'accueil, puis les bâtiments en 4 outils (graphe, kits 3D, kits 2D, bâtiment), un par couche de config, avec la même page (libs/web/studio).",
+      "nextStep": "Attendre les retours sur les 4 outils bâtiment.",
       "where": [
-        "apps/generator-building-asset",
-        "apps/asset-voxel-building"
+        "apps/building-config",
+        "apps/asset-building-kit",
+        "apps/asset-voxel-building-kit",
+        "apps/generator-building-graph"
       ],
       "tasks": [
         {
@@ -3387,14 +3389,14 @@
         },
         {
           "id": "building-asset",
-          "title": "Building Asset : configs et variantes plus simples à éditer",
-          "state": "todo",
+          "title": "Bâtiments : 4 outils, un par couche de config",
+          "state": "done",
           "effort": "M"
         },
         {
           "id": "tests-looks",
-          "title": "Réparer les 2 tests d'asset-voxel-building qui échouent",
-          "state": "todo",
+          "title": "Retirer les exports de looks et leurs 2 tests en échec",
+          "state": "done",
           "effort": "S"
         }
       ],

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by bastion, burrow, compound, cottage, hamlet, keep",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "crate", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "barrels", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "barrel", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "cactus_tall", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "cactus_short", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "rock_largeA", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "barrels_rail", "keyR": 0, "h": 0 }] },
+        { "weight": 7, "assets": [] }
+      ]
+    }
+  },
+  "from": { "kit": "yard_frontier" }
+}

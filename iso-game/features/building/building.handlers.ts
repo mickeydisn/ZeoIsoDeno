@@ -79,7 +79,7 @@ const getFullBuildingConfigHandler: TGameHandlerAction<
     data: EventGetFullBuildingConfig,
     _ctx: TGameHandlerContext,
   ) => {
-    // The building config as the editor stores it (iso-config/generator-building).
+    // The building config as the editor stores it (iso-config/building-config).
     return { config: getBuildingConfig(data.configId) ?? null };
   },
 );

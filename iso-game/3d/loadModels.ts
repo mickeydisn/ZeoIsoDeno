@@ -1,9 +1,9 @@
 /// <reference lib="dom" />
 /**
  * Reads what the 3D world is drawn with, from the editors' APIs: the plants (Voxel Environment), the buildings
- * (Voxel Building) and the towns (City Config Editor). What cannot be read is left out: cones, blocks, default town.
+ * (Building Config) and the towns (City Config Editor). What cannot be read is left out: cones, blocks, default town.
  */
-import { checkKit, checkLook } from "@iso-engine/asset/voxelBuilding/conf.ts";
+import { type BuildingFiles, readLibrary } from "@iso-engine/generator/building/assemble/library.ts";
 import { checkModel } from "@iso-engine/asset/voxelEnv/conf.ts";
 import { checkCityConf, type CityConf } from "@iso-engine/generator/city/conf.ts";
 import type { VoxelData } from "./buildings.ts";
@@ -11,39 +11,24 @@ import type { ChunkWorld } from "./chunks.ts";
 import { Flora, type VoxelEnvFiles } from "./flora.ts";
 
 const VOXEL_API = "/asset-voxel-env/api/state";
-const BUILDING_API = "/asset-voxel-building/api/state";
+const BUILDING_API = "/building-config/api/state";
 const CITY_API = "/generator-city/api/state";
 
 type Texts = Record<string, string>;
 
-/** The Voxel Building files (texts) as the worker's data; a bad file is left out. */
-export function voxelData(files: { looks: Texts; kits: Texts; envModels: Texts; buildings: Texts }): VoxelData {
-  const d: VoxelData = { looks: {}, kits: {}, envModels: {}, buildings: {} };
-  const each = (texts: Texts, put: (name: string, v: unknown) => void) => {
-    for (const [name, text] of Object.entries(texts)) {
-      try {
-        put(name, JSON.parse(text));
-      } catch {
-        console.warn(`3D buildings: ${name} unreadable`);
-      }
-    }
-  };
-  each(files.kits, (n, v) => {
-    const r = checkKit(v);
-    if (!r.problems.length) d.kits[n] = r.conf;
-  });
-  each(files.envModels, (n, v) => {
-    const r = checkModel(v);
-    if (!r.problems.length) d.envModels[n] = r.conf;
-  });
-  each(files.buildings, (n, v) => (d.buildings[n] = v as VoxelData["buildings"][string]));
-  // every look but the template (default), whose kits are all there
-  each(files.looks, (n, v) => {
-    const r = checkLook(v);
-    const kits = [...Object.values(r.conf.layers), ...Object.values(r.conf.tiles)].map((l) => l.kit).filter(Boolean);
-    if (n !== "default" && !r.problems.length && kits.every((k) => d.kits[k!])) d.looks[n] = r.conf;
-  });
-  return d;
+/** What the server gives of the buildings (libs/server/building/buildings.ts), by name. */
+type BuildingState = BuildingFiles & { envModels: Record<string, unknown> };
+
+/** The buildings put together, as the worker's data; a bad file is left out. */
+export function voxelData(files: BuildingState): VoxelData {
+  const { parts, configs, looks, problems } = readLibrary(files);
+  if (problems.length) console.warn("3D buildings:", problems);
+  // every building drawn in 3D but the template (default)
+  const { default: _template, ...drawn } = looks;
+  const envModels = Object.fromEntries(
+    Object.entries(files.envModels).map(([n, v]) => [n, checkModel(v)] as const).filter(([, r]) => !r.problems.length).map(([n, r]) => [n, r.conf]),
+  );
+  return { looks: drawn, kits: parts.kits3d, envModels, buildings: configs };
 }
 
 async function read<T>(url: string): Promise<T> {

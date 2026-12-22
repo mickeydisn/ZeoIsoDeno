@@ -15,8 +15,12 @@ export const SERVER_PORT = 8090;
 export const CONF_DIR = "iso-config";
 /** Asset sheet configs: one JSON file per asset group (one PNG sheet). */
 export const ASSET_CONF_DIR = `${CONF_DIR}/asset-manager`;
-/** Building generator configs. */
-export const BUILDING_CONF_DIR = `${CONF_DIR}/generator-building`;
+/** Building graphs: tiles, layers and links (what may grow). Nothing drawn. */
+export const BUILDING_GRAPH_DIR = `${CONF_DIR}/generator-building-graph`;
+/** 2D building kits: the pictures of each piece of a layer. */
+export const BUILDING_KIT_DIR = `${CONF_DIR}/asset-building-kit`;
+/** The buildings of the game: a graph, a kit per layer, colours and growth steps. */
+export const BUILDING_CONF_DIR = `${CONF_DIR}/building-config`;
 /**
  * Building recipes (recipe compiler, @iso-engine/generator/building/recipe/): catalogue.json
  * (the named layouts, as axes), themes/ and the banana3 roles. Not buildings themselves: kept
@@ -66,10 +70,8 @@ export const VOXEL_ENV_CONF_DIR = `${CONF_DIR}/asset-voxel-env`;
 export const VOXEL_ENV_MODELS_DIR = `${VOXEL_ENV_CONF_DIR}/models`;
 export const VOXEL_ENV_SHEETS_DIR = `${VOXEL_ENV_CONF_DIR}/sheets`;
 export const VOXEL_ENV_CONF_VERSION = 1;
-/** Voxel Building: kits (recipes by archetype) and looks (the 3D drawing of a building of generator-building). */
-export const VOXEL_BUILDING_CONF_DIR = `${CONF_DIR}/asset-voxel-building`;
-export const VOXEL_BUILDING_KITS_DIR = `${VOXEL_BUILDING_CONF_DIR}/kits`;
-export const VOXEL_BUILDING_LOOKS_DIR = `${VOXEL_BUILDING_CONF_DIR}/looks`;
+/** 3D building kits: a shape (a recipe and its settings) and its sets of colours. */
+export const VOXEL_BUILDING_KITS_DIR = `${CONF_DIR}/asset-voxel-building-kit`;
 export const VOXEL_BUILDING_CONF_VERSION = 1;
 /** Reference animation sheets (anim layout: 8 direction rows of 4 frames) the variants are made from. */
 export const ANIM_REF_DIR = "apps/generator-animation/image-reference";

@@ -101,7 +101,7 @@ What is 2D and what is 3D:
   `vb_*.png`) with pure code, no three.js: they are **2D** and keep their
   names. The 3D world may read the same models directly.
 - **The voxel editors stay in `apps/`** (`asset-voxel-env`,
-  `asset-voxel-building`, `asset-voxel-rigger`, owner's choice 19/12/2026).
+  `asset-voxel-building-kit`, `asset-voxel-rigger`, owner's choice 19/12/2026).
   Their three.js preview is an **optional module** from `libs/3d/`,
   loaded with a dynamic `import()`: without it the editor still opens and
   saves. They are the only 2D code allowed to import `libs/3d/` and

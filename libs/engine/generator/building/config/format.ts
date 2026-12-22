@@ -1,5 +1,5 @@
 /**
- * The stable text of a building config file (iso-config/generator-building/<name>.json):
+ * The stable text of a whole building config (an assembled building, a test fixture):
  * JSON indented by 2, the tile keys in a fixed order (layout first, then the drawing:
  * `pick`, `variants`, `rgb`, `rgbT`), each variant `{ weight, name, assets }`, and **one
  * asset per line** `{ key, keyR, h, sufix, off }`. Unknown keys are kept, after the known

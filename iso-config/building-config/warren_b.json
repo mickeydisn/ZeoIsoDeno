@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "name": "Colony Warren",
+  "description": "A tunnel network with small labs on its docks, no fence. Look: colony.",
+  "game": true,
+  "graph": "warren",
+  "layers": {
+    "0": { "kit": "yard-colony", "kit3d": { "kit": "yard_colony", "variants": 4 } },
+    "H": {
+      "kit": "house-colony",
+      "tint": "#H0_S20_C100_B110",
+      "kit3d": { "kit": "house_colony", "colors": "colony-2", "storeys": "auto", "variants": 3 }
+    },
+    "CL": { "kit": "corridor-colony", "tint": "#H0_S20_C100_B110", "kit3d": { "kit": "corridor_colony" } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 24, "target": "H", "bias": "radial", "targetFirst": true },
+      { "kind": "grow", "count": 25, "target": "CL", "bias": "focus", "targetFirst": true },
+      { "kind": "grow", "count": 18, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 600, "select": "edgeDistance", "margin": 2, "repairs": 50, "nullBoost": 512, "repairRadius": 6 }
+    ],
+    "sizes": [{ "name": "small", "grow": 50 }, { "name": "medium", "grow": 80 }, { "name": "large", "grow": 120 }]
+  },
+  "seed3d": 1
+}

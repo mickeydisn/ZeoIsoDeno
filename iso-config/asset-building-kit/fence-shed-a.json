@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "role": "fence",
+  "description": "Used by shed",
+  "pieces": {
+    "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "Fence-A_000", "keyR": 2, "h": 0 }], "name": "rail" }] },
+    "corner": { "variants": [{ "weight": 1, "assets": [{ "key": "Fence-A_001", "keyR": 1, "h": 0 }], "name": "rail" }] }
+  },
+  "from": { "kit": "fence_panel" }
+}

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by security_post",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 4, "assets": [], "name": "empty" },
+        { "weight": 1, "assets": [{ "key": "pillarSquare", "keyR": 0, "h": 0 }], "name": "pillar" },
+        { "weight": 1, "assets": [{ "key": "gate_complex", "keyR": 0, "h": 0 }], "name": "gate" },
+        { "weight": 1, "assets": [{ "key": "satelliteDish_detailed", "keyR": 0, "h": 0 }], "name": "dish" },
+        { "weight": 1, "assets": [{ "key": "machine_wirelessCable", "keyR": 0, "h": 0 }], "name": "wireless" }
+      ]
+    }
+  },
+  "from": { "kit": "yard_crates" }
+}

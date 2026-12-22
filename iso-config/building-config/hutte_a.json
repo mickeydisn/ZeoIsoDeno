@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "name": "hutte_a",
+  "description": "Age 1, prehistory: a dome of hides",
+  "variantOf": "campement_a",
+  "graph": "campement",
+  "layers": {
+    "H": { "kit": "hut-campement-a", "kit3d": { "kit": "hut_hides", "colors": "hutte-a", "variants": 3 } },
+    "FP": { "kit": "yard-campement-a", "kit3d": { "kit": "yard_prehistory", "variants": 4 } }
+  },
+  "tiles": {
+    "CampSlab": {
+      "draw": {
+        "variants": [
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampSlab_0_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampSlab_1_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampSlab_2_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampSlab_3_0", "keyR": 0, "h": 0 }] }
+        ],
+        "rgb": [134, 110, 74]
+      },
+      "look3d": { "overrides": { "count": 1, "empty": 0, "items": "slab", "scale": 1.1, "spread": 0.06 } }
+    },
+    "CampRack": {
+      "draw": {
+        "variants": [
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampRack_0_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampRack_1_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampRack_2_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampRack_3_0", "keyR": 0, "h": 0 }] }
+        ],
+        "rgb": [134, 110, 74]
+      },
+      "look3d": { "overrides": { "count": 1, "empty": 0, "items": "rack", "scale": 1.15, "spread": 0.06 } }
+    },
+    "CampSticks": {
+      "draw": {
+        "variants": [
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampSticks_0_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampSticks_1_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampSticks_2_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampSticks_3_0", "keyR": 0, "h": 0 }] }
+        ],
+        "rgb": [134, 110, 74]
+      },
+      "look3d": { "overrides": { "count": 1, "empty": 0, "items": "sticks", "scale": 1.1, "spread": 0.06 } }
+    },
+    "CampBones": {
+      "draw": {
+        "variants": [
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampBones_0_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampBones_1_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampBones_2_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampBones_3_0", "keyR": 0, "h": 0 }] }
+        ],
+        "rgb": [134, 110, 74]
+      },
+      "look3d": { "overrides": { "count": 1, "empty": 0, "items": "bones", "scale": 1.1, "spread": 0.06 } }
+    },
+    "CampGrass": {
+      "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "vb_hutte_a_CampGrass_1_0", "keyR": 0, "h": 0 }] }], "rgb": [134, 110, 74] }
+    },
+    "HutGround": {
+      "draw": {
+        "variants": [
+          {
+            "weight": 1,
+            "assets": [{ "key": "vb_hutte_a_HutGround_0_0", "keyR": 0, "h": 0 }, { "key": "vb_hutte_a_HutGround_0_1", "keyR": 0, "h": 1 }]
+          },
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_HutGround_1_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_HutGround_2_0", "keyR": 0, "h": 0 }] },
+          {
+            "weight": 1,
+            "assets": [{ "key": "vb_hutte_b_HutGround_0_0", "keyR": 0, "h": 0 }, { "key": "vb_hutte_b_HutGround_0_1", "keyR": 0, "h": 1 }]
+          },
+          {
+            "weight": 1,
+            "assets": [{ "key": "vb_hutte_b_HutGround_1_0", "keyR": 0, "h": 0 }, { "key": "vb_hutte_b_HutGround_1_1", "keyR": 0, "h": 1 }]
+          },
+          {
+            "weight": 1,
+            "assets": [{ "key": "vb_hutte_b_HutGround_2_0", "keyR": 0, "h": 0 }, { "key": "vb_hutte_b_HutGround_2_1", "keyR": 0, "h": 1 }]
+          },
+          {
+            "weight": 1,
+            "assets": [{ "key": "vb_hutte_c_HutGround_0_0", "keyR": 0, "h": 0 }, { "key": "vb_hutte_c_HutGround_0_1", "keyR": 0, "h": 1 }]
+          },
+          {
+            "weight": 1,
+            "assets": [{ "key": "vb_hutte_c_HutGround_1_0", "keyR": 0, "h": 0 }, { "key": "vb_hutte_c_HutGround_1_1", "keyR": 0, "h": 1 }]
+          },
+          {
+            "weight": 1,
+            "assets": [{ "key": "vb_hutte_c_HutGround_2_0", "keyR": 0, "h": 0 }, { "key": "vb_hutte_c_HutGround_2_1", "keyR": 0, "h": 1 }]
+          }
+        ],
+        "pick": "building",
+        "rgb": [128, 104, 70]
+      }
+    },
+    "CampFire": { "look3d": { "overrides": { "count": 1, "empty": 0, "items": "campfire", "scale": 1.35, "spread": 0.06 } } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 8, "target": "FP", "bias": "radial", "targetFirst": true },
+      { "kind": "close", "maxSteps": 200, "select": "nearestToNull", "margin": 1, "repairs": 50 }
+    ],
+    "sizes": [{ "name": "small", "grow": 8 }]
+  },
+  "seed3d": 1
+}

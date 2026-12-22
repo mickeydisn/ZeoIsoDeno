@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by tunnel_hub",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 4, "assets": [], "name": "empty" },
+        { "weight": 1, "assets": [{ "key": "satelliteDish_large", "keyR": 0, "h": 0 }], "name": "dish" },
+        { "weight": 1, "assets": [{ "key": "satelliteDish", "keyR": 0, "h": 0 }], "name": "small dish" },
+        { "weight": 1, "assets": [{ "key": "machine_generator", "keyR": 0, "h": 0 }], "name": "generator" },
+        { "weight": 1, "assets": [{ "key": "machine_wireless", "keyR": 0, "h": 0 }], "name": "wireless" },
+        { "weight": 1, "assets": [{ "key": "barrels", "keyR": 0, "h": 0 }], "name": "barrels" }
+      ]
+    }
+  },
+  "from": { "kit": "yard_crates" }
+}

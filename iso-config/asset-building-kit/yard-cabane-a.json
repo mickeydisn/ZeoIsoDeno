@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by cabane",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampFire_0_0", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampFire_1_0", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampFire_2_0", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampFire_3_0", "keyR": 1, "h": 0 }] }
+      ]
+    },
+    "corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampCorner_0_0", "keyR": 2, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampCorner_1_0", "keyR": 2, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "vb_cabane_a_CampCorner_2_0", "keyR": 2, "h": 0 }] }
+      ]
+    }
+  },
+  "from": { "kit": "yard_camp" }
+}

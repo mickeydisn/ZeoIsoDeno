@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "Security Post",
+  "description": "A guarded compound: hazard barriers, a radar tunnel network with antenna rooms, striped-roof barracks. Pillars, gates and dishes on the ground.",
+  "game": true,
+  "graph": "default",
+  "layers": {
+    "0": { "kit": "yard-security-post-a-2", "kit3d": { "kit": "yard_crates", "variants": 4 } },
+    "F": { "kit": "fence-security-post-a", "kit3d": { "kit": "fence_mesh" } },
+    "FP": { "kit": "yard-security-post-a" },
+    "CL": { "kit": "corridor-security-post-a", "kit3d": { "kit": "corridor_panel" } },
+    "H": { "kit": "house-security-post-a", "kit3d": { "kit": "house_panel", "storeys": "auto" } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 40, "target": "CL", "bias": "contain", "targetFirst": true },
+      { "kind": "grow", "count": 36, "target": "H", "bias": "radial", "targetFirst": true },
+      { "kind": "grow", "count": 36, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 380, "select": "nearestToNull", "margin": 2, "repairs": 50 }
+    ],
+    "sizes": [{ "name": "small", "grow": 67 }, { "name": "medium", "grow": 112 }, { "name": "large", "grow": 168 }]
+  },
+  "seed3d": 1
+}

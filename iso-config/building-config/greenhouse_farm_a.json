@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "name": "Greenhouse Farm",
+  "description": "Long glass and solar-roofed greenhouses in wide yards of crops, behind rail fences. No tunnels.",
+  "game": true,
+  "graph": "default",
+  "layers": {
+    "0": { "kit": "yard-greenhouse-farm-a-2", "kit3d": { "kit": "yard_crops", "variants": 4 } },
+    "F": { "kit": "fence-greenhouse-farm-a", "kit3d": { "kit": "fence_panel" } },
+    "FP": { "kit": "yard-greenhouse-farm-a", "kit3d": { "kit": "yard_crops", "variants": 4 } },
+    "CL": { "kit": "corridor-greenhouse-farm-a", "kit3d": { "kit": "corridor_panel" } },
+    "H": { "kit": "house-greenhouse-farm-a", "kit3d": { "kit": "house_panel", "storeys": "auto" } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 50, "target": "H", "bias": "radial", "targetFirst": true },
+      { "kind": "grow", "count": 50, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 380, "select": "nearestToNull", "margin": 2, "repairs": 50 }
+    ],
+    "sizes": [{ "name": "small", "grow": 60 }, { "name": "medium", "grow": 100 }, { "name": "large", "grow": 150 }]
+  },
+  "seed3d": 1
+}

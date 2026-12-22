@@ -9,7 +9,7 @@ pure code in `libs/engine/`, data in `iso-config/`, thin apps in `apps/`.
 | `/game-world3d/` | the 3D game | `apps/game-world3d/README.md` |
 | `/game-rules/` | editor of the game rules | `apps/game-rules/README.md` |
 | `/asset-voxel-env/` | voxel trees, rocks, plants | `apps/asset-voxel-env/README.md` |
-| `/asset-voxel-building/` | voxel building looks | `apps/asset-voxel-building/README.md` |
+| `/generator-building-graph/`, `/asset-voxel-building-kit/`, `/asset-building-kit/`, `/building-config/` | the buildings, one tool per layer of config | `apps/building-config/README.md` |
 | `/game-world/` | top view world editor (extended) | `apps/game-world/README.md` |
 | `/home/` | docs and big plan pages | `apps/home/README.md` |
 
@@ -22,11 +22,11 @@ pure code in `libs/engine/`, data in `iso-config/`, thin apps in `apps/`.
 - `libs/server/map/`, `voxel/`: code two apps needed
 
 ## New data
-`iso-config/`: `game-rules/`, `asset-voxel-env/`, `asset-voxel-building/`,
+`iso-config/`: `game-rules/`, `asset-voxel-env/`, `asset-voxel-building-kit/`,
 `batiments-posables/`, `generator-building-recipe/`, new map configs.
 
 ## Command line tools
-`apps/generator-building/tools/`, `apps/generator-map/tools/`, and the `tools/`
+`apps/generator-building-graph/tools/`, `apps/generator-map/tools/`, and the `tools/`
 folder of each new app. Browser trials: `apps/game-3d/essai/`.
 
 ## The 3D and the 2D

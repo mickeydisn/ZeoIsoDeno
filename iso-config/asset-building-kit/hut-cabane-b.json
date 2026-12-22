@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "role": "hut",
+  "description": "Used by cabane",
+  "pieces": {
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_HutCorner_0_0", "keyR": 2, "h": 0 },
+            { "key": "vb_cabane_b_HutCorner_0_1", "keyR": 2, "h": 1 },
+            { "key": "vb_cabane_b_HutCorner_0_2", "keyR": 2, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_HutCorner_1_0", "keyR": 2, "h": 0 },
+            { "key": "vb_cabane_b_HutCorner_1_1", "keyR": 2, "h": 1 },
+            { "key": "vb_cabane_b_HutCorner_1_2", "keyR": 2, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_HutCorner_2_0", "keyR": 2, "h": 0 },
+            { "key": "vb_cabane_b_HutCorner_2_1", "keyR": 2, "h": 1 },
+            { "key": "vb_cabane_b_HutCorner_2_2", "keyR": 2, "h": 2 }
+          ]
+        }
+      ],
+      "pick": "building"
+    },
+    "corner-door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_HutCornerDoor_0_0", "keyR": 2, "h": 0 },
+            { "key": "vb_cabane_b_HutCornerDoor_0_1", "keyR": 2, "h": 1 },
+            { "key": "vb_cabane_b_HutCornerDoor_0_2", "keyR": 2, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_HutCornerDoor_1_0", "keyR": 2, "h": 0 },
+            { "key": "vb_cabane_b_HutCornerDoor_1_1", "keyR": 2, "h": 1 },
+            { "key": "vb_cabane_b_HutCornerDoor_1_2", "keyR": 2, "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_HutCornerDoor_2_0", "keyR": 2, "h": 0 },
+            { "key": "vb_cabane_b_HutCornerDoor_2_1", "keyR": 2, "h": 1 },
+            { "key": "vb_cabane_b_HutCornerDoor_2_2", "keyR": 2, "h": 2 }
+          ]
+        }
+      ],
+      "pick": "building"
+    }
+  },
+  "from": { "kit": "house_cabane", "colors": "cabane-a" }
+}

@@ -42,9 +42,9 @@ import {
   formatModel as formatVoxelModel,
   formatSheet as formatVoxelSheet,
 } from "@iso-engine/asset/voxelEnv/conf.ts";
-import { checkKit, checkLook, formatKit, formatLook } from "@iso-engine/asset/voxelBuilding/conf.ts";
+import { checkKit, formatKit } from "@iso-engine/asset/voxelBuilding/conf.ts";
 import { formatPhase, phaseShape } from "@iso-engine/game/phases.ts";
-import { formatBuildingConfig } from "@iso-engine/generator/building/config/format.ts";
+import { checkBuilding, checkGraph, checkKit2d, formatBuilding, formatGraph, formatKit2d } from "@iso-engine/generator/building/assemble/conf.ts";
 import type { DomainHandler, DomainHandlers } from "./store.ts";
 
 
@@ -117,14 +117,14 @@ const mapGenerator: DomainHandler = {
   locked: [MAP_TEMPLATE],
 };
 
-const building: DomainHandler = {
+/** A handler for a domain checked and formatted by the engine. */
+const checkedBy = <T>(check: (raw: unknown) => { conf: T; problems: string[] }, format: (conf: T) => string, locked?: string[]): DomainHandler => ({
   prepare(_name, value) {
-    return isObject(value)
-      ? { text: formatBuildingConfig(value) }
-      : { error: "not a JSON object" };
+    const { conf, problems } = check(value);
+    return problems.length ? { error: joinErrors(problems) } : { text: format(conf) };
   },
-  locked: ["default"],
-};
+  ...(locked ? { locked } : {}),
+});
 
 const city: DomainHandler = {
   prepare(_name, value) {
@@ -150,47 +150,18 @@ const gameRules: DomainHandler = {
   },
 };
 
-/** Voxel Environment models and sheets: checked and formatted by the engine (@iso-engine/asset/voxelEnv/conf.ts). */
-const voxelModel: DomainHandler = {
-  prepare(_name, value) {
-    const { conf, problems } = checkVoxelModel(value);
-    return problems.length ? { error: joinErrors(problems) } : { text: formatVoxelModel(conf) };
-  },
-};
-
-const voxelSheet: DomainHandler = {
-  prepare(_name, value) {
-    const { conf, problems } = checkVoxelSheet(value);
-    return problems.length ? { error: joinErrors(problems) } : { text: formatVoxelSheet(conf) };
-  },
-};
-
-/** Voxel Building kits and looks: checked and formatted by the engine (@iso-engine/asset/voxelBuilding/conf.ts). */
-const voxelKit: DomainHandler = {
-  prepare(_name, value) {
-    const { conf, problems } = checkKit(value);
-    return problems.length ? { error: joinErrors(problems) } : { text: formatKit(conf) };
-  },
-};
-
-const voxelLook: DomainHandler = {
-  prepare(_name, value) {
-    const { conf, problems } = checkLook(value);
-    return problems.length ? { error: joinErrors(problems) } : { text: formatLook(conf) };
-  },
-};
-
 export const CONFIG_HANDLERS: DomainHandlers = {
-  "asset-voxel-model": voxelModel,
-  "asset-voxel-env": voxelSheet,
-  "asset-voxel-kit": voxelKit,
-  "asset-voxel-building": voxelLook,
+  "asset-voxel-model": checkedBy(checkVoxelModel, formatVoxelModel),
+  "asset-voxel-env": checkedBy(checkVoxelSheet, formatVoxelSheet),
+  "asset-voxel-building-kit": checkedBy(checkKit, formatKit),
   "asset-sheet-editor": sheetEditor,
   "asset-composer": composer,
   "asset-manager": assetManager,
   "generator-animation": animVariants,
   "generator-map": mapGenerator,
-  "generator-building": building,
+  "generator-building-graph": checkedBy(checkGraph, formatGraph, ["default"]),
+  "asset-building-kit": checkedBy(checkKit2d, formatKit2d),
+  "building-config": checkedBy(checkBuilding, formatBuilding, ["default"]),
   "generator-city": city,
   "game-rules": gameRules,
 };

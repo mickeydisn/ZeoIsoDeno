@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Used by security_post",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "Wall-B_006", "keyR": 2, "h": 0 }, { "key": "Roof-B_005", "keyR": 0, "h": 1 }], "name": "barracks" },
+        { "weight": 1, "assets": [{ "key": "Wall-B_000", "keyR": 2, "h": 0 }, { "key": "Roof-B_005", "keyR": 0, "h": 1 }], "name": "vents" }
+      ]
+    },
+    "corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "Wall-B_007", "keyR": 1, "h": 0 }, { "key": "Roof-B_004", "keyR": 3, "h": 1 }], "name": "barracks" }
+      ]
+    },
+    "inner-corner": { "variants": [{ "weight": 1, "assets": [{ "key": "Roof-B_003", "keyR": 1, "h": 1 }], "name": "barracks" }] },
+    "inside": { "variants": [{ "weight": 1, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }], "name": "cube" }] },
+    "single": { "variants": [{ "weight": 1, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }], "name": "cube" }] }
+  }
+}

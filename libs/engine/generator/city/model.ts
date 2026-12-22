@@ -115,13 +115,13 @@ export function clampTerrain(p: Partial<TerrainParams>, fallback: TerrainParams)
 
 // ---------- config files (the server reads and writes them) ----------
 
-/** `{ id, name }` of each building config text (iso-config/generator-building) flagged `"game": true`. Bad files are skipped. */
-export function parseBuildingTypes(texts: string[]): { id: string; name: string }[] {
+/** `{ id, name }` of each building config text, by name (iso-config/building-config), flagged `"game": true`. Bad files are skipped. */
+export function parseBuildingTypes(texts: Record<string, string>): { id: string; name: string }[] {
   const out: { id: string; name: string }[] = [];
-  for (const text of texts) {
+  for (const [id, text] of Object.entries(texts)) {
     try {
       const c = JSON.parse(text);
-      if (c?.game === true && typeof c.id === "string") out.push({ id: c.id, name: typeof c.name === "string" ? c.name : c.id });
+      if (c?.game === true) out.push({ id, name: typeof c.name === "string" ? c.name : id });
     } catch { /* not JSON: the building editor reports it */ }
   }
   return out;

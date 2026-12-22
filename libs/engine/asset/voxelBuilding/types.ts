@@ -1,9 +1,9 @@
 /**
  * Voxel Building: the types of the 3D building generator. Pure: no DOM, no Deno.
  *
- * A building's layout comes from its config of iso-config/generator-building
- * (read, never written). Its 3D drawing is a look (iso-config/asset-voxel-building/looks/)
- * that gives each layer of the building a kit (iso-config/asset-voxel-building/kits/):
+ * A building's layout comes from its config of iso-config/building-config
+ * (read, never written). Its 3D drawing is a look (put together from the building's layers)
+ * that gives each layer of the building a kit (iso-config/asset-voxel-building-kit/):
  * a parametric recipe (house, fence, corridor, yard) whose shape follows the
  * tile's edges.
  *
@@ -49,6 +49,13 @@ export interface KitConf {
   palette: Record<string, string>;
   /** What the roles are made of (materials.ts), for the 3D world's patterns. */
   materials?: Record<string, Material>;
+  /**
+   * Named sets of colours, over the palette: the same shape in other colours. A colour may be a list:
+   * each building picks one of them.
+   */
+  colors?: Record<string, LookPalette>;
+  /** The sets of colours drawn in 2D (kit2d.ts): names of `colors`, or "own" for the palette itself. */
+  in2d?: string[];
   params: ParamTree;
 }
 
@@ -93,7 +100,7 @@ export interface TileLook {
 /** A look: the 3D drawing of one building (looks/<name>.json). */
 export interface LookConf {
   version: number;
-  /** The building it draws: a config name of iso-config/generator-building. */
+  /** The building it draws: a config name of iso-config/building-config. */
   building: string;
   description: string;
   /** Base seed of every tile (variant v of a tile: seed + hash(tile) + v). */

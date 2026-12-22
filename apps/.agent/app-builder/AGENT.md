@@ -1,7 +1,7 @@
 # App builder: apps web apps
 
 How to build, or change, a tool app under `apps/` (Asset Manager, Row
-Composer, Building Config Editor, ...). The apps share one server pattern, one
+Composer, Building Config, ...). The apps share one server pattern, one
 header with an app menu, one set of browser helpers, one CSS theme, and one
 configuration root, `iso-config/`. Reuse these. Don't copy them into the app.
 
@@ -11,8 +11,8 @@ Reference apps, best one to copy first:
 | --- | --- | --- | --- |
 | Asset Manager | `/asset-manager/` | `apps/asset-manager/` | One JSON per group in `iso-config/asset-manager/`, a list / view / inspector layout, a pure model with tests (`@iso-engine/asset/manager/`) |
 | Row Composer | `/asset-composer/` | `apps/asset-composer/` | Server configs only, Save writes the config and the server pipeline renders the changed PNG, left-column tabs, an inspector that follows what the stage shows (`@iso-engine/asset/composer/`) |
-| Building Config Editor | `/generator-building/` | `apps/generator-building/` | A long side menu of `.insp-sec` sections next to a board, a generator with golden tests (`@iso-engine/generator/building/`) |
-| Building Asset Editor | `/generator-building-asset/` | `apps/generator-building-asset/` | **The model for an app that edits part of another app's config**. Right menu in two scope tabs (Tile / Whole building), sticky on top; left list grouped by layout in folders (the drawing of the tiles of `generator-building`, the server keeps the rest). Assets drawn as the game does (`lib/web/assetStack.ts`), the asset picker (`lib/web/assetPicker.ts`), undo / redo (`lib/web/history.ts`), a link known both ways (`@iso-engine/generator/building/assets/`) |
+| Building Graph | `/generator-building-graph/` | `apps/generator-building-graph/` | A long side menu of `.insp-sec` sections beside a graph. |
+| Building Config, 2D and 3D Building Kits | `/building-config/`, `/asset-building-kit/`, `/asset-voxel-building-kit/` | same names in `apps/` | **The model for an app that edits a folder of configs**: the frame is `libs/web/studio/`. |
 | Sheet Editor | `/asset-sheet-editor/` | `apps/asset-sheet-editor/` | **The model for the side menus** (section 6). One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save writes the config and the server pipeline renders the `_fixed.png` (`@iso-engine/asset/sheet/`) |
 | City Config Editor | `/generator-city/` | `apps/generator-city/` | **The model for the header** (section 4). A game generator ported to run on a square of the game's world in a web worker, drawn over the nav map (`lib/web/navMap.ts`), a replay of its steps, fields made from a spec shared with the game (`@iso-engine/generator/city/`) |
 | Map Generator | `/generator-map/` | `apps/generator-map/` | A config **folder** of several files (one per step), a game generator ported with a golden test against the game, every intermediate layer shown on the endless map (`lib/web/worldView.ts`, `lib/web/mapGenPool.ts`), a worker that caches its first step (`@iso-engine/generator/map/`) |
@@ -173,10 +173,10 @@ app.use(myAppRouter.allowedMethods());
 ```
 
 Standalone ports already taken: 8090 (main server), 8082 (asset-composer),
-8083 (asset-manager), 8084 (generator-building), 8085 (asset-sheet-editor),
+8083 (asset-manager), 8084 (generator-building-graph), 8085 (asset-sheet-editor),
 8086 (generator-city), 8087 (home), 8088 (generator-map), 8089 (game-world),
-8090 (generator-building-asset), 8091 (game-world3d), 8095 (game-3d), 8092 (asset-voxel-env),
-8093 (asset-voxel-building), 8094 (game-rules). The next free one is 8095.
+8090 (building-config), 8091 (game-world3d), 8095 (game-3d), 8092 (asset-voxel-env),
+8093 (asset-voxel-building-kit), 8094 (game-rules). 8096 (asset-building-kit). The next free one is 8097.
 
 ### API: `configFiles.ts`
 
@@ -219,7 +219,7 @@ configs depend on each other, and the server keeps them in step:
 
 ```
 asset-sheet-editor/<dir> --> asset-composer/<dir> --> asset-manager/<group> --> generator-map/<name>      --> generator-city/<name>
-   (renders <name>_fixed.png)  (exports img/asset-opti)  (checked against its PNG)  generator-building/<name> -/
+   (renders <name>_fixed.png)  (exports img/asset-opti)  (checked against its PNG)  building-config/<name> -/
 generator-animation/<name>   (reads nothing; its PNG exports into img/asset-gen start the chain above)
 ```
 
@@ -258,7 +258,7 @@ generator-animation/<name>   (reads nothing; its PNG exports into img/asset-gen 
   asset config, so it is checked again when the label comes back).
   `usage.ts` is the index: `buildingAssetUses` (each use: label, building,
   tile, variant, asset), `assetUsage`, `assetConfigUsage`,
-  `buildingAssetConfigs`. The builder of `generator-building` is a check
+  `buildingAssetConfigs`. The builders of the building domains are a check
   (`kind: "check"`, `checkTileAssets` of `check.ts`): an unknown label, a
   variant with no asset, a weight 0 everywhere are `issues` of its `build`
   event, never a refused save. Renaming a label in the Asset Manager can
@@ -525,8 +525,8 @@ iso-config/
                        plus any other working folder (e.g. 2026-base.json)
   asset-sheet-editor/  Sheet Editor configs: one per folder of img/asset-gen (<dir>.json)
   generator-animation/ Animation Variants: one variant per file (<name>.json)
-  generator-building/  building configs: the layout (generator-building app) and the drawing of
-                       each tile (generator-building-asset app), one file per building
+  generator-building-graph/, asset-voxel-building-kit/, asset-building-kit/, building-config/
+                       the buildings: a graph, kits, then graph + kits + growth (one tool each)
   generator-city/      City Config Editor: one CityPathParam per city style (<name>.json)
   generator-map/       Map Generator: one folder per map style (<name>/world.json, noise.json,
                        relief.json, biomes.json, items.json); default/ holds the game's values
@@ -809,27 +809,33 @@ starts at row `k × span`, so the slot views work as for a sheet.
   server (an app never imports another app). Details:
   `apps/game-world/.agent/AGENT.md`.
 
-### Building configs (Building Config Editor, Building Asset Editor)
+### Buildings: four tools, one layer of config each
 
-- **One file per building** `iso-config/generator-building/<name>.json`, types in
-  `@iso-engine/generator/building/types.ts`, written by `formatBuildingConfig`
-  (`config/format.ts`: fixed key order, one asset per line). Two apps share it:
-  the Building Config Editor writes the layout (faces, links, phases, weights)
-  and the server keeps the stored drawing (`keepDrawings`); the Building Asset
-  Editor writes the drawing (`variants`, `pick`, `empty`, `rgb`, `rgbT`) and
-  the server keeps the stored layout (`applyDrawings`). Both send `If-Match`.
-- **Tile names** are unique in a file: `T<n>` for the tiles, `S<n>` for the
-  start tiles (`nameTiles` of `config/normalize.ts`); links and the usage index
-  name a tile by them.
-- **What a tile draws**: `variants`, each a stack of assets drawn together;
+- **How to use them**: `apps/building-config/README.md`. Types: `@iso-engine/generator/building/assemble/types.ts`; checks and
+  stable formats: `assemble/conf.ts`.
+  - `iso-config/generator-building-graph/`: a graph (tiles, layers, links, usual phases). It draws nothing.
+  - `iso-config/asset-voxel-building-kit/`: a 3D kit (recipe, params, palette) with `colors`, named sets of colours: another
+    colour is never another file.
+  - `iso-config/asset-building-kit/`: a 2D kit, pictures by **piece** (`assemble/pieces.ts`: wall, corner, door…, read from
+    the tile's 4 edges, turned to fit). `from`: the same kit in 3D.
+  - `iso-config/building-config/`: a building: `graph`, `layers.<layer>.{kit,tint,kit3d}`, `growth`, and `tiles` for the
+    few that do not follow their kit.
+- **Assembled by one code**: `readLibrary` (`assemble/library.ts`) gives the `BuildingConfig` the generator places and the
+  `LookConf` the 3D draws; `coverOf` says if a building is full 3D. The 2D game gets them already assembled:
+  `GET /building-config/api/buildings` (`libs/server/building/buildings.ts`), and loads nothing of the 3D.
+- **The frame of the pages** is `libs/web/studio/` (css: `studio.css`): list, open files, undo, save, badges, Help; a tool
+  gives a `Tool` (what its files are, what to draw). Use it for a new tool that edits one folder of configs.
+- **3D to 2D**: `makeKit2d` (`libs/server/building/kit2d.ts`) writes the 2D kit `3d-<kit>[-<colors>]`; the pipeline draws
+  its sheet `img/asset-gen/voxel-kit/` again each time the 3D kit is saved (`in2d`).
+- **Tile names** are unique in a graph; `growth.weights` and `tiles` of a building name them.
+- **What a piece draws** (`pieces.<piece>` of a 2D kit): `variants`, each a stack of assets drawn together;
   each cell rolls one variant by `weight` (0: kept, never rolled). `pick:
-  "building"` rolls once per building for the tile type (every wall alike);
+  "building"` rolls once per building for the piece (every wall alike);
   no `pick` is `"cell"`. No variant: nothing drawn. The roll is a hash of the
   placement's seed, the cell and the tile name (`assets/pick.ts`), never
   `Math.random`: the same seed gives the same building in the game and the editors.
 
 ```json
-"name": "T10",
 "pick": "building",
 "variants": [
   {
@@ -848,37 +854,11 @@ starts at row `k × span`, so the slot views work as for a sheet.
   `place.ts`, tested in `place_test.ts`), `h` (height in levels: the item's
   `lvl`), `sufix` (`#H_S_C_B`, the game's colour filter,
   `@iso-engine/asset/sufix.ts`), `off` (`{ x, y }` in tiles at r0, turned
-  with the tile). In the Building Asset Editor's Tile tab, a selected asset
-  shows its four pictures on each turn: a click on the one that fits sets `keyR`.
-- **Names**: `<layout>_<look>`. The same layout with another letter means other
-  assets or colours. Sizes (`sizes`) and layer colours (`layerTint`) belong to
-  the look (the asset editor saves them). The how-to for people is
-  `apps/generator-building-asset/README.md`. Don't write configs from a script:
-  use the editor's + New look / New layout…, Whole building → Layers (colour, storeys − / +:
-  `layerStorey` in `assets/model.ts`) and Check (`assets/health.ts`: each size,
-  20 seeds, warns when the first grow phase's layer is missing). From the
-  shell: `deno task building:check [name...]`.
-- Deep links: `/generator-building/#<name>` opens that file;
-  `/generator-building-asset/#<name>/<tile>[/<variant>]` that tile. Each app
-  links to the other (the tile row's "Edit assets", the Edit layout ↗ button),
-  and the Asset Manager's "Used by" links to the second.
-
-### Voxel Building
-
-- **3D drawing of the buildings**, `apps/asset-voxel-building/` (port 8093), engine `@iso-engine/asset/voxelBuilding/`.
-  Story: `apps/.agent/app-builder/STORY-voxel-building.md`.
-- **Configs** `iso-config/asset-voxel-building/`: `kits/<kit>.json` (domain `asset-voxel-kit`: a recipe, archetype
-  house | fence | corridor | yard, palette, params) and `looks/<look>.json` (domain `asset-voxel-building`: the kit of each
-  layer of a building, storeys, variants, overrides, and `palette`: colours over the kit's, per layer or tile; a list of
-  colours = one per building, picked by its seed / `scheme`). `iso-config/generator-building/` is READ ONLY here.
-- **Themes**: `tools/themes.ts` writes the kits `house|fence|corridor|yard_<theme>` (timber, stone, tech, colony,
-  frontier) and a look per recipe building (`<layout>_a|b|c` of `iso-config/generator-building-recipe/catalogue.json`).
-- **For game-world3d**: `buildingFaces(look, building, kits, { seed, envModels, scheme })` (`voxelBuilding/building.ts`,
-  pure) gives a whole building as coloured faces.
-- **Builder**: a look's save renders `img/asset-gen/voxel-building/vb_<look>.png` (one row per tile, variant, level
-  slice); the composer and Asset Manager configs come from `tools/exports.ts`; `tools/looks.ts` makes a look per building.
-- **App**: Looks and Kits on the left, the whole building in 3D (three.js, `EnvOrbitView`) over the tiles with their 4
-  directions in the centre, the look / tile / kit inspector on the right. Deep link `#<look>[/<tile>]`.
+  with the tile).
+- **Deep links**: `/<tool>/#<name>[/<part>]` (a piece, a set of colours, a layer): `stepHref` of `studio/steps.ts`.
+- **From the shell**: `deno task building:check [name...]`; `deno task building:looks` writes the recipes' buildings.
+- **For game-world3d**: `buildingFaces(look, building, kits, { seed, envModels, scheme })` (`voxelBuilding/building.ts`, pure)
+  gives a whole building as coloured faces.
 
 ### `@iso-engine/config/paths.ts`
 

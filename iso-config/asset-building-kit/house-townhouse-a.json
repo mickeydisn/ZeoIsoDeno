@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "role": "house",
+  "description": "Used by townhouse",
+  "pieces": {
+    "wall": {
+      "variants": [
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Wall-B_002", "keyR": 2, "h": 0 },
+            { "key": "Wall-A_004", "keyR": 2, "h": 1 },
+            { "key": "Roof-C_003", "keyR": 0, "h": 2 }
+          ],
+          "name": "two floors"
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-B_002", "keyR": 2, "h": 0 },
+            { "key": "Wall-A_000", "keyR": 2, "h": 1 },
+            { "key": "Roof-C_003", "keyR": 0, "h": 2 }
+          ],
+          "name": "two floors plain"
+        }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Wall-B_003", "keyR": 1, "h": 0 },
+            { "key": "Wall-A_005", "keyR": 1, "h": 1 },
+            { "key": "Roof-C_005", "keyR": 3, "h": 2 }
+          ],
+          "name": "two floors"
+        }
+      ]
+    },
+    "inner-corner": { "variants": [{ "weight": 1, "assets": [{ "key": "Roof-C_004", "keyR": 1, "h": 2 }], "name": "roof" }] },
+    "inside": { "variants": [{ "weight": 1, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }], "name": "cube" }] },
+    "single": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }, { "key": "Wall-Cube_005", "keyR": 1, "h": 0 }], "name": "tower" }
+      ]
+    }
+  },
+  "from": { "kit": "house_panel" }
+}

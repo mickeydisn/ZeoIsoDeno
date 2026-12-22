@@ -10,15 +10,10 @@ import { createMapModel } from "../../runtime/mapModel.ts";
 import { BuildingActions } from "../../generators/building/buildingActions.ts";
 import { setBuildingConfs } from "../../generators/building/buildingConfs.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
+import { BUILDINGS } from "@iso-engine/generator/building/tests/buildings.ts";
 import { World } from "../../world/world.ts";
 
-const dir = new URL("../../../iso-config/generator-building/", import.meta.url);
-const list: BuildingConfig[] = [];
-for (const e of Deno.readDirSync(dir)) {
-  if (e.isFile && e.name.endsWith(".json")) {
-    list.push(JSON.parse(Deno.readTextFileSync(new URL(e.name, dir))));
-  }
-}
+const list: BuildingConfig[] = Object.values(BUILDINGS);
 // house_a: an old building kept for the tests.
 list.push(JSON.parse(Deno.readTextFileSync(new URL("../../../libs/engine/generator/building/tests/fixtures/house_a.json", import.meta.url))));
 setBuildingConfs(list);

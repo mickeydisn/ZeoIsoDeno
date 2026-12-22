@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "role": "fence",
+  "description": "Used by dome_colony, shed",
+  "pieces": {
+    "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "Fence-C_004", "keyR": 2, "h": 0 }], "name": "low" }] },
+    "corner": { "variants": [{ "weight": 1, "assets": [{ "key": "Fence-C_005", "keyR": 1, "h": 0 }], "name": "low" }] }
+  },
+  "from": { "kit": "fence_mesh" }
+}

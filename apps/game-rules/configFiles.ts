@@ -22,6 +22,7 @@ import { gameText } from "../../libs/server/gameRules.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, nameParam, writerOf } from "../../libs/server/config/http.ts";
 import { ConfigError, type ConfigStore } from "../../libs/server/config/store.ts";
+import { readBuildings } from "../../libs/server/building/buildings.ts";
 import { frenchProblem, lostFields } from "./problemsFr.ts";
 
 export const GAME_RULES_API = "/game-rules/api";
@@ -71,12 +72,12 @@ const ifMatch = (ctx: Context): string | undefined => ctx.request.headers.get("I
 export function addGameRulesRoutes(router: Router, store: ConfigStore = configStore, posablesDir = POSABLES_DIR): void {
   router.get(`${GAME_RULES_API}/state`, async (ctx) => {
     // les plans et les aspects : ceux des éditeurs (magasin) et les bâtiments posables du jeu
-    const [b1, l1, b2, l2] = await Promise.all([
-      store.readAll("generator-building").then((r) => r.entries.map((e) => e.name)),
-      store.readAll("asset-voxel-building").then((r) => r.entries.map((e) => e.name)),
+    const [lib, b2, l2] = await Promise.all([
+      readBuildings(store),
       jsonNames(`${posablesDir}/buildings`),
       jsonNames(`${posablesDir}/looks`),
     ]);
+    const b1 = Object.keys(lib.configs).filter((n) => !lib.recipes[n].variantOf), l1 = Object.keys(lib.looks);
     const merge = (a: string[], b: string[]) => [...new Set([...b.sort(), ...a])];
     const buildings = merge(b1, b2), looks = merge(l1, l2);
     const rules = Object.fromEntries(Object.entries(await readPhases(store)).map(([n, v]) => [n, JSON.stringify(v)]));

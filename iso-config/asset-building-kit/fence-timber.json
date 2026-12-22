@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "role": "fence",
+  "description": "Used by compound, cottage, hamlet, burrow, manor, outpost",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 3, "assets": [{ "key": "Fence-A_000", "keyR": 2, "h": 0 }] },
+        { "weight": 2, "assets": [{ "key": "Fence-A_002", "keyR": 2, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "Fence-A_004", "keyR": 2, "h": 0 }] }
+      ],
+      "pick": "building"
+    },
+    "door": { "variants": [{ "weight": 1, "assets": [{ "key": "Walk-Door_001", "keyR": 0, "h": 0 }] }] },
+    "corner": {
+      "variants": [
+        { "weight": 3, "assets": [{ "key": "Fence-A_001", "keyR": 1, "h": 0 }] },
+        { "weight": 2, "assets": [{ "key": "Fence-A_003", "keyR": 1, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "Fence-A_005", "keyR": 1, "h": 0 }] }
+      ],
+      "pick": "building"
+    }
+  },
+  "from": { "kit": "fence_rails", "colors": "timber" }
+}

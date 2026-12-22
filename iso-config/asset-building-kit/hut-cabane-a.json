@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "role": "hut",
+  "description": "Used by cabane",
+  "pieces": {
+    "single-door": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "vb_cabane_a_HutDoor_0_0", "keyR": 0, "h": 0 }, { "key": "vb_cabane_a_HutDoor_0_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "vb_cabane_a_HutDoor_1_0", "keyR": 0, "h": 0 }, { "key": "vb_cabane_a_HutDoor_1_1", "keyR": 0, "h": 1 }] },
+        { "weight": 1, "assets": [{ "key": "vb_cabane_a_HutDoor_2_0", "keyR": 0, "h": 0 }, { "key": "vb_cabane_a_HutDoor_2_1", "keyR": 0, "h": 1 }] }
+      ],
+      "pick": "building"
+    }
+  },
+  "from": { "kit": "house_cabane", "colors": "cabane-a" }
+}

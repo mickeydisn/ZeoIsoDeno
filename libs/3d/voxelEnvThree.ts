@@ -108,8 +108,8 @@ export class EnvOrbitView {
       const radius = Math.max(0.8, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], top) / 2);
       const dir = this.camera.position.clone().sub(this.controls.target).normalize();
       this.controls.target.set(cx, cz, -cy);
-      this.camera.position.copy(this.controls.target).addScaledVector(dir, radius * 2.6 + 1);
-      this.camera.far = Math.max(50, radius * 8);
+      this.camera.position.copy(this.controls.target).addScaledVector(dir, (radius * 1.05) / Math.sin((this.camera.fov * Math.PI) / 360) / Math.min(1, this.camera.aspect));
+      this.camera.far = Math.max(50, radius * 24);
       this.camera.updateProjectionMatrix();
     } else {
       this.controls.target.set(0, Math.max(0.2, top / 2), 0);

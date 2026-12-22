@@ -18,7 +18,7 @@ import {
 } from "@iso-engine/asset/sheetConfig.ts";
 import { animStrip } from "../../../../libs/web/animPreview.ts";
 import { appHref } from "../../../../libs/web/appNav.ts";
-import { describeUses, useHash } from "@iso-engine/generator/building/assets/usage.ts";
+import { describeUses, useLink } from "@iso-engine/generator/building/assets/usage.ts";
 import {
   duplicateLabels,
   imageAtRow,
@@ -467,10 +467,10 @@ export class SheetView {
       const uses = image ? this.ctx.state.usage[image.label] ?? [] : [];
       s.used.hidden = !uses.length;
       if (uses.length) {
-        const buildings = new Set(uses.map((u) => u.building));
+        const buildings = new Set(uses.map((u) => u.name));
         s.used.textContent = `▦ ${buildings.size} building${buildings.size > 1 ? "s" : ""}`;
-        s.used.title = `Drawn by ${describeUses(uses)}. Open in the Building Asset Editor.`;
-        s.used.href = appHref(`/generator-building-asset/${useHash(uses[0])}`);
+        s.used.title = `Drawn by ${describeUses(uses)}. Open it there.`;
+        s.used.href = appHref(useLink(uses[0]));
       }
 
       const cols = s.tags.length / assetRowSpan(config.imgType);

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by citadel, outpost, stronghold, terrace, warren",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "rock_crystals", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "rock_crystalsLargeA", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "meteor_detailed", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "crater", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "satelliteDish_detailed", "keyR": 0, "h": 0 }] },
+        { "weight": 5, "assets": [] }
+      ]
+    }
+  },
+  "from": { "kit": "yard_colony" }
+}

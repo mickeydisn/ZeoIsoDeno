@@ -53,7 +53,8 @@ Deno.test("pipeline: upstream and downstream of a domain", () => {
   assertEquals(downstreamOf("asset-composer"), [
     "asset-manager",
     "generator-map",
-    "generator-building",
+    "asset-building-kit",
+    "building-config",
     "generator-city",
   ]);
   assertEquals(affecting("asset-manager"), [

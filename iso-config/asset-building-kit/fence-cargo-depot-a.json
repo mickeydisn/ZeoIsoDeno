@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "role": "fence",
+  "description": "Used by cargo_depot",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "Fence-B_008", "keyR": 2, "h": 0 }], "name": "plate" },
+        { "weight": 1, "assets": [{ "key": "Fence-B_002", "keyR": 2, "h": 0 }], "name": "slats" }
+      ]
+    },
+    "corner": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "Fence-B_009", "keyR": 1, "h": 0 }], "name": "plate" },
+        { "weight": 1, "assets": [{ "key": "Fence-B_003", "keyR": 1, "h": 0 }], "name": "slats" }
+      ]
+    }
+  },
+  "from": { "kit": "fence_rails" }
+}

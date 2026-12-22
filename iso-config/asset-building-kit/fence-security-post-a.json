@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "role": "fence",
+  "description": "Used by security_post",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "Fence-C_008", "keyR": 2, "h": 0 }], "name": "hazard" },
+        { "weight": 2, "assets": [{ "key": "Fence-C_000", "keyR": 2, "h": 0 }], "name": "grid" }
+      ]
+    },
+    "corner": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "Fence-C_009", "keyR": 1, "h": 0 }], "name": "hazard" },
+        { "weight": 2, "assets": [{ "key": "Fence-C_001", "keyR": 1, "h": 0 }], "name": "grid" }
+      ]
+    }
+  },
+  "from": { "kit": "fence_mesh" }
+}

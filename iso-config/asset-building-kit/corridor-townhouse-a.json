@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "role": "corridor",
+  "description": "Used by townhouse",
+  "pieces": {
+    "inside": { "variants": [{ "weight": 1, "assets": [{ "key": "corridor_cross", "keyR": 0, "h": 0 }], "name": "cross" }] },
+    "path": {
+      "variants": [
+        { "weight": 2, "assets": [{ "key": "corridor_detailed", "keyR": 1, "h": 0 }], "name": "detailed" },
+        { "weight": 1, "assets": [{ "key": "corridor_window", "keyR": 1, "h": 0 }], "name": "window" }
+      ]
+    },
+    "turn": { "variants": [{ "weight": 1, "assets": [{ "key": "corridor_corner", "keyR": 3, "h": 0 }], "name": "corner" }] },
+    "junction": { "variants": [{ "weight": 1, "assets": [{ "key": "corridor_split", "keyR": 1, "h": 0 }], "name": "split" }] },
+    "entrance": { "variants": [{ "weight": 1, "assets": [{ "key": "TunnelDoor_000", "keyR": 3, "h": 0 }], "name": "door" }] }
+  },
+  "from": { "kit": "corridor_panel" }
+}

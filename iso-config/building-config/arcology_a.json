@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "name": "Arcology",
+  "description": "Very complex: deep three-storey blocks with four-storey corner towers, rooftop domes and antennas over the inner cells, a tunnel network with crossings, tech yard, grid fence.",
+  "game": true,
+  "graph": "default",
+  "layers": {
+    "0": { "kit": "yard-arcology-a-2", "kit3d": { "kit": "yard_crates", "variants": 4 } },
+    "F": { "kit": "fence-arcology-a", "kit3d": { "kit": "fence_mesh" } },
+    "FP": { "kit": "yard-arcology-a" },
+    "CL": { "kit": "corridor-arcology-a", "kit3d": { "kit": "corridor_panel" } },
+    "H": { "kit": "house-arcology-a", "kit3d": { "kit": "house_dome", "storeys": "auto" } }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 50, "target": "H", "bias": "focus", "targetFirst": true },
+      { "kind": "grow", "count": 40, "target": "CL", "bias": "contain", "targetFirst": true },
+      { "kind": "grow", "count": 30, "target": "H", "bias": "radial", "targetFirst": true },
+      { "kind": "grow", "count": 40, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 500, "select": "nearestToNull", "margin": 2, "repairs": 50 }
+    ],
+    "sizes": [{ "name": "small", "grow": 90 }, { "name": "medium", "grow": 160 }, { "name": "large", "grow": 240 }, { "name": "huge", "grow": 320 }],
+    "weights": { "T9": 80, "T13": 40, "T16": 30, "T17": 5, "HouseIn": 60 }
+  },
+  "seed3d": 1
+}

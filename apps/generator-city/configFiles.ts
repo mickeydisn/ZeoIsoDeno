@@ -30,7 +30,7 @@ export const TOOLS_CITY_API = "/generator-city/api";
 export const CONFIG_DIR = pathFrom(import.meta.url, `../../${CITY_CONF_DIR}`);
 /** Opened first; cannot be deleted. Created from the game's defaults when missing. */
 export const TEMPLATE_NAME = "default";
-/** Building types the game knows: the `game` configs of iso-config/generator-building/. */
+/** Building types the game knows: the `game` configs of iso-config/building-config/. */
 const BUILDING_DIR = pathFrom(import.meta.url, `../../${BUILDING_CONF_DIR}`);
 
 const pathOf = (name: string) => `${CONFIG_DIR}/${name}.json`;
@@ -69,10 +69,10 @@ export async function readBuildingTypes(): Promise<
   { id: string; name: string }[]
 > {
   try {
-    const texts: string[] = [];
+    const texts: Record<string, string> = {};
     for await (const e of Deno.readDir(BUILDING_DIR)) {
       if (e.isFile && e.name.endsWith(".json")) {
-        texts.push(await Deno.readTextFile(`${BUILDING_DIR}/${e.name}`));
+        texts[e.name.slice(0, -5)] = await Deno.readTextFile(`${BUILDING_DIR}/${e.name}`);
       }
     }
     return parseBuildingTypes(texts).sort((a, b) => a.id.localeCompare(b.id));

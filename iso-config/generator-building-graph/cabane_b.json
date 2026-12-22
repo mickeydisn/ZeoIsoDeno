@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "name": "Long Hut",
+  "description": "Age 2: the big hut of the camp, two tiles by two, the fire before its door.",
+  "layerColor": { "X": "#5c6b7a", "FP": "#d8b97f", "H": "#b1ce3b" },
+  "edgeColor": { "out": "#d9534f", "outD": "#a64ca6", "r": "#4a90d9", "l": "#e0a030", "fire": "#ff8a2a", "side": "#3fa34d" },
+  "edgeFactor": { "X": 0, "FP_fire": 1, "FP_l": 1, "FP_out": 1, "FP_r": 1, "FP_side": 1, "H_out": 1, "H_r": 1, "H_l": 1, "H_outD": 1 },
+  "phases": [
+    { "kind": "grow", "count": 3, "target": "H", "bias": "reach", "targetFirst": true },
+    { "kind": "grow", "count": 12, "target": "FP", "bias": "radial", "targetFirst": true },
+    { "kind": "close", "maxSteps": 200, "select": "nearestToNull", "margin": 1, "repairs": 50 }
+  ],
+  "startTileOptions": [
+    {
+      "name": "HutCornerDoor",
+      "layer": "H",
+      "face": ["H_outD", "H_out", "H_r", "H_l"],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    }
+  ],
+  "listFaceKey": [
+    { "name": "X1", "layer": "X", "face": ["X", null, null, null], "weight": 4, "allowMove": true, "isFrise": false, "empty": true, "functions": [] },
+    { "name": "X2", "layer": "X", "face": ["X", "X", null, null], "weight": 4, "allowMove": true, "isFrise": false, "empty": true, "functions": [] },
+    {
+      "name": "X2opp",
+      "layer": "X",
+      "face": ["X", null, "X", null],
+      "weight": 4,
+      "allowMove": true,
+      "isFrise": false,
+      "empty": true,
+      "functions": []
+    },
+    { "name": "X3", "layer": "X", "face": ["X", "X", "X", null], "weight": 4, "allowMove": true, "isFrise": false, "empty": true, "functions": [] },
+    { "name": "X4", "layer": "X", "face": ["X", "X", "X", "X"], "weight": 1, "allowMove": true, "isFrise": false, "empty": true, "functions": [] },
+    {
+      "name": "CampFire",
+      "layer": "FP",
+      "face": ["FP_fire", "FP_l", "FP_out", "FP_r"],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "CampBench",
+      "layer": "FP",
+      "face": ["FP_side", "FP_l", "FP_out", "FP_r"],
+      "weight": 60,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "CampWood",
+      "layer": "FP",
+      "face": ["FP_side", "FP_l", "FP_out", "FP_r"],
+      "weight": 60,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "CampGrass",
+      "layer": "FP",
+      "face": ["FP_side", "FP_l", "FP_out", "FP_r"],
+      "weight": 50,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "CampCorner",
+      "layer": "FP",
+      "face": ["FP_out", "FP_out", "FP_r", "FP_l"],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    },
+    {
+      "name": "HutCorner",
+      "layer": "H",
+      "face": ["H_out", "H_out", "H_r", "H_l"],
+      "weight": 100,
+      "allowMove": true,
+      "isFrise": true,
+      "empty": false,
+      "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]
+    }
+  ],
+  "faceLinks": [["X", "X"], ["X", "FP_out"], ["FP_r", "FP_l"], ["FP_fire", "H_outD"], ["FP_side", "H_out"], ["H_r", "H_l"]],
+  "retryUnresolved": 3
+}

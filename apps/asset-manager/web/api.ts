@@ -30,12 +30,12 @@ export const putConfig = (config: TypeAssetGroupConfig, create: boolean): Promis
     headers: { "Content-Type": "application/json", ...configClient.headers },
   });
 
-/** Every asset label a building draws, with its uses (GET /api/config/usage). {} when the store is not served. */
+/** Every asset label a 2D kit or a building draws, with its uses (GET /api/config/usage). {} when the store is not served. */
 export const fetchUsage = (): Promise<Record<string, AssetUse[]>> =>
   fetchJson<{ labels: Record<string, AssetUse[]> }>("/api/config/usage").then((r) => r.labels).catch(() => ({}));
 
-/** Renames label `from` to `to` in every building that draws it. */
-export const renameLabelInBuildings = (from: string, to: string): Promise<{ buildings: { name: string; count: number }[] }> =>
+/** Renames label `from` to `to` in every 2D kit and building that draws it. */
+export const renameLabelInBuildings = (from: string, to: string): Promise<{ changed: { name: string; count: number }[] }> =>
   fetchJson(`${API}/rename-label`, {
     ...jsonBody("POST", { from, to }),
     headers: { "Content-Type": "application/json", ...configClient.headers },

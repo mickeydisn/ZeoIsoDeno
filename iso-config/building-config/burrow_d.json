@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "Hazard Burrow",
+  "description": "Small houses whose doors open on tunnels. Look: hazard.",
+  "game": true,
+  "graph": "burrow",
+  "layers": {
+    "0": { "kit": "yard-hazard" },
+    "F": { "kit": "fence-hazard", "tint": "#H25_S160_C100_B100" },
+    "H": { "kit": "house-hazard", "tint": "#H25_S160_C100_B100" },
+    "CL": { "kit": "corridor-hazard", "tint": "#H25_S160_C100_B100" }
+  },
+  "growth": {
+    "phases": [
+      { "kind": "grow", "count": 24, "target": "H", "bias": "radial", "targetFirst": true },
+      { "kind": "grow", "count": 25, "target": "CL", "bias": "focus", "targetFirst": true },
+      { "kind": "grow", "count": 18, "target": "FP", "bias": "radial", "targetFirst": false },
+      { "kind": "close", "maxSteps": 750, "select": "edgeDistance", "margin": 3, "repairs": 50, "nullBoost": 512, "repairRadius": 6 }
+    ],
+    "sizes": [{ "name": "small", "grow": 50 }, { "name": "medium", "grow": 80 }, { "name": "large", "grow": 120 }]
+  }
+}

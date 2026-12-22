@@ -17,29 +17,14 @@ import {
   getBuildingConfigList,
   setBuildingConfs,
 } from "../../generators/building/buildingConfs.ts";
-import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
+import { building, BUILDINGS } from "@iso-engine/generator/building/tests/buildings.ts";
 import type { Chunk } from "@iso-engine/map/chunk.ts";
 import { World } from "../../world/world.ts";
 import { BuildingActions } from "../../generators/building/buildingActions.ts";
 
-// The building configs the server would send: the files of iso-config/generator-building.
-{
-  const dir = new URL(
-    "../../../iso-config/generator-building/",
-    import.meta.url,
-  );
-  const list: BuildingConfig[] = [];
-  for (const e of Deno.readDirSync(dir)) {
-    if (e.isFile && e.name.endsWith(".json")) {
-      list.push(JSON.parse(Deno.readTextFileSync(new URL(e.name, dir))));
-    }
-  }
-  // house_a: an old building kept for the tests.
-  list.push(JSON.parse(Deno.readTextFileSync(
-    new URL("../../../libs/engine/generator/building/tests/fixtures/house_a.json", import.meta.url),
-  )));
-  setBuildingConfs(list);
-}
+// The building configs the server would send.
+// house_a: an old building kept for the tests.
+setBuildingConfs([...Object.values(BUILDINGS), building("house_a")]);
 
 // No browser database here: only record which chunks were edited.
 const saved = new Set<Chunk>();

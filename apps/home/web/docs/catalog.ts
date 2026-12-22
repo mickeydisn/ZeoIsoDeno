@@ -211,8 +211,8 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Kits", what: "One archetype per kit: house, fence, corridor, yard, hut, camp (and camp_dessin), hameau with its monuments. What each draws.", where: ["libs/engine/asset/voxelBuilding/archetypes.ts", "libs/engine/asset/voxelBuilding/kits/"] },
           { name: "Tile shape", what: "A tile's edges → which sides get a wall, door or opening.", where: ["libs/engine/asset/voxelBuilding/edges.ts"] },
           { name: "Generate", what: "A look + its building + its kits → the tiles in 3D, the whole building.", where: ["libs/engine/asset/voxelBuilding/generate.ts", "libs/engine/asset/voxelBuilding/building.ts"] },
-          { name: "Sheet and export", what: "One row per tile type / variant / level slice; the configs that bring it to the game.", where: ["libs/engine/asset/voxelBuilding/sheet.ts", "libs/engine/asset/voxelBuilding/exports.ts"] },
-          { name: "Suggest a look", what: "A first look guessed from the 2D drawing of a building.", where: ["libs/engine/asset/voxelBuilding/suggest.ts", "libs/engine/asset/voxelBuilding/storeys.ts"] },
+          { name: "Sheet and export", what: "One row per tile type / variant / level slice; the configs that bring it to the game.", where: ["libs/engine/asset/voxelBuilding/sheet.ts", "libs/engine/asset/voxelBuilding/relations.ts"] },
+          { name: "Colours and heights", what: "Named sets of colours over a kit; heights read from the 2D drawing.", where: ["libs/engine/asset/voxelBuilding/conf.ts", "libs/engine/asset/voxelBuilding/storeys.ts"] },
           { name: "Materials", what: "What the colour roles of a kit are made of; the 3D world draws the patterns, the 2D sheets ignore them.", where: ["libs/engine/asset/voxelBuilding/materials.ts"] },
         ],
       },
@@ -286,6 +286,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Place on the map", what: "Runs the solver against the map's blocked cells and returns tile actions.", where: ["libs/engine/generator/building/place.ts"] },
           { name: "Config editing", what: "Normalize, format, mutate, rename / import layers, graph checks.", where: ["libs/engine/generator/building/config/"] },
           { name: "Recipes", what: "Short layout descriptions (modules, axes, rules) compiled to a full config; audit and catalogue.", where: ["libs/engine/generator/building/recipe/compile.ts", "libs/engine/generator/building/recipe/"] },
+          { name: "Graph + kits = building", what: "The layers of config of a building (graph, 2D and 3D kits, building) put together; which layers are in 3D; a 3D kit drawn in 2D; a whole building taken apart.", where: ["libs/engine/generator/building/assemble/library.ts", "libs/engine/generator/building/assemble/assemble.ts", "libs/engine/generator/building/assemble/pieces.ts", "libs/engine/generator/building/assemble/kit2d.ts", "libs/engine/generator/building/assemble/split.ts"] },
           { name: "Drawing and checks", what: "Which assets each tile draws, variant pick, health over many seeds, asset usage.", where: ["libs/engine/generator/building/assets/"] },
         ],
       },
@@ -340,6 +341,7 @@ export const DOC_GROUPS: DocGroup[] = [
         role: "DOM, HTTP, storage and shared panels of the apps' pages.",
         imports: "Engine core, config, iso, asset, asset/tileIso, asset/voxelEnv, generator/map, generator/building.",
         features: [
+          { name: "Building tools", what: "The frame of the tools that edit a folder of configs: list, open files, undo, save, badges; the 2D view of a building.", where: ["libs/web/studio/studio.ts", "libs/web/studio/controls.ts", "libs/web/studio/view2d.ts", "libs/web/studio/steps.ts"] },
           { name: "App shell", what: "App menu (APP_LINKS: add an app here), Help checkbox, remembered sections.", where: ["libs/web/appNav.ts", "libs/web/appShell.ts"] },
           { name: "DOM and HTTP", what: "h() element builder, byId, delegate; fetchJson and error handling.", where: ["libs/web/dom.ts", "libs/web/http.ts"] },
           { name: "Config client", what: "Read, write and hear every change of iso-config/ through the config store.", where: ["libs/web/configClient.ts"] },
@@ -371,6 +373,7 @@ export const DOC_GROUPS: DocGroup[] = [
         role: "Deno + oak side of the apps: serving pages, the config store, saved worlds.",
         imports: "Engine core, config, registry, raster, asset (and its models), generator/*, world, game; oak, sqlite, esbuild.",
         features: [
+          { name: "Buildings", what: "The assembled buildings for the game and the tools; the 2D kit of a 3D kit.", where: ["libs/server/building/buildings.ts", "libs/server/building/kit2d.ts"] },
           { name: "Web app skeleton", what: "defineWebApp: API routes + static files + .ts bundled on request (esbuild).", where: ["libs/server/webApp.ts"] },
           { name: "Config store", what: "The one place that reads / writes iso-config/, checks and formats each domain, emits changes.", where: ["libs/server/config/store.ts", "libs/server/config/domains.ts", "libs/server/config/routes.ts"] },
           { name: "Config pipeline", what: "When a config or image changes, rebuild what reads it (builders render sheets).", where: ["libs/server/config/pipeline.ts", "libs/server/config/builders.ts"] },
@@ -385,6 +388,7 @@ export const DOC_GROUPS: DocGroup[] = [
         role: "The generic 3D: characters, light, voxel models, render config. Only the 3D side and the voxel editors import it.",
         imports: "Engine core (look/season.ts); three.",
         features: [
+          { name: "A building in a page", what: "A building in 3D with an orbit camera, for the building tools.", where: ["libs/3d/buildingView.ts"] },
           { name: "Render config", what: "How the 3D is drawn (ground, light, effects): values, limits, check.", where: ["libs/3d/renderConf.ts"] },
           { name: "Voxel env in three.js", what: "EnvMesh → BufferGeometry, orbit view.", where: ["libs/3d/voxelEnvThree.ts"] },
           { name: "Character", what: "Build the voxel astronaut hierarchy; style parts; species (animal variants).", where: ["libs/3d/character/buildCharacter.ts", "libs/3d/character/partStyle.ts", "libs/3d/character/species.ts"] },

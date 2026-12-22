@@ -4,7 +4,7 @@
  * Issues are warnings: a save is never refused for them. Each has its path
  * (tile, variant, asset), so the app can select what it is about.
  */
-import { asList, asObj } from "./usage.ts";
+import { asList, asObj, drawnParts } from "./usage.ts";
 import { itemAsset } from "../../../asset/assetLabel.ts";
 
 export interface TileIssue {
@@ -82,3 +82,7 @@ export function checkTileAssets(config: unknown, labels: ReadonlySet<string> | n
 
 /** One line per issue, for the pipeline's report. */
 export const issueLines = (issues: readonly TileIssue[]): string[] => issues.map((i) => i.message);
+
+/** The same check on what a 2D kit or a building draws itself: its pieces or its own tiles. */
+export const checkDrawn = (config: unknown, labels: ReadonlySet<string> | null): TileIssue[] =>
+  checkTileAssets({ listFaceKey: drawnParts(config).map(([name, p]) => ({ ...p, name })) }, labels);

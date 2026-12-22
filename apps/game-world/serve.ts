@@ -9,7 +9,7 @@
  *
  * "Sync to server" pushes to /api/map/*: the main server has it, so only the
  * standalone run adds it here. The building configs the game places
- * (GET /generator-building/api/configs) come only from the main server
+ * (GET /building-config/api/buildings) come only from the main server
  * (an app never imports another app): run `deno task start` to place buildings.
  */
 import type { Router } from "https://deno.land/x/oak/mod.ts";

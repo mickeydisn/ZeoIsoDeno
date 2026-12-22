@@ -88,7 +88,7 @@ export class AssetManagerApp implements AppContext {
       { others: true },
     );
     // The buildings that draw the labels ("Used by"): read again when a building changes, here or elsewhere.
-    configClient.onSettled({ domain: "generator-building" }, () => void this.loadUsage());
+    configClient.onSettled({ domain: ["asset-building-kit", "building-config"] }, () => void this.loadUsage());
     void this.load();
   }
 
@@ -158,8 +158,8 @@ export class AssetManagerApp implements AppContext {
     const users = this.state.usage[first] ?? uses;
     if (!users.length || !to) return true;
     const follow = confirm(
-      `"${first}" is drawn by ${users.length} building tile asset${users.length > 1 ? "s" : ""}: ${describeUses(users)}.\n\n` +
-        `OK: rename it in the buildings too (when you save this config).\nCancel: rename it here only (the buildings will get an issue).`,
+      `"${first}" is drawn ${users.length} time${users.length > 1 ? "s" : ""}: ${describeUses(users)}.\n\n` +
+        `OK: rename it in the building kits too (when you save this config).\nCancel: rename it here only (the kits will get an issue).`,
     );
     const map = pending ?? new Map<string, string>();
     if (follow) {
@@ -175,7 +175,7 @@ export class AssetManagerApp implements AppContext {
     const uses = labels.flatMap((l) => this.state.usage[l] ?? []);
     if (!uses.length) return true;
     return confirm(
-      `${what}: buildings draw ${labels.length > 1 ? "these assets" : `"${labels[0]}"`}: ${describeUses(uses)}.\n` +
+      `${what}: building kits draw ${labels.length > 1 ? "these assets" : `"${labels[0]}"`}: ${describeUses(uses)}.\n` +
         `They will get an issue until the label comes back. Go on?`,
     );
   }
@@ -266,12 +266,12 @@ export class AssetManagerApp implements AppContext {
       this.renames.delete(entry);
       const changed: string[] = [];
       for (const [from, to] of renames) {
-        const { buildings } = await renameLabelInBuildings(from, to);
-        changed.push(...buildings.map((b) => `${b.name} (${b.count})`));
+        const r = await renameLabelInBuildings(from, to);
+        changed.push(...r.changed.map((b) => `${b.name} (${b.count})`));
       }
       this.setStatus(
         `Saved ${this.state.confDir}/${name}.json` +
-          (changed.length ? `; renamed in the buildings: ${changed.join(", ")}` : ""),
+          (changed.length ? `; renamed in: ${changed.join(", ")}` : ""),
       );
     } catch (error) {
       this.setStatus(`${name}: ${(error as Error).message}`, "error");

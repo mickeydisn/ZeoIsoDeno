@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by cargo_depot",
+  "pieces": {
+    "inside": {
+      "variants": [
+        { "weight": 3, "assets": [], "name": "empty" },
+        { "weight": 2, "assets": [{ "key": "crate", "keyR": 0, "h": 0 }], "name": "crate" },
+        { "weight": 1, "assets": [{ "key": "crateStrong", "keyR": 0, "h": 0 }], "name": "crate strong" },
+        { "weight": 1, "assets": [{ "key": "barrel", "keyR": 0, "h": 0 }], "name": "barrel" },
+        { "weight": 1, "assets": [{ "key": "barrels", "keyR": 0, "h": 0 }], "name": "barrels" },
+        { "weight": 1, "assets": [{ "key": "barrels_rail", "keyR": 0, "h": 0 }], "name": "barrels rail" },
+        { "weight": 1, "assets": [{ "key": "machine_barrelLarge", "keyR": 0, "h": 0 }], "name": "big barrel" }
+      ]
+    }
+  },
+  "from": { "kit": "yard_crates" }
+}

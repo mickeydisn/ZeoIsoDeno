@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Used by townhouse",
+  "pieces": {
+    "wall": { "variants": [], "rgb": [112, 118, 106], "rgbT": [96, 102, 92] },
+    "corner": { "variants": [], "rgb": [118, 124, 112], "rgbT": [90, 96, 86] },
+    "inner-corner": { "variants": [], "rgb": [106, 112, 100], "rgbT": [102, 108, 96] }
+  }
+}

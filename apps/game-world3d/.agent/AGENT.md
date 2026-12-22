@@ -216,8 +216,8 @@ size, the view, the ground mode, the effects and the city are not.
 - The city (about 2 s) and the characters stay on the centre area (tile 0).
   Its tiles are written over the chunks they cover (`overlay`), so far chunks
   show the city's roads too. Toggling the city makes a new world. Buildings
-  are real buildings: the looks of `iso-config/asset-voxel-building` (read
-  through `/asset-voxel-building/api/state` at start, sent to the workers with
+  are real buildings: those of `iso-config/building-config` (read
+  through `/building-config/api/state` at start, sent to the workers with
   the map config), grown and drawn in the worker (`buildings.ts`), one mesh
   each, lifted to the top of their level. The ones past the time budget are
   boxes 2 to 4 tiles high (× 1.2). Walls are 20 % higher than the look's
