@@ -39,6 +39,9 @@ import { History, type Piece } from "../../../libs/web/gameUi/undo.ts";
 import { alertsOf } from "../../../libs/web/gameUi/alerts.ts";
 import { newCauses, sound, workshopLoudness } from "../../../libs/web/gameUi/sound.ts";
 import { hasWindow } from "../../../libs/web/gameUi/machine.ts";
+import { readLook } from "../../../libs/web/gameUi/start/heroLook.ts";
+import type { NewGameChoice } from "../../../libs/web/gameUi/start/newGameScreen.ts";
+import { worldLink } from "./worldLink.ts";
 import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
 import { type Aim, Aiming } from "./aiming.ts";
 import { GuideSpot } from "./guideSpot.ts";
@@ -80,6 +83,8 @@ export class GameView {
   private tool: Tool | null = null;
   tutorial: TutorialView | null = null;
   private turn = 0;
+  readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
+  private chosen: NewGameChoice | null = null;
   /** La barre rapide du monde en cours, et l'historique des poses (Ctrl+Z). */
   private hotbar: Hotbar | null = null;
   private history = new History((a) => this.session?.dispatch(a) ?? []);
@@ -195,8 +200,12 @@ export class GameView {
       this.session = new GameSession(this.rules, id, this.free ? freeStore(this.store) : this.store, this.view, { start: { x: pos.x, y: pos.z }, wreck: true });
       this.session.onEvents = (events, action) => this.events(events, action);
       if (this.free) unlockAll(this.session);
+      else if (this.chosen) this.session.dispatch({ type: "difficulty", id: this.chosen.difficulty });
+      this.chosen = null;
     }
     const s = this.session;
+    const look = readLook(this.store, id);
+    worldLink(this.scene).hero(look.species, look.suit, look.accent);
     if (this.hotbar?.worldId !== id) {
       this.hotbar = new Hotbar(this.free ? freeStore(this.store) : this.store, id);
       this.history.clear();
@@ -496,6 +505,11 @@ export class GameView {
   /** Pour les menus : un outil (bâtir, sentier) est en main. */
   get hasTool(): boolean {
     return !!this.tool;
+  }
+
+  /** For the menus: the choices of the next new game, applied when it starts. */
+  prepare(choice: NewGameChoice): void {
+    this.chosen = choice;
   }
 
   /** For the menus: goes to the normal games or to the free ones (the game shown is put away first). */

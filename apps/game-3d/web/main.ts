@@ -7,6 +7,7 @@
 import { byId } from "../../../libs/web/dom.ts";
 import { fetchJson } from "../../../libs/web/http.ts";
 import { useBuildModels } from "../../../libs/web/gameUi/buildIcons.ts";
+import { hasWebGL, showProblem, watchCrashes } from "../../../libs/web/gameUi/start/errorScreen.ts";
 import { mountMenus } from "../../../libs/web/gameUi/menus.ts";
 import { actionOf, ARROWS, FIXED_KEYS, liveKeys, PLAYER_CODE } from "../../../libs/web/gameUi/settings.ts";
 import { checkRenderConf, DEFAULT_RENDER, defaultRenderConf } from "../../../libs/3d/renderConf.ts";
@@ -26,6 +27,11 @@ const MAP = "bois-vallee", CHUNKS = 16;
 const ANIMALS = { count: 20, size: 0.6 };
 
 const host = byId("scene");
+watchCrashes();
+if (!hasWebGL()) {
+  showProblem("webgl");
+  throw new Error("WebGL 2 is not available");
+}
 const scene = new Scene3D(host);
 const world = scene.world;
 let render = defaultRenderConf();

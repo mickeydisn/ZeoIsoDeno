@@ -1,0 +1,72 @@
+/** Browser trial of the player's screens. deno run -A ecrans.ts <group> [port] [shots folder] (serveur.ts already running). */
+import { checker, launch, wait } from "./lib.ts";
+
+const [group = "start", port = "8110", shots = "."] = Deno.args;
+const { check, finish, fail } = checker(group);
+const browser = await launch();
+const page = await browser.newPage();
+await page.setViewport({ width: 1400, height: 860 });
+page.on("pageerror", (e: any) => (console.log("PAGE ERROR", e.message), fail()));
+const url = `http://localhost:${port}/game-3d/`;
+const shot = (name: string) => page.screenshot({ path: `${shots}/${name}.png` as `${string}.png` });
+const click = (sel: string) => page.$eval(sel, (e: any) => e.click());
+const clickText = (text: string) =>
+  page.evaluate((t: string) => {
+    const b = [...document.querySelectorAll("button")].find((x) => x.textContent?.trim() === t && (x as HTMLElement).offsetParent);
+    b?.click();
+    return !!b;
+  }, text);
+const text = (sel: string) => page.$eval(sel, (e: any) => e.textContent ?? "");
+const js = (code: string) => page.evaluate(code);
+
+async function title() {
+  await page.goto(url, { waitUntil: "load" });
+  await page.waitForSelector(".zm-title:not([hidden])", { timeout: 120000 });
+}
+
+/** Title -> new game -> difficulty -> story skipped -> in the world. */
+async function newGame(difficulty = "normal", name = "Zed") {
+  await title();
+  await clickText("Nouvelle partie");
+  await clickText("Partie normale");
+  await clickText("Oui, recommencer");
+  await page.waitForSelector(".ng-panel", { visible: true });
+  await click(`.ng-card[data-id="${difficulty}"]`);
+  await page.$eval(".ng-name", (e: any, n: any) => (e.value = n), name);
+  await click(".ng-go");
+  await click(".zm-skip");
+  await page.waitForFunction("globalThis.__jeu?.session && globalThis.__w3d.mode === 'player' && !globalThis.__w3d.busy", { timeout: 90000 });
+  await wait(1500);
+}
+
+const groups: Record<string, () => Promise<void>> = {
+  async start() {
+    await title();
+    await js("localStorage.clear()");
+    await title();
+    await clickText("Nouvelle partie");
+    await clickText("Partie normale");
+    await page.waitForSelector(".ng-panel", { visible: true });
+    check("4 difficulty cards", (await page.$$(".ng-card")).length === 4);
+    await click('.ng-card[data-id="hard"]');
+    await page.$eval(".ng-name", (e: any) => (e.value = "Zed"));
+    await shot("start-new");
+    await click(".ng-go");
+    await click(".zm-skip");
+    await page.waitForFunction("globalThis.__jeu?.session && globalThis.__w3d.mode === 'player'", { timeout: 90000 });
+    await wait(2000);
+    check("difficulty in the state", await js("globalThis.__jeu.session.state.difficulty") === "hard");
+    await js("globalThis.__jeu.session.save()");
+    await title();
+    check("where I was", (await text(".zm-meta")).includes("Zed"), await text(".zm-meta"));
+    await shot("start-where");
+    await js("Object.keys(localStorage).filter(k => k.startsWith('zeoiso-partie')).forEach(k => localStorage.setItem(k, '{broken'))");
+    await title();
+    check("damaged save screen", !!(await page.$(".er-box")));
+    await shot("start-damaged");
+  },
+};
+
+await groups[group]();
+await browser.close();
+finish();
