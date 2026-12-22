@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "industry",
+  "style": "lowpoly",
+  "description": "Age 6: a steam hammer and its red flywheel, parts (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "atelier_machines"
+  }
+}

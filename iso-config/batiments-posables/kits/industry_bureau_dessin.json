@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "industry",
+  "style": "lowpoly",
+  "description": "Age 6: a brick house, blue drawing boards, brass compasses, rolled plans (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "bureau_dessin"
+  }
+}
