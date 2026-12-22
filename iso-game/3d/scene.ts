@@ -108,7 +108,7 @@ export class Scene3D {
     this.renderer.debug.checkShaderErrors = false;
     addWallTexture(this.realMaterial);
     // the pictures of the buildings come in behind the title (the drawn patterns stay until then)
-    loadTexturePack(this.renderer, "/game-3d/textures");
+    loadTexturePack(this.renderer, "textures"); // beside the page, on the site as in the player build
     host.appendChild(this.renderer.domElement);
     this.scene.background = new THREE.Color(SKY);
     useFilmLight(this.renderer);
