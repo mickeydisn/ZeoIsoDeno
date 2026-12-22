@@ -110,6 +110,13 @@ function freeHomes(c: Ctx): Placed[] {
   return out;
 }
 
+/** Seconds until the next citizen: the appeal of the built decorations (not kept in the state) shortens it. */
+function arrivalDelay(c: Ctx): number {
+  const set = c.rules.settings;
+  const appeal = c.s.placed.reduce((n, p) => n + (p.built ? buildOf(c.rules, p.build)?.appeal ?? 0 : 0), 0);
+  return set.arrivalEvery * (1 - Math.min(set.appealCap, appeal / 100));
+}
+
 function arrivals(c: Ctx) {
   const s = c.s;
   const fire = s.placed.some((p) => p.built && buildOf(c.rules, p.build)?.role === "fire");
@@ -119,7 +126,7 @@ function arrivals(c: Ctx) {
     return;
   }
   const set = c.rules.settings;
-  if (s.arrivalAt === null) s.arrivalAt = s.time + (s.citizens.length === 0 ? set.arrivalFirst : set.arrivalEvery);
+  if (s.arrivalAt === null) s.arrivalAt = s.time + (s.citizens.length === 0 ? set.arrivalFirst : arrivalDelay(c));
   if (s.time < s.arrivalAt) return;
   const home = freeHome(c);
   s.arrivalAt = null;

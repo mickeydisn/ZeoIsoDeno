@@ -95,6 +95,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dropSeconds: 1,
   arrivalFirst: 8,
   arrivalEvery: 120,
+  appealCap: 0.3,
   arrivalDistance: 24,
   windowSeconds: 60,
   bridgeMax: 16,
@@ -103,7 +104,7 @@ export const DEFAULT_SETTINGS: Settings = {
   names: ["Ama", "Tolo"],
 };
 
-const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "school", "nursery", "other"];
+const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "school", "nursery", "decor", "other"];
 
 // ---------- small readers ----------
 
@@ -197,7 +198,8 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       arrivalDistance: r.num(s.arrivalDistance, "settings.arrivalDistance", d.arrivalDistance, 1, 500),
       windowSeconds: r.num(s.windowSeconds, "settings.windowSeconds", d.windowSeconds, 5, 3600),
       bridgeMax: Math.floor(r.num(s.bridgeMax, "settings.bridgeMax", d.bridgeMax, 1, 500)),
-      // these two came later: a file without them takes the default quietly
+      // these came later: a file without them takes the default quietly
+      appealCap: s.appealCap === undefined ? d.appealCap : r.num(s.appealCap, "settings.appealCap", d.appealCap, 0, 0.3),
       teachSeconds: s.teachSeconds === undefined ? d.teachSeconds : r.num(s.teachSeconds, "settings.teachSeconds", d.teachSeconds, 0.5, 600),
       mealSeconds: s.mealSeconds === undefined ? d.mealSeconds : r.num(s.mealSeconds, "settings.mealSeconds", d.mealSeconds, 10, 36000),
       names: Array.isArray(s.names) && s.names.length && s.names.every((n) => typeof n === "string" && n)
@@ -351,6 +353,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       const x = isObject(e.rite) ? e.rite : {};
       b.rite = { every: r.num(x.every, `${w}.rite.every`, 120, 5, 3600) };
     }
+    if (e.appeal !== undefined) b.appeal = r.num(e.appeal, `${w}.appeal`, 1, 1, 100);
     if (e.needWater !== undefined) b.needWater = e.needWater === true;
     if (e.salvage !== undefined) b.salvage = r.stacks(e.salvage, `${w}.salvage`, itemIds);
     if (role === "school" && !b.school) r.bad(w, "a school needs `school`");
@@ -874,6 +877,7 @@ export function formatRules(rules: Rules): string {
       near: b.near,
       aura: b.aura,
       rite: b.rite,
+      appeal: b.appeal,
       salvage: b.salvage,
     })),
     objectives: rules.objectives,

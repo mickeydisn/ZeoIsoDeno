@@ -25,6 +25,7 @@
     "arrivalDistance": 24,
     "windowSeconds": 60,
     "bridgeMax": 16,
+    "appealCap": 0.3,
     "teachSeconds": 6,
     "mealSeconds": 180,
     "names": ["Ama", "Tolo", "Kira", "Bran", "Isel", "Nuru"]
