@@ -61,6 +61,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Game",
   },
   {
+    id: "add-asset",
+    icon: "🧭",
+    name: "Add an asset",
+    path: "/home/add-asset.html",
+    hint: "Step by step, from a picture to the game",
+    section: "Asset",
+  },
+  {
     id: "asset-manager",
     icon: "🗂️",
     name: "Asset Manager",
