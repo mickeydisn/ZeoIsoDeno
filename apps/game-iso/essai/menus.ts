@@ -1,6 +1,6 @@
 /**
  * Browser trial: every menu of the 2D page opened and used, on a desktop and on a 390x800 touch screen.
- *   deno run -A --no-lock menus.ts     (the server of serveur.ts on port 8105)
+ *   deno run -A --no-lock menus.ts     desktop|phone   (the server of serveur.ts on port 8105)
  */
 import { check, finish, launch, openPage, type Session, VIEWS, wait } from "./outils.ts";
 
@@ -19,7 +19,8 @@ const inWindow = (s: Session, selector: string) =>
     return !!r && r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1;
   }, selector);
 
-for (const view of Object.keys(VIEWS) as (keyof typeof VIEWS)[]) {
+// one view per run keeps a run under 5 minutes: menus.ts desktop | phone
+for (const view of (Deno.args.length ? Deno.args : Object.keys(VIEWS)) as (keyof typeof VIEWS)[]) {
   console.log(`--- ${view}`);
   const s = await openPage(browser, view);
   await s.load();

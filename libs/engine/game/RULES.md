@@ -72,7 +72,7 @@ All of it is optional: a rules file without these entries behaves as before.
 | The pad takes every repaired part and `launch.needs`; countdown, figures, film | `ending.ts` | `tests/ending_test.ts` |
 | Never a dead end: each part and launch need has a source | `origin.ts`, `worldRules.ts` | `tests/ending_test.ts`, `apps/game-rules/tests/world_test.ts` |
 | Several worlds in one save text | `worldSave.ts` | `tests/ending_test.ts` |
-| After the launch: travel with a limited cargo, cargo flights, the other worlds frozen in `state.worlds`; each planet filters the rules (`rulesOn`) | `planets.ts`, `planetRules.ts` | `tests/planets_test.ts` |
+| After the launch: travel with a limited cargo, cargo flights, the other worlds frozen in `state.worlds`; each planet filters the rules (`rulesOn`) | `planets.ts`, `planetRules.ts` | `apps/game-rules/tests/planets_test.ts` |
 
 ## Life systems (difficulty, weather, night, needs, builders, prefabs, far crowds)
 

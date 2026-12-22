@@ -226,7 +226,7 @@ Deno.test("quêtes : les objectifs du fichier, faits, en cours, à venir ; l'âg
   s.state.done = [];
   let q = questsOf(s.state, rules);
   // toutes les quêtes du fichier, chacune une fois, en chaînes
-  assertEquals(q.map((x) => x.id).sort(), rules.objectives.map((o) => o.id).sort());
+  assertEquals(q.map((x) => x.id).sort(), rules.objectives.filter((o) => !o.planet).map((o) => o.id).sort()); // those of the other planets are not shown at home
   for (const line of ["minute", "long", "phase"] as const) assertEquals(q.filter((x) => x.line === line && x.state === "now").length, 1, line);
   assertEquals(q.find((x) => x.line === "minute" && x.state === "now")!.id, chainOf(rules, "minute")[0].id);
   assert(q.filter((x) => x.line === "minute" && x.state === "later").length > 5);

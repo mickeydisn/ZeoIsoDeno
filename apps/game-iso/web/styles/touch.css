@@ -33,3 +33,11 @@
   /* narrow screens: the dialog and the minimap use the whole width */
   dialog { width: 100vw; }
 }
+
+/* Narrow screen (phone held upright): every tab stays on screen; a swipe or a tap changes tab, so no arrows. */
+@media (max-width: 600px) {
+  #HeadMenuIcons { width: 100vw; gap: 0; }
+  #HeadMenuIcons .hm-label.nav { display: none; }
+  #HeadMenuIcons .hm-label { margin: 0; --menu-active-scale: 1.1; }
+  #infoCell { flex-wrap: wrap; justify-content: center; max-width: 96vw; max-height: 35vh; overflow: auto; }
+}
