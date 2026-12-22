@@ -58,6 +58,14 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Game",
   },
   {
+    id: "game-world3d",
+    icon: "🏔️",
+    name: "3D World",
+    path: "/game-world3d/",
+    hint: "Create a new world and walk it in 3D",
+    section: "Game",
+  },
+  {
     id: "game-rules",
     icon: "📜",
     name: "Game Rules",
@@ -164,36 +172,6 @@ export const APP_LINKS: readonly AppLink[] = [
   },
 ];
 
-/** An app of an optional part of the server (iso-3d/), not in APP_LINKS. */
-export interface ExtraApp extends AppLink {
-  /** APP_LINKS id it follows in the menu. */
-  after: string;
-  /** Label of its button on the home page. */
-  hero?: string;
-  /** URL that plays the game with the current rules. */
-  game?: string;
-}
-
-/** Route of the main server that lists the optional apps. */
-export const EXTRA_APPS_URL = "/api/apps";
-
-/** The optional apps: [] without them, or without the main server. */
-export async function extraApps(): Promise<ExtraApp[]> {
-  try {
-    const res = await fetch(appHref(EXTRA_APPS_URL));
-    return res.ok ? await res.json() : [];
-  } catch {
-    return [];
-  }
-}
-
-/** APP_LINKS with each optional app after the one it names. */
-export function withExtraApps(extra: readonly ExtraApp[]): AppLink[] {
-  const links = [...APP_LINKS];
-  for (const app of extra) links.splice(links.findIndex((a) => a.id === app.after) + 1, 0, app);
-  return links;
-}
-
 /** URL of an app: same origin on the main server, else the main server's port. */
 export function appHref(
   path: string,
@@ -265,32 +243,26 @@ export function mountAppNav(current: string): void {
     ),
     h("span", { class: "app-link-name" }, HOME_LINK.name),
   ));
-  const home = menu.firstElementChild!;
-  const fill = (links: readonly AppLink[]) => {
-    menu.replaceChildren(home);
-    for (const section of APP_SECTIONS) {
-      menu.append(h("div", { class: "app-nav-sec" }, section));
-      for (const app of links.filter((a) => a.section === section)) {
-        const isCurrent = app.id === current;
-        menu.append(h(
-          "a",
-          {
-            class: isCurrent ? "app-link is-current" : "app-link",
-            href: isCurrent ? "./" : appHref(app.path),
-            attrs: isCurrent ? { "aria-current": "page" } : {},
-          },
-          h(
-            "span",
-            { class: "app-link-icon", attrs: { "aria-hidden": "true" } },
-            app.icon,
-          ),
-          h("span", { class: "app-link-name" }, app.name),
-        ));
-      }
+  for (const section of APP_SECTIONS) {
+    menu.append(h("div", { class: "app-nav-sec" }, section));
+    for (const app of APP_LINKS.filter((a) => a.section === section)) {
+      const isCurrent = app.id === current;
+      menu.append(h(
+        "a",
+        {
+          class: isCurrent ? "app-link is-current" : "app-link",
+          href: isCurrent ? "./" : appHref(app.path),
+          attrs: isCurrent ? { "aria-current": "page" } : {},
+        },
+        h(
+          "span",
+          { class: "app-link-icon", attrs: { "aria-hidden": "true" } },
+          app.icon,
+        ),
+        h("span", { class: "app-link-name" }, app.name),
+      ));
     }
-  };
-  fill(APP_LINKS);
-  void extraApps().then((extra) => extra.length && fill(withExtraApps(extra)));
+  }
 
   const nav = h(
     "nav",

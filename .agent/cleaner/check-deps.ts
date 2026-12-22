@@ -65,8 +65,6 @@ function rule(a: string, b: string, f: string): string | null {
   const top = (m: string) => m.split("/")[0];
   // R16: the 2D never needs the 3D. Only the voxel editors may use libs/3d-web (optional preview).
   if (is3d(b) && !is3d(a)) {
-    // The one exception (STRUCTURE-GOAL.md): the composition root loads iso-3d/serve3d.ts, only if it is there.
-    if (f === "webServer.ts" && b.startsWith("iso-3d/")) return null;
     return VOXEL_APPS.includes(a) && b === "libs/3d-web" ? null : "R16 2D never imports 3D";
   }
   // R16: inside the 3D side.
