@@ -2,11 +2,12 @@
 import { INDUSTRY } from "./industry.ts";
 import { MOVING } from "./moving.ts";
 import { RAILWAY } from "./railway.ts";
+import { SIGNAL } from "./signal.ts";
 import type { LaterSpec } from "./spec.ts";
 
 export type { LaterSpec } from "./spec.ts";
 
-export const LATER: LaterSpec[] = [...INDUSTRY, ...RAILWAY, ...MOVING];
+export const LATER: LaterSpec[] = [...INDUSTRY, ...RAILWAY, ...SIGNAL, ...MOVING];
 
 /** Colour shades of the later ages, one per variant: brick, roof slate, white panels. */
 export const LATER_COLORS = {
