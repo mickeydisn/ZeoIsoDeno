@@ -72,6 +72,17 @@ Deno.test("trains: refused without rail, room or age", () => {
   assertEquals(why(act({ ...s, age: 3 }, { type: "rail", op: "station", x: 3, y: 0 }).events) !== undefined, true);
 });
 
+Deno.test("trains: taking a train or a station away gives back what it cost", () => {
+  let s = world(ring(0, 0, 20, 10)), a: number;
+  const total = (w: GameState, id: string) => (w.placed[0].store.find((x) => x.id === id)?.n ?? 0) + w.inventory.slots.reduce((n, x) => n + (x.id === id ? x.n : 0), 0);
+  const [wood, iron] = [total(s, "wood"), total(s, "iron")];
+  [s, a] = station(s, 10, 0);
+  s = run(s, { type: "rail", op: "train", station: a, wagons: 2 });
+  s = run(s, { type: "rail", op: "removeTrain", id: s.rail!.trains[0].id });
+  s = run(s, { type: "rail", op: "removeStation", id: a });
+  assertEquals([total(s, "wood"), total(s, "iron")], [wood, iron]);
+});
+
 Deno.test("trains: saved, and loaded the same; an older save has none", () => {
   let s = world(ring(0, 0, 20, 10)), a: number;
   [s, a] = station(s, 10, 0);

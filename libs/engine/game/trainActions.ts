@@ -3,7 +3,8 @@ import type { Ctx } from "./ctx.ts";
 import { tileKey } from "./graph.ts";
 import { connected, type Net, railNet, xyOf } from "./railNet.ts";
 import { nameOf, unlockOf } from "./rules.ts";
-import { lacking, spend } from "./stock.ts";
+import { add } from "./inventory.ts";
+import { lacking, spend, toReserves } from "./stock.ts";
 import { holds, lengthOf } from "./trains.ts";
 import type { Rail, RailOp, Station, Train } from "./trainTypes.ts";
 import type { GameState, Rules, Stack, Why } from "./types.ts";
@@ -45,6 +46,24 @@ function pay(c: Ctx, cost: Stack[]): Why | null {
   return null;
 }
 
+const priceOf = (wagons: number): Stack[] => [...TRAIN_COSTS.loco, ...TRAIN_COSTS.wagon.map((x) => ({ id: x.id, n: x.n * wagons }))].reduce<Stack[]>((all, x) => {
+  const same = all.find((y) => y.id === x.id);
+  if (same) same.n += x.n;
+  else all.push({ ...x });
+  return all;
+}, []);
+
+/** Gives back what was paid and what was carried: the bag, then the reserves (nothing is counted as made). */
+function refund(c: Ctx, goods: Stack[]): Why | null {
+  for (const st of goods) {
+    if (st.n <= 0) continue;
+    const r = add(c.s.inventory, c.rules.items, st.id, st.n);
+    c.s.inventory = r.inv;
+    if (r.left > 0 && toReserves(c, st.id, r.left) < r.left) return { code: "bag_full" };
+  }
+  return null;
+}
+
 /** Why trains are not open yet, or null. */
 export function railClosed(s: GameState, rules: Rules): Why | null {
   if (s.age < TRAIN_AGE) return { code: "age_low", vars: { build: "Train" } };
@@ -68,6 +87,9 @@ export function railAction(c: Ctx, a: RailOp): Why | null {
     const name = a.name?.trim().slice(0, 24) || NAMES[rail.stations.length % NAMES.length];
     rail.stations.push({ id: nextId, name, x: a.x, y: a.y });
   } else if (a.op === "removeStation") {
+    if (!rail.stations.some((x) => x.id === a.id)) return unknown;
+    const no = refund(c, TRAIN_COSTS.station);
+    if (no) return no;
     rail.stations = rail.stations.filter((x) => x.id !== a.id);
     for (const t of rail.trains) Object.assign(t, { stops: t.stops.filter((x) => x.station !== a.id), stop: 0, waiting: false });
   } else if (a.op === "train") {
@@ -82,18 +104,15 @@ export function railAction(c: Ctx, a: RailOp): Why | null {
     const line = connected(net, head);
     const used = rail.trains.filter((t) => t.tiles.some((k) => line.has(k))).reduce((n, t) => n + lengthOf(t), 0);
     if (rail.trains.length && used + lengthOf({ wagons }) > line.size / 2) return { code: "line_full" };
-    const no = pay(c, [TRAIN_COSTS.loco[0], ...TRAIN_COSTS.wagon.map((x) => ({ id: x.id, n: x.n * wagons }))].reduce<Stack[]>((all, x) => {
-      const same = all.find((y) => y.id === x.id);
-      if (same) same.n += x.n;
-      else all.push({ ...x });
-      return all;
-    }, []));
+    const no = pay(c, priceOf(wagons));
     if (no) return no;
     const at = tiles.length - 1;
     rail.trains.push({ id: nextId, wagons, tiles, at, clear: at, speed: 0, cargo: [], coal: 0, stops: [], stop: 0, waiting: false, waited: 0, acc: 0 });
   } else if (!train) {
     return unknown;
   } else if (a.op === "removeTrain") {
+    const no = refund(c, [...priceOf(train.wagons), { id: "coal", n: Math.floor(train.coal) }, ...train.cargo]);
+    if (no) return no;
     rail.trains = rail.trains.filter((t) => t !== train);
   } else if (a.op === "schedule") {
     const ok = Array.isArray(a.stops) && a.stops.length <= 8 && a.stops.every((x) => rail.stations.some((y) => y.id === x.station) && ["full", "empty", "time"].includes(x.until));
