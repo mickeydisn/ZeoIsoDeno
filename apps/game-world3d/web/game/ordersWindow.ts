@@ -3,6 +3,7 @@
  * The window of the capsule's orders (key O) and the small button that opens it. It lists the orders, shows the pace
  * of the one taken, then the three plans of a fulfilled one. It only reads the state and asks for actions.
  */
+import { keyName } from "./settings.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { offeredPlans, openOrders } from "@iso-engine/game/objectives.ts";
 import { nameOf, orderOf, unlockOf } from "@iso-engine/game/rules.ts";
@@ -88,7 +89,7 @@ export class OrdersUi {
     if (this.mini.dataset.text !== mini) {
       this.mini.dataset.text = mini;
       this.mini.hidden = !mini;
-      this.mini.textContent = `${mini} (O)`;
+      this.mini.textContent = `${mini} (${keyName("commandes")})`;
     }
     if (!this.isOpen || !rules || !s) return;
     const sign = JSON.stringify([key, o?.id, open.map((x) => x.id)]);

@@ -8,15 +8,13 @@ import { h } from "../../../../libs/web/dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { iconUrl } from "./icons.ts";
-import { keyLabel, loadSettings } from "./settings.ts";
+import { keyName } from "./settings.ts";
 import { type Guide, guide } from "./tutorial.ts";
 
 type Say = (code: string, vars?: Record<string, string | number>) => string;
 
 /** Where the page remembers that the tutorial was left or finished. */
 export const TUTORIAL_KEY = "zeoiso-tuto";
-/** The letters of a French keyboard, when the browser does not tell those of the real one. */
-const AZERTY = new Map([["KeyW", "Z"], ["KeyA", "Q"], ["KeyQ", "A"]]);
 const EDGE = 70;
 
 export class TutorialView {
@@ -24,7 +22,6 @@ export class TutorialView {
   readonly arrow = h("div", { class: "jeu-tuto-arrow", hidden: true }, h("i", {}));
   /** The light round the squares: a rule of style, so that it stays when a window draws its squares again. */
   private light = h("style", {});
-  private layout: { get(code: string): string | undefined } = AZERTY;
   private key = "";
   private walked = 0;
   private last: { x: number; y: number } | null = null;
@@ -32,8 +29,6 @@ export class TutorialView {
 
   constructor(private rules: Rules, private say: Say, private store: Storage) {
     this.root.addEventListener("click", (e) => (e.target as HTMLElement).closest("[data-leave]") && this.leave());
-    const board = (navigator as unknown as { keyboard?: { getLayoutMap(): Promise<Map<string, string>> } }).keyboard;
-    board?.getLayoutMap().then((m) => (this.layout = m), () => {});
     document.head.append(this.light);
   }
 
@@ -89,7 +84,7 @@ export class TutorialView {
   }
 
   private keyOf(id: string): string[] {
-    const { keys } = loadSettings(this.store).settings, of = (a: string) => keyLabel(keys[a], this.layout);
+    const of = keyName;
     if (id === "move") return ["avancer", "gauche", "reculer", "droite"].map(of);
     return id === "click" ? [this.say("tuto_click")] : [of(id)];
   }

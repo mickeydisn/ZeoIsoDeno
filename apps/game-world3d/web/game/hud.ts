@@ -6,6 +6,7 @@
  * It only shows what it is given and calls back what the player asks: it never changes the game itself.
  * Texts come from the rules file (`say`), never from here.
  */
+import { ACTIONS, keyName } from "./settings.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
@@ -87,11 +88,7 @@ export class Hud {
   private alertT = 1;
 
   constructor(host: HTMLElement, private rules: Rules, private say: Say, private on: HudHandlers) {
-    this.keys.append(h("b", {}, "H"), ` : ${say("ui_help")}`);
-    for (const line of say("ui_help_keys").split(" | ")) {
-      const [key, what] = line.split(" = ");
-      this.help.append(h("kbd", {}, key), h("span", {}, what));
-    }
+    this.showHelpKey();
     this.bagWin = new BagWindow(rules, say, {
       build: (id) => this.on.build(id),
       path: () => this.on.path(),
@@ -166,12 +163,31 @@ export class Hud {
   /** Key H: the list of the keys. */
   toggleHelp(): void {
     this.help.hidden = !this.help.hidden;
+    if (!this.help.hidden) this.drawHelp();
+  }
+
+  private showHelpKey(): void {
+    this.keys.replaceChildren(h("b", {}, keyName("aide")), ` : ${this.say("ui_help")}`);
+  }
+
+  /** The list of the keys, as the player has set them. */
+  private drawHelp(): void {
+    const row = (key: string, what: string) => [h("kbd", {}, key), h("span", {}, what)];
+    this.help.replaceChildren(
+      ...ACTIONS.filter((a) => !a.editorOnly && !/^case/.test(a.id)).flatMap((a) => row(keyName(a.id), a.label)),
+      ...row(`${keyName("case1")} à ${keyName("case9")}`, "Barre rapide (Maj : y ranger l'outil)"),
+      ...row("Clic tenu", "Récolter, bâtir, poser"),
+      ...row("Clic droit", "Retirer"),
+      ...row("Ctrl + clic", "Remplir ou vider un bâtiment"),
+      ...row("Molette", "Zoom"),
+      ...row("Échap", "Fermer, pause"),
+    );
   }
 
   /** The tool in the player's hand: a building's id, "path", or null. */
   setTool(tool: string | null): void {
     this.tool = tool;
-    if (tool === null) this.keys.replaceChildren(h("b", {}, "H"), ` : ${this.say("ui_help")}`);
+    if (tool === null) this.showHelpKey();
     else this.keys.textContent = this.say(tool === "path" ? "ui_path_help2" : "ui_build_help");
     if (this.state) {
       this.hotbarView.render(this.hotbar, this.tool, this.state);

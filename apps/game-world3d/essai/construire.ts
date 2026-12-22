@@ -46,6 +46,15 @@ try {
     const q = new T(x, y, z).project(s.camera), r = document.querySelector("canvas")!.getBoundingClientRect();
     return { x: ((q.x + 1) / 2) * r.width + r.left, y: ((1 - q.y) / 2) * r.height + r.top };
   }, x, z);
+  // a site is built by holding the click on it
+  const holdSite = async () => {
+    const c: any = await p.evaluate(() => { const s = (globalThis as any).__jeu.site(); return s && { x: s.cells[0].x + 0.5, z: s.cells[0].y + 0.5 }; });
+    if (!c) return;
+    const q: any = await at(c.x, c.z);
+    await p.mouse.move(q.x, q.y);
+    await wait(200);
+    await p.mouse.down();
+  };
   const st = () => ev(() => JSON.parse(JSON.stringify((globalThis as any).__jeu.session.state)));
   const put = async (id: string, x: number, z: number, name = "") => {
     await p.keyboard.press("KeyB"); // a click on a building closes the window: B opens it again
@@ -78,12 +87,12 @@ try {
   for (const [x, z] of [[X + 3, Y + 2.5], [X + 6.5, Y + 2.5]]) {
     await ev((x: number, z: number) => (globalThis as any).__w3d.player.spawn(x, z), x, z);
     await wait(500);
-    await p.keyboard.down("KeyE");
+    await holdSite();
     for (let i = 0; i < 40; i++) {
       await wait(400);
       if (await ev(() => !(globalThis as any).__jeu.site())) break;
     }
-    await p.keyboard.up("KeyE");
+    await p.mouse.up();
   }
   await ev((x: number, z: number) => (globalThis as any).__w3d.player.spawn(x, z), X + 4.5, Y + 3.5);
   await wait(900);

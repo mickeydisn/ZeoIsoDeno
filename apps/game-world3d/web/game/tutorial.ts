@@ -85,7 +85,7 @@ export function guide(s: GameState, rules: Rules, walked: number, tool: string |
     return { ...g, text: "tuto_gather", keys: ["click"], item: made ? made.in.find((c) => count(s.inventory, c.id) < c.n)!.id : item };
   };
 
-  if (st.id === "capsule") return { ...g, keys: ["sac"], place: s.placed.find((p) => p.build === rules.start?.wreck?.build)?.id };
+  if (st.id === "capsule") return { ...g, keys: ["click"], place: s.placed.find((p) => p.build === rules.start?.wreck?.build)?.id };
   if (st.id === "walk") return { ...g, keys: ["move", "courir"] };
   if (st.gather) {
     const have = Math.min(st.gather.n, s.stats.produced[st.gather.id] ?? 0);
@@ -97,7 +97,7 @@ export function guide(s: GameState, rules: Rules, walked: number, tool: string |
   }
   if (st.build) {
     const site = s.placed.find((p) => p.build === st.build && !p.built);
-    if (site) return { ...g, text: "tuto_site", keys: ["sac"], place: site.id };
+    if (site) return { ...g, text: "tuto_site", keys: ["click"], place: site.id };
     const missing = lacks(buildOf(rules, st.build)?.cost ?? []);
     if (missing) return gather(missing.id);
     if (tool === st.build) return { ...g, text: `tuto_${st.id}_where`, keys: ["click", "tourner"] };

@@ -17,14 +17,28 @@ try {
   await wait(3000);
   const card = () => p.evaluate(() => ({ title: document.querySelector(".jeu-tuto .head b")?.textContent, text: document.querySelector(".jeu-tuto p")?.textContent, keys: [...document.querySelectorAll(".jeu-tuto kbd")].map((k) => k.textContent) }));
   const st = () => p.evaluate(() => { const s = (globalThis as any).__jeu.session.state; return { capsule: s.placed.filter((q: any) => q.build === "capsule").length, bag: Object.fromEntries(["nail", "rope", "torch", "bread", "fiber"].map((id) => [id, s.inventory.slots.filter((x: any) => x.id === id).reduce((n: number, x: any) => n + x.n, 0)])), done: s.done }; });
+  const at = (x: number, z: number) => p.evaluate((x: number, z: number) => {
+    const s = (globalThis as any).__w3d, T = s.camera.position.constructor, y = s.world.groundAt(x, z).y;
+    const q = new T(x, y, z).project(s.camera), r = document.querySelector("canvas")!.getBoundingClientRect();
+    return { x: ((q.x + 1) / 2) * r.width + r.left, y: ((1 - q.y) / 2) * r.height + r.top };
+  }, x, z);
+  // a site is built by holding the click on it
+  const holdSite = async () => {
+    const c: any = await p.evaluate(() => { const s = (globalThis as any).__jeu.site(); return s && { x: s.cells[0].x + 0.5, z: s.cells[0].y + 0.5 }; });
+    if (!c) return;
+    const q: any = await at(c.x, c.z);
+    await p.mouse.move(q.x, q.y);
+    await wait(200);
+    await p.mouse.down();
+  };
   let k: any = await card(), s: any = await st();
   c.check("depart : la capsule est a cote du joueur", s.capsule === 1, s);
   c.check("le tutoriel commence par la capsule", k.title === "Ta capsule" && /fouiller/.test(k.text ?? ""), k);
-  c.check("la carte nomme la touche de travail (E)", k.keys.includes("E"), k);
+  c.check("la carte montre le clic", k.keys.includes("Clic"), k);
   await p.screenshot({ path: `${out}/depart-800.png` as any });
-  await p.keyboard.down("KeyE");
+  await holdSite();
   await wait(11000); // the search takes 8 s
-  await p.keyboard.up("KeyE");
+  await p.mouse.up();
   await wait(800);
   s = await st(); k = await card();
   c.check("la capsule a disparu", s.capsule === 0, s);
