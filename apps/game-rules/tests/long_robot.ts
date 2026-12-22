@@ -15,7 +15,7 @@ import { count } from "@iso-engine/game/inventory.ts";
 import { Bot, type Plant } from "./bot.ts";
 import { playFirstGame } from "./game1.ts";
 import { buildWhenReady, playAge2 } from "./game2.ts";
-import { readGameText } from "../../../libs/server/gameRules.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const mins = (t: number) => (t / 60).toFixed(1);
 const LIMIT = { seconds: Infinity }; // the end of the game the robot plays (set from the argument)

@@ -1,14 +1,14 @@
 /**
  * The graph of the configs (not only of their domains): which config reads which.
  *
- *   const graph = new ConfigGraph(entries, reads);
+ *   const graph = new ConfigGraph(entries, reads, domains);
  *   graph.downstream("asset-sheet-editor/perso")  -> ["asset-composer/perso", "asset-manager/PersoCity", ...]
  *
  * Generic: `reads` says what a config of each domain reads. The project's is
  * `configGraph(entries)` (@iso-engine/registry/configGraph.ts), the only place that knows every domain.
  * Pure: the pipeline (server) and the UIs (to show what a change touches) use it.
  */
-import { CONFIG_DOMAIN_IDS, type ConfigDomainId, domainInfo } from "./pipeline.ts";
+import type { ConfigDomainId, ConfigDomains } from "./pipeline.ts";
 
 /** "<domain>/<name>". */
 export type ConfigKey = `${ConfigDomainId}/${string}`;
@@ -40,7 +40,8 @@ export class ConfigGraph {
   readonly readBy = new Map<ConfigKey, Set<ConfigKey>>();
   private readonly order: ConfigKey[];
 
-  constructor(entries: GraphEntry[], reads: ConfigReads) {
+  constructor(entries: GraphEntry[], reads: ConfigReads, domains: ConfigDomains) {
+    const ids = Object.keys(domains);
     for (const e of entries) {
       const k = configKey(e.domain, e.name);
       this.reads.set(k, new Set());
@@ -50,7 +51,7 @@ export class ConfigGraph {
       const k = configKey(e.domain, e.name);
       const found = reads[e.domain]?.(e, entries) ?? "all";
       const ups = found === "all"
-        ? entries.filter((u) => domainInfo(e.domain).dependsOn.includes(u.domain)).map((u) => configKey(u.domain, u.name))
+        ? entries.filter((u) => domains[e.domain].dependsOn.includes(u.domain)).map((u) => configKey(u.domain, u.name))
         : found;
       for (const u of ups) {
         this.reads.get(k)!.add(u);
@@ -58,7 +59,7 @@ export class ConfigGraph {
       }
     }
     // Pipeline order, then by name: an upstream config always comes first.
-    const rank = (k: ConfigKey) => CONFIG_DOMAIN_IDS.indexOf(parseKey(k).domain);
+    const rank = (k: ConfigKey) => ids.indexOf(parseKey(k).domain);
     this.order = [...this.reads.keys()].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   }
 

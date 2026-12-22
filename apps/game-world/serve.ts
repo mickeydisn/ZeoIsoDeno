@@ -15,7 +15,7 @@
 import type { Router } from "https://deno.land/x/oak/mod.ts";
 import { defineWebApp } from "../../libs/server/webApp.ts";
 import { addWorldRoutes } from "../../libs/server/world/worldFiles.ts";
-import { addAssetRoutes } from "../../libs/server/assetRoutes.ts";
+import { addAssetRoutes } from "../../libs/server/asset/assetRoutes.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { mapRouter } from "../../libs/server/world/mapRouter.ts";
 

@@ -6,10 +6,10 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { Application, Router } from "https://deno.land/x/oak/mod.ts";
-import { CONFIG_HANDLERS } from "../../../libs/server/config/domains.ts";
+import { CONFIG_HANDLERS } from "../../../libs/server/registry.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { checkPhases, formatPhase, needsOf, phaseOrder } from "@iso-engine/game/phases.ts";
-import { readGameText, readRules } from "../../../libs/server/gameRules.ts";
+import { readGameText, readRules } from "../../../libs/server/rules/gameRules.ts";
 import { addGameRulesRoutes } from "../configFiles.ts";
 
 Deno.test("game rules file: 0 problem on the real ages, and their text is the stable one", async () => {

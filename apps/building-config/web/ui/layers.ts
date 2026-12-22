@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /** A card for each layer of the graph: its 2D kit, its 3D kit and their colours. */
 import { formatSufix, parseSufix, SUFIX_NEUTRAL, type SufixValues } from "@iso-engine/asset/sufix.ts";
-import { canStack } from "@iso-engine/asset/voxelBuilding/relations.ts";
+import { canStack } from "@iso-engine/generator/voxelBuilding/relations.ts";
 import { coverOf, layerOf } from "@iso-engine/generator/building/assemble/assemble.ts";
 import { kitRole } from "@iso-engine/generator/building/assemble/kit2d.ts";
 import { pieceOf } from "@iso-engine/generator/building/assemble/pieces.ts";

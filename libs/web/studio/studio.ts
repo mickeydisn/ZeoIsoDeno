@@ -12,7 +12,7 @@ import type { ModelConf } from "@iso-engine/asset/voxelEnv/types.ts";
 import { type BuildingFiles, type BuildingLibrary, readLibrary } from "@iso-engine/generator/building/assemble/library.ts";
 import { mountAppNav } from "../appNav.ts";
 import { mountHelpToggle, rememberSections } from "../appShell.ts";
-import { AssetImages } from "../assetStack.ts";
+import { AssetImages } from "../asset/assetStack.ts";
 import { configClient } from "../configClient.ts";
 import { h, isTyping, readLocal, warnBeforeUnload, writeLocal } from "../dom.ts";
 import { JsonHistory } from "../history.ts";

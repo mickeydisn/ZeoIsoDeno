@@ -37,9 +37,9 @@ mounted like the others).
 ## How it hooks into your tools
 
 - **Map generator** (`libs/engine/generator/map/`): the game reads the world through `ChunkWorld` as before. New in the map config: `deposits` (veins of ore by biome: rarity, size, distance from the camp, a first vein guaranteed) and `banks` (nothing grows in water). Rules and their tests: `libs/engine/generator/map/RULES.md`.
-- **Voxel building kits** (`libs/engine/asset/voxelBuilding/`): the placeable buildings are a building config of one tile (`iso-config/batiments-posables/`) plus a kit, so they are drawn by `cellsFaces` like the city's buildings. New kits: huts, cabins, camp props.
+- **Voxel building kits** (`libs/engine/generator/voxelBuilding/`): the placeable buildings are a building config of one tile (`iso-config/batiments-posables/`) plus a kit, so they are drawn by `cellsFaces` like the city's buildings. New kits: huts, cabins, camp props.
 - **City generator**: the camp is a small city config (`generator/city/conf.ts`); `iso-game/3d/city.ts` and `buildings.ts` keep the two chains: the city's buildings (generated) and the player's (placed).
-- **Config store**: `game-rules` is a normal domain (`libs/engine/config/paths.ts`, `pipeline.ts`, `libs/server/config/domains.ts`), mounted in `webServer.ts` and listed in `libs/web/appNav.ts`.
+- **Config store**: `game-rules` is a normal domain (`libs/engine/config/paths.ts`, `pipeline.ts`, `libs/server/rules/configHandler.ts`), mounted in `webServer.ts` and listed in `libs/web/appNav.ts`.
 - **Characters**: the rigger characters (`libs/3d/character/`) walk as the player and the citizens; `species.ts` has the extra species.
 - **The rest of the world** (`scene.ts`, `chunks.ts`, `flora.ts`, `player.ts`): the game adds a `player` mode with a top view, harvest of plants, collisions, and a few hooks the page uses (`world.plantAt`, `groundAt`, `trunksNear`).
 
@@ -83,9 +83,9 @@ Lines added and removed since your first commit. The new files are not listed he
 | `libs/3d/character/species.ts` | +157 / -9 | The extra species and the clothes of the player and citizens |
 | `libs/engine/generator/map/{conf,generate,types}.ts` | +51, +37, +43 | `deposits` and `banks` of the map config |
 | `libs/engine/generator/city/conf.ts` | +19 / -1 | The camp layout |
-| `libs/engine/asset/voxelBuilding/*` (parts, kits/yard, archetypes, fields, conf, generate, types...) | about +190 | Wall options (timber frame), hut and cabin kits, camp props, materials by role |
+| `libs/engine/generator/voxelBuilding/*` (parts, kits/yard, archetypes, fields, conf, generate, types...) | about +190 | Wall options (timber frame), hut and cabin kits, camp props, materials by role |
 | `libs/engine/asset/voxelEnv/generators/rock.ts` | +25 / -1 | Ore set into the earth, rich in the middle |
-| `libs/engine/config/{paths,pipeline}.ts`, `libs/server/config/domains.ts`, `libs/web/appNav.ts`, `webServer.ts`, `apps/home/web/docs/catalog.ts` | 4 to 13 each | The `game-rules` domain and app, mounted and listed like the others |
+| `libs/engine/config/{paths,pipeline}.ts`, `libs/server/rules/configHandler.ts`, `libs/web/appNav.ts`, `webServer.ts`, `apps/home/web/docs/catalog.ts` | 4 to 13 each | The `game-rules` domain and app, mounted and listed like the others |
 | `iso-config/asset-*` (voxel-building, voxel-env, manager sheets) | data | Looks and sheets of the new buildings, ore and trees |
 | `.agent/cleaner/*`, `libs/tests/structure_test.ts`, `apps/.agent/app-builder/AGENT.md`, `apps/game-world3d/.agent/AGENT.md` | a few lines | The path of the repo is decoded (a folder with a space broke the check), the known imports of the game, and the pointer to this file |
 

@@ -42,7 +42,7 @@ import {
   applyTileIsoMask,
   cellPixelStats,
   drawTileIsoGuide,
-} from "../../../libs/web/tileIso/tileIsoDraw.ts";
+} from "../../../libs/web/asset/tileIso/tileIsoDraw.ts";
 import type { CellPos, Mods, SheetMods } from "./types.ts";
 
 export const GUIDE = {

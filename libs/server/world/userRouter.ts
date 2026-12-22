@@ -1,64 +1,75 @@
+/**
+ * The potion inventory routes (/api/potions).
+ *
+ *   app.use(createUserRouter(serverDataBase, "name").routes());
+ */
 import { Router } from "https://deno.land/x/oak/mod.ts";
-import { serverDataBase } from "./serverDatabase.ts";
+import type { mapServerDatabase } from "./serverDatabase.ts";
 
-const userRouter = new Router();
+/** What the routes need of the database. */
+export type PotionStore = Pick<mapServerDatabase, "getAllPotions" | "savePotion" | "deletePotion">;
 
-// === Potion Inventory Routes ===
+/** The routes over `db`; `defaultUser` is the player of a request that names none. */
+export function createUserRouter(db: PotionStore, defaultUser: string): Router {
+  const userRouter = new Router();
 
-userRouter.get("/api/potions", (ctx) => {
-  const username = ctx.request.url.searchParams.get("username") ||
-    "mickey-test";
+  // === Potion Inventory Routes ===
 
-  try {
-    const potions = serverDataBase.getAllPotions(username);
-    ctx.response.body = { success: true, potions };
-  } catch (error) {
-    ctx.response.status = 500;
-    // @ts-ignore error
-    ctx.response.body = { success: false, error: error.message };
-  }
-});
+  userRouter.get("/api/potions", (ctx) => {
+    const username = ctx.request.url.searchParams.get("username") ||
+      defaultUser;
 
-userRouter.post("/api/potions", async (ctx) => {
-  try {
-    const body = await ctx.request.body.json();
-    const { username, potion } = body ?? {};
+    try {
+      const potions = db.getAllPotions(username);
+      ctx.response.body = { success: true, potions };
+    } catch (error) {
+      ctx.response.status = 500;
+      // @ts-ignore error
+      ctx.response.body = { success: false, error: error.message };
+    }
+  });
 
-    if (!potion || !potion.id) {
+  userRouter.post("/api/potions", async (ctx) => {
+    try {
+      const body = await ctx.request.body.json();
+      const { username, potion } = body ?? {};
+
+      if (!potion || !potion.id) {
+        ctx.response.status = 400;
+        ctx.response.body = {
+          success: false,
+          error: "Missing potion object with id",
+        };
+        return;
+      }
+
+      db.savePotion(username || defaultUser, potion);
+      ctx.response.body = { success: true };
+    } catch (error) {
+      ctx.response.status = 500;
+      // @ts-ignore error
+      ctx.response.body = { success: false, error: error.message };
+    }
+  });
+
+  userRouter.delete("/api/potions/:id", (ctx) => {
+    const id = ctx.params.id;
+
+    if (!id) {
       ctx.response.status = 400;
-      ctx.response.body = {
-        success: false,
-        error: "Missing potion object with id",
-      };
+      ctx.response.body = { success: false, error: "Missing potion id" };
       return;
     }
 
-    serverDataBase.savePotion(username || "mickey-test", potion);
-    ctx.response.body = { success: true };
-  } catch (error) {
-    ctx.response.status = 500;
-    // @ts-ignore error
-    ctx.response.body = { success: false, error: error.message };
-  }
-});
+    try {
+      db.deletePotion(id);
+      ctx.response.body = { success: true };
+    } catch (error) {
+      ctx.response.status = 500;
+      // @ts-ignore error
+      ctx.response.body = { success: false, error: error.message };
+    }
+  });
 
-userRouter.delete("/api/potions/:id", (ctx) => {
-  const id = ctx.params.id;
-
-  if (!id) {
-    ctx.response.status = 400;
-    ctx.response.body = { success: false, error: "Missing potion id" };
-    return;
-  }
-
-  try {
-    serverDataBase.deletePotion(id);
-    ctx.response.body = { success: true };
-  } catch (error) {
-    ctx.response.status = 500;
-    // @ts-ignore error
-    ctx.response.body = { success: false, error: error.message };
-  }
-});
-
-export { userRouter };
+  return userRouter;
+}

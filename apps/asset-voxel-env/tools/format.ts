@@ -7,8 +7,9 @@
  *   deno run -A apps/asset-voxel-env/tools/format.ts
  */
 import { checkModel, checkSheet, formatModel, formatSheet } from "../../../libs/engine/asset/voxelEnv/conf.ts";
+import { VOXEL_ENV_CONF_DIR } from "../../../libs/engine/config/paths.ts";
 
-const ROOT = new URL("../../../iso-config/asset-voxel-env/", import.meta.url);
+const ROOT = new URL(`../../../${VOXEL_ENV_CONF_DIR}/`, import.meta.url);
 let bad = 0;
 for (const [dir, check, format] of [["models", checkModel, formatModel], ["sheets", checkSheet, formatSheet]] as const) {
   for await (const e of Deno.readDir(new URL(`${dir}/`, ROOT))) {

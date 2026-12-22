@@ -2,7 +2,7 @@
 // TYPES
 // ============================================================================
 
-import type { ScreenMessageHandler } from "@iso-web/js/screen/index.ts";
+import type { ScreenMessageHandler } from "@game-page/js/screen/index.ts";
 
 export interface BuildingConfigInfo {
   id: string;

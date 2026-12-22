@@ -1,7 +1,7 @@
 import { assert, assertEquals } from "@std/assert";
-import { checkKit } from "../../../asset/voxelBuilding/conf.ts";
-import { formatKit } from "../../../asset/voxelBuilding/conf.ts";
-import { colorSets, kit2dName } from "../../../asset/voxelBuilding/relations.ts";
+import { checkKit } from "../../voxelBuilding/conf.ts";
+import { formatKit } from "../../voxelBuilding/conf.ts";
+import { colorSets, kit2dName } from "../../voxelBuilding/relations.ts";
 import { assembleBuilding, coverOf } from "../assemble/assemble.ts";
 import { checkBuilding, checkGraph, checkKit2d, formatBuilding, formatGraph, formatKit2d } from "../assemble/conf.ts";
 import { pieceFace, pieceOf, PIECES, turnAsset } from "../assemble/pieces.ts";

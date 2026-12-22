@@ -27,11 +27,12 @@ import { animGeneratorRouter } from "./apps/generator-animation/serve.ts";
 import { worldRouter } from "./apps/game-world/serve.ts";
 import { assetManagerRouter } from "./apps/asset-manager/serve.ts";
 import { homeRouter } from "./apps/home/serve.ts";
-import { assetConfigRouter } from "./libs/server/assetConfigFiles.ts";
+import { assetConfigRouter } from "./libs/server/asset/assetConfigFiles.ts";
 import { configStoreRouter } from "./libs/server/config/index.ts";
 import { SERVER_PORT } from "@iso-engine/config/paths.ts";
 import { mapRouter } from "./libs/server/world/mapRouter.ts";
-import { userRouter } from "./libs/server/world/userRouter.ts";
+import { createUserRouter } from "./libs/server/world/userRouter.ts";
+import { serverDataBase } from "./libs/server/world/serverDatabase.ts";
 
 export const serveStatic = async (context: Context) => {
   const filePath = context.request.url.pathname;
@@ -111,6 +112,8 @@ app.use(assetConfigRouter.allowedMethods());
 // Persistance
 app.use(mapRouter.routes());
 app.use(mapRouter.allowedMethods());
+/** The only player for now (no accounts yet). */
+const userRouter = createUserRouter(serverDataBase, "mickey-test");
 app.use(userRouter.routes());
 app.use(userRouter.allowedMethods());
 

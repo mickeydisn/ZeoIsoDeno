@@ -5,8 +5,8 @@ import { flatKit, stackPiece } from "@iso-engine/generator/building/assemble/ass
 import { pieceInfo } from "@iso-engine/generator/building/assemble/pieces.ts";
 import { type BuildingKit, KIT_ROLES, type KitPiece, type KitRole } from "@iso-engine/generator/building/assemble/types.ts";
 import type { TileAsset } from "@iso-engine/generator/building/types.ts";
-import { AssetPicker } from "../../../../libs/web/assetPicker.ts";
-import { drawStackThumb } from "../../../../libs/web/assetStack.ts";
+import { AssetPicker } from "../../../../libs/web/asset/assetPicker.ts";
+import { drawStackThumb } from "../../../../libs/web/asset/assetStack.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { button, check, field, help, link, note, number, row, section, segmented, select, slider, text } from "../../../../libs/web/studio/controls.ts";
 import { stepHref } from "../../../../libs/web/studio/steps.ts";

@@ -6,7 +6,7 @@
 import type { Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../webApp.ts";
 import { ASSET_CONF_NAME, VOXEL_ENV_MODELS_DIR, VOXEL_ENV_SHEETS_DIR } from "@iso-engine/config/paths.ts";
-import { readAssetConfFiles } from "../assetConfigFiles.ts";
+import { readAssetConfFiles } from "../asset/assetConfigFiles.ts";
 
 export const VOXEL_ENV_API = "/asset-voxel-env/api";
 const MODELS_ABS = pathFrom(import.meta.url, `../../../${VOXEL_ENV_MODELS_DIR}`);

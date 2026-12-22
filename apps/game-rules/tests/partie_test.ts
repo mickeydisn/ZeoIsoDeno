@@ -9,7 +9,7 @@ import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { flows } from "@iso-engine/game/flows.ts";
 import { playFirstGame } from "./game1.ts";
-import { readGameText } from "../../../libs/server/gameRules.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 async function realRules() {
   const text = await readGameText();
