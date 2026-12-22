@@ -405,6 +405,15 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       const room = depotRoom(depot, def);
       const put = Math.min(room, carry.n);
       if (put <= 0) {
+        // the reserve filled up meanwhile: another linked one with room takes the load
+        const other = cit.job === null ? null : bestDepot(c, cit.job, carry.id);
+        const way = other && other.id !== depot.id ? routeBetween(c, depot.id, other.id) : null;
+        if (way) {
+          cit.depot = other!.id;
+          cit.why = null;
+          goTo(cit, "toDepot", way);
+          return;
+        }
         cit.why = fullWhy(c.rules, depot);
         cit.timer = set.dropSeconds - RETRY; // look again in a second
         return;
