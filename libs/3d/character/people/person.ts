@@ -6,15 +6,16 @@ import type { People } from "./load.ts";
 import { axe, type Body, dress, log } from "./gear.ts";
 import { type Grains, makeGrains } from "./grain.ts";
 import { beard } from "./beard.ts";
+import { lift } from "./fill.ts";
 import { reach } from "./ik.ts";
 
 /** Piece -> material of the lumberjack: [piece, texture of the pack or painted grain, tint, normal map]. */
 const LUMBERJACK: [string, string, number, string?][] = [
-  ["tunic", "grain:tunic", 0xffffff], ["skirt", "grain:tunic", 0xf0e4d8], ["apron", "grain:red", 0xffffff],
+  ["tunic", "grain:tunic", 0xffffff], ["skirt", "grain:tunic", 0xece4da], ["apron", "grain:red", 0xffffff],
   ["trousers", "grain:trousers", 0xffffff], ["wraps", "grain:wrap", 0xffffff], ["fur", "grain:fur", 0xffffff],
-  ["bracers", "grain:straps", 0xffffff], ["ranger_boots", "ranger", 0xffc490, "ranger_normal"],
-  ["head", "skin_male", 0xdcac90], ["arms", "skin_male", 0xc89a80], ["eyes", "eyes", 0x584848],
-  ["hair_long", "hair", 0x21170f], ["brows", "hair", 0x160e08],
+  ["bracers", "grain:straps", 0xffffff], ["ranger_boots", "ranger", 0xfff0dc, "ranger_normal"],
+  ["head", "skin_male", 0xd29c80], ["arms", "skin_male", 0xccaa98], ["eyes", "eyes", 0x9a8a80],
+  ["hair_long", "hair", 0x6a5038], ["brows", "hair", 0x2e1f14],
 ];
 /** How upright he walks: share of the idle pose in the bones of the back. */
 const UPRIGHT: [string, number][] = [["spine_01", 0.85], ["spine_02", 0.85], ["spine_03", 0.85], ["neck_01", 0.9], ["Head", 0.9]];
@@ -29,6 +30,7 @@ function cloth(name: keyof Grains, tint: number): THREE.Material {
     const own = (grains ??= makeGrains())[name].clone() as THREE.MeshPhongMaterial;
     own.color.set(tint);
     Object.assign(own, { skinning: true, vertexColors: true });
+    lift(own);
     cloths.set(`${name} ${tint}`, m = own);
   }
   return m;
@@ -38,7 +40,7 @@ function cloth(name: keyof Grains, tint: number): THREE.Material {
 function messy(source: THREE.BufferGeometry): THREE.BufferGeometry {
   const g = source.clone(), p = g.getAttribute("position") as THREE.BufferAttribute, n = g.getAttribute("normal");
   for (let i = 0; i < p.count; i++) {
-    const k = 0.004 + 0.012 * Math.abs(Math.sin(p.getX(i) * 190) * Math.sin(p.getY(i) * 150 + p.getZ(i) * 170));
+    const k = 0.006 + 0.026 * Math.abs(Math.sin(p.getX(i) * 190) * Math.sin(p.getY(i) * 150 + p.getZ(i) * 170));
     p.setXYZ(i, p.getX(i) + n.getX(i) * k, p.getY(i) + n.getY(i) * k, p.getZ(i) + n.getZ(i) * k);
   }
   return g;
@@ -49,7 +51,7 @@ function heavy(source: THREE.BufferGeometry): THREE.BufferGeometry {
   const g = source.clone(), p = g.getAttribute("position") as THREE.BufferAttribute;
   g.computeBoundingBox();
   const mid = g.boundingBox!.getCenter(new THREE.Vector3());
-  for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * 1.08, mid.y + (p.getY(i) - mid.y) * 1.6 - 0.004, p.getZ(i) + 0.006);
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * 1.08, mid.y + (p.getY(i) - mid.y) * 2.1 - 0.006, p.getZ(i) + 0.01);
   return g;
 }
 
@@ -58,7 +60,7 @@ function offFace(source: THREE.BufferGeometry, eyes: THREE.BufferGeometry): THRE
   eyes.computeBoundingBox();
   const eye = eyes.boundingBox!.getCenter(new THREE.Vector3());
   const p = source.getAttribute("position"), index = source.index!.array, kept: number[] = [];
-  const front = (i: number) => p.getZ(i) > eye.z - 0.045 && p.getY(i) < eye.y + 0.035 && Math.abs(p.getX(i) - eye.x) < 0.095;
+  const front = (i: number) => p.getZ(i) > eye.z - 0.055 && p.getY(i) < eye.y + 0.028 && Math.abs(p.getX(i) - eye.x) < 0.085;
   for (let t = 0; t < index.length; t += 3) {
     if (![index[t], index[t + 1], index[t + 2]].some(front)) kept.push(index[t], index[t + 1], index[t + 2]);
   }
@@ -74,6 +76,8 @@ export class Person {
   private bones: Record<string, THREE.Bone> = {};
   private mixer: THREE.AnimationMixer;
   private held?: { axe: THREE.Group; log: THREE.Group };
+  private loaded = false;
+  private chopping = 0;
 
   constructor(private people: People, private sex: Sex = "male", lod = 0) {
     const file = people.file.sexes[sex]!, names = people.file.joints;
@@ -106,7 +110,7 @@ export class Person {
     }
     // the beard is cut out of the head itself, so it fits the jaw
     const jaw = beard(people.geometry(sex, "head", lod), people.geometry(sex, "eyes", lod));
-    const chin = new THREE.SkinnedMesh(jaw, people.material("hair", 0x3a281a));
+    const chin = new THREE.SkinnedMesh(jaw, people.material("hair", 0x7a5436));
     chin.bind(skeleton, new THREE.Matrix4());
     chin.frustumCulled = false;
     this.body.add(chin);
@@ -121,15 +125,18 @@ export class Person {
     this.mixer = new THREE.AnimationMixer(this.body);
   }
 
-  /** Axe in the right hand, log on the left shoulder. */
-  carryWood(): void {
+  /** Axe in the right hand, and the log on the left shoulder when `withLog`. */
+  carry(withLog: boolean): void {
     this.held = { axe: axe(grains!), log: log(grains!) };
+    this.held.log.visible = this.loaded = withLog;
     this.body.add(this.held.axe, this.held.log);
   }
 
   /** The pose of clip `name` at `time` seconds. */
   pose(name: string, time: number): void {
-    const clip = this.people.clip(this.sex, name);
+    // the axe stroke is ours (both hands on the haft, over a standing body): the library's sword lunge falls over
+    this.chopping = name === "chop" ? (time % 1) + 0.001 : 0;
+    const clip = this.people.clip(this.sex, name === "chop" ? "idle" : name);
     this.mixer.stopAllAction();
     this.mixer.clipAction(clip).play();
     this.mixer.setTime(time % clip.duration);
@@ -143,12 +150,12 @@ export class Person {
     this.group.updateMatrixWorld(true);
     const neck = this.bones.neck_01, side = new THREE.Vector3(1, 0, 0).applyQuaternion(this.group.getWorldQuaternion(new THREE.Quaternion()));
     const above = neck.parent!.getWorldQuaternion(new THREE.Quaternion());
-    neck.quaternion.premultiply(above.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(side, -0.3)).multiply(above));
-    if (this.held) this.carry();
+    neck.quaternion.premultiply(above.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(side, -0.38)).multiply(above));
+    if (this.held) this.hold();
     this.group.updateMatrixWorld(true);
   }
 
-  private carry(): void {
+  private hold(): void {
     const { bones, held } = this;
     this.group.updateMatrixWorld(true); // the parents too: they scale the whole
     const world = (v: THREE.Vector3) => v.applyMatrix4(this.body.matrixWorld);
@@ -160,6 +167,8 @@ export class Person {
     held!.log.position.set(shoulder.x - 0.03, shoulder.y + 0.2, shoulder.z - 0.09);
     const along = new THREE.Vector3(0.45, -0.12, 0.88).normalize();
     held!.log.lookAt(world(held!.log.position.clone().add(along)));
+    if (this.chopping) return this.stroke();
+    if (!this.loaded) return this.haft();
     // the left hand on top of its front part
     const grip = held!.log.position.clone().addScaledVector(along, 0.27).add(new THREE.Vector3(0.02, 0.115, -0.01));
     reach(bones.upperarm_l, bones.lowerarm_l, bones.hand_l, world(grip), way(0.8, -0.6, 0.2));
@@ -167,9 +176,32 @@ export class Person {
     const swing = local("hand_r"), right = local("upperarm_r");
     const low = new THREE.Vector3(right.x - 0.2, right.y - 0.5, -0.02 + swing.z * 0.35);
     reach(bones.upperarm_r, bones.lowerarm_r, bones.hand_r, world(low), way(-0.7, 0, -0.7));
-    // the haft goes through the palm (beyond the wrist, along the forearm)
+    this.haft();
+  }
+
+  /** Both hands bring the axe from over the right shoulder down in front (`chopping`: 0..1 of a stroke). */
+  private stroke(): void {
+    const { bones, held } = this, down = 0.5 - 0.5 * Math.cos(this.chopping * Math.PI * 2);
+    const world = (v: THREE.Vector3) => v.applyMatrix4(this.body.matrixWorld);
+    const turn = this.group.getWorldQuaternion(new THREE.Quaternion());
+    const way = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyQuaternion(turn);
+    const grip = new THREE.Vector3(-0.2, 1.5, 0.12).lerp(new THREE.Vector3(-0.06, 0.95, 0.42), down);
+    const haft = new THREE.Vector3(-0.35, 0.75, -0.55).lerp(new THREE.Vector3(0, -0.45, 0.9), down).normalize();
+    reach(bones.upperarm_r, bones.lowerarm_r, bones.hand_r, world(grip.clone()), way(-0.9, -0.2, -0.2));
+    reach(bones.upperarm_l, bones.lowerarm_l, bones.hand_l, world(grip.clone().addScaledVector(haft, 0.2)), way(0.9, -0.4, 0));
+    held!.axe.position.copy(grip.clone().addScaledVector(haft, 0.08));
+    held!.axe.lookAt(world(held!.axe.position.clone().add(haft)));
+  }
+
+  /** The haft goes through the palm of the right hand (beyond the wrist, along the forearm). */
+  private haft(): void {
+    const { bones, held } = this;
+    this.group.updateMatrixWorld(true);
+    const local = (n: string) => this.body.worldToLocal(new THREE.Vector3().setFromMatrixPosition(bones[n].matrixWorld));
+    const world = (v: THREE.Vector3) => v.applyMatrix4(this.body.matrixWorld);
     const wrist = local("hand_r"), palm = wrist.clone().addScaledVector(wrist.clone().sub(local("lowerarm_r")).normalize(), 0.085);
     held!.axe.position.copy(palm);
     held!.axe.lookAt(world(palm.clone().add(new THREE.Vector3(0.45, -0.38, 0.8))));
+    held!.axe.rotateZ(-0.3); // the flat of the blade towards the eye
   }
 }

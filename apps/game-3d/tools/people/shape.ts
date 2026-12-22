@@ -9,7 +9,7 @@ import type { Model, Primitive } from "./gltf.ts";
 const WIDER: [RegExp, number][] = [[/^clavicle_/, 1.9], [/^upperarm_/, 1.42], [/^thigh_/, 1.35]];
 /** Thickness around the bone, joint -> factor. */
 const THICK: [RegExp, number][] = [
-  [/^spine_0[23]/, 1.24], [/^spine_01|^pelvis/, 1.3], [/^neck/, 1.55], [/^clavicle/, 1.2], [/^upperarm/, 1.45], [/^lowerarm/, 1.6],
+  [/^spine_0[23]/, 1.24], [/^spine_01|^pelvis/, 1.3], [/^neck/, 1.55], [/^clavicle/, 1.2], [/^upperarm/, 1.34], [/^lowerarm/, 1.5],
   [/^(hand|index|middle|ring|pinky|thumb)/, 1.3], [/^thigh/, 1.35], [/^calf/, 1.42], [/^(foot|ball)/, 1.6],
 ];
 const HEAD = 0.98;

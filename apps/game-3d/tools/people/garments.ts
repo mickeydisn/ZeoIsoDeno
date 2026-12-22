@@ -21,7 +21,7 @@ export interface Vertex {
 }
 
 /** The triangles of the skin whose vertices are all `inside`, pushed out by `out` metres. */
-export function layer(skin: Primitive, skeleton: Model, inside: (v: Vertex) => boolean, out: (v: Vertex) => number): Primitive {
+export function layer(skin: Primitive, skeleton: Model, inside: (v: Vertex) => boolean, out: (v: Vertex) => number, smooth = 0): Primitive {
   const vertex = [...Array(skin.position.length / 3).keys()].map((i): Vertex => {
     let best = 0;
     for (let k = 1; k < 4; k++) if (skin.weights[i * 4 + k] > skin.weights[i * 4 + best]) best = k;
@@ -35,6 +35,18 @@ export function layer(skin: Primitive, skeleton: Model, inside: (v: Vertex) => b
     const n = push.get(key(i)) ?? [0, 0, 0];
     push.set(key(i), n.map((v, c) => v + skin.normal[i * 3 + c]));
   });
+  // thick cloth does not show the muscles: each point moves to the mean of its neighbours, a few times
+  const near = new Map<string, Set<string>>(), at = new Map<string, number[]>();
+  vertex.forEach((v, i) => at.set(key(i), [v.x, v.y, v.z]));
+  for (let t = 0; t < skin.index.length; t += 3) {
+    const tri = skin.index.slice(t, t + 3).map(key);
+    for (const a of tri) for (const b of tri) if (a !== b) (near.get(a) ?? near.set(a, new Set()).get(a)!).add(b);
+  }
+  for (let step = 0; step < smooth; step++) {
+    const next = [...near].map(([k, list]) => [k, [0, 1, 2].map((c) => [...list].reduce((s, n) => s + at.get(n)![c], 0) / list.size)] as const);
+    for (const [k, p] of next) at.set(k, p);
+  }
+  vertex.forEach((v, i) => [v.x, v.y, v.z] = at.get(key(i))!);
   const position: number[] = [], uv: number[] = [];
   vertex.forEach((v, i) => {
     const n = push.get(key(i))!, length = Math.hypot(...n) || 1, far = out(v);

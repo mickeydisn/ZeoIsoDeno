@@ -1,10 +1,11 @@
 /** Reads iso-config/3d-people: geometries, textures, materials and clips, built once and shared by every person. */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import { lift } from "./fill.ts";
 import { type ClipEntry, type MeshEntry, NORMAL_ONE, type PeopleFile, POSITION_ONE, QUAT_ONE, type Range, type Sex, UV_ONE } from "./format.ts";
 
 /** Thickness of the dark line around a person, in metres. */
-const LINE = 0.01;
+const LINE = 0.007;
 
 /** A dark hull behind the mesh: the crisp silhouette. */
 function lineMaterial(): THREE.Material {
@@ -42,7 +43,7 @@ export class People {
     g.setAttribute("normal", new THREE.BufferAttribute(this.floats(Int8Array, m.normal, NORMAL_ONE), 3));
     g.setAttribute("uv", new THREE.BufferAttribute(this.floats(Int16Array, m.uv, UV_ONE), 2));
     const light = this.read<Uint8Array>(Uint8Array, m.light);
-    g.setAttribute("color", new THREE.BufferAttribute(Float32Array.from({ length: light.length * 3 }, (_, i) => light[Math.floor(i / 3)] / 255), 3));
+    g.setAttribute("color", new THREE.BufferAttribute(Float32Array.from({ length: light.length * 3 }, (_, i) => Math.pow(light[Math.floor(i / 3)] / 255, 1 / 3.6)), 3));
     g.setAttribute("skinIndex", new THREE.BufferAttribute(this.read<Uint8Array>(Uint8Array, m.joints), 4));
     g.setAttribute("skinWeight", new THREE.BufferAttribute(this.read<Uint8Array>(Uint8Array, m.weights), 4, true));
     g.setIndex(new THREE.BufferAttribute(this.read<Uint16Array>(Uint16Array, m.index), 1));
@@ -55,10 +56,10 @@ export class People {
     const key = `${texture} ${tint}`;
     let m = this.materials.get(key);
     if (!m) {
-      m = new THREE.MeshPhongMaterial({
+      m = lift(new THREE.MeshPhongMaterial({
         map: this.textures[texture], normalMap: normal ? this.textures[normal] : null, color: tint,
-        vertexColors: true, shininess: 4, specular: 0x050505, skinning: true,
-      });
+        vertexColors: true, shininess: 2, specular: 0x020202, skinning: true,
+      }));
       this.materials.set(key, m);
     }
     return m;

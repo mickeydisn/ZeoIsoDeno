@@ -30,7 +30,7 @@ function texture(base: string, paint: Paint): THREE.CanvasTexture {
 
 /** Soft stains and worn patches, then creases: leather and rough cloth. */
 const worn = (dark: string, light: string, creases: number): Paint => (ctx, random) => {
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 45; i++) {
     const x = random() * 128, y = random() * 128, r = 3 + random() * 16;
     const fade = ctx.createRadialGradient(x, y, 0, x, y, r);
     fade.addColorStop(0, random() < 0.6 ? dark : light);
@@ -95,7 +95,7 @@ const bark: Paint = (ctx, random) => {
   ctx.lineWidth = 0.8;
   for (let i = 0; i < 260; i++) {
     const x = random() * 128, y = random() * 148 - 20;
-    ctx.strokeStyle = ["#2a1f16", "#453628", "#1e150e", "#564434"][Math.floor(random() * 4)];
+    ctx.strokeStyle = ["#43352a", "#6e5c48", "#35291f", "#857058"][Math.floor(random() * 4)];
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineTo(x + random() * 4 - 2, y + 8 + random() * 26);
@@ -106,29 +106,41 @@ const bark: Paint = (ctx, random) => {
     ctx.beginPath();
     ctx.moveTo(x, -4);
     for (let y = 6; y < 140; y += 10) ctx.lineTo(x += random() * 5 - 2.5, y);
-    ctx.strokeStyle = "#120b06";
+    ctx.strokeStyle = "#261a10";
     ctx.lineWidth = 0.8 + random() * 2;
     ctx.stroke();
   }
 };
 
+/** Seams sewn down the cloth, on top of the wear. */
+const sewn = (paint: Paint): Paint => (ctx, random) => {
+  paint(ctx, random);
+  for (const x of [30]) {
+    ctx.fillStyle = "rgba(25,16,9,0.45)";
+    ctx.fillRect(x, 0, 1.6, 128);
+    ctx.fillStyle = "rgba(225,200,160,0.3)";
+    for (let y = 0; y < 128; y += 6) ctx.fillRect(x - 2, y, 5.6, 1.2);
+  }
+};
+
 export function makeGrains() {
-  const mat = (map: THREE.Texture) => new THREE.MeshPhongMaterial({ map, shininess: 4, specular: 0x050505, side: THREE.DoubleSide });
-  const dark = "rgba(15,9,4,0.45)", light = "rgba(170,140,105,0.28)";
+  const mat = (map: THREE.Texture) => new THREE.MeshPhongMaterial({ map, shininess: 2, specular: 0x030303, side: THREE.DoubleSide });
+  const dark = "rgba(30,20,10,0.25)", light = "rgba(200,172,135,0.22)";
   return {
-    bark: mat(texture("#31251c", bark)),
-    cut: mat(texture("#e2be88", rings)),
-    wood: mat(texture("#3e2c1b", worn(dark, light, 90))),
-    leather: mat(texture("#3c2b1e", worn(dark, light, 90))),
-    tunic: mat(texture("#4c3b2b", worn(dark, light, 130))),
-    trousers: mat(texture("#382c22", worn(dark, light, 90))),
-    rope: mat(texture("#816a46", worn(dark, light, 160))),
-    red: mat(texture("#763428", worn("rgba(25,6,3,0.4)", "rgba(160,95,70,0.2)", 45))),
-    wrap: mat(texture("#a08863", wound)),
-    straps: mat(texture("#4b3524", wound)),
-    fur: mat(texture("#8c7456", worn("rgba(20,12,6,0.6)", "rgba(190,165,130,0.4)", 420))),
-    steel: new THREE.MeshPhongMaterial({ color: 0x3c4148, shininess: 40, specular: 0x333333 }),
-    edge: new THREE.MeshPhongMaterial({ color: 0xc4cad2, emissive: 0x22262a, shininess: 60, specular: 0x555555 }),
+    bark: mat(texture("#5a4838", bark)),
+    cut: mat(texture("#cfa874", rings)),
+    stub: mat(texture("#9c7a50", rings)),
+    wood: mat(texture("#5e442a", worn(dark, light, 90))),
+    leather: mat(texture("#5e442f", worn(dark, light, 90))),
+    tunic: mat(texture("#66523e", sewn(worn(dark, light, 130)))),
+    trousers: mat(texture("#5c4c3c", worn(dark, light, 90))),
+    rope: mat(texture("#a58c62", worn(dark, light, 160))),
+    red: mat(texture("#784238", worn("rgba(40,16,10,0.35)", "rgba(180,130,105,0.25)", 45))),
+    wrap: mat(texture("#a89478", wound)),
+    straps: mat(texture("#6e5038", wound)),
+    fur: mat(texture("#a8947a", worn("rgba(45,30,18,0.5)", "rgba(225,208,180,0.5)", 420))),
+    steel: new THREE.MeshPhongMaterial({ color: 0x42454a, shininess: 40, specular: 0x333333 }),
+    edge: new THREE.MeshPhongMaterial({ color: 0xa8b0ba, emissive: 0x181c20, shininess: 60, specular: 0x555555 }),
   };
 }
 export type Grains = ReturnType<typeof makeGrains>;

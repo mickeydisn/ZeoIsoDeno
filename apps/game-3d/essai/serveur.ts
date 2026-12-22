@@ -19,8 +19,21 @@ const { voxelRiggerRouter } = await mod("apps/asset-voxel-rigger/serve.ts");
 const { addWorldRoutes } = await mod("libs/server/world/worldFiles.ts");
 const { addGameRulesRoutes } = await mod("apps/game-rules/configFiles.ts");
 const app = new Application();
+// the people's files, and (for a trial) another entry served in place of the page's script
+const ENTRY = Deno.env.get("ZEO_ENTRY");
+app.use(async (ctx: any, next: any) => {
+  const path = ctx.request.url.pathname;
+  if (/^\/people\/[\w]+\.(json|bin|webp)$/.test(path)) {
+    ctx.response.type = path.split(".").pop();
+    ctx.response.body = await Deno.readFile(`${root}/iso-config/3d-people/${path.slice(8)}`);
+  } else await next();
+});
 app.use(async (ctx: any, next: any) => {
   await next();
+  if (ENTRY && ctx.request.url.pathname === "/game-3d/main.ts") {
+    const { bundleTs } = await mod("libs/server/webApp.ts");
+    ctx.response.body = await bundleTs(`${root}/${ENTRY}`);
+  }
   if (ctx.request.url.pathname === "/game-3d/main.ts" && typeof ctx.response.body === "string") {
     const m = ctx.response.body.match(/(?:var|const|let) (\w+) = new _?Scene3D\w*\(/);
     const g = ctx.response.body.match(/(?:var|const|let) (\w+) = new _?GameView\w*\(/);

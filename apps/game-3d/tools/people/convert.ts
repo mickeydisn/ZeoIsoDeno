@@ -89,10 +89,10 @@ for (const sex of ["male"] as Sex[]) {
   garment("tunic", "tunic", layer(flesh, skeleton, (v) =>
     /^(spine|pelvis|clavicle)/.test(v.joint) && v.y > waist - 0.12 && v.y < neck - 0.02 + Math.abs(v.x) * 0.2 &&
       !(v.z > 0 && Math.abs(v.x) < (v.y - neck + 0.16) * 0.35) ||
-    /^(upperarm|clavicle|spine_03)/.test(v.joint) && along(v.x, shoulder, elbow) < 0.42 + tear(v.y + v.z) && v.y > 1,
-  (v) => 0.022 + 0.006 * Math.sin(v.y * 55 + v.x * 20)), 2600);
+    /^(upperarm|clavicle|spine_03)/.test(v.joint) && along(v.x, shoulder, elbow) < 0.58 + tear(v.y + v.z) && v.y > 1,
+  (v) => 0.034 + 0.008 * Math.sin(v.y * 55 + v.x * 20), 14), 2600);
   garment("skirt", "tunic", hung([flesh], skeleton, waist + 0.02, (waist + knee) / 2 - 0.04, -Math.PI, Math.PI, 0.04, 0.1), 600);
-  garment("apron", "red", hung([flesh], skeleton, waist, knee - 0.03, -0.68, 0.68, 0.09, 0.07), 200);
+  garment("apron", "red", hung([flesh], skeleton, waist, knee - 0.03, -0.5, 0.5, 0.135, 0.07), 200);
   garment("trousers", "trousers", layer(flesh, skeleton, (v) => /^(pelvis|thigh|calf)/.test(v.joint) && v.y < waist && v.y > ankle + 0.04,
     () => 0.012), 1200);
   garment("wraps", "wrap", layer(flesh, skeleton, (v) => /^(calf|foot)/.test(v.joint) && v.y > ankle + 0.02 && v.y < knee - 0.05,
@@ -143,7 +143,7 @@ const TEXTURES: Record<string, Texture> = {
   // all the pack's colours gone, then one brown-grey leather with its darks lifted
   ranger: { source: `${RANGER}_BaseColor.png`, orm: `${RANGER}_ORM.png`, size: 512, look: `hue=s=0,lutrgb=r='66+val*0.8':g='53+val*0.7':b='42+val*0.58',unsharp=7:7:1.0,noise=alls=8:allf=u` },
   ranger_normal: { source: `${RANGER}_Normal.png`, size: 512, look: "null" },
-  skin_male: { source: `${BASE_TEX}/T_Superhero_Male_Ligh.png`, size: 512, look: "eq=saturation=0.8:gamma=0.85:contrast=1.15,unsharp=7:7:1.4,noise=alls=6:allf=u" },
+  skin_male: { source: `${BASE_TEX}/T_Superhero_Male_Ligh.png`, size: 512, look: "eq=saturation=0.66:gamma=1.0:contrast=0.98,unsharp=5:5:0.7,noise=alls=4:allf=u" },
   hair: { source: `${BASE}/Hairstyles/Textures/T_Hair_1_BaseColor.png`, size: 256, look: "eq=contrast=1.6:brightness=-0.05" },
   eyes: { source: `${BASE_TEX}/T_Eye_Brown.png`, size: 64, look: "eq=saturation=0.6:gamma=0.8" },
 };

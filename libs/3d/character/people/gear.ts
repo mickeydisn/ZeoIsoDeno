@@ -104,7 +104,7 @@ export function dress(body: Body, grain: Grains): void {
   // one strap from the left shoulder to the right hip, lying on the chest and the back
   for (const side of [1, -1] as const) {
     const path = [0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => surface(body, 0.17 - 0.34 * t, chest - 0.08 - t * (chest - hip - 0.12), side));
-    cord(body, "spine_02", path, 0.017, grain.leather);
+    cord(body, "spine_02", path, 0.012, grain.leather);
   }
   // the lace of the collar
   for (let i = 0; i < 3; i++) {
@@ -114,7 +114,12 @@ export function dress(body: Body, grain: Grains): void {
   }
   for (const s of ["l", "r"]) {
     const knee = body.rest(`calf_${s}`), foot = body.rest(`foot_${s}`), leg = (t: number) => knee.clone().lerp(foot, t);
-    for (const t of [0.3, 0.55, 0.8]) band(body, `calf_${s}`, leg(t), leg(t + 0.05), 0.13, grain.rope, 0.004);
+    for (const t of [0.3, 0.55, 0.8]) band(body, `calf_${s}`, leg(t), leg(t + 0.05), 0.13, grain.rope, 0.008);
+    // a thick sole under each boot
+    const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.035, 12), grain.leather);
+    sole.scale.set(0.17, 1, 0.3);
+    sole.position.set(foot.x, 0.018, foot.z + 0.07);
+    wear(body, `foot_${s}`, sole);
     const elbow = body.rest(`lowerarm_${s}`), wrist = body.rest(`hand_${s}`), arm = (t: number) => elbow.clone().lerp(wrist, t);
     for (const t of [0.3, 0.8]) band(body, `lowerarm_${s}`, arm(t), arm(t + 0.05), 0.12, grain.rope, 0.004);
   }
@@ -159,7 +164,7 @@ export function log(grain: Grains): THREE.Group {
   body.rotation.x = Math.PI / 2;
   g.add(body);
   for (const [z, turn] of [[-0.2, 0.5], [0.15, -0.3]]) {
-    const stub = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.045, 0.14, 7), [grain.bark, grain.cut, grain.cut]);
+    const stub = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.045, 0.12, 7), [grain.bark, grain.stub, grain.stub]);
     stub.position.set(Math.sin(turn) * 0.16, Math.cos(turn) * 0.16, z);
     stub.rotation.z = -turn;
     g.add(stub);
