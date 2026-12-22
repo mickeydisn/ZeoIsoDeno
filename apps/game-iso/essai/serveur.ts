@@ -23,6 +23,10 @@ const pages = new Router();
 pages.get("/favicon.ico", (ctx: any) => {
   ctx.response.status = 204;
 });
+// the menu of the site asks who the main server is: nobody here (204, as a standalone app answers)
+pages.get("/apps/:file", (ctx: any) => {
+  ctx.response.status = 204;
+});
 pages.get("/img/(.*)", async (ctx: any) => {
   await send(ctx, ctx.request.url.pathname.slice(1), { root: Deno.cwd() });
 });

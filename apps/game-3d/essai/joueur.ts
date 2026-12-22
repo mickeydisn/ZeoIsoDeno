@@ -37,7 +37,9 @@ try {
     return !!el;
   }, label);
   const has = (label: string) => p.waitForFunction((l: string) => [...document.querySelectorAll("button")].some((x) => x.textContent?.trim().startsWith(l)), { timeout: 60000 }, label);
-  const playing = () => p.waitForFunction(() => (globalThis as any).__jeu?.session && (globalThis as any).__w3d.player.view === "top", { timeout: 90000 });
+  // in the game: every menu is put away and the screen of the game is there (the build shows no inner object)
+  const inGame = () => document.documentElement.classList.contains("jeu-pret") && !([...document.querySelectorAll(".zm-layer")] as HTMLElement[]).some((x) => x.offsetParent || x.getClientRects().length) && !!document.querySelector("[class^=jeu-]");
+  const playing = () => p.waitForFunction(inGame, { timeout: 90000, polling: 500 });
   const url = `http://127.0.0.1:${port}/un/dossier/`;
 
   let t = performance.now();
@@ -54,9 +56,11 @@ try {
   await click("Commencer");
   // the story of a first game, when it shows, is skipped
   await p.waitForFunction(() => {
-    ([...document.querySelectorAll(".zm-skip")] as HTMLElement[]).find((x) => x.offsetParent)?.click();
-    return (globalThis as any).__jeu?.session && (globalThis as any).__w3d.player.view === "top";
-  }, { timeout: 90000, polling: 500 });
+    const skip = ([...document.querySelectorAll(".zm-skip")] as HTMLElement[]).find((x) => x.getClientRects().length);
+    skip?.click();
+    return !skip;
+  }, { timeout: 90000, polling: 200 });
+  await playing();
   const start = (performance.now() - t) / 1000;
   c.check("new game drawn", start < 8, `${start.toFixed(1)} s`);
   await wait(4000);

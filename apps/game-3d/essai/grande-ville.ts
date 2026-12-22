@@ -72,12 +72,15 @@ try {
     p.on("pageerror", (e: any) => console.log("PAGE ERROR", e.message));
     if (save) await p.evaluateOnNewDocument((k: string, v: string) => localStorage.setItem(k, v), key, save);
     await p.goto(`http://127.0.0.1:${port}/?direct`, { waitUntil: "domcontentloaded" });
-    await p.waitForFunction(() => (globalThis as any).__jeu?.session && (globalThis as any).__w3d.player.view === "top", { timeout: 120000 });
-    await wait(2000);
+    await p.waitForFunction(() => document.documentElement.classList.contains("jeu-pret") && !!document.querySelector("[class^=jeu-]"), { timeout: 120000, polling: 500 });
+    await wait(3000);
     return { p, context };
   };
+  // the game of a new player, as the page saves it when it is left
   const first = await open(null);
-  const base = parse(await first.p.evaluate(() => JSON.stringify((globalThis as any).__jeu.session.state))).state!;
+  const saved = await first.p.evaluate((k: string) => (dispatchEvent(new Event("pagehide")), localStorage.getItem(k)), key);
+  if (!saved) throw new Error(`no save under ${key}`);
+  const base = parse(saved).state!;
   await first.context.close();
 
   for (const [buildings, citizens] of SIZES) {
@@ -95,7 +98,7 @@ try {
     try {
       t = performance.now();
       const { p, context } = await open(serialize(s));
-      const shown = await p.evaluate(() => (globalThis as any).__jeu.session.state.placed.length);
+      const shown = await p.evaluate((k: string) => (dispatchEvent(new Event("pagehide")), JSON.parse(localStorage.getItem(k)!)), key);
       const frames = await p.evaluate(() => new Promise<number[]>((done) => {
         const out: number[] = [];
         let last = performance.now();
@@ -109,7 +112,7 @@ try {
         requestAnimationFrame(f);
       }));
       frames.sort((a, b) => a - b);
-      row.shown = shown;
+      row.shown = parse(JSON.stringify(shown)).state?.placed.length ?? "?";
       row["frame ms (median)"] = frames[Math.floor(frames.length / 2)].toFixed(1);
       row["frame ms (95 %)"] = frames[Math.floor(frames.length * 0.95)].toFixed(1);
       console.log("frame", JSON.stringify(row));

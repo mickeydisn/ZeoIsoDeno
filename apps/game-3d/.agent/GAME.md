@@ -94,3 +94,12 @@ Lines added and removed since your first commit. The new files are not listed he
 | `.agent/cleaner/*`, `libs/tests/structure_test.ts`, `apps/.agent/app-builder/AGENT.md`, `apps/game-world3d/.agent/AGENT.md` | a few lines | The path of the repo is decoded (a folder with a space broke the check), the known imports of the game, and the pointer to this file |
 
 `git diff --numstat --diff-filter=M <your first commit> HEAD` gives the exact list at any time.
+
+## Player build, placing help
+
+- `deno task build:player` (`--zip`) writes `dist-player/`: this page without editors or server (`tools/build-player.ts`,
+  the adapter in `tools/player/`). Hosting: `apps/home/.agent/doc/hosting.md`. Trials: `essai/joueur.ts`, `essai/grande-ville.ts`.
+- Placing: eye on the ground (water, slope, rocks refuse) and a warning when no path is near (`libs/engine/game/placeAdvice.ts`).
+  Key N on a building takes the same one in hand; once placed, the path to it draws itself (`libs/web/gameUi/build/extend.ts`).
+- The wall (`mur`) is drawn in the style of the current age (`libs/web/gameUi/build/eraLook.ts`). Still one look for all
+  ages: paths (their style is a setting), decorations, the picture of the wall in the build menu (age 1), walls after age 5.

@@ -3,7 +3,7 @@
  * (server path). The tiles are read in the "look" tab.
  *   deno run -A --no-lock sauvegarde.ts     (server of serveur.ts; then `git checkout data` in the worktree)
  */
-import { check, finish, launch, openPage, type Session, wait } from "./outils.ts";
+import { check, finish, launch, openPage, type Session, URL_GAME, wait } from "./outils.ts";
 
 const AT = { x: 760, y: 420 };
 const browser = await launch();
@@ -29,10 +29,15 @@ await s.press('[data-start="create"]');
 const before = await level(s);
 await tab("terrain");
 await s.press('#section-terrain [data-sub-id="raise_terrain"]');
+// what the page and its worker say about the clicks, printed when the tile does not move
+const said: string[] = [];
+s.page.on("console", (m) => said.push(m.text().slice(0, 200)));
+s.page.on("workercreated", (w: any) => w.on?.("console", (m: any) => said.push(`worker: ${m.text().slice(0, 200)}`)));
 for (let i = 0; i < 4; i++) await s.pressAt(AT.x, AT.y);
 const edited = await level(s);
 check("the tile is raised", edited.position === before.position && edited.level > before.level, [before, edited]);
 await s.shot("06-edited");
+if (edited.level <= before.level) console.log(said.filter((t) => /click|tool|error/i.test(t)).slice(0, 12).join("\n"));
 await wait(7000); // IndexedDB (1 s debounce) then the server (every 5 s)
 
 await s.load();
@@ -42,7 +47,7 @@ check("after a reload, the tile is still raised (IndexedDB)", local.level === ed
 // clear the site data: only the server has the edit
 const client = await s.page.createCDPSession();
 await s.page.goto("about:blank");
-await client.send("Storage.clearDataForOrigin", { origin: new URL(s.page.url() === "about:blank" ? "http://localhost:8105" : s.page.url()).origin, storageTypes: "all" });
+await client.send("Storage.clearDataForOrigin", { origin: new URL(URL_GAME).origin, storageTypes: "all" });
 await s.load();
 check("site data cleared: the start panel is back", !!(await s.page.$("#startPanel")));
 await s.press('[data-start="create"]');
