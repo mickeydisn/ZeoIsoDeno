@@ -65,9 +65,9 @@ async function settle(planet: string) {
   check(`${planet}: the card gives its goals`, (await page.$$(".jeu-tuto .goal")).length >= 3, await text(".jeu-tuto"));
   await advance(9);
   const def = await js(`(() => { const j = globalThis.__jeu, b = j.rules.builds; return {
-    fire: b.find(x => !x.planet && /fire|campfire|foyer/.test(x.id))?.id, house: b.find(x => !x.planet && x.houses)?.id,
-    shop: b.find(x => x.planet === '${planet}' && x.workshop)?.id }; })()`) as { fire: string; house: string; shop: string };
-  check(`${planet}: fire, house and a workshop of the planet put down from the bag`, (await build(def.fire)) && (await build(def.house)) && (await build(def.shop)), JSON.stringify(def));
+    relay: b.find(x => !x.planet && x.role === 'relay')?.id, fire: b.find(x => !x.planet && /fire|campfire|foyer/.test(x.id))?.id, house: b.find(x => !x.planet && x.houses)?.id,
+    shop: b.find(x => x.planet === '${planet}' && x.workshop)?.id }; })()`) as { relay: string; fire: string; house: string; shop: string };
+  check(`${planet}: fire, house and a workshop of the planet put down from the bag`, (await build(def.fire)) && (await build(def.house)) && (await build(def.house)) && (await build(def.shop)) && (await build(def.relay)), JSON.stringify(def));
   // what the workshop takes goes into the reserve, then time passes
   const made = await js(`(() => { const j = globalThis.__jeu, s = ${state}, w = j.rules.builds.find(b => b.id === '${def.shop}').workshop;
     const depot = s.placed.find(p => j.rules.builds.find(b => b.id === p.build)?.role === 'depot');
@@ -86,6 +86,41 @@ async function settle(planet: string) {
 }
 
 const groups: Record<string, () => Promise<void>> = {
+  async street() {
+    await title();
+    await js('localStorage.clear()');
+    await newGame('easy');
+    // walls, bench, fountain and lamps of age 4 then of age 9, already built, round the player
+    for (const age of [4, 9]) {
+      await advance(age);
+      const put = await js(`(() => { const j = globalThis.__jeu, s = ${state};
+        const ids = j.rules.builds.filter(b => /banc|bench|fontaine|fountain|lamp|wall|mur|palissade/.test(b.id) && (b.age ?? 1) <= ${age}).map(b => b.id);
+        s.placed = s.placed.filter(p => j.rules.builds.find(b => b.id === p.build)?.salvage);
+        ids.slice(0, 10).forEach((id, i) => { const x = Math.round(s.player.x) - 7 + (i % 5) * 3, y = Math.round(s.player.y) + 3 + Math.floor(i / 5) * 3;
+          s.placed.push({ id: s.nextId++, build: id, x, y, r: 0, cells: [{ x, y }], built: true, progress: 1, store: [], input: [], worker: null, supply: null }); });
+        if (${age} === 9) j.session.dispatch({ type: 'path', tiles: Array.from({ length: 16 }, (_, k) => ({ x: Math.round(s.player.x) - 8 + k, y: Math.round(s.player.y) + 1 })), on: true, kind: 'asphalt' });
+        return ids.join(' ') + ' | paths ' + Object.values(${state}.paths).map(p => typeof p === 'string' ? p : p.kind).join(' ').slice(0, 60); })()`);
+      await clickText('Passer le tuto');
+      await wait(3000);
+      check(`street furniture of age ${age}`, String(put).length > 10, put);
+      await shot(`rue-age${age}`);
+    }
+  },
+  async sounds() {
+    const errors: string[] = [];
+    page.on('console', (m: any) => m.type() === 'error' && errors.push(m.text()));
+    page.on('pageerror', (e: any) => errors.push(e.message));
+    await page.evaluateOnNewDocument("globalThis.__long = []; new PerformanceObserver(l => l.getEntries().forEach(e => __long.push(Math.round(e.duration)))).observe({ type: 'longtask', buffered: true })");
+    const t0 = performance.now();
+    await page.goto(url + 'sons.html', { waitUntil: 'load' });
+    await page.waitForFunction("/sounds,/.test(document.getElementById('state').textContent) && !/rendering/.test(document.getElementById('state').textContent)", { timeout: 240000, polling: 1000 });
+    const state = await text('#state');
+    check('sons.html: every sound computed', true, state + ' | ' + ((performance.now() - t0) / 1000).toFixed(0) + ' s, ' + (await page.$$('tr')).length + ' rows');
+    check('sons.html: no console error', !errors.length, errors.join(' | ').slice(0, 300));
+    const long = await js('__long') as number[];
+    check('sons.html: longest time the page is blocked', Math.max(0, ...long) < 500, Math.max(0, ...long) + ' ms, ' + long.length + ' long tasks');
+    await shot('sons');
+  },
   async extra() {
     let t0 = performance.now();
     await title();
