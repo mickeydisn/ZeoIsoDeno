@@ -47,6 +47,11 @@ try {
     await p.screenshot({ path: `${out}/${prefix}-${name}-pres.png` as any, clip: { x: 80, y: 70, width: 1000, height: 560 } });
     await p.setViewport({ width: 1200, height: 800 });
     await wait(500);
+    if (name === "jour") console.log(await p.evaluate(() => {
+      const w = (globalThis as any).__jeu.works, v = (globalThis as any).__w3d, f = w.fires.fires[0], cam = v.camera;
+      const at = f && cam && new (cam.position.constructor)(f.x, f.y, f.z).project(cam);
+      return JSON.stringify({ at, f, inScene: !!w.fires.mesh?.parent, visible: w.group.visible, ground: v.player?.pos });
+    }));
     console.log("OK", name, await p.evaluate(() => {
       const w = (globalThis as any).__jeu.works;
       return JSON.stringify({ smoke: w.moving.smoke().slice(0, 3), n: w.moving.smoke().length, fires: w.fires.fires.length });

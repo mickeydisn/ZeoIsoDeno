@@ -46,7 +46,7 @@ export function sawFrame(rng: Rng, fill: number): Primitive[] {
   // the great wheel on its trestle, faded ochre on the rim, and the crank rope to the sash
   const [wx, wy, wz] = WHEEL;
   out.push(...beam([wx - 0.42, wy - 0.2, 0.08], [wx, wy - 0.2, wz], 0.1), ...beam([wx + 0.42, wy - 0.2, 0.08], [wx, wy - 0.2, wz], 0.1), rod([wx, wy - 0.3, wz], [wx, wy, wz], 0.09, 0.09, "wIron", 8));
-  out.push(...tagged(TURN, [...wheel(wx, wy, wz, 0.57, "wOchre", "wTimber", { thick: 0.085, spokes: 6, teeth: 10 }), rod([wx + 0.25, wy + 0.16, wz + 0.2], [wx + 0.25, wy + 0.24, wz + 0.2], 0.06, 0.06, "wIronHi", 6)]));
+  out.push(...tagged(TURN, [...wheel(wx, wy, wz, 0.51, "wOchre", "wTimber", { thick: 0.085, spokes: 6, teeth: 10 }), rod([wx + 0.25, wy + 0.16, wz + 0.2], [wx + 0.25, wy + 0.24, wz + 0.2], 0.06, 0.06, "wIronHi", 6)]));
   out.push(rod([wx, wy - 0.12, wz + 0.62], [lx - 0.4, 0.66, 1.62], 0.03, 0.03, "wRope", 5));
   // the sawn planks, stacked with their sticks: the output
   for (let i = 0; i < Math.max(2, Math.ceil(fill * 5)); i++) {
@@ -104,7 +104,7 @@ export function hearthForge(rng: Rng, fill: number): Primitive[] {
   ]));
   // a slate lean-to over the coal at the back right, and the coal
   for (const x of [0.78, 1.36]) out.push(...beam([x, -0.72, 0.1], [x, -0.72, 0.92], 0.075));
-  out.push(...courses(1.08, 0.7, -1.4, 1.34, -0.66, 0.98, 3, ["wSlate", "wSlateB", "wSlateHi"], 4, 3), ...beam([0.78, -1.32, 0.1], [0.78, -1.32, 1.24], 0.075), ...beam([1.36, -1.32, 0.1], [1.36, -1.32, 1.24], 0.075));
+  out.push(...courses(1.02, 0.66, -1.4, 1.34, -0.66, 0.98, 3, ["wSlate", "wSlateB", "wSlateHi"], 4, 3), ...beam([0.78, -1.32, 0.1], [0.78, -1.32, 1.24], 0.075), ...beam([1.36, -1.32, 0.1], [1.36, -1.32, 1.24], 0.075));
   for (let i = 0; i < 9; i++) out.push(rock("wSoot", 0.85 + rng() * 0.45, -1.05 + rng() * 0.45, 0.16 + rng() * 0.12, 0.16, 0.14, 0.12, rng, 0.25, 0));
   // the anvil on its stump, big and clear in front
   const ax = -0.66, ay = 0.74;
