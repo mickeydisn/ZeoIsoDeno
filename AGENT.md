@@ -32,7 +32,8 @@ The testable rule: **a generator is a pure function
 `(config, seed, readonly view) → list of tile actions`, in `@iso-engine/`. The
 game owns only the adapter that applies the list.** The map generator already
 follows it (`libs/engine/map/`), and so does the city
-(`iso-game/generators/city/cityAdapter.ts`); the building generator does not
+(`planCity` in `libs/engine/generator/city/plan.ts` runs on a copy of the map,
+`iso-game/generators/city/cityAdapter.ts` draws the plan); the building generator does not
 yet (Review_02, Phase 14).
 
 Direction: `iso-game/` → `@iso-engine/`, never the other way.

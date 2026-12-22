@@ -289,8 +289,9 @@ Phase 20 is only partially started (test discovery and root tests are fixed).
 - [ ] *(Optional)* `Tile` holds `cell: GenCell`; `RawTile` deleted (2.2).
 
 ### Phase 20: The city builds again, and the docs match
-- [ ] Default `buildList` uses real building ids; test that every id in any
-  city config exists in `iso-config/generator-building/` (3.2).
+- [x] Default `buildList` uses real building ids; test that every id in any
+  city config is a building of `iso-config/building-config/`
+  (`libs/engine/generator/city/tests/city_buildings_test.ts`).
 - [x] `check-border.sh` runs `iso-game/map/tests` and
   `apps/game-iso/tests`; `deno.json` excludes `__archive__` from `test` (3.3).
 - [ ] The `AGENT.md` rows of section 4 fixed; Phases 12–20 in `PLAN.md`.
@@ -298,7 +299,8 @@ Phase 20 is only partially started (test discovery and root tests are fixed).
 ### End state (additions to Review_02)
 - [x] The six tile fields are named in one module (`tileDelta.ts`) + one type.
 - [x] `map/` imports nothing from `world/`, `generators/`, `protocol/`, **types included**.
-- [ ] A city generated in the game contains buildings.
+- [x] A city generated in the game contains buildings (same test; browser trial:
+  `apps/game-iso/essai/city.ts`).
 - [x] `deno test -A` at the repo root passes.
 
 ---
