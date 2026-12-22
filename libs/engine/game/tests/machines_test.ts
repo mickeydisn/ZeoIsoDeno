@@ -141,6 +141,26 @@ Deno.test("robots: a robot relay carries with no citizen", () => {
   assert(stock(s, saw.id, "input", "wood") > 0);
 });
 
+Deno.test("save: robots and belts read back the same, and play on the same", () => {
+  let s = fresh();
+  s.paths = Object.fromEntries(line(1, 9, 1).map((p) => [`${p.x},${p.y}`, "earth"]));
+  s.paths["1,5"] = s.paths["2,5"] = "belt";
+  s.belts = [{ tiles: ["1,5", "2,5"], acc: 0.25 }];
+  put(s, "store", 0, 1, { store: [{ id: "wood", n: 30 }] });
+  put(s, "robots", 5, 2);
+  put(s, "saw", 10, 1);
+  put(s, "boiler", 3, 2, { input: [{ id: "wood", n: 3 }] });
+  const same = (a: GameState, b: GameState, at: string) => assertEquals(JSON.parse(serialize(a)), JSON.parse(serialize(b)), at);
+  for (let i = 1; i <= 30; i++) {
+    s = pass(s, 1);
+    const back = parse(serialize(s));
+    assertEquals(back.problems, []);
+    same(back.state!, s, `read back after ${i} s`);
+    same(pass(back.state!, 20), pass(s, 20), `played on from ${i} s`);
+  }
+  assertEquals([s.robots!.length, s.belts!.length], [2, 1]);
+});
+
 Deno.test("traffic: a crowded tile slows, never under 0.4; rails carry more; trails wear in", () => {
   assertEquals(rules.settings.trailSteps, undefined); // off without numbers
   assertEquals(rules.settings.pathKinds.earth.cap, undefined);
