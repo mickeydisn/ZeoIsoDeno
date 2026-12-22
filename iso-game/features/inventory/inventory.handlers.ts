@@ -1,5 +1,6 @@
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";
-import { gameAction, type TGameHandlerAction, type TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
+import { gameAction } from "@iso-game/tools/gameAction.ts";
+import type { TGameHandlerAction, TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
 import { findItemsBox, replaceItemsBox } from "@iso-game/features/itemsBox/itemsBox.tiles.ts";
 import { readBag, takeStacks } from "@iso-game/map/object/bag.ts";
 

@@ -1,12 +1,12 @@
 // ────────────────────────────────────────────
 // ────────────────────────────────────────────
 
-import {
-  ExtractAction,
+import type {
   TBaseMessage,
   THandlerAction,
   THandlerContext,
 } from "@iso-game/core/bus/type.ts";
+import { gameAction } from "@iso-game/tools/gameAction.ts";
 import type { ToolService } from "@iso-game/tools/toolService.ts";
 import type { GameFeatures } from "@iso-game/features/index.ts";
 import type { TEmit } from "@iso-game/protocol/toScreen.ts";
@@ -46,19 +46,9 @@ export type TGameHandlerContext = THandlerContext & {
 };
 
 // ────────────────────────────────────────────
-// HELPER
-// ────────────────────────────────────────────
-
-// ────────────────────────────────────────────
 // type of handler function for game messages in game worker context
 export type TGameHandlerAction<TMsg extends TBaseMessage<string>> =
   THandlerAction<TMsg, TGameHandlerContext>;
 
-// ────────────────────────────────────────────
-// helper to create game handler in the context of the game worker.
-export function gameAction<TMsg extends TBaseMessage<string>>(
-  action: ExtractAction<TMsg>,
-  handler: TGameHandlerAction<TMsg>,
-): TGameHandlerAction<TMsg> & { _action: typeof action } {
-  return Object.assign(handler, { _action: action });
-}
+/** The helper that makes a handler (in tools/, so features/ can use it). */
+export { gameAction };

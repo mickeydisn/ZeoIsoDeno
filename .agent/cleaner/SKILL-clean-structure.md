@@ -96,7 +96,7 @@ What is 2D and what is 3D:
 - **The test:** delete `libs/3d/`, `iso-game/3d/`, the two 3D apps and `iso-config/3d-*`. The 2D
   game, the 2D apps and the sprite pipeline must still type-check, start and
   pass their tests. Whatever breaks was a 2D → 3D link.
-- **Voxel is a 2D asset source.** `libs/engine/asset/voxelEnv`, `voxelBuilding`
+- **Voxel is a 2D asset source.** `libs/engine/asset/voxelEnv`, `libs/engine/generator/voxelBuilding`
   and the configs `asset-voxel-*` make the 2D sprite PNG (`VoxTree`,
   `vb_*.png`) with pure code, no three.js: they are **2D** and keep their
   names. The 3D world may read the same models directly.
@@ -123,7 +123,7 @@ What is 2D and what is 3D:
 
 | Rule | Text |
 |---|---|
-| **R1** | `libs/` never imports `iso-game/`, `iso-config/` or `apps/`. Tests included: a lib test uses its own `tests/fixtures/`, never a real config. |
+| **R1** | `libs/` never imports `iso-game/`, `iso-config/` or `apps/`. Tests included: a lib test uses its own `tests/fixtures/`, never imports a real config. A check of the real files ("every config compiles") reads them at run time through `libs/engine/config/tests/realConfig.ts`. |
 | **R2** | `libs/engine/` imports nothing outside `libs/engine/` and stays pure (no `Deno.`, DOM, `fetch`, canvas). |
 | **R3** | `iso-game/` imports only `iso-game/` and `libs/engine/`. |
 | **R4** | An app never imports another app. Code two apps need moves to `libs/`. |
@@ -199,7 +199,7 @@ and a job a Haiku subagent failed twice.
    Haiku `Explore` subagent (4.0).
 3. **Move with git** — done by a Haiku subagent from the main agent's brief (4.0). `git mv` the files (history kept), then rewrite the
    imports. Prefer the aliases (`@iso-engine/`, `@iso-game/`). Add a new alias
-   in `deno.json` only for a top-level module (e.g. `@iso-web/` for
+   in `deno.json` only for a top-level module (e.g. `@game-page/` for
    `libs/web/`).
 4. **Never change behaviour** in a structure step. A move is a move; a fix
    is another commit.

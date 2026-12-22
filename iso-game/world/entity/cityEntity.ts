@@ -2,11 +2,10 @@ import { PathFactory } from "@iso-engine/generator/city/sim/path.ts";
 import type { MapStore } from "@iso-engine/map/store.ts";
 import type { GameTile } from "../../map/gameTile.ts";
 import type { World } from "../world.ts";
-import { CITIZEN_NAME } from "./CitizenTraits.ts";
+import { CITIZEN_NAME } from "./citizenTraits.ts";
 import { EntityBehavior, EntityGoal } from "./typeEntityBehavior.ts";
 import { type Activity, planGoal } from "./CitizenBehavior.ts";
-import { DirectionTurner } from "../../render/anim/directionTurner.ts";
-import { DIR_TURN_FRAMES_PER_AXIS } from "../../render/anim/animConf.ts";
+import { DIR_TURN_FRAMES_PER_AXIS, DirectionTurner } from "./directionTurner.ts";
 import { log } from "@iso-engine/core/log.ts";
 
 export class CityEntity {

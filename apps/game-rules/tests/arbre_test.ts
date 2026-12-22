@@ -11,7 +11,7 @@ import { add, count } from "@iso-engine/game/inventory.ts";
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
 import { availableBuilds, newGame, reduce } from "@iso-engine/game/state.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
-import { readGameText } from "../../../libs/server/gameRules.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const text = await readGameText();
 const { rules: R, problems } = checkRules(JSON.parse(text));

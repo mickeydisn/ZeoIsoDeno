@@ -1,6 +1,6 @@
 /**
  * iso-game/ runs in the game's web worker: no `Deno.*` and no oak.
- * The server side lives in libs/server/ (assetConfigFiles.ts, world/).
+ * The server side lives in libs/server/ (asset/, world/...).
  * Test files are skipped (they run under `deno test`); comments are
  * skipped too, only code lines are checked.
  *

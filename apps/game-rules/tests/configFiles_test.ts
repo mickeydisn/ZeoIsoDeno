@@ -6,7 +6,7 @@
  */
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { Application, Router } from "https://deno.land/x/oak/mod.ts";
-import { CONFIG_HANDLERS } from "../../../libs/server/config/domains.ts";
+import { CONFIG_HANDLERS } from "../../../libs/server/registry.ts";
 import { ConfigStore } from "../../../libs/server/config/store.ts";
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
 import { addGameRulesRoutes } from "../configFiles.ts";

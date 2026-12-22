@@ -5,8 +5,8 @@
  * A world is a map config (drawn by the Map Generator's engine,
  * @iso-engine/generator/map) plus the tiles the game saved in its db
  * (iso-game/map/persistence, read by worldFiles.ts). The map is the Map
- * Generator's, with the same filters: lib/web/blockMap.ts (blocks, workers,
- * filters) and lib/web/mapFilters.ts (the Map filters panel). At one sample per
+ * Generator's, with the same filters: lib/web/map/blockMap.ts (blocks, workers,
+ * filters) and lib/web/map/mapFilters.ts (the Map filters panel). At one sample per
  * tile, each block also reads the saved tiles it covers: their colour and
  * level replace the generated ones, and the Tile section shows what was saved.
  * The World's own filters (saved chunks, frise, block, custom items) are
@@ -20,8 +20,8 @@ import {
   warnBeforeUnload,
   writeLocal,
 } from "../../../libs/web/dom.ts";
-import { AssetImages } from "../../../libs/web/assetStack.ts";
-import { AssetPicker } from "../../../libs/web/assetPicker.ts";
+import { AssetImages } from "../../../libs/web/asset/assetStack.ts";
+import { AssetPicker } from "../../../libs/web/asset/assetPicker.ts";
 import type { AssetLabelInfo } from "@iso-engine/asset/assetLabel.ts";
 import { typedNum } from "@iso-engine/core/num.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
@@ -42,8 +42,8 @@ import {
   rgbMix,
   type Tile,
   type WorldTransform,
-} from "../../../libs/web/blockMap.ts";
-import { NavMap, navMapParts } from "../../../libs/web/navMap.ts";
+} from "../../../libs/web/map/blockMap.ts";
+import { NavMap, navMapParts } from "../../../libs/web/map/navMap.ts";
 import { type EngineState, EngineClient } from "./engine.ts";
 import { TopDownRenderer } from "./render/topDown.ts";
 import { regionCovers, visibleTiles, withMargin } from "@iso-engine/world/topdown.ts";
@@ -273,7 +273,7 @@ export class WorldApp {
     },
   });
 
-  /** The nav map (lib/web/navMap.ts): the map, the Position and Map filters panels, the + − keys. */
+  /** The nav map (lib/web/map/navMap.ts): the map, the Position and Map filters panels, the + − keys. */
   private readonly map = new NavMap<Saved>(navMapParts(), this.prefs.filters, {
     layer: () => LAYER,
     newData: () => ({ deltas: null, custom: [] }),

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "industry",
+  "style": "lowpoly",
+  "description": "Age 6: rolling stands and a red hot bar, rails stacked (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "laminoir"
+  }
+}

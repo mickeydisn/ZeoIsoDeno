@@ -14,7 +14,7 @@
  */
 
 import type { MenuTab } from "../head/types.ts";
-import type { ScreenMessageHandler } from "@iso-web/js/screen/index.ts";
+import type { ScreenMessageHandler } from "@game-page/js/screen/index.ts";
 
 import { openJsonDialog } from "../dialogs/building/buildingDialogConfig.ts";
 
@@ -24,8 +24,8 @@ import {
   getSelectedBuildingId,
   getSelectedBuildingName,
   initBuildingDialog,
-} from "@iso-web/js/menu/dialogs/building/states.ts";
-import { openBuildingDialog } from "@iso-web/js/menu/dialogs/building/buildingDialogSelect.ts";
+} from "@game-page/js/menu/dialogs/building/states.ts";
+import { openBuildingDialog } from "@game-page/js/menu/dialogs/building/buildingDialogSelect.ts";
 import { msgToWorker } from "@iso-game/protocol/index.ts";
 
 // ============================================================================

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "vehicle",
+  "style": "lowpoly",
+  "description": "A loaded cart and its horse. Moving thing.",
+  "palette": {},
+  "params": {
+    "piece": "charrette"
+  }
+}

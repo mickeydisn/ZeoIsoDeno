@@ -1,9 +1,9 @@
 /** Events of the 2D page's own features: the bag, the day, a tapped thing, a worker error. */
 import type { ToScreenMsgOf } from "@iso-game/protocol/index.ts";
-import { showDay } from "@iso-web/js/hud/dayLabel.ts";
-import { showError } from "@iso-web/js/hud/errorScreen.ts";
-import { save } from "@iso-web/js/hud/storage.ts";
-import { refreshInventoryDialog } from "@iso-web/js/menu/dialogs/inventory/inventoryDialog.ts";
+import { showDay } from "@game-page/js/hud/dayLabel.ts";
+import { showError } from "@game-page/js/hud/errorScreen.ts";
+import { save } from "@game-page/js/hud/storage.ts";
+import { refreshInventoryDialog } from "@game-page/js/menu/dialogs/inventory/inventoryDialog.ts";
 import { screenAction, type TScreenHandlerAction } from "../contexts.ts";
 import { pageEvents } from "../pageEvents.ts";
 import { screenState } from "../screenState.ts";

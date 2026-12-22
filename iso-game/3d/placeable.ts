@@ -15,14 +15,14 @@
  * Pur : ni DOM, ni Deno, ni Math.random. Les données viennent de `placeableData.ts`
  * (les mêmes que les JSON de `iso-config/batiments-posables/`).
  */
-import { planTiles, tileFaces, facesMesh } from "@iso-engine/asset/voxelBuilding/generate.ts";
-import { turnPoint } from "@iso-engine/asset/voxelBuilding/edges.ts";
-import { materialId } from "@iso-engine/asset/voxelBuilding/materials.ts";
-import { fillLevel } from "@iso-engine/asset/voxelBuilding/kits/camp.ts";
-import type { ColoredFace, LookConf, ParamTree, Vec3 } from "@iso-engine/asset/voxelBuilding/types.ts";
+import { planTiles, tileFaces, facesMesh } from "@iso-engine/generator/voxelBuilding/generate.ts";
+import { turnPoint } from "@iso-engine/generator/voxelBuilding/edges.ts";
+import { materialId } from "@iso-engine/generator/voxelBuilding/materials.ts";
+import { fillLevel } from "@iso-engine/generator/voxelBuilding/kits/camp.ts";
+import type { ColoredFace, LookConf, ParamTree, Vec3 } from "@iso-engine/generator/voxelBuilding/types.ts";
 import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
 import type { BuildingMesh } from "./buildings.ts";
-import { AGE2, PIECE_TILE, PLACEABLE_DATA, PLACEABLES, type PlaceableData, type PlaceableDef } from "./placeableData.ts";
+import { AGE2, LATER_IDS, PIECE_TILE, PLACEABLE_DATA, PLACEABLES, type PlaceableData, type PlaceableDef } from "./placeableData.ts";
 
 export { PLACEABLES, NINE } from "./placeableData.ts";
 export type { PlaceableDef } from "./placeableData.ts";
@@ -75,7 +75,7 @@ function overridesFor(id: string, o: PlaceOpts): ParamTree | undefined {
   if (id === "tas_de_bois") return { fill: fillLevel(o.fill ?? 100) * 25 };
   if (id === "chantier") return { fill: Math.max(0, Math.min(100, o.fill ?? 0)), span: siteSize(o.size) };
   // âge 2 : le remplissage (0 à 100) fait grandir le tas de sortie ; sans `fill`, le kit prend 60
-  if (o.fill !== undefined && AGE2.includes(id)) return { fill: Math.max(0, Math.min(100, o.fill)) };
+  if (o.fill !== undefined && (AGE2.includes(id) || LATER_IDS.includes(id))) return { fill: Math.max(0, Math.min(100, o.fill)) };
   return undefined;
 }
 

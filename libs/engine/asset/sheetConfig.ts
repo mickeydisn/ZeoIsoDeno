@@ -3,7 +3,7 @@
  *
  * The configs live in iso-config/asset-manager/<group>.json, one file per PNG sheet
  * (edited with apps/asset-manager). The server merges them at
- * ASSET_CONFIG_URL (libs/server/assetConfigFiles.ts).
+ * ASSET_CONFIG_URL (libs/server/asset/assetConfigFiles.ts).
  *
  * A sheet is cut into cells of imgWidth x imgHeight. Each image (asset)
  * takes one row (two with imgType "perso", eight with "anim"); each cell of
@@ -17,7 +17,6 @@
 import {
   ASSET_CELL_H,
   ASSET_CELL_W,
-  ASSET_CONFIG_URL,
   ASSET_ANIM_FRAMES,
   ASSET_DIRECTORY_PATH,
   ASSET_DIRS_4,
@@ -132,12 +131,3 @@ export const assetCellSize = (g: TypeAssetGroupConfig) => ({
 /** URL path of a sheet, from the web root (no leading slash). */
 export const assetSrcPath = (src: string): string =>
   `${ASSET_DIRECTORY_PATH}/${src.replace(/^\.?\//, "")}`;
-
-/** Fetches every asset group config from the server. */
-export async function fetchAssetConfig(baseUrl = ""): Promise<TypeAssetGroupConfig[]> {
-  const response = await fetch(`${baseUrl}${ASSET_CONFIG_URL}`);
-  if (!response.ok) {
-    throw new Error(`Failed to load ${ASSET_CONFIG_URL} (status: ${response.status})`);
-  }
-  return await response.json();
-}

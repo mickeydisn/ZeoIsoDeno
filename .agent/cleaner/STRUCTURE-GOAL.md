@@ -60,8 +60,8 @@ ZeoIsoDeno/
 │  │  │  ├─ city/               city sim
 │  │  │  ├─ building/           building solver, recipes, assets
 │  │  │  ├─ anim/               animation generator
-│  │  │  ├─ voxelBuilding/      voxel model → 2D sprite PNG (pure)   (today: asset/voxelBuilding/)
-│  │  │  └─ voxelEnv/           voxel model → 2D sprite PNG (pure)   (today: asset/voxelEnv/)
+│  │  │  ├─ voxelBuilding/      voxel model → 2D sprite PNG (pure)   (done 22/12/2026)
+│  │  │  └─ voxelEnv/           voxel model → 2D sprite PNG (pure)   (stays asset/voxelEnv/: no rule needs the move)
 │  │  │                         voxel is a 2D asset SOURCE: it stays 2D; the 3D may read the same models
 │  │  ├─ world/       L5        saved worlds: types, model, const
 │  │  ├─ registry/    L6        the ONE list of config domains: each domain's descriptor
@@ -150,10 +150,10 @@ ZeoIsoDeno/
 | City | `engine/generator/city/` | `web/map/` | — | `generator-city/` | `generator-city` | `iso-game/generators/city/` |
 | Building | `engine/generator/building/` | `web/asset/` | `server/building/` | `generator-building-graph/`, `-recipe/` | `generator-building-graph`, `building-config` | `iso-game/generators/building/` |
 | Sprite sheets | `engine/asset/sheet/`, `composer/`, `manager/`, `tileIso/` | `web/asset/` | `server/asset/` | `asset-sheet-editor/`, `asset-composer/`, `asset-manager/` | the 3 `asset-*` apps | `iso-game/render/asset/` (loader) |
-| Voxel env + building (2D sprites) | `engine/generator/voxelEnv/`, `voxelBuilding/` | 3D preview: `3d/voxelEnvThree` | `server/voxel/` | `asset-voxel-env/`, `asset-voxel-building-kit/` | `asset-voxel-env`, `asset-voxel-building-kit` | as sprites (`asset-manager`) |
+| Voxel env + building (2D sprites) | `engine/asset/voxelEnv/`, `engine/generator/voxelBuilding/` | 3D preview: `3d/voxelEnvThree` | `server/voxel/` | `asset-voxel-env/`, `asset-voxel-building-kit/` | `asset-voxel-env`, `asset-voxel-building-kit` | as sprites (`asset-manager`) |
 | Character rig | `3d/character/` | `3d/character/` | — | `3d-<name>/` if any | `asset-voxel-rigger` | — |
 | **3D render** | `3d/renderConf` | `3d/look/` | — | `3d-render/` | `game-world3d` | `iso-game/3d/` |
-| **Game** | `engine/game/` (rules) | `web/gameUi/` | `server/gameRules` | `game-rules/` | `game-rules` | `game-3d` |
+| **Game** | `engine/game/` (rules) | `web/gameUi/` | `server/rules/` | `game-rules/` | `game-rules` | `game-3d` |
 | Animation | `engine/generator/anim/` | `web/anim/` | `server/asset/` (builder) | `generator-animation/` | `generator-animation` | `iso-game/render/anim/` |
 | Saved worlds | `engine/world/` | `web/map/` | `server/world/` | — (`data/`) | `game-world` | `iso-game/map/persistence/` |
 | Config store | `engine/config/` + `engine/registry/` | `web/configClient` | `server/config/` + `server/registry.ts` | all | — | — |

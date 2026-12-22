@@ -3,7 +3,7 @@ import type { CanvasMapDrawers } from "@iso-game/render/canvasMapDrawer.ts";
 import { tickPlayerClimb } from "@iso-game/handlers/game/handler/playerClimb.ts";
 import { screenToWorldTile } from "@iso-game/handlers/game/handler/tileInput.ts";
 import type { TEmit } from "@iso-game/protocol/toScreen.ts";
-import { advanceClock } from "./dayClock.ts";
+import { advanceClock } from "../features/clock/dayClock.ts";
 import type { GameServices } from "./services.ts";
 import { log } from "@iso-engine/core/log.ts";
 

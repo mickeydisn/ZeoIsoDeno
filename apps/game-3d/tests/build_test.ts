@@ -1,5 +1,5 @@
 /** Building in the game: taking a building back, the shape of the paths, every age 1 building has a model. */
-import { readGameText } from "../../../libs/server/gameRules.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { add, count } from "@iso-engine/game/inventory.ts";

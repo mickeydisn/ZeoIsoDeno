@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "signal",
+  "style": "lowpoly",
+  "description": "Age 8: a wooden pole with insulators and wires. 1 x 1.",
+  "palette": {},
+  "params": {
+    "piece": "poteau"
+  }
+}

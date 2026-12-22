@@ -11,7 +11,7 @@ import { flows } from "@iso-engine/game/flows.ts";
 import { Bot } from "./bot.ts";
 import { playFirstGame } from "./game1.ts";
 import { playAge2 } from "./game2.ts";
-import { readGameText } from "../../../libs/server/gameRules.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 async function realRules() {
   const { rules, problems } = checkRules(JSON.parse(await readGameText()));

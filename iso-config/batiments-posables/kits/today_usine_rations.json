@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "today",
+  "style": "lowpoly",
+  "description": "Age 9: a conveyor of packs, a giant ration box with its apple, packs (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "usine_rations"
+  }
+}

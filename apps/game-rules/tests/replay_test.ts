@@ -12,7 +12,7 @@ import { assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { serialize } from "@iso-engine/game/save.ts";
 import { playFirstGame } from "./game1.ts";
-import { readGameText } from "../../../libs/server/gameRules.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const FIXTURE = new URL("./fixtures/replay.hash", import.meta.url);
 

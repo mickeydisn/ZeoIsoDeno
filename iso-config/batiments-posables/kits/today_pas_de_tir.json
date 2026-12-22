@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "today",
+  "style": "lowpoly",
+  "description": "Age 9 monument in 5 stages (fill 0, 25, 50, 75, 100): slab, tower, fuel tanks, rocket body, rocket ready. 5 x 5.",
+  "palette": {},
+  "params": {
+    "piece": "pas_de_tir"
+  }
+}

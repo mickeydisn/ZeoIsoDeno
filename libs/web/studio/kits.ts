@@ -1,7 +1,7 @@
 /** What the building tools say of kits: the names of their roles, and the colours of a 3D kit. */
-import { BUILDING_ARCHETYPES } from "@iso-engine/asset/voxelBuilding/archetypes.ts";
-import { colorSets, OWN_COLORS } from "@iso-engine/asset/voxelBuilding/relations.ts";
-import type { KitConf } from "@iso-engine/asset/voxelBuilding/types.ts";
+import { BUILDING_ARCHETYPES } from "@iso-engine/generator/voxelBuilding/archetypes.ts";
+import { colorSets, OWN_COLORS } from "@iso-engine/generator/voxelBuilding/relations.ts";
+import type { KitConf } from "@iso-engine/generator/voxelBuilding/types.ts";
 import type { KitRole } from "@iso-engine/generator/building/assemble/types.ts";
 
 export const ROLE_NAMES: Record<KitRole, string> = { house: "Houses", hut: "Huts", fence: "Fences", corridor: "Corridors", yard: "Yards" };

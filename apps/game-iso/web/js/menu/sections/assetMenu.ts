@@ -9,7 +9,7 @@
  * Dialogs extracted to ../dialogs/.
  */
 
-import type { ScreenMessageHandler } from "@iso-web/js/screen/index.ts";
+import type { ScreenMessageHandler } from "@game-page/js/screen/index.ts";
 import { el } from "../head/dom.ts";
 import type { MenuTab } from "../head/types.ts";
 import { openInventoryDialog } from "../dialogs/inventory/inventoryDialog.ts";

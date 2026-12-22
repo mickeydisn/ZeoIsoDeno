@@ -3,7 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { collide, isSolidTile } from "../handlers/game/handler/collision.ts";
 import { settle, tickUpdateKeyboard } from "../handlers/game/handler/tickUpdateKeyboard.ts";
 import { GameState } from "../runtime/state/gameState.ts";
-import { advanceClock, DAY_SETTINGS } from "../runtime/dayClock.ts";
+import { advanceClock, DAY_SETTINGS } from "../features/clock/dayClock.ts";
 import { buildingAt, citizenAt } from "../features/inspect/inspect.ts";
 import { sampleMinimap } from "../features/minimap/minimap.ts";
 

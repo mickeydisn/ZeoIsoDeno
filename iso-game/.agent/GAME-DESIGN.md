@@ -63,3 +63,16 @@ First and third person are kept: the wheel goes from the character to the view f
 
 No enemy, no loss of a game, no trap, no reward by chance. Everything taken apart gives its cost back. What stands still
 says why. An old thing stays useful. A text is one short line. An optional thing is said to be optional.
+
+## Numbers to start from
+
+| Subject | Value | From |
+|---|---|---|
+| Minutes per age | 15, 25, 35, 40, 40, 45, 45, 45, 50 (about 6 hours in all) | our choice; the count of things asked stops rising after age 6, their depth goes on (Satisfactory) |
+| Ratios between machines | 1:1, 2:1 or 3:2 | Factorio, wire to circuits 3:2 |
+| Power short | every machine slows by `supply / demand`; never a black-out | Factorio, 60 % of the power = 60 % of the speed |
+| Boiler to engines | 1 to 2 | Factorio |
+| Pieces per second | carrier 0.5, cart 2, belt 8 | our choice |
+| Link between towns | a good, one direction, a load, a trip time, "keep N over there"; no path finding out of the screen | Anno, Timberborn |
+| Difficulty | may change during the game; changes costs and needs, never the content | game accessibility guidelines |
+| Music | 60 to 90 s of theme, then 45 to 120 s of ambience alone | our choice |

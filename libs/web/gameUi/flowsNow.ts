@@ -1,0 +1,19 @@
+/**
+ * `flows()` for what is only shown (lamps, sounds, alerts): it goes through every building, citizen and
+ * path, so in a big town it is worked out once for all of them, and not at each look.
+ */
+import { flows } from "@iso-engine/game/flows.ts";
+import type { GameState, Rules } from "@iso-engine/game/types.ts";
+
+/** Milliseconds a result is kept. */
+const KEPT = 750;
+
+let last: { s: GameState; rules: Rules; n: number; at: number; out: ReturnType<typeof flows> } | null = null;
+
+export function flowsNow(s: GameState, rules: Rules): ReturnType<typeof flows> {
+  const at = performance.now();
+  if (!last || last.s !== s || last.rules !== rules || last.n !== s.placed.length || at - last.at > KEPT) {
+    last = { s, rules, n: s.placed.length, at, out: flows(s, rules) };
+  }
+  return last.out;
+}

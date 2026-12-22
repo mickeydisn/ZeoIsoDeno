@@ -1,7 +1,7 @@
 /**
  * A kit on its own: a small building of one layer that wears it, to see it in 2D or 3D without a real building. Pure.
  */
-import type { LookConf } from "../../../asset/voxelBuilding/types.ts";
+import type { LookConf } from "../../voxelBuilding/types.ts";
 import type { BuildingConfig } from "../types.ts";
 import { assembleBuilding, assembleLook, type BuildingParts } from "./assemble.ts";
 import { ASSEMBLE_VERSION, type BuildingRecipe, type KitRole, type Layer3d } from "./types.ts";

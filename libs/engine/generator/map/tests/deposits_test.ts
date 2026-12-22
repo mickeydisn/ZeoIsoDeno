@@ -3,9 +3,9 @@ import { assert, assertEquals } from "@std/assert";
 import { formatMapFiles, parseMapFiles } from "../conf.ts";
 import { compileMap, generateRegion, oreAmountAt } from "../generate.ts";
 import { MAP_FILES } from "../types.ts";
+import { confText } from "../../../config/tests/realConfig.ts";
 
-const dir = new URL("../../../../../iso-config/generator-map/bois-vallee/", import.meta.url);
-const files = Object.fromEntries(MAP_FILES.map((k) => [k, Deno.readTextFileSync(new URL(`${k}.json`, dir))]));
+const files = Object.fromEntries(MAP_FILES.map((k) => [k, confText(`generator-map/bois-vallee/${k}.json`)]));
 const { conf, problems } = parseMapFiles(files);
 const cm = compileMap(conf);
 const at = (x: number, y: number, size: number, step = 1) => generateRegion(conf, { x, y, size, step }, undefined, cm);

@@ -40,7 +40,7 @@ Deno.test("posables : même graine = même dessin ; 3 variantes ; la réserve mo
 });
 
 Deno.test("posables : le générateur de papa donne toujours une seule case, là où on pose", async () => {
-  const { layoutCells } = await import("@iso-engine/asset/voxelBuilding/building.ts");
+  const { layoutCells } = await import("@iso-engine/generator/voxelBuilding/building.ts");
   for (const [id, conf] of Object.entries(PLACEABLE_DATA.buildings)) {
     for (const seed of SEEDS) {
       const { result } = generateWithRetries(conf, { isBlocked: () => false, start: { x: 7, y: 3 }, startTile: null }, seed, 1);

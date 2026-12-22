@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "today",
+  "style": "lowpoly",
+  "description": "Age 9: a six sided pad, a relay tower, charging docks and little robots. 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "base_robots"
+  }
+}

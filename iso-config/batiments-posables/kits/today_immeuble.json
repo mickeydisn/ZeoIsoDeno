@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "today",
+  "style": "lowpoly",
+  "description": "Age 9: five floors of balconies, a garden on the roof. 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "immeuble"
+  }
+}

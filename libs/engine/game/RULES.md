@@ -22,6 +22,8 @@ the disk or the clock, so the same actions always play the same game. Each rule 
 | 14 | A bad entry of the rules file is dropped and listed, a missing number takes its default and is listed; the rules are always usable | `rules.ts` | `tests/rules_test.ts` |
 | 15 | The first game, played by the robot, ends in the same state | whole engine | `apps/game-rules/tests/replay_test.ts` (fingerprint in `tests/fixtures/replay.hash`) |
 | 16 | Built decorations give appeal (`appeal`, in %): the next citizens arrive that much sooner, `settings.appealCap` (30 %) at most | `workers.ts` (`arrivalDelay`) | `tests/attrait_test.ts` |
+| 17 | The clock is worked out from `state.time`: a day lasts `dayMinutes` (24), a month `monthDays` days, March to May is spring, sunrise and sunset follow the month; a save from before the calendar keeps its hour (`clockStart`) | `clock.ts`, `save.ts` (`MIGRATIONS`) | `tests/clock_test.ts` |
+| 18 | Three kinds of path (`settings.pathKinds`: dirt track, planks, cobbles from age 3): each has its pace and cost (bag, then reserves; half comes back), walkers take the fastest way, a diagonal never cuts a corner; old paths are planks | `roads.ts`, `graph.ts`, `walking.ts`, `state.ts` | `tests/chemins_test.ts` |
 
 The step of the reducer is measured by `tests/bench_test.ts` (it prints the milliseconds of a step).
 

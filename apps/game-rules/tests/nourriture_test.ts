@@ -3,7 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { playFirstGame } from "./game1.ts";
 import { playAge2 } from "./game2.ts";
-import { readGameText } from "../../../libs/server/gameRules.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 Deno.test("nourriture : arbre sauvage coupé pour de bon, graines après recherche, pépinière, arbre planté qui repousse", async () => {
   const { rules, problems } = checkRules(JSON.parse(await readGameText()));

@@ -1,5 +1,5 @@
 import type { ToScreenMsgOf } from "@iso-game/protocol/index.ts";
-import { infoCards } from "@iso-web/js/menu/infoCard.ts";
+import { infoCards } from "@game-page/js/menu/infoCard.ts";
 import {
   screenAction,
   TScreenHandlerAction,

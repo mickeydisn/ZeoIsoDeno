@@ -219,7 +219,7 @@ Deno.test("débit : tripsPerMin et la charge moyenne d'un relais ; les pièces p
   // la rue de y = 0 est parcourue ; une case sans sentier n'a rien
   const tiles = Object.entries(out.tiles);
   assert(tiles.length >= 5, `cases comptées : ${tiles.length}`);
-  assert(tiles.every(([k, n]) => s.paths[k] === true && n > 0));
+  assert(tiles.every(([k, n]) => !!s.paths[k] && n > 0));
   assert(out.tiles["8,0"] > 0, `pièces sur la case 8,0 : ${out.tiles["8,0"]}`);
   assertEquals(out.tiles["8,5"], undefined);
   // le compteur est borné : une minute de plus ne fait pas grossir la liste

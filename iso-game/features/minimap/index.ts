@@ -1,5 +1,6 @@
 import { TBaseMessage } from "@iso-game/core/bus/type.ts";
-import { gameAction, type TGameHandlerAction, type TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
+import { gameAction } from "@iso-game/tools/gameAction.ts";
+import type { TGameHandlerAction, TGameHandlerContext } from "@iso-game/handlers/game/contexts.ts";
 import { defineFeature } from "@iso-game/tools/feature.ts";
 import type { GameTile } from "@iso-game/map/gameTile.ts";
 import { sampleMinimap } from "./minimap.ts";

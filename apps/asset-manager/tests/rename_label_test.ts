@@ -1,5 +1,5 @@
 import { assertEquals } from "@std/assert";
-import { CONFIG_HANDLERS } from "../../../libs/server/config/domains.ts";
+import { CONFIG_HANDLERS } from "../../../libs/server/registry.ts";
 import { ConfigStore } from "../../../libs/server/config/store.ts";
 import { renameLabelInBuildings } from "../configFiles.ts";
 import { renameAssetLabel } from "@iso-engine/generator/building/assets/rename.ts";

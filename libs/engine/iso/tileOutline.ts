@@ -1,9 +1,9 @@
 /**
  * Tile iso geometry, in cell pixels: the game's tile, the form of a row seen
  * in one cell (its direction turns it), its outline, and the masks.
- * Pure (no DOM): the browser draws these polygons (lib/web/tileIso/).
+ * Pure (no DOM): the browser draws these polygons (lib/web/asset/tileIso/).
  */
-import { DIR_TURNS, isSloped, type TileIsoConf, type TileIsoForm, TILE_ISO } from "../asset/tileIso/tileIsoConfig.ts";
+import { DIR_TURNS, isSloped, type TileIsoConf, type TileIsoForm, TILE_ISO } from "./tileForm.ts";
 
 /** A point of the cell, in px. */
 export interface Pt {
