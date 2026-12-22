@@ -119,3 +119,15 @@ Lines added and removed since your first commit. The new files are not listed he
 - **How it plays**: `web/soundWorker.ts` computes all sounds once the world is entered; until one is ready the old bip
   plays. At most 24 sounds at once, 3 of the same, pitch within 4 % (tunes keep theirs).
 
+
+## People
+
+Realistic people made from the CC0 Quaternius packs: `apps/game-3d/tools/people/convert.ts` writes
+`iso-config/3d-people/` (both sexes, three details, clips); `libs/3d/character/people/` draws them.
+
+- One person is one mesh (vertex colours, one atlas, what he holds on two extra joints). The poses of every clip are
+  baked once in a texture: any number of citizens costs one draw a look and a detail, and no work per frame.
+- `outfit.ts` says what a look wears: clothes by age, one colour and a tool by trade, the player's suit.
+- `herd.ts` draws many (the citizens), `character.ts` one (player, portraits, world page). The kit is loaded behind
+  the title screen; until then nobody is drawn.
+- Trials: `essai/peoplePerf.ts` (frame time), `essai/peopleShots.ts` (boards and a village).

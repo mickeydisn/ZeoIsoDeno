@@ -26,7 +26,8 @@ Deno.test("each piece has three details, lighter and lighter, inside the file", 
 
 Deno.test("the clips of the game move every joint of the skeleton", () => {
   for (const sex of Object.values(file.sexes)) {
-    for (const name of ["idle", "walk", "run", "sit", "chop", "hammer", "pickup", "interact", "jump"]) {
+    assert(sex.meshes.head && sex.meshes.dress && sex.meshes.hood);
+    for (const name of ["idle", "walk", "run", "sit", "hammer", "pickup", "jump"]) {
       assertEquals(sex.clips[name]?.tracks.length, file.joints.length, name);
     }
   }

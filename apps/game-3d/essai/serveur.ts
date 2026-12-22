@@ -23,9 +23,9 @@ const app = new Application();
 const ENTRY = Deno.env.get("ZEO_ENTRY");
 app.use(async (ctx: any, next: any) => {
   const path = ctx.request.url.pathname;
-  if (/^\/people\/[\w]+\.(json|bin|webp)$/.test(path)) {
+  if (/^\/iso-config\/3d-people\/[\w]+\.(json|bin|webp)$/.test(path)) {
     ctx.response.type = path.split(".").pop();
-    ctx.response.body = await Deno.readFile(`${root}/iso-config/3d-people/${path.slice(8)}`);
+    ctx.response.body = await Deno.readFile(`${root}/iso-config/3d-people/${path.slice(22)}`);
   } else await next();
 });
 app.use(async (ctx: any, next: any) => {
