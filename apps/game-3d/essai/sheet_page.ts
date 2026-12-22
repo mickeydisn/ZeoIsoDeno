@@ -47,8 +47,9 @@ const out = document.createElement("canvas");
 out.width = cellW * cols;
 out.height = cellH * Math.ceil(ids.length / cols);
 const ctx = out.getContext("2d")!;
-ids.forEach((id, n) => {
-  const m = placeable(id, { x: 0, y: 0, r: 0, seed: 1, fill: 100 });
+ids.forEach((shot, n) => {
+  const [id, fill] = shot.split("@");
+  const m = placeable(id, { x: 0, y: 0, r: 0, seed: 1, fill: fill === undefined ? 100 : Number(fill) });
   const { w, h } = footprintSize(id), cx = (w - 1) / 2, cz = (h - 1) / 2;
   const mesh = new THREE.Mesh(geometry(m), material);
   mesh.castShadow = mesh.receiveShadow = true;
@@ -62,7 +63,7 @@ ids.forEach((id, n) => {
   ctx.drawImage(renderer.domElement, x, y);
   ctx.fillStyle = "#fff";
   ctx.font = "13px sans-serif";
-  ctx.fillText(`${id} ${w}x${h} ${Math.round(m.index.length / 3)}t`, x + 6, y + 16);
+  ctx.fillText(`${shot} ${w}x${h} ${Math.round(m.index.length / 3)}t`, x + 6, y + 16);
   scene.remove(mesh);
   mesh.geometry.dispose();
 });

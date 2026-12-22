@@ -16,7 +16,7 @@ export function track(x: number, y: number, len: number, z0 = 0.035): Primitive[
 }
 
 const sleeperyard: Piece = (rng, _hr, fill) => [
-  yard(3, "gravel"),
+  ...yard(3, "ballast"),
   ...hall(-0.75, -0.95, 1.2, 0.7, 0.55, { windows: 2 }),
   // the tar kettle
   box("brickB", 0.55, 0.55, 0.14, 0.75, -0.8, 0), cyl("fire", 0.2, 0.1, 0.75, -0.8, 0.1, 8, 0.15), cyl("ironB", 0.26, 0.38, 0.75, -0.8, 0.2, 12, 0.32), cyl("tar", 0.3, 0.015, 0.75, -0.8, 0.58, 12), ...smoke(0.8, -0.8, 0.75, 3, rng, 0.1),
@@ -31,7 +31,7 @@ const sleeperyard: Piece = (rng, _hr, fill) => [
 ];
 
 const wagonworks: Piece = (rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "ballast"),
   ...hall(-0.3, -0.95, 2.1, 0.75, 0.75, { roof: "glass", door: false, windows: 5 }),
   ...track(0, 0.0, 2.8), ...track(0.0, 0.95, 2.8),
   ...sized(wagon(rng, false), 1.55, -0.55, 0.0, 0.03),
@@ -45,7 +45,7 @@ const wagonworks: Piece = (rng, _hr, fill) => [
 ];
 
 const locoworks: Piece = (rng, _hr, fill) => [
-  yard(3, "gravel"),
+  ...yard(3, "ballast"),
   // the great hall, open on the south
   box("brick", 0.2, 1.3, 1.05, -1.28, -0.65, 0), box("brick", 0.2, 1.3, 1.05, 1.28, -0.65, 0), box("brick", 2.6, 0.2, 1.05, 0, -1.3, 0),
   ...hall(0, -1.12, 2.7, 0.5, 1.0, { roof: "glass", door: false, windows: 6, rise: 0.5 }),
@@ -62,7 +62,7 @@ const can = (x: number, y: number, z: number, label: string): Primitive[] =>
   [cyl("rivet", 0.1, 0.19, x, y, z, 9), cyl(label, 0.104, 0.11, x, y, z + 0.04, 9)];
 
 const canworks: Piece = (rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "ballast"),
   ...hall(-0.65, -0.9, 1.4, 0.8, 0.62),
   ...chimney(0.55, -1.1, 1.4, rng, 0.11),
   // the stamping press and its sheets of iron
@@ -79,7 +79,7 @@ const canworks: Piece = (rng, _hr, fill) => [
 ];
 
 const cannery: Piece = (rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "ballast"),
   ...hall(-0.45, -0.8, 1.8, 1.0, 0.75, { roof: "glass", windows: 4 }),
   ...chimney(1.05, -1.05, 1.5, rng, 0.12),
   // two copper kettles steaming
@@ -91,7 +91,7 @@ const cannery: Piece = (rng, _hr, fill) => [
 ];
 
 const inkmaker: Piece = (rng, _hr, fill) => [
-  yard(2, "gravel"),
+  ...yard(2, "ballast"),
   ...hall(-0.35, -0.5, 0.95, 0.6, 0.5, { windows: 2 }),
   // a giant ink bottle and its quill
   cyl("ink", 0.3, 0.45, 0.4, 0.2, 0, 8), cyl("ink", 0.3, 0.14, 0.4, 0.2, 0.45, 8, 0.13), cyl("ink", 0.13, 0.13, 0.4, 0.2, 0.59, 8), cyl("brass", 0.16, 0.06, 0.4, 0.2, 0.72, 8),
@@ -117,7 +117,7 @@ export function wirePole(x: number, y: number, h: number): Primitive[] {
 }
 
 const telegraph: Piece = (_rng, _hr, fill) => [
-  yard(2),
+  ...yard(2, "ballast"),
   ...hall(-0.2, -0.3, 1.3, 0.75, 0.65, { windows: 3 }),
   ...wirePole(0.67, 0.45, 1.85),
   rod([0.45, 0.45, 1.77], [-0.2, -0.3, 1.0], 0.006, 0.006, "dark", 3), rod([0.89, 0.45, 1.77], [0.9, -0.8, 1.6], 0.006, 0.006, "dark", 3),
@@ -128,7 +128,7 @@ const telegraph: Piece = (_rng, _hr, fill) => [
 ];
 
 const station: Piece = (rng, _hr, fill) => {
-  const out: Primitive[] = [yard(4, "gravel"), ...hall(0, -1.2, 3.0, 1.0, 0.85, { windows: 7 })];
+  const out: Primitive[] = [...yard(4, "ballast"), ...hall(0, -1.2, 3.0, 1.0, 0.85, { windows: 7 })];
   // the clock tower
   out.push(...hall(0, -1.0, 0.75, 0.75, 1.65, { roof: "none", windows: 2 }), box("slate", 0.85, 0.85, 0.12, 0, -1.0, 1.7), cyl("slate", 0.55, 0.5, 0, -1.0, 1.8, 4, 0.02));
   out.push(disc("frame", 0, -0.6, 1.42, 0.24, 0.05, 16), box("dark", 0.025, 0.02, 0.17, 0, -0.56, 1.42), box("dark", 0.12, 0.02, 0.025, 0.06, -0.56, 1.41));
@@ -144,7 +144,7 @@ const station: Piece = (rng, _hr, fill) => {
 };
 
 const steammill: Piece = (rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "ballast"),
   // the tall round silo of brick
   cyl("brick", 0.55, 1.7, -0.65, -0.65, 0, 14, 0.48), cyl("frame", 0.51, 0.07, -0.65, -0.65, 1.15, 14), cyl("slate", 0.6, 0.55, -0.65, -0.65, 1.7, 14, 0.04),
   ...windows(-0.95, -0.35, -0.11, 0.6, 2, 0.13, 0.2),
@@ -175,7 +175,7 @@ function arch(x0: number, x1: number, width: number, z: number): Primitive[] {
 
 /** The viaduct (5 x 5): three stone arches over a river, the track and a train on top. */
 const viaduct: Piece = (rng) => {
-  const out: Primitive[] = [yard(5, "grass", 0.03), box("gravel", 1.9, 4.9, 0.012, 0, 0, 0.03), box("water", 1.5, 4.9, 0.02, 0, 0, 0.032)];
+  const out: Primitive[] = [...yard(5, "grass", 0.03), box("ballast", 1.9, 4.9, 0.012, 0, 0, 0.03), box("water", 1.5, 4.9, 0.02, 0, 0, 0.032)];
   const top = 1.75;
   for (const x of [-2.25, -0.75, 0.75, 2.25]) out.push(box("cutB", 0.34, 1.05, 0.2, x, 0, 0), box("cut", 0.24, 0.9, top - 0.62, x, 0, 0.2), box("cutB", 0.3, 0.98, 0.07, x, 0, top - 0.55));
   for (const [a, b] of [[-2.13, -0.87], [-0.63, 0.63], [0.87, 2.13]]) out.push(...arch(a, b, 0.86, top - 0.02));

@@ -11,6 +11,7 @@
  * Vus de dessus, à 40-64 px la case, les gros objets se lisent sans texte ; pas de couleur vive,
  * sauf la braise et la flamme (matière `fire`, que la page remplace par de vraies flammes).
  */
+import { WORKS_MOVING } from "./works_moving.ts";
 import { hashName, pick, subRng } from "../../../asset/voxelEnv/params.ts";
 import { alignZ } from "../../../asset/voxelEnv/primitives.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
@@ -115,9 +116,11 @@ const CORDIER_AZ = 1.22;
  * through `pivot`, `speed` radians per second, while the building works. `stand` is where the artisan stands (feet on the ground)
  * and `face` the direction he looks at. `movingOf` gives them for a variant (variant 1 is mirrored east-west).
  */
-export interface Mover { part: number; pivot: Vec3; axis: Vec3; speed: number }
+/** `swing` (radians): the part rocks to and fro by this angle instead of going round (a nodding pump). */
+export interface Mover { part: number; pivot: Vec3; axis: Vec3; speed: number; swing?: number }
 export interface Moving { parts: Mover[]; stand?: Vec3; face?: Vec3 }
 export const MOVING: Record<string, Moving> = {
+  ...WORKS_MOVING,
   cordier: { parts: [{ part: 1, pivot: [0, CORDIER_Y, CORDIER_AZ], axis: [1, 0, 0], speed: 2.4 }], stand: [1.62, CORDIER_Y, 0], face: [-1, 0, 0] },
   // the sails of the windmill (kit "ages"), turning about the axle that points south
   moulin_vent: { parts: [{ part: 1, pivot: MILL_HUB, axis: [0, 1, 0], speed: 0.9 }] },

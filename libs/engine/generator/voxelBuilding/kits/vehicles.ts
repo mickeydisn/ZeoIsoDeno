@@ -2,17 +2,17 @@
  * The "vehicle" kit: the small things that move on the map (decor, one cell, heading
  * east), and the drawings the buildings reuse (locomotive, wagon, robot, plane).
  */
-import { box, cyl, disc, lumps, type Piece, pieceArchetype, rod, smoke, type Rng } from "./works_parts.ts";
+import { box, cyl, disc, lumps, part, type Piece, pieceArchetype, rod, smoke, type Rng } from "./works_parts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 
 /** Wheels on both sides, at the given x. */
 const wheels = (xs: number[], y: number, r: number, role = "ironB", hub = "red"): Primitive[] =>
-  xs.flatMap((x) => [-y, y].flatMap((s) => [disc(role, x, s, r, r, 0.05, 10), disc(hub, x, s + Math.sign(s) * 0.028, r, r * 0.35, 0.012, 8)]));
+  xs.flatMap((x, i) => part(i + 1, [-y, y].flatMap((s) => [disc(role, x, s, r, r, 0.05, 10), disc(hub, x, s + Math.sign(s) * 0.028, r, r * 0.35, 0.012, 8), box(hub, r * 1.6, 0.012, r * 0.18, x, s + Math.sign(s) * 0.026, r * 0.91)])));
 
 /** A small steam locomotive, about one cell long. */
 export function locomotive(rng: Rng): Primitive[] {
   return [
-    box("ironB", 0.9, 0.22, 0.08, 0, 0, 0.11), ...wheels([-0.26, 0.02], 0.15, 0.11), ...wheels([0.3], 0.15, 0.08),
+    box("ironB", 0.9, 0.22, 0.08, 0, 0, 0.11), ...wheels([-0.26, 0.02], 0.15, 0.11), ...part(3, wheels([0.3], 0.15, 0.08)),
     rod([-0.05, 0, 0.32], [0.4, 0, 0.32], 0.14, 0.14, "green", 12), rod([0.4, 0, 0.32], [0.46, 0, 0.32], 0.145, 0.145, "ironB", 12),
     rod([0.12, 0, 0.32], [0.16, 0, 0.32], 0.147, 0.147, "brass", 12), rod([0.3, 0, 0.32], [0.33, 0, 0.32], 0.147, 0.147, "brass", 12),
     cyl("ironB", 0.045, 0.2, 0.34, 0, 0.43, 8, 0.07), cyl("brass", 0.055, 0.1, 0.12, 0, 0.44, 8),
