@@ -98,7 +98,7 @@ Lines added and removed since your first commit. The new files are not listed he
 ## Player build, placing help
 
 - `deno task build:player` (`--zip`) writes `dist-player/`: this page without editors or server (`tools/build-player.ts`,
-  the adapter in `tools/player/`). Hosting: `apps/home/.agent/doc/hosting.md`. Trials: `essai/joueur.ts`, `essai/grande-ville.ts`.
+  the adapter in `player/`). Hosting: `apps/home/.agent/doc/hosting.md`. Trials: `essai/joueur.ts`, `essai/grande-ville.ts`.
 - Placing: eye on the ground (water, slope, rocks refuse) and a warning when no path is near (`libs/engine/game/placeAdvice.ts`).
   Key N on a building takes the same one in hand; once placed, the path to it draws itself (`libs/web/gameUi/build/extend.ts`).
 - The wall (`mur`) is drawn in the style of the current age (`libs/web/gameUi/build/eraLook.ts`). Still one look for all

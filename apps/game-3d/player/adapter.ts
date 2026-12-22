@@ -1,6 +1,6 @@
 /**
  * The player build has no server: the addresses the game page reads are answered by static files of data/,
- * written by tools/build-player.ts. Imported before the page's own code (entry.ts). Nothing is ever written back:
+ * written by apps/game-3d/tools/build-player.ts. Imported before the page's own code (entry.ts). Nothing is ever written back:
  * the game saves in the browser.
  */
 import { DATA_FILES } from "./dataFiles.ts";

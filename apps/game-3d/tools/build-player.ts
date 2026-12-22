@@ -4,14 +4,14 @@
  *   deno task build:player          -> dist-player/
  *   deno task build:player --zip    -> dist-player/ and dist-player.zip (itch.io)
  *
- * The same code as the site (apps/game-3d/web): a small adapter answers the server's addresses with files (player/).
+ * The same code as the site (apps/game-3d/web): a small adapter answers the server's addresses with files (../player/).
  */
 import * as esbuild from "npm:esbuild@0.20.2";
 import { denoPlugins } from "jsr:@luca/esbuild-deno-loader@^0.11.1";
-import { playerData } from "./player/data.ts";
-import { zip } from "./player/zip.ts";
+import { playerData } from "./playerData.ts";
+import { zip } from "./zip.ts";
 
-const ROOT = new URL("../", import.meta.url);
+const ROOT = new URL("../../../", import.meta.url);
 const OUT = new URL("dist-player/", ROOT);
 const WEB = "apps/game-3d/web/";
 /** The map of the page (apps/game-3d/web/main.ts). */
@@ -49,7 +49,7 @@ async function page(): Promise<void> {
 }
 
 async function scripts(): Promise<void> {
-  const main = await bundle("tools/player/entry.ts");
+  const main = await bundle("apps/game-3d/player/entry.ts");
   // a static host does not serve .ts: the worker of the world is built beside the page
   if (!main.includes('"./worker.ts"')) throw new Error("the worker of the world was not found in the bundle");
   await write("main.js", main.replaceAll('"./worker.ts"', '"./worker.js"'));

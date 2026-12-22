@@ -5,7 +5,8 @@
  */
 import { check, finish, launch, openPage, type Session, URL_GAME, wait } from "./outils.ts";
 
-const AT = { x: 760, y: 420 };
+// open ground, away from the statues of the start (on them the level does not move)
+const AT = { x: 1000, y: 520 };
 const browser = await launch();
 const s = await openPage(browser, "desktop");
 
