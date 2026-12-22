@@ -53,6 +53,7 @@ function isOpen(c: Ctx, p: Placed): boolean {
   return crewOf(c.s, p).length < wantedOf(buildOf(c.rules, p.build)!, p);
 }
 
+
 const isStaffed = (c: Ctx, p: Placed) => c.s.citizens.some((z) => z.job === p.id);
 
 /** Why this citizen cannot take this job now, or null when it can (and the depot to use, for a post). */
@@ -72,9 +73,17 @@ function cannotTake(c: Ctx, cit: Citizen, post: Placed): { why: Why } | { depot:
 export function placesOpen(c: Ctx): Placed[] {
   const byPriority = (a: Placed, b: Placed) => priorityOf(b) - priorityOf(a);
   const jobs = jobsOf(c);
+  // one pass over the citizens: asked for each job, it froze the game in a big town
+  const crew = new Map<number, number>(), staffed = new Set<number>();
+  for (const z of c.s.citizens) {
+    if (z.job === null) continue;
+    staffed.add(z.job);
+    if (!z.stuck) crew.set(z.job, (crew.get(z.job) ?? 0) + 1);
+  }
+  const open = jobs.filter((p) => (crew.get(p.id) ?? 0) < wantedOf(buildOf(c.rules, p.build)!, p));
   return [
-    ...jobs.filter((p) => isOpen(c, p) && !isStaffed(c, p)).sort(byPriority),
-    ...jobs.filter((p) => isOpen(c, p) && isStaffed(c, p)).sort(byPriority),
+    ...open.filter((p) => !staffed.has(p.id)).sort(byPriority),
+    ...open.filter((p) => staffed.has(p.id)).sort(byPriority),
   ];
 }
 
