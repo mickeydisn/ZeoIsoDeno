@@ -81,10 +81,12 @@ export const MATTER_SHINE = `
 
 /** The extra light on a person, added to the lit colour (linear). */
 export const MATTER_LIGHT = `
+  // head and shoulders lighter, feet darker: the eye finds the person from above
+  outgoingLight *= mix(1.0, mix(0.7, 1.2, smoothstep(0.15, 1.65, vRest.y)), vLift);
   vec3 up = inverseTransformDirection(normal, viewMatrix);
   outgoingLight += diffuseColor.rgb * vLift * (vec3(0.1, 0.16, 0.3) * max(up.y, 0.0) + vec3(0.26, 0.15, 0.07) * max(-up.y, 0.0));
   float edge = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);
-  outgoingLight += vLift * edge * vec3(0.07, 0.09, 0.13);
+  outgoingLight += vLift * edge * (hair || fur ? 0.15 : 0.7) * vec3(0.07, 0.085, 0.11);
   if (skin) outgoingLight += diffuseColor.rgb * vec3(0.3, 0.13, 0.06);
   if (isCell(cell, 15.0)) outgoingLight += diffuseColor.rgb * 0.35;
 `;

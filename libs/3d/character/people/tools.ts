@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import type { Tile } from "./atlas.ts";
 
-export type Tool = "axe" | "pick" | "hammer" | "stick";
+export type Tool = "axe" | "pick" | "hammer" | "stick" | "sickle" | "ladle" | "spear" | "staff";
 export interface Part {
   g: THREE.BufferGeometry;
   tile: Tile;
@@ -56,7 +56,31 @@ function stick(): Part[] {
   ];
 }
 
-export const toolParts = (tool: Tool): Part[] => ({ axe, pick, hammer, stick })[tool]();
+function sickle(): Part[] {
+  const blade = new THREE.TorusGeometry(0.17, 0.018, 5, 18, Math.PI * 1.25).rotateY(Math.PI / 2).translate(0, -0.02, 0.44);
+  return [...haft(0.5), { g: blade, tile: "edge" }, ...binding([0.22])];
+}
+
+function ladle(): Part[] {
+  return [...haft(0.66), { g: new THREE.SphereGeometry(0.1, 10, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).translate(0, 0, 0.47), tile: "wood" }];
+}
+
+function spear(): Part[] {
+  return [
+    { g: new THREE.CylinderGeometry(0.02, 0.022, 1.5, 7).rotateX(Math.PI / 2).translate(0, 0, 0.3), tile: "wood" },
+    ...[-0.045, 0, 0.045].map((x): Part => ({ g: new THREE.ConeGeometry(0.018, 0.2, 5).rotateX(Math.PI / 2).translate(x, 0, 1.14), tile: "edge" })),
+    ...binding([1.0, 1.04]),
+  ];
+}
+
+function staff(): Part[] {
+  return [
+    { g: new THREE.CylinderGeometry(0.022, 0.026, 1.25, 7).rotateX(Math.PI / 2).translate(0, 0, 0.28), tile: "wood" },
+    { g: new THREE.TorusGeometry(0.1, 0.022, 6, 14).rotateY(Math.PI / 2).translate(0, 0, 0.98), tile: "rope" },
+  ];
+}
+
+export const toolParts = (tool: Tool): Part[] => ({ axe, pick, hammer, stick, sickle, ladle, spear, staff })[tool]();
 
 /** One group of a geometry as a geometry of its own (the side and the cuts of a trunk have their own tiles). */
 function group(source: THREE.BufferGeometry, i: number): THREE.BufferGeometry {

@@ -16,17 +16,20 @@ export interface Stand {
   look: Look;
   clip?: ClipName;
   cycle?: number;
+  load?: number;
   lod?: number;
 }
 
 /** A board: rows of figures seen a little from above, `pixels` a metre, with a word under each column. */
-(globalThis as any).__board = async (rows: Stand[][], pixels: number, words: string[]) => {
+(globalThis as any).__board = async (rows: Stand[][], pixels: number, words: string[], shadows = false) => {
   await loadKit();
   const columns = Math.max(...rows.map((r) => r.length)), cell = { w: 1.25, h: 2.3 };
   const width = Math.round(columns * cell.w * pixels), height = Math.round(rows.length * cell.h * pixels);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
   useFilmLight(renderer);
-  renderer.setClearColor(0x6b6a4e, 1);
+  renderer.setClearColor(0x6b6a4e, shadows ? 0 : 1);
+  // shadows: black shapes from the game's high camera (the contact spot is too faint to count)
+  const tilt = shadows ? 0.95 : 0.45;
   renderer.setSize(width, height);
   const out = document.createElement("canvas"), ctx = out.getContext("2d")!;
   out.width = width;
@@ -37,18 +40,27 @@ export interface Stand {
     scene.add(sun, new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.skyOn), herd.group);
     row.forEach((s, i) => {
       const matrix = new THREE.Matrix4().makeRotationY(0.35).setPosition((i + 0.5) * cell.w - (columns * cell.w) / 2, 0, 0);
-      herd.put({ look: s.look, lod: s.lod ?? 0, clip: s.clip ?? "idle", cycle: s.cycle ?? 0.2 }, matrix);
+      herd.put({ look: s.look, lod: s.lod ?? 0, clip: s.clip ?? "idle", cycle: s.cycle ?? 0.2, load: s.load }, matrix);
     });
     herd.done();
     const w = columns * cell.w / 2, h = cell.h / 2, camera = new THREE.OrthographicCamera(-w, w, h, -h, 0.1, 80);
-    camera.position.set(0, 0.95 + 20 * Math.sin(0.45), 20 * Math.cos(0.45));
+    camera.position.set(0, 0.95 + 20 * Math.sin(tilt), 20 * Math.cos(tilt));
     camera.lookAt(0, 0.95, 0);
     renderer.setSize(width, Math.round(cell.h * pixels));
     renderer.render(scene, camera);
     ctx.drawImage(renderer.domElement, 0, Math.round(r * cell.h * pixels));
     herd.clear();
   }
-  ctx.fillStyle = "#fff";
+  if (shadows) {
+    const data = ctx.getImageData(0, 0, width, height), d = data.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const inside = d[i + 3] > 170;
+      d[i] = d[i + 1] = d[i + 2] = inside ? 0 : 236;
+      d[i + 3] = 255;
+    }
+    ctx.putImageData(data, 0, 0);
+  }
+  ctx.fillStyle = shadows ? "#222" : "#fff";
   ctx.font = "15px sans-serif";
   words.forEach((word, i) => ctx.fillText(word, i * cell.w * pixels + 6, height - 6));
   renderer.dispose();

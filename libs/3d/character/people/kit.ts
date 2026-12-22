@@ -7,7 +7,7 @@ import { makeAtlas, makeRelief } from "./atlas.ts";
 import { type ClipName, CLIPS, Poser } from "./poser.ts";
 import { peopleMaterials } from "./material.ts";
 import { buildPerson } from "./merge.ts";
-import { type Look, lookKey } from "./outfit.ts";
+import { type Look, lookKey, outfit } from "./outfit.ts";
 
 /** Poses baked a second. */
 const RATE = 16;
@@ -56,6 +56,16 @@ export class Kit {
 
   of(sex: Sex): Baked {
     return this.baked.get(sex) ?? this.baked.get("male")!;
+  }
+
+  private builds = new Map<string, [number, number]>();
+
+  /** Width and height of this person: thin, stout, old. */
+  build(look: Look): [number, number] {
+    const key = lookKey(look);
+    let b = this.builds.get(key);
+    if (!b) this.builds.set(key, b = outfit(this.people.parts, look).build);
+    return b;
   }
 
   geometry(look: Look, lod: number): THREE.BufferGeometry {

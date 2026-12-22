@@ -1,39 +1,305 @@
 {
   "body": ["head", "arms", "eyes"],
   "clothes": {
-    "tunic": { "slot": "top", "piece": "tunic", "tile": "tunic", "colour": "#ffffff" },
-    "skirt": { "slot": "outer", "piece": "skirt", "tile": "tunic", "colour": "#ece4da" },
-    "cloth_front": { "slot": "apron", "piece": "apron", "tile": "red", "colour": "#ffffff" },
-    "trousers": { "slot": "legs", "piece": "trousers", "tile": "trousers", "colour": "#ffffff" },
-    "leg_wraps": { "slot": "legs", "piece": "wraps", "tile": "wrap", "colour": "#b4a284" },
-    "fur_cuffs": { "slot": "legs", "piece": "fur", "tile": "fur", "colour": "#9c8c76" },
-    "bracers": { "slot": "hands", "piece": "bracers", "tile": "straps", "colour": "#ffffff" },
-    "boots": { "slot": "feet", "piece": "ranger_boots", "tile": "ranger", "colour": "#fff0dc" },
-    "rope_belt": { "slot": "belt", "tie": "belt" },
-    "chest_strap": { "slot": "outer", "tie": "strap" },
-    "collar_lace": { "slot": "top", "tie": "lace" },
-    "soles": { "slot": "feet", "tie": "soles" },
-    "cords": { "slot": "legs", "tie": "cords" }
+    "tunic": {"slot": "top", "piece": "tunic", "tile": "tunic", "colour": "#ffffff"},
+    "skirt": {"slot": "outer", "piece": "skirt", "tile": "tunic", "colour": "#ece4da"},
+    "cloth_front": {"slot": "apron", "piece": "apron", "tile": "red", "colour": "#ffffff"},
+    "trousers": {"slot": "legs", "piece": "trousers", "tile": "trousers", "colour": "#ffffff"},
+    "leg_wraps": {"slot": "legs", "piece": "wraps", "tile": "wrap", "colour": "#b4a284"},
+    "fur_cuffs": {"slot": "legs", "piece": "fur", "tile": "fur", "colour": "#9c8c76"},
+    "bracers": {"slot": "hands", "piece": "bracers", "tile": "straps", "colour": "#ffffff"},
+    "boots": {"slot": "feet", "piece": "ranger_boots", "tile": "ranger", "colour": "#fff0dc"},
+    "rope_belt": {"slot": "belt", "tie": "belt"},
+    "chest_strap": {"slot": "outer", "tie": "strap"},
+    "collar_lace": {"slot": "top", "tie": "lace"},
+    "soles": {"slot": "feet", "tie": "soles"},
+    "cords": {"slot": "legs", "tie": "cords"},
+    "tunic_ochre": {"slot": "top", "piece": "tunic", "tile": "rope", "colour": "#d8a860"},
+    "skirt_ochre": {"slot": "outer", "piece": "skirt", "tile": "rope", "colour": "#d8a860"},
+    "tunic_blue": {"slot": "top", "piece": "tunic", "tile": "rope", "colour": "#8ca0b8"},
+    "skirt_blue": {"slot": "outer", "piece": "skirt", "tile": "rope", "colour": "#8ca0b8"},
+    "tunic_green": {"slot": "top", "piece": "tunic", "tile": "rope", "colour": "#98a878"},
+    "skirt_green": {"slot": "outer", "piece": "skirt", "tile": "rope", "colour": "#98a878"},
+    "tunic_rust": {"slot": "top", "piece": "tunic", "tile": "rope", "colour": "#c07858"},
+    "skirt_rust": {"slot": "outer", "piece": "skirt", "tile": "rope", "colour": "#c07858"},
+    "tunic_sand": {"slot": "top", "piece": "tunic", "tile": "rope", "colour": "#e0cca8"},
+    "skirt_sand": {"slot": "outer", "piece": "skirt", "tile": "rope", "colour": "#e0cca8"},
+    "tunic_grey": {"slot": "top", "piece": "tunic", "tile": "rope", "colour": "#a8a49c"},
+    "skirt_grey": {"slot": "outer", "piece": "skirt", "tile": "rope", "colour": "#a8a49c"},
+    "linen_front": {"slot": "apron", "piece": "apron", "tile": "rope", "colour": "#f4e8d0"},
+    "leather_front": {"slot": "apron", "piece": "apron", "tile": "leather", "colour": "#c0a890"}
   },
   "faces": {
-    "woodsman": { "skin": "#dcac8e", "arms": "#d6b6a2", "eyes": "#9a8a80", "hair": "hair_long", "hairColour": "#6a5038", "browColour": "#2e1f14", "brow": 1.6, "beard": "#7a5436" },
-    "miner": { "skin": "#c4967a", "arms": "#bea088", "eyes": "#9a8a80", "hair": "hair_long", "hairColour": "#2c2620", "browColour": "#1a1410", "brow": 1.6, "beard": "#342a22" },
-    "gatherer": { "skin": "#e0b49c", "arms": "#d8bcac", "eyes": "#9a8a80", "hair": "hair_long", "hairColour": "#9a5c34", "browColour": "#5a3620", "brow": 1.3 }
+    "woodsman": {
+      "skin": "#dcac8e",
+      "arms": "#d6b6a2",
+      "eyes": "#9a8a80",
+      "hair": "hair_long",
+      "hairColour": "#6a5038",
+      "browColour": "#2e1f14",
+      "brow": 1.6,
+      "beard": "#7a5436"
+    },
+    "miner": {
+      "skin": "#c4967a",
+      "arms": "#bea088",
+      "eyes": "#9a8a80",
+      "hair": "hair_long",
+      "hairColour": "#2c2620",
+      "browColour": "#1a1410",
+      "brow": 1.6,
+      "beard": "#342a22"
+    },
+    "gatherer": {
+      "skin": "#e0b49c",
+      "arms": "#d8bcac",
+      "eyes": "#9a8a80",
+      "hair": "hair_long",
+      "hairColour": "#9a5c34",
+      "browColour": "#5a3620",
+      "brow": 1.3
+    },
+    "ruddy": {
+      "skin": "#e0a890",
+      "arms": "#e0a890",
+      "eyes": "#9a8a80",
+      "hair": "hair_long",
+      "hairColour": "#8c4c28",
+      "browColour": "#2e1f14",
+      "brow": 1.5,
+      "beard": "#8c4c28"
+    },
+    "young": {
+      "skin": "#e8bea0",
+      "arms": "#e8bea0",
+      "eyes": "#9a8a80",
+      "hair": "hair_long",
+      "hairColour": "#7c5c34",
+      "browColour": "#2e1f14",
+      "brow": 1.3
+    },
+    "elder": {
+      "skin": "#d8b09a",
+      "arms": "#d8b09a",
+      "eyes": "#9a8a80",
+      "hair": "hair_long",
+      "hairColour": "#c8c4bc",
+      "browColour": "#2e1f14",
+      "brow": 1.5,
+      "beard": "#d0ccc4"
+    },
+    "dark": {
+      "skin": "#a87c60",
+      "arms": "#a87c60",
+      "eyes": "#9a8a80",
+      "hair": "hair_long",
+      "hairColour": "#1c1612",
+      "browColour": "#2e1f14",
+      "brow": 1.4,
+      "beard": "#241c16"
+    },
+    "woman_dark": {
+      "skin": "#b08468",
+      "arms": "#b08468",
+      "eyes": "#9a8a80",
+      "hair": "hair_long",
+      "hairColour": "#201812",
+      "browColour": "#2e1f14",
+      "brow": 1.2
+    },
+    "woman_fair": {
+      "skin": "#ecc8b0",
+      "arms": "#ecc8b0",
+      "eyes": "#9a8a80",
+      "hair": "hair_long",
+      "hairColour": "#c89c58",
+      "browColour": "#2e1f14",
+      "brow": 1.2
+    },
+    "woman_elder": {
+      "skin": "#dcb49c",
+      "arms": "#dcb49c",
+      "eyes": "#9a8a80",
+      "hair": "hair_long",
+      "hairColour": "#c4c0b8",
+      "browColour": "#2e1f14",
+      "brow": 1.2
+    }
   },
   "people": {
     "lumberjack": {
-      "sex": "male", "face": "woodsman", "tool": "axe",
-      "clothes": ["tunic", "skirt", "cloth_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"]
+      "sex": "male",
+      "face": "woodsman",
+      "tool": "axe",
+      "clothes": ["tunic", "skirt", "cloth_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"],
+      "trade": "farmer"
     },
     "miner": {
-      "sex": "male", "face": "miner", "tool": "pick", "basket": "stones",
+      "sex": "male",
+      "face": "miner",
+      "tool": "pick",
+      "basket": "stones",
       "clothes": ["tunic", "skirt", "cloth_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"],
-      "colours": { "tunic": "#a8b4c4", "skirt": "#98a4b4", "cloth_front": "#f0d890" }
+      "colours": {"tunic": "#a8b4c4", "skirt": "#98a4b4", "cloth_front": "#f0d890"},
+      "trade": "miner"
     },
     "gatherer": {
-      "sex": "female", "face": "gatherer", "tool": "stick", "basket": "plants",
+      "sex": "female",
+      "face": "gatherer",
+      "tool": "stick",
+      "basket": "plants",
       "clothes": ["tunic", "skirt", "cloth_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"],
-      "colours": { "tunic": "#c4cca0", "skirt": "#b4bc94", "cloth_front": "#e8b890" }
+      "colours": {"tunic": "#c4cca0", "skirt": "#b4bc94", "cloth_front": "#e8b890"},
+      "trade": "farmer"
+    },
+    "farmer_man": {
+      "sex": "male",
+      "trade": "farmer",
+      "face": "young",
+      "tool": "sickle",
+      "gear": ["straw_hat", "sheaf"],
+      "clothes": ["tunic_sand", "skirt_sand", "linen_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"]
+    },
+    "carrier_man": {
+      "sex": "male",
+      "trade": "carrier",
+      "face": "dark",
+      "tool": "staff",
+      "gear": ["headband", "frame", "pad"],
+      "clothes": ["tunic_ochre", "skirt_ochre", "cloth_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"]
+    },
+    "builder_man": {
+      "sex": "male",
+      "trade": "builder",
+      "face": "ruddy",
+      "tool": "hammer",
+      "gear": ["fur_cap", "planks"],
+      "clothes": ["tunic_rust", "skirt_rust", "leather_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"]
+    },
+    "cook_man": {
+      "sex": "male",
+      "trade": "cook",
+      "face": "ruddy",
+      "tool": "ladle",
+      "gear": ["linen_cap", "pot"],
+      "clothes": ["tunic_sand", "skirt_sand", "linen_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"]
+    },
+    "smith_man": {
+      "sex": "male",
+      "trade": "smith",
+      "face": "dark",
+      "tool": "hammer",
+      "gear": ["leather_cap", "pad", "long_apron"],
+      "clothes": ["tunic_grey", "skirt_grey", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"]
+    },
+    "scholar_man": {
+      "sex": "male",
+      "trade": "scholar",
+      "face": "elder",
+      "tool": "staff",
+      "gear": ["shawl", "scrolls"],
+      "clothes": ["tunic_blue", "skirt_blue", "linen_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"]
+    },
+    "fisher_man": {
+      "sex": "male",
+      "trade": "fisher",
+      "face": "woodsman",
+      "tool": "spear",
+      "gear": ["kerchief", "catch"],
+      "clothes": ["tunic_green", "skirt_green", "cloth_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"]
+    },
+    "idle_man": {
+      "sex": "male",
+      "trade": "none",
+      "face": "young",
+      "tool": "stick",
+      "gear": ["pelt", "gourd"],
+      "clothes": ["tunic", "skirt", "cloth_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"]
+    },
+    "farmer_woman": {
+      "sex": "female",
+      "trade": "farmer",
+      "face": "woman_fair",
+      "tool": "sickle",
+      "gear": ["straw_hat", "sheaf"],
+      "clothes": ["tunic_sand", "skirt_sand", "linen_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"]
+    },
+    "miner_woman": {
+      "sex": "female",
+      "trade": "miner",
+      "face": "woman_dark",
+      "tool": "pick",
+      "gear": ["leather_cap"],
+      "clothes": ["tunic_grey", "skirt_grey", "leather_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"],
+      "basket": "stones"
+    },
+    "carrier_woman": {
+      "sex": "female",
+      "trade": "carrier",
+      "face": "woman_dark",
+      "tool": "staff",
+      "gear": ["headband", "frame", "pad"],
+      "clothes": ["tunic_ochre", "skirt_ochre", "cloth_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"]
+    },
+    "builder_woman": {
+      "sex": "female",
+      "trade": "builder",
+      "face": "gatherer",
+      "tool": "hammer",
+      "gear": ["fur_cap", "planks"],
+      "clothes": ["tunic_rust", "skirt_rust", "leather_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"]
+    },
+    "cook_woman": {
+      "sex": "female",
+      "trade": "cook",
+      "face": "woman_fair",
+      "tool": "ladle",
+      "gear": ["linen_cap", "pot"],
+      "clothes": ["tunic_sand", "skirt_sand", "linen_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"]
+    },
+    "smith_woman": {
+      "sex": "female",
+      "trade": "smith",
+      "face": "woman_dark",
+      "tool": "hammer",
+      "gear": ["leather_cap", "pad", "long_apron"],
+      "clothes": ["tunic_grey", "skirt_grey", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"]
+    },
+    "scholar_woman": {
+      "sex": "female",
+      "trade": "scholar",
+      "face": "woman_elder",
+      "tool": "staff",
+      "gear": ["shawl", "scrolls"],
+      "clothes": ["tunic_blue", "skirt_blue", "linen_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"]
+    },
+    "fisher_woman": {
+      "sex": "female",
+      "trade": "fisher",
+      "face": "gatherer",
+      "tool": "spear",
+      "gear": ["kerchief", "catch"],
+      "clothes": ["tunic_green", "skirt_green", "cloth_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"]
+    },
+    "idle_woman": {
+      "sex": "female",
+      "trade": "none",
+      "face": "woman_fair",
+      "tool": "stick",
+      "gear": ["pelt", "gourd"],
+      "clothes": ["tunic", "skirt", "cloth_front", "trousers", "leg_wraps", "fur_cuffs", "bracers", "boots", "rope_belt", "chest_strap", "collar_lace", "soles", "cords"]
+    },
+    "survivor": {
+      "sex": "male",
+      "trade": "survivor",
+      "face": "young",
+      "tool": "axe",
+      "gear": ["suit"],
+      "clothes": ["tunic_grey", "skirt_grey", "trousers", "leg_wraps", "bracers", "boots", "rope_belt", "soles", "cords"]
     }
+  },
+  "variants": {
+    "male": [{}, {"face": "ruddy", "build": [1.13, 0.97]}, {"face": "young", "build": [0.88, 1.02]}, {"face": "elder", "build": [0.94, 0.93]}, {"face": "dark"}],
+    "female": [{}, {"face": "woman_dark", "build": [1.12, 0.96]}, {"face": "woman_fair", "build": [0.89, 1.01]}, {"face": "woman_elder", "build": [0.95, 0.91]}]
   }
 }

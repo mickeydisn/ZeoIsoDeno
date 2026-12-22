@@ -30,6 +30,8 @@ export class Herd {
   readonly group = new THREE.Group();
   private groups = new Map<string, Group>();
   private color = new THREE.Color();
+  private shaped = new THREE.Matrix4();
+  private size = new THREE.Vector3();
   private contact = new Contact(this.group);
 
   private make(look: Look, lod: number, room: number): Group {
@@ -80,7 +82,8 @@ export class Herd {
     const at = (((f.cycle % 1) + 1) % 1) * clip.count, a = Math.floor(at);
     g.inst.setXYZW(i, clip.first + a, clip.first + (a + 1) % clip.count, at - a, f.load ?? 0);
     if (f.load === 2) this.color.setHex(f.color ?? 0xb09a70).toArray(g.tint.array as number[], i * 3);
-    g.meshes[0].setMatrixAt(i, matrix);
+    const [wide, high] = k.build(f.look);
+    g.meshes[0].setMatrixAt(i, this.shaped.copy(matrix).scale(this.size.set(wide, high, wide)));
     this.contact.put(matrix);
   }
 

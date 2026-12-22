@@ -6,7 +6,7 @@ import type { ClipName } from "../../../libs/3d/character/people/poser.ts";
 import { TOOLS } from "../../../libs/3d/character/people/outfit.ts";
 
 /** The same citizen, the same person. */
-export const lookOfCitizen = (trade: Trade, age: number, id: number): Look => ({ sex: id % 2 ? "female" : "male", trade, age, v: 0 });
+export const lookOfCitizen = (trade: Trade, age: number, id: number): Look => ({ sex: id % 2 ? "female" : "male", trade, age, v: Math.floor(id / 2) % 12 });
 
 /** What he is doing now. */
 export function clipOf(z: Citizen, trade: Trade, moving: boolean): ClipName {
