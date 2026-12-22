@@ -86,7 +86,8 @@ export class RouteTool {
       this.works.showRoute(null);
       this.works.squares(tile ? [tile] : [], GOLD);
       const def = rules.settings.pathKinds[this.kind];
-      const cost = def.item ? say(rules, "ui_path_each", { n: def.n ?? 0, item: nameOf(rules, def.item) }) : say(rules, "ui_path_free");
+      const each = def.item ? [{ id: def.item, n: def.n ?? 0 }, ...(def.also ?? [])] : [];
+      const cost = each.length ? each.map((e) => say(rules, "ui_path_each", { n: e.n, item: nameOf(rules, e.id) })).join(" · ") : say(rules, "ui_path_free");
       return hud.tip(tile ? { name: say(rules, `ui_path_${this.kind}`), gives: cost, hint: say(rules, "ui_path_switch"), far: false, item: null } : null, mx, my);
     }
     const world = this.routeWorld(rules, st), { start, on } = this.stroke;
@@ -111,9 +112,11 @@ export class RouteTool {
       return;
     }
     const names = r.linked.map((id) => rules.builds.find((b) => b.id === st.placed.find((p) => p.id === id)?.build)?.name ?? "").filter(Boolean);
-    const bill = pathBill(st, rules, r.tiles, this.kind, world.isWater), lack = bill.have < bill.need;
-    const cost = bill.item ? say(rules, "ui_path_bill", { n: bill.need, item: nameOf(rules, bill.item), have: bill.have }) : say(rules, "ui_path_free");
-    const hint = lack ? say(rules, "ui_path_missing", { n: bill.need - bill.have, item: nameOf(rules, bill.item!) }) : r.bad.length ? say(rules, r.bad[0].reason, { n: rules.settings.bridgeMax }) : r.short ? say(rules, "ui_route_wood", { n: r.wood, have: world.bridge.wood }) : r.water ? say(rules, "ui_route_bridge", { n: r.wood, have: world.bridge.wood }) : r.dangling ? say(rules, "ui_route_dangling") : "";
+    const bill = pathBill(st, rules, r.tiles, this.kind, world.isWater);
+    const lines = bill.item ? [{ item: bill.item, need: bill.need, have: bill.have }, ...(bill.also ?? [])] : [];
+    const short = lines.find((l) => l.have < l.need), lack = !!short;
+    const cost = lines.length ? lines.map((l) => say(rules, "ui_path_bill", { n: l.need, item: nameOf(rules, l.item), have: l.have })).join(" · ") : say(rules, "ui_path_free");
+    const hint = short ? say(rules, "ui_path_missing", { n: short.need - short.have, item: nameOf(rules, short.item) }) : r.bad.length ? say(rules, r.bad[0].reason, { n: rules.settings.bridgeMax }) : r.short ? say(rules, "ui_route_wood", { n: r.wood, have: world.bridge.wood }) : r.water ? say(rules, "ui_route_bridge", { n: r.wood, have: world.bridge.wood }) : r.dangling ? say(rules, "ui_route_dangling") : "";
     hud.tip({ name: `${say(rules, `ui_path_${this.kind}`)} · ${say(rules, "ui_route_cells", { n: r.tiles.length })}`, gives: cost, more: names.length ? [say(rules, "ui_route_links", { names: names.join(", ") })] : [], hint, far: lack || !r.ok && (r.bad.length > 0 || r.short), item: null }, mx, my);
   }
 

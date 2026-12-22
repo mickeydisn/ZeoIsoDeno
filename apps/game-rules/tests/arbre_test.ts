@@ -73,7 +73,7 @@ Deno.test("beffroi : le bâtiment fait passer à l'âge 4", () => {
   s = withBuilt(s, "hall", 9, 5); // le beffroi se pose près de la halle
   s = build(s, "belfry", 5, 5);
   assertEquals(s.age, 4);
-  assertEquals(R.ages.map((a) => a.id), [1, 2, 3, 4, 5]);
+  assertEquals(R.ages.map((a) => a.id), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
 });
 
 Deno.test("sac : le coût de la halle et celui du beffroi tiennent dans le sac de leur époque", () => {
@@ -93,7 +93,7 @@ Deno.test("recherches : chaque bâtiment de l'âge 2 et 3 attend sa recherche, e
   const early = sim({ ...s, age: 2 }, { type: "research", unlock: "cuivre" });
   assertEquals((early.events[0] as { reason: string }).reason, "needs_first");
   // la sève, la suie, l'ocre, le métal et (cuisson, élevage) un peu de nourriture sont les seules choses des coûts de recherche
-  const vials = new Set(["tablet", "bark", "soot", "scroll", "root", "smoked_meat", "book"]); // + the food of the two cooking researches, books: the knowledge of age 4
+  const vials = new Set(["tablet", "bark", "soot", "scroll", "root", "smoked_meat", "book", "chart", "blueprint", "dispatch", "tape", "chip"]); // + the food of the two cooking researches, and one vial per age from 4
   assertEquals(R.unlocks.filter((u) => u.cost.some((c) => !vials.has(c.id))).map((u) => u.id), []);
   s = { ...s, unlocks: ["terre_cuite"] };
   assert(open(s).includes("kiln") && open(s).includes("grinder") && open(s).includes("claypit"));
@@ -151,5 +151,5 @@ Deno.test("places : 3 aux postes de l'âge 1, du lin et de la résine, 4 aux min
   assertEquals(places("relay"), undefined); // its `porters` is its places
   for (const t of ["post_full", "crew_too_big", "crew_short"]) assert(R.texts[t], t);
   // une seule personne garde le débit d'aujourd'hui : l'équipe voulue par défaut est 1 (un relais : toutes ses places)
-  assertEquals(R.builds.filter((b) => b.role === "relay").map((b) => b.porters), [2]);
+  assertEquals(R.builds.filter((b) => b.role === "relay" && !b.robots).map((b) => b.porters), [2]);
 });

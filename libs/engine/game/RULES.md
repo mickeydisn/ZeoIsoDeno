@@ -44,6 +44,10 @@ One module each; a rules file that gives none of these numbers plays as before.
   while the grid is asked; `sun` gives by day. Carriers feed generators like workshops.
 - **Path kinds**: `rail` and `erail` (faster, `load` times the carried load when the whole trip is on them), `belt`.
   A kind may have `needs` (a research), `cap` (pieces per minute: above it the carriers slow, at least 0.4, `jam`).
+- **Kinds by age**: a later age file may give `settings.pathKinds` for its own kind only (`phases.ts` completes the
+  kinds one by one). `also` is a second cost per tile (electric rail: a rail and a wire).
+- **Ages 4 to 9**: `apps/game-rules/tests/ages_test.ts` checks that each age is finished with itself and the ages
+  before, with no orphan item; `apps/game-rules/tools/balance.ts` prints the raw cost and the minutes of each age.
 - **Belts** (`belts.ts`): directed as drawn, from the output of the building at the start to the input or reserve at the end,
   `settings.beltPerMin`, no citizen, electric power at one end (`beltPower`). `belt_no_source`, `belt_no_target`, `no_power`.
 - **Trails** (`traffic.ts`): with `settings.trailSteps`, a tile walked that often becomes a free dirt path (event `trail`).

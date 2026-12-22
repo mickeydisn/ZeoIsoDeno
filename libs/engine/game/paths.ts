@@ -45,7 +45,9 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
   const spent: { id: string; n: number }[] = []; // what the tiles taken off had cost
   const back = (old: PathTile, k: string) => {
     const o = rules.settings.pathKinds[kindOf(old)];
-    if (o.item && !s.bridges[k]) addTo(spent, o.item, o.n ?? 0);
+    if (s.bridges[k]) return;
+    if (o.item) addTo(spent, o.item, o.n ?? 0);
+    for (const st of o.also ?? []) addTo(spent, st.id, st.n);
   };
   let n = 0;
   let water = 0; // tiles of water laid, or erased
@@ -98,9 +100,13 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
   }
   if (paid > 0 && def.item) {
     if (s.age < (def.age ?? 0)) throw new Refusal("age_low", { build: say(rules, `ui_path_${kind}`) });
-    const need = paid * (def.n ?? 0), have = stockOf(s, rules, def.item);
-    if (have < need) throw new Refusal("not_enough", { item: nameOf(rules, def.item), need, have });
-    spend(c, def.item, need);
+    // everything is checked before anything is taken
+    const bill = [{ id: def.item, n: def.n ?? 0 }, ...(def.also ?? [])].map((st) => ({ id: st.id, n: paid * st.n }));
+    for (const st of bill) {
+      const have = stockOf(s, rules, st.id);
+      if (have < st.n) throw new Refusal("not_enough", { item: nameOf(rules, st.id), need: st.n, have });
+    }
+    for (const st of bill) spend(c, st.id, st.n);
   }
   for (const st of spent) {
     const half = Math.floor(st.n / 2);
