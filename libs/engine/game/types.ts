@@ -12,6 +12,12 @@
  * in French; the code only knows codes like "bag_full".
  */
 
+import type { PATH_KINDS } from "./roads.ts";
+
+/** A path tile in the state: `true` is planks (every path of an older save). */
+export type PathTile = true | "earth" | "stone";
+export type PathKind = "earth" | "planks" | "stone";
+
 export interface Point {
   x: number;
   y: number;
@@ -309,6 +315,8 @@ export interface Settings {
   gestureSeconds: number;
   /** Citizens: tiles per second, load carried, seconds of the drop. */
   citizenSpeed: number;
+  /** The kinds of path: walking speed, cost per tile, age (see roads.ts). */
+  pathKinds: typeof PATH_KINDS;
   carry: number;
   dropSeconds: number;
   /** A citizen arrives this long after a fire and a free bed exist (the first), then every ...(the next). */
@@ -326,11 +334,14 @@ export interface Settings {
   teachSeconds: number;
   /** A fed village eats once every this many seconds. */
   mealSeconds: number;
-  /** Real minutes of one day, days of one season, the hour the game starts at, and how much slower plants grow back in winter (1.6 = 60 % longer). */
+  /** Real minutes of one day, days of one month, the hour the game starts at, and how much slower plants grow back in winter (1.6 = 60 % longer). */
   dayMinutes: number;
-  seasonDays: number;
+  monthDays: number;
+  /** 1 January to 12 December. */
+  startMonth: number;
   startHour: number;
   winterRegrow: number;
+  monthNames: string[];
   /** Spring, summer, autumn, winter. */
   seasonNames: string[];
   names: string[];
@@ -550,6 +561,8 @@ export interface GameState {
   draws: number;
   /** Game seconds since the start. Moves only by `tick`. */
   time: number;
+  /** Day of the calendar at time 0: only on saves made before the calendar (they keep their hour). */
+  clockStart?: number;
   age: number;
   /** Where the player stands (sent by `move`), or null when unknown: distances are then not checked. */
   player: Point | null;
@@ -563,7 +576,7 @@ export interface GameState {
   /** Pieces already taken from a plant not finished: "x,y" -> pieces. */
   hits: Record<string, number>;
   /** Path tiles: "x,y" -> true. */
-  paths: Record<string, true>;
+  paths: Record<string, PathTile>;
   /** The path tiles that are on water (a bridge was paid for them): "x,y" -> true. */
   bridges: Record<string, true>;
   citizens: Citizen[];
@@ -639,7 +652,8 @@ export type Action =
   | { type: "free"; citizen: number }
   /** Takes a building back: its cost and what it holds return to the bag. */
   | { type: "dismantle"; id: number }
-  | { type: "path"; tiles: Point[]; on: boolean }
+  /** `kind` (when laying): the dirt track by default; a better one improves the tiles that are worse. */
+  | { type: "path"; tiles: Point[]; on: boolean; kind?: PathKind }
   /** The quarter plan: copies these buildings (and the path tiles around them) `dx`, `dy` tiles away, as building sites. */
   | { type: "stamp"; ids: number[]; dx: number; dy: number }
   | { type: "research"; unlock: string }

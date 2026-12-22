@@ -164,6 +164,8 @@ export class Scene3D {
   paused = false;
   /** Menus: images a second at most while playing (0: the screen's own rate). */
   fpsLimit: FpsLimit = 60;
+  /** Menus: citizens drawn with their detailed model at most (the others are simple figures). */
+  citizenDetail = 40;
   /** Menus : au plus tant de pixels par pixel d'écran (netteté). */
   private maxRatio = 2;
   /** Menus : luminosité (1 = comme dessiné). */
@@ -172,7 +174,7 @@ export class Scene3D {
     this.renderer.toneMappingExposure = 0.5 * v * this.exposureK;
   }
 
-  /** The game's clock: hour 0 to 24, season 0 (spring) to 3 (winter) with its fraction. */
+  /** The game's clock: the hour of the light (`lightHour`) 0 to 24, season 0 (spring) to 3 (winter) with its fraction. */
   setClock(hour: number, season: number): void {
     this.clock = { hour, season };
   }

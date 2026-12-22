@@ -49,6 +49,7 @@ export const PLACEABLES: PlaceableDef[] = [
   { id: "grande_halle", label: "Grande halle", w: 4, h: 4 },
   { id: "beffroi", label: "Beffroi", w: 3, h: 3 },
   // âge 2 : le hameau de bois (kit « hameau »)
+  { id: "capsule", label: "Capsule écrasée", w: 2, h: 2 },
   { id: "cordier", label: "Cordier", w: 3, h: 3 },
   { id: "charpentier", label: "Charpentier", w: 3, h: 3 },
   { id: "tailleur", label: "Tailleur de pierre", w: 3, h: 3 },
@@ -179,6 +180,8 @@ const ENTRIES: Entry[] = [
   entry("totem_clan", "Clan totem", "Age 1: a tall pole of stripped, weathered wood, carved with stacked faces and painted dull red, cream and black; a horned skull, horn arms with feathers. 2 x 2.", "camp_totem",
     kit("camp_dessin", "A carved and painted totem pole", { piece: "totem", scale: [0.97, 1.06] }),
     { paintRed: ["#6a3226", "#703629", "#632f24"], paintBlue: ["#5b7172", "#607468", "#586a72"], paintCream: ["#b3a78c", "#aca085", "#baae92"] }),
+  entry("capsule", "Crashed capsule", "The start: a dented metal capsule half sunk in the earth, a porthole, the hatch open, a scorched furrow and debris. 2 x 2.", "camp_capsule",
+    kit("camp", "A crashed space capsule in its furrow", { piece: "capsule" })),
   entry("chantier", "Building site", "Age 1: four blue stakes and a blue rope that fills with progress. 2 x 2 by default (1 to 3).", "camp_site",
     kit("camp", "Four stakes and a rope filling with progress", { piece: "site", span: 2, fill: 0 })),
   entry("hutte_chef", "Chief's hut", "Age 1: the chief's hut, larger. 3 x 3, door to the north.", "hut_chief",

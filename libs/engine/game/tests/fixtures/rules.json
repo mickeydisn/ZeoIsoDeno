@@ -11,6 +11,11 @@
     }
   ],
   "settings": {
+    "pathKinds": {
+      "earth": { "speed": 1 },
+      "planks": { "speed": 1.3, "item": "wood", "n": 1 },
+      "stone": { "speed": 1.6, "item": "stone", "n": 1, "age": 3 }
+    },
     "bagSize": 12,
     "harvestReach": 2.2,
     "placeReach": 6,
@@ -28,11 +33,26 @@
     "appealCap": 0.3,
     "teachSeconds": 6,
     "mealSeconds": 180,
-    "dayMinutes": 12,
-    "seasonDays": 4,
-    "startHour": 16,
+    "dayMinutes": 24,
+    "monthDays": 1,
+    "startMonth": 3,
+    "startHour": 9,
     "winterRegrow": 1.6,
     "seasonNames": ["Printemps", "Été", "Automne", "Hiver"],
+    "monthNames": [
+      "Janvier",
+      "Février",
+      "Mars",
+      "Avril",
+      "Mai",
+      "Juin",
+      "Juillet",
+      "Août",
+      "Septembre",
+      "Octobre",
+      "Novembre",
+      "Décembre"
+    ],
     "names": ["Ama", "Tolo", "Kira", "Bran", "Isel", "Nuru"]
   },
   "items": [

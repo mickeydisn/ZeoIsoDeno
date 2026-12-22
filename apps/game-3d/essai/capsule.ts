@@ -35,6 +35,16 @@ try {
   c.check("depart : la capsule est a cote du joueur", s.capsule === 1, s);
   c.check("le tutoriel commence par la capsule", k.title === "Ta capsule" && /fouiller/.test(k.text ?? ""), k);
   c.check("la carte montre le clic", k.keys.includes("Clic"), k);
+  // the wreck is drawn as a capsule (not the stakes of a building site), with its smoke
+  const drawn = await p.evaluate(() => {
+    const names: string[] = [];
+    let tris = 0;
+    (globalThis as any).__w3d.scene.traverse((o: any) => {
+      if (o.name === "capsule") names.push(o.name), tris += o.geometry.index.count / 3;
+    });
+    return { n: names.length, tris };
+  });
+  c.check("la capsule est dessinee en capsule", drawn.n === 1 && drawn.tris > 600, drawn);
   await p.screenshot({ path: `${out}/depart-800.png` as any });
   await holdSite();
   await wait(11000); // the search takes 8 s

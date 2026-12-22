@@ -27,7 +27,7 @@
 .jeu-slot i { position: absolute; inset: 3px; background: center / contain no-repeat; }
 .jeu-slot b { position: absolute; right: 3px; bottom: 1px; font-size: 18px; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 
-.jeu-clock { position: absolute; left: 12px; top: 12px; padding: 6px 10px 8px; background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--c, var(--accent)); border-radius: 3px; font-size: 18px; color: var(--ink); box-shadow: var(--raise), 0 4px 14px rgba(0, 0, 0, .45); }
+.jeu-clock { pointer-events: auto; position: absolute; left: 12px; top: 12px; padding: 6px 10px 8px; background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--c, var(--accent)); border-radius: 3px; font-size: 18px; color: var(--ink); box-shadow: var(--raise), 0 4px 14px rgba(0, 0, 0, .45); }
 .jeu-clock[data-season="0"] { --c: #8fc05a; }
 .jeu-clock[data-season="1"] { --c: #e6c33c; }
 .jeu-clock[data-season="2"] { --c: #d9772b; }
