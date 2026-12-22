@@ -104,6 +104,16 @@ Lines added and removed since your first commit. The new files are not listed he
 - The wall, bench, fountain and lamp change model along the ages (`libs/web/gameUi/build/eraLook.ts`); a placed one keeps
   the age it was built in (`Placed.age`). Paved paths are dark asphalt from age 9. The 2D page keeps the player's place.
 
+## Boats
+
+- Models: kit `boats` (`libs/engine/generator/voxelBuilding/kits/boats.ts`, `ships.ts`, `boatParts.ts`), moving
+  parts in `boatsMoving.ts`. No mirrored variant; the bow is +x, the water z = 0.
+- Drawing: `iso-game/3d/movers.ts` (roll, moving parts, load), `moverLooks.ts` (load slots, size), `moverFx.ts`
+  (wake, smoke), `cargo.ts` (shape of a load by item id).
+- Links: `web/boatLinks.ts` (boats of a link, waiting at quays). The player aboard: `web/sailor.ts` and the
+  `boat` hook of `player.ts`. Water anywhere on the map: `ChunkQueries.wetTile`.
+- Pictures: `essai/flotte.ts <port> <folder>` (needs `serveur.ts`).
+
 ## Sounds (the Atelier de sons)
 
 - **One file per sound** in `iso-config/game-sounds/<name>.json` (config domain `game-sounds`):

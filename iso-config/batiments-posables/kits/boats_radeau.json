@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "boats",
+  "style": "lowpoly",
+  "description": "Lashed logs and a steering oar. Moving thing.",
+  "palette": {},
+  "params": {
+    "piece": "radeau"
+  }
+}

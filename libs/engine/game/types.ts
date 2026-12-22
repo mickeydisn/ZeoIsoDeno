@@ -12,6 +12,7 @@
  * in French; the code only knows codes like "bag_full".
  */
 
+import type { Sailing } from "./sailing.ts";
 import type { PATH_KINDS } from "./roads.ts";
 // life systems (difficulty, weather, night, needs, ghosts, prefabs)
 import type { DifficultyDef, LifeAction, LifeEvent, LifePlaced, LifeSettings, LifeState, PrefabDef, SkillDef, WeatherRules } from "./lifeTypes.ts";
@@ -689,6 +690,8 @@ export interface GameState extends WorldState, LifeState {
   worlds?: Record<string, GameState>;
   /** The second flag is planted on this world. */
   flag?: true;
+  /** The boats the player built, and the one he is in (sailing.ts). */
+  sail?: Sailing;
   /** Plants a nursery put in the ground: "x,y" -> { game time they are grown, what they are }. Wild plants are not here. */
   planted?: Record<string, { t: number; sheet: string; label: string }>;
   /**
@@ -718,11 +721,16 @@ export interface WorldView {
   blocked?(cells: Point[]): string | null;
   /** The tiles among `tiles` that are water (a path there needs the bridge research). */
   water?(tiles: Point[]): Point[];
+  /** The tiles among `tiles` a boat can sail, anywhere on the map (waterway.ts). */
+  navigable?(tiles: Point[]): Point[];
 }
 
 // ---------- actions and events ----------
 
 export type Action =
+  /** Take a boat at the shore, leave it (sailing.ts). */
+  | { type: "embark" }
+  | { type: "land" }
   | WorldAction // fog, parts, villages, towns, launch (worldTypes.ts)
   | LifeAction
   | { type: "move"; x: number; y: number }

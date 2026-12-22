@@ -44,8 +44,11 @@ Deno.test("vehicles: one mesh per look, and the load keeps its colour", () => {
   const movers = new Movers(new THREE.MeshBasicMaterial());
   movers.set([1, 2].map((id) => ({ id, look: "wagon" as const, points: line, t: id / 4, load: 0xff0000 })));
   const meshes = movers.group.children as THREE.InstancedMesh[];
-  assertEquals(meshes.map((m) => m.count).sort(), [2, 2]);
-  const loads = meshes.find((m) => m.geometry.type === "BoxGeometry")!;
+  const counts = (name: RegExp) => meshes.filter((m) => name.test(m.name)).map((m) => m.count);
+  // the body, its two axles (each a moving part) and the two loads
+  assertEquals(counts(/^wagon/), [2, 2, 2]);
+  assertEquals(counts(/^load:/), [2]);
+  const loads = meshes.find((m) => m.name === "load:crates")!;
   assertEquals(Array.from(loads.instanceColor!.array as Float32Array).slice(0, 3), [1, 0, 0]);
 });
 
@@ -63,4 +66,16 @@ Deno.test("far plants of several chunks become one instanced mesh per shape", ()
   const merged = mergeInstances([chunk(1), chunk(2)]);
   assertEquals(merged.map((m) => m.count), [2, 2]);
   assertEquals([merged[0].instanceMatrix.array[12], merged[0].instanceMatrix.array[28]], [1, 2]);
+});
+
+Deno.test("vehicles: a boat rolls, its wheels turn under way and stop at the quay", () => {
+  const movers = new Movers(new THREE.MeshBasicMaterial());
+  const wheel = (still: boolean, time: number) => {
+    movers.set([{ id: 1, look: "vapeur", points: line, t: 0.5, still }], time);
+    const mesh = (movers.group.children as THREE.InstancedMesh[]).find((m) => m.name === "vapeur:0")!;
+    return Array.from(mesh.instanceMatrix.array).slice(0, 16);
+  };
+  assert(wheel(false, 1).join() !== wheel(false, 1.3).join());
+  const [a, b] = [wheel(true, 0), wheel(true, 2 * Math.PI / 1.4)];
+  a.forEach((v, i) => assert(Math.abs(v - b[i]) < 0.2));
 });

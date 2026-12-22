@@ -18,6 +18,7 @@ import { isObject, isNum } from "../core/json.ts";
 import type { PathTile } from "./types.ts";
 import { cleanConf } from "./conf.ts";
 import { emptyInventory } from "./inventory.ts";
+import { cleanSail } from "./sailing.ts";
 import { loadMachines } from "./saveMachines.ts";
 import { STATE_VERSION } from "./state.ts";
 import { cleanWorld } from "./worldSave.ts";
@@ -256,6 +257,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     ...(r.famine === true ? { famine: true as const } : {}),
     ...(typeof r.planet === "string" ? { planet: r.planet } : {}),
     ...(r.flag === true ? { flag: true as const } : {}),
+    ...(isObject(r.sail) ? { sail: cleanSail(r.sail) } : {}),
     ...(isObject(r.planted) ? { planted } : {}),
     ...(isObject(r.traffic) ? { traffic } : {}),
     ...(Array.isArray(r.trips) ? { trips } : {}),

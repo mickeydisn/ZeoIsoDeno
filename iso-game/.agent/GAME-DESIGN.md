@@ -48,6 +48,7 @@ one optional order of the capsule, one danger that slows down and never destroys
 | Fog | the map opens by age, by scouts (watchtower) and by radio; nothing is lost in the fog | `fog.ts` |
 | Neighbours | villages on the map: they ask, they trade, some people move in; never a war | `neighbours.ts` |
 | Towns and links | from age 5 a second town is founded elsewhere; it grows only when a link brings what it needs. A link has a kind (porters, horse cart, boat, train, plane) with a cost by distance and a flow per minute | `towns.ts` |
+| Boats | a boat link sails on water only; the page shows one to three boats that wait at the quays (look by age and load), and none when a bridge cuts the way. The player takes a raft (age 1), canoe (2), fishing boat (3) or sailing ship (5) from any shore with the V key | `waterway.ts`, `sailing.ts` |
 | Assistant | proposes ready plans (from the prefabs unlocked and the shortage seen); the player says yes or no | `assistant.ts` |
 
 Far towns are **computed** (flows per minute), the near one is simulated citizen by citizen.

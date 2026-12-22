@@ -43,6 +43,7 @@ import { stepRobots } from "./robots.ts";
 import { reconvert, upgrade } from "./upgrade.ts";
 import { dist, finite, give, placedOf, Refusal, spend } from "./common.ts";
 import { paths } from "./paths.ts";
+import { embark, land } from "./sailing.ts";
 import { learn, research, restudy, stepResearch, stopResearch, study, unstudy } from "./research.ts";
 import { choosePlan, dropOrder, refusePlans, takeOrder } from "./orderActions.ts";
 
@@ -273,6 +274,12 @@ function handle(c: Ctx, a: Action) {
     }
     case "skill":
       return takeSkill(c, a.id);
+    case "embark":
+    case "land": {
+      const no = a.type === "embark" ? embark(c) : land(c);
+      if (no) throw new Refusal(no.code, no.vars);
+      return;
+    }
     case "prefab":
       return usePrefab(c, a.id, a.x, a.y, layHooks(c));
     case "savePlan":

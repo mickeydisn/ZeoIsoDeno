@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "archetype": "vehicle",
+  "archetype": "boats",
   "style": "lowpoly",
   "description": "A tarred barge with its cabin and cargo. Moving thing.",
   "palette": {},

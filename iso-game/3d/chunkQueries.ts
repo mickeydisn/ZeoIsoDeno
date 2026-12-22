@@ -5,7 +5,7 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { compileMap, oreAmountAt } from "@iso-engine/generator/map/generate.ts";
+import { compileMap, generateRegion, oreAmountAt } from "@iso-engine/generator/map/generate.ts";
 import { isRoadColor } from "./look/palette.ts";
 import { CHUNK, tileId, type PlantRef, type PlantInstance, still } from "./chunkTypes.ts";
 import { ChunkLoading } from "./chunkLoading.ts";
@@ -102,6 +102,25 @@ export abstract class ChunkQueries extends ChunkLoading {
       }
     }
     return out;
+  }
+
+  /** Map tiles of water, by chunk, for what lies beyond the drawn chunks (boats cross the map). */
+  private seas = new Map<string, Uint8Array>();
+  private seasOf: unknown = null;
+
+  /** Is tile (tx, ty) water, loaded or not? From the drawn chunk when there is one, else from the map generator. */
+  wetTile(tx: number, ty: number): boolean {
+    if (!this.conf) return false;
+    const cx = Math.floor(tx / CHUNK) * CHUNK, cy = Math.floor(ty / CHUNK) * CHUNK, key = `${cx},${cy}`;
+    const own = this.byKey.get(key), s = own && this.sample(tx, ty, own);
+    if (s && s[0].step === 1) return this.isWater(s[0], s[1]);
+    if (this.seasOf !== this.conf) this.seas.clear(), this.seasOf = this.conf;
+    let sea = this.seas.get(key);
+    if (!sea) {
+      const r = generateRegion(this.conf, { x: cx, y: cy, size: CHUNK, step: 1 }), level = this.conf.world.waterLvl;
+      this.seas.set(key, sea = Uint8Array.from(r.peakType, (p, i) => +(p === 1 || Math.floor(r.fields.fLvl[i]) < level)));
+    }
+    return !!sea[(ty - cy) * CHUNK + tx - cx];
   }
 
   /** The pieces in an ore tile (undefined: the tile has none). */
