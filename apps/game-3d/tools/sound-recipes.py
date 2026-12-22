@@ -50,19 +50,19 @@ write("chop", "Hache dans le tronc", "gesture", 0.55, [
     thud(95, 0.45, 0.7, 700), mat("bois", 170, 1.5, 0.75, 3), mat("bois", 390, 0.8, 0.8, -4, 0.006),
     bits("crepit", 90, 2200, 3, -14, 0.035)], room(0.12, 0.5))
 write("pick", "Pioche dans la roche", "gesture", 0.65, [
-    thud(80, 0.5, 0.9, 1400), mat("pierre", 420, 1.3, 1, 3), mat("pierre", 1150, 0.9, 0.9, -5, 0.004),
+    thud(80, 0.35, 0.9, 2400, -6), mat("pierre", 560, 1.3, 1, 3), mat("pierre", 1500, 0.9, 0.9, 1, 0.004),
     bits("caillou", 55, 1900, 4, -13, 0.05, 0.16)], room(0.16, 0.8))
 write("rockBreak", "La roche cède", "gesture", 1.2, [
     thud(65, 0.8, 1, 1100, 2), mat("pierre", 260, 2.5, 1, 2, broken=0.8), mat("pierre", 700, 1.5, 0.9, -3, 0.07, 0.8),
     bits("caillou", 90, 900, 9, -7, 0.1, 0.35), bits("crepit", 120, 2600, 3, -18, 0.08, 0.3)], room(0.18, 1.0), variants=3)
 write("dig", "Pelle dans la terre mouillée", "gesture", 0.6, [
-    thud(90, 0.45, 0.25, 420), breath(900, "brun", "bas", -3, 0, 0.09), breath(1700, "rose", "bande", -14, 0.07, 0.12, sweep=-2),
+    thud(90, 0.4, 0.25, 500, -4), breath(1200, "rose", "bas", -1, 0, 0.09), breath(1900, "rose", "bande", -6, 0.07, 0.12, sweep=-2),
     bits("caillou", 70, 800, 3, -17, 0.12, 0.15)], room(0.08, 0.4))
 write("flint", "Silex taillé", "gesture", 0.45, [
     breath(3400, "blanc", "bande", -4, 0, 0.012), mat("pierre", 1350, 0.9, 1, 1), mat("pierre", 280, 0.6, 0.6, -6),
     bits("caillou", 40, 3200, 2, -18, 0.04, 0.09)], room(0.1, 0.4), rate=32000)
 write("pickup", "Ramasser", "gesture", 0.35, [
-    breath(1500, "rose", "bande", -6, 0, 0.05, att=0.008), mat("bois", 300, 0.5, 0.25, -5, 0.04), thud(120, 0.15, 0.1, 400, -8, 0.04),
+    breath(1500, "rose", "bande", -6, 0, 0.05, att=0.008), mat("bois", 300, 0.5, 0.25, -5, 0.04), thud(120, 0.1, 0.1, 400, -16, 0.04),
     bits("crepit", 60, 2400, 2, -20, 0.02, 0.06)])
 
 # ---- building: wood, stone, metal, soft ----
@@ -114,7 +114,7 @@ write("headMetal", "Outil de métal : il sonne", "gesture", 0.8, [
     breath(5000, "blanc", "haut", -10, 0, 0.008), mat("metal", 1180, 0.9, 1, 0, 0, 0.35), mat("metal", 2700, 0.35, 0.9, -10)],
     room(0.14, 0.7, 0.45, 0.45), gain=-5, rate=32000)
 write("headPower", "Outil à moteur", "gesture", 0.6, [
-    layer("moteur", 0, 0, regime=62, corps=330, charge=0.85, usure=0.4, siffle=0.12), breath(700, "brun", "bas", -8, 0, 0.25),
+    layer("moteur", 0, 0, regime=68, corps=620, charge=0.9, usure=0.45, siffle=0.3), breath(1800, "rose", "bande", -6, 0, 0.25),
     bits("caillou", 110, 2200, 3, -10, 0.02, 0.3, 0)], gain=-1)
 
 # ---- ambience loops: lengths that do not align ----

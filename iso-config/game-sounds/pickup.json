@@ -40,12 +40,12 @@
     "gen": "impact",
     "p": {
      "sub": 120,
-     "poids": 0.15,
+     "poids": 0.1,
      "claque": 0.1,
      "corps": 400,
      "chute": 1.0
     },
-    "gain": -8,
+    "gain": -16,
     "debut": 0.04
    },
    {

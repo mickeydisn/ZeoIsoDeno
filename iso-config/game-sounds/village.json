@@ -129,5 +129,134 @@
    }
   ],
   "boucle": true
+ },
+ "before": {
+  "format": 1,
+  "id": "village",
+  "nom": "Voix du village, au loin",
+  "cat": "Jeu 2",
+  "duree": 12.4,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 150,
+     "voyelle": "a",
+     "vers": "o",
+     "taille": 1,
+     "souffle": 0.4,
+     "rauque": 0.15,
+     "glisse": -3
+    },
+    "gain": -4,
+    "debut": 0.4,
+    "dec": 0.5
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 210,
+     "voyelle": "e",
+     "vers": "a",
+     "taille": 1.1,
+     "souffle": 0.4,
+     "rauque": 0.1,
+     "glisse": 2
+    },
+    "gain": -8,
+    "debut": 2.9,
+    "dec": 0.4
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 120,
+     "voyelle": "o",
+     "vers": "u",
+     "taille": 0.95,
+     "souffle": 0.4,
+     "rauque": 0.2,
+     "glisse": -2
+    },
+    "gain": -6,
+    "debut": 4.1,
+    "dec": 0.55
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 255,
+     "voyelle": "a",
+     "vers": "e",
+     "taille": 1.2,
+     "souffle": 0.4,
+     "rauque": 0.1,
+     "glisse": 3
+    },
+    "gain": -9,
+    "debut": 7.3,
+    "dec": 0.35
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 170,
+     "voyelle": "u",
+     "vers": "a",
+     "taille": 1,
+     "souffle": 0.4,
+     "rauque": 0.15,
+     "glisse": -4
+    },
+    "gain": -7,
+    "debut": 9.6,
+    "dec": 0.5
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 240,
+     "resonne": 0.6,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "gain": -12,
+    "debut": 6.2
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 240,
+     "resonne": 0.6,
+     "durete": 0.5,
+     "casse": 0.3
+    },
+    "gain": -13,
+    "debut": 6.75
+   }
+  ],
+  "fx": [
+   {
+    "fx": "filtre",
+    "p": {
+     "type": "bas",
+     "freq": 1500,
+     "q": 0.7
+    }
+   },
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.45,
+     "duree": 1.8,
+     "taille": 0.8,
+     "sombre": 0.6
+    }
+   }
+  ],
+  "boucle": true
  }
 }

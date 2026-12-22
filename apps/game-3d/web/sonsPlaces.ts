@@ -53,7 +53,7 @@ $("silence").onclick = () => {
 };
 $("ambienceVerdict").append(verdictButtons("ambiance"));
 
-let timer = 0;
+let timer: ReturnType<typeof setInterval> | undefined;
 function stopMusic(): void {
   clearInterval(timer);
   player().stopMusic();

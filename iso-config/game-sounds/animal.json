@@ -36,5 +36,39 @@
     }
    }
   ]
+ },
+ "before": {
+  "format": 1,
+  "id": "animal",
+  "nom": "Une bête du troupeau",
+  "cat": "Jeu 2",
+  "duree": 1.4,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 135,
+     "voyelle": "o",
+     "vers": "a",
+     "taille": 0.6,
+     "souffle": 0.2,
+     "rauque": 0.45,
+     "glisse": -4
+    },
+    "dec": 0.4
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.35,
+     "duree": 1.5,
+     "taille": 0.8,
+     "sombre": 0.6
+    }
+   }
+  ]
  }
 }
