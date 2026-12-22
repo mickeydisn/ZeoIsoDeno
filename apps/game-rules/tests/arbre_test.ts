@@ -34,6 +34,12 @@ function build(s: GameState, id: string, x: number, y: number): GameState {
   return sim(p.state, { type: "work", id: placed.id, dt: 1000 }).state;
 }
 
+/** Un bâtiment déjà bâti posé à la main (le totem près de la halle, la halle près du beffroi). */
+function withBuilt(s: GameState, build: string, x: number, y: number): GameState {
+  const q = { id: 900 + s.placed.length, build, x, y, r: 0, cells: [{ x, y }], progress: 1, built: true, store: [], input: [], worker: null, supply: null };
+  return { ...s, placed: [...s.placed, q] };
+}
+
 Deno.test("fichier : aucun problème, texte exactement celui de formatRules, aucun avertissement sur un objet sans usage ou un coût impossible", () => {
   assertEquals(problems, []);
   assertEquals(formatRules(R), text.replace(/\r\n/g, "\n"));
@@ -50,6 +56,7 @@ Deno.test("halle : 'La Grande halle' demande sa recherche, puis le bâtiment fai
   assertEquals(s.age, 1);
   // la recherche (état modifié à la main : la recherche elle-même est testée plus bas), puis la halle
   s = { ...s, age: 2, unlocks: ["halle"] };
+  s = withBuilt(s, "totem", 9, 5); // la halle se pose près du totem
   s = build(s, "hall", 5, 5);
   assertEquals(s.age, 3);
   assert(s.done.includes("p_hall"), "la quête de phase est faite");
@@ -63,6 +70,7 @@ Deno.test("halle : 'La Grande halle' demande sa recherche, puis le bâtiment fai
 Deno.test("beffroi : le bâtiment fait passer à l'âge 4", () => {
   let s = newGame(R, { seed: 1, start: { x: 0, y: 0 } });
   s = { ...give(s, costOf("belfry")), age: 3, unlocks: ["beffroi"] };
+  s = withBuilt(s, "hall", 9, 5); // le beffroi se pose près de la halle
   s = build(s, "belfry", 5, 5);
   assertEquals(s.age, 4);
   assertEquals(R.ages.map((a) => a.id), [1, 2, 3, 4]);
@@ -84,8 +92,8 @@ Deno.test("recherches : chaque bâtiment de l'âge 2 et 3 attend sa recherche, e
   // une recherche de l'âge 3 attend l'âge 3
   const early = sim({ ...s, age: 2 }, { type: "research", unlock: "cuivre" });
   assertEquals((early.events[0] as { reason: string }).reason, "needs_first");
-  // la sève, la suie, l'ocre et le métal sont les seules choses des coûts de recherche
-  const vials = new Set(["tablet", "bark", "soot", "scroll"]);
+  // la sève, la suie, l'ocre, le métal et (cuisson, élevage) un peu de nourriture sont les seules choses des coûts de recherche
+  const vials = new Set(["tablet", "bark", "soot", "scroll", "root", "smoked_meat"]); // + the food of the two cooking researches
   assertEquals(R.unlocks.filter((u) => u.cost.some((c) => !vials.has(c.id))).map((u) => u.id), []);
   s = { ...s, unlocks: ["terre_cuite"] };
   assert(open(s).includes("kiln") && open(s).includes("grinder") && open(s).includes("claypit"));

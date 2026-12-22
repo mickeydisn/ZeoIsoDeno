@@ -65,6 +65,13 @@ export interface HarvestRule {
   hits: number;
   /** Seconds before the plant is back. null: it never comes back. */
   regrow: number | null;
+  /**
+   * Seconds before the plant is back when it is a WILD one (not planted by a nursery), or null: a wild plant
+   * cut never comes back; only the ones a nursery planted do (`regrow`). Absent: `regrow` for both.
+   */
+  wild?: number | null;
+  /** Something more the last gesture gives once the research `needs` is done (the seeds of a cut tree). */
+  bonus?: { id: string; n: number; needs: string };
   /** A tool owned that makes it faster: the gestures needed are divided by `speed`. */
   tool?: { item: string; speed: number };
 }
@@ -80,7 +87,22 @@ export type BuildRole =
   | "workshop" // turns inputs into outputs; a citizen works there, carriers feed it
   | "relay" // the base of the carriers: `porters` citizens take their job here
   | "school" // a master teaches: it eats the vials of the research in progress
+  | "nursery" // its people plant `planter.item` seeds in the free cells around it (trees, wheat)
   | "other";
+
+/** A nursery: it eats one `item` (taken from the reserves) per plant and plants it in the free cells of its zone. */
+export interface PlanterDef {
+  /** The seed eaten (an item). */
+  item: string;
+  /** The plant that grows: a harvest rule is found with this sheet and label. */
+  sheet: string;
+  label: string;
+  /** Plants put in the ground per minute. */
+  perMin: number;
+  radius: number;
+  /** Seconds a seed takes to become a plant that can be cut (the seasons will change it later). */
+  grow: number;
+}
 
 /** A post that a citizen works at: picks `item` from the plants around it. */
 export interface ExtractorDef {
@@ -148,6 +170,7 @@ export interface BuildDef {
   /** How many citizens can work here at once (a post, a workshop, a school; a relay: its `porters`). Default 1. */
   places?: number;
   extractor?: ExtractorDef;
+  planter?: PlanterDef;
   workshop?: WorkshopDef;
   school?: SchoolDef;
   /** Makes the workshops near it faster. */
@@ -160,6 +183,14 @@ export interface BuildDef {
   max?: number;
   /** Once built, the age becomes this. */
   ageUp?: number;
+  /** A monument: the work is cut in stages. Only the first stage is paid at the placing; the next ones when the work reaches them (`cost` is the total). */
+  stages?: { name: string; cost: Stack[] }[];
+  /** A monument goes near the camp: a built `of` (a build id) within `radius` tiles. */
+  near?: { of: string; radius: number };
+  /** A monument lasts: the posts and the workshops within `radius` tiles work `bonus` faster (0.15 = 15 %). It adds up with the other monuments. */
+  aura?: { radius: number; bonus: number };
+  /** A rite every `every` seconds once built (an event for the page: bell, smoke, gathering). */
+  rite?: { every: number };
   /**
    * A wreck (the capsule): placed at the start of a game, free. The player works on it like on a site,
    * and when the work is done it goes away and the bag takes these pieces.
@@ -223,7 +254,7 @@ export interface UnlockDef {
     /** Every home and house holds this many more citizens. */
     houses?: number;
     /** A fed village (one `item` per citizen eaten each `settings.mealSeconds`) works `bonus` faster (0.25 = 25 %). */
-    fed?: { item: string; bonus: number };
+    fed?: { item: string; bonus: number; slow?: number };
     /** A path crosses at most this many tiles of water in one go (replaces `settings.bridgeMax` when larger). */
     bridgeMax?: number;
     /** The citizens who help on the building sites work this many times faster (2 = twice) and come from farther. */
@@ -381,6 +412,8 @@ export interface Placed {
   enough?: true;
   /** Workshop: seconds done of the batch being made (0: none running). */
   cycle?: number;
+  /** A monument in stages: how many stages are paid (absent: an old save or a building without stages, all paid). */
+  stage?: number;
   /** Post: how many plants were around when it was placed (null: the page did not say). */
   supply: number | null;
   /**
@@ -549,6 +582,8 @@ export interface GameState {
   seen: string[];
   /** The village is fed until this game time (see the effect `fed`). */
   fedUntil?: number;
+  /** Plants a nursery put in the ground: "x,y" -> { game time they are grown, what they are }. Wild plants are not here. */
+  planted?: Record<string, { t: number; sheet: string; label: string }>;
   /**
    * Pieces carried over each path tile, for the flow view: "x,y" -> [pieces, game time], the pieces
    * fading out with a time constant of `windowSeconds` (so the number is about "the last minute").
@@ -620,6 +655,8 @@ export type GameEvent =
   | { type: "gesture"; x: number; y: number; item: string; n: number; done: boolean; regrow: number | null }
   /** Plants that came back. */
   | { type: "regrown"; tiles: Point[] }
+  /** A nursery put a seed in the ground at (x, y): the plant can be cut from the game time `t`. */
+  | { type: "planted"; x: number; y: number; sheet: string; label: string; t: number }
   /** A post took one piece from a plant (the plant is `done`: gone until `regrow`). */
   | { type: "plantTaken"; post: number; x: number; y: number; item: string; done: boolean; regrow: number | null }
   | { type: "gain"; item: string; n: number }
@@ -646,6 +683,10 @@ export type GameEvent =
   | { type: "unlocked"; unlock: string; builds: string[] }
   | { type: "objectiveDone"; id: string; line: string; next: string | null }
   | { type: "ageUp"; age: number; builds: string[] }
+  /** A stage of a monument is paid and the work goes on (`stage` of `of`). */
+  | { type: "stage"; id: number; build: string; stage: number; of: number }
+  /** A monument holds its rite. */
+  | { type: "rite"; id: number; build: string }
   /** An order is fulfilled; `plans`: the choice now waiting (empty: there was no plan left to give). */
   | { type: "orderDone"; order: string; plans: string[] }
   /** A quarter was copied: the ids of the new building sites. */

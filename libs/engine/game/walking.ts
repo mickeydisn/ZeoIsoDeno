@@ -36,8 +36,8 @@ export function speedOf(s: GameState, rules: Rules): number {
 }
 
 /** How much faster the posts work: 1 at the start, 1.5 with the iron tools. */
-export function postsFactor(s: GameState, rules: Rules): number {
-  let more = 0;
+export function postsFactor(s: GameState, rules: Rules, post?: Placed): number {
+  let more = post ? auraOf(s, rules, post) : 0; // the monuments near the post
   for (const id of s.unlocks) more += unlockOf(rules, id)?.effects.posts ?? 0;
   return 1 + more;
 }
@@ -50,8 +50,8 @@ export function housesBonus(s: GameState, rules: Rules): number {
 }
 
 /** The research that makes a fed village work faster: { item eaten, bonus }, or null. */
-export function fedEffect(s: GameState, rules: Rules): { item: string; bonus: number } | null {
-  let best: { item: string; bonus: number } | null = null;
+export function fedEffect(s: GameState, rules: Rules): { item: string; bonus: number; slow?: number } | null {
+  let best: { item: string; bonus: number; slow?: number } | null = null;
   for (const id of s.unlocks) {
     const f = unlockOf(rules, id)?.effects.fed;
     if (f && (!best || f.bonus > best.bonus)) best = f;
@@ -62,7 +62,9 @@ export function fedEffect(s: GameState, rules: Rules): { item: string; bonus: nu
 /** 1, or 1 + the bonus while the village is fed. It speeds up the posts and the workshops. */
 export function fedFactor(s: GameState, rules: Rules): number {
   const f = fedEffect(s, rules);
-  return f && (s.fedUntil ?? 0) > s.time ? 1 + f.bonus : 1;
+  if (!f) return 1;
+  if ((s.fedUntil ?? 0) > s.time) return 1 + f.bonus;
+  return 1 - (f.slow ?? 0); // a hungry village slows down (never worse than that, nobody dies)
 }
 
 /** How many tiles of water one path may cross: the setting, or more with a bridge research. */
@@ -84,6 +86,20 @@ export function boostOf(s: GameState, rules: Rules, p: Placed): number {
     if (Math.hypot(here.x - there.x, here.y - there.y) <= b.radius) best = Math.max(best, b.bonus);
   }
   return best;
+}
+
+/** What the monuments built within their radius add to the pace of this building (0.15 = 15 % faster); the monuments add up. */
+export function auraOf(s: GameState, rules: Rules, p: Placed): number {
+  let sum = 0;
+  const here = centerOf(p);
+  for (const q of s.placed) {
+    if (!q.built || q === p) continue;
+    const a = rules.builds.find((d) => d.id === q.build)?.aura;
+    if (!a) continue;
+    const there = centerOf(q);
+    if (Math.hypot(here.x - there.x, here.y - there.y) <= a.radius) sum += a.bonus;
+  }
+  return sum;
 }
 
 export const stockTotal = (p: Placed) => p.store.reduce((n, st) => n + st.n, 0);
