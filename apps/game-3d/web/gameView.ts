@@ -67,6 +67,7 @@ import { GuideSpot } from "./guideSpot.ts";
 import { RouteTool } from "./routeTool.ts";
 import { SoundScape } from "./soundScape.ts";
 import { Tips, siteText } from "./tips.ts";
+import { afterPlace, type Help } from "../../../libs/web/gameUi/build/extend.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
 import { paceAt } from "@iso-engine/game/roads.ts";
 import { Network } from "./network.ts";
@@ -103,6 +104,8 @@ export class GameView {
   private guide: GuideSpot;
   private soundScape: SoundScape;
   private tool: Tool | null = null;
+  /** "The same one next to it" (extend.ts). */
+  private help: Help = { from: null };
   tutorial: TutorialView | null = null;
   private turn = 0;
   readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
@@ -285,6 +288,7 @@ export class GameView {
 
   private setTool(t: Tool | null): void {
     this.tool = t;
+    this.help.from = null;
     this.route.cancel();
     this.ghostKey = "";
     this.works.ghost(null);
@@ -293,7 +297,7 @@ export class GameView {
 
   private pickBuild(id: string, model?: string | null): void {
     const def = this.rules?.builds.find((b) => b.id === id);
-    model ??= def && modelOf(def, this.session?.state.nextId);
+    model ??= def && modelOf(def, this.session?.state.nextId, this.session?.state.age);
     if (!model) return;
     this.setTool({ kind: "build", id, model });
     this.hotbar?.put(id); // un bâtiment choisi se range seul dans la première case libre
@@ -328,7 +332,7 @@ export class GameView {
     const def = p && rules.builds.find((b) => b.id === p.build);
     if (p && def) {
       this.turn = p.r;
-      this.pickBuild(def.id, modelOf(def, p.id));
+      this.pickBuild(def.id, modelOf(def, p.id, s.state.age));
     } else if (tile && s.state.paths[tileKey(tile.x, tile.y)]) {
       this.route.pick(s.state.paths[tileKey(tile.x, tile.y)]);
       this.setTool({ kind: "path" });
@@ -336,10 +340,22 @@ export class GameView {
     else this.setTool(null);
   }
 
+  /** "The same one next to it": takes the building under the mouse in hand; the path to it is drawn once placed. */
+  private extend(): void {
+    const p = this.hovered();
+    if (!p) return this.hud?.message(say(this.rules!, "ui_extend_none"), "info");
+    this.pipette();
+    if (this.tool?.kind !== "build") return;
+    this.help.from = p.id;
+    this.hud?.message(say(this.rules!, "ui_extend"), "info");
+  }
+
   /** Une pose du joueur : le moteur répond, et la pièce posée est rendue (null : refusée). */
   private place(a: Extract<Action, { type: "place" }>): Piece | null {
     const e = this.session?.dispatch(a).find((x) => x.type === "placed");
-    return e?.type === "placed" ? { id: e.id, build: a.build, x: a.x, y: a.y, r: this.turn, cells: a.cells ?? [] } : null;
+    if (e?.type !== "placed") return null;
+    afterPlace(this.help, this.session!, this.rules!, this.view, e.id, (text) => this.hud?.message(text, "info"));
+    return { id: e.id, build: a.build, x: a.x, y: a.y, r: this.turn, cells: a.cells ?? [] };
   }
 
   /** Fin d'un geste de pose : tout ce qui a été posé s'annule d'un coup ; la main est vidée sauf si on a tenu Maj ou tiré une ligne. */
@@ -594,7 +610,7 @@ export class GameView {
     const host = this.windowHost();
     if (a.prefab) return host.act({ type: "prefab", id: a.prefab, x: a.x, y: a.y });
     const def = this.rules!.builds.find((b) => b.id === a.build);
-    const model = def && modelOf(def);
+    const model = def && modelOf(def, 0, this.session?.state.age);
     if (!model) return "";
     return host.act({ type: "place", build: a.build!, x: a.x, y: a.y, r: 0, cells: cellsAt(model, { x: a.x + 0.5, z: a.y + 0.5 }), plan: true });
   }
@@ -909,6 +925,7 @@ export class GameView {
       if (slot) {
         if (!e.altKey) this.useSlot(Number(slot[1]) - 1, e.shiftKey);
       } else if (action === "pipette") this.pipette();
+      else if (action === "etendre") this.extend();
       else if (action === "sac") this.hud?.togglePanel();
       else if (action === "construire") {
         this.setTool(null);
