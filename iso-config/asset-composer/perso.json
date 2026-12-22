@@ -4,7 +4,7 @@
   "input_path": "asset-gen/perso",
   "output_path": "asset-opti/perso",
   "image_scale": 0.75,
-  "active_group": "perso-3-anim-nud",
+  "active_group": "_NOT_USED_",
   "show_tiles": false,
   "show_form": false,
   "sheets": {
@@ -94,14 +94,9 @@
               "scale": 1
             }
           ]
-        }
-      ]
-    },
-    {
-      "name": "MyPerso2",
-      "rows": [
+        },
         {
-          "file": "MyPerso2.png",
+          "file": "UserAstro.png",
           "index": 0,
           "cells": [
             {
@@ -147,7 +142,7 @@
           ]
         },
         {
-          "file": "MyPerso2.png",
+          "file": "UserAstro.png",
           "index": 1,
           "cells": [
             {
@@ -193,7 +188,7 @@
           ]
         },
         {
-          "file": "MyPerso2.png",
+          "file": "UserAstro.png",
           "index": 2,
           "cells": [
             {
@@ -239,288 +234,7 @@
           ]
         },
         {
-          "file": "MyPerso2.png",
-          "index": 3,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "MyPerso2.png",
-          "index": 4,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "MyPerso2.png",
-          "index": 5,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "MyPerso2.png",
-          "index": 6,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "MyPerso2.png",
-          "index": 7,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "MyPerso2.png",
-          "index": 8,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "perso-3-anim-city",
-      "rows": [
-        {
-          "file": "perso-3-anim-city.png",
+          "file": "perso-3-other.png",
           "index": 0,
           "cells": [
             {
@@ -566,7 +280,7 @@
           ]
         },
         {
-          "file": "perso-3-anim-city.png",
+          "file": "perso-3-other.png",
           "index": 1,
           "cells": [
             {
@@ -612,7 +326,7 @@
           ]
         },
         {
-          "file": "perso-3-anim-city.png",
+          "file": "perso-3-other.png",
           "index": 2,
           "cells": [
             {
@@ -658,7 +372,7 @@
           ]
         },
         {
-          "file": "perso-3-anim-city.png",
+          "file": "perso-3-other.png",
           "index": 3,
           "cells": [
             {
@@ -704,7 +418,7 @@
           ]
         },
         {
-          "file": "perso-3-anim-city.png",
+          "file": "perso-3-other.png",
           "index": 4,
           "cells": [
             {
@@ -750,7 +464,7 @@
           ]
         },
         {
-          "file": "perso-3-anim-city.png",
+          "file": "perso-3-other.png",
           "index": 5,
           "cells": [
             {
@@ -796,7 +510,7 @@
           ]
         },
         {
-          "file": "perso-3-anim-city.png",
+          "file": "perso-3-other.png",
           "index": 6,
           "cells": [
             {
@@ -842,7 +556,7 @@
           ]
         },
         {
-          "file": "perso-3-anim-city.png",
+          "file": "perso-3-other.png",
           "index": 7,
           "cells": [
             {
@@ -888,7 +602,7 @@
           ]
         },
         {
-          "file": "perso-3-anim-city.png",
+          "file": "perso-3-other.png",
           "index": 8,
           "cells": [
             {
@@ -934,7 +648,7 @@
           ]
         },
         {
-          "file": "perso-3-anim-city.png",
+          "file": "perso-3-other.png",
           "index": 9,
           "cells": [
             {
@@ -979,890 +693,6 @@
             }
           ]
         },
-        {
-          "file": "perso-3-anim-city.png",
-          "index": 10,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "perso-3-anim-city.png",
-          "index": 11,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "perso-3-anim-city.png",
-          "index": 12,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "perso-3-anim-city.png",
-          "index": 13,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "perso-3-anim-city.png",
-          "index": 14,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "perso-3-anim-city.png",
-          "index": 15,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "perso-3-anim-nud",
-      "rows": [
-        {
-          "file": "perso-3-anim-nud.png",
-          "index": 0,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "perso-3-anim-nud.png",
-          "index": 1,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "perso-3-anim-nud.png",
-          "index": 2,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "perso-3-anim-nud.png",
-          "index": 3,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "perso-3-anim-nud.png",
-          "index": 4,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "perso-3-anim-nud.png",
-          "index": 5,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "perso-3-anim-nud.png",
-          "index": 6,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "perso-3-anim-nud.png",
-          "index": 7,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "perso-3-anim-nud.png",
-          "index": 8,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "perso-3-anim-nud.png",
-          "index": 9,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "perso-3-anim-nud.png",
-          "index": 10,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "perso-3-anim-nud.png",
-          "index": 11,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        },
-        {
-          "file": "perso-3-anim-nud.png",
-          "index": 12,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "perso-3-city",
-      "rows": [
         {
           "file": "perso-3-city.png",
           "index": 0,
@@ -3104,14 +1934,9 @@
               "scale": 1
             }
           ]
-        }
-      ]
-    },
-    {
-      "name": "perso-3-other",
-      "rows": [
+        },
         {
-          "file": "perso-3-other.png",
+          "file": "perso-3-anim-nud.png",
           "index": 0,
           "cells": [
             {
@@ -3157,7 +1982,7 @@
           ]
         },
         {
-          "file": "perso-3-other.png",
+          "file": "perso-3-anim-nud.png",
           "index": 1,
           "cells": [
             {
@@ -3203,7 +2028,7 @@
           ]
         },
         {
-          "file": "perso-3-other.png",
+          "file": "perso-3-anim-nud.png",
           "index": 2,
           "cells": [
             {
@@ -3249,7 +2074,7 @@
           ]
         },
         {
-          "file": "perso-3-other.png",
+          "file": "perso-3-anim-nud.png",
           "index": 3,
           "cells": [
             {
@@ -3295,7 +2120,7 @@
           ]
         },
         {
-          "file": "perso-3-other.png",
+          "file": "perso-3-anim-nud.png",
           "index": 4,
           "cells": [
             {
@@ -3341,7 +2166,7 @@
           ]
         },
         {
-          "file": "perso-3-other.png",
+          "file": "perso-3-anim-nud.png",
           "index": 5,
           "cells": [
             {
@@ -3387,7 +2212,7 @@
           ]
         },
         {
-          "file": "perso-3-other.png",
+          "file": "perso-3-anim-nud.png",
           "index": 6,
           "cells": [
             {
@@ -3433,7 +2258,7 @@
           ]
         },
         {
-          "file": "perso-3-other.png",
+          "file": "perso-3-anim-nud.png",
           "index": 7,
           "cells": [
             {
@@ -3479,7 +2304,7 @@
           ]
         },
         {
-          "file": "perso-3-other.png",
+          "file": "perso-3-anim-nud.png",
           "index": 8,
           "cells": [
             {
@@ -3525,8 +2350,560 @@
           ]
         },
         {
-          "file": "perso-3-other.png",
+          "file": "perso-3-anim-nud.png",
           "index": 9,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "perso-3-anim-nud.png",
+          "index": 10,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "perso-3-anim-nud.png",
+          "index": 11,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "perso-3-anim-nud.png",
+          "index": 12,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "MyPerso2.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "MyPerso2.png",
+          "index": 1,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "MyPerso2.png",
+          "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "MyPerso2.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "MyPerso2.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "MyPerso2.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "MyPerso2.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "MyPerso2.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "MyPerso2.png",
+          "index": 8,
           "cells": [
             {
               "offset_x": 0,
@@ -3573,10 +2950,10 @@
       ]
     },
     {
-      "name": "UserAstro",
+      "name": "perso-3-anim-city",
       "rows": [
         {
-          "file": "UserAstro.png",
+          "file": "perso-3-anim-city.png",
           "index": 0,
           "cells": [
             {
@@ -3622,7 +2999,7 @@
           ]
         },
         {
-          "file": "UserAstro.png",
+          "file": "perso-3-anim-city.png",
           "index": 1,
           "cells": [
             {
@@ -3668,8 +3045,606 @@
           ]
         },
         {
-          "file": "UserAstro.png",
+          "file": "perso-3-anim-city.png",
           "index": 2,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "perso-3-anim-city.png",
+          "index": 3,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "perso-3-anim-city.png",
+          "index": 4,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "perso-3-anim-city.png",
+          "index": 5,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "perso-3-anim-city.png",
+          "index": 6,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "perso-3-anim-city.png",
+          "index": 7,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "perso-3-anim-city.png",
+          "index": 8,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "perso-3-anim-city.png",
+          "index": 9,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "perso-3-anim-city.png",
+          "index": 10,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "perso-3-anim-city.png",
+          "index": 11,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "perso-3-anim-city.png",
+          "index": 12,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "perso-3-anim-city.png",
+          "index": 13,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "perso-3-anim-city.png",
+          "index": 14,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        },
+        {
+          "file": "perso-3-anim-city.png",
+          "index": 15,
           "cells": [
             {
               "offset_x": 0,

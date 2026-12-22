@@ -778,11 +778,10 @@
           "weight": 1,
           "name": "tower",
           "assets": [
-            { "key": "Wall-B_003", "keyR": 3, "h": 0 },
+            { "key": "Wall-B_005", "keyR": 3, "h": 0 },
             { "key": "Wall-B_005", "keyR": 3, "h": 1 },
-            { "key": "Wall-B_005", "keyR": 3, "h": 2 },
-            { "key": "Wall-B_001", "keyR": 3, "h": 3 },
-            { "key": "Roof-B_011", "keyR": 1, "h": 4 }
+            { "key": "Wall-B_001", "keyR": 3, "h": 2 },
+            { "key": "Roof-B_011", "keyR": 1, "h": 3 }
           ]
         }
       ]
@@ -919,7 +918,7 @@
           "weight": 4,
           "name": "deck",
           "assets": [
-            { "key": "Wall-Cube_004", "keyR": 0, "h": 3 }
+            { "key": "Wall-Cube_004", "keyR": 0, "h": 2.5 }
           ]
         }
       ]

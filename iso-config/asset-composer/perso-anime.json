@@ -4,7 +4,7 @@
   "input_path": "asset-gen/perso-anime",
   "output_path": "asset-opti/perso-anime",
   "image_scale": 0.5,
-  "active_group": "Perso-Move",
+  "active_group": "_TMP_ANIM",
   "show_tiles": true,
   "show_form": true,
   "sheets": {
@@ -174,7 +174,174 @@
   "groups": [
     {
       "name": "_NOT_USED_",
-      "rows": []
+      "rows": [
+        {
+          "file": "Gemini_Generated_Image_knwf1jknwf1jknwf.png",
+          "index": 0,
+          "cells": [
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            },
+            {
+              "offset_x": 0,
+              "offset_y": 0,
+              "scale": 1
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "_TMP_ANIM",
@@ -679,177 +846,6 @@
         },
         {
           "file": "Gemini_Generated_Image_ec9ce323004ef1c6.png",
-          "index": 0,
-          "cells": [
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            },
-            {
-              "offset_x": 0,
-              "offset_y": 0,
-              "scale": 1
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "PngWalk",
-      "rows": [
-        {
-          "file": "Gemini_Generated_Image_knwf1jknwf1jknwf.png",
           "index": 0,
           "cells": [
             {
@@ -4682,10 +4678,6 @@
           ]
         }
       ]
-    },
-    {
-      "name": "perso-render",
-      "rows": []
     }
   ]
 }

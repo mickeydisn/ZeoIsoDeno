@@ -1444,7 +1444,7 @@
         {
           "weight": 3,
           "assets": [
-            { "key": "Wall-Cube_006", "h": 1 }
+            { "key": "Wall-Cube_006", "h": 1.75 }
           ]
         },
         {

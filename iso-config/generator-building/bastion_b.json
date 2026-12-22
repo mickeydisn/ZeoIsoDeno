@@ -523,6 +523,7 @@
       "allowMove": true,
       "isFrise": false,
       "color": "#9fbf63",
+      "empty": false,
       "functions": [
         {
           "func": "lvlAvgSquare",
@@ -551,9 +552,7 @@
         },
         {
           "weight": 1,
-          "assets": [
-            { "key": "Fence-C_007", "keyR": 3 }
-          ]
+          "assets": []
         }
       ]
     },
@@ -595,9 +594,9 @@
           ]
         },
         {
-          "weight": 1,
+          "weight": 5,
           "assets": [
-            { "key": "Fence-C_006", "keyR": 1 }
+            { "key": "Fence-C_000", "keyR": 0, "h": 1 }
           ]
         }
       ]
