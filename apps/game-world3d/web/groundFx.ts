@@ -19,6 +19,7 @@
 import * as THREE from "three";
 import { BUMP_GLSL } from "../../../libs/3d-web/look/light.ts";
 import { PALETTE } from "./look/palette.ts";
+import { SEASON } from "../../../libs/3d-web/look/season.ts";
 
 /** Strength (0 = off) and size of the grain, tiles per 3D unit and time, shared by the materials. */
 export interface GroundUniforms {
@@ -38,6 +39,9 @@ const PAINT = {
   uOcre: color(PALETTE.grass.ocre),
   uTerre: color(PALETTE.grass.terre),
   uRefLight: { value: PALETTE.grass.refLight },
+  uSeasonGrass: SEASON.grass,
+  uSnow: SEASON.snow,
+  uAutumn: SEASON.autumn,
   uRoadStone: color(PALETTE.road.stone),
   uRoadMortar: color(PALETTE.road.mortar),
   uRoadEarth: color(PALETTE.road.earth),
@@ -67,6 +71,9 @@ uniform float uTiles;
 uniform float uTime;
 uniform vec3 uSauge, uOlive, uOcre, uTerre;
 uniform float uRefLight;
+uniform vec3 uSeasonGrass;
+uniform float uSnow;
+uniform float uAutumn;
 uniform float uPaved;
 uniform vec3 uRoadStone, uRoadMortar, uRoadEarth;
 uniform vec3 uWShallow, uWDeep, uWFoam, uWSky, uWSand;
@@ -166,6 +173,36 @@ vec3 gLitter(vec3 c, vec2 t, float px, inout float h) {
   return mix(c, vec3(0.42, 0.29, 0.16), dotOn * leaf * (1.0 - bloom) * 0.6);
 }
 
+// Autumn: drifts of russet and ochre leaves, tufts of yellowed grass
+vec3 gAutumn(vec3 c, vec2 t, float px, inout float h) {
+  float drift = gNoise(t * 0.45 + 33.0) * 0.72 + gNoise(t * 1.9 + 4.0) * 0.28;
+  float heap = smoothstep(0.45, 0.55, drift) * uAutumn;
+  vec3 bed = mix(vec3(0.55, 0.17, 0.03), vec3(0.82, 0.50, 0.08), smoothstep(0.35, 0.65, gNoise(t * 1.3 + 71.0)));
+  c = mix(c, bed * (0.7 + 0.6 * gNoise(t * 7.0)), heap * 0.82);
+  float fade = 1.0 - smoothstep(0.05, 0.14, px);
+  for (int i = 0; i < 2; i++) {
+    vec2 q = t / 0.15 + float(i) * 7.37, id = floor(q), f = fract(q) - 0.5;
+    f -= (vec2(gHash(id + 3.1), gHash(id + 8.9)) - 0.5) * 0.35;
+    float a = gHash(id + 5.3) * 6.28;
+    vec2 g = vec2(f.x * cos(a) + f.y * sin(a), (f.y * cos(a) - f.x * sin(a)) * 1.9);
+    float on = step(0.93 - 0.8 * smoothstep(0.46, 0.66, drift), gHash(id + 1.9)) * uAutumn;
+    float leaf = (1.0 - smoothstep(0.3, 0.38, length(g))) * on * fade;
+    float k = gHash(id + 6.7);
+    vec3 tint = k < 0.4 ? vec3(0.66, 0.26, 0.05) : k < 0.75 ? vec3(0.80, 0.52, 0.10) : vec3(0.52, 0.14, 0.04);
+    c = mix(c, tint * (0.85 + 0.6 * g.y), leaf);
+    h += leaf * 0.008;
+  }
+  // straw tufts, away from the drifts
+  vec2 q = t / 0.8, id = floor(q), f = fract(q) - 0.5;
+  f -= (vec2(gHash(id + 13.0), gHash(id + 17.0)) - 0.5) * 0.45;
+  float blades = gNoise(vec2(atan(f.y, f.x) * 7.0, id.x * 3.1 + id.y));
+  float r = length(f) * (1.5 - blades);
+  float tuft = (1.0 - smoothstep(0.18, 0.34, r)) * step(0.3, gHash(id + 19.0)) * uAutumn * (1.0 - heap);
+  c = mix(c, vec3(0.95, 0.76, 0.22) * (0.7 + 0.7 * blades), tuft);
+  h += tuft * 0.02;
+  return c;
+}
+
 // Land: t = place in tiles, px = tiles per screen pixel
 vec3 gLand(vec3 c, vec2 t, float px, vec3 n) {
   float L = dot(c, vec3(0.299, 0.587, 0.114));
@@ -213,6 +250,7 @@ vec3 gLand(vec3 c, vec2 t, float px, vec3 n) {
   float rock = max(grey, (1.0 - smoothstep(0.5, 0.68, n.y)) * (1.0 - smoothstep(0.72, 0.84, L)));
   vec3 bare = mix(muted, gEarth(c, t, px), brown);
   float earthBump = gBump * brown;
+  target *= uSeasonGrass;
   vec3 land = mix(bare, target, grassy);
   float litter = 0.0;
   land = mix(land, gLitter(land, t, px, litter), smoothstep(0.4, 0.8, max(grassy, brown * 0.8)));
@@ -280,6 +318,7 @@ const FRAGMENT = /* glsl */ `
     vec3 gn = normalize(cross(dFdy(vGroundWorld), dFdx(vGroundWorld)));
     vec3 col = gLand(diffuseColor.rgb, gt, gpx, gn.y < 0.0 ? -gn : gn);
     float landBump = gBump;
+    float roadKeep = 0.0;
     if (vMask.x > 0.25) {
       float road = smoothstep(0.5 - aaR, 0.5 + aaR, rv);
       float rim = road * (1.0 - smoothstep(0.58 - aaR, 0.58 + aaR, rv));
@@ -288,6 +327,18 @@ const FRAGMENT = /* glsl */ `
       rc = mix(rc, uRoadEarth * 0.8, rim * 0.85);
       col = mix(col, rc * vMask.z, road);
       landBump = mix(landBump, gBump + 0.03, road);
+      // trodden earth keeps less snow
+      roadKeep = road * 0.55;
+    }
+    // autumn leaves lie over the grown and the trodden ground, hardly on the roads
+    if (uAutumn > 0.0) col = mix(col, gAutumn(col, gt, gpx, landBump), smoothstep(0.55, 0.85, abs(gn.y)) * (1.0 - roadKeep));
+    // snow on the flat ground (not under water), patchy at its edges, thinner on the trodden roads
+    {
+      float snowFlat = smoothstep(0.55, 0.85, abs(gn.y));
+      float snowPatch = smoothstep(0.15, 0.55, 0.5 + (gNoise(gt * 0.4 + 3.0) - 0.5) * 0.9 + uSnow * 0.5);
+      float snowOn = uSnow * snowFlat * snowPatch * (1.0 - roadKeep);
+      col = mix(col, vec3(0.88, 0.91, 0.96) * (0.94 + 0.06 * gNoise(gt * 9.0)), snowOn);
+      landBump = mix(landBump, 0.0, snowOn * 0.7);
     }
     if (vMask.y > 0.02) {
       float wm = smoothstep(0.5 - aaW, 0.5 + aaW, wv);

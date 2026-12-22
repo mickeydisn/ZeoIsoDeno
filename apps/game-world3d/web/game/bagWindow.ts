@@ -38,7 +38,7 @@ const COLS = 10, ROWS = 10;
 
 type Group = Tab | "builds";
 /** The lines of the building grid: a kind of building per line. */
-const BUILD_LINES: readonly (readonly BuildDef["role"][])[] = [["table", "fire", "totem", "relay"], ["home", "house", "depot"], ["post"], ["workshop"]];
+const BUILD_LINES: readonly (readonly BuildDef["role"][])[] = [["table", "fire", "totem", "relay"], ["home", "house", "depot", "decor"], ["post"], ["workshop"]];
 const GROUPS: readonly Group[] = ["builds", ...TABS];
 const GROUP_ICON: Record<Group, string> = { builds: "build_cabane_a", tools: "axe", matter: "rope", know: "tablet" };
 

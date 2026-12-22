@@ -36,6 +36,7 @@ export const ROLES: [string, string][] = [
   ["depot", "Réserve (on y dépose)"],
   ["post", "Poste (un habitant y travaille)"],
   ["totem", "Totem (change d'âge)"],
+  ["decor", "Décor (attrait)"],
   ["house", "Maison (âge 2)"],
   ["other", "Autre"],
 ];
@@ -57,6 +58,7 @@ export const SETTINGS: { key: string; label: string; unit: string; help: string;
   { key: "carry", label: "Charge d'un porteur", unit: "pièces", help: "Ce qu'un habitant porte en un voyage.", min: 1, max: 100, step: 1 },
   { key: "dropSeconds", label: "Temps pour déposer", unit: "secondes", help: "Le temps passé à la réserve.", min: 0, max: 30, step: 0.5 },
   { key: "arrivalFirst", label: "Premier habitant", unit: "secondes", help: "Il arrive après ce temps, quand un feu et un lit existent.", min: 0, max: 3600, step: 1 },
+  { key: "appealCap", label: "Effet maximal de l'attrait", unit: "part", help: "Ce que le décor peut retirer au plus au temps entre deux arrivées (0,3 = 30 %).", min: 0, max: 0.3, step: 0.05 },
   { key: "arrivalEvery", label: "Habitants suivants", unit: "secondes", help: "Le temps entre deux arrivées.", min: 1, max: 3600, step: 1 },
   { key: "arrivalDistance", label: "Distance d'arrivée", unit: "cases", help: "D'où ils arrivent, au plus loin.", min: 1, max: 200, step: 1 },
   { key: "windowSeconds", label: "Fenêtre des statistiques", unit: "secondes", help: "La « dernière minute » des chiffres.", min: 5, max: 3600, step: 5 },

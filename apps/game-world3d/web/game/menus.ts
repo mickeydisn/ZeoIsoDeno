@@ -5,7 +5,7 @@
  * La page n'a qu'une chose à faire : `mountMenus(...)` au début, puis `menus.start()` quand le monde est lancé.
  *
  * Adresses : `?jeu` = le jeu seul, avec écran titre ; `?jeu&direct` = le jeu seul qui entre dans la partie sans titre
- * (pour les scripts d'essai) ; sans `?jeu` = la page de l'éditeur, qui garde seulement la touche T et les touches choisies.
+ * (pour les scripts d'essai) ; sans `?jeu` = la page de l'éditeur, qui garde seulement les touches.
  * Les écrans montrent et demandent : le jeu lui-même reste dans gameView.ts.
  */
 import { FPS_LIMITS } from "../pace.ts";
@@ -17,12 +17,13 @@ import type { GameView } from "./gameView.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import { foundIds, markFound } from "./livre.ts";
 import { TROUVAILLES } from "./livreDonnees.ts";
+import { OrdersUi } from "./ordersWindow.ts";
 import { ResearchUi } from "./researchWindow.ts";
 import { saveKey } from "./session.ts";
 import { AUTO_SLOTS, autoKey, checkSave, FILE_MAX, fileName, listAuto } from "./saves.ts";
 import {
-  ACTIONS, autoQuality, defaultSettings, describeQuality, keyLabel, keyTranslator, keyWarnings, LIMITS, loadSettings, QUALITIES, type Quality, SETTINGS_KEY,
-  saveSettings, type Settings,
+  ACTIONS, autoQuality, FIXED_KEYS, defaultSettings, describeQuality, keyLabel, actionOf, AZERTY, capture, type Layout, KEY_GROUPS, useKeys, useLayout, keyWarnings, LIMITS, loadSettings, QUALITIES, type Quality,
+  saveSettings, type Settings, WOOD_STYLES, SETTINGS_KEY,
 } from "./settings.ts";
 import { listenToPage, sound } from "./sound.ts";
 
@@ -55,10 +56,12 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
   let settings = loadSettings(store).settings;
   // premier lancement : la qualité suit la carte graphique
   if (store.getItem(SETTINGS_KEY) === null) settings.quality = autoQuality(scene.gpuName());
-  let translate = keyTranslator(settings.keys);
-  let layout: { get(code: string): string | undefined } | undefined;
-  (navigator as unknown as { keyboard?: { getLayoutMap(): Promise<typeof layout> } }).keyboard?.getLayoutMap().then((m) => {
+  useKeys(settings.keys);
+  let layout: Layout = AZERTY;
+  (navigator as unknown as { keyboard?: { getLayoutMap(): Promise<Layout | undefined> } }).keyboard?.getLayoutMap().then((m) => {
+    if (!m) return;
     layout = m;
+    useLayout(m);
     if (modal === "settings") drawKeys();
   }).catch(() => {});
 
@@ -78,6 +81,15 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
     },
   });
 
+  const orders = new OrdersUi(root, {
+    rules: () => jeu.rules,
+    state: () => jeu.session?.state ?? null,
+    act: (a) => {
+      const no = (jeu.session?.dispatch(a) ?? []).find((e) => e.type === "refused");
+      return no?.type === "refused" ? no.text : "";
+    },
+  });
+
   const btn = (label: string, on: () => void, cls = "") => h("button", { type: "button", class: `zm-btn ${cls}`, onclick: on }, label);
   const worldId = () => jeu.worldId();
   const savedGame = () => {
@@ -91,7 +103,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
     saveSettings(store, settings);
     sound.setVolume(settings.volume, settings.muted);
     applySettings(settings, scene, gameOnly);
-    translate = keyTranslator(settings.keys);
+    useKeys(settings.keys);
     research.setScale(settings.textScale);
   }
   commit();
@@ -139,7 +151,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
 
   /** Une fenêtre (ou un menu) cache le jeu : les touches du jeu ne passent plus. */
   let leaving = false;
-  const blocking = () => leaving || view !== "none" || modal !== null || research.isOpen;
+  const blocking = () => leaving || view !== "none" || modal !== null || research.isOpen || orders.isOpen;
 
   // ---------- loading ----------
 
@@ -287,6 +299,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
 
   const keysBox = h("div", { class: "zs-keys" });
   let listening: string | null = null;
+  let refused = "";
 
   function openModal(m: Exclude<Modal, null>): void {
     modal = m;
@@ -426,6 +439,14 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
         drawRate();
       } }, f ? String(f) : "Sans limite")));
     drawRate();
+    const woods = h("div", { class: "zs-seg", attrs: { role: "group", "aria-label": "Bois des chemins" } });
+    const drawWoods = () => woods.replaceChildren(...WOOD_STYLES.map((w) =>
+      h("button", { type: "button", class: `zm-btn small${w === settings.wood ? " on" : ""}`, attrs: { "aria-pressed": String(w === settings.wood) }, onclick: () => {
+        settings = { ...settings, wood: w };
+        commit();
+        drawWoods();
+      } }, { paves: "Pavés", refendus: "Rondins", planches: "Planches" }[w])));
+    drawWoods();
     const note = h("p", { class: "zs-note ok", role: "status" });
     drawKeys();
     return [
@@ -435,6 +456,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
         h("div", { class: "zs-row" }, h("label", {}, "Qualité"), seg, desc),
         h("div", { class: "zs-row" }, h("label", {}, "Images par seconde"), rate, h("p", { class: "zs-note" }, "Une limite fait moins chauffer l'ordinateur. Le jeu va à la même vitesse.")),
         slider("Luminosité", "brightness", (v) => `${Math.round(v * 100)} %`),
+        h("div", { class: "zs-row" }, h("label", {}, "Bois des chemins"), woods),
         h("h3", {}, "Confort"),
         slider("Taille des textes et des boutons", "textScale", (v) => `${Math.round(v * 100)} %`),
         slider("Vitesse de la caméra", "cameraSpeed", (v) => `× ${v.toFixed(1).replace(".", ",")}`),
@@ -443,7 +465,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
         slider("Volume", "volume", (v) => `${Math.round(v * 100)} %`),
         muteButton(),
         h("h3", {}, "Touches"),
-        h("p", { class: "zs-note" }, "Clique sur une touche, puis appuie sur la nouvelle. Échap annule. Les flèches marchent toujours."),
+        h("p", { class: "zs-note" }, "Clique sur une touche, puis appuie sur la nouvelle. Échap annule."),
         keysBox,
         h("div", { class: "zs-foot" }, btn("Remettre par défaut", () => {
           settings = defaultSettings();
@@ -456,14 +478,22 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
 
   function drawKeys(): void {
     const warn = keyWarnings(settings.keys);
-    keysBox.replaceChildren(...ACTIONS.map((a) =>
+    const row = (a: (typeof ACTIONS)[number]) =>
       h("div", { class: `zs-key${warn[a.id] ? " warn" : ""}` },
         h("span", {}, a.label),
         h("button", { type: "button", class: `zm-btn small key${listening === a.id ? " on" : ""}`, dataset: { action: a.id }, onclick: () => {
           listening = listening === a.id ? null : a.id;
+          refused = "";
           drawKeys();
         } }, listening === a.id ? "Appuie sur une touche…" : keyLabel(settings.keys[a.id], layout)),
-        warn[a.id] ? h("em", {}, warn[a.id]) : null)));
+        warn[a.id] ? h("em", {}, warn[a.id]) : null);
+    const clashes = Object.keys(warn).length;
+    keysBox.replaceChildren(
+      ...(refused ? [h("p", { class: "zs-alert" }, refused)] : []),
+      ...(clashes ? [h("p", { class: "zs-alert" }, `${clashes} touches en conflit : elles sont marquées en dessous.`)] : []),
+      ...KEY_GROUPS.flatMap((g) => [h("h4", {}, g), ...ACTIONS.filter((a) => a.group === g && !(gameOnly && a.editorOnly)).map(row)]),
+      h("p", { class: "zs-note" }, "Fixes : Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom). M est réservée à la carte."),
+    );
   }
 
   function livreBody(): HTMLElement[] {
@@ -484,22 +514,15 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
 
   // ---------- keys ----------
 
-  let synth = false;
-  /** Envoie au jeu une touche d'origine à la place de la touche choisie. */
-  function send(type: string, code: string, from: KeyboardEvent): void {
-    synth = true;
-    try {
-      document.body.dispatchEvent(new KeyboardEvent(type, { code, key: "", shiftKey: from.shiftKey, repeat: from.repeat, bubbles: true, cancelable: true }));
-    } finally {
-      synth = false;
-    }
-  }
-
   /** Échap : ferme ce qui est ouvert, sinon met en pause. Vrai si la touche est prise. */
   function escape(): boolean {
     if (leaving) return true;
     if (modal) {
       closeModal();
+      return true;
+    }
+    if (orders.isOpen) {
+      orders.close();
       return true;
     }
     if (research.isOpen) {
@@ -520,18 +543,22 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
   const typing = (t: EventTarget | null) => !!(t as HTMLElement | null)?.closest?.("input[type=text], select, textarea");
 
   function onKey(e: KeyboardEvent): void {
-    if (synth) return;
     const down = e.type === "keydown";
     if (down && listening) {
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (e.code !== "Escape") settings = { ...settings, keys: { ...settings.keys, [listening]: e.code } };
+      if (e.code !== FIXED_KEYS.close) {
+        const got = capture(listening, e);
+        if (!got) return; // Ctrl seul : on attend la lettre
+        refused = "refused" in got ? got.refused : "";
+        if ("code" in got) settings = { ...settings, keys: { ...settings.keys, [listening]: got.code } };
+      }
       listening = null;
       commit();
       drawKeys();
       return;
     }
-    if (down && e.code === "Escape") {
+    if (down && e.code === FIXED_KEYS.close) {
       if (!e.repeat && escape()) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -539,28 +566,30 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
       return;
     }
     const inside = root.contains(e.target as Node);
-    const t = translate(e.code);
-    const code = t === undefined ? e.code : t;
+    const action = actionOf(settings.keys, e);
     if (down && blocking()) {
-      if (code === "KeyT" && research.isOpen && !modal && view === "none" && !leaving) {
-        // T ferme la fenêtre qu'il a ouverte
-        if (!e.repeat) research.close();
+      const open = action === "recherche" && research.isOpen ? research : action === "commandes" && orders.isOpen ? orders : null;
+      if (open && !modal && view === "none" && !leaving) {
+        // la touche ferme la fenêtre qu'elle a ouverte
+        if (!e.repeat) open.close();
         e.preventDefault();
         e.stopImmediatePropagation();
       } else if (!inside) e.stopImmediatePropagation(); // dans un menu, les touches ne vont pas au jeu
       return;
     }
     if (scene.mode !== "player" || typing(e.target) || view !== "none" || modal || leaving) return;
-    if (down && code === "KeyT" && !e.repeat) {
+    if (down && action === "recherche" && !e.repeat && !e.ctrlKey) {
       research.toggle();
       e.preventDefault();
       e.stopImmediatePropagation();
       return;
     }
-    if (t === undefined) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    if (t !== null) send(e.type, t, e);
+    if (down && action === "commandes" && !e.repeat && !e.ctrlKey) {
+      orders.toggle();
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
   }
   window.addEventListener("keydown", onKey, true);
   window.addEventListener("keyup", onKey, true);
@@ -580,11 +609,15 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
   const frame = () => {
     if (scene.mode !== prev) {
       if (scene.mode === "player" && prev === "free") scene.player.top.px = settings.startZoom;
-      if (scene.mode !== "player") research.close();
+      if (scene.mode !== "player") {
+        research.close();
+        orders.close();
+      }
       prev = scene.mode;
     }
     root.dataset.mode = scene.mode;
     research.update();
+    orders.update(scene.mode === "player" && view === "none" && !modal && !leaving && !research.isOpen);
     loadStep();
     requestAnimationFrame(frame);
   };

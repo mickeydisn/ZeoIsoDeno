@@ -22,6 +22,7 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import { SEASON } from "../../../libs/3d-web/look/season.ts";
 import { checkModel, checkSheet } from "@iso-engine/asset/voxelEnv/conf.ts";
 import { generateModel } from "@iso-engine/asset/voxelEnv/generate.ts";
 import type { EnvMesh, ModelConf, SheetRow } from "@iso-engine/asset/voxelEnv/types.ts";
@@ -220,7 +221,7 @@ const LEAF_FRAGMENT = /* glsl */ `
     vec2 texel = fwidth(vLeafUv) * vec2(1024.0, 256.0);
     float far = max(texel.x, texel.y);
     if (sprig.a * (1.0 + 0.22 * max(0.0, far - 1.0)) < 0.45) discard;
-    diffuseColor.rgb *= sprig.rgb * (0.85 + 0.3 * vLeafSeed);
+    diffuseColor.rgb *= sprig.rgb * (0.85 + 0.3 * vLeafSeed) * uSeasonLeaf;
   } else if (vCrown > 0.25) {
     float px = length(fwidth(vLeafPos));
     float fine = 1.0 - smoothstep(0.012, 0.045, px);
@@ -249,6 +250,7 @@ export function floraMaterial(wind: WindUniforms): THREE.MeshPhongMaterial {
     shader.uniforms.uWind = wind.uWind;
     shader.uniforms.uSee = wind.uSee;
     shader.uniforms.uSprigs = { value: sprigSheet() };
+    shader.uniforms.uSeasonLeaf = SEASON.leaf;
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>\nuniform float uTime;\nuniform float uWind;\nattribute float aCrown;\nattribute vec2 aLeaf;\n${LEAF_VARYINGS}\n${FILTER_GLSL}`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>\n${WIND_GLSL}`)
@@ -271,7 +273,7 @@ export function floraMaterial(wind: WindUniforms): THREE.MeshPhongMaterial {
 #endif`,
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\n#define SEE_POINTS ${SEE_POINTS}\nuniform vec4 uSee[SEE_POINTS];\nuniform sampler2D uSprigs;\n${LEAF_VARYINGS}\n${BUMP_GLSL}\n${LEAF_GLSL}`)
+      .replace("#include <common>", `#include <common>\n#define SEE_POINTS ${SEE_POINTS}\nuniform vec4 uSee[SEE_POINTS];\nuniform sampler2D uSprigs;\nuniform vec3 uSeasonLeaf;\n${LEAF_VARYINGS}\n${BUMP_GLSL}\n${LEAF_GLSL}`)
       .replace("#include <color_fragment>", `#include <color_fragment>\n${LEAF_FRAGMENT}`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
   // a sprig is lit as the crown it sits on, whichever side is seen

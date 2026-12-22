@@ -5,6 +5,7 @@
  */
 import type { Scene3D } from "../scene.ts";
 import { PRESETS, type Settings } from "./settings.ts";
+import { setWoodStyle } from "./logPath.ts";
 
 /** Le soleil du jeu (comme les curseurs de l'éditeur à l'ouverture). */
 const SUN = { height: 40, turn: 135 };
@@ -18,6 +19,7 @@ const MOUSE = 25;
 export function applySettings(s: Settings, scene: Scene3D, all: boolean): void {
   document.documentElement.style.setProperty("--zt", String(s.textScale));
   scene.fpsLimit = s.fps;
+  setWoodStyle(s.wood);
   scene.player.top.speed = s.cameraSpeed;
   scene.player.opts.sensitivity = MOUSE * s.cameraSpeed;
   if (!all) return;

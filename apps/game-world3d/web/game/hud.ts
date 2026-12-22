@@ -6,6 +6,7 @@
  * It only shows what it is given and calls back what the player asks: it never changes the game itself.
  * Texts come from the rules file (`say`), never from here.
  */
+import { ACTIONS, keyName } from "./settings.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
@@ -63,6 +64,11 @@ export class Hud {
   private msg = h("div", { class: "jeu-msg" });
   private gains = h("div", { class: "jeu-gains" });
   private tipEl = h("div", { class: "jeu-tip", hidden: true });
+  /** The hour and the season: a small plate, a thin bar of the day under it. */
+  private clockEl = h("div", { class: "jeu-clock" });
+  private clockText = h("span", {});
+  private clockMark = h("i", {});
+  private clockShown = "";
   private hold = h("div", { class: "jeu-hold", hidden: true });
   private keys = h("div", { class: "jeu-keys" });
   private help = h("div", { class: "jeu-help", hidden: true });
@@ -82,11 +88,7 @@ export class Hud {
   private alertT = 1;
 
   constructor(host: HTMLElement, private rules: Rules, private say: Say, private on: HudHandlers) {
-    this.keys.append(h("b", {}, "H"), ` : ${say("ui_help")}`);
-    for (const line of say("ui_help_keys").split(" | ")) {
-      const [key, what] = line.split(" = ");
-      this.help.append(h("kbd", {}, key), h("span", {}, what));
-    }
+    this.showHelpKey();
     this.bagWin = new BagWindow(rules, say, {
       build: (id) => this.on.build(id),
       path: () => this.on.path(),
@@ -100,7 +102,8 @@ export class Hud {
     this.alerts = new Alerts(say, (id) => this.on.goTo(id));
     this.flowsPanel = new FlowsPanel(rules, say);
     this.hotbarView = new HotbarView(rules, say, { use: (i) => this.on.slot(i), clear: (i) => this.on.clearSlot(i) });
-    this.root.append(this.alerts.root, this.flowsPanel.root, this.hotbarView.root, this.msg, this.queue, this.gains, this.keys, this.help, this.promptEl, this.bagWin.root, this.journal.root, this.journal.cheer, this.tipEl, this.hold);
+    this.clockEl.append(this.clockText, h("s", {}, this.clockMark));
+    this.root.append(this.clockEl, this.alerts.root, this.flowsPanel.root, this.hotbarView.root, this.msg, this.queue, this.gains, this.keys, this.help, this.promptEl, this.bagWin.root, this.journal.root, this.journal.cheer, this.tipEl, this.hold);
     host.append(this.root);
     // la file de fabrication : clics délégués, pour survivre aux redessins
     this.queue.addEventListener("click", (e) => {
@@ -160,12 +163,31 @@ export class Hud {
   /** Key H: the list of the keys. */
   toggleHelp(): void {
     this.help.hidden = !this.help.hidden;
+    if (!this.help.hidden) this.drawHelp();
+  }
+
+  private showHelpKey(): void {
+    this.keys.replaceChildren(h("b", {}, keyName("aide")), ` : ${this.say("ui_help")}`);
+  }
+
+  /** The list of the keys, as the player has set them. */
+  private drawHelp(): void {
+    const row = (key: string, what: string) => [h("kbd", {}, key), h("span", {}, what)];
+    this.help.replaceChildren(
+      ...ACTIONS.filter((a) => !a.editorOnly && !/^case/.test(a.id)).flatMap((a) => row(keyName(a.id), a.label)),
+      ...row(`${keyName("case1")} à ${keyName("case9")}`, "Barre rapide (Maj : y ranger l'outil)"),
+      ...row("Clic tenu", "Récolter, bâtir, poser"),
+      ...row("Clic droit", "Retirer"),
+      ...row("Ctrl + clic", "Remplir ou vider un bâtiment"),
+      ...row("Molette", "Zoom"),
+      ...row("Échap", "Fermer, pause"),
+    );
   }
 
   /** The tool in the player's hand: a building's id, "path", or null. */
   setTool(tool: string | null): void {
     this.tool = tool;
-    if (tool === null) this.keys.replaceChildren(h("b", {}, "H"), ` : ${this.say("ui_help")}`);
+    if (tool === null) this.showHelpKey();
     else this.keys.textContent = this.say(tool === "path" ? "ui_path_help2" : "ui_build_help");
     if (this.state) {
       this.hotbarView.render(this.hotbar, this.tool, this.state);
@@ -200,6 +222,15 @@ export class Hud {
     this.closeFlows();
     this.help.hidden = true;
     return open;
+  }
+
+  /** The plate of the clock (text from `clockText`, `day` 0 to 1 for the bar, `season` 0 to 3); redrawn only when the text changes. */
+  setClock(text: string, day: number, season: number): void {
+    if (text === this.clockShown) return;
+    this.clockShown = text;
+    this.clockText.textContent = text;
+    this.clockMark.style.left = `${Math.round(day * 100)}%`;
+    this.clockEl.dataset.season = String(season);
   }
 
   /** Redraws what changed in the state (cheap when nothing did). */

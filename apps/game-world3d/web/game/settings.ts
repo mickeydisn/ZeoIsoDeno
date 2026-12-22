@@ -10,6 +10,10 @@ export interface SettingsStore {
   setItem(key: string, value: string): void;
 }
 
+/** Les trois bois de game/logPath.ts (écrits ici aussi : ce fichier ne charge pas la 3D). */
+export const WOOD_STYLES = ["paves", "refendus", "planches"] as const;
+export type WoodStyle = typeof WOOD_STYLES[number];
+
 export const SETTINGS_KEY = "zeoiso-reglages";
 export const SETTINGS_VERSION = 1;
 
@@ -51,59 +55,129 @@ export function describeQuality(q: Quality): string {
 
 // ---------- les touches ----------
 
+export type KeyGroup = "Se déplacer" | "Construire" | "Fenêtres" | "Barre rapide";
+export const KEY_GROUPS: readonly KeyGroup[] = ["Se déplacer", "Construire", "Fenêtres", "Barre rapide"];
+
 export interface ActionDef {
   id: string;
   label: string;
-  /** La touche d'origine (le code de la touche, pas la lettre : Z d'un clavier français est KeyW). */
+  group: KeyGroup;
+  /** La touche d'origine : le code de la touche (Z d'un clavier français est KeyW), ou "Ctrl+z" (lu par la lettre). */
   code: string;
+  /** Sans effet dans le jeu seul (?jeu), où la caméra ne change pas. */
+  editorOnly?: boolean;
 }
 
-/** Ce que le joueur peut changer au clavier. Les touches d'origine sont celles que le jeu lit déjà. */
+const act = (group: KeyGroup, id: string, code: string, label: string, editorOnly?: boolean): ActionDef => ({ id, code, label, group, editorOnly });
+
+/** TOUTES les touches que le joueur peut changer. Le jeu, l'aide et l'écran des réglages n'en lisent pas d'autres. */
 export const ACTIONS: readonly ActionDef[] = [
-  { id: "avancer", label: "Avancer", code: "KeyW" },
-  { id: "reculer", label: "Reculer", code: "KeyS" },
-  { id: "gauche", label: "Aller à gauche", code: "KeyA" },
-  { id: "droite", label: "Aller à droite", code: "KeyD" },
-  { id: "courir", label: "Courir", code: "ShiftLeft" },
-  { id: "sauter", label: "Sauter", code: "Space" },
-  { id: "vue", label: "Changer de vue", code: "KeyV" },
-  { id: "construire", label: "Construire", code: "KeyB" },
-  { id: "sentier", label: "Tracer un sentier", code: "KeyC" },
-  { id: "sac", label: "Bâtir, ou ouvrir le sac", code: "KeyE" },
-  { id: "recolter", label: "Récolter (tenir)", code: "KeyF" },
-  { id: "tourner", label: "Tourner le bâtiment", code: "KeyR" },
-  { id: "recherche", label: "Fenêtre de recherche", code: "KeyT" },
+  act("Se déplacer", "avancer", "KeyW", "Avancer"),
+  act("Se déplacer", "reculer", "KeyS", "Reculer"),
+  act("Se déplacer", "gauche", "KeyA", "Aller à gauche"),
+  act("Se déplacer", "droite", "KeyD", "Aller à droite"),
+  act("Se déplacer", "courir", "ShiftLeft", "Courir"),
+  act("Se déplacer", "sauter", "Space", "Sauter"),
+  act("Se déplacer", "vue", "KeyV", "Changer de vue", true),
+  act("Construire", "construire", "KeyB", "Liste des bâtiments"),
+  act("Construire", "sentier", "KeyC", "Tracer un sentier"),
+  act("Construire", "tourner", "KeyR", "Tourner, autre coude"),
+  act("Construire", "pipette", "KeyQ", "Pipette"),
+  act("Construire", "recolter", "KeyF", "Récolter (tenir)"),
+  act("Construire", "annuler", "Ctrl+z", "Annuler"),
+  act("Construire", "refaire", "Ctrl+y", "Refaire"),
+  act("Fenêtres", "sac", "KeyE", "Sac"),
+  act("Fenêtres", "recherche", "KeyT", "Recherche"),
+  act("Fenêtres", "commandes", "KeyO", "Commandes de la capsule"),
+  act("Fenêtres", "production", "KeyP", "Production"),
+  act("Fenêtres", "journal", "KeyJ", "Journal des quêtes"),
+  act("Fenêtres", "aide", "KeyH", "Aide des touches"),
+  ...Array.from({ length: 9 }, (_, i) => act("Barre rapide", `case${i + 1}`, `Digit${i + 1}`, `Case ${i + 1}`)),
 ];
 
-/** Touches déjà prises par le jeu, qu'on ne peut pas régler ici (on prévient si on les choisit). */
-export const RESERVED: Record<string, string> = {
-  Escape: "Échap (pause, fermer)",
-  KeyP: "la touche P",
-  KeyJ: "la touche J",
-  KeyQ: "la touche A (azerty)",
-  ...Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`Digit${i + 1}`, `le chiffre ${i + 1}`])),
-};
+/** Les touches fixes : on les montre, on ne les change pas. */
+export const FIXED_KEYS = { close: "Escape" } as const;
+export const ARROWS: readonly string[] = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+
+/** Pourquoi cette touche ne peut pas servir à une action ("" : elle peut). */
+export function refusal(code: string): string {
+  if (code === FIXED_KEYS.close) return "Échap ferme et met en pause.";
+  if (code === "KeyM") return "M est réservée à la carte.";
+  if (ARROWS.includes(code)) return "Les flèches servent toujours à marcher.";
+  if (/^(F\d{1,2}|(Control|Alt|Meta|OS)(Left|Right)|ContextMenu|PrintScreen)$/.test(code) || /^Ctrl\+[wtn]$/.test(code)) {
+    return "Le navigateur garde cette touche.";
+  }
+  return "";
+}
 
 export type Keys = Record<string, string>;
 
 export const defaultKeys = (): Keys => Object.fromEntries(ACTIONS.map((a) => [a.id, a.code]));
 
-/** Un code de touche a cette allure : KeyW, Digit4, ShiftLeft, ArrowUp, Space, F5... */
-const CODE = /^[A-Za-z][A-Za-z0-9]{1,19}$/;
+/** Ce qu'on lit d'un appui. */
+export interface KeyPress {
+  code: string;
+  key: string;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+}
+
+/** La combinaison d'un appui avec Ctrl, par la lettre : le Z de l'AZERTY n'est pas la même touche que sur QWERTY. */
+const chord = (e: KeyPress): string => (e.ctrlKey || e.metaKey) && e.key.length === 1 ? `Ctrl+${e.key.toLowerCase()}` : "";
+
+/** L'action d'une touche pressée ou relâchée. */
+export function actionOf(keys: Keys, e: KeyPress): string | undefined {
+  const c = chord(e);
+  return (c ? ACTIONS.find((a) => keys[a.id] === c) : undefined)?.id ?? ACTIONS.find((a) => keys[a.id] === e.code)?.id;
+}
+
+/** La touche à garder quand on choisit celle de `id` (null : on attend encore, Ctrl seul par exemple). */
+export function capture(id: string, e: KeyPress): { code: string } | { refused: string } | null {
+  const letters = ACTIONS.find((a) => a.id === id)!.code.startsWith("Ctrl+");
+  if (letters && /^(Control|Meta)(Left|Right)$/.test(e.code)) return null;
+  const code = letters ? chord(e) : e.code;
+  if (!code) return { refused: "Tiens Ctrl et appuie sur une lettre." };
+  const why = refusal(code);
+  return why ? { refused: why } : { code };
+}
+
+/** Le code qu'attend le personnage (engine) pour une action de marche. */
+export const PLAYER_CODE: Readonly<Record<string, string>> = {
+  avancer: "KeyW", reculer: "KeyS", gauche: "KeyA", droite: "KeyD", courir: "ShiftLeft", sauter: "Space",
+};
+
+/** Un code de touche a cette allure : KeyW, Digit4, ShiftLeft, ArrowUp, Space, ou Ctrl+z. */
+const CODE = /^([A-Za-z][A-Za-z0-9]{1,19}|Ctrl\+[a-z])$/;
+
+export type Layout = { get(code: string): string | undefined };
+/** Les lettres d'un clavier français, quand le navigateur ne dit pas celles du vrai. */
+export const AZERTY: Layout = new Map([["KeyW", "Z"], ["KeyZ", "W"], ["KeyA", "Q"], ["KeyQ", "A"], ["Semicolon", "M"]]);
 
 /** Le nom d'une touche à montrer. `layout` (facultatif) donne la lettre réelle du clavier de la personne. */
-export function keyLabel(code: string, layout?: { get(code: string): string | undefined }): string {
+export function keyLabel(code: string, layout?: Layout): string {
+  if (code.startsWith("Ctrl+")) return `Ctrl + ${code.slice(5).toUpperCase()}`;
+  const digit = /^Digit(\d)$/.exec(code);
+  if (digit) return digit[1]; // l'AZERTY dirait « & » pour la touche 1
   const real = layout?.get(code);
   if (real && real.length === 1) return real.toUpperCase();
-  const m = /^Key([A-Z])$/.exec(code) ?? /^Digit(\d)$/.exec(code);
+  const m = /^Key([A-Z])$/.exec(code);
   if (m) return m[1];
   const names: Record<string, string> = {
-    Space: "Espace", ShiftLeft: "Maj gauche", ShiftRight: "Maj droite", ControlLeft: "Ctrl gauche", ControlRight: "Ctrl droite",
-    AltLeft: "Alt gauche", AltRight: "Alt droite", Tab: "Tab", Enter: "Entrée", Backspace: "Retour", Escape: "Échap",
-    ArrowUp: "Flèche haut", ArrowDown: "Flèche bas", ArrowLeft: "Flèche gauche", ArrowRight: "Flèche droite",
+    Space: "Espace", ShiftLeft: "Maj", ShiftRight: "Maj droite", Tab: "Tab", Enter: "Entrée", Backspace: "Retour",
+    Escape: "Échap", ArrowUp: "Flèche haut", ArrowDown: "Flèche bas", ArrowLeft: "Flèche gauche", ArrowRight: "Flèche droite",
   };
   return names[code] ?? code;
 }
+
+// ---------- les touches en cours ----------
+
+let live = defaultKeys();
+let liveLayout: Layout = AZERTY;
+export const liveKeys = (): Keys => live;
+export const useKeys = (keys: Keys): void => void (live = keys);
+export const useLayout = (layout: Layout): void => void (liveLayout = layout);
+/** La touche d'une action, telle qu'on la montre. */
+export const keyName = (id: string): string => keyLabel(live[id], liveLayout);
 
 /** Les touches utilisées plus d'une fois : code -> les actions qui s'en servent. */
 export function duplicates(keys: Keys): Record<string, string[]> {
@@ -112,7 +186,7 @@ export function duplicates(keys: Keys): Record<string, string[]> {
   return Object.fromEntries(Object.entries(by).filter(([, ids]) => ids.length > 1));
 }
 
-/** Pour chaque action en défaut : le texte d'avertissement (touche prise deux fois, ou déjà prise par le jeu). */
+/** Pour chaque action en défaut : le texte d'avertissement (touche prise deux fois, ou qu'on ne peut pas prendre). */
 export function keyWarnings(keys: Keys): Record<string, string> {
   const out: Record<string, string> = {};
   const labelOf = (id: string) => ACTIONS.find((a) => a.id === id)?.label ?? id;
@@ -120,28 +194,10 @@ export function keyWarnings(keys: Keys): Record<string, string> {
     for (const id of ids) out[id] = `Cette touche sert aussi à : ${ids.filter((x) => x !== id).map(labelOf).join(", ")}.`;
   }
   for (const a of ACTIONS) {
-    const taken = RESERVED[keys[a.id]];
-    // une touche d'origine qui est aussi réservée (aucune pour l'instant) ne serait pas un défaut
-    if (taken && !out[a.id]) out[a.id] = `Cette touche est déjà prise par le jeu : ${taken}.`;
+    const why = refusal(keys[a.id]);
+    if (why) out[a.id] = why;
   }
   return out;
-}
-
-/**
- * Ce qu'on fait d'une touche pressée, d'après les touches choisies :
- * - une chaîne : la touche d'origine de l'action, à envoyer au jeu à la place ;
- * - null : la touche ne sert plus à rien (son action a une autre touche) ;
- * - undefined : on ne change rien, la touche passe comme elle est.
- */
-export function keyTranslator(keys: Keys): (code: string) => string | null | undefined {
-  const map = new Map<string, string | null>();
-  // d'abord les touches d'origine qui ont été reprises par une autre action : elles ne font plus rien
-  for (const a of ACTIONS) if (keys[a.id] !== a.code) map.set(a.code, null);
-  // puis les touches choisies : elles font l'action (une touche d'origine reprise par une autre action revit)
-  for (const a of ACTIONS) if (keys[a.id] !== a.code) map.set(keys[a.id], a.code);
-  // une action restée sur sa touche d'origine garde cette touche, même si une autre action la veut aussi
-  for (const a of ACTIONS) if (keys[a.id] === a.code) map.delete(a.code);
-  return (code) => map.get(code);
 }
 
 // ---------- tous les réglages ----------
@@ -171,6 +227,8 @@ export interface Settings {
   volume: number;
   /** Sound cut, the volume kept. */
   muted: boolean;
+  /** Le bois des chemins (game/logPath.ts). */
+  wood: WoodStyle;
   keys: Keys;
 }
 
@@ -183,7 +241,7 @@ export const LIMITS = {
 } as const;
 
 export function defaultSettings(): Settings {
-  return { version: SETTINGS_VERSION, quality: "moyenne", fps: 60, brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, volume: 0.7, muted: false, keys: defaultKeys() };
+  return { version: SETTINGS_VERSION, quality: "moyenne", fps: 60, brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, volume: 0.7, muted: false, wood: "planches", keys: defaultKeys() };
 }
 
 /** Un nombre dans ses limites, arrondi à son pas ; sinon la valeur d'origine. */
@@ -202,7 +260,7 @@ export function normalizeSettings(raw: unknown): Settings {
   if (typeof r.keys === "object" && r.keys !== null) {
     for (const a of ACTIONS) {
       const k = (r.keys as Record<string, unknown>)[a.id];
-      if (typeof k === "string" && CODE.test(k)) keys[a.id] = k;
+      if (typeof k === "string" && CODE.test(k) && !refusal(k)) keys[a.id] = k;
     }
   }
   const round = (n: number) => Math.round(n * 1e6) / 1e6;
@@ -216,6 +274,7 @@ export function normalizeSettings(raw: unknown): Settings {
     startZoom: round(number(r.startZoom, LIMITS.startZoom, d.startZoom)),
     volume: round(number(r.volume, LIMITS.volume, d.volume)),
     muted: r.muted === true,
+    wood: WOOD_STYLES.includes(r.wood as WoodStyle) ? (r.wood as WoodStyle) : d.wood,
     keys,
   };
 }

@@ -3,6 +3,7 @@
  *   deno run -A --no-lock menus.ts <port> <dossier des captures> <suite> [largeur hauteur]
  * Suites (indépendantes, chacune environ une minute) : titre | pause | recherche | reglages | direct
  */
+import { orders } from "./commandes.ts";
 import { checker, launch, wait } from "./lib.ts";
 const [port, out, suite = "titre", W = "1280", H = "720"] = Deno.args;
 await Deno.mkdir(out, { recursive: true });
@@ -253,6 +254,7 @@ try {
     await p.keyboard.press("KeyT");
     await wait(300);
     check("T referme la fenêtre", !(await visible(".zm-research")));
+    await orders(p, check, shot); // the orders of the capsule (commandes.ts)
   }
 
   if (suite === "reglages") {
@@ -283,21 +285,25 @@ try {
     check("la taille du texte s'applique tout de suite", Number(scale) > 1.1, scale);
     await shot("2-texte-grand");
     await p.mouse.click(ts.x, ts.y);
-    // une touche changée : Changer de vue -> B (déjà prise par Construire) donne un avertissement
-    await click("V");
+    // une touche changée : le sac -> B (déjà prise par la liste des bâtiments) donne un avertissement
+    const key = (id: string) => p.click(`.zs-key button[data-action=${id}]`);
+    await key("sac");
     check("la touche attend un appui", await ev(() => document.body.textContent!.includes("Appuie sur une touche")));
     await p.keyboard.press("KeyB");
     await wait(200);
     const warn = await ev(() => [...document.querySelectorAll(".zs-key em")].map((e) => e.textContent));
     check("avertissement si une touche sert deux fois", warn.length === 2 && /sert aussi/.test(warn[0]), warn);
     await shot("3-touches-en-double");
-    await click("B");
-    await p.keyboard.press("KeyX");
+    await key("sac");
+    await p.keyboard.press("KeyM");
+    await wait(200);
+    check("M est réservée à la carte", await ev(() => document.querySelector(".zs-keys")!.textContent!.includes("réservée à la carte")));
+    await key("sac");
+    await p.keyboard.press("KeyI");
     await wait(200);
     check("plus d'avertissement", (await ev(() => document.querySelectorAll(".zs-key em").length)) === 0);
-    // Échap pendant le choix d'une touche annule
     const keys = await ev(() => JSON.parse(localStorage.getItem("zeoiso-reglages")!).keys);
-    check("la touche choisie est gardée", keys.vue === "KeyX" && keys.construire === "KeyB", keys);
+    check("la touche choisie est gardée", keys.sac === "KeyI" && keys.construire === "KeyB", keys);
     await ev(() => {
       const v = document.querySelector<HTMLInputElement>("#zs-volume")!;
       v.value = "0.25";
@@ -330,7 +336,7 @@ try {
     const shadows = await jeu("w.effects.shadows");
     check("après rechargement : qualité basse = sans ombres dans le moteur", shadows === false, shadows);
     await click("Paramètres");
-    const pressed = await ev(() => [...document.querySelectorAll(".zs-seg button")].map((b: any) => b.getAttribute("aria-pressed")));
+    const pressed = await ev(() => [...document.querySelectorAll(".zs-seg[aria-label=\"Qualité\"] button")].map((b: any) => b.getAttribute("aria-pressed")));
     check("l'écran montre la qualité gardée", pressed.join() === "true,false,false", pressed);
     const started = () => ev(() => (window as any).started as number);
     check("son coupé : rien ne sonne", (await started()) === 0, await started());
@@ -341,26 +347,29 @@ try {
     check("son remis : un clic de menu sonne", (await started()) > 0, await started());
     check("aucune erreur de la page", errors.length === 0, errors);
     await shot("4-apres-rechargement");
-    // touche réellement changée en jeu : V -> X change la vue
-    await click("Remettre par défaut");
-    await click("V");
-    await p.keyboard.press("KeyX");
-    await click("Fermer");
-    await click("Continuer").catch(() => {});
-    await click("Nouvelle partie");
-    for (let i = 0; i < 5; i++) { await p.mouse.click(Number(W) / 2, Number(H) / 2); await wait(150); }
+    // la touche changée sert dans le jeu, après rechargement
+    await toTitle("jeu&direct");
     await inGame();
-    await wait(2000);
-    const v0 = await jeu("w.player.view");
+    await wait(2500);
+    await p.keyboard.press("KeyE");
+    await wait(300);
+    // the game alone keeps the game view all the time, as in Factorio
     await p.keyboard.press("KeyV");
+    check("dans le jeu, la vue reste celle du jeu", (await jeu("w.player.view")) === "top");
+    check("l'ancienne touche E ne fait plus rien", !(await visible(".jeu-bag")));
+    await p.keyboard.press("KeyI");
     await wait(300);
-    const v1 = await jeu("w.player.view");
-    await p.keyboard.press("KeyX");
+    check("la nouvelle touche I ouvre le sac", await visible(".jeu-bag"));
+    const small = () => ev(() => [...document.querySelectorAll<HTMLElement>(".jeu-hud *")].filter((e) => e.offsetParent && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && parseFloat(getComputedStyle(e).fontSize) < 18).map((e) => `${e.className || e.tagName}:${getComputedStyle(e).fontSize}`));
+    const bag = await small();
+    await shot("4-sac");
+    await p.keyboard.press("KeyI");
+    await p.keyboard.press("KeyH");
     await wait(300);
-    const v2 = await jeu("w.player.view");
-    check("l'ancienne touche (V) ne fait plus rien", v0 === v1, [v0, v1]);
-    // the game alone keeps the game view all the time, as in Factorio: even the new key does not change it
-    check("dans le jeu, la vue reste celle du jeu", v2 === "top" && v1 === "top", [v1, v2]);
+    const help = await small();
+    await shot("5-aide");
+    console.log("textes sous 18 px :", JSON.stringify([...new Set([...bag, ...help])]));
+    check("aucun texte sous 18 px (sac et aide)", bag.length + help.length === 0);
   }
 
   if (suite === "grand-texte") {

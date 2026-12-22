@@ -10,9 +10,10 @@ import { say } from "@iso-engine/game/rules.ts";
 import { newGame } from "@iso-engine/game/state.ts";
 import type { UnlockDef } from "@iso-engine/game/types.ts";
 import {
-  ACTIONS, defaultKeys, defaultSettings, duplicates, keyLabel, keyTranslator, keyWarnings, loadSettings, normalizeSettings, PRESETS, QUALITIES,
+  ACTIONS, defaultKeys, defaultSettings, duplicates, keyLabel, actionOf, capture, refusal, keyWarnings, loadSettings, normalizeSettings, PRESETS, QUALITIES,
   saveSettings, SETTINGS_KEY, type SettingsStore,
 } from "../web/game/settings.ts";
+import { keyText } from "../web/game/keyTexts.ts";
 import { cardStatus, layoutTree, opensNext, runningProgress, unlockedBy } from "../web/game/researchTree.ts";
 import { foundIds, markFound } from "../web/game/livre.ts";
 import { TROUVAILLES } from "../web/game/livreDonnees.ts";
@@ -88,9 +89,9 @@ Deno.test("touches : une touche prise deux fois avertit les deux actions ; une t
   const keys = { ...defaultKeys(), vue: "KeyB" }; // B sert déjà à construire
   assertEquals(duplicates(keys), { KeyB: ["vue", "construire"] });
   const w = keyWarnings(keys);
-  assert(w.vue.includes("Construire") && w.construire.includes("Changer de vue"));
-  const pris = keyWarnings({ ...defaultKeys(), vue: "KeyP" });
-  assert(pris.vue.includes("déjà prise par le jeu"));
+  assert(w.vue.includes("Liste des bâtiments") && w.construire.includes("Changer de vue"));
+  const pris = keyWarnings({ ...defaultKeys(), vue: "KeyM" });
+  assert(pris.vue.includes("réservée à la carte"));
   assertEquals(keyWarnings({ ...defaultKeys(), vue: "Digit3" }).vue.includes("3"), true);
 });
 
@@ -98,26 +99,34 @@ Deno.test("touches : le nom montré suit le clavier de la personne", () => {
   assertEquals(keyLabel("KeyW"), "W");
   assertEquals(keyLabel("KeyW", { get: () => "z" }), "Z"); // clavier français
   assertEquals(keyLabel("Space"), "Espace");
-  assertEquals(keyLabel("ShiftLeft"), "Maj gauche");
+  assertEquals(keyLabel("ShiftLeft"), "Maj");
   assertEquals(keyLabel("Digit4"), "4");
 });
 
-Deno.test("touches : le traducteur envoie la touche d'origine, coupe l'ancienne, laisse le reste", () => {
-  const t = keyTranslator({ ...defaultKeys(), vue: "KeyX" });
-  assertEquals(t("KeyX"), "KeyV"); // la nouvelle fait l'action
-  assertEquals(t("KeyV"), null); // l'ancienne ne fait plus rien
-  assertEquals(t("KeyB"), undefined); // les autres passent
-  assertEquals(t("ArrowUp"), undefined);
-  // un échange : avancer prend la touche de reculer, reculer prend celle d'avancer
-  const swap = keyTranslator({ ...defaultKeys(), avancer: "KeyS", reculer: "KeyW" });
-  assertEquals(swap("KeyS"), "KeyW");
-  assertEquals(swap("KeyW"), "KeyS");
-  // sans changement : rien ne bouge
-  assertEquals(keyTranslator(defaultKeys())("KeyW"), undefined);
+Deno.test("menus: the chosen key does the action, Ctrl shortcuts are read by the letter", () => {
+  const k = { ...defaultKeys(), construire: "KeyX" };
+  assertEquals(actionOf(k, { code: "KeyX", key: "x" }), "construire");
+  assertEquals(actionOf(k, { code: "KeyB", key: "b" }), undefined);
+  // AZERTY: the Z key is at the place of the QWERTY W
+  assertEquals(actionOf(k, { code: "KeyW", key: "z", ctrlKey: true }), "annuler");
+  assertEquals(actionOf(k, { code: "KeyW", key: "z" }), "avancer");
+  assertEquals(capture("annuler", { code: "ControlLeft", key: "Control", ctrlKey: true }), null);
+  assertEquals(capture("annuler", { code: "KeyU", key: "u", ctrlKey: true }), { code: "Ctrl+u" });
+  assertEquals(capture("sac", { code: "KeyI", key: "i" }), { code: "KeyI" });
+  for (const c of ["KeyM", "Escape", "F5", "ControlLeft", "AltLeft", "ArrowUp", "Ctrl+w"]) assertEquals(refusal(c) !== "", true, c);
+  for (const a of ACTIONS) assertEquals(refusal(a.code), "", a.id);
+  // settings kept from before are read again; a key that can no longer be taken goes back to the first one
+  const old = normalizeSettings({ keys: { sac: "KeyI", vue: "KeyM" } });
+  assertEquals([old.keys.sac, old.keys.vue, old.keys.pipette], ["KeyI", "KeyV", "KeyQ"]);
 });
 
-// ---------- arbre ----------
-
+Deno.test("menus: no key is written by hand in the game view, the menus and the page", async () => {
+  for (const f of ["game/gameView.ts", "game/menus.ts", "game/hud.ts", "game/tutorialView.ts", "main.ts"]) {
+    const text = await Deno.readTextFile(new URL(`../web/${f}`, import.meta.url));
+    const found = text.match(/["'](Key[A-Z]|Digit\d|Space|Escape|Shift(Left|Right))["']|e\.key\b[^\n]*===(?![^\n]*"Escape")|Digit\(/g);
+    assertEquals(found, null, f);
+  }
+});
 const U = (id: string, needs?: string[]): UnlockDef => ({ id, name: id, text: "", cost: [], seconds: 1, effects: {}, needs });
 
 Deno.test("arbre : de gauche à droite selon needs, une ligne par carte dans une colonne (règles réelles)", () => {
@@ -207,4 +216,8 @@ Deno.test("livre : une trouvaille s'inscrit une fois, par monde ; un id inconnu 
   assertEquals(foundIds(s, "m4"), [TROUVAILLES[1].id]);
   assertEquals(TROUVAILLES.length, 12);
   assertEquals(new Set(TROUVAILLES.map((t) => t.id)).size, 12);
+});
+
+Deno.test("menus: a text that names a key keeps its numbers", () => {
+  assertEquals(keyText("ui_site", "", { n: 40 }), "Tiens le clic sur le chantier pour bâtir (40 %)");
 });

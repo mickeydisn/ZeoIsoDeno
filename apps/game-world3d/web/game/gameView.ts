@@ -11,6 +11,7 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { fetchJson } from "../../../../libs/web/http.ts";
+import { clockOf, clockText } from "@iso-engine/game/clock.ts";
 import { checkRules, harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.ts";
 import { flows, placesOf, reachOf } from "@iso-engine/game/flows.ts";
 import { centerOf, linked, tileKey } from "@iso-engine/game/graph.ts";
@@ -24,6 +25,8 @@ import type { Mode, Scene3D } from "../scene.ts";
 import { groundPoint, inReach, segmentDistance } from "./aim.ts";
 import { sortBag } from "./bagLogic.ts";
 import { Hotbar, PATH } from "./hotbar.ts";
+import { actionOf, FIXED_KEYS, keyName, liveKeys } from "./settings.ts";
+import { keyText } from "./keyTexts.ts";
 import { type Route, planErase, planRoute, touches } from "./routing.ts";
 import { Hud, type Tip } from "./hud.ts";
 import { plantName } from "./names.ts";
@@ -97,7 +100,8 @@ export class GameView {
   /** Une série de poses en cours (clic tenu ou Maj) : les pièces posées, qui comptent pour un seul geste à annuler. */
   private series: { pieces: Piece[]; last: Point; one: boolean; keep: boolean; moved: boolean } | null = null;
   /** E is held near a site: the player builds. */
-  private working = false;
+  /** The site the held click is building. */
+  private working: number | null = null;
   private workT = 0;
   private syncT = 0;
   private ghostKey = "";
@@ -153,7 +157,7 @@ export class GameView {
       const r = checkRules(JSON.parse(rules[RULES_FILE]));
       if (r.problems.length) console.warn("Game rules:", r.problems);
       this.rules = r.rules;
-      this.hud = new Hud(this.host, r.rules, (code, vars) => say(r.rules, code, vars), {
+      this.hud = new Hud(this.host, r.rules, (code, vars) => keyText(code, say(r.rules, code, vars), vars), {
         craft: (id, n) => this.act({ type: "craft", recipe: id, n }),
         sort: () => this.sortBag(),
         set: (id, set) => this.act({ type: "configure", id, set }),
@@ -168,7 +172,7 @@ export class GameView {
         slot: (i) => this.useSlot(i),
         clearSlot: (i) => this.hotbar?.clear(i),
       });
-      this.tutorial = new TutorialView(r.rules, (code, vars) => say(r.rules, code, vars), this.store);
+      this.tutorial = new TutorialView(r.rules, (code, vars) => keyText(code, say(r.rules, code, vars), vars), this.store);
       this.hud.root.append(this.tutorial.root, this.tutorial.arrow);
     } catch (e) {
       console.warn("Game rules not loaded: no game.", e);
@@ -360,6 +364,15 @@ export class GameView {
     return best;
   }
 
+  /** The site `id`, when the player can work on it from here. */
+  private reachable(id: number): Placed | null {
+    const s = this.session?.state, me = s?.player;
+    const p = s?.placed.find((x) => x.id === id);
+    if (!me || !p || p.built || !this.rules) return null;
+    const c = centerOf(p);
+    return Math.hypot(c.x - me.x, c.y - me.y) <= this.rules.settings.workReach + 1 ? p : null;
+  }
+
   /** Un clic sur une alerte : la caméra va voir le bâtiment. */
   private goTo(id: number): void {
     const p = this.session?.state.placed.find((x) => x.id === id);
@@ -486,9 +499,9 @@ export class GameView {
 
   /** E held near a site: the work goes on; its bar is the ring at the mouse. */
   private build(dt: number, s: GameSession): void {
-    const p = this.working ? this.site() : null;
+    const p = this.working === null ? null : this.reachable(this.working);
     if (!p) {
-      this.working = false;
+      this.working = null;
       return;
     }
     this.workT += dt;
@@ -558,7 +571,7 @@ export class GameView {
     const noRoad = p.built && roadRole && !touches(p.cells, (c) => !!s.state.paths[tileKey(c.x, c.y)]);
     const cause = f?.why && p.built ? say(rules, f.why.code, f.why.vars) : noRoad ? say(rules, "ui_no_road") : "";
     let line = "", hint = say(rules, "ui_take_back");
-    if (!p.built) line = say(rules, "ui_site", { n: Math.round(p.progress * 100) });
+    if (!p.built) line = keyText("ui_site", say(rules, "ui_site", { n: Math.round(p.progress * 100) }), { n: Math.round(p.progress * 100) });
     else if (def.role === "post" || def.workshop) {
       const item = def.extractor ? nameOf(rules, def.extractor.item) : def.workshop ? nameOf(rules, def.workshop.out[0]?.id ?? "") : "";
       line = say(rules, "ui_rate", { n: f?.producedPerMin ?? 0, item });
@@ -599,7 +612,12 @@ export class GameView {
         if (s.dispatch({ type: "dismantle", id: p.id }).some((e) => e.type === "dismantled")) this.history.record({ kind: "taken", pieces: [piece] });
       }
       else if (button === 0 && p?.built && this.windowOf(p)) this.hud?.openDepot(p.id);
-      else if (button === 0 && !p) this.holding = true;
+      else if (button === 0) {
+        // a held click builds the site under the mouse (on foot: the one at hand), else harvests
+        const site = p ?? (this.scene.player.view === "top" || this.aim.plant ? null : this.site());
+        if (site) this.working = site.id;
+        else this.holding = true;
+      }
     }
   }
 
@@ -753,6 +771,12 @@ export class GameView {
 
   private frame(dt: number): void {
     const s = this.session, hud = this.hud, rules = this.rules;
+    // the clock of the world: light and sky (scene) and the little plate (hud)
+    if (s && hud && rules) {
+      const k = clockOf(s.state.time, rules.settings);
+      this.scene.setClock(k.hour, k.season + k.seasonT);
+      hud.setClock(clockText(k, rules.settings), k.hour / 24, k.season);
+    }
     this.fx.update(dt);
     this.scene.player.top.viewHeight = this.canvas.clientHeight || 720;
     if (!s || !hud || !rules || this.prev !== "player") return;
@@ -777,8 +801,8 @@ export class GameView {
     else this.tooltip(dt, rules, hud);
     if (!over && !this.tool) {
       const site = this.site();
-      if (site && !this.aim.plant) hud.prompt(say(rules, "ui_site", { n: Math.round(site.progress * 100) }));
-      else if (pl.view !== "top" && this.aim.plant) hud.prompt(`${plantName(rules, this.aim.plant.sheet, this.aim.plant.label)} · F`);
+      if (site && !this.aim.plant) hud.prompt(keyText("ui_site", say(rules, "ui_site", { n: Math.round(site.progress * 100) }), { n: Math.round(site.progress * 100) }));
+      else if (pl.view !== "top" && this.aim.plant) hud.prompt(`${plantName(rules, this.aim.plant.sheet, this.aim.plant.label)} · ${keyName("recolter")}`);
       else hud.prompt("");
     } else hud.prompt("");
     this.clearTheWay();
@@ -1011,6 +1035,7 @@ export class GameView {
     });
     const stop = () => {
       this.holding = false;
+      this.working = null;
       if (this.stroke) this.endRoute();
       this.endSeries();
     };
@@ -1021,32 +1046,7 @@ export class GameView {
     window.addEventListener("keydown", (e) => {
       this.shift = e.shiftKey;
       if (this.scene.mode !== "player" || (e.target as HTMLElement).closest?.("input[type=text], select, textarea")) return;
-      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "z" || e.key.toLowerCase() === "y")) {
-        // les lettres se lisent par e.key : le Z de l'AZERTY n'est pas la même touche que sur QWERTY
-        e.preventDefault();
-        if (!e.repeat) this.undo(e.key.toLowerCase() === "y" || e.shiftKey);
-        return;
-      }
-      const digit = /^Digit([1-9])$/.exec(e.code);
-      if (digit && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) {
-        this.useSlot(Number(digit[1]) - 1, e.shiftKey);
-        return;
-      }
-      if (e.code === "KeyQ" && !e.repeat && !e.ctrlKey) this.pipette(); // la touche A de l'AZERTY (Q de Factorio) : la marche est sur KeyA
-      else if (e.code === "KeyE" && !e.repeat) {
-        // E builds the site at hand; with none, it opens the bag
-        if (this.site() && !this.hud?.panelOpen) this.working = true;
-        else this.hud?.togglePanel();
-      } else if (e.code === "KeyB" && !e.repeat) {
-        this.setTool(null);
-        this.hud?.toggleBuilds();
-      } else if (e.code === "KeyC" && !e.repeat) this.setTool(this.tool?.kind === "path" ? null : { kind: "path" });
-      else if (e.code === "KeyR" && !e.repeat && this.tool?.kind === "path") this.flip = !this.flip; // l'autre coude
-      else if (e.code === "KeyR" && !e.repeat && this.tool) this.turn = (this.turn + (e.shiftKey ? 3 : 1)) % 4;
-      else if (e.code === "KeyP" && !e.repeat) this.hud?.toggleFlows();
-      else if (e.code === "KeyJ" && !e.repeat) this.hud?.toggleJournal();
-      else if (e.code === "KeyH" && !e.repeat) this.hud?.toggleHelp();
-      else if (e.code === "Escape") {
+      if (e.code === FIXED_KEYS.close) {
         if (this.stroke) {
           // le tracé en cours est annulé, l'outil reste en main
           this.stroke = null;
@@ -1055,15 +1055,36 @@ export class GameView {
         else {
           this.hud?.closeTop();
         }
+        return;
       }
-      else if (e.code === "KeyF") this.holding = true;
+      const action = actionOf(liveKeys(), e), mod = e.ctrlKey || e.metaKey;
+      if (action === "annuler" || action === "refaire") {
+        e.preventDefault();
+        if (!e.repeat) this.undo(action === "refaire" || e.shiftKey);
+        return;
+      }
+      if (!action) return;
+      if (action === "recolter") this.holding = true;
+      if (e.repeat || mod) return;
+      const slot = /^case([1-9])$/.exec(action);
+      if (slot) {
+        if (!e.altKey) this.useSlot(Number(slot[1]) - 1, e.shiftKey);
+      } else if (action === "pipette") this.pipette();
+      else if (action === "sac") this.hud?.togglePanel();
+      else if (action === "construire") {
+        this.setTool(null);
+        this.hud?.toggleBuilds();
+      } else if (action === "sentier") this.setTool(this.tool?.kind === "path" ? null : { kind: "path" });
+      else if (action === "tourner" && this.tool?.kind === "path") this.flip = !this.flip; // l'autre coude
+      else if (action === "tourner" && this.tool) this.turn = (this.turn + (e.shiftKey ? 3 : 1)) % 4;
+      else if (action === "production") this.hud?.toggleFlows();
+      else if (action === "journal") this.hud?.toggleJournal();
+      else if (action === "aide") this.hud?.toggleHelp();
     });
     window.addEventListener("keyup", (e) => {
       this.shift = e.shiftKey;
-      if (e.code === "KeyF") this.holding = false;
-      else if (e.code === "KeyE") this.working = false;
+      if (actionOf(liveKeys(), e) === "recolter") this.holding = false;
     });
-    window.addEventListener("blur", () => (this.working = false));
   }
 }
 

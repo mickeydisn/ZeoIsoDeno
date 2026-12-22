@@ -3,6 +3,7 @@
  * Monde 3D - browser entry point: pick a map config, change its seed and world
  * settings, see the terrain in 3D, save it as a world of the World app.
  */
+import { actionOf, ARROWS, FIXED_KEYS, liveKeys, PLAYER_CODE } from "./game/settings.ts";
 import { mountAppNav } from "../../../libs/web/appNav.ts";
 import { mountHelpToggle, rememberSections } from "../../../libs/web/appShell.ts";
 import { byId, setStatusLine } from "../../../libs/web/dom.ts";
@@ -325,15 +326,19 @@ scene.onMode = (mode: Mode) => {
   (document.activeElement as HTMLElement | null)?.blur();
 };
 
-/** Keys the player uses: the page does not scroll with them. */
-const PLAYER_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "ShiftLeft", "ShiftRight"]);
 const typing = (e: KeyboardEvent) => !!(e.target as HTMLElement).closest?.("input[type=text], select, textarea");
 
-window.addEventListener("keyup", (e) => player.key(e.code, false));
+/** The code the player walks with, from the key pressed (the arrows always walk). */
+const walkKey = (e: KeyboardEvent): string | undefined => ARROWS.includes(e.code) ? e.code : PLAYER_CODE[actionOf(liveKeys(), e) ?? ""];
+
+window.addEventListener("keyup", (e) => {
+  const code = walkKey(e);
+  if (code) player.key(code, false);
+});
 window.addEventListener("blur", () => player.release());
 
 window.addEventListener("keydown", (e) => {
-  if (scene.mode === "satellite" && e.key === "Escape") {
+  if (scene.mode === "satellite" && e.code === FIXED_KEYS.close) {
     e.preventDefault();
     scene.backToPlayer();
     return;
@@ -341,14 +346,15 @@ window.addEventListener("keydown", (e) => {
   if (scene.mode === "player") {
     if (typing(e)) return;
     // the game alone (?jeu) keeps the game view all the time, as in Factorio; the editor can still change it
-    if (e.code === "KeyV" && !e.repeat && !GAME_ONLY) {
+    if (actionOf(liveKeys(), e) === "vue" && !e.repeat && !GAME_ONLY) {
       // top (the game) -> 3rd person -> 1st person -> top
       player.setView(player.view === "top" ? "third" : player.view === "third" ? "first" : "top");
       select("pView").value = player.view;
     }
-    if (PLAYER_KEYS.has(e.code)) {
+    const code = walkKey(e);
+    if (code) {
       e.preventDefault();
-      player.key(e.code, true);
+      player.key(code, true);
     }
     return;
   }
