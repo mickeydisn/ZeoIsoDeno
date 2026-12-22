@@ -17,7 +17,7 @@ import { centerOf, tileKey } from "./graph.ts";
 import { isOff } from "./conf.ts";
 import { bestDepot, findJob, noDepotWhy, placesOpen } from "./jobs.ts";
 import { stepPorter } from "./porters.ts";
-import { buildOf, harvestRuleFor, nameOf } from "./rules.ts";
+import { buildOf, goneCode, nameOf, postRule } from "./rules.ts";
 import { made, picked } from "./stats.ts";
 import {
   carryOf,
@@ -274,7 +274,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
           while (cit.timer >= unit && carry.n < cap) {
             const took = takeFromGround(c, post, ex);
             if (took !== "ok") {
-              post.empty = took === "gone" ? "plants_gone" : "plants_regrow";
+              post.empty = took === "gone" ? goneCode(ex) : "plants_regrow";
               cit.timer = unit - RETRY; // look again in a second
               break;
             }
@@ -294,7 +294,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
               goTo(cit, "toPlant", [{ x: cit.x, y: cit.y }, { x: pick.x, y: pick.y }]);
               return;
             }
-            post.empty = pick === "gone" ? "plants_gone" : "plants_regrow";
+            post.empty = pick === "gone" ? goneCode(ex) : "plants_regrow";
             cit.timer = 0;
           }
         }
@@ -304,7 +304,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
           cit.why = why(code, { item: nameOf(c.rules, ex.item) });
           if (carry.n === 0) {
             // nothing in hand: a post whose plants will never come back lets its worker go
-            if (code === "plants_gone") release(c, cit);
+            if (code === goneCode(ex)) release(c, cit);
             return;
           }
           // a partial load is carried to the depot rather than kept
@@ -426,8 +426,8 @@ function plantsOf(c: Ctx, post: Placed, ex: ExtractorDef) {
   const alive: { x: number; y: number; d: number; n: number; regrow: number | null }[] = [];
   let coming = false;
   for (const pl of c.view?.near?.(mid.x, mid.y, ex.radius) ?? []) {
-    const rule = harvestRuleFor(c.rules, pl.sheet, pl.label);
-    if (!rule?.gives || rule.gives.id !== ex.item) continue;
+    const rule = postRule(c.rules, ex, pl.sheet, pl.label);
+    if (!rule?.gives) continue;
     const until = s.harvested[tileKey(pl.x, pl.y)];
     if (until !== undefined) {
       if (until !== null) coming = true;
@@ -482,8 +482,8 @@ function takeFromGround(c: Ctx, post: Placed, ex: ExtractorDef): "ok" | "regrow"
   let coming = false;
   const mid = centerOf(post); // a big post (3 x 3) takes from the plants around its middle
   for (const pl of near(mid.x, mid.y, ex.radius)) {
-    const rule = harvestRuleFor(c.rules, pl.sheet, pl.label);
-    if (!rule?.gives || rule.gives.id !== ex.item) continue;
+    const rule = postRule(c.rules, ex, pl.sheet, pl.label);
+    if (!rule?.gives) continue;
     const until = s.harvested[tileKey(pl.x, pl.y)];
     if (until !== undefined) {
       if (until !== null) coming = true;

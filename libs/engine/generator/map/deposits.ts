@@ -15,6 +15,7 @@ interface CompiledKind {
   size: [number, number];
   from: number;
   amount: [number, number];
+  total?: [number, number];
 }
 
 /** The biome index at a world tile, -1 in or beside the water. */
@@ -31,6 +32,8 @@ interface Patch {
   /** Of two patches that touch, the higher stays. */
   rank: number;
   biome?: number;
+  /** Sum of the shares of its tiles (kinds with a `total`). */
+  shares?: number;
 }
 
 /** Bare tiles between two patches, at least. */
@@ -60,7 +63,7 @@ export function compileDeposits(items: ItemsConf, biomeIds: readonly string[], s
   const at = new Map(items.items.map((it, i) => [label(it.key), i]));
   const kinds = conf.kinds.map((k) => {
     const rich = at.get(k.ore) ?? -1;
-    return { items: DEPOSIT_RICHNESS.map((r) => at.get(k.ore + r) ?? rich) as [number, number, number], biomes: new Set(k.b), weight: k.weight, chance: k.chance ?? 1, size: k.size ?? conf.size, from: k.from ?? 0, amount: k.amount ?? [60, 600] };
+    return { items: DEPOSIT_RICHNESS.map((r) => at.get(k.ore + r) ?? rich) as [number, number, number], biomes: new Set(k.b), weight: k.weight, chance: k.chance ?? 1, size: k.size ?? conf.size, from: k.from ?? 0, amount: k.amount ?? [60, 600], total: k.total };
   });
   let h = 2166136261;
   for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
@@ -137,16 +140,18 @@ function patchOf(c: CompiledDeposits, i: number, j: number, biomeAt: BiomeAt): P
   return p;
 }
 
+/** Tile (x, y) in the outline of a patch and how deep (0: its middle, 1: its rim), or null. */
+function inside(c: CompiledDeposits, p: Patch, x: number, y: number): { p: Patch; d: number } | null {
+  if (Math.abs(x - p.x) > p.r * 1.5 || Math.abs(y - p.y) > p.r * 1.5) return null;
+  const d = depth(c.seed, p.a, p.b, x - p.x, y - p.y, p.r);
+  // the rim is broken: more and more bare tiles
+  return d >= 1 || (d > 0.72 && roll(c.seed, x, y, 21) < (d - 0.72) * 2.4) ? null : { p, d };
+}
+
 /** The patch on tile (x, y) of a biome and how deep in it the tile is (0: its middle, 1: its rim), or null. */
 function patchAt(c: CompiledDeposits, x: number, y: number, biome: number, biomeAt: BiomeAt): { p: Patch; d: number } | null {
-  const inside = (p: Patch): { p: Patch; d: number } | null => {
-    if (Math.abs(x - p.x) > p.r * 1.5 || Math.abs(y - p.y) > p.r * 1.5) return null;
-    const d = depth(c.seed, p.a, p.b, x - p.x, y - p.y, p.r);
-    // the rim is broken: more and more bare tiles
-    return d >= 1 || (d > 0.72 && roll(c.seed, x, y, 21) < (d - 0.72) * 2.4) ? null : { p, d };
-  };
   for (const p of c.start) {
-    const found = inside(p);
+    const found = inside(c, p, x, y);
     if (found) return found;
   }
   // only the cells a patch may reach this tile from
@@ -157,7 +162,7 @@ function patchAt(c: CompiledDeposits, x: number, y: number, biome: number, biome
     for (let i = i0; i <= i1; i++) {
       const p = patchOf(c, i, j, biomeAt);
       // a patch stops at the edge of its biome
-      const found = p && p.biome === biome ? inside(p) : null;
+      const found = p && p.biome === biome ? inside(c, p, x, y) : null;
       if (found) return found;
     }
   }
@@ -175,6 +180,25 @@ const FEWEST = 20, MOST = 100000;
 /** From this far of the start (tiles), a patch may be as rich as its sort gets. */
 const RICH_FAR = 700;
 
+/** How much of its patch a tile holds: more in the middle, never the same from tile to tile. */
+function share(c: CompiledDeposits, x: number, y: number, d: number): number {
+  return (0.12 + 0.88 * (1 - d) ** 1.3) * (0.75 + 0.5 * roll(c.seed, x, y, 22));
+}
+
+/** The shares of all the tiles inside the outline of a patch. */
+function sharesOf(c: CompiledDeposits, p: Patch): number {
+  if (p.shares !== undefined) return p.shares;
+  let sum = 0;
+  const reach = Math.ceil(p.r * 1.5);
+  for (let y = Math.ceil(p.y) - reach - 1; y <= p.y + reach + 1; y++) {
+    for (let x = Math.ceil(p.x) - reach - 1; x <= p.x + reach + 1; x++) {
+      const found = inside(c, p, x, y);
+      if (found) sum += share(c, x, y, found.d);
+    }
+  }
+  return p.shares = sum;
+}
+
 /** The pieces of ore in tile (x, y), 0 when it has none. Always the same: a tile asks for itself. */
 export function depositAmount(c: CompiledDeposits, x: number, y: number, biome: number, biomeAt: BiomeAt): number {
   const found = patchAt(c, x, y, biome, biomeAt);
@@ -182,7 +206,13 @@ export function depositAmount(c: CompiledDeposits, x: number, y: number, biome: 
   const { p, d } = found, [lo, hi] = c.kinds[p.kind].amount;
   // some patches are poor, a few very rich, and the far ones richer
   const far = Math.min(1, Math.hypot(p.x, p.y) / RICH_FAR), luck = roll(c.seed, p.a, p.b, 8);
+  const kind = c.kinds[p.kind];
+  if (kind.total) {
+    // a whole patch holds one number of pieces, poor or rich by the seed; its tiles share it
+    const [low, high] = kind.total, all = low * (high / low) ** Math.min(1, 0.45 * far + 0.75 * luck);
+    return Math.max(1, Math.round(all * share(c, x, y, d) / sharesOf(c, p)));
+  }
   const top = lo * (hi / lo) ** Math.min(1, 0.28 + 0.45 * far + 0.45 * luck * luck);
-  const n = top * (0.12 + 0.88 * (1 - d) ** 1.3) * (0.75 + 0.5 * roll(c.seed, x, y, 22));
+  const n = top * share(c, x, y, d);
   return Math.round(Math.min(MOST, Math.max(FEWEST, n)));
 }

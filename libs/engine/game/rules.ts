@@ -278,6 +278,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         perMin: r.num(x.perMin, `${w}.extractor.perMin`, 6, 0.1, 10000),
         need: Math.floor(r.num(x.need, `${w}.extractor.need`, 1, 0, 1000)),
         radius: r.num(x.radius, `${w}.extractor.radius`, 5, 1, 100),
+        ...(x.vein !== undefined ? { vein: r.str(x.vein, `${w}.extractor.vein`) } : {}),
         ...(x.fewCode !== undefined ? { fewCode: r.str(x.fewCode, `${w}.extractor.fewCode`) } : {}),
       };
       b.extractor = ex;
@@ -534,6 +535,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   for (const b of rules.builds) {
     const code = b.extractor?.fewCode;
     if (code && !(code in rules.texts)) r.bad(`texts.${code}`, `missing (used by ${b.id})`);
+    if (b.extractor?.vein && !("vein_empty" in rules.texts)) r.bad("texts.vein_empty", `missing (used by ${b.id})`);
   }
 
   // an ore that a research opens: in one research only, and the refusal needs its text
@@ -740,6 +742,18 @@ export const recipeOf = (rules: Rules, id: string) => rules.recipes.find((x) => 
 export const unlockOf = (rules: Rules, id: string) => rules.unlocks.find((u) => u.id === id);
 export const orderOf = (rules: Rules, id: string) => rules.orders?.find((o) => o.id === id);
 export const objectiveOf = (rules: Rules, id: string) => rules.objectives.find((o) => o.id === id);
+
+/** The rule of a plant when this post can take from it, else undefined. */
+export function postRule(rules: Rules, ex: ExtractorDef, sheet: string, label: string): HarvestRule | undefined {
+  if (ex.vein && !label.startsWith(ex.vein)) return undefined;
+  const rule = harvestRuleFor(rules, sheet, label);
+  return rule?.gives?.id === ex.item ? rule : undefined;
+}
+
+/** The reason of a post that will never find anything again. */
+export function goneCode(ex: ExtractorDef): "plants_gone" | "vein_empty" {
+  return ex.vein ? "vein_empty" : "plants_gone";
+}
 
 /**
  * The rule for a plant: the exact label, else the longest `prefix*`, else the sheet.

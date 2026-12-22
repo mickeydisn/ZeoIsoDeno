@@ -17,7 +17,7 @@ import type { Ctx } from "./ctx.ts";
 import { add, canAdd, count, emptyInventory, missing, pay, remove, resize, room } from "./inventory.ts";
 import { centerOf, route, tileKey } from "./graph.ts";
 import { offeredPlans, openOrders, stepOrder, updateObjectives } from "./objectives.ts";
-import { buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from "./rules.ts";
+import { buildOf, harvestRuleFor, itemOf, nameOf, postRule, recipeOf, say, unlockOf } from "./rules.ts";
 import { made, prune, unused, used } from "./stats.ts";
 import { applyConf, crewFactor, crewOf, isOff, placesOf, pruneFlow, wantedOf } from "./conf.ts";
 import { bestDepotAny, callCrew, takeJob } from "./jobs.ts";
@@ -487,7 +487,7 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
     const mid = centerOf({ x: a.x, y: a.y, cells } as Placed); // the middle of the cells (a 3 x 3 mine)
     supply = c.view.near(mid.x, mid.y, ex.radius).filter((it) => {
       if (s.harvested[tileKey(it.x, it.y)] !== undefined) return false;
-      return harvestRuleFor(rules, it.sheet, it.label)?.gives?.id === ex.item;
+      return postRule(rules, ex, it.sheet, it.label) !== undefined;
     }).length;
     if (supply < ex.need) throw new Refusal(ex.fewCode ?? "few_trees", { n: supply, need: ex.need });
   }

@@ -4,7 +4,7 @@
  */
 import type { Ctx } from "./ctx.ts";
 import { routeLength } from "./graph.ts";
-import { buildOf, nameOf } from "./rules.ts";
+import { buildOf, goneCode, nameOf } from "./rules.ts";
 import { accepts, crewOf, isOff, priorityOf, wantedOf } from "./conf.ts";
 import { depotRoom, fullWhy, goTo, routeBetween, why } from "./walking.ts";
 import type { Citizen, Placed, Why } from "./types.ts";
@@ -60,7 +60,7 @@ function cannotTake(c: Ctx, cit: Citizen, post: Placed): { why: Why } | { depot:
   if (def.role !== "post") return { depot: null };
   const ex = def.extractor!;
   if (post.supply !== null && post.supply < ex.need) return { why: why(ex.fewCode ?? "few_trees", { n: post.supply, need: ex.need }) };
-  if (post.empty === "plants_gone") return { why: why("plants_gone", { item: nameOf(c.rules, ex.item) }) };
+  if (post.empty === goneCode(ex)) return { why: why(goneCode(ex), { item: nameOf(c.rules, ex.item) }) };
   const depot = bestDepotAny(c, post.id, ex.item);
   if (!depot) return { why: noDepotWhy(c, post.id, ex.item) };
   return { depot };

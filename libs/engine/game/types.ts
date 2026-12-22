@@ -91,6 +91,8 @@ export interface ExtractorDef {
   /** How many plants of that kind must be alive within `radius` tiles. */
   need: number;
   radius: number;
+  /** Only the plants whose label starts with this count (a quarry: the tiles of a stone vein, not the loose rocks). */
+  vein?: string;
   /** Text code of the refusal when too few plants stand around (default "few_trees"). */
   fewCode?: string;
 }
