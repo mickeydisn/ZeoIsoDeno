@@ -8,6 +8,8 @@
  * AssetManagerApp owns the state and the views (ui/*), and implements the
  * AppContext they call back into.
  */
+import { mountUndo, typingKey } from "../../../libs/web/undoButtons.ts";
+import { EntryHistories } from "./undo.ts";
 import {
   byId,
   isTyping,
@@ -67,6 +69,8 @@ export class AssetManagerApp implements AppContext {
   };
   /** Labels renamed in an entry, to rename in the buildings too once it is saved (from -> to, chains folded). */
   private readonly renames = new Map<ConfEntry, Map<string, string>>();
+  private readonly histories = new EntryHistories(this.renames);
+  private refreshUndo = () => {};
   readonly ticker = new AnimTicker(this.state.anim);
 
   private readonly list = new SheetListView(this);
@@ -80,6 +84,7 @@ export class AssetManagerApp implements AppContext {
     const hash = decodeURIComponent(location.hash.slice(1));
     if (hash) this.state.selected = hash;
     this.bindHeader();
+    this.bindUndo();
     warnBeforeUnload(() => this.state.entries.some(isDirty));
     // Config store: the Row Composer's configs and the asset configs changed elsewhere (another app or tab, a hand edit).
     configClient.onSettled(
@@ -123,6 +128,7 @@ export class AssetManagerApp implements AppContext {
       this.state.composer = composer;
       this.state.usage = usage;
       this.renames.clear();
+      this.histories.clear();
       this.sheets.clear();
       Object.assign(this.state, {
         imageDir: server.imageDir,
@@ -215,7 +221,11 @@ export class AssetManagerApp implements AppContext {
     options?: RenderOptions,
   ): void {
     const entry = this.currentEntry();
-    if (entry && change(entry)) this.render(options);
+    if (!entry) return;
+    this.histories.of(entry);
+    if (!change(entry)) return;
+    this.histories.commit(entry, typingKey());
+    this.render(options);
   }
 
   render(options?: RenderOptions): void {
@@ -237,6 +247,7 @@ export class AssetManagerApp implements AppContext {
     byId<HTMLButtonElement>("btnSave").disabled = !entry || !isDirty(entry);
     byId<HTMLButtonElement>("btnRevert").disabled = !entry || !isDirty(entry) ||
       entry.file === null;
+    this.refreshUndo();
   }
 
   createConfig(): void {
@@ -314,6 +325,28 @@ export class AssetManagerApp implements AppContext {
   }
 
   // ---------- header & keys ----------
+
+  private bindUndo(): void {
+    const step = (way: "undo" | "redo") => {
+      const entry = this.currentEntry();
+      if (entry && this.histories.step(entry, way)) this.render({ rows: true });
+    };
+    const can = (way: "canUndo" | "canRedo") => {
+      const entry = this.currentEntry();
+      return !!entry && this.histories.of(entry)[way];
+    };
+    this.refreshUndo = mountUndo({
+      before: byId("btnRevert"),
+      undo: () => step("undo"),
+      redo: () => step("redo"),
+      canUndo: () => can("canUndo"),
+      canRedo: () => can("canRedo"),
+      seal: () => {
+        const entry = this.currentEntry();
+        if (entry) this.histories.of(entry).seal();
+      },
+    });
+  }
 
   private bindHeader(): void {
     const scale = byId<HTMLInputElement>("viewScale");
