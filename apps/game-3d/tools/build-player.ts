@@ -48,12 +48,21 @@ async function page(): Promise<void> {
   await write("index.html", html.replace("</head>", '  <link rel="icon" href="data:,">\n</head>'));
 }
 
+/** The texture pack of the buildings, when it has been built (tools/texture-pack.py). */
+async function textures(): Promise<void> {
+  const from = new URL(`${WEB}textures/`, ROOT), to = new URL("textures/", OUT);
+  const files = await Array.fromAsync(Deno.readDir(from)).catch(() => []);
+  if (files.length) await Deno.mkdir(to, { recursive: true });
+  for (const f of files) await Deno.copyFile(new URL(f.name, from), new URL(f.name, to));
+}
+
 async function scripts(): Promise<void> {
   const main = await bundle("apps/game-3d/player/entry.ts");
   // a static host does not serve .ts: the worker of the world is built beside the page
   if (!main.includes('"./worker.ts"')) throw new Error("the worker of the world was not found in the bundle");
-  await write("main.js", main.replaceAll('"./worker.ts"', '"./worker.js"'));
+  await write("main.js", main.replaceAll('"./worker.ts"', '"./worker.js"').replaceAll('"./soundWorker.ts"', '"./soundWorker.js"'));
   await write("worker.js", await bundle(`${WEB}worker.ts`));
+  await write("soundWorker.js", await bundle(`${WEB}soundWorker.ts`));
 }
 
 async function listFiles(dir: URL, prefix = ""): Promise<{ name: string; data: Uint8Array }[]> {
@@ -71,6 +80,7 @@ if (import.meta.main) {
   await Deno.remove(OUT, { recursive: true }).catch(() => {});
   await page();
   await scripts();
+  await textures();
   for (const [file, text] of Object.entries(await playerData(MAP))) await write(`data/${file}`, text);
   esbuild.stop();
 

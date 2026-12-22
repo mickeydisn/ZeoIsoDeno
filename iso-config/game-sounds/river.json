@@ -1,0 +1,47 @@
+{
+ "level": "ambient",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "riviere",
+  "nom": "Rivière",
+  "cat": "Nature",
+  "duree": 6,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "haut",
+     "freq": 500,
+     "q": 0.6
+    },
+    "gain": -6
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 32,
+     "freq": 750,
+     "ecart": 2.6,
+     "taille": 20
+    },
+    "gain": 4
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 60,
+     "freq": 3400,
+     "ecart": 2.5,
+     "taille": 5
+    },
+    "gain": 2
+   }
+  ],
+  "boucle": true
+ }
+}

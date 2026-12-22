@@ -25,7 +25,7 @@ import {
   worldReady,
 } from "./handlerWorldView.ts";
 
-import { bagChanged, gameError, inspected, newDay } from "./handlerWorld2d.ts";
+import { bagChanged, gameError, inspected, newDay, playerAt } from "./handlerWorld2d.ts";
 
 // ----
 
@@ -53,6 +53,7 @@ export const initScreenHandler = [
   syncStatus,
   bagChanged,
   newDay,
+  playerAt,
   inspected,
   gameError,
 ] as const;

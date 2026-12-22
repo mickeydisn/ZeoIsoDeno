@@ -1,0 +1,37 @@
+{
+ "level": "machine",
+ "variants": 3,
+ "recipe": {
+  "format": 1,
+  "id": "vapeur",
+  "nom": "Jet de vapeur",
+  "cat": "Machines",
+  "duree": 1.4,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "blanc",
+     "type": "haut",
+     "freq": 2600,
+     "balaye": -0.7
+    },
+    "att": 0.02,
+    "dec": 0.4
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "type": "bande",
+     "freq": 4300,
+     "q": 9,
+     "balaye": -0.3
+    },
+    "att": 0.02,
+    "dec": 0.3,
+    "gain": -10
+   }
+  ]
+ }
+}

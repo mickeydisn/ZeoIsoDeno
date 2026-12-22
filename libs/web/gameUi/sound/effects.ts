@@ -7,7 +7,10 @@ import type { GameEvent, Rules } from "@iso-engine/game/types.ts";
 export type Material = "Wood" | "Stone" | "Metal" | "Soft";
 
 export type SoundName =
-  | "pickup" | "chop" | "place" | "demolish" | "click" | "research" | "alert" | "workshop"
+  | "pickup" | "chop" | "pick" | "dig" | "flint" | "treeFall" | "place" | "demolish" | "sort"
+  | "click" | "hover" | "confirm" | "error" | "menu" | "notify" | "research" | "alert"
+  | "workshop" | "forge" | "steam" | "robot" | "bird" | "thunderNear" | "thunderFar" | "countdown" | "rocket" | "orbit"
+  | `step${"Grass" | "Earth" | "Wood" | "Stone" | "Water" | "Snow" | "Sand"}`
   | `place${Material}` | `build${Material}`;
 
 /** One note or one burst of filtered noise. `from`/`to` are in hertz, `dur`/`at` in seconds. */
@@ -32,6 +35,11 @@ const later = (tones: readonly Tone[], at: number, level: number): Tone[] => ton
 /** A finished building: three knocks, the last one stronger. */
 const built = (m: Material) => [...later(KNOCKS[m], 0, 0.8), ...later(KNOCKS[m], 0.17, 0.7), ...later(KNOCKS[m], 0.42, 1)];
 
+/** The bip of each step sound until it is rendered (steps.ts has them). */
+const NONE: readonly Tone[] = [];
+const PING: readonly Tone[] = [{ wave: "sine", from: 880, to: 880, dur: 0.12, peak: 0.16 }];
+const RUMBLE: readonly Tone[] = [{ wave: "noise", from: 300, to: 50, dur: 2.2, peak: 0.28 }];
+
 export const RECIPES: Record<SoundName, readonly Tone[]> = {
   pickup: [{ wave: "triangle", from: 520, to: 780, dur: 0.09, peak: 0.22 }],
   chop: [{ wave: "noise", from: 1400, to: 500, dur: 0.08, peak: 0.3 }, { wave: "triangle", from: 190, to: 90, dur: 0.12, peak: 0.25 }],
@@ -45,6 +53,32 @@ export const RECIPES: Record<SoundName, readonly Tone[]> = {
   ],
   alert: [{ wave: "square", from: 440, to: 440, dur: 0.1, peak: 0.1 }, { wave: "square", from: 330, to: 330, dur: 0.16, peak: 0.1, at: 0.14 }],
   workshop: [{ wave: "noise", from: 500, to: 250, dur: 0.07, peak: 0.12 }, { wave: "noise", from: 420, to: 220, dur: 0.07, peak: 0.09, at: 0.3 }],
+  pick: KNOCKS.Stone,
+  dig: KNOCKS.Soft,
+  flint: KNOCKS.Stone,
+  treeFall: [{ wave: "noise", from: 900, to: 100, dur: 0.8, peak: 0.26, at: 0.2 }],
+  sort: [{ wave: "noise", from: 1500, to: 700, dur: 0.12, peak: 0.12 }],
+  hover: NONE,
+  confirm: PING,
+  error: [{ wave: "triangle", from: 220, to: 180, dur: 0.18, peak: 0.16 }],
+  menu: NONE,
+  notify: PING,
+  forge: KNOCKS.Metal,
+  steam: [{ wave: "noise", from: 4000, to: 1500, dur: 0.5, peak: 0.1 }],
+  robot: NONE,
+  bird: NONE, // the bird, the thunder and the steps have their bips in ambience.ts and steps.ts
+  thunderNear: RUMBLE,
+  thunderFar: RUMBLE,
+  stepGrass: NONE,
+  stepEarth: NONE,
+  stepWood: NONE,
+  stepStone: NONE,
+  stepWater: NONE,
+  stepSnow: NONE,
+  stepSand: NONE,
+  countdown: PING,
+  rocket: RUMBLE,
+  orbit: PING,
   placeWood: KNOCKS.Wood,
   placeStone: KNOCKS.Stone,
   placeMetal: KNOCKS.Metal,
@@ -56,7 +90,17 @@ export const RECIPES: Record<SoundName, readonly Tone[]> = {
 };
 
 /** The sounds of the screen itself: they follow the "interface" volume. */
-export const INTERFACE_SOUNDS: ReadonlySet<SoundName> = new Set<SoundName>(["click", "alert", "research"]);
+export const INTERFACE_SOUNDS: ReadonlySet<SoundName> = new Set<SoundName>(["click", "hover", "confirm", "error", "menu", "notify", "alert", "research"]);
+
+/** Tunes, which keep their pitch every time. */
+export const TUNES: ReadonlySet<SoundName> = new Set<SoundName>(["confirm", "error", "notify", "alert", "research", "countdown", "rocket", "orbit"]);
+
+/** What the hand is taking: stone is picked, earth is dug, wood is chopped. */
+function gestureSound(item: string): SoundName {
+  if (/wood|stick|plank|log/.test(item)) return "chop";
+  if (/stone|ore|coal|rock/.test(item)) return "pick";
+  return /clay|sand|earth/.test(item) ? "dig" : "pickup";
+}
 
 /** What a building is mostly made of, from the ids of what it costs. */
 export function materialOf(cost: readonly { id: string; n: number }[]): Material {
@@ -78,9 +122,10 @@ export function soundFor(e: GameEvent, rules?: Rules): SoundName | null {
   };
   switch (e.type) {
     case "gesture":
-      return /wood|stick|plank|log/.test(e.item) ? "chop" : "pickup";
-    case "gain":
+      return gestureSound(e.item);
     case "crafted":
+      return e.item === "flint" ? "flint" : "pickup";
+    case "gain":
     case "taken":
       return "pickup";
     case "placed": {
@@ -97,6 +142,12 @@ export function soundFor(e: GameEvent, rules?: Rules): SoundName | null {
       return e.on ? "place" : "demolish";
     case "unlocked":
       return "research";
+    case "researchStarted":
+      return "confirm";
+    case "citizenArrived":
+      return "notify";
+    case "refused":
+      return "error";
     default:
       return null;
   }

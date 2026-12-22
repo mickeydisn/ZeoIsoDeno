@@ -168,15 +168,10 @@ const look = (building: string, kitName: string, description: string, palette?: 
 });
 
 /** Les peaux, l'ivoire et la peinture du campement (looks hutte_a, hutte_b et hutte_c) : ce que le joueur bâtit leur ressemble. */
-const DOME = { hide: ["#a37a52", "#94704f", "#ad8560"], hideB: ["#8a6240", "#7a5a40", "#8f6a48"], hideC: ["#b8926a", "#a88867", "#c4a27c"] };
 const TIPI = { hide: ["#b8976c", "#a98a63", "#c4a67e"], hideB: ["#a3825a", "#957650", "#ae8f68"], hideC: ["#c9ab82", "#b89a72", "#d2b78f"] };
 const MAMMOTH = { hide: ["#80603f", "#75583c", "#8c6b48"], hideB: ["#6b4e33", "#604630", "#76583b"], hideC: ["#967350", "#896a4b", "#a07e5a"] };
 const HUT_COLORS = { hide: "#a37a52", hideB: "#8a6240", hideC: "#b8926a", dark: "#1d1510", bone: "#e6dcc3", stone: "#8a857a", pole: "#5e4630", paint: "#9c3f26" };
 
-const HUT_PARAMS: ParamTree = {
-  kind: "dome", radius: [0.82, 0.88], height: [1.04, 1.16], hides: [12, 14], sag: 0.06, doorW: 0.52, doorH: 0.74,
-  stones: [16, 20], tusks: 2, poles: [6, 8], stitches: 4,
-};
 const CHIEF_PARAMS: ParamTree = {
   kind: "dome", radius: [1.24, 1.3], height: [1.5, 1.64], hides: [17, 19], sag: 0.07, doorW: 0.7, doorH: 1.05,
   stones: [24, 28], tusks: 14, poles: [8, 10], stitches: 5,
@@ -226,21 +221,18 @@ const ENTRIES: Entry[] = [
   entry("pierre_plate", "Stone slab", "Age 1: a flat oval stone to cut flints on, chips around. 1 x 1.", "camp_stone_slab",
     kit("camp", "A flat stone, a hammer stone, flints and chips", { piece: "stone_slab", count: [6, 9], scale: [0.95, 1.08] }),
     { stone: ["#8f908b", "#9a9b95", "#868883"], stoneTop: ["#b4b4ac", "#bdbcb3", "#aaaca6"] }),
-  entry("feu_de_camp", "Camp fire", "Age 1: a ring of stones, ash, logs and embers. 1 x 1.", "camp_fire_ring",
-    kit("camp", "A ring of stones round a fire of leaning logs", { piece: "fire_ring" })),
-  entry("hutte", "Hut", "Age 1: one round hut of hides on bent poles, tusks at the door. 2 x 2, door to the north.", "hut_age1",
-    kit("hut", "Age 1: a dome of hides held by stones, bold colours, painted line, four tusks", HUT_PARAMS,
-      HUT_COLORS),
-    DOME),
+  entry("feu_de_camp", "Camp fire", "Age 1: a ring of big stones, charred logs, a spit on forked sticks. 1 x 1.", "age1_campfire",
+    kit("age1", "Age 1: a ring of big stones, charred logs, a spit on forked sticks. 1 x 1.", { piece: "campfire" })),
+  entry("hutte", "Hut", "Age 1: nine poles over two layers of sewn hides, a dark door to the south. 2 x 2.", "age1_hut",
+    kit("age1", "Age 1: nine poles over two layers of sewn hides, a dark door to the south. 2 x 2.", { piece: "hut" })),
   entry("hutte_tipi", "Tipi", "Age 1: a cone of pale hides on long poles, a painted line. 2 x 2, door to the north.", "hut_age1_tipi",
     kit("hut", "Age 1: a cone of hides on long poles, a painted line", { kind: "tipi", radius: [0.8, 0.85], height: [1.5, 1.65], hides: 11, sag: 0.03, doorW: 0.42, doorH: 0.7, stones: 20, poles: 9, paint: 0.07 }, HUT_COLORS),
     TIPI),
   entry("hutte_mammouth", "Mammoth hut", "Age 1: a dark dome covered with tusks and bones. 2 x 2, door to the north.", "hut_age1_mammoth",
     kit("hut", "Age 1: a dome covered with mammoth tusks", { kind: "dome", radius: [0.82, 0.86], height: [1.08, 1.16], hides: 13, doorW: 0.52, doorH: 0.72, stones: 20, tusks: 14, poles: 5 }, HUT_COLORS),
     MAMMOTH),
-  entry("tas_de_bois", "Wood pile", "Age 1: the store. Square rows of logs between four stakes, 5 levels of filling. 1 x 1.", "camp_wood_pile",
-    kit("camp", "Logs stacked in square rows between four stakes (fill 0, 25, 50, 75, 100)", { piece: "wood_pile", fill: 100 }),
-    { wood: ["#95683d", "#a07247", "#896038"] }),
+  entry("tas_de_bois", "Wood pile", "Age 1: the store. Thick logs between four stakes, 4 rows of filling. 1 x 1.", "age1_woodpile",
+    kit("age1", "Age 1: the store. Thick logs between four stakes, 4 rows of filling. 1 x 1.", { piece: "woodpile" })),
   entry("poste_cueilleur", "Gatherer post", "Age 1: a chopping block with an axe planted in it, a rack of poles, split logs. 2 x 2.", "camp_gather_post",
     kit("camp", "A block with an axe, a rack of poles, an orange cloth, split logs", { piece: "gather_post", count: [6, 9] })),
   entry("poste_pierres", "Stone post", "Age 1: a sled with curled runners loaded with grey-blue stones. 2 x 2.", "camp_stone_post",

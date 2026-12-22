@@ -1,0 +1,22 @@
+{
+ "level": "ambient",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "vent-plaine",
+  "nom": "Vent de plaine",
+  "cat": "Nature",
+  "duree": 10,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "vent",
+    "p": {
+     "force": 0.45,
+     "siffle": 0.12
+    }
+   }
+  ],
+  "boucle": true
+ }
+}

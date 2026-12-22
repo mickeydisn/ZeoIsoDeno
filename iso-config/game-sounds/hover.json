@@ -1,0 +1,24 @@
+{
+ "level": "menu",
+ "variants": 1,
+ "rate": 32000,
+ "recipe": {
+  "format": 1,
+  "id": "survol",
+  "nom": "Survol",
+  "cat": "Menus",
+  "duree": 0.05,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 1100
+    },
+    "dec": 0.012
+   }
+  ],
+  "volume": -8
+ }
+}

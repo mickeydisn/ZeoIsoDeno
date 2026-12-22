@@ -396,6 +396,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Map and travel", what: "Map window and mini-map (fog, villages, towns, links); travel to another world.", where: ["libs/web/gameUi/map/", "libs/web/gameUi/travel/"] },
           { name: "Launch, book, help", what: "Launch pad window and end screen; book of the civilisation; one card the first time a system opens.", where: ["libs/web/gameUi/launch/", "libs/web/gameUi/book/bookWindow.ts", "libs/web/gameUi/help/helpCards.ts"] },
           { name: "Music and ambience", what: "All sounds made with WebAudio: theme by age, ambience by place and weather, effects, steps.", where: ["libs/web/gameUi/sound/"] },
+          { name: "Sounds from the Atelier", what: "One recipe per sound (iso-config/game-sounds), rendered in a worker by the unchanged engine of the Atelier de sons; listening page /game-3d/sons.html.", where: ["libs/web/gameUi/sound/atelier/", "libs/web/gameUi/sound/render.ts", "apps/game-3d/web/sons.ts"] },
           { name: "Bar and objects", what: "The 9 slots of the quick bar, item icons and names, the window of a building and its mood.", where: ["libs/web/gameUi/hotbarView.ts", "libs/web/gameUi/icons.ts", "libs/web/gameUi/names.ts", "libs/web/gameUi/machine.ts", "libs/web/gameUi/status.ts"] },
         ],
       },

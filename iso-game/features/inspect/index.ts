@@ -9,8 +9,10 @@ export const inspectFeature = defineFeature({
   beforeClick(tile: { x: number; y: number }, ctx: TGameHandlerContext): boolean {
     if (ctx.tools.activeKey() !== null) return false;
     const at = (x: number, y: number) => ctx.services.map.getTileNoGen(x, y) as GameTile | undefined;
-    const citizen = citizenAt(at, tile.x, tile.y);
     const box = at(tile.x, tile.y)?.itemsBox;
+    // a box under the pointer is nearer than a citizen of a tile beside it: only one standing on the box hides it
+    const near = citizenAt(at, tile.x, tile.y);
+    const citizen = box && near?.kind === "citizen" && (near.x !== tile.x || near.y !== tile.y) ? null : near;
     if (citizen) ctx.emit("inspected", { found: citizen });
     else if (box) ctx.emit("itemsBoxOverlayOpen", { box });
     else {

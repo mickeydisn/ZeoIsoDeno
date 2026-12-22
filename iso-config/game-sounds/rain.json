@@ -1,0 +1,54 @@
+{
+ "level": "ambient",
+ "variants": 1,
+ "rate": 32000,
+ "recipe": {
+  "format": 1,
+  "id": "pluie-fine",
+  "nom": "Pluie fine",
+  "cat": "Nature",
+  "duree": 6,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "blanc",
+     "type": "haut",
+     "freq": 3800
+    },
+    "gain": -23
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 800,
+     "q": 0.5
+    },
+    "gain": -13
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "freq": 220
+    },
+    "gain": -20
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 150,
+     "freq": 2000,
+     "ecart": 3,
+     "taille": 5
+    },
+    "gain": 0
+   }
+  ],
+  "boucle": true
+ }
+}

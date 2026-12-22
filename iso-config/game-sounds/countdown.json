@@ -1,0 +1,34 @@
+{
+ "level": "gesture",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "decompte",
+  "nom": "Décompte",
+  "cat": "ZeoIso",
+  "duree": 0.35,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 880
+    },
+    "att": 0.005,
+    "dec": 0.12,
+    "fin": 0.05
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "triangle",
+     "freq": 440
+    },
+    "dec": 0.12,
+    "fin": 0.05,
+    "gain": -8
+   }
+  ]
+ }
+}

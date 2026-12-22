@@ -8,7 +8,6 @@ import { placeOf } from "../../../../libs/engine/game/parts.ts";
 import { placesOf } from "../../../../libs/engine/game/conf.ts";
 import { availableBuilds } from "../../../../libs/engine/game/state.ts";
 import { housesBonus } from "../../../../libs/engine/game/walking.ts";
-import { powerFactor } from "../../../../libs/engine/game/power.ts";
 import type { BuildDef, Placed, Point, Stack } from "../../../../libs/engine/game/types.ts";
 import { type Bill, billOf, outs, WILD } from "./plan.ts";
 import { CAMP, dist, Player } from "./player.ts";
@@ -174,10 +173,22 @@ export class Brain {
 
   // ---------- power ----------
 
-  /** A steam machine stands by the steam engine that has the most left to give (the grid reaches 12 steps of path). */
+  /** Where the next pole goes: by the power plant, then step by step along a straight line to a machine without power. */
+  private wire(plant: Placed, users: Placed[]): Point | null {
+    const { p } = this, r = p.def("pole").pole!.radius - 0.5, line = p.all("pole").filter((x) => dist(x, plant) < r), rest = p.all("pole").filter((x) => !line.includes(x));
+    if (!line.length) return { x: plant.x, y: plant.y };
+    for (let i = 0; i < line.length; i++) for (const x of [...rest]) if (dist(x, line[i]) <= r * 2) line.push(...rest.splice(rest.indexOf(x), 1));
+    const dark = users.find((q) => !line.some((x) => dist(x, q) < r));
+    if (!dark) return null;
+    const last = line.sort((a, b) => dist(a, dark) - dist(b, dark))[0], k = Math.min(1, 10 / dist(last, dark));
+    return { x: last.x + (dark.x - last.x) * k, y: last.y + (dark.y - last.y) * k };
+  }
+
+  /** An electric machine stands near the power plant; a steam one by the steam engine that has the most left to give (the grid reaches 12 steps of path). */
   private grid(def: BuildDef): Point | undefined {
-    const { p } = this, needs = def.power?.grid === "steam" ? def.power.needs : 0;
-    if (!needs) return undefined;
+    const { p } = this;
+    if (!def.power?.needs) return undefined;
+    if (def.power.grid === "electric") return p.s.placed.find((q) => p.def(q.build).power?.fuel && p.def(q.build).power!.grid === "electric");
     const steam = p.s.placed.filter((q) => p.def(q.build).power?.grid === "steam");
     const left = (g: Placed) => steam.filter((q) => dist(q, g) < 10).reduce((n, q) => n + (p.def(q.build).power!.gives ?? 0) - (p.def(q.build).power!.needs ?? 0), 0);
     return steam.filter((g) => p.def(g.build).power!.gives).sort((a, b) => left(b) - left(a))[0];
@@ -194,11 +205,10 @@ export class Brain {
       // a steam machine out of reach of every engine gets one beside it
       const cold = grid === "steam" && this.open(gen.id) && users.find((q) => q.built && !q.conf?.off && !p.all(gen.id).some((g) => dist(g, q) < 10));
       if (cold) want(gen.id, cold);
-      if (grid === "electric" && this.open("pole")) {
-        const pole = p.def("pole").pole!.radius - 1;
-        for (const q of [...p.all(gen.id), ...users]) if (!p.all("pole").some((x) => dist(x, q) < pole)) want("pole", q);
+      if (grid === "electric" && this.open("pole") && p.all(gen.id)[0]) {
+        const at = this.wire(p.all(gen.id)[0], users.filter((q) => q.built));
+        if (at) want("pole", at);
       }
-      for (const q of users) if (q.built && powerFactor(p.s, p.rules, q) <= 0 && grid === "electric" && p.all(gen.id)[0]) want("pole", { x: (q.x + p.all(gen.id)[0].x) / 2, y: (q.y + p.all(gen.id)[0].y) / 2 });
     }
   }
 
@@ -359,13 +369,14 @@ export class Brain {
   private trip(item: string, src: Point, need: number) {
     const { p } = this;
     this.visited.set(item, p.s.time);
-    const def = p.rules.builds.find((b) => b.extractor?.item === item && !b.power && this.open(b.id));
+    const rate = (b: BuildDef) => b.extractor!.perMin * placesOf(b);
+    const def = p.rules.builds.filter((b) => b.extractor?.item === item && !b.power && this.open(b.id)).sort((a, b) => rate(b) - rate(a))[0];
     p.empty();
     const list: string[] = [], here = p.s.placed.filter((q) => dist(q, src) < 20);
     const n = (id: string) => here.filter((q) => q.build === id).length;
     if (def && this.people() >= 10 && p.role("relay").length && need > 60) {
       if (!n("campfire")) list.push("campfire");
-      const mines = Math.min(3, Math.round(0.4 + need / (def.extractor!.perMin * placesOf(def) * 12)));
+      const mines = Math.min(this.age >= 7 ? 5 : 3, Math.round(0.4 + need / (def.extractor!.perMin * placesOf(def) * 12)));
       for (let k = n(def.id); k < mines; k++) list.push(def.id);
       const beds = here.reduce((k, q) => k + (p.def(q.build).houses ?? 0), 0);
       for (let k = beds; k < mines * placesOf(def); k += 2) list.push("hut");

@@ -10,6 +10,7 @@ import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { iconUrl } from "./icons.ts";
 import { keyName } from "./settings.ts";
 import { type Guide, guide } from "./tutorial.ts";
+import { planetCard, planetGoals } from "./travel/planetGoals.ts";
 
 type Say = (code: string, vars?: Record<string, string | number>) => string;
 
@@ -56,6 +57,7 @@ export class TutorialView {
 
   /** Once per frame. `spot`: where the thing to point at is on the screen, null when there is none. */
   update(s: GameState, tool: string | null, spot: (g: Guide) => { x: number; y: number; width: number; height: number } | null): void {
+    if (s.planet) return this.goals(s);
     if (!this.on) return void (this.root.hidden || this.hide());
     if (s.player) {
       if (this.last) this.walked += Math.min(1, Math.hypot(s.player.x - this.last.x, s.player.y - this.last.y));
@@ -81,6 +83,17 @@ export class TutorialView {
       // over the thing it points down; at the edge it points toward it
       this.arrow.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) rotate(${far ? Math.atan2(p.y - y, p.x - x) - Math.PI / 2 : 0}rad)`;
     }
+  }
+
+  /** On a planet: its goals in the place of the tutorial; drawn again only when one moves. */
+  private goals(s: GameState): void {
+    const key = JSON.stringify([s.planet, planetGoals(s, this.rules)]);
+    this.arrow.hidden = true;
+    this.root.hidden = false;
+    if (key === this.key) return;
+    this.key = key;
+    this.light.textContent = "";
+    this.root.replaceChildren(...planetCard(s, this.rules));
   }
 
   private keyOf(id: string): string[] {

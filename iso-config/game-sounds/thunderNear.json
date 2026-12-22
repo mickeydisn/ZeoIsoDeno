@@ -1,0 +1,43 @@
+{
+ "level": "loud",
+ "variants": 2,
+ "recipe": {
+  "format": 1,
+  "id": "tonnerre-proche",
+  "nom": "Tonnerre proche",
+  "cat": "Nature",
+  "duree": 6,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "tonnerre",
+    "p": {
+     "distance": 0.05,
+     "eclats": 5
+    },
+    "fin": 2
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 45,
+     "poids": 0.9,
+     "claque": 0.6,
+     "corps": 1400
+    },
+    "gain": -7
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.3,
+     "duree": 3.5,
+     "taille": 1,
+     "sombre": 0.75
+    }
+   }
+  ]
+ }
+}

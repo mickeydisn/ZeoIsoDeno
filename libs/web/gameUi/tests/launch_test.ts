@@ -1,3 +1,4 @@
+import { filmOf } from "../launch/endScreen.ts";
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { duration, launchLines, sourceOf } from "../launch/launchData.ts";
 import { game, rules } from "../../../engine/game/tests/helpers.ts";
@@ -26,4 +27,11 @@ Deno.test("launch: a pad read from a save lacking its input still ticks", () => 
   const back = parse(serialize(s)).state!;
   assertEquals(back.placed.at(-1)!.input, []);
   assert(reduce(back, { type: "tick", dt: 0.25 }, rules).state.time > 0);
+});
+
+// the timelapse ends on the town as it is, so it is never empty once something stands
+Deno.test("launch: the last picture of the timelapse is the town of today", () => {
+  const s = game();
+  s.placed.push({ id: 1, build: "x", x: 2, y: 3, r: 0, cells: [{ x: 2, y: 3 }], progress: 1, built: true, store: [], input: [], worker: null, supply: null });
+  assertEquals(filmOf(s).at(-1)!.builds, [["x", 2, 3]]);
 });

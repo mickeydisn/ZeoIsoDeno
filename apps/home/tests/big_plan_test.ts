@@ -30,7 +30,9 @@ Deno.test("every path of the plan exists", async () => {
   for (const s of (await loadPlan()).sections) {
     for (const p of [...s.where, ...(s.tasks ?? []).flatMap((t) => t.where ?? [])]) {
       try {
-        await Deno.stat(new URL(p, ROOT));
+        // realPath gives the letters of the disk: Windows forgives a wrong capital, Linux does not
+        const real = (await Deno.realPath(new URL(p, ROOT))).replaceAll("\\", "/");
+        if (!real.endsWith(p.replace(/\/+$/, ""))) missing.push(`${s.id}: ${p} (capitals: ${real})`);
       } catch {
         missing.push(`${s.id}: ${p}`);
       }

@@ -17,6 +17,8 @@ import { BUMP_GLSL } from "../../libs/3d/look/light.ts";
 import { WALL_NIGHT } from "./night.ts";
 import { MATERIALS } from "@iso-engine/generator/voxelBuilding/materials.ts";
 import { WORKS_PATTERNS } from "./wallFxWorks.ts";
+import { PACK_COMMON, PACK_FRAGMENT } from "./wallFxPack.ts";
+import { PACK } from "./texturePack.ts";
 
 const VARYINGS = /* glsl */ `
 varying vec3 vWallWorld;
@@ -312,14 +314,15 @@ export function addWallTexture(mat: THREE.Material, spin = false): void {
   (mat as unknown as { defaultAttributeValues: Record<string, number[]> }).defaultAttributeValues = { aFx: [0, 0, 0, 2] };
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uNight = WALL_NIGHT;
+    Object.assign(shader.uniforms, PACK);
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>\nattribute vec4 aFx;\n${VARYINGS}`)
       .replace("#include <project_vertex>", `#include <project_vertex>\n${spin ? VERTEX_SPIN : VERTEX}`);
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\nuniform float uNight;\n${DEFINES}\n${COMMON}`)
-      .replace("#include <color_fragment>", `#include <color_fragment>\n${FRAGMENT}`)
+      .replace("#include <common>", `#include <common>\nuniform float uNight;\n${DEFINES}\n${PACK_COMMON}\n${COMMON}`)
+      .replace("#include <color_fragment>", `#include <color_fragment>\nvec3 wTint = diffuseColor.rgb;\n${FRAGMENT}\n${PACK_FRAGMENT}`)
       .replace("#include <specularmap_fragment>", "float specularStrength = 1.0 + wShine * 24.0;")
-      .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  normal = bumpNormal(-vViewPosition, normal, wH);")
+      .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  normal = bumpNormal(-vViewPosition, normal, wH);\n  normal = normalize(normal + (viewMatrix * vec4(wBump * 1.4, 0.0)).xyz);")
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  totalEmissiveRadiance += wGlow;");
   };
 }

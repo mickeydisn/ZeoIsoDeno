@@ -160,21 +160,28 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   // ---------- loading ----------
 
   let shown = 0;
+  /** The player asked to play before the world was drawn: the bar shows until it is. */
+  let wanted = false;
   function loadStep(): void {
-    if (view !== "loading") return;
     const p = stage.loading();
     const ready = started && p.done;
+    if (ready) document.documentElement.classList.add("jeu-pret");
+    if (view !== "loading") return;
+    // the title shows at once: the world is drawn behind it
+    if (started && !wanted && !direct) return showTitle();
     const target = ready ? 1 : Math.min(0.92, (started ? 0.12 : 0.04) + 0.8 * (p.total ? p.ready / p.total : 0));
     shown = Math.min(1, shown + Math.max(0.004, (target - shown) * 0.12));
     shown = Math.min(shown, target < 1 ? target : 1);
     loadBar.style.width = `${Math.round(shown * 100)}%`;
     loadText.textContent = !started ? "Lecture des données…" : ready ? "Presque prêt…" : p.total ? `Terrain : ${p.ready} sur ${p.total} morceaux` : "Le terrain se dessine…";
     if (ready && shown >= 0.995) {
-      document.documentElement.classList.add("jeu-pret");
-      if (direct) {
+      if (wanted) {
+        wanted = false;
+        play();
+      } else {
         setView("none");
         enterGame();
-      } else showTitle();
+      }
     }
   }
 
@@ -253,6 +260,11 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
 
   /** Entre dans le jeu (la partie gardée, ou la partie neuve du nouveau monde). */
   function play(): void {
+    if (!stage.loading().done) {
+      wanted = true;
+      shown = 0;
+      return setView("loading");
+    }
     setView("none");
     stage.spin = false;
     stage.play();

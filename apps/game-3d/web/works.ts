@@ -31,6 +31,9 @@ import { lookOf } from "../../../libs/web/gameUi/status.ts";
 import { eraModel } from "../../../libs/web/gameUi/build/eraLook.ts";
 import { touches } from "../../../libs/web/gameUi/routing.ts";
 import { BuildingModels } from "./buildingGeometry.ts";
+import { groundDecal } from "../../../iso-game/3d/groundDecal.ts";
+import { atWork, MovingParts } from "./movingParts.ts";
+import { reducedMotion } from "../../../libs/web/gameUi/launch/endScreen.ts";
 import { Crowd, speciesOf } from "./folk.ts";
 import { citizenTrade, type Trade } from "@iso-engine/game/trades.ts";
 
@@ -43,7 +46,7 @@ const HUTS = ["hutte", "hutte_tipi", "hutte_mammouth"];
 
 /** The model of a building of the rules (number `n` when it is known), or null: it cannot be placed yet. */
 export function modelOf(def: BuildDef, n = 0, age = 1): string | null {
-  const id = def.building === "campement_a" ? HUTS[n % HUTS.length] : eraModel(def.building, age);
+  const id = def.building === "campement_a" ? HUTS[n % HUTS.length] : eraModel(def, age);
   return PLACEABLES.some((p) => p.id === id) ? id : null;
 }
 
@@ -101,6 +104,9 @@ export class Works {
   private shown = new Map<number, Shown>();
   private walkers = new Map<number, Walker>();
   private fires = new Fires();
+  private moving: MovingParts;
+  /** The last flows the moving parts were set from. */
+  private workingFrom: unknown = null;
   /** The inside of the huts, on the ground. */
   private huts: Box[] = [];
   private lights = new Map<number, THREE.Sprite>();
@@ -128,6 +134,7 @@ export class Works {
 
   constructor(private scene: Scene3D) {
     this.world = scene.world;
+    this.moving = new MovingParts(scene.realMaterial, () => scene.effects.shadows);
     this.group.matrixAutoUpdate = false; // it never moves (see `still`)
     this.ghostCells.renderOrder = 15;
     this.ghostCells.frustumCulled = false;
@@ -138,7 +145,7 @@ export class Works {
     this.goodCells.renderOrder = 16;
     this.goodCells.frustumCulled = false;
     this.goodCells.visible = false;
-    this.group.add(...this.crowd.meshes, this.fires.group, this.ghostCells, this.goodCells, this.linkBox, this.zoneArea, this.zoneMarks, this.zoneEdge);
+    this.group.add(...this.crowd.meshes, this.fires.group, this.ghostCells, this.goodCells, this.linkBox, this.zoneArea, this.zoneMarks, this.zoneEdge, this.moving.group);
   }
 
   /** Lowest, highest and mean ground of a set of tiles, and whether water or a building of the world is there. Null: not loaded. */
@@ -324,7 +331,7 @@ export class Works {
     this.pending = false;
     for (const p of s.placed) {
       seen.add(p.id);
-      const def = rules.builds.find((b) => b.id === p.build), model = def && modelOf(def, p.id, s.age);
+      const def = rules.builds.find((b) => b.id === p.build), model = def && modelOf(def, p.id, p.age ?? def.age);
       if (!def || !model) continue;
       const fill = p.built
         ? def.role === "depot" || def.workshop
@@ -351,6 +358,8 @@ export class Works {
       mesh.position.set(p.cells[0].x + 0.5, g.y + 0.03 + g.slope * 0.35, p.cells[0].y + 0.5);
       mesh.castShadow = mesh.receiveShadow = this.scene.effects.shadows;
       mesh.name = p.build;
+      const size = footprintSize(id, opts.size);
+      mesh.add(groundDecal(size.w, size.h, p.id));
       still(mesh);
       this.group.add(mesh);
       const fires: Fire[] = [];
@@ -362,6 +371,7 @@ export class Works {
         fires.push({ x: mesh.position.x + 0.5 + x, y: mesh.position.y + z, z: mesh.position.z + 0.5 + y, size: 0.5, smoke: true });
       }
       this.shown.set(p.id, { key, mesh, fires });
+      this.moving.add(p.id, mesh.position, m.parts, m.smoke);
       changed = true;
     }
     for (const [id, o] of [...this.shown]) {
@@ -369,12 +379,28 @@ export class Works {
       this.drop(id, o);
       changed = true;
     }
-    if (changed) this.fires.set([...this.shown.values()].flatMap((o) => o.fires));
+    if (changed) this.workingFrom = null, this.lightFires();
   }
 
   private drop(id: number, o: Shown): void {
     this.group.remove(o.mesh); // its geometry is shared: kept in `models`
+    this.moving.remove(id);
     this.shown.delete(id);
+  }
+
+  private lightFires(): void {
+    this.fires.set([...[...this.shown.values()].flatMap((o) => o.fires), ...(reducedMotion() ? [] : this.moving.smoke())]);
+  }
+
+  /** Moving parts and chimney smoke: a building works when nothing stops it (and a workshop has a batch going). */
+  private move(s: GameState, rules: Rules): void {
+    const flows = flowsNow(s, rules);
+    if (flows !== this.workingFrom) {
+      this.workingFrom = flows;
+      const busy = atWork(flows.buildings);
+      if (this.moving.setWorking((id) => busy.has(id))) this.lightFires();
+    }
+    this.moving.update(performance.now() / 1000, this.scene.player.pos, reducedMotion());
   }
 
   /** Un fanion au coin nord-est de chaque poste, atelier, réserve bloquée et chantier. Son humeur vient de `lookOf`. */
@@ -427,6 +453,7 @@ export class Works {
     this.clock += dt;
     this.ticks++;
     if (this.pending) this.syncBuildings(s, rules);
+    this.move(s, rules);
     this.fires.update(this.scene.player.pos, performance.now() / 1000);
     const speed = rules.settings.citizenSpeed, seen = new Set<number>(), shown: { z: Citizen; w: Walker; far: number }[] = [];
     this.eye.multiplyMatrices(this.scene.camera.projectionMatrix, this.scene.camera.matrixWorldInverse);
@@ -577,6 +604,7 @@ export class Works {
     for (const m of this.lights.values()) this.group.remove(m);
     this.lights.clear();
     this.sheet?.clear();
+    for (const id of [...this.shown.keys()]) this.moving.remove(id);
     this.fires.set([]);
     this.ghost(null);
     this.showRoute(null);

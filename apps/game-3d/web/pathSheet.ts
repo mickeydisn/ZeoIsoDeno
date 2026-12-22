@@ -10,6 +10,7 @@ import { tileKey } from "@iso-engine/game/graph.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import type { ChunkWorld } from "../../../iso-game/3d/chunks.ts";
 import { pathStrength } from "../../../libs/web/gameUi/trails.ts";
+import { ASPHALT_AGE } from "../../../libs/web/gameUi/build/eraLook.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
 
 const FINE = 5;
@@ -55,7 +56,7 @@ export class PathSheet {
   sync(s: GameState): void {
     this.state = s;
     this.wanted = blockSignatures(s.paths, s.bridges ?? {});
-    const style = woodStyle(), epoch = this.world.groundEpoch, now = performance.now();
+    const style = lookOf(s), epoch = this.world.groundEpoch, now = performance.now();
     for (const [b, block] of this.blocks) if (!this.wanted.has(b)) this.drop(b, block);
     for (const [b, sig] of this.wanted) {
       const block = this.blocks.get(b);
@@ -98,7 +99,7 @@ export class PathSheet {
     if (sheet) meshes.push(sheet);
     meshes.push(...this.wood(s, bx * BLOCK, by * BLOCK));
     for (const m of meshes) this.group.add(m);
-    this.blocks.set(key, { sig: woodStyle() + sig, epoch: this.world.groundEpoch, at: performance.now(), meshes });
+    this.blocks.set(key, { sig: lookOf(s) + sig, epoch: this.world.groundEpoch, at: performance.now(), meshes });
   }
 
   private earthSheet(s: GameState, x0: number, y0: number): THREE.Mesh | null {
@@ -168,18 +169,21 @@ export class PathSheet {
       const part = woodPaths(tiles.filter((t) => laid(t.x, t.y)), laid, (x, z) => this.world.groundAt(x, z)?.y ?? 0, over, this.shadows, stone ? "paves" : undefined);
       if (!part) continue;
       const meshes = [...part.children] as unknown as THREE.Mesh[];
-      if (stone) for (const o of meshes) greyed(o.geometry);
+      if (stone) for (const o of meshes) greyed(o.geometry, s.age >= ASPHALT_AGE ? 0.45 : 1.9);
       out.push(...meshes);
     }
     return out;
   }
 }
 
-/** The cobbles are the slices of wood, turned to pale stone. */
-function greyed(g: THREE.BufferGeometry): void {
+/** What changes how a block is drawn besides its paths: the wood style chosen, and the asphalt of the last ages. */
+const lookOf = (s: GameState) => `${woodStyle()}${s.age >= ASPHALT_AGE ? " asphalt" : ""} `;
+
+/** The cobbles are the slices of wood, turned to stone: pale (`light` 1.9), or dark asphalt. */
+function greyed(g: THREE.BufferGeometry, light: number): void {
   const col = g.getAttribute("color") as THREE.BufferAttribute | undefined;
   for (let i = 0; col && i < col.count; i++) {
-    const l = Math.min(1, (col.getX(i) * 0.3 + col.getY(i) * 0.59 + col.getZ(i) * 0.11) * 1.9);
+    const l = Math.min(1, (col.getX(i) * 0.3 + col.getY(i) * 0.59 + col.getZ(i) * 0.11) * light);
     col.setXYZ(i, l, l * 1.01, l * 1.02);
   }
 }

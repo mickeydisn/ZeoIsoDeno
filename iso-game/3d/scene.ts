@@ -31,6 +31,7 @@ import { daylight } from "../../libs/3d/look/daylight.ts";
 import { seasonLook } from "../../libs/3d/look/season.ts";
 import { Fall } from "./fall.ts";
 import { addWallTexture } from "./wallFx.ts";
+import { loadTexturePack } from "./texturePack.ts";
 
 /** Wall colours of the buildings, picked by building number. */
 const WALLS = [0xe8dcc4, 0xd9c7a7, 0xc9a27e, 0xf2efe6, 0xb88a6a, 0xd6d0c4];
@@ -106,6 +107,8 @@ export class Scene3D {
     // asking a shader for its errors waits for the graphics card: seconds of freeze when a town appears
     this.renderer.debug.checkShaderErrors = false;
     addWallTexture(this.realMaterial);
+    // the pictures of the buildings come in behind the title (the drawn patterns stay until then)
+    loadTexturePack(this.renderer, "textures"); // beside the page, on the site as in the player build
     host.appendChild(this.renderer.domElement);
     this.scene.background = new THREE.Color(SKY);
     useFilmLight(this.renderer);
@@ -191,7 +194,7 @@ export class Scene3D {
   /** Menus : luminosité (1 = comme dessiné). */
   set brightness(v: number) {
     this.brightnessK = v;
-    this.renderer.toneMappingExposure = 0.5 * v * this.exposureK;
+    this.renderer.toneMappingExposure = LIGHT.exposure * v * this.exposureK;
   }
 
   /** The game's clock: the hour of the light (`lightHour`) 0 to 24, season 0 (spring) to 3 (winter) with its fraction. */
@@ -209,7 +212,7 @@ export class Scene3D {
     (this.scene.background as THREE.Color).copy(d.horizon);
     this.fog.color.copy(d.horizon);
     this.exposureK = d.exposure;
-    this.renderer.toneMappingExposure = 0.5 * this.brightnessK * d.exposure;
+    this.renderer.toneMappingExposure = LIGHT.exposure * this.brightnessK * d.exposure;
     this.fires.night = WALL_NIGHT.value = d.night;
     WATER_SKY.copy(d.mid);
     // the lamp of the one who walks: always a little, more in the dark

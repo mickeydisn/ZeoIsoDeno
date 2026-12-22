@@ -1,0 +1,110 @@
+{
+ "level": "gesture",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "finir-soft",
+  "nom": "Bâtiment fini (Soft)",
+  "cat": "ZeoIso",
+  "duree": 1.1,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 70,
+     "poids": 0.45,
+     "claque": 0.15,
+     "corps": 350
+    },
+    "debut": 0,
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 120,
+     "durete": 0.2
+    },
+    "debut": 0,
+    "gain": -3
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bas",
+     "freq": 900
+    },
+    "dec": 0.1,
+    "gain": -13,
+    "debut": 0
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 70,
+     "poids": 0.45,
+     "claque": 0.15,
+     "corps": 350
+    },
+    "debut": 0.19,
+    "gain": -4
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 120,
+     "durete": 0.2
+    },
+    "debut": 0.19,
+    "gain": -4
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bas",
+     "freq": 900
+    },
+    "dec": 0.1,
+    "gain": -14,
+    "debut": 0.19
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 70,
+     "poids": 0.45,
+     "claque": 0.15,
+     "corps": 350
+    },
+    "debut": 0.45,
+    "gain": 0
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "peau",
+     "freq": 120,
+     "durete": 0.2
+    },
+    "debut": 0.45,
+    "gain": 0
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bas",
+     "freq": 900
+    },
+    "dec": 0.1,
+    "gain": -10,
+    "debut": 0.45
+   }
+  ]
+ }
+}

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "planets",
+  "style": "lowpoly",
+  "description": "Ocean world: corals in shallow water, a deck on piles, a net, coral gathered (fill). 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "poste_corail"
+  }
+}

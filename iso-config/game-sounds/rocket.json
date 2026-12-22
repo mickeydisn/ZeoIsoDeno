@@ -1,0 +1,76 @@
+{
+ "level": "loud",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "fusee",
+  "nom": "Décollage de fusée",
+  "cat": "Machines",
+  "duree": 9,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "freq": 160,
+     "balaye": 1.5
+    },
+    "att": 1.2,
+    "fin": 3.5,
+    "gain": 6
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 700,
+     "balaye": 1.4,
+     "q": 0.6
+    },
+    "att": 2.4,
+    "fin": 3.5,
+    "gain": -2
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 160,
+     "freq": 900,
+     "taille": 9,
+     "ecart": 2.5
+    },
+    "att": 2,
+    "fin": 3.5,
+    "gain": 1
+   },
+   {
+    "gen": "tonnerre",
+    "p": {
+     "distance": 0.35,
+     "eclats": 5
+    },
+    "gain": 2
+   }
+  ],
+  "fx": [
+   {
+    "fx": "sature",
+    "p": {
+     "force": 2.2
+    }
+   },
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.25,
+     "duree": 3,
+     "taille": 1,
+     "sombre": 0.7
+    }
+   }
+  ]
+ }
+}

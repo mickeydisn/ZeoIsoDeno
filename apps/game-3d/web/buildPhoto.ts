@@ -39,9 +39,15 @@ function open(): Studio {
 
 const cache = new Map<string, string>();
 
+let age = 1;
+/** The age of the game shown: the pictures of the menus take the look of that age. */
+export function setPhotoAge(next: number): void {
+  age = next;
+}
+
 /** The photo of a building's own 3D model, as an image address; null when it has none. */
 export function buildPhoto(def: BuildDef): string | null {
-  const model = modelOf(def);
+  const model = modelOf(def, 0, age);
   if (!model) return null;
   const known = cache.get(model);
   if (known) return known;

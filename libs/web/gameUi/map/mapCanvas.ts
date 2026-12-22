@@ -174,11 +174,15 @@ export class MapCanvas {
     g.strokeStyle = "#e09a35";
     g.lineWidth = 3;
     for (const l of d.links) {
+      // a link that carries nothing is red and dashed
+      g.strokeStyle = l.blocked ? "#ee5a4a" : "#e09a35";
+      g.setLineDash(l.blocked ? [10, 7] : []);
       g.beginPath();
       g.moveTo(...this.screen(l.from.x, l.from.y));
       g.lineTo(...this.screen(l.to.x, l.to.y));
       g.stroke();
     }
+    g.setLineDash([]);
     g.textAlign = "center";
     g.textBaseline = "middle";
     const text = (t: string, x: number, y: number, color: string, font: string) => {

@@ -1,0 +1,58 @@
+{
+ "level": "gesture",
+ "variants": 4,
+ "recipe": {
+  "format": 1,
+  "id": "couper-bois",
+  "nom": "Hache dans le bois",
+  "cat": "Gestes",
+  "duree": 0.5,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 85,
+     "poids": 0.3,
+     "claque": 0.8,
+     "corps": 900
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 210,
+     "resonne": 1.6,
+     "durete": 0.8,
+     "casse": 0.3
+    },
+    "gain": 2
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 90,
+     "freq": 2600,
+     "taille": 3,
+     "finir": 1
+    },
+    "debut": 0.03,
+    "dec": 0.07,
+    "gain": -12
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.15,
+     "duree": 0.6,
+     "taille": 0.4,
+     "sombre": 0.6
+    }
+   }
+  ]
+ }
+}

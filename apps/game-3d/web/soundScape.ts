@@ -6,7 +6,7 @@ import { clockOf } from "@iso-engine/game/clock.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import type { ChunkWorld } from "@iso-game/3d/chunks.ts";
 import { daylight } from "../../../libs/3d/look/daylight.ts";
-import { groundKind, type Sound, StepMeter } from "../../../libs/web/gameUi/sound.ts";
+import { groundKind, type MachineKind, machineKind, type Sound, StepMeter, workshopLoudness } from "../../../libs/web/gameUi/sound.ts";
 
 /** Citizens are heard from this far, in tiles, and softly. */
 const HEAR = 6, SOFT = 0.35;
@@ -39,6 +39,28 @@ export class SoundScape {
     this.sound.setNight(daylight(k.hour, k.season + k.seasonT).night);
     this.sound.setAge(state.age);
     this.sound.setPlace(this.around(state, feet.x, feet.z, me));
+  }
+
+  /** What works near the player: the buildings at work (`working`), the fires, the belts and the rails. */
+  machines(state: GameState, rules: Rules, working: ReadonlySet<number>, me: { x: number; y: number }): void {
+    const places: Partial<Record<MachineKind, { x: number; y: number }[]>> = {};
+    const add = (kind: MachineKind, at: { x: number; y: number } | undefined) => at && (places[kind] ??= []).push(at);
+    for (const b of state.placed) {
+      if (!b.built) continue;
+      const fire = b.build === "campfire";
+      if (fire || working.has(b.id)) add(machineKind(b.build), b.cells[0]);
+      else if (rules.builds.find((d) => d.id === b.build)?.power?.gives) add(machineKind(b.build), b.cells[0]);
+    }
+    const tile = (key: string) => {
+      const [x, y] = key.split(",").map(Number);
+      return { x, y };
+    };
+    for (const belt of state.belts ?? []) for (const t of belt.tiles) add("belt", tile(t));
+    // the trains run where the rails are
+    for (const [key, kind] of Object.entries(state.paths)) {
+      if ((kind === "rail" || kind === "erail") && state.links?.length) add("train", tile(key));
+    }
+    this.sound.setMachines(Object.fromEntries(Object.entries(places).map(([kind, at]) => [kind, workshopLoudness(me, at)])));
   }
 
   private groundUnder(state: GameState, x: number, z: number, snow: boolean) {

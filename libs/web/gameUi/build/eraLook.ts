@@ -1,10 +1,22 @@
-/** The look that follows the age: a wall is drawn (and shown under the mouse) in the style of the current age. */
+/**
+ * The looks that follow the ages: the wall and some decorations have several models (all existing ones). A placed
+ * building keeps the look of the age it was built in (`Placed.age`); the menus and the hand show the current age.
+ */
 
-/** The last age that has its own wall model (mur_age1 to mur_age5). */
-const LAST_WALL = 5;
+/** By build id: [first age of the look, model], oldest first. */
+const LOOKS: Record<string, readonly (readonly [number, string])[]> = {
+  mur: [[1, "mur_age1"], [2, "mur_age2"], [3, "mur_age3"], [4, "mur_age4"], [5, "mur_age5"]],
+  banc: [[1, "rondins_sieges"], [3, "tas_de_bois"], [6, "pierre_plate"]],
+  fontaine: [[1, "pierre_plate"], [4, "mortier"], [7, "lavoir_sable"]],
+  street_lamp: [[1, "feu_de_camp"], [3, "torchere"], [8, "lampadaire"]],
+};
 
-/** The model to draw for `model` in the age `age`. */
-export function eraModel(model: string, age: number): string {
-  if (!/^mur_age\d$/.test(model)) return model;
-  return `mur_age${Math.max(1, Math.min(LAST_WALL, Math.floor(age) || 1))}`;
+/** The model to draw for the build `def` in the age `age`. */
+export function eraModel(def: { id: string; building: string }, age: number): string {
+  const looks = LOOKS[def.id];
+  if (!looks) return def.building;
+  return looks.reduce((model, [from, next]) => (age >= from ? next : model), looks[0][1]);
 }
+
+/** From this age on, the paved paths are asphalt. */
+export const ASPHALT_AGE = 9;

@@ -5,6 +5,7 @@ import { settle, tickUpdateKeyboard } from "../handlers/game/handler/tickUpdateK
 import { GameState } from "../runtime/state/gameState.ts";
 import { advanceClock, DAY_SETTINGS } from "../features/clock/dayClock.ts";
 import { buildingAt, citizenAt } from "../features/inspect/inspect.ts";
+import { inspectFeature } from "../features/inspect/index.ts";
 import { sampleMinimap } from "../features/minimap/minimap.ts";
 
 const mark = (type: string) => ({ toJsonInfo: () => ({ isFaceConfiguredType: type }) });
@@ -76,4 +77,17 @@ Deno.test("minimap: colours, buildings, citizens, the player in the middle", () 
   assertEquals(map.cells[4], 10 << 16); // the player's tile
   assertEquals(map.cells[5], 0x9a6a45);
   assertEquals(map.citizens, [1]); // north of the player
+});
+
+Deno.test("a tap on a box opens it, even with a citizen on the tile beside", () => {
+  const box = { name: "b" };
+  const tiles: Record<string, unknown> = { "4,5": { itemsBox: box }, "5,5": { entities: [{ name: "Zar" }] } };
+  const sent: string[] = [];
+  const ctx = {
+    tools: { activeKey: () => null },
+    services: { map: { getTileNoGen: (x: number, y: number) => tiles[`${x},${y}`] } },
+    emit: (name: string) => sent.push(name),
+  };
+  inspectFeature.beforeClick!({ x: 4, y: 5 }, ctx as unknown as Parameters<NonNullable<typeof inspectFeature.beforeClick>>[1]);
+  assertEquals(sent, ["itemsBoxOverlayOpen"]);
 });

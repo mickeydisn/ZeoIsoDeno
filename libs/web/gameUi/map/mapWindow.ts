@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /** The window "Carte" (M): the map, trade with villages, second towns and their links. */
+import { linkBlocked } from "./linkState.ts";
 import { h } from "../../dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
 import { townsOpen } from "@iso-engine/game/towns.ts";
@@ -65,7 +66,8 @@ function towns(host: WindowHost, again: () => void): (HTMLElement | null)[] {
       } }, "Fonder la ville")),
     state.towns?.length ? h("h3", {}, "Liaisons") : null,
     ...(state.links ?? []).map((l) => h("div", { class: "dk-row" },
-      h("span", { class: "grow" }, `${townName(l.a)} → ${townName(l.b)} : ${nameOf(rules, l.item)}${l.back ? `, retour ${nameOf(rules, l.back)}` : ""}`),
+      h("span", { class: "grow" }, `${townName(l.a)} → ${townName(l.b)} : ${nameOf(rules, l.item)}${l.back ? `, retour ${nameOf(rules, l.back)}` : ""}`,
+        linkBlocked(state, rules, l) ? h("b", { class: "mp-blocked" }, ` ${linkBlocked(state, rules, l)}`) : null),
       h("button", { type: "button", class: "mp-unlink", onclick: () => (act({ type: "unlink", id: l.id }), again()) }, "Supprimer"))),
     state.towns?.length
       ? h("div", { class: "dk-row" }, from, to, kind, item, back,

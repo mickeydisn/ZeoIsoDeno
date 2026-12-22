@@ -1,0 +1,46 @@
+{
+ "level": "machine",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "tapis-roulant",
+  "nom": "Tapis roulant",
+  "cat": "Machines",
+  "duree": 3,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "moteur",
+    "p": {
+     "regime": 14,
+     "corps": 320,
+     "charge": 0.35,
+     "usure": 0.35,
+     "siffle": 0.05
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 900,
+     "resonne": 0.1,
+     "durete": 0.6
+    },
+    "rep": 0.25,
+    "alea": 0.25,
+    "duree": 0.15,
+    "gain": -12
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "type": "bande",
+     "freq": 600
+    },
+    "gain": -14
+   }
+  ],
+  "boucle": true
+ }
+}

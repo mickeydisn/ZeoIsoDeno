@@ -1,0 +1,42 @@
+{
+ "level": "step",
+ "variants": 5,
+ "recipe": {
+  "format": 1,
+  "id": "pas-pierre",
+  "nom": "Pas sur la pierre",
+  "cat": "Gestes",
+  "duree": 0.3,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 100,
+     "poids": 0.12,
+     "claque": 0.45,
+     "corps": 1100
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 520,
+     "durete": 0.5
+    },
+    "gain": -4
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "type": "bande",
+     "freq": 3200
+    },
+    "debut": 0.05,
+    "dec": 0.03,
+    "gain": -14
+   }
+  ]
+ }
+}

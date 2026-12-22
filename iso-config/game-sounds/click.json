@@ -1,0 +1,34 @@
+{
+ "level": "menu",
+ "variants": 1,
+ "rate": 32000,
+ "recipe": {
+  "format": 1,
+  "id": "clic",
+  "nom": "Clic",
+  "cat": "Menus",
+  "duree": 0.07,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 900,
+     "resonne": 0.5,
+     "durete": 0.9
+    }
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "blanc",
+     "type": "haut",
+     "freq": 4500
+    },
+    "dec": 0.003,
+    "gain": 2
+   }
+  ]
+ }
+}

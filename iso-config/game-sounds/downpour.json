@@ -1,0 +1,44 @@
+{
+ "level": "ambient",
+ "variants": 1,
+ "rate": 32000,
+ "recipe": {
+  "format": 1,
+  "id": "averse",
+  "nom": "Averse",
+  "cat": "Nature",
+  "duree": 6,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "haut",
+     "freq": 900
+    },
+    "gain": 0
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 380,
+     "freq": 2100,
+     "ecart": 2.6,
+     "taille": 5
+    },
+    "gain": 2
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "freq": 260
+    },
+    "gain": -8
+   }
+  ],
+  "boucle": true
+ }
+}
