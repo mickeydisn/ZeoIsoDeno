@@ -17,24 +17,29 @@ export abstract class ChunkQueries extends ChunkLoading {
    * it can be walked on (no sea, no river, no building). Null while its chunk
    * is not loaded.
    */
-  groundAt(x: number, z: number): { y: number; dry: boolean } | null {
+  groundAt(x: number, z: number): { y: number; dry: boolean; wade?: boolean } | null {
     const tx = Math.round(x), ty = Math.round(z);
     const own = this.byKey.get(`${Math.floor(tx / CHUNK) * CHUNK},${Math.floor(ty / CHUNK) * CHUNK}`);
     const s = own && this.sample(tx, ty, own);
     if (!own || !s || !this.conf) return null;
     const [d, i] = s;
     let dry = Math.floor(d.fLvl[i]) >= this.conf.world.waterLvl && d.peakType[i] !== 1;
+    // water by the bank is shallow: one wades there; the middle is too deep
+    const wade = !dry && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => {
+      const n = this.sample(tx + a, ty + b, own);
+      return !!n && !this.isWater(n[0], n[1]);
+    });
     const r = this.centre;
     if (dry && r?.building && this.grain === 1) {
       const cx = tx - r.x, cy = ty - r.y;
       if (cx >= 0 && cy >= 0 && cx < r.size && cy < r.size && r.building[cy * r.size + cx]) dry = false;
     }
-    if (this.mode === "cubes") return { y: this.top(d.lvl[i]), dry };
+    if (this.mode === "cubes") return { y: this.top(d.lvl[i]), dry, wade };
     const x0 = Math.floor(x), z0 = Math.floor(z), fx = x - x0, fz = z - z0;
     const h = (a: number, b: number) => this.surfaceY(a, b, own, 1);
     const top = h(x0, z0) * (1 - fx) + h(x0 + 1, z0) * fx;
     const bottom = h(x0, z0 + 1) * (1 - fx) + h(x0 + 1, z0 + 1) * fx;
-    return { y: top * (1 - fz) + bottom * fz, dry };
+    return { y: top * (1 - fz) + bottom * fz, dry, wade };
   }
 
   /** Green ground at (x, z), its height and its map colour (0-255); null on a road, water, rock or earth (a green yard has grass; under a house it does not show). */

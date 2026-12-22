@@ -13,9 +13,9 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { CityEntity } from "@iso-game/world/entity/cityEntity.ts";
-import type { World } from "@iso-game/world/world.ts";
-import type { MapStore } from "@iso-engine/map/store.ts";
+import { createWalker } from "@iso-game/world/entity/walker.ts";
+import type { Walker } from "@iso-game/core/walker.ts";
+import type { ActorPlace } from "./actorSave.ts";
 import { blend } from "../../libs/3d/character/pose.ts";
 import { buildPresets } from "../../libs/3d/character/presets.ts";
 import { buildCharacter, type CharacterRig } from "../../libs/3d/character/buildCharacter.ts";
@@ -107,7 +107,9 @@ class WalkMap {
 }
 
 interface Actor extends Character {
-  entity: CityEntity;
+  entity: Walker;
+  /** World tile it was last on, or was saved on: it goes back there on a new terrain. */
+  home?: ActorPlace;
   frames: Pose[];
   anim: string;
   /** When the next standing animation is drawn (s). */
@@ -208,8 +210,8 @@ export class Actors {
   private list: Actor[] = [];
   private map: WalkMap | null = null;
   private scale = 1;
-  /** The iso entities' world: only its list of entities is used. */
-  private world = { entities: [] } as unknown as World;
+  /** Places read from a save, given to the characters as they are put. */
+  private saved: ActorPlace[] = [];
   private lastTime = 0;
   private acc = 0;
 
@@ -237,6 +239,18 @@ export class Actors {
       this.list.push(a);
       this.group.add(a.root);
     }
+  }
+
+  /** Where every character stands (world tiles), to save them. */
+  places(): ActorPlace[] {
+    return this.list.map((a) => a.home ?? { x: a.root.position.x, z: a.root.position.z });
+  }
+
+  /** Puts the characters back on the places of a save (now, or as soon as the ground is there). */
+  restore(places: ActorPlace[]): void {
+    this.saved = [...places];
+    this.list.forEach((a, i) => a.home = places[i]);
+    for (const a of this.list) this.put(a);
   }
 
   /** Draws new characters, places and animations. */
@@ -305,6 +319,7 @@ export class Actors {
     p.z = z;
     p.y += (y - p.y) * Math.min(1, dt * 12);
     a.last.set(x, y, z);
+    a.home = { x, z };
     if (walking) {
       a.still = 0;
       a.root.rotation.y += turn(a.root.rotation.y, Math.atan2(dx, dz)) * Math.min(1, dt * 10);
@@ -326,7 +341,8 @@ export class Actors {
     c.root.rotation.y = Math.random() * Math.PI * 2;
     const actor: Actor = {
       ...c,
-      entity: new CityEntity(this.world, (this.map ?? new WalkMap(EMPTY)) as unknown as MapStore),
+      entity: createWalker(this.map ?? new WalkMap(EMPTY)),
+      home: this.saved[this.list.length],
       frames: [],
       anim: "",
       until: 0,
@@ -346,12 +362,17 @@ export class Actors {
   /** On a random dry tile, with its goals forgotten. */
   private put(a: Actor): void {
     const map = this.map;
-    const i = map && map.ground.spawn.length ? pick(map.ground.spawn) : -1;
+    let i = map && map.ground.spawn.length ? pick(map.ground.spawn) : -1;
+    // back where it was, when that tile is on this terrain and dry
+    if (map && a.home) {
+      const s = map.ground.size, x = Math.round(a.home.x + s / 2), y = Math.round(a.home.z + s / 2);
+      if (x >= 0 && y >= 0 && x < s && y < s && map.ground.dry[y * s + x]) i = y * s + x;
+    }
     a.root.visible = i >= 0;
     if (!map || i < 0) return;
     const e = a.entity;
-    e.fm = map as unknown as MapStore;
-    e.teleport(map.tiles[i] as unknown as CityEntity["tile"]);
+    e.setMap(map);
+    e.teleport(map.tiles[i]);
     e.offset = { x: 0, y: 0 };
     e.clearGoal();
     e.nextGoalList = [{ id: "randomMove", waitCount: Math.floor(Math.random() * 240) }];

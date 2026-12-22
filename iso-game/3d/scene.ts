@@ -32,6 +32,8 @@ import { seasonLook } from "../../libs/3d/look/season.ts";
 import { Fall } from "./fall.ts";
 import { addWallTexture } from "./wallFx.ts";
 
+/** The "map" key, kept for the view from the sky. */
+export const SATELLITE_KEY = "KeyM";
 /** Wall colours of the buildings, picked by building number. */
 const WALLS = [0xe8dcc4, 0xd9c7a7, 0xc9a27e, 0xf2efe6, 0xb88a6a, 0xd6d0c4];
 const SKY = HORIZON;
@@ -116,7 +118,7 @@ export class Scene3D {
     this.sun.position.set(1, 2, 0.5);
     this.scene.add(this.sun);
     this.effects = new Effects(this.renderer, this.scene, this.camera, this.sun, sky);
-    this.scene.add(this.world.group, this.actors.group, this.player.group);
+    this.scene.add(this.world.group, this.actors.group, this.player.group, this.player.splash.points);
     this.player.group.visible = false;
     this.warpEl.className = "warp";
     this.hud.className = "hud";

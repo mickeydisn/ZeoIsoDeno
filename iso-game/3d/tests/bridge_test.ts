@@ -1,0 +1,27 @@
+import { assert, assertEquals } from "@std/assert";
+import { compileMap, generateRegion } from "@iso-engine/generator/map/generate.ts";
+import { defaultMapConf } from "@iso-engine/generator/map/conf/defaults.ts";
+import { cellsOf, overlay, resample } from "../cells.ts";
+import { readActors, writeActors } from "../actorSave.ts";
+
+Deno.test("characters saved come back on their tiles; a bad save is empty", () => {
+  const places = [{ x: 3.4, z: -7.6 }, { x: 0, z: 12 }];
+  assertEquals(readActors(writeActors(places)), [{ x: 3, z: -8 }, { x: 0, z: 12 }]);
+  assertEquals(readActors("{oops"), []);
+  assertEquals(readActors(null), []);
+  assertEquals(readActors('[[1,"a"],[2,3]]'), [{ x: 2, z: 3 }]);
+});
+
+Deno.test("a chunk of the 2D generator becomes scene data: same tiles, coarser, and laid back", () => {
+  const conf = defaultMapConf(), cm = compileMap(conf);
+  const region = generateRegion(conf, { x: 0, y: 0, size: 32, step: 1 }, undefined, cm);
+  const exact = cellsOf(region);
+  assertEquals([exact.size, exact.lvl.length, exact.rgb.length], [32, 1024, 3072]);
+  const coarse = resample(exact, 0, 0, 16, 2);
+  assertEquals(coarse.lvl[17], exact.lvl[2 * 32 + 2]);
+  assertEquals(coarse.item[17], exact.item[2 * 32 + 2]);
+  const flat = resample(exact, 0, 0, 32, 1);
+  flat.lvl.fill(-99);
+  assert(overlay(flat, exact));
+  assertEquals(flat.lvl, exact.lvl);
+});
