@@ -6,7 +6,8 @@ import type { GameEvent, Rules } from "@iso-engine/game/types.ts";
 import { ambienceMix, OPEN_PLACE, type Place, type Small, smallSounds, type Weather } from "./ambience.ts";
 import { SoundBank } from "./bank.ts";
 import { type ClipName, LOOP_NAMES, type LoopName } from "./catalog.ts";
-import { Conductor, TICK_MS } from "./conductor.ts";
+import { compose } from "./compose.ts";
+import { Conductor, LONG_SILENCE, TICK_MS } from "./conductor.ts";
 import { INTERFACE_SOUNDS, RECIPES, soundFor, type SoundName, type Tone, TUNES } from "./effects.ts";
 import type { Bus, Levels, Synth } from "./engine.ts";
 import { loopLevels, type MachineKind, NOW_AND_THEN } from "./scene.ts";
@@ -62,7 +63,8 @@ export class Sound {
   private readonly music: Conductor;
 
   constructor(private make: () => Synth | null, private every: Every = everyTimer, private random: () => number = Math.random) {
-    this.music = new Conductor(random);
+    this.music = new Conductor(random, compose, LONG_SILENCE);
+    this.music.track = (url, ended) => this.synth?.track?.(url, ended);
   }
 
   /** To call on the player's first gesture: browsers refuse sound before it. */
@@ -95,6 +97,11 @@ export class Sound {
     this.near = {};
   }
 
+  /** The recorded pieces there are, by age. */
+  setRecorded(files: Readonly<Record<string, string>>): void {
+    this.music.recorded = files;
+  }
+
   setAge(age: number): void {
     this.music.age = age;
   }
@@ -121,6 +128,7 @@ export class Sound {
   /** 0 = full day, 1 = night. */
   setNight(night: number): void {
     const n = Math.min(1, Math.max(0, night));
+    this.music.night = n > 0.5;
     if (Math.abs(n - this.night) < 0.02 && n !== 0 && n !== 1) return;
     this.night = n;
     this.apply();

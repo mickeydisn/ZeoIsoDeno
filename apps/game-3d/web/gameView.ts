@@ -246,6 +246,7 @@ export class GameView {
     await this.ready;
     if (!this.rules || !this.hud || this.prev === "free") return;
     // past the title screen: the sounds are computed in their own thread
+    void fetch("/game-3d/api/music").then((r) => r.ok ? r.json() : { files: {} }).then((m) => sound.setRecorded(m.files)).catch(() => {});
     void sound.bank.load("/game-3d/api/sounds", () => new Worker(new URL("./soundWorker.ts", import.meta.url), { type: "module" }));
     const id = this.worldId();
     if (this.session?.worldId !== id) {

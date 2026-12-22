@@ -62,7 +62,7 @@ Deno.test("atelier: levels, peaks, offset and loop seams of every sound", () => 
 
 Deno.test("atelier: a variant is another draw of the same recipe", () => {
   const c = clip("chop");
-  check(c.data.length === 4 && c.data[0].some((v, i) => v !== c.data[1][i]), "4 different draws");
+  check(c.data.length >= 5 && c.data[0].some((v, i) => v !== c.data[1][i]), "5 different draws");
 });
 
 Deno.test("atelier: a bare recipe pasted from the page is accepted", () => {
