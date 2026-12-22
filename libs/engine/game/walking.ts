@@ -6,7 +6,7 @@
 import type { Ctx } from "./ctx.ts";
 import { bumpTraffic } from "./conf.ts";
 import { weatherFactor } from "./weather.ts";
-import { centerOf, newGraphIndex, route, routeLength, tileKey } from "./graph.ts";
+import { centerOf, nearest, newGraphIndex, route, routeSpan, tileKey } from "./graph.ts";
 import { buildOf, nameOf, unlockOf } from "./rules.ts";
 import { paceAt } from "./roads.ts";
 import { powerFactor } from "./power.ts";
@@ -144,11 +144,20 @@ export function routeBetween(c: Ctx, a: number, b: number): Point[] | null {
   return r;
 }
 
+/** Length in tiles of the route from `a` to `b`, or null when not linked. No list of points is built. */
+export function spanBetween(c: Ctx, a: number, b: number): number | null {
+  return routeSpan(c.s, a, b, c.rules, c.view, c.graph ??= newGraphIndex());
+}
+
+/** Of the buildings `list`, the one with the shortest route from `a` (the first on a tie), or null. */
+export function nearestOf(c: Ctx, a: number, list: Placed[]): Placed | null {
+  const id = nearest(c.s, a, list.map((p) => p.id), c.rules, c.view, c.graph ??= newGraphIndex());
+  return id === null ? null : list.find((p) => p.id === id)!;
+}
+
 /** Length in tiles of the route from `a` to `b`, or Infinity when not linked. */
 export function distanceBetween(c: Ctx, a: number, b: number): number {
-  if (a === b) return 0;
-  const r = routeBetween(c, a, b);
-  return r ? routeLength(r) : Infinity;
+  return a === b ? 0 : spanBetween(c, a, b) ?? Infinity;
 }
 
 /** Walks along the route; true when the end is reached. */

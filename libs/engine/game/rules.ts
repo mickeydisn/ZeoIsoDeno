@@ -317,6 +317,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       const ex: ExtractorDef = {
         item,
         perMin: r.num(x.perMin, `${w}.extractor.perMin`, 6, 0.1, 10000),
+        ...(x.regrowPerMin !== undefined ? { regrowPerMin: r.num(x.regrowPerMin, `${w}.extractor.regrowPerMin`, 4, 0.1, 10000) } : {}),
         need: Math.floor(r.num(x.need, `${w}.extractor.need`, 1, 0, 1000)),
         radius: r.num(x.radius, `${w}.extractor.radius`, 5, 1, 100),
         ...(x.vein !== undefined ? { vein: r.str(x.vein, `${w}.extractor.vein`) } : {}),
