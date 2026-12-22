@@ -1,8 +1,8 @@
 /** The config domains (what depends on what) and the change bus. */
 import { assert, assertEquals } from "@std/assert";
-import { ConfigBus, matches } from "../bus.ts";
-import { affecting, CONFIG_DOMAIN_IDS, downstreamOf, isConfigDomain, upstreamOf } from "../../registry/domains.ts";
-import type { ConfigChange } from "../types.ts";
+import { ConfigBus, matches } from "../../config/bus.ts";
+import { affecting, CONFIG_DOMAIN_IDS, downstreamOf, isConfigDomain, upstreamOf } from "../domains.ts";
+import type { ConfigChange } from "../../config/types.ts";
 
 Deno.test("pipeline: no domain depends on itself, and downstream is upstream reversed", () => {
   for (const id of CONFIG_DOMAIN_IDS) {
