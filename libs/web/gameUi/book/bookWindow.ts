@@ -1,0 +1,47 @@
+/// <reference lib="dom" />
+/** The window "Livre": parts, relics, neighbours, monuments, ages and district stars. Unknown = a silhouette. */
+import { h } from "../../dom.ts";
+import { type BookEntry, bookOf, districtStars } from "@iso-engine/game/book.ts";
+import type { GameState, Rules } from "@iso-engine/game/types.ts";
+import type { WindowDef } from "../dock/windows.ts";
+
+const KINDS: [BookEntry["kind"], string, string][] = [["part", "Pièces de la capsule", "■"], ["relic", "Reliques", "▲"], ["village", "Voisins", "●"], ["monument", "Monuments", "⬟"]];
+
+export interface BookPage {
+  title: string;
+  cards: { sign: string; name: string; text: string; known: boolean }[];
+}
+
+export function bookPages(s: GameState, rules: Rules): BookPage[] {
+  const all = bookOf(s, rules);
+  const pages: BookPage[] = KINDS.map(([kind, title, sign]) => ({
+    title,
+    cards: all.filter((e) => e.kind === kind).map((e) => ({ sign, known: e.known, name: e.known ? e.name : "???", text: e.known ? e.text : "Pas encore trouvé." })),
+  }));
+  pages.push({
+    title: "Les âges",
+    cards: rules.ages.map((a) => {
+      const n = a.id;
+      return { sign: String(n), known: n <= s.age, name: n <= s.age ? a.name : "???", text: n <= s.age ? "Âge atteint." : "Pas encore atteint." };
+    }),
+  });
+  pages.push({
+    title: "Étoiles des quartiers",
+    cards: districtStars(s, rules).map((d) => ({ sign: "★".repeat(d.stars) || "☆", known: d.stars > 0, name: `Quartier ${d.area}`, text: `${d.stars} étoile${d.stars > 1 ? "s" : ""}.` })),
+  });
+  return pages.filter((p) => p.cards.length);
+}
+
+export const bookWindow: WindowDef = {
+  id: "book",
+  label: "Livre",
+  code: "KeyL",
+  // from the second age: the first minutes stay simple
+  visible: ({ state }) => state.age >= 2 || Object.keys(state.found ?? {}).length > 0,
+  stamp: ({ state, rules }) => [state.age, state.found, state.neighbours, state.placed.length, districtStars(state, rules)],
+  body: ({ state, rules }) =>
+    bookPages(state, rules).flatMap((page) => [
+      h("h3", {}, `${page.title} (${page.cards.filter((c) => c.known).length} / ${page.cards.length})`),
+      h("div", { class: "bk-grid" }, ...page.cards.map((c) => h("article", { class: `bk-card${c.known ? "" : " unknown"}` }, h("span", { class: "bk-sign" }, c.sign), h("b", {}, c.name), h("p", {}, c.text)))),
+    ]),
+};

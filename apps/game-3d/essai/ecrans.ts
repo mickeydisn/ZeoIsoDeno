@@ -100,6 +100,24 @@ const groups: Record<string, () => Promise<void>> = {
     await click(".dk-close");
     check("closed", !(await page.$(".pl-capture")));
   },
+  async map() {
+    await title();
+    await js("localStorage.clear()");
+    await newGame("easy");
+    await js(`(() => { const j = globalThis.__jeu, s = j.session.state; s.age = 7; s.unlocks.push(...j.rules.unlocks.filter(u => u.effects.towns).map(u => u.id)); })()`);
+    await wait(1500);
+    await page.keyboard.press("KeyM");
+    await wait(600);
+    check("map opens with M", !!(await page.$(".mp-frame svg")), await text(".dk-dock"));
+    await shot("map");
+    await click(".dk-close");
+    await wait(300);
+    await shot("map-mini");
+    await page.keyboard.press("KeyL");
+    await wait(600);
+    check("book opens with L", !!(await page.$(".bk-card")));
+    await shot("book");
+  },
 };
 
 await groups[group]();
