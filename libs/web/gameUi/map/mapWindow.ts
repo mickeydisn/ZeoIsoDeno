@@ -31,7 +31,7 @@ function villages({ state, rules, act }: WindowHost): HTMLElement[] {
     const def = rules.neighbours!.find((n) => n.id === m.id)!;
     const now = state.neighbours?.[m.id];
     return [h("div", { class: "dk-row" },
-      h("span", { class: "grow" }, h("b", {}, `● ${def.name}`), ` veut ${list(rules, def.wants)}, donne ${list(rules, def.gives)}. Confiance : ${now?.trust ?? 0}.`),
+      h("span", { class: "grow" }, h("b", {}, `● ${def.name}`), ` veut ${list(rules, def.wants)}, donne ${list(rules, def.gives)}. Confiance : ${now?.trust ?? 0}. On échange sur place.`),
       h("button", { type: "button", class: "mp-trade", dataset: { id: m.id }, disabled: (now?.nextAt ?? 0) > state.time, onclick: () => act({ type: "trade", id: m.id }) },
         (now?.nextAt ?? 0) > state.time ? "Ils préparent…" : "Échanger"))];
   });

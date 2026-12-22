@@ -111,7 +111,8 @@ const groups: Record<string, () => Promise<void>> = {
     await shot("carte-age9");
     const before = await js("JSON.stringify(globalThis.__jeu.session.state.inventory)");
     check("a village to trade with", !!(await page.$(".mp-trade")));
-    if (await page.$(".mp-trade")) await click(".mp-trade");
+    // trade is done on the spot: an unknown place of the player checks no distance
+    if (await page.$(".mp-trade")) await js("(() => { globalThis.__jeu.session.state.player = null; document.querySelector('.mp-trade').click(); })()");
     await wait(600);
     check("trade done", await js("JSON.stringify(globalThis.__jeu.session.state.inventory)") !== before, await text(".dk-msg"));
     // a town far enough, clicked on the map
