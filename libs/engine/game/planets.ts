@@ -143,8 +143,9 @@ export function travel(c: Ctx, to: string, cargo: Stack[] = []): Why | null {
   const { worlds = {}, ...left } = c.s;
   const dest = structuredClone(worlds[to] ?? land(c, to)) as GameState;
   // what the player takes along: the bag, the knowledge, the book, the relics
-  const { age, inventory, tools, unlocks, studies, seen, done, found, ended, ageAt, difficulty, queue, lastGesture } = left;
-  Object.assign(dest, { age, inventory, tools, unlocks, studies, seen, done, ended, queue, lastGesture, player: { x: 0, y: 1 } });
+  const { age, inventory, tools, unlocks, studies, seen, done, found, ended, ageAt, difficulty, queue } = left;
+  Object.assign(dest, { age, inventory, tools, unlocks, studies, seen, done, ended, queue, player: { x: 0, y: 1 } });
+  dest.lastGesture = -1e9; // each world has its own clock: the hour of a gesture made elsewhere means nothing here
   if (found) dest.found = found;
   if (ageAt) dest.ageAt = ageAt;
   if (difficulty) dest.difficulty = difficulty;
