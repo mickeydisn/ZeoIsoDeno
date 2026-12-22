@@ -135,6 +135,7 @@ export function makeGrains() {
     tunic: mat(texture("#66523e", sewn(worn(dark, light, 130)))),
     trousers: mat(texture("#5c4c3c", worn(dark, light, 90))),
     rope: mat(texture("#a58c62", worn(dark, light, 160))),
+    cloth: mat(texture("#d8d2c6", worn("rgba(60,50,40,0.22)", "rgba(255,250,240,0.3)", 120))),
     red: mat(texture("#784238", worn("rgba(40,16,10,0.35)", "rgba(180,130,105,0.25)", 45))),
     wrap: mat(texture("#a89478", wound)),
     straps: mat(texture("#6e5038", wound)),

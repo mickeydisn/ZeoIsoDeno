@@ -1,0 +1,146 @@
+/** The skeleton of one sex, posed clip by clip (with the arms on the log or the tool) to bake the pose texture. */
+// @ts-types="npm:@types/three@0.128.0"
+import * as THREE from "three";
+import type { Sex } from "./format.ts";
+import type { People } from "./load.ts";
+import { reach } from "./ik.ts";
+
+/** The clips of the game: [clip of the pack, seconds of one cycle (0: the pack's own)]. */
+export const CLIPS = {
+  idle: ["idle", 0], walk: ["walk", 0], carry: ["walk", 0], run: ["run", 0], swing: ["idle", 1.2],
+  hammer: ["hammer", 0], gather: ["pickup", 1.6], sit: ["sit", 0], jump: ["jump", 0],
+} as const;
+export type ClipName = keyof typeof CLIPS;
+
+/** How upright he stands: share of the idle pose in the bones of the back. */
+const UPRIGHT: [string, number][] = [["spine_01", 0.85], ["spine_02", 0.85], ["spine_03", 0.85], ["neck_01", 0.9], ["Head", 0.9]];
+const BENT = new Set<ClipName>(["run", "gather", "sit", "jump"]);
+
+export class Poser {
+  private root = new THREE.Group();
+  /** A little wider and deeper than the pack, for a stocky build (a woman less). */
+  private body = new THREE.Group();
+  readonly bones: Record<string, THREE.Bone> = {};
+  readonly inverses: THREE.Matrix4[];
+  /** Where the tool and the log are: two more joints after those of the skeleton. */
+  private axe = new THREE.Object3D();
+  private log = new THREE.Object3D();
+  private mixer: THREE.AnimationMixer;
+
+  constructor(private people: People, private sex: Sex) {
+    const file = people.file.sexes[sex]!, names = people.file.joints;
+    this.body.scale.set(sex === "male" ? 1.13 : 1.07, 0.98, sex === "male" ? 1.14 : 1.08);
+    this.root.add(this.body);
+    const bones = file.joints.map((j, i) => {
+      const bone = new THREE.Bone();
+      bone.name = names[i];
+      bone.position.fromArray(j.position);
+      bone.quaternion.fromArray(j.quaternion);
+      return this.bones[names[i]] = bone;
+    });
+    file.joints.forEach((j, i) => (j.parent < 0 ? this.body : bones[j.parent]).add(bones[i]));
+    this.inverses = file.joints.map((j) => new THREE.Matrix4().fromArray(j.inverse));
+    this.body.add(this.axe, this.log);
+    this.bones.Head.scale.setScalar(sex === "male" ? 1.2 : 1.18);
+    this.mixer = new THREE.AnimationMixer(this.body);
+  }
+
+  duration(clip: ClipName): number {
+    const [source, own] = CLIPS[clip];
+    return own || this.people.clip(this.sex, source).duration;
+  }
+
+  /** Poses clip `name` at `share` (0..1) of its cycle and writes the joints: 12 numbers each, from `at`. */
+  write(name: ClipName, share: number, out: Float32Array, at: number): void {
+    this.pose(name, share);
+    const m = new THREE.Matrix4(), joints = this.people.file.joints;
+    const put = (matrix: THREE.Matrix4, i: number) => {
+      const e = matrix.elements;
+      for (let row = 0; row < 3; row++) out.set([e[row], e[row + 4], e[row + 8], e[row + 12]], at + i * 12 + row * 4);
+    };
+    joints.forEach((n, i) => put(m.multiplyMatrices(this.bones[n].matrixWorld, this.inverses[i]), i));
+    const hidden = name === "gather" || name === "sit";
+    put(hidden ? m.makeScale(0, 0, 0) : this.axe.matrixWorld, joints.length);
+    put(this.log.matrixWorld, joints.length + 1);
+  }
+
+  /** How far a foot travels in one cycle of `name`, in metres: two steps. */
+  stride(name: ClipName): number {
+    let low = Infinity, high = -Infinity;
+    for (let i = 0; i < 16; i++) {
+      this.pose(name, i / 16);
+      const z = new THREE.Vector3().setFromMatrixPosition(this.bones.foot_l.matrixWorld).z;
+      low = Math.min(low, z);
+      high = Math.max(high, z);
+    }
+    return 2 * (high - low);
+  }
+
+  private pose(name: ClipName, share: number): void {
+    const [source] = CLIPS[name], clip = this.people.clip(this.sex, source);
+    this.mixer.stopAllAction();
+    this.mixer.clipAction(clip).play();
+    this.mixer.setTime(Math.min(clip.duration * 0.999, share * clip.duration));
+    if (!BENT.has(name)) {
+      const still = this.people.clip(this.sex, "idle").tracks;
+      for (const [joint, part] of UPRIGHT) {
+        const track = still.find((t) => t.name === `${joint}.quaternion`)!;
+        this.bones[joint].quaternion.slerp(new THREE.Quaternion().fromArray(track.values as unknown as number[]), part);
+      }
+      // the head up, looking ahead
+      this.root.updateMatrixWorld(true);
+      const neck = this.bones.neck_01, side = new THREE.Vector3(1, 0, 0);
+      const above = neck.parent!.getWorldQuaternion(new THREE.Quaternion());
+      neck.quaternion.premultiply(above.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(side, -0.38)).multiply(above));
+    }
+    this.root.updateMatrixWorld(true);
+    // the log rests on the left shoulder, across it from back to front
+    const shoulder = this.local("upperarm_l"), along = new THREE.Vector3(0.45, -0.12, 0.88).normalize();
+    this.log.position.set(shoulder.x - 0.03, shoulder.y + 0.2, shoulder.z - 0.09);
+    this.log.lookAt(this.world(this.log.position.clone().add(along)));
+    if (name === "swing") this.stroke(share);
+    else {
+      if (name === "carry") this.shoulderLoad(along);
+      this.haft();
+    }
+    this.root.updateMatrixWorld(true);
+  }
+
+  private local(joint: string): THREE.Vector3 {
+    return this.body.worldToLocal(new THREE.Vector3().setFromMatrixPosition(this.bones[joint].matrixWorld));
+  }
+
+  private world(v: THREE.Vector3): THREE.Vector3 {
+    return v.clone().applyMatrix4(this.body.matrixWorld);
+  }
+
+  /** The left hand on top of the front of the load, the right hand low with the tool, swinging with the step. */
+  private shoulderLoad(along: THREE.Vector3): void {
+    const b = this.bones, grip = this.log.position.clone().addScaledVector(along, 0.27).add(new THREE.Vector3(0.02, 0.115, -0.01));
+    reach(b.upperarm_l, b.lowerarm_l, b.hand_l, this.world(grip), new THREE.Vector3(0.8, -0.6, 0.2));
+    const swing = this.local("hand_r"), right = this.local("upperarm_r");
+    const low = new THREE.Vector3(right.x - 0.2, right.y - 0.5, -0.02 + swing.z * 0.35);
+    reach(b.upperarm_r, b.lowerarm_r, b.hand_r, this.world(low), new THREE.Vector3(-0.7, 0, -0.7));
+  }
+
+  /** Both hands bring the tool from over the right shoulder down in front (our own stroke: the pack's lunge falls over). */
+  private stroke(share: number): void {
+    const b = this.bones, down = 0.5 - 0.5 * Math.cos(share * Math.PI * 2);
+    const grip = new THREE.Vector3(-0.2, 1.5, 0.12).lerp(new THREE.Vector3(-0.06, 0.95, 0.42), down);
+    const way = new THREE.Vector3(-0.35, 0.75, -0.55).lerp(new THREE.Vector3(0, -0.45, 0.9), down).normalize();
+    reach(b.upperarm_r, b.lowerarm_r, b.hand_r, this.world(grip), new THREE.Vector3(-0.9, -0.2, -0.2));
+    reach(b.upperarm_l, b.lowerarm_l, b.hand_l, this.world(grip.clone().addScaledVector(way, 0.2)), new THREE.Vector3(0.9, -0.4, 0));
+    this.axe.position.copy(grip.clone().addScaledVector(way, 0.08));
+    this.axe.lookAt(this.world(this.axe.position.clone().add(way)));
+  }
+
+  /** The haft goes through the palm of the right hand (beyond the wrist, along the forearm). */
+  private haft(): void {
+    this.root.updateMatrixWorld(true);
+    const wrist = this.local("hand_r"), palm = wrist.clone().addScaledVector(wrist.clone().sub(this.local("lowerarm_r")).normalize(), 0.085);
+    this.axe.position.copy(palm);
+    this.axe.quaternion.identity();
+    this.axe.lookAt(this.world(palm.clone().add(new THREE.Vector3(0.45, -0.38, 0.8))));
+    this.axe.rotateZ(-0.3); // the flat of the blade towards the eye
+  }
+}

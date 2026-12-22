@@ -1,0 +1,76 @@
+/**
+ * The materials of the people: the joints come from the pose texture (a row a frame), so a thousand of them cost one
+ * draw a look. Per figure: `aInst` (frame, next frame, share, load: 0 none, 1 log, 2 sack) and `aTint` (the sack).
+ */
+// @ts-types="npm:@types/three@0.128.0"
+import * as THREE from "three";
+
+/** Thickness of the dark line around a person, in metres. */
+const LINE = 0.007;
+/** The touch of light people have more than the buildings: a soft sky fill and a thin rim. */
+const FILL = 0.72, RIM = 0.42;
+
+const SKIN = `
+attribute vec4 aJoint, aWeight, aInst;
+attribute float aTile, aKind;
+uniform highp sampler2D uPose;
+mat4 joint(float j, int row) {
+  int x = int(j) * 3;
+  return mat4(texelFetch(uPose, ivec2(x, row), 0), texelFetch(uPose, ivec2(x + 1, row), 0), texelFetch(uPose, ivec2(x + 2, row), 0), vec4(0.0, 0.0, 0.0, 1.0));
+}
+/** The joints of this vertex, as rows (a transposed matrix: multiply with the vector first). */
+mat4 pose() {
+  int a = int(aInst.x), b = int(aInst.y);
+  mat4 m = mat4(0.0);
+  for (int k = 0; k < 4; k++) {
+    if (aWeight[k] > 0.0) m += (joint(aJoint[k], a) * (1.0 - aInst.z) + joint(aJoint[k], b) * aInst.z) * aWeight[k];
+  }
+  return m;
+}
+bool hiddenLoad() {
+  float kind = mod(aKind, 8.0);
+  return kind > 1.5 && abs(aInst.w - (kind - 1.0)) > 0.5;
+}
+`;
+
+function patch(material: THREE.Material, uniforms: Record<string, THREE.IUniform>, edit?: (s: THREE.Shader) => void): void {
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", `#include <common>\n${SKIN}`)
+      .replace("#include <beginnormal_vertex>", "vec3 objectNormal = (vec4(normal, 0.0) * pose()).xyz;");
+    edit?.(shader);
+  };
+}
+
+const moved = (from: string, hide: string) => `vec3 transformed = (vec4(${from}, 1.0) * pose()).xyz;\n  if (${hide}) transformed = vec3(0.0);`;
+
+export function peopleMaterials(atlas: THREE.Texture, poses: THREE.Texture) {
+  const uniforms = { uPose: { value: poses } };
+  const body = new THREE.MeshPhongMaterial({ map: atlas, vertexColors: true, shininess: 2, specular: 0x020202, side: THREE.DoubleSide });
+  patch(body, uniforms, (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "attribute vec3 aTint;\nvarying float vTile;\n#include <common>")
+      .replace("#include <begin_vertex>", moved("position", "hiddenLoad()") + "\n  vTile = aTile;\n  if (mod(aKind, 8.0) > 2.5) vColor.xyz *= aTint;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "varying float vTile;\n#include <common>")
+      .replace("#include <map_fragment>", `
+        float cell = floor(vTile + 0.5);
+        vec2 st = (vec2(mod(cell, 4.0), floor(cell / 4.0)) + 0.008 + fract(vUv) * 0.984) * vec2(0.25, 0.2);
+        vec4 texel = texture2DGradEXT(map, st, dFdx(vUv) * vec2(0.246, 0.197), dFdy(vUv) * vec2(0.246, 0.197));
+        if (abs(cell - 16.0) < 0.5 && texel.a < 0.5) discard;
+        diffuseColor.rgb *= texel.rgb;`)
+      .replace("#include <envmap_fragment>", `#include <envmap_fragment>
+        float rim = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 2.5);
+        outgoingLight += diffuseColor.rgb * (vec3(0.8, 0.86, 0.95) * ${FILL} + vec3(1.0, 0.9, 0.75) * rim * ${RIM * 4}) + rim * ${RIM * 0.06};`);
+  });
+  const line = new THREE.MeshBasicMaterial({ color: 0x0c0806, side: THREE.BackSide });
+  patch(line, uniforms, (shader) => {
+    shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", moved(`position + normal * ${LINE}`, "hiddenLoad() || aKind > 7.5"));
+  });
+  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  patch(depth, uniforms, (shader) => {
+    shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", moved("position", "hiddenLoad()"));
+  });
+  return { body, line, depth };
+}

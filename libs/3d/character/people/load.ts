@@ -1,28 +1,11 @@
 /** Reads iso-config/3d-people: geometries, textures, materials and clips, built once and shared by every person. */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { lift } from "./fill.ts";
 import { type ClipEntry, type MeshEntry, NORMAL_ONE, type PeopleFile, POSITION_ONE, QUAT_ONE, type Range, type Sex, UV_ONE } from "./format.ts";
-
-/** Thickness of the dark line around a person, in metres. */
-const LINE = 0.007;
-
-/** A dark hull behind the mesh: the crisp silhouette. */
-function lineMaterial(): THREE.Material {
-  const m = new THREE.MeshBasicMaterial({ color: 0x0c0806, side: THREE.BackSide, skinning: true });
-  m.onBeforeCompile = (shader) => {
-    // MeshBasicMaterial declares `normal` too, so the vertex is pushed along it before skinning
-    shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", `vec3 transformed = position + normal * ${LINE};`);
-  };
-  return m;
-}
 
 export class People {
   private geometries = new Map<string, THREE.BufferGeometry>();
-  private materials = new Map<string, THREE.Material>();
   private clips = new Map<string, THREE.AnimationClip>();
-  readonly line = lineMaterial();
-
   constructor(readonly file: PeopleFile, private bin: ArrayBuffer, private textures: Record<string, THREE.Texture>) {}
 
   private read<T>(type: new (b: ArrayBuffer, at: number, n: number) => T, [at, n]: Range): T {
@@ -56,18 +39,8 @@ export class People {
     return this.textures[`painted:${name}`];
   }
 
-  /** `tint` multiplies the texture (hair colour, skin tone). */
-  material(texture: string, tint = 0xffffff, normal?: string): THREE.Material {
-    const key = `${texture} ${tint}`;
-    let m = this.materials.get(key);
-    if (!m) {
-      m = lift(new THREE.MeshPhongMaterial({
-        map: this.textures[texture], normalMap: normal ? this.textures[normal] : null, color: tint,
-        vertexColors: true, shininess: 2, specular: 0x020202, skinning: true,
-      }));
-      this.materials.set(key, m);
-    }
-    return m;
+  texture(name: string): THREE.Texture | undefined {
+    return this.textures[name];
   }
 
   clip(sex: Sex, name: string): THREE.AnimationClip {
@@ -98,7 +71,7 @@ export async function loadPeople(base: string): Promise<People> {
   const file: PeopleFile = await (await get("people.json")).json();
   const bin = await (await get("people.bin")).arrayBuffer();
   const loader = new THREE.TextureLoader(), textures: Record<string, THREE.Texture> = {};
-  await Promise.all(["ranger", "ranger_normal", "skin_male", "hair", "eyes"].map(async (name) => {
+  await Promise.all(["ranger", "ranger_normal", "skin_male", "skin_female", "hair", "eyes"].map(async (name) => {
     const t = await loader.loadAsync(`${base}/${name}.webp`);
     t.flipY = false; // the texture coordinates are glTF's
     t.anisotropy = 4;

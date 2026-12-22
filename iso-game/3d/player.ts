@@ -8,9 +8,7 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { pushOut, type Solids } from "./solids.ts";
-import { blend } from "../../libs/3d/character/pose.ts";
-import { PLAYBACK, STICK_PRESETS } from "../../libs/3d/character/constants.ts";
-import type { Pose } from "../../libs/3d/character/types.ts";
+import { PLAYBACK } from "../../libs/3d/character/constants.ts";
 import { type Character, disposeCharacter, makeCharacter } from "./actors.ts";
 import { TopView } from "./topview.ts";
 import { Splash } from "./splash.ts";
@@ -79,7 +77,7 @@ const GESTURE_EVERY = [8, 20], GESTURE_TIME = 2.6;
 export const BODY = 0.17;
 
 /** From above, people are drawn this much larger than the world, so that they are read at a glance. */
-const TOP_GROWN = 1.8;
+const TOP_GROWN = 1.35;
 type Ground = (x: number, z: number) => { y: number; dry: boolean; wade?: boolean } | null;
 
 export class Player {
@@ -115,7 +113,6 @@ export class Player {
   private keys = new Set<string>();
   private char: Character | null = null;
   private anim = "";
-  private frames: Pose[] = [];
   private animTime = 0;
   /** The gesture being played while standing ("" = calm Idle), seconds since the last change, and when the next gesture comes. */
   private idleAnim = "";
@@ -138,7 +135,7 @@ export class Player {
     this.opts.species = name;
     this.char = makeCharacter(name);
     this.group.add(this.char.root);
-    this.char.root.traverse((o) => (o.castShadow = !o.userData.fur));
+    this.char.root.traverse((o) => (o.castShadow = !o.userData.fur)); // (a person makes its meshes with shadows)
     this.anim = "";
     this.idleAnim = "";
     this.setSize(this.opts.size);
@@ -339,18 +336,12 @@ export class Player {
       this.idleAnim = "";
       this.idleTime = 0;
     }
-    if (name !== this.anim) {
-      this.anim = name;
-      this.frames = c.decorate(c.presets[name]());
-      c.rig.stick.visible = STICK_PRESETS.has(name);
-    }
-    // walking: 4 frames = one stride (2 steps); the cadence follows the speed, so the feet do not slide
+    this.anim = name;
+    // walking: one cycle = one stride (2 steps); the cadence follows the speed, so the feet do not slide
     const speed = this.opts.speed * (running ? this.opts.run : 1);
     const stride = running ? c.stride.Run : c.stride.Walk;
-    const fps = moving ? Math.min(30, (4 * speed) / (stride * this.opts.size)) : PLAYBACK.DEFAULT_FPS;
-    this.animTime += dt * fps;
-    const i = Math.floor(this.animTime) % 4;
-    blend(c.rig.joints, c.rig.jointNames, this.frames[i], this.frames[(i + 1) % 4], this.animTime % 1);
+    this.animTime += dt * (moving ? Math.min(7.5, speed / (stride * this.opts.size)) : PLAYBACK.DEFAULT_FPS / 4);
+    c.animate(name, this.animTime);
     c.root.position.set(this.pos.x, (Number.isNaN(this.pos.y) ? 0 : this.pos.y) - c.feet * this.drawnSize, this.pos.z);
     c.tick(dt); // the cape follows the move
     // in first person the camera is in the head: the body is not drawn

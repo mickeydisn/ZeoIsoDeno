@@ -21,7 +21,11 @@ import { Scene3D } from "@iso-game/3d/scene.ts";
 import { buildPhoto } from "./buildPhoto.ts";
 import { GameView } from "./gameView.ts";
 import { stage3d } from "./stage3d.ts";
+import { loadKit } from "../../../libs/3d/character/people/kit.ts";
 import { modelOf } from "./works.ts";
+
+// the people are made ready behind the title screen
+loadKit().catch(() => {});
 
 /** The map the game is played on, and its size in chunks. */
 const MAP = "bois-vallee", CHUNKS = 16;

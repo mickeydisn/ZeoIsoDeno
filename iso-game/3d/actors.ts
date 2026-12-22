@@ -19,11 +19,13 @@ import type { ActorPlace } from "./actorSave.ts";
 import { blend } from "../../libs/3d/character/pose.ts";
 import { buildPresets } from "../../libs/3d/character/presets.ts";
 import { buildCharacter, type CharacterRig } from "../../libs/3d/character/buildCharacter.ts";
+import { person } from "../../libs/3d/character/people/character.ts";
+import type { Look } from "../../libs/3d/character/people/outfit.ts";
 import { clothMaterial } from "../../libs/3d/look/cloth.ts";
 import { applyStyles } from "../../libs/3d/character/partStyle.ts";
 import { CITY_FOLK, createSpecies, PLAYER_SPECIES, SPECIES } from "../../libs/3d/character/species.ts";
 import { PLAYBACK, PRESET_GROUPS, ROLE_COLORS, STICK_PRESETS } from "../../libs/3d/character/constants.ts";
-import type { AppearanceConfig, Pose, PresetFactory } from "../../libs/3d/character/types.ts";
+import type { AppearanceConfig, Pose } from "../../libs/3d/character/types.ts";
 
 /** Seconds of calm Idle before the next check for a gesture. */
 const MIN_PLAY = 6, MAX_PLAY = 14;
@@ -112,7 +114,6 @@ interface Actor extends Character {
   entity: Walker;
   /** World tile it was last on, or was saved on: it goes back there on a new terrain. */
   home?: ActorPlace;
-  frames: Pose[];
   anim: string;
   /** When the next standing animation is drawn (s). */
   until: number;
@@ -124,7 +125,7 @@ interface Actor extends Character {
   /** Near enough to cast a shadow. */
   near?: boolean;
   furry?: boolean;
-  /** Animation clock (frames), advanced by the real speed while it walks. */
+  /** Animation clock (cycles), advanced by the real speed while it walks. */
   clock: number;
   /** Walking speed measured on its moves (tiles / s), smoothed. */
   speed: number;
@@ -139,8 +140,6 @@ const pick = <T>(list: T[]): T => list[Math.floor(Math.random() * list.length)];
 
 function play(a: Actor, name: string, now: number): void {
   a.anim = name;
-  a.frames = a.decorate(a.presets[name]());
-  a.rig.stick.visible = STICK_PRESETS.has(name);
   a.until = now + (GESTURES.includes(name) ? GESTURE_TIME : MIN_PLAY + Math.random() * (MAX_PLAY - MIN_PLAY));
 }
 
@@ -284,7 +283,7 @@ export class Actors {
       this.follow(a, ground, dt, now);
       if (eye) {
         const d = eye.distanceTo(a.root.position) / this.scale;
-        a.rig.world.visible = d < SEEN_FAR;
+        a.body.visible = d < SEEN_FAR;
         const near = d < SHADOW_FAR;
         if (a.near !== near) {
           a.near = near;
@@ -298,13 +297,9 @@ export class Actors {
         if (d >= SEEN_FAR) continue;
       }
       // walking: the cadence follows the real speed (4 frames = 2 steps = one stride)
-      const fps = a.anim === "Walk"
-        ? Math.min(30, (4 * a.speed) / (a.stride.Walk * this.scale))
-        : PLAYBACK.DEFAULT_FPS;
-      a.clock += dt * fps;
-      const t = a.clock + a.phase;
-      const i = Math.floor(t) % 4;
-      blend(a.rig.joints, a.rig.jointNames, a.frames[i], a.frames[(i + 1) % 4], t % 1);
+      const rate = a.anim === "Walk" ? Math.min(7.5, a.speed / (a.stride.Walk * this.scale)) : PLAYBACK.DEFAULT_FPS / 4;
+      a.clock += dt * rate;
+      a.animate(a.anim, a.clock + a.phase);
     }
   }
 
@@ -343,12 +338,12 @@ export class Actors {
     c.root.rotation.y = Math.random() * Math.PI * 2;
     const actor: Actor = {
       ...c,
+      stride: c.stride,
       entity: createWalker(this.map ?? new WalkMap(EMPTY)),
       home: this.saved[this.list.length],
-      frames: [],
       anim: "",
       until: 0,
-      phase: Math.random() * 4,
+      phase: Math.random(),
       last: new THREE.Vector3(),
       still: 0,
       clock: 0,
@@ -389,12 +384,13 @@ export class Actors {
   }
 }
 
-/** A rigger character, its feet at 0 once scaled by `fit` (one unit high). */
+/** A character (a person, or a creature of the Voxel Rigger), its feet at 0 once scaled by `fit` (one unit high). */
 export interface Character {
   root: THREE.Group;
-  rig: CharacterRig;
-  presets: Record<string, PresetFactory>;
-  decorate: (frames: Pose[]) => Pose[];
+  /** What is drawn of it: hidden when too far to be seen. */
+  body: THREE.Object3D;
+  /** Poses the animation `name` of the rigger at `cycle` (1 = once through). */
+  animate: (name: string, cycle: number) => void;
   /** Scale that makes the character one unit high, and its lowest point at that scale. */
   fit: number;
   feet: number;
@@ -429,8 +425,27 @@ function soles(rig: CharacterRig, base: Record<string, number[]>): number {
   return Math.min(...["anL", "anR"].map((n) => rig.joints[n].getWorldPosition(at).y)) - rest;
 }
 
-/** A character of the Voxel Rigger, of species `name` (an inhabitant of the town if none). */
+/** The species we draw as realistic people (libs/3d/character/people); the creatures stay the rigger's. */
+const isPerson = (name: string) => name === PLAYER_SPECIES || CITY_FOLK.includes(name) || SPECIES[name].kind === "human";
+/** The species the new game screen proposes: the player's body. */
+const HEROES: Record<string, "astronaut" | "worker" | "mage"> = { [PLAYER_SPECIES]: "astronaut", Worker: "worker", Wizard: "mage" };
+const WOMEN = ["Cueilleuse", "Tanneuse", "Maid"];
+
+/** What the person of species `name` looks like, in the colours its palette holds now. */
+function lookOf(name: string): Look {
+  const palette = { ...DEFAULT_PALETTE, ...SPECIES[name].palette }, style = HEROES[name];
+  const look: Look = { sex: WOMEN.includes(name) ? "female" : "male", trade: "none", age: 1, v: SPECIES_NAMES.indexOf(name) % 4 };
+  return style ? { ...look, hero: { style, suit: new THREE.Color(palette.suit).getHex(), accent: new THREE.Color(palette.accent).getHex() } } : look;
+}
+
+/** A character of species `name` (an inhabitant of the town if none). */
 export function makeCharacter(name = randomResident()): Character {
+  if (isPerson(name)) {
+    const p = person(lookOf(name));
+    return Object.defineProperties({ root: p.root, body: p.root, animate: p.animate, fit: p.fit, feet: p.feet, tick: () => {} } as unknown as Character, {
+      stride: { get: () => p.stride, enumerable: true },
+    });
+  }
   const root = new THREE.Group();
   // buildCharacter only needs something to add the character to
   const rig = buildCharacter(root as unknown as THREE.Scene);
@@ -454,11 +469,17 @@ export function makeCharacter(name = randomResident()): Character {
   }
   const { height, bottom } = shaped ? { height: shaped.height, bottom: soles(rig, shaped.base) } : measure(root);
   mergeParts(root);
+  const frames = new Map<string, Pose[]>();
   const c: Character = {
     root,
-    rig,
-    presets,
-    decorate: species.decorate,
+    body: rig.world,
+    animate(anim, cycle) {
+      let f = frames.get(anim);
+      if (!f) frames.set(anim, f = species.decorate(presets[anim]()));
+      rig.stick.visible = STICK_PRESETS.has(anim);
+      const t = cycle * 4, i = Math.floor(t) % 4;
+      blend(rig.joints, rig.jointNames, f[i], f[(i + 1) % 4], t % 1);
+    },
     fit: 1 / height,
     feet: bottom / height,
     stride: STRIDE,
@@ -468,6 +489,8 @@ export function makeCharacter(name = randomResident()): Character {
 }
 
 export function disposeCharacter(root: THREE.Object3D): void {
+  // a person shares its geometry and materials with everyone
+  if (root.userData.dispose) return root.userData.dispose();
   root.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
     o.geometry.dispose();
