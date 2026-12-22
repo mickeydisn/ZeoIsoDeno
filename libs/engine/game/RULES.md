@@ -21,6 +21,7 @@ the disk or the clock, so the same actions always play the same game. Each rule 
 | 13 | A save read back gives the same state; a damaged text gives no state and a reason, a half-damaged one is repaired and every repair is listed | `save.ts` | `tests/save_test.ts` |
 | 14 | A bad entry of the rules file is dropped and listed, a missing number takes its default and is listed; the rules are always usable | `rules.ts` | `tests/rules_test.ts` |
 | 15 | The first game, played by the robot, ends in the same state | whole engine | `apps/game-rules/tests/replay_test.ts` (fingerprint in `tests/fixtures/replay.hash`) |
+| 16 | Built decorations give appeal (`appeal`, in %): the next citizens arrive that much sooner, `settings.appealCap` (30 %) at most | `workers.ts` (`arrivalDelay`) | `tests/attrait_test.ts` |
 
 The step of the reducer is measured by `tests/bench_test.ts` (it prints the milliseconds of a step).
 

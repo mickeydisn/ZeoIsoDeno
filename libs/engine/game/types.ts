@@ -70,6 +70,7 @@ export interface HarvestRule {
 }
 
 export type BuildRole =
+  | "decor" // gives appeal: citizens arrive sooner
   | "table" // a craft station
   | "fire" // light, attracts citizens
   | "home" // houses citizens
@@ -152,6 +153,8 @@ export interface BuildDef {
   school?: SchoolDef;
   /** Makes the workshops near it faster. */
   boost?: BoostDef;
+  /** Once built, the camp is this many % more attractive: the next citizens arrive that much sooner. */
+  appeal?: number;
   /** Only beside water (the page says which tiles are water). */
   needWater?: boolean;
   /** Total pieces the depot holds. */
@@ -278,6 +281,8 @@ export interface Settings {
   /** A citizen arrives this long after a fire and a free bed exist (the first), then every ...(the next). */
   arrivalFirst: number;
   arrivalEvery: number;
+  /** The most the appeal of the camp may take off `arrivalEvery` (0.3 = 30 %). */
+  appealCap: number;
   /** A citizen appears at most this far from its home, on the line to the map edge. */
   arrivalDistance: number;
   /** The "last minute" of the statistics. */

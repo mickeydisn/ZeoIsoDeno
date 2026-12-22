@@ -35,6 +35,7 @@
     "arrivalDistance": 24,
     "windowSeconds": 60,
     "bridgeMax": 16,
+    "appealCap": 0.3,
     "teachSeconds": 6,
     "mealSeconds": 180,
     "names": ["Ama", "Tolo", "Kira", "Bran", "Isel", "Nuru"]
@@ -1045,6 +1046,77 @@
         { "id": "bread", "n": 3 },
         { "id": "fiber", "n": 3 }
       ]
+    },
+    {
+      "id": "statue_bois",
+      "name": "Statue de bois",
+      "building": "totem_clan",
+      "look": "totem_clan",
+      "role": "decor",
+      "age": 1,
+      "seconds": 6,
+      "cost": [{ "id": "wood", "n": 16 }, { "id": "rope", "n": 2 }],
+      "appeal": 6
+    },
+    {
+      "id": "banc",
+      "name": "Banc",
+      "building": "tas_de_bois",
+      "look": "tas_de_bois",
+      "role": "decor",
+      "age": 1,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 6 }],
+      "appeal": 3
+    },
+    {
+      "id": "jardin",
+      "name": "Jardin",
+      "building": "cueilleur_lin",
+      "look": "cueilleur_lin",
+      "role": "decor",
+      "age": 1,
+      "seconds": 5,
+      "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 12 }],
+      "appeal": 5
+    },
+    {
+      "id": "puits_fleuri",
+      "name": "Puits fleuri",
+      "building": "glaisiere",
+      "look": "glaisiere",
+      "role": "decor",
+      "age": 1,
+      "seconds": 8,
+      "cost": [
+        { "id": "stone", "n": 14 },
+        { "id": "wood", "n": 6 },
+        { "id": "fiber", "n": 8 },
+        { "id": "rope", "n": 2 }
+      ],
+      "appeal": 7
+    },
+    {
+      "id": "fontaine",
+      "name": "Fontaine de pierre",
+      "building": "pierre_plate",
+      "look": "pierre_plate",
+      "role": "decor",
+      "age": 1,
+      "seconds": 10,
+      "cost": [{ "id": "stone", "n": 30 }, { "id": "rope", "n": 3 }],
+      "appeal": 9
+    },
+    {
+      "id": "arche",
+      "name": "Arche",
+      "building": "relais",
+      "look": "relais",
+      "role": "decor",
+      "age": 1,
+      "seconds": 10,
+      "cost": [{ "id": "wood", "n": 30 }, { "id": "stone", "n": 12 }, { "id": "rope", "n": 4 }],
+      "appeal": 10
     }
   ],
   "objectives": [
