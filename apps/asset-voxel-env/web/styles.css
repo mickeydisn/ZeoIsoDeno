@@ -38,3 +38,4 @@
 .inspector-body > p.hint { margin: 0 0 6px; }
 #inspector { display: flex; flex-direction: column; }
 #inspector > * { flex: none; }
+.venv-3d[hidden] { display: none; }

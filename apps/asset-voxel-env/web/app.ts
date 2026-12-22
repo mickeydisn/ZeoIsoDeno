@@ -86,6 +86,9 @@ export class VoxelEnvApp {
     );
     grid.addEventListener("change", () => this.setPref({ grid: grid.checked }));
     old.addEventListener("change", () => this.setPref({ old: old.checked }));
+    const solid = byId<HTMLInputElement>("show3d");
+    solid.checked = this.prefs.view3d !== false;
+    solid.addEventListener("change", () => this.setPref({ view3d: solid.checked }));
     byId("btnReload").addEventListener("click", () => this.reload());
     byId("btnRevert").addEventListener("click", () => this.revert());
     const step = (way: "undo" | "redo") => {
