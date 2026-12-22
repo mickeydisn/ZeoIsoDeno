@@ -836,6 +836,7 @@
     "gesture_busy": "Doucement, le geste n'est pas fini.",
     "nothing_here": "Il n'y a rien à prendre ici.",
     "already_cut": "Déjà pris : ça repousse bientôt.",
+    "visit_gone": "Trop tard, il est parti.",
     "bag_full": "Ton sac est plein : dépose à la réserve ou fabrique quelque chose.",
     "not_enough": "Pas assez de {item} : il en faut {need}, tu en as {have}.",
     "unknown": "Je ne comprends pas cette demande.",
