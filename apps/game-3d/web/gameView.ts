@@ -43,6 +43,7 @@ import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
 import { type Aim, Aiming } from "./aiming.ts";
 import { GuideSpot } from "./guideSpot.ts";
 import { RouteTool } from "./routeTool.ts";
+import { SoundScape } from "./soundScape.ts";
 import { Tips } from "./tips.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
 
@@ -74,6 +75,7 @@ export class GameView {
   private route: RouteTool;
   private tips: Tips;
   private guide: GuideSpot;
+  private soundScape: SoundScape;
   private tool: Tool | null = null;
   tutorial: TutorialView | null = null;
   private turn = 0;
@@ -93,6 +95,7 @@ export class GameView {
 
   constructor(private scene: Scene3D, private host: HTMLElement, readonly worldId: () => string, private store: Storage = localStorage) {
     this.world = scene.world;
+    this.soundScape = new SoundScape(sound, this.world);
     this.canvas = host.querySelector("canvas")!;
     this.fx = new PlantFx(this.world);
     this.works = new Works(scene);
@@ -176,6 +179,8 @@ export class GameView {
       this.setTool(null);
     } else if (was === "free") void this.enter();
     else this.hud?.show(mode === "player");
+    // from high up (satellite): only the wind is heard
+    if (mode === "satellite") sound.setPlace({ forest: 0, water: 0, village: 0, height: 1 });
   }
 
   private async enter(): Promise<void> {
@@ -551,7 +556,7 @@ export class GameView {
   private events(events: GameEvent[], _action: Action): void {
     const hud = this.hud;
     if (!hud || !this.session || !this.rules) return;
-    sound.events(events);
+    sound.events(events, this.rules);
     for (const e of events) {
       switch (e.type) {
         case "gesture":
@@ -640,6 +645,7 @@ export class GameView {
     s.move(me.x, me.y, dt);
     s.update(dt);
     hud.render(s.state);
+    this.soundScape.update(dt, s.state, rules, pl.pos, me);
     this.hearVillage(dt, s.state, rules, me);
 
     this.syncWorks(dt);

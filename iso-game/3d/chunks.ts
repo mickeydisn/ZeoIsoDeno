@@ -1223,6 +1223,14 @@ export class ChunkWorld {
     return at ? { y: at.y, r, g, b } : null;
   }
 
+  /** Map colour (0-255) of the ground at (x, z), or null when it is not loaded (the footsteps). */
+  colorAt(x: number, z: number): [number, number, number] | null {
+    const tx = Math.round(x), ty = Math.round(z);
+    const own = this.byKey.get(`${Math.floor(tx / CHUNK) * CHUNK},${Math.floor(ty / CHUNK) * CHUNK}`);
+    const s = own && this.sample(tx, ty, own);
+    return s ? [s[0].rgb[s[1] * 3], s[0].rgb[s[1] * 3 + 1], s[0].rgb[s[1] * 3 + 2]] : null;
+  }
+
   // ---------- plants, for the game ----------
 
   /** Added to a tile (tx, ty) to get the middle of its plants' cell: they stand between vertex tx and tx + 1 on a surface. */
