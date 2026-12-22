@@ -13,6 +13,6 @@ shows the production chain and its problems. The rules are data, never code.
 - Tests and the robot player: `tests/` (`long_robot.ts` plays the real rules, step by step)
 
 ## Reuse it
-Write another JSON file for another game: the engine reads items, recipes and
-buildings from it. The replay test keeps a fingerprint (`tests/fixtures/replay.hash`):
+One JSON file per age, each with the ages it depends on (`needs`): the engine puts
+them together. For another game, write other files in the folder. The replay test keeps a fingerprint (`tests/fixtures/replay.hash`):
 when a change of rules moves it on purpose, renew it in the same commit.
