@@ -170,9 +170,13 @@ export function courses(x: number, w: number, yb: number, zb: number, yf: number
   const rnd = subRng(seed, "courses"), dy = (yf - yb) / n, dz = (zf - zb) / n, L = Math.hypot(dy, dz), tilt = Math.atan2(dz, dy), out: Primitive[] = [];
   for (let i = 0; i < n; i++) {
     const cy = yb + dy * (i + 0.55), cz = zb + dz * (i + 0.55);
-    for (let j = 0; j < cols; j++) {
-      const cw = w / cols, long = L * (1.1 + rnd() * 0.34), pickTone = rnd();
-      out.push(box(pickTone < 0.28 ? tones[1] : pickTone > 0.82 ? tones[2] : tones[0], cw - 0.03, long, 0.055, x - w / 2 + cw * (j + 0.5), cy, cz - 0.035 + rnd() * 0.03, 0, tilt));
+    // shingles of uneven width, length and thickness: no two joints in line
+    for (let left = 0, mean = w / cols; w - left > 0.01;) {
+      let cw = mean * (0.6 + rnd() * 0.8);
+      if (w - left - cw < mean * 0.5) cw = w - left;
+      const long = L * (1.05 + rnd() * 0.45), pickTone = rnd();
+      out.push(box(pickTone < 0.2 ? tones[1] : pickTone > 0.92 ? tones[2] : tones[0], cw - 0.028, long, 0.05 + rnd() * 0.035, x - w / 2 + left + cw / 2, cy + (long - L) * 0.3, cz - 0.045 + rnd() * 0.035, 0, tilt));
+      left += cw;
     }
     out.push(box("wPit", w - 0.04, 0.035, 0.012, x, yb + dy * (i + 1.1), zb + dz * (i + 1.1) + 0.012, 0, tilt));
     if (tones[2].startsWith("wSlate")) out.push(box(tones[2], w, 0.028, 0.02, x, yb + dy * (i + 1.08), zb + dz * (i + 1.08) + 0.022, 0, tilt));
@@ -187,4 +191,13 @@ export function courses(x: number, w: number, yb: number, zb: number, yf: number
 export function beam(a: Vec3, b: Vec3, r = 0.085, role = "wTar", strap = true): Primitive[] {
   const at = (t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   return [rod(a, b, r, r, role, 4), ...(strap ? [rod(at(0.08), at(0.14), r * 1.18, r * 1.18, "wIron", 4), rod(at(0.86), at(0.92), r * 1.18, r * 1.18, "wIron", 4)] : [])];
+}
+
+/** A lamp on a tarred post with an iron arm: it lights the yard while the building works. */
+export function lampPost(x: number, y: number, h = 1.3): Primitive[] {
+  return [
+    ...block("wStoneB", 0.2, 0.2, 0.1, x, y, 0), rod([x, y, 0.08], [x, y, h], 0.05, 0.04, "wTar", 6),
+    box("wIron", 0.2, 0.2, 0.04, x, y, h + 0.19), box("wPit", 0.11, 0.11, 0.15, x, y, h + 0.02),
+    ...tagged(GLOW, [box("wLamp", 0.15, 0.15, 0.17, x, y, h + 0.025)]),
+  ];
 }

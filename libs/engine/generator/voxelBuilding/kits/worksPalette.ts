@@ -14,7 +14,7 @@ export const FORGED_PALETTE: Record<string, string> = {
   wPlate: "#8a837a", wPlateB: "#726c65", wPlateHi: "#aca496", wIron: "#5d5955", wIronHi: "#918b81", wSoot: "#35302b", wPit: "#211d1a",
   wRust: "#8f5c3c", wRustB: "#754a34", wBrass: "#9c8450", wBrassHi: "#bba46e", wCopper: "#94684c",
   wTimber: "#86633f", wTimberB: "#6d5034", wTimberHi: "#ad8d69", wTar: "#54412f", wEnd: "#c0a076", wSawn: "#b0916a", wRope: "#a4926d", wHide: "#9f876c",
-  wShingle: "#857059", wShingleB: "#6c5a49", wShingleHi: "#a38d71", wSlate: "#646764", wSlateB: "#535653", wSlateHi: "#7e817c",
+  wShingle: "#75604a", wShingleB: "#6b5743", wShingleHi: "#806a52", wSlate: "#646764", wSlateB: "#535653", wSlateHi: "#7e817c",
   wStone: "#8a8274", wStoneB: "#6d665a", wStoneHi: "#a89e8a", wBrick: "#96604e", wBrickB: "#7d4f41", wBrickHi: "#ae7f6a",
   wSlab: "#989082", wSlabB: "#857d70", wSlabHi: "#b0a896", wOil: "#453d32", wDust: "#95825f",
   wOchre: "#ad8a46", wRed: "#96503f", wSage: "#788668", wGlass: "#4a5452", wWater: "#47585a",
