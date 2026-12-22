@@ -7,6 +7,7 @@ import { launchMissing } from "../../../../libs/engine/game/ending.ts";
 import { placeOf } from "../../../../libs/engine/game/parts.ts";
 import { placesOf } from "../../../../libs/engine/game/conf.ts";
 import { availableBuilds } from "../../../../libs/engine/game/state.ts";
+import { housesBonus } from "../../../../libs/engine/game/walking.ts";
 import { powerFactor } from "../../../../libs/engine/game/power.ts";
 import type { BuildDef, Placed, Point, Stack } from "../../../../libs/engine/game/types.ts";
 import { type Bill, billOf, outs, WILD } from "./plan.ts";
@@ -36,7 +37,8 @@ export class Brain {
   }
 
   private people = () => this.p.s.citizens.length;
-  private beds = (at?: Point) => this.p.s.placed.reduce((n, q) => n + (!at || dist(q, at) < CAMP ? this.p.def(q.build).houses ?? 0 : 0), 0);
+  private beds = (at?: Point) => this.p.s.placed.reduce((n, q) => n + (!at || dist(q, at) < CAMP ? (this.p.def(q.build).houses ?? -9) + housesBonus(this.p.s, this.p.rules) : 0) * Number(!!this.p.def(q.build).houses), 0);
+  private idle = () => this.p.s.citizens.filter((z) => z.job === null && z.phase !== "arriving" && dist(z, this.p.land.camp) < CAMP).length;
   private open = (id: string) => availableBuilds(this.p.s, this.p.rules).some((b) => b.id === id);
 
   /** One decision. Gives what was missing, or "" when something was done. */
@@ -86,8 +88,7 @@ export class Brain {
     const relays = p.role("relay").length + p.s.placed.filter((q) => !q.built && p.def(q.build).role === "relay").length;
     if (shops && !relays && this.open("relay")) want("relay");
     const goal = PEOPLE[age - 1];
-    const idle = p.s.citizens.filter((z) => z.job === null && z.phase !== "arriving" && dist(z, p.land.camp) < CAMP).length;
-    if (this.people() + 2 > this.beds() && this.beds() < goal && idle < 4) want(this.best("houses", ["tower", "brickhouse", "timberhouse", "cabane_b", "hut"]));
+    if (this.people() + 2 > this.beds() && this.beds() < goal && this.idle() < 4) want(this.best("houses", ["tower", "brickhouse", "timberhouse", "cabane_b", "hut"]));
     if (p.space() < 60 || p.capacity() < ROOM[age - 1] * Math.min(1, 0.12 + this.people() / goal)) want(this.best("capacity", ["sortinghouse", "coldroom", "warehouse", "granary", "woodpile"]));
     if (relays < Math.ceil(shops / 2.5) && relays * 2 < this.people() / 3) want("relay");
     if (n("school") < Math.min(SCHOOLS[age - 1], 1 + this.people() / 10)) want("school");
@@ -123,13 +124,15 @@ export class Brain {
   }
 
   /** People that work at one building of this kind. */
-  private crewOf = (def: BuildDef) => def.extractor ? (def.extractor.item === "wood" || def.extractor.item === "fiber" ? 1 : placesOf(def)) : Math.min(this.people() > 40 ? 3 : 2, placesOf(def));
+  private crewOf = (def: BuildDef) => def.extractor ? (def.extractor.item === "wood" || def.extractor.item === "fiber" ? 1 : placesOf(def)) : Math.min(this.idle() > 8 ? 4 : this.people() > 40 ? 3 : 2, placesOf(def));
   private jobs = () => this.p.s.placed.reduce((n, q) => n + (q.conf?.off ? 0 : q.conf?.crew ?? (this.p.def(q.build).role === "relay" ? 2 : placesOf(this.p.def(q.build)) ? 1 : 0)), 0);
 
   /** Minutes in which the camp can do its whole bill. */
   private horizon() {
     const hands = Math.max(1, (this.people() - this.p.role("relay").length * 2 - this.p.role("school").length) * 0.85);
-    return Math.max(6, [...this.bill.minutes].filter(([id]) => this.open(id)).reduce((n, [, m]) => n + m, 0) / hands);
+    // half of the camp without a job: a few machines are the brake, they get more people and more of them
+    const idle = this.idle() / Math.max(1, this.people());
+    return Math.max(idle > 0.25 ? 2.5 : 5, [...this.bill.minutes].filter(([id]) => this.open(id)).reduce((n, [, m]) => n + m, 0) / hands * (idle > 0.25 ? 0.5 : 1));
   }
 
   private build(): boolean {

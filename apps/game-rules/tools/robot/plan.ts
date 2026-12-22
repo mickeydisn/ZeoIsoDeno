@@ -49,7 +49,7 @@ export function billOf(p: Player, extra: Stack[]): Bill {
   const times = (list: Stack[], f = factor) => list.map((x) => ({ id: x.id, n: Math.max(1, Math.round(x.n * f)) }));
 
   const add = (id: string, n: number, depth = 0) => {
-    const has = pool.get(id) ?? p.have(id), used = Math.min(has, n);
+    const has = pool.get(id) ?? p.have(id) + p.heaped(id), used = Math.min(has, n);
     pool.set(id, has - used);
     n -= used;
     if (n <= 0 || depth > 12) return;
@@ -70,6 +70,13 @@ export function billOf(p: Player, extra: Stack[]): Bill {
       if (def.power?.needs && def.power.grid === "steam") add("coal", Math.ceil(n / outs(def, id) * def.power.needs), depth + 1);
       if (def.power?.needs && def.power.grid === "electric") add("coal", Math.ceil(n / outs(def, id) * def.power.needs * 0.6), depth + 1);
       return;
+    }
+    // a by-product (sawdust, ash): the workshop that leaves it must work, even when its main piece is not needed
+    const side = !recipe && rules.builds.find((b) => b.workshop?.out.slice(1).some((o) => o.id === id) && open.has(b.id));
+    if (side) {
+      const w = side.workshop!, batches = n / w.out.find((o) => o.id === id)!.n;
+      minutes.set(side.id, (minutes.get(side.id) ?? 0) + batches * w.seconds / 60);
+      for (const c of w.in) add(c.id, Math.ceil(batches * c.n), depth + 1);
     }
     if (recipe) for (const c of recipe.in) add(c.id, Math.ceil(n / recipe.out.n) * c.n, depth + 1);
   };

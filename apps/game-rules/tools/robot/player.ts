@@ -81,6 +81,8 @@ export class Player {
   stored = (item: string, from = this.depots()) => from.reduce((n, p) => n + Player.in(p.store, item), 0);
   /** In the bag, the reserves and the workshops of the camp. */
   have = (item: string) => this.held(item) + this.stored(item) + this.made(item).reduce((n, p) => n + Player.in(p.store, item), 0);
+  /** On the heaps of the by-products (only the carriers take from them). */
+  heaped = (item: string) => this.s.placed.reduce((n, p) => n + Player.in(p.by ?? [], item), 0);
   made = (item: string) => this.s.placed.filter((p) => p.built && this.def(p.build).workshop && Player.in(p.store, item) > 0);
   space = (from = this.depots()) => from.reduce((n, p) => n + this.def(p.build).capacity! - p.store.reduce((k, x) => k + x.n, 0), 0);
   capacity = (from = this.depots()) => from.reduce((n, p) => n + this.def(p.build).capacity!, 0);

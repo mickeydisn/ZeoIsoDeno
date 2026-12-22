@@ -408,7 +408,7 @@ function plan(c: Ctx, cit: Citizen) {
       for (const d of sources) {
         const fromSchool = isSchool(c, d) && d.id !== p.id && amountOf(d.input, need.id) >= stocked(c, p, need.id, cit) + 2;
         // a reserve gives only what is above its `keep` for this item
-        if (!(isDepot(c, d) && amountOf(d.store, need.id) - keptOf(d, need.id) > 0) && !fromSchool && !(isHeap(c, d, need.id) && amountOf(d.by!, need.id) >= carry)) continue;
+        if (!(isDepot(c, d) && amountOf(d.store, need.id) - keptOf(d, need.id) > 0) && !fromSchool && !(isHeap(c, d, need.id) && amountOf(d.by!, need.id) >= Math.min(carry, need.n * 2))) continue;
         const toWork = distanceBetween(c, d.id, p.id);
         if (toWork === Infinity) continue;
         const len = distanceBetween(c, at, d.id) + toWork;
