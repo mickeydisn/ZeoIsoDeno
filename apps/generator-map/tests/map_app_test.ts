@@ -31,7 +31,8 @@ import {
   uniqueName,
 } from "@iso-engine/generator/map/model.ts";
 import { DEFAULT_FILTERS, MAP_FILES } from "../web/types.ts";
-import { formatNum } from "../web/ui/inspector.ts";
+import { formatNum } from "../web/ui/fields.ts";
+import { FileHistories } from "../../../libs/web/history.ts";
 import { paintLayer } from "@iso-engine/generator/map/paint.ts";
 import {
   DIRS,
@@ -199,4 +200,16 @@ Deno.test("items tab: the default items group into 4-direction rows, edited toge
     "new_item",
     items.length,
   ]);
+});
+
+Deno.test("undo: the step before goes back into the open config", () => {
+  const map = loadMap(formatMapFiles(defaultMapConf()));
+  const histories = new FileHistories<typeof map.conf>();
+  histories.of("m", map.conf);
+  map.conf = setIn(map.conf, ["world", "seed"], "other");
+  histories.commit("m", map.conf);
+  assert(histories.stepInto("m", map, "undo"));
+  assertEquals(dirtyFiles(map), []);
+  assert(histories.stepInto("m", map, "redo"));
+  assertEquals(map.conf.world.seed, "other");
 });
