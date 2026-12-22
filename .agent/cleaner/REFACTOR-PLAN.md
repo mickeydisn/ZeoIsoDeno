@@ -111,6 +111,12 @@ Left: the voxel editors import `libs/3d` directly (not with a dynamic `import()`
 
 ---
 
+**Done (22/12/2026).** The real configs are read through one helper,
+`libs/engine/config/tests/realConfig.ts` (the building and map tests stay where they are);
+`format.ts` takes the folder from `config/paths.ts`. check-deps: 0 broken links, `KNOWN` is empty.
+
+---
+
 ## Step 5. The engine stays pure (R2)
 
 `fetch` in `libs/engine/`:

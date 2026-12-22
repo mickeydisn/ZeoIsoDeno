@@ -9,17 +9,8 @@
 import { assertEquals } from "jsr:@std/assert";
 import { brokenImports } from "../../.agent/cleaner/check-deps.ts";
 
-/** Broken imports still left (19/12/2026), `file  =>  target`. */
-const KNOWN: string[] = [
-  "apps/asset-voxel-env/tools/format.ts  =>  iso-config/asset-voxel-env",
-  // The tests of the buildings read the real files, in one place.
-  "libs/engine/generator/building/tests/buildings.ts  =>  iso-config",
-  "libs/engine/generator/building/tests/recipe_compile_test.ts  =>  iso-config",
-  "libs/engine/generator/building/tests/recipe_compile_test.ts  =>  iso-config/generator-building-recipe",
-  "libs/engine/generator/building/tests/recipe_compile_test.ts  =>  iso-config/generator-building-recipe/catalogue.json",
-  // An engine test that reads a real config of the game (it could use a fixture).
-  "libs/engine/generator/map/tests/deposits_test.ts  =>  iso-config/generator-map/bois-vallee",
-];
+/** Broken imports still left, `file  =>  target`. Empty since 22/12/2026: keep it so. */
+const KNOWN: string[] = [];
 
 Deno.test("structure: no new broken import between modules", async () => {
   const bad = await brokenImports();

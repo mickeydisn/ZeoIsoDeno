@@ -123,7 +123,7 @@ What is 2D and what is 3D:
 
 | Rule | Text |
 |---|---|
-| **R1** | `libs/` never imports `iso-game/`, `iso-config/` or `apps/`. Tests included: a lib test uses its own `tests/fixtures/`, never a real config. |
+| **R1** | `libs/` never imports `iso-game/`, `iso-config/` or `apps/`. Tests included: a lib test uses its own `tests/fixtures/`, never imports a real config. A check of the real files ("every config compiles") reads them at run time through `libs/engine/config/tests/realConfig.ts`. |
 | **R2** | `libs/engine/` imports nothing outside `libs/engine/` and stays pure (no `Deno.`, DOM, `fetch`, canvas). |
 | **R3** | `iso-game/` imports only `iso-game/` and `libs/engine/`. |
 | **R4** | An app never imports another app. Code two apps need moves to `libs/`. |
