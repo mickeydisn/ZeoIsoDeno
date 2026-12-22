@@ -288,3 +288,6 @@
 .jeu-hud:has(.jeu-bag:not([hidden])) .jeu-tuto p { margin: 0 12px 0 0; line-height: 1.25; }
 .jeu-hud:has(.jeu-bag:not([hidden])) .jeu-tuto .needs { flex-wrap: nowrap; margin: 0 8px 0 0; }
 .jeu-hud:has(.jeu-bag:not([hidden])) .jeu-tuto .foot { display: none; }
+
+/* the list of the keys is read alone: the tutorial card would hide its first lines */
+.jeu-hud:has(.jeu-help:not([hidden])) .jeu-tuto { visibility: hidden; }

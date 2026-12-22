@@ -156,7 +156,7 @@ export class GameView {
       const r = checkRules(JSON.parse(rules[RULES_FILE]));
       if (r.problems.length) console.warn("Game rules:", r.problems);
       this.rules = r.rules;
-      this.hud = new Hud(this.host, r.rules, (code, vars) => keyText(code, say(r.rules, code, vars)), {
+      this.hud = new Hud(this.host, r.rules, (code, vars) => keyText(code, say(r.rules, code, vars), vars), {
         craft: (id, n) => this.act({ type: "craft", recipe: id, n }),
         sort: () => this.sortBag(),
         set: (id, set) => this.act({ type: "configure", id, set }),
@@ -171,7 +171,7 @@ export class GameView {
         slot: (i) => this.useSlot(i),
         clearSlot: (i) => this.hotbar?.clear(i),
       });
-      this.tutorial = new TutorialView(r.rules, (code, vars) => keyText(code, say(r.rules, code, vars)), this.store);
+      this.tutorial = new TutorialView(r.rules, (code, vars) => keyText(code, say(r.rules, code, vars), vars), this.store);
       this.hud.root.append(this.tutorial.root, this.tutorial.arrow);
     } catch (e) {
       console.warn("Game rules not loaded: no game.", e);
@@ -570,7 +570,7 @@ export class GameView {
     const noRoad = p.built && roadRole && !touches(p.cells, (c) => !!s.state.paths[tileKey(c.x, c.y)]);
     const cause = f?.why && p.built ? say(rules, f.why.code, f.why.vars) : noRoad ? say(rules, "ui_no_road") : "";
     let line = "", hint = say(rules, "ui_take_back");
-    if (!p.built) line = keyText("ui_site", say(rules, "ui_site", { n: Math.round(p.progress * 100) }));
+    if (!p.built) line = keyText("ui_site", say(rules, "ui_site", { n: Math.round(p.progress * 100) }), { n: Math.round(p.progress * 100) });
     else if (def.role === "post" || def.workshop) {
       const item = def.extractor ? nameOf(rules, def.extractor.item) : def.workshop ? nameOf(rules, def.workshop.out[0]?.id ?? "") : "";
       line = say(rules, "ui_rate", { n: f?.producedPerMin ?? 0, item });
@@ -793,7 +793,7 @@ export class GameView {
     else this.tooltip(dt, rules, hud);
     if (!over && !this.tool) {
       const site = this.site();
-      if (site && !this.aim.plant) hud.prompt(keyText("ui_site", say(rules, "ui_site", { n: Math.round(site.progress * 100) })));
+      if (site && !this.aim.plant) hud.prompt(keyText("ui_site", say(rules, "ui_site", { n: Math.round(site.progress * 100) }), { n: Math.round(site.progress * 100) }));
       else if (pl.view !== "top" && this.aim.plant) hud.prompt(`${plantName(rules, this.aim.plant.sheet, this.aim.plant.label)} · ${keyName("recolter")}`);
       else hud.prompt("");
     } else hud.prompt("");

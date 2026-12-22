@@ -28,7 +28,7 @@ const OLD: [RegExp, string][] = [
   [/\(touche B\) puis tiens E pour la bâtir/, "(touche {construire}) puis tiens le clic dessus pour la bâtir"],
 ];
 
-export function keyText(code: string, text: string): string {
+export function keyText(code: string, text: string, vars: Record<string, string | number> = {}): string {
   const base = TEXTS[code] ?? OLD.reduce((t, [a, b]) => t.replace(a, b), text);
-  return base.replace(/\{([a-z]+)\}/g, (all, id) => id in defaultKeys() ? keyName(id) : all);
+  return base.replace(/\{([a-z]+)\}/g, (all, id) => id in vars ? String(vars[id]) : id in defaultKeys() ? keyName(id) : all);
 }

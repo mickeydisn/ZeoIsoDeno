@@ -13,6 +13,7 @@ import {
   ACTIONS, defaultKeys, defaultSettings, duplicates, keyLabel, actionOf, capture, refusal, keyWarnings, loadSettings, normalizeSettings, PRESETS, QUALITIES,
   saveSettings, SETTINGS_KEY, type SettingsStore,
 } from "../web/game/settings.ts";
+import { keyText } from "../web/game/keyTexts.ts";
 import { cardStatus, layoutTree, opensNext, runningProgress, unlockedBy } from "../web/game/researchTree.ts";
 import { foundIds, markFound } from "../web/game/livre.ts";
 import { TROUVAILLES } from "../web/game/livreDonnees.ts";
@@ -215,4 +216,8 @@ Deno.test("livre : une trouvaille s'inscrit une fois, par monde ; un id inconnu 
   assertEquals(foundIds(s, "m4"), [TROUVAILLES[1].id]);
   assertEquals(TROUVAILLES.length, 12);
   assertEquals(new Set(TROUVAILLES.map((t) => t.id)).size, 12);
+});
+
+Deno.test("menus: a text that names a key keeps its numbers", () => {
+  assertEquals(keyText("ui_site", "", { n: 40 }), "Tiens le clic sur le chantier pour bâtir (40 %)");
 });
