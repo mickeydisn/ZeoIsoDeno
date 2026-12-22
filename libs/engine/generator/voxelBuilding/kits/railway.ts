@@ -3,7 +3,7 @@
  * a real small locomotive at the works and the station, a stone viaduct.
  */
 import { locomotive, wagon } from "./vehicles.ts";
-import { box, chimney, crate, cyl, disc, hall, heaped, lumps, type Piece, pieceArchetype, pipe, rod, sized, smoke, tank, windows, yard } from "./works_parts.ts";
+import { box, chimney, crate, cyl, disc, hall, heaped, lumps, type Piece, pieceArchetype, pipe, rod, sized, smoke, tank, windows, yard } from "./worksParts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 
 /** A length of track along x, centred at (x, y), its sleepers on the ground (z0). */

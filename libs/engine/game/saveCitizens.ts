@@ -1,5 +1,5 @@
 /** Reading back one citizen of a save (or one robot carrier: the same shape), repaired or dropped. */
-import { isObject } from "../core/json.ts";
+import { isObject, isNum } from "../core/json.ts";
 import type { Citizen, CitizenPhase, Point } from "./types.ts";
 
 const PHASES: readonly CitizenPhase[] = [
@@ -9,7 +9,6 @@ const PHASES: readonly CitizenPhase[] = [
 /** The phases that are a walk: they cannot go on without a route. */
 const WALKING: readonly CitizenPhase[] = ["arriving", "home", "toPost", "toPlant", "fromPlant", "toDepot", "toSource", "toWork", "toStore", "toSite", "fetch", "haul"];
 
-const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
 /** null: nothing can be saved of it (its home is gone). */
 export function savedCitizen(e: unknown, placedIds: Set<number>): Citizen | null {

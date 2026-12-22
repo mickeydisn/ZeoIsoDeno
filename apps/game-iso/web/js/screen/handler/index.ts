@@ -2,20 +2,20 @@ import {
   FPS,
   infoCardPositions,
   tileInfo,
-} from "./handler-tiles.ts";
+} from "./handlerTiles.ts";
 import {
   assetGroups,
   assetPreview,
-} from "./handler-assets.ts";
-import { toolExecuted } from "./handler-tools.ts";
-import { potionDBSynced } from "./handler-potions.ts";
+} from "./handlerAssets.ts";
+import { toolExecuted } from "./handlerTools.ts";
+import { potionDBSynced } from "./handlerPotions.ts";
 import {
   itemsBoxCreated,
   itemsBoxUpdated,
   itemsBoxPicked,
   itemsBoxOverlayOpen,
   itemsBoxCleared,
-} from "./handler-itemsBox.ts";
+} from "./handlerItemsBox.ts";
 
 import {
   cellDetail,
@@ -23,9 +23,9 @@ import {
   regionTiles,
   syncStatus,
   worldReady,
-} from "./handler-worldView.ts";
+} from "./handlerWorldView.ts";
 
-import { bagChanged, gameError, inspected, newDay } from "./handler-world2d.ts";
+import { bagChanged, gameError, inspected, newDay } from "./handlerWorld2d.ts";
 
 // ----
 

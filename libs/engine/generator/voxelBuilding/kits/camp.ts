@@ -22,7 +22,7 @@ import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { bentStick } from "./hut.ts";
-import { earthHull } from "./dessin_outils.ts";
+import { earthHull } from "./dessinOutils.ts";
 import { capsule } from "./camp_capsule.ts";
 
 export const CAMP_DEFAULTS: ParamTree = {

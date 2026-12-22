@@ -6,7 +6,7 @@ An isometric tile game (Deno, TypeScript) and the editor apps that make its data
 @iso-engine/   what the game AND the editors need: pure TS, data formats, generators
 iso-game/    the running game (web worker side): world, map, tools, render
 iso-config/    the JSON the two read and the editors write
-apps/          the editors, the game page (apps/game-iso) and their servers
+apps/          the editors, the game (apps/game-3d), the 2D creative mode (apps/game-iso) and their servers
 libs/server/   server helpers for the apps (Deno-only)
 ```
 
@@ -31,7 +31,7 @@ the worker and its message protocol. It **calls** `@iso-engine/` generators and
 The testable rule: **a generator is a pure function
 `(config, seed, readonly view) → list of tile actions`, in `@iso-engine/`. The
 game owns only the adapter that applies the list.** The map generator already
-follows it (`libs/engine/map/`), and so does the city
+follows it (`libs/engine/generator/map/`), and so does the city
 (`planCity` in `libs/engine/generator/city/plan.ts` runs on a copy of the map,
 `iso-game/generators/city/cityAdapter.ts` draws the plan); the building generator does not
 yet (Review_02, Phase 14).

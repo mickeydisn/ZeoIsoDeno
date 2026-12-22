@@ -3,7 +3,7 @@
  * REAL rules. It prints every step that moved the game on (a building, a research, an objective, a new
  * citizen) and the dead times: more than 3 minutes of game time with none of them.
  *
- *   deno run -A apps/game-rules/tests/long_robot.ts [minutes]     (default 240 game minutes at most; the whole run takes about a minute)
+ *   deno run -A apps/game-rules/tests/longRobot.ts [minutes]     (default 240 game minutes at most; the whole run takes about a minute)
  *
  * It is a measuring stick like bot.ts: it asks only for what the rules allow, and when it has to wait
  * for the camp (planks, bricks...) it waits and says what for. The wait is what the dead times show.

@@ -5,8 +5,8 @@
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { tileRoof } from "./bourg.ts";
 import { rock, rod, rope } from "./camp.ts";
-import { barrel, box, cyl, ground, ladder, post, sack } from "./hameau_outils.ts";
-import { type AgePiece, awning, crate, flag, jar, stock, stoneBlock, tent, wheel } from "./age_tools.ts";
+import { barrel, box, cyl, ground, ladder, post, sack } from "./hameauOutils.ts";
+import { type AgePiece, awning, crate, flag, jar, stock, stoneBlock, tent, wheel } from "./ageTools.ts";
 
 /** Sorting warehouse 4 x 4: an open hall with a sailcloth roof at the back, four bins of sorted goods in front. */
 const entrepotTri: AgePiece = (rng, _hr, fill) => {

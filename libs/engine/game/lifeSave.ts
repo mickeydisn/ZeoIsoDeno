@@ -1,9 +1,8 @@
 /** Reading back the save fields of the life systems (all optional: an old save has none). */
-import { isObject } from "../core/json.ts";
+import { isObject, isNum } from "../core/json.ts";
 import type { LifePlaced, LifeState, QuarterPlan } from "./lifeTypes.ts";
 import type { Point, Stack } from "./types.ts";
 
-const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const stacks = (v: unknown): Stack[] =>
   (Array.isArray(v) ? v : []).filter((e) => isObject(e) && typeof e.id === "string" && isNum(e.n) && e.n > 0).map((e) => ({ id: e.id as string, n: Math.floor(e.n as number) }));
 const points = (v: unknown): Point[] => (Array.isArray(v) ? v : []).filter((p): p is Point => isObject(p) && isNum(p.x) && isNum(p.y));
