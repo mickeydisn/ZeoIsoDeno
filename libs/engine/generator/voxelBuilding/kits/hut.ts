@@ -4,9 +4,9 @@
  * (`tipi`); a dark doorway on the door side between two tusks, stones or bones
  * holding the hides down. It may be a little wider than its tile.
  */
-import { alignZ } from "../../voxelEnv/primitives.ts";
-import { pick, pickInt, subRng } from "../../voxelEnv/params.ts";
-import type { HullPrim, Primitive, Vec3 } from "../../voxelEnv/types.ts";
+import { alignZ } from "../../../asset/voxelEnv/primitives.ts";
+import { pick, pickInt, subRng } from "../../../asset/voxelEnv/params.ts";
+import type { HullPrim, Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 

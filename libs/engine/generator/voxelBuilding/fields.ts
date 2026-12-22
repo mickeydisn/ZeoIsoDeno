@@ -3,11 +3,11 @@
  * the archetype's defaults, with a help line by parameter name. The app's
  * inspector and the tests use it (getParam / setParam: voxelEnv/fields.ts).
  */
-import { FIELD_HELP, fieldsOf, type EnvFieldGroup } from "../voxelEnv/fields.ts";
+import { FIELD_HELP, fieldsOf, type EnvFieldGroup } from "../../asset/voxelEnv/fields.ts";
 import { BUILDING_ARCHETYPES } from "./archetypes.ts";
 
-export { getParam, setParam } from "../voxelEnv/fields.ts";
-export type { EnvField, EnvFieldGroup } from "../voxelEnv/fields.ts";
+export { getParam, setParam } from "../../asset/voxelEnv/fields.ts";
+export type { EnvField, EnvFieldGroup } from "../../asset/voxelEnv/fields.ts";
 
 /** Help of the building parameters (over the Voxel Environment's). Units: tiles, levels. */
 export const BUILDING_FIELD_HELP: Record<string, string> = {

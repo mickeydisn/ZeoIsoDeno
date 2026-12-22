@@ -5,10 +5,10 @@
  * `slab`, `rack`, `sticks`, `bones`) and any Voxel Environment model (`env:<model>`:
  * trees, crops, rocks), so the yards reuse the environment's assets.
  */
-import { scatter } from "../../voxelEnv/generators/plant.ts";
-import { modelPrims } from "../../voxelEnv/generate.ts";
-import { pick, pickInt, subRng } from "../../voxelEnv/params.ts";
-import type { Primitive } from "../../voxelEnv/types.ts";
+import { scatter } from "../../../asset/voxelEnv/generators/plant.ts";
+import { modelPrims } from "../../../asset/voxelEnv/generate.ts";
+import { pick, pickInt, subRng } from "../../../asset/voxelEnv/params.ts";
+import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { box } from "../parts.ts";
 import { bentStick } from "./hut.ts";
 import type { ParamTree, TileShape } from "../types.ts";

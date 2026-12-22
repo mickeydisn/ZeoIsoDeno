@@ -3,8 +3,8 @@
  * outside sides, a door on a door side, open on the inside sides, a flat slab
  * over the tile.
  */
-import { pick, sub, subRng } from "../../voxelEnv/params.ts";
-import type { Primitive } from "../../voxelEnv/types.ts";
+import { pick, sub, subRng } from "../../../asset/voxelEnv/params.ts";
+import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { isOuter } from "../edges.ts";
 import { box, turnPrim, WALL_DEFAULTS, wallAlongN, wallParams } from "../parts.ts";
 import type { ParamTree, TileShape } from "../types.ts";

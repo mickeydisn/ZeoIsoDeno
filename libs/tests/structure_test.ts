@@ -13,15 +13,6 @@ import { brokenImports } from "../../.agent/cleaner/check-deps.ts";
 const KNOWN: string[] = [
   "apps/asset-voxel-env/tools/format.ts  =>  iso-config/asset-voxel-env",
   "apps/generator-map/web/ui/assetThumbs.ts  =>  iso-game/render/asset/assetUtils.ts",
-  "libs/engine/asset/voxelBuilding/building.ts  =>  libs/engine/generator/building/generate/generator.ts",
-  "libs/engine/asset/voxelBuilding/building.ts  =>  libs/engine/generator/building/place.ts",
-  "libs/engine/asset/voxelBuilding/building.ts  =>  libs/engine/generator/building/types.ts",
-  "libs/engine/asset/voxelBuilding/edges.ts  =>  libs/engine/generator/building/config/labels.ts",
-  "libs/engine/asset/voxelBuilding/edges.ts  =>  libs/engine/generator/building/types.ts",
-  "libs/engine/asset/voxelBuilding/generate.ts  =>  libs/engine/generator/building/types.ts",
-  "libs/engine/asset/voxelBuilding/sheet.ts  =>  libs/engine/generator/building/types.ts",
-  "libs/engine/asset/voxelBuilding/storeys.ts  =>  libs/engine/generator/building/types.ts",
-  "libs/engine/asset/voxelBuilding/tests/voxelBuilding_test.ts  =>  libs/engine/generator/building/types.ts",
   // The tests of the buildings read the real files, in one place.
   "libs/engine/generator/building/tests/buildings.ts  =>  iso-config",
   "libs/engine/generator/building/tests/recipe_compile_test.ts  =>  iso-config",

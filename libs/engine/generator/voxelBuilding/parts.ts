@@ -4,8 +4,8 @@
  * storey, posts at the ends, seams, windows, a door). Built along the N side
  * (x from -0.5 to 0.5, the outside towards -y), then turned onto its side.
  */
-import { pick, pickInt, sub } from "../voxelEnv/params.ts";
-import type { BoxPrim, Primitive } from "../voxelEnv/types.ts";
+import { pick, pickInt, sub } from "../../asset/voxelEnv/params.ts";
+import type { BoxPrim, Primitive } from "../../asset/voxelEnv/types.ts";
 import { turnPoint } from "./edges.ts";
 import type { ParamTree, Vec3 } from "./types.ts";
 

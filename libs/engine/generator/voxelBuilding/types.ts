@@ -10,10 +10,10 @@
  * Frame: the map's own, as the Voxel Environment: x towards E, y towards S
  * (in tiles), z up (in levels); the origin is the centre of the tile, on the ground.
  */
-import type { ParamTree, Vec3 } from "../voxelEnv/types.ts";
+import type { ParamTree, Vec3 } from "../../asset/voxelEnv/types.ts";
 import type { Material } from "./materials.ts";
 
-export type { ParamTree, ParamValue, Vec3 } from "../voxelEnv/types.ts";
+export type { ParamTree, ParamValue, Vec3 } from "../../asset/voxelEnv/types.ts";
 
 /** The sides of a tile, as the building generator's faces: 0 N, 1 E, 2 S, 3 W. */
 export type Side = 0 | 1 | 2 | 3;

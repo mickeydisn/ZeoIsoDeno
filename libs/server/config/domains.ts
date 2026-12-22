@@ -42,7 +42,7 @@ import {
   formatModel as formatVoxelModel,
   formatSheet as formatVoxelSheet,
 } from "@iso-engine/asset/voxelEnv/conf.ts";
-import { checkKit, formatKit } from "@iso-engine/asset/voxelBuilding/conf.ts";
+import { checkKit, formatKit } from "@iso-engine/generator/voxelBuilding/conf.ts";
 import { formatPhase, phaseShape } from "@iso-engine/game/phases.ts";
 import { checkBuilding, checkGraph, checkKit2d, formatBuilding, formatGraph, formatKit2d } from "@iso-engine/generator/building/assemble/conf.ts";
 import type { DomainHandler, DomainHandlers } from "./store.ts";

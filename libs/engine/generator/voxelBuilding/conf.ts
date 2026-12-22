@@ -7,7 +7,7 @@
  */
 import { isObject } from "../../core/json.ts";
 import { VOXEL_BUILDING_CONF_VERSION } from "../../config/paths.ts";
-import { checkTree, formatTree, inlineTree, orderedKeys } from "../voxelEnv/conf.ts";
+import { checkTree, formatTree, inlineTree, orderedKeys } from "../../asset/voxelEnv/conf.ts";
 import { BUILDING_ARCHETYPES } from "./archetypes.ts";
 import { isMaterial, type Material, MATERIALS } from "./materials.ts";
 import type { KitConf, LayerLook, LookConf, LookPalette, ParamTree, Storeys, TileLook } from "./types.ts";

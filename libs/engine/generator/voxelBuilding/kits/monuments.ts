@@ -4,7 +4,7 @@
  * l'origine au centre de l'emprise, rien ne dépasse de la grille. Pas de disque de terre :
  * le bâtiment pose sur un socle de pierre. Les rôles « fire » et « flame » deviennent de vraies flammes.
  */
-import type { Primitive } from "../../voxelEnv/types.ts";
+import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree } from "../types.ts";
 import { rod } from "./camp.ts";
 import { box, cyl, gable, mirrored, post, smoke, trunk, type Rng } from "./hameau_outils.ts";

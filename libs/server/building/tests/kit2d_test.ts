@@ -3,7 +3,7 @@ import { assert, assertEquals } from "@std/assert";
 import type { ConfigChange } from "@iso-engine/config/types.ts";
 import type { BuildingKit } from "@iso-engine/generator/building/assemble/types.ts";
 import { decodePng } from "@iso-engine/raster/png.ts";
-import { defaultKit } from "@iso-engine/asset/voxelBuilding/conf.ts";
+import { defaultKit } from "@iso-engine/generator/voxelBuilding/conf.ts";
 import { CONFIG_HANDLERS } from "../../config/domains.ts";
 import { ConfigPipeline } from "../../config/pipeline.ts";
 import { ConfigStore } from "../../config/store.ts";

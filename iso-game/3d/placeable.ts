@@ -15,11 +15,11 @@
  * Pur : ni DOM, ni Deno, ni Math.random. Les données viennent de `placeableData.ts`
  * (les mêmes que les JSON de `iso-config/batiments-posables/`).
  */
-import { planTiles, tileFaces, facesMesh } from "@iso-engine/asset/voxelBuilding/generate.ts";
-import { turnPoint } from "@iso-engine/asset/voxelBuilding/edges.ts";
-import { materialId } from "@iso-engine/asset/voxelBuilding/materials.ts";
-import { fillLevel } from "@iso-engine/asset/voxelBuilding/kits/camp.ts";
-import type { ColoredFace, LookConf, ParamTree, Vec3 } from "@iso-engine/asset/voxelBuilding/types.ts";
+import { planTiles, tileFaces, facesMesh } from "@iso-engine/generator/voxelBuilding/generate.ts";
+import { turnPoint } from "@iso-engine/generator/voxelBuilding/edges.ts";
+import { materialId } from "@iso-engine/generator/voxelBuilding/materials.ts";
+import { fillLevel } from "@iso-engine/generator/voxelBuilding/kits/camp.ts";
+import type { ColoredFace, LookConf, ParamTree, Vec3 } from "@iso-engine/generator/voxelBuilding/types.ts";
 import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
 import type { BuildingMesh } from "./buildings.ts";
 import { AGE2, PIECE_TILE, PLACEABLE_DATA, PLACEABLES, type PlaceableData, type PlaceableDef } from "./placeableData.ts";

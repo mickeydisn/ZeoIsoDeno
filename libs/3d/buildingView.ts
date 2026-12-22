@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
 /** A building in 3D in a page, with an orbit camera. Loaded on demand by the building tools (`import()`). */
-import { buildingFaces } from "@iso-engine/asset/voxelBuilding/building.ts";
-import { facesMesh } from "@iso-engine/asset/voxelBuilding/generate.ts";
-import type { ColoredFace, KitConf, LookConf } from "@iso-engine/asset/voxelBuilding/types.ts";
+import { buildingFaces } from "@iso-engine/generator/voxelBuilding/building.ts";
+import { facesMesh } from "@iso-engine/generator/voxelBuilding/generate.ts";
+import type { ColoredFace, KitConf, LookConf } from "@iso-engine/generator/voxelBuilding/types.ts";
 import type { ModelConf } from "@iso-engine/asset/voxelEnv/types.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import { EnvOrbitView } from "./voxelEnvThree.ts";

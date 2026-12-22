@@ -15,7 +15,7 @@ import { AXIS_VALUES, type Axes, axesText, recipeFromAxes } from "../recipe/axes
 import { pairwiseAxes } from "../recipe/pairwise.ts";
 import { type Catalogue, catalogueRecipes, lookName } from "../recipe/catalogue.ts";
 import { generateWithRetries, withSteps } from "../place.ts";
-import { sideKind, tileShape } from "../../../asset/voxelBuilding/edges.ts";
+import { sideKind, tileShape } from "../../voxelBuilding/edges.ts";
 import { baseEdgeType } from "../config/labels.ts";
 import { edgeColor } from "../config/colors.ts";
 import { mineLooks, roleOf } from "../recipe/mine.ts";

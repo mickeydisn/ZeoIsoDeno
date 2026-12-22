@@ -41,7 +41,7 @@ cannot be checked. That is the "be smart" part.
 | Fact | Where | Consequence |
 | --- | --- | --- |
 | Edge type = text after the first `_` | `config/labels.ts` | New labels like `H_l-c` keep layer `H`. |
-| 3D reads the type: `out`, `outD`, `l`/`r` (along), anything else = open | `libs/engine/asset/voxelBuilding/edges.ts` `sideKind` | `l-c` would be read as "open": the 3D needs the **base type** (part before `-`). |
+| 3D reads the type: `out`, `outD`, `l`/`r` (along), anything else = open | `libs/engine/generator/voxelBuilding/edges.ts` `sideKind` | `l-c` would be read as "open": the 3D needs the **base type** (part before `-`). |
 | Edge colours are keyed by type | `config/colors.ts` | Same: use the base type. |
 | Layer names: letters, digits, `-`, no `_` | `config/compose.ts` | Layers `H1`, `H2`, `F1`, `F2` are fine. |
 | A file = layout + look; `<layout>_<look>.json`; the Building Asset Editor owns `variants`, `pick`, `empty`, `rgb`, `rgbT`, `sizes`, `layerTint` | `apps/generator-building-asset/README.md`, `assets/model.ts` (`keepDrawings`, `DRAWING_KEYS`) | A look = the layout file + drawing fields. Re-generating a layout must keep the drawing (reuse `keepDrawings`). |
@@ -49,7 +49,7 @@ cannot be checked. That is the "be smart" part.
 | A check already exists: placement over many seeds per size | `assets/health.ts`, `deno task building:check` | Reuse it as the acceptance gate. |
 | banana3 sheets: 4 directions × N rows (Wall-A/B 12, Roof-A/B/C/Dome 12, Fence-A/B/C 10, Walk-Door 6, Wall-Cube 7, TunnelPath 20, TunnelTJoin 10, TunnelCorner 5, TunnelDoor 4, TunnelXJoin 1), labels `Wall-A_005` | `iso-config/asset-manager/*.json` | A look picks `key` + `keyR` (direction) + `h` (storey). |
 | Existing configs already hold good picks (e.g. `arcology_a` HouseWall = `Wall-A_002`/`004` at h 0..2 + `Roof-C_006`, keyR 1/3) | `iso-config/building-config/*.json` | Mine them to learn which row/keyR fits which tile role. |
-| Uncommitted work in progress on voxel-building | `libs/engine/asset/voxelBuilding/`, `apps/asset-voxel-building/` | Touch only `sideKind` (one line) and agree on it. |
+| Uncommitted work in progress on voxel-building | `libs/engine/generator/voxelBuilding/`, `apps/asset-voxel-building/` | Touch only `sideKind` (one line) and agree on it. |
 
 ---
 

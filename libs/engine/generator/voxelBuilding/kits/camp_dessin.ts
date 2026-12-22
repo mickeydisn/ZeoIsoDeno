@@ -7,9 +7,9 @@
  * Le « devant » des objets (visages du totem, entrée) regarde vers +y, vers la caméra du jeu.
  * Matières : voir wallFx.ts (stripped, paint, skin, dryrock, wicker, soil).
  */
-import { alignZ } from "../../voxelEnv/primitives.ts";
-import { pick, subRng } from "../../voxelEnv/params.ts";
-import type { Primitive, Vec3 } from "../../voxelEnv/types.ts";
+import { alignZ } from "../../../asset/voxelEnv/primitives.ts";
+import { pick, subRng } from "../../../asset/voxelEnv/params.ts";
+import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { bentStick } from "./hut.ts";

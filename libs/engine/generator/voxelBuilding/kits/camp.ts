@@ -15,9 +15,9 @@
  * Repère : x vers l'est, y vers le sud, z vers le haut ; l'origine est le centre de l'emprise.
  * Formes rondes seulement : troncs, blobs de pierre, cordes qui pendent.
  */
-import { alignZ } from "../../voxelEnv/primitives.ts";
-import { pick, pickInt, subRng } from "../../voxelEnv/params.ts";
-import type { Primitive, Vec3 } from "../../voxelEnv/types.ts";
+import { alignZ } from "../../../asset/voxelEnv/primitives.ts";
+import { pick, pickInt, subRng } from "../../../asset/voxelEnv/params.ts";
+import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { bentStick } from "./hut.ts";

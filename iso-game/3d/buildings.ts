@@ -8,10 +8,10 @@
  */
 import { generateWithRetries, withSteps } from "@iso-engine/generator/building/place.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
-import { cellsFaces, type LayoutCell, layoutCells } from "@iso-engine/asset/voxelBuilding/building.ts";
-import { facesMesh } from "@iso-engine/asset/voxelBuilding/generate.ts";
-import { materialId } from "@iso-engine/asset/voxelBuilding/materials.ts";
-import type { ColoredFace, KitConf, LookConf } from "@iso-engine/asset/voxelBuilding/types.ts";
+import { cellsFaces, type LayoutCell, layoutCells } from "@iso-engine/generator/voxelBuilding/building.ts";
+import { facesMesh } from "@iso-engine/generator/voxelBuilding/generate.ts";
+import { materialId } from "@iso-engine/generator/voxelBuilding/materials.ts";
+import type { ColoredFace, KitConf, LookConf } from "@iso-engine/generator/voxelBuilding/types.ts";
 import type { ModelConf } from "@iso-engine/asset/voxelEnv/types.ts";
 import type { BuildingMaker, MapCityWorld } from "@iso-engine/generator/city/mapWorld.ts";
 import type { CityConf } from "@iso-engine/generator/city/conf.ts";

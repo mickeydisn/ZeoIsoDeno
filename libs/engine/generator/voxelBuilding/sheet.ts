@@ -6,9 +6,9 @@
  */
 import { Raster } from "../../raster/raster.ts";
 import { ASSET_CELL_H, ASSET_CELL_W, ASSET_DIRS_4 } from "../../config/paths.ts";
-import { renderDirections } from "../voxelEnv/sheet.ts";
-import type { EnvView, ModelConf } from "../voxelEnv/types.ts";
-import type { BuildingConfig } from "../../generator/building/types.ts";
+import { renderDirections } from "../../asset/voxelEnv/sheet.ts";
+import type { EnvView, ModelConf } from "../../asset/voxelEnv/types.ts";
+import type { BuildingConfig } from "../building/types.ts";
 import { facesMesh, planTiles, sliceCount, sliceFaces, tileFaces, type TilePlan } from "./generate.ts";
 import type { ColoredFace, KitConf, LookConf, LookRow } from "./types.ts";
 

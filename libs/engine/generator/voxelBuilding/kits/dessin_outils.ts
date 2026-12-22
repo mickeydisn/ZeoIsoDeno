@@ -4,8 +4,8 @@
  * Each function returns primitives in the frame of the footprint: x east, y south, z up, origin at the centre.
  * Nothing here is round and clean on purpose: radii, heights and angles all wander a little.
  */
-import { alignZ } from "../../voxelEnv/primitives.ts";
-import type { Primitive, Vec3 } from "../../voxelEnv/types.ts";
+import { alignZ } from "../../../asset/voxelEnv/primitives.ts";
+import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 
 export type Rng = () => number;
 

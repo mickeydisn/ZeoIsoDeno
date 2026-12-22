@@ -4,7 +4,7 @@
  * that draws nothing in 2D, or inside the building (no outside side: its roof
  * must meet the walls' around it), takes the highest of its layer.
  */
-import type { TileDef } from "../../generator/building/types.ts";
+import type { TileDef } from "../building/types.ts";
 import { isOuter, sideKind } from "./edges.ts";
 
 /** The storeys a tile's 2D drawing shows, or undefined when it draws no roof and no wall. */

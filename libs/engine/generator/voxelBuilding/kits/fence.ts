@@ -3,8 +3,8 @@
  * plinth with its band, posts at the ends and every `every` tiles, and the
  * filling: `rails`, `panel` (solid, with a band), `mesh` (a grid) or `bars`.
  */
-import { pick, pickInt, sub, subRng } from "../../voxelEnv/params.ts";
-import type { Primitive } from "../../voxelEnv/types.ts";
+import { pick, pickInt, sub, subRng } from "../../../asset/voxelEnv/params.ts";
+import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { isOuter } from "../edges.ts";
 import { box, turnPrim } from "../parts.ts";
 import type { ParamTree, TileShape } from "../types.ts";

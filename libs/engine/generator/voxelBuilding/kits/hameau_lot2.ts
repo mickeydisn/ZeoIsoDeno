@@ -3,7 +3,7 @@
  * fosse à goudron 2×2, glaisière 3×3, poste de cueillette du lin 2×2, résinier 2×2.
  * Mêmes conventions que hameau.ts (repère, emprise, `fill` = tas de sortie).
  */
-import type { Primitive } from "../../voxelEnv/types.ts";
+import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree } from "../types.ts";
 import { bundle, rock, rod } from "./camp.ts";
 import { barrel, barrow, board, box, cyl, gable, heap, moved, pad, post, smoke, trunk, turned, type Rng } from "./hameau_outils.ts";

@@ -19,7 +19,7 @@
  */
 import { assetLabelsOf, itemAsset } from "../asset/assetLabel.ts";
 import { summarize } from "../asset/composer/summary.ts";
-import { kit2dName, kitEnvModels, VOXEL_KIT_GEN_DIR } from "../asset/voxelBuilding/relations.ts";
+import { kit2dName, kitEnvModels, VOXEL_KIT_GEN_DIR } from "../generator/voxelBuilding/relations.ts";
 import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../config/paths.ts";
 import { ConfigGraph, type ConfigKey, configKey, type ConfigReads, type GraphEntry } from "../config/relations.ts";
 import { cleanRel } from "../core/path.ts";

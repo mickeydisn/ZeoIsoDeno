@@ -8,11 +8,11 @@
  *
  * The 2D building config is read, never written.
  */
-import { ARCHETYPES as ENV_ARCHETYPES } from "../voxelEnv/archetypes.ts";
-import { hashName, mergeParams, pick, sub, subRng } from "../voxelEnv/params.ts";
-import { facesToMesh, hexColor, MISSING_COLOR, modelFaces } from "../voxelEnv/stylize.ts";
-import type { EnvMesh, ModelConf } from "../voxelEnv/types.ts";
-import type { BuildingConfig, TileDef } from "../../generator/building/types.ts";
+import { ARCHETYPES as ENV_ARCHETYPES } from "../../asset/voxelEnv/archetypes.ts";
+import { hashName, mergeParams, pick, sub, subRng } from "../../asset/voxelEnv/params.ts";
+import { facesToMesh, hexColor, MISSING_COLOR, modelFaces } from "../../asset/voxelEnv/stylize.ts";
+import type { EnvMesh, ModelConf } from "../../asset/voxelEnv/types.ts";
+import type { BuildingConfig, TileDef } from "../building/types.ts";
 import { BUILDING_ARCHETYPES } from "./archetypes.ts";
 import { tileShape } from "./edges.ts";
 import { MAX_VARIANTS } from "./conf.ts";

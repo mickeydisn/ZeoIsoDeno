@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
-import type { BuildingConfig, Face, TileDef } from "../../../generator/building/types.ts";
+import type { BuildingConfig, Face, TileDef } from "../../building/types.ts";
 import { BUILDING_ARCHETYPES } from "../archetypes.ts";
 import { checkKit, checkLook, defaultKit, defaultLook, formatKit, formatLook } from "../conf.ts";
 import { tileShape, turnPoint } from "../edges.ts";

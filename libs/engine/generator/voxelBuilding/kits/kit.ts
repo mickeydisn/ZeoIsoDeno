@@ -1,5 +1,5 @@
 /** The interface of a building archetype: what a kit's `archetype` names. */
-import type { ModelConf, Primitive } from "../../voxelEnv/types.ts";
+import type { ModelConf, Primitive } from "../../../asset/voxelEnv/types.ts";
 import type { Material } from "../materials.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 

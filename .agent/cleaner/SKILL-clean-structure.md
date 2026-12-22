@@ -96,7 +96,7 @@ What is 2D and what is 3D:
 - **The test:** delete `libs/3d/`, `iso-game/3d/`, the two 3D apps and `iso-config/3d-*`. The 2D
   game, the 2D apps and the sprite pipeline must still type-check, start and
   pass their tests. Whatever breaks was a 2D → 3D link.
-- **Voxel is a 2D asset source.** `libs/engine/asset/voxelEnv`, `voxelBuilding`
+- **Voxel is a 2D asset source.** `libs/engine/asset/voxelEnv`, `libs/engine/generator/voxelBuilding`
   and the configs `asset-voxel-*` make the 2D sprite PNG (`VoxTree`,
   `vb_*.png`) with pure code, no three.js: they are **2D** and keep their
   names. The 3D world may read the same models directly.

@@ -4,11 +4,11 @@
  * drawn with its tile type's faces, turned with the cell and moved to it. For
  * the app's 3D view, and later game-world3d.
  */
-import { generateLayout, type GenerationSuccess } from "../../generator/building/generate/generator.ts";
-import { withSteps } from "../../generator/building/place.ts";
-import type { BuildingConfig } from "../../generator/building/types.ts";
-import type { ModelConf } from "../voxelEnv/types.ts";
-import { hashName } from "../voxelEnv/params.ts";
+import { generateLayout, type GenerationSuccess } from "../building/generate/generator.ts";
+import { withSteps } from "../building/place.ts";
+import type { BuildingConfig } from "../building/types.ts";
+import type { ModelConf } from "../../asset/voxelEnv/types.ts";
+import { hashName } from "../../asset/voxelEnv/params.ts";
 import { turnPoint } from "./edges.ts";
 import { planTiles, tileFaces } from "./generate.ts";
 import type { ColoredFace, KitConf, LookConf, Vec3 } from "./types.ts";

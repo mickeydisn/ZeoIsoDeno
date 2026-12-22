@@ -4,8 +4,8 @@
  * (comme celles de camp.ts) dans le repère de l'emprise : x vers l'est, y vers le sud, z vers le haut,
  * origine au centre de l'emprise.
  */
-import { alignZ } from "../../voxelEnv/primitives.ts";
-import type { Primitive, Vec3 } from "../../voxelEnv/types.ts";
+import { alignZ } from "../../../asset/voxelEnv/primitives.ts";
+import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import { rock, rod } from "./camp.ts";
 import { earthHull } from "./dessin_outils.ts";
 

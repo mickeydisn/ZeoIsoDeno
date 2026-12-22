@@ -139,6 +139,10 @@ the caller"). Nothing else in the engine may name a canvas.
 After this step `libs/engine/` has no cycle between domains. Add `registry`
 and the moved folders to `ENGINE_LAYER` in `check-deps.ts`.
 
+**Done (22/12/2026), voxelBuilding.** `asset/voxelBuilding/` moved to `generator/voxelBuilding/`
+(26 files, imports only; the 3D side had its import paths changed too). `voxelEnv` stays in
+`asset/`: no rule needs the move (it imports no higher layer). check-deps: 9 upward imports gone.
+
 ---
 
 ## Step 7. Generic libs know no domain (R10)

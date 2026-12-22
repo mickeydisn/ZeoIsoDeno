@@ -67,11 +67,11 @@ import { checkModel, checkSheet } from "@iso-engine/asset/voxelEnv/conf.ts";
 import { renderSheet as renderVoxelSheet } from "@iso-engine/asset/voxelEnv/sheet.ts";
 import { sheetOutput } from "@iso-engine/asset/voxelEnv/exports.ts";
 import type { ModelConf } from "@iso-engine/asset/voxelEnv/types.ts";
-import { checkKit } from "@iso-engine/asset/voxelBuilding/conf.ts";
-import { colorSets } from "@iso-engine/asset/voxelBuilding/relations.ts";
+import { checkKit } from "@iso-engine/generator/voxelBuilding/conf.ts";
+import { colorSets } from "@iso-engine/generator/voxelBuilding/relations.ts";
 import { kit2dOutput, renderKitSheet } from "@iso-engine/generator/building/assemble/kit2d.ts";
 import { readLibrary } from "@iso-engine/generator/building/assemble/library.ts";
-import { kitEnvModels } from "@iso-engine/asset/voxelBuilding/relations.ts";
+import { kitEnvModels } from "@iso-engine/generator/voxelBuilding/relations.ts";
 
 /** Bumped when a renderer changes: every output is rendered again. */
 export const RENDER_VERSION = 1;

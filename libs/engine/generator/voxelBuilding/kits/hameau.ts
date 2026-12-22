@@ -11,8 +11,8 @@
  * Vus de dessus, à 40-64 px la case, les gros objets se lisent sans texte ; pas de couleur vive,
  * sauf la braise et la flamme (matière `fire`, que la page remplace par de vraies flammes).
  */
-import { hashName, pick, subRng } from "../../voxelEnv/params.ts";
-import type { Primitive, Vec3 } from "../../voxelEnv/types.ts";
+import { hashName, pick, subRng } from "../../../asset/voxelEnv/params.ts";
+import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { bundle, log, rock, rod, rope } from "./camp.ts";

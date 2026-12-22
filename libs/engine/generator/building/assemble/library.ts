@@ -3,8 +3,8 @@
  * building assembled. The server (from the config store), the 3D world (from the server) and the tests read them here.
  * Pure: `files` are parsed JSON by name.
  */
-import { checkKit } from "../../../asset/voxelBuilding/conf.ts";
-import type { LookConf } from "../../../asset/voxelBuilding/types.ts";
+import { checkKit } from "../../voxelBuilding/conf.ts";
+import type { LookConf } from "../../voxelBuilding/types.ts";
 import type { BuildingConfig } from "../types.ts";
 import { assembleBuilding, assembleLook, type BuildingParts } from "./assemble.ts";
 import { checkBuilding, type Checked, checkGraph, checkKit2d } from "./conf.ts";

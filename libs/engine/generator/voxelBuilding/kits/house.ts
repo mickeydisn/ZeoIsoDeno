@@ -12,8 +12,8 @@
  * piece of roof is an intersection of planes: a convex `hull`. A notch is a max:
  * the union of two hulls (2^n for n notches).
  */
-import { pick, pickInt, sub, subRng } from "../../voxelEnv/params.ts";
-import type { HullPrim, Primitive } from "../../voxelEnv/types.ts";
+import { pick, pickInt, sub, subRng } from "../../../asset/voxelEnv/params.ts";
+import type { HullPrim, Primitive } from "../../../asset/voxelEnv/types.ts";
 import { isOuter, SIDE_NORMAL } from "../edges.ts";
 import { box, turnPrim, WALL_DEFAULTS, wallAlongN, wallParams } from "../parts.ts";
 import type { ParamTree, TileShape } from "../types.ts";
