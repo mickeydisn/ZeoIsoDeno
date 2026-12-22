@@ -4,6 +4,7 @@
  * Needs ffmpeg in the PATH (textures reduced and written in webp). See iso-config/3d-people/README.md.
  */
 import * as THREE from "three";
+import { PEOPLE_DIR } from "@iso-engine/config/paths.ts";
 import { loadModel, type Primitive } from "./gltf.ts";
 import { cut, join, rebind } from "./mesh.ts";
 import { hung, layer, places } from "./garments.ts";
@@ -16,7 +17,7 @@ import type { PeopleFile, Sex } from "../../../../libs/3d/character/people/forma
 
 const [packs] = Deno.args;
 if (!packs) throw new Error("usage: convert.ts <folder of the unpacked packs>");
-const OUT = new URL("../../../../iso-config/3d-people/", import.meta.url);
+const OUT = new URL(`../../../../${PEOPLE_DIR}/`, import.meta.url);
 const outPath = (name: string) => decodeURIComponent(new URL(name, OUT).pathname).replace(/^\/([A-Za-z]:)/, "$1");
 
 /** The folder of a pack (each zip holds one folder in one folder). */

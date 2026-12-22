@@ -1,8 +1,9 @@
 /** The files of the people: licence, budget, every piece at three details and every clip whole. */
 import { assert, assertEquals } from "@std/assert";
+import { PEOPLE_DIR } from "../../engine/config/paths.ts";
 import type { PeopleFile } from "../character/people/format.ts";
 
-const DIR = new URL("../../../iso-config/3d-people/", import.meta.url);
+const DIR = new URL(`../../../${PEOPLE_DIR}/`, import.meta.url);
 const file: PeopleFile = JSON.parse(await Deno.readTextFile(new URL("people.json", DIR)));
 const size = (await Deno.stat(new URL("people.bin", DIR))).size;
 

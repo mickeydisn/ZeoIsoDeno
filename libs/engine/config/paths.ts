@@ -13,6 +13,8 @@ export const SERVER_PORT = 8090;
 
 /** Configuration root. */
 export const CONF_DIR = "iso-config";
+/** The people of the 3D game: meshes, clips, textures (apps/game-3d/tools/people writes them). */
+export const PEOPLE_DIR = `${CONF_DIR}/3d-people`;
 /** Game sounds: one recipe of the Atelier de sons per sound. */
 export const SOUND_CONF_DIR = `${CONF_DIR}/game-sounds`;
 /** Asset sheet configs: one JSON file per asset group (one PNG sheet). */
