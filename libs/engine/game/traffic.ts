@@ -12,6 +12,7 @@ import type { GameState, Point, Rules } from "./types.ts";
 
 /** A jam never slows the carriers below this share of their pace. */
 export const JAM_MIN = 0.4;
+const LOADS = new WeakMap<Rules, boolean>();
 
 /** 1, or less when the tile carries more than its kind holds. */
 export function jamFactor(s: GameState, rules: Rules, key: string): number {
@@ -24,6 +25,9 @@ export function jamFactor(s: GameState, rules: Rules, key: string): number {
 
 /** How many times the normal load a trip over this route carries: the weakest tile decides. */
 export function loadFactor(s: GameState, rules: Rules, route: readonly Point[] | null): number {
+  let loads = LOADS.get(rules);
+  if (loads === undefined) LOADS.set(rules, loads = Object.values(rules.settings.pathKinds).some((k) => (k.load ?? 1) > 1));
+  if (!loads) return 1;
   let best = 0;
   // the ends are the middles of the buildings: only the tiles between them count
   for (const p of route?.slice(1, -1) ?? []) {

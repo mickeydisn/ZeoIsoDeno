@@ -9,10 +9,15 @@ import { stepPorter } from "./porters.ts";
 import { powerFactor } from "./power.ts";
 import { buildOf } from "./rules.ts";
 import { addTo } from "./walking.ts";
-import type { GameState } from "./types.ts";
+import type { GameState, Rules } from "./types.ts";
+
+const USES = new WeakMap<Rules, boolean>();
 
 export function stepRobots(c: Ctx, dt: number) {
   const { s, rules } = c;
+  let uses = USES.get(rules);
+  if (uses === undefined) USES.set(rules, uses = rules.builds.some((b) => b.robots));
+  if (!uses && !s.robots) return;
   const relays = s.placed.filter((p) => p.built && buildOf(rules, p.build)?.robots && !isOff(p));
   if (!relays.length && !s.robots) return;
   const robots = s.robots ??= [];
