@@ -6,7 +6,8 @@ import { WAGON_CAP } from "@iso-engine/game/trainCargo.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import type { Train } from "@iso-engine/game/trainTypes.ts";
 import { along } from "./trainCurve.ts";
-import { box, type Car, fill, locomotiveCar, METAL, wagonCar } from "./trainModels.ts";
+import { type Car, fill, locomotiveCar, PIVOT, wagonCar } from "./trainModels.ts";
+import { stationModel } from "./trainStation.ts";
 import { trackGroup } from "./trainTrack.ts";
 
 const PUFFS = 90, LIFE = 2.4;
@@ -95,12 +96,11 @@ export class TrainView {
       // the platform behind the track, so it hides no train
       const flat = s.paths[`${st.x + 1},${st.y}`] || s.paths[`${st.x - 1},${st.y}`];
       g.position.set(x, this.y(x, z), z);
-      g.rotation.y = flat ? Math.PI / 2 : 0;
-      box(g, 0x6d665c, 0.55, 0.14, 2.6, flat ? 0.82 : -0.82, 0.07, 0);
-      box(g, METAL.ochre, 0.08, 0.02, 2.6, flat ? 0.58 : -0.58, 0.15, 0);
-      for (const dz of [-1, 1]) box(g, METAL.dark, 0.07, 1.1, 0.07, flat ? 0.95 : -0.95, 0.55, dz * 0.7);
+      const model = stationModel();
+      model.rotation.y = flat ? Math.PI / 2 : Math.PI;
+      g.add(model);
       const name = sign(st.name);
-      name.position.set(flat ? 0.95 : -0.95, 1.3, 0);
+      name.position.set(flat ? 0 : -0.95, 1.65, flat ? -0.95 : 0);
       g.add(name);
       this.stations.add(g);
     }
@@ -122,11 +122,15 @@ export class TrainView {
     else v.way += Math.max(0, v.at - before);
     v.cars.forEach((car, i) => {
       // the two bogies of the car, then the car between them
-      const front = along(t.tiles, v!.at - i * CAR - 0.3), back = along(t.tiles, v!.at - i * CAR - CAR + 0.3);
+      const pivot = i ? PIVOT : 0.7, mid = v!.at - i * CAR - CAR / 2;
+      const front = along(t.tiles, mid + pivot), back = along(t.tiles, mid - pivot);
       const x = (front.x + back.x) / 2, z = (front.z + back.z) / 2;
       const fy = this.y(front.x, front.z), by = this.y(back.x, back.z);
       car.group.position.set(x, (fy + by) / 2 + 0.115, z);
-      car.group.rotation.set(-Math.atan2(fy - by, CAR - 0.6), Math.atan2(front.x - back.x, front.z - back.z), 0, "YXZ");
+      const yaw = Math.atan2(front.x - back.x, front.z - back.z);
+      car.group.rotation.set(-Math.atan2(fy - by, 2 * pivot), yaw, 0, "YXZ");
+      // each bogie turns with its own piece of track
+      car.bogies.forEach((b, j) => (b.rotation.y = (j ? back : front).yaw - yaw));
       for (const w of car.wheels) w.rotation.x = v!.way / (w.position.y || 0.2);
       car.rods.forEach((r, j) => {
         const a = v!.way / 0.21 + (j % 2) * Math.PI / 2;
