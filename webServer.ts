@@ -167,9 +167,8 @@ app.use(worldRouter.routes());
 app.use(worldRouter.allowedMethods());
 // The 3D, only if it is there:  /game-world3d/  (settings of the 3D render)  and  /game-3d/  (the game)
 if (await Deno.stat(new URL("./apps/game-3d/serve.ts", import.meta.url)).catch(() => null)) {
-  const { world3dRouter } = await import("./apps/game-world3d/serve.ts");
-  const { game3dRouter } = await import("./apps/game-3d/serve.ts");
-  for (const r of [world3dRouter, game3dRouter]) {
+  const { routers3d } = await import("./serve3d.ts");
+  for (const r of routers3d) {
     app.use(r.routes());
     app.use(r.allowedMethods());
   }

@@ -61,22 +61,6 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Game",
   },
   {
-    id: "game-3d",
-    icon: "🎮",
-    name: "Game 3D",
-    path: "/game-3d/",
-    hint: "The game in 3D",
-    section: "Game",
-  },
-  {
-    id: "game-world3d",
-    icon: "🏔️",
-    name: "3D Render",
-    path: "/game-world3d/",
-    hint: "How the 3D world is drawn: ground, light, effects, with a free camera",
-    section: "Game Engine Config",
-  },
-  {
     id: "asset-manager",
     icon: "🗂️",
     name: "Asset Manager",
@@ -191,6 +175,16 @@ export const APP_LINKS: readonly AppLink[] = [
   },
 ];
 
+/** The 3D links, served only when the 3D is there (serve3d.ts). */
+export const MENU_3D_PATH = "/apps/menu-3d.json";
+
+/** APP_LINKS, with the links of the 3D after the game's when the server has it. */
+export async function allAppLinks(): Promise<readonly AppLink[]> {
+  const extra: AppLink[] = await fetch(appHref(MENU_3D_PATH)).then((r) => r.ok ? r.json() : [], () => []);
+  const at = APP_LINKS.findIndex((a) => a.id === "game-world") + 1;
+  return [...APP_LINKS.slice(0, at), ...extra, ...APP_LINKS.slice(at)];
+}
+
 /** URL of an app: same origin on the main server, else the main server's port. */
 export function appHref(
   path: string,
@@ -262,26 +256,31 @@ export function mountAppNav(current: string): void {
     ),
     h("span", { class: "app-link-name" }, HOME_LINK.name),
   ));
-  for (const section of APP_SECTIONS) {
-    menu.append(h("div", { class: "app-nav-sec" }, section));
-    for (const app of APP_LINKS.filter((a) => a.section === section)) {
-      const isCurrent = app.id === current;
-      menu.append(h(
-        "a",
-        {
-          class: isCurrent ? "app-link is-current" : "app-link",
-          href: isCurrent ? "./" : appHref(app.path),
-          attrs: isCurrent ? { "aria-current": "page" } : {},
-        },
-        h(
-          "span",
-          { class: "app-link-icon", attrs: { "aria-hidden": "true" } },
-          app.icon,
-        ),
-        h("span", { class: "app-link-name" }, app.name),
-      ));
+  const fill = (links: readonly AppLink[]) => {
+    menu.querySelectorAll(":scope > :not(.app-link-home)").forEach((el) => el.remove());
+    for (const section of APP_SECTIONS) {
+      menu.append(h("div", { class: "app-nav-sec" }, section));
+      for (const app of links.filter((a) => a.section === section)) {
+        const isCurrent = app.id === current;
+        menu.append(h(
+          "a",
+          {
+            class: isCurrent ? "app-link is-current" : "app-link",
+            href: isCurrent ? "./" : appHref(app.path),
+            attrs: isCurrent ? { "aria-current": "page" } : {},
+          },
+          h(
+            "span",
+            { class: "app-link-icon", attrs: { "aria-hidden": "true" } },
+            app.icon,
+          ),
+          h("span", { class: "app-link-name" }, app.name),
+        ));
+      }
     }
-  }
+  };
+  fill(APP_LINKS);
+  void allAppLinks().then(fill);
 
   const nav = h(
     "nav",
