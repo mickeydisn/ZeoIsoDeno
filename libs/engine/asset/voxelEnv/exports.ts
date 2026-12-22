@@ -49,7 +49,7 @@ export function composerConfigFor(sheets: SheetConf[], dir = VOXEL_ENV_GEN_DIR) 
   };
 }
 
-/** The Asset Manager config of a sheet's export: one image per row, its label, row by row. */
+/** The Asset Manager config of a sheet's export: one image per row that is not switched off, its label. */
 export function assetConfigFor(sheet: SheetConf, dir = VOXEL_ENV_GEN_DIR) {
   const group = sheetGroup(sheet);
   return {
@@ -61,6 +61,6 @@ export function assetConfigFor(sheet: SheetConf, dir = VOXEL_ENV_GEN_DIR) {
     imgWidth: ASSET_CELL_W,
     imgHeight: ASSET_CELL_H,
     scall: true,
-    images: sheet.rows.map((r, row) => ({ row, label: r.label })),
+    images: sheet.rows.map((r, row) => ({ row, label: r.label, off: r.off })).filter((r) => !r.off).map(({ row, label }) => ({ row, label })),
   };
 }

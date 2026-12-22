@@ -17,5 +17,10 @@ export async function deleteConfig(kind: "models" | "sheets", name: string): Pro
   await fetchJson(`${API}/${kind}/${encodeURIComponent(name)}`, configClient.sign({ method: "DELETE" }));
 }
 
+/** Makes the configs the game reads follow the saved sheets. */
+export async function exportSheets(): Promise<void> {
+  await fetchJson(`${API}/exports`, { method: "POST" });
+}
+
 /** URL of a PNG of img/asset-opti. */
 export const imageUrl = (path: string): string => `${API}/image?path=${encodeURIComponent(path)}`;

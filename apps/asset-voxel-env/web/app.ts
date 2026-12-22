@@ -3,8 +3,9 @@
  * Voxel Environment app: state, loading, saving, keyboard shortcuts.
  *
  * It edits two kinds of configs (iso-config/asset-voxel-env/): models (the
- * recipes) and sheets (rows: label, model, seed, overrides). The selection is
- * a model alone, or a sheet row (its model, its seed, its overrides). Saving
+ * recipes) and sheets (rows: label, model, seed, overrides, off). The menu shows
+ * one tree: kind, archetype, model, the model's sheets (its rows). The selection
+ * is a model, or one of its sheets: the same fields then edit that sheet only. Saving
  * writes the configs through the config store, nothing else: the sheet PNG
  * is the pipeline's job (STORY step 6).
  */
@@ -25,7 +26,7 @@ import {
   formatSheet,
 } from "@iso-engine/asset/voxelEnv/conf.ts";
 import { ARCHETYPES } from "@iso-engine/asset/voxelEnv/archetypes.ts";
-import { deleteConfig, fetchState, saveConfig } from "./api.ts";
+import { deleteConfig, exportSheets, fetchState, saveConfig } from "./api.ts";
 import { Sidebar } from "./ui/sidebar.ts";
 import { Stage } from "./ui/stage.ts";
 import { Inspector } from "./ui/inspector.ts";
@@ -33,11 +34,13 @@ import type {
   ModelConf,
   ModelEntry,
   OldAsset,
+  ParamTree,
   Prefs,
   Selection,
   SheetEntry,
   SheetRow,
 } from "./types.ts";
+import { ENV_KINDS, kindOf } from "./types.ts";
 
 const PREFS_KEY = "asset-voxel-env";
 const NAME_RE = /^[A-Za-z0-9_-]{1,64}$/;
@@ -57,7 +60,7 @@ export class VoxelEnvApp {
   start(): void {
     const saved = readLocal(PREFS_KEY) as Partial<Prefs>;
     this.prefs = { ...this.prefs, ...saved, seeds: { ...(saved.seeds ?? {}) } };
-    this.sidebar = new Sidebar(byId("sheetList"), byId("modelList"), {
+    this.sidebar = new Sidebar(byId("modelList"), {
       select: (s) => this.select(s),
       app: this,
     });
@@ -83,6 +86,7 @@ export class VoxelEnvApp {
     byId("btnRevert").addEventListener("click", () => this.revert());
     byId("btnSave").addEventListener("click", () => this.save());
     byId("btnSaveAll").addEventListener("click", () => this.saveAll());
+    byId("btnAddSheet").addEventListener("click", () => this.addSheet());
     byId("btnDuplicate").addEventListener("click", () => this.duplicateModel());
     byId("btnDelete").addEventListener("click", () => this.deleteModel());
     byId("seedPrev").addEventListener(
@@ -225,15 +229,40 @@ export class VoxelEnvApp {
     this.refreshView();
   }
 
-  /** Arrow keys: the next or previous item of the side menu (rows, then models). */
+  /** The sheets of a model: the rows that draw it, in every sheet file. */
+  rowsOf(model: string): { sheet: string; index: number; row: SheetRow }[] {
+    return [...this.sheets].flatMap(([sheet, e]) =>
+      e.conf.rows.map((row, index) => ({ sheet, index, row }))
+        .filter((r) => r.row.model === model)
+    );
+  }
+
+  /** The side menu: kinds, their archetypes, their models. Empty ones left out. */
+  tree(): { kind: string; archetypes: { name: string; models: string[] }[] }[] {
+    return ENV_KINDS.map(([kind]) => ({
+      kind,
+      archetypes: this.archetypes().filter((a) => kindOf(a) === kind).map((
+        name,
+      ) => ({
+        name,
+        models: [...this.models].filter(([, e]) => e.conf.archetype === name)
+          .map(([n]) => n),
+      })).filter((a) => a.models.length),
+    })).filter((k) => k.archetypes.length);
+  }
+
+  /** Arrow keys: the next or previous item of the side menu (a model, then its sheets). */
   private step(d: number): void {
     const items: Selection[] = [
-      ...[...this.sheets].flatMap(([sheet, e]) =>
-        e.conf.rows.map((_, row) => ({ kind: "row", sheet, row }) as Selection)
-      ),
-      ...[...this.models.keys()].map((model) =>
-        ({ kind: "model", model }) as Selection
-      ),
+      ...this.tree().flatMap((k) => k.archetypes).flatMap((a) => a.models)
+        .flatMap((model): Selection[] => [
+          { kind: "model", model },
+          ...this.rowsOf(model).map(({ sheet, index }): Selection => ({
+            kind: "row",
+            sheet,
+            row: index,
+          })),
+        ]),
     ];
     const i = items.findIndex((s) =>
       JSON.stringify(s) === JSON.stringify(this.sel)
@@ -301,6 +330,67 @@ export class VoxelEnvApp {
     this.afterEdit();
   }
 
+  /** The values being edited: the sheet's own changes, or the model's. */
+  params(): ParamTree {
+    const row = this.row();
+    return row ? row.overrides ?? {} : this.model()?.params ?? {};
+  }
+
+  editParams(fn: (p: ParamTree) => ParamTree): void {
+    if (!this.row()) {
+      return this.editModel((c) => ({ ...c, params: fn(c.params) }));
+    }
+    this.editRow(({ overrides, ...r }) => {
+      const p = fn(overrides ?? {});
+      return Object.keys(p).length ? { ...r, overrides: p } : r;
+    });
+  }
+
+  /** Switches a sheet on or off in the game (saved with the sheet). */
+  setOn(sheet: string, index: number, on: boolean): void {
+    const e = this.sheets.get(sheet)!;
+    e.conf = {
+      ...e.conf,
+      rows: e.conf.rows.map((r, i) => {
+        if (i !== index) return r;
+        const { off: _, ...rest } = r;
+        return on ? rest : { ...rest, off: true };
+      }),
+    };
+    this.inspector.render();
+    this.afterEdit();
+  }
+
+  /** A new sheet of the model shown, in the file of its other sheets (else the file of its kind). */
+  private addSheet(): void {
+    const name = this.modelName();
+    if (!name) return;
+    const kind = kindOf(this.models.get(name)!.conf.archetype);
+    const file = this.rowsOf(name)[0]?.sheet ??
+      [...this.sheets].map(([sheet, e]) => ({
+        sheet,
+        n: e.conf.rows.filter((r) =>
+          kindOf(this.models.get(r.model)?.conf.archetype ?? "") === kind
+        ).length,
+      })).sort((a, b) => b.n - a.n)[0]?.sheet;
+    if (!file) return;
+    const used = new Set(
+      [...this.sheets.values()].flatMap((e) => e.conf.rows.map((r) => r.label)),
+    );
+    let i = 1;
+    while (used.has(`vox_${name}_${i}`)) i++;
+    const e = this.sheets.get(file)!;
+    e.conf = {
+      ...e.conf,
+      rows: [...e.conf.rows, {
+        label: `vox_${name}_${i}`,
+        model: name,
+        seed: this.seed(),
+      }],
+    };
+    this.select({ kind: "row", sheet: file, row: e.conf.rows.length - 1 });
+  }
+
   /** A variant was clicked (or paged): a row takes its seed, a model alone remembers it. */
   setSeed(seed: number): void {
     if (this.sel?.kind === "row") return this.editRow((r) => ({ ...r, seed }));
@@ -333,7 +423,7 @@ export class VoxelEnvApp {
     // Config section: the model shown, with a dot when it has unsaved changes.
     const name = this.modelName(), dirtyModel = !!name && this.modelDirty(name);
     const label = byId("configName");
-    label.textContent = name ?? "—";
+    label.textContent = this.row()?.label ?? name ?? "—";
     if (dirtyModel) {
       const dot = document.createElement("span");
       dot.className = "dirty-dot";
@@ -341,6 +431,7 @@ export class VoxelEnvApp {
       label.append(dot);
     }
     // Duplicate and Delete need a model.
+    byId<HTMLButtonElement>("btnAddSheet").disabled = !this.modelName();
     byId<HTMLButtonElement>("btnDuplicate").disabled = !this.modelName();
     byId<HTMLButtonElement>("btnDelete").disabled = !this.modelName();
   }
@@ -409,6 +500,7 @@ export class VoxelEnvApp {
         e.conf = checkSheet(JSON.parse(e.saved)).conf;
         done.push(`sheets/${n}`);
       }
+      if (keys.sheets.length) await exportSheets();
       setStatusLine(this.status, `Saved ${done.join(", ")}.`);
     } catch (e) {
       setStatusLine(

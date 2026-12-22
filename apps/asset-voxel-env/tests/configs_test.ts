@@ -63,6 +63,10 @@ Deno.test("voxel env configs: every item key of default-max finds its asset; def
   for (const f of await jsonFiles("iso-config/asset-manager/")) {
     for (const im of JSON.parse(await read(`iso-config/asset-manager/${f}`)).images ?? []) labels.add(im.label);
   }
+  // A sheet switched off is known, just not drawn.
+  for (const f of await jsonFiles("iso-config/asset-voxel-env/sheets/")) {
+    for (const r of checkSheet(JSON.parse(await read(`iso-config/asset-voxel-env/sheets/${f}`))).conf.rows) if (r.off) labels.add(r.label);
+  }
   const keys = (map: string) => read(`iso-config/generator-map/${map}/items.json`)
     .then((t) => (JSON.parse(t).items as { key: string }[]).map((i) => /^(.*?)(_NE|_SE|_SW|_NW)?(#.*)?$/.exec(i.key)![1]));
   const max = await keys("default-max");

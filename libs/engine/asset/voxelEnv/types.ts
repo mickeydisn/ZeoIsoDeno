@@ -117,6 +117,8 @@ export interface SheetRow {
   model: string;
   seed: number;
   overrides?: ParamTree;
+  /** Switched off: kept here and in the PNG, but not given to the game. */
+  off?: boolean;
 }
 
 /** A sheet: the rows of one PNG (iso-config/asset-voxel-env/sheets/<Sheet>.json). */

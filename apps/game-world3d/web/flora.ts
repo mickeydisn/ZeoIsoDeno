@@ -434,12 +434,13 @@ export class Flora {
     });
   }
 
-  /** Index of a label in `labels`, made now if needed; 0 (the cone) when it has no model. */
+  /** Index of a label in `labels`, made now if needed; 0 (the cone) when it has no model, -1 (nothing drawn) when it is switched off. */
   private label(name: string): number {
     const known = this.made.get(name);
     if (known !== undefined) return known;
     let index = 0;
-    const row = this.rows.get(name), model = row && this.models.get(row.model);
+    if (this.rows.get(name)?.off) index = -1;
+    const row = index < 0 ? undefined : this.rows.get(name), model = row && this.models.get(row.model);
     if (row && model) {
       try {
         const meshes = Array.from({ length: SEEDS }, (_, s) => generateModel(model, row.seed + s, row.overrides));

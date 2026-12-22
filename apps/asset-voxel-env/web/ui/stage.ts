@@ -87,7 +87,7 @@ export class Stage {
       return;
     }
     title.textContent = row ? row.label : app.modelName()!;
-    hint.textContent = `model ${app.modelName()} (${model.archetype}), seed ${seed}${row?.overrides ? ", overrides" : ""}`;
+    hint.textContent = `model ${app.modelName()} (${model.archetype}), seed ${seed}${row?.overrides ? ", own changes" : ""}${row?.off ? ", off in the game" : ""}`;
 
     let mesh;
     try {

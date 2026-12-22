@@ -146,6 +146,8 @@ export function checkSheet(raw: unknown): { conf: SheetConf; problems: string[] 
       const o = checkTree(r.overrides, undefined, `${p}.overrides`, problems);
       if (Object.keys(o).length) row.overrides = o;
     }
+    if (r.off !== undefined && typeof r.off !== "boolean") problems.push(`${p}.off: true or false`);
+    if (r.off === true) row.off = true;
     rows.push(row);
   });
   return { conf: { version: VOXEL_ENV_CONF_VERSION, out, rows }, problems };
@@ -161,6 +163,7 @@ export function formatSheet(conf: SheetConf): string {
   const rows = conf.rows.map((r) => {
     const parts = [`"label": ${JSON.stringify(r.label)}`, `"model": ${JSON.stringify(r.model)}`, `"seed": ${r.seed}`];
     if (r.overrides && Object.keys(r.overrides).length) parts.push(`"overrides": ${inlineTree(r.overrides)}`);
+    if (r.off) parts.push(`"off": true`);
     return `${IND}${IND}{ ${parts.join(", ")} }`;
   });
   return [

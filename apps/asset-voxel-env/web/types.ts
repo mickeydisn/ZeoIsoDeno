@@ -30,6 +30,15 @@ export type Selection =
   | { kind: "model"; model: string }
   | { kind: "row"; sheet: string; row: number };
 
+/** The kinds of the side menu, and the archetypes of each. An archetype in none of them goes to "Other". */
+export const ENV_KINDS: readonly [string, readonly string[]][] = [
+  ["Trees", ["broadleaf", "pine", "palm"]],
+  ["Flowers and plants", ["flower", "tuft", "crop", "mushroom", "cactus"]],
+  ["Rocks", ["rock", "ore"]],
+  ["Other", []],
+];
+export const kindOf = (archetype: string): string => ENV_KINDS.find(([, a]) => a.includes(archetype))?.[0] ?? "Other";
+
 /** Browser preferences (localStorage "asset-voxel-env"). */
 export interface Prefs {
   sel?: Selection;

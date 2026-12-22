@@ -6,6 +6,11 @@ sprite sheets of the game.
 ## Open it
 `deno task start`, then `/asset-voxel-env/`.
 
+## The menu
+Kind (trees, plants, rocks) > archetype > model > its sheets. A sheet is a model
+with its own seed and changes. Its box switches it on or off in the game (`"off": true`
+in the sheet file). Saving a sheet also updates the configs the game reads.
+
 ## Where things live
 - Models and sheets (data): `iso-config/asset-voxel-env/{models,sheets}/`
 - Generators and rendering (pure): `libs/engine/asset/voxelEnv/`

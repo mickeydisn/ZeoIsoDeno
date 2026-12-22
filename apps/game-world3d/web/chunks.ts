@@ -1054,6 +1054,7 @@ export class ChunkWorld {
         if (it < 0) continue;
         if (hasTaken && mod === 1 && this.taken.has(tileId(c.x + col, c.y + r))) continue;
         const li = itemLabel[it] ?? 0, label = labels[li];
+        if (!label) continue; // switched off in the Voxel Environment
         if (!full && !far(label)) continue;
         let h = tileHash(c.x + col * mod, c.y + r * mod);
         const n = label.tree || label.flat ? 1 : COPIES_MIN + (h % (COPIES_MAX - COPIES_MIN + 1));
