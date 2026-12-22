@@ -1,14 +1,23 @@
 /* The launch window and the end screen. */
 .ln-count { font-size: 2.5em; text-align: center; }
-.ln-end { pointer-events: auto; position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; background: rgba(14, 13, 11, .85); color: var(--ink); font-size: calc(18px * var(--zt, 1)); }
+.ln-end { pointer-events: auto; position: fixed; inset: 0; z-index: 90; display: flex; justify-content: center; overflow: auto; background: #12110e; color: #f1efea; font: calc(18px * var(--zt, 1))/1.4 "Segoe UI", system-ui, sans-serif; }
 .ln-end[hidden] { display: none; }
-.ln-box { background: var(--bg); border: 2px solid var(--line); border-radius: 8px; padding: 18px 26px; max-height: 94%; overflow: auto; text-align: center; }
-.ln-cols { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
-.ln-cols th { text-align: left; font-weight: 400; padding-right: 18px; }
-.ln-cols td { text-align: right; }
-.ln-box button { font: inherit; padding: 8px 20px; cursor: pointer; }
+.ln-box { margin: auto; padding: 16px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.ln-box h1 { margin: 0; font-size: 2.6em; color: #ffd36b; }
+.ln-film canvas { position: static; width: min(520px, 48vh); height: min(520px, 48vh); border: 3px solid #a98d5b; border-radius: 8px; }
+.ln-film p { margin: 2px 0; }
+.ln-big { display: flex; gap: 34px; flex-wrap: wrap; justify-content: center; }
+.ln-big div { display: flex; flex-direction: column; }
+.ln-big b { font-size: 2em; color: #ffd36b; }
+.ln-box table { columns: 2; }
+.ln-box th { text-align: left; font-weight: 400; padding-right: 18px; }
+.ln-box td { text-align: right; }
+.ln-ages { margin: 0; opacity: .8; max-width: 900px; }
+.ln-buttons { display: flex; gap: 14px; }
+.ln-box button { font: inherit; color: inherit; background: #54391f; border: 2px solid #a98d5b; border-radius: 4px; padding: 8px 20px; cursor: pointer; }
 /* comfort: less movement when the system asks for it */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
 }
 .ln-box canvas { position: static; width: 340px; height: 340px; }
+html.calm *, html.calm *::before, html.calm *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }

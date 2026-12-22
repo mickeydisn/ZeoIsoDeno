@@ -61,7 +61,7 @@ try {
   const crowd = await p.evaluate(() => {
     const w = (globalThis as any).__w3d;
     let n = 0;
-    w.scene.traverse((o: any) => o.isInstancedMesh && o.instanceColor && o.geometry.type === "CylinderGeometry" && (n = o.count));
+    w.scene.traverse((o: any) => o.isInstancedMesh && o.geometry.attributes.aWalk && (n = o.count));
     w.citizenDetail = 0;
     return n;
   });

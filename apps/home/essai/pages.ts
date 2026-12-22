@@ -5,7 +5,7 @@
  *   deno task pages                        the site must run (deno task start)
  *   deno task pages http://localhost:8101  another address
  *
- * It clicks nothing. The sheet editor itself writes empty entries for new sheets when it opens: check `git status` after.
+ * It clicks nothing.
  * Edge or Chrome: EDGE_PATH, else the usual places.
  */
 import puppeteer from "npm:puppeteer-core@23";

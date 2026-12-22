@@ -4,6 +4,7 @@
  * Each system is one module giving a `WindowDef`; this file only shows and closes them.
  */
 import { h } from "../../dom.ts";
+import { actionOf, keyName, liveKeys } from "../settings.ts";
 import type { Action, GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
 
 /** What a window may ask of the page. */
@@ -15,6 +16,8 @@ export interface WindowHost {
   act(a: Action): string;
   /** The next click on the ground calls `place` with the tile (right click gives up). */
   arm(label: string, place: (x: number, y: number) => void): void;
+  /** Lays the ghost site of one building. */
+  ghost(build: string, x: number, y: number): void;
   /** Camera on a tile. */
   look(x: number, y: number): void;
 }
@@ -22,8 +25,10 @@ export interface WindowHost {
 export interface WindowDef {
   id: string;
   label: string;
-  /** Key code that opens it (e.g. "KeyM"). */
-  code?: string;
+  /** A sign shown on its button. */
+  icon?: string;
+  /** The action of the settings whose key opens it. */
+  action?: string;
   /** False while the game has not opened this system: no button. */
   visible(host: WindowHost): boolean;
   /** Drawn again when this changes. */
@@ -83,8 +88,10 @@ export class Windows {
   }
 
   /** The key of a window, when it has one. */
-  key(code: string): boolean {
-    const def = this.defs.find((d) => d.code === code);
+  key(e: KeyboardEvent): boolean {
+    // the map opens with the letter M too: on a French keyboard the default place of the key is elsewhere
+    const action = actionOf(liveKeys(), e) ?? (e.key.toLowerCase() === "m" && liveKeys().carte === "KeyM" ? "carte" : undefined);
+    const def = action ? this.defs.find((d) => d.action === action) : undefined;
     if (!def || !this.host || !def.visible(this.host)) return false;
     this.toggle(def.id);
     return true;
@@ -93,10 +100,11 @@ export class Windows {
   update(host: WindowHost): void {
     this.host = host;
     const open = this.defs.filter((d) => d.visible(host));
-    const ids = open.map((d) => d.id).join();
+    const ids = open.map((d) => d.id + (d.action ? keyName(d.action) : "")).join();
     if (ids !== this.dockShown) {
       this.dockShown = ids;
-      this.dock.replaceChildren(...open.map((d) => h("button", { type: "button", class: "dk-btn", dataset: { window: d.id }, onclick: () => this.toggle(d.id) }, d.code ? `${d.label} (${d.code.replace("Key", "")})` : d.label)));
+      this.dock.replaceChildren(...open.map((d) => h("button", { type: "button", class: "dk-btn", dataset: { window: d.id }, attrs: { title: d.label, "aria-label": d.label }, onclick: () => this.toggle(d.id) },
+        h("span", { class: "dk-icon" }, d.icon ?? "▣"), h("small", {}, d.label), d.action ? h("kbd", {}, d.action === "carte" && liveKeys().carte === "KeyM" ? "M" : keyName(d.action)) : null)));
     }
     this.draw();
   }

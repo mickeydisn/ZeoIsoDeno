@@ -48,6 +48,7 @@ export interface GameHost {
   /** The bodies the player can choose, and what was chosen for the next new game. */
   readonly bodies: { id: string; name: string }[];
   prepare(choice: NewGameChoice): void;
+  portrait(look: NewGameChoice["look"]): string | null;
   setFree(free: boolean): void;
   /** Puts the game away without losing it. */
   forget(): void;

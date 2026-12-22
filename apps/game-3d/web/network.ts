@@ -7,6 +7,7 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { weatherAt } from "@iso-engine/game/weather.ts";
+import { fogOn, revealed } from "@iso-engine/game/fog.ts";
 import type { GameEvent, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import type { Line } from "@iso-game/3d/belts.ts";
 import type { Mover, MoverLook } from "@iso-game/3d/movers.ts";
@@ -59,6 +60,8 @@ export class Network {
       this.weather(s, rules);
       this.lights(s, rules);
       this.lines(s, rules);
+      // rule tiles: half a tile before the 3D point
+      this.scene.setFogOfWar(fogOn(rules) ? (x, y) => revealed(s, rules, Math.floor(x), Math.floor(y)) : null);
     }
     this.vehicles(s, rules);
   }

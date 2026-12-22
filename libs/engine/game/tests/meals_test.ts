@@ -12,11 +12,13 @@ const rules = checkRules({
   ...raw,
   settings: { ...raw.settings, foods: ["root", "bread"] },
   items: [...raw.items, item("bread"), item("root")],
+  launch: { seconds: 30, needs: [{ id: "bread", n: 3 }] },
   unlocks: [...raw.unlocks, { id: "meal", name: "Meal", text: "", cost: [{ id: "wood", n: 1 }], seconds: 3, effects: { fed: { item: "bread", bonus: 0.25 } } }],
   builds: [
     ...raw.builds,
     build("store", { role: "depot", capacity: 1000 }),
     build("oven", { role: "workshop", workshop: { in: [{ id: "bread", n: 1 }], out: [{ id: "stone", n: 1 }], seconds: 5, inCap: 4, outCap: 9 } }),
+    build("pad", { role: "launchpad" }),
     build("woodcut", { role: "post", extractor: { item: "wood", perMin: 12, regrowPerMin: 4, need: 0, radius: 5 } }),
   ],
 }).rules;
@@ -28,7 +30,7 @@ const put = (s: GameState, kind: string, x: number, y: number, more: Partial<Pla
 };
 
 /** A camp with 3 people, the meal research and these pieces in the reserve; one meal is eaten. */
-function meal(store: { id: string; n: number }[]) {
+function meal(store: { id: string; n: number }[], setUp: (s: GameState) => void = () => {}) {
   const s = newGame(rules, { seed: 1, start: { x: 0, y: 0 }, arrival: { x: -100, y: 0 } });
   s.unlocks.push("meal");
   for (let x = 0; x <= 6; x++) s.paths[`${x},1`] = true;
@@ -37,6 +39,7 @@ function meal(store: { id: string; n: number }[]) {
   for (let i = 0; i < 3; i++) {
     s.citizens.push({ id: s.nextId++, name: "Ama", home: depot.id, job: null, depot: null, phase: "idle", x: 0, y: 0, carry: null, route: [], leg: 0, timer: 0, why: null });
   }
+  setUp(s);
   const after = reduce(s, { type: "tick", dt: 0.1 }, rules).state;
   const left = (id: string) => after.placed.find((p) => p.id === depot.id)!.store.find((x) => x.id === id)?.n ?? 0;
   return { after, oven, left };
@@ -57,6 +60,18 @@ Deno.test("meal: in a real famine the village eats what was kept, and says so", 
 
 Deno.test("meal: not enough food at all, nothing is eaten", () => {
   assertEquals(meal([{ id: "bread", n: 2 }]).left("bread"), 2);
+});
+
+Deno.test("meal: the food the launch pad waits for is left, until the rocket has gone", () => {
+  const store = () => [{ id: "bread", n: 7 }, { id: "root", n: 10 }];
+  // 4 bread kept for the oven and 3 for the pad: the meal is made of roots
+  const waiting = meal(store(), (s) => void put(s, "pad", 2, 0));
+  assertEquals([waiting.left("bread"), waiting.left("root")], [7, 7]);
+  const gone = meal(store(), (s) => {
+    put(s, "pad", 2, 0);
+    s.ended = { time: 0, figures: { ages: {}, time: 0, made: 0, bestPerMin: 0, people: 0, buildings: 0, parts: 0, relics: 0, trades: 0, objectives: 0, handCrafts: 0 } };
+  });
+  assertEquals([gone.left("bread"), gone.left("root")], [4, 10]);
 });
 
 Deno.test("wild plants: a post that ran out gets one back now and then, never stops for good", () => {
