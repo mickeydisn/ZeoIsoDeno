@@ -5,27 +5,25 @@ import type { Sex } from "./format.ts";
 import type { People } from "./load.ts";
 import { axe, type Body, dress, log } from "./gear.ts";
 import { type Grains, makeGrains } from "./grain.ts";
+import { beard } from "./beard.ts";
 import { reach } from "./ik.ts";
 
-/** Piece -> material of the lumberjack. */
+/** Piece -> material of the lumberjack: [piece, texture, tint, normal map]. */
 const LUMBERJACK: [string, string, number, string?][] = [
-  ["ranger_body", "ranger", 0xc29078, "ranger_normal"], ["ranger_arms", "ranger", 0xb08468, "ranger_normal"],
-  ["ranger_legs", "ranger", 0x8c6c58, "ranger_normal"], ["ranger_boots", "ranger", 0x9c765c, "ranger_normal"],
-  ["ranger_belts", "ranger", 0xa87c5c, "ranger_normal"], ["ranger_bracer", "ranger", 0xa87c5c, "ranger_normal"],
-  ["ranger_pauldron", "ranger", 0x8a664c, "ranger_normal"], ["head", "skin_male", 0xe8d8cc], ["arms", "skin_male", 0xe8d8cc],
-  ["eyes", "eyes", 0xbbbbbb], ["hair_long", "hair", 0x2a1d13], ["hair_beard", "hair", 0x2e2016], ["brows", "hair", 0x241912],
+  ["ranger_body", "ranger", 0x6c5e50, "ranger_normal"], ["ranger_legs", "ranger", 0x645648, "ranger_normal"],
+  ["ranger_boots", "ranger", 0x9c6e4c, "ranger_normal"], ["ranger_belts", "ranger", 0x74543c, "ranger_normal"],
+  ["head", "skin_male", 0xbc8e76], ["arms", "skin_male", 0xbc8e76], ["eyes", "eyes", 0x605050],
+  ["hair_parted", "hair", 0x241a12], ["brows", "hair", 0x241912],
 ];
 
 let grains: Grains | undefined;
 
-/** The pack's beard is a thin shell: pushed out of the face and drawn down over the chest. */
-function fuller(source: THREE.BufferGeometry): THREE.BufferGeometry {
+/** Hair pushed out in uneven locks, so it is not a smooth helmet. */
+function messy(source: THREE.BufferGeometry): THREE.BufferGeometry {
   const g = source.clone(), p = g.getAttribute("position") as THREE.BufferAttribute, n = g.getAttribute("normal");
-  g.computeBoundingBox();
-  const top = g.boundingBox!.max.y;
   for (let i = 0; i < p.count; i++) {
-    const down = top - p.getY(i);
-    p.setXYZ(i, p.getX(i) + n.getX(i) * 0.014, p.getY(i) - down * 0.45, p.getZ(i) + n.getZ(i) * 0.014 + 0.012 + down * 0.12);
+    const k = 0.004 + 0.012 * Math.abs(Math.sin(p.getX(i) * 190) * Math.sin(p.getY(i) * 150 + p.getZ(i) * 170));
+    p.setXYZ(i, p.getX(i) + n.getX(i) * k, p.getY(i) + n.getY(i) * k, p.getZ(i) + n.getZ(i) * k);
   }
   return g;
 }
@@ -40,7 +38,7 @@ export class Person {
 
   constructor(private people: People, private sex: Sex = "male", lod = 0) {
     const file = people.file.sexes[sex]!, names = people.file.joints;
-    this.body.scale.set(1.16, 1, 1.14);
+    this.body.scale.set(1.18, 1, 1.15);
     this.group.add(this.body);
     const bones = file.joints.map((j, i) => {
       const bone = new THREE.Bone();
@@ -54,7 +52,7 @@ export class Person {
     const skeleton = new THREE.Skeleton(bones, inverses), cloud: Float32Array[] = [];
     for (const [piece, texture, tint, normal] of LUMBERJACK) {
       const source = people.geometry(sex, piece, lod);
-      const geometry = piece === "hair_beard" ? fuller(source) : source;
+      const geometry = piece === "hair_parted" ? messy(source) : source;
       for (const material of [people.material(texture, tint, normal), people.line]) {
         // the hair cards have no inside: a line would cover them
         if (material === people.line && /hair|brows|eyes/.test(piece)) continue;
@@ -66,6 +64,12 @@ export class Person {
       }
       if (texture === "ranger") cloud.push(geometry.getAttribute("position").array as Float32Array);
     }
+    // the beard is cut out of the head itself, so it fits the jaw
+    const jaw = beard(people.geometry(sex, "head", lod), people.geometry(sex, "eyes", lod));
+    const chin = new THREE.SkinnedMesh(jaw, people.material("hair", 0x1e140d));
+    chin.bind(skeleton, new THREE.Matrix4());
+    chin.frustumCulled = false;
+    this.body.add(chin);
     const body: Body = {
       cloud,
       bone: (n) => this.bones[n],
@@ -73,6 +77,7 @@ export class Person {
       rest: (n) => new THREE.Vector3().setFromMatrixPosition(inverses[names.indexOf(n)].clone().invert()),
     };
     dress(body, grains ??= makeGrains());
+    this.bones.Head.scale.setScalar(1.2);
     this.mixer = new THREE.AnimationMixer(this.body);
   }
 
@@ -88,6 +93,11 @@ export class Person {
     this.mixer.stopAllAction();
     this.mixer.clipAction(clip).play();
     this.mixer.setTime(time % clip.duration);
+    // the head up: a man looking ahead shows his face from above
+    this.group.updateMatrixWorld(true);
+    const neck = this.bones.neck_01, side = new THREE.Vector3(1, 0, 0).applyQuaternion(this.group.getWorldQuaternion(new THREE.Quaternion()));
+    neck.quaternion.premultiply(neck.parent!.getWorldQuaternion(new THREE.Quaternion()).invert()
+      .multiply(new THREE.Quaternion().setFromAxisAngle(side, -0.45)).multiply(neck.parent!.getWorldQuaternion(new THREE.Quaternion())));
     if (this.held) this.carry();
     this.group.updateMatrixWorld(true);
   }
@@ -105,11 +115,11 @@ export class Person {
     const along = new THREE.Vector3(0.62, -0.1, 0.78).normalize();
     held!.log.lookAt(world(held!.log.position.clone().add(along)));
     // the left hand on top of its front part
-    const grip = held!.log.position.clone().addScaledVector(along, 0.27).add(new THREE.Vector3(0.02, 0.13, -0.01));
+    const grip = held!.log.position.clone().addScaledVector(along, 0.27).add(new THREE.Vector3(0.02, 0.115, -0.01));
     reach(bones.upperarm_l, bones.lowerarm_l, bones.hand_l, world(grip), way(0.8, -0.6, 0.2));
     // the right hand holds the axe low, a little out, swinging with the step
     const swing = local("hand_r"), right = local("upperarm_r");
-    const low = new THREE.Vector3(right.x - 0.19, right.y - 0.5, 0.06 + swing.z * 0.35);
+    const low = new THREE.Vector3(right.x - 0.33, right.y - 0.48, -0.06 + swing.z * 0.35);
     reach(bones.upperarm_r, bones.lowerarm_r, bones.hand_r, world(low), way(-0.7, 0, -0.7));
     // the haft goes through the palm (beyond the wrist, along the forearm)
     const wrist = local("hand_r"), palm = wrist.clone().addScaledVector(wrist.clone().sub(local("lowerarm_r")).normalize(), 0.085);

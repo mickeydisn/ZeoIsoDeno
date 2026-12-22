@@ -6,18 +6,22 @@ import * as THREE from "three";
 import type { Model, Primitive } from "./gltf.ts";
 
 /** Joints moved away from the middle: name -> factor on the sideways offset from the parent. */
-const WIDER: [RegExp, number][] = [[/^clavicle_/, 1.5], [/^upperarm_/, 1.22], [/^thigh_/, 1.15]];
+const WIDER: [RegExp, number][] = [[/^clavicle_/, 1.75], [/^upperarm_/, 1.34], [/^thigh_/, 1.25]];
 /** Thickness around the bone, joint -> factor. */
 const THICK: [RegExp, number][] = [
   [/^spine_0[23]/, 1.14], [/^spine_01|^pelvis/, 1.1], [/^neck/, 1.3], [/^clavicle/, 1.12], [/^upperarm/, 1.28], [/^lowerarm/, 1.42],
-  [/^(hand|index|middle|ring|pinky|thumb)/, 1.2], [/^thigh/, 1.18], [/^calf/, 1.3], [/^(foot|ball)/, 1.28],
+  [/^(hand|index|middle|ring|pinky|thumb)/, 1.2], [/^thigh/, 1.42], [/^calf/, 1.5], [/^(foot|ball)/, 1.38],
 ];
-const HEAD = 0.93;
+const HEAD = 0.95;
+/** Shorter neck: factor on the offset of the joint from its parent. */
+const SHORTER: Record<string, number> = { neck_01: 0.88, Head: 0.7 };
 
 /** A copy of the skeleton with the joints of `WIDER` moved (rest turns unchanged). */
 export function widen(model: Model): Model {
   const rest = model.rest.map((r, j) => {
     const k = WIDER.find(([name]) => name.test(model.joints[j]))?.[1];
+    const short = SHORTER[model.joints[j]];
+    if (short) return { position: r.position.clone().multiplyScalar(short), quaternion: r.quaternion };
     if (!k) return r;
     // the sideways axis of the body, seen from the parent joint
     const side = new THREE.Vector3(1, 0, 0).applyQuaternion(new THREE.Quaternion().setFromRotationMatrix(model.world[model.parents[j]]).invert());
@@ -93,7 +97,7 @@ export function occlusion(p: Primitive, cloud: Primitive[], reach = 0.13): numbe
       }
     }
     // the bottom of the body is also darker: near the ground less light comes in
-    const ground = 0.72 + 0.28 * Math.min(1, y / 0.9);
-    return Math.max(0.3, 1 - 1.6 * above / Math.max(12, near)) * ground;
+    const ground = 0.86 + 0.14 * Math.min(1, y / 0.9);
+    return Math.max(0.55, 1 - 1.2 * above / Math.max(12, near)) * ground;
   });
 }

@@ -35,10 +35,9 @@ const CLIPS: Record<string, string> = {
 /** The first person: the lumberjack. Name of the piece -> [file of the pack, material, triangles seen close]. */
 const PIECES: Record<Sex, Record<string, [string, string, number]>> = {
   male: {
-    ranger_body: ["Male_Ranger_Body", "ranger", 1600], ranger_arms: ["Male_Ranger_Arms", "ranger", 800],
+    ranger_body: ["Male_Ranger_Body", "ranger", 1600],
     ranger_legs: ["Male_Ranger_Legs", "ranger", 700], ranger_boots: ["Male_Ranger_Feet_Boots", "ranger", 800],
-    ranger_bracer: ["Male_Ranger_Arms_Bracer", "ranger", 300], ranger_belts: ["Male_Ranger_Body_Belts", "ranger", 500],
-    ranger_pauldron: ["Male_Ranger_Acc_Pauldron", "ranger", 300],
+    ranger_belts: ["Male_Ranger_Body_Belts", "ranger", 500],
   },
   female: {},
 };
@@ -75,7 +74,7 @@ for (const sex of ["male"] as Sex[]) {
   const skin = bodies.find((p) => p.material.startsWith("MI_Superhero"))!;
   const neck = new THREE.Vector3().setFromMatrixPosition(skeleton.world[skeleton.joints.indexOf("neck_01")]).y;
   add("head", "skin", cut(skin, skeleton.joints, (j, x, y, z) => j === "Head" || j === "neck_01" || (y > neck - 0.09 && Math.abs(x) < 0.11 && z > -0.02)), 1400);
-  add("arms", "skin", cut(skin, skeleton.joints, (j) => /^(hand|index|middle|ring|pinky|thumb|lowerarm)_/.test(j)), 900);
+  add("arms", "skin", cut(skin, skeleton.joints, (j) => /^(hand|index|middle|ring|pinky|thumb|lowerarm|upperarm)_/.test(j)), 900);
   add("eyes", "eyes", join(bodies.filter((p) => p.material === "MI_Eyes")), 100);
 
   for (const [source, [name, budget]] of Object.entries(HAIR)) {
@@ -115,12 +114,11 @@ for (const sex of ["male"] as Sex[]) {
 }
 
 const RANGER = `${OUTFITS}/Textures/Ranger/T_Ranger`, BASE_TEX = `${BASE}/Base Characters/Textures`;
-/** Wear and dirt: sharp edges, then a grain. */
-const GRIT = "unsharp=7:7:1.4,noise=alls=16:allf=u";
 const TEXTURES: Record<string, Texture> = {
-  ranger: { source: `${RANGER}_BaseColor.png`, orm: `${RANGER}_ORM.png`, size: 512, look: `hue=s=0.28,colorbalance=rs=0.05:rm=0.09:bm=-0.09:bs=-0.04,eq=contrast=1.15:brightness=-0.01:gamma=1.05,${GRIT}` },
+  // all the pack's colours gone, then one brown-grey leather with its darks lifted
+  ranger: { source: `${RANGER}_BaseColor.png`, orm: `${RANGER}_ORM.png`, size: 512, look: `hue=s=0,lutrgb=r='66+val*0.8':g='53+val*0.7':b='42+val*0.58',unsharp=7:7:1.0,noise=alls=8:allf=u` },
   ranger_normal: { source: `${RANGER}_Normal.png`, size: 512, look: "null" },
-  skin_male: { source: `${BASE_TEX}/T_Superhero_Male_Ligh.png`, size: 512, look: `eq=saturation=0.72:contrast=1.12:gamma=0.85,${GRIT}` },
+  skin_male: { source: `${BASE_TEX}/T_Superhero_Male_Ligh.png`, size: 512, look: "eq=saturation=0.85:gamma=0.95,unsharp=5:5:0.8" },
   hair: { source: `${BASE}/Hairstyles/Textures/T_Hair_1_BaseColor.png`, size: 256, look: "eq=contrast=1.6:brightness=-0.05" },
   eyes: { source: `${BASE_TEX}/T_Eye_Brown.png`, size: 64, look: "eq=saturation=0.6:gamma=0.8" },
 };
