@@ -32,8 +32,6 @@ import { seasonLook } from "../../libs/3d/look/season.ts";
 import { Fall } from "./fall.ts";
 import { addWallTexture } from "./wallFx.ts";
 
-/** The "map" key, kept for the view from the sky. */
-export const SATELLITE_KEY = "KeyM";
 /** Wall colours of the buildings, picked by building number. */
 const WALLS = [0xe8dcc4, 0xd9c7a7, 0xc9a27e, 0xf2efe6, 0xb88a6a, 0xd6d0c4];
 const SKY = HORIZON;
@@ -666,6 +664,7 @@ export class Scene3D {
       lvl: Int32Array.from({ length: n }, (_, i) => Math.round(r.lvl[i])),
       dry: Uint8Array.from({ length: n }, (_, i) => +(Math.floor(r.fLvl[i]) >= this.waterLvl && r.peakType[i] !== 1 && !building?.[i] && !this.world.isTrunk(r.item[i]))),
       spawn: [],
+      at: (x, z) => this.world.groundAt(x, z)?.y,
     };
     const margin = Math.floor(r.size / 8);
     for (let z = margin; z < r.size - margin; z++) {

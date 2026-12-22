@@ -2,11 +2,11 @@
  * Memory of the game in the browser: at the start, after 2 minutes, then with 300 buildings and 1000 citizens,
  * and 1 minute later (nothing must grow). Reads the page's and the workers' heaps, renderer.info and the whole
  * renderer process (Windows).
- * deno run -A --config <worktree>/deno.json memoire.ts <port>        (serveur.ts must run on that port)
+ * deno run -A --config <worktree>/deno.json memoire.ts <port> idle|crowd     (two parts, each under 4 minutes; serveur.ts must run on that port)
  */
 import { checker, launch, wait } from "./lib.ts";
 
-const port = Deno.args[0] ?? "8109";
+const [port = "8109", part = "idle"] = Deno.args;
 const { check, finish } = checker("memoire");
 const b = await launch();
 
@@ -38,8 +38,11 @@ try {
   };
   await wait(8000);
   await read("start");
-  await wait(120_000);
-  await read("after 2 min");
+  if (part === "idle") {
+    await wait(120_000);
+    const two = await read("after 2 min");
+    check("under 1.2 GB", two.process < 1200, `${two.process} MB`);
+  } else {
   await p.evaluate(() => {
     const g = globalThis as any, s = g.__jeu.session.state, X = Math.floor(s.player.x), Y = Math.floor(s.player.y);
     const kinds = g.__jeu.rules.builds.map((d: any) => d.id);
@@ -58,6 +61,7 @@ try {
   const later = await read("1 min later");
   check("under 1.2 GB", later.process < 1200, `${later.process} MB`);
   check("no growth in a minute", later.process < full.process * 1.1 + 50 && later.geometries <= full.geometries * 1.05 + 20, `${full.process} -> ${later.process} MB`);
+  }
 } finally {
   await b.close();
 }

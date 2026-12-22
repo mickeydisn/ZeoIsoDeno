@@ -138,6 +138,7 @@ export class Works {
   private pathKey = "";
   private pathEpoch = "";
   private clock = 0;
+  private ticks = 0;
   private world: ChunkWorld;
 
   constructor(private scene: Scene3D) {
@@ -508,6 +509,7 @@ export class Works {
       x1: Math.max(...p.cells.map((c) => c.x)) + 0.7, z1: Math.max(...p.cells.map((c) => c.y)) + 0.7,
     }));
     this.clock += dt;
+    this.ticks++;
     this.fires.update(this.scene.player.pos, performance.now() / 1000);
     const speed = rules.settings.citizenSpeed, seen = new Set<number>(), shown: { z: Citizen; w: Walker; far: number }[] = [];
     this.eye.multiplyMatrices(this.scene.camera.projectionMatrix, this.scene.camera.matrixWorldInverse);
@@ -575,6 +577,8 @@ export class Works {
       const turn = ((Math.atan2(dx, dz) - w.turn + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
       w.turn += turn * Math.min(1, dt * 10);
     }
+    // standing ones look for their ground now and then: it may have loaded or changed since
+    if (!w.moved && (this.ticks + z.id) % 60 === 0) at.y = this.world.groundAt(at.x, at.z)?.y ?? at.y;
     if (w.moved && this.seenAt(at)) {
       // they go round the trunks
       const trunks = this.world.trunksNear(at.x, at.z, 1);

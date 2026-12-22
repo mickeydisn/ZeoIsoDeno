@@ -4,7 +4,6 @@
  * How the world looks is set in the 3D Render page (apps/game-world3d) and read here.
  * `?direct` in the address walks in without the title screen (for the browser trials).
  */
-import { SATELLITE_KEY } from "@iso-game/3d/scene.ts";
 import { byId } from "../../../libs/web/dom.ts";
 import { fetchJson } from "../../../libs/web/http.ts";
 import { useBuildModels } from "../../../libs/web/gameUi/buildIcons.ts";
@@ -54,7 +53,7 @@ setInterval(keepActors, 30_000);
 
 /** The satellite view, from the button or its key; the same again (or Escape) comes back. */
 const satellite = () => scene.mode === "satellite" ? scene.backToPlayer() : scene.toSatellite();
-const button = Object.assign(document.createElement("button"), { className: "satellite-button", type: "button", textContent: "Vue du ciel (M)", hidden: true });
+const button = Object.assign(document.createElement("button"), { className: "satellite-button", type: "button", textContent: "Vue du ciel", hidden: true });
 button.addEventListener("click", () => (satellite(), button.blur()));
 host.append(button);
 setInterval(() => (button.hidden = scene.mode === "free"), 250);
@@ -77,7 +76,7 @@ window.addEventListener("keydown", (e) => {
     scene.backToPlayer();
     return;
   }
-  if (e.code === SATELLITE_KEY && !e.repeat && !typing(e) && scene.mode !== "free") {
+  if (actionOf(liveKeys(), e) === "ciel" && !e.repeat && !typing(e) && scene.mode !== "free") {
     e.preventDefault();
     satellite();
     return;

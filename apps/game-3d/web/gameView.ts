@@ -47,6 +47,7 @@ import { SoundScape } from "./soundScape.ts";
 import { Tips, siteText } from "./tips.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
 import { paceAt } from "@iso-engine/game/roads.ts";
+import { Network } from "./network.ts";
 
 const RULES_API = "/game-rules/api/state";
 
@@ -54,6 +55,8 @@ const RULES_API = "/game-rules/api/state";
 type Tool = { kind: "build"; id: string; model: string } | { kind: "path" };
 
 export class GameView {
+  /** The life of the world in 3D (weather, lights, lines, vehicles, launch). */
+  private network: Network | null = null;
   session: GameSession | null = null;
   /** The "Tout débloqué" mode (freePlay.ts), and the rules as read from the file. */
   free = false;
@@ -562,6 +565,7 @@ export class GameView {
     const hud = this.hud;
     if (!hud || !this.session || !this.rules) return;
     sound.events(events, this.rules);
+    this.network?.events(events, this.session.state, this.rules);
     for (const e of events) {
       switch (e.type) {
         case "gesture":
@@ -656,6 +660,7 @@ export class GameView {
 
     this.syncWorks(dt);
     this.works.update(dt, s.state, rules);
+    (this.network ??= new Network(this.scene, this.works.group)).update(dt, s.state, rules);
     this.build(dt, s);
     this.aiming.find(me, rules.settings.harvestReach);
     const over = this.tool || pl.view !== "top" ? null : this.hovered();

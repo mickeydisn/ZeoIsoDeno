@@ -48,6 +48,8 @@ export interface Ground {
   size: number;
   /** Top of each tile column (3D height). */
   top: ArrayLike<number>;
+  /** The ground as drawn at a world point (slopes), when the world knows it. */
+  at?: (x: number, z: number) => number | undefined;
   /** Level of each tile, for the path finder (it climbs 2 levels at most). */
   lvl: ArrayLike<number>;
   /** 1 = can be walked on (no sea, no river). */
@@ -310,7 +312,7 @@ export class Actors {
   private follow(a: Actor, g: Ground, dt: number, now: number): void {
     const e = a.entity, half = g.size / 2;
     const x = e.tile.x + e.offset.x - half, z = e.tile.y + e.offset.y - half;
-    const y = g.top[e.tile.y * g.size + e.tile.x] - a.feet * this.scale;
+    const y = (g.at?.(x, z) ?? g.top[e.tile.y * g.size + e.tile.x]) - a.feet * this.scale;
     const p = a.root.position;
     const dx = x - a.last.x, dz = z - a.last.z;
     const walking = dx * dx + dz * dz > 1e-9;

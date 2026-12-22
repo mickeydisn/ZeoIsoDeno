@@ -2,6 +2,8 @@ import { assert, assertEquals } from "@std/assert";
 import { compileMap, generateRegion } from "@iso-engine/generator/map/generate.ts";
 import { defaultMapConf } from "@iso-engine/generator/map/conf/defaults.ts";
 import { cellsOf, overlay, resample } from "../cells.ts";
+import { camp, pass } from "../../../libs/engine/game/tests/helpers.ts";
+import { parseWorlds, serializeWorlds } from "@iso-engine/game/worldSave.ts";
 import { readActors, writeActors } from "../actorSave.ts";
 
 Deno.test("characters saved come back on their tiles; a bad save is empty", () => {
@@ -24,4 +26,11 @@ Deno.test("a chunk of the 2D generator becomes scene data: same tiles, coarser, 
   flat.lvl.fill(-99);
   assert(overlay(flat, exact));
   assertEquals(flat.lvl, exact.lvl);
+});
+
+Deno.test("a world saved is read back the same: the camp, its people and their places", () => {
+  const earth = pass(camp().state, 60).state;
+  const back = parseWorlds(serializeWorlds({ earth }));
+  assertEquals(back.problems, []);
+  assertEquals(back.worlds.earth, earth);
 });

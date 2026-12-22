@@ -38,7 +38,7 @@ try {
   await run(`w.setWeather("clear"); w.setClock(23, 1); w.__clock = w.setClock; w.setClock = () => {};`);
   await shot("night");
   await run(`w.__clock.call(w, 13, 1); const c = w.player.pos; w.setFogOfWar((x, y) => Math.hypot(x - c.x, y - c.z) < 22);`);
-  await p.keyboard.press("KeyM");
+  await p.keyboard.press("KeyG");
   await shot("sky-fog");
   check("the key goes to the view from the sky", await run("return w.mode") === "satellite", await run("return w.mode"));
   await p.keyboard.press("Escape");
