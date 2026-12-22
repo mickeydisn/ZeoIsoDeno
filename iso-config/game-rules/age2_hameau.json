@@ -9,6 +9,7 @@
       "text": "Le campement devient un hameau : des ateliers tournent seuls, les porteurs les nourrissent, les cabanes de bois sont ouvertes."
     }
   ],
+  "settings": { "foods": ["meat", "cooked_meat", "root", "smoked_meat"] },
   "items": [
     { "id": "plank", "name": "Planche", "stack": 20, "color": "#F2C28B" },
     { "id": "cutstone", "name": "Pierre taillée", "stack": 20, "color": "#D5DEE6" },

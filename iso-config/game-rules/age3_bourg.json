@@ -9,6 +9,7 @@
       "text": "Le hameau a un toit commun. Il lui manque une voix."
     }
   ],
+  "settings": { "foods": ["meat", "cooked_meat", "root", "smoked_meat", "bread"] },
   "items": [
     { "id": "copper_ore", "name": "Minerai de cuivre", "stack": 20, "color": "#C98A4B" },
     { "id": "copper_ingot", "name": "Lingot de cuivre", "stack": 20, "color": "#E0A15F" },
