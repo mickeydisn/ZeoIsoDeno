@@ -893,7 +893,7 @@ versions `SHEET_EDITOR_CONF_VERSION`, `CITY_CONF_VERSION`, `MAP_CONF_VERSION`), 
   constant root (e.g. an asset `src` is relative to `ASSET_DIRECTORY_PATH`).
 - Code that reads files shared with the game keeps its pure types in the
   engine. Example: `@iso-engine/asset/sheetConfig.ts` holds the types,
-  `assetImageCells()` (how a sheet is cut) and `fetchAssetConfig()`.
+  `assetImageCells()` (how a sheet is cut).
   `libs/server/asset/assetConfigFiles.ts` is the server side (read, validate, format,
   `GET /api/asset-config`). The asset-manager imports these same functions, so
   the tool and the game can't disagree.

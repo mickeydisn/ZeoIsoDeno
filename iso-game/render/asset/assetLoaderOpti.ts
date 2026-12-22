@@ -8,11 +8,10 @@ import {
   assetImageCells,
   assetImageSrc,
   assetSrcPath,
-  fetchAssetConfig,
   TypeAssetGroupConfig,
   TypeAssetImageConfig,
 } from "@iso-engine/asset/sheetConfig.ts";
-import { ASSET_CELL_H, ASSET_CELL_W } from "@iso-engine/config/paths.ts";
+import { ASSET_CELL_H, ASSET_CELL_W, ASSET_CONFIG_URL } from "@iso-engine/config/paths.ts";
 import { colorVariation } from "./assetUtils.ts";
 import { canvasFilterStrToValue } from "@iso-engine/asset/assetFilter.ts";
 import { log } from "@iso-engine/core/log.ts";
@@ -26,6 +25,13 @@ export type TypeAsset = {
 /** Absolute origin, so URLs resolve the same in the web worker. */
 const originUrl = (): string =>
   typeof self !== "undefined" && self.location ? self.location.origin : "";
+
+/** Every asset group config, from the server. */
+async function fetchAssetConfig(): Promise<TypeAssetGroupConfig[]> {
+  const response = await fetch(`${originUrl()}${ASSET_CONFIG_URL}`);
+  if (!response.ok) throw new Error(`Failed to load ${ASSET_CONFIG_URL} (status: ${response.status})`);
+  return await response.json();
+}
 
 export class AssetLoaderOpti {
   assetList: TypeAssetGroupConfig[];
@@ -45,7 +51,7 @@ export class AssetLoaderOpti {
   ): Promise<AssetLoaderOpti> {
     const loader = new AssetLoaderOpti();
     await loader.loadAssetFiles(
-      assetList ?? await fetchAssetConfig(originUrl()),
+      assetList ?? await fetchAssetConfig(),
     );
     return loader;
   }

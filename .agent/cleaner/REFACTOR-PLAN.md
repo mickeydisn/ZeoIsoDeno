@@ -133,6 +133,12 @@ the caller"). Nothing else in the engine may name a canvas.
 
 ---
 
+**Done (22/12/2026).** `map/source.ts` and `map/sync.ts` had no `fetch` left; `fetchAssetConfig`
+left the engine (the game loader and the Row Composer fetch `ASSET_CONFIG_URL` themselves). Left:
+`performance.now` for timing reports and `Math.random` as the default of the vendored noise.
+
+---
+
 ## Step 6. Engine layers (R8) — 6 links
 
 `L0 core < L1 iso, raster < L2 config < L3 asset, map < L4 generator < L5 world < L6 registry`
