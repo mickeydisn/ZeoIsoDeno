@@ -13,6 +13,7 @@
 import { isObject } from "../core/json.ts";
 import { PATH_KINDS } from "./roads.ts";
 import { checkMachineLinks, checkMachines, checkMachineSettings } from "./rulesMachines.ts";
+import { checkWorldRules } from "./worldRules.ts";
 import {
   type AgeDef,
   type BuildDef,
@@ -36,7 +37,7 @@ import {
 export const RULES_VERSION = 1;
 
 /** The fields of a rules file, in the order they are written. */
-export const RULES_KEYS = ["version", "description", "age", "ages", "settings", "items", "recipes", "harvest", "builds", "objectives", "unlocks", "orders", "texts", "start"] as const;
+export const RULES_KEYS = ["version", "description", "age", "ages", "settings", "items", "recipes", "harvest", "builds", "objectives", "unlocks", "orders", "texts", "start", "biomes", "parts", "relics", "neighbours", "links", "townLevels", "launch"] as const;
 
 /** Every code the game can show, so a file that forgets one is reported. */
 export const REQUIRED_TEXTS: readonly string[] = [
@@ -123,7 +124,7 @@ export const DEFAULT_SETTINGS: Settings = {
   beltPower: 1,
 };
 
-const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "school", "nursery", "decor", "other"];
+const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "school", "nursery", "decor", "launchpad", "other"];
 
 // ---------- small readers ----------
 
@@ -630,6 +631,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   if (rules.builds.some((b) => b.workshop?.byCap !== undefined) && !("byproduct_near" in rules.texts)) r.bad("texts.byproduct_near", "missing (some workshop has a by-product)");
   if (oreOf.size && !("ore_unknown" in rules.texts)) r.bad("texts.ore_unknown", "missing (some research opens an ore)");
 
+  checkWorldRules(r, src, rules, itemIds); // World systems, before the dead-end guard (parts)
   checkNoDeadEnd(r, rules);
   checkKnowledgeCircle(r, rules);
   checkMachineLinks(r, rules); // machines: the names and the texts of upgrades and power
@@ -736,6 +738,10 @@ function checkNoDeadEnd(r: Reader, rules: Rules) {
   const renewable = new Set<string>();
   // an ore deposit (`vox_ore_*`) never grows back, but the map scatters deposits without end: the next one is farther away, never missing
   for (const h of rules.harvest) if (h.gives && (h.regrow !== null || h.label?.startsWith("vox_ore_"))) renewable.add(h.gives.id);
+  // a part of the capsule is found on the map, once
+  for (const p of rules.parts ?? []) renewable.add(p.item);
+  // and the villages and the second towns bring theirs for ever
+  for (const f of [...rules.neighbours ?? [], ...(rules.biomes ?? []).filter((b) => !b.world)]) for (const g of f.gives) renewable.add(g.id);
   // what a recipe or a workshop makes from things that come back comes back too
   const makers: { in: Stack[]; out: Stack[] }[] = [
     ...rules.recipes.map((rec) => ({ in: rec.in, out: [rec.out] })),
@@ -943,12 +949,22 @@ export function formatRules(rules: Rules): string {
       robots: b.robots,
       upgrades: b.upgrades,
       reconvert: b.reconvert,
+      scout: b.scout,
+      trader: b.trader,
     })),
     objectives: rules.objectives,
     unlocks: rules.unlocks,
     orders: rules.orders,
     texts: rules.texts,
     start: rules.start,
+    // World systems
+    biomes: rules.biomes,
+    parts: rules.parts,
+    relics: rules.relics,
+    neighbours: rules.neighbours,
+    links: rules.links,
+    townLevels: rules.townLevels,
+    launch: rules.launch,
   };
   return pretty(body) + "\n";
 }

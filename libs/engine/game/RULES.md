@@ -51,3 +51,18 @@ One module each; a rules file that gives none of these numbers plays as before.
   `settings.upgradeBack` of the old; monuments refused. `actionsOf(state, rules, id)` lists what a building offers.
 - **Robot relays** (`robots.ts`): `build.robots` - carriers in `state.robots`, not citizens.
 - **Flow view** (`flows.ts`, `flowsMachines.ts`): `belts`, the next vein of a mine (`next`), generator without fuel, jam.
+
+## World systems (fog, parts, villages, towns, launch)
+
+Entry points: `world.ts` (`worldAction`, `stepWorld`); types in `worldTypes.ts`, checks in `worldRules.ts`, save in `worldSave.ts`.
+All of it is optional: a rules file without these entries behaves as before.
+
+| Rule | Where | Test |
+|---|---|---|
+| Fog: areas of 32 tiles, seen by the age (`ages[].reveal`), the player and scouts; no placing or paths in it | `fog.ts` | `tests/fog_parts_test.ts` |
+| The place of a part, relic or village comes from the seed; picked up only when seen and near | `parts.ts` | `tests/fog_parts_test.ts` |
+| Villages trade `wants` for `gives`, once per `tradeSeconds`; `trust` trades bring a newcomer | `neighbours.ts` | `tests/towns_test.ts` |
+| A town produces its biome, grows only with what links bring; needs the effect `towns` | `towns.ts` | `tests/towns_test.ts` |
+| The pad takes every repaired part and `launch.needs`; countdown, figures, film | `ending.ts` | `tests/ending_test.ts` |
+| Never a dead end: each part and launch need has a source | `origin.ts`, `worldRules.ts` | `tests/ending_test.ts`, `apps/game-rules/tests/world_test.ts` |
+| Several worlds in one save text | `worldSave.ts` | `tests/ending_test.ts` |

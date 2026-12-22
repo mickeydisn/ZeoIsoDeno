@@ -37,6 +37,10 @@ import { choosePlan, dropOrder, refusePlans, takeOrder } from "./orderActions.ts
 
 export { lessonColour, researchStatus, STUDY_LINE } from "./research.ts";
 import { depotRoom, MAX_STEP, stepCitizens } from "./workers.ts";
+// World systems (fog, parts, villages, towns, launch)
+import { stepWorld, worldAction } from "./world.ts";
+import { fogOn, revealed } from "./fog.ts";
+import { padRoom } from "./ending.ts";
 import type {
   Action,
   BuildConfSet,
@@ -69,6 +73,7 @@ export interface NewGameOptions {
 
 export function newGame(rules: Rules, options: NewGameOptions = {}): GameState {
   const state = freshState(rules, options);
+  if (fogOn(rules) && options.start) state.home = { ...options.start }; // the camp of the World systems
   // the wreck (the capsule) beside the player: a free site that is searched, then gone
   const wreck = rules.start?.wreck, def = wreck && buildOf(rules, wreck.build);
   if (options.wreck && wreck && def?.salvage && options.start) {
@@ -244,8 +249,11 @@ function handle(c: Ctx, a: Action) {
       return upgrade(c, a.id, a.build, a.cells, (id) => availableBuilds(c.s, c.rules).some((b) => b.id === id));
     case "reconvert":
       return reconvert(c, a.id, a.into, a.cells, (id) => availableBuilds(c.s, c.rules).some((b) => b.id === id));
-    default:
-      throw new Refusal("unknown");
+    default: {
+      const no = worldAction(c, a); // World systems
+      if (no === undefined) throw new Refusal("unknown");
+      if (no) throw new Refusal(no.code, no.vars);
+    }
   }
 }
 
@@ -433,6 +441,7 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
   if (!cells.every((p) => finite(p.x, p.y))) throw new Refusal("unknown");
   const taken = new Set<string>();
   for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
+  if (!cells.every((p) => revealed(s, rules, p.x, p.y))) throw new Refusal("in_fog");
   if (cells.some((p) => taken.has(tileKey(p.x, p.y)) || s.paths[tileKey(p.x, p.y)])) throw new Refusal("ground_taken");
   const blocked = c.view?.blocked?.(cells);
   if (blocked) throw new Refusal(blocked);
@@ -670,7 +679,7 @@ function dismantle(c: Ctx, id: number) {
 function depotOf(c: Ctx, id: number) {
   const p = placedOf(c.s, id);
   const def = p && buildOf(c.rules, p.build);
-  if (!p || !def || !p.built || (def.role !== "depot" && def.role !== "workshop" && def.role !== "school" && !def.power?.fuel)) throw new Refusal("no_depot");
+  if (!p || !def || !p.built || (def.role !== "depot" && def.role !== "workshop" && def.role !== "school" && def.role !== "launchpad" && !def.power?.fuel)) throw new Refusal("no_depot");
   if (c.s.player && dist(c.s.player, centerOf(p)) > c.rules.settings.tableReach) throw new Refusal("far", { n: c.rules.settings.tableReach });
   return { p, def };
 }
@@ -694,7 +703,8 @@ function deposit(c: Ctx, id: number, item: string, n: number) {
   } else if (def.power?.fuel) {
     if (def.power.fuel.item !== item) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
     space = Math.max(0, rules.settings.fuelCap - amountOf(p.input, item));
-  } else space = depotRoom(p, def);
+  } else if (def.role === "launchpad") space = padRoom(rules, p, item);
+  else space = depotRoom(p, def);
   const put = Math.min(Math.floor(n), have, space);
   if (put <= 0) throw new Refusal("depot_full", { build: def.name });
   s.inventory = remove(s.inventory, item, put)!;
@@ -774,6 +784,7 @@ function tick(c: Ctx, dt: number) {
     stepRobots(c, step);
     stepBelts(c, step);
     stepOrder(c, step);
+    stepWorld(c, step); // World systems
     prune(s, rules);
     pruneFlow(s, rules);
   }

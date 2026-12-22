@@ -2,6 +2,7 @@
 import { beltStroke } from "./belts.ts";
 import { finite, give, Refusal } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
+import { revealed } from "./fog.ts"; // World systems
 import { tileKey } from "./graph.ts";
 import { add, count, missing, pay } from "./inventory.ts";
 import { improves, kindOf, stockOf, tileOf } from "./roads.ts";
@@ -35,6 +36,7 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
   const def = rules.settings.pathKinds[kind];
   if (!def) throw new Refusal("unknown");
   if (on && def.needs && !s.unlocks.includes(def.needs)) throw new Refusal("needs_first", { name: def.name ?? kind, need: unlockOf(rules, def.needs)?.name ?? def.needs });
+  if (on && !tiles.every((t) => revealed(s, rules, t.x, t.y))) throw new Refusal("in_fog");
   const taken = new Set<string>();
   if (on) for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
   const wet = new Set<string>();

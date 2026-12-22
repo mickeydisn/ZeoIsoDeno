@@ -22,6 +22,7 @@ export function freeRules(base: Rules): Rules {
   rules.age = Math.max(rules.age, ...rules.builds.map((b) => b.age));
   rules.objectives = [];
   rules.start = {};
+  for (const a of rules.ages) delete a.reveal; // free play: no fog
   rules.settings.placeReach = rules.settings.workReach = 1000;
   for (const b of rules.builds) {
     b.cost = [];

@@ -158,6 +158,11 @@ export function chain(rules: Rules): ChainResult {
       note: h.tool ? `avec ${nameOf(rules, h.tool.item)} : ${r1(handRate(h.gives, h.hits, g, h.tool.speed))} par minute` : undefined,
     });
   }
+  // les pièces de la capsule : trouvées sur la carte, et réparées elles vont à la fusée
+  for (const p of rules.parts ?? []) {
+    get(p.item)?.sources.push({ kind: "hand", label: `${p.name} (à trouver)`, perMin: 0 });
+    get(p.fixed)?.uses.push({ kind: "build", label: "La fusée", perMin: null, n: 1, ref: p.id });
+  }
   // sources : les graines laissées par un arbre coupé (une fois la recherche faite)
   for (const h of rules.harvest) {
     if (!h.gives || !h.bonus) continue;

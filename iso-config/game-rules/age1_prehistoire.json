@@ -2,7 +2,14 @@
   "version": 1,
   "description": "Âge 1 : la préhistoire. La base : les réglages et tous les textes du jeu sont ici aussi.",
   "age": 1,
-  "ages": [{ "id": 1, "name": "Âge 1 : la préhistoire", "text": "Tu as tout à faire de tes mains." }],
+  "ages": [
+    {
+      "id": 1,
+      "name": "Âge 1 : la préhistoire",
+      "text": "Tu as tout à faire de tes mains.",
+      "reveal": 2
+    }
+  ],
   "settings": {
     "pathKinds": {
       "earth": { "speed": 1 },
@@ -67,7 +74,9 @@
     { "id": "root", "name": "Racines et champignons", "stack": 20, "color": "#B58A5A" },
     { "id": "meat", "name": "Viande", "stack": 20, "color": "#B5473F" },
     { "id": "hide", "name": "Peau", "stack": 20, "color": "#A07850" },
-    { "id": "cooked_meat", "name": "Viande cuite", "stack": 20, "color": "#8A4B2A" }
+    { "id": "cooked_meat", "name": "Viande cuite", "stack": 20, "color": "#8A4B2A" },
+    { "id": "beacon_broken", "name": "Balise cassée", "stack": 1, "color": "#8A7A6A" },
+    { "id": "beacon_fixed", "name": "Balise réparée", "stack": 1, "color": "#E8A33D" }
   ],
   "recipes": [
     {
@@ -165,6 +174,14 @@
       "in": [{ "id": "hide", "n": 1 }],
       "out": { "id": "rope", "n": 2 },
       "seconds": 3
+    },
+    {
+      "id": "beacon_fixed",
+      "name": "Réparer la balise",
+      "at": "slab",
+      "in": [{ "id": "beacon_broken", "n": 1 }, { "id": "rope", "n": 2 }, { "id": "stone", "n": 4 }],
+      "out": { "id": "beacon_fixed", "n": 1 },
+      "seconds": 8
     }
   ],
   "harvest": [
@@ -1102,7 +1119,51 @@
     "item_use_wheel": "Une roue : la roue à eau en demande deux.",
     "item_use_lamp": "Une lampe à huile : le scriptorium en demande pour lire le soir.",
     "few_vein": "Pas assez de filon de pierre autour : {n} cases sur {need}.",
-    "vein_empty": "Filon vide : plus de {item} sous la carrière. Pose-la sur un autre filon."
+    "vein_empty": "Filon vide : plus de {item} sous la carrière. Pose-la sur un autre filon.",
+    "in_fog": "Cet endroit est encore dans le brouillard : va voir d'abord.",
+    "already_found": "Tu l'as déjà trouvé.",
+    "village_wait": "Le village prépare ses affaires : reviens dans {n} s.",
+    "no_towns": "Il faut d'abord savoir fonder une seconde ville.",
+    "too_many_towns": "Tu as déjà {n} villes au loin.",
+    "town_near": "Trop près d'une autre ville : au moins {n} cases.",
+    "link_exists": "Ce transport existe déjà.",
+    "no_launchpad": "Il faut un pas de tir terminé.",
+    "launch_done": "La fusée est déjà partie.",
+    "launch_missing": "Il manque encore : {list}.",
+    "item_use_beacon_broken": "À réparer à la dalle.",
+    "item_use_beacon_fixed": "Une pièce de la capsule, pour le pas de tir."
   },
-  "start": { "wreck": { "build": "capsule", "dx": 2, "dy": 0 } }
+  "start": { "wreck": { "build": "capsule", "dx": 2, "dy": 0 } },
+  "parts": [
+    {
+      "id": "beacon",
+      "name": "Balise",
+      "age": 1,
+      "item": "beacon_broken",
+      "fixed": "beacon_fixed",
+      "distance": [1, 2],
+      "angle": 40,
+      "text": "Elle clignotait sur la capsule. Elle appellera le ciel."
+    }
+  ],
+  "relics": [
+    {
+      "id": "relic_hands",
+      "name": "Grotte aux mains",
+      "age": 1,
+      "kind": "cave",
+      "distance": [2, 3],
+      "gives": [{ "id": "stone", "n": 10 }],
+      "text": "Des mains peintes sur la pierre. Quelqu'un a vécu ici avant nous."
+    },
+    {
+      "id": "relic_stones",
+      "name": "Pierres debout",
+      "age": 1,
+      "kind": "ruin",
+      "distance": [2, 3],
+      "gives": [{ "id": "fiber", "n": 10 }],
+      "text": "Sept pierres en cercle. Le soleil passe juste entre deux."
+    }
+  ]
 }

@@ -6,7 +6,8 @@
     {
       "id": 4,
       "name": "Âge 4 : la cité de pierre",
-      "text": "Une cloche de cuivre sonne sur le bourg. Quelque part, quelqu'un l'a peut-être entendue."
+      "text": "Une cloche de cuivre sonne sur le bourg. Quelque part, quelqu'un l'a peut-être entendue.",
+      "reveal": 5
     }
   ],
   "items": [
@@ -15,7 +16,19 @@
     { "id": "sand", "name": "Sable", "stack": 20, "color": "#E6D29A" },
     { "id": "salt", "name": "Sel", "stack": 20, "color": "#F4F4F0" },
     { "id": "glass", "name": "Verre", "stack": 20, "color": "#A8DCD8" },
-    { "id": "steel", "name": "Acier", "stack": 20, "color": "#6F7C8C" }
+    { "id": "steel", "name": "Acier", "stack": 20, "color": "#6F7C8C" },
+    { "id": "nozzle_broken", "name": "Tuyère tordue", "stack": 1, "color": "#6A6A72" },
+    { "id": "nozzle_fixed", "name": "Tuyère réparée", "stack": 1, "color": "#B8BCC8" }
+  ],
+  "recipes": [
+    {
+      "id": "nozzle_fixed",
+      "name": "Réparer la tuyère",
+      "at": "slab",
+      "in": [{ "id": "nozzle_broken", "n": 1 }, { "id": "steel", "n": 4 }, { "id": "brick", "n": 6 }],
+      "out": { "id": "nozzle_fixed", "n": 1 },
+      "seconds": 8
+    }
   ],
   "builds": [
     {
@@ -227,6 +240,111 @@
       "age": 4,
       "seconds": 3,
       "effects": { "builds": ["observatory"] }
+    }
+  ],
+  "biomes": [
+    {
+      "id": "coast",
+      "name": "Côte",
+      "gives": [{ "id": "salt", "n": 5 }, { "id": "sand", "n": 4 }, { "id": "meat", "n": 2 }]
+    },
+    {
+      "id": "desert",
+      "name": "Désert",
+      "gives": [{ "id": "sand", "n": 8 }, { "id": "stone", "n": 3 }, { "id": "salt", "n": 2 }]
+    }
+  ],
+  "parts": [
+    {
+      "id": "nozzle",
+      "name": "Tuyère",
+      "age": 4,
+      "item": "nozzle_broken",
+      "fixed": "nozzle_fixed",
+      "distance": [4, 5],
+      "angle": 320,
+      "text": "La bouche de la fusée. Tordue, mais entière."
+    }
+  ],
+  "relics": [
+    {
+      "id": "relic_tower",
+      "name": "Tour tombée",
+      "age": 4,
+      "kind": "ruin",
+      "distance": [4, 6],
+      "gives": [{ "id": "glass", "n": 4 }],
+      "text": "Une tour couchée dans l'herbe. Elle regardait le ciel."
+    },
+    {
+      "id": "relic_crystal",
+      "name": "Grotte claire",
+      "age": 4,
+      "kind": "cave",
+      "distance": [5, 6],
+      "gives": [{ "id": "sand", "n": 10 }],
+      "text": "La pierre brille toute seule. On n'ose pas parler."
+    }
+  ],
+  "neighbours": [
+    {
+      "id": "coast_salters",
+      "name": "Les Sauniers de la Côte",
+      "age": 4,
+      "biome": "coast",
+      "distance": [4, 6],
+      "wants": [{ "id": "cloth", "n": 4 }, { "id": "pot", "n": 2 }],
+      "gives": [{ "id": "salt", "n": 10 }],
+      "trust": 3,
+      "text": "Ils ont le sel de la mer et rien pour se vêtir."
+    },
+    {
+      "id": "dune_nomads",
+      "name": "Les Nomades des Dunes",
+      "age": 4,
+      "biome": "desert",
+      "distance": [5, 6],
+      "wants": [{ "id": "bread", "n": 8 }, { "id": "rope", "n": 6 }],
+      "gives": [{ "id": "sand", "n": 14 }],
+      "trust": 3,
+      "text": "Ils passent, repartent, et reviennent toujours."
+    }
+  ],
+  "links": [
+    {
+      "id": "boat",
+      "name": "Bateau",
+      "cost": [{ "id": "plank", "n": 3 }],
+      "load": 30,
+      "tripSeconds": 5,
+      "needs": "pont_pierre",
+      "water": true
+    }
+  ],
+  "townLevels": [
+    {
+      "id": 1,
+      "wants": [{ "id": "plank", "n": 20 }, { "id": "cutstone", "n": 10 }, { "id": "rope", "n": 6 }],
+      "mult": 1,
+      "cap": 60
+    },
+    {
+      "id": 2,
+      "wants": [{ "id": "plank", "n": 30 }, { "id": "bread", "n": 20 }],
+      "mult": 2,
+      "cap": 120
+    },
+    {
+      "id": 3,
+      "wants": [{ "id": "brick", "n": 40 }, { "id": "cloth", "n": 20 }],
+      "mult": 3,
+      "cap": 200
+    },
+    {
+      "id": 4,
+      "wants": [{ "id": "glass", "n": 20 }, { "id": "steel", "n": 15 }],
+      "mult": 4,
+      "cap": 300
     }
   ]
 }
