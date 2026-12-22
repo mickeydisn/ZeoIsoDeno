@@ -126,7 +126,7 @@ if (import.meta.main) {
   const file = (age: number | string) => `${dir}/${difficulty}-age${age}.json`;
   Deno.mkdirSync(dir, { recursive: true });
   const from: Checkpoint | undefined = first === "1" ? undefined : JSON.parse(Deno.readTextFileSync(file(first)));
-  let last = from;
+  let newest = from;
   const run = playthrough(rules, realWorld(rules), {
     difficulty: difficulty as GameState["difficulty"],
     lastAge: Number(last),
@@ -135,13 +135,13 @@ if (import.meta.main) {
       Deno.writeTextFileSync(file(age), JSON.stringify(at));
       if (kept) keep(rules, `age${age}`, at);
     },
-    onMinutes: (at) => Deno.writeTextFileSync(file("now"), JSON.stringify(last = at)),
+    onMinutes: (at) => Deno.writeTextFileSync(file("now"), JSON.stringify(newest = at)),
     onRow: (row) => console.log(JSON.stringify(row)),
   });
   Deno.writeTextFileSync(file("end"), JSON.stringify(checkpointOf(run.player)));
   if (run.result === "launched") {
     Deno.writeTextFileSync(file("now"), JSON.stringify(checkpointOf(run.player)));
-    if (kept && last && last !== from) keep(rules, "launch", last);
+    if (kept && newest && newest !== from) keep(rules, "launch", newest);
     console.log(`launched at ${(run.player.s.ended!.time / 60).toFixed(0)} min of game, ${run.player.s.citizens.length} people`);
     const c = colony(rules, run.player, run.brain, (r, map) => realWorld(r, 144, map));
     console.log(JSON.stringify({ colony: c.result, home: c.home, goals: c.goals, people: c.people }));
