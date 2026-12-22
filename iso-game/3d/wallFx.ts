@@ -14,6 +14,7 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { BUMP_GLSL } from "../../libs/3d/look/light.ts";
+import { WALL_NIGHT } from "./night.ts";
 import { MATERIALS } from "@iso-engine/generator/voxelBuilding/materials.ts";
 
 const VARYINGS = /* glsl */ `
@@ -186,6 +187,8 @@ const FRAGMENT = /* glsl */ `
     } else if (kind == M_GLASS) {
       c = mix(c, vec3(0.5, 0.6, 0.68), 0.35 * smoothstep(0.3, 0.8, wNoise(uv * 3.0 + roll * 5.0)));
       wShine = 1.0;
+      // at night, some windows are lit
+      wGlow = vec3(1.0, 0.62, 0.26) * uNight * step(0.4, fract(roll * 7.3)) * 0.85;
     } else if (kind == M_SOIL) {
       // soil under the buildings: large dry and damp places, coarse grain, small pebbles, a few thin cracks (it must sit well on the rough ground)
       vec2 q = p.xz + roll * 3.0;
@@ -200,7 +203,7 @@ const FRAGMENT = /* glsl */ `
       c *= 1.0 - 0.25 * wCrack(q * 5.0 + 2.0, 0.012) * mid;
       wH = (0.02 * blotch + 0.016 * peb) * mid + 0.005 * grain * fine;
     } else if (kind == M_LIT) {
-      wGlow = pow(c, vec3(2.2)) * 0.9;
+      wGlow = pow(c, vec3(2.2)) * (0.35 + 1.5 * uNight);
     } else if (kind == M_STRIPPED) {
       // stripped wood, old: long grey-brown fibres, deep splits along the grain, pale worn places, dark in the cracks
       vec2 g = flatTop ? p.xz * 6.0 : vec2(uv.x * 3.0, uv.y);
@@ -263,11 +266,12 @@ export function addWallTexture(mat: THREE.Material): void {
   // a mesh with no `aFx` (the preview blocks) has no material, and its own normals
   (mat as unknown as { defaultAttributeValues: Record<string, number[]> }).defaultAttributeValues = { aFx: [0, 0, 0, 2] };
   mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uNight = WALL_NIGHT;
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>\nattribute vec4 aFx;\n${VARYINGS}`)
       .replace("#include <project_vertex>", `#include <project_vertex>\n${VERTEX}`);
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\n${DEFINES}\n${COMMON}`)
+      .replace("#include <common>", `#include <common>\nuniform float uNight;\n${DEFINES}\n${COMMON}`)
       .replace("#include <color_fragment>", `#include <color_fragment>\n${FRAGMENT}`)
       .replace("#include <specularmap_fragment>", "float specularStrength = 1.0 + wShine * 24.0;")
       .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  normal = bumpNormal(-vViewPosition, normal, wH);")

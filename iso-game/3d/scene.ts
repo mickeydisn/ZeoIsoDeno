@@ -11,6 +11,14 @@ import { type FpsLimit, IDLE_FPS, nextFrame } from "@iso-engine/core/pace.ts";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { Actors, type Ground } from "./actors.ts";
+import { WATER_SKY } from "./groundFx.ts";
+import { Weather, type WeatherKind } from "./weather.ts";
+import { type LightPool, LightPools } from "./lights.ts";
+import { FogOfWar, type Revealed } from "./fogOfWar.ts";
+import { WALL_NIGHT } from "./night.ts";
+import { Movers } from "./movers.ts";
+import { Belts } from "./belts.ts";
+import { Launch } from "./launch.ts";
 import { ChunkWorld, GRAINS } from "./chunks.ts";
 import { Effects } from "./effects.ts";
 import { Player } from "./player.ts";
@@ -75,6 +83,13 @@ export class Scene3D {
   readonly grass = new Grass();
   private fires = new Fires();
   readonly effects: Effects;
+  readonly weather = new Weather();
+  readonly lights = new LightPools();
+  readonly fogOfWar = new FogOfWar();
+  /** Vehicles, belts, rails and wires, from plain data. */
+  readonly movers = new Movers(this.realMaterial);
+  readonly belts = new Belts();
+  readonly launch = new Launch();
   readonly player = new Player();
   mode: Mode = "free";
   /** Called after the mode changed (the page shows its buttons and hints). */
@@ -93,6 +108,7 @@ export class Scene3D {
     this.scene.background = new THREE.Color(SKY);
     useFilmLight(this.renderer);
     const sky = new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.skyOff);
+    this.scene.add(this.weather.points, this.lights.group, this.fogOfWar.mesh, this.movers.group, this.belts.group, this.launch.group);
     this.scene.add(sky, this.skyDome.mesh, this.grass.mesh, this.fires.group, this.fall.points, this.lamp);
     // neither the scene nor the world's group moves: left automatic, they would have
     // every matrix under them made again at each frame
@@ -149,11 +165,13 @@ export class Scene3D {
       this.sharpness(idle ? 0 : dt);
       this.effects.follow(this.controls.target, Math.min(this.world.side / 2 + 8, Math.max(dist * 0.9, 30)));
       this.applyClock(now);
+      this.applyWeather(dist, now);
       this.skyDome.update(this.effects.sunDir, now);
       this.fires.update(this.controls.target, now);
       this.grass.feet(this.mode === "player" ? this.player.pos : HIGH);
       // through the long lens of the view from above, blades would only be specks
       this.grass.update(this.world, this.controls.target, this.camera.fov < 35 ? Infinity : this.camera.position.distanceTo(this.controls.target), now);
+      if (this.launch.running) this.launch.update(dt, this.camera, this.controls.target);
       this.effects.render();
     });
   }
@@ -190,13 +208,50 @@ export class Scene3D {
     this.fog.color.copy(d.horizon);
     this.exposureK = d.exposure;
     this.renderer.toneMappingExposure = 0.5 * this.brightnessK * d.exposure;
-    this.fires.night = d.night;
+    this.fires.night = WALL_NIGHT.value = d.night;
+    WATER_SKY.copy(d.mid);
     // the lamp of the one who walks: always a little, more in the dark
     this.lamp.intensity = this.mode === "player" ? 1.1 * d.night : 0;
     this.lamp.position.copy(this.player.pos).y += 2.2;
     seasonLook(Math.floor(k.season), k.season - Math.floor(k.season));
     this.fall.update(this.controls.target, this.camera.position.distanceTo(this.controls.target), now, this.mode === "player" ? this.player.pos : null);
   }
+  /** The weather of the view, `power` from 0 to 1 (the rules will call it). */
+  setWeather(kind: WeatherKind, power = 1): void {
+    this.weather.set(kind, power);
+  }
+
+  /** The buildings that light the night: their middle, ground height and radius (tiles). */
+  setLights(pools: LightPool[]): void {
+    this.lights.set(pools);
+  }
+
+  /** Land not revealed lies under clouds; null: everything is seen. `revealed(x, y)` is in tiles. */
+  setFogOfWar(revealed: Revealed | null): void {
+    this.fogOfWar.set(revealed);
+  }
+
+  /** After the hour's light: the weather greys it, the launch darkens it. */
+  private applyWeather(dist: number, now: number): void {
+    const sky = this.scene.background as THREE.Color;
+    if (!this.clock) sky.setHex(SKY), this.fog.color.setHex(SKY);
+    this.weather.update(this.controls.target, now);
+    this.weather.tint(sky);
+    this.weather.tint(this.fog.color);
+    const dark = this.launch.dark;
+    sky.multiplyScalar(1 - 0.85 * dark);
+    this.skyDome.mesh.visible = dark < 0.5 && this.weather.haze() > 0.6;
+    const haze = this.weather.haze();
+    if (haze < 1) {
+      // in thick fog the haze starts near the one who looks
+      const t = 1 - haze;
+      this.fog.near += (dist * 0.7 - this.fog.near) * t;
+      this.fog.far += (dist + 45 - this.fog.far) * t;
+    }
+    this.lights.update(WALL_NIGHT.value);
+    this.fogOfWar.update(this.controls.target, this.world.top(this.world.centre?.lvl[0] ?? 0), now);
+  }
+
   /** Menus : règle la netteté (pixels dessinés par pixel d'écran, au plus). */
   setSharpness(v: number): void {
     this.maxRatio = v;

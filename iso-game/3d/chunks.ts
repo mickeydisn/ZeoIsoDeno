@@ -26,6 +26,7 @@ import { animateMist } from "./mist.ts";
 import { isRoadColor } from "./look/palette.ts";
 import type { WorkerIn } from "./worker.ts";
 import { CHUNK, SHADOW_FAR, BUILD_BUDGET, RIVER, LENS, ROAD, Tier, unit, type GroundMode, still, type Chunk, type Slot } from "./chunkTypes.ts";
+import { Fusion } from "./fusion.ts";
 import { ChunkQueries } from "./chunkQueries.ts";
 export { CENTRE, CHUNK, GRAINS, MODS, still, tileId } from "./chunkTypes.ts";
 export type { CityStats, GroundMode, PlantInstance, PlantRef } from "./chunkTypes.ts";
@@ -51,8 +52,12 @@ export class ChunkWorld extends ChunkQueries {
     return this.overviewDone;
   }
 
+  /** Far chunks merged into few meshes (fusion.ts). */
+  readonly fusion = new Fusion(this.group, CHUNK);
+
   /** A new world: every chunk is dropped and loaded again. */
   start(conf: MapConf, chunks: number, city: boolean): void {
+    this.fusion.clear();
     this.dropGhost();
     this.gen++;
     this.conf = conf;
@@ -81,6 +86,7 @@ export class ChunkWorld extends ChunkQueries {
   setGrain(grain: number, x: number, y: number): void {
     if (grain === this.grain || !this.conf) return;
     const f = this.grain / grain;
+    this.fusion.clear();
     this.dropGhost();
     const ghost = new THREE.Group();
     ghost.scale.setScalar(f);
@@ -230,6 +236,7 @@ export class ChunkWorld extends ChunkQueries {
     if (this.overviewDone) this.build();
     if (this.ghost && this.chunks.every((c) => c.shown)) this.dropGhost();
     this.cull();
+    this.fusion.update(this.chunks, performance.now() / 1000);
     // what moves: the wind in the vegetation, the mist
     const t = performance.now() / 1000;
     this.flora.tick(t);
@@ -316,6 +323,7 @@ export class ChunkWorld extends ChunkQueries {
   protected override free(c: Chunk): void {
     if (c.ground) {
       this.group.remove(c.ground);
+      c.ground.userData.gone = true;
       // the columns share their geometry; a surface owns its own
       this.dispose(c.ground);
     }
