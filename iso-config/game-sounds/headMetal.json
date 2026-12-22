@@ -1,0 +1,63 @@
+{
+ "level": "gesture",
+ "variants": 5,
+ "vary": true,
+ "rate": 32000,
+ "gain": -5,
+ "recipe": {
+  "format": 1,
+  "id": "headMetal",
+  "nom": "Outil de métal : il sonne",
+  "cat": "Jeu 2",
+  "duree": 0.8,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "blanc",
+     "type": "haut",
+     "freq": 5000,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -10,
+    "dec": 0.008,
+    "att": 0.002
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 1180,
+     "resonne": 0.9,
+     "durete": 1,
+     "casse": 0.35
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 2700,
+     "resonne": 0.35,
+     "durete": 0.9,
+     "casse": 0.3
+    },
+    "gain": -10
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.14,
+     "duree": 0.7,
+     "taille": 0.45,
+     "sombre": 0.45
+    }
+   }
+  ]
+ }
+}

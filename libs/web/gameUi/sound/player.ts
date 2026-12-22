@@ -11,6 +11,8 @@ import { INTERFACE_SOUNDS, RECIPES, soundFor, type SoundName, type Tone, TUNES }
 import type { Bus, Levels, Synth } from "./engine.ts";
 import { loopLevels, type MachineKind, NOW_AND_THEN } from "./scene.ts";
 import { type Ground, MAX_STEPS, stepTones } from "./steps.ts";
+import { GESTURE_TOOLS, type ToolGesture, toolHead, type ToolTiers } from "./toolHeads.ts";
+import { type Life, muffleHz, NO_LIFE, wildCalls, wildLevels } from "./wild.ts";
 
 /** Sounds at the same time, loops included, and at most this many of the same one. */
 export const MAX_SOUNDS = 24;
@@ -21,6 +23,10 @@ const PITCH = 0.04;
 const ERROR_EVERY = 0.8;
 /** The whole game is never louder than this. */
 export const MASTER_CEILING = 0.8;
+/** The loops that follow the "ambience" volume. */
+const AMBIENT: ReadonlySet<LoopName> = new Set<LoopName>(["wind", "river", "crickets", "rain", "downpour", "storm", "leaves", "insects", "village", "hull", "sail"]);
+/** Seconds the music stays lower after an alert. */
+const DUCK = 6;
 /** At night the music plays this much lower. */
 const NIGHT_MUSIC = 0.45;
 
@@ -49,6 +55,10 @@ export class Sound {
   private place: Place = OPEN_PLACE;
   private weather: Weather = "clear";
   private night = 0;
+  private life: Life = NO_LIFE;
+  private tiers: ToolTiers = {};
+  private lastDraw = new Map<SoundName, number>();
+  private ducked = 0;
   private readonly music: Conductor;
 
   constructor(private make: () => Synth | null, private every: Every = everyTimer, private random: () => number = Math.random) {
@@ -116,6 +126,16 @@ export class Sound {
     this.apply();
   }
 
+  /** Who and what is alive around (wild.ts). */
+  setLife(life: Life): void {
+    this.life = life;
+  }
+
+  /** The tier of the tool used by each gesture (toolHeads.ts). */
+  setTools(tiers: ToolTiers): void {
+    this.tiers = tiers;
+  }
+
   /** What is around the place looked at. */
   setPlace(place: Place): void {
     this.place = place;
@@ -149,6 +169,7 @@ export class Sound {
     for (const e of events) {
       const n = soundFor(e, rules);
       if (n) names.add(n);
+      if (e.type === "gesture" && n === "pick" && e.done) names.add("rockBreak");
       if (e.type === "gesture" && n === "chop" && e.done) names.add("treeFall");
       if ((e.type as string) === "launched") this.launched();
     }
@@ -158,10 +179,24 @@ export class Sound {
       else this.lastError = now;
     }
     for (const n of names) this.play(n);
+    for (const n of names) if (n in GESTURE_TOOLS) this.head(n as ToolGesture);
+    if (names.has("alert") && this.synth) this.duck(now + DUCK);
+  }
+
+  /** The tool on top of the body of the gesture. */
+  private head(gesture: ToolGesture): void {
+    const head = toolHead(this.tiers[gesture]);
+    if (head && this.heard("effects") && this.bank.get(head.name)) this.shot(head.name, [], "effects", 1, 0, undefined, head.pitch);
+  }
+
+  /** The music plays lower until `until`, so an alert is heard. */
+  private duck(until: number): void {
+    this.ducked = until;
+    this.apply();
   }
 
   /** The rendered sound if it is there, its bip otherwise; refused when too many are already heard. */
-  private shot(name: SoundName, tones: readonly Tone[], bus: Bus, gain: number, delay: number, ended: () => void = () => {}): boolean {
+  private shot(name: SoundName, tones: readonly Tone[], bus: Bus, gain: number, delay: number, ended: () => void = () => {}, tune = 1): boolean {
     const clip = this.bank.get(name), same = this.counts.get(name) ?? 0;
     let total = this.looping.size;
     for (const n of this.counts.values()) total += n;
@@ -175,7 +210,12 @@ export class Sound {
     if (!clip) this.synth.tones(tones, bus, volume, done);
     else {
       const pitch = TUNES.has(name) ? 1 : 1 + (this.random() * 2 - 1) * PITCH;
-      this.synth.sample(clip, Math.floor(this.random() * clip.data.length), bus, volume, pitch, delay, done);
+      // never the same draw twice in a row
+      const last = this.lastDraw.get(name), count = clip.data.length;
+      let draw = Math.floor(this.random() * count);
+      if (draw === last) draw = (draw + 1) % count;
+      this.lastDraw.set(name, draw);
+      this.synth.sample(clip, draw, bus, volume, pitch * tune, delay, done);
     }
     return true;
   }
@@ -192,7 +232,11 @@ export class Sound {
     const has = (n: ClipName) => !!this.bank.get(n);
     // the old noise layers only for what is not rendered yet
     synth.layers(on ? { wind: has("wind") ? 0 : mix.wind, river: has("river") ? 0 : mix.river, rain: has("rain") ? 0 : mix.rain } : null);
-    this.loops(synth, loopLevels(mix, this.power, this.near));
+    if (this.ducked && now >= this.ducked) this.duck(0);
+    const weather = loopLevels(mix, this.power, this.near), wild = wildLevels(mix, this.life, this.night, now);
+    this.loops(synth, { ...weather, ...wild, wind: (weather.wind ?? 0) * (mix.wind ? (wild.wind ?? 0) / mix.wind : 0) });
+    synth.muffle?.(muffleHz(this.life.height));
+    if (on) for (const c of wildCalls(this.life, this.night, dt, this.random)) if (this.bank.get(c.name)) this.shot(c.name as SoundName, [], "ambience", c.gain, 0);
     if (on) for (const s of smallSounds(mix, dt, this.random)) this.ambientSound(s.kind, s.tones);
     for (const [kind, rate] of Object.entries(NOW_AND_THEN) as [keyof typeof NOW_AND_THEN, number][]) {
       const near = this.near[kind] ?? 0;
@@ -204,7 +248,7 @@ export class Sound {
     for (const name of LOOP_NAMES) {
       const clip = this.bank.get(name);
       if (!clip) continue;
-      const bus: Bus = ["wind", "river", "crickets", "rain", "downpour", "storm"].includes(name) ? "ambience" : "effects";
+      const bus: Bus = AMBIENT.has(name) ? "ambience" : "effects";
       const level = this.heard(bus) ? levels[name] ?? 0 : 0;
       if (level <= 0 && !this.looping.has(name)) continue;
       synth.loop(name, clip, bus, level);
@@ -236,7 +280,8 @@ export class Sound {
 
   private apply(): void {
     if (!this.synth) return;
-    const l = { ...this.levels, music: this.levels.music * (1 - NIGHT_MUSIC * this.night) };
+    const duck = this.ducked ? 0.4 : 1;
+    const l = { ...this.levels, music: this.levels.music * (1 - NIGHT_MUSIC * this.night) * duck };
     this.synth.volumes(l, this.muted ? 0 : MASTER_CEILING);
     if (!this.heard("music")) {
       this.music.stop();

@@ -1,0 +1,63 @@
+{
+ "level": "ambient",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "hull",
+  "nom": "L'eau contre la coque",
+  "cat": "Jeu 2",
+  "duree": 6.9,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "type": "bas",
+     "freq": 420,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -4,
+    "att": 0.2
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 7,
+     "freq": 520,
+     "taille": 14,
+     "ecart": 1.6,
+     "finir": 0
+    },
+    "gain": -6
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 3,
+     "freq": 240,
+     "taille": 30,
+     "ecart": 1.6,
+     "finir": 0
+    },
+    "gain": -9
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.12,
+     "duree": 0.6,
+     "taille": 0.45,
+     "sombre": 0.65
+    }
+   }
+  ],
+  "boucle": true
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "level": "gesture",
+ "variants": 5,
+ "vary": true,
+ "rate": 32000,
+ "gain": -4,
+ "recipe": {
+  "format": 1,
+  "id": "headFlint",
+  "nom": "Outil de silex : sec",
+  "cat": "Jeu 2",
+  "duree": 0.2,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "blanc",
+     "type": "bande",
+     "freq": 2800,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "dec": 0.01,
+    "att": 0.002
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 1500,
+     "resonne": 0.4,
+     "durete": 1,
+     "casse": 0.3
+    },
+    "gain": -4
+   }
+  ],
+  "fx": []
+ }
+}

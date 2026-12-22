@@ -1,7 +1,76 @@
 {
  "level": "gesture",
- "variants": 4,
+ "variants": 5,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "pick",
+  "nom": "Pioche dans la roche",
+  "cat": "Jeu 2",
+  "duree": 0.65,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 80,
+     "poids": 0.5,
+     "claque": 0.9,
+     "corps": 1400,
+     "chute": 1.0
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 420,
+     "resonne": 1.3,
+     "durete": 1,
+     "casse": 0.3
+    },
+    "gain": 3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 1150,
+     "resonne": 0.9,
+     "durete": 0.9,
+     "casse": 0.3
+    },
+    "gain": -5,
+    "debut": 0.004
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 55,
+     "freq": 1900,
+     "taille": 4,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "gain": -13,
+    "debut": 0.05,
+    "dec": 0.16
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.16,
+     "duree": 0.8,
+     "taille": 0.45,
+     "sombre": 0.65
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "pioche-pierre",
   "nom": "Pioche sur la pierre",

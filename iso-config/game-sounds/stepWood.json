@@ -1,7 +1,62 @@
 {
  "level": "step",
  "variants": 5,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "stepWood",
+  "nom": "Pas sur le plancher",
+  "cat": "Jeu 2",
+  "duree": 0.3,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 110,
+     "poids": 0.25,
+     "claque": 0.25,
+     "corps": 500,
+     "chute": 1.0
+    },
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 150,
+     "resonne": 0.9,
+     "durete": 0.35,
+     "casse": 0.3
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 230,
+     "resonne": 0.6,
+     "durete": 0.3,
+     "casse": 0.3
+    },
+    "gain": -8,
+    "debut": 0.085
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.07,
+     "duree": 0.3,
+     "taille": 0.3,
+     "sombre": 0.75
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "pas-bois",
   "nom": "Pas sur le bois",

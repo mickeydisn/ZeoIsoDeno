@@ -5,6 +5,9 @@
 import { clockOf } from "@iso-engine/game/clock.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import type { ChunkWorld } from "@iso-game/3d/chunks.ts";
+import { bestTool } from "@iso-engine/game/tools.ts";
+import { GESTURE_TOOLS, type ToolTiers } from "../../../libs/web/gameUi/sound/toolHeads.ts";
+import type { Life } from "../../../libs/web/gameUi/sound/wild.ts";
 import { daylight } from "../../../libs/3d/look/daylight.ts";
 import { groundKind, type MachineKind, machineKind, type Sound, StepMeter, workshopLoudness } from "../../../libs/web/gameUi/sound.ts";
 
@@ -21,7 +24,7 @@ export class SoundScape {
   constructor(private sound: Sound, private world: ChunkWorld) {}
 
   /** `feet`: the player's feet in the scene; `me`: its place in the rules. */
-  update(dt: number, state: GameState, rules: Rules, feet: { x: number; y: number; z: number }, me: { x: number; y: number }): void {
+  update(dt: number, state: GameState, rules: Rules, feet: { x: number; y: number; z: number }, me: { x: number; y: number }, height = 0): void {
     const winter = clockOf(state.time, rules.settings).season === 3;
     const under = this.world.groundAt(feet.x, feet.z);
     // in the air (a jump, a fall): no foot on the ground
@@ -38,7 +41,10 @@ export class SoundScape {
     const k = clockOf(state.time, rules.settings);
     this.sound.setNight(daylight(k.hour, k.season + k.seasonT).night);
     this.sound.setAge(state.age);
-    this.sound.setPlace(this.around(state, feet.x, feet.z, me));
+    const place = { ...this.around(state, feet.x, feet.z, me), height };
+    this.sound.setPlace(place);
+    this.sound.setLife(this.life(state, place, me));
+    this.sound.setTools(this.tools(state, rules));
   }
 
   /** What works near the player: the buildings at work (`working`), the fires, the belts and the rails. */
@@ -61,6 +67,34 @@ export class SoundScape {
       if ((kind === "rail" || kind === "erail") && state.links?.length) add("train", tile(key));
     }
     this.sound.setMachines(Object.fromEntries(Object.entries(places).map(([kind, at]) => [kind, workshopLoudness(me, at)])));
+  }
+
+  /** People and beasts around, and the boats on the water (the player's, and those of the links). */
+  private life(state: GameState, place: { forest: number; water: number; height: number }, me: { x: number; y: number }): Life {
+    const near = state.citizens.filter((c) => Math.hypot(c.x - me.x, c.y - me.y) < 16).length;
+    const aboard = state.sail?.aboard;
+    const beasts = state.placed.filter((p) => p.built && /pasture|stable|barn|coop|sheepfold|farm/.test(p.build));
+    const boats = { hull: aboard ? 1 : 0, sail: aboard === "voilier" ? 0.8 : 0, paddle: 0, engine: 0 };
+    // the cargo boats of the links pass when there is water around: sails, then paddle wheels, then engines
+    if (place.water > 0 && state.links?.length) {
+      const loud = 0.6 * place.water;
+      if (state.age >= 8) boats.engine = loud;
+      else if (state.age >= 6) boats.paddle = loud;
+      else boats.sail = Math.max(boats.sail, loud);
+    }
+    return {
+      people: Math.min(1, near / 10),
+      cattle: workshopLoudness(me, beasts.flatMap((p) => p.cells[0] ?? [])),
+      forest: place.forest,
+      water: place.water,
+      height: place.height,
+      boats,
+    };
+  }
+
+  /** The tier of the best tool of each gesture. */
+  private tools(state: GameState, rules: Rules): ToolTiers {
+    return Object.fromEntries(Object.entries(GESTURE_TOOLS).map(([gesture, family]) => [gesture, bestTool(state, rules, family)?.use?.tier]));
   }
 
   private groundUnder(state: GameState, x: number, z: number, snow: boolean) {

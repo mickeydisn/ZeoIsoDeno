@@ -1,0 +1,55 @@
+{
+ "level": "gesture",
+ "variants": 5,
+ "vary": true,
+ "gain": -1,
+ "recipe": {
+  "format": 1,
+  "id": "headPower",
+  "nom": "Outil à moteur",
+  "cat": "Jeu 2",
+  "duree": 0.6,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "moteur",
+    "p": {
+     "regime": 62,
+     "corps": 330,
+     "charge": 0.85,
+     "usure": 0.4,
+     "siffle": 0.12
+    }
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "type": "bas",
+     "freq": 700,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -8,
+    "dec": 0.25,
+    "att": 0.002
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 110,
+     "freq": 2200,
+     "taille": 3,
+     "ecart": 1.6,
+     "finir": 0
+    },
+    "gain": -10,
+    "debut": 0.02,
+    "dec": 0.3
+   }
+  ],
+  "fx": []
+ }
+}

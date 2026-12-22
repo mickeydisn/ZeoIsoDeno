@@ -1,0 +1,253 @@
+{
+ "level": "machine",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "paddle",
+  "nom": "La roue à aubes",
+  "cat": "Jeu 2",
+  "duree": 4.0,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "q": 0.8,
+     "balaye": -1,
+     "largeur": 0
+    },
+    "gain": -3,
+    "dec": 0.16,
+    "att": 0.06
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "q": 0.8,
+     "balaye": -1,
+     "largeur": 0
+    },
+    "gain": -3,
+    "debut": 0.5,
+    "dec": 0.16,
+    "att": 0.06
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "q": 0.8,
+     "balaye": -1,
+     "largeur": 0
+    },
+    "gain": -3,
+    "debut": 1.0,
+    "dec": 0.16,
+    "att": 0.06
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "q": 0.8,
+     "balaye": -1,
+     "largeur": 0
+    },
+    "gain": -3,
+    "debut": 1.5,
+    "dec": 0.16,
+    "att": 0.06
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "q": 0.8,
+     "balaye": -1,
+     "largeur": 0
+    },
+    "gain": -3,
+    "debut": 2.0,
+    "dec": 0.16,
+    "att": 0.06
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "q": 0.8,
+     "balaye": -1,
+     "largeur": 0
+    },
+    "gain": -3,
+    "debut": 2.5,
+    "dec": 0.16,
+    "att": 0.06
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "q": 0.8,
+     "balaye": -1,
+     "largeur": 0
+    },
+    "gain": -3,
+    "debut": 3.0,
+    "dec": 0.16,
+    "att": 0.06
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "q": 0.8,
+     "balaye": -1,
+     "largeur": 0
+    },
+    "gain": -3,
+    "debut": 3.5,
+    "dec": 0.16,
+    "att": 0.06
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 70,
+     "poids": 0.35,
+     "claque": 0,
+     "corps": 250,
+     "chute": 1.0
+    },
+    "gain": -8,
+    "debut": 0.03
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 70,
+     "poids": 0.35,
+     "claque": 0,
+     "corps": 250,
+     "chute": 1.0
+    },
+    "gain": -8,
+    "debut": 0.53
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 70,
+     "poids": 0.35,
+     "claque": 0,
+     "corps": 250,
+     "chute": 1.0
+    },
+    "gain": -8,
+    "debut": 1.03
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 70,
+     "poids": 0.35,
+     "claque": 0,
+     "corps": 250,
+     "chute": 1.0
+    },
+    "gain": -8,
+    "debut": 1.53
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 70,
+     "poids": 0.35,
+     "claque": 0,
+     "corps": 250,
+     "chute": 1.0
+    },
+    "gain": -8,
+    "debut": 2.03
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 70,
+     "poids": 0.35,
+     "claque": 0,
+     "corps": 250,
+     "chute": 1.0
+    },
+    "gain": -8,
+    "debut": 2.53
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 70,
+     "poids": 0.35,
+     "claque": 0,
+     "corps": 250,
+     "chute": 1.0
+    },
+    "gain": -8,
+    "debut": 3.03
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 70,
+     "poids": 0.35,
+     "claque": 0,
+     "corps": 250,
+     "chute": 1.0
+    },
+    "gain": -8,
+    "debut": 3.53
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 30,
+     "freq": 800,
+     "taille": 9,
+     "ecart": 1.6,
+     "finir": 0
+    },
+    "gain": -13
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.14,
+     "duree": 0.8,
+     "taille": 0.45,
+     "sombre": 0.65
+    }
+   }
+  ],
+  "boucle": true
+ }
+}

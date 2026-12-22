@@ -3,6 +3,7 @@
  * the listening page. Each sound is brought to the loudness of its family, so a pasted recipe sits right at once.
  */
 import { type Recipe, recipeProblems, renderRecipe } from "./atelier/atelier.ts";
+import { drawOf } from "./draws.ts";
 
 /** Loudness of each family (dB, mean of the sounding parts) and the highest peak allowed. */
 export const TARGET_DB = { menu: -28, step: -28, gesture: -22, machine: -25, ambient: -29, loud: -17 } as const;
@@ -18,7 +19,11 @@ export interface SoundFile {
   /** Trim in dB on top of the family's loudness. */
   gain?: number;
   rate?: number;
+  /** Each draw moves pitch, levels and debris a little (draws.ts). */
+  vary?: boolean;
   recipe: Recipe;
+  /** The recipe used before the second sound round (the listening page plays both). */
+  before?: Recipe;
 }
 
 export interface Clip {
@@ -80,7 +85,7 @@ export function renderSound(value: unknown): Clip {
   const seed = f.recipe.graine ?? 1;
   let loop = false;
   const data = Array.from({ length: f.recipe.boucle ? 1 : f.variants ?? 1 }, (_, i) => {
-    const r = renderRecipe(f.recipe, rate, seed + i);
+    const r = renderRecipe(f.vary ? drawOf(f.recipe, i) : f.recipe, rate, seed + i);
     loop = r.loop;
     return level(r.samples, r.rate, db);
   });

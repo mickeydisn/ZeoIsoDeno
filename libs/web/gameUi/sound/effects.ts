@@ -11,7 +11,8 @@ export type SoundName =
   | "click" | "hover" | "confirm" | "error" | "menu" | "notify" | "research" | "alert"
   | "workshop" | "forge" | "steam" | "robot" | "bird" | "thunderNear" | "thunderFar" | "countdown" | "rocket" | "orbit"
   | `step${"Grass" | "Earth" | "Wood" | "Stone" | "Water" | "Snow" | "Sand"}`
-  | `place${Material}` | `build${Material}`;
+  | `place${Material}` | `build${Material}`
+  | "rockBreak" | "headFlint" | "headMetal" | "headPower" | "owl" | "crow" | "gull" | "animal";
 
 /** One note or one burst of filtered noise. `from`/`to` are in hertz, `dur`/`at` in seconds. */
 export interface Tone {
@@ -76,6 +77,14 @@ export const RECIPES: Record<SoundName, readonly Tone[]> = {
   stepWater: NONE,
   stepSnow: NONE,
   stepSand: NONE,
+  rockBreak: NONE, // only rendered: the knock of the gesture is heard anyway
+  headFlint: NONE,
+  headMetal: NONE,
+  headPower: NONE,
+  owl: NONE,
+  crow: NONE,
+  gull: NONE,
+  animal: NONE,
   countdown: PING,
   rocket: RUMBLE,
   orbit: PING,

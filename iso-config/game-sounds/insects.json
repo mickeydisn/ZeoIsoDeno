@@ -1,0 +1,52 @@
+{
+ "level": "ambient",
+ "variants": 1,
+ "rate": 32000,
+ "gain": -6,
+ "recipe": {
+  "format": 1,
+  "id": "insects",
+  "nom": "Insectes du jour",
+  "cat": "Jeu 2",
+  "duree": 8.6,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "blanc",
+     "type": "bande",
+     "freq": 4600,
+     "q": 14,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -10,
+    "att": 0.3
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "blanc",
+     "type": "bande",
+     "freq": 3100,
+     "q": 18,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -16,
+    "att": 0.3
+   }
+  ],
+  "fx": [
+   {
+    "fx": "tremble",
+    "p": {
+     "vitesse": 17,
+     "force": 0.7
+    }
+   }
+  ],
+  "boucle": true
+ }
+}

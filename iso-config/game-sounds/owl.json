@@ -1,0 +1,55 @@
+{
+ "level": "ambient",
+ "variants": 2,
+ "vary": true,
+ "gain": -3,
+ "recipe": {
+  "format": 1,
+  "id": "owl",
+  "nom": "La chouette",
+  "cat": "Jeu 2",
+  "duree": 2.2,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 390,
+     "voyelle": "u",
+     "vers": "u",
+     "taille": 0.9,
+     "souffle": 0.25,
+     "rauque": 0,
+     "glisse": -1
+    },
+    "dec": 0.3
+   },
+   {
+    "gen": "gorge",
+    "p": {
+     "freq": 370,
+     "voyelle": "u",
+     "vers": "u",
+     "taille": 0.9,
+     "souffle": 0.25,
+     "rauque": 0,
+     "glisse": -3
+    },
+    "gain": -2,
+    "debut": 0.75,
+    "dec": 0.6
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.4,
+     "duree": 2.0,
+     "taille": 0.8,
+     "sombre": 0.5
+    }
+   }
+  ]
+ }
+}
