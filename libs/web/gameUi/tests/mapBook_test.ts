@@ -24,3 +24,15 @@ Deno.test("book: what is not found is a silhouette", () => {
   s.found = { p1: 0 };
   assertEquals(page().name, "Antenne");
 });
+
+Deno.test("book: a craft level is reached when as many lands are linked", () => {
+  const land = (id: string, item: string, home?: true) => ({ id, name: id, gives: [{ id: item, n: 1 }], ...(home ? { home } : {}) });
+  const r = { ...world(), biomes: [land("meadow", "wood", true), land("hills", "stone")], recipes: [{ ...rules.recipes[0], in: [{ id: "stone", n: 1 }] }] };
+  const s = game();
+  const card = () => bookPages(s, r).find((p) => p.title === "Niveaux de fabrication")!.cards[0];
+  assertEquals([card().name, card().known], ["Niveau 2", false]);
+  s.towns = [{ id: 1, name: "Col", biome: "hills", x: 9, y: 9, level: 1, stock: [] }] as never;
+  assertEquals(card().known, false);
+  s.links = [{ id: 1, a: 0, b: 1 }] as never;
+  assertEquals(card().known, true);
+});

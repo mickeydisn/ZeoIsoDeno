@@ -1,5 +1,5 @@
 /** The craft level of an item: how many biomes its raw materials ask for (1 = the camp's land is enough). */
-import type { Rules } from "./types.ts";
+import type { GameState, Rules } from "./types.ts";
 
 /** The raw materials of an item: down its recipes to what no recipe makes. */
 function rawsOf(rules: Rules, item: string, seen = new Set<string>()): Set<string> {
@@ -29,4 +29,12 @@ export function biomeLevel(rules: Rules, item: string): number {
     if (picked.length < best && away.every((id) => picked.some((b) => b.gives.some((g) => g.id === id)))) best = picked.length;
   }
   return 1 + best;
+}
+
+/** How many biomes the village reaches: its own land, and each other biome of a town that a link joins. */
+export function biomesLinked(s: GameState, rules: Rules): number {
+  const home = rules.biomes?.find((b) => b.home)?.id;
+  const joined = new Set((s.links ?? []).flatMap((l) => [l.a, l.b]));
+  const reached = (s.towns ?? []).filter((t) => joined.has(t.id) && t.biome !== home).map((t) => t.biome);
+  return 1 + new Set(reached).size;
 }
