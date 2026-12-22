@@ -48,6 +48,8 @@ export class Network {
   private lit = "";
   private roads: Point[][] = [];
   private boats: BoatLinks;
+  /** The storm of an outing is coming: rain whatever the weather says. */
+  storm = false;
   private pad: { group: THREE.Group; hidden: THREE.Object3D | null } | null = null;
 
   constructor(private scene: Scene3D, private works: THREE.Object3D) {
@@ -101,7 +103,8 @@ export class Network {
   private weather(s: GameState, rules: Rules): void {
     const from = rules.settings.weatherFrom ?? Infinity;
     const w = rules.weather && s.age >= from ? weatherAt(s.seed, s.time, rules, s.clockStart) : { kind: "clear" as const, power: 0 };
-    this.scene.setWeather(w.kind, w.power);
+    if (this.storm) this.scene.setWeather("rain", 1);
+    else this.scene.setWeather(w.kind, w.power);
   }
 
   private lights(s: GameState, rules: Rules): void {

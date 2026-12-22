@@ -65,7 +65,9 @@ import { dayInfo } from "../../../libs/web/gameUi/day/dayText.ts";
 import { substeps } from "../../../libs/web/gameUi/day/speed.ts";
 import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
 import { OutingView } from "../../../libs/web/gameUi/outingView.ts";
-import { OUTING_REACH, outingNow } from "@iso-engine/game/outings.ts";
+import { OutingScene } from "./outingScene.ts";
+import { outingNow } from "@iso-engine/game/outings.ts";
+import { visitNow } from "@iso-engine/game/visits.ts";
 import { momentsOf } from "../../../libs/web/gameUi/moments.ts";
 import { buildIconUrl } from "../../../libs/web/gameUi/buildIcons.ts";
 import { iconUrl } from "../../../libs/web/gameUi/icons.ts";
@@ -118,6 +120,7 @@ export class GameView {
   private extending: Help = { from: null };
   tutorial: TutorialView | null = null;
   private outing: OutingView | null = null;
+  private outingScene: OutingScene | null = null;
   private turn = 0;
   readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
   private chosen: NewGameChoice | null = null;
@@ -802,6 +805,7 @@ export class GameView {
           break;
       }
     }
+    for (const e of events) if (e.type === "outingDone") this.outing?.fly(e.item);
     for (const m of momentsOf(events, this.session.state, this.rules)) {
       const builds = m.builds.map((id) => this.rules!.builds.find((b) => b.id === id)!).map(buildIconUrl);
       hud.celebrate(m.text, m.title, [...m.items.map(iconUrl), ...builds]);
@@ -856,7 +860,9 @@ export class GameView {
     this.mini.update(later, dt);
     this.ending.update(s.state, rules);
     setPhotoAge(s.state.age);
-    this.cards.update(s.state, rules, dt, !this.free && !!this.tutorial?.on && !s.state.planet);
+    // a help card waits while something else is on the screen
+    const busy = !!s.state.outing || !!visitNow(s.state) || alertsOf(s.state, rules, (code) => code).length > 0;
+    this.cards.update(s.state, rules, dt, !this.free && !s.state.planet && (!!this.tutorial?.on || busy));
     worldLink(this.scene).fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
     sound.setWeather(info.weather?.kind ?? "clear", info.weather?.power);
     this.soundScape.update(dt, s.state, rules, pl.pos, me, pl.view === "top" ? 0.4 : 0);
@@ -884,15 +890,26 @@ export class GameView {
       else hud.prompt("");
     } else hud.prompt("");
     this.clearTheWay();
-    if (!this.free) this.goOut(s, rules, me);
+    if (!this.free) this.goOut(s, rules, me, dt);
     if (!this.free) this.tutorial?.update(s.state, this.inHand(), (g) => this.guide.of(g, s.state, rules));
   }
 
-  /** The outing of the moment: its mark, and done by walking onto it. */
-  private goOut(s: GameSession, rules: Rules, me: { x: number; y: number }): void {
+  /** The outing of the moment: its thing in the world, its mark, and its steps done on the spot. */
+  private goOut(s: GameSession, rules: Rules, me: { x: number; y: number }, dt: number): void {
     const o = outingNow(s.state, rules, this.view), k = this.world.tileShift / 2;
-    if (o && Math.hypot(me.x - o.at.x - 0.5, me.y - o.at.y - 0.5) < OUTING_REACH - 0.5) s.dispatch({ type: "search", n: o.n });
-    this.outing?.update(o, o && this.guide.screen({ x: o.at.x + 0.5 + k, y: o.at.y + 0.5 + k }, 1.6));
+    if (!this.outingScene) {
+      this.outingScene = new OutingScene(this.scene.realMaterial, (x, z) => this.world.groundAt(x, z)?.y ?? 0, k);
+      this.works.group.add(this.outingScene.group);
+    }
+    // the storm: wind, rain and a dark sky until the stock is covered
+    const storm = o?.kind === "storm";
+    if (this.network) this.network.storm = storm;
+    if (storm) sound.setWeather("rain", 1);
+    this.hud!.root.classList.toggle("storm", storm);
+    const done = this.outingScene.update(o, me, dt, performance.now() / 1000);
+    const spot = o && this.guide.screen({ x: o.at.x + 0.5 + k, y: o.at.y + 0.5 + k }, 1.6);
+    if (o && done) s.dispatch({ type: "search", n: o.n });
+    this.outing?.update(o, spot, this.outingScene.held);
   }
 
   /** A held click (or F) makes a gesture on the aimed plant, one every `gestureSeconds`. */
