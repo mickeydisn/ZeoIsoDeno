@@ -25,12 +25,29 @@ export const hasPicture = (id: string): boolean => id in ITEM_PICTURES;
 
 /** Items with no painted picture yet borrow a near one (see "Icônes à faire" in agents/lots/fabrications-objectifs.md). */
 export const NEAR_PICTURE: Record<string, string> = {
-  pickaxe: "axe", knife: "axe", torch: "wood", basket: "rope", peg: "wood", thatch: "fiber", bucket: "rope",
+  torch: "wood", basket: "rope", peg: "wood", thatch: "fiber", bucket: "rope",
   pot: "clay", hinge: "nail", wheel: "plank", lamp: "resin",
-  // the tools by age: the flint axe for now (agents/gp-specs/icones-outils.md)
-  ...Object.fromEntries(["hammer", "shovel", "drill", "chainsaw", "jackhammer", "brushcutter",
-    ...["iron", "bronze", "steel"].flatMap((m) => ["axe", "pickaxe", "sickle", "hammer", "shovel"].map((t) => `${m}_${t}`))].map((id) => [id, "axe"])),
 };
+
+/** A drawn sign for each tool family with no picture yet (agents/gp-specs/icones-outils.md), tinted by its metal. */
+const TOOL_SIGNS: Record<string, string> = {
+  pickaxe: "M14 34Q48 6 82 34L76 40Q48 22 20 40ZM44 26h9v58h-9z",
+  knife: "M62 10Q74 34 54 58L40 48ZM38 50l15 11-17 24-12-8z",
+  hammer: "M22 16h52v24H22zM43 40h10v46H43z",
+  shovel: "M34 50h28v18Q48 94 34 68zM44 10h8v40h-8zM36 10h24v7H36z",
+  sickle: "M30 66Q10 14 62 14Q84 18 84 42Q68 24 50 28Q28 36 42 62L32 86l-10-5z",
+  drill: "M16 24h44v26H16zM60 30l26 7-26 7zM28 50h16v34H28z",
+  chainsaw: "M10 34h34v30H10zM44 40h42v16H44zM18 34v-14h22v14",
+  jackhammer: "M30 12h36v10H30zM38 22h20v40H38zM44 62h8v26h-8z",
+  brushcutter: "M14 14l8-6 50 62-8 6zM60 74a16 16 0 1 0 32 0a16 16 0 1 0-32 0",
+};
+const METALS: Record<string, string> = { iron: "#b9c0c8", bronze: "#d08a45", steel: "#8fd0ea" };
+
+function toolSign(id: string): string {
+  const [a, b] = id.split("_"), shape = TOOL_SIGNS[b ?? a];
+  if (!shape) return "";
+  return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><path d="${shape}" fill="${METALS[a] ?? "#cbb893"}" stroke="#20160c" stroke-width="3"/></svg>`)}`;
+}
 
 let sack = "";
 /** The icon of an item as an image address; an item with no picture yet gets a plain leather sack. */
@@ -38,6 +55,8 @@ export function iconUrl(id: string): string {
   if (ITEM_PICTURES[id]) return ITEM_PICTURES[id];
   const near = NEAR_PICTURE[id];
   if (near && ITEM_PICTURES[near]) return ITEM_PICTURES[near];
+  const sign = toolSign(id);
+  if (sign) return sign;
   if (sack) return sack;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 96;

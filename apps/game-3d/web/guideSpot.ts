@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
 import { harvestRuleFor } from "@iso-engine/game/rules.ts";
-import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
+import type { GameState, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { Scene3D } from "@iso-game/3d/scene.ts";
 import type { Guide } from "../../../libs/web/gameUi/tutorial.ts";
 import type { Aiming } from "./aiming.ts";
@@ -35,10 +35,30 @@ export class GuideSpot {
         up = Math.min(2.4, plant.height + 0.4);
       }
     }
-    if (!at) return null;
+    return at ? this.screen(at, up) : null;
+  }
+
+  /** A point of the ground on the screen. */
+  screen(at: Point, up = 1.4): { x: number; y: number; width: number; height: number } {
     const cam = this.scene.camera, v = new THREE.Vector3(at.x, (this.world.groundAt(at.x, at.y)?.y ?? 0) + up, at.y).project(cam);
     const r = this.canvas.getBoundingClientRect(), side = v.z > 1 ? -1 : 1; // behind the camera (on foot): the other way
     return { x: ((side * v.x + 1) / 2) * r.width, y: ((1 - side * v.y) / 2) * r.height, width: r.width, height: r.height };
+  }
+
+  /** Where the nearest source of `item` stands, for the camera. */
+  spotOf(item: string, s: GameState, rules: Rules, view?: WorldView): Point | null {
+    let t = this.nearestSource(item, s, rules);
+    if (!t && s.player) {
+      // farther than the chunks looked at: the map itself
+      const me = s.player, far = (view?.near?.(me.x, me.y, 250) ?? []).filter((p) => harvestRuleFor(rules, p.sheet, p.label)?.gives?.id === item && !(tileKey(p.x, p.y) in s.harvested));
+      far.sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y));
+      t = far[0] ?? null;
+      if (t && !this.world.plantAt(t.x, t.y)) return { x: t.x + 0.5 + this.world.tileShift / 2, y: t.y + 0.5 + this.world.tileShift / 2 };
+    }
+    const plant = t && this.world.plantAt(t.x, t.y);
+    if (!plant) return null;
+    const p = this.aiming.placeOf(plant);
+    return { x: p.x, y: p.z };
   }
 
   /** The tile of the nearest plant or rock that gives `item`, within 40 tiles of the player. */

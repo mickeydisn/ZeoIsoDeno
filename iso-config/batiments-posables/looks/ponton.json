@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "building": "ponton",
+  "description": "Planks on posts with a lantern.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "boats_ponton",
+      "variants": 3,
+      "palette": {
+        "brick": [
+          "#a8533d",
+          "#9c4a38",
+          "#b25d42"
+        ],
+        "brickB": [
+          "#934834",
+          "#883f30",
+          "#9d5039"
+        ],
+        "slate": [
+          "#4d5662",
+          "#545160",
+          "#46585c"
+        ],
+        "slateB": [
+          "#414955",
+          "#474452",
+          "#3b4a4e"
+        ],
+        "wall": [
+          "#d3ccbb",
+          "#d6c9ae",
+          "#c6cbc6"
+        ],
+        "roof": [
+          "#878c8a",
+          "#7a8c84",
+          "#8f8578"
+        ],
+        "roofGreen": [
+          "#6e8a66",
+          "#57807a",
+          "#7f8a58"
+        ],
+        "roofRed": [
+          "#a35a45",
+          "#b06a3c",
+          "#8a4a48"
+        ]
+      }
+    }
+  },
+  "tiles": {}
+}

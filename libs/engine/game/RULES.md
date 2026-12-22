@@ -60,6 +60,7 @@ One module each; a rules file that gives none of these numbers plays as before.
   before, with no orphan item; `apps/game-rules/tools/balance.ts` prints the raw cost and the minutes of each age.
 - **Belts** (`belts.ts`): directed as drawn, from the output of the building at the start to the input or reserve at the end,
   `settings.beltPerMin`, no citizen, electric power at one end (`beltPower`). `belt_no_source`, `belt_no_target`, `no_power`.
+- **Trains** (`trains.ts`, age 7, after `rail_mine`): real locomotives on the rail tiles, stations, schedules, automatic sections; see `TRAINS.md`. Costs in `trainActions.ts` (station 10 wood 2 iron, locomotive 12 iron, wagon 6 iron), one coal for 60 tiles. Test: `tests/trains_test.ts`.
 - **Trails** (`traffic.ts`): with `settings.trailSteps`, a tile walked that often becomes a free dirt path (event `trail`).
 - **Worked-out seams** (`extractor.restPerMin`, `nourriture.ts`): a mine whose ore is all taken still gives that many pieces a
   minute at most (a quarter of a full crew), in pockets of 24, for ever; a new one must stand on a fresh seam. The flow view
@@ -82,9 +83,12 @@ All of it is optional: a rules file without these entries behaves as before.
 | A town produces its biome, grows only with what links bring; needs the effect `towns` | `towns.ts` | `tests/towns_test.ts` |
 | A water link needs a way on water from a quay near each place (20 tiles): 8 directions, off the coast when there is room | `waterway.ts`, `towns.ts` | `tests/waterway_test.ts` |
 | Aboard: a boat is taken within 2 tiles of water, paid once; a later age gives a faster one with a bigger bag | `sailing.ts` | `tests/sailing_test.ts` |
+| A bridge across cuts a boat link (nothing moves, the player is told) until the way is open again | `towns.ts` | `tests/cut_link_test.ts` |
+| Fishing (age 2), shipyard (age 3: boats at half price, one more per link), lighthouse (quays 35 tiles away instead of 20) | `sailing.ts`, `waterway.ts`, age files | `tests/fishing_rules_test.ts` |
 | The pad takes every repaired part and `launch.needs`; countdown, figures, film | `ending.ts` | `tests/ending_test.ts` |
 | Never a dead end: each part and launch need has a source | `origin.ts`, `worldRules.ts` | `tests/ending_test.ts`, `apps/game-rules/tests/world_test.ts` |
 | Several worlds in one save text | `worldSave.ts` | `tests/ending_test.ts` |
+| Visits: from minute 4, one every 4 minutes for 3 minutes; drawn from seed and number, only the last answered is saved; asks only for things already made; action `visit` | `visits.ts` | `apps/game-rules/tests/todo_test.ts` |
 | After the launch: travel with a limited cargo, cargo flights, the other worlds frozen in `state.worlds`; each planet filters the rules (`rulesOn`) | `planets.ts`, `planetRules.ts` | `apps/game-rules/tests/planets_test.ts` |
 
 ## Life systems (difficulty, weather, night, needs, builders, prefabs, far crowds)

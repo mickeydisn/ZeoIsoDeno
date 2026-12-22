@@ -142,8 +142,8 @@ export class Hud {
   }
 
   /** Une quête finie se fête deux secondes à l'écran. */
-  celebrate(text: string): void {
-    this.journal.celebrate(text);
+  celebrate(text: string, title?: string, pictures?: string[]): void {
+    this.journal.celebrate(text, title, pictures);
   }
 
   /** Ouvre ou ferme le panneau de production (touche P). */

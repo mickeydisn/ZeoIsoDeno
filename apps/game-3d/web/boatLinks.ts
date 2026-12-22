@@ -11,6 +11,8 @@ import { pathLength, type Point } from "@iso-game/3d/path.ts";
 
 /** Seconds at a quay. */
 export const DWELL = 4;
+/** A fishing hut is on the shore: its boat leaves from right there. */
+const FISH_REACH = 5;
 /** Tiles a second: a speed that looks right, whatever the goods the link moves. */
 const SPEED: Partial<Record<MoverLook, number>> = { voilier: 1.6, peniche: 1.2, vapeur: 2.2, cargo: 2.4 };
 
@@ -35,15 +37,36 @@ export function sailing(time: number, sail: number): { t: number; back: boolean;
 
 export class BoatLinks {
   private ways = new Map<string, Tile[] | null>();
+  private spots = new Map<number, Tile | null>();
 
   constructor(private navigable: Navigable) {}
 
   /** The way between two places, or null: found once for the same places and bridges. */
-  way(a: Tile, b: Tile, bridges: Set<string>): Tile[] | null {
-    const key = `${a.x},${a.y}>${b.x},${b.y}:${bridges.size}`;
+  way(a: Tile, b: Tile, bridges: Set<string>, reach?: number): Tile[] | null {
+    const key = `${a.x},${a.y}>${b.x},${b.y}:${bridges.size}:${reach}`;
     let way = this.ways.get(key);
-    if (way === undefined) this.ways.set(key, way = findWaterway(a, b, this.navigable, bridges));
+    if (way === undefined) this.ways.set(key, way = findWaterway(a, b, this.navigable, bridges, reach));
     return way;
+  }
+
+  /** The boat of a fishing hut: out to open water and back, its catch aboard on the way home. */
+  fisher(id: number, hut: Tile, time: number, at: (x: number, z: number) => Point): Mover[] {
+    let spot = this.spots.get(id);
+    if (spot === undefined) this.spots.set(id, spot = this.openWater(hut));
+    const way = spot && this.way(hut, spot, new Set(), FISH_REACH);
+    if (!way || way.length < 2) return [];
+    const points = way.map((p) => at(p.x, p.y)), now = sailing(time + id * 7, pathLength(points) / 0.9), fish = cargoOf("fish");
+    return [{ id: 100000 + id, look: "barque_peche", points: now.back ? [...points].reverse() : points, t: now.back ? 1 - now.t : now.t, still: now.still, load: now.back ? fish.colour : null, cargo: fish.shape }];
+  }
+
+  /** A water tile well away from `from` (10 to 16 tiles), or null. */
+  private openWater(from: Tile): Tile | null {
+    for (let r = 16; r >= 10; r -= 2) {
+      const ring = Array.from({ length: 24 }, (_, i) => ({ x: Math.round(from.x + Math.cos(i * Math.PI / 12) * r), y: Math.round(from.y + Math.sin(i * Math.PI / 12) * r) }));
+      const wet = this.navigable(ring);
+      if (wet.length) return wet[0];
+    }
+    return null;
   }
 
   /** The boats of `link`: `count` of them, spread over the round. `at` puts a tile in the 3D world. */

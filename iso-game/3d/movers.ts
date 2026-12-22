@@ -9,6 +9,7 @@ import { pathLength, type Point, pointAt } from "./path.ts";
 import { type CargoShape, cargoGeometry } from "./cargo.ts";
 import { LOOKS, modelOf, type MoverLook, type MoverModel } from "./moverLooks.ts";
 import { MoverFx } from "./moverFx.ts";
+import { WALL_NIGHT } from "./night.ts";
 
 export type { MoverLook } from "./moverLooks.ts";
 
@@ -110,6 +111,10 @@ export class Movers {
         }
       }
       if (spec.boat && !mover.still) this.fx.wake(mover.points, mover.t, spec.boat.length, spec.boat.beam, time);
+      for (const [x, y, z] of spec.lamps ?? []) {
+        const lamp = this.at.set(x, y, z).applyMatrix4(at);
+        this.fx.lamp(lamp.x, lamp.y, lamp.z, WALL_NIGHT.value);
+      }
       for (let i = 0; i < chimneys.length; i += 4) {
         const mouth = this.at.set(chimneys[i], chimneys[i + 1], chimneys[i + 2]).applyMatrix4(at);
         const under = mover.still ? 0 : 1;

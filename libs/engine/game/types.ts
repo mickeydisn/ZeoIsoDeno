@@ -12,6 +12,7 @@
  * in French; the code only knows codes like "bag_full".
  */
 
+import type { Rail, RailOp } from "./trainTypes.ts";
 import type { Sailing } from "./sailing.ts";
 import type { PATH_KINDS } from "./roads.ts";
 // life systems (difficulty, weather, night, needs, ghosts, prefabs)
@@ -627,6 +628,11 @@ export interface ResearchRun {
 }
 
 export interface GameState extends WorldState, LifeState {
+  /** Number of the last visit answered (visits.ts). */
+  visited?: number;
+  /** Progress of the current outing, and the last age a plan was found in one (outings.ts). */
+  outing?: { n: number; done: number };
+  plansFound?: number;
   /** Save format. */
   version: number;
   world: { id: string; arrival: Point };
@@ -704,6 +710,8 @@ export interface GameState extends WorldState, LifeState {
   trips?: { t: number; relay: number; n: number }[];
   // machines: all absent until the game has one
   belts?: Belt[];
+  /** Stations and trains. */
+  rail?: Rail;
   /** Times each tile without a path was walked (with `settings.trailSteps`). */
   wear?: Record<string, number>;
   robots?: Citizen[];
@@ -728,6 +736,8 @@ export interface WorldView {
 // ---------- actions and events ----------
 
 export type Action =
+  | { type: "search"; n: number } // on the spot of an outing (outings.ts)
+  | { type: "visit"; n: number } // says yes to a visitor (visits.ts)
   /** Take a boat at the shore, leave it (sailing.ts). */
   | { type: "embark" }
   | { type: "land" }
@@ -749,6 +759,7 @@ export type Action =
   /** Takes a building back: its cost and what it holds return to the bag. */
   | { type: "dismantle"; id: number }
   /** `kind` (when laying): the dirt track by default; a better one improves the tiles that are worse. */
+  | ({ type: "rail" } & RailOp)
   | { type: "path"; tiles: Point[]; on: boolean; kind?: PathKind }
   /** The quarter plan: copies these buildings (and the path tiles around them) `dx`, `dy` tiles away, as building sites. */
   | { type: "stamp"; ids: number[]; dx: number; dy: number }
@@ -777,6 +788,8 @@ export type Action =
   | { type: "reconvert"; id: number; into: string; cells?: Point[] };
 
 export type GameEvent =
+  | { type: "outingDone"; kind: "wreck" | "hunt" | "lost" | "storm" | "seam" | "star"; item: string; n: number; plan?: string }
+  | { type: "visitDone"; kind: "wish" | "trade" | "gift"; item: string; n: number }
   | WorldEvent // worldTypes.ts
   | LifeEvent
   | { type: "refused"; action: Action["type"]; reason: string; text: string }

@@ -23,15 +23,34 @@ export interface Alert {
 
 export const MAX_ALERTS = 3;
 
+/** How to repair, by cause: said after the cause, in the same line. */
+const REPAIR: Record<string, string> = {
+  input_empty: "relie-le à une réserve",
+  depot_full: "bâtis une réserve",
+  no_citizen: "ajoute une hutte",
+  crew_short: "ajoute une hutte",
+  no_power: "relie un générateur",
+  power_low: "ajoute un générateur",
+  jam: "trace un 2e chemin",
+};
+
+/** True when every reserve is full: one full pile among others is no problem. */
+export function depotsFull(s: GameState, rules: Rules): boolean {
+  const depots = flowsNow(s, rules).buildings.filter((f) => f.status !== "building" && rules.builds.find((d) => d.id === f.build)?.role === "depot");
+  return depots.length > 0 && depots.every((f) => f.why?.code === "depot_full");
+}
+
 /** Les alertes du moment : rouges d'abord, puis par nombre de bâtiments touchés. */
 export function alertsOf(s: GameState, rules: Rules, say: (code: string, vars?: Record<string, string | number>) => string): Alert[] {
   const by = new Map<string, Alert>();
+  const full = depotsFull(s, rules);
   for (const f of flowsNow(s, rules).buildings) {
+    if (f.why?.code === "depot_full" && !full) continue;
     const look = lookOf(f, rules.builds.find((d) => d.id === f.build), rules);
     if (!look || (look.mood !== "stuck" && look.mood !== "wait") || !f.why) continue;
     const a = by.get(f.why.code);
     if (a) a.ids.push(f.id);
-    else by.set(f.why.code, { code: f.why.code, level: look.mood, ids: [f.id], text: say(f.why.code, f.why.vars), item: look.item });
+    else by.set(f.why.code, { code: f.why.code, level: look.mood, ids: [f.id], text: say(f.why.code, f.why.vars) + (REPAIR[f.why.code] ? ` → ${REPAIR[f.why.code]}` : ""), item: look.item });
   }
   const rank = (a: Alert) => (a.level === "stuck" ? 0 : 1);
   return [...by.values()].sort((a, b) => rank(a) - rank(b) || b.ids.length - a.ids.length).slice(0, MAX_ALERTS);

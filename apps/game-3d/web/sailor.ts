@@ -23,11 +23,13 @@ export class Sailor {
   }
 
   /** The key: take a boat, or step ashore. */
-  toggle(s: GameState, act: (a: Action) => GameEvent[], say: (text: string) => void): void {
+  toggle(state: () => GameState, act: (a: Action) => GameEvent[], say: (text: string) => void): void {
     const player = this.scene.player;
-    if (!s.sail?.aboard) {
+    if (!state().sail?.aboard) {
       const events = act({ type: "embark" });
       if (events.some((e) => e.type === "refused")) return;
+      // the hook first: without it the player, put on the water, would be sent ashore
+      this.update(state());
       const spot = this.nearest((x, z) => this.scene.world.wetTile(x, z));
       if (spot) player.spawn(spot.x, spot.z);
       return;

@@ -6,6 +6,9 @@ import type { Point } from "./types.ts";
 
 /** How far from a town its quay may be, and how far round the two towns the way may go. */
 export const QUAY_REACH = 20;
+/** With a lighthouse the boats come in from farther, and find their way at night. */
+export const LIT_REACH = 35;
+export const quayReach = (placed: { build: string; built: boolean }[]): number => placed.some((p) => p.built && p.build === "lighthouse") ? LIT_REACH : QUAY_REACH;
 const MARGIN = 40, MAX_SIDE = 240;
 const STEPS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
 
@@ -13,7 +16,7 @@ const STEPS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, 
 export type Navigable = (tiles: Point[]) => Point[];
 
 /** The turning points of a way on water from near `from` to near `to`, or null when there is none. */
-export function findWaterway(from: Point, to: Point, navigable: Navigable, bridges: Set<string> = new Set()): Point[] | null {
+export function findWaterway(from: Point, to: Point, navigable: Navigable, bridges: Set<string> = new Set(), reach = QUAY_REACH): Point[] | null {
   const x0 = Math.floor(Math.min(from.x, to.x)) - MARGIN, y0 = Math.floor(Math.min(from.y, to.y)) - MARGIN;
   const w = Math.ceil(Math.abs(to.x - from.x)) + 2 * MARGIN + 1, h = Math.ceil(Math.abs(to.y - from.y)) + 2 * MARGIN + 1;
   if (w > MAX_SIDE || h > MAX_SIDE) return null;
@@ -40,7 +43,7 @@ export function findWaterway(from: Point, to: Point, navigable: Navigable, bridg
   // every water tile near the start is a quay to leave from, the nearest one preferred
   const cost = new Float64Array(w * h).fill(Infinity), back = new Int32Array(w * h).fill(-1), heap = new Heap();
   for (let i = 0; i < w * h; i++) {
-    if (wet[i] && fromStart(i) <= QUAY_REACH) cost[i] = fromStart(i) * 3, heap.push(cost[i] + fromEnd(i), i);
+    if (wet[i] && fromStart(i) <= reach) cost[i] = fromStart(i) * 3, heap.push(cost[i] + fromEnd(i), i);
   }
   let goal = -1, best = Infinity;
   while (heap.size) {
@@ -48,7 +51,7 @@ export function findWaterway(from: Point, to: Point, navigable: Navigable, bridg
     if (estimate >= best) break;
     const d = fromEnd(i);
     // the landing: as close to the town as the water goes
-    if (d <= QUAY_REACH && cost[i] + d * 3 < best) best = cost[i] + d * 3, goal = i;
+    if (d <= reach && cost[i] + d * 3 < best) best = cost[i] + d * 3, goal = i;
     const x = i % w, y = Math.floor(i / w);
     for (const [dx, dy, len] of STEPS) {
       const a = x + dx, b = y + dy, j = b * w + a;

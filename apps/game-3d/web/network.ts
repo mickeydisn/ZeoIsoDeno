@@ -1,6 +1,6 @@
 /**
  * What the rules' state says of the world's life, drawn in 3D: the weather, the
- * pools of light, the rails, belts and wires, the vehicles between towns, the
+ * pools of light, the trains, belts and wires, the vehicles between towns, the
  * carrier robots, and the launch of the rocket. Rule tiles are centred half a
  * tile further in 3D (like the buildings).
  */
@@ -14,7 +14,9 @@ import type { Mover, MoverLook } from "@iso-game/3d/movers.ts";
 import type { LightPool } from "@iso-game/3d/lights.ts";
 import type { Point } from "@iso-game/3d/path.ts";
 import { placeable } from "@iso-game/3d/placeable.ts";
+import { quayReach } from "@iso-engine/game/waterway.ts";
 import { BoatLinks } from "./boatLinks.ts";
+import { TrainView } from "./trainView.ts";
 import type { Scene3D } from "@iso-game/3d/scene.ts";
 
 /** Seconds between two looks at what rarely changes (lines, lights, weather). */
@@ -47,6 +49,7 @@ export class Network {
   private lit = "";
   private roads: Point[][] = [];
   private boats: BoatLinks;
+  readonly trains = new TrainView((x, z) => this.y(x, z));
   private pad: { group: THREE.Group; hidden: THREE.Object3D | null } | null = null;
 
   constructor(private scene: Scene3D, private works: THREE.Object3D) {
@@ -68,20 +71,17 @@ export class Network {
       this.scene.setFogOfWar(fogOn(rules) ? this.seen(s, rules) : null);
     }
     this.vehicles(s, rules);
+    const parent = this.scene.movers.group.parent;
+    if (parent && this.trains.group.parent !== parent) parent.add(this.trains.group);
+    this.trains.update(dt, s);
   }
 
   /** A tile's middle on the water, in 3D. */
   private at2 = (x: number, z: number): Point => this.at(x + 0.5, z + 0.5);
 
-  private bridged = { sig: "", tiles: new Set<string>() };
-
   /** The path tiles laid on water: no boat passes under them. */
   private bridges(s: GameState): Set<string> {
-    const keys = Object.keys(s.paths), sig = keys.join(";");
-    if (sig !== this.bridged.sig) {
-      this.bridged = { sig, tiles: new Set(keys.filter((k) => this.scene.world.wetTile(...k.split(",").map(Number) as [number, number]))) };
-    }
-    return this.bridged.tiles;
+    return new Set(Object.keys(s.bridges));
   }
 
   private areas = new Map<string, boolean>();
@@ -124,15 +124,14 @@ export class Network {
     this.scene.setLights(pools);
   }
 
-  /** Rails between neighbour rail tiles, the belts' own tiles, wires between poles that touch. */
+  /** The belts' own tiles, wires between poles that touch. */
   private lines(s: GameState, rules: Rules): void {
-    const rails = Object.keys(s.paths).filter((k) => s.paths[k] === "rail" || s.paths[k] === "erail");
     const poles = s.placed.flatMap((p) => {
       const pole = p.built && rules.builds.find((b) => b.id === p.build)?.pole;
       return pole ? [{ ...middle(p), radius: pole.radius }] : [];
     });
     const belts = s.belts ?? [];
-    const sig = `${rails.join(";")}|${belts.map((b) => b.tiles.join(";")).join("/")}|${poles.map((p) => `${p.x},${p.z}`).join(";")}`;
+    const sig = `${belts.map((b) => b.tiles.join(";")).join("/")}|${poles.map((p) => `${p.x},${p.z}`).join(";")}`;
     if (sig === this.drawn) return;
     this.drawn = sig;
     const tile = (k: string) => {
@@ -140,11 +139,6 @@ export class Network {
       return this.at(x + 0.5, y + 0.5);
     };
     const out: Line[] = belts.map((b) => ({ kind: "belt" as const, points: b.tiles.map(tile) }));
-    const railed = new Set(rails);
-    for (const k of rails) {
-      const [x, y] = k.split(",").map(Number);
-      for (const next of [`${x + 1},${y}`, `${x},${y + 1}`]) if (railed.has(next)) out.push({ kind: "rail", points: [tile(k), tile(next)] });
-    }
     poles.forEach((a, i) => {
       for (const b of poles.slice(i + 1)) {
         if (Math.hypot(a.x - b.x, a.z - b.z) <= a.radius + b.radius) out.push({ kind: "wire", points: [this.at(a.x, a.z), this.at(b.x, b.z)] });
@@ -164,8 +158,8 @@ export class Network {
       const def = rules.links?.find((l) => l.id === link.kind);
       if (def?.water) {
         // no way left (a bridge across): the boats are not drawn
-        const way = this.boats.way(a, b, this.bridges(s));
-        if (way) movers.push(...this.boats.movers(link, way, Math.min(3, Math.max(levelOf(link.a), levelOf(link.b))), s.age, s.time, this.at2));
+        const way = this.boats.way(a, b, this.bridges(s), quayReach(s.placed));
+        if (way) movers.push(...this.boats.movers(link, way, Math.min(3, Math.max(levelOf(link.a), levelOf(link.b))) + Number(s.placed.some((p) => p.built && p.build === "shipyard")), s.age, s.time, this.at2));
         continue;
       }
       const length = Math.hypot(b.x - a.x, b.y - a.y), trip = (def?.tripSeconds ?? TRIP) * Math.max(1, length / 10);
@@ -177,6 +171,7 @@ export class Network {
       const way = back ? [...points].reverse() : points, done = back ? 1 - t : t;
       looksOf(link.kind).forEach((look, i) => movers.push({ id: link.id * 10 + i, look, points: way, t: Math.max(0, done - i * 1.3 / Math.max(1, length)), load: 0xbfa24a }));
     }
+    for (const p of s.placed) if (p.built && p.build === "fisher") movers.push(...this.boats.fisher(p.id, p.cells[0], s.time, this.at2));
     for (const r of s.robots ?? []) {
       const here = this.at(r.x + 0.5, r.y + 0.5), next = r.route?.[r.leg];
       const to = next ? this.at(next.x + 0.5, next.y + 0.5) : { ...here, x: here.x + 1 };

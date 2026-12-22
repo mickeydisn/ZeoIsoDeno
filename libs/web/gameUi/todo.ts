@@ -1,0 +1,166 @@
+/**
+ * The one "to do" line, in data only (no page): one verb, one thing, a count, and what to point at.
+ * The first steps are those of the tutorial; after them it works backwards from the next goal (the
+ * step-by-step quest, else the monument of the next age) down to the first thing that can be done now.
+ * A thing that stands still gives a second line: why, and how to repair.
+ */
+import { availableBuilds } from "@iso-engine/game/state.ts";
+import { currentObjective } from "@iso-engine/game/objectives.ts";
+import { waitingStage } from "@iso-engine/game/building.ts";
+import { difficultyOf } from "@iso-engine/game/difficulty.ts";
+import { lessonColour } from "@iso-engine/game/research.ts";
+import { stockOf } from "@iso-engine/game/roads.ts";
+import { buildOf, nameOf, unlockOf } from "@iso-engine/game/rules.ts";
+import type { BuildDef, Condition, GameState, Rules, Stack } from "@iso-engine/game/types.ts";
+import { depotsFull } from "./alerts.ts";
+import { guide, type Guide } from "./tutorial.ts";
+
+export interface Todo {
+  /** The line: "Ramasse Bois". */
+  line: string;
+  have?: number;
+  need?: number;
+  /** Item whose picture is shown. */
+  icon?: string;
+  /** Action of settings.ts whose key is shown, or "click". */
+  key?: string;
+  /** What the arrow points at: the nearest source of an item, or a placed building. */
+  item?: string;
+  place?: number;
+  /** Squares of the windows to light up. */
+  marks: string[];
+}
+
+const MAX_DEPTH = 8;
+/** Under this many pieces, picking by hand is quicker than building a post. */
+const BY_HAND = 30;
+
+const scaled = (s: GameState, rules: Rules, list: Stack[]) =>
+  list.map((c) => ({ id: c.id, n: Math.max(1, Math.round(c.n * difficultyOf(s, rules).cost)) }));
+
+/** The first thing to do to have `n` of `item`, or null when it is there. */
+function obtain(s: GameState, rules: Rules, item: string, n: number, depth = 0): Todo | null {
+  const have = stockOf(s, rules, item);
+  if (have >= n) return null;
+  const name = nameOf(rules, item), count = { have, need: n, icon: item, marks: [] as string[] };
+  const byHand = rules.harvest.some((h) => h.gives?.id === item);
+  const makers = rules.builds.filter((b) => (b.extractor?.item === item || b.workshop?.out[0]?.id === item) && (!b.planet || b.planet === s.planet));
+  const open = availableBuilds(s, rules);
+  const maker = makers.find((b) => s.placed.some((p) => p.build === b.id && p.built)) ?? makers.find((b) => open.includes(b));
+  if (byHand && (!maker || n - have <= BY_HAND)) return { ...count, line: `Ramasse : ${name}`, item, key: "click" };
+  const recipe = rules.recipes.find((r) => r.out.id === item && !r.optional && (!r.needs || s.unlocks.includes(r.needs)));
+  if (recipe && depth < MAX_DEPTH) {
+    if (s.queue.some((j) => j.recipe === recipe.id)) return { ...count, line: `Attends : ${name}` };
+    const table = recipe.at === "hand" ? undefined : s.placed.find((p) => p.build === recipe.at && p.built);
+    if (recipe.at !== "hand" && !table) return build(s, rules, recipe.at, depth + 1);
+    const batches = Math.ceil((n - have) / recipe.out.n);
+    for (const c of recipe.in) {
+      const first = obtain(s, rules, c.id, c.n * Math.min(batches, 5), depth + 1);
+      if (first) return first;
+    }
+    return { ...count, line: `Fabrique : ${name}`, key: "sac", place: table?.id, marks: [`[data-craft=${recipe.id}]`] };
+  }
+  if (maker && depth < MAX_DEPTH) {
+    const placed = s.placed.find((p) => p.build === maker.id && p.built);
+    if (!placed) return build(s, rules, maker.id, depth + 1);
+    for (const c of maker.workshop?.in ?? []) {
+      const first = obtain(s, rules, c.id, c.n * 2, depth + 1);
+      if (first) return first;
+    }
+    return { ...count, line: `Attends : ${name} (${maker.name})`, place: placed.id };
+  }
+  // closed by a research
+  const gate = rules.unlocks.find((u) => !s.unlocks.includes(u.id) && (u.effects.ores?.includes(item) || makers.some((b) => u.effects.builds?.includes(b.id))));
+  if (gate && depth < MAX_DEPTH) return research(s, rules, gate.id, depth + 1);
+  return byHand ? { ...count, line: `Ramasse : ${name}`, item, key: "click" } : { ...count, line: `Trouve : ${name}` };
+}
+
+/** The first thing to do to have the building `id` standing. */
+function build(s: GameState, rules: Rules, id: string, depth = 0): Todo {
+  const def = buildOf(rules, id) as BuildDef, name = def.name;
+  const site = s.placed.find((p) => p.build === id && !p.built);
+  if (site) {
+    if (waitingStage(def, site)) {
+      for (const c of scaled(s, rules, def.stages![site.stage!].cost)) {
+        const first = obtain(s, rules, c.id, c.n, depth + 1);
+        if (first) return first;
+      }
+    }
+    return { line: `Bâtis : ${name}`, have: Math.floor(site.progress * 100), need: 100, key: "click", place: site.id, marks: [] };
+  }
+  if (!availableBuilds(s, rules).includes(def)) {
+    const gate = rules.unlocks.find((u) => u.effects.builds?.includes(id));
+    if (gate && !s.unlocks.includes(gate.id) && depth < MAX_DEPTH) return research(s, rules, gate.id, depth + 1);
+  }
+  for (const c of scaled(s, rules, def.stages?.[0]?.cost ?? def.cost)) {
+    const first = obtain(s, rules, c.id, c.n, depth + 1);
+    if (first) return first;
+  }
+  return { line: `Pose : ${name}`, key: "construire", marks: [`[data-build=${id}]`] };
+}
+
+/** The first thing to do to get a research done. */
+function research(s: GameState, rules: Rules, id: string, depth = 0): Todo {
+  const u = unlockOf(rules, id)!;
+  for (const need of u.needs ?? []) if (!s.unlocks.includes(need) && depth < MAX_DEPTH) return research(s, rules, need, depth + 1);
+  if (u.auto) return condition(s, rules, u.auto, depth + 1) ?? { line: `Continue : ${u.name}`, marks: [] };
+  const run = s.research?.unlock === id ? s.research : null;
+  const colour = lessonColour(u, run ?? { unlock: id, fed: {}, acc: 0 });
+  if (colour) {
+    const left = colour.n - (run?.fed[colour.id] ?? 0);
+    const first = obtain(s, rules, colour.id, Math.min(left, 5), depth + 1);
+    if (first) return first;
+  }
+  if (!run) return { line: `Recherche : ${u.name}`, key: "recherche", marks: [`[data-start=${id}]`, `[data-id=${id}]`] };
+  // lessons are given with a vial in the bag, or by a school
+  return { line: `Attends la recherche : ${u.name}`, marks: [] };
+}
+
+/** The first thing to do to make a condition of a quest true. */
+function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | null {
+  switch (c.type) {
+    case "built": return build(s, rules, c.build, depth);
+    case "produced": return obtain(s, rules, c.item, stockOf(s, rules, c.item) + c.n - (s.stats.produced[c.item] ?? 0), depth);
+    case "crafted": {
+      const r = rules.recipes.find((x) => x.id === c.recipe);
+      return r ? obtain(s, rules, r.out.id, stockOf(s, rules, r.out.id) + r.out.n, depth) : null;
+    }
+    case "unlocked": return research(s, rules, c.unlock, depth);
+    case "population": {
+      const beds = s.placed.reduce((n, p) => n + (p.built ? buildOf(rules, p.build)?.houses ?? 0 : 0), 0);
+      const home = availableBuilds(s, rules).filter((b) => b.houses).at(-1);
+      if (beds <= s.citizens.length && home) return build(s, rules, home.id, depth);
+      return { line: "Attends un habitant", have: s.citizens.length, need: c.n, marks: [] };
+    }
+    case "employed": return { line: "Trace un sentier vers un poste", have: s.citizens.filter((z) => z.job !== null).length, need: c.n, key: "sentier", marks: [] };
+    case "seen": return { line: `Va voir : ${nameOf(rules, c.item)}`, icon: c.item, item: c.item, marks: [] };
+    default: return null;
+  }
+}
+
+/** The line to show now. `walked` and `tool`: as for the tutorial; `tutorial`: its cards are still on. */
+export function todoOf(s: GameState, rules: Rules, say: (code: string, vars?: Record<string, string | number>) => string, walked = 0, tool: string | null = null, tutorial = false): Todo & { guide?: Guide } {
+  // a later age is past the first steps, even when one of them was never done
+  const g = tutorial && s.age === 1 ? guide(s, rules, walked, tool) : null;
+  if (g) {
+    const lacking = g.needs.find((n) => n.have < n.n);
+    const item = lacking?.id ?? g.item;
+    return { guide: g, line: say(g.title), have: lacking?.have, need: lacking?.n, icon: item, key: g.keys.find((k) => k !== "move"), item: g.item, place: g.place, marks: g.marks };
+  }
+  // no room left anywhere: a new reserve comes before everything else
+  if (depotsFull(s, rules)) {
+    const store = availableBuilds(s, rules).filter((b) => b.role === "depot").at(-1);
+    if (store) return build(s, rules, store.id);
+  }
+  if (s.ended) return { line: "Ta ville vit : bâtis ce que tu veux", marks: [] };
+  // the step-by-step quest, else the next age (the monument, or the launch pad at the end)
+  const quest = currentObjective(s, rules, "minute");
+  // a quest left behind is passed over: something to go and see that the village has had since
+  const skip = !quest || quest.when.type === "rate" || quest.when.type === "automated" || (quest.when.type === "seen" && (s.stats.produced[quest.when.item] ?? 0) > 0);
+  let todo = skip ? null : condition(s, rules, quest!.when);
+  if (!todo) {
+    const goal = rules.builds.find((b) => b.ageUp === s.age + 1) ?? rules.builds.find((b) => b.role === "launchpad");
+    if (goal && !s.placed.some((p) => p.build === goal.id && p.built)) todo = build(s, rules, goal.id);
+  }
+  return { ...(todo ?? { line: "Répare la capsule et lance la fusée", marks: [] }) };
+}

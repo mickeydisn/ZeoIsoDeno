@@ -28,6 +28,8 @@ import type { Ctx } from "./ctx.ts";
 import { add, canAdd, count, emptyInventory, missing, pay, remove, room } from "./inventory.ts";
 import { centerOf, route, tileKey } from "./graph.ts";
 import { bonusOf, regrowOf, stepNurseries, stepRegrowth, withFarm } from "./nourriture.ts";
+import { searchSpot } from "./outings.ts";
+import { answerVisit } from "./visits.ts";
 import { stepOrder, updateObjectives } from "./objectives.ts";
 import { gesture, hammerFactor, postOffer } from "./tools.ts";
 import { buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from "./rules.ts";
@@ -44,6 +46,8 @@ import { reconvert, upgrade } from "./upgrade.ts";
 import { dist, finite, give, placedOf, Refusal, spend } from "./common.ts";
 import { paths } from "./paths.ts";
 import { embark, land } from "./sailing.ts";
+import { railAction } from "./trainActions.ts";
+import { stepTrains } from "./trains.ts";
 import { learn, research, restudy, stepResearch, stopResearch, study, unstudy } from "./research.ts";
 import { choosePlan, dropOrder, refusePlans, takeOrder } from "./orderActions.ts";
 
@@ -261,6 +265,10 @@ function handle(c: Ctx, a: Action) {
       return choosePlan(c, a.plan);
     case "refusePlans":
       return refusePlans(c);
+    case "visit":
+      return answerVisit(c, a.n);
+    case "search":
+      return searchSpot(c, a.n);
     case "upgrade": // machines
       return upgrade(c, a.id, a.build, a.cells, (id) => availableBuilds(c.s, c.rules).some((b) => b.id === id));
     case "reconvert":
@@ -274,6 +282,11 @@ function handle(c: Ctx, a: Action) {
     }
     case "skill":
       return takeSkill(c, a.id);
+    case "rail": {
+      const no = railAction(c, a);
+      if (no) throw new Refusal(no.code, no.vars);
+      return;
+    }
     case "embark":
     case "land": {
       const no = a.type === "embark" ? embark(c) : land(c);
@@ -850,6 +863,7 @@ function tick(c: Ctx, dt: number) {
     stepCitizens(c, step);
     stepRobots(c, step);
     stepBelts(c, step);
+    stepTrains(c, step);
     stepOrder(c, step);
     stepWorld(c, step); // World systems
     prune(s, rules);
