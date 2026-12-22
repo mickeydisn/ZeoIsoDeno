@@ -36,6 +36,6 @@ try {
   await p.evaluate(() => { const S = (globalThis as any).__jeu.session, s = S.state; s.placed.push({ id: 900, build: "gatherer", x: 500, y: 500, r: 0, cells: [{ x: 500, y: 500 }], progress: 1, built: true, store: [], input: [], worker: null, supply: 9 }); s.done.push("m_post"); S.dispatch({ type: "tick", dt: 0.1 }); });
   await wait(400); c = await card(); check("then the trails", c.title === "Relier par des sentiers", c);
   await p.evaluate(() => { const S = (globalThis as any).__jeu.session; S.state.done.push("m_path"); }); await wait(500); c = await card(); check("the last card", /tout seul/.test(c.title), c); await shot("7-fin");
-  await p.click(".jeu-tuto [data-leave]"); await wait(200); c = await card(); check("it can be left", !c.on, c);
+  await p.click(".jeu-tuto [data-leave]"); await wait(200); c = await card(); check("it can be left: only the line stays", c.on && !c.text, c);
   await p.keyboard.press("Escape"); await wait(500); check("and started again from the pause", await p.evaluate(() => /Reprendre le tuto/.test(document.querySelector(".zm-pause")?.textContent ?? "")));
 } finally { await b.close(); }

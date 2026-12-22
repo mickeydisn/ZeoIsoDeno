@@ -12,7 +12,7 @@ import { lacking, receive, spend } from "./stock.ts";
 import type { GameState, Stack } from "./types.ts";
 
 /** One visit each `VISIT_EVERY` seconds, which waits `VISIT_STAYS` seconds; none before `VISIT_FIRST`. */
-export const VISIT_EVERY = 360, VISIT_STAYS = 240, VISIT_FIRST = 420;
+export const VISIT_EVERY = 240, VISIT_STAYS = 180, VISIT_FIRST = 240;
 
 export type VisitKind = "wish" | "trade" | "gift";
 

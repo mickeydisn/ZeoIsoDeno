@@ -2,7 +2,7 @@
 /**
  * The "to do" line, always on screen: a picture, one verb, a count and the key. A click takes the camera
  * there. Under it: why a thing is stopped, and a visitor when there is one. During the tutorial the
- * card also shows the longer text (the first steps) or a "?" for it; an arrow shows the tree, the rock
+ * card also shows the longer text ("?" puts it away); an arrow shows the tree, the rock
  * or the building, and the squares to click are lit.
  */
 import { h } from "../dom.ts";
@@ -11,7 +11,7 @@ import { visitNow, type Visit } from "@iso-engine/game/visits.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { iconUrl } from "./icons.ts";
 import { keyName } from "./settings.ts";
-import { type Guide, STEPS } from "./tutorial.ts";
+import type { Guide } from "./tutorial.ts";
 import { type Todo, todoOf } from "./todo.ts";
 import { planetCard, planetGoals } from "./travel/planetGoals.ts";
 
@@ -28,8 +28,6 @@ export interface TodoHandlers {
 /** Where the page remembers that the tutorial was left or finished. */
 export const TUTORIAL_KEY = "zeoiso-tuto";
 const EDGE = 70;
-/** The first steps show their text at once; later ones behind "?". */
-const OPEN_STEPS = 6;
 
 export class TutorialView {
   readonly root = h("div", { class: "jeu-tuto", hidden: true });
@@ -77,9 +75,9 @@ export class TutorialView {
     this.key = "";
   }
 
+  /** The tutorial explains each step; "?" puts the text away or back. */
   private open(id: string): boolean {
-    if (this.detail?.id === id) return this.detail.open;
-    return STEPS.findIndex((s) => s.id === id) < OPEN_STEPS;
+    return this.detail?.id !== id || this.detail.open;
   }
 
   /** Once per frame. `spot`: where the thing to point at is on the screen, null when there is none. */
@@ -136,7 +134,7 @@ export class TutorialView {
     const [key = ""] = keys.filter((k) => k !== "click" && k !== "move").flatMap((k) => this.keyOf(k));
     this.root.hidden = false;
     this.root.replaceChildren(
-      h("div", { class: "head", dataset: { todo: "1" }, title: "Voir" }, t.icon ? this.picture(t.icon) : null, h("b", {}, g ? t.line : `À faire : ${t.line}`), h("span", {}, count)),
+      h("div", { class: "head", dataset: { todo: "1" }, title: "Voir" }, t.icon ? this.picture(t.icon) : null, h("b", {}, `À faire : ${t.line}`), h("span", {}, count)),
       ...(g ? [h("p", { hidden: !detail }, this.say(g.text, { item: g.item ? nameOf(this.rules, g.item) : "", key }))] : []),
       ...(detail && g!.needs.length > 1 ? [h("div", { class: "needs" }, ...g!.needs.map((n) => h("span", { class: n.have >= n.n ? "ok" : "no" }, this.picture(n.id), `${Math.min(n.have, n.n)} / ${n.n}`)))] : []),
       ...(keys.length || g ? [h("div", { class: "foot" }, h("span", {}, ...keys.flatMap((k) => this.keyOf(k)).map((k) => h("kbd", {}, k))), g ? h("button", { type: "button", dataset: { more: "1" } }, "?") : null, g ? h("button", { type: "button", dataset: { leave: "1" } }, this.say("tuto_leave")) : null)] : []),
