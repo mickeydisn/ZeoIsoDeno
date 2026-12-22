@@ -82,6 +82,7 @@ export class Brain {
     const want = (id: string, at?: Point) => void out.push({ id, at });
     for (const id of ["campfire", "hut", "slab", "woodpile"]) if (!n(id)) want(id);
     if (p.depots().length && p.space() < 25) want("woodpile");
+    if (p.s.ended) return out; // the rocket left: what is made now is for the hold (colony.ts)
     if (age === 1) for (const [id, most] of [["hut", 2], ["gatherer", 1], ["fibrepicker", 1], ["hut", 3], ["gatherer", 2], ["hut", 4]] as const) if (n(id) < most) want(id);
     if (age > 1) for (const id of ["carpenter", "fibrepicker"]) if (!n(id)) want(id);
     const shops = p.s.placed.filter((q) => p.def(q.build).workshop && !q.conf?.off).length;
@@ -398,7 +399,7 @@ export class Brain {
       return true;
     }
     for (const part of rules.parts ?? []) {
-      if (p.s.found?.[part.id] === undefined || p.have(part.fixed) || p.lacks([{ id: part.fixed, n: 1 }]) || p.role("launchpad")[0]?.store.some((x) => x.id === part.fixed)) continue;
+      if (p.s.ended || p.s.found?.[part.id] === undefined || p.have(part.fixed) || p.lacks([{ id: part.fixed, n: 1 }]) || p.role("launchpad")[0]?.store.some((x) => x.id === part.fixed)) continue;
       return p.fetch(part.fixed, 1);
     }
     const pad = p.role("launchpad")[0];

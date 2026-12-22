@@ -2,7 +2,7 @@
  * Where the robot builds: lots of 3 x 3 tiles between streets, every 4 tiles, so that every building
  * (with its real footprint) has a path beside it. A big one takes a block of lots.
  */
-import { footprintSize } from "../../../../iso-game/3d/placeable.ts";
+import { footprintOf } from "../../../../libs/engine/game/footprints.ts";
 import { revealed } from "../../../../libs/engine/game/fog.ts";
 import type { BuildDef, Point } from "../../../../libs/engine/game/types.ts";
 import type { Player } from "./player.ts";
@@ -28,11 +28,7 @@ export class Land {
   size(def: BuildDef) {
     let s = this.sizes.get(def.id);
     if (!s) {
-      try {
-        s = footprintSize(def.building);
-      } catch {
-        s = { w: 3, h: 3 }; // a look without a model of its own (the hut)
-      }
+      s = footprintOf(def.building) ?? { w: 3, h: 3 }; // a look without a model of its own (the hut)
       this.sizes.set(def.id, s);
     }
     return s;

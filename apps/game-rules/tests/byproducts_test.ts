@@ -1,11 +1,11 @@
 /** What a chain gives besides its main piece never fills the village: seeds stop at `most`, and a reserve set to other things stays free of them. */
 import { assert, assertEquals } from "@std/assert";
-import { seedsOf } from "../nourriture.ts";
-import { checkRules } from "../rules.ts";
-import { newGame, reduce } from "../state.ts";
-import type { Ctx } from "../ctx.ts";
-import type { Placed } from "../types.ts";
-import { readGameText } from "../../../server/rules/gameRules.ts";
+import { seedsOf } from "@iso-engine/game/nourriture.ts";
+import { checkRules } from "@iso-engine/game/rules.ts";
+import { newGame, reduce } from "@iso-engine/game/state.ts";
+import type { Ctx } from "@iso-engine/game/ctx.ts";
+import type { Placed } from "@iso-engine/game/types.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const tree = rules.harvest.find((h) => h.sheet === "VoxTree" && h.bonus)!;
