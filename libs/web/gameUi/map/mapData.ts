@@ -1,4 +1,5 @@
 /** What the map shows: the camp, towns, links, what is found or seen, and one "?" for the next part. Pure. */
+import { linkBlocked } from "./linkState.ts";
 import { areaSize, fogOn, homeOf, revealed } from "@iso-engine/game/fog.ts";
 import { type Mark, partsAt } from "@iso-engine/game/parts.ts";
 import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
@@ -15,7 +16,7 @@ export interface MapData {
   /** The nearest part not seen yet: only its direction is told. */
   hint: Mark | null;
   towns: { id: number; name: string; x: number; y: number; level: number }[];
-  links: { id: number; from: Point; to: Point }[];
+  links: { id: number; from: Point; to: Point; blocked: boolean }[];
 }
 
 /** Signs by kind: a shape as well as a colour. */
@@ -40,5 +41,5 @@ export function mapData(s: GameState, rules: Rules): MapData {
     }
   }
   const at = (id: number) => id === 0 ? home : towns.find((t) => t.id === id) ?? home;
-  return { home, half, area, seen, marks, hint, towns, links: (s.links ?? []).map((l) => ({ id: l.id, from: at(l.a), to: at(l.b) })) };
+  return { home, half, area, seen, marks, hint, towns, links: (s.links ?? []).map((l) => ({ id: l.id, from: at(l.a), to: at(l.b), blocked: !!linkBlocked(s, rules, l) })) };
 }

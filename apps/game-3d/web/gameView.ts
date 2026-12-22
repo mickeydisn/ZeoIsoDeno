@@ -817,7 +817,7 @@ export class GameView {
     this.mini.update(later, dt);
     this.ending.update(s.state, rules);
     setPhotoAge(s.state.age);
-    this.cards.update(s.state, rules, dt, !this.free && !!this.tutorial?.on);
+    this.cards.update(s.state, rules, dt, !this.free && !!this.tutorial?.on && !s.state.planet);
     worldLink(this.scene).fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
     sound.setWeather(info.weather?.kind ?? "clear", info.weather?.power);
     this.soundScape.update(dt, s.state, rules, pl.pos, me);
