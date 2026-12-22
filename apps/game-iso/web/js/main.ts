@@ -1,18 +1,18 @@
-import { flyMenuTab } from "@iso-web/js/menu/sections/flyMenu.ts";
-import { initHeadMenu } from "@iso-web/js/menu/headMenu.ts";
+import { flyMenuTab } from "@game-page/js/menu/sections/flyMenu.ts";
+import { initHeadMenu } from "@game-page/js/menu/headMenu.ts";
 
-import { initCanvas, initKeyBoard } from "@iso-web/js/main/keyboard.ts";
-import { MenuTab } from "@iso-web/js/menu/headMenu.ts";
-import { terrainMenuTab } from "@iso-web/js/menu/sections/terrainMenu.ts";
-import { assetMenuTab } from "@iso-web/js/menu/sections/assetMenu.ts";
-import { colorMenuTab } from "@iso-web/js/menu/sections/colorMenu.ts";
-import { buildingMenuTab } from "@iso-web/js/menu/sections/buildingMenu.ts";
-import { potionMenuTab } from "@iso-web/js/menu/sections/potionMenu.ts";
-import { viewMenuTab } from "@iso-web/js/menu/sections/viewMenu.ts";
+import { initCanvas, initKeyBoard } from "@game-page/js/main/keyboard.ts";
+import { MenuTab } from "@game-page/js/menu/headMenu.ts";
+import { terrainMenuTab } from "@game-page/js/menu/sections/terrainMenu.ts";
+import { assetMenuTab } from "@game-page/js/menu/sections/assetMenu.ts";
+import { colorMenuTab } from "@game-page/js/menu/sections/colorMenu.ts";
+import { buildingMenuTab } from "@game-page/js/menu/sections/buildingMenu.ts";
+import { potionMenuTab } from "@game-page/js/menu/sections/potionMenu.ts";
+import { viewMenuTab } from "@game-page/js/menu/sections/viewMenu.ts";
 import {
   indexScreenHandler,
   ScreenMessageHandler,
-} from "@iso-web/js/screen/index.ts";
+} from "@game-page/js/screen/index.ts";
 
 // ============================================================================
 // CREATE WORKER

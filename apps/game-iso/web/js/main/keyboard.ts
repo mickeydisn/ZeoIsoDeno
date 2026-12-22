@@ -1,5 +1,5 @@
 import { KEY_BIND as keyBind, msgToWorker } from "@iso-game/protocol/index.ts";
-import type { ScreenMessageHandler } from "@iso-web/js/screen/index.ts";
+import type { ScreenMessageHandler } from "@game-page/js/screen/index.ts";
 
 const keyCheck: Record<string, boolean> = {};
 

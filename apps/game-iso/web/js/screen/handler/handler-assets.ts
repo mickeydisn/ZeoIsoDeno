@@ -3,7 +3,7 @@ import {
   handleAssetGroups,
   handleAssetPreview,
   initAssetGroups,
-} from "@iso-web/js/menu/sections/assetMenu.ts";
+} from "@game-page/js/menu/sections/assetMenu.ts";
 import {
   screenAction,
   TScreenHandlerAction,

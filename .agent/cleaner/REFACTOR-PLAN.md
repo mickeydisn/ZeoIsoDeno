@@ -242,7 +242,18 @@ import may look up: `contexts.ts` and `RenderView` types stay where they are); n
 
 ---
 
+**Done (22/12/2026), the libs/ and iso-game/ part.** `@iso-web/` is now `@game-page/`; `CitizenTraits.ts`
+split into `world/entity/traits/`; camelCase names for the handlers and citizen files;
+`generator/map/conf.ts` split into `conf/`. Not done: `libs/web/map/blockMap.ts` (one class of about
+900 lines, browser only, no test: split it with a test of the pages), the apps' god files and old
+single-file tools (`composer-3.1.html`, `building_config_editor.html`: kept, **[owner]**), aliases
+for `libs/web` and `libs/server` (would rewrite 400 import lines of the apps).
+
+---
+
 ## Step 10. Docs
+
+**Done (22/12/2026)** for the root `AGENT.md`, the app-builder guide and `iso-game/.agent/AGENT.md`.
 
 - [ ] Root `AGENT.md`, `apps/.agent/app-builder/AGENT.md` (section 1 tree,
   `libs/web` file list), `iso-game/.agent/AGENT.md`: new paths after each
@@ -252,12 +263,12 @@ import may look up: `contexts.ts` and `RenderView` types stay where they are); n
 
 ## End state (all checked)
 
-- [ ] `check-deps.ts` → **0 broken links**, and it runs in `deno test -A`.
-- [ ] No `fetch`, `Deno.`, DOM in `libs/engine/` (except the vendored Isomer type).
-- [ ] `libs/` root folders name no domain; domain code is in `<domain>/` subfolders and wired by one registry.
-- [ ] No app imports another app; only game pages reach `iso-game/`, through `protocol/` + `runtime/`.
-- [ ] No code imports `iso-config/`.
-- [ ] `iso-game/` has no cycle (layers_test, empty `KNOWN_CYCLE_FILES`).
+- [x] `check-deps.ts` → **0 broken links**, and it runs in `deno test -A`.
+- [x] No `fetch`, `Deno.`, DOM in `libs/engine/` (except the vendored Isomer type).
+- [x] `libs/` root folders name no domain; domain code is in `<domain>/` subfolders and wired by one registry.
+- [x] No app imports another app; only game pages reach `iso-game/`, through `protocol/` + `runtime/`.
+- [x] No code imports `iso-config/`.
+- [x] `iso-game/` has no cycle (layers_test, empty `KNOWN_CYCLE_FILES`).
 - [ ] The root holds `webServer.ts`, `deno.json`, `Dockerfile` (working), docs, and folders only; every `.db` / `.sql` is in `data/`.
 
 ## Owner decisions (19/12/2026)
