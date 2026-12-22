@@ -5,13 +5,15 @@
  *   deno task game:play [difficulty] [last age] [first age] [keep]
  *
  * A save is kept at the start of each age (%TEMP%/zeoiso-robot, or ROBOT_SAVES): `first age` starts from there.
+ * Without a save there, the game kept in tests/checkpoints/ is taken; `now` goes on from the last ten minutes, or
+ * from `resume`, where the long run was left (age 9).
  * `keep` also writes them in tests/checkpoints/, for full_game_test.ts.
  */
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { parse, serialize } from "../../../libs/engine/game/save.ts";
 import type { GameState, Rules } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
-import { keep } from "./robot/checkpoints.ts";
+import { keep, recall } from "./robot/checkpoints.ts";
 import { Brain } from "./robot/brain.ts";
 import { colony } from "./robot/colony.ts";
 import { Player } from "./robot/player.ts";
@@ -125,7 +127,16 @@ if (import.meta.main) {
   const dir = Deno.env.get("ROBOT_SAVES") ?? `${Deno.env.get("TEMP") ?? "/tmp"}/zeoiso-robot`;
   const file = (age: number | string) => `${dir}/${difficulty}-age${age}.json`;
   Deno.mkdirSync(dir, { recursive: true });
-  const from: Checkpoint | undefined = first === "1" ? undefined : JSON.parse(Deno.readTextFileSync(file(first)));
+  // the save of an earlier run on this PC, else the game kept in tests/checkpoints (`resume`: where the long run stands)
+  const saved = (name: string): Checkpoint => {
+    try {
+      return JSON.parse(Deno.readTextFileSync(file(name)));
+    } catch (e) {
+      if (!(e instanceof Deno.errors.NotFound)) throw e;
+      return recall(rules, name === "now" || name === "resume" ? "resume" : `age${name}`);
+    }
+  };
+  const from: Checkpoint | undefined = first === "1" ? undefined : saved(first);
   let newest = from;
   const run = playthrough(rules, realWorld(rules), {
     difficulty: difficulty as GameState["difficulty"],

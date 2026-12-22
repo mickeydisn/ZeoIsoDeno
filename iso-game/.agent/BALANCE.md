@@ -8,20 +8,14 @@ person needs more time. Wanted: age 1 in 10-15 minutes, each later age in 20-40,
 
 | Age | Minutes | People at the end | Buildings | What waited most |
 |---|---|---|---|---|
-| 1 | 13.4 | 6 | 16 | stone and fibre by hand |
-| 2 | 49.9 | 33 | 74 | clay and planks (grinder, engraver, loom) |
-| 3 | 53.3 | 60 | 119 | clay and planks (scriptorium, copper smelter) |
-| 4 | 37.0 | 66 | 143 | bricks (glassworks), cut stone |
-| 5 | 32.1 | 72 | 154 | beams (compass maker, cartographer) |
-| 6 | 82.4 | 84 | 205 | steel for the steam engine; far coal and iron |
-| 7 | 48.0 | 102 | 228 | glass (telegraph) |
-| 8 | 114.3 | 117 | 288 | power: machines out of reach of a pole for 40 minutes; bricks |
-| 9 | not finished: 157 played | 162 | 365 | coal |
+| 1 | 13.4 | 6 | 62.4 | 78 | 176 | the last gears: 26 minutes, the robot's fault (see below) |
+| 7 | 49.8 | 99 | 205 | glass (telegraph) |
+| 8 | 70.1 | 114 | 252 | sand and stone (crystals), bricks |
+| 9 | left after 26 | 123 | 261 | 10 researches of 13 to do; 773 coal in the reserves |
 
-**The launch is not reached yet.** Ages 1 to 8 take 7 h 10, more than the 4 to 6 hours wanted for the whole game.
-After 157 minutes of age 9 seven researches are left and the village lacks coal (about 1,000 to 2,000 to deliver,
-0 in the reserves): the vein near the camp is dug out (`plants_gone`), the new mines had given nothing when the
-player came, and he digs 520 by hand in 7 minutes.
+**Launched: no, not tried to the end.** The long run was stopped on purpose in age 9 (boats and transport come first).
+Ages 1 to 8 take 6 h 08. The rocket is meant to stay far away: do not shorten the ages below these numbers.
+To go on: `deno task game:play normal 9 now keep` (from `tests/checkpoints/resume.json.gz`), always in `lourd.sh`, by parts of 9 minutes.
 
 Each age starts from the game saved at the end of the one before; the rules and the robot were still being
 corrected between some of them, so this is not one single run from the first minute to the last.
@@ -40,6 +34,19 @@ Blocks a person would have met too (the game was fixed):
 - A power plant burns 12 coal a minute and kept 10: it went out between two carriers. `fuelCap` 10 -> 36.
 - After a flight, the player could pick nothing for hours: the hour of the last gesture came from the other world's clock.
 
+## Coal, and every ore
+
+Measured before the change, at minute 590: the coal seams near the camp held 15,700 pieces, the village had burnt 14,700
+and nothing was left; the next big seam is 130 to 150 tiles away. New mines stood on a dead seam, so they gave nothing.
+A careful player would have been stuck too. Now (`extractor.restPerMin`, libs/engine/game/RULES.md):
+
+- a worked-out seam still gives 10 pieces a minute a mine, a quarter of a full crew, for ever (coal, iron, copper, clay, stone);
+- the player is told 5 minutes before (`seam_low`) and after (`seam_slow`: go to a farther seam, it gives much more);
+- far seams were already richer (about 300 to 400 pieces a tile near the camp, 800 at 150 tiles): not changed;
+- less coal burnt: steel 1 -> 2 a batch, bricks 2 -> 3 a batch, power plant 12 -> 8 coal a minute.
+
+At the same point of age 9 the village has burnt 5,600 coal instead of 14,700 at minute 590, and has some in reserve.
+
 Numbers changed, because ages 2 and 3 were too long:
 
 | What | Before | After |
@@ -55,15 +62,29 @@ Numbers changed, because ages 2 and 3 were too long:
 | ecritoire | 50 | 35 |
 | cuivre | 40 | 30 |
 
+Ages 6, 8 and 9, lighter (the content is the same):
+
+| What | Before | After |
+|---|---|---|
+| blueprints: grande_forge, rail_mine, fonderie, maisons_brique, machines_outils | 40, 30, 25, 20, 20 | 25, 20, 15, 12, 15 |
+| great forge: brick, steel, gear, rail, machine_part | 100, 60, 60, 60, 40 | 80, 40, 40, 40, 24 |
+| tapes: antenne, rail_electrique, batteries | 40, 30, 25 | 25, 20, 20 |
+| antenna: steel, wire, battery, bulb, radio, crystal | 120, 120, 100, 120, 100, 100 | 80, 80, 50, 60, 50, 50 |
+| power plant, brick | 80 | 50 |
+| chips: pas_de_tir, coque, moteurs, rations | 40, 30, 30, 30 | 25, 18, 18, 15 |
+| chips: robots, avion, immeubles, tapis, solaire | 25, 25, 20, 15, 15 | 15, 15, 12, 10, 10 |
+| launch pad: cutstone, steel, alloy, wire, circuit, plastic | 100, 80, 60, 80, 50, 60 | 60, 50, 45, 50, 32, 40 |
+| launch: hull, rocket_fuel, ration, chip | 40, 60, 40, 20 | 25, 40, 24, 10 |
+
 Only the robot's clumsiness (the robot was fixed): steam machines built out of reach of the engine (age 6);
-poles piled up in one place (age 8); full outposts left waiting while it picked stones by hand (age 7); reserves without a street; its walking pace.
+77 gears forgotten in two reserves a little far from the middle (age 6: fixed since, not played again); poles piled up in one place (age 8); full outposts left waiting while it picked stones by hand (age 7); reserves without a street; its walking pace.
 
 ## Still weak
 
-- Age 9 and the launch: see above. The robot now leaves a vein that is dug out for the next one; not seen to be enough.
-- The colony is played only from a village given its cargo (not a proof): ten minutes and more at home, the quarry
-  (first goal) 0.4 minute after the landing, the second flag after 7.7 minutes. Its code is `robot/colony.ts`.
-- Too long: ages 2 and 3 (50), 6 (82), 8 (114). Age 6 was played before the robot emptied its outposts first, and
-  age 8 before it measured the poles from the middle of a building: both should be played again.
-- 40 to 60 % of the people have no job from age 2 on.
-- Easy was never played. Hard and expert stop at the end of age 3.
+- Age 9 from its first quarter to the launch, and the colony with a real cargo: never played. The colony alone works from a
+  village given its cargo (not a proof): the quarry 0.4 minute after the landing, the second flag after 7.7 minutes.
+- The slow yield is proved by its own test (`libs/engine/game/tests/filons_test.ts`), not seen in a long run: with less coal
+  burnt, no seam was worked out by minute 390.
+- Ages 6 and 8 are still over the 35 to 45 minutes wanted; half of age 6 is the robot's wait above.
+- 40 to 70 % of the people have no job from age 2 on.
+- Easy was never played. Hard and expert stop at the end of age 3, before these changes.
