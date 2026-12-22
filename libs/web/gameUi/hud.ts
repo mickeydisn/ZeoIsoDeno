@@ -100,7 +100,7 @@ export class Hud {
       act: (a) => this.on.act(a),
     });
     this.journal = new Journal(rules, say);
-    this.alerts = new Alerts(say, (id) => this.on.goTo(id));
+    this.alerts = new Alerts(say, (id) => this.on.goTo(id), (ids) => this.sendPeople(ids));
     this.flowsPanel = new FlowsPanel(rules, say, (r) => this.pinned.pin(r.item, r.name, stockOf(this.state!, this.rules, r.item)));
     this.hotbarView = new HotbarView(rules, say, { use: (i) => this.on.slot(i), clear: (i) => this.on.clearSlot(i) });
     this.clockEl.append(this.clockText, h("s", {}, this.clockMark));
@@ -120,6 +120,21 @@ export class Hud {
       this.closeFlows();
       this.closeJournal();
     }
+  }
+
+  /** "Envoyer du monde": turns the switched off posts on, as many as there are people free; else shows one. */
+  private sendPeople(ids: number[]): void {
+    const s = this.state;
+    if (!s) return;
+    let free = s.citizens.filter((z) => z.job === null).length, sent = 0;
+    for (const p of s.placed.filter((q) => ids.includes(q.id) && q.conf?.off)) {
+      if (free-- <= 0) break;
+      this.on.act({ type: "configure", id: p.id, set: { off: false } });
+      sent++;
+    }
+    if (sent) return this.message(`${sent} postes rouverts`, "good");
+    this.message(free > 0 ? "Trace un sentier jusqu'au poste" : "Personne de libre : ajoute une hutte", "bad");
+    if (ids.length) this.on.goTo(ids[0]);
   }
 
   get panelOpen(): boolean {

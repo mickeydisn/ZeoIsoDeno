@@ -53,28 +53,32 @@ Deno.test("visits: come on time, are optional, and are paid once", async () => {
   assert(reduce(state, { type: "visit", n: gift.n }, rules!).events.some((e) => e.type === "refused"));
 });
 
-Deno.test("outings: walking onto every spot gives the reward, the first wreck gives a plan", async () => {
+Deno.test("outings: walking every step gives the reward, the first wreck gives a plan", async () => {
   let s = await saved(3);
   delete s.outing;
   delete s.plansFound;
   s.time = OUTING_FIRST + OUTING_EVERY * 60 + 1; // a wreck
   const unlocked = s.unlocks.length;
-  const o = outingNow(s, rules!)!;
-  assertEquals(o.kind, "wreck");
-  assert(reduce({ ...s, player: { x: o.at.x + 30, y: o.at.y } }, { type: "search", n: o.n }, rules!).events.some((e) => e.type === "refused"));
-  const done = reduce({ ...s, player: { x: o.at.x + 0.5, y: o.at.y + 0.5 } }, { type: "search", n: o.n }, rules!);
-  assert(done.events.some((e) => e.type === "outingDone"), JSON.stringify(done.events));
-  assert(done.state.unlocks.length >= unlocked);
-  assertEquals(outingNow(done.state, rules!), null);
-  assertEquals(parse(serialize(done.state)).state?.outing, done.state.outing);
-  // the animal runs off twice
-  s = { ...s, time: OUTING_FIRST + OUTING_EVERY * 61 + 1 };
-  for (let i = 0; i < 3; i++) {
-    const h = outingNow(s, rules!)!;
-    assertEquals([h.kind, h.done], ["hunt", i]);
-    s = reduce({ ...s, player: { x: h.at.x + 0.5, y: h.at.y + 0.5 } }, { type: "search", n: h.n }, rules!).state;
+  const far = outingNow(s, rules!)!;
+  assertEquals([far.kind, far.verb, far.of], ["wreck", "dig", 2]);
+  assert(reduce({ ...s, player: { x: far.at.x + 30, y: far.at.y } }, { type: "search", n: far.n }, rules!).events.some((e) => e.type === "refused"));
+  /** Does every step of the outing of the moment; returns the last events. */
+  const play = () => {
+    let events: ReturnType<typeof reduce>["events"] = [];
+    for (let o = outingNow(s, rules!); o; o = outingNow(s, rules!)) {
+      const r = reduce({ ...s, player: { x: o.at.x + 0.5, y: o.at.y + 0.5 } }, { type: "search", n: o.n }, rules!);
+      s = r.state, events = r.events;
+    }
+    return events;
+  };
+  assert(play().some((e) => e.type === "outingDone"));
+  assert(s.unlocks.length >= unlocked);
+  assertEquals(parse(serialize(s)).state?.outing, s.outing);
+  // every kind can be played to its end
+  for (let i = 61; i < 66; i++) {
+    s = { ...s, time: OUTING_FIRST + OUTING_EVERY * i + 1 };
+    assert(play().some((e) => e.type === "outingDone"), `outing ${i}`);
   }
-  assertEquals(outingNow(s, rules!), null);
 });
 
 Deno.test("alerts say the repair; big moments; each tool has its own picture", async () => {
