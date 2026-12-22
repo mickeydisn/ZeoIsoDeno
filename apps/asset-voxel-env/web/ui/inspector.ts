@@ -12,6 +12,7 @@
  * the focus and the cursor stay.
  */
 import { h } from "../../../../libs/web/dom.ts";
+import { help, section } from "../../../../libs/web/studio/controls.ts";
 import { ARCHETYPES } from "@iso-engine/asset/voxelEnv/archetypes.ts";
 import { ENV_STYLES } from "@iso-engine/asset/voxelEnv/conf.ts";
 import {
@@ -31,27 +32,17 @@ const CHOICES: Record<string, string[]> = {
   "kind": ["bamboo", "wheat"],
 };
 
-/** A section; the open state is set later by show() (only the first one is open). */
+/** A section, closed: show() opens the first one. */
 const sec = (
   id: string,
   title: string,
   hint: string,
   ...body: (HTMLElement | null)[]
-) =>
-  h(
-    "details",
-    { class: "insp-sec disclose", attrs: { "data-sec": `venv-${id}` } },
-    h(
-      "summary",
-      null,
-      h("h2", null, title),
-      h("span", { class: "hint" }, hint),
-    ),
-    h("div", { class: "inspector-body" }, ...body),
-  );
-
-/** A short help line at the top of a section. */
-const help = (text: string) => h("p", { class: "help" }, text);
+) => {
+  const el = section(`venvSec-${id}`, title, hint, false, ...body);
+  el.dataset.sec = `venv-${id}`;
+  return el;
+};
 
 const fmt = (
   v: ParamValue | undefined,
@@ -95,7 +86,7 @@ export class Inspector {
     else parts.push(this.modelSection(name), this.paletteSection());
     for (const g of archetypeFields(model.archetype)) {
       const title = g.key || "general";
-      const section = sec(
+      const box = sec(
         `group-${title}`,
         title,
         g.key ? "" : "loose values",
@@ -105,11 +96,11 @@ export class Inspector {
         ...g.fields.map((f) => this.field(f)),
       );
       this.hints.push({
-        el: section.querySelector(".hint")!,
+        el: box.querySelector(".hint")!,
         base: g.key ? "" : "loose values",
         keys: g.fields.map((f) => f.path.join(".")),
       });
-      parts.push(section);
+      parts.push(box);
     }
     this.show(parts);
     this.refreshMarks();
@@ -316,7 +307,7 @@ export class Inspector {
       this.pal.set(role, { el, reset });
       return el;
     });
-    const section = sec(
+    const palette = sec(
       "palette",
       "Palette",
       "neutral: the game recolours by biome",
@@ -324,12 +315,12 @@ export class Inspector {
       ...items,
     );
     this.hints.push({
-      el: section.querySelector(".hint")!,
+      el: palette.querySelector(".hint")!,
       base: "neutral: the game recolours by biome",
       keys: [],
       palette: true,
     });
-    return section;
+    return palette;
   }
 
   // ---------- one field ----------
