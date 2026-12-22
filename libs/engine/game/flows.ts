@@ -8,7 +8,7 @@
  * (`settings.windowSeconds`), not promised by the rules.
  */
 import { count } from "./inventory.ts";
-import { centerOf, tileKey } from "./graph.ts";
+import { centerOf, newGraphIndex, route, tileKey } from "./graph.ts";
 import { buildOf, postRule } from "./rules.ts";
 import { perMinute } from "./stats.ts";
 import { placesOf, trafficAt, wantedOf } from "./conf.ts";
@@ -16,7 +16,6 @@ import { type BeltFlow, beltFlows, generatorWhy, jamWhy, nextVein } from "./flow
 import { powerWhy } from "./power.ts";
 import { robotsOf } from "./robots.ts";
 import { depotRoom, postsFactor, stockTotal } from "./walking.ts";
-import { newGraphIndex, route } from "./graph.ts";
 import { type RouteFn, workshopWhy } from "./workshops.ts";
 import type { BuildDef, ExtractorDef, GameState, Placed, Point, Rules, Stack, WorldView, Why } from "./types.ts";
 
