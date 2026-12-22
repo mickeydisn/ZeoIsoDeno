@@ -3,6 +3,7 @@
  * effects are rendered offline, and every sound of iso-config/game-sounds is computed in a worker; each one must be under 1 at its peak, not silent, without NaN. No server needed.
  *   deno run -A --no-lock apps/game-3d/essai/son.ts [folder for the WAV files]
  */
+import { SOUND_CONF_DIR } from "@iso-engine/config/paths.ts";
 import { checker, launch } from "./lib.ts";
 
 const out = Deno.args[0] ?? await Deno.makeTempDir({ prefix: "zeoiso-son-" });
@@ -17,7 +18,7 @@ async function build(entry: string, name: string): Promise<string> {
 }
 const bundle = await build("./sonPage.ts", "sonPage.js");
 const workerFile = await build("../web/soundWorker.ts", "soundWorker.js");
-const dir = new URL("../../../iso-config/game-sounds/", import.meta.url), files: Record<string, unknown> = {};
+const dir = new URL(`../../../${SOUND_CONF_DIR}/`, import.meta.url), files: Record<string, unknown> = {};
 for await (const e of Deno.readDir(dir)) files[e.name.replace(".json", "")] = JSON.parse(await Deno.readTextFile(new URL(e.name, dir)));
 
 const t = checker("son");

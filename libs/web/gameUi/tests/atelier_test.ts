@@ -2,6 +2,7 @@
  * The Atelier de sons in the game: the engine untouched, every sound file rendered and measured (no clipping, level
  * of its family, not silent, no offset, loops without a click), and how the page plays them. No browser.
  */
+import { SOUND_CONF_DIR } from "@iso-engine/config/paths.ts";
 import type { GameEvent } from "@iso-engine/game/types.ts";
 import { fingerprint } from "../sound/atelier/atelier.ts";
 import { type ClipName, LOOP_NAMES, RENDER_ORDER } from "../sound/catalog.ts";
@@ -14,7 +15,7 @@ function check(ok: boolean, what: string): void {
   if (!ok) throw new Error(what);
 }
 
-const DIR = new URL("../../../../iso-config/game-sounds/", import.meta.url);
+const DIR = new URL(`../../../../${SOUND_CONF_DIR}/`, import.meta.url);
 const files = new Map<string, unknown>();
 for await (const e of Deno.readDir(DIR)) files.set(e.name.replace(".json", ""), JSON.parse(await Deno.readTextFile(new URL(e.name, DIR))));
 const clips = new Map<string, Clip>();
