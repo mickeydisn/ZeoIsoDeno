@@ -13,7 +13,7 @@ import { launch, wait } from "./lib.ts";
 
 const port = Number(Deno.args[0] ?? 8111);
 const AGE = 8;
-const SIZES: [number, number][] = [[300, 300], [300, 1000], [600, 300], [600, 1000], [900, 300], [900, 1000]];
+const SIZES: [number, number][] = [[300, 300], [600, 1000], [900, 1000], [300, 1000], [600, 300], [900, 300]];
 const STEPS = 100, DT = 0.05;
 
 const { rules, problems } = checkRules(JSON.parse(await readGameText()));
