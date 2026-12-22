@@ -32,7 +32,7 @@ export function bindDragDrop(ctx: ComposerContext, stage: StageView): void {
   };
 
   document.addEventListener("dragstart", (event) => {
-    const source = (event.target as Element)?.closest<HTMLElement>?.(
+    const source = (event.target as Element)?.closest?.<HTMLElement>(
       "[data-drag]",
     );
     if (!source) return;

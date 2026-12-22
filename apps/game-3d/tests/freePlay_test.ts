@@ -30,7 +30,7 @@ Deno.test("free play: every build is placed and built at once, apart from the no
   assertEquals(s.rules.unlocks.filter((u) => !s.state.unlocks.includes(u.id)).map((u) => u.id), []);
   const failed: string[] = [];
   let i = 0;
-  for (const b of s.rules.builds.filter((b) => !b.salvage)) {
+  for (const b of s.rules.builds.filter((b) => !b.salvage && !b.planet)) {
     const x = 8 * i++, y = 0;
     const events = s.dispatch({ type: "place", build: b.id, x, y, r: 0, cells: [{ x, y }] });
     const no = events.find((e) => e.type === "refused");

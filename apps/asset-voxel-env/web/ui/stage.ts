@@ -31,15 +31,16 @@ export class Stage {
   private generation = 0;
   private bitmaps = new BitmapCache();
 
-  constructor(private app: VoxelEnvApp, private pickSeed: (seed: number) => void) {
-    this.loadView3d();
-  }
+  private loading = false;
 
-  /** The 3D preview is optional: without libs/3d the editor works without it. */
+  constructor(private app: VoxelEnvApp, private pickSeed: (seed: number) => void) {}
+
+  /** The 3D preview is optional: loaded when first shown; without libs/3d the editor works without it. */
   private async loadView3d(): Promise<void> {
     try {
       const { EnvOrbitView } = await import("../../../../libs/3d/voxelEnvThree.ts");
       this.view3d = new EnvOrbitView(byId<HTMLCanvasElement>("view3d"));
+      this.show();
     } catch (e) {
       console.warn("3D view off:", e);
     }
@@ -97,6 +98,9 @@ export class Stage {
       variants.replaceChildren();
       return;
     }
+    const solid = this.app.prefs.view3d !== false;
+    byId("view3d").parentElement!.hidden = !solid;
+    if (solid && !this.loading) this.loading = true, void this.loadView3d();
     this.view3d?.setMesh(mesh);
     const cells = renderDirections(mesh).map((img, i) => this.cell(img, ASSET_DIRS_4[i]));
     dirs.replaceChildren(...cells);

@@ -34,7 +34,6 @@ import {
   originalName,
 } from "@iso-engine/asset/fixedSheet.ts";
 import {
-  formatConfig,
   parseConfig,
   syncSheets,
 } from "@iso-engine/asset/sheet/model.ts";
@@ -52,6 +51,7 @@ import {
 import { summarize } from "@iso-engine/asset/composer/summary.ts";
 import { cleanRel } from "@iso-engine/core/path.ts";
 import type { ServerState, SheetFile, SourceDir } from "./web/types.ts";
+import { writeAssetConfig } from "../../libs/server/assetWrites.ts";
 
 export const API = "/asset-sheet-editor/api";
 export const GEN_ABS = pathFrom(
@@ -101,8 +101,8 @@ export async function sourceFiles(dir: string): Promise<SheetFile[]> {
 
 /**
  * The config of img/asset-gen/<dir> with an entry for each of `files`:
- * iso-config/asset-sheet-editor/<dir>.json is created, or rewritten when new files
- * were found. A file that cannot be parsed is left untouched.
+ * iso-config/asset-sheet-editor/<dir>.json as read, completed in memory. Nothing is
+ * written here: opening the editor changes no file, the user's Save does.
  */
 export async function syncConfig(
   dir: string,
@@ -129,9 +129,6 @@ export async function syncConfig(
   }
   const config = parseConfig(raw, dir);
   const sync = syncSheets(config, files);
-  if (formatConfig(config) !== text) {
-    await configStore.write("asset-sheet-editor", dir, config);
-  }
   return { dir, config, ...sync };
 }
 
@@ -292,7 +289,10 @@ export async function renameSheet(
       error: `could not rename: ${(error as Error).message}`,
     };
   }
-  for (const w of writes) await store.write(w.domain, w.name, w.value, { by });
+  for (const w of writes) {
+    if (w.domain === "asset-composer") await writeAssetConfig(w.domain, w.name, w.value, { by }, store);
+    else await store.write(w.domain, w.name, w.value, { by });
+  }
   return {
     files: moves.map(([a, b]) =>
       `${ASSET_GEN_DIRECTORY_PATH}/${dir}/${a} -> ${b}`

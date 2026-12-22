@@ -2,13 +2,13 @@
 /**
  * Home page - browser entry point, bundled on request by serve.ts (GET /home/main.ts).
  *
- * Every card comes from APP_LINKS (libs/web/appNav.ts): an app added to the
+ * Every card comes from allAppLinks() (libs/web/appNav.ts): an app added to the
  * menu shows up here too. Keys 1..9 open the first nine apps. The module docs
  * are a separate page of this app: docs.html.
  */
 import { SERVER_PORT } from "@iso-engine/config/paths.ts";
 import {
-  APP_LINKS,
+  allAppLinks,
   APP_SECTIONS,
   appHref,
   type AppLink,
@@ -177,11 +177,11 @@ function card(app: AppLink, index: number, section: AppSection): HTMLAnchorEleme
   );
 }
 
-function renderSections(): HTMLAnchorElement[] {
+function renderSections(links: readonly AppLink[]): HTMLAnchorElement[] {
   const root = byId<HTMLDivElement>("sections");
   const cards: HTMLAnchorElement[] = [];
   APP_SECTIONS.forEach((section, index) => {
-    const apps = APP_LINKS.filter((a) => a.section === section);
+    const apps = links.filter((a) => a.section === section);
     if (!apps.length) return;
     const info = SECTION_INFO[section];
     const grid = h("div", { class: "cards" });
@@ -210,9 +210,9 @@ function renderSections(): HTMLAnchorElement[] {
 
 // ---------------------------------------------------------------- start
 
-function heroButtons(): void {
-  const play = APP_LINKS.find((a) => a.id === PLAY_ID);
-  const play3d = APP_LINKS.find((a) => a.id === PLAY_3D_ID);
+function heroButtons(links: readonly AppLink[]): void {
+  const play = links.find((a) => a.id === PLAY_ID);
+  const play3d = links.find((a) => a.id === PLAY_3D_ID);
   const hero = byId("heroActions");
   if (play) {
     hero.append(h("a", { class: "btn primary big", href: appHref(play.path) }, "Play the map"));
@@ -226,12 +226,13 @@ function heroButtons(): void {
   );
 }
 
-function start(): void {
+async function start(): Promise<void> {
   byId("serverLine").textContent = `Dev server · ${location.hostname}:${location.port || SERVER_PORT}`;
   byId("heroArt").append(diorama());
-  heroButtons();
+  const links = await allAppLinks();
+  heroButtons(links);
 
-  const cards = renderSections();
+  const cards = renderSections(links);
   byId("lastKey").textContent = String(Math.min(cards.length, MAX_KEYS));
   document.addEventListener("keydown", (ev) => {
     if (isTyping() || ev.ctrlKey || ev.metaKey || ev.altKey) return;
@@ -245,4 +246,4 @@ function start(): void {
   mountAppNav("home");
 }
 
-start();
+await start();

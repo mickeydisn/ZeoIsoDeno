@@ -22,7 +22,7 @@ function reserved(c: Ctx, item: string, depots: Placed[]): number {
   for (const p of c.s.placed) {
     if (!p.built || isOff(p)) continue;
     const def = buildOf(c.rules, p.build);
-    if (def?.role === "launchpad") n += Math.max(0, amountOf(launchNeeds(c.rules), item) - amountOf(p.store, item));
+    if (def?.role === "launchpad" && !c.s.ended) n += Math.max(0, amountOf(launchNeeds(c.rules), item) - amountOf(p.store, item));
     const w = def?.workshop;
     if (w?.in.some((x) => x.id === item) && nearestOf(c, p.id, holding)) n += Math.max(0, w.inCap - amountOf(p.input, item));
   }

@@ -2,6 +2,8 @@
  * Asset Manager model + the shared config files code.
  *   deno test -A apps/asset-manager/tests/
  */
+import { EntryHistories, type Renames } from "../web/undo.ts";
+import type { ConfEntry } from "../web/types.ts";
 import { assertEquals, assertNotEquals } from "@std/assert";
 import {
   composerSource,
@@ -402,4 +404,18 @@ Deno.test("validateAssetConf: files only in a folder group, each once", () => {
     }],
   });
   assertEquals(text.indexOf("anim-2.png") < text.indexOf("anim-10.png"), true);
+});
+
+Deno.test("undo: a renamed label comes back with its pending rename", () => {
+  const entry: ConfEntry = { file: "a", config: newConfig("a.png", []), saved: "" };
+  const renames: Renames = new Map(), histories = new EntryHistories(renames);
+  const before = structuredClone(entry.config);
+  histories.of(entry);
+  entry.config.group = "b";
+  renames.set(entry, new Map([["x", "y"]]));
+  histories.commit(entry);
+  assertEquals(histories.step(entry, "undo"), true);
+  assertEquals([entry.config, renames.get(entry)!.size], [before, 0]);
+  assertEquals(histories.step(entry, "redo"), true);
+  assertEquals([entry.config.group, renames.get(entry)!.get("x")], ["b", "y"]);
 });

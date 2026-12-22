@@ -26,6 +26,7 @@ import {
   uniqueName,
   unknownBuildTypes,
 } from "@iso-engine/generator/city/model.ts";
+import { FileHistories } from "../../../libs/web/history.ts";
 import { PathFactory } from "@iso-engine/generator/city/sim/path.ts";
 import {
   regionArrays,
@@ -386,4 +387,16 @@ Deno.test("replay: a frame is the same going forward or back", () => {
   const end = new FrameCache(r).at(r.steps.length);
   assertEquals(end.color.filter((c) => c !== -1).length, r.stats.roadTiles);
   assertEquals(end.build.filter((b) => b !== 0).length, r.stats.buildTiles);
+});
+
+Deno.test("undo: the step before goes back into the open config", () => {
+  const file = loadConfText(formatCityConf(defaultCityConf()));
+  const histories = new FileHistories<typeof file.conf>();
+  histories.of("c", file.conf);
+  file.conf = { ...file.conf, description: "changed" };
+  histories.commit("c", file.conf);
+  assert(histories.stepInto("c", file, "undo"));
+  assert(!isDirty(file));
+  assert(histories.stepInto("c", file, "redo"));
+  assertEquals(file.conf.description, "changed");
 });

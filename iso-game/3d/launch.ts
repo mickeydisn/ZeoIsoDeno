@@ -6,12 +6,15 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import { flameGroup, groundGlow, Sprites } from "./launchFx.ts";
 
 /** Seconds of each stage: countdown, climb, the look back to the town. */
 export const COUNTDOWN = 5, CLIMB = 9, RETURN = 2.5;
 export const LAUNCH_TIME = COUNTDOWN + CLIMB + RETURN;
 /** How high the rocket ends (units), and the smoke puffs. */
-const TOP = 140, PUFFS = 220;
+const TOP = 140, PUFFS = 420;
+/** Puffs born each second, and their life (s): the trail. */
+const RATE = 45, LIFE = PUFFS / RATE;
 
 export type LaunchStage = "countdown" | "climb" | "return" | "done";
 
@@ -34,12 +37,11 @@ export class Launch {
   private t = -1;
   private pad = new THREE.Vector3();
   private rocket: THREE.Object3D | null = null;
-  private flame = new THREE.Mesh(
-    new THREE.ConeGeometry(0.45, 2.4, 10, 1, true).rotateX(Math.PI).translate(0, -1.2, 0),
-    new THREE.MeshBasicMaterial({ color: 0xffa23a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }),
-  );
-  private smoke = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0xcfcac2, emissive: 0x2a2825, transparent: true, opacity: 0.85 }), PUFFS);
-  readonly glow = new THREE.PointLight(0xffb060, 0, 30, 2);
+  private flame = flameGroup();
+  private floor = groundGlow();
+  private smoke = new Sprites(PUFFS);
+  readonly glow = new THREE.PointLight(0xffb060, 0, 40, 2);
+  private eye = new THREE.Vector3();
   private look = new THREE.Vector3();
   private target = new THREE.Vector3();
   private onDone: () => void = () => {};
@@ -48,10 +50,9 @@ export class Launch {
   private count = -1;
 
   constructor() {
-    this.smoke.frustumCulled = false;
-    // its light stays in the scene, dark: a change of the number of lights would recompile every material
-    this.group.add(this.flame, this.smoke);
-    this.flame.visible = this.smoke.visible = false;
+    // the light stays in the scene, dark: a change of the number of lights would recompile every material
+    this.group.add(this.flame, this.floor, this.smoke.points);
+    this.group.visible = false;
   }
 
   get running(): boolean {
@@ -70,47 +71,65 @@ export class Launch {
     this.onDone = done;
     this.t = 0;
     this.count = -1;
-    this.smoke.visible = true;
+    this.group.visible = true;
   }
 
-  /** Once per frame while it runs; `camera` looks up after the rocket, then back where it looked (`home`). */
-  update(dt: number, camera: THREE.Camera, home: THREE.Vector3): void {
+  /**
+   * Once per frame while it runs. `from`: where the camera stands without the launch, `home`: what it looks at;
+   * it leaves them for a place below the rocket, looks up after it, then comes back.
+   */
+  update(dt: number, camera: THREE.PerspectiveCamera, from: THREE.Vector3, home: THREE.Vector3): void {
     if (this.t < 0) return;
     this.t += dt;
     const s = launchAt(this.t), y = this.pad.y + s.height;
     if (s.stage === "countdown" && s.count !== this.count) this.onCount(this.count = s.count);
     if (s.stage === "climb" && this.count !== 0) this.onCount(this.count = 0);
     if (this.rocket) this.rocket.position.y = y;
-    const lit = this.t > COUNTDOWN - 1.2;
-    this.flame.visible = lit && s.stage !== "done";
+    const lit = this.t > COUNTDOWN - 1.2 && s.stage !== "done";
+    const flicker = 0.85 + 0.3 * Math.abs(Math.sin(this.t * 23));
+    this.flame.visible = lit;
     this.flame.position.set(this.pad.x, y, this.pad.z);
-    this.flame.scale.set(1, 0.85 + 0.3 * Math.abs(Math.sin(this.t * 23)), 1);
-    this.glow.position.copy(this.flame.position);
-    this.glow.intensity = lit ? 2.5 : 0;
+    this.flame.scale.set(1, flicker * Math.min(1, 0.3 + s.height / 12), 1);
+    this.glow.position.set(this.pad.x, y - 0.5, this.pad.z);
+    this.glow.intensity = lit ? 3 * flicker : 0;
+    const near = lit ? Math.max(0, 1 - s.height / 30) : 0;
+    this.floor.position.set(this.pad.x, this.pad.y + 0.12, this.pad.z);
+    this.floor.scale.setScalar(14 + s.height * 0.6);
+    (this.floor.material as THREE.ShaderMaterial).uniforms.uPower.value = near * flicker;
     this.puffs(s.height);
-    this.target.copy(home).lerp(this.look.set(this.pad.x, y, this.pad.z), s.follow);
-    camera.lookAt(this.target);
+    // below and aside, so the sky is behind the rocket as it goes
+    const follow = s.follow;
+    this.eye.set(this.pad.x + 17, this.pad.y + 7 + s.height * 0.8, this.pad.z + 17);
+    camera.position.copy(from).lerp(this.eye, Math.max(follow, s.stage === "countdown" ? Math.min(1, this.t / 2) : 0));
+    const at = s.stage === "countdown" ? Math.min(1, this.t / 2) : follow;
+    camera.lookAt(this.target.copy(home).lerp(this.look.set(this.pad.x, y + 3, this.pad.z), at));
     if (s.stage !== "done") return;
     if (this.rocket) this.rocket.position.y = this.pad.y;
+    camera.position.copy(from);
     this.t = -1;
-    this.flame.visible = this.smoke.visible = false;
+    this.group.visible = false;
     this.glow.intensity = 0;
     this.onDone();
   }
 
-  /** Puffs born one after the other under the rocket, spreading on the ground and thinning. */
+  /** Puffs born one after the other under the rocket: they spread on the ground, then make the trail; they grow and fade. */
   private puffs(height: number): void {
-    const m = new THREE.Matrix4(), rate = 34;
+    const born = COUNTDOWN - 1.5;
     for (let i = 0; i < PUFFS; i++) {
-      const born = (this.t * rate + i) % PUFFS, age = born / rate;
-      const a = i * 2.4, lump = 0.6 + 0.8 * ((i * 0.618) % 1), seen = this.t - age > 1;
-      // the height the rocket had when this puff left it
-      const h = launchAt(this.t - age).height;
-      const r = age * (h < 4 ? 1.1 : 0.35) * lump;
-      const size = seen ? lump * Math.min(1.5, 0.3 + age * 0.35) * Math.max(0, 1 - age / (PUFFS / rate)) : 0;
-      m.makeScale(size, size * 0.8, size).setPosition(this.pad.x + Math.cos(a) * r, this.pad.y + Math.min(h, height) + 0.3 - (h < 4 ? 0 : age * 0.4), this.pad.z + Math.sin(a) * r);
-      this.smoke.setMatrixAt(i, m);
+      // the i-th slot: the time since its last birth
+      const age = (((this.t - i / RATE) % LIFE) + LIFE) % LIFE, birth = this.t - age;
+      if (birth < born) {
+        this.smoke.put(i, 0, -1e4, 0, 0, 0, 0);
+        continue;
+      }
+      const h = launchAt(birth).height, ground = Math.max(0, 1 - h / 8);
+      const a = i * 2.4, lump = 0.5 + ((i * 0.618) % 1);
+      const r = (0.3 + age * (ground ? 1.5 * ground : 0.25)) * lump;
+      const size = (1 + age * 0.9) * (0.6 + 0.5 * lump);
+      const y = this.pad.y + Math.min(h, height) + (ground ? 0.5 + age * 0.25 * lump : -1 - age * 0.3);
+      const fade = Math.min(1, age * 8) * (1 - age / LIFE);
+      this.smoke.put(i, this.pad.x + Math.cos(a) * r, y, this.pad.z + Math.sin(a) * r, size, fade * 0.75, Math.max(0, 1 - age * 1.8));
     }
-    this.smoke.instanceMatrix.needsUpdate = true;
+    this.smoke.done((globalThis.innerHeight ?? 720) / 2);
   }
 }

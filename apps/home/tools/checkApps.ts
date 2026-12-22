@@ -25,7 +25,8 @@ async function entries(app: string): Promise<string[]> {
   for await (const page of pages(`${APPS}/${app}`)) {
     const dir = page.slice(0, page.lastIndexOf("/"));
     for (const [, src] of (await Deno.readTextFile(page)).matchAll(/<script[^>]+src="([^"]+\.(?:ts|js))"/g)) {
-      const file = src.startsWith("/") ? `${APPS}${src}` : `${dir}/${src.replace(/^\.\//, "")}`;
+      // "/home/main.ts" is apps/home/web/main.ts.
+      const file = src.startsWith("/") ? `${APPS}${src.replace(/^\/([^/]+)/, "/$1/web")}` : `${dir}/${src.replace(/^\.\//, "")}`;
       const ts = file.replace(/\.js$/, ".ts");
       if (await exists(ts)) out.add(ts);
     }
