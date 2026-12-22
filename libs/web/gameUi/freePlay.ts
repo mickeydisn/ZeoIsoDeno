@@ -23,7 +23,7 @@ export function freeRules(base: Rules): Rules {
   rules.objectives = [];
   rules.start = {};
   for (const a of rules.ages) delete a.reveal; // free play: no fog
-  rules.settings.placeReach = rules.settings.workReach = 1000;
+  rules.settings.placeReach = rules.settings.workReach = 5000;
   for (const b of rules.builds) {
     b.cost = [];
     b.seconds = 0.001;

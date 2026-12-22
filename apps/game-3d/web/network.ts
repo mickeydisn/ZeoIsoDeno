@@ -14,6 +14,7 @@ import type { Mover, MoverLook } from "@iso-game/3d/movers.ts";
 import type { LightPool } from "@iso-game/3d/lights.ts";
 import type { Point } from "@iso-game/3d/path.ts";
 import { placeable } from "@iso-game/3d/placeable.ts";
+import { quayReach } from "@iso-engine/game/waterway.ts";
 import { BoatLinks } from "./boatLinks.ts";
 import type { Scene3D } from "@iso-game/3d/scene.ts";
 
@@ -73,15 +74,9 @@ export class Network {
   /** A tile's middle on the water, in 3D. */
   private at2 = (x: number, z: number): Point => this.at(x + 0.5, z + 0.5);
 
-  private bridged = { sig: "", tiles: new Set<string>() };
-
   /** The path tiles laid on water: no boat passes under them. */
   private bridges(s: GameState): Set<string> {
-    const keys = Object.keys(s.paths), sig = keys.join(";");
-    if (sig !== this.bridged.sig) {
-      this.bridged = { sig, tiles: new Set(keys.filter((k) => this.scene.world.wetTile(...k.split(",").map(Number) as [number, number]))) };
-    }
-    return this.bridged.tiles;
+    return new Set(Object.keys(s.bridges));
   }
 
   private areas = new Map<string, boolean>();
@@ -164,8 +159,8 @@ export class Network {
       const def = rules.links?.find((l) => l.id === link.kind);
       if (def?.water) {
         // no way left (a bridge across): the boats are not drawn
-        const way = this.boats.way(a, b, this.bridges(s));
-        if (way) movers.push(...this.boats.movers(link, way, Math.min(3, Math.max(levelOf(link.a), levelOf(link.b))), s.age, s.time, this.at2));
+        const way = this.boats.way(a, b, this.bridges(s), quayReach(s.placed));
+        if (way) movers.push(...this.boats.movers(link, way, Math.min(3, Math.max(levelOf(link.a), levelOf(link.b))) + Number(s.placed.some((p) => p.built && p.build === "shipyard")), s.age, s.time, this.at2));
         continue;
       }
       const length = Math.hypot(b.x - a.x, b.y - a.y), trip = (def?.tripSeconds ?? TRIP) * Math.max(1, length / 10);
@@ -177,6 +172,7 @@ export class Network {
       const way = back ? [...points].reverse() : points, done = back ? 1 - t : t;
       looksOf(link.kind).forEach((look, i) => movers.push({ id: link.id * 10 + i, look, points: way, t: Math.max(0, done - i * 1.3 / Math.max(1, length)), load: 0xbfa24a }));
     }
+    for (const p of s.placed) if (p.built && p.build === "fisher") movers.push(...this.boats.fisher(p.id, p.cells[0], s.time, this.at2));
     for (const r of s.robots ?? []) {
       const here = this.at(r.x + 0.5, r.y + 0.5), next = r.route?.[r.leg];
       const to = next ? this.at(next.x + 0.5, next.y + 0.5) : { ...here, x: here.x + 1 };

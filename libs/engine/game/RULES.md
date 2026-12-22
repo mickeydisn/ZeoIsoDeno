@@ -82,6 +82,8 @@ All of it is optional: a rules file without these entries behaves as before.
 | A town produces its biome, grows only with what links bring; needs the effect `towns` | `towns.ts` | `tests/towns_test.ts` |
 | A water link needs a way on water from a quay near each place (20 tiles): 8 directions, off the coast when there is room | `waterway.ts`, `towns.ts` | `tests/waterway_test.ts` |
 | Aboard: a boat is taken within 2 tiles of water, paid once; a later age gives a faster one with a bigger bag | `sailing.ts` | `tests/sailing_test.ts` |
+| A bridge across cuts a boat link (nothing moves, the player is told) until the way is open again | `towns.ts` | `tests/cut_link_test.ts` |
+| Fishing (age 2), shipyard (age 3: boats at half price, one more per link), lighthouse (quays 35 tiles away instead of 20) | `sailing.ts`, `waterway.ts`, age files | `tests/fishing_rules_test.ts` |
 | The pad takes every repaired part and `launch.needs`; countdown, figures, film | `ending.ts` | `tests/ending_test.ts` |
 | Never a dead end: each part and launch need has a source | `origin.ts`, `worldRules.ts` | `tests/ending_test.ts`, `apps/game-rules/tests/world_test.ts` |
 | Several worlds in one save text | `worldSave.ts` | `tests/ending_test.ts` |

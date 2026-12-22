@@ -10,3 +10,11 @@ export const BOATS = specs("boats", [
   ["vapeur", "Bateau à roues", 0, "Paddle steamer", "Two paddle wheels and a tall smoking funnel. Moving thing."],
   ["cargo", "Cargo", 0, "Cargo ship", "A rusty hull, containers and a crane. Moving thing."],
 ]);
+
+/** The buildings of the shore, drawn by the same kit. */
+export const SHORE = specs("boats", [
+  ["cabane_peche", "Cabane de pêche", 3, "Fishing hut", "A plank cabin, its jetty, a drying rack and nets."],
+  ["chantier_naval", "Chantier naval", 3, "Shipyard", "A hull on its slip, a timber crane and stacked logs."],
+  ["ponton", "Ponton", 2, "Jetty", "Planks on posts with a lantern."],
+  ["quai_pierre", "Quai de pierre", 2, "Stone quay", "Cut stones, mooring bollards and casks."],
+]);

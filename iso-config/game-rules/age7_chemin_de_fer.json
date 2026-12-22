@@ -11,7 +11,19 @@
     }
   ],
   "settings": {
-    "foods": ["meat", "cooked_meat", "root", "smoked_meat", "bread", "fruit", "cheese", "canned_food"]
+    "foods": [
+      "meat",
+      "cooked_meat",
+      "root",
+      "smoked_meat",
+      "bread",
+      "fruit",
+      "cheese",
+      "canned_food",
+      "fish",
+      "cooked_fish",
+      "smoked_fish"
+    ]
   },
   "items": [
     { "id": "sleeper", "name": "Traverse", "stack": 20, "color": "#7C5A3A" },

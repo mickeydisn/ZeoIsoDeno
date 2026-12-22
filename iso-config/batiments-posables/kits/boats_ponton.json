@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "boats",
+  "style": "lowpoly",
+  "description": "Planks on posts with a lantern.",
+  "palette": {},
+  "params": {
+    "piece": "ponton"
+  }
+}

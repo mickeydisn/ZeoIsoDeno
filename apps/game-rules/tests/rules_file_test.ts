@@ -31,7 +31,7 @@ Deno.test("game rules file: 0 problem on the real ages, and their text is the st
     "clay", "brick", "flax", "cloth", "resin", "tar", // âge 2 : argile, lin et résine donnent briques, toile et goudron
     "soot", // âge 2 : la fiole de suie (charbon + argile)
     "nail", "beam", "grain", "bread", "scroll", "torch", "basket", "peg", "thatch", "bucket", "pot", "hinge", "wheel", "lamp", // piquet, chaume, seau, pot, charnière, roue, lampe : âge 3 : clous, poutre, blé, pain, fiole de métal
-    "root", "meat", "hide", "cooked_meat", "smoked_meat", "milk", "seed_tree", // food: gathering, hunting, cooking, the goats and the seeds
+    "root", "meat", "hide", "cooked_meat", "smoked_meat", "milk", "seed_tree", "fish", "cooked_fish", "smoked_fish", // food: gathering, hunting, cooking, the goats and the seeds
     "paper", "book", "sand", "salt", "glass", "steel", // age 4: the stone city
     "pulley", "compass", "crate", "preserves", "cheese", "fruit", "chart", // age 5: the caravans
     "gear", "pipe", "boiler_part", "piston", "machine_part", "rail", "blueprint", // age 6: the machines

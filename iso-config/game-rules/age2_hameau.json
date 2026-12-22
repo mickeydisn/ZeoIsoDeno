@@ -11,10 +11,13 @@
     }
   ],
   "settings": {
-    "foods": ["meat", "cooked_meat", "root", "smoked_meat"],
+    "foods": ["meat", "cooked_meat", "root", "smoked_meat", "fish", "cooked_fish", "smoked_fish"],
     "pathKinds": { "gravel": { "speed": 1.45, "item": "gravel", "n": 1, "age": 2, "name": "Gravier" } }
   },
   "items": [
+    { "id": "fish", "name": "Poisson", "stack": 20, "color": "#8FA3AD" },
+    { "id": "cooked_fish", "name": "Poisson cuit", "stack": 20, "color": "#B0703C" },
+    { "id": "smoked_fish", "name": "Poisson fumé", "stack": 20, "color": "#7A5230" },
     { "id": "plank", "name": "Planche", "stack": 20, "color": "#F2C28B" },
     { "id": "cutstone", "name": "Pierre taillée", "stack": 20, "color": "#D5DEE6" },
     { "id": "bark", "name": "Fiole de sève", "stack": 20, "color": "#5BAE5B" },
@@ -72,6 +75,14 @@
     { "id": "gravel", "name": "Gravier", "stack": 40, "color": "#8C877C" }
   ],
   "recipes": [
+    {
+      "id": "cooked_fish",
+      "name": "Poisson cuit",
+      "at": "hearth",
+      "in": [{ "id": "fish", "n": 2 }],
+      "out": { "id": "cooked_fish", "n": 2 },
+      "seconds": 5
+    },
     {
       "id": "pot",
       "name": "Pot d'argile",
@@ -280,6 +291,48 @@
     }
   ],
   "builds": [
+    {
+      "id": "fisher",
+      "name": "Cabane de pêche",
+      "building": "cabane_peche",
+      "look": "cabane_peche",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 6 }, { "id": "rope", "n": 3 }],
+      "places": 2,
+      "needWater": true,
+      "workshop": { "in": [], "out": [{ "id": "fish", "n": 2 }], "seconds": 15, "inCap": 1, "outCap": 12 }
+    },
+    {
+      "id": "fish_smoker",
+      "name": "Fumoir à poisson",
+      "building": "four_briques",
+      "look": "four_briques",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "fish", "n": 2 }, { "id": "wood", "n": 1 }],
+        "out": [{ "id": "smoked_fish", "n": 3 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 12
+      }
+    },
+    {
+      "id": "jetty",
+      "name": "Ponton",
+      "building": "ponton",
+      "look": "ponton",
+      "role": "decor",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 6 }],
+      "needWater": true
+    },
     {
       "id": "cabane_a",
       "name": "Cabane de bois",
@@ -1036,6 +1089,16 @@
     }
   ],
   "unlocks": [
+    {
+      "id": "peche",
+      "name": "La pêche",
+      "text": "La rivière nourrit aussi le village.",
+      "cost": [{ "id": "tablet", "n": 4 }],
+      "needs": ["cuisson"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["fisher", "fish_smoker", "jetty"] }
+    },
     {
       "id": "grenier",
       "name": "Le grenier",
