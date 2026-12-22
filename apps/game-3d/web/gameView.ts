@@ -861,7 +861,7 @@ export class GameView {
     this.ending.update(s.state, rules);
     setPhotoAge(s.state.age);
     // a help card waits while something else is on the screen
-    const busy = !!s.state.outing || !!visitNow(s.state) || alertsOf(s.state, rules, (code) => code).length > 0;
+    const busy = !!outingNow(s.state, rules, this.view)?.done || !!visitNow(s.state) || alertsOf(s.state, rules, (code) => code).length > 0;
     this.cards.update(s.state, rules, dt, !this.free && !s.state.planet && (!!this.tutorial?.on || busy));
     worldLink(this.scene).fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
     sound.setWeather(info.weather?.kind ?? "clear", info.weather?.power);
@@ -892,6 +892,11 @@ export class GameView {
     this.clearTheWay();
     if (!this.free) this.goOut(s, rules, me, dt);
     if (!this.free) this.tutorial?.update(s.state, this.inHand(), (g) => this.guide.of(g, s.state, rules));
+  }
+
+  /** The outing of the moment (for the trials too). */
+  outingNow() {
+    return this.session && this.rules ? outingNow(this.session.state, this.rules, this.view) : null;
   }
 
   /** The outing of the moment: its thing in the world, its mark, and its steps done on the spot. */

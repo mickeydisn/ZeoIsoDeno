@@ -278,3 +278,4 @@
 /* a storm coming: the screen darkens from the edges */
 .storm::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, #0d131d55 20%, #070a10cc 100%); animation: storm-in 2s ease-in; }
 @keyframes storm-in { from { opacity: 0; } }
+.jeu-hud .jeu-alerts .send, .jeu-hud .jeu-alerts .fold { align-self: flex-end; padding: 3px 12px; font-weight: 600; }
