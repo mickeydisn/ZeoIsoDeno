@@ -55,7 +55,7 @@ export class Land {
   }
 
   /** The nearest free place for `def` around `at`, with the streets it needs. */
-  spot(def: BuildDef, at: Point): Spot | null {
+  spot(def: BuildDef, at: Point, outpost = false): Spot | null {
     const { p } = this, { w, h } = this.size(def), taken = new Set<string>();
     for (const q of p.s.placed) for (const c of q.cells) taken.add(key(c.x, c.y));
     const across = (n: number) => Math.ceil((n + 1) / PITCH), nx = across(w), ny = across(h);
@@ -92,13 +92,55 @@ export class Land {
           const ring = this.ring(x0, y0, nx, ny);
           const dry = ring.filter((t) => !p.world.water(t.x, t.y));
           if (def.needWater ? dry.length === ring.length && !cells.some((c) => p.world.water(c.x - 1, c.y) || p.world.water(c.x + 1, c.y) || p.world.water(c.x, c.y - 1) || p.world.water(c.x, c.y + 1)) : dry.length < ring.length) continue;
-          const road = this.join(dry, taken, dist(mid, at));
+          const road = this.join(dry, taken, !outpost && Object.keys(p.s.paths).length > 0);
           if (!road) continue;
           [best, worth] = [{ x, y, cells, road }, value];
         }
       }
     }
     return best;
+  }
+
+  private net = new WeakMap<object, Set<string>>();
+  private shore = { count: -1, tiles: new Set<string>() };
+
+  /** The tiles of streets the camp can reach without a bridge (kept while the paths are the same). */
+  private reach(taken: Set<string>): Set<string> {
+    const { p } = this, count = Object.keys(p.s.paths).length;
+    if (this.shore.count === count) return this.shore.tiles;
+    const line = Object.keys(p.s.paths).map((k) => k.split(",").map(Number)).filter(([x, y]) => this.linked({ cells: [{ x, y }] }));
+    const tiles = new Set(line.map(([x, y]) => key(x, y)));
+    for (let i = 0; i < line.length; i++) {
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const x = line[i][0] + dx, y = line[i][1] + dy, k = key(x, y);
+        if ((x % PITCH && y % PITCH) || tiles.has(k) || taken.has(k) || p.world.water(x, y) || dist({ x, y }, this.camp) > 75) continue;
+        tiles.add(k);
+        line.push([x, y]);
+      }
+    }
+    this.shore = { count, tiles };
+    return tiles;
+  }
+
+  /** Is this building on the streets of the camp (the ones its first building opens on)? */
+  linked(q: { cells: Point[] }): boolean {
+    const { paths, placed } = this.p.s;
+    let net = this.net.get(paths);
+    if (!net) {
+      const first = placed.find((b) => dist(b, this.camp) < 20 && !this.p.def(b.build).salvage), line: string[] = [];
+      this.net.set(paths, net = new Set());
+      const grow = (x: number, y: number) => {
+        for (let dx = -1; dx <= 1; dx++) {
+          for (let dy = -1; dy <= 1; dy++) {
+            const k = key(x + dx, y + dy);
+            if (paths[k] && !net!.has(k)) net!.add(k), line.push(k);
+          }
+        }
+      };
+      for (const c of first?.cells ?? []) grow(c.x, c.y);
+      for (let i = 0; i < line.length; i++) grow(...line[i].split(",").map(Number) as [number, number]);
+    }
+    return q.cells.some((c) => [-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => net!.has(key(c.x + dx, c.y + dy)))));
   }
 
   /** Is something already in the lots of the block? */
@@ -151,10 +193,10 @@ export class Land {
   }
 
   /** The tiles to lay: the streets round the lot, and the way along the streets to the nearest path. */
-  private join(ring: Point[], taken: Set<string>, far: number): Point[] | null {
-    const { p } = this, laid = (t: Point) => !!p.s.paths[key(t.x, t.y)];
+  private join(ring: Point[], taken: Set<string>, camp: boolean): Point[] | null {
+    const { p } = this, laid = (t: Point) => !!p.s.paths[key(t.x, t.y)] && (!camp || this.linked({ cells: [t] }));
     const free = ring.filter((t) => !taken.has(key(t.x, t.y)));
-    if (!free.length) return null;
+    if (!free.length || (camp && !free.some((t) => this.reach(taken).has(key(t.x, t.y))))) return null;
     if (free.some(laid)) return free.filter((t) => !laid(t));
     const limit = 70;
     const from = new Map<string, Point | null>(free.map((t) => [key(t.x, t.y), null])), line = [...free];
@@ -174,6 +216,6 @@ export class Land {
       if (line.length > 6000) break;
     }
     // no path near: the first building of the camp or of an outpost
-    return far < 40 ? free : null;
+    return camp ? null : free;
   }
 }

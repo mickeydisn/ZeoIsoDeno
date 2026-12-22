@@ -251,6 +251,16 @@ export class Brain {
   private hands() {
     const { p } = this;
     if (!p.role("relay").length && this.feed()) return;
+    // what no building makes (pots, wheels) but a workshop asks: made by hand, put in the reserves
+    for (const q of p.s.placed.filter((x) => x.built && !x.conf?.off)) {
+      for (const c of p.def(q.build).workshop?.in ?? []) {
+        const n = Math.min(10, this.bill.need.get(c.id) ?? 0);
+        if (n < 1 || !p.recipe(c.id) || p.rules.builds.some((b) => outs(b, c.id) > 0) || p.have(c.id) + Player.in(q.input, c.id) >= Math.max(4, c.n * 2) || p.lacks([{ id: c.id, n: n + p.have(c.id) }])) continue;
+        p.fetch(c.id, n + p.have(c.id));
+        p.walkTo(q, 2);
+        return void p.send({ type: "deposit", id: q.id, item: c.id, n: Math.min(p.held(c.id), p.def(q.build).workshop!.inCap - Player.in(q.input, c.id)) });
+      }
+    }
     if (!p.s.tools.length || p.s.tools.length < 3) {
       const tool = ["axe", "pickaxe", "knife"].find((t) => !p.s.tools.includes(t));
       const r = p.rules.recipes.find((x) => x.out.id === tool);
@@ -350,7 +360,7 @@ export class Brain {
     if (list.length && !go.includes(def!.id) && !n(def!.id)) go.length = load.length = 0;
     for (const c of load) p.fetch(c.id, c.n);
     p.as("trip", () => p.walkTo(src, 6));
-    for (const id of go) p.raise(id, src);
+    for (const id of go) p.raise(id, src, true);
     const depots = p.depots(src, 20), free = () => p.bagRoom(item), want = Math.min(need * 1.3 + 80, 20 * (p.s.inventory.size - 1));
     p.take(item, Math.min(want, p.held(item) + free()), depots);
     const dug = p.held(item);
