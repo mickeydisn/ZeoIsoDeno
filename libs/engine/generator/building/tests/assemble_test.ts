@@ -100,5 +100,7 @@ Deno.test("split: a real building taken apart uses its graph and kits again, and
     assertEquals([Object.keys(graphs), recipe.graph], [[], LIBRARY.recipes[name].graph], name);
     const again = assembleBuilding(name, recipe, { ...LIBRARY.parts, kits: { ...LIBRARY.parts.kits, ...kits } });
     assertEquals([again.problems, again.config], [[], LIBRARY.configs[name]], name);
+    // a building of 3D looks brings no new kit, its two storeys houses included
+    if (name === "bastion_d") assertEquals(Object.keys(kits), [], name);
   }
 });
