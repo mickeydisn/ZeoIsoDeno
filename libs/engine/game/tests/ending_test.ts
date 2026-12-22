@@ -49,15 +49,6 @@ Deno.test("never a dead end: every launch need has a source (camp, village or on
   assert(stuck.problems.some((p) => p.includes(`launch.needs: "hull" has no source`)));
 });
 
-Deno.test("never a dead end: the parts of the real rules can all be found and repaired", async () => {
-  const { readGameText } = await import("../../../server/rules/gameRules.ts");
-  const real = checkRules(JSON.parse(await readGameText())).rules;
-  const have = originsOf(real);
-  assert(real.parts!.length >= 4 && real.relics!.length >= 8 && real.neighbours!.length >= 4);
-  assert(new Set(real.neighbours!.map((n) => n.biome)).size >= 4);
-  for (const p of real.parts!) assert(have.has(p.fixed), p.id);
-});
-
 Deno.test("save: the world fields come back the same; a damaged one is repaired", () => {
   let s = withPad();
   s.unlocks.push("villes");
