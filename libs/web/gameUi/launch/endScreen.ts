@@ -19,6 +19,12 @@ export function drawSnapshot(ctx: CanvasRenderingContext2D, size: number, film: 
   for (const [, x, y] of film[at].builds) ctx.fillRect((x - x0 + 1) * k, (y - y0 + 1) * k, Math.max(3, k - 1), Math.max(3, k - 1));
 }
 
+/** The snapshots kept, and the village as it is now as the last picture. */
+export function filmOf(s: GameState): Snapshot[] {
+  const now: Snapshot = { t: s.ended?.time ?? s.time, age: s.age, builds: s.placed.filter((p) => p.built).map((p) => [p.build, p.x, p.y]) };
+  return [...(s.film ?? []), now].filter((f) => f.builds.length);
+}
+
 export class EndScreen {
   readonly root = h("div", { class: "ln-end", hidden: true });
   private timer = 0;
@@ -37,7 +43,7 @@ export class EndScreen {
   }
 
   private show(s: GameState, rules: Rules, done: () => void): void {
-    const film = (s.film ?? []).filter((f) => f.builds.length);
+    const film = filmOf(s);
     const canvas = h("canvas", { width: 520, height: 520 }) as HTMLCanvasElement;
     const when = h("p", {});
     let at = 0;

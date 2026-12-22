@@ -35,3 +35,4 @@
 .dk-panel .tv-card { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 10px 12px; }
 .dk-panel .tv-card.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .tv-n { width: 6em; }
+.dk-panel[data-window="launch"]:has(.ln-count) { top: 20%; width: 420px; }
