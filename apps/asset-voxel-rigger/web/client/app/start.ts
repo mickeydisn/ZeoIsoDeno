@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /** Voxel Rigger: first frame: loads the settings and binds every panel. */
+import { bindUndo } from "./undo.ts";
 import { CAMERA } from "../../../../../libs/3d/character/constants.ts";
 import { buildPresets } from "../../../../../libs/3d/character/presets.ts";
 import { SPECIES } from "../../../../../libs/3d/character/species.ts";
@@ -76,4 +77,5 @@ bindParts();
 bindConfigPanel();
 bindSheet();
 bindLoop();
+bindUndo();
 await boot();

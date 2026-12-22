@@ -28,6 +28,7 @@ import {
   sum,
   sun,
 } from "./stage.ts";
+import { commitRig } from "./undo.ts";
 import { tc, updMarks } from "./pose.ts";
 import { applyPresetOverlays, syncOverlays } from "./animation.ts";
 import { baker } from "./view.ts";
@@ -36,6 +37,7 @@ export function autoRender() {
   clearTimeout(S.autoT);
   S.autoT = setTimeout(() => {
     if (S.dragging) return;
+    commitRig();
     renderSheet();
   }, 300);
 }
