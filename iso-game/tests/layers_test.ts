@@ -153,12 +153,8 @@ export function cycles(edges: Edge[]): string[][] {
   return groups.sort((a, b) => a[0].localeCompare(b[0]));
 }
 
-/** Import loops that exist today; Phase 13 empties this. Never add to it. */
-const KNOWN_CYCLE_FILES: string[] = [
-  "core/bus/handlerCmd.ts",
-  "core/bus/messageHandler.ts",
-  "core/bus/type.ts",
-];
+/** Import loops that exist today (none since 22/12/2026). Never add to it. */
+const KNOWN_CYCLE_FILES: string[] = [];
 
 Deno.test("iso-game/ has no import cycle between files", async () => {
   const inCycle = cycles(await allEdges()).flat().sort();
