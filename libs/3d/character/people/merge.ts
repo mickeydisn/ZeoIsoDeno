@@ -9,6 +9,7 @@ import { type Look, outfit } from "./outfit.ts";
 import { beard, heavy, offFace } from "./hair.ts";
 import { faceShell } from "./face.ts";
 import { straight } from "./woman.ts";
+import { bakeHollows } from "./hollow.ts";
 
 /**
  * Kind of a vertex (shader): 0 body, 2 log, 3 sack; + NO_LINE: no dark outline around it; + PLAIN: tied or held, so
@@ -98,5 +99,9 @@ export function buildPerson(people: People, look: Look, lod: number): THREE.Buff
   // the sack on the back, for the other loads (tinted by what is in it)
   const sack = new THREE.SphereGeometry(0.2, 9, 7).scale(1, 1.15, 0.8).translate(chest.x, chest.y - 0.06, chest.z - 0.24);
   list.push({ g: sack, tile: "trousers", joint: names.indexOf("spine_03"), kind: SACK });
-  return join(list);
+  const out = join(list);
+  // the hollows are baked once a look (the far figures are too small to show them)
+  const kind = out.getAttribute("aKind");
+  if (lod < 2) bakeHollows(out, (i) => kind.getX(i) % 8 > 1);
+  return out;
 }

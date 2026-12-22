@@ -54,3 +54,38 @@ export interface Stand {
   renderer.dispose();
   return out.toDataURL("image/png").split(",")[1];
 };
+
+/**
+ * One lumberjack on grass-coloured ground, with the game's light: by day, or in the evening beside a fire. Asked for
+ * `before | after` pictures of the matter and light of the people (peopleMatter.ts).
+ */
+(globalThis as any).__matter = async (pixels: number, width: number, height: number, evening: boolean) => {
+  await loadKit();
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  useFilmLight(renderer);
+  renderer.setClearColor(evening ? 0x1c2230 : 0x6b6a4e, 1);
+  renderer.shadowMap.enabled = true;
+  renderer.setSize(width, height);
+  const scene = new THREE.Scene(), herd = new Herd();
+  const sun = new THREE.DirectionalLight(evening ? 0x6d86c8 : LIGHT.sun, evening ? 0.7 : LIGHT.sunOn);
+  sun.position.set(-5, 9, 6);
+  sun.castShadow = true;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new THREE.MeshPhongMaterial({ color: evening ? 0x46503a : 0x6b6a4e, shininess: 0 }));
+  floor.receiveShadow = true;
+  scene.add(sun, new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, evening ? 0.35 : LIGHT.skyOn), floor, herd.group);
+  if (evening) {
+    const fire = new THREE.PointLight(0xff8a30, 3.2, 7, 2);
+    fire.position.set(1.1, 0.7, 0.9);
+    scene.add(fire);
+  }
+  herd.put({ look: { sex: "male", trade: "none", age: 1, v: 0 }, lod: 0, clip: "walk", cycle: 0.3, load: 1 }, new THREE.Matrix4().makeRotationY(0.35));
+  herd.done();
+  const w = width / pixels / 2, h = height / pixels / 2, camera = new THREE.OrthographicCamera(-w, w, h, -h, 0.1, 80);
+  camera.position.set(0, 0.95 + 20 * Math.sin(0.6), 20 * Math.cos(0.6));
+  camera.lookAt(0, 0.95, 0);
+  renderer.render(scene, camera);
+  const url = renderer.domElement.toDataURL("image/png");
+  herd.clear();
+  renderer.dispose();
+  return url;
+};

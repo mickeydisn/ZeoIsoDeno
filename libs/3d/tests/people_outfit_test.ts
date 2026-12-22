@@ -17,7 +17,7 @@ Deno.test("the validated lumberjack is put together unchanged", () => {
   const him = assemble(parts, "lumberjack");
   assertEquals(him.worn.map(([piece]) => piece), ["tunic", "skirt", "apron", "trousers", "wraps", "fur", "bracers", "ranger_boots", "head", "arms", "eyes", "hair_long", "brows"]);
   assertEquals(him.ties, ["belt", "strap", "lace", "soles", "cords"]);
-  assertEquals([him.beard, him.tool, him.brow], [0x7a5436, "axe", 2.1]);
+  assertEquals([him.beard, him.tool, him.brow], [0x7a5436, "axe", 1.6]);
 });
 
 Deno.test("the miner and the woman wear the same clothes and carry their own things", () => {

@@ -36,6 +36,8 @@ import { clipOf, lookOfCitizen } from "./folk.ts";
 import { Herd } from "../../../libs/3d/character/people/herd.ts";
 import { HEIGHT } from "../../../libs/3d/character/people/character.ts";
 import { kit } from "../../../libs/3d/character/people/kit.ts";
+import { PEOPLE_WEATHER } from "../../../libs/3d/character/people/matter.ts";
+import { WEATHER } from "../../../iso-game/3d/weather.ts";
 import { citizenTrade, type Trade } from "@iso-engine/game/trades.ts";
 
 /** Steepest ground under a building, from its lowest to its highest corner (3D units). */
@@ -472,6 +474,7 @@ export class Works {
     shown.sort((a, b) => a.far - b.far);
     const size = this.scene.player.drawnSize;
     shown.forEach(({ z, w }, i) => this.draw(z, w, i < this.scene.citizenDetail ? 1 : 2, size, dt, speed));
+    PEOPLE_WEATHER.uWet.value = WEATHER.uWet.value;
     this.herd.done();
     for (const id of this.walkers.keys()) if (!seen.has(id)) this.walkers.delete(id);
   }

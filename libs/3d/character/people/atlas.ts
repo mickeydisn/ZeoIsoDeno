@@ -48,7 +48,7 @@ export function makeAtlas(people: People): THREE.Texture {
   if (face) put(face.image, TILES.indexOf("face"));
   const atlas = new THREE.CanvasTexture(canvas);
   atlas.flipY = false;
-  atlas.anisotropy = 4;
+  atlas.anisotropy = 8;
   return atlas;
 }
 

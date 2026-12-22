@@ -1,5 +1,6 @@
 /** Any number of figures: one instanced draw a look and a detail (two with the dark line of the near ones). */
 // @ts-types="npm:@types/three@0.128.0"
+import { Contact } from "./contact.ts";
 import * as THREE from "three";
 import { kit } from "./kit.ts";
 import { type Look, lookKey } from "./outfit.ts";
@@ -29,6 +30,7 @@ export class Herd {
   readonly group = new THREE.Group();
   private groups = new Map<string, Group>();
   private color = new THREE.Color();
+  private contact = new Contact(this.group);
 
   private make(look: Look, lod: number, room: number): Group {
     const k = kit()!, { materials } = k.of(look.sex), shared = k.geometry(look, lod);
@@ -79,10 +81,12 @@ export class Herd {
     g.inst.setXYZW(i, clip.first + a, clip.first + (a + 1) % clip.count, at - a, f.load ?? 0);
     if (f.load === 2) this.color.setHex(f.color ?? 0xb09a70).toArray(g.tint.array as number[], i * 3);
     g.meshes[0].setMatrixAt(i, matrix);
+    this.contact.put(matrix);
   }
 
   /** After the `put`s of a frame: draws them, ready for the next. */
   done(): void {
+    this.contact.done();
     for (const g of this.groups.values()) {
       for (const m of g.meshes) {
         m.count = g.count;
@@ -100,6 +104,7 @@ export class Herd {
   }
 
   clear(): void {
+    this.contact.clear();
     for (const g of this.groups.values()) this.drop(g);
     this.groups.clear();
   }
