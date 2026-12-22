@@ -29,7 +29,7 @@ async function bundle(entry: string): Promise<string> {
     entryPoints: [new URL(entry, ROOT).href],
     write: false,
     bundle: true,
-    minify: true,
+    minify: !Deno.args.includes("--readable"), // readable names, for the profiles
     format: "esm",
   });
   return result.outputFiles[0].text;

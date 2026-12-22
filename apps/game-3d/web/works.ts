@@ -31,6 +31,7 @@ import { lookOf } from "../../../libs/web/gameUi/status.ts";
 import { eraModel } from "../../../libs/web/gameUi/build/eraLook.ts";
 import { touches } from "../../../libs/web/gameUi/routing.ts";
 import { BuildingModels } from "./buildingGeometry.ts";
+import { TownBatch } from "./townBatch.ts";
 import { groundDecal } from "../../../iso-game/3d/groundDecal.ts";
 import { atWork, MovingParts } from "./movingParts.ts";
 import { reducedMotion } from "../../../libs/web/gameUi/launch/endScreen.ts";
@@ -111,6 +112,8 @@ export class Works {
   private huts: Box[] = [];
   private lights = new Map<number, THREE.Sprite>();
   private models = new BuildingModels(geometryOf);
+  /** The buildings drawn together, block by block. */
+  private town = new TownBatch();
   /** Some buildings wait to be drawn: call `sync` again soon. */
   pending = false;
   private ghostMesh: THREE.Mesh | null = null;
@@ -145,7 +148,7 @@ export class Works {
     this.goodCells.renderOrder = 16;
     this.goodCells.frustumCulled = false;
     this.goodCells.visible = false;
-    this.group.add(...this.crowd.meshes, this.fires.group, this.ghostCells, this.goodCells, this.linkBox, this.zoneArea, this.zoneMarks, this.zoneEdge, this.moving.group);
+    this.group.add(...this.crowd.meshes, this.fires.group, this.ghostCells, this.goodCells, this.linkBox, this.zoneArea, this.zoneMarks, this.zoneEdge, this.moving.group, this.town.group);
   }
 
   /** Lowest, highest and mean ground of a set of tiles, and whether water or a building of the world is there. Null: not loaded. */
@@ -361,7 +364,9 @@ export class Works {
       const size = footprintSize(id, opts.size);
       mesh.add(groundDecal(size.w, size.h, p.id));
       still(mesh);
-      this.group.add(mesh);
+      // the pad stays on its own: the launch hides it (network.ts)
+      if (def.role === "launchpad") this.group.add(mesh);
+      else this.town.add(p.id, mesh);
       const fires: Fire[] = [];
       for (let i = 0; i < m.fires.length; i += 4) {
         fires.push({ x: mesh.position.x + m.fires[i], y: g.y + m.fires[i + 1], z: mesh.position.z + m.fires[i + 2], size: m.fires[i + 3] });
@@ -384,6 +389,7 @@ export class Works {
 
   private drop(id: number, o: Shown): void {
     this.group.remove(o.mesh); // its geometry is shared: kept in `models`
+    this.town.remove(id);
     this.moving.remove(id);
     this.shown.delete(id);
   }
@@ -441,6 +447,7 @@ export class Works {
 
   update(dt: number, s: GameState, rules: Rules): void {
     this.sheet?.step();
+    this.town.step();
     this.huts = s.placed.filter((p) => p.built && rules.builds.find((b) => b.id === p.build)?.houses).map((p) => ({
       x0: Math.min(...p.cells.map((c) => c.x)) + 0.3, z0: Math.min(...p.cells.map((c) => c.y)) + 0.3,
       x1: Math.max(...p.cells.map((c) => c.x)) + 0.7, z1: Math.max(...p.cells.map((c) => c.y)) + 0.7,
@@ -592,6 +599,7 @@ export class Works {
   clear(): void {
     this.crowd.done(0, this.clock);
     for (const [id, o] of [...this.shown]) this.drop(id, o);
+    this.town.clear();
     for (const w of this.walkers.values()) {
       if (w.char) this.group.remove(w.char.root), disposeCharacter(w.char.root);
     }
