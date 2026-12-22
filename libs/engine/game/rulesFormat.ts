@@ -106,6 +106,7 @@ export function formatRules(rules: Rules): string {
     planets: rules.planets,
     travel: rules.travel,
     difficulties: rules.difficulties,
+    skills: rules.skills,
     weather: rules.weather,
     prefabs: rules.prefabs,
   };

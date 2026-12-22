@@ -246,6 +246,7 @@ export class GameView {
       this.showPlanet();
       if (this.free) unlockAll(this.session);
       else if (this.chosen) this.session.dispatch({ type: "difficulty", id: this.chosen.difficulty });
+      if (!this.free && this.chosen?.skill) this.session.dispatch({ type: "skill", id: this.chosen.skill });
       this.chosen = null;
     }
     const s = this.session;
