@@ -34,7 +34,7 @@ export function pieceArchetype(id: string, label: string, pieces: Record<string,
       const make = pieces[String(params.piece)] ?? pieces[names[0]];
       const fill = clamp01(pick(params.fill, subRng(ctx.seed, "fill"), 60) / 100);
       // the common shading of the buildings: hollows darker, crests lighter
-      const prims = shadeHollows(make(subRng(ctx.seed, id), subRng(1, `${id}-heap`), fill).map((p) => p.role.startsWith("smoke") ? { ...p, part: SMOKE_PART } : p));
+      const prims = shadeHollows(make(subRng(ctx.seed, id), subRng(1, `${id}-heap`), fill).map((p) => p.role.startsWith("smoke") ? { ...p, part: SMOKE_PART } : p.role === "roof" ? { ...p, role: roofTone(id) } : p));
       return mirror && variantOfSeed(ctx.seed) === 1 ? mirrored(prims, "x") : prims;
     },
   };
@@ -81,6 +81,9 @@ export function yard(w: number, role = "paving", h = 0.022): Primitive[] {
 export const clutter = (x: number, y: number): Primitive[] => [
   ...crate(x, y, 0.02, 0.15, "plankPale"), cyl("wood", 0.06, 0.15, x + 0.17, y + 0.02, 0.02, 8), cyl("iron", 0.064, 0.015, x + 0.17, y + 0.02, 0.11, 8),
 ];
+
+/** Not all zinc roofs alike: bare, painted green or painted red, one tone for each piece. */
+const roofTone = (id: string) => ["roof", "roofGreen", "roofRed"][hashName(id) % 3];
 
 /** A gable roof (ridge along x) over an sx x sy box whose top is z. */
 export function gableRoof(cx: number, cy: number, z: number, sx: number, sy: number, H: number, role = "slate", ridge = "slateB"): Primitive[] {
@@ -138,10 +141,9 @@ export function hall(cx: number, cy: number, sx: number, sy: number, h: number, 
   if (roof === "gable") out.push(...gableRoof(cx, cy, z, sx, sy, o.rise ?? sy * 0.32));
   if (roof === "glass") out.push(...glassRoof(cx, cy, z, sx, sy, o.rise ?? sy * 0.32));
   if (roof === "flat") {
-    // not all roofs alike: zinc, painted green or red, and some carry solar strips
-    const kind = hashName(`${sx} ${sy} ${h} ${cx}`) % 4;
-    out.push(box(["roof", "roofGreen", "roofRed", "roof"][kind], sx + 0.08, sy + 0.08, 0.08, cx, cy, z), box("band", sx + 0.1, sy + 0.1, 0.03, cx, cy, z - 0.01));
-    if (kind === 3 || (kind === 1 && sx > 1.4)) for (let x = cx - sx / 2 + 0.22; x < cx + sx / 2 - 0.12; x += 0.34) out.push(box("panel", 0.22, sy * 0.8, 0.025, x, cy, z + 0.08), box("frame", 0.22, 0.02, 0.028, x, cy, z + 0.08));
+    out.push(box("roof", sx + 0.08, sy + 0.08, 0.08, cx, cy, z), box("band", sx + 0.1, sy + 0.1, 0.03, cx, cy, z - 0.01));
+    // some long roofs carry solar strips
+    if (sx > 1.4) for (let x = cx - sx / 2 + 0.22; x < cx + sx / 2 - 0.12; x += 0.34) out.push(box("panel", 0.22, sy * 0.8, 0.025, x, cy, z + 0.08), box("frame", 0.22, 0.02, 0.028, x, cy, z + 0.08));
   }
   return out;
 }
