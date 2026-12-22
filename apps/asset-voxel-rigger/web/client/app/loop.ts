@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /** Voxel Rigger: the frame loop, the size and the keys. */
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { D2R, PLAYBACK } from "../../../../../libs/3d/character/constants.ts";
 import { blend } from "../../../../../libs/3d/character/pose.ts";

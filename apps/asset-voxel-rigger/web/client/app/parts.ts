@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /** Voxel Rigger: the species and the look of each part. */
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import {
   PART_GROUPS,

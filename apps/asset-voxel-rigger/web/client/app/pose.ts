@@ -1,6 +1,8 @@
 /// <reference lib="dom" />
 /** Voxel Rigger: posing (gizmo, joint fields and buttons, the 4 frames). */
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+// @ts-types="npm:@types/three@0.128.0/examples/jsm/controls/TransformControls.d.ts"
 import { TransformControls } from "three/addons/controls/TransformControls.js";
 import {
   D2R,
@@ -75,7 +77,7 @@ export function select(n: string | null) {
     .querySelectorAll<HTMLButtonElement>("#joints button")
     .forEach((b) => b.classList.toggle("on", b.dataset.j === n));
   marks.forEach((m) =>
-    m.material.color.set(
+    (m.material as THREE.MeshBasicMaterial).color.set(
       m.userData.j === n ? MARK.SELECTED_COLOR : MARK.COLOR,
     )
   );
@@ -134,7 +136,8 @@ export function bindPose() {
 
   scene.add(tc);
 
-  tc.addEventListener("dragging-changed", (e: { value: boolean }) => {
+  tc.addEventListener("dragging-changed", (event) => {
+    const e = event as unknown as { value: boolean };
     orbit.enabled = !e.value;
     S.dragging = e.value;
     if (!e.value) {

@@ -1,6 +1,8 @@
 /// <reference lib="dom" />
 /** Voxel Rigger: the 3D scene, the character and the state the modules share. */
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+// @ts-types="npm:@types/three@0.128.0/examples/jsm/controls/OrbitControls.d.ts"
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import {
   CAMERA,

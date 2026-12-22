@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /** Voxel Rigger: the camera, playback and the stack view. */
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import {
   AZIMUTH_LABELS,
