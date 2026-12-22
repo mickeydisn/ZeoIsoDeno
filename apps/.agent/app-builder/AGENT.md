@@ -817,16 +817,18 @@ starts at row `k × span`, so the slot views work as for a sheet.
   - `iso-config/asset-voxel-building-kit/`: a 3D kit (recipe, params, palette) with `colors`, named sets of colours: another
     colour is never another file.
   - `iso-config/asset-building-kit/`: a 2D kit, pictures by **piece** (`assemble/pieces.ts`: wall, corner, door…, read from
-    the tile's 4 edges, turned to fit). `from`: the same kit in 3D.
-  - `iso-config/building-config/`: a building: `graph`, `layers.<layer>.{kit,tint,kit3d}`, `growth`, and `tiles` for the
-    few that do not follow their kit.
+    the tile's 4 edges, turned to fit). With `from` it is the 2D version of a 3D kit (`3d-<kit>[-<colors>]`), written by the
+    server, never by hand; without, a 2D only kit.
+  - `iso-config/building-config/`: a building: `graph`, `growth`, and for each layer ONE kit: `kit3d` `{ kit, colors?,
+    storeys? }` (both games draw it) or `kit` + `tint` (2D only); `ground` colours it; `tiles` for the few tiles that do not
+    follow their kit.
 - **Assembled by one code**: `readLibrary` (`assemble/library.ts`) gives the `BuildingConfig` the generator places and the
   `LookConf` the 3D draws; `coverOf` says if a building is full 3D. The 2D game gets them already assembled:
   `GET /building-config/api/buildings` (`libs/server/building/buildings.ts`), and loads nothing of the 3D.
 - **The frame of the pages** is `libs/web/studio/` (css: `studio.css`): list, open files, undo, save, badges, Help; a tool
   gives a `Tool` (what its files are, what to draw). Use it for a new tool that edits one folder of configs.
-- **3D to 2D**: `makeKit2d` (`libs/server/building/kit2d.ts`) writes the 2D kit `3d-<kit>[-<colors>]`; the pipeline draws
-  its sheet `img/asset-gen/voxel-kit/` again each time the 3D kit is saved (`in2d`).
+- **3D to 2D**: `syncKits2d` (`libs/server/building/kit2d.ts`) runs at each save of a 3D kit; the pipeline draws the sheets
+  `img/asset-gen/voxel-kit/`. A house is drawn two levels high (`levels: 2`): `stackPiece` repeats or drops the second one.
 - **Tile names** are unique in a graph; `growth.weights` and `tiles` of a building name them.
 - **What a piece draws** (`pieces.<piece>` of a 2D kit): `variants`, each a stack of assets drawn together;
   each cell rolls one variant by `weight` (0: kept, never rolled). `pick:

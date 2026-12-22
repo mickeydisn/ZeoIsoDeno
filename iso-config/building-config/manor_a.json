@@ -5,13 +5,13 @@
   "game": true,
   "graph": "manor",
   "layers": {
-    "0": { "kit": "yard-timber", "kit3d": { "kit": "yard_timber", "variants": 4 } },
-    "H2": { "kit": "house-timber-2", "kit3d": { "kit": "house_timber", "colors": "timber-2", "storeys": "auto", "variants": 3 } },
-    "F": { "kit": "fence-timber", "kit3d": { "kit": "fence_rails", "colors": "timber" } },
-    "F2": { "kit": "fence-timber", "kit3d": { "kit": "fence_rails", "colors": "timber", "overrides": { "height": 0.52 } } },
-    "FP": { "kit": "yard-timber-2", "kit3d": { "kit": "yard_garden", "variants": 4 } },
-    "H": { "kit": "house-timber", "kit3d": { "kit": "house_timber", "colors": "timber", "storeys": "auto", "variants": 3 } },
-    "HW": { "kit": "house-timber-2", "kit3d": { "kit": "house_timber", "colors": "timber-2", "storeys": "auto", "variants": 3 } }
+    "0": { "kit3d": { "kit": "yard_timber" } },
+    "H2": { "kit3d": { "kit": "house_timber", "colors": "timber-2", "storeys": 2 } },
+    "F": { "kit3d": { "kit": "fence_rails", "colors": "timber" } },
+    "F2": { "kit3d": { "kit": "fence_rails", "colors": "timber" } },
+    "FP": { "kit3d": { "kit": "yard_garden" } },
+    "H": { "kit3d": { "kit": "house_timber", "colors": "timber" } },
+    "HW": { "kit3d": { "kit": "house_timber", "colors": "timber-2", "storeys": 2 } }
   },
   "growth": {
     "phases": [

@@ -41,6 +41,9 @@ export const PIECES: readonly PieceInfo[] = [
 const BY_ID = new Map(PIECES.map((p) => [p.id, p]));
 export const pieceInfo = (id: string): PieceInfo | undefined => BY_ID.get(id);
 
+/** The quarter turns that show a piece from its outside, in a small picture. */
+export const showTurn = (id: string): number => id === "door" ? 2 : 0;
+
 /** `sides` turned `r` quarter turns, as the generator turns a tile (N -> E). */
 const turned = (sides: readonly SideKind[], r: number): SideKind[] => [0, 1, 2, 3].map((s) => sides[(s - r + 4) % 4]);
 

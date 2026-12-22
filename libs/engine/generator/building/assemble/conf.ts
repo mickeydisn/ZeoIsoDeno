@@ -181,6 +181,8 @@ export function checkKit2d(raw: unknown): Checked<BuildingKit> {
     conf.from = { kit: r.name(f.kit, "from.kit") };
     if (f.colors !== undefined) conf.from.colors = r.name(f.colors, "from.colors");
   }
+  if (src.levels === 2) conf.levels = 2;
+  else if (src.levels !== undefined) r.problems.push("levels: 2, or nothing");
   const pieces = r.obj(src.pieces, "pieces");
   for (const id of Object.keys(pieces)) if (!pieceInfo(id)) r.problems.push(`pieces: no piece "${id}"`);
   for (const { id } of PIECES) if (pieces[id] !== undefined) conf.pieces[id] = checkPiece(r, pieces[id], `pieces.${id}`);
@@ -226,8 +228,15 @@ export function checkBuilding(raw: unknown): Checked<BuildingRecipe> {
       else r.problems.push(`layers.${k}.tint: a colour change, like #H20_S10_C0_B0`);
     }
     if (look.conf.layers[k]) {
-      const { kit, ...rest } = look.conf.layers[k], colors = (o.kit3d as Obj).colors;
-      out.kit3d = colors === undefined ? { kit, ...rest } : { kit, colors: r.name(colors, `layers.${k}.kit3d.colors`), ...rest };
+      const { kit, storeys } = look.conf.layers[k], k3 = o.kit3d as Obj;
+      out.kit3d = { kit, ...(k3.colors === undefined ? {} : { colors: r.name(k3.colors, `layers.${k}.kit3d.colors`) }), ...(typeof storeys === "number" ? { storeys } : {}) };
+      for (const f of Object.keys(k3)) if (!["kit", "colors", "storeys"].includes(f) || k3[f] === "auto") r.problems.push(`layers.${k}.kit3d.${f}: belongs to the 3D kit`);
+      if (out.kit || out.tint) r.problems.push(`layers.${k}: a 3D kit brings its own pictures: no "kit", no "tint"`);
+      delete out.kit, delete out.tint;
+    }
+    if (o.ground !== undefined) {
+      const g = r.obj(o.ground, `layers.${k}.ground`), rgb = r.rgb(g.rgb, `layers.${k}.ground.rgb`), rgbT = r.rgb(g.rgbT, `layers.${k}.ground.rgbT`);
+      out.ground = { ...(rgb ? { rgb } : {}), ...(rgbT ? { rgbT } : {}) };
     }
     conf.layers[k] = out;
   }

@@ -5,19 +5,11 @@
   "game": true,
   "graph": "keep",
   "layers": {
-    "0": { "kit": "yard-tech", "kit3d": { "kit": "yard_crates", "variants": 4 } },
-    "H2": {
-      "kit": "house-tech-2",
-      "tint": "#H190_S130_C100_B100",
-      "kit3d": { "kit": "house_tech", "colors": "tech", "storeys": "auto", "variants": 3 }
-    },
-    "F": { "kit": "fence-tech", "tint": "#H190_S130_C100_B100", "kit3d": { "kit": "fence_mesh" } },
-    "F2": { "kit": "fence-tech", "tint": "#H190_S130_C100_B100", "kit3d": { "kit": "fence_mesh", "overrides": { "height": 0.52 } } },
-    "H": {
-      "kit": "house-tech",
-      "tint": "#H190_S130_C100_B100",
-      "kit3d": { "kit": "house_tech", "colors": "tech-2", "storeys": "auto", "variants": 3 }
-    }
+    "0": { "kit3d": { "kit": "yard_crates" } },
+    "H2": { "kit3d": { "kit": "house_tech", "colors": "tech", "storeys": 2 } },
+    "F": { "kit3d": { "kit": "fence_mesh" } },
+    "F2": { "kit3d": { "kit": "fence_mesh" } },
+    "H": { "kit3d": { "kit": "house_tech", "colors": "tech-2" } }
   },
   "growth": {
     "phases": [

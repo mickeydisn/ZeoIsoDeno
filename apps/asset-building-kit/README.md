@@ -1,6 +1,7 @@
 # 2D Building Kits (`/asset-building-kit/`)
 
-The pictures of one layer of a building, piece by piece. The list also shows the 3D kits that have no pictures yet.
+The pictures of one layer of a building, piece by piece. A kit made from a 3D kit follows it and is not edited
+here; a 2D only kit is made of pictures chosen by hand.
 
 How the four building tools work together: `apps/building-config/README.md`.
 

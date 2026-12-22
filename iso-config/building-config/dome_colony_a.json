@@ -5,11 +5,11 @@
   "game": true,
   "graph": "default",
   "layers": {
-    "0": { "kit": "yard-dome-colony-a", "kit3d": { "kit": "yard_rocks", "variants": 4 } },
-    "F": { "kit": "fence-dome-colony-a", "kit3d": { "kit": "fence_mesh" } },
+    "0": { "kit3d": { "kit": "yard_rocks" } },
+    "F": { "kit3d": { "kit": "fence_mesh" } },
     "FP": { "kit": "yard-arcology-b" },
-    "CL": { "kit": "corridor-dome-colony-a", "kit3d": { "kit": "corridor_panel" } },
-    "H": { "kit": "house-dome-colony-a", "kit3d": { "kit": "house_dome", "storeys": "auto" } }
+    "CL": { "kit3d": { "kit": "corridor_panel" } },
+    "H": { "kit3d": { "kit": "house_colony", "colors": "dome" } }
   },
   "growth": {
     "phases": [

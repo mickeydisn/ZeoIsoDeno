@@ -35,6 +35,5 @@
         { "weight": 1, "assets": [{ "key": "TunnelDoor_003", "keyR": 3, "h": 0 }], "name": "dark" }
       ]
     }
-  },
-  "from": { "kit": "corridor_panel" }
+  }
 }

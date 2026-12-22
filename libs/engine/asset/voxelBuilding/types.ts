@@ -54,8 +54,6 @@ export interface KitConf {
    * each building picks one of them.
    */
   colors?: Record<string, LookPalette>;
-  /** The sets of colours drawn in 2D (kit2d.ts): names of `colors`, or "own" for the palette itself. */
-  in2d?: string[];
   params: ParamTree;
 }
 

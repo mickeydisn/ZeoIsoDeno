@@ -5,7 +5,7 @@
  *   GET /building-config/api/buildings  -> the assembled configs (BuildingConfig[]): what the 2D game places
  *   GET /building-config/api/state      -> every file by name, for the editors and the 3D world:
  *                                          { graphs, kits, kits3d, buildings, envModels, old }
- *   POST /building-config/api/kit2d     -> { kit, colors }: draws a 3D kit in 2D (kit2d.ts); { made: name of the 2D kit }
+ *   POST /building-config/api/kit2d     -> { kit }: a 3D kit saved or deleted: its 2D kits follow (kit2d.ts); { made: their names }
  *   GET /building-config/api/assets, /image  -> the pictures of the 2D kits (assetRoutes.ts)
  */
 import type { Router } from "https://deno.land/x/oak/mod.ts";
@@ -17,7 +17,7 @@ import { addAssetRoutes } from "../assetRoutes.ts";
 import { answerStoreError, writerOf } from "../config/http.ts";
 import { fail } from "../files.ts";
 import { readOldAssets } from "../voxel/voxelFiles.ts";
-import { makeKit2d } from "./kit2d.ts";
+import { syncKits2d } from "./kit2d.ts";
 
 export const BUILDING_CONFIG_API = "/building-config/api";
 
@@ -48,10 +48,10 @@ export function addBuildingRoutes(router: Router, store: ConfigStore = configSto
     ctx.response.body = { ...files, envModels, old };
   });
   router.post(`${BUILDING_CONFIG_API}/kit2d`, async (ctx) => {
-    const { kit, colors } = await ctx.request.body.json().catch(() => ({}));
+    const { kit } = await ctx.request.body.json().catch(() => ({}));
     if (typeof kit !== "string") return fail(ctx, 400, "kit: the name of a 3D kit");
     try {
-      ctx.response.body = { made: await makeKit2d(store, kit, typeof colors === "string" ? colors : undefined, writerOf(ctx)) };
+      ctx.response.body = { made: await syncKits2d(store, [kit], writerOf(ctx)) };
     } catch (error) {
       answerStoreError(ctx, error);
     }

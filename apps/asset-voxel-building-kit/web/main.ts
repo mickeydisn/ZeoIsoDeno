@@ -3,8 +3,9 @@
 import { checkKit, defaultKit } from "@iso-engine/asset/voxelBuilding/conf.ts";
 import type { KitConf } from "@iso-engine/asset/voxelBuilding/types.ts";
 import { kitRole } from "@iso-engine/generator/building/assemble/kit2d.ts";
-import type { KitRole } from "@iso-engine/generator/building/assemble/types.ts";
+import { colorSets, kit2dName } from "@iso-engine/asset/voxelBuilding/relations.ts";
 import { byId } from "../../../libs/web/dom.ts";
+import { kitSets, ROLE_NAMES, ROLE_OPTIONS } from "../../../libs/web/studio/kits.ts";
 import { Studio } from "../../../libs/web/studio/studio.ts";
 import { colorsSection } from "./ui/colors.ts";
 import { flatSection, kitSection } from "./ui/kit.ts";
@@ -13,7 +14,6 @@ import { StageView } from "./ui/stage.ts";
 
 const studio = new Studio<KitConf>("asset-voxel-building-kit");
 const stage = new StageView(studio);
-const GROUPS: Record<KitRole, string> = { house: "Houses", hut: "Huts", fence: "Fences", corridor: "Corridors", yard: "Yards" };
 const users = (name: string) => Object.entries(studio.lib.recipes).filter(([, b]) => Object.values(b.layers).some((l) => l.kit3d?.kit === name)).map(([n]) => n);
 
 await studio.start({
@@ -25,15 +25,18 @@ await studio.start({
   check: checkKit,
   files: (lib) => lib.parts.kits3d,
   blank: () => defaultKit(studio.current ? studio.conf.archetype : "house"),
-  group: (_, k) => GROUPS[kitRole(k)],
-  groups: Object.values(GROUPS),
-  badge: (name) => {
-    const flat = Object.entries(studio.lib.parts.kits).filter(([, k]) => k.from?.kit === name).map(([n]) => n);
-    return flat.length
-      ? { label: "3D + 2D", kind: "used", title: `Its 2D kits: ${flat.join(", ")}` }
-      : { label: "3D only", kind: "partial", title: "No 2D kit yet: the 2D game cannot draw it" };
+  group: (_, k) => ROLE_NAMES[kitRole(k)],
+  groups: Object.values(ROLE_NAMES),
+  filters: [{ id: "role", label: "What the kit is for", options: ROLE_OPTIONS, of: (_, k) => kitRole(k) }],
+  parts: (_, k) => kitSets(k).map((c) => ({ part: c.set, label: c.label, colors: c.colors })),
+  badge: (name, k) => {
+    const missing = colorSets(k).filter((c) => !studio.lib.parts.kits[kit2dName(name, c)]);
+    return missing.length
+      ? { label: "save it", kind: "partial", title: `Not drawn in 2D yet: ${missing.join(", ")}. Saving the kit draws it` }
+      : { label: "3D + 2D", kind: "used", title: "Its 2D version is drawn, in each of its colours" };
   },
-  users: (name) => [...users(name), ...Object.entries(studio.lib.parts.kits).filter(([, k]) => k.from?.kit === name).map(([n]) => `2D kit ${n}`)],
+  written: (name) => studio.syncKit2d(name),
+  users,
   stage: (host) => stage.render(host),
   settings: () => [colorsSection(studio), ...shapeSections(studio), flatSection(studio), kitSection(studio, users(studio.current))],
 }, byId("app"));

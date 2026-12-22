@@ -3,10 +3,7 @@
   "name": "Long Hut",
   "description": "Age 2: the big hut of the camp, two tiles by two, the fire before its door.",
   "graph": "cabane_b",
-  "layers": {
-    "H": { "kit": "hut-cabane-b", "kit3d": { "kit": "house_cabane", "colors": "cabane-a", "storeys": 0.85, "variants": 3 } },
-    "FP": { "kit": "yard-cabane-b", "kit3d": { "kit": "yard_camp", "variants": 4 } }
-  },
+  "layers": { "H": { "kit3d": { "kit": "house_cabane", "colors": "cabane-a" } }, "FP": { "kit3d": { "kit": "yard_camp" } } },
   "tiles": {
     "CampBench": {
       "draw": {
@@ -31,7 +28,17 @@
       "look3d": { "overrides": { "count": 1, "empty": 0, "items": "woodpile,woodpile,barrel", "scale": 1.1, "spread": 0.06 } }
     },
     "CampGrass": { "draw": { "variants": [{ "weight": 1, "assets": [{ "key": "vb_cabane_b_CampGrass_1_0", "keyR": 0, "h": 0 }] }] } },
-    "CampFire": { "look3d": { "overrides": { "count": 1, "empty": 0, "items": "campfire", "scale": 1.25, "spread": 0.06 } } }
+    "CampFire": {
+      "draw": {
+        "variants": [
+          { "weight": 1, "assets": [{ "key": "vb_cabane_b_CampFire_0_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_b_CampFire_1_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_b_CampFire_2_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_cabane_b_CampFire_3_0", "keyR": 0, "h": 0 }] }
+        ]
+      },
+      "look3d": { "overrides": { "count": 1, "empty": 0, "items": "campfire", "scale": 1.25, "spread": 0.06 } }
+    }
   },
   "growth": {
     "phases": [

@@ -12,6 +12,5 @@
         { "weight": 1, "assets": [{ "key": "machine_wirelessCable", "keyR": 0, "h": 0 }], "name": "wireless" }
       ]
     }
-  },
-  "from": { "kit": "yard_crates" }
+  }
 }

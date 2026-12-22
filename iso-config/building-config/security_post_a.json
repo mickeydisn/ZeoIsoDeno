@@ -5,11 +5,11 @@
   "game": true,
   "graph": "default",
   "layers": {
-    "0": { "kit": "yard-security-post-a-2", "kit3d": { "kit": "yard_crates", "variants": 4 } },
-    "F": { "kit": "fence-security-post-a", "kit3d": { "kit": "fence_mesh" } },
+    "0": { "kit3d": { "kit": "yard_crates" } },
+    "F": { "kit3d": { "kit": "fence_mesh" } },
     "FP": { "kit": "yard-security-post-a" },
-    "CL": { "kit": "corridor-security-post-a", "kit3d": { "kit": "corridor_panel" } },
-    "H": { "kit": "house-security-post-a", "kit3d": { "kit": "house_panel", "storeys": "auto" } }
+    "CL": { "kit3d": { "kit": "corridor_panel" } },
+    "H": { "kit3d": { "kit": "house_panel" } }
   },
   "growth": {
     "phases": [

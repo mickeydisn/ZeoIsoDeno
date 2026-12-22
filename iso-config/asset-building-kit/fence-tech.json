@@ -19,6 +19,5 @@
       ],
       "pick": "building"
     }
-  },
-  "from": { "kit": "fence_mesh" }
+  }
 }

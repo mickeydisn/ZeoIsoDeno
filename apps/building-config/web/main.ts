@@ -14,6 +14,14 @@ const studio = new Studio<BuildingRecipe>("building-config");
 const stage = new StageView(studio);
 const PRESETS = "Presets of one layer";
 
+/** The games that can draw a building; "": nothing to draw. */
+function drawnIn(b: BuildingRecipe): "both" | "2d" | "3d" | "part" | "" {
+  const { layers, full3d } = coverOf(b, studio.lib.parts);
+  if (!layers.length) return "";
+  if (full3d) return layers.some((l) => l.in2d) ? "both" : "3d";
+  return layers.some((l) => l.in3d) ? "part" : "2d";
+}
+
 await studio.start({
   id: "building-config",
   title: "Building Config",
@@ -24,13 +32,26 @@ await studio.start({
   files: (lib) => lib.recipes,
   blank: () => defaultBuilding("default", structuredClone(studio.lib.parts.graphs.default?.phases ?? [])),
   group: (name, b) => name.startsWith("_") ? PRESETS : b.graph,
+  filters: [{
+    id: "draws",
+    label: "Where it can be drawn",
+    options: [
+      { value: "both", label: "2D + 3D", title: "Every layer is drawn in both games" },
+      { value: "2d", label: "2D only", title: "No layer is in the 3D game" },
+      { value: "3d", label: "3D only", title: "No layer is in the 2D game" },
+      { value: "part", label: "Partly 3D", title: "Some layers are missing in the 3D game" },
+    ],
+    of: (_, b) => drawnIn(b),
+  }],
   badge: (_, b) => {
-    const { full3d, layers, missing3d } = coverOf(b, studio.lib.parts);
-    if (full3d) return { label: "3D", kind: "used", title: "Full 3D: every layer has a 3D kit" };
-    if (!layers.length) return { label: "empty", kind: "unused", title: "No kit yet: nothing is drawn" };
-    return missing3d.length === layers.length
-      ? { label: "2D", kind: "unused", title: "2D only: no layer has a 3D kit" }
-      : { label: `3D ${layers.length - missing3d.length}/${layers.length}`, kind: "partial", title: `Not full 3D: ${missing3d.join(", ")} has no 3D kit` };
+    const { missing3d } = coverOf(b, studio.lib.parts);
+    return ({
+      both: { label: "2D + 3D", kind: "used", title: "Every layer is drawn in both games" },
+      "2d": { label: "2D only", kind: "unused", title: "2D only: no layer wears a 3D kit" },
+      "3d": { label: "3D only", kind: "partial", title: "3D only: nothing is drawn in 2D" },
+      part: { label: "partly 3D", kind: "partial", title: `Not full 3D: ${missing3d.join(", ")} wears a 2D only kit` },
+      "": { label: "empty", kind: "unused", title: "No kit yet: nothing is drawn" },
+    } as const)[drawnIn(b)];
   },
   users: (name) => Object.entries(studio.lib.recipes).filter(([, b]) => b.variantOf === name).map(([n]) => n),
   locked: "default",

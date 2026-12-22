@@ -68,6 +68,7 @@ import { renderSheet as renderVoxelSheet } from "@iso-engine/asset/voxelEnv/shee
 import { sheetOutput } from "@iso-engine/asset/voxelEnv/exports.ts";
 import type { ModelConf } from "@iso-engine/asset/voxelEnv/types.ts";
 import { checkKit } from "@iso-engine/asset/voxelBuilding/conf.ts";
+import { colorSets } from "@iso-engine/asset/voxelBuilding/relations.ts";
 import { kit2dOutput, renderKitSheet } from "@iso-engine/generator/building/assemble/kit2d.ts";
 import { readLibrary } from "@iso-engine/generator/building/assemble/library.ts";
 import { kitEnvModels } from "@iso-engine/asset/voxelBuilding/relations.ts";
@@ -448,9 +449,9 @@ const voxelEnvBuilder: Builder = {
 // ---------- asset-voxel-building-kit ----------
 
 /** Bumped when the 3D kits or the slicing change their pictures. */
-export const VOXEL_KIT_RENDER_VERSION = 1;
+export const VOXEL_KIT_RENDER_VERSION = 2;
 
-/** A 3D kit drawn in 2D: one PNG per set of colours it names (img/asset-gen/voxel-kit/3d-<kit>.png). Signature: the kit and its models. */
+/** A 3D kit drawn in 2D: one PNG per set of colours (img/asset-gen/voxel-kit/3d-<kit>.png). Signature: the kit and its models. */
 const voxelKitBuilder: Builder = {
   kind: "image",
   async build(ctx, name, entry) {
@@ -458,7 +459,6 @@ const voxelKitBuilder: Builder = {
     if (!entry) return out;
     const { conf: kit, problems } = checkKit(entry.value);
     if (problems.length) return { files: [], issues: problems.map((p) => `${name}: ${p}`) };
-    if (!kit.in2d?.length) return out;
     const inputs: string[] = [], models: Record<string, ModelConf> = {};
     for (const m of new Set(kitEnvModels(kit))) {
       const abs = `${ctx.root}/${VOXEL_ENV_MODELS_DIR}/${m}.json`;
@@ -470,10 +470,10 @@ const voxelKitBuilder: Builder = {
         out.issues.push(`model ${m}: not found`);
       }
     }
-    const { in2d, ...shape } = kit;
-    for (const colors of in2d) {
+    const { colors: sets, description: _, ...shape } = kit;
+    for (const colors of colorSets(kit)) {
       const rel = cleanRel(kit2dOutput(name, colors));
-      const signature = JSON.stringify([RENDER_VERSION, VOXEL_KIT_RENDER_VERSION, colors, shape, models]);
+      const signature = JSON.stringify([RENDER_VERSION, VOXEL_KIT_RENDER_VERSION, colors, sets?.[colors] ?? null, shape, models]);
       try {
         if (await output(ctx, rel, signature, inputs, () => Promise.resolve(renderKitSheet(name, kit, colors, models).image))) out.files.push(rel);
       } catch (error) {

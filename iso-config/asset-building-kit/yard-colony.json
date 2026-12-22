@@ -13,6 +13,5 @@
         { "weight": 5, "assets": [] }
       ]
     }
-  },
-  "from": { "kit": "yard_colony" }
+  }
 }

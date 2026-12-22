@@ -1,10 +1,3 @@
-/* The pieces of the open kit, over its preview. */
-.kit-pieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; padding: 0 16px 12px; }
-.kit-piece { display: flex; flex-direction: column; align-items: center; gap: 4px; height: auto; padding: 8px 6px; background: var(--surface-2); }
-.kit-piece canvas { width: 96px; height: 96px; }
-.kit-piece small { color: var(--muted); }
-.kit-piece.is-active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.kit-piece.is-empty { border-style: dashed; background: transparent; }
 .kit-turns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .kit-turns figure { margin: 0; text-align: center; color: var(--muted); font-size: 11px; }
 .kit-turns canvas { width: 100%; aspect-ratio: 1; border-radius: var(--radius-sm); background: #2b3324; }

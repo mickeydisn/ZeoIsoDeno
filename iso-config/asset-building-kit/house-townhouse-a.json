@@ -25,6 +25,28 @@
         }
       ]
     },
+    "door": {
+      "variants": [
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Walk-Door_000", "keyR": 0, "h": 0 },
+            { "key": "Wall-A_004", "keyR": 0, "h": 1 },
+            { "key": "Roof-C_003", "keyR": 2, "h": 2 }
+          ],
+          "name": "two floors"
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Walk-Door_002", "keyR": 0, "h": 0 },
+            { "key": "Wall-A_000", "keyR": 0, "h": 1 },
+            { "key": "Roof-C_003", "keyR": 2, "h": 2 }
+          ],
+          "name": "two floors plain"
+        }
+      ]
+    },
     "corner": {
       "variants": [
         {
@@ -45,6 +67,5 @@
         { "weight": 1, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }, { "key": "Wall-Cube_005", "keyR": 1, "h": 0 }], "name": "tower" }
       ]
     }
-  },
-  "from": { "kit": "house_panel" }
+  }
 }

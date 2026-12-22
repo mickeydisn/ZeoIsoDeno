@@ -76,8 +76,12 @@ for (const { recipe, audit, entry } of all.filter((r) => !args.length || args.in
       old = Deno.readTextFileSync(file);
     } catch { /* new file */ }
     const made = splitBuilding(id, look, have), before = old ? checkBuilding(JSON.parse(old)).conf : null;
-    // the 3D side is set by hand in Building Config: it stays
-    for (const [layer, l] of Object.entries(before?.layers ?? {})) if (l.kit3d) made.recipe.layers[layer] = { ...made.recipe.layers[layer], kit3d: l.kit3d };
+    // a layer that wears a 3D kit was set in Building Config: it stays, with its tiles; the theme's 2D kit is not needed
+    const solid = Object.entries(before?.layers ?? {}).filter(([, l]) => l.kit3d);
+    for (const [layer, l] of solid) made.recipe.layers[layer] = l;
+    if (solid.length && before) made.recipe.tiles = before.tiles;
+    const worn = new Set(Object.values(made.recipe.layers).map((l) => l.kit));
+    for (const n of Object.keys(made.kits)) if (!worn.has(n)) delete made.kits[n];
     if (before?.seed3d !== undefined) made.recipe.seed3d = before.seed3d;
     const text = formatBuilding(checkBuilding(made.recipe).conf);
     if (old !== null && old !== text && !force) {

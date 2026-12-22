@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /** The right menu: the picked piece (its variants, the pictures stacked in each), then what the kit is. */
 import { formatSufix, parseSufix, SUFIX_NEUTRAL, type SufixValues } from "@iso-engine/asset/sufix.ts";
+import { flatKit, stackPiece } from "@iso-engine/generator/building/assemble/assemble.ts";
 import { pieceInfo } from "@iso-engine/generator/building/assemble/pieces.ts";
 import { type BuildingKit, KIT_ROLES, type KitPiece, type KitRole } from "@iso-engine/generator/building/assemble/types.ts";
 import type { TileAsset } from "@iso-engine/generator/building/types.ts";
@@ -103,23 +104,34 @@ function assetRow(s: S, a: TileAsset, change: (fn: (a: TileAsset) => void, key?:
       row(shift("Shift x", "x"), shift("Shift y", "y"))));
 }
 
+/** The buildings that wear the kit. */
+export const wornBy = (s: S, name: string): string[] =>
+  Object.entries(s.lib.recipes).filter(([, b]) => Object.values(b.layers).some((l) => flatKit(l) === name)).map(([n]) => n);
+
+const usedBy = (s: S): HTMLElement => {
+  const users = wornBy(s, s.current);
+  return users.length ? h("p", { class: "hint st-note" }, "Used by ", ...users.flatMap((n, i) => [i ? ", " : "", h("a", { href: stepHref("building-config", n) }, n)])) : note("No building uses it.");
+};
+
+/** A kit drawn from a 3D kit: nothing to set here, all is in the 3D kit. */
+export function madeSection(s: S): HTMLElement {
+  const from = s.conf.from!, info = pieceInfo(openPiece(s))!, piece = s.conf.pieces[info.id];
+  return section("secMade", "Made from a 3D kit", from.kit, true,
+    note("These pictures are drawn from the 3D kit, so the 2D game and the 3D game show the same thing. To change them, change the 3D kit."),
+    link("Open the 3D kit", stepHref("asset-voxel-building-kit", from.kit, from.colors)),
+    note(`Colours: ${from.colors ?? "own colours"}`),
+    h("p", { class: "hint st-note" }, `${info.label}: ${info.what.toLowerCase()}, ${piece?.variants.length ?? 0} variants, on its four turns`),
+    ...(piece?.variants ?? []).map((v) =>
+      h("div", { class: "kit-turns" }, ...DIRS.map((_, r) => h("figure", null, thumb(s, 120, 120, () => (s.conf.levels ? stackPiece({ variants: [v] }, 1).variants[0] : v).assets, r))))),
+    usedBy(s));
+}
+
 export function kitSection(s: S): HTMLElement {
-  const { conf } = s, { kits3d } = s.lib.parts;
-  const users = Object.entries(s.lib.recipes).filter(([, b]) => Object.values(b.layers).some((l) => l.kit === s.current)).map(([n]) => n);
-  const colors = Object.keys(kits3d[conf.from?.kit ?? ""]?.colors ?? {});
-  return section("secKit", "Kit", conf.from ? `3D: ${conf.from.kit}` : "2D only", true,
+  const { conf } = s;
+  return section("secKit", "Kit", "2D only", true,
     row(
       field("For", select([...KIT_ROLES], conf.role, (v) => s.edit((k) => k.role = v as KitRole)), "Which layers it suits"),
       field("Description", text(conf.description, (v) => s.edit((k) => k.description = v, "description")))),
-    row(
-      field("Same kit in 3D", select([{ value: "", label: "None: 2D only" }, ...Object.keys(kits3d).sort()], conf.from?.kit ?? "", (v) =>
-        s.edit((k) => {
-          const first = Object.keys(kits3d[v]?.colors ?? {})[0];
-          if (v) k.from = { kit: v, ...(first ? { colors: first } : {}) };
-          else delete k.from;
-        }))),
-      conf.from && link("Open", stepHref("asset-voxel-building-kit", conf.from.kit, conf.from.colors))),
-    conf.from && colors.length ? field("In these colours", select([{ value: "", label: "The kit's own" }, ...colors], conf.from.colors ?? "", (v) => s.edit((k) => v ? k.from!.colors = v : delete k.from!.colors))) : null,
-    help("A building that takes this kit gets the 3D one with it."),
-    users.length ? h("p", { class: "hint st-note" }, "Used by ", ...users.flatMap((n, i) => [i ? ", " : "", h("a", { href: stepHref("building-config", n) }, n)])) : note("No building uses it."));
+    help("The 3D game cannot draw this kit. For a kit in both games, make a 3D kit: its pictures are made by themselves."),
+    usedBy(s));
 }

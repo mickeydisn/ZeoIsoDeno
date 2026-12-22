@@ -1,30 +1,23 @@
 /// <reference lib="dom" />
-/** The 2D version of the kit, one for each set of colours; then what the kit is. */
+/** The 2D version of the kit, in each of its colours; then what the kit is. */
 import { BUILDING_ARCHETYPES, buildingArchetypeIds } from "@iso-engine/asset/voxelBuilding/archetypes.ts";
 import type { KitConf } from "@iso-engine/asset/voxelBuilding/types.ts";
-import { kit2dName, OWN_COLORS } from "@iso-engine/generator/building/assemble/kit2d.ts";
+import { colorSets, kit2dName } from "@iso-engine/asset/voxelBuilding/relations.ts";
 import { h } from "../../../../libs/web/dom.ts";
-import { button, field, help, link, note, section, select, text } from "../../../../libs/web/studio/controls.ts";
+import { field, help, link, note, section, select, text } from "../../../../libs/web/studio/controls.ts";
 import { stepHref } from "../../../../libs/web/studio/steps.ts";
 import type { Studio } from "../../../../libs/web/studio/studio.ts";
 
 type S = Studio<KitConf>;
 
 export function flatSection(s: S): HTMLElement {
-  const { kits } = s.lib.parts, sets = [OWN_COLORS, ...Object.keys(s.conf.colors ?? {})];
-  const made = sets.filter((c) => kits[kit2dName(s.current, c)]).length;
-  return section("secFlat", "2D version", made ? `${made} made` : "", true,
-    help("Draws every piece of the kit in the 2D game's view and makes a 2D kit of them. It is drawn again each time this kit is saved."),
-    h("div", { class: "st-table" }, ...sets.map((c) => {
-      const name = kit2dName(s.current, c), there = !!kits[name];
-      const twin = there ? name : Object.keys(kits).find((n) => kits[n].from?.kit === s.current && (kits[n].from?.colors ?? OWN_COLORS) === c);
-      return h("div", { class: "st-line" }, h("span", { class: "name", title: twin ?? "" }, c, twin && !there ? h("span", { class: "hint" }, ` drawn by hand: ${twin}`) : null),
-        twin ? link("Open", stepHref("asset-building-kit", twin), twin) : h("span"),
-        button(there ? "Draw again" : "Make 2D", () => s.run(async () => {
-          await s.save();
-          s.say(`Drawing ${s.current} (${c}) in 2D…`);
-          s.say(`2D kit ${await s.makeKit2d(s.current, c)} ready.`);
-        })));
+  const { kits } = s.lib.parts;
+  return section("secFlat", "2D version", "made by itself", false,
+    help("Each time the kit is saved, it is drawn for the 2D game, once in each of its colours. The 2D game and the 3D game then show the same kit."),
+    h("div", { class: "st-table" }, ...colorSets(s.conf).map((c) => {
+      const name = kit2dName(s.current, c);
+      return h("div", { class: "st-line" }, h("span", { class: "name", title: name }, c), h("span"),
+        kits[name] ? link("See it in 2D", stepHref("asset-building-kit", name), name) : h("span", { class: "hint" }, "save the kit to draw it"));
     })));
 }
 

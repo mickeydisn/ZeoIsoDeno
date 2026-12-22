@@ -19,7 +19,7 @@
  */
 import { assetLabelsOf, itemAsset } from "../asset/assetLabel.ts";
 import { summarize } from "../asset/composer/summary.ts";
-import { kitEnvModels, kitIn2d, VOXEL_KIT_GEN_DIR } from "../asset/voxelBuilding/relations.ts";
+import { kit2dName, kitEnvModels, VOXEL_KIT_GEN_DIR } from "../asset/voxelBuilding/relations.ts";
 import { ASSET_DIRECTORY_PATH, ASSET_GEN_DIRECTORY_PATH } from "../config/paths.ts";
 import { ConfigGraph, type ConfigKey, configKey, type ConfigReads, type GraphEntry } from "../config/relations.ts";
 import { cleanRel } from "../core/path.ts";
@@ -58,7 +58,7 @@ const READS: ConfigReads = {
     all.filter((v) =>
       (v.domain === "generator-animation" && asRecord(v.value).exportDir === e.name) ||
       (v.domain === "asset-voxel-env" && voxelGenDir(v.value) === genDir(e.name)) ||
-      (v.domain === "asset-voxel-building-kit" && kitIn2d(v.value) && genDir(VOXEL_KIT_GEN_DIR) === genDir(e.name))
+      (v.domain === "asset-voxel-building-kit" && genDir(VOXEL_KIT_GEN_DIR) === genDir(e.name))
     ).map((v) => configKey(v.domain, v.name)),
   "asset-composer": (e, all) => {
     const source = summarize(e.name, e.value).source;
@@ -66,7 +66,7 @@ const READS: ConfigReads = {
     return all.filter((s) =>
       (s.domain === "asset-sheet-editor" && genDir(s.name) === source) ||
       (s.domain === "asset-voxel-env" && voxelGenDir(s.value) === source) ||
-      (s.domain === "asset-voxel-building-kit" && kitIn2d(s.value) && genDir(VOXEL_KIT_GEN_DIR) === source)
+      (s.domain === "asset-voxel-building-kit" && genDir(VOXEL_KIT_GEN_DIR) === source)
     ).map((s) => configKey(s.domain, s.name));
   },
   "asset-manager": (e, all) => {
@@ -87,7 +87,10 @@ const READS: ConfigReads = {
     const b = asRecord(e.value), kits = new Set<string>(), kits3d = new Set<string>();
     for (const l of Object.values(asRecord(b.layers)).map(asRecord)) {
       kits.add(String(l.kit ?? ""));
-      kits3d.add(String(asRecord(l.kit3d).kit ?? ""));
+      const k3 = asRecord(l.kit3d);
+      kits3d.add(String(k3.kit ?? ""));
+      // the 2D game draws the 2D version of the 3D kit
+      if (k3.kit) kits.add(kit2dName(String(k3.kit), k3.colors ? String(k3.colors) : undefined));
     }
     for (const t of Object.values(asRecord(b.tiles))) kits3d.add(String(asRecord(asRecord(t).look3d).kit ?? ""));
     return [

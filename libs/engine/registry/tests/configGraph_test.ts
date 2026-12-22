@@ -5,7 +5,7 @@ import { configGraph } from "../configGraph.ts";
 Deno.test("relations: a building reads its graph and its kits; a 3D kit its env models, and the composer its sheet", () => {
   const g = configGraph([
     { domain: "asset-voxel-model", name: "wheat", value: {} },
-    { domain: "asset-voxel-building-kit", name: "yard", value: { params: { items: "barrel,env:wheat" }, in2d: ["own"] } },
+    { domain: "asset-voxel-building-kit", name: "yard", value: { params: { items: "barrel,env:wheat" } } },
     { domain: "asset-voxel-building-kit", name: "other", value: {} },
     { domain: "asset-building-kit", name: "crates", value: { pieces: {} } },
     { domain: "generator-building-graph", name: "g", value: {} },

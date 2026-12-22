@@ -14,6 +14,5 @@
         { "weight": 6, "assets": [] }
       ]
     }
-  },
-  "from": { "kit": "yard_crates" }
+  }
 }

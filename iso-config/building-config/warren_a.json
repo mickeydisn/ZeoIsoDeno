@@ -5,13 +5,9 @@
   "game": true,
   "graph": "warren",
   "layers": {
-    "0": { "kit": "yard-tech", "kit3d": { "kit": "yard_crates", "variants": 4 } },
-    "H": {
-      "kit": "house-tech",
-      "tint": "#H190_S130_C100_B100",
-      "kit3d": { "kit": "house_tech", "colors": "tech-2", "storeys": "auto", "variants": 3 }
-    },
-    "CL": { "kit": "corridor-tech", "tint": "#H190_S130_C100_B100", "kit3d": { "kit": "corridor_tech" } }
+    "0": { "kit3d": { "kit": "yard_crates" } },
+    "H": { "kit3d": { "kit": "house_tech", "colors": "tech-2" } },
+    "CL": { "kit3d": { "kit": "corridor_panel" } }
   },
   "growth": {
     "phases": [

@@ -61,6 +61,5 @@
       ],
       "pick": "building"
     }
-  },
-  "from": { "kit": "house_cabane", "colors": "cabane-a" }
+  }
 }

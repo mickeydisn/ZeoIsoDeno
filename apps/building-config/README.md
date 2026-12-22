@@ -3,9 +3,9 @@
 | | Tool | Makes | Saved in |
 |---|---|---|---|
 | 1 | **Building Graph** `/generator-building-graph/` | where walls, fences and paths may grow: layers, tiles, links. Nothing drawn. | `iso-config/generator-building-graph/` |
-| 2 | **3D Building Kits** `/asset-voxel-building-kit/` | the shape of one layer in 3D, in one or several sets of colours (`colors`), and its 2D version | `iso-config/asset-voxel-building-kit/` |
-| 3 | **2D Building Kits** `/asset-building-kit/` | the pictures of one layer: wall, corner, door… `from` names the same kit in 3D (none: a 2D only kit) | `iso-config/asset-building-kit/` |
-| 4 | **Building Config** `/building-config/` | a building of the game: a graph + a 2D and a 3D kit for each layer + colours + growth | `iso-config/building-config/` |
+| 2 | **3D Building Kits** `/asset-voxel-building-kit/` | the shape of one layer in 3D, with all its pieces. Another colour is a set of colours of the same kit (`colors`), never another kit | `iso-config/asset-voxel-building-kit/` |
+| 3 | **2D Building Kits** `/asset-building-kit/` | the pictures of one layer: made from a 3D kit (`3d-<kit>[-<colours>]`, nobody edits them), or 2D only | `iso-config/asset-building-kit/` |
+| 4 | **Building Config** `/building-config/` | a building of the game: a graph + one kit for each layer + colours + growth | `iso-config/building-config/` |
 
 The game and the tools put the layers together with the same code:
 `libs/engine/generator/building/assemble/` (`readLibrary`).
@@ -13,19 +13,21 @@ The game and the tools put the layers together with the same code:
 ## A new building
 
 1. **Building Config**: open the one closest to what you want, then *File → Duplicate*.
-2. **Layers**: choose a 2D kit and a 3D kit for each layer. A 2D kit that exists in 3D brings its 3D kit with it.
+2. **Layers**: choose one kit for each layer, its colours, and the storeys of a house. A *2D + 3D* kit looks the same in
+   the 2D game and in the 3D game.
 3. **Growth** and **Sizes**: how many steps, and which layer grows first.
 4. **In the game**: its name, and if the player can build it.
-5. The badge says **3D** when it is full 3D: every layer drawn in 2D has a 3D kit. Else it names the layers that have none.
+5. The badge says **2D + 3D** when every layer wears such a kit, **2D only** when none does. The buttons over the list
+   filter by it.
 
 Tick **Help** (under the title) for a note under each setting. Undo Ctrl+Z, redo Ctrl+Y, save Ctrl+S.
 
 ## A new kit
 
-- **From a 3D kit**: in 3D Building Kits, *2D version → Make 2D*, one for each set of colours. It is drawn again each
-  time the 3D kit is saved.
-- **From pictures**: in 2D Building Kits, *New*, then choose a picture for each piece. The generator turns it.
-- Another colour of a 3D kit is not another file: *Colours → New set*.
+- **In 3D** (both games): in 3D Building Kits, *New*, or *File → Duplicate*. Saving it draws its 2D version by itself, in
+  each of its colours. Click a piece (wall, door, corner…) to see it alone.
+- **2D only**: in 2D Building Kits, *New*, then choose a picture for each piece. The generator turns it.
+- Another colour of a 3D kit: *Colours → New set*.
 
 ## What is rare
 

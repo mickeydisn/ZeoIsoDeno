@@ -5,8 +5,8 @@
   "variantOf": "campement_a",
   "graph": "campement",
   "layers": {
-    "H": { "kit": "hut-campement-a", "kit3d": { "kit": "hut_hides", "colors": "hutte-a", "variants": 3 } },
-    "FP": { "kit": "yard-campement-a", "kit3d": { "kit": "yard_prehistory", "variants": 4 } }
+    "H": { "kit3d": { "kit": "hut_hides", "colors": "hutte-a" } },
+    "FP": { "kit3d": { "kit": "yard_prehistory" }, "ground": { "rgb": [140, 112, 74] } }
   },
   "tiles": {
     "CampSlab": {
@@ -98,7 +98,18 @@
         "rgb": [128, 104, 70]
       }
     },
-    "CampFire": { "look3d": { "overrides": { "count": 1, "empty": 0, "items": "campfire", "scale": 1.35, "spread": 0.06 } } }
+    "CampFire": {
+      "draw": {
+        "variants": [
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampFire_0_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampFire_1_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampFire_2_0", "keyR": 0, "h": 0 }] },
+          { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampFire_3_0", "keyR": 0, "h": 0 }] }
+        ],
+        "rgb": [140, 112, 74]
+      },
+      "look3d": { "overrides": { "count": 1, "empty": 0, "items": "campfire", "scale": 1.35, "spread": 0.06 } }
+    }
   },
   "growth": {
     "phases": [

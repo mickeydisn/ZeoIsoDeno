@@ -5,19 +5,11 @@
   "game": true,
   "graph": "keep",
   "layers": {
-    "0": { "kit": "yard-stone", "kit3d": { "kit": "yard_stone", "variants": 4 } },
-    "H2": {
-      "kit": "house-stone-2",
-      "tint": "#H0_S40_C100_B95",
-      "kit3d": { "kit": "house_stone", "colors": "stone", "storeys": "auto", "variants": 3 }
-    },
-    "F": { "kit": "fence-stone", "tint": "#H0_S40_C100_B95", "kit3d": { "kit": "fence_stone" } },
-    "F2": { "kit": "fence-stone", "tint": "#H0_S40_C100_B95", "kit3d": { "kit": "fence_stone", "overrides": { "height": 0.52 } } },
-    "H": {
-      "kit": "house-stone",
-      "tint": "#H0_S40_C100_B95",
-      "kit3d": { "kit": "house_stone", "colors": "stone-2", "storeys": "auto", "variants": 3 }
-    }
+    "0": { "kit3d": { "kit": "yard_stone" } },
+    "H2": { "kit3d": { "kit": "house_stone", "colors": "stone", "storeys": 2 } },
+    "F": { "kit3d": { "kit": "fence_stone" } },
+    "F2": { "kit3d": { "kit": "fence_stone" } },
+    "H": { "kit3d": { "kit": "house_stone", "colors": "stone-2" } }
   },
   "growth": {
     "phases": [

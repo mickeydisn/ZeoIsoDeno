@@ -6,12 +6,16 @@
     "wall": {
       "variants": [{ "weight": 1, "assets": [{ "key": "Wall-A_002", "keyR": 2, "h": 0 }, { "key": "Roof-A_009", "keyR": 0, "h": 1 }], "name": "hut" }]
     },
+    "door": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "Walk-Door_000", "keyR": 0, "h": 0 }, { "key": "Roof-A_009", "keyR": 2, "h": 1 }], "name": "hut" }
+      ]
+    },
     "corner": {
       "variants": [{ "weight": 1, "assets": [{ "key": "Wall-A_003", "keyR": 1, "h": 0 }, { "key": "Roof-A_011", "keyR": 3, "h": 1 }], "name": "hut" }]
     },
     "inner-corner": { "variants": [{ "weight": 1, "assets": [{ "key": "Roof-A_010", "keyR": 1, "h": 1 }], "name": "hut" }] },
     "inside": { "variants": [{ "weight": 1, "assets": [{ "key": "Wall-Cube_001", "keyR": 0, "h": 0 }], "name": "cube" }] },
     "single": { "variants": [{ "weight": 1, "assets": [{ "key": "Wall-Cube_002", "keyR": 0, "h": 0 }], "name": "box" }] }
-  },
-  "from": { "kit": "house_panel" }
+  }
 }

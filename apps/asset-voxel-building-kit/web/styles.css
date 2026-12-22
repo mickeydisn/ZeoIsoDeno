@@ -8,6 +8,7 @@
 .k3-field:not(.is-set) .reset { visibility: hidden; }
 .k3-field .help { grid-column: 1 / -1; }
 .k3-colors { display: flex; flex-wrap: wrap; gap: 4px; }
+.k3-field > .k3-colors > button { flex: none; width: auto; }
 .k3-colors input { flex: none; width: 36px; min-height: 28px; padding: 2px; }
 .k3-sets { display: flex; flex-wrap: wrap; gap: 6px; }
 .k3-sets button { gap: 8px; }

@@ -12,6 +12,26 @@
 .st-steps .is-current b { background: var(--accent); color: var(--bg, #111); }
 
 .st-list { padding: 0 12px 12px; }
+/* Buttons that filter the list. */
+.st-filters { display: grid; gap: 8px; padding: 0 12px 10px; }
+.st-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.st-chips button { gap: 6px; min-height: 28px; padding: 0 10px; border-radius: 999px; font-size: 12px; background: transparent; color: var(--muted); }
+.st-chips button:hover { color: var(--text); background: var(--hover); }
+.st-chips small { opacity: .7; }
+.st-chips [aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg, #111); }
+/* A kit and its sets of colours. */
+.st-kit .menu-item { width: 100%; }
+.st-parts { display: grid; margin: 0 0 6px 14px; border-left: 1px solid var(--line); }
+.st-parts button { justify-content: flex-start; gap: 8px; min-height: 28px; padding: 0 10px; border: 0; background: transparent; color: var(--muted); font-size: 12px; }
+.st-parts button:hover { color: var(--text); background: var(--hover); }
+.st-parts .is-active { color: var(--accent); font-weight: 600; }
+/* The pieces of a kit, over its picture. */
+.kit-pieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; padding: 0 16px 12px; max-height: 45%; overflow: auto; flex: none; }
+.kit-piece { display: flex; flex-direction: column; align-items: center; gap: 2px; height: auto; padding: 6px; background: var(--surface-2); }
+.kit-piece canvas { width: 88px; height: 88px; }
+.kit-piece small { color: var(--muted); }
+.kit-piece.is-active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.kit-piece.is-empty { border-style: dashed; background: transparent; }
 .st-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .stage-h .hint { margin: 0; }
 

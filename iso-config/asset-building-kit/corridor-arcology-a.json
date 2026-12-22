@@ -24,6 +24,5 @@
         { "weight": 1, "assets": [{ "key": "TunnelDoor_002", "keyR": 3, "h": 0 }], "name": "antenna" }
       ]
     }
-  },
-  "from": { "kit": "corridor_panel" }
+  }
 }

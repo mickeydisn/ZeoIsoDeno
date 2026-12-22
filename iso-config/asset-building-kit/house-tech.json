@@ -51,6 +51,5 @@
       ],
       "pick": "building"
     }
-  },
-  "from": { "kit": "house_tech", "colors": "tech-2" }
+  }
 }

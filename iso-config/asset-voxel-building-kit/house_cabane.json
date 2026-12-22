@@ -9,6 +9,7 @@
     "cabane-a": { "roof": ["#b89b5c", "#a8894e", "#c4a868"], "wall": ["#8a6a45", "#7a5c3c", "#957550"] }
   },
   "params": {
+    "storeys": 0.72,
     "wall": {
       "thick": 0.09,
       "base": 0.05,

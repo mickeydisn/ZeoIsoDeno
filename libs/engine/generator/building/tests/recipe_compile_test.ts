@@ -402,9 +402,9 @@ Deno.test("banana3 roles: every key is an Asset Manager label, every recipe role
 });
 
 Deno.test("mine: tiles sorted by face shape; recipe tiles get the same roles as hand-made ones", () => {
-  const home = load("homestead_a");
-  const mined = mineLooks([{ name: "homestead_a", config: home }]);
-  assert(mined["house.wall"]?.some((l) => l.assets.some((a) => a.key.startsWith("Wall-A") && a.keyR === 1)));
+  const home = load("homestead_c");
+  const mined = mineLooks([{ name: "homestead_c", config: home }]);
+  assert(mined["house.wall"]?.some((l) => l.assets.some((a) => a.key.startsWith("Wall-B") && a.keyR === 1)));
   assert(mined["fence.corner"]?.length);
   const { config } = compileRecipe(recipeFromAxes("t", "t", { fences: 1, gates: "all", storeys: "single", tunnel: "dock", corners: "outer", doors: "apart", fenceCorners: false, houses: "one" }).recipe);
   const role = (name: string) => {

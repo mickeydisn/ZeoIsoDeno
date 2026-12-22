@@ -17,6 +17,5 @@
       ],
       "pick": "building"
     }
-  },
-  "from": { "kit": "hut_hides", "colors": "hutte-a" }
+  }
 }

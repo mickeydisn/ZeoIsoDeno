@@ -15,6 +15,5 @@
         { "weight": 7, "assets": [] }
       ]
     }
-  },
-  "from": { "kit": "yard_timber" }
+  }
 }

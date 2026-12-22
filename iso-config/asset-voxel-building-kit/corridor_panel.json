@@ -5,7 +5,10 @@
   "description": "Low panelled tunnel, flat slab (TunnelPath, corridor_*)",
   "palette": {},
   "colors": {
-    "timber": { "band": "#7a5636", "base": "#5b4330", "door": "#5a3c26", "floor": "#7d6450", "glass": "#34404a", "panel": "#3b3a3a", "pipe": "#7d6a58", "post": "#6e5035", "roof": "#8c6844", "roofBase": "#6e5035", "trim": "#8c6844", "wall": "#b98a5a" }
+    "timber": { "band": "#7a5636", "base": "#5b4330", "door": "#5a3c26", "floor": "#7d6450", "glass": "#34404a", "panel": "#3b3a3a", "pipe": "#7d6a58", "post": "#6e5035", "roof": "#8c6844", "roofBase": "#6e5035", "trim": "#8c6844", "wall": "#b98a5a" },
+    "colony": { "band": "#2f9e98", "base": "#7d8a93", "door": "#6c7a84", "floor": "#9aa6ae", "glass": "#1f4a5a", "panel": "#244a5c", "pipe": "#93a1aa", "post": "#cfd6db", "roof": "#eef1f3", "roofBase": "#c9d1d6", "trim": "#b7c1c8", "wall": "#e4e7ea" },
+    "frontier": { "band": "#c45a2b", "base": "#4f3d32", "door": "#5a4334", "floor": "#6b5547", "glass": "#2f3236", "panel": "#3a3430", "pipe": "#6b5547", "post": "#7a5a46", "roof": "#8f6b55", "roofBase": "#7a5a46", "trim": "#8a6650", "wall": "#a7795a" },
+    "stone": { "band": "#8d877c", "base": "#6d685f", "door": "#5b4a3a", "floor": "#7c776e", "glass": "#2c333b", "panel": "#3d434b", "pipe": "#7c776e", "post": "#a59f93", "roof": "#9a9488", "roofBase": "#6d685f", "trim": "#9a9488", "wall": "#b8b2a6" }
   },
   "params": {}
 }

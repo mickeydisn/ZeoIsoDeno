@@ -35,6 +35,38 @@
       ],
       "pick": "building"
     },
+    "door": {
+      "variants": [
+        {
+          "weight": 3,
+          "assets": [
+            { "key": "Walk-Door_000", "keyR": 0, "h": 0 },
+            { "key": "Wall-B_000", "keyR": 0, "h": 1 },
+            { "key": "Wall-B_002", "keyR": 0, "h": 2 },
+            { "key": "Roof-B_008", "keyR": 2, "h": 3 }
+          ]
+        },
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Walk-Door_002", "keyR": 0, "h": 0 },
+            { "key": "Wall-B_002", "keyR": 0, "h": 1 },
+            { "key": "Wall-B_006", "keyR": 0, "h": 2 },
+            { "key": "Roof-B_005", "keyR": 2, "h": 3 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Walk-Door_000", "keyR": 0, "h": 0 },
+            { "key": "Wall-B_006", "keyR": 0, "h": 1 },
+            { "key": "Wall-B_004", "keyR": 0, "h": 2 },
+            { "key": "Roof-B_008", "keyR": 2, "h": 3 }
+          ]
+        }
+      ],
+      "pick": "building"
+    },
     "corner": {
       "variants": [
         {

@@ -5,13 +5,9 @@
   "game": true,
   "graph": "warren",
   "layers": {
-    "0": { "kit": "yard-colony", "kit3d": { "kit": "yard_colony", "variants": 4 } },
-    "H": {
-      "kit": "house-colony",
-      "tint": "#H0_S20_C100_B110",
-      "kit3d": { "kit": "house_colony", "colors": "colony-2", "storeys": "auto", "variants": 3 }
-    },
-    "CL": { "kit": "corridor-colony", "tint": "#H0_S20_C100_B110", "kit3d": { "kit": "corridor_colony" } }
+    "0": { "kit3d": { "kit": "yard_colony" } },
+    "H": { "kit3d": { "kit": "house_colony", "colors": "colony-2" } },
+    "CL": { "kit3d": { "kit": "corridor_panel", "colors": "colony" } }
   },
   "growth": {
     "phases": [

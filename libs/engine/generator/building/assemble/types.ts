@@ -7,7 +7,7 @@
  *
  * `assembleBuilding` (assemble.ts) puts them together: a BuildingConfig, what the generator and the game read.
  */
-import type { LayerLook, LookPalette, TileLook } from "../../../asset/voxelBuilding/types.ts";
+import type { TileLook } from "../../../asset/voxelBuilding/types.ts";
 import type { BuildingConfig, BuildingSize, Phase, TileDef, TilePick, TileVariant } from "../types.ts";
 
 export const ASSEMBLE_VERSION = 1;
@@ -43,24 +43,31 @@ export interface BuildingKit {
   version: number;
   role: KitRole;
   description: string;
-  /** The same kit in 3D, and its colours: the one it was drawn from, or its match. None: a 2D only kit. */
+  /** The 3D kit, and its colours, this one is drawn from (kit2d.ts): nobody edits it by hand. None: a 2D only kit. */
   from?: { kit: string; colors?: string };
+  /** Drawn two levels high, the second one made to repeat: a building says how many levels it wants. */
+  levels?: 2;
   pieces: Record<string, KitPiece>;
 }
 
-/** The 3D side of a layer: a 3D kit, its colours (a name of the kit's `colors`) and its settings. */
-export interface Layer3d extends Omit<LayerLook, "palette"> {
+/** A 3D kit on a layer. The 2D game draws the same kit: its 2D version, in the same colours, as high. */
+export interface Layer3d {
+  kit: string;
+  /** A name of the kit's `colors`; none: the kit's own. */
   colors?: string;
-  palette?: LookPalette;
+  /** Levels of the walls, for a house kit that says none. Default 1. */
+  storeys?: number;
 }
 
+/** What a layer wears: a 3D kit (drawn in 2D and in 3D), or a 2D only kit. Never both. */
 export interface BuildingLayer {
-  /** The 2D kit. None: the layer is not drawn in 2D. */
-  kit?: string;
-  /** Colour change of the 2D pictures (`#H<hue>_S<sat>_C<contrast>_B<bright>`). */
-  tint?: string;
-  /** The 3D kit. None: the layer is not drawn in 3D. */
   kit3d?: Layer3d;
+  /** A 2D only kit: the 3D game draws nothing there. */
+  kit?: string;
+  /** Colour change of the pictures of a 2D only kit (`#H<hue>_S<sat>_C<contrast>_B<bright>`). */
+  tint?: string;
+  /** Ground colours under the layer, over the kit's. */
+  ground?: Pick<KitPiece, "rgb" | "rgbT">;
 }
 
 /** One tile of this building that does not follow its layer's kit. */

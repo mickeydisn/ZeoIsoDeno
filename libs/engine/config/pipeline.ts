@@ -66,7 +66,7 @@ export const CONFIG_DOMAINS: Record<ConfigDomainId, ConfigDomainInfo> = {
   // Voxel Environment: a sheet reads the models it cites (READS); its PNG goes into img/asset-gen (step 6).
   "asset-voxel-model": { dir: VOXEL_ENV_MODELS_DIR, label: "Voxel Env models", dependsOn: [] },
   "asset-voxel-env": { dir: VOXEL_ENV_SHEETS_DIR, label: "Voxel Env sheets", dependsOn: ["asset-voxel-model"] },
-  // 3D building kits: one drawn in 2D (its `in2d`) has its PNG in img/asset-gen/voxel-kit.
+  // 3D building kits: each is drawn in 2D: its PNGs are in img/asset-gen/voxel-kit.
   "asset-voxel-building-kit": { dir: VOXEL_BUILDING_KITS_DIR, label: "Voxel Building Kits", dependsOn: ["asset-voxel-model"] },
   "asset-sheet-editor": { dir: SHEET_EDITOR_CONF_DIR, label: "Sheet Editor", dependsOn: [] },
   "asset-composer": { dir: COMPOSER_CONF_DIR, label: "Row Composer", dependsOn: ["asset-sheet-editor"] },

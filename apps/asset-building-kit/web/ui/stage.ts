@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /** The pieces of the kit (click one to edit it), over a small building that wears it. */
-import { pieceInfo, PIECES } from "@iso-engine/generator/building/assemble/pieces.ts";
+import { stackPiece } from "@iso-engine/generator/building/assemble/assemble.ts";
+import { pieceInfo, PIECES, showTurn } from "@iso-engine/generator/building/assemble/pieces.ts";
 import { kitPreview } from "@iso-engine/generator/building/assemble/preview.ts";
 import type { BuildingKit } from "@iso-engine/generator/building/assemble/types.ts";
 import { drawStackThumb } from "../../../../libs/web/assetStack.ts";
@@ -38,7 +39,7 @@ export class StageView {
     const thumbs: (() => void)[] = [];
     this.pieces.replaceChildren(...kitPieces(conf).map((p) => {
       const n = conf.pieces[p.id]?.variants.length ?? 0, canvas = h("canvas", { width: 192, height: 192 });
-      thumbs.push(() => drawStackThumb(canvas, studio.images, conf.pieces[p.id]?.variants[0]?.assets ?? []));
+      thumbs.push(() => drawStackThumb(canvas, studio.images, (conf.pieces[p.id] ? conf.levels ? stackPiece(conf.pieces[p.id], 1) : conf.pieces[p.id] : null)?.variants[0]?.assets ?? [], showTurn(p.id)));
       const b = h("button", { type: "button", class: `kit-piece${p.id === open ? " is-active" : ""}${n ? "" : " is-empty"}`, title: p.what }, canvas, h("span", null, p.label), h("small", null, n ? `${n} variant${n > 1 ? "s" : ""}` : "not drawn"));
       b.addEventListener("click", () => studio.pick(p.id));
       return b;

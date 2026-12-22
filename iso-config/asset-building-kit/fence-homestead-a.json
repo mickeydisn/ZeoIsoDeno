@@ -5,6 +5,5 @@
   "pieces": {
     "wall": { "variants": [{ "weight": 1, "assets": [{ "key": "Fence-A_004", "keyR": 2, "h": 0 }], "name": "rail" }] },
     "corner": { "variants": [{ "weight": 1, "assets": [{ "key": "Fence-A_005", "keyR": 1, "h": 0 }], "name": "rail" }] }
-  },
-  "from": { "kit": "fence_panel" }
+  }
 }

@@ -4,6 +4,9 @@
   "style": "lowpoly",
   "description": "Solid panels with an orange band (Fence-A)",
   "palette": {},
+  "colors": {
+    "frontier": { "band": "#c45a2b", "base": "#4f3d32", "frame": "#7a5a46", "panel": "#a7795a", "post": "#7a5a46", "rail": "#8a6650" }
+  },
   "params": {
     "kind": "panel"
   }

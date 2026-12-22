@@ -27,6 +27,30 @@
         }
       ]
     },
+    "door": {
+      "variants": [
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Walk-Door_000", "keyR": 0, "h": 0 },
+            { "key": "Wall-B_004", "keyR": 0, "h": 1 },
+            { "key": "Wall-B_004", "keyR": 0, "h": 2 },
+            { "key": "Roof-B_009", "keyR": 2, "h": 3 }
+          ],
+          "name": "three floors"
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Walk-Door_002", "keyR": 0, "h": 0 },
+            { "key": "Wall-B_004", "keyR": 0, "h": 1 },
+            { "key": "Wall-B_000", "keyR": 0, "h": 2 },
+            { "key": "Roof-B_009", "keyR": 2, "h": 3 }
+          ],
+          "name": "three floors B"
+        }
+      ]
+    },
     "corner": {
       "variants": [
         {
@@ -56,6 +80,5 @@
         }
       ]
     }
-  },
-  "from": { "kit": "house_dome" }
+  }
 }

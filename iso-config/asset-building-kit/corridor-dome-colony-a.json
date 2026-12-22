@@ -13,6 +13,5 @@
     "turn": { "variants": [{ "weight": 1, "assets": [{ "key": "corridor_cornerRound", "keyR": 3, "h": 0 }], "name": "round" }] },
     "junction": { "variants": [{ "weight": 1, "assets": [{ "key": "corridor_split", "keyR": 1, "h": 0 }], "name": "split" }] },
     "entrance": { "variants": [{ "weight": 1, "assets": [{ "key": "TunnelDoor_001", "keyR": 3, "h": 0 }], "name": "door" }] }
-  },
-  "from": { "kit": "corridor_panel" }
+  }
 }

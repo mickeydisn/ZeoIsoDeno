@@ -5,13 +5,9 @@
   "game": true,
   "graph": "warren",
   "layers": {
-    "0": { "kit": "yard-frontier", "kit3d": { "kit": "yard_frontier", "variants": 4 } },
-    "H": {
-      "kit": "house-frontier",
-      "tint": "#H340_S150_C100_B95",
-      "kit3d": { "kit": "house_frontier", "colors": "frontier-2", "storeys": "auto", "variants": 3 }
-    },
-    "CL": { "kit": "corridor-frontier", "tint": "#H340_S150_C100_B95", "kit3d": { "kit": "corridor_frontier" } }
+    "0": { "kit3d": { "kit": "yard_frontier" } },
+    "H": { "kit3d": { "kit": "house_frontier", "colors": "frontier-2" } },
+    "CL": { "kit3d": { "kit": "corridor_panel", "colors": "frontier" } }
   },
   "growth": {
     "phases": [

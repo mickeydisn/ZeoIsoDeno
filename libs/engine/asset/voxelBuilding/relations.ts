@@ -12,5 +12,13 @@ export function kitEnvModels(kit: unknown): string[] {
     : [];
 }
 
-/** It is drawn in 2D. */
-export const kitIn2d = (kit: unknown): boolean => Array.isArray(rec(kit).in2d) && (rec(kit).in2d as unknown[]).length > 0;
+/** The kit's own palette, as a set of colours. */
+export const OWN_COLORS = "own";
+/** The sets of colours of a kit: its own, then the named ones. Each is drawn in 2D. */
+export const colorSets = (kit: unknown): string[] => [OWN_COLORS, ...Object.keys(rec(rec(kit).colors))];
+
+/** The name of the 2D version of a 3D kit: its 2D kit, its sheet and its Asset Manager group. */
+export const kit2dName = (kit: string, colors = OWN_COLORS): string => `3d-${kit}${colors === OWN_COLORS ? "" : `-${colors}`}`;
+
+/** A house kit as high as the building asks; one that sets its own height keeps it. */
+export const canStack = (kit: unknown): boolean => rec(kit).archetype === "house" && rec(rec(kit).params).storeys === undefined;

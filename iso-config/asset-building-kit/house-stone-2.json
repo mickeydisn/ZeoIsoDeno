@@ -114,6 +114,5 @@
       ],
       "pick": "building"
     }
-  },
-  "from": { "kit": "house_stone", "colors": "stone" }
+  }
 }

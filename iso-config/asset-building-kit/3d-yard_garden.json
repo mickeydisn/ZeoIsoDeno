@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "role": "yard",
+  "description": "Trees and bushes of the Voxel Environment",
+  "pieces": {
+    "wall": {
+      "variants": [
+        { "weight": 1, "assets": [{ "key": "3d-yard_garden_wall_1_0", "keyR": 0, "h": 0 }] },
+        { "weight": 1, "assets": [{ "key": "3d-yard_garden_wall_2_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_garden_wall_2_1", "keyR": 0, "h": 1 }] }
+      ]
+    },
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-yard_garden_corner_1_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_garden_corner_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-yard_garden_corner_2_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_garden_corner_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "inner-corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-yard_garden_inner-corner_2_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_garden_inner-corner_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "inside": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-yard_garden_inside_0_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_garden_inside_0_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "single": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-yard_garden_single_1_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_garden_single_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-yard_garden_single_2_0", "keyR": 0, "h": 0 }, { "key": "3d-yard_garden_single_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "yard_garden" }
+}

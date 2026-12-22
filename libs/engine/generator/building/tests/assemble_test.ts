@@ -1,6 +1,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { checkKit } from "../../../asset/voxelBuilding/conf.ts";
 import { formatKit } from "../../../asset/voxelBuilding/conf.ts";
+import { colorSets, kit2dName } from "../../../asset/voxelBuilding/relations.ts";
 import { assembleBuilding, coverOf } from "../assemble/assemble.ts";
 import { checkBuilding, checkGraph, checkKit2d, formatBuilding, formatGraph, formatKit2d } from "../assemble/conf.ts";
 import { pieceFace, pieceOf, PIECES, turnAsset } from "../assemble/pieces.ts";
@@ -53,7 +54,25 @@ Deno.test("assemble: a tile the building draws itself wins; what is missing is t
 Deno.test("full 3D: every layer drawn in 2D has a 3D kit", () => {
   assertEquals(coverOf(recipe, parts), { layers: [{ layer: "H", in2d: true, in3d: false }], full3d: false, missing3d: ["H"] });
   const kits3d = { house: checkKit({ version: 1, archetype: "house", params: {} }).conf };
-  assert(coverOf({ ...recipe, layers: { H: { kit: "k", kit3d: { kit: "house" } } } }, { ...parts, kits3d }).full3d);
+  assert(coverOf({ ...recipe, layers: { H: { kit3d: { kit: "house" } } } }, { ...parts, kits3d }).full3d);
+});
+
+Deno.test("a 3D kit on a layer: the 2D game draws its 2D version, as high; it cannot wear other pictures", () => {
+  const pictures = [0, 1, 2].map((h) => ({ key: `s${h}`, keyR: 0, h }));
+  const kits = { "3d-house": { version: 1, role: "house", description: "", from: { kit: "house" }, levels: 2, pieces: { wall: { variants: [{ weight: 1, assets: pictures }] } } } as BuildingKit };
+  const kits3d = { house: checkKit({ version: 1, archetype: "house", params: {} }).conf };
+  const drawn = (storeys?: number) =>
+    assembleBuilding("b", { ...recipe, layers: { H: { kit3d: { kit: "house", ...(storeys ? { storeys } : {}) } } } }, { ...parts, kits, kits3d }).config!.listFaceKey[0].variants![0].assets.map((a) => `${a.key}@${a.h}`);
+  assertEquals([drawn(), drawn(2), drawn(4)], [["s0@0", "s2@1"], ["s0@0", "s1@1", "s2@2"], ["s0@0", "s1@1", "s1@2", "s1@3", "s2@4"]]);
+  assertEquals(checkBuilding({ ...recipe, layers: { H: { kit: "k", kit3d: { kit: "house" } } } }).problems.length, 1);
+});
+
+Deno.test("iso-config: every 3D kit has its 2D version in each of its colours, and every house kit a door", () => {
+  const { kits, kits3d } = LIBRARY.parts;
+  for (const [name, k] of Object.entries(kits3d)) {
+    for (const c of colorSets(k)) assertEquals(kits[kit2dName(name, c)]?.from?.kit, name, `${name}, ${c}`);
+  }
+  for (const [name, k] of Object.entries(kits)) if (k.role === "house") assert(k.pieces.door?.variants.length, `${name}: no door`);
 });
 
 Deno.test("iso-config: every graph, kit and building is valid, complete, and has its exact text", () => {

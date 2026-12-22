@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "role": "hut",
+  "description": "Age 1: the big hut of the camp, covered with mammoth tusks and bones",
+  "pieces": {
+    "corner": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-hut_mammoth_corner_0_0", "keyR": 0, "h": 0 }, { "key": "3d-hut_mammoth_corner_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-hut_mammoth_corner_1_0", "keyR": 0, "h": 0 }, { "key": "3d-hut_mammoth_corner_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-hut_mammoth_corner_2_0", "keyR": 0, "h": 0 }, { "key": "3d-hut_mammoth_corner_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "single": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-hut_mammoth_single_0_0", "keyR": 0, "h": 0 }, { "key": "3d-hut_mammoth_single_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-hut_mammoth_single_1_0", "keyR": 0, "h": 0 }, { "key": "3d-hut_mammoth_single_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-hut_mammoth_single_2_0", "keyR": 0, "h": 0 }, { "key": "3d-hut_mammoth_single_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "single-door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-hut_mammoth_single-door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-hut_mammoth_single-door_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-hut_mammoth_single-door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-hut_mammoth_single-door_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-hut_mammoth_single-door_2_0", "keyR": 0, "h": 0 }, { "key": "3d-hut_mammoth_single-door_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    },
+    "corner-door": {
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-hut_mammoth_corner-door_0_0", "keyR": 0, "h": 0 }, { "key": "3d-hut_mammoth_corner-door_0_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-hut_mammoth_corner-door_1_0", "keyR": 0, "h": 0 }, { "key": "3d-hut_mammoth_corner-door_1_1", "keyR": 0, "h": 1 }]
+        },
+        {
+          "weight": 1,
+          "assets": [{ "key": "3d-hut_mammoth_corner-door_2_0", "keyR": 0, "h": 0 }, { "key": "3d-hut_mammoth_corner-door_2_1", "keyR": 0, "h": 1 }]
+        }
+      ]
+    }
+  },
+  "from": { "kit": "hut_mammoth" }
+}

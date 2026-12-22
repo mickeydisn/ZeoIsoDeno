@@ -19,6 +19,5 @@
         { "weight": 1, "assets": [{ "key": "vb_hutte_a_CampCorner_2_0", "keyR": 2, "h": 0 }] }
       ]
     }
-  },
-  "from": { "kit": "yard_prehistory" }
+  }
 }

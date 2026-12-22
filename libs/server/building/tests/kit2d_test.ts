@@ -1,5 +1,5 @@
 /** A 3D building kit made into a 2D kit, in a sandbox repository (never the real iso-config/). */
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import type { ConfigChange } from "@iso-engine/config/types.ts";
 import type { BuildingKit } from "@iso-engine/generator/building/assemble/types.ts";
 import { decodePng } from "@iso-engine/raster/png.ts";
@@ -7,7 +7,7 @@ import { defaultKit } from "@iso-engine/asset/voxelBuilding/conf.ts";
 import { CONFIG_HANDLERS } from "../../config/domains.ts";
 import { ConfigPipeline } from "../../config/pipeline.ts";
 import { ConfigStore } from "../../config/store.ts";
-import { makeKit2d } from "../kit2d.ts";
+import { syncKits2d } from "../kit2d.ts";
 
 Deno.test("a 3D kit makes its 2D kit: sheet, asset labels, pieces; the sheet follows the 3D kit", async () => {
   const root = await Deno.makeTempDir({ prefix: "kit2d-" });
@@ -18,10 +18,7 @@ Deno.test("a 3D kit makes its 2D kit: sheet, asset labels, pieces; the sheet fol
   try {
     const kit = { ...defaultKit("fence"), colors: { red: { post: "#ff0000" } } };
     await store.write("asset-voxel-building-kit", "rails", kit);
-    assertEquals(await makeKit2d(store, "rails"), "3d-rails");
-    assertEquals(await makeKit2d(store, "rails", "red"), "3d-rails-red");
-    await assertRejects(() => makeKit2d(store, "rails", "blue"));
-    assertEquals((await store.read<{ in2d: string[] }>("asset-voxel-building-kit", "rails"))!.value.in2d, ["own", "red"]);
+    assertEquals(await syncKits2d(store, ["rails"]), ["3d-rails", "3d-rails-red"]);
 
     const flat = (await store.read<BuildingKit>("asset-building-kit", "3d-rails-red"))!.value;
     assertEquals([flat.role, flat.from], ["fence", { kit: "rails", colors: "red" }]);
@@ -44,6 +41,14 @@ Deno.test("a 3D kit makes its 2D kit: sheet, asset labels, pieces; the sheet fol
     pipeline.enqueue(["asset-voxel-building-kit/rails"], "test");
     await pipeline.idle();
     assertEquals(drawn(), ["img/asset-gen/voxel-kit/3d-rails.png", "img/asset-gen/voxel-kit/3d-rails-red.png"]);
+
+    // A set of colours goes: its 2D kit goes. The 3D kit goes: they all go.
+    const { colors: _, ...plain } = stored;
+    await store.write("asset-voxel-building-kit", "rails", plain);
+    assertEquals(await syncKits2d(store, ["rails"]), ["3d-rails"]);
+    assertEquals(await store.read("asset-building-kit", "3d-rails-red"), null);
+    await store.remove("asset-voxel-building-kit", "rails");
+    assertEquals([await syncKits2d(store, ["rails"]), (await store.readAll("asset-building-kit")).entries.length], [[], 0]);
   } finally {
     pipeline.stop();
     store.close();

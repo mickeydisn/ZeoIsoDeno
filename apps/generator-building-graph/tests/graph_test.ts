@@ -19,8 +19,8 @@ const all = [
 Deno.test("config graph: cottage_a reads its graph and its kits; the picture sheets of a kit reach the buildings", () => {
   const g = configGraph(all);
   const reads = g.reads.get("building-config/cottage_a")!;
-  for (const k of ["generator-building-graph/cottage", "asset-building-kit/house-timber", "asset-voxel-building-kit/house_timber"] as const) assert(reads.has(k), k);
-  const [sheet] = [...g.reads.get("asset-building-kit/house-timber")!];
+  for (const k of ["generator-building-graph/cottage", "asset-building-kit/3d-house_timber-timber", "asset-voxel-building-kit/house_timber"] as const) assert(reads.has(k), k);
+  const [sheet] = [...g.reads.get("asset-building-kit/3d-house_timber-timber")!];
   assert(g.downstream(sheet).includes("building-config/cottage_a"), sheet);
   assertEquals([...g.reads.get("generator-building-graph/cottage") ?? []], []);
 });

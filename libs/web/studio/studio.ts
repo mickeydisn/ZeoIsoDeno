@@ -17,7 +17,7 @@ import { configClient } from "../configClient.ts";
 import { h, isTyping, readLocal, warnBeforeUnload, writeLocal } from "../dom.ts";
 import { JsonHistory } from "../history.ts";
 import { fetchJson, jsonBody } from "../http.ts";
-import { askName, askSure, badge, type BadgeKind, button, section } from "./controls.ts";
+import { askName, askSure, badge, type BadgeKind, button, section, swatches } from "./controls.ts";
 import { buildingSteps, type StepId } from "./steps.ts";
 
 /** The buildings' routes (libs/server/building/buildings.ts), served by each tool. */
@@ -46,6 +46,18 @@ export interface Tool<T extends object> {
   group(name: string, conf: T): string;
   groups?: readonly string[];
   badge(name: string, conf: T): { label: string; kind: BadgeKind; title: string };
+  /** Buttons over the list, one row per question: only the files that answer the picked one are listed ("" lists all). */
+  filters?: { id: string; label: string; options: { value: string; label: string; title?: string }[]; of(name: string, conf: T): string }[];
+  /** The rows under a file: its sets of colours. */
+  parts?(name: string, conf: T): { name?: string; part: string; label: string; colors: string[] }[];
+  /** A file listed as a row under another one (its `parts`), not on its own. */
+  under?(name: string, conf: T): string | undefined;
+  /** Its name in the list, when not the file's. */
+  label?(name: string, conf: T): string;
+  /** Why this file cannot be changed here ("": it can). */
+  readOnly?(name: string, conf: T): string;
+  /** Once a file is saved, created or deleted. */
+  written?(name: string): Promise<unknown>;
   /** The files that need this one: it cannot be deleted. */
   users(name: string): string[];
   /** A name that cannot be deleted. */
@@ -76,6 +88,7 @@ export class Studio<T extends object> {
   private repaint: () => void = () => {};
   private readonly list = h("div", { class: "st-list" });
   private readonly aside = h("div");
+  private readonly filterRows = h("div", { class: "st-filters" });
   private readonly title = h("div", { class: "stage-h" });
   private readonly stage = h("div", { class: "st-stage" });
   private readonly right = h("aside", { class: "inspector" });
@@ -201,7 +214,17 @@ export class Studio<T extends object> {
     doc.saved = text, doc.rev = entry.rev;
     this.histories.get(name)?.seal();
     this.render();
+    await this.after(name);
     this.say(`${name} saved.`);
+  }
+
+  /** What follows a file written: read again, since it may change other files. */
+  private async after(name: string): Promise<void> {
+    if (!this.tool.written) return;
+    this.say(`${name}: drawing it…`);
+    await this.written(this.tool.written(name));
+    await this.load();
+    this.render();
   }
 
   private async written<R>(job: Promise<R>): Promise<R> {
@@ -221,6 +244,7 @@ export class Studio<T extends object> {
     this.docs.set(name, { conf: read, saved: JSON.stringify(read), rev: entry.rev });
     this.tool.files(this.lib)[name] = read;
     this.open(name);
+    await this.after(name);
     this.say(`${name} created.`);
   }
 
@@ -231,6 +255,7 @@ export class Studio<T extends object> {
     this.docs.delete(name);
     delete this.tool.files(this.lib)[name];
     this.open(this.names()[0] ?? "");
+    await this.after(name);
     this.say(`${name} deleted.`);
   }
 
@@ -241,12 +266,9 @@ export class Studio<T extends object> {
     this.render();
   }
 
-  /** Makes the 2D kit of a 3D kit in one set of colours; returns its name. */
-  async makeKit2d(kit: string, colors: string): Promise<string> {
-    const { made } = await fetchJson<{ made: string }>(`${API}/kit2d`, configClient.sign(jsonBody("POST", { kit, colors })));
-    await this.load();
-    this.render();
-    return made;
+  /** The 2D kits of a 3D kit follow it: one for each of its sets of colours. Returns their names. */
+  async syncKit2d(kit: string): Promise<string[]> {
+    return (await fetchJson<{ made: string[] }>(`${API}/kit2d`, configClient.sign(jsonBody("POST", { kit })))).made;
   }
 
   /** Runs a job that may fail: its error goes to the status line. */
@@ -274,6 +296,7 @@ export class Studio<T extends object> {
       h("div", { class: "workspace" },
         h("aside", { class: "sidebar" },
           h("div", { class: "list-tools" }, search, button("New", () => this.run(() => this.create(this.tool.blank(), `New ${this.tool.noun}`, "")), { title: `A new ${this.tool.noun}` })),
+          this.filterRows,
           this.list,
           this.aside),
         h("section", { class: "main" }, this.title, this.stage),
@@ -303,9 +326,20 @@ export class Studio<T extends object> {
 
   private renderList(): void {
     const { tool } = this, groups = new Map<string, string[]>();
+    const picked = (id: string) => String(this.prefs[`filter:${id}`] ?? "");
+    this.filterRows.replaceChildren(...(tool.filters ?? []).map((f) => {
+      const all = this.names().filter((n) => !tool.under?.(n, this.docs.get(n)!.conf)).map((n) => f.of(n, this.docs.get(n)!.conf)), count = (v: string) => v ? all.filter((x) => x === v).length : all.length;
+      return h("div", { class: "st-chips", attrs: { role: "group", "aria-label": f.label } }, ...[{ value: "", label: "All" }, ...f.options].map((o) => {
+        const b = h("button", { type: "button", title: "title" in o ? o.title : "", attrs: { "aria-pressed": String(picked(f.id) === o.value) } }, o.label, h("small", null, count(o.value)));
+        b.addEventListener("click", () => (this.setPrefs({ [`filter:${f.id}`]: o.value }), this.renderList()));
+        return b;
+      }));
+    }));
     for (const n of this.names()) {
       const { conf } = this.docs.get(n)!, g = tool.group(n, conf);
       if (this.query && !`${n} ${g}`.toLowerCase().includes(this.query)) continue;
+      if (tool.under?.(n, conf)) continue;
+      if (tool.filters?.some((f) => picked(f.id) && f.of(n, conf) !== picked(f.id))) continue;
       (groups.get(g) ?? groups.set(g, []).get(g)!).push(n);
     }
     const order = (g: string) => (tool.groups?.indexOf(g) ?? -1) + 1 || 1e3;
@@ -316,13 +350,17 @@ export class Studio<T extends object> {
       const el = h("details", { class: `folder disclose${g === mine ? " is-current" : ""}`, open: !!this.query || (shut[g] === undefined ? g === mine || groups.size < 8 : !shut[g]) },
         h("summary", null, g, h("span", { class: "count" }, names.length)),
         h("div", { class: "folder-items" }, ...names.map((n) => {
-          const b = tool.badge(n, this.docs.get(n)!.conf);
-          return h("button", { type: "button", class: `menu-item${n === this.current ? " is-active" : ""}`, title: n, dataset: { name: n } },
-            h("span", { class: "name" }, n), this.dirty(n) && h("span", { class: "dirty-dot", title: "Unsaved changes" }), badge(b.label, b.kind, b.title));
+          const conf = this.docs.get(n)!.conf, b = tool.badge(n, conf), parts = tool.parts?.(n, conf) ?? [];
+          const row = h("button", { type: "button", class: `menu-item${n === this.current || parts.some((p) => p.name === this.current) ? " is-active" : ""}`, title: n, dataset: { name: n } },
+            h("span", { class: "name" }, tool.label?.(n, conf) ?? n), this.dirty(n) && h("span", { class: "dirty-dot", title: "Unsaved changes" }), badge(b.label, b.kind, b.title));
+          if (parts.length < 2) return row;
+          return h("div", { class: "st-kit" }, row, h("div", { class: "st-parts" }, ...parts.map((p) =>
+            h("button", { type: "button", class: (p.name ?? n) === this.current && p.part === this.part ? "is-active" : "", title: `${n}, colours: ${p.label}`, dataset: { name: p.name ?? n, part: p.part } }, swatches(p.colors.slice(0, 4)), p.label))));
         })));
       el.querySelector("summary")!.addEventListener("click", () => this.setPrefs({ shut: { ...shut, [g]: el.open } }));
       return el;
     }));
+    if (!groups.size) this.list.replaceChildren(h("p", { class: "empty" }, `No ${tool.noun} here.`));
     if (this.list.parentElement) this.list.parentElement.scrollTop = top;
     this.aside.replaceChildren(...[tool.aside?.()].filter((n): n is Node => !!n));
 
@@ -336,12 +374,12 @@ export class Studio<T extends object> {
   }
 
   private fileSection(): HTMLElement {
-    const { tool, current } = this, users = tool.users(current);
-    const why = current === tool.locked ? "It is always there" : users.length ? `Used by ${users.join(", ")}` : "";
+    const { tool, current } = this, users = tool.users(current), made = tool.readOnly?.(current, this.conf);
+    const why = made ? made : current === tool.locked ? "It is always there" : users.length ? `Used by ${users.join(", ")}` : "";
     return section("secFile", "File", "", false,
       h("p", { class: "hint st-note" }, `iso-config/${tool.domain}/${current}.json`),
       h("div", { class: "btn-row" },
-        button("Duplicate", () => this.run(() => this.create(structuredClone(this.conf), `Duplicate ${current}`, `${current}-copy`))),
+        !made && button("Duplicate", () => this.run(() => this.create(structuredClone(this.conf), `Duplicate ${current}`, `${current}-copy`))),
         button("Drop changes", () => this.run(() => this.revert()), { disabled: !this.dirty(current) }),
         button("Delete", () => this.run(() => this.remove()), { class: "danger", disabled: !!why, title: why })));
   }
@@ -350,7 +388,7 @@ export class Studio<T extends object> {
     warnBeforeUnload(() => [...this.docs.keys()].some((n) => this.dirty(n)));
     this.list.addEventListener("click", (e) => {
       const b = (e.target as Element).closest<HTMLElement>("[data-name]");
-      if (b) this.open(b.dataset.name!);
+      if (b) this.open(b.dataset.name!, b.dataset.part ?? "");
     });
     addEventListener("hashchange", () => {
       const [name, part] = location.hash.slice(1).split("/").map(decodeURIComponent);

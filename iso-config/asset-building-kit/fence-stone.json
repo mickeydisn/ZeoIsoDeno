@@ -20,6 +20,5 @@
       ],
       "pick": "building"
     }
-  },
-  "from": { "kit": "fence_stone" }
+  }
 }

@@ -1,6 +1,6 @@
 /**
- * The Graph section, first of the right menu: the files of iso-config/generator-building-graph/, one row each with the
- * buildings that use it, Open and Delete (asks to confirm in place); "Save as new graph" copies the open one.
+ * The Graph section, first of the right menu: a select with the files of iso-config/generator-building-graph/, the
+ * buildings that use the open one, Delete (asks to confirm in place); "Save as new graph" copies the open one.
  * default (or the file of the page's #<name>) is opened at start; default cannot be deleted.
  * Also drives the header: Reload, Revert, Save (Ctrl+S) and the status line.
  */
@@ -97,20 +97,23 @@ export class FilesPanel {
   }
 
   private render(): void {
-    const rows = this.graphs.map(({ name, buildings }) => {
-      const open = name === this.current, f = esc(name), n = buildings.length;
-      const used = `<span class="small" title="${esc(buildings.join(", "))}">${n ? `${n} use${n > 1 ? "s" : ""}` : "not used"}</span>`;
-      const locked = name === TEMPLATE_NAME ? "the default graph is always there" : n ? `used by ${buildings.join(", ")}` : "";
-      const actions = this.confirming === name
-        ? `<span class="small">Delete ${f}?</span> <button data-cf-yes="${f}" class="danger solid">Yes, delete</button> <button data-cf-no>No</button>`
-        : `${open ? "" : `<button data-cf-open="${f}">Open</button>`}<button data-cf-del="${f}"${
-          locked ? ` disabled title="${esc(locked)}"` : ` title="delete this graph"`
-        }>Delete</button>`;
-      return `<li class="${open ? "cur" : ""}"><span class="cf-name">${f} ${used}</span><span class="cf-act">${actions}</span></li>`;
-    }).join("");
-    this.root.innerHTML = `<ul class="cf-list">${rows || `<li class="small">No graph.</li>`}</ul>
+    const option = ({ name, buildings: b }: GraphInfo) =>
+      `<option value="${esc(name)}"${name === this.current ? " selected" : ""}>${esc(name)} (${b.length ? `${b.length} building${b.length > 1 ? "s" : ""}` : "not used"})</option>`;
+    const real = this.graphs.filter((g) => !g.name.startsWith("_")), presets = this.graphs.filter((g) => g.name.startsWith("_"));
+    const open = this.graphs.find((g) => g.name === this.current), users = open?.buildings ?? [];
+    const locked = !open ? "no graph is open" : open.name === TEMPLATE_NAME ? "the default graph is always there" : users.length ? "used by buildings" : "";
+    this.root.innerHTML = `<label class="field">Graph
+        <select id="cf-open">${open ? "" : `<option value="" selected>Pick a graph</option>`}
+          <optgroup label="Graphs">${real.map(option).join("")}</optgroup>
+          <optgroup label="Presets of one layer">${presets.map(option).join("")}</optgroup>
+        </select></label>
+      <p class="small">${users.length ? `Used by ${users.map((n) => `<a href="/building-config/#${encodeURIComponent(n)}">${esc(n)}</a>`).join(", ")}` : "No building uses it."}</p>
       <p class="help">A graph is shared: saving it changes every building that uses it. Weights and steps set in a building stay its own.</p>
-      <div class="btn-row"><button id="cf-new" title="copy the open graph into a new file">Save as new graph…</button></div>`;
+      <div class="btn-row">${
+      this.confirming && open
+        ? `<span class="small">Delete ${esc(open.name)}?</span> <button data-cf-yes="${esc(open.name)}" class="danger solid">Yes, delete</button> <button data-cf-no>No</button>`
+        : `<button id="cf-new" title="copy the open graph into a new file">Save as new graph…</button> <button id="cf-del"${locked ? ` disabled title="${esc(locked)}"` : ` title="delete this graph"`}>Delete</button>`
+    }</div>`;
     this.update(this.ctx.state.cfg);
   }
 
@@ -223,14 +226,16 @@ export class FilesPanel {
         save();
       }
     });
+    this.root.addEventListener("change", (e) => {
+      const el = e.target as HTMLSelectElement;
+      if (el.id !== "cf-open" || !el.value) return;
+      if (this.dirty && !confirm("Discard the unsaved changes?")) return this.render();
+      this.confirming = "";
+      run(() => this.load(el.value));
+    });
     delegate(this.root, "click", {
-      "[data-cf-open]": (el) =>
-        run(async () => {
-          if (this.dirty && !confirm("Discard the unsaved changes?")) return;
-          await this.load(el.dataset.cfOpen!);
-        }),
-      "[data-cf-del]": (el) => {
-        this.confirming = el.dataset.cfDel!;
+      "#cf-del": () => {
+        this.confirming = this.current;
         this.render();
       },
       "[data-cf-yes]": (el) => {

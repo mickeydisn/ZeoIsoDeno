@@ -5,20 +5,12 @@
   "game": true,
   "graph": "bastion",
   "layers": {
-    "0": { "kit": "yard-frontier", "kit3d": { "kit": "yard_frontier", "variants": 4 } },
-    "H2": {
-      "kit": "house-frontier-2",
-      "tint": "#H340_S150_C100_B95",
-      "kit3d": { "kit": "house_frontier", "colors": "frontier", "storeys": "auto", "variants": 3 }
-    },
-    "F": { "kit": "fence-tech", "tint": "#H340_S150_C100_B95", "kit3d": { "kit": "fence_frontier" } },
-    "F2": { "kit": "fence-tech", "tint": "#H340_S150_C100_B95", "kit3d": { "kit": "fence_frontier", "overrides": { "height": 0.52 } } },
-    "H": {
-      "kit": "house-frontier",
-      "tint": "#H340_S150_C100_B95",
-      "kit3d": { "kit": "house_frontier", "colors": "frontier-2", "storeys": "auto", "variants": 3 }
-    },
-    "CL": { "kit": "corridor-frontier", "tint": "#H340_S150_C100_B95", "kit3d": { "kit": "corridor_frontier" } }
+    "0": { "kit3d": { "kit": "yard_frontier" } },
+    "H2": { "kit3d": { "kit": "house_frontier", "colors": "frontier", "storeys": 2 } },
+    "F": { "kit3d": { "kit": "fence_panel", "colors": "frontier" } },
+    "F2": { "kit3d": { "kit": "fence_panel", "colors": "frontier" } },
+    "H": { "kit3d": { "kit": "house_frontier", "colors": "frontier-2" } },
+    "CL": { "kit3d": { "kit": "corridor_panel", "colors": "frontier" } }
   },
   "growth": {
     "phases": [

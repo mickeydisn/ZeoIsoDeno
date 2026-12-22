@@ -5,12 +5,13 @@
   "game": true,
   "graph": "default",
   "layers": {
-    "0": { "kit": "yard-townhouse-a-2", "kit3d": { "kit": "yard_garden", "variants": 4 } },
-    "F": { "kit": "fence-townhouse-a", "kit3d": { "kit": "fence_mesh" } },
+    "0": { "kit3d": { "kit": "yard_garden" } },
+    "F": { "kit3d": { "kit": "fence_mesh" } },
     "FP": { "kit": "yard-townhouse-a" },
-    "CL": { "kit": "corridor-townhouse-a", "kit3d": { "kit": "corridor_panel" } },
-    "H": { "kit": "house-townhouse-a", "kit3d": { "kit": "house_panel", "storeys": "auto" } }
+    "CL": { "kit3d": { "kit": "corridor_panel" } },
+    "H": { "kit3d": { "kit": "house_panel", "storeys": 2 } }
   },
+  "tiles": { "HouseSingle": { "look3d": { "storeys": 1 } } },
   "growth": {
     "phases": [
       { "kind": "grow", "count": 40, "target": "H", "bias": "reach", "targetFirst": true },

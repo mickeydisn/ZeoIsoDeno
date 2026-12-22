@@ -61,13 +61,10 @@ export function checkKit(raw: unknown): { conf: KitConf; problems: string[] } {
     if (!NAME_RE.test(name)) problems.push(`colors: bad name "${name}"`);
     else colors[name] = checkLookPalette(c, `colors.${name}`, problems) ?? {};
   }
-  const in2d = Array.isArray(src.in2d) ? src.in2d.filter((c): c is string => typeof c === "string" && (c === "own" || !!colors[c])) : [];
-  if (src.in2d !== undefined && (!Array.isArray(src.in2d) || in2d.length !== src.in2d.length)) problems.push('in2d: names of colors, or "own"');
   const params = checkTree(src.params, arch?.defaults, "params", problems);
   const conf: KitConf = { version: VOXEL_BUILDING_CONF_VERSION, archetype, style: "lowpoly", description, palette, params };
   if (Object.keys(materials).length) conf.materials = materials;
   if (Object.keys(colors).length) conf.colors = colors;
-  if (in2d.length) conf.in2d = in2d;
   return { conf, problems };
 }
 
@@ -87,7 +84,6 @@ export function formatKit(conf: KitConf): string {
     ...(conf.colors && Object.keys(conf.colors).length
       ? [`${IND}"colors": {\n${Object.entries(conf.colors).map(([n, p]) => `${IND}${IND}${JSON.stringify(n)}: ${Object.keys(p).length ? inlinePalette(p) : "{}"}`).join(",\n")}\n${IND}},`]
       : []),
-    ...(conf.in2d?.length ? [`${IND}"in2d": ${JSON.stringify(conf.in2d)},`] : []),
     `${IND}"params": ${formatTree(conf.params, arch?.defaults, 1)}`,
     "}",
   ].join("\n") + "\n";

@@ -25,6 +25,28 @@
         }
       ]
     },
+    "door": {
+      "variants": [
+        {
+          "weight": 2,
+          "assets": [
+            { "key": "Walk-Door_000", "keyR": 0, "h": 0 },
+            { "key": "Wall-B_004", "keyR": 0, "h": 1 },
+            { "key": "Roof-B_005", "keyR": 2, "h": 2 }
+          ],
+          "name": "two floors"
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "Walk-Door_002", "keyR": 0, "h": 0 },
+            { "key": "Wall-B_000", "keyR": 0, "h": 1 },
+            { "key": "Roof-B_005", "keyR": 2, "h": 2 }
+          ],
+          "name": "two floors plain"
+        }
+      ]
+    },
     "corner": {
       "variants": [
         {

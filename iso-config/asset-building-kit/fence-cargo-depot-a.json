@@ -15,6 +15,5 @@
         { "weight": 1, "assets": [{ "key": "Fence-B_003", "keyR": 1, "h": 0 }], "name": "slats" }
       ]
     }
-  },
-  "from": { "kit": "fence_rails" }
+  }
 }

@@ -8,6 +8,5 @@
     "turn": { "variants": [{ "weight": 1, "assets": [{ "key": "corridor_corner", "keyR": 3, "h": 0 }] }] },
     "junction": { "variants": [{ "weight": 1, "assets": [{ "key": "corridor_split", "keyR": 1, "h": 0 }] }] },
     "entrance": { "variants": [{ "weight": 1, "assets": [{ "key": "TunnelDoor_001", "keyR": 3, "h": 0 }] }] }
-  },
-  "from": { "kit": "corridor_panel" }
+  }
 }

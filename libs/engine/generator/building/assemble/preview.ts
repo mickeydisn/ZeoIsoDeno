@@ -31,5 +31,5 @@ export function kitPreview(
     layers: { [layer]: wear },
   };
   const flat = assembleBuilding("preview", recipe, parts), solid = assembleLook("preview", recipe, parts);
-  return { config: flat.config, look: solid.look, problems: [...flat.problems, ...solid.problems] };
+  return { config: flat.config, look: solid.look, problems: wear.kit3d ? solid.problems : flat.problems };
 }

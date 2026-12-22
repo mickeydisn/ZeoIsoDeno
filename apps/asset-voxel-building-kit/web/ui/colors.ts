@@ -26,7 +26,6 @@ export function colorsSection(s: S): HTMLElement {
     return b;
   };
   const users = Object.entries(s.lib.recipes).filter(([, b]) => Object.values(b.layers).some((l) => l.kit3d?.kit === s.current && l.kit3d.colors === set)).map(([n]) => n);
-  users.push(...Object.entries(s.lib.parts.kits).filter(([, k]) => k.from?.kit === s.current && k.from.colors === set).map(([n]) => `2D kit ${n}`));
 
   /** Writes the colours of a role in the open set (undefined: as the kit's own, or as the recipe's). */
   const write = (role: string, colors: string[] | undefined, key?: string) =>
@@ -62,7 +61,5 @@ export function colorsSection(s: S): HTMLElement {
     set ? button(`Delete the set "${set}"`, () => s.edit((k) => {
       delete k.colors![set];
       if (!Object.keys(k.colors!).length) delete k.colors;
-      k.in2d = k.in2d?.filter((n) => n !== set);
-      if (!k.in2d?.length) delete k.in2d;
     }), { class: "danger", disabled: users.length > 0, title: users.length ? `Used by ${users.join(", ")}` : "" }) : null);
 }

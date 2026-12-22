@@ -11,6 +11,5 @@
         { "weight": 3, "assets": [] }
       ]
     }
-  },
-  "from": { "kit": "yard_garden" }
+  }
 }
