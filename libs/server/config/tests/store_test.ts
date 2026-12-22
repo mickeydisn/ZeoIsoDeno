@@ -1,10 +1,6 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { ConfigBus } from "@iso-engine/config/bus.ts";
-import {
-  affecting,
-  downstreamOf,
-  upstreamOf,
-} from "@iso-engine/config/pipeline.ts";
+import { affecting, downstreamOf, upstreamOf } from "@iso-engine/registry/domains.ts";
 import type { ConfigChange } from "@iso-engine/config/types.ts";
 import { formatAssetConf } from "../../assetConfigFiles.ts";
 import { MAP_FILES } from "@iso-engine/generator/map/types.ts";
@@ -65,7 +61,7 @@ Deno.test("pipeline: upstream and downstream of a domain", () => {
 });
 
 Deno.test("bus: filters by domain, name and pipeline; resync reaches everyone", () => {
-  const bus = new ConfigBus();
+  const bus = new ConfigBus(affecting);
   const got: string[] = [];
   bus.on({ domain: "asset-manager" }, (c) => got.push(`domain:${c.name}`));
   bus.on(

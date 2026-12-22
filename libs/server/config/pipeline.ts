@@ -24,7 +24,7 @@ import {
 import { cleanRel } from "@iso-engine/core/path.ts";
 import { isFixedName } from "@iso-engine/asset/fixedSheet.ts";
 import { summarize } from "@iso-engine/asset/composer/summary.ts";
-import { CONFIG_DOMAIN_IDS } from "@iso-engine/config/pipeline.ts";
+import { CONFIG_DOMAIN_IDS } from "@iso-engine/registry/domains.ts";
 import {
   type ConfigGraph,
   type ConfigKey,

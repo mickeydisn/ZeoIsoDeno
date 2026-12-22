@@ -25,11 +25,9 @@
  */
 import { type Context, Router } from "https://deno.land/x/oak/mod.ts";
 import {
-  CONFIG_DOMAIN_IDS,
-  CONFIG_DOMAINS,
   type ConfigDomainId,
-  isConfigDomain,
 } from "@iso-engine/config/pipeline.ts";
+import { CONFIG_DOMAIN_IDS, CONFIG_DOMAINS, domainInfo, isConfigDomain } from "@iso-engine/registry/domains.ts";
 import {
   CONFIG_API,
   CONFIG_CLIENT_HEADER,
@@ -210,7 +208,7 @@ export function configRoutes(
         return fail(
           ctx,
           404,
-          `${CONFIG_DOMAINS[domain].dir}/${ctx.params.name} not found`,
+          `${domainInfo(domain).dir}/${ctx.params.name} not found`,
         );
       }
       ctx.response.headers.set("Cache-Control", "no-store");
