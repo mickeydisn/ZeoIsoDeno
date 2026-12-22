@@ -5,8 +5,8 @@
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { tileRoof, timberHouse } from "./bourg.ts";
 import { rock, rod, rope } from "./camp.ts";
-import { barrel, box, cyl, ground, post, sack, smoke } from "./hameau_outils.ts";
-import { type AgePiece, awning, crate, jar, stock, stoneBlock, wheel } from "./age_tools.ts";
+import { barrel, box, cyl, ground, post, sack, smoke } from "./hameauOutils.ts";
+import { type AgePiece, awning, crate, jar, stock, stoneBlock, wheel } from "./ageTools.ts";
 
 /** Pulley maker: a tall gantry with two big pulley wheels lifting a crate; small pulleys in rows. */
 const poulieur: AgePiece = (_rng, _hr, fill) => {

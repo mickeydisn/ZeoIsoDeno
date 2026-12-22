@@ -26,23 +26,16 @@ const byProducts = (w: WorkshopDef) => (w.byCap === undefined ? [] : w.out.slice
 /** The share of a heap from which the player is warned. */
 const NEAR = 0.8;
 
-/** Has the player built a workshop that uses this by-product? Without one, it stops nobody. */
+/** Has the player built a workshop that uses this by-product? Without one, there is nothing to warn of. */
 function hasOutlet(s: GameState, rules: Rules, item: string): boolean {
   return s.placed.some((p) => p.built && !isOff(p) && buildOf(rules, p.build)?.workshop?.aux?.item === item);
 }
 
-/** The by-product whose heap has no room for one more batch and can be used somewhere, or null. */
-export const fullByProduct = (s: GameState, rules: Rules, p: Placed, w: WorkshopDef): string | null =>
-  byProducts(w).find((o) => amountOf(p.by ?? [], o.id) + o.n > w.byCap! && hasOutlet(s, rules, o.id))?.id ?? null;
-
-/** Does the output stock (the by-products are apart) have room for one more batch? */
-function mainRoom(p: Placed, w: WorkshopDef): boolean {
+/** Is there room for one more batch? The by-products are apart: a full heap never stops a chain, what is over is lost (see `heap`). */
+export function outputRoom(p: Placed, w: WorkshopDef): boolean {
   const main = w.byCap === undefined ? w.out : w.out.slice(0, 1);
   return stockTotal(p) + main.reduce((n, o) => n + o.n, 0) <= w.outCap;
 }
-
-/** Is there room for one more batch, the by-products included? */
-export const outputRoom = (s: GameState, rules: Rules, p: Placed, w: WorkshopDef) => mainRoom(p, w) && fullByProduct(s, rules, p, w) === null;
 
 /** The inputs one batch takes now: with enough of the extra input (`aux`), it replaces one piece of another. */
 function batchOf(p: Placed, w: WorkshopDef): Stack[] {
@@ -98,7 +91,7 @@ export function stepWorkshops(c: Ctx, dt: number) {
       if (p.cycle === undefined) {
         if (p.enough) break; // enough in the reserves: no new batch (the one that runs is finished)
         // start a batch: everything must be there, and room for the result
-        if (missingInput(p, w) !== null || !outputRoom(c.s, c.rules, p, w)) break;
+        if (missingInput(p, w) !== null || !outputRoom(p, w)) break;
         for (const need of batchOf(p, w)) {
           p.input = p.input.map((x) => x.id === need.id ? { id: x.id, n: x.n - need.n } : x).filter((x) => x.n > 0);
           used(c, need.id, need.n, p.id);
@@ -135,7 +128,7 @@ function linkedDepots(s: GameState, rules: Rules, id: number, routeOf: RouteFn):
   return s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot" && routeOf(s, id, d.id));
 }
 
-type RouteFn = (s: GameState, a: number, b: number) => Point[] | null;
+export type RouteFn = (s: GameState, a: number, b: number) => Point[] | null;
 
 /**
  * Why a workshop does not work now, or null when it works (or is about to: its worker is on the way).
@@ -158,13 +151,9 @@ export function workshopWhy(s: GameState, rules: Rules, p: Placed, routeOf: Rout
   if (dark?.code === "no_power") return dark;
   if (p.cycle !== undefined) return null; // a batch is running
   if (p.enough) return why("enough_stock");
-  if (!outputRoom(s, rules, p, w)) {
+  if (!outputRoom(p, w)) {
     // full: because no linked reserve takes what it makes, or only because the carriers are late
     const linked = s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot" && routeOf(s, p.id, d.id));
-    // what stops it: the full by-product if that is the cause, else anything that waits there
-    // a by-product never goes to a reserve: only what uses it empties its heap
-    const by = mainRoom(p, w) ? fullByProduct(s, rules, p, w) : null;
-    if (by !== null) return why("byproduct_full", { item: rules.items.find((i) => i.id === by)?.name ?? by });
     const waiting = p.store;
     if (linked.length && waiting.every((st) => !linked.some((d) => accepts(d, st.id)))) return why("nowhere_to_store");
     // the reserves that take it are all full: say what fills the first of them

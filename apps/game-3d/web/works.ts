@@ -24,11 +24,11 @@ import { flowsNow } from "../../../libs/web/gameUi/flowsNow.ts";
 import { colorOf } from "../../../libs/web/gameUi/icons.ts";
 import { CAPSULE_SMOKE } from "@iso-engine/generator/voxelBuilding/kits/camp_capsule.ts";
 import { type Box, type Disc, pushOut, type Solids } from "@iso-game/3d/solids.ts";
-import { pathStrength } from "../../../libs/web/gameUi/trails.ts";
+import { PathSheet } from "./pathSheet.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
 import { FLAG_SIZE, flagMaterial } from "./flags.ts";
 import { lookOf } from "../../../libs/web/gameUi/status.ts";
-import { ASPHALT_AGE, eraModel } from "../../../libs/web/gameUi/build/eraLook.ts";
+import { eraModel } from "../../../libs/web/gameUi/build/eraLook.ts";
 import { touches } from "../../../libs/web/gameUi/routing.ts";
 import { BuildingModels } from "./buildingGeometry.ts";
 import { Crowd, speciesOf } from "./folk.ts";
@@ -37,7 +37,6 @@ import { citizenTrade, type Trade } from "@iso-engine/game/trades.ts";
 /** Steepest ground under a building, from its lowest to its highest corner (3D units). */
 const MAX_SLOPE = 0.75;
 /** Points per tile side of the drawn paths. */
-const FINE = 5;
 
 /** The camp's three kinds of huts: building number `n` gets one, always the same. */
 const HUTS = ["hutte", "hutte_tipi", "hutte_mammouth"];
@@ -91,15 +90,6 @@ function flat(color: number, opacity: number): THREE.Mesh {
   return m;
 }
 
-/** The cobbles are the slices of wood, turned to stone: pale (`light` 1.9), or dark asphalt in the last ages. */
-function greyed(g: THREE.BufferGeometry, light: number): void {
-  const col = g.getAttribute("color") as THREE.BufferAttribute | undefined;
-  for (let i = 0; col && i < col.count; i++) {
-    const l = Math.min(1, (col.getX(i) * 0.3 + col.getY(i) * 0.59 + col.getZ(i) * 0.11) * light);
-    col.setXYZ(i, l, l * 1.01, l * 1.02);
-  }
-}
-
 export class Works {
   private eye = new THREE.Matrix4();
   private view = new THREE.Frustum();
@@ -130,10 +120,8 @@ export class Works {
   /** Les cases de terre du tracé à venir : à plat, en bleu (les rondins ne servent qu'aux ponts). */
   private goodCells = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0x5aa9ff, transparent: true, opacity: 0.55, depthTest: false, depthWrite: false, side: THREE.DoubleSide }));
   private linkBox = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x5bd66b, depthTest: false, transparent: true }));
-  private paths: THREE.Mesh | null = null;
-  private logs: THREE.Group | null = null;
-  private pathKey = "";
-  private pathEpoch = "";
+  private flagsAt = 0;
+  private sheet?: PathSheet;
   private clock = 0;
   private ticks = 0;
   private world: ChunkWorld;
@@ -319,8 +307,13 @@ export class Works {
 
   /** Shows `s`: call it often, only what changed is drawn again. */
   sync(s: GameState, rules: Rules): void {
+    const before = this.shown.size;
     this.syncBuildings(s, rules);
-    this.syncPaths(s);
+    (this.sheet ??= new PathSheet(this.group as never, this.world, this.scene.effects.shadows)).sync(s);
+    // the flags read the flows of the whole village: once a second is enough, at once when a building comes or goes
+    const now = performance.now();
+    if (this.shown.size === before && now - this.flagsAt < 1000) return;
+    this.flagsAt = now;
     this.syncLights(s, rules);
   }
 
@@ -384,86 +377,6 @@ export class Works {
     this.shown.delete(id);
   }
 
-  /** The paths: a fine sheet over the ground, opaque where people walk, its edge soft and uneven. */
-  private syncPaths(s: GameState): void {
-    const keys = Object.keys(s.paths), key = `${woodStyle()} ${s.age >= ASPHALT_AGE} ${keys.map((k) => `${k}:${s.paths[k]}`).join(" ")}`;
-    // the ground may be drawn again with more detail: the sheet follows it
-    const epoch = `${this.world.plantsEpoch}`;
-    if (key === this.pathKey && (epoch === this.pathEpoch || !keys.length)) return;
-    this.pathKey = key;
-    this.pathEpoch = epoch;
-    if (this.paths) {
-      this.group.remove(this.paths);
-      this.paths.geometry.dispose();
-      this.paths = null;
-    }
-    if (this.logs) {
-      this.group.remove(this.logs);
-      for (const o of this.logs.children as THREE.Mesh[]) o.geometry.dispose();
-      this.logs = null;
-    }
-    if (!keys.length) return;
-    const on = (x: number, y: number) => !!s.paths[tileKey(x, y)];
-    // the earth stops at the banks
-    const earth = (x: number, y: number) => on(x, y) && !s.bridges?.[tileKey(x, y)];
-    const near = new Set<string>();
-    for (const k of keys) {
-      const [x, y] = k.split(",").map(Number);
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) near.add(tileKey(x + dx, y + dy));
-    }
-    const pos: number[] = [], col: number[] = [], index: number[] = [];
-    for (const k of near) {
-      const [x, y] = k.split(",").map(Number);
-      const first = pos.length / 3, a: number[] = [];
-      for (let j = 0; j <= FINE; j++) {
-        for (let i = 0; i <= FINE; i++) {
-          const px = x + i / FINE, pz = y + j / FINE;
-          a.push(pathStrength(px, pz, earth));
-          pos.push(px, (this.world.groundAt(px, pz)?.y ?? 0) + 0.035, pz);
-        }
-      }
-      if (!a.some((v) => v > 0)) {
-        pos.length = first * 3;
-        continue;
-      }
-      for (let i = 0; i < a.length; i++) {
-        col.push(1, 1, 1, a[i]);
-      }
-      for (let j = 0; j < FINE; j++) {
-        for (let i = 0; i < FINE; i++) {
-          const v = first + j * (FINE + 1) + i;
-          index.push(v, v + FINE + 1, v + 1, v + 1, v + FINE + 1, v + FINE + 2);
-        }
-      }
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 4));
-    g.setIndex(index);
-    g.computeVertexNormals();
-    this.paths = new THREE.Mesh(g, PATH_MATERIAL);
-    this.paths.receiveShadow = true;
-    this.paths.renderOrder = 1;
-    this.group.add(this.paths);
-    const tiles = keys.map((k) => k.split(",").map(Number)).map(([x, y]) => ({ x, y }));
-    // wood over the trodden earth; over water, a bridge (no earth under it)
-    const over = (x: number, y: number) => !!s.bridges?.[tileKey(x, y)];
-    // the dirt track is the earth alone; planks and cobbles lie on it (a bridge is always built)
-    const logs = new THREE.Group();
-    for (const stone of [false, true]) {
-      const laid = (x: number, y: number) => {
-        const v = s.paths[tileKey(x, y)];
-        return !!v && (stone ? v === "stone" : v === true || (v === "earth" && over(x, y)));
-      };
-      const part = woodPaths(tiles.filter((t) => laid(t.x, t.y)), laid, (x, z) => this.world.groundAt(x, z)?.y ?? 0, over, this.scene.effects.shadows, stone ? "paves" : undefined);
-      if (!part) continue;
-      if (stone) for (const o of part.children as THREE.Mesh[]) greyed(o.geometry, s.age >= ASPHALT_AGE ? 0.45 : 1.9);
-      logs.add(...part.children);
-    }
-    this.logs = logs.children.length ? logs : null;
-    if (this.logs) this.group.add(this.logs);
-  }
-
   /** Un fanion au coin nord-est de chaque poste, atelier, réserve bloquée et chantier. Son humeur vient de `lookOf`. */
   private syncLights(s: GameState, rules: Rules): void {
     const want = new Map<number, { look: NonNullable<ReturnType<typeof lookOf>>; key: string }>();
@@ -506,6 +419,7 @@ export class Works {
   // ---------- each frame ----------
 
   update(dt: number, s: GameState, rules: Rules): void {
+    this.sheet?.step();
     this.huts = s.placed.filter((p) => p.built && rules.builds.find((b) => b.id === p.build)?.houses).map((p) => ({
       x0: Math.min(...p.cells.map((c) => c.x)) + 0.3, z0: Math.min(...p.cells.map((c) => c.y)) + 0.3,
       x1: Math.max(...p.cells.map((c) => c.x)) + 0.7, z1: Math.max(...p.cells.map((c) => c.y)) + 0.7,
@@ -662,53 +576,19 @@ export class Works {
     this.walkers.clear();
     for (const m of this.lights.values()) this.group.remove(m);
     this.lights.clear();
-    if (this.paths) {
-      this.group.remove(this.paths);
-      this.paths.geometry.dispose();
-      this.paths = null;
-    }
-    if (this.logs) {
-      this.group.remove(this.logs);
-      for (const o of this.logs.children as THREE.Mesh[]) o.geometry.dispose();
-      this.logs = null;
-    }
-    this.pathKey = "";
+    this.sheet?.clear();
     this.fires.set([]);
     this.ghost(null);
     this.showRoute(null);
   }
 }
 
-/** Les rondins fantômes du tracé : bleus, un peu transparents, vus à travers les arbres. */
-const GHOST_LOGS = new THREE.MeshBasicMaterial({ color: 0x5aa9ff, transparent: true, opacity: 0.8, depthTest: false });
-
 /** The gesture of a citizen at its post. */
 const WORK = "Pickup";
 const LOAD_GEO = new THREE.IcosahedronGeometry(0.2, 1);
-/** The camp's trodden earth: stains, worn patches, pebbles, and a ragged darker edge (as the roads of groundFx.ts). */
-const PATH_MATERIAL = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-PATH_MATERIAL.onBeforeCompile = (sh) => {
-  sh.uniforms.uEarth = { value: new THREE.Color(PALETTE.road.earth) };
-  sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vPlace;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPlace = position.xz;");
-  sh.fragmentShader = sh.fragmentShader
-    .replace("#include <common>", `#include <common>
-varying vec2 vPlace;
-uniform vec3 uEarth;
-float pHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float pNoise(vec2 p) {
-  vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(pHash(i), pHash(i + vec2(1.0, 0.0)), u.x), mix(pHash(i + vec2(0.0, 1.0)), pHash(i + vec2(1.0, 1.0)), u.x), u.y);
-}`)
-    .replace("#include <color_fragment>", `
-  vec2 t = vPlace;
-  float edge = vColor.a + (pNoise(t * 5.0) - 0.5) * 0.22 + (pNoise(t * 17.0) - 0.5) * 0.12;
-  vec3 e = uEarth * (0.82 + 0.36 * (pNoise(t * 1.3) * 0.6 + pNoise(t * 4.7 + 3.0) * 0.4));
-  e *= 1.0 + (pNoise(t * 26.0) - 0.5) * 0.26;
-  e *= 1.0 - 0.16 * smoothstep(0.55, 0.75, pNoise(t * 2.3 + 40.0) * 0.6 + pNoise(t * 6.1 + 13.0) * 0.4);
-  e = mix(e, uEarth * 0.6, (1.0 - smoothstep(0.53, 0.6, edge)) * 0.85);
-  diffuseColor.rgb = e;
-  diffuseColor.a = smoothstep(0.47, 0.52, edge);`);
-};
+
+/** Les rondins fantômes du tracé : bleus, un peu transparents, vus à travers les arbres. */
+const GHOST_LOGS = new THREE.MeshBasicMaterial({ color: 0x5aa9ff, transparent: true, opacity: 0.8, depthTest: false });
 
 function geometryOf(m: BuildingMesh): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();

@@ -236,7 +236,7 @@ export class ChunkWorld extends ChunkQueries {
     if (this.overviewDone) this.build();
     if (this.ghost && this.chunks.every((c) => c.shown)) this.dropGhost();
     this.cull();
-    this.fusion.update(this.chunks, performance.now() / 1000);
+    this.fusion.update(this.chunks, performance.now() / 1000, this.frustum);
     // what moves: the wind in the vegetation, the mist
     const t = performance.now() / 1000;
     this.flora.tick(t);
@@ -315,6 +315,8 @@ export class ChunkWorld extends ChunkQueries {
 
     c.shown = mod;
     c.dirty = false;
+    // only near ground moves what is laid on it: a far chunk drawn again changes nothing under a path
+    if (mod === 1) this.groundEpoch++;
     this.drawPlants(c);
     this.freeMist(c);
     this.drawMist(c);

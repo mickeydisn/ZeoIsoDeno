@@ -67,7 +67,7 @@ export function cloneForTick(s: GameState): GameState {
   if (s.offer) out.offer = [...s.offer];
   if (s.ordersDone) out.ordersDone = [...s.ordersDone];
   if (s.traffic) out.traffic = { ...s.traffic };
-  if (s.planted) out.planted = { ...s.planted }; // an entry is replaced, never changed
+  // `planted` is shared: the nurseries replace the whole list, they never change it (its index is kept, see nourriture.ts)
   if (s.trips) out.trips = [...s.trips];
   // machines: the lines of belt are replaced, never changed
   if (s.belts) out.belts = [...s.belts];

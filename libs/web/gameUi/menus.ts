@@ -241,6 +241,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   function openSetup(): void {
     setup.replaceChildren(newGameScreen({
       difficulties: jeu.rules?.difficulties ?? [],
+      skills: jeu.rules?.skills,
       look: readLook(store, worldId()),
       bodies: jeu.bodies,
       portrait: (look) => jeu.portrait(look),

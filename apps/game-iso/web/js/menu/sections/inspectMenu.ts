@@ -1,4 +1,4 @@
-/** The "look" tab: what the tile under the mouse holds (filled by screen/handler/handler-tiles.ts). */
+/** The "look" tab: what the tile under the mouse holds (filled by screen/handler/handlerTiles.ts). */
 import type { MenuTab } from "../head/types.ts";
 
 function mountInfo(container: HTMLElement): void {

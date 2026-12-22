@@ -9,7 +9,9 @@
 import { createRng } from "../core/rng.ts";
 import { fieldPace } from "./weather.ts";
 import type { Ctx } from "./ctx.ts";
+import { accepts } from "./conf.ts";
 import { centerOf, tileKey } from "./graph.ts";
+import { count } from "./inventory.ts";
 import { harvestRuleFor, postRule, unlockOf } from "./rules.ts";
 import { addTo, amountOf, depotRoom } from "./walking.ts";
 import type { BuildDef, GameState, HarvestRule, Placed, Point, Rules, WorldView } from "./types.ts";
@@ -21,10 +23,12 @@ export function regrowOf(s: GameState, rule: HarvestRule, key: string): number |
   return rule.regrow;
 }
 
-/** What a finished gesture also gives (the seeds of a cut tree), or null (nothing, or the research is not done). */
+/** What a finished gesture also gives (the seeds of a cut tree), or null (nothing, the research is not done, or the village has `most` of it). */
 export function bonusOf(s: GameState, rule: HarvestRule): { id: string; n: number } | null {
   const b = rule.bonus;
-  return b && s.unlocks.includes(b.needs) ? { id: b.id, n: b.n } : null;
+  if (!b || !s.unlocks.includes(b.needs)) return null;
+  if (b.most !== undefined && count(s.inventory, b.id) + s.placed.reduce((n, p) => n + (p.built ? amountOf(p.store, b.id) : 0), 0) >= b.most) return null;
+  return { id: b.id, n: b.n };
 }
 
 // ---------- the wild game ----------
@@ -62,6 +66,22 @@ export function animalsNear(seed: number, x: number, y: number, radius: number) 
 
 // ---------- the view ----------
 
+/** The plants put in the ground, by squares of SQUARE tiles: asked at every step by every post, a walk through all of them froze a big village. */
+const SQUARE = 8;
+type Grown = { x: number; y: number; sheet: string; label: string; t: number };
+const SQUARES = new WeakMap<object, Map<string, Grown[]>>();
+
+function squaresOf(planted: NonNullable<GameState["planted"]>): Map<string, Grown[]> {
+  let map = SQUARES.get(planted);
+  if (map) return map;
+  SQUARES.set(planted, map = new Map());
+  for (const [k, e] of Object.entries(planted)) {
+    const [x, y] = k.split(",").map(Number), at = tileKey(Math.floor(x / SQUARE), Math.floor(y / SQUARE));
+    (map.get(at) ?? map.set(at, []).get(at)!).push({ x, y, sheet: e.sheet, label: e.label, t: e.t });
+  }
+  return map;
+}
+
 /**
  * The page's world view, plus what the rules own: the plants put in the ground (once grown) and the game.
  * A plant the page still shows at a place where a seed was put is hidden until it is grown.
@@ -73,30 +93,30 @@ export function withFarm(view: WorldView | undefined, s: GameState): WorldView |
   return {
     ...view,
     near(x, y, radius) {
-      const planted = s.planted ?? {};
+      const planted = s.planted ?? {}, squares = squaresOf(planted), mine: Grown[] = [];
+      for (let i = Math.floor((x - radius) / SQUARE); i <= Math.floor((x + radius) / SQUARE); i++) {
+        for (let j = Math.floor((y - radius) / SQUARE); j <= Math.floor((y + radius) / SQUARE); j++) mine.push(...squares.get(tileKey(i, j)) ?? []);
+      }
+      if (!mine.length) return [...near(x, y, radius), ...animalsNear(s.seed, x, y, radius)];
       const out = near(x, y, radius).filter((p) => {
         const e = planted[tileKey(p.x, p.y)];
         return !e || e.t <= s.time; // a seed not grown yet is not a plant
       });
       const here = new Set(out.map((p) => tileKey(p.x, p.y)));
-      for (const [k, e] of Object.entries(planted)) {
-        if (e.t > s.time || here.has(k)) continue;
-        const [px, py] = k.split(",").map(Number);
-        if (Math.hypot(px - x, py - y) <= radius) out.push({ x: px, y: py, sheet: e.sheet, label: e.label });
-      }
+      for (const p of mine) if (p.t <= s.time && !here.has(tileKey(p.x, p.y)) && Math.hypot(p.x - x, p.y - y) <= radius) out.push({ x: p.x, y: p.y, sheet: p.sheet, label: p.label });
       for (const a of animalsNear(s.seed, x, y, radius)) out.push(a);
       return out;
     },
   };
 }
 
-/** The seeds a cut tree also gives (once the research is done), put in the first reserve with room (a post cut it). */
+/** The seeds a cut tree also gives (once the research is done), put in the first reserve with room that takes them (a post cut it). */
 export function seedsOf(c: Ctx, rule: HarvestRule) {
   const more = bonusOf(c.s, rule);
   if (!more) return;
   for (const p of c.s.placed) {
     const def = c.rules.builds.find((b) => b.id === p.build);
-    if (!p.built || def?.role !== "depot" || depotRoom(p, def) < more.n) continue;
+    if (!p.built || def?.role !== "depot" || depotRoom(p, def) < more.n || !accepts(p, more.id)) continue;
     addTo(p.store, more.id, more.n);
     return;
   }
@@ -139,6 +159,8 @@ function freeCells(c: Ctx, p: Placed, def: BuildDef): Point[] {
   return out.filter((q) => !live.has(tileKey(q.x, q.y)));
 }
 
+const hasSeed = (c: Ctx, item: string) => c.s.placed.some((p) => p.built && amountOf(p.store, item) > 0 && c.rules.builds.find((b) => b.id === p.build)?.role === "depot");
+
 /** Takes one `item` from the reserves (as the meal does). False: there is none. */
 function takeSeed(c: Ctx, item: string): boolean {
   for (const p of c.s.placed) {
@@ -167,8 +189,13 @@ export function stepNurseries(c: Ctx, dt: number, speed: number) {
     if (p.cycle < every) continue;
     // time is up: plant one seed if there is one and a free cell, else wait (the time is not stored up)
     p.cycle = every;
+    if (!hasSeed(c, pl.item)) continue;
     const cell = freeCells(c, p, def).at(0);
-    if (!cell || !takeSeed(c, pl.item)) continue;
+    if (!cell) {
+      p.cycle = Math.max(0, every - 2); // no room: it looks again in 2 seconds
+      continue;
+    }
+    takeSeed(c, pl.item);
     const k = tileKey(cell.x, cell.y);
     s.planted = { ...(s.planted ?? {}), [k]: { t: s.time + pl.grow, sheet: pl.sheet, label: pl.label } };
     delete s.harvested[k];

@@ -22,11 +22,11 @@ export class DayStrip {
   render(d: DayInfo): void {
     // the needs are said only when one is getting low
     const low = d.needs.some((n) => n.value < 0.8);
-    const key = JSON.stringify([d.hour, d.season, d.weather?.kind, d.weather?.why, d.needs.map((n) => [Math.round(n.value * 100), n.why])]);
+    const key = JSON.stringify([d.hour, d.phase.id, d.season, d.weather?.kind, d.weather?.why, d.needs.map((n) => [Math.round(n.value * 100), n.why])]);
     if (key === this.shown) return;
     this.shown = key;
     this.info.replaceChildren(
-      h("span", { class: "ds-chip" }, d.hour),
+      h("span", { class: "ds-chip" }, `${d.hour} · ${d.phase.name}`),
       ...(d.weather ? [h("span", { class: "ds-chip ds-weather", attrs: { title: d.weather.why } }, `${d.weather.sign} ${d.weather.name}`)] : []),
       ...(low ? d.needs.filter((n) => n.value < 0.8) : []).map((n) =>
         h("span", { class: `ds-chip ds-need ${n.level}`, dataset: { need: n.id }, attrs: { title: n.why } }, `${LEVEL_SIGN[n.level]} ${n.sign} ${Math.round(n.value * 100)} %`)));

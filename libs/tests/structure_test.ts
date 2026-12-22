@@ -29,3 +29,20 @@ Deno.test("structure: no test file is empty (one was wiped by mistake once)", as
   }
   assertEquals(empty, []);
 });
+
+/** Windows opens "Foo.ts" when the file is "foo.ts"; Linux (the CI, Docker) does not. */
+Deno.test("structure: every relative import has the exact letters of its file, capitals included", async () => {
+  const { stdout } = await new Deno.Command("git", { args: ["ls-files"] }).output();
+  const files = new TextDecoder().decode(stdout).split("\n").filter(Boolean);
+  const exact = new Set(files), byLower = new Map(files.map((f) => [f.toLowerCase(), f]));
+  const wrong: string[] = [];
+  for (const f of files.filter((f) => /\.(ts|js|html)$/.test(f))) {
+    const text = await Deno.readTextFile(f).catch(() => "");
+    for (const m of text.matchAll(/(?:from\s*|import\s*\(?\s*|new URL\(\s*|src=|href=)["'](\.{1,2}\/[^"'?#$]+|@iso-(?:engine|game)\/[^"']+)["']/g)) {
+      const to = m[1].startsWith("@iso-engine/") ? `libs/engine/${m[1].slice(12)}` : m[1].startsWith("@iso-game/") ? `iso-game/${m[1].slice(10)}` : new URL(m[1], `file:///${f}`).pathname.slice(1);
+      const real = byLower.get(to.toLowerCase());
+      if (real && !exact.has(to)) wrong.push(`${f}: ${m[1]} is ${real}`);
+    }
+  }
+  assertEquals(wrong, []);
+});

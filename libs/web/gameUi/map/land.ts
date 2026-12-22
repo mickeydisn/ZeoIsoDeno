@@ -34,7 +34,7 @@ export function landPicture(home: Point, half: number): HTMLCanvasElement | null
   for (let i = 0; i < size * size; i++) {
     const k = shade(lvl[i] - lvl[Math.max(0, i - size - 1)]) * (r.item[i] >= 0 ? 0.88 : 1);
     // water has no ground colour of its own
-    const [red, green, blue] = Math.floor(r.fields.fLvl[i]) < conf.world.waterLvl ? [62, 112, 150] : [r.rgb[3 * i] * k, r.rgb[3 * i + 1] * k, r.rgb[3 * i + 2] * k];
+    const [red, green, blue] = Math.floor(r.fields.fLvl[i]) < conf.world.waterLvl || r.peakType[i] === 1 ? [62, 112, 150] : [r.rgb[3 * i] * k, r.rgb[3 * i + 1] * k, r.rgb[3 * i + 2] * k];
     img.data.set([red, green, blue, 255], 4 * i);
   }
   g.putImageData(img, 0, 0);

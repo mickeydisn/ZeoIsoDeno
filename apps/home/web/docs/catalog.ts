@@ -1,5 +1,6 @@
 /**
- * The feature list of the shared code: libs/ and iso-game/, module by module.
+ * The feature list of the project: libs/ and iso-game/ module by module, then
+ * the apps, the data folders and the tools.
  * Shown by docs.html; also meant to be read as is by a developer or an AI
  * looking for "where is the code that does X".
  *
@@ -59,7 +60,7 @@ export const RULES: { name: string; what: string }[] = [
   {
     name: "The worker owns the game",
     what:
-      "iso-game/ runs in a web worker. The page (apps/game-iso) talks to it only through iso-game/protocol/.",
+      "iso-game/ runs in a web worker (except iso-game/3d, which runs in the page of apps/game-3d). The page of apps/game-iso talks to it only through iso-game/protocol/.",
   },
   {
     name: "Guard rails",
@@ -89,13 +90,14 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Paths and names", what: "Clean relative paths, safe file names, natural sort, error text.", where: ["libs/engine/core/path.ts"] },
           { name: "Chunk size", what: "CHUNK_SIZE and axis directions shared by the map and the city simulator.", where: ["libs/engine/core/const.ts"] },
           { name: "JSON, CRC-32, free names", what: "isObject for JSON of unknown shape, CRC-32 of PNG and ZIP, a config name not taken yet.", where: ["libs/engine/core/json.ts", "libs/engine/core/crc32.ts", "libs/engine/core/freeName.ts"] },
+          { name: "Compact JSON, drawing pace", what: "JSON that keeps on one line what fits; how often a view is drawn to keep the machine cool.", where: ["libs/engine/core/compactJson.ts", "libs/engine/core/pace.ts"] },
         ],
       },
       {
         path: "libs/engine/iso",
         title: "Iso geometry",
         role: "Isometric projection and shapes: from world coordinates to screen pixels.",
-        imports: "L1: engine asset/tileIso (tileOutline.ts only, a known break of the layers).",
+        imports: "L1: imports only engine core.",
         features: [
           { name: "Projector", what: "IsometricProjector: world (x, y, lvl) ↔ screen points, level grid.", where: ["libs/engine/iso/projector.ts"] },
           { name: "Tile outline", what: "The game's tile diamond, the form of an asset row seen in a cell, its outline and masks.", where: ["libs/engine/iso/tileOutline.ts"] },
@@ -214,6 +216,8 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Sheet and export", what: "One row per tile type / variant / level slice; the configs that bring it to the game.", where: ["libs/engine/generator/voxelBuilding/sheet.ts", "libs/engine/generator/voxelBuilding/relations.ts"] },
           { name: "Colours and heights", what: "Named sets of colours over a kit; heights read from the 2D drawing.", where: ["libs/engine/generator/voxelBuilding/conf.ts", "libs/engine/generator/voxelBuilding/storeys.ts"] },
           { name: "Materials", what: "What the colour roles of a kit are made of; the 3D world draws the patterns, the 2D sheets ignore them.", where: ["libs/engine/generator/voxelBuilding/materials.ts"] },
+          { name: "Kits of the later ages", what: "Town, stone city, caravans and sea, then industry, railway, signal and today; their shared parts and colours.", where: ["libs/engine/generator/voxelBuilding/kits/bourg.ts", "libs/engine/generator/voxelBuilding/kits/ages.ts", "libs/engine/generator/voxelBuilding/kits/industry.ts", "libs/engine/generator/voxelBuilding/kits/railway.ts", "libs/engine/generator/voxelBuilding/kits/signal.ts", "libs/engine/generator/voxelBuilding/kits/today.ts", "libs/engine/generator/voxelBuilding/kits/worksParts.ts", "libs/engine/generator/voxelBuilding/kits/worksPalette.ts"] },
+          { name: "Moving things and rocket", what: "Vehicles of one cell, moving parts of machines, the rocket and its launch pad.", where: ["libs/engine/generator/voxelBuilding/kits/vehicles.ts", "libs/engine/generator/voxelBuilding/kits/worksMoving.ts", "libs/engine/generator/voxelBuilding/kits/todaySpace.ts"] },
         ],
       },
       {
@@ -226,6 +230,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Terrain source", what: "ChunkSource, the contract of where terrain comes from, with the flat, bounded and test maps (the generated one is in generator/map).", where: ["libs/engine/map/source.ts"] },
           { name: "Deltas and sync", what: "Tile diffs, and the sync that sends changed chunks to the server.", where: ["libs/engine/map/tileDelta.ts", "libs/engine/map/sync.ts"] },
           { name: "Shared types", what: "Tile info, items box, action fields: plain data read by game, editors and protocol.", where: ["libs/engine/map/types.ts"] },
+          { name: "Try on a copy", what: "A copy of a map to try things on: the original chunks are not changed.", where: ["libs/engine/map/copyStore.ts"] },
         ],
       },
       {
@@ -245,6 +250,22 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Food and planting", what: "Cut plants growing back, wild game computed from the seed, nurseries.", where: ["libs/engine/game/nourriture.ts"] },
           { name: "Clock and seasons", what: "Hour and season worked out from the game time alone.", where: ["libs/engine/game/clock.ts"] },
           { name: "Production chain", what: "Who makes what, per minute, raw cost and balance warnings, from the rules only (used by the rules editor).", where: ["libs/engine/game/chain.ts"] },
+          { name: "Power and belts", what: "Steam and electric grids, fuel; belts that move pieces between buildings without citizens.", where: ["libs/engine/game/power.ts", "libs/engine/game/belts.ts", "libs/engine/game/rulesMachines.ts", "libs/engine/game/saveMachines.ts"] },
+          { name: "Traffic, upgrade, robot relays", what: "Crowded paths slow carriers and walked tiles become trails; upgrade or reconvert a building; relays run by robots.", where: ["libs/engine/game/traffic.ts", "libs/engine/game/upgrade.ts", "libs/engine/game/robots.ts"] },
+          { name: "Paths and fields of distance", what: "Draw and erase paths of each kind, their pace and bill; distance fields the citizens walk.", where: ["libs/engine/game/paths.ts", "libs/engine/game/roads.ts", "libs/engine/game/field.ts", "libs/engine/game/walking.ts"] },
+          { name: "Research", what: "The running research, its queue, automatic milestones.", where: ["libs/engine/game/research.ts", "libs/engine/game/milestones.ts"] },
+          { name: "Meals and needs", what: "What the village eats; food, sleep and warmth slow the work.", where: ["libs/engine/game/meals.ts", "libs/engine/game/needs.ts"] },
+          { name: "Weather, night, difficulty", what: "Weather from seed and time, night work out of light, difficulty levels.", where: ["libs/engine/game/weather.ts", "libs/engine/game/light.ts", "libs/engine/game/difficulty.ts"] },
+          { name: "Builders and prefabs", what: "Ghost sites that builders supply and build; prefabs and saved quarter plans.", where: ["libs/engine/game/builders.ts", "libs/engine/game/blueprint.ts"] },
+          { name: "Assistant, far crowds, trades", what: "Suggests up to 3 builds; far workers computed by rate; the trade of a citizen (its look).", where: ["libs/engine/game/assistant.ts", "libs/engine/game/far.ts", "libs/engine/game/trades.ts"] },
+          { name: "Capsule orders", what: "Take, drop or refuse an order of the capsule.", where: ["libs/engine/game/orderActions.ts"] },
+          { name: "Starting skill, craft levels", what: "The skill chosen for a new game; how many biomes an item asks for.", where: ["libs/engine/game/skills.ts", "libs/engine/game/biomeTiers.ts"] },
+          { name: "Rules file parts", what: "Value readers, whole-file checks, default settings and the stable writing, beside rules.ts.", where: ["libs/engine/game/rulesReader.ts", "libs/engine/game/rulesChecks.ts", "libs/engine/game/rulesDefaults.ts", "libs/engine/game/rulesFormat.ts"] },
+          { name: "World systems", what: "Fog, parts and relics, neighbour villages, second towns; entry points and save.", where: ["libs/engine/game/world.ts", "libs/engine/game/fog.ts", "libs/engine/game/parts.ts", "libs/engine/game/neighbours.ts", "libs/engine/game/towns.ts", "libs/engine/game/worldRules.ts", "libs/engine/game/worldSave.ts", "libs/engine/game/worldTypes.ts"] },
+          { name: "Ending and book", what: "The launch pad, the countdown, sources of every need, pages of the book of the civilisation.", where: ["libs/engine/game/ending.ts", "libs/engine/game/origin.ts", "libs/engine/game/book.ts", "libs/engine/game/stock.ts"] },
+          { name: "Planets", what: "After the launch: travel, cargo flights, one world played and the others frozen.", where: ["libs/engine/game/planets.ts", "libs/engine/game/planetRules.ts"] },
+          { name: "Life systems: rules and save", what: "Types, checks and save fields of the life systems.", where: ["libs/engine/game/lifeTypes.ts", "libs/engine/game/lifeRules.ts", "libs/engine/game/lifeSave.ts"] },
+          { name: "Reducer internals", what: "The private copy of the state a step works on, shared checks, citizens read back from a save.", where: ["libs/engine/game/ctx.ts", "libs/engine/game/clone.ts", "libs/engine/game/common.ts", "libs/engine/game/saveCitizens.ts"] },
         ],
       },
       {
@@ -300,6 +321,8 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Paths and graph", what: "Best-first path search, node graph of the city.", where: ["libs/engine/generator/city/sim/path.ts", "libs/engine/generator/city/sim/graph.ts"] },
           { name: "On the map", what: "MapCityWorld: the city reads a MapStore and writes with MapActions.", where: ["libs/engine/generator/city/mapWorld.ts"] },
           { name: "Config", what: "City config format, defaults and edits.", where: ["libs/engine/generator/city/conf.ts", "libs/engine/generator/city/model.ts"] },
+          { name: "Plan", what: "planCity runs the simulation on a copy of the map and lists what it did; the game draws the plan.", where: ["libs/engine/generator/city/plan.ts"] },
+          { name: "Districts", what: "Equal slices of the circle round the start.", where: ["libs/engine/generator/city/sim/districts.ts"] },
         ],
       },
       {
@@ -351,6 +374,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Storage and files", what: "Undo / redo of JSON state, IndexedDB key-value, File System Access, ZIP writer.", where: ["libs/web/history.ts", "libs/web/idb.ts", "libs/web/fsAccess.ts", "libs/web/zip.ts"] },
           { name: "Shared CSS", what: "Theme tokens and the base shell / controls every app uses.", where: ["libs/web/css/theme.css", "libs/web/css/base.css"] },
           { name: "Item icons", what: "One colour and picture per game item, for the game and the rules editor.", where: ["libs/web/itemIcons.ts"] },
+          { name: "Undo buttons, item pictures", what: "The undo / redo buttons of the tools; the painted item icons.", where: ["libs/web/undoButtons.ts", "libs/web/itemIconsData.ts"] },
         ],
       },
       {
@@ -365,6 +389,14 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Menus and settings", what: "Title, pause, settings, the only list of the keys.", where: ["libs/web/gameUi/menus.ts", "libs/web/gameUi/settings.ts"] },
           { name: "Building helpers", what: "Aiming, quick bar, routes of the paths, undo.", where: ["libs/web/gameUi/aim.ts", "libs/web/gameUi/hotbar.ts", "libs/web/gameUi/routing.ts", "libs/web/gameUi/undo.ts"] },
           { name: "Tutorial, book and sound", what: "The first steps, the book of the civilisation, the sounds.", where: ["libs/web/gameUi/tutorial.ts", "libs/web/gameUi/livre.ts", "libs/web/gameUi/sound.ts"] },
+          { name: "New game and errors", what: "Difficulty and character of a new game, \"where I was\", the screen shown when something fails.", where: ["libs/web/gameUi/start/"] },
+          { name: "Day strip", what: "Speed of the game, season, weather and needs, each with its reason.", where: ["libs/web/gameUi/day/"] },
+          { name: "Dock", what: "The row of buttons that opens the windows of the later systems.", where: ["libs/web/gameUi/dock/windows.ts"] },
+          { name: "Build windows", what: "Assistant card, machine lines of a building, kinds of path, plans, rates.", where: ["libs/web/gameUi/build/"] },
+          { name: "Map and travel", what: "Map window and mini-map (fog, villages, towns, links); travel to another world.", where: ["libs/web/gameUi/map/", "libs/web/gameUi/travel/"] },
+          { name: "Launch, book, help", what: "Launch pad window and end screen; book of the civilisation; one card the first time a system opens.", where: ["libs/web/gameUi/launch/", "libs/web/gameUi/book/bookWindow.ts", "libs/web/gameUi/help/helpCards.ts"] },
+          { name: "Music and ambience", what: "All sounds made with WebAudio: theme by age, ambience by place and weather, effects, steps.", where: ["libs/web/gameUi/sound/"] },
+          { name: "Bar and objects", what: "The 9 slots of the quick bar, item icons and names, the window of a building and its mood.", where: ["libs/web/gameUi/hotbarView.ts", "libs/web/gameUi/icons.ts", "libs/web/gameUi/names.ts", "libs/web/gameUi/machine.ts", "libs/web/gameUi/status.ts"] },
         ],
       },
       {
@@ -380,6 +412,8 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Saved worlds", what: "One SQLite file per world; map and user routers.", where: ["libs/server/world/worldFiles.ts", "libs/server/world/serverDatabase.ts", "libs/server/world/mapRouter.ts"] },
           { name: "Asset and config files", what: "Asset config files, asset image routes, map and voxel config readers.", where: ["libs/server/asset/assetConfigFiles.ts", "libs/server/asset/assetRoutes.ts", "libs/server/map/", "libs/server/voxel/"] },
           { name: "Game rules files", what: "Reads the phase files of iso-config/game-rules and puts them together as the text the game reads.", where: ["libs/server/rules/gameRules.ts"] },
+          { name: "Domains", what: "registry.ts lists what the generic config code does for each domain; one configHandler.ts (and builders.ts) per <domain>/.", where: ["libs/server/registry.ts", "libs/server/config/handler.ts", "libs/server/config/builder.ts", "libs/server/anim/configHandler.ts", "libs/server/city/configHandler.ts"] },
+          { name: "Asset writes", what: "The one writer of the asset configs; the file helpers the apps' configFiles.ts share.", where: ["libs/server/assetWrites.ts", "libs/server/files.ts"] },
         ],
       },
       {
@@ -469,6 +503,7 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Potions", what: "Saved lists of actions (inventory), used as a tool, synced to the server.", where: ["iso-game/features/potion/"] },
           { name: "Query and view", what: "Info of a cell; view layer of the iso render.", where: ["iso-game/features/query/", "iso-game/features/view/"] },
           { name: "Headless world view", what: "Regions, cells, edits and city placing for apps/game-world, with no canvas.", where: ["iso-game/features/worldView/"] },
+          { name: "Clock, inspect, minimap, inventory", what: "The world's day clock, cell inspection, the minimap colours, the potion inventory.", where: ["iso-game/features/clock/", "iso-game/features/inspect/", "iso-game/features/minimap/", "iso-game/features/inventory/"] },
         ],
       },
       {
@@ -540,6 +575,59 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Plants, buildings, characters", what: "Models of the voxel editors on the map; the town; who walks.", where: ["iso-game/3d/flora.ts", "iso-game/3d/buildings.ts", "iso-game/3d/city.ts", "iso-game/3d/actors.ts", "iso-game/3d/loadModels.ts"] },
           { name: "Look", what: "Puts a render config on the scene; painted ground and walls, mist, shadows, colours.", where: ["iso-game/3d/render.ts", "iso-game/3d/groundFx.ts", "iso-game/3d/wallFx.ts", "iso-game/3d/effects.ts"] },
           { name: "Placeable buildings", what: "The buildings the player can place, and what stops the player.", where: ["iso-game/3d/placeableData.ts", "iso-game/3d/placeable.ts", "iso-game/3d/solids.ts"] },
+          { name: "Chunk layers", what: "Ground, plants, loading, queries and shared state of a chunk; far blocks fused into a few meshes.", where: ["iso-game/3d/chunkGround.ts", "iso-game/3d/chunkPlants.ts", "iso-game/3d/chunkLoading.ts", "iso-game/3d/chunkQueries.ts", "iso-game/3d/chunkState.ts", "iso-game/3d/chunkTypes.ts", "iso-game/3d/fusion.ts"] },
+          { name: "Weather and sky", what: "Rain, fog, snow, falling leaves, mist, night windows, pools of light, fires.", where: ["iso-game/3d/weather.ts", "iso-game/3d/fall.ts", "iso-game/3d/mist.ts", "iso-game/3d/night.ts", "iso-game/3d/lights.ts"] },
+          { name: "Ground and materials", what: "Shader patterns of ground, ores and the machine-age walls; the ground palette.", where: ["iso-game/3d/oreFx.ts", "iso-game/3d/wallFxWorks.ts", "iso-game/3d/look/palette.ts"] },
+          { name: "Fog of war", what: "Clouds over the land not yet revealed.", where: ["iso-game/3d/fogOfWar.ts"] },
+          { name: "Moving things", what: "Vehicles, belts, rails and wires along lines of points.", where: ["iso-game/3d/movers.ts", "iso-game/3d/belts.ts", "iso-game/3d/path.ts"] },
+          { name: "Rocket launch", what: "Countdown smoke, flame, climb and camera.", where: ["iso-game/3d/launch.ts", "iso-game/3d/launchFx.ts"] },
+          { name: "Player feel and saves", what: "Splash when wading, top view, where the inhabitants were.", where: ["iso-game/3d/splash.ts", "iso-game/3d/topview.ts", "iso-game/3d/actorSave.ts"] },
+          { name: "Later ages", what: "Buildings of ages 6 to 9 and the things that move (one spec each).", where: ["iso-game/3d/placeables/"] },
+          { name: "First camp", what: "The camp that stands in place of the city in the first age.", where: ["iso-game/3d/camp.ts"] },
+        ],
+      },
+    ],
+  },
+  // ------------------------------------------------------------------ apps, data, tools
+  {
+    id: "apps",
+    title: "apps, data and tools",
+    lead: "What is not shared code: the apps, the JSON they edit, the trials. No file index here.",
+    modules: [
+      {
+        path: "apps",
+        title: "Apps",
+        role: "One app per folder (serve.ts + web/), mounted by webServer.ts and listed in libs/web/appNav.ts.",
+        features: [
+          { name: "Game", what: "The game in 3D: page, mouse, paths, buildings drawn, sounds of the place.", where: ["apps/game-3d/web/", "apps/game-3d/README.md"] },
+          { name: "Creative mode (2D)", what: "The page of iso-game: menus, HUD, controls.", where: ["apps/game-iso/web/"] },
+          { name: "World editors", what: "Top view of saved worlds; settings of the 3D render; game rules.", where: ["apps/game-world/", "apps/game-world3d/", "apps/game-rules/"] },
+          { name: "Generators", what: "Map, city, building graph and animation generators.", where: ["apps/generator-map/", "apps/generator-city/", "apps/generator-building-graph/", "apps/generator-animation/"] },
+          { name: "Asset tools", what: "Row composer, manager, sheet editor, voxel environment, voxel rigger.", where: ["apps/asset-composer/", "apps/asset-manager/", "apps/asset-sheet-editor/", "apps/asset-voxel-env/", "apps/asset-voxel-rigger/"] },
+          { name: "Building tools", what: "2D and 3D kits and the buildings that join them.", where: ["apps/asset-building-kit/", "apps/asset-voxel-building-kit/", "apps/building-config/"] },
+          { name: "Home and others", what: "Home, docs and big plan pages; old tools kept as they are.", where: ["apps/home/", "apps/other-tools/"] },
+        ],
+      },
+      {
+        path: "iso-config",
+        title: "Data folders",
+        role: "The JSON the game reads and the editors write (a domain per folder).",
+        features: [
+          { name: "Game", what: "One rules file per age; the placeable buildings (written from iso-game/3d/placeableData.ts); the render of the 3D.", where: ["iso-config/game-rules/", "iso-config/batiments-posables/", "iso-config/3d-render/", "iso-config/3d-rig/"] },
+          { name: "Assets", what: "Sheets, rows and labels of the sprites; voxel models and kits.", where: ["iso-config/asset-composer/", "iso-config/asset-manager/", "iso-config/asset-sheet-editor/", "iso-config/asset-voxel-env/", "iso-config/asset-voxel-building-kit/", "iso-config/asset-building-kit/"] },
+          { name: "Generators", what: "Maps, cities, buildings (graph, recipes, configs), animations.", where: ["iso-config/generator-map/", "iso-config/generator-city/", "iso-config/generator-building-graph/", "iso-config/generator-building-recipe/", "iso-config/building-config/", "iso-config/generator-animation/"] },
+        ],
+      },
+      {
+        path: "apps/game-3d/essai",
+        title: "Trials and tools",
+        role: "Scripts run by hand: browser trials, checks and writers.",
+        features: [
+          { name: "Browser trials", what: "The real game played and looked at in Edge; all.ts runs them.", where: ["apps/game-3d/essai/all.ts", "apps/game-3d/essai/README.md"] },
+          { name: "Trials of the 2D and tools", what: "Creative mode in a browser; building looks and sheets; every page opens (deno task pages).", where: ["apps/game-iso/essai/", "apps/building-config/essai/", "apps/home/essai/pages.ts"] },
+          { name: "Game balance", what: "Cost and minutes of each age; a robot that plays the whole game.", where: ["apps/game-rules/tools/balance.ts", "apps/game-rules/tools/playthrough.ts", "apps/game-rules/tools/robot/"] },
+          { name: "Writers", what: "Placeable configs from the code, icons cut from a sheet, map files and plants by biome.", where: ["apps/game-3d/tools/", "apps/generator-map/tools/", "apps/generator-building-graph/tools/", "apps/asset-voxel-env/tools/"] },
+          { name: "Tasks of deno.json", what: "start, test, check (types, apps/home/tools/checkApps.ts), pages, building:check, building:recipes, building:looks, building:matrix.", where: ["deno.json", "apps/home/tools/checkApps.ts"] },
         ],
       },
     ],

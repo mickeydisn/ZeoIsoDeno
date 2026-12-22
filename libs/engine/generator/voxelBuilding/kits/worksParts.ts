@@ -7,14 +7,14 @@ import { hashName, pick, subRng } from "../../../asset/voxelEnv/params.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import { rock, rod } from "./camp.ts";
-import { earthHull } from "./dessin_outils.ts";
+import { earthHull } from "./dessinOutils.ts";
 import { variantOfSeed } from "./hameau.ts";
-import { box, clamp01, cyl, mirrored, smoke, type Rng } from "./hameau_outils.ts";
+import { box, clamp01, cyl, mirrored, smoke, type Rng } from "./hameauOutils.ts";
 import { shadeHollows } from "./rustique.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
-import { WORKS_MATERIALS, WORKS_PALETTE } from "./works_palette.ts";
+import { WORKS_MATERIALS, WORKS_PALETTE } from "./worksPalette.ts";
 
-export { box, cyl, moved, post, smoke, turned, type Rng } from "./hameau_outils.ts";
+export { box, cyl, moved, post, smoke, turned, type Rng } from "./hameauOutils.ts";
 export { rock, rod } from "./camp.ts";
 
 /** A piece: the drawing's random, the output heap's random, the fill 0..1. */

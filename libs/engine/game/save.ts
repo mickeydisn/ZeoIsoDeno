@@ -14,7 +14,7 @@
  */
 import { savedCitizen } from "./saveCitizens.ts";
 import { savedLife, savedSite } from "./lifeSave.ts"; // life systems
-import { isObject } from "../core/json.ts";
+import { isObject, isNum } from "../core/json.ts";
 import type { PathTile } from "./types.ts";
 import { cleanConf } from "./conf.ts";
 import { emptyInventory } from "./inventory.ts";
@@ -49,7 +49,6 @@ export const MIGRATIONS: Record<number, (raw: Obj) => Obj> = {
 
 export const serialize = (state: GameState): string => JSON.stringify(state);
 
-const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const TILE_KEY = /^-?\d+,-?\d+$/;
 
 export function parse(text: string): { state: GameState | null; problems: string[] } {

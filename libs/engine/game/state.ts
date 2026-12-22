@@ -12,6 +12,7 @@
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
 import { kindOf } from "./roads.ts";
+import { skillOf, takeSkill } from "./skills.ts";
 // life systems
 import { deletePlan, type LayHooks, savePlan, usePlan, usePrefab } from "./blueprint.ts";
 import { payFromBag } from "./builders.ts";
@@ -267,6 +268,8 @@ function handle(c: Ctx, a: Action) {
       c.s.difficulty = d.id;
       return;
     }
+    case "skill":
+      return takeSkill(c, a.id);
     case "prefab":
       return usePrefab(c, a.id, a.x, a.y, layHooks(c));
     case "savePlan":
@@ -315,7 +318,7 @@ function harvest(c: Ctx, a: Extract<Action, { type: "harvest" }>) {
   const own = c.view?.amount?.(a.x, a.y);
   const total = own !== undefined && own > 0 ? Math.floor(own) : rule.gives.n;
   const taken = s.hits[key] ?? 0;
-  const step = Math.ceil(rule.gives.n / hitsNeeded(rule, s)); // pieces per gesture: more with the tool
+  const step = Math.ceil(rule.gives.n / hitsNeeded(rule, s)) + (skillOf(s, rules)?.harvest ?? 0); // pieces per gesture: more with the tool
   const n = Math.min(step, total - taken);
   const r = add(s.inventory, rules.items, rule.gives.id, n);
   if (r.left > 0) throw new Refusal("bag_full");
@@ -605,7 +608,7 @@ function work(c: Ctx, id: number, dt: number) {
     payFromBag(c, p);
     if (p.due) throw new Refusal("waiting_pieces", { item: nameOf(rules, p.due[0].id), n: p.due[0].n }, true);
   }
-  buildOn(c, p, def, dt);
+  buildOn(c, p, def, dt * (skillOf(s, rules)?.build ?? 1));
 }
 
 /** Work on a wreck: when it is done, it goes and the bag takes its pieces (a refusal while they do not fit). */

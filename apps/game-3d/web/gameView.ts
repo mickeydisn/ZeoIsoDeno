@@ -106,7 +106,7 @@ export class GameView {
   private soundScape: SoundScape;
   private tool: Tool | null = null;
   /** "The same one next to it" (extend.ts). */
-  private placingHelp: Help = { from: null };
+  private extending: Help = { from: null };
   tutorial: TutorialView | null = null;
   private turn = 0;
   readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
@@ -120,7 +120,7 @@ export class GameView {
   private shownPlanet: string = HOME;
   /** Every build of every world: the rules filter it; `this.rules` is what the screen shows. */
   private whole: Rules | null = null;
-  private help = new HelpCard();
+  private cards = new HelpCard();
   private mini = new MiniMap(() => this.windows.toggle("map"));
   private advice = new AdviceCard((a) => this.plan(a));
   /** What the next click on the ground places (a prefab, a saved plan). */
@@ -200,7 +200,7 @@ export class GameView {
         clearSlot: (i) => this.hotbar?.clear(i),
       });
       this.tutorial = new TutorialView(r.rules, (code, vars) => keyText(code, say(r.rules, code, vars), vars), this.store);
-      this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root, this.help.root);
+      this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root, this.cards.root);
       window.addEventListener("keydown", (e) => {
         if (this.prev !== "player" || e.repeat || e.ctrlKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
         if (this.windows.key(e)) e.preventDefault();
@@ -247,6 +247,7 @@ export class GameView {
       this.showPlanet();
       if (this.free) unlockAll(this.session);
       else if (this.chosen) this.session.dispatch({ type: "difficulty", id: this.chosen.difficulty });
+      if (!this.free && this.chosen?.skill) this.session.dispatch({ type: "skill", id: this.chosen.skill });
       this.chosen = null;
     }
     const s = this.session;
@@ -289,7 +290,7 @@ export class GameView {
 
   private setTool(t: Tool | null): void {
     this.tool = t;
-    this.placingHelp.from = null;
+    this.extending.from = null;
     this.route.cancel();
     this.ghostKey = "";
     this.works.ghost(null);
@@ -347,7 +348,7 @@ export class GameView {
     if (!p) return this.hud?.message(say(this.rules!, "ui_extend_none"), "info");
     this.pipette();
     if (this.tool?.kind !== "build") return;
-    this.placingHelp.from = p.id;
+    this.extending.from = p.id;
     this.hud?.message(say(this.rules!, "ui_extend"), "info");
   }
 
@@ -355,7 +356,7 @@ export class GameView {
   private place(a: Extract<Action, { type: "place" }>): Piece | null {
     const e = this.session?.dispatch(a).find((x) => x.type === "placed");
     if (e?.type !== "placed") return null;
-    afterPlace(this.placingHelp, this.session!, this.rules!, this.view, e.id, (text) => this.hud?.message(text, "info"));
+    afterPlace(this.extending, this.session!, this.rules!, this.view, e.id, (text) => this.hud?.message(text, "info"));
     return { id: e.id, build: a.build, x: a.x, y: a.y, r: this.turn, cells: a.cells ?? [] };
   }
 
@@ -811,7 +812,7 @@ export class GameView {
     this.mini.update(later, dt);
     this.ending.update(s.state, rules);
     setPhotoAge(s.state.age);
-    this.help.update(s.state, rules, dt);
+    this.cards.update(s.state, rules, dt, !this.free && !!this.tutorial?.on);
     worldLink(this.scene).fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
     sound.setWeather(info.weather?.kind ?? "clear");
     this.soundScape.update(dt, s.state, rules, pl.pos, me);

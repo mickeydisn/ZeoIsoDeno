@@ -1,5 +1,5 @@
 /** The rocket (a piece of its own, reused by the launch) and the launch pad in its five stages. */
-import { box, cyl, disc, lattice, lumps, moved, type Piece, pipe, rod, smoke, tank, yard } from "./works_parts.ts";
+import { box, cyl, disc, lattice, lumps, moved, type Piece, pipe, rod, smoke, tank, yard } from "./worksParts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 
 /** The rocket, standing on z = 0, within one cell. `ready`: its nose and porthole are mounted. */

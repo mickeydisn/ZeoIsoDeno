@@ -2,7 +2,7 @@
  * The "vehicle" kit: the small things that move on the map (decor, one cell, heading
  * east), and the drawings the buildings reuse (locomotive, wagon, robot, plane).
  */
-import { box, cyl, disc, lumps, part, type Piece, pieceArchetype, rod, smoke, type Rng } from "./works_parts.ts";
+import { box, cyl, disc, lumps, part, type Piece, pieceArchetype, rod, smoke, type Rng } from "./worksParts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 
 /** Wheels on both sides, at the given x. */

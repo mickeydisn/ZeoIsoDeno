@@ -62,3 +62,6 @@ export function mergeParams(base: ParamTree, ...overs: (ParamTree | undefined)[]
 
 /** The sub-tree `key` of `tree` ({} when missing or not a tree). */
 export const sub = (tree: ParamTree, key: string): ParamTree => (isTree(tree[key]) ? tree[key] as ParamTree : {});
+
+/** A text parameter, or `fallback`. */
+export const str = (v: unknown, fallback: string): string => (typeof v === "string" ? v : fallback);

@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /** What the pointer says of the thing under it: a plant, a building, and on the ground what a building reaches. */
-import { flows, placesOf, reachOf } from "@iso-engine/game/flows.ts";
+import { flowsNow } from "../../../libs/web/gameUi/flowsNow.ts";
+import { placesOf, reachOf } from "@iso-engine/game/flows.ts";
 import { centerOf, linked, tileKey } from "@iso-engine/game/graph.ts";
 import { harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.ts";
 import type { BuildDef, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
@@ -71,7 +72,7 @@ export class Tips {
     } else this.dwell += dt;
     const def = rules.builds.find((b) => b.id === p.build)!, more = this.showReach(s.state, rules, def, p.cells, p);
     if (this.dwell < DELAY) return hud.tip(null);
-    const f = flows(s.state, rules).buildings.find((b) => b.id === p.id);
+    const f = flowsNow(s.state, rules).buildings.find((b) => b.id === p.id);
     const roadRole = def.role === "home" || def.role === "depot" || def.role === "post" || !!def.workshop;
     const noRoad = p.built && roadRole && !touches(p.cells, (c) => !!s.state.paths[tileKey(c.x, c.y)]);
     const cause = f?.why && p.built ? say(rules, f.why.code, f.why.vars) : noRoad ? say(rules, "ui_no_road") : "";

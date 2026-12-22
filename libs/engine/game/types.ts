@@ -14,7 +14,7 @@
 
 import type { PATH_KINDS } from "./roads.ts";
 // life systems (difficulty, weather, night, needs, ghosts, prefabs)
-import type { DifficultyDef, LifeAction, LifeEvent, LifePlaced, LifeSettings, LifeState, PrefabDef, WeatherRules } from "./lifeTypes.ts";
+import type { DifficultyDef, LifeAction, LifeEvent, LifePlaced, LifeSettings, LifeState, PrefabDef, SkillDef, WeatherRules } from "./lifeTypes.ts";
 
 /** A path tile in the state: `true` is planks (every path of an older save). */
 import type { WorldAction, WorldBuildDef, WorldEvent, WorldRules, WorldSettings, WorldState } from "./worldTypes.ts";
@@ -79,8 +79,8 @@ export interface HarvestRule {
    * cut never comes back; only the ones a nursery planted do (`regrow`). Absent: `regrow` for both.
    */
   wild?: number | null;
-  /** Something more the last gesture gives once the research `needs` is done (the seeds of a cut tree). */
-  bonus?: { id: string; n: number; needs: string };
+  /** Something more the last gesture gives once the research `needs` is done (the seeds of a cut tree), while the village holds fewer than `most`. */
+  bonus?: { id: string; n: number; needs: string; most?: number };
   /** A tool owned that makes it faster: the gestures needed are divided by `speed`. */
   tool?: { item: string; speed: number };
 }
@@ -392,6 +392,7 @@ export interface Belt {
 export interface Rules extends WorldRules {
   // life systems
   difficulties?: DifficultyDef[];
+  skills?: SkillDef[];
   weather?: WeatherRules;
   prefabs?: PrefabDef[];
   /** The orders of the capsule (a file without them has none). */

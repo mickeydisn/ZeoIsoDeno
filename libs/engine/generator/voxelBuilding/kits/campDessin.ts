@@ -13,7 +13,7 @@ import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { bentStick } from "./hut.ts";
-import { boulder, earthPatch, roughSlab, tuft, type Rng } from "./dessin_outils.ts";
+import { boulder, earthPatch, roughSlab, tuft, type Rng } from "./dessinOutils.ts";
 
 export const CAMP_DESSIN_DEFAULTS: ParamTree = {
   piece: "totem",

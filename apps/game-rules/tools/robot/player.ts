@@ -1,249 +1,246 @@
 /**
- * The robot's hands: it walks, picks, takes from reserves, crafts, lays paths and builds, only with
- * the player's actions. The land: one deposit per raw resource on a ring around the camp.
+ * The robot's hands: it walks, picks, takes from reserves, crafts, places and builds, only with the
+ * player's actions, on the real map (world.ts). Nothing is given and no state is edited.
  */
-import { count, room } from "../../../../libs/engine/game/inventory.ts";
-import { harvestRuleFor } from "../../../../libs/engine/game/rules.ts";
 import { difficultyOf } from "../../../../libs/engine/game/difficulty.ts";
-import { revealed } from "../../../../libs/engine/game/fog.ts";
-import type { BuildDef, GameState, Point, Rules, Stack } from "../../../../libs/engine/game/types.ts";
-import { Bot, type Plant } from "../../tests/bot.ts";
-import { plantsWhat, recipeFor } from "./plan.ts";
+import { count, room } from "../../../../libs/engine/game/inventory.ts";
+import { newGame, reduce } from "../../../../libs/engine/game/state.ts";
+import type { Action, BuildDef, GameEvent, GameState, Placed, Point, Rules, Stack } from "../../../../libs/engine/game/types.ts";
+import { Land } from "./land.ts";
+import type { RobotWorld } from "./world.ts";
 
-const SPEED = 1.6;
-const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
-const key = (x: number, y: number) => `${x},${y}`;
-const isRoad = (x: number, y: number) => y % 3 === 0 || x === 0;
+/** The pace of the page's player (iso-game/3d/player.ts), in tiles per second: 4.2 walking, 7.1 running. The robot runs on the long ways only, a little slower than the best. */
+const WALK = 4.2;
+const RUN = 6;
+export const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+/** A reserve nearer than this belongs to the camp; the others are the outposts. */
+export const CAMP = 30;
 
-/** The deposits: for each item taken from a plant, the best plant, 55 of them in a disc. */
-function makeLand(rules: Rules) {
-  const best = new Map<string, { sheet: string; label: string; n: number }>();
-  for (const h of rules.harvest) {
-    if (!h.gives || h.sheet === "Faune") continue;
-    const label = (h.label ?? (h.sheet === "VoxTree" ? "vox_tree_oak" : "vox_rockLarge")).replace("*", "A");
-    const old = best.get(h.gives.id);
-    // a plant that grows back, or the one that holds the most (an ore)
-    // a plant that grows back, or the one that holds the most (an ore)
-    const worth = h.regrow !== null ? 1000 + h.regrow : h.gives.n;
-    if (!old || worth > old.n) best.set(h.gives.id, { sheet: h.sheet, label, n: worth });
-  }
-  const plants: Plant[] = [], centers = new Map<string, Point>(), used = new Set<string>();
-  [...best].forEach(([item, p], i) => {
-    const a = i < 5 ? i / 5 * Math.PI * 2 + 0.6 : (i - 5) / Math.max(1, best.size - 5) * Math.PI * 2 + 0.1, r = i < 5 ? 17 : 34 + (i % 2) * 8;
-    const mid = { x: Math.round(Math.cos(a) * r), y: Math.round(Math.sin(a) * r) };
-    centers.set(item, mid);
-    for (let dx = -6; dx <= 6; dx++) {
-      for (let dy = -6; dy <= 6; dy++) {
-        const x = mid.x + dx, y = mid.y + dy;
-        if ((dx + dy) % 2 || isRoad(x, y) || Math.hypot(dx, dy) > 6.5 || used.has(key(x, y))) continue;
-        used.add(key(x, y));
-        plants.push({ x, y, sheet: p.sheet, label: p.label });
-      }
-    }
-  });
-  return { plants, centers, used };
-}
+export class Player {
+  s: GameState;
+  pos: Point = { x: 0, y: 0 };
+  readonly land: Land;
+  /** The refusals met, by kind (to find a mistake of the robot or of the rules). */
+  readonly refusals = new Map<string, number>();
+  /** Game seconds spent by the player, by kind of work. */
+  readonly spent: Record<string, number> = {};
+  private doing = "other";
+  launched = false;
 
-export class Player extends Bot {
-  readonly land;
-  /** Why the last thing wanted could not be had. */
-  lack = "";
-  /** The most pieces the player picks by hand of a thing a building already makes. */
-  byHand = 30;
-
-  constructor(rules: Rules, difficulty: GameState["difficulty"] = "normal") {
-    super(rules, 0);
-    if (difficulty !== "normal") this.send({ type: "difficulty", id: difficulty! });
-    this.land = makeLand(rules);
-    this.plants.length = 0;
-    this.plants.push(...this.land.plants);
-    const grid = new Map<string, Plant[]>();
-    for (const p of this.plants) {
-      const k = key(Math.floor(p.x / 8), Math.floor(p.y / 8));
-      (grid.get(k) ?? grid.set(k, []).get(k)!).push(p);
-    }
-    this.view = {
-      near: (x, y, r) => {
-        const out: Plant[] = [];
-        for (let i = Math.floor((x - r) / 8); i <= Math.floor((x + r) / 8); i++) {
-          for (let j = Math.floor((y - r) / 8); j <= Math.floor((y + r) / 8); j++) {
-            for (const p of grid.get(key(i, j)) ?? []) if (Math.hypot(p.x - x, p.y - y) <= r) out.push(p);
-          }
-        }
-        return out;
-      },
-      blocked: (cells) => cells.some((c) => this.land.used.has(key(c.x, c.y))) ? "Il y a une plante ici." : null,
-    };
+  constructor(readonly rules: Rules, readonly world: RobotWorld, difficulty: GameState["difficulty"] = "normal") {
+    this.s = newGame(rules, { seed: 3, start: { x: 0, y: 0 }, arrival: { x: -90, y: 10 }, world: "robot", wreck: true, difficulty });
+    this.land = new Land(this);
   }
 
-  /** One second of the game at a time: fast enough for hours of play. */
-  override wait(seconds: number) {
+  // ---------- time and actions ----------
+
+  send(a: Action): GameEvent[] {
+    const r = reduce(this.s, a, this.rules, this.world.view);
+    this.s = r.state;
+    for (const e of r.events) {
+      if (e.type === "refused") this.refusals.set(`${e.action}: ${e.reason}`, (this.refusals.get(`${e.action}: ${e.reason}`) ?? 0) + 1);
+      if (e.type === "launched") this.launched = true;
+    }
+    return r.events;
+  }
+
+  /** Counts the time of `work` under a name (what the player does all day). */
+  as<T>(name: string, work: () => T): T {
+    const before = this.doing;
+    this.doing = name;
+    try {
+      return work();
+    } finally {
+      this.doing = before;
+    }
+  }
+
+  wait(seconds: number) {
+    this.spent[this.doing] = (this.spent[this.doing] ?? 0) + seconds;
     for (let left = seconds; left > 1e-9; left -= 1) this.send({ type: "tick", dt: Math.min(1, left) });
   }
 
-  override walkTo(to: Point, reach = 1.5) {
+  walkTo(to: Point, reach = 1.5) {
     while (dist(this.pos, to) > reach + 0.02) {
-      const d = dist(this.pos, to), k = Math.min(SPEED, d - reach) / d;
-      this.pos = { x: this.pos.x + (to.x - this.pos.x) * k, y: this.pos.y + (to.y - this.pos.y) * k };
-      this.send({ type: "move", x: this.pos.x, y: this.pos.y });
-      this.send({ type: "tick", dt: Math.min(1, k * d / SPEED) });
+      const d = dist(this.pos, to), speed = d > 25 ? RUN : WALK, step = Math.min(speed, d - reach);
+      this.pos = { x: this.pos.x + (to.x - this.pos.x) * step / d, y: this.pos.y + (to.y - this.pos.y) * step / d };
+      this.send({ type: "move", ...this.pos });
+      this.wait(Math.min(1, step / speed));
     }
   }
 
-  def = (id: string) => this.rules.builds.find((b) => b.id === id)!;
-  depots = () => this.s.placed.filter((p) => p.built && this.def(p.build).role === "depot");
-  stored = (item: string) => this.depots().reduce((n, p) => n + (p.store.find((x) => x.id === item)?.n ?? 0), 0);
-  have = (item: string) => count(this.s.inventory, item) + this.stored(item);
-  factor = () => difficultyOf(this.s, this.rules).cost;
+  // ---------- what there is ----------
 
-  /** Puts in the reserves what the bag holds and `keep` does not ask. */
-  empty(keep: Set<string>) {
-    // the vials of the research in progress stay in the bag: they are used one by one
-    const vials = this.rules.unlocks.find((u) => u.id === this.s.research?.unlock)?.cost.map((c) => c.id) ?? [];
-    for (const slot of [...this.s.inventory.slots]) {
-      if (keep.has(slot.id) || vials.includes(slot.id)) continue;
-      const to = this.depots().filter((p) => p.store.reduce((n, x) => n + x.n, 0) < this.def(p.build).capacity!).sort((a, b) => dist(a, this.pos) - dist(b, this.pos))[0];
-      if (!to) return;
-      this.walkTo(to, 2);
-      this.send({ type: "deposit", id: to.id, item: slot.id, n: slot.n });
-    }
-  }
+  def = (id: string): BuildDef => this.rules.builds.find((b) => b.id === id)!;
+  all = (id: string) => this.s.placed.filter((p) => p.build === id);
+  role = (role: string) => this.s.placed.filter((p) => p.built && this.def(p.build).role === role);
+  /** The reserves within `r` tiles of a place (the camp by default). */
+  depots = (at: Point = this.land.camp, r = CAMP) => this.role("depot").filter((p) => dist(p, at) <= r && (at !== this.land.camp || this.land.linked(p)));
+  held = (item: string) => count(this.s.inventory, item);
+  static in = (list: Stack[], item: string) => list.find((x) => x.id === item)?.n ?? 0;
+  stored = (item: string, from = this.depots()) => from.reduce((n, p) => n + Player.in(p.store, item), 0);
+  /** In the bag, the reserves and the workshops of the camp. */
+  have = (item: string) => this.held(item) + this.stored(item) + this.made(item).reduce((n, p) => n + Player.in(p.store, item), 0);
+  /** On the heaps of the by-products (only the carriers take from them). */
+  heaped = (item: string) => this.s.placed.reduce((n, p) => n + Player.in(p.by ?? [], item), 0);
+  made = (item: string) => this.s.placed.filter((p) => p.built && this.def(p.build).workshop && Player.in(p.store, item) > 0);
+  space = (from = this.depots()) => from.reduce((n, p) => n + this.def(p.build).capacity! - p.store.reduce((k, x) => k + x.n, 0), 0);
+  capacity = (from = this.depots()) => from.reduce((n, p) => n + this.def(p.build).capacity!, 0);
+  bagRoom = (item: string) => room(this.s.inventory, this.rules.items, item);
+  cost = (def: BuildDef): Stack[] => {
+    const f = difficultyOf(this.s, this.rules).cost;
+    return (def.stages?.length ? def.stages[0].cost : def.cost).map((s) => ({ id: s.id, n: Math.max(1, Math.round(s.n * f)) }));
+  };
 
-  /** Brings the bag up to `n` of `item`: reserves, workshop outputs, a craft, the plants. False: cannot now (see `lack`). */
-  fetch(item: string, n: number, depth = 0): boolean {
-    const held = () => count(this.s.inventory, item);
-    if (held() >= n) return true;
-    if (this.rules.items.find((i) => i.id === item)?.tool) return this.s.tools.includes(item);
-    for (let guard = 0; guard < 12 && held() < n; guard++) {
-      const from = this.s.placed.filter((p) => p.built && (this.def(p.build).role === "depot" || this.def(p.build).workshop) && p.store.some((x) => x.id === item && x.n > 0))
-        .sort((a, b) => dist(a, this.pos) - dist(b, this.pos))[0];
-      if (!from) break;
-      this.walkTo(from, 2);
-      const there = this.s.placed.find((p) => p.id === from.id)?.store.find((x) => x.id === item)?.n ?? 0;
-      const got = Math.min(n - held(), there, room(this.s.inventory, this.rules.items, item));
-      if (got <= 0) break;
-      this.send({ type: "take", id: from.id, item, n: got });
-    }
-    if (held() >= n) return true;
-    const rec = depth < 4 ? recipeFor(this.rules, item, this.s.age) : undefined;
-    const maker = this.s.placed.some((p) => p.built && (this.def(p.build).extractor?.item === item || this.def(p.build).workshop?.out.some((o) => o.id === item)));
-    // a workshop with no carrier gives nothing by itself: the player crafts meanwhile
-    const carried = this.s.placed.some((p) => p.built && this.def(p.build).role === "relay");
-    if (rec && (!maker || !carried)) {
-      const times = Math.min(8, Math.ceil((n - held()) / rec.out.n));
-      for (const c of rec.in) if (!this.fetch(c.id, c.n * times, depth + 1)) return false;
-      if (rec.at !== "hand") {
-        const table = this.s.placed.find((p) => p.built && p.build === rec.at);
-        if (!table) return this.no(rec.at);
-        this.walkTo(table, 2);
-      }
-      this.send({ type: "craft", recipe: rec.id, n: times });
-      this.waitUntil(() => !this.s.queue.length, 90);
-      return held() >= n || this.no(item);
-    }
-    // by hand: only to start the camp, while no building makes it
-    if (maker && n > this.byHand) return this.no(item);
-    this.pickPlants(item, n);
-    return held() >= n || this.no(item);
-  }
+  // ---------- the bag ----------
 
-  /** Picks up to `n` of `item` on the plants. */
-  fetchByHand(item: string, n: number) {
-    const [old, goal] = [this.byHand, count(this.s.inventory, item) + Math.min(n, room(this.s.inventory, this.rules.items, item))];
-    this.byHand = Infinity;
-    this.pickPlants(item, goal);
-    this.byHand = old;
-  }
-
-  private pickPlants(item: string, n: number) {
-    const held = () => count(this.s.inventory, item);
-    for (let guard = 0; guard < 10 && held() < n; guard++) {
-      const p = this.plants.filter((q) => !(key(q.x, q.y) in this.s.harvested) && harvestRuleFor(this.rules, q.sheet, q.label)?.gives?.id === item)
-        .sort((a, b) => dist(a, this.pos) - dist(b, this.pos))[0];
-      if (!p) break;
-      this.walkTo(p, 1.8);
-      for (let i = 0; i < 6 && held() < n && !(key(p.x, p.y) in this.s.harvested); i++) {
-        const events = this.send({ type: "harvest", x: p.x, y: p.y, sheet: p.sheet, label: p.label });
-        if (events.some((e) => e.type === "refused" && e.reason !== "gesture_busy")) return;
-        this.wait(this.rules.settings.gestureSeconds);
+  /** Puts in the camp's reserves what the bag holds above `keep`. */
+  empty(keep: Stack[] = []) {
+    for (const id of new Set(this.s.inventory.slots.map((x) => x.id))) {
+      for (let guard = 0; guard < 40; guard++) {
+        const extra = this.held(id) - Player.in(keep, id);
+        const to = this.depots().filter((p) => this.space([p]) > 0).sort((a, b) => dist(a, this.pos) - dist(b, this.pos))[0];
+        if (extra <= 0 || !to) break;
+        this.walkTo(to, 2);
+        const before = this.held(id);
+        this.send({ type: "deposit", id: to.id, item: id, n: Math.min(extra, this.space([to])) });
+        if (this.held(id) === before) break;
       }
     }
   }
 
-  private no(what: string) {
-    this.lack = what;
-    return false;
+  /** Brings the bag up to `n` of `item` from the reserves and the outputs of the workshops of the camp. */
+  take(item: string, n: number, from?: Placed[]) {
+    for (let guard = 0; guard < 60 && this.held(item) < n; guard++) {
+      const near = (from?.map((p) => this.s.placed.find((q) => q.id === p.id)!) ?? [...this.depots(), ...this.made(item)]).filter((p) => p && Player.in(p.store, item) > 0)
+        .sort((a, b) => dist(a, this.pos) - dist(b, this.pos))[0];
+      const got = near && Math.min(n - this.held(item), Player.in(near.store, item), this.bagRoom(item));
+      if (!got) return;
+      this.walkTo(near, 2);
+      const before = this.held(item);
+      this.send({ type: "take", id: near.id, item, n: Math.min(got, Player.in(this.s.placed.find((p) => p.id === near.id)?.store ?? [], item)) });
+      if (this.held(item) === before) return;
+    }
   }
 
-  /** The whole cost in the bag (nothing is fetched when a part of it does not exist yet). */
-  gather(cost: Stack[]): boolean {
+  recipe = (item: string) => this.rules.recipes.find((r) => r.out.id === item && r.in.every((s) => !this.rules.items.find((i) => i.id === s.id)?.tool) && r.id !== "hide_rope" && r.id !== "galette");
+
+  /** Can `cost` be had now, with the reserves, the bag and the crafts by hand, without touching `kept`? The first thing that lacks, or null. */
+  lacks(cost: Stack[], kept?: Set<string>): string | null {
+    const pool = new Map<string, number>();
+    const need = (id: string, n: number, depth: number): string | null => {
+      if (kept?.has(id)) return id;
+      const has = pool.get(id) ?? this.have(id), used = Math.min(has, n);
+      pool.set(id, has - used);
+      if (used >= n) return null;
+      const r = depth < 5 ? this.recipe(id) : undefined;
+      if (!r || !(r.at === "hand" || this.all(r.at).some((p) => p.built))) return id;
+      const times = Math.ceil((n - used) / r.out.n);
+      for (const s of r.in) {
+        const no = need(s.id, s.n * times, depth + 1);
+        if (no) return no;
+      }
+      return null;
+    };
     for (const s of cost) {
-      const made = !this.land.centers.has(s.id) && !(recipeFor(this.rules, s.id, this.s.age) && !this.depots().some(() => this.s.placed.some((p) => this.def(p.build).role === "relay" && p.built))) && !!this.s.placed.some((p) => p.built && (this.def(p.build).extractor?.item === s.id || this.def(p.build).workshop?.out.some((o) => o.id === s.id)));
-      if (made && this.have(s.id) + this.s.placed.reduce((n, p) => n + (this.def(p.build).workshop ? p.store.find((x) => x.id === s.id)?.n ?? 0 : 0), 0) < s.n) return this.no(s.id);
+      const no = need(s.id, s.n, 0);
+      if (no) return no;
     }
-    this.empty(new Set(cost.map((s) => s.id)));
-    return cost.every((s) => this.fetch(s.id, s.n));
+    return null;
   }
 
-  /** Paths from the camp's main road (x = 0) to the cell: along the row beside it. */
-  road(to: Point) {
-    const y = Math.round(to.y / 3) * 3, tiles: Point[] = [];
-    for (let j = Math.min(0, y); j <= Math.max(0, y); j++) tiles.push({ x: 0, y: j });
-    for (let x = Math.min(0, to.x); x <= Math.max(0, to.x); x++) tiles.push({ x, y });
-    const fresh = tiles.filter((t) => !this.s.paths[key(t.x, t.y)]);
-    if (fresh.length) this.send({ type: "path", tiles: fresh, on: true });
+  /** Brings the bag up to `n` of `item`, crafting what the reserves lack. */
+  fetch(item: string, n: number, depth = 0): boolean {
+    this.take(item, n);
+    const r = this.recipe(item);
+    for (let guard = 0; guard < 12 && r && depth < 5 && this.held(item) < n; guard++) {
+      const times = Math.min(10, Math.ceil((n - this.held(item)) / r.out.n));
+      for (const s of r.in) if (!this.fetch(s.id, s.n * times, depth + 1)) return false;
+      const table = r.at === "hand" ? null : this.all(r.at).filter((p) => p.built).sort((a, b) => dist(a, this.pos) - dist(b, this.pos))[0];
+      if (table === undefined) return false;
+      if (table) this.walkTo(table, 2);
+      this.send({ type: "craft", recipe: r.id, n: times });
+      this.as("craft", () => {
+        for (let t = 0; t < 200 && this.s.queue.length; t++) this.wait(1);
+      });
+    }
+    return this.held(item) >= n;
   }
 
-  /** Cells a building may take, nearest to `near` first. */
-  private *cells(near: Point) {
-    const taken = new Set(this.s.placed.flatMap((p) => p.cells.map((c) => key(c.x, c.y))));
-    for (let r = 0; r < 30; r++) {
-      for (let dx = -r; dx <= r; dx++) {
-        for (let dy = -r; dy <= r; dy++) {
-          const c = { x: near.x + dx, y: near.y + dy };
-          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || isRoad(c.x, c.y) || taken.has(key(c.x, c.y))) continue;
-          if (!this.land.used.has(key(c.x, c.y)) && !this.s.paths[key(c.x, c.y)] && revealed(this.s, this.rules, c.x, c.y)) yield c;
+  // ---------- plants and ores ----------
+
+  /** Picks `n` more of `item` on the plants and ores, the nearest first. Gives what was picked. */
+  pick(item: string, n: number, near: Point = this.pos): number {
+    return this.as("gather", () => {
+      const start = this.held(item), goal = start + Math.min(n, this.bagRoom(item));
+      this.walkTo(near, 12);
+      const alive = (p: Point) => {
+        const t = this.s.harvested[`${p.x},${p.y}`];
+        return t === undefined || (t !== null && t <= this.s.time);
+      };
+      const bad = new Set<object>();
+      for (let guard = 0; guard < 200 && this.held(item) < goal; guard++) {
+        let best = null, far = Infinity;
+        for (const p of this.world.of(item)) {
+          const d = dist(p, this.pos);
+          if (d < far && alive(p) && !bad.has(p)) [best, far] = [p, d];
+        }
+        if (!best || far > 260) break;
+        this.walkTo(best, 2);
+        for (let hits = 0; hits < 400 && this.held(item) < goal && alive(best); hits++) {
+          const no = this.send({ type: "harvest", x: best.x, y: best.y, sheet: best.sheet, label: best.label }).find((e) => e.type === "refused");
+          if (no?.type === "refused" && no.reason !== "gesture_busy") {
+            if (no.reason === "bag_full" || no.reason === "ore_unknown") return this.held(item) - start;
+            bad.add(best);
+            break;
+          }
+          this.wait(this.rules.settings.gestureSeconds);
         }
       }
-    }
+      return this.held(item) - start;
+    });
   }
 
-  /** Puts up one building beside a road: true when it stands (or its site is opened, for a monument). */
-  raise(def: BuildDef, beside?: Point): boolean {
-    if (!this.gather((def.stages?.length ? def.stages[0].cost : def.cost).map((s) => ({ id: s.id, n: Math.ceil(s.n * this.factor()) })))) return false;
-    const item = def.extractor?.item;
-    const wood = plantsWhat(this.rules, def);
-    const near = beside ?? (wood ? this.land.centers.get(wood)! : item ? this.land.centers.get(item) ?? { x: -12, y: -12 } : def.role === "home" || def.role === "house" ? { x: -8, y: 7 } : { x: 6, y: 5 });
-    this.walkTo(near, 4);
-    let tries = 0;
-    for (const c of this.cells(near)) {
-      const events = this.send({ type: "place", build: def.id, x: c.x, y: c.y, r: 0, cells: [c] });
-      const placed = events.find((e) => e.type === "placed");
-      if (placed && placed.type === "placed") {
-        this.road(c);
-        this.work(placed.id);
-        const pile = this.def("woodpile");
-        if (def.extractor && Math.hypot(c.x, c.y) > 12 && this.have("wood") >= 4 && !this.depots().some((d) => dist(d, c) < 6)) this.raise(pile, c);
-        return true;
-      }
-      const no = events.find((e) => e.type === "refused");
-      if (no && no.type === "refused" && (no.reason === "far")) this.walkTo(c, 3);
-      else if (no && no.type === "refused") this.lack = `${def.id}: ${no.reason}`;
-      if (++tries > 40) return false;
+  // ---------- buildings ----------
+
+  /** Puts up one building at a good place: its site is planned, the bag brings the pieces, then hands work. */
+  raise(id: string, at: Point = this.land.camp, outpost = false): boolean {
+    const def = this.def(id), spot = this.land.spot(def, at, outpost);
+    if (!spot) return false;
+    if (dist(at, this.land.camp) <= CAMP) this.empty(this.cost(def));
+    for (const s of this.cost(def)) this.fetch(s.id, Math.min(s.n, 20 * Math.max(1, this.s.inventory.size - 3)));
+    const placed = this.send({ type: "place", build: id, x: spot.x, y: spot.y, r: 0, cells: spot.cells, plan: true }).find((e) => e.type === "placed");
+    if (placed?.type !== "placed") {
+      this.land.bad.add(`${id} ${spot.x},${spot.y}`);
+      return false;
     }
-    return this.no(def.id);
+    if (spot.road.length) this.send({ type: "path", tiles: spot.road, on: true });
+    this.work(placed.id);
+    return true;
   }
 
-  /** Holds E on a site until it stands, or until it waits for the materials of a stage. */
+  /** Works on a site until it stands, or until it waits for pieces nobody has. */
   work(id: number) {
-    const site = () => this.s.placed.find((p) => p.id === id)!;
-    if (site().built) return;
-    this.walkTo(site(), 2);
-    for (let i = 0; i < 2000 && !site().built; i++) {
-      const before = site().progress;
-      this.send({ type: "work", id, dt: 1 });
-      this.send({ type: "tick", dt: 1 });
-      if (site().progress <= before + 1e-9) return;
-    }
+    const site = () => this.s.placed.find((p) => p.id === id);
+    this.as("build", () => {
+      for (let guard = 0; guard < 600; guard++) {
+        const p = site();
+        if (!p || p.built) return;
+        const due = p.due?.filter((d) => this.held(d.id) < d.n && this.have(d.id) > this.held(d.id));
+        if (due?.length && dist(p, this.land.camp) <= CAMP + 10) for (const d of due) this.fetch(d.id, Math.min(d.n, 240));
+        this.walkTo(p, 2);
+        const before = p.progress, owed = p.due?.reduce((n, d) => n + d.n, 0) ?? 0;
+        this.send({ type: "work", id, dt: 1 });
+        this.wait(1);
+        const now = site();
+        if (now && !now.built && now.progress <= before + 1e-9 && (now.due?.reduce((n, d) => n + d.n, 0) ?? 0) >= owed) return;
+      }
+    });
+  }
+
+  /** Searches the wreck beside the start. */
+  salvage() {
+    const wreck = this.s.placed.find((p) => this.def(p.build).salvage);
+    if (wreck) this.work(wreck.id);
   }
 }
