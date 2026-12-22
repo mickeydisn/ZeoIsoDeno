@@ -722,6 +722,10 @@ export class GameView {
     const hud = this.hud;
     if (!hud || !this.session || !this.rules) return;
     sound.events(events, this.rules);
+    for (const e of events) {
+      if (e.type === "linkCut") hud.message("Un pont barre la route du bateau : la liaison est arrêtée.", "info");
+      if (e.type === "linkOpen") hud.message("La voie est libre : le bateau repart.", "good");
+    }
     if (events.some((e) => e.type === "launching")) sound.liftoff(COUNTDOWN, CLIMB);
     this.network?.events(events, this.session.state, this.rules);
     if (events.some((e) => e.type === "travelled")) {
@@ -946,7 +950,7 @@ export class GameView {
       } else if (action === "pipette") this.pipette();
       else if (action === "etendre") this.extend();
       else if (action === "sac") this.hud?.togglePanel();
-      else if (action === "bateau" && this.session) this.sailor.toggle(this.session.state, (a) => this.act(a), (text) => this.hud?.message(text, "info"));
+      else if (action === "bateau" && this.session) this.sailor.toggle(() => this.session!.state, (a) => this.act(a), (text) => this.hud?.message(text, "info"));
       else if (action === "construire") {
         this.setTool(null);
         this.hud?.toggleBuilds();

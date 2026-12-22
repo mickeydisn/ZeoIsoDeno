@@ -8,6 +8,6 @@ const sway = (part: number, x: number, speed: number) => ({ part, pivot: [x, 0, 
 export const BOATS_MOVING: Record<string, Moving> = {
   barque_peche: { parts: [sway(SAIL_MAIN, 0.18, 1.1)] },
   voilier: { parts: [sway(SAIL_MAIN, 0.3, 0.8), sway(SAIL_AFT, -0.62, 1)] },
-  vapeur: { parts: [WHEEL_LEFT, WHEEL_RIGHT].map((part, i) => ({ part, pivot: [-0.1, i ? 0.69 : -0.69, 0.3], axis: [0, 1, 0], speed: 3 })) },
+  vapeur: { parts: [WHEEL_LEFT, WHEEL_RIGHT].map((part, i) => ({ part, pivot: [-0.1, i ? 0.71 : -0.71, 0.31], axis: [0, 1, 0], speed: 3 })) },
   cargo: { parts: [{ part: CRANE, pivot: [0.18, 0, 1.3], axis: [0, 0, 1], speed: 0.5, swing: 0.5 }] },
 };

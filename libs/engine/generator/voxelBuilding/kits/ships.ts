@@ -3,7 +3,8 @@ import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { rod } from "./camp.ts";
 import { box, cyl, type Rng } from "./hameauOutils.ts";
 import type { Boat } from "./boats.ts";
-import { cask, coil, cord, hull, lantern, mast, panel, sail, type Station } from "./boatParts.ts";
+import { skin } from "./age1.ts";
+import { bench, cask, coil, cord, hatch, hull, lantern, mast, panel, sail, type Station } from "./boatParts.ts";
 
 /** The tags of the moving parts (see boatsMoving.ts). */
 export const WHEEL_LEFT = 1, WHEEL_RIGHT = 2, CRANE = 3, SAIL_MAIN = 4, SAIL_AFT = 5;
@@ -37,7 +38,7 @@ const voilier: Boat = (rng) => {
   for (const s of [-1, 1]) for (const x of [0.12, -0.02]) out.push(cord([0.3, 0, 2.3], [x, s * 0.57, 0.44]));
   // a pennant at the head of the main mast
   out.push(...panel("patch", [0.3, 0, 2.6], [-0.08, 0.04, 2.52], [-0.06, 0.04, 2.47], [0.3, 0, 2.46], 0.012), cyl("spar", 0.012, 0.14, 0.3, 0, 2.48, 4));
-  out.push(...stowed(rng, -0.45, 0.14, 0.32, 2), ...cask(0.02, -0.36, 0.32), ...cask(0.16, -0.38, 0.32), ...coil(1.12, 0, 0.42));
+  out.push(...hatch(0.62, 0, 0.33, 0.42, 0.42), ...hatch(-0.2, -0.06, 0.32), ...bench(-0.75, 0.3, 0.32), ...coil(-0.85, -0.3, 0.33), ...stowed(rng, -0.45, 0.14, 0.32, 2), ...cask(0.02, -0.36, 0.32), ...cask(0.16, -0.38, 0.32), ...coil(1.12, 0, 0.42));
   return [...out, ...lantern(-1.5, 0.3, 0.62), ...lantern(1.42, 0, 0.55)];
 };
 
@@ -54,7 +55,7 @@ const peniche: Boat = () => {
   for (const x of [-0.56, 1.06]) out.push(box("plankB", 0.05, 0.8, 0.09, x, 0, 0.2));
   // the floor of the hold stays free: the page stows the load carried there
   out.push(box("plank", 1.56, 0.7, 0.012, 0.25, 0, 0.2));
-  out.push(rod([0.9, -0.36, 0.33], [0.9, 0.36, 0.33], 0.07, 0.07, "canvas", 8), ...coil(1.28, 0, 0.2));
+  out.push(rod([0.9, -0.36, 0.33], [0.9, 0.36, 0.33], 0.07, 0.07, "canvas", 8), ...coil(1.28, 0, 0.2), ...hatch(1.14, -0.2, 0.2, 0.24, 0.24), ...bench(-1.38, -0.36, 0.2, 1.57));
   out.push(rod([-1.55, 0, 0.45], [-1.9, 0.1, 0.02], 0.03, 0.03, "spar", 5), box("plankB", 0.22, 0.05, 0.14, -1.9, 0.1, -0.02));
   out.push(cord([1.55, 0.1, 0.42], [1.05, 0.5, 0.3]), rod([-0.3, 0.46, 0.34], [1.2, 0.4, 0.38], 0.016, 0.016, "spar", 5));
   return [...out, ...lantern(1.52, 0, 0.38), ...lantern(-1.3, -0.32, 0.56)];
@@ -62,15 +63,28 @@ const peniche: Boat = () => {
 
 /** A paddle wheel at (x, y): its rim, its spokes and its boards, turning about the side axis. */
 function paddleWheel(x: number, y: number, z: number, r: number, part: number): Primitive[] {
-  const out: Primitive[] = [];
-  for (let i = 0; i < 10; i++) {
-    const a = i * Math.PI / 5, b = a + Math.PI / 5;
+  const out: Primitive[] = [], n = 8;
+  for (let i = 0; i < n; i++) {
+    const a = i * 2 * Math.PI / n, b = a + 2 * Math.PI / n;
     const at = (t: number, k: number, dy: number): [number, number, number] => [x + Math.cos(t) * k, y + dy, z + Math.sin(t) * k];
-    for (const dy of [-0.07, 0.07]) out.push(rod(at(a, r * 0.86, dy), at(b, r * 0.86, dy), 0.016, 0.016, "red", 4), rod(at(a, 0, dy), at(a, r, dy), 0.014, 0.014, "ironB", 4));
-    out.push(...panel("plankB", at(a, r * 0.74, -0.1), at(a, r * 0.74, 0.1), at(a, r * 1.08, 0.1), at(a, r * 1.08, -0.1), 0.025));
+    out.push(rod(at(a, 0, 0), at(a, r, 0), 0.022, 0.022, "ironB", 4), rod(at(a, r * 0.8, 0), at(b, r * 0.8, 0), 0.02, 0.02, "red", 4));
+    // the board that beats the water
+    out.push(...panel("plank", at(a, r * 0.78, -0.13), at(a, r * 0.78, 0.13), at(a, r * 1.12, 0.13), at(a, r * 1.12, -0.13), 0.03));
   }
-  out.push(rod([x, y - 0.11, z], [x, y + 0.11, z], 0.05, 0.05, "iron", 8));
+  out.push(rod([x, y - 0.15, z], [x, y + 0.15, z], 0.055, 0.055, "iron", 8));
   return out.map((p) => ({ ...p, part }));
+}
+
+/** The box over a paddle wheel: a closed half drum, pale boards, a red rim and a sunburst outside. */
+function drum(x: number, y: number, z: number, r: number, side: number): Primitive[] {
+  const out: Primitive[] = [], n = 8, outer = y + side * 0.16, inner = y - side * 0.16;
+  const at = (i: number, k: number, yy: number): [number, number, number] => [x + Math.cos(i * Math.PI / n) * k, yy, z + Math.sin(i * Math.PI / n) * k];
+  for (let i = 0; i < n; i++) {
+    out.push(...panel("white", at(i, r, inner), at(i + 1, r, inner), at(i + 1, r, outer), at(i, r, outer), 0.03));
+    out.push(skin("box1", [x, outer, z], at(i, r, outer), at(i + 1, r, outer), 0.02), rod(at(i, r + 0.015, outer), at(i + 1, r + 0.015, outer), 0.022, 0.022, "red", 5));
+  }
+  for (let i = 1; i < n; i++) out.push(rod([x, outer + side * 0.02, z], at(i, r * 0.85, outer + side * 0.02), 0.012, 0.012, "white", 4));
+  return out;
 }
 
 /** Ages 6-7: the paddle steamer, its two wheels, the tall funnel and the wheelhouse. */
@@ -78,13 +92,8 @@ const vapeur: Boat = (rng) => {
   const st: Station[] = [[-1.75, 0.34, 0.22, 0.46], [-1.2, 0.54, 0.4, 0.38], [0.9, 0.54, 0.4, 0.38], [1.5, 0.3, 0.18, 0.46], [1.95, 0.02, 0.01, 0.56]];
   const out: Primitive[] = [...hull(st, ["rustB", "hullPaintB", "hullPaint", "white"], "red", "deck", 0.07)];
   for (const [s, tag] of [[-1, WHEEL_LEFT], [1, WHEEL_RIGHT]]) {
-    out.push(...paddleWheel(-0.1, s * 0.69, 0.3, 0.38, tag));
-    // the wheel box: a half drum of planks above the wheel
-    for (let i = 0; i < 6; i++) {
-      const at = (k: number, dy: number): [number, number, number] => [-0.1 + Math.cos(k * Math.PI / 6) * 0.46, s * 0.69 + dy, 0.3 + Math.sin(k * Math.PI / 6) * 0.46];
-      if (i > 0 && i < 5) out.push(...panel(i % 2 ? "wood" : "woodB", at(i, -0.13), at(i + 1, -0.13), at(i + 1, 0.13), at(i, 0.13), 0.035));
-    }
-    out.push(box("plankB", 1.0, 0.24, 0.04, -0.1, s * 0.66, 0.36));
+    out.push(...paddleWheel(-0.1, s * 0.71, 0.31, 0.43, tag), ...drum(-0.1, s * 0.71, 0.4, 0.36, s));
+    out.push(box("plankB", 1.1, 0.2, 0.04, -0.1, s * 0.6, 0.34));
   }
   // the deck house, its lit windows and roof, the wheelhouse above
   out.push(box("white", 0.9, 0.58, 0.32, -0.85, 0, 0.3), box("plankB", 1.0, 0.68, 0.045, -0.85, 0, 0.62));
@@ -95,7 +104,7 @@ const vapeur: Boat = (rng) => {
   for (const z of [0.52, 0.76]) out.push(cyl("ironB", 0.148, 0.025, 0.34, 0, z, 12));
   for (let i = 0; i < 3; i++) out.push({ shape: "blob", detail: 1, role: "smoke", jitter: 0.2, seed: i + 1, pos: [0.34, 0, 1.5 + i * 0.2], scale: [0.09, 0.09, 0.08] });
   for (const s of [-1, 1]) out.push(cord([0.34, 0, 1.2], [0.86, s * 0.5, 0.4]), cord([0.34, 0, 1.2], [-0.2, s * 0.46, 0.4]));
-  out.push(...mast(1.25, 0.34, 1.5, 0.028), cord([1.25, 0, 1.48], [1.92, 0, 0.58]), ...stowed(rng, 0.62, 0.2, 0.31, 2), ...cask(1.02, 0.28, 0.31), ...coil(1.45, 0, 0.4));
+  out.push(...mast(1.25, 0.34, 1.5, 0.028), cord([1.25, 0, 1.48], [1.92, 0, 0.58]), ...stowed(rng, 0.62, 0.2, 0.31, 2), ...hatch(0.82, -0.14, 0.31, 0.4, 0.34), ...hatch(-0.12, 0, 0.31, 0.3, 0.4), ...bench(1.2, -0.22, 0.31, 0.3), ...cask(-1.45, 0.14, 0.31), ...cask(-1.42, -0.12, 0.31), ...cask(1.02, 0.28, 0.31), ...coil(1.45, 0, 0.4));
   return [...out, ...lantern(1.72, 0, 0.48), ...lantern(-1.66, 0, 0.45), ...lantern(1.25, 0, 1.4)];
 };
 
@@ -116,7 +125,7 @@ const cargo: Boat = (rng) => {
   for (let i = 0; i < 2; i++) out.push({ shape: "blob", detail: 1, role: "smoke", jitter: 0.2, seed: i + 5, pos: [-1.74, 0, 1.8 + i * 0.2], scale: [0.08, 0.08, 0.07] });
   out.push(...mast(-1.46, 1.19, 1.9, 0.015), rod([-1.46, -0.16, 1.74], [-1.46, 0.16, 1.74], 0.008, 0.008, "iron", 4));
   // the containers on the hatches, faded and rusted, never twice the same stack
-  const tones = ["red", "hullPaintB", "rust", "canvas", "white"];
+  const tones = ["box1", "box2", "box3", "box2", "box4"];
   [-0.95, -0.4, 0.75, 1.3].forEach((x, i) => {
     for (const [j, y] of [-0.27, 0.27].entries()) {
       const high = 1 + Number(rng() < 0.5 && i < 3);

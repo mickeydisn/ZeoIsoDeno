@@ -8,6 +8,7 @@ const LOOKS: Record<string, readonly (readonly [number, string])[]> = {
   mur: [[1, "mur_age1"], [2, "mur_age2"], [3, "mur_age3"], [4, "mur_age4"], [5, "mur_age5"]],
   banc: [[1, "rondins_sieges"], [3, "tas_de_bois"], [6, "pierre_plate"]],
   fontaine: [[1, "pierre_plate"], [4, "mortier"], [7, "lavoir_sable"]],
+  jetty: [[1, "ponton"], [4, "quai_pierre"]],
   street_lamp: [[1, "feu_de_camp"], [3, "torchere"], [8, "lampadaire"]],
 };
 

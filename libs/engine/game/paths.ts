@@ -1,4 +1,5 @@
 /** The action `path`: draws or erases path tiles, pays them, and the bridges on water. */
+import { recheckLinks } from "./towns.ts";
 import { beltStroke } from "./belts.ts";
 import { finite, give, Refusal, spend } from "./common.ts";
 import type { Ctx } from "./ctx.ts";
@@ -116,5 +117,6 @@ export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "ear
     }
   }
   if (kind === "belt" || s.belts) beltStroke(c, tiles, on);
+  if (water) recheckLinks(c);
   c.events.push({ type: "pathChanged", on, n, ...(water ? { water } : {}) });
 }

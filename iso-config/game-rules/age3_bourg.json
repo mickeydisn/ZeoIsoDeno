@@ -10,7 +10,9 @@
       "reveal": 4
     }
   ],
-  "settings": { "foods": ["meat", "cooked_meat", "root", "smoked_meat", "bread"] },
+  "settings": {
+    "foods": ["meat", "cooked_meat", "root", "smoked_meat", "bread", "fish", "cooked_fish", "smoked_fish"]
+  },
   "items": [
     { "id": "copper_ore", "name": "Minerai de cuivre", "stack": 20, "color": "#C98A4B" },
     { "id": "copper_ingot", "name": "Lingot de cuivre", "stack": 20, "color": "#E0A15F" },
@@ -139,6 +141,23 @@
     }
   ],
   "builds": [
+    {
+      "id": "shipyard",
+      "name": "Chantier naval",
+      "building": "chantier_naval",
+      "look": "chantier_naval",
+      "role": "decor",
+      "age": 3,
+      "seconds": 6,
+      "cost": [
+        { "id": "plank", "n": 20 },
+        { "id": "rope", "n": 8 },
+        { "id": "cooked_fish", "n": 6 },
+        { "id": "smoked_fish", "n": 6 }
+      ],
+      "needWater": true,
+      "max": 1
+    },
     {
       "id": "coppermine",
       "name": "Mine de cuivre",
@@ -466,6 +485,16 @@
     }
   ],
   "unlocks": [
+    {
+      "id": "chantier_naval",
+      "name": "Le chantier naval",
+      "text": "Des bateaux à moitié prix, et un de plus sur chaque liaison.",
+      "cost": [{ "id": "tablet", "n": 4 }],
+      "needs": ["peche"],
+      "age": 3,
+      "seconds": 3,
+      "effects": { "builds": ["shipyard"] }
+    },
     {
       "id": "cuivre",
       "name": "Le cuivre",

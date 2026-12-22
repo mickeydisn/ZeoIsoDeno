@@ -4,18 +4,19 @@
  * nothing under the water. The parts that move are tagged: see BOATS_MOVING in boatsMoving.ts.
  */
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
-import { subRng } from "../../../asset/voxelEnv/params.ts";
+import { pick, subRng } from "../../../asset/voxelEnv/params.ts";
 import type { Material } from "../materials.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { log, rod } from "./camp.ts";
-import { box, cyl, type Rng } from "./hameauOutils.ts";
+import { box, clamp01, cyl, type Rng } from "./hameauOutils.ts";
 import { SMOKE_PART } from "./worksMoving.ts";
 import { shadeHollows } from "./rustique.ts";
+import { SHORE_PIECES } from "./fishing.ts";
 import { BIG_BOATS, SAIL_MAIN, swaying } from "./ships.ts";
-import { cask, coil, cord, hull, lantern, mast, sail, type Station } from "./boatParts.ts";
+import { bench, cask, coil, cord, hatch, hull, lantern, mast, sail, type Station } from "./boatParts.ts";
 
-export type Boat = (rng: Rng) => Primitive[];
+export type Boat = (rng: Rng, fill: number) => Primitive[];
 
 /** A paddle: its shaft from a to b, the blade at b. */
 const paddle = (a: Vec3, b: Vec3): Primitive[] => [
@@ -65,25 +66,25 @@ const barque: Boat = (rng) => {
     out.push(cyl("basket", 0.09, 0.11, x, y, 0.19, 9, 0.12));
     for (let i = 0; i < 4; i++) out.push(box("fish", 0.11, 0.032, 0.028, x + (rng() - 0.5) * 0.08, y + (rng() - 0.5) * 0.08, 0.295, rng() * 3.1));
   }
-  return [...out, ...coil(0.55, 0.05, 0.22), ...lantern(-0.84, 0, 0.3)];
+  return [...out, ...coil(0.55, 0.05, 0.22), ...hatch(0.55, -0.02, 0.17, 0.26, 0.24), ...bench(-0.68, -0.1, 0.19, 1.57), ...cask(0.3, -0.26, 0.17, 0.06, 0.13), ...lantern(-0.84, 0, 0.3)];
 };
 
-export const BOAT_PIECES: Record<string, Boat> = { radeau, pirogue, barque_peche: barque, ...BIG_BOATS };
+export const BOAT_PIECES: Record<string, Boat> = { radeau, pirogue, barque_peche: barque, ...BIG_BOATS, ...SHORE_PIECES };
 
 /** The colours of the fleet: mid brown wood, grey dirty cloth, tar, then iron and rust. */
 const PALETTE: Record<string, string> = {
   log: "#a07c52", logB: "#8c6842", logCut: "#c9a271", cut: "#a8804f", wood: "#8c6640", woodB: "#795636", spar: "#846444", plank: "#9a744a", plankB: "#85603c",
   deck: "#94764f", hollow: "#5f4630", tar: "#55422f", tarB: "#4b3b2c", rope: "#c2a878", seam: "#7a6850", net: "#8d8468", cork: "#a8704a", basket: "#a2824e", fish: "#9fadb0",
   sail: "#d8caa9", sailB: "#c8b894", sailC: "#dfd2b4", patch: "#8d5440", hideSack: "#937759", canvas: "#8b8566", canvasB: "#7a755a",
-  iron: "#50535a", ironB: "#40434a", lamp: "#ffc766", red: "#8e4332", rust: "#8f5a3a", rustB: "#77462f", hullPaint: "#59605e", hullPaintB: "#4c5353",
+  box1: "#6e4a3e", box2: "#4d5756", box3: "#7a5a43", box4: "#827e72", stone: "#8b877d", stoneB: "#77736a", iron: "#50535a", ironB: "#40434a", lamp: "#ffc766", red: "#8e4332", rust: "#8f5a3a", rustB: "#77462f", hullPaint: "#59605e", hullPaintB: "#4c5353",
   white: "#bcb6a6", glass: "#5f8480", brass: "#b7914a", funnel: "#474440", smoke: "#9a948c", crate: "#a98a58", coal: "#3b3835", sack: "#c3ae86",
 };
 
 const of = (material: Material, roles: string): Record<string, Material> => Object.fromEntries(roles.split(" ").map((r) => [r, material]));
 const MATERIALS: Record<string, Material> = {
-  ...of("bark", "log logB"), ...of("wood", "logCut cut basket plank plankB deck hollow crate"), ...of("stripped", "wood woodB spar tar tarB"),
-  ...of("twine", "rope net seam"), ...of("hide", "sail sailB sailC patch hideSack canvas canvasB sack"), ...of("lit", "lamp"),
-  ...of("metal", "iron ironB red rust rustB hullPaint hullPaintB funnel white brass"), ...of("rock", "coal"), ...of("plain", "cork fish glass smoke"),
+  ...of("bark", "log logB"), ...of("wood", "logCut cut basket plank plankB deck hollow crate"), ...of("stripped", "spar"),
+  ...of("twine", "rope net seam"), ...of("hide", "sail sailB sailC patch hideSack canvas canvasB sack"), ...of("lit", "lamp"), ...of("plain", "wood woodB tar tarB box1 box2 box3 box4"),
+  ...of("metal", "iron ironB red rust rustB hullPaint hullPaintB funnel white brass"), ...of("rock", "coal stone stoneB"), ...of("plain", "cork fish glass smoke"),
 };
 
 export const boats: BuildingArchetype = {
@@ -94,8 +95,9 @@ export const boats: BuildingArchetype = {
   materials: MATERIALS,
   generate(params: ParamTree, _shape: TileShape, ctx: KitContext): Primitive[] {
     const make = BOAT_PIECES[String(params.piece)] ?? radeau;
+    const fill = clamp01(pick(params.fill, subRng(ctx.seed, "fill"), 100) / 100);
     // no mirrored variant: a boat is seen turning, both its sides show anyway
-    const made = make(subRng(ctx.seed, String(params.piece))), skins = made.filter((q) => q.shape === "hull");
+    const made = make(subRng(ctx.seed, String(params.piece)), fill), skins = made.filter((q) => q.shape === "hull");
     // drawn puffs are tagged: the page draws living smoke at the funnel instead
     const rest = made.filter((q) => q.shape !== "hull").map((q) => q.role === "smoke" ? { ...q, part: SMOKE_PART } : q);
     return [...shadeHollows(rest, 0.35), ...skins];

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "boats",
+  "style": "lowpoly",
+  "description": "Cut stones, mooring bollards and casks.",
+  "palette": {},
+  "params": {
+    "piece": "quai_pierre"
+  }
+}

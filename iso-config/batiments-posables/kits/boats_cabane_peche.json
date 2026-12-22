@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "boats",
+  "style": "lowpoly",
+  "description": "A plank cabin, its jetty, a drying rack and nets.",
+  "palette": {},
+  "params": {
+    "piece": "cabane_peche"
+  }
+}

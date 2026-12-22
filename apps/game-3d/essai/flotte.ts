@@ -54,9 +54,9 @@ try {
     await p.screenshot({ path: `${out}/${name}.png` as any, clip: { x: Math.max(0, c.x - width / 2), y: Math.max(0, c.y - height / 2), width, height } });
     console.log("shot", name);
   };
-  const three = [["radeau", -3.6, 1, 0x8c6640, "logs"], ["voilier", 0, -0.6, 0xc3ae86, "sacks"], ["vapeur", 3.8, 1.4, 0x3b3835, "lumps"]];
+  const three = [["radeau", -3.6, 1, 0x8c6640, "logs"], ["voilier", 0, -0.6, 0xa98552, "sacks"], ["vapeur", 3.8, 1.4, 0x3b3835, "lumps"]];
   const all = [
-    ["radeau", -4.6, -2.2, 0x8c6640, "logs"], ["pirogue", -1.6, -2.4], ["barque_peche", 1.3, -2.3, 0x85603c, "casks"], ["voilier", 5, -2.1, 0xc3ae86, "sacks"],
+    ["radeau", -4.6, -2.2, 0x8c6640, "logs"], ["pirogue", -1.6, -2.4], ["barque_peche", 1.3, -2.3, 0x85603c, "casks"], ["voilier", 5, -2.1, 0xa98552, "sacks"],
     ["peniche", -3.6, 1.6, 0x9a9488, "lumps"], ["vapeur", 0.8, 1.8, 0x3b3835, "lumps"], ["cargo", 5.6, 1.6, 0xa98a58, "crates"],
   ];
   // the first view comes out of the fade of the free view: let it pass

@@ -52,18 +52,21 @@ const around = (s: GameState) => {
   return Array.from({ length: n * n }, (_, i) => ({ x: x - SHORE_REACH + i % n, y: y - SHORE_REACH + Math.floor(i / n) }));
 };
 
+/** A shipyard builds the boats at half price. */
+const priced = (s: GameState, cost: Stack[]) => s.placed.some((p) => p.built && p.build === "shipyard") ? cost.map((st) => ({ id: st.id, n: Math.ceil(st.n / 2) })) : cost;
+
 /** The best boat the player owns or can pay for now, with what to pay. */
 function pick(c: Ctx): { craft: Craft; cost: Stack[] } | { craft: Craft; missing: { id: string; need: number; have: number } } {
   const { s, rules } = c, known = (st: Stack) => rules.items.some((i) => i.id === st.id);
   const allowed = CRAFTS.filter((k) => k.age <= s.age).reverse();
   for (const craft of allowed) {
     if (s.sail?.owned.includes(craft.id)) return { craft, cost: [] };
-    const cost = craft.cost.filter(known);
+    const cost = priced(s, craft.cost.filter(known));
     if (!lacking(c, cost)) return { craft, cost };
   }
   // nothing to pay with: say what the simplest one wants
   const craft = allowed[allowed.length - 1] ?? CRAFTS[0];
-  return { craft, missing: lacking(c, craft.cost.filter(known))! };
+  return { craft, missing: lacking(c, priced(s, craft.cost.filter(known)))! };
 }
 
 export function embark(c: Ctx): Why | null {
