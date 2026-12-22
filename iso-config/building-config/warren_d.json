@@ -5,9 +5,9 @@
   "game": true,
   "graph": "warren",
   "layers": {
-    "0": { "kit": "yard-hazard" },
-    "H": { "kit": "house-hazard", "tint": "#H25_S160_C100_B100" },
-    "CL": { "kit": "corridor-hazard", "tint": "#H25_S160_C100_B100" }
+    "0": { "kit3d": { "kit": "yard_hazard" } },
+    "H": { "kit3d": { "kit": "house_hazard", "colors": "hazard-2" } },
+    "CL": { "kit3d": { "kit": "corridor_panel", "colors": "hazard" } }
   },
   "growth": {
     "phases": [

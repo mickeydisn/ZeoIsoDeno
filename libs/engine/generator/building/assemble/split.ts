@@ -3,10 +3,10 @@
  * a building config. What exists already is used again: the same graph, or a kit that draws the same pieces. Pure.
  */
 import type { BuildingConfig, TileDef } from "../types.ts";
-import { layerOf } from "./assemble.ts";
+import { layerOf, stackPiece } from "./assemble.ts";
 import { checkKit2d, graphOf } from "./conf.ts";
 import { pieceOf, turnAsset } from "./pieces.ts";
-import { ASSEMBLE_VERSION, type BuildingGraph, type BuildingKit, type BuildingRecipe, type BuildingTile, type KitPiece, type KitRole } from "./types.ts";
+import { ASSEMBLE_VERSION, type BuildingGraph, type BuildingKit, type BuildingLayer, type BuildingRecipe, type BuildingTile, type KitPiece, type KitRole } from "./types.ts";
 
 export interface SplitBuilding {
   recipe: BuildingRecipe;
@@ -69,10 +69,19 @@ export function splitBuilding(name: string, cfg: BuildingConfig, have: { graphs:
     const role = layerRole(layer), { pieces } = checkKit2d({ version: ASSEMBLE_VERSION, role, pieces: raw }).conf;
     const tint = cfg.layerTint?.[layer], ids = Object.keys(pieces);
     if (ids.length) {
-      const fits = (k: BuildingKit) => ids.every((id) => J(k.pieces[id]) === J(pieces[id])) && ![...empty].some((id) => k.pieces[id]);
-      let kit = Object.keys(have.kits).find((n) => fits(have.kits[n])) ?? Object.keys(out.kits).find((n) => fits(out.kits[n]));
-      if (!kit) out.kits[kit = free(`${role}-${name.replaceAll("_", "-")}`, [have.kits, out.kits])] = { version: ASSEMBLE_VERSION, role, description: "", pieces };
-      layers[layer] = { kit };
+      // a kit drawn two levels high is as high as the building says: 1 to 3 storeys, said on the 3D kit it comes from
+      const fits = (k: BuildingKit, storeys: number) =>
+        ids.every((id) => !!k.pieces[id] && J(checkKit2d({ version: ASSEMBLE_VERSION, role, pieces: { [id]: k.levels ? stackPiece(k.pieces[id], storeys) : k.pieces[id] } }).conf.pieces[id]) === J(pieces[id])) &&
+        ![...empty].some((id) => k.pieces[id]);
+      const known = Object.entries({ ...have.kits, ...out.kits }).flatMap(([n, k]) =>
+        (k.levels && k.from ? [1, 2, 3] : [1]).filter((storeys) => fits(k, storeys)).map((storeys): BuildingLayer => storeys > 1 ? { kit3d: { ...k.from!, storeys } } : { kit: n })
+      )[0];
+      if (known) layers[layer] = known;
+      else {
+        const kit = free(`${role}-${name.replaceAll("_", "-")}`, [have.kits, out.kits]);
+        out.kits[kit] = { version: ASSEMBLE_VERSION, role, description: "", pieces };
+        layers[layer] = { kit };
+      }
     }
     if (tint) layers[layer] = { ...layers[layer], tint };
   }
