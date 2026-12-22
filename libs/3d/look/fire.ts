@@ -100,9 +100,10 @@ export class Fires {
         } else if (vCard.x < 1.5) {
           vec2 c2 = vUv * 2.0 - 1.0;
           float r = length(c2) + (fbm(c2 * 1.7 + own + uTime * 0.15) - 0.5) * 0.9;
-          float a = (1.0 - smoothstep(0.25, 0.95, r)) * smoothstep(0.0, 0.15, vAge) * pow(1.0 - vAge, 1.4) * 0.34;
+          float a = (1.0 - smoothstep(0.25, 0.95, r)) * smoothstep(0.0, 0.15, vAge) * pow(1.0 - vAge, 1.4) * (vCard.x > 1.1 ? 0.85 : 0.34);
           if (a < 0.004) discard;
-          gl_FragColor = vec4(mix(vec3(0.42, 0.38, 0.34), vec3(0.78, 0.78, 0.78), vAge), a);
+          vec3 grey = mix(vec3(0.42, 0.38, 0.34), vec3(0.78, 0.78, 0.78), vAge);
+          gl_FragColor = vec4(vCard.x > 1.1 ? grey * 0.6 : grey, a);
         } else {
           // sparks: a few points carried up, each one going out
           float a = 0.0;
@@ -138,7 +139,8 @@ export class Fires {
       CARDS.forEach((kind, k) => {
         rank = k && CARDS[k - 1] === kind ? rank + 1 : 0;
         const j = i * CARDS.length + k;
-        card.set([kind, (i * 0.618) % 1, rank], j * 3);
+        // a fat chimney: a darker, denser thread, seen from the sky (same puff, another kind)
+        card.set([kind === 1 && f.smoke && f.size > 0.45 ? 1.25 : kind, (i * 0.618) % 1, rank], j * 3);
         const size = f.smoke && kind !== 1 ? 0 : f.size;
         mesh.setMatrixAt(j, m.makeScale(size, size, size).setPosition(f.x, f.y, f.z));
       });

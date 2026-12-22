@@ -18,7 +18,7 @@ try {
   await p.evaluate(() => {
     const j = (globalThis as any).__jeu, S = j.session, s = S.state, X = Math.floor(s.player.x), Y = Math.floor(s.player.y);
     // [piece, tile from the player (east, south), width]
-    const list = [["hutte", -3, 1, 2], ["charpentier", -7, -3, 3], ["forge", -2, -3, 3], ["machine_vapeur", 3, -3, 3], ["centrale", -8, 1, 4]] as const;
+    const list = [["hutte", -3, 1, 2], ["charpentier", -7, -3, 3], ["forge", -2, -3, 3], ["machine_vapeur", 3, -3, 3], ["centrale", -7, 1, 4]] as const;
     list.forEach(([piece, x, y, w], i) => {
       const def = S.rules.builds.find((d: any) => d.id === (piece === "hutte" ? "hut" : null) || d.building === piece);
       if (!def) return console.error("no build for " + piece);
@@ -47,6 +47,9 @@ try {
     await p.screenshot({ path: `${out}/${prefix}-${name}-pres.png` as any, clip: { x: 80, y: 70, width: 1000, height: 560 } });
     await p.setViewport({ width: 1200, height: 800 });
     await wait(500);
-    console.log("OK", name);
+    console.log("OK", name, await p.evaluate(() => {
+      const w = (globalThis as any).__jeu.works;
+      return JSON.stringify({ smoke: w.moving.smoke().slice(0, 3), n: w.moving.smoke().length, fires: w.fires.fires.length });
+    }));
   }
 } finally { await b.close(); }

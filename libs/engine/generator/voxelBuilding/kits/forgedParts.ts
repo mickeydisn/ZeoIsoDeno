@@ -174,6 +174,7 @@ export function courses(x: number, w: number, yb: number, zb: number, yf: number
       const cw = w / cols, long = L * (1.1 + rnd() * 0.34), pickTone = rnd();
       out.push(box(pickTone < 0.28 ? tones[1] : pickTone > 0.82 ? tones[2] : tones[0], cw - 0.03, long, 0.055, x - w / 2 + cw * (j + 0.5), cy, cz - 0.035 + rnd() * 0.03, 0, tilt));
     }
+    out.push(box("wPit", w - 0.04, 0.035, 0.012, x, yb + dy * (i + 1.1), zb + dz * (i + 1.1) + 0.012, 0, tilt));
     if (tones[2].startsWith("wSlate")) out.push(box(tones[2], w, 0.028, 0.02, x, yb + dy * (i + 1.08), zb + dz * (i + 1.08) + 0.022, 0, tilt));
   }
   const mid: Vec3 = [x, (yb + yf) / 2, (zb + zf) / 2], full = Math.hypot(yf - yb, zf - zb);

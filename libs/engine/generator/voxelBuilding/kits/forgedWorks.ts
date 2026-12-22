@@ -23,7 +23,7 @@ export function sawFrame(rng: Rng, fill: number): Primitive[] {
   for (const y of [-1.3, -0.35, 0.3, 1.0]) out.push(...block("wTimberB", 2.5 - Math.abs(y) * 0.25, 0.2, 0.1, 0, y, 0.03, "wTimberHi", 0.04), ...rivets([-0.9, y, 0.15], [0.9, y, 0.15], 3));
   // the roof on six tarred posts, the sawn stock in its shade
   for (const x of [-1.22, 0, 1.22]) out.push(...beam([x, -1.28, 0.1], [x, -1.28, 1.42], 0.11), ...beam([x, -0.66, 0.1], [x, -0.66, 1.06], 0.11));
-  out.push(...courses(0, 2.62, -1.42, 1.56, -0.56, 1.1, 3, ["wShingle", "wShingleB", "wShingleHi"], 11, 9));
+  out.push(...courses(0, 2.62, -1.42, 1.56, -0.56, 1.1, 4, ["wShingle", "wShingleB", "wShingleHi"], 11, 9));
   for (let i = 0; i < 3; i++) out.push(...block(i % 2 ? "wSawn" : "wEnd", 1.0, 0.55, 0.13, -0.6, -0.82, 0.1 + i * 0.17));
   // the great log, pointing at us: its pale end with the growth rings
   const lx = 0.3, lz = 0.53, r = 0.37;
@@ -70,7 +70,8 @@ function stones(w: number, d: number, h: number, x: number, y: number, z: number
     }
     for (let i = 1; i < m - 1; i++) for (const s of [-1, 1]) out.push(...block(tone(), 0.16, d / m - 0.02, rh - 0.02, x + s * (w / 2 - 0.08), y - d / 2 + (d / m) * (i + 0.5), z + j * rh, "", 0.03));
   }
-  out.push(...block("wStoneHi", w + 0.06, d + 0.06, 0.075, x, y, z + h, "", 0.04));
+  const nc = Math.round(w / 0.36);
+  for (let i = 0; i < nc; i++) out.push(...block(i % 3 === 1 ? "wStoneB" : "wStone", w / nc - 0.04, d + 0.02 + rng() * 0.08, 0.07 + rng() * 0.03, x - w / 2 + (w / nc) * (i + 0.5), y, z + h, "", 0.04));
   return out;
 }
 
