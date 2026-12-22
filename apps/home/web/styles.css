@@ -179,8 +179,6 @@ kbd {
 .g-tools { --c: color-mix(in srgb, var(--muted) 60%, var(--surface-2)); }
 .g-tools.lvl2 { --c: color-mix(in srgb, var(--warn) 70%, var(--surface-2)); }
 
-.group-tools .app-card { opacity: .8; }
-.group-tools .app-card:hover { opacity: 1; }
 
 /* ---------- 5. footer ---------- */
 .foot a { color: var(--accent); }

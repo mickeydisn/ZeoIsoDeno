@@ -12,12 +12,15 @@
 import { SERVER_PORT } from "@iso-engine/config/paths.ts";
 import { h } from "./dom.ts";
 
-/** Menu sections, in order: they follow the folder prefixes (game-, asset-, generator-, tools-). */
+/** Menu sections, in order: what you do there, not the folder prefix. */
 export const APP_SECTIONS = [
   "Game",
-  "Assets",
-  "Generators",
-  "Old tools",
+  "Asset",
+  "2D Asset Creator",
+  "3D Asset Creator",
+  "Game Engine Config",
+  "Building",
+  "Other",
 ] as const;
 export type AppSection = typeof APP_SECTIONS[number];
 
@@ -66,12 +69,12 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Game",
   },
   {
-    id: "game-rules",
-    icon: "📜",
-    name: "Game Rules",
-    path: "/game-rules/",
-    hint: "Items, recipes, buildings, research and objectives of the game, with the production chain",
-    section: "Game",
+    id: "asset-manager",
+    icon: "🗂️",
+    name: "Asset Manager",
+    path: "/asset-manager/",
+    hint: "Sheets and asset configs",
+    section: "Asset",
   },
   {
     id: "asset-sheet-editor",
@@ -79,7 +82,7 @@ export const APP_LINKS: readonly AppLink[] = [
     name: "Sheet Editor",
     path: "/asset-sheet-editor/",
     hint: "Move, scale, flip, colour cells; writes _fixed.png",
-    section: "Assets",
+    section: "2D Asset Creator",
   },
   {
     id: "asset-composer",
@@ -87,7 +90,7 @@ export const APP_LINKS: readonly AppLink[] = [
     name: "Row Composer",
     path: "/asset-composer/",
     hint: "Cut images into 224px rows",
-    section: "Assets",
+    section: "2D Asset Creator",
   },
   {
     id: "asset-voxel-rigger",
@@ -95,7 +98,7 @@ export const APP_LINKS: readonly AppLink[] = [
     name: "Voxel Rigger",
     path: "/asset-voxel-rigger/",
     hint: "Pose a voxel character, export 8-direction animation sheets",
-    section: "Assets",
+    section: "3D Asset Creator",
   },
   {
     id: "asset-voxel-env",
@@ -103,23 +106,15 @@ export const APP_LINKS: readonly AppLink[] = [
     name: "Voxel Environment",
     path: "/asset-voxel-env/",
     hint: "Procedural trees, rocks and plants: models, variants, sheets",
-    section: "Assets",
+    section: "3D Asset Creator",
   },
   {
-    id: "asset-voxel-building",
-    icon: "🏢",
-    name: "Voxel Building",
-    path: "/asset-voxel-building/",
-    hint: "3D buildings: a kit per layer of a building config, tiles and the whole building",
-    section: "Assets",
-  },
-  {
-    id: "asset-manager",
-    icon: "🗂️",
-    name: "Asset Manager",
-    path: "/asset-manager/",
-    hint: "Sheets and asset configs",
-    section: "Assets",
+    id: "game-rules",
+    icon: "📜",
+    name: "Game Rules",
+    path: "/game-rules/",
+    hint: "Items, recipes, buildings, research and objectives of the game, with the production chain",
+    section: "Game Engine Config",
   },
   {
     id: "generator-map",
@@ -127,23 +122,7 @@ export const APP_LINKS: readonly AppLink[] = [
     name: "Map Generator",
     path: "/generator-map/",
     hint: "Terrain of the world: noise, relief, biomes, items",
-    section: "Generators",
-  },
-  {
-    id: "generator-building",
-    icon: "🏗️",
-    name: "Building Config Editor",
-    path: "/generator-building/",
-    hint: "Edge types, layers and tiles",
-    section: "Generators",
-  },
-  {
-    id: "generator-building-asset",
-    icon: "🧱",
-    name: "Building Asset Editor",
-    path: "/generator-building-asset/",
-    hint: "The assets of each tile of a building, with random variants",
-    section: "Generators",
+    section: "Game Engine Config",
   },
   {
     id: "generator-city",
@@ -151,7 +130,31 @@ export const APP_LINKS: readonly AppLink[] = [
     name: "City Config Editor",
     path: "/generator-city/",
     hint: "Roads and buildings of a city, on a preview map",
-    section: "Generators",
+    section: "Game Engine Config",
+  },
+  {
+    id: "generator-building",
+    icon: "🏗️",
+    name: "Building Config Editor",
+    path: "/generator-building/",
+    hint: "Edge types, layers and tiles",
+    section: "Building",
+  },
+  {
+    id: "generator-building-asset",
+    icon: "🧱",
+    name: "Building Asset Editor",
+    path: "/generator-building-asset/",
+    hint: "The assets of each tile of a building, with random variants",
+    section: "Building",
+  },
+  {
+    id: "asset-voxel-building",
+    icon: "🏢",
+    name: "Voxel Building",
+    path: "/asset-voxel-building/",
+    hint: "3D buildings: a kit per layer of a building config, tiles and the whole building",
+    section: "Building",
   },
   {
     id: "generator-animation",
@@ -160,15 +163,15 @@ export const APP_LINKS: readonly AppLink[] = [
     path: "/generator-animation/",
     hint:
       "Character variants of the reference animations: colour, size, style of each body part",
-    section: "Generators",
+    section: "Other",
   },
   {
     id: "other-tools",
     icon: "🧰",
-    name: "Old tools",
+    name: "Other Tools",
     path: "/other-tools/",
     hint: "Older sprite sheet tools (pallet)",
-    section: "Old tools",
+    section: "Other",
   },
 ];
 

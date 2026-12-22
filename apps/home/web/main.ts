@@ -26,26 +26,46 @@ const MAX_KEYS = 9;
 
 interface SectionInfo {
   id: string;
+  /** Small iso drawing of the section's cards. */
+  glyph: "game" | "asset" | "generator" | "tools";
   lead: string;
 }
 
 const SECTION_INFO: Record<AppSection, SectionInfo> = {
   Game: {
     id: "game",
-    lead: "The map itself: the 2D canvas game, three.js views and saved worlds.",
+    glyph: "game",
+    lead: "The map itself: the 2D canvas game, saved worlds and the 3D world.",
   },
-  Assets: {
+  Asset: {
     id: "asset",
-    lead:
-      "From images and voxel models to game sprites: fix the cells, cut them into rows, describe each sheet.",
+    glyph: "asset",
+    lead: "Every sheet of the game and its config, in one place.",
   },
-  Generators: {
-    id: "generator",
-    lead: "The rules that lay out the world, tried on a preview before the game uses them.",
+  "2D Asset Creator": {
+    id: "asset-2d",
+    glyph: "asset",
+    lead: "From images to game sprites: fix the cells, cut them into rows.",
   },
-  "Old tools": {
-    id: "tools",
-    lead: "Earlier sprite sheet tools, kept for reference.",
+  "3D Asset Creator": {
+    id: "asset-3d",
+    glyph: "asset",
+    lead: "Voxel models turned into game sprites: characters, trees, rocks and plants.",
+  },
+  "Game Engine Config": {
+    id: "engine",
+    glyph: "generator",
+    lead: "The rules of the game and of its world, tried on a preview before the game uses them.",
+  },
+  Building: {
+    id: "building",
+    glyph: "generator",
+    lead: "A building from its config to its assets and its voxel model.",
+  },
+  Other: {
+    id: "other",
+    glyph: "tools",
+    lead: "Animation variants and earlier sprite sheet tools.",
   },
 };
 
@@ -124,7 +144,7 @@ function diorama(): SVGSVGElement {
 
 /** Small iso glyph for a section's cards. */
 function glyph(section: AppSection): SVGSVGElement {
-  const kind = SECTION_INFO[section].id;
+  const kind = SECTION_INFO[section].glyph;
   const svg = svgEl("svg", { viewBox: "-26 -30 52 52", class: "glyph", "aria-hidden": "true" });
   if (kind === "asset") {
     // Three stacked sheets: the steps from an image to a sprite.
