@@ -188,7 +188,10 @@ export const MENU_3D_PATH = "/apps/menu-3d.json";
 
 /** APP_LINKS, with the links of the 3D after the game's when the server has it. */
 export async function allAppLinks(): Promise<readonly AppLink[]> {
-  const extra: AppLink[] = await fetch(appHref(MENU_3D_PATH)).then((r) => r.ok ? r.json() : [], () => []);
+  // Asked to the server of this page; an app alone on its own port asks the main server.
+  const read = (url: string): Promise<AppLink[] | null> => fetch(url).then((r) => r.status === 200 ? r.json() : null).catch(() => null);
+  const main = appHref(MENU_3D_PATH);
+  const extra = await read(MENU_3D_PATH) ?? (main === MENU_3D_PATH ? null : await read(main)) ?? [];
   const at = APP_LINKS.findIndex((a) => a.id === "game-world") + 1;
   return [...APP_LINKS.slice(0, at), ...extra, ...APP_LINKS.slice(at)];
 }

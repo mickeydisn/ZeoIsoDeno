@@ -102,8 +102,8 @@ export async function sourceFiles(dir: string): Promise<SheetFile[]> {
 
 /**
  * The config of img/asset-gen/<dir> with an entry for each of `files`:
- * iso-config/asset-sheet-editor/<dir>.json is created, or rewritten when new files
- * were found. A file that cannot be parsed is left untouched.
+ * iso-config/asset-sheet-editor/<dir>.json as read, completed in memory. Nothing is
+ * written here: opening the editor changes no file, the user's Save does.
  */
 export async function syncConfig(
   dir: string,
@@ -130,9 +130,6 @@ export async function syncConfig(
   }
   const config = parseConfig(raw, dir);
   const sync = syncSheets(config, files);
-  if (formatConfig(config) !== text) {
-    await configStore.write("asset-sheet-editor", dir, config);
-  }
   return { dir, config, ...sync };
 }
 
