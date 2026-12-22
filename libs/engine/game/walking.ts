@@ -7,6 +7,7 @@ import type { Ctx } from "./ctx.ts";
 import { bumpTraffic } from "./conf.ts";
 import { centerOf, route, routeLength, tileKey } from "./graph.ts";
 import { buildOf, nameOf, unlockOf } from "./rules.ts";
+import { paceAt } from "./roads.ts";
 import type { BuildDef, Citizen, GameState, Placed, Point, Rules, Why } from "./types.ts";
 
 /** How often (game seconds) a waiting citizen looks again. */
@@ -135,7 +136,7 @@ export function routeBetween(c: Ctx, a: number, b: number): Point[] | null {
   const cache = c.routes ?? (c.routes = new Map());
   const key = `${a}>${b}`;
   if (cache.has(key)) return cache.get(key)!;
-  const r = route(c.s, a, b);
+  const r = route(c.s, a, b, c.rules, c.view);
   cache.set(key, r);
   return r;
 }
@@ -149,21 +150,24 @@ export function distanceBetween(c: Ctx, a: number, b: number): number {
 
 /** Walks along the route; true when the end is reached. */
 export function walk(c: Ctx, cit: Citizen, dt: number): boolean {
-  let reach = speedOf(c.s, c.rules) * dt;
+  let reach = speedOf(c.s, c.rules) * dt; // tiles of a dirt track
   while (cit.leg < cit.route.length) {
     const to = cit.route[cit.leg];
     const dx = to.x - cit.x, dy = to.y - cit.y;
     const d = Math.hypot(dx, dy);
-    if (d <= reach) {
+    // a better path is walked faster; the last steps to a building keep the pace of the tile left
+    const on = c.s.paths[tileKey(to.x, to.y)] ? to : cit.route[cit.leg - 1];
+    const pace = on ? paceAt(c.s, c.rules, on.x, on.y) : 1;
+    if (d / pace <= reach) {
       cit.x = to.x;
       cit.y = to.y;
-      reach -= d;
+      reach -= d / pace;
       cit.leg++;
       // the pieces it carries went over this path tile (the flow view)
       if (cit.carry && cit.carry.n > 0 && c.s.paths[tileKey(to.x, to.y)]) bumpTraffic(c.s, c.rules, tileKey(to.x, to.y), cit.carry.n);
     } else {
-      cit.x += dx / d * reach;
-      cit.y += dy / d * reach;
+      cit.x += dx / d * reach * pace;
+      cit.y += dy / d * reach * pace;
       return false;
     }
   }

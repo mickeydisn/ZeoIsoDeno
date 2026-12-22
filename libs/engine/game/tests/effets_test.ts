@@ -151,7 +151,7 @@ Deno.test("stamp : le plan de quartier copie bâtiments et chemins ailleurs, en 
   assertEquals(copies.every((p) => !p.built), true);
   // les chemins du quartier sont copiés : la rue y = 0 devient la rue y = 10 (autour des bâtiments)
   assert(Object.keys(r.state.paths).length > Object.keys(s.paths).length);
-  assert(r.state.paths["8,10"] === true && r.state.paths["8,0"] === true);
+  assert(r.state.paths["8,10"] === "earth" && r.state.paths["8,0"] === "earth"); // copied as the same kind
   // le coût est payé (réserve : 4 bois)
   assertEquals(count(r.state.inventory, "wood"), count(s.inventory, "wood") - 4);
   // pas assez de bois : rien ne change du tout

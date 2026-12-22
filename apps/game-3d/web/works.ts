@@ -73,6 +73,15 @@ function flat(color: number, opacity: number): THREE.Mesh {
   return m;
 }
 
+/** The cobbles are the slices of wood, turned to pale stone. */
+function greyed(g: THREE.BufferGeometry): void {
+  const col = g.getAttribute("color") as THREE.BufferAttribute | undefined;
+  for (let i = 0; col && i < col.count; i++) {
+    const l = Math.min(1, (col.getX(i) * 0.3 + col.getY(i) * 0.59 + col.getZ(i) * 0.11) * 1.9);
+    col.setXYZ(i, l, l * 1.01, l * 1.02);
+  }
+}
+
 export class Works {
   readonly group = new THREE.Group();
   private shown = new Map<number, Shown>();
@@ -333,7 +342,7 @@ export class Works {
 
   /** The paths: a fine sheet over the ground, opaque where people walk, its edge soft and uneven. */
   private syncPaths(s: GameState): void {
-    const keys = Object.keys(s.paths), key = `${woodStyle()} ${keys.join(" ")}`;
+    const keys = Object.keys(s.paths), key = `${woodStyle()} ${keys.map((k) => `${k}:${s.paths[k]}`).join(" ")}`;
     // the ground may be drawn again with more detail: the sheet follows it
     const epoch = `${this.world.plantsEpoch}`;
     if (key === this.pathKey && (epoch === this.pathEpoch || !keys.length)) return;
@@ -395,7 +404,19 @@ export class Works {
     const tiles = keys.map((k) => k.split(",").map(Number)).map(([x, y]) => ({ x, y }));
     // wood over the trodden earth; over water, a bridge (no earth under it)
     const over = (x: number, y: number) => !!s.bridges?.[tileKey(x, y)];
-    this.logs = woodPaths(tiles, on, (x, z) => this.world.groundAt(x, z)?.y ?? 0, over, this.scene.effects.shadows);
+    // the dirt track is the earth alone; planks and cobbles lie on it (a bridge is always built)
+    const logs = new THREE.Group();
+    for (const stone of [false, true]) {
+      const laid = (x: number, y: number) => {
+        const v = s.paths[tileKey(x, y)];
+        return !!v && (stone ? v === "stone" : v === true || (v === "earth" && over(x, y)));
+      };
+      const part = woodPaths(tiles.filter((t) => laid(t.x, t.y)), laid, (x, z) => this.world.groundAt(x, z)?.y ?? 0, over, this.scene.effects.shadows, stone ? "paves" : undefined);
+      if (!part) continue;
+      if (stone) for (const o of part.children as THREE.Mesh[]) greyed(o.geometry);
+      logs.add(...part.children);
+    }
+    this.logs = logs.children.length ? logs : null;
     if (this.logs) this.group.add(this.logs);
   }
 

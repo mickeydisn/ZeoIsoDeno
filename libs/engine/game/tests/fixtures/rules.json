@@ -11,6 +11,11 @@
     }
   ],
   "settings": {
+    "pathKinds": {
+      "earth": { "speed": 1 },
+      "planks": { "speed": 1.3, "item": "wood", "n": 1 },
+      "stone": { "speed": 1.6, "item": "stone", "n": 1, "age": 3 }
+    },
     "bagSize": 12,
     "harvestReach": 2.2,
     "placeReach": 6,

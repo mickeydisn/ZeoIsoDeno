@@ -88,6 +88,14 @@ try {
       for (const y of [-2, -1, 1, 2, 3]) L(3, y); // crossing
       for (const [x, y] of [[9, 1], [10, 2], [10, 3], [10, 4], [10, 5]]) L(x, y);
       for (const [x, y] of [[0, 6], [1, 5], [2, 4], [5, 6], [6, 5], [7, 4], [8, 3], [8, 2]]) L(x, y); // diagonals
+      // the three kinds side by side: planks on the straight and the crossing, cobbles on the right, dirt on the left diagonal
+      if (all === false && localStorage.getItem("zeoiso-reglages")?.includes("types")) {
+        for (const k of Object.keys(s.paths)) {
+          const [x, y] = k.split(",").map(Number), dx = x - land.x, dy = y - land.y;
+          if (dy >= 1 && dx >= 9) s.paths[k] = "stone";
+          else if (dy >= 4) s.paths[k] = dx <= 2 ? "earth" : true;
+        }
+      }
       const wetFound = water.n > -1e9;
       if (wetFound) for (let x = 0; x <= 5; x++) add(water.x + x, water.y + 1, dry(water.x + x, water.y + 1) === false);
       return { land, water: wetFound ? water : null };

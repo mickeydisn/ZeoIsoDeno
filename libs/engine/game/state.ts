@@ -11,6 +11,8 @@
  *
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
+import { improves, kindOf, stockOf, tileOf } from "./roads.ts";
+import type { PathKind, PathTile } from "./types.ts";
 import { regrowFactor } from "./clock.ts";
 import { buildOn, stepRites } from "./building.ts";
 import { cloneForTick } from "./clone.ts";
@@ -23,7 +25,7 @@ import { buildOf, harvestRuleFor, itemOf, nameOf, postRule, recipeOf, say, unloc
 import { made, prune, unused, used } from "./stats.ts";
 import { applyConf, crewFactor, crewOf, isOff, placesOf, pruneFlow, wantedOf } from "./conf.ts";
 import { bestDepotAny, callCrew, takeJob } from "./jobs.ts";
-import { amountOf, bridgeLimit, fedEffect, fedFactor, release } from "./walking.ts";
+import { addTo, amountOf, bridgeLimit, fedEffect, fedFactor, release, takeFrom } from "./walking.ts";
 import { isWorking, workingCount } from "./workshops.ts";
 import { depotRoom, MAX_STEP, stepCitizens } from "./workers.ts";
 import type {
@@ -243,7 +245,7 @@ function handle(c: Ctx, a: Action) {
     case "dismantle":
       return dismantle(c, a.id);
     case "path":
-      return paths(c, a.tiles, a.on);
+      return paths(c, a.tiles, a.on, a.kind);
     case "research":
       return research(c, a.unlock);
     case "study":
@@ -571,7 +573,11 @@ function stamp(c: Ctx, ids: number[], dx: number, dy: number) {
   const taken = new Set<string>();
   for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
   const fresh = tiles.filter((t) => !taken.has(tileKey(t.x, t.y)) && !s.paths[tileKey(t.x, t.y)]);
-  if (fresh.length) paths(c, fresh, true);
+  // each kind is copied as it is (and paid)
+  for (const kind of ["earth", "planks", "stone"] as const) {
+    const same = fresh.filter((f) => kindOf(s.paths[tileKey(f.x - dx, f.y - dy)]) === kind);
+    if (same.length) paths(c, same, true, kind);
+  }
   c.events.push({ type: "stamped", ids: made });
 }
 
@@ -657,7 +663,7 @@ function assign(c: Ctx, id: number, postId: number) {
   if (!cit || !post || !def || !post.built || placesOf(def) < 1 || isOff(post)) throw new Refusal("unknown");
   const crew = crewOf(s, post).filter((z) => z !== cit);
   if (crew.length >= placesOf(def)) throw new Refusal("post_full", { build: def.name, n: placesOf(def) });
-  if (!route(s, cit.home, post.id)) throw new Refusal("no_path_home", { build: def.name });
+  if (!route(s, cit.home, post.id, rules, c.view)) throw new Refusal("no_path_home", { build: def.name });
   if (cit.job !== null && cit.job !== post.id) release(c, cit);
   if (cit.job !== post.id) {
     const ex = def.extractor;
@@ -716,27 +722,41 @@ function bridgeCost(s: GameState, rules: Rules): number | undefined {
  * Draws or erases path tiles. On water (when the page says which tiles are water, `view.water`)
  * a path needs the bridge research and costs wood per tile of water, given back when the tile is
  * erased. Without `view.water` nothing is water and nothing changes.
+ * `kind`: planks and cobbles are paid per tile of land, from the bag then the reserves; half of it
+ * comes back when the tile is erased or improved.
  */
-function paths(c: Ctx, tiles: Point[], on: boolean) {
+function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "earth") {
   const { s, rules } = c;
   if (!Array.isArray(tiles) || !tiles.every((t) => finite(t?.x, t?.y))) throw new Refusal("unknown");
+  const def = rules.settings.pathKinds[kind];
+  if (!def) throw new Refusal("unknown");
   const taken = new Set<string>();
   if (on) for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
   const wet = new Set<string>();
   if (on && c.view?.water) for (const w of c.view.water(tiles)) wet.add(tileKey(w.x, w.y));
+  let paid = 0; // tiles of land to pay
+  const spent: { id: string; n: number }[] = []; // what the tiles taken off had cost
+  const back = (old: PathTile, k: string) => {
+    const o = rules.settings.pathKinds[kindOf(old)];
+    if (o.item && !s.bridges[k]) addTo(spent, o.item, o.n ?? 0);
+  };
   let n = 0;
   let water = 0; // tiles of water laid, or erased
   for (const t of tiles) {
     const k = tileKey(t.x, t.y);
     if (on) {
-      if (taken.has(k) || s.paths[k]) continue;
-      s.paths[k] = true;
-      if (wet.has(k)) {
+      const old = s.paths[k];
+      if (taken.has(k) || !improves(old, kind)) continue;
+      if (old) back(old, k);
+      s.paths[k] = tileOf(kind);
+      if (!old && wet.has(k)) {
         s.bridges[k] = true;
         water++;
       }
+      if (!s.bridges[k]) paid++;
     } else {
       if (!s.paths[k]) continue;
+      back(s.paths[k], k);
       delete s.paths[k];
       if (s.bridges[k]) {
         delete s.bridges[k];
@@ -769,7 +789,36 @@ function paths(c: Ctx, tiles: Point[], on: boolean) {
       }
     }
   }
+  if (paid > 0 && def.item) {
+    if (s.age < (def.age ?? 0)) throw new Refusal("age_low", { build: say(rules, `ui_path_${kind}`) });
+    const need = paid * (def.n ?? 0), have = stockOf(s, rules, def.item);
+    if (have < need) throw new Refusal("not_enough", { item: nameOf(rules, def.item), need, have });
+    spend(c, def.item, need);
+  }
+  for (const st of spent) {
+    const half = Math.floor(st.n / 2);
+    if (half > 0) {
+      give(c, st.id, half);
+      unused(c, st.id, half);
+    }
+  }
   c.events.push({ type: "pathChanged", on, n, ...(water ? { water } : {}) });
+}
+
+/** Takes `n` of `item` from the bag, then from the reserves (the caller checked that they are there). */
+function spend(c: Ctx, item: string, n: number) {
+  const { s, rules } = c;
+  const fromBag = Math.min(n, count(s.inventory, item));
+  if (fromBag > 0) s.inventory = pay(s.inventory, [{ id: item, n: fromBag }])!;
+  let left = n - fromBag;
+  for (const p of s.placed) {
+    if (left <= 0) break;
+    if (!p.built || buildOf(rules, p.build)?.role !== "depot") continue;
+    const k = Math.min(left, amountOf(p.store, item));
+    if (k > 0) takeFrom(p.store, item, k);
+    left -= k;
+  }
+  used(c, item, n);
 }
 
 // ---------- depot ----------

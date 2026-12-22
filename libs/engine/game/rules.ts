@@ -11,6 +11,7 @@
  * Pure: the editor app, the server and the game share it.
  */
 import { isObject } from "../core/json.ts";
+import { PATH_KINDS } from "./roads.ts";
 import {
   type AgeDef,
   type BuildDef,
@@ -95,6 +96,7 @@ export const DEFAULT_SETTINGS: Settings = {
   workReach: 3,
   gestureSeconds: 0.8,
   citizenSpeed: 1.2,
+  pathKinds: PATH_KINDS,
   carry: 4,
   dropSeconds: 1,
   arrivalFirst: 8,
@@ -194,6 +196,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     const s = src.settings;
     const d = DEFAULT_SETTINGS;
     rules.settings = {
+      pathKinds: isObject(s.pathKinds) ? { ...d.pathKinds, ...(s.pathKinds as typeof d.pathKinds) } : d.pathKinds,
       bagSize: Math.floor(r.num(s.bagSize, "settings.bagSize", d.bagSize, 1, 200)),
       harvestReach: r.num(s.harvestReach, "settings.harvestReach", d.harvestReach, 0.5, 50),
       placeReach: r.num(s.placeReach, "settings.placeReach", d.placeReach, 0.5, 100),

@@ -45,6 +45,7 @@ import { GuideSpot } from "./guideSpot.ts";
 import { RouteTool } from "./routeTool.ts";
 import { Tips } from "./tips.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
+import { paceAt } from "@iso-engine/game/roads.ts";
 
 const RULES_API = "/game-rules/api/state";
 
@@ -140,7 +141,8 @@ export class GameView {
         cancel: (i) => this.act({ type: "cancel", index: i }),
         newGame: () => this.newGame(),
         build: (id) => this.pickBuild(id),
-        path: () => this.setTool({ kind: "path" }),
+        // pressed again with the path in hand: the next kind
+        path: () => this.tool?.kind === "path" ? this.route.nextKind(this.rules!, this.session?.state.age ?? 1) : this.setTool({ kind: "path" }),
         research: (id) => this.act({ type: "research", unlock: id }),
         take: (id, item, n) => this.act({ type: "take", id, item, n }),
         deposit: (id, item, n) => this.act({ type: "deposit", id, item, n }),
@@ -271,7 +273,10 @@ export class GameView {
     if (p && def) {
       this.turn = p.r;
       this.pickBuild(def.id, modelOf(def, p.id));
-    } else if (tile && s.state.paths[tileKey(tile.x, tile.y)]) this.setTool({ kind: "path" });
+    } else if (tile && s.state.paths[tileKey(tile.x, tile.y)]) {
+      this.route.pick(s.state.paths[tileKey(tile.x, tile.y)]);
+      this.setTool({ kind: "path" });
+    }
     else this.setTool(null);
   }
 
@@ -638,6 +643,7 @@ export class GameView {
     const pl = this.scene.player, k = this.world.tileShift / 2;
     const me = { x: pl.pos.x - k, y: pl.pos.z - k };
     s.move(me.x, me.y, dt);
+    this.scene.player.pace = this.rules ? paceAt(s.state, this.rules, Math.floor(me.x), Math.floor(me.y)) : 1;
     s.update(dt);
     hud.render(s.state);
     this.hearVillage(dt, s.state, rules, me);
