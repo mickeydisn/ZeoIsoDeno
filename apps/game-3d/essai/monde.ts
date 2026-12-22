@@ -1,7 +1,7 @@
 /**
  * The new things of the 3D world, on pictures to look at: weather, night lights,
  * vehicles and belts, fog of war, the view from the sky, the rocket's launch.
- * deno run -A --config <worktree>/deno.json monde.ts <port> <shots folder>
+ * deno run -A --config <worktree>/deno.json monde.ts <port> <shots folder> world|launch   (two parts, each under 4 minutes)
  */
 import { checker, launch, wait } from "./lib.ts";
 
@@ -26,6 +26,7 @@ try {
   };
   // the game's own feed would write over what the trial sets
   await p.evaluate(() => ((globalThis as any).__jeu.network.update = () => {}));
+  if (part !== "launch") {
   // vehicles, belts, rails and wires round the player
   await run(`const c = w.player.pos;
     const at = (dx, dz) => ({ x: c.x + dx, z: c.z + dz, y: w.world.groundAt(c.x + dx, c.z + dz)?.y ?? c.y });
@@ -57,6 +58,8 @@ try {
     }
     w.__shore = best; if (best) { w.controls.target.set(best.x, best.y, best.z); w.camera.position.set(best.x + 9, best.y + 9, best.z + 9); }`);
   await shot("water");
+  }
+  if (part !== "world") {
   // the rocket leaves a real pad, in a small town
   await run(`w.play();`);
   await wait(4000);
@@ -83,6 +86,7 @@ try {
   const far = await run("return { merged: w.world.fusion.stats(), calls: w.renderer.info.render.calls }");
   await shot("far");
   check("far chunks merged", (far as any).merged.chunks > 0, far);
+  }
 } finally {
   await b.close();
 }
