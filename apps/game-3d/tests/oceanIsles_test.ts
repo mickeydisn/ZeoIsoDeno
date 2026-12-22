@@ -33,6 +33,16 @@ Deno.test("Oceane: a sea around islands, room and resources at the start", async
       if (item >= 0) near.set(conf.items.items[item].key.split("#")[0], (near.get(conf.items.items[item].key.split("#")[0]) ?? 0) + 1);
     }
   }
+  // the copper is reached on foot from the start: no dead end before the first boat
+  const seen = new Set([R * n + R]);
+  let copper = false;
+  for (const i of seen) {
+    const item = r.item[i];
+    if (item >= 0 && /ore_copper/.test(conf.items.items[item].key)) copper = true;
+    const x = i % n;
+    for (const j of [x ? i - 1 : -1, x < n - 1 ? i + 1 : -1, i - n, i + n]) if (j >= 0 && j < n * n && dry(j)) seen.add(j);
+  }
+  assert(copper, "copper on the island of the start");
   const count = (part: RegExp) => [...near].filter(([k]) => part.test(k)).reduce((a, [, v]) => a + v, 0);
   assert(count(/ore_copper/) >= 5, `coral: ${count(/ore_copper/)}`);
   assert(count(/tree|palm|pine|oak/i) >= 50, `wood: ${[...near.keys()].join(" ")}`);

@@ -16,6 +16,7 @@ from PIL import Image
 HERE = pathlib.Path(__file__).parent
 CONF = json.loads((HERE / "texture-pack.json").read_text(encoding="utf-8"))
 SIZE = CONF["size"]
+COLS = 4  # layers side by side: one column of 36 would pass the largest picture WebP can hold
 TRIM = 10  # pixels dropped round each quarter: the magenta line and its halo
 
 
@@ -91,13 +92,18 @@ def build(src, out):
         sys.exit("no picture found")
     out.mkdir(parents=True, exist_ok=True)
     for file, stack, quality in (("albedo.webp", albedos, 72), ("relief.webp", datas, 62)):
-        Image.fromarray((np.concatenate(stack) * 255).astype(np.uint8)).save(out / file, quality=quality, method=6)
+        rows = -(-len(stack) // COLS)
+        atlas = np.zeros((rows * SIZE, COLS * SIZE, 3))
+        for i, layer in enumerate(stack):
+            y, x = i // COLS * SIZE, i % COLS * SIZE
+            atlas[y:y + SIZE, x:x + SIZE] = layer
+        Image.fromarray((atlas * 255).astype(np.uint8)).save(out / file, quality=quality, method=6)
     kinds = {kind: i for kind, name in CONF["kinds"].items() for i, l in enumerate(layers) if l["id"] == name}
-    (out / "pack.json").write_text(json.dumps({"size": SIZE, "layers": layers, "kinds": kinds}), encoding="utf-8")
+    (out / "pack.json").write_text(json.dumps({"size": SIZE, "cols": COLS, "layers": layers, "kinds": kinds}), encoding="utf-8")
     total = sum(f.stat().st_size for f in out.glob("*.webp"))
     print(f"{len(layers)} layers, {total / 1e6:.2f} MB in {out}")
-    if total > 5e6:
-        sys.exit("over 5 MB")
+    if total > 8e6:
+        sys.exit("over 8 MB")
 
 
 def demo(folder):

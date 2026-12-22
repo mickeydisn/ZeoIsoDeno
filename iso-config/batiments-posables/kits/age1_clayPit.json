@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "age1",
+  "style": "lowpoly",
+  "description": "Age 2: a pit rimmed with red earth, a spade, cut blocks (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "clayPit",
+    "fill": 100
+  }
+}

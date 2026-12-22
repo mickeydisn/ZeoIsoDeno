@@ -6,12 +6,11 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
-import { PALETTE } from "@iso-game/3d/look/palette.ts";
 import { tileKey } from "@iso-engine/game/graph.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import type { ChunkWorld } from "../../../iso-game/3d/chunks.ts";
 import { pathStrength } from "../../../libs/web/gameUi/trails.ts";
-import { LAID, PATH_MATERIALS } from "./pathLooks.ts";
+import { LAID, LAID_MATERIALS, PATH_MATERIALS } from "./pathLooks.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
 
 const FINE = 5;
@@ -177,8 +176,12 @@ export class PathSheet {
       if (!part) continue;
       const meshes = [...part.children] as unknown as THREE.Mesh[];
       // the ids of the photo textures: flagstone, deck (a bridge is planks over water)
-      for (const o of meshes) o.name = stone === "flagstone" ? "flagstone" : stone ? "paves" : "deck";
-      if (stone) for (const o of meshes) greyed(o.geometry, stone === "stone" ? 1.9 : 1.35);
+      const id = stone === "flagstone" ? "flagstone" : stone ? "paves" : "deck";
+      for (const o of meshes) {
+        o.name = id;
+        if (stone) greyed(o.geometry, stone === "stone" ? 1.9 : 1.35);
+        o.material = LAID_MATERIALS[id];
+      }
       out.push(...meshes);
     }
     return out;

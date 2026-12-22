@@ -1,24 +1,12 @@
 {
   "version": 1,
   "building": "pierre_plate",
-  "description": "Age 1: a flat oval stone to cut flints on, chips around. 1 x 1.",
+  "description": "Age 1: a slab on three stone legs, flints and a hammer. 1 x 1.",
   "seed": 1,
   "layers": {
     "H": {
-      "kit": "camp_stone_slab",
-      "variants": 3,
-      "palette": {
-        "stone": [
-          "#8f908b",
-          "#9a9b95",
-          "#868883"
-        ],
-        "stoneTop": [
-          "#b4b4ac",
-          "#bdbcb3",
-          "#aaaca6"
-        ]
-      }
+      "kit": "age1_slab",
+      "variants": 3
     }
   },
   "tiles": {}

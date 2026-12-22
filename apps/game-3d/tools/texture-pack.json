@@ -6,23 +6,30 @@
     ["rock", "masonry", "soil", "clay"],
     ["cloth", "bone", "plaster", "brick"],
     ["slate", "tiles", "rust", "paint"],
-    ["concrete", "asphalt", "zinc", "cobbles"]
+    ["concrete", "asphalt", "zinc", "cobbles"],
+    ["path_earth", "gravel", "flagstone", "deck"],
+    ["grass", "dry_grass", "forest_floor", "sand"],
+    ["copper", "bronze", "steel", "wool"]
   ],
-  "defaults": { "scale": 1.2, "contrast": 1.0, "relief": 1.0, "color": 0.6 },
+  "defaults": { "scale": 1.0, "contrast": 1.0, "relief": 1.0, "color": 0.6 },
   "layers": {
-    "bark": { "scale": 2.0, "relief": 1.6 },
-    "stripped": { "scale": 1.6 },
-    "hide": { "scale": 1.1, "relief": 0.7 },
-    "rope": { "scale": 4.0 },
+    "bark": { "scale": 1.5, "relief": 1.6 },
+    "stripped": { "scale": 1.3 },
+    "brick": { "scale": 1.6 },
+    "tiles": { "scale": 1.5 },
+    "slate": { "scale": 1.5 },
+    "hide": { "scale": 0.7, "relief": 0.7 },
+    "rope": { "scale": 3.0 },
     "thatch": { "scale": 1.4, "relief": 1.4 },
     "rock": { "scale": 1.6, "relief": 1.5 },
-    "soil": { "scale": 0.8 },
+    "soil": { "scale": 1.0 },
+    "concrete": { "contrast": 0.7 },
     "paint": { "color": 0.3 }
   },
   "kinds": {
     "bark": "bark", "stripped": "stripped", "wood": "planks", "hide": "hide", "skin": "hide", "bone": "bone", "rock": "rock",
     "dryrock": "masonry", "boulder": "rock", "thatch": "thatch", "straw": "thatch", "twine": "rope", "wicker": "wicker",
     "plaster": "plaster", "masonry": "masonry", "tiles": "tiles", "soil": "soil", "paint": "paint", "brickwork": "brick",
-    "slate": "slate", "metal": "rust", "zinc": "zinc", "concrete": "concrete", "asphalt": "asphalt", "paving": "cobbles", "ballast": "cobbles"
+    "slate": "slate", "metal": "rust", "zinc": "zinc", "concrete": "concrete", "asphalt": "asphalt", "paving": "cobbles", "ballast": "cobbles", "plain": "concrete"
   }
 }

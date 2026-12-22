@@ -1,10 +1,12 @@
 /**
  * The plain drawn looks of the paths laid flat (used by pathSheet.ts): trodden earth, gravel,
- * flagstone, asphalt. One material each, keyed by the id a photo texture will take.
+ * flagstone, asphalt. One material each, keyed by the id
+ * of its picture in the texture pack (none: the drawn look alone).
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { PALETTE } from "@iso-game/3d/look/palette.ts";
+import { GROUND_PACK, PACK_SAMPLE, packAtLayer, packedPath } from "../../../iso-game/3d/groundPack.ts";
 
 /** The kinds drawn as their own flat sheet over the earth. */
 export const LAID = ["gravel", "asphalt"] as const;
@@ -32,20 +34,24 @@ const GRAIN = {
   e += 0.07 * step(0.82, pHash(floor(t * 40.0)));`,
 };
 
+/** Repeats of the picture in a tile. */
+const SCALE = { path_earth: 0.9, gravel: 1.1, asphalt: 0.6 };
+
 function material(id: keyof typeof GRAIN, color: THREE.Color): THREE.MeshLambertMaterial {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: id === "path_earth" ? -2 : -3, polygonOffsetUnits: -2 });
   m.customProgramCacheKey = () => id;
   m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, GROUND_PACK);
     sh.uniforms.uBase = { value: color };
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vPlace;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPlace = position.xz;");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", `#include <common>${NOISE}`)
+      .replace("#include <common>", `#include <common>\n${PACK_SAMPLE}${NOISE}`)
       .replace("#include <color_fragment>", `
   vec2 t = vPlace;
   float edge = vColor.a + (pNoise(t * 5.0) - 0.5) * 0.22 + (pNoise(t * 17.0) - 0.5) * 0.12;
   ${GRAIN[id]}
   e = mix(e, uBase * 0.6, (1.0 - smoothstep(0.53, 0.6, edge)) * 0.85);
-  diffuseColor.rgb = e;
+  diffuseColor.rgb = e * ${packAtLayer(id, "t", SCALE[id])};
   diffuseColor.a = smoothstep(0.47, 0.52, edge);`);
   };
   return m;
@@ -56,3 +62,6 @@ export const PATH_MATERIALS = {
   gravel: material("gravel", new THREE.Color(0x837d72)),
   asphalt: material("asphalt", new THREE.Color(0x35353a)),
 };
+
+/** The paths laid as solid pieces: cobbles, flagstones, planks of a bridge. */
+export const LAID_MATERIALS = { paves: packedPath("cobbles", 1.1), flagstone: packedPath("flagstone", 0.7), deck: packedPath("deck", 0.9) };

@@ -17,6 +17,3 @@ export function eraModel(def: { id: string; building: string }, age: number): st
   if (!looks) return def.building;
   return looks.reduce((model, [from, next]) => (age >= from ? next : model), looks[0][1]);
 }
-
-/** From this age on, the paved paths are asphalt. */
-export const ASPHALT_AGE = 9;
