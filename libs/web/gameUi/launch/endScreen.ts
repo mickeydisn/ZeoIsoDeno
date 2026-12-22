@@ -23,7 +23,7 @@ export class EndScreen {
   readonly root = h("div", { class: "ln-end", hidden: true });
   private timer = 0;
 
-  constructor() {
+  constructor(private travel: () => void = () => {}) {
     for (const type of ["pointerdown", "wheel", "keydown"]) this.root.addEventListener(type, (e) => e.stopPropagation());
   }
 
@@ -64,6 +64,7 @@ export class EndScreen {
       h("p", { class: "ln-ages" }, line.map(([k, v]) => `${k} : ${v}`).join("  →  ")),
       h("div", { class: "ln-buttons" },
         h("button", { type: "button", class: "ln-continue", onclick: close }, "Continuer la partie"),
+        rules.planets?.length ? h("button", { type: "button", class: "ln-travel", onclick: () => (close(), this.travel()) }, "Partir vers...") : null,
         film.length ? h("button", { type: "button", class: "ln-keep", onclick: () => keepPicture(canvas, film) }, "Garder une image") : null)));
     this.root.hidden = false;
     step();

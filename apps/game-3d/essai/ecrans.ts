@@ -183,6 +183,51 @@ const groups: Record<string, () => Promise<void>> = {
     check("end screen", true);
     await click(".ln-continue");
   },
+  async travel() {
+    await title();
+    await js("localStorage.clear()");
+    await newGame("easy");
+    await advance(9);
+    // prepared: the rocket has left, a pad and a full reserve stand at home
+    await js(`(() => { const j = globalThis.__jeu, s = j.session.state, pad = j.rules.builds.find(b => b.role === 'launchpad'), depot = j.rules.builds.find(b => b.role === 'depot');
+      s.ended = { time: s.time, figures: { ages: {}, time: s.time, made: 1, bestPerMin: 1, people: 1, buildings: 2, parts: 1, relics: 0, trades: 0, objectives: 0, handCrafts: 0 } };
+      localStorage.setItem('zeoiso-fin-vue', s.world.id + ':' + s.seed + ':' + s.ended.time);
+      const x = Math.round(s.player.x) + 8, y = Math.round(s.player.y);
+      s.placed.push({ id: s.nextId++, build: pad.id, x, y, r: 0, cells: [{ x, y }], built: true, progress: 1, store: [] });
+      s.placed.push({ id: s.nextId++, build: depot.id, x, y: y + 6, r: 0, cells: [{ x, y: y + 6 }], built: true, progress: 1, store: [{ id: j.rules.travel.item, n: 200 }, { id: 'wood', n: 100 }], input: [], worker: null, supply: null }); })()`);
+    const home = await js("globalThis.__jeu.session.state.placed.map(p => p.build).join()") as string;
+    await wait(1500);
+    await click('.dk-btn[data-window="travel"]');
+    await wait(600);
+    await click('.tv-card[data-world="lune"]');
+    await wait(400);
+    await page.$eval('.tv-n[data-item="wood"]', (e: any) => (e.value = "20", e.dispatchEvent(new Event("change"))));
+    await wait(400);
+    await shot("6-partir");
+    await click(".tv-go");
+    await wait(9000);
+    check("on the moon", await js("globalThis.__jeu.session.state.planet") === "lune", await text(".dk-msg"));
+    check("the moon has its own map", await js("globalThis.__w3d.world.conf?.world.seed === String(globalThis.__jeu.session.state.seed)") as boolean);
+    await shot("lune");
+    // build something there
+    const built = await js(`(() => { const s = globalThis.__jeu.session.state; const n = s.placed.length;
+      globalThis.__jeu.session.dispatch({ type: 'path', tiles: [{ x: 1, y: 3 }, { x: 2, y: 3 }], on: true }); return Object.keys(globalThis.__jeu.session.state.paths).length; })()`) as number;
+    check("a path laid on the moon", built > 0, built);
+    await js("globalThis.__jeu.session.save()");
+    await title();
+    await clickText("Continuer");
+    await page.waitForFunction("globalThis.__jeu?.session && globalThis.__w3d.mode === 'player'", { timeout: 90000 });
+    await wait(5000);
+    check("reloaded: still on the moon", await js("globalThis.__jeu.session.state.planet") === "lune");
+    await click('.dk-btn[data-window="travel"]');
+    await wait(600);
+    await click('.tv-card[data-world="home"]');
+    await wait(400);
+    await click(".tv-go");
+    await wait(8000);
+    check("home again, the first town as before", await js("!globalThis.__jeu.session.state.planet && globalThis.__jeu.session.state.placed.map(p => p.build).join()") === home, home);
+    await shot("retour");
+  },
   async errors() {
     await title();
     await js("window.dispatchEvent(new ErrorEvent('error', { error: new Error('essai'), message: 'essai' }))");

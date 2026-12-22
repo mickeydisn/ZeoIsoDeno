@@ -28,3 +28,7 @@
 .hp-card[hidden] { display: none; }
 .hp-card h3 { margin: 0 0 4px; }
 .hp-card button { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); padding: 4px 16px; cursor: pointer; }
+.tv-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.dk-panel .tv-card { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 10px 12px; }
+.dk-panel .tv-card.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.tv-n { width: 6em; }

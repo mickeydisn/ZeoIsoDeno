@@ -11,11 +11,17 @@ export interface LinkedScene {
   setPlayerColours?(suit: string, accent: string): void;
 }
 
+let fogShown = "";
+
 export function worldLink(scene: Scene3D) {
   const s = scene as unknown as LinkedScene;
   return {
     weather: (kind: string, power: number) => s.setWeather?.(kind, power),
-    fog: (seen: (x: number, y: number) => boolean) => s.setFogOfWar?.(seen),
+    fog(key: string, seen: (x: number, y: number) => boolean) {
+      if (key === fogShown) return;
+      fogShown = key;
+      s.setFogOfWar?.(seen);
+    },
     /** The body and the colours chosen (the character is built again with them). */
     hero(species: string, suit: string, accent: string) {
       withColours(species, suit, accent, () => scene.player.setSpecies(species));
