@@ -54,17 +54,30 @@ export function stain(role: string, r: number, x: number, y: number, z: number, 
 }
 
 /**
- * The foot of a building: a thick slab of uneven flagstones with a worn light lip,
- * earth banked against it. `w` x `d` tiles centred, top at `h`.
+ * The foot of a building: trodden earth with a ragged rim, on it flagstones of uneven
+ * size, some corners gone, rubble at the edge. `w` x `d` tiles centred, top at `h`.
  */
-export function foot(w: number, d: number, seed: number, h = 0.12, role = "wSlab"): Primitive[] {
-  const rnd = subRng(seed, "foot"), out: Primitive[] = [...block("wDust", w - 0.06, d - 0.06, 0.045, 0, 0, 0, "", 0.045)];
-  const nx = Math.round(w / 0.7), ny = Math.round(d / 0.7), sx = (w - 0.3) / nx, sy = (d - 0.3) / ny;
+export function foot(w: number, d: number, seed: number, h = 0.1, role = "wSlab"): Primitive[] {
+  const rnd = subRng(seed, "foot"), planes: [number, number, number, number][] = [[0, 0, 1, 0.045], [0, 0, -1, 0]];
+  for (let i = 0; i < 13; i++) {
+    const a = (i / 13) * Math.PI * 2 + rnd() * 0.2, c = Math.cos(a), s = Math.sin(a);
+    planes.push([c, s, 0, (w / 2) * (Math.abs(c) ** 1.4 + Math.abs(s) ** 1.4) ** (1 / 1.4) * (0.9 + rnd() * 0.13)]);
+  }
+  planes.push([1, 0, 0, w / 2 - 0.02], [-1, 0, 0, w / 2 - 0.02], [0, 1, 0, d / 2 - 0.02], [0, -1, 0, d / 2 - 0.02]);
+  const out: Primitive[] = [{ shape: "hull", role: "wDust", planes, pos: [0, 0, 0] }];
+  const nx = Math.round(w / 0.62), ny = Math.round(d / 0.62), sx = (w - 0.36) / nx, sy = (d - 0.36) / ny;
   for (let i = 0; i < nx; i++) {
     for (let j = 0; j < ny; j++) {
-      const tone = rnd() < 0.3 ? "wSlabB" : role;
-      out.push(...block(tone, sx - 0.035, sy - 0.035, h - rnd() * 0.018, -(w - 0.3) / 2 + sx * (i + 0.5), -(d - 0.3) / 2 + sy * (j + 0.5), 0, j === ny - 1 ? "wSlabHi" : "", 0.03));
+      const corner = (i === 0 || i === nx - 1) && (j === 0 || j === ny - 1), tone = rnd() < 0.3 ? "wSlabB" : role;
+      if (corner && rnd() < 0.8) continue;
+      const k = i === 0 || j === 0 || i === nx - 1 || j === ny - 1 ? 0.78 + rnd() * 0.2 : 0.97;
+      out.push(...block(tone, sx * k - 0.025, sy * k - 0.025, h - rnd() * 0.02, -(w - 0.36) / 2 + sx * (i + 0.5), -(d - 0.36) / 2 + sy * (j + 0.5), 0, j === ny - 1 ? "wSlabHi" : "", 0.04));
     }
+  }
+  for (let i = 0; i < 16; i++) {
+    const side = i % 4, t = rnd() - 0.5, x = side < 2 ? (side ? 1 : -1) * (w / 2 - 0.12) : t * (w - 0.3), y = side < 2 ? t * (d - 0.3) : (side === 2 ? 1 : -1) * (d / 2 - 0.12);
+    const k = 0.05 + rnd() * 0.06;
+    out.push({ shape: "blob", detail: 0, role: i % 3 ? "wStoneB" : "wDust", jitter: 0.25, seed: i + seed, pos: [x, y, 0.04], rot: [0, 0, rnd() * 6], scale: [k * 1.3, k, k * 0.7] });
   }
   return out;
 }
@@ -158,10 +171,10 @@ export function courses(x: number, w: number, yb: number, zb: number, yf: number
   for (let i = 0; i < n; i++) {
     const cy = yb + dy * (i + 0.55), cz = zb + dz * (i + 0.55);
     for (let j = 0; j < cols; j++) {
-      const cw = w / cols, long = L * (1.16 + rnd() * 0.14);
-      out.push(box(rnd() < 0.3 ? tones[1] : tones[0], cw - 0.022, long, 0.055, x - w / 2 + cw * (j + 0.5), cy, cz - 0.03 + rnd() * 0.012, 0, tilt));
+      const cw = w / cols, long = L * (1.1 + rnd() * 0.34), pickTone = rnd();
+      out.push(box(pickTone < 0.28 ? tones[1] : pickTone > 0.82 ? tones[2] : tones[0], cw - 0.03, long, 0.055, x - w / 2 + cw * (j + 0.5), cy, cz - 0.035 + rnd() * 0.03, 0, tilt));
     }
-    out.push(box(tones[2], w, 0.028, 0.02, x, yb + dy * (i + 1.08), zb + dz * (i + 1.08) + 0.022, 0, tilt));
+    if (tones[2].startsWith("wSlate")) out.push(box(tones[2], w, 0.028, 0.02, x, yb + dy * (i + 1.08), zb + dz * (i + 1.08) + 0.022, 0, tilt));
   }
   const mid: Vec3 = [x, (yb + yf) / 2, (zb + zf) / 2], full = Math.hypot(yf - yb, zf - zb);
   for (const s of [-1, 1]) out.push(box("wTar", 0.11, full + 0.08, 0.11, x + s * (w / 2 + 0.04), mid[1], mid[2] - 0.06, 0, tilt));

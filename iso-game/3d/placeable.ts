@@ -162,15 +162,19 @@ function placement(id: string, o: PlaceOpts): { turn: (p: Vec3) => Vec3; dir: (p
 
 /** Where the drawn puffs stand: one chimney per column of puffs, at its lowest one. */
 function chimneysOf(faces: ColoredFace[]): number[] {
-  const columns: { x: number; z: number; low: number }[] = [];
+  const columns: { x: number; z: number; low: number; wide: number }[] = [];
   for (const f of faces) {
     for (const [x, z, y] of f.pts) {
       const c = columns.find((q) => Math.hypot(q.x - x, q.z - z) < 0.55);
-      if (c) c.low = Math.min(c.low, y);
-      else columns.push({ x, z, low: y });
+      if (c) c.low = Math.min(c.low, y), c.wide = Math.max(c.wide, Math.hypot(c.x - x, c.z - z));
+      else columns.push({ x, z, low: y, wide: 0 });
     }
   }
-  return columns.flatMap((c) => [c.x, c.low - 0.25, c.z, 0.3]);
+  // a fat chimney breathes a fat thread
+  return columns.flatMap((c) => {
+    const size = Math.min(0.75, Math.max(0.3, c.wide * 1.7)), one = [c.x, c.low - 0.25, c.z, size];
+    return size > 0.45 ? [...one, c.x + 0.08, c.low, c.z, size * 1.2] : one;
+  });
 }
 
 /** Where the artisan of a workshop with a moving part stands and looks, in the map's frame (x E, z S in the page's frame), or undefined. */

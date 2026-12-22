@@ -19,7 +19,7 @@ export function steamEngine(_rng: Rng, fill: number): Primitive[] {
   out.push(cyl("wIron", 0.25, 0.14, -0.2, -0.42, 1.32, 10), cyl("wBrass", 0.21, 0.2, -0.2, -0.42, 1.44, 10), cyl("wBrassHi", 0.21, 0.11, -0.2, -0.42, 1.64, 10, 0.07), cyl("wIron", 0.06, 0.14, -0.2, -0.42, 1.74, 6),
     ...pipe([[0.34, -0.42, 1.3], [0.34, -0.42, 1.68], [-0.92, -0.2, 1.68], [-0.92, 0.55, 1.68], [-0.92, 1.0, 0.62]], 0.085, "wCopper"));
   out.push(...gauge(0.12, 0.17, 1.08, 0.14), ...pipe([[0.12, 0.13, 0.85], [0.12, 0.13, 0.98]], 0.03, "wBrass"));
-  out.push(...stack(1.02, -1.02, 0.1, 2.35, 0.27, "wBrickB", 8, "smoke"));
+  out.push(...stack(1.02, -1.02, 0.1, 2.35, 0.28, "wPlateB", 8, "smoke"));
   // the cylinder on its bed, the slide and the rod to the crank
   const cz = CROSS[2];
   out.push(...block("wIron", 1.5, 0.46, 0.24, -0.6, 1.08, 0.1, "wIronHi"), rod([-1.2, 1.08, cz], [-0.58, 1.08, cz], 0.23, 0.23, "wPlate", 12),
@@ -61,7 +61,7 @@ export function powerPlant(_rng: Rng, fill: number): Primitive[] {
   out.push(...plateRoof(hx, hy, h + 0.33, w + 0.1, d, 0.46, 6));
   for (const x of [hx - 0.62, hx + 0.62]) out.push(cyl("wIron", 0.24, 0.3, x, hy, h + 0.66, 10), cyl("wPlate", 0.3, 0.09, x, hy, h + 0.94, 10, 0.2), cyl("wIronHi", 0.31, 0.03, x, hy, h + 0.93, 10));
   // the two stacks
-  out.push(...stack(1.34, -1.36, 0.1, 2.5, 0.34, "wBrickB", 5, "smoke"), ...stack(1.36, -0.38, 0.1, 2.05, 0.3, "wBrick", 6, "smokeB"));
+  out.push(...stack(1.34, -1.36, 0.1, 2.5, 0.36, "wPlateB", 5, "smoke"), ...stack(1.36, -0.38, 0.1, 2.05, 0.31, "wRustB", 6, "smokeB"));
   out.push(...pipe([[0.55, -0.9, 0.62], [1.1, -0.9, 0.62], [1.1, -0.38, 0.62]], 0.14), ...pipe([[1.1, -0.9, 0.62], [1.1, -1.36, 0.62]], 0.14));
   // the turbine: its casing and the great vaned wheel that turns
   const [tx, ty, tz] = TURBINE;

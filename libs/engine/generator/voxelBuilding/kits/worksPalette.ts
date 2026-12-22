@@ -11,23 +11,23 @@ import type { Material } from "../materials.ts";
  * Spread into every building palette; the test keeps them dull and mid-dark.
  */
 export const FORGED_PALETTE: Record<string, string> = {
-  wPlate: "#6d6862", wPlateB: "#57534f", wPlateHi: "#968f84", wIron: "#474543", wIronHi: "#77736d", wSoot: "#2b2825", wPit: "#1d1a18",
-  wRust: "#7e5238", wRustB: "#623e2c", wBrass: "#8a7447", wBrassHi: "#a89263", wCopper: "#7f5a45",
-  wTimber: "#6e5238", wTimberB: "#57402c", wTimberHi: "#94775a", wTar: "#3d3128", wEnd: "#a98d66", wSawn: "#9c815c", wRope: "#8f7d5c", wHide: "#8d7760",
-  wShingle: "#685a4c", wShingleB: "#54483d", wShingleHi: "#85745f", wSlate: "#595d60", wSlateB: "#484c50", wSlateHi: "#767a7b",
-  wStone: "#8b857a", wStoneB: "#736e65", wStoneHi: "#a59e90", wBrick: "#7d5446", wBrickB: "#66443a", wBrickHi: "#96705f",
-  wSlab: "#827d73", wSlabB: "#6c675f", wSlabHi: "#9d978b", wOil: "#35302a", wDust: "#7c6f5c",
-  wOchre: "#9a7a3f", wRed: "#83463a", wSage: "#66735a", wGlass: "#4a5452", wWater: "#3f4c4e",
-  wGlow: "#ff9a3c", wGlowHi: "#ffd58a", wLamp: "#ffc773",
+  wPlate: "#8a837a", wPlateB: "#726c65", wPlateHi: "#aca496", wIron: "#5d5955", wIronHi: "#918b81", wSoot: "#35302b", wPit: "#211d1a",
+  wRust: "#8f5c3c", wRustB: "#754a34", wBrass: "#9c8450", wBrassHi: "#bba46e", wCopper: "#94684c",
+  wTimber: "#86633f", wTimberB: "#6d5034", wTimberHi: "#ad8d69", wTar: "#54412f", wEnd: "#c0a076", wSawn: "#b0916a", wRope: "#a4926d", wHide: "#9f876c",
+  wShingle: "#857059", wShingleB: "#6c5a49", wShingleHi: "#a38d71", wSlate: "#70767a", wSlateB: "#5b6064", wSlateHi: "#909696",
+  wStone: "#8a8274", wStoneB: "#6d665a", wStoneHi: "#a89e8a", wBrick: "#96604e", wBrickB: "#7d4f41", wBrickHi: "#ae7f6a",
+  wSlab: "#8d8576", wSlabB: "#7b7365", wSlabHi: "#aaa291", wOil: "#453d32", wDust: "#a08d6d",
+  wOchre: "#ad8a46", wRed: "#96503f", wSage: "#788668", wGlass: "#4a5452", wWater: "#47585a",
+  wGlow: "#ff6f1c", wGlowHi: "#ffab3d", wLamp: "#ffc773",
 };
 
 const made = (material: Material, roles: string): Record<string, Material> => Object.fromEntries(roles.split(" ").map((r) => [r, material]));
 
 export const FORGED_MATERIALS: Record<string, Material> = {
   ...made("metal", "wPlate wPlateB wPlateHi wIron wIronHi wBrass wBrassHi wCopper wOchre wRed wSage"),
-  ...made("plain", "wSoot wPit wRust wRustB wOil wHide wGlass wWater"), ...made("wood", "wTimber wTimberB wTimberHi wTar wEnd wSawn"), ...made("twine", "wRope"),
-  ...made("wood", "wShingle wShingleB wShingleHi"), ...made("slate", "wSlate wSlateB wSlateHi"), ...made("rock", "wStone wStoneB wStoneHi"),
-  ...made("brickwork", "wBrick wBrickB wBrickHi"), ...made("concrete", "wSlab wSlabB wSlabHi"), ...made("soil", "wDust"), ...made("lit", "wGlow wGlowHi wLamp"),
+  ...made("plain", "wDust wSoot wPit wRust wRustB wOil wHide wGlass wWater wStone wStoneB wStoneHi wSlab wSlabB wSlabHi"), ...made("wood", "wTimber wTimberB wTimberHi wTar wEnd wSawn"), ...made("twine", "wRope"),
+  ...made("wood", "wShingle wShingleB wShingleHi"), ...made("slate", "wSlate wSlateB wSlateHi"), 
+  ...made("masonry", "wBrick wBrickB wBrickHi"), ...made("lit", "wGlow wGlowHi wLamp"),
 };
 
 export const WORKS_PALETTE: Record<string, string> = {
@@ -39,10 +39,10 @@ export const WORKS_PALETTE: Record<string, string> = {
   iron: "#41454a", ironB: "#303337", steel: "#858d92", steelB: "#6c7478", rivet: "#b4b9ba", copper: "#8c5a3c", copperB: "#72482f", brass: "#a08650",
   coal: "#2a2826", coalHi: "#46433f", wood: "#95683d", plank: "#a9804e", plankPale: "#a98d64", log: "#7a5636", logCut: "#b7976a", tar: "#34281e",
   red: "#8a4236", green: "#5e6e50", blue: "#546b7c", blueDark: "#3f5060", yellow: "#a98c4a", cream: "#c4bba4", paper: "#c9c3b2",
-  ember: "#ff7a1c", fire: "#ff8a2a", flame: "#ffd76a", molten: "#ffa62b", smoke: "#9a948c", smokeB: "#b0aaa0", water: "#3d6778", ice: "#cde4e8",
+  ember: "#ff7a1c", fire: "#ff8a2a", flame: "#ffd76a", molten: "#ffa62b", smoke: "#9a948c", smokeB: "#b0aaa0", water: "#3d6778", ice: "#b9cbce",
   wall: "#b4ae9f", wallB: "#9c978b", base: "#6a6660", band: "#9d7440", trim: "#aaa79e", roof: "#878c8a", roofGreen: "#6b7662", roofRed: "#8a5d4e", panel: "#22365c", panelB: "#2f4a74",
   glass: "#46585a", glassB: "#607274", bulb: "#fff0a8", lamp: "#ffc766", blink: "#ff4636", ink: "#232a52", crystal: "#a68ae6", crystalB: "#7fd0e6",
-  board: "#3a7a50", dust: "#9a9094", dustB: "#7f737a", dustRed: "#9a6658", coral: "#a97062", coralPale: "#b99383", shell: "#ddd3bd", shore: "#cfbd96", rope: "#c9ad7c", gold: "#a98d52", oil: "#1f1a15", grass: "#6f8f45", leaf: "#557a34",
+  board: "#3a7a50", dust: "#9a9094", dustB: "#7f737a", dustRed: "#9a6658", coral: "#a97062", coralPale: "#b99383", shell: "#c9c0aa", shore: "#cfbd96", rope: "#c9ad7c", gold: "#a98d52", oil: "#1f1a15", grass: "#6f8f45", leaf: "#557a34",
 };
 
 /** What each role is made of, for the 3D shaders (the rest keeps the bricks of "none"). */
