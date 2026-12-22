@@ -1,7 +1,7 @@
 {
-  "refreshedAt": "2026-12-22T19:30:00Z",
+  "refreshedAt": "2026-12-22T23:10:00Z",
   "gitHead": "f093410a",
-  "summary": "Le jeu va du camp de la préhistoire à la fusée dans les règles et les tests, en 3D, avec 10 âges. Il n'est pas encore prouvé qu'on le finit : le robot qui joue tout seul est bloqué dans les derniers âges, et beaucoup d'écrans restent à regarder. Les trois suites : personnages et premiers bâtiments façon Factorio, finir la partie du robot, rendre la grande ville fluide.",
+  "summary": "Le jeu va du camp de la préhistoire à la fusée dans les règles et les tests, en 3D, avec 10 âges. Il n'est pas encore prouvé qu'on le finit : le robot qui joue tout seul est à l'âge 9. Gaïlen veut un jeu dans l'esprit de Factorio : bâtiments, trains, machines et personnages. Les suites : vrais trains, grande ville que le joueur construit, personnages, et un jeu plus clair et moins ennuyeux.",
   "sections": [
     {
       "id": "boucle-de-jeu",
@@ -3459,12 +3459,12 @@
       "scoreWhy": "Demande directe de Gaïlen, et c'est ce qu'on voit tout le temps.",
       "effort": "L",
       "why": "Gaïlen veut des personnages comme dans Factorio : réalistes, sombres, usés. Les 6 versions faites par le code sont refusées.",
-      "state": "On repart de modèles 3D gratuits (Quaternius, libres de droits) qui servent de squelette, retravaillés d'après le bûcheron n° 2 choisi par Gaïlen. Rien à montrer encore.",
+      "state": "Bûcheron, mineur et cueilleuse validés par Gaïlen. Une première série de 8 métiers, trop simplifiée, a été refusée et retirée.",
       "ideas": [
         "Une étape à la fois, avec un essai à la fin.",
         "Noter la preuve avant de cocher."
       ],
-      "nextStep": "Montrer un seul bûcheron à côté de son dessin, puis attendre l'avis de Gaïlen.",
+      "nextStep": "Améliorer les matières et la lumière, puis faire tous les métiers à partir des trois modèles validés.",
       "where": [
         "libs/3d/character",
         "iso-game/3d/actors.ts",
@@ -3474,16 +3474,16 @@
         {
           "id": "kit",
           "title": "Un premier bûcheron façon Factorio",
-          "state": "doing",
+          "state": "done",
           "effort": "M",
-          "detail": "En cours sur une branche. À valider par Gaïlen avant la suite."
+          "detail": "Validé par Gaïlen le 22/12."
         },
         {
           "id": "metiers",
           "title": "Les autres métiers, hommes et femmes, et les tenues par âge",
-          "state": "todo",
+          "state": "doing",
           "effort": "L",
-          "detail": "Après le oui de Gaïlen."
+          "detail": "Mineur et cueilleuse validés. Les autres sont en cours."
         },
         {
           "id": "jeu",
@@ -3498,11 +3498,32 @@
           "state": "todo",
           "effort": "S",
           "detail": "Même qualité de dessin partout."
+        },
+        {
+          "id": "matieres",
+          "title": "Meilleures matières et lumière",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Peau, cuir, tissu, métal, relief et ombres."
+        },
+        {
+          "id": "habits",
+          "title": "Corps et habits séparés, visages en morceaux",
+          "state": "doing",
+          "effort": "L",
+          "detail": "Chaque habitant garde son visage dans la sauvegarde."
+        },
+        {
+          "id": "atelier",
+          "title": "Un atelier des personnages dans le site",
+          "state": "todo",
+          "effort": "L",
+          "detail": "À côté du Voxel Rigger, qui reste."
         }
       ],
       "agentNote": {
-        "at": "2026-12-22T19:30:00Z",
-        "text": "Demande de Gaïlen, redite le 22/12 au soir."
+        "at": "2026-12-22T23:10:00Z",
+        "text": "Mis à jour dans la nuit du 22 au 23/12."
       }
     },
     {
@@ -3614,11 +3635,18 @@
           "state": "todo",
           "effort": "S",
           "detail": "À faire par Gaïlen."
+        },
+        {
+          "id": "tour-2",
+          "title": "Retravailler la musique, les outils et l'ambiance",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Fait et testé. À écouter par Gaïlen : page des sons, avant et après."
         }
       ],
       "agentNote": {
-        "at": "2026-12-22T19:30:00Z",
-        "text": "Demande de Gaïlen. Les tests complets de la branche n'ont pas encore fini."
+        "at": "2026-12-22T23:10:00Z",
+        "text": "Mis à jour dans la nuit du 22 au 23/12."
       }
     },
     {
@@ -3691,12 +3719,12 @@
       "scoreWhy": "Un jeu qui rame se ferme vite.",
       "effort": "M",
       "why": "La ville grandit jusqu'à des centaines de bâtiments.",
-      "state": "Essai de grande ville en place. Le brouillard, qui prenait une seconde, est corrigé. La fluidité est en travail.",
+      "state": "300 bâtiments et 300 habitants : image en 24 ms, les pires à-coups passent de 242 à 78 ms (une seule mesure). Le chargement bloque encore 11 à 18 s.",
       "ideas": [
         "Une étape à la fois, avec un essai à la fin.",
         "Noter la preuve avant de cocher."
       ],
-      "nextStep": "Mesurer chaque taille de ville et corriger le pire.",
+      "nextStep": "Raccourcir le chargement d'une grande ville.",
       "where": [
         "apps/game-3d/essai/grande-ville.ts",
         "apps/game-3d/essai/foule.ts",
@@ -3730,11 +3758,18 @@
           "state": "todo",
           "effort": "S",
           "detail": "Essai memoire.ts à relancer."
+        },
+        {
+          "id": "chargement",
+          "title": "Charger une grande ville sans bloquer",
+          "state": "todo",
+          "effort": "M",
+          "detail": "11 à 18 s aujourd'hui."
         }
       ],
       "agentNote": {
-        "at": "2026-12-22T20:00:00Z",
-        "text": "Travail en cours."
+        "at": "2026-12-22T23:10:00Z",
+        "text": "Mis à jour dans la nuit du 22 au 23/12."
       }
     },
     {
@@ -3844,6 +3879,391 @@
       "agentNote": {
         "at": "2026-12-22T20:00:00Z",
         "text": "Nouvelle section."
+      }
+    },
+    {
+      "id": "trains",
+      "title": "Vrais trains, rails et gares",
+      "area": "game-3d",
+      "tags": [
+        "gameplay",
+        "content"
+      ],
+      "dependsOn": [],
+      "score": 95,
+      "scoreWhy": "Demandé par Gaïlen : jouer comme Factorio.",
+      "effort": "L",
+      "why": "Un train doit être posé, rempli, programmé et conduit par le joueur, pas seulement un débit entre deux villes.",
+      "state": "Commande écrite. Le moteur des rails et des trains est en cours.",
+      "ideas": [
+        "Reprendre le principe des jeux d'usine, sans rien copier.",
+        "Des signaux qui se posent tout seuls."
+      ],
+      "nextStep": "Un train qui charge à la mine et décharge en ville, tout seul, pendant 10 minutes.",
+      "where": [
+        "libs/engine/game/paths.ts",
+        "libs/engine/game/towns.ts",
+        "iso-config/game-rules/age7_chemin_de_fer.json"
+      ],
+      "tasks": [
+        {
+          "id": "moteur",
+          "title": "Réseau de rails, trains, sections et signaux dans les règles",
+          "state": "doing",
+          "effort": "L",
+          "detail": "En cours sur une branche."
+        },
+        {
+          "id": "dessin",
+          "title": "Voies courbes, locomotive et wagons",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Après le moteur."
+        },
+        {
+          "id": "gares",
+          "title": "Gares et horaires avec des boutons simples",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Attendre plein, attendre vide, attendre N secondes."
+        },
+        {
+          "id": "conduire",
+          "title": "Monter dans le train et le conduire",
+          "state": "todo",
+          "effort": "S",
+          "detail": "Avec les mêmes touches que la marche."
+        },
+        {
+          "id": "preuve",
+          "title": "Prouver une ligne complète à l'écran",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Mine, gare, ville, sans aide."
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-22T23:10:00Z",
+        "text": "Nouvelle section, demandée par Gaïlen le 22/12."
+      }
+    },
+    {
+      "id": "tapis-et-machines",
+      "title": "Tapis roulants, bras et machines en chaîne",
+      "area": "libs",
+      "tags": [
+        "gameplay"
+      ],
+      "dependsOn": [],
+      "score": 85,
+      "scoreWhy": "Suite des trains, même demande.",
+      "effort": "L",
+      "why": "Une chaîne doit tourner toute seule, et on doit voir les objets passer.",
+      "state": "Les tapis existent seulement à l'âge 9. Les bras et les répartiteurs n'existent pas.",
+      "ideas": [
+        "Tapis dès l'âge 6, électriques à l'âge 8.",
+        "Montrer les proportions en clair : 2 pour 1."
+      ],
+      "nextStep": "Commencer après la première version des trains.",
+      "where": [
+        "libs/engine/game/belts.ts",
+        "libs/engine/game/workshops.ts"
+      ],
+      "tasks": [
+        {
+          "id": "tapis",
+          "title": "Deux files, courbes, répartiteurs, passages souterrains",
+          "state": "todo",
+          "effort": "L",
+          "detail": "Les objets se voient sur le tapis."
+        },
+        {
+          "id": "bras",
+          "title": "Bras mécaniques entre machines, réserves et wagons",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Vapeur, puis électricité."
+        },
+        {
+          "id": "machines",
+          "title": "Machine d'assemblage avec recette choisie par image",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Entrées et sorties visibles."
+        },
+        {
+          "id": "joueur",
+          "title": "File de fabrication, copier-coller des réglages, grand sac",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Le personnage joue comme dans un jeu d'usine."
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-22T23:10:00Z",
+        "text": "Nouvelle section, demandée par Gaïlen le 22/12."
+      }
+    },
+    {
+      "id": "grande-ville-paris",
+      "title": "Une grande ville façon Paris",
+      "area": "game-3d",
+      "tags": [
+        "content",
+        "gameplay"
+      ],
+      "dependsOn": [],
+      "score": 90,
+      "scoreWhy": "Demandé et validé par Gaïlen sur image.",
+      "effort": "L",
+      "why": "Une ville doit ressembler à une vraie ville : rues, immeubles, places, quartiers.",
+      "state": "Le style est validé sur une ville posée par un essai. Un joueur ne peut pas encore la construire.",
+      "ideas": [
+        "Garder le style validé.",
+        "Une rue entière d'un seul geste."
+      ],
+      "nextStep": "Corriger les trottoirs et prouver qu'un joueur la construit.",
+      "where": [
+        "iso-game/3d/placeables",
+        "libs/engine/generator/voxelBuilding/kits",
+        "apps/game-3d/web/pathSheet.ts"
+      ],
+      "tasks": [
+        {
+          "id": "style",
+          "title": "Montrer un coin de ville et le faire valider",
+          "state": "done",
+          "effort": "L",
+          "detail": "Validé par Gaïlen le 22/12 sur trois images du jeu."
+        },
+        {
+          "id": "defauts",
+          "title": "Trottoirs, arbres, toits et boulevard vivant",
+          "state": "doing",
+          "effort": "M",
+          "detail": "En cours sur une branche."
+        },
+        {
+          "id": "joueur",
+          "title": "La débloquer, la payer et la poser soi-même",
+          "state": "doing",
+          "effort": "M",
+          "detail": "À prouver dans le navigateur."
+        },
+        {
+          "id": "evolution",
+          "title": "Des maisons qui grandissent : hutte, maison, immeuble",
+          "state": "todo",
+          "effort": "L",
+          "detail": "Les vieilles huttes ne restent plus à côté des usines."
+        },
+        {
+          "id": "monuments",
+          "title": "Parc, marché, mairie, église, théâtre, ponts, grande tour",
+          "state": "todo",
+          "effort": "L",
+          "detail": "La grande tour se construit par étapes."
+        },
+        {
+          "id": "quartiers",
+          "title": "Quartiers, besoins de ville et 300 à 500 habitants",
+          "state": "todo",
+          "effort": "L",
+          "detail": "Eau, soins, loisirs, école."
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-22T23:10:00Z",
+        "text": "Nouvelle section, demandée par Gaïlen le 22/12."
+      }
+    },
+    {
+      "id": "bateaux",
+      "title": "Bateaux et navigation",
+      "area": "game-3d",
+      "tags": [
+        "gameplay",
+        "content"
+      ],
+      "dependsOn": [],
+      "score": 70,
+      "scoreWhy": "Demandé par Gaïlen.",
+      "effort": "L",
+      "why": "Traverser, explorer et transporter sur l'eau.",
+      "state": "Sept bateaux, du radeau au cargo. On monte à bord, on navigue et on débarque : prouvé à l'écran. La pêche est écrite, pas encore vue à l'écran.",
+      "ideas": [
+        "Un port qui grandit par niveaux."
+      ],
+      "nextStep": "Voir la pêche et le port à l'écran.",
+      "where": [
+        "libs/engine/game/waterway.ts",
+        "libs/engine/game/sailing.ts",
+        "apps/game-3d/web/boatLinks.ts",
+        "apps/game-3d/web/sailor.ts"
+      ],
+      "tasks": [
+        {
+          "id": "flotte",
+          "title": "Dessiner sept bateaux",
+          "state": "done",
+          "effort": "M",
+          "detail": "Preuve : boats_test.ts et essai flotte.ts."
+        },
+        {
+          "id": "liens",
+          "title": "Les liens par bateau naviguent sur l'eau",
+          "state": "done",
+          "effort": "M",
+          "detail": "Preuve : boatLinks_test.ts et essai dans le navigateur."
+        },
+        {
+          "id": "bord",
+          "title": "Le joueur monte, navigue, recharge et débarque",
+          "state": "done",
+          "effort": "M",
+          "detail": "Prouvé dans le navigateur."
+        },
+        {
+          "id": "peche",
+          "title": "Pêche, fumoir, ponton et chantier naval",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Règles testées. Le bateau du pêcheur n'a pas encore été vu à l'écran."
+        },
+        {
+          "id": "port",
+          "title": "Un beau port, montré dans le jeu",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Les bâtiments de la rive sont trop sombres."
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-22T23:10:00Z",
+        "text": "Nouvelle section, demandée par Gaïlen le 22/12."
+      }
+    },
+    {
+      "id": "jeu-clair-et-vivant",
+      "title": "Comprendre quoi faire et ne pas s'ennuyer",
+      "area": "game-3d",
+      "tags": [
+        "gameplay"
+      ],
+      "dependsOn": [],
+      "score": 92,
+      "scoreWhy": "Gaïlen : on s'ennuie, on ne comprend pas.",
+      "effort": "L",
+      "why": "Le joueur doit toujours savoir quoi faire et avoir quelque chose qui arrive.",
+      "state": "Une ligne « À faire » guide à tous les âges. Des visites et des sorties sont proposées. Les sorties n'ont pas encore de vrai modèle dans le monde.",
+      "ideas": [
+        "Peu de cartes à la fois.",
+        "Une récompense qu'on voit."
+      ],
+      "nextStep": "Donner un vrai objet et un petit jeu à chaque sortie.",
+      "where": [
+        "libs/web/gameUi/todo.ts",
+        "libs/web/gameUi/moments.ts",
+        "libs/engine/game/visits.ts",
+        "libs/engine/game/outings.ts"
+      ],
+      "tasks": [
+        {
+          "id": "a-faire",
+          "title": "Une ligne « À faire » à tous les âges",
+          "state": "done",
+          "effort": "M",
+          "detail": "Preuve : todo_test.ts, âges 2 à 9."
+        },
+        {
+          "id": "visites",
+          "title": "Visites au choix : marchand, voyageur, demande",
+          "state": "done",
+          "effort": "S",
+          "detail": "Prouvé dans le navigateur."
+        },
+        {
+          "id": "sorties",
+          "title": "Sorties près du village",
+          "state": "doing",
+          "effort": "M",
+          "detail": "Proposées toutes les 80 s. Il manque l'objet dans le monde et le petit jeu."
+        },
+        {
+          "id": "textes",
+          "title": "Moins de texte dans les fenêtres",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Savoir, Production et Carte."
+        },
+        {
+          "id": "mesure",
+          "title": "Mesurer le plus long moment vide avec un joueur d'essai",
+          "state": "todo",
+          "effort": "S",
+          "detail": "Le but est moins de 90 secondes."
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-22T23:10:00Z",
+        "text": "Nouvelle section, demandée par Gaïlen le 22/12."
+      }
+    },
+    {
+      "id": "outils-et-materiaux",
+      "title": "Plus d'outils, de matériaux et de chemins",
+      "area": "libs",
+      "tags": [
+        "gameplay",
+        "content"
+      ],
+      "dependsOn": [],
+      "score": 65,
+      "scoreWhy": "Demandé par Gaïlen.",
+      "effort": "M",
+      "why": "Chaque âge doit apporter de meilleurs outils et de nouvelles matières.",
+      "state": "Outils en silex, fer, bronze, acier et à moteur. Cinq matériaux et trois chemins de plus.",
+      "ideas": [
+        "Des icônes propres à chaque outil."
+      ],
+      "nextStep": "Dessiner les icônes qui manquent.",
+      "where": [
+        "libs/engine/game/tools.ts",
+        "apps/game-3d/web/pathLooks.ts"
+      ],
+      "tasks": [
+        {
+          "id": "outils",
+          "title": "Des outils de plus en plus forts",
+          "state": "done",
+          "effort": "M",
+          "detail": "Preuve : tools_test.ts."
+        },
+        {
+          "id": "materiaux",
+          "title": "Charbon de bois, cuir, gravier, bronze, béton",
+          "state": "done",
+          "effort": "S",
+          "detail": "Un test vérifie la source et deux usages."
+        },
+        {
+          "id": "chemins",
+          "title": "Gravier, dalles et bitume",
+          "state": "doing",
+          "effort": "S",
+          "detail": "Vus à l'écran. Le bitume est trop noir, les textures arrivent."
+        },
+        {
+          "id": "icones",
+          "title": "Icônes des outils et des matériaux",
+          "state": "todo",
+          "effort": "S",
+          "detail": "À faire avec Gemini."
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-22T23:10:00Z",
+        "text": "Nouvelle section, demandée par Gaïlen le 22/12."
       }
     }
   ]

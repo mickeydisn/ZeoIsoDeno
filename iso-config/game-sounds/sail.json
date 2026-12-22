@@ -1,0 +1,162 @@
+{
+ "level": "ambient",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "sail",
+  "nom": "La toile et les cordages",
+  "cat": "Jeu 2",
+  "duree": 9.1,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "vent",
+    "p": {
+     "force": 0.5,
+     "rafales": 0.9,
+     "couleur": 500,
+     "aigu": 0.3
+    },
+    "gain": -6
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -6,
+    "debut": 1.7,
+    "dec": 0.12,
+    "att": 0.03
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 800,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -9,
+    "debut": 2.0,
+    "dec": 0.1,
+    "att": 0.02
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1000,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -8,
+    "debut": 6.1,
+    "dec": 0.14,
+    "att": 0.04
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 130,
+     "resonne": 2,
+     "durete": 0.2,
+     "casse": 0.8
+    },
+    "gain": -12,
+    "debut": 4.4
+   }
+  ],
+  "fx": [],
+  "boucle": true
+ },
+ "before": {
+  "format": 1,
+  "id": "sail",
+  "nom": "La toile et les cordages",
+  "cat": "Jeu 2",
+  "duree": 9.1,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "vent",
+    "p": {
+     "force": 0.5,
+     "rafales": 0.9,
+     "couleur": 500,
+     "aigu": 0.3
+    },
+    "gain": -6
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -6,
+    "debut": 1.7,
+    "dec": 0.12,
+    "att": 0.03
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 800,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -9,
+    "debut": 2.0,
+    "dec": 0.1,
+    "att": 0.02
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1000,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -8,
+    "debut": 6.1,
+    "dec": 0.14,
+    "att": 0.04
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 130,
+     "resonne": 2,
+     "durete": 0.2,
+     "casse": 0.8
+    },
+    "gain": -12,
+    "debut": 4.4
+   }
+  ],
+  "fx": [],
+  "boucle": true
+ }
+}

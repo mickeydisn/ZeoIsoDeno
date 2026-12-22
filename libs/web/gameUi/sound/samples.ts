@@ -8,11 +8,14 @@ import type { Clip } from "./render.ts";
 
 /** Seconds for a loop to move most of the way to its new loudness. */
 const FADE = 1.2;
+/** The ambience crosses over more slowly. */
+const AMBIENT_FADE = 3;
 
 interface Running {
   clip: Clip;
   src: AudioBufferSourceNode;
   gain: GainNode;
+  fade: number;
 }
 
 export function makeSamples(ctx: BaseAudioContext, buses: Record<Bus, AudioNode>) {
@@ -45,8 +48,8 @@ export function makeSamples(ctx: BaseAudioContext, buses: Record<Bus, AudioNode>
     const l = loops.get(name);
     if (!l) return;
     loops.delete(name);
-    l.gain.gain.setTargetAtTime(0, ctx.currentTime, FADE / 3);
-    l.src.stop(ctx.currentTime + FADE);
+    l.gain.gain.setTargetAtTime(0, ctx.currentTime, l.fade / 3);
+    l.src.stop(ctx.currentTime + l.fade);
   };
 
   return {
@@ -71,9 +74,9 @@ export function makeSamples(ctx: BaseAudioContext, buses: Record<Bus, AudioNode>
         src.loop = true;
         src.onended = () => gain.disconnect();
         src.start();
-        loops.set(name, l = { clip, src, gain });
+        loops.set(name, l = { clip, src, gain, fade: bus === "ambience" ? AMBIENT_FADE : FADE });
       }
-      l.gain.gain.setTargetAtTime(volume, ctx.currentTime, FADE / 3);
+      l.gain.gain.setTargetAtTime(volume, ctx.currentTime, l.fade / 3);
     },
     /** Leaving the world: the loops fade, what was scheduled is dropped. */
     stopAll(): void {

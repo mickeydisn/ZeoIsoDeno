@@ -1,7 +1,133 @@
 {
  "level": "gesture",
- "variants": 1,
+ "variants": 5,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "buildMetal",
+  "nom": "Rivetage",
+  "cat": "Jeu 2",
+  "duree": 1.2,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 110,
+     "poids": 0.35,
+     "claque": 0.8,
+     "corps": 1200,
+     "chute": 1.0
+    },
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 310,
+     "resonne": 0.8,
+     "durete": 0.9,
+     "casse": 0.7
+    },
+    "gain": -2
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 860,
+     "resonne": 0.35,
+     "durete": 0.8,
+     "casse": 0.6
+    },
+    "gain": -11
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 110,
+     "poids": 0.35,
+     "claque": 0.8,
+     "corps": 1200,
+     "chute": 1.0
+    },
+    "gain": -5,
+    "debut": 0.2
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 310,
+     "resonne": 0.8,
+     "durete": 0.9,
+     "casse": 0.7
+    },
+    "gain": -4,
+    "debut": 0.2
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 860,
+     "resonne": 0.35,
+     "durete": 0.8,
+     "casse": 0.6
+    },
+    "gain": -13,
+    "debut": 0.2
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 110,
+     "poids": 0.35,
+     "claque": 0.8,
+     "corps": 1200,
+     "chute": 1.0
+    },
+    "debut": 0.47
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 310,
+     "resonne": 0.8,
+     "durete": 0.9,
+     "casse": 0.7
+    },
+    "gain": 1,
+    "debut": 0.47
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 860,
+     "resonne": 0.35,
+     "durete": 0.8,
+     "casse": 0.6
+    },
+    "gain": -8,
+    "debut": 0.47
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.18,
+     "duree": 1.0,
+     "taille": 0.55,
+     "sombre": 0.5
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "finir-metal",
   "nom": "Bâtiment fini (Metal)",

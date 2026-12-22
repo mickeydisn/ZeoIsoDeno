@@ -17,6 +17,8 @@ export const CONF_DIR = "iso-config";
 export const PEOPLE_DIR = `${CONF_DIR}/3d-people`;
 /** Game sounds: one recipe of the Atelier de sons per sound. */
 export const SOUND_CONF_DIR = `${CONF_DIR}/game-sounds`;
+/** Recorded music, named by age (1.ogg, 6.mp3...). The folder may be missing: the written pieces play. */
+export const MUSIC_DIR = `${CONF_DIR}/game-music`;
 /** Asset sheet configs: one JSON file per asset group (one PNG sheet). */
 export const ASSET_CONF_DIR = `${CONF_DIR}/asset-manager`;
 /** Building graphs: tiles, layers and links (what may grow). Nothing drawn. */

@@ -1,44 +1,29 @@
-/** The listening page of the game's sounds (/game-3d/sons.html): every sound, a play button, its measures. */
-import { SoundBank } from "../../../libs/web/gameUi/sound/bank.ts";
+/** The listening page of the game's sounds (/game-3d/sons.html): before and after, and what the author keeps. */
 import { type ClipName, RENDER_ORDER } from "../../../libs/web/gameUi/sound/catalog.ts";
-import { makeSynth, type Synth } from "../../../libs/web/gameUi/sound/engine.ts";
-import { MASTER_CEILING } from "../../../libs/web/gameUi/sound/player.ts";
-import { loudness, readSoundFile } from "../../../libs/web/gameUi/sound/render.ts";
+import { type Clip, loudness, readSoundFile, renderSound } from "../../../libs/web/gameUi/sound/render.ts";
+import { $, bank, db, player, soundsUrl, verdictButtons } from "./sonsShared.ts";
+import "./sonsPlaces.ts";
 
-const $ = (id: string) => document.getElementById(id)!;
-const db = (v: number) => (20 * Math.log10(v || 1e-9)).toFixed(1);
-const bank = new SoundBank();
-const next = new Map<ClipName, number>();
-const looping = new Set<ClipName>();
-let synth: Synth | null = null;
+const next = new Map<string, number>();
+const looping = new Map<string, HTMLButtonElement>();
+const olds = new Map<ClipName, Clip>();
 
-/** Made on the first click: browsers refuse sound before it. */
-function player(): Synth {
-  if (!synth) {
-    synth = makeSynth(new AudioContext());
-    synth.volumes({ music: 1, ambience: 1, effects: 1, interface: 1 }, MASTER_CEILING);
-  }
-  return synth;
-}
-
-function play(name: ClipName, button: HTMLButtonElement): void {
-  const clip = bank.get(name);
-  if (!clip) return;
+/** Plays the next draw of a short sound, or starts and stops a loop. */
+function play(name: ClipName, clip: Clip, key: string, button: HTMLButtonElement, label: string): void {
   if (clip.loop) {
-    const on = !looping.delete(name);
-    if (on) looping.add(name);
-    player().loop(name, clip, "effects", on ? 1 : 0);
-    button.textContent = on ? "Stop" : "Loop";
+    const on = !looping.delete(key);
+    if (on) looping.set(key, button);
+    player().loop(key as ClipName, clip, "effects", on ? 1 : 0);
+    button.textContent = on ? "Stop" : label;
     return;
   }
-  const i = next.get(name) ?? 0;
-  next.set(name, (i + 1) % clip.data.length);
+  const i = next.get(key) ?? 0;
+  next.set(key, (i + 1) % clip.data.length);
   player().sample(clip, i, "effects", 1, 1, 0, () => {});
 }
 
-const url = "/game-3d/api/sounds";
-const { configs } = await (await fetch(url)).json() as { configs: Record<string, unknown> };
-await bank.load(url, () => new Worker(new URL("./soundWorker.ts", import.meta.url), { type: "module" }));
+const { configs } = await (await fetch(soundsUrl)).json() as { configs: Record<string, unknown> };
+await bank.load(soundsUrl, () => new Worker(new URL("./soundWorker.ts", import.meta.url), { type: "module" }));
 
 const wait = setInterval(() => {
   const s = bank.stats;
@@ -51,13 +36,21 @@ const wait = setInterval(() => {
     const file = readSoundFile(configs[name]), x = clip.data[0];
     let peak = 0;
     for (const v of x) peak = Math.max(peak, Math.abs(v));
-    const row = document.createElement("tr"), button = document.createElement("button");
-    button.textContent = clip.loop ? "Loop" : "Play";
-    button.onclick = () => play(name, button);
+    const row = document.createElement("tr");
     const cell = (v: string | HTMLElement) => row.insertCell().append(v);
+    const button = (label: string, get: () => Clip, key: string) => {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.onclick = () => play(name, get(), key, b, label);
+      return b;
+    };
     cell(name);
-    cell(button);
-    [String(file.recipe.nom ?? file.recipe.id), file.level, String(clip.data.length), (x.length / clip.rate).toFixed(2), db(peak), db(loudness(x, clip.rate))].forEach(cell);
+    // the old recipe is rendered on the first click only
+    const before = file.before;
+    cell(before ? button("Before", () => olds.get(name) ?? olds.set(name, renderSound({ ...file, vary: false, recipe: before })).get(name)!, `old-${name}`) : "new sound");
+    cell(button("After", () => clip, name));
+    cell(verdictButtons(name));
+    [String(file.recipe.nom ?? file.recipe.id), String(clip.data.length), (x.length / clip.rate).toFixed(2), db(peak), db(loudness(x, clip.rate))].forEach(cell);
     $("list").append(row);
   }
 }, 300);

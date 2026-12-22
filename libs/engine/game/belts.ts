@@ -68,7 +68,7 @@ function touching(s: GameState, k: string): Placed[] {
 }
 
 /** How many of `item` the building can still take from a belt. */
-function roomFor(rules: Rules, p: Placed, item: string): number {
+export function roomFor(rules: Rules, p: Placed, item: string): number {
   const def = buildOf(rules, p.build);
   if (def?.role === "depot") return accepts(p, item) ? depotRoom(p, def) : 0;
   if (def?.workshop) return def.workshop.in.some((x) => x.id === item) ? def.workshop.inCap - amountOf(p.input, item) : 0;
@@ -78,9 +78,9 @@ function roomFor(rules: Rules, p: Placed, item: string): number {
 }
 
 /** What can be taken from the building: the output of a workshop, or a reserve above its `keep`. */
-function offered(rules: Rules, p: Placed): Stack[] {
+export function offered(rules: Rules, p: Placed): Stack[] {
   const def = buildOf(rules, p.build);
-  if (def?.workshop) return p.store;
+  if (def?.workshop || def?.extractor) return p.store;
   if (def?.role !== "depot") return [];
   return p.store.map((x) => ({ id: x.id, n: x.n - keptOf(p, x.id) })).filter((x) => x.n > 0);
 }

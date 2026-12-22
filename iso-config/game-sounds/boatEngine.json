@@ -1,0 +1,74 @@
+{
+ "level": "machine",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "boatEngine",
+  "nom": "Le moteur du bateau",
+  "cat": "Jeu 2",
+  "duree": 3.2,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "moteur",
+    "p": {
+     "regime": 23,
+     "corps": 170,
+     "charge": 0.6,
+     "usure": 0.3,
+     "siffle": 0.05
+    }
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "type": "bas",
+     "freq": 600,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -10,
+    "att": 0.2
+   }
+  ],
+  "fx": [],
+  "boucle": true
+ },
+ "before": {
+  "format": 1,
+  "id": "boatEngine",
+  "nom": "Le moteur du bateau",
+  "cat": "Jeu 2",
+  "duree": 3.2,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "moteur",
+    "p": {
+     "regime": 23,
+     "corps": 170,
+     "charge": 0.6,
+     "usure": 0.3,
+     "siffle": 0.05
+    }
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "type": "bas",
+     "freq": 600,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -10,
+    "att": 0.2
+   }
+  ],
+  "fx": [],
+  "boucle": true
+ }
+}

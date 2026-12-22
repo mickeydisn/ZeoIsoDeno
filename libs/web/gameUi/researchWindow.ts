@@ -199,7 +199,7 @@ export class ResearchUi {
     const line = (pic: string, text: string, n = "", cls = "") => h("div", { class: `zr-line ${cls}` }, h("i", { style: { "background-image": `url(${pic})` } }), h("span", {}, text), n ? h("b", {}, n) : null);
     this.detail.replaceChildren(
       h("h3", { class: st.kind }, u.name, h("span", { class: "zr-kind" }, KIND_NAME[st.kind])),
-      h("div", { class: "zr-top" }, this.icon(u.id, `zr-big ${st.kind}`), h("p", {}, u.text)),
+      h("div", { class: "zr-top", title: u.text }, this.icon(u.id, `zr-big ${st.kind}`)),
       h("h4", {}, "Coût"),
       ...u.cost.map((c, i) => {
         const got = Math.min(c.n, st.kind === "known" ? c.n : st.have[i] + (fed[c.id] ?? 0));

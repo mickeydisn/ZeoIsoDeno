@@ -10,6 +10,11 @@ export const AHEAD = 0.1;
 /** The first piece comes soon after entering the world. */
 export const FIRST_WAIT = 8;
 export const SILENCE = { min: 45, max: 120 };
+/** The silences of the slow pieces (compose.ts): 2 to 5 minutes of ambience alone. */
+export const LONG_SILENCE = { min: 120, max: 300 };
+
+/** Plays a recorded piece and calls `ended` after it. */
+export type Track = (url: string, ended: () => void) => void;
 
 export class Conductor {
   private piece: Piece | null = null;
@@ -17,8 +22,16 @@ export class Conductor {
   private index = 0;
   private waitUntil: number | null = null;
   age = 1;
+  night = false;
+  /** Recorded pieces by age (iso-config/game-music/): played instead of the written ones. */
+  recorded: Readonly<Record<string, string>> = {};
+  track: Track | null = null;
 
-  constructor(private random: () => number = Math.random) {}
+  constructor(
+    private random: () => number = Math.random,
+    private write: (age: number, night: boolean, random: () => number) => Piece = arrange,
+    private silence: { min: number; max: number } = SILENCE,
+  ) {}
 
   /** Is a piece being played at time `now`? */
   playing(): boolean {
@@ -40,7 +53,9 @@ export class Conductor {
     if (!this.piece) {
       this.waitUntil ??= now + FIRST_WAIT;
       if (now + AHEAD < this.waitUntil) return;
-      this.begin(arrange(this.age), this.waitUntil);
+      const url = this.recorded[String(this.age)];
+      if (url && this.track) this.record(url);
+      else this.begin(this.write(this.age, this.night, this.random), this.waitUntil);
     }
     const piece = this.piece!, notes = piece.notes;
     while (this.index < notes.length && this.start + notes[this.index].t < now + AHEAD) {
@@ -49,8 +64,17 @@ export class Conductor {
     }
     if (now >= this.start + piece.length) {
       this.piece = null;
-      this.waitUntil = now + SILENCE.min + this.random() * (SILENCE.max - SILENCE.min);
+      this.waitUntil = now + this.silence.min + this.random() * (this.silence.max - this.silence.min);
     }
+  }
+
+  /** A recorded piece: no note, and its end is told by the player of it. */
+  private record(url: string): void {
+    const piece = { notes: [], length: Infinity };
+    this.begin(piece, this.waitUntil!);
+    this.track!(url, () => {
+      if (this.piece === piece) piece.length = 0;
+    });
   }
 
   private begin(piece: Piece, at: number): void {

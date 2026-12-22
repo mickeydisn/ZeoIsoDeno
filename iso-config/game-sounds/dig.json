@@ -1,7 +1,83 @@
 {
  "level": "gesture",
- "variants": 3,
+ "variants": 5,
+ "vary": true,
  "recipe": {
+  "format": 1,
+  "id": "dig",
+  "nom": "Pelle dans la terre mouillée",
+  "cat": "Jeu 2",
+  "duree": 0.6,
+  "graine": 11,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 90,
+     "poids": 0.4,
+     "claque": 0.25,
+     "corps": 500,
+     "chute": 1.0
+    },
+    "gain": -4
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bas",
+     "freq": 1200,
+     "q": 0.8,
+     "balaye": 0,
+     "largeur": 0
+    },
+    "gain": -1,
+    "dec": 0.09,
+    "att": 0.002
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1900,
+     "q": 0.8,
+     "balaye": -2,
+     "largeur": 0
+    },
+    "gain": -6,
+    "debut": 0.07,
+    "dec": 0.12,
+    "att": 0.002
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 70,
+     "freq": 800,
+     "taille": 3,
+     "ecart": 1.6,
+     "finir": 1
+    },
+    "gain": -17,
+    "debut": 0.12,
+    "dec": 0.15
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.08,
+     "duree": 0.4,
+     "taille": 0.45,
+     "sombre": 0.65
+    }
+   }
+  ]
+ },
+ "before": {
   "format": 1,
   "id": "creuser",
   "nom": "Creuser la terre",
