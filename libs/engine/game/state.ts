@@ -17,14 +17,15 @@ import { deletePlan, type LayHooks, savePlan, usePlan, usePrefab } from "./bluep
 import { payFromBag } from "./builders.ts";
 import { difficultyOf, scaleCost } from "./difficulty.ts";
 import { stepMilestones } from "./milestones.ts";
-import { mealSize, stepNeeds } from "./needs.ts";
+import { stepMeal } from "./meals.ts";
+import { stepNeeds } from "./needs.ts";
 import { regrowFactor } from "./clock.ts";
 import { buildOn, stepRites } from "./building.ts";
 import { cloneForTick } from "./clone.ts";
 import type { Ctx } from "./ctx.ts";
 import { add, canAdd, count, emptyInventory, missing, pay, remove, room } from "./inventory.ts";
 import { centerOf, route, tileKey } from "./graph.ts";
-import { bonusOf, regrowOf, stepNurseries, withFarm } from "./nourriture.ts";
+import { bonusOf, regrowOf, stepNurseries, stepRegrowth, withFarm } from "./nourriture.ts";
 import { stepOrder, updateObjectives } from "./objectives.ts";
 import { buildOf, harvestRuleFor, itemOf, nameOf, postRule, recipeOf, say, unlockOf } from "./rules.ts";
 import { made, prune, unused, used } from "./stats.ts";
@@ -154,7 +155,7 @@ function oreLocked(s: GameState, rules: Rules, item: string): boolean {
  * state that comes back from `reduce`, and only if its `placed` list is the same one. A tick and the
  * actions of KEEPS_ROUTES hand the memory on; a build, a path, a stamp... start again from nothing. It only saves time: it never changes a result.
  */
-const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<Ctx["routes"]> }>();
+const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<Ctx["routes"]>; graph?: Ctx["graph"] }>();
 
 /** The actions that change neither the path tiles nor the cells of a building: the routes kept stay true after them. */
 const KEEPS_ROUTES = new Set<Action["type"]>([
@@ -181,7 +182,7 @@ export function reduce(
   // time changes little of the state: a tick copies only that (see clone.ts); the other actions copy everything
   const c: Ctx = { s: action.type === "tick" && TICK_CLONE.fast ? cloneForTick(state) : structuredClone(state), rules, events: [], view: withFarm(view, state) };
   const memory = ROUTE_MEMORY.get(state.paths);
-  if (memory && memory.placed === state.placed) c.routes = memory.routes;
+  if (memory && memory.placed === state.placed) [c.routes, c.graph] = [memory.routes, memory.graph];
   try {
     handle(c, action);
   } catch (e) {
@@ -198,7 +199,7 @@ export function reduce(
     };
   }
   updateObjectives(c);
-  if (KEEPS_ROUTES.has(action.type) && c.routes) ROUTE_MEMORY.set(c.s.paths, { placed: c.s.placed, routes: c.routes });
+  if (KEEPS_ROUTES.has(action.type) && c.routes) ROUTE_MEMORY.set(c.s.paths, { placed: c.s.placed, routes: c.routes, graph: c.graph });
   return { state: c.s, events: c.events };
 }
 
@@ -784,26 +785,6 @@ function take(c: Ctx, id: number, item: string, n: number) {
   c.events.push({ type: "gain", item, n: got });
 }
 
-/** A fed village: when the meal is due and there is enough of the food in the reserves, the village eats it. */
-function stepMeal(c: Ctx) {
-  const { s, rules } = c;
-  const f = fedEffect(s, rules);
-  if (!f || (s.fedUntil ?? 0) > s.time || !s.citizens.length) return;
-  const depots = s.placed.filter((p) => p.built && buildOf(rules, p.build)?.role === "depot");
-  const need = mealSize(s, rules);
-  if (depots.reduce((n, p) => n + amountOf(p.store, f.item), 0) < need) return;
-  let left = need;
-  for (const p of depots) {
-    const take = Math.min(left, amountOf(p.store, f.item));
-    if (take <= 0) continue;
-    p.store = p.store.map((x) => x.id === f.item ? { id: x.id, n: x.n - take } : x).filter((x) => x.n > 0);
-    left -= take;
-  }
-  used(c, f.item, need);
-  s.fedUntil = s.time + rules.settings.mealSeconds;
-  c.events.push({ type: "ate", item: f.item, n: need });
-}
-
 // ---------- time ----------
 
 /** The longest `dt` one tick takes (a page that was asleep does not freeze the game). */
@@ -832,6 +813,7 @@ function tick(c: Ctx, dt: number) {
     stepRites(c, step);
     stepPower(c, step); // machines: fuel, then belts and robots after the people
     stepNurseries(c, step, fedFactor(s, rules));
+    stepRegrowth(c, step);
     stepCitizens(c, step);
     stepRobots(c, step);
     stepBelts(c, step);

@@ -122,6 +122,8 @@ export interface ExtractorDef {
   item: string;
   /** Nominal speed while gathering, items per minute. */
   perMin: number;
+  /** Pieces a minute that wild plants give back by themselves once none is left in reach (absent: never). */
+  regrowPerMin?: number;
   /** How many plants of that kind must be alive within `radius` tiles. */
   need: number;
   radius: number;
@@ -660,6 +662,8 @@ export interface GameState extends WorldState, LifeState {
   seen: string[];
   /** The village is fed until this game time (see the effect `fed`). */
   fedUntil?: number;
+  /** The last meal had to take food that a workshop or the rocket was waiting for. */
+  famine?: true;
   /** Plants a nursery put in the ground: "x,y" -> { game time they are grown, what they are }. Wild plants are not here. */
   planted?: Record<string, { t: number; sheet: string; label: string }>;
   /**

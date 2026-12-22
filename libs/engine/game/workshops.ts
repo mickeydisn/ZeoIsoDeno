@@ -17,7 +17,7 @@ import { made, used } from "./stats.ts";
 import { accepts, carriers, crewFactor, isOff } from "./conf.ts";
 import { nightFactor } from "./light.ts"; // life: night work and needs
 import { needsFactor } from "./needs.ts";
-import { addTo, amountOf, auraOf, boostOf, depotRoom, fedFactor, fullWhy, routeBetween, stockTotal, why } from "./walking.ts";
+import { addTo, amountOf, auraOf, boostOf, depotRoom, fedFactor, fullWhy, spanBetween, stockTotal, why } from "./walking.ts";
 import type { BuildDef, GameState, Placed, Point, Rules, Stack, WorkshopDef, Why } from "./types.ts";
 
 /** The by-products: the outputs after the first one, when the workshop gives them their own heap (`byCap`). */
@@ -69,7 +69,7 @@ export function isWorking(s: GameState, p: Placed): boolean {
 function linkedStock(c: Ctx, p: Placed, item: string): number {
   let n = 0;
   for (const d of c.s.placed) {
-    if (!d.built || buildOf(c.rules, d.build)?.role !== "depot" || !routeBetween(c, p.id, d.id)) continue;
+    if (!d.built || buildOf(c.rules, d.build)?.role !== "depot" || spanBetween(c, p.id, d.id) === null) continue;
     n += amountOf(d.store, item);
   }
   return n;
