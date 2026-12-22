@@ -317,7 +317,7 @@ export class GameView {
     const s = this.session?.state;
     if (!s || !this.rules) return;
     this.syncT += dt;
-    if (!now && !this.works.pending && this.syncT < 0.25) return;
+    if (!now && this.syncT < 0.25) return;
     this.syncT = 0;
     this.works.sync(s, this.rules);
     const want = new Set(Object.keys(s.paths));

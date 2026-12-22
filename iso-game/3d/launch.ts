@@ -11,7 +11,7 @@ import * as THREE from "three";
 export const COUNTDOWN = 5, CLIMB = 9, RETURN = 2.5;
 export const LAUNCH_TIME = COUNTDOWN + CLIMB + RETURN;
 /** How high the rocket ends (units), and the smoke puffs. */
-const TOP = 140, PUFFS = 90;
+const TOP = 140, PUFFS = 220;
 
 export type LaunchStage = "countdown" | "climb" | "return" | "done";
 
@@ -38,8 +38,8 @@ export class Launch {
     new THREE.ConeGeometry(0.45, 2.4, 10, 1, true).rotateX(Math.PI).translate(0, -1.2, 0),
     new THREE.MeshBasicMaterial({ color: 0xffa23a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }),
   );
-  private smoke = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshLambertMaterial({ color: 0xd8d4ce, transparent: true, opacity: 0.6, depthWrite: false }), PUFFS);
-  private glow = new THREE.PointLight(0xffb060, 0, 30, 2);
+  private smoke = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial({ color: 0xcfcac2, emissive: 0x2a2825, transparent: true, opacity: 0.85 }), PUFFS);
+  readonly glow = new THREE.PointLight(0xffb060, 0, 30, 2);
   private look = new THREE.Vector3();
   private target = new THREE.Vector3();
   private onDone: () => void = () => {};
@@ -49,8 +49,9 @@ export class Launch {
 
   constructor() {
     this.smoke.frustumCulled = false;
-    this.group.add(this.flame, this.smoke, this.glow);
-    this.group.visible = false;
+    // its light stays in the scene, dark: a change of the number of lights would recompile every material
+    this.group.add(this.flame, this.smoke);
+    this.flame.visible = this.smoke.visible = false;
   }
 
   get running(): boolean {
@@ -69,7 +70,7 @@ export class Launch {
     this.onDone = done;
     this.t = 0;
     this.count = -1;
-    this.group.visible = true;
+    this.smoke.visible = true;
   }
 
   /** Once per frame while it runs; `camera` looks up after the rocket, then back where it looked (`home`). */
@@ -92,20 +93,21 @@ export class Launch {
     if (s.stage !== "done") return;
     if (this.rocket) this.rocket.position.y = this.pad.y;
     this.t = -1;
-    this.group.visible = false;
+    this.flame.visible = this.smoke.visible = false;
+    this.glow.intensity = 0;
     this.onDone();
   }
 
   /** Puffs born one after the other under the rocket, spreading on the ground and thinning. */
   private puffs(height: number): void {
-    const m = new THREE.Matrix4(), rate = 14;
+    const m = new THREE.Matrix4(), rate = 34;
     for (let i = 0; i < PUFFS; i++) {
       const born = (this.t * rate + i) % PUFFS, age = born / rate;
-      const a = i * 2.4, seen = this.t - age > 1;
+      const a = i * 2.4, lump = 0.6 + 0.8 * ((i * 0.618) % 1), seen = this.t - age > 1;
       // the height the rocket had when this puff left it
       const h = launchAt(this.t - age).height;
-      const r = age * (h < 4 ? 1.6 : 0.5);
-      const size = seen ? Math.min(2.2, 0.25 + age * 0.45) * Math.max(0, 1 - age / (PUFFS / rate)) : 0;
+      const r = age * (h < 4 ? 1.1 : 0.35) * lump;
+      const size = seen ? lump * Math.min(1.5, 0.3 + age * 0.35) * Math.max(0, 1 - age / (PUFFS / rate)) : 0;
       m.makeScale(size, size * 0.8, size).setPosition(this.pad.x + Math.cos(a) * r, this.pad.y + Math.min(h, height) + 0.3 - (h < 4 ? 0 : age * 0.4), this.pad.z + Math.sin(a) * r);
       this.smoke.setMatrixAt(i, m);
     }

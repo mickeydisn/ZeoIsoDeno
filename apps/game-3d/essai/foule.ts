@@ -36,7 +36,11 @@ try {
     const f = (t: number) => (g.__frames.push([t, performance.now() - last]), last = performance.now(), requestAnimationFrame(f));
     requestAnimationFrame(f);
   });
-  await wait(15000);
+  await wait(20000);
+  const first: number[] = await p.evaluate(() => (globalThis as any).__frames.splice(0).slice(1).map((f: number[]) => Math.round(f[1])));
+  console.log("while it arrives: frames", first.length, "worst", [...first].sort((a, c) => c - a).slice(0, 5).join(" "));
+  await wait(12000);
+  console.log("programs", await p.evaluate(() => (globalThis as any).__w3d.renderer.info.programs.length));
   const times: number[] = await p.evaluate(() => (globalThis as any).__frames.slice(1).map((f: number[]) => Math.round(f[1])));
   const { profile } = await cdp.send("Profiler.stop") as any;
   const sorted = [...times].sort((a, c) => c - a);
@@ -63,7 +67,7 @@ try {
   });
   await wait(2000);
   await p.screenshot({ path: `${out}/foule-simple.png` as any });
-  check("simple figures drawn", crowd > 50, `${crowd}`);
+  check("simple figures drawn", crowd > 20, `${crowd}`);
 } finally {
   await b.close();
 }

@@ -40,20 +40,22 @@ export class FogOfWar {
   }
 
   /** Once per frame: `at` the point looked at, `height` the ground there, `now` in seconds. */
-  update(at: THREE.Vector3, height: number, now: number): void {
+  update(at: THREE.Vector3, height: number, dist: number, now: number): void {
     const dt = Math.min(0.1, now - this.last);
     this.last = now;
     this.mesh.visible = !!this.revealed;
     if (!this.revealed) return;
-    const cx = Math.round(at.x / STEP), cz = Math.round(at.z / STEP);
+    // from high above, the puffs are wider and farther apart (powers of 2, so they do not crawl)
+    const wide = 2 ** Math.max(0, Math.ceil(Math.log2(dist / 120))), step = STEP * wide;
+    const cx = Math.round(at.x / step), cz = Math.round(at.z / step);
     // the rules may reveal at any time: looked at again twice a second, and while a cloud opens
-    const key = `${cx},${cz},${Math.floor(now * 2)}`;
+    const key = `${cx},${cz},${step},${Math.floor(now * 2)}`;
     if (key === this.key && !this.opening.size) return;
     this.key = key;
     let n = 0;
     for (let j = -SIDE / 2; j < SIDE / 2; j++) {
       for (let i = -SIDE / 2; i < SIDE / 2; i++) {
-        const gx = cx + i, gz = cz + j, x = gx * STEP, z = gz * STEP, id = `${gx},${gz}`;
+        const gx = cx + i, gz = cz + j, x = gx * step, z = gz * step, id = `${x},${z}`;
         let size = 1;
         if (this.revealed(x, z)) {
           if (!this.covered.has(id)) continue;
@@ -65,7 +67,7 @@ export class FogOfWar {
           }
           this.opening.set(id, size);
         } else this.covered.add(id);
-        const h = hash(gx, gz), s = size * (0.85 + 0.4 * h);
+        const h = hash(gx, gz), s = size * wide * (0.95 + 0.4 * h);
         this.m.makeScale(s, s * 0.45, s).setPosition(x + (h - 0.5) * 3, height + 3 + h * 2 + (1 - size) * 4, z + (hash(gz, gx) - 0.5) * 3);
         this.mesh.setMatrixAt(n++, this.m);
       }

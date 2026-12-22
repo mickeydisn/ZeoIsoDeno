@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * Far chunks drawn as a few meshes: the surfaces of a block of BLOCK × BLOCK
- * chunks (all far, nothing but ground) are copied into one geometry, so one draw
+ * chunks (their ground only, when far) are copied into one geometry, so one draw
  * call replaces up to BLOCK². A block that changes goes back to its own meshes
  * first and is merged again once it is quiet. The copies' GPU buffers are freed
  * (three.js sends them again if the chunk is shown alone later).
@@ -13,7 +13,7 @@ import { still } from "./chunkTypes.ts";
 /** Chunks per block side. */
 const BLOCK = 4;
 /** Only chunks drawn this coarse (tiles per sample) or coarser are merged. */
-const FAR_MOD = 4;
+const FAR_MOD = 2;
 /** A block must keep the same meshes this long before it is merged (s). */
 const QUIET = 0.5;
 
@@ -76,7 +76,7 @@ export class Fusion {
     const found = new Map<string, THREE.Mesh[]>(), side = this.size * BLOCK;
     for (const c of chunks) {
       const g = c.ground;
-      if (!g || c.dirty || c.plants || c.shown < FAR_MOD || (g as unknown as THREE.InstancedMesh).isInstancedMesh) continue;
+      if (!g || c.dirty || c.shown < FAR_MOD || (g as unknown as THREE.InstancedMesh).isInstancedMesh) continue;
       const key = `${Math.floor(c.x / side)},${Math.floor(c.y / side)}`;
       const list = found.get(key);
       if (list) list.push(g);

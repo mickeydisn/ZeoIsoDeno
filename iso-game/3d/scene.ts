@@ -108,7 +108,7 @@ export class Scene3D {
     this.scene.background = new THREE.Color(SKY);
     useFilmLight(this.renderer);
     const sky = new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.skyOff);
-    this.scene.add(this.weather.points, this.lights.group, this.fogOfWar.mesh, this.movers.group, this.belts.group, this.launch.group);
+    this.scene.add(this.weather.points, this.lights.group, this.fogOfWar.mesh, this.movers.group, this.belts.group, this.launch.group, this.launch.glow);
     this.scene.add(sky, this.skyDome.mesh, this.grass.mesh, this.fires.group, this.fall.points, this.lamp);
     // neither the scene nor the world's group moves: left automatic, they would have
     // every matrix under them made again at each frame
@@ -249,7 +249,7 @@ export class Scene3D {
       this.fog.far += (dist + 45 - this.fog.far) * t;
     }
     this.lights.update(WALL_NIGHT.value);
-    this.fogOfWar.update(this.controls.target, this.world.top(this.world.centre?.lvl[0] ?? 0), now);
+    this.fogOfWar.update(this.controls.target, this.world.top(this.world.centre?.lvl[0] ?? 0), dist, now);
   }
 
   /** Menus : règle la netteté (pixels dessinés par pixel d'écran, au plus). */
@@ -374,7 +374,7 @@ export class Scene3D {
     if (!player) this.camera.fov = FOV;
     this.camera.updateProjectionMatrix();
     this.hud.hidden = mode !== "satellite";
-    this.hud.textContent = "Satellite view · the player waits · Esc: back to the player";
+    this.hud.textContent = "Vue du ciel · le joueur attend · Échap : revenir";
     this.onMode(mode);
   }
 

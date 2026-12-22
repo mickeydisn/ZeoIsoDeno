@@ -8,6 +8,7 @@ import { checker, launch, wait } from "./lib.ts";
 const [port = "8109", out = "."] = Deno.args;
 await Deno.mkdir(out, { recursive: true });
 const { check, fail, finish } = checker("monde");
+const part = Deno.args[2] ?? "all";
 const b = await launch();
 try {
   const p = await b.newPage();
@@ -23,6 +24,8 @@ try {
     await wait(ms);
     await p.screenshot({ path: `${out}/${name}.png` as any });
   };
+  // the game's own feed would write over what the trial sets
+  await p.evaluate(() => ((globalThis as any).__jeu.network.update = () => {}));
   // vehicles, belts, rails and wires round the player
   await run(`const c = w.player.pos;
     const at = (dx, dz) => ({ x: c.x + dx, z: c.z + dz, y: w.world.groundAt(c.x + dx, c.z + dz)?.y ?? c.y });
@@ -59,7 +62,7 @@ try {
     w.camera.position.set(at.x + 18, at.y + 12, at.z + 18); w.launch.start(at, rocket);`);
   await shot("launch-countdown", 4500);
   await shot("launch-climb", 4500);
-  await wait(10000);
+  await p.waitForFunction(() => !(globalThis as any).__w3d.launch.running, { timeout: 40000 }).catch(() => {});
   check("the launch ends", !(await run("return w.launch.running")));
   // far view: the chunks are merged
   await run(`w.satellite();`);

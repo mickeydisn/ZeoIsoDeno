@@ -42,6 +42,7 @@ const middle = (p: Placed) => ({
 export class Network {
   private due = 0;
   private drawn = "";
+  private lit = "";
   private roads: Point[][] = [];
   private pad: { group: THREE.Group; hidden: THREE.Object3D | null } | null = null;
 
@@ -76,6 +77,10 @@ export class Network {
       const m = middle(p);
       pools.push({ x: m.x, y: this.y(m.x, m.z), z: m.z, radius: light.radius });
     }
+    // the same places: nothing to build again
+    const sig = pools.map((p) => `${p.x},${p.y.toFixed(1)},${p.z},${p.radius}`).join(";");
+    if (sig === this.lit) return;
+    this.lit = sig;
     this.scene.setLights(pools);
   }
 

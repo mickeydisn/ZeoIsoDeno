@@ -322,6 +322,13 @@ export class Works {
 
   /** Shows `s`: call it often, only what changed is drawn again. */
   sync(s: GameState, rules: Rules): void {
+    this.syncBuildings(s, rules);
+    this.syncPaths(s);
+    this.syncLights(s, rules);
+  }
+
+  /** The buildings alone: also run each frame while some still wait to be drawn (`pending`). */
+  private syncBuildings(s: GameState, rules: Rules): void {
     let changed = false;
     const seen = new Set<number>(), t0 = performance.now();
     this.pending = false;
@@ -373,8 +380,6 @@ export class Works {
       changed = true;
     }
     if (changed) this.fires.set([...this.shown.values()].flatMap((o) => o.fires));
-    this.syncPaths(s);
-    this.syncLights(s, rules);
   }
 
   private drop(id: number, o: Shown): void {
@@ -510,6 +515,7 @@ export class Works {
     }));
     this.clock += dt;
     this.ticks++;
+    if (this.pending) this.syncBuildings(s, rules);
     this.fires.update(this.scene.player.pos, performance.now() / 1000);
     const speed = rules.settings.citizenSpeed, seen = new Set<number>(), shown: { z: Citizen; w: Walker; far: number }[] = [];
     this.eye.multiplyMatrices(this.scene.camera.projectionMatrix, this.scene.camera.matrixWorldInverse);

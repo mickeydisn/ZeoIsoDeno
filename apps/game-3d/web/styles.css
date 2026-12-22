@@ -38,7 +38,7 @@ body { margin: 0; overflow: hidden; background: #1f2a1c; }
 .satellite-button {
   position: absolute;
   right: 12px;
-  bottom: 12px;
+  bottom: 48px;
   padding: 6px 12px;
   border: 0;
   border-radius: 6px;
