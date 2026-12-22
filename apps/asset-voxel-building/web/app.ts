@@ -35,6 +35,7 @@ import { BUILDING_ARCHETYPES } from "@iso-engine/asset/voxelBuilding/archetypes.
 import { checkModel } from "@iso-engine/asset/voxelEnv/conf.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import { deleteConfig, fetchState, saveConfig } from "./api.ts";
+import { layoutOf } from "@iso-engine/generator/building/assets/model.ts";
 import { Sidebar } from "./ui/sidebar.ts";
 import { Stage } from "./ui/stage.ts";
 import { Inspector } from "./ui/inspector.ts";
@@ -82,7 +83,7 @@ export class VoxelBuildingApp {
 
   start(): void {
     this.prefs = { ...this.prefs, ...(readLocal(PREFS_KEY) as Partial<Prefs>) };
-    this.sidebar = new Sidebar(byId("lookList"), byId("kitList"), {
+    this.sidebar = new Sidebar(byId("lookList"), {
       select: (s) => this.select(s),
       app: this,
     });
@@ -319,15 +320,31 @@ export class VoxelBuildingApp {
     this.refreshView();
   }
 
-  /** Arrow keys: the next or previous look, then kit, of the side menu. */
+  /** The looks by layout: `cottage` -> cottage_a, cottage_b, ... */
+  lookGroups(): { layout: string; looks: string[] }[] {
+    const groups = new Map<string, string[]>();
+    for (const name of this.looks.keys()) {
+      const key = layoutOf(name);
+      groups.set(key, [...(groups.get(key) ?? []), name]);
+    }
+    return [...groups].map(([layout, looks]) => ({ layout, looks }));
+  }
+
+  /** The kits a look is made of (its layers, then its tiles), those that exist. */
+  kitsOf(look: string): string[] {
+    const c = this.looks.get(look)?.conf;
+    if (!c) return [];
+    const names = [...Object.values(c.layers), ...Object.values(c.tiles)].map((l) => l.kit);
+    return [...new Set(names)].filter((k): k is string => !!k && this.kits.has(k));
+  }
+
+  /** Arrow keys: the next or previous line of the side menu (a look, the kits of the one shown). */
   private step(d: number): void {
     const items: Selection[] = [
-      ...[...this.looks.keys()].map((look) =>
-        ({ kind: "look", look }) as Selection
-      ),
-      ...[...this.kits.keys()].map((kit) =>
-        ({ kind: "kit", kit }) as Selection
-      ),
+      ...this.lookGroups().flatMap((g) => g.looks).flatMap((look): Selection[] => [
+        { kind: "look", look },
+        ...(look === this.lookName() ? this.kitsOf(look) : []).map((kit): Selection => ({ kind: "kit", kit })),
+      ]),
     ];
     const cur = this.sel?.kind === "tile"
       ? { kind: "look", look: this.sel.look }

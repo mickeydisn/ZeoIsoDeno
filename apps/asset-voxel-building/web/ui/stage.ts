@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * Centre: the whole building in 3D (three.js, libs/3d-web/voxelEnvThree.ts: the
+ * Centre: the whole building in 3D (three.js, libs/web/voxelEnvThree.ts: the
  * building grown by the building generator, its tiles drawn with the look),
  * then one row per tile type of the look: its 4 directions drawn by the
  * engine's rasteriser (the same function as the server's sheet render: same
@@ -13,7 +13,7 @@
  */
 import { byId, h } from "../../../../libs/web/dom.ts";
 import { BitmapCache } from "../../../../libs/web/http.ts";
-import type { EnvOrbitView } from "../../../../libs/3d-web/voxelEnvThree.ts";
+import type { EnvOrbitView } from "../../../../libs/web/voxelEnvThree.ts";
 import { buildingFaces } from "@iso-engine/asset/voxelBuilding/building.ts";
 import { buildingTiles, facesMesh, planTiles, sliceCount, sliceFaces, tileFaces, type TilePlan } from "@iso-engine/asset/voxelBuilding/generate.ts";
 import { renderDirections } from "@iso-engine/asset/voxelEnv/sheet.ts";
@@ -65,7 +65,7 @@ export class Stage {
   /** The 3D preview is optional: without libs/3d-web the editor works without it. */
   private async loadView3d(): Promise<void> {
     try {
-      const { EnvOrbitView } = await import("../../../../libs/3d-web/voxelEnvThree.ts");
+      const { EnvOrbitView } = await import("../../../../libs/web/voxelEnvThree.ts");
       this.view3d = new EnvOrbitView(byId<HTMLCanvasElement>("view3d"));
     } catch (e) {
       console.warn("3D view off:", e);

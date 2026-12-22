@@ -225,3 +225,6 @@
 .insp-sec > summary .hint.edited {
   color: var(--accent);
 }
+
+.vb-arch { padding: 6px 10px 2px; font-size: 11px; color: var(--muted); }
+.sidebar .menu-item.vb-kit { padding-left: 28px; }

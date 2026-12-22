@@ -28,7 +28,6 @@ const KNOWN: string[] = [
   "apps/game-world3d/web/effects.ts  =>  three/addons/postprocessing/RenderPass.js",
   "apps/game-world3d/web/effects.ts  =>  three/addons/postprocessing/ShaderPass.js",
   "apps/game-world3d/web/effects.ts  =>  three/addons/shaders/FXAAShader.js",
-  "apps/game-world3d/web/flora.ts  =>  libs/3d-web/voxelEnvThree.ts",
   "apps/game-world3d/web/flora.ts  =>  iso-game/render/asset/assetUtils.ts",
   "apps/game-world3d/web/flora.ts  =>  three",
   "apps/game-world3d/web/groundFx.ts  =>  three",
@@ -71,6 +70,8 @@ const KNOWN: string[] = [
   "libs/engine/map/sync.ts  =>  libs/engine/world/types.ts",
   "libs/engine/map/tileDelta.ts  =>  libs/engine/world/types.ts",
   "libs/server/config/tests/voxel_building_pipeline_test.ts  =>  iso-config/generator-building/shed_a.json",
+  "libs/web/voxelEnvThree.ts  =>  three",
+  "libs/web/voxelEnvThree.ts  =>  three/addons/controls/OrbitControls.js",
   // The game on top of the engine (apps/game-world3d/web/game/*, our additions) and its 3D look files.
   // Written down on purpose, not hidden: they leave with the rest of game-world3d at step 3b (REFACTOR-PLAN.md).
   "apps/game-world3d/web/actors.ts  =>  libs/3d-web/look/cloth.ts",

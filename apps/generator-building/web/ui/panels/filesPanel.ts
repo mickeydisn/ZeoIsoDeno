@@ -7,6 +7,7 @@
  */
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { EditorContext } from "../../state.ts";
+import { graphText, groupLooks, withGraph } from "../../families.ts";
 import { normalizeConfig } from "@iso-engine/generator/building/config/normalize.ts";
 import {
   byId,
@@ -34,6 +35,10 @@ const api = <T>(path: string, init?: RequestInit): Promise<T> =>
 
 export class FilesPanel {
   private files: string[] = [];
+  /** The other looks with the same graph as the open file, when it was read. */
+  private twins: string[] = [];
+  /** Save writes the graph in the twins too. */
+  private together = true;
   /** File the current config was loaded from / saved to ("" = none): state.file, and the page's #<name>. */
   private get current(): string {
     return this.ctx?.state.file ?? "";
@@ -102,9 +107,29 @@ export class FilesPanel {
     } else this.update(this.ctx.state.cfg);
   }
 
+  /** Several looks of one layout: one line, a button per look; Delete is for the open one. */
+  private looksRow(layout: string, files: string[]): string {
+    const open = files.includes(this.current) ? this.current : "";
+    const buttons = files.map((f) =>
+      `<button data-cf-open="${esc(f)}" class="${f === open ? "primary" : ""}" title="open ${esc(f)}.json">${
+        esc(f.slice(layout.length + 1))
+      }</button>`
+    ).join("");
+    const del = !open ? "" : this.confirming === open
+      ? `<li class="cur"><span class="small">Delete ${esc(open)}.json?</span><span class="cf-act"><button data-cf-yes="${
+        esc(open)
+      }" class="danger solid">Yes, delete</button> <button data-cf-no>No</button></span></li>`
+      : `<li class="cur"><span class="small">${esc(open)}.json (open)</span><span class="cf-act"><button data-cf-del="${
+        esc(open)
+      }" title="delete this look">Delete</button></span></li>`;
+    return `<li class="${open ? "cur" : ""}"><span class="cf-name">${esc(layout)} <span class="small">${files.length} looks</span></span><span class="cf-act">${buttons}</span></li>${del}`;
+  }
+
   private render(): void {
-    const rows = this.files
-      .map((f) => {
+    const rows = groupLooks(this.files)
+      .map(({ layout, files }) => {
+        if (files.length > 1) return this.looksRow(layout, files);
+        const f = files[0];
         const open = f === this.current;
         const actions = this.confirming === f
           ? `<span class="small">Delete ${esc(f)}.json?</span>
@@ -132,6 +157,13 @@ export class FilesPanel {
     this.root.innerHTML = `<ul class="cf-list">${
       rows || `<li class="small">No file.</li>`
     }</ul>
+      ${
+      this.twins.length
+        ? `<label class="check" title="These looks have the same graph: phases, links, weights, tile types. Their drawings, sizes and colours are never changed."><input type="checkbox" id="cf-together" ${
+          this.together ? "checked" : ""
+        }> Save the graph in ${this.twins.map(esc).join(", ")} too</label>`
+        : ""
+    }
       <div class="btn-row">
         <button id="cf-new" title="save the current config into a new file">Save as new file…</button>
       </div>`;
@@ -188,12 +220,39 @@ export class FilesPanel {
     state.undo = null;
     this.current = name;
     this.savedJson = toJson(state.cfg);
+    this.twins = await this.findTwins(name, graphText(state.cfg));
     this.render();
     this.ctx.rerender();
   }
 
+  /** The other looks of the layout of `name` whose graph is `graph`. */
+  private async findTwins(name: string, graph: string): Promise<string[]> {
+    const looks = groupLooks(this.files).find((g) => g.files.includes(name))?.files ?? [];
+    const same = await Promise.all(looks.filter((f) => f !== name).map(async (f) => {
+      const cfg = normalizeConfig(await api<BuildingConfig>(`/${f}`));
+      return graphText(cfg) === graph ? f : "";
+    }));
+    return same.filter(Boolean);
+  }
+
+  /** Writes the graph just saved in one more look, if that look still has the graph we read. */
+  private async saveTwin(name: string, before: string): Promise<boolean> {
+    const res = await fetch(`${API}/${name}`);
+    if (!res.ok) return false;
+    const rev = res.headers.get("ETag")?.replace(/^W\/|"/g, "") ?? "";
+    const look = normalizeConfig(await res.json() as BuildingConfig);
+    if (graphText(look) !== before) return false;
+    await api(`/${name}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "If-Match": `"${rev}"` },
+      body: toJson(withGraph(look, this.ctx.state.cfg)),
+    });
+    return true;
+  }
+
   private async save(name: string): Promise<void> {
     const json = toJson(this.ctx.state.cfg);
+    const before = graphText(JSON.parse(this.savedJson)), moved = graphText(this.ctx.state.cfg) !== before;
     // The drawing of the tiles (Building Asset Editor) is kept by the server: only the layout is written.
     const { rev } = await api<{ rev: string }>(`/${name}`, {
       method: "PUT",
@@ -206,7 +265,13 @@ export class FilesPanel {
     this.rev = rev;
     this.current = name;
     this.savedJson = json;
+    const kept: string[] = [];
+    if (moved && this.together) {
+      for (const t of this.twins) if (!(await this.saveTwin(t, before))) kept.push(t);
+    }
+    if (moved) this.twins = this.together ? this.twins.filter((t) => !kept.includes(t)) : [];
     this.render();
+    if (kept.length) this.status(`Saved, but ${kept.join(", ")} changed elsewhere: left as they are.`, "warn");
   }
 
   /** Saves the current config into a new file, which becomes the open one. */
@@ -229,13 +294,15 @@ export class FilesPanel {
     this.rev = rev;
     this.current = name;
     this.savedJson = json;
+    this.twins = [];
     await this.refreshList();
     this.ctx.rerender();
   }
 
   private async remove(name: string): Promise<void> {
     await api(`/${name}`, { method: "DELETE" });
-    if (name === this.current) this.current = "";
+    if (name === this.current) this.current = "", this.twins = [];
+    this.twins = this.twins.filter((t) => t !== name);
     await this.refreshList();
   }
 
@@ -283,6 +350,9 @@ export class FilesPanel {
         this.render();
       },
       "#cf-new": () => run(() => this.create()),
+      "#cf-together": (el) => {
+        this.together = (el as HTMLInputElement).checked;
+      },
     });
   }
 }

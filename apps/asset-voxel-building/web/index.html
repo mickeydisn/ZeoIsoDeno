@@ -12,7 +12,7 @@
   <body>
     <!--
       Header (title, view settings) over three columns:
-      looks and kits (ui/sidebar.ts)
+      looks by layout, each with its kits (ui/sidebar.ts)
       | the whole building in 3D, then the tiles of the look with their 4 directions (ui/stage.ts)
       | the look config, layout preview, then the look (a kit per layer), a tile, or a kit's fields and palette (ui/inspector.ts).
     -->
@@ -39,18 +39,11 @@
       <div class="workspace">
         <aside class="sidebar">
           <details class="insp-sec disclose" id="secLooks" open>
-            <summary><h2>Looks</h2><span class="hint" id="lookHint">one per building</span></summary>
+            <summary><h2>Buildings</h2><span class="hint" id="lookHint">one per building</span></summary>
             <div class="inspector-body">
-              <p class="help">Pick a look to see the whole building in 3D. Up / Down arrows move through the lists.</p>
+              <p class="help">Pick a look to see the whole building in 3D: the kits it is made of open under it. A kit is shared: changing it changes every look that uses it.</p>
             </div>
             <div class="inspector-body flush" id="lookList"></div>
-          </details>
-          <details class="insp-sec disclose" id="secKits">
-            <summary><h2>Kits</h2><span class="hint" id="kitHint">the recipes</span></summary>
-            <div class="inspector-body">
-              <p class="help">A kit is a recipe (archetype, palette, parameters). Looks pick one kit per layer.</p>
-            </div>
-            <div class="inspector-body flush" id="kitList"></div>
             <div class="inspector-body">
               <div class="btn-row">
                 <button type="button" id="btnDuplicateKit"

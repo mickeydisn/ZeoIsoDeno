@@ -343,7 +343,7 @@ export const DOC_GROUPS: DocGroup[] = [
         features: [
           { name: "Character", what: "Build the voxel astronaut hierarchy; style parts; species (animal variants).", where: ["libs/3d-web/character/buildCharacter.ts", "libs/3d-web/character/partStyle.ts", "libs/3d-web/character/species.ts"] },
           { name: "Poses and presets", what: "Capture, blend, mirror poses; the animation preset library.", where: ["libs/3d-web/character/pose.ts", "libs/3d-web/character/presets.ts"] },
-          { name: "Voxel env in three.js", what: "EnvMesh → BufferGeometry, orbit view.", where: ["libs/3d-web/voxelEnvThree.ts"] },
+          { name: "Voxel env in three.js", what: "EnvMesh → BufferGeometry, orbit view.", where: ["libs/web/voxelEnvThree.ts"] },
         ],
       },
     ],
