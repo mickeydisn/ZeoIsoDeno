@@ -51,7 +51,7 @@ export interface MoverModel {
 
 type Arrays = { positions: Float32Array; normals: Float32Array; colors: Float32Array; fx: Float32Array; index: Uint32Array };
 
-function geometryOf(m: Arrays): THREE.BufferGeometry {
+export function geometryOf(m: Arrays): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(m.positions, 3));
   g.setAttribute("normal", new THREE.BufferAttribute(m.normals, 3));

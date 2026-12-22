@@ -1,21 +1,21 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { todoOf } from "../todo.ts";
-import { momentsOf } from "../moments.ts";
-import { checkRules, say } from "../../../engine/game/rules.ts";
-import { parse, serialize } from "../../../engine/game/save.ts";
-import { OUTING_EVERY, OUTING_FIRST, outingNow } from "../../../engine/game/outings.ts";
-import { alertsOf } from "../alerts.ts";
-import { iconUrl } from "../icons.ts";
-import { VISIT_EVERY, VISIT_FIRST, VISIT_STAYS, visitNow } from "../../../engine/game/visits.ts";
-import { reduce } from "../../../engine/game/state.ts";
-import { readGameText } from "../../../server/rules/gameRules.ts";
+import { todoOf } from "../../../libs/web/gameUi/todo.ts";
+import { momentsOf } from "../../../libs/web/gameUi/moments.ts";
+import { checkRules, say } from "../../../libs/engine/game/rules.ts";
+import { parse, serialize } from "../../../libs/engine/game/save.ts";
+import { OUTING_EVERY, OUTING_FIRST, outingNow } from "../../../libs/engine/game/outings.ts";
+import { alertsOf } from "../../../libs/web/gameUi/alerts.ts";
+import { iconUrl } from "../../../libs/web/gameUi/icons.ts";
+import { VISIT_EVERY, VISIT_FIRST, VISIT_STAYS, visitNow } from "../../../libs/engine/game/visits.ts";
+import { reduce } from "../../../libs/engine/game/state.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const { rules } = checkRules(JSON.parse(await readGameText()));
 const tell = (code: string, vars?: Record<string, string | number>) => say(rules!, code, vars);
 
 /** The game kept at the start of an age (tests/checkpoints), read as an old save is. */
 async function saved(age: number) {
-  const url = new URL(`../../../../apps/game-rules/tests/checkpoints/age${age}.json.gz`, import.meta.url);
+  const url = new URL(`./checkpoints/age${age}.json.gz`, import.meta.url);
   const bytes = await new Response((await fetch(url)).body!.pipeThrough(new DecompressionStream("gzip"))).text();
   const file = JSON.parse(bytes);
   const back = parse(file.save ?? bytes);
@@ -53,28 +53,32 @@ Deno.test("visits: come on time, are optional, and are paid once", async () => {
   assert(reduce(state, { type: "visit", n: gift.n }, rules!).events.some((e) => e.type === "refused"));
 });
 
-Deno.test("outings: walking onto every spot gives the reward, the first wreck gives a plan", async () => {
+Deno.test("outings: walking every step gives the reward, the first wreck gives a plan", async () => {
   let s = await saved(3);
   delete s.outing;
   delete s.plansFound;
   s.time = OUTING_FIRST + OUTING_EVERY * 60 + 1; // a wreck
   const unlocked = s.unlocks.length;
-  const o = outingNow(s, rules!)!;
-  assertEquals(o.kind, "wreck");
-  assert(reduce({ ...s, player: { x: o.at.x + 30, y: o.at.y } }, { type: "search", n: o.n }, rules!).events.some((e) => e.type === "refused"));
-  const done = reduce({ ...s, player: { x: o.at.x + 0.5, y: o.at.y + 0.5 } }, { type: "search", n: o.n }, rules!);
-  assert(done.events.some((e) => e.type === "outingDone"), JSON.stringify(done.events));
-  assert(done.state.unlocks.length >= unlocked);
-  assertEquals(outingNow(done.state, rules!), null);
-  assertEquals(parse(serialize(done.state)).state?.outing, done.state.outing);
-  // the animal runs off twice
-  s = { ...s, time: OUTING_FIRST + OUTING_EVERY * 61 + 1 };
-  for (let i = 0; i < 3; i++) {
-    const h = outingNow(s, rules!)!;
-    assertEquals([h.kind, h.done], ["hunt", i]);
-    s = reduce({ ...s, player: { x: h.at.x + 0.5, y: h.at.y + 0.5 } }, { type: "search", n: h.n }, rules!).state;
+  const far = outingNow(s, rules!)!;
+  assertEquals([far.kind, far.verb, far.of], ["wreck", "dig", 2]);
+  assert(reduce({ ...s, player: { x: far.at.x + 30, y: far.at.y } }, { type: "search", n: far.n }, rules!).events.some((e) => e.type === "refused"));
+  /** Does every step of the outing of the moment; returns the last events. */
+  const play = () => {
+    let events: ReturnType<typeof reduce>["events"] = [];
+    for (let o = outingNow(s, rules!); o; o = outingNow(s, rules!)) {
+      const r = reduce({ ...s, player: { x: o.at.x + 0.5, y: o.at.y + 0.5 } }, { type: "search", n: o.n }, rules!);
+      s = r.state, events = r.events;
+    }
+    return events;
+  };
+  assert(play().some((e) => e.type === "outingDone"));
+  assert(s.unlocks.length >= unlocked);
+  assertEquals(parse(serialize(s)).state?.outing, s.outing);
+  // every kind can be played to its end
+  for (let i = 61; i < 66; i++) {
+    s = { ...s, time: OUTING_FIRST + OUTING_EVERY * i + 1 };
+    assert(play().some((e) => e.type === "outingDone"), `outing ${i}`);
   }
-  assertEquals(outingNow(s, rules!), null);
 });
 
 Deno.test("alerts say the repair; big moments; each tool has its own picture", async () => {

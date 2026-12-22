@@ -32,7 +32,7 @@ function villages({ state, rules, act }: WindowHost): HTMLElement[] {
     const def = rules.neighbours!.find((n) => n.id === m.id)!;
     const now = state.neighbours?.[m.id];
     return [h("div", { class: "dk-row" },
-      h("span", { class: "grow" }, h("b", {}, `● ${def.name}`), ` veut ${list(rules, def.wants)}, donne ${list(rules, def.gives)}. Confiance : ${now?.trust ?? 0}. On échange sur place.`),
+      h("span", { class: "grow" }, h("b", {}, `● ${def.name}`), ` : ${list(rules, def.wants)} → ${list(rules, def.gives)}. Confiance ${now?.trust ?? 0}.`),
       h("button", { type: "button", class: "mp-trade", dataset: { id: m.id }, disabled: (now?.nextAt ?? 0) > state.time, onclick: () => act({ type: "trade", id: m.id }) },
         (now?.nextAt ?? 0) > state.time ? "Ils préparent…" : "Échanger"))];
   });
@@ -53,12 +53,12 @@ function towns(host: WindowHost, again: () => void): (HTMLElement | null)[] {
   const townName = (id: number) => all.find(([v]) => v === String(id))?.[1] ?? "?";
   return [
     h("h3", {}, "Mes villes"),
-    h("p", { class: "dk-muted" }, "Une ville produit ce que donne sa terre. Elle grandit avec ce que les liaisons lui apportent."),
+    h("p", { class: "dk-muted" }, "Livre une ville : elle grandit."),
     ...(state.towns ?? []).map((t) => {
       const next = rules.townLevels?.find((l) => l.id === t.level + 1);
-      return h("div", { class: "dk-row" }, h("span", { class: "grow" }, h("b", {}, `⬟ ${t.name}`), ` niveau ${t.level}. En stock : ${list(rules, t.stock)}.${next ? ` Pour le niveau ${next.id}, apporte : ${list(rules, next.wants)}.` : " Niveau le plus haut."}`));
+      return h("div", { class: "dk-row" }, h("span", { class: "grow" }, h("b", {}, `⬟ ${t.name}`), ` niv. ${t.level}. Stock : ${list(rules, t.stock)}.${next ? ` Veut : ${list(rules, next.wants)}.` : " Au maximum."}`));
     }),
-    h("div", { class: "dk-row" }, h("span", {}, picked ? "Lieu choisi sur la carte." : "Clique sur la carte pour choisir le lieu."), biome, name,
+    h("div", { class: "dk-row" }, h("span", {}, picked ? "Lieu choisi." : "Clique un lieu."), biome, name,
       h("button", { type: "button", class: "mp-found", disabled: !picked, onclick: () => {
         if (!act({ type: "foundTown", x: picked!.x, y: picked!.y, biome: biome.value, name: name.value })) picked = null;
         name.blur();
@@ -80,10 +80,10 @@ function towns(host: WindowHost, again: () => void): (HTMLElement | null)[] {
 }
 
 function card(host: WindowHost): HTMLElement | null {
-  if (!selected) return h("p", { class: "dk-muted" }, "Clique sur un lieu pour le connaître. Molette : zoom ; glisser : se déplacer.");
+  if (!selected) return h("p", { class: "dk-muted" }, "Clique un lieu. Molette : zoom.");
   const home = mapData(host.state, host.rules).home;
   const far = Math.round(Math.hypot(selected.x - home.x, selected.y - home.y));
-  return h("div", { class: "mp-card" }, h("h3", {}, `${selected.sign} ${selected.name}`), h("p", {}, `${selected.what}, à ${far} cases du camp.`),
+  return h("div", { class: "mp-card" }, h("h3", {}, `${selected.sign} ${selected.name}`), h("p", {}, `${selected.what} · ${far} cases`),
     h("button", { type: "button", onclick: () => host.look(selected!.x, selected!.y) }, "Aller voir"));
 }
 

@@ -1,0 +1,104 @@
+import { assert, assertEquals } from "@std/assert";
+import { createRng } from "../../core/rng.ts";
+import { parse } from "../save.ts";
+import { holds } from "../trains.ts";
+import type { GameState, PathTile, Placed, Point } from "../types.ts";
+import { act, game, pass, rules, why } from "./worldFixture.ts";
+
+/** The tiles round a rectangle. */
+const ring = (x: number, y: number, w: number, h: number): Point[] => [
+  ...Array.from({ length: w }, (_, i) => [{ x: x + i, y }, { x: x + i, y: y + h - 1 }]).flat(),
+  ...Array.from({ length: h }, (_, i) => [{ x, y: y + i }, { x: x + w - 1, y: y + i }]).flat(),
+];
+
+function world(rails: Point[]): GameState {
+  const s = game();
+  const paths: Record<string, PathTile> = {};
+  for (const t of rails) paths[`${t.x},${t.y}`] = "rail";
+  const depot = rules.builds.find((b) => b.role === "depot")!;
+  const reserve = (id: number, x: number, y: number, store: Placed["store"]): Placed => ({ id, build: depot.id, x, y, r: 0, built: true, progress: 0, cells: [{ x, y }], input: [], store }) as unknown as Placed;
+  // a reserve with iron, wood and coal to build with, far from the stations
+  return { ...s, age: 7, paths, placed: [reserve(900, 200, 200, [{ id: "iron", n: 500 }, { id: "wood", n: 500 }, { id: "coal", n: 500 }])], nextId: 1000 };
+}
+
+const run = (s: GameState, a: Parameters<typeof act>[1]) => {
+  const r = act(s, a);
+  assertEquals(why(r.events), undefined);
+  return r.state;
+};
+
+function station(s: GameState, x: number, y: number): [GameState, number] {
+  const out = run(s, { type: "rail", op: "station", x, y });
+  return [out, out.rail!.stations.at(-1)!.id];
+}
+
+/** No two trains on a same tile. */
+function apart(s: GameState) {
+  const all = s.rail!.trains.flatMap((t) => [...new Set(holds(t))]);
+  assertEquals(new Set(all).size, all.length, `two trains on a tile at ${s.time}`);
+}
+
+/** Runs for `seconds`, checking every step; returns how often each train arrived. */
+function watch(s: GameState, seconds: number) {
+  const arrived = new Map<number, number>();
+  for (let i = 0; i < seconds * 2; i++) {
+    const before = new Map(s.rail!.trains.map((t) => [t.id, t.waiting]));
+    s = pass(s, 0.5, 0.5).state;
+    apart(s);
+    for (const t of s.rail!.trains) if (t.waiting && !before.get(t.id)) arrived.set(t.id, (arrived.get(t.id) ?? 0) + 1);
+  }
+  return { state: s, arrived };
+}
+
+Deno.test("trains: a shuttle carries goods from one reserve to the other, turning round at the ends", () => {
+  let s = world(Array.from({ length: 40 }, (_, x) => ({ x, y: 0 })));
+  const depot = s.placed[0];
+  s.placed.push({ ...depot, id: 1, x: 8, y: 1, cells: [{ x: 8, y: 1 }], store: [{ id: "stone", n: 100 }] }, { ...depot, id: 2, x: 36, y: 1, cells: [{ x: 36, y: 1 }], store: [] });
+  let a: number, b: number;
+  [s, a] = station(s, 8, 0);
+  [s, b] = station(s, 36, 0);
+  s = run(s, { type: "rail", op: "train", station: a, wagons: 2 });
+  const id = s.rail!.trains[0].id;
+  s = run(s, { type: "rail", op: "schedule", id, stops: [{ station: a, until: "full" }, { station: b, until: "empty" }] });
+  const { state, arrived } = watch(s, 200);
+  const got = state.placed.find((p) => p.id === 2)!.store.find((x) => x.id === "stone")?.n ?? 0;
+  assert(got >= 40, `carried ${got}`); // the reserve at the far end is small
+  assert((arrived.get(id) ?? 0) >= 2);
+});
+
+Deno.test("trains: refused without rail, room or age", () => {
+  const s = world(ring(0, 0, 6, 6));
+  assertEquals(why(act(s, { type: "rail", op: "station", x: 3, y: 3 }).events) !== undefined, true);
+  assertEquals(why(act({ ...s, age: 3 }, { type: "rail", op: "station", x: 3, y: 0 }).events) !== undefined, true);
+});
+
+Deno.test("trains: saved, and loaded the same; an older save has none", () => {
+  let s = world(ring(0, 0, 20, 10)), a: number;
+  [s, a] = station(s, 10, 0);
+  s = run(s, { type: "rail", op: "train", station: a, wagons: 1 });
+  assertEquals(parse(JSON.stringify(s)).state!.rail, s.rail);
+  assertEquals(parse(JSON.stringify(game())).state!.rail, undefined);
+});
+
+// two loops that cross (two crossings), trains on them: they all keep arriving and never share a tile
+for (let seed = 1; seed <= 6; seed++) {
+  Deno.test(`trains: random crossing loops, seed ${seed}`, () => {
+    const rng = createRng(seed), n = (lo: number, hi: number) => lo + Math.floor(rng() * (hi - lo));
+    const w = n(30, 45), h = n(14, 22);
+    // the second loop sticks out of the first through its right side
+    const x2 = n(12, w - 8), y2 = n(3, 6), h2 = n(6, h - y2 - 2);
+    let s = world([...ring(0, 0, w, h), ...ring(x2, y2, w, h2)]);
+    let a: number, b: number, c: number, d: number;
+    [s, a] = station(s, 10, 0);
+    [s, b] = station(s, 10, h - 1);
+    [s, c] = station(s, w + 4, y2);
+    [s, d] = station(s, w + 4, y2 + h2 - 1);
+    s = run(s, { type: "rail", op: "train", station: a, wagons: n(1, 3) });
+    s = run(s, { type: "rail", op: "train", station: c, wagons: n(1, 3) });
+    const [one, two] = s.rail!.trains.map((t) => t.id);
+    s = run(s, { type: "rail", op: "schedule", id: one, stops: [{ station: a, until: "time", seconds: n(1, 8) }, { station: b, until: "time", seconds: 2 }] });
+    s = run(s, { type: "rail", op: "schedule", id: two, stops: [{ station: c, until: "time", seconds: n(1, 8) }, { station: d, until: "time", seconds: 2 }] });
+    const { state, arrived } = watch(s, 600);
+    for (const id of [one, two]) assert((arrived.get(id) ?? 0) >= 6, `train ${id} arrived ${arrived.get(id)} times; ${JSON.stringify(state.rail!.trains.map((t) => [t.why, t.tiles[Math.round(t.at)]]))}`);
+  });
+}

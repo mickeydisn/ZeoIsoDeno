@@ -67,7 +67,9 @@ import { dayInfo } from "../../../libs/web/gameUi/day/dayText.ts";
 import { substeps } from "../../../libs/web/gameUi/day/speed.ts";
 import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
 import { OutingView } from "../../../libs/web/gameUi/outingView.ts";
-import { OUTING_REACH, outingNow } from "@iso-engine/game/outings.ts";
+import { OutingScene } from "./outingScene.ts";
+import { outingNow } from "@iso-engine/game/outings.ts";
+import { visitNow } from "@iso-engine/game/visits.ts";
 import { momentsOf } from "../../../libs/web/gameUi/moments.ts";
 import { buildIconUrl } from "../../../libs/web/gameUi/buildIcons.ts";
 import { iconUrl } from "../../../libs/web/gameUi/icons.ts";
@@ -82,6 +84,7 @@ import { setPhotoAge } from "./buildPhoto.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
 import { paceAt } from "@iso-engine/game/roads.ts";
 import { Network } from "./network.ts";
+import { TrainPanel } from "./trainPanel.ts";
 
 const RULES_API = "/game-rules/api/state";
 
@@ -91,6 +94,7 @@ type Tool = { kind: "build"; id: string; model: string } | { kind: "path" };
 export class GameView {
   /** The life of the world in 3D (weather, lights, lines, vehicles, launch). */
   private network: Network | null = null;
+  private trains: TrainPanel | null = null;
   session: GameSession | null = null;
   /** The "Tout débloqué" mode (freePlay.ts), and the rules as read from the file. */
   free = false;
@@ -120,6 +124,7 @@ export class GameView {
   private extending: Help = { from: null };
   tutorial: TutorialView | null = null;
   private outing: OutingView | null = null;
+  private outingScene: OutingScene | null = null;
   private turn = 0;
   readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
   private chosen: NewGameChoice | null = null;
@@ -548,6 +553,13 @@ export class GameView {
   }
 
   /** E held near a site: the work goes on; its bar is the ring at the mouse. */
+  /** The train window; a driven train carries the player, and the camera with him. */
+  private ride(): void {
+    (this.trains ??= new TrainPanel(this.host, () => this.session)).update();
+    const head = this.trains.driving === null ? undefined : this.network?.trains.heads.get(this.trains.driving);
+    if (head) this.scene.player.spawn(head.x, head.z);
+  }
+
   private build(dt: number, s: GameSession): void {
     const p = this.working === null ? null : this.reachable(this.working);
     if (!p) {
@@ -831,6 +843,7 @@ export class GameView {
           break;
       }
     }
+    for (const e of events) if (e.type === "outingDone") this.outing?.fly(e.item);
     for (const m of momentsOf(events, this.session.state, this.rules)) {
       const builds = m.builds.map((id) => this.rules!.builds.find((b) => b.id === id)!).map(buildIconUrl);
       hud.celebrate(m.text, m.title, [...m.items.map(iconUrl), ...builds]);
@@ -885,7 +898,9 @@ export class GameView {
     this.mini.update(later, dt);
     this.ending.update(s.state, rules);
     setPhotoAge(s.state.age);
-    this.cards.update(s.state, rules, dt, !this.free && !!this.tutorial?.on && !s.state.planet);
+    // a help card waits while something else is on the screen
+    const busy = !!outingNow(s.state, rules, this.view)?.done || !!visitNow(s.state) || alertsOf(s.state, rules, (code) => code).length > 0;
+    this.cards.update(s.state, rules, dt, !this.free && !s.state.planet && (!!this.tutorial?.on || busy));
     worldLink(this.scene).fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
     sound.setWeather(info.weather?.kind ?? "clear", info.weather?.power);
     this.soundScape.update(dt, s.state, rules, pl.pos, me, pl.view === "top" ? 0.4 : 0);
@@ -894,6 +909,7 @@ export class GameView {
     this.syncWorks(dt);
     this.works.update(dt, s.state, rules);
     (this.network ??= new Network(this.scene, this.works.group)).update(dt, s.state, rules);
+    this.ride();
     this.build(dt, s);
     this.aiming.find(me, rules.settings.harvestReach + Math.max(0, ...rules.items.map((i) => s.state.tools.includes(i.id) && i.use?.family !== "hammer" ? i.use?.reach ?? 0 : 0)));
     const over = this.tool || pl.view !== "top" ? null : this.hovered();
@@ -913,15 +929,31 @@ export class GameView {
       else hud.prompt("");
     } else hud.prompt("");
     this.clearTheWay();
-    if (!this.free) this.goOut(s, rules, me);
+    if (!this.free) this.goOut(s, rules, me, dt);
     if (!this.free) this.tutorial?.update(s.state, this.inHand(), (g) => this.guide.of(g, s.state, rules));
   }
 
-  /** The outing of the moment: its mark, and done by walking onto it. */
-  private goOut(s: GameSession, rules: Rules, me: { x: number; y: number }): void {
+  /** The outing of the moment (for the trials too). */
+  outingNow() {
+    return this.session && this.rules ? outingNow(this.session.state, this.rules, this.view) : null;
+  }
+
+  /** The outing of the moment: its thing in the world, its mark, and its steps done on the spot. */
+  private goOut(s: GameSession, rules: Rules, me: { x: number; y: number }, dt: number): void {
     const o = outingNow(s.state, rules, this.view), k = this.world.tileShift / 2;
-    if (o && Math.hypot(me.x - o.at.x - 0.5, me.y - o.at.y - 0.5) < OUTING_REACH - 0.5) s.dispatch({ type: "search", n: o.n });
-    this.outing?.update(o, o && this.guide.screen({ x: o.at.x + 0.5 + k, y: o.at.y + 0.5 + k }, 1.6));
+    if (!this.outingScene) {
+      this.outingScene = new OutingScene(this.scene.realMaterial, (x, z) => this.world.groundAt(x, z)?.y ?? 0, k);
+      this.works.group.add(this.outingScene.group);
+    }
+    // the storm: wind, rain and a dark sky until the stock is covered
+    const storm = o?.kind === "storm";
+    if (this.network) this.network.storm = storm;
+    if (storm) sound.setWeather("rain", 1);
+    this.hud!.root.classList.toggle("storm", storm);
+    const done = this.outingScene.update(o, me, dt, performance.now() / 1000);
+    const spot = o && this.guide.screen({ x: o.at.x + 0.5 + k, y: o.at.y + 0.5 + k }, 1.6);
+    if (o && done) s.dispatch({ type: "search", n: o.n });
+    this.outing?.update(o, spot, this.outingScene.held);
   }
 
   /** A held click (or F) makes a gesture on the aimed plant, one every `gestureSeconds`. */

@@ -1,6 +1,6 @@
 /**
  * What the rules' state says of the world's life, drawn in 3D: the weather, the
- * pools of light, the rails, belts and wires, the vehicles between towns, the
+ * pools of light, the trains, belts and wires, the vehicles between towns, the
  * carrier robots, and the launch of the rocket. Rule tiles are centred half a
  * tile further in 3D (like the buildings).
  */
@@ -16,6 +16,7 @@ import type { Point } from "@iso-game/3d/path.ts";
 import { placeable } from "@iso-game/3d/placeable.ts";
 import { quayReach } from "@iso-engine/game/waterway.ts";
 import { BoatLinks } from "./boatLinks.ts";
+import { TrainView } from "./trainView.ts";
 import type { Scene3D } from "@iso-game/3d/scene.ts";
 
 /** Seconds between two looks at what rarely changes (lines, lights, weather). */
@@ -48,6 +49,9 @@ export class Network {
   private lit = "";
   private roads: Point[][] = [];
   private boats: BoatLinks;
+  readonly trains = new TrainView((x, z) => this.y(x, z));
+  /** The storm of an outing is coming: rain whatever the weather says. */
+  storm = false;
   private pad: { group: THREE.Group; hidden: THREE.Object3D | null } | null = null;
 
   constructor(private scene: Scene3D, private works: THREE.Object3D) {
@@ -69,6 +73,9 @@ export class Network {
       this.scene.setFogOfWar(fogOn(rules) ? this.seen(s, rules) : null);
     }
     this.vehicles(s, rules);
+    const parent = this.scene.movers.group.parent;
+    if (parent && this.trains.group.parent !== parent) parent.add(this.trains.group);
+    this.trains.update(dt, s);
   }
 
   /** A tile's middle on the water, in 3D. */
@@ -101,7 +108,8 @@ export class Network {
   private weather(s: GameState, rules: Rules): void {
     const from = rules.settings.weatherFrom ?? Infinity;
     const w = rules.weather && s.age >= from ? weatherAt(s.seed, s.time, rules, s.clockStart) : { kind: "clear" as const, power: 0 };
-    this.scene.setWeather(w.kind, w.power);
+    if (this.storm) this.scene.setWeather("rain", 1);
+    else this.scene.setWeather(w.kind, w.power);
   }
 
   private lights(s: GameState, rules: Rules): void {
@@ -119,15 +127,14 @@ export class Network {
     this.scene.setLights(pools);
   }
 
-  /** Rails between neighbour rail tiles, the belts' own tiles, wires between poles that touch. */
+  /** The belts' own tiles, wires between poles that touch. */
   private lines(s: GameState, rules: Rules): void {
-    const rails = Object.keys(s.paths).filter((k) => s.paths[k] === "rail" || s.paths[k] === "erail");
     const poles = s.placed.flatMap((p) => {
       const pole = p.built && rules.builds.find((b) => b.id === p.build)?.pole;
       return pole ? [{ ...middle(p), radius: pole.radius }] : [];
     });
     const belts = s.belts ?? [];
-    const sig = `${rails.join(";")}|${belts.map((b) => b.tiles.join(";")).join("/")}|${poles.map((p) => `${p.x},${p.z}`).join(";")}`;
+    const sig = `${belts.map((b) => b.tiles.join(";")).join("/")}|${poles.map((p) => `${p.x},${p.z}`).join(";")}`;
     if (sig === this.drawn) return;
     this.drawn = sig;
     const tile = (k: string) => {
@@ -135,11 +142,6 @@ export class Network {
       return this.at(x + 0.5, y + 0.5);
     };
     const out: Line[] = belts.map((b) => ({ kind: "belt" as const, points: b.tiles.map(tile) }));
-    const railed = new Set(rails);
-    for (const k of rails) {
-      const [x, y] = k.split(",").map(Number);
-      for (const next of [`${x + 1},${y}`, `${x},${y + 1}`]) if (railed.has(next)) out.push({ kind: "rail", points: [tile(k), tile(next)] });
-    }
     poles.forEach((a, i) => {
       for (const b of poles.slice(i + 1)) {
         if (Math.hypot(a.x - b.x, a.z - b.z) <= a.radius + b.radius) out.push({ kind: "wire", points: [this.at(a.x, a.z), this.at(b.x, b.z)] });
