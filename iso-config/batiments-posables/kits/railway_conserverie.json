@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "railway",
+  "style": "lowpoly",
+  "description": "Age 7: a glass roofed hall, two steaming copper kettles, labelled cans (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "conserverie"
+  }
+}

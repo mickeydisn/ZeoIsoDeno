@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "vehicle",
+  "style": "lowpoly",
+  "description": "A wooden wagon full of coal. Moving thing.",
+  "palette": {},
+  "params": {
+    "piece": "wagon"
+  }
+}
