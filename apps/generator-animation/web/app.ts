@@ -15,7 +15,7 @@ import {
   defaultVariant,
 } from "@iso-engine/generator/anim/model.ts";
 import type { Group, Part, ServerState, Variant } from "./types.ts";
-import { animFields, loadAnimSettings } from "../../../libs/web/animPreview.ts";
+import { animFields, loadAnimSettings } from "../../../libs/web/anim/animPreview.ts";
 import {
   byId,
   setStatusLine,

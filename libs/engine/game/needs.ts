@@ -1,0 +1,94 @@
+/**
+ * The needs of the village (food, sleep, warmth, 0 to 1), counted once a game second from the age
+ * `settings.needsFrom`. A lack slows the work; on a hard difficulty citizens also leave.
+ *
+ *   food    the food in the reserves for one meal (or 1 while the village is fed by its research)
+ *   sleep   the share of citizens who live near their work (`settings.sleepReach`)
+ *   warmth  in winter, the share of citizens whose home is near a fire or is a real house
+ */
+import { clockOf } from "./clock.ts";
+import type { Ctx } from "./ctx.ts";
+import { difficultyOf } from "./difficulty.ts";
+import { centerOf } from "./graph.ts";
+import type { Needs } from "./lifeTypes.ts";
+import { isLit } from "./light.ts";
+import { amountOf, fedEffect, placedOf, release } from "./walking.ts";
+import type { GameState, Rules } from "./types.ts";
+
+/** Below this, on a hard difficulty, somebody leaves. */
+const LEAVE_UNDER = 0.25;
+
+const active = (s: GameState, rules: Rules) => s.age >= (rules.settings.needsFrom ?? Infinity);
+const isWinter = (s: GameState, rules: Rules) => clockOf(s.time, rules.settings, s.clockStart).season === 3;
+
+/** Pieces of food one meal takes: one per citizen, more when hungry or in a hard winter. */
+export function mealSize(s: GameState, rules: Rules): number {
+  if (!active(s, rules)) return s.citizens.length;
+  const d = difficultyOf(s, rules);
+  const cold = isWinter(s, rules) ? Math.max(1, (rules.settings.winterFood ?? 1.5) * d.winter) : 1;
+  return Math.ceil(s.citizens.length * d.hunger * cold);
+}
+
+export function countNeeds(s: GameState, rules: Rules): Pick<Needs, "food" | "sleep" | "warmth"> {
+  const n = s.citizens.length;
+  if (!n) return { food: 1, sleep: 1, warmth: 1 };
+  const depots = s.placed.filter((p) => p.built && rules.builds.find((b) => b.id === p.build)?.role === "depot");
+  const stock = depots.reduce((sum, p) => sum + (rules.settings.foods ?? []).reduce((k, id) => k + amountOf(p.store, id), 0), 0);
+  const fed = fedEffect(s, rules) && (s.fedUntil ?? 0) > s.time;
+  const food = fed || !rules.settings.foods?.length ? 1 : Math.min(1, stock / Math.max(1, mealSize(s, rules)));
+
+  const reach = rules.settings.sleepReach ?? 40;
+  const d = difficultyOf(s, rules);
+  const cold = isWinter(s, rules) && d.winter > 0;
+  const warmHome = new Map<number, boolean>();
+  let rested = 0, warm = 0;
+  for (const z of s.citizens) {
+    const home = placedOf(s, z.home);
+    const job = z.job === null ? undefined : placedOf(s, z.job);
+    if (!home) continue;
+    const a = centerOf(home), b = job ? centerOf(job) : a;
+    if (Math.hypot(a.x - b.x, a.y - b.y) <= reach) rested++;
+    if (!cold) continue;
+    let w = warmHome.get(home.id);
+    if (w === undefined) warmHome.set(home.id, w = rules.builds.find((x) => x.id === home.build)?.role === "house" || isLit(s, rules, home));
+    if (w) warm++;
+  }
+  return { food, sleep: rested / n, warmth: cold ? Math.max(0, 1 - (1 - warm / n) * d.winter) : 1 };
+}
+
+/** 1, or down to 0.7 on normal (less on a harder difficulty) when a need is not met. */
+export function needsFactor(s: GameState, rules: Rules): number {
+  if (!s.needs || !active(s, rules)) return 1;
+  const floor = Math.max(0.3, 1 - 0.3 * difficultyOf(s, rules).hunger);
+  return floor + (1 - floor) * Math.min(s.needs.food, s.needs.sleep, s.needs.warmth);
+}
+
+/** The text codes of what is missing (empty: all is well). */
+export function needsWhy(s: GameState): ("need_food" | "need_sleep" | "need_warmth")[] {
+  const n = s.needs;
+  if (!n) return [];
+  return ([["food", "need_food"], ["sleep", "need_sleep"], ["warmth", "need_warmth"]] as const).filter(([k]) => n[k] < 1).map(([, code]) => code);
+}
+
+export function stepNeeds(c: Ctx) {
+  const { s, rules } = c;
+  if (!active(s, rules) || (s.needs && s.time < s.needs.at)) return;
+  const now = countNeeds(s, rules);
+  const next: Needs = { ...now, at: s.time + 1 };
+  const worst = Math.min(now.food, now.sleep, now.warmth);
+  if (difficultyOf(s, rules).leave && worst < LEAVE_UNDER && s.citizens.length > 1) {
+    const every = rules.settings.leaveEvery ?? 120;
+    const at = s.needs?.leaveAt ?? s.time + every;
+    if (s.time >= at) leave(c, needsWhy({ ...s, needs: next })[0]);
+    next.leaveAt = s.time >= at ? s.time + every : at;
+  }
+  s.needs = next;
+}
+
+/** The last one who came goes away. */
+function leave(c: Ctx, why: string) {
+  const z = c.s.citizens[c.s.citizens.length - 1];
+  release(c, z);
+  c.s.citizens = c.s.citizens.slice(0, -1);
+  c.events.push({ type: "citizenLeft", id: z.id, why });
+}

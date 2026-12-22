@@ -9,7 +9,7 @@ import { MapStore } from "@iso-engine/map/store.ts";
 import { noSync } from "@iso-engine/map/sync.ts";
 import { type PlacedCell, placeBuilding } from "@iso-engine/generator/building/place.ts";
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
-import { type AssetImages, drawSprites, itemSprites, paintOrder, type Sprite, spriteAt, spritesBox, tileDiamond } from "../assetStack.ts";
+import { type AssetImages, drawSprites, itemSprites, paintOrder, type Sprite, spriteAt, spritesBox, tileDiamond } from "../asset/assetStack.ts";
 import { h } from "../dom.ts";
 
 export class BuildingView2d {

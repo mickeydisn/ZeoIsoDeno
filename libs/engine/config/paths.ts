@@ -104,9 +104,7 @@ export const ASSET_CONF_NAME = /^[A-Za-z0-9_-]{1,64}$/;
 
 // ---------- asset sheet geometry ----------
 
-/** One cell of a sheet: one view of an asset. */
-export const ASSET_CELL_W = 192;
-export const ASSET_CELL_H = 224;
+export { ASSET_CELL_H, ASSET_CELL_W } from "../iso/placement.ts";
 
 /**
  * Directions of the cells, by sheet layout (`imgType`):

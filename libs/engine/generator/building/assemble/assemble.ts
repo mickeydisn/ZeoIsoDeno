@@ -2,9 +2,9 @@
  * Puts a building together from its layers of configuration (types.ts), and says how much of it is drawn.
  * Pure: the server, the editors and the tests use the same function.
  */
-import type { KitConf, LookConf } from "../../../asset/voxelBuilding/types.ts";
-import { VOXEL_BUILDING_CONF_VERSION } from "../../../asset/voxelBuilding/conf.ts";
-import { canStack, kit2dName } from "../../../asset/voxelBuilding/relations.ts";
+import type { KitConf, LookConf } from "../../voxelBuilding/types.ts";
+import { VOXEL_BUILDING_CONF_VERSION } from "../../voxelBuilding/conf.ts";
+import { canStack, kit2dName } from "../../voxelBuilding/relations.ts";
 import { CONFIG_VERSION, normalizeConfig } from "../config/normalize.ts";
 import type { BuildingConfig, TileDef } from "../types.ts";
 import { pieceOf, turnAsset } from "./pieces.ts";

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "industry",
+  "style": "lowpoly",
+  "description": "Age 6: a great loop of copper pipe, a bending drum, pipes stacked (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "tuyauterie"
+  }
+}

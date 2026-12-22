@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * Right column: the worlds select and the new world form's config list.
- * Right column: the tile under the pointer. The position panel is lib/web/mapPosition.ts.
+ * Right column: the tile under the pointer. The position panel is lib/web/map/mapPosition.ts.
  */
 import { esc } from "../../../../libs/web/dom.ts";
 import {

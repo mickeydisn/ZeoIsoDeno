@@ -16,7 +16,7 @@ import {
   assetRowSpan,
   isAnimImgType,
 } from "@iso-engine/asset/sheetConfig.ts";
-import { animStrip } from "../../../../libs/web/animPreview.ts";
+import { animStrip } from "../../../../libs/web/anim/animPreview.ts";
 import { appHref } from "../../../../libs/web/appNav.ts";
 import { describeUses, useLink } from "@iso-engine/generator/building/assets/usage.ts";
 import {

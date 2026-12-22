@@ -22,6 +22,8 @@ the disk or the clock, so the same actions always play the same game. Each rule 
 | 14 | A bad entry of the rules file is dropped and listed, a missing number takes its default and is listed; the rules are always usable | `rules.ts` | `tests/rules_test.ts` |
 | 15 | The first game, played by the robot, ends in the same state | whole engine | `apps/game-rules/tests/replay_test.ts` (fingerprint in `tests/fixtures/replay.hash`) |
 | 16 | Built decorations give appeal (`appeal`, in %): the next citizens arrive that much sooner, `settings.appealCap` (30 %) at most | `workers.ts` (`arrivalDelay`) | `tests/attrait_test.ts` |
+| 17 | The clock is worked out from `state.time`: a day lasts `dayMinutes` (24), a month `monthDays` days, March to May is spring, sunrise and sunset follow the month; a save from before the calendar keeps its hour (`clockStart`) | `clock.ts`, `save.ts` (`MIGRATIONS`) | `tests/clock_test.ts` |
+| 18 | Three kinds of path (`settings.pathKinds`: dirt track, planks, cobbles from age 3): each has its pace and cost (bag, then reserves; half comes back), walkers take the fastest way, a diagonal never cuts a corner; old paths are planks | `roads.ts`, `graph.ts`, `walking.ts`, `state.ts` | `tests/chemins_test.ts` |
 
 The step of the reducer is measured by `tests/bench_test.ts` (it prints the milliseconds of a step).
 
@@ -31,3 +33,54 @@ The step of the reducer is measured by `tests/bench_test.ts` (it prints the mill
 2. Write the rule in the reducer or in the module of its job, with no DOM and no clock.
 3. Write the test first in `tests/`, on a small state (`tests/helpers.ts`).
 4. Run the replay test. If the fingerprint moves and it should, renew it in the same commit (see `apps/game-3d/.agent/GAME.md`).
+
+## Machines
+
+One module each; a rules file that gives none of these numbers plays as before.
+
+- **Power** (`power.ts`): `build.power { grid: "steam"|"electric", gives?, needs?, fuel?: { item, perMin }, radius?, sun? }`,
+  `build.pole { radius }`. Steam: linked by paths, at most `radius` (12) steps from the generator. Electric: in the radius of
+  poles that touch. Factor = min(1, given/needed); no grid = 0 (`no_power`), short = slower (`power_low`). Fuel burns only
+  while the grid is asked; `sun` gives by day. Carriers feed generators like workshops.
+- **Path kinds**: `rail` and `erail` (faster, `load` times the carried load when the whole trip is on them), `belt`.
+  A kind may have `needs` (a research), `cap` (pieces per minute: above it the carriers slow, at least 0.4, `jam`).
+- **Belts** (`belts.ts`): directed as drawn, from the output of the building at the start to the input or reserve at the end,
+  `settings.beltPerMin`, no citizen, electric power at one end (`beltPower`). `belt_no_source`, `belt_no_target`, `no_power`.
+- **Trails** (`traffic.ts`): with `settings.trailSteps`, a tile walked that often becomes a free dirt path (event `trail`).
+- **Upgrade / reconvert** (`upgrade.ts`): `build.upgrades` / `build.reconvert` (empty vein only); pays the new cost minus
+  `settings.upgradeBack` of the old; monuments refused. `actionsOf(state, rules, id)` lists what a building offers.
+- **Robot relays** (`robots.ts`): `build.robots` - carriers in `state.robots`, not citizens.
+- **Flow view** (`flows.ts`, `flowsMachines.ts`): `belts`, the next vein of a mine (`next`), generator without fuel, jam.
+
+## World systems (fog, parts, villages, towns, launch)
+
+Entry points: `world.ts` (`worldAction`, `stepWorld`); types in `worldTypes.ts`, checks in `worldRules.ts`, save in `worldSave.ts`.
+All of it is optional: a rules file without these entries behaves as before.
+
+| Rule | Where | Test |
+|---|---|---|
+| Fog: areas of 32 tiles, seen by the age (`ages[].reveal`), the player and scouts; no placing or paths in it | `fog.ts` | `tests/fog_parts_test.ts` |
+| The place of a part, relic or village comes from the seed; picked up only when seen and near | `parts.ts` | `tests/fog_parts_test.ts` |
+| Villages trade `wants` for `gives`, once per `tradeSeconds`; `trust` trades bring a newcomer | `neighbours.ts` | `tests/towns_test.ts` |
+| A town produces its biome, grows only with what links bring; needs the effect `towns` | `towns.ts` | `tests/towns_test.ts` |
+| The pad takes every repaired part and `launch.needs`; countdown, figures, film | `ending.ts` | `tests/ending_test.ts` |
+| Never a dead end: each part and launch need has a source | `origin.ts`, `worldRules.ts` | `tests/ending_test.ts`, `apps/game-rules/tests/world_test.ts` |
+| Several worlds in one save text | `worldSave.ts` | `tests/ending_test.ts` |
+
+## Life systems (difficulty, weather, night, needs, builders, prefabs, far crowds)
+
+Every number is optional in the rules: a file without them plays as before. Types in `lifeTypes.ts`,
+checks in `lifeRules.ts`, save fields in `lifeSave.ts`. Tests: `tests/life_test.ts`, `tests/far_test.ts`.
+
+| Rule | Where |
+|---|---|
+| Difficulty (`difficulties`, action `difficulty`): costs, hunger, winter, departures; "normal" is the plain game | `difficulty.ts` |
+| Weather is a pure function of the seed and the time; from `weatherFrom` it changes walking and the fields | `weather.ts` |
+| From `nightFrom`, a post or workshop out of every light (`BuildDef.light`) works at `nightWork` at night | `light.ts` |
+| From `needsFrom`: food, sleep, warmth slow the work (0.7 at worst on normal); fields stop in winter | `needs.ts` |
+| `UnlockDef.auto`: a research given by itself once its condition holds (never researched by hand) | `milestones.ts` |
+| `place` with `plan: true`: a ghost site; builders carry its pieces from the reserves, then build | `builders.ts` |
+| Prefabs and saved quarter plans lay ghost sites and paths, everything or nothing | `blueprint.ts` |
+| The assistant suggests up to 3 builds from what stands still (reads only) | `assistant.ts` |
+| Above `nearCitizens`, the post workers far from the player are computed by rate (same output within 5 %) | `far.ts` |
+| The trade of a citizen (for its look) | `trades.ts` |

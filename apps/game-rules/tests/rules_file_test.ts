@@ -6,10 +6,10 @@
  */
 import { assert, assertEquals } from "@std/assert";
 import { Application, Router } from "https://deno.land/x/oak/mod.ts";
-import { CONFIG_HANDLERS } from "../../../libs/server/config/domains.ts";
+import { CONFIG_HANDLERS } from "../../../libs/server/registry.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { checkPhases, formatPhase, needsOf, phaseOrder } from "@iso-engine/game/phases.ts";
-import { readGameText, readRules } from "../../../libs/server/gameRules.ts";
+import { readGameText, readRules } from "../../../libs/server/rules/gameRules.ts";
 import { addGameRulesRoutes } from "../configFiles.ts";
 
 Deno.test("game rules file: 0 problem on the real ages, and their text is the stable one", async () => {
@@ -33,6 +33,8 @@ Deno.test("game rules file: 0 problem on the real ages, and their text is the st
     "nail", "beam", "grain", "bread", "scroll", "torch", "basket", "peg", "thatch", "bucket", "pot", "hinge", "wheel", "lamp", // piquet, chaume, seau, pot, charnière, roue, lampe : âge 3 : clous, poutre, blé, pain, fiole de métal
     "root", "meat", "hide", "cooked_meat", "smoked_meat", "milk", "seed_tree", // food: gathering, hunting, cooking, the goats and the seeds
     "paper", "book", "sand", "salt", "glass", "steel", // age 4: the stone city
+    // the parts of the capsule, broken then repaired (ages 1 to 4)
+    "beacon_broken", "beacon_fixed", "porthole_broken", "porthole_fixed", "tank_broken", "tank_fixed", "nozzle_broken", "nozzle_fixed",
   ].sort());
   assert(rules.items.filter((i) => !i.tool).every((i) => i.color), "every item has its colour");
   assertEquals(rules.objectives.filter((o) => o.next === undefined).map((o) => o.line).sort(), ["long", "minute", "phase"]);

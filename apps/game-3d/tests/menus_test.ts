@@ -4,7 +4,7 @@
  *
  *   deno test -A apps/game-3d/tests/menus_test.ts
  */
-import { readGameText } from "../../../libs/server/gameRules.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { say } from "@iso-engine/game/rules.ts";
@@ -54,7 +54,7 @@ Deno.test("paramètres abîmés : texte cassé, mauvais types, valeurs hors limi
   assertEquals(x.textScale, 1.5); // trop grand : ramené à la limite
   assertEquals(x.cameraSpeed, 0.5); // trop petit
   assertEquals(x.startZoom, 64);
-  assertEquals(x.volume, 0.5); // bon : gardé
+  assertEquals([x.musicVolume, x.effectsVolume], [0.5, 0.5]); // old single volume: kept, on all four
   assertEquals(x.keys.courir, "KeyX"); // bonne touche : gardée
   assertEquals(x.keys.sac, "KeyE"); // mauvaise : d'origine
   assertEquals(x.keys.sauter, "Space");

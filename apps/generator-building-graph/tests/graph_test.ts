@@ -2,7 +2,7 @@
 import { createDefaultConfig } from "@iso-engine/generator/building/config/defaultConfig.ts";
 import { GraphHistory } from "../web/undo.ts";
 import { assert, assertEquals } from "@std/assert";
-import { CONFIG_DOMAIN_IDS } from "@iso-engine/config/pipeline.ts";
+import { CONFIG_DOMAIN_IDS } from "@iso-engine/registry/domains.ts";
 import type { GraphEntry } from "@iso-engine/config/relations.ts";
 import { configGraph } from "@iso-engine/registry/configGraph.ts";
 import { FILES, readConf } from "@iso-engine/generator/building/tests/buildings.ts";

@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /** Map Generator: the tile under the pointer and the pinned one. */
-import { type MapSample, type Tile } from "../../../libs/web/blockMap.ts";
+import { type MapSample, type Tile } from "../../../libs/web/map/blockMap.ts";
 import { renderTile } from "./ui/sidebar.ts";
 import { updateReliefGraph } from "./relief.ts";
 import { type MapApp } from "./app.ts";

@@ -12,9 +12,9 @@ One by one: start `serveur.ts "<repository>" <port>`, then
 
 | Kind | Files |
 |---|---|
-| Checks | `jouer`, `gestes`, `machines`, `collisions`, `menus`, `capsule`, `tuto`, `commandes` (part of `menus`), `construire` (partly out of date) |
+| Checks | `jouer`, `gestes`, `machines`, `collisions`, `menus`, `capsule`, `tuto`, `son` (offline, no server), `commandes` (part of `menus`), `construire` (partly out of date) |
 | Picture boards | `planche` (one building), `chemin`, `cycle` (day and seasons), `portee` |
-| Speed | `fps`, `mesure`, `conso` |
+| Speed | `fps`, `mesure`, `conso`, `fluidite` (fixed scenes and crowds: draw calls, triangles, objects a frame) |
 | Shared | `lib.ts`, `serveur.ts`, `atelier.html` (page that shows the boards) |
 
 `serveur.ts` adds `globalThis.__w3d` and `globalThis.__jeu` to the page so a

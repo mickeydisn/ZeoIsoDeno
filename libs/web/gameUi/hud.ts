@@ -220,8 +220,9 @@ export class Hud {
     return open;
   }
 
-  /** The plate of the clock (text from `clockText`, `day` 0 to 1 for the bar, `season` 0 to 3); redrawn only when the text changes. */
-  setClock(text: string, day: number, season: number): void {
+  /** The plate of the clock (text from `clockText`, `day` 0 to 1 for the bar, `season` 0 to 3, `sun` shown on hover); redrawn only when the text changes. */
+  setClock(text: string, day: number, season: number, sun: string): void {
+    if (this.clockEl.title !== sun) this.clockEl.title = sun;
     if (text === this.clockShown) return;
     this.clockShown = text;
     this.clockText.textContent = text;

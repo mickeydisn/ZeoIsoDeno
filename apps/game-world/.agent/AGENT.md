@@ -51,7 +51,7 @@ After a change, check in a browser (no console error):
 | `web/tools.ts` | Pure: the toolbar's tools as data (select, city, building, reset, paint, raise, lower, flatten), brush sizes, and the messages each click sends (game tools: `setActiveTool` + `toolClick`; own actions: `placeCity`, `resetTiles`) |
 | `web/render/topDown.ts` | Draws `regionTiles` (height shade, rgb, flags), building outlines + fill, city markers + names, entities (dots, interpolated between updates), the selection |
 | `web/ui/toolbar.ts` | The tool buttons over the map, brush size, building picker (a `<select>`), colour input |
-| `web/ui/cellPanel.ts` | The selected cell (`cellDetail`): colour, height, block / frise, items (list, remove, add with `libs/web/assetPicker.ts`), building, entities, "changed from original", "Reset this cell" |
+| `web/ui/cellPanel.ts` | The selected cell (`cellDetail`): colour, height, block / frise, items (list, remove, add with `libs/web/asset/assetPicker.ts`), building, entities, "changed from original", "Reset this cell" |
 | `web/ui/syncBar.ts` | "N chunks not synced" + **Sync to server** button (disabled at 0), page-leave warning when N > 0 |
 | `web/ui/sidebar.ts`, `web/ui/inspector.ts` | The World / Loaded sections; the Config and Tile sections |
 | `tests/tools_test.ts`, `tests/world_app_test.ts` | Pure tool messages; the World API server side on real dbs |

@@ -1,10 +1,9 @@
 /**
- * Colour filter of an asset key (its `#...` part): the value ranges, the key
- * text and the recolouring of a picture. No DOM here: the caller makes the canvas.
- *
- *   recolor(picture, canvasFilterStrToValue("_H120"), (w, h) => new OffscreenCanvas(w, h))
+ * The colour filter of an asset key (`label#_H30_S80`): its values and how
+ * they are read. Pure: the canvas part is the caller's (the game:
+ * iso-game/render/asset/assetUtils.ts; the tools: libs/web/asset/colorVariation.ts).
  */
-import { applySufixFilter, SUFIX_DEFAULTS, sufixFilter } from "./sufix.ts";
+import { SUFIX_DEFAULTS, sufixFilter } from "./sufix.ts";
 
 export const RANGE_HEIGHT = [...Array(8)].map((_, x) => x * .5);
 export const RANGE_HUE = [...Array(36)].map((_, x) => x * 10);
@@ -55,29 +54,3 @@ export const canvasFilterValueToStr = (conf: CanvaEffectConf) => {
 
 /** The game's reading of a key's `#…` part: `@iso-engine/asset/sufix.ts` (shared with the tools' previews). */
 export const canvasFilterStrToValue = (str: string): CanvaEffectConf => sufixFilter(str);
-
-/** What `recolor` needs from a canvas (an OffscreenCanvas fits). */
-export interface FilterCanvas {
-  width: number;
-  height: number;
-  // deno-lint-ignore no-explicit-any
-  getContext(type: "2d", options?: { willReadFrequently: boolean }): any;
-}
-
-/** The colour variation of `source` (null: nothing to change). The pixel transform is `applySufixFilter`. */
-export const recolor = <C extends FilterCanvas>(
-  source: C,
-  cFilter: CanvaEffectConf,
-  createCanvas: (width: number, height: number) => C,
-): C | null => {
-  if (!source) return null;
-  const ctx = source.getContext("2d", { willReadFrequently: true });
-  if (!ctx) return null;
-  const imageData = ctx.getImageData(0, 0, source.width, source.height);
-  if (!applySufixFilter(imageData.data, cFilter)) return null;
-  const canvasN = createCanvas(source.width, source.height);
-  const ctxN = canvasN.getContext("2d");
-  if (!ctxN) return null;
-  ctxN.putImageData(imageData, 0, 0);
-  return canvasN;
-};

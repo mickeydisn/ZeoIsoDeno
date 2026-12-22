@@ -3,8 +3,8 @@
  * what its 4 sides are: a corner, a wall, a door... A kit draws pieces, so any kit fits any graph.
  * Pure.
  */
-import { tileShape } from "../../../asset/voxelBuilding/edges.ts";
-import type { SideKind } from "../../../asset/voxelBuilding/types.ts";
+import { tileShape } from "../../voxelBuilding/edges.ts";
+import type { SideKind } from "../../voxelBuilding/types.ts";
 import { rotateOff } from "../place.ts";
 import type { Face, TileAsset } from "../types.ts";
 import type { KitRole } from "./types.ts";

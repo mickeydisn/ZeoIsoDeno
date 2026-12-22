@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "industry",
+  "style": "lowpoly",
+  "description": "Age 6 monument: a brick hall with a glowing arch, four chimneys, a giant anvil. 4 x 4.",
+  "palette": {},
+  "params": {
+    "piece": "grande_forge"
+  }
+}

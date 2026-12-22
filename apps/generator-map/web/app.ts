@@ -40,8 +40,8 @@ import {
   type ConfigChange,
   configClient,
 } from "../../../libs/web/configClient.ts";
-import { type MapBlock } from "../../../libs/web/blockMap.ts";
-import { NavMap, navMapParts } from "../../../libs/web/navMap.ts";
+import { type MapBlock } from "../../../libs/web/map/blockMap.ts";
+import { NavMap, navMapParts } from "../../../libs/web/map/navMap.ts";
 import {
   type InspectorTab,
   type MapConf,

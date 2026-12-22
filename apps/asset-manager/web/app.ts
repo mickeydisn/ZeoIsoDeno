@@ -19,7 +19,7 @@ import {
   writeLocal,
 } from "../../../libs/web/dom.ts";
 import { clampNum } from "@iso-engine/core/num.ts";
-import { AnimTicker, loadAnimSettings } from "../../../libs/web/animPreview.ts";
+import { AnimTicker, loadAnimSettings } from "../../../libs/web/anim/animPreview.ts";
 import {
   deleteConfig,
   fetchComposerConfigs,

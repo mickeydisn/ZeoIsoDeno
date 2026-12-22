@@ -4,7 +4,7 @@
  *
  *   deno test -A apps/game-3d/tests/game_test.ts
  */
-import { readGameText } from "../../../libs/server/gameRules.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { assert, assertEquals, assertAlmostEquals } from "@std/assert";
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
 import { count } from "@iso-engine/game/inventory.ts";

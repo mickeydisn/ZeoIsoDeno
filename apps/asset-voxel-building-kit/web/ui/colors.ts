@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
 /** The colours of the kit: its own, and named sets over them. The set picked here is the one the picture shows. */
-import { BUILDING_ARCHETYPES } from "@iso-engine/asset/voxelBuilding/archetypes.ts";
-import { MAX_SCHEMES } from "@iso-engine/asset/voxelBuilding/conf.ts";
-import type { KitConf, LookColor } from "@iso-engine/asset/voxelBuilding/types.ts";
+import { BUILDING_ARCHETYPES } from "@iso-engine/generator/voxelBuilding/archetypes.ts";
+import { MAX_SCHEMES } from "@iso-engine/generator/voxelBuilding/conf.ts";
+import type { KitConf, LookColor } from "@iso-engine/generator/voxelBuilding/types.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { askName, button, help, section, swatches } from "../../../../libs/web/studio/controls.ts";
 import type { Studio } from "../../../../libs/web/studio/studio.ts";

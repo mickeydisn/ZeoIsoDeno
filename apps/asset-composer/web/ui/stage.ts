@@ -20,7 +20,7 @@ import {
 } from "@iso-engine/asset/composer/constants.ts";
 import { cellsOf, rowKey, sheetOf } from "@iso-engine/asset/composer/config.ts";
 import { layoutGeometry, layoutOf } from "@iso-engine/asset/composer/layout.ts";
-import { animStrip } from "../../../../libs/web/animPreview.ts";
+import { animStrip } from "../../../../libs/web/anim/animPreview.ts";
 import type { RowSlice } from "../types.ts";
 import type { ComposerContext } from "./context.ts";
 

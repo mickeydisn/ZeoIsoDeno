@@ -28,7 +28,7 @@ import { generateModel } from "@iso-engine/asset/voxelEnv/generate.ts";
 import type { EnvMesh, ModelConf, SheetRow } from "@iso-engine/asset/voxelEnv/types.ts";
 import { itemAsset } from "@iso-engine/asset/assetLabel.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
-import { canvasFilterStrToValue } from "@iso-game/render/asset/assetUtils.ts";
+import { canvasFilterStrToValue } from "@iso-engine/asset/assetFilter.ts";
 import { oreMaterial } from "./oreFx.ts";
 import { envGeometry } from "../../libs/3d/voxelEnvThree.ts";
 import { LEAF_DEFAULTS, LEAF_UV, leafyTree, PLAIN_UV, sprigDepth, sprigSheet } from "../../libs/3d/look/leaves.ts";

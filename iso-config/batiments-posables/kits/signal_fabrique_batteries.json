@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "signal",
+  "style": "lowpoly",
+  "description": "Age 8: three giant batteries, an acid vat, batteries (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "fabrique_batteries"
+  }
+}

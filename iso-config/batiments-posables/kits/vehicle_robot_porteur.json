@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "vehicle",
+  "style": "lowpoly",
+  "description": "A little white robot carrying a crate. Moving thing.",
+  "palette": {},
+  "params": {
+    "piece": "robot_porteur"
+  }
+}

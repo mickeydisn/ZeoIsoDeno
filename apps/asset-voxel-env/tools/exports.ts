@@ -12,7 +12,7 @@
  * A running server sees the change (its watcher) and exports again.
  */
 import { ConfigStore } from "../../../libs/server/config/store.ts";
-import { CONFIG_HANDLERS } from "../../../libs/server/config/domains.ts";
+import { CONFIG_HANDLERS } from "../../../libs/server/registry.ts";
 import { writeExports } from "../exportConfigs.ts";
 
 const root = decodeURIComponent(new URL("../../../", import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, "$1").replace(/\/$/, "");

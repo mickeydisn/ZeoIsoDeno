@@ -1,4 +1,4 @@
-import { dialogs } from "@iso-web/js/menu/dialog.ts";
+import { dialogs } from "@game-page/js/menu/dialog.ts";
 import { assetCssClass } from "./sections/assetMenu.ts";
 import { msgToWorker } from "@iso-game/protocol/index.ts";
 

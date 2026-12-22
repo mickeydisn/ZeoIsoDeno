@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "signal",
+  "style": "lowpoly",
+  "description": "Age 8: a giant radio set, a mast, a dish, radios (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "laboratoire_radio"
+  }
+}

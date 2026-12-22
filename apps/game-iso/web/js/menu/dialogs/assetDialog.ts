@@ -3,7 +3,7 @@
  */
 
 import { dialogs } from "../dialog.ts";
-import type { ScreenMessageHandler } from "@iso-web/js/screen/index.ts";
+import type { ScreenMessageHandler } from "@game-page/js/screen/index.ts";
 import { msgToWorker } from "@iso-game/protocol/index.ts";
 
 // ============================================================================

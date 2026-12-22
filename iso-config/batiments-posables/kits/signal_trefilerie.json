@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "signal",
+  "style": "lowpoly",
+  "description": "Age 8: a drawing bench, a great drum of copper wire, spools (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "trefilerie"
+  }
+}

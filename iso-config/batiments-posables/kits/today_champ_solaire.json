@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "today",
+  "style": "lowpoly",
+  "description": "Age 9: three rows of tilted blue panels on grass. 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "champ_solaire"
+  }
+}

@@ -409,12 +409,12 @@ function underBridge(b: Builder, lines: XZ[][], over: On): void {
 }
 
 /** The wood of every path tile (`over`: the tiles on water); null when there is no path. */
-export function woodPaths(tiles: { x: number; y: number }[], on: On, height: (x: number, z: number) => number, over: On, shadows: boolean): THREE.Group | null {
+export function woodPaths(tiles: { x: number; y: number }[], on: On, height: (x: number, z: number) => number, over: On, shadows: boolean, as: WoodStyle = style): THREE.Group | null {
   if (!tiles.length) return null;
   const b = new Builder(on, height, over), lines = wayLines(tiles, on);
   underBridge(b, lines, over);
-  if (style === "paves") blocks(b, tiles, on);
-  else across(b, lines, style === "planches");
+  if (as === "paves") blocks(b, tiles, on);
+  else across(b, lines, as === "planches");
   // grass creeping in from the sides
   for (const t of tiles) {
     if (over(t.x, t.y)) continue;

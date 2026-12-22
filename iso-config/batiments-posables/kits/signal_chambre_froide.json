@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "signal",
+  "style": "lowpoly",
+  "description": "Age 8: a white insulated store with a snowflake on the roof, ice, crates (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "chambre_froide"
+  }
+}

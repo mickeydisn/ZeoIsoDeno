@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "railway",
+  "style": "lowpoly",
+  "description": "Age 7: a giant ink bottle with its quill, a soot vat, ink pots (fill). 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "fabrique_encre"
+  }
+}

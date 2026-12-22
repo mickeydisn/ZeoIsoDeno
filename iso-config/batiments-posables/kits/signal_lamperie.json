@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "signal",
+  "style": "lowpoly",
+  "description": "Age 8: a giant glowing bulb, a glass furnace, crates of bulbs (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "lamperie"
+  }
+}

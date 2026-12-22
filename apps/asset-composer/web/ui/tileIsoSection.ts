@@ -6,7 +6,7 @@
  */
 import { appHref } from "../../../../libs/web/appNav.ts";
 import { CELL_H } from "@iso-engine/asset/composer/constants.ts";
-import { TileIsoSummary } from "../../../../libs/web/tileIso/tileIsoSummary.ts";
+import { TileIsoSummary } from "../../../../libs/web/asset/tileIso/tileIsoSummary.ts";
 import type { ComposerContext } from "./context.ts";
 
 export class TileIsoSection {

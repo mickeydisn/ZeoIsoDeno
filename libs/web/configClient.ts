@@ -20,6 +20,7 @@ import {
   type ConfigFilter,
   type ConfigListener,
 } from "@iso-engine/config/bus.ts";
+import { affecting } from "@iso-engine/registry/domains.ts";
 import type { ConfigDomainId } from "@iso-engine/config/pipeline.ts";
 import {
   CONFIG_API,
@@ -46,7 +47,7 @@ const url = (domain: ConfigDomainId, name?: string) =>
 export class ConfigClient {
   /** Sent with every write: the changes this page made carry it as `by`. */
   readonly id = crypto.randomUUID().slice(0, 8);
-  private readonly bus = new ConfigBus();
+  private readonly bus = new ConfigBus(affecting);
   private source: EventSource | null = null;
   private lost = false;
 

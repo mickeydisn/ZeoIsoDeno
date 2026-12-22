@@ -1,5 +1,5 @@
 /** Autosaves in 3 rotating slots, game files refused or loaded, on the real rules with a fake store. */
-import { readGameText } from "../../../libs/server/gameRules.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { serialize } from "@iso-engine/game/save.ts";

@@ -89,7 +89,7 @@ Rules (from the AGENT.md files, keep them):
   (a manual world starts from local + server read, never pushes on its own).
 - The map config of the world comes from the world's saved map files
   (`GET /game-world/api/worlds/:name`) instead of the game's default config,
-  when a world name is given. Find how `handlers-init.ts` / `mapGen` get the
+  when a world name is given. Find how `handlersInit.ts` / `mapGen` get the
   config today and add the per-world path.
 - Tests (Deno, pure parts): autoSync off never calls the server; forceSync
   pushes then empties the queue; default options = today's behaviour.
@@ -135,7 +135,7 @@ pure helpers in `libs/engine/world/view.ts` + tests).
   1/3/5), Paint colour, Raise / Lower / Flatten. Keyboard: Esc = Select.
 - Cell panel (right column, replaces "Tile"): every field of `cellDetail`;
   editable colour (input type=color), items (list, remove, add with the asset
-  picker `libs/web/assetPicker.ts`), height, block / frise; "Reset this cell".
+  picker `libs/web/asset/assetPicker.ts`), height, block / frise; "Reset this cell".
 - Sync bar in the header: "N chunks not synced" + **Sync to server** button
   (disabled at 0), result in the status line; warn on page leave when N > 0.
 

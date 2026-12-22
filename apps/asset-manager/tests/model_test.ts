@@ -37,7 +37,7 @@ import {
   formatAssetConf,
   readAssetConfFiles,
   validateAssetConf,
-} from "../../../libs/server/assetConfigFiles.ts";
+} from "../../../libs/server/asset/assetConfigFiles.ts";
 import {
   assetCellName,
   assetImageCells,

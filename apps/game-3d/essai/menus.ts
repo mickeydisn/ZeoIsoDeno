@@ -331,7 +331,7 @@ try {
     const keys = await ev(() => JSON.parse(localStorage.getItem("zeoiso-reglages")!).keys);
     check("la touche choisie est gardée", keys.sac === "KeyI" && keys.construire === "KeyB", keys);
     await ev(() => {
-      const v = document.querySelector<HTMLInputElement>("#zs-volume")!;
+      const v = document.querySelector<HTMLInputElement>("#zs-musicVolume")!;
       v.value = "0.25";
       v.dispatchEvent(new Event("input", { bubbles: true }));
       v.dispatchEvent(new Event("change", { bubbles: true }));
@@ -356,7 +356,7 @@ try {
     await p.waitForSelector(".zm-title:not([hidden])", { timeout: 60000 });
     const after = await ev(() => JSON.parse(localStorage.getItem("zeoiso-reglages")!));
     check("après rechargement : qualité basse gardée", after.quality === "basse", after.quality);
-    check("après rechargement : volume et coupure du son gardés", after.volume === 0.25 && after.muted === true, [after.volume, after.muted]);
+    check("après rechargement : volume et coupure du son gardés", after.musicVolume === 0.25 && after.muted === true, [after.musicVolume, after.muted]);
     const scale2 = await ev(() => getComputedStyle(document.documentElement).getPropertyValue("--zt"));
     check("après rechargement : taille du texte appliquée", Math.abs(Number(scale2) - after.textScale) < 0.001, [scale2, after.textScale]);
     const shadows = await jeu("w.effects.shadows");

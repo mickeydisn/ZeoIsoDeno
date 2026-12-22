@@ -2,10 +2,10 @@
  * Checks and writes the files of the building layers: graphs, 2D kits and buildings (types.ts).
  * `check*`: any JSON -> the config and its problems (none: valid). `format*`: the stable text. Pure.
  */
-import { checkLook } from "../../../asset/voxelBuilding/conf.ts";
+import { checkLook } from "../../voxelBuilding/conf.ts";
 import { compactJson } from "../../../core/compactJson.ts";
 import { isObject } from "../../../core/json.ts";
-import { VOXEL_BUILDING_CONF_VERSION } from "../../../asset/voxelBuilding/conf.ts";
+import { VOXEL_BUILDING_CONF_VERSION } from "../../voxelBuilding/conf.ts";
 import type { BuildingConfig, Phase, TileAsset, TileVariant } from "../types.ts";
 import { pieceInfo, PIECES } from "./pieces.ts";
 import {

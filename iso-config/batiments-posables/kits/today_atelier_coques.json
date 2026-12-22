@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "today",
+  "style": "lowpoly",
+  "description": "Age 9: a great curved hull on its cradle, a robot arm welding, plates (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "atelier_coques"
+  }
+}
