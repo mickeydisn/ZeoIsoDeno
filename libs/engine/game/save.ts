@@ -16,6 +16,7 @@ import { isObject } from "../core/json.ts";
 import type { PathTile } from "./types.ts";
 import { cleanConf } from "./conf.ts";
 import { emptyInventory } from "./inventory.ts";
+import { loadMachines } from "./saveMachines.ts";
 import { STATE_VERSION } from "./state.ts";
 import type {
   Citizen,
@@ -273,7 +274,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     nextId: Math.max(Math.floor(num(r.nextId, "nextId", maxId + 1)), maxId + 1),
     harvested: record(r.harvested, "harvested", (e): e is number | null => e === null || isNum(e), (k) => TILE_KEY.test(k)),
     hits: record(r.hits, "hits", isNum, (k) => TILE_KEY.test(k)),
-    paths: record(r.paths, "paths", (e): e is PathTile => e === true || e === "earth" || e === "stone", (k) => TILE_KEY.test(k)),
+    paths: record(r.paths, "paths", (e): e is PathTile => e === true || e === "earth" || e === "stone" || e === "rail" || e === "erail" || e === "belt", (k) => TILE_KEY.test(k)),
     bridges: {},
     citizens,
     arrivalAt: isNum(r.arrivalAt) ? r.arrivalAt : null,
@@ -306,5 +307,6 @@ export function parse(text: string): { state: GameState | null; problems: string
   // the bridges are tiles of the paths (version 1 saves have none)
   const bridges = record(r.bridges, "bridges", (e): e is true => e === true, (k) => TILE_KEY.test(k));
   for (const k of Object.keys(bridges)) if (state.paths[k]) state.bridges[k] = true;
+  loadMachines(r, state); // machines: belts, wear, fuel
   return { state, problems };
 }

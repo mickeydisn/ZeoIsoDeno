@@ -175,6 +175,7 @@ export function chain(rules: Rules): ChainResult {
     const x = b.workshop?.aux;
     if (x) get(x.item)?.uses.push({ kind: "workshop", label: b.name, perMin: r1((x.n * 60) / b.workshop!.seconds), n: x.n, ref: b.id });
     for (const s of b.cost ?? []) get(s.id)?.uses.push({ kind: "build", label: b.name, perMin: null, n: s.n, ref: b.id });
+    if (b.power?.fuel) get(b.power.fuel.item)?.uses.push({ kind: "workshop", label: b.name, perMin: b.power.fuel.perMin, n: 1, ref: b.id });
     if (b.planter) get(b.planter.item)?.uses.push({ kind: "build", label: `${b.name} (plante)`, perMin: b.planter.perMin, n: 1, ref: b.id });
   }
   for (const r of rules.recipes) {

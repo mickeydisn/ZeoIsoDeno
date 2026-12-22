@@ -62,4 +62,9 @@ export const SETTINGS: { key: string; label: string; unit: string; help: string;
   { key: "arrivalEvery", label: "Habitants suivants", unit: "secondes", help: "Le temps entre deux arrivées.", min: 1, max: 3600, step: 1 },
   { key: "arrivalDistance", label: "Distance d'arrivée", unit: "cases", help: "D'où ils arrivent, au plus loin.", min: 1, max: 200, step: 1 },
   { key: "windowSeconds", label: "Fenêtre des statistiques", unit: "secondes", help: "La « dernière minute » des chiffres.", min: 5, max: 3600, step: 5 },
+  { key: "upgradeBack", label: "Rendu à l'amélioration", unit: "part", help: "Part de l'ancien coût rendue.", min: 0, max: 1, step: 0.05 },
+  { key: "fuelCap", label: "Réserve de combustible", unit: "pièces", help: "Ce qu'un générateur garde.", min: 1, max: 1000, step: 1 },
+  { key: "beltPerMin", label: "Débit d'un tapis", unit: "par minute", help: "Pièces transportées par minute.", min: 1, max: 10000, step: 10 },
+  { key: "beltPower", label: "Courant d'un tapis", unit: "unités", help: "Ce qu'un tapis demande au réseau.", min: 0, max: 100, step: 1 },
+  { key: "trailSteps", label: "Passages pour un sentier", unit: "passages", help: "Vide : l'herbe ne s'use pas.", min: 1, max: 100000, step: 1 },
 ];

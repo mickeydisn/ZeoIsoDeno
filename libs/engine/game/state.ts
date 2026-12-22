@@ -11,22 +11,31 @@
  *
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
-import { improves, kindOf, stockOf, tileOf } from "./roads.ts";
-import type { PathKind, PathTile } from "./types.ts";
+import { kindOf } from "./roads.ts";
 import { regrowFactor } from "./clock.ts";
 import { buildOn, stepRites } from "./building.ts";
 import { cloneForTick } from "./clone.ts";
 import type { Ctx } from "./ctx.ts";
-import { add, canAdd, count, emptyInventory, missing, pay, remove, resize, room } from "./inventory.ts";
+import { add, canAdd, count, emptyInventory, missing, pay, remove, room } from "./inventory.ts";
 import { centerOf, route, tileKey } from "./graph.ts";
 import { bonusOf, regrowOf, stepNurseries, withFarm } from "./nourriture.ts";
-import { offeredPlans, openOrders, stepOrder, updateObjectives } from "./objectives.ts";
+import { stepOrder, updateObjectives } from "./objectives.ts";
 import { buildOf, harvestRuleFor, itemOf, nameOf, postRule, recipeOf, say, unlockOf } from "./rules.ts";
 import { made, prune, unused, used } from "./stats.ts";
-import { applyConf, crewFactor, crewOf, isOff, placesOf, pruneFlow, wantedOf } from "./conf.ts";
+import { applyConf, crewOf, isOff, placesOf, pruneFlow, wantedOf } from "./conf.ts";
 import { bestDepotAny, callCrew, takeJob } from "./jobs.ts";
-import { addTo, amountOf, bridgeLimit, fedEffect, fedFactor, release, takeFrom } from "./walking.ts";
-import { isWorking, workingCount } from "./workshops.ts";
+import { amountOf, fedEffect, fedFactor, release } from "./walking.ts";
+// machines
+import { stepBelts } from "./belts.ts";
+import { stepPower } from "./power.ts";
+import { stepRobots } from "./robots.ts";
+import { reconvert, upgrade } from "./upgrade.ts";
+import { dist, finite, give, placedOf, Refusal } from "./common.ts";
+import { paths } from "./paths.ts";
+import { research, restudy, stepResearch, stopResearch, study, unstudy } from "./research.ts";
+import { choosePlan, dropOrder, refusePlans, takeOrder } from "./orderActions.ts";
+
+export { lessonColour, researchStatus, STUDY_LINE } from "./research.ts";
 import { depotRoom, MAX_STEP, stepCitizens } from "./workers.ts";
 import type {
   Action,
@@ -38,10 +47,8 @@ import type {
   Job,
   Placed,
   Point,
-  ResearchRun,
   Rules,
   Stack,
-  UnlockDef,
   WorldView,
 } from "./types.ts";
 
@@ -104,10 +111,6 @@ function freshState(rules: Rules, options: NewGameOptions): GameState {
 
 // ---------- helpers ----------
 
-const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
-const placedOf = (s: GameState, id: number) => s.placed.find((p) => p.id === id);
-const finite = (...n: unknown[]) => n.every((v) => typeof v === "number" && Number.isFinite(v));
-
 /**
  * The builds the menu offers now: the ones of this age, and the ones a research opened.
  * A build that some research opens is offered only after that research (even if its age came).
@@ -122,47 +125,6 @@ export function availableBuilds(s: GameState, rules: Rules): BuildDef[] {
 export function hitsNeeded(rule: HarvestRule, s: GameState): number {
   const speed = rule.tool && s.tools.includes(rule.tool.item) ? rule.tool.speed : 1;
   return Math.max(1, Math.ceil(rule.hits / speed));
-}
-
-/**
- * The vial the next lesson takes: one lesson takes the colours together, in the proportion of the
- * cost, so it is the colour that is the most behind (the smallest `used / asked`; the first one on a tie).
- */
-export function lessonColour(u: UnlockDef, r: ResearchRun): Stack | null {
-  let best: Stack | null = null;
-  let ratio = Infinity;
-  for (const st of u.cost) {
-    const done = r.fed[st.id] ?? 0;
-    if (done >= st.n) continue;
-    if (done / st.n < ratio) {
-      best = st;
-      ratio = done / st.n;
-    }
-  }
-  return best;
-}
-
-/** The schools that can teach now: built, with their master at work. */
-const teachingSchools = (s: GameState, rules: Rules) =>
-  s.placed.filter((p) => p.built && buildOf(rules, p.build)?.school && isWorking(s, p));
-
-/** Where a research stands, and what it waits for (the colour that is missing, when one is). */
-export function researchStatus(s: GameState, rules: Rules) {
-  const r = s.research;
-  const u = r && unlockOf(rules, r.unlock);
-  if (!r || !u) return null;
-  const next = lessonColour(u, r);
-  const need = u.cost.reduce((n, st) => n + st.n, 0);
-  const fed = u.cost.reduce((n, st) => n + Math.min(st.n, r.fed[st.id] ?? 0), 0);
-  const waiting = next && count(s.inventory, next.id) < 1 && !teachingSchools(s, rules).some((p) => amountOf(p.input, next.id) >= 1)
-    ? { code: "research_wait", vars: { item: nameOf(rules, next.id), n: fed, need } }
-    : null;
-  return { unlock: u.id, fed, need, waiting };
-}
-
-class Refusal {
-  /** `keep`: the refusal still keeps what it learned (the state is not given back untouched). */
-  constructor(readonly code: string, readonly vars: Record<string, string | number> = {}, readonly keep = false) {}
 }
 
 /** An ore that a research still keeps closed. */
@@ -278,17 +240,13 @@ function handle(c: Ctx, a: Action) {
       return choosePlan(c, a.plan);
     case "refusePlans":
       return refusePlans(c);
+    case "upgrade": // machines
+      return upgrade(c, a.id, a.build, a.cells, (id) => availableBuilds(c.s, c.rules).some((b) => b.id === id));
+    case "reconvert":
+      return reconvert(c, a.id, a.into, a.cells, (id) => availableBuilds(c.s, c.rules).some((b) => b.id === id));
     default:
       throw new Refusal("unknown");
   }
-}
-
-/** The bag takes `n` of `item`, or the action is refused. */
-function give(c: Ctx, item: string, n: number) {
-  const r = add(c.s.inventory, c.rules.items, item, n);
-  if (r.left > 0) throw new Refusal("bag_full");
-  c.s.inventory = r.inv;
-  c.events.push({ type: "gain", item, n });
 }
 
 // ---------- harvest ----------
@@ -574,7 +532,7 @@ function stamp(c: Ctx, ids: number[], dx: number, dy: number) {
   for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
   const fresh = tiles.filter((t) => !taken.has(tileKey(t.x, t.y)) && !s.paths[tileKey(t.x, t.y)]);
   // each kind is copied as it is (and paid)
-  for (const kind of ["earth", "planks", "stone"] as const) {
+  for (const kind of ["earth", "planks", "stone", "rail", "erail"] as const) { // a belt is drawn again by hand
     const same = fresh.filter((f) => kindOf(s.paths[tileKey(f.x - dx, f.y - dy)]) === kind);
     if (same.length) paths(c, same, true, kind);
   }
@@ -706,128 +664,13 @@ function dismantle(c: Ctx, id: number) {
   c.events.push({ type: "dismantled", id, build: p.build });
 }
 
-// ---------- paths ----------
-
-/** Wood per tile of water, from the best bridge research; undefined: paths cannot cross water yet. */
-function bridgeCost(s: GameState, rules: Rules): number | undefined {
-  let cost: number | undefined;
-  for (const id of s.unlocks) {
-    const b = unlockOf(rules, id)?.effects.bridge;
-    if (b !== undefined) cost = Math.min(cost ?? b, b);
-  }
-  return cost;
-}
-
-/**
- * Draws or erases path tiles. On water (when the page says which tiles are water, `view.water`)
- * a path needs the bridge research and costs wood per tile of water, given back when the tile is
- * erased. Without `view.water` nothing is water and nothing changes.
- * `kind`: planks and cobbles are paid per tile of land, from the bag then the reserves; half of it
- * comes back when the tile is erased or improved.
- */
-function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "earth") {
-  const { s, rules } = c;
-  if (!Array.isArray(tiles) || !tiles.every((t) => finite(t?.x, t?.y))) throw new Refusal("unknown");
-  const def = rules.settings.pathKinds[kind];
-  if (!def) throw new Refusal("unknown");
-  const taken = new Set<string>();
-  if (on) for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
-  const wet = new Set<string>();
-  if (on && c.view?.water) for (const w of c.view.water(tiles)) wet.add(tileKey(w.x, w.y));
-  let paid = 0; // tiles of land to pay
-  const spent: { id: string; n: number }[] = []; // what the tiles taken off had cost
-  const back = (old: PathTile, k: string) => {
-    const o = rules.settings.pathKinds[kindOf(old)];
-    if (o.item && !s.bridges[k]) addTo(spent, o.item, o.n ?? 0);
-  };
-  let n = 0;
-  let water = 0; // tiles of water laid, or erased
-  for (const t of tiles) {
-    const k = tileKey(t.x, t.y);
-    if (on) {
-      const old = s.paths[k];
-      if (taken.has(k) || !improves(old, kind)) continue;
-      if (old) back(old, k);
-      s.paths[k] = tileOf(kind);
-      if (!old && wet.has(k)) {
-        s.bridges[k] = true;
-        water++;
-      }
-      if (!s.bridges[k]) paid++;
-    } else {
-      if (!s.paths[k]) continue;
-      back(s.paths[k], k);
-      delete s.paths[k];
-      if (s.bridges[k]) {
-        delete s.bridges[k];
-        water++;
-      }
-    }
-    n++;
-  }
-  if (n === 0) throw new Refusal("path_nothing");
-  if (water > 0) {
-    const cost = bridgeCost(s, rules);
-    if (on) {
-      if (cost === undefined) throw new Refusal("need_bridge");
-      if (water > bridgeLimit(s, rules)) throw new Refusal("too_much_water", { n: bridgeLimit(s, rules) });
-      const price = [{ id: "wood", n: water * cost }];
-      const miss = price[0].n > 0 ? missing(s.inventory, price) : null;
-      if (miss) throw new Refusal("not_enough", { item: nameOf(rules, miss.id), need: miss.need, have: miss.have });
-      if (price[0].n > 0) {
-        s.inventory = pay(s.inventory, price)!;
-        used(c, "wood", price[0].n);
-      }
-    } else {
-      // the wood of the bridge comes back to the bag
-      const back = water * (cost ?? 0);
-      if (back > 0) {
-        const r = add(s.inventory, rules.items, "wood", back);
-        if (r.left > 0) throw new Refusal("bag_full");
-        s.inventory = r.inv;
-        unused(c, "wood", back);
-      }
-    }
-  }
-  if (paid > 0 && def.item) {
-    if (s.age < (def.age ?? 0)) throw new Refusal("age_low", { build: say(rules, `ui_path_${kind}`) });
-    const need = paid * (def.n ?? 0), have = stockOf(s, rules, def.item);
-    if (have < need) throw new Refusal("not_enough", { item: nameOf(rules, def.item), need, have });
-    spend(c, def.item, need);
-  }
-  for (const st of spent) {
-    const half = Math.floor(st.n / 2);
-    if (half > 0) {
-      give(c, st.id, half);
-      unused(c, st.id, half);
-    }
-  }
-  c.events.push({ type: "pathChanged", on, n, ...(water ? { water } : {}) });
-}
-
-/** Takes `n` of `item` from the bag, then from the reserves (the caller checked that they are there). */
-function spend(c: Ctx, item: string, n: number) {
-  const { s, rules } = c;
-  const fromBag = Math.min(n, count(s.inventory, item));
-  if (fromBag > 0) s.inventory = pay(s.inventory, [{ id: item, n: fromBag }])!;
-  let left = n - fromBag;
-  for (const p of s.placed) {
-    if (left <= 0) break;
-    if (!p.built || buildOf(rules, p.build)?.role !== "depot") continue;
-    const k = Math.min(left, amountOf(p.store, item));
-    if (k > 0) takeFrom(p.store, item, k);
-    left -= k;
-  }
-  used(c, item, n);
-}
-
 // ---------- depot ----------
 
 /** A reserve or a workshop built and near enough: what the hands can deposit in and take from. */
 function depotOf(c: Ctx, id: number) {
   const p = placedOf(c.s, id);
   const def = p && buildOf(c.rules, p.build);
-  if (!p || !def || !p.built || (def.role !== "depot" && def.role !== "workshop" && def.role !== "school")) throw new Refusal("no_depot");
+  if (!p || !def || !p.built || (def.role !== "depot" && def.role !== "workshop" && def.role !== "school" && !def.power?.fuel)) throw new Refusal("no_depot");
   if (c.s.player && dist(c.s.player, centerOf(p)) > c.rules.settings.tableReach) throw new Refusal("far", { n: c.rules.settings.tableReach });
   return { p, def };
 }
@@ -838,6 +681,7 @@ function deposit(c: Ctx, id: number, item: string, n: number) {
   if (!itemOf(rules, item) || !finite(n) || n <= 0) throw new Refusal("unknown");
   const have = count(s.inventory, item);
   if (have <= 0) throw new Refusal("not_enough", { item: nameOf(rules, item), need: Math.floor(n), have });
+  // a generator takes its fuel
   // a workshop takes only its inputs, up to its input stock; a school takes the vials, up to its stock of each colour;
   // a reserve takes anything, up to its capacity
   let space: number;
@@ -847,11 +691,14 @@ function deposit(c: Ctx, id: number, item: string, n: number) {
   } else if (def.school) {
     if (!rules.unlocks.some((u) => u.cost.some((st) => st.id === item))) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
     space = Math.max(0, def.school.inCap - amountOf(p.input, item));
+  } else if (def.power?.fuel) {
+    if (def.power.fuel.item !== item) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
+    space = Math.max(0, rules.settings.fuelCap - amountOf(p.input, item));
   } else space = depotRoom(p, def);
   const put = Math.min(Math.floor(n), have, space);
   if (put <= 0) throw new Refusal("depot_full", { build: def.name });
   s.inventory = remove(s.inventory, item, put)!;
-  const list = def.workshop || def.school ? p.input : p.store;
+  const list = def.workshop || def.school || def.power?.fuel ? p.input : p.store;
   const slot = list.find((x) => x.id === item);
   if (slot) slot.n += put;
   else list.push({ id: item, n: put });
@@ -862,7 +709,7 @@ function take(c: Ctx, id: number, item: string, n: number) {
   const { s, rules } = c;
   const { p, def } = depotOf(c, id);
   if (!itemOf(rules, item) || !finite(n) || n <= 0) throw new Refusal("unknown");
-  const taking = def.school ? p.input : p.store; // a school gives its vials back
+  const taking = def.school || def.power?.fuel ? p.input : p.store; // a school gives its vials back, a generator its fuel
   const slot = taking.find((x) => x.id === item);
   if (!slot || slot.n <= 0) throw new Refusal("depot_empty", { item: nameOf(rules, item) });
   const got = Math.min(Math.floor(n), slot.n, room(s.inventory, rules.items, item));
@@ -870,224 +717,11 @@ function take(c: Ctx, id: number, item: string, n: number) {
   s.inventory = add(s.inventory, rules.items, item, got).inv;
   slot.n -= got;
   if (slot.n <= 0) {
-    if (def.school) p.input = p.input.filter((x) => x !== slot);
+    if (def.school || def.power?.fuel) p.input = p.input.filter((x) => x !== slot);
     else p.store = p.store.filter((x) => x !== slot);
   }
   c.events.push({ type: "taken", id, item, n: got });
   c.events.push({ type: "gain", item, n: got });
-}
-
-// ---------- research ----------
-
-/** The most research waiting in the line. */
-export const STUDY_LINE = 5;
-
-/** Does a research start now? (its needs are done, and the age is there.) Says why not. */
-function startRefusal(c: Ctx, u: UnlockDef): Refusal | null {
-  const { s, rules } = c;
-  for (const need of u.needs ?? []) {
-    if (!s.unlocks.includes(need)) return new Refusal("needs_first", { name: u.name, need: unlockOf(rules, need)?.name ?? need });
-  }
-  if (u.age !== undefined && s.age < u.age) return new Refusal("research_age", { name: u.name, n: u.age });
-  return null;
-}
-
-function research(c: Ctx, id: string) {
-  const { s, rules } = c;
-  const u = unlockOf(rules, id);
-  if (!u) throw new Refusal("unknown");
-  if (s.unlocks.includes(id)) throw new Refusal("researched", { name: u.name });
-  const no = startRefusal(c, u);
-  if (no) throw no;
-  if (s.research?.unlock === id) throw new Refusal("researching", { name: u.name });
-  // the research running is put aside with the pieces it used: it goes on from there later (nothing is lost)
-  if (s.research && Object.keys(s.research.fed).length) (s.kept ??= {})[s.research.unlock] = s.research.fed;
-  s.studies = s.studies.filter((x) => x !== id);
-  begin(c, id);
-}
-
-/** Starts a research: it goes on from the pieces it had already used when it was put aside. */
-function begin(c: Ctx, id: string) {
-  const { s } = c;
-  s.research = { unlock: id, fed: s.kept?.[id] ?? {}, acc: 0 };
-  if (s.kept) delete s.kept[id];
-  c.events.push({ type: "researchStarted", unlock: id });
-}
-
-/**
- * Is this line of waiting researches in a good order? Each one needs researches done, or running,
- * or earlier in the line. Gives the first one that is not, with what it lacks.
- */
-function lineProblem(s: GameState, rules: Rules, line: string[]): Refusal | null {
-  const known = new Set([...s.unlocks, ...(s.research ? [s.research.unlock] : [])]);
-  for (const id of line) {
-    const u = unlockOf(rules, id)!;
-    for (const need of u.needs ?? []) {
-      if (!known.has(need)) return new Refusal("needs_first", { name: u.name, need: unlockOf(rules, need)?.name ?? need });
-    }
-    known.add(id);
-  }
-  return null;
-}
-
-/** Puts a research in the line of the next ones. With nothing running, it simply starts. */
-function study(c: Ctx, id: string) {
-  const { s, rules } = c;
-  const u = unlockOf(rules, id);
-  if (!u) throw new Refusal("unknown");
-  if (s.unlocks.includes(id)) throw new Refusal("researched", { name: u.name });
-  if (s.research?.unlock === id || s.studies.includes(id)) throw new Refusal("study_twice", { name: u.name });
-  if (!s.research && !s.studies.length) return research(c, id);
-  if (s.studies.length >= STUDY_LINE) throw new Refusal("study_full", { n: STUDY_LINE });
-  if (u.age !== undefined && s.age < u.age) throw new Refusal("research_age", { name: u.name, n: u.age });
-  const line = [...s.studies, id];
-  const no = lineProblem(s, rules, line);
-  if (no) throw no;
-  s.studies = line;
-}
-
-/** Takes a research out of the line: it had used nothing, so nothing is lost. */
-function unstudy(c: Ctx, index: number) {
-  const { s, rules } = c;
-  if (!finite(index) || !s.studies[index]) throw new Refusal("unknown");
-  const line = s.studies.filter((_, i) => i !== index);
-  const no = lineProblem(s, rules, line);
-  if (no) throw new Refusal("study_needed", { name: unlockOf(rules, s.studies[index])?.name ?? "" });
-  s.studies = line;
-}
-
-/** Changes the place of a research in the line, as long as every one still comes after what it needs. */
-function restudy(c: Ctx, from: number, to: number) {
-  const { s, rules } = c;
-  if (!finite(from, to) || !s.studies[from] || to < 0 || to >= s.studies.length) throw new Refusal("unknown");
-  const line = [...s.studies];
-  const [one] = line.splice(from, 1);
-  line.splice(to, 0, one);
-  const no = lineProblem(s, rules, line);
-  if (no) throw no;
-  s.studies = line;
-}
-
-/**
- * Stops the research running. The vials it had used are kept with it (`kept`): choosing it again goes on
- * from there. Nothing is given back to the bag, nothing is lost, and the bag never has to have room.
- */
-function stopResearch(c: Ctx) {
-  const { s } = c;
-  const r = s.research;
-  if (!r) throw new Refusal("unknown");
-  if (Object.keys(r.fed).length) (s.kept ??= {})[r.unlock] = r.fed;
-  s.research = null;
-}
-
-/** The next research of the line that can start, or nothing. */
-function startNext(c: Ctx) {
-  const { s, rules } = c;
-  for (const id of s.studies) {
-    const u = unlockOf(rules, id);
-    if (!u || s.unlocks.includes(id)) {
-      s.studies = s.studies.filter((x) => x !== id);
-      return startNext(c);
-    }
-    if (startRefusal(c, u)) continue;
-    s.studies = s.studies.filter((x) => x !== id);
-    begin(c, id);
-    return;
-  }
-}
-
-/**
- * The research learns for `dt` seconds. A lesson takes one vial of the colour that is the most behind
- * (so the colours go together, in the proportion of the cost). The teachers add up: Ama, who takes
- * the vial from the bag (one per `teachSeconds`), and every school at work, which takes it from its
- * own stock (one per its `school.seconds`). A colour that nobody has stops the lesson.
- */
-function stepResearch(c: Ctx, dt: number) {
-  const { s, rules } = c;
-  if (!s.research && s.studies.length) startNext(c);
-  const r = s.research;
-  if (!r) return;
-  const u = unlockOf(rules, r.unlock);
-  if (!u) {
-    s.research = null;
-    return;
-  }
-  const teach = rules.settings.teachSeconds;
-  r.acc = Math.min(Math.max(0, r.acc), 1);
-  for (let left = dt; left > 1e-9;) {
-    const col = lessonColour(u, r);
-    if (!col) break;
-    const schools = teachingSchools(s, rules).filter((p) => amountOf(p.input, col.id) >= 1);
-    const bag = count(s.inventory, col.id) >= 1;
-    const rate = (bag ? 1 / teach : 0) + schools.reduce((n, p) => n + crewFactor(workingCount(s, p)) / buildOf(rules, p.build)!.school!.seconds, 0);
-    if (rate <= 0) break; // the colour is missing: the lesson stops
-    const toNext = (1 - r.acc) / rate;
-    if (toNext > left + 1e-12) {
-      r.acc += rate * left;
-      break;
-    }
-    left -= toNext;
-    r.acc = 0;
-    // the vial comes from a school first (the fullest), else from the bag
-    const from = [...schools].sort((a, b) => amountOf(b.input, col.id) - amountOf(a.input, col.id) || a.id - b.id)[0];
-    if (from) from.input = from.input.map((x) => x.id === col.id ? { id: x.id, n: x.n - 1 } : x).filter((x) => x.n > 0);
-    else s.inventory = remove(s.inventory, col.id, 1)!;
-    used(c, col.id, 1, from?.id);
-    r.fed[col.id] = (r.fed[col.id] ?? 0) + 1;
-  }
-  if (lessonColour(u, r)) return;
-  s.research = null;
-  learn(c, u);
-  startNext(c);
-}
-
-/** A research is known: by the work of the village, or given by a plan of the capsule. */
-function learn(c: Ctx, u: UnlockDef) {
-  const { s } = c;
-  s.unlocks.push(u.id);
-  if (s.kept) delete s.kept[u.id];
-  // after a plan of the capsule, a smaller bag researched later never shrinks the bigger one
-  if (u.effects.bag !== undefined && (!s.ordersDone || u.effects.bag > s.inventory.size)) s.inventory = resize(s.inventory, u.effects.bag);
-  c.events.push({ type: "unlocked", unlock: u.id, builds: u.effects.builds ?? [] });
-}
-
-// ---------- orders of the capsule ----------
-
-function takeOrder(c: Ctx, id: string) {
-  const { s, rules } = c;
-  if (s.offer && offeredPlans(s, rules).length) throw new Refusal("order_choose");
-  if (s.order) throw new Refusal("order_busy");
-  if (!openOrders(s, rules).some((o) => o.id === id)) throw new Refusal("order_unknown");
-  s.order = { id, held: 0 };
-}
-
-function dropOrder(c: Ctx) {
-  if (!c.s.order) throw new Refusal("order_none");
-  delete c.s.order;
-}
-
-/** No plan is wanted: they all stay to be researched the normal way. */
-function refusePlans(c: Ctx) {
-  const n = offeredPlans(c.s, c.rules).length;
-  if (!n) throw new Refusal("plan_unknown");
-  delete c.s.offer;
-  c.s.plansRefused = (c.s.plansRefused ?? 0) + n;
-}
-
-/**
- * The plan chosen is known at once, whatever its age and the researches it needs. It leaves the
- * line of the next researches; if it was the one running, the next one starts.
- */
-function choosePlan(c: Ctx, id: string) {
-  const { s, rules } = c;
-  const u = unlockOf(rules, id);
-  if (!u || !offeredPlans(s, rules).includes(id)) throw new Refusal("plan_unknown");
-  delete s.offer;
-  s.studies = s.studies.filter((x) => x !== id);
-  const running = s.research?.unlock === id;
-  if (running) s.research = null;
-  learn(c, u);
-  if (running) startNext(c);
 }
 
 /** A fed village: when the meal is due and there is enough of the food in the reserves, the village eats it. */
@@ -1134,8 +768,11 @@ function tick(c: Ctx, dt: number) {
     stepResearch(c, step);
     stepMeal(c);
     stepRites(c, step);
+    stepPower(c, step); // machines: fuel, then belts and robots after the people
     stepNurseries(c, step, fedFactor(s, rules));
     stepCitizens(c, step);
+    stepRobots(c, step);
+    stepBelts(c, step);
     stepOrder(c, step);
     prune(s, rules);
     pruneFlow(s, rules);

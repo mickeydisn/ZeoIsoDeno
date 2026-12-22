@@ -12,6 +12,9 @@ import { centerOf, tileKey } from "./graph.ts";
 import { buildOf, postRule } from "./rules.ts";
 import { perMinute } from "./stats.ts";
 import { placesOf, trafficAt, wantedOf } from "./conf.ts";
+import { type BeltFlow, beltFlows, generatorWhy, jamWhy, nextVein } from "./flowsMachines.ts";
+import { powerWhy } from "./power.ts";
+import { robotsOf } from "./robots.ts";
 import { depotRoom, postsFactor, stockTotal } from "./walking.ts";
 import { workshopWhy } from "./workshops.ts";
 import type { BuildDef, ExtractorDef, GameState, Placed, Point, Rules, Stack, WorldView, Why } from "./types.ts";
@@ -48,6 +51,8 @@ export interface BuildingFlow {
   workshop?: { input: Stack[]; output: Stack[]; progress: number };
   /** Post: the pieces still to take around it, and the minutes they last at the post's pace (null: never ends). */
   left?: { pieces: number; minutes: number };
+  /** Post on a vein: the nearest vein out of its reach, for when this one is empty. */
+  next?: { x: number; y: number; distance: number };
   /** Relay: how many carriers work from it. */
   porters?: number;
   /** Relay: the deliveries of its carriers per minute, and the pieces per delivery (last minute). */
@@ -96,7 +101,7 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 /**
  * `view` (optional) lets a mine tell what is left under it: without it `left` is absent.
  */
-export function flows(s: GameState, rules: Rules, view?: WorldView): { items: ItemFlow[]; buildings: BuildingFlow[]; tiles: Record<string, number> } {
+export function flows(s: GameState, rules: Rules, view?: WorldView): { items: ItemFlow[]; buildings: BuildingFlow[]; tiles: Record<string, number>; belts?: BeltFlow[] } {
   const buildings = s.placed.map((p) => buildingFlow(s, rules, p, view));
   const items: ItemFlow[] = rules.items.filter((i) => !i.tool).map((i) => {
     let stock = count(s.inventory, i.id);
@@ -122,7 +127,7 @@ export function flows(s: GameState, rules: Rules, view?: WorldView): { items: It
     const n = Math.round(trafficAt(s, rules, k) * 10) / 10;
     if (n >= 0.1 && s.paths[k]) tiles[k] = n;
   }
-  return { items, buildings, tiles };
+  return { items, buildings, tiles, ...(s.belts ? { belts: beltFlows(s, rules) } : {}) };
 }
 
 /** The item a depot holds most of (the first one on a tie), or null when it is empty. */
@@ -140,8 +145,12 @@ export function majorityOf(p: Placed): string | null {
 
 /** How many people work at the building and how many are wanted; "crew_short" when the missing ones cannot come (everyone has a job). */
 function buildingFlow(s: GameState, rules: Rules, p: Placed, view?: WorldView): BuildingFlow {
-  const f = buildingFlowCore(s, rules, p, view);
+  const core = buildingFlowCore(s, rules, p, view);
   const def = buildOf(rules, p.build);
+  // machines: a warning that does not stop the building (short of power, a jam at its door)
+  const warn = core.status === "ok" && !core.why ? powerWhy(s, rules, p) ?? jamWhy(s, rules, p) : null;
+  const next = def?.extractor?.vein && p.built && view?.near ? nextVein(s, rules, p, def.extractor, view) : null;
+  const f: BuildingFlow = { ...core, ...(warn ? { why: warn } : {}), ...(next ? { next } : {}) };
   if (!def || !p.built || placesOf(def) < 1) return f;
   const workers = s.citizens.filter((z) => z.job === p.id).length, wanted = wantedOf(def, p);
   const out: BuildingFlow = { ...f, workers, wanted };
@@ -171,6 +180,10 @@ function buildingFlowCore(s: GameState, rules: Rules, p: Placed, view?: WorldVie
   const stopped = (why: Why): BuildingFlow => ({ ...base, status: "blocked", why });
   if (p.conf?.off) return stopped({ code: "switched_off" }); // the player turned it off
   const ok: BuildingFlow = { ...base, status: "ok", why: null };
+  const dark = powerWhy(s, rules, p); // machines
+  if (dark?.code === "no_power") return stopped(dark);
+  const empty = generatorWhy(rules, p);
+  if (empty) return stopped(empty);
   if (def?.role === "post") {
     // no plant to take: say so first (the worker, if any, waits or has left)
     if (p.empty) return stopped({ code: p.empty, vars: { item: rules.items.find((i) => i.id === def.extractor?.item)?.name ?? "" } });
@@ -197,7 +210,7 @@ function buildingFlowCore(s: GameState, rules: Rules, p: Placed, view?: WorldVie
   }
   if (def?.role === "relay") {
     // a relay works when carriers are posted to it; the first idle citizen tells why not
-    const n = s.citizens.filter((z) => z.job === p.id).length;
+    const n = def.robots ? robotsOf(s, p.id) : s.citizens.filter((z) => z.job === p.id).length;
     if (n === 0) return stopped(s.citizens.find((z) => z.job === null && z.why)?.why ?? { code: "no_citizen" });
     // the deliveries of its carriers in the last minute
     const mine = (s.trips ?? []).filter((t) => t.relay === p.id && t.t >= s.time - rules.settings.windowSeconds);

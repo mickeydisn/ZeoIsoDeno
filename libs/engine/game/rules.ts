@@ -12,6 +12,7 @@
  */
 import { isObject } from "../core/json.ts";
 import { PATH_KINDS } from "./roads.ts";
+import { checkMachineLinks, checkMachines, checkMachineSettings } from "./rulesMachines.ts";
 import {
   type AgeDef,
   type BuildDef,
@@ -115,6 +116,11 @@ export const DEFAULT_SETTINGS: Settings = {
   monthNames: ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"],
   seasonNames: ["Printemps", "Été", "Automne", "Hiver"],
   names: ["Ama", "Tolo"],
+  // machines
+  upgradeBack: 0.5,
+  fuelCap: 10,
+  beltPerMin: 480,
+  beltPower: 1,
 };
 
 const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "school", "nursery", "decor", "other"];
@@ -122,7 +128,7 @@ const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "
 // ---------- small readers ----------
 
 
-class Reader {
+export class Reader {
   problems: string[] = [];
 
   bad(where: string, why: string) {
@@ -230,7 +236,9 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       names: Array.isArray(s.names) && s.names.length && s.names.every((n) => typeof n === "string" && n)
         ? s.names as string[]
         : (r.bad("settings.names", "expected a list of names"), [...d.names]),
+      upgradeBack: d.upgradeBack, fuelCap: d.fuelCap, beltPerMin: d.beltPerMin, beltPower: d.beltPower, // machines
     };
+    checkMachineSettings(r, s, rules.settings, d);
   } else r.bad("settings", "missing");
 
   // ages
@@ -382,6 +390,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     if (e.appeal !== undefined) b.appeal = r.num(e.appeal, `${w}.appeal`, 1, 1, 100);
     if (e.needWater !== undefined) b.needWater = e.needWater === true;
     if (e.salvage !== undefined) b.salvage = r.stacks(e.salvage, `${w}.salvage`, itemIds);
+    checkMachines(r, e, w, b, itemIds);
     if (role === "school" && !b.school) r.bad(w, "a school needs `school`");
     if (b.school && role !== "school") r.bad(w, "`school` belongs to the role \"school\"");
     if (role === "home" || role === "house") {
@@ -623,6 +632,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
 
   checkNoDeadEnd(r, rules);
   checkKnowledgeCircle(r, rules);
+  checkMachineLinks(r, rules); // machines: the names and the texts of upgrades and power
   return { rules, problems: r.problems };
 }
 
@@ -871,6 +881,16 @@ function inline(v: unknown): string {
   return entries.length ? `{ ${entries.map(([k, e]) => `${JSON.stringify(k)}: ${inline(e)}`).join(", ")} }` : "{}";
 }
 
+/** The machine settings and path kinds that are still the default are not written: an old file stays the same. */
+function writtenSettings(set: Rules["settings"]): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...set };
+  for (const key of ["upgradeBack", "fuelCap", "beltPerMin", "beltPower"] as const) if (set[key] === DEFAULT_SETTINGS[key]) delete out[key];
+  const kinds: Record<string, unknown> = { ...set.pathKinds };
+  for (const k of ["rail", "erail", "belt"] as const) if (JSON.stringify(set.pathKinds[k]) === JSON.stringify(PATH_KINDS[k])) delete kinds[k];
+  out.pathKinds = kinds;
+  return out;
+}
+
 /** The stable text of a rules file. Lists of rules are one entry per line. */
 export function formatRules(rules: Rules): string {
   const body: Record<string, unknown> = {
@@ -878,7 +898,7 @@ export function formatRules(rules: Rules): string {
     description: rules.description,
     age: rules.age,
     ages: rules.ages,
-    settings: rules.settings,
+    settings: writtenSettings(rules.settings),
     items: rules.items,
     recipes: rules.recipes,
     harvest: rules.harvest.map((h) => ({
@@ -918,6 +938,11 @@ export function formatRules(rules: Rules): string {
       rite: b.rite,
       appeal: b.appeal,
       salvage: b.salvage,
+      power: b.power,
+      pole: b.pole,
+      robots: b.robots,
+      upgrades: b.upgrades,
+      reconvert: b.reconvert,
     })),
     objectives: rules.objectives,
     unlocks: rules.unlocks,
