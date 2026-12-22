@@ -179,7 +179,7 @@ let dragging = false;
 function autoRender() {
   clearTimeout(autoT);
   autoT = setTimeout(() => {
-    if (playing || dragging) return;
+    if (dragging) return;
     renderSheet();
   }, 300);
 }
@@ -428,31 +428,31 @@ const charSummary = () =>
 
 function markPreset(k: string) {
   currentPreset = k;
+  presetSel.value = k;
   charSummary();
-  document
-    .querySelectorAll<HTMLButtonElement>("#presets button")
-    .forEach((b) => b.classList.toggle("on", b.textContent === k));
 }
 
+/** Switch animation: its 4 frames and its effects; the sheet follows, playing or not. */
+function setPreset(k: string) {
+  markPreset(k);
+  applyPresetOverlays(k);
+  frames = presets[k]();
+  syncOverlays();
+  if (!playing) {
+    load(frames[cur]);
+    syncInputs();
+  }
+  autoRender();
+}
+
+const presetSel = $("#preset") as HTMLSelectElement;
 PRESET_GROUPS.forEach(([title, list]) => {
-  const d = document.createElement("div");
-  d.className = "grp";
-  d.innerHTML = `<span>${title}</span>`;
-  list.forEach((k) =>
-    mk(d, k, () => {
-      markPreset(k);
-      applyPresetOverlays(k);
-      frames = presets[k]();
-      syncOverlays();
-      if (!playing) {
-        load(frames[cur]);
-        syncInputs();
-      }
-      autoRender();
-    })
-  );
-  $("#presets").appendChild(d);
+  const og = document.createElement("optgroup");
+  og.label = title;
+  list.forEach((k) => og.append(new Option(k, k)));
+  presetSel.append(og);
 });
+presetSel.onchange = () => setPreset(presetSel.value);
 
 $("#copyPrev").onclick = () => {
   if (playing) return;
@@ -644,11 +644,18 @@ function setSpecies(name: string) {
 }
 
 const speciesSel = $("#species") as HTMLSelectElement;
-for (const [kind, label] of [["human", "Humans"], ["animal", "Animals"]]) {
+/** The menu's group: the new characters have a body of their own (sculpted or built). */
+const speciesGroup = (n: string) =>
+  SPECIES[n]?.body
+    ? "New characters"
+    : species.kindOf(n) === "human"
+    ? "Humans"
+    : "Animals";
+for (const label of ["New characters", "Humans", "Animals"]) {
   const og = document.createElement("optgroup");
   og.label = label;
   species.names
-    .filter((n) => species.kindOf(n) === kind)
+    .filter((n) => speciesGroup(n) === label)
     .forEach((n) => og.append(new Option(n, n)));
   speciesSel.append(og);
 }
@@ -876,13 +883,12 @@ function renderFrames() {
 }
 
 function renderSheet() {
-  if (playing) $("#play").click();
   tc.detach();
   const result = renderFrames();
   updMarks();
   fx.invalidate();
   showFx(frames[cur]);
-  if (sel) tc.attach(joints[sel]);
+  if (sel && !playing && !stackState.on) tc.attach(joints[sel]);
 
   const im = $("#sheet") as HTMLImageElement;
   im.src = result.canvas.toDataURL("image/png");
