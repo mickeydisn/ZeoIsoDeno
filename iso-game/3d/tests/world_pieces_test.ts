@@ -55,7 +55,7 @@ Deno.test("fusion: quiet far chunks are drawn as one mesh, a changed one comes b
   const chunks: FusionChunk[] = [0, 64].map((x) => {
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
     group.add(ground);
-    return { x, y: 0, shown: 4, dirty: false, ground, plants: null };
+    return { x, y: 0, shown: 4, dirty: false, ground, plants: null, box: new THREE.Box3().setFromObject(ground) };
   });
   fusion.update(chunks, 0);
   fusion.update(chunks, 1);
