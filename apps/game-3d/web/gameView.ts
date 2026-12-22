@@ -23,6 +23,7 @@ import type { ChunkWorld, PlantRef } from "@iso-game/3d/chunks.ts";
 import { footprintSize } from "@iso-game/3d/placeable.ts";
 import { isOre } from "@iso-game/3d/flora.ts";
 import type { Mode, Scene3D } from "@iso-game/3d/scene.ts";
+import { Sailor } from "./sailor.ts";
 import { sortBag } from "../../../libs/web/gameUi/bagLogic.ts";
 import { Hotbar, PATH } from "../../../libs/web/gameUi/hotbar.ts";
 import { actionOf, FIXED_KEYS, keyName, liveKeys } from "../../../libs/web/gameUi/settings.ts";
@@ -105,6 +106,7 @@ export class GameView {
   private tips: Tips;
   private guide: GuideSpot;
   private soundScape: SoundScape;
+  private sailor: Sailor;
   private tool: Tool | null = null;
   /** "The same one next to it" (extend.ts). */
   private extending: Help = { from: null };
@@ -146,6 +148,7 @@ export class GameView {
     this.canvas = host.querySelector("canvas")!;
     this.fx = new PlantFx(this.world);
     this.works = new Works(scene);
+    this.sailor = new Sailor(scene);
     this.aiming = new Aiming(scene, this.canvas);
     this.route = new RouteTool(this.works);
     this.guide = new GuideSpot(scene, this.canvas, this.aiming);
@@ -267,6 +270,8 @@ export class GameView {
     this.scene.player.setView("top");
     if (s.state.player) {
       const k = this.world.tileShift / 2;
+      // aboard: the boat first, or the player would be put ashore
+      this.sailor.update(s.state);
       this.scene.player.spawn(s.state.player.x + k, s.state.player.y + k);
     }
     this.syncTaken();
@@ -707,8 +712,8 @@ export class GameView {
   }
 
   /** The player asks something of the rules. */
-  private act(a: Action): void {
-    this.session?.dispatch(a);
+  private act(a: Action): GameEvent[] {
+    return this.session?.dispatch(a) ?? [];
   }
 
   /** What the rules answered: the page draws it. */
@@ -803,6 +808,7 @@ export class GameView {
       hud.setClock(clockText(k, rules.settings), k.hour / 24, k.season, sunText(k));
     }
     this.fx.update(dt);
+    this.sailor.update(s && this.prev === "player" ? s.state : null);
     this.scene.player.top.viewHeight = this.canvas.clientHeight || 720;
     if (!s || !hud || !rules || this.prev !== "player") return;
     const pl = this.scene.player, k = this.world.tileShift / 2;
@@ -937,6 +943,7 @@ export class GameView {
       } else if (action === "pipette") this.pipette();
       else if (action === "etendre") this.extend();
       else if (action === "sac") this.hud?.togglePanel();
+      else if (action === "bateau" && this.session) this.sailor.toggle(this.session.state, (a) => this.act(a), (text) => this.hud?.message(text, "info"));
       else if (action === "construire") {
         this.setTool(null);
         this.hud?.toggleBuilds();

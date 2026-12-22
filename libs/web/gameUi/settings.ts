@@ -76,6 +76,7 @@ export const ACTIONS: readonly ActionDef[] = [
   act("Se déplacer", "droite", "KeyD", "Aller à droite"),
   act("Se déplacer", "courir", "ShiftLeft", "Courir"),
   act("Se déplacer", "sauter", "Space", "Sauter"),
+  act("Se déplacer", "bateau", "KeyV", "Monter en bateau, débarquer"),
   act("Construire", "construire", "KeyB", "Liste des bâtiments"),
   act("Construire", "sentier", "KeyC", "Tracer un sentier"),
   act("Construire", "tourner", "KeyR", "Tourner, autre coude"),
