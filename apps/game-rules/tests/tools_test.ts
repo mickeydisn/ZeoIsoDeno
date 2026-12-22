@@ -1,10 +1,10 @@
 /** Tools by age: a better tool is faster and has its extra, old saves load, posts can be given tools. */
 import { assert, assertEquals } from "@std/assert";
-import { checkRules } from "../rules.ts";
-import { newGame, reduce } from "../state.ts";
-import { parse, serialize } from "../save.ts";
-import { bestTool, gearFactor, gesture, hammerFactor, postFamily, postOffer } from "../tools.ts";
-import { readGameText } from "../../../server/rules/gameRules.ts";
+import { checkRules } from "../../../libs/engine/game/rules.ts";
+import { newGame, reduce } from "../../../libs/engine/game/state.ts";
+import { parse, serialize } from "../../../libs/engine/game/save.ts";
+import { bestTool, gearFactor, gesture, hammerFactor, postFamily, postOffer } from "../../../libs/engine/game/tools.ts";
+import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
 const { rules, problems } = checkRules(JSON.parse(await readGameText()));
 const ruleOf = (label: string | undefined, sheet: string) => rules.harvest.find((h) => h.sheet === sheet && h.label === label)!;
