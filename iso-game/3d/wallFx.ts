@@ -15,6 +15,7 @@
 import * as THREE from "three";
 import { BUMP_GLSL } from "../../libs/3d/look/light.ts";
 import { MATERIALS } from "@iso-engine/generator/voxelBuilding/materials.ts";
+import { WORKS_PATTERNS } from "./wallFxWorks.ts";
 
 const VARYINGS = /* glsl */ `
 varying vec3 vWallWorld;
@@ -295,6 +296,7 @@ const FRAGMENT = /* glsl */ `
       c *= 0.92 + 0.16 * wNoise(uv * vec2(5.0, 2.0) + roll * 5.0);
       wH = 0.014 * crease * mid;
     }
+${WORKS_PATTERNS}
     diffuseColor.rgb = c;
   }
 `;

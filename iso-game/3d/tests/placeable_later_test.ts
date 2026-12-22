@@ -2,6 +2,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { footprintSize, placeable, variantOf } from "../placeable.ts";
 import { LATER } from "../placeables/index.ts";
+import { WORKS_MOVING } from "@iso-engine/generator/voxelBuilding/kits/works_moving.ts";
 
 const at = { x: 0, y: 0, r: 0 };
 const triangles = (id: string, seed: number, fill?: number): number => placeable(id, { ...at, seed, fill }).index.length / 3;
@@ -46,4 +47,15 @@ Deno.test("later ages: the launch pad rises in five stages, the rocket fits one 
   for (let i = 1; i < sizes.length; i++) assert(sizes[i] > sizes[i - 1], `stage ${i + 1}: ${sizes}`);
   assert(stages[1] > stages[0] + 1.5, `the tower goes up: ${stages}`);
   assertEquals(footprintSize("fusee"), { w: 0, h: 0 });
+});
+
+Deno.test("later ages: wheels, blades, gears and the oil pump are moving parts", () => {
+  for (const id of Object.keys(WORKS_MOVING)) {
+    for (let seed = 1; seed <= 6; seed++) {
+      const moving = placeable(id, { ...at, seed, split: true }).moving ?? [];
+      assertEquals(moving.length, WORKS_MOVING[id].parts.length, id);
+      for (const m of moving) assert(m.index.length > 0, `${id}: an empty moving part`);
+    }
+  }
+  assert(placeable("puits_petrole", { ...at, seed: 1, split: true }).moving![0].swing);
 });

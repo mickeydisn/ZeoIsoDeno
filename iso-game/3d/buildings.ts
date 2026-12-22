@@ -145,6 +145,8 @@ export interface MovingMesh {
   pivot: [number, number, number];
   axis: [number, number, number];
   speed: number;
+  /** Given: the part rocks by this angle (radians) instead of going round. */
+  swing?: number;
   positions: Float32Array;
   normals: Float32Array;
   colors: Float32Array;

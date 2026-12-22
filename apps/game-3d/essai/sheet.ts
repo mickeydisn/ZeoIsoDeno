@@ -1,6 +1,6 @@
 /**
  * Contact sheet of buildings, without the game: one picture with every asked building at `px` pixels a tile.
- *   deno run -A --no-lock sheet.ts <port> <out.png> <id,id,...|all> [px] [columns]
+ *   deno run -A --no-lock sheet.ts <port> <out.png> <id[@fill],...|all> [px] [columns]
  * The page (sheet_page.ts) is bundled from THIS copy of the repository and served on the port for the shot.
  */
 import { launch } from "./lib.ts";

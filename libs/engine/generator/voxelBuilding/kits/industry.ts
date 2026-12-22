@@ -2,7 +2,7 @@
  * The "industry" kit (age 6, the machine age): red brick, cast iron, riveted
  * boilers, tall chimneys. One big object per workshop; `fill` grows the output heap.
  */
-import { box, chimney, crate, cyl, disc, flywheel, gear, hall, heaped, lumps, type Piece, pieceArchetype, pipe, rod, smoke, windows, yard } from "./works_parts.ts";
+import { part, box, chimney, crate, cyl, disc, flywheel, gear, hall, heaped, lumps, type Piece, pieceArchetype, pipe, rod, smoke, windows, yard } from "./works_parts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 
 /** A riveted boiler lying along x, on two brick cradles. */
@@ -18,18 +18,18 @@ function boiler(x: number, y: number, z: number, len: number, r: number, role = 
 }
 
 const gearworks: Piece = (rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "earth"),
   ...hall(-0.55, -0.85, 1.6, 0.85, 0.62),
   ...chimney(0.75, -1.05, 1.55, rng),
   // two big meshing gears on stands: the sign of the shop
-  cyl("ironB", 0.2, 0.12, -0.55, 0.45, 0, 8), ...gear(-0.55, 0.45, 0.12, 0.7, 14, "brass", 0.14),
-  cyl("ironB", 0.14, 0.2, 0.5, 0.2, 0, 8), ...gear(0.5, 0.2, 0.2, 0.46, 10, "steel", 0.12, 0.3),
+  cyl("ironB", 0.2, 0.12, -0.55, 0.45, 0, 8), ...part(1, gear(-0.55, 0.45, 0.12, 0.7, 14, "brass", 0.14)),
+  cyl("ironB", 0.14, 0.2, 0.5, 0.2, 0, 8), ...part(2, gear(0.5, 0.2, 0.2, 0.46, 10, "steel", 0.12, 0.3)),
   box("plank", 0.8, 0.7, 0.08, 0.85, 0.95, 0),
   ...heaped(8, fill, (i) => gear(0.63 + (i % 2) * 0.44, 0.78 + (Math.floor(i / 2) % 2) * 0.34, 0.08 + Math.floor(i / 4) * 0.09, 0.18, 8, i % 2 ? "steel" : "steelB", 0.07, i)),
 ];
 
 const pipeworks: Piece = (rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "earth"),
   ...hall(-0.6, -0.9, 1.5, 0.8, 0.6),
   ...chimney(0.55, -1.05, 1.4, rng),
   // a great loop of copper pipe standing in front, like the shop's sign
@@ -48,7 +48,7 @@ const pipeworks: Piece = (rng, _hr, fill) => [
 ];
 
 const boilershop: Piece = (rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "earth"),
   ...hall(-0.65, -0.95, 1.45, 0.75, 0.62),
   ...chimney(0.9, -1.1, 1.7, rng, 0.14),
   // one huge riveted boiler being built
@@ -62,14 +62,14 @@ const boilershop: Piece = (rng, _hr, fill) => [
 ];
 
 const toolroom: Piece = (rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "earth"),
   ...hall(-0.55, -0.9, 1.7, 0.8, 0.66),
   ...chimney(0.85, -1.05, 1.35, rng, 0.11),
   // a great steam hammer: two iron legs, a head, the red flywheel that drives it
   box("ironB", 0.9, 0.55, 0.16, -0.55, 0.35, 0), box("iron", 0.16, 0.3, 1.0, -0.9, 0.35, 0.16), box("iron", 0.16, 0.3, 1.0, -0.2, 0.35, 0.16),
   box("iron", 0.95, 0.36, 0.22, -0.55, 0.35, 1.1), cyl("brass", 0.13, 0.25, -0.55, 0.35, 1.32, 10),
   cyl("steel", 0.06, 0.45, -0.55, 0.35, 0.65, 8), box("steelB", 0.34, 0.26, 0.2, -0.55, 0.35, 0.5), box("molten", 0.3, 0.2, 0.08, -0.55, 0.35, 0.16),
-  ...flywheel(0.55, 0.3, 0.62, 0.48),
+  ...part(1, flywheel(0.55, 0.3, 0.62, 0.48)),
   box("ironB", 0.16, 0.3, 0.62, 0.55, 0.16, 0), rod([-0.2, 0.3, 1.0], [0.55, 0.3, 1.1], 0.015, 0.015, "dark", 4), rod([-0.2, 0.3, 0.2], [0.55, 0.3, 0.14], 0.015, 0.015, "dark", 4),
   box("plank", 0.9, 0.55, 0.07, 0.75, 1.0, 0),
   ...heaped(6, fill, (i) => {
@@ -93,7 +93,7 @@ function drawingBoard(x: number, y: number): Primitive[] {
 }
 
 const drawingoffice: Piece = (_rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "earth"),
   ...hall(-0.3, -0.75, 2.1, 1.0, 0.8, { windows: 5 }),
   box("glass", 0.8, 0.45, 0.06, -0.6, -0.5, 1.18, 0, -0.56), box("frame", 0.04, 0.47, 0.08, -0.6, -0.5, 1.18, 0, -0.56),
   cyl("brick", 0.1, 0.4, 0.45, -1.05, 1.0, 8),
@@ -108,13 +108,13 @@ const drawingoffice: Piece = (_rng, _hr, fill) => [
 ];
 
 const steamengine: Piece = (rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "earth"),
   ...chimney(-1.0, -0.95, 2.1, rng, 0.17, 4),
   ...boiler(-0.3, -0.5, 0.56, 1.5, 0.4, "ironB"),
   box("brickB", 0.35, 0.5, 0.6, -1.15, -0.5, 0), box("fire", 0.04, 0.26, 0.2, -1.34, -0.5, 0.12), box("ember", 0.02, 0.3, 0.04, -1.345, -0.5, 0.1),
   // the huge red flywheel and its piston
   box("cut", 1.9, 0.55, 0.12, 0.2, 0.45, 0), box("iron", 0.18, 0.36, 0.72, 0.65, 0.45, 0.12),
-  ...flywheel(0.65, 0.68, 0.9, 0.75, "red", 18, 0.14),
+  ...part(1, flywheel(0.65, 0.68, 0.9, 0.75, "red", 18, 0.14)),
   ...pipe([-0.7, 0.45, 0.42], [-0.05, 0.45, 0.42], 0.15, "brass"), rod([-0.05, 0.55, 0.42], [0.65, 0.78, 0.9], 0.03, 0.03, "steel", 6),
   ...pipe([-0.3, -0.5, 0.9], [-0.3, 0.45, 0.55], 0.06),
   // the coal waiting to be burnt
@@ -122,7 +122,7 @@ const steamengine: Piece = (rng, _hr, fill) => [
 ];
 
 const steamfoundry: Piece = (rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "earth"),
   ...hall(-0.75, -0.9, 1.25, 0.85, 0.75, { windows: 2 }),
   ...chimney(-1.2, -0.15, 1.6, rng, 0.11),
   // the cupola: a tall riveted furnace with a glowing top and mouth
@@ -144,14 +144,15 @@ const steamfoundry: Piece = (rng, _hr, fill) => [
 ];
 
 const steamsaw: Piece = (rng, _hr, fill) => {
-  const out: Primitive[] = [yard(3, "gravel"), ...hall(-0.85, -0.95, 1.1, 0.7, 0.55, { windows: 2 }), ...chimney(0.1, -1.1, 1.5, rng, 0.12)];
+  const out: Primitive[] = [...yard(3, "earth"), ...hall(-0.85, -0.95, 1.1, 0.7, 0.55, { windows: 2 }), ...chimney(0.1, -1.1, 1.5, rng, 0.12)];
   // the giant circular blade, teeth around
   out.push(box("wood", 2.3, 0.6, 0.3, 0, 0.0, 0), box("dark", 1.3, 0.12, 0.02, 0, 0.0, 0.3));
-  out.push(disc("steel", 0, 0, 0.55, 0.55, 0.05, 20), disc("rivet", 0, 0.03, 0.55, 0.3, 0.02), disc("red", 0, 0.05, 0.55, 0.1, 0.04));
+  const blade: Primitive[] = [disc("steel", 0, 0, 0.55, 0.55, 0.05, 20), disc("rivet", 0, 0.03, 0.55, 0.3, 0.02), disc("red", 0, 0.05, 0.55, 0.1, 0.04)];
   for (let i = 0; i < 18; i++) {
     const a = (i / 18) * Math.PI * 2;
-    out.push({ shape: "frustum", r0: 0.07, r1: 0.005, h: 0.14, sides: 3, role: "steelB", pos: [Math.cos(a) * 0.53, 0, 0.55 + Math.sin(a) * 0.53], rot: [0, Math.PI / 2 - a, 0] });
+    blade.push({ shape: "frustum", r0: 0.07, r1: 0.005, h: 0.14, sides: 3, role: "steelB", pos: [Math.cos(a) * 0.53, 0, 0.55 + Math.sin(a) * 0.53], rot: [0, Math.PI / 2 - a, 0] });
   }
+  out.push(...part(1, blade));
   out.push(rod([-1.3, 0, 0.47], [-0.45, 0, 0.47], 0.17, 0.17, "log", 9), rod([-1.31, 0, 0.47], [-1.3, 0, 0.47], 0.14, 0.14, "logCut", 9));
   out.push(...[0, 1, 2].map((i) => rod([-1.35, 0.6 + i * 0.3, 0.14], [-0.35, 0.6 + i * 0.3, 0.14], 0.14, 0.14, "log", 8)));
   out.push(...[0, 1, 2].map((i) => rod([-0.36, 0.6 + i * 0.3, 0.14], [-0.34, 0.6 + i * 0.3, 0.14], 0.11, 0.11, "logCut", 8)));
@@ -165,7 +166,7 @@ const railBar = (x: number, y: number, z: number, len: number, role: string): Pr
   [box(role, len, 0.07, 0.03, x, y, z), box(role, len, 0.025, 0.05, x, y, z + 0.03), box(role, len, 0.05, 0.035, x, y, z + 0.08)];
 
 const railmill: Piece = (rng, _hr, fill) => {
-  const out: Primitive[] = [yard(3), ...hall(-0.7, -0.95, 1.4, 0.75, 0.62), ...chimney(0.35, -1.1, 1.65, rng, 0.12), ...chimney(0.85, -1.1, 1.35, rng, 0.11)];
+  const out: Primitive[] = [...yard(3, "earth"), ...hall(-0.7, -0.95, 1.4, 0.75, 0.62), ...chimney(0.35, -1.1, 1.65, rng, 0.12), ...chimney(0.85, -1.1, 1.35, rng, 0.11)];
   // two rolling stands and the red hot bar going through
   for (const x of [-0.55, 0.55]) {
     out.push(box("ironB", 0.28, 0.1, 0.75, x, -0.42, 0), box("ironB", 0.28, 0.1, 0.75, x, 0.22, 0), box("iron", 0.3, 0.75, 0.12, x, -0.1, 0.75));
@@ -180,7 +181,7 @@ const railmill: Piece = (rng, _hr, fill) => {
 };
 
 const brickhouse: Piece = (rng) => [
-  yard(2, "gravel"),
+  ...yard(2, "earth"),
   ...hall(-0.05, -0.15, 1.5, 1.15, 1.05, { windows: 4, rise: 0.5 }),
   ...windows(-0.75, 0.65, 0.425, 0.75, 3, 0.18, 0.22, "glass"),
   cyl("brickB", 0.1, 0.45, 0.45, -0.4, 1.3, 6), cyl("ironB", 0.12, 0.05, 0.45, -0.4, 1.75, 6), ...smoke(0.45, -0.4, 1.9, 3, rng, 0.08),
@@ -191,14 +192,14 @@ const brickhouse: Piece = (rng) => [
 
 /** The great forge (4 x 4): a brick cathedral of iron, a glowing arch, four chimneys, a giant anvil. */
 const greatforge: Piece = (rng) => {
-  const out: Primitive[] = [yard(4, "cutB", 0.07)];
+  const out: Primitive[] = [...yard(4, "earth")];
   for (const [x, y] of [[-1.52, -1.55], [1.52, -1.55], [-1.52, 0.35], [1.52, 0.35]]) out.push(...chimney(x, y, y < 0 ? 3.0 : 2.3, rng, 0.2, 4));
   out.push(...hall(0, -0.7, 2.6, 1.7, 1.2, { door: false, windows: 6, rise: 0.7 }));
   out.push(...hall(0, -0.7, 1.4, 0.8, 2.15, { door: false, windows: 3, rise: 0.45 }));
   // the great arch and its fire
   out.push(box("cut", 1.0, 0.1, 0.8, 0, 0.2, 0.07), disc("cut", 0, 0.2, 0.86, 0.5, 0.1, 20), box("dark", 0.76, 0.04, 0.76, 0, 0.26, 0.07), disc("dark", 0, 0.26, 0.82, 0.38, 0.04, 20));
   out.push(box("ember", 0.6, 0.05, 0.12, 0, 0.28, 0.08), cyl("fire", 0.2, 0.55, -0.12, 0.33, 0.1, 7, 0.02), cyl("fire", 0.17, 0.42, 0.16, 0.33, 0.1, 7, 0.02), cyl("flame", 0.1, 0.35, 0.02, 0.35, 0.1, 6, 0.01));
-  out.push(...gear(0, 0.45, 1.55, 0.1, 8, "brass", 0.05), ...flywheel(0, 0.24, 1.62, 0.36, "brass", 14, 0.08));
+  out.push(...gear(0, 0.45, 1.55, 0.1, 8, "brass", 0.05), ...part(1, flywheel(0, 0.24, 1.62, 0.36, "brass", 14, 0.08)));
   // the giant anvil on its plinth
   out.push(box("cut", 0.95, 0.65, 0.2, 0, 1.25, 0.07), box("ironB", 0.4, 0.3, 0.12, 0, 1.25, 0.27), box("iron", 0.24, 0.2, 0.18, 0, 1.25, 0.39), box("iron", 0.66, 0.34, 0.2, 0, 1.25, 0.57));
   out.push(rod([0.3, 1.25, 0.69], [0.68, 1.25, 0.71], 0.11, 0.01, "iron", 8), box("molten", 0.3, 0.14, 0.05, -0.05, 1.25, 0.77));
