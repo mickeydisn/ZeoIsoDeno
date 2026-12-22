@@ -221,6 +221,15 @@ Not counted by `check-deps.ts` (same top module), seen in the graph:
 
 ---
 
+**Done (22/12/2026).** `layers_test.ts`: runtime imports only go down
+`core < map < world < generators < render < tools < features < handlers < runtime` (a type-only
+import may look up: `contexts.ts` and `RenderView` types stay where they are); no cycle,
+`KNOWN_CYCLE_FILES` empty. `gameAction()` is in `tools/`, the canvas size and player speed in
+`core/constants.ts`, `DirectionTurner` in `world/entity/`. Not done: the adapter tests stay in
+`map/tests/` (tests are outside the layer rules).
+
+---
+
 ## Step 9. Apps (R9, R13)
 
 - [ ] Split the god files left from Review_02 Phase 16 (`blockMap.ts` 1062 l. is one of them: split with Step 7).

@@ -1,9 +1,6 @@
 import { AssetLoaderOpti } from "@iso-game/render/asset/assetLoaderOpti.ts";
 
-import {
-  CANVAS_HEIGHT,
-  CANVAS_WIDTH,
-} from "@iso-game/runtime/state/gameState.ts";
+import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@iso-game/core/constants.ts";
 
 import { CityEntity } from "@iso-game/world/entity/cityEntity.ts";
 import { CanvasMapDrawers } from "@iso-game/render/canvasMapDrawer.ts";

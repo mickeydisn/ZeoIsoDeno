@@ -12,6 +12,9 @@ import { ASSET_DIRS_ANIM } from "@iso-engine/config/paths.ts";
 const RING: readonly string[] = ASSET_DIRS_ANIM;
 
 /** Signed steps from `from` to `to` on the ring, in -3..4 (null if not ring directions). */
+/** Drawn frames each in-between direction is shown when a sprite turns more than 45°. */
+export const DIR_TURN_FRAMES_PER_AXIS = 4;
+
 export const dirDelta = (from: string, to: string): number | null => {
   const a = RING.indexOf(from), b = RING.indexOf(to);
   if (a < 0 || b < 0) return null;

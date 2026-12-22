@@ -156,6 +156,17 @@ export function cycles(edges: Edge[]): string[][] {
 /** Import loops that exist today (none since 22/12/2026). Never add to it. */
 const KNOWN_CYCLE_FILES: string[] = [];
 
+/** The layers, lowest first: a runtime import only goes down (a type-only import is erased, it may look up). */
+const ORDER = ["core", "map", "world", "generators", "render", "tools", "features", "handlers", "runtime"];
+
+Deno.test("iso-game/ runtime imports only go down the layers", async () => {
+  const up = (await allEdges()).filter((e) => {
+    const from = ORDER.indexOf(e.from.split("/")[0]), to = ORDER.indexOf(e.to.split("/")[0]);
+    return from >= 0 && to > from;
+  });
+  assertEquals(up.map((e) => `${e.from} -> ${e.to}`), [], "new import of a higher layer");
+});
+
 Deno.test("iso-game/ has no import cycle between files", async () => {
   const inCycle = cycles(await allEdges()).flat().sort();
   const fresh = inCycle.filter((f) => !KNOWN_CYCLE_FILES.includes(f));
