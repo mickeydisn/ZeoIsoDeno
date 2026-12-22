@@ -13,6 +13,10 @@ Deno.test("the valley keeps its camp", () => {
 });
 
 Deno.test("a planet: its map with the seed of the save, and no city", () => {
-  const land = landOf(conf("vallee"), conf("oceane12"), 77, town);
+  const land = landOf(conf("vallee"), { map: "lune-rousse", conf: conf("lune") }, 77, town);
   assertEquals([land.conf.world.seed, land.town, land.city], ["77", null, false]);
+});
+
+Deno.test("Oceane keeps the seed of its map: its islands were chosen with it", () => {
+  assertEquals(landOf(conf("vallee"), { map: "oceane", conf: conf("oceane3") }, 77, town).conf.world.seed, "oceane3");
 });

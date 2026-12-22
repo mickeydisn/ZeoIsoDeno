@@ -116,7 +116,7 @@ try {
   const { conf } = parseMapFiles(configs[MAP]);
   // after the rocket, another world has its own map, drawn with the seed of its save
   jeu.onPlanet = (planet, planetSeed) => {
-    const land = landOf(conf, planet ? parseMapFiles(configs[planet.map]).conf : null, planetSeed, towns[MAP] ?? null);
+    const land = landOf(conf, planet ? { map: planet.map, conf: parseMapFiles(configs[planet.map]).conf } : null, planetSeed, towns[MAP] ?? null);
     setLand(land.conf);
     if (world.voxel) world.voxel.town = land.town;
     scene.start(land.conf, CHUNKS, land.city);

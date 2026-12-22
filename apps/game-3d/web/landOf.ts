@@ -12,8 +12,12 @@ export interface Land {
   city: boolean;
 }
 
-/** `planet`: its map when the game is there (null: the valley), drawn with the seed of the save. */
-export function landOf(valley: MapConf, planet: MapConf | null, planetSeed: unknown, town: CityConf | null): Land {
+/** Maps drawn with their own seed: their shape was chosen (islands, the start on land) and another seed loses it. */
+const OWN_SEED = ["oceane"];
+
+/** `planet`: the name and the config of its map when the game is there (null: the valley), drawn with the seed of the save. */
+export function landOf(valley: MapConf, planet: { map: string; conf: MapConf } | null, planetSeed: unknown, town: CityConf | null): Land {
   if (!planet) return { conf: valley, town, city: true };
-  return { conf: { ...planet, world: { ...planet.world, seed: String(planetSeed) } }, town: null, city: false };
+  const seed = OWN_SEED.includes(planet.map) ? planet.conf.world.seed : String(planetSeed);
+  return { conf: { ...planet.conf, world: { ...planet.conf.world, seed } }, town: null, city: false };
 }
