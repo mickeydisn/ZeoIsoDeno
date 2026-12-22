@@ -140,7 +140,7 @@ export class Fires {
         rank = k && CARDS[k - 1] === kind ? rank + 1 : 0;
         const j = i * CARDS.length + k;
         // a fat chimney: a darker, denser thread, seen from the sky (same puff, another kind)
-        card.set([kind === 1 && f.smoke && f.size > 0.45 ? 1.25 : kind, (i * 0.618) % 1, rank], j * 3);
+        card.set([kind === 1 && f.smoke && f.size > 0.55 ? 1.25 : kind, (i * 0.618) % 1, rank], j * 3);
         const size = f.smoke && kind !== 1 ? 0 : f.size;
         mesh.setMatrixAt(j, m.makeScale(size, size, size).setPosition(f.x, f.y, f.z));
       });
