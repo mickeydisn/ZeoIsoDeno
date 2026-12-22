@@ -20,8 +20,15 @@ export function keep(rules: Rules, name: string, at: Checkpoint) {
   Deno.writeFileSync(new URL(`${name}.json.gz`, FOLDER), gzipSync(JSON.stringify({ names: names(rules), ...at }), { level: 9 }));
 }
 
-/** The names kept, "age2", "age3"... in order. */
-export const keptGames = (): string[] => [...Deno.readDirSync(FOLDER)].map((f) => f.name.replace(".json.gz", "")).sort();
+/** The names kept, "age2", "age3"... in order; none when the folder is not there. */
+export function keptGames(folder = FOLDER): string[] {
+  try {
+    return [...Deno.readDirSync(folder)].map((f) => f.name.replace(".json.gz", "")).sort();
+  } catch (e) {
+    if (e instanceof Deno.errors.NotFound) return [];
+    throw e;
+  }
+}
 
 /** A kept game, or an error that says what to do when the rules changed in a way that breaks it. */
 export function recall(rules: Rules, name: string): Checkpoint {

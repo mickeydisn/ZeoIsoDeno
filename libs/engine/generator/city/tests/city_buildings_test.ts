@@ -122,3 +122,15 @@ Deno.test("districts: a bad district is dropped and listed", () => {
   assertEquals(conf.districts, undefined);
   assert(problems.some((p) => p.startsWith("districts:")));
 });
+
+Deno.test("plan: each building is asked once, drawing the plan asks for nothing", () => {
+  let calls = 0;
+  const counted: BuildingOf = (type, roll) => (calls++, buildingOf(type, roll));
+  const map = testMap(1);
+  const start = nearestFree(regionArrays(map, 0, 0, SIZE, TEST_WATER_LVL), SIZE / 2, SIZE / 2);
+  const made = planCity(map, start.x, start.y, DEFAULT_CITY_PARAM, counted);
+  const asked = calls;
+  assert(asked > 0 && made.ops.some((op) => "building" in op));
+  applyCityPlan(map, new MapActions(map), made);
+  assertEquals(calls, asked);
+});

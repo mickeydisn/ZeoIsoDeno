@@ -8,6 +8,7 @@ import { launchMissing } from "../../../../libs/engine/game/ending.ts";
 import { availableBuilds } from "../../../../libs/engine/game/state.ts";
 import { postsFactor } from "../../../../libs/engine/game/walking.ts";
 import type { BuildDef, Stack, UnlockDef } from "../../../../libs/engine/game/types.ts";
+import { KIT } from "./colony.ts";
 import type { Player } from "./player.ts";
 
 export interface Bill {
@@ -109,8 +110,9 @@ export function billOf(p: Player, extra: Stack[]): Bill {
   }
   // wild trees do not come back: the nurseries keep the wood coming
   for (const id of [...(s.age >= 2 ? ["graines"] : []), ...(need.has("grain") ? ["semailles"] : [])]) study(rules.unlocks.find((u) => u.id === id)!);
-  if (monument.role === "launchpad") for (const c of launchMissing(s, rules)) add(c.id, c.n);
-  for (const part of rules.parts ?? []) if (part.age <= s.age && s.found?.[part.id] !== undefined) add(part.fixed, 1);
+  if (s.ended) for (const c of [...KIT, { id: rules.travel!.item, n: rules.travel!.fuel }]) add(c.id, c.n);
+  if (monument.role === "launchpad" && !s.ended) for (const c of launchMissing(s, rules)) add(c.id, c.n);
+  for (const part of rules.parts ?? []) if (!s.ended && part.age <= s.age && s.found?.[part.id] !== undefined) add(part.fixed, 1);
   if (s.unlocks.includes("graines") && !p.have("seed_tree")) need.set("seed_tree", 1);
   return { monument, need, minutes, missing, unlocks };
 }

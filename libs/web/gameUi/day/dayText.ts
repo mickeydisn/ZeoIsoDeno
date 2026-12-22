@@ -1,5 +1,5 @@
 /** What the day strip says: weather, season and needs, with the reason of each. Pure. */
-import { clockOf, clockText } from "@iso-engine/game/clock.ts";
+import { clockOf, clockText, type Phase, PHASE_NAMES, phaseOf } from "@iso-engine/game/clock.ts";
 import { weatherAt } from "@iso-engine/game/weather.ts";
 import { mealSize } from "@iso-engine/game/needs.ts";
 import type { WeatherKind } from "@iso-engine/game/lifeTypes.ts";
@@ -26,6 +26,7 @@ export interface Gauge {
 export interface DayInfo {
   /** "Mars, 8 h 00": the hour and month. */
   hour: string;
+  phase: { id: Phase; name: string };
   /** Null before the weather counts. */
   weather: { kind: WeatherKind; power: number; sign: string; name: string; why: string } | null;
   season: string;
@@ -59,5 +60,6 @@ export function dayInfo(s: GameState, rules: Rules): DayInfo {
       gauge("warmth", "🔥", "Chaleur", n.warmth, "Personne n'a froid.", "Des logements sont froids : ajoute une maison ou de la lumière."),
     ]
     : [];
-  return { hour: clockText(k, set), weather, season, needs };
+  const id = phaseOf(s.time, set, s.clockStart);
+  return { hour: clockText(k, set), phase: { id, name: PHASE_NAMES[id] }, weather, season, needs };
 }

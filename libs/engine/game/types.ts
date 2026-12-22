@@ -14,7 +14,7 @@
 
 import type { PATH_KINDS } from "./roads.ts";
 // life systems (difficulty, weather, night, needs, ghosts, prefabs)
-import type { DifficultyDef, LifeAction, LifeEvent, LifePlaced, LifeSettings, LifeState, PrefabDef, WeatherRules } from "./lifeTypes.ts";
+import type { DifficultyDef, LifeAction, LifeEvent, LifePlaced, LifeSettings, LifeState, PrefabDef, SkillDef, WeatherRules } from "./lifeTypes.ts";
 
 /** A path tile in the state: `true` is planks (every path of an older save). */
 import type { WorldAction, WorldBuildDef, WorldEvent, WorldRules, WorldSettings, WorldState } from "./worldTypes.ts";
@@ -392,6 +392,7 @@ export interface Belt {
 export interface Rules extends WorldRules {
   // life systems
   difficulties?: DifficultyDef[];
+  skills?: SkillDef[];
   weather?: WeatherRules;
   prefabs?: PrefabDef[];
   /** The orders of the capsule (a file without them has none). */
