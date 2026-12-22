@@ -29,7 +29,7 @@ function makeLand(rules: Rules) {
   }
   const plants: Plant[] = [], centers = new Map<string, Point>(), used = new Set<string>();
   [...best].forEach(([item, p], i) => {
-    const a = i / best.size * Math.PI * 2 + 0.1, r = 30 + (i % 2) * 14;
+    const a = i < 5 ? i / 5 * Math.PI * 2 + 0.6 : (i - 5) / Math.max(1, best.size - 5) * Math.PI * 2 + 0.1, r = i < 5 ? 17 : 34 + (i % 2) * 8;
     const mid = { x: Math.round(Math.cos(a) * r), y: Math.round(Math.sin(a) * r) };
     centers.set(item, mid);
     for (let dx = -6; dx <= 6; dx++) {
@@ -48,6 +48,8 @@ export class Player extends Bot {
   readonly land;
   /** Why the last thing wanted could not be had. */
   lack = "";
+  /** The most pieces the player picks by hand of a thing a building already makes. */
+  byHand = 12;
 
   constructor(rules: Rules, difficulty: GameState["difficulty"] = "normal") {
     super(rules, 0);
@@ -96,8 +98,10 @@ export class Player extends Bot {
 
   /** Puts in the reserves what the bag holds and `keep` does not ask. */
   empty(keep: Set<string>) {
+    // the vials of the research in progress stay in the bag: they are used one by one
+    const vials = this.rules.unlocks.find((u) => u.id === this.s.research?.unlock)?.cost.map((c) => c.id) ?? [];
     for (const slot of [...this.s.inventory.slots]) {
-      if (keep.has(slot.id)) continue;
+      if (keep.has(slot.id) || vials.includes(slot.id)) continue;
       const to = this.depots().filter((p) => p.store.reduce((n, x) => n + x.n, 0) < this.def(p.build).capacity!).sort((a, b) => dist(a, this.pos) - dist(b, this.pos))[0];
       if (!to) return;
       this.walkTo(to, 2);
@@ -123,7 +127,9 @@ export class Player extends Bot {
     if (held() >= n) return true;
     const rec = depth < 4 ? recipeFor(this.rules, item, this.s.age) : undefined;
     const maker = this.s.placed.some((p) => p.built && (this.def(p.build).extractor?.item === item || this.def(p.build).workshop?.out.some((o) => o.id === item)));
-    if (rec && !maker) {
+    // a workshop with no carrier gives nothing by itself: the player crafts meanwhile
+    const carried = this.s.placed.some((p) => p.built && this.def(p.build).role === "relay");
+    if (rec && (!maker || !carried)) {
       const times = Math.min(8, Math.ceil((n - held()) / rec.out.n));
       for (const c of rec.in) if (!this.fetch(c.id, c.n * times, depth + 1)) return false;
       if (rec.at !== "hand") {
@@ -136,19 +142,32 @@ export class Player extends Bot {
       return held() >= n || this.no(item);
     }
     // by hand: only to start the camp, while no building makes it
-    if (maker && n > 12) return this.no(item);
-    for (let guard = 0; guard < 40 && held() < n; guard++) {
+    if (maker && n > this.byHand) return this.no(item);
+    this.pickPlants(item, n);
+    return held() >= n || this.no(item);
+  }
+
+  /** Picks up to `n` of `item` on the plants. */
+  fetchByHand(item: string, n: number) {
+    const [old, goal] = [this.byHand, count(this.s.inventory, item) + Math.min(n, room(this.s.inventory, this.rules.items, item))];
+    this.byHand = Infinity;
+    this.pickPlants(item, goal);
+    this.byHand = old;
+  }
+
+  private pickPlants(item: string, n: number) {
+    const held = () => count(this.s.inventory, item);
+    for (let guard = 0; guard < 10 && held() < n; guard++) {
       const p = this.plants.filter((q) => !(key(q.x, q.y) in this.s.harvested) && harvestRuleFor(this.rules, q.sheet, q.label)?.gives?.id === item)
         .sort((a, b) => dist(a, this.pos) - dist(b, this.pos))[0];
       if (!p) break;
       this.walkTo(p, 1.8);
       for (let i = 0; i < 6 && held() < n && !(key(p.x, p.y) in this.s.harvested); i++) {
         const events = this.send({ type: "harvest", x: p.x, y: p.y, sheet: p.sheet, label: p.label });
-        if (events.some((e) => e.type === "refused" && e.reason !== "gesture_busy")) return this.no(item);
+        if (events.some((e) => e.type === "refused" && e.reason !== "gesture_busy")) return;
         this.wait(this.rules.settings.gestureSeconds);
       }
     }
-    return held() >= n || this.no(item);
   }
 
   private no(what: string) {
@@ -159,7 +178,7 @@ export class Player extends Bot {
   /** The whole cost in the bag (nothing is fetched when a part of it does not exist yet). */
   gather(cost: Stack[]): boolean {
     for (const s of cost) {
-      const made = !!this.s.placed.some((p) => p.built && (this.def(p.build).extractor?.item === s.id || this.def(p.build).workshop?.out.some((o) => o.id === s.id)));
+      const made = !(recipeFor(this.rules, s.id, this.s.age) && !this.depots().some(() => this.s.placed.some((p) => this.def(p.build).role === "relay" && p.built))) && !!this.s.placed.some((p) => p.built && (this.def(p.build).extractor?.item === s.id || this.def(p.build).workshop?.out.some((o) => o.id === s.id)));
       if (made && this.have(s.id) + this.s.placed.reduce((n, p) => n + (this.def(p.build).workshop ? p.store.find((x) => x.id === s.id)?.n ?? 0 : 0), 0) < s.n) return this.no(s.id);
     }
     this.empty(new Set(cost.map((s) => s.id)));
@@ -190,10 +209,10 @@ export class Player extends Bot {
   }
 
   /** Puts up one building beside a road: true when it stands (or its site is opened, for a monument). */
-  raise(def: BuildDef): boolean {
+  raise(def: BuildDef, beside?: Point): boolean {
     if (!this.gather((def.stages?.length ? def.stages[0].cost : def.cost).map((s) => ({ id: s.id, n: Math.ceil(s.n * this.factor()) })))) return false;
     const item = def.extractor?.item;
-    const near = item ? this.land.centers.get(item) ?? { x: -12, y: -12 } : def.role === "home" || def.role === "house" ? { x: -8, y: 7 } : { x: 6, y: 5 };
+    const near = beside ?? (item ? this.land.centers.get(item) ?? { x: -12, y: -12 } : def.role === "home" || def.role === "house" ? { x: -8, y: 7 } : { x: 6, y: 5 });
     this.walkTo(near, 4);
     let tries = 0;
     for (const c of this.cells(near)) {
@@ -202,6 +221,8 @@ export class Player extends Bot {
       if (placed && placed.type === "placed") {
         this.road(c);
         this.work(placed.id);
+        const pile = this.def("woodpile");
+        if (def.extractor && Math.hypot(c.x, c.y) > 12 && this.have("wood") >= 4 && !this.depots().some((d) => dist(d, c) < 6)) this.raise(pile, c);
         return true;
       }
       const no = events.find((e) => e.type === "refused");

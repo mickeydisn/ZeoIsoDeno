@@ -6,8 +6,8 @@ import { launchNeeds } from "../../../../libs/engine/game/ending.ts";
 import type { BuildDef, Recipe, Rules, Stack, UnlockDef } from "../../../../libs/engine/game/types.ts";
 
 /** Minutes in which the robot wants the whole bill of an age to be made (it sizes the workshops). */
-const MINUTES = 20;
-const MOST = 4;
+const MINUTES = 12;
+const MOST = 5;
 
 export interface Plan {
   age: number;
@@ -19,7 +19,7 @@ export interface Plan {
   demand: Map<string, number>;
 }
 
-const outs = (b: BuildDef, item: string) => b.extractor?.item === item ? b.extractor.perMin : b.workshop?.out.some((o) => o.id === item) ? b.workshop.out.find((o) => o.id === item)!.n * 60 / b.workshop.seconds : 0;
+export const outs = (b: BuildDef, item: string) => b.extractor?.item === item ? b.extractor.perMin : b.workshop?.out.some((o) => o.id === item) ? b.workshop.out.find((o) => o.id === item)!.n * 60 / b.workshop.seconds : 0;
 
 /** The building that makes `item` fastest among those of the ages reached. */
 export const makerOf = (rules: Rules, item: string, age: number): BuildDef | undefined =>
