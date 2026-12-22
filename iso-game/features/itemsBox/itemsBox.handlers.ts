@@ -18,12 +18,14 @@ import {
 export interface EventCreateItemsBox extends TBaseMessage<"createItemsBox"> {
   title: string;
   text: string;
+  items?: { id: string; n: number }[];
 }
 export const createItemsBoxHandler: TGameHandlerAction<EventCreateItemsBox> =
   gameAction<EventCreateItemsBox>(
     "createItemsBox",
     (data: EventCreateItemsBox, _ctx: TGameHandlerContext) => {
       const box = createItemsBox(data.title, data.text);
+      if (data.items?.length) box.content.items = data.items;
       _ctx.tools.state("itemsBox").setSelectedItemsBox(box);
       _ctx.emit("itemsBoxCreated", {
         box,

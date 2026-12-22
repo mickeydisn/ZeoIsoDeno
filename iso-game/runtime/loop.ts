@@ -3,6 +3,7 @@ import type { CanvasMapDrawers } from "@iso-game/render/canvasMapDrawer.ts";
 import { tickPlayerClimb } from "@iso-game/handlers/game/handler/playerClimb.ts";
 import { screenToWorldTile } from "@iso-game/handlers/game/handler/tileInput.ts";
 import type { TEmit } from "@iso-game/protocol/toScreen.ts";
+import { advanceClock } from "./dayClock.ts";
 import type { GameServices } from "./services.ts";
 import { log } from "@iso-engine/core/log.ts";
 
@@ -16,6 +17,7 @@ export class FrameLoop {
   private running = false;
   private lastFrameTime = performance.now();
   private frameTimes: number[] = [];
+  private lastTick = performance.now();
 
   constructor(
     private services: GameServices,
@@ -27,6 +29,7 @@ export class FrameLoop {
   start() {
     log.debug("GameWorker: # START #");
     this.running = true;
+    this.lastTick = performance.now();
     this.frame();
   }
 
@@ -52,6 +55,10 @@ export class FrameLoop {
       this.updateFPS();
 
       const { world, state } = this.services;
+      const now = performance.now();
+      advanceClock(state, (now - this.lastTick) / 1000, this.emit);
+      this.lastTick = now;
+      world.hour = state.clockHour;
       world.tick();
       tickPlayerClimb(state);
 

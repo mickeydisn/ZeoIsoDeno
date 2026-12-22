@@ -25,6 +25,8 @@ import {
   worldReady,
 } from "./handler-worldView.ts";
 
+import { bagChanged, gameError, inspected, newDay } from "./handler-world2d.ts";
+
 // ----
 
 // -------------------------------------------------
@@ -49,4 +51,8 @@ export const initScreenHandler = [
   cellDetail,
   entities,
   syncStatus,
+  bagChanged,
+  newDay,
+  inspected,
+  gameError,
 ] as const;

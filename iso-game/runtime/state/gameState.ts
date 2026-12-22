@@ -13,6 +13,10 @@ export const CANVAS_HEIGHT = 800;
 export const PLAYER_SPEED = 0.25; // Base speed in tiles per tick, modulated by tileScaleMod
 
 export class GameState {
+  /** The world's time in seconds and the hour of the day (runtime/dayClock.ts). */
+  clockTime = 0;
+  clockHour = 8;
+
   playerState: PlayerState = new PlayerState();
   playerUIState: PlayerUIState = new PlayerUIState();
 

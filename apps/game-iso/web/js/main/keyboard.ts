@@ -3,10 +3,17 @@ import type { ScreenMessageHandler } from "@iso-web/js/screen/index.ts";
 
 const keyCheck: Record<string, boolean> = {};
 
+/** A move held by something else than the keyboard (the touch arrows). */
+export const pressMove = (move: keyof typeof keyBind, down: boolean) => {
+  keyCheck[keyBind[move][0]] = down;
+};
+
 // Main thread (e.g., main.ts)
 export const initKeyBoard = (gameWorker: Worker) => {
   // Listen to keyboard input
   globalThis.addEventListener("keydown", (event) => {
+    // typing in a text field must not walk the player
+    if ((event.target as HTMLElement | null)?.closest?.("input, textarea, select")) return;
     keyCheck[event.key] = true;
   });
 

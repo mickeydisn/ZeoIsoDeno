@@ -9,6 +9,7 @@ import {
   TGameHandlerContext,
 } from "@iso-game/handlers/game/contexts.ts";
 import { tickUpdateKeyboard } from "@iso-game/handlers/game/handler/tickUpdateKeyboard.ts";
+import { isSolidTile } from "@iso-game/handlers/game/handler/collision.ts";
 import { tileLvlOn } from "@iso-game/handlers/game/handler/playerClimb.ts";
 import {
   clickTile,
@@ -44,6 +45,7 @@ const updateKeyboard: TGameHandlerAction<EventUpdateKeyboard> = gameAction<
     _ctx.services.state,
     data.keys,
     tileLvlOn(_ctx.services.map),
+    (x, y) => isSolidTile(_ctx.services.map.getTileNoGen(x, y) as GameTile | undefined),
   );
 });
 

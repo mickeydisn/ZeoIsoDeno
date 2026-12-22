@@ -4,6 +4,7 @@ import type { GameTile } from "../../map/gameTile.ts";
 import type { World } from "../world.ts";
 import { CITIZEN_NAME } from "./CitizenTraits.ts";
 import { EntityBehavior, EntityGoal } from "./typeEntityBehavior.ts";
+import { type Activity, planGoal } from "./CitizenBehavior.ts";
 import { DirectionTurner } from "../../render/anim/directionTurner.ts";
 import { DIR_TURN_FRAMES_PER_AXIS } from "../../render/anim/animConf.ts";
 import { log } from "@iso-engine/core/log.ts";
@@ -25,6 +26,12 @@ export class CityEntity {
   turner = new DirectionTurner(DIR_TURN_FRAMES_PER_AXIS);
 
   name: string;
+  /**
+   * Where it sleeps (set by `settle`), and what it is doing. With a home the citizen lives by the hour
+   * (CitizenBehavior.ts); without one (the 3D, the world view) it just strolls around where it is.
+   */
+  home: { x: number; y: number } | null = null;
+  activity: Activity = "walking";
 
   tickCount: number;
   tickWaitingCount: number;
@@ -74,6 +81,13 @@ export class CityEntity {
       z: 1000,
     };
   }
+  /** Starts living at (x, y). */
+  settle(x: number, y: number) {
+    this.home = { x, y };
+    this.speed = .015 * 8; // the game ticks a citizen once per world tick
+    this.teleport(this.fm.getTile(x, y) as GameTile);
+  }
+
   // --------------------------------
   teleport(tile: GameTile) {
     this.tile.removeEntity(this);
@@ -83,7 +97,6 @@ export class CityEntity {
   kill() {
     this.tile.removeEntity(this);
 
-    this.world.entities.slice();
     const index = this.world.entities.indexOf(this);
     if (index > -1) {
       this.world.entities.splice(index, 1);
@@ -265,14 +278,24 @@ const behaviorMove_getRandomGoal = {
     entity.currentGoal?.id.localeCompare("randomMove") == 0,
   do: (entity: CityEntity) => {
     const currentGoal = entity.currentGoal as EntityGoal;
-    const randomX = Math.round(Math.random() * 40 - 20);
-    const randomY = Math.round(Math.random() * 40 - 20);
-    currentGoal.sData = {
-      moveGoal: {
-        x: entity.tile.x + randomX,
-        y: entity.tile.y + randomY,
-      },
-    };
+    if (!entity.home) {
+      currentGoal.sData = {
+        moveGoal: {
+          x: entity.tile.x + Math.round(Math.random() * 40 - 20),
+          y: entity.tile.y + Math.round(Math.random() * 40 - 20),
+        },
+      };
+      return;
+    }
+    const plan = planGoal({
+      hour: entity.world.hour,
+      home: entity.home,
+      at: { x: entity.tile.x, y: entity.tile.y },
+      isBuilding: (x, y) => !!entity.fm.getTileNoGen(x, y)?.building,
+      rng: Math.random,
+    });
+    entity.activity = plan.activity;
+    currentGoal.sData = { moveGoal: { x: plan.x, y: plan.y }, wait: plan.wait };
   },
 };
 
@@ -290,7 +313,9 @@ const behaviorMove_GoalIN = {
     entity.offset.x = 0;
     entity.offset.y = 0;
     // entity.direction = "S";
+    const wait = entity.currentGoal?.sData.wait ?? 0;
     entity.clearGoal();
+    entity.tickWaitingCount = wait;
   },
 };
 
@@ -315,9 +340,13 @@ const behaviorMove_getPath = {
       { x: entity.tile.x, y: entity.tile.y },
       { x: currentGoal.sData.moveGoal.x, y: currentGoal.sData.moveGoal.y },
     );
-    if (!moveTilesPath) {
-      currentGoal.sData.moveGoal = null;
+    if (!moveTilesPath?.length && entity.home) {
+      // No way there: rest a moment before another plan (path searches are not free).
+      entity.clearGoal();
+      entity.tickWaitingCount = 30;
+      return;
     }
+    if (!moveTilesPath) currentGoal.sData.moveGoal = null;
     currentGoal.sData.moveTilesPath = moveTilesPath;
   },
 };

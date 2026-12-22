@@ -34,6 +34,18 @@ export function setItemsBoxAt(
   }
 }
 
+/** The box with this id, on any loaded tile. */
+export function findItemsBox(s: TileServices, id: string): ItemsBox | null {
+  for (const row of s.map.chunkIndex.values()) {
+    for (const chunk of row.values()) {
+      for (const line of chunk.matrix) {
+        for (const tile of line) if (tile.itemsBox?.id === id) return tile.itemsBox;
+      }
+    }
+  }
+  return null;
+}
+
 /** Replace every loaded copy of `box` (same id) and save their chunks. */
 export function replaceItemsBox(s: TileServices, box: ItemsBox): void {
   const fm = s.map;

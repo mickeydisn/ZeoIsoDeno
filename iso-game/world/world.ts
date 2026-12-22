@@ -4,6 +4,8 @@ import { log } from "@iso-engine/core/log.ts";
 export class World {
   seed: string = "mickey";
   entities: CityEntity[] = [];
+  /** Hour of the day, set by the game loop: the citizens live by it. */
+  hour = 8;
   // player: Player;
 
   constructor() {
