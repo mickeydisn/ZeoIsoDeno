@@ -85,9 +85,9 @@ export const WORKS_PATTERNS = /* glsl */ `
       vec2 q = p.xz * 17.0 + vec2(wNoise(p.xz * 30.0), wNoise(p.xz * 30.0 + 7.0));
       vec2 id = floor(q), f = fract(q) - 0.5;
       float stone = 1.0 - smoothstep(0.3, 0.52, length(f + (vec2(wHash(id), wHash(id + 2.0)) - 0.5) * 0.3));
-      vec3 lit = c * (0.7 + 0.75 * wHash(id + 5.0));
-      c = mix(c, mix(c * vec3(0.66, 0.55, 0.44), lit, stone), mid);
+      vec3 lit = c * (0.93 + 0.18 * wHash(id + 5.0));
+      c = mix(c, mix(c * vec3(0.89, 0.84, 0.77), lit, stone), mid);
       c *= 0.86 + 0.28 * wFbm(p.xz * 3.0);
-      wH = 0.018 * stone * mid;
+      wH = 0.01 * stone * mid;
     }
 `;

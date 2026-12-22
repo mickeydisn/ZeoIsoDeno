@@ -193,7 +193,7 @@ const brickhouse: Piece = (rng) => [
 /** The great forge (4 x 4): a brick cathedral of iron, a glowing arch, four chimneys, a giant anvil. */
 const greatforge: Piece = (rng) => {
   const out: Primitive[] = [...yard(4, "earth")];
-  for (const [x, y] of [[-1.52, -1.55], [1.52, -1.55], [-1.52, 0.35], [1.52, 0.35]]) out.push(...chimney(x, y, y < 0 ? 3.0 : 2.3, rng, 0.2, 4));
+  for (const [x, y] of [[-1.52, -1.55], [1.52, -1.55], [-1.52, 0.35], [1.52, 0.35]]) out.push(...chimney(x, y, y < 0 ? 2.5 : 2.0, rng, 0.2, 4));
   out.push(...hall(0, -0.7, 2.6, 1.7, 1.2, { door: false, windows: 6, rise: 0.7 }));
   out.push(...hall(0, -0.7, 1.4, 0.8, 2.15, { door: false, windows: 3, rise: 0.45 }));
   // the great arch and its fire
