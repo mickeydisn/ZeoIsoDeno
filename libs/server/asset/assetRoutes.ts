@@ -10,9 +10,9 @@ import type { Router } from "https://deno.land/x/oak/mod.ts";
 import { cleanRel } from "@iso-engine/core/path.ts";
 import { assetLabelIndex } from "@iso-engine/asset/assetLabel.ts";
 import type { TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
-import type { ConfigStore } from "./config/store.ts";
+import type { ConfigStore } from "../config/store.ts";
 import { ASSET_IMG_ABS } from "./assetConfigFiles.ts";
-import { exists, fail } from "./files.ts";
+import { exists, fail } from "../files.ts";
 
 /** GET `<api>/image?path=<src>`: a PNG sheet of the asset folder. */
 export function addAssetImageRoute(router: Router, api: string): void {

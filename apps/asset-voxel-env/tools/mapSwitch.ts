@@ -7,7 +7,7 @@
  *   deno run -A apps/asset-voxel-env/tools/mapSwitch.ts [map]
  */
 import { ConfigStore } from "../../../libs/server/config/store.ts";
-import { CONFIG_HANDLERS } from "../../../libs/server/config/domains.ts";
+import { CONFIG_HANDLERS } from "../../../libs/server/registry.ts";
 import { type ItemsFile, switchItemsToVoxel, VOX_PREFIX } from "../../../libs/engine/asset/voxelEnv/mapSwitch.ts";
 
 const map = Deno.args[0] ?? "default-max";

@@ -2,9 +2,9 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { ConfigBus } from "@iso-engine/config/bus.ts";
 import { affecting, downstreamOf, upstreamOf } from "@iso-engine/registry/domains.ts";
 import type { ConfigChange } from "@iso-engine/config/types.ts";
-import { formatAssetConf } from "../../assetConfigFiles.ts";
+import { formatAssetConf } from "../../asset/assetConfigFiles.ts";
 import { MAP_FILES } from "@iso-engine/generator/map/types.ts";
-import { CONFIG_HANDLERS } from "../domains.ts";
+import { CONFIG_HANDLERS } from "../../registry.ts";
 import { ConfigError, ConfigStore } from "../store.ts";
 
 const asset = (group: string, label = "a") => ({

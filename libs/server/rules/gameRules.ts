@@ -2,9 +2,9 @@
 import { CONFIG_NAME } from "@iso-engine/config/pipeline.ts";
 import { GAME_RULES_CONF_DIR } from "@iso-engine/config/paths.ts";
 import { mergePhases } from "@iso-engine/game/phases.ts";
-import { pathFrom } from "./webApp.ts";
+import { pathFrom } from "../webApp.ts";
 
-export const RULES_DIR = pathFrom(import.meta.url, `../../${GAME_RULES_CONF_DIR}`);
+export const RULES_DIR = pathFrom(import.meta.url, `../../../${GAME_RULES_CONF_DIR}`);
 
 /** Every phase file as text, by name (no .json). An absent folder gives an empty list. */
 export async function readRules(dir = RULES_DIR): Promise<Record<string, string>> {

@@ -45,7 +45,7 @@ import {
   parseConfig as parseSheetConfig,
 } from "@iso-engine/asset/sheet/model.ts";
 import { tileIsoToFile } from "@iso-engine/asset/tileIso/model.ts";
-import { readAssetConfFiles } from "../../libs/server/assetConfigFiles.ts";
+import { readAssetConfFiles } from "../../libs/server/asset/assetConfigFiles.ts";
 import { sourceSheets } from "@iso-engine/asset/fixedSheet.ts";
 import { NOT_USED } from "@iso-engine/asset/composer/constants.ts";
 import {

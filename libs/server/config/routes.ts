@@ -13,9 +13,7 @@
  *   GET    /api/config/graph               -> { nodes: ["<domain>/<name>"], edges: [[from, to]] }  (to reads from)
  *   GET    /api/config/graph/:domain/:name -> { key, upstream, downstream }
  *   GET    /api/config/pipeline            -> { running, history: [RunReport] }  (last runs, newest first)
- *   GET    /api/config/usage               -> { labels: { <label>: [AssetUse] } }  every asset label a 2D kit or a building draws
- *   GET    /api/config/usage/asset-manager/:name      -> { name, labels: { <label>: [AssetUse] } }  (each label of it)
- *                                             (@iso-engine/generator/building/assets/usage.ts)
+ * The domains add their own routes (domainRoutes: /api/config/usage, ../building/usageRoutes.ts).
  *   POST   /api/config/build               -> body { key?: "<domain>/<name>", force? }: rebuild it (force: every output, not
  *                                             only the stale ones) and what reads it
  *                                             (no key: check every config), answers once done with the report
@@ -37,9 +35,11 @@ import { fail } from "../files.ts";
 import { ConfigError, type ConfigStore } from "./store.ts";
 import type { ConfigPipeline } from "./pipeline.ts";
 import { type ConfigKey, configKey } from "@iso-engine/config/relations.ts";
-import { assetConfigUsage, assetUsage } from "@iso-engine/generator/building/assets/usage.ts";
 
 type Params = { domain?: string; name?: string };
+
+/** Routes a domain adds under CONFIG_API (registry.ts). */
+export type DomainRoutes = (router: Router, store: ConfigStore) => void;
 
 /** A keep-alive comment every 25 s, so proxies and browsers keep the stream open. */
 const PING_MS = 25_000;
@@ -52,7 +52,7 @@ function domainParam(ctx: Context): ConfigDomainId | null {
 }
 
 /** Answers a ConfigError with its status; anything else with 500. */
-function answerError(ctx: Context, error: unknown): void {
+export function answerError(ctx: Context, error: unknown): void {
   if (error instanceof ConfigError) {
     return fail(ctx, error.status, error.message);
   }
@@ -101,6 +101,7 @@ export function configRoutes(
   store: ConfigStore,
   pipeline?: ConfigPipeline,
   router = new Router(),
+  domainRoutes: readonly DomainRoutes[] = [],
 ): Router {
   void store.watch().then(() => pipeline?.start()).catch((e) =>
     console.error("config store: cannot watch iso-config/:", e)
@@ -113,25 +114,7 @@ export function configRoutes(
   });
 
   // Before /:domain, which would take "events", "graph", "usage"... for a domain.
-  // What draws the pictures: the 2D kits and the tiles buildings draw themselves.
-  const drawing = async () => [...(await store.readAll("asset-building-kit")).entries, ...(await store.readAll("building-config")).entries];
-  router.get(`${CONFIG_API}/usage`, async (ctx) => {
-    try {
-      ctx.response.body = { labels: Object.fromEntries(assetUsage(await drawing())) };
-    } catch (error) {
-      answerError(ctx, error);
-    }
-  });
-  router.get(`${CONFIG_API}/usage/asset-manager/:name`, async (ctx) => {
-    const name = (ctx as Context & { params: Params }).params.name ?? "";
-    try {
-      const entry = await store.read("asset-manager", name);
-      if (!entry) return fail(ctx, 404, `asset-manager/${name} not found`);
-      ctx.response.body = { name, labels: assetConfigUsage(entry.value, await drawing()) };
-    } catch (error) {
-      answerError(ctx, error);
-    }
-  });
+  for (const add of domainRoutes) add(router, store);
 
   if (pipeline) {
     router.get(`${CONFIG_API}/graph`, async (ctx) => {

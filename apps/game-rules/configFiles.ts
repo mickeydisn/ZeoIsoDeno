@@ -18,7 +18,7 @@ import { pathFrom } from "../../libs/server/webApp.ts";
 import { fail } from "../../libs/server/files.ts";
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
 import { checkPhases, type PhaseFiles } from "@iso-engine/game/phases.ts";
-import { gameText } from "../../libs/server/gameRules.ts";
+import { gameText } from "../../libs/server/rules/gameRules.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, nameParam, writerOf } from "../../libs/server/config/http.ts";
 import { ConfigError, type ConfigStore } from "../../libs/server/config/store.ts";

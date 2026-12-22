@@ -162,6 +162,14 @@ and the moved folders to `ENGINE_LAYER` in `check-deps.ts`.
 | `assetConfigFiles.ts`, `assetRoutes.ts` (root) | `libs/server/asset/` |
 | `world/mapRouter.ts`, `world/userRouter.ts` mounted by `webServer.ts` itself | they are the **game's** server: mounted by `apps/game-iso/serve.ts` (new, `defineWebApp`). `serverDatabase.ts` stays in `libs/server/world/` (game-world uses it too). `userRouter.ts` l.10 hard-codes the user `"mickey-test"`: make it a parameter |
 
+**Done (22/12/2026), libs/server.** `libs/server/registry.ts` lists the handlers, builders and
+extra routes; each domain has `<domain>/configHandler.ts` (and `builders.ts`): asset, voxel,
+building, map, city, anim, rules. `config/` is generic (`builder.ts`, `handler.ts`; a builder says
+which source folder it reads and which files are its own outputs). The usage routes are in
+`building/usageRoutes.ts`; `assetConfigFiles.ts`, `assetRoutes.ts` are in `asset/`, `gameRules.ts`
+in `rules/`. `userRouter` is `createUserRouter(db, defaultUser)`; `webServer.ts` gives
+"mickey-test". Not done: `apps/game-iso/serve.ts` for the two game routers (apps).
+
 ### libs/web (root = generic only)
 
 | Files | Target folder |

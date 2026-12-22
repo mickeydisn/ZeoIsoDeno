@@ -10,7 +10,7 @@
  *   store.bus.on({ affecting: "generator-map" }, (change) => ...)
  *   store.watch()                                   -> also emit the changes made on disk
  *
- * Writes go through the domain's handler (domains.ts): checked, normalized
+ * Writes go through the domain's handler (../<domain>/configHandler.ts): checked, normalized
  * and formatted by the same code the tool uses, then written atomically
  * (temporary file, then rename). Nothing is written when the text does not
  * change, and no change is sent then.

@@ -153,7 +153,7 @@ ZeoIsoDeno/
 | Voxel env + building (2D sprites) | `engine/asset/voxelEnv/`, `engine/generator/voxelBuilding/` | 3D preview: `3d/voxelEnvThree` | `server/voxel/` | `asset-voxel-env/`, `asset-voxel-building-kit/` | `asset-voxel-env`, `asset-voxel-building-kit` | as sprites (`asset-manager`) |
 | Character rig | `3d/character/` | `3d/character/` | — | `3d-<name>/` if any | `asset-voxel-rigger` | — |
 | **3D render** | `3d/renderConf` | `3d/look/` | — | `3d-render/` | `game-world3d` | `iso-game/3d/` |
-| **Game** | `engine/game/` (rules) | `web/gameUi/` | `server/gameRules` | `game-rules/` | `game-rules` | `game-3d` |
+| **Game** | `engine/game/` (rules) | `web/gameUi/` | `server/rules/` | `game-rules/` | `game-rules` | `game-3d` |
 | Animation | `engine/generator/anim/` | `web/anim/` | `server/asset/` (builder) | `generator-animation/` | `generator-animation` | `iso-game/render/anim/` |
 | Saved worlds | `engine/world/` | `web/map/` | `server/world/` | — (`data/`) | `game-world` | `iso-game/map/persistence/` |
 | Config store | `engine/config/` + `engine/registry/` | `web/configClient` | `server/config/` + `server/registry.ts` | all | — | — |

@@ -1,7 +1,7 @@
 /**
  * The Row Composer's export, pure: which PNG each group gives, what each is
  * made of, and its pixels (Raster, no canvas). The browser (web/io/exporter.ts)
- * and the config pipeline on the server (lib/server/config/builders.ts) share it.
+ * and the config pipeline on the server (libs/server/asset/builders.ts) share it.
  *
  * Export, NOT_USED skipped:
  *  - a group: one PNG, <group>.png. Rows are stacked, each the size of its

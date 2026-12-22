@@ -17,8 +17,8 @@ import type { Router } from "https://deno.land/x/oak/mod.ts";
 import { MAP_FILES } from "@iso-engine/generator/map/types.ts";
 import { ConfigError } from "../../libs/server/config/store.ts";
 import { addStoreRoutes } from "../../libs/server/config/http.ts";
-import { addAssetImageRoute } from "../../libs/server/assetRoutes.ts";
-import { readAssetConfFiles } from "../../libs/server/assetConfigFiles.ts";
+import { addAssetImageRoute } from "../../libs/server/asset/assetRoutes.ts";
+import { readAssetConfFiles } from "../../libs/server/asset/assetConfigFiles.ts";
 // The map config folders are read by the shared lib (also used by the City and the World apps).
 import { MAP_CONFIG_DIR, readMapConfigs } from "../../libs/server/map/mapConfigs.ts";
 

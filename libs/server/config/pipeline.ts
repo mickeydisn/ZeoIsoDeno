@@ -22,8 +22,6 @@ import {
   CONF_DIR,
 } from "@iso-engine/config/paths.ts";
 import { cleanRel } from "@iso-engine/core/path.ts";
-import { isFixedName } from "@iso-engine/asset/fixedSheet.ts";
-import { summarize } from "@iso-engine/asset/composer/summary.ts";
 import { CONFIG_DOMAIN_IDS } from "@iso-engine/registry/domains.ts";
 import {
   type ConfigGraph,
@@ -36,12 +34,7 @@ import { configGraph } from "@iso-engine/registry/configGraph.ts";
 import type { ConfigChange, RunReport } from "@iso-engine/config/types.ts";
 import { decodePng } from "@iso-engine/raster/png.ts";
 import type { Raster } from "@iso-engine/raster/raster.ts";
-import {
-  type BuildContext,
-  type Builder,
-  BUILDERS,
-  BuildState,
-} from "./builders.ts";
+import { type BuildContext, type Builder, BuildState } from "./builder.ts";
 import type { ConfigStore } from "./store.ts";
 
 /** Where the outputs' signatures are kept (not in git: a cache). */
@@ -67,7 +60,7 @@ export class ConfigPipeline {
 
   constructor(
     private readonly store: ConfigStore,
-    private readonly builders: Partial<Record<string, Builder>> = BUILDERS,
+    private readonly builders: Partial<Record<string, Builder>>,
     private readonly delay = 150,
   ) {}
 
@@ -91,19 +84,11 @@ export class ConfigPipeline {
     return this.graph = configGraph(entries);
   }
 
-  /** The configs that read the source images of folder `rel` (img/asset-gen/<dir>): its sheet config and the composer configs. */
+  /** The configs that read the source images of folder `rel` (img/asset-gen/<dir>): their builders say so. */
   private readersOfFolder(rel: string): ConfigKey[] {
-    const gen = cleanRel(ASSET_GEN_DIRECTORY_PATH);
     const keys: ConfigKey[] = [];
     for (const e of this.entries) {
-      if (
-        e.domain === "asset-sheet-editor" &&
-        cleanRel(`${gen}/${e.name}`) === rel
-      ) keys.push(configKey(e.domain, e.name));
-      if (
-        e.domain === "asset-composer" &&
-        summarize(e.name, e.value).source === rel
-      ) keys.push(configKey(e.domain, e.name));
+      if (this.builders[e.domain]?.sourceFolder?.(e.name, e.value) === rel) keys.push(configKey(e.domain, e.name));
     }
     return keys;
   }
@@ -162,9 +147,9 @@ export class ConfigPipeline {
           if (!root) continue;
           const rel = path.slice(root.length + 1);
           const file = rel.slice(rel.lastIndexOf("/") + 1);
-          // Our outputs (_fixed) and temporary files are not sources.
+          // Our outputs and temporary files are not sources.
           if (
-            !/\.png$/i.test(file) || file.startsWith(".") || isFixedName(file)
+            !/\.png$/i.test(file) || file.startsWith(".") || Object.values(this.builders).some((b) => b?.isOutput?.(file))
           ) continue;
           await this.currentGraph();
           const folder = rel.slice(0, rel.lastIndexOf("/"));

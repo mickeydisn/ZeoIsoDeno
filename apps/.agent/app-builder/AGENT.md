@@ -72,9 +72,12 @@ libs/
                        png.ts (decodePng / encodePng): image work with no canvas, for the server's builders
   server/webApp.ts     shared server side of the apps (section 3)
   server/files.ts      exists, readPngSize, fail: helpers of every configFiles.ts
-  server/config/       the config store and its pipeline (section 3): store.ts, domains.ts (each domain's check
-                       and format), builders.ts (the images made from configs), pipeline.ts, routes.ts
-                       (/api/config/*), http.ts (writerOf, answerStoreError), index.ts (configStore, configPipeline)
+  server/config/       the generic config store and its pipeline (section 3): store.ts, pipeline.ts, routes.ts
+                       (/api/config/*), handler.ts and builder.ts (helpers), http.ts (writerOf, answerStoreError),
+                       index.ts (configStore, configPipeline)
+  server/registry.ts   the server's domains: handlers, builders, extra routes
+  server/<domain>/     per domain: configHandler.ts (check and format), builders.ts (the images made from configs)
+                       (asset, voxel, building, map, city, anim, rules, world)
   web/                 shared browser UI helpers and CSS (sections 5, 6)
   tests/               tests of lib/web, lib/server/files.ts and @iso-engine/core
 ```
@@ -184,7 +187,7 @@ Conventions used by every app:
 
 - Use `lib/server/files.ts` (`exists`, `readPngSize`, `fail`) and
   `cleanRel` from `@iso-engine/core/path.ts`. Don't copy them into the app.
-- An app that draws assets adds `lib/server/assetRoutes.ts` to its router:
+- An app that draws assets adds `libs/server/asset/assetRoutes.ts` to its router:
   `addAssetRoutes(router, "<mount>/api", configStore)` gives `GET <api>/assets`
   (the label index, `assetLabelIndex` of `@iso-engine/asset/assetLabel.ts`) and
   `GET <api>/image?path=<src>` (a sheet of img/asset-opti);
@@ -205,7 +208,7 @@ Conventions used by every app:
   can show.
 - Write JSON in a **stable, diff-friendly format**: known keys in a fixed
   order, one array item per line (see `formatAssetConf` in
-  `libs/server/assetConfigFiles.ts`). Then saving an unchanged file
+  `libs/server/asset/assetConfigFiles.ts`). Then saving an unchanged file
   rewrites the same bytes.
 - Build absolute paths with `pathFrom(import.meta.url, "../../" + XXX_CONF_DIR)`.
   Don't use `Deno.cwd()`.
@@ -237,12 +240,12 @@ generator-animation/<name>   (reads nothing; its PNG exports into img/asset-gen 
 - **Store** (`store.ts`, the instance is `configStore` in `index.ts`): `list`,
   `read`, `readAll`, `write(domain, name, value, { create, expect, by })`,
   `remove`. A write is checked and formatted by the domain's handler
-  (`domains.ts`, which calls the app's own validate / format functions),
+  (`<domain>/configHandler.ts`, which calls the app's own validate / format functions),
   written atomically (temp file + rename), and only when the bytes change.
   Each config has a `rev`; `expect` (HTTP `If-Match`) refuses a write over a
   newer one (409). A watcher on `iso-config/` reports hand edits too. Every
   change is a `ConfigChange` on `store.bus`.
-- **Pipeline** (`pipeline.ts`, `builders.ts`): on each change, and on each
+- **Pipeline** (`config/pipeline.ts`, `<domain>/builders.ts`): on each change, and on each
   new or changed PNG in `img/asset-gen`, it takes the impact of what changed
   and runs the builders in pipeline order: the Sheet Editor's renders the
   `_fixed.png`, the composer's exports the groups, the Asset Manager's checks
@@ -428,7 +431,7 @@ Import these with relative paths (`../../../libs/web/dom.ts` from `web/`,
 | `configClient.ts` | **The browser side of the config store** (`configClient`, one per page). `on(filter, fn, { others })` / `onSettled(...)` (once per burst of changes) hear the `ConfigChange` events; a filter is `{ domain, name, affecting }`, where `affecting: "<domain>"` is that domain and everything upstream; `others: true` skips the page's own writes. `list`, `get`, `put`, `remove` on `/api/config`. `build(key?, { force })` asks the pipeline to build and returns its reports (`describeReports` sums them up). `headers` / `sign(init)` add `X-Config-Client` to a write made through the app's own API, so the change is known as the page's. |
 | `appNav.ts` | The header's app menu (section 4). |
 | `appShell.ts` | `mountHelpToggle(app)` (the Help checkbox under the title) and `rememberSections(app)` (side menu sections keep their open state), section 4. |
-| `assetStack.ts` | **Assets drawn as the game draws them**, never a copy: `isoPoint` / `tileDiamond` (the game's projection), `itemSprites` (map items) and `stackSprites(assets, r)` (a tile's stack turned by `r`, `rotated()` of the building engine) give `Sprite`s, `paintOrder` sorts them like the game's sprite queue, `AssetImages` cuts and colours the cells (`sufix` through `@iso-engine/asset/sufix.ts`, the game's filter), `drawSprites`, `spriteAt` (click on drawn pixels), `drawStackThumb`. Labels and sheets come from `lib/server/assetRoutes.ts` (section 3). |
+| `assetStack.ts` | **Assets drawn as the game draws them**, never a copy: `isoPoint` / `tileDiamond` (the game's projection), `itemSprites` (map items) and `stackSprites(assets, r)` (a tile's stack turned by `r`, `rotated()` of the building engine) give `Sprite`s, `paintOrder` sorts them like the game's sprite queue, `AssetImages` cuts and colours the cells (`sufix` through `@iso-engine/asset/sufix.ts`, the game's filter), `drawSprites`, `spriteAt` (click on drawn pixels), `drawStackThumb`. Labels and sheets come from `libs/server/asset/assetRoutes.ts` (section 3). |
 | `assetPicker.ts` | **The asset picker** (a floating panel, `css/assetPicker.css`): every label of the Asset Manager, search, groups, recent, thumbnails; `open(anchor, { current, onPick })`. Use it wherever a field takes an asset label. |
 | `history.ts` | `JsonHistory`: undo / redo of a JSON value (`push(before, label, coalesce?)`, `seal()` ends a run of slider edits, `undo`, `redo`, `canUndo`, `clear` on load). |
 | `fsAccess.ts` | Local folder access (Chromium File System Access, with an `<input webkitdirectory>` read-only fallback). `pickDirectory`, `getDir`, `listFiles`, `readTextFile`, `writeFile`, and re-exports the path helpers of `@iso-engine/core/path.ts`. Use it only when the app works on a folder the server doesn't own. Otherwise go through the API. |
@@ -891,7 +894,7 @@ versions `SHEET_EDITOR_CONF_VERSION`, `CITY_CONF_VERSION`, `MAP_CONF_VERSION`), 
 - Code that reads files shared with the game keeps its pure types in the
   engine. Example: `@iso-engine/asset/sheetConfig.ts` holds the types,
   `assetImageCells()` (how a sheet is cut) and `fetchAssetConfig()`.
-  `libs/server/assetConfigFiles.ts` is the server side (read, validate, format,
+  `libs/server/asset/assetConfigFiles.ts` is the server side (read, validate, format,
   `GET /api/asset-config`). The asset-manager imports these same functions, so
   the tool and the game can't disagree.
 - The game reads asset configs once, at start. After a save in a tool, reload
@@ -963,12 +966,14 @@ deno run -A apps/<app>/serve<App>.ts     # standalone, then open http://localhos
 2. Add a config folder constant to `@iso-engine/config/paths.ts` if the app saves files.
    Create the folder.
 3. Register the config folder in the config store: an id in
-   `CONFIG_DOMAIN_IDS` and its entry in `CONFIG_DOMAINS` (`dependsOn`: the
-   domains it reads), its handler in `lib/server/config/domains.ts` (check
-   and stable format, seeds, locked names), and a `READS` rule in
-   `relations.ts` if it reads only some configs of those domains. If the app
-   makes files from its config, add a `Builder` in `builders.ts` (pure engine
-   render on a `Raster`), not a browser export.
+   `CONFIG_DOMAIN_IDS` and its entry in `CONFIG_DOMAINS`
+   (`@iso-engine/registry/domains.ts`; `dependsOn`: the domains it reads), its
+   handler in `libs/server/<domain>/configHandler.ts` (check and stable
+   format, seeds, locked names) listed in `libs/server/registry.ts`, and a
+   `READS` rule in `@iso-engine/registry/configGraph.ts` if it reads only some
+   configs of those domains. If the app makes files from its config, add a
+   `Builder` in `libs/server/<domain>/builders.ts` (pure engine render on a
+   `Raster`), not a browser export.
 4. Write `configFiles.ts` (API; writes through `configStore`) and `serve<App>.ts`.
 5. Mount the router in `webServer.ts`.
 6. Add the app to `APP_LINKS` in `lib/web/appNav.ts`, and call

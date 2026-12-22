@@ -4,7 +4,7 @@ import type { ConfigChange } from "@iso-engine/config/types.ts";
 import type { BuildingKit } from "@iso-engine/generator/building/assemble/types.ts";
 import { decodePng } from "@iso-engine/raster/png.ts";
 import { defaultKit } from "@iso-engine/generator/voxelBuilding/conf.ts";
-import { CONFIG_HANDLERS } from "../../config/domains.ts";
+import { BUILDERS, CONFIG_HANDLERS } from "../../registry.ts";
 import { ConfigPipeline } from "../../config/pipeline.ts";
 import { ConfigStore } from "../../config/store.ts";
 import { syncKits2d } from "../kit2d.ts";
@@ -12,7 +12,7 @@ import { syncKits2d } from "../kit2d.ts";
 Deno.test("a 3D kit makes its 2D kit: sheet, asset labels, pieces; the sheet follows the 3D kit", async () => {
   const root = await Deno.makeTempDir({ prefix: "kit2d-" });
   const store = new ConfigStore(root, CONFIG_HANDLERS);
-  const pipeline = new ConfigPipeline(store, undefined, 20);
+  const pipeline = new ConfigPipeline(store, BUILDERS, 20);
   const events: ConfigChange[] = [];
   store.bus.on({}, (c) => events.push(c));
   try {
