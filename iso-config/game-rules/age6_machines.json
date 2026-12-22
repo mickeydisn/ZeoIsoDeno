@@ -515,7 +515,17 @@
       "cost": [{ "id": "blueprint", "n": 10 }],
       "age": 6,
       "seconds": 3,
-      "effects": { "builds": ["townblock", "cornerblock", "townfountain", "kiosk", "postercolumn", "carriage", "cafetables"] }
+      "effects": {
+        "builds": [
+          "townblock",
+          "cornerblock",
+          "townfountain",
+          "kiosk",
+          "postercolumn",
+          "carriage",
+          "cafetables"
+        ]
+      }
     },
     {
       "id": "vapeur",
