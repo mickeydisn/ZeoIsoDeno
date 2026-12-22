@@ -175,3 +175,10 @@ Developer keyboard shortcuts (tab/sub/brush size) are optional for desktop testi
 **Status (2026-12-16):** Phase 1 done except B10 (`brushStrength` needs a strength setting in the game engine first; `random_shade` has none). Phase 3 done, including the swipe `wrap` option (`initHeadMenu(worker, { tabs, wrap: true })`, off by default). Brush size per tool vs. global (§3.5) is still open.
 
 Phase 1 can be done right away without changing how sections are written. Tell me which phases you want and I'll implement them.
+
+## Decisions (2026-12-22)
+
+- **B10, brush strength: fixed.** `brushStrength` is a setting of the engine now; `control/toolController.ts` sends it.
+- **Brush size (§3.5): per tool.** Each brush tool remembers its own size (`control/brushMemory.ts`). No global size.
+- **Old code:** `js/simplex-noise.js` removed (imported nowhere; the engine has `libs/engine/core/simplexNoise.ts`).
+  The `_archive` folders stay: the owner keeps his old work.
