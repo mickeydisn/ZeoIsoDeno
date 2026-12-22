@@ -1,7 +1,7 @@
 /** Any number of figures: one instanced draw a look and a detail (two with the dark line of the near ones). */
 // @ts-types="npm:@types/three@0.128.0"
-import { Contact } from "./contact.ts";
 import * as THREE from "three";
+import { Contact } from "./contact.ts";
 import { kit } from "./kit.ts";
 import { type Look, lookKey } from "./outfit.ts";
 import type { ClipName } from "./poser.ts";
