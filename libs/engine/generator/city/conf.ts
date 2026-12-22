@@ -22,7 +22,19 @@ export type CityPathParam = {
   crossingRoad: CityPathParamSection_Cross;
   connectRoad: CityPathParamSection_Connect;
   mainBuilding: CityPathParamSection_Building;
+  /** Themed parts of the city (sim/districts.ts). None: `mainBuilding.buildList` everywhere. */
+  districts?: CityDistrict[];
 };
+
+/** A slice of the city round its start, with its own buildings (stone, tech, colony...). */
+export type CityDistrict = {
+  name: string;
+  /** Building ids, used in turn. */
+  buildList: string[];
+};
+
+/** How many districts a city can hold. */
+export const DISTRICTS_MAX = 8;
 
 export type CityPathParamSection = {
   length: number;
@@ -100,21 +112,7 @@ export const DEFAULT_CITY_PARAM: CityPathParam = {
   },
 
   mainBuilding: {
-    buildList: [
-      // "WcBuildConf_HouseA",
-      // "WcBuildConf_HouseA",
-      // "WcBuildConf_HouseA",
-      // "WcBuildConf_HouseA",
-      //# "WcBuildConf_HouseA",
-      //# "WcBuildConf_GraveA",
-      //# "WcBuildConf_LabPipeA",
-      "WcBuildConf_LabBorderA",
-      "WcBuildConf_RLabA",
-      // "WcBuildConf_ManorA",
-      // "WcBuildConf_ManorA",
-
-      //
-    ],
+    buildList: ["shed_a", "homestead_a", "homestead_b", "townhouse_a", "greenhouse_farm_a", "cargo_depot_a"],
 
     count: 60,
     length: 8,
@@ -534,7 +532,19 @@ export function checkCityConf(
     if (int(c.huts, 0, 16) && int(c.radius, 4, 20)) out.camp = { huts: c.huts, radius: c.radius };
     else problems.push("camp: must be {huts: 0 to 16, radius: 4 to 20}, dropped");
   }
+  if (src.districts !== undefined) {
+    const list = Array.isArray(src.districts) ? src.districts.slice(0, DISTRICTS_MAX) : [];
+    const districts = list.filter((d): d is CityDistrict =>
+      isObject(d) && typeof d.name === "string" && Array.isArray(d.buildList) && d.buildList.length > 0 &&
+      d.buildList.every((t) => typeof t === "string" && t !== "")
+    ).map((d) => ({ name: d.name, buildList: [...d.buildList] }));
+    if (!Array.isArray(src.districts) || districts.length !== src.districts.length) {
+      problems.push(`districts: each needs a name and a list of buildings (${DISTRICTS_MAX} at most), bad ones dropped`);
+    }
+    if (districts.length) out.districts = districts;
+  }
   const known = new Set([
+    "districts",
     "camp",
     "version",
     "description",
@@ -577,6 +587,12 @@ export function formatCityConf(conf: CityConf): string {
       return `${IND}${IND}"${field.key}": ${text}`;
     });
     top.push(`${IND}"${section.key}": {\n${body.join(",\n")}\n${IND}}`);
+  }
+  if (conf.districts?.length) {
+    const rows = conf.districts.map((d) =>
+      `${IND}${IND}{ "name": ${JSON.stringify(d.name)}, "buildList": [${d.buildList.map((t) => JSON.stringify(t)).join(", ")}] }`
+    );
+    top.push(`${IND}"districts": [\n${rows.join(",\n")}\n${IND}]`);
   }
   lines.push(top.join(",\n"), "}");
   return lines.join("\n") + "\n";

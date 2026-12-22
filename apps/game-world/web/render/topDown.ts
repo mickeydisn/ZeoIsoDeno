@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * Draws what the engine sends over the map's canvas (lib/web/blockMap.ts hooks):
+ * Draws what the engine sends over the map's canvas (lib/web/map/blockMap.ts hooks):
  *  - the tiles of the watched region (colour shaded by height, water,
  *    building and changed tints), over the generated blocks;
  *  - the buildings (outline, label), the cities (centre, nodes, name) and the

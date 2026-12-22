@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "industry",
+  "style": "lowpoly",
+  "description": "Age 6: a giant circular blade, logs, planks stacked (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "scierie_vapeur"
+  }
+}

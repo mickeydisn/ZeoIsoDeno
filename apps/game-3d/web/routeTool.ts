@@ -2,8 +2,9 @@
 /** The path tool: the route drawn while the button is held (left: lay, right: erase), then asked of the rules in one go. */
 import { count } from "@iso-engine/game/inventory.ts";
 import { tileKey } from "@iso-engine/game/graph.ts";
-import { say } from "@iso-engine/game/rules.ts";
-import type { Point, Rules } from "@iso-engine/game/types.ts";
+import { nameOf, say } from "@iso-engine/game/rules.ts";
+import { kindOf, pathBill } from "@iso-engine/game/roads.ts";
+import type { PathKind, PathTile, Point, Rules } from "@iso-engine/game/types.ts";
 import type { Hud } from "../../../libs/web/gameUi/hud.ts";
 import { planErase, planRoute, type Route } from "../../../libs/web/gameUi/routing.ts";
 import type { GameSession } from "../../../libs/web/gameUi/session.ts";
@@ -17,10 +18,24 @@ export class RouteTool {
   /** R : l'autre coude. Maj tenue : la ligne droite. */
   flip = false;
   straight = false;
+  /** The kind of path the tool lays. */
+  private kind: PathKind = "earth";
   /** Le dernier tracé calculé (pour le poser au relâchement) et sa clé. */
   private plan: { route: Route | null; erase: Point[]; key: string } = { route: null, erase: [], key: "" };
 
   constructor(private works: Works) {}
+
+  /** The kind of the path tile picked with the middle button: the tool lays that one. */
+  pick(tile: PathTile): void {
+    this.kind = kindOf(tile);
+  }
+
+  /** The path key pressed again with the path in hand: the next kind open at this age. */
+  nextKind(rules: Rules, age: number): void {
+    const kinds: PathKind[] = ["earth", "planks", "stone"];
+    const open = kinds.filter((k) => age >= (rules.settings.pathKinds[k].age ?? 0));
+    this.kind = open[(open.indexOf(this.kind) + 1) % open.length];
+  }
 
   /** A stroke is being drawn. */
   get drawing(): boolean {
@@ -70,10 +85,13 @@ export class RouteTool {
       this.plan = { route: null, erase: [], key: "" };
       this.works.showRoute(null);
       this.works.squares(tile ? [tile] : [], GOLD);
-      return hud.tip(null);
+      const def = rules.settings.pathKinds[this.kind];
+      const each = def.item ? [{ id: def.item, n: def.n ?? 0 }, ...(def.also ?? [])] : [];
+      const cost = each.length ? each.map((e) => say(rules, "ui_path_each", { n: e.n, item: nameOf(rules, e.id) })).join(" · ") : say(rules, "ui_path_free");
+      return hud.tip(tile ? { name: say(rules, `ui_path_${this.kind}`), gives: cost, hint: say(rules, "ui_path_switch"), far: false, item: null } : null, mx, my);
     }
     const world = this.routeWorld(rules, st), { start, on } = this.stroke;
-    const key = JSON.stringify([start, tile, on, this.flip, this.straight, Object.keys(st.paths).length, st.placed.length, world.bridge.wood]);
+    const key = JSON.stringify([this.kind, start, tile, on, this.flip, this.straight, Object.keys(st.paths).length, st.placed.length, world.bridge.wood]);
     if (key !== this.plan.key) {
       const input = { start, end: tile, flip: this.flip, straight: this.straight, ...world };
       if (on) this.plan = { route: planRoute(input), erase: [], key };
@@ -94,8 +112,12 @@ export class RouteTool {
       return;
     }
     const names = r.linked.map((id) => rules.builds.find((b) => b.id === st.placed.find((p) => p.id === id)?.build)?.name ?? "").filter(Boolean);
-    const hint = r.bad.length ? say(rules, r.bad[0].reason, { n: rules.settings.bridgeMax }) : r.short ? say(rules, "ui_route_wood", { n: r.wood, have: world.bridge.wood }) : r.water ? say(rules, "ui_route_bridge", { n: r.wood, have: world.bridge.wood }) : r.dangling ? say(rules, "ui_route_dangling") : "";
-    hud.tip({ name: say(rules, "ui_route_cells", { n: r.tiles.length }), gives: names.length ? say(rules, "ui_route_links", { names: names.join(", ") }) : "", hint, far: !r.ok && (r.bad.length > 0 || r.short), item: null }, mx, my);
+    const bill = pathBill(st, rules, r.tiles, this.kind, world.isWater);
+    const lines = bill.item ? [{ item: bill.item, need: bill.need, have: bill.have }, ...(bill.also ?? [])] : [];
+    const short = lines.find((l) => l.have < l.need), lack = !!short;
+    const cost = lines.length ? lines.map((l) => say(rules, "ui_path_bill", { n: l.need, item: nameOf(rules, l.item), have: l.have })).join(" · ") : say(rules, "ui_path_free");
+    const hint = short ? say(rules, "ui_path_missing", { n: short.need - short.have, item: nameOf(rules, short.item) }) : r.bad.length ? say(rules, r.bad[0].reason, { n: rules.settings.bridgeMax }) : r.short ? say(rules, "ui_route_wood", { n: r.wood, have: world.bridge.wood }) : r.water ? say(rules, "ui_route_bridge", { n: r.wood, have: world.bridge.wood }) : r.dangling ? say(rules, "ui_route_dangling") : "";
+    hud.tip({ name: `${say(rules, `ui_path_${this.kind}`)} · ${say(rules, "ui_route_cells", { n: r.tiles.length })}`, gives: cost, more: names.length ? [say(rules, "ui_route_links", { names: names.join(", ") })] : [], hint, far: lack || !r.ok && (r.bad.length > 0 || r.short), item: null }, mx, my);
   }
 
   /** Le bouton est relâché : le tracé est posé d'un coup, ou refusé en disant pourquoi. */
@@ -113,6 +135,6 @@ export class RouteTool {
     if (!r || !r.tiles.length) return;
     if (r.bad.length) hud.message(say(rules, r.bad[0].reason, { n: rules.settings.bridgeMax }), "bad");
     else if (r.short) hud.message(say(rules, "ui_route_wood", { n: r.wood, have: count(s.state.inventory, "wood") }), "bad");
-    else s.dispatch({ type: "path", tiles: r.tiles, on: true });
+    else s.dispatch({ type: "path", tiles: r.tiles, on: true, kind: this.kind }); // what is missing is said by the refusal
   }
 }

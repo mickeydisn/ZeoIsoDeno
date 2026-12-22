@@ -16,6 +16,7 @@
  */
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { KitConf, LookConf, ParamTree } from "@iso-engine/generator/voxelBuilding/types.ts";
+import { LATER, LATER_COLORS } from "./placeables/index.ts";
 
 /** Une construction posable : son emprise en cases (0 = petit objet de décor, sans emprise) et son nom. */
 export interface PlaceableDef {
@@ -46,6 +47,7 @@ export const PLACEABLES: PlaceableDef[] = [
   { id: "hutte_tipi", label: "Hutte (tipi)", w: 2, h: 2 },
   { id: "hutte_mammouth", label: "Hutte (défenses)", w: 2, h: 2 },
   // âge 2 : le hameau de bois (kit « hameau »)
+  { id: "capsule", label: "Capsule écrasée", w: 2, h: 2 },
   { id: "cordier", label: "Cordier", w: 3, h: 3 },
   { id: "charpentier", label: "Charpentier", w: 3, h: 3 },
   { id: "tailleur", label: "Tailleur de pierre", w: 3, h: 3 },
@@ -109,13 +111,19 @@ export const PLACEABLES: PlaceableDef[] = [
   { id: "mur_age3", label: "Mur à colombages", w: 1, h: 1 },
   { id: "mur_age4", label: "Mur de pierre", w: 1, h: 1 },
   { id: "mur_age5", label: "Mur des caravanes", w: 1, h: 1 },
+  { id: "torchere", label: "Torchère", w: 1, h: 1 },
+  // ages 6 to 9 and the moving things (placeables/)
+  ...LATER.map((s) => ({ id: s.id, label: s.label, w: s.size, h: s.size, ...(s.size === 0 && { deco: true }) })),
 ];
 
 /** Les constructions de l'âge 2 : leur `fill` (0 à 100) fait grandir le tas de sortie. */
 export const AGE2 = PLACEABLES.slice(PLACEABLES.findIndex((p) => p.id === "cordier"), PLACEABLES.findIndex((p) => p.id === "grande_halle") + 1).map((p) => p.id);
 
-/** Les constructions de l'âge 3 (le bourg et le cuivre) : leur `fill` fait aussi grandir le tas de sortie. */
-export const AGE3 = PLACEABLES.slice(PLACEABLES.findIndex((p) => p.id === "alchimiste")).map((p) => p.id);
+/** Les constructions de l'âge 3 à 5 (bourg, cuivre, cité, caravanes) : leur `fill` fait aussi grandir le tas de sortie. */
+export const AGE3 = PLACEABLES.slice(PLACEABLES.findIndex((p) => p.id === "alchimiste"), PLACEABLES.findIndex((p) => p.id === "torchere") + 1).map((p) => p.id);
+
+/** The buildings of the later ages: `fill` drives their output heap too. */
+export const LATER_IDS = LATER.map((s) => s.id);
 
 /** Les 9 constructions du lot P2 (sans la hutte du chef ni le décor). */
 export const NINE = PLACEABLES.slice(0, 9).map((p) => p.id);
@@ -244,6 +252,8 @@ const ENTRIES: Entry[] = [
   entry("totem_clan", "Clan totem", "Age 1: a tall pole of stripped, weathered wood, carved with stacked faces and painted dull red, cream and black; a horned skull, horn arms with feathers. 2 x 2.", "camp_totem",
     kit("camp_dessin", "A carved and painted totem pole", { piece: "totem", scale: [0.97, 1.06] }),
     { paintRed: ["#6a3226", "#703629", "#632f24"], paintBlue: ["#5b7172", "#607468", "#586a72"], paintCream: ["#b3a78c", "#aca085", "#baae92"] }),
+  entry("capsule", "Crashed capsule", "The start: a dented metal capsule half sunk in the earth, a porthole, the hatch open, a scorched furrow and debris. 2 x 2.", "camp_capsule",
+    kit("camp", "A crashed space capsule in its furrow", { piece: "capsule" })),
   entry("chantier", "Building site", "Age 1: four blue stakes and a blue rope that fills with progress. 2 x 2 by default (1 to 3).", "camp_site",
     kit("camp", "Four stakes and a rope filling with progress", { piece: "site", span: 2, fill: 0 })),
   entry("hutte_chef", "Chief's hut", "Age 1: the chief's hut, larger. 3 x 3, door to the north.", "hut_chief",
@@ -313,6 +323,8 @@ const ENTRIES: Entry[] = [
   later("mur_age3", "Timber wall", "Decoration wall, age 3: plaster, beams, tiles."),
   later("mur_age4", "Stone wall", "Decoration wall, age 4: cut stone and battlements."),
   later("mur_age5", "Caravan wall", "Decoration wall, age 5: ochre adobe and pennants."),
+  later("torchere", "Torch post", "The street lamp of the hamlet: a pole with a burning basket."),
+  ...LATER.map((s) => entry(s.id, s.name, s.desc, `${s.kit}_${s.id}`, kit(s.kit, s.desc, { piece: s.id }), LATER_COLORS)),
 ];
 
 /** Tout ce que `placeable` lit : les configs, les looks et les kits (les mêmes formes que les fichiers de papa). */

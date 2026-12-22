@@ -26,30 +26,24 @@ iso-game/
   runtime/     gameWorker.ts (entry), loop.ts (frame loop), services.ts, state/
   render/      canvas drawing (canvasMapDrawer, tiles, sprites, iso maths)
   world/       world.ts (World), entity/ (city entities, NPCs)
-  generators/  city/ and building/: draw on the map through the actions
+  generators/  city/ (draws the plan of engine city/plan.ts) and building/: draw on the map through the actions
   map/         the game's tile, its actions, the items box, persistence (the model is in libs/engine/map/)
   3d/          the 3D version only: scene, chunks, plants, buildings, characters, player (runs in the page, not the worker)
   protocol/    message TYPES shared with the page (no code that runs)
-  core/        bus/ (typed message bus); no game knowledge
+  core/        bus/ (typed message bus), constants.ts; no game knowledge
   tests/       border and layer tests
 ```
 
-The rule: **a layer imports only from layers below it** (`features` →
-`handlers`/`tools`/`runtime` → `render`/`world`/`generators` → `map` →
-`core`). `tests/layers_test.ts` checks the rules the tree meets today
-(`core` imports nothing; `generators` only `map`/`world`/`core`; `map`,
-`world`, `render`, `tools` never import `features`; and so on). Add a rule
-there when a layer becomes clean. Rules the tree does not meet yet (`map` must
-not import `world`/`generators`, `protocol` only `map`/`core`) and the import
-cycles are listed in the test (`PHASE_13`, `KNOWN_CYCLE_FILES`): those lists
-may only shrink (Review_02 Phase 13).
+The rule: **a runtime import only goes down the layers**
+(`core` < `map` < `world` < `generators` < `render` < `tools` < `features` <
+`handlers` < `runtime`). A type-only import (`import type`) is erased, so it may
+look up (`handlers/game/contexts.ts` is named by `render/`, `tools/` and
+`features/`; `gameAction()` itself is in `tools/`). `tests/layers_test.ts`
+checks this order, the older `never` rules, and that there is no import cycle:
+its lists of known breaks are empty, keep them so.
 
-**Where the tree differs from the plan (§5.2):** `tools/` and `handlers/` are
-still top folders (not `runtime/tools/`, `runtime/input/`); there is no
-`core/utils/` (the iso maths live in `libs/engine/iso/`); `world/entity/`
-holds v1 and v3 of the entities (v3 is not wired, see Review_02);
-`runtime/context.ts` does not exist, the context type is
-`handlers/game/contexts.ts`.
+There is no `core/utils/` (the iso maths are in `libs/engine/iso/`), and the
+context type is `handlers/game/contexts.ts`.
 
 ## 2. Invariants (keep them in any refactor)
 
@@ -125,8 +119,8 @@ one `defineStructure` line in its `registry.ts`.
 
 `sh iso-game/.agent/check-border.sh` (exit 0 = clean) runs:
 
-- `libs/` imports nothing from `iso-game/`, `@iso-game`, `@iso-web`, `apps/`;
-- `iso-game/` has no `Deno.*`, oak, `document.`, `@iso-web`;
+- `libs/` imports nothing from `iso-game/`, `@iso-game`, `@game-page`, `apps/`;
+- `iso-game/` has no `Deno.*`, oak, `document.`, `@game-page`;
 - no `getInstance()` outside `map/persistence/` and `runtime/services.ts`;
 - no `../../iso-game/` path from the apps (use `@iso-game/`);
 - `deno test -A iso-game/tests @iso-engine/tests`: the protocol border

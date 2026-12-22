@@ -32,7 +32,8 @@ The testable rule: **a generator is a pure function
 `(config, seed, readonly view) → list of tile actions`, in `@iso-engine/`. The
 game owns only the adapter that applies the list.** The map generator already
 follows it (`libs/engine/map/`), and so does the city
-(`iso-game/generators/city/cityAdapter.ts`); the building generator does not
+(`planCity` in `libs/engine/generator/city/plan.ts` runs on a copy of the map,
+`iso-game/generators/city/cityAdapter.ts` draws the plan); the building generator does not
 yet (Review_02, Phase 14).
 
 Direction: `iso-game/` → `@iso-engine/`, never the other way.
@@ -42,8 +43,8 @@ Direction: `iso-game/` → `@iso-engine/`, never the other way.
 | Test | Guards |
 |---|---|
 | `@iso-engine/tests/no_game_imports_test.ts` | `libs/engine` imports nothing from the game |
-| `libs/tests/structure_test.ts` | the module rules of `.agent/cleaner/check-deps.ts`; known broken imports are listed there (`KNOWN`) and must only shrink |
-| `iso-game/tests/layers_test.ts` | layer import rules and no import cycle; known breaks are listed there (`PHASE_13`, `KNOWN_CYCLE_FILES`) and must only shrink |
+| `libs/tests/structure_test.ts` | the module rules of `.agent/cleaner/check-deps.ts`; its list of known broken imports (`KNOWN`) is empty |
+| `iso-game/tests/layers_test.ts` | layer import rules and no import cycle; runtime imports only go down the layers; its lists of known breaks are empty |
 | `iso-game/tests/protocol_border_test.ts` | the page reaches the engine only through `protocol/` |
 | `apps/game-iso/tests/protocol_test.ts` | every worker→page event has a handler, every page→worker message has a handler |
 | `iso-game/.agent/check-border.sh` | no `Deno.`/DOM in the worker code |

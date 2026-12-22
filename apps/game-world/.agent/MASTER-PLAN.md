@@ -135,7 +135,7 @@ pure helpers in `libs/engine/world/view.ts` + tests).
   1/3/5), Paint colour, Raise / Lower / Flatten. Keyboard: Esc = Select.
 - Cell panel (right column, replaces "Tile"): every field of `cellDetail`;
   editable colour (input type=color), items (list, remove, add with the asset
-  picker `libs/web/assetPicker.ts`), height, block / frise; "Reset this cell".
+  picker `libs/web/asset/assetPicker.ts`), height, block / frise; "Reset this cell".
 - Sync bar in the header: "N chunks not synced" + **Sync to server** button
   (disabled at 0), result in the status line; warn on page leave when N > 0.
 

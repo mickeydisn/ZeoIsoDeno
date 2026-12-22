@@ -9,7 +9,7 @@ import {
   assetImageCells,
   isAnimImgType,
 } from "@iso-engine/asset/sheetConfig.ts";
-import { animFields } from "../../../../libs/web/animPreview.ts";
+import { animFields } from "../../../../libs/web/anim/animPreview.ts";
 import { appHref } from "../../../../libs/web/appNav.ts";
 import { byId, h } from "../../../../libs/web/dom.ts";
 import {

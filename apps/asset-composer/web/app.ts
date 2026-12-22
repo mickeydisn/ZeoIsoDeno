@@ -93,7 +93,7 @@ import {
   type RunReport,
 } from "../../../libs/web/configClient.ts";
 import { configKey } from "@iso-engine/config/relations.ts";
-import { AnimTicker, loadAnimSettings } from "../../../libs/web/animPreview.ts";
+import { AnimTicker, loadAnimSettings } from "../../../libs/web/anim/animPreview.ts";
 import {
   type ComposerContext,
   type Elements,

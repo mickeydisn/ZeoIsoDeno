@@ -1408,6 +1408,9 @@
     { "b": [], "l": [0, 255], "flore": { "mod": 1, "eq": 0, "min": 0, "max": 0 }, "key": "vox_ore_copper_NE#H0_S100_C100_B100", "cFilter": "H0_S100_C100_B100" },
     { "b": [], "l": [0, 255], "flore": { "mod": 1, "eq": 0, "min": 0, "max": 0 }, "key": "vox_ore_copper_mid_NE#H0_S100_C100_B100", "cFilter": "H0_S100_C100_B100" },
     { "b": [], "l": [0, 255], "flore": { "mod": 1, "eq": 0, "min": 0, "max": 0 }, "key": "vox_ore_copper_low_NE#H0_S100_C100_B100", "cFilter": "H0_S100_C100_B100" },
+    { "b": [], "l": [0, 255], "flore": { "mod": 1, "eq": 0, "min": 0, "max": 0 }, "key": "vox_ore_oil_NE#H0_S100_C100_B100", "cFilter": "H0_S100_C100_B100" },
+    { "b": [], "l": [0, 255], "flore": { "mod": 1, "eq": 0, "min": 0, "max": 0 }, "key": "vox_ore_oil_mid_NE#H0_S100_C100_B100", "cFilter": "H0_S100_C100_B100" },
+    { "b": [], "l": [0, 255], "flore": { "mod": 1, "eq": 0, "min": 0, "max": 0 }, "key": "vox_ore_oil_low_NE#H0_S100_C100_B100", "cFilter": "H0_S100_C100_B100" },
     { "b": [], "l": [0, 255], "flore": { "mod": 1, "eq": 0, "min": 0, "max": 0 }, "key": "vox_ore_coal_NE#H0_S100_C100_B100", "cFilter": "H0_S100_C100_B100" },
     { "b": [], "l": [0, 255], "flore": { "mod": 1, "eq": 0, "min": 0, "max": 0 }, "key": "vox_ore_coal_mid_NE#H0_S100_C100_B100", "cFilter": "H0_S100_C100_B100" },
     { "b": [], "l": [0, 255], "flore": { "mod": 1, "eq": 0, "min": 0, "max": 0 }, "key": "vox_ore_coal_low_NE#H0_S100_C100_B100", "cFilter": "H0_S100_C100_B100" },
@@ -1454,14 +1457,16 @@
       { "ore": "vox_ore_coal", "b": ["1"], "weight": 3, "chance": 0.35, "size": [3.5, 6], "amount": [150, 20000], "from": 40 },
       { "ore": "vox_ore_clay", "b": ["-2"], "weight": 3, "chance": 0.35, "size": [3, 5], "amount": [80, 8000], "from": 60 },
       { "ore": "vox_ore_iron", "b": ["mont1"], "weight": 3, "chance": 0.2, "size": [5, 8], "amount": [500, 100000], "from": 90 },
-      { "ore": "vox_ore_copper", "b": ["2", "-6"], "weight": 3, "chance": 0.1, "size": [4, 6], "amount": [400, 60000], "from": 150 }
+      { "ore": "vox_ore_copper", "b": ["2", "-6"], "weight": 3, "chance": 0.1, "size": [4, 6], "amount": [400, 60000], "from": 150 },
+      { "ore": "vox_ore_oil", "b": ["-2"], "weight": 2, "chance": 0.06, "size": [3, 5], "amount": [600, 80000], "from": 220 }
     ],
     "start": [
       { "ore": "vox_ore_stone", "x": -30, "y": 16, "r": 4 },
       { "ore": "vox_ore_coal", "x": 42, "y": -14, "r": 4 },
       { "ore": "vox_ore_clay", "x": -27, "y": -128, "r": 4 },
       { "ore": "vox_ore_iron", "x": 72, "y": 104, "r": 6 },
-      { "ore": "vox_ore_copper", "x": -100, "y": 190, "r": 5 }
+      { "ore": "vox_ore_copper", "x": -100, "y": 190, "r": 5 },
+      { "ore": "vox_ore_oil", "x": -190, "y": -170, "r": 5 }
     ]
   },
   "banks": { "river": 2.3, "sea": 4, "keep": ["tree_reed", "plant_flatTall"] }

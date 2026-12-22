@@ -13,9 +13,8 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { fetchJson } from "../../../libs/web/http.ts";
-import { clockOf, clockText } from "@iso-engine/game/clock.ts";
+import { clockOf, clockText, lightHour, sunText } from "@iso-engine/game/clock.ts";
 import { checkRules, nameOf, say } from "@iso-engine/game/rules.ts";
-import { flows } from "@iso-engine/game/flows.ts";
 import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { reduce } from "@iso-engine/game/state.ts";
@@ -27,6 +26,7 @@ import type { Mode, Scene3D } from "@iso-game/3d/scene.ts";
 import { sortBag } from "../../../libs/web/gameUi/bagLogic.ts";
 import { Hotbar, PATH } from "../../../libs/web/gameUi/hotbar.ts";
 import { actionOf, FIXED_KEYS, keyName, liveKeys } from "../../../libs/web/gameUi/settings.ts";
+import { flowsNow } from "../../../libs/web/gameUi/flowsNow.ts";
 import { keyText } from "../../../libs/web/gameUi/keyTexts.ts";
 import { Hud } from "../../../libs/web/gameUi/hud.ts";
 import { plantName } from "../../../libs/web/gameUi/names.ts";
@@ -44,8 +44,9 @@ import { type Aim, Aiming } from "./aiming.ts";
 import { GuideSpot } from "./guideSpot.ts";
 import { RouteTool } from "./routeTool.ts";
 import { SoundScape } from "./soundScape.ts";
-import { Tips } from "./tips.ts";
+import { Tips, siteText } from "./tips.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
+import { paceAt } from "@iso-engine/game/roads.ts";
 
 const RULES_API = "/game-rules/api/state";
 
@@ -143,7 +144,8 @@ export class GameView {
         cancel: (i) => this.act({ type: "cancel", index: i }),
         newGame: () => this.newGame(),
         build: (id) => this.pickBuild(id),
-        path: () => this.setTool({ kind: "path" }),
+        // pressed again with the path in hand: the next kind
+        path: () => this.tool?.kind === "path" ? this.route.nextKind(this.rules!, this.session?.state.age ?? 1) : this.setTool({ kind: "path" }),
         research: (id) => this.act({ type: "research", unlock: id }),
         take: (id, item, n) => this.act({ type: "take", id, item, n }),
         deposit: (id, item, n) => this.act({ type: "deposit", id, item, n }),
@@ -276,7 +278,10 @@ export class GameView {
     if (p && def) {
       this.turn = p.r;
       this.pickBuild(def.id, modelOf(def, p.id));
-    } else if (tile && s.state.paths[tileKey(tile.x, tile.y)]) this.setTool({ kind: "path" });
+    } else if (tile && s.state.paths[tileKey(tile.x, tile.y)]) {
+      this.route.pick(s.state.paths[tileKey(tile.x, tile.y)]);
+      this.setTool({ kind: "path" });
+    }
     else this.setTool(null);
   }
 
@@ -625,7 +630,7 @@ export class GameView {
     const stuck = alertsOf(state, rules, (code) => code).filter((a) => a.level === "stuck").map((a) => a.code);
     if (newCauses(this.heard, stuck).length) sound.play("alert");
     this.heard = new Set(stuck);
-    const ids = new Set(flows(state, rules).buildings.filter((f) => f.status === "ok" && rules.builds.find((b) => b.id === f.build)?.workshop).map((f) => f.id));
+    const ids = new Set(flowsNow(state, rules).buildings.filter((f) => f.status === "ok" && rules.builds.find((b) => b.id === f.build)?.workshop).map((f) => f.id));
     sound.play("workshop", workshopLoudness(me, state.placed.filter((b) => ids.has(b.id))));
   }
 
@@ -633,9 +638,9 @@ export class GameView {
     const s = this.session, hud = this.hud, rules = this.rules;
     // the clock of the world: light and sky (scene) and the little plate (hud)
     if (s && hud && rules) {
-      const k = clockOf(s.state.time, rules.settings);
-      this.scene.setClock(k.hour, k.season + k.seasonT);
-      hud.setClock(clockText(k, rules.settings), k.hour / 24, k.season);
+      const k = clockOf(s.state.time, rules.settings, s.state.clockStart);
+      this.scene.setClock(lightHour(k.hour, k.rise, k.set), k.season + k.seasonT);
+      hud.setClock(clockText(k, rules.settings), k.hour / 24, k.season, sunText(k));
     }
     this.fx.update(dt);
     this.scene.player.top.viewHeight = this.canvas.clientHeight || 720;
@@ -643,6 +648,7 @@ export class GameView {
     const pl = this.scene.player, k = this.world.tileShift / 2;
     const me = { x: pl.pos.x - k, y: pl.pos.z - k };
     s.move(me.x, me.y, dt);
+    this.scene.player.pace = this.rules ? paceAt(s.state, this.rules, Math.floor(me.x), Math.floor(me.y)) : 1;
     s.update(dt);
     hud.render(s.state);
     this.soundScape.update(dt, s.state, rules, pl.pos, me);
@@ -662,7 +668,7 @@ export class GameView {
     else this.tips.plant(dt, rules, s, hud, pl.view === "top");
     if (!over && !this.tool) {
       const site = this.site();
-      if (site && !this.aim.plant) hud.prompt(keyText("ui_site", say(rules, "ui_site", { n: Math.round(site.progress * 100) }), { n: Math.round(site.progress * 100) }));
+      if (site && !this.aim.plant) hud.prompt(siteText(rules, site));
       else if (pl.view !== "top" && this.aim.plant) hud.prompt(`${plantName(rules, this.aim.plant.sheet, this.aim.plant.label)} · ${keyName("recolter")}`);
       else hud.prompt("");
     } else hud.prompt("");
@@ -699,8 +705,13 @@ export class GameView {
   private clearTheWay(): void {
     const pl = this.scene.player, top = pl.view === "top", a = this.tool ? this.aim.point : null;
     this.world.setSee(0, pl.pos.x, pl.pos.y + 0.6, pl.pos.z, top ? 1.7 : 0);
+    // without a tool, the second opening is for the wreck: no crown hides the capsule
+    const wreck = a ? null : this.session?.state.placed.find((p) => this.rules?.builds.find((b) => b.id === p.build)?.salvage);
     if (a) this.world.setSee(1, a.x, a.y + 0.3, a.z, top ? 2.6 : 0);
-    else this.world.setSee(1, 0, 0, 0, 0);
+    else if (wreck) {
+      const x = wreck.x + 1, z = wreck.y + 1;
+      this.world.setSee(1, x, (this.world.groundAt(x, z)?.y ?? 0) + 0.4, z, top ? 2.2 : 0);
+    } else this.world.setSee(1, 0, 0, 0, 0);
   }
 
   // ---------- the mouse and the keys ----------

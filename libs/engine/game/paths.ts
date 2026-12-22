@@ -1,0 +1,136 @@
+/** The action `path`: draws or erases path tiles, pays them, and the bridges on water. */
+import { beltStroke } from "./belts.ts";
+import { finite, give, Refusal } from "./common.ts";
+import type { Ctx } from "./ctx.ts";
+import { revealed } from "./fog.ts"; // World systems
+import { tileKey } from "./graph.ts";
+import { add, count, missing, pay } from "./inventory.ts";
+import { improves, kindOf, stockOf, tileOf } from "./roads.ts";
+import { buildOf, nameOf, say, unlockOf } from "./rules.ts";
+import { unused, used } from "./stats.ts";
+import { addTo, amountOf, bridgeLimit, takeFrom } from "./walking.ts";
+import type { GameState, PathKind, PathTile, Point, Rules } from "./types.ts";
+
+// ---------- paths ----------
+
+/** Wood per tile of water, from the best bridge research; undefined: paths cannot cross water yet. */
+function bridgeCost(s: GameState, rules: Rules): number | undefined {
+  let cost: number | undefined;
+  for (const id of s.unlocks) {
+    const b = unlockOf(rules, id)?.effects.bridge;
+    if (b !== undefined) cost = Math.min(cost ?? b, b);
+  }
+  return cost;
+}
+
+/**
+ * Draws or erases path tiles. On water (when the page says which tiles are water, `view.water`)
+ * a path needs the bridge research and costs wood per tile of water, given back when the tile is
+ * erased. Without `view.water` nothing is water and nothing changes.
+ * `kind`: planks and cobbles are paid per tile of land, from the bag then the reserves; half of it
+ * comes back when the tile is erased or improved.
+ */
+export function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "earth") {
+  const { s, rules } = c;
+  if (!Array.isArray(tiles) || !tiles.every((t) => finite(t?.x, t?.y))) throw new Refusal("unknown");
+  const def = rules.settings.pathKinds[kind];
+  if (!def) throw new Refusal("unknown");
+  if (on && def.needs && !s.unlocks.includes(def.needs)) throw new Refusal("needs_first", { name: def.name ?? kind, need: unlockOf(rules, def.needs)?.name ?? def.needs });
+  if (on && !tiles.every((t) => revealed(s, rules, t.x, t.y))) throw new Refusal("in_fog");
+  const taken = new Set<string>();
+  if (on) for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
+  const wet = new Set<string>();
+  if (on && c.view?.water) for (const w of c.view.water(tiles)) wet.add(tileKey(w.x, w.y));
+  let paid = 0; // tiles of land to pay
+  const spent: { id: string; n: number }[] = []; // what the tiles taken off had cost
+  const back = (old: PathTile, k: string) => {
+    const o = rules.settings.pathKinds[kindOf(old)];
+    if (s.bridges[k]) return;
+    if (o.item) addTo(spent, o.item, o.n ?? 0);
+    for (const st of o.also ?? []) addTo(spent, st.id, st.n);
+  };
+  let n = 0;
+  let water = 0; // tiles of water laid, or erased
+  for (const t of tiles) {
+    const k = tileKey(t.x, t.y);
+    if (on) {
+      const old = s.paths[k];
+      if (taken.has(k) || !improves(old, kind)) continue;
+      if (old) back(old, k);
+      s.paths[k] = tileOf(kind);
+      if (!old && wet.has(k)) {
+        s.bridges[k] = true;
+        water++;
+      }
+      if (!s.bridges[k]) paid++;
+    } else {
+      if (!s.paths[k]) continue;
+      back(s.paths[k], k);
+      delete s.paths[k];
+      if (s.bridges[k]) {
+        delete s.bridges[k];
+        water++;
+      }
+    }
+    n++;
+  }
+  if (n === 0) throw new Refusal("path_nothing");
+  if (water > 0) {
+    const cost = bridgeCost(s, rules);
+    if (on) {
+      if (cost === undefined) throw new Refusal("need_bridge");
+      if (water > bridgeLimit(s, rules)) throw new Refusal("too_much_water", { n: bridgeLimit(s, rules) });
+      const price = [{ id: "wood", n: water * cost }];
+      const miss = price[0].n > 0 ? missing(s.inventory, price) : null;
+      if (miss) throw new Refusal("not_enough", { item: nameOf(rules, miss.id), need: miss.need, have: miss.have });
+      if (price[0].n > 0) {
+        s.inventory = pay(s.inventory, price)!;
+        used(c, "wood", price[0].n);
+      }
+    } else {
+      // the wood of the bridge comes back to the bag
+      const back = water * (cost ?? 0);
+      if (back > 0) {
+        const r = add(s.inventory, rules.items, "wood", back);
+        if (r.left > 0) throw new Refusal("bag_full");
+        s.inventory = r.inv;
+        unused(c, "wood", back);
+      }
+    }
+  }
+  if (paid > 0 && def.item) {
+    if (s.age < (def.age ?? 0)) throw new Refusal("age_low", { build: say(rules, `ui_path_${kind}`) });
+    // everything is checked before anything is taken
+    const bill = [{ id: def.item, n: def.n ?? 0 }, ...(def.also ?? [])].map((st) => ({ id: st.id, n: paid * st.n }));
+    for (const st of bill) {
+      const have = stockOf(s, rules, st.id);
+      if (have < st.n) throw new Refusal("not_enough", { item: nameOf(rules, st.id), need: st.n, have });
+    }
+    for (const st of bill) spend(c, st.id, st.n);
+  }
+  for (const st of spent) {
+    const half = Math.floor(st.n / 2);
+    if (half > 0) {
+      give(c, st.id, half);
+      unused(c, st.id, half);
+    }
+  }
+  if (kind === "belt" || s.belts) beltStroke(c, tiles, on);
+  c.events.push({ type: "pathChanged", on, n, ...(water ? { water } : {}) });
+}
+
+/** Takes `n` of `item` from the bag, then from the reserves (the caller checked that they are there). */
+function spend(c: Ctx, item: string, n: number) {
+  const { s, rules } = c;
+  const fromBag = Math.min(n, count(s.inventory, item));
+  if (fromBag > 0) s.inventory = pay(s.inventory, [{ id: item, n: fromBag }])!;
+  let left = n - fromBag;
+  for (const p of s.placed) {
+    if (left <= 0) break;
+    if (!p.built || buildOf(rules, p.build)?.role !== "depot") continue;
+    const k = Math.min(left, amountOf(p.store, item));
+    if (k > 0) takeFrom(p.store, item, k);
+    left -= k;
+  }
+  used(c, item, n);
+}

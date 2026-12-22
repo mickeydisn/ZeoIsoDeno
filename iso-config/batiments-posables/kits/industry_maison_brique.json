@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "industry",
+  "style": "lowpoly",
+  "description": "Age 6: a two storey red brick house with a slate roof. 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "maison_brique"
+  }
+}

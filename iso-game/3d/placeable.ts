@@ -23,7 +23,7 @@ import type { ColoredFace, LookConf, ParamTree, Vec3 } from "@iso-engine/generat
 import { movingOf } from "@iso-engine/generator/voxelBuilding/kits/hameau.ts";
 import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
 import type { BuildingMesh } from "./buildings.ts";
-import { AGE2, AGE3, PIECE_TILE, PLACEABLE_DATA, PLACEABLES, type PlaceableData, type PlaceableDef } from "./placeableData.ts";
+import { AGE2, AGE3, LATER_IDS, PIECE_TILE, PLACEABLE_DATA, PLACEABLES, type PlaceableData, type PlaceableDef } from "./placeableData.ts";
 
 export { PLACEABLES, NINE } from "./placeableData.ts";
 export type { PlaceableDef } from "./placeableData.ts";
@@ -78,7 +78,7 @@ function overridesFor(id: string, o: PlaceOpts): ParamTree | undefined {
   if (id === "tas_de_bois") return { fill: fillLevel(o.fill ?? 100) * 25 };
   if (id === "chantier") return { fill: Math.max(0, Math.min(100, o.fill ?? 0)), span: siteSize(o.size) };
   // âge 2 : le remplissage (0 à 100) fait grandir le tas de sortie ; sans `fill`, le kit prend 60
-  if (o.fill !== undefined && (AGE2.includes(id) || AGE3.includes(id))) return { fill: Math.max(0, Math.min(100, o.fill)) };
+  if (o.fill !== undefined && (AGE2.includes(id) || AGE3.includes(id) || LATER_IDS.includes(id))) return { fill: Math.max(0, Math.min(100, o.fill)) };
   return undefined;
 }
 

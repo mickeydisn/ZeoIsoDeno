@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "railway",
+  "style": "lowpoly",
+  "description": "Age 7: a great hall with a locomotive coming out on its rails, boilers and wheels (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "atelier_locomotives"
+  }
+}

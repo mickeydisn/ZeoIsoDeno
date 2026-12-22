@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "building": "taillerie_engrenages",
+  "description": "Age 6: a brick shop with two great meshing gears, gears stacked (fill). 3 x 3.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "industry_taillerie_engrenages",
+      "variants": 3,
+      "palette": {
+        "brick": [
+          "#a8533d",
+          "#9c4a38",
+          "#b25d42"
+        ],
+        "brickB": [
+          "#934834",
+          "#883f30",
+          "#9d5039"
+        ],
+        "slate": [
+          "#4d5662",
+          "#545160",
+          "#46585c"
+        ],
+        "slateB": [
+          "#414955",
+          "#474452",
+          "#3b4a4e"
+        ],
+        "wall": [
+          "#dfe4e9",
+          "#e6e4dc",
+          "#d5dde6"
+        ]
+      }
+    }
+  },
+  "tiles": {}
+}

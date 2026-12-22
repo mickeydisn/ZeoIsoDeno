@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 /**
- * The city over the nav map (lib/web/navMap.ts, the same map as the Map
+ * The city over the nav map (lib/web/map/navMap.ts, the same map as the Map
  * Generator's and the World's): the tiles of the current replay step (roads,
  * frise, buildings), the city graph, the start and the border of the city
  * area. Everything is drawn in the map's draw hook, in world tiles: the
@@ -9,7 +9,7 @@
 import { CITY_RADIUS } from "@iso-engine/generator/city/sim/city.ts";
 import type { SimResult } from "@iso-engine/generator/city/sim/run.ts";
 import type { TerrainParams } from "@iso-engine/generator/city/sim/terrain.ts";
-import type { WorldTransform } from "../../../../libs/web/blockMap.ts";
+import type { WorldTransform } from "../../../../libs/web/map/blockMap.ts";
 import {
   buildingTypeIndex,
   type Frame,

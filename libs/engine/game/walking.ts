@@ -5,8 +5,12 @@
  */
 import type { Ctx } from "./ctx.ts";
 import { bumpTraffic } from "./conf.ts";
+import { weatherFactor } from "./weather.ts";
 import { centerOf, route, routeLength, tileKey } from "./graph.ts";
 import { buildOf, nameOf, unlockOf } from "./rules.ts";
+import { paceAt } from "./roads.ts";
+import { powerFactor } from "./power.ts";
+import { jamFactor, wearStep } from "./traffic.ts";
 import type { BuildDef, Citizen, GameState, Placed, Point, Rules, Why } from "./types.ts";
 
 /** How often (game seconds) a waiting citizen looks again. */
@@ -32,14 +36,14 @@ export function carryOf(s: GameState, rules: Rules): number {
 export function speedOf(s: GameState, rules: Rules): number {
   let more = 0;
   for (const id of s.unlocks) more += unlockOf(rules, id)?.effects.walk ?? 0;
-  return rules.settings.citizenSpeed * (1 + more);
+  return rules.settings.citizenSpeed * (1 + more) * weatherFactor(s, rules, "walk");
 }
 
 /** How much faster the posts work: 1 at the start, 1.5 with the iron tools. */
 export function postsFactor(s: GameState, rules: Rules, post?: Placed): number {
   let more = post ? auraOf(s, rules, post) : 0; // the monuments near the post
   for (const id of s.unlocks) more += unlockOf(rules, id)?.effects.posts ?? 0;
-  return 1 + more;
+  return (1 + more) * (post ? powerFactor(s, rules, post) : 1); // machines: short of power = slower
 }
 
 /** Citizens that every home holds more than its `houses` (the research of the tarred roofs). */
@@ -135,7 +139,7 @@ export function routeBetween(c: Ctx, a: number, b: number): Point[] | null {
   const cache = c.routes ?? (c.routes = new Map());
   const key = `${a}>${b}`;
   if (cache.has(key)) return cache.get(key)!;
-  const r = route(c.s, a, b);
+  const r = route(c.s, a, b, c.rules, c.view);
   cache.set(key, r);
   return r;
 }
@@ -149,21 +153,33 @@ export function distanceBetween(c: Ctx, a: number, b: number): number {
 
 /** Walks along the route; true when the end is reached. */
 export function walk(c: Ctx, cit: Citizen, dt: number): boolean {
-  let reach = speedOf(c.s, c.rules) * dt;
+  if (!c.rules.settings.trailSteps) return walkRoute(c, cit, dt);
+  const from = tileKey(Math.round(cit.x), Math.round(cit.y));
+  const end = walkRoute(c, cit, dt);
+  wearStep(c, from, cit);
+  return end;
+}
+
+function walkRoute(c: Ctx, cit: Citizen, dt: number): boolean {
+  let reach = speedOf(c.s, c.rules) * dt; // tiles of a dirt track
   while (cit.leg < cit.route.length) {
     const to = cit.route[cit.leg];
     const dx = to.x - cit.x, dy = to.y - cit.y;
     const d = Math.hypot(dx, dy);
-    if (d <= reach) {
+    // a better path is walked faster; the last steps to a building keep the pace of the tile left
+    const on = c.s.paths[tileKey(to.x, to.y)] ? to : cit.route[cit.leg - 1];
+    let pace = on ? paceAt(c.s, c.rules, on.x, on.y) : 1;
+    if (on && cit.carry) pace *= jamFactor(c.s, c.rules, tileKey(on.x, on.y)); // a jam slows the loaded ones
+    if (d / pace <= reach) {
       cit.x = to.x;
       cit.y = to.y;
-      reach -= d;
+      reach -= d / pace;
       cit.leg++;
       // the pieces it carries went over this path tile (the flow view)
       if (cit.carry && cit.carry.n > 0 && c.s.paths[tileKey(to.x, to.y)]) bumpTraffic(c.s, c.rules, tileKey(to.x, to.y), cit.carry.n);
     } else {
-      cit.x += dx / d * reach;
-      cit.y += dy / d * reach;
+      cit.x += dx / d * reach * pace;
+      cit.y += dy / d * reach * pace;
       return false;
     }
   }

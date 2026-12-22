@@ -85,4 +85,13 @@ const murAge5: AgePiece = () => [
   rod([-0.42, 0, 0.62], [0.42, 0, 0.62], 0.012, 0.012, "rope", 4),
 ];
 
-export const RELICS: Record<string, AgePiece> = { epave_piece: epavePiece, ruine, grotte, mur_age1: murAge1, mur_age2: murAge2, mur_age3: murAge3, mur_age4: murAge4, mur_age5: murAge5 };
+/** Torch post 1 x 1, the street lamp of the wooden hamlet: a tall pole on stones, a burning basket. */
+const torchere: AgePiece = (rng) => {
+  const out: Primitive[] = [...ground("earth", 0.4, 1, 1, 821)];
+  for (let i = 0; i < 6; i++) out.push(rock(i % 2 ? "stone" : "stoneDark", Math.cos(i * 1.05) * 0.2, Math.sin(i * 1.05) * 0.2, 0.06, 0.09, 0.09, 0.08, rng, 0.2, 0));
+  out.push(post(0, 0, 1.25, 0.06, "log", 7), box("rope", 0.16, 0.16, 0.07, 0, 0, 0.95), cyl("woodDark", 0.09, 0.16, 0, 0, 1.22, 8, 0.19));
+  out.push({ shape: "blob", role: "flame", pos: [0, 0, 1.52], scale: [0.13, 0.13, 0.2], detail: 0, jitter: 0.3, seed: 21 });
+  return out;
+};
+
+export const RELICS: Record<string, AgePiece> = { epave_piece: epavePiece, ruine, grotte, mur_age1: murAge1, mur_age2: murAge2, mur_age3: murAge3, mur_age4: murAge4, mur_age5: murAge5, torchere };

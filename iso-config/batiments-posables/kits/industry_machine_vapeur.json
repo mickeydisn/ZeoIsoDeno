@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "industry",
+  "style": "lowpoly",
+  "description": "Age 6: a boiler, a huge red flywheel with its piston, a tall chimney, coal (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "machine_vapeur"
+  }
+}

@@ -1,5 +1,6 @@
 /** The work on a building site, by the player's hands (state.ts) or by a citizen (workers.ts). */
 import type { Ctx } from "./ctx.ts";
+import { scaleCost } from "./difficulty.ts";
 import { count, remove } from "./inventory.ts";
 import { used } from "./stats.ts";
 import type { BuildDef, Placed, Stack } from "./types.ts";
@@ -45,6 +46,7 @@ export function waitingStage(def: BuildDef, p: Placed): boolean {
 /** `seconds` of work on the site `p`. The last one finishes it, and opens the next age when it is a totem. */
 export function buildOn(c: Ctx, p: Placed, def: BuildDef, seconds: number): void {
   const { s, rules } = c;
+  if (p.due) return; // a ghost waits for its pieces (see builders.ts)
   const n = def.stages?.length ?? 0;
   if (n > 0 && p.stage !== undefined) {
     // a monument in stages: the work stops at the end of a stage until the next one is paid
@@ -54,7 +56,7 @@ export function buildOn(c: Ctx, p: Placed, def: BuildDef, seconds: number): void
       p.progress = Math.min(ceiling, p.progress + use / def.seconds);
       left -= use;
       if (p.stage >= n || p.progress < ceiling - 1e-9) break;
-      if (!deliver(c, p, def.stages![p.stage].cost)) break;
+      if (!deliver(c, p, scaleCost(def.stages![p.stage].cost, p.costFactor))) break;
       p.stage++;
       c.events.push({ type: "stage", id: p.id, build: p.build, stage: p.stage, of: n });
     }

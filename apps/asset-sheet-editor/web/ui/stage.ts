@@ -18,7 +18,7 @@ import {
   sheetGrid,
   tileOfRow,
 } from "@iso-engine/asset/sheet/model.ts";
-import { drawTileIsoGuide } from "../../../../libs/web/tileIso/tileIsoDraw.ts";
+import { drawTileIsoGuide } from "../../../../libs/web/asset/tileIso/tileIsoDraw.ts";
 import type { PixelStats } from "@iso-engine/asset/tileIso/fit.ts";
 import {
   CellRenderer,

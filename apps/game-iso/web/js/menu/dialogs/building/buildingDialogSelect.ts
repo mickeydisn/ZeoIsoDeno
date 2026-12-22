@@ -5,12 +5,12 @@
  * and keeps the dialog open (the highlight moves to the new selection).
  */
 
-import { dialogs } from "@iso-web/js/menu/dialog.ts";
+import { dialogs } from "@game-page/js/menu/dialog.ts";
 import {
   fetchBuildingConfigList,
-} from "@iso-web/js/menu/dialogs/building/fetch.ts";
-import { dialogStateBuilding } from "@iso-web/js/menu/dialogs/building/states.ts";
-import { selectBuilding } from "@iso-web/js/menu/dialogs/building/post.ts";
+} from "@game-page/js/menu/dialogs/building/fetch.ts";
+import { dialogStateBuilding } from "@game-page/js/menu/dialogs/building/states.ts";
+import { selectBuilding } from "@game-page/js/menu/dialogs/building/post.ts";
 
 // ============================================================================
 // DIALOG 1: BUILDING CONFIG SELECTOR (grid)

@@ -199,7 +199,7 @@ and a job a Haiku subagent failed twice.
    Haiku `Explore` subagent (4.0).
 3. **Move with git** — done by a Haiku subagent from the main agent's brief (4.0). `git mv` the files (history kept), then rewrite the
    imports. Prefer the aliases (`@iso-engine/`, `@iso-game/`). Add a new alias
-   in `deno.json` only for a top-level module (e.g. `@iso-web/` for
+   in `deno.json` only for a top-level module (e.g. `@game-page/` for
    `libs/web/`).
 4. **Never change behaviour** in a structure step. A move is a move; a fix
    is another commit.
