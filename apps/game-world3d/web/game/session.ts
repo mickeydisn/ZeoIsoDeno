@@ -6,6 +6,7 @@
  */
 import { reduce, newGame, type NewGameOptions } from "@iso-engine/game/state.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
+import { AUTO_EVERY, dropAuto, writeAuto } from "./saves.ts";
 import type { Action, GameEvent, GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
 
 /** The part of `localStorage` the session uses (tests give their own). */
@@ -37,6 +38,7 @@ export class GameSession {
   private ticked = false;
   private sinceChange = 0;
   private sinceSave = 0;
+  private sinceAuto = 0;
   private lastMove = { x: Number.NaN, y: Number.NaN };
 
   constructor(
@@ -58,13 +60,24 @@ export class GameSession {
     const { state, problems } = parse(text);
     if (!state || problems.length) {
       this.loadProblem = problems[0] ?? "save";
+      this.keepRejected(text);
       return null;
     }
     if (state.world.id !== this.worldId) {
       this.loadProblem = "other world";
+      this.keepRejected(text);
       return null;
     }
     return state;
+  }
+
+  /** A save that cannot be used is put aside before the new game writes over it. */
+  private keepRejected(text: string): void {
+    try {
+      this.store.setItem(`${saveKey(this.worldId)}-rejected`, text);
+    } catch (e) {
+      console.warn("Game: could not keep the rejected save", e);
+    }
   }
 
   /** Does the game reducer's work for one action; the page is told by `onEvents`. */
@@ -95,6 +108,8 @@ export class GameSession {
     }
     this.sinceChange += dt;
     this.sinceSave += dt;
+    this.sinceAuto += dt;
+    if (this.sinceAuto >= AUTO_EVERY) this.autoSave();
     // a change is written soon; the clock alone (time, crafts, regrowth) only every SAVE_EVERY seconds
     if ((this.dirty && this.sinceChange >= SAVE_AFTER) || (this.ticked && this.sinceSave >= SAVE_EVERY)) this.save();
   }
@@ -104,10 +119,29 @@ export class GameSession {
     this.dirty = true;
   }
 
+  /** One of the rotating slots, kept apart from the main save. */
+  autoSave(): void {
+    this.sinceAuto = 0;
+    try {
+      writeAuto(this.store, this.worldId, serialize(this.state));
+    } catch (e) {
+      console.warn("Game: autosave failed", e);
+    }
+  }
+
   /** Writes the game to the browser now. */
   save(): void {
     try {
-      this.store.setItem(saveKey(this.worldId), serialize(this.state));
+      const text = serialize(this.state);
+      // a full browser: the autosaves give their room to the game in progress
+      for (;;) {
+        try {
+          this.store.setItem(saveKey(this.worldId), text);
+          break;
+        } catch (e) {
+          if (!dropAuto(this.store, this.worldId)) throw e;
+        }
+      }
       this.dirty = false;
       this.ticked = false;
       this.sinceSave = 0;

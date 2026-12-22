@@ -275,6 +275,11 @@ export class Scene3D {
     setTimeout(() => clouds.remove(), 3000);
   }
 
+  /** A change of view is under way: play() and leave() are ignored until it ends. */
+  get busy(): boolean {
+    return this.warping;
+  }
+
   /** From one view to another: the picture sinks into the dark, `mid` changes it, it comes back. */
   private warp(mid: () => void): void {
     this.warping = true;

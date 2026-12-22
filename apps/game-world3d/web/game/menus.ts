@@ -9,14 +9,16 @@
  * Les écrans montrent et demandent : le jeu lui-même reste dans gameView.ts.
  */
 import { h } from "../../../../libs/web/dom.ts";
-import { parse } from "@iso-engine/game/save.ts";
+import { parse, serialize } from "@iso-engine/game/save.ts";
 import type { Scene3D } from "../scene.ts";
 import { applySettings } from "./applySettings.ts";
 import type { GameView } from "./gameView.ts";
+import type { GameState } from "@iso-engine/game/types.ts";
 import { foundIds, markFound } from "./livre.ts";
 import { TROUVAILLES } from "./livreDonnees.ts";
 import { ResearchUi } from "./researchWindow.ts";
 import { saveKey } from "./session.ts";
+import { AUTO_SLOTS, autoKey, checkSave, FILE_MAX, fileName, listAuto } from "./saves.ts";
 import {
   ACTIONS, defaultSettings, describeQuality, keyLabel, keyTranslator, keyWarnings, LIMITS, loadSettings, QUALITIES, type Quality,
   saveSettings, type Settings,
@@ -33,7 +35,7 @@ const STORY_FALLBACK = [
 ];
 
 type View = "loading" | "title" | "story" | "pause" | "none";
-type Modal = "settings" | "livre" | null;
+type Modal = "settings" | "livre" | "saves" | null;
 
 export interface Menus {
   /** À appeler quand le monde est lancé (la page a fini de tout lire). */
@@ -167,6 +169,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
       btn("Continuer", () => play(), "big primary"),
       titleMeta,
       btn("Nouvelle partie", () => askNew(!!s), "big"),
+      btn("Sauvegardes", () => openModal("saves"), "big"),
       btn("Paramètres", () => openModal("settings"), "big"),
       btn("Livre de la civilisation", () => openModal("livre"), "big"),
     );
@@ -245,6 +248,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
     jeu.session?.save();
     pauseMenu.replaceChildren(
       btn("Reprendre", () => resume(), "big primary"),
+      btn("Sauvegardes", () => openModal("saves"), "big"),
       btn("Paramètres", () => openModal("settings"), "big"),
       ...(jeu.tutorial && !jeu.tutorial.on ? [btn("Reprendre le tuto", () => {
         jeu.tutorial?.restart();
@@ -261,18 +265,18 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
     scene.paused = false;
   }
 
-  function backToTitle(): void {
+  function backToTitle(then: () => void = showTitle): void {
     jeu.session?.save();
     pause.hidden = true;
     leaving = true;
     scene.leave();
     // la vue de loin revient après le fondu ; le temps reste arrêté jusque-là
     const wait = setInterval(() => {
-      if (scene.mode !== "free") return;
+      if (scene.mode !== "free" || scene.busy) return; // play() waits for the end of the fade
       clearInterval(wait);
       scene.paused = false;
       leaving = false;
-      showTitle();
+      then();
     }, 100);
   }
 
@@ -284,7 +288,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
   function openModal(m: Exclude<Modal, null>): void {
     modal = m;
     listening = null;
-    modalBox.replaceChildren(...(m === "settings" ? settingsBody() : livreBody()));
+    modalBox.replaceChildren(...(m === "settings" ? settingsBody() : m === "saves" ? savesBody() : livreBody()));
     modalLayer.hidden = false;
     modalBox.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
   }
@@ -297,6 +301,84 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
   }
 
   const head = (text: string) => h("header", { class: "zm-head" }, h("h2", {}, text), btn("Fermer", () => closeModal(), "small"));
+
+  // ---------- saves: the 3 autosaves, export and import ----------
+
+  /** The text of the game in progress (in memory, else the main save). */
+  const currentSave = () => (jeu.session ? serialize(jeu.session.state) : store.getItem(saveKey(worldId())));
+
+  function describe(s: GameState): string {
+    const n = s.citizens.length;
+    return `${Math.max(1, Math.round(s.time / 60))} min de jeu, âge ${s.age}, ${n} habitant${n > 1 ? "s" : ""}`;
+  }
+
+  function exportGame(): void {
+    const text = currentSave();
+    if (!text) return say("Aucune partie à exporter.");
+    const a = h("a", { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: fileName(worldId()) });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    say("Partie exportée dans les téléchargements.");
+  }
+
+  /** Nothing of the game in progress changes until the text is checked and the player says yes. */
+  function askLoad(text: string, what: string): void {
+    const { state, error } = checkSave(text, worldId());
+    modalBox.replaceChildren(
+      head("Sauvegardes"),
+      ...(state
+        ? [
+          h("p", { class: "zm-ask" }, `Charger ${what} (${describe(state)}) ?`),
+          h("p", { class: "zm-dimtext" }, currentSave() ? "La partie en cours sera remplacée. Exporte-la avant si tu veux la garder." : ""),
+          h("nav", { class: "zm-menu" }, btn("Oui, charger", () => load(text), "big danger"), btn("Non", () => openModal("saves"), "big primary")),
+        ]
+        : [h("p", { class: "zm-ask zm-save-error" }, error), h("nav", { class: "zm-menu" }, btn("Retour", () => openModal("saves"), "big primary"))]),
+    );
+    modalBox.querySelector<HTMLElement>(".primary")?.focus({ preventScroll: true });
+  }
+
+  function load(text: string): void {
+    const apply = () => {
+      jeu.forget(); // saves the old game one last time, then drops it
+      try {
+        store.setItem(saveKey(worldId()), text);
+      } catch (e) {
+        console.warn("Game: load failed", e);
+        showTitle();
+        return say("Le navigateur n'a plus de place : la partie n'a pas été chargée.");
+      }
+      showTitle();
+      play();
+      say("Partie chargée.");
+    };
+    closeModal();
+    if (view !== "pause") return apply();
+    backToTitle(apply);
+  }
+
+  async function importFile(file: File): Promise<void> {
+    // too big: not even read
+    const text = file.size > FILE_MAX ? " ".repeat(FILE_MAX + 1) : await file.text().catch(() => "");
+    if (modal === "saves") askLoad(text, `le fichier « ${file.name} »`);
+  }
+
+  function savesBody(): HTMLElement[] {
+    const autos = listAuto(store, worldId());
+    const file = h("input", { type: "file", accept: ".json,application/json", hidden: true, class: "zm-save-file" });
+    file.addEventListener("change", () => file.files?.[0] && void importFile(file.files[0]));
+    const when = (date: number) => new Date(date).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+    return [
+      head("Sauvegardes"),
+      h("p", { class: "zm-dimtext" }, `Une sauvegarde automatique toutes les 2 minutes de jeu, ${AUTO_SLOTS} emplacements tournants.`),
+      h("nav", { class: "zm-menu" },
+        ...autos.map((a, i) => btn(`Charger l'automatique ${a.slot}${i ? "" : " (la plus récente)"}, ${when(a.date)} : ${describe(a.state)}`, () => askLoad(store.getItem(autoKey(worldId(), a.slot)) ?? "", "cette sauvegarde"), "big zm-auto")),
+        ...(autos.length ? [] : [h("p", {}, "Pas encore de sauvegarde automatique.")]),
+        btn("Exporter la partie en fichier", () => exportGame(), "big"),
+        btn("Importer un fichier", () => file.click(), "big"),
+        file,
+      ),
+    ];
+  }
 
   /** Un curseur : il règle tout de suite, et dit sa valeur à côté. */
   function muteButton(): HTMLElement {
