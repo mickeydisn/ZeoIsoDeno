@@ -206,7 +206,8 @@ export class Brain {
       const cold = grid === "steam" && this.open(gen.id) && users.find((q) => q.built && !q.conf?.off && !p.all(gen.id).some((g) => dist(g, q) < 10));
       if (cold) want(gen.id, cold);
       if (grid === "electric" && this.open("pole") && p.all(gen.id)[0]) {
-        const at = this.wire(p.all(gen.id)[0], users.filter((q) => q.built));
+        const mid = (q: Placed) => ({ ...q, x: q.cells.reduce((n, c) => n + c.x, 0) / q.cells.length, y: q.cells.reduce((n, c) => n + c.y, 0) / q.cells.length }); // the reach is counted from the middle
+        const at = this.wire(mid(p.all(gen.id)[0]), users.filter((q) => q.built).map(mid));
         if (at) want("pole", at);
       }
     }
@@ -369,6 +370,8 @@ export class Brain {
   private trip(item: string, src: Point, need: number) {
     const { p } = this;
     this.visited.set(item, p.s.time);
+    const dry = p.s.placed.filter((q) => dist(q, src) < 20 && q.empty === "plants_gone" && p.def(q.build).extractor?.item === item).length;
+    if (dry > 1 && p.stored(item, p.depots(src, 20)) < 60 && p.land.leave(item, src)) src = p.land.source(item)!;
     const rate = (b: BuildDef) => b.extractor!.perMin * placesOf(b);
     const def = p.rules.builds.filter((b) => b.extractor?.item === item && !b.power && this.open(b.id)).sort((a, b) => rate(b) - rate(a))[0];
     p.empty();
