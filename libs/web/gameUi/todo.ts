@@ -111,7 +111,7 @@ function research(s: GameState, rules: Rules, id: string, depth = 0): Todo {
     const first = obtain(s, rules, colour.id, Math.min(left, 5), depth + 1);
     if (first) return first;
   }
-  if (!run) return { line: `Recherche : ${u.name}`, key: "recherche", marks: [`[data-start=${id}]`] };
+  if (!run) return { line: `Recherche : ${u.name}`, key: "recherche", marks: [`[data-start=${id}]`, `[data-id=${id}]`] };
   // lessons are given with a vial in the bag, or by a school
   return { line: `Attends la recherche : ${u.name}`, marks: [] };
 }

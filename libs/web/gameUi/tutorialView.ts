@@ -140,7 +140,7 @@ export class TutorialView {
       ...(keys.length || g ? [h("div", { class: "foot" }, h("span", {}, ...keys.flatMap((k) => this.keyOf(k)).map((k) => h("kbd", {}, k))), g ? h("button", { type: "button", dataset: { more: "1" } }, "?") : null, g ? h("button", { type: "button", dataset: { leave: "1" } }, this.say("tuto_leave")) : null)] : []),
       ...(this.visitor ? [this.visitRow(this.visitor)] : []),
     );
-    this.light.textContent = t.marks.length ? `${t.marks.map((m) => m.startsWith("[data-start") ? m : `.jeu-bag ${m}`).join(", ")} { outline: 3px solid #ffd36b; outline-offset: -1px; z-index: 2; animation: tuto-mark .9s ease-in-out infinite alternate; }` : "";
+    this.light.textContent = t.marks.length ? `${t.marks.map((m) => /^\[data-(start|id)=/.test(m) ? m : `.jeu-bag ${m}`).join(", ")} { outline: 3px solid #ffd36b; outline-offset: -1px; z-index: 2; animation: tuto-mark .9s ease-in-out infinite alternate; }` : "";
   }
 
   /** The visitor: who, what for what (pictures), and yes. Saying nothing is fine. */
