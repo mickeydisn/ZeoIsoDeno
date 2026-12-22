@@ -36,7 +36,7 @@ const sawmill = (extra: [string, string, number][] = []) => {
   return { ...h, s: { ...h.s, unlocks: ["hotte"] } };
 };
 
-Deno.test("off : l'atelier s'arrête, son habitant est libéré, les porteurs l'oublient ; rallumé, il repart", () => {
+Deno.test("off : l'atelier s'arrête, son habitant est libéré, les porteurs ne lui apportent plus rien ; rallumé, il repart", () => {
   const h = sawmill();
   let s = pass(h.s, 90);
   assert(planksOf(s) > 3, `planches : ${planksOf(s)}`);
@@ -49,9 +49,11 @@ Deno.test("off : l'atelier s'arrête, son habitant est libéré, les porteurs l'
   assertEquals(at(s, h.id.charpentier).worker, null);
   assertEquals(s.citizens.find((z) => z.id === worker)!.job === h.id.charpentier, false);
   // plus rien n'est fait, rien n'est apporté ; la cause est écrite
+  // (what it had made is still fetched: every plank is counted, on the way too)
+  const all = (x: GameState) => x.placed.reduce((n, p) => n + (p.store.find((q) => q.id === "plank")?.n ?? 0), 0) + x.citizens.reduce((n, z) => n + (z.carry?.id === "plank" ? z.carry.n : 0), 0);
   const before = planksOf(s), input = JSON.stringify(at(s, h.id.charpentier).input);
   const later = pass(s, 60);
-  assertEquals(planksOf(later), before + (at(s, h.id.charpentier).cycle !== undefined ? 0 : 0));
+  assertEquals(all(later), all(s));
   assertEquals(JSON.stringify(at(later, h.id.charpentier).input), input);
   assertEquals(at(later, h.id.charpentier).worker, null);
   const f = flows(later, R).buildings.find((b) => b.id === h.id.charpentier)!;

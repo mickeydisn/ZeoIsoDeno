@@ -40,11 +40,12 @@ import {
 import type { Citizen, Placed, Stack, Trip } from "./types.ts";
 
 const isDepot = (c: Ctx, p: Placed) => p.built && buildOf(c.rules, p.build)?.role === "depot";
-// a building that is switched off is forgotten by the carriers
+// a building that is switched off gets nothing more, but what it made is still fetched (`isShop`)
+const isShop = (c: Ctx, p: Placed) => p.built && !!buildOf(c.rules, p.build)?.workshop;
 const isWorkshop = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.workshop;
 const isSchool = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.school;
 /** A workshop with a by-product heap of this item (switched off too: what lies there stays good to take). */
-const isHeap = (c: Ctx, p: Placed, item: string) => p.built && !!buildOf(c.rules, p.build)?.workshop && !!p.by && amountOf(p.by, item) > 0;
+const isHeap = (c: Ctx, p: Placed, item: string) => isShop(c, p) && !!p.by && amountOf(p.by, item) > 0;
 /** A building the carriers feed: a workshop, or a school. */
 const isGenerator = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.power?.fuel;
 const isFeed = (c: Ctx, p: Placed) => isWorkshop(c, p) || isSchool(c, p) || isGenerator(c, p);
@@ -96,7 +97,7 @@ export function stepPorter(c: Ctx, cit: Citizen, dt: number) {
       const here = cit.at === undefined || cit.at === null ? undefined : placedOf(c.s, cit.at);
       if (!here) return backToWait(cit, relay.id);
       if (isDepot(c, here)) return atDepot(c, cit, here);
-      if (isFeed(c, here)) return atWorkshop(c, cit, here);
+      if (isFeed(c, here) || (isShop(c, here) && !cit.carry)) return atWorkshop(c, cit, here);
       return backToWait(cit, relay.id);
     }
   }
@@ -378,7 +379,7 @@ function plan(c: Ctx, cit: Citizen) {
   const carry = carryOf(c.s, c.rules);
   // the buildings set to priority 2 come first, then 1, then 0
   const byPriority = (a: Placed, b: Placed) => priorityOf(b) - priorityOf(a);
-  const works = c.s.placed.filter((p) => isWorkshop(c, p)).sort(byPriority);
+  const works = c.s.placed.filter((p) => isWorkshop(c, p) || (isShop(c, p) && p.store.length > 0)).sort(byPriority);
   // 1. a workshop that is stopped by its full output
   for (const p of works) {
     const w = buildOf(c.rules, p.build)!.workshop!;
@@ -429,7 +430,7 @@ function plan(c: Ctx, cit: Citizen) {
   // 3. a workshop with a load of finished pieces
   for (const p of works) {
     const w = buildOf(c.rules, p.build)!.workshop!;
-    if (stockTotal(p) >= Math.min(carry, w.outCap) && startCollect(c, cit, at, p)) return;
+    if (stockTotal(p) >= (isOff(p) ? 1 : Math.min(carry, w.outCap)) && startCollect(c, cit, at, p)) return;
   }
   cit.why = why("nothing_to_carry");
   waitHere(cit, at);
