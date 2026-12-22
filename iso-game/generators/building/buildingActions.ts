@@ -1,10 +1,7 @@
 import type { MapStore } from "@iso-engine/map/store.ts";
 import type { MapActions } from "@iso-engine/map/actions/mapActions.ts";
 import type { World } from "../../world/world.ts";
-import {
-  BuildingMark,
-  placeBuilding,
-} from "@iso-engine/generator/building/place.ts";
+import { applyPlacement, placeBuilding } from "@iso-engine/generator/building/place.ts";
 import { log } from "@iso-engine/core/log.ts";
 import { getBuildingConfig } from "./buildingConfs.ts";
 
@@ -65,15 +62,6 @@ export class BuildingActions {
       log.error(`[Building] ${result.error}`);
       return;
     }
-    actions.doActions(result.actions);
-    for (const c of result.cells) {
-      map.getTile(c.x, c.y).building = new BuildingMark(
-        c.type,
-        c.face,
-        result.building,
-        c.tile,
-        c.variant,
-      );
-    }
+    applyPlacement(map, actions, result);
   }
 }

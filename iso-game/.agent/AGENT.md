@@ -26,7 +26,7 @@ iso-game/
   runtime/     gameWorker.ts (entry), loop.ts (frame loop), services.ts, state/
   render/      canvas drawing (canvasMapDrawer, tiles, sprites, iso maths)
   world/       world.ts (World), entity/ (city entities, NPCs)
-  generators/  city/ and building/: draw on the map through the actions
+  generators/  city/ (draws the plan of engine city/plan.ts) and building/: draw on the map through the actions
   map/         the game's tile, its actions, the items box, persistence (the model is in libs/engine/map/)
   3d/          the 3D version only: scene, chunks, plants, buildings, characters, player (runs in the page, not the worker)
   protocol/    message TYPES shared with the page (no code that runs)

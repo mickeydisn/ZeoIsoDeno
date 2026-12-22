@@ -13,6 +13,7 @@ import type {
   CityPathParamSectionGrow,
 } from "../conf.ts";
 import type { CitySectionKey } from "../conf.ts";
+import { buildingPicker } from "./districts.ts";
 import { CityNode } from "./graph.ts";
 import { PathFactory } from "./path.ts";
 import {
@@ -140,6 +141,7 @@ export class SimCity {
   gridNodes: CityNode[] = [];
   buildingCount = 0;
   readonly steps: CityStep[] = [];
+  private readonly pickBuilding: (x: number, y: number) => string;
 
   constructor(
     readonly world: CityWorld,
@@ -149,6 +151,7 @@ export class SimCity {
   ) {
     this.centerNode = new CityNode(world, world.getTile(x, y), 0);
     this.centerNode.createdAt = 0;
+    this.pickBuilding = buildingPicker(param.mainBuilding.buildList, param.districts, x, y);
     this.gridNodes.push(this.centerNode);
     this.openNodes.push(this.centerNode);
   }
@@ -355,7 +358,7 @@ export class SimCity {
     startNode.addChild(newNode);
     newNode.addParent(startNode);
 
-    const type = param.buildList[this.buildingCount % param.buildList.length];
+    const type = this.pickBuilding(newNode.x, newNode.y);
     const id = this.buildingCount++;
     const covered = this.world.createBuilding(newNode.x, newNode.y, id, type);
 
