@@ -1,0 +1,38 @@
+{
+ "level": "step",
+ "variants": 5,
+ "recipe": {
+  "format": 1,
+  "id": "pas-sable",
+  "nom": "Pas sur le sable",
+  "cat": "ZeoIso",
+  "duree": 0.3,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 2400,
+     "q": 0.7,
+     "balaye": -1
+    },
+    "att": 0.02,
+    "dec": 0.08
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "clic",
+     "densite": 200,
+     "freq": 3200,
+     "taille": 1,
+     "finir": 1
+    },
+    "dec": 0.05,
+    "gain": -12
+   }
+  ]
+ }
+}

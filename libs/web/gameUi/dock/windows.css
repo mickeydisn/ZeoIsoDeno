@@ -39,3 +39,5 @@
 .dk-panel .tv-card { white-space: normal; min-width: 0; }
 /* an open window or the bag: the advice waits; the bag also takes the top of the screen */
 .jeu-hud:has(.jeu-bag:not([hidden])) .dk-card, .jeu-hud:has(.dk-panel:not([hidden])) .dk-card, .jeu-hud:has(.jeu-bag:not([hidden])) .ds-root { display: none; }
+/* a window (and the countdown in it) has the screen: the tutorial card, its arrow and the mouse prompt wait */
+.jeu-hud:has(.dk-panel:not([hidden])) :is(.jeu-tuto, .jeu-tuto-arrow, .jeu-prompt) { display: none; }

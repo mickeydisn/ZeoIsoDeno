@@ -1,0 +1,68 @@
+{
+ "level": "gesture",
+ "variants": 4,
+ "recipe": {
+  "format": 1,
+  "id": "pioche-pierre",
+  "nom": "Pioche sur la pierre",
+  "cat": "Gestes",
+  "duree": 0.7,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 740,
+     "resonne": 1.6,
+     "durete": 1
+    },
+    "gain": 3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 1650,
+     "resonne": 0.35,
+     "durete": 0.9
+    },
+    "gain": -12
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 95,
+     "poids": 0.25,
+     "claque": 0.7,
+     "corps": 1300
+    },
+    "gain": -2
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 40,
+     "freq": 2300,
+     "taille": 8,
+     "finir": 1
+    },
+    "debut": 0.08,
+    "dec": 0.16,
+    "gain": -10
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.18,
+     "duree": 0.8,
+     "taille": 0.5,
+     "sombre": 0.3
+    }
+   }
+  ]
+ }
+}

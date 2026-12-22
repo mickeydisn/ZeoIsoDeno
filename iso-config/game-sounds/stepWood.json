@@ -1,0 +1,33 @@
+{
+ "level": "step",
+ "variants": 5,
+ "recipe": {
+  "format": 1,
+  "id": "pas-bois",
+  "nom": "Pas sur le bois",
+  "cat": "ZeoIso",
+  "duree": 0.3,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 170,
+     "durete": 0.4,
+     "resonne": 0.8
+    }
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 85,
+     "poids": 0.2,
+     "claque": 0.25,
+     "corps": 500
+    },
+    "gain": -5
+   }
+  ]
+ }
+}

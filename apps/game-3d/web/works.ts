@@ -46,7 +46,7 @@ const HUTS = ["hutte", "hutte_tipi", "hutte_mammouth"];
 
 /** The model of a building of the rules (number `n` when it is known), or null: it cannot be placed yet. */
 export function modelOf(def: BuildDef, n = 0, age = 1): string | null {
-  const id = def.building === "campement_a" ? HUTS[n % HUTS.length] : eraModel(def.building, age);
+  const id = def.building === "campement_a" ? HUTS[n % HUTS.length] : eraModel(def, age);
   return PLACEABLES.some((p) => p.id === id) ? id : null;
 }
 
@@ -331,7 +331,7 @@ export class Works {
     this.pending = false;
     for (const p of s.placed) {
       seen.add(p.id);
-      const def = rules.builds.find((b) => b.id === p.build), model = def && modelOf(def, p.id, s.age);
+      const def = rules.builds.find((b) => b.id === p.build), model = def && modelOf(def, p.id, p.age ?? def.age);
       if (!def || !model) continue;
       const fill = p.built
         ? def.role === "depot" || def.workshop

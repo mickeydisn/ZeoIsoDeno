@@ -1,0 +1,44 @@
+{
+ "level": "machine",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "foreuse",
+  "nom": "Foreuse",
+  "cat": "Machines",
+  "duree": 3,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "moteur",
+    "p": {
+     "regime": 46,
+     "corps": 420,
+     "charge": 0.9,
+     "usure": 0.4,
+     "siffle": 0.2
+    }
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 60,
+     "freq": 1200,
+     "ecart": 2,
+     "taille": 8
+    },
+    "gain": -8
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "freq": 300
+    },
+    "gain": -4
+   }
+  ],
+  "boucle": true
+ }
+}

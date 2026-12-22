@@ -3,14 +3,22 @@
  * of the browser: it talks to a `Synth` (engine.ts), so it is tested alone.
  */
 import type { GameEvent, Rules } from "@iso-engine/game/types.ts";
-import { ambienceMix, OPEN_PLACE, type Place, smallSounds, type Weather } from "./ambience.ts";
+import { ambienceMix, OPEN_PLACE, type Place, type Small, smallSounds, type Weather } from "./ambience.ts";
+import { SoundBank } from "./bank.ts";
+import { type ClipName, LOOP_NAMES, type LoopName } from "./catalog.ts";
 import { Conductor, TICK_MS } from "./conductor.ts";
-import { INTERFACE_SOUNDS, RECIPES, soundFor, type SoundName, type Tone } from "./effects.ts";
+import { INTERFACE_SOUNDS, RECIPES, soundFor, type SoundName, type Tone, TUNES } from "./effects.ts";
 import type { Bus, Levels, Synth } from "./engine.ts";
+import { loopLevels, type MachineKind, NOW_AND_THEN } from "./scene.ts";
 import { type Ground, MAX_STEPS, stepTones } from "./steps.ts";
 
-/** Short sounds at the same time, the background air included. */
-export const MAX_SOUNDS = 8;
+/** Sounds at the same time, loops included, and at most this many of the same one. */
+export const MAX_SOUNDS = 24;
+export const MAX_SAME = 3;
+/** Each repeated sound is played up to this much higher or lower. */
+const PITCH = 0.04;
+/** Seconds between two "refused" sounds (a held click asks again and again). */
+const ERROR_EVERY = 0.8;
 /** The whole game is never louder than this. */
 export const MASTER_CEILING = 0.8;
 /** At night the music plays this much lower. */
@@ -27,8 +35,14 @@ export class Sound {
   private synth: Synth | null = null;
   private levels: Levels = { music: 0, ambience: 0, effects: 0, interface: 0 };
   private muted = false;
-  private playing = 0;
+  private counts = new Map<string, number>();
   private stepping = 0;
+  private looping = new Set<LoopName>();
+  private near: Partial<Record<MachineKind, number>> = {};
+  private power = 0;
+  private lastError = -ERROR_EVERY;
+  /** The rendered sounds; a name it does not have yet is played as its bip. */
+  readonly bank = new SoundBank();
   private air = false;
   private stopTimer: (() => void) | null = null;
   private last = 0;
@@ -66,14 +80,32 @@ export class Sound {
     this.music.stop();
     this.synth?.stopMusic();
     this.synth?.layers(null);
+    this.synth?.stopSamples();
+    this.looping.clear();
+    this.near = {};
   }
 
   setAge(age: number): void {
     this.music.age = age;
   }
 
-  setWeather(weather: Weather): void {
+  setWeather(weather: Weather, power = 0): void {
     this.weather = weather;
+    this.power = power;
+  }
+
+  /** How near (0 to 1) each kind of machine is working. */
+  setMachines(near: Partial<Record<MachineKind, number>>): void {
+    this.near = near;
+    // until the loops are there, the old workshop bip
+    if (!this.bank.get("workshop")) this.play("workshop", Math.max(0, ...Object.values(near)));
+  }
+
+  /** The rocket: the countdown, the lift-off and the orbit, at the times of the picture. */
+  liftoff(countdown: number, climb: number): void {
+    for (let s = 0; s < countdown; s++) this.play("countdown", 1, s);
+    this.play("rocket", 1, countdown);
+    this.play("orbit", 1, countdown + climb);
   }
 
   /** 0 = full day, 1 = night. */
@@ -94,20 +126,20 @@ export class Sound {
     if (this.synth && this.air) this.music.launch(this.synth.now());
   }
 
-  play(name: SoundName, gain = 1): boolean {
+  play(name: SoundName, gain = 1, delay = 0): boolean {
     const bus: Bus = INTERFACE_SOUNDS.has(name) ? "interface" : "effects";
-    const room = MAX_SOUNDS - (this.air && this.heard("ambience") ? 1 : 0);
-    if (!this.synth || !this.heard(bus) || gain <= 0 || this.playing >= room) return false;
-    this.playing++;
-    this.synth.tones(RECIPES[name], bus, Math.min(1, gain), () => this.playing--);
-    return true;
+    if (!this.synth || !this.heard(bus) || gain <= 0) return false;
+    // the countdown is five draws of one bip: it is scheduled at once, so it is not held to three
+    const bip = delay ? RECIPES[name].map((t) => ({ ...t, at: (t.at ?? 0) + delay })) : RECIPES[name];
+    return this.shot(name, bip, bus, gain, delay);
   }
 
   /** A footstep on `ground`; `gain` small for the citizens. */
   step(ground: Ground, gain = 1): boolean {
     if (!this.synth || !this.heard("effects") || gain <= 0 || this.stepping >= MAX_STEPS) return false;
+    const name = `step${ground[0].toUpperCase()}${ground.slice(1)}` as SoundName;
+    if (!this.shot(name, stepTones(ground, this.random()), "effects", gain, 0, () => this.stepping--)) return false;
     this.stepping++;
-    this.synth.tones(stepTones(ground, this.random()), "effects", Math.min(1, gain), () => this.stepping--);
     return true;
   }
 
@@ -117,9 +149,35 @@ export class Sound {
     for (const e of events) {
       const n = soundFor(e, rules);
       if (n) names.add(n);
+      if (e.type === "gesture" && n === "chop" && e.done) names.add("treeFall");
       if ((e.type as string) === "launched") this.launched();
     }
+    const now = this.synth?.now() ?? 0;
+    if (names.has("error")) {
+      if (now - this.lastError < ERROR_EVERY) names.delete("error");
+      else this.lastError = now;
+    }
     for (const n of names) this.play(n);
+  }
+
+  /** The rendered sound if it is there, its bip otherwise; refused when too many are already heard. */
+  private shot(name: SoundName, tones: readonly Tone[], bus: Bus, gain: number, delay: number, ended: () => void = () => {}): boolean {
+    const clip = this.bank.get(name), same = this.counts.get(name) ?? 0;
+    let total = this.looping.size;
+    for (const n of this.counts.values()) total += n;
+    if (!this.synth || (!clip && !tones.length) || total >= MAX_SOUNDS || (same >= MAX_SAME && name !== "countdown")) return false;
+    this.counts.set(name, same + 1);
+    const done = () => {
+      this.counts.set(name, this.counts.get(name)! - 1);
+      ended();
+    };
+    const volume = Math.min(1, gain);
+    if (!clip) this.synth.tones(tones, bus, volume, done);
+    else {
+      const pitch = TUNES.has(name) ? 1 : 1 + (this.random() * 2 - 1) * PITCH;
+      this.synth.sample(clip, Math.floor(this.random() * clip.data.length), bus, volume, pitch, delay, done);
+    }
+    return true;
   }
 
   /** Every 25 ms while in the world: the music's next notes and the ambience. */
@@ -131,11 +189,38 @@ export class Sound {
     if (this.heard("music")) this.music.tick(now, (note, at) => synth.note(note, at));
     const mix = ambienceMix(this.place, this.weather, this.night);
     const on = this.heard("ambience");
-    synth.layers(on ? mix : null);
-    if (on) for (const s of smallSounds(mix, dt, this.random)) this.ambientSound(s.tones);
+    const has = (n: ClipName) => !!this.bank.get(n);
+    // the old noise layers only for what is not rendered yet
+    synth.layers(on ? { wind: has("wind") ? 0 : mix.wind, river: has("river") ? 0 : mix.river, rain: has("rain") ? 0 : mix.rain } : null);
+    this.loops(synth, loopLevels(mix, this.power, this.near));
+    if (on) for (const s of smallSounds(mix, dt, this.random)) this.ambientSound(s.kind, s.tones);
+    for (const [kind, rate] of Object.entries(NOW_AND_THEN) as [keyof typeof NOW_AND_THEN, number][]) {
+      const near = this.near[kind] ?? 0;
+      if (near > 0 && this.random() < rate * near * dt) this.play(kind, near);
+    }
   }
 
-  private ambientSound(tones: readonly Tone[]): void {
+  private loops(synth: Synth, levels: Partial<Record<LoopName, number>>): void {
+    for (const name of LOOP_NAMES) {
+      const clip = this.bank.get(name);
+      if (!clip) continue;
+      const bus: Bus = ["wind", "river", "crickets", "rain", "downpour", "storm"].includes(name) ? "ambience" : "effects";
+      const level = this.heard(bus) ? levels[name] ?? 0 : 0;
+      if (level <= 0 && !this.looping.has(name)) continue;
+      synth.loop(name, clip, bus, level);
+      if (level > 0) this.looping.add(name);
+      else this.looping.delete(name);
+    }
+  }
+
+  private ambientSound(kind: Small, tones: readonly Tone[]): void {
+    // the machines say the village, the cricket loop the night
+    if ((kind === "works" && this.bank.get("workshop")) || (kind === "crickets" && this.bank.get("crickets"))) return;
+    const name: SoundName = kind === "birds" ? "bird" : kind === "thunder" ? (this.random() < 0.3 ? "thunderNear" : "thunderFar") : "workshop";
+    if (kind === "birds" || kind === "thunder") {
+      const clip = this.bank.get(name);
+      if (clip) return void this.shot(name, tones, "ambience", 1, 0);
+    }
     this.synth?.tones(tones, "ambience", 1, () => {});
   }
 

@@ -4,7 +4,10 @@
  * Works with a live `AudioContext` and with an `OfflineAudioContext` (essai/son.ts).
  */
 import type { Note } from "./arrange.ts";
+import type { ClipName } from "./catalog.ts";
 import type { Tone } from "./effects.ts";
+import type { Clip } from "./render.ts";
+import { makeSamples } from "./samples.ts";
 import { hertz } from "./theme.ts";
 import { playNote, VOICES } from "./voices.ts";
 
@@ -16,6 +19,11 @@ export type Levels = Record<Bus, number>;
 export interface Synth {
   now(): number;
   tones(tones: readonly Tone[], bus: Bus, gain: number, done: () => void): void;
+  /** A rendered sound, once, `delay` seconds from now. */
+  sample(clip: Clip, variant: number, bus: Bus, gain: number, pitch: number, delay: number, done: () => void): void;
+  /** A rendered loop at this loudness; 0 stops it. */
+  loop(name: ClipName, clip: Clip, bus: Bus, gain: number): void;
+  stopSamples(): void;
   note(note: Note, at: number): void;
   /** Cuts the notes still sounding. */
   stopMusic(): void;
@@ -80,6 +88,7 @@ export function makeSynth(ctx: BaseAudioContext, random: () => number = Math.ran
     return s;
   };
 
+  const samples = makeSamples(ctx, buses);
   const notes = new Set<() => void>();
   let layers: Record<Layer, { level: GainNode; stop: () => void }> | null = null;
 
@@ -118,6 +127,7 @@ export function makeSynth(ctx: BaseAudioContext, random: () => number = Math.ran
     now: () => ctx.currentTime,
     tones(tones, bus, gain, done) {
       let left = tones.length;
+      if (!left) return done(); // a sound that has no bip
       for (const t of tones) {
         const start = ctx.currentTime + (t.at ?? 0), end = start + t.dur;
         const env = ctx.createGain(), nodes: AudioNode[] = [env];
@@ -151,6 +161,9 @@ export function makeSynth(ctx: BaseAudioContext, random: () => number = Math.ran
         src.stop(end + 0.02);
       }
     },
+    sample: samples.sample,
+    loop: samples.loop,
+    stopSamples: samples.stopAll,
     note(n, at) {
       const cut = playNote(ctx, musicIn, noise, VOICES[n.voice], hertz(n.midi), at, n.dur, n.vel, () => notes.delete(cut));
       notes.add(cut);
@@ -184,5 +197,5 @@ export function webSynth(): Synth | null {
     if (ctx.state === "suspended" && !document.hidden) void ctx.resume();
     f(...a);
   };
-  return { ...synth, tones: wake(synth.tones) };
+  return { ...synth, tones: wake(synth.tones), sample: wake(synth.sample) };
 }

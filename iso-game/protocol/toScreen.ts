@@ -68,6 +68,8 @@ export interface ViewEntity {
 export interface ToScreen {
   FPS: { fps: number };
   tileInfo: { tile: TileInfo };
+  /** The tile the player stands on, when it changed. */
+  playerAt: { x: number; y: number };
   infoCardPositions: { cards: InfoCardPosition[] };
   assetGroups: { groups: AssetGroup[] };
   assetPreview: { blobUrl: string };

@@ -1,0 +1,113 @@
+{
+ "level": "gesture",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "finir-metal",
+  "nom": "Bâtiment fini (Metal)",
+  "cat": "ZeoIso",
+  "duree": 1.1,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 640,
+     "durete": 0.8,
+     "resonne": 1.2
+    },
+    "debut": 0,
+    "gain": -3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 1520,
+     "durete": 0.9,
+     "resonne": 0.6
+    },
+    "debut": 0,
+    "gain": -3
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 80,
+     "poids": 0.25,
+     "claque": 0.4,
+     "corps": 900
+    },
+    "gain": -13,
+    "debut": 0
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 640,
+     "durete": 0.8,
+     "resonne": 1.2
+    },
+    "debut": 0.19,
+    "gain": -4
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 1520,
+     "durete": 0.9,
+     "resonne": 0.6
+    },
+    "debut": 0.19,
+    "gain": -4
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 80,
+     "poids": 0.25,
+     "claque": 0.4,
+     "corps": 900
+    },
+    "gain": -14,
+    "debut": 0.19
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 640,
+     "durete": 0.8,
+     "resonne": 1.2
+    },
+    "debut": 0.45,
+    "gain": 0
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 1520,
+     "durete": 0.9,
+     "resonne": 0.6
+    },
+    "debut": 0.45,
+    "gain": 0
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 80,
+     "poids": 0.25,
+     "claque": 0.4,
+     "corps": 900
+    },
+    "gain": -10,
+    "debut": 0.45
+   }
+  ]
+ }
+}

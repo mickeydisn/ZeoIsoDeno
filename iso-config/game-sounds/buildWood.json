@@ -1,0 +1,80 @@
+{
+ "level": "gesture",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "finir-wood",
+  "nom": "Bâtiment fini (Wood)",
+  "cat": "ZeoIso",
+  "duree": 1.1,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 190,
+     "durete": 0.6,
+     "resonne": 1.4
+    },
+    "debut": 0,
+    "gain": -3
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 75,
+     "poids": 0.3,
+     "claque": 0.5,
+     "corps": 600
+    },
+    "gain": -8,
+    "debut": 0
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 190,
+     "durete": 0.6,
+     "resonne": 1.4
+    },
+    "debut": 0.19,
+    "gain": -4
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 75,
+     "poids": 0.3,
+     "claque": 0.5,
+     "corps": 600
+    },
+    "gain": -9,
+    "debut": 0.19
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 190,
+     "durete": 0.6,
+     "resonne": 1.4
+    },
+    "debut": 0.45,
+    "gain": 0
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 75,
+     "poids": 0.3,
+     "claque": 0.5,
+     "corps": 600
+    },
+    "gain": -5,
+    "debut": 0.45
+   }
+  ]
+ }
+}

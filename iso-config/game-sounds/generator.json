@@ -1,0 +1,35 @@
+{
+ "level": "machine",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "generateur",
+  "nom": "Générateur",
+  "cat": "Machines",
+  "duree": 4,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "moteur",
+    "p": {
+     "regime": 50,
+     "corps": 300,
+     "charge": 0.5,
+     "usure": 0.15,
+     "siffle": 0.35
+    }
+   },
+   {
+    "gen": "nappe",
+    "p": {
+     "freq": 100,
+     "accord": "octave",
+     "desaccord": 4,
+     "bouge": 0.2
+    },
+    "gain": -12
+   }
+  ],
+  "boucle": true
+ }
+}

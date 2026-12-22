@@ -1,0 +1,71 @@
+{
+ "level": "machine",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "train",
+  "nom": "Train sur les rails",
+  "cat": "ZeoIso",
+  "duree": 6,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 65,
+     "poids": 0.5,
+     "claque": 0.45,
+     "corps": 700
+    },
+    "rep": 0.75,
+    "duree": 0.3
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 480,
+     "durete": 0.7,
+     "resonne": 0.4
+    },
+    "rep": 1.5,
+    "duree": 0.4,
+    "gain": -12
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 80,
+     "poids": 0.3,
+     "claque": 0.4,
+     "corps": 900
+    },
+    "debut": 0.17,
+    "rep": 0.75,
+    "duree": 0.25,
+    "gain": -5
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "type": "bas",
+     "freq": 450
+    },
+    "gain": -5
+   },
+   {
+    "gen": "moteur",
+    "p": {
+     "regime": 700,
+     "corps": 0.7,
+     "charge": 0.6,
+     "usure": 0.3,
+     "siffle": 0.1
+    },
+    "gain": -8
+   }
+  ],
+  "boucle": true
+ }
+}

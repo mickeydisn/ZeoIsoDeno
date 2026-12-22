@@ -1,0 +1,39 @@
+{
+ "level": "step",
+ "variants": 5,
+ "recipe": {
+  "format": 1,
+  "id": "pas-eau",
+  "nom": "Pas dans l'eau",
+  "cat": "ZeoIso",
+  "duree": 0.4,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "blanc",
+     "type": "bande",
+     "freq": 1500,
+     "q": 1,
+     "balaye": -1.5
+    },
+    "att": 0.008,
+    "dec": 0.09
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "goutte",
+     "densite": 45,
+     "freq": 1100,
+     "taille": 14,
+     "finir": 1
+    },
+    "debut": 0.05,
+    "dec": 0.12,
+    "gain": -6
+   }
+  ]
+ }
+}
