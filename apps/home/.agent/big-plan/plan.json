@@ -1,7 +1,7 @@
 {
-  "refreshedAt": "2026-12-22T20:00:00Z",
+  "refreshedAt": "2026-12-22T19:30:00Z",
   "gitHead": "f093410a",
-  "summary": "Le jeu va du camp de la préhistoire à la fusée dans les règles et les tests, en 3D, avec 10 âges. Il n'est pas encore prouvé qu'on le finit : le robot s'arrête à l'âge 6, et beaucoup d'écrans restent à regarder. Les trois suites : finir la partie du robot, refaire les personnages, rendre la grande ville fluide.",
+  "summary": "Le jeu va du camp de la préhistoire à la fusée dans les règles et les tests, en 3D, avec 10 âges. Il n'est pas encore prouvé qu'on le finit : le robot qui joue tout seul est bloqué dans les derniers âges, et beaucoup d'écrans restent à regarder. Les trois suites : personnages et premiers bâtiments façon Factorio, finir la partie du robot, rendre la grande ville fluide.",
   "sections": [
     {
       "id": "boucle-de-jeu",
@@ -3448,23 +3448,23 @@
     },
     {
       "id": "personnages-refaits",
-      "title": "Refaire les personnages",
+      "title": "Refaire les personnages façon Factorio",
       "area": "game-3d",
       "tags": [
         "content",
         "interface"
       ],
       "dependsOn": [],
-      "score": 70,
-      "scoreWhy": "Ils ne vont pas avec le monde aujourd'hui.",
-      "effort": "M",
-      "why": "Les personnages sont mâchés et ne ressemblent pas au reste du monde.",
-      "state": "Une équipe refait tous les personnages avec un seul kit de pièces. Pas encore fusionné.",
+      "score": 90,
+      "scoreWhy": "Demande directe de Gaïlen, et c'est ce qu'on voit tout le temps.",
+      "effort": "L",
+      "why": "Gaïlen veut des personnages comme dans Factorio : réalistes, sombres, usés. Les 6 versions faites par le code sont refusées.",
+      "state": "On repart de modèles 3D gratuits (Quaternius, libres de droits) qui servent de squelette, retravaillés d'après le bûcheron n° 2 choisi par Gaïlen. Rien à montrer encore.",
       "ideas": [
         "Une étape à la fois, avec un essai à la fin.",
         "Noter la preuve avant de cocher."
       ],
-      "nextStep": "Regarder la planche des nouveaux personnages à côté des maisons.",
+      "nextStep": "Montrer un seul bûcheron à côté de son dessin, puis attendre l'avis de Gaïlen.",
       "where": [
         "libs/3d/character",
         "iso-game/3d/actors.ts",
@@ -3473,17 +3473,24 @@
       "tasks": [
         {
           "id": "kit",
-          "title": "Construire le kit des corps, têtes et tenues",
+          "title": "Un premier bûcheron façon Factorio",
           "state": "doing",
           "effort": "M",
-          "detail": "En cours sur une branche."
+          "detail": "En cours sur une branche. À valider par Gaïlen avant la suite."
+        },
+        {
+          "id": "metiers",
+          "title": "Les autres métiers, hommes et femmes, et les tenues par âge",
+          "state": "todo",
+          "effort": "L",
+          "detail": "Après le oui de Gaïlen."
         },
         {
           "id": "jeu",
-          "title": "Brancher les nouveaux personnages dans le jeu",
-          "state": "doing",
+          "title": "Brancher les nouveaux personnages dans le jeu (joueur, foule, villages)",
+          "state": "todo",
           "effort": "M",
-          "detail": "En cours."
+          "detail": "Les anciens restent en jeu en attendant."
         },
         {
           "id": "meme-qualite",
@@ -3494,8 +3501,73 @@
         }
       ],
       "agentNote": {
-        "at": "2026-12-22T20:00:00Z",
-        "text": "Demande de Gaïlen."
+        "at": "2026-12-22T19:30:00Z",
+        "text": "Demande de Gaïlen, redite le 22/12 au soir."
+      }
+    },
+    {
+      "id": "style-factorio",
+      "title": "Premiers bâtiments et textures façon Factorio",
+      "area": "game-3d",
+      "tags": [
+        "content",
+        "interface"
+      ],
+      "dependsOn": [],
+      "score": 88,
+      "scoreWhy": "Ce sont les premiers bâtiments qu'on voit en commençant.",
+      "effort": "L",
+      "why": "Gaïlen trouve les bâtiments de l'âge 1 moches : huttes en ballon, trop claires, trop lisses.",
+      "state": "Une équipe prépare le pack de textures, une lumière plus sombre et la nouvelle hutte. Rien à montrer encore.",
+      "ideas": [
+        "Une étape à la fois, avec un essai à la fin.",
+        "Noter la preuve avant de cocher."
+      ],
+      "nextStep": "Montrer la hutte, le feu de camp et le tas de bois à côté de leurs dessins.",
+      "where": [
+        "iso-game/3d/wallFx.ts",
+        "libs/engine/generator/voxelBuilding/kits"
+      ],
+      "tasks": [
+        {
+          "id": "systeme",
+          "title": "Lire un pack de textures dans le jeu",
+          "state": "doing",
+          "effort": "M",
+          "detail": "En cours sur une branche."
+        },
+        {
+          "id": "textures",
+          "title": "Faire dessiner 24 matières par Gemini",
+          "state": "todo",
+          "effort": "M",
+          "detail": "Les 6 demandes sont prêtes, pas encore envoyées."
+        },
+        {
+          "id": "lumiere",
+          "title": "Lumière et sol plus sombres dans tout le jeu",
+          "state": "doing",
+          "effort": "S",
+          "detail": "En cours sur une branche."
+        },
+        {
+          "id": "premiers",
+          "title": "Nouvelle hutte, feu de camp et tas de bois",
+          "state": "doing",
+          "effort": "M",
+          "detail": "En cours. À valider par Gaïlen avant la suite."
+        },
+        {
+          "id": "age1",
+          "title": "Les 11 autres modèles de l'âge 1",
+          "state": "todo",
+          "effort": "L",
+          "detail": "Après le oui de Gaïlen."
+        }
+      ],
+      "agentNote": {
+        "at": "2026-12-22T19:30:00Z",
+        "text": "Demande de Gaïlen du 22/12 au soir."
       }
     },
     {
@@ -3511,12 +3583,12 @@
       "scoreWhy": "En cours, et le son change le ressenti.",
       "effort": "M",
       "why": "Gaïlen fabrique ses sons dans son Atelier. Le jeu doit les jouer.",
-      "state": "Le moteur de l'Atelier et une recette par son sont en cours de branchement. Pas encore fusionné.",
+      "state": "Le jeu sait jouer 56 sons faits avec l'Atelier de Gaïlen. C'est codé sur une branche, pas encore réuni avec le reste, et personne ne les a écoutés en jeu.",
       "ideas": [
         "Une étape à la fois, avec un essai à la fin.",
         "Noter la preuve avant de cocher."
       ],
-      "nextStep": "Finir le branchement et écouter en jeu.",
+      "nextStep": "Réunir la branche, puis écouter les sons un par un.",
       "where": [
         "libs/web/gameUi/sound",
         "apps/game-3d/web/soundScape.ts"
@@ -3527,14 +3599,14 @@
           "title": "Jouer les recettes de l'Atelier dans le jeu",
           "state": "doing",
           "effort": "M",
-          "detail": "En cours sur une branche."
+          "detail": "Codé sur une branche, à réunir et à essayer dans le navigateur."
         },
         {
           "id": "recettes",
           "title": "Ranger une recette par son dans iso-config",
           "state": "doing",
           "effort": "S",
-          "detail": "En cours."
+          "detail": "56 recettes rangées sur une branche, à réunir."
         },
         {
           "id": "ecoute",
@@ -3545,8 +3617,8 @@
         }
       ],
       "agentNote": {
-        "at": "2026-12-22T20:00:00Z",
-        "text": "Demande de Gaïlen."
+        "at": "2026-12-22T19:30:00Z",
+        "text": "Demande de Gaïlen. Les tests complets de la branche n'ont pas encore fini."
       }
     },
     {
