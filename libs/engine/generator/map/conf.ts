@@ -7,6 +7,7 @@
  * Defaults are the values hard-coded in iso-game/map/factory (and its data/):
  * tests/map_test.ts checks that the default config makes the game's tiles.
  */
+import { isObject } from "../../core/json.ts";
 import { MAP_CONF_VERSION } from "../../config/paths.ts";
 import { GAME_BIOMES, GAME_BIOMES_MATRIS } from "./defaults/biomes.ts";
 import { GAME_FLORE_ITEMS } from "./defaults/items.ts";
@@ -619,8 +620,6 @@ export const defaultMapConf = (): MapConf => structuredClone(DEFAULTS);
 // ---------- checks ----------
 
 type Raw = Record<string, unknown>;
-const isObj = (v: unknown): v is Raw =>
-  !!v && typeof v === "object" && !Array.isArray(v);
 
 class Checker {
   problems: string[] = [];
@@ -743,7 +742,7 @@ export function checkWorld(
 ): { conf: WorldConf; problems: string[] } {
   const c = new Checker("world");
   const d = DEFAULTS.world;
-  if (!isObj(raw)) {
+  if (!isObject(raw)) {
     return {
       conf: structuredClone(d),
       problems: ["world: not a JSON object, set to the defaults"],
@@ -765,7 +764,7 @@ export function checkWorld(
 function checkLayer(c: Checker, raw: unknown, key: NoiseKey): NoiseLayer {
   const d = DEFAULTS.noise.layers[key];
   const p = `layers.${key}`;
-  if (!isObj(raw)) {
+  if (!isObject(raw)) {
     c.note(p, "missing or not an object, set to the default");
     return structuredClone(d);
   }
@@ -776,7 +775,7 @@ function checkLayer(c: Checker, raw: unknown, key: NoiseKey): NoiseLayer {
   } else {
     octaves = raw.octaves.map((o, i) => {
       const op = `${p}.octaves[${i}]`;
-      if (!isObj(o)) {
+      if (!isObject(o)) {
         c.note(op, "not an object, set to a=1 f=1 t=0");
         return { a: 1, f: 1, t: 0 };
       }
@@ -794,7 +793,7 @@ function checkLayer(c: Checker, raw: unknown, key: NoiseKey): NoiseLayer {
   }
   let big: NoiseLayer["big"] = null;
   if (raw.big !== null && raw.big !== undefined) {
-    if (!isObj(raw.big)) c.note(`${p}.big`, "not an object or null, dropped");
+    if (!isObject(raw.big)) c.note(`${p}.big`, "not an object or null, dropped");
     else {
       c.unknown(raw.big, ["period", "a", "t"], `${p}.big`);
       big = {
@@ -824,15 +823,15 @@ export function checkNoise(
   raw: unknown,
 ): { conf: NoiseConf; problems: string[] } {
   const c = new Checker("noise");
-  if (!isObj(raw)) {
+  if (!isObject(raw)) {
     return {
       conf: structuredClone(DEFAULTS.noise),
       problems: ["noise: not a JSON object, set to the defaults"],
     };
   }
   const version = c.version(raw);
-  const layersRaw = isObj(raw.layers) ? raw.layers : {};
-  if (!isObj(raw.layers)) c.note("layers", "missing, set to the defaults");
+  const layersRaw = isObject(raw.layers) ? raw.layers : {};
+  if (!isObject(raw.layers)) c.note("layers", "missing, set to the defaults");
   const layers = {} as Record<NoiseKey, NoiseLayer>;
   for (const k of NOISE_KEYS) layers[k] = checkLayer(c, layersRaw[k], k);
   c.unknown(layersRaw, NOISE_KEYS, "layers");
@@ -845,7 +844,7 @@ export function checkRelief(
 ): { conf: ReliefConf; problems: string[] } {
   const c = new Checker("relief");
   const d = DEFAULTS.relief;
-  if (!isObj(raw)) {
+  if (!isObject(raw)) {
     return {
       conf: structuredClone(d),
       problems: ["relief: not a JSON object, set to the defaults"],
@@ -853,7 +852,7 @@ export function checkRelief(
   }
   const version = c.version(raw);
   const sub = <T>(key: string, specs: MapField[], fb: T): T => {
-    if (!isObj(raw[key])) {
+    if (!isObject(raw[key])) {
       c.note(key, "missing, set to the defaults");
       return structuredClone(fb);
     }
@@ -868,13 +867,13 @@ export function checkRelief(
   const peak = sub("peak", PEAK_FIELDS, d.peak);
   const curve = sub("curve", CURVE_FIELDS, d.curve);
   const types: ReliefConf["types"] = {};
-  const rawTypes = isObj(raw.types) ? raw.types : null;
+  const rawTypes = isObject(raw.types) ? raw.types : null;
   if (!rawTypes || Object.keys(rawTypes).length === 0) {
     c.note("types", "missing, set to the defaults");
     Object.assign(types, structuredClone(d.types));
   } else {
     // Before version 2 of the relief file: breaks, levels and 7 band segments per type.
-    const legacy = Object.values(rawTypes).some((v) => isObj(v));
+    const legacy = Object.values(rawTypes).some((v) => isObject(v));
     if (legacy) {
       c.note(
         "types",
@@ -888,7 +887,7 @@ export function checkRelief(
         continue;
       }
       const fb = d.types[name] ?? d.types.Coli;
-      const pts = legacy && isObj(typeRaw)
+      const pts = legacy && isObject(typeRaw)
         ? legacyCurve(raw, typeRaw)
         : typeRaw;
       types[name] = checkCurve(c, pts, tp, fb);
@@ -910,7 +909,7 @@ export function checkRelief(
     "peak",
     "curve",
     "types",
-    ...(Object.values(rawTypes ?? {}).some(isObj) ? ["breaks", "levels"] : []),
+    ...(Object.values(rawTypes ?? {}).some(isObject) ? ["breaks", "levels"] : []),
     ...RELIEF_FIELDS.map((f) => f.key),
   ], "");
   return { conf, problems: c.problems };
@@ -930,7 +929,7 @@ function checkCurve(
   const out: CurvePoint[] = [];
   raw.forEach((p, i) => {
     const pp = `${path}[${i}]`;
-    if (!isObj(p)) return c.note(pp, "not a point { byte, lvl }, dropped");
+    if (!isObject(p)) return c.note(pp, "not a point { byte, lvl }, dropped");
     const byte = c.num(p, "byte", `${pp}.byte`, NaN, { min: -1e4, max: 1e4 });
     const lvl = c.num(p, "lvl", `${pp}.lvl`, NaN, { min: -1e6, max: 1e6 });
     if (Number.isNaN(byte) || Number.isNaN(lvl)) return c.note(pp, "dropped");
@@ -962,7 +961,7 @@ function legacyCurve(raw: Raw, segs: Raw): CurvePoint[] {
   const OLD_LVL = [-144, -32, 79, 80, 96, 128, 196, 324, 1476];
   const table = (key: string, fb: number[]) =>
     Object.fromEntries(KEYS.map((k, i) => {
-      const v = isObj(raw[key]) ? (raw[key] as Raw)[k] : undefined;
+      const v = isObject(raw[key]) ? (raw[key] as Raw)[k] : undefined;
       return [k, typeof v === "number" && Number.isFinite(v) ? v : fb[i]];
     }));
   const X = table("breaks", OLD), Y = table("levels", OLD_LVL);
@@ -977,7 +976,7 @@ function legacyCurve(raw: Raw, segs: Raw): CurvePoint[] {
     ["M2_T", "M2", "T"],
   ];
   const seg = (k: string) => {
-    const s = isObj(segs[k]) ? segs[k] as Raw : {};
+    const s = isObject(segs[k]) ? segs[k] as Raw : {};
     const pair = (v: unknown, fb: [string, string]): [string, string] =>
       Array.isArray(v) && v.length === 2 && KEYS.includes(v[0]) &&
         KEYS.includes(v[1])
@@ -1058,7 +1057,7 @@ export function checkBiomes(
 ): { conf: BiomesConf; problems: string[] } {
   const c = new Checker("biomes");
   const d = DEFAULTS.biomes;
-  if (!isObj(raw)) {
+  if (!isObject(raw)) {
     return {
       conf: structuredClone(d),
       problems: ["biomes: not a JSON object, set to the defaults"],
@@ -1078,7 +1077,7 @@ export function checkBiomes(
     const ids = new Set<string>();
     raw.biomes.forEach((b, i) => {
       const p = `biomes[${i}]`;
-      if (!isObj(b)) return c.note(p, "not an object, dropped");
+      if (!isObject(b)) return c.note(p, "not an object, dropped");
       const id = typeof b.id === "string" && /^[A-Za-z0-9_-]{1,32}$/.test(b.id)
         ? b.id
         : null;
@@ -1138,8 +1137,8 @@ export function checkBiomes(
     c.note(path, `${JSON.stringify(v)} is not a biome id, set to ${to}`);
     return to;
   };
-  const sr = isObj(raw.special) ? raw.special : {};
-  if (!isObj(raw.special)) c.note("special", "missing, set to the defaults");
+  const sr = isObject(raw.special) ? raw.special : {};
+  if (!isObject(raw.special)) c.note("special", "missing, set to the defaults");
   const special = {} as BiomesConf["special"];
   for (const k of SPECIAL_BIOMES) {
     special[k] = pick(sr[k], `special.${k}`, d.special[k]);
@@ -1179,8 +1178,8 @@ export function checkBiomes(
 }
 
 function checkDeposits(c: Checker, raw: unknown, biomeIds: readonly string[]): DepositsConf | undefined {
-  if (!isObj(raw)) return void c.note("deposits", "not an object, dropped");
-  const p = "deposits", list = (v: unknown, name: string): Raw[] => (Array.isArray(v) ? v.filter(isObj) : (c.note(`${p}.${name}`, "not a list, set to empty"), []));
+  if (!isObject(raw)) return void c.note("deposits", "not an object, dropped");
+  const p = "deposits", list = (v: unknown, name: string): Raw[] => (Array.isArray(v) ? v.filter(isObject) : (c.note(`${p}.${name}`, "not a list, set to empty"), []));
   const size = Array.isArray(raw.size) ? raw.size : [];
   const lo = Math.min(60, Math.max(1, Number(size[0]) || 4)), hi = Math.min(60, Math.max(lo, Number(size[1]) || lo));
   if (lo !== size[0] || hi !== size[1]) c.note(`${p}.size`, `not [min, max] from 1 to 60, set to [${lo}, ${hi}]`);
@@ -1216,7 +1215,7 @@ export function checkItems(
   biomeIds: readonly string[],
 ): { conf: ItemsConf; problems: string[] } {
   const c = new Checker("items");
-  if (!isObj(raw)) {
+  if (!isObject(raw)) {
     return {
       conf: structuredClone(DEFAULTS.items),
       problems: ["items: not a JSON object, set to the defaults"],
@@ -1228,7 +1227,7 @@ export function checkItems(
   else {
     raw.items.forEach((it, i) => {
       const p = `items[${i}]`;
-      if (!isObj(it)) return c.note(p, "not an object, dropped");
+      if (!isObject(it)) return c.note(p, "not an object, dropped");
       const key = typeof it.key === "string" ? it.key.trim() : "";
       if (!key) return c.note(`${p}.key`, "missing item key, dropped");
       const b = (Array.isArray(it.b) ? it.b : []).map(String).filter((id) => {
@@ -1242,8 +1241,8 @@ export function checkItems(
           )
           ? [it.l[0], it.l[1]]
           : (c.note(`${p}.l`, "not [min, max], set to [0, 255]"), [0, 255]);
-      const fr = isObj(it.flore) ? it.flore : {};
-      if (!isObj(it.flore)) c.note(`${p}.flore`, "missing, set to mod 32 eq 0");
+      const fr = isObject(it.flore) ? it.flore : {};
+      if (!isObject(it.flore)) c.note(`${p}.flore`, "missing, set to mod 32 eq 0");
       const flore = {
         mod: c.num(fr, "mod", `${p}.flore.mod`, 32, {
           min: 1,
@@ -1272,7 +1271,7 @@ export function checkItems(
   c.unknown(raw, ["version", "items", "deposits", "banks"], "");
   const deposits = raw.deposits === undefined ? undefined : checkDeposits(c, raw.deposits, biomeIds);
   let banks: BanksConf | undefined;
-  if (isObj(raw.banks)) {
+  if (isObject(raw.banks)) {
     banks = {
       river: c.num(raw.banks, "river", "banks.river", 1, { min: 0, max: 20 }),
       sea: c.num(raw.banks, "sea", "banks.sea", 0, { min: 0, max: 100 }),
@@ -1342,7 +1341,7 @@ export function parseMapFiles(
 /** One-line JSON with spaces: { "a": 1, "b": [1, 2] }. */
 export function inline(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(inline).join(", ")}]`;
-  if (isObj(v)) {
+  if (isObject(v)) {
     const parts = Object.entries(v).map(([k, x]) =>
       `${JSON.stringify(k)}: ${inline(x)}`
     );

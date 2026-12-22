@@ -12,7 +12,8 @@ import { nearestFree, regionArrays } from "@iso-engine/generator/city/sim/run.ts
 import type { MapConf, MapRegion } from "@iso-engine/generator/map/types.ts";
 import { MapStore } from "@iso-engine/map/store.ts";
 import { MapActions } from "@iso-engine/map/actions/mapActions.ts";
-import { BoundedSource, GeneratorSource } from "@iso-engine/map/source.ts";
+import { BoundedSource } from "@iso-engine/map/source.ts";
+import { GeneratorSource } from "@iso-engine/generator/map/source.ts";
 import { noSync } from "@iso-engine/map/sync.ts";
 import type { Tile } from "@iso-engine/map/tile.ts";
 import { layCamp } from "./camp.ts";

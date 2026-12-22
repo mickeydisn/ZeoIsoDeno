@@ -3,7 +3,7 @@
  * which asset labels each building draws, tile by tile and variant by variant,
  * and for each label, the buildings that draw it.
  *
- * Read by the config graph (`@iso-engine/config/relations.ts`), the pipeline's
+ * Read by the config graph (`@iso-engine/registry/configGraph.ts`), the pipeline's
  * check of the buildings, the Asset Manager ("Used by") and the Building Asset Editor.
  * Works on raw config values (as read from the files): never throws on a bad shape.
  */
@@ -25,8 +25,8 @@ export interface AssetUse {
 }
 
 type Obj = Record<string, unknown>;
-const asObj = (v: unknown): Obj => (v && typeof v === "object" ? v as Obj : {});
-const asList = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+export const asObj = (v: unknown): Obj => (v && typeof v === "object" ? v as Obj : {});
+export const asList = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 /** Every asset use of building config `config` (named `name`), in file order (start tiles first). */
 export function buildingAssetUses(name: string, config: unknown): AssetUse[] {

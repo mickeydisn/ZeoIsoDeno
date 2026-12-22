@@ -12,6 +12,7 @@
  * Older formats: `MIGRATIONS[v]` turns a save of version v into version v + 1. Add one there
  * each time STATE_VERSION grows, and the old saves keep loading.
  */
+import { isObject } from "../core/json.ts";
 import { cleanConf } from "./conf.ts";
 import { emptyInventory } from "./inventory.ts";
 import { STATE_VERSION } from "./state.ts";
@@ -41,7 +42,6 @@ export const MIGRATIONS: Record<number, (raw: Obj) => Obj> = {
 
 export const serialize = (state: GameState): string => JSON.stringify(state);
 
-const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const PHASES: readonly CitizenPhase[] = [
   "arriving", "idle", "home", "toPost", "gather", "toPlant", "cut", "fromPlant", "toDepot", "drop",
@@ -57,7 +57,7 @@ export function parse(text: string): { state: GameState | null; problems: string
   } catch {
     return { state: null, problems: ["the save is not readable (not JSON)"] };
   }
-  if (!isObj(parsed)) return { state: null, problems: ["the save is not an object"] };
+  if (!isObject(parsed)) return { state: null, problems: ["the save is not an object"] };
   let raw: Obj = parsed;
   if (!isNum(raw.version) || raw.version < 1) return { state: null, problems: ["the save has no version"] };
   let version: number = raw.version;
@@ -77,7 +77,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     bad(`${what}: not a number, using ${def}`);
     return def;
   };
-  const point = (v: unknown): Point | null => (isObj(v) && isNum(v.x) && isNum(v.y) ? { x: v.x, y: v.y } : null);
+  const point = (v: unknown): Point | null => (isObject(v) && isNum(v.x) && isNum(v.y) ? { x: v.x, y: v.y } : null);
   const stacks = (v: unknown, what: string): Stack[] => {
     if (!Array.isArray(v)) {
       if (v !== undefined) bad(`${what}: not a list, emptied`);
@@ -85,7 +85,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     }
     const out: Stack[] = [];
     for (const e of v) {
-      if (isObj(e) && typeof e.id === "string" && isNum(e.n) && e.n > 0) out.push({ id: e.id, n: Math.floor(e.n) });
+      if (isObject(e) && typeof e.id === "string" && isNum(e.n) && e.n > 0) out.push({ id: e.id, n: Math.floor(e.n) });
       else bad(`${what}: a stack was dropped`);
     }
     return out;
@@ -100,7 +100,7 @@ export function parse(text: string): { state: GameState | null; problems: string
   const record = <T>(v: unknown, what: string, ok: (e: unknown) => e is T, keyOk: (k: string) => boolean): Record<string, T> => {
     const out: Record<string, T> = {};
     if (v === undefined) return out;
-    if (!isObj(v)) {
+    if (!isObject(v)) {
       bad(`${what}: not a table, emptied`);
       return out;
     }
@@ -114,8 +114,8 @@ export function parse(text: string): { state: GameState | null; problems: string
   };
 
   // the bag
-  const invRaw = isObj(r.inventory) ? r.inventory : {};
-  if (!isObj(r.inventory)) bad("inventory: missing, emptied");
+  const invRaw = isObject(r.inventory) ? r.inventory : {};
+  if (!isObject(r.inventory)) bad("inventory: missing, emptied");
   const size = Math.max(1, Math.floor(num(invRaw.size, "inventory.size", 12)));
   let slots = stacks(invRaw.slots, "inventory.slots");
   if (slots.length > size) {
@@ -126,7 +126,7 @@ export function parse(text: string): { state: GameState | null; problems: string
   // buildings
   const placed: Placed[] = [];
   for (const e of Array.isArray(r.placed) ? r.placed : []) {
-    if (!isObj(e) || !isNum(e.id) || typeof e.build !== "string" || !isNum(e.x) || !isNum(e.y)) {
+    if (!isObject(e) || !isNum(e.id) || typeof e.build !== "string" || !isNum(e.x) || !isNum(e.y)) {
       bad("placed: a building was dropped");
       continue;
     }
@@ -156,13 +156,13 @@ export function parse(text: string): { state: GameState | null; problems: string
   // citizens
   const citizens: Citizen[] = [];
   for (const e of Array.isArray(r.citizens) ? r.citizens : []) {
-    if (!isObj(e) || !isNum(e.id) || !isNum(e.x) || !isNum(e.y) || !isNum(e.home) || !placedIds.has(e.home)) {
+    if (!isObject(e) || !isNum(e.id) || !isNum(e.x) || !isNum(e.y) || !isNum(e.home) || !placedIds.has(e.home)) {
       bad("citizens: a citizen was dropped (no home)");
       continue;
     }
     const route = (Array.isArray(e.route) ? e.route : []).map(point).filter((p): p is Point => !!p);
     const phase = PHASES.includes(e.phase as CitizenPhase) ? e.phase as CitizenPhase : "home";
-    const carry = isObj(e.carry) && typeof e.carry.id === "string" && isNum(e.carry.n) && e.carry.n > 0
+    const carry = isObject(e.carry) && typeof e.carry.id === "string" && isNum(e.carry.n) && e.carry.n > 0
       ? { id: e.carry.id, n: Math.floor(e.carry.n) }
       : null;
     // a citizen in the middle of a trip with a broken route just goes home
@@ -183,15 +183,15 @@ export function parse(text: string): { state: GameState | null; problems: string
       ...(isNum(e.at) ? { at: e.at } : {}),
       ...(e.pinned === true ? { pinned: true as const } : {}),
       ...(e.quit === true ? { quit: true as const } : {}),
-      ...(isObj(e.target) && isNum(e.target.x) && isNum(e.target.y) ? { target: { x: e.target.x, y: e.target.y } } : {}),
+      ...(isObject(e.target) && isNum(e.target.x) && isNum(e.target.y) ? { target: { x: e.target.x, y: e.target.y } } : {}),
       ...(isNum(e.since) ? { since: e.since } : {}),
       ...(e.stuck === true ? { stuck: true as const } : {}),
       ...(isNum(e.from) ? { from: e.from } : {}),
-      ...(isObj(e.trip) && isNum(e.trip.work) && (e.trip.source === null || isNum(e.trip.source)) &&
+      ...(isObject(e.trip) && isNum(e.trip.work) && (e.trip.source === null || isNum(e.trip.source)) &&
           (e.trip.item === null || typeof e.trip.item === "string")
         ? { trip: { work: e.trip.work, source: e.trip.source, item: e.trip.item } }
         : {}),
-      why: isObj(e.why) && typeof e.why.code === "string" ? { code: e.why.code, ...(isObj(e.why.vars) ? { vars: e.why.vars as Record<string, string | number> } : {}) } : null,
+      why: isObject(e.why) && typeof e.why.code === "string" ? { code: e.why.code, ...(isObject(e.why.vars) ? { vars: e.why.vars as Record<string, string | number> } : {}) } : null,
     });
   }
   const citizenIds = new Set(citizens.map((z) => z.id));
@@ -207,13 +207,13 @@ export function parse(text: string): { state: GameState | null; problems: string
   // the craft queue
   const queue: Job[] = [];
   for (const e of Array.isArray(r.queue) ? r.queue : []) {
-    if (isObj(e) && typeof e.recipe === "string") {
+    if (isObject(e) && typeof e.recipe === "string") {
       queue.push({ recipe: e.recipe, t: isNum(e.t) ? e.t : 0, paid: stacks(e.paid, "queue.paid"), owed: stacks(e.owed, "queue.owed") });
     } else bad("queue: a craft was dropped");
   }
 
   let research: ResearchRun | null = null;
-  if (isObj(r.research) && typeof r.research.unlock === "string") {
+  if (isObject(r.research) && typeof r.research.unlock === "string") {
     research = {
       unlock: r.research.unlock,
       fed: record(r.research.fed, "research.fed", isNum, () => true),
@@ -224,35 +224,35 @@ export function parse(text: string): { state: GameState | null; problems: string
   // the counters of the flow view: a few numbers per path tile that carriers used in the last minutes (they fade, see conf.ts)
   // the plants a nursery put in the ground (absent in an old save: none)
   const planted: Record<string, { t: number; sheet: string; label: string }> = {};
-  if (isObj(r.planted)) {
+  if (isObject(r.planted)) {
     for (const [k, e] of Object.entries(r.planted)) {
-      if (TILE_KEY.test(k) && isObj(e) && isNum(e.t) && typeof e.sheet === "string" && typeof e.label === "string") {
+      if (TILE_KEY.test(k) && isObject(e) && isNum(e.t) && typeof e.sheet === "string" && typeof e.label === "string") {
         planted[k] = { t: e.t, sheet: e.sheet, label: e.label };
       }
     }
   }
   const traffic: Record<string, [number, number]> = {};
-  if (isObj(r.traffic)) {
+  if (isObject(r.traffic)) {
     for (const [k, e] of Object.entries(r.traffic)) {
       if (TILE_KEY.test(k) && Array.isArray(e) && isNum(e[0]) && isNum(e[1]) && e[0] > 0) traffic[k] = [e[0], e[1]];
     }
   }
   const trips: { t: number; relay: number; n: number }[] = [];
   for (const e of Array.isArray(r.trips) ? r.trips : []) {
-    if (isObj(e) && isNum(e.t) && isNum(e.relay) && isNum(e.n)) trips.push({ t: e.t, relay: e.relay, n: e.n });
+    if (isObject(e) && isNum(e.t) && isNum(e.relay) && isNum(e.n)) trips.push({ t: e.t, relay: e.relay, n: e.n });
   }
   const kept: Record<string, Record<string, number>> = {};
-  for (const [id, fed] of Object.entries(isObj(r.kept) ? r.kept : {})) kept[id] = record(fed, `kept.${id}`, isNum, () => true);
+  for (const [id, fed] of Object.entries(isObject(r.kept) ? r.kept : {})) kept[id] = record(fed, `kept.${id}`, isNum, () => true);
 
-  const st = isObj(r.stats) ? r.stats : {};
+  const st = isObject(r.stats) ? r.stats : {};
   const recent: LogEntry[] = [];
   for (const e of Array.isArray(st.recent) ? st.recent : []) {
-    if (isObj(e) && isNum(e.t) && typeof e.item === "string" && isNum(e.n) && (e.kind === "in" || e.kind === "out")) {
+    if (isObject(e) && isNum(e.t) && typeof e.item === "string" && isNum(e.n) && (e.kind === "in" || e.kind === "out")) {
       recent.push({ t: e.t, item: e.item, n: e.n, kind: e.kind, ...(isNum(e.from) ? { from: e.from } : {}) });
     }
   }
 
-  const world = isObj(r.world) ? r.world : {};
+  const world = isObject(r.world) ? r.world : {};
   const arrival = point(world.arrival) ?? { x: -200, y: 0 };
   const maxId = Math.max(0, ...placed.map((p) => p.id), ...citizens.map((z) => z.id));
 
@@ -290,7 +290,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       recent,
     },
     done: strings(r.done, "done"),
-    ...(isObj(r.order) && typeof r.order.id === "string"
+    ...(isObject(r.order) && typeof r.order.id === "string"
       ? { order: { id: r.order.id, held: isNum(r.order.held) ? Math.max(0, r.order.held) : 0 } }
       : {}),
     ...(r.offer !== undefined ? { offer: strings(r.offer, "offer") } : {}),

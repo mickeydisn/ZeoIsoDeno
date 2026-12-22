@@ -11,6 +11,7 @@
  *   formatCityConf(conf) -> stable JSON text: fixed key order, so saving an
  *                           unchanged config rewrites the same bytes.
  */
+import { isObject } from "../../core/json.ts";
 import { CITY_CONF_VERSION } from "../../config/paths.ts";
 
 // ---------- the city parameters (was iso-game/map/generator/city/pathConfig.ts) ----------
@@ -413,8 +414,6 @@ export function cityParamOf(conf: CityConf): CityPathParam {
 
 // ---------- check ----------
 
-const isObj = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
 
 function checkField(
   field: CityField,
@@ -484,7 +483,7 @@ export function checkCityConf(
   raw: unknown,
 ): { conf: CityConf; problems: string[] } {
   const problems: string[] = [];
-  const src = isObj(raw) ? raw : (problems.push("not a JSON object"), {});
+  const src = isObject(raw) ? raw : (problems.push("not a JSON object"), {});
   const def = DEFAULT_CITY_PARAM as unknown as Record<
     string,
     Record<string, unknown>
@@ -510,8 +509,8 @@ export function checkCityConf(
   const out: Record<string, unknown> = { version, description, count };
   for (const section of CITY_SECTIONS) {
     const rawSec = src[section.key];
-    if (!isObj(rawSec)) problems.push(`${section.key}: missing`);
-    const secIn = isObj(rawSec) ? rawSec : {};
+    if (!isObject(rawSec)) problems.push(`${section.key}: missing`);
+    const secIn = isObject(rawSec) ? rawSec : {};
     const sec: Record<string, unknown> = {};
     for (const field of section.fields) {
       sec[field.key] = checkField(
@@ -530,7 +529,7 @@ export function checkCityConf(
     out[section.key] = sec;
   }
   if (src.camp !== undefined) {
-    const c = isObj(src.camp) ? src.camp : {};
+    const c = isObject(src.camp) ? src.camp : {};
     const int = (v: unknown, min: number, max: number) => typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
     if (int(c.huts, 0, 16) && int(c.radius, 4, 20)) out.camp = { huts: c.huts, radius: c.radius };
     else problems.push("camp: must be {huts: 0 to 16, radius: 4 to 20}, dropped");

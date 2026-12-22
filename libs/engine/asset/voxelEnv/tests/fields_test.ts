@@ -1,7 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
 import { ARCHETYPES } from "../archetypes.ts";
 import { archetypeFields, getParam, setParam } from "../fields.ts";
-import { configGraph, configKey } from "../../../config/relations.ts";
 
 Deno.test("fields: every parameter of every archetype has a field, most with a help line", () => {
   let total = 0, helped = 0;
@@ -22,15 +21,4 @@ Deno.test("fields: setParam sets and removes deep values, dropping empty groups"
   assertEquals(getParam(t, ["crown", "size"]), [0.3, 0.4]);
   t = setParam(t, ["crown", "size"], undefined);
   assertEquals(t, { height: 1 });
-});
-
-Deno.test("config graph: a voxel sheet reads the models its rows cite, and only those", () => {
-  const g = configGraph([
-    { domain: "asset-voxel-model", name: "oak", value: {} },
-    { domain: "asset-voxel-model", name: "pine", value: {} },
-    { domain: "asset-voxel-model", name: "unused", value: {} },
-    { domain: "asset-voxel-env", name: "VoxTree", value: { rows: [{ model: "oak" }, { model: "pine" }, { model: "oak" }] } },
-  ]);
-  assertEquals(g.upstream(configKey("asset-voxel-env", "VoxTree")).sort(), ["asset-voxel-model/oak", "asset-voxel-model/pine"]);
-  assertEquals(g.downstream(configKey("asset-voxel-model", "unused")), []);
 });

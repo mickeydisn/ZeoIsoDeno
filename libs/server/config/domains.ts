@@ -6,6 +6,7 @@
  * A new domain: add it to CONFIG_DOMAINS (@iso-engine/config/pipeline.ts),
  * then its handler here.
  */
+import { isObject } from "@iso-engine/core/json.ts";
 import { ASSET_CONF_VERSION } from "@iso-engine/config/paths.ts";
 import { formatAssetConf, validateAssetConf } from "../assetConfigFiles.ts";
 import type { TypeAssetGroupConfig } from "@iso-engine/asset/sheetConfig.ts";
@@ -46,8 +47,6 @@ import { formatPhase, phaseShape } from "@iso-engine/game/phases.ts";
 import { formatBuildingConfig } from "@iso-engine/generator/building/config/format.ts";
 import type { DomainHandler, DomainHandlers } from "./store.ts";
 
-const isObject = (v: unknown): v is Record<string, unknown> =>
-  !!v && typeof v === "object" && !Array.isArray(v);
 
 /** The text of a plain JSON config: 2-space indent, final newline. */
 const jsonText = (value: unknown) => JSON.stringify(value, null, 2) + "\n";

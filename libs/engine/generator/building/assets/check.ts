@@ -4,6 +4,7 @@
  * Issues are warnings: a save is never refused for them. Each has its path
  * (tile, variant, asset), so the app can select what it is about.
  */
+import { asList, asObj } from "./usage.ts";
 import { itemAsset } from "../../../asset/assetLabel.ts";
 
 export interface TileIssue {
@@ -19,8 +20,6 @@ export interface TileIssue {
 }
 
 type Obj = Record<string, unknown>;
-const asObj = (v: unknown): Obj => (v && typeof v === "object" ? v as Obj : {});
-const asList = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 /**
  * The issues of building config `config`. `labels`: every label of the Asset

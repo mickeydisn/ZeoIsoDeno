@@ -1,5 +1,5 @@
-import type { MapSync, SaveOptions } from "@iso-engine/map/sync.ts";
-import { type ServerSync, serverSync } from "@iso-engine/map/sync.ts";
+import type { MapSync, SaveOptions, ServerSync } from "@iso-engine/map/sync.ts";
+import { serverSync } from "./serverSync.ts";
 import type { SentDelta } from "@iso-engine/world/api.ts";
 import type { MapWebPersistence } from "./mapWebPersistence.ts";
 import { log } from "@iso-engine/core/log.ts";

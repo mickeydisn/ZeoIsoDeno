@@ -12,6 +12,7 @@
  *   formatPhase(value) -> the stable JSON text of one file
  * Pure: the editor, the server and the tests share it.
  */
+import { isObject } from "../core/json.ts";
 import { checkRules, pretty, RULES_KEYS } from "./rules.ts";
 
 type Obj = Record<string, unknown>;
@@ -23,7 +24,6 @@ export const PHASE_LISTS = ["ages", "items", "recipes", "harvest", "builds", "ob
 const PHASE_OBJECTS = ["settings", "texts", "start"] as const;
 const FILE_KEYS: readonly string[] = ["version", "description", "needs", ...RULES_KEYS.filter((k) => k !== "version" && k !== "description")];
 
-const isObject = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
 
 export const needsOf = (file: unknown): string[] =>
   isObject(file) && Array.isArray(file.needs) ? file.needs.filter((n): n is string => typeof n === "string") : [];

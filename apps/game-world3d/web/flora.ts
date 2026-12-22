@@ -26,7 +26,7 @@ import { SEASON } from "../../../libs/3d-web/look/season.ts";
 import { checkModel, checkSheet } from "@iso-engine/asset/voxelEnv/conf.ts";
 import { generateModel } from "@iso-engine/asset/voxelEnv/generate.ts";
 import type { EnvMesh, ModelConf, SheetRow } from "@iso-engine/asset/voxelEnv/types.ts";
-import { itemAsset } from "@iso-engine/config/relations.ts";
+import { itemAsset } from "@iso-engine/asset/assetLabel.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { canvasFilterStrToValue } from "@iso-game/render/asset/assetUtils.ts";
 import { oreMaterial } from "./oreFx.ts";

@@ -1,9 +1,11 @@
 /**
  * The map API (libs/server/world/mapRouter.ts): the routes, and the bodies the
- * client (@iso-engine/map/sync.ts) and the server share. `world` is a world name
+ * client (iso-game/map/persistence/map/serverSync.ts) and the server share. `world` is a world name
  * of the World app; left out, it is "default" (the game's own db).
  */
-import type { DeltaData, TileDelta } from "./types.ts";
+import type { MapChunkTime, SentDelta, TileDelta } from "../map/types.ts";
+
+export type { MapChunkTime, SentDelta };
 
 export const MAP_API = {
   /** GET ?cx&cy&world → MapDeltasReply; POST MapSaveBody → MapOk. */
@@ -23,19 +25,10 @@ export interface MapDeltasReply {
   success: true;
   deltas: TileDelta[];
 }
-export interface MapChunkTime {
-  cx: number;
-  cy: number;
-  /** When the chunk was last changed (ms). */
-  updated: number;
-}
 export interface MapChunksReply {
   success: true;
   chunks: MapChunkTime[];
 }
-
-/** What a client sends: a delta is the flat form (x, y + changes) or a saved row {x, y, data}. */
-export type SentDelta = (DeltaData & { x: number; y: number }) | TileDelta;
 
 export interface MapSaveBody {
   world?: string;

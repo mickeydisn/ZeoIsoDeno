@@ -4,7 +4,7 @@
  */
 import { MapStore } from "@iso-engine/map/store.ts";
 import type { MapSync } from "@iso-engine/map/sync.ts";
-import { GeneratorSource } from "@iso-engine/map/source.ts";
+import { GeneratorSource } from "@iso-engine/generator/map/source.ts";
 import { GameTile } from "@iso-game/map/gameTile.ts";
 import { MapActions } from "@iso-engine/map/actions/mapActions.ts";
 import { registerGameActions } from "@iso-game/map/gameActions.ts";

@@ -10,6 +10,7 @@
  * Same pattern as the city config (@iso-engine/generator/city/conf.ts).
  * Pure: the editor app, the server and the game share it.
  */
+import { isObject } from "../core/json.ts";
 import {
   type AgeDef,
   type BuildDef,
@@ -116,7 +117,6 @@ const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "
 
 // ---------- small readers ----------
 
-const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
 class Reader {
   problems: string[] = [];

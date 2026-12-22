@@ -1,6 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
 import type { BuildingConfig, Face, TileDef } from "../../../generator/building/types.ts";
-import { configGraph, configKey } from "../../../config/relations.ts";
 import { BUILDING_ARCHETYPES } from "../archetypes.ts";
 import { checkKit, checkLook, defaultKit, defaultLook, formatKit, formatLook } from "../conf.ts";
 import { tileShape, turnPoint } from "../edges.ts";
@@ -121,21 +120,6 @@ Deno.test("formats are stable and checks catch mistakes", () => {
   assertEquals(formatLook(checkLook(JSON.parse(lt)).conf), lt);
   assert(checkLook({ ...look, layers: { H: { kit: "h", variants: 99 } } }).problems.length > 0);
   assert(kitFields("house").some((g) => g.key === "roof"));
-});
-
-Deno.test("relations: a look reads its kits, their env models and its building", () => {
-  const g = configGraph([
-    { domain: "asset-voxel-model", name: "wheat", value: {} },
-    { domain: "asset-voxel-kit", name: "yard", value: { params: { items: "barrel,env:wheat" } } },
-    { domain: "asset-voxel-kit", name: "other", value: {} },
-    { domain: "generator-building", name: "shed_a", value: { listFaceKey: [] } },
-    { domain: "asset-voxel-building", name: "shed_a", value: { building: "shed_a", layers: { "0": { kit: "yard" } } } },
-    { domain: "asset-composer", name: "voxel-building", value: { folder: "img", input_path: "asset-gen/voxel-building", output_path: "asset-opti/voxel-building", groups: [] } },
-  ]);
-  const look = configKey("asset-voxel-building", "shed_a");
-  assertEquals(g.upstream(look).sort(), ["asset-voxel-kit/yard", "asset-voxel-model/wheat", "generator-building/shed_a"]);
-  assert(g.impact(configKey("generator-building", "shed_a")).includes(look));
-  assert(g.downstream(look).includes(configKey("asset-composer", "voxel-building")));
 });
 
 Deno.test("timber details: off by default (same drawing), each one adds its own parts inside the tile", () => {

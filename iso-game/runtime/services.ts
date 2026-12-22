@@ -7,7 +7,7 @@
 // Each world has its own server client and browser database (the "default"
 // world keeps the game's historical ones).
 import type { MapStore } from "@iso-engine/map/store.ts";
-import type { GeneratorSource } from "@iso-engine/map/source.ts";
+import type { GeneratorSource } from "@iso-engine/generator/map/source.ts";
 import type { MapActions } from "@iso-engine/map/actions/mapActions.ts";
 import { createMapModel } from "@iso-game/runtime/mapModel.ts";
 import { MapSyncManager } from "@iso-game/map/persistence/db/mapSyncManager.ts";

@@ -1,6 +1,5 @@
-import type { DeltaData } from "@iso-engine/world/types.ts";
 import type { RecordRawItem } from "./source.ts";
-import type { ItemsBox } from "./types.ts";
+import type { DeltaData, ItemsBox } from "./types.ts";
 import type { Tile } from "./tile.ts";
 
 export type FlatTileDelta = DeltaData & {

@@ -13,7 +13,7 @@ import {
 } from "@iso-game/handlers/game/contexts.ts";
 import type { GameTile } from "@iso-game/map/gameTile.ts";
 import type { RecordRawItem } from "@iso-engine/map/source.ts";
-import { loadMapConf, loadWorldMapConf } from "@iso-engine/map/source.ts";
+import { loadMapConf, loadWorldMapConf } from "../../map/persistence/mapConf.ts";
 import { loadBuildingConfs } from "@iso-game/generators/building/buildingConfs.ts";
 import { generateCity } from "@iso-game/generators/city/cityAdapter.ts";
 import { CityEntity } from "@iso-game/world/entity/cityEntity.ts";

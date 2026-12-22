@@ -9,6 +9,7 @@
  * Decodes every non-interlaced PNG (grey, RGB, palette, with alpha, 1 to
  * 16 bits) and the Adam7 interlaced ones.
  */
+import { crc32 } from "../core/crc32.ts";
 import { Raster } from "./raster.ts";
 
 // ---------- header (the size of an image without decoding it) ----------
@@ -27,22 +28,6 @@ export function pngHeaderSize(head: Uint8Array): { width: number; height: number
   const view = new DataView(head.buffer, head.byteOffset, head.byteLength);
   if (view.getUint32(12) !== 0x49484452) return null;
   return { width: view.getUint32(16), height: view.getUint32(20) };
-}
-
-const CRC_TABLE = (() => {
-  const t = new Uint32Array(256);
-  for (let n = 0; n < 256; n++) {
-    let c = n;
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    t[n] = c >>> 0;
-  }
-  return t;
-})();
-
-function crc32(parts: Uint8Array[]): number {
-  let c = 0xffffffff;
-  for (const data of parts) for (let i = 0; i < data.length; i++) c = CRC_TABLE[(c ^ data[i]) & 255] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
 }
 
 async function pipe(data: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
@@ -200,7 +185,7 @@ function chunk(type: string, data: Uint8Array): Uint8Array {
   const name = new TextEncoder().encode(type);
   out.set(name, 4);
   out.set(data, 8);
-  view.setUint32(8 + data.length, crc32([name, data]));
+  view.setUint32(8 + data.length, crc32(name, data));
   return out;
 }
 

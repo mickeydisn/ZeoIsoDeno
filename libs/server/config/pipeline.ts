@@ -1,6 +1,6 @@
 /**
  * ConfigPipeline: the store's reactions. When a config or a source image
- * changes, everything that reads it (@iso-engine/config/relations.ts) is
+ * changes, everything that reads it (@iso-engine/registry/configGraph.ts) is
  * brought up to date, in pipeline order, by the server, whoever made the
  * change and whatever app is open:
  *
@@ -27,12 +27,12 @@ import { summarize } from "@iso-engine/asset/composer/summary.ts";
 import { CONFIG_DOMAIN_IDS } from "@iso-engine/config/pipeline.ts";
 import {
   type ConfigGraph,
-  configGraph,
   type ConfigKey,
   configKey,
   type GraphEntry,
   parseKey,
 } from "@iso-engine/config/relations.ts";
+import { configGraph } from "@iso-engine/registry/configGraph.ts";
 import type { ConfigChange, RunReport } from "@iso-engine/config/types.ts";
 import { decodePng } from "@iso-engine/raster/png.ts";
 import type { Raster } from "@iso-engine/raster/raster.ts";

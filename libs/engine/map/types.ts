@@ -69,3 +69,35 @@ export type TileInfo = {
   peakValue: number;
   itemsBox: ItemsBox | null;
 };
+
+/**
+ * What the game saves for a changed tile (Tile.toDeltaJson, without x and y):
+ * only the keys that differ from the generated tile.
+ */
+export interface DeltaData {
+  lvl?: number;
+  /** RGBA (or RGB). */
+  color?: number[];
+  isBlock?: boolean;
+  isFrise?: boolean;
+  items?: unknown[];
+  /** An object adds or replaces a box; null removes it. */
+  itemsBox?: unknown | null;
+}
+
+/** A saved tile, world coordinates. `data` is null for a row saved without data. */
+export interface TileDelta {
+  x: number;
+  y: number;
+  data: DeltaData | null;
+}
+
+/** What a client sends: a delta is the flat form (x, y + changes) or a saved row {x, y, data}. */
+export type SentDelta = (DeltaData & { x: number; y: number }) | TileDelta;
+
+export interface MapChunkTime {
+  cx: number;
+  cy: number;
+  /** When the chunk was last changed (ms). */
+  updated: number;
+}

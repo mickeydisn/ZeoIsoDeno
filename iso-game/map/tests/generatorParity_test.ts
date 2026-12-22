@@ -13,7 +13,7 @@ import { Chunk } from "@iso-engine/map/chunk.ts";
 import { CHUNK_SIZE } from "@iso-engine/core/const.ts";
 import { Tile } from "@iso-engine/map/tile.ts";
 import { MapStore } from "@iso-engine/map/store.ts";
-import { GeneratorSource } from "@iso-engine/map/source.ts";
+import { GeneratorSource } from "@iso-engine/generator/map/source.ts";
 import { World } from "../../world/world.ts";
 import { defaultMapConf } from "@iso-engine/generator/map/conf.ts";
 

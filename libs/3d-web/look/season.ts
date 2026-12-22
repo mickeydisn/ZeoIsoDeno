@@ -7,6 +7,7 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import { lerp } from "@iso-engine/core/num.ts";
 
 /** Shared uniforms (the same objects in every material that uses them). */
 export const SEASON = {
@@ -36,7 +37,6 @@ const KEYS: Key[] = [
   { grass: [0.96, 1.0, 1.08], leaf: [0.92, 0.9, 0.92], snow: 0.8, fall: 0.6 },
 ];
 
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** What is falling now: kind and amount (0 to 1), for the particles. */
 export const FALL = { kind: "none" as "none" | "leaves" | "snow", amount: 0 };

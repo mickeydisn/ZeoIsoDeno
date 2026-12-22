@@ -15,6 +15,7 @@
  * images (the browser rendered it from them), or when it shows the same
  * picture as the render (samePicture); else it is written again.
  */
+import { exists } from "../files.ts";
 import {
   ASSET_DIRECTORY_PATH,
   ASSET_GEN_DIRECTORY_PATH,
@@ -57,7 +58,8 @@ import {
 import { isAnimFileName } from "@iso-engine/asset/animFolder.ts";
 import type { ConfigDomainId } from "@iso-engine/config/pipeline.ts";
 import type { ConfigEntry } from "@iso-engine/config/types.ts";
-import { assetLabelsOf, type GraphEntry } from "@iso-engine/config/relations.ts";
+import { assetLabelsOf } from "@iso-engine/asset/assetLabel.ts";
+import type { GraphEntry } from "@iso-engine/config/relations.ts";
 import { checkTileAssets, issueLines } from "@iso-engine/generator/building/assets/check.ts";
 import { readPngSize } from "../files.ts";
 import { VOXEL_ENV_MODELS_DIR } from "@iso-engine/config/paths.ts";
@@ -126,7 +128,6 @@ export class BuildState {
   }
 }
 
-const exists = (abs: string) => Deno.stat(abs).then(() => true, () => false);
 
 /**
  * True when `a` and `b` show the same picture: the same size, and the pixels

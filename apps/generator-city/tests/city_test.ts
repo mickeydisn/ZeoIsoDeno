@@ -35,13 +35,8 @@ import {
 } from "@iso-engine/generator/city/sim/run.ts";
 import { DEFAULT_TERRAIN } from "@iso-engine/generator/city/sim/terrain.ts";
 import { MapStore } from "@iso-engine/map/store.ts";
-import {
-  BoundedSource,
-  GeneratorSource,
-  TEST_TERRAIN,
-  TEST_WATER_LVL,
-  TestSource,
-} from "@iso-engine/map/source.ts";
+import { BoundedSource, TEST_TERRAIN, TEST_WATER_LVL, TestSource } from "@iso-engine/map/source.ts";
+import { GeneratorSource } from "@iso-engine/generator/map/source.ts";
 import type { Tile } from "@iso-engine/map/tile.ts";
 import { createRng as rng } from "@iso-engine/core/rng.ts";
 import { defaultMapConf } from "@iso-engine/generator/map/conf.ts";

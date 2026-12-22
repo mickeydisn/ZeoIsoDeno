@@ -1,6 +1,7 @@
 /**
  * Pure functions on city configs (no DOM): edits, defaults, names, checks.
  */
+import { freeName } from "../../core/freeName.ts";
 import { ASSET_CONF_NAME } from "../../config/paths.ts";
 import {
   CITY_COUNT_FIELD,
@@ -68,12 +69,7 @@ export { hexToRgb, rgbToHex } from "../../core/color.ts";
 export const isValidName = (name: string): boolean => ASSET_CONF_NAME.test(name);
 
 /** `base`, else `base-2`, `base-3`... not in `taken`. */
-export function uniqueName(base: string, taken: Iterable<string>): string {
-  const set = new Set(taken);
-  const clean = base.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 56) || "city";
-  if (!set.has(clean)) return clean;
-  for (let i = 2;; i++) if (!set.has(`${clean}-${i}`)) return `${clean}-${i}`;
-}
+export const uniqueName = (base: string, taken: Iterable<string>): string => freeName(base, taken, "city");
 
 export interface LoadedConf {
   conf: CityConf;

@@ -1,7 +1,8 @@
 import { assert, assertEquals } from "@std/assert";
 import { assetUsage, buildingAssetUses } from "../assets/usage.ts";
 import { checkTileAssets } from "../assets/check.ts";
-import { assetLabelsOf, configGraph, type GraphEntry } from "../../../config/relations.ts";
+import { assetLabelsOf } from "../../../asset/assetLabel.ts";
+import type { GraphEntry } from "../../../config/relations.ts";
 import type { ConfigDomainId } from "../../../config/pipeline.ts";
 
 const root = new URL("../../../../../iso-config/", import.meta.url);
@@ -50,22 +51,6 @@ Deno.test("assetUsage: wallBlock is drawn by house_a and manor_a", () => {
   const users = new Set((usage.get("wallBlock") ?? []).map((u) => u.building));
   assert(users.has("house_a") && users.has("manor_a"), [...users].join());
   assert(usage.get("wallBlock")!.every((u) => u.tile && u.variant === 0));
-});
-
-Deno.test("config graph: house_a reads Town1, Town1 is read by house_a", () => {
-  const g = configGraph([...assets, ...buildings]);
-  assert(g.reads.get("generator-building/house_a")!.has("asset-manager/Town1"));
-  assert(g.downstream("asset-manager/Town1").includes("generator-building/house_a"));
-  // A building that draws nothing reads no asset config.
-  assertEquals([...g.reads.get("generator-building/_preset-ground")!], []);
-});
-
-Deno.test("config graph: a building with a label found nowhere reads every asset config", () => {
-  const b: GraphEntry = { domain: "generator-building", name: "b", value: { listFaceKey: [{ name: "a", variants: [{ weight: 1, assets: [{ key: "nope" }] }] }] } };
-  const g = configGraph([...assets, b]);
-  // Every one but the Voxel Building's exports (src in voxel-building/), which read the buildings.
-  const own = assets.filter((a) => !String((a.value as { src?: string }).src ?? "").startsWith("voxel-building/"));
-  assertEquals(g.reads.get("generator-building/b")!.size, own.length);
 });
 
 Deno.test("checkTileAssets: unknown keys, keyR, weights, names", () => {

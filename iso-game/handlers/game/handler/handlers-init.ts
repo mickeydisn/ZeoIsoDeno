@@ -13,7 +13,7 @@ import {
   TGameHandlerAction,
   TGameHandlerContext,
 } from "../contexts.ts";
-import { loadMapConf, loadWorldMapConf } from "@iso-engine/map/source.ts";
+import { loadMapConf, loadWorldMapConf } from "../../../map/persistence/mapConf.ts";
 import { loadBuildingConfs } from "@iso-game/generators/building/buildingConfs.ts";
 import { IsoConfig } from "@iso-game/render/type.ts";
 import { log } from "@iso-engine/core/log.ts";

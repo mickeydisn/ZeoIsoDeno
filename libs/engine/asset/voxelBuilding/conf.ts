@@ -5,6 +5,7 @@
  * diff-friendly format (known keys in a fixed order, one layer and one tile
  * per line): saving an unchanged file rewrites the same bytes.
  */
+import { isObject } from "../../core/json.ts";
 import { VOXEL_BUILDING_CONF_VERSION } from "../../config/paths.ts";
 import { checkTree, formatTree, inlineTree, orderedKeys } from "../voxelEnv/conf.ts";
 import { BUILDING_ARCHETYPES } from "./archetypes.ts";
@@ -24,7 +25,6 @@ export const MAX_STOREYS = 8;
 /** Most colours of one role in a look's palette (colour schemes). */
 export const MAX_SCHEMES = 8;
 
-const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 
 // ---------- kits ----------
 
@@ -35,7 +35,7 @@ export function defaultKit(archetype = "house"): KitConf {
 /** A kit file -> the kit and its problems (an empty list: valid). */
 export function checkKit(raw: unknown): { conf: KitConf; problems: string[] } {
   const problems: string[] = [];
-  const src = isObj(raw) ? raw : (problems.push("not a JSON object"), {} as Record<string, unknown>);
+  const src = isObject(raw) ? raw : (problems.push("not a JSON object"), {} as Record<string, unknown>);
   if (src.version !== VOXEL_BUILDING_CONF_VERSION) problems.push(`version: expected ${VOXEL_BUILDING_CONF_VERSION}`);
   const archetype = typeof src.archetype === "string" ? src.archetype : "";
   const arch = BUILDING_ARCHETYPES.get(archetype);
@@ -44,14 +44,14 @@ export function checkKit(raw: unknown): { conf: KitConf; problems: string[] } {
   const description = typeof src.description === "string" ? src.description : "";
   if (src.description !== undefined && typeof src.description !== "string") problems.push("description: must be text");
   const palette: Record<string, string> = {};
-  if (src.palette !== undefined && !isObj(src.palette)) problems.push("palette: must be an object");
-  for (const [role, c] of Object.entries(isObj(src.palette) ? src.palette : {})) {
+  if (src.palette !== undefined && !isObject(src.palette)) problems.push("palette: must be an object");
+  for (const [role, c] of Object.entries(isObject(src.palette) ? src.palette : {})) {
     if (typeof c === "string" && COLOR_RE.test(c)) palette[role] = c.toLowerCase();
     else problems.push(`palette.${role}: a colour "#rrggbb"`);
   }
   const materials: Record<string, Material> = {};
-  if (src.materials !== undefined && !isObj(src.materials)) problems.push("materials: must be an object");
-  for (const [role, m] of Object.entries(isObj(src.materials) ? src.materials : {})) {
+  if (src.materials !== undefined && !isObject(src.materials)) problems.push("materials: must be an object");
+  for (const [role, m] of Object.entries(isObject(src.materials) ? src.materials : {})) {
     if (isMaterial(m)) materials[role] = m;
     else problems.push(`materials.${role}: one of ${MATERIALS.join(", ")}`);
   }
@@ -109,7 +109,7 @@ function checkOverrides(v: unknown, p: string, problems: string[]): ParamTree | 
 /** A look's palette: role -> "#rrggbb" or a list of 1 to MAX_SCHEMES of them. Undefined when empty. */
 function checkLookPalette(v: unknown, p: string, problems: string[]): LookPalette | undefined {
   if (v === undefined) return undefined;
-  if (!isObj(v)) {
+  if (!isObject(v)) {
     problems.push(`${p}: must be an object`);
     return undefined;
   }
@@ -127,17 +127,17 @@ function checkLookPalette(v: unknown, p: string, problems: string[]): LookPalett
 /** A look file -> the look and its problems. */
 export function checkLook(raw: unknown): { conf: LookConf; problems: string[] } {
   const problems: string[] = [];
-  const src = isObj(raw) ? raw : (problems.push("not a JSON object"), {} as Record<string, unknown>);
+  const src = isObject(raw) ? raw : (problems.push("not a JSON object"), {} as Record<string, unknown>);
   if (src.version !== VOXEL_BUILDING_CONF_VERSION) problems.push(`version: expected ${VOXEL_BUILDING_CONF_VERSION}`);
   const building = typeof src.building === "string" ? src.building : "";
   if (!NAME_RE.test(building)) problems.push("building: a config name of iso-config/generator-building");
   const description = typeof src.description === "string" ? src.description : "";
   const seed = src.seed === undefined ? 1 : Number.isInteger(src.seed) ? src.seed as number : (problems.push("seed: an integer"), 1);
   const layers: Record<string, LayerLook> = {};
-  if (src.layers !== undefined && !isObj(src.layers)) problems.push("layers: must be an object");
-  for (const [name, l] of Object.entries(isObj(src.layers) ? src.layers : {})) {
+  if (src.layers !== undefined && !isObject(src.layers)) problems.push("layers: must be an object");
+  for (const [name, l] of Object.entries(isObject(src.layers) ? src.layers : {})) {
     const p = `layers.${name}`;
-    if (!isObj(l)) {
+    if (!isObject(l)) {
       problems.push(`${p}: must be an object`);
       continue;
     }
@@ -154,10 +154,10 @@ export function checkLook(raw: unknown): { conf: LookConf; problems: string[] } 
     layers[name] = out;
   }
   const tiles: Record<string, TileLook> = {};
-  if (src.tiles !== undefined && !isObj(src.tiles)) problems.push("tiles: must be an object");
-  for (const [name, t] of Object.entries(isObj(src.tiles) ? src.tiles : {})) {
+  if (src.tiles !== undefined && !isObject(src.tiles)) problems.push("tiles: must be an object");
+  for (const [name, t] of Object.entries(isObject(src.tiles) ? src.tiles : {})) {
     const p = `tiles.${name}`;
-    if (!isObj(t)) {
+    if (!isObject(t)) {
       problems.push(`${p}: must be an object`);
       continue;
     }
