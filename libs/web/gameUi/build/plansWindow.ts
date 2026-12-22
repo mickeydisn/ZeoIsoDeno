@@ -2,6 +2,7 @@
 /** The window "Plans": prefabs, saved quarters (capture, place, delete) and the sites waiting for pieces. */
 import { h } from "../../dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
+import { availableBuilds } from "@iso-engine/game/state.ts";
 import { prefabsOpen } from "@iso-engine/game/blueprint.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import type { WindowDef, WindowHost } from "../dock/windows.ts";
@@ -22,6 +23,7 @@ let note = "";
 export const plansWindow: WindowDef = {
   id: "plans",
   label: "Plans",
+  icon: "⌂",
   // not before the second age: the first minutes stay simple
   visible: ({ state, rules }) => (state.age >= 2 && prefabs(state, rules).length > 0) || plansOpen(state, rules) || !!state.plans?.length,
   stamp: ({ state, rules }) => [prefabs(state, rules).map((p) => p.id), state.plans?.map((p) => p.name), state.placed.filter((p) => p.due?.length).map((p) => [p.id, p.due]), note],
@@ -34,7 +36,14 @@ export const plansWindow: WindowDef = {
 
     const name = h("input", { type: "text", class: "pl-name", value: `Quartier ${(state.plans?.length ?? 0) + 1}`, attrs: { maxlength: "30", "aria-label": "Nom du plan" } }) as HTMLInputElement;
     const sites = state.placed.filter((p) => p.due?.length);
+    const one = h("select", { class: "pl-one", attrs: { "aria-label": "Bâtiment à prévoir" } },
+      ...availableBuilds(state, rules).map((b) => h("option", { value: b.id }, b.name))) as HTMLSelectElement;
     return [
+      h("h3", {}, "Un seul bâtiment"),
+      h("div", { class: "dk-row" }, one, button("Prévoir à la souris", () => {
+        const id = one.value;
+        place(one.selectedOptions[0]?.textContent ?? id, (x, y) => (host.ghost(id, x, y), ""));
+      }, "pl-ghost")),
       h("h3", {}, "Ensembles tout prêts"),
       h("p", { class: "dk-muted" }, "Un plan pose des chantiers fantômes : les bâtisseurs apportent les pièces depuis les réserves, puis construisent."),
       ...prefabs(state, rules).map((p) => row(p.name, count(p.builds), button("Poser", () => place(p.name, (x, y) => host.act({ type: "prefab", id: p.id, x, y })), "pl-prefab"))),

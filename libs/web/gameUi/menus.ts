@@ -106,6 +106,8 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
     sound.setVolumes(volumesOf(settings), settings.muted);
     stage.apply(settings);
     useKeys(settings.keys);
+    document.documentElement.classList.toggle("calm", settings.calm);
+    document.documentElement.classList.toggle("shapes", settings.shapes);
     research.setScale(settings.textScale);
   }
   commit();
@@ -234,6 +236,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       difficulties: jeu.rules?.difficulties ?? [],
       look: readLook(store, worldId()),
       bodies: jeu.bodies,
+      portrait: (look) => jeu.portrait(look),
       back: () => (setup.hidden = true, showTitle()),
       done: (choice) => {
         setup.hidden = true;
@@ -443,6 +446,16 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   }
 
   /** Un curseur : il règle tout de suite, et dit sa valeur à côté. */
+  function toggle(key: "calm" | "shapes", label: string): HTMLElement {
+    const b = h("button", { type: "button", class: `zm-btn small${settings[key] ? " on" : ""}`, attrs: { id: `zs-${key}`, "aria-pressed": String(settings[key]) }, onclick: () => {
+      settings = { ...settings, [key]: !settings[key] };
+      commit();
+      b.classList.toggle("on", settings[key]);
+      b.setAttribute("aria-pressed", String(settings[key]));
+    } }, label);
+    return b;
+  }
+
   function muteButton(): HTMLElement {
     const b = h("button", { type: "button", class: `zm-btn small${settings.muted ? " on" : ""}`, attrs: { id: "zs-muted", "aria-pressed": String(settings.muted) }, onclick: () => {
       settings = { ...settings, muted: !settings.muted };
@@ -513,6 +526,9 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
         slider("Bruitages", "effectsVolume", (v) => `${Math.round(v * 100)} %`),
         slider("Boutons et alertes", "uiVolume", (v) => `${Math.round(v * 100)} %`),
         muteButton(),
+        h("h3", {}, "Confort"),
+        toggle("calm", "Moins d'animations"),
+        toggle("shapes", "Signes avec une forme en plus de la couleur"),
         h("h3", {}, "Touches"),
         h("p", { class: "zs-note" }, "Clique sur une touche, puis appuie sur la nouvelle. Échap annule."),
         keysBox,
@@ -541,7 +557,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       ...(refused ? [h("p", { class: "zs-alert" }, refused)] : []),
       ...(clashes ? [h("p", { class: "zs-alert" }, `${clashes} touches en conflit : elles sont marquées en dessous.`)] : []),
       ...KEY_GROUPS.flatMap((g) => [h("h4", {}, g), ...ACTIONS.filter((a) => a.group === g).map(row)]),
-      h("p", { class: "zs-note" }, "Fixes : Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom), M (la carte), L (le livre)."),
+      h("p", { class: "zs-note" }, "Fixes : Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom)."),
     );
   }
 
