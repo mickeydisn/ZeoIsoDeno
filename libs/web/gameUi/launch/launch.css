@@ -11,3 +11,4 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
 }
+.ln-box canvas { position: static; width: 340px; height: 340px; }

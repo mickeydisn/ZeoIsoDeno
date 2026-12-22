@@ -43,7 +43,7 @@ export class EndScreen {
     const step = () => {
       if (!film.length) return;
       drawSnapshot(canvas.getContext("2d")!, 340, film, at);
-      when.textContent = `${duration(film[at].t)} · âge ${film[at].age} · ${film[at].builds.length} bâtiments`;
+      when.textContent = `${duration(film[at].t)} · âge ${film[at].age} · ${film[at].builds.length} bâtiment${film[at].builds.length > 1 ? "s" : ""}`;
       at = (at + 1) % film.length;
     };
     this.root.replaceChildren(h("section", { class: "ln-box" },
