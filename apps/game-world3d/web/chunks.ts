@@ -125,6 +125,12 @@ export interface CityStats {
   ms: number;
 }
 
+/** For what never moves: its matrix is made once, not at every frame. */
+export function still(o: THREE.Object3D): void {
+  o.updateMatrix();
+  o.matrixAutoUpdate = false;
+}
+
 interface Chunk {
   x: number;
   y: number;
@@ -988,6 +994,7 @@ export class ChunkWorld {
     const ground = c.ground!;
     ground.frustumCulled = false;
     ground.castShadow = ground.receiveShadow = this.shadowsOn;
+    still(ground);
     this.group.add(ground);
 
     c.shown = mod;
@@ -1075,6 +1082,7 @@ export class ChunkWorld {
       mesh.receiveShadow = this.shadowsOn;
       mesh.userData.tree = label.tree;
       mesh.customDepthMaterial = this.flora.depth;
+      still(mesh);
       meshes.set(key, mesh);
       group.add(mesh);
       tris += geo.tris * n;
@@ -1129,6 +1137,7 @@ export class ChunkWorld {
     c.plants = group;
     this.castPlants(c, this.shadowsOn && c.dist < SHADOW_FAR);
     c.plantTris = tris;
+    still(group);
     this.group.add(group);
   }
 

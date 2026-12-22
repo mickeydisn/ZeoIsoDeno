@@ -17,7 +17,7 @@ import { CITY_FOLK } from "../../../../libs/3d-web/character/species.ts";
 import { type Fire, Fires } from "../../../../libs/3d-web/look/fire.ts";
 import { type Character, disposeCharacter, makeCharacter } from "../actors.ts";
 import type { BuildingMesh } from "../buildings.ts";
-import type { ChunkWorld } from "../chunks.ts";
+import { type ChunkWorld, still } from "../chunks.ts";
 import { isOre } from "../flora.ts";
 import { footprint, footprintSize, placeable, PLACEABLES } from "../placeable.ts";
 import type { Scene3D } from "../scene.ts";
@@ -103,6 +103,7 @@ export class Works {
 
   constructor(private scene: Scene3D) {
     this.world = scene.world;
+    this.group.matrixAutoUpdate = false; // it never moves (see `still`)
     this.ghostCells.renderOrder = 15;
     this.ghostCells.frustumCulled = false;
     this.ghostCells.visible = false;
@@ -305,6 +306,7 @@ export class Works {
       mesh.position.set(p.cells[0].x + 0.5, g.y + 0.03 + g.slope * 0.35, p.cells[0].y + 0.5);
       mesh.castShadow = mesh.receiveShadow = this.scene.effects.shadows;
       mesh.name = p.build;
+      still(mesh);
       this.group.add(mesh);
       const fires: Fire[] = [];
       for (let i = 0; i < m.fires.length; i += 4) {

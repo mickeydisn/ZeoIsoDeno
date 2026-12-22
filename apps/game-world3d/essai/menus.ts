@@ -336,7 +336,7 @@ try {
     const shadows = await jeu("w.effects.shadows");
     check("après rechargement : qualité basse = sans ombres dans le moteur", shadows === false, shadows);
     await click("Paramètres");
-    const pressed = await ev(() => [...document.querySelectorAll(".zs-seg button")].map((b: any) => b.getAttribute("aria-pressed")));
+    const pressed = await ev(() => [...document.querySelectorAll(".zs-seg[aria-label=\"Qualité\"] button")].map((b: any) => b.getAttribute("aria-pressed")));
     check("l'écran montre la qualité gardée", pressed.join() === "true,false,false", pressed);
     const started = () => ev(() => (window as any).started as number);
     check("son coupé : rien ne sonne", (await started()) === 0, await started());

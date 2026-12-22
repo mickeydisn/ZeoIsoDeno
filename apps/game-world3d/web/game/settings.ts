@@ -17,6 +17,8 @@ export type WoodStyle = typeof WOOD_STYLES[number];
 export const SETTINGS_KEY = "zeoiso-reglages";
 export const SETTINGS_VERSION = 1;
 
+import { FPS_LIMITS, type FpsLimit } from "../pace.ts";
+
 // ---------- la qualité ----------
 
 export type Quality = "basse" | "moyenne" | "haute";
@@ -200,9 +202,19 @@ export function keyWarnings(keys: Keys): Record<string, string> {
 
 // ---------- tous les réglages ----------
 
+/**
+ * La qualité du premier lancement, d'après le nom de la carte graphique donné par le navigateur :
+ * les petites puces et le dessin sans carte ont la qualité basse, le reste la moyenne.
+ */
+export function autoQuality(gpu: string): Quality {
+  return /swiftshader|llvmpipe|basic render|intel.*\b(u?hd)\b|mali|adreno|powervr/i.test(gpu) ? "basse" : "moyenne";
+}
+
 export interface Settings {
   version: number;
   quality: Quality;
+  /** Images par seconde au plus : 30, 60, ou 0 (sans limite). */
+  fps: FpsLimit;
   /** 0,7 (sombre) à 1,4 (clair) ; 1 = comme le jeu est dessiné. */
   brightness: number;
   /** Taille des textes et des boutons : 1 à 1,5. */
@@ -229,7 +241,7 @@ export const LIMITS = {
 } as const;
 
 export function defaultSettings(): Settings {
-  return { version: SETTINGS_VERSION, quality: "moyenne", brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, volume: 0.7, muted: false, wood: "planches", keys: defaultKeys() };
+  return { version: SETTINGS_VERSION, quality: "moyenne", fps: 60, brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, volume: 0.7, muted: false, wood: "planches", keys: defaultKeys() };
 }
 
 /** Un nombre dans ses limites, arrondi à son pas ; sinon la valeur d'origine. */
@@ -255,6 +267,7 @@ export function normalizeSettings(raw: unknown): Settings {
   return {
     version: SETTINGS_VERSION,
     quality: QUALITIES.includes(r.quality as Quality) ? (r.quality as Quality) : d.quality,
+    fps: FPS_LIMITS.includes(r.fps as FpsLimit) ? (r.fps as FpsLimit) : d.fps,
     brightness: round(number(r.brightness, LIMITS.brightness, d.brightness)),
     textScale: round(number(r.textScale, LIMITS.textScale, d.textScale)),
     cameraSpeed: round(number(r.cameraSpeed, LIMITS.cameraSpeed, d.cameraSpeed)),

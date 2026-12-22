@@ -6,6 +6,7 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import { type FpsLimit, IDLE_FPS, nextFrame } from "./pace.ts";
 // @ts-types="npm:@types/three@0.128.0/examples/jsm/controls/OrbitControls.d.ts"
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
@@ -93,6 +94,9 @@ export class Scene3D {
     useFilmLight(this.renderer);
     const sky = new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.skyOff);
     this.scene.add(sky, this.skyDome.mesh, this.grass.mesh, this.fires.group, this.fall.points, this.lamp);
+    // neither the scene nor the world's group moves: left automatic, they would have
+    // every matrix under them made again at each frame
+    this.scene.matrixAutoUpdate = this.world.group.matrixAutoUpdate = false;
     this.sun.position.set(1, 2, 0.5);
     this.scene.add(this.sun);
     this.effects = new Effects(this.renderer, this.scene, this.camera, this.sun, sky);
@@ -113,7 +117,15 @@ export class Scene3D {
     this.scene.fog = this.fog;
     this.listenClicks();
     this.listenPlayer();
+    let due = 0;
     this.renderer.setAnimationLoop(() => {
+      // hidden tab: nothing at all
+      if (document.hidden) return;
+      const idle = this.paused || !document.hasFocus() || (this.mode !== "player" && this.controls.autoRotate);
+      const fps = idle ? IDLE_FPS : this.fpsLimit;
+      const next = nextFrame(performance.now(), due, fps);
+      if (next === null) return;
+      due = next;
       const now = performance.now() / 1000;
       const dt = this.paused ? 0 : Math.min(0.1, this.lastFrame ? now - this.lastFrame : 0);
       this.lastFrame = now;
@@ -134,7 +146,7 @@ export class Scene3D {
       this.fog.far = dist + this.world.side * 2.5;
       this.world.update();
       this.actors.update(performance.now() / 1000, this.camera.position);
-      this.sharpness(dt);
+      this.sharpness(idle ? 0 : dt);
       this.effects.follow(this.controls.target, Math.min(this.world.side / 2 + 8, Math.max(dist * 0.9, 30)));
       this.applyClock(now);
       this.skyDome.update(this.effects.sunDir, now);
@@ -150,6 +162,8 @@ export class Scene3D {
   private ratio = Math.min(devicePixelRatio, 2);
   /** Menus : le temps s'arrête (le joueur, le jeu), la vue reste dessinée. */
   paused = false;
+  /** Menus: images a second at most while playing (0: the screen's own rate). */
+  fpsLimit: FpsLimit = 60;
   /** Menus : au plus tant de pixels par pixel d'écran (netteté). */
   private maxRatio = 2;
   /** Menus : luminosité (1 = comme dessiné). */
@@ -198,8 +212,11 @@ export class Scene3D {
     }
     const most = Math.min(devicePixelRatio, 2, this.maxRatio), least = Math.min(most, 0.8);
     // under 40 images a second for a second: fewer pixels; over 57 for five seconds: more again
-    this.slow = dt > 1 / 40 ? this.slow + dt : Math.max(0, this.slow - dt);
-    this.fast = dt < 1 / 57 ? this.fast + dt : 0;
+    // (with a limit, the same shares of the limit: a capped frame is not a slow one)
+    const slow = this.fpsLimit ? Math.max(1 / 40, 1.5 / this.fpsLimit) : 1 / 40;
+    const fast = this.fpsLimit ? Math.max(1 / 57, 1.1 / this.fpsLimit) : 1 / 57;
+    this.slow = dt > slow ? this.slow + dt : Math.max(0, this.slow - dt);
+    this.fast = dt < fast ? this.fast + dt : 0;
     let to = this.ratio;
     if (this.slow > 1.5) to = Math.max(least, this.ratio * 0.85), this.slow = 0;
     else if (this.fast > 5) to = Math.min(most, this.ratio * 1.1), this.fast = 0;
@@ -207,6 +224,12 @@ export class Scene3D {
     this.ratio = to;
     this.renderer.setPixelRatio(to);
     this.effects.resize(this.host.clientWidth, this.host.clientHeight);
+  }
+
+  /** The graphics chip's name, when the browser says it (menus: the first quality). */
+  gpuName(): string {
+    const gl = this.renderer.getContext(), info = gl.getExtension("WEBGL_debug_renderer_info");
+    return String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   }
 
   /** Sun shadows on the ground, the buildings and the characters. */
