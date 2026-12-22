@@ -103,6 +103,8 @@ export class Scene3D {
 
   constructor(private host: HTMLElement) {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    // asking a shader for its errors waits for the graphics card: seconds of freeze when a town appears
+    this.renderer.debug.checkShaderErrors = false;
     addWallTexture(this.realMaterial);
     host.appendChild(this.renderer.domElement);
     this.scene.background = new THREE.Color(SKY);
