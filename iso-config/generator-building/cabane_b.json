@@ -110,7 +110,33 @@
       ],
       "layer": "H",
       "name": "HutCornerDoor",
-      "variants": []
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_HutCornerDoor_0_0" },
+            { "key": "vb_cabane_b_HutCornerDoor_0_1", "h": 1 },
+            { "key": "vb_cabane_b_HutCornerDoor_0_2", "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_HutCornerDoor_1_0" },
+            { "key": "vb_cabane_b_HutCornerDoor_1_1", "h": 1 },
+            { "key": "vb_cabane_b_HutCornerDoor_1_2", "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_HutCornerDoor_2_0" },
+            { "key": "vb_cabane_b_HutCornerDoor_2_1", "h": 1 },
+            { "key": "vb_cabane_b_HutCornerDoor_2_2", "h": 2 }
+          ]
+        }
+      ]
     }
   ],
   "listTileOptions": [],
@@ -224,7 +250,32 @@
       ],
       "layer": "FP",
       "name": "CampFire",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_CampFire_0_0" }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_CampFire_1_0" }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_CampFire_2_0" }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_CampFire_3_0" }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -250,7 +301,32 @@
       ],
       "layer": "FP",
       "name": "CampBench",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_CampBench_0_0" }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_CampBench_1_0" }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_CampBench_2_0" }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_CampBench_3_0" }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -276,7 +352,32 @@
       ],
       "layer": "FP",
       "name": "CampWood",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_CampWood_0_0" }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_CampWood_1_0" }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_CampWood_2_0" }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_CampWood_3_0" }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -302,7 +403,14 @@
       ],
       "layer": "FP",
       "name": "CampGrass",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_CampGrass_1_0" }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -328,7 +436,26 @@
       ],
       "layer": "FP",
       "name": "CampCorner",
-      "variants": []
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_CampCorner_0_0" }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_CampCorner_1_0" }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_CampCorner_2_0" }
+          ]
+        }
+      ]
     },
     {
       "face": [
@@ -354,7 +481,33 @@
       ],
       "layer": "H",
       "name": "HutCorner",
-      "variants": []
+      "pick": "building",
+      "variants": [
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_HutCorner_0_0" },
+            { "key": "vb_cabane_b_HutCorner_0_1", "h": 1 },
+            { "key": "vb_cabane_b_HutCorner_0_2", "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_HutCorner_1_0" },
+            { "key": "vb_cabane_b_HutCorner_1_1", "h": 1 },
+            { "key": "vb_cabane_b_HutCorner_1_2", "h": 2 }
+          ]
+        },
+        {
+          "weight": 1,
+          "assets": [
+            { "key": "vb_cabane_b_HutCorner_2_0" },
+            { "key": "vb_cabane_b_HutCorner_2_1", "h": 1 },
+            { "key": "vb_cabane_b_HutCorner_2_2", "h": 2 }
+          ]
+        }
+      ]
     }
   ],
   "layerColor": {
