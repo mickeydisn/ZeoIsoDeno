@@ -45,6 +45,8 @@ export interface Prefs {
   zoom: number;
   grid: boolean;
   old: boolean;
+  /** The 3D preview (missing: on). Off: nothing of the 3D is loaded. */
+  view3d?: boolean;
   /** Seed shown for a model alone (a row has its own). */
   seeds: Record<string, number>;
 }

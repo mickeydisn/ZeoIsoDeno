@@ -89,9 +89,23 @@ export function mountWebApp(router: Router, { mount, webDir }: WebAppOptions): R
   return router;
 }
 
+/**
+ * What the apps menu asks the server of its page. `main`: this server serves every app
+ * (links stay on it). The 3D links: 204 "nothing here" when no 3D router answered before, not a 404.
+ */
+export function appsAnswers(main: boolean) {
+  return async (ctx: Context, next: () => Promise<unknown>): Promise<void> => {
+    const path = ctx.request.url.pathname;
+    if (path === "/apps/server.json" && main) ctx.response.body = { main };
+    else if (path === "/apps/server.json" || path === "/apps/menu-3d.json") ctx.response.status = 204;
+    else await next();
+  };
+}
+
 /** Runs one router on its own server (for `deno run` of a single app), with the config store's routes. */
 export async function serveStandalone(router: Router, port: number, mount: string): Promise<void> {
   const app = new Application();
+  app.use(appsAnswers(false));
   const config = configStoreRouter();
   app.use(config.routes());
   app.use(config.allowedMethods());

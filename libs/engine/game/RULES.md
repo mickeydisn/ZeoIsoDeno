@@ -24,8 +24,10 @@ the disk or the clock, so the same actions always play the same game. Each rule 
 | 16 | Built decorations give appeal (`appeal`, in %): the next citizens arrive that much sooner, `settings.appealCap` (30 %) at most | `workers.ts` (`arrivalDelay`) | `tests/attrait_test.ts` |
 | 17 | The clock is worked out from `state.time`: a day lasts `dayMinutes` (24), a month `monthDays` days, March to May is spring, sunrise and sunset follow the month; a save from before the calendar keeps its hour (`clockStart`) | `clock.ts`, `save.ts` (`MIGRATIONS`) | `tests/clock_test.ts` |
 | 18 | Three kinds of path (`settings.pathKinds`: dirt track, planks, cobbles from age 3): each has its pace and cost (bag, then reserves; half comes back), walkers take the fastest way, a diagonal never cuts a corner; old paths are planks | `roads.ts`, `graph.ts`, `walking.ts`, `state.ts` | `tests/chemins_test.ts` |
+| 19 | A meal leaves what linked workshops and the launch pad wait for; it takes any food of `settings.foods`; in a real famine it eats anything and `needsWhy` says `famine` | `meals.ts` | `tests/meals_test.ts` |
+| 20 | A post that ran out of wild plants gets one back slowly (`extractor.regrowPerMin`): it never stops for good | `nourriture.ts` | `tests/meals_test.ts` |
 
-The step of the reducer is measured by `tests/bench_test.ts` (it prints the milliseconds of a step).
+The step of the reducer is measured by `tests/bench_test.ts` (it prints the milliseconds of a step). The limits of timing tests go through `limit` (`tests/calibrate.ts`).
 
 ## Adding a rule
 
@@ -70,6 +72,7 @@ All of it is optional: a rules file without these entries behaves as before.
 | The pad takes every repaired part and `launch.needs`; countdown, figures, film | `ending.ts` | `tests/ending_test.ts` |
 | Never a dead end: each part and launch need has a source | `origin.ts`, `worldRules.ts` | `tests/ending_test.ts`, `apps/game-rules/tests/world_test.ts` |
 | Several worlds in one save text | `worldSave.ts` | `tests/ending_test.ts` |
+| After the launch: travel with a limited cargo, cargo flights, the other worlds frozen in `state.worlds`; each planet filters the rules (`rulesOn`) | `planets.ts`, `planetRules.ts` | `apps/game-rules/tests/planets_test.ts` |
 
 ## Life systems (difficulty, weather, night, needs, builders, prefabs, far crowds)
 

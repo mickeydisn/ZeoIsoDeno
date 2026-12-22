@@ -6,7 +6,7 @@
  *   sleep   the share of citizens who live near their work (`settings.sleepReach`)
  *   warmth  in winter, the share of citizens whose home is near a fire or is a real house
  */
-import { clockOf } from "./clock.ts";
+import { clockOf, phaseOf } from "./clock.ts";
 import type { Ctx } from "./ctx.ts";
 import { difficultyOf } from "./difficulty.ts";
 import { centerOf } from "./graph.ts";
@@ -39,7 +39,8 @@ export function countNeeds(s: GameState, rules: Rules): Pick<Needs, "food" | "sl
 
   const reach = rules.settings.sleepReach ?? 40;
   const d = difficultyOf(s, rules);
-  const cold = isWinter(s, rules) && d.winter > 0;
+  const night = !!rules.planets?.find((p) => p.id === s.planet)?.coldNights && phaseOf(s.time, rules.settings, s.clockStart) === "night";
+  const cold = (isWinter(s, rules) || night) && d.winter > 0;
   const warmHome = new Map<number, boolean>();
   let rested = 0, warm = 0;
   for (const z of s.citizens) {
@@ -64,10 +65,12 @@ export function needsFactor(s: GameState, rules: Rules): number {
 }
 
 /** The text codes of what is missing (empty: all is well). */
-export function needsWhy(s: GameState): ("need_food" | "need_sleep" | "need_warmth")[] {
+export function needsWhy(s: GameState): ("famine" | "need_food" | "need_sleep" | "need_warmth")[] {
+  const out: ("famine" | "need_food" | "need_sleep" | "need_warmth")[] = s.famine ? ["famine"] : [];
   const n = s.needs;
-  if (!n) return [];
-  return ([["food", "need_food"], ["sleep", "need_sleep"], ["warmth", "need_warmth"]] as const).filter(([k]) => n[k] < 1).map(([, code]) => code);
+  if (!n) return out;
+  for (const [k, code] of [["food", "need_food"], ["sleep", "need_sleep"], ["warmth", "need_warmth"]] as const) if (n[k] < 1) out.push(code);
+  return out;
 }
 
 export function stepNeeds(c: Ctx) {

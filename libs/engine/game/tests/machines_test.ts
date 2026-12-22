@@ -1,3 +1,4 @@
+import { limit } from "./calibrate.ts";
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { flows } from "../flows.ts";
 import { nextVein } from "../flowsMachines.ts";
@@ -186,7 +187,7 @@ Deno.test("performance: 300 buildings with power and belts, under 4 ms a step", 
     ms = Math.min(ms, (performance.now() - t) / 100);
   }
   console.log(`machines: ${ms.toFixed(2)} ms a step`);
-  assert(ms < 4, `${ms} ms a step`);
+  assert(ms < limit(4), `${ms} ms a step`);
 });
 
 Deno.test("flows: the next vein of a mine, out of its reach", () => {

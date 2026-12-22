@@ -29,6 +29,7 @@ import { assetManagerRouter } from "./apps/asset-manager/serve.ts";
 import { homeRouter } from "./apps/home/serve.ts";
 import { assetConfigRouter } from "./libs/server/asset/assetConfigFiles.ts";
 import { configStoreRouter } from "./libs/server/config/index.ts";
+import { appsAnswers } from "./libs/server/webApp.ts";
 import { SERVER_PORT } from "@iso-engine/config/paths.ts";
 import { mapRouter } from "./libs/server/world/mapRouter.ts";
 import { createUserRouter } from "./libs/server/world/userRouter.ts";
@@ -76,7 +77,7 @@ router.get("/img/(.*)", serveStatic2);
 // Editor static file router — serves /editor/* web files
 
 const app = new Application();
-const port = SERVER_PORT;
+const port = Number(Deno.env.get("PORT")) || SERVER_PORT;
 
 // A browser tab that closes (or reloads) while the SSE stream /api/config/events is open makes
 // Oak write to a dead socket. That's normal, so don't log it as a server error.
@@ -172,11 +173,13 @@ app.use(worldRouter.allowedMethods());
 if (await Deno.stat(new URL("./apps/game-3d/serve.ts", import.meta.url)).catch(() => null)) {
   const { world3dRouter } = await import("./apps/game-world3d/serve.ts");
   const { game3dRouter } = await import("./apps/game-3d/serve.ts");
-  for (const r of [world3dRouter, game3dRouter]) {
+  const { menu3dRouter } = await import("./serve3d.ts");
+  for (const r of [menu3dRouter, world3dRouter, game3dRouter]) {
     app.use(r.routes());
     app.use(r.allowedMethods());
   }
 }
+app.use(appsAnswers(true));
 // /game-rules/  (Game Rules Editor) and /game-rules/api/state  (the rules of the game: iso-config/game-rules)
 app.use(gameRulesRouter.routes());
 app.use(gameRulesRouter.allowedMethods());

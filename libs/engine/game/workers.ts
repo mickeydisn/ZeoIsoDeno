@@ -39,6 +39,7 @@ import {
   RETRY,
   speedOf,
   routeBetween,
+  spanBetween,
   fullWhy,
   stockTotal,
   walk,
@@ -94,7 +95,7 @@ function freeHome(c: Ctx): Placed | null {
   if (free.length < 2) return free[0] ?? null;
   const lacking = jobsLacking(c);
   for (const p of lacking) {
-    const home = free.find((h) => routeBetween(c, h.id, p.id));
+    const home = free.find((h) => spanBetween(c, h.id, p.id) !== null);
     if (home) return home;
   }
   return free[0];
@@ -405,6 +406,15 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       const room = depotRoom(depot, def);
       const put = Math.min(room, carry.n);
       if (put <= 0) {
+        // the reserve filled up meanwhile: another linked one with room takes the load
+        const other = cit.job === null ? null : bestDepot(c, cit.job, carry.id);
+        const way = other && other.id !== depot.id ? routeBetween(c, depot.id, other.id) : null;
+        if (way) {
+          cit.depot = other!.id;
+          cit.why = null;
+          goTo(cit, "toDepot", way);
+          return;
+        }
         cit.why = fullWhy(c.rules, depot);
         cit.timer = set.dropSeconds - RETRY; // look again in a second
         return;

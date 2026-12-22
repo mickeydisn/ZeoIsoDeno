@@ -2,6 +2,7 @@
  * Appearance config: loads config/appearance.json and applies to scene.
  */
 
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import type { AppearanceConfig } from "../../../../libs/3d/character/types.ts";
 import { ROLE_COLORS } from "../../../../libs/3d/character/constants.ts";
@@ -149,7 +150,7 @@ export function applyConfig(
     cam.fov = +raw.fov;
     cam.updateProjectionMatrix();
   }
-  const L = raw.light || {};
+  const L: Partial<AppearanceConfig["light"]> = raw.light || {};
   if (L.sky) hemi.color.set(L.sky);
   if (L.ground) hemi.groundColor.set(L.ground);
   if (L.skyIntensity != null) hemi.intensity = +L.skyIntensity;

@@ -374,7 +374,7 @@
       "seconds": 3,
       "cost": [{ "id": "wood", "n": 5 }, { "id": "rope", "n": 2 }],
       "places": 3,
-      "extractor": { "item": "wood", "perMin": 12, "need": 6, "radius": 5 }
+      "extractor": { "item": "wood", "perMin": 12, "regrowPerMin": 4, "need": 6, "radius": 5 }
     },
     {
       "id": "stonepicker",
@@ -773,6 +773,7 @@
   ],
   "texts": {
     "need_food": "Le village a faim : remplis les réserves de nourriture.",
+    "famine": "Famine : le village mange aussi ce qui attendait un atelier.",
     "need_sleep": "Les habitants dorment mal : loge-les près de leur travail.",
     "need_warmth": "Il fait froid : mets un feu près des huttes.",
     "waiting_pieces": "Il manque encore {n} {item}.",

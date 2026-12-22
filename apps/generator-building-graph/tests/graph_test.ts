@@ -1,4 +1,6 @@
 /** The config graph on the real configs: what a building reads, down to the pictures. */
+import { createDefaultConfig } from "@iso-engine/generator/building/config/defaultConfig.ts";
+import { GraphHistory } from "../web/undo.ts";
 import { assert, assertEquals } from "@std/assert";
 import { CONFIG_DOMAIN_IDS } from "@iso-engine/registry/domains.ts";
 import type { GraphEntry } from "@iso-engine/config/relations.ts";
@@ -29,4 +31,13 @@ Deno.test("config graph: a kit with a label found nowhere reads every asset conf
   const value = { pieces: { wall: { variants: [{ weight: 1, assets: [{ key: "nope" }] }] } } };
   const g = configGraph([...assets, { domain: "asset-building-kit", name: "k", value }]);
   assertEquals(g.reads.get("asset-building-kit/k")!.size, assets.length);
+});
+
+Deno.test("undo: the config of the open file, started again for another file", () => {
+  const history = new GraphHistory(), cfg = createDefaultConfig();
+  history.track("a", cfg);
+  history.track("a", { ...cfg, phases: [] });
+  assertEquals(history.step("undo"), cfg);
+  history.track("b", cfg);
+  assertEquals(history.canUndo, false);
 });

@@ -388,11 +388,14 @@ function plan(c: Ctx, cit: Citizen) {
   // 2. the workshop (or school) most short of an input, fed from the nearest reserve that has it
   // (or from a school that has more of it than this one: the schools feed each other)
   const feeds = c.s.placed.filter((p) => isFeed(c, p));
+  // worked out once each: asked at every comparison, it walked through all the carriers each time
+  const ratios = new Map(feeds.map((p) => [p, stockRatio(c, feedOf(c, p)!, p, cit)]));
   const order = [...feeds].sort((a, b) => {
-    const ra = stockRatio(c, feedOf(c, a)!, a, cit);
-    const rb = stockRatio(c, feedOf(c, b)!, b, cit);
-    return priorityOf(b) - priorityOf(a) || ra - rb || a.id - b.id;
+    const ra = ratios.get(a)!, rb = ratios.get(b)!;
+    return priorityOf(b) - priorityOf(a) || (ra === rb ? 0 : ra - rb) || a.id - b.id;
   });
+  // where something can be loaded at all, picked once (in the order of the camp)
+  const sources = c.s.placed.filter((d) => isDepot(c, d) || isSchool(c, d) || (!!d.by?.length && isWorkshop(c, d)));
   for (const p of order) {
     const w = feedOf(c, p)!;
     const items = [...w.in].sort((a, b) => stocked(c, p, a.id, cit) / a.n - stocked(c, p, b.id, cit) / b.n);
@@ -402,7 +405,7 @@ function plan(c: Ctx, cit: Citizen) {
       if (room < Math.min(carry, need.n)) continue;
       let src: Placed | null = null;
       let srcLen = Infinity;
-      for (const d of c.s.placed) {
+      for (const d of sources) {
         const fromSchool = isSchool(c, d) && d.id !== p.id && amountOf(d.input, need.id) >= stocked(c, p, need.id, cit) + 2;
         // a reserve gives only what is above its `keep` for this item
         if (!(isDepot(c, d) && amountOf(d.store, need.id) - keptOf(d, need.id) > 0) && !fromSchool && !(isHeap(c, d, need.id) && amountOf(d.by!, need.id) >= carry)) continue;

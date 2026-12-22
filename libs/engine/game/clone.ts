@@ -35,7 +35,7 @@ function citizen(z: Citizen): Citizen {
 const KNOWN = new Set([
   "version", "world", "seed", "draws", "time", "age", "player", "inventory", "tools", "placed", "nextId", "harvested", "hits",
   "paths", "bridges", "citizens", "arrivalAt", "queue", "research", "studies", "kept", "stats", "done", "unlocks", "lastGesture",
-  "seen", "fedUntil", "traffic", "trips", "planted", "order", "offer", "ordersDone", "plansRefused",
+  "seen", "fedUntil", "famine", "planet", "worlds", "flag", "traffic", "trips", "planted", "order", "offer", "ordersDone", "plansRefused",
   "belts", "wear", "robots",
   "home", "seen_areas", "found", "neighbours", "ageAt", "bestPerMin", "ended", "launch", "film",
 ]);

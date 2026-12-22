@@ -2,6 +2,7 @@
  * Slice-bake + stacked isometric preview renderer.
  */
 
+// @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { SHEET, STACK } from "../../../../../libs/3d/character/constants.ts";
 import type { BakedSlices, BoxDesc, Pose, StackState } from "../../../../../libs/3d/character/types.ts";

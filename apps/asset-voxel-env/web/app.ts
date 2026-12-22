@@ -9,6 +9,8 @@
  * writes the configs through the config store, nothing else: the sheet PNG
  * is the pipeline's job (STORY step 6).
  */
+import { mountUndo, typingKey } from "../../../libs/web/undoButtons.ts";
+import { ConfHistory } from "./undo.ts";
 import {
   byId,
   isTyping,
@@ -49,6 +51,8 @@ export class VoxelEnvApp {
   models = new Map<string, ModelEntry>();
   sheets = new Map<string, SheetEntry>();
   old: Record<string, OldAsset> = {};
+  private readonly history = new ConfHistory();
+  private refreshUndo = () => {};
   sel: Selection | null = null;
   prefs: Prefs = { zoom: 1, grid: true, old: true, seeds: {} };
 
@@ -82,8 +86,22 @@ export class VoxelEnvApp {
     );
     grid.addEventListener("change", () => this.setPref({ grid: grid.checked }));
     old.addEventListener("change", () => this.setPref({ old: old.checked }));
+    const solid = byId<HTMLInputElement>("show3d");
+    solid.checked = this.prefs.view3d !== false;
+    solid.addEventListener("change", () => this.setPref({ view3d: solid.checked }));
     byId("btnReload").addEventListener("click", () => this.reload());
     byId("btnRevert").addEventListener("click", () => this.revert());
+    const step = (way: "undo" | "redo") => {
+      if (this.history.step(this.models, this.sheets, way)) this.select(this.validSel(this.sel) ?? this.firstSel(), true);
+    };
+    this.refreshUndo = mountUndo({
+      before: byId("btnRevert"),
+      undo: () => step("undo"),
+      redo: () => step("redo"),
+      canUndo: () => this.history.canUndo,
+      canRedo: () => this.history.canRedo,
+      seal: () => this.history.seal(),
+    });
     byId("btnSave").addEventListener("click", () => this.save());
     byId("btnSaveAll").addEventListener("click", () => this.saveAll());
     byId("btnAddSheet").addEventListener("click", () => this.addSheet());
@@ -415,6 +433,8 @@ export class VoxelEnvApp {
   }
 
   private refreshView(): void {
+    this.history.track(this.models, this.sheets, typingKey());
+    this.refreshUndo();
     this.stage.show();
     const cur = this.currentDirty();
     byId<HTMLButtonElement>("btnSave").disabled = !cur;

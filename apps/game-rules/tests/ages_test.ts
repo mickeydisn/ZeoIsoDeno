@@ -16,7 +16,8 @@ import { balance } from "../tools/balance.ts";
 import { readRules } from "../../../libs/server/rules/gameRules.ts";
 
 const FILES = Object.fromEntries(Object.entries(await readRules()).map(([n, t]) => [n, JSON.parse(t)]));
-const NAMES = Object.keys(FILES).sort();
+// by the number of their age (as text, "age10" would come before "age1_")
+const NAMES = Object.keys(FILES).sort((a, b) => parseInt(a.slice(3)) - parseInt(b.slice(3)));
 
 /** The rules of the ages 1..age only. */
 function upTo(age: number): Rules {
@@ -66,7 +67,7 @@ function closure(r: Rules, age: number) {
 }
 
 Deno.test("ages: every file is valid with only the ages it needs", () => {
-  assertEquals(NAMES.length, 9);
+  assertEquals(NAMES.length, 10); // the nine ages, then the other planets (age10_ailleurs)
   for (let age = 1; age <= 9; age++) upTo(age);
 });
 

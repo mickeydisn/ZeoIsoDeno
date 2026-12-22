@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * window.__rowComposer: hooks for browser automation and console checks
- * (same API as composer-3.1.html).
+ * (same API as _archive/composer-3.1.html).
  */
 import type { ComposerApp } from "./app.ts";
 import {

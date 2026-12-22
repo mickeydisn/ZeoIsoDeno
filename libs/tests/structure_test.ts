@@ -19,3 +19,13 @@ Deno.test("structure: no new broken import between modules", async () => {
   assertEquals(fresh, [], "new broken imports: fix them (see SKILL-clean-structure.md)");
   assertEquals(fixed, [], "fixed: remove these from KNOWN");
 });
+
+Deno.test("structure: no test file is empty (one was wiped by mistake once)", async () => {
+  const { stdout } = await new Deno.Command("git", { args: ["ls-files", "*_test.ts"] }).output();
+  const empty: string[] = [];
+  for (const f of new TextDecoder().decode(stdout).split("\n").filter(Boolean)) {
+    const text = await Deno.readTextFile(f).catch(() => "Deno.test("); // deleted, not committed yet
+    if (!text.includes("Deno.test(")) empty.push(f);
+  }
+  assertEquals(empty, []);
+});
