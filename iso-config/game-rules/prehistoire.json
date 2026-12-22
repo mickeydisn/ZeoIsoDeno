@@ -90,19 +90,19 @@
     { "id": "hinge", "name": "Charnière", "stack": 20, "color": "#8E959B" },
     { "id": "wheel", "name": "Roue", "stack": 20, "color": "#A57A4A" },
     { "id": "lamp", "name": "Lampe à huile", "stack": 20, "color": "#E0A040" },
-    { "id": "paper", "name": "Papier", "stack": 20, "color": "#EFE8D4" },
-    { "id": "book", "name": "Livre", "stack": 20, "color": "#8A4B3A" },
-    { "id": "sand", "name": "Sable", "stack": 20, "color": "#E6D29A" },
-    { "id": "salt", "name": "Sel", "stack": 20, "color": "#F4F4F0" },
-    { "id": "glass", "name": "Verre", "stack": 20, "color": "#A8DCD8" },
-    { "id": "steel", "name": "Acier", "stack": 20, "color": "#6F7C8C" },
     { "id": "root", "name": "Racines et champignons", "stack": 20, "color": "#B58A5A" },
     { "id": "meat", "name": "Viande", "stack": 20, "color": "#B5473F" },
     { "id": "hide", "name": "Peau", "stack": 20, "color": "#A07850" },
     { "id": "cooked_meat", "name": "Viande cuite", "stack": 20, "color": "#8A4B2A" },
     { "id": "smoked_meat", "name": "Viande fumée", "stack": 20, "color": "#6B4A3A" },
     { "id": "milk", "name": "Lait", "stack": 20, "color": "#F4F1E6" },
-    { "id": "seed_tree", "name": "Graines d'arbre", "stack": 20, "color": "#8FA05A" }
+    { "id": "seed_tree", "name": "Graines d'arbre", "stack": 20, "color": "#8FA05A" },
+    { "id": "paper", "name": "Papier", "stack": 20, "color": "#EFE8D4" },
+    { "id": "book", "name": "Livre", "stack": 20, "color": "#8A4B3A" },
+    { "id": "sand", "name": "Sable", "stack": 20, "color": "#E6D29A" },
+    { "id": "salt", "name": "Sel", "stack": 20, "color": "#F4F4F0" },
+    { "id": "glass", "name": "Verre", "stack": 20, "color": "#A8DCD8" },
+    { "id": "steel", "name": "Acier", "stack": 20, "color": "#6F7C8C" }
   ],
   "recipes": [
     {
