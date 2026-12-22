@@ -232,6 +232,7 @@
       </div>
     </div>
 
-    <script type="module" src="./client/main.ts"></script>
+    <script type="module" src="./client/main.ts"
+      onerror="document.body.insertAdjacentText('afterbegin', 'The 3D libraries (libs/3d-web) are missing: the rigger cannot run.')"></script>
   </body>
 </html>

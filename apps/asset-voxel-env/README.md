@@ -10,7 +10,7 @@ sprite sheets of the game.
 - Models and sheets (data): `iso-config/asset-voxel-env/{models,sheets}/`
 - Generators and rendering (pure): `libs/engine/asset/voxelEnv/`
 - Server: `configFiles.ts`, `libs/server/voxel/`
-- Optional 3D preview: `libs/web/voxelEnvThree.ts` (three.js)
+- Optional 3D preview: `libs/3d-web/voxelEnvThree.ts` (three.js)
 
 ## Command line tools (`tools/`)
 Run with `deno run -A apps/asset-voxel-env/tools/<file>`; each header gives the arguments.

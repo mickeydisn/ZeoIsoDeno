@@ -30,7 +30,7 @@ import { itemAsset } from "@iso-engine/config/relations.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
 import { canvasFilterStrToValue } from "@iso-engine/asset/assetFilter.ts";
 import { oreMaterial } from "./oreFx.ts";
-import { envGeometry } from "../../../libs/web/voxelEnvThree.ts";
+import { envGeometry } from "../../../libs/3d-web/voxelEnvThree.ts";
 import { LEAF_DEFAULTS, LEAF_UV, leafyTree, PLAIN_UV, sprigDepth, sprigSheet } from "../../../libs/3d-web/look/leaves.ts";
 import { BUMP_GLSL } from "../../../libs/3d-web/look/light.ts";
 
