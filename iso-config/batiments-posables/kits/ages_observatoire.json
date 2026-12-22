@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "ages",
+  "style": "lowpoly",
+  "description": "Age 4: a round stone tower, a copper dome with its slit and a brass telescope.",
+  "palette": {},
+  "params": {
+    "piece": "observatoire"
+  }
+}

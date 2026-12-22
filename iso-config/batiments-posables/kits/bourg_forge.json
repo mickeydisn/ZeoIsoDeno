@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "bourg",
+  "style": "lowpoly",
+  "description": "Age 3: a half-timbered smithy open to the south with a glowing stone chimney, an anvil on its stump, a quench trough, a coal heap, iron bars (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "forge"
+  }
+}

@@ -46,12 +46,10 @@ export function renderField(
 ): HTMLElement {
   const wrapper = document.createElement("div");
   wrapper.className = "potion-field";
-  wrapper.style.cssText =
-    "display:flex;flex-direction:column;gap:4px;margin-bottom:8px;";
 
   const label = document.createElement("label");
   label.textContent = field.label;
-  label.style.cssText = "font-size:0.85rem;opacity:0.8;";
+  label.className = "dlg-label";
   wrapper.appendChild(label);
 
   let input: HTMLElement;
@@ -64,8 +62,7 @@ export function renderField(
       el.min = String(field.min ?? 0);
       el.max = String(field.max ?? 255);
       el.step = String(field.step ?? 1);
-      el.style.cssText =
-        "width:100%;padding:4px;border-radius:4px;border:1px solid #555;background:#2a2a2a;color:#fff;";
+      el.className = "dlg-input";
       el.addEventListener("input", () => {
         formValues[field.key] = parseFloat(el.value);
       });
@@ -74,18 +71,17 @@ export function renderField(
     }
     case "range": {
       const container = document.createElement("div");
-      container.style.cssText = "display:flex;align-items:center;gap:8px;";
+      container.className = "potion-line";
       const el = document.createElement("input");
       el.type = "range";
       el.value = String(field.default ?? 0);
       el.min = String(field.min ?? 0);
       el.max = String(field.max ?? 100);
       el.step = String(field.step ?? 1);
-      el.style.cssText = "flex:1;";
+      el.className = "potion-range";
       const readout = document.createElement("span");
       readout.textContent = el.value;
-      readout.style.cssText =
-        "min-width:32px;text-align:right;font-family:monospace;";
+      readout.className = "potion-readout";
       el.addEventListener("input", () => {
         readout.textContent = el.value;
         formValues[field.key] = parseFloat(el.value);
@@ -106,8 +102,7 @@ export function renderField(
           ).join("")
         : String(field.default ?? "#ff0000");
       el.value = defaultHex;
-      el.style.cssText =
-        "width:100%;height:32px;border:none;border-radius:4px;background:none;cursor:pointer;";
+      el.className = "potion-color";
       el.addEventListener("input", () => {
         // Convert hex "#RRGGBB" to [r, g, b] array
         const hex = el.value;
@@ -123,7 +118,7 @@ export function renderField(
       const el = document.createElement("input");
       el.type = "checkbox";
       el.checked = Boolean(field.default ?? false);
-      el.style.cssText = "width:20px;height:20px;cursor:pointer;";
+      el.className = "potion-check";
       el.addEventListener("change", () => {
         formValues[field.key] = el.checked;
       });
@@ -132,8 +127,7 @@ export function renderField(
     }
     case "select": {
       const el = document.createElement("select");
-      el.style.cssText =
-        "width:100%;padding:4px;border-radius:4px;border:1px solid #555;background:#2a2a2a;color:#fff;";
+      el.className = "dlg-input";
       for (const opt of field.options ?? []) {
         const option = document.createElement("option");
         option.value = opt.value;
@@ -152,8 +146,7 @@ export function renderField(
       const el = document.createElement("input");
       el.type = "text";
       el.value = String(field.default ?? "");
-      el.style.cssText =
-        "width:100%;padding:4px;border-radius:4px;border:1px solid #555;background:#2a2a2a;color:#fff;";
+      el.className = "dlg-input";
       el.addEventListener("input", () => {
         formValues[field.key] = el.value;
       });

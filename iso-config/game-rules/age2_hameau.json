@@ -608,8 +608,8 @@
     {
       "id": "street_lamp",
       "name": "Lampadaire",
-      "building": "feu_de_camp",
-      "look": "feu_de_camp",
+      "building": "torchere",
+      "look": "torchere",
       "role": "decor",
       "age": 2,
       "seconds": 3,

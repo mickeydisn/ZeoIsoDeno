@@ -5,12 +5,12 @@
   "game": true,
   "graph": "bastion",
   "layers": {
-    "0": { "kit": "yard-glass" },
-    "H2": { "kit": "house-glass", "tint": "#H220_S140_C100_B110" },
-    "F": { "kit": "fence-glass", "tint": "#H220_S140_C100_B110" },
-    "F2": { "kit": "fence-glass", "tint": "#H220_S140_C100_B110" },
-    "H": { "kit": "house-glass-2", "tint": "#H220_S140_C100_B110" },
-    "CL": { "kit": "corridor-glass", "tint": "#H220_S140_C100_B110" }
+    "0": { "kit3d": { "kit": "yard_glass" } },
+    "H2": { "kit3d": { "kit": "house_glass", "colors": "glass", "storeys": 2 } },
+    "F": { "kit3d": { "kit": "fence_glass" } },
+    "F2": { "kit3d": { "kit": "fence_glass" } },
+    "H": { "kit3d": { "kit": "house_glass", "colors": "glass-2" } },
+    "CL": { "kit3d": { "kit": "corridor_panel", "colors": "glass" } }
   },
   "tiles": {
     "HouseH2In": {

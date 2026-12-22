@@ -20,6 +20,24 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-corridor_panel-glass.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-corridor_panel-hazard.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-corridor_panel-solar.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-corridor_panel-stone.png": {
       "scale": 1,
       "offset_x": 0,
@@ -39,6 +57,18 @@
       "layout": "default"
     },
     "3d-fence_colony.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-fence_glass.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-fence_hazard.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -69,6 +99,12 @@
       "layout": "default"
     },
     "3d-fence_rails.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-fence_solar.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -152,7 +188,61 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-house_glass-glass-2.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-house_glass-glass.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-house_glass.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-house_hazard-hazard-2.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-house_hazard-hazard.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-house_hazard.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-house_panel.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-house_solar-solar-2.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-house_solar-solar.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-house_solar.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -308,6 +398,18 @@
       "offset_y": 0,
       "layout": "default"
     },
+    "3d-yard_glass.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-yard_hazard.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
     "3d-yard_prehistory.png": {
       "scale": 1,
       "offset_x": 0,
@@ -315,6 +417,12 @@
       "layout": "default"
     },
     "3d-yard_rocks.png": {
+      "scale": 1,
+      "offset_x": 0,
+      "offset_y": 0,
+      "layout": "default"
+    },
+    "3d-yard_solar.png": {
       "scale": 1,
       "offset_x": 0,
       "offset_y": 0,
@@ -523,6 +631,291 @@
         },
         {
           "file": "3d-corridor_panel-frontier.png",
+          "index": 17,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-corridor_panel-glass",
+      "rows": [
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-glass.png",
+          "index": 17,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-corridor_panel-hazard",
+      "rows": [
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-hazard.png",
+          "index": 17,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-corridor_panel-solar",
+      "rows": [
+        {
+          "file": "3d-corridor_panel-solar.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-solar.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-solar.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-solar.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-solar.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-solar.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-solar.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-solar.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-solar.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-solar.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-solar.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-solar.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-solar.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-solar.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-solar.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-solar.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-solar.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-corridor_panel-solar.png",
           "index": 17,
           "cells": []
         }
@@ -864,6 +1257,106 @@
       ]
     },
     {
+      "name": "3d-fence_glass",
+      "rows": [
+        {
+          "file": "3d-fence_glass.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_glass.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_glass.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_glass.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_glass.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_glass.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_glass.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_glass.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_glass.png",
+          "index": 8,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-fence_hazard",
+      "rows": [
+        {
+          "file": "3d-fence_hazard.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_hazard.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_hazard.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_hazard.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_hazard.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_hazard.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_hazard.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_hazard.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_hazard.png",
+          "index": 8,
+          "cells": []
+        }
+      ]
+    },
+    {
       "name": "3d-fence_mesh",
       "rows": [
         {
@@ -1108,6 +1601,56 @@
         },
         {
           "file": "3d-fence_rails.png",
+          "index": 8,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-fence_solar",
+      "rows": [
+        {
+          "file": "3d-fence_solar.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_solar.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_solar.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_solar.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_solar.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_solar.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_solar.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_solar.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-fence_solar.png",
           "index": 8,
           "cells": []
         }
@@ -4944,6 +5487,1836 @@
       ]
     },
     {
+      "name": "3d-house_glass-glass-2",
+      "rows": [
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 35,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 36,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 37,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 38,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 39,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 40,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 41,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 42,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 43,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 44,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 45,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 46,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 47,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 48,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 49,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 50,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 51,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 52,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 53,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 54,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 55,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 56,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 57,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 58,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass-2.png",
+          "index": 59,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-house_glass-glass",
+      "rows": [
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 35,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 36,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 37,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 38,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 39,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 40,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 41,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 42,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 43,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 44,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 45,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 46,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 47,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 48,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 49,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 50,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 51,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 52,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 53,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 54,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 55,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 56,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 57,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 58,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass-glass.png",
+          "index": 59,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-house_glass",
+      "rows": [
+        {
+          "file": "3d-house_glass.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 35,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 36,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 37,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 38,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 39,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 40,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 41,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 42,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 43,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 44,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 45,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 46,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 47,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 48,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 49,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 50,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 51,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 52,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 53,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 54,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 55,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 56,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 57,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 58,
+          "cells": []
+        },
+        {
+          "file": "3d-house_glass.png",
+          "index": 59,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-house_hazard-hazard-2",
+      "rows": [
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 35,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 36,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 37,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 38,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 39,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 40,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 41,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 42,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 43,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 44,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 45,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 46,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 47,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 48,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 49,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 50,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 51,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 52,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 53,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 54,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 55,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 56,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 57,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 58,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard-2.png",
+          "index": 59,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-house_hazard-hazard",
+      "rows": [
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 35,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 36,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 37,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 38,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 39,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 40,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 41,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 42,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 43,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 44,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 45,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 46,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 47,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 48,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 49,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 50,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 51,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 52,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 53,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 54,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 55,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 56,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 57,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 58,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard-hazard.png",
+          "index": 59,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-house_hazard",
+      "rows": [
+        {
+          "file": "3d-house_hazard.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 35,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 36,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 37,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 38,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 39,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 40,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 41,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 42,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 43,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 44,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 45,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 46,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 47,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 48,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 49,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 50,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 51,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 52,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 53,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 54,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 55,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 56,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 57,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 58,
+          "cells": []
+        },
+        {
+          "file": "3d-house_hazard.png",
+          "index": 59,
+          "cells": []
+        }
+      ]
+    },
+    {
       "name": "3d-house_panel",
       "rows": [
         {
@@ -5243,6 +7616,921 @@
         },
         {
           "file": "3d-house_panel.png",
+          "index": 59,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-house_solar-solar-2",
+      "rows": [
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 35,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 36,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 37,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 38,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 39,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 40,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 41,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 42,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 43,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 44,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 45,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 46,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 47,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 48,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 49,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 50,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 51,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 52,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 53,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 54,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 55,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 56,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 57,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 58,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar-2.png",
+          "index": 59,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-house_solar-solar",
+      "rows": [
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 35,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 36,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 37,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 38,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 39,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 40,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 41,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 42,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 43,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 44,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 45,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 46,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 47,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 48,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 49,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 50,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 51,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 52,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 53,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 54,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 55,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 56,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 57,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 58,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar-solar.png",
+          "index": 59,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-house_solar",
+      "rows": [
+        {
+          "file": "3d-house_solar.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 13,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 14,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 15,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 16,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 17,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 18,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 19,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 20,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 21,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 22,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 23,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 24,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 25,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 26,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 27,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 28,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 29,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 30,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 31,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 32,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 33,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 34,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 35,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 36,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 37,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 38,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 39,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 40,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 41,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 42,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 43,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 44,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 45,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 46,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 47,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 48,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 49,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 50,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 51,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 52,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 53,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 54,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 55,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 56,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 57,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
+          "index": 58,
+          "cells": []
+        },
+        {
+          "file": "3d-house_solar.png",
           "index": 59,
           "cells": []
         }
@@ -9329,6 +12617,116 @@
       ]
     },
     {
+      "name": "3d-yard_glass",
+      "rows": [
+        {
+          "file": "3d-yard_glass.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_glass.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_glass.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_glass.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_glass.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_glass.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_glass.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_glass.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_glass.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_glass.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_glass.png",
+          "index": 10,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-yard_hazard",
+      "rows": [
+        {
+          "file": "3d-yard_hazard.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_hazard.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_hazard.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_hazard.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_hazard.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_hazard.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_hazard.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_hazard.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_hazard.png",
+          "index": 8,
+          "cells": []
+        }
+      ]
+    },
+    {
       "name": "3d-yard_prehistory",
       "rows": [
         {
@@ -9439,6 +12837,81 @@
         {
           "file": "3d-yard_rocks.png",
           "index": 15,
+          "cells": []
+        }
+      ]
+    },
+    {
+      "name": "3d-yard_solar",
+      "rows": [
+        {
+          "file": "3d-yard_solar.png",
+          "index": 0,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_solar.png",
+          "index": 1,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_solar.png",
+          "index": 2,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_solar.png",
+          "index": 3,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_solar.png",
+          "index": 4,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_solar.png",
+          "index": 5,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_solar.png",
+          "index": 6,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_solar.png",
+          "index": 7,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_solar.png",
+          "index": 8,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_solar.png",
+          "index": 9,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_solar.png",
+          "index": 10,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_solar.png",
+          "index": 11,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_solar.png",
+          "index": 12,
+          "cells": []
+        },
+        {
+          "file": "3d-yard_solar.png",
+          "index": 13,
           "cells": []
         }
       ]

@@ -1,0 +1,31 @@
+/// <reference lib="dom" />
+/** The mini-map in the corner: the same drawing, small; a click opens the map. */
+import { h } from "../../dom.ts";
+import type { WindowHost } from "../dock/windows.ts";
+import { mapData } from "./mapData.ts";
+import { drawMap } from "./mapDraw.ts";
+import { mapOpen, miniOn } from "./mapWindow.ts";
+
+export class MiniMap {
+  readonly root: HTMLElement;
+  private shown = "";
+  private wait = 0;
+
+  constructor(open: () => void) {
+    this.root = h("button", { type: "button", class: "mp-mini", hidden: true, attrs: { "aria-label": "Ouvrir la carte" }, onclick: open });
+    this.root.addEventListener("pointerdown", (e) => e.stopPropagation());
+  }
+
+  update({ state, rules }: WindowHost, dt: number): void {
+    this.wait -= dt;
+    if (this.wait > 0) return;
+    this.wait = 1;
+    this.root.hidden = !miniOn() || !mapOpen(state, rules);
+    if (this.root.hidden) return;
+    const d = mapData(state, rules);
+    const stamp = JSON.stringify([d.seen.length, d.half, d.marks.map((m) => [m.found, m.known]), d.towns.length, d.links.length]);
+    if (stamp === this.shown) return;
+    this.shown = stamp;
+    this.root.replaceChildren(drawMap(d, false));
+  }
+}

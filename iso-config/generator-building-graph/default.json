@@ -234,7 +234,7 @@
       "name": "HouseWallDoor",
       "layer": "H",
       "face": ["H_eq", "H_l", "H_outD", "H_r"],
-      "weight": 0,
+      "weight": 30,
       "allowMove": true,
       "isFrise": true,
       "functions": [{ "func": "lvlAvgSquare", "size": 5 }, { "func": "lvlAvgSquare", "size": 7 }]

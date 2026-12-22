@@ -20,6 +20,27 @@ export function hexColor(hex: string): Vec3 {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
+/**
+ * A tone suffix on a role: "log^-2" is the colour of "log" two steps darker, "log^2" two steps lighter.
+ * Kits add it to shade hollows and light edges (see shadeHollows in kits/rustique.ts); the palette needs no extra entry.
+ */
+export const TONE_SEP = "^";
+
+/** "log^-2" -> ["log", -2]; a plain role -> [role, 0]. */
+export function splitTone(role: string): [string, number] {
+  const i = role.lastIndexOf(TONE_SEP);
+  if (i < 0) return [role, 0];
+  const t = Number(role.slice(i + 1));
+  return Number.isFinite(t) ? [role.slice(0, i), t] : [role, 0];
+}
+
+/** A colour `t` tone steps darker (t < 0) or lighter (t > 0). */
+export function toneColor(c: Vec3, t: number): Vec3 {
+  if (t === 0) return c;
+  const k = t < 0 ? Math.max(0.22, 1 + 0.24 * t) : 1 + 0.13 * t, add = t > 0 ? 0.018 * t : 0;
+  return [Math.min(1, c[0] * k + add), Math.min(1, c[1] * k + add), Math.min(1, c[2] * k + add * 0.8)];
+}
+
 /** A mesh from flat faces: each face fanned into triangles with its own vertices, normal and colour. */
 export function facesToMesh(faces: Face[], colorOf: (face: Face, i: number) => Vec3): EnvMesh {
   let nv = 0, nt = 0;
@@ -57,7 +78,10 @@ export function stylize(
   const colors = new Map<string, Vec3>();
   const roleColor = (role: string) => {
     let c = colors.get(role);
-    if (!c) colors.set(role, c = hexColor(palette[role] ?? MISSING_COLOR));
+    if (!c) {
+      const [base, tone] = splitTone(role);
+      colors.set(role, c = toneColor(hexColor(palette[role] ?? palette[base] ?? MISSING_COLOR), palette[role] ? 0 : tone));
+    }
     return c;
   };
   return facesToMesh(faces, (f) => {

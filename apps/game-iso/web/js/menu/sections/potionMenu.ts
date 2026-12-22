@@ -1,141 +1,66 @@
 /**
- * Potion Menu Tab definition.
- *
- * Three sub-tools:
- *   - Craft Potion  (opens craft dialog)
- *   - Potion List   (opens inventory grid with reorder)
- *   - Use Potion    (horizontal potion bar + inventory open button)
- *
- * Dialogs extracted to ../dialogs/.
+ * The potion tab: craft, the inventory window, and the quick bar to use a potion.
  */
-
-import { MenuTab } from "../headMenu.ts";
-
+import { el } from "../head/dom.ts";
+import type { MenuTab } from "../head/types.ts";
 import { openCraftDialog } from "../dialogs/craftPotionDialog.ts";
-import {
-  openPotionListDialog,
-  renderPotionBar,
-} from "../dialogs/potionListDialog.ts";
-
-// How many potions to show in the quick-bar
-const BAR_SLOTS = 6;
-
-// ============================================================================
-// MODULE STATE
-// ============================================================================
+import { openInventoryDialog } from "../dialogs/inventory/inventoryDialog.ts";
+import { BAR_SLOTS, renderPotionBar } from "../dialogs/potion/potionBar.ts";
 
 let gameWorker: Worker;
 
-/** Container for the quick-bar so we can re-render on inventory change */
+/** The quick bar, redrawn when the potions change. */
 let barContainerEl: HTMLElement | null = null;
 
-// ============================================================================
-// REFRESH – called externally by potionDBSynced handler (mainMessage.ts)
-// ============================================================================
-
+/** Called by the `potionDBSynced` handler. */
 export async function refreshPotionSelect(): Promise<void> {
-  if (barContainerEl) {
-    await renderPotionBar(barContainerEl, gameWorker, BAR_SLOTS);
-  }
+  if (barContainerEl) await renderPotionBar(barContainerEl, gameWorker, BAR_SLOTS);
 }
 
-// ============================================================================
-// CARD MOUNT FUNCTIONS
-// ============================================================================
-
-function mountCraftCard(container: HTMLElement): void {
-  container.innerHTML = `
-    <div style="display:flex;flex-direction:column;gap:8px;padding:8px;color:#fff;font-family:monospace;">
-      <strong style="font-size:1rem;">Craft Potion</strong>
-      <button id="btn-open-craft" style="padding:8px 16px;border:none;border-radius:4px;background:#4a7;color:#fff;cursor:pointer;font-weight:bold;align-self:flex-start;">Open Craft Dialog</button>
-    </div>
-  `;
-  container.querySelector("#btn-open-craft")?.addEventListener(
-    "click",
-    async () => {
-      await openCraftDialog(gameWorker);
+/** A card of one big button. */
+function card(text: string, title: string, onClick: () => unknown) {
+  return (container: HTMLElement) => {
+    const button = el("button", { class: "dlg-btn is-primary", title, "aria-label": title }, text);
+    button.addEventListener("click", async () => {
+      await onClick();
       await refreshPotionSelect();
-    },
-  );
+    });
+    container.appendChild(el("div", { class: "menu-card" }, button));
+  };
 }
-
-function mountInventoryCard(container: HTMLElement): void {
-  container.innerHTML = `
-    <div style="display:flex;flex-direction:column;gap:8px;padding:8px;color:#fff;font-family:monospace;">
-      <strong style="font-size:1rem;">Potion Inventory</strong>
-      <button id="btn-open-list" style="padding:8px 16px;border:none;border-radius:4px;background:#57a;color:#fff;cursor:pointer;font-weight:bold;align-self:flex-start;">Open Inventory</button>
-    </div>
-  `;
-  container.querySelector("#btn-open-list")?.addEventListener(
-    "click",
-    async () => {
-      await openPotionListDialog(gameWorker);
-      await refreshPotionSelect();
-    },
-  );
-}
-
-// ============================================================================
-// USE POTION – Visual inventory bar
-// ============================================================================
 
 function mountUsePotionCard(container: HTMLElement): void {
-  // Main wrapper
-  const wrapper = document.createElement("div");
-  wrapper.style.cssText =
-    "display:flex;flex-direction:column;gap:6px;padding:4px 8px;color:#fff;font-family:monospace;";
-
-  // Quick-bar row
-  barContainerEl = document.createElement("div");
-  barContainerEl.id = "potion-quick-bar";
-  barContainerEl.style.cssText =
-    "display:flex;flex-direction:row;gap:6px;min-height:48px;align-items:stretch;";
-  wrapper.appendChild(barContainerEl);
-
-  container.appendChild(wrapper);
-
-  // Initial render
+  barContainerEl = el("div", { id: "potion-quick-bar" });
+  container.appendChild(el("div", { class: "menu-card" }, barContainerEl));
   renderPotionBar(barContainerEl, gameWorker, BAR_SLOTS);
 }
 
-// ============================================================================
-// MENU TAB FACTORY
-// ============================================================================
-
-export const potionMenuTab = (_gameWorker: Worker) => {
-  gameWorker = _gameWorker;
-
-  const sub = [
-    {
-      id: "craft_potion",
-      icon: "🔬",
-      params: [
-        { id: "craft_card", type: "div" as const, mount: mountCraftCard },
-      ],
-    },
-    {
-      id: "potion_list",
-      icon: "📜",
-      params: [
-        {
-          id: "inventory_card",
-          type: "div" as const,
-          mount: mountInventoryCard,
-        },
-      ],
-    },
-    {
-      id: "use_potion",
-      icon: "🧪",
-      params: [
-        { id: "use_card", type: "div" as const, mount: mountUsePotionCard },
-      ],
-    },
-  ];
+export const potionMenuTab = (worker: Worker): MenuTab => {
+  gameWorker = worker;
 
   return {
     id: "potion",
     icon: "🧪",
-    sub,
-  } as MenuTab;
+    label: "Potions",
+    sub: [
+      {
+        id: "craft_potion",
+        icon: "🔬",
+        label: "Craft a potion",
+        params: [{ id: "craft_card", type: "div", mount: card("Craft a potion", "Open the potion workshop", () => openCraftDialog(gameWorker)) }],
+      },
+      {
+        id: "potion_list",
+        icon: "📜",
+        label: "Inventory",
+        params: [{ id: "inventory_card", type: "div", mount: card("Open inventory", "Open potions and items", () => openInventoryDialog(gameWorker)) }],
+      },
+      {
+        id: "use_potion",
+        icon: "🧪",
+        label: "Use a potion",
+        params: [{ id: "use_card", type: "div", mount: mountUsePotionCard }],
+      },
+    ],
+  };
 };

@@ -5,14 +5,14 @@
  */
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree } from "../types.ts";
-import { bundle, rock, rod } from "./camp.ts";
+import { bundle, ground, rock, rod } from "./camp.ts";
 import { barrel, barrow, board, box, cyl, gable, heap, moved, pad, post, smoke, trunk, turned, type Rng } from "./hameau_outils.ts";
 
 type Piece = (p: ParamTree, rng: Rng, hr: Rng, fill: number, v: number) => Primitive[];
 
 /** Four à briques : dôme de briques à bouche noire et braise, cheminée, briques cuites en pile, briques crues qui sèchent, bûches. 2 × 2. */
 const fourBriques: Piece = (_p, rng, hr, fill) => {
-  const out: Primitive[] = [pad("earthDark", 0.97, 1, 1, 0.012, 0, 18)];
+  const out: Primitive[] = [...ground("earthDark", 0.97, 1, 1, 201)];
   const cx = -0.05, cy = -0.05;
   out.push({ shape: "lathe", sides: 12, role: "brick", pos: [cx, cy, 0], profile: [[0.56, 0], [0.56, 0.2], [0.5, 0.42], [0.38, 0.6], [0.2, 0.72], [0.0, 0.76]] });
   for (const [z, r] of [[0.12, 0.575], [0.34, 0.54], [0.55, 0.43]]) out.push(cyl("brickB", r, 0.045, cx, cy, z, 12));
@@ -37,7 +37,7 @@ const fourBriques: Piece = (_p, rng, hr, fill) => {
 
 /** Métier à tisser : métier à plat (chaîne tendue, tissu à moitié fait, lisses), auvent de chaume, paniers de laine, rouleaux de tissu. 3 × 3. */
 const metierTisser: Piece = (_p, rng, hr, fill) => {
-  const out: Primitive[] = [pad("earth", 1.44)];
+  const out: Primitive[] = [...ground("earth", 1.44, 1, 1, 202)];
   // le cadre : deux ensouples, quatre piquets, les fils de chaîne
   const x0 = -1.35, x1 = 0.35, y0 = -0.15, y1 = 1.05;
   out.push(box("woodDark", x1 - x0 + 0.2, 0.09, 0.09, (x0 + x1) / 2, y0, 0.1), box("woodDark", x1 - x0 + 0.2, 0.09, 0.09, (x0 + x1) / 2, y1, 0.1));
@@ -70,9 +70,9 @@ const metierTisser: Piece = (_p, rng, hr, fill) => {
 
 /** Fosse à goudron : cuvette noire cerclée de pierres, tas de billots, rigole de planches jusqu'au tonneau, petit feu, fumée. 2 × 2. */
 const fosseGoudron: Piece = (_p, rng, hr, fill) => {
-  const out: Primitive[] = [pad("earthDark", 0.97, 1, 1, 0.012, 0, 18)];
+  const out: Primitive[] = [...ground("earthDark", 0.97, 1, 1, 203)];
   const cx = -0.2, cy = -0.15;
-  out.push(pad("spoil", 0.62, 1, 0.92, 0.04, 0, 16));
+  out.push(...ground("spoil", 0.62, 1, 0.92, 207, 0.92));
   for (let i = 0; i < 11; i++) {
     const t = (i / 11) * Math.PI * 2, k = 0.09 + 0.03 * rng();
     out.push(rock(i % 2 ? "stone" : "stoneDark", cx + 0.56 * Math.cos(t), cy + 0.5 * Math.sin(t), k * 0.5 + 0.02, k * 1.2, k, k * 0.8, rng, 0.15));
@@ -101,7 +101,7 @@ const fosseGoudron: Piece = (_p, rng, hr, fill) => {
 
 /** Glaisière : cuvette d'argile orangée entourée de déblais, flaque, briques d'argile qui sèchent, brouette, pelle, planches. 3 × 3. */
 const glaisiere: Piece = (_p, rng, hr, fill) => {
-  const out: Primitive[] = [pad("earthDark", 1.44)];
+  const out: Primitive[] = [...ground("earthDark", 1.44, 1, 1, 204)];
   const cx = -0.3, cy = -0.35;
   // la fosse : un rebord de terre en blobs, l'argile mouillée au fond, une flaque
   out.push({ ...pad("clayWet", 0.82, 1, 0.82, 0.03, 0.0, 18), pos: [cx, cy, 0.0] });
@@ -126,40 +126,47 @@ const glaisiere: Piece = (_p, rng, hr, fill) => {
   return out;
 };
 
-/** Poste de cueillette du lin : bac de rouissage plein d'eau, bottes de lin dressées en moyettes, claie, planche à teiller. 2 × 2. */
+/** Poste de cueillette du lin : un carré de lin EN FLEURS (rangs bleu ciel), bac de rouissage plein d'eau, deux moyettes de lin sec, claie, bottes liées, planche à teiller. 2 × 2. */
 const cueilleurLin: Piece = (_p, rng, hr, fill) => {
-  const out: Primitive[] = [pad("earth", 0.97)];
+  const out: Primitive[] = [...ground("earth", 0.97, 1, 1, 206)];
+  // le champ de lin fleuri, au nord-est : sol labouré, quatre rangs de tiges vertes, de grosses fleurs bleues bien visibles
+  out.push(box("earthDark", 0.96, 0.92, 0.03, 0.46, -0.52, 0));
+  for (let i = 0; i < 4; i++) {
+    const y = -0.84 + i * 0.22;
+    out.push(box(i % 2 ? "flaxLeaf" : "flaxLeafB", 0.86, 0.1, 0.3, 0.46, y, 0.02, (rng() - 0.5) * 0.03));
+    for (let k = 0; k < 7; k++) out.push({ shape: "frustum", r0: 0.075, r1: 0.06, h: 0.045, sides: 6, role: (i + k) % 2 ? "flaxBlue" : "flaxBlueB", pos: [0.08 + k * 0.125 + (rng() - 0.5) * 0.03, y + (rng() - 0.5) * 0.04, 0.3 + 0.03 * rng()] });
+  }
   // le bac de rouissage : quatre planches, l'eau, des bottes qui trempent
-  const bx = -0.35, by = -0.5;
-  out.push(box("plankB", 0.9, 0.08, 0.2, bx, by - 0.28, 0), box("plankB", 0.9, 0.08, 0.2, bx, by + 0.28, 0), box("plankB", 0.08, 0.64, 0.2, bx - 0.45, by, 0), box("plankB", 0.08, 0.64, 0.2, bx + 0.45, by, 0));
-  out.push(box("water", 0.82, 0.5, 0.012, bx, by, 0.12));
-  for (let i = 0; i < 3; i++) out.push(box(i % 2 ? "flax" : "flaxB", 0.7, 0.13, 0.05, bx + (rng() - 0.5) * 0.06, by - 0.17 + i * 0.17, 0.13, (rng() - 0.5) * 0.08));
-  out.push(rod([bx - 0.3, by - 0.28, 0.2], [bx + 0.3, by + 0.28, 0.2], 0.03, 0.03, "pole", 5), rock("stone", bx + 0.15, by, 0.15, 0.1, 0.09, 0.06, rng, 0.2, 0));
-  // les moyettes de lin sec : trois bottes liées en cône
-  [[0.45, -0.55], [0.7, -0.15], [0.15, -0.02]].forEach(([x, y], k) => {
+  const bx = -0.45, by = -0.5;
+  out.push(box("plankB", 0.84, 0.08, 0.2, bx, by - 0.26, 0), box("plankB", 0.84, 0.08, 0.2, bx, by + 0.26, 0), box("plankB", 0.08, 0.6, 0.2, bx - 0.42, by, 0), box("plankB", 0.08, 0.6, 0.2, bx + 0.42, by, 0));
+  out.push(box("water", 0.76, 0.46, 0.012, bx, by, 0.12));
+  for (let i = 0; i < 3; i++) out.push(box(i % 2 ? "flax" : "flaxB", 0.64, 0.12, 0.05, bx + (rng() - 0.5) * 0.06, by - 0.15 + i * 0.15, 0.13, (rng() - 0.5) * 0.08));
+  out.push(rod([bx - 0.3, by - 0.26, 0.2], [bx + 0.3, by + 0.26, 0.2], 0.03, 0.03, "pole", 5), rock("stone", bx + 0.15, by, 0.15, 0.1, 0.09, 0.06, rng, 0.2, 0));
+  // deux moyettes de lin sec : bottes liées en cône, avec quelques fleurs bleues séchées au sommet
+  [[-0.5, 0.1], [-0.15, 0.22]].forEach(([x, y], k) => {
     for (let i = 0; i < 3; i++) {
       const t = (i / 3) * 6.28 + k;
       out.push(...bundle(x + 0.06 * Math.cos(t), y + 0.06 * Math.sin(t), 0, 0.055, 0.6, [0.18 * Math.cos(t), 0.18 * Math.sin(t)], i % 2 ? "flax" : "flaxB", "rope", rng));
     }
-    out.push(rock("flaxFlower", x, y, 0.64, 0.035, 0.035, 0.03, rng, 0.1, 0));
+    out.push(rock("flaxBlue", x, y, 0.62, 0.06, 0.06, 0.04, rng, 0.1, 0));
   });
   // la claie basse du sud : des bottes couchées en travers
-  for (const x of [-0.85, 0.85]) out.push(post(x, 0.55, 0.36, 0.04, "pole"));
-  out.push(rod([-0.9, 0.55, 0.36], [0.9, 0.55, 0.36], 0.03, 0.03, "pole", 6));
-  for (let i = 0; i < 5; i++) out.push({ shape: "frustum", r0: 0.045, r1: 0.06, h: 0.55, sides: 7, role: i % 2 ? "flax" : "flaxB", pos: [-0.65 + i * 0.3, 0.3, 0.42], rot: [-Math.PI / 2 + 0.15, 0, 0] });
-  // les bottes liées prêtes : le tas de sortie, à l'ouest
+  for (const x of [-0.85, 0.85]) out.push(post(x, 0.62, 0.36, 0.04, "pole"));
+  out.push(rod([-0.9, 0.62, 0.36], [0.9, 0.62, 0.36], 0.03, 0.03, "pole", 6));
+  for (let i = 0; i < 5; i++) out.push({ shape: "frustum", r0: 0.045, r1: 0.06, h: 0.5, sides: 7, role: i % 2 ? "flax" : "flaxB", pos: [-0.65 + i * 0.3, 0.38, 0.42], rot: [-Math.PI / 2 + 0.15, 0, 0] });
+  // les bottes liées prêtes : le tas de sortie, à l'est
   const n = Math.ceil(fill * 5);
   for (let i = 0; i < 5; i++) {
     const r = hr();
-    if (i < n) out.push({ shape: "frustum", r0: 0.05, r1: 0.06, h: 0.62, sides: 7, role: i % 2 ? "flax" : "flaxB", pos: [-0.85 + 0.05 * (i % 2) + r * 0.03, 0.0 + 0.1 * i, 0.07 + 0.11 * (i % 2)], rot: [0, Math.PI / 2, 0] });
+    if (i < n) out.push({ shape: "frustum", r0: 0.05, r1: 0.06, h: 0.55, sides: 7, role: i % 2 ? "flax" : "flaxB", pos: [0.38 + r * 0.03, 0.05 + 0.09 * i, 0.07 + 0.11 * (i % 2)], rot: [0, Math.PI / 2, 0] }, cyl("rope", 0.065, 0.025, 0.65, 0.05 + 0.09 * i, 0.07 + 0.11 * (i % 2) - 0.0, 6));
   }
-  out.push(box("plank", 0.55, 0.16, 0.04, 0.62, 0.85, 0.2, 0.2), rod([0.45, 0.85, 0.0], [0.45, 0.85, 0.2], 0.03, 0.03, "pole", 5), rod([0.78, 0.9, 0.0], [0.78, 0.9, 0.2], 0.03, 0.03, "pole", 5));
+  out.push(box("plank", 0.5, 0.16, 0.04, 0.6, 0.85, 0.2, 0.0), rod([0.42, 0.85, 0.0], [0.42, 0.85, 0.2], 0.03, 0.03, "pole", 5), rod([0.78, 0.85, 0.0], [0.78, 0.85, 0.2], 0.03, 0.03, "pole", 5));
   return out;
 };
 
 /** Résinier : pin entaillé en chevrons avec ses godets, marmite sur trépied au feu, barils de résine, mottes ambrées. 2 × 2. */
 const resinier: Piece = (_p, rng, hr, fill) => {
-  const out: Primitive[] = [pad("earth", 0.97)];
+  const out: Primitive[] = [...ground("earth", 0.97, 1, 1, 206)];
   const tx = -0.4, ty = -0.35;
   // le tronc, les entailles pâles en chevrons côté sud, les godets
   out.push({ shape: "frustum", r0: 0.24, r1: 0.16, h: 1.55, sides: 9, role: "pine", pos: [tx, ty, 0] });

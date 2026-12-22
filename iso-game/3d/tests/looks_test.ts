@@ -1,17 +1,19 @@
-/** Every building of ages 5 to 9 in the rules has a look: one drawn for the later ages, or one of age 5. */
+/** Every building of the rules, ages 1 to 9, has a model of its own id: a placeable, or the camp huts. */
 import { assert } from "@std/assert";
 import { mergePhases } from "@iso-engine/game/phases.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
-import { LATER } from "../placeables/index.ts";
+import { PLACEABLES } from "../placeable.ts";
 
-/** Age 5, drawn with these exact ids. */
-const AGE5 = ["poulieur", "boussolier", "caisserie", "cartographe", "fromagerie", "verger", "conserverie_gres", "entrepot_tri", "port", "caravanserail", "tour_guet", "phare"];
+/** Looks the page turns into several models (see modelOf in apps/game-3d/web/works.ts). */
+const FAMILIES: Record<string, string> = { campement_a: "hutte" };
 
-Deno.test("looks: every build of ages 5 to 9 is a known one", async () => {
+Deno.test("looks: every build of the rules (ages 1 to 9) can be drawn", async () => {
   const dir = new URL("../../../iso-config/game-rules/", import.meta.url);
   const files: Record<string, unknown> = {};
   for await (const f of Deno.readDir(dir)) files[f.name.replace(".json", "")] = JSON.parse(await Deno.readTextFile(new URL(f.name, dir)));
   const { rules } = checkRules(mergePhases(files).value);
-  const known = new Set([...LATER.map((s) => s.id), ...AGE5]);
-  for (const b of rules.builds.filter((b) => b.age >= 5 && b.age < 99)) assert(known.has(b.look), `${b.id}: look ${b.look}`);
+  const known = new Set(PLACEABLES.map((p) => p.id));
+  const missing = rules.builds.filter((b) => !known.has(FAMILIES[b.building] ?? b.building)).map((b) => `${b.id}: ${b.building}`);
+  assert(!missing.length, missing.join(", "));
+  assert(rules.builds.find((b) => b.id === "street_lamp")?.look !== "feu_de_camp", "the street lamp has its own model");
 });

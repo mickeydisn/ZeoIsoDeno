@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "ages",
+  "style": "lowpoly",
+  "description": "Age 5: a giant compass on a round table, small brass compasses.",
+  "palette": {},
+  "params": {
+    "piece": "boussolier"
+  }
+}

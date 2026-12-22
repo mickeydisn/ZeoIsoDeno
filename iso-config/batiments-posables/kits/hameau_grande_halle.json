@@ -2,7 +2,7 @@
   "version": 1,
   "archetype": "hameau",
   "style": "lowpoly",
-  "description": "A great timber hall with a porch and braziers",
+  "description": "Age 2: the finest building of the age: a big plank roof on carved pillars over a stone base, a cross-gabled porch with a painted sun, banners, a smoke lantern. 4 x 4.",
   "palette": {},
   "params": {
     "piece": "grande_halle"

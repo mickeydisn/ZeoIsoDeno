@@ -33,3 +33,6 @@ export async function loadLocalPotions(username: string): Promise<Potion[]> {
   const { mapDB } = await import("../map/persistence/db/mapWebDatabase.ts");
   return await mapDB.getAllPotions(username);
 }
+
+/** The "wood x 5" lines of a text box, read and written (the box editor). */
+export { formatStacks, parseStacks } from "../map/object/bag.ts";
