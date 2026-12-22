@@ -89,10 +89,10 @@ const hut: Piece = (rng) => {
   for (let i = 0; i < 8; i++) {
     const t = 90 + 33.75 + i * 45;
     if (fromDoor(t) < 35) continue;
-    const p = [on(t, 0, 0.09), on(t, 0.42, 0.16), on(t, 0.62, 0.15), on(t, 0.93, 0.075)];
+    const p = [on(t, 0, 0.05), on(t, 0.42, 0.16), on(t, 0.62, 0.15), on(t, 0.93, 0.075)];
     out.push(rod(p[0], p[1], 0.032, 0.029, "pole", 6), rod(p[1], p[2], 0.029, 0.027, "pole", 6), rod(p[2], p[3], 0.027, 0.018, "pole", 6));
     out.push(binding(p[0], p[1], 0.7, 0.042), binding(p[2], p[3], 0.25, 0.038));
-    const [x, y] = at(t + 6, 0.96, 0);
+    const [x, y] = at(t + 6, 0.92, 0);
     out.push(rock("stone", x, y, 0.035, 0.065, 0.06, 0.05, rng, 0.18));
   }
   // the short bundle on top
