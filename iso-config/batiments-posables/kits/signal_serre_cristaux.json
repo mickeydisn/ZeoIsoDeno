@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "signal",
+  "style": "lowpoly",
+  "description": "Age 8: a glass greenhouse, a cluster of great crystals, crystals (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "serre_cristaux"
+  }
+}

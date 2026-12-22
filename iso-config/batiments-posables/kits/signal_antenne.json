@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "signal",
+  "style": "lowpoly",
+  "description": "Age 8 monument: a tall red and white lattice mast, waves, dishes. 4 x 4.",
+  "palette": {},
+  "params": {
+    "piece": "antenne"
+  }
+}

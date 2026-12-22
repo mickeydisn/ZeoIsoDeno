@@ -16,6 +16,7 @@
  */
 import type { BuildingConfig } from "@iso-engine/generator/building/types.ts";
 import type { KitConf, LookConf, ParamTree } from "@iso-engine/generator/voxelBuilding/types.ts";
+import { LATER, LATER_COLORS } from "./placeables/index.ts";
 
 /** Une construction posable : son emprise en cases (0 = petit objet de décor, sans emprise) et son nom. */
 export interface PlaceableDef {
@@ -68,10 +69,15 @@ export const PLACEABLES: PlaceableDef[] = [
   { id: "glaisiere", label: "Glaisière", w: 3, h: 3 },
   { id: "cueilleur_lin", label: "Poste de lin", w: 2, h: 2 },
   { id: "resinier", label: "Résinier", w: 2, h: 2 },
+  // ages 6 to 9 and the moving things (placeables/)
+  ...LATER.map((s) => ({ id: s.id, label: s.label, w: s.size, h: s.size, ...(s.size === 0 && { deco: true }) })),
 ];
 
 /** Les constructions de l'âge 2 : leur `fill` (0 à 100) fait grandir le tas de sortie. */
-export const AGE2 = PLACEABLES.slice(PLACEABLES.findIndex((p) => p.id === "cordier")).map((p) => p.id);
+export const AGE2 = PLACEABLES.slice(PLACEABLES.findIndex((p) => p.id === "cordier"), PLACEABLES.findIndex((p) => p.id === "resinier") + 1).map((p) => p.id);
+
+/** The buildings of the later ages: `fill` drives their output heap too. */
+export const LATER_IDS = LATER.map((s) => s.id);
 
 /** Les 9 constructions du lot P2 (sans la hutte du chef ni le décor). */
 export const NINE = PLACEABLES.slice(0, 9).map((p) => p.id);
@@ -213,6 +219,7 @@ const ENTRIES: Entry[] = [
   age2("glaisiere", "Clay pit", "Age 2: an orange clay pit with a rim of spoil, a puddle, clay bricks drying (fill), a barrow on planks. 3 x 3."),
   age2("cueilleur_lin", "Flax post", "Age 2: a retting trough, flax stooks, a drying rack, tied bundles (fill), a scutching board. 2 x 2."),
   age2("resinier", "Resin tapper", "Age 2: a pine tapped with chevron cuts and cups, a pot on a tripod over a fire, resin lumps (fill), a barrel. 2 x 2."),
+  ...LATER.map((s) => entry(s.id, s.name, s.desc, `${s.kit}_${s.id}`, kit(s.kit, s.desc, { piece: s.id }), LATER_COLORS)),
 ];
 
 /** Tout ce que `placeable` lit : les configs, les looks et les kits (les mêmes formes que les fichiers de papa). */

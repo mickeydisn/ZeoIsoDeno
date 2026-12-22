@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "railway",
+  "style": "lowpoly",
+  "description": "Age 7: a tall brick silo, a great millstone, flour sacks and loaves (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "moulin_vapeur"
+  }
+}
