@@ -4,6 +4,7 @@
  */
 import type { Rules } from "@iso-engine/game/types.ts";
 import type { GameSession } from "./session.ts";
+import type { NewGameChoice } from "./start/newGameScreen.ts";
 import type { Settings } from "./settings.ts";
 import type { TutorialView } from "./tutorialView.ts";
 
@@ -44,6 +45,9 @@ export interface GameHost {
   /** A tool (build, path) is in hand. */
   readonly hasTool: boolean;
   worldId(): string;
+  /** The bodies the player can choose, and what was chosen for the next new game. */
+  readonly bodies: { id: string; name: string }[];
+  prepare(choice: NewGameChoice): void;
   setFree(free: boolean): void;
   /** Puts the game away without losing it. */
   forget(): void;

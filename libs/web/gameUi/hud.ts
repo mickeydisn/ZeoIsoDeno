@@ -9,7 +9,7 @@
 import { ACTIONS, keyName } from "./settings.ts";
 import { h } from "../dom.ts";
 import { nameOf } from "@iso-engine/game/rules.ts";
-import type { BuildConfSet, GameState, Rules } from "@iso-engine/game/types.ts";
+import type { Action, BuildConfSet, GameState, Rules } from "@iso-engine/game/types.ts";
 import { colorOf, iconUrl } from "./icons.ts";
 import { Alerts } from "./alerts.ts";
 import { BagWindow } from "./bagWindow.ts";
@@ -21,6 +21,7 @@ import { FlowsPanel } from "./flowsPanel.ts";
 export type Say = (code: string, vars?: Record<string, string | number>) => string;
 
 export interface HudHandlers {
+  act(a: Action): void;
   craft(recipe: string, n: number): void;
   /** Ranger le sac (bouton « Ranger »). */
   sort(): void;
@@ -93,6 +94,7 @@ export class Hud {
       deposit: (id, item, n) => this.on.deposit(id, item, n),
       sort: () => this.on.sort(),
       set: (id, set) => this.on.set(id, set),
+      act: (a) => this.on.act(a),
     });
     this.journal = new Journal(rules, say);
     this.alerts = new Alerts(say, (id) => this.on.goTo(id));
