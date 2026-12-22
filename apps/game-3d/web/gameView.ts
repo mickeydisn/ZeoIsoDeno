@@ -164,7 +164,7 @@ export class GameView {
         newGame: () => this.newGame(),
         build: (id) => this.pickBuild(id),
         // pressed again with the path in hand: the next kind
-        path: () => this.tool?.kind === "path" ? this.route.nextKind(this.rules!, this.session?.state.age ?? 1) : this.setTool({ kind: "path" }),
+        path: () => this.tool?.kind === "path" ? this.route.nextKind(this.rules!, this.session?.state.age ?? 1, this.session?.state.unlocks ?? []) : this.setTool({ kind: "path" }),
         research: (id) => this.act({ type: "research", unlock: id }),
         take: (id, item, n) => this.act({ type: "take", id, item, n }),
         deposit: (id, item, n) => this.act({ type: "deposit", id, item, n }),
