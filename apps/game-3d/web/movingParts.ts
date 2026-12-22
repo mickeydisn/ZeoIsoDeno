@@ -31,6 +31,8 @@ interface Item {
   at: THREE.Vector3;
   parts: PartModel[];
   smoke: Fire[];
+  /** Where its windows and lamps light the ground. */
+  glows: Fire[];
   working: boolean;
 }
 
@@ -38,6 +40,21 @@ interface Kind {
   mesh: THREE.InstancedMesh;
   part: PartModel;
   items: Item[];
+}
+
+const SPOTS = new WeakMap<THREE.BufferGeometry, [number, number][]>();
+
+/** The places [x, z] of the glows of a lamp part: its points gathered tile by tile, once per drawing. */
+function spotsOf(g: THREE.BufferGeometry): [number, number][] {
+  let spots = SPOTS.get(g);
+  if (spots) return spots;
+  const by = new Map<string, [number, number, number]>(), p = g.getAttribute("position");
+  for (let i = 0; i < (p?.count ?? 0); i++) {
+    const x = p.getX(i), z = p.getZ(i), k = `${Math.round(x)},${Math.round(z)}`, sum = by.get(k) ?? [0, 0, 0];
+    by.set(k, [sum[0] + x, sum[1] + z, sum[2] + 1]);
+  }
+  SPOTS.set(g, spots = [...by.values()].map(([x, z, n]) => [x / n, z / n]));
+  return spots;
 }
 
 export class MovingParts {
@@ -60,7 +77,8 @@ export class MovingParts {
     if (!parts.length && !smoke.length) return;
     const fires: Fire[] = [];
     for (let i = 0; i < smoke.length; i += 4) fires.push({ x: at.x + smoke[i], y: at.y + smoke[i + 1], z: at.z + smoke[i + 2], size: smoke[i + 3], smoke: true });
-    this.items.set(id, { at: at.clone(), parts, smoke: fires, working: false });
+    const glows = parts.filter((p) => p.lamp).flatMap((p) => spotsOf(p.geometry).map(([x, z]): Fire => ({ x: at.x + p.pivot[0] + x, y: at.y + 0.2, z: at.z + p.pivot[2] + z, size: 1.5, glow: true })));
+    this.items.set(id, { at: at.clone(), parts, smoke: fires, glows, working: false });
     this.dirty = true;
   }
 
@@ -68,12 +86,12 @@ export class MovingParts {
     if (this.items.delete(id)) this.dirty = true;
   }
 
-  /** Which buildings work now. True when this changes which chimneys smoke. */
+  /** Which buildings work now. True when this changes which chimneys smoke or which places glow. */
   setWorking(working: (id: number) => boolean): boolean {
     let smoke = false;
     for (const [id, item] of this.items) {
       const on = working(id);
-      if (on !== item.working && item.smoke.length) smoke = true;
+      if (on !== item.working && (item.smoke.length || item.glows.length)) smoke = true;
       item.working = on;
     }
     this.lamps();
@@ -92,6 +110,11 @@ export class MovingParts {
   /** The threads of smoke of the chimneys at work. */
   smoke(): Fire[] {
     return [...this.items.values()].flatMap((i) => i.working ? i.smoke : []);
+  }
+
+  /** The pools of light of the windows and lamps at work. */
+  glows(): Fire[] {
+    return [...this.items.values()].flatMap((i) => i.working ? i.glows : []);
   }
 
   /** Turns what works near `target`. `still`: the player asked for reduced motion. */
