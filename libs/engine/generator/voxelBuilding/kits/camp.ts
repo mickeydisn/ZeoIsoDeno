@@ -440,3 +440,31 @@ export const camp: BuildingArchetype = {
     return make(params, subRng(ctx.seed, "camp"));
   },
 };
+
+/**
+ * Terre battue sous un bâtiment. Plus un disque lisse : un polygone IRRÉGULIER (13 côtés inégaux, rayons variés),
+ * un peu plus petit que l'emprise, bordé de petites mottes plates. La matière « soil » lui donne du grain et des cailloux.
+ * `seed` change le dessin d'un bâtiment à l'autre ; `shrink` règle la taille (0,86 : le rayon donné, un peu réduit).
+ * Reste dans l'emprise tant que r * sx (ou sy) ne dépasse pas la demi-emprise.
+ */
+export function ground(role: string, r: number, sx = 1, sy = 1, seed = 1, shrink = 0.86): Primitive[] {
+  let a = (seed * 7919 + 12345) | 0;
+  const rnd = () => { a = (Math.imul(a, 1103515245) + 12345) & 0x7fffffff; return a / 0x7fffffff; };
+  const n = 13, phase = rnd() * Math.PI * 2, rim = r * shrink, planes: [number, number, number, number][] = [];
+  for (let i = 0; i < n; i++) {
+    const ang = phase + ((i + (rnd() - 0.5) * 0.55) * Math.PI * 2) / n;
+    planes.push([Math.cos(ang), Math.sin(ang), 0, rim * (0.84 + 0.26 * rnd())]);
+  }
+  planes.push([0, 0, 1, 0.012], [0, 0, -1, 0]);
+  const out: Primitive[] = [{ shape: "hull", planes, role, pos: [0, 0, 0], scale: [sx, sy, 1] }];
+  // les mottes du bord : petites, plates, un peu hors du polygone, mais toujours dans r (pas plus loin que l'emprise)
+  const Lx = r * sx * 0.995, Ly = r * sy * 0.995, cl = (v: number, m: number) => Math.max(-m, Math.min(m, v));
+  for (let k = 0; k < 8; k++) {
+    const ang = rnd() * Math.PI * 2, d = rim * (0.78 + 0.27 * rnd()), w = (0.06 + 0.07 * rnd()) * Math.min(1, r);
+    out.push({
+      shape: "blob", detail: 0, role, jitter: 0.22, seed: Math.floor(rnd() * 1e5),
+      pos: [cl(d * Math.cos(ang) * sx, Lx - 1.35 * w), cl(d * Math.sin(ang) * sy, Ly - 1.35 * w), 0.003], rot: [0, 0, rnd() * 6], scale: [w * 1.3, w, 0.012],
+    });
+  }
+  return out;
+}

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "building": "grande_halle",
-  "description": "Age 2: a long log hall on a stone plinth, a big plank roof with crossed beam ends, a porch with painted posts, two braziers, banners. 4 x 4, door to the north.",
+  "description": "Age 2: the finest building of the age: a big plank roof on carved pillars over a stone base, a cross-gabled porch with a painted sun, banners, a smoke lantern. 4 x 4.",
   "seed": 1,
   "layers": {
     "H": {
@@ -9,49 +9,79 @@
       "variants": 3,
       "palette": {
         "log": [
-          "#7a5636",
-          "#6f4e31",
-          "#85603c"
+          "#6c5539",
+          "#634d34",
+          "#765e41"
         ],
         "logB": [
-          "#6e4c30",
-          "#654529",
-          "#795536"
+          "#5f4c35",
+          "#574630",
+          "#6c563c"
         ],
         "plank": [
-          "#a37a4a",
-          "#957040",
-          "#b0854f"
+          "#7a5f3f",
+          "#6f5638",
+          "#866a46"
         ],
         "plankB": [
-          "#8f6a3f",
-          "#835f36",
-          "#9b7446"
+          "#6a5136",
+          "#604a31",
+          "#745a3c"
         ],
         "wall": [
-          "#9c7648",
-          "#8e6a40",
-          "#a88050"
+          "#7a6040",
+          "#6e5638",
+          "#86694a"
         ],
         "roofWood": [
-          "#8c6a42",
-          "#7f5f3a",
-          "#997549"
+          "#6e5236",
+          "#644b31",
+          "#795a3c"
         ],
         "roofWoodB": [
-          "#7a5a37",
-          "#6e5030",
-          "#86643e"
+          "#5e4630",
+          "#563f2a",
+          "#69503a"
         ],
         "thatch": [
-          "#a8935c",
-          "#b19c64",
-          "#9d8955"
+          "#7a6334",
+          "#836b38",
+          "#705b30"
         ],
         "thatchB": [
-          "#8f7b48",
-          "#988450",
-          "#826f41"
+          "#6a5428",
+          "#735c2c",
+          "#604d25"
+        ],
+        "straw": [
+          "#b4934d",
+          "#bd9d56",
+          "#aa8a45"
+        ],
+        "strawB": [
+          "#9e7e43",
+          "#a8884b",
+          "#93743b"
+        ],
+        "strawC": [
+          "#c6a763",
+          "#cfb06c",
+          "#bc9d59"
+        ],
+        "boulder": [
+          "#97835f",
+          "#a08c68",
+          "#8d7956"
+        ],
+        "boulderB": [
+          "#7d6850",
+          "#86715a",
+          "#735f48"
+        ],
+        "boulderC": [
+          "#aa987b",
+          "#b3a184",
+          "#9f8d70"
         ],
         "stone": [
           "#8f908b",

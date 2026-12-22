@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "ages",
+  "style": "lowpoly",
+  "description": "Age 5: a tower of crates, an open one with straw, a plank and a saw.",
+  "palette": {},
+  "params": {
+    "piece": "caisserie"
+  }
+}

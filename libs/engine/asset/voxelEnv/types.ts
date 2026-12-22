@@ -18,6 +18,8 @@ export interface Placement {
   pos?: Vec3;
   rot?: Vec3;
   scale?: Vec3;
+  /** A moving part of a model (1, 2, ...): its faces are kept apart so the page can turn them. 0 or none: fixed. */
+  part?: number;
 }
 
 /** A box of size `size`, centred on x, y, its base at z = 0 (before placement). */

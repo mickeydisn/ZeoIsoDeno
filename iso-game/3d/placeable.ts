@@ -20,9 +20,10 @@ import { turnPoint } from "@iso-engine/generator/voxelBuilding/edges.ts";
 import { materialId } from "@iso-engine/generator/voxelBuilding/materials.ts";
 import { fillLevel } from "@iso-engine/generator/voxelBuilding/kits/camp.ts";
 import type { ColoredFace, LookConf, ParamTree, Vec3 } from "@iso-engine/generator/voxelBuilding/types.ts";
+import { movingOf } from "@iso-engine/generator/voxelBuilding/kits/hameau.ts";
 import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
 import type { BuildingMesh } from "./buildings.ts";
-import { AGE2, PIECE_TILE, PLACEABLE_DATA, PLACEABLES, type PlaceableData, type PlaceableDef } from "./placeableData.ts";
+import { AGE2, AGE3, PIECE_TILE, PLACEABLE_DATA, PLACEABLES, type PlaceableData, type PlaceableDef } from "./placeableData.ts";
 
 export { PLACEABLES, NINE } from "./placeableData.ts";
 export type { PlaceableDef } from "./placeableData.ts";
@@ -38,6 +39,8 @@ export interface PlaceOpts {
   lvl?: number;
   /** Numéro du bâtiment pour la page (0 par défaut). */
   uid?: number;
+  /** Keep the moving parts (see MOVING in the hameau kit) apart in `moving`, for the page to turn them; else everything is one fixed mesh. */
+  split?: boolean;
 }
 
 /** Nombre de variantes de chaque construction. */
@@ -75,7 +78,7 @@ function overridesFor(id: string, o: PlaceOpts): ParamTree | undefined {
   if (id === "tas_de_bois") return { fill: fillLevel(o.fill ?? 100) * 25 };
   if (id === "chantier") return { fill: Math.max(0, Math.min(100, o.fill ?? 0)), span: siteSize(o.size) };
   // âge 2 : le remplissage (0 à 100) fait grandir le tas de sortie ; sans `fill`, le kit prend 60
-  if (o.fill !== undefined && AGE2.includes(id)) return { fill: Math.max(0, Math.min(100, o.fill)) };
+  if (o.fill !== undefined && (AGE2.includes(id) || AGE3.includes(id))) return { fill: Math.max(0, Math.min(100, o.fill)) };
   return undefined;
 }
 
@@ -148,22 +151,36 @@ export function placeableFaces(id: string, o: PlaceOpts, data: PlaceableData = P
   }));
 }
 
-/** Le maillage d'une construction posée, au format de la page (y vers le haut, x et z en cases). */
-export function placeable(id: string, o: PlaceOpts, data: PlaceableData = PLACEABLE_DATA): BuildingMesh {
-  const all = placeableFaces(id, o, data);
-  // la flamme dessinée par le kit laisse la place aux vraies flammes de la page
-  const faces = all.filter((f) => f.material !== "fire"), fires = firesOf(all);
-  const m = facesMesh(faces);
+/** The frame change of a placed building: quarter turns about the footprint's middle, then the middle's position. */
+function placement(id: string, o: PlaceOpts): { turn: (p: Vec3) => Vec3; dir: (p: Vec3) => Vec3 } {
+  const { w, h } = footprintSize(id, o.size);
+  const q = (((Math.round(o.r) % 4) + 4) % 4) & (w === h ? 3 : 2);
+  const cx = o.x + (Math.max(w, 1) - 1) / 2, cy = o.y + (Math.max(h, 1) - 1) / 2;
+  return { turn: (p) => { const t = turnPoint(p, q); return [t[0] + cx, t[1] + cy, t[2]]; }, dir: (p) => turnPoint(p, q) };
+}
+
+/** Where the artisan of a workshop with a moving part stands and looks, in the map's frame (x E, z S in the page's frame), or undefined. */
+export function placeableStand(id: string, o: PlaceOpts): { x: number; y: number; fx: number; fz: number } | undefined {
+  const m = movingOf(id, variantOf(o.seed, id));
+  if (!m?.stand || !m.face) return undefined;
+  const pl = placement(id, o), s = pl.turn(m.stand), f = pl.dir(m.face);
+  return { x: s[0], y: s[1], fx: f[0], fz: f[1] };
+}
+
+/** One mesh of the page from flat faces (map frame, taken from `at`), in the page's frame (y up). */
+function meshOfFaces(all: ColoredFace[], seed: number, at: Vec3 = [0, 0, 0]): Omit<BuildingMesh, "id" | "look" | "lvl" | "fires"> {
+  const faces = all.map((f, i) => ({ ...f, i }));
+  const m = facesMesh(faces.map((f) => ({ ...f, pts: f.pts.map((p) => [p[0] - at[0], p[1] - at[1], p[2] - at[2]] as Vec3) })));
   const fx = new Float32Array((m.positions.length / 3) * 4);
   let v = 0;
-  const seed = o.seed | 0;
   faces.forEach((f, i) => {
-    const mat = materialId(f.material), roll = ((Math.imul(i + 1, 2654435761) ^ seed) >>> 0) / 0x100000000;
+    const mat = materialId(f.material), roll = ((Math.imul(f.i + 1, 2654435761) ^ seed) >>> 0) / 0x100000000;
     for (let k = 0; k < f.pts.length; k++, v++) {
       const n = m.normals.subarray(v * 3, v * 3 + 3);
       fx.set([mat, roll, Math.atan2(n[1], n[0]), n[2]], v * 4);
     }
   });
+  void faces.length;
   // carte (x E, y S, z haut) -> page (x, z en hauteur, y) : un miroir, donc les triangles tournent dans l'autre sens
   const pos = new Float32Array(m.positions.length), nor = new Float32Array(m.normals.length);
   for (let i = 0; i < pos.length; i += 3) {
@@ -173,5 +190,21 @@ export function placeable(id: string, o: PlaceOpts, data: PlaceableData = PLACEA
   const index = new Uint32Array(m.index.length);
   for (let i = 0; i < index.length; i += 3) index[i] = m.index[i], index[i + 1] = m.index[i + 2], index[i + 2] = m.index[i + 1];
   softNormals(pos, nor);
-  return { id: o.uid ?? 0, look: id, lvl: o.lvl ?? 0, positions: pos, normals: nor, colors: m.colors, fx, index, fires };
+  return { positions: pos, normals: nor, colors: m.colors, fx, index };
+}
+
+/** Le maillage d'une construction posée, au format de la page (y vers le haut, x et z en cases). */
+export function placeable(id: string, o: PlaceOpts, data: PlaceableData = PLACEABLE_DATA): BuildingMesh {
+  const all = placeableFaces(id, o, data);
+  // la flamme dessinée par le kit laisse la place aux vraies flammes de la page
+  const faces = all.filter((f) => f.material !== "fire"), fires = firesOf(all);
+  const seed = o.seed | 0, mv = o.split ? movingOf(id, variantOf(o.seed, id)) : undefined;
+  if (!mv) return { id: o.uid ?? 0, look: id, lvl: o.lvl ?? 0, ...meshOfFaces(faces, seed), fires };
+  // the parts that turn are drawn apart, each from its own pivot (the page spins it about its axis)
+  const pl = placement(id, o), moving = mv.parts.map((q) => {
+    const pivot = pl.turn(q.pivot), axis = pl.dir(q.axis);
+    return { pivot: [pivot[0], pivot[2], pivot[1]] as Vec3, axis: [axis[0], axis[2], axis[1]] as Vec3, speed: q.speed, ...meshOfFaces(faces.filter((f) => f.part === q.part), seed, pivot) };
+  });
+  const apart = new Set(mv.parts.map((q) => q.part));
+  return { id: o.uid ?? 0, look: id, lvl: o.lvl ?? 0, ...meshOfFaces(faces.filter((f) => !f.part || !apart.has(f.part)), seed), fires, moving };
 }

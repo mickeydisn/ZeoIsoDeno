@@ -45,9 +45,6 @@ export const PLACEABLES: PlaceableDef[] = [
   { id: "porte_lances", label: "Porte-lances", w: 0, h: 0, deco: true },
   { id: "hutte_tipi", label: "Hutte (tipi)", w: 2, h: 2 },
   { id: "hutte_mammouth", label: "Hutte (défenses)", w: 2, h: 2 },
-  // les monuments : la halle (âge 2) et le beffroi (âge 3), kit « hameau »
-  { id: "grande_halle", label: "Grande halle", w: 4, h: 4 },
-  { id: "beffroi", label: "Beffroi", w: 3, h: 3 },
   // âge 2 : le hameau de bois (kit « hameau »)
   { id: "cordier", label: "Cordier", w: 3, h: 3 },
   { id: "charpentier", label: "Charpentier", w: 3, h: 3 },
@@ -67,10 +64,58 @@ export const PLACEABLES: PlaceableDef[] = [
   { id: "glaisiere", label: "Glaisière", w: 3, h: 3 },
   { id: "cueilleur_lin", label: "Poste de lin", w: 2, h: 2 },
   { id: "resinier", label: "Résinier", w: 2, h: 2 },
+  // âge 2 : l'école, le mortier et la grande halle
+  { id: "ecole", label: "École (cercle d'Ama)", w: 3, h: 3 },
+  { id: "mortier", label: "Mortier", w: 2, h: 2 },
+  { id: "grande_halle", label: "Grande halle", w: 4, h: 4 },
+  // âge 3 : le bourg (kit « bourg ») et le cuivre
+  { id: "alchimiste", label: "Alchimiste", w: 3, h: 3 },
+  { id: "forge", label: "Forge", w: 3, h: 3 },
+  { id: "charpenterie", label: "Charpenterie", w: 3, h: 3 },
+  { id: "maison_colombages", label: "Maison à colombages", w: 3, h: 3 },
+  { id: "cueilleur_ble", label: "Poste de blé", w: 2, h: 2 },
+  { id: "four_pain", label: "Four à pain", w: 3, h: 3 },
+  { id: "entrepot", label: "Entrepôt", w: 4, h: 4 },
+  { id: "roue_eau", label: "Roue à eau", w: 2, h: 3 },
+  { id: "beffroi", label: "Beffroi", w: 3, h: 3 },
+  { id: "mine_cuivre", label: "Mine de cuivre", w: 3, h: 3 },
+  { id: "bas_fourneau_cuivre", label: "Bas fourneau de cuivre", w: 2, h: 2 },
+  // ages 4 and 5, relics and decoration walls (kit "ages")
+  { id: "papeterie", label: "Papeterie", w: 3, h: 3 },
+  { id: "relieur", label: "Atelier du relieur", w: 3, h: 3 },
+  { id: "lavoir_sable", label: "Lavoir à sable", w: 3, h: 3 },
+  { id: "saunerie", label: "Saunerie", w: 3, h: 3 },
+  { id: "verrerie", label: "Verrerie", w: 3, h: 3 },
+  { id: "acierie", label: "Aciérie", w: 3, h: 3 },
+  { id: "moulin_vent", label: "Moulin à vent", w: 3, h: 3 },
+  { id: "observatoire", label: "Observatoire", w: 3, h: 3 },
+  { id: "poulieur", label: "Atelier du poulieur", w: 3, h: 3 },
+  { id: "boussolier", label: "Boussolier", w: 3, h: 3 },
+  { id: "caisserie", label: "Caisserie", w: 3, h: 3 },
+  { id: "cartographe", label: "Cartographe", w: 3, h: 3 },
+  { id: "fromagerie", label: "Fromagerie", w: 3, h: 3 },
+  { id: "verger", label: "Verger", w: 3, h: 3 },
+  { id: "conserverie_gres", label: "Conserverie en grès", w: 3, h: 3 },
+  { id: "entrepot_tri", label: "Entrepôt de tri", w: 4, h: 4 },
+  { id: "port", label: "Port", w: 4, h: 4 },
+  { id: "caravanserail", label: "Caravansérail", w: 4, h: 4 },
+  { id: "tour_guet", label: "Tour de guet", w: 2, h: 2 },
+  { id: "phare", label: "Phare", w: 3, h: 3 },
+  { id: "epave_piece", label: "Morceau d'épave", w: 1, h: 1 },
+  { id: "ruine", label: "Ruine", w: 2, h: 2 },
+  { id: "grotte", label: "Grotte", w: 2, h: 2 },
+  { id: "mur_age1", label: "Palissade", w: 1, h: 1 },
+  { id: "mur_age2", label: "Mur de rondins", w: 1, h: 1 },
+  { id: "mur_age3", label: "Mur à colombages", w: 1, h: 1 },
+  { id: "mur_age4", label: "Mur de pierre", w: 1, h: 1 },
+  { id: "mur_age5", label: "Mur des caravanes", w: 1, h: 1 },
 ];
 
 /** Les constructions de l'âge 2 : leur `fill` (0 à 100) fait grandir le tas de sortie. */
-export const AGE2 = PLACEABLES.slice(PLACEABLES.findIndex((p) => p.id === "cordier")).map((p) => p.id);
+export const AGE2 = PLACEABLES.slice(PLACEABLES.findIndex((p) => p.id === "cordier"), PLACEABLES.findIndex((p) => p.id === "grande_halle") + 1).map((p) => p.id);
+
+/** Les constructions de l'âge 3 (le bourg et le cuivre) : leur `fill` fait aussi grandir le tas de sortie. */
+export const AGE3 = PLACEABLES.slice(PLACEABLES.findIndex((p) => p.id === "alchimiste")).map((p) => p.id);
 
 /** Les 9 constructions du lot P2 (sans la hutte du chef ni le décor). */
 export const NINE = PLACEABLES.slice(0, 9).map((p) => p.id);
@@ -137,17 +182,37 @@ function entry(id: string, name: string, desc: string, kitName: string, k: KitCo
 }
 
 /** Les variantes de couleur du bois, du chaume et de la pierre de l'âge 2 (3 teintes par rôle, une par variante). */
-const AGE2_COLORS: LookConf["layers"][string]["palette"] = {
-  log: ["#7a5636", "#6f4e31", "#85603c"], logB: ["#6e4c30", "#654529", "#795536"],
-  plank: ["#a37a4a", "#957040", "#b0854f"], plankB: ["#8f6a3f", "#835f36", "#9b7446"], wall: ["#9c7648", "#8e6a40", "#a88050"],
-  roofWood: ["#8c6a42", "#7f5f3a", "#997549"], roofWoodB: ["#7a5a37", "#6e5030", "#86643e"],
-  thatch: ["#a8935c", "#b19c64", "#9d8955"], thatchB: ["#8f7b48", "#988450", "#826f41"],
+const GREY_VOLUMES = false; // gate 1 of the 3D method: shapes only, same flag as in kits/hameau.ts
+const AGE2_COLORS_REAL: LookConf["layers"][string]["palette"] = {
+  log: ["#6c5539", "#634d34", "#765e41"], logB: ["#5f4c35", "#574630", "#6c563c"],
+  plank: ["#7a5f3f", "#6f5638", "#866a46"], plankB: ["#6a5136", "#604a31", "#745a3c"], wall: ["#7a6040", "#6e5638", "#86694a"],
+  roofWood: ["#6e5236", "#644b31", "#795a3c"], roofWoodB: ["#5e4630", "#563f2a", "#69503a"],
+  thatch: ["#7a6334", "#836b38", "#705b30"], thatchB: ["#6a5428", "#735c2c", "#604d25"],
+  straw: ["#b4934d", "#bd9d56", "#aa8a45"], strawB: ["#9e7e43", "#a8884b", "#93743b"], strawC: ["#c6a763", "#cfb06c", "#bc9d59"],
+  boulder: ["#97835f", "#a08c68", "#8d7956"], boulderB: ["#7d6850", "#86715a", "#735f48"], boulderC: ["#aa987b", "#b3a184", "#9f8d70"],
   stone: ["#8f908b", "#9a9b95", "#868883"], stoneTop: ["#b4b4ac", "#bdbcb3", "#aaaca6"],
 };
+
+const AGE2_COLORS: LookConf["layers"][string]["palette"] = GREY_VOLUMES ? {} : AGE2_COLORS_REAL;
 
 /** Les bâtiments de l'âge 2 : un seul kit « hameau », la pièce dit lequel. */
 const age2 = (id: string, name: string, desc: string): Entry =>
   entry(id, name, desc, `hameau_${id}`, kit("hameau", desc, { piece: id }), AGE2_COLORS);
+
+/** Les teintes de l'âge 3 : tuiles, enduit et poutres (3 teintes par rôle, une par variante). */
+const AGE3_COLORS: LookConf["layers"][string]["palette"] = {
+  ...AGE2_COLORS,
+  tile: ["#a4502c", "#9a4a28", "#b05a34"], tileB: ["#8f4427", "#853e23", "#9b4c2d"], tileC: ["#b26038", "#a95a34", "#bd6a40"],
+  plaster: ["#dcd2b9", "#e2d9c2", "#d3c8ad"], plasterB: ["#cdc1a4", "#d4c9ad", "#c4b89a"],
+  beam: ["#3b2a1f", "#35261c", "#43311f"], beamB: ["#4a3526", "#42301f", "#523b29"],
+};
+
+/** Les bâtiments de l'âge 3 : le kit « bourg » ou, pour le cuivre, le kit « hameau ». */
+const age3 = (id: string, name: string, desc: string, archetype = "bourg"): Entry =>
+  entry(id, name, desc, `${archetype}_${id}`, kit(archetype, desc, { piece: id }), AGE3_COLORS);
+
+/** Ages 4 and 5, relics and walls: the kit "ages", with the town colours. */
+const later = (id: string, name: string, desc: string): Entry => age3(id, name, desc, "ages");
 
 const ENTRIES: Entry[] = [
   entry("pierre_plate", "Stone slab", "Age 1: a flat oval stone to cut flints on, chips around. 1 x 1.", "camp_stone_slab",
@@ -189,27 +254,65 @@ const ENTRIES: Entry[] = [
   entry("panier", "Basket", "Age 1: a round wicker basket with berries. Small prop.", "camp_basket", kit("camp", "A basket", { piece: "basket" })),
   entry("meule", "Quern", "Age 1: a round grinding stone. Small prop.", "camp_quern", kit("camp", "A quern", { piece: "quern" })),
   entry("porte_lances", "Spear rack", "Age 1: a tripod with leaning spears. Small prop.", "camp_spear_rack", kit("camp", "A spear rack", { piece: "spear_rack" })),
-  entry("grande_halle", "Great hall", "Age 2: a long log hall on a stone plinth, a big plank roof with crossed beam ends, a porch with painted posts, two braziers, banners. 4 x 4, door to the north.", "hameau_grande_halle",
-    kit("hameau", "A great timber hall with a porch and braziers", { piece: "grande_halle" }), AGE2_COLORS),
-  entry("beffroi", "Belfry", "Age 3: a stone and brick base, a timber tower, an open gallery with a bronze bell, a pointed roof, a brazier. 3 x 3, door to the north.", "hameau_beffroi",
-    kit("hameau", "A belfry with a bronze bell", { piece: "beffroi" }), AGE2_COLORS),
   age2("cordier", "Ropewalk", "Age 2: two long ropes stretched between A-frame trestles, a reel, fibres, coils of rope (fill = coils). 3 x 3."),
   age2("charpentier", "Carpenter", "Age 2: a big log on trestles with a pit saw, a pile of planks (fill), rounds, a block and axe, a lean-to. 3 x 3."),
   age2("tailleur", "Stonecutter", "Age 2: a block being dressed with chisel and mallet, a stack of cut blocks (fill), a sled and rollers. 3 x 3."),
   age2("graveur", "Engraver", "Age 2: painted barks drying flat on a rack, paint pots on a table, a thatched shelter, a pile of barks (fill). 3 x 3."),
   age2("relais", "Porters' relay", "Age 2: a thatched shelter, baskets on a carrying pole, a loaded wheelbarrow, a flag. 2 x 2."),
   age2("grenier", "Granary", "Age 2: a plank store on stilts with stone rat guards, thatched roof, ladder, sacks (fill). 3 x 3."),
-  age2("mine_fer", "Iron mine", "Age 2: a timbered shaft with a windlass and bucket, a heap of grey-blue ore (fill), a barrow. 3 x 3. No big earth disc: ore shows around."),
+  age2("mine_fer", "Iron mine", "Age 2: a tall timbered gallery with thick posts and braces in a mass of rounded beige and brown boulders, a heap of grey-blue faceted ore blocks (fill), a pick and a basket. 3 x 3."),
   age2("mine_charbon", "Coal mine", "Age 2: a timbered shaft with a windlass and bucket, a heap of black coal (fill), baskets. 3 x 3. No big earth disc."),
   age2("bas_fourneau", "Bloomery", "Age 2: a clay tower with bands, a glowing mouth, bellows, ore and charcoal heaps, ingots (fill), smoke. 2 x 2."),
-  age2("cabane_a", "Log cabin", "Age 2: a small log cabin with a plank roof and a stone chimney. 2 wide x 3 long, door to the north (turns by half turns only)."),
-  age2("cabane_b", "Large log cabin", "Age 2: a large log cabin with a thatched roof and a stone chimney. 3 x 3, door to the north."),
+  age2("cabane_a", "Log cabin", "Age 2: a small log cabin of round crossed logs under a thick straw roof (ridge east-west) with a grey stone chimney; door and window on the long south wall. 2 wide x 3 long (turns by half turns only)."),
+  age2("cabane_b", "Large log cabin", "Age 2: a large log cabin with a grey shingle roof and a stone chimney. 3 x 3, door on the south long wall."),
   age2("four_briques", "Brick kiln", "Age 2: a brick dome kiln with a glowing mouth and chimney, fired bricks (fill), raw bricks drying, logs. 2 x 2."),
   age2("metier_tisser", "Loom", "Age 2: a ground loom with half-woven cloth, a thatched shelter, wool baskets, dye pot, rolls of cloth (fill). 3 x 3."),
   age2("fosse_goudron", "Tar pit", "Age 2: a black tar pit ringed with stones, a stack of billets, a plank gutter to a barrel, pots (fill), a small fire. 2 x 2."),
   age2("glaisiere", "Clay pit", "Age 2: an orange clay pit with a rim of spoil, a puddle, clay bricks drying (fill), a barrow on planks. 3 x 3."),
   age2("cueilleur_lin", "Flax post", "Age 2: a retting trough, flax stooks, a drying rack, tied bundles (fill), a scutching board. 2 x 2."),
   age2("resinier", "Resin tapper", "Age 2: a pine tapped with chevron cuts and cups, a pot on a tripod over a fire, resin lumps (fill), a barrel. 2 x 2."),
+  age2("ecole", "School (Ama's circle)", "Age 2: log benches in a circle round a small fire, a standing stone carved on its south face under a hide awning with four coloured pennants, a shelf of vials in four colours, a crate of vials (fill). 3 x 3."),
+  age2("mortier", "Mortar", "Age 2: a big stone mortar with black powder, a pestle hung from a tripod, spilt powder, gourds (fill = full gourds with black plugs). 2 x 2."),
+  age2("grande_halle", "Great hall", "Age 2: the finest building of the age: a big plank roof on carved pillars over a stone base, a cross-gabled porch with a painted sun, banners, a smoke lantern. 4 x 4."),
+  age3("alchimiste", "Alchemist", "Age 3: a round stone tower with a conical tile roof, a copper still on its brick furnace, vials in the four colours on a shelf, herbs drying, crates of vials (fill). 3 x 3."),
+  age3("forge", "Forge", "Age 3: a half-timbered smithy open to the south with a glowing stone chimney, an anvil on its stump, a quench trough, a coal heap, iron bars (fill). 3 x 3."),
+  age3("charpenterie", "Carpentry", "Age 3: a tiled shed, a timber wall frame lying on the ground ready to raise, a tripod hoist with a beam, a squared beam on trestles, planed planks (fill). 3 x 3."),
+  age3("maison_colombages", "Half-timbered house", "Age 3: two storeys of pale plaster and dark beams, a tile roof, a brick chimney, a cabbage garden and a well. 3 x 3, door to the south."),
+  age3("cueilleur_ble", "Wheat post", "Age 3: a golden wheat field in rows, the cut part with stooks, a scythe, a basket of ears, round bales (fill). 2 x 2."),
+  age3("four_pain", "Bakery oven", "Age 3: a big brick dome oven with a glowing mouth and chimney, a small half-timbered bakehouse, a table of golden loaves (fill), a peel, flour sacks. 3 x 3."),
+  age3("entrepot", "Warehouse", "Age 3: a long brick and timber warehouse with a big tile roof, cart doors, a plank dock loaded with crates (fill), barrels and sacks, a hoist. 4 x 4, doors to the south."),
+  age3("roue_eau", "Water wheel", "Age 3: a big paddle wheel turning in a stream, a flume above it, a half-timbered mill behind, a millstone and flour sacks (fill). 2 wide x 3 long, water to the south (turns by half turns only)."),
+  age3("beffroi", "Belfry", "Age 3: a stone tower, an open bell stage with a copper bell, a tall tile spire with a weathervane, a paved square. 3 x 3."),
+  age3("mine_cuivre", "Copper mine", "Age 3: like the iron mine: a timbered shaft with a windlass, an orange heap of copper ore with green malachite (fill), ingots. 3 x 3.", "hameau"),
+  age3("bas_fourneau_cuivre", "Copper bloomery", "Age 3: like the iron bloomery with a redder clay tower; orange copper ore with green stones, orange ingots (fill), green slag. 2 x 2.", "hameau"),
+  later("papeterie", "Paper mill", "Age 4: a vat of white pulp, a screw press, white sheets drying on racks, reams of paper."),
+  later("relieur", "Bookbinder", "Age 4: a giant open book on a table before a half-timbered workshop, piles of books."),
+  later("lavoir_sable", "Sand washer", "Age 4: a sloping sluice of water, a round sieve, heaps of yellow sand."),
+  later("saunerie", "Salt works", "Age 4: square pans of brine, a steaming boiler, white cones of salt."),
+  later("verrerie", "Glassworks", "Age 4: a dome furnace, a ball of hot glass on its pipe, racks of blue-green glass."),
+  later("acierie", "Steelworks", "Age 4: a tall banded furnace, two bellows, a glowing gutter, stacks of steel bars."),
+  later("moulin_vent", "Windmill", "Age 4: a white tower with four turning sails of cloth, sacks of flour."),
+  later("observatoire", "Observatory", "Age 4: a round stone tower, a copper dome with its slit and a brass telescope."),
+  later("poulieur", "Pulley maker", "Age 5: a gantry with two pulley wheels lifting a crate, rows of pulleys."),
+  later("boussolier", "Compass maker", "Age 5: a giant compass on a round table, small brass compasses."),
+  later("caisserie", "Crate maker", "Age 5: a tower of crates, an open one with straw, a plank and a saw."),
+  later("cartographe", "Cartographer", "Age 5: a huge sea chart on a sloping table, a globe, rolled charts."),
+  later("fromagerie", "Dairy", "Age 5: a stone cheese house, big yellow cheese wheels, milk churns."),
+  later("verger", "Orchard", "Age 5: four fruit trees, a low fence, baskets of fruit."),
+  later("conserverie_gres", "Preserve works", "Age 5: huge stoneware jars, a steaming copper cauldron, sealed pots."),
+  later("entrepot_tri", "Sorting warehouse", "Age 5: a hall under striped sailcloth, four bins of sorted goods."),
+  later("port", "Port", "Age 5: a stone quay, a plank pier, a treadwheel crane and a boat."),
+  later("caravanserail", "Caravanserai", "Age 5: a walled court with a gate, tents, a well, two camels and a cart."),
+  later("tour_guet", "Watchtower", "Age 5: a timber tower with a ladder, a platform, a brazier and a flag."),
+  later("phare", "Lighthouse", "Age 5: rocks, a banded tower, a glass lantern with its lamp."),
+  later("epave_piece", "Capsule part", "A piece of the capsule half buried."),
+  later("ruine", "Ruin", "Broken stone columns and a fallen one, an old relic."),
+  later("grotte", "Grotto", "A mound of rocks with a dark mouth, an old relic."),
+  later("mur_age1", "Stake wall", "Decoration wall, age 1: pointed stakes."),
+  later("mur_age2", "Log wall", "Decoration wall, age 2: logs between posts."),
+  later("mur_age3", "Timber wall", "Decoration wall, age 3: plaster, beams, tiles."),
+  later("mur_age4", "Stone wall", "Decoration wall, age 4: cut stone and battlements."),
+  later("mur_age5", "Caravan wall", "Decoration wall, age 5: ochre adobe and pennants."),
 ];
 
 /** Tout ce que `placeable` lit : les configs, les looks et les kits (les mêmes formes que les fichiers de papa). */

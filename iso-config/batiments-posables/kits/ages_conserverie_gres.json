@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "ages",
+  "style": "lowpoly",
+  "description": "Age 5: huge stoneware jars, a steaming copper cauldron, sealed pots.",
+  "palette": {},
+  "params": {
+    "piece": "conserverie_gres"
+  }
+}
