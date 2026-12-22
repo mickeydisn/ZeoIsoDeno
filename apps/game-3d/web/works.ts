@@ -23,6 +23,7 @@ import { footprint, footprintSize, placeable, PLACEABLES } from "@iso-game/3d/pl
 import type { Scene3D } from "@iso-game/3d/scene.ts";
 import { PALETTE } from "@iso-game/3d/look/palette.ts";
 import { colorOf } from "../../../libs/web/gameUi/icons.ts";
+import { CAPSULE_SMOKE } from "@iso-engine/asset/voxelBuilding/kits/camp_capsule.ts";
 import { type Box, type Disc, pushOut, type Solids } from "@iso-game/3d/solids.ts";
 import { pathStrength } from "../../../libs/web/gameUi/trails.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
@@ -308,8 +309,10 @@ export class Works {
       const g = this.groundOf(p.cells);
       if (!g) continue; // its ground is not loaded yet: next time
       if (old) this.drop(p.id, old);
-      const m = p.built
-        ? placeable(model, { x: 0, y: 0, r: p.r, seed: p.id, fill })
+      // a wreck is never "built": it has its own drawing, not the building site's
+      const wreck = def.salvage && PLACEABLES.some((q) => q.id === def.id) ? def.id : null;
+      const m = p.built || wreck
+        ? placeable(wreck ?? model, { x: 0, y: 0, r: p.r, seed: p.id, fill })
         : placeable("chantier", { x: 0, y: 0, r: 0, seed: p.id, fill, size: footprintSize(model).w });
       const mesh = new THREE.Mesh(geometryOf(m), this.scene.realMaterial);
       mesh.position.set(p.cells[0].x + 0.5, g.y + 0.03 + g.slope * 0.35, p.cells[0].y + 0.5);
@@ -320,6 +323,10 @@ export class Works {
       const fires: Fire[] = [];
       for (let i = 0; i < m.fires.length; i += 4) {
         fires.push({ x: mesh.position.x + m.fires[i], y: g.y + m.fires[i + 1], z: mesh.position.z + m.fires[i + 2], size: m.fires[i + 3] });
+      }
+      if (wreck === "capsule") {
+        const [x, y, z] = CAPSULE_SMOKE; // from the centre of its 2 x 2 cells, z up
+        fires.push({ x: mesh.position.x + 0.5 + x, y: mesh.position.y + z, z: mesh.position.z + 0.5 + y, size: 0.5, smoke: true });
       }
       this.shown.set(p.id, { key, mesh, fires });
       changed = true;
@@ -425,7 +432,7 @@ export class Works {
     const want = new Map<number, { look: NonNullable<ReturnType<typeof lookOf>>; key: string }>();
     for (const f of flows(s, rules).buildings) {
       const look = lookOf(f, rules.builds.find((d) => d.id === f.build), rules);
-      let mood = look;
+      let mood = rules.builds.find((d) => d.id === f.build)?.salvage ? null : look; // no flag on a wreck
       // un bâtiment bâti sans chemin qui le touche : fanion jaune (l'info-bulle dit « aucun chemin »)
       const placed = s.placed.find((p) => p.id === f.id), def = rules.builds.find((d) => d.id === f.build);
       if (!mood && placed?.built && (def?.role === "home" || def?.role === "depot") && !touches(placed.cells, (c) => !!s.paths[tileKey(c.x, c.y)])) mood = { mood: "wait", item: null };

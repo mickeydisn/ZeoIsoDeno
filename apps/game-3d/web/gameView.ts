@@ -43,7 +43,7 @@ import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
 import { type Aim, Aiming } from "./aiming.ts";
 import { GuideSpot } from "./guideSpot.ts";
 import { RouteTool } from "./routeTool.ts";
-import { Tips } from "./tips.ts";
+import { Tips, siteText } from "./tips.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
 import { paceAt } from "@iso-engine/game/roads.ts";
 
@@ -662,7 +662,7 @@ export class GameView {
     else this.tips.plant(dt, rules, s, hud, pl.view === "top");
     if (!over && !this.tool) {
       const site = this.site();
-      if (site && !this.aim.plant) hud.prompt(keyText("ui_site", say(rules, "ui_site", { n: Math.round(site.progress * 100) }), { n: Math.round(site.progress * 100) }));
+      if (site && !this.aim.plant) hud.prompt(siteText(rules, site));
       else if (pl.view !== "top" && this.aim.plant) hud.prompt(`${plantName(rules, this.aim.plant.sheet, this.aim.plant.label)} · ${keyName("recolter")}`);
       else hud.prompt("");
     } else hud.prompt("");
@@ -699,8 +699,13 @@ export class GameView {
   private clearTheWay(): void {
     const pl = this.scene.player, top = pl.view === "top", a = this.tool ? this.aim.point : null;
     this.world.setSee(0, pl.pos.x, pl.pos.y + 0.6, pl.pos.z, top ? 1.7 : 0);
+    // without a tool, the second opening is for the wreck: no crown hides the capsule
+    const wreck = a ? null : this.session?.state.placed.find((p) => this.rules?.builds.find((b) => b.id === p.build)?.salvage);
     if (a) this.world.setSee(1, a.x, a.y + 0.3, a.z, top ? 2.6 : 0);
-    else this.world.setSee(1, 0, 0, 0, 0);
+    else if (wreck) {
+      const x = wreck.x + 1, z = wreck.y + 1;
+      this.world.setSee(1, x, (this.world.groundAt(x, z)?.y ?? 0) + 0.4, z, top ? 2.2 : 0);
+    } else this.world.setSee(1, 0, 0, 0, 0);
   }
 
   // ---------- the mouse and the keys ----------

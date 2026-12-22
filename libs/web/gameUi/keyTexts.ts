@@ -9,6 +9,7 @@ const TEXTS: Record<string, string> = {
   ui_build_help: "Clic : poser · {tourner} : tourner · Échap ou clic droit : annuler",
   ui_path_help2: "Glisser : tracer · {tourner} : autre coude · Maj : ligne droite · Clic droit glissé : effacer · Échap : annuler",
   ui_site: "Tiens le clic sur le chantier pour bâtir ({n} %)",
+  ui_wreck: "Tiens le clic sur la capsule pour la fouiller ({n} %)",
   ui_slot_empty: "Case {n} vide : Maj + son chiffre y range ce que tu tiens.",
   quest_help_crafted: "Touche {sac} : ouvre le sac, puis clique sur Fabriquer.",
   quest_help_built: "Touche {construire} : choisis le bâtiment, clique pour le poser, puis tiens le clic dessus pour le bâtir.",

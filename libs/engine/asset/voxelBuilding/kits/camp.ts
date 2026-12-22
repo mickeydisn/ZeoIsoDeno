@@ -10,6 +10,7 @@
  *   fibre_post    poste de fibres (claie jaune paille)          2 × 2
  *   totem         mât sculpté et peint                          2 × 2
  *   site          chantier : piquets bleus et corde (`span` cases, `fill` = avancement en %)
+ *   capsule       la capsule écrasée du départ (camp_capsule.ts)  2 × 2
  *   log_seats, basket, quern, spear_rack : petits objets de décor autour des huttes
  * Tout reste DANS l'emprise : rien ne dépasse de la grille où le joueur pose.
  * Repère : x vers l'est, y vers le sud, z vers le haut ; l'origine est le centre de l'emprise.
@@ -22,6 +23,7 @@ import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { bentStick } from "./hut.ts";
 import { earthHull } from "./dessin_outils.ts";
+import { capsule } from "./camp_capsule.ts";
 
 export const CAMP_DEFAULTS: ParamTree = {
   piece: "stone_slab",
@@ -406,7 +408,7 @@ function spearRack(p: ParamTree, rng: Rng): Primitive[] {
 
 const PIECES: Record<string, (p: ParamTree, rng: Rng) => Primitive[]> = {
   stone_slab: stoneSlab, fire_ring: fireRing, wood_pile: woodPile, gather_post: gatherPost, stone_post: stonePost, fibre_post: fibrePost,
-  totem, site, log_seats: logSeats, basket, quern, spear_rack: spearRack,
+  totem, site, log_seats: logSeats, basket, quern, spear_rack: spearRack, capsule,
 };
 
 /** Les noms des pièces que le kit sait dessiner. */
@@ -427,12 +429,17 @@ export const camp: BuildingArchetype = {
     paintRed: "#9c3f26", paintOchre: "#b9873c", paintCream: "#f2ebd8", paintBlack: "#2a2220", paintBlue: "#4c6b73",
     stake: "#5aa9ff", stakeTop: "#d6e9ff", ropeBlue: "#5aa9ff", ropeGhost: "#9fc4ec",
     wicker: "#c9a45a", wickerDark: "#8d6e34", berry: "#d9534f",
+    // the crashed capsule
+    hull: "#a9aaa4", dent: "#7b7c76", seam: "#55564f", stripe: "#a4602f", shield: "#3b312a", soot: "#4b433c",
+    glass: "#24404f", glassHi: "#b4c9cf", inside: "#15100d", scorch: "#4b3a2a", scorchDark: "#2d231b", dirt: "#74593e",
   },
   materials: {
     earth: "plain", earthLight: "plain", stone: "rock", stoneTop: "rock", stoneDark: "rock", flint: "rock", ash: "rock",
     ember: "plain", fire: "fire", flame: "fire", log: "bark", logCut: "wood", wood: "bark", woodB: "bark", woodDark: "bark", woodCut: "wood",
     pole: "bark", polePale: "bark", rope: "plain", cloth: "plain", fibre: "thatch", fibreB: "thatch",
     stake: "wood", stakeTop: "plain", ropeBlue: "plain", ropeGhost: "plain",
+    hull: "plain", dent: "plain", seam: "plain", stripe: "paint", shield: "plain", soot: "plain",
+    glass: "glass", glassHi: "plain", inside: "plain", scorch: "soil", scorchDark: "soil", dirt: "soil",
   },
   generate(params: ParamTree, _shape: TileShape, ctx: KitContext): Primitive[] {
     const name = String(params.piece ?? "stone_slab");
