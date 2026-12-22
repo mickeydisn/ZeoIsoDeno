@@ -101,5 +101,5 @@ Lines added and removed since your first commit. The new files are not listed he
   the adapter in `player/`). Hosting: `apps/home/.agent/doc/hosting.md`. Trials: `essai/joueur.ts`, `essai/grande-ville.ts`.
 - Placing: eye on the ground (water, slope, rocks refuse) and a warning when no path is near (`libs/engine/game/placeAdvice.ts`).
   Key N on a building takes the same one in hand; once placed, the path to it draws itself (`libs/web/gameUi/build/extend.ts`).
-- The wall (`mur`) is drawn in the style of the current age (`libs/web/gameUi/build/eraLook.ts`). Still one look for all
-  ages: paths (their style is a setting), decorations, the picture of the wall in the build menu (age 1), walls after age 5.
+- The wall, bench, fountain and lamp change model along the ages (`libs/web/gameUi/build/eraLook.ts`); a placed one keeps
+  the age it was built in (`Placed.age`). Paved paths are dark asphalt from age 9. The 2D page keeps the player's place.

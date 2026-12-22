@@ -47,7 +47,11 @@ try {
   await has("Nouvelle partie");
   const title = (performance.now() - t) / 1000;
   await p.screenshot({ path: `${out}/1-titre.png` as any });
-  c.check("title screen", title < 8, `${title.toFixed(1)} s`);
+  c.check("title screen", title < 5, `${title.toFixed(1)} s`);
+  // where the start goes: the script, then the world behind the title
+  const marks = await p.evaluate(() => Object.fromEntries(performance.getEntriesByType("resource").map((e: any) => [e.name.split("/").pop(), Math.round(e.responseEnd)])));
+  await p.waitForFunction(() => document.documentElement.classList.contains("jeu-pret"), { timeout: 90000, polling: 200 });
+  console.log("loaded (ms after the page asked):", JSON.stringify(marks), "world drawn at", ((performance.now() - t) / 1000).toFixed(1), "s");
   t = performance.now();
   await click("Nouvelle partie");
   await has("Partie normale");
