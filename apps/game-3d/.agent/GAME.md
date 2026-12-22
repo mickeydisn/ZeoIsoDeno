@@ -103,3 +103,19 @@ Lines added and removed since your first commit. The new files are not listed he
   Key N on a building takes the same one in hand; once placed, the path to it draws itself (`libs/web/gameUi/build/extend.ts`).
 - The wall (`mur`) is drawn in the style of the current age (`libs/web/gameUi/build/eraLook.ts`). Still one look for all
   ages: paths (their style is a setting), decorations, the picture of the wall in the build menu (age 1), walls after age 5.
+
+## Sounds (the Atelier de sons)
+
+- **One file per sound** in `iso-config/game-sounds/<name>.json` (config domain `game-sounds`):
+  `{ "level": "gesture", "variants": 4, "gain": 0, "rate": 22050, "recipe": { ... } }`. `recipe` is exactly what the
+  Atelier page exports. `level` (`menu`, `step`, `gesture`, `machine`, `ambient`, `loud`) sets the loudness, so a new
+  recipe sits right at once; `gain` trims it (-12 to 12 dB); `variants` (1 to 5) are draws of the same recipe;
+  a recipe with `boucle` loops; `rate` 32000 for bright sounds. Music stays in `sound/scores.ts`.
+- **Change a sound**: export it from the Atelier, paste it over `recipe`, then
+  `deno test -A --no-lock libs/web/gameUi/tests/atelier_test.ts` and listen on `/game-3d/sons.html`.
+- **Add a sound**: the JSON file, its name in `sound/catalog.ts` (`RENDER_ORDER`, and `LOOP_NAMES` for a loop), for a
+  short one its name and fallback bip in `sound/effects.ts`, then who plays it (`sound/player.ts`, `sound/scene.ts`,
+  `web/soundScape.ts`). A module of his own (`mes-modules.js`): see `sound/atelier/README.md`.
+- **How it plays**: `web/soundWorker.ts` computes all sounds once the world is entered; until one is ready the old bip
+  plays. At most 24 sounds at once, 3 of the same, pitch within 4 % (tunes keep theirs).
+
