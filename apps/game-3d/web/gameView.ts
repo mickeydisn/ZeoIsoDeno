@@ -167,6 +167,8 @@ export class GameView {
       // les cases d'eau : un chemin y devient un pont de rondins (la règle `path` le compte)
       water: (tiles) => tiles.filter((t) => this.works.groundOf([t])?.dry === false),
       amount: (x, y) => this.world.oreAt(x, y),
+      // rule tiles are centred half a tile further in 3D
+      navigable: (tiles) => tiles.filter((t) => this.world.wetTile(t.x, t.y)),
     };
     this.tips = new Tips(this.world, this.works, this.aiming, this.view);
     this.ready = this.loadRules();

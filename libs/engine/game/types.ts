@@ -703,6 +703,8 @@ export interface WorldView {
   blocked?(cells: Point[]): string | null;
   /** The tiles among `tiles` that are water (a path there needs the bridge research). */
   water?(tiles: Point[]): Point[];
+  /** The tiles among `tiles` a boat can sail, anywhere on the map (waterway.ts). */
+  navigable?(tiles: Point[]): Point[];
 }
 
 // ---------- actions and events ----------
