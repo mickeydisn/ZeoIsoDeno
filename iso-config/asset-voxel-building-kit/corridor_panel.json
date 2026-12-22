@@ -8,7 +8,10 @@
     "timber": { "band": "#7a5636", "base": "#5b4330", "door": "#5a3c26", "floor": "#7d6450", "glass": "#34404a", "panel": "#3b3a3a", "pipe": "#7d6a58", "post": "#6e5035", "roof": "#8c6844", "roofBase": "#6e5035", "trim": "#8c6844", "wall": "#b98a5a" },
     "colony": { "band": "#2f9e98", "base": "#7d8a93", "door": "#6c7a84", "floor": "#9aa6ae", "glass": "#1f4a5a", "panel": "#244a5c", "pipe": "#93a1aa", "post": "#cfd6db", "roof": "#eef1f3", "roofBase": "#c9d1d6", "trim": "#b7c1c8", "wall": "#e4e7ea" },
     "frontier": { "band": "#c45a2b", "base": "#4f3d32", "door": "#5a4334", "floor": "#6b5547", "glass": "#2f3236", "panel": "#3a3430", "pipe": "#6b5547", "post": "#7a5a46", "roof": "#8f6b55", "roofBase": "#7a5a46", "trim": "#8a6650", "wall": "#a7795a" },
-    "stone": { "band": "#8d877c", "base": "#6d685f", "door": "#5b4a3a", "floor": "#7c776e", "glass": "#2c333b", "panel": "#3d434b", "pipe": "#7c776e", "post": "#a59f93", "roof": "#9a9488", "roofBase": "#6d685f", "trim": "#9a9488", "wall": "#b8b2a6" }
+    "stone": { "band": "#8d877c", "base": "#6d685f", "door": "#5b4a3a", "floor": "#7c776e", "glass": "#2c333b", "panel": "#3d434b", "pipe": "#7c776e", "post": "#a59f93", "roof": "#9a9488", "roofBase": "#6d685f", "trim": "#9a9488", "wall": "#b8b2a6" },
+    "solar": { "band": "#e8b62c", "base": "#8a7a55", "door": "#8c6a3a", "floor": "#8a7a55", "glass": "#2d4a66", "panel": "#1f3a63", "pipe": "#a89a76", "post": "#d8cba6", "roof": "#d9c690", "roofBase": "#a8925c", "trim": "#cdbf98", "wall": "#efe6cf" },
+    "glass": { "band": "#4aa8d8", "base": "#5f7f95", "door": "#4d7894", "floor": "#5f7f95", "glass": "#3f8fc0", "panel": "#2a5f80", "pipe": "#8fb4c8", "post": "#eef7fb", "roof": "#9fd4ea", "roofBase": "#6fa9c4", "trim": "#a9cfe0", "wall": "#d6ecf5" },
+    "hazard": { "band": "#e8b81e", "base": "#38342f", "door": "#c4541f", "floor": "#38342f", "glass": "#2a2c2e", "panel": "#e8b81e", "pipe": "#8a4a2a", "post": "#c4541f", "roof": "#4a4641", "roofBase": "#332f2b", "trim": "#57524b", "wall": "#6f6a62" }
   },
   "params": {}
 }

@@ -18,6 +18,10 @@ import { OrdersUi } from "./ordersWindow.ts";
 import { ResearchUi } from "./researchWindow.ts";
 import { saveKey } from "./session.ts";
 import { freeStore } from "./freePlay.ts";
+import { newGameScreen } from "./start/newGameScreen.ts";
+import { readLook, writeLook } from "./start/heroLook.ts";
+import { whereIWas } from "./start/summary.ts";
+import { showProblem } from "./start/errorScreen.ts";
 import { AUTO_SLOTS, autoKey, checkSave, FILE_MAX, fileName, listAuto } from "./saves.ts";
 import {
   ACTIONS, autoQuality, FIXED_KEYS, defaultSettings, describeQuality, keyLabel, actionOf, AZERTY, capture, type Layout, KEY_GROUPS, useKeys, useLayout, keyWarnings, LIMITS, loadSettings, QUALITIES, type Quality,
@@ -178,6 +182,9 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
     const s = savedGame();
     const minutes = s ? Math.max(1, Math.round(s.time / 60)) : 0;
     titleMeta.textContent = s ? `Partie en cours : ${minutes} min de jeu, âge ${s.age}, ${s.citizens.length} habitant${s.citizens.length > 1 ? "s" : ""}.` : "Aucune partie gardée dans ce navigateur.";
+    const where = s && jeu.rules ? whereIWas(s, jeu.rules, readLook(store, worldId()).name) : [];
+    if (where.length) titleMeta.replaceChildren(...where.map((line) => h("span", { class: "ng-where" }, line, h("br", {}))));
+    if (!s && store.getItem(saveKey(worldId()))) showProblem("save", "", document.body, store);
     titleMenu.replaceChildren(
       btn("Continuer", () => (jeu.setFree(false), play()), "big primary"),
       titleMeta,
@@ -209,13 +216,35 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
   }
 
   function askNew(exists: boolean): void {
-    if (!exists && (!jeu.session || jeu.free)) return beginStory();
+    if (!exists && (!jeu.session || jeu.free)) return openSetup();
     titleMenu.replaceChildren(
       h("p", { class: "zm-ask" }, "Effacer la partie en cours et recommencer ?"),
-      btn("Oui, recommencer", () => beginStory(), "big danger"),
+      btn("Oui, recommencer", () => openSetup(), "big danger"),
       btn("Non, garder ma partie", () => showTitle(), "big primary"),
     );
     titleMenu.querySelector<HTMLElement>(".primary")?.focus({ preventScroll: true });
+  }
+
+  // ---------- new game: difficulty and character ----------
+
+  const setup = h("div", { class: "zm-layer zm-dim ng-layer", hidden: true });
+  root.append(setup);
+  function openSetup(): void {
+    setup.replaceChildren(newGameScreen({
+      difficulties: jeu.rules?.difficulties ?? [],
+      look: readLook(store, worldId()),
+      bodies: jeu.bodies,
+      back: () => (setup.hidden = true, showTitle()),
+      done: (choice) => {
+        setup.hidden = true;
+        writeLook(store, worldId(), choice.look);
+        jeu.prepare(choice);
+        beginStory();
+      },
+    }));
+    setup.hidden = false;
+    title.hidden = true;
+    setup.querySelector<HTMLElement>(".ng-go")?.focus({ preventScroll: true });
   }
 
   /** Entre dans le jeu (la partie gardée, ou la partie neuve du nouveau monde). */
@@ -512,7 +541,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
       ...(refused ? [h("p", { class: "zs-alert" }, refused)] : []),
       ...(clashes ? [h("p", { class: "zs-alert" }, `${clashes} touches en conflit : elles sont marquées en dessous.`)] : []),
       ...KEY_GROUPS.flatMap((g) => [h("h4", {}, g), ...ACTIONS.filter((a) => a.group === g).map(row)]),
-      h("p", { class: "zs-note" }, "Fixes : Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom). M est réservée à la carte."),
+      h("p", { class: "zs-note" }, "Fixes : Échap (pause, fermer), flèches (marcher), souris (clic : récolter, bâtir, poser ; droit : retirer ; molette : zoom), M (la carte), L (le livre)."),
     );
   }
 

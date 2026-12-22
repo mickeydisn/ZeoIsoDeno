@@ -10,7 +10,7 @@
  */
 import { ARCHETYPES as ENV_ARCHETYPES } from "../../asset/voxelEnv/archetypes.ts";
 import { hashName, mergeParams, pick, sub, subRng } from "../../asset/voxelEnv/params.ts";
-import { facesToMesh, hexColor, MISSING_COLOR, modelFaces } from "../../asset/voxelEnv/stylize.ts";
+import { facesToMesh, hexColor, MISSING_COLOR, modelFaces, splitTone, toneColor } from "../../asset/voxelEnv/stylize.ts";
 import type { EnvMesh, ModelConf } from "../../asset/voxelEnv/types.ts";
 import type { BuildingConfig, TileDef } from "../building/types.ts";
 import { BUILDING_ARCHETYPES } from "./archetypes.ts";
@@ -107,7 +107,10 @@ function roleColors(plan: TilePlan, envModels: Record<string, ModelConf>, scheme
       const conf = envModels[model];
       hex = conf?.palette[r] ?? ENV_ARCHETYPES.get(conf?.archetype ?? "")?.palette[r] ?? MISSING_COLOR;
     }
-    cache.set(role, c = hexColor(hex ?? MISSING_COLOR));
+    // "role^-2": the colour of "role" two tone steps darker (kits shade their hollows with it)
+    const [base, tone] = splitTone(role);
+    if (!hex && base !== role) hex = palette[base]; // "role^0" too: a hand-set neutral tone
+    cache.set(role, c = toneColor(hexColor(hex ?? MISSING_COLOR), hex && !palette[role] ? tone : 0));
     return c;
   };
 }
@@ -138,8 +141,9 @@ export function tileFaces(
     const z = f.pts.reduce((s, p) => s + p[2], 0) / f.pts.length;
     const k = (1 - ao * (1 - Math.max(0, Math.min(1, z)))) * (1 + jitter * (rng() * 2 - 1));
     const face: ColoredFace = { pts: f.pts, color: [base[0] * k, base[1] * k, base[2] * k] as Vec3 };
-    const material = f.role.startsWith("env.") ? envMaterial(f.role) : plan.kit.materials?.[f.role] ?? arch.materials?.[f.role];
+    const material = f.role.startsWith("env.") ? envMaterial(f.role) : plan.kit.materials?.[splitTone(f.role)[0]] ?? arch.materials?.[splitTone(f.role)[0]];
     if (material) face.material = material;
+    if (f.part) face.part = f.part;
     return face;
   });
 }

@@ -13,6 +13,7 @@
 import { isObject } from "../core/json.ts";
 import { PATH_KINDS } from "./roads.ts";
 import { checkMachineLinks, checkMachines, checkMachineSettings } from "./rulesMachines.ts";
+import { checkPlanetRules } from "./planetRules.ts";
 import { checkWorldRules } from "./worldRules.ts";
 import {
   type AgeDef,
@@ -40,7 +41,7 @@ import { lifeRules, lifeSettings } from "./lifeRules.ts";
 export const RULES_VERSION = 1;
 
 /** The fields of a rules file, in the order they are written. */
-export const RULES_KEYS = ["version", "description", "age", "ages", "settings", "items", "recipes", "harvest", "builds", "objectives", "unlocks", "orders", "texts", "start", "biomes", "parts", "relics", "neighbours", "links", "townLevels", "launch", "difficulties", "weather", "prefabs"] as const;
+export const RULES_KEYS = ["version", "description", "age", "ages", "settings", "items", "recipes", "harvest", "builds", "objectives", "unlocks", "orders", "texts", "start", "biomes", "parts", "relics", "neighbours", "links", "townLevels", "launch", "planets", "travel", "difficulties", "weather", "prefabs"] as const;
 
 /** Every code the game can show, so a file that forgets one is reported. */
 export const REQUIRED_TEXTS: readonly string[] = [
@@ -317,6 +318,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       const ex: ExtractorDef = {
         item,
         perMin: r.num(x.perMin, `${w}.extractor.perMin`, 6, 0.1, 10000),
+        ...(x.regrowPerMin !== undefined ? { regrowPerMin: r.num(x.regrowPerMin, `${w}.extractor.regrowPerMin`, 4, 0.1, 10000) } : {}),
         need: Math.floor(r.num(x.need, `${w}.extractor.need`, 1, 0, 1000)),
         radius: r.num(x.radius, `${w}.extractor.radius`, 5, 1, 100),
         ...(x.vein !== undefined ? { vein: r.str(x.vein, `${w}.extractor.vein`) } : {}),
@@ -570,7 +572,6 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
     if (e.next !== undefined) o.next = r.str(e.next, `${w}.next`);
     rules.objectives.push(o);
   });
-  checkChains(r, rules.objectives);
 
   // orders of the capsule (optional)
   if (src.orders !== undefined) {
@@ -644,6 +645,8 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   if (oreOf.size && !("ore_unknown" in rules.texts)) r.bad("texts.ore_unknown", "missing (some research opens an ore)");
 
   checkWorldRules(r, src, rules, itemIds); // World systems, before the dead-end guard (parts)
+  checkPlanetRules(r, src, rules, itemIds);
+  for (const planet of new Set(rules.objectives.map((o) => o.planet))) checkChains(r, rules.objectives.filter((o) => o.planet === planet));
   lifeRules(r, src, rules);
   checkNoDeadEnd(r, rules);
   checkKnowledgeCircle(r, rules);
@@ -750,7 +753,7 @@ function checkChains(r: Reader, objectives: ObjectiveDef[]) {
 function checkNoDeadEnd(r: Reader, rules: Rules) {
   const renewable = new Set<string>();
   // an ore deposit (`vox_ore_*`) never grows back, but the map scatters deposits without end: the next one is farther away, never missing
-  for (const h of rules.harvest) if (h.gives && (h.regrow !== null || h.label?.startsWith("vox_ore_"))) renewable.add(h.gives.id);
+  for (const h of [...rules.harvest, ...(rules.planets ?? []).flatMap((p) => p.harvest ?? [])]) if (h.gives && (h.regrow !== null || h.label?.startsWith("vox_ore_"))) renewable.add(h.gives.id);
   // a part of the capsule is found on the map, once
   for (const p of rules.parts ?? []) renewable.add(p.item);
   // and the villages and the second towns bring theirs for ever
@@ -965,6 +968,8 @@ export function formatRules(rules: Rules): string {
       scout: b.scout,
       trader: b.trader,
       light: b.light,
+      planet: b.planet,
+      flag: b.flag,
     })),
     objectives: rules.objectives,
     unlocks: rules.unlocks,
@@ -979,6 +984,8 @@ export function formatRules(rules: Rules): string {
     links: rules.links,
     townLevels: rules.townLevels,
     launch: rules.launch,
+    planets: rules.planets,
+    travel: rules.travel,
     difficulties: rules.difficulties,
     weather: rules.weather,
     prefabs: rules.prefabs,

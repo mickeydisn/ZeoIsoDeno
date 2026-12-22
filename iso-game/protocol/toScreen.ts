@@ -6,7 +6,8 @@
  * implements `ScreenHandlers<…>` (apps/game-iso/web/js/screen/): an event
  * with no handler is a type error there.
  */
-import type { ItemsBox, Potion, TileInfo } from "./types.ts";
+import type { Inventory, ItemsBox, Potion, TileInfo } from "./types.ts";
+import type { Inspected } from "./types.ts";
 import type { PackedRegion } from "@iso-engine/world/view.ts";
 
 export interface AssetGroup {
@@ -77,6 +78,14 @@ export interface ToScreen {
   itemsBoxPicked: { box: ItemsBox };
   itemsBoxOverlayOpen: { box: ItemsBox };
   itemsBoxCleared: Record<never, never>;
+  /** The player's bag, after anything changed it. */
+  bagChanged: { bag: Inventory };
+  /** A new day started (also the answer to `setClock`). */
+  newDay: { day: number; hour: number; time: number; text: string };
+  /** Tap with no tool: what is on the tile. */
+  inspected: { found: Inspected };
+  /** Something failed in the worker: the page shows it. */
+  gameError: { message: string };
   /** The headless view is started: the world, and how its saves behave. */
   worldReady: { world: string; autoSync: boolean; pending: number };
   /** The tiles of the watched region, packed, with its buildings and cities. */

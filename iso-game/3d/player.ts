@@ -13,6 +13,7 @@ import { PLAYBACK, STICK_PRESETS } from "../../libs/3d/character/constants.ts";
 import type { Pose } from "../../libs/3d/character/types.ts";
 import { type Character, disposeCharacter, makeCharacter } from "./actors.ts";
 import { TopView } from "./topview.ts";
+import { Splash } from "./splash.ts";
 
 /** "top": the game view (see game/topview.ts). */
 export type View = "first" | "third" | "top";
@@ -66,6 +67,8 @@ const NEAR = 1.6;
 const ZOOM = 0.002;
 /** Wheel pixels past the farthest camera before the satellite view. */
 const PUSH = 250;
+/** Walking speed in shallow water, as a share; seconds from one view to the other. */
+const WADE_PACE = 0.55, EYES_TIME = 0.35;
 /** Eye height in first person, share of the character's height. */
 const EYE = 0.9;
 /** Standing still: a calm Idle; every GESTURE_EVERY seconds (8 to 20, drawn each time) a small gesture lasting GESTURE_TIME. */
@@ -77,9 +80,15 @@ export const BODY = 0.17;
 
 /** From above, people are drawn this much larger than the world, so that they are read at a glance. */
 const TOP_GROWN = 1.8;
-type Ground = (x: number, z: number) => { y: number; dry: boolean } | null;
+type Ground = (x: number, z: number) => { y: number; dry: boolean; wade?: boolean } | null;
 
 export class Player {
+  /** In shallow water: slower, and it splashes. */
+  wading = false;
+  readonly splash = new Splash();
+  /** 0 third person, 1 first: the wheel passes from one to the other without a jump. */
+  private eyes = 0;
+  private placedAt = 0;
   /** How much faster the ground underfoot is walked (a path). */
   pace = 1;
   readonly group = new THREE.Group();
@@ -243,7 +252,7 @@ export class Player {
       const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw);
       const len = Math.hypot(fwd, side);
       const dx = (fx * fwd - fz * side) / len, dz = (fz * fwd + fx * side) / len;
-      const step = this.opts.speed * this.pace * (running ? this.opts.run : 1) * dt;
+      const step = this.opts.speed * this.pace * (running ? this.opts.run : 1) * (this.wading ? WADE_PACE : 1) * dt;
       // whole move, else along one axis only: the player slides along walls and shores
       moving = this.tryMove(dx * step, dz * step, ground) || this.tryMove(dx * step, 0, ground) ||
         this.tryMove(0, dz * step, ground) ||
@@ -272,6 +281,8 @@ export class Player {
         this.onGround = true;
       } else this.onGround = false;
     }
+    this.wading = !!under?.wade && this.onGround;
+    this.splash.update(dt, this.pos, this.wading && moving);
     this.animate(dt, moving, running);
   }
 
@@ -298,7 +309,7 @@ export class Player {
     const { x, z } = pushOut(this.solids(this.pos.x, this.pos.z), this.pos.x + dx, this.pos.z + dz, BODY);
     if (Math.hypot(x - this.pos.x, z - this.pos.z) < Math.hypot(dx, dz) * 0.25) return false;
     const g = ground(x, z);
-    if (!g || !g.dry || g.y - this.pos.y > this.opts.step * this.opts.size) return false;
+    if (!g || !(g.dry || g.wade) || g.y - this.pos.y > this.opts.step * this.opts.size) return false;
     this.pos.x = x;
     this.pos.z = z;
     return true;
@@ -343,7 +354,7 @@ export class Player {
     c.root.position.set(this.pos.x, (Number.isNaN(this.pos.y) ? 0 : this.pos.y) - c.feet * this.drawnSize, this.pos.z);
     c.tick(dt); // the cape follows the move
     // in first person the camera is in the head: the body is not drawn
-    c.root.visible = this.view !== "first" && this.landed;
+    c.root.visible = !(this.view === "first" && this.eyes > 0.7) && this.landed;
   }
 
   /** The camera where the player looks from, `ground` keeps it above the terrain. */
@@ -368,16 +379,18 @@ export class Player {
       camera.near = 0.05;
       camera.updateProjectionMatrix();
     }
-    if (this.view === "first") {
-      camera.position.set(this.pos.x, y + h * EYE, this.pos.z);
-      camera.lookAt(camera.position.clone().add(dir));
-    } else {
-      const head = new THREE.Vector3(this.pos.x, y + h * 0.75, this.pos.z);
-      camera.position.copy(head).addScaledVector(dir, -this.dist * h);
-      const g = ground(camera.position.x, camera.position.z);
-      if (g) camera.position.y = Math.max(camera.position.y, g.y + h * 0.3);
-      camera.lookAt(head);
-    }
+    const now = performance.now() / 1000, dt = Math.min(0.1, now - this.placedAt);
+    this.placedAt = now;
+    const want = this.view === "first" ? 1 : 0;
+    this.eyes += Math.max(-dt / EYES_TIME, Math.min(dt / EYES_TIME, want - this.eyes));
+    const k = this.eyes * this.eyes * (3 - 2 * this.eyes);
+    const head = new THREE.Vector3(this.pos.x, y + h * 0.75, this.pos.z);
+    const eye = new THREE.Vector3(this.pos.x, y + h * EYE, this.pos.z);
+    camera.position.copy(head).addScaledVector(dir, -this.dist * h);
+    const g = ground(camera.position.x, camera.position.z);
+    if (g) camera.position.y = Math.max(camera.position.y, g.y + h * 0.3);
+    camera.position.lerp(eye, k);
+    camera.lookAt(head.lerp(eye.add(dir), k));
     if (camera.fov !== this.opts.fov) {
       camera.fov = this.opts.fov;
       camera.updateProjectionMatrix();

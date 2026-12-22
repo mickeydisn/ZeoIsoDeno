@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "building": "mine_cuivre",
+  "description": "Age 3: like the iron mine: a timbered shaft with a windlass, an orange heap of copper ore with green malachite (fill), ingots. 3 x 3.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "hameau_mine_cuivre",
+      "variants": 3,
+      "palette": {
+        "log": [
+          "#6c5539",
+          "#634d34",
+          "#765e41"
+        ],
+        "logB": [
+          "#5f4c35",
+          "#574630",
+          "#6c563c"
+        ],
+        "plank": [
+          "#7a5f3f",
+          "#6f5638",
+          "#866a46"
+        ],
+        "plankB": [
+          "#6a5136",
+          "#604a31",
+          "#745a3c"
+        ],
+        "wall": [
+          "#7a6040",
+          "#6e5638",
+          "#86694a"
+        ],
+        "roofWood": [
+          "#6e5236",
+          "#644b31",
+          "#795a3c"
+        ],
+        "roofWoodB": [
+          "#5e4630",
+          "#563f2a",
+          "#69503a"
+        ],
+        "thatch": [
+          "#7a6334",
+          "#836b38",
+          "#705b30"
+        ],
+        "thatchB": [
+          "#6a5428",
+          "#735c2c",
+          "#604d25"
+        ],
+        "straw": [
+          "#b4934d",
+          "#bd9d56",
+          "#aa8a45"
+        ],
+        "strawB": [
+          "#9e7e43",
+          "#a8884b",
+          "#93743b"
+        ],
+        "strawC": [
+          "#c6a763",
+          "#cfb06c",
+          "#bc9d59"
+        ],
+        "boulder": [
+          "#97835f",
+          "#a08c68",
+          "#8d7956"
+        ],
+        "boulderB": [
+          "#7d6850",
+          "#86715a",
+          "#735f48"
+        ],
+        "boulderC": [
+          "#aa987b",
+          "#b3a184",
+          "#9f8d70"
+        ],
+        "stone": [
+          "#8f908b",
+          "#9a9b95",
+          "#868883"
+        ],
+        "stoneTop": [
+          "#b4b4ac",
+          "#bdbcb3",
+          "#aaaca6"
+        ],
+        "tile": [
+          "#a4502c",
+          "#9a4a28",
+          "#b05a34"
+        ],
+        "tileB": [
+          "#8f4427",
+          "#853e23",
+          "#9b4c2d"
+        ],
+        "tileC": [
+          "#b26038",
+          "#a95a34",
+          "#bd6a40"
+        ],
+        "plaster": [
+          "#dcd2b9",
+          "#e2d9c2",
+          "#d3c8ad"
+        ],
+        "plasterB": [
+          "#cdc1a4",
+          "#d4c9ad",
+          "#c4b89a"
+        ],
+        "beam": [
+          "#3b2a1f",
+          "#35261c",
+          "#43311f"
+        ],
+        "beamB": [
+          "#4a3526",
+          "#42301f",
+          "#523b29"
+        ]
+      }
+    }
+  },
+  "tiles": {}
+}

@@ -1,7 +1,7 @@
 {
   "id": "cabane_a",
   "name": "Log cabin",
-  "description": "Age 2: a small log cabin with a plank roof and a stone chimney. 2 wide x 3 long, door to the north (turns by half turns only).",
+  "description": "Age 2: a small log cabin of round crossed logs under a thick straw roof (ridge east-west) with a grey stone chimney; door and window on the long south wall. 2 wide x 3 long (turns by half turns only).",
   "version": 3,
   "sizes": [
     {

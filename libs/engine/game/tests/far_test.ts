@@ -4,6 +4,7 @@
  *   deno test -A libs/engine/game/tests/far_test.ts
  */
 import { assert } from "@std/assert";
+import { limit } from "./calibrate.ts";
 import { newGame, reduce } from "../state.ts";
 import type { Citizen, GameState, Placed, Rules, WorldView } from "../types.ts";
 import { R } from "./hameau.ts";
@@ -64,5 +65,5 @@ Deno.test("banc : un pas avec 1000 habitants reste sous 6 ms", () => {
   for (let i = 0; i < steps; i++) s = reduce(s, { type: "tick", dt: 0.05 }, rules).state;
   const ms = (performance.now() - t0) / steps;
   console.log(`banc : ${s.citizens.length} habitants, ${s.placed.length} bâtiments, un pas = ${ms.toFixed(2)} ms`);
-  assert(ms < 6, `${ms} ms`);
+  assert(ms < limit(6), `${ms} ms`);
 });

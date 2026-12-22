@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "ages",
+  "style": "lowpoly",
+  "description": "Age 5: a gantry with two pulley wheels lifting a crate, rows of pulleys.",
+  "palette": {},
+  "params": {
+    "piece": "poulieur"
+  }
+}

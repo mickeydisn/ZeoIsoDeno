@@ -5,6 +5,8 @@ export type ItemsBoxType = "text";
 export type ItemsBoxContent = {
   text?: string;
   [key: string]: unknown;
+  /** Things a player can take from the box into the bag. */
+  items?: { id: string; n: number }[];
 };
 
 export type ItemsBox = {

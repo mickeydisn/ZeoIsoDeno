@@ -3,6 +3,7 @@
  * et où en est chaque recherche (découverte, en cours, possible, bloquée). Il se dessine à partir des
  * données : une recherche de plus dans le fichier de règles, et elle a sa carte.
  */
+import { autoText } from "./autoText.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { nameOf, unlockOf } from "@iso-engine/game/rules.ts";
 import type { GameState, Rules, Stack, UnlockDef } from "@iso-engine/game/types.ts";
@@ -114,6 +115,8 @@ export function cardStatus(
     const done = u.cost.reduce((n, c) => n + (run.fed[c.id] ?? 0), 0), need = u.cost.reduce((n, c) => n + c.n, 0);
     return { kind: "running", reason: "", missing, have, canStart: false, progress: need ? Math.min(1, (done + run.acc / Math.max(0.001, u.seconds)) / need) : 1 };
   }
+  // a production milestone comes by itself: never a button
+  if (u.auto) return { kind: "blocked", reason: autoText(u, s, rules), missing: [], have, canStart: false, progress: 0 };
   const first = (u.needs ?? []).find((n) => !s.unlocks.includes(n) && unlockOf(rules, n));
   if (first) {
     return { kind: "blocked", reason: say("needs_first", { name: u.name, need: unlockOf(rules, first)!.name }), missing, have, canStart: false, progress: 0 };

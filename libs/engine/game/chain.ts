@@ -163,6 +163,8 @@ export function chain(rules: Rules): ChainResult {
     get(p.item)?.sources.push({ kind: "hand", label: `${p.name} (à trouver)`, perMin: 0 });
     get(p.fixed)?.uses.push({ kind: "build", label: "La fusée", perMin: null, n: 1, ref: p.id });
   }
+  // ce que la fusée emporte sert à partir
+  for (const s of rules.launch?.needs ?? []) get(s.id)?.uses.push({ kind: "build", label: "La fusée", perMin: null, n: s.n, ref: "launch" });
   // sources : les graines laissées par un arbre coupé (une fois la recherche faite)
   for (const h of rules.harvest) {
     if (!h.gives || !h.bonus) continue;

@@ -6,7 +6,491 @@
     {
       "id": 5,
       "name": "Âge 5 : les caravanes",
-      "text": "Depuis l'observatoire, on voit des feux au loin : d'autres gens."
+      "text": "Depuis l'observatoire, on voit des feux au loin : d'autres gens.",
+      "reveal": 6
+    }
+  ],
+  "settings": { "foods": ["meat", "cooked_meat", "root", "smoked_meat", "bread", "fruit", "cheese"] },
+  "items": [
+    { "id": "pulley", "name": "Poulie", "stack": 20, "color": "#8E7A5C" },
+    { "id": "compass", "name": "Boussole", "stack": 20, "color": "#C9A24B" },
+    { "id": "crate", "name": "Caisse", "stack": 20, "color": "#B5834A" },
+    { "id": "preserves", "name": "Conserve en grès", "stack": 20, "color": "#A4654E" },
+    { "id": "cheese", "name": "Fromage", "stack": 20, "color": "#F0CF5E" },
+    { "id": "fruit", "name": "Fruit", "stack": 20, "color": "#D9534F" },
+    { "id": "chart", "name": "Carte marine", "stack": 20, "color": "#7FB2C9" }
+  ],
+  "builds": [
+    {
+      "id": "pulleyworks",
+      "name": "Atelier du poulieur",
+      "building": "poulieur",
+      "look": "poulieur",
+      "role": "workshop",
+      "age": 5,
+      "seconds": 8,
+      "cost": [{ "id": "beam", "n": 10 }, { "id": "brick", "n": 15 }, { "id": "iron_ingot", "n": 10 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "beam", "n": 1 }, { "id": "iron_ingot", "n": 1 }],
+        "out": [{ "id": "pulley", "n": 2 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "compassmaker",
+      "name": "Boussolier",
+      "building": "boussolier",
+      "look": "boussolier",
+      "role": "workshop",
+      "age": 5,
+      "seconds": 8,
+      "cost": [{ "id": "beam", "n": 8 }, { "id": "brick", "n": 15 }, { "id": "glass", "n": 4 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "copper_ingot", "n": 1 }, { "id": "glass", "n": 1 }],
+        "out": [{ "id": "compass", "n": 1 }],
+        "seconds": 15,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "crateworks",
+      "name": "Caisserie",
+      "building": "caisserie",
+      "look": "caisserie",
+      "role": "workshop",
+      "age": 5,
+      "seconds": 8,
+      "cost": [{ "id": "plank", "n": 15 }, { "id": "brick", "n": 10 }, { "id": "nail", "n": 10 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "plank", "n": 3 }, { "id": "nail", "n": 2 }],
+        "out": [{ "id": "crate", "n": 2 }],
+        "seconds": 10,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "cartographer",
+      "name": "Cartographe",
+      "building": "cartographe",
+      "look": "cartographe",
+      "role": "workshop",
+      "age": 5,
+      "seconds": 8,
+      "cost": [
+        { "id": "beam", "n": 10 },
+        { "id": "brick", "n": 20 },
+        { "id": "glass", "n": 6 },
+        { "id": "paper", "n": 6 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "paper", "n": 2 }, { "id": "compass", "n": 1 }],
+        "out": [{ "id": "chart", "n": 3 }],
+        "seconds": 15,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "dairy",
+      "name": "Fromagerie",
+      "building": "fromagerie",
+      "look": "fromagerie",
+      "role": "workshop",
+      "age": 5,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 20 }, { "id": "plank", "n": 10 }, { "id": "pot", "n": 4 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "milk", "n": 2 }, { "id": "salt", "n": 1 }],
+        "out": [{ "id": "cheese", "n": 2 }],
+        "seconds": 14,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "orchard",
+      "name": "Verger",
+      "building": "verger",
+      "look": "verger",
+      "role": "workshop",
+      "age": 5,
+      "seconds": 8,
+      "cost": [{ "id": "plank", "n": 10 }, { "id": "rope", "n": 4 }, { "id": "bucket", "n": 2 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "ash", "n": 1 }],
+        "out": [{ "id": "fruit", "n": 2 }],
+        "seconds": 16,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "stoneware",
+      "name": "Conserverie en grès",
+      "building": "conserverie_gres",
+      "look": "conserverie_gres",
+      "role": "workshop",
+      "age": 5,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 20 }, { "id": "cutstone", "n": 10 }, { "id": "pot", "n": 4 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "pot", "n": 1 }, { "id": "fruit", "n": 2 }, { "id": "salt", "n": 1 }],
+        "out": [{ "id": "preserves", "n": 2 }],
+        "seconds": 14,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "sortinghouse",
+      "name": "Entrepôt de tri",
+      "building": "entrepot_tri",
+      "look": "entrepot_tri",
+      "role": "depot",
+      "age": 5,
+      "seconds": 12,
+      "cost": [
+        { "id": "beam", "n": 30 },
+        { "id": "cutstone", "n": 30 },
+        { "id": "crate", "n": 10 },
+        { "id": "pulley", "n": 6 }
+      ],
+      "capacity": 2000
+    },
+    {
+      "id": "port",
+      "name": "Port",
+      "building": "port",
+      "look": "port",
+      "role": "other",
+      "age": 5,
+      "seconds": 15,
+      "cost": [
+        { "id": "beam", "n": 20 },
+        { "id": "cutstone", "n": 20 },
+        { "id": "crate", "n": 8 },
+        { "id": "pulley", "n": 4 }
+      ],
+      "needWater": true
+    },
+    {
+      "id": "caravanserai",
+      "name": "Caravansérail",
+      "building": "caravanserail",
+      "look": "caravanserail",
+      "role": "other",
+      "age": 5,
+      "seconds": 15,
+      "cost": [
+        { "id": "beam", "n": 20 },
+        { "id": "brick", "n": 30 },
+        { "id": "crate", "n": 10 },
+        { "id": "preserves", "n": 6 }
+      ],
+      "trader": true
+    },
+    {
+      "id": "watchtower",
+      "name": "Tour de guet",
+      "building": "tour_guet",
+      "look": "tour_guet",
+      "role": "other",
+      "age": 5,
+      "seconds": 10,
+      "cost": [
+        { "id": "beam", "n": 15 },
+        { "id": "cutstone", "n": 20 },
+        { "id": "compass", "n": 1 },
+        { "id": "glass", "n": 4 }
+      ],
+      "scout": { "areas": 3 }
+    },
+    {
+      "id": "lighthouse",
+      "name": "Phare",
+      "building": "phare",
+      "look": "phare",
+      "role": "totem",
+      "age": 5,
+      "seconds": 240,
+      "cost": [
+        { "id": "cutstone", "n": 100 },
+        { "id": "crate", "n": 40 },
+        { "id": "pulley", "n": 40 },
+        { "id": "glass", "n": 40 },
+        { "id": "preserves", "n": 40 },
+        { "id": "book", "n": 40 }
+      ],
+      "max": 1,
+      "stages": [
+        {
+          "name": "Fondations",
+          "cost": [{ "id": "cutstone", "n": 60 }, { "id": "crate", "n": 20 }]
+        },
+        {
+          "name": "Tour",
+          "cost": [{ "id": "cutstone", "n": 40 }, { "id": "pulley", "n": 40 }, { "id": "crate", "n": 20 }]
+        },
+        {
+          "name": "Lanterne",
+          "cost": [{ "id": "glass", "n": 40 }, { "id": "preserves", "n": 40 }, { "id": "book", "n": 40 }]
+        }
+      ],
+      "aura": { "radius": 24, "bonus": 0.25 },
+      "rite": { "every": 150 },
+      "ageUp": 6
+    }
+  ],
+  "objectives": [
+    { "id": "m_obs", "next": "m_compassmaker" },
+    { "id": "p_observatory", "next": "p_lighthouse" },
+    { "id": "l_city", "next": "l_chart" },
+    {
+      "id": "m_compassmaker",
+      "line": "minute",
+      "text": "Pose un boussolier : la route commence par le nord.",
+      "when": { "type": "built", "build": "compassmaker", "n": 1 },
+      "next": "m_compass"
+    },
+    {
+      "id": "m_compass",
+      "line": "minute",
+      "text": "Fabrique 3 boussoles avec du cuivre et du verre.",
+      "when": { "type": "produced", "item": "compass", "n": 3 },
+      "next": "m_cartographer"
+    },
+    {
+      "id": "m_cartographer",
+      "line": "minute",
+      "text": "Pose un cartographe : les feux méritent une carte.",
+      "when": { "type": "built", "build": "cartographer", "n": 1 },
+      "next": "m_chart"
+    },
+    {
+      "id": "m_chart",
+      "line": "minute",
+      "text": "Dessine 5 cartes marines.",
+      "when": { "type": "produced", "item": "chart", "n": 5 },
+      "next": "m_vergers_res"
+    },
+    {
+      "id": "m_vergers_res",
+      "line": "minute",
+      "text": "Des pommes pour la route. Recherche les vergers.",
+      "when": { "type": "unlocked", "unlock": "vergers" },
+      "next": "m_orchard"
+    },
+    {
+      "id": "m_orchard",
+      "line": "minute",
+      "text": "Pose un verger près d'un four à briques.",
+      "when": { "type": "built", "build": "orchard", "n": 1 },
+      "next": "m_caisses_res"
+    },
+    {
+      "id": "m_caisses_res",
+      "line": "minute",
+      "text": "Il faut tout ranger. Recherche les caisses.",
+      "when": { "type": "unlocked", "unlock": "caisses" },
+      "next": "m_crate"
+    },
+    {
+      "id": "m_crate",
+      "line": "minute",
+      "text": "Sors 10 caisses : solides, carrées, empilables.",
+      "when": { "type": "produced", "item": "crate", "n": 10 },
+      "next": "m_conserves_res"
+    },
+    {
+      "id": "m_conserves_res",
+      "line": "minute",
+      "text": "Ce qui se garde se partage. Recherche les conserves.",
+      "when": { "type": "unlocked", "unlock": "conserves" },
+      "next": "m_preserves"
+    },
+    {
+      "id": "m_preserves",
+      "line": "minute",
+      "text": "Remplis 6 conserves en grès.",
+      "when": { "type": "produced", "item": "preserves", "n": 6 },
+      "next": "m_caravane_res"
+    },
+    {
+      "id": "m_caravane_res",
+      "line": "minute",
+      "text": "Les voisins ont des choses rares. Recherche la caravane.",
+      "when": { "type": "unlocked", "unlock": "caravane" },
+      "next": "m_caravanserai"
+    },
+    {
+      "id": "m_caravanserai",
+      "line": "minute",
+      "text": "Pose un caravansérail pour accueillir les marchands.",
+      "when": { "type": "built", "build": "caravanserai", "n": 1 },
+      "next": "m_guet_res"
+    },
+    {
+      "id": "m_guet_res",
+      "line": "minute",
+      "text": "La brume cache encore des choses. Recherche le guet.",
+      "when": { "type": "unlocked", "unlock": "guet" },
+      "next": "m_watchtower"
+    },
+    {
+      "id": "m_watchtower",
+      "line": "minute",
+      "text": "Pose une tour de guet et regarde au loin.",
+      "when": { "type": "built", "build": "watchtower", "n": 1 },
+      "next": "m_phare_res"
+    },
+    {
+      "id": "m_phare_res",
+      "line": "minute",
+      "text": "Les bateaux doivent nous trouver. Recherche le phare.",
+      "when": { "type": "unlocked", "unlock": "phare" },
+      "next": "m_lighthouse"
+    },
+    {
+      "id": "m_lighthouse",
+      "line": "minute",
+      "text": "Bâtis le phare, pierre après pierre.",
+      "when": { "type": "built", "build": "lighthouse", "n": 1 }
+    },
+    {
+      "id": "l_chart",
+      "line": "long",
+      "text": "Deux cartes par minute pour les voyageurs.",
+      "when": { "type": "rate", "item": "chart", "perMin": 2 },
+      "next": "l_crate"
+    },
+    {
+      "id": "l_crate",
+      "line": "long",
+      "text": "Que les caisses arrivent : 6 par minute.",
+      "when": { "type": "rate", "item": "crate", "perMin": 6 },
+      "next": "l_town"
+    },
+    {
+      "id": "l_town",
+      "line": "long",
+      "text": "Fonde une seconde ville, avec 45 habitants au camp.",
+      "when": { "type": "population", "n": 45 }
+    },
+    {
+      "id": "p_lighthouse",
+      "line": "phase",
+      "text": "Une lumière pour le large : bâtis le phare.",
+      "when": { "type": "age", "n": 6 }
+    }
+  ],
+  "unlocks": [
+    {
+      "id": "vergers",
+      "name": "Les vergers",
+      "text": "Des arbres à fruits, nourris par la cendre des fours.",
+      "cost": [{ "id": "chart", "n": 10 }],
+      "age": 5,
+      "seconds": 3,
+      "effects": { "builds": ["orchard"] }
+    },
+    {
+      "id": "caisses",
+      "name": "Les caisses",
+      "text": "Poulies, caisses et grand entrepôt : ranger devient facile.",
+      "cost": [{ "id": "chart", "n": 15 }],
+      "age": 5,
+      "seconds": 3,
+      "effects": { "builds": ["pulleyworks", "crateworks", "sortinghouse"] }
+    },
+    {
+      "id": "conserves",
+      "name": "Les conserves",
+      "text": "Le fruit et le lait se gardent : conserverie et fromagerie.",
+      "cost": [{ "id": "chart", "n": 20 }],
+      "age": 5,
+      "seconds": 3,
+      "effects": { "builds": ["stoneware", "dairy"] },
+      "needs": ["vergers"]
+    },
+    {
+      "id": "caravane",
+      "name": "La caravane",
+      "text": "Un port et un caravansérail : les voisins deviennent proches.",
+      "cost": [{ "id": "chart", "n": 25 }],
+      "age": 5,
+      "seconds": 3,
+      "effects": { "builds": ["port", "caravanserai"] },
+      "needs": ["caisses"]
+    },
+    {
+      "id": "guet",
+      "name": "La tour de guet",
+      "text": "Monte haut : la brume recule autour de la tour.",
+      "cost": [{ "id": "chart", "n": 20 }],
+      "age": 5,
+      "seconds": 3,
+      "effects": { "builds": ["watchtower"] }
+    },
+    {
+      "id": "boussole",
+      "name": "La boussole",
+      "text": "Une aiguille qui sait le nord : tu marches plus vite.",
+      "cost": [{ "id": "chart", "n": 25 }],
+      "age": 5,
+      "seconds": 3,
+      "effects": { "walk": 0.15 }
+    },
+    {
+      "id": "seconde_ville",
+      "name": "Une seconde ville",
+      "text": "Au loin, une autre terre peut t'attendre et grandir.",
+      "cost": [{ "id": "chart", "n": 30 }],
+      "age": 5,
+      "seconds": 3,
+      "effects": { "towns": true },
+      "needs": ["caravane"]
+    },
+    {
+      "id": "fromages",
+      "name": "La table des caravanes",
+      "text": "Le fromage dans les sacs : le village travaille mieux.",
+      "cost": [{ "id": "chart", "n": 30 }],
+      "age": 5,
+      "seconds": 3,
+      "effects": { "fed": { "item": "cheese", "bonus": 0.2 } },
+      "needs": ["conserves"]
+    },
+    {
+      "id": "phare",
+      "name": "Le phare",
+      "text": "Une grande lumière pour ceux qui viennent de la mer.",
+      "cost": [{ "id": "chart", "n": 40 }],
+      "age": 5,
+      "seconds": 3,
+      "effects": { "builds": ["lighthouse"] },
+      "needs": ["caisses", "conserves"]
+    }
+  ],
+  "orders": [
+    {
+      "id": "order_crate",
+      "text": "La capsule demande : 8 caisses par minute pendant 2 min.",
+      "age": 5,
+      "item": "crate",
+      "perMin": 8,
+      "seconds": 120,
+      "plans": ["guet", "boussole", "fromages"]
     }
   ]
 }

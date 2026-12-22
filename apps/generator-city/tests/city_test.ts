@@ -62,7 +62,7 @@ Deno.test("format: fixed key order, colours on one line, one type per line", () 
   assert(text.includes(`"color": [64, 64, 64]`));
   assert(
     text.includes(
-      `"buildList": [\n      "WcBuildConf_LabBorderA",\n      "WcBuildConf_RLabA"\n    ]`,
+      `"buildList": [\n      "shed_a",\n      "homestead_a",`,
     ),
   );
   const keys = [...text.matchAll(/^ {2}"(\w+)":/gm)].map((m) => m[1]);
@@ -182,10 +182,8 @@ Deno.test("model: names, colours, building types, terrain clamp", () => {
   assertEquals(rgbToHex([64, 255, 0]), "#40ff00");
   assertEquals(hexToRgb("#40ff00"), [64, 255, 0]);
   assertEquals(hexToRgb("blue"), null);
-  assertEquals(unknownBuildTypes(defaultCityConf(), ["lab_border_a"]), [
-    "WcBuildConf_LabBorderA",
-    "WcBuildConf_RLabA",
-  ]);
+  const list = defaultCityConf().mainBuilding.buildList;
+  assertEquals(unknownBuildTypes(defaultCityConf(), list.slice(1)), [list[0]]);
   assertEquals(unknownBuildTypes(defaultCityConf(), []), []);
   const t = clampTerrain({ size: 9999, x: 3.7, map: "../x" }, DEFAULT_TERRAIN);
   assertEquals([t.size, t.x, t.y, t.map], [

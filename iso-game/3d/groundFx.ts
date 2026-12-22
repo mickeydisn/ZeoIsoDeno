@@ -20,6 +20,7 @@ import * as THREE from "three";
 import { BUMP_GLSL } from "../../libs/3d/look/light.ts";
 import { PALETTE } from "./look/palette.ts";
 import { SEASON } from "../../libs/3d/look/season.ts";
+import { WEATHER } from "./weather.ts";
 
 /** Strength (0 = off) and size of the grain, tiles per 3D unit and time, shared by the materials. */
 export interface GroundUniforms {
@@ -51,7 +52,12 @@ const PAINT = {
   uWFoam: color(PALETTE.water.foam),
   uWSky: color(PALETTE.water.sky),
   uWSand: color(PALETTE.water.sand),
+  uWet: WEATHER.uWet,
+  uCover: WEATHER.uCover,
 };
+
+/** The sky the water mirrors: the scene sets it from the hour of the light. */
+export const WATER_SKY = PAINT.uWSky.value;
 
 const VERTEX = /* glsl */ `
   {
@@ -74,6 +80,7 @@ uniform float uRefLight;
 uniform vec3 uSeasonGrass;
 uniform float uSnow;
 uniform float uAutumn;
+uniform float uWet, uCover;
 uniform float uPaved;
 uniform vec3 uRoadStone, uRoadMortar, uRoadEarth;
 uniform vec3 uWShallow, uWDeep, uWFoam, uWSky, uWSand;
@@ -356,7 +363,14 @@ const FRAGMENT = /* glsl */ `
       // a thin foam that comes and goes, broken along the bank
       float lap = wv - 0.525 - 0.012 * sin(uTime * 0.9 + gNoise(gt * 0.6) * 9.0);
       float foam = (1.0 - smoothstep(0.0, 0.016 + aaW, abs(lap))) * smoothstep(0.35, 0.7, gNoise(gt * 1.9 + uTime * 0.05));
-      wc = mix(wc, uWFoam, foam * 0.35);
+      // a second, fainter line that rolls in towards the bank
+      float roll = fract(uTime * 0.16 + gNoise(gt * 0.25 + 4.0) * 0.6);
+      float swell = (1.0 - smoothstep(0.0, 0.012 + aaW, abs(wv - mix(0.74, 0.54, roll)))) * sin(roll * 3.14159) * smoothstep(0.45, 0.75, gNoise(gt * 1.3 - uTime * 0.07));
+      wc = mix(wc, uWFoam, max(foam * 0.5, swell * 0.35));
+      // rain: rings that open on the water
+      vec2 cell = floor(gt * 2.4), at = fract(gt * 2.4) - 0.5;
+      float age = fract(uTime * 1.3 + gHash(cell));
+      wc += uWSky * uWet * (1.0 - age) * (1.0 - smoothstep(0.0, 0.07, abs(length(at) - age * 0.45))) * 0.5 * (1.0 - smoothstep(0.03, 0.12, gpx));
       col = mix(col, wc * vMask.z, wm);
       float wave = gNoise(gt * 1.6 + vec2(uTime * 0.35, uTime * 0.22)) * 0.05 + gNoise(gt * 5.0 - vec2(uTime * 0.5, uTime * 0.38)) * 0.02;
       landBump = mix(landBump * (1.0 - sandy * 0.7), wave * deep * (1.0 - smoothstep(0.1, 0.5, gpx)), wm);
@@ -369,6 +383,14 @@ const FRAGMENT = /* glsl */ `
     vec2 gp = vGroundWorld.xz * uGrainScale;
     float g = gNoise(gp * 0.25) * 0.35 + gNoise(gp) * 0.4 + gNoise(gp * 4.0) * 0.25;
     diffuseColor.rgb *= 1.0 + (g - 0.5) * uGrain;
+  }
+  // the weather: wet ground is darker, snow lies in patches that close up
+  if (uWet + uCover > 0.001) {
+    vec2 wp = vGroundWorld.xz * uTiles;
+    diffuseColor.rgb *= 1.0 - 0.3 * uWet;
+    float patchy = gNoise(wp * 0.35) * 0.6 + gNoise(wp * 1.7 + 9.0) * 0.4;
+    float white = smoothstep(1.0 - uCover * 1.25, 1.25 - uCover * 1.25, patchy) * (1.0 - step(0.3, vMask.y));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.89, 0.94), white * 0.85);
   }
 `;
 

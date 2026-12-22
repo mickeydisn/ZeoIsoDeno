@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "hameau",
+  "style": "lowpoly",
+  "description": "Age 3: like the iron mine: a timbered shaft with a windlass, an orange heap of copper ore with green malachite (fill), ingots. 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "mine_cuivre"
+  }
+}

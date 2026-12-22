@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "bourg",
+  "style": "lowpoly",
+  "description": "Age 3: a big brick dome oven with a glowing mouth and chimney, a small half-timbered bakehouse, a table of golden loaves (fill), a peel, flour sacks. 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "four_pain"
+  }
+}

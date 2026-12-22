@@ -1,0 +1,44 @@
+{
+  "id": "ecole",
+  "name": "School (Ama's circle)",
+  "description": "Age 2: log benches in a circle round a small fire, a standing stone carved on its south face under a hide awning with four coloured pennants, a shelf of vials in four colours, a crate of vials (fill). 3 x 3.",
+  "version": 3,
+  "sizes": [
+    {
+      "name": "small",
+      "grow": 1
+    }
+  ],
+  "retryUnresolved": 0,
+  "phases": [],
+  "growLoopCount": 0,
+  "endLoopMax": 0,
+  "edgeFactor": {},
+  "faceLinkWeight": {},
+  "faceLinks": [],
+  "startTileOptions": [
+    {
+      "face": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "weight": 1,
+      "allowMove": true,
+      "isFrise": true,
+      "color": "#c97b5a",
+      "empty": false,
+      "functions": [],
+      "layer": "H",
+      "name": "Piece",
+      "variants": []
+    }
+  ],
+  "listTileOptions": [],
+  "listFaceKey": [],
+  "layerColor": {
+    "H": "#b1ce3b"
+  },
+  "edgeColor": {}
+}

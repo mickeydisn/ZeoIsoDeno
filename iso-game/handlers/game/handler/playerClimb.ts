@@ -40,7 +40,7 @@ const tileAxis = (v: number, mod: number): number => {
  * index floor(size/2). drawPlayer takes the lvl of that tile, so the climb
  * must test the same one.
  */
-const spriteTileAxis = (v: number, mod: number): number =>
+export const spriteTileAxis = (v: number, mod: number): number =>
   tileAxis(v, mod) - mod;
 
 /** Raw lvl of a world tile (0 when unknown). */

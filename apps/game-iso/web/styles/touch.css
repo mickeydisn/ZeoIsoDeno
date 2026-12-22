@@ -1,0 +1,35 @@
+/* Phones and tablets. */
+/* ------------------ */
+/* Touch / landscape mobile */
+
+/* phones & tablets: menu bars use the full width */
+@media (pointer: coarse) {
+  body {
+    --menu-back-width: 100vw;
+  }
+}
+
+/* phones & tablets held upright: the page still works, it only suggests turning (screen/rotateHint.ts) */
+.rotate-hint {
+  display: none;
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  .rotate-hint {
+    display: flex;
+    position: fixed;
+    left: 50%;
+    top: calc(var(--menu-back-hieght) + 3.5rem);
+    transform: translateX(-50%);
+    z-index: 2100;
+    align-items: center;
+    gap: .75rem;
+    padding: .25rem .25rem .25rem 1rem;
+    border-radius: 2rem;
+    background: #3a3a3a;
+    color: white;
+    font-family: monospace;
+    white-space: nowrap;
+  }
+  /* narrow screens: the dialog and the minimap use the whole width */
+  dialog { width: 100vw; }
+}

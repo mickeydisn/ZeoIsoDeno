@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "bourg",
+  "style": "lowpoly",
+  "description": "Age 3: a golden wheat field in rows, the cut part with stooks, a scythe, a basket of ears, round bales (fill). 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "cueilleur_ble"
+  }
+}

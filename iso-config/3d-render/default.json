@@ -12,6 +12,12 @@
   "mist": {
     "on": true
   },
+  "weather": {
+    "on": true
+  },
+  "lights": {
+    "on": true
+  },
   "grain": {
     "on": true,
     "strength": 0.22

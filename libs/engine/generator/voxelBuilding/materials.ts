@@ -9,6 +9,8 @@ export const MATERIALS = [
   "none", "plain", "hide", "bone", "rock", "bark", "wood", "thatch", "plaster", "masonry", "tiles", "leaf", "fire", "glass", "lit", "soil",
   // age 1, drawn like the paintings: stripped weathered wood, worn paint, sewn skin, dry stone, wicker
   "stripped", "paint", "skin", "dryrock", "wicker",
+  // age 2 wood: straw thatch with fine strands, twisted rope, rounded boulders
+  "straw", "twine", "boulder",
 ] as const;
 export type Material = typeof MATERIALS[number];
 

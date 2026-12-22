@@ -39,6 +39,23 @@ import { History, type Piece } from "../../../libs/web/gameUi/undo.ts";
 import { alertsOf } from "../../../libs/web/gameUi/alerts.ts";
 import { newCauses, sound, workshopLoudness } from "../../../libs/web/gameUi/sound.ts";
 import { hasWindow } from "../../../libs/web/gameUi/machine.ts";
+import { readLook } from "../../../libs/web/gameUi/start/heroLook.ts";
+import type { NewGameChoice } from "../../../libs/web/gameUi/start/newGameScreen.ts";
+import { worldLink } from "./worldLink.ts";
+import { Windows, type WindowHost } from "../../../libs/web/gameUi/dock/windows.ts";
+import { hasExtras } from "../../../libs/web/gameUi/build/buildingExtras.ts";
+import { plansWindow } from "../../../libs/web/gameUi/build/plansWindow.ts";
+import { mapWindow } from "../../../libs/web/gameUi/map/mapWindow.ts";
+import { MiniMap } from "../../../libs/web/gameUi/map/miniMap.ts";
+import { bookWindow } from "../../../libs/web/gameUi/book/bookWindow.ts";
+import { revealed } from "@iso-engine/game/fog.ts";
+import { launchWindow } from "../../../libs/web/gameUi/launch/launchWindow.ts";
+import { EndScreen } from "../../../libs/web/gameUi/launch/endScreen.ts";
+import { AdviceCard } from "../../../libs/web/gameUi/build/adviceCard.ts";
+import type { Suggestion } from "@iso-engine/game/assistant.ts";
+import { DayStrip } from "../../../libs/web/gameUi/day/dayStrip.ts";
+import { dayInfo } from "../../../libs/web/gameUi/day/dayText.ts";
+import { substeps } from "../../../libs/web/gameUi/day/speed.ts";
 import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
 import { type Aim, Aiming } from "./aiming.ts";
 import { GuideSpot } from "./guideSpot.ts";
@@ -47,6 +64,7 @@ import { SoundScape } from "./soundScape.ts";
 import { Tips, siteText } from "./tips.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
 import { paceAt } from "@iso-engine/game/roads.ts";
+import { Network } from "./network.ts";
 
 const RULES_API = "/game-rules/api/state";
 
@@ -54,6 +72,8 @@ const RULES_API = "/game-rules/api/state";
 type Tool = { kind: "build"; id: string; model: string } | { kind: "path" };
 
 export class GameView {
+  /** The life of the world in 3D (weather, lights, lines, vehicles, launch). */
+  private network: Network | null = null;
   session: GameSession | null = null;
   /** The "Tout débloqué" mode (freePlay.ts), and the rules as read from the file. */
   free = false;
@@ -80,6 +100,15 @@ export class GameView {
   private tool: Tool | null = null;
   tutorial: TutorialView | null = null;
   private turn = 0;
+  readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
+  private chosen: NewGameChoice | null = null;
+  readonly day = new DayStrip();
+  readonly windows = new Windows([plansWindow, mapWindow, bookWindow, launchWindow]);
+  private ending = new EndScreen();
+  private mini = new MiniMap(() => this.windows.toggle("map"));
+  private advice = new AdviceCard((a) => this.plan(a));
+  /** What the next click on the ground places (a prefab, a saved plan). */
+  private armed: ((x: number, y: number) => void) | null = null;
   /** La barre rapide du monde en cours, et l'historique des poses (Ctrl+Z). */
   private hotbar: Hotbar | null = null;
   private history = new History((a) => this.session?.dispatch(a) ?? []);
@@ -141,11 +170,12 @@ export class GameView {
         craft: (id, n) => this.act({ type: "craft", recipe: id, n }),
         sort: () => this.sortBag(),
         set: (id, set) => this.act({ type: "configure", id, set }),
+        act: (a) => this.act(a),
         cancel: (i) => this.act({ type: "cancel", index: i }),
         newGame: () => this.newGame(),
         build: (id) => this.pickBuild(id),
         // pressed again with the path in hand: the next kind
-        path: () => this.tool?.kind === "path" ? this.route.nextKind(this.rules!, this.session?.state.age ?? 1) : this.setTool({ kind: "path" }),
+        path: () => this.tool?.kind === "path" ? this.route.nextKind(this.rules!, this.session?.state.age ?? 1, this.session?.state.unlocks ?? []) : this.setTool({ kind: "path" }),
         research: (id) => this.act({ type: "research", unlock: id }),
         take: (id, item, n) => this.act({ type: "take", id, item, n }),
         deposit: (id, item, n) => this.act({ type: "deposit", id, item, n }),
@@ -154,7 +184,11 @@ export class GameView {
         clearSlot: (i) => this.hotbar?.clear(i),
       });
       this.tutorial = new TutorialView(r.rules, (code, vars) => keyText(code, say(r.rules, code, vars), vars), this.store);
-      this.hud.root.append(this.tutorial.root, this.tutorial.arrow);
+      this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root);
+      window.addEventListener("keydown", (e) => {
+        if (this.prev !== "player" || e.repeat || e.ctrlKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
+        if (this.windows.key(e.code)) e.preventDefault();
+      });
     } catch (e) {
       console.warn("Game rules not loaded: no game.", e);
     }
@@ -195,8 +229,12 @@ export class GameView {
       this.session = new GameSession(this.rules, id, this.free ? freeStore(this.store) : this.store, this.view, { start: { x: pos.x, y: pos.z }, wreck: true });
       this.session.onEvents = (events, action) => this.events(events, action);
       if (this.free) unlockAll(this.session);
+      else if (this.chosen) this.session.dispatch({ type: "difficulty", id: this.chosen.difficulty });
+      this.chosen = null;
     }
     const s = this.session;
+    const look = readLook(this.store, id);
+    worldLink(this.scene).hero(look.species, look.suit, look.accent);
     if (this.hotbar?.worldId !== id) {
       this.hotbar = new Hotbar(this.free ? freeStore(this.store) : this.store, id);
       this.history.clear();
@@ -370,7 +408,11 @@ export class GameView {
   private goTo(id: number): void {
     const p = this.session?.state.placed.find((x) => x.id === id);
     if (!p) return;
-    const c = centerOf(p), x = c.x + 0.5, z = c.y + 0.5; // le milieu des cases
+    const c = centerOf(p);
+    this.lookAt(c.x + 0.5, c.y + 0.5); // le milieu des cases
+  }
+
+  private lookAt(x: number, z: number): void {
     this.scene.player.top.look(new THREE.Vector3(x, (this.world.groundAt(x, z)?.y ?? 0) + 0.4, z));
   }
 
@@ -428,7 +470,7 @@ export class GameView {
 
   /** A click on it opens its window. */
   private windowOf(p: Placed): boolean {
-    return hasWindow(this.rules!.builds.find((b) => b.id === p.build));
+    return hasWindow(this.rules!.builds.find((b) => b.id === p.build)) || hasExtras(this.rules!, p.build);
   }
 
   /** Ctrl + click: all that the building takes goes in and what it made comes out; with the right button a reserve is emptied. */
@@ -445,6 +487,13 @@ export class GameView {
   private down(button: number, shift = false, ctrl = false): void {
     const s = this.session, tile = this.aim.tile;
     if (!s) return;
+    if (this.armed) {
+      const place = this.armed;
+      this.armed = null;
+      if (button === 0 && tile) place(tile.x, tile.y);
+      else this.hud?.message("");
+      return;
+    }
     if (this.tool?.kind === "path") {
       this.route.start(button, tile);
     } else if (this.tool) {
@@ -490,12 +539,55 @@ export class GameView {
 
   /** For the menus: closes the windows of the game; false when none was open. */
   closeTop(): boolean {
-    return this.hud?.closeTop() ?? false;
+    if (this.armed) return !(this.armed = null);
+    return this.windows.close() || (this.hud?.closeTop() ?? false);
   }
 
   /** Pour les menus : un outil (bâtir, sentier) est en main. */
   get hasTool(): boolean {
     return !!this.tool;
+  }
+
+  /** What the windows of the later systems see and may ask. */
+  private windowHost(): WindowHost {
+    return {
+      rules: this.rules!,
+      state: this.session!.state,
+      view: this.view,
+      act: (a) => {
+        const no = this.session?.dispatch(a).find((e) => e.type === "refused");
+        const text = no?.type === "refused" ? no.text : "";
+        this.windows.say(text);
+        if (text) this.hud?.message(text, "bad");
+        return text;
+      },
+      arm: (label, place) => {
+        this.windows.close();
+        this.setTool(null);
+        this.armed = place;
+        this.hud?.message(`${label} : clique sur le sol (clic droit pour annuler).`, "info");
+      },
+      look: (x, y) => {
+        const k = this.world.tileShift / 2;
+        this.windows.close();
+        this.lookAt(x + k + 0.5, y + k + 0.5);
+      },
+    };
+  }
+
+  /** The assistant's advice, laid as a ghost site. */
+  private plan(a: Suggestion): string {
+    const host = this.windowHost();
+    if (a.prefab) return host.act({ type: "prefab", id: a.prefab, x: a.x, y: a.y });
+    const def = this.rules!.builds.find((b) => b.id === a.build);
+    const model = def && modelOf(def);
+    if (!model) return "";
+    return host.act({ type: "place", build: a.build!, x: a.x, y: a.y, r: 0, cells: cellsAt(model, { x: a.x + 0.5, z: a.y + 0.5 }), plan: true });
+  }
+
+  /** For the menus: the choices of the next new game, applied when it starts. */
+  prepare(choice: NewGameChoice): void {
+    this.chosen = choice;
   }
 
   /** For the menus: goes to the normal games or to the free ones (the game shown is put away first). */
@@ -562,6 +654,7 @@ export class GameView {
     const hud = this.hud;
     if (!hud || !this.session || !this.rules) return;
     sound.events(events, this.rules);
+    this.network?.events(events, this.session.state, this.rules);
     for (const e of events) {
       switch (e.type) {
         case "gesture":
@@ -649,13 +742,24 @@ export class GameView {
     const me = { x: pl.pos.x - k, y: pl.pos.z - k };
     s.move(me.x, me.y, dt);
     this.scene.player.pace = this.rules ? paceAt(s.state, this.rules, Math.floor(me.x), Math.floor(me.y)) : 1;
-    s.update(dt);
+    for (const step of substeps(dt, this.day.speed)) s.update(step);
     hud.render(s.state);
+    const info = dayInfo(s.state, rules);
+    this.day.render(info);
+    const later = this.windowHost();
+    this.windows.update(later);
+    this.advice.update(later, dt, (code) => say(rules, code));
+    this.mini.update(later, dt);
+    this.ending.update(s.state, rules);
+    worldLink(this.scene).fog((x, y) => revealed(s.state, rules, x, y));
+    sound.setWeather(info.weather?.kind ?? "clear");
+    worldLink(this.scene).weather(info.weather?.kind ?? "clear", info.weather?.power ?? 0);
     this.soundScape.update(dt, s.state, rules, pl.pos, me);
     this.hearVillage(dt, s.state, rules, me);
 
     this.syncWorks(dt);
     this.works.update(dt, s.state, rules);
+    (this.network ??= new Network(this.scene, this.works.group)).update(dt, s.state, rules);
     this.build(dt, s);
     this.aiming.find(me, rules.settings.harvestReach);
     const over = this.tool || pl.view !== "top" ? null : this.hovered();
