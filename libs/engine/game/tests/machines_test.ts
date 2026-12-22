@@ -1,5 +1,6 @@
 import { assert, assertAlmostEquals, assertEquals } from "@std/assert";
 import { flows } from "../flows.ts";
+import { nextVein } from "../flowsMachines.ts";
 import { powerFactor } from "../power.ts";
 import { jamFactor, loadFactor, wearStep } from "../traffic.ts";
 import { checkRules, formatRules } from "../rules.ts";
@@ -182,4 +183,15 @@ Deno.test("performance: 300 buildings with power and belts, under 4 ms a step", 
   const ms = (performance.now() - t) / 100;
   console.log(`machines: ${ms.toFixed(2)} ms a step`);
   assert(ms < 4, `${ms} ms a step`);
+});
+
+Deno.test("flows: the next vein of a mine, out of its reach", () => {
+  const s = fresh();
+  const q = put(s, "quarry", 0, 0);
+  const rule = rules.harvest.find((h) => h.gives?.id === "stone")!;
+  const at = (x: number) => ({ x, y: 0, sheet: rule.sheet, label: rule.label?.replace("*", "v") ?? "v" });
+  const view = { near: () => [at(2), at(9), at(7)] };
+  const ex = rules.builds.find((b) => b.id === "quarry")!.extractor!;
+  delete ex.vein;
+  assertEquals(nextVein(s, rules, q, ex, view), { x: 7, y: 0, distance: 7 });
 });
