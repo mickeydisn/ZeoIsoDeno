@@ -94,7 +94,7 @@ export function dress(body: Body, grain: Grains): void {
   const hip = body.rest("pelvis").y + 0.09, chest = body.rest("neck_01").y;
   const point = (x: number, y: number) => new THREE.Vector3(x, y, 0);
   // the dark red cloth round the waist, and its long flap in front
-  band(body, "pelvis", point(0, hip + 0.06), point(0, hip - 0.1), 0.27, grain.red, 0.016, 0.07, 0.025);
+  band(body, "pelvis", point(0, hip + 0.06), point(0, hip - 0.1), 0.24, grain.red, 0.012, 0.07, 0.008);
   band(body, "pelvis", point(0, hip + 0.035), point(0, hip - 0.01), 0.27, grain.leather, 0.034);
   const flap = new THREE.PlaneGeometry(0.2, 0.42, 4, 6), p = flap.getAttribute("position") as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
@@ -122,8 +122,8 @@ export function dress(body: Body, grain: Grains): void {
     band(body, `calf_${s}`, leg(0.06), leg(0.24), 0.15, grain.fur, 0.022, 0.05, 0.02);
     // forearm wraps and their laces
     const elbow = body.rest(`lowerarm_${s}`), wrist = body.rest(`hand_${s}`), arm = (t: number) => elbow.clone().lerp(wrist, t);
-    band(body, `lowerarm_${s}`, arm(0.3), arm(0.92), 0.11, grain.leather, 0.009);
-    for (const t of [0.34, 0.6, 0.86]) band(body, `lowerarm_${s}`, arm(t), arm(t + 0.06), 0.11, grain.rope, 0.017);
+    band(body, `lowerarm_${s}`, arm(0.35), arm(0.9), 0.065, grain.leather, 0.004);
+    for (const t of [0.34, 0.6, 0.86]) band(body, `lowerarm_${s}`, arm(t), arm(t + 0.05), 0.065, grain.rope, 0.01);
   }
 }
 

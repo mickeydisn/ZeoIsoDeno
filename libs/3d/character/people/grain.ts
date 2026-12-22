@@ -49,7 +49,7 @@ const rings: Paint = (ctx) => {
 };
 
 export function makeGrains() {
-  const mat = (map: THREE.Texture) => new THREE.MeshPhongMaterial({ map, shininess: 4, specular: 0x050505, side: THREE.DoubleSide });
+  const mat = (map: THREE.Texture) => new THREE.MeshPhongMaterial({ map, color: 0x8c8480, shininess: 4, specular: 0x050505, side: THREE.DoubleSide });
   return {
     bark: mat(texture("#4a3522", streaks(["#2a1c11", "#1d130b", "#64492e"], 260, 4))),
     cut: mat(texture("#8a6a44", rings)),
