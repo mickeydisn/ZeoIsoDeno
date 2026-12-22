@@ -563,6 +563,11 @@ export class ComposerApp implements ComposerContext {
     this.markSaved();
     this.setDirty(false);
     this.render({ resetScroll: true });
+    // The state before the first edit.
+    if (this.workspace.server) {
+      this.histories.of(this.workspace.server, this.configText());
+    }
+    this.refreshUndo();
     if (relaid.length && this.workspace.writable) {
       // Write the layouts now: the rows on disk were 224px bands, not assets.
       await this.workspace.writeConfig(this.configText());
