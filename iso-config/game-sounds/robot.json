@@ -1,0 +1,49 @@
+{
+ "level": "machine",
+ "variants": 3,
+ "recipe": {
+  "format": 1,
+  "id": "bras-robot",
+  "nom": "Bras de robot",
+  "cat": "Machines",
+  "duree": 0.9,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "fm",
+    "p": {
+     "freq": 170,
+     "ratio": 3,
+     "indice": 3,
+     "chute": 5,
+     "glisse": 9
+    },
+    "duree": 0.55,
+    "att": 0.05,
+    "fin": 0.08,
+    "gain": -4
+   },
+   {
+    "gen": "moteur",
+    "p": {
+     "regime": 80,
+     "corps": 700,
+     "siffle": 0.7
+    },
+    "duree": 0.55,
+    "att": 0.04,
+    "fin": 0.07,
+    "gain": -4
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 700,
+     "resonne": 0.15
+    },
+    "debut": 0.56
+   }
+  ]
+ }
+}

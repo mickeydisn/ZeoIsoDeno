@@ -1,0 +1,83 @@
+{
+ "level": "ambient",
+ "variants": 1,
+ "rate": 32000,
+ "recipe": {
+  "format": 1,
+  "id": "nuit-grillons",
+  "nom": "Nuit aux grillons",
+  "cat": "Nature",
+  "duree": 6,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "triangle",
+     "freq": 4300
+    },
+    "rep": 0.75,
+    "alea": 0.12,
+    "duree": 0.34,
+    "att": 0.04,
+    "fin": 0.12,
+    "pan": -0.6,
+    "gain": -2,
+    "fx": [
+     {
+      "fx": "tremble",
+      "p": {
+       "vitesse": 32,
+       "force": 1
+      }
+     }
+    ]
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "triangle",
+     "freq": 4750
+    },
+    "debut": 0.3,
+    "rep": 1,
+    "alea": 0.15,
+    "duree": 0.42,
+    "att": 0.05,
+    "fin": 0.15,
+    "pan": 0.7,
+    "gain": -7,
+    "fx": [
+     {
+      "fx": "tremble",
+      "p": {
+       "vitesse": 27,
+       "force": 1
+      }
+     }
+    ]
+   },
+   {
+    "gen": "vent",
+    "p": {
+     "freq": 260,
+     "force": 0.2,
+     "siffle": 0
+    },
+    "gain": -9
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.25,
+     "duree": 1.5,
+     "taille": 0.8,
+     "sombre": 0.4
+    }
+   }
+  ],
+  "boucle": true
+ }
+}

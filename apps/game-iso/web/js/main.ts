@@ -120,6 +120,9 @@ await handler.sendMessageWithResponse({ action: "initWorker", ...map });
 clearTimeout(startTimer);
 // no answer to wait for: the worker reads the messages in order
 handler.send({ action: "initCanvasMap", mapConf: { mapGridSize: 30, mapGridTileScale: 1.5, mapGridMod: 1 } });
+// back where the player left (the worker starts at 0, 0)
+const left = load<{ x: number; y: number } | null>("player", null);
+if (left && Number.isFinite(left.x) && Number.isFinite(left.y)) post(msgToWorker.setCenter(left));
 handler.send({ action: "setBag", bag: load("bag", null) });
 handler.send({ action: "setClock", time: savedTime() });
 handler.send({ action: "startRender" });

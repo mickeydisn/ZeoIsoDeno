@@ -1243,6 +1243,26 @@
       "leave": true
     }
   ],
+  "skills": [
+    {
+      "id": "builder",
+      "name": "Bâtisseur",
+      "text": "Tes mains construisent plus vite.",
+      "build": 1.3
+    },
+    {
+      "id": "gatherer",
+      "name": "Cueilleur",
+      "text": "Tu ramasses plus à chaque geste.",
+      "harvest": 1
+    },
+    {
+      "id": "provider",
+      "name": "Prévoyant",
+      "text": "Tu commences avec quelques provisions.",
+      "start": [{ "id": "wood", "n": 10 }, { "id": "stone", "n": 6 }]
+    }
+  ],
   "weather": {
     "rain": { "field": 1.2, "walk": 0.95, "chance": 0.2 },
     "fog": { "field": 1, "walk": 0.95, "chance": 0.1 },

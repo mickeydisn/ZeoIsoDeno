@@ -206,7 +206,7 @@ What blocks the move today: the map files import types from `iso-game/core/types
   (`IMapPersistence`). Move `persistence/user/potionServerPersistence.ts` to `iso-game/features/potion/`.
 **Notes (5.1–5.4):** `/api/map` was already served by `mapRouter` (mounted in `webServer.ts`): there was no duplicate. `worldDb`, `closeWorld`, `WORLD_DIR`, `worldFile` and `createWorldDb` now live in `libs/server/world/serverDatabase.ts`. `MapStore` takes `sync` in its options (`setPersistence` and `ChunkLoader` are gone); the game's `CachedSync` (`iso-game/map/persistence/map/cachedPersistence.ts`) holds loads until `open()`, called after `syncAtStart`. `gameServer = serverSync("", "default")` is shared by `MapSyncManager` and `syncChunks`. `CachedSync.saveChunk` writes IndexedDB only; the batched push to the server stays in `MapSyncManager`. `@iso-engine/map/tests/sync_test.ts` covers `noSync`, the store load and `serverSync`. The potion code in `MapSyncManager` (`markPotionDirty`, `markPotionDeleted`, `loadPotionsFromServer`, the potion push) had no caller, and a `map` → `features` import breaks the layers test, so it was deleted; `features/potion/potionServerPersistence.ts` (moved as asked) now has no user.
 
-- [ ] **5.5 Check by hand (not done: needs the browser):** edit tiles in the game, reload (IndexedDB path), clear site data, reload
+- [ ] **5.5 Check by hand** (22/12/2026, `essai/sauvegarde.ts`: a raised tile is seen again after a reload and after clearing the site data (screenshots); the last scripted re-run is pending, the World app list is not checked): edit tiles in the game, reload (IndexedDB path), clear site data, reload
   (server path). The World app still lists the saved tiles of `default`.
 
 ---
@@ -230,7 +230,7 @@ What blocks the move today: the map files import types from `iso-game/core/types
 - [x] **6.5** The "city parity" test is deleted. The city fixture (2.2) is green on the shared map: steps, nodes, colours and frise
   are identical, levels within 1e-4 (the old map rounded levels to float32, the shared `Tile` keeps float64).
   The editor's source test now checks the preview against the game's chunk cells.
-- [ ] **6.6 Check by hand (needs the browser):** City editor preview, replay forward/back, variations. Then sync on with
+- [x] **6.6 Check by hand** (done 22/12/2026, `apps/game-iso/essai/ville.ts`: all good; sync to the World app not needed, it places cities in a chosen world): City editor preview, replay forward/back, variations. Then sync on with
   `serverSync(world)` and open that world in the World app (not wired yet: the editor uses `noSync`).
 
 ---

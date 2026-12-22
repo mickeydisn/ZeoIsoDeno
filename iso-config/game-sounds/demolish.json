@@ -1,0 +1,70 @@
+{
+ "level": "gesture",
+ "variants": 2,
+ "recipe": {
+  "format": 1,
+  "id": "demolir",
+  "nom": "Démolir",
+  "cat": "Gestes",
+  "duree": 1.8,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 50,
+     "poids": 0.8,
+     "claque": 0.6,
+     "corps": 700
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 230,
+     "resonne": 1.4,
+     "casse": 0.7
+    },
+    "debut": 0.05,
+    "duree": 0.4,
+    "rep": 0.13,
+    "alea": 1,
+    "gain": -9
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 70,
+     "freq": 900,
+     "ecart": 2.5,
+     "taille": 16,
+     "finir": 1
+    },
+    "dec": 0.4,
+    "gain": 0
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "freq": 1400,
+     "balaye": -3
+    },
+    "dec": 0.35,
+    "gain": -5
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.2,
+     "duree": 1,
+     "taille": 0.5,
+     "sombre": 0.6
+    }
+   }
+  ]
+ }
+}

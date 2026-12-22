@@ -1,0 +1,45 @@
+{
+ "level": "step",
+ "variants": 5,
+ "recipe": {
+  "format": 1,
+  "id": "pas-terre",
+  "nom": "Pas sur la terre",
+  "cat": "ZeoIso",
+  "duree": 0.26,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 70,
+     "poids": 0.3,
+     "claque": 0.15,
+     "corps": 400
+    }
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "type": "bas",
+     "freq": 1100
+    },
+    "dec": 0.05,
+    "gain": -4
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 50,
+     "freq": 1500,
+     "taille": 6,
+     "finir": 1
+    },
+    "dec": 0.04,
+    "gain": -16
+   }
+  ]
+ }
+}

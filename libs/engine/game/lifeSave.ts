@@ -15,6 +15,7 @@ export function savedSite(e: Record<string, unknown>): LifePlaced {
 export function savedLife(r: Record<string, unknown>): LifeState {
   const out: LifeState = {};
   if (r.difficulty === "easy" || r.difficulty === "normal" || r.difficulty === "hard" || r.difficulty === "expert") out.difficulty = r.difficulty;
+  if (typeof r.skill === "string") out.skill = r.skill;
   const n = r.needs;
   if (isObject(n) && isNum(n.food) && isNum(n.sleep) && isNum(n.warmth) && isNum(n.at)) {
     out.needs = { food: n.food, sleep: n.sleep, warmth: n.warmth, at: n.at, ...(isNum(n.leaveAt) ? { leaveAt: n.leaveAt } : {}) };

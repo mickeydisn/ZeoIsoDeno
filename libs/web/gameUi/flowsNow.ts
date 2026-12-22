@@ -8,12 +8,15 @@ import type { GameState, Rules } from "@iso-engine/game/types.ts";
 /** Milliseconds a result is kept. */
 const KEPT = 750;
 
-let last: { s: GameState; rules: Rules; n: number; at: number; out: ReturnType<typeof flows> } | null = null;
+let last: { s: GameState; rules: Rules; n: number; at: number; out: ReturnType<typeof flows>; cost: number } | null = null;
 
 export function flowsNow(s: GameState, rules: Rules): ReturnType<typeof flows> {
   const at = performance.now();
-  if (!last || last.s !== s || last.rules !== rules || last.n !== s.placed.length || at - last.at > KEPT) {
-    last = { s, rules, n: s.placed.length, at, out: flows(s, rules) };
+  let now = last;
+  if (!now || now.s !== s || now.rules !== rules || now.n !== s.placed.length || at - now.at > Math.max(KEPT, now.cost * 20)) {
+    const out = flows(s, rules);
+    // a big town costs hundreds of milliseconds: it is then kept longer (5 % of the time at most)
+    last = now = { s, rules, n: s.placed.length, at, out, cost: performance.now() - at };
   }
-  return last.out;
+  return now.out;
 }

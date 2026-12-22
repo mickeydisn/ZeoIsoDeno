@@ -11,7 +11,7 @@ export function buildRates(s: GameState, rules: Rules, def: BuildDef): string[] 
   const made = promised(s, rules, def).map((x) => `${one(x.n)} ${nameOf(rules, x.id)}`);
   const w = def.workshop;
   const taken = (w?.in ?? []).map((x) => `${one((x.n * 60) / w!.seconds)} ${nameOf(rules, x.id)}`);
-  return [...(made.length ? [`Fait par minute : ${made.join(", ")}`] : []), ...(taken.length ? [`Prend par minute : ${taken.join(", ")}`] : [])];
+  return [...(made.length ? [`${def.extractor ? "Avec tes bonus, par minute" : "Fait par minute"} : ${made.join(", ")}`] : []), ...(taken.length ? [`Prend par minute : ${taken.join(", ")}`] : [])];
 }
 
 export function itemRates(s: GameState, rules: Rules, id: string): string[] {

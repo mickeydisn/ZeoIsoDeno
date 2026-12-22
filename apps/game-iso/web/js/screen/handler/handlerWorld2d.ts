@@ -15,6 +15,12 @@ export const bagChanged: TScreenHandlerAction<BagChanged> = screenAction<BagChan
   refreshInventoryDialog();
 });
 
+type PlayerAt = ToScreenMsgOf<"playerAt">;
+/** A player who comes back stands where it left (read by main.ts at start). */
+export const playerAt: TScreenHandlerAction<PlayerAt> = screenAction<PlayerAt>("playerAt", (data: PlayerAt) => {
+  save("player", { x: data.x, y: data.y });
+});
+
 type NewDay = ToScreenMsgOf<"newDay">;
 export const newDay: TScreenHandlerAction<NewDay> = screenAction<NewDay>("newDay", (data: NewDay) => {
   showDay(data.day, data.time, data.text);

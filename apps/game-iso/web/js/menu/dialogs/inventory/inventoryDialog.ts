@@ -19,9 +19,12 @@ export async function openInventoryDialog(worker: Worker, tab: InventoryTab = "p
 
   const show = async (which: InventoryTab) => {
     buttons.forEach(([id, b]) => b.classList.toggle("is-primary", id === which));
-    refreshItems = which === "items" ? () => pane.isConnected && buildItemsPane(pane, screenState.loot) : null;
-    if (which === "items") return buildItemsPane(pane, screenState.loot);
-    await buildPotionPane(pane, {
+    // each tab draws into its own box: the potions, read from the database, may arrive after another tab was chosen
+    const view = el("div", {});
+    pane.replaceChildren(view);
+    refreshItems = which === "items" ? () => view.isConnected && buildItemsPane(view, screenState.loot) : null;
+    if (which === "items") return buildItemsPane(view, screenState.loot);
+    await buildPotionPane(view, {
       worker,
       onCraft: async (potion) => {
         dialogs.close();

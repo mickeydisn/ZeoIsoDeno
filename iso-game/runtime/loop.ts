@@ -71,8 +71,19 @@ export class FrameLoop {
 
       // The hovered tile, every ~16 ticks.
       if (this.frameId % 16 == 0) this.sendHoveredTileInfo();
+      // where the player stands, when it changed: the page keeps it for the next visit
+      if (this.frameId % 16 == 0) this.sendPlayerAt();
     }
     requestAnimationFrame(this.frame.bind(this));
+  }
+
+  private sentAt = "";
+
+  private sendPlayerAt() {
+    const { x, y } = this.services.state.playerState;
+    if (this.sentAt === `${x},${y}`) return;
+    this.sentAt = `${x},${y}`;
+    this.emit("playerAt", { x, y });
   }
 
   private sendHoveredTileInfo() {

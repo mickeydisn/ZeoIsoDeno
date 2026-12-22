@@ -91,6 +91,7 @@ export interface QuarterPlan {
 
 export type LifeAction =
   | { type: "difficulty"; id: string }
+  | { type: "skill"; id: string }
   | { type: "prefab"; id: string; x: number; y: number }
   | { type: "savePlan"; name: string; ids: number[] }
   | { type: "deletePlan"; name: string }
@@ -103,8 +104,19 @@ export type LifeEvent =
   | { type: "hauled"; id: number; site: number; item: string; n: number };
 
 /** Fields the state gets (all optional). */
+/** A starting skill: `build` speeds the hands, `harvest` adds pieces a gesture, `start` fills the bag. */
+export interface SkillDef {
+  id: string;
+  name: string;
+  text: string;
+  build?: number;
+  harvest?: number;
+  start?: Stack[];
+}
+
 export interface LifeState {
   difficulty?: DifficultyId;
+  skill?: string;
   needs?: Needs;
   /** Saved quarter plans. */
   plans?: QuarterPlan[];

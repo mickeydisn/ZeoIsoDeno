@@ -1,0 +1,44 @@
+{
+ "level": "menu",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "valider",
+  "nom": "Valider",
+  "cat": "Menus",
+  "duree": 0.5,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "verre",
+     "freq": 784,
+     "resonne": 0.5,
+     "durete": 0.4
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "verre",
+     "freq": 1175,
+     "resonne": 0.6,
+     "durete": 0.4
+    },
+    "debut": 0.09
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.2,
+     "duree": 0.8,
+     "taille": 0.5,
+     "sombre": 0.4
+    }
+   }
+  ]
+ }
+}

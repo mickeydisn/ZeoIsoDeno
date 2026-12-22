@@ -128,7 +128,7 @@ function linkedDepots(s: GameState, rules: Rules, id: number, routeOf: RouteFn):
   return s.placed.filter((d) => d.built && buildOf(rules, d.build)?.role === "depot" && routeOf(s, id, d.id));
 }
 
-type RouteFn = (s: GameState, a: number, b: number) => Point[] | null;
+export type RouteFn = (s: GameState, a: number, b: number) => Point[] | null;
 
 /**
  * Why a workshop does not work now, or null when it works (or is about to: its worker is on the way).

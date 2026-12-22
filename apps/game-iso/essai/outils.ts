@@ -49,7 +49,7 @@ export async function openPage(browser: Awaited<ReturnType<typeof launch>>, view
   };
   const shot = (name: string) => page.screenshot({ path: `${SHOTS}/${view}-${name}.png` });
   const load = async () => {
-    await page.goto(URL_GAME, { waitUntil: "domcontentloaded" });
+    await page.goto(URL_GAME, { waitUntil: "domcontentloaded", timeout: 90_000 });
     await page.waitForSelector("body[data-ready]", { timeout: 90_000 });
     await wait(2500);
   };

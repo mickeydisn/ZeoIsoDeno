@@ -1,0 +1,49 @@
+{
+ "level": "gesture",
+ "variants": 3,
+ "recipe": {
+  "format": 1,
+  "id": "creuser",
+  "nom": "Creuser la terre",
+  "cat": "Gestes",
+  "duree": 0.6,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 900,
+     "balaye": -1.5,
+     "q": 0.8
+    },
+    "att": 0.05,
+    "dec": 0.13
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 200,
+     "freq": 1500,
+     "taille": 4,
+     "finir": 0.8
+    },
+    "att": 0.04,
+    "dec": 0.15,
+    "gain": -5
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 70,
+     "poids": 0.2,
+     "claque": 0.1,
+     "corps": 300
+    },
+    "gain": -6
+   }
+  ]
+ }
+}

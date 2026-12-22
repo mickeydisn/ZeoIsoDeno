@@ -192,7 +192,10 @@ export function barrow(rng: Rng, loads: string[] = [], n = 5): Primitive[] {
 
 /** Le miroir d'une scène : x devient -x (`axis` "x") ou y devient -y ("y"). Les formes des primitives sont symétriques : seuls la place et l'angle changent. */
 export function mirrored(prims: Primitive[], axis: "x" | "y"): Primitive[] {
-  return prims.map((p) => {
+  return prims.map((q) => {
+    // a hull's own planes are mirrored too: its shape is not always symmetric
+    const k = axis === "x" ? 0 : 1;
+    const p = q.shape === "hull" ? { ...q, planes: q.planes.map((n) => n.map((v, i) => i === k ? -v : v) as [number, number, number, number]) } : q;
     const pos = p.pos ?? [0, 0, 0], rot = p.rot ?? [0, 0, 0];
     return axis === "x"
       ? { ...p, pos: [-pos[0], pos[1], pos[2]] as Vec3, rot: [rot[0], -rot[1], -rot[2]] as Vec3 }

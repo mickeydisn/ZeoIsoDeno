@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "age1",
+  "style": "lowpoly",
+  "description": "Age 1: nine poles over two layers of sewn hides, a dark door to the south. 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "hut"
+  }
+}

@@ -1,6 +1,6 @@
 /** The citizens' routine (CitizenBehavior.ts) and their walk on a small flat map. */
 import { assert, assertEquals } from "@std/assert";
-import { isNight, planGoal } from "../world/entity/CitizenBehavior.ts";
+import { isNight, planGoal } from "../world/entity/citizenBehavior.ts";
 import { CityEntity } from "../world/entity/cityEntity.ts";
 import { World } from "../world/world.ts";
 import type { MapStore } from "@iso-engine/map/store.ts";

@@ -4,6 +4,10 @@
 import * as THREE from "three";
 import { footprintSize, placeable } from "../../../iso-game/3d/placeable.ts";
 import { addWallTexture } from "../../../iso-game/3d/wallFx.ts";
+import { loadTexturePack } from "../../../iso-game/3d/texturePack.ts";
+import { groundDecal } from "../../../iso-game/3d/groundDecal.ts";
+import { LIGHT, useFilmLight } from "../../../libs/3d/look/light.ts";
+import { type Fire, Fires } from "../../../libs/3d/look/fire.ts";
 
 /** Pitch of the game's camera above the ground. */
 const PITCH = (60 * Math.PI) / 180;
@@ -23,25 +27,28 @@ const ids = q.get("ids")!.split(","), px = Number(q.get("px") ?? 64), cols = Num
 const cellW = px * 5, cellH = px * 5;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(cellW, cellH);
-renderer.setClearColor(0x6f8a48, 1);
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.72;
+// the light and the grade of the game
+useFilmLight(renderer);
+renderer.setClearColor(0x55663a, 1);
 renderer.shadowMap.enabled = true;
-const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(0xffe0b4, 3.3);
+const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(LIGHT.sun, LIGHT.sunOn);
 sun.position.set(-5, 9, 3);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 30 });
 sun.shadow.bias = -0.002;
-scene.add(sun, new THREE.HemisphereLight(0xa9c8f2, 0x6b5638, 0.75));
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshPhongMaterial({ color: 0x6f8a48 }));
+scene.add(sun, new THREE.HemisphereLight(LIGHT.sky, LIGHT.ground, LIGHT.skyOn));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshPhongMaterial({ color: 0x55663a }));
 ground.rotation.x = -Math.PI / 2;
 ground.position.y = -0.005;
 ground.receiveShadow = true;
 scene.add(ground);
 const material = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 6, specular: 0x0a0a0a });
 addWallTexture(material);
+const fires = new Fires();
+scene.add(fires.group);
 const camera = new THREE.OrthographicCamera(-2.5, 2.5, 2.5, -2.5, 0.1, 60);
+await loadTexturePack(renderer, "/textures");
 
 const out = document.createElement("canvas");
 out.width = cellW * cols;
@@ -53,11 +60,20 @@ ids.forEach((shot, n) => {
   const { w, h } = footprintSize(id), cx = (w - 1) / 2, cz = (h - 1) / 2;
   const mesh = new THREE.Mesh(geometry(m), material);
   mesh.castShadow = mesh.receiveShadow = true;
+  mesh.add(groundDecal(w, h, 1));
   scene.add(mesh);
+  const flames: Fire[] = [];
+  for (let i = 0; i < m.fires.length; i += 4) flames.push({ x: m.fires[i], y: m.fires[i + 1], z: m.fires[i + 2], size: m.fires[i + 3] });
+  fires.set(flames);
+  fires.update(new THREE.Vector3(cx, 0, cz), 1.3);
   camera.position.set(cx, 20 * Math.sin(PITCH), cz + 20 * Math.cos(PITCH));
   camera.lookAt(cx, 0, cz);
   // the middle of the picture a little above the footprint: tall roofs stay in
   camera.position.y += 0.6;
+  // fit: small buildings are shown bigger
+  camera.zoom = q.get("fit") ? Math.min(2.8, 4.4 / (Math.max(w, h) + 0.6)) : 1;
+  if (q.get("fit")) camera.position.y -= 0.4;
+  camera.updateProjectionMatrix();
   renderer.render(scene, camera);
   const x = (n % cols) * cellW, y = Math.floor(n / cols) * cellH;
   ctx.drawImage(renderer.domElement, x, y);

@@ -7,10 +7,14 @@
 import type * as THREE from "three";
 import { placeable, type PlaceOpts, variantOf, VARIANTS } from "@iso-game/3d/placeable.ts";
 import type { BuildingMesh } from "@iso-game/3d/buildings.ts";
+import type { PartModel } from "./movingParts.ts";
 
 export interface SharedModel {
   geometry: THREE.BufferGeometry;
   fires: BuildingMesh["fires"];
+  /** Its moving parts, apart from the fixed mesh, and its chimneys ([x, height, z, size]). */
+  parts: PartModel[];
+  smoke: number[];
 }
 
 /** One seed for each variant of a model: the drawing no longer depends on which building it is. */
@@ -34,14 +38,15 @@ export class BuildingModels {
     const k = key(id, o);
     let m = this.cache.get(k);
     if (!m) {
-      const b = placeable(id, { ...o, seed: seedOfVariant(id, o.seed) });
-      this.cache.set(k, m = { geometry: this.geometry(b), fires: b.fires });
+      const b = placeable(id, { ...o, seed: seedOfVariant(id, o.seed), split: true });
+      const parts = (b.moving ?? []).map((q) => ({ pivot: q.pivot, axis: q.axis, speed: q.speed, swing: q.swing, geometry: this.geometry({ ...b, ...q }) }));
+      this.cache.set(k, m = { geometry: this.geometry(b), fires: b.fires, parts, smoke: b.smoke ?? [] });
     }
     return m;
   }
 
   clear(): void {
-    for (const m of this.cache.values()) m.geometry.dispose();
+    for (const m of this.cache.values()) for (const g of [m.geometry, ...m.parts.map((q) => q.geometry)]) g.dispose();
     this.cache.clear();
   }
 }

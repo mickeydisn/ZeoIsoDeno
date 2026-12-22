@@ -2,6 +2,8 @@
 import { isObject } from "../core/json.ts";
 import type { DifficultyDef, LifeSettings, PathPoint, PrefabDef, WeatherRules } from "./lifeTypes.ts";
 import type { Rules } from "./types.ts";
+import type { Reader as RulesReader } from "./rulesReader.ts";
+import { readSkills } from "./skills.ts";
 
 /** The reader of rules.ts (what this file needs of it). */
 interface Reader {
@@ -54,6 +56,7 @@ export function lifeRules(r: Reader, src: Record<string, unknown>, rules: Rules)
     });
     rules.difficulties = list;
   }
+  if (src.skills !== undefined) rules.skills = readSkills(r as RulesReader, src.skills, new Set(rules.items.map((i) => i.id)));
   if (src.weather !== undefined) {
     const x = isObject(src.weather) ? src.weather : {};
     if (!isObject(src.weather)) r.bad("weather", "expected an object");

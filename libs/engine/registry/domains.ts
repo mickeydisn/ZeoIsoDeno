@@ -19,6 +19,7 @@ import {
   GAME_RULES_CONF_DIR,
   MAP_CONF_DIR,
   SHEET_EDITOR_CONF_DIR,
+  SOUND_CONF_DIR,
   VOXEL_BUILDING_KITS_DIR,
   VOXEL_ENV_MODELS_DIR,
   VOXEL_ENV_SHEETS_DIR,
@@ -41,6 +42,7 @@ export const CONFIG_DOMAIN_IDS = [
   "building-config",
   "generator-city",
   "game-rules",
+  "game-sounds",
 ] as const;
 
 export type DomainId = typeof CONFIG_DOMAIN_IDS[number];
@@ -73,6 +75,8 @@ export const CONFIG_DOMAINS: Record<DomainId, ConfigDomainInfo> = {
   "generator-city": { dir: CITY_CONF_DIR, label: "City Generator", dependsOn: ["generator-map", "building-config"] },
   // Game rules: numbers and texts of the game, read by nothing else (the game worker and the page fetch them).
   "game-rules": { dir: GAME_RULES_CONF_DIR, label: "Game Rules", dependsOn: [] },
+  // Sounds: recipes of the Atelier de sons, rendered by the game page.
+  "game-sounds": { dir: SOUND_CONF_DIR, label: "Game Sounds", dependsOn: [] },
 };
 
 export const isConfigDomain = (id: string): id is DomainId => (CONFIG_DOMAIN_IDS as readonly string[]).includes(id);

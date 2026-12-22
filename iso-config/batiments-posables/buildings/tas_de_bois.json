@@ -1,7 +1,7 @@
 {
   "id": "tas_de_bois",
   "name": "Wood pile",
-  "description": "Age 1: the store. Square rows of logs between four stakes, 5 levels of filling. 1 x 1.",
+  "description": "Age 1: the store. Thick logs between four stakes, 4 rows of filling. 1 x 1.",
   "version": 3,
   "sizes": [
     {

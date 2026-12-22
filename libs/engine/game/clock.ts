@@ -96,6 +96,9 @@ export function sunText(k: Clock): string {
 
 export type Phase = "dawn" | "day" | "dusk" | "night";
 
+/** The French names the player reads. */
+export const PHASE_NAMES: Record<Phase, string> = { dawn: "Aube", day: "Jour", dusk: "Crépuscule", night: "Nuit" };
+
 export function phaseOf(time: number, c: ClockSettings, clockStart?: number): Phase {
   const k = clockOf(time, c, clockStart);
   if (k.hour < k.rise - TWILIGHT || k.hour >= k.set + TWILIGHT) return "night";
