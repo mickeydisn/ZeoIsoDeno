@@ -44,7 +44,7 @@ import type {
 } from "./types.ts";
 
 /** The save format. `save.ts` migrates older ones. */
-export const STATE_VERSION = 3;
+export const STATE_VERSION = 4;
 
 export interface NewGameOptions {
   seed?: number;
@@ -320,7 +320,7 @@ function harvest(c: Ctx, a: Extract<Action, { type: "harvest" }>) {
   const done = taken + n >= total;
   if (done) {
     const back = regrowOf(s, rule, key); // a wild tree cut does not come back; a planted one does
-    s.harvested[key] = back === null ? null : s.time + back * regrowFactor(s.time, rules.settings);
+    s.harvested[key] = back === null ? null : s.time + back * regrowFactor(s.time, rules.settings, s.clockStart);
     delete s.hits[key];
     const more = bonusOf(s, rule); // the seeds of a cut tree (once the research is done)
     if (more) {

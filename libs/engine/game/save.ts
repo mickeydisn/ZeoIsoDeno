@@ -38,6 +38,8 @@ type Obj = Record<string, unknown>;
 export const MIGRATIONS: Record<number, (raw: Obj) => Obj> = {
   1: (raw) => raw, // no bridge in a version 1 save: `bridges` is read as empty
   2: (raw) => raw, // version 3 adds `seen`, `studies` and `fedUntil`: all read as empty when absent
+  // 3 -> 4 (calendar): a day went from 12 to 24 minutes and started at 16 h; keep the hour of the save
+  3: (raw) => ({ ...raw, clockStart: (typeof raw.time === "number" ? Math.max(0, raw.time) : 0) / 1440 + 16 / 24 }),
 };
 
 export const serialize = (state: GameState): string => JSON.stringify(state);
@@ -299,6 +301,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     unlocks: strings(r.unlocks, "unlocks"),
     lastGesture: isNum(r.lastGesture) ? r.lastGesture : -1e9,
   };
+  if (typeof r.clockStart === "number" && Number.isFinite(r.clockStart)) state.clockStart = r.clockStart;
   // the bridges are tiles of the paths (version 1 saves have none)
   const bridges = record(r.bridges, "bridges", (e): e is true => e === true, (k) => TILE_KEY.test(k));
   for (const k of Object.keys(bridges)) if (state.paths[k]) state.bridges[k] = true;

@@ -172,7 +172,7 @@ export class Scene3D {
     this.renderer.toneMappingExposure = 0.5 * v * this.exposureK;
   }
 
-  /** The game's clock: hour 0 to 24, season 0 (spring) to 3 (winter) with its fraction. */
+  /** The game's clock: the hour of the light (`lightHour`) 0 to 24, season 0 (spring) to 3 (winter) with its fraction. */
   setClock(hour: number, season: number): void {
     this.clock = { hour, season };
   }

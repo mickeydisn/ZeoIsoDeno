@@ -326,11 +326,14 @@ export interface Settings {
   teachSeconds: number;
   /** A fed village eats once every this many seconds. */
   mealSeconds: number;
-  /** Real minutes of one day, days of one season, the hour the game starts at, and how much slower plants grow back in winter (1.6 = 60 % longer). */
+  /** Real minutes of one day, days of one month, the hour the game starts at, and how much slower plants grow back in winter (1.6 = 60 % longer). */
   dayMinutes: number;
-  seasonDays: number;
+  monthDays: number;
+  /** 1 January to 12 December. */
+  startMonth: number;
   startHour: number;
   winterRegrow: number;
+  monthNames: string[];
   /** Spring, summer, autumn, winter. */
   seasonNames: string[];
   names: string[];
@@ -550,6 +553,8 @@ export interface GameState {
   draws: number;
   /** Game seconds since the start. Moves only by `tick`. */
   time: number;
+  /** Day of the calendar at time 0: only on saves made before the calendar (they keep their hour). */
+  clockStart?: number;
   age: number;
   /** Where the player stands (sent by `move`), or null when unknown: distances are then not checked. */
   player: Point | null;

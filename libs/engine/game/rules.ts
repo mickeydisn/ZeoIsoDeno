@@ -105,10 +105,12 @@ export const DEFAULT_SETTINGS: Settings = {
   bridgeMax: 16,
   teachSeconds: 6,
   mealSeconds: 180,
-  dayMinutes: 12,
-  seasonDays: 4,
-  startHour: 16,
+  dayMinutes: 24,
+  monthDays: 1,
+  startMonth: 3,
+  startHour: 9,
   winterRegrow: 1.6,
+  monthNames: ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"],
   seasonNames: ["Printemps", "Été", "Automne", "Hiver"],
   names: ["Ama", "Tolo"],
 };
@@ -212,12 +214,16 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       mealSeconds: s.mealSeconds === undefined ? d.mealSeconds : r.num(s.mealSeconds, "settings.mealSeconds", d.mealSeconds, 10, 36000),
       // the clock came later too
       dayMinutes: s.dayMinutes === undefined ? d.dayMinutes : r.num(s.dayMinutes, "settings.dayMinutes", d.dayMinutes, 1, 120),
-      seasonDays: Math.floor(s.seasonDays === undefined ? d.seasonDays : r.num(s.seasonDays, "settings.seasonDays", d.seasonDays, 1, 100)),
+      monthDays: Math.floor(s.monthDays === undefined ? d.monthDays : r.num(s.monthDays, "settings.monthDays", d.monthDays, 1, 100)),
+      startMonth: Math.floor(s.startMonth === undefined ? d.startMonth : r.num(s.startMonth, "settings.startMonth", d.startMonth, 1, 12)),
       startHour: s.startHour === undefined ? d.startHour : r.num(s.startHour, "settings.startHour", d.startHour, 0, 24),
       winterRegrow: s.winterRegrow === undefined ? d.winterRegrow : r.num(s.winterRegrow, "settings.winterRegrow", d.winterRegrow, 1, 10),
       seasonNames: Array.isArray(s.seasonNames) && s.seasonNames.length === 4 && s.seasonNames.every((n) => typeof n === "string" && n)
         ? s.seasonNames as string[]
         : [...d.seasonNames],
+      monthNames: Array.isArray(s.monthNames) && s.monthNames.length === 12 && s.monthNames.every((n) => typeof n === "string" && n)
+        ? s.monthNames as string[]
+        : [...d.monthNames],
       names: Array.isArray(s.names) && s.names.length && s.names.every((n) => typeof n === "string" && n)
         ? s.names as string[]
         : (r.bad("settings.names", "expected a list of names"), [...d.names]),
