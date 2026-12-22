@@ -34,6 +34,10 @@ try {
       const cells = Array.from({ length: w * w }, (_, k) => ({ x: X + x + (k % w), y: Y + y + Math.floor(k / w) }));
       s.placed.push({ id: 900 + i, build: def.id, x: X + x, y: Y + y, r: 0, cells, progress: 1, built: true, store: piece === "tas_de_bois" ? [{ id: "wood", n: 999 }] : [], input: [], worker: null, supply: null });
     });
+    // one row of each kind of path under the village
+    if (all === "village") ["earth", true, "stone"].forEach((kind, k) => {
+      for (let i = -9 + k * 4; i < -5 + k * 4; i++) for (const dy of [1, 2]) if (i < -3 || i > 2 || k === 1) s.paths[`${X + i},${Y - 4 + dy}`] = kind;
+    });
     s.nextId = 1000;
     S.dispatch({ type: "tick", dt: 0.1 });
   }, what);

@@ -6,7 +6,10 @@
     ["rock", "masonry", "soil", "clay"],
     ["cloth", "bone", "plaster", "brick"],
     ["slate", "tiles", "rust", "paint"],
-    ["concrete", "asphalt", "zinc", "cobbles"]
+    ["concrete", "asphalt", "zinc", "cobbles"],
+    ["path_earth", "gravel", "flagstone", "deck"],
+    ["grass", "dry_grass", "forest_floor", "sand"],
+    ["copper", "bronze", "steel", "wool"]
   ],
   "defaults": { "scale": 1.0, "contrast": 1.0, "relief": 1.0, "color": 0.6 },
   "layers": {

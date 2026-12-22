@@ -6,10 +6,13 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import { groundKinds } from "./groundPack.ts";
 import { MATERIALS } from "@iso-engine/generator/voxelBuilding/materials.ts";
 
 export interface PackInfo {
   size: number;
+  /** Layers side by side in the pictures. */
+  cols?: number;
   layers: { id: string; scale: number }[];
   /** Material name -> layer. */
   kinds: Record<string, number>;
@@ -32,8 +35,8 @@ export function packKinds(info: PackInfo): void {
   });
 }
 
-/** One array texture from a strip of square layers, one under the other. */
-async function array(url: string, size: number, count: number): Promise<THREE.Texture> {
+/** One array texture from a sheet of square layers, `cols` in a row. */
+async function array(url: string, size: number, count: number, cols: number): Promise<THREE.Texture> {
   const image = new Image();
   image.src = url;
   await image.decode();
@@ -41,7 +44,7 @@ async function array(url: string, size: number, count: number): Promise<THREE.Te
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!, data = new Uint8Array(size * size * 4 * count);
   for (let i = 0; i < count; i++) {
-    ctx.drawImage(image, 0, i * size, size, size, 0, 0, size, size);
+    ctx.drawImage(image, (i % cols) * size, Math.floor(i / cols) * size, size, size, 0, 0, size, size);
     data.set(ctx.getImageData(0, 0, size, size).data, i * size * size * 4);
   }
   const texture = new THREE.DataTexture2DArray(data, size, size, count);
@@ -62,10 +65,11 @@ export async function loadTexturePack(renderer: THREE.WebGLRenderer, base: strin
     if (!res.ok) return false;
     const info: PackInfo = await res.json();
     const n = info.layers.length;
-    PACK.uPackAlbedo.value = await array(`${base}/albedo.webp`, info.size, n);
-    PACK.uPackRelief.value = await array(`${base}/relief.webp`, info.size, n);
+    PACK.uPackAlbedo.value = await array(`${base}/albedo.webp`, info.size, n, info.cols ?? 1);
+    PACK.uPackRelief.value = await array(`${base}/relief.webp`, info.size, n, info.cols ?? 1);
     packKinds(info);
     PACK.uPackOn.value = 1;
+    groundKinds(info.layers.map((l) => l.id), PACK.uPackAlbedo.value);
     return true;
   } catch (e) {
     console.warn("texture pack not loaded", e);

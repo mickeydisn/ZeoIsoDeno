@@ -9,6 +9,7 @@ import { PALETTE } from "@iso-game/3d/look/palette.ts";
 import { tileKey } from "@iso-engine/game/graph.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import type { ChunkWorld } from "../../../iso-game/3d/chunks.ts";
+import { packedPath, GROUND_PACK, PACK_SAMPLE, SHEET_KINDS, SHEET_PACK } from "../../../iso-game/3d/groundPack.ts";
 import { pathStrength } from "../../../libs/web/gameUi/trails.ts";
 import { ASPHALT_AGE } from "../../../libs/web/gameUi/build/eraLook.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
@@ -119,7 +120,9 @@ export class PathSheet {
       if (y === undefined) heights.set(at, y = (this.world.groundAt(x, z)?.y ?? 0) + 0.035);
       return y;
     };
-    const pos: number[] = [], col: number[] = [], index: number[] = [];
+    const pos: number[] = [], col: number[] = [], kinds: number[] = [], index: number[] = [];
+    // gravel and flagstones are this sheet with their own picture; the soft edge takes its neighbour's
+    const kindAt = (x: number, y: number) => SHEET_KINDS[String(s.paths[tileKey(x, y)])] ?? 0;
     for (let y = y0; y < y0 + BLOCK; y++) {
       for (let x = x0; x < x0 + BLOCK; x++) {
         let near = false;
@@ -135,6 +138,9 @@ export class PathSheet {
           }
         }
         for (const v of a) col.push(1, 1, 1, v);
+        let kind = kindAt(x, y);
+        for (let dy = -1; dy <= 1 && !earth(x, y); dy++) for (let dx = -1; dx <= 1 && !kind; dx++) kind = kindAt(x + dx, y + dy);
+        for (let v = 0; v < a.length; v++) kinds.push(kind);
         for (let j = 0; j < FINE; j++) {
           for (let i = 0; i < FINE; i++) {
             const v = first + j * (FINE + 1) + i;
@@ -147,6 +153,7 @@ export class PathSheet {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("color", new THREE.Float32BufferAttribute(col, 4));
+    g.setAttribute("aKind", new THREE.Float32BufferAttribute(kinds, 1));
     g.setIndex(index);
     g.computeVertexNormals();
     const mesh = new THREE.Mesh(g, PATH_MATERIAL);
@@ -169,12 +176,18 @@ export class PathSheet {
       const part = woodPaths(tiles.filter((t) => laid(t.x, t.y)), laid, (x, z) => this.world.groundAt(x, z)?.y ?? 0, over, this.shadows, stone ? "paves" : undefined);
       if (!part) continue;
       const meshes = [...part.children] as unknown as THREE.Mesh[];
-      if (stone) for (const o of meshes) greyed(o.geometry, s.age >= ASPHALT_AGE ? 0.45 : 1.9);
+      const asphalt = s.age >= ASPHALT_AGE;
+      for (const o of meshes) {
+        if (stone) greyed(o.geometry, asphalt ? 0.45 : 1.9);
+        o.material = !stone ? DECK : asphalt ? ASPHALT : COBBLES;
+      }
       out.push(...meshes);
     }
     return out;
   }
 }
+
+const DECK = packedPath("deck", 0.9), COBBLES = packedPath("cobbles", 1.1), ASPHALT = packedPath("asphalt", 0.6);
 
 /** What changes how a block is drawn besides its paths: the wood style chosen, and the asphalt of the last ages. */
 const lookOf = (s: GameState) => `${woodStyle()}${s.age >= ASPHALT_AGE ? " asphalt" : ""} `;
@@ -194,12 +207,16 @@ const LOAD_GEO = new THREE.IcosahedronGeometry(0.2, 1);
 /** The camp's trodden earth: stains, worn patches, pebbles, and a ragged darker edge (as the roads of groundFx.ts). */
 const PATH_MATERIAL = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 PATH_MATERIAL.onBeforeCompile = (sh) => {
+  Object.assign(sh.uniforms, GROUND_PACK);
   sh.uniforms.uEarth = { value: new THREE.Color(PALETTE.road.earth) };
-  sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vPlace;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPlace = position.xz;");
+  sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vPlace;\nattribute float aKind;\nvarying float vKind;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvPlace = position.xz;\nvKind = aKind;");
   sh.fragmentShader = sh.fragmentShader
     .replace("#include <common>", `#include <common>
 varying vec2 vPlace;
 uniform vec3 uEarth;
+varying float vKind;
+${PACK_SAMPLE}
+${SHEET_PACK}
 float pHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float pNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
@@ -212,6 +229,6 @@ float pNoise(vec2 p) {
   e *= 1.0 + (pNoise(t * 26.0) - 0.5) * 0.26;
   e *= 1.0 - 0.16 * smoothstep(0.55, 0.75, pNoise(t * 2.3 + 40.0) * 0.6 + pNoise(t * 6.1 + 13.0) * 0.4);
   e = mix(e, uEarth * 0.6, (1.0 - smoothstep(0.53, 0.6, edge)) * 0.85);
-  diffuseColor.rgb = e;
+  diffuseColor.rgb = packSheet(e, t, vKind);
   diffuseColor.a = smoothstep(0.47, 0.52, edge);`);
 };
