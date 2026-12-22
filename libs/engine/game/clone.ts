@@ -19,6 +19,7 @@ const stack = <T extends { id: string; n: number }>(l: T[]): T[] => l.map((x) =>
 function placed(p: Placed): Placed {
   const q: Placed = { ...p, store: stack(p.store), input: stack(p.input) };
   if (p.by) q.by = stack(p.by);
+  if (p.due) q.due = stack(p.due);
   if (p.conf) q.conf = structuredClone(p.conf);
   return q;
 }
@@ -35,6 +36,8 @@ const KNOWN = new Set([
   "version", "world", "seed", "draws", "time", "age", "player", "inventory", "tools", "placed", "nextId", "harvested", "hits",
   "paths", "bridges", "citizens", "arrivalAt", "queue", "research", "studies", "kept", "stats", "done", "unlocks", "lastGesture",
   "seen", "fedUntil", "traffic", "trips", "planted", "order", "offer", "ordersDone", "plansRefused",
+  "belts", "wear", "robots",
+  "home", "seen_areas", "found", "neighbours", "ageAt", "bestPerMin", "ended", "launch", "film",
 ]);
 
 export function cloneForTick(s: GameState): GameState {
@@ -66,6 +69,11 @@ export function cloneForTick(s: GameState): GameState {
   if (s.traffic) out.traffic = { ...s.traffic };
   if (s.planted) out.planted = { ...s.planted }; // an entry is replaced, never changed
   if (s.trips) out.trips = [...s.trips];
+  // machines: the lines of belt are replaced, never changed
+  if (s.belts) out.belts = [...s.belts];
+  if (s.wear) out.wear = { ...s.wear };
+  if (s.robots) out.robots = s.robots.map(citizen);
+  // World systems: these entries are replaced, never changed in place (towns and links are copied whole below)
   // a field added later and not listed here: copied whole, so it can never be shared by mistake
   for (const k of Object.keys(s)) if (!KNOWN.has(k)) (out as unknown as Record<string, unknown>)[k] = structuredClone((s as unknown as Record<string, unknown>)[k]);
   return out;

@@ -13,10 +13,13 @@
  */
 
 import type { PATH_KINDS } from "./roads.ts";
+// life systems (difficulty, weather, night, needs, ghosts, prefabs)
+import type { DifficultyDef, LifeAction, LifeEvent, LifePlaced, LifeSettings, LifeState, PrefabDef, WeatherRules } from "./lifeTypes.ts";
 
 /** A path tile in the state: `true` is planks (every path of an older save). */
-export type PathTile = true | "earth" | "stone";
-export type PathKind = "earth" | "planks" | "stone";
+import type { WorldAction, WorldBuildDef, WorldEvent, WorldRules, WorldSettings, WorldState } from "./worldTypes.ts";
+export type PathTile = true | "earth" | "stone" | "rail" | "erail" | "belt";
+export type PathKind = "earth" | "planks" | "stone" | "rail" | "erail" | "belt";
 
 export interface Point {
   x: number;
@@ -95,7 +98,7 @@ export type BuildRole =
   | "relay" // the base of the carriers: `porters` citizens take their job here
   | "school" // a master teaches: it eats the vials of the research in progress
   | "nursery" // its people plant `planter.item` seeds in the free cells around it (trees, wheat)
-  | "other";
+  | "launchpad" | "other";
 
 /** A nursery: it eats one `item` (taken from the reserves) per plant and plants it in the free cells of its zone. */
 export interface PlanterDef {
@@ -109,6 +112,8 @@ export interface PlanterDef {
   radius: number;
   /** Seconds a seed takes to become a plant that can be cut (the seasons will change it later). */
   grow: number;
+  /** A field: it follows the weather and stops in winter (from `settings.needsFrom`). */
+  winterStop?: boolean;
 }
 
 /** A post that a citizen works at: picks `item` from the plants around it. */
@@ -161,7 +166,7 @@ export interface BoostDef {
   bonus: number;
 }
 
-export interface BuildDef {
+export interface BuildDef extends WorldBuildDef {
   id: string;
   name: string;
   /** The id of its generator-building config, and of its Voxel Building look (for the page). */
@@ -207,6 +212,18 @@ export interface BuildDef {
    * and when the work is done it goes away and the bag takes these pieces.
    */
   salvage?: Stack[];
+  // machines
+  /** Gives or needs power on a grid; a generator may burn `fuel` or work with the `sun` (see power.ts). */
+  power?: { gives?: number; needs?: number; grid: "steam" | "electric"; fuel?: { item: string; perMin: number }; radius?: number; sun?: true };
+  /** An electric pole: the buildings within `radius` of it are on its network. */
+  pole?: { radius: number };
+  /** A relay whose carriers are robots, not citizens (see robots.ts). */
+  robots?: true;
+  /** The builds this one may become, and those it may become once its vein is empty (see upgrade.ts). */
+  upgrades?: string[];
+  reconvert?: string[];
+  /** Life: gives light at night to the posts and workshops within `radius` tiles. */
+  light?: { radius: number };
 }
 
 export type Condition =
@@ -251,6 +268,8 @@ export interface UnlockDef {
   age?: number;
   /** What it changes: the carrier's load, the player's bag, builds that become available. */
   effects: {
+    /** Second towns may be founded (towns.ts). */
+    towns?: boolean;
     carry?: number;
     bag?: number;
     builds?: string[];
@@ -275,6 +294,8 @@ export interface UnlockDef {
   };
   /** Researches that must be done first. */
   needs?: string[];
+  /** Life: a production milestone. The research is given by itself once this holds. */
+  auto?: Condition;
 }
 
 /**
@@ -301,10 +322,12 @@ export interface AgeDef {
   name: string;
   /** Shown when the age starts. */
   text: string;
+  /** Radius in areas of the map revealed around the camp (fog.ts). */
+  reveal?: number;
 }
 
 /** The numbers that are not about one item or one build. */
-export interface Settings {
+export interface Settings extends WorldSettings, LifeSettings {
   bagSize: number;
   /** Tiles from the player to a plant, to a depot, to a build site. */
   harvestReach: number;
@@ -345,9 +368,28 @@ export interface Settings {
   /** Spring, summer, autumn, winter. */
   seasonNames: string[];
   names: string[];
+  // machines
+  /** An upgrade or a reconversion gives back this share of the old cost. */
+  upgradeBack: number;
+  /** Pieces of fuel a generator holds; pieces a minute of a belt; the power a belt takes from its grid. */
+  fuelCap: number;
+  beltPerMin: number;
+  beltPower: number;
+  /** A tile walked this many times without a path becomes a dirt path (absent: never). */
+  trailSteps?: number;
 }
 
-export interface Rules {
+/** A line of belt, from the first tile drawn to the last; `acc`: the part of a piece not moved yet. */
+export interface Belt {
+  tiles: string[];
+  acc: number;
+}
+
+export interface Rules extends WorldRules {
+  // life systems
+  difficulties?: DifficultyDef[];
+  weather?: WeatherRules;
+  prefabs?: PrefabDef[];
   /** The orders of the capsule (a file without them has none). */
   orders?: OrderDef[];
   version: number;
@@ -413,7 +455,7 @@ export interface BuildConfSet {
 }
 
 /** A building put on the map. `built` stays false until the player has held E long enough. */
-export interface Placed {
+export interface Placed extends LifePlaced {
   id: number;
   build: string;
   x: number;
@@ -446,6 +488,8 @@ export interface Placed {
    * back; "plants_gone": none will ever come back, move the post). Absent: it can work.
    */
   empty?: string;
+  /** Generator: seconds left of the piece of fuel that burns. */
+  burn?: number;
 }
 
 export type CitizenPhase =
@@ -468,7 +512,10 @@ export type CitizenPhase =
   | "handle" // loading or unloading at the building `at`
   // a citizen without a job who helps to finish the building site `at`
   | "toSite"
-  | "build";
+  | "build"
+  // a builder who carries pieces from a reserve to a ghost site
+  | "fetch"
+  | "haul";
 
 /** What a carrier is doing: feed `work` with `item` from the reserve `source`, or only collect. */
 export interface Trip {
@@ -511,6 +558,10 @@ export interface Citizen {
   from?: number;
   /** Carrier: its load fits nowhere for now. It still waits with it, but its place at the relay is open to another. */
   stuck?: true;
+  /** A carrier of a robot relay (it lives in `state.robots`, not in `citizens`). */
+  robot?: true;
+  /** Life: far from the player, computed by rate (see far.ts). */
+  far?: true;
 }
 
 /** One thing made or used, for the "last minute" numbers. */
@@ -552,7 +603,7 @@ export interface ResearchRun {
   acc: number;
 }
 
-export interface GameState {
+export interface GameState extends WorldState, LifeState {
   /** Save format. */
   version: number;
   world: { id: string; arrival: Point };
@@ -619,6 +670,11 @@ export interface GameState {
   traffic?: Record<string, [number, number]>;
   /** The deliveries of the carriers in the last minute: which relay, how many pieces. */
   trips?: { t: number; relay: number; n: number }[];
+  // machines: all absent until the game has one
+  belts?: Belt[];
+  /** Times each tile without a path was walked (with `settings.trailSteps`). */
+  wear?: Record<string, number>;
+  robots?: Citizen[];
 }
 
 // ---------- the world, as the page sees it ----------
@@ -638,11 +694,13 @@ export interface WorldView {
 // ---------- actions and events ----------
 
 export type Action =
+  | WorldAction // fog, parts, villages, towns, launch (worldTypes.ts)
+  | LifeAction
   | { type: "move"; x: number; y: number }
   | { type: "harvest"; x: number; y: number; sheet: string; label: string }
   | { type: "craft"; recipe: string; n?: number }
   | { type: "cancel"; index: number }
-  | { type: "place"; build: string; x: number; y: number; r: number; cells: Point[] }
+  | { type: "place"; build: string; x: number; y: number; r: number; cells: Point[]; plan?: boolean }
   | { type: "work"; id: number; dt: number }
   /** Sets a building: see BuildConfSet. A setting that does not fit the building is refused. */
   | { type: "configure"; id: number; set: BuildConfSet }
@@ -675,9 +733,14 @@ export type Action =
   /** Keeps one of the plans offered. */
   | { type: "choosePlan"; plan: string }
   /** Turns down all the plans offered: the order stays fulfilled, nothing is given. */
-  | { type: "refusePlans" };
+  | { type: "refusePlans" }
+  // machines (`cells`: the new footprint, when the building needs another one)
+  | { type: "upgrade"; id: number; build: string; cells?: Point[] }
+  | { type: "reconvert"; id: number; into: string; cells?: Point[] };
 
 export type GameEvent =
+  | WorldEvent // worldTypes.ts
+  | LifeEvent
   | { type: "refused"; action: Action["type"]; reason: string; text: string }
   /** One gesture on a plant: what it gave, and whether the plant is now gone. */
   | { type: "gesture"; x: number; y: number; item: string; n: number; done: boolean; regrow: number | null }
@@ -724,4 +787,8 @@ export type GameEvent =
   /** The settings of a building changed. */
   | { type: "configured"; id: number }
   | { type: "assigned"; citizen: number; post: number }
+  | { type: "upgraded"; id: number; build: string }
+  | { type: "reconverted"; id: number; build: string }
+  /** The grass wore into a dirt path. */
+  | { type: "trail"; x: number; y: number }
   | { type: "freed"; citizen: number };

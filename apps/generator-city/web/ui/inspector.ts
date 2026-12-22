@@ -13,6 +13,7 @@ import {
 } from "@iso-engine/generator/city/conf.ts";
 import { esc } from "../../../../libs/web/dom.ts";
 import type { BuildingType } from "../api.ts";
+import { districtsSection } from "./districts.ts";
 import {
   type FieldPath,
   getField,
@@ -197,6 +198,7 @@ export function renderInspector(root: HTMLElement, v: InspectorView): void {
       </div>
     </details>
     ${sections}
+    ${districtsSection(conf, v.knownTypes.map((k) => k.id))}
     <details class="insp-sec disclose" id="secJson">
       <summary><h2>JSON</h2><span class="hint">as it will be saved</span></summary>
       <div class="inspector-body">

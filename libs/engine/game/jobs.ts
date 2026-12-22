@@ -163,7 +163,7 @@ export function callCrew(c: Ctx, post: Placed) {
  * takes that job.
  */
 export function shouldMove(c: Ctx, cit: Citizen): boolean {
-  if (cit.pinned) return false; // the player sent it there
+  if (cit.pinned || cit.robot) return false; // the player sent it there; a robot keeps its relay
   const mates = c.s.citizens.filter((z) => z.job === cit.job && z !== cit);
   if (!mates.length) return false;
   return jobsOf(c).some((p) => p.id !== cit.job && isOpen(c, p) && !isStaffed(c, p) && !("why" in cannotTake(c, cit, p)));

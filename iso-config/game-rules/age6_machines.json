@@ -1,0 +1,525 @@
+{
+  "version": 1,
+  "description": "Âge 6 : l'âge des machines. Ajoute seulement ce qui arrive à cet âge.",
+  "needs": ["age5_caravanes"],
+  "ages": [
+    {
+      "id": 6,
+      "name": "Âge 6 : l'âge des machines",
+      "text": "Le phare éclaire des rouages anciens, à moitié sous la terre.",
+      "reveal": 7
+    }
+  ],
+  "settings": {
+    "pathKinds": {
+      "rail": {
+        "speed": 3,
+        "load": 4,
+        "item": "rail",
+        "n": 1,
+        "age": 6,
+        "needs": "rail_mine",
+        "name": "Rails"
+      }
+    }
+  },
+  "items": [
+    { "id": "gear", "name": "Engrenage", "stack": 20, "color": "#B8923E" },
+    { "id": "pipe", "name": "Tuyau", "stack": 20, "color": "#C77D4F" },
+    { "id": "boiler_part", "name": "Chaudière", "stack": 20, "color": "#7A5A52" },
+    { "id": "piston", "name": "Piston", "stack": 20, "color": "#98A2AD" },
+    { "id": "machine_part", "name": "Pièce de machine", "stack": 20, "color": "#5E7388" },
+    { "id": "rail", "name": "Rail", "stack": 20, "color": "#6B6F78" },
+    { "id": "blueprint", "name": "Plan de machine", "stack": 20, "color": "#4E7FB5" },
+    { "id": "solar_broken", "name": "Panneau solaire abîmé", "stack": 20, "color": "#565F73" },
+    { "id": "solar_fixed", "name": "Panneau solaire", "stack": 20, "color": "#3355A8" }
+  ],
+  "recipes": [
+    {
+      "id": "piston",
+      "name": "Piston",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 2 }, { "id": "pipe", "n": 1 }],
+      "out": { "id": "piston", "n": 1 },
+      "seconds": 8
+    },
+    {
+      "id": "solar_fixed",
+      "name": "Réparer le panneau solaire",
+      "at": "slab",
+      "in": [
+        { "id": "solar_broken", "n": 1 },
+        { "id": "glass", "n": 6 },
+        { "id": "gear", "n": 4 },
+        { "id": "blueprint", "n": 3 }
+      ],
+      "out": { "id": "solar_fixed", "n": 1 },
+      "seconds": 10
+    }
+  ],
+  "builds": [
+    {
+      "id": "gearworks",
+      "name": "Taillerie d'engrenages",
+      "building": "taillerie_engrenages",
+      "look": "taillerie_engrenages",
+      "role": "workshop",
+      "age": 6,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 20 }, { "id": "cutstone", "n": 10 }, { "id": "steel", "n": 4 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "steel", "n": 1 }],
+        "out": [{ "id": "gear", "n": 2 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "pipeworks",
+      "name": "Tuyauterie",
+      "building": "tuyauterie",
+      "look": "tuyauterie",
+      "role": "workshop",
+      "age": 6,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 20 }, { "id": "iron_ingot", "n": 10 }, { "id": "gear", "n": 4 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "copper_ingot", "n": 2 }],
+        "out": [{ "id": "pipe", "n": 3 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "boilershop",
+      "name": "Chaudronnerie",
+      "building": "chaudronnerie",
+      "look": "chaudronnerie",
+      "role": "workshop",
+      "age": 6,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 30 }, { "id": "steel", "n": 10 }, { "id": "beam", "n": 10 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "steel", "n": 3 }, { "id": "pipe", "n": 2 }],
+        "out": [{ "id": "boiler_part", "n": 1 }],
+        "seconds": 20,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "drawingoffice",
+      "name": "Bureau de dessin",
+      "building": "bureau_dessin",
+      "look": "bureau_dessin",
+      "role": "workshop",
+      "age": 6,
+      "seconds": 8,
+      "cost": [
+        { "id": "brick", "n": 20 },
+        { "id": "glass", "n": 6 },
+        { "id": "paper", "n": 8 },
+        { "id": "beam", "n": 8 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "paper", "n": 2 }, { "id": "gear", "n": 1 }],
+        "out": [{ "id": "blueprint", "n": 1 }],
+        "seconds": 15,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "steamengine",
+      "name": "Machine à vapeur",
+      "building": "machine_vapeur",
+      "look": "machine_vapeur",
+      "role": "other",
+      "age": 6,
+      "seconds": 15,
+      "cost": [
+        { "id": "brick", "n": 40 },
+        { "id": "steel", "n": 10 },
+        { "id": "boiler_part", "n": 2 },
+        { "id": "piston", "n": 2 },
+        { "id": "pipe", "n": 6 }
+      ],
+      "power": { "gives": 6, "grid": "steam", "fuel": { "item": "coal", "perMin": 6 } }
+    },
+    {
+      "id": "toolroom",
+      "name": "Atelier des machines",
+      "building": "atelier_machines",
+      "look": "atelier_machines",
+      "role": "workshop",
+      "age": 6,
+      "seconds": 8,
+      "cost": [
+        { "id": "brick", "n": 30 },
+        { "id": "steel", "n": 10 },
+        { "id": "gear", "n": 10 },
+        { "id": "boiler_part", "n": 1 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "gear", "n": 2 }, { "id": "pipe", "n": 1 }],
+        "out": [{ "id": "machine_part", "n": 1 }],
+        "seconds": 15,
+        "inCap": 12,
+        "outCap": 8
+      },
+      "power": { "needs": 1, "grid": "steam" }
+    },
+    {
+      "id": "steamfoundry",
+      "name": "Fonderie à vapeur",
+      "building": "fonderie_vapeur",
+      "look": "fonderie_vapeur",
+      "role": "workshop",
+      "age": 6,
+      "seconds": 8,
+      "cost": [
+        { "id": "brick", "n": 40 },
+        { "id": "steel", "n": 10 },
+        { "id": "pipe", "n": 8 },
+        { "id": "piston", "n": 2 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "iron_ore", "n": 4 }, { "id": "coal", "n": 2 }],
+        "out": [{ "id": "steel", "n": 3 }],
+        "seconds": 20,
+        "inCap": 12,
+        "outCap": 8
+      },
+      "power": { "needs": 2, "grid": "steam" }
+    },
+    {
+      "id": "steamsaw",
+      "name": "Scierie à vapeur",
+      "building": "scierie_vapeur",
+      "look": "scierie_vapeur",
+      "role": "workshop",
+      "age": 6,
+      "seconds": 8,
+      "cost": [
+        { "id": "brick", "n": 20 },
+        { "id": "beam", "n": 12 },
+        { "id": "pipe", "n": 6 },
+        { "id": "piston", "n": 2 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "wood", "n": 6 }],
+        "out": [{ "id": "plank", "n": 9 }],
+        "seconds": 14,
+        "inCap": 12,
+        "outCap": 18
+      },
+      "power": { "needs": 1, "grid": "steam" }
+    },
+    {
+      "id": "railmill",
+      "name": "Laminoir",
+      "building": "laminoir",
+      "look": "laminoir",
+      "role": "workshop",
+      "age": 6,
+      "seconds": 8,
+      "cost": [
+        { "id": "brick", "n": 40 },
+        { "id": "steel", "n": 20 },
+        { "id": "gear", "n": 10 },
+        { "id": "pipe", "n": 8 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "steel", "n": 2 }, { "id": "tar", "n": 1 }],
+        "out": [{ "id": "rail", "n": 4 }],
+        "seconds": 15,
+        "inCap": 12,
+        "outCap": 8
+      },
+      "power": { "needs": 2, "grid": "steam" }
+    },
+    {
+      "id": "brickhouse",
+      "name": "Maison de brique",
+      "building": "maison_brique",
+      "look": "maison_brique",
+      "role": "house",
+      "age": 6,
+      "seconds": 10,
+      "cost": [{ "id": "brick", "n": 40 }, { "id": "beam", "n": 10 }, { "id": "glass", "n": 4 }],
+      "houses": 8
+    },
+    {
+      "id": "greatforge",
+      "name": "Grande forge",
+      "building": "grande_forge",
+      "look": "grande_forge",
+      "role": "totem",
+      "age": 6,
+      "seconds": 240,
+      "cost": [
+        { "id": "brick", "n": 100 },
+        { "id": "steel", "n": 60 },
+        { "id": "gear", "n": 60 },
+        { "id": "rail", "n": 60 },
+        { "id": "machine_part", "n": 40 }
+      ],
+      "max": 1,
+      "stages": [
+        { "name": "Fondations", "cost": [{ "id": "brick", "n": 100 }, { "id": "steel", "n": 20 }] },
+        { "name": "Fourneaux", "cost": [{ "id": "steel", "n": 40 }, { "id": "gear", "n": 60 }] },
+        {
+          "name": "Atelier",
+          "cost": [{ "id": "rail", "n": 60 }, { "id": "machine_part", "n": 40 }]
+        }
+      ],
+      "aura": { "radius": 24, "bonus": 0.25 },
+      "rite": { "every": 150 },
+      "ageUp": 7
+    }
+  ],
+  "objectives": [
+    { "id": "m_lighthouse", "next": "m_gearworks" },
+    { "id": "p_lighthouse", "next": "p_greatforge" },
+    { "id": "l_town", "next": "l_gear" },
+    {
+      "id": "m_gearworks",
+      "line": "minute",
+      "text": "Pose une taillerie : des roues qui mordent.",
+      "when": { "type": "built", "build": "gearworks", "n": 1 },
+      "next": "m_gear"
+    },
+    {
+      "id": "m_gear",
+      "line": "minute",
+      "text": "Taille 10 engrenages dans l'acier.",
+      "when": { "type": "produced", "item": "gear", "n": 10 },
+      "next": "m_drawing"
+    },
+    {
+      "id": "m_drawing",
+      "line": "minute",
+      "text": "Pose un bureau de dessin : les machines se pensent d'abord.",
+      "when": { "type": "built", "build": "drawingoffice", "n": 1 },
+      "next": "m_blueprint"
+    },
+    {
+      "id": "m_blueprint",
+      "line": "minute",
+      "text": "Dessine 5 plans de machine.",
+      "when": { "type": "produced", "item": "blueprint", "n": 5 },
+      "next": "m_vapeur_res"
+    },
+    {
+      "id": "m_vapeur_res",
+      "line": "minute",
+      "text": "De l'eau, du feu, et ça pousse. Recherche la vapeur.",
+      "when": { "type": "unlocked", "unlock": "vapeur" },
+      "next": "m_pipe"
+    },
+    {
+      "id": "m_pipe",
+      "line": "minute",
+      "text": "Sors 10 tuyaux de cuivre.",
+      "when": { "type": "produced", "item": "pipe", "n": 10 },
+      "next": "m_boiler"
+    },
+    {
+      "id": "m_boiler",
+      "line": "minute",
+      "text": "Rivète 2 chaudières bien solides.",
+      "when": { "type": "produced", "item": "boiler_part", "n": 2 },
+      "next": "m_piston"
+    },
+    {
+      "id": "m_piston",
+      "line": "minute",
+      "text": "Forge 2 pistons sur la pierre plate.",
+      "when": { "type": "crafted", "recipe": "piston", "n": 2 },
+      "next": "m_engine"
+    },
+    {
+      "id": "m_engine",
+      "line": "minute",
+      "text": "Pose une machine à vapeur, nourrie de charbon.",
+      "when": { "type": "built", "build": "steamengine", "n": 1 },
+      "next": "m_tools_res"
+    },
+    {
+      "id": "m_tools_res",
+      "line": "minute",
+      "text": "La machine peut en faire d'autres. Recherche les machines-outils.",
+      "when": { "type": "unlocked", "unlock": "machines_outils" },
+      "next": "m_toolroom"
+    },
+    {
+      "id": "m_toolroom",
+      "line": "minute",
+      "text": "Pose un atelier des machines, relié à la vapeur.",
+      "when": { "type": "built", "build": "toolroom", "n": 1 },
+      "next": "m_part"
+    },
+    {
+      "id": "m_part",
+      "line": "minute",
+      "text": "Fabrique 6 pièces de machine.",
+      "when": { "type": "produced", "item": "machine_part", "n": 6 },
+      "next": "m_rail_res"
+    },
+    {
+      "id": "m_rail_res",
+      "line": "minute",
+      "text": "Du fer en longues lignes. Recherche le rail de mine.",
+      "when": { "type": "unlocked", "unlock": "rail_mine" },
+      "next": "m_rail"
+    },
+    {
+      "id": "m_rail",
+      "line": "minute",
+      "text": "Lamine 20 rails et pose ta première voie.",
+      "when": { "type": "produced", "item": "rail", "n": 20 },
+      "next": "m_forge_res"
+    },
+    {
+      "id": "m_forge_res",
+      "line": "minute",
+      "text": "Tout un âge sur une enclume. Recherche la grande forge.",
+      "when": { "type": "unlocked", "unlock": "grande_forge" },
+      "next": "m_greatforge"
+    },
+    {
+      "id": "m_greatforge",
+      "line": "minute",
+      "text": "Bâtis la grande forge.",
+      "when": { "type": "built", "build": "greatforge", "n": 1 }
+    },
+    {
+      "id": "l_gear",
+      "line": "long",
+      "text": "Que les roues tournent : 8 engrenages par minute.",
+      "when": { "type": "rate", "item": "gear", "perMin": 8 },
+      "next": "l_rail"
+    },
+    {
+      "id": "l_rail",
+      "line": "long",
+      "text": "Des voies partout : 8 rails par minute.",
+      "when": { "type": "rate", "item": "rail", "perMin": 8 },
+      "next": "l_solar"
+    },
+    {
+      "id": "l_solar",
+      "line": "long",
+      "text": "Répare le panneau solaire de la capsule.",
+      "when": { "type": "crafted", "recipe": "solar_fixed", "n": 1 }
+    },
+    {
+      "id": "p_greatforge",
+      "line": "phase",
+      "text": "Les machines ont besoin d'un coeur : la grande forge.",
+      "when": { "type": "age", "n": 7 }
+    }
+  ],
+  "unlocks": [
+    {
+      "id": "vapeur",
+      "name": "La vapeur",
+      "text": "L'eau qui bout pousse très fort : la première machine.",
+      "cost": [{ "id": "blueprint", "n": 10 }],
+      "age": 6,
+      "seconds": 3,
+      "effects": { "builds": ["pipeworks", "boilershop", "steamengine"] }
+    },
+    {
+      "id": "engrenages",
+      "name": "Les engrenages",
+      "text": "Des outils à dents : les postes travaillent plus vite.",
+      "cost": [{ "id": "blueprint", "n": 15 }],
+      "age": 6,
+      "seconds": 3,
+      "effects": { "posts": 0.2 }
+    },
+    {
+      "id": "machines_outils",
+      "name": "Les machines-outils",
+      "text": "Des machines qui fabriquent des morceaux de machines.",
+      "cost": [{ "id": "blueprint", "n": 20 }],
+      "age": 6,
+      "seconds": 3,
+      "effects": { "builds": ["toolroom", "steamsaw"] },
+      "needs": ["vapeur"]
+    },
+    {
+      "id": "maisons_brique",
+      "name": "Les maisons de brique",
+      "text": "Huit habitants sous le même toit, bien au chaud.",
+      "cost": [{ "id": "blueprint", "n": 20 }],
+      "age": 6,
+      "seconds": 3,
+      "effects": { "builds": ["brickhouse"] }
+    },
+    {
+      "id": "fonderie",
+      "name": "La fonderie à vapeur",
+      "text": "La vapeur souffle le feu : trois aciers à la fois.",
+      "cost": [{ "id": "blueprint", "n": 25 }],
+      "age": 6,
+      "seconds": 3,
+      "effects": { "builds": ["steamfoundry"] },
+      "needs": ["vapeur"]
+    },
+    {
+      "id": "rail_mine",
+      "name": "Le rail de mine",
+      "text": "Deux lignes de fer : les charges roulent sans effort.",
+      "cost": [{ "id": "blueprint", "n": 30 }],
+      "age": 6,
+      "seconds": 3,
+      "effects": { "builds": ["railmill"] },
+      "needs": ["vapeur"]
+    },
+    {
+      "id": "grande_forge",
+      "name": "La grande forge",
+      "text": "Un feu assez grand pour forger tout un âge.",
+      "cost": [{ "id": "blueprint", "n": 40 }],
+      "age": 6,
+      "seconds": 3,
+      "effects": { "builds": ["greatforge"] },
+      "needs": ["machines_outils", "rail_mine"]
+    }
+  ],
+  "orders": [
+    {
+      "id": "order_gear",
+      "text": "La capsule demande : 8 engrenages par minute pendant 2 min.",
+      "age": 6,
+      "item": "gear",
+      "perMin": 8,
+      "seconds": 120,
+      "plans": ["engrenages", "maisons_brique", "fonderie"]
+    }
+  ],
+  "parts": [
+    {
+      "id": "solar",
+      "name": "Panneau solaire",
+      "age": 6,
+      "item": "solar_broken",
+      "fixed": "solar_fixed",
+      "distance": [5, 6],
+      "angle": 70,
+      "text": "Une aile noire qui boit le soleil."
+    }
+  ]
+}

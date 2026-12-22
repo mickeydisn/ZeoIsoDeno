@@ -1,0 +1,199 @@
+/**
+ * Types of the "World" systems (fog, parts and relics, neighbours, towns and links, the launch).
+ * types.ts joins them to Rules, GameState, Action and GameEvent. Everything is optional: an older
+ * rules file or save still loads.
+ */
+import type { Point, Stack } from "./types.ts";
+
+// ---------- rules ----------
+
+/** Something lying somewhere on the map: `distance` in areas from the camp ([min, max]), `angle` in degrees (else drawn from the seed). */
+export interface Spot {
+  id: string;
+  distance: [number, number];
+  angle?: number;
+}
+
+/** A piece of the capsule: found broken (`item`), repaired by a recipe or a workshop into `fixed`. */
+export interface PartDef extends Spot {
+  name: string;
+  age: number;
+  item: string;
+  fixed: string;
+  text: string;
+}
+
+export interface RelicDef extends Spot {
+  name: string;
+  age: number;
+  kind: "ruin" | "cave";
+  text: string;
+  gives?: Stack[];
+}
+
+/** A village: each trade takes `wants` and gives `gives`; every `trust` trades, someone comes to live with us. */
+export interface NeighbourDef extends Spot {
+  name: string;
+  age: number;
+  biome: string;
+  text: string;
+  wants: Stack[];
+  gives: Stack[];
+  trust: number;
+}
+
+/** A kind of land: what a town there produces each minute at level 1. `world`: another planet (a later extension). */
+export interface BiomeDef {
+  id: string;
+  name: string;
+  gives: Stack[];
+  /** The land of the camp. */
+  home?: true;
+  world?: string;
+}
+
+/** A way of carrying between two towns. `cost` per 10 tiles, `tripSeconds` per 10 tiles, `load` pieces a trip. */
+export interface LinkDef {
+  id: string;
+  name: string;
+  cost: Stack[];
+  load: number;
+  tripSeconds: number;
+  /** A research id. */
+  needs?: string;
+  water?: true;
+}
+
+/** Level `id` of a town: what the links must bring to reach it (level 1: paid to found it), its pace and its stock cap. */
+export interface TownLevelDef {
+  id: number;
+  wants: Stack[];
+  mult: number;
+  cap: number;
+}
+
+export interface LaunchDef {
+  /** The countdown. */
+  seconds: number;
+  /** What the pad takes, besides every repaired part. */
+  needs: Stack[];
+}
+
+export interface WorldRules {
+  biomes?: BiomeDef[];
+  parts?: PartDef[];
+  relics?: RelicDef[];
+  neighbours?: NeighbourDef[];
+  links?: LinkDef[];
+  townLevels?: TownLevelDef[];
+  launch?: LaunchDef;
+}
+
+export interface WorldSettings {
+  /** Side of a fog area, in tiles (32). */
+  areaSize?: number;
+  /** How near the player must be to pick a part, a relic, or trade (8). */
+  findReach?: number;
+  /** Seconds between two trades with a village (240). */
+  tradeSeconds?: number;
+  maxTowns?: number;
+  /** A new town is at least this many areas from the camp and from the other towns (2). */
+  townDistance?: number;
+}
+
+export interface WorldBuildDef {
+  /** Reveals this many areas around the building. */
+  scout?: { areas: number };
+  /** Villages can be traded with from anywhere. */
+  trader?: true;
+}
+
+// ---------- state ----------
+
+export interface Town {
+  /** 1, 2... (0 is the camp in the links). */
+  id: number;
+  name: string;
+  biome: string;
+  x: number;
+  y: number;
+  level: number;
+  stock: Stack[];
+  /** What the links have brought toward the next level. */
+  grows: Stack[];
+  /** Production not yet whole. */
+  acc: number;
+}
+
+export interface Link {
+  id: number;
+  a: number;
+  b: number;
+  kind: string;
+  item: string;
+  back?: string;
+  /** Pieces not yet whole. */
+  acc: number;
+}
+
+export interface Figures {
+  /** Seconds spent in each age. */
+  ages: Record<string, number>;
+  time: number;
+  made: number;
+  bestPerMin: number;
+  people: number;
+  buildings: number;
+  parts: number;
+  relics: number;
+  trades: number;
+  objectives: number;
+  handCrafts: number;
+}
+
+/** One picture of the village for the film of the end. */
+export interface Snapshot {
+  t: number;
+  age: number;
+  builds: [string, number, number][];
+}
+
+export interface WorldState {
+  /** The camp: centre of the fog and of the distances. */
+  home?: Point;
+  /** Areas found, "cx,cy" (those of the age around the camp are not listed). */
+  seen_areas?: Record<string, true>;
+  /** Parts and relics picked: id -> game time. */
+  found?: Record<string, number>;
+  neighbours?: Record<string, { trust: number; trades: number; nextAt: number }>;
+  towns?: Town[];
+  links?: Link[];
+  launch?: { t: number };
+  ended?: { time: number; figures: Figures };
+  /** Game time each age started. */
+  ageAt?: Record<string, number>;
+  bestPerMin?: number;
+  film?: Snapshot[];
+}
+
+// ---------- actions and events ----------
+
+export type WorldAction =
+  | { type: "findPart"; id: string }
+  | { type: "trade"; id: string }
+  | { type: "foundTown"; x: number; y: number; biome: string; name: string }
+  /** `a`, `b`: town ids, 0 is the camp. `item` goes from a to b, `back` from b to a. */
+  | { type: "link"; a: number; b: number; kind: string; item: string; back?: string }
+  | { type: "unlink"; id: number }
+  | { type: "launch" };
+
+export type WorldEvent =
+  | { type: "partFound"; id: string; item?: string }
+  | { type: "traded"; id: string; trust: number }
+  | { type: "newcomers"; id: string }
+  | { type: "townFounded"; id: number }
+  | { type: "townGrew"; id: number; level: number }
+  | { type: "linked"; id: number }
+  | { type: "unlinked"; id: number }
+  | { type: "launching"; seconds: number }
+  | { type: "launched"; time: number };

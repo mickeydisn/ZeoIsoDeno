@@ -15,10 +15,11 @@
  * Everything goes along the path tiles: no path, no trip.
  */
 import type { Ctx } from "./ctx.ts";
-import { accepts, isOff, keptOf, priorityOf, recordTrip } from "./conf.ts";
+import { accepts, carriers, isOff, keptOf, priorityOf, recordTrip } from "./conf.ts";
 import { buildOf, unlockOf } from "./rules.ts";
 import { outputRoom } from "./workshops.ts";
 import { shouldMove } from "./jobs.ts";
+import { loadFactor } from "./traffic.ts";
 import {
   addTo,
   amountOf,
@@ -45,7 +46,8 @@ const isSchool = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rule
 /** A workshop with a by-product heap of this item. */
 const isHeap = (c: Ctx, p: Placed, item: string) => isWorkshop(c, p) && !!p.by && amountOf(p.by, item) > 0;
 /** A building the carriers feed: a workshop, or a school. */
-const isFeed = (c: Ctx, p: Placed) => isWorkshop(c, p) || isSchool(c, p);
+const isGenerator = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.power?.fuel;
+const isFeed = (c: Ctx, p: Placed) => isWorkshop(c, p) || isSchool(c, p) || isGenerator(c, p);
 
 /**
  * What a building takes at its input: a workshop, its inputs; a school, one vial of each colour the
@@ -54,6 +56,7 @@ const isFeed = (c: Ctx, p: Placed) => isWorkshop(c, p) || isSchool(c, p);
 function feedOf(c: Ctx, p: Placed): { in: Stack[]; inCap: number; aux?: { item: string; n: number } } | null {
   const def = buildOf(c.rules, p.build);
   if (def?.workshop) return { in: def.workshop.in, inCap: def.workshop.inCap, aux: def.workshop.aux };
+  if (def?.power?.fuel) return { in: [{ id: def.power.fuel.item, n: 1 }], inCap: c.rules.settings.fuelCap };
   if (!def?.school) return null;
   const r = c.s.research;
   const u = r && unlockOf(c.rules, r.unlock);
@@ -182,7 +185,7 @@ function goBack(c: Ctx, cit: Citizen, at: number): boolean {
 function roomLeft(c: Ctx, self: Citizen, item: string | undefined, from: number): number {
   let room = 0;
   for (const d of c.s.placed) if (isDepot(c, d) && (item === undefined || accepts(d, item)) && distanceBetween(c, from, d.id) !== Infinity) room += freeRoom(c, d);
-  for (const z of c.s.citizens) {
+  for (const z of carriers(c.s)) {
     if (z === self || !z.trip || z.trip.source !== null || z.carry) continue;
     const w = placedOf(c.s, z.trip.work);
     if (w && w.store[0]?.id === item) room -= Math.min(w.store[0].n, carryOf(c.s, c.rules));
@@ -193,7 +196,7 @@ function roomLeft(c: Ctx, self: Citizen, item: string | undefined, from: number)
 /** The room of a reserve, less what carriers on their way to it already hold. */
 function freeRoom(c: Ctx, d: Placed): number {
   let room = depotRoom(d, buildOf(c.rules, d.build));
-  for (const z of c.s.citizens) if (z.phase === "toStore" && z.depot === d.id && z.carry) room -= z.carry.n;
+  for (const z of carriers(c.s)) if (z.phase === "toStore" && z.depot === d.id && z.carry) room -= z.carry.n;
   return room;
 }
 
@@ -343,7 +346,7 @@ function go(c: Ctx, cit: Citizen, phase: Citizen["phase"], from: number, to: num
  */
 function stocked(c: Ctx, p: Placed, item: string, self: Citizen): number {
   let n = amountOf(p.input, item);
-  for (const z of c.s.citizens) {
+  for (const z of carriers(c.s)) {
     if (z === self || z.trip?.work !== p.id || z.trip.item !== item) continue;
     n += z.carry && z.carry.id === item ? z.carry.n : carryOf(c.s, c.rules);
   }
@@ -473,8 +476,9 @@ function load(c: Ctx, cit: Citizen, depot: Placed) {
   const have = isSchool(c, depot)
     ? Math.floor((amountOf(list, trip.item) - stocked(c, work, trip.item, cit)) / 2)
     : amountOf(list, trip.item) - keptOf(depot, trip.item);
-  const n = Math.min(carryOf(c.s, c.rules), room, have);
-  if (n <= 0 || !routeBetween(c, depot.id, work.id)) return waitHere(cit, depot.id);
+  const way = routeBetween(c, depot.id, work.id);
+  const n = Math.min(carryOf(c.s, c.rules) * loadFactor(c.s, c.rules, way), room, have);
+  if (n <= 0 || !way) return waitHere(cit, depot.id);
   takeFrom(list, trip.item, n);
   cit.carry = { id: trip.item, n };
   cit.from = depot.id;

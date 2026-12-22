@@ -183,6 +183,19 @@ export class Tile {
     this.map.notify(this);
   }
 
+  /** Takes the edited state of `from` (same place on another map), telling no listener. */
+  copyStateFrom(from: Tile): void {
+    this._currentLvl = from._currentLvl;
+    this._currentColor = from._currentColor;
+    this._isBlock = from._isBlock;
+    this._isFrise = from._isFrise;
+    this._items = [...from._items];
+    this.itemsBox = from.itemsBox;
+    this.itemsBoxRemoved = from.itemsBoxRemoved;
+    this.itemsRemoved = from.itemsRemoved;
+    this.building = from.building;
+  }
+
   checkDirty(): boolean {
     return diffTile(this) !== null;
   }

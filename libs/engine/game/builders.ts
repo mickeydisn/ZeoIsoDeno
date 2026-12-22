@@ -1,0 +1,112 @@
+/**
+ * Ghost sites and builders. A building placed with `plan: true` costs nothing at once: it keeps the
+ * pieces it needs (`Placed.due`). Jobless citizens take them from a reserve and carry them there
+ * (phases fetch, then haul); the player can also bring them by working on the site.
+ * Once everything is there, the site is built like any other.
+ */
+import type { Ctx } from "./ctx.ts";
+import { count, remove } from "./inventory.ts";
+import { centerOf } from "./graph.ts";
+import { used } from "./stats.ts";
+import { addTo, amountOf, carryOf, depotRoom, goTo, placedOf, release, routeBetween, takeFrom, walk } from "./walking.ts";
+import type { Citizen, Placed, Point } from "./types.ts";
+
+/** How far (tiles, straight line) a builder goes when no path leads there. */
+const HAUL_REACH = 40;
+
+/** Pieces of `item` the builders already carry to this site, or are going to fetch. */
+function coming(c: Ctx, site: number, item: string): number {
+  const load = carryOf(c.s, c.rules);
+  let n = 0;
+  for (const z of c.s.citizens) {
+    if (z.trip?.work !== site || z.trip.item !== item) continue;
+    if (z.phase === "fetch") n += load;
+    if (z.phase === "haul") n += z.carry?.n ?? 0;
+  }
+  return n;
+}
+
+const depotsOf = (c: Ctx) => c.s.placed.filter((p) => p.built && c.rules.builds.find((b) => b.id === p.build)?.role === "depot");
+const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** A jobless citizen looks for a ghost site that waits for pieces a reserve holds. True: it went. */
+export function findHaul(c: Ctx, cit: Citizen): boolean {
+  const sites = c.s.placed.filter((p) => p.due?.length);
+  if (!sites.length) return false;
+  const here = { x: cit.x, y: cit.y };
+  sites.sort((a, b) => distance(here, centerOf(a)) - distance(here, centerOf(b)));
+  for (const site of sites) {
+    if (distance(here, centerOf(site)) > HAUL_REACH && !routeBetween(c, cit.home, site.id)) continue;
+    for (const st of site.due!) {
+      if (st.n <= coming(c, site.id, st.id)) continue;
+      const from = depotsOf(c).filter((d) => amountOf(d.store, st.id) > 0).sort((a, b) => distance(here, centerOf(a)) - distance(here, centerOf(b)))[0];
+      if (!from) continue;
+      cit.at = site.id;
+      cit.why = null;
+      cit.trip = { work: site.id, source: from.id, item: st.id };
+      goTo(cit, "fetch", [here, centerOf(from)]);
+      return true;
+    }
+  }
+  return false;
+}
+
+/** The load goes back to a reserve (the site is gone or needs no more of it). */
+function giveBack(c: Ctx, cit: Citizen) {
+  const carry = cit.carry;
+  if (carry && carry.n > 0) {
+    const depot = depotsOf(c).find((p) => depotRoom(p, c.rules.builds.find((b) => b.id === p.build)) >= carry.n) ?? depotsOf(c)[0];
+    if (depot) addTo(depot.store, carry.id, carry.n);
+    cit.carry = null;
+  }
+  release(c, cit);
+}
+
+/** Takes `n` pieces of what the site waits for. The site is ready once nothing is left. */
+function arrived(c: Ctx, site: Placed, item: string, n: number) {
+  site.due = site.due!.map((x) => x.id === item ? { id: x.id, n: x.n - n } : x).filter((x) => x.n > 0);
+  if (!site.due.length) delete site.due;
+  used(c, item, n);
+}
+
+export function stepHauler(c: Ctx, cit: Citizen, dt: number) {
+  const trip = cit.trip;
+  const site = trip ? placedOf(c.s, trip.work) : undefined;
+  const want = site?.due?.find((x) => x.id === trip!.item)?.n ?? 0;
+  if (!trip || !site || want <= 0) return giveBack(c, cit);
+  if (!walk(c, cit, dt)) return;
+  if (cit.phase === "fetch") {
+    const depot = trip.source === null ? undefined : placedOf(c.s, trip.source);
+    const n = depot ? Math.min(carryOf(c.s, c.rules), want, amountOf(depot.store, trip.item!)) : 0;
+    if (!depot || n <= 0) return release(c, cit);
+    takeFrom(depot.store, trip.item!, n);
+    cit.carry = { id: trip.item!, n };
+    c.events.push({ type: "hauled", id: cit.id, site: site.id, item: trip.item!, n });
+    goTo(cit, "haul", routeBetween(c, depot.id, site.id) ?? [{ x: cit.x, y: cit.y }, centerOf(site)]);
+    return;
+  }
+  const n = Math.min(want, cit.carry?.n ?? 0);
+  if (n > 0) {
+    arrived(c, site, trip.item!, n);
+    cit.carry!.n -= n;
+    c.events.push({ type: "hauled", id: cit.id, site: site.id, item: trip.item!, n });
+  }
+  if (cit.carry && cit.carry.n <= 0) cit.carry = null;
+  if (!site.due && !cit.carry) {
+    // the last piece is there: this builder starts the work
+    delete cit.trip;
+    cit.phase = "build";
+    return;
+  }
+  giveBack(c, cit);
+}
+
+/** The player works on a ghost site: the bag gives what it can of the pieces still due. */
+export function payFromBag(c: Ctx, site: Placed) {
+  for (const st of [...site.due ?? []]) {
+    const n = Math.min(st.n, count(c.s.inventory, st.id));
+    if (n <= 0) continue;
+    c.s.inventory = remove(c.s.inventory, st.id, n)!;
+    arrived(c, site, st.id, n);
+  }
+}

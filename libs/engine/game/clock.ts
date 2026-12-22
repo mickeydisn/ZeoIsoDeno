@@ -93,3 +93,18 @@ export function clockText(k: Clock, c: ClockSettings): string {
 export function sunText(k: Clock): string {
   return `lever ${hourText(k.rise)}, coucher ${hourText(k.set)}`;
 }
+
+export type Phase = "dawn" | "day" | "dusk" | "night";
+
+export function phaseOf(time: number, c: ClockSettings, clockStart?: number): Phase {
+  const k = clockOf(time, c, clockStart);
+  if (k.hour < k.rise - TWILIGHT || k.hour >= k.set + TWILIGHT) return "night";
+  if (k.hour < k.rise) return "dawn";
+  return k.hour < k.set ? "day" : "dusk";
+}
+
+/** The daylight, 0 (night) to 1 (day), rising through dawn and falling through dusk. */
+export function lightAt(time: number, c: ClockSettings, clockStart?: number): number {
+  const k = clockOf(time, c, clockStart);
+  return Math.min(1, Math.max(0, Math.min((k.hour - k.rise + TWILIGHT) / TWILIGHT, (k.set + TWILIGHT - k.hour) / TWILIGHT)));
+}

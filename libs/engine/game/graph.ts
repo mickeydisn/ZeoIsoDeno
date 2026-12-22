@@ -43,7 +43,7 @@ function doorsOf(s: GameState, p: Placed): string[] {
   for (const c of p.cells) {
     for (const d of AROUND) {
       const k = tileKey(c.x + d.x, c.y + d.y);
-      if (s.paths[k]) out.add(k);
+      if (s.paths[k] && s.paths[k] !== "belt") out.add(k);
     }
   }
   return [...out];
@@ -90,7 +90,7 @@ export function route(s: GameState, a: number, b: number, rules?: Rules, view?: 
     const [x, y] = k.split(",").map(Number);
     for (const d of AROUND) {
       const nk = tileKey(x + d.x, y + d.y);
-      if (!s.paths[nk]) continue;
+      if (!s.paths[nk] || s.paths[nk] === "belt") continue; // nobody walks on a belt
       const corner = d.x !== 0 && d.y !== 0;
       if (corner && blocked(x + d.x, y) && blocked(x, y + d.y)) continue;
       const step = half(k) + half(nk);
