@@ -119,7 +119,7 @@ export class GameView {
   private shownPlanet: string = HOME;
   /** Every build of every world: the rules filter it; `this.rules` is what the screen shows. */
   private whole: Rules | null = null;
-  private help = new HelpCard();
+  private cards = new HelpCard();
   private mini = new MiniMap(() => this.windows.toggle("map"));
   private advice = new AdviceCard((a) => this.plan(a));
   /** What the next click on the ground places (a prefab, a saved plan). */
@@ -199,7 +199,7 @@ export class GameView {
         clearSlot: (i) => this.hotbar?.clear(i),
       });
       this.tutorial = new TutorialView(r.rules, (code, vars) => keyText(code, say(r.rules, code, vars), vars), this.store);
-      this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root, this.help.root);
+      this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root, this.cards.root);
       window.addEventListener("keydown", (e) => {
         if (this.prev !== "player" || e.repeat || e.ctrlKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
         if (this.windows.key(e)) e.preventDefault();
@@ -810,7 +810,7 @@ export class GameView {
     this.advice.update(later, dt, (code) => say(rules, code));
     this.mini.update(later, dt);
     this.ending.update(s.state, rules);
-    this.help.update(s.state, rules, dt, !this.free && !!this.tutorial?.on);
+    this.cards.update(s.state, rules, dt, !this.free && !!this.tutorial?.on);
     worldLink(this.scene).fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
     sound.setWeather(info.weather?.kind ?? "clear");
     this.soundScape.update(dt, s.state, rules, pl.pos, me);

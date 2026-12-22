@@ -265,8 +265,9 @@ export class Scene3D {
     if (haze < 1) {
       // in thick fog the haze starts near the one who looks
       const t = 1 - haze;
-      this.fog.near += (dist * 0.7 - this.fog.near) * t;
-      this.fog.far += (dist + 45 - this.fog.far) * t;
+      // a veil already on the ground looked at, from above too
+      this.fog.near += (Math.max(2, dist - 22) - this.fog.near) * t;
+      this.fog.far += (dist + 30 - this.fog.far) * t;
     }
     this.lights.update(WALL_NIGHT.value);
     if (this.launch.running) this.fogOfWar.mesh.visible = false;

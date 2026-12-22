@@ -195,6 +195,7 @@ export abstract class ChunkPlants extends ChunkGround {
   protected freePlants(c: Chunk): void {
     if (!c.plants) return;
     this.group.remove(c.plants);
+    c.plants.userData.gone = true;
     this.dispose(c.plants);
     c.plants = null;
     c.plantTris = 0;
