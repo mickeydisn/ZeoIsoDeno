@@ -30,6 +30,7 @@ import { woodPaths, woodStyle } from "./logPath.ts";
 import { FLAG_SIZE, flagMaterial } from "./flags.ts";
 import { lookOf } from "../../../libs/web/gameUi/status.ts";
 import { touches } from "../../../libs/web/gameUi/routing.ts";
+import { BuildingModels } from "./buildingGeometry.ts";
 
 /** Steepest ground under a building, from its lowest to its highest corner (3D units). */
 const MAX_SLOPE = 0.75;
@@ -57,6 +58,8 @@ interface Shown {
   fires: Fire[];
 }
 
+/** Time of a frame given to making new building drawings (ms). */
+const SYNC_BUDGET = 8;
 /** Simple figures at most, detailed models made at most in one frame, and their colours (linen, skin). */
 const CROWD_MAX = 2048, MADE_PER_FRAME = 2, LINEN = [0xcbb994, 0xb9a27c, 0xd9ccae, 0xa89070], SKIN = 0xd9a47c;
 
@@ -100,6 +103,8 @@ export class Works {
   private tint = new THREE.Color();
   private crowd = [new THREE.CylinderGeometry(0.13, 0.2, 0.66, 6).translate(0, 0.33, 0), new THREE.IcosahedronGeometry(0.17, 0).translate(0, 0.8, 0)].map((g) => {
     const mesh = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial(), CROWD_MAX);
+    // the colours must have room for every figure: left to setColorAt, three r128 gives them `count` places (none)
+    mesh.instanceColor = new THREE.BufferAttribute(new Float32Array(CROWD_MAX * 3).fill(1), 3);
     mesh.count = 0;
     mesh.castShadow = true;
     mesh.frustumCulled = false;
@@ -112,6 +117,9 @@ export class Works {
   /** The inside of the huts, on the ground. */
   private huts: Box[] = [];
   private lights = new Map<number, THREE.Sprite>();
+  private models = new BuildingModels(geometryOf);
+  /** Some buildings wait to be drawn: call `sync` again soon. */
+  pending = false;
   private ghostMesh: THREE.Mesh | null = null;
   private ghostKey = "";
   private ghostMat = new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.72, depthWrite: false });
@@ -314,7 +322,8 @@ export class Works {
   /** Shows `s`: call it often, only what changed is drawn again. */
   sync(s: GameState, rules: Rules): void {
     let changed = false;
-    const seen = new Set<number>();
+    const seen = new Set<number>(), t0 = performance.now();
+    this.pending = false;
     for (const p of s.placed) {
       seen.add(p.id);
       const def = rules.builds.find((b) => b.id === p.build), model = def && modelOf(def, p.id);
@@ -327,15 +336,20 @@ export class Works {
       const key = `${p.build}|${p.built}|${fill}|${p.r}`;
       const old = this.shown.get(p.id);
       if (old?.key === key) continue;
+      const wreck = def.salvage && PLACEABLES.some((q) => q.id === def.id) ? def.id : null;
+      const id = p.built || wreck ? wreck ?? model : "chantier";
+      const opts = p.built || wreck ? { x: 0, y: 0, r: p.r, seed: p.id, fill } : { x: 0, y: 0, r: 0, seed: p.id, fill, size: footprintSize(model).w };
+      // a drawing not made yet takes time: past the frame's share, the others wait for the next call
+      if (!this.models.has(id, opts) && performance.now() - t0 > SYNC_BUDGET) {
+        this.pending = true;
+        continue;
+      }
       const g = this.groundOf(p.cells);
       if (!g) continue; // its ground is not loaded yet: next time
       if (old) this.drop(p.id, old);
       // a wreck is never "built": it has its own drawing, not the building site's
-      const wreck = def.salvage && PLACEABLES.some((q) => q.id === def.id) ? def.id : null;
-      const m = p.built || wreck
-        ? placeable(wreck ?? model, { x: 0, y: 0, r: p.r, seed: p.id, fill })
-        : placeable("chantier", { x: 0, y: 0, r: 0, seed: p.id, fill, size: footprintSize(model).w });
-      const mesh = new THREE.Mesh(geometryOf(m), this.scene.realMaterial);
+      const m = this.models.get(id, opts);
+      const mesh = new THREE.Mesh(m.geometry, this.scene.realMaterial);
       mesh.position.set(p.cells[0].x + 0.5, g.y + 0.03 + g.slope * 0.35, p.cells[0].y + 0.5);
       mesh.castShadow = mesh.receiveShadow = this.scene.effects.shadows;
       mesh.name = p.build;
@@ -363,8 +377,7 @@ export class Works {
   }
 
   private drop(id: number, o: Shown): void {
-    this.group.remove(o.mesh);
-    o.mesh.geometry.dispose();
+    this.group.remove(o.mesh); // its geometry is shared: kept in `models`
     this.shown.delete(id);
   }
 

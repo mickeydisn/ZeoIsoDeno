@@ -1,4 +1,5 @@
 import { assert, assertEquals } from "@std/assert";
+import { Movers } from "../movers.ts";
 import { pathLength, pointAt } from "../path.ts";
 import { wirePoints } from "../belts.ts";
 import { COUNTDOWN, LAUNCH_TIME, launchAt } from "../launch.ts";
@@ -37,4 +38,13 @@ Deno.test("merged geometries keep every triangle, shifted", () => {
   assertEquals(g.attributes.position.count, 48);
   assertEquals(g.index!.count, 72);
   assertEquals(Math.max(...g.index!.array as Uint16Array), 47);
+});
+
+Deno.test("vehicles: one mesh per look, and the load keeps its colour", () => {
+  const movers = new Movers(new THREE.MeshBasicMaterial());
+  movers.set([1, 2].map((id) => ({ id, look: "wagon" as const, points: line, t: id / 4, load: 0xff0000 })));
+  const meshes = movers.group.children as THREE.InstancedMesh[];
+  assertEquals(meshes.map((m) => m.count).sort(), [2, 2]);
+  const loads = meshes.find((m) => m.geometry.type === "BoxGeometry")!;
+  assertEquals(Array.from(loads.instanceColor!.array.slice(0, 3)), [1, 0, 0]);
 });

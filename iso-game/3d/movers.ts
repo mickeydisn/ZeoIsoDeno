@@ -60,7 +60,7 @@ export class Movers {
         const l = this.loads!;
         l.setMatrixAt(l.count, this.m.compose(this.at.set(p.x, p.y + DECK[look] + 0.12, p.z), this.q, this.one));
         l.setColorAt(l.count++, this.color.setHex(v.load));
-        if (l.instanceColor) l.instanceColor.needsUpdate = true;
+        l.instanceColor!.needsUpdate = true;
       });
       mesh.instanceMatrix.needsUpdate = true;
     }
@@ -75,6 +75,8 @@ export class Movers {
     const next = new THREE.InstancedMesh(fresh.geometry, fresh.material as THREE.Material, room);
     next.frustumCulled = false;
     next.castShadow = true;
+    // room for every colour: left to setColorAt, three r128 gives them `count` places
+    next.instanceColor = new THREE.BufferAttribute(new Float32Array(room * 3).fill(1), 3);
     if (mesh) {
       this.group.remove(mesh);
       mesh.dispose();
