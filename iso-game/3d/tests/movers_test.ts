@@ -3,7 +3,7 @@ import { Movers } from "../movers.ts";
 import { pathLength, pointAt } from "../path.ts";
 import { wirePoints } from "../belts.ts";
 import { COUNTDOWN, LAUNCH_TIME, launchAt } from "../launch.ts";
-import { mergeGeometries } from "../fusion.ts";
+import { mergeGeometries, mergeInstances } from "../fusion.ts";
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 
@@ -47,4 +47,20 @@ Deno.test("vehicles: one mesh per look, and the load keeps its colour", () => {
   assertEquals(meshes.map((m) => m.count).sort(), [2, 2]);
   const loads = meshes.find((m) => m.geometry.type === "BoxGeometry")!;
   assertEquals(Array.from(loads.instanceColor!.array.slice(0, 3)), [1, 0, 0]);
+});
+
+Deno.test("far plants of several chunks become one instanced mesh per shape", () => {
+  const shape = new THREE.BoxGeometry(1, 1, 1), other = new THREE.BoxGeometry(2, 2, 2), mat = new THREE.MeshBasicMaterial();
+  const chunk = (x: number) => {
+    const g = new THREE.Group();
+    for (const geometry of [shape, other]) {
+      const m = new THREE.InstancedMesh(geometry, mat, 1);
+      m.setMatrixAt(0, new THREE.Matrix4().makeTranslation(x, 0, 0));
+      g.add(m);
+    }
+    return g;
+  };
+  const merged = mergeInstances([chunk(1), chunk(2)]);
+  assertEquals(merged.map((m) => m.count), [2, 2]);
+  assertEquals([merged[0].instanceMatrix.array[12], merged[0].instanceMatrix.array[28]], [1, 2]);
 });

@@ -236,7 +236,7 @@ export class ChunkWorld extends ChunkQueries {
     if (this.overviewDone) this.build();
     if (this.ghost && this.chunks.every((c) => c.shown)) this.dropGhost();
     this.cull();
-    this.fusion.update(this.chunks, performance.now() / 1000);
+    this.fusion.update(this.chunks, performance.now() / 1000, this.frustum);
     // what moves: the wind in the vegetation, the mist
     const t = performance.now() / 1000;
     this.flora.tick(t);

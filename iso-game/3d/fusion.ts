@@ -4,7 +4,9 @@
  * chunks (their ground only, when far) are copied into one geometry, so one draw
  * call replaces up to BLOCK². A block that changes goes back to its own meshes
  * first and is merged again once it is quiet. The copies' GPU buffers are freed
- * (three.js sends them again if the chunk is shown alone later).
+ * (three.js sends them again if the chunk is shown alone later). The far plants
+ * of a block (the light shapes) are merged too: one instanced mesh per shape for
+ * the block instead of one per shape and per chunk.
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
@@ -24,6 +26,8 @@ export interface FusionChunk {
   shown: number;
   dirty: boolean;
   ground: THREE.Mesh | null;
+  plants: THREE.Group | null;
+  box: THREE.Box3;
   plants: THREE.Object3D | null;
 }
 
@@ -32,6 +36,10 @@ interface Block {
   since: number;
   merged: THREE.Mesh | null;
   members: THREE.Mesh[];
+  /** The plant groups merged, and the meshes that replace them. */
+  groups: THREE.Group[];
+  plants: THREE.InstancedMesh[];
+  box: THREE.Box3;
 }
 
 /** Joins indexed geometries of the same attributes into one. */
@@ -59,6 +67,34 @@ export function mergeGeometries(list: THREE.BufferGeometry[]): THREE.BufferGeome
   return out;
 }
 
+/** Puts the instances of the same shape together: one mesh per geometry and material. */
+export function mergeInstances(groups: THREE.Object3D[]): THREE.InstancedMesh[] {
+  const by = new Map<string, THREE.InstancedMesh[]>();
+  for (const g of groups) {
+    for (const m of g.children as THREE.InstancedMesh[]) {
+      const key = `${m.geometry.id}:${(m.material as THREE.Material).id}`;
+      const list = by.get(key);
+      if (list) list.push(m);
+      else by.set(key, [m]);
+    }
+  }
+  return [...by.values()].map((list) => {
+    const count = list.reduce((n, m) => n + m.count, 0);
+    const out = new THREE.InstancedMesh(list[0].geometry, list[0].material, count);
+    out.instanceColor = new THREE.BufferAttribute(new Float32Array(count * 3).fill(1), 3);
+    let at = 0;
+    for (const m of list) {
+      (out.instanceMatrix.array as Float32Array).set((m.instanceMatrix.array as Float32Array).subarray(0, m.count * 16), at * 16);
+      if (m.instanceColor) (out.instanceColor.array as Float32Array).set((m.instanceColor.array as Float32Array).subarray(0, m.count * 3), at * 3);
+      at += m.count;
+    }
+    out.receiveShadow = list[0].receiveShadow;
+    // three r128 culls an instanced mesh by its shape alone: the block is culled as a whole instead
+    out.frustumCulled = false;
+    return out;
+  });
+}
+
 export class Fusion {
   private blocks = new Map<string, Block>();
 
@@ -72,15 +108,15 @@ export class Fusion {
   }
 
   /** Once per frame, `now` in seconds; at most one block is merged per call. */
-  update(chunks: FusionChunk[], now: number): void {
-    const found = new Map<string, THREE.Mesh[]>(), side = this.size * BLOCK;
+  update(chunks: FusionChunk[], now: number, view?: THREE.Frustum): void {
+    const found = new Map<string, FusionChunk[]>(), side = this.size * BLOCK;
     for (const c of chunks) {
       const g = c.ground;
       if (!g || c.dirty || c.shown < FAR_MOD || (g as unknown as THREE.InstancedMesh).isInstancedMesh) continue;
       const key = `${Math.floor(c.x / side)},${Math.floor(c.y / side)}`;
       const list = found.get(key);
-      if (list) list.push(g);
-      else found.set(key, [g]);
+      if (list) list.push(c);
+      else found.set(key, [c]);
     }
     for (const [key, b] of this.blocks) {
       if (found.has(key)) continue;
@@ -88,10 +124,11 @@ export class Fusion {
       this.blocks.delete(key);
     }
     let merged = false;
-    for (const [key, members] of found) {
-      const sig = members.map((m) => m.geometry.id + ":" + (m.material as THREE.Material).id).join();
+    for (const [key, list] of found) {
+      const members = list.map((c) => c.ground!);
+      const sig = list.map((c) => `${c.ground!.geometry.id}:${(c.ground!.material as THREE.Material).id}:${c.plants?.id ?? 0}`).join();
       let b = this.blocks.get(key);
-      if (!b) this.blocks.set(key, b = { sig: "", since: now, merged: null, members: [] });
+      if (!b) this.blocks.set(key, b = { sig: "", since: now, merged: null, members: [], groups: [], plants: [], box: new THREE.Box3() });
       if (b.sig !== sig) {
         this.undo(b);
         b.sig = sig;
@@ -99,12 +136,30 @@ export class Fusion {
         continue;
       }
       if (merged || b.merged || members.length < 2 || now - b.since < QUIET) continue;
-      this.merge(b, members);
+      this.merge(b, members, list);
       merged = true;
+    }
+    if (!view) return;
+    for (const b of this.blocks.values()) {
+      if (!b.merged) continue;
+      const seen = view.intersectsBox(b.box);
+      for (const m of b.plants) m.visible = seen;
     }
   }
 
-  private merge(b: Block, members: THREE.Mesh[]): void {
+  private merge(b: Block, members: THREE.Mesh[], chunks: FusionChunk[]): void {
+    b.box.makeEmpty();
+    for (const c of chunks) b.box.union(c.box);
+    b.groups = chunks.flatMap((c) => c.plants ? [c.plants] : []);
+    b.plants = mergeInstances(b.groups);
+    for (const g of b.groups) {
+      this.group.remove(g);
+      for (const m of g.children as THREE.InstancedMesh[]) m.dispose();
+    }
+    for (const m of b.plants) {
+      still(m);
+      this.group.add(m);
+    }
     const mesh = new THREE.Mesh(mergeGeometries(members.map((m) => m.geometry)), members[0].material);
     mesh.receiveShadow = members[0].receiveShadow;
     still(mesh);
@@ -122,6 +177,13 @@ export class Fusion {
     this.group.remove(b.merged);
     b.merged.geometry.dispose();
     b.merged = null;
+    for (const m of b.plants) {
+      this.group.remove(m);
+      m.dispose();
+    }
+    for (const g of b.groups) if (!g.userData.gone) this.group.add(g);
+    b.groups = [];
+    b.plants = [];
     // a member dropped meanwhile has been taken out by its chunk: its geometry is gone with it
     for (const m of b.members) if (!m.userData.gone) this.group.add(m);
     b.members = [];
