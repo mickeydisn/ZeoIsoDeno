@@ -8,7 +8,9 @@ import { pathLength, type Point, pointAt } from "./path.ts";
 
 const PUFFS = 200, HALOS = 80;
 /** Wakes drawn at once, and cross sections along one wake. */
-const WAKES = 40, STEPS = 16;
+const WAKES = 40, STEPS = 24;
+/** Across a wake, from one side to the other: clear edges, foam on both shoulders, calmer middle. */
+const ACROSS = [[-1, 0], [-0.55, 0.7], [0, 0.35], [0.55, 0.7], [1, 0]], N = ACROSS.length;
 
 /** A disc bright at its middle that fades to nothing: the light of a lamp, added to what is under it. */
 function glow(): THREE.InstancedMesh {
@@ -20,17 +22,17 @@ function glow(): THREE.InstancedMesh {
   return mesh;
 }
 
-/** One ribbon mesh for every wake: three points across (edge, middle, edge), its own strength at each. */
+/** One ribbon mesh for every wake, with its own strength at each point. */
 function ribbons(): THREE.Mesh {
-  const g = new THREE.BufferGeometry(), points = WAKES * STEPS * 3;
+  const g = new THREE.BufferGeometry(), points = WAKES * STEPS * N;
   g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(points * 3), 3));
   g.setAttribute("normal", new THREE.BufferAttribute(Float32Array.from({ length: points * 3 }, (_, i) => +(i % 3 === 1)), 3));
   g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(points * 4).fill(1), 4));
   const index: number[] = [];
   for (let w = 0; w < WAKES; w++) {
     for (let s = 0; s + 1 < STEPS; s++) {
-      for (let c = 0; c < 2; c++) {
-        const a = (w * STEPS + s) * 3 + c, b = a + 3;
+      for (let c = 0; c + 1 < N; c++) {
+        const a = (w * STEPS + s) * N + c, b = a + N;
         index.push(a, a + 1, b, a + 1, b + 1, b);
       }
     }
@@ -74,16 +76,18 @@ export class MoverFx {
     const all = pathLength(points);
     if (!all || this.wakes >= WAKES) return;
     const pos = this.foam.geometry.attributes.position as THREE.BufferAttribute, colour = this.foam.geometry.attributes.color as THREE.BufferAttribute;
-    const reach = 1 + length * 0.8, first = this.wakes++ * STEPS * 3;
+    const reach = 1 + length * 0.8, first = this.wakes++ * STEPS * N;
     for (let i = 0; i < STEPS; i++) {
       const k = i / (STEPS - 1), share = Math.max(0, t - (length * 0.38 + k * reach) / all);
       const p = pointAt(points, share), sx = Math.sin(p.yaw), sz = Math.cos(p.yaw);
-      const half = beam * (0.34 + k * 0.5) + Math.sin(i * 1.7 - time * 5) * 0.025 * k;
+      const half = beam * (0.3 + k * 0.3) + Math.sin(i * 1.7 - time * 5) * 0.025 * k;
       // nothing at the start of the way: a boat leaving its quay has no wake behind the quay
-      const strength = share > 0 ? (1 - k) ** 1.5 * Math.min(1, i / 2 + 0.3) : 0;
-      [-1, 0, 1].forEach((s, c) => {
-        pos.setXYZ(first + i * 3 + c, p.x + s * sx * half, p.y + 0.025, p.z + s * sz * half);
-        colour.setW(first + i * 3 + c, strength * (s ? 0.12 : 0.42));
+      // patches of foam that run back with the water
+      const patchy = 0.75 + 0.25 * Math.sin(i * 2.3 - time * 6) * Math.sin(i * 0.9 - time * 2);
+      const strength = share > 0 ? (1 - k) ** 1.5 * Math.min(1, i / 2 + 0.3) * patchy : 0;
+      ACROSS.forEach(([side, alpha], c) => {
+        pos.setXYZ(first + i * N + c, p.x + side * sx * half, p.y + 0.025, p.z + side * sz * half);
+        colour.setW(first + i * N + c, strength * alpha);
       });
     }
   }
@@ -105,7 +109,7 @@ export class MoverFx {
 
   done(): void {
     const g = this.foam.geometry;
-    g.setDrawRange(0, this.wakes * (STEPS - 1) * 12);
+    g.setDrawRange(0, this.wakes * (STEPS - 1) * (N - 1) * 6);
     (g.attributes.position as THREE.BufferAttribute).needsUpdate = (g.attributes.color as THREE.BufferAttribute).needsUpdate = true;
     this.halos.instanceMatrix.needsUpdate = this.puffs.instanceMatrix.needsUpdate = true;
   }

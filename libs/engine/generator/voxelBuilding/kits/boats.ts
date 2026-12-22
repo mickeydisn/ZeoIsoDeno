@@ -84,7 +84,7 @@ const of = (material: Material, roles: string): Record<string, Material> => Obje
 const MATERIALS: Record<string, Material> = {
   ...of("bark", "log logB"), ...of("wood", "logCut cut basket plank plankB deck hollow crate"), ...of("stripped", "spar"),
   ...of("twine", "rope net seam"), ...of("hide", "sail sailB sailC patch hideSack canvas canvasB sack"), ...of("lit", "lamp"), ...of("plain", "wood woodB tar tarB box1 box2 box3 box4"),
-  ...of("metal", "iron ironB red rust rustB hullPaint hullPaintB funnel white brass"), ...of("rock", "coal stone stoneB"), ...of("plain", "cork fish glass smoke"),
+  ...of("metal", "iron ironB red rust rustB hullPaint hullPaintB funnel white brass"), ...of("rock", "coal"), ...of("plain", "cork fish glass smoke"),
 };
 
 export const boats: BuildingArchetype = {

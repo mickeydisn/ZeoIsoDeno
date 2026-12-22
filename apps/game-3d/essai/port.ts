@@ -40,7 +40,7 @@ try {
       if (wet(x, y) && s.towns.every((t) => Math.hypot(t.x - x, t.y - y) > 30)) s.towns.push({ id: s.towns.length + 1, name: "Ville", biome: g.rules.biomes.find((b) => !b.home).id, x, y, level: 2, stock: [], grows: [], acc: 0 });
     }
     s.links = s.towns.map((t, i) => ({ id: i + 1, a: 0, b: t.id, kind: "boat", item: i ? "coal" : "wood", back: "salt", acc: 0 }));
-    const at = taken[0];
+    const at = { x: Math.round(taken.reduce((n, t) => n + t.x, 0) / taken.length), z: Math.round(taken.reduce((n, t) => n + t.z, 0) / taken.length) };
     w.player.spawn(at.x + 1, at.z + 5);
     return taken.length;`);
   check("the shore buildings are placed", placed >= 4, placed);
