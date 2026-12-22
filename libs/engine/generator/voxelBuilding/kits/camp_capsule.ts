@@ -8,7 +8,7 @@ import { alignZ } from "../../../asset/voxelEnv/primitives.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree } from "../types.ts";
 import { rock, rod } from "./camp.ts";
-import { earthHull } from "./dessin_outils.ts";
+import { earthHull } from "./dessinOutils.ts";
 
 /** Where the thin smoke rises from, in the frame above (the page draws it). */
 export const CAPSULE_SMOKE: Vec3 = [0.1, -0.1, 0.95];

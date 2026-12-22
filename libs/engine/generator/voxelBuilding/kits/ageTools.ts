@@ -4,7 +4,7 @@
  */
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import { rod } from "./camp.ts";
-import { box, cyl, type Rng } from "./hameau_outils.ts";
+import { box, cyl, type Rng } from "./hameauOutils.ts";
 
 /** One building: the drawing's chance, the output pile's chance, the fill 0..1. */
 export type AgePiece = (rng: Rng, hr: Rng, fill: number) => Primitive[];

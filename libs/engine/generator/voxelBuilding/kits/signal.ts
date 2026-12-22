@@ -2,7 +2,7 @@
  * The "signal" kit (age 8): copper, coils and insulators, poles with wires, bulbs
  * that glow, and a tall lattice antenna. Brick gives way to white walls.
  */
-import { box, chimney, crate, cyl, disc, hall, heaped, lattice, lumps, type Piece, pieceArchetype, pipe, rod, yard } from "./works_parts.ts";
+import { box, chimney, crate, cyl, disc, hall, heaped, lattice, lumps, type Piece, pieceArchetype, pipe, rod, yard } from "./worksParts.ts";
 import { wirePole } from "./railway.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 

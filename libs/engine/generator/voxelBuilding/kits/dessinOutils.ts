@@ -1,5 +1,5 @@
 /**
- * Small drawing tools shared by the age 1 kits that follow the paintings (camp_dessin.ts):
+ * Small drawing tools shared by the age 1 kits that follow the paintings (campDessin.ts):
  * an uneven patch of beaten earth, rough hull slabs, tufts of dry grass, weathered logs, split wood.
  * Each function returns primitives in the frame of the footprint: x east, y south, z up, origin at the centre.
  * Nothing here is round and clean on purpose: radii, heights and angles all wander a little.

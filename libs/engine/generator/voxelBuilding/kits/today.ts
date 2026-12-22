@@ -2,9 +2,9 @@
  * The "today" kit (age 9): clean white panels, orange accents and teal glass (the
  * palette of the modern house kits), tanks, columns, solar panels and robots.
  */
-import { box, crate, cyl, disc, gear, hall, part, heaped, lattice, lumps, moved, type Piece, pieceArchetype, pipe, rod, sized, smoke, tank, windows, yard } from "./works_parts.ts";
+import { box, crate, cyl, disc, gear, hall, part, heaped, lattice, lumps, moved, type Piece, pieceArchetype, pipe, rod, sized, smoke, tank, windows, yard } from "./worksParts.ts";
 import { plane, robot } from "./vehicles.ts";
-import { SPACE_PIECES } from "./today_space.ts";
+import { SPACE_PIECES } from "./todaySpace.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 
 /** A modern white block: panels, orange band, teal windows, flat roof. */

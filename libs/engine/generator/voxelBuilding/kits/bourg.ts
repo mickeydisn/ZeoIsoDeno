@@ -4,7 +4,7 @@
  *   alchimiste 3×3, forge 3×3, charpenterie 3×3, maison_colombages 3×3, four_pain 3×3
  *   cueilleur_ble 2×2, entrepot 4×4, roue_eau 2×3 (au bord de l'eau), beffroi 3×3
  * Mêmes conventions que le kit « hameau » (repère x est, y sud, z haut, origine au centre de l'emprise ;
- * `fill` 0 à 100 = le tas de sortie ; tout reste DANS l'emprise). Il reprend les outils de hameau_outils.ts
+ * `fill` 0 à 100 = le tas de sortie ; tout reste DANS l'emprise). Il reprend les outils de hameauOutils.ts
  * et les couleurs du hameau (bois, pierre, fer...), et y ajoute l'enduit, les poutres sombres et les tuiles.
  */
 import { pick, subRng } from "../../../asset/voxelEnv/params.ts";
@@ -13,8 +13,8 @@ import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { bundle, ground, rock, rod } from "./camp.ts";
 import { hameau, variantOfSeed } from "./hameau.ts";
-import { barrel, barrow, beam, board, box, clamp01, cyl, heap, ladder, mirrored, moved, post, sack, shed, smoke, stairs, trestle, trunk, turned, type Rng } from "./hameau_outils.ts";
-import { vial, VIALS } from "./hameau_lot3.ts";
+import { barrel, barrow, beam, board, box, clamp01, cyl, heap, ladder, mirrored, moved, post, sack, shed, smoke, stairs, trestle, trunk, turned, type Rng } from "./hameauOutils.ts";
+import { vial, VIALS } from "./hameauLot3.ts";
 
 export const BOURG_DEFAULTS: ParamTree = {
   piece: "maison_colombages",

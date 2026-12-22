@@ -1,6 +1,6 @@
 /** The building archetypes a kit can name: house, fence, corridor, yard, hut, camp, camp_dessin (the camp drawn after the paintings), hamlet, town, ages (4 and 5). */
 import { camp } from "./kits/camp.ts";
-import { campDessin } from "./kits/camp_dessin.ts";
+import { campDessin } from "./kits/campDessin.ts";
 import { corridor } from "./kits/corridor.ts";
 import { fence } from "./kits/fence.ts";
 import { house } from "./kits/house.ts";

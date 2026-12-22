@@ -5,7 +5,7 @@ import { checkRules } from "../rules.ts";
 import { parse, serialize } from "../save.ts";
 import { parseWorlds, serializeWorlds } from "../worldSave.ts";
 import type { GameState } from "../types.ts";
-import { act, game, pass, raw, rules, why } from "./world_fixture.ts";
+import { act, game, pass, raw, rules, why } from "./worldFixture.ts";
 
 function withPad(): GameState {
   const s = game();

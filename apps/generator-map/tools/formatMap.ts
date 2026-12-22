@@ -1,11 +1,11 @@
 /**
  * Puts the files of a map back into the stable writing of the map generator (`formatMapFiles`).
- *   deno run -A apps/generator-map/tools/format-map.ts <map folder name, e.g. bois-vallee>
+ *   deno run -A apps/generator-map/tools/formatMap.ts <map folder name, e.g. bois-vallee>
  */
 const root = decodeURIComponent(new URL("../../../", import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, "$1").replace(/\/$/, "");
 const name = Deno.args[0];
 if (!name) {
-  console.log("usage: format-map.ts <map folder name>");
+  console.log("usage: formatMap.ts <map folder name>");
   Deno.exit(1);
 }
 const { parseMapFiles, formatMapFiles } = await import(new URL(`file:///${root}/libs/engine/generator/map/conf.ts`).href);

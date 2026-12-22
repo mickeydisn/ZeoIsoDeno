@@ -4,8 +4,8 @@
  */
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import { rock, rod } from "./camp.ts";
-import { barrel, box, cyl, ground, heap, post, sack, smoke } from "./hameau_outils.ts";
-import { type AgePiece, flag, stock, stoneBlock } from "./age_tools.ts";
+import { barrel, box, cyl, ground, heap, post, sack, smoke } from "./hameauOutils.ts";
+import { type AgePiece, flag, stock, stoneBlock } from "./ageTools.ts";
 
 /** Glassworks: a round dome furnace with a glowing mouth, a blower's pipe, shelves of blue-green glass. */
 const verrerie: AgePiece = (rng, _hr, fill) => {

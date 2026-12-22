@@ -3,7 +3,7 @@ import { bookOf, districtStars } from "../book.ts";
 import { revealed, stepFog } from "../fog.ts";
 import { partsAt, placeOf } from "../parts.ts";
 import { count } from "../inventory.ts";
-import { act, game, pass, problems, rules, why } from "./world_fixture.ts";
+import { act, game, pass, problems, rules, why } from "./worldFixture.ts";
 
 Deno.test("world fixture: no problem", () => assertEquals(problems, []));
 
