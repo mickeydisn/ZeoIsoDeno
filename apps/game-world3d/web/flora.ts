@@ -28,7 +28,7 @@ import { generateModel } from "@iso-engine/asset/voxelEnv/generate.ts";
 import type { EnvMesh, ModelConf, SheetRow } from "@iso-engine/asset/voxelEnv/types.ts";
 import { itemAsset } from "@iso-engine/config/relations.ts";
 import type { MapConf } from "@iso-engine/generator/map/types.ts";
-import { canvasFilterStrToValue } from "@iso-engine/asset/assetFilter.ts";
+import { canvasFilterStrToValue } from "@iso-game/render/asset/assetUtils.ts";
 import { oreMaterial } from "./oreFx.ts";
 import { envGeometry } from "../../../libs/3d-web/voxelEnvThree.ts";
 import { LEAF_DEFAULTS, LEAF_UV, leafyTree, PLAIN_UV, sprigDepth, sprigSheet } from "../../../libs/3d-web/look/leaves.ts";
@@ -94,7 +94,7 @@ export interface FloraLabel {
 
 /**
  * Colour variation in the vertex shader, the same steps as the game's
- * `colorVariation` (libs/engine/asset/assetFilter.ts): hue turned, then
+ * `colorVariation` (iso-game/render/asset/assetUtils.ts): hue turned, then
  * saturation × S, then × B, then towards white by C. The instance colour
  * carries (H, S, C * 1000 + B); S = 0: no filter.
  */
