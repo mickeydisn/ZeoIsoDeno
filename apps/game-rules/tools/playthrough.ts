@@ -4,6 +4,7 @@
  *
  *   deno run -A --no-lock apps/game-rules/tools/playthrough.ts [difficulty] [last age]
  */
+import { equal } from "@std/assert/equal";
 import { count } from "../../../libs/engine/game/inventory.ts";
 import { launchMissing } from "../../../libs/engine/game/ending.ts";
 import { placeOf } from "../../../libs/engine/game/parts.ts";
@@ -236,11 +237,11 @@ export function playthrough(rules: Rules, difficulty: GameState["difficulty"] = 
       if (now !== mark) [mark, since, plan] = [now, p.time, planFor(rules, age, p.s.unlocks)];
       if (p.time - since > STUCK_MINUTES * 60) result = `stuck at age ${age}: ${lack}`;
       if (p.time - start > 180 * 60) result = `age ${age} too long: ${lack}`;
-      if (reload === undefined && p.time - start > 600) {
+      if (reload === undefined && p.time - start > 300) {
         // save, read back, go on with the read state
-        // (an empty record of the traffic is not kept by a save: the same game)
         const saved = serialize(p.s), back = parse(saved);
-        reload = !!back.state && serialize(back.state) === saved.replace('"traffic":{},', "");
+        // (the same content: a save read back may list its fields in another order)
+        reload = !!back.state && equal(JSON.parse(serialize(back.state)), JSON.parse(saved));
         if (back.state) p.s = back.state;
       }
     }

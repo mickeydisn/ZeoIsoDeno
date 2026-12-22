@@ -8,7 +8,7 @@ import { difficultyOf } from "../../../../libs/engine/game/difficulty.ts";
 import { revealed } from "../../../../libs/engine/game/fog.ts";
 import type { BuildDef, GameState, Point, Rules, Stack } from "../../../../libs/engine/game/types.ts";
 import { Bot, type Plant } from "../../tests/bot.ts";
-import { recipeFor } from "./plan.ts";
+import { plantsWhat, recipeFor } from "./plan.ts";
 
 const SPEED = 1.6;
 const dist = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -23,8 +23,8 @@ function makeLand(rules: Rules) {
     const label = (h.label ?? (h.sheet === "VoxTree" ? "vox_tree_oak" : "vox_rockLarge")).replace("*", "A");
     const old = best.get(h.gives.id);
     // a plant that grows back, or the one that holds the most (an ore)
-    // best: comes back even when wild; then the one that holds the most (an ore)
-    const worth = h.regrow !== null && h.wild !== null ? 1000 + h.regrow : h.gives.n;
+    // a plant that grows back, or the one that holds the most (an ore)
+    const worth = h.regrow !== null ? 1000 + h.regrow : h.gives.n;
     if (!old || worth > old.n) best.set(h.gives.id, { sheet: h.sheet, label, n: worth });
   }
   const plants: Plant[] = [], centers = new Map<string, Point>(), used = new Set<string>();
@@ -212,7 +212,8 @@ export class Player extends Bot {
   raise(def: BuildDef, beside?: Point): boolean {
     if (!this.gather((def.stages?.length ? def.stages[0].cost : def.cost).map((s) => ({ id: s.id, n: Math.ceil(s.n * this.factor()) })))) return false;
     const item = def.extractor?.item;
-    const near = beside ?? (item ? this.land.centers.get(item) ?? { x: -12, y: -12 } : def.role === "home" || def.role === "house" ? { x: -8, y: 7 } : { x: 6, y: 5 });
+    const wood = plantsWhat(this.rules, def);
+    const near = beside ?? (wood ? this.land.centers.get(wood)! : item ? this.land.centers.get(item) ?? { x: -12, y: -12 } : def.role === "home" || def.role === "house" ? { x: -8, y: 7 } : { x: 6, y: 5 });
     this.walkTo(near, 4);
     let tries = 0;
     for (const c of this.cells(near)) {
