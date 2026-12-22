@@ -15,7 +15,6 @@ import * as THREE from "three";
 import { fetchJson } from "../../../libs/web/http.ts";
 import { clockOf, clockText, lightHour, sunText } from "@iso-engine/game/clock.ts";
 import { checkRules, nameOf, say } from "@iso-engine/game/rules.ts";
-import { flows } from "@iso-engine/game/flows.ts";
 import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { reduce } from "@iso-engine/game/state.ts";
@@ -27,6 +26,7 @@ import type { Mode, Scene3D } from "@iso-game/3d/scene.ts";
 import { sortBag } from "../../../libs/web/gameUi/bagLogic.ts";
 import { Hotbar, PATH } from "../../../libs/web/gameUi/hotbar.ts";
 import { actionOf, FIXED_KEYS, keyName, liveKeys } from "../../../libs/web/gameUi/settings.ts";
+import { flowsNow } from "../../../libs/web/gameUi/flowsNow.ts";
 import { keyText } from "../../../libs/web/gameUi/keyTexts.ts";
 import { Hud } from "../../../libs/web/gameUi/hud.ts";
 import { plantName } from "../../../libs/web/gameUi/names.ts";
@@ -625,7 +625,7 @@ export class GameView {
     const stuck = alertsOf(state, rules, (code) => code).filter((a) => a.level === "stuck").map((a) => a.code);
     if (newCauses(this.heard, stuck).length) sound.play("alert");
     this.heard = new Set(stuck);
-    const ids = new Set(flows(state, rules).buildings.filter((f) => f.status === "ok" && rules.builds.find((b) => b.id === f.build)?.workshop).map((f) => f.id));
+    const ids = new Set(flowsNow(state, rules).buildings.filter((f) => f.status === "ok" && rules.builds.find((b) => b.id === f.build)?.workshop).map((f) => f.id));
     sound.play("workshop", workshopLoudness(me, state.placed.filter((b) => ids.has(b.id))));
   }
 

@@ -164,6 +164,8 @@ export class Scene3D {
   paused = false;
   /** Menus: images a second at most while playing (0: the screen's own rate). */
   fpsLimit: FpsLimit = 60;
+  /** Menus: citizens drawn with their detailed model at most (the others are simple figures). */
+  citizenDetail = 40;
   /** Menus : au plus tant de pixels par pixel d'écran (netteté). */
   private maxRatio = 2;
   /** Menus : luminosité (1 = comme dessiné). */

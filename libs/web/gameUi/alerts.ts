@@ -5,7 +5,7 @@
  * `alertsOf` ne dépend pas de la page : il est testé seul.
  */
 import { h } from "../dom.ts";
-import { flows } from "@iso-engine/game/flows.ts";
+import { flowsNow } from "./flowsNow.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
 import { iconUrl } from "./icons.ts";
 import { lookOf, MOOD_COLOR, type Mood } from "./status.ts";
@@ -26,7 +26,7 @@ export const MAX_ALERTS = 3;
 /** Les alertes du moment : rouges d'abord, puis par nombre de bâtiments touchés. */
 export function alertsOf(s: GameState, rules: Rules, say: (code: string, vars?: Record<string, string | number>) => string): Alert[] {
   const by = new Map<string, Alert>();
-  for (const f of flows(s, rules).buildings) {
+  for (const f of flowsNow(s, rules).buildings) {
     const look = lookOf(f, rules.builds.find((d) => d.id === f.build), rules);
     if (!look || (look.mood !== "stuck" && look.mood !== "wait") || !f.why) continue;
     const a = by.get(f.why.code);
