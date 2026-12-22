@@ -10,6 +10,7 @@
       "reveal": 6
     }
   ],
+  "settings": { "foods": ["meat", "cooked_meat", "root", "smoked_meat", "bread", "fruit", "cheese"] },
   "items": [
     { "id": "pulley", "name": "Poulie", "stack": 20, "color": "#8E7A5C" },
     { "id": "compass", "name": "Boussole", "stack": 20, "color": "#C9A24B" },

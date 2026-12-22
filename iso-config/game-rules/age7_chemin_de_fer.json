@@ -10,6 +10,9 @@
       "reveal": 8
     }
   ],
+  "settings": {
+    "foods": ["meat", "cooked_meat", "root", "smoked_meat", "bread", "fruit", "cheese", "canned_food"]
+  },
   "items": [
     { "id": "sleeper", "name": "Traverse", "stack": 20, "color": "#7C5A3A" },
     { "id": "wagon", "name": "Wagon", "stack": 20, "color": "#9C4A38" },
@@ -520,6 +523,27 @@
       "wants": [{ "id": "canned_food", "n": 20 }, { "id": "rail", "n": 40 }],
       "mult": 6,
       "cap": 500
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "station_quarter",
+      "name": "Quartier de la gare",
+      "age": 7,
+      "needs": "locomotive",
+      "builds": [{ "build": "station", "dx": 0, "dy": 0 }, { "build": "warehouse", "dx": 6, "dy": 0 }],
+      "paths": [
+        { "x": 0, "y": 5 },
+        { "x": 1, "y": 5 },
+        { "x": 2, "y": 5 },
+        { "x": 3, "y": 5 },
+        { "x": 4, "y": 5 },
+        { "x": 5, "y": 5 },
+        { "x": 6, "y": 5 },
+        { "x": 7, "y": 5 },
+        { "x": 8, "y": 5 },
+        { "x": 9, "y": 5 }
+      ]
     }
   ]
 }

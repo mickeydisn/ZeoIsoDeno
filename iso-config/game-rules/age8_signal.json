@@ -174,7 +174,7 @@
     },
     {
       "id": "streetlamp",
-      "name": "Lampadaire",
+      "name": "Lampadaire électrique",
       "building": "lampadaire",
       "look": "lampadaire",
       "role": "decor",
@@ -549,6 +549,21 @@
       "load": 90,
       "tripSeconds": 1.5,
       "needs": "rail_electrique"
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "power_line",
+      "name": "Ligne électrique",
+      "age": 8,
+      "needs": "electricite",
+      "builds": [
+        { "build": "pole", "dx": 0, "dy": 0 },
+        { "build": "pole", "dx": 6, "dy": 0 },
+        { "build": "pole", "dx": 12, "dy": 0 },
+        { "build": "pole", "dx": 18, "dy": 0 }
+      ],
+      "paths": []
     }
   ]
 }
