@@ -30,7 +30,7 @@ export class MiniMap {
     g.font = "14px sans-serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    for (const t of thingsOf(d)) {
+    for (const t of thingsOf({ ...d, marks: d.marks.filter((m) => m.found) })) {
       g.fillStyle = t.color;
       g.fillText(t.sign, (t.x - d.home.x + d.half) * k, (t.y - d.home.y + d.half) * k);
     }
