@@ -39,7 +39,10 @@ export class HelpCard {
     this.root.addEventListener("pointerdown", (e) => e.stopPropagation());
   }
 
-  update(s: GameState, rules: Rules, dt: number): void {
+  /** `quiet`: the tutorial is speaking, no card then. One card at a time. */
+  update(s: GameState, rules: Rules, dt: number, quiet = false): void {
+    this.root.classList.toggle("quiet", quiet);
+    if (quiet) return;
     this.wait -= dt;
     if (this.wait > 0 || !this.root.hidden) return;
     this.wait = 2;

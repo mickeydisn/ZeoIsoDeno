@@ -24,11 +24,16 @@
 .dk-btn small { font-size: 13px; }
 .dk-btn kbd { position: absolute; left: 3px; top: 1px; font: 12px "Segoe UI", sans-serif; opacity: .8; }
 .dk-panel[data-window="map"] { width: min(1240px, 96%); }
-.hp-card { pointer-events: auto; position: absolute; left: 50%; bottom: 170px; transform: translateX(-50%); width: min(460px, 90%); z-index: 15; background: var(--bg); border: 2px solid var(--accent); border-radius: 6px; padding: 10px 16px; font-size: calc(18px * var(--zt, 1)); color: var(--ink); }
-.hp-card[hidden] { display: none; }
+.hp-card { pointer-events: auto; position: absolute; right: 14px; bottom: 206px; width: 330px; z-index: 15; background: var(--bg); border: 2px solid var(--accent); border-radius: 6px; padding: 10px 16px; font-size: calc(18px * var(--zt, 1)); color: var(--ink); }
+.hp-card[hidden], .hp-card.quiet { display: none; }
+/* the advice stays clear of the mini-map, and gives way to a help card */
+.jeu-hud .dk-card { right: 214px; bottom: 96px; }
+.jeu-hud:has(.hp-card:not([hidden]):not(.quiet)) .dk-card { display: none; }
 .hp-card h3 { margin: 0 0 4px; }
 .hp-card button { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); padding: 4px 16px; cursor: pointer; }
 .tv-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
 .dk-panel .tv-card { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 10px 12px; }
 .dk-panel .tv-card.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .tv-n { width: 6em; }
+.dk-panel[data-window="launch"]:has(.ln-count) { top: 20%; width: 420px; }
+.dk-panel .tv-card { white-space: normal; min-width: 0; }
