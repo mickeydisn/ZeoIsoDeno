@@ -43,6 +43,11 @@ mounted like the others).
 - **Paths** (`libs/engine/game/roads.ts`): three kinds; `routeTool.ts` keeps the kind in hand (the path key again: the next one) and shows the bill, `works.ts` draws planks and cobbles on the earth, `player.pace` makes the player faster on them.
 - **Wrecked capsule** (the start): its own kit `voxelBuilding/kits/camp_capsule.ts` and configs in `batiments-posables/`; `works.ts` draws it instead of a building site, with its smoke (`CAPSULE_SMOKE`) and no flag; `tips.ts` (`siteText`) says it is searched, not built.
 - **Fluidity**: in a crowd only the nearest citizens in view have a detailed model (`scene.citizenDetail`, the others are two instanced shapes, made in `works.ts`); what is only shown (signs over stuck buildings, alerts, sounds) reads `flows` through `libs/web/gameUi/flowsNow.ts`, once for all; `essai/fluidite.ts` measures it.
+  - A town's buildings and their ground patches are one mesh per block of 12 x 12 tiles (`townBatch.ts`); the launch pad stays apart. `aBase` (wallFx.ts) keeps the height of each floor.
+  - `flows` is read again for each new state only when it is cheap (under 4 ms); else every 750 ms at least.
+  - Trial: `essai/grande-ville.ts` with `essai/probe.ts` (JS time, draws, triangles, programs, warm-up apart); `build-player.ts --readable` for profiles.
+  - Figures (22/12, RTX 4050, shared PC, 300 buildings + 300 citizens), before then after: frame median 28.6 -> 23.5 ms, 95 % 169 -> 49 ms, worst 242 -> 78 ms. Batching alone (0 citizens): 699 -> 400 draws. At 500 + 300: 22 / 67 / 107 ms.
+  - Left: loading still stops for 11 to 18 s (shaders compiled), the detailed citizens are most of the draws, no far model of the buildings.
 - **Config store**: `game-rules` is a normal domain (`libs/engine/config/paths.ts`, `pipeline.ts`, `libs/server/rules/configHandler.ts`), mounted in `webServer.ts` and listed in `libs/web/appNav.ts`.
 - **Characters**: the rigger characters (`libs/3d/character/`) walk as the player and the citizens; `species.ts` has the extra species.
 - **The rest of the world** (`scene.ts`, `chunks.ts`, `flora.ts`, `player.ts`): the game adds a `player` mode with a top view, harvest of plants, collisions, and a few hooks the page uses (`world.plantAt`, `groundAt`, `trunksNear`).
