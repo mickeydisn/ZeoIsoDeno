@@ -46,6 +46,8 @@ export class ConfigPipeline {
   private graph: ConfigGraph | null = null;
   private entries: GraphEntry[] = [];
   private queue = new Map<ConfigKey, string>();
+  /** The look at every config that is still reading files: its run is not queued yet. */
+  private checking: Promise<void> | null = null;
   /** Queued keys whose outputs are all rebuilt (POST /api/config/build with force). */
   private forced = new Set<ConfigKey>();
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -164,12 +166,12 @@ export class ConfigPipeline {
 
   /** Looks at every config with a builder (and what reads it): catches up with changes made while off. */
   check(cause = "request"): void {
-    void this.currentGraph().then((g) => {
+    this.checking = this.currentGraph().then((g) => {
       const keys = g.toJSON().nodes.filter((k) =>
         this.builders[parseKey(k).domain]?.kind === "image"
       );
       this.enqueue(keys, cause);
-    }).catch((e) => console.error("config pipeline:", e));
+    }).catch((e) => console.error("config pipeline:", e)).finally(() => (this.checking = null));
   }
 
   /** Brings `keys` and everything downstream up to date (after `delay` ms, with the changes that come meanwhile). */
@@ -182,10 +184,11 @@ export class ConfigPipeline {
     this.timer = setTimeout(() => void this.drain(), this.delay);
   }
 
-  /** Resolves when no run is waiting or going. */
+  /** Resolves when no check is reading, and no run is waiting or going. */
   async idle(): Promise<void> {
-    while (this.running || this.queue.size) {
-      if (this.running) await this.running;
+    while (this.checking || this.running || this.queue.size) {
+      if (this.checking) await this.checking;
+      else if (this.running) await this.running;
       else await new Promise((r) => setTimeout(r, this.delay + 10));
     }
   }
