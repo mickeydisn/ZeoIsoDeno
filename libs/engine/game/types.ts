@@ -65,6 +65,13 @@ export interface HarvestRule {
   hits: number;
   /** Seconds before the plant is back. null: it never comes back. */
   regrow: number | null;
+  /**
+   * Seconds before the plant is back when it is a WILD one (not planted by a nursery), or null: a wild plant
+   * cut never comes back; only the ones a nursery planted do (`regrow`). Absent: `regrow` for both.
+   */
+  wild?: number | null;
+  /** Something more the last gesture gives once the research `needs` is done (the seeds of a cut tree). */
+  bonus?: { id: string; n: number; needs: string };
   /** A tool owned that makes it faster: the gestures needed are divided by `speed`. */
   tool?: { item: string; speed: number };
 }
@@ -80,7 +87,22 @@ export type BuildRole =
   | "workshop" // turns inputs into outputs; a citizen works there, carriers feed it
   | "relay" // the base of the carriers: `porters` citizens take their job here
   | "school" // a master teaches: it eats the vials of the research in progress
+  | "nursery" // its people plant `planter.item` seeds in the free cells around it (trees, wheat)
   | "other";
+
+/** A nursery: it eats one `item` (taken from the reserves) per plant and plants it in the free cells of its zone. */
+export interface PlanterDef {
+  /** The seed eaten (an item). */
+  item: string;
+  /** The plant that grows: a harvest rule is found with this sheet and label. */
+  sheet: string;
+  label: string;
+  /** Plants put in the ground per minute. */
+  perMin: number;
+  radius: number;
+  /** Seconds a seed takes to become a plant that can be cut (the seasons will change it later). */
+  grow: number;
+}
 
 /** A post that a citizen works at: picks `item` from the plants around it. */
 export interface ExtractorDef {
@@ -148,6 +170,7 @@ export interface BuildDef {
   /** How many citizens can work here at once (a post, a workshop, a school; a relay: its `porters`). Default 1. */
   places?: number;
   extractor?: ExtractorDef;
+  planter?: PlanterDef;
   workshop?: WorkshopDef;
   school?: SchoolDef;
   /** Makes the workshops near it faster. */
@@ -223,7 +246,7 @@ export interface UnlockDef {
     /** Every home and house holds this many more citizens. */
     houses?: number;
     /** A fed village (one `item` per citizen eaten each `settings.mealSeconds`) works `bonus` faster (0.25 = 25 %). */
-    fed?: { item: string; bonus: number };
+    fed?: { item: string; bonus: number; slow?: number };
     /** A path crosses at most this many tiles of water in one go (replaces `settings.bridgeMax` when larger). */
     bridgeMax?: number;
     /** The citizens who help on the building sites work this many times faster (2 = twice) and come from farther. */
@@ -549,6 +572,8 @@ export interface GameState {
   seen: string[];
   /** The village is fed until this game time (see the effect `fed`). */
   fedUntil?: number;
+  /** Plants a nursery put in the ground: "x,y" -> { game time they are grown, what they are }. Wild plants are not here. */
+  planted?: Record<string, { t: number; sheet: string; label: string }>;
   /**
    * Pieces carried over each path tile, for the flow view: "x,y" -> [pieces, game time], the pieces
    * fading out with a time constant of `windowSeconds` (so the number is about "the last minute").
@@ -620,6 +645,8 @@ export type GameEvent =
   | { type: "gesture"; x: number; y: number; item: string; n: number; done: boolean; regrow: number | null }
   /** Plants that came back. */
   | { type: "regrown"; tiles: Point[] }
+  /** A nursery put a seed in the ground at (x, y): the plant can be cut from the game time `t`. */
+  | { type: "planted"; x: number; y: number; sheet: string; label: string; t: number }
   /** A post took one piece from a plant (the plant is `done`: gone until `regrow`). */
   | { type: "plantTaken"; post: number; x: number; y: number; item: string; done: boolean; regrow: number | null }
   | { type: "gain"; item: string; n: number }

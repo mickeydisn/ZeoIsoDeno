@@ -16,12 +16,13 @@ import { cloneForTick } from "./clone.ts";
 import type { Ctx } from "./ctx.ts";
 import { add, canAdd, count, emptyInventory, missing, pay, remove, resize, room } from "./inventory.ts";
 import { centerOf, route, tileKey } from "./graph.ts";
+import { bonusOf, regrowOf, stepNurseries, withFarm } from "./nourriture.ts";
 import { offeredPlans, openOrders, stepOrder, updateObjectives } from "./objectives.ts";
 import { buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from "./rules.ts";
 import { made, prune, unused, used } from "./stats.ts";
 import { applyConf, crewFactor, crewOf, isOff, placesOf, pruneFlow, wantedOf } from "./conf.ts";
 import { bestDepotAny, callCrew, takeJob } from "./jobs.ts";
-import { amountOf, bridgeLimit, fedEffect, release } from "./walking.ts";
+import { amountOf, bridgeLimit, fedEffect, fedFactor, release } from "./walking.ts";
 import { isWorking, workingCount } from "./workshops.ts";
 import { depotRoom, MAX_STEP, stepCitizens } from "./workers.ts";
 import type {
@@ -199,7 +200,7 @@ export function reduce(
     return { state: { ...state, player: { x: action.x, y: action.y } }, events: [] };
   }
   // time changes little of the state: a tick copies only that (see clone.ts); the other actions copy everything
-  const c: Ctx = { s: action.type === "tick" && TICK_CLONE.fast ? cloneForTick(state) : structuredClone(state), rules, events: [], view };
+  const c: Ctx = { s: action.type === "tick" && TICK_CLONE.fast ? cloneForTick(state) : structuredClone(state), rules, events: [], view: withFarm(view, state) };
   const memory = ROUTE_MEMORY.get(state.paths);
   if (memory && memory.placed === state.placed) c.routes = memory.routes;
   try {
@@ -317,10 +318,17 @@ function harvest(c: Ctx, a: Extract<Action, { type: "harvest" }>) {
   made(c, rule.gives.id, n);
   const done = taken + n >= total;
   if (done) {
-    s.harvested[key] = rule.regrow === null ? null : s.time + rule.regrow;
+    const back = regrowOf(s, rule, key); // a wild tree cut does not come back; a planted one does
+    s.harvested[key] = back === null ? null : s.time + back;
     delete s.hits[key];
+    const more = bonusOf(s, rule); // the seeds of a cut tree (once the research is done)
+    if (more) {
+      const g = add(s.inventory, rules.items, more.id, more.n);
+      s.inventory = g.inv;
+      if (g.left < more.n) c.events.push({ type: "gain", item: more.id, n: more.n - g.left });
+    }
   } else s.hits[key] = taken + n;
-  c.events.push({ type: "gesture", x: a.x, y: a.y, item: rule.gives.id, n, done, regrow: rule.regrow });
+  c.events.push({ type: "gesture", x: a.x, y: a.y, item: rule.gives.id, n, done, regrow: regrowOf(s, rule, key) });
   c.events.push({ type: "gain", item: rule.gives.id, n });
 }
 
@@ -1064,6 +1072,7 @@ function tick(c: Ctx, dt: number) {
     stepQueue(c, step);
     stepResearch(c, step);
     stepMeal(c);
+    stepNurseries(c, step, fedFactor(s, rules));
     stepCitizens(c, step);
     stepOrder(c, step);
     prune(s, rules);

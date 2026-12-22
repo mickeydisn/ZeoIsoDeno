@@ -84,8 +84,8 @@ Deno.test("recherches : chaque bâtiment de l'âge 2 et 3 attend sa recherche, e
   // une recherche de l'âge 3 attend l'âge 3
   const early = sim({ ...s, age: 2 }, { type: "research", unlock: "cuivre" });
   assertEquals((early.events[0] as { reason: string }).reason, "needs_first");
-  // la sève, la suie, l'ocre et le métal sont les seules choses des coûts de recherche
-  const vials = new Set(["tablet", "bark", "soot", "scroll"]);
+  // la sève, la suie, l'ocre, le métal et (cuisson, élevage) un peu de nourriture sont les seules choses des coûts de recherche
+  const vials = new Set(["tablet", "bark", "soot", "scroll", "root", "smoked_meat"]); // + the food of the two cooking researches
   assertEquals(R.unlocks.filter((u) => u.cost.some((c) => !vials.has(c.id))).map((u) => u.id), []);
   s = { ...s, unlocks: ["terre_cuite"] };
   assert(open(s).includes("kiln") && open(s).includes("grinder") && open(s).includes("claypit"));

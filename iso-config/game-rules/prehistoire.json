@@ -78,7 +78,14 @@
     { "id": "pot", "name": "Pot d'argile", "stack": 20, "color": "#B5683F" },
     { "id": "hinge", "name": "Charnière", "stack": 20, "color": "#8E959B" },
     { "id": "wheel", "name": "Roue", "stack": 20, "color": "#A57A4A" },
-    { "id": "lamp", "name": "Lampe à huile", "stack": 20, "color": "#E0A040" }
+    { "id": "lamp", "name": "Lampe à huile", "stack": 20, "color": "#E0A040" },
+    { "id": "root", "name": "Racines et champignons", "stack": 20, "color": "#B58A5A" },
+    { "id": "meat", "name": "Viande", "stack": 20, "color": "#B5473F" },
+    { "id": "hide", "name": "Peau", "stack": 20, "color": "#A07850" },
+    { "id": "cooked_meat", "name": "Viande cuite", "stack": 20, "color": "#8A4B2A" },
+    { "id": "smoked_meat", "name": "Viande fumée", "stack": 20, "color": "#6B4A3A" },
+    { "id": "milk", "name": "Lait", "stack": 20, "color": "#F4F1E6" },
+    { "id": "seed_tree", "name": "Graines d'arbre", "stack": 20, "color": "#8FA05A" }
   ],
   "recipes": [
     {
@@ -192,6 +199,30 @@
       "in": [{ "id": "clay", "n": 1 }, { "id": "resin", "n": 1 }, { "id": "fiber", "n": 1 }],
       "out": { "id": "lamp", "n": 1 },
       "seconds": 4
+    },
+    {
+      "id": "cooked_meat",
+      "name": "Viande cuite",
+      "at": "hearth",
+      "in": [{ "id": "meat", "n": 2 }],
+      "out": { "id": "cooked_meat", "n": 2 },
+      "seconds": 5
+    },
+    {
+      "id": "hide_rope",
+      "name": "Corde de peau",
+      "at": "hand",
+      "in": [{ "id": "hide", "n": 1 }],
+      "out": { "id": "rope", "n": 2 },
+      "seconds": 3
+    },
+    {
+      "id": "galette",
+      "name": "Galette",
+      "at": "hearth",
+      "in": [{ "id": "grain", "n": 2 }, { "id": "milk", "n": 1 }],
+      "out": { "id": "bread", "n": 2 },
+      "seconds": 6
     }
   ],
   "harvest": [
@@ -200,31 +231,9 @@
       "gives": { "id": "wood", "n": 3 },
       "hits": 3,
       "regrow": 240,
+      "wild": null,
+      "bonus": { "id": "seed_tree", "n": 1, "needs": "graines" },
       "tool": { "item": "axe", "speed": 2 }
-    },
-    {
-      "sheet": "VoxTree",
-      "label": "vox_tree_bush*",
-      "gives": { "id": "fiber", "n": 3 },
-      "hits": 2,
-      "regrow": 120,
-      "tool": { "item": "knife", "speed": 2 }
-    },
-    {
-      "sheet": "VoxTree",
-      "label": "vox_tree_fern",
-      "gives": { "id": "fiber", "n": 2 },
-      "hits": 1,
-      "regrow": 60,
-      "tool": { "item": "knife", "speed": 2 }
-    },
-    {
-      "sheet": "VoxTree",
-      "label": "vox_tree_reed",
-      "gives": { "id": "fiber", "n": 3 },
-      "hits": 2,
-      "regrow": 60,
-      "tool": { "item": "knife", "speed": 2 }
     },
     { "sheet": "VoxTree", "label": "vox_cactus*", "gives": null, "hits": 1, "regrow": null },
     {
@@ -366,7 +375,6 @@
       "hits": 2,
       "regrow": 120
     },
-    { "sheet": "VoxFlower", "label": "vox_mushroom*", "gives": null, "hits": 1, "regrow": null },
     {
       "sheet": "VoxTree",
       "label": "vox_tree_pine*",
@@ -401,6 +409,51 @@
       "gives": { "id": "clay", "n": 30 },
       "hits": 30,
       "regrow": null
+    },
+    {
+      "sheet": "VoxFlower",
+      "label": "vox_mushroom*",
+      "gives": { "id": "root", "n": 2 },
+      "hits": 1,
+      "regrow": 150
+    },
+    {
+      "sheet": "Faune",
+      "label": "faune_gibier",
+      "gives": { "id": "meat", "n": 3 },
+      "hits": 3,
+      "regrow": 150
+    },
+    {
+      "sheet": "Faune",
+      "label": "faune_peau",
+      "gives": { "id": "hide", "n": 2 },
+      "hits": 2,
+      "regrow": 150
+    },
+    {
+      "sheet": "VoxTree",
+      "label": "vox_tree_bush*",
+      "gives": { "id": "fiber", "n": 3 },
+      "hits": 2,
+      "regrow": 120,
+      "tool": { "item": "knife", "speed": 2 }
+    },
+    {
+      "sheet": "VoxTree",
+      "label": "vox_tree_fern",
+      "gives": { "id": "fiber", "n": 2 },
+      "hits": 1,
+      "regrow": 60,
+      "tool": { "item": "knife", "speed": 2 }
+    },
+    {
+      "sheet": "VoxTree",
+      "label": "vox_tree_reed",
+      "gives": { "id": "fiber", "n": 3 },
+      "hits": 2,
+      "regrow": 60,
+      "tool": { "item": "knife", "speed": 2 }
     }
   ],
   "builds": [
@@ -1045,6 +1098,136 @@
         { "id": "bread", "n": 3 },
         { "id": "fiber", "n": 3 }
       ]
+    },
+    {
+      "id": "hunter",
+      "name": "Poste de chasseur",
+      "building": "poste_cueilleur",
+      "look": "poste_cueilleur",
+      "role": "post",
+      "age": 1,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 5 }, { "id": "rope", "n": 2 }],
+      "places": 2,
+      "extractor": { "item": "meat", "perMin": 6, "need": 3, "radius": 9, "fewCode": "few_game" }
+    },
+    {
+      "id": "trapper",
+      "name": "Poste de trappeur",
+      "building": "poste_cueilleur",
+      "look": "poste_cueilleur",
+      "role": "post",
+      "age": 1,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 5 }, { "id": "rope", "n": 2 }],
+      "places": 2,
+      "extractor": { "item": "hide", "perMin": 4, "need": 2, "radius": 9, "fewCode": "few_game" }
+    },
+    {
+      "id": "rootpicker",
+      "name": "Cueilleur de racines",
+      "building": "poste_cueilleur",
+      "look": "poste_cueilleur",
+      "role": "post",
+      "age": 1,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 3 }, { "id": "rope", "n": 1 }],
+      "places": 2,
+      "extractor": { "item": "root", "perMin": 8, "need": 3, "radius": 6, "fewCode": "few_plants" }
+    },
+    {
+      "id": "hearth",
+      "name": "Foyer de cuisson",
+      "building": "pierre_plate",
+      "look": "pierre_plate",
+      "role": "table",
+      "age": 1,
+      "seconds": 3,
+      "cost": [{ "id": "stone", "n": 4 }, { "id": "wood", "n": 2 }]
+    },
+    {
+      "id": "nursery_tree",
+      "name": "Pépinière",
+      "building": "cabane_a",
+      "look": "cabane_a",
+      "role": "nursery",
+      "age": 2,
+      "seconds": 5,
+      "cost": [{ "id": "wood", "n": 10 }, { "id": "rope", "n": 2 }],
+      "planter": {
+        "item": "seed_tree",
+        "sheet": "VoxTree",
+        "label": "vox_tree_oak",
+        "perMin": 4,
+        "radius": 6,
+        "grow": 200
+      }
+    },
+    {
+      "id": "field",
+      "name": "Champ de blé",
+      "building": "cabane_a",
+      "look": "cabane_a",
+      "role": "nursery",
+      "age": 2,
+      "seconds": 5,
+      "cost": [{ "id": "wood", "n": 8 }, { "id": "rope", "n": 2 }],
+      "planter": {
+        "item": "grain",
+        "sheet": "VoxFlower",
+        "label": "vox_crops_wheatA",
+        "perMin": 4,
+        "radius": 4,
+        "grow": 120
+      }
+    },
+    {
+      "id": "reaper",
+      "name": "Moissonneur",
+      "building": "poste_cueilleur",
+      "look": "poste_cueilleur",
+      "role": "post",
+      "age": 2,
+      "seconds": 3,
+      "cost": [{ "id": "plank", "n": 6 }, { "id": "rope", "n": 2 }],
+      "places": 2,
+      "extractor": { "item": "grain", "perMin": 10, "need": 4, "radius": 5, "fewCode": "few_wheat" }
+    },
+    {
+      "id": "smokehouse",
+      "name": "Fumoir",
+      "building": "four_briques",
+      "look": "four_briques",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "meat", "n": 2 }, { "id": "wood", "n": 1 }],
+        "out": [{ "id": "smoked_meat", "n": 3 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 12
+      }
+    },
+    {
+      "id": "pen_goat",
+      "name": "Enclos de chèvres",
+      "building": "cabane_a",
+      "look": "cabane_a",
+      "role": "workshop",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 4 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "fiber", "n": 4 }],
+        "out": [{ "id": "milk", "n": 2 }, { "id": "hide", "n": 1 }],
+        "seconds": 20,
+        "inCap": 16,
+        "outCap": 12
+      }
     }
   ],
   "objectives": [
@@ -1834,6 +2017,53 @@
       "needs": ["outils_cuivre", "entrepot"],
       "seconds": 3,
       "effects": { "builds": ["belfry"] }
+    },
+    {
+      "id": "cuisson",
+      "name": "La cuisson",
+      "text": "La viande cuite nourrit le village : à chaque repas, il travaille 15 % plus vite ; affamé, il ralentit de 10 %.",
+      "cost": [{ "id": "tablet", "n": 3 }, { "id": "root", "n": 4 }],
+      "seconds": 3,
+      "effects": { "fed": { "item": "cooked_meat", "bonus": 0.15, "slow": 0.1 } }
+    },
+    {
+      "id": "graines",
+      "name": "Les graines",
+      "text": "Les arbres coupés laissent des graines. La pépinière les plante : les arbres ne repoussent que là.",
+      "cost": [{ "id": "tablet", "n": 6 }],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["nursery_tree"] }
+    },
+    {
+      "id": "semailles",
+      "name": "Les semailles",
+      "text": "Semer le blé dans un champ et le moissonner.",
+      "cost": [{ "id": "tablet", "n": 6 }],
+      "needs": ["graines"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["field", "reaper"] }
+    },
+    {
+      "id": "fumage",
+      "name": "Le fumage",
+      "text": "Un fumoir garde la viande : elle se conserve des semaines.",
+      "cost": [{ "id": "tablet", "n": 5 }],
+      "needs": ["cuisson"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["smokehouse"] }
+    },
+    {
+      "id": "elevage",
+      "name": "L'élevage",
+      "text": "Un enclos de chèvres, un fumoir : la viande et le lait se gardent.",
+      "cost": [{ "id": "tablet", "n": 4 }, { "id": "smoked_meat", "n": 6 }],
+      "needs": ["semailles", "fumage"],
+      "age": 2,
+      "seconds": 3,
+      "effects": { "builds": ["pen_goat"] }
     }
   ],
   "orders": [],
@@ -1993,7 +2223,6 @@
     "quest_help_built": "Touche B : choisis le bâtiment, clique pour le poser, tiens E pour le bâtir.",
     "quest_help_population": "Un feu et une hutte attirent un habitant.",
     "quest_help_employed": "Touche C : trace un sentier du poste à la hutte.",
-    "quest_help_salvaged": "Approche-toi de la capsule et tiens E : elle donne ton premier équipement.",
     "quest_help_unlocked": "Touche E, onglet Savoir : clique sur Rechercher.",
     "quest_help_age": "Touche B : bâtis le Totem du clan.",
     "quest_help_rate": "Touche P : regarde ce que tes postes font par minute.",
@@ -2159,6 +2388,8 @@
     "tuto_stonepost": "Un deuxième site",
     "tuto_stonepost_do": "Ouvre les bâtiments avec {key} et clique sur le ramasseur de pierres.",
     "tuto_stonepost_where": "Pose-le près des rochers : la zone bleue montre ce qu'il atteint. Relie-le ensuite par un sentier.",
+    "few_game": "Pas assez de gibier autour : {n} sur {need}.",
+    "quest_help_salvaged": "Approche-toi de la capsule et tiens E : elle donne ton premier équipement.",
     "byproduct_full": "Plein de {item} : construis ou relance ce qui l'utilise (four à briques pour la sciure, métier à tisser pour la cendre).",
     "byproduct_near": "Le tas de {item} est presque plein.",
     "item_use_pickaxe": "Casse la pierre 2 fois plus vite.",
