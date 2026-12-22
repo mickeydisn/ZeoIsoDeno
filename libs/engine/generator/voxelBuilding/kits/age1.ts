@@ -10,8 +10,10 @@ import { log, rock, rod } from "./camp.ts";
 import { clamp01, cyl, mirrored, type Rng } from "./hameauOutils.ts";
 import { shadeHollows } from "./rustique.ts";
 import { variantOfSeed } from "./hameau.ts";
+import { POSTS } from "./age1More.ts";
+import { AGE1_REST } from "./age1Rest.ts";
 
-type Piece = (rng: Rng, fill: number) => Primitive[];
+export type Piece = (rng: Rng, fill: number) => Primitive[];
 
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -38,10 +40,10 @@ export function skin(role: string, a: Vec3, b: Vec3, c: Vec3, t = 0.025): Primit
   return { shape: "hull", role, pos: g, planes };
 }
 
-const at = (deg: number, r: number, z: number): Vec3 => [r * Math.cos(deg * Math.PI / 180), r * Math.sin(deg * Math.PI / 180), z];
-const mix = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+export const at = (deg: number, r: number, z: number): Vec3 => [r * Math.cos(deg * Math.PI / 180), r * Math.sin(deg * Math.PI / 180), z];
+export const mix = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 /** A rope binding wound round a pole, at `t` of the way from a to b. */
-const binding = (a: Vec3, b: Vec3, t: number, r: number): Primitive => rod(mix(a, b, t - 0.025), mix(a, b, t + 0.025), r, r, "rope", 8);
+export const binding = (a: Vec3, b: Vec3, t: number, r: number): Primitive => rod(mix(a, b, t - 0.025), mix(a, b, t + 0.025), r, r, "rope", 8);
 
 /** The bell of the hut: the radius of the skins at each height. */
 const BELL: [number, number][] = [[0, 0.9], [0.3, 0.8], [0.58, 0.65], [0.9, 0.42], [1.16, 0.19]];
@@ -51,13 +53,13 @@ const bell = (z: number) => {
   return r0 + (r1 - r0) * Math.min(1, (z - z0) / (z1 - z0));
 };
 /** A four-sided piece of hide, as two triangles. */
-const quad = (role: string, a: Vec3, b: Vec3, c: Vec3, d: Vec3, t = 0.03): Primitive[] => [skin(role, a, b, c, t), skin(role, a, c, d, t)];
+export const quad = (role: string, a: Vec3, b: Vec3, c: Vec3, d: Vec3, t = 0.03): Primitive[] => [skin(role, a, b, c, t), skin(role, a, c, d, t)];
 /** A point on the skins, `lift` out of them. */
 const on = (deg: number, z: number, lift = 0) => at(deg, bell(z) + lift, z);
 /** Degrees away from the door (south). */
 const fromDoor = (deg: number) => Math.abs(((deg - 90 + 540) % 360) - 180);
 /** A line of stitches along the points: short dashes with gaps. */
-const stitches = (pts: Vec3[]): Primitive[] =>
+export const stitches = (pts: Vec3[]): Primitive[] =>
   pts.slice(1).flatMap((b, i) => [0.2, 0.62].map((t) => rod(mix(pts[i], b, t), mix(pts[i], b, t + 0.2), 0.006, 0.006, "seam", 3)));
 
 /** A wide low bell of sewn hides: a lower row with its red band, a torn cape over it, poles on the seams, an open top and door. */
@@ -89,13 +91,11 @@ const hut: Piece = (rng) => {
     out.push(skin(tone, a, m, c), skin(tone, m, d, c), skin(tone, m, b, d));
     out.push(...quad(tone, c, d, up(i + 1, 6, 0.035), up(i, 6, 0.035)), ...quad(tone, up(i, 6, 0.035), up(i + 1, 6, 0.035), up(i + 1, 7, 0.02), up(i, 7, 0.02)));
     out.push(rod(at(90 + i * STEP, bell(hem[i * 2]) + 0.04, hem[i * 2] - 0.025), at(90 + (i + 0.5) * STEP, bell(hem[i * 2 + 1]) + 0.04, hem[i * 2 + 1] - 0.025), 0.011, 0.011, "shade", 4));
-    if (i % 6 === 1) out.push(...stitches([edge(i * 2), up(i, 5, 0.05), up(i, 6, 0.045), up(i, 7, 0.03)]));
+    if (i % 8 === 1) out.push(...stitches([edge(i * 2), up(i, 5, 0.05), up(i, 6, 0.045), up(i, 7, 0.03)]));
   }
-  // the seam that runs round the cape
-  out.push(...stitches(Array.from({ length: N + 1 }, (_, i) => up(i, 5, 0.052))));
   // the open top: its dark hole and its ring of rope
   out.push({ shape: "frustum", r0: 0.2, r1: 0.2, h: 0.012, sides: 16, role: "dark", pos: [0, 0, 1.14] });
-  for (let i = 0; i < 16; i++) out.push(rod(at(i * 22.5, 0.215, 1.165), at((i + 1) * 22.5, 0.215, 1.165), 0.028, 0.028, "rope", 5));
+  for (let i = 0; i < 12; i++) out.push(rod(at(i * 30, 0.215, 1.165), at((i + 1) * 30, 0.215, 1.165), 0.028, 0.028, "rope", 5));
   // eight poles from the ground to under the hem, lying on the skins, tied, a small stone at each foot
   for (let i = 0; i < 8; i++) {
     const t = 90 + 33.75 + i * 45;
@@ -142,7 +142,7 @@ const campfire: Piece = (rng) => {
   out.push(cyl("ember", 0.15, 0.03, 0, 0, 0.01, 12));
   for (let i = 0; i < 7; i++) {
     const t = i * (360 / 7) + 12 + rng() * 10;
-    out.push(...log(at(t, 0.27, 0.02), at(t + 180, 0.025, 0.3 + rng() * 0.05), 0.028, i % 2 ? "char" : "pole", "charEnd"));
+    out.push(...log(at(t, 0.27, 0.02), at(t + 180, 0.025, 0.3 + rng() * 0.05), 0.028, i % 2 ? "bark" : "pole", "charEnd"));
   }
   for (const s of [-1, 1]) {
     const foot: Vec3 = [s * 0.43, -0.08, 0], top: Vec3 = [s * 0.42, -0.08, 0.5];
@@ -150,7 +150,7 @@ const campfire: Piece = (rng) => {
   }
   out.push(rod([-0.48, -0.08, 0.52], [0.48, -0.08, 0.52], 0.01, 0.01, "pole", 5));
   // the flame: the page draws living flames where this stands, as tall as this shape
-  out.push({ shape: "frustum", r0: 0.03, r1: 0.004, h: 0.66, sides: 7, role: "fire", pos: [0, 0, 0.04] });
+  out.push({ shape: "frustum", r0: 0.03, r1: 0.004, h: 0.9, sides: 7, role: "fire", pos: [0, 0, 0.04] });
   return out;
 };
 
@@ -164,7 +164,7 @@ const woodpile: Piece = (rng, fill) => {
     for (let i = 0; i < n; i++) {
       const x = (i - (n - 1) / 2) * R * 2.02 + (rng() - 0.5) * 0.012, z = 0.11 + row * R * 1.74 + (rng() - 0.5) * 0.012, r = R * (0.8 + rng() * 0.26);
       // each row set a little back, so that every cut end shows from above
-      const y = 0.41 - row * 0.055 + (rng() - 0.5) * 0.085, back = -0.36 - rng() * 0.08;
+      const y = 0.4 - row * 0.055 + (rng() - 0.5) * 0.08, back = -0.36 - rng() * 0.08;
       out.push(rod([x, back, z], [x, y, z], r, r * (0.9 + rng() * 0.1), "bark", 10));
       const end = (role: string, k: number, d: number) => out.push(rod([x, y, z], [x, y + d, z], r * k, r * k, role, 9));
       end("cut", 0.86, 0.006), end("ring", 0.52, 0.009), end("cut", 0.3, 0.012);
@@ -173,15 +173,18 @@ const woodpile: Piece = (rng, fill) => {
   for (const x of [-0.44, 0.44]) {
     for (const [y, h] of [[-0.42, 0.84], [-0.1, 0.77]]) {
       const top: Vec3 = [x, y, h];
-      out.push(rod([x, y, 0], top, 0.028, 0.023, "pole", 6), rod(top, [x - 0.04, y, h + 0.09], 0.016, 0.01, "pole", 4), rod(top, [x + 0.04, y, h + 0.09], 0.016, 0.01, "pole", 4), binding([x, y, 0], top, 0.93, 0.038));
+      out.push(rod([x, y, 0], top, 0.038, 0.03, "polePale", 7), rod(top, [x - 0.05, y, h + 0.11], 0.022, 0.014, "polePale", 5), rod(top, [x + 0.05, y, h + 0.11], 0.022, 0.014, "polePale", 5), binding([x, y, 0], top, 0.93, 0.038));
     }
   }
   // the hide, sagging between the posts, its front hem torn
-  const P = (u: number, v: number): Vec3 => [-0.47 + u * 0.94, -0.46 + v * 0.34, 0.85 - v * 0.08 - 0.09 * Math.sin(u * Math.PI) * (0.4 + 0.6 * Math.sin(v * Math.PI * 0.8 + 0.3))];
+  const P = (u: number, v: number): Vec3 => [-0.47 + u * 0.94, -0.46 + v * 0.34, 0.85 - v * 0.08 - 0.14 * Math.sin(u * Math.PI) * (0.4 + 0.6 * Math.sin(v * Math.PI * 0.8 + 0.3))];
   for (let i = 0; i < 4; i++) {
     for (let j = 0; j < 2; j++) out.push(...quad("awning", P(i / 4, j / 2), P((i + 1) / 4, j / 2), P((i + 1) / 4, (j + 1) / 2), P(i / 4, (j + 1) / 2), 0.02));
-    const a = P(i / 4, 1), b = P((i + 1) / 4, 1);
-    out.push(skin("awning", a, [(a[0] + b[0]) / 2 + (rng() - 0.5) * 0.1, -0.06 + rng() * 0.09, Math.min(a[2], b[2]) - 0.05 - rng() * 0.08], b, 0.02));
+    // a torn edge: three small uneven tongues under each quarter
+    for (let k = 0; k < 3; k++) {
+      const a = P((i + k / 3) / 4, 1), b = P((i + (k + 1) / 3) / 4, 1);
+      out.push(skin("awning", a, [a[0] + rng() * 0.08, 0.04 - 0.16 + rng() * 0.12, Math.min(a[2], b[2]) - 0.02 - rng() * rng() * 0.12], b, 0.02));
+    }
   }
   return out;
 };
@@ -193,17 +196,25 @@ export const age1: BuildingArchetype = {
   label: "Age 1: the first camp, after its paintings",
   defaults: { piece: "hut", fill: 100, shade: { faceJitter: 0.015, heightAO: 0.2 } },
   palette: {
+    tipi: "#c0a47c", tipiB: "#a58862", tipiPaint: "#9c5a2c", tipiBlack: "#4a382a", fur: "#6a4a32", furB: "#553a28", furC: "#7a5a3e", ivory: "#e6dcc0", ivoryB: "#cfc2a2",
+    straw: "#c4a552", strawB: "#a88a3e", flower: "#6f8fc0", wicker: "#9a7442", wickerDark: "#6c4e2c", flint: "#9aa4ae", fruit: "#a8382c", leaf: "#5f7a34",
+    wood: "#8a6038", plank: "#8a6a48", plankB: "#735638", paintCream: "#e4d6b4", paintRed: "#9a3c28", paintBlack: "#33261e", paintBlue: "#45687e", paintOchre: "#b98a34", paintGreen: "#4e7a3a",
+    clay: "#a2583a", clayB: "#8a4830", clayFloor: "#8e4c34", clayDeep: "#5e3022", iron: "#6a6c70", sack: "#a89268", sackB: "#8c6a48",
     hide: "#a58a6a", hideB: "#937759", hideC: "#b49b79", hideD: "#b09673", hideE: "#a48866", flapDark: "#6c3f31", dirt: "#80664b", paint: "#8e3a27", seam: "#6b533c", flap: "#93503c", roll: "#d0bc98",
-    dark: "#17100b", pole: "#80603f", rope: "#c0a677", stone: "#aab0ba", stoneDark: "#939aa6", ash: "#4a423b", ember: "#e8701c", fire: "#ff8a2a",
+    dark: "#17100b", pole: "#80603f", polePale: "#b08e62", rope: "#c0a677", stone: "#aab0ba", stoneDark: "#939aa6", ash: "#4a423b", ember: "#e8701c", fire: "#ff8a2a",
     char: "#5a4330", charEnd: "#9a4a20", bark: "#94704a", cut: "#e8c58c", ring: "#b08a55", awning: "#7e4c40", shade: "#4e3a2a",
   },
   materials: {
+    tipi: "hide", tipiB: "hide", tipiPaint: "hide", tipiBlack: "hide", fur: "hide", furB: "hide", furC: "hide", ivory: "bone", ivoryB: "bone",
+    straw: "straw", strawB: "straw", flower: "plain", wicker: "wicker", wickerDark: "wicker", flint: "rock", fruit: "plain", leaf: "leaf",
+    wood: "wood", plank: "wood", plankB: "wood", paintCream: "paint", paintRed: "paint", paintBlack: "paint", paintBlue: "paint", paintOchre: "paint", paintGreen: "paint",
+    clay: "soil", clayB: "soil", clayFloor: "soil", clayDeep: "soil", iron: "plain", sack: "hide", sackB: "hide",
     hide: "hide", hideB: "hide", hideC: "hide", hideD: "hide", hideE: "hide", flapDark: "hide", dirt: "hide", paint: "hide", seam: "twine", flap: "hide", roll: "hide", awning: "hide", shade: "plain",
-    dark: "plain", pole: "stripped", rope: "twine", stone: "boulder", stoneDark: "boulder", ash: "soil", ember: "plain", fire: "fire",
+    dark: "plain", pole: "stripped", polePale: "stripped", rope: "twine", stone: "boulder", stoneDark: "boulder", ash: "soil", ember: "plain", fire: "fire",
     char: "bark", charEnd: "wood", bark: "bark", cut: "wood", ring: "wood",
   },
   generate(params: ParamTree, _shape: TileShape, ctx: KitContext): Primitive[] {
-    const make = AGE1_PIECES[String(params.piece)] ?? hut;
+    const make = AGE1_PIECES[String(params.piece)] ?? POSTS[String(params.piece)] ?? AGE1_REST[String(params.piece)] ?? hut;
     const fill = clamp01(pick(params.fill, subRng(ctx.seed, "fill"), 100) / 100);
     // the sewn skins (hulls) keep one tone: the hollows shading would break them into facets
     const made = make(subRng(ctx.seed, String(params.piece)), fill), skins = made.filter((q) => q.shape === "hull");

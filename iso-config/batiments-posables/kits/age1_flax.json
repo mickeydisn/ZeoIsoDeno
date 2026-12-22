@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "age1",
+  "style": "lowpoly",
+  "description": "Age 2: a slatted shed where flax in blue flower dries, bundles (fill). 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "flax",
+    "fill": 100
+  }
+}

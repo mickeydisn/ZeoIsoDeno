@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "age1",
+  "style": "lowpoly",
+  "description": "Age 1: a low dark dome under mammoth tusks, a skull over the door. 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "mammoth",
+    "fill": 100
+  }
+}

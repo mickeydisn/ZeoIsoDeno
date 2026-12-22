@@ -1,24 +1,12 @@
 {
   "version": 1,
   "building": "poste_pierres",
-  "description": "Age 1: a sled with curled runners loaded with grey-blue stones. 2 x 2.",
+  "description": "Age 1: a heap of blue-grey stones held by stakes and rope, a basket. 2 x 2.",
   "seed": 1,
   "layers": {
     "H": {
-      "kit": "camp_stone_post",
-      "variants": 3,
-      "palette": {
-        "stone": [
-          "#8f908b",
-          "#9a9b95",
-          "#868883"
-        ],
-        "stoneTop": [
-          "#b4b4ac",
-          "#bdbcb3",
-          "#aaaca6"
-        ]
-      }
+      "kit": "age1_stonePicker",
+      "variants": 3
     }
   },
   "tiles": {}

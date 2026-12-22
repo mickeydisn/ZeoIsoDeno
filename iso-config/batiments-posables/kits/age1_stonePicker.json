@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "archetype": "age1",
+  "style": "lowpoly",
+  "description": "Age 1: a heap of blue-grey stones held by stakes and rope, a basket. 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "stonePicker",
+    "fill": 100
+  }
+}
