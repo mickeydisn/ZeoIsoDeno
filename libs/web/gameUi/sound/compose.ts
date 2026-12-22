@@ -17,7 +17,7 @@ export function compose(age: number, night = false, random: () => number = Math.
   const pick = <T>(list: readonly T[]) => list[Math.floor(random() * list.length)];
   const notes: Note[] = [];
   const add = (t: number, dur: number, midi: number, voice: Note["voice"], vel: number, part: Note["part"]) =>
-    notes.push({ t, dur, midi, voice, vel, part });
+    notes.push({ t, dur, midi, voice, vel: vel * m.loud, part });
   // the drone walks little: the root, then a step of the scale, then back
   const walk = [0, 0, pick(m.scale.slice(1)), 0, pick(m.scale.slice(1))];
   const motif = Array.from({ length: 4 }, () => pick(m.scale));
