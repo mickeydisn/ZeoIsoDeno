@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "today",
+  "style": "lowpoly",
+  "description": "Age 9: distillation columns, a flare, a tank, drums (fill). 3 x 3.",
+  "palette": {},
+  "params": {
+    "piece": "raffinerie"
+  }
+}
