@@ -80,6 +80,7 @@ import { setPhotoAge } from "./buildPhoto.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
 import { paceAt } from "@iso-engine/game/roads.ts";
 import { Network } from "./network.ts";
+import { TrainPanel } from "./trainPanel.ts";
 
 const RULES_API = "/game-rules/api/state";
 
@@ -89,6 +90,7 @@ type Tool = { kind: "build"; id: string; model: string } | { kind: "path" };
 export class GameView {
   /** The life of the world in 3D (weather, lights, lines, vehicles, launch). */
   private network: Network | null = null;
+  private trains: TrainPanel | null = null;
   session: GameSession | null = null;
   /** The "Tout débloqué" mode (freePlay.ts), and the rules as read from the file. */
   free = false;
@@ -519,6 +521,13 @@ export class GameView {
   }
 
   /** E held near a site: the work goes on; its bar is the ring at the mouse. */
+  /** The train window; a driven train carries the player, and the camera with him. */
+  private ride(): void {
+    (this.trains ??= new TrainPanel(this.host, () => this.session)).update();
+    const head = this.trains.driving === null ? undefined : this.network?.trains.heads.get(this.trains.driving);
+    if (head) this.scene.player.spawn(head.x, head.z);
+  }
+
   private build(dt: number, s: GameSession): void {
     const p = this.working === null ? null : this.reachable(this.working);
     if (!p) {
@@ -865,6 +874,7 @@ export class GameView {
     this.syncWorks(dt);
     this.works.update(dt, s.state, rules);
     (this.network ??= new Network(this.scene, this.works.group)).update(dt, s.state, rules);
+    this.ride();
     this.build(dt, s);
     this.aiming.find(me, rules.settings.harvestReach + Math.max(0, ...rules.items.map((i) => s.state.tools.includes(i.id) && i.use?.family !== "hammer" ? i.use?.reach ?? 0 : 0)));
     const over = this.tool || pl.view !== "top" ? null : this.hovered();

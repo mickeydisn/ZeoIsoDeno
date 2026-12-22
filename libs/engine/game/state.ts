@@ -46,6 +46,8 @@ import { reconvert, upgrade } from "./upgrade.ts";
 import { dist, finite, give, placedOf, Refusal, spend } from "./common.ts";
 import { paths } from "./paths.ts";
 import { embark, land } from "./sailing.ts";
+import { railAction } from "./trainActions.ts";
+import { stepTrains } from "./trains.ts";
 import { learn, research, restudy, stepResearch, stopResearch, study, unstudy } from "./research.ts";
 import { choosePlan, dropOrder, refusePlans, takeOrder } from "./orderActions.ts";
 
@@ -280,6 +282,11 @@ function handle(c: Ctx, a: Action) {
     }
     case "skill":
       return takeSkill(c, a.id);
+    case "rail": {
+      const no = railAction(c, a);
+      if (no) throw new Refusal(no.code, no.vars);
+      return;
+    }
     case "embark":
     case "land": {
       const no = a.type === "embark" ? embark(c) : land(c);
@@ -856,6 +863,7 @@ function tick(c: Ctx, dt: number) {
     stepCitizens(c, step);
     stepRobots(c, step);
     stepBelts(c, step);
+    stepTrains(c, step);
     stepOrder(c, step);
     stepWorld(c, step); // World systems
     prune(s, rules);
