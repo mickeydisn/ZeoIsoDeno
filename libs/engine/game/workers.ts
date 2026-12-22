@@ -12,6 +12,7 @@
  */
 import type { Ctx } from "./ctx.ts";
 // life systems
+import { gearFactor } from "./tools.ts";
 import { findHaul, stepHauler } from "./builders.ts";
 import { stepFar } from "./far.ts";
 import { nightFactor } from "./light.ts";
@@ -443,7 +444,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
 
 /** Game seconds of one piece at a post (the walk out, the cut and the walk back together). */
 function pieceSeconds(c: Ctx, ex: ExtractorDef, post: Placed): number {
-  return 60 / (ex.perMin * postsFactor(c.s, c.rules, post) * fedFactor(c.s, c.rules) * nightFactor(c, post) * needsFactor(c.s, c.rules));
+  return 60 / (ex.perMin * postsFactor(c.s, c.rules, post) * gearFactor(c.rules, post) * fedFactor(c.s, c.rules) * nightFactor(c, post) * needsFactor(c.s, c.rules));
 }
 
 /** Seconds the worker needs to walk from where it stands back to its post. */

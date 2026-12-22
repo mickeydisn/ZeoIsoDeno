@@ -14,7 +14,8 @@
 import * as THREE from "three";
 import { fetchJson } from "../../../libs/web/http.ts";
 import { clockOf, clockText, lightHour, sunText } from "@iso-engine/game/clock.ts";
-import { checkRules, nameOf, say } from "@iso-engine/game/rules.ts";
+import { gesture } from "@iso-engine/game/tools.ts";
+import { checkRules, harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.ts";
 import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import { reduce } from "@iso-engine/game/state.ts";
@@ -827,12 +828,14 @@ export class GameView {
     this.works.update(dt, s.state, rules);
     (this.network ??= new Network(this.scene, this.works.group)).update(dt, s.state, rules);
     this.build(dt, s);
-    this.aiming.find(me, rules.settings.harvestReach);
+    this.aiming.find(me, rules.settings.harvestReach + Math.max(0, ...rules.items.map((i) => s.state.tools.includes(i.id) && i.use?.family !== "hammer" ? i.use?.reach ?? 0 : 0)));
     const over = this.tool || pl.view !== "top" ? null : this.hovered();
     if (this.tool || over) this.aim.plant = null; // the mouse is busy with something else
     this.aiming.show(!!this.tool);
     this.hold(dt, rules, s, hud);
     if (!over && this.tool?.kind !== "build") this.tips.showReach(s.state, rules, null, []);
+    const plant = this.aim.plant, plantRule = plant && harvestRuleFor(rules, plant.sheet, plant.label);
+    hud.aimTool(plantRule ? gesture(plantRule, s.state, rules).item : undefined);
     if (this.tool) this.useTool(rules, s, hud);
     else if (over) this.tips.building(over, rules, s, hud, dt);
     else this.tips.plant(dt, rules, s, hud, pl.view === "top");

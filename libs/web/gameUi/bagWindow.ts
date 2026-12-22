@@ -180,7 +180,7 @@ export class BagWindow {
   private drawCraft(s: GameState): void {
     const lines: HTMLElement[][] = this.group === "builds"
       ? BUILD_LINES.map((roles, i) => [...(i === 0 ? [this.square(iconUrl("ui_path"), null, { path: "1" })] : []), ...this.buildSquares(s, roles)])
-      : [this.rules.recipes.filter((r) => tabOf(r, this.rules) === this.group).map((r) => {
+      : [this.rules.recipes.filter((r) => tabOf(r, this.rules) === this.group && (!r.needs || s.unlocks.includes(r.needs))).map((r) => {
         const owned = this.rules.items.find((i) => i.id === r.out.id)?.tool && s.tools.includes(r.out.id), n = canMake(s, r.in);
         return this.square(iconUrl(r.out.id), owned ? null : n || null, { craft: r.id }, owned ? "owned" : n ? "" : "short");
       })];
@@ -218,7 +218,7 @@ export class BagWindow {
       this.pages(),
       h("div", { class: "self" }, h("i", { style: { "background-image": `url(${iconUrl("ui_player")})` } }), h("div", {}, h("h4", {}, this.say("ui_age_n", { n: s.age })), h("p", {}, this.say("ui_bag_size", { n: s.inventory.size })), h("p", {}, this.say("ui_folk", { n: s.citizens.length })))),
       h("h3", {}, this.say("ui_tab_tools")),
-      h("div", { class: "grid" }, ...Array.from({ length: COLS }, (_, i) => (s.tools[i] ? this.square(iconUrl(s.tools[i]), null, { item: s.tools[i] }) : this.square(null, null)))),
+      h("div", { class: "grid" }, ...Array.from({ length: Math.max(1, Math.ceil(s.tools.length / COLS)) * COLS }, (_, i) => (s.tools[i] ? this.square(iconUrl(s.tools[i]), null, { item: s.tools[i] }) : this.square(null, null)))),
       h("h3", {}, this.say("ui_numbers")),
       h("div", { class: "stats" },
         row("ui_n_time", minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`), row("ui_n_built", s.placed.filter((p) => p.built).length), row("ui_n_paths", Object.keys(s.paths).length),

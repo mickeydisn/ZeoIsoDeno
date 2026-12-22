@@ -11,7 +11,7 @@
  *
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
-import { kindOf } from "./roads.ts";
+import { kindOf, stockOf } from "./roads.ts";
 import { skillOf, takeSkill } from "./skills.ts";
 // life systems
 import { deletePlan, type LayHooks, savePlan, usePlan, usePrefab } from "./blueprint.ts";
@@ -29,6 +29,7 @@ import { add, canAdd, count, emptyInventory, missing, pay, remove, room } from "
 import { centerOf, route, tileKey } from "./graph.ts";
 import { bonusOf, regrowOf, stepNurseries, stepRegrowth, withFarm } from "./nourriture.ts";
 import { stepOrder, updateObjectives } from "./objectives.ts";
+import { gesture, hammerFactor, postOffer } from "./tools.ts";
 import { buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from "./rules.ts";
 import { supplyAround } from "./supply.ts";
 import { made, prune, unused, used } from "./stats.ts";
@@ -40,7 +41,7 @@ import { stepBelts } from "./belts.ts";
 import { stepPower } from "./power.ts";
 import { stepRobots } from "./robots.ts";
 import { reconvert, upgrade } from "./upgrade.ts";
-import { dist, finite, give, placedOf, Refusal } from "./common.ts";
+import { dist, finite, give, placedOf, Refusal, spend } from "./common.ts";
 import { paths } from "./paths.ts";
 import { learn, research, restudy, stepResearch, stopResearch, study, unstudy } from "./research.ts";
 import { choosePlan, dropOrder, refusePlans, takeOrder } from "./orderActions.ts";
@@ -140,9 +141,8 @@ export function availableBuilds(s: GameState, rules: Rules): BuildDef[] {
 }
 
 /** Gestures a plant needs now: fewer with the tool. */
-export function hitsNeeded(rule: HarvestRule, s: GameState): number {
-  const speed = rule.tool && s.tools.includes(rule.tool.item) ? rule.tool.speed : 1;
-  return Math.max(1, Math.ceil(rule.hits / speed));
+export function hitsNeeded(rule: HarvestRule, s: GameState, rules: Rules): number {
+  return Math.max(1, Math.ceil(rule.hits / gesture(rule, s, rules).speed));
 }
 
 /** An ore that a research still keeps closed. */
@@ -220,6 +220,8 @@ function handle(c: Ctx, a: Action) {
       return cancel(c, a.index);
     case "place":
       return place(c, a);
+    case "equip":
+      return equip(c, a.id);
     case "work":
       return work(c, a.id, a.dt);
     case "dismantle":
@@ -312,14 +314,15 @@ function harvest(c: Ctx, a: Extract<Action, { type: "harvest" }>) {
     if (!s.seen.includes(rule.gives.id)) s.seen.push(rule.gives.id);
     throw new Refusal("ore_unknown", {}, true);
   }
-  const reach = rules.settings.harvestReach;
+  const tool = gesture(rule, s, rules);
+  const reach = rules.settings.harvestReach + tool.reach;
   if (s.player && dist(s.player, a) > reach + 0.5) throw new Refusal("far", { n: reach });
   if (s.time - s.lastGesture < rules.settings.gestureSeconds * 0.9) throw new Refusal("gesture_busy");
 
   const own = c.view?.amount?.(a.x, a.y);
   const total = own !== undefined && own > 0 ? Math.floor(own) : rule.gives.n;
   const taken = s.hits[key] ?? 0;
-  const step = Math.ceil(rule.gives.n / hitsNeeded(rule, s)) + (skillOf(s, rules)?.harvest ?? 0); // pieces per gesture: more with the tool
+  const step = Math.ceil(rule.gives.n / hitsNeeded(rule, s, rules)) + tool.more + (skillOf(s, rules)?.harvest ?? 0); // pieces per gesture: more with the tool
   const n = Math.min(step, total - taken);
   const r = add(s.inventory, rules.items, rule.gives.id, n);
   if (r.left > 0) throw new Refusal("bag_full");
@@ -342,6 +345,24 @@ function harvest(c: Ctx, a: Extract<Action, { type: "harvest" }>) {
   c.events.push({ type: "gain", item: rule.gives.id, n });
 }
 
+// ---------- tools of the posts ----------
+
+/** Gives a post a spare set of the player's best tool of its family: paid like the tool, from the bag then the reserves. */
+function equip(c: Ctx, id: number) {
+  const { s, rules } = c;
+  const p = placedOf(s, id);
+  if (!p) throw new Refusal("unknown");
+  const tool = postOffer(s, rules, p);
+  const bill = rules.recipes.find((r) => r.out.id === tool?.id)?.in;
+  if (!tool || !bill) throw new Refusal("no_gear");
+  for (const st of bill) {
+    const have = stockOf(s, rules, st.id);
+    if (have < st.n) throw new Refusal("not_enough", { item: nameOf(rules, st.id), need: st.n, have });
+  }
+  for (const st of bill) spend(c, st.id, st.n);
+  p.gear = tool.id;
+}
+
 // ---------- craft ----------
 
 /** A hand craft being planned: the bag and queue as they would be, and what is owed. */
@@ -355,6 +376,7 @@ function craft(c: Ctx, recipeId: string, n: number) {
   const { s, rules } = c;
   const rec = recipeOf(rules, recipeId);
   if (!rec) throw new Refusal("unknown");
+  if (rec.needs && !s.unlocks.includes(rec.needs)) throw new Refusal("needs_first", { name: rec.name, need: unlockOf(rules, rec.needs)?.name ?? rec.needs });
   if (rec.at !== "hand") {
     const tables = s.placed.filter((p) => p.build === rec.at && p.built);
     const name = buildOf(rules, rec.at)?.name ?? rec.at;
@@ -397,7 +419,7 @@ function planCraft(c: Ctx, plan: Plan, recipeId: string, at: string, depth: numb
     }
     const short = ing.n - now;
     if (short <= 0) continue;
-    const sub = rules.recipes.find((r) => r.out.id === ing.id && (r.at === "hand" || r.at === at));
+    const sub = rules.recipes.find((r) => r.out.id === ing.id && (r.at === "hand" || r.at === at) && !r.optional && (!r.needs || c.s.unlocks.includes(r.needs)));
     if (!sub || depth >= 3) throw new Refusal("not_enough", { item: nameOf(rules, ing.id), need: ing.n, have });
     for (let k = 0; k < Math.ceil(short / sub.out.n); k++) planCraft(c, plan, sub.id, at, depth + 1);
     owed.push({ id: ing.id, n: short });
@@ -586,7 +608,7 @@ function stamp(c: Ctx, ids: number[], dx: number, dy: number) {
   for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
   const fresh = tiles.filter((t) => !taken.has(tileKey(t.x, t.y)) && !s.paths[tileKey(t.x, t.y)]);
   // each kind is copied as it is (and paid)
-  for (const kind of ["earth", "planks", "stone", "rail", "erail"] as const) { // a belt is drawn again by hand
+  for (const kind of ["earth", "planks", "gravel", "stone", "flagstone", "asphalt", "rail", "erail"] as const) { // a belt is drawn again by hand
     const same = fresh.filter((f) => kindOf(s.paths[tileKey(f.x - dx, f.y - dy)]) === kind);
     if (same.length) paths(c, same, true, kind);
   }
@@ -599,14 +621,15 @@ function work(c: Ctx, id: number, dt: number) {
   const p = placedOf(s, id);
   if (!p || !finite(dt) || dt < 0) throw new Refusal("unknown");
   if (p.built) throw new Refusal("already_built");
-  if (s.player && dist(s.player, centerOf(p)) > rules.settings.workReach + 1) throw new Refusal("far", { n: rules.settings.workReach });
+  const hammer = hammerFactor(s, rules);
+  if (s.player && dist(s.player, centerOf(p)) > rules.settings.workReach + hammer.reach + 1) throw new Refusal("far", { n: rules.settings.workReach });
   const def = buildOf(rules, p.build)!;
   if (def.salvage) return searchWreck(c, p, def, dt);
   if (p.due) {
     payFromBag(c, p);
     if (p.due) throw new Refusal("waiting_pieces", { item: nameOf(rules, p.due[0].id), n: p.due[0].n }, true);
   }
-  buildOn(c, p, def, dt * (skillOf(s, rules)?.build ?? 1));
+  buildOn(c, p, def, dt * hammer.speed * (skillOf(s, rules)?.build ?? 1));
 }
 
 /** Work on a wreck: when it is done, it goes and the bag takes its pieces (a refusal while they do not fit). */

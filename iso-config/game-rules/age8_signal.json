@@ -34,7 +34,14 @@
     { "id": "radio", "name": "Radio", "stack": 20, "color": "#8E5A3C" },
     { "id": "tape", "name": "Bande magnétique", "stack": 20, "color": "#59423A" },
     { "id": "navcore_broken", "name": "Coeur de navigation abîmé", "stack": 20, "color": "#4A4766" },
-    { "id": "navcore_fixed", "name": "Coeur de navigation", "stack": 20, "color": "#8A6FE0" }
+    { "id": "navcore_fixed", "name": "Coeur de navigation", "stack": 20, "color": "#8A6FE0" },
+    {
+      "id": "drill",
+      "name": "Perceuse électrique",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "hammer", "tier": 5, "speed": 3, "reach": 3 }
+    }
   ],
   "recipes": [
     {
@@ -49,6 +56,15 @@
       ],
       "out": { "id": "navcore_fixed", "n": 1 },
       "seconds": 12
+    },
+    {
+      "id": "drill",
+      "name": "Perceuse électrique",
+      "at": "slab",
+      "in": [{ "id": "steel", "n": 2 }, { "id": "wire", "n": 6 }, { "id": "battery", "n": 1 }],
+      "out": { "id": "drill", "n": 1 },
+      "seconds": 10,
+      "needs": "electricite"
     }
   ],
   "builds": [
@@ -529,6 +545,7 @@
       "plans": ["eclairage", "batteries", "rail_electrique"]
     }
   ],
+  "texts": { "item_use_drill": "Monte les chantiers 3 fois plus vite, atteint 3 cases plus loin." },
   "parts": [
     {
       "id": "navcore",

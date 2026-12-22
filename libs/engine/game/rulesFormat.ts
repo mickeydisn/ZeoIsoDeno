@@ -27,7 +27,7 @@ function writtenSettings(set: Rules["settings"]): Record<string, unknown> {
   const out: Record<string, unknown> = { ...set };
   for (const key of ["upgradeBack", "fuelCap", "beltPerMin", "beltPower"] as const) if (set[key] === DEFAULT_SETTINGS[key]) delete out[key];
   const kinds: Record<string, unknown> = { ...set.pathKinds };
-  for (const k of ["rail", "erail", "belt"] as const) if (JSON.stringify(set.pathKinds[k]) === JSON.stringify(PATH_KINDS[k])) delete kinds[k];
+  for (const k of ["gravel", "flagstone", "asphalt", "rail", "erail", "belt"] as const) if (JSON.stringify(set.pathKinds[k]) === JSON.stringify(PATH_KINDS[k])) delete kinds[k];
   out.pathKinds = kinds;
   return out;
 }

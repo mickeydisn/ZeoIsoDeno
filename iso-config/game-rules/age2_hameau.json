@@ -10,7 +10,10 @@
       "reveal": 3
     }
   ],
-  "settings": { "foods": ["meat", "cooked_meat", "root", "smoked_meat"] },
+  "settings": {
+    "foods": ["meat", "cooked_meat", "root", "smoked_meat"],
+    "pathKinds": { "gravel": { "speed": 1.45, "item": "gravel", "n": 1, "age": 2, "name": "Gravier" } }
+  },
   "items": [
     { "id": "plank", "name": "Planche", "stack": 20, "color": "#F2C28B" },
     { "id": "cutstone", "name": "Pierre taillée", "stack": 20, "color": "#D5DEE6" },
@@ -35,7 +38,38 @@
     { "id": "milk", "name": "Lait", "stack": 20, "color": "#F4F1E6" },
     { "id": "seed_tree", "name": "Graines d'arbre", "stack": 20, "color": "#8FA05A" },
     { "id": "porthole_broken", "name": "Hublot fêlé", "stack": 1, "color": "#6E8CA0" },
-    { "id": "porthole_fixed", "name": "Hublot réparé", "stack": 1, "color": "#9FD3E8" }
+    { "id": "porthole_fixed", "name": "Hublot réparé", "stack": 1, "color": "#9FD3E8" },
+    {
+      "id": "iron_axe",
+      "name": "Hache de fer",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "axe", "tier": 2, "speed": 3, "more": 1 }
+    },
+    {
+      "id": "iron_pickaxe",
+      "name": "Pioche de fer",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "pickaxe", "tier": 2, "speed": 3, "more": 1 }
+    },
+    {
+      "id": "iron_sickle",
+      "name": "Faucille de fer",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "knife", "tier": 2, "speed": 3, "more": 1 }
+    },
+    {
+      "id": "iron_shovel",
+      "name": "Pelle de fer",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "shovel", "tier": 2, "speed": 3, "more": 1 }
+    },
+    { "id": "charcoal", "name": "Charbon de bois", "stack": 20, "color": "#4B443E" },
+    { "id": "leather", "name": "Cuir", "stack": 20, "color": "#8A6240" },
+    { "id": "gravel", "name": "Gravier", "stack": 40, "color": "#8C877C" }
   ],
   "recipes": [
     {
@@ -77,6 +111,76 @@
       "in": [{ "id": "porthole_broken", "n": 1 }, { "id": "resin", "n": 4 }, { "id": "cloth", "n": 2 }],
       "out": { "id": "porthole_fixed", "n": 1 },
       "seconds": 8
+    },
+    {
+      "id": "iron_axe",
+      "name": "Hache de fer",
+      "at": "slab",
+      "in": [{ "id": "iron_ingot", "n": 2 }, { "id": "plank", "n": 1 }, { "id": "leather", "n": 1 }],
+      "out": { "id": "iron_axe", "n": 1 },
+      "seconds": 6,
+      "needs": "outils_fer"
+    },
+    {
+      "id": "iron_pickaxe",
+      "name": "Pioche de fer",
+      "at": "slab",
+      "in": [{ "id": "iron_ingot", "n": 3 }, { "id": "plank", "n": 1 }, { "id": "leather", "n": 1 }],
+      "out": { "id": "iron_pickaxe", "n": 1 },
+      "seconds": 6,
+      "needs": "outils_fer"
+    },
+    {
+      "id": "iron_sickle",
+      "name": "Faucille de fer",
+      "at": "slab",
+      "in": [{ "id": "iron_ingot", "n": 1 }, { "id": "plank", "n": 1 }, { "id": "leather", "n": 1 }],
+      "out": { "id": "iron_sickle", "n": 1 },
+      "seconds": 5,
+      "needs": "outils_fer"
+    },
+    {
+      "id": "iron_shovel",
+      "name": "Pelle de fer",
+      "at": "slab",
+      "in": [{ "id": "iron_ingot", "n": 2 }, { "id": "plank", "n": 2 }],
+      "out": { "id": "iron_shovel", "n": 1 },
+      "seconds": 5,
+      "needs": "outils_fer"
+    },
+    {
+      "id": "charcoal",
+      "name": "Charbon de bois",
+      "at": "hearth",
+      "in": [{ "id": "wood", "n": 3 }],
+      "out": { "id": "charcoal", "n": 2 },
+      "seconds": 5
+    },
+    {
+      "id": "briquettes",
+      "name": "Briquettes",
+      "at": "hearth",
+      "in": [{ "id": "charcoal", "n": 2 }],
+      "out": { "id": "coal", "n": 1 },
+      "seconds": 4,
+      "needs": "charbon",
+      "optional": true
+    },
+    {
+      "id": "leather",
+      "name": "Cuir",
+      "at": "hearth",
+      "in": [{ "id": "hide", "n": 2 }, { "id": "bark", "n": 1 }],
+      "out": { "id": "leather", "n": 1 },
+      "seconds": 6
+    },
+    {
+      "id": "gravel",
+      "name": "Gravier",
+      "at": "slab",
+      "in": [{ "id": "stone", "n": 1 }],
+      "out": { "id": "gravel", "n": 2 },
+      "seconds": 2
     }
   ],
   "harvest": [
@@ -86,42 +190,48 @@
       "label": "vox_ore_iron",
       "gives": { "id": "iron_ore", "n": 120 },
       "hits": 120,
-      "regrow": null
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
     },
     {
       "sheet": "VoxRock",
       "label": "vox_ore_iron_mid",
       "gives": { "id": "iron_ore", "n": 60 },
       "hits": 60,
-      "regrow": null
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
     },
     {
       "sheet": "VoxRock",
       "label": "vox_ore_iron_low",
       "gives": { "id": "iron_ore", "n": 30 },
       "hits": 30,
-      "regrow": null
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
     },
     {
       "sheet": "VoxRock",
       "label": "vox_ore_coal",
       "gives": { "id": "coal", "n": 120 },
       "hits": 120,
-      "regrow": null
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
     },
     {
       "sheet": "VoxRock",
       "label": "vox_ore_coal_mid",
       "gives": { "id": "coal", "n": 60 },
       "hits": 60,
-      "regrow": null
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
     },
     {
       "sheet": "VoxRock",
       "label": "vox_ore_coal_low",
       "gives": { "id": "coal", "n": 30 },
       "hits": 30,
-      "regrow": null
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
     },
     {
       "sheet": "VoxFlower",
@@ -149,21 +259,24 @@
       "label": "vox_ore_clay",
       "gives": { "id": "clay", "n": 120 },
       "hits": 120,
-      "regrow": null
+      "regrow": null,
+      "tool": { "item": "shovel", "speed": 2 }
     },
     {
       "sheet": "VoxRock",
       "label": "vox_ore_clay_mid",
       "gives": { "id": "clay", "n": 60 },
       "hits": 60,
-      "regrow": null
+      "regrow": null,
+      "tool": { "item": "shovel", "speed": 2 }
     },
     {
       "sheet": "VoxRock",
       "label": "vox_ore_clay_low",
       "gives": { "id": "clay", "n": 30 },
       "hits": 30,
-      "regrow": null
+      "regrow": null,
+      "tool": { "item": "shovel", "speed": 2 }
     }
   ],
   "builds": [
@@ -1076,6 +1189,19 @@
       "effects": { "builds": ["street_lamp"] }
     }
   ],
+  "texts": {
+    "item_use_iron_axe": "Coupe les arbres 3 fois plus vite, 1 de plus à chaque geste.",
+    "item_use_iron_pickaxe": "Casse la pierre et les minerais 3 fois plus vite, 1 de plus à chaque geste.",
+    "item_use_iron_sickle": "Coupe les plantes 3 fois plus vite, 1 de plus à chaque geste.",
+    "item_use_iron_shovel": "Creuse l’argile 3 fois plus vite, 1 de plus à chaque geste.",
+    "item_use_charcoal": "Briquettes à la place du charbon, et fonte du bronze.",
+    "item_use_leather": "Poignées des bons outils.",
+    "item_use_gravel": "Chemins de gravier, et béton plus tard.",
+    "ui_path_gravel": "Gravier",
+    "ui_path_flagstone": "Dalles",
+    "ui_path_asphalt": "Asphalte",
+    "ui_path_speed": "Marche × {n}"
+  },
   "biomes": [
     {
       "id": "meadow",

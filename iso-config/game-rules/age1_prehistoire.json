@@ -73,11 +73,29 @@
     { "id": "fiber", "name": "Fibres", "stack": 20, "color": "#E6D36A" },
     { "id": "rope", "name": "Corde", "stack": 20, "color": "#E8B98A" },
     { "id": "tablet", "name": "Fiole d'ocre", "stack": 20, "color": "#C4572E" },
-    { "id": "axe", "name": "Hache de silex", "stack": 1, "tool": true },
+    {
+      "id": "axe",
+      "name": "Hache de silex",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "axe", "tier": 1, "speed": 2 }
+    },
     { "id": "nail", "name": "Clous", "stack": 20, "color": "#5E6573" },
     { "id": "bread", "name": "Pain", "stack": 20, "color": "#D9A066" },
-    { "id": "pickaxe", "name": "Pioche de silex", "stack": 1, "tool": true },
-    { "id": "knife", "name": "Couteau de silex", "stack": 1, "tool": true },
+    {
+      "id": "pickaxe",
+      "name": "Pioche de silex",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "pickaxe", "tier": 1, "speed": 2 }
+    },
+    {
+      "id": "knife",
+      "name": "Couteau de silex",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "knife", "tier": 1, "speed": 2 }
+    },
     { "id": "torch", "name": "Torche", "stack": 20, "color": "#F0A030" },
     { "id": "basket", "name": "Panier", "stack": 20, "color": "#B58A52" },
     { "id": "peg", "name": "Piquet", "stack": 20, "color": "#9C6B3F" },
@@ -88,7 +106,21 @@
     { "id": "hide", "name": "Peau", "stack": 20, "color": "#A07850" },
     { "id": "cooked_meat", "name": "Viande cuite", "stack": 20, "color": "#8A4B2A" },
     { "id": "beacon_broken", "name": "Balise cassée", "stack": 1, "color": "#8A7A6A" },
-    { "id": "beacon_fixed", "name": "Balise réparée", "stack": 1, "color": "#E8A33D" }
+    { "id": "beacon_fixed", "name": "Balise réparée", "stack": 1, "color": "#E8A33D" },
+    {
+      "id": "hammer",
+      "name": "Maillet de pierre",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "hammer", "tier": 1, "speed": 1.3 }
+    },
+    {
+      "id": "shovel",
+      "name": "Pelle de bois",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "shovel", "tier": 1, "speed": 2 }
+    }
   ],
   "recipes": [
     {
@@ -194,6 +226,22 @@
       "in": [{ "id": "beacon_broken", "n": 1 }, { "id": "rope", "n": 2 }, { "id": "stone", "n": 4 }],
       "out": { "id": "beacon_fixed", "n": 1 },
       "seconds": 8
+    },
+    {
+      "id": "hammer",
+      "name": "Maillet de pierre",
+      "at": "slab",
+      "in": [{ "id": "wood", "n": 2 }, { "id": "stone", "n": 2 }, { "id": "rope", "n": 1 }],
+      "out": { "id": "hammer", "n": 1 },
+      "seconds": 4
+    },
+    {
+      "id": "shovel",
+      "name": "Pelle de bois",
+      "at": "slab",
+      "in": [{ "id": "wood", "n": 3 }, { "id": "rope", "n": 1 }],
+      "out": { "id": "shovel", "n": 1 },
+      "seconds": 4
     }
   ],
   "harvest": [
@@ -1144,8 +1192,8 @@
     "quest_help_salvaged": "Approche-toi de la capsule et tiens E : elle donne ton premier équipement.",
     "byproduct_full": "Plein de {item} : construis ou relance ce qui l'utilise (four à briques pour la sciure, métier à tisser pour la cendre).",
     "byproduct_near": "Le tas de {item} est presque plein.",
-    "item_use_pickaxe": "Casse la pierre 2 fois plus vite.",
-    "item_use_knife": "Coupe les fibres 2 fois plus vite.",
+    "item_use_pickaxe": "Casse la pierre et les minerais 2 fois plus vite.",
+    "item_use_knife": "Coupe les plantes 2 fois plus vite.",
     "item_use_torch": "Éclaire les mines : la mine de cuivre en demande.",
     "item_use_basket": "Le grenier en demande : on y range le grain et le lin.",
     "tuto_capsule": "Ta capsule",
@@ -1172,7 +1220,12 @@
     "launch_done": "La fusée est déjà partie.",
     "launch_missing": "Il manque encore : {list}.",
     "item_use_beacon_broken": "À réparer à la dalle.",
-    "item_use_beacon_fixed": "Une pièce de la capsule, pour le pas de tir."
+    "item_use_beacon_fixed": "Une pièce de la capsule, pour le pas de tir.",
+    "item_use_hammer": "Monte les chantiers 1,3 fois plus vite.",
+    "item_use_shovel": "Creuse l’argile 2 fois plus vite.",
+    "no_gear": "Aucun meilleur outil à donner à ce poste.",
+    "ui_tool_in_hand": "Outil : {name}",
+    "ui_with_tool": "Avec : {name}"
   },
   "start": { "wreck": { "build": "capsule", "dx": 2, "dy": 0 } },
   "parts": [

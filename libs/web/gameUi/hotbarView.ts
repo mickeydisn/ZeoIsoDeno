@@ -7,7 +7,9 @@
 import { h } from "../dom.ts";
 import { count } from "@iso-engine/game/inventory.ts";
 import type { GameState, Rules } from "@iso-engine/game/types.ts";
+import { bestTool, TOOL_FAMILIES } from "@iso-engine/game/tools.ts";
 import { buildIconUrl } from "./buildIcons.ts";
+import { iconUrl } from "./icons.ts";
 import { type Hotbar, PATH, SLOTS } from "./hotbar.ts";
 
 export interface HotbarHandlers {
@@ -21,9 +23,12 @@ export class HotbarView {
   readonly root = h("div", { class: "jeu-hotbar" });
   private cells = Array.from({ length: SLOTS }, (_, i) => h("button", { type: "button", class: "cell", dataset: { slot: String(i) } }));
   private key = "";
+  /** The best tool of each family, left of the slots; the one the aimed plant calls for is lit. */
+  private belt = h("div", { class: "belt" });
+  private aimed: string | undefined;
 
   constructor(private rules: Rules, private say: (code: string, vars?: Record<string, string | number>) => string, on: HotbarHandlers) {
-    this.root.append(...this.cells);
+    this.root.append(this.belt, ...this.cells);
     this.root.addEventListener("click", (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>("[data-slot]");
       if (b) on.use(Number(b.dataset.slot));
@@ -36,6 +41,19 @@ export class HotbarView {
     });
   }
 
+  /** The tool the aimed plant would be taken with (undefined: bare hands). */
+  aim(tool: string | undefined): void {
+    this.aimed = tool;
+  }
+
+  private drawBelt(s: GameState): void {
+    const owned = TOOL_FAMILIES.map((f) => bestTool(s, this.rules, f)).filter((t) => t !== undefined);
+    this.belt.hidden = !owned.length;
+    this.belt.replaceChildren(...owned.map((t) =>
+      h("div", { class: `cell tool${t.id === this.aimed ? " on" : ""}`, title: this.say("ui_tool_in_hand", { name: t.name }) }, h("i", { style: { "background-image": `url(${iconUrl(t.id)})` } }))
+    ));
+  }
+
   /** Redessine ce qui a changé : la barre, l'outil en main, ce que le sac permet de payer. */
   render(bar: Hotbar | null, tool: string | null, s: GameState): void {
     const slots = bar?.slots ?? Array(SLOTS).fill(null);
@@ -43,9 +61,10 @@ export class HotbarView {
       const def = this.rules.builds.find((b) => b.id === id);
       return !def || def.cost.every((c) => count(s.inventory, c.id) >= c.n);
     };
-    const key = JSON.stringify([slots, tool, slots.map((v) => (v && v !== PATH ? afford(v) : true))]);
+    const key = JSON.stringify([slots, tool, s.tools, this.aimed, slots.map((v) => (v && v !== PATH ? afford(v) : true))]);
     if (key === this.key) return;
     this.key = key;
+    this.drawBelt(s);
     this.cells.forEach((el, i) => {
       const v = slots[i];
       const def = v && v !== PATH ? this.rules.builds.find((b) => b.id === v) : null;

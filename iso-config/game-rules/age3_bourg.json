@@ -18,7 +18,36 @@
     { "id": "scroll", "name": "Fiole de métal", "stack": 20, "color": "#E0A15F" },
     { "id": "wheel", "name": "Roue", "stack": 20, "color": "#A57A4A" },
     { "id": "tank_broken", "name": "Réservoir percé", "stack": 1, "color": "#7C6A58" },
-    { "id": "tank_fixed", "name": "Réservoir réparé", "stack": 1, "color": "#C98552" }
+    { "id": "tank_fixed", "name": "Réservoir réparé", "stack": 1, "color": "#C98552" },
+    {
+      "id": "bronze_axe",
+      "name": "Hache de bronze",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "axe", "tier": 3, "speed": 4, "reach": 1 }
+    },
+    {
+      "id": "bronze_pickaxe",
+      "name": "Pioche de bronze",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "pickaxe", "tier": 3, "speed": 4, "reach": 1 }
+    },
+    {
+      "id": "bronze_sickle",
+      "name": "Serpe de bronze",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "knife", "tier": 3, "speed": 4, "reach": 1 }
+    },
+    {
+      "id": "bronze_hammer",
+      "name": "Marteau de bronze",
+      "stack": 1,
+      "tool": true,
+      "use": { "family": "hammer", "tier": 3, "speed": 1.6, "reach": 1 }
+    },
+    { "id": "bronze_ingot", "name": "Lingot de bronze", "stack": 20, "color": "#A67C43" }
   ],
   "recipes": [
     {
@@ -36,6 +65,51 @@
       "in": [{ "id": "tank_broken", "n": 1 }, { "id": "copper_ingot", "n": 4 }, { "id": "nail", "n": 6 }],
       "out": { "id": "tank_fixed", "n": 1 },
       "seconds": 8
+    },
+    {
+      "id": "bronze_axe",
+      "name": "Hache de bronze",
+      "at": "slab",
+      "in": [{ "id": "bronze_ingot", "n": 3 }, { "id": "plank", "n": 1 }, { "id": "leather", "n": 1 }],
+      "out": { "id": "bronze_axe", "n": 1 },
+      "seconds": 6,
+      "needs": "cuivre"
+    },
+    {
+      "id": "bronze_pickaxe",
+      "name": "Pioche de bronze",
+      "at": "slab",
+      "in": [{ "id": "bronze_ingot", "n": 3 }, { "id": "plank", "n": 2 }, { "id": "leather", "n": 1 }],
+      "out": { "id": "bronze_pickaxe", "n": 1 },
+      "seconds": 6,
+      "needs": "cuivre"
+    },
+    {
+      "id": "bronze_sickle",
+      "name": "Serpe de bronze",
+      "at": "slab",
+      "in": [{ "id": "bronze_ingot", "n": 2 }, { "id": "plank", "n": 1 }],
+      "out": { "id": "bronze_sickle", "n": 1 },
+      "seconds": 5,
+      "needs": "cuivre"
+    },
+    {
+      "id": "bronze_hammer",
+      "name": "Marteau de bronze",
+      "at": "slab",
+      "in": [{ "id": "bronze_ingot", "n": 3 }, { "id": "plank", "n": 2 }],
+      "out": { "id": "bronze_hammer", "n": 1 },
+      "seconds": 6,
+      "needs": "cuivre"
+    },
+    {
+      "id": "bronze_ingot",
+      "name": "Lingot de bronze",
+      "at": "slab",
+      "in": [{ "id": "copper_ingot", "n": 2 }, { "id": "charcoal", "n": 1 }],
+      "out": { "id": "bronze_ingot", "n": 2 },
+      "seconds": 6,
+      "needs": "cuivre"
     }
   ],
   "harvest": [
@@ -44,21 +118,24 @@
       "label": "vox_ore_copper",
       "gives": { "id": "copper_ore", "n": 120 },
       "hits": 120,
-      "regrow": null
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
     },
     {
       "sheet": "VoxRock",
       "label": "vox_ore_copper_mid",
       "gives": { "id": "copper_ore", "n": 60 },
       "hits": 60,
-      "regrow": null
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
     },
     {
       "sheet": "VoxRock",
       "label": "vox_ore_copper_low",
       "gives": { "id": "copper_ore", "n": 30 },
       "hits": 30,
-      "regrow": null
+      "regrow": null,
+      "tool": { "item": "pickaxe", "speed": 2, "tier": 2 }
     }
   ],
   "builds": [
@@ -555,6 +632,13 @@
       "plans": ["charrette", "outils_cuivre", "plan_quartier"]
     }
   ],
+  "texts": {
+    "item_use_bronze_axe": "Coupe les arbres 4 fois plus vite, atteint 1 case plus loin.",
+    "item_use_bronze_pickaxe": "Casse la pierre et les minerais 4 fois plus vite, atteint 1 case plus loin.",
+    "item_use_bronze_sickle": "Coupe les plantes 4 fois plus vite, atteint 1 case plus loin.",
+    "item_use_bronze_hammer": "Monte les chantiers 1,6 fois plus vite, atteint 1 case plus loin.",
+    "item_use_bronze_ingot": "Les outils de bronze."
+  },
   "biomes": [
     {
       "id": "mountain",

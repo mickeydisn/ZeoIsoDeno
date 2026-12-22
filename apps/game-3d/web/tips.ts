@@ -3,6 +3,7 @@
 import { flowsNow } from "../../../libs/web/gameUi/flowsNow.ts";
 import { placesOf, reachOf } from "@iso-engine/game/flows.ts";
 import { centerOf, linked, tileKey } from "@iso-engine/game/graph.ts";
+import { gesture } from "@iso-engine/game/tools.ts";
 import { harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.ts";
 import type { BuildDef, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { ChunkWorld } from "@iso-game/3d/chunks.ts";
@@ -114,6 +115,8 @@ export class Tips {
       far: this.aiming.now.far,
       item: gives?.id ?? null,
     };
+    const held = rule && gesture(rule, s.state, rules).item;
+    if (held) tip.gives += ` · ${say(rules, "ui_with_tool", { name: nameOf(rules, held) })}`;
     if (tip.hint.startsWith("act_")) tip.hint = say(rules, "act_default");
     const { x, y } = this.aiming.at;
     hud.tip(tip, x, y);
