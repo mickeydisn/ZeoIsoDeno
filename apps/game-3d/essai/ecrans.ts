@@ -118,6 +118,23 @@ const groups: Record<string, () => Promise<void>> = {
     check("book opens with L", !!(await page.$(".bk-card")));
     await shot("book");
   },
+  async launch() {
+    await title();
+    await js("localStorage.clear()");
+    await newGame("easy");
+    // fixture: the data of ages 4-9 is written elsewhere
+    await js(`(() => { const j = globalThis.__jeu, s = j.session.state; j.rules.launch = { seconds: 30, needs: [{ id: 'wood', n: 5 }] };
+      s.ended = { time: 4000, figures: { ages: { 1: 600 }, time: 4000, made: 1200, bestPerMin: 42, people: 30, buildings: 55, parts: 6, relics: 3, trades: 9, objectives: 12, handCrafts: 80 } };
+      s.film = [{ t: 100, age: 1, builds: [['a', 0, 0]] }, { t: 4000, age: 9, builds: [['a', 0, 0], ['b', 6, 3], ['c', 2, 8]] }]; })()`);
+    await wait(900);
+    check("end screen", !!(await page.$(".ln-continue")), await text(".ln-end"));
+    await shot("launch-end");
+    await click(".ln-continue");
+    await wait(400);
+    await click('.dk-btn[data-window="launch"]');
+    await wait(400);
+    await shot("launch-window");
+  },
 };
 
 await groups[group]();

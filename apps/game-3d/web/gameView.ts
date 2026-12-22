@@ -49,6 +49,8 @@ import { mapWindow } from "../../../libs/web/gameUi/map/mapWindow.ts";
 import { MiniMap } from "../../../libs/web/gameUi/map/miniMap.ts";
 import { bookWindow } from "../../../libs/web/gameUi/book/bookWindow.ts";
 import { revealed } from "@iso-engine/game/fog.ts";
+import { launchWindow } from "../../../libs/web/gameUi/launch/launchWindow.ts";
+import { EndScreen } from "../../../libs/web/gameUi/launch/endScreen.ts";
 import { AdviceCard } from "../../../libs/web/gameUi/build/adviceCard.ts";
 import type { Suggestion } from "@iso-engine/game/assistant.ts";
 import { DayStrip } from "../../../libs/web/gameUi/day/dayStrip.ts";
@@ -98,7 +100,8 @@ export class GameView {
   readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
   private chosen: NewGameChoice | null = null;
   readonly day = new DayStrip();
-  readonly windows = new Windows([plansWindow, mapWindow, bookWindow]);
+  readonly windows = new Windows([plansWindow, mapWindow, bookWindow, launchWindow]);
+  private ending = new EndScreen();
   private mini = new MiniMap(() => this.windows.toggle("map"));
   private advice = new AdviceCard((a) => this.plan(a));
   /** What the next click on the ground places (a prefab, a saved plan). */
@@ -178,7 +181,7 @@ export class GameView {
         clearSlot: (i) => this.hotbar?.clear(i),
       });
       this.tutorial = new TutorialView(r.rules, (code, vars) => keyText(code, say(r.rules, code, vars), vars), this.store);
-      this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root);
+      this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root);
       window.addEventListener("keydown", (e) => {
         if (this.prev !== "player" || e.repeat || e.ctrlKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
         if (this.windows.key(e.code)) e.preventDefault();
@@ -743,6 +746,7 @@ export class GameView {
     this.windows.update(later);
     this.advice.update(later, dt, (code) => say(rules, code));
     this.mini.update(later, dt);
+    this.ending.update(s.state, rules);
     worldLink(this.scene).fog((x, y) => revealed(s.state, rules, x, y));
     sound.setWeather(info.weather?.kind ?? "clear");
     worldLink(this.scene).weather(info.weather?.kind ?? "clear", info.weather?.power ?? 0);
