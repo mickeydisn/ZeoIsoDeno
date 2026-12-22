@@ -6,8 +6,8 @@ import { launchNeeds } from "../../../../libs/engine/game/ending.ts";
 import type { BuildDef, Recipe, Rules, Stack, UnlockDef } from "../../../../libs/engine/game/types.ts";
 
 /** Minutes in which the robot wants the whole bill of an age to be made (it sizes the workshops). */
-const MINUTES = 20;
-const MOST = 4;
+const MINUTES = 12;
+const MOST = 5;
 
 export interface Plan {
   age: number;
@@ -19,7 +19,7 @@ export interface Plan {
   demand: Map<string, number>;
 }
 
-const outs = (b: BuildDef, item: string) => b.extractor?.item === item ? b.extractor.perMin : b.workshop?.out.some((o) => o.id === item) ? b.workshop.out.find((o) => o.id === item)!.n * 60 / b.workshop.seconds : 0;
+export const outs = (b: BuildDef, item: string) => b.extractor?.item === item ? b.extractor.perMin : b.workshop?.out.some((o) => o.id === item) ? b.workshop.out.find((o) => o.id === item)!.n * 60 / b.workshop.seconds : 0;
 
 /** The building that makes `item` fastest among those of the ages reached. */
 export const makerOf = (rules: Rules, item: string, age: number): BuildDef | undefined =>
@@ -30,6 +30,12 @@ export const recipeFor = (rules: Rules, item: string, age: number): Recipe | und
 
 const gateOf = (rules: Rules, b: BuildDef): UnlockDef | undefined =>
   rules.unlocks.find((u) => u.effects.builds?.includes(b.id)) ?? rules.unlocks.find((u) => !!b.extractor && !!u.effects.ores?.includes(b.extractor.item));
+
+/** The thing a nursery gives back when its wild plant never does (trees), else undefined. */
+export function plantsWhat(rules: Rules, b: BuildDef): string | undefined {
+  const rule = b.planter && rules.harvest.find((h) => h.sheet === b.planter!.sheet && h.wild === null && h.gives);
+  return rule ? rule.gives!.id : undefined;
+}
 
 /** The first age at which a research can be paid and started. */
 export function unlockAge(rules: Rules, u: UnlockDef, seen = new Set<string>()): number {
@@ -89,7 +95,10 @@ export function planFor(rules: Rules, age: number, done: string[]): Plan {
     wanted.push(b);
   };
   build(monument);
-  for (const u of rules.unlocks) if (unlockAge(rules, u) <= age) need(u);
+  // of the others, only those that make the people faster (a good player leaves the rest)
+  for (const u of rules.unlocks) if (unlockAge(rules, u) <= age && (u.effects.carry || u.effects.posts || u.effects.walk || u.effects.bag)) need(u);
+  // trees cut wild hardly come back: a good player plants some
+  for (const n of rules.builds) if (n.age <= age && plantsWhat(rules, n) && wanted.some((w) => w.extractor?.item === plantsWhat(rules, n))) build(n);
   if (monument.role === "launchpad") for (const s of launchNeeds(rules)) add(s.id, s.n);
   // the camp itself: fire, beds, reserves, carriers, a table, a school
   for (const role of ["fire", "table"]) for (const b of rules.builds.filter((x) => x.role === role && x.age <= age)) build(b);
@@ -101,7 +110,7 @@ export function planFor(rules: Rules, age: number, done: string[]): Plan {
     let n = 1;
     const made = b.extractor?.item ?? b.workshop?.out[0].id;
     if (made) n = Math.max(1, Math.min(MOST, Math.ceil((demand.get(made) ?? 0) / MINUTES / outs(b, made))));
-    count.set(b.id, n);
+    count.set(b.id, b.planter ? 2 : n);
     if (b.workshop) workshops += n;
     if (b.workshop || b.extractor) jobs += n;
   }
