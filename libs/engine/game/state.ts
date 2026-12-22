@@ -28,6 +28,10 @@ import { bestDepotAny, callCrew, takeJob } from "./jobs.ts";
 import { addTo, amountOf, bridgeLimit, fedEffect, fedFactor, release, takeFrom } from "./walking.ts";
 import { isWorking, workingCount } from "./workshops.ts";
 import { depotRoom, MAX_STEP, stepCitizens } from "./workers.ts";
+// World systems (fog, parts, villages, towns, launch)
+import { stepWorld, worldAction } from "./world.ts";
+import { fogOn, revealed } from "./fog.ts";
+import { padRoom } from "./ending.ts";
 import type {
   Action,
   BuildConfSet,
@@ -62,6 +66,7 @@ export interface NewGameOptions {
 
 export function newGame(rules: Rules, options: NewGameOptions = {}): GameState {
   const state = freshState(rules, options);
+  if (fogOn(rules) && options.start) state.home = { ...options.start }; // the camp of the World systems
   // the wreck (the capsule) beside the player: a free site that is searched, then gone
   const wreck = rules.start?.wreck, def = wreck && buildOf(rules, wreck.build);
   if (options.wreck && wreck && def?.salvage && options.start) {
@@ -278,8 +283,11 @@ function handle(c: Ctx, a: Action) {
       return choosePlan(c, a.plan);
     case "refusePlans":
       return refusePlans(c);
-    default:
-      throw new Refusal("unknown");
+    default: {
+      const no = worldAction(c, a); // World systems
+      if (no === undefined) throw new Refusal("unknown");
+      if (no) throw new Refusal(no.code, no.vars);
+    }
   }
 }
 
@@ -475,6 +483,7 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
   if (!cells.every((p) => finite(p.x, p.y))) throw new Refusal("unknown");
   const taken = new Set<string>();
   for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
+  if (!cells.every((p) => revealed(s, rules, p.x, p.y))) throw new Refusal("in_fog");
   if (cells.some((p) => taken.has(tileKey(p.x, p.y)) || s.paths[tileKey(p.x, p.y)])) throw new Refusal("ground_taken");
   const blocked = c.view?.blocked?.(cells);
   if (blocked) throw new Refusal(blocked);
@@ -730,6 +739,7 @@ function paths(c: Ctx, tiles: Point[], on: boolean, kind: PathKind = "earth") {
   if (!Array.isArray(tiles) || !tiles.every((t) => finite(t?.x, t?.y))) throw new Refusal("unknown");
   const def = rules.settings.pathKinds[kind];
   if (!def) throw new Refusal("unknown");
+  if (on && !tiles.every((t) => revealed(s, rules, t.x, t.y))) throw new Refusal("in_fog");
   const taken = new Set<string>();
   if (on) for (const p of s.placed) for (const k of p.cells) taken.add(tileKey(k.x, k.y));
   const wet = new Set<string>();
@@ -827,7 +837,7 @@ function spend(c: Ctx, item: string, n: number) {
 function depotOf(c: Ctx, id: number) {
   const p = placedOf(c.s, id);
   const def = p && buildOf(c.rules, p.build);
-  if (!p || !def || !p.built || (def.role !== "depot" && def.role !== "workshop" && def.role !== "school")) throw new Refusal("no_depot");
+  if (!p || !def || !p.built || (def.role !== "depot" && def.role !== "workshop" && def.role !== "school" && def.role !== "launchpad")) throw new Refusal("no_depot");
   if (c.s.player && dist(c.s.player, centerOf(p)) > c.rules.settings.tableReach) throw new Refusal("far", { n: c.rules.settings.tableReach });
   return { p, def };
 }
@@ -847,7 +857,8 @@ function deposit(c: Ctx, id: number, item: string, n: number) {
   } else if (def.school) {
     if (!rules.unlocks.some((u) => u.cost.some((st) => st.id === item))) throw new Refusal("not_input", { build: def.name, item: nameOf(rules, item) });
     space = Math.max(0, def.school.inCap - amountOf(p.input, item));
-  } else space = depotRoom(p, def);
+  } else if (def.role === "launchpad") space = padRoom(rules, p, item);
+  else space = depotRoom(p, def);
   const put = Math.min(Math.floor(n), have, space);
   if (put <= 0) throw new Refusal("depot_full", { build: def.name });
   s.inventory = remove(s.inventory, item, put)!;
@@ -1137,6 +1148,7 @@ function tick(c: Ctx, dt: number) {
     stepNurseries(c, step, fedFactor(s, rules));
     stepCitizens(c, step);
     stepOrder(c, step);
+    stepWorld(c, step); // World systems
     prune(s, rules);
     pruneFlow(s, rules);
   }

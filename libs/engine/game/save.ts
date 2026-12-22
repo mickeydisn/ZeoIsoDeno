@@ -17,6 +17,7 @@ import type { PathTile } from "./types.ts";
 import { cleanConf } from "./conf.ts";
 import { emptyInventory } from "./inventory.ts";
 import { STATE_VERSION } from "./state.ts";
+import { cleanWorld } from "./worldSave.ts";
 import type {
   Citizen,
   CitizenPhase,
@@ -302,6 +303,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     unlocks: strings(r.unlocks, "unlocks"),
     lastGesture: isNum(r.lastGesture) ? r.lastGesture : -1e9,
   };
+  Object.assign(state, cleanWorld(r, bad)); // World systems
   if (typeof r.clockStart === "number" && Number.isFinite(r.clockStart)) state.clockStart = r.clockStart;
   // the bridges are tiles of the paths (version 1 saves have none)
   const bridges = record(r.bridges, "bridges", (e): e is true => e === true, (k) => TILE_KEY.test(k));

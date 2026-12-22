@@ -15,6 +15,7 @@
 import type { PATH_KINDS } from "./roads.ts";
 
 /** A path tile in the state: `true` is planks (every path of an older save). */
+import type { WorldAction, WorldBuildDef, WorldEvent, WorldRules, WorldSettings, WorldState } from "./worldTypes.ts";
 export type PathTile = true | "earth" | "stone";
 export type PathKind = "earth" | "planks" | "stone";
 
@@ -95,7 +96,7 @@ export type BuildRole =
   | "relay" // the base of the carriers: `porters` citizens take their job here
   | "school" // a master teaches: it eats the vials of the research in progress
   | "nursery" // its people plant `planter.item` seeds in the free cells around it (trees, wheat)
-  | "other";
+  | "launchpad" | "other";
 
 /** A nursery: it eats one `item` (taken from the reserves) per plant and plants it in the free cells of its zone. */
 export interface PlanterDef {
@@ -161,7 +162,7 @@ export interface BoostDef {
   bonus: number;
 }
 
-export interface BuildDef {
+export interface BuildDef extends WorldBuildDef {
   id: string;
   name: string;
   /** The id of its generator-building config, and of its Voxel Building look (for the page). */
@@ -251,6 +252,8 @@ export interface UnlockDef {
   age?: number;
   /** What it changes: the carrier's load, the player's bag, builds that become available. */
   effects: {
+    /** Second towns may be founded (towns.ts). */
+    towns?: boolean;
     carry?: number;
     bag?: number;
     builds?: string[];
@@ -301,10 +304,12 @@ export interface AgeDef {
   name: string;
   /** Shown when the age starts. */
   text: string;
+  /** Radius in areas of the map revealed around the camp (fog.ts). */
+  reveal?: number;
 }
 
 /** The numbers that are not about one item or one build. */
-export interface Settings {
+export interface Settings extends WorldSettings {
   bagSize: number;
   /** Tiles from the player to a plant, to a depot, to a build site. */
   harvestReach: number;
@@ -347,7 +352,7 @@ export interface Settings {
   names: string[];
 }
 
-export interface Rules {
+export interface Rules extends WorldRules {
   /** The orders of the capsule (a file without them has none). */
   orders?: OrderDef[];
   version: number;
@@ -552,7 +557,7 @@ export interface ResearchRun {
   acc: number;
 }
 
-export interface GameState {
+export interface GameState extends WorldState {
   /** Save format. */
   version: number;
   world: { id: string; arrival: Point };
@@ -638,6 +643,7 @@ export interface WorldView {
 // ---------- actions and events ----------
 
 export type Action =
+  | WorldAction // fog, parts, villages, towns, launch (worldTypes.ts)
   | { type: "move"; x: number; y: number }
   | { type: "harvest"; x: number; y: number; sheet: string; label: string }
   | { type: "craft"; recipe: string; n?: number }
@@ -678,6 +684,7 @@ export type Action =
   | { type: "refusePlans" };
 
 export type GameEvent =
+  | WorldEvent // worldTypes.ts
   | { type: "refused"; action: Action["type"]; reason: string; text: string }
   /** One gesture on a plant: what it gave, and whether the plant is now gone. */
   | { type: "gesture"; x: number; y: number; item: string; n: number; done: boolean; regrow: number | null }

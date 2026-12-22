@@ -35,6 +35,7 @@ const KNOWN = new Set([
   "version", "world", "seed", "draws", "time", "age", "player", "inventory", "tools", "placed", "nextId", "harvested", "hits",
   "paths", "bridges", "citizens", "arrivalAt", "queue", "research", "studies", "kept", "stats", "done", "unlocks", "lastGesture",
   "seen", "fedUntil", "traffic", "trips", "planted", "order", "offer", "ordersDone", "plansRefused",
+  "home", "seen_areas", "found", "neighbours", "ageAt", "bestPerMin", "ended", "launch", "film",
 ]);
 
 export function cloneForTick(s: GameState): GameState {
@@ -66,6 +67,7 @@ export function cloneForTick(s: GameState): GameState {
   if (s.traffic) out.traffic = { ...s.traffic };
   if (s.planted) out.planted = { ...s.planted }; // an entry is replaced, never changed
   if (s.trips) out.trips = [...s.trips];
+  // World systems: these entries are replaced, never changed in place (towns and links are copied whole below)
   // a field added later and not listed here: copied whole, so it can never be shared by mistake
   for (const k of Object.keys(s)) if (!KNOWN.has(k)) (out as unknown as Record<string, unknown>)[k] = structuredClone((s as unknown as Record<string, unknown>)[k]);
   return out;

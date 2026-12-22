@@ -6,7 +6,8 @@
     {
       "id": 3,
       "name": "Âge 3 : le bourg",
-      "text": "Le hameau a un toit commun. Il lui manque une voix."
+      "text": "Le hameau a un toit commun. Il lui manque une voix.",
+      "reveal": 4
     }
   ],
   "items": [
@@ -14,7 +15,9 @@
     { "id": "copper_ingot", "name": "Lingot de cuivre", "stack": 20, "color": "#E0A15F" },
     { "id": "beam", "name": "Poutre", "stack": 20, "color": "#B07A3C" },
     { "id": "scroll", "name": "Fiole de métal", "stack": 20, "color": "#E0A15F" },
-    { "id": "wheel", "name": "Roue", "stack": 20, "color": "#A57A4A" }
+    { "id": "wheel", "name": "Roue", "stack": 20, "color": "#A57A4A" },
+    { "id": "tank_broken", "name": "Réservoir percé", "stack": 1, "color": "#7C6A58" },
+    { "id": "tank_fixed", "name": "Réservoir réparé", "stack": 1, "color": "#C98552" }
   ],
   "recipes": [
     {
@@ -24,6 +27,14 @@
       "in": [{ "id": "plank", "n": 3 }, { "id": "rope", "n": 1 }, { "id": "nail", "n": 2 }],
       "out": { "id": "wheel", "n": 1 },
       "seconds": 6
+    },
+    {
+      "id": "tank_fixed",
+      "name": "Réparer le réservoir",
+      "at": "slab",
+      "in": [{ "id": "tank_broken", "n": 1 }, { "id": "copper_ingot", "n": 4 }, { "id": "nail", "n": 6 }],
+      "out": { "id": "tank_fixed", "n": 1 },
+      "seconds": 8
     }
   ],
   "harvest": [
@@ -534,6 +545,75 @@
       "perMin": 12,
       "seconds": 120,
       "plans": ["charrette", "outils_cuivre", "plan_quartier"]
+    }
+  ],
+  "biomes": [
+    {
+      "id": "mountain",
+      "name": "Montagne",
+      "gives": [{ "id": "copper_ore", "n": 4 }, { "id": "iron_ore", "n": 3 }, { "id": "stone", "n": 5 }]
+    }
+  ],
+  "parts": [
+    {
+      "id": "tank",
+      "name": "Réservoir",
+      "age": 3,
+      "item": "tank_broken",
+      "fixed": "tank_fixed",
+      "distance": [3, 4],
+      "angle": 250,
+      "text": "Il gardait le feu du voyage. Un trou l'a vidé."
+    }
+  ],
+  "relics": [
+    {
+      "id": "relic_bell",
+      "name": "Cloche muette",
+      "age": 3,
+      "kind": "ruin",
+      "distance": [3, 5],
+      "gives": [{ "id": "copper_ingot", "n": 4 }],
+      "text": "Une cloche sans corde, couverte de vert."
+    },
+    {
+      "id": "relic_library",
+      "name": "Grotte aux rouleaux",
+      "age": 3,
+      "kind": "cave",
+      "distance": [4, 5],
+      "gives": [{ "id": "scroll", "n": 3 }],
+      "text": "Des rouleaux secs, pleins de dessins d'étoiles."
+    }
+  ],
+  "neighbours": [
+    {
+      "id": "high_miners",
+      "name": "Les Mineurs du Haut-Col",
+      "age": 3,
+      "biome": "mountain",
+      "distance": [4, 5],
+      "wants": [{ "id": "bread", "n": 6 }, { "id": "beam", "n": 2 }],
+      "gives": [{ "id": "copper_ore", "n": 10 }, { "id": "stone", "n": 6 }],
+      "trust": 3,
+      "text": "Ils creusent haut, et le pain ne monte pas jusque-là."
+    }
+  ],
+  "links": [
+    {
+      "id": "porters",
+      "name": "Sentier des porteurs",
+      "cost": [{ "id": "rope", "n": 1 }],
+      "load": 4,
+      "tripSeconds": 6
+    },
+    {
+      "id": "horse",
+      "name": "Cheval et charrette",
+      "cost": [{ "id": "plank", "n": 2 }],
+      "load": 12,
+      "tripSeconds": 4,
+      "needs": "charrette"
     }
   ]
 }
