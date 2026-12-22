@@ -7,7 +7,7 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { weatherAt } from "@iso-engine/game/weather.ts";
-import { fogOn, revealed } from "@iso-engine/game/fog.ts";
+import { areaSize, fogOn, revealed } from "@iso-engine/game/fog.ts";
 import type { GameEvent, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import type { Line } from "@iso-game/3d/belts.ts";
 import type { Mover, MoverLook } from "@iso-game/3d/movers.ts";
@@ -61,9 +61,28 @@ export class Network {
       this.lights(s, rules);
       this.lines(s, rules);
       // rule tiles: half a tile before the 3D point
-      this.scene.setFogOfWar(fogOn(rules) ? (x, y) => revealed(s, rules, Math.floor(x), Math.floor(y)) : null);
+      this.scene.setFogOfWar(fogOn(rules) ? this.seen(s, rules) : null);
     }
     this.vehicles(s, rules);
+  }
+
+  private areas = new Map<string, boolean>();
+  private areasOf = "";
+  private sight: ((x: number, y: number) => boolean) | null = null;
+  private now: { s: GameState; rules: Rules } | null = null;
+
+  /** Is the tile revealed? The rules answer by area, and each answer costs a look at every building: asked once an area. */
+  private seen(s: GameState, rules: Rules): (x: number, y: number) => boolean {
+    this.now = { s, rules };
+    const sig = `${s.age}|${s.placed.length}|${s.placed.filter((p) => p.built).length}|${Object.keys(s.seen_areas ?? {}).length}`;
+    if (sig !== this.areasOf) this.areas.clear(), this.areasOf = sig;
+    return this.sight ??= (x, y) => {
+      const { s, rules } = this.now!, size = areaSize(rules), tx = Math.floor(x), ty = Math.floor(y);
+      const key = `${Math.floor(tx / size)},${Math.floor(ty / size)}`;
+      let v = this.areas.get(key);
+      if (v === undefined) this.areas.set(key, v = revealed(s, rules, tx, ty));
+      return v;
+    };
   }
 
   private weather(s: GameState, rules: Rules): void {
