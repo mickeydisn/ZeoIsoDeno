@@ -36,7 +36,7 @@ export const LIGHT = {
   sky: 0x97aac4,
   ground: 0x4a3f30,
   sunOn: 2.9,
-  skyOn: 0.84,
+  skyOn: 1.0,
   sunOff: 1.7,
   skyOff: 1.2,
 };

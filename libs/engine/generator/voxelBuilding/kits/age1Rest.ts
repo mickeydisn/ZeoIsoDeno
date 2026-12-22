@@ -9,7 +9,7 @@ import { basket, sheaf, stake } from "./age1More.ts";
 const slab: Piece = (rng) => {
   const out: Primitive[] = [];
   for (const [x, y] of [[-0.31, -0.14], [0.31, -0.14], [-0.25, 0.2], [0.25, 0.2]]) out.push(rock("stoneDark", x, y, 0.16, 0.085, 0.085, 0.19, rng, 0.14));
-  out.push(box("stoneDark", 0.76, 0.38, 0.09, 0, -0.02, 0.33), rock("stoneDark", -0.34, -0.03, 0.37, 0.11, 0.2, 0.055, rng, 0.12), rock("stoneDark", 0.34, 0.01, 0.37, 0.11, 0.19, 0.055, rng, 0.12));
+  out.push(box("stoneDark", 0.76, 0.38, 0.09, 0, -0.02, 0.33), rock("stoneDark", -0.31, -0.03, 0.37, 0.11, 0.2, 0.055, rng, 0.12), rock("stoneDark", 0.31, 0.01, 0.37, 0.11, 0.19, 0.055, rng, 0.12));
   out.push(rock("flint", -0.2, 0.02, 0.39, 0.1, 0.055, 0.035, rng, 0.25, 0), rock("flint", 0.02, -0.03, 0.39, 0.13, 0.07, 0.04, rng, 0.25, 0), rock("flint", 0.05, 0.13, 0.385, 0.05, 0.04, 0.025, rng, 0.3, 0));
   out.push(rod([0.14, 0.1, 0.4], [0.36, -0.07, 0.41], 0.02, 0.022, "polePale", 6), box("stoneDark", 0.13, 0.09, 0.09, 0.15, 0.09, 0.37));
   for (let i = 0; i < 9; i++) out.push(rock("flint", (rng() - 0.5) * 0.8, 0.26 + rng() * 0.16, 0.012, 0.04, 0.03, 0.02, rng, 0.3, 0));
@@ -81,7 +81,7 @@ const clayPit: Piece = (rng, fill) => {
     const t = i * (360 / 26), back = Math.sin(t * Math.PI / 180) < 0.3;
     if (t > 55 && t < 125) continue;
     const [x, y] = at(t, 0.93, 0), s = back ? 0.22 + rng() * 0.06 : 0.15 + rng() * 0.05;
-    out.push(rock(i % 3 ? "clay" : "clayB", x - 0.12, y - 0.16, s * 0.55, s, s, s * (back ? 1.15 : 0.8), rng, 0.24));
+    out.push(rock(i % 3 ? "clay" : "clayB", x - 0.12, y - 0.16, s * 0.72, s, s, s * (back ? 1.15 : 0.8), rng, 0.24));
   }
   out.push(rod([-0.35, -0.35, 0.3], [-0.05, -0.3, 1.25], 0.035, 0.032, "polePale", 7), rod([-0.17, -0.31, 1.26], [0.07, -0.29, 1.22], 0.028, 0.028, "polePale", 6), box("iron", 0.24, 0.07, 0.34, -0.37, -0.36, 0.02));
   const n = Math.round(fill * 9);

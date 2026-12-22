@@ -19,8 +19,16 @@ try {
     // [piece, tile from the player (east, south), width]; "village": the whole first camp
     const camp = [["hutte", -4, -3, 2], ["feu_de_camp", -1, -2, 1], ["tas_de_bois", 2, -2, 1]];
     const village = [["hutte", -8, -6, 2], ["hutte", -5, -7, 2], ["hutte", -8, -2, 2], ["feu_de_camp", -3, -2, 1], ["totem_clan", -2, -5, 2], ["tas_de_bois", 1, -2, 1], ["pierre_plate", -4, 1, 1],
-      ["poste_pierres", 2, -6, 2], ["poste_fibres", 5, -4, 2], ["poste_cueilleur", -8, 2, 2], ["relais", 2, 1, 2], ["ecole", -3, 3, 3], ["cueilleur_lin", 5, 0, 2], ["glaisiere", 5, 3, 3]];
-    (all ? village : camp).forEach(([piece, x, y, w]: any, i: number) => {
+      ["poste_pierres", 2, -6, 2], ["poste_fibres", 5, -4, 2], ["poste_cueilleur", -8, 2, 2], ["relais", 1, 3, 2], ["ecole", -3, 3, 3], ["cueilleur_lin", 7, -1, 2], ["glaisiere", 4, 2, 3]];
+    // one town for each later age: eight buildings on a loose grid round the player
+    const ages: Record<string, string[]> = {
+      "3": ["maison_colombages", "forge", "charpenterie", "four_pain", "entrepot", "roue_eau", "beffroi", "bas_fourneau_cuivre"],
+      "5": ["poulieur", "caisserie", "cartographe", "fromagerie", "entrepot_tri", "caravanserail", "tour_guet", "phare"],
+      "7": ["fabrique_encre", "wagonnerie", "gare", "moulin_vapeur", "ferblanterie", "conserverie", "atelier_locomotives", "bureau_depeches"],
+      "9": ["raffinerie", "centre_calcul", "immeuble", "usine_circuits", "champ_solaire", "puits_petrole", "plasturgie", "usine_rations"],
+    };
+    const town = (ages[all] ?? []).map((p, i) => [p, -10 + (i % 4) * 5, i < 4 ? -6 : 2, 3]);
+    (town.length ? town : all === "village" ? village : camp).forEach(([piece, x, y, w]: any, i: number) => {
       const def = S.rules.builds.find((d: any) => d.id === (piece === "hutte" ? "hut" : null) || d.building === piece);
       if (!def) return console.error("no build for " + piece);
       const cells = Array.from({ length: w * w }, (_, k) => ({ x: X + x + (k % w), y: Y + y + Math.floor(k / w) }));
@@ -28,11 +36,11 @@ try {
     });
     s.nextId = 1000;
     S.dispatch({ type: "tick", dt: 0.1 });
-  }, what === "village");
+  }, what);
   await p.waitForFunction(() => !(globalThis as any).__jeu.works.pending, { timeout: 60000, polling: 500 }).catch(() => console.log("RATE not all drawn"));
   // the hints and the panels out of the way
   await p.addStyleTag({ content: ".jeu-hud, [class*=tip] { visibility: hidden }" });
-  for (const [name, hour] of [["jour", 12], ["nuit", 23]] as const) {
+  for (const [name, hour] of ([["jour", 12], ["nuit", 23]] as const).slice(0, /\d/.test(what) ? 1 : 2)) {
     // the calendar starts at 9 h: state.time alone gives the hour
     await p.evaluate((h) => {
       const S = (globalThis as any).__jeu.session;

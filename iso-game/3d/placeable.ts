@@ -184,7 +184,7 @@ export function placeableStand(id: string, o: PlaceOpts): { x: number; y: number
 /** Baked occlusion where a building meets the ground: darker in the lowest half tile. */
 function contactShade(colors: Float32Array, pos: Float32Array, base: number): void {
   for (let i = 0; i < pos.length; i += 3) {
-    const k = 0.55 + 0.45 * Math.sqrt(Math.min(1, Math.max(0, pos[i + 1] + base) / 0.45));
+    const k = 0.68 + 0.32 * Math.sqrt(Math.min(1, Math.max(0, pos[i + 1] + base) / 0.45));
     colors[i] *= k, colors[i + 1] *= k, colors[i + 2] *= k;
   }
 }

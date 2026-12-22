@@ -170,7 +170,7 @@ const woodpile: Piece = (rng, fill) => {
       end("cut", 0.86, 0.006), end("ring", 0.52, 0.009), end("cut", 0.3, 0.012);
     }
   }
-  for (const x of [-0.44, 0.44]) {
+  for (const x of [-0.435, 0.435]) {
     for (const [y, h] of [[-0.42, 0.84], [-0.1, 0.77]]) {
       const top: Vec3 = [x, y, h];
       out.push(rod([x, y, 0], top, 0.038, 0.03, "polePale", 7), rod(top, [x - 0.05, y, h + 0.11], 0.022, 0.014, "polePale", 5), rod(top, [x + 0.05, y, h + 0.11], 0.022, 0.014, "polePale", 5), binding([x, y, 0], top, 0.93, 0.038));
