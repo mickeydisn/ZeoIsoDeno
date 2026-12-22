@@ -19,6 +19,7 @@ import { TROUVAILLES } from "./livreDonnees.ts";
 import { OrdersUi } from "./ordersWindow.ts";
 import { ResearchUi } from "./researchWindow.ts";
 import { saveKey } from "./session.ts";
+import { freeStore } from "./freePlay.ts";
 import { AUTO_SLOTS, autoKey, checkSave, FILE_MAX, fileName, listAuto } from "./saves.ts";
 import {
   ACTIONS, FIXED_KEYS, defaultSettings, describeQuality, keyLabel, actionOf, AZERTY, capture, type Layout, KEY_GROUPS, useKeys, useLayout, keyWarnings, LIMITS, loadSettings, QUALITIES, type Quality,
@@ -89,6 +90,8 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
 
   const btn = (label: string, on: () => void, cls = "") => h("button", { type: "button", class: `zm-btn ${cls}`, onclick: on }, label);
   const worldId = () => jeu.worldId();
+  /** Where the game shown is kept: the free mode has its own saves. */
+  const keep = () => (jeu.free ? freeStore(store) : store);
   const savedGame = () => {
     const text = store.getItem(saveKey(worldId()));
     return text ? parse(text).state : null;
@@ -178,19 +181,37 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
     const minutes = s ? Math.max(1, Math.round(s.time / 60)) : 0;
     titleMeta.textContent = s ? `Partie en cours : ${minutes} min de jeu, âge ${s.age}, ${s.citizens.length} habitant${s.citizens.length > 1 ? "s" : ""}.` : "Aucune partie gardée dans ce navigateur.";
     titleMenu.replaceChildren(
-      btn("Continuer", () => play(), "big primary"),
+      btn("Continuer", () => (jeu.setFree(false), play()), "big primary"),
       titleMeta,
-      btn("Nouvelle partie", () => askNew(!!s), "big"),
+      ...(freeStore(store).getItem(saveKey(worldId())) ? [btn("Continuer « Tout débloqué »", () => (jeu.setFree(true), play()), "big")] : []),
+      btn("Nouvelle partie", () => askKind(!!s), "big"),
       btn("Sauvegardes", () => openModal("saves"), "big"),
       btn("Paramètres", () => openModal("settings"), "big"),
       btn("Livre de la civilisation", () => openModal("livre"), "big"),
     );
-    (titleMenu.querySelector("button") as HTMLButtonElement).disabled = !s && !jeu.session;
+    (titleMenu.querySelector("button") as HTMLButtonElement).disabled = !s && !(jeu.session && !jeu.free);
     setView("title");
   }
 
+  function askKind(exists: boolean): void {
+    titleMenu.replaceChildren(
+      btn("Partie normale", () => askNew(exists), "big primary"),
+      btn("Tout débloqué (pour tester)", () => beginFree(), "big"),
+      btn("Retour", () => showTitle(), "big"),
+    );
+    titleMenu.querySelector<HTMLElement>(".primary")?.focus({ preventScroll: true });
+  }
+
+  /** A new free game: no story, and only the free save is erased. */
+  function beginFree(): void {
+    jeu.setFree(true);
+    jeu.forget();
+    freeStore(store).removeItem(saveKey(worldId()));
+    play();
+  }
+
   function askNew(exists: boolean): void {
-    if (!exists && !jeu.session) return beginStory();
+    if (!exists && (!jeu.session || jeu.free)) return beginStory();
     titleMenu.replaceChildren(
       h("p", { class: "zm-ask" }, "Effacer la partie en cours et recommencer ?"),
       btn("Oui, recommencer", () => beginStory(), "big danger"),
@@ -243,6 +264,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
 
   /** La partie neuve commence : l'ancienne est effacée (et jamais avant la fin de l'histoire). */
   function endStory(): void {
+    jeu.setFree(false);
     jeu.forget();
     store.removeItem(saveKey(worldId()));
     play();
@@ -318,7 +340,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
   // ---------- saves: the 3 autosaves, export and import ----------
 
   /** The text of the game in progress (in memory, else the main save). */
-  const currentSave = () => (jeu.session ? serialize(jeu.session.state) : store.getItem(saveKey(worldId())));
+  const currentSave = () => (jeu.session ? serialize(jeu.session.state) : keep().getItem(saveKey(worldId())));
 
   function describe(s: GameState): string {
     const n = s.citizens.length;
@@ -354,7 +376,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
     const apply = () => {
       jeu.forget(); // saves the old game one last time, then drops it
       try {
-        store.setItem(saveKey(worldId()), text);
+        keep().setItem(saveKey(worldId()), text);
       } catch (e) {
         console.warn("Game: load failed", e);
         showTitle();
@@ -376,7 +398,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
   }
 
   function savesBody(): HTMLElement[] {
-    const autos = listAuto(store, worldId());
+    const autos = listAuto(keep(), worldId());
     const file = h("input", { type: "file", accept: ".json,application/json", hidden: true, class: "zm-save-file" });
     file.addEventListener("change", () => file.files?.[0] && void importFile(file.files[0]));
     const when = (date: number) => new Date(date).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
@@ -384,7 +406,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
       head("Sauvegardes"),
       h("p", { class: "zm-dimtext" }, `Une sauvegarde automatique toutes les 2 minutes de jeu, ${AUTO_SLOTS} emplacements tournants.`),
       h("nav", { class: "zm-menu" },
-        ...autos.map((a, i) => btn(`Charger l'automatique ${a.slot}${i ? "" : " (la plus récente)"}, ${when(a.date)} : ${describe(a.state)}`, () => askLoad(store.getItem(autoKey(worldId(), a.slot)) ?? "", "cette sauvegarde"), "big zm-auto")),
+        ...autos.map((a, i) => btn(`Charger l'automatique ${a.slot}${i ? "" : " (la plus récente)"}, ${when(a.date)} : ${describe(a.state)}`, () => askLoad(keep().getItem(autoKey(worldId(), a.slot)) ?? "", "cette sauvegarde"), "big zm-auto")),
         ...(autos.length ? [] : [h("p", {}, "Pas encore de sauvegarde automatique.")]),
         btn("Exporter la partie en fichier", () => exportGame(), "big"),
         btn("Importer un fichier", () => file.click(), "big"),
@@ -485,7 +507,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
   }
 
   function livreBody(): HTMLElement[] {
-    const found = new Set(foundIds(store, worldId()));
+    const found = new Set(foundIds(keep(), worldId()));
     return [
       head("Livre de la civilisation"),
       h("p", { class: "zs-note pad" }, `${found.size} trouvaille${found.size > 1 ? "s" : ""} sur ${TROUVAILLES.length}. Chaque page se remplit quand tu trouves la chose dans le monde.`),
@@ -636,13 +658,13 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
     },
     livre: {
       trouver(id) {
-        const fresh = markFound(store, worldId(), id);
+        const fresh = markFound(keep(), worldId(), id);
         const t = TROUVAILLES.find((x) => x.id === id);
         if (fresh && t) say(`Livre de la civilisation : ${t.nom}`);
         if (fresh && modal === "livre") openModal("livre");
         return fresh;
       },
-      trouvees: () => foundIds(store, worldId()),
+      trouvees: () => foundIds(keep(), worldId()),
     },
     settings: () => settings,
   };
