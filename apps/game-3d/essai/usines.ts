@@ -1,10 +1,10 @@
 /**
  * The buildings with the worked-iron look beside the age 1 hut, in the real page, all at work:
  * normal zoom and a closer crop, by day and by night.
- *   deno run -A --no-lock usines.ts <port> <folder of the pictures> <prefix>
+ *   deno run -A --no-lock usines.ts <port> <folder of the pictures> <prefix> [set: premier | a]
  */
 import puppeteer from "npm:puppeteer-core@23";
-const [port, out, prefix = "usines"] = Deno.args, wait = (n: number) => new Promise((r) => setTimeout(r, n));
+const [port, out, prefix = "usines", which = "premier"] = Deno.args, wait = (n: number) => new Promise((r) => setTimeout(r, n));
 const b = await puppeteer.launch({ executablePath: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", headless: true, args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
 try {
   const p = await b.newPage();
@@ -15,11 +15,14 @@ try {
   await p.evaluate(() => localStorage.setItem("zeoiso-tuto", "1"));
   await p.waitForFunction(() => (globalThis as any).__jeu?.session && document.querySelector(".jeu-hud"), { timeout: 60000 });
   await wait(2500);
-  await p.evaluate(() => {
+  await p.evaluate((which) => {
     const j = (globalThis as any).__jeu, S = j.session, s = S.state, X = Math.floor(s.player.x), Y = Math.floor(s.player.y);
     // [piece, tile from the player (east, south), width]
-    const list = [["hutte", -3, 1, 2], ["charpentier", -7, -3, 3], ["forge", -2, -3, 3], ["machine_vapeur", 3, -3, 3], ["centrale", -7, 1, 4]] as const;
-    list.forEach(([piece, x, y, w], i) => {
+    const sets: Record<string, [string, number, number, number][]> = {
+      premier: [["hutte", -3, 1, 2], ["charpentier", -7, -3, 3], ["forge", -2, -3, 3], ["machine_vapeur", 3, -3, 3], ["centrale", -7, 1, 4]],
+      a: [["hutte", -3, 1, 2], ["mine_fer", -6, -3, 3], ["poste_pierres", -2, -3, 2], ["bas_fourneau", 1, -3, 2], ["four_briques", 4, -3, 2]],
+    };
+    (sets[which] ?? sets.premier).forEach(([piece, x, y, w], i) => {
       const def = S.rules.builds.find((d: any) => d.id === (piece === "hutte" ? "hut" : null) || d.building === piece);
       if (!def) return console.error("no build for " + piece);
       const cells = Array.from({ length: w * w }, (_, k) => ({ x: X + x + (k % w), y: Y + y + Math.floor(k / w) }));
@@ -30,7 +33,7 @@ try {
     const m = j.works.moving, set = m.setWorking.bind(m);
     m.setWorking = () => set(() => true);
     S.dispatch({ type: "tick", dt: 0.1 });
-  });
+  }, which);
   await p.waitForFunction(() => !(globalThis as any).__jeu.works.pending, { timeout: 60000, polling: 500 }).catch(() => console.log("RATE not all drawn"));
   await p.addStyleTag({ content: ".jeu-hud, [class*=tip] { visibility: hidden }" });
   for (const [name, hour] of [["jour", 12], ["nuit", 23]] as const) {
