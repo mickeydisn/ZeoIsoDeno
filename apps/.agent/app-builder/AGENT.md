@@ -632,7 +632,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
   read from its _fixed file (onlyFixed) leaves them out of its height; the
   pipeline writes its source `<name>.png` from the `_fixed` file without them.
 - **Tile geometry.** The guide is where the game draws a cell
-  (`@iso-engine/asset/placement.ts`, used by the game's `drawAsset.ts`): the
+  (`@iso-engine/iso/placement.ts`, used by the game's `drawAsset.ts`): the
   tile's bottom vertex at (96, 216) of the 192×224 cell, 128×64, one item
   level 78 px. `@iso-engine/asset/tileIso/tests` checks it against the game's
   projector.

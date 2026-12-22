@@ -143,6 +143,10 @@ and the moved folders to `ENGINE_LAYER` in `check-deps.ts`.
 (26 files, imports only; the 3D side had its import paths changed too). `voxelEnv` stays in
 `asset/`: no rule needs the move (it imports no higher layer). check-deps: 9 upward imports gone.
 
+**Done (22/12/2026), tile geometry.** New `iso/tileForm.ts` (cell geometry, form and mask types),
+`asset/placement.ts` moved to `iso/placement.ts` (it now holds `ASSET_CELL_W/H`, re-exported by
+`config/paths.ts`); `tileIsoConfig.ts` re-exports, so its callers do not change.
+
 ---
 
 ## Step 7. Generic libs know no domain (R10)

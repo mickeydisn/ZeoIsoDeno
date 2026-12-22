@@ -4,7 +4,7 @@
  * variant) in iso on a canvas, as the game does: the asset turned with the
  * tile's rotation (`rotated()` of the building engine, never a copy), coloured
  * by its sufix (`@iso-engine/asset/sufix.ts`), at height h, moved by off, the
- * cell placed over the tile as `@iso-engine/asset/placement.ts` says, and in
+ * cell placed over the tile as `@iso-engine/iso/placement.ts` says, and in
  * the game's order (far first, then by level).
  *
  *   const images = new AssetImages(labels, (src) => imageUrl(src), () => redraw());
@@ -27,7 +27,7 @@ import {
   ISO_LVL_SCALE,
   ISO_TILE_STEP_X,
   ISO_TILE_STEP_Y,
-} from "@iso-engine/asset/placement.ts";
+} from "@iso-engine/iso/placement.ts";
 import { ASSET_CELL_H, ASSET_CELL_W } from "@iso-engine/config/paths.ts";
 import { BitmapCache } from "./http.ts";
 

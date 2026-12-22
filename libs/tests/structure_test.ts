@@ -18,7 +18,6 @@ const KNOWN: string[] = [
   "libs/engine/generator/building/tests/recipe_compile_test.ts  =>  iso-config",
   "libs/engine/generator/building/tests/recipe_compile_test.ts  =>  iso-config/generator-building-recipe",
   "libs/engine/generator/building/tests/recipe_compile_test.ts  =>  iso-config/generator-building-recipe/catalogue.json",
-  "libs/engine/iso/tileOutline.ts  =>  libs/engine/asset/tileIso/tileIsoConfig.ts",
   // An engine test that reads a real config of the game (it could use a fixture).
   "libs/engine/generator/map/tests/deposits_test.ts  =>  iso-config/generator-map/bois-vallee",
 ];

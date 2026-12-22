@@ -1,6 +1,6 @@
 /**
  * Where the game draws an asset cell over its tile (render/utils/drawAsset.ts).
- * Browser-safe, no imports but Constant.ts: the asset tools (Row Composer,
+ * Browser-safe, no imports: the asset tools (Row Composer,
  * Sheet Editor) draw their iso tile guide from these same numbers.
  *
  * The anchor is the projection of the item's map point (x, y, lvl): the
@@ -9,7 +9,9 @@
  * (times mapGridTileScale), one level ISO_LVL_SCALE px (@iso-engine/iso/isomer.ts,
  * @iso-engine/iso/projector.ts).
  */
-import { ASSET_CELL_H, ASSET_CELL_W } from "../config/paths.ts";
+/** One cell of a sheet: one view of an asset (also exported by config/paths.ts). */
+export const ASSET_CELL_W = 192;
+export const ASSET_CELL_H = 224;
 
 /** Size of a cell on screen at mapGridTileScale 1: the 192x224 cell is drawn at half size. */
 export const ASSET_DRAW_W = ASSET_CELL_W / 2;
