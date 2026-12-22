@@ -13,6 +13,8 @@
  */
 
 import type { PATH_KINDS } from "./roads.ts";
+// life systems (difficulty, weather, night, needs, ghosts, prefabs)
+import type { DifficultyDef, LifeAction, LifeEvent, LifePlaced, LifeSettings, LifeState, PrefabDef, WeatherRules } from "./lifeTypes.ts";
 
 /** A path tile in the state: `true` is planks (every path of an older save). */
 export type PathTile = true | "earth" | "stone";
@@ -109,6 +111,8 @@ export interface PlanterDef {
   radius: number;
   /** Seconds a seed takes to become a plant that can be cut (the seasons will change it later). */
   grow: number;
+  /** A field: it follows the weather and stops in winter (from `settings.needsFrom`). */
+  winterStop?: boolean;
 }
 
 /** A post that a citizen works at: picks `item` from the plants around it. */
@@ -207,6 +211,8 @@ export interface BuildDef {
    * and when the work is done it goes away and the bag takes these pieces.
    */
   salvage?: Stack[];
+  /** Life: gives light at night to the posts and workshops within `radius` tiles. */
+  light?: { radius: number };
 }
 
 export type Condition =
@@ -275,6 +281,8 @@ export interface UnlockDef {
   };
   /** Researches that must be done first. */
   needs?: string[];
+  /** Life: a production milestone. The research is given by itself once this holds. */
+  auto?: Condition;
 }
 
 /**
@@ -304,7 +312,7 @@ export interface AgeDef {
 }
 
 /** The numbers that are not about one item or one build. */
-export interface Settings {
+export interface Settings extends LifeSettings {
   bagSize: number;
   /** Tiles from the player to a plant, to a depot, to a build site. */
   harvestReach: number;
@@ -348,6 +356,10 @@ export interface Settings {
 }
 
 export interface Rules {
+  // life systems
+  difficulties?: DifficultyDef[];
+  weather?: WeatherRules;
+  prefabs?: PrefabDef[];
   /** The orders of the capsule (a file without them has none). */
   orders?: OrderDef[];
   version: number;
@@ -413,7 +425,7 @@ export interface BuildConfSet {
 }
 
 /** A building put on the map. `built` stays false until the player has held E long enough. */
-export interface Placed {
+export interface Placed extends LifePlaced {
   id: number;
   build: string;
   x: number;
@@ -468,7 +480,10 @@ export type CitizenPhase =
   | "handle" // loading or unloading at the building `at`
   // a citizen without a job who helps to finish the building site `at`
   | "toSite"
-  | "build";
+  | "build"
+  // a builder who carries pieces from a reserve to a ghost site
+  | "fetch"
+  | "haul";
 
 /** What a carrier is doing: feed `work` with `item` from the reserve `source`, or only collect. */
 export interface Trip {
@@ -511,6 +526,8 @@ export interface Citizen {
   from?: number;
   /** Carrier: its load fits nowhere for now. It still waits with it, but its place at the relay is open to another. */
   stuck?: true;
+  /** Life: far from the player, computed by rate (see far.ts). */
+  far?: true;
 }
 
 /** One thing made or used, for the "last minute" numbers. */
@@ -552,7 +569,7 @@ export interface ResearchRun {
   acc: number;
 }
 
-export interface GameState {
+export interface GameState extends LifeState {
   /** Save format. */
   version: number;
   world: { id: string; arrival: Point };
@@ -638,11 +655,12 @@ export interface WorldView {
 // ---------- actions and events ----------
 
 export type Action =
+  | LifeAction
   | { type: "move"; x: number; y: number }
   | { type: "harvest"; x: number; y: number; sheet: string; label: string }
   | { type: "craft"; recipe: string; n?: number }
   | { type: "cancel"; index: number }
-  | { type: "place"; build: string; x: number; y: number; r: number; cells: Point[] }
+  | { type: "place"; build: string; x: number; y: number; r: number; cells: Point[]; plan?: boolean }
   | { type: "work"; id: number; dt: number }
   /** Sets a building: see BuildConfSet. A setting that does not fit the building is refused. */
   | { type: "configure"; id: number; set: BuildConfSet }
@@ -678,6 +696,7 @@ export type Action =
   | { type: "refusePlans" };
 
 export type GameEvent =
+  | LifeEvent
   | { type: "refused"; action: Action["type"]; reason: string; text: string }
   /** One gesture on a plant: what it gave, and whether the plant is now gone. */
   | { type: "gesture"; x: number; y: number; item: string; n: number; done: boolean; regrow: number | null }

@@ -12,6 +12,7 @@
  * Older formats: `MIGRATIONS[v]` turns a save of version v into version v + 1. Add one there
  * each time STATE_VERSION grows, and the old saves keep loading.
  */
+import { savedLife, savedSite } from "./lifeSave.ts"; // life systems
 import { isObject } from "../core/json.ts";
 import type { PathTile } from "./types.ts";
 import { cleanConf } from "./conf.ts";
@@ -48,7 +49,7 @@ export const serialize = (state: GameState): string => JSON.stringify(state);
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const PHASES: readonly CitizenPhase[] = [
   "arriving", "idle", "home", "toPost", "gather", "toPlant", "cut", "fromPlant", "toDepot", "drop",
-  "work", "wait", "toSource", "toWork", "toStore", "handle", "toSite", "build",
+  "work", "wait", "toSource", "toWork", "toStore", "handle", "toSite", "build", "fetch", "haul",
 ];
 const TILE_KEY = /^-?\d+,-?\d+$/;
 
@@ -152,6 +153,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       ...(e.enough === true ? { enough: true as const } : {}),
       ...(isNum(e.cycle) && e.cycle >= 0 ? { cycle: e.cycle } : {}),
       ...(isNum(e.stage) && e.stage >= 0 ? { stage: Math.floor(e.stage) } : {}),
+      ...savedSite(e), // life: ghost pieces, cost factor
     });
   }
   const placedIds = new Set(placed.map((p) => p.id));
@@ -169,7 +171,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       ? { id: e.carry.id, n: Math.floor(e.carry.n) }
       : null;
     // a citizen in the middle of a trip with a broken route just goes home
-    const lost = !route.length && ["arriving", "home", "toPost", "toPlant", "fromPlant", "toDepot", "toSource", "toWork", "toStore", "toSite"].includes(phase);
+    const lost = !route.length && ["arriving", "home", "toPost", "toPlant", "fromPlant", "toDepot", "toSource", "toWork", "toStore", "toSite", "fetch", "haul"].includes(phase);
     citizens.push({
       id: e.id,
       name: typeof e.name === "string" ? e.name : "",
@@ -189,6 +191,7 @@ export function parse(text: string): { state: GameState | null; problems: string
       ...(isObject(e.target) && isNum(e.target.x) && isNum(e.target.y) ? { target: { x: e.target.x, y: e.target.y } } : {}),
       ...(isNum(e.since) ? { since: e.since } : {}),
       ...(e.stuck === true ? { stuck: true as const } : {}),
+      ...(e.far === true ? { far: true as const } : {}),
       ...(isNum(e.from) ? { from: e.from } : {}),
       ...(isObject(e.trip) && isNum(e.trip.work) && (e.trip.source === null || isNum(e.trip.source)) &&
           (e.trip.item === null || typeof e.trip.item === "string")
@@ -301,6 +304,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     ...(r.ordersDone !== undefined ? { ordersDone: strings(r.ordersDone, "ordersDone") } : {}),
     unlocks: strings(r.unlocks, "unlocks"),
     lastGesture: isNum(r.lastGesture) ? r.lastGesture : -1e9,
+    ...savedLife(r), // difficulty, needs, quarter plans
   };
   if (typeof r.clockStart === "number" && Number.isFinite(r.clockStart)) state.clockStart = r.clockStart;
   // the bridges are tiles of the paths (version 1 saves have none)

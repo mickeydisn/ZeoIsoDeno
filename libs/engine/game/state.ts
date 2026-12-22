@@ -13,6 +13,12 @@
  */
 import { improves, kindOf, stockOf, tileOf } from "./roads.ts";
 import type { PathKind, PathTile } from "./types.ts";
+// life systems
+import { deletePlan, type LayHooks, savePlan, usePlan, usePrefab } from "./blueprint.ts";
+import { payFromBag } from "./builders.ts";
+import { difficultyOf, scaleCost } from "./difficulty.ts";
+import { stepMilestones } from "./milestones.ts";
+import { mealSize, stepNeeds } from "./needs.ts";
 import { regrowFactor } from "./clock.ts";
 import { buildOn, stepRites } from "./building.ts";
 import { cloneForTick } from "./clone.ts";
@@ -58,10 +64,13 @@ export interface NewGameOptions {
   arrival?: Point;
   /** Put the wreck of `rules.start` beside the player (the page and the robot do; most tests start with nothing around). */
   wreck?: boolean;
+  /** "easy", "normal" (default), "hard" or "expert". */
+  difficulty?: GameState["difficulty"];
 }
 
 export function newGame(rules: Rules, options: NewGameOptions = {}): GameState {
   const state = freshState(rules, options);
+  if (options.difficulty) state.difficulty = options.difficulty;
   // the wreck (the capsule) beside the player: a free site that is searched, then gone
   const wreck = rules.start?.wreck, def = wreck && buildOf(rules, wreck.build);
   if (options.wreck && wreck && def?.salvage && options.start) {
@@ -278,9 +287,35 @@ function handle(c: Ctx, a: Action) {
       return choosePlan(c, a.plan);
     case "refusePlans":
       return refusePlans(c);
+    // life systems
+    case "difficulty": {
+      const d = c.rules.difficulties?.find((x) => x.id === a.id);
+      if (!d) throw new Refusal("unknown");
+      c.s.difficulty = d.id;
+      return;
+    }
+    case "prefab":
+      return usePrefab(c, a.id, a.x, a.y, layHooks(c));
+    case "savePlan":
+      return savePlan(c, a.name, a.ids, layHooks(c));
+    case "deletePlan":
+      return deletePlan(c, a.name, layHooks(c));
+    case "usePlan":
+      return usePlan(c, a.name, a.x, a.y, layHooks(c));
     default:
       throw new Refusal("unknown");
   }
+}
+
+/** What blueprint.ts borrows: ghost sites, path tiles, refusals. */
+function layHooks(c: Ctx): LayHooks {
+  return {
+    place: (build, x, y, r, cells) => placeOne(c, { type: "place", build, x, y, r, cells, plan: true }, false).id,
+    paths: (tiles, kind) => paths(c, tiles, true, kind),
+    refuse: (code, vars) => {
+      throw new Refusal(code, vars);
+    },
+  };
 }
 
 /** The bag takes `n` of `item`, or the action is refused. */
@@ -470,6 +505,7 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
   if (def.max !== undefined && s.placed.filter((p) => p.build === def.id).length >= def.max) {
     throw new Refusal("too_many", { build: def.name, n: def.max });
   }
+  if (a.plan) reach = false; // a ghost may be planned anywhere
   if (reach && s.player && dist(s.player, a) > rules.settings.placeReach) throw new Refusal("far", { n: rules.settings.placeReach });
   const cells = a.cells?.length ? a.cells.map((p) => ({ x: p.x, y: p.y })) : [{ x: a.x, y: a.y }];
   if (!cells.every((p) => finite(p.x, p.y))) throw new Refusal("unknown");
@@ -509,11 +545,14 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
     if (!ok) throw new Refusal("near_camp", { build: def.name, of: buildOf(rules, def.near.of)?.name ?? def.near.of, n: def.near.radius });
   }
   // a monument in stages pays only its first stage now
-  const first = def.stages?.length ? def.stages[0].cost : def.cost;
-  const miss = missing(s.inventory, first);
+  const factor = difficultyOf(s, rules).cost;
+  const first = scaleCost(def.stages?.length ? def.stages[0].cost : def.cost, factor);
+  const miss = a.plan ? null : missing(s.inventory, first); // a ghost is paid by deliveries
   if (miss) throw new Refusal("not_enough", { item: nameOf(rules, miss.id), need: miss.need, have: miss.have });
-  s.inventory = pay(s.inventory, first)!;
-  for (const st of first) used(c, st.id, st.n);
+  if (!a.plan) {
+    s.inventory = pay(s.inventory, first)!;
+    for (const st of first) used(c, st.id, st.n);
+  }
   const p: Placed = {
     id: s.nextId++,
     build: def.id,
@@ -528,6 +567,8 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
     worker: null,
     supply,
     ...(def.stages?.length ? { stage: 1 } : {}),
+    ...(factor !== 1 ? { costFactor: factor } : {}),
+    ...(a.plan && first.some((st) => st.n > 0) ? { due: first } : {}),
   };
   s.placed.push(p);
   c.events.push({ type: "placed", id: p.id, build: def.id });
@@ -590,6 +631,10 @@ function work(c: Ctx, id: number, dt: number) {
   if (s.player && dist(s.player, centerOf(p)) > rules.settings.workReach + 1) throw new Refusal("far", { n: rules.settings.workReach });
   const def = buildOf(rules, p.build)!;
   if (def.salvage) return searchWreck(c, p, def, dt);
+  if (p.due) {
+    payFromBag(c, p);
+    if (p.due) throw new Refusal("waiting_pieces", { item: nameOf(rules, p.due[0].id), n: p.due[0].n }, true);
+  }
   buildOn(c, p, def, dt);
 }
 
@@ -701,7 +746,12 @@ function dismantle(c: Ctx, id: number) {
   if (s.citizens.some((z) => z.home === id)) throw new Refusal("lived_in", { build: def.name });
   // a monument in stages gives back only the stages already paid
   const paid = def.stages?.length && p.stage !== undefined ? def.stages.slice(0, p.stage).flatMap((x) => x.cost) : def.cost;
-  for (const st of [...paid, ...p.store, ...p.input]) if (st.n > 0) give(c, st.id, st.n);
+  // (a ghost gives back only the pieces that were brought)
+  const back = scaleCost(paid, p.costFactor).map((st) => {
+    const owed = p.due?.find((x) => x.id === st.id)?.n ?? 0;
+    return { id: st.id, n: st.n - owed };
+  });
+  for (const st of [...back, ...p.store, ...p.input]) if (st.n > 0) give(c, st.id, st.n);
   s.placed = s.placed.filter((q) => q !== p); // its worker sees that the post is gone and walks home
   c.events.push({ type: "dismantled", id, build: p.build });
 }
@@ -896,6 +946,7 @@ function research(c: Ctx, id: string) {
   const { s, rules } = c;
   const u = unlockOf(rules, id);
   if (!u) throw new Refusal("unknown");
+  if (u.auto) throw new Refusal("auto_only", { name: u.name });
   if (s.unlocks.includes(id)) throw new Refusal("researched", { name: u.name });
   const no = startRefusal(c, u);
   if (no) throw no;
@@ -935,6 +986,7 @@ function study(c: Ctx, id: string) {
   const { s, rules } = c;
   const u = unlockOf(rules, id);
   if (!u) throw new Refusal("unknown");
+  if (u.auto) throw new Refusal("auto_only", { name: u.name });
   if (s.unlocks.includes(id)) throw new Refusal("researched", { name: u.name });
   if (s.research?.unlock === id || s.studies.includes(id)) throw new Refusal("study_twice", { name: u.name });
   if (!s.research && !s.studies.length) return research(c, id);
@@ -1096,7 +1148,7 @@ function stepMeal(c: Ctx) {
   const f = fedEffect(s, rules);
   if (!f || (s.fedUntil ?? 0) > s.time || !s.citizens.length) return;
   const depots = s.placed.filter((p) => p.built && buildOf(rules, p.build)?.role === "depot");
-  const need = s.citizens.length;
+  const need = mealSize(s, rules);
   if (depots.reduce((n, p) => n + amountOf(p.store, f.item), 0) < need) return;
   let left = need;
   for (const p of depots) {
@@ -1133,6 +1185,8 @@ function tick(c: Ctx, dt: number) {
     stepQueue(c, step);
     stepResearch(c, step);
     stepMeal(c);
+    stepNeeds(c); // life: needs, then production milestones
+    stepMilestones(c, learn);
     stepRites(c, step);
     stepNurseries(c, step, fedFactor(s, rules));
     stepCitizens(c, step);

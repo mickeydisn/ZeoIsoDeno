@@ -4,6 +4,17 @@
   "age": 1,
   "ages": [{ "id": 1, "name": "Âge 1 : la préhistoire", "text": "Tu as tout à faire de tes mains." }],
   "settings": {
+    "nightFrom": 2,
+    "nightWork": 0.5,
+    "weatherFrom": 2,
+    "weatherHours": 6,
+    "needsFrom": 3,
+    "foods": ["meat", "cooked_meat", "root"],
+    "winterFood": 1.5,
+    "sleepReach": 40,
+    "leaveEvery": 120,
+    "nearCitizens": 150,
+    "nearRadius": 48,
     "pathKinds": {
       "earth": { "speed": 1 },
       "planks": { "speed": 1.3, "item": "wood", "n": 1 },
@@ -305,6 +316,7 @@
     },
     {
       "id": "campfire",
+      "light": { "radius": 24 },
       "name": "Feu de camp",
       "building": "feu_de_camp",
       "look": "feu_de_camp",
@@ -732,6 +744,16 @@
     }
   ],
   "texts": {
+    "need_food": "Le village a faim : remplis les réserves de nourriture.",
+    "need_sleep": "Les habitants dorment mal : loge-les près de leur travail.",
+    "need_warmth": "Il fait froid : mets un feu près des huttes.",
+    "waiting_pieces": "Il manque encore {n} {item}.",
+    "auto_only": "{name} vient tout seul, en produisant.",
+    "plans_full": "Tu as déjà {n} plans : efface-en un.",
+    "suggest_beds": "Plus de lit libre : construis des maisons.",
+    "suggest_store": "Une réserve est pleine : ajoutes-en une.",
+    "suggest_supply": "Un atelier attend : produis ce qui lui manque.",
+    "suggest_light": "Il fait noir ici : ajoute une lampe.",
     "far": "Trop loin : approche-toi (à moins de {n} cases).",
     "gesture_busy": "Doucement, le geste n'est pas fini.",
     "nothing_here": "Il n'y a rien à prendre ici.",
@@ -1093,5 +1115,48 @@
     "few_vein": "Pas assez de filon de pierre autour : {n} cases sur {need}.",
     "vein_empty": "Filon vide : plus de {item} sous la carrière. Pose-la sur un autre filon."
   },
-  "start": { "wreck": { "build": "capsule", "dx": 2, "dy": 0 } }
+  "start": { "wreck": { "build": "capsule", "dx": 2, "dy": 0 } },
+  "difficulties": [
+    {
+      "id": "easy",
+      "name": "Facile",
+      "text": "Tout coûte moins cher, l'hiver est doux.",
+      "cost": 0.75,
+      "hunger": 0.5,
+      "winter": 0.5,
+      "leave": false
+    },
+    {
+      "id": "normal",
+      "name": "Normal",
+      "text": "Le jeu prévu.",
+      "cost": 1,
+      "hunger": 1,
+      "winter": 1,
+      "leave": false
+    },
+    {
+      "id": "hard",
+      "name": "Difficile",
+      "text": "Tout coûte plus cher. Mal nourris, les habitants partent.",
+      "cost": 1.25,
+      "hunger": 1.25,
+      "winter": 1.25,
+      "leave": true
+    },
+    {
+      "id": "expert",
+      "name": "Expert",
+      "text": "Rude hiver, gros appétit, rien n'est donné.",
+      "cost": 1.5,
+      "hunger": 1.5,
+      "winter": 1.5,
+      "leave": true
+    }
+  ],
+  "weather": {
+    "rain": { "field": 1.2, "walk": 0.95, "chance": 0.2 },
+    "fog": { "field": 1, "walk": 0.95, "chance": 0.1 },
+    "snow": { "field": 0.5, "walk": 0.85, "chance": 0.3 }
+  }
 }

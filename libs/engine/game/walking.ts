@@ -5,6 +5,7 @@
  */
 import type { Ctx } from "./ctx.ts";
 import { bumpTraffic } from "./conf.ts";
+import { weatherFactor } from "./weather.ts";
 import { centerOf, route, routeLength, tileKey } from "./graph.ts";
 import { buildOf, nameOf, unlockOf } from "./rules.ts";
 import { paceAt } from "./roads.ts";
@@ -33,7 +34,7 @@ export function carryOf(s: GameState, rules: Rules): number {
 export function speedOf(s: GameState, rules: Rules): number {
   let more = 0;
   for (const id of s.unlocks) more += unlockOf(rules, id)?.effects.walk ?? 0;
-  return rules.settings.citizenSpeed * (1 + more);
+  return rules.settings.citizenSpeed * (1 + more) * weatherFactor(s, rules, "walk");
 }
 
 /** How much faster the posts work: 1 at the start, 1.5 with the iron tools. */
