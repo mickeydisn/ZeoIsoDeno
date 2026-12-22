@@ -2,7 +2,7 @@
 
 ## Pages
 - `index.html`: every app (`APP_LINKS` of `libs/web/appNav.ts`), by section.
-- `docs.html`: the docs of `libs/` and `iso-game/`. The feature list is written
+- `docs.html`: the docs of the project. The feature list is written
   by hand (`web/docs/catalog.ts`); the file index is built from the source headers
   (`moduleIndex.ts`, `GET /home/api/modules`), so it follows the code.
 - `big-plan.html`: the master plan and its review (in French).
