@@ -49,31 +49,31 @@ const hut: Piece = (rng) => {
     const t0 = angle(i), t1 = angle(i + 1), door = i === POLES - 1;
     // lower layer: wide skins down to the ground
     if (!door) {
-      const b0 = at(t0, 0.83, 0.01), b1 = at(t1, 0.83, 0.01), h0 = at(t0, 0.52, 0.66), h1 = at(t1, 0.52, 0.66);
+      const b0 = at(t0, 0.77, 0.01), b1 = at(t1, 0.77, 0.01), h0 = at(t0, 0.46, 0.66), h1 = at(t1, 0.46, 0.66);
       const role = tones[(i + 1) % 3];
       out.push(skin(role, b0, b1, h1), skin(role, b0, h1, h0));
       // the painted zigzag band
-      const p = (deg: number, z: number) => at(deg, 0.845 - z * 0.47, z);
+      const p = (deg: number, z: number) => at(deg, 0.785 - z * 0.47, z);
       const mid = (t0 + t1) / 2;
       out.push(skin("paint", p(t0, 0.22), p(mid, 0.4), p(mid, 0.27), 0.04), skin("paint", p(mid, 0.4), p(t1, 0.22), p(mid, 0.27), 0.04));
     }
     // upper layer: a cape of skins, its ragged edge hanging over the lower one
-    const low = door ? 0.8 : 0.46;
-    const r = (z: number) => 0.66 - (z - 0.46) * 0.64;
+    const low = door ? 0.88 : 0.48;
+    const r = (z: number) => 0.57 - (z - 0.46) * 0.57;
     const b0 = at(t0, r(low), low + rng() * 0.06), b1 = at(t1, r(low), low + rng() * 0.06);
-    const m = at((t0 + t1) / 2, r(low - 0.1) + 0.015, low - (door ? 0.02 : 0.11) - rng() * 0.05);
-    const h0 = at(t0, 0.1, 1.34), h1 = at(t1, 0.1, 1.34), role = tones[i % 3];
+    const m = at((t0 + t1) / 2, r(low - 0.1) + 0.035, low - (door ? 0.02 : 0.15) - rng() * 0.05);
+    const h0 = at(t0, 0.07, 1.34), h1 = at(t1, 0.07, 1.34), role = tones[i % 3];
     out.push(skin(role, b0, m, h0, 0.035), skin(role, m, b1, h1, 0.035), skin(role, m, h1, h0, 0.035));
   }
   // the poles, over the skins, crossing in a sheaf above the smoke hole
   for (let i = 0; i < POLES; i++) {
     const t = angle(i) + (rng() - 0.5) * 4;
-    const foot = at(t, 0.9, 0), tip = mix(foot, at(t, 0, APEX), 1.27 + rng() * 0.09);
+    const foot = at(t, 0.93, 0), tip = mix(foot, at(t, 0, APEX), 1.27 + rng() * 0.09);
     out.push(rod(foot, tip, 0.062, 0.03, i % 2 ? "pole" : "poleDark", 7), binding(foot, tip, 0.24, 0.072), binding(foot, tip, 0.6, 0.062));
   }
   out.push(cyl("rope", 0.13, 0.09, 0, 0, APEX - 0.1, 10), cyl("ropeDark", 0.12, 0.05, 0, 0, APEX - 0.01, 10));
   // the dark inside, and the earth of the threshold
-  out.push({ shape: "frustum", r0: 0.56, r1: 0.3, h: 0.82, sides: 12, role: "dark", pos: [0, 0, 0] });
+  out.push({ shape: "frustum", r0: 0.5, r1: 0.26, h: 0.78, sides: 12, role: "dark", pos: [0, 0, 0] });
   // two forked posts, the hide rolled between them, the flaps tied open
   const posts = [90 - STEP * 0.42, 90 + STEP * 0.42].map((t) => at(t, 0.9, 0));
   for (const [k, p] of posts.entries()) {
@@ -89,7 +89,7 @@ const hut: Piece = (rng) => {
   for (let i = 0; i < 17; i++) {
     const t = i * (360 / 17) + rng() * 8;
     if (Math.abs(((t - 90 + 540) % 360) - 180) < STEP * 0.62) continue;
-    const s = 0.07 + rng() * 0.045, [x, y] = at(t, 0.89, 0);
+    const s = 0.085 + rng() * 0.05, [x, y] = at(t, 0.87, 0);
     out.push(rock(i % 3 ? "stone" : "stoneDark", x, y, s * 0.55, s, s * 0.9, s * 0.75, rng, 0.2));
   }
   return out;
@@ -145,8 +145,8 @@ export const age1: BuildingArchetype = {
   label: "Age 1: the first camp, after its paintings",
   defaults: { piece: "hut", fill: 100, shade: { faceJitter: 0.07, heightAO: 0.2 } },
   palette: {
-    hide: "#8a6a4a", hideB: "#6a4c34", hideC: "#a08362", paint: "#6e2c1f", dark: "#0d0907",
-    pole: "#57422d", poleDark: "#3f2f20", rope: "#9a8059", ropeDark: "#4a3a28", cut: "#b08c5c",
+    hide: "#94765a", hideB: "#80624a", hideC: "#a68b6c", paint: "#6e2c1f", dark: "#0d0907",
+    pole: "#6a5238", poleDark: "#54402c", rope: "#9a8059", ropeDark: "#4a3a28", cut: "#b08c5c",
     stone: "#6d6a63", stoneDark: "#514f4a", ash: "#24201d", ember: "#d9540f", fire: "#ff8a2a", char: "#241c17", charEnd: "#6e3418",
   },
   materials: {
