@@ -5,7 +5,7 @@
   "seed": 1,
   "layers": {
     "H": {
-      "kit": "vehicle_peniche",
+      "kit": "boats_peniche",
       "variants": 3,
       "palette": {
         "brick": [

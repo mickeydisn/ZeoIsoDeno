@@ -11,6 +11,7 @@
  * Vus de dessus, à 40-64 px la case, les gros objets se lisent sans texte ; pas de couleur vive,
  * sauf la braise et la flamme (matière `fire`, que la page remplace par de vraies flammes).
  */
+import { BOATS_MOVING } from "./boatsMoving.ts";
 import { WORKS_MOVING } from "./worksMoving.ts";
 import { hashName, pick, subRng } from "../../../asset/voxelEnv/params.ts";
 import { alignZ } from "../../../asset/voxelEnv/primitives.ts";
@@ -121,6 +122,7 @@ export interface Mover { part: number; pivot: Vec3; axis: Vec3; speed: number; s
 export interface Moving { parts: Mover[]; stand?: Vec3; face?: Vec3 }
 export const MOVING: Record<string, Moving> = {
   ...WORKS_MOVING,
+  ...BOATS_MOVING,
   cordier: { parts: [{ part: 1, pivot: [0, CORDIER_Y, CORDIER_AZ], axis: [1, 0, 0], speed: 2.4 }], stand: [1.62, CORDIER_Y, 0], face: [-1, 0, 0] },
   // the sails of the windmill (kit "ages"), turning about the axle that points south
   moulin_vent: { parts: [{ part: 1, pivot: MILL_HUB, axis: [0, 1, 0], speed: 0.9 }] },

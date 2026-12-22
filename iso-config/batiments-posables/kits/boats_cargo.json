@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "boats",
+  "style": "lowpoly",
+  "description": "A rusty hull, containers and a crane. Moving thing.",
+  "palette": {},
+  "params": {
+    "piece": "cargo"
+  }
+}
