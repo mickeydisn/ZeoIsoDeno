@@ -12,6 +12,7 @@ import type { ChunkWorld } from "../../../iso-game/3d/chunks.ts";
 import { pathStrength } from "../../../libs/web/gameUi/trails.ts";
 import { ASPHALT_AGE } from "../../../libs/web/gameUi/build/eraLook.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
+import { streetMeshes, streetTiles } from "./streetSheet.ts";
 
 const FINE = 5;
 export const BLOCK = 16;
@@ -50,7 +51,7 @@ export class PathSheet {
   private queue = new Set<string>();
   private state?: GameState;
 
-  constructor(private group: THREE.Group, private world: ChunkWorld, private shadows: boolean) {}
+  constructor(private group: THREE.Group, private world: ChunkWorld, private shadows: boolean, private material: THREE.Material) {}
 
   /** Finds the blocks to build again (cheap: called a few times a second). */
   sync(s: GameState): void {
@@ -83,7 +84,7 @@ export class PathSheet {
   private drop(key: string, block: Block): void {
     for (const m of block.meshes) {
       this.group.remove(m);
-      m.geometry.dispose();
+      if (!m.userData.shared) m.geometry.dispose();
     }
     this.blocks.delete(key);
   }
@@ -95,9 +96,12 @@ export class PathSheet {
     if (!s || sig === undefined) return;
     const [bx, by] = key.split(",").map(Number);
     const meshes: THREE.Mesh[] = [];
-    const sheet = this.earthSheet(s, bx * BLOCK, by * BLOCK);
+    // paved streets draw themselves: neither earth nor wood under them
+    const street = streetTiles(s), bare = street.size ? { ...s, paths: Object.fromEntries(Object.entries(s.paths).filter(([k]) => !street.has(k))) } : s;
+    const sheet = this.earthSheet(bare, bx * BLOCK, by * BLOCK);
     if (sheet) meshes.push(sheet);
-    meshes.push(...this.wood(s, bx * BLOCK, by * BLOCK));
+    meshes.push(...this.wood(bare, bx * BLOCK, by * BLOCK));
+    meshes.push(...streetMeshes(s, street, { x: bx * BLOCK, y: by * BLOCK, size: BLOCK }, this.world, this.material, this.shadows));
     for (const m of meshes) this.group.add(m);
     this.blocks.set(key, { sig: lookOf(s) + sig, epoch: this.world.groundEpoch, at: performance.now(), meshes });
   }

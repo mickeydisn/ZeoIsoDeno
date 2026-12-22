@@ -44,9 +44,13 @@ const MAX_SLOPE = 0.75;
 /** The camp's three kinds of huts: building number `n` gets one, always the same. */
 const HUTS = ["hutte", "hutte_tipi", "hutte_mammouth"];
 
+/** The fronts of an apartment block of the town: building number `n` gets one, always the same. */
+const BLOCKS = ["immeuble_a", "immeuble_b", "immeuble_c", "immeuble_d", "immeuble_e"];
+
 /** The model of a building of the rules (number `n` when it is known), or null: it cannot be placed yet. */
 export function modelOf(def: BuildDef, n = 0, age = 1): string | null {
-  const id = def.building === "campement_a" ? HUTS[n % HUTS.length] : eraModel(def, age);
+  // numbers in a row do not give the same front twice
+  const id = def.building === "campement_a" ? HUTS[n % HUTS.length] : def.building === "immeuble_a" ? BLOCKS[n % BLOCKS.length] : eraModel(def, age);
   return PLACEABLES.some((p) => p.id === id) ? id : null;
 }
 
@@ -316,7 +320,7 @@ export class Works {
   sync(s: GameState, rules: Rules): void {
     const before = this.shown.size;
     this.syncBuildings(s, rules);
-    (this.sheet ??= new PathSheet(this.group as never, this.world, this.scene.effects.shadows)).sync(s);
+    (this.sheet ??= new PathSheet(this.group as never, this.world, this.scene.effects.shadows, this.scene.realMaterial)).sync(s);
     // the flags read the flows of the whole village: once a second is enough, at once when a building comes or goes
     const now = performance.now();
     if (this.shown.size === before && now - this.flagsAt < 1000) return;
