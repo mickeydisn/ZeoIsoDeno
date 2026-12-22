@@ -164,7 +164,7 @@ const woodpile: Piece = (rng, fill) => {
     for (let i = 0; i < n; i++) {
       const x = (i - (n - 1) / 2) * R * 2.02 + (rng() - 0.5) * 0.012, z = 0.11 + row * R * 1.74 + (rng() - 0.5) * 0.012, r = R * (0.8 + rng() * 0.26);
       // each row set a little back, so that every cut end shows from above
-      const y = 0.4 - row * 0.055 + (rng() - 0.5) * 0.08, back = -0.36 - rng() * 0.08;
+      const y = 0.395 - row * 0.055 + (rng() - 0.5) * 0.08, back = -0.36 - rng() * 0.08;
       out.push(rod([x, back, z], [x, y, z], r, r * (0.9 + rng() * 0.1), "bark", 10));
       const end = (role: string, k: number, d: number) => out.push(rod([x, y, z], [x, y + d, z], r * k, r * k, role, 9));
       end("cut", 0.86, 0.006), end("ring", 0.52, 0.009), end("cut", 0.3, 0.012);

@@ -1,9 +1,9 @@
 /**
  * The first buildings in the real page, at the normal zoom, by day and by night.
- *   deno run -A --no-lock premiers.ts <port> <folder of the pictures>
+ *   deno run -A --no-lock premiers.ts <port> <folder of the pictures> [village]
  */
 import puppeteer from "npm:puppeteer-core@23";
-const [port, out] = Deno.args, wait = (n: number) => new Promise((r) => setTimeout(r, n));
+const [port, out, what = "camp"] = Deno.args, wait = (n: number) => new Promise((r) => setTimeout(r, n));
 const b = await puppeteer.launch({ executablePath: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", headless: true, args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
 try {
   const p = await b.newPage();
@@ -14,18 +14,22 @@ try {
   await p.evaluate(() => localStorage.setItem("zeoiso-tuto", "1"));
   await p.waitForFunction(() => (globalThis as any).__jeu?.session && document.querySelector(".jeu-hud"), { timeout: 60000 });
   await wait(2500);
-  await p.evaluate(() => {
+  await p.evaluate((all) => {
     const j = (globalThis as any).__jeu, S = j.session, s = S.state, X = Math.floor(s.player.x), Y = Math.floor(s.player.y);
-    const spots = [["hutte", -4, -3, 2], ["feu_de_camp", -1, -2, 1], ["tas_de_bois", 2, -2, 1]] as const;
-    spots.forEach(([piece, x, y, w], i) => {
+    // [piece, tile from the player (east, south), width]; "village": the whole first camp
+    const camp = [["hutte", -4, -3, 2], ["feu_de_camp", -1, -2, 1], ["tas_de_bois", 2, -2, 1]];
+    const village = [["hutte", -8, -6, 2], ["hutte", -5, -7, 2], ["hutte", -8, -2, 2], ["feu_de_camp", -3, -2, 1], ["totem_clan", -2, -5, 2], ["tas_de_bois", 1, -2, 1], ["pierre_plate", -4, 1, 1],
+      ["poste_pierres", 2, -6, 2], ["poste_fibres", 5, -4, 2], ["poste_cueilleur", -8, 2, 2], ["relais", 2, 1, 2], ["ecole", -3, 3, 3], ["cueilleur_lin", 5, 0, 2], ["glaisiere", 5, 3, 3]];
+    (all ? village : camp).forEach(([piece, x, y, w]: any, i: number) => {
       const def = S.rules.builds.find((d: any) => d.id === (piece === "hutte" ? "hut" : null) || d.building === piece);
+      if (!def) return console.error("no build for " + piece);
       const cells = Array.from({ length: w * w }, (_, k) => ({ x: X + x + (k % w), y: Y + y + Math.floor(k / w) }));
       s.placed.push({ id: 900 + i, build: def.id, x: X + x, y: Y + y, r: 0, cells, progress: 1, built: true, store: piece === "tas_de_bois" ? [{ id: "wood", n: 999 }] : [], input: [], worker: null, supply: null });
     });
     s.nextId = 1000;
     S.dispatch({ type: "tick", dt: 0.1 });
-  });
-  await p.waitForFunction(() => [900, 901, 902].every((id) => (globalThis as any).__jeu.works.shown.has(id)), { timeout: 60000, polling: 500 }).catch(() => console.log("RATE not all drawn"));
+  }, what === "village");
+  await p.waitForFunction(() => !(globalThis as any).__jeu.works.pending, { timeout: 60000, polling: 500 }).catch(() => console.log("RATE not all drawn"));
   // the hints and the panels out of the way
   await p.addStyleTag({ content: ".jeu-hud, [class*=tip] { visibility: hidden }" });
   for (const [name, hour] of [["jour", 12], ["nuit", 23]] as const) {
@@ -36,7 +40,7 @@ try {
       S.dispatch({ type: "tick", dt: 0.1 });
     }, hour);
     await wait(3000);
-    await p.screenshot({ path: `${out}/jeu-${name}.png` as any });
+    await p.screenshot({ path: `${out}/${what}-${name}.png` as any });
     console.log("OK", name);
   }
 } finally { await b.close(); }

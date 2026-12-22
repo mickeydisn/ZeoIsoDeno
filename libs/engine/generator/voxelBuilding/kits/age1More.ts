@@ -53,7 +53,7 @@ const tipi: Piece = (rng) => {
   }
   for (let i = 0; i < 9; i++) {
     const t = 10 + i * 40;
-    out.push(rod(at(t, 0.88, 0), at(t + 180, 0.17 + rng() * 0.08, 2.02 + rng() * 0.14), 0.026, 0.014, "pole", 6));
+    out.push(rod(at(t, 0.88, 0), at(t + 180, 0.17 + rng() * 0.08, 2.02 + rng() * 0.14), 0.028, 0.015, "polePale", 6));
   }
   out.push(cyl("rope", 0.13, 0.1, 0, 0, H - 0.02, 12, 0.1));
   return out;
@@ -95,7 +95,7 @@ const mammoth: Piece = (rng) => {
 /** The gatherer's place: a great stump with the axe planted in it, split logs, a basket of fruit. */
 const gatherer: Piece = (rng) => {
   const out: Primitive[] = [cyl("bark", 0.32, 0.38, -0.2, 0.05, 0, 14, 0.28), cyl("cut", 0.27, 0.012, -0.2, 0.05, 0.38, 14), cyl("ring", 0.16, 0.016, -0.2, 0.05, 0.38, 12), cyl("cut", 0.09, 0.02, -0.2, 0.05, 0.38, 10)];
-  out.push(rod([-0.2, 0.05, 0.42], [0.24, 0.16, 0.9], 0.032, 0.028, "polePale", 7), box("flint", 0.26, 0.09, 0.17, -0.2, 0.05, 0.36), binding([-0.2, 0.05, 0.42], [0.24, 0.16, 0.9], 0.12, 0.05));
+  out.push(rod([-0.2, 0.05, 0.48], [0.3, 0.22, 1.28], 0.045, 0.038, "polePale", 7), box("flint", 0.36, 0.11, 0.26, -0.22, 0.04, 0.37), box("iron", 0.08, 0.13, 0.28, -0.4, 0.04, 0.36), binding([-0.2, 0.05, 0.48], [0.3, 0.22, 1.28], 0.1, 0.065));
   for (let i = 0; i < 9; i++) {
     const row = i < 4 ? 0 : i < 7 ? 1 : 2, k = i - [0, 4, 7][row], x = 0.3 + k * 0.15 + row * 0.075, z = 0.075 + row * 0.13;
     out.push(rod([x, -0.72, z], [x, -0.14 - row * 0.05, z], 0.075, 0.07, "bark", 8), rod([x, -0.15 - row * 0.05, z], [x, -0.13 - row * 0.05, z], 0.062, 0.062, "cut", 8));
