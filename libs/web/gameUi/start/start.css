@@ -1,7 +1,7 @@
 /* New game, "where I was" and error screens. */
 .ng-panel { max-width: 980px; width: 92%; max-height: 92%; overflow-y: auto; padding: 18px 26px; }
-.ng-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-.ng-card { display: flex; flex-direction: column; gap: 8px; text-align: left; font: inherit; color: var(--zm-ink); background: var(--zm-leather2); border: 3px solid var(--zm-line); border-radius: 8px; padding: 12px; cursor: pointer; }
+.ng-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ng-card { white-space: normal; min-width: 0; display: flex; flex-direction: column; gap: 8px; text-align: left; font: inherit; color: var(--zm-ink); background: var(--zm-leather2); border: 3px solid var(--zm-line); border-radius: 8px; padding: 12px; cursor: pointer; }
 .ng-card.on, .ng-body.on { border-color: var(--zm-gold); box-shadow: 0 0 0 2px var(--zm-gold); }
 .ng-card b { font-size: 1.15em; }
 .ng-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; }

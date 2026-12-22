@@ -17,11 +17,14 @@ export function nearIds(s: GameState, at: { x: number; y: number }, radius = QUA
 
 const prefabs = (s: GameState, rules: Rules) => prefabsOpen(s.age, s.unlocks, rules);
 
+let note = "";
+
 export const plansWindow: WindowDef = {
   id: "plans",
   label: "Plans",
-  visible: ({ state, rules }) => prefabs(state, rules).length > 0 || plansOpen(state, rules) || !!state.plans?.length,
-  stamp: ({ state, rules }) => [prefabs(state, rules).map((p) => p.id), state.plans?.map((p) => p.name), state.placed.filter((p) => p.due?.length).map((p) => [p.id, p.due])],
+  // not before the second age: the first minutes stay simple
+  visible: ({ state, rules }) => (state.age >= 2 && prefabs(state, rules).length > 0) || plansOpen(state, rules) || !!state.plans?.length,
+  stamp: ({ state, rules }) => [prefabs(state, rules).map((p) => p.id), state.plans?.map((p) => p.name), state.placed.filter((p) => p.due?.length).map((p) => [p.id, p.due]), note],
   body(host: WindowHost, again) {
     const { state, rules } = host;
     const place = (label: string, make: (x: number, y: number) => string) => host.arm(label, (x, y) => void make(x, y));
@@ -39,11 +42,13 @@ export const plansWindow: WindowDef = {
       plansOpen(state, rules)
         ? h("div", { class: "dk-row" }, name, button(`Capturer le quartier autour de moi (${QUARTER_RADIUS} cases)`, () => {
           const ids = state.player ? nearIds(state, state.player) : [];
-          host.act({ type: "savePlan", name: name.value, ids });
+          if (ids.length) host.act({ type: "savePlan", name: name.value, ids });
+          else note = "Aucun bâtiment construit autour de toi.";
           name.blur();
           again();
         }, "pl-capture"))
         : null,
+      note ? h("p", { class: "dk-muted pl-note" }, note) : null,
       ...(state.plans ?? []).map((p) => row(p.name, count(p.builds),
         button("Poser", () => place(p.name, (x, y) => host.act({ type: "usePlan", name: p.name, x, y })), "pl-use"),
         button("Supprimer", () => (host.act({ type: "deletePlan", name: p.name }), again()), "pl-delete"))),
