@@ -80,7 +80,7 @@
     }
   ],
   "harvest": [
-    { "sheet": "VoxTree", "bonus": { "id": "seed_tree", "n": 1, "needs": "graines" } },
+    { "sheet": "VoxTree", "bonus": { "id": "seed_tree", "n": 1, "needs": "graines", "most": 20 } },
     {
       "sheet": "VoxRock",
       "label": "vox_ore_iron",
@@ -532,7 +532,7 @@
         "winterStop": true,
         "item": "grain",
         "sheet": "VoxFlower",
-        "label": "vox_crops_wheatA",
+        "label": "vox_crops_wheatStageB",
         "perMin": 4,
         "radius": 4,
         "grow": 120

@@ -382,7 +382,7 @@ function plan(c: Ctx, cit: Citizen) {
   // 1. a workshop that is stopped by its full output
   for (const p of works) {
     const w = buildOf(c.rules, p.build)!.workshop!;
-    if (outputRoom(c.s, c.rules, p, w) || !p.store.length) continue;
+    if (outputRoom(p, w) || !p.store.length) continue;
     if (startCollect(c, cit, at, p)) return;
   }
   // 2. the workshop (or school) most short of an input, fed from the nearest reserve that has it

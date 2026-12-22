@@ -214,7 +214,7 @@ Deno.test("relais : une réserve pleine qui prend l'objet le dit (reserve_full),
   assertEquals(s.citizens.find((z) => z.id === porter.id)!.why?.code, "reserve_full");
 });
 
-// ---------- by-products (sawdust, ash): their own heap, and the workshop stops when it is full ----------
+// ---------- by-products (sawdust, ash): their own heap, which never stops the workshop ----------
 
 const byRules = (() => {
   const rules = structuredClone(R);
@@ -226,7 +226,7 @@ const byRules = (() => {
   return rules;
 })();
 
-Deno.test("sous-produit : bloque seulement avec un débouché, à tas plein ; l'appoint remplace une entrée", () => {
+Deno.test("sous-produit : un tas plein ne bloque jamais ; l'appoint remplace une entrée", () => {
   const w = byRules.builds.find((b) => b.id === "ropewalk")!.workshop!;
   const h = hamlet([["pile", "woodpile", 14], ["cordier", "ropewalk", 6]], { fiber: 30 });
   const s = pass(h.s, 60);
@@ -236,12 +236,8 @@ Deno.test("sous-produit : bloque seulement avec un débouché, à tas plein ; l'
   shop.by = [{ id: "sawdust", n: 3 }];
   // nothing built uses it yet: the heap stops nobody
   assertEquals(workshopWhy(s, byRules, shop), null);
-  // once such a workshop is built (here the carpenter of the test rules), the full heap stops it
+  // even with such a workshop (here the carpenter of the test rules), a full heap never stops the chain: the surplus is lost
   s.placed.push({ ...shop, id: 999, build: "carpenter" });
-  const stopped = workshopWhy(s, byRules, shop);
-  assertEquals(stopped?.code, "byproduct_full");
-  assertEquals(stopped?.vars, { item: "Sciure" });
-  shop.by = [{ id: "sawdust", n: 2 }];
   assertEquals(workshopWhy(s, byRules, shop), null);
   // 2 fibres and 1 sawdust make a batch instead of 3 fibres
   const x = { ...w, aux: { item: "sawdust", n: 1, saves: "fiber" } };

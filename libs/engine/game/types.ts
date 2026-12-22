@@ -79,8 +79,8 @@ export interface HarvestRule {
    * cut never comes back; only the ones a nursery planted do (`regrow`). Absent: `regrow` for both.
    */
   wild?: number | null;
-  /** Something more the last gesture gives once the research `needs` is done (the seeds of a cut tree). */
-  bonus?: { id: string; n: number; needs: string };
+  /** Something more the last gesture gives once the research `needs` is done (the seeds of a cut tree), while the village holds fewer than `most`. */
+  bonus?: { id: string; n: number; needs: string; most?: number };
   /** A tool owned that makes it faster: the gestures needed are divided by `speed`. */
   tool?: { item: string; speed: number };
 }

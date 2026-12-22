@@ -9,7 +9,9 @@
 import { createRng } from "../core/rng.ts";
 import { fieldPace } from "./weather.ts";
 import type { Ctx } from "./ctx.ts";
+import { accepts } from "./conf.ts";
 import { centerOf, tileKey } from "./graph.ts";
+import { count } from "./inventory.ts";
 import { harvestRuleFor, postRule, unlockOf } from "./rules.ts";
 import { addTo, amountOf, depotRoom } from "./walking.ts";
 import type { BuildDef, GameState, HarvestRule, Placed, Point, Rules, WorldView } from "./types.ts";
@@ -21,10 +23,12 @@ export function regrowOf(s: GameState, rule: HarvestRule, key: string): number |
   return rule.regrow;
 }
 
-/** What a finished gesture also gives (the seeds of a cut tree), or null (nothing, or the research is not done). */
+/** What a finished gesture also gives (the seeds of a cut tree), or null (nothing, the research is not done, or the village has `most` of it). */
 export function bonusOf(s: GameState, rule: HarvestRule): { id: string; n: number } | null {
   const b = rule.bonus;
-  return b && s.unlocks.includes(b.needs) ? { id: b.id, n: b.n } : null;
+  if (!b || !s.unlocks.includes(b.needs)) return null;
+  if (b.most !== undefined && count(s.inventory, b.id) + s.placed.reduce((n, p) => n + (p.built ? amountOf(p.store, b.id) : 0), 0) >= b.most) return null;
+  return { id: b.id, n: b.n };
 }
 
 // ---------- the wild game ----------
@@ -90,13 +94,13 @@ export function withFarm(view: WorldView | undefined, s: GameState): WorldView |
   };
 }
 
-/** The seeds a cut tree also gives (once the research is done), put in the first reserve with room (a post cut it). */
+/** The seeds a cut tree also gives (once the research is done), put in the first reserve with room that takes them (a post cut it). */
 export function seedsOf(c: Ctx, rule: HarvestRule) {
   const more = bonusOf(c.s, rule);
   if (!more) return;
   for (const p of c.s.placed) {
     const def = c.rules.builds.find((b) => b.id === p.build);
-    if (!p.built || def?.role !== "depot" || depotRoom(p, def) < more.n) continue;
+    if (!p.built || def?.role !== "depot" || depotRoom(p, def) < more.n || !accepts(p, more.id)) continue;
     addTo(p.store, more.id, more.n);
     return;
   }
