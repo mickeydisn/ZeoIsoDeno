@@ -24,6 +24,11 @@ Deno.test("full game: age 1 from the wreck to the totem in less than 20 minutes"
   assert(player.s.citizens.length >= 5, `${player.s.citizens.length} people`);
 });
 
+Deno.test("full game: the kept games are there (without them, no age after the first is tested)", () => {
+  assertEquals(keptGames(new URL("./no_such_folder/", import.meta.url)), []);
+  assert(keptGames().length > 0, "NO KEPT GAME in apps/game-rules/tests/checkpoints/: run `deno task game:play normal 9 1 keep` and commit them.");
+});
+
 for (const name of keptGames().filter((n) => n.startsWith("age"))) {
   Deno.test(`full game: ${name}, ${SLICE} minutes from the kept game: the village works, makes things and loses nobody`, () => {
     const from = recall(rules, name);

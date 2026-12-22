@@ -13,6 +13,7 @@ import type { GameState, Rules } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { keep } from "./robot/checkpoints.ts";
 import { Brain } from "./robot/brain.ts";
+import { colony } from "./robot/colony.ts";
 import { Player } from "./robot/player.ts";
 import { realWorld, type RobotWorld } from "./robot/world.ts";
 
@@ -132,6 +133,11 @@ if (import.meta.main) {
     onRow: (row) => console.log(JSON.stringify(row)),
   });
   Deno.writeTextFileSync(file("end"), JSON.stringify(checkpointOf(run.player)));
+  if (run.result === "launched") {
+    const c = colony(rules, run.player, run.brain, (r, map) => realWorld(r, 144, map));
+    console.log(JSON.stringify({ colony: c.result, home: c.home, goals: c.goals, people: c.people }));
+    if (kept) keep(rules, "moon", checkpointOf(c.player));
+  }
   console.log(`${run.result} at ${(run.player.s.time / 60).toFixed(0)} min of game (${((performance.now() - t0) / 1000).toFixed(0)} s)`);
   console.log("the player's time (min):", Object.entries(run.player.spent).map(([k, n]) => `${k} ${(n / 60).toFixed(0)}`).join(", "));
   console.log("refused:", [...run.player.refusals].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, n]) => `${k} x${n}`).join(", "));

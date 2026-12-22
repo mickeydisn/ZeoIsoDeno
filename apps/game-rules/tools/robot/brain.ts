@@ -82,6 +82,7 @@ export class Brain {
     const want = (id: string, at?: Point) => void out.push({ id, at });
     for (const id of ["campfire", "hut", "slab", "woodpile"]) if (!n(id)) want(id);
     if (p.depots().length && p.space() < 25) want("woodpile");
+    if (p.s.ended) return out; // the rocket left: what is made now is for the hold (colony.ts)
     if (age === 1) for (const [id, most] of [["hut", 2], ["gatherer", 1], ["fibrepicker", 1], ["hut", 3], ["gatherer", 2], ["hut", 4]] as const) if (n(id) < most) want(id);
     if (age > 1) for (const id of ["carpenter", "fibrepicker"]) if (!n(id)) want(id);
     const shops = p.s.placed.filter((q) => p.def(q.build).workshop && !q.conf?.off).length;
@@ -109,7 +110,7 @@ export class Brain {
     for (const m of makers) {
       const item = m.def.extractor?.item, src = item && !WILD.includes(item) ? p.land.source(item) : null;
       if (src && dist(src, p.land.camp) > FAR) continue; // an outpost: see `trip`
-      want(m.id);
+      want(m.id, this.grid(m.def));
     }
     if (this.open("nursery_tree") && n("nursery_tree") < Math.min(8, n("gatherer") + 1)) want("nursery_tree", p.all("gatherer")[n("nursery_tree") % Math.max(1, n("gatherer"))]);
     if ((this.bill.need.get("grain") ?? 0) > 60 && this.open("field") && n("field") < 4) want("field", p.all("reaper")[0] ?? p.all("grainpicker")[0]);
@@ -172,6 +173,15 @@ export class Brain {
 
   // ---------- power ----------
 
+  /** A steam machine stands by the steam engine that has the most left to give (the grid reaches 12 steps of path). */
+  private grid(def: BuildDef): Point | undefined {
+    const { p } = this, needs = def.power?.grid === "steam" ? def.power.needs : 0;
+    if (!needs) return undefined;
+    const steam = p.s.placed.filter((q) => p.def(q.build).power?.grid === "steam");
+    const left = (g: Placed) => steam.filter((q) => dist(q, g) < 10).reduce((n, q) => n + (p.def(q.build).power!.gives ?? 0) - (p.def(q.build).power!.needs ?? 0), 0);
+    return steam.filter((g) => p.def(g.build).power!.gives).sort((a, b) => left(b) - left(a))[0];
+  }
+
   private power(want: (id: string, at?: Point) => void) {
     const { p } = this;
     for (const grid of ["steam", "electric"] as const) {
@@ -180,6 +190,9 @@ export class Brain {
       const gives = p.all(gen.id).length * gen.power!.gives!, asks = users.reduce((n, q) => n + (q.conf?.off ? 0 : p.def(q.build).power!.needs!), 0);
       const soon = this.bill.missing.map((id) => p.def(id)).find((d) => d.power?.grid === grid && d.power.needs && this.open(d.id));
       if (this.open(gen.id) && (soon || asks > gives) && gives < asks + (soon?.power!.needs ?? 0)) want(gen.id, p.all(gen.id)[0]);
+      // a steam machine out of reach of every engine gets one beside it
+      const cold = grid === "steam" && this.open(gen.id) && users.find((q) => q.built && !q.conf?.off && !p.all(gen.id).some((g) => dist(g, q) < 10));
+      if (cold) want(gen.id, cold);
       if (grid === "electric" && this.open("pole")) {
         const pole = p.def("pole").pole!.radius - 1;
         for (const q of [...p.all(gen.id), ...users]) if (!p.all("pole").some((x) => dist(x, q) < pole)) want("pole", q);
@@ -386,7 +399,7 @@ export class Brain {
       return true;
     }
     for (const part of rules.parts ?? []) {
-      if (p.s.found?.[part.id] === undefined || p.have(part.fixed) || p.lacks([{ id: part.fixed, n: 1 }]) || p.role("launchpad")[0]?.store.some((x) => x.id === part.fixed)) continue;
+      if (p.s.ended || p.s.found?.[part.id] === undefined || p.have(part.fixed) || p.lacks([{ id: part.fixed, n: 1 }]) || p.role("launchpad")[0]?.store.some((x) => x.id === part.fixed)) continue;
       return p.fetch(part.fixed, 1);
     }
     const pad = p.role("launchpad")[0];
