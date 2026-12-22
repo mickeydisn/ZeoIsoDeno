@@ -1,0 +1,52 @@
+/**
+ * What the menus (menus.ts) need from the page: the drawing of the world and the game that runs in it.
+ * Nothing here is 3D: apps/game-3d gives its scene (stage3d.ts), the iso page can give its own.
+ */
+import type { Rules } from "@iso-engine/game/types.ts";
+import type { GameSession } from "./session.ts";
+import type { Settings } from "./settings.ts";
+import type { TutorialView } from "./tutorialView.ts";
+
+/** "free": nobody plays yet. "player": in the game. "satellite": high above, from the game. */
+export type StageMode = "free" | "player" | "satellite";
+
+/** The drawing of the world. */
+export interface GameStage {
+  readonly mode: StageMode;
+  /** A change of view is going on. */
+  readonly busy: boolean;
+  /** The view turns slowly (title screen). */
+  spin: boolean;
+  /** The time stops; the view stays drawn. */
+  paused: boolean;
+  /** The name of the graphics card, to choose the first quality ("" when it is not known). */
+  gpuName(): string;
+  /** How far the world is made: `done` when the player can walk in. */
+  loading(): { ready: number; total: number; done: boolean };
+  /** Walks into the world, and out of it. */
+  play(): void;
+  leave(): void;
+  /** Lets go of the keys held down. */
+  release(): void;
+  /** The zoom of the game view, in pixels per tile. */
+  zoom(px: number): void;
+  /** Puts the player's settings into the drawing. */
+  apply(settings: Settings): void;
+}
+
+/** The game that runs in the world. */
+export interface GameHost {
+  readonly rules: Rules | null;
+  readonly session: GameSession | null;
+  readonly tutorial: TutorialView | null;
+  /** The "Tout débloqué" mode. */
+  readonly free: boolean;
+  /** A tool (build, path) is in hand. */
+  readonly hasTool: boolean;
+  worldId(): string;
+  setFree(free: boolean): void;
+  /** Puts the game away without losing it. */
+  forget(): void;
+  /** Closes the windows of the game; false when none was open. */
+  closeTop(): boolean;
+}

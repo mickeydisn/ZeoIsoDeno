@@ -1,0 +1,118 @@
+/// <reference lib="dom" />
+/** The path tool: the route drawn while the button is held (left: lay, right: erase), then asked of the rules in one go. */
+import { count } from "@iso-engine/game/inventory.ts";
+import { tileKey } from "@iso-engine/game/graph.ts";
+import { say } from "@iso-engine/game/rules.ts";
+import type { Point, Rules } from "@iso-engine/game/types.ts";
+import type { Hud } from "../../../libs/web/gameUi/hud.ts";
+import { planErase, planRoute, type Route } from "../../../libs/web/gameUi/routing.ts";
+import type { GameSession } from "../../../libs/web/gameUi/session.ts";
+import type { Works } from "./works.ts";
+
+const GOLD = 0xffd36b;
+
+export class RouteTool {
+  /** Un tracé en cours (bouton gauche : poser, bouton droit : effacer), parti de cette case. */
+  private stroke: { on: boolean; start: Point } | null = null;
+  /** R : l'autre coude. Maj tenue : la ligne droite. */
+  flip = false;
+  straight = false;
+  /** Le dernier tracé calculé (pour le poser au relâchement) et sa clé. */
+  private plan: { route: Route | null; erase: Point[]; key: string } = { route: null, erase: [], key: "" };
+
+  constructor(private works: Works) {}
+
+  /** A stroke is being drawn. */
+  get drawing(): boolean {
+    return !!this.stroke;
+  }
+
+  /** The button goes down on `tile`; the right one during a stroke undoes it. */
+  start(button: number, tile: Point | null): void {
+    if (this.stroke?.on && button === 2) return this.cancel();
+    if (!tile) return;
+    this.stroke = { on: button === 0, start: tile };
+    this.flip = false;
+  }
+
+  cancel(): void {
+    this.stroke = null;
+    this.works.showRoute(null);
+  }
+
+  /** Le monde vu par le calcul du tracé : bâtiments, chemins, sol, eau, pont. */
+  private routeWorld(rules: Rules, st: GameSession["state"]) {
+    const water = (p: Point) => this.works.groundOf([p])?.dry === false;
+    const bridge = (() => {
+      let cost: number | undefined;
+      for (const id of st.unlocks) {
+        const b = rules.unlocks.find((u) => u.id === id)?.effects.bridge;
+        if (b !== undefined) cost = Math.min(cost ?? b, b);
+      }
+      return { cost, max: rules.settings.bridgeMax ?? 16, wood: count(st.inventory, "wood") };
+    })();
+    return {
+      buildings: st.placed.map((p) => ({ id: p.id, cells: p.cells })),
+      hasPath: (p: Point) => !!st.paths[tileKey(p.x, p.y)],
+      reasonOf: (p: Point) => {
+        const r = this.works.blocked([p]);
+        return r === "water_here" ? null : r; // l'eau se compte à part : pont de rondins
+      },
+      isWater: water,
+      bridge,
+    };
+  }
+
+  /** Chaque image avec l'outil sentier : la case visée, ou le tracé entier (fantôme) tant que le bouton est tenu. */
+  update(rules: Rules, s: GameSession, hud: Hud, tile: Point | null, mx: number, my: number): void {
+    const st = s.state;
+    if (!this.stroke || !tile) {
+      this.plan = { route: null, erase: [], key: "" };
+      this.works.showRoute(null);
+      this.works.squares(tile ? [tile] : [], GOLD);
+      return hud.tip(null);
+    }
+    const world = this.routeWorld(rules, st), { start, on } = this.stroke;
+    const key = JSON.stringify([start, tile, on, this.flip, this.straight, Object.keys(st.paths).length, st.placed.length, world.bridge.wood]);
+    if (key !== this.plan.key) {
+      const input = { start, end: tile, flip: this.flip, straight: this.straight, ...world };
+      if (on) this.plan = { route: planRoute(input), erase: [], key };
+      else this.plan = { route: null, erase: planErase(input), key };
+      const r = this.plan.route;
+      this.works.showRoute({
+        good: on ? r!.tiles.filter((t) => !r!.bad.some((b) => b.tile.x === t.x && b.tile.y === t.y)) : this.plan.erase,
+        bad: on ? r!.bad.map((b) => b.tile) : [],
+        wet: on ? r!.tiles.filter((t) => world.isWater(t)) : [],
+        erase: !on,
+        links: (r?.linked ?? []).map((id) => st.placed.find((p) => p.id === id)?.cells ?? []).filter((c) => c.length),
+        on: (x, y) => !!st.paths[tileKey(x, y)],
+      });
+    }
+    const r = this.plan.route;
+    if (!r) {
+      hud.tip({ name: say(rules, "ui_route_erase", { n: this.plan.erase.length }), gives: "", hint: "", far: true, item: null }, mx, my);
+      return;
+    }
+    const names = r.linked.map((id) => rules.builds.find((b) => b.id === st.placed.find((p) => p.id === id)?.build)?.name ?? "").filter(Boolean);
+    const hint = r.bad.length ? say(rules, r.bad[0].reason, { n: rules.settings.bridgeMax }) : r.short ? say(rules, "ui_route_wood", { n: r.wood, have: world.bridge.wood }) : r.water ? say(rules, "ui_route_bridge", { n: r.wood, have: world.bridge.wood }) : r.dangling ? say(rules, "ui_route_dangling") : "";
+    hud.tip({ name: say(rules, "ui_route_cells", { n: r.tiles.length }), gives: names.length ? say(rules, "ui_route_links", { names: names.join(", ") }) : "", hint, far: !r.ok && (r.bad.length > 0 || r.short), item: null }, mx, my);
+  }
+
+  /** Le bouton est relâché : le tracé est posé d'un coup, ou refusé en disant pourquoi. */
+  end(rules: Rules, s: GameSession, hud: Hud): void {
+    const st = this.stroke, p = this.plan;
+    this.stroke = null;
+    this.works.showRoute(null);
+    this.plan = { route: null, erase: [], key: "" };
+    if (!st) return;
+    if (!st.on) {
+      if (p.erase.length) s.dispatch({ type: "path", tiles: p.erase, on: false });
+      return;
+    }
+    const r = p.route;
+    if (!r || !r.tiles.length) return;
+    if (r.bad.length) hud.message(say(rules, r.bad[0].reason, { n: rules.settings.bridgeMax }), "bad");
+    else if (r.short) hud.message(say(rules, "ui_route_wood", { n: r.wood, have: count(s.state.inventory, "wood") }), "bad");
+    else s.dispatch({ type: "path", tiles: r.tiles, on: true });
+  }
+}

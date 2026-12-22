@@ -18,7 +18,7 @@ pure code in `libs/engine/`, data in `iso-config/`, thin apps in `apps/`.
 - `libs/engine/asset/voxelEnv/`, `voxelBuilding/`: voxel models to sprites
 - `libs/engine/generator/building/recipe/`: short recipes compiled into building layouts
 - `libs/engine/world/`: top view and view math
-- `libs/3d-web/`: three.js helpers (characters, light, sky, seasons)
+- `libs/3d/`: three.js helpers (characters, light, sky, seasons)
 - `libs/server/map/`, `voxel/`: code two apps needed
 
 ## New data
@@ -27,7 +27,7 @@ pure code in `libs/engine/`, data in `iso-config/`, thin apps in `apps/`.
 
 ## Command line tools
 `apps/generator-building/tools/`, `apps/generator-map/tools/`, and the `tools/`
-folder of each new app. Browser trials: `apps/game-world3d/essai/`.
+folder of each new app. Browser trials: `apps/game-3d/essai/`.
 
 ## The 3D and the 2D
 The structure rules are in `.agent/cleaner/`. The check:

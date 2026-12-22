@@ -175,7 +175,7 @@ app.use(myAppRouter.allowedMethods());
 Standalone ports already taken: 8090 (main server), 8082 (asset-composer),
 8083 (asset-manager), 8084 (generator-building), 8085 (asset-sheet-editor),
 8086 (generator-city), 8087 (home), 8088 (generator-map), 8089 (game-world),
-8090 (generator-building-asset), 8091 (game-world3d), 8092 (asset-voxel-env),
+8090 (generator-building-asset), 8091 (game-world3d), 8095 (game-3d), 8092 (asset-voxel-env),
 8093 (asset-voxel-building), 8094 (game-rules). The next free one is 8095.
 
 ### API: `configFiles.ts`

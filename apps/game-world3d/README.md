@@ -1,20 +1,15 @@
-# 3D world (`/game-world3d/`)
+# 3D Render (`/game-world3d/`)
 
-The game in 3D: walk, harvest, build and run a village. It reads the same worlds
-as the 2D apps and plays the rules of `iso-config/game-rules/`.
+The settings of the 3D render: ground, plants, wind, mist, shadows, occlusion, colours, with a free camera over any map.
+It is not the game: the game is `apps/game-3d/`, and it uses the look saved here.
 
 ## Open it
-`deno task start`, then `/game-world3d/` (world editor) or `/game-world3d/?jeu`
-(the game alone, full window).
+`deno task start`, then `/game-world3d/`.
 
 ## Where things live
-- `web/`: the 3D scene (chunks, buildings, plants, effects); `web/game/`: the game interface
-- `web/look/`, `libs/3d-web/`: colours, light, sky, seasons, characters
-- Rules (pure): `libs/engine/game/`
-- `tests/`: `deno test -A`; `essai/`: trials in a real browser (see `essai/README.md`)
-- Notes: `.agent/AGENT.md`, `.agent/GAME.md`
+- `web/`: the page (controls on both sides, the scene in the middle)
+- `configFiles.ts`: reads and writes `iso-config/3d-render/<name>.json` (`default.json` is the one the game reads)
+- `libs/3d/renderConf.ts`: the values, their limits and the check; `iso-game/3d/render.ts`: puts them on the scene
+- `iso-game/3d/`: the scene itself, shared with the game
 
-## Tools (`tools/`)
-- `write-configs.ts`: writes `iso-config/batiments-posables/` from `web/placeableData.ts`
-  (a test checks that both stay the same).
-- `cut-icons.py`: cuts a sheet of icons on a magenta background into `libs/web/itemIconsData.ts`.
+Notes: `.agent/AGENT.md`.

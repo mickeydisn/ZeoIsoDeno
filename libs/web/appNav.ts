@@ -61,12 +61,20 @@ export const APP_LINKS: readonly AppLink[] = [
     section: "Game",
   },
   {
+    id: "game-3d",
+    icon: "🎮",
+    name: "Game 3D",
+    path: "/game-3d/",
+    hint: "The game in 3D",
+    section: "Game",
+  },
+  {
     id: "game-world3d",
     icon: "🏔️",
-    name: "3D World",
+    name: "3D Render",
     path: "/game-world3d/",
-    hint: "Create a new world and walk it in 3D",
-    section: "Game",
+    hint: "How the 3D world is drawn: ground, light, effects, with a free camera",
+    section: "Game Engine Config",
   },
   {
     id: "asset-manager",

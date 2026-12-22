@@ -65,10 +65,8 @@ moved whole to `libs/server/world/worldFiles.ts` (not split into a
 the voxel-env `GET /state` it reads, no longer the editor's save routes.
 The 7 rig files are in `libs/3d-web/character/` (all 7, also `constants.ts`
 and `types.ts`: see Step 3b). Left on purpose: `apps/game-world3d -> libs/3d-web`
-(10 imports, R16), gone when game-world3d moves to `iso-3d/` (Step 3b).
+(10 imports, R16), gone since Step 3b.
 
-Also written in `KNOWN` of `libs/tests/structure_test.ts` (on purpose, not hidden): the `three` and `libs/3d-web/look` imports of the game on top of the engine
-(`apps/game-world3d/web/game/*` and the look files). They leave in Step 3b, with the rest of game-world3d.
 check-deps: 20 → 15 links, 66 → 61 imports.
 
 ---
@@ -83,38 +81,19 @@ check-deps: 20 → 15 links, 66 → 61 imports.
 
 ---
 
-## Step 3b. Isolate the 3D (R16, R17) — owner, 19/12/2026
+## Step 3b. Isolate the 3D (R16, R17) — owner, 19/12/2026 — DONE 22/12/2026
 
-Goal: the 2D runs without the 3D. Test: delete `iso-3d/`, `libs/3d-*`,
-`iso-config/3d-*` → the 2D type-checks, starts and passes its tests.
+The owner's last word (22/12/2026) replaces the `iso-3d/`, `libs/3d-web/`, `libs/3d-engine/` idea: what only the 3D
+version needs is in a folder named `3d/` next to the common code.
 
-Facts (Haiku analysis, 19/12/2026): `three` is imported by 19 files only:
-`apps/game-world3d/web` (8), `apps/asset-voxel-rigger/web/client` (10),
-`libs/web/voxelEnvThree.ts` (1). Nothing in `iso-game/`, `libs/engine/`,
-`libs/server/`. The voxel engine (`libs/engine/asset/voxelEnv`,
-`voxelBuilding`) has no three.js and makes 2D sprite PNG → it stays 2D.
+- `libs/3d-web/` + `libs/web/voxelEnvThree.ts` → `libs/3d/`
+- `apps/game-world3d/web/*` (scene, chunks, plants, buildings...) → `iso-game/3d/`
+- the game's screen (`apps/game-world3d/web/game/*` without 3D) → `libs/web/gameUi/`, usable by an iso version
+- the game → `apps/game-3d/`; `apps/game-world3d/` keeps the render settings (`iso-config/3d-render/`)
+- `libs/tests/no_3d_test.ts`: the 2D loads nothing of the 3D. check-deps: 11 → 6 links, 82 → 23 imports.
 
-| Today | Target |
-|---|---|
-| `apps/game-world3d/` | `iso-3d/game-world3d/` (`git mv`) |
-| `game-world3d/serve.ts` imports `apps/game-world/worldFiles.ts`, `apps/asset-voxel-env/configFiles.ts` | `libs/server/world/worldRoutes.ts`, `libs/server/voxel/` (Step 2) |
-| `game-world3d/web/actors.ts` imports `iso-game/world/world.ts`, `cityEntity.ts` | through `iso-game/protocol` + `runtime` (Step 3, option A); the mapping game event → 3D actor in `iso-3d/bridge/` |
-| `game-world3d/web/flora.ts` → `iso-game/render/asset/assetUtils.ts` | `libs/engine/asset/assetFilter.ts` (Step 3) |
-| `libs/web/voxelEnvThree.ts` | `libs/3d-web/voxelEnvThree.ts` |
-| rigger `web/client/constants.ts`, `types.ts` | `libs/3d-web/character/` (done in Step 2: the rigger imports them everywhere, and a voxel editor may import only `libs/3d-web/`, R16) |
-| rigger `pose`, `presets`, `buildCharacter`, `partStyle`, `species` | `libs/3d-web/character/`; the rigger app imports them there |
-| voxel editors' 3D view (`asset-voxel-env/web/ui/stage.ts:11`, `asset-voxel-building/web/ui/stage.ts:16`, rigger `main.ts`) | keep in `apps/` (owner's choice); the three.js part is loaded by a dynamic `import()` of `libs/3d-web/`, so the editor still opens and saves if it fails |
-| `webServer.ts` mounts `game-world3d` (imports l.26, routes l.161-163) | `iso-3d/serve3d.ts` mounts the 3D routers; `webServer.ts` loads it with a dynamic import **only if the file exists** |
-| `libs/web/appNav.ts` l.56-57, 69-72: 3D links in `APP_LINKS` | the 3D links come from `iso-3d/serve3d.ts` (same mechanism as Step 7 `GET /api/apps`) |
-| `apps/game-iso/web/indexIsoThree.html`, `indexIsoThree_ref.html` (3D page, three from CDN) | **deleted** 20/12/2026 (owner's choice 19/12/2026), with its `appNav` entry |
-| `deno.json` `three`, `three/addons/` | keep; add aliases `@iso-3d/`, `@3d-engine/`, `@3d-web/` |
-| `iso-config/`: no 3D-only config today | a new config read only by the 3D goes to `iso-config/3d-<name>/` (domain `3d-<name>`) |
-| `iso-config/generator-building-recipe/catalogue.json`: `"looks": [...]` names voxel looks | voxel looks make 2D sprites → allowed (2D → 2D). Check again if a look gets 3D-only fields |
-
-Checks to add: `check-deps.ts` already has R16 (2D never imports 3D) and
-R17 (`three` only in `iso-3d/`, `libs/3d-web/`, voxel editors). Add a test
-`libs/tests/no_3d_test.ts` that type-checks `webServer.ts` and `apps/game-iso`
-with the 3D folders hidden.
+Left: the voxel editors import `libs/3d` directly (not with a dynamic `import()`); `iso-game/3d/actors.ts` uses
+`iso-game/world` directly, allowed now that both are in `iso-game/`.
 
 ---
 

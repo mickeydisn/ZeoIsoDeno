@@ -6,7 +6,7 @@
  *   deno run --allow-read .agent/cleaner/check-deps.ts -v       same, with up to 6 example files per edge
  *
  * A "module" is: libs/engine/<domain>, libs/web, libs/server, libs/tests,
- * iso-game/<layer>, iso-3d/<part>, libs/3d-engine, libs/3d-web, apps/<app>, iso-config, or a root file.
+ * libs/3d, iso-game/<layer>, iso-game/3d, apps/<app>, iso-config, or a root file.
  * The rules are the ones of SKILL-clean-structure.md, section 3.
  * Read-only: it never writes a file.
  */
@@ -43,7 +43,6 @@ function moduleOf(p: string): string {
   const sub = (x?: string) => (!x || x.includes(".") ? "(root)" : x);
   if (s[0] === "libs") return s[1] === "engine" ? `libs/engine/${sub(s[2])}` : `libs/${s[1]}`;
   if (s[0] === "iso-game") return `iso-game/${sub(s[1])}`;
-  if (s[0] === "iso-3d") return `iso-3d/${sub(s[1])}`;
   if (s[0] === "apps") return `apps/${s[1]}`;
   if (s[0] === "iso-config") return "iso-config";
   return `(root)/${s[0]}`;
@@ -51,32 +50,29 @@ function moduleOf(p: string): string {
 
 const isTest = (f: string) => /(^|\/)tests\//.test(f) || /_test\.ts$/.test(f);
 
-/** The 2D apps that may show a 3D preview, through libs/3d-web only (owner's choice, 19/12/2026). */
+/** The 2D apps that may show a 3D preview, through libs/3d only (owner's choice, 19/12/2026). */
 const VOXEL_APPS = ["apps/asset-voxel-env", "apps/asset-voxel-building", "apps/asset-voxel-rigger"];
-const is3d = (m: string) => m.startsWith("iso-3d/") || m.startsWith("libs/3d-");
+/** The pages of the 3D: the settings of the render, and the game. */
+const APPS_3D = ["apps/game-world3d", "apps/game-3d"];
+/** The 3D: what only the 3D version needs is in a `3d/` folder of libs and iso-game, and in its two pages. */
+const is3d = (m: string) => m === "libs/3d" || m === "iso-game/3d" || APPS_3D.includes(m);
 
 /** R17: where `import ... from "three"` is allowed. */
-function threeAllowed(a: string): boolean {
-  return a.startsWith("iso-3d/") || a === "libs/3d-web" || VOXEL_APPS.includes(a);
-}
+const threeAllowed = (a: string): boolean => is3d(a) || VOXEL_APPS.includes(a);
 
 /** Returns the broken rule, or null. `a`, `b` are modules; `f` the importing file. */
 function rule(a: string, b: string, f: string): string | null {
   const top = (m: string) => m.split("/")[0];
-  // R16: the 2D never needs the 3D. Only the voxel editors may use libs/3d-web (optional preview).
+  // R16: the 2D never needs the 3D. Only the voxel editors may use libs/3d (optional preview), and webServer.ts mounts its pages.
   if (is3d(b) && !is3d(a)) {
-    return VOXEL_APPS.includes(a) && b === "libs/3d-web" ? null : "R16 2D never imports 3D";
+    return (VOXEL_APPS.includes(a) && b === "libs/3d") || a === "(root)/webServer.ts" ? null : "R16 2D never imports 3D";
   }
-  // R16: inside the 3D side.
-  if (a === "libs/3d-engine" && !(b.startsWith("libs/engine/") || b === "libs/3d-engine")) return "R16 3d-engine imports libs/engine only";
-  if (a === "libs/3d-web" && !(b.startsWith("libs/engine/") || b === "libs/3d-engine" || b === "libs/web")) return "R16 3d-web imports engine, 3d-engine, web only";
-  if (top(a) === "iso-3d") {
-    if (top(b) === "apps") return "R16 iso-3d never imports a 2D app";
-    if (top(b) === "iso-game" && !["iso-game/protocol", "iso-game/runtime"].includes(b)) return "R16 iso-3d reaches the game through protocol/runtime";
-    return top(b) === "iso-config" && !isTest(f) ? "R6 no import of iso-config" : null;
-  }
-  // R1: libs/ never imports iso-game/, iso-3d/, iso-config/ or apps/.
-  if (top(a) === "libs" && ["iso-game", "iso-3d", "iso-config", "apps"].includes(top(b))) return "R1 libs is generic";
+  // R16: inside the 3D: apps -> iso-game/3d -> libs/3d -> libs/engine.
+  if (a === "libs/3d" && !b.startsWith("libs/engine/")) return "R16 libs/3d imports libs/engine only";
+  if (a === "iso-game/3d" && b === "libs/3d") return null;
+  if (APPS_3D.includes(a) && b === "iso-game/3d") return null;
+  // R1: libs/ never imports iso-game/, iso-config/ or apps/.
+  if (top(a) === "libs" && ["iso-game", "iso-config", "apps"].includes(top(b))) return "R1 libs is generic";
   // R2: libs/engine imports nothing outside libs/engine.
   if (a.startsWith("libs/engine/") && !b.startsWith("libs/engine/")) return "R2 engine is pure";
   // R3: iso-game imports only iso-game and libs/engine.
@@ -91,7 +87,7 @@ function rule(a: string, b: string, f: string): string | null {
     const gameApp = a === "apps/game-iso" || a === "apps/game-world";
     if (gameApp && ["iso-game/protocol", "iso-game/runtime"].includes(b)) return null;
     if (gameApp && isTest(f)) return null;
-    return "R5 only game-iso, game-world (and iso-3d) reach the game, through protocol/runtime";
+    return "R5 only the game pages reach the game: protocol/runtime (2D), 3d (3D)";
   }
   // R6: code never imports iso-config (it is read at run time through the config store).
   if (b === "iso-config" && !isTest(f)) return "R6 no import of iso-config";
@@ -135,7 +131,7 @@ export async function scan(): Promise<{ edges: Map<string, Set<string>>; bad: Ma
       const spec = m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5];
       if (!spec) continue;
       if (/^three(\/|$)/.test(spec) && !threeAllowed(moduleOf(f))) {
-        const k = `[R17 three.js only in iso-3d, libs/3d-web, voxel editors] ${moduleOf(f)} -> three`;
+        const k = `[R17 three.js only in 3d/, the 3D pages, voxel editors] ${moduleOf(f)} -> three`;
         if (!bad.has(k)) bad.set(k, new Set());
         bad.get(k)!.add(`${f}  =>  ${spec}`);
         continue;

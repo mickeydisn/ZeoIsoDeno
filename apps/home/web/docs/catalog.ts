@@ -330,7 +330,7 @@ export const DOC_GROUPS: DocGroup[] = [
   // ------------------------------------------------------------------ libs/web, server, 3d
   {
     id: "web",
-    title: "libs/web, libs/server, libs/3d-web",
+    title: "libs/web, libs/server, libs/3d",
     lead:
       "Shared code of the apps: browser helpers and CSS, Deno server helpers, three.js helpers. The game worker does not use them.",
     modules: [
@@ -338,7 +338,7 @@ export const DOC_GROUPS: DocGroup[] = [
         path: "libs/web",
         title: "Browser helpers",
         role: "DOM, HTTP, storage and shared panels of the apps' pages.",
-        imports: "Engine core, config, iso, asset, asset/tileIso, asset/voxelEnv, generator/map, generator/building; three (voxelEnvThree.ts).",
+        imports: "Engine core, config, iso, asset, asset/tileIso, asset/voxelEnv, generator/map, generator/building.",
         features: [
           { name: "App shell", what: "App menu (APP_LINKS: add an app here), Help checkbox, remembered sections.", where: ["libs/web/appNav.ts", "libs/web/appShell.ts"] },
           { name: "DOM and HTTP", what: "h() element builder, byId, delegate; fetchJson and error handling.", where: ["libs/web/dom.ts", "libs/web/http.ts"] },
@@ -348,8 +348,21 @@ export const DOC_GROUPS: DocGroup[] = [
           { name: "Tile iso panels", what: "Guide drawing and the Tile iso sections of the asset tools.", where: ["libs/web/tileIso/"] },
           { name: "Storage and files", what: "Undo / redo of JSON state, IndexedDB key-value, File System Access, ZIP writer.", where: ["libs/web/history.ts", "libs/web/idb.ts", "libs/web/fsAccess.ts", "libs/web/zip.ts"] },
           { name: "Shared CSS", what: "Theme tokens and the base shell / controls every app uses.", where: ["libs/web/css/theme.css", "libs/web/css/base.css"] },
-          { name: "Voxel env in three.js", what: "EnvMesh → BufferGeometry, orbit view.", where: ["libs/web/voxelEnvThree.ts"] },
           { name: "Item icons", what: "One colour and picture per game item, for the game and the rules editor.", where: ["libs/web/itemIcons.ts"] },
+        ],
+      },
+      {
+        path: "libs/web/gameUi",
+        title: "The game's screen",
+        role: "Everything the player reads and clicks, for any version of the game: no 3D here. It asks, the rules decide.",
+        imports: "Engine core, game; libs/web.",
+        features: [
+          { name: "What a page gives it", what: "GameStage (the world drawn), GameHost (the game), pictures of the buildings.", where: ["libs/web/gameUi/stage.ts", "libs/web/gameUi/buildIcons.ts"] },
+          { name: "Game in progress", what: "Clock, actions, new game, saves kept and exported, free play.", where: ["libs/web/gameUi/session.ts", "libs/web/gameUi/saves.ts", "libs/web/gameUi/freePlay.ts"] },
+          { name: "Screen and windows", what: "Bag, build list, workshops, research, journal, flows, orders.", where: ["libs/web/gameUi/hud.ts", "libs/web/gameUi/bagWindow.ts", "libs/web/gameUi/researchWindow.ts", "libs/web/gameUi/journal.ts", "libs/web/gameUi/flowsPanel.ts"] },
+          { name: "Menus and settings", what: "Title, pause, settings, the only list of the keys.", where: ["libs/web/gameUi/menus.ts", "libs/web/gameUi/settings.ts"] },
+          { name: "Building helpers", what: "Aiming, quick bar, routes of the paths, undo.", where: ["libs/web/gameUi/aim.ts", "libs/web/gameUi/hotbar.ts", "libs/web/gameUi/routing.ts", "libs/web/gameUi/undo.ts"] },
+          { name: "Tutorial, book and sound", what: "The first steps, the book of the civilisation, the sounds.", where: ["libs/web/gameUi/tutorial.ts", "libs/web/gameUi/livre.ts", "libs/web/gameUi/sound.ts"] },
         ],
       },
       {
@@ -367,17 +380,19 @@ export const DOC_GROUPS: DocGroup[] = [
         ],
       },
       {
-        path: "libs/3d-web",
+        path: "libs/3d",
         title: "3D (three.js)",
-        role: "The character rig and the look of the 3D world. Only the 3D side imports it.",
+        role: "The generic 3D: characters, light, voxel models, render config. Only the 3D side and the voxel editors import it.",
         imports: "Engine core (look/season.ts); three.",
         features: [
-          { name: "Character", what: "Build the voxel astronaut hierarchy; style parts; species (animal variants).", where: ["libs/3d-web/character/buildCharacter.ts", "libs/3d-web/character/partStyle.ts", "libs/3d-web/character/species.ts"] },
-          { name: "Poses and presets", what: "Capture, blend, mirror poses; the animation preset library.", where: ["libs/3d-web/character/pose.ts", "libs/3d-web/character/presets.ts"] },
-          { name: "Player astronaut", what: "The astronaut of the player and the cloth simulation of its fur cape.", where: ["libs/3d-web/character/astronaut.ts", "libs/3d-web/character/cape.ts"] },
-          { name: "Sculpted characters", what: "Skinned meshes made by sculpt.py (the .data.ts files), bent by the rig joints; drawing shapes by hand.", where: ["libs/3d-web/character/sculpt/load.ts", "libs/3d-web/character/sculpt/sculpt.py", "libs/3d-web/character/shapes.ts"] },
-          { name: "Light and sky", what: "Film-like light, hours of the day, sky dome, seasons and snow.", where: ["libs/3d-web/look/light.ts", "libs/3d-web/look/daylight.ts", "libs/3d-web/look/sky.ts", "libs/3d-web/look/season.ts"] },
-          { name: "Nature, fire and cloth", what: "Grass blades, leafy trees, flames and smoke, the characters' cloth material.", where: ["libs/3d-web/look/grass.ts", "libs/3d-web/look/leaves.ts", "libs/3d-web/look/fire.ts", "libs/3d-web/look/cloth.ts"] },
+          { name: "Render config", what: "How the 3D is drawn (ground, light, effects): values, limits, check.", where: ["libs/3d/renderConf.ts"] },
+          { name: "Voxel env in three.js", what: "EnvMesh → BufferGeometry, orbit view.", where: ["libs/3d/voxelEnvThree.ts"] },
+          { name: "Character", what: "Build the voxel astronaut hierarchy; style parts; species (animal variants).", where: ["libs/3d/character/buildCharacter.ts", "libs/3d/character/partStyle.ts", "libs/3d/character/species.ts"] },
+          { name: "Poses and presets", what: "Capture, blend, mirror poses; the animation preset library.", where: ["libs/3d/character/pose.ts", "libs/3d/character/presets.ts"] },
+          { name: "Player astronaut", what: "The astronaut of the player and the cloth simulation of its fur cape.", where: ["libs/3d/character/astronaut.ts", "libs/3d/character/cape.ts"] },
+          { name: "Sculpted characters", what: "Skinned meshes made by sculpt.py (the .data.ts files), bent by the rig joints; drawing shapes by hand.", where: ["libs/3d/character/sculpt/load.ts", "libs/3d/character/sculpt/sculpt.py", "libs/3d/character/shapes.ts"] },
+          { name: "Light and sky", what: "Film-like light, hours of the day, sky dome, seasons and snow.", where: ["libs/3d/look/light.ts", "libs/3d/look/daylight.ts", "libs/3d/look/sky.ts", "libs/3d/look/season.ts"] },
+          { name: "Nature, fire and cloth", what: "Grass blades, leafy trees, flames and smoke, the characters' cloth material.", where: ["libs/3d/look/grass.ts", "libs/3d/look/leaves.ts", "libs/3d/look/fire.ts", "libs/3d/look/cloth.ts"] },
         ],
       },
     ],
@@ -508,6 +523,19 @@ export const DOC_GROUPS: DocGroup[] = [
         features: [
           { name: "World", what: "World: the map and its entities.", where: ["iso-game/world/world.ts"] },
           { name: "City entities", what: "CityEntity, citizen traits and behaviours.", where: ["iso-game/world/entity/"] },
+        ],
+      },
+      {
+        path: "iso-game/3d",
+        title: "3D version",
+        role: "What only the 3D version of the game needs: it draws the world with three.js, in the page. Nothing outside 3d/ imports it.",
+        imports: "libs/3d; engine core, map, asset, generator/*; game world; three.",
+        features: [
+          { name: "Scene", what: "Free, player and satellite cameras, picking, one frame.", where: ["iso-game/3d/scene.ts", "iso-game/3d/player.ts"] },
+          { name: "World by chunks", what: "The window of chunks that follows the view, generated in workers, detail by distance.", where: ["iso-game/3d/chunks.ts", "iso-game/3d/worker.ts", "iso-game/3d/cells.ts"] },
+          { name: "Plants, buildings, characters", what: "Models of the voxel editors on the map; the town; who walks.", where: ["iso-game/3d/flora.ts", "iso-game/3d/buildings.ts", "iso-game/3d/city.ts", "iso-game/3d/actors.ts", "iso-game/3d/loadModels.ts"] },
+          { name: "Look", what: "Puts a render config on the scene; painted ground and walls, mist, shadows, colours.", where: ["iso-game/3d/render.ts", "iso-game/3d/groundFx.ts", "iso-game/3d/wallFx.ts", "iso-game/3d/effects.ts"] },
+          { name: "Placeable buildings", what: "The buildings the player can place, and what stops the player.", where: ["iso-game/3d/placeableData.ts", "iso-game/3d/placeable.ts", "iso-game/3d/solids.ts"] },
         ],
       },
     ],

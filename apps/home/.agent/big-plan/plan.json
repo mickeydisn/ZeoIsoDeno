@@ -213,7 +213,7 @@
       "scoreWhy": "Attrape les pages cassées que les autres tests ne voient pas.",
       "effort": "S",
       "why": "Les tests Deno ne voient pas les pages. Un test qui ouvre chaque app et lit la console évite les mauvaises surprises.",
-      "state": "Beaucoup de tests Deno, aucun test automatique dans le navigateur. Le jeu 3D a des scripts d'essai dans apps/game-world3d/essai, à lancer à la main.",
+      "state": "Beaucoup de tests Deno, aucun test automatique dans le navigateur. Le jeu 3D a des scripts d'essai dans apps/game-3d/essai, à lancer à la main.",
       "ideas": [
         "Le lancer avant chaque commit important."
       ],
@@ -766,7 +766,7 @@
       "nextStep": "Décider l'effet de l'hiver sur la nourriture.",
       "where": [
         "libs/engine/game/clock.ts",
-        "libs/3d-web/look/daylight.ts"
+        "libs/3d/look/daylight.ts"
       ],
       "tasks": [
         {
@@ -1004,7 +1004,7 @@
       "ideas": [],
       "nextStep": "Décider si la page 2D reçoit les règles du jeu.",
       "where": [
-        "apps/game-world3d/web/game/bagLogic.ts",
+        "libs/web/gameUi/bagLogic.ts",
         "libs/engine/game/inventory.ts",
         "iso-game/features"
       ],
@@ -1083,7 +1083,7 @@
       "nextStep": "Vérifier les règles de zone de ressource.",
       "where": [
         "libs/engine/game/building.ts",
-        "apps/game-world3d/web/game/freePlay.ts"
+        "libs/web/gameUi/freePlay.ts"
       ],
       "tasks": [
         {
@@ -1307,8 +1307,8 @@
       "ideas": [],
       "nextStep": "Faire les essais manuels de STORY_001.",
       "where": [
-        "apps/game-world3d/web/game/saves.ts",
-        "apps/game-world3d/web/game/session.ts",
+        "libs/web/gameUi/saves.ts",
+        "libs/web/gameUi/session.ts",
         "iso-game/map/persistence"
       ],
       "tasks": [
@@ -1441,7 +1441,7 @@
       "nextStep": "Attendre la décision sur la page 2D.",
       "where": [
         "libs/engine/game/clock.ts",
-        "libs/3d-web/look/daylight.ts"
+        "libs/3d/look/daylight.ts"
       ],
       "tasks": [
         {
@@ -1941,8 +1941,8 @@
       "ideas": [],
       "nextStep": "Faire l'écran d'erreur du jeu 3D.",
       "where": [
-        "apps/game-world3d/web/game/menus.ts",
-        "apps/game-world3d/web/game/settings.ts"
+        "libs/web/gameUi/menus.ts",
+        "libs/web/gameUi/settings.ts"
       ],
       "tasks": [
         {
@@ -2017,8 +2017,8 @@
       "ideas": [],
       "nextStep": "Décider si le jeu 3D a une mini-carte.",
       "where": [
-        "apps/game-world3d/web/game/hud.ts",
-        "apps/game-world3d/web/game/hotbarView.ts"
+        "libs/web/gameUi/hud.ts",
+        "libs/web/gameUi/hotbarView.ts"
       ],
       "tasks": [
         {
@@ -2070,8 +2070,8 @@
       "ideas": [],
       "nextStep": "Attendre la décision sur la page 2D (section Direction 3D).",
       "where": [
-        "apps/game-world3d/web/game/bagWindow.ts",
-        "apps/game-world3d/web/game/hotbar.ts"
+        "libs/web/gameUi/bagWindow.ts",
+        "libs/web/gameUi/hotbar.ts"
       ],
       "tasks": [
         {
@@ -2122,7 +2122,7 @@
       "ideas": [],
       "nextStep": "Ajouter le bruit des pas.",
       "where": [
-        "apps/game-world3d/web/game/sound.ts"
+        "libs/web/gameUi/sound.ts"
       ],
       "tasks": [
         {
@@ -2253,8 +2253,8 @@
       "ideas": [],
       "nextStep": "Compléter les infobulles du jeu 3D.",
       "where": [
-        "apps/game-world3d/web/game/tutorial.ts",
-        "apps/game-world3d/web/game/hud.ts"
+        "libs/web/gameUi/tutorial.ts",
+        "libs/web/gameUi/hud.ts"
       ],
       "tasks": [
         {
@@ -2341,12 +2341,12 @@
       "score": 70,
       "scoreWhy": "Une seule décision débloque toutes les sections de la page 2D.",
       "effort": "S",
-      "why": "game-world3d permet de marcher dans le monde en 3D. Deux rendus coûtent cher : il faut décider le rôle de chacun.",
-      "state": "Le choix du 20/12 est appliqué : le jeu se joue dans apps/game-world3d. Ses règles sont pures, dans libs/engine/game, sans three.js. La page 2D n'utilise pas ces règles.",
+      "why": "La page 3D permet de marcher dans le monde en 3D. Deux rendus coûtent cher : il faut décider le rôle de chacun.",
+      "state": "Le choix du 20/12 est appliqué : le jeu se joue dans apps/game-3d. Ses règles sont pures, dans libs/engine/game, sans three.js. La page 2D n'utilise pas ces règles.",
       "ideas": [],
       "nextStep": "Décider le rôle de la page 2D : jeu complet, vue simple ou outil.",
       "where": [
-        "apps/game-world3d",
+        "apps/game-3d",
         "libs/engine/game"
       ],
       "tasks": [
@@ -2370,7 +2370,7 @@
         },
         {
           "id": "base-du-jeu",
-          "title": "Faire de game-world3d la base du jeu : mêmes règles que le 2D, via le protocole",
+          "title": "Faire de la 3D la base du jeu : mêmes règles que le 2D, via le protocole",
           "state": "doing",
           "effort": "L"
         },
@@ -2394,7 +2394,7 @@
     },
     {
       "id": "isoler-la-3d",
-      "title": "Ranger la 3D à part (iso-3d/)",
+      "title": "Ranger la 3D à part (dossiers 3d/)",
       "area": "game-3d",
       "tags": [
         "quality"
@@ -2406,33 +2406,34 @@
       "score": 34,
       "scoreWhy": "Demandé par le REFACTOR-PLAN (étape 3b).",
       "effort": "M",
-      "why": "Le skill de structure veut la 3D isolée au-dessus de la 2D : iso-3d/, libs/3d-engine, libs/3d-web. La 2D doit marcher sans la 3D.",
-      "state": "libs/3d-web contient les personnages et la lumière. iso-3d/ n'existe pas. webServer.ts charge game-world3d à la demande, mais par un chemin fixe. Pas d'alias 3D ni de test « la 2D sans la 3D ».",
+      "why": "Papa veut tout ce qui ne sert qu'à la 3D dans un dossier 3d/. Le reste sert à la 2D et à la 3D.",
+      "state": "Fait le 22/12 : libs/3d (général), iso-game/3d (le rendu du jeu), deux pages (apps/game-world3d règle le rendu, apps/game-3d est le jeu). Un test vérifie que la 2D ne charge rien de la 3D.",
       "ideas": [],
-      "nextStep": "Écrire le test no_3d_test.ts.",
+      "nextStep": "Charger l'aperçu 3D des éditeurs voxel seulement quand on l'ouvre.",
       "where": [
-        "apps/game-world3d",
-        ".agent/cleaner/REFACTOR-PLAN.md"
+        "libs/3d",
+        "iso-game/3d",
+        "libs/tests/no_3d_test.ts"
       ],
       "tasks": [
         {
           "id": "character",
-          "title": "Rig des personnages dans libs/3d-web/character",
+          "title": "Personnages dans libs/3d/character",
           "state": "done",
           "where": [
-            "libs/3d-web/character"
+            "libs/3d/character"
           ]
         },
         {
           "id": "dossier",
-          "title": "Créer iso-3d/ et y déplacer game-world3d",
-          "state": "todo",
+          "title": "Mettre la 3D dans libs/3d et iso-game/3d",
+          "state": "done",
           "effort": "M"
         },
         {
           "id": "serve3d",
-          "title": "iso-3d/serve3d.ts, chargé par webServer.ts seulement s'il existe",
-          "state": "doing",
+          "title": "webServer.ts charge les pages 3D seulement si elles existent",
+          "state": "done",
           "effort": "S",
           "where": [
             "webServer.ts"
@@ -2449,25 +2450,38 @@
         },
         {
           "id": "voxelenv",
-          "title": "Déplacer libs/web/voxelEnvThree.ts vers libs/3d-web",
-          "state": "todo",
+          "title": "Déplacer voxelEnvThree.ts dans libs/3d",
+          "state": "done",
           "effort": "S",
           "where": [
-            "libs/web/voxelEnvThree.ts"
-          ],
-          "detail": "À décider : le fichier reste dans libs/web pour l'instant, où il était au départ."
-        },
-        {
-          "id": "alias",
-          "title": "Alias @iso-3d/ @3d-engine/ @3d-web/ dans deno.json",
-          "state": "todo",
-          "effort": "S"
+            "libs/3d/voxelEnvThree.ts"
+          ]
         },
         {
           "id": "no-3d-test",
           "title": "Test libs/tests/no_3d_test.ts : la 2D n'importe rien de la 3D",
+          "state": "done",
+          "effort": "S",
+          "where": [
+            "libs/tests/no_3d_test.ts"
+          ]
+        },
+        {
+          "id": "interface-commune",
+          "title": "Interface du jeu sans 3D, réutilisable en 2D",
+          "state": "done",
+          "where": [
+            "libs/web/gameUi"
+          ]
+        },
+        {
+          "id": "apercu-optionnel",
+          "title": "Aperçu 3D des éditeurs voxel chargé à la demande",
           "state": "todo",
-          "effort": "S"
+          "effort": "S",
+          "where": [
+            "apps/asset-voxel-env/web/ui/stage.ts"
+          ]
         }
       ]
     },
@@ -2489,7 +2503,7 @@
       "ideas": [],
       "nextStep": "Faire passer actors.ts par le protocole.",
       "where": [
-        "apps/game-world3d/web/actors.ts"
+        "iso-game/3d/actors.ts"
       ],
       "tasks": [
         {
@@ -2498,7 +2512,7 @@
           "state": "todo",
           "effort": "M",
           "where": [
-            "apps/game-world3d/web/actors.ts"
+            "iso-game/3d/actors.ts"
           ]
         },
         {
@@ -2507,7 +2521,7 @@
           "state": "todo",
           "effort": "S",
           "where": [
-            "apps/game-world3d/web/flora.ts"
+            "iso-game/3d/flora.ts"
           ]
         },
         {
@@ -2531,7 +2545,7 @@
       "score": 26,
       "scoreWhy": "La page du jeu est testée ; le terrain 3D ne l'est pas.",
       "effort": "S",
-      "why": "game-world3d n'a aucun test : seulement une vérification manuelle dans le navigateur.",
+      "why": "Le rendu 3D se vérifie surtout à la main dans le navigateur.",
       "state": "Le jeu 3D a 11 fichiers de tests sur ses pages et ses sauvegardes. Rien sur la conversion d'un morceau de carte ni sur la sauvegarde d'un monde.",
       "ideas": [],
       "nextStep": "Écrire un premier test sur la conversion d'un chunk.",
@@ -2565,11 +2579,11 @@
       "scoreWhy": "Le joueur voit ces défauts à chaque partie.",
       "effort": "M",
       "why": "Les personnages 3D existent mais ne sont ni sauvés, ni bien posés sur le terrain.",
-      "state": "Personnages humains et astronaute dans libs/3d-web/character. actors.ts ne gère ni les pentes ni l'eau, et les personnages ne sont pas sauvés avec le monde.",
+      "state": "Personnages humains et astronaute dans libs/3d/character. actors.ts ne gère ni les pentes ni l'eau, et les personnages ne sont pas sauvés avec le monde.",
       "ideas": [],
       "nextStep": "Coller les pieds au terrain.",
       "where": [
-        "libs/3d-web/character"
+        "libs/3d/character"
       ],
       "tasks": [
         {
@@ -2613,7 +2627,7 @@
       "ideas": [],
       "nextStep": "Mesurer une grande ville, puis découper chunks.ts.",
       "where": [
-        "apps/game-world3d/web/chunks.ts"
+        "iso-game/3d/chunks.ts"
       ],
       "tasks": [
         {
@@ -2639,7 +2653,7 @@
           "state": "todo",
           "effort": "S",
           "where": [
-            "apps/game-world3d/web/chunks.ts"
+            "iso-game/3d/chunks.ts"
           ]
         }
       ]
@@ -2867,7 +2881,7 @@
       "where": [
         "libs/engine/game/graph.ts",
         "libs/engine/game/flows.ts",
-        "apps/game-world3d/web/game/tutorial.ts"
+        "libs/web/gameUi/tutorial.ts"
       ],
       "tasks": [
         {
@@ -2937,7 +2951,7 @@
       "nextStep": "Vérifier le rôle des porteurs sur un chantier.",
       "where": [
         "libs/engine/game/building.ts",
-        "apps/game-world3d/web/game/gameView.ts"
+        "apps/game-3d/web/gameView.ts"
       ],
       "tasks": [
         {
@@ -3068,7 +3082,7 @@
       "nextStep": "Montrer un premier campement voisin sur la carte.",
       "where": [
         "libs/engine/game/objectives.ts",
-        "apps/game-world3d/web/game/livre.ts"
+        "libs/web/gameUi/livre.ts"
       ],
       "tasks": [
         {
@@ -3129,8 +3143,8 @@
       ],
       "nextStep": "Montrer la production sur la vue du dessus.",
       "where": [
-        "apps/game-world3d/web/game/flags.ts",
-        "apps/game-world3d/web/game/flowsPanel.ts"
+        "apps/game-3d/web/flags.ts",
+        "libs/web/gameUi/flowsPanel.ts"
       ],
       "tasks": [
         {
@@ -3186,7 +3200,7 @@
       ],
       "nextStep": "Ajouter le bouton de la vue satellite dans le jeu.",
       "where": [
-        "apps/game-world3d/web"
+        "iso-game/3d"
       ],
       "tasks": [
         {

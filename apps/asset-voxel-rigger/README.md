@@ -55,7 +55,7 @@ Edit `web/config/appearance.json` (or the in-app JSON panel) to change:
 - Hemisphere + directional light
 - FX: `trail` (stick swoosh color), `jet` (jetpack fog), `head` (head particles;
   `mode` is one of `HEAD_PATTERNS`), `speed` (speed trail)
-- `species` (see `libs/3d-web/character/species.ts`)
+- `species` (see `libs/3d/character/species.ts`)
 - Palette roles (`skin`, `hair`, `orange`, …)
 - Per-part color overrides (`parts`)
 
@@ -69,5 +69,5 @@ for the current preset.
 ## Constants
 
 All numeric defaults, azimuths, preset group labels, and joint UI groups live in
-`libs/3d-web/character/constants.ts`. Change them there — do not scatter magic numbers in
+`libs/3d/character/constants.ts`. Change them there — do not scatter magic numbers in
 feature modules.

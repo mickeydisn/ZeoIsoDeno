@@ -11,9 +11,9 @@ check() { # name, grep output that must be empty
 check "libs/ imports nothing from iso-game/, @iso-web or apps/" \
   "$(grep -rnE "from [\"'].*(iso-game|@iso-game|@iso-web|/apps/)" libs --include='*.ts' | grep -v '/tests/')"
 
-check "iso-game/ has no Deno.*, oak, document. or @iso-web (code, not comments)" \
-  "$(grep -rnE "Deno\.|oak|document\.|@iso-web" iso-game --include='*.ts' \
-      --exclude-dir=tests --exclude-dir=.agent | grep -vE ':[0-9]+:\s*(//|\*|/\*)')"
+check "iso-game/ (outside 3d/) has no Deno.*, oak, document., three.js or @iso-web (code, not comments)" \
+  "$(grep -rnE "Deno\.|oak|document\.|@iso-web|from [\"']three|/3d/" iso-game --include='*.ts' \
+      --exclude-dir=tests --exclude-dir=.agent --exclude-dir=3d | grep -vE ':[0-9]+:\s*(//|\*|/\*)')"
 
 check "no module global for the services (getInstance) outside persistence/ and runtime/services.ts" \
   "$(grep -rn "getInstance()" iso-game --include='*.ts' --exclude-dir=tests \
@@ -24,8 +24,8 @@ check "no relative path into iso-game/ from the apps (use @iso-game/)" \
   "$(grep -rnE "from [\"'](\.\./)+iso-game/" apps --include='*.ts' | grep -v other-tools)"
 
 # The rules written as tests: protocol border, no server code, layers.
-deno test -A iso-game/tests @iso-engine/tests iso-game/map/tests apps/game-iso/tests >/dev/null 2>&1 \
+DENO_JOBS=4 deno test -A --no-lock --parallel iso-game libs/engine/map libs/tests apps/game-iso >/dev/null 2>&1 \
   && echo "ok:   deno tests (engine, map and protocol)" \
-  || { echo "FAIL: deno test -A iso-game/tests @iso-engine/tests iso-game/map/tests apps/game-iso/tests"; fail=1; }
+  || { echo "FAIL: deno test -A --no-lock iso-game libs/engine/map libs/tests apps/game-iso"; fail=1; }
 
 exit $fail

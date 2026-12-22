@@ -20,7 +20,7 @@ import { isoColumn, svgEl } from "./iso.ts";
 
 /** Apps the hero buttons open, by id (not by their order in APP_LINKS). */
 const PLAY_ID = "game-iso";
-const PLAY_3D_ID = "game-world3d";
+const PLAY_3D_ID = "game-3d";
 /** Number keys 1..MAX_KEYS open a card. */
 const MAX_KEYS = 9;
 
@@ -35,7 +35,7 @@ const SECTION_INFO: Record<AppSection, SectionInfo> = {
   Game: {
     id: "game",
     glyph: "game",
-    lead: "The map itself: the 2D canvas game, saved worlds and the 3D world.",
+    lead: "The map itself: the 2D canvas game, saved worlds and the game in 3D.",
   },
   Asset: {
     id: "asset",
@@ -218,7 +218,7 @@ function heroButtons(): void {
     hero.append(h("a", { class: "btn primary big", href: appHref(play.path) }, "Play the map"));
     byId("topActions").append(h("a", { class: "btn primary", href: appHref(play.path) }, "Play"));
   }
-  if (play3d) hero.append(h("a", { class: "btn big", href: appHref(play3d.path) }, "Open in 3D"));
+  if (play3d) hero.append(h("a", { class: "btn big", href: appHref(play3d.path) }, "Play in 3D"));
   hero.append(
     h("a", { class: "btn big", href: "/home/docs.html" }, "Read the module docs"),
     h("a", { class: "btn big", href: "/home/big-plan.html" }, "The big plan"),

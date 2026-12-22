@@ -3,9 +3,9 @@
  */
 
 import * as THREE from "three";
-import type { AppearanceConfig } from "../../../../libs/3d-web/character/types.ts";
-import { ROLE_COLORS } from "../../../../libs/3d-web/character/constants.ts";
-import { applyStyles } from "../../../../libs/3d-web/character/partStyle.ts";
+import type { AppearanceConfig } from "../../../../libs/3d/character/types.ts";
+import { ROLE_COLORS } from "../../../../libs/3d/character/constants.ts";
+import { applyStyles } from "../../../../libs/3d/character/partStyle.ts";
 
 /** Default role → hex palette (a fresh copy each call) */
 export function defaultPalette(): Record<string, string> {

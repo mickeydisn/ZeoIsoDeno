@@ -1,0 +1,9 @@
+/**
+ * Serve the game in 3D: /game-3d/* -> apps/game-3d/web/*
+ * The page reads the rules, the maps, the models and the render config from the other apps' APIs.
+ *
+ * In webServer.ts:  app.use(game3dRouter.routes());
+ */
+import { defineWebApp } from "../../libs/server/webApp.ts";
+
+export const game3dRouter = defineWebApp(import.meta.url, { mount: "/game-3d", port: 8095 }).router;

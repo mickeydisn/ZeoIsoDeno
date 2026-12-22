@@ -1,0 +1,64 @@
+/// <reference lib="dom" />
+/** Where the thing the tutorial speaks of is: the place in the world, then on the screen. */
+// @ts-types="npm:@types/three@0.128.0"
+import * as THREE from "three";
+import { centerOf, tileKey } from "@iso-engine/game/graph.ts";
+import { harvestRuleFor } from "@iso-engine/game/rules.ts";
+import type { GameState, Point, Rules } from "@iso-engine/game/types.ts";
+import type { Scene3D } from "@iso-game/3d/scene.ts";
+import type { Guide } from "../../../libs/web/gameUi/tutorial.ts";
+import type { Aiming } from "./aiming.ts";
+
+export class GuideSpot {
+  private world: Scene3D["world"];
+  /** The nearest source of what is asked for, looked for once a second. */
+  private source: { item: string; at: number; tile: Point | null } | null = null;
+
+  constructor(private scene: Scene3D, private canvas: HTMLCanvasElement, private aiming: Aiming) {
+    this.world = scene.world;
+  }
+
+  /** Where the thing the tutorial speaks of is on the screen (above it), or null. */
+  of(g: Guide, s: GameState, rules: Rules): { x: number; y: number; width: number; height: number } | null {
+    const k = this.world.tileShift / 2;
+    let at: Point | null = null, up = 1.4;
+    if (g.place !== undefined) {
+      const p = s.placed.find((q) => q.id === g.place), c = p && centerOf(p);
+      at = c ? { x: c.x + 0.5 + k, y: c.y + 0.5 + k } : null;
+    } else if (g.item) {
+      const now = performance.now();
+      if (!this.source || this.source.item !== g.item || now - this.source.at > 1000) this.source = { item: g.item, at: now, tile: this.nearestSource(g.item, s, rules) };
+      const t = this.source.tile, plant = t && this.world.plantAt(t.x, t.y);
+      if (plant) {
+        const p = this.aiming.placeOf(plant);
+        at = { x: p.x, y: p.z };
+        up = Math.min(2.4, plant.height + 0.4);
+      }
+    }
+    if (!at) return null;
+    const cam = this.scene.camera, v = new THREE.Vector3(at.x, (this.world.groundAt(at.x, at.y)?.y ?? 0) + up, at.y).project(cam);
+    const r = this.canvas.getBoundingClientRect(), side = v.z > 1 ? -1 : 1; // behind the camera (on foot): the other way
+    return { x: ((side * v.x + 1) / 2) * r.width, y: ((1 - side * v.y) / 2) * r.height, width: r.width, height: r.height };
+  }
+
+  /** The tile of the nearest plant or rock that gives `item`, within 40 tiles of the player. */
+  private nearestSource(item: string, s: GameState, rules: Rules): Point | null {
+    const me = s.player;
+    if (!me) return null;
+    const cx = Math.floor(me.x), cy = Math.floor(me.y);
+    let best: Point | null = null, bestD = Infinity;
+    for (let r = 0; r <= 40 && r <= bestD + 1; r++) {
+      for (let i = -r; i <= r; i++) {
+        for (const [dx, dy] of [[i, -r], [i, r], [-r, i], [r, i]]) {
+          const x = cx + dx, y = cy + dy, d = Math.hypot(x + 0.5 - me.x, y + 0.5 - me.y);
+          if (d >= bestD || tileKey(x, y) in s.harvested) continue;
+          const p = this.world.plantAt(x, y);
+          if (!p || harvestRuleFor(rules, p.sheet, p.label)?.gives?.id !== item) continue;
+          best = { x, y };
+          bestD = d;
+        }
+      }
+    }
+    return best;
+  }
+}

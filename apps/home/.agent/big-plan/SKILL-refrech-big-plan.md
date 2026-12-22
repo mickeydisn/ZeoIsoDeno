@@ -37,7 +37,7 @@ whom, the layers, the 3D isolated on top of the 2D). The plan follows it:
 | `iso-game` | `iso-game/`: the 2D game engine (worker, world, map, protocol) | 1 |
 | `apps` | `apps/*` editors and generators (thin entry points) | 2 |
 | `game-iso` | `apps/game-iso`: the 2D game page, what the player sees | 2 |
-| `game-3d` | `apps/game-world3d` → `iso-3d/`, `libs/3d-*`, `iso-config/3d-*` | 3 |
+| `game-3d` | `apps/game-3d`, `apps/game-world3d`, `iso-game/3d/`, `libs/3d/`, `iso-config/3d-*` | 3 |
 | `project` | game design, structure work, tests across apps, release | — |
 
 Rules from the Cleaner that the plan must keep:
@@ -116,9 +116,9 @@ from step 2:
 > `title | done/doing/todo | paths`. Facts only, no code.
 
 Folders per area: `libs` → `libs/`; `iso-game` → `iso-game/`; `apps` →
-`apps/` except `game-iso`, `game-world3d`, `home`; `game-iso` →
-`apps/game-iso/`; `game-3d` → `apps/game-world3d/` (and `iso-3d/`, `libs/3d-*`
-if they exist); `project` → `AGENT.md`, `.agent/cleaner/`, `deno.json`,
+`apps/` except `game-iso`, `game-3d`, `game-world3d`, `home`; `game-iso` →
+`apps/game-iso/`; `game-3d` → `apps/game-3d/`, `apps/game-world3d/`, `iso-game/3d/`,
+`libs/3d/`; `project` → `AGENT.md`, `.agent/cleaner/`, `deno.json`,
 `Dockerfile`, `webServer.ts`, `git log --oneline -20`.
 
 Skip an area with no change since `gitHead` and no owner input, and say so in

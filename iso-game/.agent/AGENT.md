@@ -5,8 +5,11 @@ message handlers, the render code, the world and its entities. It has no DOM,
 no `Deno.*`, no oak and imports nothing from `apps/`. The page
 (`apps/game-iso/web/js/`) talks to it only through `protocol/`.
 
-Plan and reasons: [builder/PLAN.md](builder/PLAN.md), [builder/Review.md](builder/Review.md).
-The map model has its own notes: [../map/.agent/app-builder/AGENT.md](../map/.agent/app-builder/AGENT.md).
+Reviews and reasons: [builder/Review_01.md](builder/Review_01.md), [Review_02](builder/Review_02.md), [Review_03](builder/Review_03.md).
+
+**2D and 3D.** Everything here serves both versions of the game, except `3d/`:
+what only the 3D version needs (three.js, the page) is in that folder, and
+nothing outside it imports it (`libs/tests/no_3d_test.ts`).
 
 **Contract with `@iso-engine/`:** this folder is the *running game*: state,
 side effects, rendering, the worker. It calls the generators of `@iso-engine/`
@@ -24,7 +27,8 @@ iso-game/
   render/      canvas drawing (canvasMapDrawer, tiles, sprites, iso maths)
   world/       world.ts (World), entity/ (city entities, NPCs)
   generators/  city/ and building/: draw on the map through the actions
-  map/         the model: tiles, chunks, actions, structures, persistence
+  map/         the game's tile, its actions, the items box, persistence (the model is in libs/engine/map/)
+  3d/          the 3D version only: scene, chunks, plants, buildings, characters, player (runs in the page, not the worker)
   protocol/    message TYPES shared with the page (no code that runs)
   core/        bus/ (typed message bus); no game knowledge
   tests/       border and layer tests
@@ -42,8 +46,8 @@ may only shrink (Review_02 Phase 13).
 
 **Where the tree differs from the plan (§5.2):** `tools/` and `handlers/` are
 still top folders (not `runtime/tools/`, `runtime/input/`); there is no
-`core/utils/` (the iso maths live in `render/utils/iso/`); `world/entity/`
-holds v1 and v3 of the entities (v3 is not wired, see PLAN.md Phase 10);
+`core/utils/` (the iso maths live in `libs/engine/iso/`); `world/entity/`
+holds v1 and v3 of the entities (v3 is not wired, see Review_02);
 `runtime/context.ts` does not exist, the context type is
 `handlers/game/contexts.ts`.
 
@@ -63,7 +67,7 @@ holds v1 and v3 of the entities (v3 is not wired, see PLAN.md Phase 10);
 6. **The worker owns the game state.** The page sends intents and draws what
    it receives.
 7. **One terrain generator**: `@iso-engine/generator/map/`, reached through
-   `map/factory/mapGenerator.ts`. Its golden test is
+   `libs/engine/map/`. Its golden test is
    `map/tests/generatorParity_test.ts`.
 8. **Services come from `ctx.services`** (built by `createServices()` in
    `runtime/services.ts`). No `getInstance()` for the map model; the only
@@ -107,11 +111,11 @@ export const myFeature = defineFeature({
 then add `myFeature` to `FEATURES` in `features/index.ts`. Removing a feature is
 the same two edits.
 
-**Add a tile action.** A `*.action.ts` in `map/action/actions/<family>/`
-with `defineAction`, one line in `map/action/actions/registry.ts`, and a
+**Add a tile action.** A `*.action.ts` in `libs/engine/map/actions/actions/<family>/`
+with `defineAction`, one line in its `registry.ts`, and a
 `cmd.<name>` is generated.
 
-**Add a structure.** A `*.structure.ts` in `map/action/structures/` and
+**Add a structure.** A `*.structure.ts` in `libs/engine/map/actions/structures/` and
 one `defineStructure` line in its `registry.ts`.
 
 **Add a message from the worker to the page.** Type it in
