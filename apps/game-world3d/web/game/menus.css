@@ -201,3 +201,7 @@
 .zo-refuse { align-self: center; }
 .zo-mini { position: absolute; top: 72px; right: 12px; padding: 6px 12px; font: inherit; color: var(--zm-ink); background: var(--zm-panel); border: 1px solid var(--zm-gold); border-radius: 3px; pointer-events: auto; cursor: pointer; }
 .zm-root:not([data-mode=player]) .zo-mini, .zm-root:not([data-view=none]) .zo-mini { display: none; }
+
+.zs-keys h4 { grid-column: 1 / -1; margin: 12px 0 2px; font-size: 20px; }
+.zs-keys .zs-alert { grid-column: 1 / -1; margin: 0; padding: 8px 10px; border: 2px solid #ffb347; font-size: 18px; }
+.zs-keys .zs-note { grid-column: 1 / -1; }
