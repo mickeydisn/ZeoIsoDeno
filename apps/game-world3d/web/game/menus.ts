@@ -8,6 +8,7 @@
  * (pour les scripts d'essai) ; sans `?jeu` = la page de l'éditeur, qui garde seulement la touche T et les touches choisies.
  * Les écrans montrent et demandent : le jeu lui-même reste dans gameView.ts.
  */
+import { FPS_LIMITS } from "../pace.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
 import type { Scene3D } from "../scene.ts";
@@ -20,7 +21,7 @@ import { ResearchUi } from "./researchWindow.ts";
 import { saveKey } from "./session.ts";
 import { AUTO_SLOTS, autoKey, checkSave, FILE_MAX, fileName, listAuto } from "./saves.ts";
 import {
-  ACTIONS, defaultSettings, describeQuality, keyLabel, keyTranslator, keyWarnings, LIMITS, loadSettings, QUALITIES, type Quality,
+  ACTIONS, autoQuality, defaultSettings, describeQuality, keyLabel, keyTranslator, keyWarnings, LIMITS, loadSettings, QUALITIES, type Quality, SETTINGS_KEY,
   saveSettings, type Settings,
 } from "./settings.ts";
 import { listenToPage, sound } from "./sound.ts";
@@ -52,6 +53,8 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
   document.head.append(h("link", { rel: "stylesheet", href: new URL("./game/menus.css", document.baseURI).href }));
 
   let settings = loadSettings(store).settings;
+  // premier lancement : la qualité suit la carte graphique
+  if (store.getItem(SETTINGS_KEY) === null) settings.quality = autoQuality(scene.gpuName());
   let translate = keyTranslator(settings.keys);
   let layout: { get(code: string): string | undefined } | undefined;
   (navigator as unknown as { keyboard?: { getLayoutMap(): Promise<typeof layout> } }).keyboard?.getLayoutMap().then((m) => {
@@ -415,6 +418,14 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
         draw();
       } }, q[0].toUpperCase() + q.slice(1))));
     draw();
+    const rate = h("div", { class: "zs-seg", attrs: { role: "group", "aria-label": "Images par seconde" } });
+    const drawRate = () => rate.replaceChildren(...FPS_LIMITS.map((f) =>
+      h("button", { type: "button", class: `zm-btn small${f === settings.fps ? " on" : ""}`, attrs: { "aria-pressed": String(f === settings.fps) }, onclick: () => {
+        settings = { ...settings, fps: f };
+        commit();
+        drawRate();
+      } }, f ? String(f) : "Sans limite")));
+    drawRate();
     const note = h("p", { class: "zs-note ok", role: "status" });
     drawKeys();
     return [
@@ -422,6 +433,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
       h("div", { class: "zs-scroll" },
         h("h3", {}, "Image"),
         h("div", { class: "zs-row" }, h("label", {}, "Qualité"), seg, desc),
+        h("div", { class: "zs-row" }, h("label", {}, "Images par seconde"), rate, h("p", { class: "zs-note" }, "Une limite fait moins chauffer l'ordinateur. Le jeu va à la même vitesse.")),
         slider("Luminosité", "brightness", (v) => `${Math.round(v * 100)} %`),
         h("h3", {}, "Confort"),
         slider("Taille des textes et des boutons", "textScale", (v) => `${Math.round(v * 100)} %`),

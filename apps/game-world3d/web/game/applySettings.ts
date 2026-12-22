@@ -17,6 +17,7 @@ const MOUSE = 25;
  */
 export function applySettings(s: Settings, scene: Scene3D, all: boolean): void {
   document.documentElement.style.setProperty("--zt", String(s.textScale));
+  scene.fpsLimit = s.fps;
   scene.player.top.speed = s.cameraSpeed;
   scene.player.opts.sensitivity = MOUSE * s.cameraSpeed;
   if (!all) return;

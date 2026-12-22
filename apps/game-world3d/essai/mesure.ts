@@ -34,6 +34,7 @@ try {
     w.world.budget = plants;
     w.setSharpness(sharp);
     w.sharpness = () => {};
+    w.fpsLimit = 0; // measured without the frame limit
     g.__t = {};
     const time = (o: any, name: string, label: string) => {
       const f = o[name].bind(o);
