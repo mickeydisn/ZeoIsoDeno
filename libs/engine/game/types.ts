@@ -660,6 +660,8 @@ export interface GameState extends WorldState, LifeState {
   seen: string[];
   /** The village is fed until this game time (see the effect `fed`). */
   fedUntil?: number;
+  /** The last meal had to take food that a workshop or the rocket was waiting for. */
+  famine?: true;
   /** Plants a nursery put in the ground: "x,y" -> { game time they are grown, what they are }. Wild plants are not here. */
   planted?: Record<string, { t: number; sheet: string; label: string }>;
   /**

@@ -64,10 +64,12 @@ export function needsFactor(s: GameState, rules: Rules): number {
 }
 
 /** The text codes of what is missing (empty: all is well). */
-export function needsWhy(s: GameState): ("need_food" | "need_sleep" | "need_warmth")[] {
+export function needsWhy(s: GameState): ("famine" | "need_food" | "need_sleep" | "need_warmth")[] {
+  const out: ("famine" | "need_food" | "need_sleep" | "need_warmth")[] = s.famine ? ["famine"] : [];
   const n = s.needs;
-  if (!n) return [];
-  return ([["food", "need_food"], ["sleep", "need_sleep"], ["warmth", "need_warmth"]] as const).filter(([k]) => n[k] < 1).map(([, code]) => code);
+  if (!n) return out;
+  for (const [k, code] of [["food", "need_food"], ["sleep", "need_sleep"], ["warmth", "need_warmth"]] as const) if (n[k] < 1) out.push(code);
+  return out;
 }
 
 export function stepNeeds(c: Ctx) {

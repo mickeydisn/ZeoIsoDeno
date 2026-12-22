@@ -252,6 +252,7 @@ export function parse(text: string): { state: GameState | null; problems: string
     studies: strings(r.studies, "studies").filter((u, i, all) => all.indexOf(u) === i),
     seen: strings(r.seen, "seen"),
     ...(isNum(r.fedUntil) ? { fedUntil: r.fedUntil } : {}),
+    ...(r.famine === true ? { famine: true as const } : {}),
     ...(isObject(r.planted) ? { planted } : {}),
     ...(isObject(r.traffic) ? { traffic } : {}),
     ...(Array.isArray(r.trips) ? { trips } : {}),
