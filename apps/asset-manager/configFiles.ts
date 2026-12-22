@@ -35,6 +35,7 @@ import type { DrawingDomain } from "@iso-engine/generator/building/assets/usage.
 import { renameAssetLabel } from "@iso-engine/generator/building/assets/rename.ts";
 import { animFileIndex, isAnimFolder } from "@iso-engine/asset/animFolder.ts";
 import type { SheetInfo } from "@iso-engine/asset/manager/types.ts";
+import { removeAssetConfig, writeAssetConfig } from "../../libs/server/assetWrites.ts";
 
 export const API = "/asset-manager/api";
 
@@ -121,7 +122,7 @@ export function addConfigRoutes(router: Router): void {
       return fail(ctx, 400, `invalid JSON: ${(e as Error).message}`);
     }
     try {
-      await configStore.write("asset-manager", conf.name, config, {
+      await writeAssetConfig("asset-manager", conf.name, config, {
         create: ctx.request.url.searchParams.has("new"),
         by: writerOf(ctx),
       });
@@ -153,7 +154,7 @@ export function addConfigRoutes(router: Router): void {
     const conf = confParam(ctx);
     if (!conf) return;
     try {
-      await configStore.remove("asset-manager", conf.name, {
+      await removeAssetConfig("asset-manager", conf.name, {
         by: writerOf(ctx),
       });
       ctx.response.body = { deleted: conf.name };

@@ -52,6 +52,7 @@ import {
 import { summarize } from "@iso-engine/asset/composer/summary.ts";
 import { cleanRel } from "@iso-engine/core/path.ts";
 import type { ServerState, SheetFile, SourceDir } from "./web/types.ts";
+import { writeAssetConfig } from "../../libs/server/assetWrites.ts";
 
 export const API = "/asset-sheet-editor/api";
 export const GEN_ABS = pathFrom(
@@ -292,7 +293,10 @@ export async function renameSheet(
       error: `could not rename: ${(error as Error).message}`,
     };
   }
-  for (const w of writes) await store.write(w.domain, w.name, w.value, { by });
+  for (const w of writes) {
+    if (w.domain === "asset-composer") await writeAssetConfig(w.domain, w.name, w.value, { by }, store);
+    else await store.write(w.domain, w.name, w.value, { by });
+  }
   return {
     files: moves.map(([a, b]) =>
       `${ASSET_GEN_DIRECTORY_PATH}/${dir}/${a} -> ${b}`

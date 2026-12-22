@@ -15,6 +15,7 @@ import { configStore } from "../../libs/server/config/index.ts";
 import type { TypeAssetGroupConfig } from "../../libs/engine/asset/manager/types.ts";
 import { animFileIndex } from "../../libs/engine/asset/animFolder.ts";
 import { defineWebApp } from "../../libs/server/webApp.ts";
+import { writeAssetConfig } from "../../libs/server/assetWrites.ts";
 
 export const VOXEL_RIGGER_MOUNT = "/asset-voxel-rigger";
 const RENDER_DIR = `${Deno.cwd()}/${ASSET_DIRECTORY_PATH}/perso-render`;
@@ -77,7 +78,7 @@ const saveRender = async (context: Context) => {
     const images = (config.images ?? []).filter((i) => i.file !== file);
     images.push({ file, label: `${RENDER_FOLDER}_${safe(animation)}` });
     images.sort((a, b) => animFileIndex(a.file!) - animFileIndex(b.file!));
-    await configStore.write("asset-manager", name, { ...config, images });
+    await writeAssetConfig("asset-manager", name, { ...config, images });
 
     context.response.status = 200;
     context.response.body = { saved: `${dir}/${file}`, config: name };
