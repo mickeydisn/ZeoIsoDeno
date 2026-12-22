@@ -11,6 +11,7 @@
  *    message each, at the clicked tile.
  */
 import { msgToWorker } from "@iso-game/protocol/toWorker.ts";
+import { hexToRgb as parseHex, rgbToHex } from "../../../libs/engine/core/color.ts";
 
 export type ToolId =
   | "select"
@@ -88,15 +89,9 @@ export function toolForKey(key: string): ToolId | null {
 }
 
 /** "#rrggbb" to [r, g, b]; anything else gives red. */
-export function hexToRgb(hex: string): [number, number, number] {
-  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());
-  return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [255, 0, 0];
-}
+export const hexToRgb = (hex: string): [number, number, number] => parseHex(hex) ?? [255, 0, 0];
 
-/** [r, g, b] to "#rrggbb" (each value rounded and kept in 0..255). */
-export function rgbToHex(c: ArrayLike<number>): string {
-  return "#" + [0, 1, 2].map((i) => Math.max(0, Math.min(255, Math.round(c[i] ?? 0))).toString(16).padStart(2, "0")).join("");
-}
+export { rgbToHex };
 
 /** The seed typed by the user: a whole number, or undefined (random city). */
 export function parseSeed(text: string): number | undefined {

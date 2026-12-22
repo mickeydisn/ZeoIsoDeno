@@ -92,7 +92,7 @@ Deno.test("touches : une touche prise deux fois avertit les deux actions ; une t
   const w = keyWarnings(keys);
   assert(w.courir.includes("Liste des bâtiments") && w.construire.includes("Courir"));
   const pris = keyWarnings({ ...defaultKeys(), courir: "KeyM" });
-  assert(pris.courir.includes("réservée à la carte"));
+  assert(pris.courir.includes("Carte")); // M is a normal, changeable key of the map now
   assertEquals(keyWarnings({ ...defaultKeys(), courir: "Digit3" }).courir.includes("3"), true);
 });
 
@@ -114,10 +114,10 @@ Deno.test("menus: the chosen key does the action, Ctrl shortcuts are read by the
   assertEquals(capture("annuler", { code: "ControlLeft", key: "Control", ctrlKey: true }), null);
   assertEquals(capture("annuler", { code: "KeyU", key: "u", ctrlKey: true }), { code: "Ctrl+u" });
   assertEquals(capture("sac", { code: "KeyI", key: "i" }), { code: "KeyI" });
-  for (const c of ["KeyM", "Escape", "F5", "ControlLeft", "AltLeft", "ArrowUp", "Ctrl+w"]) assertEquals(refusal(c) !== "", true, c);
+  for (const c of ["Escape", "F5", "ControlLeft", "AltLeft", "ArrowUp", "Ctrl+w"]) assertEquals(refusal(c) !== "", true, c);
   for (const a of ACTIONS) assertEquals(refusal(a.code), "", a.id);
   // settings kept from before are read again; a key that can no longer be taken goes back to the first one
-  const old = normalizeSettings({ keys: { sac: "KeyI", courir: "KeyM" } });
+  const old = normalizeSettings({ keys: { sac: "KeyI", courir: "Escape" } });
   assertEquals([old.keys.sac, old.keys.courir, old.keys.pipette], ["KeyI", "ShiftLeft", "KeyQ"]);
 });
 

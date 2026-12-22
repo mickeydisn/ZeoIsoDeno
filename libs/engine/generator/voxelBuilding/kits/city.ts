@@ -5,8 +5,8 @@
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import { tileRoof, timberHouse } from "./bourg.ts";
 import { rock, rod } from "./camp.ts";
-import { barrel, box, cyl, ground, post, smoke, trestle } from "./hameau_outils.ts";
-import { type AgePiece, stock, stoneBlock } from "./age_tools.ts";
+import { barrel, box, cyl, ground, post, smoke, trestle } from "./hameauOutils.ts";
+import { type AgePiece, stock, stoneBlock } from "./ageTools.ts";
 
 /** Paper mill: a big round vat of white pulp, a screw press, white sheets drying on long racks. */
 const papeterie: AgePiece = (rng, _hr, fill) => {

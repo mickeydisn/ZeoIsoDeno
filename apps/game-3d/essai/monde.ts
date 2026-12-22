@@ -1,7 +1,7 @@
 /**
  * The new things of the 3D world, on pictures to look at: weather, night lights,
  * vehicles and belts, fog of war, the view from the sky, the rocket's launch.
- * deno run -A --config <worktree>/deno.json monde.ts <port> <shots folder>
+ * deno run -A --config <worktree>/deno.json monde.ts <port> <shots folder> world|launch   (two parts, each under 4 minutes)
  */
 import { checker, launch, wait } from "./lib.ts";
 
@@ -26,6 +26,7 @@ try {
   };
   // the game's own feed would write over what the trial sets
   await p.evaluate(() => ((globalThis as any).__jeu.network.update = () => {}));
+  if (part !== "launch") {
   // vehicles, belts, rails and wires round the player
   await run(`const c = w.player.pos;
     const at = (dx, dz) => ({ x: c.x + dx, z: c.z + dz, y: w.world.groundAt(c.x + dx, c.z + dz)?.y ?? c.y });
@@ -40,7 +41,7 @@ try {
   }
   await run(`w.setWeather("clear"); w.setClock(23, 1); w.__clock = w.setClock; w.setClock = () => {};`);
   await shot("night");
-  await run(`w.__clock.call(w, 13, 1); const c = w.player.pos; w.setFogOfWar((x, y) => Math.hypot(x - c.x, y - c.z) < 22);`);
+  await run(`w.__clock.call(w, 13, 1); const c = w.player.pos; w.setFogOfWar((x, y) => Math.hypot(x - c.x, y - c.z) < 90);`);
   await p.keyboard.press("KeyG");
   await shot("sky-fog");
   check("the key goes to the view from the sky", await run("return w.mode") === "satellite", await run("return w.mode"));
@@ -57,19 +58,35 @@ try {
     }
     w.__shore = best; if (best) { w.controls.target.set(best.x, best.y, best.z); w.camera.position.set(best.x + 9, best.y + 9, best.z + 9); }`);
   await shot("water");
-  await run(`const t = w.controls.target, at = t.clone();
-    const rocket = new (w.world.group.constructor)(); w.__rocket = rocket; rocket.position.copy(at); w.scene.add(rocket);
-    w.camera.position.set(at.x + 18, at.y + 12, at.z + 18); w.launch.start(at, rocket);`);
-  await shot("launch-countdown", 4500);
+  }
+  if (part !== "world") {
+  // the rocket leaves a real pad, in a small town
+  await run(`w.play();`);
+  await wait(4000);
+  await p.evaluate(() => {
+    const g = globalThis as any, s = g.__jeu.session.state, X = Math.floor(s.player.x), Y = Math.floor(s.player.y);
+    const add = (id: number, build: string, x: number, y: number, side: number) => s.placed.push({ id, build, x, y, r: 0, cells: Array.from({ length: side * side }, (_, i) => ({ x: x + i % side, y: y + Math.floor(i / side) })), progress: 1, built: true, store: [], input: [], worker: null, supply: null });
+    add(900, "launchpad", X - 6, Y - 9, 5);
+    const homes = g.__jeu.rules.builds.filter((d: any) => d.houses).slice(-3).map((d: any) => d.id);
+    for (let i = 0; i < 14; i++) add(901 + i, homes[i % homes.length], X - 14 + (i % 7) * 4, Y + (i < 7 ? 3 : 8), 2);
+  });
+  await shot("pad-town", 5000);
+  await p.evaluate(() => { const g = (globalThis as any).__jeu; g.network.events([{ type: "launching", seconds: 5 }], g.session.state, g.rules); });
+  await shot("launch-countdown", 4600);
   await shot("launch-climb", 4500);
-  await p.waitForFunction(() => !(globalThis as any).__w3d.launch.running, { timeout: 40000 }).catch(() => {});
+  await shot("launch-sky", 4000);
+  await p.waitForFunction(() => !(globalThis as any).__w3d.launch.running, { timeout: 60000 }).catch(() => {});
   check("the launch ends", !(await run("return w.launch.running")));
+  await shot("launch-back", 1500);
+  await run(`w.leave();`);
+  await wait(3000);
   // far view: the chunks are merged
   await run(`w.satellite();`);
   await wait(25000);
   const far = await run("return { merged: w.world.fusion.stats(), calls: w.renderer.info.render.calls }");
   await shot("far");
   check("far chunks merged", (far as any).merged.chunks > 0, far);
+  }
 } finally {
   await b.close();
 }

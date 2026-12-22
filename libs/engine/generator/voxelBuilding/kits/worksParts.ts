@@ -3,15 +3,18 @@
  * wheels, pipes, tanks, lattice masts, and the archetype made of named pieces.
  * Frame of a piece: x east, y south (the front), z up, origin at the footprint's centre.
  */
-import { pick, subRng } from "../../../asset/voxelEnv/params.ts";
+import { hashName, pick, subRng } from "../../../asset/voxelEnv/params.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree, TileShape } from "../types.ts";
 import { rock, rod } from "./camp.ts";
-import { box, clamp01, cyl, mirrored, smoke, type Rng } from "./hameau_outils.ts";
+import { earthHull } from "./dessinOutils.ts";
+import { variantOfSeed } from "./hameau.ts";
+import { box, clamp01, cyl, mirrored, smoke, type Rng } from "./hameauOutils.ts";
+import { shadeHollows } from "./rustique.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
-import { WORKS_MATERIALS, WORKS_PALETTE } from "./works_palette.ts";
+import { WORKS_MATERIALS, WORKS_PALETTE } from "./worksPalette.ts";
 
-export { box, cyl, moved, post, smoke, turned, type Rng } from "./hameau_outils.ts";
+export { box, cyl, moved, post, smoke, turned, type Rng } from "./hameauOutils.ts";
 export { rock, rod } from "./camp.ts";
 
 /** A piece: the drawing's random, the output heap's random, the fill 0..1. */
@@ -29,9 +32,9 @@ export function pieceArchetype(id: string, label: string, pieces: Record<string,
     generate(params: ParamTree, _shape: TileShape, ctx: KitContext): Primitive[] {
       const make = pieces[String(params.piece)] ?? pieces[names[0]];
       const fill = clamp01(pick(params.fill, subRng(ctx.seed, "fill"), 60) / 100);
-      const prims = make(subRng(ctx.seed, id), subRng(1, `${id}-heap`), fill);
-      const v = mirror ? ((ctx.seed % 3) + 3) % 3 : 0;
-      return v === 1 ? mirrored(prims, "x") : prims;
+      // the common shading of the buildings: hollows darker, crests lighter
+      const prims = shadeHollows(make(subRng(ctx.seed, id), subRng(1, `${id}-heap`), fill));
+      return mirror && variantOfSeed(ctx.seed) === 1 ? mirrored(prims, "x") : prims;
     },
   };
 }
@@ -41,8 +44,42 @@ export function heaped(n: number, fill: number, item: (i: number) => Primitive[]
   return Array.from({ length: Math.ceil(fill * n) }, (_, i) => item(i)).flat();
 }
 
-/** The paved yard under a building of `w` cells. */
-export const yard = (w: number, role = "paving", h = 0.035): Primitive => box(role, w - 0.1, w - 0.1, h, 0, 0, 0);
+/**
+ * The ground under a building of `w` cells: never a square slab, an uneven patch of beaten earth,
+ * ballast, setts or worn concrete (`role`), edged with clods, and grass in the joints of the concrete.
+ */
+export function yard(w: number, role = "paving", h = 0.022): Primitive[] {
+  const rnd = subRng(hashName(role) + w, "yard"), half = w / 2, out: Primitive[] = [], n = 17, turn = rnd() * 6.28;
+  // a rounded square with an uneven rim: one convex slab
+  const planes: [number, number, number, number][] = [[0, 0, 1, h], [0, 0, -1, 0]];
+  for (let i = 0; i < n; i++) {
+    const a = turn + ((i + (rnd() - 0.5) * 0.5) * Math.PI * 2) / n, c = Math.cos(a), s = Math.sin(a);
+    const support = half * Math.pow(Math.abs(c) ** (4 / 3) + Math.abs(s) ** (4 / 3), 3 / 4);
+    planes.push([c, s, 0, support * (0.85 + 0.09 * rnd())]);
+  }
+  // never past the footprint, whatever the rim does
+  planes.push([1, 0, 0, half - 0.03], [-1, 0, 0, half - 0.03], [0, 1, 0, half - 0.03], [0, -1, 0, half - 0.03]);
+  out.push({ shape: "hull", planes, role, pos: [0, 0, 0] });
+  // a few patches of another ground on it
+  for (let i = 0; i < w; i++) {
+    const r = half * (0.2 + 0.18 * rnd()), x = (rnd() - 0.5) * (w - 2.6 * r), y = (rnd() - 0.5) * (w - 2.6 * r);
+    out.push({ ...earthHull(role === "concrete" || role === "concreteB" || role === "paving" ? "gravel" : "earth", r, r * 0.8, 0.003 + 0.001 * i, 0, 7 + i + w), pos: [x, y, h - 0.001] });
+  }
+  // loose stones and tufts round the rim
+  const green = role !== "asphalt" && role !== "earth";
+  for (let i = 0; i < 6 + w * 3; i++) {
+    const a = rnd() * 6.28, d = half * (0.86 + 0.06 * rnd()), k = 0.03 + 0.03 * rnd();
+    const x = Math.max(-half + 0.1, Math.min(half - 0.1, d * Math.cos(a) * 1.12)), y = Math.max(-half + 0.1, Math.min(half - 0.1, d * Math.sin(a) * 1.12));
+    if (i % 2) out.push({ shape: "lathe", sides: 4, role: green ? "grass" : "straw", pos: [x, y, 0], profile: [[k, 0], [0, k * 2.4]] });
+    else out.push(rock(role === "earth" ? "earthDark" : "stone", x, y, k * 0.3, k * 1.2, k, k * 0.6, rnd, 0.2, 0));
+  }
+  return out;
+}
+
+/** A crate with its lid and a small barrel: the things left by a door. */
+export const clutter = (x: number, y: number): Primitive[] => [
+  ...crate(x, y, 0.02, 0.15, "plankPale"), cyl("wood", 0.06, 0.15, x + 0.17, y + 0.02, 0.02, 8), cyl("iron", 0.064, 0.015, x + 0.17, y + 0.02, 0.11, 8),
+];
 
 /** A gable roof (ridge along x) over an sx x sy box whose top is z. */
 export function gableRoof(cx: number, cy: number, z: number, sx: number, sy: number, H: number, role = "slate", ridge = "slateB"): Primitive[] {
@@ -92,6 +129,10 @@ export function hall(cx: number, cy: number, sx: number, sy: number, h: number, 
     if (sx > 0.9) out.push(...windows(cx - sx / 2 + 0.05, cx - 0.22, front, zw, Math.ceil(n / 2), 0.14, wh), ...windows(cx + 0.22, cx + sx / 2 - 0.05, front, zw, Math.ceil(n / 2), 0.14, wh));
   } else out.push(...windows(cx - sx / 2 + 0.05, cx + sx / 2 - 0.05, front, zw, n, 0.16, wh));
   for (const s of [-1, 1]) out.push(box("dark", 0.03, 0.2, wh, cx + s * (sx / 2 + 0.005), cy, zw));
+  // the small things of life: a lamp over the door, a drain pipe, crates against the wall
+  if (door) out.push(box("iron", 0.03, 0.12, 0.03, cx + 0.22, front + 0.05, h * 0.72), box("lamp", 0.07, 0.07, 0.08, cx + 0.22, front + 0.11, h * 0.72 - 0.07), box("stone", 0.44, 0.16, 0.05, cx, front + 0.09, 0));
+  out.push(cyl("ironB", 0.022, h, cx - sx / 2 + 0.03, front + 0.03, 0, 6));
+  if (sx > 1.1) out.push(...clutter(cx + sx / 2 - 0.3, front + 0.1));
   const roof = o.roof ?? "gable", z = h + 0.05;
   if (roof === "gable") out.push(...gableRoof(cx, cy, z, sx, sy, o.rise ?? sy * 0.32));
   if (roof === "glass") out.push(...glassRoof(cx, cy, z, sx, sy, o.rise ?? sy * 0.32));
@@ -108,6 +149,9 @@ export function chimney(x: number, y: number, h: number, rng: Rng, r = 0.13, puf
     ...smoke(x, y, h + 0.2, puffs, rng, r * 0.75),
   ];
 }
+
+/** Tags primitives as a moving part (see MOVING): the page turns them as one piece. */
+export const part = (n: number, prims: Primitive[]): Primitive[] => prims.map((p) => ({ ...p, part: n }));
 
 /** A gear lying flat: rim, teeth, hub. */
 export function gear(x: number, y: number, z: number, r: number, teeth: number, role: string, h = 0.1, turn = 0): Primitive[] {

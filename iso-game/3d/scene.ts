@@ -103,6 +103,8 @@ export class Scene3D {
 
   constructor(private host: HTMLElement) {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    // asking a shader for its errors waits for the graphics card: seconds of freeze when a town appears
+    this.renderer.debug.checkShaderErrors = false;
     addWallTexture(this.realMaterial);
     host.appendChild(this.renderer.domElement);
     this.scene.background = new THREE.Color(SKY);
@@ -171,7 +173,7 @@ export class Scene3D {
       this.grass.feet(this.mode === "player" ? this.player.pos : HIGH);
       // through the long lens of the view from above, blades would only be specks
       this.grass.update(this.world, this.controls.target, this.camera.fov < 35 ? Infinity : this.camera.position.distanceTo(this.controls.target), now);
-      if (this.launch.running) this.launch.update(dt, this.camera, this.controls.target);
+      this.filmLaunch(dt);
       this.effects.render();
     });
   }
@@ -216,6 +218,16 @@ export class Scene3D {
     seasonLook(Math.floor(k.season), k.season - Math.floor(k.season));
     this.fall.update(this.controls.target, this.camera.position.distanceTo(this.controls.target), now, this.mode === "player" ? this.player.pos : null);
   }
+  /** The camera of the free view, kept while the launch borrows it. */
+  private launchBase: THREE.Vector3 | null = null;
+
+  private filmLaunch(dt: number): void {
+    if (!this.launch.running) return void (this.launchBase = null);
+    // the player's camera is placed again each frame; the free view's one is remembered
+    const from = this.mode === "player" ? this.camera.position.clone() : (this.launchBase ??= this.camera.position.clone());
+    this.launch.update(dt, this.camera, from, this.controls.target);
+  }
+
   /** The weather of the view, `power` from 0 to 1 (the rules will call it). */
   setWeather(kind: WeatherKind, power = 1): void {
     this.weather.set(kind, power);
@@ -239,8 +251,16 @@ export class Scene3D {
     this.weather.tint(sky);
     this.weather.tint(this.fog.color);
     const dark = this.launch.dark;
-    sky.multiplyScalar(1 - 0.85 * dark);
-    this.skyDome.mesh.visible = dark < 0.5 && this.weather.haze() > 0.6;
+    // the clouds of the unknown step aside for the launch: the sky is the show
+    const veiled = this.fogOfWar.active && !this.launch.running;
+    if (dark > 0) {
+      // up to space: the sky goes deep blue and the stars come
+      const deep = (c: number) => new THREE.Color(c);
+      sky.lerp(deep(0x0a1026), dark);
+      this.fog.color.lerp(deep(0x1a2448), dark);
+      this.skyDome.setColors(deep(0x1a2448).lerp(deep(HORIZON), 1 - dark), deep(0x0c1433).lerp(deep(0x9fc0dc), 1 - dark), deep(0x02030a).lerp(deep(0x4a7fb5), 1 - dark), deep(0x8899bb), dark);
+    }
+    this.skyDome.mesh.visible = this.weather.haze() > 0.6 && !veiled;
     const haze = this.weather.haze();
     if (haze < 1) {
       // in thick fog the haze starts near the one who looks
@@ -249,6 +269,12 @@ export class Scene3D {
       this.fog.far += (dist + 45 - this.fog.far) * t;
     }
     this.lights.update(WALL_NIGHT.value);
+    if (this.launch.running) this.fogOfWar.mesh.visible = false;
+    else if (veiled) {
+      // the unknown, the void round the map and the sky are one mist
+      this.fogOfWar.color.copy(this.fog.color).lerp(new THREE.Color(0xdde4ec), 0.55).multiplyScalar(1 - 0.75 * WALL_NIGHT.value);
+      sky.copy(this.fogOfWar.color);
+    }
     this.fogOfWar.update(this.controls.target, this.world.top(this.world.centre?.lvl[0] ?? 0), dist, now);
   }
 

@@ -8,6 +8,7 @@ import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
 import { reduce } from "@iso-engine/game/state.ts";
+import { weatherAt } from "@iso-engine/game/weather.ts";
 import type { GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
 import { Bot } from "./bot.ts";
 import { playFirstGame } from "./game1.ts";
@@ -52,4 +53,23 @@ Deno.test("reload: saves made all along the robot's games give the same game", a
   const step = Math.max(1, Math.floor(moments.length / 12));
   for (let i = 0; i < moments.length; i += step) same(moments[i], rules, bot.view, `moment ${i}, ${moments[i].time.toFixed(0)} s`);
   same(moments.at(-1)!, rules, bot.view, "the end");
+});
+
+Deno.test("reload: in bad weather, with a second town founded", async () => {
+  const { rules } = checkRules(JSON.parse(await readGameText()));
+  const bot = playFirstGame(rules);
+  playAge2(bot);
+  const s = structuredClone(bot.s);
+  s.age = 5;
+  s.unlocks.push(...rules.unlocks.filter((u) => u.effects.towns).map((u) => u.id));
+  const level = rules.townLevels!.find((l) => l.id === 1)!;
+  const depot = s.placed.find((p) => p.built && rules.builds.find((b) => b.id === p.build)?.role === "depot")!;
+  depot.store.push(...level.wants.map((w) => ({ ...w })));
+  // the first moment from now when the sky is not clear
+  while (weatherAt(s.seed, s.time, rules, s.clockStart).kind === "clear") s.time += 60;
+  const biome = rules.biomes!.find((b) => !b.home && !b.world)!.id;
+  const home = s.home ?? { x: 0, y: 0 };
+  const founded = reduce(s, { type: "foundTown", x: home.x + 200, y: home.y, biome, name: "Port-Sel" }, rules, bot.view);
+  assertEquals(founded.state.towns?.length, 1, JSON.stringify(founded.events));
+  same(playOn(founded.state, rules, bot.view, 30), rules, bot.view, "town and weather");
 });

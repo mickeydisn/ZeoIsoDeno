@@ -4,7 +4,7 @@ import { placeOf } from "../parts.ts";
 import { amount } from "../stock.ts";
 import { linkRate } from "../towns.ts";
 import type { GameState, Placed } from "../types.ts";
-import { act, game, pass, rules, why } from "./world_fixture.ts";
+import { act, game, pass, rules, why } from "./worldFixture.ts";
 
 const depot = (store: { id: string; n: number }[]): Placed =>
   ({ id: 1, build: "woodpile", x: 2, y: 2, r: 0, cells: [{ x: 2, y: 2 }], progress: 1, built: true, store, input: [], worker: null, supply: null });

@@ -11,6 +11,8 @@ export const MATERIALS = [
   "stripped", "paint", "skin", "dryrock", "wicker",
   // age 2 wood: straw thatch with fine strands, twisted rope, rounded boulders
   "straw", "twine", "boulder",
+  // ages 6 to 9 (wallFxWorks.ts): bricks, slates, riveted paint, seamed sheets, concrete slabs, asphalt, setts, crushed stone
+  "brickwork", "slate", "metal", "zinc", "concrete", "asphalt", "paving", "ballast",
 ] as const;
 export type Material = typeof MATERIALS[number];
 

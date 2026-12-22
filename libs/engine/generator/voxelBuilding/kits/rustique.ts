@@ -1,7 +1,7 @@
 /**
  * Rustic wood parts for the age 2 hamlet: thick ragged thatch, grey shingles, real round log walls
  * with crossed corners and pale cut ends, gable-end boards, rope lashings.
- * Same frame as hameau_outils.ts (x east, y south, z up). Roofs have their ridge along x;
+ * Same frame as hameauOutils.ts (x east, y south, z up). Roofs have their ridge along x;
  * turn the result with `turned` for a ridge along y.
  */
 import { polyNormal, primFaces } from "../../../asset/voxelEnv/primitives.ts";
@@ -9,7 +9,7 @@ import { TONE_SEP } from "../../../asset/voxelEnv/stylize.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import type { Material } from "../materials.ts";
 import { rod } from "./camp.ts";
-import { box, cyl, trunk } from "./hameau_outils.ts";
+import { box, cyl, trunk } from "./hameauOutils.ts";
 
 /** A repeatable hash noise in 0..1. */
 export const noise = (i: number): number => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };

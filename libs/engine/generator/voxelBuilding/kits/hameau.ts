@@ -5,12 +5,13 @@
  *   relais 2×2, grenier 3×3                                       porteurs, réserve sur pilotis
  *   mine_fer 3×3, mine_charbon 3×3, bas_fourneau 2×2              le minerai et le fourneau d'argile
  *   cabane_a 2×3, cabane_b 3×3                                    les maisons de rondins
- * et les pièces du lot suivant (hameau_lot2.ts : four, tissage, goudron, glaisière, lin, résine).
+ * et les pièces du lot suivant (hameauLot2.ts : four, tissage, goudron, glaisière, lin, résine).
  * `fill` (0 à 100) fait grandir le tas de sortie des ateliers (ou le tas de minerai des mines).
  * Tout reste DANS l'emprise. Repère : x vers l'est, y vers le sud, z vers le haut, origine au centre.
  * Vus de dessus, à 40-64 px la case, les gros objets se lisent sans texte ; pas de couleur vive,
  * sauf la braise et la flamme (matière `fire`, que la page remplace par de vraies flammes).
  */
+import { WORKS_MOVING } from "./worksMoving.ts";
 import { hashName, pick, subRng } from "../../../asset/voxelEnv/params.ts";
 import { alignZ } from "../../../asset/voxelEnv/primitives.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
@@ -19,10 +20,10 @@ import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { bundle, ground, log, rock, rod, rope } from "./camp.ts";
 import {
   barrel, barrow, board, box, clamp01, cyl, gable, grown, heap, ladder, mirrored, moved, pad, post, sack, shed, smoke, trestle, trunk, turned, type Rng,
-} from "./hameau_outils.ts";
-import { LOT2 } from "./hameau_lot2.ts";
-import { LOT3 } from "./hameau_lot3.ts";
-import { MILL_HUB } from "./city_fire.ts";
+} from "./hameauOutils.ts";
+import { LOT2 } from "./hameauLot2.ts";
+import { LOT3 } from "./hameauLot3.ts";
+import { MILL_HUB } from "./cityFire.ts";
 import {
   boulder, crag, gableBoards, lash, logWalls, logWallsFull, oreBlock, plankDoor, RUSTIQUE_MATERIALS, RUSTIQUE_PALETTE, shadeHollows, shingleRoof, southDoor, southWindow, stoneChimney, strawRoof, thatchRoof,
 } from "./rustique.ts";
@@ -115,9 +116,11 @@ const CORDIER_AZ = 1.22;
  * through `pivot`, `speed` radians per second, while the building works. `stand` is where the artisan stands (feet on the ground)
  * and `face` the direction he looks at. `movingOf` gives them for a variant (variant 1 is mirrored east-west).
  */
-export interface Mover { part: number; pivot: Vec3; axis: Vec3; speed: number }
+/** `swing` (radians): the part rocks to and fro by this angle instead of going round (a nodding pump). */
+export interface Mover { part: number; pivot: Vec3; axis: Vec3; speed: number; swing?: number }
 export interface Moving { parts: Mover[]; stand?: Vec3; face?: Vec3 }
 export const MOVING: Record<string, Moving> = {
+  ...WORKS_MOVING,
   cordier: { parts: [{ part: 1, pivot: [0, CORDIER_Y, CORDIER_AZ], axis: [1, 0, 0], speed: 2.4 }], stand: [1.62, CORDIER_Y, 0], face: [-1, 0, 0] },
   // the sails of the windmill (kit "ages"), turning about the axle that points south
   moulin_vent: { parts: [{ part: 1, pivot: MILL_HUB, axis: [0, 1, 0], speed: 0.9 }] },

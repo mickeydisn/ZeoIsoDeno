@@ -3,7 +3,7 @@
 import { h } from "../../dom.ts";
 import type { WindowHost } from "../dock/windows.ts";
 import { mapData } from "./mapData.ts";
-import { drawMap } from "./mapDraw.ts";
+import { basePicture, thingsOf } from "./mapCanvas.ts";
 import { mapOpen, miniOn } from "./mapWindow.ts";
 
 export class MiniMap {
@@ -19,13 +19,21 @@ export class MiniMap {
   update({ state, rules }: WindowHost, dt: number): void {
     this.wait -= dt;
     if (this.wait > 0) return;
-    this.wait = 1;
+    this.wait = 3;
     this.root.hidden = !miniOn() || !mapOpen(state, rules);
     if (this.root.hidden) return;
     const d = mapData(state, rules);
-    const stamp = JSON.stringify([d.seen.length, d.half, d.marks.map((m) => [m.found, m.known]), d.towns.length, d.links.length]);
+    const stamp = JSON.stringify([d.seen.length, d.half, d.marks.map((m) => [m.found, m.known]), d.towns.length, d.links.length, state.placed.length, Object.keys(state.paths).length]);
     if (stamp === this.shown) return;
     this.shown = stamp;
-    this.root.replaceChildren(drawMap(d, false));
+    const picture = basePicture(d, state, 180), g = picture.getContext("2d")!, k = 180 / (2 * d.half);
+    g.font = "14px sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    for (const t of thingsOf({ ...d, marks: d.marks.filter((m) => m.found) })) {
+      g.fillStyle = t.color;
+      g.fillText(t.sign, (t.x - d.home.x + d.half) * k, (t.y - d.home.y + d.half) * k);
+    }
+    this.root.replaceChildren(picture);
   }
 }

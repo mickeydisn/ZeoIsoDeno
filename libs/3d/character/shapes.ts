@@ -15,7 +15,8 @@ export type Weights = [string, number][];
 /** Un os fixe, ou une fonction qui donne les poids d'un point (pour les membres qui plient). */
 export type Skin = string | ((x: number, y: number, z: number) => Weights);
 
-const smooth = (t: number) => {
+/** 0 to 1 with soft ends; `t` is kept in that range. */
+export const smooth = (t: number) => {
   const c = Math.min(1, Math.max(0, t));
   return c * c * (3 - 2 * c);
 };

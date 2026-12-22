@@ -63,7 +63,9 @@ export class GameSession {
       this.keepRejected(text);
       return null;
     }
-    if (state.world.id !== this.worldId) {
+    // on another planet the world has its id: the home one, frozen, says which game it is
+    const home = state.planet ? state.worlds?.home?.world.id : state.world.id;
+    if (home !== this.worldId) {
       this.loadProblem = "other world";
       this.keepRejected(text);
       return null;

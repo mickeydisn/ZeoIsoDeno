@@ -6,7 +6,8 @@ pure code in `libs/engine/`, data in `iso-config/`, thin apps in `apps/`.
 ## New apps and pages
 | Mount | What it is | Read |
 |---|---|---|
-| `/game-world3d/` | the 3D game | `apps/game-world3d/README.md` |
+| `/game-3d/` | the game | `apps/game-3d/README.md` |
+| `/game-world3d/` | settings of the 3D render | `apps/game-world3d/README.md` |
 | `/game-rules/` | editor of the game rules | `apps/game-rules/README.md` |
 | `/asset-voxel-env/` | voxel trees, rocks, plants | `apps/asset-voxel-env/README.md` |
 | `/generator-building-graph/`, `/asset-voxel-building-kit/`, `/asset-building-kit/`, `/building-config/` | the buildings, one tool per layer of config | `apps/building-config/README.md` |
@@ -34,5 +35,4 @@ The structure rules are in `.agent/cleaner/`. The check:
 
     deno run --allow-read .agent/cleaner/check-deps.ts
 
-The 3D game still sits in `apps/`; moving it to `iso-3d/` is the next step of
-the refactor plan, so that the 2D runs without it.
+What only the 3D game needs is in `iso-game/3d/`; nothing outside it imports that folder.

@@ -6,27 +6,32 @@ import { townsOpen } from "@iso-engine/game/towns.ts";
 import type { GameState, Rules, Stack } from "@iso-engine/game/types.ts";
 import type { WindowDef, WindowHost } from "../dock/windows.ts";
 import { mapData } from "./mapData.ts";
-import { drawMap } from "./mapDraw.ts";
+import { MapCanvas, type Thing, thingsOf } from "./mapCanvas.ts";
+import { blockages, type LayerId, LAYERS } from "./layers.ts";
 
 export const MINI_KEY = "zeoiso-minicarte";
 export const miniOn = (): boolean => globalThis.localStorage?.getItem(MINI_KEY) !== "0";
 
-export const mapOpen = (s: GameState, rules: Rules): boolean => townsOpen(s, rules) || mapData(s, rules).marks.length > 0;
+export const mapOpen = (s: GameState, rules: Rules): boolean => townsOpen(s, rules) || (s.age >= 2 && (mapData(s, rules).marks.length > 0 || !!mapData(s, rules).hint));
 
 const list = (rules: Rules, stacks: Stack[]) => stacks.map((x) => `${x.n} ${nameOf(rules, x.id)}`).join(", ") || "rien";
 let picked: { x: number; y: number } | null = null;
+let selected: Thing | null = null;
+let layer: LayerId = "none";
+let canvas: MapCanvas | null = null;
+let redraw = () => {};
 
 function select(label: string, cls: string, options: [string, string][]): HTMLSelectElement {
   return h("select", { class: cls, attrs: { "aria-label": label } }, ...options.map(([v, t]) => h("option", { value: v }, t))) as HTMLSelectElement;
 }
 
 function villages({ state, rules, act }: WindowHost): HTMLElement[] {
-  const known = mapData(state, rules).marks.filter((m) => m.kind === "village" && m.known);
+  const known = mapData(state, rules).marks.filter((m) => m.kind === "village" && (!selected || selected.id === m.id));
   return known.flatMap((m) => {
     const def = rules.neighbours!.find((n) => n.id === m.id)!;
     const now = state.neighbours?.[m.id];
     return [h("div", { class: "dk-row" },
-      h("span", { class: "grow" }, h("b", {}, `● ${def.name}`), ` veut ${list(rules, def.wants)}, donne ${list(rules, def.gives)}. Confiance : ${now?.trust ?? 0}.`),
+      h("span", { class: "grow" }, h("b", {}, `● ${def.name}`), ` veut ${list(rules, def.wants)}, donne ${list(rules, def.gives)}. Confiance : ${now?.trust ?? 0}. On échange sur place.`),
       h("button", { type: "button", class: "mp-trade", dataset: { id: m.id }, disabled: (now?.nextAt ?? 0) > state.time, onclick: () => act({ type: "trade", id: m.id }) },
         (now?.nextAt ?? 0) > state.time ? "Ils préparent…" : "Échanger"))];
   });
@@ -72,24 +77,53 @@ function towns(host: WindowHost, again: () => void): (HTMLElement | null)[] {
   ];
 }
 
+function card(host: WindowHost): HTMLElement | null {
+  if (!selected) return h("p", { class: "dk-muted" }, "Clique sur un lieu pour le connaître. Molette : zoom ; glisser : se déplacer.");
+  const home = mapData(host.state, host.rules).home;
+  const far = Math.round(Math.hypot(selected.x - home.x, selected.y - home.y));
+  return h("div", { class: "mp-card" }, h("h3", {}, `${selected.sign} ${selected.name}`), h("p", {}, `${selected.what}, à ${far} cases du camp.`),
+    h("button", { type: "button", onclick: () => host.look(selected!.x, selected!.y) }, "Aller voir"));
+}
+
+function stopped(host: WindowHost): HTMLElement[] {
+  const list = blockages(host.state, host.rules);
+  return [
+    h("h3", {}, list.length ? "Ce qui coince" : "Tout tourne."),
+    ...list.slice(0, 12).map((b) => h("div", { class: "dk-row" }, h("span", { class: "grow" }, h("b", {}, `${b.stopped ? "■" : "▲"} ${b.name}`), ` ${b.why}`),
+      h("button", { type: "button", class: "mp-go", onclick: () => (canvas?.focus(b.x, b.y, 8), host.look(b.x, b.y)) }, "Y aller"))),
+  ];
+}
+
 export const mapWindow: WindowDef = {
   id: "map",
   label: "Carte",
-  code: "KeyM",
+  action: "carte",
+  icon: "🗺",
   visible: ({ state, rules }) => mapOpen(state, rules),
   stamp: ({ state, rules }) => {
     const d = mapData(state, rules);
-    return [d.seen.length, d.marks.map((m) => [m.found, m.known]), state.towns?.map((t) => [t.level, t.stock]), state.links?.map((l) => l.id), Object.values(state.neighbours ?? {}).map((n) => [n.trust, n.nextAt > state.time]), picked, miniOn()];
+    return [d.seen.length, d.marks.map((m) => m.found), state.towns?.map((t) => [t.level, t.stock]), state.links?.map((l) => l.id), Object.values(state.neighbours ?? {}).map((n) => [n.trust, n.nextAt > state.time]), picked, selected?.id, layer, state.placed.length, layer === "none" ? 0 : Math.floor(state.time / 2), miniOn()];
   },
   body(host, again) {
+    redraw = again;
+    canvas ??= new MapCanvas((thing, x, y) => {
+      selected = thing;
+      picked = thing ? null : { x, y };
+      redraw();
+    });
     const d = mapData(host.state, host.rules);
-    const choose = townsOpen(host.state, host.rules) ? (x: number, y: number) => ((picked = { x, y }), again()) : undefined;
-    return [
-      h("div", { class: "mp-frame" }, drawMap(d, true, picked, choose) as unknown as HTMLElement),
-      h("p", { class: "dk-muted" }, "★ camp  ■ pièce  ▲ ruine  ◆ grotte  ● village  ⬟ ville  ? pas encore vu (la direction)"),
-      h("button", { type: "button", class: "mp-mini-toggle", onclick: () => (localStorage.setItem(MINI_KEY, miniOn() ? "0" : "1"), again()) }, miniOn() ? "Cacher la mini-carte" : "Montrer la mini-carte"),
-      ...villages(host),
-      ...towns(host, again),
-    ];
+    if (selected) selected = thingsOf(d).find((t) => t.id === selected!.id) ?? null;
+    canvas.show(d, host.state, host.rules, layer, townsOpen(host.state, host.rules) ? picked : null);
+    const tabs = h("div", { class: "mp-tabs" }, ...LAYERS.map(([id, label]) =>
+      h("button", { type: "button", class: layer === id ? "on" : "", dataset: { layer: id }, onclick: () => {
+        layer = id;
+        if (id !== "none") canvas?.focus(d.home.x, d.home.y, 6);
+        again();
+      } }, label)));
+    return [h("div", { class: "mp-split" },
+      h("div", { class: "mp-left" }, tabs, canvas.root,
+        h("p", { class: "dk-muted" }, "★ camp  ■ pièce  ▲ ruine  ◆ grotte  ● village  ⬟ ville  ? la prochaine pièce"),
+        h("button", { type: "button", class: "mp-mini-toggle", onclick: () => (localStorage.setItem(MINI_KEY, miniOn() ? "0" : "1"), again()) }, miniOn() ? "Cacher la mini-carte" : "Montrer la mini-carte")),
+      h("div", { class: "mp-side" }, ...(layer === "none" ? [card(host), ...villages(host), ...towns(host, again)] : stopped(host)).filter((e): e is HTMLElement => !!e)))];
   },
 };

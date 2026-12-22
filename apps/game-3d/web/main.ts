@@ -13,6 +13,7 @@ import { actionOf, ARROWS, FIXED_KEYS, liveKeys, PLAYER_CODE } from "../../../li
 import { readActors, writeActors } from "@iso-game/3d/actorSave.ts";
 import { checkRenderConf, DEFAULT_RENDER, defaultRenderConf } from "../../../libs/3d/renderConf.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
+import { setLand } from "../../../libs/web/gameUi/map/land.ts";
 import type { MapFiles } from "@iso-engine/generator/map/types.ts";
 import { loadModels } from "@iso-game/3d/loadModels.ts";
 import { applyGround } from "@iso-game/3d/render.ts";
@@ -112,7 +113,17 @@ try {
     loadRender(),
   ]);
   const { conf } = parseMapFiles(configs[MAP]);
+  // after the rocket, another world has its own map, drawn with the seed of its save
+  jeu.onPlanet = (planet, planetSeed) => {
+    const land = planet ? parseMapFiles(configs[planet.map]).conf : conf;
+    const drawn = planet ? { ...land, world: { ...land.world, seed: String(planetSeed) } } : conf;
+    setLand(drawn);
+    if (world.voxel) world.voxel.town = planet ? null : towns[MAP] ?? null;
+    scene.start(drawn, CHUNKS, true);
+    applyGround(scene, render);
+  };
   seed = conf.world.seed;
+  setLand(conf);
   if (world.voxel) world.voxel.town = towns[MAP] ?? null;
   scene.actors.size = ANIMALS.size;
   scene.actors.count = ANIMALS.count;

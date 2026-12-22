@@ -2,7 +2,7 @@
  * The "signal" kit (age 8): copper, coils and insulators, poles with wires, bulbs
  * that glow, and a tall lattice antenna. Brick gives way to white walls.
  */
-import { box, chimney, crate, cyl, disc, hall, heaped, lattice, lumps, type Piece, pieceArchetype, pipe, rod, yard } from "./works_parts.ts";
+import { box, chimney, crate, cyl, disc, hall, heaped, lattice, lumps, type Piece, pieceArchetype, pipe, rod, yard } from "./worksParts.ts";
 import { wirePole } from "./railway.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 
@@ -23,7 +23,7 @@ function bulb(x: number, y: number, z: number, r: number): Primitive[] {
 }
 
 const wiremill: Piece = (_rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "paving"),
   ...hall(-0.4, -0.95, 1.9, 0.75, 0.65, { roof: "glass" }),
   // the drawing bench: copper bar in, thin wire out onto the great drum
   box("ironB", 1.5, 0.3, 0.32, -0.55, 0.05, 0), box("iron", 0.14, 0.34, 0.25, -0.55, 0.05, 0.32),
@@ -44,7 +44,7 @@ function horseshoe(x: number, y: number, z: number, r: number, t: number): Primi
 }
 
 const magnetworks: Piece = (rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "paving"),
   ...hall(-0.65, -0.9, 1.4, 0.8, 0.6),
   ...chimney(0.6, -1.1, 1.45, rng, 0.11),
   box("cut", 1.4, 0.55, 0.12, 0.1, 0.2, 0), ...horseshoe(0.1, 0.2, 0.12, 0.5, 0.27),
@@ -73,7 +73,7 @@ function dynamo(x: number, y: number, z: number, len: number, r: number): Primit
 }
 
 const dynamoworks: Piece = (_rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "paving"),
   ...hall(-0.35, -0.95, 2.0, 0.75, 0.7, { wall: "wall", roof: "flat", windows: 5 }),
   box("concrete", 1.9, 0.85, 0.1, -0.25, 0.15, 0), ...dynamo(-0.3, 0.15, 0.62, 1.1, 0.46),
   ...pipe([0.95, -0.55, 0], [0.95, -0.55, 0.75], 0.05, "iron"),
@@ -89,7 +89,7 @@ const coolingTower = (x: number, y: number, r: number, h: number): Primitive[] =
 ];
 
 const powerplant: Piece = (rng, _hr, fill) => [
-  yard(4, "concreteB"),
+  ...yard(4, "paving"),
   ...coolingTower(-0.95, -0.9, 0.82, 2.0), ...coolingTower(0.85, -1.15, 0.62, 1.55),
   ...hall(0.55, 0.15, 2.1, 0.95, 0.8, { wall: "wall", roof: "flat", windows: 6 }),
   ...chimney(1.7, -0.45, 2.2, rng, 0.13),
@@ -112,7 +112,7 @@ function crystal(x: number, y: number, z: number, r: number, h: number, role: st
 }
 
 const crystalgrower: Piece = (_rng, _hr, fill) => [
-  yard(3, "gravel"),
+  ...yard(3, "paving"),
   // the greenhouse
   ...hall(-0.35, -0.7, 1.8, 1.1, 0.55, { wall: "glassB", roof: "glass", rise: 0.55, windows: 4 }),
   ...[-1.25, -0.35, 0.55].map((x) => box("frame", 0.06, 1.14, 0.62, x, -0.7, 0.03)),
@@ -124,7 +124,7 @@ const crystalgrower: Piece = (_rng, _hr, fill) => [
 ];
 
 const bulbworks: Piece = (rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "paving"),
   ...hall(-0.65, -0.9, 1.4, 0.8, 0.62, { wall: "wall" }),
   ...chimney(0.35, -1.15, 1.2, rng, 0.1),
   // the giant bulb, the sign of the lamp works
@@ -150,7 +150,7 @@ const battery = (x: number, y: number, z: number, r: number, h: number): Primiti
 ];
 
 const batteryworks: Piece = (_rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "paving"),
   ...hall(-0.4, -0.95, 1.9, 0.75, 0.66, { wall: "wall", roof: "flat" }),
   box("yellow", 0.4, 0.04, 0.24, 0.3, -0.55, 0.4), box("dark", 0.14, 0.05, 0.03, 0.3, -0.54, 0.5), box("dark", 0.03, 0.05, 0.14, 0.3, -0.54, 0.445),
   // three giant batteries joined by a copper bar
@@ -169,7 +169,7 @@ const dish = (x: number, y: number, z: number, r: number): Primitive[] => [
 ];
 
 const radiolab: Piece = (_rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "paving"),
   ...hall(-0.6, -0.85, 1.5, 0.85, 0.62, { wall: "wall", roof: "flat" }),
   ...lattice(0.85, -0.9, 0, 1.9, 0.3, 0.07), cyl("blink", 0.055, 0.09, 0.85, -0.9, 1.9, 6),
   // the giant radio set: wooden cabinet, speaker, dial, knobs
@@ -191,7 +191,7 @@ const reel = (x: number, y: number, z: number, r: number, t = 0.07): Primitive[]
 ];
 
 const tapeworks: Piece = (_rng, _hr, fill) => [
-  yard(3),
+  ...yard(3, "paving"),
   ...hall(-0.55, -0.95, 1.6, 0.75, 0.62, { wall: "wall", roof: "flat" }),
   ...dish(0.85, -0.95, 1.0, 0.3),
   // the giant tape recorder, its two reels facing the sky
@@ -204,7 +204,7 @@ const tapeworks: Piece = (_rng, _hr, fill) => [
 
 const coldroom: Piece = (_rng, _hr, fill) => {
   const out: Primitive[] = [
-    yard(3, "concrete"),
+    ...yard(3, "paving"),
     box("wall", 2.3, 1.5, 0.95, -0.15, -0.45, 0.03), box("glassB", 2.34, 1.54, 0.1, -0.15, -0.45, 0.7), box("wallB", 2.38, 1.58, 0.1, -0.15, -0.45, 0.98),
     box("iron", 0.62, 0.05, 0.72, -0.5, 0.32, 0.03), box("rivet", 0.5, 0.06, 0.62, -0.5, 0.33, 0.06), box("ironB", 0.04, 0.09, 0.16, -0.32, 0.34, 0.3),
   ];
@@ -222,7 +222,7 @@ const coldroom: Piece = (_rng, _hr, fill) => {
 
 /** The antenna (4 x 4): a tall red and white lattice mast, rings of waves, dishes, guy wires. */
 const antenna: Piece = () => {
-  const out: Primitive[] = [yard(4, "concrete", 0.06), ...hall(-1.1, 1.0, 1.3, 0.8, 0.6, { wall: "wall", roof: "flat" })];
+  const out: Primitive[] = [...yard(4, "paving"), ...hall(-1.1, 1.0, 1.3, 0.8, 0.6, { wall: "wall", roof: "flat" })];
   const stages: [number, number, number, string][] = [[0.06, 0.85, 0.55, "red"], [1.45, 0.55, 0.36, "wall"], [2.75, 0.36, 0.2, "red"], [3.9, 0.2, 0.08, "wall"]];
   stages.forEach(([z, b, t, role], i) => {
     const h = (i < 3 ? stages[i + 1][0] : 4.9) - z;

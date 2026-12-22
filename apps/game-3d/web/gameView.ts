@@ -42,6 +42,11 @@ import { hasWindow } from "../../../libs/web/gameUi/machine.ts";
 import { readLook } from "../../../libs/web/gameUi/start/heroLook.ts";
 import type { NewGameChoice } from "../../../libs/web/gameUi/start/newGameScreen.ts";
 import { worldLink } from "./worldLink.ts";
+import { travelWindow } from "../../../libs/web/gameUi/travel/travelWindow.ts";
+import { HOME, planetOf, rulesOn } from "@iso-engine/game/planets.ts";
+import type { PlanetDef } from "@iso-engine/game/worldTypes.ts";
+import { heroPortrait } from "./heroBody.ts";
+import { HelpCard } from "../../../libs/web/gameUi/help/helpCards.ts";
 import { Windows, type WindowHost } from "../../../libs/web/gameUi/dock/windows.ts";
 import { hasExtras } from "../../../libs/web/gameUi/build/buildingExtras.ts";
 import { plansWindow } from "../../../libs/web/gameUi/build/plansWindow.ts";
@@ -62,6 +67,7 @@ import { GuideSpot } from "./guideSpot.ts";
 import { RouteTool } from "./routeTool.ts";
 import { SoundScape } from "./soundScape.ts";
 import { Tips, siteText } from "./tips.ts";
+import { afterPlace, type Help } from "../../../libs/web/gameUi/build/extend.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
 import { paceAt } from "@iso-engine/game/roads.ts";
 import { Network } from "./network.ts";
@@ -98,13 +104,22 @@ export class GameView {
   private guide: GuideSpot;
   private soundScape: SoundScape;
   private tool: Tool | null = null;
+  /** "The same one next to it" (extend.ts). */
+  private extending: Help = { from: null };
   tutorial: TutorialView | null = null;
   private turn = 0;
   readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
   private chosen: NewGameChoice | null = null;
+  readonly portrait = heroPortrait;
   readonly day = new DayStrip();
-  readonly windows = new Windows([plansWindow, mapWindow, bookWindow, launchWindow]);
-  private ending = new EndScreen();
+  readonly windows = new Windows([plansWindow, mapWindow, bookWindow, launchWindow, travelWindow]);
+  private ending = new EndScreen(() => this.windows.toggle("travel"));
+  /** The page draws the land of a world (null: the first one). */
+  onPlanet: (planet: PlanetDef | null, seed: number) => void = () => {};
+  private shownPlanet: string = HOME;
+  /** Every build of every world: the rules filter it; `this.rules` is what the screen shows. */
+  private whole: Rules | null = null;
+  private help = new HelpCard();
   private mini = new MiniMap(() => this.windows.toggle("map"));
   private advice = new AdviceCard((a) => this.plan(a));
   /** What the next click on the ground places (a prefab, a saved plan). */
@@ -184,10 +199,10 @@ export class GameView {
         clearSlot: (i) => this.hotbar?.clear(i),
       });
       this.tutorial = new TutorialView(r.rules, (code, vars) => keyText(code, say(r.rules, code, vars), vars), this.store);
-      this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root);
+      this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root, this.help.root);
       window.addEventListener("keydown", (e) => {
         if (this.prev !== "player" || e.repeat || e.ctrlKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
-        if (this.windows.key(e.code)) e.preventDefault();
+        if (this.windows.key(e)) e.preventDefault();
       });
     } catch (e) {
       console.warn("Game rules not loaded: no game.", e);
@@ -226,8 +241,9 @@ export class GameView {
     if (this.session?.worldId !== id) {
       this.session?.save();
       const pos = this.scene.player.pos;
-      this.session = new GameSession(this.rules, id, this.free ? freeStore(this.store) : this.store, this.view, { start: { x: pos.x, y: pos.z }, wreck: true });
+      this.session = new GameSession(this.whole ??= structuredClone(this.rules), id, this.free ? freeStore(this.store) : this.store, this.view, { start: { x: pos.x, y: pos.z }, wreck: true });
       this.session.onEvents = (events, action) => this.events(events, action);
+      this.showPlanet();
       if (this.free) unlockAll(this.session);
       else if (this.chosen) this.session.dispatch({ type: "difficulty", id: this.chosen.difficulty });
       this.chosen = null;
@@ -272,6 +288,7 @@ export class GameView {
 
   private setTool(t: Tool | null): void {
     this.tool = t;
+    this.extending.from = null;
     this.route.cancel();
     this.ghostKey = "";
     this.works.ghost(null);
@@ -280,7 +297,7 @@ export class GameView {
 
   private pickBuild(id: string, model?: string | null): void {
     const def = this.rules?.builds.find((b) => b.id === id);
-    model ??= def && modelOf(def, this.session?.state.nextId);
+    model ??= def && modelOf(def, this.session?.state.nextId, this.session?.state.age);
     if (!model) return;
     this.setTool({ kind: "build", id, model });
     this.hotbar?.put(id); // un bâtiment choisi se range seul dans la première case libre
@@ -315,7 +332,7 @@ export class GameView {
     const def = p && rules.builds.find((b) => b.id === p.build);
     if (p && def) {
       this.turn = p.r;
-      this.pickBuild(def.id, modelOf(def, p.id));
+      this.pickBuild(def.id, modelOf(def, p.id, s.state.age));
     } else if (tile && s.state.paths[tileKey(tile.x, tile.y)]) {
       this.route.pick(s.state.paths[tileKey(tile.x, tile.y)]);
       this.setTool({ kind: "path" });
@@ -323,10 +340,22 @@ export class GameView {
     else this.setTool(null);
   }
 
+  /** "The same one next to it": takes the building under the mouse in hand; the path to it is drawn once placed. */
+  private extend(): void {
+    const p = this.hovered();
+    if (!p) return this.hud?.message(say(this.rules!, "ui_extend_none"), "info");
+    this.pipette();
+    if (this.tool?.kind !== "build") return;
+    this.extending.from = p.id;
+    this.hud?.message(say(this.rules!, "ui_extend"), "info");
+  }
+
   /** Une pose du joueur : le moteur répond, et la pièce posée est rendue (null : refusée). */
   private place(a: Extract<Action, { type: "place" }>): Piece | null {
     const e = this.session?.dispatch(a).find((x) => x.type === "placed");
-    return e?.type === "placed" ? { id: e.id, build: a.build, x: a.x, y: a.y, r: this.turn, cells: a.cells ?? [] } : null;
+    if (e?.type !== "placed") return null;
+    afterPlace(this.extending, this.session!, this.rules!, this.view, e.id, (text) => this.hud?.message(text, "info"));
+    return { id: e.id, build: a.build, x: a.x, y: a.y, r: this.turn, cells: a.cells ?? [] };
   }
 
   /** Fin d'un geste de pose : tout ce qui a été posé s'annule d'un coup ; la main est vidée sauf si on a tenu Maj ou tiré une ligne. */
@@ -551,6 +580,7 @@ export class GameView {
   /** What the windows of the later systems see and may ask. */
   private windowHost(): WindowHost {
     return {
+      ghost: (build, x, y) => void this.plan({ why: "suggest_beds", build, x, y }),
       rules: this.rules!,
       state: this.session!.state,
       view: this.view,
@@ -580,9 +610,32 @@ export class GameView {
     const host = this.windowHost();
     if (a.prefab) return host.act({ type: "prefab", id: a.prefab, x: a.x, y: a.y });
     const def = this.rules!.builds.find((b) => b.id === a.build);
-    const model = def && modelOf(def);
+    const model = def && modelOf(def, 0, this.session?.state.age);
     if (!model) return "";
     return host.act({ type: "place", build: a.build!, x: a.x, y: a.y, r: 0, cells: cellsAt(model, { x: a.x + 0.5, z: a.y + 0.5 }), plan: true });
+  }
+
+  /** The world being played: its rules in the menus, its land in the scene. */
+  private showPlanet(): void {
+    const s = this.session?.state;
+    if (!s || !this.whole || !this.rules) return;
+    const planet = planetOf(s);
+    Object.assign(this.rules, rulesOn(this.whole, planet));
+    if (planet === this.shownPlanet) return;
+    this.shownPlanet = planet;
+    this.applied.clear();
+    this.covered.clear();
+    this.world.taken.clear();
+    this.works.clear();
+    this.setTool(null);
+    this.onPlanet(this.whole.planets?.find((p) => p.id === planet) ?? null, s.seed);
+    if (s.player) {
+      const k = this.world.tileShift / 2;
+      this.scene.player.spawn(s.player.x + k, s.player.y + k);
+    }
+    this.syncTaken();
+    this.syncWorks(0, true);
+    this.hud?.render(s);
   }
 
   /** For the menus: the choices of the next new game, applied when it starts. */
@@ -596,6 +649,7 @@ export class GameView {
     this.forget();
     this.hotbar = null;
     this.free = free;
+    this.whole = null;
     // the same object, so that the screen's parts that hold it see the new values
     Object.assign(this.rules, free ? freeRules(this.baseRules) : structuredClone(this.baseRules));
     // a build with no model could not be placed: it borrows the wood pile, in this mode only
@@ -655,6 +709,10 @@ export class GameView {
     if (!hud || !this.session || !this.rules) return;
     sound.events(events, this.rules);
     this.network?.events(events, this.session.state, this.rules);
+    if (events.some((e) => e.type === "travelled")) {
+      this.windows.close();
+      this.showPlanet();
+    }
     for (const e of events) {
       switch (e.type) {
         case "gesture":
@@ -751,9 +809,9 @@ export class GameView {
     this.advice.update(later, dt, (code) => say(rules, code));
     this.mini.update(later, dt);
     this.ending.update(s.state, rules);
-    worldLink(this.scene).fog((x, y) => revealed(s.state, rules, x, y));
+    this.help.update(s.state, rules, dt, !this.free && !!this.tutorial?.on);
+    worldLink(this.scene).fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
     sound.setWeather(info.weather?.kind ?? "clear");
-    worldLink(this.scene).weather(info.weather?.kind ?? "clear", info.weather?.power ?? 0);
     this.soundScape.update(dt, s.state, rules, pl.pos, me);
     this.hearVillage(dt, s.state, rules, me);
 
@@ -867,6 +925,7 @@ export class GameView {
       if (slot) {
         if (!e.altKey) this.useSlot(Number(slot[1]) - 1, e.shiftKey);
       } else if (action === "pipette") this.pipette();
+      else if (action === "etendre") this.extend();
       else if (action === "sac") this.hud?.togglePanel();
       else if (action === "construire") {
         this.setTool(null);

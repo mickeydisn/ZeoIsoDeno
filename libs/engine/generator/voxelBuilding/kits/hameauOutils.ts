@@ -9,7 +9,7 @@ import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 import { ground, rock, rod } from "./camp.ts";
 
 export { ground };
-import { earthHull } from "./dessin_outils.ts";
+import { earthHull } from "./dessinOutils.ts";
 
 export type Rng = () => number;
 

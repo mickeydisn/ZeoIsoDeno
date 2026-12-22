@@ -1,7 +1,7 @@
 /**
  * The "ages" kit: the buildings of ages 4 and 5, the relics and the decoration walls, each drawn in one piece
  * around the middle of its footprint. The parameter `piece` picks it, `fill` (0 to 100) grows the output pile.
- * The pieces live in city.ts, city_fire.ts, caravans.ts, harbour.ts and relics.ts: ONE list, `PIECES` below.
+ * The pieces live in city.ts, cityFire.ts, caravans.ts, harbour.ts and relics.ts: ONE list, `PIECES` below.
  */
 import { pick, subRng } from "../../../asset/voxelEnv/params.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
@@ -9,11 +9,11 @@ import type { ParamTree, TileShape } from "../types.ts";
 import type { BuildingArchetype, KitContext } from "./kit.ts";
 import { bourg } from "./bourg.ts";
 import { variantOfSeed } from "./hameau.ts";
-import { clamp01, mirrored } from "./hameau_outils.ts";
+import { clamp01, mirrored } from "./hameauOutils.ts";
 import { shadeHollows } from "./rustique.ts";
-import type { AgePiece } from "./age_tools.ts";
+import type { AgePiece } from "./ageTools.ts";
 import { CITY } from "./city.ts";
-import { CITY_FIRE } from "./city_fire.ts";
+import { CITY_FIRE } from "./cityFire.ts";
 import { CARAVANS } from "./caravans.ts";
 import { HARBOUR } from "./harbour.ts";
 import { RELICS } from "./relics.ts";

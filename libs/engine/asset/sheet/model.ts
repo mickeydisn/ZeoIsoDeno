@@ -9,6 +9,7 @@ import type { CellPos, DirConfig, Layer, Mirror, Mods, Scope, SheetMods } from "
 import { defaultTileIso, normalizeTileIso, sameTileIso, type TileIsoConf, tileIsoMasks, tileIsoToFile } from "../tileIso/model.ts";
 import { SHEET_COL_DIRS } from "../tileIso/tileIsoConfig.ts";
 import { canDerive, DERIVE_KINDS, type DeriveKind, type DerivedRow, deriveKindsOf, derivedTileIso, isDeriveKind } from "../tileIso/derive.ts";
+import { asRecord } from "../../core/json.ts";
 
 export const CELL_W = ASSET_CELL_W;
 export const CELL_H = ASSET_CELL_H;
@@ -42,7 +43,6 @@ export const defaultMods = (): Mods => ({
 });
 
 type Loose = Record<string, unknown>;
-const asRecord = (raw: unknown): Loose => (raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Loose : {});
 
 /** "left" / "right" on disk, 1 / 2 in memory. */
 function mirrorOf(raw: unknown): Mirror {

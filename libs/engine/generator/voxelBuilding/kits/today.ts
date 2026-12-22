@@ -2,9 +2,9 @@
  * The "today" kit (age 9): clean white panels, orange accents and teal glass (the
  * palette of the modern house kits), tanks, columns, solar panels and robots.
  */
-import { box, crate, cyl, disc, gear, hall, heaped, lattice, lumps, moved, type Piece, pieceArchetype, pipe, rod, sized, smoke, tank, windows, yard } from "./works_parts.ts";
+import { box, crate, cyl, disc, gear, hall, part, heaped, lattice, lumps, moved, type Piece, pieceArchetype, pipe, rod, sized, smoke, tank, windows, yard } from "./worksParts.ts";
 import { plane, robot } from "./vehicles.ts";
-import { SPACE_PIECES } from "./today_space.ts";
+import { SPACE_PIECES } from "./todaySpace.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 
 /** A modern white block: panels, orange band, teal windows, flat roof. */
@@ -17,16 +17,18 @@ const modern = (x: number, y: number, sx: number, sy: number, h: number): Primit
 const drum = (x: number, y: number, z: number, role: string): Primitive[] => [cyl(role, 0.13, 0.3, x, y, z, 10), cyl("rivet", 0.136, 0.03, x, y, z + 0.08, 10), cyl("rivet", 0.136, 0.03, x, y, z + 0.21, 10)];
 
 const oilwell: Piece = (_rng, _hr, fill) => [
-  yard(3, "gravel"),
+  ...yard(3, "concrete"),
   { shape: "frustum", r0: 0.55, r1: 0.45, h: 0.015, sides: 12, role: "oil", pos: [0.9, -0.1, 0.035] },
   // the pumpjack: the A frame, the nodding beam and its horse head, the counterweight
   box("ironB", 2.2, 0.4, 0.14, -0.2, -0.2, 0),
   rod([-0.55, -0.45, 0.14], [-0.15, -0.2, 1.35], 0.06, 0.05, "band", 6), rod([0.25, -0.45, 0.14], [-0.15, -0.2, 1.35], 0.06, 0.05, "band", 6),
   rod([-0.55, 0.05, 0.14], [-0.15, -0.2, 1.35], 0.06, 0.05, "band", 6), rod([0.25, 0.05, 0.14], [-0.15, -0.2, 1.35], 0.06, 0.05, "band", 6),
-  { shape: "box", size: [2.0, 0.17, 0.18], role: "yellow", pos: [-0.12, -0.2, 1.3], rot: [0, 0.22, 0] },
-  disc("yellow", 0.82, -0.2, 1.17, 0.3, 0.19, 12), box("yellow", 0.2, 0.19, 0.42, 0.9, -0.2, 0.86),
+  ...part(1, [
+    { shape: "box", size: [2.0, 0.17, 0.18], role: "yellow", pos: [-0.12, -0.2, 1.3], rot: [0, 0.22, 0] },
+    disc("yellow", 0.82, -0.2, 1.17, 0.3, 0.19, 12), box("yellow", 0.2, 0.19, 0.42, 0.9, -0.2, 0.86),
+  ]),
   rod([1.0, -0.2, 0.9], [1.0, -0.2, 0.1], 0.012, 0.012, "dark", 4), cyl("iron", 0.1, 0.22, 1.0, -0.2, 0.035, 10),
-  disc("red", -0.95, -0.2, 0.62, 0.36, 0.3, 14), rod([-0.95, -0.2, 0.7], [-1.08, -0.2, 1.52], 0.035, 0.035, "steel", 5),
+  ...part(2, [disc("red", -0.95, -0.2, 0.62, 0.36, 0.3, 14), box("iron", 0.6, 0.32, 0.08, -0.95, -0.2, 0.58)]), rod([-0.95, -0.2, 0.7], [-1.08, -0.2, 1.52], 0.035, 0.035, "steel", 5),
   ...moved(tank(0, 0, 0.3, 0.55, "steel", "band"), -1.05, -1.05), ...pipe([1.0, -0.3, 0.12], [-0.8, -1.05, 0.12], 0.045, "steel"),
   ...heaped(8, fill, (i) => drum(-0.75 + (i % 4) * 0.34, 0.72 + Math.floor(i / 4) * 0.36, 0.035, "oil")),
 ];
@@ -38,7 +40,7 @@ const column = (x: number, y: number, r: number, h: number): Primitive[] => [
 ];
 
 const refinery: Piece = (rng, _hr, fill) => [
-  yard(3, "concreteB"),
+  ...yard(3, "concreteB"),
   ...column(-0.85, -0.7, 0.24, 2.4), ...column(-0.15, -0.95, 0.18, 1.8), ...column(0.4, -0.6, 0.2, 2.05),
   ...pipe([-0.85, -0.45, 0.9], [0.4, -0.38, 0.9], 0.05, "copper"), ...pipe([-0.85, -0.45, 0.6], [-0.85, 0.3, 0.6], 0.05, "steel"), ...pipe([-0.85, 0.3, 0.6], [0.75, 0.3, 0.6], 0.05, "steel"),
   // the flare
@@ -48,7 +50,7 @@ const refinery: Piece = (rng, _hr, fill) => [
 ];
 
 const plasticworks: Piece = (_rng, _hr, fill) => [
-  yard(3, "concrete"),
+  ...yard(3, "concrete"),
   ...modern(-0.55, -0.85, 1.6, 0.85, 0.7),
   // the hopper and the moulding machine
   cyl("steel", 0.1, 0.4, 0.8, -0.8, 0.7, 10), cyl("steel", 0.1, 0.45, 0.8, -0.8, 1.1, 10, 0.42), cyl("green", 0.38, 0.012, 0.8, -0.8, 1.55, 10),
@@ -66,7 +68,7 @@ const plasticworks: Piece = (_rng, _hr, fill) => [
 ];
 
 const alloyfurnace: Piece = (rng, _hr, fill) => [
-  yard(3, "concreteB"),
+  ...yard(3, "concreteB"),
   // the arc furnace: a white drum, a glowing bath, three black electrodes
   cyl("iron", 0.75, 0.16, -0.35, -0.45, 0, 16), cyl("wall", 0.65, 0.75, -0.35, -0.45, 0.16, 16), cyl("band", 0.665, 0.12, -0.35, -0.45, 0.6, 16), cyl("iron", 0.68, 0.08, -0.35, -0.45, 0.91, 16),
   cyl("molten", 0.55, 0.03, -0.35, -0.45, 0.98, 16), cyl("flame", 0.2, 0.025, -0.3, -0.4, 1.01, 8),
@@ -93,7 +95,7 @@ function board(x: number, y: number, z: number, w: number, d: number): Primitive
 }
 
 const circuitfab: Piece = (_rng, _hr, fill) => [
-  yard(3, "concrete"),
+  ...yard(3, "concrete"),
   ...modern(-0.15, -0.6, 2.3, 1.35, 0.75),
   ...board(-0.15, -0.6, 0.9, 1.9, 1.05),
   box("iron", 1.9, 0.34, 0.2, -0.2, 0.6, 0), box("dark", 1.86, 0.28, 0.012, -0.2, 0.6, 0.2),
@@ -112,7 +114,7 @@ function chip(x: number, y: number, z: number, s: number): Primitive[] {
 }
 
 const chiplab: Piece = (_rng, _hr, fill) => [
-  yard(3, "concrete"),
+  ...yard(3, "concrete"),
   ...modern(-0.65, -0.8, 1.3, 0.95, 0.8), ...chip(-0.65, -0.8, 0.95, 0.75),
   // the server racks with their little lights
   ...[0.3, 0.75, 1.2].flatMap((x) => [
@@ -134,7 +136,7 @@ function hullShell(x: number, y: number, z: number, len: number, r: number, role
 }
 
 const hullworks: Piece = (_rng, _hr, fill) => [
-  yard(3, "concreteB"),
+  ...yard(3, "concreteB"),
   ...modern(-0.55, -1.0, 1.6, 0.6, 0.6),
   box("iron", 0.16, 1.1, 0.14, -1.0, 0.0, 0), box("iron", 0.16, 1.1, 0.14, 0.25, 0.0, 0),
   ...hullShell(-0.38, 0.0, 0.14, 1.75, 0.55, "wall"), ...[-1.1, -0.38, 0.34].map((x) => box("band", 0.1, 0.1, 0.06, x, -0.55, 0.66)),
@@ -156,7 +158,7 @@ function engine(x: number, y: number, z: number, s: number): Primitive[] {
 }
 
 const engineworks: Piece = (_rng, _hr, fill) => [
-  yard(3, "concreteB"),
+  ...yard(3, "concreteB"),
   ...modern(-0.6, -1.0, 1.5, 0.65, 0.65),
   // the gantry over the great engine
   box("yellow", 0.12, 0.12, 1.85, -1.15, 0.1, 0), box("yellow", 0.12, 0.12, 1.85, 0.75, 0.1, 0), box("yellow", 2.1, 0.16, 0.14, -0.2, 0.1, 1.85),
@@ -167,7 +169,7 @@ const engineworks: Piece = (_rng, _hr, fill) => [
 ];
 
 const rationplant: Piece = (_rng, _hr, fill) => [
-  yard(3, "concrete"),
+  ...yard(3, "concrete"),
   ...modern(-0.45, -0.85, 1.8, 0.85, 0.7),
   // a giant ration box with its apple
   box("green", 0.75, 0.55, 0.75, 0.95, -0.7, 0), box("paper", 0.77, 0.57, 0.28, 0.95, -0.7, 0.24), box("cream", 0.55, 0.4, 0.04, 0.95, -0.7, 0.75),
@@ -192,7 +194,7 @@ function sphereTank(x: number, y: number, r: number): Primitive[] {
 }
 
 const fuelplant: Piece = (_rng, _hr, fill) => [
-  yard(3, "concreteB"),
+  ...yard(3, "concreteB"),
   ...sphereTank(-0.75, -0.65, 0.62), ...sphereTank(0.7, -0.8, 0.52),
   ...modern(0.85, 0.2, 0.75, 0.55, 0.5),
   ...pipe([-0.75, -0.05, 0.3], [0.45, 0.2, 0.3], 0.06, "steel"), ...pipe([0.7, -0.3, 0.45], [-0.3, -0.5, 0.45], 0.06, "copper"), disc("red", -0.1, 0.12, 0.45, 0.12, 0.04),
@@ -210,13 +212,13 @@ const solarPanel = (x: number, y: number): Primitive[] => [
 ];
 
 const solarfarm: Piece = () => [
-  yard(3, "grass"),
+  ...yard(3, "grass"),
   ...[-0.92, 0.0, 0.92].flatMap((x) => [-0.9, -0.05, 0.8].flatMap((y) => solarPanel(x, y))),
   box("wall", 0.3, 0.2, 0.28, 1.25, 1.27, 0), box("band", 0.31, 0.21, 0.04, 1.25, 1.27, 0.18),
 ];
 
 const robothub: Piece = () => {
-  const out: Primitive[] = [yard(3, "concrete"), cyl("iron", 1.38, 0.04, 0, 0, 0.02, 6), cyl("concreteB", 1.25, 0.015, 0, 0, 0.06, 6), cyl("band", 0.34, 0.012, 0, 0, 0.074, 16), cyl("wall", 0.26, 0.012, 0, 0, 0.08, 16)];
+  const out: Primitive[] = [...yard(3, "concrete"), cyl("iron", 1.38, 0.04, 0, 0, 0.02, 6), cyl("concreteB", 1.25, 0.015, 0, 0, 0.06, 6), cyl("band", 0.34, 0.012, 0, 0, 0.074, 16), cyl("wall", 0.26, 0.012, 0, 0, 0.08, 16)];
   // the relay in the middle back: a round tower with a ring of light
   out.push(cyl("wall", 0.36, 0.95, 0, -0.75, 0, 14, 0.28), cyl("glass", 0.34, 0.22, 0, -0.75, 0.95, 14), cyl("wall", 0.4, 0.1, 0, -0.75, 1.17, 14), cyl("iron", 0.02, 0.6, 0, -0.75, 1.27, 6), cyl("blink", 0.06, 0.09, 0, -0.75, 1.87, 8));
   // the charging docks and their robots
@@ -228,7 +230,7 @@ const robothub: Piece = () => {
 };
 
 const airport: Piece = () => {
-  const out: Primitive[] = [yard(5, "grass", 0.03), box("asphalt", 4.85, 1.35, 0.02, 0, 1.45, 0.03), box("concrete", 3.6, 1.0, 0.018, -0.4, 0.2, 0.031)];
+  const out: Primitive[] = [...yard(5, "grass", 0.03), box("asphalt", 4.85, 1.35, 0.02, 0, 1.45, 0.03), box("concrete", 3.6, 1.0, 0.018, -0.4, 0.2, 0.031)];
   // the runway strip: dashes, threshold bars, edge lamps
   for (let i = 0; i < 7; i++) out.push(box("paper", 0.34, 0.07, 0.008, -1.5 + i * 0.55, 1.45, 0.05));
   for (const x of [-2.2, 2.2]) for (let i = 0; i < 4; i++) out.push(box("paper", 0.28, 0.1, 0.008, x, 1.05 + i * 0.27, 0.05));
@@ -248,7 +250,7 @@ const airport: Piece = () => {
 
 /** The apartment tower (2 x 2): five floors of balconies and a garden on the roof. */
 const tower: Piece = (rng) => {
-  const out: Primitive[] = [yard(2, "paving"), box("base", 1.35, 1.2, 0.35, 0, -0.1, 0), box("glass", 0.5, 0.03, 0.27, 0, 0.51, 0.035), box("band", 0.7, 0.2, 0.04, 0, 0.6, 0.33)];
+  const out: Primitive[] = [...yard(2, "concrete"), box("base", 1.35, 1.2, 0.35, 0, -0.1, 0), box("glass", 0.5, 0.03, 0.27, 0, 0.51, 0.035), box("band", 0.7, 0.2, 0.04, 0, 0.6, 0.33)];
   const floors = 5, fh = 0.44;
   for (let i = 0; i < floors; i++) {
     const z = 0.35 + i * fh;

@@ -1,5 +1,5 @@
 /** The rocket (a piece of its own, reused by the launch) and the launch pad in its five stages. */
-import { box, cyl, disc, lattice, lumps, moved, type Piece, pipe, rod, smoke, tank, yard } from "./works_parts.ts";
+import { box, cyl, disc, lattice, lumps, moved, type Piece, pipe, rod, smoke, tank, yard } from "./worksParts.ts";
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 
 /** The rocket, standing on z = 0, within one cell. `ready`: its nose and porthole are mounted. */
@@ -23,7 +23,7 @@ export function rocket(ready = true): Primitive[] {
 /** The five stages: slab, service tower, fuel tanks, rocket body, rocket ready. */
 const launchpad: Piece = (rng, _hr, fill) => {
   const stage = Math.round(fill * 4);
-  const out: Primitive[] = [yard(5, "concrete", 0.08), box("concreteB", 2.4, 2.4, 0.14, 0, 0, 0.08), box("dark", 0.75, 1.6, 0.012, 0, 0.8, 0.22)];
+  const out: Primitive[] = [...yard(5, "concrete"), box("concreteB", 2.4, 2.4, 0.14, 0, 0, 0.08), box("dark", 0.75, 1.6, 0.012, 0, 0.8, 0.22)];
   // the slab: hazard stripes around it, the flame trench, lamps in the corners
   for (let i = 0; i < 8; i++) {
     const t = -1.05 + i * 0.3;
