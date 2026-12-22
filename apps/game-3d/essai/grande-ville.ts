@@ -1,7 +1,8 @@
 /**
  * Performance of a big town (300, 600, 900 buildings; 300 and 1000 citizens; age 8): the time of one step of the
  * rules (in Deno) and the time of one frame (in Edge, on the player build: `deno task build:player` first).
- * Only measures; prints one table.
+ * Only measures; prints one table. The scene is fixed (same new game, same town), the loading and the shader
+ * compiling are left out of the frame figures (they are counted apart: "load s", "worst load", "programs").
  * deno run -A --config <worktree>/deno.json grande-ville.ts <port> [300x300,900x1000] [profile]
  */
 import { checkRules } from "@iso-engine/game/rules.ts";
@@ -10,11 +11,14 @@ import { reduce } from "@iso-engine/game/state.ts";
 import type { Citizen, GameState, Placed, Rules } from "@iso-engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { launch, wait } from "./lib.ts";
+import { PROBE, summary } from "./probe.ts";
 
 const port = Number(Deno.args[0] ?? 8111);
 const AGE = 8;
 const SIZES = (Deno.args[1] ?? "300x300,600x1000,900x1000,300x1000,600x300,900x300").split(",").map((x) => x.split("x").map(Number) as [number, number]);
-const STEPS = 100, DT = 0.05;
+const STEPS = 100, DT = 0.05, SAMPLE = 8000;
+/** A picture of each town, when SHOT names where (without the ".png"). */
+const SHOT = Deno.env.get("SHOT");
 
 const { rules, problems } = checkRules(JSON.parse(await readGameText()));
 if (!rules) throw new Error(problems.join("; "));
@@ -85,6 +89,7 @@ try {
     const context = await b.createBrowserContext();
     const p = await context.newPage();
     await p.setViewport({ width: 1280, height: 720 });
+    await p.evaluateOnNewDocument(PROBE);
     p.on("pageerror", (e: any) => console.log("PAGE ERROR", e.message));
     if (save) await p.evaluateOnNewDocument((k: string, v: string) => localStorage.setItem(k, v), key, save);
     await p.goto(`http://127.0.0.1:${port}/?direct`, { waitUntil: "domcontentloaded" });
@@ -105,9 +110,14 @@ try {
     for (let i = 0; i < 6; i++) s = reduce(s, { type: "tick", dt: 1 }, rules).state;
     const busy = s.citizens.filter((c) => c.job !== null).length;
     let t = performance.now();
-    for (let i = 0; i < STEPS; i++) s = reduce(s, { type: "tick", dt: DT }, rules).state;
+    let worst = 0;
+    for (let i = 0; i < STEPS; i++) {
+      const at = performance.now();
+      s = reduce(s, { type: "tick", dt: DT }, rules).state;
+      worst = Math.max(worst, performance.now() - at);
+    }
     const step = (performance.now() - t) / STEPS;
-    const row: Record<string, unknown> = { buildings, citizens, busy, "step ms": step.toFixed(2) };
+    const row: Record<string, unknown> = { buildings, citizens, busy, "step ms": step.toFixed(2), "step worst": worst.toFixed(0) };
     rows.push(row);
     console.log("step", JSON.stringify(row));
     // the page
@@ -115,27 +125,31 @@ try {
       t = performance.now();
       const { p, context } = await open(serialize(s));
       const shown = await p.evaluate((k: string) => (dispatchEvent(new Event("pagehide")), JSON.parse(localStorage.getItem(k)!)), key);
+      // the warm-up ends when no shader has been made and no long stop has happened for 4 seconds (60 s at most)
+      await p.waitForFunction(() => {
+        const P = (window as any).__probe, now = performance.now(), last = P.long.at(-1);
+        if (P.seen !== P.links) P.seen = P.links, P.linkAt = now;
+        return now - P.linkAt > 4000 && (!last || now - last[0] - last[1] > 1000);
+      }, { timeout: 60000, polling: 500 }).catch(() => console.log("warm-up: still busy after 60 s"));
+      const load = await p.evaluate(() => {
+        const P = (window as any).__probe;
+        const out = { at: performance.now(), links: P.links, linkMs: P.linkMs, worst: Math.max(0, ...P.long.map((l: number[]) => l[1])), gpu: P.gpu };
+        P.frames.length = 0;
+        P.long.length = 0;
+        return out;
+      });
+      row["load s"] = ((performance.now() - t) / 1000).toFixed(1);
+      row["worst load"] = load.worst.toFixed(0);
       const cdp = Deno.args[2] ? await p.createCDPSession() : null;
       if (cdp) await cdp.send("Profiler.enable"), await cdp.send("Profiler.start");
-      const frames = await p.evaluate(() => new Promise<number[]>((done) => {
-        const out: number[] = [];
-        let last = performance.now();
-        const start = last;
-        const f = (now: number) => {
-          out.push(now - last);
-          last = now;
-          if (now - start > 5000 && out.length > 5) done(out);
-          else requestAnimationFrame(f);
-        };
-        requestAnimationFrame(f);
-      }));
+      await wait(SAMPLE);
       if (cdp) printProfile((await cdp.send("Profiler.stop") as any).profile);
-      frames.sort((a, b) => a - b);
-      row["worst"] = frames[frames.length - 1].toFixed(0);
+      const out = await p.evaluate(() => ({ frames: (window as any).__probe.frames, links: (window as any).__probe.links, ratio: document.querySelector("canvas")!.width / 1280 }));
       row.shown = parse(JSON.stringify(shown)).state?.placed.length ?? "?";
-      row["frame ms (median)"] = frames[Math.floor(frames.length / 2)].toFixed(1);
-      row["frame ms (95 %)"] = frames[Math.floor(frames.length * 0.95)].toFixed(1);
+      Object.assign(row, summary(out.frames), { "programs": out.links, "late programs": out.links - load.links, "compile ms": load.linkMs.toFixed(0), "pixel ratio": out.ratio.toFixed(2) });
+      console.log("gpu", load.gpu);
       console.log("frame", JSON.stringify(row));
+      if (SHOT) await p.screenshot({ path: `${SHOT}-${buildings}.png` });
       await context.close();
     } catch (e) {
       row["frame ms (median)"] = `failed: ${(e as Error).message.slice(0, 60)}`;
