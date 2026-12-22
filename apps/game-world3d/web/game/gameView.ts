@@ -11,6 +11,7 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { fetchJson } from "../../../../libs/web/http.ts";
+import { clockOf, clockText } from "@iso-engine/game/clock.ts";
 import { checkRules, harvestRuleFor, nameOf, say } from "@iso-engine/game/rules.ts";
 import { flows, placesOf, reachOf } from "@iso-engine/game/flows.ts";
 import { centerOf, linked, tileKey } from "@iso-engine/game/graph.ts";
@@ -753,6 +754,12 @@ export class GameView {
 
   private frame(dt: number): void {
     const s = this.session, hud = this.hud, rules = this.rules;
+    // the clock of the world: light and sky (scene) and the little plate (hud)
+    if (s && hud && rules) {
+      const k = clockOf(s.state.time, rules.settings);
+      this.scene.setClock(k.hour, k.season + k.seasonT);
+      hud.setClock(clockText(k, rules.settings), k.hour / 24, k.season);
+    }
     this.fx.update(dt);
     this.scene.player.top.viewHeight = this.canvas.clientHeight || 720;
     if (!s || !hud || !rules || this.prev !== "player") return;

@@ -43,6 +43,11 @@
     "appealCap": 0.3,
     "teachSeconds": 6,
     "mealSeconds": 180,
+    "dayMinutes": 12,
+    "seasonDays": 4,
+    "startHour": 16,
+    "winterRegrow": 1.6,
+    "seasonNames": ["Printemps", "Été", "Automne", "Hiver"],
     "names": ["Ama", "Tolo", "Kira", "Bran", "Isel", "Nuru"]
   },
   "items": [

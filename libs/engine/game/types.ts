@@ -326,6 +326,13 @@ export interface Settings {
   teachSeconds: number;
   /** A fed village eats once every this many seconds. */
   mealSeconds: number;
+  /** Real minutes of one day, days of one season, the hour the game starts at, and how much slower plants grow back in winter (1.6 = 60 % longer). */
+  dayMinutes: number;
+  seasonDays: number;
+  startHour: number;
+  winterRegrow: number;
+  /** Spring, summer, autumn, winter. */
+  seasonNames: string[];
   names: string[];
 }
 

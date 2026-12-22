@@ -63,6 +63,11 @@ export class Hud {
   private msg = h("div", { class: "jeu-msg" });
   private gains = h("div", { class: "jeu-gains" });
   private tipEl = h("div", { class: "jeu-tip", hidden: true });
+  /** The hour and the season: a small plate, a thin bar of the day under it. */
+  private clockEl = h("div", { class: "jeu-clock" });
+  private clockText = h("span", {});
+  private clockMark = h("i", {});
+  private clockShown = "";
   private hold = h("div", { class: "jeu-hold", hidden: true });
   private keys = h("div", { class: "jeu-keys" });
   private help = h("div", { class: "jeu-help", hidden: true });
@@ -100,7 +105,8 @@ export class Hud {
     this.alerts = new Alerts(say, (id) => this.on.goTo(id));
     this.flowsPanel = new FlowsPanel(rules, say);
     this.hotbarView = new HotbarView(rules, say, { use: (i) => this.on.slot(i), clear: (i) => this.on.clearSlot(i) });
-    this.root.append(this.alerts.root, this.flowsPanel.root, this.hotbarView.root, this.msg, this.queue, this.gains, this.keys, this.help, this.promptEl, this.bagWin.root, this.journal.root, this.journal.cheer, this.tipEl, this.hold);
+    this.clockEl.append(this.clockText, h("s", {}, this.clockMark));
+    this.root.append(this.clockEl, this.alerts.root, this.flowsPanel.root, this.hotbarView.root, this.msg, this.queue, this.gains, this.keys, this.help, this.promptEl, this.bagWin.root, this.journal.root, this.journal.cheer, this.tipEl, this.hold);
     host.append(this.root);
     // la file de fabrication : clics délégués, pour survivre aux redessins
     this.queue.addEventListener("click", (e) => {
@@ -200,6 +206,15 @@ export class Hud {
     this.closeFlows();
     this.help.hidden = true;
     return open;
+  }
+
+  /** The plate of the clock (text from `clockText`, `day` 0 to 1 for the bar, `season` 0 to 3); redrawn only when the text changes. */
+  setClock(text: string, day: number, season: number): void {
+    if (text === this.clockShown) return;
+    this.clockShown = text;
+    this.clockText.textContent = text;
+    this.clockMark.style.left = `${Math.round(day * 100)}%`;
+    this.clockEl.dataset.season = String(season);
   }
 
   /** Redraws what changed in the state (cheap when nothing did). */
