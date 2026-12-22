@@ -5,14 +5,14 @@
   "game": true,
   "graph": "stronghold",
   "layers": {
-    "0": { "kit": "yard-hazard" },
-    "H2": { "kit": "house-hazard-2", "tint": "#H25_S160_C100_B100" },
-    "F": { "kit": "fence-hazard", "tint": "#H25_S160_C100_B100" },
-    "F2": { "kit": "fence-hazard", "tint": "#H25_S160_C100_B100" },
-    "F3": { "kit": "fence-hazard", "tint": "#H25_S160_C100_B100" },
-    "H": { "kit": "house-hazard", "tint": "#H25_S160_C100_B100" },
-    "HW": { "kit": "house-hazard-2", "tint": "#H25_S160_C100_B100" },
-    "CL": { "kit": "corridor-hazard", "tint": "#H25_S160_C100_B100" }
+    "0": { "kit3d": { "kit": "yard_hazard" } },
+    "H2": { "kit3d": { "kit": "house_hazard", "colors": "hazard", "storeys": 2 } },
+    "F": { "kit3d": { "kit": "fence_hazard" } },
+    "F2": { "kit3d": { "kit": "fence_hazard" } },
+    "F3": { "kit3d": { "kit": "fence_hazard" } },
+    "H": { "kit3d": { "kit": "house_hazard", "colors": "hazard-2" } },
+    "HW": { "kit3d": { "kit": "house_hazard", "colors": "hazard", "storeys": 2 } },
+    "CL": { "kit3d": { "kit": "corridor_panel", "colors": "hazard" } }
   },
   "growth": {
     "phases": [

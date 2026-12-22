@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "archetype": "house",
+  "style": "lowpoly",
+  "description": "Solar: cream walls, yellow band, roofs covered with solar panels",
+  "palette": { "wall": "#efe6cf", "base": "#8a7a55", "band": "#e8b62c", "trim": "#cdbf98", "post": "#d8cba6", "pipe": "#a89a76", "glass": "#2d4a66", "door": "#8c6a3a", "roof": "#d9c690", "roofBase": "#a8925c", "panel": "#1f3a63" },
+  "colors": {
+    "solar": { "band": "#c4861c", "roof": ["#d9c690", "#a8925c", "#cdbf98"], "wall": ["#efe6cf", "#d8cba6", "#cdbf98"] },
+    "solar-2": { "roof": ["#d9c690", "#a8925c", "#cdbf98"], "wall": ["#efe6cf", "#d8cba6", "#cdbf98"] }
+  },
+  "params": {
+    "wall": {
+      "panels": [2, 3],
+      "windows": [0.4, 0.7],
+      "details": [0.3, 0.5]
+    },
+    "roof": {
+      "pitch": 0.8,
+      "cap": 0.45,
+      "panels": "solar"
+    }
+  }
+}

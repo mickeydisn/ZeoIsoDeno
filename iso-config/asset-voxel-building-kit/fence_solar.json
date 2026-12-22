@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "fence",
+  "style": "lowpoly",
+  "description": "Solar: cream rails with yellow posts",
+  "palette": { "base": "#8a7a55", "band": "#e8b62c", "post": "#e8b62c", "rail": "#efe6cf", "panel": "#1f3a63", "frame": "#d8cba6" },
+  "params": {
+    "kind": "rails"
+  }
+}
