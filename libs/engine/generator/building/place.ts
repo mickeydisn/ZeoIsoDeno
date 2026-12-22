@@ -10,9 +10,11 @@ import type { BuildingConfig, ClosePhase, GrowPhase, TileAsset, TileDef } from "
 import {
   type GenerateOptions,
   type GenerationResult,
+  type GenerationSuccess,
   generateLayout,
   type StartTileChoice,
 } from "./generate/generator.ts";
+import { edgeTypeOf, tileLayer } from "./config/model.ts";
 import { pickVariantIndex } from "./assets/pick.ts";
 import { combineSufix } from "../../asset/sufix.ts";
 
@@ -58,6 +60,8 @@ export type PlaceResult =
   | { ok: false; error: string };
 
 const ATTEMPTS = 5;
+/** Extra seeds when a building grows with no house, even with no `retryUnresolved`. */
+const HOUSE_RETRIES = 8;
 /**
  * The asset directions in the order a tile turns: the sheet's column order (ASSET_DIRS_4),
  * counter-clockwise on screen, as the faces turn (`expandRotations`: N -> E -> S -> W, on
@@ -166,10 +170,38 @@ export function withSteps(cfg: BuildingConfig, grow: number, close?: number): Bu
   return { ...cfg, phases };
 }
 
+/** The building's main layer (its house): the target of the first grow phase that has steps. */
+export function mainLayer(cfg: BuildingConfig): string | null {
+  const first = cfg.phases.find((p): p is GrowPhase => p.kind === "grow" && p.count > 0 && !!p.target);
+  return first?.target ?? null;
+}
+
+/** A tile with a side that opens outside (`outD`): a door, or a tunnel dock. */
+const opens = (t: TileDef) => t.face.some((label) => label !== null && edgeTypeOf(label).startsWith("outD"));
+
+/** True when `result` has a tile of `layer` that passes `test` (the close phase may remove them). */
+function hasTile(result: GenerationSuccess, layer: string, test: (t: TileDef) => boolean = () => true): boolean {
+  for (const c of result.cells.values()) {
+    const t = c.configured && !c.cleaned && !c.blocked ? c.conf?.t : null;
+    if (t && tileLayer(t) === layer && test(t)) return true;
+  }
+  return false;
+}
+
+/** How good the house of `result` is: 0 none, 1 a house, 2 with a door (or no door tile to grow). */
+function houseScore(cfg: BuildingConfig, result: GenerationSuccess): number {
+  const main = mainLayer(cfg);
+  if (main === null) return 2;
+  if (!hasTile(result, main)) return 0;
+  const doors = cfg.listFaceKey.some((t) => t.weight > 0 && tileLayer(t) === main && opens(t));
+  return !doors || hasTile(result, main, opens) ? 2 : 1;
+}
+
 /**
  * Generates with seeds base, base + 1...: the first one that works, up to `attempts` (the start
- * tile may not fit next to a road: other seeds give other start rotations). When it leaves
- * unresolved cells, up to `cfg.retryUnresolved` more seeds, keeping the result with the fewest.
+ * tile may not fit next to a road: other seeds give other start rotations). Then more seeds while
+ * the building has no house or no door (HOUSE_RETRIES) or has unresolved cells
+ * (`cfg.retryUnresolved`), keeping the best one: the house first, then the fewest unresolved cells.
  */
 export function generateWithRetries(
   cfg: BuildingConfig,
@@ -183,11 +215,21 @@ export function generateWithRetries(
     seed = baseSeed + n;
     result = generateLayout(cfg, { ...opts, seed });
   }
-  let retries = result.ok ? Math.max(0, Math.floor(cfg.retryUnresolved ?? 0)) : 0;
-  while (result.ok && result.totals.unresolved > 0 && retries-- > 0) {
+  if (!result.ok) return { result, seed };
+
+  const unresolvedRetries = Math.max(0, Math.floor(cfg.retryUnresolved ?? 0));
+  const houseRetries = Math.max(HOUSE_RETRIES, unresolvedRetries);
+  let score = houseScore(cfg, result);
+  for (let retry = 0; retry < houseRetries; retry++) {
+    const unresolved: boolean = result.totals.unresolved > 0 && retry < unresolvedRetries;
+    if (score === 2 && !unresolved) break;
     const s = baseSeed + n++;
     const r = generateLayout(cfg, { ...opts, seed: s });
-    if (r.ok && r.totals.unresolved < result.totals.unresolved) [result, seed] = [r, s];
+    if (!r.ok) continue;
+    const better = houseScore(cfg, r);
+    if (better > score || (better === score && r.totals.unresolved < result.totals.unresolved)) {
+      [result, seed, score] = [r, s, better];
+    }
   }
   return { result, seed };
 }

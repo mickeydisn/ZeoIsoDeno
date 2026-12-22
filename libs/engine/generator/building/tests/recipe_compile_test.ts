@@ -336,14 +336,15 @@ Deno.test("catalogue: the file gives 12 game layouts with 4 looks each; bad entr
   assert(error.includes("storeys"), error);
 });
 
-Deno.test("generateWithRetries: no retry without retryUnresolved; never worse with it", () => {
+Deno.test("generateWithRetries: a good first seed is kept; retryUnresolved never gives worse", () => {
   const { recipe } = recipeFromAxes("t", "t", { fences: 2, gates: "all", storeys: "core", tunnel: "dock", corners: "all", doors: "strict", fenceCorners: true, houses: "one" });
   const { config } = compileRecipe(recipe);
   const opts = { isBlocked: () => false, start: { x: 0, y: 0 }, startTile: null };
   const plain = { ...withSteps(config, 80), retryUnresolved: 0 };
   for (let s = 1; s <= 6; s++) {
     const once = generateWithRetries(plain, opts, s * 101);
-    assertEquals(once.seed, s * 101);
+    // without retryUnresolved only a missing house or door tries other seeds (HOUSE_RETRIES)
+    assert(once.seed >= s * 101 && once.seed <= s * 101 + 8, `seed ${once.seed}`);
     const more = generateWithRetries({ ...plain, retryUnresolved: 3 }, opts, s * 101);
     assert(once.result.ok && more.result.ok);
     assert(more.result.totals.unresolved <= once.result.totals.unresolved);
