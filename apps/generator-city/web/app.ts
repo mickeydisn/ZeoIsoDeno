@@ -71,6 +71,8 @@ import {
 } from "./ui/sidebar.ts";
 import { CityLayer } from "./ui/stage.ts";
 import { renderVariations } from "./ui/variations.ts";
+import { FileHistories } from "../../../libs/web/history.ts";
+import { mountUndo, typingKey } from "../../../libs/web/undoButtons.ts";
 
 const PREFS_KEY = "tools-city";
 const TEMPLATE = "default";
@@ -166,6 +168,8 @@ export class CityApp {
   private readonly hoverHint = this.hoverInfo.textContent ?? "";
 
   private configs = new Map<string, LoadedConf>();
+  private readonly histories = new FileHistories<CityConf>();
+  private refreshUndo = () => {};
   private knownTypes: BuildingType[] = [];
   /** Map configs of iso-config/generator-map/, for the preview map. */
   private maps = new Map<string, MapConf>();
@@ -235,6 +239,7 @@ export class CityApp {
     this.bindStage();
     this.bindInspector();
     this.bindKeys();
+    this.bindUndo();
     this.replay.speedSel.value = this.prefs.speed;
     const v = this.prefs.view;
     this.map.setView(v.x, v.y, v.pixel);
@@ -274,6 +279,7 @@ export class CityApp {
       );
       this.map.setConf(this.mapConf(), true);
       this.renderMapConf();
+      this.histories.clear();
       this.configs = new Map(
         Object.entries(state.configs).map((
           [name, text],
@@ -312,6 +318,8 @@ export class CityApp {
 
   private openConfig(name: string): void {
     this.prefs.current = name;
+    const opened = this.configs.get(name);
+    if (opened) this.histories.of(name, opened.conf);
     if (location.hash.slice(1) !== encodeURIComponent(name)) {
       history.replaceState(null, "", `#${encodeURIComponent(name)}`);
     }
@@ -346,6 +354,14 @@ export class CityApp {
 
   /** After any change of the open config: list, buttons, JSON, then a new run. */
   private afterEdit(simulateNow = false): void {
+    if (this.current) {
+      this.histories.commit(
+        this.prefs.current,
+        this.current.conf,
+        typingKey(),
+      );
+    }
+    this.refreshUndo();
     renderConfigList(this.listRoot, this.configs, this.prefs.current);
     this.updateButtons();
     this.updateJson();
@@ -832,6 +848,23 @@ export class CityApp {
       }
       this.renderInspector();
       this.afterEdit();
+    });
+  }
+
+  private bindUndo(): void {
+    const step = (way: "undo" | "redo") => {
+      const c = this.current;
+      if (!c || !this.histories.stepInto(this.prefs.current, c, way)) return;
+      this.renderInspector();
+      this.afterEdit();
+    };
+    this.refreshUndo = mountUndo({
+      before: byId("btnRevert"),
+      undo: () => step("undo"),
+      redo: () => step("redo"),
+      canUndo: () => this.histories.can(this.prefs.current, "undo"),
+      canRedo: () => this.histories.can(this.prefs.current, "redo"),
+      seal: () => this.histories.seal(this.prefs.current),
     });
   }
 
