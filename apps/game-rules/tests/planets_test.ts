@@ -58,6 +58,15 @@ Deno.test("planets: leaving takes the cargo and the knowledge; coming back finds
   assertEquals([back.time, back.seed, back.paths, back.stats], [home.time, home.seed, home.paths, home.stats]);
 });
 
+Deno.test("planets: the hands work on arrival, even after hours of play at home (each world has its own clock)", () => {
+  const home = { ...afterLaunch(), time: 20000, lastGesture: 19999.9 };
+  const moon = act(home, { type: "travel", planet: "lune" }).state;
+  const rock: Action = { type: "harvest", x: 1, y: 1, sheet: "VoxRock", label: "vox_ore_copper" };
+  assert(!events(act(moon, rock)).includes("gesture_busy"), "the player could pick nothing for hours");
+  const back = act({ ...moon, lastGesture: 50 }, { type: "travel", planet: "home" }).state;
+  assert(!events(act(back, rock)).includes("gesture_busy"));
+});
+
 Deno.test("planets: a cargo flight feeds a world left behind; three worlds are saved and read back", () => {
   let s = act(afterLaunch(), { type: "travel", planet: "lune" }).state;
   s = act(s, { type: "travel", planet: "home" }).state;

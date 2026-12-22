@@ -58,6 +58,7 @@ export class Brain {
       const now = p.s.placed.find((q) => q.id === site.id)!;
       if (now.built || `${now.progress} ${JSON.stringify(now.due)}` !== before) return "";
     }
+    if (this.haul()) return "";
     if (this.build()) return "";
     if (this.links()) return "";
     if (this.world()) return "";
@@ -336,6 +337,20 @@ export class Brain {
       if (!way) continue;
       if (way.wet && (p.lacks([{ id: "wood", n: way.wet * 2 }]) || !p.fetch("wood", way.wet * 2))) continue;
       if (p.send({ type: "path", tiles: way.tiles, on: true }).some((e) => e.type === "pathChanged")) return true;
+    }
+    return false;
+  }
+
+  /** What the camp is out of and an outpost has ready comes first: a run of a minute, and the machines go on. */
+  private haul(): boolean {
+    const { p } = this;
+    if (p.space() < 100) return false;
+    for (const item of this.raws()) {
+      const need = this.bill.need.get(item)!, src = p.land.source(item)!;
+      if (need < 40 || p.have(item) > Math.min(80, need / 3) || dist(src, p.land.camp) <= FAR || p.s.time - (this.visited.get(item) ?? -1e9) < 90) continue;
+      if (p.stored(item, p.depots(src, 20)) < 100) continue;
+      this.trip(item, src, need);
+      return true;
     }
     return false;
   }

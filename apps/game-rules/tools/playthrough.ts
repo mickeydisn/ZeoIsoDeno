@@ -56,6 +56,8 @@ export interface Options {
   minutes?: number;
   onAge?: (age: number, at: Checkpoint) => void;
   onRow?: (row: AgeRow) => void;
+  /** Every ten minutes of game: a run cut by the clock goes on from there (first age `now`). */
+  onMinutes?: (at: Checkpoint) => void;
 }
 
 export const checkpointOf = (p: Player): Checkpoint => ({ save: serialize(p.s), pos: p.pos });
@@ -71,8 +73,8 @@ export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): R
   const begin = p.s.time;
   let result = "";
   while (!result) {
-    const age = p.s.age, start = p.s.time, waited = new Map<string, number>(), crew = { work: 0, walk: 0, idle: 0, stopped: 0 };
-    let mark = "", since = start, all = 0;
+    const age = p.s.age, start = p.s.ageAt?.[age] ?? p.s.time, waited = new Map<string, number>(), crew = { work: 0, walk: 0, idle: 0, stopped: 0 };
+    let mark = "", since = p.s.time, all = 0;
     while (p.s.age === age && !p.launched && !result) {
       const before = p.s.time, lack = brain.step();
       if (p.s.time === before) p.wait(1);
@@ -88,6 +90,7 @@ export function playthrough(rules: Rules, world: RobotWorld, o: Options = {}): R
       if (now !== mark) [mark, since] = [now, p.s.time];
       if (p.s.time - since > STUCK_MINUTES * 60) result = `stuck at age ${age}: ${lack}`;
       if (o.minutes && p.s.time - begin > o.minutes * 60) result = `stopped after ${o.minutes} minutes`;
+      if (o.onMinutes && Math.floor(p.s.time / 600) !== Math.floor(before / 600)) o.onMinutes(checkpointOf(p));
       if (Deno.env.get("ROBOT_LOG") && Math.floor(p.s.time / 300) !== Math.floor(before / 300)) log(p, brain);
     }
     if (p.launched) result = "launched";
@@ -130,6 +133,7 @@ if (import.meta.main) {
       Deno.writeTextFileSync(file(age), JSON.stringify(at));
       if (kept) keep(rules, `age${age}`, at);
     },
+    onMinutes: (at) => Deno.writeTextFileSync(file("now"), JSON.stringify(at)),
     onRow: (row) => console.log(JSON.stringify(row)),
   });
   Deno.writeTextFileSync(file("end"), JSON.stringify(checkpointOf(run.player)));
