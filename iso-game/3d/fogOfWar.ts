@@ -92,7 +92,7 @@ export class FogOfWar {
     this.mesh.visible = !!this.revealed;
     if (!this.revealed) return;
     // from high above, a wider mask (powers of 2, so it does not crawl)
-    const side = SIDE * 2 ** Math.max(0, Math.ceil(Math.log2(dist * 4 / SIDE))), cell = side / N;
+    const side = SIDE * 2 ** Math.max(0, Math.ceil(Math.log2(dist * 2 / SIDE))), cell = side / N;
     const cx = Math.round(at.x / (cell * 8)) * cell * 8, cz = Math.round(at.z / (cell * 8)) * cell * 8;
     const moved = `${cx},${cz},${side}`;
     // the rules may reveal at any time: looked at again twice a second
