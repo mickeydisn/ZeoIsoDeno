@@ -6,7 +6,7 @@
 import type { Ctx } from "./ctx.ts";
 import { bumpTraffic } from "./conf.ts";
 import { weatherFactor } from "./weather.ts";
-import { centerOf, route, routeLength, tileKey } from "./graph.ts";
+import { centerOf, newGraphIndex, route, routeLength, tileKey } from "./graph.ts";
 import { buildOf, nameOf, unlockOf } from "./rules.ts";
 import { paceAt } from "./roads.ts";
 import { powerFactor } from "./power.ts";
@@ -139,7 +139,7 @@ export function routeBetween(c: Ctx, a: number, b: number): Point[] | null {
   const cache = c.routes ?? (c.routes = new Map());
   const key = `${a}>${b}`;
   if (cache.has(key)) return cache.get(key)!;
-  const r = route(c.s, a, b, c.rules, c.view);
+  const r = route(c.s, a, b, c.rules, c.view, c.graph ??= newGraphIndex());
   cache.set(key, r);
   return r;
 }

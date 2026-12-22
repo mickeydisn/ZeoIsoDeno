@@ -154,7 +154,7 @@ function oreLocked(s: GameState, rules: Rules, item: string): boolean {
  * state that comes back from `reduce`, and only if its `placed` list is the same one. A tick and the
  * actions of KEEPS_ROUTES hand the memory on; a build, a path, a stamp... start again from nothing. It only saves time: it never changes a result.
  */
-const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<Ctx["routes"]> }>();
+const ROUTE_MEMORY = new WeakMap<object, { placed: object; routes: NonNullable<Ctx["routes"]>; graph?: Ctx["graph"] }>();
 
 /** The actions that change neither the path tiles nor the cells of a building: the routes kept stay true after them. */
 const KEEPS_ROUTES = new Set<Action["type"]>([
@@ -181,7 +181,7 @@ export function reduce(
   // time changes little of the state: a tick copies only that (see clone.ts); the other actions copy everything
   const c: Ctx = { s: action.type === "tick" && TICK_CLONE.fast ? cloneForTick(state) : structuredClone(state), rules, events: [], view: withFarm(view, state) };
   const memory = ROUTE_MEMORY.get(state.paths);
-  if (memory && memory.placed === state.placed) c.routes = memory.routes;
+  if (memory && memory.placed === state.placed) [c.routes, c.graph] = [memory.routes, memory.graph];
   try {
     handle(c, action);
   } catch (e) {
@@ -198,7 +198,7 @@ export function reduce(
     };
   }
   updateObjectives(c);
-  if (KEEPS_ROUTES.has(action.type) && c.routes) ROUTE_MEMORY.set(c.s.paths, { placed: c.s.placed, routes: c.routes });
+  if (KEEPS_ROUTES.has(action.type) && c.routes) ROUTE_MEMORY.set(c.s.paths, { placed: c.s.placed, routes: c.routes, graph: c.graph });
   return { state: c.s, events: c.events };
 }
 
