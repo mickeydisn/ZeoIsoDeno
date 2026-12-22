@@ -85,9 +85,17 @@ async function sandbox() {
       );
     },
     [Symbol.asyncDispose]: async () => {
+      await pipeline.idle(); // a run still going would write in the folder being removed
       pipeline.stop();
       store.close();
-      await Deno.remove(root, { recursive: true });
+      for (let i = 0;; i++) { // Windows gives a folder back a little after its watcher closes
+        try {
+          return await Deno.remove(root, { recursive: true });
+        } catch (e) {
+          if (i === 20) throw e;
+          await new Promise((r) => setTimeout(r, 100));
+        }
+      }
     },
   };
 }
