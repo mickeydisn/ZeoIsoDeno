@@ -220,8 +220,11 @@ export interface Settings {
   cameraSpeed: number;
   /** Zoom de départ en pixels par case : 24 (loin) à 90 (près). */
   startZoom: number;
-  /** 0 à 1 (game/sound.ts). */
-  volume: number;
+  /** Les 4 volumes, 0 à 1 (sound.ts). */
+  musicVolume: number;
+  ambienceVolume: number;
+  effectsVolume: number;
+  uiVolume: number;
   /** Sound cut, the volume kept. */
   muted: boolean;
   /** Le bois des chemins (game/logPath.ts). */
@@ -237,8 +240,14 @@ export const LIMITS = {
   volume: { min: 0, max: 1, step: 0.05 },
 } as const;
 
+export const VOLUME_KEYS = ["musicVolume", "ambienceVolume", "effectsVolume", "uiVolume"] as const;
+export type VolumeKey = typeof VOLUME_KEYS[number];
+
+/** The four volumes, as `sound.setVolumes` takes them. */
+export const volumesOf = (s: Settings) => ({ music: s.musicVolume, ambience: s.ambienceVolume, effects: s.effectsVolume, interface: s.uiVolume });
+
 export function defaultSettings(): Settings {
-  return { version: SETTINGS_VERSION, quality: "moyenne", fps: 60, brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, volume: 0.7, muted: false, wood: "planches", keys: defaultKeys() };
+  return { version: SETTINGS_VERSION, quality: "moyenne", fps: 60, brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, musicVolume: 0.7, ambienceVolume: 0.7, effectsVolume: 0.7, uiVolume: 0.7, muted: false, wood: "planches", keys: defaultKeys() };
 }
 
 /** Un nombre dans ses limites, arrondi à son pas ; sinon la valeur d'origine. */
@@ -269,7 +278,8 @@ export function normalizeSettings(raw: unknown): Settings {
     textScale: round(number(r.textScale, LIMITS.textScale, d.textScale)),
     cameraSpeed: round(number(r.cameraSpeed, LIMITS.cameraSpeed, d.cameraSpeed)),
     startZoom: round(number(r.startZoom, LIMITS.startZoom, d.startZoom)),
-    volume: round(number(r.volume, LIMITS.volume, d.volume)),
+    // an old save had one `volume`: it becomes the start of the four
+    ...Object.fromEntries(VOLUME_KEYS.map((k) => [k, round(number(r[k] ?? r.volume, LIMITS.volume, d[k]))])) as Pick<Settings, VolumeKey>,
     muted: r.muted === true,
     wood: WOOD_STYLES.includes(r.wood as WoodStyle) ? (r.wood as WoodStyle) : d.wood,
     keys,

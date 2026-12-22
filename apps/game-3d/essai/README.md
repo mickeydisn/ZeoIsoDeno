@@ -12,7 +12,7 @@ One by one: start `serveur.ts "<repository>" <port>`, then
 
 | Kind | Files |
 |---|---|
-| Checks | `jouer`, `gestes`, `machines`, `collisions`, `menus`, `capsule`, `tuto`, `commandes` (part of `menus`), `construire` (partly out of date) |
+| Checks | `jouer`, `gestes`, `machines`, `collisions`, `menus`, `capsule`, `tuto`, `son` (offline, no server), `commandes` (part of `menus`), `construire` (partly out of date) |
 | Picture boards | `planche` (one building), `chemin`, `cycle` (day and seasons), `portee` |
 | Speed | `fps`, `mesure`, `conso` |
 | Shared | `lib.ts`, `serveur.ts`, `atelier.html` (page that shows the boards) |

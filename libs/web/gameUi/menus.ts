@@ -21,7 +21,7 @@ import { freeStore } from "./freePlay.ts";
 import { AUTO_SLOTS, autoKey, checkSave, FILE_MAX, fileName, listAuto } from "./saves.ts";
 import {
   ACTIONS, autoQuality, FIXED_KEYS, defaultSettings, describeQuality, keyLabel, actionOf, AZERTY, capture, type Layout, KEY_GROUPS, useKeys, useLayout, keyWarnings, LIMITS, loadSettings, QUALITIES, type Quality,
-  saveSettings, type Settings, WOOD_STYLES, SETTINGS_KEY,
+  saveSettings, type Settings, WOOD_STYLES, SETTINGS_KEY, type VolumeKey, volumesOf,
 } from "./settings.ts";
 import { listenToPage, sound } from "./sound.ts";
 
@@ -99,7 +99,7 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
 
   function commit(): void {
     saveSettings(store, settings);
-    sound.setVolume(settings.volume, settings.muted);
+    sound.setVolumes(volumesOf(settings), settings.muted);
     stage.apply(settings);
     useKeys(settings.keys);
     research.setScale(settings.textScale);
@@ -425,8 +425,8 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
     return b;
   }
 
-  function slider(label: string, key: "brightness" | "textScale" | "cameraSpeed" | "startZoom" | "volume", say: (v: number) => string, note = ""): HTMLElement {
-    const lim = LIMITS[key];
+  function slider(label: string, key: "brightness" | "textScale" | "cameraSpeed" | "startZoom" | VolumeKey, say: (v: number) => string, note = ""): HTMLElement {
+    const lim = key in LIMITS ? LIMITS[key as keyof typeof LIMITS] : LIMITS.volume;
     const out = h("output", {}, say(settings[key]));
     const input = h("input", { type: "range", min: String(lim.min), max: String(lim.max), step: String(lim.step), value: String(settings[key]), id: `zs-${key}` });
     input.addEventListener("input", () => {
@@ -479,7 +479,10 @@ export function mountMenus(stage: GameStage, jeu: GameHost, host: HTMLElement, e
         slider("Vitesse de la caméra", "cameraSpeed", (v) => `× ${v.toFixed(1).replace(".", ",")}`),
         slider("Zoom au départ (loin à près)", "startZoom", (v) => `environ ${Math.round(720 / v)} cases de haut`),
         h("h3", {}, "Son"),
-        slider("Volume", "volume", (v) => `${Math.round(v * 100)} %`),
+        slider("Musique", "musicVolume", (v) => `${Math.round(v * 100)} %`),
+        slider("Ambiance", "ambienceVolume", (v) => `${Math.round(v * 100)} %`),
+        slider("Bruitages", "effectsVolume", (v) => `${Math.round(v * 100)} %`),
+        slider("Boutons et alertes", "uiVolume", (v) => `${Math.round(v * 100)} %`),
         muteButton(),
         h("h3", {}, "Touches"),
         h("p", { class: "zs-note" }, "Clique sur une touche, puis appuie sur la nouvelle. Échap annule."),
