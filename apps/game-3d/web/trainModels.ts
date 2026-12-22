@@ -57,7 +57,9 @@ export function locomotiveCar(): Car {
   // the cab: walls with windows, a worn roof
   box(g, METAL.iron, 0.7, 0.36, 0.55, 0, 0.6, -0.56);
   for (const x of [-0.32, 0.32]) for (const z of [-0.8, -0.32]) box(g, METAL.iron, 0.06, 0.34, 0.07, x, 0.95, z);
-  box(g, METAL.soot, 0.78, 0.07, 0.7, 0, 1.15, -0.56);
+  box(g, 0x4a4641, 0.78, 0.07, 0.7, 0, 1.15, -0.56);
+  for (const z of [-0.84, -0.56, -0.28]) box(g, METAL.rust, 0.8, 0.02, 0.04, 0, 1.19, z);
+  box(g, METAL.ochre, 0.3, 0.04, 0.22, 0, 1.2, -0.56);
   box(g, METAL.ochre, 0.72, 0.045, 0.57, 0, 0.74, -0.56);
   box(g, METAL.rust, 0.7, 0.1, 0.09, 0, 0.33, 0.97);
   for (const x of [-0.22, 0.22]) drum(g, METAL.steel, 0.055, 0.12, x, 0.34, 1.05);

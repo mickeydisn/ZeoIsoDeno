@@ -60,6 +60,7 @@ One module each; a rules file that gives none of these numbers plays as before.
   before, with no orphan item; `apps/game-rules/tools/balance.ts` prints the raw cost and the minutes of each age.
 - **Belts** (`belts.ts`): directed as drawn, from the output of the building at the start to the input or reserve at the end,
   `settings.beltPerMin`, no citizen, electric power at one end (`beltPower`). `belt_no_source`, `belt_no_target`, `no_power`.
+- **Trains** (`trains.ts`, age 7, after `rail_mine`): real locomotives on the rail tiles, stations, schedules, automatic sections; see `TRAINS.md`. Costs in `trainActions.ts` (station 10 wood 2 iron, locomotive 12 iron, wagon 6 iron), one coal for 60 tiles. Test: `tests/trains_test.ts`.
 - **Trails** (`traffic.ts`): with `settings.trailSteps`, a tile walked that often becomes a free dirt path (event `trail`).
 - **Worked-out seams** (`extractor.restPerMin`, `nourriture.ts`): a mine whose ore is all taken still gives that many pieces a
   minute at most (a quarter of a full crew), in pockets of 24, for ever; a new one must stand on a fresh seam. The flow view

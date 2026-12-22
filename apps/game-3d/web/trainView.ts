@@ -90,15 +90,15 @@ export class TrainView {
     this.stations.clear();
     for (const st of s.rail?.stations ?? []) {
       const x = st.x + 0.5, z = st.y + 0.5, g = new THREE.Group();
-      // the platform on the side free of rails
+      // the platform behind the track, so it hides no train
       const flat = s.paths[`${st.x + 1},${st.y}`] || s.paths[`${st.x - 1},${st.y}`];
       g.position.set(x, this.y(x, z), z);
       g.rotation.y = flat ? Math.PI / 2 : 0;
-      box(g, 0x6d665c, 0.55, 0.14, 2.6, flat ? -0.78 : 0.78, 0.07, 0);
-      box(g, METAL.ochre, 0.08, 0.02, 2.6, flat ? -0.54 : 0.54, 0.15, 0);
-      for (const dz of [-1, 1]) box(g, METAL.dark, 0.07, 1.1, 0.07, flat ? -0.9 : 0.9, 0.55, dz * 0.7);
+      box(g, 0x6d665c, 0.55, 0.14, 2.6, flat ? 0.82 : -0.82, 0.07, 0);
+      box(g, METAL.ochre, 0.08, 0.02, 2.6, flat ? 0.58 : -0.58, 0.15, 0);
+      for (const dz of [-1, 1]) box(g, METAL.dark, 0.07, 1.1, 0.07, flat ? 0.95 : -0.95, 0.55, dz * 0.7);
       const name = sign(st.name);
-      name.position.set(flat ? -0.9 : 0.9, 1.3, 0);
+      name.position.set(flat ? 0.95 : -0.95, 1.3, 0);
       g.add(name);
       this.stations.add(g);
     }
