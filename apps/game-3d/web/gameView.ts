@@ -64,6 +64,8 @@ import { DayStrip } from "../../../libs/web/gameUi/day/dayStrip.ts";
 import { dayInfo } from "../../../libs/web/gameUi/day/dayText.ts";
 import { substeps } from "../../../libs/web/gameUi/day/speed.ts";
 import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
+import { OutingView } from "../../../libs/web/gameUi/outingView.ts";
+import { OUTING_REACH, outingNow } from "@iso-engine/game/outings.ts";
 import { momentsOf } from "../../../libs/web/gameUi/moments.ts";
 import { buildIconUrl } from "../../../libs/web/gameUi/buildIcons.ts";
 import { iconUrl } from "../../../libs/web/gameUi/icons.ts";
@@ -115,6 +117,7 @@ export class GameView {
   /** "The same one next to it" (extend.ts). */
   private extending: Help = { from: null };
   tutorial: TutorialView | null = null;
+  private outing: OutingView | null = null;
   private turn = 0;
   readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
   private chosen: NewGameChoice | null = null;
@@ -213,7 +216,11 @@ export class GameView {
         go: (t) => this.goToThing(t),
         visit: (n) => this.session?.dispatch({ type: "visit", n }),
       });
-      this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root, this.cards.root);
+      this.outing = new OutingView(() => {
+        const o = this.session && this.rules && outingNow(this.session.state, this.rules, this.view), k = this.world.tileShift / 2;
+        if (o) this.lookAt(o.at.x + k + 0.5, o.at.y + k + 0.5);
+      });
+      this.hud.root.append(this.outing.root, this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root, this.cards.root);
       window.addEventListener("keydown", (e) => {
         if (this.prev !== "player" || e.repeat || e.ctrlKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
         if (this.windows.key(e)) e.preventDefault(), sound.play("menu");
@@ -463,7 +470,7 @@ export class GameView {
   /** A click on the "to do" line: the building, or the nearest tree or rock that gives the item. */
   private goToThing(t: { place?: number; item?: string }): void {
     if (t.place !== undefined) return this.goTo(t.place);
-    const at = t.item && this.session && this.rules ? this.guide.spotOf(t.item, this.session.state, this.rules) : null;
+    const at = t.item && this.session && this.rules ? this.guide.spotOf(t.item, this.session.state, this.rules, this.view) : null;
     if (at) this.lookAt(at.x, at.y);
   }
 
@@ -872,7 +879,15 @@ export class GameView {
       else hud.prompt("");
     } else hud.prompt("");
     this.clearTheWay();
+    if (!this.free) this.goOut(s, rules, me);
     if (!this.free) this.tutorial?.update(s.state, this.inHand(), (g) => this.guide.of(g, s.state, rules));
+  }
+
+  /** The outing of the moment: its mark, and done by walking onto it. */
+  private goOut(s: GameSession, rules: Rules, me: { x: number; y: number }): void {
+    const o = outingNow(s.state, rules, this.view), k = this.world.tileShift / 2;
+    if (o && Math.hypot(me.x - o.at.x - 0.5, me.y - o.at.y - 0.5) < OUTING_REACH - 0.5) s.dispatch({ type: "search", n: o.n });
+    this.outing?.update(o, o && this.guide.screen({ x: o.at.x + 0.5 + k, y: o.at.y + 0.5 + k }, 1.6));
   }
 
   /** A held click (or F) makes a gesture on the aimed plant, one every `gestureSeconds`. */

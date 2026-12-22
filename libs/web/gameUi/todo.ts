@@ -12,7 +12,7 @@ import { lessonColour } from "@iso-engine/game/research.ts";
 import { stockOf } from "@iso-engine/game/roads.ts";
 import { buildOf, nameOf, unlockOf } from "@iso-engine/game/rules.ts";
 import type { BuildDef, Condition, GameState, Rules, Stack } from "@iso-engine/game/types.ts";
-import { alertsOf } from "./alerts.ts";
+import { depotsFull } from "./alerts.ts";
 import { guide, type Guide } from "./tutorial.ts";
 
 export interface Todo {
@@ -29,32 +29,11 @@ export interface Todo {
   place?: number;
   /** Squares of the windows to light up. */
   marks: string[];
-  /** Something stopped: why, and how to repair (one line), with the building. */
-  stuck?: { text: string; place: number };
 }
-
-/** How to repair, by cause. */
-const REPAIR: Record<string, string> = {
-  input_empty: "relie-le à une réserve",
-  depot_full: "bâtis une réserve à côté",
-  no_citizen: "ajoute une hutte",
-  crew_short: "ajoute une hutte",
-  no_power: "relie un générateur",
-  power_low: "ajoute un générateur",
-  jam: "trace un 2e chemin",
-};
 
 const MAX_DEPTH = 8;
 /** Under this many pieces, picking by hand is quicker than building a post. */
 const BY_HAND = 30;
-
-/** The building stopped that matters most, with the way to repair it. */
-function stuckOf(s: GameState, rules: Rules, say: (code: string, vars?: Record<string, string | number>) => string): Todo["stuck"] {
-  const a = alertsOf(s, rules, say).find((x) => x.level === "stuck" && x.code !== "under_construction" && x.code !== "switched_off");
-  if (!a) return undefined;
-  const fix = REPAIR[a.code];
-  return { text: fix ? `${a.text} → ${fix}` : a.text, place: a.ids[0] };
-}
 
 const scaled = (s: GameState, rules: Rules, list: Stack[]) =>
   list.map((c) => ({ id: c.id, n: Math.max(1, Math.round(c.n * difficultyOf(s, rules).cost)) }));
@@ -132,7 +111,7 @@ function research(s: GameState, rules: Rules, id: string, depth = 0): Todo {
     const first = obtain(s, rules, colour.id, Math.min(left, 5), depth + 1);
     if (first) return first;
   }
-  if (!run) return { line: `Recherche : ${u.name}`, key: "sac", marks: [] };
+  if (!run) return { line: `Recherche : ${u.name}`, key: "recherche", marks: [`[data-start=${id}]`] };
   // lessons are given with a vial in the bag, or by a school
   return { line: `Attends la recherche : ${u.name}`, marks: [] };
 }
@@ -161,15 +140,19 @@ function condition(s: GameState, rules: Rules, c: Condition, depth = 0): Todo | 
 
 /** The line to show now. `walked` and `tool`: as for the tutorial; `tutorial`: its cards are still on. */
 export function todoOf(s: GameState, rules: Rules, say: (code: string, vars?: Record<string, string | number>) => string, walked = 0, tool: string | null = null, tutorial = false): Todo & { guide?: Guide } {
-  const stuck = stuckOf(s, rules, say);
   // a later age is past the first steps, even when one of them was never done
   const g = tutorial && s.age === 1 ? guide(s, rules, walked, tool) : null;
   if (g) {
     const lacking = g.needs.find((n) => n.have < n.n);
     const item = lacking?.id ?? g.item;
-    return { guide: g, line: say(g.title), have: lacking?.have, need: lacking?.n, icon: item, key: g.keys.find((k) => k !== "move"), item: g.item, place: g.place, marks: g.marks, stuck };
+    return { guide: g, line: say(g.title), have: lacking?.have, need: lacking?.n, icon: item, key: g.keys.find((k) => k !== "move"), item: g.item, place: g.place, marks: g.marks };
   }
-  if (s.ended) return { line: "Ta ville vit : bâtis ce que tu veux", marks: [], stuck };
+  // no room left anywhere: a new reserve comes before everything else
+  if (depotsFull(s, rules)) {
+    const store = availableBuilds(s, rules).filter((b) => b.role === "depot").at(-1);
+    if (store) return build(s, rules, store.id);
+  }
+  if (s.ended) return { line: "Ta ville vit : bâtis ce que tu veux", marks: [] };
   // the step-by-step quest, else the next age (the monument, or the launch pad at the end)
   const quest = currentObjective(s, rules, "minute");
   // a quest left behind is passed over: something to go and see that the village has had since
@@ -179,5 +162,5 @@ export function todoOf(s: GameState, rules: Rules, say: (code: string, vars?: Re
     const goal = rules.builds.find((b) => b.ageUp === s.age + 1) ?? rules.builds.find((b) => b.role === "launchpad");
     if (goal && !s.placed.some((p) => p.build === goal.id && p.built)) todo = build(s, rules, goal.id);
   }
-  return { ...(todo ?? { line: "Répare la capsule et lance la fusée", marks: [] }), stuck };
+  return { ...(todo ?? { line: "Répare la capsule et lance la fusée", marks: [] }) };
 }

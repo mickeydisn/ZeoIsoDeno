@@ -53,7 +53,6 @@ export class TutorialView {
         this.key = "";
         return;
       }
-      if (t.closest("[data-stuck]")) return this.now?.stuck && this.on_.go({ place: this.now.stuck.place });
       if (t.closest("[data-todo]") && this.now) this.on_.go(this.now);
     });
     document.head.append(this.light);
@@ -77,7 +76,7 @@ export class TutorialView {
 
   /** The tutorial explains each step; "?" puts the text away or back. */
   private open(id: string): boolean {
-    return this.detail?.id !== id || this.detail.open;
+    return this.detail?.id === id && this.detail.open;
   }
 
   /** Once per frame. `spot`: where the thing to point at is on the screen, null when there is none. */
@@ -132,16 +131,16 @@ export class TutorialView {
     const keys = g ? g.keys : t.key ? [t.key] : [];
     const detail = g && this.open(g.id);
     const [key = ""] = keys.filter((k) => k !== "click" && k !== "move").flatMap((k) => this.keyOf(k));
+    const full = g ? this.say(g.text, { item: g.item ? nameOf(this.rules, g.item) : "", key }) : "";
     this.root.hidden = false;
     this.root.replaceChildren(
       h("div", { class: "head", dataset: { todo: "1" }, title: "Voir" }, t.icon ? this.picture(t.icon) : null, h("b", {}, `À faire : ${t.line}`), h("span", {}, count)),
-      ...(g ? [h("p", { hidden: !detail }, this.say(g.text, { item: g.item ? nameOf(this.rules, g.item) : "", key }))] : []),
+      ...(g ? [h("p", {}, detail ? full : full.split(/(?<=[.!?]) /)[0])] : []),
       ...(detail && g!.needs.length > 1 ? [h("div", { class: "needs" }, ...g!.needs.map((n) => h("span", { class: n.have >= n.n ? "ok" : "no" }, this.picture(n.id), `${Math.min(n.have, n.n)} / ${n.n}`)))] : []),
       ...(keys.length || g ? [h("div", { class: "foot" }, h("span", {}, ...keys.flatMap((k) => this.keyOf(k)).map((k) => h("kbd", {}, k))), g ? h("button", { type: "button", dataset: { more: "1" } }, "?") : null, g ? h("button", { type: "button", dataset: { leave: "1" } }, this.say("tuto_leave")) : null)] : []),
-      ...(t.stuck ? [h("button", { type: "button", class: "stuck", dataset: { stuck: "1" } }, `⚠ ${t.stuck.text}`)] : []),
       ...(this.visitor ? [this.visitRow(this.visitor)] : []),
     );
-    this.light.textContent = t.marks.length ? `${t.marks.map((m) => `.jeu-bag ${m}`).join(", ")} { outline: 3px solid #ffd36b; outline-offset: -1px; z-index: 2; animation: tuto-mark .9s ease-in-out infinite alternate; }` : "";
+    this.light.textContent = t.marks.length ? `${t.marks.map((m) => m.startsWith("[data-start") ? m : `.jeu-bag ${m}`).join(", ")} { outline: 3px solid #ffd36b; outline-offset: -1px; z-index: 2; animation: tuto-mark .9s ease-in-out infinite alternate; }` : "";
   }
 
   /** The visitor: who, what for what (pictures), and yes. Saying nothing is fine. */

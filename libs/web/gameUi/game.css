@@ -87,7 +87,7 @@
 .jeu-prompt { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); padding: 6px 12px; background: var(--bg); border: 1px solid var(--accent); border-radius: 3px; }
 
 /* alertes (trois lignes au plus, en haut à droite) */
-.jeu-alerts { position: absolute; top: 12px; right: 12px; width: 360px; display: flex; flex-direction: column; gap: 6px; }
+.jeu-alerts { position: absolute; top: 116px; right: 12px; width: 360px; display: flex; flex-direction: column; gap: 6px; }
 .jeu-alerts[hidden] { display: none; }
 .jeu-hud .jeu-alerts .alert { display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 10px; background: var(--bg); border-left: 6px solid var(--c); white-space: normal; }
 .jeu-alerts .alert span { flex: 1; }
@@ -268,3 +268,7 @@
 /* the screen comes once the camera has landed */
 .jeu-hud { transition: opacity .6s; }
 .arriving .jeu-hud { opacity: 0; }
+.jeu-outing { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; font: 600 16px "Segoe UI", sans-serif; color: #fff; background: #3a2a14; border: 2px solid #ffd36b; border-radius: 20px; box-shadow: 0 0 14px #ffd36b; pointer-events: auto; cursor: pointer; white-space: nowrap; }
+.jeu-outing[hidden] { display: none; }
+.jeu-outing i { width: 30px; height: 30px; background: center / contain no-repeat; }
+.jeu-outing:not(.far)::after { content: ""; position: absolute; left: calc(50% - 14px); top: calc(100% + 4px); width: 28px; height: 12px; border: 3px solid #ffd36b; border-radius: 50%; }
