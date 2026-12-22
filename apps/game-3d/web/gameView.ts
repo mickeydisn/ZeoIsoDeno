@@ -21,11 +21,12 @@ import { count } from "@iso-engine/game/inventory.ts";
 import { reduce } from "@iso-engine/game/state.ts";
 import type { Action, GameEvent, GameState, Placed, Point, Rules, WorldView } from "@iso-engine/game/types.ts";
 import type { ChunkWorld, PlantRef } from "@iso-game/3d/chunks.ts";
-import { footprintSize } from "@iso-game/3d/placeable.ts";
+import { footprint, footprintSize } from "@iso-game/3d/placeable.ts";
 import { isOre } from "@iso-game/3d/flora.ts";
 import type { Mode, Scene3D } from "@iso-game/3d/scene.ts";
 import { Sailor } from "./sailor.ts";
 import { streetTiles } from "./streetSheet.ts";
+import { facing, rowPlaces } from "./townLaying.ts";
 import { sortBag } from "../../../libs/web/gameUi/bagLogic.ts";
 import { Hotbar, PATH } from "../../../libs/web/gameUi/hotbar.ts";
 import { actionOf, FIXED_KEYS, keyName, liveKeys } from "../../../libs/web/gameUi/settings.ts";
@@ -383,7 +384,7 @@ export class GameView {
     const e = this.session?.dispatch(a).find((x) => x.type === "placed");
     if (e?.type !== "placed") return null;
     afterPlace(this.extending, this.session!, this.rules!, this.view, e.id, (text) => this.hud?.message(text, "info"));
-    return { id: e.id, build: a.build, x: a.x, y: a.y, r: this.turn, cells: a.cells ?? [] };
+    return { id: e.id, build: a.build, x: a.x, y: a.y, r: a.r ?? this.turn, cells: a.cells ?? [] };
   }
 
   /** Fin d'un geste de pose : tout ce qui a été posé s'annule d'un coup ; la main est vidée sauf si on a tenu Maj ou tiré une ligne. */
@@ -490,7 +491,28 @@ export class GameView {
     const t = this.tool, at = this.aim.point;
     if (t?.kind !== "build" || !at) return null;
     const cells = cellsAt(t.model, at);
-    return { type: "place", build: t.id, x: cells[0].x, y: cells[0].y, r: this.turn, cells };
+    return { type: "place", build: t.id, x: cells[0].x, y: cells[0].y, r: this.turnFor(t.model, cells), cells };
+  }
+
+  /** An apartment block turns its front to the street by itself, as long as the player has not turned it. */
+  private turnFor(model: string, cells: Point[]): number {
+    const paths = this.session?.state.paths;
+    if (this.turn || !model.startsWith("immeuble") || !paths) return this.turn;
+    return facing(cells, (x, y) => !!paths[tileKey(x, y)], model === "immeuble_coin") ?? this.turn;
+  }
+
+  /** Homes and street things: a held click dragged along sets them side by side. */
+  private layRow(rules: Rules, sr: { pieces: Piece[]; last: Point; moved: boolean }, t: { id: string; model: string }): void {
+    const def = rules.builds.find((b) => b.id === t.id), here = this.placing();
+    if (!here || (def?.role !== "house" && def?.role !== "decor")) return;
+    const { w, h } = footprintSize(t.model), from = sr.pieces[sr.pieces.length - 1];
+    for (const c of rowPlaces(from, here, w, h)) {
+      const cells = footprint(t.model, c);
+      const piece = this.place({ type: "place", build: t.id, x: c.x, y: c.y, r: this.turnFor(t.model, cells), cells });
+      if (!piece) return; // taken, or nothing left to pay with: the refusal says which
+      sr.pieces.push(piece);
+      sr.moved = true;
+    }
   }
 
   /** Each frame with a tool in hand: the ghost and why it is refused, or the path being drawn. */
@@ -507,6 +529,7 @@ export class GameView {
       sr.last = this.aim.tile;
       sr.moved = true;
     }
+    if (sr && !sr.one && this.aim.tile) this.layRow(rules, sr, t);
     const a = this.placing();
     if (!a) {
       this.works.ghost(null);
