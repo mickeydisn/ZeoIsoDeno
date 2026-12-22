@@ -371,7 +371,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
       head("Sauvegardes"),
       h("p", { class: "zm-dimtext" }, `Une sauvegarde automatique toutes les 2 minutes de jeu, ${AUTO_SLOTS} emplacements tournants.`),
       h("nav", { class: "zm-menu" },
-        ...autos.map((a) => btn(`${when(a.date)} : ${describe(a.state)}`, () => askLoad(store.getItem(autoKey(worldId(), a.slot)) ?? "", "cette sauvegarde"), "big zm-auto")),
+        ...autos.map((a, i) => btn(`Charger l'automatique ${a.slot}${i ? "" : " (la plus récente)"}, ${when(a.date)} : ${describe(a.state)}`, () => askLoad(store.getItem(autoKey(worldId(), a.slot)) ?? "", "cette sauvegarde"), "big zm-auto")),
         ...(autos.length ? [] : [h("p", {}, "Pas encore de sauvegarde automatique.")]),
         btn("Exporter la partie en fichier", () => exportGame(), "big"),
         btn("Importer un fichier", () => file.click(), "big"),
