@@ -11,10 +11,12 @@ const CELL = 520, LOW = 360;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setClearColor(0x342820, 1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+// the exposure of the houses' contact sheet (sheetPage.ts)
 renderer.toneMappingExposure = 0.72;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
+/** `ground` 0 = only the shadows, over the flat colour behind. */
 function scene(ground: number, reach: number) {
   const s = new THREE.Scene(), sun = new THREE.DirectionalLight(0xffe0b4, 3.3);
   sun.position.set(-5, 9, 3);
@@ -23,7 +25,7 @@ function scene(ground: number, reach: number) {
   Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 30 });
   sun.shadow.bias = -0.0006;
   s.add(sun, new THREE.HemisphereLight(0xa9c8f2, 0x6b5638, 0.75));
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshPhongMaterial({ color: ground, shininess: 0 }));
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), ground ? new THREE.MeshPhongMaterial({ color: ground, shininess: 0 }) : new THREE.ShadowMaterial({ opacity: 0.4 }));
   plane.rotation.x = -Math.PI / 2;
   plane.position.y = -0.002;
   plane.receiveShadow = true;
@@ -77,9 +79,9 @@ await picture.decode();
 ctx.drawImage(picture, 0, 0, CELL, CELL);
 
 // close, front three-quarter, on the reference's brown
-const close = scene(0x342820, 1.2);
-close.add(lumberjack(0, 0, 0.42, 0.33));
-renderer.render(close, look(CELL, CELL, CELL / 0.86, 0.44, new THREE.Vector3(0, 0.33, 0)));
+const close = scene(0, 1.2);
+close.add(lumberjack(0, 0, 0.12, 0.33));
+renderer.render(close, look(CELL, CELL, CELL / 0.74, 0.36, new THREE.Vector3(0, 0.31, 0)));
 ctx.drawImage(renderer.domElement, CELL, 0);
 
 // at the game's distance, in front of a hut of the first age
@@ -94,8 +96,8 @@ const walls = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 6, sp
 addWallTexture(walls);
 const hut = new THREE.Mesh(geometry, walls);
 hut.castShadow = hut.receiveShadow = true;
-game.add(hut, lumberjack(0.2, 1.55, 0.6, 0.33), lumberjack(1.5, 1.2, -1.3, 0.75));
-renderer.render(game, look(CELL, LOW, 64, Math.PI / 3, new THREE.Vector3(0.6, 0.2, 0.7)));
+game.add(hut, lumberjack(-0.4, 2.2, 0.5, 0.33), lumberjack(1.7, 2, -0.9, 0.75));
+renderer.render(game, look(CELL, LOW, 64, Math.PI / 3, new THREE.Vector3(0.6, 0.2, 1.1)));
 ctx.drawImage(renderer.domElement, 0, CELL);
 // the same pixels, twice as large, to judge them
 ctx.imageSmoothingEnabled = false;
@@ -107,4 +109,19 @@ ctx.fillText("ours, close", CELL + 8, CELL - 8);
 ctx.fillText("game distance 1:1", 8, CELL + LOW - 8);
 ctx.fillText("the same x2", CELL + 8, CELL + LOW - 8);
 document.body.appendChild(out);
+
+// six phases of one step cycle, close
+const march = document.createElement("canvas");
+march.id = "march";
+march.width = 300 * 6;
+march.height = 380;
+const strip = march.getContext("2d")!;
+const length = people.clip("male", "walk").duration;
+for (let i = 0; i < 6; i++) {
+  const s = scene(0, 1.2);
+  s.add(lumberjack(0, 0, 0.12, (i / 6) * length));
+  renderer.render(s, look(300, 380, 380 / 0.86, 0.36, new THREE.Vector3(0, 0.34, 0)));
+  strip.drawImage(renderer.domElement, i * 300, 0);
+}
+document.body.appendChild(march);
 (globalThis as any).__done = true;

@@ -19,8 +19,8 @@ export function beard(head: THREE.BufferGeometry, eyes: THREE.BufferGeometry): T
   }
   const g = head.clone(), p = g.getAttribute("position") as THREE.BufferAttribute;
   for (const i of new Set(kept)) {
-    const down = eye.y - P.getY(i), thick = 0.02 + 0.012 * Math.abs(Math.sin(P.getX(i) * 300 + P.getY(i) * 240));
-    const longer = Math.max(0, down - 0.085) * 1.3;
+    const down = eye.y - P.getY(i), thick = 0.018 + 0.016 * Math.abs(Math.sin(P.getX(i) * 300 + P.getY(i) * 240));
+    const longer = Math.max(0, down - 0.08) * 2.1;
     p.setXYZ(i, P.getX(i) + N.getX(i) * thick, P.getY(i) + N.getY(i) * thick - longer, P.getZ(i) + N.getZ(i) * thick + longer * 0.3);
   }
   g.setIndex(kept);

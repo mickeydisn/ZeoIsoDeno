@@ -9,73 +9,126 @@ function dice(seed: number): () => number {
 
 type Paint = (ctx: CanvasRenderingContext2D, random: () => number) => void;
 
+/** Painted on 512 pixels; the paints below are written for a square of 128. */
 function texture(base: string, paint: Paint): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 128;
+  canvas.width = canvas.height = 512;
   const ctx = canvas.getContext("2d")!, random = dice(11);
+  ctx.scale(4, 4);
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, 128, 128);
   paint(ctx, random);
-  for (let i = 0; i < 700; i++) {
-    ctx.fillStyle = random() < 0.65 ? "rgba(0,0,0,0.22)" : "rgba(255,235,200,0.10)";
-    ctx.fillRect(random() * 128, random() * 128, 2, 2);
+  for (let i = 0; i < 5000; i++) {
+    ctx.fillStyle = random() < 0.65 ? "rgba(0,0,0,0.14)" : "rgba(255,235,200,0.07)";
+    ctx.fillRect(random() * 128, random() * 128, 0.7, 0.7);
   }
   const t = new THREE.CanvasTexture(canvas);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
   return t;
 }
 
-/** Lines along `v` (the length of a bar), of random widths. */
-const streaks = (colours: string[], count: number, wide: number): Paint => (ctx, random) => {
-  for (let i = 0; i < count; i++) {
-    ctx.fillStyle = colours[Math.floor(random() * colours.length)];
-    ctx.fillRect(random() * 128, random() * 128 - 30, 1 + random() * wide, 20 + random() * 90);
+/** Soft stains and worn patches, then creases: leather and rough cloth. */
+const worn = (dark: string, light: string, creases: number): Paint => (ctx, random) => {
+  for (let i = 0; i < 90; i++) {
+    const x = random() * 128, y = random() * 128, r = 3 + random() * 16;
+    const fade = ctx.createRadialGradient(x, y, 0, x, y, r);
+    fade.addColorStop(0, random() < 0.6 ? dark : light);
+    fade.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = fade;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  ctx.lineWidth = 0.6;
+  for (let i = 0; i < creases; i++) {
+    const x = random() * 128, y = random() * 128;
+    ctx.strokeStyle = random() < 0.65 ? "rgba(12,7,3,0.5)" : "rgba(220,190,150,0.22)";
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + random() * 10 - 5, y + 6, x + random() * 8 - 4, y + 8 + random() * 14);
+    ctx.stroke();
   }
 };
 
-const rings: Paint = (ctx) => {
-  for (let r = 10; r < 56; r += 10) {
-    ctx.strokeStyle = "rgba(95,60,30,0.6)";
-    ctx.lineWidth = 2.5;
+/** Leather straps wound round, one over the other. */
+const wound: Paint = (ctx, random) => {
+  for (let y = -40; y < 160; y += 13) {
+    ctx.strokeStyle = "rgba(10,6,2,0.8)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, y + random() * 3);
+    ctx.lineTo(128, y + 26 + random() * 3);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(215,175,125,0.28)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, y + 3);
+    ctx.lineTo(128, y + 29);
+    ctx.stroke();
+  }
+};
+
+const rings: Paint = (ctx, random) => {
+  for (let r = 6; r < 56; r += 5 + random() * 3) {
+    ctx.strokeStyle = "rgba(110,72,36,0.6)";
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.arc(64, 64, r, 0, Math.PI * 2);
     ctx.stroke();
   }
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 5; i++) {
+    const a = random() * 6.3;
+    ctx.beginPath();
+    ctx.moveTo(64, 64);
+    ctx.lineTo(64 + Math.cos(a) * 55, 64 + Math.sin(a) * 55);
+    ctx.stroke();
+  }
   ctx.strokeStyle = "#35230f";
-  ctx.lineWidth = 8;
+  ctx.lineWidth = 9;
   ctx.beginPath();
   ctx.arc(64, 64, 61, 0, Math.PI * 2);
   ctx.stroke();
 };
 
-/** Long thin fibres and wandering dark cracks running the length of the trunk. */
+/** Deep wandering cracks and fine fibres along the trunk. */
 const bark: Paint = (ctx, random) => {
-  for (const [colour, count, wide] of [["#3a2819", 110, 2], ["#271b11", 110, 2], ["#47321f", 40, 1]] as const) {
-    ctx.fillStyle = colour;
-    for (let i = 0; i < count; i++) ctx.fillRect(random() * 128, random() * 128 - 40, wide, 25 + random() * 70);
+  ctx.lineWidth = 0.8;
+  for (let i = 0; i < 260; i++) {
+    const x = random() * 128, y = random() * 148 - 20;
+    ctx.strokeStyle = ["#2a1f16", "#453628", "#1e150e", "#564434"][Math.floor(random() * 4)];
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + random() * 4 - 2, y + 8 + random() * 26);
+    ctx.stroke();
   }
-  ctx.fillStyle = "#0e0804";
-  for (let i = 0; i < 11; i++) {
-    let x = i * 12 + random() * 6;
-    for (let y = -4; y < 128; y += 6) ctx.fillRect(x += random() * 4 - 2, y, 2, random() < 0.85 ? 7 : 2);
+  for (let i = 0; i < 16; i++) {
+    let x = i * 8 + random() * 5;
+    ctx.beginPath();
+    ctx.moveTo(x, -4);
+    for (let y = 6; y < 140; y += 10) ctx.lineTo(x += random() * 5 - 2.5, y);
+    ctx.strokeStyle = "#120b06";
+    ctx.lineWidth = 0.8 + random() * 2;
+    ctx.stroke();
   }
 };
 
 export function makeGrains() {
   const mat = (map: THREE.Texture) => new THREE.MeshPhongMaterial({ map, shininess: 4, specular: 0x050505, side: THREE.DoubleSide });
+  const dark = "rgba(15,9,4,0.45)", light = "rgba(170,140,105,0.28)";
   return {
-    bark: mat(texture("#302115", bark)),
-    cut: mat(texture("#d2ac76", rings)),
-    wood: mat(texture("#5c4024", streaks(["#3f2b15", "#75542f"], 70, 3))),
-    leather: mat(texture("#4a3728", streaks(["#3a2a1d", "#5a4431"], 50, 6))),
-    tunic: mat(texture("#4a3c30", streaks(["#40342a", "#54453a"], 40, 8))),
-    sleeve: mat(texture("#30241b", streaks(["#271d15", "#3a2c21"], 40, 8))),
-    rope: mat(texture("#7a6443", streaks(["#574529", "#94794f"], 90, 2))),
-    red: mat(texture("#3c1d17", streaks(["#341912", "#44221b"], 24, 8))),
-    wrap: mat(texture("#54452f", streaks(["#3e3224", "#68583e"], 90, 5))),
-    fur: mat(texture("#6a5642", streaks(["#3e3023", "#8a7258", "#4e3e2e"], 500, 2))),
+    bark: mat(texture("#31251c", bark)),
+    cut: mat(texture("#e2be88", rings)),
+    wood: mat(texture("#3e2c1b", worn(dark, light, 90))),
+    leather: mat(texture("#3c2b1e", worn(dark, light, 90))),
+    tunic: mat(texture("#4c3b2b", worn(dark, light, 130))),
+    trousers: mat(texture("#382c22", worn(dark, light, 90))),
+    rope: mat(texture("#816a46", worn(dark, light, 160))),
+    red: mat(texture("#763428", worn("rgba(25,6,3,0.4)", "rgba(160,95,70,0.2)", 45))),
+    wrap: mat(texture("#a08863", wound)),
+    straps: mat(texture("#4b3524", wound)),
+    fur: mat(texture("#8c7456", worn("rgba(20,12,6,0.6)", "rgba(190,165,130,0.4)", 420))),
     steel: new THREE.MeshPhongMaterial({ color: 0x3c4148, shininess: 40, specular: 0x333333 }),
-    edge: new THREE.MeshPhongMaterial({ color: 0xaab0b8, shininess: 60, specular: 0x444444 }),
+    edge: new THREE.MeshPhongMaterial({ color: 0xc4cad2, emissive: 0x22262a, shininess: 60, specular: 0x555555 }),
   };
 }
 export type Grains = ReturnType<typeof makeGrains>;

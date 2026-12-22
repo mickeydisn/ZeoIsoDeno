@@ -8,15 +8,31 @@ import { type Grains, makeGrains } from "./grain.ts";
 import { beard } from "./beard.ts";
 import { reach } from "./ik.ts";
 
-/** Piece -> material of the lumberjack: [piece, texture, tint, normal map]. */
+/** Piece -> material of the lumberjack: [piece, texture of the pack or painted grain, tint, normal map]. */
 const LUMBERJACK: [string, string, number, string?][] = [
-  ["ranger_body", "ranger", 0x6c5e50, "ranger_normal"], ["ranger_legs", "ranger", 0x645648, "ranger_normal"],
-  ["ranger_boots", "ranger", 0x9c6e4c, "ranger_normal"], ["ranger_belts", "ranger", 0x74543c, "ranger_normal"],
-  ["head", "skin_male", 0xbc8e76], ["arms", "skin_male", 0xbc8e76], ["eyes", "eyes", 0x605050],
-  ["hair_parted", "hair", 0x241a12], ["brows", "hair", 0x241912],
+  ["tunic", "grain:tunic", 0xffffff], ["skirt", "grain:tunic", 0xf0e4d8], ["apron", "grain:red", 0xffffff],
+  ["trousers", "grain:trousers", 0xffffff], ["wraps", "grain:wrap", 0xffffff], ["fur", "grain:fur", 0xffffff],
+  ["bracers", "grain:straps", 0xffffff], ["ranger_boots", "ranger", 0xffc490, "ranger_normal"],
+  ["head", "skin_male", 0xdcac90], ["arms", "skin_male", 0xc89a80], ["eyes", "eyes", 0x584848],
+  ["hair_long", "hair", 0x21170f], ["brows", "hair", 0x160e08],
 ];
+/** How upright he walks: share of the idle pose in the bones of the back. */
+const UPRIGHT: [string, number][] = [["spine_01", 0.85], ["spine_02", 0.85], ["spine_03", 0.85], ["neck_01", 0.9], ["Head", 0.9]];
 
 let grains: Grains | undefined;
+const cloths = new Map<string, THREE.Material>();
+
+/** A painted grain on a skinned piece, its folds darkened by the baked light. */
+function cloth(name: keyof Grains, tint: number): THREE.Material {
+  let m = cloths.get(`${name} ${tint}`);
+  if (!m) {
+    const own = (grains ??= makeGrains())[name].clone() as THREE.MeshPhongMaterial;
+    own.color.set(tint);
+    Object.assign(own, { skinning: true, vertexColors: true });
+    cloths.set(`${name} ${tint}`, m = own);
+  }
+  return m;
+}
 
 /** Hair pushed out in uneven locks, so it is not a smooth helmet. */
 function messy(source: THREE.BufferGeometry): THREE.BufferGeometry {
@@ -25,6 +41,29 @@ function messy(source: THREE.BufferGeometry): THREE.BufferGeometry {
     const k = 0.004 + 0.012 * Math.abs(Math.sin(p.getX(i) * 190) * Math.sin(p.getY(i) * 150 + p.getZ(i) * 170));
     p.setXYZ(i, p.getX(i) + n.getX(i) * k, p.getY(i) + n.getY(i) * k, p.getZ(i) + n.getZ(i) * k);
   }
+  return g;
+}
+
+/** A heavier brow: thicker, lower, further out. */
+function heavy(source: THREE.BufferGeometry): THREE.BufferGeometry {
+  const g = source.clone(), p = g.getAttribute("position") as THREE.BufferAttribute;
+  g.computeBoundingBox();
+  const mid = g.boundingBox!.getCenter(new THREE.Vector3());
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * 1.08, mid.y + (p.getY(i) - mid.y) * 1.6 - 0.004, p.getZ(i) + 0.006);
+  return g;
+}
+
+/** The long hair without the locks that fall over the face. */
+function offFace(source: THREE.BufferGeometry, eyes: THREE.BufferGeometry): THREE.BufferGeometry {
+  eyes.computeBoundingBox();
+  const eye = eyes.boundingBox!.getCenter(new THREE.Vector3());
+  const p = source.getAttribute("position"), index = source.index!.array, kept: number[] = [];
+  const front = (i: number) => p.getZ(i) > eye.z - 0.045 && p.getY(i) < eye.y + 0.035 && Math.abs(p.getX(i) - eye.x) < 0.095;
+  for (let t = 0; t < index.length; t += 3) {
+    if (![index[t], index[t + 1], index[t + 2]].some(front)) kept.push(index[t], index[t + 1], index[t + 2]);
+  }
+  const g = source.clone();
+  g.setIndex(kept);
   return g;
 }
 
@@ -38,7 +77,7 @@ export class Person {
 
   constructor(private people: People, private sex: Sex = "male", lod = 0) {
     const file = people.file.sexes[sex]!, names = people.file.joints;
-    this.body.scale.set(1.18, 1, 1.15);
+    this.body.scale.set(1.13, 0.98, 1.14);
     this.group.add(this.body);
     const bones = file.joints.map((j, i) => {
       const bone = new THREE.Bone();
@@ -52,21 +91,22 @@ export class Person {
     const skeleton = new THREE.Skeleton(bones, inverses), cloud: Float32Array[] = [];
     for (const [piece, texture, tint, normal] of LUMBERJACK) {
       const source = people.geometry(sex, piece, lod);
-      const geometry = piece === "hair_parted" ? messy(source) : source;
-      for (const material of [people.material(texture, tint, normal), people.line]) {
+      const geometry = piece === "hair_long" ? messy(offFace(source, people.geometry(sex, "eyes", lod))) : piece === "brows" ? heavy(source) : source;
+      const worn = texture.startsWith("grain:") ? cloth(texture.slice(6) as keyof Grains, tint) : people.material(texture, tint, normal);
+      for (const material of [worn, people.line]) {
         // the hair cards have no inside: a line would cover them
-        if (material === people.line && /hair|brows|eyes/.test(piece)) continue;
+        if (material === people.line && /hair|brows|eyes|apron|skirt/.test(piece)) continue;
         const mesh = new THREE.SkinnedMesh(geometry, material);
         mesh.bind(skeleton, new THREE.Matrix4());
         mesh.castShadow = mesh.receiveShadow = material !== people.line;
         mesh.frustumCulled = false;
         this.body.add(mesh);
       }
-      if (texture === "ranger") cloud.push(geometry.getAttribute("position").array as Float32Array);
+      if (/tunic|skirt|trousers|apron/.test(piece)) cloud.push(geometry.getAttribute("position").array as Float32Array);
     }
     // the beard is cut out of the head itself, so it fits the jaw
     const jaw = beard(people.geometry(sex, "head", lod), people.geometry(sex, "eyes", lod));
-    const chin = new THREE.SkinnedMesh(jaw, people.material("hair", 0x1e140d));
+    const chin = new THREE.SkinnedMesh(jaw, people.material("hair", 0x3a281a));
     chin.bind(skeleton, new THREE.Matrix4());
     chin.frustumCulled = false;
     this.body.add(chin);
@@ -93,33 +133,39 @@ export class Person {
     this.mixer.stopAllAction();
     this.mixer.clipAction(clip).play();
     this.mixer.setTime(time % clip.duration);
-    // the head up: a man looking ahead shows his face from above
+    // a strong man carries upright: the back comes from the idle pose
+    const still = this.people.clip(this.sex, "idle").tracks;
+    for (const [joint, share] of UPRIGHT) {
+      const track = still.find((t) => t.name === `${joint}.quaternion`)!;
+      this.bones[joint].quaternion.slerp(new THREE.Quaternion().fromArray(track.values as unknown as number[]), share);
+    }
+    // the head up, looking ahead
     this.group.updateMatrixWorld(true);
     const neck = this.bones.neck_01, side = new THREE.Vector3(1, 0, 0).applyQuaternion(this.group.getWorldQuaternion(new THREE.Quaternion()));
-    neck.quaternion.premultiply(neck.parent!.getWorldQuaternion(new THREE.Quaternion()).invert()
-      .multiply(new THREE.Quaternion().setFromAxisAngle(side, -0.45)).multiply(neck.parent!.getWorldQuaternion(new THREE.Quaternion())));
+    const above = neck.parent!.getWorldQuaternion(new THREE.Quaternion());
+    neck.quaternion.premultiply(above.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(side, -0.3)).multiply(above));
     if (this.held) this.carry();
     this.group.updateMatrixWorld(true);
   }
 
   private carry(): void {
     const { bones, held } = this;
-    this.body.updateMatrixWorld(true);
+    this.group.updateMatrixWorld(true); // the parents too: they scale the whole
     const world = (v: THREE.Vector3) => v.applyMatrix4(this.body.matrixWorld);
     const local = (n: string) => this.body.worldToLocal(new THREE.Vector3().setFromMatrixPosition(bones[n].matrixWorld));
     const turn = this.body.getWorldQuaternion(new THREE.Quaternion());
     const way = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyQuaternion(turn);
     // the log rests on the left shoulder, across it from back to front
     const shoulder = local("upperarm_l");
-    held!.log.position.set(shoulder.x - 0.03, shoulder.y + 0.19, shoulder.z - 0.02);
-    const along = new THREE.Vector3(0.62, -0.1, 0.78).normalize();
+    held!.log.position.set(shoulder.x - 0.03, shoulder.y + 0.2, shoulder.z - 0.09);
+    const along = new THREE.Vector3(0.45, -0.12, 0.88).normalize();
     held!.log.lookAt(world(held!.log.position.clone().add(along)));
     // the left hand on top of its front part
     const grip = held!.log.position.clone().addScaledVector(along, 0.27).add(new THREE.Vector3(0.02, 0.115, -0.01));
     reach(bones.upperarm_l, bones.lowerarm_l, bones.hand_l, world(grip), way(0.8, -0.6, 0.2));
     // the right hand holds the axe low, a little out, swinging with the step
     const swing = local("hand_r"), right = local("upperarm_r");
-    const low = new THREE.Vector3(right.x - 0.33, right.y - 0.48, -0.06 + swing.z * 0.35);
+    const low = new THREE.Vector3(right.x - 0.2, right.y - 0.5, -0.02 + swing.z * 0.35);
     reach(bones.upperarm_r, bones.lowerarm_r, bones.hand_r, world(low), way(-0.7, 0, -0.7));
     // the haft goes through the palm (beyond the wrist, along the forearm)
     const wrist = local("hand_r"), palm = wrist.clone().addScaledVector(wrist.clone().sub(local("lowerarm_r")).normalize(), 0.085);

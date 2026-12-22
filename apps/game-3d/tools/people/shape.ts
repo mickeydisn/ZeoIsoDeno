@@ -6,15 +6,15 @@ import * as THREE from "three";
 import type { Model, Primitive } from "./gltf.ts";
 
 /** Joints moved away from the middle: name -> factor on the sideways offset from the parent. */
-const WIDER: [RegExp, number][] = [[/^clavicle_/, 1.75], [/^upperarm_/, 1.34], [/^thigh_/, 1.25]];
+const WIDER: [RegExp, number][] = [[/^clavicle_/, 1.9], [/^upperarm_/, 1.42], [/^thigh_/, 1.35]];
 /** Thickness around the bone, joint -> factor. */
 const THICK: [RegExp, number][] = [
-  [/^spine_0[23]/, 1.14], [/^spine_01|^pelvis/, 1.1], [/^neck/, 1.3], [/^clavicle/, 1.12], [/^upperarm/, 1.28], [/^lowerarm/, 1.42],
-  [/^(hand|index|middle|ring|pinky|thumb)/, 1.2], [/^thigh/, 1.42], [/^calf/, 1.5], [/^(foot|ball)/, 1.38],
+  [/^spine_0[23]/, 1.24], [/^spine_01|^pelvis/, 1.3], [/^neck/, 1.55], [/^clavicle/, 1.2], [/^upperarm/, 1.45], [/^lowerarm/, 1.6],
+  [/^(hand|index|middle|ring|pinky|thumb)/, 1.3], [/^thigh/, 1.35], [/^calf/, 1.42], [/^(foot|ball)/, 1.6],
 ];
-const HEAD = 0.95;
-/** Shorter neck: factor on the offset of the joint from its parent. */
-const SHORTER: Record<string, number> = { neck_01: 0.88, Head: 0.7 };
+const HEAD = 0.98;
+/** Shorter neck and legs: factor on the offset of the joint from its parent. */
+const SHORTER: Record<string, number> = { neck_01: 0.85, Head: 0.7, calf_l: 0.84, calf_r: 0.84, foot_l: 0.84, foot_r: 0.84 };
 
 /** A copy of the skeleton with the joints of `WIDER` moved (rest turns unchanged). */
 export function widen(model: Model): Model {
@@ -32,6 +32,13 @@ export function widen(model: Model): Model {
   const solve = (j: number): THREE.Matrix4 => world[j] ??= new THREE.Matrix4()
     .compose(rest[j].position, rest[j].quaternion, new THREE.Vector3(1, 1, 1))
     .premultiply(model.parents[j] < 0 ? new THREE.Matrix4() : solve(model.parents[j]));
+  model.joints.forEach((_, j) => solve(j));
+  // shorter legs: the hips come down until the feet are on the ground again
+  const foot = model.joints.indexOf("foot_l"), pelvis = model.joints.indexOf("pelvis");
+  const lift = world[foot].elements[13] - model.world[foot].elements[13];
+  const down = new THREE.Vector3(0, -lift, 0).applyQuaternion(new THREE.Quaternion().setFromRotationMatrix(world[model.parents[pelvis]]).invert());
+  rest[pelvis] = { position: rest[pelvis].position.clone().add(down), quaternion: rest[pelvis].quaternion };
+  world.length = 0;
   model.joints.forEach((_, j) => solve(j));
   return { ...model, rest, world };
 }

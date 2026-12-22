@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { type ClipEntry, type MeshEntry, NORMAL_ONE, type PeopleFile, POSITION_ONE, QUAT_ONE, type Range, type Sex, UV_ONE } from "./format.ts";
 
 /** Thickness of the dark line around a person, in metres. */
-const LINE = 0.008;
+const LINE = 0.01;
 
 /** A dark hull behind the mesh: the crisp silhouette. */
 function lineMaterial(): THREE.Material {

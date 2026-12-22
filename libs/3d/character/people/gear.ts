@@ -90,41 +90,33 @@ function surface(body: Body, x: number, y: number, side: 1 | -1): THREE.Vector3 
   return new THREE.Vector3(x, y, side * (z + 0.012));
 }
 
+/** What is tied over the clothes: the rope belt and its ends, the strap across the chest, the collar lace, cords. */
 export function dress(body: Body, grain: Grains): void {
   const hip = body.rest("pelvis").y + 0.09, chest = body.rest("neck_01").y;
   const point = (x: number, y: number) => new THREE.Vector3(x, y, 0);
-  // a leather belt, and the faded red apron hanging in front with its torn hem
-  band(body, "pelvis", point(0, hip + 0.045), point(0, hip - 0.03), 0.3, grain.leather, 0.028);
-  const flap = new THREE.PlaneGeometry(0.34, 0.46, 8, 8), p = flap.getAttribute("position") as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), down = 0.23 - p.getY(i), torn = down > 0.45 ? [0, 0.05, 0.015, 0.07, 0.02, 0.04, 0, 0.06, 0.01][i % 9] : 0;
-    const y = hip + 0.02 - down + torn, front = surface(body, x, Math.max(y, hip - 0.22), 1).z;
-    p.setXYZ(i, x * (1 + down * 0.25) - 0.045, y, front + 0.04 + down * 0.05);
+  for (const [dy, out] of [[0.04, 0.012], [0.0, 0.018]]) {
+    band(body, "pelvis", point(0, hip + dy), point(0, hip + dy - 0.032), 0.34, grain.rope, out);
   }
-  flap.computeVertexNormals();
-  wear(body, "pelvis", new THREE.Mesh(flap, grain.red));
-  // the rope belt, its knot and hanging ends
-  band(body, "pelvis", point(0, hip + 0.075), point(0, hip + 0.05), 0.3, grain.rope, 0.036);
-  const knot = surface(body, -0.08, hip + 0.04, 1).add(new THREE.Vector3(0, 0, 0.04));
-  for (const dx of [-0.03, 0.03]) cord(body, "pelvis", [knot, knot.clone().add(new THREE.Vector3(dx, -0.09, 0.015)), knot.clone().add(new THREE.Vector3(dx * 1.6, -0.2, 0.005))], 0.012, grain.rope);
-  // two leather straps crossed on the chest and the back
+  const knot = surface(body, -0.11, hip + 0.02, 1).add(new THREE.Vector3(0, 0, 0.035));
+  for (const [dx, long] of [[-0.035, 0.2], [0.025, 0.27]]) {
+    cord(body, "pelvis", [knot, knot.clone().add(new THREE.Vector3(dx, -long / 2, 0.035)), knot.clone().add(new THREE.Vector3(dx * 1.4, -long, 0.03))], 0.015, grain.rope);
+  }
+  // one strap from the left shoulder to the right hip, lying on the chest and the back
   for (const side of [1, -1] as const) {
-    for (const lean of [1, -1]) {
-      const path = [0, 0.25, 0.5, 0.75, 1].map((t) => surface(body, lean * (0.17 - 0.33 * t), chest - 0.07 - t * (chest - hip - 0.14), side));
-      cord(body, "spine_02", path, 0.014, grain.leather);
-    }
+    const path = [0, 0.2, 0.4, 0.6, 0.8, 1].map((t) => surface(body, 0.17 - 0.34 * t, chest - 0.08 - t * (chest - hip - 0.12), side));
+    cord(body, "spine_02", path, 0.017, grain.leather);
+  }
+  // the lace of the collar
+  for (let i = 0; i < 3; i++) {
+    const y = chest - 0.1 - i * 0.035;
+    const a = surface(body, -0.028, y, 1), b = surface(body, 0.028, y - 0.03, 1);
+    cord(body, "spine_03", [a, a.clone().lerp(b, 0.5).add(new THREE.Vector3(0, 0, 0.008)), b], 0.005, grain.rope);
   }
   for (const s of ["l", "r"]) {
-    // shin wraps: rough bands from under the knee to the ankle, a fur edge at the top
     const knee = body.rest(`calf_${s}`), foot = body.rest(`foot_${s}`), leg = (t: number) => knee.clone().lerp(foot, t);
-    for (let i = 0; i < 4; i++) band(body, `calf_${s}`, leg(0.34 + i * 0.14), leg(0.45 + i * 0.14), 0.12, i % 2 ? grain.wrap : grain.rope, 0.008 + (i % 2) * 0.006);
-    band(body, `calf_${s}`, leg(0.18), leg(0.32), 0.125, grain.fur, 0.014, 0.05, 0.014);
-    // short torn sleeves, bare arms, laced bracers
-    const shoulder = body.rest(`upperarm_${s}`), elbow = body.rest(`lowerarm_${s}`), wrist = body.rest(`hand_${s}`);
-    band(body, `upperarm_${s}`, shoulder.clone().lerp(elbow, -0.05), shoulder.clone().lerp(elbow, 0.38), 0.11, grain.sleeve, 0.01, 0.06, 0.008);
-    const arm = (t: number) => elbow.clone().lerp(wrist, t);
-    band(body, `lowerarm_${s}`, arm(0.36), arm(0.9), 0.09, grain.leather, 0.006);
-    for (const t of [0.42, 0.62, 0.82]) band(body, `lowerarm_${s}`, arm(t), arm(t + 0.05), 0.09, grain.rope, 0.011);
+    for (const t of [0.3, 0.55, 0.8]) band(body, `calf_${s}`, leg(t), leg(t + 0.05), 0.13, grain.rope, 0.004);
+    const elbow = body.rest(`lowerarm_${s}`), wrist = body.rest(`hand_${s}`), arm = (t: number) => elbow.clone().lerp(wrist, t);
+    for (const t of [0.3, 0.8]) band(body, `lowerarm_${s}`, arm(t), arm(t + 0.05), 0.12, grain.rope, 0.004);
   }
 }
 
@@ -137,27 +129,27 @@ export function axe(grain: Grains): THREE.Group {
     g.add(mesh);
     return mesh;
   };
-  add(new THREE.CylinderGeometry(0.024, 0.03, 0.82, 7).rotateX(Math.PI / 2), grain.wood, 0, 0, 0.16);
+  add(new THREE.CylinderGeometry(0.028, 0.036, 0.84, 8).rotateX(Math.PI / 2), grain.wood, 0, 0, 0.17);
+  // a bearded head: narrow neck on the haft, the edge sweeping down and back
   const blade = new THREE.Shape();
-  blade.moveTo(-0.055, 0.07);
-  blade.lineTo(0.05, 0.07);
-  blade.lineTo(0.13, -0.17);
-  blade.quadraticCurveTo(0, -0.235, -0.12, -0.16);
+  blade.moveTo(-0.045, 0.085);
+  blade.lineTo(0.055, 0.075);
+  blade.quadraticCurveTo(0.06, -0.03, 0.115, -0.15);
+  blade.quadraticCurveTo(0.01, -0.21, -0.17, -0.2);
+  blade.quadraticCurveTo(-0.05, -0.12, -0.045, -0.04);
   blade.closePath();
-  const head = new THREE.ExtrudeGeometry(blade, { depth: 0.035, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.014, bevelSegments: 1 });
-  const iron = add(head.translate(0, 0, -0.0175).rotateY(-Math.PI / 2), grain.steel, 0, 0, 0.47);
-  iron.scale.setScalar(0.82);
-  // the sharpened edge catches the light
-  const edge = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, -0.14, 0.58), new THREE.Vector3(0, -0.2, 0.47), new THREE.Vector3(0, -0.135, 0.37));
-  add(new THREE.TubeGeometry(edge, 10, 0.009, 5), grain.edge);
-  for (const z of [0.425, 0.47, 0.515]) add(new THREE.TorusGeometry(0.038, 0.011, 5, 10), grain.rope, 0, 0, z);
-  add(new THREE.TorusGeometry(0.03, 0.01, 5, 10), grain.leather, 0, 0, -0.22);
+  const flat = { depth: 0.028, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.012, bevelSegments: 1 };
+  add(new THREE.ExtrudeGeometry(blade, flat).translate(0, 0, -0.014).rotateY(-Math.PI / 2), grain.steel, 0, 0, 0.49);
+  const v = (y: number, z: number) => new THREE.Vector3(0, y, z);
+  add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(v(-0.155, 0.61), v(-0.213, 0.5), v(-0.205, 0.32)), 12, 0.01, 5), grain.edge);
+  for (const [z, lean] of [[0.45, 0.35], [0.49, -0.35], [0.53, 0.25]]) add(new THREE.TorusGeometry(0.043, 0.01, 5, 10), grain.rope, 0, 0, z).rotation.x = lean;
+  add(new THREE.TorusGeometry(0.036, 0.012, 5, 10), grain.leather, 0, 0, -0.22);
   return g;
 }
 
 /** A trunk of 1.2 m along +z, rough bark, rings on the cuts, two stubs of branches. */
 export function log(grain: Grains): THREE.Group {
-  const trunk = new THREE.CylinderGeometry(0.148, 0.16, 1.2, 24, 6), p = trunk.getAttribute("position") as THREE.BufferAttribute;
+  const trunk = new THREE.CylinderGeometry(0.145, 0.158, 1.1, 24, 6), p = trunk.getAttribute("position") as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
     const a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + 0.025 * Math.sin(a * 7 + p.getY(i) * 4);
     if (Math.hypot(p.getX(i), p.getZ(i)) > 0.01) p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k);

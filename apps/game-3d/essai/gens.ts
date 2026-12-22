@@ -24,9 +24,11 @@ try {
   page.on("console", (m: any) => m.type() === "error" && console.log("CONSOLE", m.text()));
   await page.goto(`http://127.0.0.1:${port}/`);
   await page.waitForFunction(() => (globalThis as any).__done, { timeout: 90000 });
-  const canvas = await page.$("canvas");
+  const canvas = await page.$("canvas:not(#march)");
   await canvas!.screenshot({ path: out as any });
   console.log("picture written:", out);
+  const march = await page.$("#march");
+  await march!.screenshot({ path: out.replace(".png", "-marche.png") as any });
 } finally {
   await browser.close();
   await server.shutdown();
