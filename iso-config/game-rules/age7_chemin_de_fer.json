@@ -465,12 +465,12 @@
     },
     {
       "id": "gros_porteurs",
-      "name": "Les gros porteurs",
-      "text": "Des épaules et des sacs solides : 120 pièces par trajet.",
+      "name": "Le sac de voyage",
+      "text": "Une malle solide sur le dos : ton sac s'agrandit.",
       "cost": [{ "id": "dispatch", "n": 25 }],
       "age": 7,
       "seconds": 3,
-      "effects": { "carry": 120 },
+      "effects": { "bag": 60 },
       "needs": ["locomotive"]
     },
     {

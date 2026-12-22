@@ -443,11 +443,11 @@
     {
       "id": "engrenages",
       "name": "Les engrenages",
-      "text": "Des essieux à dents : les porteurs prennent 80 pièces.",
+      "text": "Des outils à dents : les postes travaillent plus vite.",
       "cost": [{ "id": "blueprint", "n": 15 }],
       "age": 6,
       "seconds": 3,
-      "effects": { "carry": 80 }
+      "effects": { "posts": 0.2 }
     },
     {
       "id": "machines_outils",

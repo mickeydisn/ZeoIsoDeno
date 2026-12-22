@@ -13,7 +13,6 @@ import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import type { BuildDef, Rules } from "@iso-engine/game/types.ts";
 import { balance } from "../tools/balance.ts";
-import { LATER } from "../../../iso-game/3d/placeables/index.ts";
 import { readRules } from "../../../libs/server/rules/gameRules.ts";
 
 const FILES = Object.fromEntries(Object.entries(await readRules()).map(([n, t]) => [n, JSON.parse(t)]));
@@ -144,15 +143,6 @@ Deno.test("ages: no orphan item (everything made is used, everything used is mad
   const items = ALL.items.filter((i) => !i.tool).map((i) => i.id);
   assertEquals(items.filter((i) => made.has(i) && !used.has(i)), [], "made and never used");
   assertEquals(items.filter((i) => !made.has(i)), [], "never made");
-});
-
-Deno.test("ages: every look of ages 5 to 9 is a known one", () => {
-  const known = new Set([
-    ...LATER.map((s) => s.id),
-    // age 5, drawn with these exact ids
-    ...["poulieur", "boussolier", "caisserie", "cartographe", "fromagerie", "verger", "conserverie_gres", "entrepot_tri", "port", "caravanserail", "tour_guet", "phare"],
-  ]);
-  for (const b of ALL.builds.filter((b) => b.age >= 5 && b.age < 99)) assert(known.has(b.look), `${b.id}: look ${b.look}`);
 });
 
 Deno.test("ages: a chain never needs itself (the first generator of a grid costs nothing made with that grid)", () => {

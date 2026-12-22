@@ -51,5 +51,5 @@ export function pathBill(s: GameState, rules: Rules, tiles: Point[], kind: PathK
   }
   const need = def.item ? paid * (def.n ?? 0) : 0;
   const also = (def.also ?? []).map((st) => ({ item: st.id, need: paid * st.n, have: stockOf(s, rules, st.id) }));
-  return { item: def.item, need, have: def.item ? stockOf(s, rules, def.item) : 0, also, young: s.age < (def.age ?? 0) };
+  return { item: def.item, need, have: def.item ? stockOf(s, rules, def.item) : 0, ...(def.also ? { also } : {}), young: s.age < (def.age ?? 0) };
 }
