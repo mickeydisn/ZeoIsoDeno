@@ -3,7 +3,7 @@
  * types.ts joins them to Rules, GameState, Action and GameEvent. Everything is optional: an older
  * rules file or save still loads.
  */
-import type { Point, Stack } from "./types.ts";
+import type { HarvestRule, Point, Stack } from "./types.ts";
 
 // ---------- rules ----------
 
@@ -87,6 +87,31 @@ export interface WorldRules {
   links?: LinkDef[];
   townLevels?: TownLevelDef[];
   launch?: LaunchDef;
+  planets?: PlanetDef[];
+  travel?: TravelDef;
+}
+
+/** Another world, after the rocket (planets.ts). `map`: its folder in iso-config/generator-map. */
+export interface PlanetDef {
+  id: string;
+  name: string;
+  text: string;
+  map: string;
+  noRain?: true;
+  coldNights?: true;
+  /** Harvest rules of its ground; they replace those of the same sheet and label. */
+  harvest?: HarvestRule[];
+  /** Builds of the home world that make no sense there. */
+  without?: string[];
+}
+
+/** The rocket between the worlds: the fuel item, what a trip and a cargo flight burn and carry. */
+export interface TravelDef {
+  item: string;
+  fuel: number;
+  cargo: number;
+  flightFuel: number;
+  flightCargo: number;
 }
 
 export interface WorldSettings {
@@ -102,6 +127,10 @@ export interface WorldSettings {
 }
 
 export interface WorldBuildDef {
+  /** Only on this planet. */
+  planet?: string;
+  /** The second flag: the end of a planet. */
+  flag?: true;
   /** Reveals this many areas around the building. */
   scout?: { areas: number };
   /** Villages can be traded with from anywhere. */
@@ -185,7 +214,10 @@ export type WorldAction =
   /** `a`, `b`: town ids, 0 is the camp. `item` goes from a to b, `back` from b to a. */
   | { type: "link"; a: number; b: number; kind: string; item: string; back?: string }
   | { type: "unlink"; id: number }
-  | { type: "launch" };
+  | { type: "launch" }
+  /** After the rocket (planets.ts): "home" or a planet id, with what the player loads. */
+  | { type: "travel"; planet: string; cargo?: Stack[] }
+  | { type: "cargoFlight"; planet: string; cargo: Stack[] };
 
 export type WorldEvent =
   | { type: "partFound"; id: string; item?: string }
@@ -196,4 +228,7 @@ export type WorldEvent =
   | { type: "linked"; id: number }
   | { type: "unlinked"; id: number }
   | { type: "launching"; seconds: number }
-  | { type: "launched"; time: number };
+  | { type: "launched"; time: number }
+  | { type: "travelled"; from: string; to: string }
+  | { type: "cargoSent"; to: string; cargo: Stack[] }
+  | { type: "secondFlag"; planet: string };

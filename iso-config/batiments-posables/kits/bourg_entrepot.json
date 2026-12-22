@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "bourg",
+  "style": "lowpoly",
+  "description": "Age 3: a long brick and timber warehouse with a big tile roof, cart doors, a plank dock loaded with crates (fill), barrels and sacks, a hoist. 4 x 4, doors to the south.",
+  "palette": {},
+  "params": {
+    "piece": "entrepot"
+  }
+}

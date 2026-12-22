@@ -4,6 +4,7 @@
 import type { Ctx } from "./ctx.ts";
 import { launch, stepEnding } from "./ending.ts";
 import { fogOn, homeOf, stepFog } from "./fog.ts";
+import { cargoFlight, stepPlanet, travel } from "./planets.ts";
 import { trade } from "./neighbours.ts";
 import { findPart } from "./parts.ts";
 import { foundTown, makeLink, stepTowns, unlink } from "./towns.ts";
@@ -24,6 +25,10 @@ export function worldAction(c: Ctx, a: Action): Why | null | undefined {
       return unlink(c, a.id);
     case "launch":
       return launch(c);
+    case "travel":
+      return travel(c, a.planet, a.cargo);
+    case "cargoFlight":
+      return cargoFlight(c, a.planet, a.cargo);
   }
 }
 
@@ -32,4 +37,5 @@ export function stepWorld(c: Ctx, dt: number): void {
   stepFog(c.s, c.rules);
   stepTowns(c, dt);
   stepEnding(c, dt);
+  stepPlanet(c);
 }

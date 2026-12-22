@@ -14,6 +14,7 @@
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
 import { BUMP_GLSL } from "../../libs/3d/look/light.ts";
+import { WALL_NIGHT } from "./night.ts";
 import { MATERIALS } from "@iso-engine/generator/voxelBuilding/materials.ts";
 
 const VARYINGS = /* glsl */ `
@@ -38,6 +39,8 @@ const VERTEX = /* glsl */ `
     vWallFx = aFx;
   }
 `;
+
+const VERTEX_SPIN = VERTEX.replace("vWallWorld = (modelMatrix * ww).xyz;", "vWallWorld = modelMatrix[3].xyz + ww.xyz;").replace("vWallNormal = mat3(modelMatrix) * wn;", "vWallNormal = wn;");
 
 const COMMON = /* glsl */ `
 ${VARYINGS}
@@ -186,6 +189,8 @@ const FRAGMENT = /* glsl */ `
     } else if (kind == M_GLASS) {
       c = mix(c, vec3(0.5, 0.6, 0.68), 0.35 * smoothstep(0.3, 0.8, wNoise(uv * 3.0 + roll * 5.0)));
       wShine = 1.0;
+      // at night, some windows are lit
+      wGlow = vec3(1.0, 0.62, 0.26) * uNight * step(0.4, fract(roll * 7.3)) * 0.85;
     } else if (kind == M_SOIL) {
       // soil under the buildings: large dry and damp places, coarse grain, small pebbles, a few thin cracks (it must sit well on the rough ground)
       vec2 q = p.xz + roll * 3.0;
@@ -200,7 +205,7 @@ const FRAGMENT = /* glsl */ `
       c *= 1.0 - 0.25 * wCrack(q * 5.0 + 2.0, 0.012) * mid;
       wH = (0.02 * blotch + 0.016 * peb) * mid + 0.005 * grain * fine;
     } else if (kind == M_LIT) {
-      wGlow = pow(c, vec3(2.2)) * 0.9;
+      wGlow = pow(c, vec3(2.2)) * (0.35 + 1.5 * uNight);
     } else if (kind == M_STRIPPED) {
       // stripped wood, old: long grey-brown fibres, deep splits along the grain, pale worn places, dark in the cracks
       vec2 g = flatTop ? p.xz * 6.0 : vec2(uv.x * 3.0, uv.y);
@@ -253,21 +258,63 @@ const FRAGMENT = /* glsl */ `
       c *= 0.78 + 0.34 * wHash(vec2(floor(u), floor(row))) * mix(1.0, over + 0.4, mid);
       c *= 1.0 - 0.32 * seam * mid;
       wH = (0.012 * (1.0 - seam) * (0.6 + 0.4 * over)) * mid;
+    } else if (kind == M_STRAW) {
+      // straw thatch: fine strands running down the slope in wisps, each wisp leaning its own way and of its own tone (golden or
+      // brown); the foot of every course is ragged and dark under the course above; big soft clumps and a few grey old places
+      float lay = uv.y / 0.2 + 0.35 * wNoise(vec2(uv.x * 3.0, uv.y * 1.2));
+      float f = fract(lay);
+      float wk = floor(uv.x / 0.05 + wNoise(vec2(uv.y * 3.0, 1.0)) * 1.8);
+      float wisp = wHash(vec2(wk, floor(lay) + 5.0));
+      float strand = wNoise(vec2(uv.x * 210.0 + (wisp - 0.5) * uv.y * 70.0 + wisp * 40.0, uv.y * 3.5));
+      float fine2 = wNoise(vec2(uv.x * 470.0 + uv.y * 25.0, uv.y * 8.0));
+      float clump = wFbm(vec2(uv.x * 9.0, uv.y * 3.0) + roll * 11.0);
+      vec3 gold = vec3(1.16, 1.0, 0.72), brown = vec3(0.82, 0.66, 0.46);
+      c *= mix(brown, gold, smoothstep(0.25, 0.75, wisp * 0.6 + clump * 0.5));
+      c *= 0.58 + 0.66 * mix(0.55, strand, fine) + 0.4 * (clump - 0.5);
+      float foot2 = smoothstep(0.0, 0.42, f + (strand - 0.5) * 0.55 + (wisp - 0.5) * 0.3);
+      c *= mix(1.0, 0.42 + 0.7 * foot2, mid * 0.9);
+      c *= 1.0 + 0.24 * (fine2 - 0.5) * fine;
+      c = mix(c, c * vec3(0.66, 0.62, 0.55), smoothstep(0.55, 0.76, wFbm(uv * 2.0 + roll * 7.0)) * 0.5);
+      wH = (0.04 * smoothstep(0.0, 0.5, f) * (1.0 - 0.7 * f) + 0.016 * strand * fine + 0.008 * fine2 * fine + 0.02 * clump) * mid;
+    } else if (kind == M_BOULDER) {
+      // rounded boulders: warm beige and brown, broad soft tone changes, fine grain, a few hairline cracks, paler on top, brown at the foot; no moss
+      vec2 q = (flatTop ? p.xz : uv) + roll * 3.0;
+      float broad = wFbm(q * 5.5), mottle = wFbm(q * 14.0 + 3.0);
+      c *= 0.82 + 0.36 * broad;
+      c = mix(c, c * vec3(1.1, 1.04, 0.92), smoothstep(0.5, 0.72, mottle) * 0.45);
+      c = mix(c, c * vec3(0.78, 0.68, 0.58), smoothstep(0.5, 0.74, wFbm(q * 9.0 + 8.0)) * 0.4);
+      c *= 1.0 + (wHash(floor(q / 0.012)) - 0.5) * 0.12 * fine;
+      c *= 1.0 - 0.22 * wCrack(q * 6.0 + 1.0, 0.035) * mid;
+      c *= 0.9 + 0.2 * smoothstep(0.0, 1.0, n.y);
+      c = mix(c, c * vec3(0.7, 0.6, 0.48), foot * 0.45);
+      wH = 0.03 * broad * mid + 0.006 * mottle * fine;
+    } else if (kind == M_TWINE) {
+      // twisted rope: oblique strands with a dark crease between them, each turn a little uneven
+      float ph = uv.x * 8.0 + uv.y * 24.0 + 1.3 * wNoise(uv * 4.0 + roll * 9.0);
+      float v = fract(ph);
+      float crease = smoothstep(0.0, 0.22, v) * smoothstep(1.0, 0.78, v);
+      float lit = 0.85 + 0.25 * sin(v * 3.14159);
+      c *= mix(1.0, (0.55 + 0.55 * crease) * lit, mid);
+      c *= 0.92 + 0.16 * wNoise(uv * vec2(5.0, 2.0) + roll * 5.0);
+      wH = 0.014 * crease * mid;
     }
     diffuseColor.rgb = c;
   }
 `;
 
 /** Adds the materials' patterns to a building material (Phong, instanced or not). */
-export function addWallTexture(mat: THREE.Material): void {
+export function addWallTexture(mat: THREE.Material, spin = false): void {
+  // a part that turns (a bobbin): its pattern is kept in the part's own frame, so it turns with the part instead of sliding over it
+  if (spin) mat.customProgramCacheKey = () => "wallfx-spin";
   // a mesh with no `aFx` (the preview blocks) has no material, and its own normals
   (mat as unknown as { defaultAttributeValues: Record<string, number[]> }).defaultAttributeValues = { aFx: [0, 0, 0, 2] };
   mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uNight = WALL_NIGHT;
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>\nattribute vec4 aFx;\n${VARYINGS}`)
-      .replace("#include <project_vertex>", `#include <project_vertex>\n${VERTEX}`);
+      .replace("#include <project_vertex>", `#include <project_vertex>\n${spin ? VERTEX_SPIN : VERTEX}`);
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\n${DEFINES}\n${COMMON}`)
+      .replace("#include <common>", `#include <common>\nuniform float uNight;\n${DEFINES}\n${COMMON}`)
       .replace("#include <color_fragment>", `#include <color_fragment>\n${FRAGMENT}`)
       .replace("#include <specularmap_fragment>", "float specularStrength = 1.0 + wShine * 24.0;")
       .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n  normal = bumpNormal(-vViewPosition, normal, wH);")

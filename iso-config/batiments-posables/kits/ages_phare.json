@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "ages",
+  "style": "lowpoly",
+  "description": "Age 5: rocks, a banded tower, a glass lantern with its lamp.",
+  "palette": {},
+  "params": {
+    "piece": "phare"
+  }
+}

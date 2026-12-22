@@ -3,39 +3,28 @@
  * a post delivers to, and why a citizen cannot take a job.
  */
 import type { Ctx } from "./ctx.ts";
-import { routeLength } from "./graph.ts";
 import { buildOf, goneCode, nameOf } from "./rules.ts";
 import { accepts, crewOf, isOff, priorityOf, wantedOf } from "./conf.ts";
-import { depotRoom, fullWhy, goTo, routeBetween, why } from "./walking.ts";
+import { depotRoom, fullWhy, goTo, nearestOf, routeBetween, spanBetween, why } from "./walking.ts";
 import { centerOf } from "./graph.ts";
 import { seedComing } from "./nourriture.ts";
 import type { Citizen, Placed, Why } from "./types.ts";
 
 /** The linked depot with room that is the shortest way from the post. */
 export function bestDepot(c: Ctx, postId: number, item?: string): Placed | null {
-  let best: Placed | null = null;
-  let bestLen = Infinity;
-  for (const d of c.s.placed) {
+  return nearestOf(c, postId, c.s.placed.filter((d) => {
     const def = buildOf(c.rules, d.build);
-    if (!d.built || def?.role !== "depot") continue;
-    if (item !== undefined && !accepts(d, item)) continue; // a reserve set to take other things only
-    if (depotRoom(d, def) <= 0) continue;
-    const r = routeBetween(c, postId, d.id);
-    if (!r) continue;
-    const len = routeLength(r);
-    if (len < bestLen) {
-      best = d;
-      bestLen = len;
-    }
-  }
-  return best;
+    if (!d.built || def?.role !== "depot") return false;
+    if (item !== undefined && !accepts(d, item)) return false; // a reserve set to take other things only
+    return depotRoom(d, def) > 0;
+  }));
 }
 
 /** Why a full-handed citizen finds no depot. */
 export function noDepotWhy(c: Ctx, postId: number, item?: string): Why {
   const depots = c.s.placed.filter((d) => d.built && buildOf(c.rules, d.build)?.role === "depot");
   if (!depots.length) return why("no_depot_built");
-  const linkedOnes = depots.filter((d) => routeBetween(c, postId, d.id));
+  const linkedOnes = depots.filter((d) => spanBetween(c, postId, d.id) !== null);
   if (!linkedOnes.length) return why("no_path_depot");
   if (item !== undefined && !linkedOnes.some((d) => accepts(d, item))) return why("nowhere_to_store");
   return fullWhy(c.rules, linkedOnes.find((d) => item === undefined || accepts(d, item)) ?? linkedOnes[0]);
@@ -59,7 +48,7 @@ const isStaffed = (c: Ctx, p: Placed) => c.s.citizens.some((z) => z.job === p.id
 /** Why this citizen cannot take this job now, or null when it can (and the depot to use, for a post). */
 function cannotTake(c: Ctx, cit: Citizen, post: Placed): { why: Why } | { depot: Placed | null } {
   const def = buildOf(c.rules, post.build)!;
-  if (!routeBetween(c, cit.home, post.id)) return { why: why("no_path_home", { build: def.name }) };
+  if (spanBetween(c, cit.home, post.id) === null) return { why: why("no_path_home", { build: def.name }) };
   if (def.role !== "post") return { depot: null };
   const ex = def.extractor!;
   if (post.supply !== null && post.supply < ex.need) return { why: why(ex.fewCode ?? "few_trees", { n: post.supply, need: ex.need }) };
@@ -171,18 +160,5 @@ export function shouldMove(c: Ctx, cit: Citizen): boolean {
 
 /** A linked depot, even a full one (a full depot only makes the citizen wait). */
 export function bestDepotAny(c: Ctx, postId: number, item?: string): Placed | null {
-  let best: Placed | null = null;
-  let bestLen = Infinity;
-  for (const d of c.s.placed) {
-    if (!d.built || buildOf(c.rules, d.build)?.role !== "depot") continue;
-    if (item !== undefined && !accepts(d, item)) continue;
-    const r = routeBetween(c, postId, d.id);
-    if (!r) continue;
-    const len = routeLength(r);
-    if (len < bestLen) {
-      best = d;
-      bestLen = len;
-    }
-  }
-  return best;
+  return nearestOf(c, postId, c.s.placed.filter((d) => d.built && buildOf(c.rules, d.build)?.role === "depot" && (item === undefined || accepts(d, item))));
 }

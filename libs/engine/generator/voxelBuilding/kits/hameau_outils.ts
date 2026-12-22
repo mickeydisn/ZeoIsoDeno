@@ -6,7 +6,9 @@
  */
 import { alignZ } from "../../../asset/voxelEnv/primitives.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
-import { rock, rod } from "./camp.ts";
+import { ground, rock, rod } from "./camp.ts";
+
+export { ground };
 import { earthHull } from "./dessin_outils.ts";
 
 export type Rng = () => number;
@@ -29,7 +31,8 @@ export const post = (x: number, y: number, h: number, r = 0.05, role = "pole", s
 export function trunk(a: Vec3, b: Vec3, r: number, body: string, cut: string, sides = 6, ends = 2): Primitive[] {
   const d: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d), u = d.map((v) => v / l) as Vec3, rot = alignZ(d);
   const out: Primitive[] = [{ shape: "frustum", r0: r, r1: r * 0.97, h: l, sides, role: body, pos: a, rot }];
-  const cap = (p: Vec3): Primitive => ({ shape: "frustum", r0: r * 0.8, r1: r * 0.8, h: 0.012, sides, role: cut, pos: p, rot });
+  // the cut end: a very flat cone (14 triangles at 8 sides, instead of 28 for a thin disc)
+  const cap = (p: Vec3): Primitive => ({ shape: "lathe", profile: [[r * 0.8, 0], [0, 0.012]], sides, role: cut, pos: p, rot });
   out.push(cap([b[0] - u[0] * 0.009, b[1] - u[1] * 0.009, b[2] - u[2] * 0.009]));
   if (ends > 1) out.push(cap([a[0] - u[0] * 0.003, a[1] - u[1] * 0.003, a[2] - u[2] * 0.003]));
   return out;
@@ -195,4 +198,36 @@ export function mirrored(prims: Primitive[], axis: "x" | "y"): Primitive[] {
       ? { ...p, pos: [-pos[0], pos[1], pos[2]] as Vec3, rot: [rot[0], -rot[1], -rot[2]] as Vec3 }
       : { ...p, pos: [pos[0], -pos[1], pos[2]] as Vec3, rot: [-rot[0], rot[1], -rot[2]] as Vec3 };
   });
+}
+
+
+/** Agrandit (ou réduit) des primitives de k autour de l'origine : positions, tailles, rayons, hauteurs. Les angles ne changent pas. */
+export function grown(prims: Primitive[], k: number): Primitive[] {
+  return prims.map((p) => {
+    const pos = p.pos ?? [0, 0, 0], at = { pos: [pos[0] * k, pos[1] * k, pos[2] * k] as Vec3 };
+    const sc = p.scale ? { scale: [p.scale[0] * k, p.scale[1] * k, p.scale[2] * k] as Vec3 } : {};
+    switch (p.shape) {
+      case "box": return { ...p, ...at, size: [p.size[0] * k, p.size[1] * k, p.size[2] * k] as Vec3 };
+      case "frustum": return { ...p, ...at, r0: p.r0 * k, r1: p.r1 * k, h: p.h * k, ...(p.scale ? { scale: p.scale } : {}) };
+      case "lathe": return { ...p, ...at, profile: p.profile.map(([r, z]) => [r * k, z * k] as [number, number]) };
+      case "hull": return { ...p, ...at, planes: p.planes.map(([a, b, c, d]) => [a, b, c, d * k] as [number, number, number, number]) };
+      default: return { ...p, ...at, ...sc };
+    }
+  });
+}
+
+/** Une poutre carrée de a à b (section w) : elle suit la direction a -> b sans se vriller. */
+export const beam = (role: string, a: Vec3, b: Vec3, w = 0.06): Primitive => {
+  const d: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  return { shape: "box", size: [w, w, Math.hypot(...d)], role, pos: a, rot: alignZ(d) };
+};
+
+/** Des marches qui descendent vers le sud : `n` marches de profondeur `run`, la plus proche du bâtiment (en y0) est la plus haute (n × rise). */
+export function stairs(role: string, roleTop: string, cx: number, y0: number, wid: number, n: number, rise: number, run: number): Primitive[] {
+  const out: Primitive[] = [];
+  for (let i = 0; i < n; i++) {
+    const h = rise * (n - i), y = y0 + run * (i + 0.5);
+    out.push(box(role, wid, run, h, cx, y, 0), box(roleTop, wid - 0.06, run - 0.05, 0.012, cx, y, h));
+  }
+  return out;
 }

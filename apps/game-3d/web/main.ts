@@ -10,6 +10,7 @@ import { useBuildModels } from "../../../libs/web/gameUi/buildIcons.ts";
 import { hasWebGL, showProblem, watchCrashes } from "../../../libs/web/gameUi/start/errorScreen.ts";
 import { mountMenus } from "../../../libs/web/gameUi/menus.ts";
 import { actionOf, ARROWS, FIXED_KEYS, liveKeys, PLAYER_CODE } from "../../../libs/web/gameUi/settings.ts";
+import { readActors, writeActors } from "@iso-game/3d/actorSave.ts";
 import { checkRenderConf, DEFAULT_RENDER, defaultRenderConf } from "../../../libs/3d/renderConf.ts";
 import { parseMapFiles } from "@iso-engine/generator/map/conf.ts";
 import { setLand } from "../../../libs/web/gameUi/map/land.ts";
@@ -50,6 +51,20 @@ function enterGame(): void {
   scene.play();
 }
 
+// ---------- the inhabitants and the satellite view ----------
+
+const actorsKey = () => `zeoiso-actors-${MAP}-${seed}`;
+const keepActors = () => seed && world.ready && localStorage.setItem(actorsKey(), writeActors(scene.actors.places()));
+window.addEventListener("pagehide", keepActors);
+setInterval(keepActors, 30_000);
+
+/** The satellite view, from the button or its key; the same again (or Escape) comes back. */
+const satellite = () => scene.mode === "satellite" ? scene.backToPlayer() : scene.toSatellite();
+const button = Object.assign(document.createElement("button"), { className: "satellite-button", type: "button", textContent: "Vue du ciel", hidden: true });
+button.addEventListener("click", () => (satellite(), button.blur()));
+host.append(button);
+setInterval(() => (button.hidden = scene.mode === "free"), 250);
+
 // ---------- the keys that walk ----------
 
 const typing = (e: KeyboardEvent) => !!(e.target as HTMLElement).closest?.("input[type=text], select, textarea");
@@ -66,6 +81,11 @@ window.addEventListener("keydown", (e) => {
   if (scene.mode === "satellite" && e.code === FIXED_KEYS.close) {
     e.preventDefault();
     scene.backToPlayer();
+    return;
+  }
+  if (actionOf(liveKeys(), e) === "ciel" && !e.repeat && !typing(e) && scene.mode !== "free") {
+    e.preventDefault();
+    satellite();
     return;
   }
   const code = scene.mode === "player" && !typing(e) ? walkKey(e) : undefined;
@@ -99,6 +119,7 @@ try {
   scene.actors.size = ANIMALS.size;
   scene.actors.count = ANIMALS.count;
   scene.start(conf, CHUNKS, true);
+  scene.actors.restore(readActors(localStorage.getItem(actorsKey())));
   applyGround(scene, render);
   menus.start();
 } catch (e) {

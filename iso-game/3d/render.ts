@@ -20,4 +20,6 @@ export function applyEffects(scene: Scene3D, c: RenderConf): void {
   world.setWind(c.wind.on ? c.wind.strength : 0);
   world.setMist(c.mist.on);
   world.setGroundGrain(c.grain.on ? c.grain.strength : 0);
+  scene.weather.on = c.weather.on;
+  scene.lights.on = c.lights.on;
 }

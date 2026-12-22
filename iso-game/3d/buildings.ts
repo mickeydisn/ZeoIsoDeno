@@ -134,6 +134,22 @@ export interface BuildingMesh {
   index: Uint32Array;
   /** Its fires (x, height, z, size): the page draws real flames there. */
   fires: number[];
+  /**
+   * Parts that turn when the building works (placeable with `split`): each is a mesh of its own, its vertices counted from `pivot`
+   * (page frame), turning about `axis` at `speed` radians per second.
+   */
+  moving?: MovingMesh[];
+}
+
+export interface MovingMesh {
+  pivot: [number, number, number];
+  axis: [number, number, number];
+  speed: number;
+  positions: Float32Array;
+  normals: Float32Array;
+  colors: Float32Array;
+  fx: Float32Array;
+  index: Uint32Array;
 }
 
 /** Walls are drawn this much higher than the look's (the roof keeps its own shape, lifted on them). */

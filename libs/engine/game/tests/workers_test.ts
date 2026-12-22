@@ -177,3 +177,16 @@ Deno.test("work: a bigger load means fewer walks, so more wood per minute", () =
   const small = average(false), big = average(true);
   assert(big > small, `${big} against ${small}`);
 });
+
+Deno.test("work: a reserve that fills up on the way: the load goes to another linked one", () => {
+  const c = camp();
+  let s = act(give(c.state, { wood: 10 }), { type: "move", x: 2, y: 2 }).state;
+  s = buildAt(s, "woodpile", 1, 1).state; // beside the path, linked too
+  for (let i = 0; i < 1000 && s.citizens[0]?.phase !== "toDepot"; i++) s = pass(s, 0.25).state;
+  const goal = s.citizens[0].depot!;
+  s = structuredClone(s);
+  s.placed.find((p) => p.id === goal)!.store = [{ id: "wood", n: 60 }];
+  s = pass(s, 60).state;
+  const other = s.placed.find((p) => p.build === "woodpile" && p.id !== goal)!;
+  assert((other.store[0]?.n ?? 0) > 0, JSON.stringify([s.citizens[0].why, other.store]));
+});

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "ages",
+  "style": "lowpoly",
+  "description": "The street lamp of the hamlet: a pole with a burning basket.",
+  "palette": {},
+  "params": {
+    "piece": "torchere"
+  }
+}

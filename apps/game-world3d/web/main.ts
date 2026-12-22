@@ -135,6 +135,8 @@ const LOOK: { id: string; path: string; out?: string; text?: (v: number) => stri
   { id: "fxWind", path: "wind.on" },
   { id: "wind", path: "wind.strength", out: "windOut", text: (v) => `× ${v.toFixed(1)}` },
   { id: "fxMist", path: "mist.on" },
+  { id: "fxWeather", path: "weather.on" },
+  { id: "fxLights", path: "lights.on" },
   { id: "fxGrain", path: "grain.on" },
   { id: "grain", path: "grain.strength", out: "grainOut" },
   { id: "fxShadow", path: "shadow.on" },

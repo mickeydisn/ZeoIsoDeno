@@ -5,12 +5,12 @@
   "game": true,
   "graph": "outpost",
   "layers": {
-    "0": { "kit": "yard-solar" },
-    "F": { "kit": "fence-timber", "tint": "#H90_S120_C100_B105" },
-    "FP": { "kit": "yard-solar-2" },
-    "H": { "kit": "house-solar", "tint": "#H90_S120_C100_B105" },
-    "H2": { "kit": "house-solar-2", "tint": "#H90_S120_C100_B105" },
-    "CL": { "kit": "corridor-solar", "tint": "#H90_S120_C100_B105" }
+    "0": { "kit3d": { "kit": "yard_solar" } },
+    "F": { "kit3d": { "kit": "fence_solar" } },
+    "FP": { "kit3d": { "kit": "yard_garden" } },
+    "H": { "kit3d": { "kit": "house_solar", "colors": "solar-2" } },
+    "H2": { "kit3d": { "kit": "house_solar", "colors": "solar", "storeys": 2 } },
+    "CL": { "kit3d": { "kit": "corridor_panel", "colors": "solar" } }
   },
   "growth": {
     "phases": [

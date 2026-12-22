@@ -18,6 +18,9 @@ export interface RenderConf {
   detail: number;
   wind: { on: boolean; strength: number };
   mist: { on: boolean };
+  /** Rain, fog and snow drawn, and the pools of light of the night. */
+  weather: { on: boolean };
+  lights: { on: boolean };
   grain: { on: boolean; strength: number };
   /** `quality`: side of the shadow map in pixels; the sun's height and turn in degrees. */
   shadow: { on: boolean; quality: number; sunHeight: number; sunTurn: number };
@@ -38,6 +41,8 @@ export const defaultRenderConf = (): RenderConf => ({
   detail: 300_000,
   wind: { on: true, strength: 1 },
   mist: { on: true },
+  weather: { on: true },
+  lights: { on: true },
   grain: { on: true, strength: 0.22 },
   shadow: { on: true, quality: 2048, sunHeight: 40, sunTurn: 135 },
   occlusion: { on: true, strength: 0.6, reach: 5 },

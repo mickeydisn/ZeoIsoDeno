@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "bourg",
+  "style": "lowpoly",
+  "description": "Age 3: a big paddle wheel turning in a stream, a flume above it, a half-timbered mill behind, a millstone and flour sacks (fill). 2 wide x 3 long, water to the south (turns by half turns only).",
+  "palette": {},
+  "params": {
+    "piece": "roue_eau"
+  }
+}

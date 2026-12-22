@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "ages",
+  "style": "lowpoly",
+  "description": "Decoration wall, age 4: cut stone and battlements.",
+  "palette": {},
+  "params": {
+    "piece": "mur_age4"
+  }
+}

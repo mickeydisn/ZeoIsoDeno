@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "archetype": "house",
+  "style": "lowpoly",
+  "description": "Hazard: dark bunker walls, yellow and rust bands, flat roofs",
+  "palette": { "wall": "#6f6a62", "base": "#38342f", "band": "#e8b81e", "trim": "#57524b", "post": "#c4541f", "pipe": "#8a4a2a", "glass": "#2a2c2e", "door": "#c4541f", "roof": "#4a4641", "roofBase": "#332f2b", "panel": "#e8b81e" },
+  "colors": {
+    "hazard": { "band": ["#e8b81e", "#c4541f", "#d9493b"], "roof": ["#4a4641", "#332f2b", "#57524b"], "wall": ["#6f6a62", "#c4541f", "#57524b"] },
+    "hazard-2": { "roof": ["#4a4641", "#332f2b", "#57524b"], "wall": ["#6f6a62", "#c4541f", "#57524b"] }
+  },
+  "params": {
+    "wall": {
+      "thick": 0.12,
+      "panels": [1, 2],
+      "windows": [0.15, 0.35],
+      "details": [0.6, 0.9]
+    },
+    "roof": {
+      "kind": "flat",
+      "parapet": 0.12
+    }
+  }
+}

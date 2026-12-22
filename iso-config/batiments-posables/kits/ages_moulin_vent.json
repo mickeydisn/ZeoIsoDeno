@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "ages",
+  "style": "lowpoly",
+  "description": "Age 4: a white tower with four turning sails of cloth, sacks of flour.",
+  "palette": {},
+  "params": {
+    "piece": "moulin_vent"
+  }
+}
