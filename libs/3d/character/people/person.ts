@@ -7,6 +7,7 @@ import { axe, type Body, dress, log } from "./gear.ts";
 import { type Grains, makeGrains } from "./grain.ts";
 import { beard } from "./beard.ts";
 import { lift } from "./fill.ts";
+import { faceShell } from "./face.ts";
 import { reach } from "./ik.ts";
 
 /** Piece -> material of the lumberjack: [piece, texture of the pack or painted grain, tint, normal map]. */
@@ -24,11 +25,12 @@ let grains: Grains | undefined;
 const cloths = new Map<string, THREE.Material>();
 
 /** A painted grain on a skinned piece, its folds darkened by the baked light. */
-function cloth(name: keyof Grains, tint: number): THREE.Material {
+function cloth(name: keyof Grains, tint: number, painted?: THREE.Texture): THREE.Material {
   let m = cloths.get(`${name} ${tint}`);
   if (!m) {
     const own = (grains ??= makeGrains())[name].clone() as THREE.MeshPhongMaterial;
     own.color.set(tint);
+    if (painted) own.map = painted;
     Object.assign(own, { skinning: true, vertexColors: true });
     lift(own);
     cloths.set(`${name} ${tint}`, m = own);
@@ -96,7 +98,7 @@ export class Person {
     for (const [piece, texture, tint, normal] of LUMBERJACK) {
       const source = people.geometry(sex, piece, lod);
       const geometry = piece === "hair_long" ? messy(offFace(source, people.geometry(sex, "eyes", lod))) : piece === "brows" ? heavy(source) : source;
-      const worn = texture.startsWith("grain:") ? cloth(texture.slice(6) as keyof Grains, tint) : people.material(texture, tint, normal);
+      const worn = texture.startsWith("grain:") ? cloth(texture.slice(6) as keyof Grains, tint, people.painted(texture.slice(6))) : people.material(texture, tint, normal);
       for (const material of [worn, people.line]) {
         // the hair cards have no inside: a line would cover them
         if (material === people.line && /hair|brows|eyes|apron|skirt/.test(piece)) continue;
@@ -114,6 +116,14 @@ export class Person {
     chin.bind(skeleton, new THREE.Matrix4());
     chin.frustumCulled = false;
     this.body.add(chin);
+    const face = people.painted("face_bearded");
+    if (face) {
+      const skin = lift(new THREE.MeshPhongMaterial({ map: face, color: 0xc8b8b0, transparent: true, depthWrite: false, skinning: true, shininess: 2, specular: 0x020202 }));
+      const front = new THREE.SkinnedMesh(faceShell(people.geometry(sex, "head", lod), people.geometry(sex, "eyes", lod)), skin);
+      front.bind(skeleton, new THREE.Matrix4());
+      front.frustumCulled = false;
+      this.body.add(front);
+    }
     const body: Body = {
       cloud,
       bone: (n) => this.bones[n],

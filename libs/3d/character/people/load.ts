@@ -51,6 +51,11 @@ export class People {
     return g;
   }
 
+  /** The painted texture of that name, when there is one. */
+  painted(name: string): THREE.Texture | undefined {
+    return this.textures[`painted:${name}`];
+  }
+
   /** `tint` multiplies the texture (hair colour, skin tone). */
   material(texture: string, tint = 0xffffff, normal?: string): THREE.Material {
     const key = `${texture} ${tint}`;
@@ -98,6 +103,15 @@ export async function loadPeople(base: string): Promise<People> {
     t.flipY = false; // the texture coordinates are glTF's
     t.anisotropy = 4;
     textures[name] = t;
+  }));
+  // the painted textures, if the tool painted.py has made some
+  const painted: string[] = await (await get("painted.json")).json();
+  await Promise.all(painted.map(async (name) => {
+    const t = await loader.loadAsync(`${base}/${name}.webp`);
+    t.flipY = false;
+    t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; // no seam, whatever was painted
+    t.anisotropy = 4;
+    textures[`painted:${name}`] = t;
   }));
   return new People(file, bin, textures);
 }
