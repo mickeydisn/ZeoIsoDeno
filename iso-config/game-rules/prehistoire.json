@@ -731,7 +731,7 @@
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }, { "id": "rope", "n": 3 }],
       "places": 4,
-      "extractor": { "item": "iron_ore", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_iron" }
+      "extractor": { "item": "iron_ore", "perMin": 10, "need": 4, "radius": 4, "fewCode": "few_iron" }
     },
     {
       "id": "coppermine",
@@ -748,7 +748,7 @@
         { "id": "torch", "n": 2 }
       ],
       "places": 4,
-      "extractor": { "item": "copper_ore", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_copper" }
+      "extractor": { "item": "copper_ore", "perMin": 10, "need": 4, "radius": 4, "fewCode": "few_copper" }
     },
     {
       "id": "coalmine",
@@ -760,7 +760,7 @@
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }, { "id": "rope", "n": 3 }],
       "places": 4,
-      "extractor": { "item": "coal", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_coal" }
+      "extractor": { "item": "coal", "perMin": 10, "need": 4, "radius": 4, "fewCode": "few_coal" }
     },
     {
       "id": "claypit",
@@ -777,7 +777,7 @@
         { "id": "bucket", "n": 1 }
       ],
       "places": 4,
-      "extractor": { "item": "clay", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_clay" }
+      "extractor": { "item": "clay", "perMin": 10, "need": 4, "radius": 4, "fewCode": "few_clay" }
     },
     {
       "id": "kiln",

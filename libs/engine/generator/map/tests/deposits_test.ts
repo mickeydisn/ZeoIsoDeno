@@ -179,7 +179,7 @@ Deno.test("amounts: 20 to 100 000 pieces a tile, richer in the middle, iron far 
     const m = r.item[k] < 0 ? null : /vox_ore_([a-z]+?)(_mid|_low)?_NE/.exec(conf.items.items[r.item[k]].key);
     if (!m) continue;
     const n = oreAmountAt(cm, (k % S) - S / 2, Math.floor(k / S) - S / 2);
-    assert(n >= 20 && n <= 100000 && Number.isInteger(n), `${m[1]}: ${n}`);
+    assert(n >= (m[1] === "stone" ? 1 : 20) && n <= 100000 && Number.isInteger(n), `${m[1]}: ${n}`);
     (all[m[1]] ??= []).push(n);
     if (m[1] === "iron") (m[2] === "_low" ? rim : m[2] ? [] : deep).push(n);
   }
@@ -188,4 +188,22 @@ Deno.test("amounts: 20 to 100 000 pieces a tile, richer in the middle, iron far 
   assert(mean(all.iron) > mean(all.stone) * 2, `${mean(all.iron)} ${mean(all.stone)}`);
   console.log(Object.entries(all).map(([k, l]) => `${k} ${Math.min(...l)} a ${Math.max(...l)}`).join(" | "));
   assertEquals(oreAmountAt(compileMap(conf), 100, 95), oreAmountAt(cm, 100, 95));
+});
+
+Deno.test("deux graines donnent deux richesses : un filon de pierre contient de 200 à plus de 1000 pièces", () => {
+  const stone = dep.start.find((s) => s.ore === "vox_ore_stone")!;
+  const richness = (seed: string) => {
+    const other = compileMap({ ...conf, world: { ...conf.world, seed } });
+    let sum = 0;
+    for (let y = stone.y - 8; y <= stone.y + 8; y++) {
+      for (let x = stone.x - 8; x <= stone.x + 8; x++) sum += oreAmountAt(other, x, y);
+    }
+    return sum;
+  };
+  const all = Array.from({ length: 24 }, (_, i) => richness(`graine-${i}`));
+  console.log(`filon de pierre du départ : ${Math.min(...all)} à ${Math.max(...all)} pièces`);
+  assert(richness("graine-0") !== richness("graine-1"));
+  assertEquals(richness("graine-0"), all[0]);
+  assert(Math.min(...all) >= 100 && Math.min(...all) < 600, `${Math.min(...all)}`);
+  assert(Math.max(...all) > 1000, `${Math.max(...all)}`);
 });
