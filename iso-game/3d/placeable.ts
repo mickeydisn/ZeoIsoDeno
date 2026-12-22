@@ -246,7 +246,7 @@ export function placeable(id: string, o: PlaceOpts, data: PlaceableData = PLACEA
   // the parts that turn are drawn apart, each from its own pivot (the page spins it about its axis)
   const pl = placement(id, o), moving = mv.parts.map((q) => {
     const pivot = pl.turn(q.pivot), axis = pl.dir(q.axis);
-    return { pivot: [pivot[0], pivot[2], pivot[1]] as Vec3, axis: [axis[0], axis[2], axis[1]] as Vec3, speed: q.speed, swing: q.swing, ...meshOfFaces(faces.filter((f) => f.part === q.part), seed, pivot) };
+    return { pivot: [pivot[0], pivot[2], pivot[1]] as Vec3, axis: [axis[0], axis[2], axis[1]] as Vec3, speed: q.speed, swing: q.swing, lamp: q.lamp, ...meshOfFaces(faces.filter((f) => f.part === q.part), seed, pivot) };
   });
   const apart = new Set(mv.parts.map((q) => q.part));
   return { id: o.uid ?? 0, look: id, lvl: o.lvl ?? 0, ...meshOfFaces(faces.filter((f) => !f.part || !apart.has(f.part)), seed), fires, smoke, moving };

@@ -1,0 +1,24 @@
+/**
+ * The moving parts of the worked buildings and their pivots (see MOVING in hameau.ts).
+ * Apart from the drawings, so that the tables of moving parts import no drawing.
+ */
+import type { Vec3 } from "../../../asset/voxelEnv/types.ts";
+import type { Moving, Mover } from "./hameau.ts";
+
+/** The tags of a building's moving parts: the one that turns, the one that rocks, and the glow that goes dark when it stops. */
+export const TURN = 1, ROCK = 2, GLOW = 91;
+
+export const WHEEL: Vec3 = [-0.86, 0.78, 0.78], SASH: Vec3 = [0.3, 0.62, 1.66], BELLOWS: Vec3 = [0.72, -0.2, 0.55];
+export const FLY: Vec3 = [0.66, 0.86, 0.86], CROSS: Vec3 = [-0.22, 1.08, 0.52], TURBINE: Vec3 = [0.55, 1.12, 0.92];
+
+const glow: Mover = { part: GLOW, pivot: [0, 0, 0], axis: [0, 0, 1], speed: 0, lamp: true };
+
+export const FORGED_HAND_MOVING: Record<string, Moving> = {
+  charpentier: { parts: [{ part: TURN, pivot: WHEEL, axis: [0, 1, 0], speed: 1.6 }, { part: ROCK, pivot: SASH, axis: [0, 1, 0], speed: 3.2, swing: 0.09 }, glow] },
+  forge: { parts: [{ part: ROCK, pivot: BELLOWS, axis: [1, 0, 0], speed: 2.2, swing: 0.1 }, glow] },
+};
+
+export const FORGED_MACHINE_MOVING: Record<string, Moving> = {
+  machine_vapeur: { parts: [{ part: TURN, pivot: FLY, axis: [0, 1, 0], speed: 2 }, { part: ROCK, pivot: CROSS, axis: [0, 1, 0], speed: 2, swing: 0.11 }, glow] },
+  centrale: { parts: [{ part: TURN, pivot: TURBINE, axis: [0, 1, 0], speed: 3 }, glow] },
+};

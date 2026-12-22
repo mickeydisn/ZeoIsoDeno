@@ -23,6 +23,8 @@ export interface PartModel {
   axis: [number, number, number];
   speed: number;
   swing?: number;
+  /** A glow: not turned, only hidden while the building stops. */
+  lamp?: boolean;
 }
 
 interface Item {
@@ -74,7 +76,17 @@ export class MovingParts {
       if (on !== item.working && item.smoke.length) smoke = true;
       item.working = on;
     }
+    this.lamps();
     return smoke;
+  }
+
+  /** The glows of the buildings, shown only while they work. */
+  private lamps(): void {
+    for (const { mesh, part, items } of this.kinds) {
+      if (!part.lamp) continue;
+      items.forEach((item, i) => this.place(mesh, i, item, part, this.rest));
+      mesh.instanceMatrix.needsUpdate = true;
+    }
   }
 
   /** The threads of smoke of the chimneys at work. */
@@ -87,6 +99,7 @@ export class MovingParts {
     if (this.dirty) this.build();
     if (still) return;
     for (const { mesh, part, items } of this.kinds) {
+      if (part.lamp) continue;
       const angle = part.swing ? Math.sin(seconds * part.speed) * part.swing : (seconds * part.speed) % (Math.PI * 2);
       this.q.setFromAxisAngle(this.axis.set(...part.axis).normalize(), angle);
       let moved = false;
@@ -102,7 +115,9 @@ export class MovingParts {
 
   private place(mesh: THREE.InstancedMesh, i: number, item: Item, part: PartModel, q: THREE.Quaternion): void {
     this.at.set(...part.pivot).add(item.at);
-    mesh.setMatrixAt(i, this.m.compose(this.at, q, this.one));
+    this.m.compose(this.at, q, this.one);
+    if (part.lamp && !item.working) this.m.makeScale(0, 0, 0);
+    mesh.setMatrixAt(i, this.m);
   }
 
   /** The instanced meshes again, after buildings came or went: every part at rest. */
