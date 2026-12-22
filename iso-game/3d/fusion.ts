@@ -28,7 +28,6 @@ export interface FusionChunk {
   ground: THREE.Mesh | null;
   plants: THREE.Group | null;
   box: THREE.Box3;
-  plants: THREE.Object3D | null;
 }
 
 interface Block {
