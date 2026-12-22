@@ -232,7 +232,7 @@ export class GameView {
     } else if (was === "free") void this.enter();
     else this.hud?.show(mode === "player");
     // from high up (satellite): only the wind is heard
-    if (mode === "satellite") sound.setPlace({ forest: 0, water: 0, village: 0, height: 1 });
+    if (mode === "satellite") sound.setMachines({}), sound.setPlace({ forest: 0, water: 0, village: 0, height: 1 });
   }
 
   private async enter(): Promise<void> {
