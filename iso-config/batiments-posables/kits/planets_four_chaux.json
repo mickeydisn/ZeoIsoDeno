@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "archetype": "planets",
+  "style": "lowpoly",
+  "description": "Ocean world: a kiln of pale stone, coral waiting on a deck, lime sacks (fill). 2 x 2.",
+  "palette": {},
+  "params": {
+    "piece": "four_chaux"
+  }
+}

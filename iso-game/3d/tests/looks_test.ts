@@ -15,5 +15,7 @@ Deno.test("looks: every build of the rules (ages 1 to 9) can be drawn", async ()
   const known = new Set(PLACEABLES.map((p) => p.id));
   const missing = rules.builds.filter((b) => !known.has(FAMILIES[b.building] ?? b.building)).map((b) => `${b.id}: ${b.building}`);
   assert(!missing.length, missing.join(", "));
+  // each building of another world has its own drawing, none borrowed from the old ages
+  for (const b of rules.builds.filter((x) => x.planet)) assert(b.building === b.look && /selenite|lentilles|lune|corail|chaux|ocean/.test(b.building), `${b.id}: ${b.building}`);
   assert(rules.builds.find((b) => b.id === "street_lamp")?.look !== "feu_de_camp", "the street lamp has its own model");
 });

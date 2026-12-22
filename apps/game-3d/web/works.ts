@@ -30,6 +30,8 @@ import { FLAG_SIZE, flagMaterial } from "./flags.ts";
 import { lookOf } from "../../../libs/web/gameUi/status.ts";
 import { touches } from "../../../libs/web/gameUi/routing.ts";
 import { BuildingModels } from "./buildingGeometry.ts";
+import { atWork, MovingParts } from "./movingParts.ts";
+import { reducedMotion } from "../../../libs/web/gameUi/launch/endScreen.ts";
 import { Crowd, speciesOf } from "./folk.ts";
 import { citizenTrade, type Trade } from "@iso-engine/game/trades.ts";
 
@@ -110,6 +112,9 @@ export class Works {
   private shown = new Map<number, Shown>();
   private walkers = new Map<number, Walker>();
   private fires = new Fires();
+  private moving: MovingParts;
+  /** The last flows the moving parts were set from. */
+  private workingFrom: unknown = null;
   /** The inside of the huts, on the ground. */
   private huts: Box[] = [];
   private lights = new Map<number, THREE.Sprite>();
@@ -139,6 +144,7 @@ export class Works {
 
   constructor(private scene: Scene3D) {
     this.world = scene.world;
+    this.moving = new MovingParts(scene.realMaterial, () => scene.effects.shadows);
     this.group.matrixAutoUpdate = false; // it never moves (see `still`)
     this.ghostCells.renderOrder = 15;
     this.ghostCells.frustumCulled = false;
@@ -149,7 +155,7 @@ export class Works {
     this.goodCells.renderOrder = 16;
     this.goodCells.frustumCulled = false;
     this.goodCells.visible = false;
-    this.group.add(...this.crowd.meshes, this.fires.group, this.ghostCells, this.goodCells, this.linkBox, this.zoneArea, this.zoneMarks, this.zoneEdge);
+    this.group.add(...this.crowd.meshes, this.fires.group, this.ghostCells, this.goodCells, this.linkBox, this.zoneArea, this.zoneMarks, this.zoneEdge, this.moving.group);
   }
 
   /** Lowest, highest and mean ground of a set of tiles, and whether water or a building of the world is there. Null: not loaded. */
@@ -368,6 +374,7 @@ export class Works {
         fires.push({ x: mesh.position.x + 0.5 + x, y: mesh.position.y + z, z: mesh.position.z + 0.5 + y, size: 0.5, smoke: true });
       }
       this.shown.set(p.id, { key, mesh, fires });
+      this.moving.add(p.id, mesh.position, m.parts, m.smoke);
       changed = true;
     }
     for (const [id, o] of [...this.shown]) {
@@ -375,12 +382,28 @@ export class Works {
       this.drop(id, o);
       changed = true;
     }
-    if (changed) this.fires.set([...this.shown.values()].flatMap((o) => o.fires));
+    if (changed) this.workingFrom = null, this.lightFires();
   }
 
   private drop(id: number, o: Shown): void {
     this.group.remove(o.mesh); // its geometry is shared: kept in `models`
+    this.moving.remove(id);
     this.shown.delete(id);
+  }
+
+  private lightFires(): void {
+    this.fires.set([...[...this.shown.values()].flatMap((o) => o.fires), ...(reducedMotion() ? [] : this.moving.smoke())]);
+  }
+
+  /** Moving parts and chimney smoke: a building works when nothing stops it (and a workshop has a batch going). */
+  private move(s: GameState, rules: Rules): void {
+    const flows = flowsNow(s, rules);
+    if (flows !== this.workingFrom) {
+      this.workingFrom = flows;
+      const busy = atWork(flows.buildings);
+      if (this.moving.setWorking((id) => busy.has(id))) this.lightFires();
+    }
+    this.moving.update(performance.now() / 1000, this.scene.player.pos, reducedMotion());
   }
 
   /** The paths: a fine sheet over the ground, opaque where people walk, its edge soft and uneven. */
@@ -512,6 +535,7 @@ export class Works {
     this.clock += dt;
     this.ticks++;
     if (this.pending) this.syncBuildings(s, rules);
+    this.move(s, rules);
     this.fires.update(this.scene.player.pos, performance.now() / 1000);
     const speed = rules.settings.citizenSpeed, seen = new Set<number>(), shown: { z: Citizen; w: Walker; far: number }[] = [];
     this.eye.multiplyMatrices(this.scene.camera.projectionMatrix, this.scene.camera.matrixWorldInverse);
@@ -672,6 +696,7 @@ export class Works {
       this.logs = null;
     }
     this.pathKey = "";
+    for (const id of [...this.shown.keys()]) this.moving.remove(id);
     this.fires.set([]);
     this.ghost(null);
     this.showRoute(null);

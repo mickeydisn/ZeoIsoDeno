@@ -20,6 +20,7 @@ import { turnPoint } from "@iso-engine/generator/voxelBuilding/edges.ts";
 import { materialId } from "@iso-engine/generator/voxelBuilding/materials.ts";
 import { fillLevel } from "@iso-engine/generator/voxelBuilding/kits/camp.ts";
 import type { ColoredFace, LookConf, ParamTree, Vec3 } from "@iso-engine/generator/voxelBuilding/types.ts";
+import { SMOKE_PART } from "@iso-engine/generator/voxelBuilding/kits/works_moving.ts";
 import { movingOf } from "@iso-engine/generator/voxelBuilding/kits/hameau.ts";
 import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
 import type { BuildingMesh } from "./buildings.ts";
@@ -159,6 +160,19 @@ function placement(id: string, o: PlaceOpts): { turn: (p: Vec3) => Vec3; dir: (p
   return { turn: (p) => { const t = turnPoint(p, q); return [t[0] + cx, t[1] + cy, t[2]]; }, dir: (p) => turnPoint(p, q) };
 }
 
+/** Where the drawn puffs stand: one chimney per column of puffs, at its lowest one. */
+function chimneysOf(faces: ColoredFace[]): number[] {
+  const columns: { x: number; z: number; low: number }[] = [];
+  for (const f of faces) {
+    for (const [x, z, y] of f.pts) {
+      const c = columns.find((q) => Math.hypot(q.x - x, q.z - z) < 0.55);
+      if (c) c.low = Math.min(c.low, y);
+      else columns.push({ x, z, low: y });
+    }
+  }
+  return columns.flatMap((c) => [c.x, c.low - 0.25, c.z, 0.3]);
+}
+
 /** Where the artisan of a workshop with a moving part stands and looks, in the map's frame (x E, z S in the page's frame), or undefined. */
 export function placeableStand(id: string, o: PlaceOpts): { x: number; y: number; fx: number; fz: number } | undefined {
   const m = movingOf(id, variantOf(o.seed, id));
@@ -197,14 +211,16 @@ function meshOfFaces(all: ColoredFace[], seed: number, at: Vec3 = [0, 0, 0]): Om
 export function placeable(id: string, o: PlaceOpts, data: PlaceableData = PLACEABLE_DATA): BuildingMesh {
   const all = placeableFaces(id, o, data);
   // la flamme dessinée par le kit laisse la place aux vraies flammes de la page
-  const faces = all.filter((f) => f.material !== "fire"), fires = firesOf(all);
+  // with `split` the drawn puffs of smoke leave the mesh: the page smokes the chimneys itself
+  const faces = all.filter((f) => f.material !== "fire" && !(o.split && f.part === SMOKE_PART)), fires = firesOf(all);
+  const smoke = o.split ? chimneysOf(all.filter((f) => f.part === SMOKE_PART)) : undefined;
   const seed = o.seed | 0, mv = o.split ? movingOf(id, variantOf(o.seed, id)) : undefined;
-  if (!mv) return { id: o.uid ?? 0, look: id, lvl: o.lvl ?? 0, ...meshOfFaces(faces, seed), fires };
+  if (!mv) return { id: o.uid ?? 0, look: id, lvl: o.lvl ?? 0, ...meshOfFaces(faces, seed), fires, smoke };
   // the parts that turn are drawn apart, each from its own pivot (the page spins it about its axis)
   const pl = placement(id, o), moving = mv.parts.map((q) => {
     const pivot = pl.turn(q.pivot), axis = pl.dir(q.axis);
     return { pivot: [pivot[0], pivot[2], pivot[1]] as Vec3, axis: [axis[0], axis[2], axis[1]] as Vec3, speed: q.speed, swing: q.swing, ...meshOfFaces(faces.filter((f) => f.part === q.part), seed, pivot) };
   });
   const apart = new Set(mv.parts.map((q) => q.part));
-  return { id: o.uid ?? 0, look: id, lvl: o.lvl ?? 0, ...meshOfFaces(faces.filter((f) => !f.part || !apart.has(f.part)), seed), fires, moving };
+  return { id: o.uid ?? 0, look: id, lvl: o.lvl ?? 0, ...meshOfFaces(faces.filter((f) => !f.part || !apart.has(f.part)), seed), fires, smoke, moving };
 }

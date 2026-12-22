@@ -9,6 +9,7 @@ import { bourg } from "./kits/bourg.ts";
 import { hameau } from "./kits/hameau.ts";
 import { hut } from "./kits/hut.ts";
 import { industry } from "./kits/industry.ts";
+import { planets } from "./kits/planets.ts";
 import { railway } from "./kits/railway.ts";
 import { signal } from "./kits/signal.ts";
 import { today } from "./kits/today.ts";
@@ -18,7 +19,7 @@ import { yard } from "./kits/yard.ts";
 
 export type { BuildingArchetype, KitContext } from "./kits/kit.ts";
 
-const LIST: BuildingArchetype[] = [house, fence, corridor, yard, hut, camp, campDessin, hameau, bourg, ages, industry, railway, signal, today, vehicle];
+const LIST: BuildingArchetype[] = [house, fence, corridor, yard, hut, camp, campDessin, hameau, bourg, ages, industry, railway, signal, today, vehicle, planets];
 
 export const BUILDING_ARCHETYPES: ReadonlyMap<string, BuildingArchetype> = new Map(LIST.map((a) => [a.id, a]));
 export const buildingArchetypeIds = (): string[] => LIST.map((a) => a.id);

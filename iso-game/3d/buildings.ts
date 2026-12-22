@@ -139,6 +139,8 @@ export interface BuildingMesh {
    * (page frame), turning about `axis` at `speed` radians per second.
    */
   moving?: MovingMesh[];
+  /** Chimneys (placeable with `split`): x, height, z, size. The page smokes them while the building works. */
+  smoke?: number[];
 }
 
 export interface MovingMesh {
