@@ -117,6 +117,8 @@ export interface ColoredFace {
   material?: Material;
   /** The moving part it belongs to (1, 2, ...), none if fixed. */
   part?: number;
+  /** Which primitive of its tile it comes from. */
+  solid?: number;
 }
 
 /** A row of a look's sheet: one level slice of one variant of one tile type. */

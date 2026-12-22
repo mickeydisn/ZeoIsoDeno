@@ -144,6 +144,7 @@ export function tileFaces(
     const material = f.role.startsWith("env.") ? envMaterial(f.role) : plan.kit.materials?.[splitTone(f.role)[0]] ?? arch.materials?.[splitTone(f.role)[0]];
     if (material) face.material = material;
     if (f.part) face.part = f.part;
+    face.solid = f.solid;
     return face;
   });
 }

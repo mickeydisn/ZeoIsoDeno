@@ -9,7 +9,7 @@ import { basket, sheaf, stake } from "./age1More.ts";
 const slab: Piece = (rng) => {
   const out: Primitive[] = [];
   for (const [x, y] of [[-0.31, -0.14], [0.31, -0.14], [-0.25, 0.2], [0.25, 0.2]]) out.push(rock("stoneDark", x, y, 0.16, 0.085, 0.085, 0.19, rng, 0.14));
-  out.push(box("stoneDark", 0.76, 0.38, 0.09, 0, -0.02, 0.33), rock("stoneDark", -0.31, -0.03, 0.37, 0.11, 0.2, 0.055, rng, 0.12), rock("stoneDark", 0.31, 0.01, 0.37, 0.11, 0.19, 0.055, rng, 0.12));
+  out.push(box("stoneDark", 0.76, 0.38, 0.09, 0, -0.02, 0.33), rock("stoneDark", -0.29, -0.03, 0.37, 0.11, 0.2, 0.055, rng, 0.12), rock("stoneDark", 0.29, 0.01, 0.37, 0.11, 0.19, 0.055, rng, 0.12));
   out.push(rock("flint", -0.2, 0.02, 0.39, 0.1, 0.055, 0.035, rng, 0.25, 0), rock("flint", 0.02, -0.03, 0.39, 0.13, 0.07, 0.04, rng, 0.25, 0), rock("flint", 0.05, 0.13, 0.385, 0.05, 0.04, 0.025, rng, 0.3, 0));
   out.push(rod([0.14, 0.1, 0.4], [0.36, -0.07, 0.41], 0.02, 0.022, "polePale", 6), box("stoneDark", 0.13, 0.09, 0.09, 0.15, 0.09, 0.37));
   for (let i = 0; i < 9; i++) out.push(rock("flint", (rng() - 0.5) * 0.8, 0.26 + rng() * 0.16, 0.012, 0.04, 0.03, 0.02, rng, 0.3, 0));
@@ -107,7 +107,10 @@ const relay: Piece = (rng, fill) => {
   for (const y of [-0.34, 0.14]) out.push(rod([0.42, y, 0.42], [0.95, y, 0.2], 0.035, 0.03, "polePale", 6), rod([0.82, y, 0.25], [0.82, y, 0], 0.028, 0.028, "pole", 5));
   out.push(rod([0.92, -0.38, 0.215], [0.92, 0.18, 0.215], 0.025, 0.025, "pole", 5));
   const loads: [number, number, number, string][] = [[-0.33, -0.27, 0.46, "sack"], [-0.33, 0.07, 0.46, "sackB"], [0.12, -0.25, 0.46, "sackB"], [0.13, 0.08, 0.46, "sack"], [-0.2, -0.1, 0.7, "sack"], [0.12, -0.1, 0.68, "sackB"]];
-  for (const [x, y, z, role] of loads.slice(0, 2 + Math.round(fill * 4))) out.push(box(role, 0.4, 0.3, 0.2, x, y, z), box("rope", 0.035, 0.31, 0.215, x - 0.08, y, z), box("rope", 0.41, 0.035, 0.215, x, y, z));
+  for (const [x, y, z, role] of loads.slice(0, 2 + Math.round(fill * 4))) {
+    const [dx, dy] = [(rng() - 0.5) * 0.05, (rng() - 0.5) * 0.05];
+    out.push(box(role, 0.4, 0.3, 0.2, x + dx, y + dy, z), box("rope", 0.035, 0.31, 0.215, x + dx - 0.08, y + dy, z), box("rope", 0.41, 0.035, 0.215, x + dx, y + dy, z));
+  }
   out.push(rod([-0.55, -0.45, 0.4], [-0.55, -0.45, 1.6], 0.026, 0.022, "polePale", 6), skin("paintGreen", [-0.55, -0.45, 1.6], [-0.55, -0.45, 1.22], [-0.06, -0.38, 1.42], 0.025), ...basket(0.55, 0.62, 0.2, 0.26));
   return out;
 };

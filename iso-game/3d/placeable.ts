@@ -190,6 +190,20 @@ function contactShade(colors: Float32Array, pos: Float32Array, base: number): vo
 }
 
 const HIDE = materialId("hide");
+const WOODS = new Set(["bark", "wood", "stripped"].map(materialId));
+
+/**
+ * Which way the grain of a wooden face runs, from its longest edge: +0.2 along x, -0.2 along y
+ * of the map, 0 upright. Added to the material number (the shader rounds it back).
+ */
+function grainOf(pts: Vec3[]): number {
+  let best = 0, grain = 0;
+  pts.forEach((p, i) => {
+    const q = pts[(i + 1) % pts.length], d = [0, 1, 2].map((k) => Math.abs(q[k] - p[k])), l = Math.hypot(...d);
+    if (l > best) best = l, grain = d[0] > d[1] && d[0] > d[2] ? 0.2 : d[1] > d[2] ? -0.2 : 0;
+  });
+  return grain;
+}
 
 /** One mesh of the page from flat faces (map frame, taken from `at`), in the page's frame (y up). */
 function meshOfFaces(all: ColoredFace[], seed: number, at: Vec3 = [0, 0, 0]): Omit<BuildingMesh, "id" | "look" | "lvl" | "fires"> {
@@ -199,10 +213,11 @@ function meshOfFaces(all: ColoredFace[], seed: number, at: Vec3 = [0, 0, 0]): Om
   let v = 0;
   faces.forEach((f, i) => {
     // a sewn hide is one cloth: its pattern must not change from one face to the next
-    const mat = materialId(f.material), roll = ((Math.imul(mat === HIDE ? 1 : f.i + 1, 2654435761) ^ seed) >>> 0) / 0x100000000;
+    const mat = materialId(f.material), roll = ((Math.imul(mat === HIDE ? 1 : (f.solid ?? f.i) + 1, 2654435761) ^ seed) >>> 0) / 0x100000000;
+    const grain = WOODS.has(mat) ? grainOf(f.pts) : 0;
     for (let k = 0; k < f.pts.length; k++, v++) {
       const n = m.normals.subarray(v * 3, v * 3 + 3);
-      fx.set([mat, roll, Math.atan2(n[1], n[0]), n[2]], v * 4);
+      fx.set([mat + grain, roll, Math.atan2(n[1], n[0]), n[2]], v * 4);
     }
   });
   void faces.length;
