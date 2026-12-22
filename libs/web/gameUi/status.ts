@@ -1,30 +1,30 @@
 /**
- * L'état d'un bâtiment, en quatre humeurs, pour le fanion planté dessus, le panneau de production
- * et les alertes. Ne dessine rien : lit seulement ce que `flows()` dit.
+ * The state of a building in four moods, for the sign over it (stuck only), its panel and the alerts.
+ * Draws nothing: only reads what `flows()` says.
  *
- *   work  vert   : ça travaille
- *   wait  jaune  : ça attend quelque chose qui va arriver tout seul
- *   stuck rouge  : c'est bloqué, le joueur doit agir
- *   site  bleu   : chantier, pas encore bâti
+ *   work  : it works
+ *   wait  : it waits for something that comes by itself
+ *   stuck : it is stopped, the player must act
+ *   site  : being built
  */
 import type { BuildingFlow } from "@iso-engine/game/flows.ts";
 import type { BuildDef, Rules } from "@iso-engine/game/types.ts";
 
 export type Mood = "work" | "wait" | "stuck" | "site";
 
-/** Les couleurs des fanions (celles du plan). */
-export const MOOD_COLOR: Record<Mood, string> = { work: "#5BD66B", wait: "#F2C230", stuck: "#E5484D", site: "#5AA9FF" };
+/** Dull colours, to sit in the dark worn look of the world. */
+export const MOOD_COLOR: Record<Mood, string> = { work: "#7f9c5a", wait: "#c79a45", stuck: "#b5533c", site: "#7390a6" };
 
-/** Les causes qui passent d'elles-mêmes : le fanion est jaune. Toutes les autres sont rouges. */
+/** The causes that pass by themselves (wait). All the others are stuck. */
 const WAITS = new Set(["plants_regrow", "input_empty", "no_citizen", "post_taken", "research_wait", "under_construction"]);
 
 export interface Look {
   mood: Mood;
-  /** Rouge : l'objet qui manque ou qui ne sort plus (son icône se plante à côté du fanion). */
+  /** Stuck: the item that is missing or no longer goes out (its picture is on the sign). */
   item: string | null;
 }
 
-/** L'humeur d'un bâtiment, ou null s'il n'a pas de fanion (hutte, feu, établi, totem). */
+/** The mood of a building, or null when it has none (hut, fire, bench, totem). */
 export function lookOf(f: BuildingFlow, def: BuildDef | undefined, rules: Rules): Look | null {
   if (f.status === "building") return { mood: "site", item: null };
   const role = def?.role;

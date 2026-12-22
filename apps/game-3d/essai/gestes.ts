@@ -1,6 +1,6 @@
 /**
  * Essai dans le navigateur des gestes du joueur : barre rapide 1 à 9, pipette (touche A), pose en série,
- * Ctrl+Z / Ctrl+Y, fanions, panneau de production (P), alertes, inventaire (E) et quêtes (J).
+ * Ctrl+Z / Ctrl+Y, signs over stuck buildings, panneau de production (P), alertes, inventaire (E) et quêtes (J).
  * deno run -A --no-lock gestes.ts <port> <dossier des captures>
  */
 import { checker, launch, wait } from "./lib.ts";
@@ -273,7 +273,7 @@ try {
   check("la partie tourne : un habitant porte", go);
   await faster(60);
 
-  // ---------- G2 : fanions des quatre humeurs ----------
+  // ---------- G2: the sign over a stuck building, nothing on the others ----------
   // des postes de plus : le monde d'essai n'a pas assez d'arbres, on copie le poste bâti dans l'état pour voir les humeurs
   await ev((X: number, Y: number) => {
     const j = (globalThis as any).__jeu, s = j.session.state, post = s.placed.find((p: any) => p.build === "gatherer");
@@ -287,13 +287,13 @@ try {
     j.syncWorks(0, true);
   }, X, Y);
   await wait(900);
-  await shot("g2-01-fanions");
+  await shot("g2-01-signs");
   const looks = await ev(() => {
     const w = (globalThis as any).__jeu.works;
     return [...w.lights.values()].map((m: any) => m.userData.key);
   });
-  console.log("fanions", JSON.stringify(looks));
-  check("fanions : vert, jaune, rouge et bleu a l'ecran", ["work|", "wait|", "stuck|wood", "site|"].every((k) => looks.includes(k)), looks);
+  console.log("signs", JSON.stringify(looks));
+  check("signs: only on what is stuck, with the missing item", looks.includes("wood") && looks.every((k: string) => k === "wood" || k === ""), looks);
   // info-bulle d'un poste, après 0,4 s
   const post = (await st()).placed.find((x: any) => x.build === "gatherer");
   const pq = await at(post.cells[0].x + 1, post.cells[0].y + 1);

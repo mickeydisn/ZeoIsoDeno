@@ -2,7 +2,7 @@
 /**
  * What the player builds, drawn in the 3D world: the buildings and their sites, the ghost of the
  * one about to be placed, the paths (trodden earth that joins by itself), the citizens at work and
- * a flag on each post, workshop and site (green works, yellow waits, red stuck, blue site). It only shows the state, never changes it.
+ * a small dark sign over a building that is stuck (stuckSign.ts), nothing on the others. It only shows the state, never changes it.
  *
  * The rules count in tiles; tile (x, y) covers [x, x + 1] × [y, y + 1] on the ground (`tileShift` = 0.5).
  */
@@ -26,7 +26,7 @@ import { CAPSULE_SMOKE } from "@iso-engine/generator/voxelBuilding/kits/camp_cap
 import { type Box, type Disc, pushOut, type Solids } from "@iso-game/3d/solids.ts";
 import { PathSheet } from "./pathSheet.ts";
 import { woodPaths, woodStyle } from "./logPath.ts";
-import { FLAG_SIZE, flagMaterial } from "./flags.ts";
+import { SIGN_SIZE, signMaterial } from "./stuckSign.ts";
 import { lookOf } from "../../../libs/web/gameUi/status.ts";
 import { eraModel } from "../../../libs/web/gameUi/build/eraLook.ts";
 import { touches } from "../../../libs/web/gameUi/routing.ts";
@@ -403,42 +403,37 @@ export class Works {
     this.moving.update(performance.now() / 1000, this.scene.player.pos, reducedMotion());
   }
 
-  /** Un fanion au coin nord-est de chaque poste, atelier, réserve bloquée et chantier. Son humeur vient de `lookOf`. */
+  /** A small sign over each building that needs the player: stuck (`lookOf`), or a home or a reserve no path touches. */
   private syncLights(s: GameState, rules: Rules): void {
-    const want = new Map<number, { look: NonNullable<ReturnType<typeof lookOf>>; key: string }>();
+    const want = new Map<number, string | null>(); // building -> the missing item
     for (const f of flowsNow(s, rules).buildings) {
-      const look = lookOf(f, rules.builds.find((d) => d.id === f.build), rules);
-      let mood = rules.builds.find((d) => d.id === f.build)?.salvage ? null : look; // no flag on a wreck
-      // un bâtiment bâti sans chemin qui le touche : fanion jaune (l'info-bulle dit « aucun chemin »)
-      const placed = s.placed.find((p) => p.id === f.id), def = rules.builds.find((d) => d.id === f.build);
-      if (!mood && placed?.built && (def?.role === "home" || def?.role === "depot") && !touches(placed.cells, (c) => !!s.paths[tileKey(c.x, c.y)])) mood = { mood: "wait", item: null };
-      if (mood) want.set(f.id, { look: mood, key: `${mood.mood}|${mood.item ?? ""}` });
+      const def = rules.builds.find((d) => d.id === f.build);
+      if (def?.salvage) continue; // no sign on a wreck
+      const look = lookOf(f, def, rules), placed = s.placed.find((p) => p.id === f.id);
+      if (look?.mood === "stuck") want.set(f.id, look.item);
+      else if (!look && placed?.built && (def?.role === "home" || def?.role === "depot") && !touches(placed.cells, (c) => !!s.paths[tileKey(c.x, c.y)])) want.set(f.id, null);
     }
     for (const [id, m] of [...this.lights]) {
       if (want.has(id) && this.shown.has(id)) continue;
       this.group.remove(m);
       this.lights.delete(id);
     }
-    for (const [id, w] of want) {
+    for (const [id, item] of want) {
       const p = s.placed.find((x) => x.id === id);
       if (!p || !this.shown.has(id)) continue;
       let m = this.lights.get(id);
       if (!m) {
-        m = new THREE.Sprite(flagMaterial(w.look));
-        m.center.set(0.125, 0); // le pied du mât est sur le coin
-        m.scale.setScalar(FLAG_SIZE);
-        // coin nord-est : x le plus grand + 1, y le plus petit (le haut de l'écran est -z)
-        const x = Math.max(...p.cells.map((c) => c.x)) + 1, z = Math.min(...p.cells.map((c) => c.y));
-        m.position.set(x, (this.world.groundAt(x, z)?.y ?? 0) + 0.03, z);
+        m = new THREE.Sprite(signMaterial(item));
+        m.scale.setScalar(SIGN_SIZE);
+        // north-east corner: the largest x + 1, the smallest y (the top of the screen is -z)
+        const x = Math.max(...p.cells.map((c) => c.x)) + 0.9, z = Math.min(...p.cells.map((c) => c.y)) + 0.1;
+        m.position.set(x, (this.world.groundAt(x, z)?.y ?? 0) + 0.3, z);
         m.renderOrder = 18;
         this.group.add(m);
         this.lights.set(id, m);
-        m.userData.key = "";
       }
-      if (m.userData.key !== w.key) {
-        m.userData.key = w.key;
-        m.material = flagMaterial(w.look);
-      }
+      m.material = signMaterial(item);
+      m.userData.key = item ?? "";
     }
   }
 
