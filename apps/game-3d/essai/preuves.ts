@@ -1,5 +1,5 @@
 /** Proofs by clicks. deno run -A preuves.ts <end|moon|oceane|views> [port] [shots folder] (serveur.ts already running). */
-import { advance, browser, check, click, clickText, finish, group, js, newGame, page, playing, shot, shots, text, title, wait } from "./joueur.ts";
+import { advance, browser, check, click, clickText, finish, group, js, newGame, page, playing, shot, shots, text, title, wait } from "./ecransCommun.ts";
 
 const state = "globalThis.__jeu.session.state";
 const count = () => js(`${state}.placed.length`) as Promise<number>;
