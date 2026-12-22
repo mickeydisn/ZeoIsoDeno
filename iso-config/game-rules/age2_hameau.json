@@ -981,7 +981,7 @@
       "id": "outils_fer",
       "name": "Les outils de fer",
       "text": "Tous les postes et toutes les mines travaillent 50 % plus vite.",
-      "cost": [{ "id": "bark", "n": 30 }, { "id": "soot", "n": 30 }],
+      "cost": [{ "id": "bark", "n": 20 }, { "id": "soot", "n": 20 }],
       "needs": ["mines"],
       "seconds": 3,
       "effects": { "posts": 0.5 }
@@ -990,7 +990,7 @@
       "id": "toits_goudron",
       "name": "Les toits goudronnés",
       "text": "Le goudron rend les toits étanches : chaque logis loge 1 habitant de plus.",
-      "cost": [{ "id": "bark", "n": 25 }, { "id": "soot", "n": 25 }],
+      "cost": [{ "id": "bark", "n": 15 }, { "id": "soot", "n": 15 }],
       "needs": ["goudron"],
       "seconds": 3,
       "effects": { "houses": 1 }
@@ -999,7 +999,7 @@
       "id": "halle",
       "name": "La Grande halle",
       "text": "Le hameau mérite un toit commun, assez grand pour tous.",
-      "cost": [{ "id": "bark", "n": 40 }, { "id": "soot", "n": 40 }],
+      "cost": [{ "id": "bark", "n": 25 }, { "id": "soot", "n": 25 }],
       "needs": ["outils_fer", "terre_cuite"],
       "seconds": 3,
       "effects": { "builds": ["hall"] }

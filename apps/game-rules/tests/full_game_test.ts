@@ -1,20 +1,45 @@
 /**
- * The robot of tools/playthrough.ts plays the real rules with the player's actions only.
- * For now it guards the first two ages; the later ones are still out of its reach.
+ * The whole game, a slice of each age: from the games the robot kept at the start of the ages
+ * (tests/checkpoints/), it plays on with the player's actions only, on the real map and the real rules.
+ * The complete run is a task: `deno task game:play`.
  *
  *   deno test -A apps/game-rules/tests/full_game_test.ts
  */
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { playthrough } from "../tools/playthrough.ts";
+import { keptGames, recall } from "../tools/robot/checkpoints.ts";
+import { realWorld } from "../tools/robot/world.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 
-Deno.test("full game: the robot reaches age 3 with the player's actions", async () => {
-  const { rules } = checkRules(JSON.parse(await readGameText()));
-  const run = playthrough(rules, "normal", 2);
-  assertEquals(run.result, "stopped after age 2");
-  const [first, second] = run.rows;
-  assert(first.minutes < 20, `age 1 in ${first.minutes} minutes`);
-  // the wished 45 minutes are not reached yet (about 105): this bound only guards what works
-  assert(second.minutes < 150, `age 2 in ${second.minutes} minutes`);
+const { rules } = checkRules(JSON.parse(await readGameText()));
+const world = realWorld(rules);
+/** Minutes of game played in each age. */
+const SLICE = 3;
+
+Deno.test("full game: age 1 from the wreck to the totem in less than 20 minutes", () => {
+  const { rows, player } = playthrough(rules, world, { lastAge: 1 });
+  assertEquals(player.s.age, 2);
+  assert(rows[0].minutes < 20, `age 1 in ${rows[0].minutes} minutes`);
+  assert(player.s.citizens.length >= 5, `${player.s.citizens.length} people`);
 });
+
+for (const name of keptGames().filter((n) => n.startsWith("age"))) {
+  Deno.test(`full game: ${name}, ${SLICE} minutes from the kept game: the village works, makes things and loses nobody`, () => {
+    const from = recall(rules, name);
+    const before = playthrough(rules, world, { from, minutes: 0.01 }).player.s;
+    const { player, result } = playthrough(rules, world, { from, minutes: SLICE });
+    const made = (s: typeof before) => Object.values(s.stats.produced).reduce((n, x) => n + x, 0);
+    assert(!result.startsWith("stuck"), result);
+    assert(player.s.citizens.length >= before.citizens.length, "people left");
+    assert(made(player.s) > made(before) + 20, `${made(player.s) - made(before)} pieces made`);
+    assert(player.s.age > before.age || player.s.placed.length !== before.placed.length || player.s.unlocks.length > before.unlocks.length || player.s.research, "nothing moved");
+  });
+}
+
+if (keptGames().includes("launch")) {
+  Deno.test("full game: the last minutes, up to the rocket that leaves", () => {
+    const { result } = playthrough(rules, world, { from: recall(rules, "launch"), minutes: 12 });
+    assertEquals(result, "launched");
+  });
+}

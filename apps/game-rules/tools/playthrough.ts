@@ -2,14 +2,16 @@
  * The whole game, played by a robot with the player's actions only, on the real map: no gift, no
  * state edited. It decides from the rules (robot/) and prints, age by age, where the time went.
  *
- *   deno task game:play [difficulty] [last age] [first age]
+ *   deno task game:play [difficulty] [last age] [first age] [keep]
  *
  * A save is kept at the start of each age (%TEMP%/zeoiso-robot, or ROBOT_SAVES): `first age` starts from there.
+ * `keep` also writes them in tests/checkpoints/, for full_game_test.ts.
  */
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { parse, serialize } from "../../../libs/engine/game/save.ts";
 import type { GameState, Rules } from "../../../libs/engine/game/types.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
+import { keep } from "./robot/checkpoints.ts";
 import { Brain } from "./robot/brain.ts";
 import { Player } from "./robot/player.ts";
 import { realWorld, type RobotWorld } from "./robot/world.ts";
@@ -115,7 +117,7 @@ function log(p: Player, b: Brain) {
 
 if (import.meta.main) {
   const { rules } = checkRules(JSON.parse(await readGameText()));
-  const [difficulty = "normal", last = "9", first = "1"] = Deno.args, t0 = performance.now();
+  const [difficulty = "normal", last = "9", first = "1", kept = ""] = Deno.args, t0 = performance.now();
   const dir = Deno.env.get("ROBOT_SAVES") ?? `${Deno.env.get("TEMP") ?? "/tmp"}/zeoiso-robot`;
   const file = (age: number | string) => `${dir}/${difficulty}-age${age}.json`;
   Deno.mkdirSync(dir, { recursive: true });
@@ -123,7 +125,10 @@ if (import.meta.main) {
     difficulty: difficulty as GameState["difficulty"],
     lastAge: Number(last),
     from: first === "1" ? undefined : JSON.parse(Deno.readTextFileSync(file(first))),
-    onAge: (age, at) => Deno.writeTextFileSync(file(age), JSON.stringify(at)),
+    onAge: (age, at) => {
+      Deno.writeTextFileSync(file(age), JSON.stringify(at));
+      if (kept) keep(rules, `age${age}`, at);
+    },
     onRow: (row) => console.log(JSON.stringify(row)),
   });
   Deno.writeTextFileSync(file("end"), JSON.stringify(checkpointOf(run.player)));

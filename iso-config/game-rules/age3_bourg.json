@@ -386,7 +386,7 @@
       "id": "cuivre",
       "name": "Le cuivre",
       "text": "Le métal orange dort au fond de la forêt de pins.",
-      "cost": [{ "id": "bark", "n": 40 }, { "id": "soot", "n": 40 }],
+      "cost": [{ "id": "bark", "n": 30 }, { "id": "soot", "n": 30 }],
       "needs": ["halle"],
       "age": 3,
       "seconds": 3,
@@ -396,7 +396,7 @@
       "id": "ecritoire",
       "name": "L'alchimiste",
       "text": "Le métal se verse dans une fiole : les grands savoirs en ont besoin.",
-      "cost": [{ "id": "bark", "n": 50 }, { "id": "soot", "n": 50 }],
+      "cost": [{ "id": "bark", "n": 35 }, { "id": "soot", "n": 35 }],
       "needs": ["cuivre"],
       "seconds": 3,
       "effects": { "builds": ["scriptorium"] }
@@ -459,7 +459,7 @@
       "id": "charrette",
       "name": "La charrette",
       "text": "Les porteurs prennent 40 pièces par trajet.",
-      "cost": [{ "id": "scroll", "n": 40 }, { "id": "soot", "n": 40 }],
+      "cost": [{ "id": "scroll", "n": 25 }, { "id": "soot", "n": 25 }],
       "needs": ["route_pavee"],
       "seconds": 3,
       "effects": { "carry": 40 }
@@ -468,7 +468,7 @@
       "id": "roue_eau",
       "name": "La roue à eau",
       "text": "La rivière travaille pour toi : les ateliers à 5 cases vont 50 % plus vite.",
-      "cost": [{ "id": "scroll", "n": 40 }, { "id": "soot", "n": 40 }],
+      "cost": [{ "id": "scroll", "n": 25 }, { "id": "soot", "n": 25 }],
       "needs": ["forge_clous"],
       "seconds": 3,
       "effects": { "builds": ["waterwheel"] }
@@ -477,7 +477,7 @@
       "id": "outils_cuivre",
       "name": "Les outils fins",
       "text": "Les postes et les mines travaillent encore plus vite.",
-      "cost": [{ "id": "scroll", "n": 50 }, { "id": "soot", "n": 50 }],
+      "cost": [{ "id": "scroll", "n": 30 }, { "id": "soot", "n": 30 }],
       "needs": ["roue_eau"],
       "seconds": 3,
       "effects": { "posts": 0.5 }
@@ -513,7 +513,7 @@
       "id": "beffroi",
       "name": "Le beffroi",
       "text": "Une cloche de cuivre pour tout le bourg.",
-      "cost": [{ "id": "scroll", "n": 80 }, { "id": "soot", "n": 80 }, { "id": "bark", "n": 80 }],
+      "cost": [{ "id": "scroll", "n": 45 }, { "id": "soot", "n": 45 }, { "id": "bark", "n": 45 }],
       "needs": ["outils_cuivre", "entrepot"],
       "seconds": 3,
       "effects": { "builds": ["belfry"] }
