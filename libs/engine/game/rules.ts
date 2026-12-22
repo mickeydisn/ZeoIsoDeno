@@ -95,15 +95,21 @@ export const DEFAULT_SETTINGS: Settings = {
   dropSeconds: 1,
   arrivalFirst: 8,
   arrivalEvery: 120,
+  appealCap: 0.3,
   arrivalDistance: 24,
   windowSeconds: 60,
   bridgeMax: 16,
   teachSeconds: 6,
   mealSeconds: 180,
+  dayMinutes: 12,
+  seasonDays: 4,
+  startHour: 16,
+  winterRegrow: 1.6,
+  seasonNames: ["Printemps", "Été", "Automne", "Hiver"],
   names: ["Ama", "Tolo"],
 };
 
-const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "school", "nursery", "other"];
+const ROLES: readonly BuildRole[] = ["table", "fire", "home", "depot", "post", "totem", "house", "workshop", "relay", "school", "nursery", "decor", "other"];
 
 // ---------- small readers ----------
 
@@ -197,9 +203,18 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       arrivalDistance: r.num(s.arrivalDistance, "settings.arrivalDistance", d.arrivalDistance, 1, 500),
       windowSeconds: r.num(s.windowSeconds, "settings.windowSeconds", d.windowSeconds, 5, 3600),
       bridgeMax: Math.floor(r.num(s.bridgeMax, "settings.bridgeMax", d.bridgeMax, 1, 500)),
-      // these two came later: a file without them takes the default quietly
+      // these came later: a file without them takes the default quietly
+      appealCap: s.appealCap === undefined ? d.appealCap : r.num(s.appealCap, "settings.appealCap", d.appealCap, 0, 0.3),
       teachSeconds: s.teachSeconds === undefined ? d.teachSeconds : r.num(s.teachSeconds, "settings.teachSeconds", d.teachSeconds, 0.5, 600),
       mealSeconds: s.mealSeconds === undefined ? d.mealSeconds : r.num(s.mealSeconds, "settings.mealSeconds", d.mealSeconds, 10, 36000),
+      // the clock came later too
+      dayMinutes: s.dayMinutes === undefined ? d.dayMinutes : r.num(s.dayMinutes, "settings.dayMinutes", d.dayMinutes, 1, 120),
+      seasonDays: Math.floor(s.seasonDays === undefined ? d.seasonDays : r.num(s.seasonDays, "settings.seasonDays", d.seasonDays, 1, 100)),
+      startHour: s.startHour === undefined ? d.startHour : r.num(s.startHour, "settings.startHour", d.startHour, 0, 24),
+      winterRegrow: s.winterRegrow === undefined ? d.winterRegrow : r.num(s.winterRegrow, "settings.winterRegrow", d.winterRegrow, 1, 10),
+      seasonNames: Array.isArray(s.seasonNames) && s.seasonNames.length === 4 && s.seasonNames.every((n) => typeof n === "string" && n)
+        ? s.seasonNames as string[]
+        : [...d.seasonNames],
       names: Array.isArray(s.names) && s.names.length && s.names.every((n) => typeof n === "string" && n)
         ? s.names as string[]
         : (r.bad("settings.names", "expected a list of names"), [...d.names]),
@@ -278,6 +293,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         perMin: r.num(x.perMin, `${w}.extractor.perMin`, 6, 0.1, 10000),
         need: Math.floor(r.num(x.need, `${w}.extractor.need`, 1, 0, 1000)),
         radius: r.num(x.radius, `${w}.extractor.radius`, 5, 1, 100),
+        ...(x.vein !== undefined ? { vein: r.str(x.vein, `${w}.extractor.vein`) } : {}),
         ...(x.fewCode !== undefined ? { fewCode: r.str(x.fewCode, `${w}.extractor.fewCode`) } : {}),
       };
       b.extractor = ex;
@@ -351,6 +367,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       const x = isObject(e.rite) ? e.rite : {};
       b.rite = { every: r.num(x.every, `${w}.rite.every`, 120, 5, 3600) };
     }
+    if (e.appeal !== undefined) b.appeal = r.num(e.appeal, `${w}.appeal`, 1, 1, 100);
     if (e.needWater !== undefined) b.needWater = e.needWater === true;
     if (e.salvage !== undefined) b.salvage = r.stacks(e.salvage, `${w}.salvage`, itemIds);
     if (role === "school" && !b.school) r.bad(w, "a school needs `school`");
@@ -576,6 +593,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
   for (const b of rules.builds) {
     const code = b.extractor?.fewCode;
     if (code && !(code in rules.texts)) r.bad(`texts.${code}`, `missing (used by ${b.id})`);
+    if (b.extractor?.vein && !("vein_empty" in rules.texts)) r.bad("texts.vein_empty", `missing (used by ${b.id})`);
   }
 
   // an ore that a research opens: in one research only, and the refusal needs its text
@@ -783,6 +801,18 @@ export const unlockOf = (rules: Rules, id: string) => rules.unlocks.find((u) => 
 export const orderOf = (rules: Rules, id: string) => rules.orders?.find((o) => o.id === id);
 export const objectiveOf = (rules: Rules, id: string) => rules.objectives.find((o) => o.id === id);
 
+/** The rule of a plant when this post can take from it, else undefined. */
+export function postRule(rules: Rules, ex: ExtractorDef, sheet: string, label: string): HarvestRule | undefined {
+  if (ex.vein && !label.startsWith(ex.vein)) return undefined;
+  const rule = harvestRuleFor(rules, sheet, label);
+  return rule?.gives?.id === ex.item ? rule : undefined;
+}
+
+/** The reason of a post that will never find anything again. */
+export function goneCode(ex: ExtractorDef): "plants_gone" | "vein_empty" {
+  return ex.vein ? "vein_empty" : "plants_gone";
+}
+
 /**
  * The rule for a plant: the exact label, else the longest `prefix*`, else the sheet.
  * undefined: nothing can be taken from it.
@@ -874,6 +904,7 @@ export function formatRules(rules: Rules): string {
       near: b.near,
       aura: b.aura,
       rite: b.rite,
+      appeal: b.appeal,
       salvage: b.salvage,
     })),
     objectives: rules.objectives,

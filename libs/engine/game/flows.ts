@@ -9,7 +9,7 @@
  */
 import { count } from "./inventory.ts";
 import { centerOf, tileKey } from "./graph.ts";
-import { buildOf, harvestRuleFor } from "./rules.ts";
+import { buildOf, postRule } from "./rules.ts";
 import { perMinute } from "./stats.ts";
 import { placesOf, trafficAt, wantedOf } from "./conf.ts";
 import { depotRoom, postsFactor, stockTotal } from "./walking.ts";
@@ -65,8 +65,8 @@ export function reachOf(s: GameState, rules: Rules, mid: Point, ex: ExtractorDef
   const tiles: Point[] = [];
   let pieces = 0;
   for (const pl of view.near!(mid.x, mid.y, ex.radius)) {
-    const rule = harvestRuleFor(rules, pl.sheet, pl.label);
-    if (rule?.gives?.id !== ex.item) continue;
+    const rule = postRule(rules, ex, pl.sheet, pl.label);
+    if (!rule?.gives) continue;
     const key = tileKey(pl.x, pl.y);
     if (key in s.harvested) continue;
     tiles.push({ x: pl.x, y: pl.y });

@@ -25,6 +25,7 @@ Deno.test("game rules file: 0 problem on the real prehistoire.json, and its text
     "soot", // âge 2 : la fiole de suie (charbon + argile)
     "nail", "beam", "grain", "bread", "scroll", "torch", "basket", "peg", "thatch", "bucket", "pot", "hinge", "wheel", "lamp", // piquet, chaume, seau, pot, charnière, roue, lampe : âge 3 : clous, poutre, blé, pain, fiole de métal
     "root", "meat", "hide", "cooked_meat", "smoked_meat", "milk", "seed_tree", // food: gathering, hunting, cooking, the goats and the seeds
+    "paper", "book", "sand", "salt", "glass", "steel", // age 4: the stone city
   ]);
   assert(rules.items.filter((i) => !i.tool).every((i) => i.color), "every item has its colour");
   assertEquals(rules.objectives.filter((o) => o.next === undefined).map((o) => o.line).sort(), ["long", "minute", "phase"]);

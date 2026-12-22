@@ -8,6 +8,7 @@
  */
 // @ts-types="npm:@types/three@0.128.0"
 import * as THREE from "three";
+import { SEASON } from "./season.ts";
 
 /** Distance between two tufts, and tufts along a side of the window. */
 const CELL = 0.145, SIDE = 144;
@@ -82,6 +83,7 @@ export class Grass {
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, this.u);
+      shader.uniforms.uSeason = SEASON.grass;
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nuniform float uTime, uReach;\nuniform vec3 uCentre, uFeet;\n" + WIND)
         // both faces of a blade take the ground's light
@@ -110,8 +112,8 @@ export class Grass {
     vGust = wave * y;
   }`);
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nvarying float vGust;")
-        .replace("#include <color_fragment>", "#include <color_fragment>\n  diffuseColor.rgb *= 1.0 + vGust * vec3(0.42, 0.36, 0.2);");
+        .replace("#include <common>", "#include <common>\nvarying float vGust;\nuniform vec3 uSeason;")
+        .replace("#include <color_fragment>", "#include <color_fragment>\n  diffuseColor.rgb *= uSeason * (1.0 + vGust * vec3(0.42, 0.36, 0.2));");
       shader.fragmentShader = shader.fragmentShader.replace("gl_FrontFacing", "true");
     };
     this.mesh = new THREE.InstancedMesh(tuft(), mat, SIDE * SIDE);

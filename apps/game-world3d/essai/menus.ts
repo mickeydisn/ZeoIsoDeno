@@ -3,6 +3,7 @@
  *   deno run -A --no-lock menus.ts <port> <dossier des captures> <suite> [largeur hauteur]
  * Suites (indépendantes, chacune environ une minute) : titre | pause | recherche | reglages | direct
  */
+import { orders } from "./commandes.ts";
 import { checker, launch, wait } from "./lib.ts";
 const [port, out, suite = "titre", W = "1280", H = "720"] = Deno.args;
 await Deno.mkdir(out, { recursive: true });
@@ -253,6 +254,7 @@ try {
     await p.keyboard.press("KeyT");
     await wait(300);
     check("T referme la fenêtre", !(await visible(".zm-research")));
+    await orders(p, check, shot); // the orders of the capsule (commandes.ts)
   }
 
   if (suite === "reglages") {

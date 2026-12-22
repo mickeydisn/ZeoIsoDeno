@@ -18,6 +18,11 @@
       "id": 4,
       "name": "Âge 4 : la cité de pierre",
       "text": "Une cloche de cuivre sonne sur le bourg. Quelque part, quelqu'un l'a peut-être entendue."
+    },
+    {
+      "id": 5,
+      "name": "Âge 5 : les caravanes",
+      "text": "Depuis l'observatoire, on voit des feux au loin : d'autres gens."
     }
   ],
   "settings": {
@@ -35,8 +40,14 @@
     "arrivalDistance": 24,
     "windowSeconds": 60,
     "bridgeMax": 16,
+    "appealCap": 0.3,
     "teachSeconds": 6,
     "mealSeconds": 180,
+    "dayMinutes": 12,
+    "seasonDays": 4,
+    "startHour": 16,
+    "winterRegrow": 1.6,
+    "seasonNames": ["Printemps", "Été", "Automne", "Hiver"],
     "names": ["Ama", "Tolo", "Kira", "Bran", "Isel", "Nuru"]
   },
   "items": [
@@ -85,7 +96,13 @@
     { "id": "cooked_meat", "name": "Viande cuite", "stack": 20, "color": "#8A4B2A" },
     { "id": "smoked_meat", "name": "Viande fumée", "stack": 20, "color": "#6B4A3A" },
     { "id": "milk", "name": "Lait", "stack": 20, "color": "#F4F1E6" },
-    { "id": "seed_tree", "name": "Graines d'arbre", "stack": 20, "color": "#8FA05A" }
+    { "id": "seed_tree", "name": "Graines d'arbre", "stack": 20, "color": "#8FA05A" },
+    { "id": "paper", "name": "Papier", "stack": 20, "color": "#EFE8D4" },
+    { "id": "book", "name": "Livre", "stack": 20, "color": "#8A4B3A" },
+    { "id": "sand", "name": "Sable", "stack": 20, "color": "#E6D29A" },
+    { "id": "salt", "name": "Sel", "stack": 20, "color": "#F4F4F0" },
+    { "id": "glass", "name": "Verre", "stack": 20, "color": "#A8DCD8" },
+    { "id": "steel", "name": "Acier", "stack": 20, "color": "#6F7C8C" }
   ],
   "recipes": [
     {
@@ -719,7 +736,7 @@
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }, { "id": "rope", "n": 3 }],
       "places": 4,
-      "extractor": { "item": "iron_ore", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_iron" }
+      "extractor": { "item": "iron_ore", "perMin": 10, "need": 4, "radius": 4, "fewCode": "few_iron" }
     },
     {
       "id": "coppermine",
@@ -736,7 +753,7 @@
         { "id": "torch", "n": 2 }
       ],
       "places": 4,
-      "extractor": { "item": "copper_ore", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_copper" }
+      "extractor": { "item": "copper_ore", "perMin": 10, "need": 4, "radius": 4, "fewCode": "few_copper" }
     },
     {
       "id": "coalmine",
@@ -748,7 +765,7 @@
       "seconds": 6,
       "cost": [{ "id": "plank", "n": 8 }, { "id": "cutstone", "n": 4 }, { "id": "rope", "n": 3 }],
       "places": 4,
-      "extractor": { "item": "coal", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_coal" }
+      "extractor": { "item": "coal", "perMin": 10, "need": 4, "radius": 4, "fewCode": "few_coal" }
     },
     {
       "id": "claypit",
@@ -765,7 +782,7 @@
         { "id": "bucket", "n": 1 }
       ],
       "places": 4,
-      "extractor": { "item": "clay", "perMin": 10, "need": 4, "radius": 3, "fewCode": "few_clay" }
+      "extractor": { "item": "clay", "perMin": 10, "need": 4, "radius": 4, "fewCode": "few_clay" }
     },
     {
       "id": "kiln",
@@ -1150,6 +1167,227 @@
       ]
     },
     {
+      "id": "statue_bois",
+      "name": "Statue de bois",
+      "building": "totem_clan",
+      "look": "totem_clan",
+      "role": "decor",
+      "age": 1,
+      "seconds": 6,
+      "cost": [{ "id": "wood", "n": 16 }, { "id": "rope", "n": 2 }],
+      "appeal": 6
+    },
+    {
+      "id": "banc",
+      "name": "Banc",
+      "building": "tas_de_bois",
+      "look": "tas_de_bois",
+      "role": "decor",
+      "age": 1,
+      "seconds": 3,
+      "cost": [{ "id": "wood", "n": 6 }],
+      "appeal": 3
+    },
+    {
+      "id": "jardin",
+      "name": "Jardin",
+      "building": "cueilleur_lin",
+      "look": "cueilleur_lin",
+      "role": "decor",
+      "age": 1,
+      "seconds": 5,
+      "cost": [{ "id": "wood", "n": 4 }, { "id": "fiber", "n": 12 }],
+      "appeal": 5
+    },
+    {
+      "id": "puits_fleuri",
+      "name": "Puits fleuri",
+      "building": "glaisiere",
+      "look": "glaisiere",
+      "role": "decor",
+      "age": 1,
+      "seconds": 8,
+      "cost": [
+        { "id": "stone", "n": 14 },
+        { "id": "wood", "n": 6 },
+        { "id": "fiber", "n": 8 },
+        { "id": "rope", "n": 2 }
+      ],
+      "appeal": 7
+    },
+    {
+      "id": "fontaine",
+      "name": "Fontaine de pierre",
+      "building": "pierre_plate",
+      "look": "pierre_plate",
+      "role": "decor",
+      "age": 1,
+      "seconds": 10,
+      "cost": [{ "id": "stone", "n": 30 }, { "id": "rope", "n": 3 }],
+      "appeal": 9
+    },
+    {
+      "id": "arche",
+      "name": "Arche",
+      "building": "relais",
+      "look": "relais",
+      "role": "decor",
+      "age": 1,
+      "seconds": 10,
+      "cost": [{ "id": "wood", "n": 30 }, { "id": "stone", "n": 12 }, { "id": "rope", "n": 4 }],
+      "appeal": 10
+    },
+    {
+      "id": "papermill",
+      "name": "Papeterie",
+      "building": "metier_tisser",
+      "look": "metier_tisser",
+      "role": "workshop",
+      "age": 4,
+      "seconds": 8,
+      "cost": [{ "id": "beam", "n": 8 }, { "id": "brick", "n": 20 }, { "id": "cutstone", "n": 12 }],
+      "places": 2,
+      "needWater": true,
+      "workshop": {
+        "in": [{ "id": "cloth", "n": 1 }, { "id": "sawdust", "n": 2 }],
+        "out": [{ "id": "paper", "n": 2 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "bindery",
+      "name": "Atelier du relieur",
+      "building": "charpentier",
+      "look": "charpentier",
+      "role": "workshop",
+      "age": 4,
+      "seconds": 8,
+      "cost": [{ "id": "beam", "n": 10 }, { "id": "brick", "n": 15 }, { "id": "nail", "n": 20 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "paper", "n": 3 }, { "id": "cloth", "n": 1 }],
+        "out": [{ "id": "book", "n": 1 }],
+        "seconds": 15,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "sandwasher",
+      "name": "Lavoir à sable",
+      "building": "mortier",
+      "look": "mortier",
+      "role": "workshop",
+      "age": 4,
+      "seconds": 8,
+      "cost": [{ "id": "beam", "n": 8 }, { "id": "cutstone", "n": 16 }, { "id": "bucket", "n": 2 }],
+      "places": 2,
+      "needWater": true,
+      "workshop": {
+        "in": [{ "id": "stone", "n": 2 }],
+        "out": [{ "id": "sand", "n": 2 }],
+        "seconds": 10,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "saltworks",
+      "name": "Saunerie",
+      "building": "four_pain",
+      "look": "four_pain",
+      "role": "workshop",
+      "age": 4,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 20 }, { "id": "cutstone", "n": 10 }, { "id": "pot", "n": 4 }],
+      "places": 2,
+      "needWater": true,
+      "workshop": {
+        "in": [{ "id": "wood", "n": 2 }],
+        "out": [{ "id": "salt", "n": 2 }],
+        "seconds": 12,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "glassworks",
+      "name": "Verrerie",
+      "building": "four_briques",
+      "look": "four_briques",
+      "role": "workshop",
+      "age": 4,
+      "seconds": 8,
+      "cost": [{ "id": "brick", "n": 30 }, { "id": "cutstone", "n": 20 }, { "id": "iron_ingot", "n": 8 }],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "sand", "n": 3 }, { "id": "salt", "n": 1 }, { "id": "coal", "n": 1 }],
+        "out": [{ "id": "glass", "n": 1 }],
+        "seconds": 14,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "steelworks",
+      "name": "Aciérie",
+      "building": "bas_fourneau",
+      "look": "bas_fourneau",
+      "role": "workshop",
+      "age": 4,
+      "seconds": 8,
+      "cost": [
+        { "id": "brick", "n": 40 },
+        { "id": "cutstone", "n": 30 },
+        { "id": "hinge", "n": 4 },
+        { "id": "beam", "n": 10 }
+      ],
+      "places": 2,
+      "workshop": {
+        "in": [{ "id": "iron_ingot", "n": 2 }, { "id": "coal", "n": 2 }],
+        "out": [{ "id": "steel", "n": 1 }],
+        "seconds": 18,
+        "inCap": 12,
+        "outCap": 8
+      }
+    },
+    {
+      "id": "windmill",
+      "name": "Moulin à vent",
+      "building": "roue_eau",
+      "look": "roue_eau",
+      "role": "other",
+      "age": 4,
+      "seconds": 12,
+      "cost": [
+        { "id": "beam", "n": 30 },
+        { "id": "cloth", "n": 20 },
+        { "id": "cutstone", "n": 30 },
+        { "id": "wheel", "n": 2 }
+      ],
+      "boost": { "radius": 6, "bonus": 0.5 }
+    },
+    {
+      "id": "observatory",
+      "name": "Observatoire",
+      "building": "beffroi",
+      "look": "beffroi",
+      "role": "totem",
+      "age": 4,
+      "seconds": 25,
+      "cost": [
+        { "id": "cutstone", "n": 120 },
+        { "id": "brick", "n": 100 },
+        { "id": "steel", "n": 40 },
+        { "id": "glass", "n": 40 },
+        { "id": "book", "n": 40 }
+      ],
+      "max": 1,
+      "ageUp": 5
+    },
+    {
       "id": "hunter",
       "name": "Poste de chasseur",
       "building": "poste_cueilleur",
@@ -1277,6 +1515,25 @@
         "seconds": 20,
         "inCap": 16,
         "outCap": 12
+      }
+    },
+    {
+      "id": "quarry",
+      "name": "Carrière",
+      "building": "poste_pierres",
+      "look": "poste_pierres",
+      "role": "post",
+      "age": 2,
+      "seconds": 6,
+      "cost": [{ "id": "plank", "n": 8 }, { "id": "rope", "n": 3 }],
+      "places": 4,
+      "extractor": {
+        "item": "stone",
+        "perMin": 10,
+        "need": 4,
+        "radius": 4,
+        "vein": "vox_ore_stone",
+        "fewCode": "few_vein"
       }
     }
   ],
@@ -2069,6 +2326,64 @@
       "effects": { "builds": ["belfry"] }
     },
     {
+      "id": "verrerie",
+      "name": "Le verre",
+      "text": "Du sable lavé, du sel et un grand feu : un lavoir, une saunerie et une verrerie.",
+      "cost": [{ "id": "book", "n": 10 }],
+      "age": 4,
+      "seconds": 3,
+      "effects": { "builds": ["sandwasher", "saltworks", "glassworks"] }
+    },
+    {
+      "id": "moulin_vent",
+      "name": "Le moulin à vent",
+      "text": "Loin de la rivière aussi : les ateliers à 6 cases vont 50 % plus vite.",
+      "cost": [{ "id": "book", "n": 15 }],
+      "age": 4,
+      "seconds": 3,
+      "effects": { "builds": ["windmill"] }
+    },
+    {
+      "id": "acier",
+      "name": "L'acier",
+      "text": "Le fer recuit au charbon, plus dur que tout : l'aciérie.",
+      "cost": [{ "id": "book", "n": 20 }],
+      "needs": ["moulin_vent"],
+      "age": 4,
+      "seconds": 3,
+      "effects": { "builds": ["steelworks"] }
+    },
+    {
+      "id": "essieux_acier",
+      "name": "Les essieux d'acier",
+      "text": "Les porteurs prennent 60 pièces par trajet.",
+      "cost": [{ "id": "book", "n": 25 }],
+      "needs": ["acier"],
+      "age": 4,
+      "seconds": 3,
+      "effects": { "carry": 60 }
+    },
+    {
+      "id": "besace",
+      "name": "La besace des savants",
+      "text": "Ton sac s'agrandit.",
+      "cost": [{ "id": "book", "n": 20 }],
+      "needs": ["verrerie"],
+      "age": 4,
+      "seconds": 3,
+      "effects": { "bag": 40 }
+    },
+    {
+      "id": "observatoire",
+      "name": "L'observatoire",
+      "text": "Des lentilles pour regarder loin, très loin.",
+      "cost": [{ "id": "book", "n": 30 }],
+      "needs": ["verrerie", "acier"],
+      "age": 4,
+      "seconds": 3,
+      "effects": { "builds": ["observatory"] }
+    },
+    {
       "id": "cuisson",
       "name": "La cuisson",
       "text": "La viande cuite nourrit le village : à chaque repas, il travaille 15 % plus vite ; affamé, il ralentit de 10 %.",
@@ -2116,7 +2431,35 @@
       "effects": { "builds": ["pen_goat"] }
     }
   ],
-  "orders": [],
+  "orders": [
+    {
+      "id": "order_wood",
+      "text": "La capsule demande : 24 bois par minute pendant 2 min.",
+      "age": 1,
+      "item": "wood",
+      "perMin": 24,
+      "seconds": 120,
+      "plans": ["hotte", "outils_fer", "batisseurs"]
+    },
+    {
+      "id": "order_brick",
+      "text": "La capsule demande : 30 briques par minute pendant 2 min.",
+      "age": 2,
+      "item": "brick",
+      "perMin": 30,
+      "seconds": 120,
+      "plans": ["brouette", "batisseurs", "toits_goudron"]
+    },
+    {
+      "id": "order_beam",
+      "text": "La capsule demande : 12 poutres par minute pendant 2 min.",
+      "age": 3,
+      "item": "beam",
+      "perMin": 12,
+      "seconds": 120,
+      "plans": ["charrette", "outils_cuivre", "plan_quartier"]
+    }
+  ],
   "texts": {
     "far": "Trop loin : approche-toi (à moins de {n} cases).",
     "gesture_busy": "Doucement, le geste n'est pas fini.",
@@ -2446,6 +2789,11 @@
     "tuto_stonepost": "Un deuxième site",
     "tuto_stonepost_do": "Ouvre les bâtiments avec {key} et clique sur le ramasseur de pierres.",
     "tuto_stonepost_where": "Pose-le près des rochers : la zone bleue montre ce qu'il atteint. Relie-le ensuite par un sentier.",
+    "order_unknown": "La capsule ne demande pas cela pour le moment.",
+    "order_busy": "Une commande est déjà en cours.",
+    "order_none": "Aucune commande en cours.",
+    "order_choose": "Choisis d'abord un plan du futur.",
+    "plan_unknown": "Ce plan n'est pas proposé.",
     "few_game": "Pas assez de gibier autour : {n} sur {need}.",
     "quest_help_salvaged": "Approche-toi de la capsule et tiens E : elle donne ton premier équipement.",
     "byproduct_full": "Plein de {item} : construis ou relance ce qui l'utilise (four à briques pour la sciure, métier à tisser pour la cendre).",
@@ -2462,7 +2810,9 @@
     "item_use_pot": "Un pot d'argile : le moulin et le four à pain en demandent.",
     "item_use_hinge": "Une charnière : portes et volets de la maison à colombages et de l'entrepôt.",
     "item_use_wheel": "Une roue : la roue à eau en demande deux.",
-    "item_use_lamp": "Une lampe à huile : le scriptorium en demande pour lire le soir."
+    "item_use_lamp": "Une lampe à huile : le scriptorium en demande pour lire le soir.",
+    "few_vein": "Pas assez de filon de pierre autour : {n} cases sur {need}.",
+    "vein_empty": "Filon vide : plus de {item} sous la carrière. Pose-la sur un autre filon."
   },
   "start": { "wreck": { "build": "capsule", "dx": 2, "dy": 0 } }
 }
