@@ -182,3 +182,65 @@ const contextManagement = {
     "Changement d'attitude générale envers l'inconnu",
   ],
 };
+
+/* ═══════════════════════════════════════════════════════════════
+   What runs today: a small routine by the hour of the day (no LLM).
+   CityEntity asks `planGoal` for its next walk (cityEntity.ts).
+═══════════════════════════════════════════════════════════════ */
+
+export type Activity = "walking" | "visiting" | "going home" | "resting";
+
+export type Plan = {
+  x: number;
+  y: number;
+  /** Ticks to stay once there. */
+  wait: number;
+  activity: Activity;
+};
+
+export type Routine = {
+  hour: number;
+  home: { x: number; y: number };
+  at: { x: number; y: number };
+  /** Is there a building on the tile? (false for an unloaded one) */
+  isBuilding: (x: number, y: number) => boolean;
+  rng: () => number;
+};
+
+const NIGHT_FROM = 21;
+const NIGHT_TO = 6;
+const WANDER = 10;
+const LOOK = 15;
+const LOOKS = 12;
+
+export const isNight = (hour: number) => hour >= NIGHT_FROM || hour < NIGHT_TO;
+
+const around = (p: { x: number; y: number }, radius: number, rng: () => number) => ({
+  x: p.x + Math.round(rng() * radius * 2 - radius),
+  y: p.y + Math.round(rng() * radius * 2 - radius),
+});
+
+/** The door of a building near `from`: a free tile next to one of its tiles. */
+function doorNear(r: Routine): { x: number; y: number } | null {
+  for (let i = 0; i < LOOKS; i++) {
+    const t = around(r.at, LOOK, r.rng);
+    if (!r.isBuilding(t.x, t.y)) continue;
+    for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+      if (!r.isBuilding(t.x + dx, t.y + dy)) return { x: t.x + dx, y: t.y + dy };
+    }
+  }
+  return null;
+}
+
+/** At night: home, and stay. By day: now and then a visit to a building, else a stroll around home. */
+export function planGoal(r: Routine): Plan {
+  if (isNight(r.hour)) {
+    const home = r.at.x === r.home.x && r.at.y === r.home.y;
+    return { ...r.home, wait: 120, activity: home ? "resting" : "going home" };
+  }
+  if (r.rng() < 0.3) {
+    const door = doorNear(r);
+    if (door) return { ...door, wait: 60, activity: "visiting" };
+  }
+  return { ...around(r.home, WANDER, r.rng), wait: 15, activity: "walking" };
+}

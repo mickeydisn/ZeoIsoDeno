@@ -83,12 +83,12 @@ const initWorker: TGameHandlerAction<EventInitWorker> = gameAction<
     state.playerState.setCenter(0, 0);
 
     // ENTITY
+    // (the constructor puts the citizen in world.entities)
     range(0, 20).forEach(() => {
-      const entity = new CityEntity(world, map, {
-        x: 0 + Math.round(Math.random() * 20) - 20,
-        y: 0 + Math.round(Math.random() * 20) - 20,
-      });
-      world.entities.push(entity);
+      new CityEntity(world, map).settle(
+        Math.round(Math.random() * 20) - 10,
+        Math.round(Math.random() * 20) - 10,
+      );
     });
     // CityEntity2 (v2) was moved to __archive__/iso-game/entity/.
     /*

@@ -7,6 +7,10 @@ import { layerFeature } from "@iso-game/features/layer/index.ts";
 import { colorFeature } from "@iso-game/features/color/index.ts";
 import { assetFeature } from "@iso-game/features/asset/index.ts";
 import { itemsBoxFeature } from "@iso-game/features/itemsBox/index.ts";
+import { inventoryFeature } from "@iso-game/features/inventory/index.ts";
+import { minimapFeature } from "@iso-game/features/minimap/index.ts";
+import { clockFeature } from "@iso-game/features/clock/index.ts";
+import { inspectFeature } from "@iso-game/features/inspect/index.ts";
 import { potionFeature } from "@iso-game/features/potion/index.ts";
 import { buildingFeature } from "@iso-game/features/building/index.ts";
 import { viewFeature } from "@iso-game/features/view/index.ts";
@@ -19,10 +23,14 @@ export const FEATURES = [
   colorFeature,
   assetFeature,
   itemsBoxFeature,
+  inventoryFeature,
   buildingFeature,
   potionFeature,
   viewFeature,
   queryFeature,
+  inspectFeature,
+  minimapFeature,
+  clockFeature,
   worldViewFeature,
 ] as const;
 

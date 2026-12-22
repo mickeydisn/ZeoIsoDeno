@@ -6,7 +6,7 @@
  *   deno run -A --no-lock apps/game-iso/essai/city.ts [port] [pictures folder]
  */
 import puppeteer from "npm:puppeteer-core@23";
-import { startServer } from "./serveur.ts";
+import { startServer } from "./lightServer.ts";
 
 const port = Number(Deno.args[0] ?? 8103);
 const out = Deno.args[1] ?? Deno.makeTempDirSync({ prefix: "zeoiso-ville-" });

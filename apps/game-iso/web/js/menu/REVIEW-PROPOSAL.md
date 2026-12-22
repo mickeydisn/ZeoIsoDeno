@@ -22,6 +22,11 @@ Proposed path: fix bugs (Phase 1, ~1h) → small API redesign that stays backwar
 
 ---
 
+**Status (2026-12-22): all four phases done.** The menu is split (`headMenu.ts` + `head/`), has one state object and the
+`onSelect` / `onParam` callbacks (`control/toolController.ts`), `toolId` on the tools, `destroy()`, the CSS in
+`web/styles/`, and no more radios. B10: `brushStrength` is an engine setting (smooth colours, random shade). Brush size:
+one per tool, remembered. Tooltips on every button (`hud/tooltip.ts`). The text below is the review as it was written.
+
 ## 1. What works well (keep)
 
 - **Declarative config** (`MenuTab` / `SubTool` / `ParamConfig`) – sections are easy to read and add.

@@ -39,6 +39,16 @@ export const setBrushSize: TGameHandlerAction<EventSetBrushSize> = gameAction<
 });
 
 // -------------------------------------
+export interface EventSetBrushStrength extends TBaseMessage<"setBrushStrength"> {
+  strength: number;
+}
+export const setBrushStrength: TGameHandlerAction<EventSetBrushStrength> = gameAction<
+  EventSetBrushStrength
+>("setBrushStrength", (data: EventSetBrushStrength, _ctx: TGameHandlerContext) => {
+  _ctx.tools.brushStates.setBrushStrength(data.strength);
+});
+
+// -------------------------------------
 // Click a tile given by the page (grid cell around the player, or world
 // x/y; default: the player's tile). Same pipeline as `mouseClick`.
 export interface EventToolClick extends TBaseMessage<"toolClick"> {
@@ -66,4 +76,5 @@ export const toolHandlers = [
   toolClick,
   setActiveTool,
   setBrushSize,
+  setBrushStrength,
 ] as const;

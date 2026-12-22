@@ -1,6 +1,7 @@
 import { type AnyTool, defineTool } from "@iso-game/tools/type.ts";
 import { storePotion } from "@iso-game/features/potion/potion.store.ts";
 import { log } from "@iso-engine/core/log.ts";
+import { drinkPotion } from "@iso-game/map/object/bag.ts";
 
 /**
  * Use Potion Tool
@@ -33,13 +34,14 @@ export const usePotionTool = defineTool({
     }
 
     const potion = inventory[idx];
-    if (potion.remainingUses <= 0) {
+    const left = drinkPotion(inventory, potionId);
+    if (left === null) {
       inventory.splice(idx, 1);
       potionState.setActivePotionId(null);
       return { ok: false, reason: "Potion has no remaining uses" };
     }
 
-    potion.remainingUses -= 1;
+    potion.remainingUses = left;
     // Build action configs injecting x,y
     const confs = potion.actions.map((entry) => ({
       func: entry.func,
