@@ -60,6 +60,7 @@ import {
 } from "@iso-engine/generator/map/view.ts";
 import { NavMap, navMapParts } from "../../../libs/web/navMap.ts";
 import { SimClient } from "./simClient.ts";
+import { editDistricts } from "./ui/districts.ts";
 import { pathOf, refreshRow, renderInspector } from "./ui/inspector.ts";
 import { DEFAULT_LAYERS, type Layers } from "./ui/render.ts";
 import { Replay } from "./ui/replay.ts";
@@ -715,6 +716,10 @@ export class CityApp {
         c.conf = { ...c.conf, description: el.value };
         return this.afterEdit();
       }
+      if (el.classList.contains("ds-name") || el.classList.contains("ds-list")) {
+        const next = editDistricts(c.conf, el.classList.contains("ds-name") ? "ds-name" : "ds-list", +el.dataset.i!, el.value);
+        return next ? this.setConf(next) : undefined;
+      }
       if (el.classList.contains("bl-name")) {
         const name = el.value.trim();
         if (!name) return;
@@ -754,7 +759,7 @@ export class CityApp {
       const c = this.current;
       const el = ev.target as HTMLInputElement;
       if (!c) return;
-      if (el.classList.contains("bl-name")) return this.renderInspector();
+      if (el.classList.contains("bl-name") || el.classList.contains("ds-list")) return this.renderInspector();
       if (el.classList.contains("fv") && el.type === "number") {
         const path = pathOf(el);
         const field = fieldOf(path)!;
@@ -783,7 +788,11 @@ export class CityApp {
       };
       const list = [...c.conf.mainBuilding.buildList];
       const i = Number(btn.dataset.i);
-      switch (act) {
+      const districts = editDistricts(c.conf, act!, i);
+      if (districts) c.conf = districts;
+      switch (districts ? "districts" : act) {
+        case "districts":
+          break;
         case "reset-field": {
           const path = pathOf(btn);
           c.conf = setField(c.conf, path, defaultValue(path));

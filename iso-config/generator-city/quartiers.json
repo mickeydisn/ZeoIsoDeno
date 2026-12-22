@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "description": "A town in three districts: stone houses, tech bases and the colony.",
+  "count": 81,
+  "mainRoad": {
+    "length": 25,
+    "minDist": 21,
+    "crossDist": 0,
+    "alphaStep": 12,
+    "extend": true,
+    "fareKeep": 1,
+    "fareDepthLimit": 5,
+    "powerCost": 1,
+    "powerIter": 6,
+    "color": [8, 8, 8],
+    "color2": [245, 0, 0]
+  },
+  "crossingRoad": {
+    "powerCondition": 3,
+    "length": 20,
+    "minDist": 16,
+    "crossDist": 49,
+    "alphaStep": 4,
+    "extend": true,
+    "fareKeep": 6,
+    "fareDepthLimit": 9,
+    "powerCost": -2,
+    "powerIter": 2,
+    "color": [64, 64, 64],
+    "color2": [50, 50, 64]
+  },
+  "connectRoad": {
+    "length": 30,
+    "minDist": 12,
+    "powerCost": 1,
+    "powerIter": 5,
+    "color": [64, 64, 64],
+    "color2": [50, 64, 50]
+  },
+  "mainBuilding": {
+    "count": 60,
+    "buildList": [
+      "shed_a",
+      "homestead_a",
+      "homestead_b",
+      "townhouse_a",
+      "greenhouse_farm_a",
+      "cargo_depot_a"
+    ],
+    "length": 8,
+    "minDist": 4,
+    "crossDist": 0,
+    "alphaStep": 8,
+    "extend": false,
+    "fareKeep": 4,
+    "fareDepthLimit": 7,
+    "powerCondition": 3,
+    "powerCost": -1000,
+    "powerIter": 0,
+    "color": [255, 255, 255],
+    "color2": [64, 64, 64]
+  },
+  "districts": [
+    { "name": "Stone", "buildList": ["cottage_b", "terrace_b", "hamlet_b"] },
+    { "name": "Tech", "buildList": ["keep_b", "burrow_c", "outpost_a"] },
+    { "name": "Colony", "buildList": ["terrace_c", "warren_b", "outpost_b"] }
+  ]
+}

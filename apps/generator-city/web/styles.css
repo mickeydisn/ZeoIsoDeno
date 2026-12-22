@@ -381,3 +381,12 @@ code {
 
 /* Narrow left menu: the section title stays on one line, the summary hint gives way. */
 .insp-sec > summary h2 { white-space: nowrap; flex: none; }
+
+.ds-row {
+  margin-bottom: 0.6rem;
+}
+
+.ds-row textarea {
+  width: 100%;
+  resize: vertical;
+}

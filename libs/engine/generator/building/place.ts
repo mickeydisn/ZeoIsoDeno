@@ -5,6 +5,7 @@
  * City editor and the Building editor draw the same result.
  */
 import type { MapStore } from "../../map/store.ts";
+import type { MapActions } from "../../map/actions/mapActions.ts";
 import type { MapAction } from "../../map/actions/actions/registry.ts";
 import type { BuildingConfig, ClosePhase, GrowPhase, TileAsset, TileDef } from "./types.ts";
 import {
@@ -232,6 +233,17 @@ export function generateWithRetries(
     }
   }
   return { result, seed };
+}
+
+/** A placed building as `placeBuilding` returns it. */
+export type Placement = Extract<PlaceResult, { ok: true }>;
+
+/** Draws a placed building on `map` and marks its tiles. */
+export function applyPlacement(map: MapStore, actions: MapActions, placed: Placement): void {
+  actions.doActions(placed.actions);
+  for (const c of placed.cells) {
+    map.getTile(c.x, c.y).building = new BuildingMark(c.type, c.face, placed.building, c.tile, c.variant);
+  }
 }
 
 /**
