@@ -43,8 +43,8 @@ const isDepot = (c: Ctx, p: Placed) => p.built && buildOf(c.rules, p.build)?.rol
 // a building that is switched off is forgotten by the carriers
 const isWorkshop = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.workshop;
 const isSchool = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.school;
-/** A workshop with a by-product heap of this item. */
-const isHeap = (c: Ctx, p: Placed, item: string) => isWorkshop(c, p) && !!p.by && amountOf(p.by, item) > 0;
+/** A workshop with a by-product heap of this item (switched off too: what lies there stays good to take). */
+const isHeap = (c: Ctx, p: Placed, item: string) => p.built && !!buildOf(c.rules, p.build)?.workshop && !!p.by && amountOf(p.by, item) > 0;
 /** A building the carriers feed: a workshop, or a school. */
 const isGenerator = (c: Ctx, p: Placed) => p.built && !isOff(p) && !!buildOf(c.rules, p.build)?.power?.fuel;
 const isFeed = (c: Ctx, p: Placed) => isWorkshop(c, p) || isSchool(c, p) || isGenerator(c, p);
@@ -382,7 +382,7 @@ function plan(c: Ctx, cit: Citizen) {
   // 1. a workshop that is stopped by its full output
   for (const p of works) {
     const w = buildOf(c.rules, p.build)!.workshop!;
-    if (outputRoom(c.s, c.rules, p, w) || !p.store.length) continue;
+    if (outputRoom(p, w) || !p.store.length) continue;
     if (startCollect(c, cit, at, p)) return;
   }
   // 2. the workshop (or school) most short of an input, fed from the nearest reserve that has it
@@ -395,7 +395,7 @@ function plan(c: Ctx, cit: Citizen) {
     return priorityOf(b) - priorityOf(a) || (ra === rb ? 0 : ra - rb) || a.id - b.id;
   });
   // where something can be loaded at all, picked once (in the order of the camp)
-  const sources = c.s.placed.filter((d) => isDepot(c, d) || isSchool(c, d) || (!!d.by?.length && isWorkshop(c, d)));
+  const sources = c.s.placed.filter((d) => isDepot(c, d) || isSchool(c, d) || (!!d.by?.length && d.built));
   for (const p of order) {
     const w = feedOf(c, p)!;
     const items = [...w.in].sort((a, b) => stocked(c, p, a.id, cit) / a.n - stocked(c, p, b.id, cit) / b.n);
@@ -408,7 +408,7 @@ function plan(c: Ctx, cit: Citizen) {
       for (const d of sources) {
         const fromSchool = isSchool(c, d) && d.id !== p.id && amountOf(d.input, need.id) >= stocked(c, p, need.id, cit) + 2;
         // a reserve gives only what is above its `keep` for this item
-        if (!(isDepot(c, d) && amountOf(d.store, need.id) - keptOf(d, need.id) > 0) && !fromSchool && !(isHeap(c, d, need.id) && amountOf(d.by!, need.id) >= carry)) continue;
+        if (!(isDepot(c, d) && amountOf(d.store, need.id) - keptOf(d, need.id) > 0) && !fromSchool && !(isHeap(c, d, need.id) && amountOf(d.by!, need.id) >= Math.min(carry, need.n * 2))) continue;
         const toWork = distanceBetween(c, d.id, p.id);
         if (toWork === Infinity) continue;
         const len = distanceBetween(c, at, d.id) + toWork;

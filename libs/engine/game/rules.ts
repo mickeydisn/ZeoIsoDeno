@@ -465,6 +465,7 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
       const id = r.str(bo.id, `${w}.bonus.id`);
       if (!itemIds.has(id)) r.bad(`${w}.bonus.id`, `unknown item "${id}"`);
       rule.bonus = { id, n: Math.floor(r.num(bo.n, `${w}.bonus.n`, 1, 1, 100)), needs: r.str(bo.needs, `${w}.bonus.needs`) };
+      if (bo.most !== undefined) rule.bonus.most = Math.floor(r.num(bo.most, `${w}.bonus.most`, 20, 1, 1e6));
     }
     if (e.tool !== undefined) {
       const t = isObject(e.tool) ? e.tool : {};
