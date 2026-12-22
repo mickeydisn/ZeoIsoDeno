@@ -34,9 +34,9 @@ import {
   pixelStep,
 } from "@iso-engine/generator/map/view.ts";
 import { type GenJob, GenPool } from "./mapGenPool.ts";
-import { type WorldTransform, WorldView } from "./worldView.ts";
+import { type WorldTransform, WorldView } from "../worldView.ts";
 
-export type { WorldTransform } from "./worldView.ts";
+export type { WorldTransform } from "../worldView.ts";
 
 export interface Tile {
   x: number;

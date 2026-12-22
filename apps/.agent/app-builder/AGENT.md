@@ -14,8 +14,8 @@ Reference apps, best one to copy first:
 | Building Graph | `/generator-building-graph/` | `apps/generator-building-graph/` | A long side menu of `.insp-sec` sections beside a graph. |
 | Building Config, 2D and 3D Building Kits | `/building-config/`, `/asset-building-kit/`, `/asset-voxel-building-kit/` | same names in `apps/` | **The model for an app that edits a folder of configs**: the frame is `libs/web/studio/`. |
 | Sheet Editor | `/asset-sheet-editor/` | `apps/asset-sheet-editor/` | **The model for the side menus** (section 6). One config per folder, a stage drawn cell by cell, scope tabs (sheet / row / cell), Save writes the config and the server pipeline renders the `_fixed.png` (`@iso-engine/asset/sheet/`) |
-| City Config Editor | `/generator-city/` | `apps/generator-city/` | **The model for the header** (section 4). A game generator ported to run on a square of the game's world in a web worker, drawn over the nav map (`lib/web/navMap.ts`), a replay of its steps, fields made from a spec shared with the game (`@iso-engine/generator/city/`) |
-| Map Generator | `/generator-map/` | `apps/generator-map/` | A config **folder** of several files (one per step), a game generator ported with a golden test against the game, every intermediate layer shown on the endless map (`lib/web/worldView.ts`, `lib/web/mapGenPool.ts`), a worker that caches its first step (`@iso-engine/generator/map/`) |
+| City Config Editor | `/generator-city/` | `apps/generator-city/` | **The model for the header** (section 4). A game generator ported to run on a square of the game's world in a web worker, drawn over the nav map (`lib/web/map/navMap.ts`), a replay of its steps, fields made from a spec shared with the game (`@iso-engine/generator/city/`) |
+| Map Generator | `/generator-map/` | `apps/generator-map/` | A config **folder** of several files (one per step), a game generator ported with a golden test against the game, every intermediate layer shown on the endless map (`lib/web/worldView.ts`, `lib/web/map/mapGenPool.ts`), a worker that caches its first step (`@iso-engine/generator/map/`) |
 | World | `/game-world/` | `apps/game-world/` | **The model for an app on the game's db, and the one that runs the game engine.** Saved worlds, one SQLite file each (`iso-game/map/persistence`); the Map Generator's endless map, plus the `iso-game` worker run headless per world as a top-down editor (place city / building, reset to original, cell panel, manual "Sync to server"). Notes: `apps/game-world/.agent/AGENT.md` (`@iso-engine/world/`) |
 
 `apps/game-iso/` (the game page) and `apps/other-tools/` (older tools)
@@ -192,7 +192,7 @@ Conventions used by every app:
   (the label index, `assetLabelIndex` of `@iso-engine/asset/assetLabel.ts`) and
   `GET <api>/image?path=<src>` (a sheet of img/asset-opti);
   `addAssetImageRoute` the image only. The page draws them with
-  `lib/web/assetStack.ts` (section 5).
+  `lib/web/asset/assetStack.ts` (section 5).
   Validation and formatting that need no file go in the engine (e.g.
   `prepareConfig` in `@iso-engine/generator/city/model.ts`, `summarize` in
   `@iso-engine/asset/composer/summary.ts`); `configFiles.ts` keeps the routes
@@ -444,7 +444,7 @@ Import these with relative paths (`../../../libs/web/dom.ts` from `web/`,
 | `mapFilters.ts` | **The Map filters panel** of `navMap.ts`: `mountMapFilters(root, filters, { extras, onChange })` in a side menu section (`<div class="inspector-body filters" id="mapFilters">`). `extras` are the app's own toggles (the World's Saved, Frise, Block, Custom items; the City Config Editor's Roads, Buildings, Frise, Graph, Power). Styles in `css/mapView.css`. |
 | `mapPosition.ts` | **The Position panel** of `navMap.ts` (`NavMap` mounts it: pass its options as `position`): `mountMapPosition(root, map, { fields, buttons, hint, onField, onAction })` in the left side menu, above the Map filters (`<div class="inspector-body" id="mapPosition">`). The centre (x, y), the pixel size, the − 1:1 + zoom buttons and Centre 0, 0; the app adds its own fields (`data-p`), buttons (`data-act`) and hint line. `NavMap` calls its `sync()` when the view changes (`map.position.sync()` after a change of the app's own fields). Never put the zoom buttons in the map bar. Styles in `css/mapView.css` (`.map-pos`, `.map-zoom`). |
 | `worldView.ts` | The canvas under `blockMap.ts`: world tiles, drag to pan, wheel / − + to zoom (`onZoom`), `onPick`, `onHover`, `onMove`; the app draws everything in `draw(ctx, t)` with the `WorldTransform` (`sx/sy`, `wx/wy`, `ppt`). Pair it with `mapGenPool.ts` and `@iso-engine/generator/map/view.ts` (`BLOCK`, `PIXEL_STEPS`, `nextPixel`) and `paint.ts` (`paintLayer`). |
-| `mapGenPool.ts`, `mapGenWorker.ts` | A pool of web workers that generate map blocks nearest the centre first (pull model: `next()` / `done()`). The app's `web/worker.ts` is one line, `import "../../../libs/web/mapGenWorker.ts"`: the pool opens `./worker.ts` next to the bundled `main.ts`. |
+| `mapGenPool.ts`, `mapGenWorker.ts` | A pool of web workers that generate map blocks nearest the centre first (pull model: `next()` / `done()`). The app's `web/worker.ts` is one line, `import "../../../libs/web/map/mapGenWorker.ts"`: the pool opens `./worker.ts` next to the bundled `main.ts`. |
 
 Pure helpers shared with the engine live in `@iso-engine/`, not here:
 
@@ -707,7 +707,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
 - Each road or building is a recorded step with the tiles it changed
   (`Journal`); the replay rebuilds any step from the terrain (`FrameCache`).
   Runs in `web/simWorker.ts` (latest request wins, `simClient.ts`).
-- **Map**: the nav map (`lib/web/navMap.ts`), the same as the Map Generator's
+- **Map**: the nav map (`lib/web/map/navMap.ts`), the same as the Map Generator's
   and the World's. Left column: Map config (the map config of
   `iso-config/generator-map/`, the city area's size and building tiles),
   Position, Map filters (with the city's Roads, Buildings, Frise, Graph,
@@ -755,7 +755,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
   256. The Placement graph (`ui/itemGraph.ts`): X level byte (all, ocean,
   plain, mountain), Y flore hash 0–255 (`Y % mod == eq`), overlaps in red
   (`overlaps` in `items.ts`).
-- **Map**: the nav map (`lib/web/navMap.ts`), the same as the World's and
+- **Map**: the nav map (`lib/web/map/navMap.ts`), the same as the World's and
   the City Config Editor's, loading only the preview area; its Position
   section (plus the app's Map size and move pad) and Map filters section are
   in the left column.
@@ -776,7 +776,7 @@ starts at row `k × span`, so the slot views work as for a sheet.
   (a copy of the config's files made with the world, so later edits of the
   config do not change it), `description`, `createdAt`
   (`metaFromRows` / `metaToRows` in `@iso-engine/world/model.ts`).
-- **Map**: the nav map (`lib/web/navMap.ts`), the same as the Map
+- **Map**: the nav map (`lib/web/map/navMap.ts`), the same as the Map
   Generator's and the City Config Editor's, with its Position and Map filters
   sections in the left column (the World adds its Saved area button and its
   own filters, and its own drawing through the hooks). At one sample per

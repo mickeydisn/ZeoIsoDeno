@@ -14,8 +14,8 @@
  */
 import type { AssetLabelInfo } from "@iso-engine/asset/assetLabel.ts";
 import { ASSET_DIRS_4 } from "@iso-engine/config/paths.ts";
-import { h, readLocal, writeLocal } from "./dom.ts";
-import { appHref } from "./appNav.ts";
+import { h, readLocal, writeLocal } from "../dom.ts";
+import { appHref } from "../appNav.ts";
 import { type AssetImages, drawStackThumb } from "./assetStack.ts";
 
 export interface PickerSection {

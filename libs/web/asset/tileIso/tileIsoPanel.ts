@@ -15,7 +15,7 @@
  *   inspector.append(panel.setEl, panel.applyEl);
  *   panel.set({ conf, label: "row 3", cell: true });   // or panel.set(null, "Select a row")
  */
-import { h, readLocal, writeIdle, writeLocal } from "../dom.ts";
+import { h, readLocal, writeIdle, writeLocal } from "../../dom.ts";
 import { clampNum, type NumRange, typedNum } from "@iso-engine/core/num.ts";
 import {
   FIT_MODES,

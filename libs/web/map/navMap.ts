@@ -36,7 +36,7 @@
  * Styles: css/mapView.css.
  */
 import { BlockMap, type BlockMapHooks } from "./blockMap.ts";
-import { byId, isTyping } from "./dom.ts";
+import { byId, isTyping } from "../dom.ts";
 import { type FilterExtra, mountMapFilters } from "./mapFilters.ts";
 import type { MapFilters } from "@iso-engine/generator/map/view.ts";
 import {

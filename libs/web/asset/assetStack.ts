@@ -29,7 +29,7 @@ import {
   ISO_TILE_STEP_Y,
 } from "@iso-engine/iso/placement.ts";
 import { ASSET_CELL_H, ASSET_CELL_W } from "@iso-engine/config/paths.ts";
-import { BitmapCache } from "./http.ts";
+import { BitmapCache } from "../http.ts";
 
 /** One asset of a stack (a TileAsset). */
 export interface StackAsset {

@@ -1,5 +1,5 @@
 /**
- * Routes an app adds to draw assets in its page (libs/web/assetStack.ts):
+ * Routes an app adds to draw assets in its page (libs/web/asset/assetStack.ts):
  *
  *   GET <api>/image?path=<src>  -> a PNG of the asset folder (img/asset-opti)
  *   GET <api>/assets            -> { labels: AssetLabelInfo[] }, every label of the stored Asset Manager configs

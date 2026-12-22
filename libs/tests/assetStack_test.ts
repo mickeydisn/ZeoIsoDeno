@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "@std/assert";
-import { edgeMiddle, isoPoint, paintOrder, splitKey, spritesBox, stackSprites, tileDiamond } from "../web/assetStack.ts";
-import { labelMatches, pickerSections, pushRecent } from "../web/assetPicker.ts";
+import { edgeMiddle, isoPoint, paintOrder, splitKey, spritesBox, stackSprites, tileDiamond } from "../web/asset/assetStack.ts";
+import { labelMatches, pickerSections, pushRecent } from "../web/asset/assetPicker.ts";
 import type { AssetLabelInfo } from "@iso-engine/asset/assetLabel.ts";
 import { ASSET_DRAW_OFFSET_X, ASSET_DRAW_OFFSET_Y, ISO_LVL_SCALE } from "@iso-engine/iso/placement.ts";
 

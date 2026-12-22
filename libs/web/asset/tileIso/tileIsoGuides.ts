@@ -4,7 +4,7 @@
  * section (Row Composer, Sheet Editor). Guides are drawn on the stage only,
  * never exported.
  */
-import { h } from "../dom.ts";
+import { h } from "../../dom.ts";
 
 export interface TileIsoGuides {
   /** Current values. */

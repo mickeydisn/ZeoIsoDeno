@@ -6,7 +6,7 @@ import type { Layout } from "@iso-engine/asset/composer/layout.ts";
 import type {
   AnimSettings,
   AnimTicker,
-} from "../../../../libs/web/animPreview.ts";
+} from "../../../../libs/web/anim/animPreview.ts";
 import type { TileIsoConf } from "@iso-engine/asset/tileIso/model.ts";
 
 /** Every element of index.html the views use. */

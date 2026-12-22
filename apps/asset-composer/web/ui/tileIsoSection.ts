@@ -16,7 +16,7 @@ import {
   MASK_MODES,
   presetOf,
 } from "@iso-engine/asset/tileIso/tileIsoConfig.ts";
-import { GuideChecks } from "../../../../libs/web/tileIso/tileIsoGuides.ts";
+import { GuideChecks } from "../../../../libs/web/asset/tileIso/tileIsoGuides.ts";
 import type { ComposerContext } from "./context.ts";
 
 export class TileIsoSection {

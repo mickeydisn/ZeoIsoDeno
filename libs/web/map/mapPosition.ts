@@ -24,7 +24,7 @@
 import { typedNum } from "@iso-engine/core/num.ts";
 import { clampPixel, pixelStep } from "@iso-engine/generator/map/view.ts";
 import type { BlockMap } from "./blockMap.ts";
-import { writeIdle } from "./dom.ts";
+import { writeIdle } from "../dom.ts";
 
 export interface MapPositionOptions {
   /** HTML of the app's own fields, in a .field-row after x, y and pixel size. Inputs with `data-p` go to onField. */

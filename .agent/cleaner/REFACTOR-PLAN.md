@@ -196,6 +196,9 @@ in `rules/`. `userRouter` is `createUserRouter(db, defaultUser)`; `webServer.ts`
 | `animPreview` | `libs/web/anim/` |
 | `voxelEnvThree` (+ the rig of Step 2) | `libs/3d-web/` (Step 3b) |
 
+**Done (22/12/2026), libs/web.** `map/`, `asset/` (with `tileIso/`), `anim/` hold the domain
+files; the root and `css/` stay generic (`itemIcons*.ts` left there: the game screen's).
+
 - [ ] `appNav.ts` hard-codes `APP_LINKS` (every app): the list is the
   composition of the apps. Serve it from `webServer.ts` (`GET /api/apps`,
   built from the mounted apps) and let `appNav` fetch it; or keep the list

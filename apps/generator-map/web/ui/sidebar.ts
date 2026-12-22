@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 /**
  * Left column: the app's part of the Position panel
- * (map size, move pad; the panel is lib/web/mapPosition.ts), the tile under
+ * (map size, move pad; the panel is lib/web/map/mapPosition.ts), the tile under
  * the pointer through every step, the legend of the shown layer, and the
  * stats of the loaded blocks.
  */
@@ -48,7 +48,7 @@ export const PREVIEW_SIZES = [256, 384, 512, 768, 1024];
 /** Pixel sizes the wheel and the − / + buttons go through (shared with the World app). */
 export { PIXEL_STEPS } from "@iso-engine/generator/map/view.ts";
 
-/** The app's own part of the Position panel (lib/web/mapPosition.ts): the map size, the move pad. */
+/** The app's own part of the Position panel (lib/web/map/mapPosition.ts): the map size, the move pad. */
 export function previewFields(size: number): string {
   return `<label class="field" title="Samples per side of the area loaded around the centre of the screen (block by block, nearest first)">Map size <select data-p="size">${
     PREVIEW_SIZES.map((s) =>

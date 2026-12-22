@@ -15,7 +15,7 @@ import {
   ASSET_DIRS_ANIM,
 } from "@iso-engine/config/paths.ts";
 import { clampNum } from "@iso-engine/core/num.ts";
-import { h, readLocal, writeLocal } from "./dom.ts";
+import { h, readLocal, writeLocal } from "../dom.ts";
 
 /** "all", or one of ASSET_DIRS_ANIM. */
 export type AnimAxis = "all" | typeof ASSET_DIRS_ANIM[number];

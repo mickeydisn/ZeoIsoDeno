@@ -4,7 +4,7 @@ import { stackPiece } from "@iso-engine/generator/building/assemble/assemble.ts"
 import { pieceInfo, PIECES, showTurn } from "@iso-engine/generator/building/assemble/pieces.ts";
 import { kitPreview } from "@iso-engine/generator/building/assemble/preview.ts";
 import type { BuildingKit } from "@iso-engine/generator/building/assemble/types.ts";
-import { drawStackThumb } from "../../../../libs/web/assetStack.ts";
+import { drawStackThumb } from "../../../../libs/web/asset/assetStack.ts";
 import { h } from "../../../../libs/web/dom.ts";
 import { button, number } from "../../../../libs/web/studio/controls.ts";
 import type { Studio } from "../../../../libs/web/studio/studio.ts";
