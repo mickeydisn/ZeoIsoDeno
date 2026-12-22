@@ -565,7 +565,13 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
 
 export const itemOf = (rules: Rules, id: string) => rules.items.find((i) => i.id === id);
 export const nameOf = (rules: Rules, id: string) => itemOf(rules, id)?.name ?? id;
-export const buildOf = (rules: Rules, id: string) => rules.builds.find((b) => b.id === id);
+/** The builds by id, made once per list: the steps of a big town ask hundreds of thousands of times a second. */
+const builds = new WeakMap<Rules["builds"], { n: number; byId: Map<string, Rules["builds"][number]> }>();
+export function buildOf(rules: Rules, id: string): Rules["builds"][number] | undefined {
+  let at = builds.get(rules.builds);
+  if (!at || at.n !== rules.builds.length) builds.set(rules.builds, at = { n: rules.builds.length, byId: new Map(rules.builds.map((b) => [b.id, b])) });
+  return at.byId.get(id);
+}
 export const recipeOf = (rules: Rules, id: string) => rules.recipes.find((x) => x.id === id);
 export const unlockOf = (rules: Rules, id: string) => rules.unlocks.find((u) => u.id === id);
 export const orderOf = (rules: Rules, id: string) => rules.orders?.find((o) => o.id === id);
