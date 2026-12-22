@@ -89,7 +89,7 @@ Rules (from the AGENT.md files, keep them):
   (a manual world starts from local + server read, never pushes on its own).
 - The map config of the world comes from the world's saved map files
   (`GET /game-world/api/worlds/:name`) instead of the game's default config,
-  when a world name is given. Find how `handlers-init.ts` / `mapGen` get the
+  when a world name is given. Find how `handlersInit.ts` / `mapGen` get the
   config today and add the per-world path.
 - Tests (Deno, pure parts): autoSync off never calls the server; forceSync
   pushes then empties the queue; default options = today's behaviour.

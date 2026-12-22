@@ -166,7 +166,7 @@ export class EngineClient {
 
   /**
    * Any other game message (setActiveTool, place_building… see
-   * iso-game/handlers/game/handler/handlers-tools.ts), e.g.
+   * iso-game/handlers/game/handler/handlersTools.ts), e.g.
    * `engine.send(msgToWorker.setActiveTool({ toolId: "smooth" }))`.
    */
   send(msg: { action: string; [key: string]: unknown }): void {
