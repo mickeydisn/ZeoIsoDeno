@@ -1,6 +1,6 @@
 /** The pure helpers of libs/web: map item keys and drawing order, ZIP files. */
 import { assert, assertEquals } from "@std/assert";
-import { isoPoint, splitKey, spritesBox } from "../assetStack.ts";
+import { isoPoint, splitKey, spritesBox } from "../asset/assetStack.ts";
 import { zipStore } from "../zip.ts";
 
 Deno.test("splitKey: the label, the direction (NE by default) and the colour part", () => {

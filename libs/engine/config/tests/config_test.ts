@@ -1,7 +1,7 @@
 /** The config domains (what depends on what) and the change bus. */
 import { assert, assertEquals } from "@std/assert";
 import { ConfigBus, matches } from "../bus.ts";
-import { affecting, CONFIG_DOMAIN_IDS, downstreamOf, isConfigDomain, upstreamOf } from "../pipeline.ts";
+import { affecting, CONFIG_DOMAIN_IDS, downstreamOf, isConfigDomain, upstreamOf } from "../../registry/domains.ts";
 import type { ConfigChange } from "../types.ts";
 
 Deno.test("pipeline: no domain depends on itself, and downstream is upstream reversed", () => {
@@ -14,7 +14,7 @@ Deno.test("pipeline: no domain depends on itself, and downstream is upstream rev
 });
 
 Deno.test("bus: a listener gets its changes only, a resync always, and can stop", () => {
-  const bus = new ConfigBus();
+  const bus = new ConfigBus(affecting);
   const [a, b] = CONFIG_DOMAIN_IDS;
   const change = { kind: "saved", domain: a, name: "default" } as unknown as ConfigChange;
   const got: ConfigChange[] = [];
@@ -22,7 +22,7 @@ Deno.test("bus: a listener gets its changes only, a resync always, and can stop"
   bus.emit(change);
   bus.emit({ ...change, domain: b } as ConfigChange);
   assertEquals(got.length, 1);
-  assert(matches({ domain: b }, { kind: "resync" } as ConfigChange));
+  assert(matches({ domain: b }, { kind: "resync" } as ConfigChange, affecting));
   off();
   bus.emit(change);
   assertEquals([got.length, bus.size], [1, 0]);

@@ -8,7 +8,7 @@ import { serveStatic as gameIso } from "../web/serveIso.ts";
 import { addBuildingRoutes } from "../../../libs/server/building/buildings.ts";
 import { readMapConfigs } from "../../../libs/server/map/mapConfigs.ts";
 import { configStoreRouter } from "../../../libs/server/config/index.ts";
-import { assetConfigRouter } from "../../../libs/server/assetConfigFiles.ts";
+import { assetConfigRouter } from "../../../libs/server/asset/assetConfigFiles.ts";
 import { MAP_API } from "@iso-engine/world/api.ts";
 
 export async function startServer(port: number, signal: AbortSignal): Promise<void> {

@@ -35,7 +35,10 @@ try {
     page.on("requestfailed", (r) => console.log("request failed", r.url()));
     page.on("pageerror", (e) => errors.push(String(e)));
     page.on("console", (m) => (m.type() === "error" && !m.location().url?.endsWith("favicon.ico") ? errors : lines).push(m.text()));
-    page.on("workercreated", (w) => w.on("console", (m) => (m.type() === "error" ? errors : lines).push(m.text())));
+    page.on("workercreated", (w) => w.on("console", (e: unknown) => {
+      const m = e as { type(): string; text(): string };
+      (m.type() === "error" ? errors : lines).push(m.text());
+    }));
     // The trial sends the worker the click itself: keep the worker the page creates.
     await page.evaluateOnNewDocument(() => {
       const Real = globalThis.Worker;
