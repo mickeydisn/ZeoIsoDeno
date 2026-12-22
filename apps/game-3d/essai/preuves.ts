@@ -65,7 +65,7 @@ async function settle(planet: string) {
   check(`${planet}: the card gives its goals`, (await page.$$(".jeu-tuto .goal")).length >= 3, await text(".jeu-tuto"));
   await advance(9);
   const def = await js(`(() => { const j = globalThis.__jeu, b = j.rules.builds; return {
-    fire: b.find(x => !x.planet && /fire|campfire|foyer/.test(x.id))?.id, house: b.find(x => !x.planet && (x.beds || x.housing))?.id,
+    fire: b.find(x => !x.planet && /fire|campfire|foyer/.test(x.id))?.id, house: b.find(x => !x.planet && x.houses)?.id,
     shop: b.find(x => x.planet === '${planet}' && x.workshop)?.id }; })()`) as { fire: string; house: string; shop: string };
   check(`${planet}: fire, house and a workshop of the planet put down from the bag`, (await build(def.fire)) && (await build(def.house)) && (await build(def.shop)), JSON.stringify(def));
   // what the workshop takes goes into the reserve, then time passes
@@ -120,7 +120,7 @@ const groups: Record<string, () => Promise<void>> = {
     await shot("second-lancement");
     await click(".dk-close");
     await wait(400);
-    await js(`(() => { const j = globalThis.__jeu, def = j.rules.builds.find(b => b.workshop), s = ${state};
+    await js(`(() => { const j = globalThis.__jeu, def = j.rules.builds.find(b => b.role === 'fire'), s = ${state};
       s.placed.push({ id: s.nextId++, build: def.id, x: Math.round(s.player.x) - 8, y: Math.round(s.player.y), r: 0, cells: [{ x: Math.round(s.player.x) - 8, y: Math.round(s.player.y) }], built: true, progress: 1, store: [], input: [], worker: null, supply: null }); })()`);
     await page.waitForSelector(".dk-card:not([hidden]) .ad-plan", { timeout: 30000 });
     const before = await count();

@@ -29,7 +29,8 @@ import { add, canAdd, count, emptyInventory, missing, pay, remove, room } from "
 import { centerOf, route, tileKey } from "./graph.ts";
 import { bonusOf, regrowOf, stepNurseries, stepRegrowth, withFarm } from "./nourriture.ts";
 import { stepOrder, updateObjectives } from "./objectives.ts";
-import { buildOf, harvestRuleFor, itemOf, nameOf, postRule, recipeOf, say, unlockOf } from "./rules.ts";
+import { buildOf, harvestRuleFor, itemOf, nameOf, recipeOf, say, unlockOf } from "./rules.ts";
+import { supplyAround } from "./supply.ts";
 import { made, prune, unused, used } from "./stats.ts";
 import { applyConf, crewOf, isOff, placesOf, pruneFlow, wantedOf } from "./conf.ts";
 import { bestDepotAny, callCrew, takeJob } from "./jobs.ts";
@@ -504,10 +505,7 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
   if (def.extractor && c.view?.near) {
     const ex = def.extractor;
     const mid = centerOf({ x: a.x, y: a.y, cells } as Placed); // the middle of the cells (a 3 x 3 mine)
-    supply = c.view.near(mid.x, mid.y, ex.radius).filter((it) => {
-      if (s.harvested[tileKey(it.x, it.y)] !== undefined) return false;
-      return postRule(rules, ex, it.sheet, it.label) !== undefined;
-    }).length;
+    supply = supplyAround(s, rules, c.view, ex, mid)!;
     if (supply < ex.need) throw new Refusal(ex.fewCode ?? "few_trees", { n: supply, need: ex.need });
   }
   if (def.near) {
