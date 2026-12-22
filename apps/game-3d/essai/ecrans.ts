@@ -65,6 +65,24 @@ const groups: Record<string, () => Promise<void>> = {
     check("damaged save screen", !!(await page.$(".er-box")));
     await shot("start-damaged");
   },
+  async day() {
+    await title();
+    await js("localStorage.clear()");
+    await newGame("normal");
+    check("simple at the start: no weather, no needs", !(await page.$(".ds-weather")) && !(await page.$(".ds-need")));
+    await click('.ds-speed[data-speed="0"]');
+    const t0 = await js("globalThis.__jeu.session.state.time") as number;
+    await wait(1500);
+    check("pause stops the time", await js("globalThis.__jeu.session.state.time") === t0);
+    await click('.ds-speed[data-speed="4"]');
+    await wait(2000);
+    const t1 = await js("globalThis.__jeu.session.state.time") as number;
+    check("x4 goes faster", t1 - t0 > 4, t1 - t0);
+    await js("(() => { const s = globalThis.__jeu.session.state; s.age = 4; s.needs = { food: 0.3, sleep: 1, warmth: 0.8, at: 1e9 }; })()");
+    await wait(600);
+    check("needs shown at a later age", (await page.$$(".ds-need")).length === 3);
+    await shot("day");
+  },
 };
 
 await groups[group]();

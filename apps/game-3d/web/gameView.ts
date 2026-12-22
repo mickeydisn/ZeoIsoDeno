@@ -42,6 +42,9 @@ import { hasWindow } from "../../../libs/web/gameUi/machine.ts";
 import { readLook } from "../../../libs/web/gameUi/start/heroLook.ts";
 import type { NewGameChoice } from "../../../libs/web/gameUi/start/newGameScreen.ts";
 import { worldLink } from "./worldLink.ts";
+import { DayStrip } from "../../../libs/web/gameUi/day/dayStrip.ts";
+import { dayInfo } from "../../../libs/web/gameUi/day/dayText.ts";
+import { substeps } from "../../../libs/web/gameUi/day/speed.ts";
 import { TutorialView } from "../../../libs/web/gameUi/tutorialView.ts";
 import { type Aim, Aiming } from "./aiming.ts";
 import { GuideSpot } from "./guideSpot.ts";
@@ -85,6 +88,7 @@ export class GameView {
   private turn = 0;
   readonly bodies = [{ id: "Astronaute", name: "Astronaute" }, { id: "Worker", name: "Ouvrier" }, { id: "Wizard", name: "Magicien" }];
   private chosen: NewGameChoice | null = null;
+  readonly day = new DayStrip();
   /** La barre rapide du monde en cours, et l'historique des poses (Ctrl+Z). */
   private hotbar: Hotbar | null = null;
   private history = new History((a) => this.session?.dispatch(a) ?? []);
@@ -159,7 +163,7 @@ export class GameView {
         clearSlot: (i) => this.hotbar?.clear(i),
       });
       this.tutorial = new TutorialView(r.rules, (code, vars) => keyText(code, say(r.rules, code, vars), vars), this.store);
-      this.hud.root.append(this.tutorial.root, this.tutorial.arrow);
+      this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.day.root);
     } catch (e) {
       console.warn("Game rules not loaded: no game.", e);
     }
@@ -663,8 +667,12 @@ export class GameView {
     const me = { x: pl.pos.x - k, y: pl.pos.z - k };
     s.move(me.x, me.y, dt);
     this.scene.player.pace = this.rules ? paceAt(s.state, this.rules, Math.floor(me.x), Math.floor(me.y)) : 1;
-    s.update(dt);
+    for (const step of substeps(dt, this.day.speed)) s.update(step);
     hud.render(s.state);
+    const info = dayInfo(s.state, rules);
+    this.day.render(info);
+    sound.setWeather(info.weather?.kind ?? "clear");
+    worldLink(this.scene).weather(info.weather?.kind ?? "clear", info.weather?.power ?? 0);
     this.soundScape.update(dt, s.state, rules, pl.pos, me);
     this.hearVillage(dt, s.state, rules, me);
 
