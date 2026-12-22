@@ -19,8 +19,7 @@ import { ResearchUi } from "./researchWindow.ts";
 import { saveKey } from "./session.ts";
 import {
   ACTIONS, defaultSettings, describeQuality, keyLabel, keyTranslator, keyWarnings, LIMITS, loadSettings, QUALITIES, type Quality,
-  saveSettings, type Settings,
-} from "./settings.ts";
+  saveSettings, type Settings, WOOD_STYLES } from "./settings.ts";
 import { listenToPage, sound } from "./sound.ts";
 
 /** Les cinq phrases d'ouverture si le fichier de règles n'a pas `story_1`... (l'histoire est dans prehistoire.json). */
@@ -333,6 +332,14 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
         draw();
       } }, q[0].toUpperCase() + q.slice(1))));
     draw();
+    const woods = h("div", { class: "zs-seg", attrs: { role: "group", "aria-label": "Bois des chemins" } });
+    const drawWoods = () => woods.replaceChildren(...WOOD_STYLES.map((w) =>
+      h("button", { type: "button", class: `zm-btn small${w === settings.wood ? " on" : ""}`, attrs: { "aria-pressed": String(w === settings.wood) }, onclick: () => {
+        settings = { ...settings, wood: w };
+        commit();
+        drawWoods();
+      } }, { paves: "Pavés", refendus: "Rondins", planches: "Planches" }[w])));
+    drawWoods();
     const note = h("p", { class: "zs-note ok", role: "status" });
     drawKeys();
     return [
@@ -341,6 +348,7 @@ export function mountMenus(scene: Scene3D, jeu: GameView, host: HTMLElement, ent
         h("h3", {}, "Image"),
         h("div", { class: "zs-row" }, h("label", {}, "Qualité"), seg, desc),
         slider("Luminosité", "brightness", (v) => `${Math.round(v * 100)} %`),
+        h("div", { class: "zs-row" }, h("label", {}, "Bois des chemins"), woods),
         h("h3", {}, "Confort"),
         slider("Taille des textes et des boutons", "textScale", (v) => `${Math.round(v * 100)} %`),
         slider("Vitesse de la caméra", "cameraSpeed", (v) => `× ${v.toFixed(1).replace(".", ",")}`),

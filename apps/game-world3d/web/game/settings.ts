@@ -10,6 +10,10 @@ export interface SettingsStore {
   setItem(key: string, value: string): void;
 }
 
+/** Les trois bois de game/logPath.ts (écrits ici aussi : ce fichier ne charge pas la 3D). */
+export const WOOD_STYLES = ["paves", "refendus", "planches"] as const;
+export type WoodStyle = typeof WOOD_STYLES[number];
+
 export const SETTINGS_KEY = "zeoiso-reglages";
 export const SETTINGS_VERSION = 1;
 
@@ -159,6 +163,8 @@ export interface Settings {
   volume: number;
   /** Sound cut, the volume kept. */
   muted: boolean;
+  /** Le bois des chemins (game/logPath.ts). */
+  wood: WoodStyle;
   keys: Keys;
 }
 
@@ -171,7 +177,7 @@ export const LIMITS = {
 } as const;
 
 export function defaultSettings(): Settings {
-  return { version: SETTINGS_VERSION, quality: "moyenne", brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, volume: 0.7, muted: false, keys: defaultKeys() };
+  return { version: SETTINGS_VERSION, quality: "moyenne", brightness: 1, textScale: 1, cameraSpeed: 1, startZoom: 64, volume: 0.7, muted: false, wood: "planches", keys: defaultKeys() };
 }
 
 /** Un nombre dans ses limites, arrondi à son pas ; sinon la valeur d'origine. */
@@ -203,6 +209,7 @@ export function normalizeSettings(raw: unknown): Settings {
     startZoom: round(number(r.startZoom, LIMITS.startZoom, d.startZoom)),
     volume: round(number(r.volume, LIMITS.volume, d.volume)),
     muted: r.muted === true,
+    wood: WOOD_STYLES.includes(r.wood as WoodStyle) ? (r.wood as WoodStyle) : d.wood,
     keys,
   };
 }
