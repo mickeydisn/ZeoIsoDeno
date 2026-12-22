@@ -12,7 +12,7 @@ import { blockages, type LayerId, LAYERS } from "./layers.ts";
 export const MINI_KEY = "zeoiso-minicarte";
 export const miniOn = (): boolean => globalThis.localStorage?.getItem(MINI_KEY) !== "0";
 
-export const mapOpen = (s: GameState, rules: Rules): boolean => townsOpen(s, rules) || (mapData(s, rules).marks.length > 0 || !!mapData(s, rules).hint);
+export const mapOpen = (s: GameState, rules: Rules): boolean => townsOpen(s, rules) || (s.age >= 2 && (mapData(s, rules).marks.length > 0 || !!mapData(s, rules).hint));
 
 const list = (rules: Rules, stacks: Stack[]) => stacks.map((x) => `${x.n} ${nameOf(rules, x.id)}`).join(", ") || "rien";
 let picked: { x: number; y: number } | null = null;

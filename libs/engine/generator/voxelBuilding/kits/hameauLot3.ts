@@ -6,7 +6,7 @@
 import type { Primitive } from "../../../asset/voxelEnv/types.ts";
 import type { ParamTree } from "../types.ts";
 import { ground, rock, rod, rope } from "./camp.ts";
-import { barrel, board, box, cyl, gable, heap, moved, post, sack, shed, smoke, stairs, trunk, turned, type Rng } from "./hameau_outils.ts";
+import { barrel, board, box, cyl, gable, heap, moved, post, sack, shed, smoke, stairs, trunk, turned, type Rng } from "./hameauOutils.ts";
 
 type Piece = (p: ParamTree, rng: Rng, hr: Rng, fill: number, v: number) => Primitive[];
 

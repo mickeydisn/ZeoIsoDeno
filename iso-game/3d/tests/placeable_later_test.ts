@@ -2,7 +2,7 @@
 import { assert, assertEquals } from "@std/assert";
 import { footprintSize, placeable, variantOf } from "../placeable.ts";
 import { LATER } from "../placeables/index.ts";
-import { WORKS_MOVING } from "@iso-engine/generator/voxelBuilding/kits/works_moving.ts";
+import { WORKS_MOVING } from "@iso-engine/generator/voxelBuilding/kits/worksMoving.ts";
 
 const at = { x: 0, y: 0, r: 0 };
 const triangles = (id: string, seed: number, fill?: number): number => placeable(id, { ...at, seed, fill }).index.length / 3;

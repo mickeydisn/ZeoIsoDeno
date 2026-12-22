@@ -103,6 +103,8 @@ export class Scene3D {
 
   constructor(private host: HTMLElement) {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    // asking a shader for its errors waits for the graphics card: seconds of freeze when a town appears
+    this.renderer.debug.checkShaderErrors = false;
     addWallTexture(this.realMaterial);
     host.appendChild(this.renderer.domElement);
     this.scene.background = new THREE.Color(SKY);
@@ -249,6 +251,8 @@ export class Scene3D {
     this.weather.tint(sky);
     this.weather.tint(this.fog.color);
     const dark = this.launch.dark;
+    // the clouds of the unknown step aside for the launch: the sky is the show
+    const veiled = this.fogOfWar.active && !this.launch.running;
     if (dark > 0) {
       // up to space: the sky goes deep blue and the stars come
       const deep = (c: number) => new THREE.Color(c);
@@ -256,16 +260,18 @@ export class Scene3D {
       this.fog.color.lerp(deep(0x1a2448), dark);
       this.skyDome.setColors(deep(0x1a2448).lerp(deep(HORIZON), 1 - dark), deep(0x0c1433).lerp(deep(0x9fc0dc), 1 - dark), deep(0x02030a).lerp(deep(0x4a7fb5), 1 - dark), deep(0x8899bb), dark);
     }
-    this.skyDome.mesh.visible = this.weather.haze() > 0.6 && !this.fogOfWar.active;
+    this.skyDome.mesh.visible = this.weather.haze() > 0.6 && !veiled;
     const haze = this.weather.haze();
     if (haze < 1) {
       // in thick fog the haze starts near the one who looks
       const t = 1 - haze;
-      this.fog.near += (dist * 0.7 - this.fog.near) * t;
-      this.fog.far += (dist + 45 - this.fog.far) * t;
+      // a veil already on the ground looked at, from above too
+      this.fog.near += (Math.max(2, dist - 22) - this.fog.near) * t;
+      this.fog.far += (dist + 30 - this.fog.far) * t;
     }
     this.lights.update(WALL_NIGHT.value);
-    if (this.fogOfWar.active) {
+    if (this.launch.running) this.fogOfWar.mesh.visible = false;
+    else if (veiled) {
       // the unknown, the void round the map and the sky are one mist
       this.fogOfWar.color.copy(this.fog.color).lerp(new THREE.Color(0xdde4ec), 0.55).multiplyScalar(1 - 0.75 * WALL_NIGHT.value);
       sky.copy(this.fogOfWar.color);

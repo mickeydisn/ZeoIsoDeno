@@ -20,7 +20,7 @@ import { turnPoint } from "@iso-engine/generator/voxelBuilding/edges.ts";
 import { materialId } from "@iso-engine/generator/voxelBuilding/materials.ts";
 import { fillLevel } from "@iso-engine/generator/voxelBuilding/kits/camp.ts";
 import type { ColoredFace, LookConf, ParamTree, Vec3 } from "@iso-engine/generator/voxelBuilding/types.ts";
-import { SMOKE_PART } from "@iso-engine/generator/voxelBuilding/kits/works_moving.ts";
+import { SMOKE_PART } from "@iso-engine/generator/voxelBuilding/kits/worksMoving.ts";
 import { movingOf } from "@iso-engine/generator/voxelBuilding/kits/hameau.ts";
 import { hashName } from "@iso-engine/asset/voxelEnv/params.ts";
 import type { BuildingMesh } from "./buildings.ts";

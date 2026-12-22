@@ -18,11 +18,11 @@ import {
   type TileIsoForm,
   WALL_T,
 } from "./tileIsoConfig.ts";
+import { asRecord } from "../../core/json.ts";
 
 export type { TileIsoConf, TileIsoForm } from "./tileIsoConfig.ts";
 
 type Loose = Record<string, unknown>;
-const asRecord = (raw: unknown): Loose => (raw && typeof raw === "object" && !Array.isArray(raw) ? raw as Loose : {});
 
 const isKind = (v: unknown): v is FormKind => FORM_KINDS.some(([k]) => k === v);
 const isMask = (v: unknown): v is MaskMode => MASK_MODES.some(([k]) => k === v);

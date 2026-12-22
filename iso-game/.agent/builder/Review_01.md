@@ -223,7 +223,7 @@ Take "potion". Its code lives in:
 - [`handlers/game/states/toolState.ts`](../../handlers/game/states/toolState.ts) (`ToolStatePotion`)
 - [`handlers/game/states/payerState.ts`](../../handlers/game/states/payerState.ts) (`Potion`, `inventory`, an unused `activePotionId`)
 - [`handlers/game/states/gameState.ts`](../../handlers/game/states/gameState.ts) (a second copy of `PotionActionEntry`)
-- [`handlers/screen/handler/handler-potions.ts`](../../handlers/screen/handler/handler-potions.ts) (UI side)
+- [`handlers/screen/handler/handlerPotions.ts`](../../handlers/screen/handler/handlerPotions.ts) (UI side)
 - `map/persistence/user/` + `mapWebDatabase.ts` (storage)
 
 Plus the three lists to edit by hand: `tools/register.ts`,

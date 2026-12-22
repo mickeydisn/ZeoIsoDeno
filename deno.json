@@ -3,10 +3,12 @@
     "exclude": ["__archive__"]
   },
   "tasks": {
+    "game:play": "deno run -A --no-lock apps/game-rules/tools/playthrough.ts",
     "start": "deno run  --allow-ffi  --unstable-ffi  --watch --allow-net --allow-read --allow-write --allow-env --allow-sys --allow-run ./webServer.ts",
     "test": "deno test -A --no-check --parallel",
     "check": "deno run --allow-read --allow-run --allow-env ./apps/home/tools/checkApps.ts",
     "pages": "deno run -A ./apps/home/essai/pages.ts",
+    "build:player": "deno run -A --no-lock ./apps/game-3d/tools/build-player.ts",
     "building:check": "deno run --allow-read ./apps/building-config/check.ts",
     "building:recipes": "deno run --allow-read ./apps/generator-building-graph/tools/recipes.ts",
     "building:looks": "deno run --allow-read --allow-write=./iso-config ./apps/generator-building-graph/tools/recipes.ts --write --seeds 0",

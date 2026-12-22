@@ -1366,6 +1366,13 @@
   "remote": {
     "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js": "af527c374b56b8688737a42d7fcea7cb8aaeb57a4e3c6da98b4dffd55bcc3514",
     "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/controls/OrbitControls.js": "41e4a12f6dbdd54b1693322343899f5007bbc7b50768dc0da8800237ea112317",
+    "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/postprocessing/EffectComposer.js": "a516ceed607c11d2db4291ce6f8d074de28237ed0ed12573d4939d4ae10e774f",
+    "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/postprocessing/MaskPass.js": "04d3910546f1e8210e2742d6f7e0baae7eaf76cf0b2fc64c3c76e36cc37e075f",
+    "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/postprocessing/Pass.js": "2f723c730a3623904c11a73de09b8413181723e4cda307e042211bfc2a9d5664",
+    "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/postprocessing/RenderPass.js": "2b668dffcf762016f5e6c846ef15251d890473adacd0cf7b325a301b8b39edc0",
+    "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/postprocessing/ShaderPass.js": "c853f5f92b1989ad17731d81d1ff386cdcb0d53bb375199499ba9cbfd4d97a37",
+    "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/shaders/CopyShader.js": "c26246da7fa25ebc5cbd2cb95686d584f271a989d8619612c8a6bc107c71092e",
+    "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/shaders/FXAAShader.js": "6d5079694fb475c4fdbb0bc20e56426460957350545dd12658b0bb34c70bba0e",
     "https://cdn.skypack.dev/-/preact-dom@v1.0.1-fTyoVboLO6a6WZcj43tH/dist=es2019,mode=imports/optimized/preact-dom.js": "812fc08980335e2b5780aa80c38e43554d2bc17f25b9752d4da14d34357ecd78",
     "https://cdn.skypack.dev/-/preact@v10.26.4-VsBh5UlaGgWcsu7HMwLR/dist=es2019,mode=imports/optimized/preact.js": "43aa3c323901b6659e875105b29452550faa1d11561d92b02c44611b6c44b524",
     "https://cdn.skypack.dev/-/preact@v3.4.0-tzLqZ93UrcReB0xsxCqi/dist=es2019,mode=imports/optimized/preact.js": "84f606e5e566122ec43c1cee9f6a91528dabfc26f704607b33f18c7c08710071",

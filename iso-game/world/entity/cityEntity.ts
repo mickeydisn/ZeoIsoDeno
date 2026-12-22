@@ -4,7 +4,7 @@ import type { GameTile } from "../../map/gameTile.ts";
 import type { World } from "../world.ts";
 import { CITIZEN_NAME } from "./citizenTraits.ts";
 import { EntityBehavior, EntityGoal } from "./typeEntityBehavior.ts";
-import { type Activity, planGoal } from "./CitizenBehavior.ts";
+import { type Activity, planGoal } from "./citizenBehavior.ts";
 import { DIR_TURN_FRAMES_PER_AXIS, DirectionTurner } from "./directionTurner.ts";
 import { log } from "@iso-engine/core/log.ts";
 

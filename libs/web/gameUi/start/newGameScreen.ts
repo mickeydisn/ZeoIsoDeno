@@ -1,16 +1,18 @@
 /// <reference lib="dom" />
 /** The screen of a new game: the difficulty (four cards), then the character (name, body, colours). */
 import { h } from "../../dom.ts";
-import type { DifficultyDef, DifficultyId } from "@iso-engine/game/lifeTypes.ts";
+import type { DifficultyDef, DifficultyId, SkillDef } from "@iso-engine/game/lifeTypes.ts";
 import { ACCENT_COLORS, cleanName, type HeroLook, NAME_MAX, SUIT_COLORS } from "./heroLook.ts";
 
 export interface NewGameChoice {
   difficulty: DifficultyId;
+  skill?: string;
   look: HeroLook;
 }
 
 export interface NewGameOptions {
   difficulties: DifficultyDef[];
+  skills?: SkillDef[];
   look: HeroLook;
   /** The bodies the page can draw (id and French name). */
   bodies: { id: string; name: string }[];
@@ -23,6 +25,12 @@ export interface NewGameOptions {
 export function newGameScreen(o: NewGameOptions): HTMLElement {
   let difficulty: DifficultyId = "normal";
   const look = { ...o.look };
+  let skill = o.skills?.[0]?.id;
+  const skills = (o.skills ?? []).map((s) =>
+    h("button", { type: "button", class: `ng-card${s.id === skill ? " on" : ""}`, dataset: { id: s.id }, onclick: () => {
+      skill = s.id;
+      for (const c of skills) c.classList.toggle("on", c.dataset.id === s.id);
+    } }, h("b", {}, s.name), h("span", {}, s.text)));
 
   const picture = h("img", { class: "ng-portrait", attrs: { alt: "Ton personnage" } }) as HTMLImageElement;
   const redraw = () => {
@@ -58,6 +66,8 @@ export function newGameScreen(o: NewGameOptions): HTMLElement {
     h("h2", {}, "Nouvelle partie"),
     h("h3", {}, "Difficulté"),
     h("div", { class: "ng-cards" }, ...cards),
+    skills.length ? h("h3", {}, "Compétence") : null,
+    skills.length ? h("div", { class: "ng-cards" }, ...skills) : null,
     h("h3", {}, "Ton personnage"),
     h("div", { class: "ng-hero" }, picture, h("div", {},
     h("label", { class: "ng-row" }, h("span", {}, "Nom"), nameBox),
@@ -66,5 +76,5 @@ export function newGameScreen(o: NewGameOptions): HTMLElement {
     h("div", { class: "ng-row" }, h("span", {}, "Détails"), swatches("accent", ACCENT_COLORS)))),
     h("div", { class: "ng-row ng-foot" },
       h("button", { type: "button", class: "zm-btn", onclick: () => o.back() }, "Retour"),
-      h("button", { type: "button", class: "zm-btn primary ng-go", onclick: () => o.done({ difficulty, look: { ...look, name: cleanName(nameBox.value) } }) }, "Commencer")));
+      h("button", { type: "button", class: "zm-btn primary ng-go", onclick: () => o.done({ difficulty, skill, look: { ...look, name: cleanName(nameBox.value) } }) }, "Commencer")));
 }

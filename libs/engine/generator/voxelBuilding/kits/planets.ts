@@ -2,7 +2,7 @@
  * The "planets" kit: the buildings of the other worlds. On the moon a grey and red dust,
  * glass and metal; on the ocean world pale coral stone, and wood on piles.
  */
-import { box, cyl, disc, heaped, lumps, type Piece, pieceArchetype, pipe, rod, type Rng, smoke, yard } from "./works_parts.ts";
+import { box, cyl, disc, heaped, lumps, type Piece, pieceArchetype, pipe, rod, type Rng, smoke, yard } from "./worksParts.ts";
 import type { Primitive, Vec3 } from "../../../asset/voxelEnv/types.ts";
 
 /** A glass dome on its metal ring. */

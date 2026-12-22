@@ -34,3 +34,20 @@ Deno.test("a world saved is read back the same: the camp, its people and their p
   assertEquals(back.problems, []);
   assertEquals(back.worlds.earth, earth);
 });
+
+Deno.test("the 3D reaches the 2D game by one door: the walker", async () => {
+  const dir = new URL("../", import.meta.url);
+  const found: string[] = [];
+  const walk = async (folder: URL) => {
+    for await (const e of Deno.readDir(folder)) {
+      if (e.isDirectory && e.name !== "tests") await walk(new URL(`${e.name}/`, folder));
+      else if (!e.isDirectory && e.name.endsWith(".ts")) {
+        const text = await Deno.readTextFile(new URL(e.name, folder));
+        for (const m of text.matchAll(/(?:from\s+|import\()\s*"(@iso-game\/[^"]+)"/g)) found.push(m[1]);
+      }
+    }
+  };
+  await walk(dir);
+  const outside = found.filter((s) => !s.startsWith("@iso-game/3d/")).sort();
+  assertEquals(outside, ["@iso-game/core/walker.ts", "@iso-game/world/entity/walker.ts"]);
+});

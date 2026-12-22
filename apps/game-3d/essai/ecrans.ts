@@ -6,7 +6,7 @@ const { check, finish, fail } = checker(group);
 const browser = await launch();
 const page = await browser.newPage();
 await page.setViewport({ width: 1400, height: 860 });
-page.on("pageerror", (e: any) => (console.log("PAGE ERROR", e.message), fail()));
+page.on("pageerror", (e: any) => (console.log("PAGE ERROR", e.message, String(e.stack).split("\n").slice(0, 8).join(" | ")), fail()));
 const url = `http://localhost:${port}/game-3d/`;
 const shot = (name: string) => page.screenshot({ path: `${shots}/${name}.png` as `${string}.png` });
 const click = (sel: string) => page.$eval(sel, (e: any) => e.click());
@@ -105,6 +105,7 @@ const groups: Record<string, () => Promise<void>> = {
     await page.keyboard.press("KeyM");
     await wait(2500);
     check("map opens with M", !!(await page.$(".mp-canvas")));
+    check("canvas inside its column", await js("(() => { const c = document.querySelector('.mp-canvas').getBoundingClientRect(), l = document.querySelector('.mp-left').getBoundingClientRect(), s = document.querySelector('.mp-side').getBoundingClientRect(); return c.left >= l.left - 1 && c.right <= l.right + 1 && c.right <= s.left; })()") as boolean);
     await shot("3-carte");
     await advance(9);
     await wait(1500);
@@ -112,9 +113,11 @@ const groups: Record<string, () => Promise<void>> = {
     const before = await js("JSON.stringify(globalThis.__jeu.session.state.inventory)");
     check("a village to trade with", !!(await page.$(".mp-trade")));
     // trade is done on the spot: an unknown place of the player checks no distance
-    if (await page.$(".mp-trade")) await js("(() => { globalThis.__jeu.session.state.player = null; document.querySelector('.mp-trade').click(); })()");
+    if (await page.$(".mp-trade")) await js("(() => { const j = globalThis.__jeu, s = j.session.state, b = document.querySelector('.mp-trade'); s.player = null; s.inventory = { size: 30, slots: j.rules.neighbours.find(v => v.id === b.dataset.id).wants.map(w => ({ ...w })) }; b.click(); })()");
     await wait(600);
     check("trade done", await js("JSON.stringify(globalThis.__jeu.session.state.inventory)") !== before, await text(".dk-msg"));
+    await advance(9);
+    await wait(600);
     // a town far enough, clicked on the map
     const box = await (await page.$(".mp-canvas"))!.boundingBox();
     for (const [fx, fy] of [[0.2, 0.2], [0.8, 0.25], [0.2, 0.8], [0.75, 0.75], [0.5, 0.1]]) {
@@ -132,6 +135,27 @@ const groups: Record<string, () => Promise<void>> = {
     await wait(800);
     check("layer and the list of what stands still", !!(await page.$(".mp-side h3")), await text(".mp-side"));
     await shot("carte-couche");
+    // a workshop with nothing to work on: it is listed, and "Y aller" leads there
+    await js(`(() => { const j = globalThis.__jeu, s = j.session.state, def = j.rules.builds.find(b => b.workshop);
+      const x = Math.round(s.player?.x ?? 0) + 10, y = Math.round(s.player?.y ?? 0) + 4;
+      s.placed.push({ id: s.nextId++, build: def.id, x, y, r: 0, cells: [{ x, y }], built: true, progress: 1, store: [], input: [], worker: null, supply: null }); })()`);
+    await wait(2500);
+    await click('.mp-tabs [data-layer="production"]');
+    await wait(1200);
+    check("a blockage is listed with Y aller", !!(await page.$(".mp-go")), await text(".mp-side"));
+    await shot("carte-blocage");
+    if (await page.$(".mp-go")) await click(".mp-go");
+    await wait(800);
+    await click(".dk-close");
+    await page.keyboard.press("KeyE");
+    await wait(900);
+    for (const cell of await page.$$(".jeu-bag .cell[data-build]")) {
+      await cell.hover();
+      await wait(150);
+      if ((await text(".jeu-bag .info-box")).includes("par minute")) break;
+    }
+    check("rates per minute in a tooltip", (await text(".jeu-bag")).includes("par minute"), await js("document.querySelector('.jeu-bag .info-box')?.textContent ?? ''"));
+    await shot("debits");
   },
   async build() {
     await title();
@@ -167,7 +191,7 @@ const groups: Record<string, () => Promise<void>> = {
     await js(`(() => { const j = globalThis.__jeu, s = j.session.state, def = j.rules.builds.find(b => b.role === 'launchpad'); j.rules.launch.seconds = 5;
       const needs = [...(j.rules.parts ?? []).map(p => ({ id: p.fixed, n: 1 })), ...j.rules.launch.needs];
       const x = Math.round(s.player.x) + 8, y = Math.round(s.player.y);
-      s.placed.push({ id: s.nextId++, build: def.id, x, y, r: 0, cells: [{ x, y }], built: true, progress: 1, store: needs }); })()`);
+      s.placed.push({ id: s.nextId++, build: def.id, x, y, r: 0, cells: [{ x, y }], built: true, progress: 1, store: needs, input: [], worker: null, supply: null }); })()`);
     await wait(1200);
     await click('.dk-btn[data-window="launch"]');
     await wait(600);
@@ -178,11 +202,50 @@ const groups: Record<string, () => Promise<void>> = {
     await click(".ln-yes");
     await wait(800);
     check("countdown", !!(await page.$(".ln-count")), await text(".dk-panel"));
+    await wait(3500);
+    await shot("decollage");
     await page.waitForSelector(".ln-continue", { timeout: 60000 });
-    await wait(1200);
+    await wait(1500);
     await shot("5-fin");
-    check("end screen", true);
-    await click(".ln-continue");
+    check("end screen: 4 big figures and the timelapse", (await page.$$(".ln-big > div")).length === 4 && !!(await page.$(".ln-film canvas")));
+    await click(".ln-travel");
+    await wait(800);
+    check("Partir vers... from the end screen", !!(await page.$(".tv-card")));
+    await shot("partir-vers");
+  },
+  async comfort() {
+    await title();
+    await js("localStorage.clear()");
+    await title();
+    await clickText("Nouvelle partie");
+    await clickText("Partie normale");
+    await page.waitForSelector(".ng-panel", { visible: true });
+    await click('.ng-swatch[data-color="#3d5a80"]');
+    await click('.ng-swatch[data-color="#58a05a"]');
+    await click(".ng-go");
+    await click(".zm-skip");
+    await page.waitForFunction("globalThis.__jeu?.session && globalThis.__w3d.mode === 'player' && !globalThis.__w3d.busy", { timeout: 90000 });
+    await page.setViewport({ width: 1280, height: 720 });
+    await advance(4);
+    await wait(2500);
+    check("no help card while the tutorial speaks", await js("!document.querySelector('.hp-card:not([hidden]):not(.quiet)')") as boolean);
+    const small = () => js(`[...document.querySelectorAll('.jeu-tuto *, .hp-card *, .jeu-help *')].filter(e => e.offsetParent && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 18).map(e => e.textContent.trim().slice(0, 20)).join(', ')`) as Promise<string>;
+    check("tutorial text 18 px at least", !(await small()), await small());
+    await shot("couleurs-brouillard");
+    await clickText("Passer le tuto");
+    await wait(3000);
+    check("help card after the tutorial", !!(await page.$(".hp-card:not([hidden]):not(.quiet)")));
+    check("help text 18 px at least", !(await small()), await small());
+    check("help card over nothing", !(await overlaps()), await overlaps());
+    await shot("aide");
+    await page.keyboard.press("Escape");
+    await wait(600);
+    await clickText("Paramètres");
+    await wait(800);
+    await click("#zs-calm");
+    check("calm setting applied", await js("document.documentElement.classList.contains('calm')") as boolean);
+    await page.$eval("#zs-shapes", (e: any) => e.scrollIntoView({ block: "center" }));
+    await shot("reglages");
   },
   async travel() {
     await title();
@@ -192,9 +255,9 @@ const groups: Record<string, () => Promise<void>> = {
     // prepared: the rocket has left, a pad and a full reserve stand at home
     await js(`(() => { const j = globalThis.__jeu, s = j.session.state, pad = j.rules.builds.find(b => b.role === 'launchpad'), depot = j.rules.builds.find(b => b.role === 'depot');
       s.ended = { time: s.time, figures: { ages: {}, time: s.time, made: 1, bestPerMin: 1, people: 1, buildings: 2, parts: 1, relics: 0, trades: 0, objectives: 0, handCrafts: 0 } };
-      localStorage.setItem('zeoiso-fin-vue', s.world.id + ':' + s.seed + ':' + s.ended.time);
+      localStorage.setItem('zeoiso-fin-vue', s.ended.time + ':' + s.ended.figures.made);
       const x = Math.round(s.player.x) + 8, y = Math.round(s.player.y);
-      s.placed.push({ id: s.nextId++, build: pad.id, x, y, r: 0, cells: [{ x, y }], built: true, progress: 1, store: [] });
+      s.placed.push({ id: s.nextId++, build: pad.id, x, y, r: 0, cells: [{ x, y }], built: true, progress: 1, store: [], input: [], worker: null, supply: null });
       s.placed.push({ id: s.nextId++, build: depot.id, x, y: y + 6, r: 0, cells: [{ x, y: y + 6 }], built: true, progress: 1, store: [{ id: j.rules.travel.item, n: 200 }, { id: 'wood', n: 100 }], input: [], worker: null, supply: null }); })()`);
     const home = await js("globalThis.__jeu.session.state.placed.map(p => p.build).join()") as string;
     await wait(1500);
@@ -210,6 +273,7 @@ const groups: Record<string, () => Promise<void>> = {
     check("on the moon", await js("globalThis.__jeu.session.state.planet") === "lune", await text(".dk-msg"));
     check("the moon has its own map", await js("globalThis.__w3d.world.conf?.world.seed === String(globalThis.__jeu.session.state.seed)") as boolean);
     await shot("lune");
+    check("the objectives are those of the moon", await js("globalThis.__jeu.rules.objectives.length > 0 && globalThis.__jeu.rules.objectives.every(o => o.planet === 'lune')") as boolean);
     // build something there
     const built = await js(`(() => { const s = globalThis.__jeu.session.state; const n = s.placed.length;
       globalThis.__jeu.session.dispatch({ type: 'path', tiles: [{ x: 1, y: 3 }, { x: 2, y: 3 }], on: true }); return Object.keys(globalThis.__jeu.session.state.paths).length; })()`) as number;
@@ -228,6 +292,14 @@ const groups: Record<string, () => Promise<void>> = {
     await wait(8000);
     check("home again, the first town as before", await js("!globalThis.__jeu.session.state.planet && globalThis.__jeu.session.state.placed.map(p => p.build).join()") === home, home);
     await shot("retour");
+    await click('.dk-btn[data-window="travel"]');
+    await wait(600);
+    await click('.tv-card[data-world="oceane"]');
+    await wait(400);
+    await click(".tv-go");
+    await wait(9000);
+    check("Oceane loads too", await js("globalThis.__jeu.session.state.planet") === "oceane", await text(".dk-msg"));
+    await shot("oceane");
   },
   async errors() {
     await title();

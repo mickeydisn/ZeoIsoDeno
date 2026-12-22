@@ -8,7 +8,7 @@
  * (`settings.windowSeconds`), not promised by the rules.
  */
 import { count } from "./inventory.ts";
-import { centerOf, tileKey } from "./graph.ts";
+import { centerOf, newGraphIndex, route, tileKey } from "./graph.ts";
 import { buildOf, postRule } from "./rules.ts";
 import { perMinute } from "./stats.ts";
 import { placesOf, trafficAt, wantedOf } from "./conf.ts";
@@ -16,7 +16,7 @@ import { type BeltFlow, beltFlows, generatorWhy, jamWhy, nextVein } from "./flow
 import { powerWhy } from "./power.ts";
 import { robotsOf } from "./robots.ts";
 import { depotRoom, postsFactor, stockTotal } from "./walking.ts";
-import { workshopWhy } from "./workshops.ts";
+import { type RouteFn, workshopWhy } from "./workshops.ts";
 import type { BuildDef, ExtractorDef, GameState, Placed, Point, Rules, Stack, WorldView, Why } from "./types.ts";
 
 export interface ItemFlow {
@@ -102,7 +102,10 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
  * `view` (optional) lets a mine tell what is left under it: without it `left` is absent.
  */
 export function flows(s: GameState, rules: Rules, view?: WorldView): { items: ItemFlow[]; buildings: BuildingFlow[]; tiles: Record<string, number>; belts?: BeltFlow[] } {
-  const buildings = s.placed.map((p) => buildingFlow(s, rules, p, view));
+  // one index of the paths for the whole look: a fresh one per route cost most of a second in a big town
+  const index = newGraphIndex();
+  const routeOf: RouteFn = (st, a, b) => route(st, a, b, undefined, undefined, index);
+  const buildings = s.placed.map((p) => buildingFlow(s, rules, p, routeOf, view));
   const items: ItemFlow[] = rules.items.filter((i) => !i.tool).map((i) => {
     let stock = count(s.inventory, i.id);
     for (const p of s.placed) for (const st of p.store) if (st.id === i.id) stock += st.n;
@@ -144,8 +147,8 @@ export function majorityOf(p: Placed): string | null {
 }
 
 /** How many people work at the building and how many are wanted; "crew_short" when the missing ones cannot come (everyone has a job). */
-function buildingFlow(s: GameState, rules: Rules, p: Placed, view?: WorldView): BuildingFlow {
-  const core = buildingFlowCore(s, rules, p, view);
+function buildingFlow(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn, view?: WorldView): BuildingFlow {
+  const core = buildingFlowCore(s, rules, p, routeOf, view);
   const def = buildOf(rules, p.build);
   // machines: a warning that does not stop the building (short of power, a jam at its door)
   const warn = core.status === "ok" && !core.why ? powerWhy(s, rules, p) ?? jamWhy(s, rules, p) : null;
@@ -161,7 +164,7 @@ function buildingFlow(s: GameState, rules: Rules, p: Placed, view?: WorldView): 
   return out;
 }
 
-function buildingFlowCore(s: GameState, rules: Rules, p: Placed, view?: WorldView): BuildingFlow {
+function buildingFlowCore(s: GameState, rules: Rules, p: Placed, routeOf: RouteFn, view?: WorldView): BuildingFlow {
   const def = buildOf(rules, p.build);
   const left = def?.extractor && view?.near ? postLeft(s, rules, p, def.extractor, view) : undefined;
   const base = {
@@ -200,7 +203,7 @@ function buildingFlowCore(s: GameState, rules: Rules, p: Placed, view?: WorldVie
   }
   if (def?.workshop) {
     // the workshop says why it stands still (nobody, no path, no carrier, no input, output full)
-    const code = workshopWhy(s, rules, p);
+    const code = workshopWhy(s, rules, p, routeOf);
     return code ? { ...stopped(code), workshop: workshopState(rules, p) } : { ...ok, workshop: workshopState(rules, p) };
   }
   if (def?.role === "school") {
