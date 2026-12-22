@@ -1,0 +1,38 @@
+{
+ "level": "menu",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "sac",
+  "nom": "Ouvrir le sac",
+  "cat": "Gestes",
+  "duree": 0.45,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "rose",
+     "type": "bande",
+     "freq": 1400,
+     "balaye": 1.6,
+     "q": 0.7
+    },
+    "att": 0.12,
+    "fin": 0.2
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 90,
+     "freq": 1800,
+     "taille": 5
+    },
+    "att": 0.1,
+    "fin": 0.2,
+    "gain": -6
+   }
+  ]
+ }
+}

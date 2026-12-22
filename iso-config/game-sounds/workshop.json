@@ -1,0 +1,52 @@
+{
+ "level": "machine",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "atelier",
+  "nom": "Atelier au travail",
+  "cat": "Machines",
+  "duree": 4,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 260,
+     "durete": 0.7
+    },
+    "rep": 0.8,
+    "alea": 0.35,
+    "duree": 0.4
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "type": "bande",
+     "freq": 2400,
+     "q": 1.2
+    },
+    "debut": 0.4,
+    "rep": 0.8,
+    "alea": 0.4,
+    "duree": 0.32,
+    "att": 0.09,
+    "fin": 0.12,
+    "gain": -8
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 90,
+     "poids": 0.15,
+     "corps": 500
+    },
+    "rep": 0.8,
+    "duree": 0.3,
+    "gain": -8
+   }
+  ],
+  "boucle": true
+ }
+}

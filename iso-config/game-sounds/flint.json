@@ -1,0 +1,46 @@
+{
+ "level": "gesture",
+ "variants": 3,
+ "rate": 32000,
+ "recipe": {
+  "format": 1,
+  "id": "silex",
+  "nom": "Tailler le silex",
+  "cat": "Gestes",
+  "duree": 0.35,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 1900,
+     "resonne": 2.2,
+     "durete": 1
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "verre",
+     "freq": 3100,
+     "resonne": 0.12
+    },
+    "gain": -9
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 60,
+     "freq": 4200,
+     "taille": 4,
+     "finir": 1
+    },
+    "debut": 0.03,
+    "dec": 0.06,
+    "gain": -10
+   }
+  ]
+ }
+}

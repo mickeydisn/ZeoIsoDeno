@@ -16,6 +16,7 @@ import type { DomainRoutes } from "./config/routes.ts";
 import type { DomainHandlers } from "./config/store.ts";
 import { MAP_HANDLERS } from "./map/configHandler.ts";
 import { RULES_HANDLERS } from "./rules/configHandler.ts";
+import { SOUND_HANDLERS } from "./sound/configHandler.ts";
 import { VOXEL_BUILDERS } from "./voxel/builders.ts";
 import { VOXEL_HANDLERS } from "./voxel/configHandler.ts";
 import type { DomainId } from "@iso-engine/registry/domains.ts";
@@ -29,6 +30,7 @@ export const CONFIG_HANDLERS: DomainHandlers = {
   ...BUILDING_HANDLERS,
   ...CITY_HANDLERS,
   ...RULES_HANDLERS,
+  ...SOUND_HANDLERS,
 } satisfies Record<DomainId, unknown>;
 
 /** What the pipeline does for each domain that has outputs or checks. */

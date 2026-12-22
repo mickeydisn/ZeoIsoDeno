@@ -1,0 +1,41 @@
+{
+ "level": "ambient",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "tempete",
+  "nom": "Tempête",
+  "cat": "Nature",
+  "duree": 10,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "vent",
+    "p": {
+     "freq": 520,
+     "force": 1,
+     "rafales": 0.6,
+     "siffle": 0.55
+    }
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "brun",
+     "freq": 200
+    },
+    "gain": -2
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "blanc",
+     "type": "haut",
+     "freq": 2500
+    },
+    "gain": -16
+   }
+  ],
+  "boucle": true
+ }
+}
