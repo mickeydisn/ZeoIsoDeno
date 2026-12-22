@@ -49,6 +49,7 @@ const PARTS: Record<string, string> = {
 function where(path: string, doc: unknown): string {
   const m = path.match(/^(items|recipes|harvest|builds|objectives|unlocks|ages)\[(\d+)\](.*)$/);
   if (!m) {
+    if (path.startsWith("phase ")) return `Âge « ${path.slice(6)} »`;
     if (path.startsWith("settings")) return `Réglage « ${path.replace(/^settings\.?/, "") || "réglages"} »`;
     if (path.startsWith("texts.")) return `Texte « ${path.slice(6)} »`;
     return path;
@@ -72,6 +73,8 @@ function why(text: string): string {
   if ((m = text.match(/^unknown build (.*)$/))) return `le bâtiment ${m[1]} n'existe pas.`;
   if ((m = text.match(/^expected a number between (\S+) and (\S+), got (.*?); using .*$/))) return `il faut un nombre entre ${m[1]} et ${m[2]} (il y a ${m[3]}).`;
   if ((m = text.match(/^expected a text, got (.*)$/))) return `il faut un texte (il y a ${m[1]}).`;
+  if ((m = text.match(/^needs "(.*)", which does not exist$/))) return `il dépend de « ${m[1]} », qui n'existe pas.`;
+  if (text === "needs itself (a loop)") return "il dépend de lui-même (une boucle).";
   if (text === "expected a list") return "il faut une liste.";
   if (text === "expected an object") return "il faut un objet { ... }.";
   if (text === "missing") return "il manque.";

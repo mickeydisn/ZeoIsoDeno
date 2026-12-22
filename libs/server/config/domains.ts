@@ -42,7 +42,7 @@ import {
   formatSheet as formatVoxelSheet,
 } from "@iso-engine/asset/voxelEnv/conf.ts";
 import { checkKit, checkLook, formatKit, formatLook } from "@iso-engine/asset/voxelBuilding/conf.ts";
-import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
+import { formatPhase, phaseShape } from "@iso-engine/game/phases.ts";
 import { formatBuildingConfig } from "@iso-engine/generator/building/config/format.ts";
 import type { DomainHandler, DomainHandlers } from "./store.ts";
 
@@ -143,11 +143,11 @@ const city: DomainHandler = {
   locked: ["default"],
 };
 
-/** Game rules: checked and formatted by the engine (@iso-engine/game/rules.ts); a file with a problem is refused. */
+/** Game rules, one file per phase: the shape here; what it says needs the other phases (apps/game-rules/configFiles.ts). */
 const gameRules: DomainHandler = {
   prepare(_name, value) {
-    const { rules, problems } = checkRules(value);
-    return problems.length ? { error: joinErrors(problems) } : { text: formatRules(rules) };
+    const problems = phaseShape(value);
+    return problems.length ? { error: joinErrors(problems) } : { text: formatPhase(value) };
   },
 };
 

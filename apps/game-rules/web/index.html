@@ -11,11 +11,11 @@
 </head>
 <body>
 <!--
-  En-tête : le titre, le bouton Jouer, l'état.
+  En-tête : le titre, l'état.
   Trois colonnes :
   les fichiers et les parties (app.ts: renderFiles, renderSections) |
   le tableau de la partie, ou la chaîne, ou le texte JSON (ui/table.ts, ui/chainView.ts, ui/jsonSection.ts), puis « À corriger » (ui/issues.ts) |
-  la section Fichier (Enregistrer, Jouer), puis la fiche de la ligne choisie (ui/forms.ts).
+  la section Fichier (Enregistrer, Dépend de), puis la fiche de la ligne choisie (ui/forms.ts).
 -->
 <div id="gameRules" class="shell">
   <header class="top">
@@ -31,9 +31,9 @@
   <div class="workspace">
     <aside class="sidebar">
       <details class="insp-sec disclose side-sec" id="secFiles" open>
-        <summary><h2>Fichiers</h2></summary>
+        <summary><h2>Âges</h2></summary>
         <div id="fileList" class="side-list"></div>
-        <p class="help side-help">Chaque fichier est un jeu complet de règles. Le jeu lit « prehistoire ».</p>
+        <p class="help side-help">Un fichier par âge. Un âge ajoute ses objets, ses bâtiments et ses recherches à ceux des âges dont il dépend.</p>
       </details>
       <details class="insp-sec disclose side-sec" id="secSections" open>
         <summary><h2>Parties</h2></summary>
@@ -67,8 +67,8 @@
             <button type="button" class="primary" id="btnSave" disabled title="Écrire le fichier (Ctrl+S)">Enregistrer</button>
           </div>
           <p class="save-msg" id="saveMsg" role="status"></p>
-          <a class="btn play" id="btnPlay" href="/game-world3d/?jeu" target="_blank" rel="noopener" title="Ouvre le jeu dans un autre onglet : il relit les règles à chaque départ">▶ Jouer</a>
-          <p class="help">Enregistre d'abord, puis « Jouer ». Pour tester seul : <span class="mono">deno test -A apps/game-rules/tests/partie_test.ts</span></p>
+          <div class="field"><span>Dépend de</span><div class="checks" id="needsList"></div></div>
+          <p class="help">Pour tester seul : <span class="mono">deno test -A apps/game-rules/tests/partie_test.ts</span></p>
         </div>
       </details>
       <details class="insp-sec disclose" id="secForm" open>

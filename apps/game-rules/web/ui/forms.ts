@@ -56,7 +56,7 @@ function itemForm(ctx: Ctx, r: Row): Form {
 // ---------- recettes ----------
 function recipeForm(ctx: Ctx, r: Row): Form {
   const box = calcBox();
-  const tables = (ctx.doc.builds ?? []).filter((b: Row) => b.role === "table").map((b: Row): [string, string] => [b.id, b.name]);
+  const tables = (ctx.usable.builds ?? []).filter((b: Row) => b.role === "table").map((b: Row): [string, string] => [b.id, b.name]);
   const calc = () => {
     const per = r.seconds > 0 ? (r.out?.n ?? 1) * 60 / r.seconds : 0;
     box.replaceChildren(row("Pièces par minute", `${fr(per)} ${itemName(ctx, r.out?.id)}`), row("Résumé", stackLine(ctx, r.in), " → ", stackLine(ctx, r.out ? [r.out] : [])));
@@ -66,7 +66,7 @@ function recipeForm(ctx: Ctx, r: Row): Form {
     field("Identifiant", textField(ctx, r, "id", { readonly: true }), "Ne change plus après la création."),
     field("Où on la fabrique", selectField(ctx, r, "at", [["hand", "À la main, partout"], ...tables]), "À la main, ou près d'un établi."),
     h("div", { class: "sec" }, "Ingrédients"), stackEditor(ctx, r.in ??= []),
-    h("div", { class: "sec" }, "Résultat"), stackEditor(ctx, [r.out ??= { id: ctx.doc.items?.[0]?.id ?? "", n: 1 }], { single: true }),
+    h("div", { class: "sec" }, "Résultat"), stackEditor(ctx, [r.out ??= { id: ctx.usable.items?.[0]?.id ?? "", n: 1 }], { single: true }),
     field("Temps", numberField(ctx, r, "seconds", { min: 0.1, step: 0.5 }), "En secondes, pour en faire une."),
     h("div", { class: "sec" }, "Calculé"), box, extrasFold(ctx, r, ["id", "name", "at", "in", "out", "seconds"]));
   return { el, calc };
@@ -95,7 +95,7 @@ function buildForm(ctx: Ctx, r: Row): Form {
     parts.push(field("Capacité", numberField(ctx, r, "capacity", { min: 1, optional: true }), "Combien de pièces au total."));
   }
   if (role === "post" || r.extractor) {
-    const x = (r.extractor ??= { item: ctx.doc.items?.[0]?.id ?? "", perMin: 10, need: 4, radius: 5 });
+    const x = (r.extractor ??= { item: ctx.usable.items?.[0]?.id ?? "", perMin: 10, need: 4, radius: 5 });
     parts.push(
       h("div", { class: "sec" }, "Poste : ce qu'il récolte"),
       field("Objet", itemSelect(ctx, String(x.item), (id) => { x.item = id; ctx.changed(); }), "Ce que l'habitant rapporte."),
@@ -120,7 +120,7 @@ function buildForm(ctx: Ctx, r: Row): Form {
   } else if (role === "other" || role === "table") {
     parts.push(h("button", {
       type: "button", class: "add-btn", onclick: () => {
-        const first = ctx.doc.items?.[0]?.id ?? "";
+        const first = ctx.usable.items?.[0]?.id ?? "";
         r.workshop = { in: [{ id: first, n: 1 }], out: [{ id: first, n: 1 }], seconds: 10, inCap: 12, outCap: 12 };
         ctx.rerender();
       },
@@ -154,7 +154,7 @@ function buildForm(ctx: Ctx, r: Row): Form {
 function unlockForm(ctx: Ctx, r: Row): Form {
   const box = calcBox();
   const e = (r.effects ??= {});
-  const builds: Row[] = ctx.doc.builds ?? [];
+  const builds: Row[] = ctx.usable.builds ?? [];
   const checks = h("div", { class: "checks" });
   for (const b of builds) {
     checks.append(checkField(ctx, b.name, (e.builds ?? []).includes(b.id), (on) => {

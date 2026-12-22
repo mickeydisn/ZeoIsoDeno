@@ -1,18 +1,19 @@
 /**
- * Les ressources par biome, sur les VRAIES règles (iso-config/game-rules/prehistoire.json) :
+ * Les ressources par biome, sur les VRAIES règles (iso-config/game-rules/) :
  * argile + charbon -> briques, lin -> toile, résine + charbon -> goudron, la pierre du sol à la main
  * et par un ramasseur de pierres. Les mondes sont de petits champs de cases posés à la main.
  */
 import { assert, assertEquals } from "@std/assert";
-import { add } from "../inventory.ts";
-import { flows } from "../flows.ts";
-import { checkRules, harvestRuleFor } from "../rules.ts";
-import { newGame, reduce } from "../state.ts";
-import type { Action, GameState, Rules, WorldView } from "../types.ts";
+import { add } from "@iso-engine/game/inventory.ts";
+import { readGameText } from "../../../libs/server/gameRules.ts";
+import { flows } from "@iso-engine/game/flows.ts";
+import { checkRules, harvestRuleFor } from "@iso-engine/game/rules.ts";
+import { newGame, reduce } from "@iso-engine/game/state.ts";
+import type { Action, GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
 
 // ---------- les vraies règles, avec des habitants qui arrivent vite ----------
 
-const raw = JSON.parse(Deno.readTextFileSync(new URL("../../../../iso-config/game-rules/prehistoire.json", import.meta.url)));
+const raw = JSON.parse(await readGameText());
 raw.settings.arrivalFirst = 2;
 raw.settings.arrivalEvery = 2;
 const checked = checkRules(raw);

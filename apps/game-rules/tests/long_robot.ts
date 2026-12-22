@@ -15,7 +15,7 @@ import { count } from "@iso-engine/game/inventory.ts";
 import { Bot, type Plant } from "./bot.ts";
 import { playFirstGame } from "./game1.ts";
 import { buildWhenReady, playAge2 } from "./game2.ts";
-import { CONFIG_DIR, readRules } from "../configFiles.ts";
+import { readGameText } from "../../../libs/server/gameRules.ts";
 
 const mins = (t: number) => (t / 60).toFixed(1);
 const LIMIT = { seconds: Infinity }; // the end of the game the robot plays (set from the argument)
@@ -174,7 +174,7 @@ function watchReserves(bot: Bot) {
 
 async function main() {
   LIMIT.seconds = Number(Deno.args.find((a) => !a.startsWith("--")) ?? 240) * 60;
-  const { rules, problems } = checkRules(JSON.parse((await readRules(CONFIG_DIR)).prehistoire));
+  const { rules, problems } = checkRules(JSON.parse(await readGameText()));
   if (problems.length) throw new Error(JSON.stringify(problems));
   const bot = playFirstGame(rules);
   addPatches(bot);

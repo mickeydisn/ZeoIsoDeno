@@ -3,10 +3,10 @@ import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { playFirstGame } from "./game1.ts";
 import { playAge2 } from "./game2.ts";
-import { CONFIG_DIR, readRules } from "../configFiles.ts";
+import { readGameText } from "../../../libs/server/gameRules.ts";
 
 Deno.test("nourriture : arbre sauvage coupé pour de bon, graines après recherche, pépinière, arbre planté qui repousse", async () => {
-  const { rules, problems } = checkRules(JSON.parse((await readRules(CONFIG_DIR)).prehistoire));
+  const { rules, problems } = checkRules(JSON.parse(await readGameText()));
   assertEquals(problems, []);
   const bot = playFirstGame(rules);
   const wild = bot.plants.filter((p) => p.sheet === "VoxTree" && p.label.startsWith("vox_tree_oak")).map((p) => `${p.x},${p.y}`);

@@ -9,10 +9,10 @@ import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { flows } from "@iso-engine/game/flows.ts";
 import { playFirstGame } from "./game1.ts";
-import { CONFIG_DIR, readRules } from "../configFiles.ts";
+import { readGameText } from "../../../libs/server/gameRules.ts";
 
 async function realRules() {
-  const text = (await readRules(CONFIG_DIR)).prehistoire;
+  const text = await readGameText();
   const { rules, problems } = checkRules(JSON.parse(text));
   assertEquals(problems, []);
   return rules;

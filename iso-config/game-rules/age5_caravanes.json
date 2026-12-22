@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "description": "Âge 5 : les caravanes. Ajoute seulement ce qui arrive à cet âge.",
+  "needs": ["age4_cite"],
+  "ages": [
+    {
+      "id": 5,
+      "name": "Âge 5 : les caravanes",
+      "text": "Depuis l'observatoire, on voit des feux au loin : d'autres gens."
+    }
+  ]
+}

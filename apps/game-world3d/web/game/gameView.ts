@@ -44,7 +44,6 @@ import { TutorialView } from "./tutorialView.ts";
 import { cellsAt, modelOf, Works } from "./works.ts";
 
 const RULES_API = "/game-rules/api/state";
-const RULES_FILE = "prehistoire";
 /** The tooltip comes after the pointer rested on a plant this long (seconds). */
 const TIP_DELAY = 0.4;
 const GOLD = 0xffd36b, RED = 0xff7a6b, WHITE = 0xffffff, ACCENT = 0xf2a33a;
@@ -159,8 +158,8 @@ export class GameView {
   /** Reads and checks the rules file; without it there is no game (the free view still works). */
   private async loadRules(): Promise<void> {
     try {
-      const { rules } = await fetchJson<{ rules: Record<string, string> }>(RULES_API, { cache: "no-store" });
-      const r = checkRules(JSON.parse(rules[RULES_FILE]));
+      const { game } = await fetchJson<{ game: string }>(RULES_API, { cache: "no-store" });
+      const r = checkRules(JSON.parse(game));
       if (r.problems.length) console.warn("Game rules:", r.problems);
       this.rules = r.rules;
       this.baseRules = structuredClone(r.rules);

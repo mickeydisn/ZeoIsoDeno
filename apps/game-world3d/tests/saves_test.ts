@@ -1,11 +1,12 @@
 /** Autosaves in 3 rotating slots, game files refused or loaded, on the real rules with a fake store. */
+import { readGameText } from "../../../libs/server/gameRules.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { serialize } from "@iso-engine/game/save.ts";
 import { GameSession, saveKey, type Store } from "../web/game/session.ts";
 import { AUTO_EVERY, autoKey, checkSave, fileName, listAuto, writeAuto } from "../web/game/saves.ts";
 
-const json = await Deno.readTextFile(new URL("../../../iso-config/game-rules/prehistoire.json", import.meta.url));
+const json = await readGameText();
 const { rules } = checkRules(JSON.parse(json));
 
 function fakeStore(room = Infinity): Store & { data: Map<string, string> } {

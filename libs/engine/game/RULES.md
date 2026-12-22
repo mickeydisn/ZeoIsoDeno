@@ -2,7 +2,7 @@
 
 The game is a pure function: `reduce(state, action, rules) -> { state, events }`. Nothing here reads the DOM,
 the disk or the clock, so the same actions always play the same game. Each rule below is a number or a text of
-`iso-config/game-rules/prehistoire.json` (never in the code), checked by `rules.ts`, and watched by a test.
+`iso-config/game-rules/` (one file per age, put together by `phases.ts`; never in the code), checked by `rules.ts`, and watched by a test.
 
 | N | Rule | Where | Test |
 |---|---|---|---|

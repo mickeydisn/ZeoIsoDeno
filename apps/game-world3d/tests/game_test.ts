@@ -4,6 +4,7 @@
  *
  *   deno test -A apps/game-world3d/tests/game_test.ts
  */
+import { readGameText } from "../../../libs/server/gameRules.ts";
 import { assert, assertEquals, assertAlmostEquals } from "@std/assert";
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
 import { count } from "@iso-engine/game/inventory.ts";
@@ -13,7 +14,7 @@ import { distanceFor } from "../web/game/topview.ts";
 import { kindOf, plantName } from "../web/game/names.ts";
 import { GameSession, saveKey, type Store } from "../web/game/session.ts";
 
-const text = await Deno.readTextFile(new URL("../../../iso-config/game-rules/prehistoire.json", import.meta.url));
+const text = await readGameText();
 const { rules, problems } = checkRules(JSON.parse(text));
 
 function fakeStore(): Store & { data: Map<string, string> } {
@@ -21,9 +22,9 @@ function fakeStore(): Store & { data: Map<string, string> } {
   return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v), removeItem: (k) => void data.delete(k) };
 }
 
-Deno.test("rules file with the screen's texts: 0 problem, stable text", () => {
+Deno.test("rules file with the screen's texts: 0 problem, nothing lost", () => {
   assertEquals(problems, []);
-  assertEquals(formatRules(rules), text.replace(/\r\n/g, "\n"));
+  assertEquals(checkRules(JSON.parse(formatRules(rules))).rules, rules);
   for (const code of ["ui_bag", "ui_gain", "ui_new_game", "plant_tree", "act_wood", "ui_too_far"]) assert(code in rules.texts, code);
 });
 

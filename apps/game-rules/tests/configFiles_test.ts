@@ -109,6 +109,24 @@ Deno.test("409 si la rev a changé ; création ?new=1 ; 409 si le fichier existe
   assertEquals((await t.call("/configs/copie")).status, 404);
 });
 
+Deno.test("un âge qui dépend d'un autre : accepté, mais l'inverse et la suppression sont refusés", async () => {
+  await using t = await sandbox();
+  const got = await t.call("/configs/essai");
+  const next = { version: 1, needs: ["essai"], items: [{ id: "perle", name: "Perle", stack: 20 }] };
+  assertEquals((await t.put("suite", next, undefined, "?new=1")).status, 200);
+  assertStringIncludes((await t.call("/state")).body.game, "perle");
+  // le premier âge ne peut pas se servir d'un objet du suivant
+  const v = structuredClone(got.body.value);
+  v.builds[2].cost = [{ id: "perle", n: 1 }];
+  const early = await t.put("essai", v, got.body.rev);
+  assertEquals(early.status, 400);
+  assertStringIncludes(early.body.error, "(essai)");
+  // une boucle, un âge absent, et effacer un âge dont un autre dépend
+  assertStringIncludes((await t.put("essai", { ...got.body.value, needs: ["suite"] }, got.body.rev)).body.error, "boucle");
+  assertStringIncludes((await t.put("suite", { ...next, needs: ["rien"] })).body.error, "« rien »");
+  assertEquals((await t.call("/configs/essai", { method: "DELETE" })).status, 400);
+});
+
 Deno.test("frenchProblem et lostFields", () => {
   const doc = { builds: [{ id: "a", name: "Un poste" }] };
   assertEquals(frenchProblem('builds[0].cost[1]: unknown item "x"', doc), "Bâtiment « Un poste » (n° 1), coût ligne 2 : l'objet « x » n'existe pas (regarde la liste des objets).");

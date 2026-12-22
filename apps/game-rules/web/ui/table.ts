@@ -21,7 +21,7 @@ const COLUMNS: Partial<Record<SectionId, Col[]>> = {
   ],
   recipes: [
     { title: "Recette", cell: (r) => nameCell(r.out?.id)(r) },
-    { title: "Où", cell: (r, c) => (r.at === "hand" ? "à la main" : c.doc.builds?.find((b: Row) => b.id === r.at)?.name ?? r.at) },
+    { title: "Où", cell: (r, c) => (r.at === "hand" ? "à la main" : c.usable.builds?.find((b: Row) => b.id === r.at)?.name ?? r.at) },
     { title: "Ingrédients → résultat", cell: (r, c) => h("span", { class: "flow" }, stackLine(c, r.in), " → ", stackLine(c, r.out ? [r.out] : [])) },
     { title: "Secondes", cell: (r) => num(r.seconds) },
     { title: "Par minute", cell: (r) => (r.seconds > 0 ? fr((r.out?.n ?? 1) * 60 / r.seconds) : "—") },

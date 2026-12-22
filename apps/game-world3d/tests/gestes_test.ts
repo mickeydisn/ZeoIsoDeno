@@ -4,6 +4,7 @@
  *
  *   deno test -A apps/game-world3d/tests/gestes_test.ts
  */
+import { readGameText } from "../../../libs/server/gameRules.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { count } from "@iso-engine/game/inventory.ts";
@@ -18,7 +19,7 @@ import { clickAmount, sortBag, tabOf, useCode } from "../web/game/bagLogic.ts";
 import { chainOf, isNextAge, questsOf } from "../web/game/quests.ts";
 import { History, HISTORY_SIZE, type Piece } from "../web/game/undo.ts";
 
-const text = await Deno.readTextFile(new URL("../../../iso-config/game-rules/prehistoire.json", import.meta.url));
+const text = await readGameText();
 const { rules } = checkRules(JSON.parse(text));
 const say = (code: string, vars?: Record<string, string | number>) => rules.texts[code]?.replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? "")) ?? code;
 

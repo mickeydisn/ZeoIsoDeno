@@ -8,7 +8,7 @@ Read `AGENT.md` of this folder first: it describes the world viewer itself.
 ## The idea in one picture
 
 ```
-iso-config/game-rules/prehistoire.json     every number and every text of the game (one file)
+iso-config/game-rules/age*.json            every number and every text of the game (one file per age; `needs` says which ages it is built on)
         │ read, checked by
 libs/engine/game/                          the rules: pure TypeScript, no DOM, no Deno, no three
         │ state = reduce(state, action)    the ONLY way the state changes
@@ -26,7 +26,7 @@ mounted like the others).
 | Place | What |
 | --- | --- |
 | `libs/engine/game/` | The rules. `state.ts` (`newGame`, `reduce`: pure, the state given is never changed), `rules.ts` (read and check the rules file), `workers.ts`, `workshops.ts`, `porters.ts`, `jobs.ts` (the citizens at work), `graph.ts` (buildings are nodes, path tiles are links: no path, no work), `flows.ts` (what each item and building makes per minute, and why something stands still), `chain.ts` (the production chain for the editor), `objectives.ts`, `inventory.ts`, `save.ts`. Tests in `tests/`. See `libs/engine/game/RULES.md`. |
-| `iso-config/game-rules/prehistoire.json` | The rules file: items, recipes, buildings, researches, settings, all texts (French). |
+| `iso-config/game-rules/age*.json` | The rules, one file per age (settings and texts in age 1): items, recipes, buildings, researches, settings, all texts (French). |
 | `apps/game-rules/` | The editor of that file (`serve.ts`, `configFiles.ts`, `web/`), and the tests that play a whole game with a robot (`tests/bot.ts`, `tests/game1.ts`). |
 | `apps/game-world3d/web/game/` | The game page: `gameView.ts` (entry: frame loop, mouse and keys, building and path tools), `session.ts` (clock, save, new game), `works.ts` (draws buildings, citizens, ghost and paths in 3D), `hud.ts` and the windows (`bagWindow.ts`, `researchWindow.ts`, `journal.ts`, `flowsPanel.ts`), `menus.ts` (title, pause, settings), `settings.ts` (the keys and options), `aim.ts` (pure aiming), `tutorial*.ts`. |
 | `apps/game-world3d/web/placeable*.ts` | The buildings the player can place: `placeableData.ts` is the source; `tools/write-configs.ts` writes it into `iso-config/batiments-posables/` in your formats. |

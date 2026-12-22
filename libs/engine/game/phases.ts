@@ -1,0 +1,132 @@
+/**
+ * The rules, one file per phase of the game (iso-config/game-rules/age1_prehistoire.json, ...).
+ *
+ *   { version, description, needs: ["age1_prehistoire"], ages, items, recipes, harvest, builds, ... }
+ *
+ * `needs`: the phases this one is built on. A phase holds only what it adds; it may use what the
+ * phases it needs define, never what a later one does. An entry with the id of an earlier one
+ * completes it: the fields it gives replace the old ones (`{ "id": "m_school", "next": "m_bridge" }`).
+ *
+ *   mergePhases(files) -> { value, order, problems }   value: one whole rules file, for checkRules
+ *   checkPhases(files) -> { problems, phase, value }   every phase valid with only the phases it needs
+ *   formatPhase(value) -> the stable JSON text of one file
+ * Pure: the editor, the server and the tests share it.
+ */
+import { checkRules, pretty, RULES_KEYS } from "./rules.ts";
+
+type Obj = Record<string, unknown>;
+export type PhaseFiles = Record<string, unknown>;
+
+/** The lists of a rules file whose entries have a key. */
+export const PHASE_LISTS = ["ages", "items", "recipes", "harvest", "builds", "objectives", "unlocks", "orders"] as const;
+/** The objects of a rules file, completed field by field. */
+const PHASE_OBJECTS = ["settings", "texts", "start"] as const;
+const FILE_KEYS: readonly string[] = ["version", "description", "needs", ...RULES_KEYS.filter((k) => k !== "version" && k !== "description")];
+
+const isObject = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
+
+export const needsOf = (file: unknown): string[] =>
+  isObject(file) && Array.isArray(file.needs) ? file.needs.filter((n): n is string => typeof n === "string") : [];
+
+/** What makes an entry the same one in two phases: its id, or the plant for a harvest rule. */
+export const entryKey = (list: string, e: unknown): string =>
+  !isObject(e) ? "" : list === "harvest" ? `${e.sheet}/${e.label ?? ""}` : String(e.id);
+
+/** The shape of one file, alone. What it says is checked by checkPhases. */
+export function phaseShape(file: unknown): string[] {
+  if (!isObject(file)) return ["file: not a JSON object"];
+  const bad = Object.keys(file).filter((k) => !FILE_KEYS.includes(k)).map((k) => `${k}: unknown field`);
+  if (file.needs !== undefined && needsOf(file).length !== (file.needs as unknown[]).length) bad.push("needs: expected a list of phase names");
+  for (const l of PHASE_LISTS) {
+    if (file[l] === undefined) continue;
+    if (!Array.isArray(file[l])) {
+      bad.push(`${l}: expected a list`);
+      continue;
+    }
+    const seen = new Set<string>();
+    for (const e of file[l]) {
+      const key = entryKey(l, e);
+      if (seen.has(key)) bad.push(`${l}: "${key}" twice`);
+      seen.add(key);
+    }
+  }
+  for (const o of PHASE_OBJECTS) if (file[o] !== undefined && !isObject(file[o])) bad.push(`${o}: expected an object`);
+  return bad;
+}
+
+/** The names, each after the phases it needs. */
+export function phaseOrder(files: PhaseFiles): { order: string[]; problems: string[] } {
+  const order: string[] = [], problems: string[] = [], state = new Map<string, "open" | "done">();
+  const visit = (name: string) => {
+    if (state.get(name) === "done") return;
+    if (state.get(name) === "open") return void problems.push(`phase ${name}: needs itself (a loop)`);
+    state.set(name, "open");
+    for (const n of needsOf(files[name])) {
+      if (n in files) visit(n);
+      else problems.push(`phase ${name}: needs "${n}", which does not exist`);
+    }
+    state.set(name, "done");
+    order.push(name);
+  };
+  Object.keys(files).sort().forEach(visit);
+  return { order, problems };
+}
+
+/** The phases `name` is built on (all of them, itself included). */
+export function phaseClosure(files: PhaseFiles, name: string): PhaseFiles {
+  const out: PhaseFiles = {};
+  const add = (n: string) => {
+    if (n in out || !(n in files)) return;
+    out[n] = files[n];
+    needsOf(files[n]).forEach(add);
+  };
+  add(name);
+  return out;
+}
+
+/** All the phases as one rules file, in the order of `needs`. */
+export function mergePhases(files: PhaseFiles): { value: Obj; order: string[]; problems: string[] } {
+  const { order, problems } = phaseOrder(files);
+  const value: Obj = {};
+  for (const name of order) {
+    const file = files[name];
+    problems.push(...phaseShape(file).map((p) => `phase ${name}: ${p}`));
+    if (!isObject(file)) continue;
+    for (const k of ["version", "description", "age"]) value[k] ??= file[k];
+    for (const l of PHASE_LISTS) {
+      if (!Array.isArray(file[l])) continue;
+      const list = (value[l] ??= []) as unknown[];
+      const at = new Map(list.map((e, i) => [entryKey(l, e), i]));
+      for (const e of file[l]) {
+        const i = at.get(entryKey(l, e));
+        if (i === undefined) list.push(structuredClone(e));
+        else list[i] = { ...list[i] as Obj, ...structuredClone(e) as Obj };
+      }
+    }
+    for (const o of PHASE_OBJECTS) if (isObject(file[o])) value[o] = { ...value[o] as Obj, ...structuredClone(file[o]) };
+  }
+  for (const k of Object.keys(value)) if (value[k] === undefined) delete value[k];
+  return { value, order, problems };
+}
+
+/**
+ * The problems of the first phase that has some, checked with only the phases it needs (so using
+ * something of a later one is a problem), then of all of them together (`phase` is "").
+ * `value`: the rules the paths of the problems speak of (`builds[3].cost`).
+ */
+export function checkPhases(files: PhaseFiles): { problems: string[]; phase: string; value: Obj } {
+  const all = mergePhases(files);
+  if (all.problems.length) return { problems: all.problems, phase: "", value: all.value };
+  for (const phase of all.order) {
+    const { value } = mergePhases(phaseClosure(files, phase));
+    const { problems } = checkRules(value);
+    if (problems.length) return { problems, phase, value };
+  }
+  return { problems: checkRules(all.value).problems, phase: "", value: all.value };
+}
+
+export function formatPhase(file: unknown): string {
+  const src = file as Obj;
+  const keys = FILE_KEYS.filter((k) => src[k] !== undefined);
+  return `{\n${keys.map((k) => `  ${JSON.stringify(k)}: ${pretty(src[k], "  ")}`).join(",\n")}\n}\n`;
+}

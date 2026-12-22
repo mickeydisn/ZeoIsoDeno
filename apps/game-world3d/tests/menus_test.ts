@@ -4,6 +4,7 @@
  *
  *   deno test -A apps/game-world3d/tests/menus_test.ts
  */
+import { readGameText } from "../../../libs/server/gameRules.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { say } from "@iso-engine/game/rules.ts";
@@ -18,7 +19,7 @@ import { cardStatus, layoutTree, opensNext, runningProgress, unlockedBy } from "
 import { foundIds, markFound } from "../web/game/livre.ts";
 import { TROUVAILLES } from "../web/game/livreDonnees.ts";
 
-const text = await Deno.readTextFile(new URL("../../../iso-config/game-rules/prehistoire.json", import.meta.url));
+const text = await readGameText();
 const { rules } = checkRules(JSON.parse(text));
 
 function store(): SettingsStore & { data: Map<string, string> } {

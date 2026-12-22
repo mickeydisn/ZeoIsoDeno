@@ -12,7 +12,7 @@ import { assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { serialize } from "@iso-engine/game/save.ts";
 import { playFirstGame } from "./game1.ts";
-import { CONFIG_DIR, readRules } from "../configFiles.ts";
+import { readGameText } from "../../../libs/server/gameRules.ts";
 
 const FIXTURE = new URL("./fixtures/replay.hash", import.meta.url);
 
@@ -23,7 +23,7 @@ async function sha256(text: string): Promise<string> {
 }
 
 Deno.test("replay: the first game ends in the same state as the one kept", async () => {
-  const text = (await readRules(CONFIG_DIR)).prehistoire;
+  const text = await readGameText();
   const { rules, problems } = checkRules(JSON.parse(text));
   assertEquals(problems, []);
   const bot = playFirstGame(rules);

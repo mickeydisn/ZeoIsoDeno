@@ -7,7 +7,7 @@ import { iconImg } from "./itemIcons.ts";
 
 /** Une liste déroulante d'objets. Un objet inconnu du fichier reste choisi, marqué « inconnu ». */
 export function itemSelect(ctx: Ctx, value: string, onPick: (id: string) => void): HTMLSelectElement {
-  const ids = ctx.doc.items?.map((i: Row) => i.id) ?? [];
+  const ids = ctx.usable.items?.map((i: Row) => i.id) ?? [];
   const sel = h("select", { "aria-label": "Objet" });
   const opts = ids.includes(value) ? ids : [...ids, value];
   for (const id of opts) {
@@ -53,7 +53,7 @@ export function stackEditor(ctx: Ctx, list: Row[], opts: { addLabel?: string; si
   if (!opts.single) {
     box.append(h("button", {
       type: "button", class: "add-btn", onclick: () => {
-        const first = ctx.doc.items?.[0]?.id ?? "";
+        const first = ctx.usable.items?.[0]?.id ?? "";
         list.push({ id: first, n: 1 });
         ctx.rerender();
       },

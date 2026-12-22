@@ -9,9 +9,9 @@ import { count } from "@iso-engine/game/inventory.ts";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame, reduce } from "@iso-engine/game/state.ts";
 import { holds } from "@iso-engine/game/objectives.ts";
-import { CONFIG_DIR, readRules } from "../configFiles.ts";
+import { readGameText } from "../../../libs/server/gameRules.ts";
 
-const { rules: R } = checkRules(JSON.parse((await readRules(CONFIG_DIR)).prehistoire));
+const { rules: R } = checkRules(JSON.parse(await readGameText()));
 
 Deno.test("capsule : un nouveau départ a la capsule, un sac vide, aucun bâtiment, aucun outil", () => {
   const s = newGame(R, { seed: 1, start: { x: 0, y: 0 }, wreck: true });

@@ -1,3 +1,4 @@
+import { readGameText } from "../../../libs/server/gameRules.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { GameSession, saveKey } from "../web/game/session.ts";
@@ -5,7 +6,7 @@ import { FREE_PREFIX, freeRules, freeStore, giveItem, unlockAll, welcome, finish
 import { modelOf } from "../web/game/works.ts";
 import type { WorldView } from "@iso-engine/game/types.ts";
 
-const text = await Deno.readTextFile(new URL("../../../iso-config/game-rules/prehistoire.json", import.meta.url));
+const text = await readGameText();
 const { rules } = checkRules(JSON.parse(text));
 
 const memory = () => {

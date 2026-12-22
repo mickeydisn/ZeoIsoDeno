@@ -32,6 +32,9 @@ import {
 
 export const RULES_VERSION = 1;
 
+/** The fields of a rules file, in the order they are written. */
+export const RULES_KEYS = ["version", "description", "age", "ages", "settings", "items", "recipes", "harvest", "builds", "objectives", "unlocks", "orders", "texts", "start"] as const;
+
 /** Every code the game can show, so a file that forgets one is reported. */
 export const REQUIRED_TEXTS: readonly string[] = [
   // refusals
@@ -843,7 +846,7 @@ export function say(rules: Rules, code: string, vars: Record<string, string | nu
 // ---------- format ----------
 
 /** One line when it is short enough, else one entry per line. */
-function pretty(v: unknown, indent = ""): string {
+export function pretty(v: unknown, indent = ""): string {
   const flat = inline(v);
   if (flat.length + indent.length <= 100 || v === null || typeof v !== "object") return flat;
   const pad = indent + "  ";

@@ -1,5 +1,5 @@
 /**
- * L'arbre sur les VRAIES règles (iso-config/game-rules/prehistoire.json) : la halle mène à l'âge 3,
+ * L'arbre sur les VRAIES règles (iso-config/game-rules/) : la halle mène à l'âge 3,
  * le beffroi à l'âge 4, les bâtiments attendent leur recherche, les minerais attendent leur découverte,
  * le fichier reste exactement celui que formatRules écrit, et le jeu n'a pas d'avertissement d'équilibre grave.
  *
@@ -11,9 +11,9 @@ import { add, count } from "@iso-engine/game/inventory.ts";
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
 import { availableBuilds, newGame, reduce } from "@iso-engine/game/state.ts";
 import type { Action, GameState, Rules } from "@iso-engine/game/types.ts";
-import { CONFIG_DIR, readRules } from "../configFiles.ts";
+import { readGameText } from "../../../libs/server/gameRules.ts";
 
-const text = (await readRules(CONFIG_DIR)).prehistoire;
+const text = await readGameText();
 const { rules: R, problems } = checkRules(JSON.parse(text));
 
 const sim = (s: GameState, a: Action, rules: Rules = R) => reduce(s, a, rules);
@@ -40,9 +40,9 @@ function withBuilt(s: GameState, build: string, x: number, y: number): GameState
   return { ...s, placed: [...s.placed, q] };
 }
 
-Deno.test("fichier : aucun problème, texte exactement celui de formatRules, aucun avertissement sur un objet sans usage ou un coût impossible", () => {
+Deno.test("fichier : aucun problème, rien de perdu par formatRules, aucun avertissement sur un objet sans usage ou un coût impossible", () => {
   assertEquals(problems, []);
-  assertEquals(formatRules(R), text.replace(/\r\n/g, "\n"));
+  assertEquals(checkRules(JSON.parse(formatRules(R))).rules, R);
   const bad = balanceIssues(R).filter((i) => !["post_faible"].includes(i.code));
   assertEquals(bad.map((i) => `${i.code} ${i.id}`), []);
 });

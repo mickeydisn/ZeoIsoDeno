@@ -6,7 +6,9 @@ import type { Doc, SectionId, ServerState } from "../types.ts";
 export interface Ctx {
   /** Le JSON du fichier. Les morceaux le modifient en place, champ par champ : un champ inconnu reste. */
   doc: Doc;
-  /** Le même fichier lu par checkRules (avec les valeurs par défaut) : sert aux noms et aux calculs. */
+  /** Ce que cet âge a le droit d'utiliser : lui et les âges dont il dépend, mis ensemble. */
+  usable: Doc;
+  /** Tout le jeu lu par checkRules (avec les valeurs par défaut) : sert aux noms et aux calculs. */
   rules: Rules;
   chain: ChainResult;
   server: ServerState;

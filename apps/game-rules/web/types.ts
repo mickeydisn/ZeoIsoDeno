@@ -5,6 +5,7 @@ export type Doc = Record<string, any>;
 export type Row = Record<string, any>;
 
 export interface ServerState {
+  /** Un fichier par âge. */
   rules: Record<string, string>;
   /** Les noms du domaine generator-building. */
   buildings: string[];

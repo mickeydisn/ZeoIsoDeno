@@ -1,13 +1,14 @@
 /**
- * Les règles du jeu : les fichiers JSON de iso-config/game-rules/ (format : @iso-engine/game/rules.ts).
+ * Les règles du jeu : un fichier JSON par âge dans iso-config/game-rules/ (format : @iso-engine/game/phases.ts).
  *
- *   GET    /game-rules/api/state          -> { rules: { nom: texte }, buildings: [nom], looks: [nom] }
+ *   GET    /game-rules/api/state          -> { game: texte, rules: { nom: texte }, buildings: [nom], looks: [nom] }
  *                                            (buildings, looks : les bâtiments posables du jeu d'abord, puis ceux des éditeurs)
  *   GET    /game-rules/api/configs/:nom   -> { name, rev, value, problems }   (ETag : la rev)
  *   PUT    /game-rules/api/configs/:nom   -> corps : le JSON ; `?new=1` crée (409 s'il existe)
  *   DELETE /game-rules/api/configs/:nom
  *
- * `rules` (texte de chaque fichier) est lu par le jeu au démarrage : ne pas changer ce champ.
+ * `game` (tous les âges mis ensemble, dans l'ordre de `needs`) est lu par le jeu au démarrage : ne pas changer ce champ.
+ * Un âge est toujours contrôlé avec les autres : ce qui manquerait à un âge qui en dépend est refusé.
  * Écrire passe par le magasin de configs (domaine « game-rules ») : un fichier faux est refusé.
  * Avant lui, la route refuse en français (objet inconnu...) et refuse un champ que le code ne connaît
  * pas (le magasin l'effacerait sans rien dire).
@@ -15,16 +16,15 @@
 import type { Context, Router } from "https://deno.land/x/oak/mod.ts";
 import { pathFrom } from "../../libs/server/webApp.ts";
 import { fail } from "../../libs/server/files.ts";
-import { GAME_RULES_CONF_DIR } from "@iso-engine/config/paths.ts";
-import { CONFIG_NAME } from "@iso-engine/config/pipeline.ts";
 import { checkRules, formatRules } from "@iso-engine/game/rules.ts";
+import { checkPhases, type PhaseFiles } from "@iso-engine/game/phases.ts";
+import { gameText } from "../../libs/server/gameRules.ts";
 import { configStore } from "../../libs/server/config/index.ts";
 import { answerStoreError, nameParam, writerOf } from "../../libs/server/config/http.ts";
 import { ConfigError, type ConfigStore } from "../../libs/server/config/store.ts";
 import { frenchProblem, lostFields } from "./problemsFr.ts";
 
 export const GAME_RULES_API = "/game-rules/api";
-export const CONFIG_DIR = pathFrom(import.meta.url, `../../${GAME_RULES_CONF_DIR}`);
 /** Les bâtiments posables du jeu (plans et aspects), qui ne sont pas encore un domaine du magasin. */
 export const POSABLES_DIR = pathFrom(import.meta.url, "../../iso-config/batiments-posables");
 
@@ -39,37 +39,27 @@ export async function jsonNames(dir: string): Promise<string[]> {
   return names;
 }
 
-/** Every rules file as text, by name (no .json). An absent folder gives an empty list. */
-export async function readRules(dir = CONFIG_DIR): Promise<Record<string, string>> {
-  const names: string[] = [];
-  try {
-    for await (const e of Deno.readDir(dir)) {
-      if (e.isFile && e.name.endsWith(".json") && CONFIG_NAME.test(e.name.slice(0, -5))) names.push(e.name.slice(0, -5));
-    }
-  } catch (e) {
-    if (!(e instanceof Deno.errors.NotFound)) throw e;
-  }
-  names.sort();
-  const out: Record<string, string> = {};
-  for (const name of names) out[name] = await Deno.readTextFile(`${dir}/${name}.json`);
-  return out;
-}
-
-/** Le contrôle avant d'écrire : les problèmes en français, puis les champs qui seraient perdus. */
-export function checkBeforeWrite(body: unknown): void {
-  const { rules, problems } = checkRules(body);
+/** Refuse un ensemble d'âges qui ne tient pas : les problèmes en français, puis les champs qui seraient perdus. */
+export function checkBeforeWrite(files: PhaseFiles): void {
+  const { problems, phase, value } = checkPhases(files);
   if (problems.length) {
-    const lines = problems.slice(0, 6).map((p) => frenchProblem(p, body));
+    const lines = problems.slice(0, 6).map((p) => frenchProblem(p, value));
     const more = problems.length > 6 ? ` (et ${problems.length - 6} autres)` : "";
-    throw new ConfigError(400, `Enregistrement refusé. ${lines.join(" ")}${more}`);
+    throw new ConfigError(400, `Enregistrement refusé${phase ? ` (${phase})` : ""}. ${lines.join(" ")}${more}`);
   }
-  const lost = lostFields(body, JSON.parse(formatRules(rules)));
+  const lost = lostFields(value, JSON.parse(formatRules(checkRules(value).rules)));
   if (lost.length) {
     throw new ConfigError(
       400,
       `Enregistrement refusé : le jeu ne connaît pas encore ces champs et les effacerait : ${lost.slice(0, 6).join(", ")}${lost.length > 6 ? "…" : ""}.`,
     );
   }
+}
+
+/** Tous les âges, lus par le magasin. */
+async function readPhases(store: ConfigStore): Promise<PhaseFiles> {
+  const { entries } = await store.readAll("game-rules");
+  return Object.fromEntries(entries.map((e) => [e.name, e.value]));
 }
 
 const ifMatch = (ctx: Context): string | undefined => ctx.request.headers.get("If-Match")?.replace(/^W\/|"/g, "") || undefined;
@@ -89,15 +79,8 @@ export function addGameRulesRoutes(router: Router, store: ConfigStore = configSt
     ]);
     const merge = (a: string[], b: string[]) => [...new Set([...b.sort(), ...a])];
     const buildings = merge(b1, b2), looks = merge(l1, l2);
-    // `rules` : le texte de chaque fichier, tel que le jeu le lit (dans le magasin, donc dans son dossier)
-    const rules: Record<string, string> = store === configStore ? await readRules() : {};
-    if (store !== configStore) {
-      for (const name of await store.list("game-rules")) {
-        const e = await store.read("game-rules", name);
-        if (e) rules[name] = JSON.stringify(e.value, null, 2);
-      }
-    }
-    ctx.response.body = { rules, buildings, looks };
+    const rules = Object.fromEntries(Object.entries(await readPhases(store)).map(([n, v]) => [n, JSON.stringify(v)]));
+    ctx.response.body = { game: gameText(rules), rules, buildings, looks };
   });
 
   router.get(`${GAME_RULES_API}/configs/:name`, async (ctx) => {
@@ -106,8 +89,8 @@ export function addGameRulesRoutes(router: Router, store: ConfigStore = configSt
     const entry = await store.read("game-rules", name);
     if (!entry) return fail(ctx, 404, `${name}.json introuvable`);
     ctx.response.headers.set("ETag", `"${entry.rev}"`);
-    const { problems } = checkRules(entry.value);
-    ctx.response.body = { name, rev: entry.rev, value: entry.value, problems: problems.map((p) => frenchProblem(p, entry.value)) };
+    const { problems, value } = checkPhases(await readPhases(store));
+    ctx.response.body = { name, rev: entry.rev, value: entry.value, problems: problems.map((p) => frenchProblem(p, value)) };
   });
 
   router.put(`${GAME_RULES_API}/configs/:name`, async (ctx) => {
@@ -120,7 +103,7 @@ export function addGameRulesRoutes(router: Router, store: ConfigStore = configSt
       } catch (e) {
         throw new ConfigError(400, `JSON illisible : ${(e as Error).message}`);
       }
-      checkBeforeWrite(body);
+      checkBeforeWrite({ ...await readPhases(store), [name]: body });
       const create = ctx.request.url.searchParams.has("new");
       const result = await store.write("game-rules", name, body, { create, expect: create ? undefined : ifMatch(ctx), by: writerOf(ctx) });
       ctx.response.body = { saved: name, changed: result.changed, rev: result.entry.rev, value: result.entry.value };
@@ -133,6 +116,8 @@ export function addGameRulesRoutes(router: Router, store: ConfigStore = configSt
     const name = nameParam(ctx);
     if (!name) return;
     try {
+      const { [name]: _gone, ...rest } = await readPhases(store);
+      if (Object.keys(rest).length) checkBeforeWrite(rest);
       await store.remove("game-rules", name, { by: writerOf(ctx) });
       ctx.response.body = { deleted: name };
     } catch (error) {

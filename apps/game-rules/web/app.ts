@@ -2,13 +2,13 @@
 /**
  * Éditeur des règles du jeu : la page.
  *
- * Le fichier JSON est lu une fois dans `doc`. Les fiches le modifient EN PLACE, champ par champ :
+ * Un fichier par âge : celui qui est ouvert est dans `doc`, les autres servent à le contrôler. Les fiches le modifient EN PLACE, champ par champ :
  * un champ que la page ne connaît pas n'est jamais effacé. À chaque frappe, `checkRules` et
  * `balanceIssues` (le même code que le jeu) recontrôlent tout.
  */
 import { byId, h } from "../../../libs/web/dom.ts";
-import { appHref } from "../../../libs/web/appNav.ts";
 import { balanceIssues, chain } from "../../../libs/engine/game/chain.ts";
+import { checkPhases, entryKey, mergePhases, needsOf, phaseClosure, type PhaseFiles, phaseOrder } from "../../../libs/engine/game/phases.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { fetchRules, fetchState, saveRules } from "./api.ts";
 import type { Doc, Row, SectionId, ServerState } from "./types.ts";
@@ -33,6 +33,11 @@ export class RulesApp {
   private section: SectionId = "items";
   private selected: Partial<Record<SectionId, number>> = {};
   private problems: string[] = [];
+  /** L'âge qui a les problèmes, et les règles dont ils parlent. */
+  private problemPhase = "";
+  private problemDoc: Doc = {};
+  /** Tous les âges ensemble. */
+  private game: Doc = {};
   private jsonError = "";
   private form: Form | null = null;
   private ctx!: Ctx;
@@ -41,6 +46,7 @@ export class RulesApp {
   async start(): Promise<void> {
     this.ctx = {
       doc: this.doc,
+      usable: {},
       rules: checkRules({}).rules,
       chain: chain(checkRules({}).rules),
       server: this.server,
@@ -52,10 +58,10 @@ export class RulesApp {
     try {
       this.server = await fetchState();
       this.ctx.server = this.server;
-      const names = Object.keys(this.server.rules);
+      const names = phaseOrder(this.files()).order;
       if (!names.length) return this.status("Aucun fichier de règles trouvé.", "error");
       this.renderFiles();
-      await this.load(names.includes("prehistoire") ? "prehistoire" : names[0]);
+      await this.load(names[0]);
     } catch (e) {
       this.status(`Impossible de lire les règles : ${(e as Error).message}`, "error");
     }
@@ -70,7 +76,7 @@ export class RulesApp {
     this.setDoc(r.value);
     this.saved = JSON.stringify(this.doc);
     this.jsonError = "";
-    this.section = this.section === "all" ? "items" : this.section;
+    if (this.section === "all" || ((this.section === "settings" || this.section === "texts") && !this.doc[this.section])) this.section = "items";
     this.refreshAll();
     this.status(`« ${name} » est ouvert.`);
   }
@@ -124,9 +130,22 @@ export class RulesApp {
     if (["items", "recipes", "builds", "unlocks", "chain"].includes(this.section)) this.renderStage(true);
   }
 
+  /** Tous les âges, avec celui qui est ouvert tel qu'il est à l'écran. */
+  private files(): PhaseFiles {
+    const files: PhaseFiles = {};
+    for (const [n, text] of Object.entries(this.server.rules)) files[n] = n === this.name ? this.doc : JSON.parse(text);
+    return files;
+  }
+
   private recompute(): void {
-    const { rules, problems } = checkRules(this.doc);
-    this.problems = problems;
+    const files = this.files();
+    const found = checkPhases(files);
+    this.problems = found.problems;
+    this.problemPhase = found.phase;
+    this.problemDoc = found.value;
+    this.game = mergePhases(files).value;
+    this.ctx.usable = mergePhases(phaseClosure(files, this.name)).value;
+    const { rules } = checkRules(this.game);
     this.ctx.rules = rules;
     try {
       this.ctx.chain = chain(rules);
@@ -151,7 +170,7 @@ export class RulesApp {
 
   private rows(): Row[] {
     const key = this.sectionInfo().key;
-    return key ? (this.doc[key] ??= []) : [];
+    return key ? this.doc[key] ?? [] : [];
   }
 
   go(section: SectionId, index?: number): void {
@@ -163,21 +182,31 @@ export class RulesApp {
     if (index !== undefined) document.querySelector(`tr[data-row="${index}"]`)?.scrollIntoView({ block: "nearest" });
   }
 
+  /** Ouvre la ligne d'un problème, dans l'âge où elle est écrite. `doc` : les règles dont parle `w`. */
+  private async goTo(w: Where, doc: Doc): Promise<void> {
+    const key = sectionOf(w.section).key;
+    const id = key && w.index !== undefined ? entryKey(key, doc[key]?.[w.index]) : "";
+    if (!id) return this.go(w.section);
+    const at = (file: unknown) => ((file as Doc)[key!] as Row[] | undefined ?? []).findIndex((r) => entryKey(key!, r) === id);
+    const files = this.files();
+    const name = at(files[this.name]) >= 0 ? this.name : phaseOrder(files).order.find((n) => at(files[n]) >= 0);
+    if (!name) return this.go(w.section);
+    if (name !== this.name) await this.switchFile(name);
+    if (name === this.name) this.go(w.section, at(this.doc));
+  }
+
   // ---------- dessin ----------
 
   private renderFiles(): void {
     const box = byId("fileList");
     box.replaceChildren();
-    for (const name of Object.keys(this.server.rules)) {
+    const files = this.files();
+    for (const name of phaseOrder(files).order) {
       const current = name === this.name;
-      let n = 0;
-      try {
-        n = current ? this.problems.length : checkRules(JSON.parse(this.server.rules[name])).problems.length;
-      } catch {
-        n = 1;
-      }
+      const n = this.problems.length && (this.problemPhase || this.name) === name ? this.problems.length : 0;
+      const needs = needsOf(files[name]);
       box.append(h("button", {
-        type: "button", class: `menu-item${current ? " is-active" : ""}`, onclick: () => !current && this.switchFile(name),
+        type: "button", class: `menu-item${current ? " is-active" : ""}`, title: needs.length ? `Dépend de ${needs.join(", ")}` : "Le premier âge : il ne dépend de rien", onclick: () => !current && void this.switchFile(name),
       }, h("span", { class: "name" }, name), current && this.dirty ? h("span", { class: "dirty-dot", title: "Pas enregistré" }) : null,
       h("span", { class: `badge ${n ? "err" : "used"}`, title: n ? `${n} à corriger` : "Aucun problème" }, n ? `${n} à corriger` : "bon")));
     }
@@ -193,6 +222,8 @@ export class RulesApp {
     const box = byId("sectionList");
     box.replaceChildren();
     for (const s of SECTIONS) {
+      // les réglages et les textes sont dans l'âge qui les écrit (le premier)
+      if ((s.id === "settings" || s.id === "texts") && !this.doc[s.id]) continue;
       const count = s.key && Array.isArray(this.doc[s.key]) ? this.doc[s.key].length : s.id === "texts" ? Object.keys(this.doc.texts ?? {}).length : null;
       box.append(h("button", {
         type: "button", class: `menu-item section-btn${s.id === this.section ? " is-active" : ""}`, title: s.hint, dataset: { section: s.id },
@@ -269,7 +300,7 @@ export class RulesApp {
       return;
     }
     const rows = this.rows();
-    const i = Math.min(this.selected[info.id] ?? 0, rows.length - 1);
+    const i = Math.max(0, Math.min(this.selected[info.id] ?? 0, rows.length - 1));
     const r = rows[i];
     if (!r) {
       title.textContent = "Fiche";
@@ -308,15 +339,15 @@ export class RulesApp {
       const id = input.value.trim();
       const info = this.sectionInfo();
       if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) return this.status("Pour le nom court : lettres, chiffres, _ et - seulement.", "error");
-      const rows = this.rows();
-      if (rows.some((r) => r.id === id)) return this.status(`« ${id} » existe déjà.`, "error");
-      const first = this.doc.items?.[0]?.id ?? "";
+      if ((this.game[info.key!] as Row[] ?? []).some((r) => r.id === id)) return this.status(`« ${id} » existe déjà.`, "error");
+      const first = this.ctx.usable.items?.[0]?.id ?? "";
       const make: Partial<Record<SectionId, Row>> = {
         items: { id, name: id, stack: 20 },
         recipes: { id, name: id, at: "hand", in: [{ id: first, n: 1 }], out: { id: first, n: 1 }, seconds: 3 },
-        builds: { id, name: id, building: this.server.buildings[0] ?? "", look: this.server.looks[0] ?? "", cost: [], role: "other", age: this.doc.age ?? 1, seconds: 3 },
+        builds: { id, name: id, building: this.server.buildings[0] ?? "", look: this.server.looks[0] ?? "", cost: [], role: "other", age: this.doc.ages?.[0]?.id ?? 1, seconds: 3 },
         unlocks: { id, name: id, text: "", cost: [{ id: first, n: 1 }], seconds: 6, effects: {} },
       };
+      const rows: Row[] = (this.doc[info.key!] ??= []);
       rows.push(make[info.id]!);
       this.selected[info.id] = rows.length - 1;
       input.value = "";
@@ -335,7 +366,7 @@ export class RulesApp {
     } catch (e) {
       console.warn("balance:", e);
     }
-    renderIssues(byId("issuesBox"), { problems: this.problems, warnings, jsonError: this.jsonError, doc: this.doc, go: (w: Where) => this.go(w.section, w.index) });
+    renderIssues(byId("issuesBox"), { problems: this.problems, warnings, jsonError: this.jsonError, doc: this.game, problemDoc: this.problemDoc, go: (w: Where, doc: Doc) => void this.goTo(w, doc) });
   }
 
   // ---------- boutons, état ----------
@@ -348,6 +379,17 @@ export class RulesApp {
     (byId("btnRevert") as HTMLButtonElement).disabled = !dirty;
     byId("dirtyText").textContent = dirty ? "Pas enregistré" : "Enregistré";
     byId("dirtyText").classList.toggle("is-dirty", dirty);
+    const needs = needsOf(this.doc);
+    byId("needsList").replaceChildren(...Object.keys(this.server.rules).filter((n) => n !== this.name).map((n) => {
+      const box = h("input", { type: "checkbox", checked: needs.includes(n) }) as HTMLInputElement;
+      box.addEventListener("change", () => {
+        const next = box.checked ? [...needs, n] : needs.filter((x) => x !== n);
+        if (next.length) this.doc.needs = next;
+        else delete this.doc.needs;
+        this.changed();
+      });
+      return h("label", { class: "check" }, box, n);
+    }));
   }
 
   private bindButtons(): void {
@@ -357,7 +399,6 @@ export class RulesApp {
       if (this.dirty && !confirmTwice(byId("btnReload"), "Tu as des changements pas enregistrés. Clique encore sur Recharger pour les perdre.", this.status.bind(this))) return;
       void this.reload();
     });
-    (byId("btnPlay") as HTMLAnchorElement).href = appHref("/game-world3d/?jeu");
     addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();

@@ -33,7 +33,7 @@ export function locateIssue(i: BalanceIssue, doc: Doc): Where {
   return { section: i.section, index: idx >= 0 ? idx : undefined };
 }
 
-export function renderIssues(box: HTMLElement, o: { problems: string[]; warnings: BalanceIssue[]; jsonError: string; doc: Doc; go: (w: Where) => void }): void {
+export function renderIssues(box: HTMLElement, o: { problems: string[]; warnings: BalanceIssue[]; jsonError: string; doc: Doc; problemDoc: Doc; go: (w: Where, doc: Doc) => void }): void {
   const count = o.problems.length + (o.jsonError ? 1 : 0);
   box.querySelector("#issueCount")!.textContent = `${count} à corriger · ${o.warnings.length} à regarder`;
   box.querySelector("#issueCount")!.classList.toggle("has-errors", count > 0);
@@ -42,11 +42,11 @@ export function renderIssues(box: HTMLElement, o: { problems: string[]; warnings
   if (o.jsonError) list.append(h("li", { class: "err" }, h("span", { class: "tag" }, "À corriger"), `JSON pas valide : ${o.jsonError}`));
   for (const p of o.problems) {
     list.append(h("li", { class: "err" },
-      h("button", { type: "button", class: "link", onclick: () => o.go(locate(p, o.doc)) }, h("span", { class: "tag" }, "À corriger"), frenchProblem(p, o.doc))));
+      h("button", { type: "button", class: "link", onclick: () => o.go(locate(p, o.problemDoc), o.problemDoc) }, h("span", { class: "tag" }, "À corriger"), frenchProblem(p, o.problemDoc))));
   }
   for (const w of o.warnings) {
     list.append(h("li", { class: "warn" },
-      h("button", { type: "button", class: "link", onclick: () => o.go(locateIssue(w, o.doc)) }, h("span", { class: "tag" }, "À regarder"), w.text)));
+      h("button", { type: "button", class: "link", onclick: () => o.go(locateIssue(w, o.doc), o.doc) }, h("span", { class: "tag" }, "À regarder"), w.text)));
   }
   if (!list.children.length) list.append(h("li", { class: "ok" }, "Tout est bon : rien à corriger."));
 }

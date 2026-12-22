@@ -1,10 +1,11 @@
+import { readGameText } from "../../../libs/server/gameRules.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { newGame } from "@iso-engine/game/state.ts";
 import type { GameState } from "@iso-engine/game/types.ts";
 import { guide, STEPS, WALK } from "../web/game/tutorial.ts";
 
-const { rules } = checkRules(JSON.parse(await Deno.readTextFile(new URL("../../../iso-config/game-rules/prehistoire.json", import.meta.url))));
+const { rules } = checkRules(JSON.parse(await readGameText()));
 const start = (over: Partial<GameState> = {}): GameState => ({ ...newGame(rules), ...over });
 const until = (id: string) => STEPS.slice(0, STEPS.findIndex((s) => s.id === id)).flatMap((s) => (s.quest ? [s.quest] : []));
 const bag = (items: Record<string, number>) => ({ size: 20, slots: Object.entries(items).map(([id, n]) => ({ id, n })) });

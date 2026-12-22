@@ -28,7 +28,7 @@ import {
 } from "./settings.ts";
 import { listenToPage, sound } from "./sound.ts";
 
-/** Les cinq phrases d'ouverture si le fichier de règles n'a pas `story_1`... (l'histoire est dans prehistoire.json). */
+/** Les cinq phrases d'ouverture si le fichier de règles n'a pas `story_1`... (l'histoire est dans age1_prehistoire.json). */
 const STORY_FALLBACK = [
   "Le voyage devait durer longtemps. Il a duré plus.",
   "La capsule a choisi un endroit. Elle n'a pas choisi la douceur.",

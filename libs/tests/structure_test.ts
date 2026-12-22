@@ -105,8 +105,7 @@ const KNOWN: string[] = [
   "apps/game-world3d/web/scene.ts  =>  libs/3d-web/look/sky.ts",
   "apps/game-world3d/web/wallFx.ts  =>  libs/3d-web/look/light.ts",
   "apps/game-world3d/web/wallFx.ts  =>  three",
-  // Two engine tests that read a real config of the game (they could use a fixture).
-  "libs/engine/game/tests/ressources_test.ts  =>  iso-config/game-rules/prehistoire.json",
+  // An engine test that reads a real config of the game (it could use a fixture).
   "libs/engine/generator/map/tests/deposits_test.ts  =>  iso-config/generator-map/bois-vallee",
 ];
 

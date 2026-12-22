@@ -1,4 +1,5 @@
 /** Building in the game: taking a building back, the shape of the paths, every age 1 building has a model. */
+import { readGameText } from "../../../libs/server/gameRules.ts";
 import { assert, assertEquals } from "@std/assert";
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { add, count } from "@iso-engine/game/inventory.ts";
@@ -7,7 +8,7 @@ import type { Action, GameState } from "@iso-engine/game/types.ts";
 import { footprintSize, PLACEABLES } from "../web/placeable.ts";
 import { lineTiles, pathStrength } from "../web/game/trails.ts";
 
-const { rules } = checkRules(JSON.parse(await Deno.readTextFile(new URL("../../../iso-config/game-rules/prehistoire.json", import.meta.url))));
+const { rules } = checkRules(JSON.parse(await readGameText()));
 
 Deno.test("dismantle: the cost and the content come back; a lived-in hut and the totem stay", () => {
   let s: GameState = newGame(rules, { start: { x: 0, y: 0 } });
