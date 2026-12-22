@@ -4,7 +4,7 @@
  * Each system is one module giving a `WindowDef`; this file only shows and closes them.
  */
 import { h } from "../../dom.ts";
-import { keyName } from "../settings.ts";
+import { actionOf, keyName, liveKeys } from "../settings.ts";
 import type { Action, GameState, Rules, WorldView } from "@iso-engine/game/types.ts";
 
 /** What a window may ask of the page. */
@@ -88,7 +88,9 @@ export class Windows {
   }
 
   /** The key of a window, when it has one. */
-  key(action: string | undefined): boolean {
+  key(e: KeyboardEvent): boolean {
+    // the map opens with the letter M too: on a French keyboard the default place of the key is elsewhere
+    const action = actionOf(liveKeys(), e) ?? (e.key.toLowerCase() === "m" && liveKeys().carte === "KeyM" ? "carte" : undefined);
     const def = action ? this.defs.find((d) => d.action === action) : undefined;
     if (!def || !this.host || !def.visible(this.host)) return false;
     this.toggle(def.id);
@@ -102,7 +104,7 @@ export class Windows {
     if (ids !== this.dockShown) {
       this.dockShown = ids;
       this.dock.replaceChildren(...open.map((d) => h("button", { type: "button", class: "dk-btn", dataset: { window: d.id }, attrs: { title: d.label, "aria-label": d.label }, onclick: () => this.toggle(d.id) },
-        h("span", { class: "dk-icon" }, d.icon ?? "▣"), h("small", {}, d.label), d.action ? h("kbd", {}, keyName(d.action)) : null)));
+        h("span", { class: "dk-icon" }, d.icon ?? "▣"), h("small", {}, d.label), d.action ? h("kbd", {}, d.action === "carte" && liveKeys().carte === "KeyM" ? "M" : keyName(d.action)) : null)));
     }
     this.draw();
   }

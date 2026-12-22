@@ -188,7 +188,7 @@ export class GameView {
       this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root, this.help.root);
       window.addEventListener("keydown", (e) => {
         if (this.prev !== "player" || e.repeat || e.ctrlKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
-        if (this.windows.key(actionOf(liveKeys(), e))) e.preventDefault();
+        if (this.windows.key(e)) e.preventDefault();
       });
     } catch (e) {
       console.warn("Game rules not loaded: no game.", e);

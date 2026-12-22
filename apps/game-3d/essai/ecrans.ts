@@ -42,7 +42,7 @@ async function newGame(difficulty = "normal", name = "Zed") {
 /** Names of the visible panels that cover one another. */
 const overlaps = () => js(`(() => {
   const sel = ['.ds-root', '.jeu-tuto', '.tu-card', '.jeu-quests', '.zo-button', '.zo-chip', '.mp-mini', '.dk-dock', '.dk-card', '.hp-card', '.jeu-hotbar', '.jeu-msg', '.jeu-help'];
-  const boxes = sel.flatMap((s) => [...document.querySelectorAll(s)].filter((e) => e.offsetParent && e.getClientRects().length && e.textContent !== undefined).map((e) => [s, e.getBoundingClientRect()])).filter(([, r]) => r.width > 2 && r.height > 2);
+  const boxes = sel.flatMap((s) => [...document.querySelectorAll(s)].filter((e) => e.offsetParent && e.getClientRects().length && getComputedStyle(e).opacity !== '0').map((e) => [s, e.getBoundingClientRect()])).filter(([, r]) => r.width > 2 && r.height > 2);
   const out = [];
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
     const [a, p] = boxes[i], [b, q] = boxes[j];
@@ -52,7 +52,7 @@ const overlaps = () => js(`(() => {
 })()`) as Promise<string>;
 
 /** Puts the game at age `age` with every research, and much of every item in the bag. */
-const advance = (age: number) => js(`(() => { const j = globalThis.__jeu, s = j.session.state; s.age = ${age}; s.unlocks = j.rules.unlocks.map(u => u.id); s.inventory = j.rules.items.map(i => ({ id: i.id, n: 500 })); })()`);
+const advance = (age: number) => js(`(() => { const j = globalThis.__jeu, s = j.session.state; s.age = ${age}; s.unlocks = j.rules.unlocks.map(u => u.id); s.inventory = { size: j.rules.items.length, slots: j.rules.items.map(i => ({ id: i.id, n: 500 })) }; })()`);
 const clickGround = async (x = 900, y = 520) => {
   await page.mouse.move(x, y);
   await wait(500);

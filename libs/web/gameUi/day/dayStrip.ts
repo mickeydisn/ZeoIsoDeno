@@ -4,7 +4,7 @@ import { h } from "../../dom.ts";
 import { type DayInfo, LEVEL_SIGN } from "./dayText.ts";
 import { type Speed, SPEEDS } from "./speed.ts";
 
-const SPEED_TEXT: Record<Speed, [string, string]> = { 0: ["❚❚", "Pause"], 1: ["▶", "Vitesse normale"], 2: ["▶▶", "Deux fois plus vite"], 4: ["▶▶▶", "Quatre fois plus vite"] };
+const SPEED_TEXT: Record<Speed, [string, string]> = { 0: ["❚❚", "Pause"], 1: ["×1", "Vitesse normale"], 2: ["×2", "Deux fois plus vite"], 4: ["×4", "Quatre fois plus vite"] };
 
 export class DayStrip {
   speed: Speed = 1;
@@ -27,9 +27,8 @@ export class DayStrip {
     this.shown = key;
     this.info.replaceChildren(
       h("span", { class: "ds-chip" }, d.hour),
-      h("span", { class: "ds-chip" }, d.season),
       ...(d.weather ? [h("span", { class: "ds-chip ds-weather", attrs: { title: d.weather.why } }, `${d.weather.sign} ${d.weather.name}`)] : []),
-      ...(low ? d.needs : []).map((n) =>
+      ...(low ? d.needs.filter((n) => n.value < 0.8) : []).map((n) =>
         h("span", { class: `ds-chip ds-need ${n.level}`, dataset: { need: n.id }, attrs: { title: n.why } }, `${LEVEL_SIGN[n.level]} ${n.sign} ${Math.round(n.value * 100)} %`)));
   }
 }
