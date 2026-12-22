@@ -117,24 +117,27 @@ const campfire: Piece = (rng) => {
   return out;
 };
 
-/** Thick logs stacked between four stakes; `fill` gives 0 to 4 rows. */
+/** Thick logs stacked cut ends to the front under a red hide on four forked stakes; `fill` gives 0 to 4 rows. */
 const woodpile: Piece = (rng, fill) => {
   const out: Primitive[] = [];
   const rows = Math.round(fill * 4), R = 0.085;
-  for (const x of [-0.27, 0.27]) out.push(rod([x, -0.42, R * 0.6], [x, 0.42, R * 0.6], 0.045, 0.045, "poleDark", 6));
+  for (const y of [-0.24, 0.24]) out.push(rod([-0.4, y, R * 0.5], [0.4, y, R * 0.5], 0.04, 0.04, "poleDark", 6));
   for (let row = 0; row < rows; row++) {
     const n = row % 2 ? 3 : 4;
     for (let i = 0; i < n; i++) {
-      const y = (i - (n - 1) / 2) * R * 2.02, z = R * 1.9 + row * R * 1.72, shift = (rng() - 0.5) * 0.07;
-      out.push(...log([-0.4 + shift, y, z], [0.4 + shift, y, z], R * (0.9 + rng() * 0.14), (i + row) % 3 ? "pole" : "poleDark", "cut"));
+      const x = (i - (n - 1) / 2) * R * 2.02, z = R * 1.8 + row * R * 1.72, shift = (rng() - 0.5) * 0.07;
+      out.push(...log([x, -0.38 + shift, z], [x, 0.38 + shift, z], R * (0.9 + rng() * 0.14), (i + row) % 3 ? "pole" : "poleDark", "cut"));
     }
   }
-  for (const x of [-0.3, 0.3]) {
-    for (const y of [-0.4, 0.4]) {
-      const foot: Vec3 = [x, y * 1.02, 0], top: Vec3 = [x, y * 1.1, 0.68];
-      out.push(rod(foot, top, 0.05, 0.035, "poleDark", 7), binding(foot, top, 0.72, 0.056));
+  for (const x of [-0.41, 0.41]) {
+    for (const [y, h] of [[-0.4, 0.98], [0.32, 0.8]]) {
+      const foot: Vec3 = [x, y, 0], top: Vec3 = [x, y, h];
+      out.push(rod(foot, top, 0.045, 0.035, "poleDark", 7), binding(foot, top, 0.85, 0.056));
     }
   }
+  // the hide over the back of the pile, sagging in its middle
+  const a: Vec3 = [-0.44, -0.43, 0.93], b: Vec3 = [0.44, -0.43, 0.93], c: Vec3 = [0.44, 0.02, 0.84], d: Vec3 = [-0.44, 0.02, 0.84], m: Vec3 = [0, -0.2, 0.83];
+  out.push(skin("paint", a, b, m), skin("paint", b, c, m), skin("paint", c, d, m), skin("paint", d, a, m));
   return out;
 };
 
@@ -145,8 +148,8 @@ export const age1: BuildingArchetype = {
   label: "Age 1: the first camp, after its paintings",
   defaults: { piece: "hut", fill: 100, shade: { faceJitter: 0.07, heightAO: 0.2 } },
   palette: {
-    hide: "#94765a", hideB: "#80624a", hideC: "#a68b6c", paint: "#6e2c1f", dark: "#0d0907",
-    pole: "#6a5238", poleDark: "#54402c", rope: "#9a8059", ropeDark: "#4a3a28", cut: "#b08c5c",
+    hide: "#a08567", hideB: "#8b6d52", hideC: "#b49a7a", paint: "#7a3324", dark: "#0d0907",
+    pole: "#6a5238", poleDark: "#54402c", rope: "#9a8059", ropeDark: "#4a3a28", cut: "#c9a46e",
     stone: "#6d6a63", stoneDark: "#514f4a", ash: "#24201d", ember: "#d9540f", fire: "#ff8a2a", char: "#241c17", charEnd: "#6e3418",
   },
   materials: {
