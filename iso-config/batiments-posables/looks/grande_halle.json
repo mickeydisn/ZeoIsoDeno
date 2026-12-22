@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "building": "grande_halle",
+  "description": "Age 2: a long log hall on a stone plinth, a big plank roof with crossed beam ends, a porch with painted posts, two braziers, banners. 4 x 4, door to the north.",
+  "seed": 1,
+  "layers": {
+    "H": {
+      "kit": "hameau_grande_halle",
+      "variants": 3,
+      "palette": {
+        "log": [
+          "#7a5636",
+          "#6f4e31",
+          "#85603c"
+        ],
+        "logB": [
+          "#6e4c30",
+          "#654529",
+          "#795536"
+        ],
+        "plank": [
+          "#a37a4a",
+          "#957040",
+          "#b0854f"
+        ],
+        "plankB": [
+          "#8f6a3f",
+          "#835f36",
+          "#9b7446"
+        ],
+        "wall": [
+          "#9c7648",
+          "#8e6a40",
+          "#a88050"
+        ],
+        "roofWood": [
+          "#8c6a42",
+          "#7f5f3a",
+          "#997549"
+        ],
+        "roofWoodB": [
+          "#7a5a37",
+          "#6e5030",
+          "#86643e"
+        ],
+        "thatch": [
+          "#a8935c",
+          "#b19c64",
+          "#9d8955"
+        ],
+        "thatchB": [
+          "#8f7b48",
+          "#988450",
+          "#826f41"
+        ],
+        "stone": [
+          "#8f908b",
+          "#9a9b95",
+          "#868883"
+        ],
+        "stoneTop": [
+          "#b4b4ac",
+          "#bdbcb3",
+          "#aaaca6"
+        ]
+      }
+    }
+  },
+  "tiles": {}
+}

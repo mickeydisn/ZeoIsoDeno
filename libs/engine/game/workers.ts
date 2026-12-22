@@ -271,7 +271,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
         if (!c.view?.near) {
           // no world to walk in (a test without plants): the piece comes at once, the worker stays at the post
           cit.timer += dt;
-          const unit = pieceSeconds(c, ex);
+          const unit = pieceSeconds(c, ex, post);
           while (cit.timer >= unit && carry.n < cap) {
             const took = takeFromGround(c, post, ex);
             if (took !== "ok") {
@@ -334,7 +334,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       if (!walk(c, cit, dt)) return;
       // arrived: the cut lasts what is left of the piece's time once the way back is taken off (at least MIN_CUT)
       cit.phase = "cut";
-      cit.timer = Math.min(cit.timer, pieceSeconds(c, ex) - backSeconds(c, cit, post) - MIN_CUT);
+      cit.timer = Math.min(cit.timer, pieceSeconds(c, ex, post) - backSeconds(c, cit, post) - MIN_CUT);
       return;
     }
     case "cut": {
@@ -342,7 +342,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
       const ex = post && buildOf(c.rules, post.build)?.extractor;
       if (!post || !ex || isOff(post)) return release(c, cit);
       cit.timer += dt;
-      if (cit.timer < pieceSeconds(c, ex) - backSeconds(c, cit, post)) return;
+      if (cit.timer < pieceSeconds(c, ex, post) - backSeconds(c, cit, post)) return;
       // the piece is taken from the plant (if another taker or a regrow did not remove it meanwhile), and carried back
       const got = cit.target ? takeAt(c, post, ex, cit.target) : false;
       if (got) {
@@ -351,7 +351,7 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
         picked(c, ex.item, post.id);
         // the plant still has pieces and the hands are not full: cut again before walking back (the walk is shared by the pieces)
         if (got === "more" && carry.n < carryOf(s, c.rules) && !cit.quit) {
-          cit.timer -= pieceSeconds(c, ex);
+          cit.timer -= pieceSeconds(c, ex, post);
           return;
         }
       }
@@ -410,8 +410,8 @@ function stepCitizen(c: Ctx, cit: Citizen, dt: number) {
 }
 
 /** Game seconds of one piece at a post (the walk out, the cut and the walk back together). */
-function pieceSeconds(c: Ctx, ex: ExtractorDef): number {
-  return 60 / (ex.perMin * postsFactor(c.s, c.rules) * fedFactor(c.s, c.rules));
+function pieceSeconds(c: Ctx, ex: ExtractorDef, post: Placed): number {
+  return 60 / (ex.perMin * postsFactor(c.s, c.rules, post) * fedFactor(c.s, c.rules));
 }
 
 /** Seconds the worker needs to walk from where it stands back to its post. */

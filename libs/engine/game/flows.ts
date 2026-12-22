@@ -78,7 +78,7 @@ export function reachOf(s: GameState, rules: Rules, mid: Point, ex: ExtractorDef
 /** The pieces still to take around a post (the plants alive, minus what was already taken), and for how long. */
 function postLeft(s: GameState, rules: Rules, p: Placed, ex: ExtractorDef, view: WorldView): { pieces: number; minutes: number } {
   const { pieces } = reachOf(s, rules, centerOf(p), ex, view);
-  const pace = ex.perMin * postsFactor(s, rules);
+  const pace = ex.perMin * postsFactor(s, rules, p);
   return { pieces, minutes: Math.round(pieces / pace * 10) / 10 };
 }
 

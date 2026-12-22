@@ -11,7 +11,7 @@
  *
  * Every refusal gives a `refused` event with a reason in plain words (the file's French text).
  */
-import { buildOn } from "./building.ts";
+import { buildOn, stepRites } from "./building.ts";
 import { cloneForTick } from "./clone.ts";
 import type { Ctx } from "./ctx.ts";
 import { add, canAdd, count, emptyInventory, missing, pay, remove, resize, room } from "./inventory.ts";
@@ -499,10 +499,18 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
     }).length;
     if (supply < ex.need) throw new Refusal(ex.fewCode ?? "few_trees", { n: supply, need: ex.need });
   }
-  const miss = missing(s.inventory, def.cost);
+  if (def.near) {
+    // a monument goes near the camp: a built `near.of` within the radius
+    const spot = centerOf({ x: a.x, y: a.y, cells } as Placed);
+    const ok = s.placed.some((q) => q.built && q.build === def.near!.of && Math.hypot(centerOf(q).x - spot.x, centerOf(q).y - spot.y) <= def.near!.radius);
+    if (!ok) throw new Refusal("near_camp", { build: def.name, of: buildOf(rules, def.near.of)?.name ?? def.near.of, n: def.near.radius });
+  }
+  // a monument in stages pays only its first stage now
+  const first = def.stages?.length ? def.stages[0].cost : def.cost;
+  const miss = missing(s.inventory, first);
   if (miss) throw new Refusal("not_enough", { item: nameOf(rules, miss.id), need: miss.need, have: miss.have });
-  s.inventory = pay(s.inventory, def.cost)!;
-  for (const st of def.cost) used(c, st.id, st.n);
+  s.inventory = pay(s.inventory, first)!;
+  for (const st of first) used(c, st.id, st.n);
   const p: Placed = {
     id: s.nextId++,
     build: def.id,
@@ -516,6 +524,7 @@ function placeOne(c: Ctx, a: Extract<Action, { type: "place" }>, reach: boolean)
     input: [],
     worker: null,
     supply,
+    ...(def.stages?.length ? { stage: 1 } : {}),
   };
   s.placed.push(p);
   c.events.push({ type: "placed", id: p.id, build: def.id });
@@ -683,7 +692,9 @@ function dismantle(c: Ctx, id: number) {
   if (s.player && dist(s.player, centerOf(p)) > rules.settings.placeReach) throw new Refusal("far", { n: rules.settings.placeReach });
   if (p.built && def.ageUp !== undefined) throw new Refusal("keep_totem", { build: def.name });
   if (s.citizens.some((z) => z.home === id)) throw new Refusal("lived_in", { build: def.name });
-  for (const st of [...def.cost, ...p.store, ...p.input]) if (st.n > 0) give(c, st.id, st.n);
+  // a monument in stages gives back only the stages already paid
+  const paid = def.stages?.length && p.stage !== undefined ? def.stages.slice(0, p.stage).flatMap((x) => x.cost) : def.cost;
+  for (const st of [...paid, ...p.store, ...p.input]) if (st.n > 0) give(c, st.id, st.n);
   s.placed = s.placed.filter((q) => q !== p); // its worker sees that the post is gone and walks home
   c.events.push({ type: "dismantled", id, build: p.build });
 }
@@ -1072,6 +1083,7 @@ function tick(c: Ctx, dt: number) {
     stepQueue(c, step);
     stepResearch(c, step);
     stepMeal(c);
+    stepRites(c, step);
     stepNurseries(c, step, fedFactor(s, rules));
     stepCitizens(c, step);
     stepOrder(c, step);

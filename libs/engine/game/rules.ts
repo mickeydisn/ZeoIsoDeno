@@ -333,6 +333,24 @@ export function checkRules(raw: unknown): { rules: Rules; problems: string[] } {
         bonus: r.num(x.bonus, `${w}.boost.bonus`, 0.5, 0.01, 10),
       };
     }
+    if (Array.isArray(e.stages)) {
+      b.stages = e.stages.map((st, i) => {
+        const x = isObject(st) ? st : {};
+        return { name: r.str(x.name, `${w}.stages[${i}].name`, `${i + 1}`), cost: r.stacks(x.cost ?? [], `${w}.stages[${i}].cost`, itemIds) };
+      });
+    }
+    if (e.near !== undefined) {
+      const x = isObject(e.near) ? e.near : {};
+      b.near = { of: r.str(x.of, `${w}.near.of`), radius: r.num(x.radius, `${w}.near.radius`, 12, 1, 200) };
+    }
+    if (e.aura !== undefined) {
+      const x = isObject(e.aura) ? e.aura : {};
+      b.aura = { radius: r.num(x.radius, `${w}.aura.radius`, 12, 1, 200), bonus: r.num(x.bonus, `${w}.aura.bonus`, 0.15, 0.01, 10) };
+    }
+    if (e.rite !== undefined) {
+      const x = isObject(e.rite) ? e.rite : {};
+      b.rite = { every: r.num(x.every, `${w}.rite.every`, 120, 5, 3600) };
+    }
     if (e.needWater !== undefined) b.needWater = e.needWater === true;
     if (e.salvage !== undefined) b.salvage = r.stacks(e.salvage, `${w}.salvage`, itemIds);
     if (role === "school" && !b.school) r.bad(w, "a school needs `school`");
@@ -852,6 +870,10 @@ export function formatRules(rules: Rules): string {
       workshop: b.workshop,
       school: b.school,
       boost: b.boost,
+      stages: b.stages,
+      near: b.near,
+      aura: b.aura,
+      rite: b.rite,
       salvage: b.salvage,
     })),
     objectives: rules.objectives,

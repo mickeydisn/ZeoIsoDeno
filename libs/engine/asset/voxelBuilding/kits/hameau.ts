@@ -20,6 +20,7 @@ import {
   barrel, barrow, board, box, clamp01, cyl, gable, heap, ladder, mirrored, moved, pad, post, sack, shed, smoke, trestle, trunk, turned, type Rng,
 } from "./hameau_outils.ts";
 import { LOT2 } from "./hameau_lot2.ts";
+import { MONUMENTS } from "./monuments.ts";
 
 export const HAMEAU_DEFAULTS: ParamTree = {
   piece: "cordier",
@@ -364,6 +365,7 @@ const PIECES: Record<string, Piece> = {
   mine_charbon: (_p, rng, hr, fill) => mine(rng, hr, fill, "coal"),
   bas_fourneau: basFourneau, cabane_a: cabaneA, cabane_b: cabaneB,
   ...LOT2,
+  ...MONUMENTS,
 };
 
 /** Le numéro de variante (0 à 2) que cache la graine de la tuile « Piece » du look (voir tileSeed de generate.ts, look.seed = 1). */
@@ -396,6 +398,7 @@ export const hameau: BuildingArchetype = {
     brick: "#9a5f45", brickB: "#8a5640", brickPale: "#ad7a5c", tar: "#1c1815", water: "#5d6e72", linen: "#d3c79f", linenB: "#bfb184",
     flax: "#b3ac74", flaxB: "#a0985f", flaxFlower: "#7d8aa0", resin: "#c28a3a", resinDark: "#8d6226", pine: "#6f5136", clayWet: "#9d6c4a", clayWetB: "#8d5f40",
     wool: "#cbbf9f", woolDark: "#7a6a52", needle: "#4e5b3b", tarHi: "#3a332d",
+    bronze: "#a9703a", bronzeHi: "#d9a45a",
   },
   materials: {
     earth: "plain", earthDark: "plain", spoil: "plain", dark: "plain", pitDark: "plain",
@@ -408,7 +411,7 @@ export const hameau: BuildingArchetype = {
     ash: "rock", ember: "plain", fire: "fire", flame: "fire", smoke: "plain", smokeB: "plain",
     oreIron: "rock", oreIronHi: "rock", oreIronDark: "rock", coal: "rock", coalHi: "rock", coalDark: "rock", ingot: "plain", ingotB: "plain", slag: "rock",
     brick: "masonry", brickB: "masonry", brickPale: "masonry", tar: "plain", water: "plain", linen: "plain", linenB: "plain",
-    flax: "thatch", flaxB: "thatch", resin: "plain", resinDark: "plain", pine: "bark", clayWet: "plain", clayWetB: "plain", wool: "hide", woolDark: "hide", needle: "leaf", tarHi: "plain",
+    flax: "thatch", flaxB: "thatch", resin: "plain", resinDark: "plain", pine: "bark", clayWet: "plain", clayWetB: "plain", wool: "hide", woolDark: "hide", needle: "leaf", tarHi: "plain", bronze: "plain", bronzeHi: "plain",
   },
   generate(params: ParamTree, _shape: TileShape, ctx: KitContext): Primitive[] {
     const name = String(params.piece ?? "cordier");
