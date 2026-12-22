@@ -54,6 +54,13 @@ export function phaseShape(file: unknown): string[] {
   return bad;
 }
 
+/** An object completed field by field; the kinds of path are completed kind by kind (a later age opens a new one). */
+function completed(old: Obj | undefined, add: Obj): Obj {
+  const out = { ...old, ...add };
+  if (isObject(old?.pathKinds) && isObject(add.pathKinds)) out.pathKinds = { ...old.pathKinds, ...add.pathKinds };
+  return out;
+}
+
 /** The names, each after the phases it needs. */
 export function phaseOrder(files: PhaseFiles): { order: string[]; problems: string[] } {
   const order: string[] = [], problems: string[] = [], state = new Map<string, "open" | "done">();
@@ -103,7 +110,7 @@ export function mergePhases(files: PhaseFiles): { value: Obj; order: string[]; p
         else list[i] = { ...list[i] as Obj, ...structuredClone(e) as Obj };
       }
     }
-    for (const o of PHASE_OBJECTS) if (isObject(file[o])) value[o] = { ...value[o] as Obj, ...structuredClone(file[o]) };
+    for (const o of PHASE_OBJECTS) if (isObject(file[o])) value[o] = completed(value[o] as Obj | undefined, structuredClone(file[o]) as Obj);
   }
   for (const k of Object.keys(value)) if (value[k] === undefined) delete value[k];
   return { value, order, problems };

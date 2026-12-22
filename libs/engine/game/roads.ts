@@ -3,10 +3,10 @@
  * stroke (the same for the engine and for the drawing screen).
  */
 import { count } from "./inventory.ts";
-import type { GameState, PathKind, PathTile, Point, Rules } from "./types.ts";
+import type { GameState, PathKind, PathTile, Point, Rules, Stack } from "./types.ts";
 
-/** `load`: times the normal load on a whole trip; `cap`: pieces a minute before a jam (see traffic.ts). */
-export const PATH_KINDS: Record<PathKind, { speed: number; item?: string; n?: number; age?: number; load?: number; cap?: number; needs?: string; name?: string }> = {
+/** `load`: times the normal load on a whole trip; `cap`: pieces a minute before a jam (see traffic.ts); `also`: what else a tile costs. */
+export const PATH_KINDS: Record<PathKind, { speed: number; item?: string; n?: number; also?: Stack[]; age?: number; load?: number; cap?: number; needs?: string; name?: string }> = {
   earth: { speed: 1 },
   planks: { speed: 1.3, item: "wood", n: 1 },
   stone: { speed: 1.6, item: "stone", n: 1, age: 3 },
@@ -50,5 +50,6 @@ export function pathBill(s: GameState, rules: Rules, tiles: Point[], kind: PathK
     if (improves(s.paths[k], kind) && !s.bridges[k] && !(!s.paths[k] && wet?.(t))) paid++;
   }
   const need = def.item ? paid * (def.n ?? 0) : 0;
-  return { item: def.item, need, have: def.item ? stockOf(s, rules, def.item) : 0, young: s.age < (def.age ?? 0) };
+  const also = (def.also ?? []).map((st) => ({ item: st.id, need: paid * st.n, have: stockOf(s, rules, st.id) }));
+  return { item: def.item, need, have: def.item ? stockOf(s, rules, def.item) : 0, also, young: s.age < (def.age ?? 0) };
 }
