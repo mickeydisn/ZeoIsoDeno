@@ -98,10 +98,13 @@ try {
   const tipText = await p.evaluate(() => document.querySelector(".jeu-tip:not([hidden])")?.textContent ?? "");
   check("infobulle de l'arbre", /Arbre|Pin|Palmier|Buisson/.test(tipText) && /Bois/.test(tipText), tipText);
   await p.mouse.down();
+  // holding goes on to the next plant under the pointer (the game does so on purpose): release as soon as the aimed
+  // tree falls, not after a fixed time (a slow screenshot made the hold last long enough to cut into a neighbour)
+  const cut = p.waitForFunction((k: string) => k in (globalThis as any).__jeu.session.state.harvested, { timeout: 15000 }, `${tree.x},${tree.y}`)
+    .catch(() => console.log("arbre pas coupe")).then(() => p.mouse.up());
   await wait(1100);
   await shot("04-geste-en-cours");
-  await wait(1900);
-  await p.mouse.up();
+  await cut;
   await wait(600);
   await shot("05-apres-recolte");
   const wood = await bag("wood");
