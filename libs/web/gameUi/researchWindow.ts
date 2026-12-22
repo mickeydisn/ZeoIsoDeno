@@ -209,8 +209,8 @@ export class ResearchUi {
       h("h4", {}, "Effets"),
       ...builds.map((b) => line(buildIconUrl(b), b.name)),
       ...texts.map((t) => line(iconUrl(u.id), t)),
-      ...(next.length ? [h("h4", {}, "Ouvre ensuite"), h("div", { class: "zr-next" }, ...next.map((x) => h("button", { type: "button", dataset: { id: x.id }, title: x.name }, this.icon(x.id, "zr-pic"))))] : []),
-      h("div", { class: "zr-go" }, st.kind === "possible" ? h("button", { type: "button", dataset: { start: u.id } }, "Lancer la recherche") : h("p", {}, st.kind === "blocked" ? st.reason : st.kind === "running" ? "Les pièces sont prises dans ton sac." : "Déjà découverte.")),
+      ...(next.length ? [h("h4", {}, "Ensuite"), h("div", { class: "zr-next" }, ...next.map((x) => h("button", { type: "button", dataset: { id: x.id }, title: x.name }, this.icon(x.id, "zr-pic"))))] : []),
+      h("div", { class: "zr-go" }, st.kind === "possible" ? h("button", { type: "button", dataset: { start: u.id } }, "Chercher") : h("p", {}, st.kind === "blocked" ? st.reason : st.kind === "running" ? "Prend dans ton sac." : "Connue.")),
     );
   }
 }
