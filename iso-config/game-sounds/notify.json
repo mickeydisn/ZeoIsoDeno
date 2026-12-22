@@ -1,0 +1,45 @@
+{
+ "level": "menu",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "notification",
+  "nom": "Notification",
+  "cat": "Menus",
+  "duree": 1.1,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "cloche",
+     "freq": 880,
+     "resonne": 0.25,
+     "durete": 0.3
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "cloche",
+     "freq": 1319,
+     "resonne": 0.25,
+     "durete": 0.3
+    },
+    "debut": 0.14,
+    "gain": -3
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.25,
+     "duree": 1.2,
+     "taille": 0.5,
+     "sombre": 0.4
+    }
+   }
+  ]
+ }
+}

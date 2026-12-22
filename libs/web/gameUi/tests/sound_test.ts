@@ -1,7 +1,7 @@
 /** The game's sounds: which event plays what, the limits, the four volumes. No browser: the synth is a fake. */
 import type { GameEvent, Rules } from "@iso-engine/game/types.ts";
 import {
-  MASTER_CEILING, MAX_SOUNDS, newCauses, RECIPES, Sound, soundFor, type Synth, type Tone, WORKSHOP_RANGE, workshopLoudness,
+  MASTER_CEILING, MAX_SAME, MAX_SOUNDS, newCauses, RECIPES, Sound, soundFor, type Synth, type Tone, WORKSHOP_RANGE, workshopLoudness,
 } from "../sound.ts";
 import { materialOf } from "../sound/effects.ts";
 import type { Bus, Levels } from "../sound/engine.ts";
@@ -15,17 +15,21 @@ const ALL: Levels = { music: 1, ambience: 1, effects: 1, interface: 1 };
 
 function fake() {
   const played: (readonly Tone[])[] = [], buses: Bus[] = [], ends: (() => void)[] = [];
+  const loops = new Map<string, number>();
   const seen = { master: -1, made: 0, layers: null as unknown, levels: null as Levels | null, notes: 0, cut: 0, timers: 0, now: 0 };
   const synth: Synth = {
     now: () => seen.now,
     tones: (t, bus, _g, done) => (played.push(t), buses.push(bus), void ends.push(done)),
+    sample: (_c, _v, bus, _g, _p, _d, done) => (buses.push(bus), void ends.push(done)),
+    loop: (name, _c, _b, g) => void (g > 0 ? loops.set(name, g) : loops.delete(name)),
+    stopSamples: () => loops.clear(),
     note: () => void seen.notes++,
     stopMusic: () => void seen.cut++,
     layers: (l) => void (seen.layers = l),
     volumes: (l, m) => void (seen.levels = l, seen.master = m),
   };
   const sound = new Sound(() => (seen.made++, synth), () => (seen.timers++, () => void seen.timers--), () => 0.5);
-  return { sound, played, buses, ends, seen };
+  return { sound, played, buses, ends, seen, loops };
 }
 
 Deno.test("sons : chaque événement a son bruit", () => {
@@ -94,16 +98,20 @@ Deno.test("sons : hors du monde, plus de minuterie, d'ambiance ni de musique", (
   same([f.seen.timers, f.seen.layers, f.seen.cut > 0], [0, null, true]);
 });
 
-Deno.test("sons : 8 à la fois au plus, l'ambiance comprise ; 4 pas au plus", () => {
+Deno.test("sons : 24 à la fois au plus, 3 du même son, 4 pas au plus", () => {
   const f = fake();
   f.sound.unlock();
   f.sound.setVolumes(ALL);
-  f.sound.ambient(true);
   for (let i = 0; i < 20; i++) f.sound.play("pickup");
-  same(f.played.length, MAX_SOUNDS - 1);
+  same(f.played.length, MAX_SAME);
   f.ends[0]();
   same([f.sound.play("pickup"), f.sound.play("pickup")], [true, false]);
-  same(Array.from({ length: 6 }, () => f.sound.step("stone")).filter(Boolean).length, 4);
+  same(Array.from({ length: 6 }, () => f.sound.step("stone")).filter(Boolean).length, MAX_SAME);
+  same(["grass", "wood", "snow"].map((g) => f.sound.step(g as "grass")), [true, false, false]);
+  const names = ["chop", "pick", "dig", "flint", "place", "demolish", "sort", "click", "confirm", "error", "research", "alert", "forge"] as const;
+  for (const n of names) for (let i = 0; i < 3; i++) f.sound.play(n);
+  // every sound still going
+  same(f.ends.length - 1, MAX_SOUNDS);
 });
 
 Deno.test("sons : une réponse des règles joue chaque bruit une seule fois", () => {

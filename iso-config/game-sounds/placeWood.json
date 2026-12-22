@@ -1,0 +1,33 @@
+{
+ "level": "gesture",
+ "variants": 3,
+ "recipe": {
+  "format": 1,
+  "id": "poser-wood",
+  "nom": "Poser (Wood)",
+  "cat": "ZeoIso",
+  "duree": 0.55,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "bois",
+     "freq": 190,
+     "durete": 0.6,
+     "resonne": 1.4
+    }
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 75,
+     "poids": 0.3,
+     "claque": 0.5,
+     "corps": 600
+    },
+    "gain": -5
+   }
+  ]
+ }
+}

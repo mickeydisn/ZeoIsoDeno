@@ -1,0 +1,47 @@
+{
+ "level": "step",
+ "variants": 5,
+ "recipe": {
+  "format": 1,
+  "id": "pas-neige",
+  "nom": "Pas dans la neige",
+  "cat": "ZeoIso",
+  "duree": 0.34,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "crepit",
+     "densite": 260,
+     "freq": 1700,
+     "taille": 4,
+     "finir": 1
+    },
+    "att": 0.02,
+    "dec": 0.1
+   },
+   {
+    "gen": "bruit",
+    "p": {
+     "couleur": "blanc",
+     "type": "bas",
+     "freq": 2200
+    },
+    "att": 0.02,
+    "dec": 0.09,
+    "gain": -6
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 60,
+     "poids": 0.3,
+     "claque": 0.05,
+     "corps": 300
+    },
+    "gain": -8
+   }
+  ]
+ }
+}

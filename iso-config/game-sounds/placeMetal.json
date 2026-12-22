@@ -1,0 +1,42 @@
+{
+ "level": "gesture",
+ "variants": 3,
+ "recipe": {
+  "format": 1,
+  "id": "poser-metal",
+  "nom": "Poser (Metal)",
+  "cat": "ZeoIso",
+  "duree": 0.55,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 640,
+     "durete": 0.8,
+     "resonne": 1.2
+    }
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 1520,
+     "durete": 0.9,
+     "resonne": 0.6
+    }
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 80,
+     "poids": 0.25,
+     "claque": 0.4,
+     "corps": 900
+    },
+    "gain": -10
+   }
+  ]
+ }
+}

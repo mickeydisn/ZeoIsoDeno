@@ -1,0 +1,122 @@
+{
+ "level": "gesture",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "finir-stone",
+  "nom": "Bâtiment fini (Stone)",
+  "cat": "ZeoIso",
+  "duree": 1.1,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 520,
+     "durete": 0.9,
+     "resonne": 1
+    },
+    "debut": 0,
+    "gain": -3
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 90,
+     "poids": 0.4,
+     "claque": 0.6,
+     "corps": 1100
+    },
+    "gain": -6,
+    "debut": 0
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 40,
+     "freq": 2200,
+     "taille": 7,
+     "finir": 1
+    },
+    "duree": 0.2,
+    "dec": 0.08,
+    "gain": -15,
+    "debut": 0
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 520,
+     "durete": 0.9,
+     "resonne": 1
+    },
+    "debut": 0.19,
+    "gain": -4
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 90,
+     "poids": 0.4,
+     "claque": 0.6,
+     "corps": 1100
+    },
+    "gain": -7,
+    "debut": 0.19
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 40,
+     "freq": 2200,
+     "taille": 7,
+     "finir": 1
+    },
+    "duree": 0.2,
+    "dec": 0.08,
+    "gain": -16,
+    "debut": 0.19
+   },
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "pierre",
+     "freq": 520,
+     "durete": 0.9,
+     "resonne": 1
+    },
+    "debut": 0.45,
+    "gain": 0
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 90,
+     "poids": 0.4,
+     "claque": 0.6,
+     "corps": 1100
+    },
+    "gain": -3,
+    "debut": 0.45
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "caillou",
+     "densite": 40,
+     "freq": 2200,
+     "taille": 7,
+     "finir": 1
+    },
+    "duree": 0.2,
+    "dec": 0.08,
+    "gain": -12,
+    "debut": 0.45
+   }
+  ]
+ }
+}

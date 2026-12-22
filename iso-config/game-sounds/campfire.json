@@ -1,0 +1,24 @@
+{
+ "level": "machine",
+ "variants": 1,
+ "recipe": {
+  "format": 1,
+  "id": "feu-camp",
+  "nom": "Feu de camp",
+  "cat": "Nature",
+  "duree": 7,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "feu",
+    "p": {
+     "gronde": 0.22,
+     "souffle": 0.45,
+     "crepite": 0.85,
+     "claque": 0.6
+    }
+   }
+  ],
+  "boucle": true
+ }
+}

@@ -37,7 +37,7 @@ import { freeRules, freeStore, unlockAll } from "../../../libs/web/gameUi/freePl
 import { lineTiles } from "../../../libs/web/gameUi/trails.ts";
 import { History, type Piece } from "../../../libs/web/gameUi/undo.ts";
 import { alertsOf } from "../../../libs/web/gameUi/alerts.ts";
-import { newCauses, sound, workshopLoudness } from "../../../libs/web/gameUi/sound.ts";
+import { newCauses, sound } from "../../../libs/web/gameUi/sound.ts";
 import { hasWindow } from "../../../libs/web/gameUi/machine.ts";
 import { readLook } from "../../../libs/web/gameUi/start/heroLook.ts";
 import type { NewGameChoice } from "../../../libs/web/gameUi/start/newGameScreen.ts";
@@ -66,6 +66,7 @@ import { type Aim, Aiming } from "./aiming.ts";
 import { GuideSpot } from "./guideSpot.ts";
 import { RouteTool } from "./routeTool.ts";
 import { SoundScape } from "./soundScape.ts";
+import { CLIMB, COUNTDOWN } from "@iso-game/3d/launch.ts";
 import { Tips, siteText } from "./tips.ts";
 import { afterPlace, type Help } from "../../../libs/web/gameUi/build/extend.ts";
 import { setPhotoAge } from "./buildPhoto.ts";
@@ -203,7 +204,7 @@ export class GameView {
       this.hud.root.append(this.tutorial.root, this.tutorial.arrow, this.day.root, this.windows.root, this.advice.root, this.mini.root, this.ending.root, this.cards.root);
       window.addEventListener("keydown", (e) => {
         if (this.prev !== "player" || e.repeat || e.ctrlKey || (e.target as HTMLElement).closest?.("input, select, textarea")) return;
-        if (this.windows.key(e)) e.preventDefault();
+        if (this.windows.key(e)) e.preventDefault(), sound.play("menu");
       });
     } catch (e) {
       console.warn("Game rules not loaded: no game.", e);
@@ -232,12 +233,14 @@ export class GameView {
     } else if (was === "free") void this.enter();
     else this.hud?.show(mode === "player");
     // from high up (satellite): only the wind is heard
-    if (mode === "satellite") sound.setPlace({ forest: 0, water: 0, village: 0, height: 1 });
+    if (mode === "satellite") sound.setMachines({}), sound.setPlace({ forest: 0, water: 0, village: 0, height: 1 });
   }
 
   private async enter(): Promise<void> {
     await this.ready;
     if (!this.rules || !this.hud || this.prev === "free") return;
+    // past the title screen: the sounds are computed in their own thread
+    void sound.bank.load("/game-3d/api/sounds", () => new Worker(new URL("./soundWorker.ts", import.meta.url), { type: "module" }));
     const id = this.worldId();
     if (this.session?.worldId !== id) {
       this.session?.save();
@@ -696,6 +699,7 @@ export class GameView {
     const s = this.session;
     if (!s || !this.rules) return;
     s.state.inventory = sortBag(s.state.inventory, this.rules);
+    sound.play("sort");
     s.save();
     this.hud?.render(s.state);
   }
@@ -710,6 +714,7 @@ export class GameView {
     const hud = this.hud;
     if (!hud || !this.session || !this.rules) return;
     sound.events(events, this.rules);
+    if (events.some((e) => e.type === "launching")) sound.liftoff(COUNTDOWN, CLIMB);
     this.network?.events(events, this.session.state, this.rules);
     if (events.some((e) => e.type === "travelled")) {
       this.windows.close();
@@ -784,7 +789,7 @@ export class GameView {
     if (newCauses(this.heard, stuck).length) sound.play("alert");
     this.heard = new Set(stuck);
     const ids = new Set(flowsNow(state, rules).buildings.filter((f) => f.status === "ok" && rules.builds.find((b) => b.id === f.build)?.workshop).map((f) => f.id));
-    sound.play("workshop", workshopLoudness(me, state.placed.filter((b) => ids.has(b.id))));
+    this.soundScape.machines(state, rules, ids, me);
   }
 
   private frame(dt: number): void {
@@ -814,7 +819,7 @@ export class GameView {
     setPhotoAge(s.state.age);
     this.cards.update(s.state, rules, dt, !this.free && !!this.tutorial?.on);
     worldLink(this.scene).fog(`${s.state.world.id}:${s.state.age}:${Object.keys(s.state.seen_areas ?? {}).length}`, (x, y) => revealed(this.session!.state, this.rules!, x, y));
-    sound.setWeather(info.weather?.kind ?? "clear");
+    sound.setWeather(info.weather?.kind ?? "clear", info.weather?.power);
     this.soundScape.update(dt, s.state, rules, pl.pos, me);
     this.hearVillage(dt, s.state, rules, me);
 

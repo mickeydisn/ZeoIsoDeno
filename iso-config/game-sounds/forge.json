@@ -1,0 +1,54 @@
+{
+ "level": "machine",
+ "variants": 3,
+ "recipe": {
+  "format": 1,
+  "id": "marteau-forge",
+  "nom": "Marteau de forge",
+  "cat": "Machines",
+  "duree": 1.6,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "matiere",
+    "p": {
+     "matiere": "metal",
+     "freq": 820,
+     "resonne": 1.3,
+     "durete": 0.9
+    }
+   },
+   {
+    "gen": "impact",
+    "p": {
+     "sub": 80,
+     "poids": 0.35,
+     "claque": 0.7,
+     "corps": 900
+    },
+    "gain": -2
+   },
+   {
+    "gen": "grains",
+    "p": {
+     "genre": "clic",
+     "densite": 60,
+     "finir": 1
+    },
+    "dec": 0.1,
+    "gain": -14
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.2,
+     "duree": 1.2,
+     "taille": 0.5,
+     "sombre": 0.5
+    }
+   }
+  ]
+ }
+}

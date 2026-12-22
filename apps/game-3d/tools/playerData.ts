@@ -5,6 +5,7 @@
 import { Application, Router } from "https://deno.land/x/oak/mod.ts";
 import { CITY_CONF_DIR } from "@iso-engine/config/paths.ts";
 import { addBuildingRoutes } from "../../../libs/server/building/buildings.ts";
+import { addSoundRoutes } from "../../../libs/server/sound/soundRoutes.ts";
 import { readGameText } from "../../../libs/server/rules/gameRules.ts";
 import { addVoxelEnvStateRoute } from "../../../libs/server/voxel/voxelFiles.ts";
 import { addWorldRoutes } from "../../../libs/server/world/worldFiles.ts";
@@ -47,6 +48,7 @@ export async function playerData(map: string): Promise<Record<string, string>> {
   addWorldRoutes(router);
   addVoxelEnvStateRoute(router);
   addBuildingRoutes(router);
+  addSoundRoutes(router);
   const app = new Application();
   app.use(router.routes());
   const bodies = await fromFiles(map);

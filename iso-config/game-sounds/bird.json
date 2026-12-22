@@ -1,0 +1,64 @@
+{
+ "level": "ambient",
+ "variants": 5,
+ "rate": 32000,
+ "recipe": {
+  "format": 1,
+  "id": "oiseau",
+  "nom": "Chant d'oiseau",
+  "cat": "ZeoIso",
+  "duree": 0.9,
+  "graine": 7,
+  "couches": [
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 2900,
+     "glisse": 5,
+     "vibre": 14,
+     "ampleur": 1
+    },
+    "duree": 0.09,
+    "att": 0.01,
+    "fin": 0.03
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 3600,
+     "glisse": -4
+    },
+    "debut": 0.14,
+    "duree": 0.08,
+    "att": 0.01,
+    "fin": 0.03,
+    "gain": -2
+   },
+   {
+    "gen": "ton",
+    "p": {
+     "forme": "sinus",
+     "freq": 3200,
+     "glisse": 7
+    },
+    "debut": 0.3,
+    "duree": 0.14,
+    "att": 0.02,
+    "fin": 0.05
+   }
+  ],
+  "fx": [
+   {
+    "fx": "espace",
+    "p": {
+     "dose": 0.2,
+     "duree": 0.8,
+     "taille": 0.7,
+     "sombre": 0.2
+    }
+   }
+  ]
+ }
+}

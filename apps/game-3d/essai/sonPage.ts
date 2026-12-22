@@ -1,4 +1,6 @@
 /** The part of `son.ts` that runs in the browser: renders the sound offline and measures it. */
+import { type RenderMessage, SoundBank } from "../../../libs/web/gameUi/sound/bank.ts";
+import type { ClipName } from "../../../libs/web/gameUi/sound/catalog.ts";
 import { arrange, launchPiece, type Piece } from "../../../libs/web/gameUi/sound/arrange.ts";
 import { RECIPES } from "../../../libs/web/gameUi/sound/effects.ts";
 import { makeSynth, type Synth } from "../../../libs/web/gameUi/sound/engine.ts";
@@ -50,4 +52,50 @@ const trials: Record<string, () => ReturnType<typeof render>> = {
   effects: () => render(4, (s) => Object.values(RECIPES).forEach((r) => s.tones(r, "effects", 1, () => {}))),
 };
 
-(globalThis as unknown as { trials: typeof trials }).trials = trials;
+/**
+ * Every sound of the game, rendered as in the page: in a worker (`source`, its bundle), while a timer here notes the
+ * longest time the page itself stood still.
+ */
+function recorded(source: string, files: Record<string, unknown>) {
+  const bank = new SoundBank();
+  const worker = new Worker(URL.createObjectURL(new Blob([source], { type: "text/javascript" })), { type: "module" });
+  return new Promise<object>((resolve) => {
+    const start = performance.now();
+    let last = start, block = 0, handling = 0;
+    const timer = setInterval(() => {
+      const now = performance.now();
+      block = Math.max(block, now - last - 4);
+      last = now;
+    }, 4);
+    worker.onmessage = async (e: MessageEvent<RenderMessage>) => {
+      const t = performance.now();
+      bank.take(e.data);
+      handling = Math.max(handling, performance.now() - t);
+      if (!("done" in e.data)) return;
+      clearInterval(timer);
+      const wall = performance.now() - start;
+      // then each one through the game's buses, the way it is played (the first play makes its buffer)
+      const bad: string[] = [];
+      let firstPlay = 0;
+      for (const name of Object.keys(files) as ClipName[]) {
+        const clip = bank.get(name);
+        if (!clip) {
+          bad.push(`${name}: not rendered`);
+          continue;
+        }
+        const r = await render(Math.min(4, clip.data[0].length / clip.rate), (s) => {
+          const t0 = performance.now();
+          if (clip.loop) s.loop(name, clip, "effects", 1);
+          else s.sample(clip, 0, "effects", 1, 1, 0, () => {});
+          firstPlay = Math.max(firstPlay, performance.now() - t0);
+        });
+        // a loop fades in: it is quieter over these first seconds
+        if (!(r.peak < 1 && r.peak > 0.005 && r.nan === 0)) bad.push(`${name}: peak ${r.peak}`);
+      }
+      resolve({ ...bank.stats, wall, block, handling, firstPlay, bad });
+    };
+    worker.postMessage(files);
+  });
+}
+
+Object.assign(globalThis, { trials, recorded });
