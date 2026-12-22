@@ -2,7 +2,7 @@
  * Performance of a big town (300, 600, 900 buildings; 300 and 1000 citizens; age 8): the time of one step of the
  * rules (in Deno) and the time of one frame (in Edge, on the player build: `deno task build:player` first).
  * Only measures; prints one table.
- * deno run -A --config <worktree>/deno.json grande-ville.ts <port>
+ * deno run -A --config <worktree>/deno.json grande-ville.ts <port> [300x300,900x1000] [profile]
  */
 import { checkRules } from "@iso-engine/game/rules.ts";
 import { parse, serialize } from "@iso-engine/game/save.ts";
@@ -13,7 +13,7 @@ import { launch, wait } from "./lib.ts";
 
 const port = Number(Deno.args[0] ?? 8111);
 const AGE = 8;
-const SIZES: [number, number][] = [[300, 300], [600, 1000], [900, 1000], [300, 1000], [600, 300], [900, 300]];
+const SIZES = (Deno.args[1] ?? "300x300,600x1000,900x1000,300x1000,600x300,900x300").split(",").map((x) => x.split("x").map(Number) as [number, number]);
 const STEPS = 100, DT = 0.05;
 
 const { rules, problems } = checkRules(JSON.parse(await readGameText()));
@@ -47,6 +47,22 @@ function town(base: GameState, rules: Rules, buildings: number, citizens: number
   }
   s.nextId = id;
   return s;
+}
+
+/** Where the processor time went: its own time and with what it calls. */
+function printProfile(profile: any): void {
+  const byId = new Map<number, any>(profile.nodes.map((n: any) => [n.id, n])), parent = new Map<number, number>();
+  for (const n of profile.nodes) for (const c of n.children ?? []) parent.set(c, n.id);
+  const self = new Map<string, number>(), total = new Map<string, number>();
+  const name = (f: any) => `${f.functionName || "(anon)"} ${f.url.split("/").pop()}:${f.lineNumber}`;
+  profile.samples.forEach((id: number, i: number) => {
+    const d = (profile.timeDeltas[i] ?? 0) / 1000, own = name(byId.get(id).callFrame), seen = new Set<string>();
+    self.set(own, (self.get(own) ?? 0) + d);
+    for (let n: number | undefined = id; n; n = parent.get(n)) seen.add(name(byId.get(n).callFrame));
+    for (const k of seen) total.set(k, (total.get(k) ?? 0) + d);
+  });
+  const top = (m: Map<string, number>, n: number) => [...m].sort((a, c) => c[1] - a[1]).slice(0, n).map(([k, v]) => `   ${Math.round(v)} ms ${k}`).join("\n");
+  console.log("self\n" + top(self, 18) + "\ntotal\n" + top(total, 30));
 }
 
 const DIST = new URL("../../../dist-player/", import.meta.url);
@@ -99,6 +115,8 @@ try {
       t = performance.now();
       const { p, context } = await open(serialize(s));
       const shown = await p.evaluate((k: string) => (dispatchEvent(new Event("pagehide")), JSON.parse(localStorage.getItem(k)!)), key);
+      const cdp = Deno.args[2] ? await p.createCDPSession() : null;
+      if (cdp) await cdp.send("Profiler.enable"), await cdp.send("Profiler.start");
       const frames = await p.evaluate(() => new Promise<number[]>((done) => {
         const out: number[] = [];
         let last = performance.now();
@@ -111,7 +129,9 @@ try {
         };
         requestAnimationFrame(f);
       }));
+      if (cdp) printProfile((await cdp.send("Profiler.stop") as any).profile);
       frames.sort((a, b) => a - b);
+      row["worst"] = frames[frames.length - 1].toFixed(0);
       row.shown = parse(JSON.stringify(shown)).state?.placed.length ?? "?";
       row["frame ms (median)"] = frames[Math.floor(frames.length / 2)].toFixed(1);
       row["frame ms (95 %)"] = frames[Math.floor(frames.length * 0.95)].toFixed(1);
