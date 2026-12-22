@@ -1409,7 +1409,7 @@
           "state": "done",
           "effort": "S",
           "where": [
-            "iso-game/world/entity/CitizenTraits.ts"
+            "iso-game/world/entity/citizenTraits.ts"
           ],
           "detail": "Preuve : CitizenTraits est découpé ; citizens_test.ts."
         },
