@@ -4,6 +4,7 @@
  *   deno test -A libs/engine/game/tests/bench_test.ts
  */
 import { assert, assertEquals } from "@std/assert";
+import { limit } from "./calibrate.ts";
 import { newGraphIndex, route } from "../graph.ts";
 import { newGame, reduce } from "../state.ts";
 import type { GameState, Placed } from "../types.ts";
@@ -40,7 +41,7 @@ Deno.test("banc : un pas avec 200 bâtiments et 40 habitants", () => {
   const ms = (performance.now() - t0) / steps;
   console.log(`banc : ${s.placed.length} bâtiments, ${s.citizens.length} habitants (${busy} au travail), un pas de 0,05 s = ${ms.toFixed(2)} ms`);
   assert(s.placed.length >= 200 && s.citizens.length >= 38);
-  assert(ms < 50, `${ms} ms`);
+  assert(ms < limit(50), `${ms} ms`);
 });
 
 /** The first step, then 200 steps: their mean and the worst one, in milliseconds. */
@@ -67,9 +68,9 @@ Deno.test("banc : 900 bâtiments et 300 habitants sans travail", () => {
   const runs = [crowd(), crowd(), crowd()];
   const best = (k: "first" | "mean" | "worst") => Math.min(...runs.map((r) => r[k]));
   console.log(`banc : premier pas ${best("first").toFixed(0)} ms, puis ${best("mean").toFixed(2)} ms (le pire ${best("worst").toFixed(0)} ms)`);
-  assert(best("first") < 300, `first step ${best("first")} ms`);
-  assert(best("mean") < 8, `next steps ${best("mean")} ms`);
-  assert(best("worst") < 30, `worst step ${best("worst")} ms`);
+  assert(best("first") < limit(300), `first step ${best("first")} ms`);
+  assert(best("mean") < limit(8), `next steps ${best("mean")} ms`);
+  assert(best("worst") < limit(30), `worst step ${best("worst")} ms`);
 });
 
 Deno.test("banc : le chemin gardé est le même que le chemin cherché à neuf", () => {
