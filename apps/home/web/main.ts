@@ -11,6 +11,9 @@ import {
   APP_LINKS,
   APP_SECTIONS,
   appHref,
+  extraApps,
+  type ExtraApp,
+  withExtraApps,
   type AppLink,
   type AppSection,
   mountAppNav,
@@ -20,7 +23,6 @@ import { isoColumn, svgEl } from "./iso.ts";
 
 /** Apps the hero buttons open, by id (not by their order in APP_LINKS). */
 const PLAY_ID = "game-iso";
-const PLAY_3D_ID = "game-world3d";
 /** Number keys 1..MAX_KEYS open a card. */
 const MAX_KEYS = 9;
 
@@ -157,11 +159,11 @@ function card(app: AppLink, index: number, section: AppSection): HTMLAnchorEleme
   );
 }
 
-function renderSections(): HTMLAnchorElement[] {
+function renderSections(links: readonly AppLink[]): HTMLAnchorElement[] {
   const root = byId<HTMLDivElement>("sections");
   const cards: HTMLAnchorElement[] = [];
   APP_SECTIONS.forEach((section, index) => {
-    const apps = APP_LINKS.filter((a) => a.section === section);
+    const apps = links.filter((a) => a.section === section);
     if (!apps.length) return;
     const info = SECTION_INFO[section];
     const grid = h("div", { class: "cards" });
@@ -190,15 +192,14 @@ function renderSections(): HTMLAnchorElement[] {
 
 // ---------------------------------------------------------------- start
 
-function heroButtons(): void {
+function heroButtons(extra: readonly ExtraApp[]): void {
   const play = APP_LINKS.find((a) => a.id === PLAY_ID);
-  const play3d = APP_LINKS.find((a) => a.id === PLAY_3D_ID);
   const hero = byId("heroActions");
   if (play) {
     hero.append(h("a", { class: "btn primary big", href: appHref(play.path) }, "Play the map"));
     byId("topActions").append(h("a", { class: "btn primary", href: appHref(play.path) }, "Play"));
   }
-  if (play3d) hero.append(h("a", { class: "btn big", href: appHref(play3d.path) }, "Open in 3D"));
+  for (const app of extra) if (app.hero) hero.append(h("a", { class: "btn big", href: appHref(app.path) }, app.hero));
   hero.append(
     h("a", { class: "btn big", href: "/home/docs.html" }, "Read the module docs"),
     h("a", { class: "btn big", href: "/home/big-plan.html" }, "The big plan"),
@@ -206,12 +207,13 @@ function heroButtons(): void {
   );
 }
 
-function start(): void {
+async function start(): Promise<void> {
+  const extra = await extraApps();
   byId("serverLine").textContent = `Dev server · ${location.hostname}:${location.port || SERVER_PORT}`;
   byId("heroArt").append(diorama());
-  heroButtons();
+  heroButtons(extra);
 
-  const cards = renderSections();
+  const cards = renderSections(withExtraApps(extra));
   byId("lastKey").textContent = String(Math.min(cards.length, MAX_KEYS));
   document.addEventListener("keydown", (ev) => {
     if (isTyping() || ev.ctrlKey || ev.metaKey || ev.altKey) return;

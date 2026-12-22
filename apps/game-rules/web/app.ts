@@ -7,7 +7,7 @@
  * `balanceIssues` (le même code que le jeu) recontrôlent tout.
  */
 import { byId, h } from "../../../libs/web/dom.ts";
-import { appHref } from "../../../libs/web/appNav.ts";
+import { appHref, extraApps } from "../../../libs/web/appNav.ts";
 import { balanceIssues, chain } from "../../../libs/engine/game/chain.ts";
 import { checkRules } from "../../../libs/engine/game/rules.ts";
 import { fetchRules, fetchState, saveRules } from "./api.ts";
@@ -357,7 +357,11 @@ export class RulesApp {
       if (this.dirty && !confirmTwice(byId("btnReload"), "Tu as des changements pas enregistrés. Clique encore sur Recharger pour les perdre.", this.status.bind(this))) return;
       void this.reload();
     });
-    (byId("btnPlay") as HTMLAnchorElement).href = appHref("/game-world3d/?jeu");
+    void extraApps().then((apps) => {
+      const play = byId("btnPlay") as HTMLAnchorElement, game = apps.find((a) => a.game)?.game;
+      if (game) play.href = appHref(game);
+      else play.remove();
+    });
     addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
         e.preventDefault();

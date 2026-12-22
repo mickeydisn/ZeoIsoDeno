@@ -38,6 +38,7 @@ const KNOWN: string[] = [
   "apps/game-world3d/web/player.ts  =>  three",
   "apps/game-world3d/web/scene.ts  =>  three",
   "apps/game-world3d/web/scene.ts  =>  three/addons/controls/OrbitControls.js",
+  "iso-3d/serve3d.ts  =>  apps/game-world3d/serve.ts",
   "libs/engine/asset/voxelBuilding/building.ts  =>  libs/engine/generator/building/generate/generator.ts",
   "libs/engine/asset/voxelBuilding/building.ts  =>  libs/engine/generator/building/place.ts",
   "libs/engine/asset/voxelBuilding/building.ts  =>  libs/engine/generator/building/types.ts",
